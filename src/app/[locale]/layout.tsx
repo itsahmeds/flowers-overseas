@@ -13,7 +13,7 @@ import {
   consentPrompt,
   consentSources,
 } from "@/modules/analytics";
-import { missingInfoPageLinkIds } from "@/modules/content";
+import { blogIndexExists, missingInfoPageLinkIds } from "@/modules/content";
 import { missingReviewLinkIds } from "@/modules/reviews/display";
 import {
   LanguagePopup,
@@ -218,6 +218,8 @@ export default async function LocaleLayout({
               // "Review policy" once `reviews.invite` is on or a review is published. Where there
               // is no database (a laptop, CI's seed, the clean build) both are absent.
               ...(await missingReviewLinkIds()),
+              // Spec 044's blog index (TASK-322): no post in this locale, no Blog link.
+              ...((await blogIndexExists(locale.code)) ? [] : ["blog"]),
             ],
           })}
         />

@@ -196,7 +196,8 @@
       "cookies": "Cookies",
       "withdrawal": "Withdrawal and refunds",
       "deliveryAndPayment": "Delivery and payment",
-      "trackOrder": "Track an order"
+      "trackOrder": "Track an order",
+      "blog": "Blog"
     },
     "payment": {
       "heading": "Payment",
@@ -617,7 +618,8 @@
     "destinations": "Send flowers to",
     "shopRoot": "Flowers",
     "entity": "{name}",
-    "occasions": "Occasions"
+    "occasions": "Occasions",
+    "blog": "Blog"
   },
   "corridor": {
     "facts": {
@@ -2168,5 +2170,19 @@
     },
     "confirmed": "Thank you. We will email you once when we start delivering to {country}.",
     "stopped": "Done. We will not email you about {country}."
+  },
+  "blog": {
+    "index": {
+      "h1": "The Flowers Overseas blog",
+      "intro": "Customs, occasions and practical advice for sending flowers to someone in another country.",
+      "seoTitle": "Blog: sending flowers across Europe | Flowers Overseas",
+      "seoDescription": "Customs, occasions and practical advice for sending flowers to someone in another European country, from Flowers Overseas."
+    },
+    "post": {
+      "byline": "By {name}",
+      "published": "Published {date}",
+      "updated": "Updated {date}",
+      "nextCorridor": "Read our guide to sending flowers to {country}"
+    }
   }
 }
