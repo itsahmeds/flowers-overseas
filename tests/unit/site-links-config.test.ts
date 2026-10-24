@@ -161,6 +161,17 @@ describe("src/config/site-links.ts", () => {
         expect(INFO_PAGE_IDS, link.id).toContain(link.target.page);
         continue;
       }
+      if (link.target.kind === "blogIndex") {
+        // Spec 044 §2.8 (TASK-322): the blog index, whose existence per locale is
+        // `blogIndexExists()`'s answer, asked by the layout. Its URL is the `blog` segment.
+        expect(link.owningSpec, link.id).toBe("044");
+        for (const locale of launchLocales) {
+          expect(localePath(locale, "blog"), `${link.id}/${locale}`).toMatch(
+            new RegExp(`^/${locale}/blog$`),
+          );
+        }
+        continue;
+      }
       if (link.target.kind === "transactional") {
         // Spec 010's transactional pages (TASK-349): the English word under every locale prefix
         // (spec 010 §13 Q10), owned by spec 010; spec 018's lookup `/{locale}/track` (TASK-339).
@@ -214,6 +225,8 @@ describe("src/config/site-links.ts", () => {
       // Spec 022a §5.3 "Footer" (TASK-373): published; drawn only while the page exists (data).
       "reviews",
       "review-policy",
+      // Spec 044 §2.8 (TASK-322): permission, not existence; drawn only where a post exists.
+      "blog",
       "corridor-pl",
       "corridor-de",
       "corridor-fr",
@@ -412,6 +425,8 @@ describe("src/config/site-links.ts", () => {
       // Spec 022a (TASK-373; `chrome-*`): after "Help and contact".
       "reviews",
       "imprint",
+      // Spec 044 §2.8 (TASK-322), last in Company as the blog artboards draw it.
+      "blog",
     ]);
     expect(groupLinks("legal").map((link) => link.id)).toEqual([
       "terms",
@@ -560,6 +575,8 @@ describe("src/config/site-links.ts", () => {
       // The product link is drawn on no chrome canvas: its label is the product's own name, which
       // the listing cards print (spec 009 AC-20), not a phrase the homepage artboard could carry.
       if (link.id === "product") continue;
+      // The Blog row is drawn on spec 044's blog artboards (TASK-322), which the 2026-09 homepage
+      // canvas predates; its label is Appendix A's "Blog", checked against those artboards.
       const label = messageAt(link.labelKey) as string;
       // Spec 018's "Track an order" (TASK-339) postdates the 2026-09 homepage canvas: the footer
       // that carries it is drawn on the tracking boards.
@@ -571,6 +588,10 @@ describe("src/config/site-links.ts", () => {
       // carries them is drawn on the chrome boards (PR 338).
       if (link.id === "reviews" || link.id === "review-policy") {
         expect(chromeCanvas, link.id).toContain(`>${label}<`);
+        continue;
+      }
+      if (link.id === "blog") {
+        expect(label).toBe("Blog");
         continue;
       }
       // Spec 041 §2 "Links" relabels "Delivery times and cutoffs" as "Delivery and payment"

@@ -98,12 +98,14 @@ function render(node: React.ReactElement, locale = "en"): string {
  * are spec 022a's two review links while no review is published and `reviews.invite` is off, the
  * seed's state (`missingReviewLinkIds()` with no database; TASK-373).
  */
-function layoutView(locale: string) {
+function layoutView(locale: string, blogIndexExists = false) {
   return footerView(locale, {
     unavailable: [
       ...missingInfoPageLinkIds(locale),
       REVIEWS_LINK_ID,
       REVIEW_POLICY_LINK_ID,
+      // Spec 044 §2.8 (TASK-322): no published post in the locale, no Blog link.
+      ...(blogIndexExists ? [] : ["blog"]),
     ],
   });
 }
@@ -267,7 +269,18 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       // Spec 022a §5.3 "Footer" (TASK-373): drawn only while the page exists (data).
       "reviews",
       "review-policy",
+      // Spec 044 §2.8 (TASK-322): permission, not existence; drawn only where a post exists.
+      "blog",
     ]);
+  });
+
+  it("draws the Blog link exactly where the index exists (spec 044 AC-13)", () => {
+    const withPost = render(
+      <SiteFooter locale="en" view={layoutView("en", true)} />,
+    );
+    expect(withPost).toMatch(/<a [^>]*href="\/en\/blog"[^>]*>Blog<\/a>/u);
+    expect(phase0).not.toContain('href="/en/blog"');
+    expect(phase0).not.toMatch(/>Blog</u);
   });
 
   it("draws nothing for a published row whose page does not exist in this locale", () => {
