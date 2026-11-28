@@ -236,6 +236,8 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the payout pages' selection total (TASK-367): admin only, not a public page, no LCP budget",
   "src/modules/ui/admin/RiskDecisionForm.tsx":
     "the risk review queue's decision form (TASK-494): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/MediaUploadForm.tsx":
+    "the photo upload's progress island (TASK-299): admin only, not a public page, no LCP budget",
   "src/app/[locale]/(account)/account/details/DetailsForm.tsx":
     "the account details form (TASK-352): an unindexed, no-store account page, on no audited URL",
   "src/modules/partners/ui/apply/ApplyForm.tsx":
