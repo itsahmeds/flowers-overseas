@@ -13,14 +13,14 @@ task actually touches.
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
 | `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-flags.test.ts`, `integration/admin-media.test.ts` +34 |
-| `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +5 |
+| `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +134 |
-| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +19 |
+| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +20 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +19 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `unit/account-details-form.test.ts` |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +52 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +149 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +150 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +25 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/ops-alerts.test.ts` +5 |
@@ -64,6 +64,7 @@ task actually touches.
 | `contracts.ts` | Florist contracts settings | 030 |
 | `cookies.ts` | The cookie register | 004 |
 | `countries.ts` | Destination-country registry (spec 004 §2… | 004 |
+| `currencies-client.data.ts` | Each currency's minor-unit exponent,… | 003 |
 | `currencies.ts` | Currency configuration | 003 |
 | `discounts.ts` | Discount code limits | 047 |
 | `feature-flags.ts` | The feature-flag registry (AC-14) | 012 |
@@ -479,7 +480,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 556 |
+| `tests/unit/` | 557 |
 | `tests/integration/` | 128 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 81 |
