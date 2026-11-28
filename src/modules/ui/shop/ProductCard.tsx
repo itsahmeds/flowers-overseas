@@ -31,8 +31,9 @@
  * reverse A-founder-2026-10-19b clause 2; spec 008 AC-6 as amended; TASK-389): a country card
  * prints `catalog.price.from` around the smallest size's exact all-in price, the inclusive
  * wording, and under it, smaller, the view model's `equivalents` through
- * `catalog.price.equivalents` (absent where it is `null`), then item 10's reserved countdown box
- * and, on a local special, `shop.card.localSpecial`. The `ItemList` builder reads no price at all.
+ * `catalog.price.equivalents` (absent where it is `null`), then item 10's countdown box
+ * (`DeliveryCountdown`, its line hidden as served; TASK-393) and, on a local special,
+ * `shop.card.localSpecial`. The `ItemList` builder reads no price at all.
  *
  * **Or no price at all** (spec 008 §14 **A3**, **AC-7**; TASK-112). A destination-less hub shows
  * the same card with the money removed: it takes a `HubCardView`, which is this schema without
@@ -70,6 +71,7 @@ import { Price } from "../primitives/Price.tsx";
 import { Stack } from "../primitives/layout.tsx";
 import { Display } from "../primitives/typography.tsx";
 
+import { DeliveryCountdown } from "./DeliveryCountdown.tsx";
 import { equivalentsMessageValues } from "./equivalents.ts";
 import { type ListingCardView, hasCardPrice } from "./viewModel.ts";
 
@@ -358,13 +360,21 @@ export function ProductCard({
       )}
       {hasCardPrice(card) ? (
         <>
-          {/* Item 10's delivery line, in a box reserved now so the countdown (TASK-393) fills it
-              with no layout shift; empty and invisible until then (`.cm-cd.hold`). */}
-          <p
-            aria-hidden="true"
-            className="text-included invisible m-0 mt-[6px] flex min-h-[18px] items-center gap-[6px] text-xs font-bold"
-            data-fo-card-countdown=""
-          />
+          {/* Item 10's delivery line (TASK-393): with the country's slots, the countdown's box,
+              its line hidden until the motion module finds it true; without them (no orders
+              taken), the empty reserved box (`.cm-cd.hold`). */}
+          {card.slots === null ? (
+            <p
+              aria-hidden="true"
+              className="text-included invisible m-0 mt-[6px] flex min-h-[18px] items-center gap-[6px] text-xs font-bold"
+              data-fo-card-countdown=""
+            />
+          ) : (
+            <DeliveryCountdown
+              className="mt-[6px] text-xs"
+              slots={card.slots}
+            />
+          )}
           {card.localSpecial && country !== undefined ? (
             <span
               className="bg-leaf-wash text-ink mt-[6px] inline-flex min-h-[22px] items-center self-start rounded-full px-[9px] text-xs font-bold"

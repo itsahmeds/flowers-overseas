@@ -73,6 +73,10 @@ export const ICON_NAMES = [
   // `wireframes/product-*` draw them. Neither is direction-carrying: never mirrored.
   "camera",
   "lock",
+  // The delivery countdown's mark before "Order within {duration} for delivery tomorrow" (spec 004
+  // §14 A-founder-2026-10-24a item 10; `wireframes/product-desktop.dc.html`, the countdown state;
+  // TASK-393). A clock is not direction-carrying: never mirrored.
+  "clock",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -183,6 +187,12 @@ const GEOMETRY: Readonly<Record<IconName, ReactElement>> = {
       <rect x="6.5" y="15" width="21" height="15" rx="3" />
       <path d="M11 15v-4.5a6 6 0 0 1 12 0V15" />
       <path d="M17 21v3" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </>
   ),
 };
