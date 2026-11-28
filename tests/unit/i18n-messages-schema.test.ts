@@ -374,21 +374,12 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-365's florist payout statement keys (PR 475) left this queue under the delegation, all
     // but the lawyer-gated `deleteReminder` (spec 030a §13 Q12; TASK-436).
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
-    "destination.notLive.line",
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
     // TASK-210: the florist chrome's five keys moved from `floristInbox` to `floristAuth`, the
     // scoped namespace, when the walkthrough made `floristInbox` counted; `floristInbox.orders` is
     // the walkthrough's "Orders" and left this queue with record-approval-210.py.
-    "emails.waitlist.confirm.body",
-    "emails.waitlist.confirm.button",
-    "emails.waitlist.confirm.ignore",
-    "emails.waitlist.confirm.paste",
-    "emails.waitlist.confirm.preheader",
-    "emails.waitlist.confirm.stop",
-    "emails.waitlist.confirm.subject",
-    "emails.waitlist.confirm.why",
     "floristAuth.confirmSubmit",
     "floristAuth.demoNotice",
     "floristAuth.email",
@@ -529,14 +520,6 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
     // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
     // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
-    "waitlist.confirmed",
-    "waitlist.consent",
-    "waitlist.done",
-    "waitlist.error.consent",
-    "waitlist.error.email",
-    "waitlist.error.retry",
-    "waitlist.stopped",
-    "waitlist.submit",
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {

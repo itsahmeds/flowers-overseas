@@ -9878,87 +9878,121 @@
   },
   "destination.notLive.line": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "a6d238bad725425e9ff28c088fe068f17e4806d868d18274774dabf6650bde9a"
   },
   "waitlist.consent": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "7102bf75bba38064fb25883cdc408c9fa285941631cf3d3a9bf550dc1ec31e4c"
   },
   "waitlist.submit": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "573b8c055df445367319e5b8606d374f34ae1dd39808fdf6fd914946424a57e6"
   },
   "waitlist.done": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "67638aac021a14698af84fe1376f4bb6e0c371c9adedfde936b7d02c66cdf0fe"
   },
   "waitlist.error.consent": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "f3ac8a76b26fbaa2d05b17b2376c5deca6e57f03fa5c86eeb505021d122909d4"
   },
   "waitlist.error.email": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "2cc74094423bd6176c08bffba72fb2a3a53d20050691ffc42002230d6612fee7"
   },
   "waitlist.error.retry": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "1b148230f760732d22bd05d78aee2759c6a9f3fdbe03eaf3416b1cbcc443373b"
   },
   "waitlist.confirmed": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "92cdbb39fe43bfeb380b11a808618e2996453a84b7155acc5cbf955b59903e43"
   },
   "waitlist.stopped": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "ce1b9c7ddb6010b613f58410164b46a0cdaae0cd782d17b1c0306515275387d2"
   },
   "emails.waitlist.confirm.subject": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "711e4296e4cd7b78bdbbd8b77c3a81157a1d8f73d1523d6428e78f92f494bc0f"
   },
   "emails.waitlist.confirm.preheader": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "9d0313c34c4ce9c3fe898cc6780cb9354044fee17c1de485dc047c2ef85ec807"
   },
   "emails.waitlist.confirm.body": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "682f6e3ee5e0bf4fcc44732a2f0d3a7b505f1c545fd0eef5391237b92c2819f2"
   },
   "emails.waitlist.confirm.button": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "cf2f7beb21bdab32d49b9b43eccfe2de8483966f5339c360e1946a24727f7813"
   },
   "emails.waitlist.confirm.paste": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "aa65fc5c29a0c269aa44c5e31333103154a174e89a9f59c56bc9e8199f701eea"
   },
   "emails.waitlist.confirm.ignore": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "44f3a46e762ae8a4e1afc06597dcfd144d3b3daa78b9046534d3db062ff90edc"
   },
   "emails.waitlist.confirm.why": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "0c2890b5e4d41d55871fc055f0903168daf5ba96a857eda0c75a389c74ab58be"
   },
   "emails.waitlist.confirm.stop": {
     "source": "human",
-    "reviewed": false,
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "3e92efb7664f0255ffce2ed60d7eb423059101cbca4b2e2d55e3871aba70ae63"
   }
 }
