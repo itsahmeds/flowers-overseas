@@ -22,10 +22,11 @@ import { describe, expect, it } from "vitest";
 
 import { NextIntlClientProvider } from "next-intl";
 
-import { megaMenuModel } from "../../src/modules/catalog";
+import { headerSelectorModel, megaMenuModel } from "../../src/modules/catalog";
 import { loadMessages } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
+import type { HeaderSelectorModel } from "../../src/modules/ui/layout/SendingToSelector.tsx";
 import type { MegaMenuModel } from "../../src/modules/ui/layout/mega-model.ts";
 
 /** AC-103's ceiling for the header plus the Menu, Brotli, in bytes. */
@@ -33,14 +34,23 @@ const HEADER_BROTLI_MAX = 6_144;
 
 const NOW = new Date("2026-10-25T09:00:00Z");
 
-function banner(locale: string, megaMenu: MegaMenuModel): string {
+function banner(
+  locale: string,
+  megaMenu: MegaMenuModel,
+  selector?: HeaderSelectorModel,
+): string {
   const html = renderToStaticMarkup(
     <NextIntlClientProvider
       locale={locale}
       messages={loadMessages(locale, MESSAGE_NAMESPACES)}
       timeZone="UTC"
     >
-      <SiteHeader locale={locale} megaMenu={megaMenu} switcher={null} />
+      <SiteHeader
+        locale={locale}
+        megaMenu={megaMenu}
+        selector={selector}
+        switcher={null}
+      />
     </NextIntlClientProvider>,
   );
   const start = html.indexOf("<header");
@@ -87,10 +97,17 @@ describe("header plus Menu bytes (AC-103, T-109)", () => {
     ["/en/france/flowers", "en", "FR"],
   ] as const)(
     "%s: the banner, logo paths aside, is at most 6,144 B of Brotli",
-    async (_path, locale, iso2) => {
+    async (path, locale, iso2) => {
       const model = await megaMenuModel(locale, iso2, { now: NOW });
       expect(model.panels).toHaveLength(6);
-      const markup = banner(locale, model);
+      // The "Sending to" selector is in every banner too, twice (TASK-384).
+      const selector = await headerSelectorModel(
+        locale,
+        path.split("/").slice(2),
+        model.context,
+      );
+      const markup = banner(locale, model, selector);
+      expect(markup.match(/data-fo-selector=/g)).toHaveLength(2);
       // The whole menu is in it: every panel, and the Menu's six accordions.
       expect(markup.match(/data-fo-mega-panel=/g)).toHaveLength(6);
       expect(markup.match(/data-fo-menu-accordion=/g)).toHaveLength(6);
