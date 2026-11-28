@@ -219,3 +219,10 @@ export {
   type CalendarDayProvider,
   calendarDayProvider,
 } from "./calendar-days/provider.ts";
+// A destination's capacity per date (spec 024 §5.2; TASK-496).
+export {
+  DayCapacitySchema,
+  dayCapacityFrom,
+  dayCapacityStates,
+  type DayCapacity,
+} from "./delivery/capacity.ts";

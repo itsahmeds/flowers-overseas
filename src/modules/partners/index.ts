@@ -219,3 +219,10 @@ export {
   refreshPartnerRatings,
 } from "./rating";
 export type { OfferInput, RatingInput, RatingRefresh } from "./rating";
+// Spec 024 §5.2 (TASK-496): a florist's capacity on one date, and the weekday rule it reads.
+export {
+  floristCapacityOn,
+  isoWeekdayOf,
+  regularDeliveryDay,
+} from "./capacity/capacity.ts";
+export type { WeekdayRule } from "./capacity/capacity.ts";
