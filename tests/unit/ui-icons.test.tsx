@@ -37,7 +37,7 @@ const repoRoot = resolve(__dirname, "../..");
 describe("the icon set (AC-5)", () => {
   it("draws every icon on its grid (24, or v2's 34) with a 1.6 stroke and currentColor", () => {
     // TASK-232: design system v2's icons keep the sheet's 34 unit grid; only `leaf` ships.
-    expect([...V2_GRID_ICONS]).toEqual(["leaf"]);
+    expect([...V2_GRID_ICONS]).toEqual(["leaf", "camera", "lock"]);
     for (const name of ICON_NAMES) {
       const html = renderToStaticMarkup(<Icon name={name} />);
       expect(html, name).toContain(

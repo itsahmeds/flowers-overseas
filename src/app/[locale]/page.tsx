@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { COMPANY } from "@/config/company.ts";
 import { isLocaleCode } from "@/config/locales";
+import { trueTrustClaims } from "@/config/trust";
+import { trustFacts } from "@/lib/trust-facts";
 import { homeView } from "@/modules/catalog";
 import { infoPageExists, infoPagePath } from "@/modules/content";
 import { localePath, routableLocale } from "@/modules/i18n";
@@ -151,6 +153,14 @@ export default async function LocaleHomePage({
           locale={locale.code}
           picker={view.picker}
           notOpen={view.notOpen}
+          // Option 2's row, each predicate evaluated at this render (spec 004 §14
+          // A-founder-2026-10-24a item 11, AC-115, AC-116; TASK-394).
+          trust={{
+            claims: trueTrustClaims(await trustFacts()),
+            guaranteeHref: infoPageExists("guarantee", locale.code)
+              ? infoPagePath("guarantee", locale.code)
+              : undefined,
+          }}
         />
         <HomeSelection selection={view.selection} />
         <HomeOccasionTabs occasions={view.occasions} />

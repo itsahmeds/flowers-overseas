@@ -7,7 +7,8 @@
  * promise line and **the picker**, the chooser's form inline (`CountryPicker` `variant="home"`):
  * one button per shop country up to `PICKER_CHIPS`, the searchable field, "Show prices" and the
  * remember line. It submits to the chooser with an empty `next` (the chosen country's shop root);
- * native HTML, no script. TASK-394's trust row goes inside the card, under the remember line.
+ * native HTML, no script. Under the remember line, inside the card, the trust row (option 2, names
+ * only, the claims whose predicate holds; TASK-394).
  *
  * Beside it from `md`, on columns 8 to 12 of the frame's 12-column grid, the photograph at 370 px
  * (41 % of a 900 px viewport, inside item 4.2's 45 % cap) and under it, while no destination takes
@@ -29,6 +30,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { MediaAsset } from "../media/MediaAsset.tsx";
 import { CountryPicker } from "../shop/CountryPicker.tsx";
+import { type TrustListProps, TrustRow } from "../trust/TrustPoints.tsx";
 import { Display, Eyebrow } from "../primitives/typography.tsx";
 
 import type { HomeView } from "./home-view.ts";
@@ -95,6 +97,12 @@ export interface HomeHeroProps {
   readonly headingLevel?: "h1" | "h2";
   /** Is the photograph the page's LCP candidate from `md` up? `false` in the gallery. */
   readonly priority?: boolean;
+  /**
+   * The trust row's claims whose predicate holds today and the guarantee page's path where it
+   * exists (spec 004 §14 A-founder-2026-10-24a item 11, option 2, AC-115; TASK-394): names only,
+   * inside the card under the remember line. None renders nothing.
+   */
+  readonly trust?: TrustListProps;
 }
 
 export function HomeHero({
@@ -103,6 +111,7 @@ export function HomeHero({
   notOpen,
   headingLevel = "h1",
   priority = true,
+  trust,
 }: HomeHeroProps): ReactElement {
   const t = useTranslations();
 
@@ -147,6 +156,7 @@ export function HomeHero({
               rememberLine={t("shop.choose.remember")}
               chips={picker.chips}
               datalist={picker.datalist}
+              footer={trust === undefined ? undefined : <TrustRow {...trust} />}
             />
           </div>
         </div>

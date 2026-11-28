@@ -20,6 +20,7 @@ import {
   type CountryIso2,
   isCountryIso2,
 } from "@/config/countries";
+import { TRUST_CACHE_TAG } from "@/config/trust";
 import {
   CacheEntitySchema,
   cacheTagsFor,
@@ -118,7 +119,7 @@ interface TaggedDocument {
  * URL builders the pages and the sitemaps are generated from, never listed by hand:
  *
  *  - the locale home, one per routable locale (the `[locale]` layout's `generateStaticParams`),
- *    `localePath(locale, "home")`, tagged `homeCacheTag(locale)`;
+ *    `localePath(locale, "home")`, tagged `homeCacheTag(locale)` and the trust points' tag;
  *  - the all-destinations hub, one per routable locale, at `hubView(locale).path` — the path the
  *    static sitemap announces — tagged `hubCacheTags(locale)`;
  *  - every corridor page `listCorridorPages()` says exists, at
@@ -133,7 +134,7 @@ function taggedDocuments(): TaggedDocument[] {
   for (const locale of routableLocaleCodes()) {
     documents.push({
       path: localePath(locale, "home"),
-      tags: [homeCacheTag(locale)],
+      tags: [homeCacheTag(locale), TRUST_CACHE_TAG],
     });
     documents.push({ path: hubView(locale).path, tags: hubCacheTags(locale) });
   }
@@ -223,12 +224,17 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
     return [
       {
         path: page.path,
-        tags: productCachePolicy({
-          state,
-          countryIso: iso2,
-          locale: page.locale,
-          sku: page.sku,
-        }).tags,
+        // The trust points sit under the product page's primary action (spec 004 §14
+        // A-founder-2026-10-24a item 11; TASK-394), so a `payments.stripe` toggle reaches it.
+        tags: [
+          ...productCachePolicy({
+            state,
+            countryIso: iso2,
+            locale: page.locale,
+            sku: page.sku,
+          }).tags,
+          TRUST_CACHE_TAG,
+        ],
       },
     ];
   });
@@ -283,6 +289,10 @@ export async function pathsForTag(tag: string): Promise<string[]> {
     ),
   ];
   const site = carrying(taggedDocuments());
+  // `trust` (TASK-394): the homes and every product page, the two documents carrying the points.
+  if (tag === TRUST_CACHE_TAG) {
+    return [...new Set([...site, ...carrying(await catalogueDocuments())])];
+  }
   if (site.length > 0 || !isCatalogueTag(tag)) return site;
   return carrying(await catalogueDocuments());
 }

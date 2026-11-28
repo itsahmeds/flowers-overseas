@@ -21,7 +21,7 @@
  *    confirm (TASK-220).
  *
  * Spec 013 adds `payments.stripe` (TASK-257), high-risk and global: migration `0009` already
- * seeds its row. The per-method `payments.method.{id}` keys wait for their seed rows (a reader
+ * seeds its row. A toggle dirties the `trust` entity (spec 004's trust points, TASK-394). The per-method `payments.method.{id}` keys wait for their seed rows (a reader
  * refuses a registered key with no row), so until then no method is on and `startPayment` answers
  * `payments_unavailable` (fail closed; carry-forward in `docs/tasks/TASK-257.md`).
  *
@@ -96,13 +96,15 @@ const SCOPE_REF_PATTERNS: Readonly<Record<FlagScopeKind, RegExp>> = {
 /**
  * The cache entities a toggle may dirty, each named by its `CacheEntity` kind (spec 005
  * `src/modules/catalog/cache.ts`, the only builder of tags) and keyed by the scope kind that
- * fills it: `catalog` takes the toggled country. The tags themselves are built by
+ * fills it: `catalog` takes the toggled country; `trust` is global, every page carrying the trust
+ * points (spec 004 §14 A-founder-2026-10-24a item 11; TASK-394). The tags themselves are built by
  * `dirtiedTags()` in `src/lib/flags.ts`, never spelled here.
  */
-export const flagDirtyKinds = ["catalog"] as const;
+export const flagDirtyKinds = ["catalog", "trust"] as const;
 export type FlagDirtyKind = (typeof flagDirtyKinds)[number];
 const DIRTY_SCOPE: Readonly<Record<FlagDirtyKind, FlagScopeKind>> = {
   catalog: "country",
+  trust: "global",
 };
 
 /** A scope as a reader names it: `{ kind: "country", ref: "PL" }`. */
@@ -214,9 +216,11 @@ const REGISTRY = [
     key: "payments.stripe",
     scopeKinds: ["global"],
     description:
-      "Stripe takes payments (spec 013; ADR-0005). Off returns new checkouts to demo while orders already paid keep moving. Admin only; type the key to confirm.",
+      'Stripe takes payments (spec 013; ADR-0005). Off returns new checkouts to demo while orders already paid keep moving, and removes "Secure payment" from every home and product page. Admin only; type the key to confirm.',
     risk: "high",
-    dirties: [],
+    // Spec 004 §14 A-founder-2026-10-24a item 11 (AC-116 (c); TASK-394): the trust points show
+    // "Secure payment" only while this is on in live mode, so a toggle purges every page with them.
+    dirties: ["trust"],
   },
   // Spec 022a §5.1, §12 (migration `0029_reviews_close`, TASK-368): the two review switches,
   // global, off, high-risk. Display follows data, so neither dirties a page.

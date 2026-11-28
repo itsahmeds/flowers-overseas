@@ -172,6 +172,27 @@ export async function coreRange(
   return range;
 }
 
+/**
+ * The core products saleable in `iso2` today, in rank order (item 3's closest-match candidates;
+ * TASK-392): unlike `coreRange()`, a product missing in another shop country still counts, because
+ * the question is what `iso2` can send. By the same saleability `coreRange()` reads (the demo
+ * mapping while the shop set is the demo stand-in). Empty when `iso2` is not in the shop set.
+ */
+export async function coreSaleableIn(
+  locale: LocaleCode,
+  iso2: string,
+  data: ShopData = committedShopData,
+): Promise<readonly CoreRangeEntry[]> {
+  const { mode, countries } = await shopSet(locale, data);
+  if (!countries.includes(iso2)) return [];
+  const saleable = mode === "open" ? data.liveSaleable : data.demoSaleable;
+  const sold: CoreRangeEntry[] = [];
+  for (const entry of await rankedProducts(data)) {
+    if (await saleable(entry.sku, iso2)) sold.push(entry);
+  }
+  return sold;
+}
+
 /** Is this product in the founder's core list (whatever its coverage today)? */
 export async function isCore(
   sku: string,

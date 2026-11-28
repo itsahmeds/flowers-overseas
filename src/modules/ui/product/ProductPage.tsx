@@ -55,9 +55,10 @@ import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 
 import { CARD_MESSAGE_MAX } from "@/config/card-message";
-import { isPublished } from "@/config/site-links";
+import type { TrustClaim } from "@/config/trust";
 import type { ProductView } from "@/modules/catalog";
-import { formatMoney, formatNumber, localePath } from "@/modules/i18n";
+import { formatMoney, formatNumber } from "@/modules/i18n";
+import { CHOOSER_LINK_REL } from "@/modules/seo";
 
 import { Icon } from "../icons/Icon.tsx";
 import { PAGE_FRAME } from "../primitives/layout.tsx";
@@ -65,6 +66,7 @@ import { StickyActionBar } from "../primitives/StickyActionBar.tsx";
 import { Display, Eyebrow } from "../primitives/typography.tsx";
 import { equivalentsMessageValues } from "../shop/equivalents.ts";
 import { ProductCard } from "../shop/ProductCard.tsx";
+import { TrustPoints } from "../trust/TrustPoints.tsx";
 
 import { AddonPriceList } from "./AddonPriceList.tsx";
 import { CardMessageField } from "./CardMessageField.tsx";
@@ -106,6 +108,19 @@ export interface ProductPageProps {
    */
   readonly reviewsLine?: ReactNode;
   readonly reviews?: ReactNode;
+  /**
+   * The trust points whose predicate holds today (spec 004 §14 A-founder-2026-10-24a item 11,
+   * option 2, AC-114; TASK-394): the route evaluates `trueTrustClaims()` at render. They follow
+   * the primary action (or, not open, the state line) as one list; none renders nothing.
+   */
+  readonly trustClaims?: readonly TrustClaim[];
+  /**
+   * "change destination" (spec 009 §14 A-founder-2026-10-24a pointer; TASK-392): the chooser with
+   * `next=product/{slug}` and this page's country as `from`, built by the route because this
+   * module may not import the catalogue at run time. A country that sells the product lands on
+   * it there; one that does not lands on the not-available page, never a 404.
+   */
+  readonly changeDestinationHref?: string | undefined;
 }
 
 /** The related row's full length, which the approved heading names in words ("Six more"). */
@@ -163,6 +178,8 @@ export function ProductPage({
   checkout,
   reviewsLine,
   reviews,
+  trustClaims = [],
+  changeDestinationHref,
 }: ProductPageProps): ReactElement {
   const t = useTranslations();
   const product = useTranslations("product");
@@ -229,9 +246,6 @@ export function ProductPage({
       : messageFor(t, view.h1.formKey, {
           flower: messageFor(t, view.h1.flowerKey),
         });
-  const destinations = isPublished("destinations")
-    ? localePath(view.locale, "destinations")
-    : undefined;
   // "What the price does not include" names the vase, so it renders only where the vase is not in
   // the price, and only beside a photograph (TASK-126 E-5).
   const excludes = !view.product.vaseIncluded && view.gallery.kind === "photos";
@@ -433,6 +447,11 @@ export function ProductPage({
                     {product("demo.body")}
                   </p>
                 )}
+                {/* Option 2's points, the action's (or the state line's) next sibling (AC-114). */}
+                <TrustPoints
+                  claims={trustClaims}
+                  guaranteeHref={guaranteeHref}
+                />
               </div>
             </form>
 
@@ -442,12 +461,14 @@ export function ProductPage({
             >
               {product("destination.label")}{" "}
               <b className="text-ink">{country}</b>
-              {destinations === undefined ? null : (
+              {changeDestinationHref === undefined ? null : (
                 <>
                   {" · "}
                   <a
                     className="text-link hover:text-link-strong inline-flex min-h-[24px] items-center font-bold underline underline-offset-4"
-                    href={destinations}
+                    href={changeDestinationHref}
+                    rel={CHOOSER_LINK_REL}
+                    data-fo-change-destination=""
                   >
                     {product("destination.change")}
                   </a>

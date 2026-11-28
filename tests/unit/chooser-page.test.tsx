@@ -209,3 +209,67 @@ describe("the chooser page (AC-77)", () => {
     );
   });
 });
+
+describe("the not-available state (AC-83; TASK-392)", () => {
+  const NOW = new Date("2026-11-28T12:00:00Z");
+
+  async function renderUnavailable(from?: "PL"): Promise<string> {
+    const view = await chooserPageView(
+      "en",
+      parseChooserNext("en", "product/vistula-red"),
+      { kind: "unavailable", iso2: "DE", sku: "FO-BQ-002" },
+      { remembered: undefined, chips: 6, from, now: NOW },
+    );
+    return renderToStaticMarkup(
+      <NextIntlClientProvider
+        locale="en"
+        messages={loadMessages("en", [
+          "home",
+          "shop",
+          "destinationsHub",
+          "product",
+          "catalog",
+          "media",
+        ])}
+        timeZone="UTC"
+      >
+        <ChooserPage view={view} />
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("is a page with the line as its one h1, the chosen country above it and no form", async () => {
+    const html = await renderUnavailable("PL");
+    // React hoists the first card's one image preload ahead of `<main>` (spec 006 AC-19).
+    expect(html).toMatch(
+      /^(<link[^>]*>)?<main[^>]*data-fo-chooser="unavailable"/u,
+    );
+    expect(html.match(/<h1/gu)).toHaveLength(1);
+    expect(html).toContain(
+      ">Vistula Red is not available for delivery to Germany. These are the closest we send there.</h1>",
+    );
+    expect(html).toContain(">Sending to Germany</p>");
+    expect(tags(html, "form")).toHaveLength(0);
+  });
+
+  it("links back to the product in the country the visitor came from", async () => {
+    const html = await renderUnavailable("PL");
+    const [back] = tags(html, "a").filter((tag) =>
+      tag.includes("data-fo-unavailable-back"),
+    );
+    expect(has(back, 'href="/en/poland/product/vistula-red"')).toBe(true);
+    expect(html).toContain(">See Vistula Red for Poland</a>");
+    expect(await renderUnavailable()).not.toContain("data-fo-unavailable-back");
+  });
+
+  it("shows 3 cards at Germany's exact prices with the count", async () => {
+    const html = await renderUnavailable("PL");
+    expect(html).toContain(">3 bouquets</p>");
+    expect(html).toMatch(/data-fo-listing-grid="3"/u);
+    const cards = tags(html, "a").filter((tag) =>
+      /href="\/en\/germany\/product\//u.test(tag),
+    );
+    expect(cards).toHaveLength(3);
+    expect(html.match(/€/gu)?.length ?? 0).toBeGreaterThanOrEqual(3);
+  });
+});

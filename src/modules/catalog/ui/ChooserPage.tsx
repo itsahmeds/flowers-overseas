@@ -11,7 +11,8 @@
  * with what was typed, "Did you mean" with the closest names, and every shop country grouped by
  * the registry's region, each a path-form link (`/{locale}/{chooseSegment}/{iso2}/{next}`) with
  * `rel="nofollow"`. A registry country outside the shop set shows the same grouped list until
- * TASK-395's not-live page replaces that state.
+ * TASK-395's not-live page replaces that state. A product the chosen country does not sell shows
+ * the not-available state instead of the form (`UnavailableMain`, TASK-392).
  *
  * Every string is a message key; country and region names come from the registry's keys.
  */
@@ -21,9 +22,15 @@ import type { ReactElement, ReactNode } from "react";
 import type { LocaleCode } from "@/config/locales";
 import { formatList } from "@/modules/i18n";
 import { CHOOSER_LINK_REL } from "@/modules/seo";
-import { Container, CountryPicker } from "@/modules/ui";
+import {
+  Container,
+  CountryPicker,
+  GridProvenance,
+  ListingGrid,
+} from "@/modules/ui";
 
 import type { ChooserCountryView, ChooserPageView } from "../chooser-choice";
+import type { ChooserUnavailableView } from "../unavailable";
 
 import { localeCode, registryLabel } from "./labels";
 
@@ -69,6 +76,77 @@ function linkedList(
     });
 }
 
+/**
+ * The not-available state (item 3, AC-83; `wireframes/product-unavailable-*.dc.html`; TASK-392):
+ * the chosen country as the eyebrow, `product.unavailable.line` as the `<h1>`, the back link to the
+ * product in the country the visitor came from (where it is sold there), then the count, the
+ * grid's one example label and the closest core products as that country's cards. No form: the
+ * header's selector changes the country again.
+ */
+function UnavailableMain({
+  unavailable,
+}: {
+  readonly unavailable: ChooserUnavailableView;
+}): ReactElement {
+  const t = useTranslations();
+  const locale = localeCode(useLocale());
+  const { product, country, matches, back } = unavailable;
+  return (
+    <Container
+      as="main"
+      id="main"
+      className="pt-[24px] pb-[48px] md:pt-[40px] md:pb-[80px]"
+      data-fo-chooser="unavailable"
+    >
+      <div className="grid max-w-[860px] gap-[14px]">
+        <p className="eyebrow m-0">{t("shop.chosen.line", { country })}</p>
+        <h1 className="display text-3xl-fluid m-0 leading-[1.04] tracking-[-0.015em]">
+          {t("product.unavailable.line", { product, country })}
+        </h1>
+        {back === undefined ? null : (
+          <p className="m-0">
+            <a
+              className="text-link hover:text-link-strong font-bold underline decoration-[1.5px] underline-offset-[5px]"
+              href={back.href}
+              data-fo-unavailable-back=""
+            >
+              {t("product.unavailable.back", {
+                product,
+                country: back.country,
+              })}
+            </a>
+          </p>
+        )}
+      </div>
+      {matches.length === 0 ? null : (
+        <>
+          <div className="border-rule mt-[26px] mb-[20px] flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[12px] border-y py-[16px]">
+            <p
+              className="display md:text-md m-0 text-[19px] [font-variation-settings:var(--font-variation-display)]"
+              data-fo-unavailable-count={matches.length}
+            >
+              {t("shop.toolbar.count", { count: matches.length })}
+            </p>
+            <GridProvenance
+              cards={matches}
+              className="text-xs"
+              locale={locale}
+            />
+          </div>
+          <ListingGrid
+            cards={matches}
+            country={country}
+            headingLevel="h3"
+            locale={locale}
+            priority
+            provenance="grid"
+          />
+        </>
+      )}
+    </Container>
+  );
+}
+
 export function ChooserPage({
   view,
   carry = [],
@@ -76,6 +154,9 @@ export function ChooserPage({
   const t = useTranslations();
   const locale = localeCode(useLocale());
   const { state } = view;
+  if (view.unavailable !== undefined) {
+    return <UnavailableMain unavailable={view.unavailable} />;
+  }
   return (
     <Container
       as="main"

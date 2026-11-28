@@ -29,7 +29,7 @@
  *
  * Server-rendered, zero client JavaScript of its own; every string arrives resolved.
  */
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { QUERY_KEY } from "@/config/url-keys";
 
@@ -73,6 +73,8 @@ export interface CountryPickerProps {
     readonly name: string;
     readonly value: string;
   }[];
+  /** What closes the card under the remember line: the home's trust row (TASK-394). */
+  readonly footer?: ReactNode;
 }
 
 /** The pill both submit buttons share (`.cm-pbtn`). */
@@ -98,6 +100,7 @@ export function CountryPicker({
   typed,
   idPrefix,
   hidden = [],
+  footer,
 }: CountryPickerProps): ReactElement {
   // The home and the hubs share the inline layout; only the card's skin and the label differ.
   const home = variant !== "page";
@@ -240,6 +243,7 @@ export function CountryPicker({
       >
         {rememberLine}
       </p>
+      {footer}
     </form>
   );
 }

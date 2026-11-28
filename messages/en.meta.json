@@ -9840,5 +9840,40 @@
     "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-345.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 018 A-founder-2026-10-22 C.15; spec 018 section 5.3 task 5 (TASK-345); the founder did not read this text",
     "reviewedAt": "2026-11-28T12:42:16Z",
     "sourceHash": "aeb608c9e55fd589d59110140c092368deee99aa524519cf0e14f350e12993d3"
+  },
+  "product.unavailable.line": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-392.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, items 3 and 11 (TASK-392, TASK-394); the trust texts also approved by the founder in chat on 2026-10-24 (\"trust copy ok\")",
+    "reviewedAt": "2026-11-28T13:12:32Z",
+    "sourceHash": "ae9be902f176a368b464437d4741886ca7433f2b38de4776c0bec8e460e249c1"
+  },
+  "product.unavailable.back": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-392.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, items 3 and 11 (TASK-392, TASK-394); the trust texts also approved by the founder in chat on 2026-10-24 (\"trust copy ok\")",
+    "reviewedAt": "2026-11-28T13:12:32Z",
+    "sourceHash": "b4e8e1e6b34c6e5d7cd5a44fada2c72aa1b64dea54ef18c4f03a6c93ca0431c5"
+  },
+  "trust.promise.line": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-392.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, items 3 and 11 (TASK-392, TASK-394); the trust texts also approved by the founder in chat on 2026-10-24 (\"trust copy ok\")",
+    "reviewedAt": "2026-11-28T13:12:32Z",
+    "sourceHash": "6a0d6e26eb8b356075cf78475e9b97ab6c4b7d1bbf71dd6cc78e3b0ef85ef0a4"
+  },
+  "trust.photo.short": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-392.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, items 3 and 11 (TASK-392, TASK-394); the trust texts also approved by the founder in chat on 2026-10-24 (\"trust copy ok\")",
+    "reviewedAt": "2026-11-28T13:12:32Z",
+    "sourceHash": "55618ceb2a34b2ed34a57f075cef62e33a48963cd41179dc09a9e2aab6790113"
+  },
+  "trust.payment.name": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-392.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, items 3 and 11 (TASK-392, TASK-394); the trust texts also approved by the founder in chat on 2026-10-24 (\"trust copy ok\")",
+    "reviewedAt": "2026-11-28T13:12:32Z",
+    "sourceHash": "b6af066e567b0dc9c2c4313c673b359f3128f60466ede68c4ffb431f99fddadc"
   }
 }

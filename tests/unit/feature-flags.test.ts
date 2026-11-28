@@ -166,12 +166,12 @@ describe("T-16 — the registry", () => {
     });
   });
 
-  it("registers payments.stripe as global and high-risk, dirtying no public page (spec 013 §12)", () => {
+  it("registers payments.stripe as global and high-risk, dirtying the trust points' pages (spec 013 §12; spec 004 AC-116 (c))", () => {
     expect(flagDefinition("payments.stripe")).toEqual({
       key: "payments.stripe",
       scopeKinds: ["global"],
       risk: "high",
-      dirties: [],
+      dirties: ["trust"],
       description: expect.stringMatching(/\S/u) as unknown as string,
     });
   });

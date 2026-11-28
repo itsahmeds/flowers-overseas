@@ -14,8 +14,8 @@
  *  - **the chooser page** (`/{locale}/{chooseSegment}/{next}`, `?to=` as the choice route sends it
  *    back) renders the state the same decision gives: it asks; it lists the closest names when `to`
  *    names no registry country; it lists every shop country when `to` names one outside the shop set
- *    (the not-live page, until TASK-395 builds it); it asks again for a product the chosen country
- *    does not sell (the not-available page, TASK-392). It never forwards and sets no cookie.
+ *    (the not-live page, until TASK-395 builds it); for a product the chosen country does not sell
+ *    it shows the not-available page (TASK-392). It never forwards and sets no cookie.
  *
  * **What counts as a choice.** A `to` that names a shop country (an ISO code or a country's name in
  * any launch locale, normalised), or, with no `to`, the path form's shop country. Every button of
@@ -61,6 +61,7 @@ import {
 } from "./chooser";
 import { countryDisplayName, orderCountries } from "./country-order";
 import { type ShopData, committedShopData, shopCountries } from "./shop";
+import { type ChooserUnavailableView, unavailableView } from "./unavailable";
 
 /**
  * A typed country, compared the way a buyer means it: Unicode compatibility form, accents and
@@ -205,6 +206,41 @@ export const ChooserSearchParamsSchema = z
     return value === undefined ? [] : Array.isArray(value) ? value : [value];
   });
 
+/**
+ * The country the visitor came from, carried through the chooser beside `to` (spec 004 §14
+ * A-founder-2026-10-24a item 3; TASK-392): the product page's "change destination" link sends it,
+ * the chooser's form carries it as a hidden field, and the choice route hands it back on the
+ * not-available page, whose back link ("See {product} for {country}") and the original's price
+ * band read it. A registry code, lowercase, never personal data; anything else is none.
+ */
+export const CHOOSER_FROM_KEY = "from";
+
+/** A carried `from`: a registry country's lowercase code, else `undefined`. */
+export function chooserFrom(value: unknown): CountryIso2 | undefined {
+  if (typeof value !== "string" || !/^[a-z]{2}$/u.test(value)) return undefined;
+  const iso2 = value.toUpperCase();
+  return isCountryIso2(iso2) ? iso2 : undefined;
+}
+
+/** The choice route's `from` (`new URL(request.url).searchParams`). */
+export const ChooserFromQuerySchema = z
+  .instanceof(URLSearchParams)
+  .transform((params) => chooserFrom(params.get(CHOOSER_FROM_KEY)))
+  .catch(undefined);
+
+/**
+ * The product page's "change destination" (spec 009 §14 A-founder-2026-10-24a pointer): the
+ * chooser with `next=product/{slug}`, carrying the page's own country as `from`.
+ */
+export function productChooserHref(
+  locale: LocaleCode,
+  sku: string,
+  from: CountryIso2,
+): string {
+  const path = chooserPath(locale, { locale, kind: "product", sku });
+  return `${path}?${new URLSearchParams({ [CHOOSER_FROM_KEY]: from.toLowerCase() }).toString()}`;
+}
+
 /** What the chooser page shows when it is not answering a choice. */
 export type ChooserPageState =
   | { readonly kind: "ask" }
@@ -310,11 +346,17 @@ export function choiceRoutePath(next: ChooserNext): string {
 }
 
 /** The chooser page's address for `next`, with `to` when the page must show what was typed. */
-function chooserPageHref(next: ChooserNext, to?: string, q?: string): string {
+function chooserPageHref(
+  next: ChooserNext,
+  to?: string,
+  q?: string,
+  from?: CountryIso2,
+): string {
   const path = chooserPath(next.locale, next);
   const query = new URLSearchParams();
   if (to !== undefined) query.set(QUERY_KEY.to, to);
   if (q !== undefined) query.set(SEARCH_PARAM.q, q);
+  if (from !== undefined) query.set(CHOOSER_FROM_KEY, from.toLowerCase());
   const text = query.toString();
   return text === "" ? path : `${path}?${text}`;
 }
@@ -374,6 +416,8 @@ export interface ChooserPageView {
   readonly closest: readonly ChooserCountryView[];
   /** The full grouped list of shop countries: the no-match and not-live states only. */
   readonly regions: readonly ChooserRegionView[];
+  /** The not-available state's line, matches and back link (TASK-392); else `undefined`. */
+  readonly unavailable: ChooserUnavailableView | undefined;
 }
 
 /**
@@ -389,6 +433,10 @@ export async function chooserPageView(
     readonly remembered: string | undefined;
     readonly chips: number;
     readonly data?: ShopData;
+    /** The country the visitor came from (`chooserFrom()`), for the not-available state. */
+    readonly from?: CountryIso2 | undefined;
+    /** The one instant the matches' prices are evaluated at; a test passes a fixed one. */
+    readonly now?: Date;
   },
 ): Promise<ChooserPageView> {
   const shop = await shopCountries(locale, options.data ?? committedShopData);
@@ -432,6 +480,14 @@ export async function chooserPageView(
               ];
         })
       : [],
+    unavailable:
+      state.kind === "unavailable"
+        ? await unavailableView(locale, state, {
+            from: options.from,
+            ...(options.now === undefined ? {} : { now: options.now }),
+            ...(options.data === undefined ? {} : { data: options.data }),
+          })
+        : undefined,
   };
 }
 
@@ -463,8 +519,8 @@ export function destCookieHeader(iso2: CountryIso2): string {
  * The choice route's answer (`/api/choose/{locale}/{next}`, AC-78): always a `303`, uncached.
  *
  *  - A shop country: to `countryVersionOf(next, country)` with exactly one `Set-Cookie: fo_dest`;
- *    for a product that country does not sell, to the chooser page with that country in `to`
- *    (the not-available state; TASK-392 draws it), the cookie set all the same: it is the choice.
+ *    for a product that country does not sell, to the chooser page with that country in `to` and
+ *    the carried `from` (the not-available state), the cookie set all the same: it is the choice.
  *  - No match, a country outside the shop set, or nothing chosen: back to the chooser page for the
  *    same `next`, with what was typed in `to` (none for nothing), and no cookie.
  *
@@ -478,6 +534,8 @@ export async function chooserChoiceResponse(
     readonly to: readonly string[];
     /** The search words (`ChooserQuerySchema`), carried on for `next=search` only. */
     readonly q?: string | undefined;
+    /** The country the visitor came from (`ChooserFromQuerySchema`), carried back to the page. */
+    readonly from?: CountryIso2 | undefined;
   },
   data: ShopData = committedShopData,
 ): Promise<Response> {
@@ -515,6 +573,7 @@ export async function chooserChoiceResponse(
             ? undefined
             : state.iso2.toLowerCase(),
         words,
+        params.from,
       ),
     );
   }
@@ -522,7 +581,12 @@ export async function chooserChoiceResponse(
   return decision.version.kind === "page"
     ? answer(withWords(decision.version.path, decision.next, words), cookie)
     : answer(
-        chooserPageHref(decision.next, decision.iso2.toLowerCase(), words),
+        chooserPageHref(
+          decision.next,
+          decision.iso2.toLowerCase(),
+          words,
+          params.from,
+        ),
         cookie,
       );
 }
