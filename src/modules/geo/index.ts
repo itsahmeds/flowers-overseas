@@ -126,6 +126,16 @@ export {
   minuteOfDay,
   zonedDate,
   zonedMinuteOfDay,
+  // Monthly flowers' dates (spec 049 §5.2; TASK-481).
+  type PlanScheduleInput,
+  type PlanScheduleResult,
+  type StandardDateSources,
+  daysBetween,
+  holidayCoverageUntil,
+  isStandardDate,
+  monthlyTarget,
+  nextStandardDate,
+  planSchedule,
 } from "./delivery/index.ts";
 // The corridor page: existence rule, states, view model and blocks (spec 007 §5.2; TASK-091).
 export {

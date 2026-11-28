@@ -44,7 +44,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28 19:20: `src/config/plans.ts`, `planSchedule` / `isStandardDate` / `holidayCoverageUntil` in `src/modules/geo/delivery/plan-schedule.ts` (calendar's `closedReasonFor` split out of `reasonFor`), unit test green. Next: migration 0052.
 
 ## Result
 
