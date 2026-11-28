@@ -9,7 +9,8 @@
  * `is_default` data unless the visitor chose another.
  *
  * A product with **one** tier renders it as text, not as a control: a radio group with one radio
- * cannot be operated and cannot be answered wrongly.
+ * cannot be operated and cannot be answered wrongly. The text carries the same `data-fo-say-*`
+ * strings a radio would, so the island still shows the chosen date's total (TASK-129).
  *
  * The radios carry `name="tier"` so the page's `GET` form (TASK-128) submits them as `?tier=`.
  * Each radio also carries, as `data-fo-say-<slot>` attributes, the text every other place on the
@@ -135,6 +136,12 @@ export function TierSelector({
         <p
           className={`${TIER} ${TIER_CHECKED} m-0 max-w-[180px]`}
           data-fo-tier={only.tierKey}
+          // The one size's strings, so the island can still follow the date (TASK-129).
+          {...sayAttributes(
+            formatMoney(only.price, code),
+            tierLabel(t, only),
+            say?.get(only.tierKey),
+          )}
         >
           <b data-fo-tier-label>{tierLabel(t, only)}</b>
           <bdi className="text-ink-muted text-sm tabular-nums">

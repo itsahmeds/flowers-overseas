@@ -47,10 +47,8 @@ import {
   productRoutePathFor,
 } from "../../src/lib/product-rewrites";
 import { listingRewriteRules } from "../../src/lib/listing-rewrites";
-import {
-  CARD_TEXT_SELECTOR,
-  TIER_SLOT_SELECTOR,
-} from "../../src/modules/ui/product/CardMessageField";
+import { CARD_TEXT_SELECTOR } from "../../src/modules/ui/product/CardMessageField";
+import { TIER_SLOT_SELECTOR } from "../../src/modules/ui/product/DateAndTierEnhancer";
 
 import { importClosure } from "./support/import-closure.ts";
 

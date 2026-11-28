@@ -1240,7 +1240,8 @@ export function segmentLeaks(
 
 /**
  * Strings only the product island's chunk holds (spec 009 §14 A-founder-2026-10-18a, AC-37, T-41;
- * TASK-228): the selectors `CardMessageField` queries, which a minifier keeps as written.
+ * TASK-228): the selectors the island (`CardMessageField`, `DateAndTierEnhancer`) queries, which a
+ * minifier keeps as written.
  * `tests/unit/product-script-budget.test.ts` pins them equal to the island's exported constants,
  * so a renamed selector turns that test red instead of turning this check quiet.
  */
