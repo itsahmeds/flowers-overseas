@@ -839,6 +839,11 @@
     "reviewed": false,
     "sourceHash": "ed130021d74e06d5820c87efeb330e41f2f11f2ed7ceb57b879342eed808637a"
   },
+  "admin.flags.description.merchant.google_feed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "392849fec916374f6dcf8580971e1a3326071d35530a9741eea5bc57ffb27bd9"
+  },
   "admin.flags.description.checkout.demo_guard": {
     "source": "human",
     "reviewed": false,

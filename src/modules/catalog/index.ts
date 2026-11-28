@@ -664,6 +664,20 @@ export {
   productOfferNode,
 } from "./productSchema";
 
+// The Google Merchant feed (spec 046 §5.2; TASK-453): a projection of the same view and offer
+// node, gated by the sitemap's own verdict. The preview is for admin only.
+export {
+  FEED_IMAGE_MIN_SIDE,
+  type GoogleFeedBuild,
+  type GoogleFeedFlags,
+  type GoogleFeedOptions,
+  buildGoogleFeed,
+  eligibleFeedKeys,
+  googleFeedDocument,
+  longestNonDeliveryRun,
+  previewGoogleFeed,
+} from "./merchantFeed";
+
 // The listing pages' structured data (spec 008 §2 "Schema", AC-17, AC-18; TASK-115): the
 // `BreadcrumbList` from `view.breadcrumb` and the `ItemList` of the rendered cards, in rendered
 // order. One `ListingView` in, nodes out; no Product, Offer or rating on any listing.

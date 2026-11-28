@@ -200,3 +200,27 @@ export {
 } from "./schema/productReviews.ts";
 export { webPage } from "./schema/webPage.ts";
 export { webSite } from "./schema/webSite.ts";
+
+/** The Google Merchant feed's vocabulary and serialiser (spec 046 §5.2; TASK-453). Pure. */
+export {
+  FeedExclusionSchema,
+  GOOGLE_FEED_LIMITS,
+  GOOGLE_NAMESPACE,
+  GOOGLE_PRODUCT_CATEGORY_FRESH_CUT_FLOWERS,
+  type FeedExclusion,
+  type FeedExclusionReason,
+  type FeedGateReason,
+  type GoogleAvailability,
+  type GoogleFeed,
+  type GoogleFeedItem,
+  GoogleFeedItemSchema,
+  type GoogleFeedKey,
+  GoogleFeedKeySchema,
+  type GooglePrice,
+  availabilityFromSchemaOrg,
+  feedExclusionReasons,
+  feedGateReasons,
+  googleFeedKey,
+  googleFeedPath,
+} from "./merchant/schemas.ts";
+export { googleFeedXml } from "./merchant/xml.ts";
