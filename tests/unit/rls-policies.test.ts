@@ -480,8 +480,10 @@ describe("rollback 0011", () => {
     }
     for (const table of MIRROR) {
       if (LATER_TABLES.has(table)) {
-        expect(LATER_DOWNS, table).toContain(
-          `DROP TABLE IF EXISTS public.${table};`,
+        // A guarded rollback (`0048_product_origin`: guard first, then the table) reads the
+        // table before it drops it, so it says `DROP TABLE public.x;` without `IF EXISTS`.
+        expect(LATER_DOWNS, table).toMatch(
+          new RegExp(`DROP TABLE (IF EXISTS )?public\\.${table};`),
         );
         continue;
       }

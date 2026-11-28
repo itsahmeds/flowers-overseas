@@ -346,6 +346,9 @@ export const STAFF_ONLY_TABLES = [
   // spec 030a §5.1 (migration `0035_payouts_030a`, TASK-363): which sent payouts went into which
   // Wise file. Partners, customers and the public read nothing.
   "payout_export",
+  // spec 030b §14.3 (migration `0048_product_origin`, TASK-443): which florist makes a bouquet.
+  // Staff only, no build grant (classified here by TASK-522, whose sweep found it unlisted).
+  "product_origin",
   // spec 012b §2.3 (migration `0044_catalogue_cms`, TASK-294): structural publish runs; the admin
   // publish page and the `catalogue.publish` job read and write them, the public reads none.
   "publish_run",
