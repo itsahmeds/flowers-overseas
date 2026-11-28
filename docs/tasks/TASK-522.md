@@ -17,7 +17,7 @@ Gates on main must be green: a builder may not inherit reds. Fix each red unit t
 
 Part 2 (PR 549, branch `task/TASK-522-main-reds-2`) stopped at the 180-minute limit. Left:
 
-1. **i18n client split, in progress (last commit is WIP).** Done: `src/modules/i18n/money-format.ts`
+1. **i18n client split: finished in part 3 (PR 557), see Result.** Done: `src/modules/i18n/money-format.ts`
    (import-free money core; `format.ts` `formatMoney` delegates to it), `src/modules/i18n/client.ts`
    now exports only `formatMoney` over two mirrors (`src/config/currencies-client.data.ts`,
    `FORMATTING_TAGS_CLIENT` in `src/config/locales-client.data.ts`), `money-format.ts` added to
@@ -88,6 +88,8 @@ Reds that are real defects or spec conflicts, left red (not papered over):
 - 2026-11-11: listed reds on main 134a6be42 (62 unit files, lint, format, check:no-db); CI on main
   had skipped every job after `lint` since PR 527, so reds accumulated unseen.
 - 2026-11-11: fixed the cheap gates, then 33 unit files; pushed after each step (PR 546).
+- 2026-11-28: part 3 (PR 557, branch `task/TASK-522-main-reds-3`): rls-policies, ui-barrel,
+  home-round2, the i18n client split, deferred-set; each pushed as its own commit.
 
 ## Result
 
@@ -145,3 +147,27 @@ and GBP (`tests/unit/catalog-product-view-live.test.ts`, "price shown = price ch
 | admin-scans, jobs-internal | TASK-300 params; `review.request` each tick, rating refresh at 03 UTC | params; list |
 | consent-sources | three `ga4MeasurementId` callers | read through `consentSources()` |
 | motion-css | five spec 030b admin loaders vs A24 (public artboards) | clause scoped outside `src/app/admin/`, the five named |
+
+### Part 3 (PR 557)
+
+Typecheck 0, i18n:check 0, codebase:map --check 0, eslint and prettier on the touched files 0.
+Clean-env staging `pnpm build` in the build slot (app code touched: `money.ts`, `deferredSet.ts`).
+
+| Red | Cause | Fix |
+|---|---|---|
+| rls-policies (2) | `product_origin` (0048, TASK-443: RLS, staff policy, no build grant) not in `db/rls.ts`; its guarded down file drops the table without `IF EXISTS` | `STAFF_ONLY_TABLES` row; the rollback assertion accepts `DROP TABLE (IF EXISTS )?` (migration untouched) |
+| ui-barrel | TASK-373's review display exports (9 names) | pin |
+| home-round2 | `reviews.block.heading` "What our customers <em>say</em>": the product boards draw the italic | `MARKED_AT_BIRTH` row |
+| client-message-graph | refund form reached zod through `order-actions/money.ts` (`currencyConfig`) | `parseMinorUnits`/`minorUnitsText` read `CURRENCY_EXPONENTS_CLIENT` (parity held by `i18n-client-money`); same throw on an unknown code |
+| i18n-format | float scan read `decimalString` in `format.ts` | scans `money-format.ts` (`decimalString`, `formatMinorMoney`) and `format.ts` |
+| no-adhoc-intl | allowlist pin at two files | three, `money-format.ts` with its reason; rule comments say three |
+| deferred-set | TASK-299's `MediaUploadForm.tsx` unlisted | `NOT_DEFERRED` row (admin only) |
+
+Escalation 5 items named for part 3 (`catalog-product-view`, `-source`, `-live`,
+`destinations-hub-count`, `order-reference`, `post-purchase-block`, `design-docs`) were already green
+on main e97b51e74 (part 2's fixes). Also green: `client-server-graph`, `lint-fixtures`,
+`i18n-client-money`, `catalog-mega-menu`, `corridor-corpus-index`, `freshness-claim`,
+`search-privacy`, `url-tokens`, `ui-phone-chrome`, `ui-shop-components`, the i18n and layout pins.
+Still owed (rulings, unchanged): ops-registry, order-integrity, url-pii, zod-boundaries,
+codebase-map size (46 236 B), motion-css, consent-sources. Local 5 s timeout only:
+`i18n-check-scope` (the `i18n:check` it runs exits 0).
