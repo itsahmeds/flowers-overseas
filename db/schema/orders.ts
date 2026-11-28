@@ -139,6 +139,8 @@ export const orderStatus = pgTable(
     key: text("key").primaryKey(),
     isTerminal: boolean("is_terminal").notNull(),
     buyerProjection: text("buyer_projection").notNull(),
+    /** Uses up a delivery slot on the order's date (`0051`, spec 024 §5.1). */
+    holdsCapacity: boolean("holds_capacity").notNull().default(true),
   },
   () => [
     check("order_status_key_check", sql.raw(`key ~ '^[a-z][a-z_]*[a-z]$'`)),

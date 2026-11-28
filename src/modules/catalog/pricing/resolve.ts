@@ -41,6 +41,7 @@
  * filters for the active row itself instead of being handed a pre-filtered list.
  */
 import type { CountryIso2 } from "@/config/countries";
+import { type CountryCalendarDay, calendarDayProvider } from "@/modules/geo";
 
 import {
   CATALOG_SIGNALS,
@@ -69,6 +70,7 @@ import type {
   TierPrice,
 } from "../types";
 
+import { calendarDayOn, dateSurchargeOn } from "./date-surcharge";
 import { sumMoney, toMinor } from "./money";
 import { netFromGross } from "./vat";
 
@@ -153,14 +155,14 @@ function activeRetailRow(
  *
  * Two conditions, both of them data: the date falls inside the row's half-open window
  * `[activeFrom, activeTo)` — the shape the dataset authors and `catalogue:check` refuses overlaps
- * in — and the row's kind matches the day. A `sunday` row applies to Sundays; a `peak_day` row
- * applies to every day of its own window, because the window *is* the named day (14 Feb, 8 Mar).
+ * in — and the date is a Sunday, the one kind a `country_price` row carries since migration
+ * `0051` (a peak day is a `country_calendar_day`, spec 024 §5.1).
  */
 function surchargeAppliesOn(row: CountryPriceRecord, date: IsoDate): boolean {
   if (row.surchargeKind === null) return false;
   if (date < row.activeFrom) return false;
   if (row.activeTo !== null && date >= row.activeTo) return false;
-  return row.surchargeKind === "sunday" ? isSunday(date) : true;
+  return isSunday(date);
 }
 
 /**
@@ -219,11 +221,9 @@ function previousDay(date: IsoDate): IsoDate {
 }
 
 /**
- * The surcharge rows of one product's retail row that apply on one delivery date.
- *
- * Every match is returned: two live surcharges on one date would both be charged, which is why
- * `catalogue:check`'s `ambiguous-price` mode refuses overlapping windows in the dataset rather
- * than this function picking one.
+ * The one surcharge of one product's retail row on one delivery date (spec 024 §2, §13 Q3): the
+ * date's peak surcharge from the country calendar when it carries one, else the product's Sunday
+ * row on a Sunday, else none. The peak's VAT is the product line's rate (spec 024 §8 "VAT").
  *
  * **The VAT-rate guard.** A surcharge row whose `vatRateBp` differs from the retail row's throws
  * here, before any amount is added. A `PricePoint` states **one** `vatRateBp` over one gross
@@ -236,6 +236,21 @@ function previousDay(date: IsoDate): IsoDate {
  * database provider hands over (TASK-070).
  */
 function surchargesOn(
+  rows: readonly CountryPriceRecord[],
+  calendarDays: readonly CountryCalendarDay[],
+  retail: CountryPriceRecord,
+  date: IsoDate,
+): readonly Surcharge[] {
+  const [sunday] = sundaySurcharges(rows, retail, date);
+  const surcharge = dateSurchargeOn({
+    sunday,
+    calendarDay: calendarDayOn(calendarDays, retail.countryIso2, date),
+  });
+  return surcharge === undefined ? [] : [surcharge];
+}
+
+/** The Sunday rows of one product's retail row that apply on `date`, VAT guard included. */
+function sundaySurcharges(
   rows: readonly CountryPriceRecord[],
   retail: CountryPriceRecord,
   date: IsoDate,
@@ -254,8 +269,14 @@ function surchargesOn(
         );
       }
       return toSurcharge(row, date);
-    })
-    .sort((left, right) => left.kind.localeCompare(right.kind));
+    });
+}
+
+/** The active calendar days, read only when a delivery date asks for them. */
+async function calendarDaysFor(
+  deliveryDate: IsoDate | undefined,
+): Promise<readonly CountryCalendarDay[]> {
+  return deliveryDate === undefined ? [] : calendarDayProvider().activeDays();
 }
 
 /**
@@ -355,9 +376,12 @@ export async function resolvePrice(query: {
     ResolvePriceQuerySchema.parse(query);
   const done = startCatalogRead();
   const rows = await catalogProviders().price.countryPrices();
+  const calendarDays = await calendarDaysFor(deliveryDate);
   const retail = activeRetailRow(rows, productId, tierKey, countryIso);
   const surcharges =
-    deliveryDate === undefined ? [] : surchargesOn(rows, retail, deliveryDate);
+    deliveryDate === undefined
+      ? []
+      : surchargesOn(rows, calendarDays, retail, deliveryDate);
   const price = pricePointFrom(retail, surcharges);
   done({
     sku: productId,
@@ -385,6 +409,7 @@ export async function tierPrices(query: {
     TierPricesQuerySchema.parse(query);
   const tiers = await listTiers(productId);
   const rows = await catalogProviders().price.countryPrices();
+  const calendarDays = await calendarDaysFor(deliveryDate);
 
   return tiers.map((tier) => {
     const retail = activeRetailRow(rows, productId, tier.tierKey, countryIso);
@@ -395,7 +420,7 @@ export async function tierPrices(query: {
         retail,
         deliveryDate === undefined
           ? []
-          : surchargesOn(rows, retail, deliveryDate),
+          : surchargesOn(rows, calendarDays, retail, deliveryDate),
       ),
     };
   });
@@ -441,12 +466,14 @@ export async function fromPrice(query: {
  * amount, its currency, its window and its message key — nothing to compute, nothing to
  * multiply, nothing to translate at the call site.
  *
- * The range is over **delivery dates**, so the result is one entry per (date, surcharge) rather
- * than one per row: a caller holding a chip for 14 Feb 2027 wants that day's amount, not a
- * window to intersect. The amount for a destination is one amount per kind — every product's rows
- * carry it (`catalogue:check`'s `surcharge-amount` mode ties each row to the destination's
- * authored figure), so a disagreement between two products' rows **throws** here rather than one
- * of them being shown on a chip that applies to the whole catalogue.
+ * The range is over **delivery dates**, so the result is one entry per date that carries a
+ * surcharge: a caller holding a chip for 14 Feb 2027 wants that day's amount, not a window to
+ * intersect. Each date carries **one** surcharge (spec 024 §13 Q3): the country calendar's peak
+ * surcharge when the date has one, else the Sunday row on a Sunday. The Sunday amount for a
+ * destination is one amount — every product's rows carry it (`catalogue:check`'s
+ * `surcharge-amount` mode ties each row to the destination's authored figure), so a
+ * disagreement between two products' rows **throws** here rather than one of them being shown on
+ * a chip that applies to the whole catalogue.
  */
 export async function dateSurcharges(
   countryIso: CountryIso2,
@@ -457,36 +484,45 @@ export async function dateSurcharges(
   const rows = (await catalogProviders().price.countryPrices()).filter(
     (row) => row.countryIso2 === destination && row.surchargeKind !== null,
   );
+  const calendarDays = await calendarDayProvider().activeDays();
 
   const dated: DatedSurcharge[] = [];
   const span = daysBetween(range.from, range.to);
   for (let offset = 0; offset <= span; offset += 1) {
     const date = dayAfter(range.from, offset);
-    const byKind = new Map<SurchargeKind, Surcharge>();
-    for (const row of rows) {
-      if (!surchargeAppliesOn(row, date)) continue;
-      const surcharge = toSurcharge(row, date);
-      const seen = byKind.get(surcharge.kind);
-      if (seen === undefined) {
-        byKind.set(surcharge.kind, surcharge);
-        continue;
-      }
-      if (
-        seen.amountMinor !== surcharge.amountMinor ||
-        seen.currency !== surcharge.currency
-      ) {
-        throw new Error(
-          `\`${destination}\` prices the \`${surcharge.kind}\` surcharge on ${date} at both ${String(seen.amountMinor)} and ${String(surcharge.amountMinor)}: the amount on a date chip is one amount per destination (spec 005 §13 Q7, plan/07 §4)`,
-        );
-      }
-    }
-    for (const surcharge of [...byKind.values()].sort((left, right) =>
-      left.kind.localeCompare(right.kind),
-    )) {
-      dated.push({ ...surcharge, date });
-    }
+    const surcharge = dateSurchargeOn({
+      sunday: destinationSunday(rows, destination, date),
+      calendarDay: calendarDayOn(calendarDays, destination, date),
+    });
+    if (surcharge !== undefined) dated.push({ ...surcharge, date });
   }
   return dated;
+}
+
+/** The destination's one Sunday amount on `date`, or a throw when two products disagree. */
+function destinationSunday(
+  rows: readonly CountryPriceRecord[],
+  destination: string,
+  date: IsoDate,
+): Surcharge | undefined {
+  let seen: Surcharge | undefined;
+  for (const row of rows) {
+    if (!surchargeAppliesOn(row, date)) continue;
+    const surcharge = toSurcharge(row, date);
+    if (seen === undefined) {
+      seen = surcharge;
+      continue;
+    }
+    if (
+      seen.amountMinor !== surcharge.amountMinor ||
+      seen.currency !== surcharge.currency
+    ) {
+      throw new Error(
+        `\`${destination}\` prices the \`${surcharge.kind}\` surcharge on ${date} at both ${String(seen.amountMinor)} and ${String(surcharge.amountMinor)}: the amount on a date chip is one amount per destination (spec 005 §13 Q7, plan/07 §4)`,
+      );
+    }
+  }
+  return seen;
 }
 
 /** The calendar day `offset` days after a `YYYY-MM-DD` day. No zone, for `isSunday()`'s reason. */

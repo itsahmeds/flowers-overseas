@@ -64,7 +64,7 @@ describe("the pricing runbook (AC-26, T-24)", () => {
 
   it("carries the dated item `/review 47` asked for: next year's peak rows", () => {
     expect(runbook).toContain("## 8. Dated items");
-    expect(runbook).toContain("PEAK_DAYS");
+    expect(runbook).toContain("country_calendar_day");
     expect(runbook).toContain("2027/28 peak-day rows");
   });
 

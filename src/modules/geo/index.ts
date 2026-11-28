@@ -202,3 +202,20 @@ export {
   type PreflightResult,
   type SupplyModel,
 } from "./go-live.ts";
+// The country calendar (spec 024 §5.2; TASK-496): peak and closed days as data, and the
+// provider spec 005's `dateSurcharges()` reads peak surcharges through.
+export {
+  CalendarDayInputSchema,
+  CountryCalendarDaySchema,
+  PeakSuggestionSchema,
+  calendarDayKinds,
+  type CalendarDayInput,
+  type CalendarDayKind,
+  type CountryCalendarDay,
+  type OrderBy,
+  type PeakSuggestion,
+} from "./calendar-days/schemas.ts";
+export {
+  type CalendarDayProvider,
+  calendarDayProvider,
+} from "./calendar-days/provider.ts";

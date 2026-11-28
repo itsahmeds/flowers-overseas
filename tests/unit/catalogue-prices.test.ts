@@ -12,6 +12,7 @@
  * Nothing here computes a price: `resolvePrice`, `convert`, `roundToStyle` and `vatBreakdown` are
  * TASK-065…TASK-067's, and their tests are theirs.
  */
+import calendarDays from "../../seed/data/calendar-days.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 
 import {
@@ -26,7 +27,6 @@ import {
   ADDON_COUNTRY_PRICES,
   COUNTRY_PRICES,
   DESTINATION_PRICING,
-  PEAK_DAYS,
   PRICED_DESTINATIONS,
   PRICE_ACTIVE_FROM,
   SURCHARGE_LABEL_KEYS,
@@ -320,7 +320,6 @@ describe("the authored price dataset (AC-6 / T-04's price half)", () => {
 
 describe("surcharges are dated rows, never a multiplier (§13 Q7, AC-16's data half)", () => {
   const sunday = COUNTRY_PRICES.filter((row) => row.surchargeKind === "sunday");
-  const peak = COUNTRY_PRICES.filter((row) => row.surchargeKind === "peak_day");
 
   it("has one open-ended Sunday row per (product, destination) at +EUR 4 equivalent", () => {
     // Minus the destinations that carry no Sunday row at all (spec 004 §14 A19; TASK-120): a
@@ -356,19 +355,18 @@ describe("surcharges are dated rows, never a multiplier (§13 Q7, AC-16's data h
     expect(destinationPricingFor("RO").sundaySurchargeMinor).toBe(2000);
   });
 
-  it("has one closed-window peak-day row per named day at +EUR 6 equivalent", () => {
-    expect(peak).toHaveLength(
-      PRODUCTS.length * PRICED_DESTINATIONS.length * PEAK_DAYS.length,
+  it("prices peak days in the seed calendar at each destination's +EUR 6 equivalent (spec 024 §5.1)", () => {
+    // No `country_price` row carries a peak day since `0051`: the 14 Feb and 8 Mar 2027 rows
+    // moved to `seed/data/calendar-days.json` at the same amounts, so no price moved with them.
+    expect(
+      COUNTRY_PRICES.map((row) => row.surchargeKind).toSorted(),
+    ).not.toContain("peak_day");
+    const moved = calendarDays.rows.filter(
+      (row) => row.date === "2027-02-14" || row.date === "2027-03-08",
     );
-    expect(PEAK_DAYS.map((day) => day.date)).toEqual([
-      "2027-02-14",
-      "2027-03-08",
-    ]);
-    for (const row of peak) {
-      // A closed window is what keeps "exactly one open-ended row per key" true with two peak
-      // days on the books, and what makes `dateSurcharges()` return it only for its own date.
-      expect(row.activeTo, `${row.sku} ${row.countryIso2}`).not.toBeNull();
-      expect(row.retailMinor).toBe(
+    expect(moved).toHaveLength(PRICED_DESTINATIONS.length * 2);
+    for (const row of moved) {
+      expect(row.surchargeMinor, `${row.countryIso2} ${row.date}`).toBe(
         destinationPricingFor(row.countryIso2).peakDaySurchargeMinor,
       );
     }
@@ -378,25 +376,6 @@ describe("surcharges are dated rows, never a multiplier (§13 Q7, AC-16's data h
         (iso2) => destinationPricingFor(iso2).peakDaySurchargeMinor,
       ),
     ).toEqual([2500, 600, 600, 600, 600, 3000, 600]);
-    expect(destinationPricingFor("DE").peakDaySurchargeMinor).toBe(600);
-    expect(destinationPricingFor("PL").peakDaySurchargeMinor).toBe(2500);
-    expect(destinationPricingFor("RO").peakDaySurchargeMinor).toBe(3000);
-  });
-
-  it("keeps the two peak windows closed, one delivery day each and non-overlapping", () => {
-    // Two windows live on one delivery date would both apply, and a doubled surcharge is the
-    // drip price `plan/07` §4 forbids; `catalogue:check`'s `ambiguous-price` mode gates it.
-    expect(PEAK_DAYS.map((day) => [day.date, day.endsBefore])).toEqual([
-      ["2027-02-14", "2027-02-15"],
-      ["2027-03-08", "2027-03-09"],
-    ]);
-    for (const [index, day] of PEAK_DAYS.entries()) {
-      const previous = PEAK_DAYS[index - 1];
-      expect(day.date < day.endsBefore, day.occasionKey).toBe(true);
-      if (previous !== undefined) {
-        expect(day.date >= previous.endsBefore, day.occasionKey).toBe(true);
-      }
-    }
   });
 
   it("never has two open-ended rows for one (product, country, tier, surcharge)", () => {

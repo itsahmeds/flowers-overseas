@@ -396,6 +396,44 @@ export const partnerBlackout = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* partner_capacity_day (`0051`, spec 024 §5.1)                               */
+/* -------------------------------------------------------------------------- */
+
+/** `partner_capacity_day.set_by_role`: who set a florist's capacity for a date. */
+export const capacitySetByRoles = ["florist", "admin"] as const;
+
+/** A florist's capacity on one date, over its default `capacity_per_day`. Upserted. */
+export const partnerCapacityDay = pgTable(
+  "partner_capacity_day",
+  {
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => fulfillmentPartner.id, { onDelete: "restrict" }),
+    date: date("date", { mode: "string" }).notNull(),
+    capacity: integer("capacity").notNull(),
+    setByRole: text("set_by_role").notNull(),
+    setBy: uuid("set_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    ...timestamps,
+  },
+  (table) => [
+    primaryKey({
+      name: "partner_capacity_day_pkey",
+      columns: [table.partnerId, table.date],
+    }),
+    check(
+      "partner_capacity_day_capacity_check",
+      sql`${table.capacity} between 0 and 500`,
+    ),
+    check(
+      "partner_capacity_day_set_by_role_check",
+      sql.raw(`set_by_role in ${valueList(capacitySetByRoles)}`),
+    ),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
 /* partner_catalog_mapping                                                    */
 /* -------------------------------------------------------------------------- */
 

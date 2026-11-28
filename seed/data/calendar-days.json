@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "source": "seed",
+  "entity": "country_calendar_day",
+  "origin": "authored",
+  "notes": [
+    "Spec 024 §5.1 and §13 Q1, Q2 (TASK-496): the peak days of each destination as data. A peak row carries the date surcharge in integer minor units of the country's currency (never authored here: the seed and the migration's guard take the country's), an optional earlier order-by (days before the date, and a local time in the destination's zone) and an optional order cap. A `closed` row makes a date unselectable and carries none of them.",
+    "The 14 February and 8 March 2027 rows of every destination are the `peak_day` rows `country_price` held before migration 0051 moved them here, at the same amounts, so no price moves with the move. Poland's 26 May, 30 and 31 October 2027 and Germany's 9 May 2027 are §13 Q1's additions; the order-by times are §13 Q2's (Valentine's and Women's Day two days before at 18:00, Mother's Day and All Saints one day before at 18:00).",
+    "Rows are superseded in admin, never edited (spec 024 §5.1): the seed inserts a missing (country, date) and never touches one that exists, retired or not. Next year's rows come from admin's 'Suggest peak days', not from this file."
+  ],
+  "rows": [
+    {
+      "countryIso2": "DE",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 600,
+      "orderBy": {
+        "daysBefore": 2,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "DE",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "DE",
+      "date": "2027-05-09",
+      "kind": "peak",
+      "occasionKey": "mothers_day",
+      "surchargeMinor": 600,
+      "orderBy": {
+        "daysBefore": 1,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "ES",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "ES",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "FR",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "FR",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "IT",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "IT",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "NL",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "NL",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 600,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "PL",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 2500,
+      "orderBy": {
+        "daysBefore": 2,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "PL",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 2500,
+      "orderBy": {
+        "daysBefore": 2,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "PL",
+      "date": "2027-05-26",
+      "kind": "peak",
+      "occasionKey": "mothers_day",
+      "surchargeMinor": 2500,
+      "orderBy": {
+        "daysBefore": 1,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "PL",
+      "date": "2027-10-30",
+      "kind": "peak",
+      "occasionKey": "all_saints",
+      "surchargeMinor": 2500,
+      "orderBy": {
+        "daysBefore": 1,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "PL",
+      "date": "2027-10-31",
+      "kind": "peak",
+      "occasionKey": "all_saints",
+      "surchargeMinor": 2500,
+      "orderBy": {
+        "daysBefore": 1,
+        "localTime": "18:00"
+      },
+      "orderCap": null
+    },
+    {
+      "countryIso2": "RO",
+      "date": "2027-02-14",
+      "kind": "peak",
+      "occasionKey": "valentines",
+      "surchargeMinor": 3000,
+      "orderBy": null,
+      "orderCap": null
+    },
+    {
+      "countryIso2": "RO",
+      "date": "2027-03-08",
+      "kind": "peak",
+      "occasionKey": "womens_day",
+      "surchargeMinor": 3000,
+      "orderBy": null,
+      "orderCap": null
+    }
+  ]
+}

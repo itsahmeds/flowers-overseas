@@ -45,7 +45,11 @@ import { toCountryHolidayRow } from "../src/modules/geo/delivery/projections.ts"
 
 import type { SeedTree } from "./check.ts";
 import { datasetRows } from "./diff.ts";
-import { HolidaysFileSchema, ProductsFileSchema } from "./schema/index.ts";
+import {
+  CalendarDaysFileSchema,
+  HolidaysFileSchema,
+  ProductsFileSchema,
+} from "./schema/index.ts";
 import type { SeedRow } from "./target.ts";
 
 /** The groups `--only` selects, in dependency order. */
@@ -246,6 +250,18 @@ function values(row: SeedRow): Record<string, SeedCell> {
 /**
  * The whole plan, in dependency order. `tree` is `readSeedTree(root)`.
  */
+/** The `country_calendar_day` columns the seed writes once, on insert (spec 024 §5.1). */
+const CALENDAR_DAY_COLUMNS = [
+  "kind",
+  "occasion_key",
+  "surcharge_minor",
+  "currency_code",
+  "order_by_days_before",
+  "order_by_local",
+  "order_cap",
+  "source",
+] as const;
+
 export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
   const dataset = datasetRows(tree);
   const countries = COUNTRIES;
@@ -299,6 +315,11 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
     holidaysRaw === undefined
       ? { rows: [] }
       : HolidaysFileSchema.parse(holidaysRaw);
+  const calendarRaw = tree.raw.get("calendar-days.json");
+  const calendarDays =
+    calendarRaw === undefined
+      ? { rows: [] }
+      : CalendarDaysFileSchema.parse(calendarRaw);
   const geo: SeedTablePlan[] = [
     {
       group: "geo",
@@ -349,6 +370,32 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
             }
           : undefined,
       ),
+    },
+    {
+      // Spec 024 §5.1 (TASK-496): superseded in admin, never edited, so the seed only inserts a
+      // missing (country, date) and leaves every existing row, retired or not, as it is.
+      group: "geo",
+      table: "country_calendar_day",
+      key: ["country_id", "date"],
+      sourceGuarded: true,
+      insertOnlyColumns: CALENDAR_DAY_COLUMNS,
+      rows: calendarDays.rows
+        .filter((day) => seededIso2.has(day.countryIso2))
+        .map((day) => ({
+          country_id: ref("country", day.countryIso2),
+          date: day.date,
+          kind: day.kind,
+          occasion_key: day.occasionKey,
+          surcharge_minor: day.surchargeMinor,
+          currency_code:
+            day.surchargeMinor === null
+              ? null
+              : destinationPricingFor(day.countryIso2).currency,
+          order_by_days_before: day.orderBy?.daysBefore ?? null,
+          order_by_local: day.orderBy?.localTime ?? null,
+          order_cap: day.orderCap,
+          source: "seed",
+        })),
     },
     {
       group: "geo",

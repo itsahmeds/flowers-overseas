@@ -98,8 +98,11 @@ export const addonKinds = [
   "stationery",
 ] as const;
 
-/** `country_price.surcharge_kind`: a surcharge is its own dated row, never a multiplier. */
-export const surchargeKinds = ["sunday", "peak_day"] as const;
+/**
+ * `country_price.surcharge_kind`: a surcharge is its own dated row, never a multiplier. Only the
+ * Sunday one since `0051` (spec 024 §5.1): a peak day's surcharge is a `country_calendar_day`.
+ */
+export const surchargeKinds = ["sunday"] as const;
 
 /** `('a', 'b')` for a `CHECK … IN` list, from the tuples above. */
 function valueList(values: readonly string[]): string {
