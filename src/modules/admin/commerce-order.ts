@@ -18,6 +18,7 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { SkuSchema } from "@/config/catalogue/schemas";
 import { applyCommand, commandOutcome } from "@/lib/command-tags";
 import type { DbActor } from "@/lib/db";
 import { isCoreRangeSize } from "@/modules/catalog";
@@ -30,8 +31,6 @@ export const COMMERCE_ORDER_ACTIONS = Object.freeze({
   coreRank: "catalogue.core_rank_set",
   sortWeight: "country.sort_weight_set",
 } as const);
-
-const SkuSchema = z.string().regex(/^FO-[A-Z]{2}-\d{3}$/u);
 
 /** `product_core_rank_check`: 1 to 20, or null for "not core". */
 export const CoreRankSetSchema = z.strictObject({
