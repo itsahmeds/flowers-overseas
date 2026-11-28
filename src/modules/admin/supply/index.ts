@@ -24,6 +24,8 @@ export {
 } from "./core";
 export { supplyCsv, supplyCsvFilename } from "./csv";
 export {
+  partnerPriceHistory,
+  type PriceChange,
   readSupply,
   SUPPLY_VIEW_ACTION,
   type SupplyCountry,

@@ -36,7 +36,8 @@
       "publish": "Publish",
       "reviews": "Reviews",
       "countries": "Countries",
-      "media": "Photos"
+      "media": "Photos",
+      "supply": "Supply"
     },
     "roles": {
       "admin": "admin",
@@ -727,7 +728,8 @@
         "payoutTerms": "Payout terms",
         "money": "Money",
         "relationship": "Relationship",
-        "contracts": "Contracts"
+        "contracts": "Contracts",
+        "prices": "Products and prices"
       },
       "list": {
         "followUpsDue": "Follow-ups due",
@@ -1033,6 +1035,46 @@
           "target": "This document is no longer on file."
         },
         "loading": "Loading documents…"
+      },
+      "prices": {
+        "title": "Bouquets and margin",
+        "caption": "Bouquets this florist makes, with the retail price and our margin",
+        "readOnly": "Read only. Florist prices and retail prices change in the catalogue.",
+        "matrix": "Open the Supply page",
+        "column": {
+          "product": "Product",
+          "size": "Size",
+          "canFulfil": "Can make",
+          "floristPrice": "Florist price",
+          "country": "Country",
+          "saleable": "On sale",
+          "retail": "Retail",
+          "vat": "VAT",
+          "net": "Net",
+          "margin": "Margin",
+          "share": "Florist share of net",
+          "flags": "Flags"
+        },
+        "origin": {
+          "own": "Own bouquet",
+          "also": "Also makes"
+        },
+        "noPrice": "No open retail price here, so no margin yet.",
+        "cannotMake": "Not made by this florist, so no margin is shown.",
+        "nowhere": "No open price and no coverage in any country.",
+        "addons": "Add-ons: no agreed price on file",
+        "empty": {
+          "title": "No bouquets mapped yet",
+          "body": "Add what this florist makes on the Profile tab, under Products and payouts."
+        },
+        "history": {
+          "title": "Price history",
+          "caption": "Florist price changes from the audit log, newest first",
+          "none": "No price changes yet.",
+          "at": "Changed",
+          "before": "Before",
+          "after": "After"
+        }
       }
     },
     "applications": {
@@ -2769,7 +2811,8 @@
         "text": "Text",
         "prices": "Prices",
         "margin": "Margin",
-        "photos": "Photos"
+        "photos": "Photos",
+        "madeBy": "Made by"
       },
       "details": {
         "sku": "SKU",
@@ -2917,7 +2960,9 @@
         "supplier": "That florist cannot make bouquets: only onboarding and active florists can.",
         "mapping_failed": "The florist's price could not be saved, so nothing was saved.",
         "no_vat_rate": "This country has no VAT rate yet. Nothing was saved.",
-        "transition": "That status change is not possible from here."
+        "transition": "That status change is not possible from here.",
+        "origin_not_mapped": "That florist does not make this bouquet. Add it to their products first, then choose them here.",
+        "origin_demo": "A demo florist cannot own a bouquet on the live site."
       },
       "rule": {
         "slug": {
@@ -2987,6 +3032,46 @@
       "backupWarning": {
         "title": "No checked backup in the last 48 hours.",
         "body": "The database is the only copy of the catalogue. Check the nightly backup before you edit."
+      },
+      "madeBy": {
+        "origin": {
+          "title": "Origin",
+          "label": "Bouquet of",
+          "hint": "The florist whose design this is. Choose None if it is our own design. Never shown on the site.",
+          "none": "None (our own design)",
+          "save": "Save",
+          "gone": "The bouquet's florist no longer makes it. Choose another florist or None."
+        },
+        "badge": "Bouquet of {code}",
+        "includeDemo": "Include demo florists",
+        "show": "Show",
+        "none": {
+          "title": "No florist makes this bouquet yet",
+          "body": "Add it to a florist's products on their Profile tab, under Products and payouts."
+        },
+        "onlyDemo": {
+          "title": "Only demo florists make this bouquet",
+          "body": "Demo florists never make a real order. Tick Include demo florists to see them."
+        },
+        "prices": "Open prices {prices}, VAT and delivery included.",
+        "noPrice": "No open price in {country}.",
+        "matrix": "Supply page for {country}",
+        "caption": "Florists who make this bouquet, with sale in {country}",
+        "column": {
+          "florist": "Florist",
+          "size": "Size",
+          "canFulfil": "Can make",
+          "covers": "Covers in {country}",
+          "saleable": "On sale in {country}",
+          "floristPrice": "Florist price",
+          "shown": "Shown price",
+          "vat": "VAT",
+          "net": "Net",
+          "margin": "Margin",
+          "share": "Share of net"
+        },
+        "noFigures": "No margin: no open price, or this size cannot be made.",
+        "nowhere": "Also mapped, with no price and no coverage anywhere: {codes}."
       }
     },
     "countries": {
@@ -3279,6 +3364,62 @@
         "fingerprint": "Fingerprint",
         "usedOn": "Used on"
       }
+    },
+    "supply": {
+      "title": "Supply",
+      "sub": "Which florist makes which bouquet, and where a bouquet is at risk.",
+      "csv": "Download CSV",
+      "filter": {
+        "label": "Filter the supply matrix",
+        "country": "Country",
+        "countryDefault": "First live country",
+        "status": "Status",
+        "statusDefault": "Active and draft",
+        "flag": "Flag",
+        "flagAll": "All flags",
+        "flagError": "This flag needs finance access.",
+        "includeDemo": "Include demo florists",
+        "show": "Show"
+      },
+      "counts": "Rows per flag",
+      "flag": {
+        "no_active_florist": "No active florist",
+        "single_florist": "Only one florist",
+        "unpriced": "Unpriced",
+        "payout_share_high": "Share above {limit}",
+        "price_spread": "Price spread"
+      },
+      "cell": {
+        "notMapped": "Not made by this florist",
+        "cannotMake": "Cannot make",
+        "makes": "Makes"
+      },
+      "caption": "Bouquet sizes priced in {country} or made by florists who cover {country}",
+      "column": {
+        "product": "Bouquet and size",
+        "flags": "Flags"
+      },
+      "shown": "Shown {price}",
+      "noFlag": "None",
+      "notDrawn": "The matrix is not drawn. Choose another flag and show again.",
+      "noCountry": "No country is set up yet.",
+      "empty": "No bouquets match {country} with these filters.",
+      "clear": "Clear filters",
+      "allSaleable": "Every priced bouquet has two or more active florists. No flag here.",
+      "saleable": "Yes",
+      "reason": {
+        "demo": "Demo florist",
+        "not_active": "Florist not active",
+        "cannot_make": "Cannot make",
+        "no_coverage": "No coverage there",
+        "no_price": "No open price"
+      },
+      "coverage": "{names} ({count, plural, one {# area} other {# areas}})",
+      "oneSize": "One size",
+      "yes": "Yes",
+      "no": "No",
+      "noRate": "No rate",
+      "rate": "From {from} at the ECB rate of {date}"
     }
   },
   "emails": {

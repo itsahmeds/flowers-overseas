@@ -201,6 +201,8 @@ describe("the florist tab bar (AC-1, AC-2)", () => {
     expect(keys(["admin"])).toEqual([
       "profile",
       "payoutTerms",
+      // TASK-443 (030b AC-1): Products and prices is admin only.
+      "prices",
       "money",
       "relationship",
       // TASK-442 (AC-36): Contracts is admin only.
@@ -216,6 +218,7 @@ describe("the florist tab bar (AC-1, AC-2)", () => {
     expect(tabs.map((tab) => tab.href)).toEqual([
       "/admin/partners/pl-krk-pod-lipa",
       "/admin/partners/pl-krk-pod-lipa#terms",
+      "/admin/partners/pl-krk-pod-lipa/prices",
       "/admin/partners/pl-krk-pod-lipa/money",
       "/admin/partners/pl-krk-pod-lipa/relationship",
       "/admin/partners/pl-krk-pod-lipa/contracts",

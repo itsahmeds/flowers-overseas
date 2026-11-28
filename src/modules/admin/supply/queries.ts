@@ -15,6 +15,7 @@ import { z } from "zod";
 import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
 import type { DbTransaction } from "@/lib/db";
 
+import { partnerStatuses } from "../../../../db/schema/partners";
 import type { AdminRunner } from "../users";
 
 import {
@@ -54,12 +55,13 @@ const ProductRow = z.object({
   status: z.enum(PRODUCT_STATUSES),
   name: z.string().nullable(),
   origin: z.uuid().nullable(),
+  origin_updated_at: z.coerce.date().nullable(),
   tiers: z.array(z.object({ tierKey: z.string(), sort: Int })),
 });
 const PartnerColumns = {
   partner_id: z.uuid(),
   code: z.string(),
-  partner_status: z.string(),
+  partner_status: z.enum(partnerStatuses),
   city_label: z.string(),
 };
 const MappingRow = z.object({
@@ -114,7 +116,7 @@ function coveringPartners(iso2: string): SQL {
 function partnerOf(row: {
   partner_id: string;
   code: string;
-  partner_status: string;
+  partner_status: SupplyPartner["status"];
   city_label: string;
 }): SupplyPartner {
   return {
@@ -143,7 +145,7 @@ export async function supplyFacts(
   const country = scope.kind === "country" ? scope.iso2 : null;
   const products = (
     await db.execute(sql`
-      SELECT p.id, p.sku, p.status, tr.name, po.partner_id AS origin,
+      SELECT p.id, p.sku, p.status, tr.name, po.partner_id AS origin, po.updated_at AS origin_updated_at,
              coalesce((SELECT json_agg(json_build_object('tierKey', t.tier_key, 'sort', t.sort)
                                        ORDER BY t.sort, t.tier_key)
                          FROM product_tier t WHERE t.product_id = p.id),
@@ -230,6 +232,7 @@ function factsOf(
       name: row.name ?? row.sku,
       status: row.status,
       originPartnerId: row.origin,
+      originUpdatedAt: row.origin_updated_at?.toISOString() ?? null,
       tiers: row.tiers,
     })),
     partners: [...partners.values()],
@@ -257,6 +260,61 @@ function factsOf(
     })),
     rates: { base: "EUR", asOf: rates[0]?.as_of ?? today, ratePpm },
   };
+}
+
+/** One change of a florist's price for a size, from the audit log (AC-25). */
+export interface PriceChange {
+  readonly at: Date;
+  readonly sku: string;
+  readonly name: string;
+  readonly tierKey: string;
+  readonly currency: string;
+  readonly beforeMinor: number;
+  readonly afterMinor: number;
+}
+
+const PriceChangeRow = z.object({
+  at: z.coerce.date(),
+  sku: z.string(),
+  name: z.string().nullable(),
+  tier_key: z.string(),
+  currency: z.string(),
+  before_minor: Int,
+  after_minor: Int,
+});
+
+/** Every price change of one florist's mappings, newest first (the mapping's audit rows). */
+export async function partnerPriceHistory(
+  db: SupplyExecutor,
+  partnerId: string,
+): Promise<PriceChange[]> {
+  const rows = await db.execute(sql`
+    SELECT a.at, p.sku, tr.name, coalesce(m.tier_key, '') AS tier_key,
+           m.currency_code AS currency,
+           a.before ->> 'partner_payout_minor' AS before_minor,
+           a.after ->> 'partner_payout_minor' AS after_minor
+      FROM audit_log a
+      JOIN partner_catalog_mapping m ON m.id::text = a.entity_id
+      JOIN product p ON p.id = m.product_id
+      LEFT JOIN product_translation tr ON tr.product_id = p.id AND tr.locale_code = 'en'
+     WHERE a.entity_table = 'partner_catalog_mapping'
+       AND m.partner_id = ${partnerId}
+       AND a.before ? 'partner_payout_minor'
+       AND a.after ? 'partner_payout_minor'
+     ORDER BY a.at DESC, a.id
+     LIMIT 200`);
+  return rows.map((row) => {
+    const parsed = PriceChangeRow.parse(row);
+    return {
+      at: parsed.at,
+      sku: parsed.sku,
+      name: parsed.name ?? parsed.sku,
+      tierKey: parsed.tier_key,
+      currency: parsed.currency,
+      beforeMinor: parsed.before_minor,
+      afterMinor: parsed.after_minor,
+    };
+  });
 }
 
 /** Runs a supply read in its own admin transaction (`supply.view`, or the export's action). */

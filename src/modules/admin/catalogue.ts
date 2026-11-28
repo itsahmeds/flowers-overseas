@@ -40,6 +40,7 @@ import {
   commandOutcome,
 } from "@/lib/command-tags";
 import type { AdminContextInput, DbTransaction } from "@/lib/db";
+import { appEnvironment, type DeploymentEnvironment } from "@/lib/env.schema";
 import {
   type DatedRates,
   type MarginView,
@@ -71,7 +72,11 @@ import {
   productTranslation,
 } from "../../../db/schema/catalog";
 import { country } from "../../../db/schema/geo";
-import { fulfillmentPartner } from "../../../db/schema/partners";
+import {
+  fulfillmentPartner,
+  partnerCatalogMapping,
+  productOrigin,
+} from "../../../db/schema/partners";
 
 import { type AdminRunner, adminRunner } from "./users";
 
@@ -91,6 +96,7 @@ export const CATALOGUE_ACTIONS = Object.freeze({
   delist: "catalogue.country_remove",
   price: "catalogue.price_supersede",
   draftPrice: "catalogue.price_replace",
+  origin: "catalogue.origin_set",
 } as const);
 
 export interface CatalogueActor {
@@ -115,7 +121,11 @@ export type CatalogueRefusalReason =
   | "supplier"
   | "mapping_failed"
   | "no_vat_rate"
-  | "transition";
+  | "transition"
+  /** Spec 030b `PRODUCT_ORIGIN_NOT_MAPPED`: the florist has no mapping for the product. */
+  | "origin_not_mapped"
+  /** Spec 030b `PRODUCT_ORIGIN_DEMO`: a demo florist under `production`. */
+  | "origin_demo";
 
 export interface CatalogueRefusal {
   readonly ok: false;
@@ -133,12 +143,15 @@ export interface CatalogueDeps {
   readonly invalidate: (tags: readonly string[]) => Promise<unknown>;
   /** The clock "today in the country's zone" is read from (tests pin it). */
   readonly now: () => Date;
+  /** The deployment, read at call time (a demo florist cannot own a bouquet in production). */
+  readonly environment: () => DeploymentEnvironment;
 }
 
 const defaultDeps: CatalogueDeps = {
   run: adminRunner,
   invalidate: (tags) => invalidateCache([...tags]),
   now: () => new Date(),
+  environment: () => appEnvironment(process.env),
 };
 
 class Refused extends Error {
@@ -510,6 +523,14 @@ export async function saveProduct(
       }
       if (edit.supplier !== undefined) {
         await writeSupplier(db, actor, productId, edit.supplier);
+        if (creating) {
+          await db.insert(productOrigin).values({
+            productId,
+            partnerId: edit.supplier.partnerId,
+            source: "supplier_save",
+            setBy: actor.userId ?? null,
+          });
+        }
       }
       const priced = creating ? [] : await pricedIn(db, productId);
       return {
@@ -1571,4 +1592,109 @@ export async function catalogueSuppliers(
        WHERE status IN ('active', 'onboarding') ORDER BY code`);
     return [...rows];
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/* origin (spec 030b §14.2 B, §14.4; AC-51; TASK-443)                          */
+/* -------------------------------------------------------------------------- */
+
+/** `setProductOrigin`: the florist a bouquet belongs to, or `null` for "our own design". */
+export const ProductOriginSetSchema = z
+  .object({
+    productId: z.uuid(),
+    partnerId: z.uuid().nullable(),
+    /** The origin row's `updated_at` the form saw; `null` when it saw none. */
+    expectedUpdatedAt: Version.nullable(),
+  })
+  .strict();
+
+/**
+ * Sets, replaces or deletes `product_origin` (permission `catalogue.supplier`, checked by the
+ * action). Refuses `origin_not_mapped` when the florist has no mapping for the product and
+ * `origin_demo` for a demo florist under `production`; a row newer than the form's is
+ * `conflict`. The audit trigger writes one row per change.
+ */
+export async function setProductOrigin(
+  actor: CatalogueActor,
+  input: unknown,
+  deps: Partial<CatalogueDeps> = {},
+): Promise<CatalogueResult<{ productId: string }>> {
+  const parsed = ProductOriginSetSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid", violations: [] };
+  const edit = parsed.data;
+  return command(
+    actor,
+    CATALOGUE_ACTIONS.origin,
+    undefined,
+    deps,
+    async (db, all) => {
+      const [current] = await db
+        .select({ updatedAt: productOrigin.updatedAt })
+        .from(productOrigin)
+        .where(eq(productOrigin.productId, edit.productId))
+        .for("update");
+      const seen = current?.updatedAt.toISOString() ?? null;
+      const expected =
+        edit.expectedUpdatedAt === null
+          ? null
+          : new Date(edit.expectedUpdatedAt).toISOString();
+      if (seen !== expected) refuse("conflict");
+      if (edit.partnerId === null) {
+        await db
+          .delete(productOrigin)
+          .where(eq(productOrigin.productId, edit.productId));
+      } else {
+        await assertMayOwn(db, edit.productId, edit.partnerId, all);
+        await db
+          .insert(productOrigin)
+          .values({
+            productId: edit.productId,
+            partnerId: edit.partnerId,
+            source: "admin",
+            setBy: actor.userId ?? null,
+          })
+          .onConflictDoUpdate({
+            target: productOrigin.productId,
+            set: {
+              partnerId: edit.partnerId,
+              source: "admin",
+              setBy: actor.userId ?? null,
+              setAt: sql`now()`,
+            },
+          });
+      }
+      return {
+        value: { productId: edit.productId },
+        command: { kind: "structural" },
+      };
+    },
+  );
+}
+
+/** A florist may own a bouquet it maps; a demo florist never in production. */
+async function assertMayOwn(
+  db: DbTransaction,
+  productId: string,
+  partnerId: string,
+  all: CatalogueDeps,
+): Promise<void> {
+  const [partner] = await db
+    .select({ status: fulfillmentPartner.status })
+    .from(fulfillmentPartner)
+    .where(eq(fulfillmentPartner.id, partnerId));
+  const [mapped] = await db
+    .select({ id: partnerCatalogMapping.id })
+    .from(partnerCatalogMapping)
+    .where(
+      and(
+        eq(partnerCatalogMapping.partnerId, partnerId),
+        eq(partnerCatalogMapping.productId, productId),
+      ),
+    )
+    .limit(1);
+  if (partner === undefined || mapped === undefined)
+    refuse("origin_not_mapped");
+  if (partner.status === "demo" && all.environment() === "production") {
+    refuse("origin_demo");
+  }
 }

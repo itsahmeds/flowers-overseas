@@ -13,6 +13,7 @@
  */
 import { isCurrencyCode } from "@/config/currencies";
 import type { DatedRates } from "@/modules/catalog";
+import type { PartnerStatus } from "@/modules/partners";
 
 import { exponentOf, toReporting } from "../finance/margin";
 import {
@@ -54,6 +55,8 @@ export interface SupplyProduct {
   readonly name: string;
   readonly status: ProductStatus;
   readonly originPartnerId: string | null;
+  /** The origin row's `updated_at` (ISO), the version `setProductOrigin` compares. */
+  readonly originUpdatedAt: string | null;
   readonly tiers: readonly {
     readonly tierKey: string;
     readonly sort: number;
@@ -63,7 +66,7 @@ export interface SupplyProduct {
 export interface SupplyPartner {
   readonly id: string;
   readonly code: string;
-  readonly status: string;
+  readonly status: PartnerStatus;
   readonly cityLabel: string;
 }
 

@@ -78,16 +78,11 @@ export function parseSupplyQuery(
     const value = params[name];
     return Array.isArray(value) ? value[0] : value === "" ? undefined : value;
   };
-  const status = params.status;
+  const status = [params.status ?? []].flat().filter((value) => value !== "");
   const parsed = SupplyQuerySchema.safeParse({
     country: one("country"),
     flag: one("flag"),
-    status:
-      status === undefined
-        ? undefined
-        : Array.isArray(status)
-          ? status
-          : [status],
+    status: status.length === 0 ? undefined : status,
     includeDemo: one("includeDemo"),
   });
   if (!parsed.success) {

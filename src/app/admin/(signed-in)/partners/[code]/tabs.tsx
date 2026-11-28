@@ -20,7 +20,7 @@ import { AdminBackLink, AdminRecordHead } from "@/modules/ui/admin/AdminRecord";
 import { PartnerStatusChip } from "../view";
 
 export type PartnerTabKey =
-  "profile" | "payoutTerms" | "money" | "relationship" | "contracts";
+  "profile" | "payoutTerms" | "prices" | "money" | "relationship" | "contracts";
 
 interface PartnerTabDefinition {
   readonly key: PartnerTabKey;
@@ -34,6 +34,7 @@ interface PartnerTabDefinition {
 export const PARTNER_TABS: readonly PartnerTabDefinition[] = [
   { key: "profile", path: "", anyOf: [] },
   { key: "payoutTerms", path: "#terms", anyOf: [] },
+  { key: "prices", path: "/prices", anyOf: ["finance.view"] },
   { key: "money", path: "/money", anyOf: ["finance.view"] },
   { key: "relationship", path: "/relationship", anyOf: ["partner.crm.view"] },
   { key: "contracts", path: "/contracts", anyOf: ["partner.contract.view"] },

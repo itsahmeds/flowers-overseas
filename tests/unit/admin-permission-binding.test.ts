@@ -175,6 +175,9 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/partners/[code]/money/page.tsx":
         "finance.view",
       "src/app/admin/(signed-in)/partners/[code]/page.tsx": null,
+      // Spec 030b §14.2 B (TASK-443): Products and prices is admin only; Supply admin and ops.
+      "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx":
+        "finance.view",
       "src/app/admin/(signed-in)/partners/[code]/relationship/page.tsx":
         "partner.crm.view",
       "src/app/admin/(signed-in)/partners/new/page.tsx": "partner.edit",
@@ -188,6 +191,7 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/reviews/page.tsx": "reviews.moderate",
       "src/app/admin/(signed-in)/risk/[reviewId]/page.tsx": "risk.review",
       "src/app/admin/(signed-in)/risk/page.tsx": "risk.review",
+      "src/app/admin/(signed-in)/supply/page.tsx": "supply.view",
       "src/app/admin/(signed-in)/users/page.tsx": "users.manage",
     };
     expect(pages.sort()).toEqual(Object.keys(GUARDS).sort());

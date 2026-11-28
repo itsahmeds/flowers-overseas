@@ -191,6 +191,7 @@ export {
   CatalogueListFilterSchema,
   ProductCopyEditSchema,
   ProductEditSchema,
+  ProductOriginSetSchema,
   ProductStatusChangeSchema,
   TierEditSchema,
   activationUnmet,
@@ -204,6 +205,7 @@ export {
   saveCopy,
   saveProduct,
   saveTiers,
+  setProductOrigin,
   setProductStatus,
   supersedePrice,
 } from "./catalogue";

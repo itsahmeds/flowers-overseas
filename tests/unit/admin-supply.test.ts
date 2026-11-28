@@ -26,7 +26,10 @@ const RATES = {
 const OPTIONS = { money: true, priceSpreadBp: SUPPLY_CONFIG.priceSpreadBp };
 const OPS = { ...OPTIONS, money: false };
 
-const partner = (id: string, status = "active") => ({
+const partner = (
+  id: string,
+  status: "active" | "paused" | "demo" | "offboarded" = "active",
+) => ({
   id,
   code: `fl-${id}`,
   status,
@@ -42,6 +45,7 @@ const product = (
   name: `Product ${String(n)}`,
   status,
   originPartnerId: null,
+  originUpdatedAt: null,
   tiers,
 });
 const mapping = (
@@ -404,6 +408,7 @@ describe("supplyMatrix statement count (AC-49)", () => {
             status: "active",
             name: null,
             origin: null,
+            origin_updated_at: null,
             tiers: [{ tierKey: "size_s", sort: 1 }],
           })),
         );
