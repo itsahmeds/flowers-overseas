@@ -342,6 +342,11 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         // The language popup's per-locale paths of one product page (TASK-197).
         "productAlternatePaths",
         "writeProductExistenceSummary",
+        // The product sitemap row's three reads (TASK-131): the bare URL's verdict, its
+        // indexable-locale cluster and the dated data behind its `<lastmod>`.
+        "bareProductPageIndexability",
+        "productClusterPaths",
+        "productDatedSources",
         // spec 009's product view model (TASK-125): the single input to the page, its JSON-LD
         // and its sitemap row, the tier ladder and the totals table it is built from, and the
         // PDP descriptor for spec 007's engine. `trustClaims` and `fxStates` are value sets; the

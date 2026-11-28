@@ -175,7 +175,13 @@ describe("urlsForTag — hub:{locale} and the rest of the vocabulary", () => {
   );
 
   it("resolves `sitemap` to the sitemap index and every locale's index and children, and nothing else (spec 012b §5.2, TASK-296)", async () => {
-    const children = ["static", "corridors", "categories", "occasions"];
+    const children = [
+      "static",
+      "corridors",
+      "categories",
+      "occasions",
+      "products",
+    ];
     expect(await urlsForTag(SITEMAP_CACHE_TAG, options)).toEqual([
       `${BASE_URL}/sitemap.xml`,
       ...routableLocaleCodes().flatMap((locale) => [

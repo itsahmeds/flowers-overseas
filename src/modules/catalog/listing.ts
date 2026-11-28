@@ -1298,7 +1298,7 @@ export interface ListingDatedSources {
 }
 
 /** The newest of some `YYYY-MM-DD…` values, as a day, or `undefined`. */
-function newestDay(
+export function newestDay(
   values: readonly (string | undefined)[],
 ): string | undefined {
   let newest: string | undefined;

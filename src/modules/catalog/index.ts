@@ -587,7 +587,10 @@ export type {
   ProductPageRecord,
 } from "./product";
 export {
+  bareProductPageIndexability,
   listProductPages,
+  productClusterPaths,
+  productDatedSources,
   productExistenceCounts,
   productExistenceSummaryMarkdown,
   productAlternatePaths,
