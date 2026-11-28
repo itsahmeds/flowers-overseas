@@ -18,6 +18,7 @@ export interface AdminNavItem {
     | "reviews"
     | "applications"
     | "partners"
+    | "supply"
     | "payouts"
     | "discounts"
     | "finance"
@@ -67,6 +68,13 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "partners",
     href: "/admin/partners",
     permissions: ["partner.edit", "partner.payout"],
+    built: true,
+  },
+  {
+    // Spec 030b §14.2 B (TASK-443): the Supply matrix, after Florists, for `supply.view`.
+    key: "supply",
+    href: "/admin/supply",
+    permissions: ["supply.view"],
     built: true,
   },
   {

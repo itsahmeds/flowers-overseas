@@ -417,6 +417,46 @@ const EXTERNAL_QUERY_KEYS: readonly {
     entry: "src/app/admin/(signed-in)/finance/page.tsx#kind",
     reason: "the admin finance export link's fixed kind word",
   },
+  {
+    entry: "src/app/admin/(signed-in)/supply/page.tsx#country",
+    reason: "the Supply matrix's ISO country code (TASK-443)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/page.tsx#flag",
+    reason: "the Supply matrix's fixed flag word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/page.tsx#tab",
+    reason: "the product editor's fixed tab word, linked from the matrix",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/export/route.ts#country",
+    reason: "the supply CSV's ISO country code",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/export/route.ts#partner",
+    reason: "the supply CSV's partner code (a business slug)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/export/route.ts#includeDemo",
+    reason: "the supply CSV's demo switch, a fixed word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#tab",
+    reason: "the product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#country",
+    reason: "the Supply matrix link's ISO country code",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#partner",
+    reason: "the supply CSV link's partner code (a business slug)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/made-by.tsx#country",
+    reason: "the Supply matrix link's ISO country code",
+  },
 ];
 const EXTERNAL = EXTERNAL_QUERY_KEYS.map(({ entry }) => entry);
 
@@ -902,6 +942,16 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/applications/page.tsx#status",
         "src/app/admin/(signed-in)/basket-reminders/page.tsx#range",
         "src/app/admin/(signed-in)/finance/page.tsx#kind",
+        "src/app/admin/(signed-in)/supply/page.tsx#country",
+        "src/app/admin/(signed-in)/supply/page.tsx#flag",
+        "src/app/admin/(signed-in)/supply/page.tsx#tab",
+        "src/app/admin/(signed-in)/supply/export/route.ts#country",
+        "src/app/admin/(signed-in)/supply/export/route.ts#partner",
+        "src/app/admin/(signed-in)/supply/export/route.ts#includeDemo",
+        "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#tab",
+        "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#country",
+        "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#partner",
+        "src/app/admin/(signed-in)/catalogue/products/made-by.tsx#country",
       ]);
       expect(urlPiiViolations(repoRoot)).toEqual([]);
     },

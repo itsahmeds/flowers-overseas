@@ -62,6 +62,7 @@ import {
   AdminSection,
 } from "@/modules/ui/admin/AdminRecord";
 import { AdminFrame } from "../../../frame";
+import { MadeByTab } from "../made-by";
 import {
   attachPhotoAction,
   confirmPriceAction,
@@ -92,6 +93,7 @@ const TABS = [
   "photos",
   "prices",
   "margin",
+  "madeBy",
 ] as const;
 const PHOTO_REFUSALS = [
   "invalid",
@@ -134,6 +136,7 @@ const QuerySchema = z
       .optional()
       .catch(undefined),
     photoReason: z.enum(PHOTO_REFUSALS).optional().catch(undefined),
+    includeDemo: z.literal("1").optional().catch(undefined),
   })
   .catch({ tab: "details", locale: "en" });
 
@@ -1244,6 +1247,13 @@ export default async function ProductEditorPage({
         query={query}
         outcome={outcome}
         mayPrice={mayPrice}
+      />
+    ) : tab === "madeBy" ? (
+      <MadeByTab
+        productId={view.id}
+        sku={view.sku}
+        session={session}
+        includeDemo={query.includeDemo === "1"}
       />
     ) : (
       <MarginTab

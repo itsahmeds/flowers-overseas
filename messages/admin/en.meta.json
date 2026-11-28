@@ -13158,5 +13158,560 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "613d8e9194b843aef1ac5c9574bad51cefbb2f9b9c6659ce1717c1522b0e0115"
+  },
+  "admin.nav.supply": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bf428d3ff5c6e4de55176c555db4a496b31f33e53e026098bf983a8bfba6fd43"
+  },
+  "admin.catalogue.refused.origin_not_mapped": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ae15417b5386ff5ce52332448cafe6999b9125c99f2fff9a97ed6de760d211f8"
+  },
+  "admin.catalogue.refused.origin_demo": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4186d194d1faa6fb3cb0f9e3b16711154ea443c3ac4073bda196204617e4ad8c"
+  },
+  "admin.catalogue.tabs.madeBy": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "25a239179c0c4a9458e0a2ec3587e8ad4a002a41e9a96dcbb4e133987acc34b4"
+  },
+  "admin.catalogue.madeBy.origin.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d3e1c5f8a6e240fc97f057908e6f99feebc73acb865b641a38e28d6ae9b1264c"
+  },
+  "admin.catalogue.madeBy.origin.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "12894db026603198dd80e4515e6b9f8e65f0b03b34799bd91544c2be422f1709"
+  },
+  "admin.catalogue.madeBy.origin.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e31da9bb92afdc63be6ea7ee1bda262c8f00e19b9d225606abcc70edb0dfa689"
+  },
+  "admin.catalogue.madeBy.origin.none": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9f15dcf6322a52df67dfad234503a21775cdb0982a78561ac05b4bd4f6c871fb"
+  },
+  "admin.catalogue.madeBy.origin.save": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d"
+  },
+  "admin.catalogue.madeBy.origin.gone": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2ff99f3f6b5a447a01c06fcead7db486e8271085fc9d5993c47f70f3b0a94b82"
+  },
+  "admin.catalogue.madeBy.badge": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f07d50128f52621a76ff1846d2592e7a673642971692f3036dca6fb0685e369c"
+  },
+  "admin.catalogue.madeBy.includeDemo": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f557412820a3bf1b210d526336843bfc1b0e9e072438145ea7fd21d47a38c3a8"
+  },
+  "admin.catalogue.madeBy.show": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0df6f1cad36c49da768a6efdcc2c4be102f5729f7381cb53e4ff8061d17eaeb6"
+  },
+  "admin.catalogue.madeBy.none.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "080dce88aa10eb632b8960ecce175fba1f358767cc397e5a8c075144e7c69309"
+  },
+  "admin.catalogue.madeBy.none.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3dfbf3063297d053c805fa589555a486edb49f4443f8897fd2f0dc2418e3ae71"
+  },
+  "admin.catalogue.madeBy.onlyDemo.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "30711995d88b1b6a01744f87957e82bc97c01c9bfe29aba7082365dfef976d9f"
+  },
+  "admin.catalogue.madeBy.onlyDemo.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "946f76d55ed6d8f764a6aee6462122e113217afd46ae4fc73f9159820393f1d9"
+  },
+  "admin.catalogue.madeBy.prices": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4fb6f34e3235d8956a12358cb3dfab75babac5f96f618858600cea66c6aff7e7"
+  },
+  "admin.catalogue.madeBy.noPrice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "58e94b9006eedbbf8bab7e8dda39df0fcf4fd26c208a1116dcc84344556254be"
+  },
+  "admin.catalogue.madeBy.matrix": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1c576c02d3925944c635f201d4d7ccd6137fa132c5a828a0f65571020d05f81e"
+  },
+  "admin.catalogue.madeBy.caption": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "91a33024bb0bfe603d162500d4d2ab3574b094c8dff14b37de7f9bfbeac10617"
+  },
+  "admin.catalogue.madeBy.column.florist": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bc73228122425f9fbfab87602198c7d77b556ce31b0a87c7dd592c1f180ee3f6"
+  },
+  "admin.catalogue.madeBy.column.size": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b"
+  },
+  "admin.catalogue.madeBy.column.canFulfil": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9e0a3e92890640eef9d8655001b469a0d443e7cb7eb8a8beee90780604262d79"
+  },
+  "admin.catalogue.madeBy.column.covers": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9e2d538a734ded2c0c191520506a35ab45fc4986f9374b3f5ca146a1482fe7dc"
+  },
+  "admin.catalogue.madeBy.column.saleable": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "71af974985646d51c233e18d9980ba6b7247cf6842653dd0815688d4d6482fe3"
+  },
+  "admin.catalogue.madeBy.column.floristPrice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3bbc211b6bbf68b1fa3c19d88dc76121bbc62278c566d73fdff2407409b431d7"
+  },
+  "admin.catalogue.madeBy.column.shown": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ebae213d7a8f719a7c20208290c8d867287780a55e029ea5a52c25575099fb21"
+  },
+  "admin.catalogue.madeBy.column.vat": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4885a17383f949c7b45650abce6474987141080831e902c37623e8a09ec3188f"
+  },
+  "admin.catalogue.madeBy.column.net": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "660fb2c41d028988b2093656a80d3ae99bc67cd0d5acca5c6063793819b15881"
+  },
+  "admin.catalogue.madeBy.column.margin": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2bf63d817630601b992694bc0b0559715001b9a24e7fe0d741eea02dce9181af"
+  },
+  "admin.catalogue.madeBy.column.share": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fcb9ab6c920d8d9398177d8222d726baf4d01ccf4e8e8d2093d87039858a2944"
+  },
+  "admin.catalogue.madeBy.noFigures": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ef64b5bde8dd9859c42e07243b369416caa7d26004d83f98f5211d7076ca88c5"
+  },
+  "admin.catalogue.madeBy.nowhere": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "85b2f7cef4ed9e7e9b3cfc9bdc268389a860331cc67680cd24e37b2ba2717494"
+  },
+  "admin.partners.tab.prices": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "11e1b97b16df5885ce0aa16d1eb6ae61ed367054cc6a884b88389d31ebdbd5dc"
+  },
+  "admin.partners.prices.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "aa11104acd7507587bc92864785596d7ac99220dc539d827b1683f7baeedce6a"
+  },
+  "admin.partners.prices.caption": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "26335253b24f16750fefefd941bd6a3328625e1507cd38fb7c851cec8f48a0d4"
+  },
+  "admin.partners.prices.readOnly": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6b5ceb18393e98596a9a617a84fdd00750af46918d83f6efde4a24383f33d0d0"
+  },
+  "admin.partners.prices.matrix": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e460ace6689ef4956f4d4e03b581f28a8511bf3ad6d0195ff833770e054a5725"
+  },
+  "admin.partners.prices.column.product": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fb9ef894175c327470f768d95ca7bee65e19853a0eaace3805f8a7b8a12270da"
+  },
+  "admin.partners.prices.column.size": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b"
+  },
+  "admin.partners.prices.column.canFulfil": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9e0a3e92890640eef9d8655001b469a0d443e7cb7eb8a8beee90780604262d79"
+  },
+  "admin.partners.prices.column.floristPrice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3bbc211b6bbf68b1fa3c19d88dc76121bbc62278c566d73fdff2407409b431d7"
+  },
+  "admin.partners.prices.column.country": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "701d021d08c54579f23343581e45b65ffb1150b2c99f94352fdac4b7036dbbd5"
+  },
+  "admin.partners.prices.column.saleable": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9cb76f7e43e9ab03438f7d06c73bea75ad59c559cd72d8f54beb681e46ae7840"
+  },
+  "admin.partners.prices.column.retail": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cdb38c8dc89ad6b4a0b85eb3137345720b0fb6ca7b1e6407d09af3b47c77495c"
+  },
+  "admin.partners.prices.column.vat": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4885a17383f949c7b45650abce6474987141080831e902c37623e8a09ec3188f"
+  },
+  "admin.partners.prices.column.net": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "660fb2c41d028988b2093656a80d3ae99bc67cd0d5acca5c6063793819b15881"
+  },
+  "admin.partners.prices.column.margin": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2bf63d817630601b992694bc0b0559715001b9a24e7fe0d741eea02dce9181af"
+  },
+  "admin.partners.prices.column.share": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "51c7718e49f60430d03dc6b6042b9707214a977b54cf7ea6bcecb17060735262"
+  },
+  "admin.partners.prices.column.flags": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f38d9950af4f9fa900a7d326505740a942352e173f1f9dc85cbf17b5aca95c55"
+  },
+  "admin.partners.prices.origin.own": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fc6733f8a7ea2beade2f1b843a525718e1db4e191cafc084038ccf62fa001f0e"
+  },
+  "admin.partners.prices.origin.also": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dfaf88f0b475bf342826f3f65815ced1a4afd7a9c5d82b219d4bac53b3299291"
+  },
+  "admin.partners.prices.noPrice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b4171b5e42fd736a012c3025d7b4a72fba9cd936460b188c163ffd8c2532fb04"
+  },
+  "admin.partners.prices.cannotMake": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "753a1c885d95b9145b5b3604ac771d6279aa7bbec8c61d6efb08a56b757c3476"
+  },
+  "admin.partners.prices.nowhere": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "07df47f44730d653d00eb9c4ec106cb6adcf6e4479520e184f61a3c2de393262"
+  },
+  "admin.partners.prices.addons": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2ac4e58de5939ecc1c5e573a9ef3cd3fe55f837b2d8a52a95adf7b8fb277c8be"
+  },
+  "admin.partners.prices.empty.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2bb545c67d9dbcffaaeee3f9cdfb108d3444719c0ae416bed2b02d8976e72073"
+  },
+  "admin.partners.prices.empty.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6155f71451b7ae1f190bfac1260531f6317e6a8c2f585e89272eb89404475151"
+  },
+  "admin.partners.prices.history.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e06892c8b54d3b6031a9375130a9d67b002d1452d9bc28bfe66215a6b11a5edf"
+  },
+  "admin.partners.prices.history.caption": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ebac9ba555d4cad728805da0c4e2eaee7377ba7f77bbcacee0b71c4e7279b2b3"
+  },
+  "admin.partners.prices.history.none": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "85e4db3639c4beaf1b415d11c72d9651b7d31576fe0db8eb3345559a0fe4fa4c"
+  },
+  "admin.partners.prices.history.at": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2a6141e43be0c2125e3b5d9f74b4ff1261a0b320ff927c83d4d9b1b65585bad7"
+  },
+  "admin.partners.prices.history.before": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9bb725005055412c75a8e8d1fb5a0780595174ac8bbe5a24f768647bd4e4debe"
+  },
+  "admin.partners.prices.history.after": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7b68fe5510851da3d89100c569d3265e044d8656d95750c376b7a0972dea7330"
+  },
+  "admin.supply.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bf428d3ff5c6e4de55176c555db4a496b31f33e53e026098bf983a8bfba6fd43"
+  },
+  "admin.supply.sub": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6f8b468d47a09b0bac49793a51096fbe73db84f014c02767fe47a73c3631ad87"
+  },
+  "admin.supply.csv": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a4023b89022f326cd127e8b0f386db6c2884c194fa1c61363610c24b5bd30bcf"
+  },
+  "admin.supply.filter.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4f6701ed195d8ef10525d61a8d18ff17aaf33a21d3e9ad41d245065bb8d4c876"
+  },
+  "admin.supply.filter.country": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "701d021d08c54579f23343581e45b65ffb1150b2c99f94352fdac4b7036dbbd5"
+  },
+  "admin.supply.filter.countryDefault": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "433f25457c5b073cbb07198f47ae0eeb43073fff732d4f64effaae21f2def534"
+  },
+  "admin.supply.filter.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.supply.filter.statusDefault": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a33e965828b05ce1bfcd5135623c78b58bbda878780cea5f94b789ec9ad747c6"
+  },
+  "admin.supply.filter.flag": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "552127973f8424e17198e6078a0a52f1ad6804b2c2dc308a81b220e46a34f089"
+  },
+  "admin.supply.filter.flagAll": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "36dce7f5cd9a29b970fe54cdc29441b271b374fbf4bb0c030dd1b323541883cf"
+  },
+  "admin.supply.filter.flagError": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ec87b9fb1338be505142b88887363184f7232b7b55394f6f05cd644568f550f2"
+  },
+  "admin.supply.filter.includeDemo": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f557412820a3bf1b210d526336843bfc1b0e9e072438145ea7fd21d47a38c3a8"
+  },
+  "admin.supply.filter.show": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0df6f1cad36c49da768a6efdcc2c4be102f5729f7381cb53e4ff8061d17eaeb6"
+  },
+  "admin.supply.counts": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "244f2603aca0ecd5d4dddd3ab22ff24b857dcbb84ec857c9702568f87cf2e5fd"
+  },
+  "admin.supply.flag.no_active_florist": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b5a91c55037fa61c7a36bf1bc2fc26ac865c1c3572868fbf73148332aeb7365b"
+  },
+  "admin.supply.flag.single_florist": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e7799870f27d017d20dd64e1150cf4ab31a529b8ed8fe9ce93836e2fdc8dfdc"
+  },
+  "admin.supply.flag.unpriced": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c05dd6afbcc56f68cb9d2807c6fa7f17de6f061ce446aec248c5216f29600ac7"
+  },
+  "admin.supply.flag.payout_share_high": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bd00c61cf5da3edb9b05e6be6bef7755f30f3783906ac5d703e6553d684d84ba"
+  },
+  "admin.supply.flag.price_spread": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "691387be8e313348019b0f3c01ca8d988cee79e6ad97abc48f59b3def6a4189b"
+  },
+  "admin.supply.cell.notMapped": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1b95ad83363d19beb73112d3b7cb10620ca7c7d690a6720a638322041763e3c8"
+  },
+  "admin.supply.cell.cannotMake": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bd7b2e86b8f91654ed70911db9380ea1bcc3e9503744057f4a6fc3aef0d87357"
+  },
+  "admin.supply.cell.makes": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cb2281be76e87c785f0c968327ed3a860e5044deb7512f138266443030202544"
+  },
+  "admin.supply.caption": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9df38c7970004d2c199f71ea559a5cb69d850c27c2fcae39b7a7f360c50dccee"
+  },
+  "admin.supply.column.product": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4f8e64565d7daee0ab5bcd382eea85233f4f738f66beb38a645291edae8b3425"
+  },
+  "admin.supply.column.flags": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f38d9950af4f9fa900a7d326505740a942352e173f1f9dc85cbf17b5aca95c55"
+  },
+  "admin.supply.shown": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "079b0ed889b008a3e5be22039b5cf094cb3cda495969d8dc9dbf634a761ed8ce"
+  },
+  "admin.supply.noFlag": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "admin.supply.notDrawn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "05cf5febb5e1dfc1938269f2e57860070820adee6c50cc77f217961967919e00"
+  },
+  "admin.supply.noCountry": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2e8658dff8ddd53a8b483dc0a9dada16d778d0d4d53d4010efba6a03c934dc73"
+  },
+  "admin.supply.empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3f1266d10b1ca7ac7cde3ac0000bc7029e9b9b6e972915eb5665dbaa70298537"
+  },
+  "admin.supply.clear": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7179ea0035fca783ec62b7185659b68c75f2a7c12b909306a57183dc9b3fa44b"
+  },
+  "admin.supply.allSaleable": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6b94b106572429aa11e2ca0643c61b4de3f8960fea718afa0f11809753a056e3"
+  },
+  "admin.supply.saleable": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e"
+  },
+  "admin.supply.reason.demo": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4489b0a4df1c733f75f6f2376e45427cf8f89baee622c6343d557a7109691e43"
+  },
+  "admin.supply.reason.not_active": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5565db1805ed70fc4be6d33dcca675a3715197d8a4af8223055651fc697163af"
+  },
+  "admin.supply.reason.cannot_make": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bd7b2e86b8f91654ed70911db9380ea1bcc3e9503744057f4a6fc3aef0d87357"
+  },
+  "admin.supply.reason.no_coverage": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "210801bee52b9882dc3ac3ce5423555fd0f7e484b9794399f0c94ae553027695"
+  },
+  "admin.supply.reason.no_price": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e0e11ba4338c54147e0cf455183702f9c7309b7cec72df647143439ea1005952"
+  },
+  "admin.supply.coverage": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f25557e61bb43eae53cee0780a505b2f4d358885836df9ff2daf52f442e79cb9"
+  },
+  "admin.supply.oneSize": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "225cdeb34c4bbaa0ffa6849305ef8005315b5d72b7dfec59c7d400df5243b12c"
+  },
+  "admin.supply.yes": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e"
+  },
+  "admin.supply.no": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d"
+  },
+  "admin.supply.noRate": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b72200854e9c579d89c23505e06f3eb3cd84169e1b2d7fa3324af2e2904001a9"
+  },
+  "admin.supply.rate": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "84e99fc8eb08e07c6e969e9a9e5e294f9adfcc563a145441b10e762da3b8248e"
+  },
+  "admin.partners.prices.loading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2063f445e1a7285a0b0ccc886bc8117cee8556f1dd021369400304f2a96a2e6c"
+  },
+  "admin.supply.loading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c83f54a537da8d8602b079b9623e556d6d2cba6f4d170c36501a38445e09a941"
   }
 }

@@ -155,3 +155,46 @@ export function openTaxQuestions(
     (key) => config.taxQuestions[key].state === "open",
   );
 }
+
+/**
+ * The Supply page and its CSV (spec 030b §14.2 B, §14.4; AC-47, AC-50; TASK-443).
+ *
+ *  - `priceSpreadBp`: `price_spread` marks a florist charging more than this many basis points
+ *    above the lowest saleable florist of the same size (integers only). The payout-share
+ *    threshold is **not** here: it is spec 012b's warning line (`marginVerdict`), read, never copied;
+ *  - `csvHeader`: the first line of the supply CSV exactly. One row per (product, size, florist,
+ *    country); every amount column has its currency column beside it.
+ */
+export const SupplyConfigSchema = z
+  .object({
+    priceSpreadBp: z.number().int().min(0).max(100_000),
+    csvHeader: HeaderSchema,
+  })
+  .strict();
+export type SupplyConfig = z.infer<typeof SupplyConfigSchema>;
+
+export const SUPPLY_CONFIG: SupplyConfig = SupplyConfigSchema.parse({
+  priceSpreadBp: 2500,
+  csvHeader: [
+    "sku",
+    "product_name",
+    "product_status",
+    "size",
+    "florist_code",
+    "florist_status",
+    "country",
+    "can_fulfil",
+    "saleable",
+    "reason",
+    "retail_currency",
+    "retail_price",
+    "vat",
+    "net",
+    "florist_currency",
+    "florist_price",
+    "florist_price_retail",
+    "margin",
+    "payout_share_percent",
+    "flags",
+  ],
+});

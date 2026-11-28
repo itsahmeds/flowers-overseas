@@ -86,3 +86,35 @@ accounting export.
 ## Withdraw a wrong upload
 
 Use **Withdraw** only for a wrong upload, within 7 days of it, with a reason of at least 10 characters (kept in the audit log). The file is deleted and the previous version, if any, becomes current again with its terms copied back to the profile. Withdrawing the only agreement of an active florist pauses that florist. After 7 days withdraw is closed: upload a new version instead; both are kept.
+
+## Read the Supply page
+
+`/admin/supply` (admin and ops; menu entry **Supply**, after Florists) shows, for one country, every
+bouquet size that is priced there or made by a florist covering it (rows) against every florist who
+covers the country (columns; offboarded florists never, demo florists only with "Include demo
+florists"). The default country is the first live one by ISO code. Retired bouquets are hidden
+unless you pick them under Status.
+
+- **A cell** reads "Cannot make", nothing (that florist does not make it), or, for admin, the
+  florist's price in their currency. Ops see "Makes" instead of a price.
+- **Flags**, counted at the top; click a count to list only those rows:
+  - *No active florist*: priced here, but no active, non-demo florist who can make it covers the
+    country. A buyer cannot get it delivered: find a florist or remove the price.
+  - *Only one florist*: one florist carries the size. If they pause, the bouquet stops selling.
+  - *Unpriced*: a florist makes it and covers the country, but there is no open price here.
+  - *Share above 65%* (admin only): the florist's price is above 65% of the net sale (spec 012b's
+    warning line). Raise the retail price or agree a lower florist price.
+  - *Price spread* (admin only): two or more florists sell the size and one charges more than 25%
+    above the cheapest (compared in EUR at the newest ECB rate when currencies differ).
+- **Download CSV** (admin only): one row per bouquet, size, florist and country with the prices,
+  VAT, net, margin, share and flags. No legal name, email, phone or note is in it; it is built in
+  memory and each download is logged. The florist's **Products and prices** tab has the same CSV
+  for one florist.
+- **The other two views of the same data**: a florist's **Products and prices** tab (every bouquet
+  that florist makes, "Own bouquet" or "Also makes", the margin per country and the price history),
+  and a product's **Made by** tab in the catalogue (every florist who makes it, per country, and
+  whose bouquet it is). All three compute the figures the same way.
+- Nothing here edits anything: florist prices and what a florist makes change on the florist's
+  Profile tab, retail prices in the product's Prices tab, coverage on the florist's page.
+- **Whose bouquet it is** ("Bouquet of …") is set on the product's Made by tab, from the florists
+  who make it, or "None (our own design)". It is never shown on the site.

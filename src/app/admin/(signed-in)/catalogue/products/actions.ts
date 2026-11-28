@@ -26,6 +26,7 @@ import {
   savePhotoAlt,
   saveProduct,
   saveTiers,
+  setProductOrigin,
   setProductStatus,
   supersedePrice,
 } from "@/modules/admin";
@@ -291,4 +292,22 @@ export async function savePhotoAltAction(form: FormData): Promise<void> {
       : { photoResult: "refused", photoReason: result.reason },
   );
   redirect(`${BASE}/${sku}?${PHOTOS}&${query.toString()}`);
+}
+
+/** Spec 030b §14.2 B (AC-51; TASK-443): the bouquet's florist, or none ("our own design"). */
+export async function setOriginAction(form: FormData): Promise<void> {
+  const session = await requirePermission("catalogue.supplier");
+  const actor = await actorOf(session);
+  const sku = skuOf(form);
+  const partnerId = text(form, "partnerId");
+  const expected = text(form, "expectedUpdatedAt");
+  const result = await setProductOrigin(actor, {
+    productId: text(form, "productId"),
+    partnerId: partnerId === "" ? null : partnerId,
+    expectedUpdatedAt: expected === "" ? null : expected,
+  });
+  const query = result.ok
+    ? new URLSearchParams({ result: "saved" })
+    : refusalQuery(result);
+  redirect(`${BASE}/${sku}?tab=madeBy&${query.toString()}`);
 }

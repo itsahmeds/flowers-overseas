@@ -455,6 +455,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "marginVerdict",
         "marginView",
         "suggestedPrice",
+        // Spec 030b (TASK-443): the warning line a supply flag names, read, never copied.
+        "payoutShareWarningBp",
         // Spec 023 (GA4 item facts), exported on main before this list named it.
         "ga4ProductFacts",
       ].sort(),

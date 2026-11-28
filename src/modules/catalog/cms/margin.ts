@@ -131,6 +131,11 @@ export function marginView(input: MarginInput): MarginView {
   };
 }
 
+/** Spec 012b's warning line, for a page that names it ("share above 65 %"); never copied. */
+export function payoutShareWarningBp(): number {
+  return PAYOUT_SHARE_WARN_BP;
+}
+
 /** The price whose payout share is 60 %, VAT added, rounded up to the currency's ending. */
 export function suggestedPrice(
   highestPayoutMinor: number,

@@ -728,6 +728,7 @@ export {
 export {
   marginVerdict,
   marginView,
+  payoutShareWarningBp,
   suggestedPrice,
   type DatedRates,
   type MarginVerdict,

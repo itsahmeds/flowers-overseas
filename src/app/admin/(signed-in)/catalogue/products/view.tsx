@@ -46,6 +46,8 @@ const REASONS = [
   "mapping_failed",
   "no_vat_rate",
   "transition",
+  "origin_not_mapped",
+  "origin_demo",
 ] as const satisfies readonly CatalogueRefusalReason[];
 
 const asList = (value: unknown): string[] =>
