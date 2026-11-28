@@ -21,7 +21,10 @@
  * skip. `variant="flat"` is the hubs' (TASK-388; `category-hub-*` and `occasion-hub-*`
  * `.cm-picker.flat`): the home's inline layout on a white card with a hairline instead of the
  * shadow and the airmail edge, the label an `<h2>` (22 px on a phone, 25 px from `md`), and no
- * history hook for the home's reason. The selector's flat panel is TASK-384's skin.
+ * history hook for the home's reason. `variant="selector"` is the header selector's panel (TASK-384;
+ * `chrome-*.dc.html` frames 15, 16 and the Menu's frame 4): the hubs' flat card with the label a
+ * `<p>`, not a heading, its current country's button pressed, and its `<datalist>` shared by the
+ * bar's and the Menu's copy (`listId`; the Menu's copy passes no names and draws none).
  *
  * `data-fo-choose` is the motion module's hook: with JavaScript on, the submit becomes
  * `location.replace()` of the same GET, so the chooser leaves the history (AC-79). With a
@@ -46,7 +49,7 @@ export interface CountryPickerChoice {
 export interface CountryPickerProps {
   /** The chooser path of the page the visitor wanted, no country and no query. */
   readonly action: string;
-  readonly variant: "page" | "home" | "flat";
+  readonly variant: "page" | "home" | "flat" | "selector";
   /** `home.picker.label`. */
   readonly label: string;
   /** `home.picker.search`: the field's label and its placeholder. */
@@ -59,8 +62,12 @@ export interface CountryPickerProps {
   readonly continueTo?:
     (CountryPickerChoice & { readonly label: string }) | undefined;
   readonly chips: readonly CountryPickerChoice[];
-  /** Every registry country's name, in the one country order. */
+  /** Every registry country's name, in the one country order; none draws no `<datalist>`. */
   readonly datalist: readonly string[];
+  /** The `<datalist>`'s id; `fo-countries` unless another form on the page draws that one. */
+  readonly listId?: string;
+  /** The page's own country (lowercase): its button is drawn pressed (`.cm-chip.on`). */
+  readonly current?: string | undefined;
   /** What the visitor typed, shown back in the field (the no-match state). */
   readonly typed?: string | undefined;
   /** Prefix of the form's ids, unique on the page. */
@@ -83,6 +90,10 @@ const PILL =
 const ACCENT = `${PILL} ${PILL_ACCENT} bg-accent text-on-accent`;
 const OUTLINE = `${PILL} ${PILL_SECONDARY} bg-transparent text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)]`;
 
+/** `.cm-pl` in the selector's panel: the flat label's sizes on a `<p>` (no heading in the banner). */
+const SELECTOR_LABEL =
+  "display m-0 mb-[10px] block text-[22px] leading-[1.2] [font-variation-settings:var(--font-variation-display)] md:mb-[12px] md:text-[25px]";
+
 /** `.cm-chip`: a 44 px pill on paper with a hairline, bold. */
 const CHIP =
   "inline-flex flex-none items-center min-h-(--target-min) px-[16px] rounded-full bg-paper text-ink font-bold text-ui whitespace-nowrap cursor-pointer shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink-3)]";
@@ -97,6 +108,8 @@ export function CountryPicker({
   continueTo,
   chips,
   datalist,
+  listId = "fo-countries",
+  current,
   typed,
   idPrefix,
   hidden = [],
@@ -104,10 +117,9 @@ export function CountryPicker({
 }: CountryPickerProps): ReactElement {
   // The home and the hubs share the inline layout; only the card's skin and the label differ.
   const home = variant !== "page";
-  const flat = variant === "flat";
+  const flat = variant === "flat" || variant === "selector";
   const headingId = `${idPrefix}-l`;
   const fieldId = `${idPrefix}-to`;
-  const listId = "fo-countries";
   return (
     <form
       action={action}
@@ -117,7 +129,9 @@ export function CountryPicker({
         ? {
             className:
               "bg-surface-card rounded-letter relative overflow-hidden px-[16px] pt-[18px] pb-[16px] shadow-[inset_0_0_0_1px_var(--color-rule)] md:px-[26px] md:pt-[24px] md:pb-[22px]",
-            "data-fo-hub-picker": "",
+            [variant === "selector"
+              ? "data-fo-selector-picker"
+              : "data-fo-hub-picker"]: "",
           }
         : home
           ? {
@@ -137,7 +151,11 @@ export function CountryPicker({
             value={field.value}
           />
         ))}
-      {flat ? (
+      {variant === "selector" ? (
+        <p id={headingId} className={SELECTOR_LABEL}>
+          {label}
+        </p>
+      ) : flat ? (
         <h2
           id={headingId}
           className="display m-0 mb-[10px] block text-[22px] leading-[1.2] [font-variation-settings:var(--font-variation-display)] md:mb-[12px] md:text-[25px]"
@@ -186,8 +204,9 @@ export function CountryPicker({
             type="submit"
             name={QUERY_KEY.to}
             value={chip.code}
-            className={home ? `${CHIP} max-md:min-h-[40px]` : CHIP}
+            className={`${home ? `${CHIP} max-md:min-h-[40px]` : CHIP} aria-pressed:bg-selected aria-pressed:text-on-selected aria-pressed:shadow-none`}
             data-fo-choose-chip={chip.code}
+            {...(chip.code === current ? { "aria-pressed": true } : {})}
           >
             {chip.name}
           </button>
@@ -233,11 +252,13 @@ export function CountryPicker({
           </span>
         </button>
       </div>
-      <datalist id={listId}>
-        {datalist.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
+      {datalist.length === 0 ? null : (
+        <datalist id={listId}>
+          {datalist.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+      )}
       <p
         className={`text-ink-3 mb-0 max-w-[76ch] leading-[1.4] ${home ? "mt-[8px] text-xs md:mt-[10px]" : "mt-[10px] text-xs"}`}
       >

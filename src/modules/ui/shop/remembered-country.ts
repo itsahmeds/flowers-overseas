@@ -20,7 +20,9 @@
  *    country's page from the document's map, else the path form `/{locale}/{chooseSegment}/
  *    {iso2}/{next}`. The `shop.hub.noMoney` box takes `shop.chosen.line` and the reviewed
  *    "change destination" link to the chooser, in the same reserved box (the orchestrator's design
- *    call of 2026-10-24: the no-money sentence would be untrue beside prices).
+ *    call of 2026-10-24: the no-money sentence would be untrue beside prices). The header
+ *    selector's summary (`data-fo-selector-label`) takes `nav.sendingTo` for the country inside its
+ *    fixed-size box (AC-93; TASK-384).
  *  - **Country page, `fo_dest` naming another country:** `fo_dest` becomes the URL's country
  *    (the URL wins, AC-81). No `fo_dest` is ever created here.
  *
@@ -45,6 +47,8 @@ export interface PricesDocumentBody {
   readonly iso2: string;
   readonly chooser: string;
   readonly line: string;
+  /** The header selector's summary for the country, `nav.sendingTo` (AC-93; TASK-384). */
+  readonly sendingTo: string;
   readonly change: string;
   readonly cards: Readonly<
     Record<
@@ -127,6 +131,11 @@ export function applyPrices(d: Document, body: PricesDocumentBody): void {
     link.textContent = body.change;
     box.replaceChildren(body.line, link);
     box.setAttribute("data-fo-chosen", body.iso2);
+  }
+
+  // The header selector's summary names the remembered country, inside its fixed box (AC-93).
+  for (const label of d.querySelectorAll("[data-fo-selector-label]")) {
+    label.textContent = body.sendingTo;
   }
 }
 

@@ -82,6 +82,9 @@ export type {
   MegaMenuModel,
   MegaPanel,
 } from "./layout/mega-model.ts";
+// The header's "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384): the
+// shape the catalogue's `headerSelectorModel()` builds and `SiteHeader` draws.
+export type { HeaderSelectorModel } from "./layout/SendingToSelector.tsx";
 // Layout primitives.
 export {
   Cluster,

@@ -1612,6 +1612,8 @@
       "label": "Search bouquets, occasions, countries and help",
       "submit": "Search"
     },
+    "sendingTo": "Sending to {country}",
+    "sendingToChoose": "Sending to: choose a country",
     "utility": {
       "cutoff": "Order by 14:00 in Warsaw for delivery today",
       "cutoffShort": "Order by 14:00 in Warsaw · today",

@@ -79,6 +79,10 @@ import { HeaderSearchField, HeaderSearchForm } from "./HeaderSearch.tsx";
 import { MegaMenuAccordions, MegaMenuNav } from "./MegaMenu.tsx";
 import { MenuSheet } from "./MenuSheet.tsx";
 import {
+  type HeaderSelectorModel,
+  SendingToSelector,
+} from "./SendingToSelector.tsx";
+import {
   headerAccountItems,
   headerBasketHref,
   headerCurrencyCode,
@@ -158,6 +162,12 @@ export interface SiteHeaderProps {
    * the gallery), never a stale one.
    */
   readonly megaMenu?: MegaMenuModel;
+  /**
+   * The "Sending to" selector as this route draws it (spec 004 §14 A-founder-2026-10-24a item 5;
+   * TASK-384): `headerSelectorModel()` from the catalogue, composed by the `@header` slot like the
+   * menu. Absent → no selector.
+   */
+  readonly selector?: HeaderSelectorModel | undefined;
   /**
    * The notice bar's "Prices include delivery and VAT" claim, decided **by the route** (founder,
    * 2026-10-04: "Every price includes VAT and delivery. dont write this on home"). The `@header`
@@ -239,6 +249,7 @@ export function NoticePriceClaim(): ReactElement {
 export function SiteHeader({
   locale,
   megaMenu = EMPTY_MEGA_MENU,
+  selector,
   priceClaim = <NoticePriceClaim />,
   switcher = <LocaleSwitcher locale={locale} />,
   basketCurrent = false,
@@ -285,6 +296,20 @@ export function SiteHeader({
     all: t("search.suggest.all", { query: SUGGEST_QUERY_MARK }),
     list: searchLabels.label,
   };
+  // The selector's strings (AC-93): in context the URL's country, else the choose line.
+  const selectorLabels =
+    selector === undefined
+      ? undefined
+      : {
+          summary:
+            selector.country === null
+              ? t("nav.sendingToChoose")
+              : t("nav.sendingTo", { country: selector.country.name }),
+          picker: t("home.picker.label"),
+          search: t("home.picker.search"),
+          submit: t("home.picker.submit"),
+          remember: t("shop.choose.remember"),
+        };
   const { contact, tradingName } = COMPANY;
   /** A19's single chrome predicate: may this document assert a delivery date at all? */
   const datesOpen = anyDeliveryDatesOpen();
@@ -442,6 +467,19 @@ export function SiteHeader({
             navLabel={registryLabel(t, MEGA_MENU_NAV_LABEL_KEY)}
           />
 
+          {/* The "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384): from
+              `md` in the 64 px row's free column, at its end, before account and basket (the
+              2026-11-08 boards' `.sx-r1 .cm-seld`); below `md` it is the Menu's first line. */}
+          {selector === undefined || selectorLabels === undefined ? null : (
+            <div className="col-start-3 row-start-1 justify-self-end max-md:hidden">
+              <SendingToSelector
+                labels={selectorLabels}
+                model={selector}
+                placement="bar"
+              />
+            </div>
+          )}
+
           {/* The row's end: account and the rest once their pages are published (A20: an entry
               with no page is absent). */}
           {endItems.length === 0 ? null : (
@@ -510,6 +548,17 @@ export function SiteHeader({
               label: registryLabel(t, item.labelKey),
             }))}
             menu={<MegaMenuAccordions locale={locale} model={megaMenu} />}
+            {...(selector === undefined || selectorLabels === undefined
+              ? {}
+              : {
+                  selector: (
+                    <SendingToSelector
+                      labels={selectorLabels}
+                      model={selector}
+                      placement="sheet"
+                    />
+                  ),
+                })}
             {...(searchForm === undefined
               ? {}
               : {
