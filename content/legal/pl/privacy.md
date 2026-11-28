@@ -2,13 +2,16 @@
 seoTitle: "Polityka prywatności"
 seoDescription: "Kto odpowiada za Państwa dane osobowe na tej stronie, co przetwarzamy dziś i po otwarciu zamówień, kto je przetwarza i jakie mają Państwo prawa."
 h1: "Polityka prywatności"
-version: "0.2.0"
+version: "0.3.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.3.0"
+    date: "2026-11-28"
+    summary: "Dodano opis sprawdzania płatności pod kątem oszustw, decyzji podejmowanych przez nasz system samodzielnie i sposobu poproszenia o decyzję człowieka oraz informację, co przekazujemy o odbiorcy, gdy płatność zostanie zakwestionowana."
   - version: "0.2.0"
     date: "2026-11-11"
     summary: "Dodano Trustpilot, który wysyłałby własne zaproszenie do wystawienia opinii; wyłączone."
@@ -24,7 +27,7 @@ links:
     label: "Dane firmy"
 source: machine
 reviewed: false
-updatedAt: "2026-11-11"
+updatedAt: "2026-11-28"
 ---
 
 ## Kto jest odpowiedzialny {#who-is-responsible}
@@ -72,9 +75,40 @@ Ta część opisuje przyszłość: nic z tego jeszcze się nie dzieje.
 
 Przed pierwszym zamówieniem ta sekcja wymieni każdą firmę, która przetwarza te dane.
 
+## Jak sprawdzamy płatności pod kątem oszustw {#fraud-prevention}
+
+Ta część również opisuje przyszłość: zacznie obowiązywać od pierwszego zamówienia.
+
+Sprawdzamy każdą płatność kartą pod kątem oszustw, aby chronić osoby, których karta jest używana bez ich zgody. Podstawa prawna: nasz prawnie uzasadniony interes w zapobieganiu oszustwom (art. 6 ust. 1 lit. f RODO).
+
+### Co przechowujemy
+
+Przechowujemy zakodowaną postać Państwa adresu e-mail, karty, którą Państwo płacą, oraz adresu doręczenia. Kod to skrót z tajnym kluczem: pozwala nam rozpoznać te same dane ponownie, ale nikt nie może odczytać z niego adresu e-mail, karty ani adresu. Nigdy nie widzimy ani nie przechowujemy numeru karty. Przechowujemy też wynik sprawdzenia każdego zamówienia.
+
+Kody adresu e-mail i karty oraz wyniki przechowujemy przez 12 miesięcy, a kod adresu doręczenia przez 90 dni. Jeśli płatność zostanie u nas zakwestionowana, ponieważ karta została użyta bez zgody, przechowujemy kody tego adresu e-mail i tej karty przez 12 miesięcy od ich ostatniego wystąpienia. Nie wykorzystujemy niczego z tego do marketingu ani do ustalania cen.
+
+### Jak działa sprawdzenie
+
+Sprawdzenie dotyczy zamówienia: na przykład tego, ile kart lub adresów e-mail jest używanych razem, do ilu odbiorców jeden kupujący wysyła w krótkim czasie, pierwszego dużego zamówienia, zamówienia na ten sam dzień oraz oceny ryzyka płatności, którą przygotowuje nasz dostawca płatności Stripe. Żaden pojedynczy fakt nie decyduje sam. Kraj karty, kraj kupującego i kraj odbiorcy nigdy same nie przemawiają przeciwko zamówieniu.
+
+Większość zamówień jest realizowana od razu. Niektóre zamówienia ogląda osoba z naszego zespołu, zanim zostaną zrealizowane, i to ona decyduje. Dzień doręczenia pozostaje ten sam.
+
+### Decyzje, które nasz system podejmuje sam
+
+W dwóch przypadkach nasz system decyduje sam, bez udziału człowieka, i może anulować zamówienie:
+
+- **Ostrzeżenie z banku lub wcześniejsze zakwestionowanie.** Bank, który wydał kartę, informuje nas, że karta została użyta bez zgody jej posiadacza, albo adres e-mail lub karta zostały użyte do płatności, którą już wcześniej zakwestionowano u nas z tego powodu.
+- **Brak decyzji na czas.** Osoba z naszego zespołu nie obejrzała zamówienia na czas przed dniem doręczenia. Jeśli bank potwierdził płatność własnym zabezpieczeniem, na przykład w aplikacji bankowej, a zamówienie ma niewiele z opisanych wyżej cech, zamówienie jest realizowane. W przeciwnym razie jest anulowane.
+
+Gdy zamówienie zostaje anulowane, zwracamy pełną kwotę tą samą metodą, którą Państwo zapłacili. Te decyzje są niezbędne do zawarcia i wykonania naszej umowy z Państwem, ponieważ płatności kartą musi dokonać jej posiadacz (art. 22 ust. 2 lit. a RODO).
+
+Mogą Państwo poprosić, aby każdą z tych decyzji obejrzała osoba, przedstawić swoje stanowisko i zakwestionować decyzję (art. 22 ust. 3 RODO). Prosimy zadzwonić do nas lub napisać na WhatsAppie pod numer {phone}. Osoba z naszego zespołu obejrzy wtedy zamówienie i może usunąć Państwa adres e-mail lub kartę z listy, która je zatrzymała.
+
 ## Jeśli otrzymali Państwo od nas kwiaty {#recipients}
 
-Ktoś zamówił dla Państwa kwiaty na naszej stronie i podał nam Państwa imię i nazwisko, adres i numer telefonu, aby nasz florysta mógł je doręczyć i w razie potrzeby do Państwa zadzwonić. Wykorzystujemy te dane wyłącznie do doręczenia prezentu, przekazujemy je tylko floryście, który go doręcza, i nigdy nie używamy ich do celów marketingowych. Usuwamy je lub pseudonimizujemy 90 dni po doręczeniu.
+Ktoś zamówił dla Państwa kwiaty na naszej stronie i podał nam Państwa imię i nazwisko, adres i numer telefonu, aby nasz florysta mógł je doręczyć i w razie potrzeby do Państwa zadzwonić. Wykorzystujemy te dane wyłącznie do doręczenia prezentu, przekazujemy je tylko floryście, który go doręcza, i nigdy nie używamy ich do celów marketingowych. Usuwamy je lub pseudonimizujemy 90 dni po doręczeniu. Aby sprawdzić płatność pod kątem oszustw, przechowujemy też przez 90 dni zakodowaną postać Państwa adresu, z której nie można odczytać adresu.
+
+Jeśli płatność za Państwa prezent zostanie zakwestionowana w banku, przekazujemy Państwa imię i nazwisko, adres doręczenia i zdjęcie z doręczenia naszemu dostawcy płatności Stripe, a za jego pośrednictwem organizacji kartowej (na przykład Visa lub Mastercard) i bankowi, który wydał kartę, aby wykazać, że prezent został doręczony. Podstawa prawna: nasz prawnie uzasadniony interes w obronie przed roszczeniem (art. 6 ust. 1 lit. f RODO).
 
 Korzystając z podanych wyżej danych kontaktowych, mogą Państwo zapytać nas, co o Państwu przechowujemy, lub poprosić o usunięcie tych danych.
 
