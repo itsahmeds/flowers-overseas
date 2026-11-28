@@ -73,6 +73,13 @@ export const ICON_NAMES = [
   // `wireframes/product-*` draw them. Neither is direction-carrying: never mirrored.
   "camera",
   "lock",
+  // The header's "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384),
+  // as `chrome-desktop.dc.html` `.cm-sel` draws it. A pin is not direction-carrying.
+  "pin",
+  // The delivery countdown's mark before "Order within {duration} for delivery tomorrow" (spec 004
+  // §14 A-founder-2026-10-24a item 10; `wireframes/product-desktop.dc.html`, the countdown state;
+  // TASK-393). A clock is not direction-carrying: never mirrored.
+  "clock",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -137,6 +144,13 @@ const GEOMETRY: Readonly<Record<IconName, ReactElement>> = {
       <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
     </>
   ),
+  // The selector's pin (`chrome-desktop.dc.html` `.cm-sel`, TASK-384).
+  pin: (
+    <>
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="1" />
@@ -183,6 +197,12 @@ const GEOMETRY: Readonly<Record<IconName, ReactElement>> = {
       <rect x="6.5" y="15" width="21" height="15" rx="3" />
       <path d="M11 15v-4.5a6 6 0 0 1 12 0V15" />
       <path d="M17 21v3" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </>
   ),
 };

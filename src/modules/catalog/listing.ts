@@ -62,11 +62,7 @@
 import { manifestAdmits, manifestInForce } from "@/lib/existence";
 import { z } from "zod";
 
-import {
-  HUB_PAGE_SIZE,
-  PICKER_CHIPS,
-  PRICE_BAND_KEYS,
-} from "@/config/commerce";
+import { HUB_PAGE_SIZE, PRICE_BAND_KEYS } from "@/config/commerce";
 import {
   type CountryIso2,
   COUNTRY_CODES,
@@ -100,7 +96,9 @@ import {
   corridorPageExists,
   corridorSlug,
   corridorState,
+  deliveryWindow,
   destinationsHubHref,
+  nextDeliverySlots,
   nextOccurrenceDates,
   upcomingOccasions,
 } from "@/modules/geo";
@@ -1402,8 +1400,9 @@ export function photoFor(
  * (`priceEquivalents()` of that same projection at the same `now`, in item 7's order with the
  * locale's display currency first, `null` where the line is hidden: the stale-FX fallback, a leg
  * past the display bound). `localSpecial` is the caller's answer (`localSpecialSkus()`), because
- * it is a property of the listing's country set, not of the product alone. `slots` stays `null`
- * until the countdown's task (TASK-393) fills the reserved box.
+ * it is a property of the listing's country set, not of the product alone. `slots` is the
+ * countdown's facts at the same `now` (`nextDeliverySlots()` of the country's `deliveryWindow()`,
+ * spec 004 item 10; TASK-393), `null` while the country takes no orders.
  *
  * The equivalents are display values only: no `ItemList`, `Offer`, sitemap, sort key or band reads
  * them (item 7 (c)); the sort and the bands read `price`, the number the card prints.
@@ -1451,7 +1450,7 @@ export async function productCardView(
       equivalents === null
         ? null
         : { asOf: equivalents.asOf, amounts: [...equivalents.amounts] },
-    slots: null,
+    slots: nextDeliverySlots(deliveryWindow({ countryIso: iso2, from: now })),
     localSpecial: options.localSpecial ?? false,
   });
 }
@@ -1660,18 +1659,8 @@ async function hubPickerOf(
   key: string,
 ): Promise<NonNullable<ListingView["hubPicker"]>> {
   // Imported when called, for `chooserCardView()`'s reason.
-  const { chooserPageView } = await import("./chooser-choice");
-  const picker = await chooserPageView(
-    locale,
-    { locale, kind, key },
-    { kind: "ask" },
-    { remembered: undefined, chips: PICKER_CHIPS },
-  );
-  return {
-    action: picker.action,
-    chips: picker.chips.map(({ code, name }) => ({ code, name })),
-    datalist: picker.datalist,
-  };
+  const { chooserPicker } = await import("./chooser-choice");
+  return chooserPicker(locale, { locale, kind, key });
 }
 
 /**

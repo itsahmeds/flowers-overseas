@@ -9994,5 +9994,26 @@
     "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-395.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 A-founder-2026-10-24a item 3 (TASK-395); the founder did not read this text",
     "reviewedAt": "2026-11-28T13:50:49Z",
     "sourceHash": "3e92efb7664f0255ffce2ed60d7eb423059101cbca4b2e2d55e3871aba70ae63"
+  },
+  "nav.sendingTo": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-384.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, item 5 (TASK-384)",
+    "reviewedAt": "2026-11-28T13:50:15Z",
+    "sourceHash": "844dfdbfa5062ebcb259c3dec9d053f55ab027a296724468cd7310a13659d89f"
+  },
+  "nav.sendingToChoose": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-384.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, item 5 (TASK-384)",
+    "reviewedAt": "2026-11-28T13:50:15Z",
+    "sourceHash": "03aade928b1c4ca3e2f30652da7f68aa91a79783c863b39cb0f298f3c39c7fde"
+  },
+  "delivery.countdown.tomorrow": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-393.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 A-founder-2026-10-24a i18n table, item 10, the delivery countdown (TASK-393, PR 561); Idea A approved by the founder on 2026-10-24; the founder did not read this text",
+    "reviewedAt": "2026-11-28T13:49:39Z",
+    "sourceHash": "f6a9a66ae431fead7233e6dc1a7709b24fb4068b98c91a693bb58448beeda3b9"
   }
 }

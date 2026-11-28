@@ -59,6 +59,13 @@ export {
   toCountryHolidayRow,
 } from "./projections.ts";
 export type { HolidayProvider } from "./holidays.ts";
+// The delivery countdown's facts (spec 004 §14 A-founder-2026-10-24a item 10; TASK-393).
+export {
+  DELIVERY_SLOT_COUNT,
+  type DeliverySlot,
+  type DeliverySlots,
+  nextDeliverySlots,
+} from "./slots.ts";
 // Zone arithmetic for spec 016's routing windows (`offerWindow`, `graceEnd`; TASK-327): the
 // destination's calendar day and wall clock at an instant, and the instant of a wall-clock time.
 export {

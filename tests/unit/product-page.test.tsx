@@ -45,6 +45,7 @@ import {
   infoPagePath,
   infoPageView,
 } from "../../src/modules/content";
+import type { PickerState } from "../../src/modules/geo/delivery/types.ts";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
 import { formatDate, formatMoney, loadMessages } from "../../src/modules/i18n";
 import {
@@ -506,6 +507,39 @@ describe("AC-9: the fee is on the chip before selection, and selecting moves exa
 const RELATIVE =
   /\b(today|tomorrow|tonight|heute|morgen|dzisiaj|dziś|jutro)\b|\bin \d+ ?(h|hours?|min|minutes?)\b|order within|noch \d+|countdown/iu;
 
+/**
+ * The page without spec 004's delivery countdown box (§14 A-founder-2026-10-24a item 10, AC-109;
+ * spec 009 §14 A-founder-2026-10-24a: the price block "carries the countdown's `data-fo-slots`";
+ * TASK-393), which the amendment brings in as the one exception to AC-10 and AC-22: its line is in
+ * the served HTML, `hidden`, with no duration, and only the motion module may show it. Each box
+ * is lifted out by its own element, present in `live` and never otherwise, and its line must be
+ * hidden; everything else is scanned whole.
+ */
+function withoutCountdown(
+  html: string,
+  state: PickerState,
+  where: string,
+): string {
+  // The price block's box and, in `live`, each related card's (spec 004 AC-109).
+  let rest = html;
+  let boxes = 0;
+  for (
+    let box = block(rest, "data-fo-slots=");
+    box !== "";
+    box = block(rest, "data-fo-slots=")
+  ) {
+    expect(box, where).toContain('<span data-fo-countdown="" hidden="">');
+    expect(box, where).toContain('<span data-fo-countdown-duration=""></span>');
+    rest = rest.replace(box, "");
+    boxes += 1;
+  }
+  expect(boxes > 0, where).toBe(state === "live");
+  return rest;
+}
+
+/** The one countdown key the amendment adds (spec 004 item 10's i18n table). */
+const COUNTDOWN_KEY = "countdown";
+
 describe("AC-10: absolute dates and an absolute cutoff, in every state and locale", () => {
   it("renders no relative day label and no countdown", async () => {
     for (const locale of LOCALES) {
@@ -514,23 +548,49 @@ describe("AC-10: absolute dates and an absolute cutoff, in every state and local
         await viewOf(locale, "PL", AMBER, { now: WOMENS_DAY_WEEK }),
         await liveViewOf(locale, AMBER, { now: WOMENS_DAY_WEEK }),
       ]) {
-        // No exemption: the facts heading's "today" left the page with the facts block (spec 009
-        // §14 A-founder-2026-10-14d, AC-35), so the scan covers every word.
-        const text = readable(render(view));
-        expect(
-          RELATIVE.exec(text)?.[0],
-          `${locale} ${view.delivery.state}`,
-        ).toBe(undefined);
+        // No exemption but the countdown box: the facts heading's "today" left the page with the
+        // facts block (spec 009 §14 A-founder-2026-10-14d, AC-35), so the scan covers every word.
+        const where = `${locale} ${view.delivery.state}`;
+        const text = readable(
+          withoutCountdown(render(view), view.delivery.state, where),
+        );
+        expect(RELATIVE.exec(text)?.[0], where).toBe(undefined);
       }
     }
+  });
+
+  it("AC-109: the live price block carries the next two slots, the same for every visitor", async () => {
+    // Monday 1 March 2027, 09:00 in Warsaw: today and Tuesday, each closing at 14:00 CET.
+    const view = await liveViewOf("en", AMBER, { now: WOMENS_DAY_WEEK });
+    expect(view.slots).toEqual({
+      timeZone: "Europe/Warsaw",
+      slots: [
+        { date: "2027-03-01", cutoff: "2027-03-01T13:00:00.000Z" },
+        { date: "2027-03-02", cutoff: "2027-03-02T13:00:00.000Z" },
+      ],
+    });
+    const box = block(render(view), "data-fo-slots=");
+    expect(readable(/data-fo-slots="([^"]*)"/u.exec(box)?.[1] ?? "")).toBe(
+      JSON.stringify(view.slots),
+    );
+    expect(
+      (await viewOf("en", "PL", AMBER, { now: WOMENS_DAY_WEEK })).slots,
+    ).toBe(null);
   });
 
   it("ships no relative-day or countdown string in the page's own namespaces", () => {
     for (const locale of LOCALES) {
       const messages = loadMessages(locale, ["product", "delivery"]);
-      expect(RELATIVE.exec(JSON.stringify(messages))?.[0], locale).toBe(
-        undefined,
-      );
+      const delivery = messages["delivery"] as Record<string, unknown>;
+      expect(Object.keys(delivery), locale).toContain(COUNTDOWN_KEY);
+      const { [COUNTDOWN_KEY]: countdown, ...rest } = delivery;
+      expect(countdown, locale).toEqual({
+        tomorrow: expect.any(String) as unknown,
+      });
+      expect(
+        RELATIVE.exec(JSON.stringify({ ...messages, delivery: rest }))?.[0],
+        locale,
+      ).toBe(undefined);
     }
   });
 
@@ -1029,9 +1089,9 @@ describe("AC-22: no claim without backing, in every locale and picker state", ()
         await viewOf(locale, "PL", AMBER, { now: WOMENS_DAY_WEEK }),
         await liveViewOf(locale, AMBER, { now: WOMENS_DAY_WEEK }),
       ]) {
-        const html = render(view);
-        const text = readable(html);
         const where = `${locale} ${view.delivery.state}`;
+        const html = withoutCountdown(render(view), view.delivery.state, where);
+        const text = readable(html);
         // The listing scan forbids any "order by 14:00": a listing has no calendar to back one.
         // The picker's cutoff line is the one place the PDP may print it — in `live` only, since
         // spec 009 §14 A8 took it out of `preview` — so it is lifted out by its own element, and

@@ -120,6 +120,8 @@ function fakeDocument(
       new FakeElement("a", { href: "/en/choose-country/price/low" }),
     ]),
     new FakeElement("p", { "data-fo-hub-no-money": "" }),
+    new FakeElement("span", { "data-fo-selector-label": "" }),
+    new FakeElement("span", { "data-fo-selector-label": "" }),
     new FakeElement("form", {
       "data-fo-choose": "",
       action: "/en/choose-country/flowers/roses",
@@ -160,6 +162,7 @@ const BODY: PricesDocumentBody = {
   iso2: "pl",
   chooser: "/en/choose-country",
   line: "Sending to Poland",
+  sendingTo: "Sending to Poland (selector)",
   change: "change destination",
   cards: {
     "SKU-A": {
@@ -251,6 +254,19 @@ describe("the fill (AC-80)", () => {
     expect(change?.href).toBe("/en/choose-country/flowers/roses");
     expect(change?.rel).toBe("nofollow");
     expect(change?.hasAttribute("data-fo-change")).toBe(true);
+  });
+
+  it("names the remembered country in both copies of the header selector's summary (AC-93)", () => {
+    const { d, root } = fakeDocument("", "fo_dest=pl");
+    applyPrices(d, BODY);
+    expect(
+      root
+        .querySelectorAll("[data-fo-selector-label]")
+        .map((label) => label.textContent),
+    ).toStrictEqual([
+      "Sending to Poland (selector)",
+      "Sending to Poland (selector)",
+    ]);
   });
 
   it("keeps the equivalents box's height with a no-break space when there is no line", () => {
@@ -409,6 +425,7 @@ describe("the prices route (AC-80)", () => {
     const body = JSON.parse(text) as PricesDocumentBody;
     expect(body.iso2).toBe("pl");
     expect(body.line).toContain("Poland");
+    expect(body.sendingTo).toBe("Sending to Poland");
     expect(Object.values(body.cards)[0]?.price).toMatch(/^from /u);
     for (const [locale, iso2] of [
       ["en", "us"],

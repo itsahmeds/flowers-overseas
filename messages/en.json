@@ -174,7 +174,9 @@
         "newParents": "For new parents",
         "colleague": "For a colleague"
       }
-    }
+    },
+    "sendingTo": "Sending to {country}",
+    "sendingToChoose": "Sending to: choose a country"
   },
   "footer": {
     "group": {
@@ -949,7 +951,10 @@
       "beforeEarliest": "This date has passed",
       "notDeliveryDay": "We do not deliver on this day in {country}"
     },
-    "submit": "Use this date"
+    "submit": "Use this date",
+    "countdown": {
+      "tomorrow": "Order within {duration} for delivery tomorrow"
+    }
   },
   "product": {
     "addons": {

@@ -785,6 +785,9 @@
   },
   "delivery": {
     "corridorLink": "What we can tell you about sending flowers to {country}",
+    "countdown": {
+      "tomorrow": "Order within {duration} for delivery tomorrow"
+    },
     "legend": "When should it arrive?",
     "picker": {
       "live": "Zamów do {time} ({city}), według czasu odbiorcy, nie Twojego",
@@ -1624,6 +1627,8 @@
       "label": "Search bouquets, occasions, countries and help",
       "submit": "Search"
     },
+    "sendingTo": "Sending to {country}",
+    "sendingToChoose": "Sending to: choose a country",
     "utility": {
       "cutoff": "Order by 14:00 in Warsaw for delivery today",
       "cutoffShort": "Order by 14:00 in Warsaw · today",

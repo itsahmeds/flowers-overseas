@@ -489,6 +489,7 @@ export {
   chooserChoiceResponse,
   chooserPageState,
   chooserPageView,
+  chooserPicker,
   chosenInput,
   closestCountries,
   decideChooser,
@@ -543,7 +544,11 @@ export {
 // The header in a destination's context (spec 043 §5.3 A; TASK-288, TASK-383). `src/modules/ui`
 // may not read the catalogue, so the `@header` slot asks here which destination a route is in and
 // hands `megaMenuModel()`'s answer for it to `SiteHeader` as data.
-export { pageDestination } from "./shop-nav";
+export {
+  headerSelectorModel,
+  pageDestination,
+  routeChooserNext,
+} from "./shop-nav";
 
 // Site search's catalogue reads (spec 045 §5.2; TASK-401): the copy a locale shows for an entity,
 // the card's photograph test and the margin band per product (all 0 on the static catalogue;
@@ -595,8 +600,8 @@ export type {
 export {
   bareProductPageIndexability,
   listProductPages,
-  productClusterPaths,
   productDatedSources,
+  productHreflang,
   productExistenceCounts,
   productExistenceSummaryMarkdown,
   productAlternatePaths,

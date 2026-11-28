@@ -31,6 +31,9 @@
  *    TASK-391): `../shop/remembered-country.ts`. On a country page an existing `fo_dest` follows
  *    the URL's country; on a country-less page with `fo_dest` set, one cached document fills the
  *    cards' reserved price boxes, the chooser links and the "Sending to" line.
+ *  - **The header panels' hover and dismissal** (spec 004 §14 A-founder-2026-10-24a item 5, AC-101;
+ *    TASK-384): `../layout/mega-hover.ts`. Hover intent opens a menu item's panel for a mouse;
+ *    `Esc`, focus leaving and a click outside close any panel of the group, the selector's too.
  *  - **Motion 4, the sentence's shimmer.** 800 ms after load, once, unless the form was touched.
  *  - **The open phone Menu** (spec 004 §14 A-founder-2026-10-19c clause 3, AC-47; TASK-282). A tap
  *    on its scrim closes it; `Tab` and `Shift+Tab` keep focus inside it and its summary. On the
@@ -43,6 +46,10 @@
  *    the summary), marks it `data-fo-closing`: the panel fades and rises out on the transition
  *    `globals.css` gives it, and the `<details>` closes when that transition ends (at once when
  *    nothing runs). `display` never transitions (AC-44), so the open state is held until then.
+ *  - **The delivery countdown** (spec 004 §14 A-founder-2026-10-24a item 10, AC-110; TASK-393):
+ *    `../shop/countdown.ts`. Where a country card or the product page's price block carries
+ *    `data-fo-slots`, "Order within {duration} for delivery tomorrow" shows while it is true in
+ *    both the country's and the visitor's zone, re-judged by one 60 s timer.
  *  - **The header's basket count** (spec 010 §14 A-founder-2026-10-22 D10, AC-71; TASK-349).
  *    `../basket/basket-count.ts` reads `fo_basket` and fills the Basket link's reserved slot and
  *    name. It rides in this chunk, which every page already loads after the paint, instead of a
@@ -60,6 +67,8 @@ import { useEffect } from "react";
 import { interactions } from "@/config/interactions";
 
 import { fillBasketCount } from "../basket/basket-count.ts";
+import { armMegaMenu } from "../layout/mega-hover.ts";
+import { startCountdown } from "../shop/countdown.ts";
 import {
   fillRememberedCountry,
   followUrlCountry,
@@ -75,6 +84,11 @@ export function MotionIsland(): null {
     // page, the price and link fill on a country-less one.
     followUrlCountry(d);
     void fillRememberedCountry(d);
+    // The header panels' hover intent, Esc and click-outside (spec 004 item 5, AC-101; TASK-384).
+    armMegaMenu(d);
+    // The delivery countdown (spec 004 item 10, AC-110; TASK-393): one 60 s timer, only on a page
+    // whose cards or price block carry slots.
+    startCountdown(d);
     const root = d.documentElement;
     const here = location;
     const fold = innerHeight;

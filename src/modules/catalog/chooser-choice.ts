@@ -33,6 +33,7 @@ import {
   CHOICE_ROUTE_PREFIX,
   CHOOSER_INPUT_MAX_CHARS,
   WAITLIST,
+  PICKER_CHIPS,
 } from "@/config/commerce";
 import {
   DEST_COOKIE_MAX_AGE_SECONDS,
@@ -561,6 +562,35 @@ export async function chooserPageView(
             ...(options.data === undefined ? {} : { data: options.data }),
           })
         : undefined,
+  };
+}
+
+/** The chooser's form as a page embeds it: its action, its country buttons and its `<datalist>`. */
+export interface ChooserPickerView {
+  readonly action: string;
+  readonly chips: readonly { readonly code: string; readonly name: string }[];
+  readonly datalist: readonly string[];
+}
+
+/**
+ * The chooser's form for `next`, embedded in another page: a hub's picker (items 3 and 6) and the
+ * header's "Sending to" selector (item 5; TASK-384). The same view as the chooser page asks with
+ * no remembered country, so every embedded form is the same HTML for everyone.
+ */
+export async function chooserPicker(
+  locale: LocaleCode,
+  next: ChooserNext,
+): Promise<ChooserPickerView> {
+  const view = await chooserPageView(
+    locale,
+    next,
+    { kind: "ask" },
+    { remembered: undefined, chips: PICKER_CHIPS },
+  );
+  return {
+    action: view.action,
+    chips: view.chips.map(({ code, name }) => ({ code, name })),
+    datalist: view.datalist,
   };
 }
 

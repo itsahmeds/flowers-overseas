@@ -270,6 +270,8 @@ describe("the shipped catalogues and manifests", () => {
     // the reminders page, the stop page and T18, until record-approval-353.py.
     // TASK-352 (spec 018 C.13, C.15; the account-details-* and account-recipients-* slots): the
     // details and saved-recipients texts, until record-approval-352.py.
+    // TASK-384 (spec 004 §14 A-founder-2026-10-24a item 5, the i18n table): the selector's two
+    // summaries, `nav.sendingTo*`, sorted in below, until record-approval-384.py.
     // The basket page (spec 010 §14 A-founder-2026-10-22, Appendix A; TASK-349).
     "checkout.basket.addOns",
     "checkout.basket.added",
@@ -374,6 +376,8 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-365's florist payout statement keys (PR 475) left this queue under the delegation, all
     // but the lawyer-gated `deleteReminder` (spec 030a §13 Q12; TASK-436).
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
+    // TASK-393 (spec 004 §14 A-founder-2026-10-24a item 10): the delivery countdown's line, the
+    // amendment's i18n table text, until record-approval-393.py.
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
