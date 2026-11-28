@@ -485,6 +485,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/db/catalogue.ts`,
       `${moduleDir}/db/fx.ts`,
       `${moduleDir}/db/index.ts`,
+      // The approved uploaded photos (spec 012b §2.7; TASK-524).
+      `${moduleDir}/db/media.ts`,
       `${moduleDir}/db/price.ts`,
       `${moduleDir}/db/read.ts`,
       // The `saleable_offer` view (spec 012b AC-39; TASK-294).
@@ -508,6 +510,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // "Our order" (spec 008 AC-9 as amended; TASK-390).
       `${moduleDir}/our-order.ts`,
       `${moduleDir}/params.ts`,
+      // The photographs a render shows, installed as the manifest in force (TASK-524).
+      `${moduleDir}/photos.ts`,
       // One country's price bands (spec 008 AC-90; TASK-390).
       `${moduleDir}/price-bands.ts`,
       `${moduleDir}/pricing/equivalents.ts`,
@@ -560,6 +564,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/ui/labels.ts`,
       // What the three country listings' head says (spec 043 item 1, §5.3 E; TASK-289).
       `${moduleDir}/ui/listingHead.ts`,
+      // Approved uploads joined to the seed media manifest (spec 012b §2.7; TASK-524).
+      `${moduleDir}/uploaded-photos.ts`,
       // Spec 012b §2.5 (TASK-297): the shared catalogue rules with their ids.
       `${moduleDir}/validate/catalogue.ts`,
       `${moduleDir}/validate/index.ts`,
