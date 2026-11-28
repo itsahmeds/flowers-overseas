@@ -10,6 +10,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { SUPPLY_CONFIG } from "@/config/finance";
+import { mappingMarginRow } from "@/modules/admin/finance";
 import {
   buildMatrix,
   mappingLines,
@@ -20,6 +21,7 @@ import {
   type SupplyFlag,
   supplyMatrix,
 } from "@/modules/admin/supply";
+import { marginView } from "@/modules/catalog";
 
 const RATES = {
   base: "EUR" as const,
@@ -458,5 +460,64 @@ describe("AC-58: modules/admin/supply is imported only by src/app/admin, src/job
           !file.startsWith("src/modules/admin/supply/"),
       );
     expect(importers).toEqual([]);
+  });
+});
+
+describe("mappingMarginRow (AC-25: spec 012b's marginView with one payout)", () => {
+  const price = { grossMinor: 22_900, currency: "PLN", vatRateBp: 800 };
+
+  it("gives exactly marginView's gross, VAT, net, payout, margin and share", () => {
+    const view = marginView({
+      grossMinor: 22_900,
+      currency: "PLN",
+      vatRateBp: 800,
+      payouts: [{ partnerCode: "fl-a", amountMinor: 12_900, currency: "PLN" }],
+      rates: RATES,
+    });
+    expect(
+      mappingMarginRow(
+        { partnerCode: "fl-a", payoutMinor: 12_900, currency: "PLN" },
+        price,
+        RATES,
+      ),
+    ).toEqual({
+      currency: "PLN",
+      grossMinor: view.grossMinor,
+      vatMinor: view.vatMinor,
+      netMinor: view.netMinor,
+      payoutMinor: view.highestPayoutMinor,
+      marginMinor: view.marginMinor,
+      payoutShareBp: view.payoutShareBp,
+      rate: null,
+      shareHigh: false,
+    });
+  });
+
+  it("converts a EUR payout at the dated rate and names it", () => {
+    const row = mappingMarginRow(
+      { partnerCode: "fl-e", payoutMinor: 3_000, currency: "EUR" },
+      price,
+      RATES,
+    );
+    expect(row?.payoutMinor).toBe(12_000);
+    expect(row?.rate).toEqual({
+      from: "EUR",
+      to: "PLN",
+      asOf: "2026-11-27",
+      fromPpm: 1_000_000,
+      toPpm: 4_000_000,
+    });
+  });
+
+  it("is high strictly above 6500 bp of net", () => {
+    const net = { grossMinor: 10_000, currency: "PLN", vatRateBp: 0 };
+    const at = (payoutMinor: number) =>
+      mappingMarginRow(
+        { partnerCode: "fl-a", payoutMinor, currency: "PLN" },
+        net,
+        RATES,
+      )?.shareHigh;
+    expect(at(6_500)).toBe(false);
+    expect(at(6_501)).toBe(true);
   });
 });

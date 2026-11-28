@@ -9,11 +9,7 @@
  * currency, the share in basis points, rates in parts per million.
  */
 import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
-import {
-  type DatedRates,
-  marginView,
-  PAYOUT_SHARE_WARN_BP,
-} from "@/modules/catalog";
+import { type DatedRates, marginVerdict, marginView } from "@/modules/catalog";
 
 /** A mapping's own price: what the florist charges us, in their payout currency. */
 export interface MappingPrice {
@@ -50,7 +46,7 @@ export interface MappingMarginFigures {
   readonly payoutShareBp: number | null;
   /** Set when the payout was converted. */
   readonly rate: MappingRate | null;
-  /** Share strictly above spec 012b's warning constant (`PAYOUT_SHARE_WARN_BP`, read). */
+  /** Share strictly above spec 012b's warning line (its `marginVerdict`, read, never copied). */
   readonly shareHigh: boolean;
 }
 
@@ -101,7 +97,6 @@ export function mappingMarginRow(
     marginMinor: view.marginMinor,
     payoutShareBp: view.payoutShareBp,
     rate,
-    shareHigh:
-      view.payoutShareBp !== null && view.payoutShareBp > PAYOUT_SHARE_WARN_BP,
+    shareHigh: marginVerdict(view) !== "ok",
   };
 }

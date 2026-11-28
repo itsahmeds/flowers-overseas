@@ -161,7 +161,7 @@ export function openTaxQuestions(
  *
  *  - `priceSpreadBp`: `price_spread` marks a florist charging more than this many basis points
  *    above the lowest saleable florist of the same size (integers only). The payout-share
- *    threshold is **not** here: it is read from spec 012b's `PAYOUT_SHARE_WARN_BP`;
+ *    threshold is **not** here: it is spec 012b's warning line (`marginVerdict`), read, never copied;
  *  - `csvHeader`: the first line of the supply CSV exactly. One row per (product, size, florist,
  *    country); every amount column has its currency column beside it.
  */

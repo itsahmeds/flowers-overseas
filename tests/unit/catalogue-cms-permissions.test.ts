@@ -177,6 +177,8 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
     removeFromCountryAction: "price.edit",
     attachPhotoAction: "catalogue.edit",
     savePhotoAltAction: "catalogue.edit",
+    // Spec 030b §14.4 (TASK-443): the bouquet's florist.
+    setOriginAction: "catalogue.supplier",
   },
   [`${SECTION}/countries/[iso2]/actions.ts`]: {
     flipCountryStatusAction: "country.status",

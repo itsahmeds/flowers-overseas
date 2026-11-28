@@ -726,10 +726,9 @@ export {
   type PricePreview,
 } from "./cms/price-change.ts";
 export {
-  convertPayout,
   marginVerdict,
   marginView,
-  PAYOUT_SHARE_WARN_BP,
+  payoutShareWarningBp,
   suggestedPrice,
   type DatedRates,
   type MarginVerdict,

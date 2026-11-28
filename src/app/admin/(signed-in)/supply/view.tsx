@@ -15,7 +15,7 @@ import type {
   SupplyCoverage,
   SupplyFlag,
 } from "@/modules/admin/supply";
-import { PAYOUT_SHARE_WARN_BP } from "@/modules/catalog";
+import { payoutShareWarningBp } from "@/modules/catalog";
 import { AdminChip, AdminCode } from "@/modules/ui/admin/AdminData";
 
 import { day, native, percent } from "../finance/view";
@@ -26,7 +26,7 @@ export const SUPPLY_EXPORT_PATH = "/admin/supply/export";
 /** A flag's label; the share limit is spec 012b's warning constant, read, never copied. */
 export function flagText(flag: SupplyFlag): string {
   return adminT(`admin.supply.flag.${flag}`, {
-    limit: percent(BigInt(PAYOUT_SHARE_WARN_BP)),
+    limit: percent(BigInt(payoutShareWarningBp())),
   });
 }
 
