@@ -54,6 +54,7 @@ import {
   formatMinorMoney,
 } from "./money-format.ts";
 import { type LocaleCode, getLocaleRegistry } from "./registry.ts";
+import { formatDuration as formatDurationIn } from "./time-format.ts";
 
 /* -------------------------------------------------------------------------- */
 /* Boundary schemas                                                            */
@@ -217,6 +218,15 @@ function tagFor(locale: LocaleCode): string {
 /* -------------------------------------------------------------------------- */
 
 export type { FormatMoneyOptions } from "./money-format.ts";
+
+/**
+ * `minutes` as a short duration in `locale`'s words, hours and minutes or minutes under an hour
+ * (spec 004 §14 A-founder-2026-10-24a item 10: the delivery countdown). The one implementation is
+ * `time-format.ts`'s, which the browser reaches through `client.ts` with the same tag.
+ */
+export function formatDuration(minutes: number, locale: LocaleCode): string {
+  return formatDurationIn(minutes, tagFor(locale));
+}
 
 /**
  * The only price renderer in the application. Integer minor units in, localised currency string

@@ -22,6 +22,9 @@ import { CURRENCY_EXPONENTS_CLIENT } from "../../config/currencies-client.data.t
 import { FORMATTING_TAGS_CLIENT } from "../../config/locales-client.data.ts";
 
 import { type FormatMoneyOptions, formatMinorMoney } from "./money-format.ts";
+import { formatDuration as formatDurationIn } from "./time-format.ts";
+
+export { isoDayIn } from "./time-format.ts";
 
 export type { FormatMoneyOptions } from "./money-format.ts";
 
@@ -61,4 +64,17 @@ export function formatMoney(
     exponent,
     opts,
   );
+}
+
+/**
+ * `minutes` as a short duration in `locale`'s words, exactly as the barrel's `formatDuration`
+ * renders it (the delivery countdown, spec 004 §14 A-founder-2026-10-24a item 10). Throws on an
+ * unknown locale, as `formatMoney` does.
+ */
+export function formatDuration(minutes: number, locale: string): string {
+  const tag = FORMATTING_TAGS_CLIENT[locale];
+  if (tag === undefined) {
+    throw new Error(`formatDuration: unknown locale ${locale}`);
+  }
+  return formatDurationIn(minutes, tag);
 }

@@ -343,9 +343,10 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "productAlternatePaths",
         "writeProductExistenceSummary",
         // The product sitemap row's three reads (TASK-131): the bare URL's verdict, its
-        // indexable-locale cluster and the dated data behind its `<lastmod>`.
+        // hreflang cluster (also the PDP head's, TASK-132) and the dated data behind its
+        // `<lastmod>`.
         "bareProductPageIndexability",
-        "productClusterPaths",
+        "productHreflang",
         "productDatedSources",
         // spec 009's product view model (TASK-125): the single input to the page, its JSON-LD
         // and its sitemap row, the tier ladder and the totals table it is built from, and the

@@ -143,9 +143,10 @@ const ProductCardFieldsSchema = z
 
 /**
  * The facts the delivery countdown is computed from in the browser (spec 004 §14
- * A-founder-2026-10-24a item 10): the next two deliverable slots of this product in this country,
- * each a delivery date in the country's zone and the instant its cutoff passes. The same for every
- * visitor; the line itself is judged after paint against the visitor's clock.
+ * A-founder-2026-10-24a item 10; TASK-393): the next two deliverable slots of this product in
+ * this country (`nextDeliverySlots()`), each a delivery date in the country's zone and the instant
+ * its cutoff passes, with that zone, which the browser needs to tell the country's tomorrow. The
+ * same for every visitor; the line itself is judged after paint against the visitor's clock.
  */
 export const DeliverySlotViewSchema = z
   .object({
@@ -154,9 +155,11 @@ export const DeliverySlotViewSchema = z
   })
   .strict();
 export const DeliverySlotsViewSchema = z
-  .array(DeliverySlotViewSchema)
-  .min(1)
-  .max(2);
+  .object({
+    timeZone: z.string().min(1),
+    slots: z.array(DeliverySlotViewSchema).min(1).max(2),
+  })
+  .strict();
 export type DeliverySlotsView = z.infer<typeof DeliverySlotsViewSchema>;
 
 /**

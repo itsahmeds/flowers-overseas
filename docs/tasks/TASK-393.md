@@ -28,7 +28,26 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-11-28, no product lead time exists (to the founder, in PR 561): open.** Item 10 and T-115 speak of
+  "the product's lead time" and "three lead times", and AC-110's fixture is "10:00 with a 14:00 cutoff for
+  tomorrow". No product carries a lead time in the data or the schema, and `deliveryWindow()` knows one
+  cutoff per country: a date stays open until its own day's `sameDayCutoffLocal`. So the slots are the
+  window's next two open dates, each closing at that day's cutoff, and the line shows when today is closed
+  (after the cutoff, a Sunday, a holiday) and tomorrow is the first open date, with up to about 38 hours on
+  it. The island's judgement is independent of how the slots were computed, so AC-110's "10:00, 14:00 for
+  tomorrow, 4 hrs" case is pinned on fixture slots. A per-product lead time is a schema change no spec lists.
+- **2026-11-28, filled country-less cards (to the founder and the designer, in PR 561): open.** Item 10 says
+  the remembered country's cards get the countdown from the prices document, and the board draws
+  `cm-cd hold` on filled cards. The served country-less card has no countdown box, so adding one after the
+  fill would shift the layout (AC-80's bound). The document carries the slots (AC-109); the island draws no
+  line on filled cards. Decide: reserve a box on every country-less card, or keep the countdown to country
+  pages and the product page.
+- **2026-11-28, `en`'s duration reads "4 hrs", not "4 hr" (recorded).** `en`'s formatting tag is `en-150`,
+  whose short units are "hrs"/"mins" (the board's own "3 hrs, 20 mins"); AC-110's "4 hr" is ICU's `en-US`.
+  The tests assert `formatDuration`'s one value, "4 hrs".
+- **2026-11-28, the box is two lines, not the board's 18 px (design note).** The line wraps on a 2-up phone
+  card and in German, so a one-line box would grow when it shows. The box reserves two lines and clamps the
+  line to two (only where a card or price block carries slots; the empty `.cm-cd.hold` box is unchanged).
 
 ## Progress
 
@@ -36,11 +55,33 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28: facts (`nextDeliverySlots()`), `formatDuration()` (import-free `time-format.ts`), slots on the
+  country card and the product view, the clock icon, the key `delivery.countdown.tomorrow` (`reviewed: false`).
+- 2026-11-28: `DeliveryCountdown` on cards and the price block; `startCountdown()` in the motion module
+  (deferred set, not the product island: spec 009 A-founder-2026-10-24a puts the countdown's bytes there);
+  unit tests; AC-10/AC-22 scans lift exactly the countdown boxes.
+- 2026-11-28: clean-env build compiled and type-checked, then stopped in static generation on ENOSPC (the
+  disk had 119 MB free); `budget:client-js` could not run. Finished and marked ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 561. `formatDuration()` (`src/modules/i18n/format.ts`, one implementation in `time-format.ts`, reached by
+the browser through `client.ts`); `nextDeliverySlots()` (`src/modules/geo/delivery/slots.ts`) over
+`deliveryWindow()`, `null` unless `live`; the slots and zone as `data-fo-slots` on priced cards
+(`ProductCard`), the product page's price block (`ProductView.slots`) and, through `productCardView()`, the
+prices document; the line `hidden` with an empty duration slot (`DeliveryCountdown.tsx`); the motion module's
+`startCountdown()` (`src/modules/ui/shop/countdown.ts`) shows it only when the first open slot is tomorrow in
+the country's zone and the visitor's, with a minute left, one 60 s timer. No new island, no network, no
+`aria-live`. Unit tests: `time-format` (7), `delivery-slots` (8), `delivery-countdown` (15), `product-page`
+(+1, two scans narrowed to the countdown boxes), `ui-icons`, `no-adhoc-intl`. i18n share `en` 0.13% to
+0.26%, `en-gb` 0.26% to 0.39% (one key, `.claude/state/record-approval-393.py --check` passes).
+
+**Carry-forwards.** (1) T-115 and T-116's e2e halves (`page.clock`, `timezoneId`, JavaScript off, layout
+shift, the byte-identical HTML and the today's-data scan in a browser) are owed to the later test pass. (2)
+The deferred island budget share (spec 004 "Rendering": 2,560 B for TASK-384/385/391/393 together) was not
+measured: the clean-env build stopped on a full disk (ENOSPC) after compiling and type-checking, so
+`pnpm budget:client-js` did not run; the countdown adds about 0.5 KB raw to the motions chunk; measure it on
+the next build. (3) The two open escalations above (lead time; filled country-less cards).

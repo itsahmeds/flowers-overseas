@@ -64,6 +64,7 @@ import { Icon } from "../icons/Icon.tsx";
 import { PAGE_FRAME } from "../primitives/layout.tsx";
 import { StickyActionBar } from "../primitives/StickyActionBar.tsx";
 import { Display, Eyebrow } from "../primitives/typography.tsx";
+import { DeliveryCountdown } from "../shop/DeliveryCountdown.tsx";
 import { equivalentsMessageValues } from "../shop/equivalents.ts";
 import { ProductCard } from "../shop/ProductCard.tsx";
 import { TrustPoints } from "../trust/TrustPoints.tsx";
@@ -330,6 +331,15 @@ export function ProductPage({
                   {catalog("price.inclusive")}
                 </span>
               </p>
+            )}
+            {/* The delivery countdown beside the price (spec 004 §14 A-founder-2026-10-24a item
+                10, AC-109; TASK-393): the slots and the hidden line; the motion module shows it
+                only while it is true for the visitor. Nothing while the country takes no orders. */}
+            {view.slots === null ? null : (
+              <DeliveryCountdown
+                className="col-span-full -mt-[12px] text-sm"
+                slots={view.slots}
+              />
             )}
 
             {/* The page's one `GET` form (spec 009 §2, §5.2, §14 A10; TASK-128), which is also the

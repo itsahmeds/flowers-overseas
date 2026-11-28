@@ -158,6 +158,7 @@ export {
   countGraphemes,
   formatDate,
   formatDateParts,
+  formatDuration,
   formatList,
   formatMoney,
   formatNumber,
