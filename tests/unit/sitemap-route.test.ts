@@ -102,7 +102,7 @@ describe("GET /sitemaps/{locale}/{child}.xml", () => {
   it("serves no listing child for a locale whose listings are all noindex (AC-19)", async () => {
     indexingEnvironment();
     for (const locale of ["de", "pl"]) {
-      for (const name of ["categories.xml", "occasions.xml"]) {
+      for (const name of ["categories.xml", "occasions.xml", "products.xml"]) {
         const response = await child(locale, name);
         expect(response.status, `${locale}/${name}`).toBe(404);
         expect(response.headers.get("location")).toBeNull();
@@ -116,7 +116,7 @@ describe("GET /sitemaps/{locale}/{child}.xml", () => {
       ["EN", "corridors.xml"],
       ["fr", "corridors.xml"],
       ["de", "corridors.xml"],
-      ["en", "products.xml"],
+      ["en", "reviews.xml"],
       ["en", "corridors"],
       ["en", "../../etc/passwd"],
     ] as const) {
@@ -131,9 +131,11 @@ describe("GET /sitemaps/{locale}/{child}.xml", () => {
       "index.xml",
       "static.xml",
       "corridors.xml",
-      // Phase 0 (spec 008 AC-19): both listing children are empty, so neither is a document.
+      // Phase 0 (spec 008 AC-19, spec 009 AC-19): the listing and product children are empty,
+      // so none of them is a document.
       "categories.xml",
       "occasions.xml",
+      "products.xml",
     ]) {
       expect((await child("en", name)).status, name).toBe(404);
     }

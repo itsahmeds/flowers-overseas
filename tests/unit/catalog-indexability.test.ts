@@ -204,10 +204,13 @@ describe("the sitemap query and the robots decision call one function (AC-21, T-
       // disagreement `plan/02` §10 forbids. One read per builder, nothing else.
       // TASK-116: spec 008's `listings.ts` (behind `categories.xml` and `occasions.xml`) reads the
       // verdict `listingView()` itself carries, once, with the same limit.
+      // TASK-131: spec 009's `products.ts` (behind `products.xml`) reads the bare PDP's verdict,
+      // once, with the same limit.
       if (
         path.endsWith(join("modules", "seo", "sitemap", "corridors.ts")) ||
         path.endsWith(join("modules", "seo", "sitemap", "statics.ts")) ||
-        path.endsWith(join("modules", "seo", "sitemap", "listings.ts"))
+        path.endsWith(join("modules", "seo", "sitemap", "listings.ts")) ||
+        path.endsWith(join("modules", "seo", "sitemap", "products.ts"))
       ) {
         // One read per builder: `statics.ts` holds two since spec 041's info-page rows joined
         // the hub's (TASK-182).
@@ -223,6 +226,8 @@ describe("the sitemap query and the robots decision call one function (AC-21, T-
       }
       // TASK-125: spec 009's `productView()` carries spec 007's verdict for the PDP onto its view
       // model, `listing.ts`'s exact shape one page type down — one read, deciding nothing.
+      // TASK-131: `productClusterPaths()` keeps a locale in the sitemap row's hreflang set only
+      // where that same engine verdict says `index` — the second read in `product.ts`.
       if (
         path.endsWith(join("modules", "catalog", "listing.ts")) ||
         path.endsWith(join("modules", "catalog", "product.ts"))
@@ -230,7 +235,11 @@ describe("the sitemap query and the robots decision call one function (AC-21, T-
         expect(
           [...code.matchAll(/[\w$.]*\.indexable\b/gu)].map((match) => match[0]),
           path,
-        ).toEqual(["verdict.indexable"]);
+        ).toEqual(
+          path.endsWith("product.ts")
+            ? ["verdict.indexable", "verdict.indexable"]
+            : ["verdict.indexable"],
+        );
         continue;
       }
       // TASK-130: the PDP's `Product` + `Offer` gate reads the view's verdict — the same one the

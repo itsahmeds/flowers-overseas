@@ -216,18 +216,21 @@ describe(
         const children = parseIndex(
           (await localeSitemapDocument(locale, INDEXING)) ?? "",
         );
+        // Every child but `products.xml`, which stays empty while no destination is operational
+        // (spec 009 AC-19) and is therefore absent, not listed empty.
         expect(children.map((child) => child.loc)).toEqual(
-          SITEMAP_CHILDREN.map(
+          SITEMAP_CHILDREN.filter((child) => child !== "products").map(
             (child) => `${ORIGIN}/sitemaps/${locale}/${child}.xml`,
           ),
         );
         listings += (await listingRows(locale, INDEXING)).length;
       }
 
-      // Seven corridors + one hub in each of the two authored locales, plus the listing rows: the
-      // control that the listing children are not vacuously empty here.
+      // Seven corridors, the hub and the florists' how-orders-work page in each of the two
+      // authored locales, plus the listing rows: the control that the listing children are not
+      // vacuously empty here.
       expect(listings).toBeGreaterThan(0);
-      expect(await crawl(INDEXING)).toHaveLength(16 + listings);
+      expect(await crawl(INDEXING)).toHaveLength(18 + listings);
     });
 
     it("lists the bare origin nowhere: `/` is a 308 to `/en` (spec 003 §14 A16 clause 3, T-07)", async () => {
@@ -349,8 +352,9 @@ describe(
         for (const entry of corridorSitemapEntries(locale, INDEXING)) {
           expect(announced.has(entry.loc)).toBe(true);
         }
-        // The hub row is the only static one today; the locale home joins at TASK-096.
-        expect(staticSitemapEntries(locale, INDEXING)).toHaveLength(1);
+        // The hub and the florists' how-orders-work page (spec 011); the locale home joins at
+        // TASK-096.
+        expect(staticSitemapEntries(locale, INDEXING)).toHaveLength(2);
       }
     });
 

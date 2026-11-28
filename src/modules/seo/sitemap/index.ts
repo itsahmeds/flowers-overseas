@@ -11,10 +11,10 @@
  *     index is a valid, empty `<sitemapindex>` rather than a 404: the file is announced in
  *     `robots.txt` and must parse.
  *  2. **`/sitemaps/{locale}/index.xml`** lists the children of that locale that have URLs.
- *  3. **the children** are `statics.ts`, `corridors.ts` and spec 008's `categories.ts` /
- *     `occasions.ts` (AC-19; TASK-116). Spec 009's `products.xml` (TASK-131) adds itself to
- *     `SITEMAP_CHILD_BUILDERS` with its own builder and inherits everything else: caps,
- *     `<lastmod>`, the `xhtml:link` set, the cache header and the 404 shapes.
+ *  3. **the children** are `statics.ts`, `corridors.ts`, spec 008's `categories.ts` /
+ *     `occasions.ts` (AC-19; TASK-116) and spec 009's `products.ts` (AC-19; TASK-131). Each is
+ *     one builder in `SITEMAP_CHILD_BUILDERS` and inherits everything else: caps, `<lastmod>`,
+ *     the `xhtml:link` set, the cache header and the 404 shapes.
  *
  * ## Why every function here is `async`
  *
@@ -47,6 +47,7 @@ import { SITEMAP_PATH } from "../robots.ts";
 import { categorySitemapEntries } from "./categories.ts";
 import { corridorSitemapEntries } from "./corridors.ts";
 import { occasionSitemapEntries } from "./occasions.ts";
+import { productSitemapEntries } from "./products.ts";
 import { staticSitemapEntries } from "./statics.ts";
 import {
   type SitemapEntry,
@@ -96,6 +97,8 @@ const SITEMAP_CHILD_BUILDERS = {
   // Phase 0 is never on a deployment a reviewer can reach.
   categories: categorySitemapEntries,
   occasions: occasionSitemapEntries,
+  // Spec 009 §2, AC-19 (TASK-131): the product pages, on the same rule.
+  products: productSitemapEntries,
 } as const satisfies Readonly<Record<string, SitemapChildBuilder>>;
 
 export type SitemapChild = keyof typeof SITEMAP_CHILD_BUILDERS;

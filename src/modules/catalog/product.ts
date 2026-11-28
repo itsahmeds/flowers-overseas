@@ -101,18 +101,20 @@ import {
 import { copyRow } from "./copy";
 import { catalogPhotos } from "./photos";
 import {
+  type ListingDatedSources,
   photoFor,
   ListingCrumbSchema,
   isPublishedCountry,
   listingLocales,
   listingView,
+  newestDay,
   productCardView,
   publishedCountries,
 } from "./listing";
 import { priceEquivalents } from "./pricing/equivalents";
 import { toMinor } from "./pricing/money";
 import { addonPriceProjection, priceProjection } from "./pricing/project";
-import { dateSurcharges } from "./pricing/resolve";
+import { dateSurcharges, resolvePrice } from "./pricing/resolve";
 import {
   getProduct,
   hasActivePrice,
@@ -1050,6 +1052,91 @@ export function productPageIndexability(
   return pageIndexability(productDescriptor(locale, terms), deployment);
 }
 
+/**
+ * §6's terms for one PDP of the existence set, gathered once for the page's `<head>` and its
+ * sitemap row (AC-16, AC-19), so the two cannot reach different verdicts.
+ *
+ * The product predicate is asked only of a live destination: without it the conjunction is false
+ * whatever the product says, and on Phase 0's every destination the read is skipped.
+ */
+async function existingPageTerms(
+  page: ProductPageIdentity,
+  unparameterised: boolean,
+): Promise<ProductIndexabilityTerms> {
+  const countryLive = corridorState(page.countryIso, page.locale) === "live";
+  return {
+    exists: true,
+    countryLive,
+    productIndexable:
+      countryLive &&
+      (await isProductIndexable(page.sku, page.locale, page.countryIso)),
+    unparameterised,
+  };
+}
+
+/** The verdict for the bare URL of a PDP in the existence set: the sitemap's membership answer. */
+export async function bareProductPageIndexability(
+  page: ProductPageIdentity,
+  deployment: DeploymentDescriptor,
+): Promise<IndexabilityVerdict> {
+  return productPageIndexability(
+    page.locale,
+    await existingPageTerms(page, true),
+    deployment,
+  );
+}
+
+/**
+ * The product page in every locale whose bare URL is indexable: its hreflang cluster, so a
+ * sitemap row names no `noindex` alternate (spec 007 AC-14, `plan/02` §8).
+ */
+export async function productClusterPaths(
+  page: ProductPageIdentity,
+  deployment: DeploymentDescriptor,
+): Promise<Readonly<Record<string, string>>> {
+  const cluster: Record<string, string> = {};
+  const paths = await productAlternatePaths(page);
+  for (const [locale, path] of Object.entries(paths)) {
+    if (!isLocaleCode(locale)) continue;
+    const verdict = await bareProductPageIndexability(
+      { ...page, locale },
+      deployment,
+    );
+    if (verdict.indexable) cluster[locale] = path;
+  }
+  return cluster;
+}
+
+/**
+ * The dated data a PDP prints, for its sitemap `<lastmod>` (AC-19; `plan/02` §10): the product
+ * copy row's sign-off, and for every tier the retail row in force and the FX snapshot its amount
+ * was converted at. `listingDatedSources()`'s rule, one page type down; never the clock.
+ */
+export async function productDatedSources(
+  page: ProductPageIdentity,
+  options: { readonly now?: Date } = {},
+): Promise<ListingDatedSources> {
+  const now = options.now ?? new Date();
+  const content = newestDay([
+    copyRow("product", page.sku, page.locale)?.reviewedAt,
+  ]);
+  const days: (string | undefined)[] = [];
+  for (const tier of await listTiers(page.sku)) {
+    const query = {
+      productId: page.sku,
+      tierKey: tier.tierKey,
+      countryIso: page.countryIso,
+    };
+    days.push((await resolvePrice(query)).activeFrom);
+    days.push((await priceProjection(page.locale, { ...query, now })).fxAsOf);
+  }
+  const prices = newestDay(days);
+  return {
+    ...(content === undefined ? {} : { content }),
+    ...(prices === undefined ? {} : { prices }),
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Money: the tier ladder, the price grid, the totals and the chip fees.       */
 /* -------------------------------------------------------------------------- */
@@ -1625,13 +1712,11 @@ export async function productView(
 
   const verdict = productPageIndexability(
     locale,
-    {
-      exists: true,
-      countryLive: state === "live",
-      productIndexable: await isProductIndexable(sku, locale, iso2),
+    await existingPageTerms(
+      { locale, countryIso: iso2, sku },
       // Only an explicit `false` is a bare URL: an omitted option fails closed (`/break 101` F2).
-      unparameterised: options.parameterised === false,
-    },
+      options.parameterised === false,
+    ),
     options.deployment ?? deploymentDescriptor(process.env),
   );
 

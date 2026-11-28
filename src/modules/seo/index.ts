@@ -125,6 +125,8 @@ export {
   OCCASION_SITEMAP_PAGE_TYPES,
   occasionSitemapEntries,
 } from "./sitemap/occasions.ts";
+// Spec 009's product child (AC-19; TASK-131): the PDP existence set and its bare URL's verdict.
+export { productSitemapEntries } from "./sitemap/products.ts";
 
 export {
   STATIC_SITEMAP_PAGE_TYPES,

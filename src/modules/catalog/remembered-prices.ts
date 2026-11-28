@@ -23,6 +23,7 @@ import { PRICES_ROUTE_PREFIX } from "@/config/commerce";
 import type { CountryIso2 } from "@/config/countries";
 import { countryConfig, isCountryIso2 } from "@/config/countries";
 import { type LocaleCode, LOCALES, isLocaleCode } from "@/config/locales";
+import { PRODUCT_LINK_ID, isPublished } from "@/config/site-links";
 import type { ProductCardView } from "@/modules/ui";
 
 import {
@@ -84,7 +85,10 @@ async function pricesView(
   });
   const cards = await Promise.all(
     core.map((product) =>
-      productCardView(product, locale, code, { productLinks: true, now }),
+      productCardView(product, locale, code, {
+        productLinks: isPublished(PRODUCT_LINK_ID),
+        now,
+      }),
     ),
   );
 
