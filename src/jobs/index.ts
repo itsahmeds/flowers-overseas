@@ -302,6 +302,21 @@ export const BasketRemindersSendPayload = z
 export const RemindersDailyPayload = z.object({}).strict();
 
 /**
+ * `privacy.export {requestId}` and `privacy.erase {requestId}` (spec 018 §5.2 "Other jobs", AC-29,
+ * AC-30; TASK-345): one request each, idempotent on it (a closed request is skipped).
+ */
+export const PrivacyRequestPayload = z.object({ requestId: z.uuid() }).strict();
+
+/**
+ * `privacy.resume {}` (spec 018 §5.2, AC-30; TASK-345): hourly, from the minute tick; the waiting
+ * erasures whose buyer has no open order left complete.
+ */
+export const PrivacyResumePayload = z.object({}).strict();
+
+/** `privacy.sla_check {}` (spec 018 §5.2, AC-31; TASK-345): daily, from the minute tick. */
+export const PrivacySlaCheckPayload = z.object({}).strict();
+
+/**
  * `partners.contract_reminders` (spec 030b §14.5, AC-42; TASK-442): one hourly look at the current
  * agreements' and addenda's review dates. Takes nothing; the minute tick enqueues one an hour.
  */
@@ -463,6 +478,10 @@ export const REGISTERED_JOBS = {
     payload: PartnersContractRemindersPayload,
   },
   "reminders.daily": { version: 1, payload: RemindersDailyPayload },
+  "privacy.export": { version: 1, payload: PrivacyRequestPayload },
+  "privacy.erase": { version: 1, payload: PrivacyRequestPayload },
+  "privacy.resume": { version: 1, payload: PrivacyResumePayload },
+  "privacy.sla_check": { version: 1, payload: PrivacySlaCheckPayload },
   "basket-reminders.scan": { version: 1, payload: BasketRemindersScanPayload },
   "basket-reminders.send": {
     version: 1,

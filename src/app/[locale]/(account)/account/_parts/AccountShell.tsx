@@ -3,8 +3,7 @@
  * §14 C.13; TASK-344): a 232 px side list beside the content from `lg`, the same list as a row of
  * chips under the header on a phone. Orders, Your details, Saved recipients while
  * `account.recipients` is on (TASK-352), Reminders while `account.reminders` is on (TASK-353), then
- * Sign out, a `POST` button that works with JavaScript off. Privacy joins with the task that builds
- * its page (TASK-345): a link to a page that does not answer is not drawn (spec 004 §14 A20).
+ * Privacy (TASK-345), then Sign out, a `POST` button that works with JavaScript off.
  */
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
@@ -15,6 +14,7 @@ import { PAGE_FRAME } from "@/modules/ui/primitives/layout";
 
 import {
   detailsPath,
+  privacyPath,
   recipientsOpen,
   recipientsPath,
   remindersOpen,
@@ -22,13 +22,15 @@ import {
 } from "./account-request";
 
 /** The account's pages, in the side list's order. */
-export type AccountPage = "orders" | "details" | "recipients" | "reminders";
+export type AccountPage =
+  "orders" | "details" | "recipients" | "reminders" | "privacy";
 
 const NAV_KEY = {
   orders: "nav.orders",
   details: "nav.details",
   recipients: "nav.recipients",
   reminders: "nav.reminders",
+  privacy: "nav.privacy",
 } as const satisfies Record<AccountPage, string>;
 
 const ITEM = [
@@ -59,6 +61,7 @@ export async function AccountShell({
     ...((await remindersOpen())
       ? [{ page: "reminders" as const, href: remindersPath(locale) }]
       : []),
+    { page: "privacy", href: privacyPath(locale) },
   ];
   return (
     <main className={`${PAGE_FRAME} pb-[56px]`} data-fo-account="" id="main">

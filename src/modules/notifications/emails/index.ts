@@ -197,6 +197,12 @@ export {
   renderOccasionReminderEmail,
   reminderDayMonth,
 } from "./occasion-reminder";
+// Spec 018 §5.2's T15 and T17, the privacy emails (TASK-345); the privacy actions and jobs send them.
+export {
+  type RenderedPrivacyEmail,
+  renderPrivacyExportReadyEmail,
+  renderPrivacyVerifyEmail,
+} from "./privacy";
 // Spec 022a's B9, the review invitation (TASK-370); the worker registers it with the policy URL.
 export {
   type ReviewInviteEmailProps,

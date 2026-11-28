@@ -136,6 +136,13 @@ task actually touches.
 | `[locale]/(account)/account/orders/[reference]/actions.ts` | The account order detail's one server action:… | 018 |
 | `[locale]/(account)/account/orders/[reference]/page.tsx` | The buyer's one order: timeline, recipient,… | 018 |
 | `[locale]/(account)/account/page.tsx` | The buyer account: sign-in form without a… | 018 |
+| `[locale]/(account)/account/privacy-request/GuestPrivacyView.tsx` | `account-privacy-*` "Guest" | 018 |
+| `[locale]/(account)/account/privacy-request/actions.ts` | The guest privacy page's two server actions… | 018 |
+| `[locale]/(account)/account/privacy-request/page.tsx` | The guest privacy request: the email form, and… | 018 |
+| `[locale]/(account)/account/privacy/PrivacyView.tsx` | `account-privacy-*`: the | 018 |
+| `[locale]/(account)/account/privacy/actions.ts` | The privacy page's two server actions (spec 018… | 018 |
+| `[locale]/(account)/account/privacy/export/route.ts` | GET: the privacy export file for a signed… | 018 |
+| `[locale]/(account)/account/privacy/page.tsx` | The buyer's privacy page: download my data,… | 018 |
 | `[locale]/(account)/account/recipients/RecipientsView.tsx` | `account-recipients-*` | 018 |
 | `[locale]/(account)/account/recipients/actions.ts` | The saved-recipients page's one server action:… | 018 |
 | `[locale]/(account)/account/recipients/page.tsx` | The buyer's saved recipients: the list and… | 018 |
@@ -192,6 +199,8 @@ task actually touches.
 | `[locale]/@header/(account)/account/details/page.tsx` | Account details header | 018 |
 | `[locale]/@header/(account)/account/orders/[reference]/page.tsx` | Account order detail header | 018 |
 | `[locale]/@header/(account)/account/page.tsx` | Account header | 018 |
+| `[locale]/@header/(account)/account/privacy-request/page.tsx` | Account guest privacy request header | 018 |
+| `[locale]/@header/(account)/account/privacy/page.tsx` | Account privacy header | 018 |
 | `[locale]/@header/(account)/account/recipients/page.tsx` | Account saved recipients header | 018 |
 | `[locale]/@header/(account)/account/reminders/page.tsx` | Account reminders header | 018 |
 | `[locale]/@header/(account)/account/reminders/unsubscribe/page.tsx` | Account reminders unsubscribe header | 018 |
@@ -487,8 +496,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 559 |
-| `tests/integration/` | 129 |
+| `tests/unit/` | 560 |
+| `tests/integration/` | 130 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 81 |
 | `tests/a11y/` | 16 |

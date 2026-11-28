@@ -311,11 +311,12 @@ describe("the route files, as Next loads them", () => {
     // Spec 021 (TASK-493) adds one risk.monitor a minute; spec 022a (TASK-370) one review.request
     // a minute, and (TASK-372) partners.rating_refresh only in the 03:00 UTC hour, which this
     // real-clock test leaves out of the ordered list (TASK-522).
+    // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily.
     const nightly = enqueue.mock.calls.filter(
       (call) => call[1] === "partners.rating_refresh",
     );
     expect(nightly).toHaveLength(new Date().getUTCHours() === 3 ? 1 : 0);
-    expect(enqueue).toHaveBeenCalledTimes(16 + nightly.length);
+    expect(enqueue).toHaveBeenCalledTimes(18 + nightly.length);
     expect(
       enqueue.mock.calls
         .filter((call) => call[1] !== "partners.rating_refresh")
@@ -425,6 +426,25 @@ describe("the route files, as Next loads them", () => {
           singletonKey: "reminders.daily",
           singletonSeconds: 86_400,
           startAfter: expect.any(Date),
+        },
+      ],
+      // Spec 018 §5.2 (TASK-345): the waiting erasures hourly, the privacy deadlines daily.
+      [
+        "privacy.resume",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "privacy.resume",
+          singletonSeconds: 3600,
+        },
+      ],
+      [
+        "privacy.sla_check",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "privacy.sla_check",
+          singletonSeconds: 86_400,
         },
       ],
     ]);

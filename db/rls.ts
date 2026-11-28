@@ -171,6 +171,9 @@ export const CUSTOMER_SCOPED_TABLES = {
   // and occasion reminders, theirs to add and remove.
   saved_recipient: "write",
   occasion_reminder: "write",
+  // spec 018 §5.1 (migration `0049_privacy_requests`, TASK-345): the buyer's own privacy requests,
+  // read-only (the history on the privacy page); every write is `system`.
+  privacy_request: "read",
 } as const;
 
 /**

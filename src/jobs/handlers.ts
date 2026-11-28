@@ -660,6 +660,23 @@ export const JOB_HANDLERS: JobHandlers = {
     const { runRemindersDaily } = await import("./occasion-reminders");
     await runRemindersDaily();
   },
+  // Spec 018 §5.2 (TASK-345): one privacy request each, idempotent on it; the daily SLA look.
+  "privacy.export": async (payload) => {
+    const { runPrivacyExportJob } = await import("./privacy-runtime");
+    await runPrivacyExportJob(payload.requestId);
+  },
+  "privacy.erase": async (payload) => {
+    const { runPrivacyEraseJob } = await import("./privacy-runtime");
+    await runPrivacyEraseJob(payload.requestId);
+  },
+  "privacy.resume": async () => {
+    const { runPrivacyResumeJob } = await import("./privacy-runtime");
+    await runPrivacyResumeJob();
+  },
+  "privacy.sla_check": async () => {
+    const { runPrivacySlaCheckJob } = await import("./privacy-runtime");
+    await runPrivacySlaCheckJob();
+  },
   // Spec 034 §5.2 (TASK-450): the basket reminder's scan and one reminder's send.
   "basket-reminders.scan": async () => {
     const { runBasketReminderScan } = await import("./basket-reminders");
@@ -697,6 +714,10 @@ export const JOB_HANDLERS: JobHandlers = {
   // run time; without it they are reported `storage_unavailable` likewise.
   "retention.sweep": async (payload) => {
     const contractStorage = await optionalContractStorage();
+    // Spec 018 §5.1 (TASK-345): the private bucket of the export files and, for an inactive
+    // account's closure, its delivery photos; without it they are reported and kept.
+    const { optionalPrivateStore } = await import("./privacy-runtime");
+    const privateStore = await optionalPrivateStore();
     const { captureAlert } = await import("../lib/sentry");
     // Spec 022a AC-30 (TASK-373): the reviews the buyer redaction touched, invalidated after the
     // sweep's transaction commits.
@@ -707,6 +728,7 @@ export const JOB_HANDLERS: JobHandlers = {
         dryRun: payload.dryRun,
         log: logger,
         ...(contractStorage === undefined ? {} : { contractStorage }),
+        ...(privateStore === undefined ? {} : { privateStore }),
         alert: (alert, fields) => {
           captureAlert(alert, fields);
         },

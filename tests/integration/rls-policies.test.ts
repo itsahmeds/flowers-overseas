@@ -576,6 +576,18 @@ describe.skipIf(server.url === undefined)(
                                         snapshot_version)
                    VALUES ('invoice', ${orderId}, 'fo-pl-2026', ${unique("FO-PL/2026/")}, now(),
                            DATE '2027-02-14', 'PLN', 18900, 'rls-profile', '{}'::jsonb, 1)`;
+          // Spec 018 §14 C.11 (TASK-352) and §5.1 (TASK-345): a saved recipient, a reminder and a
+          // privacy request each.
+          await tx`INSERT INTO saved_recipient (customer_id, full_name, phone_e164, lines, city,
+                                                country_id, last_used_at)
+                   VALUES (${customerId}, 'Saved Person', '+48500000001', '{"3 Test Street"}',
+                           'Warszawa', ${countryId}, now())`;
+          await tx`INSERT INTO occasion_reminder (customer_id, occasion_key, day, month, lead_days)
+                   VALUES (${customerId}, 'birthday', 14, 3, 7)`;
+          await tx`INSERT INTO privacy_request (kind, customer_id, email_hash, channel, received_at,
+                                                due_at)
+                   VALUES ('export', ${customerId}, ${"b".repeat(64)}, 'account',
+                           '2027-03-10T09:00:00Z', '2027-04-10T09:00:00Z')`;
           worlds.push({ customerId, recipientId, orderId });
         }
         const [mine, theirs] = worlds as [
