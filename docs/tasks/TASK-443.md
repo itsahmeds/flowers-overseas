@@ -54,6 +54,10 @@ here.
 
 - 2026-11-28, agent 2 (finisher). Rebased on main (0047), committed the `SUPPLY_CONFIG` work in progress, then built: `src/modules/admin/supply/` (`core.ts` pure saleability, `supplyFlags`, `buildMatrix`, `mappingLines`; `queries.ts` six statements and the price history; `csv.ts`; `service.ts` schemas, `supplyMatrix`, `productSuppliers`, `partnerSupply`, `exportSupplyCsv`), `setProductOrigin` and the `supplier_save` hook in `src/modules/admin/catalogue.ts`, the pages `/admin/supply`, `/admin/supply/export`, `/admin/partners/[code]/prices`, the Made by tab, the Supply menu entry, 111 admin texts with `.claude/state/record-approval-443.py` (passes `--check`), the runbook section, unit and integration tests. Next: nothing but the carry-forwards above.
 
+## Copy approval
+
+- founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-443.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 030b (TASK-443); the founder did not read this text: the 111 admin texts of spec 030b's supply views (`admin.supply.*`, `admin.partners.prices.*`, `admin.catalogue.madeBy.*` and the tab, menu and refusal keys), exactly as printed.
+
 ## Result
 
 PR #551 (`feat(supply): supply both ways, Products and prices, Made by, /admin/supply (TASK-443)`). It ships the supply module, `mappingMarginRow`, `0048_product_origin` (guarded down, backfill by one non-demo florist), `setProductOrigin` and the `supplier_save` hook, `/admin/supply` with its CSV, the Products and prices tab, the Made by tab, the Supply menu entry, 111 admin texts (`record-approval-443.py --check` passes) and the runbook section.
