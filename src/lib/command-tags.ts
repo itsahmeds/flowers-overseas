@@ -43,6 +43,13 @@ export const AdminCommandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("countryStatus"), iso2: Iso2 }),
   /** A new product, a removal from a country, a retirement: the URL set changes, so none until publish. */
   z.strictObject({ kind: z.literal("structural") }),
+  /**
+   * A change of the core list (a product's `core_rank`): its own pages, and every country-less
+   * page, which shows the core range (spec 004 §14 A-founder-2026-10-24a item 12).
+   */
+  z.strictObject({ kind: z.literal("coreList"), sku: Sku }),
+  /** A country's `sort_weight`: its registry row, and every page that lists the countries. */
+  z.strictObject({ kind: z.literal("countryOrder"), iso2: Iso2 }),
   /** A publish run verified. */
   z.strictObject({ kind: z.literal("publishVerified") }),
   /** A florist status, mapping or coverage change: the offers it made saleable or unsaleable. */
@@ -55,6 +62,14 @@ export type AdminCommand = z.infer<typeof AdminCommandSchema>;
 
 function tagsOf(entity: unknown): readonly string[] {
   return cacheTagsFor(CacheEntitySchema.parse(entity));
+}
+
+/** Every locale's home and hubs: the pages that show the core range and list the countries. */
+function countryLessPages(): readonly string[] {
+  return routableLocaleCodes().flatMap((locale) => [
+    hubCacheTag(locale),
+    homeCacheTag(locale),
+  ]);
 }
 
 /** The §5.4 tag set of one command: de-duplicated and sorted. */
@@ -89,11 +104,18 @@ export function commandTags(command: AdminCommand): readonly string[] {
         return [
           ...tagsOf({ kind: "country", countryIso: parsed.iso2 }),
           corridorCacheTag(parsed.iso2),
-          ...routableLocaleCodes().flatMap((locale) => [
-            hubCacheTag(locale),
-            homeCacheTag(locale),
-          ]),
+          ...countryLessPages(),
           SITEMAP_CACHE_TAG,
+        ];
+      case "coreList":
+        return [
+          ...tagsOf({ kind: "product", productId: parsed.sku }),
+          ...countryLessPages(),
+        ];
+      case "countryOrder":
+        return [
+          ...tagsOf({ kind: "country", countryIso: parsed.iso2 }),
+          ...countryLessPages(),
         ];
       case "structural":
         return [];

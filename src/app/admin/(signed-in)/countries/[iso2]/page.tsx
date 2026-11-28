@@ -71,6 +71,10 @@ import {
   AdminSection,
 } from "@/modules/ui/admin/AdminRecord";
 
+import { CORE_MIN_FLORISTS } from "@/config/commerce";
+
+import { setSortWeightAction } from "../../coverage/actions";
+import { OrderNumberCard } from "../../coverage/view";
 import { AdminFrame } from "../../frame";
 import { CountryStatusChip, countryPagePublished } from "../status";
 import { flipCountryStatusAction, saveFiscalFieldsAction } from "./actions";
@@ -103,6 +107,7 @@ const QuerySchema = z
       .string()
       .regex(/^[A-Z_]{1,40}$/u)
       .optional(),
+    order: z.enum(["saved", "invalid", "notFound", "forbidden"]).optional(),
     fiscal: z
       .enum([
         "saved",
@@ -205,6 +210,68 @@ function checks(
       text: adminT("admin.countries.check.sanctions", { country: name }),
     },
   ];
+}
+
+const CORE_TONES = { pass: "ok", warn: "warn", fail: "bad" } as const;
+
+/**
+ * The go-live check's "Core range in {country}" item (spec 004 §14 A-founder-2026-10-24a item 12,
+ * AC-113): each core product's florist count here, the verdict as a chip and a sentence, and on a
+ * failure the note that the typed code goes past it, recorded in the audit log.
+ */
+function CoreRangeCheck({
+  coreRange,
+  name,
+}: {
+  readonly coreRange: CountryDetailView["preflight"]["coreRange"];
+  readonly name: string;
+}): ReactElement {
+  const zero = coreRange.products.filter((entry) => entry.florists === 0);
+  const thin = coreRange.products.filter(
+    (entry) => entry.florists < CORE_MIN_FLORISTS,
+  );
+  return (
+    <div className="grid gap-[6px] text-[14px]">
+      <p className="flex flex-wrap items-baseline gap-[8px]">
+        <span className="font-bold">
+          {adminT("admin.countries.coreRange.title", { country: name })}
+        </span>
+        <AdminChip tone={CORE_TONES[coreRange.verdict]}>
+          {adminT(`admin.countries.coreRange.verdict.${coreRange.verdict}`)}
+        </AdminChip>
+      </p>
+      {coreRange.products.length === 0 ? (
+        <AdminQuiet>{adminT("admin.countries.coreRange.none")}</AdminQuiet>
+      ) : (
+        <p className="text-ink-2">
+          {formatList(
+            coreRange.products.map((entry) =>
+              adminT("admin.countries.coreRange.item", {
+                product: entry.name,
+                count: entry.florists,
+              }),
+            ),
+            "en",
+          )}
+        </p>
+      )}
+      <p>
+        {coreRange.verdict === "fail"
+          ? adminT("admin.countries.coreRange.fail", { count: zero.length })
+          : coreRange.verdict === "warn"
+            ? adminT("admin.countries.coreRange.warn", {
+                count: thin.length,
+                min: CORE_MIN_FLORISTS,
+              })
+            : adminT("admin.countries.coreRange.pass", {
+                min: CORE_MIN_FLORISTS,
+              })}
+      </p>
+      {coreRange.verdict === "fail" ? (
+        <AdminNote>{adminT("admin.countries.coreRange.override")}</AdminNote>
+      ) : null}
+    </div>
+  );
 }
 
 /** One status move's form: the country, the status the page showed, the status asked for. */
@@ -688,6 +755,7 @@ export default async function CountryPage({
         metLabel={adminT("admin.countries.check.met")}
         missingLabel={adminT("admin.countries.check.missing")}
       />
+      <CoreRangeCheck coreRange={country.preflight.coreRange} name={name} />
       {live && country.preflight.reasons.includes("noRealFlorist") ? (
         <AdminNote>
           {adminT("admin.countries.liveNoFlorist", { country: name })}
@@ -769,7 +837,42 @@ export default async function CountryPage({
               {products}
             </>
           }
-          aside={card}
+          aside={
+            <>
+              {card}
+              <OrderNumberCard
+                title={adminT("admin.countries.order.title")}
+                value={adminT("admin.countries.order.value", {
+                  weight: country.sortWeight,
+                })}
+                mayEdit={can(session.roles, "catalogue.edit")}
+                action={setSortWeightAction}
+                hidden={
+                  <input type="hidden" name="iso2" value={country.iso2} />
+                }
+                field={{
+                  id: "sort-weight",
+                  name: "sortWeight",
+                  label: adminT("admin.countries.order.field"),
+                  hint: adminT("admin.countries.order.hint"),
+                  defaultValue: String(country.sortWeight),
+                  min: -1000,
+                  max: 1000,
+                  save: adminT("admin.countries.order.save"),
+                }}
+                saved={
+                  query.order === "saved"
+                    ? adminT("admin.countries.order.saved")
+                    : undefined
+                }
+                error={
+                  query.order === undefined || query.order === "saved"
+                    ? undefined
+                    : adminT(`admin.countries.order.refused.${query.order}`)
+                }
+              />
+            </>
+          }
         />
       </div>
     </AdminFrame>

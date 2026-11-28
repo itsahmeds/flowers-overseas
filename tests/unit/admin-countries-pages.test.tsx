@@ -82,6 +82,7 @@ function preflight(reasons: readonly PreflightReason[], saleable = 6) {
     realFlorists: 1,
     saleableProducts: saleable,
     productFloor: 6,
+    coreRange: { verdict: "pass" as const, products: [] },
   };
 }
 
@@ -101,6 +102,7 @@ function detail(over: Partial<CountryDetailView> = {}): CountryDetailView {
     sameDayCutoffLocal: "14:00",
     deliveryDays: [1, 2, 3, 4, 5, 6],
     sundayDelivery: "none",
+    sortWeight: 0,
     florists: [
       {
         code: "pl-real-1",
@@ -131,9 +133,15 @@ async function render(query: Record<string, string> = {}): Promise<string> {
 }
 
 /** The `name` of every form control in `html`, hidden ones included. */
+/** The order card's form (TASK-396), which the go-live controls below are counted without. */
+const ORDER_FORM =
+  /<form\b(?:(?!<\/form>)[\s\S])*?name="sortWeight"[\s\S]*?<\/form>/gu;
+
 function controlNames(html: string): string[] {
   return [
-    ...html.matchAll(/<(?:input|textarea|select)\b[^>]*\bname="([^"]+)"/gu),
+    ...html
+      .replace(ORDER_FORM, "")
+      .matchAll(/<(?:input|textarea|select)\b[^>]*\bname="([^"]+)"/gu),
   ]
     .map((match) => match[1] ?? "")
     .sort();

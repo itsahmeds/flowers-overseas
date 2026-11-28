@@ -1364,6 +1364,8 @@ export interface ProductEditorView {
   >;
   readonly status: string;
   readonly source: string;
+  /** `product.core_rank`: null is "not core" (spec 004 §14 A-founder-2026-10-24a item 12). */
+  readonly coreRank: number | null;
   readonly firstActiveAt: Date | null;
   readonly updatedAt: Date;
   readonly tiers: readonly EditorTier[];
@@ -1471,6 +1473,7 @@ export async function productEditorView(
       },
       status: row.status,
       source: row.source,
+      coreRank: row.coreRank,
       firstActiveAt: row.firstActiveAt,
       updatedAt: row.updatedAt,
       tiers,
