@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28 19:25: started; plan: `seo/merchant` (schemas, XML), `catalog/merchantFeed.ts`, `src/lib/merchant-feed.ts` (gates reader), route, cache URLs, flag registry. No migration (the flag's seed row goes to TASK-454's migration).
 
 ## Result
 
