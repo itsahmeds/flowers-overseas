@@ -30,6 +30,10 @@ _None recorded._
 
 - 2026-11-28: privacy notice 0.3.0 in en, en-gb (UK GDPR), de and pl drafts; corpus regenerated; tests in `legal-pages.test.tsx`; `record-approval-523.py --check` passes.
 
+## Copy approval
+
+- founder (delegated), 2026-11-28: recorded by the orchestrator with record-approval-523.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 021 §8 and §12 on spec 041's privacy notice (TASK-523); the founder did not read this text; the lawyer gate of the legal set still applies: the 18 English texts of the privacy notice's `#fraud-prevention` section, the two `#recipients` sentences and the 0.3.0 change-log line, exactly as printed (en-gb with UK GDPR).
+
 ## Result
 
 PR https://github.com/itsahmeds/flowers-overseas/pull/554. Spec 021 §8 and §12's requirement on spec 041:
