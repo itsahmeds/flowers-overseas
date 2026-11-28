@@ -289,6 +289,11 @@ describe("AC-15: the message catalogues carry no claim we cannot support", () =>
       "That page does not exist. Start again from the home page.",
       // The promise that a photograph is taken — true, and not a photograph shown.
       "We photograph it at the door",
+      // Spec 004 §14 A-founder-2026-10-24a item 11 (TASK-394): AC-15 exempts exactly these three
+      // keys' texts (`home.proof.photo.title`, `.body`, `trust.photo.short`) while
+      // `deliveryPhotoRequired()` holds, and keeps every other shape.
+      "We email you the picture of what was handed over",
+      "Photo at the door",
       "A picture arrives when the flowers do, so you know it happened.",
       "Our florist in the recipient's town makes it and hands it over in person.",
       "7-day freshness guarantee",
