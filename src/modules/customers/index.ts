@@ -50,6 +50,39 @@ export type {
   SaveOffer,
   SaveRecipientOutcome,
 } from "./buyer-account";
+// Spec 018 §5.1, §5.2 (TASK-345): the privacy requests, the two signed links and the export.
+export {
+  buildPrivacyExport,
+  customerEmailOf,
+  customerIdForEmail,
+  EXPORT_LINK_MS,
+  exportLinkToken,
+  GUEST_PRIVACY_SEND_LIMIT,
+  NewPrivacyRequestSchema,
+  openExport,
+  openExportLink,
+  openPrivacyLink,
+  PRIVACY_LINK_MS,
+  privacyEmailHash,
+  PrivacyExportV1,
+  PrivacyKindSchema,
+  privacyLinkToken,
+  PrivacyRequestRowSchema,
+  readPrivacyRequests,
+  RECENT_SIGN_IN_MS,
+  recordPrivacyRequest,
+  requestGuestPrivacy,
+  sessionCreatedAt,
+  SETTLED_STATUSES,
+  signedInRecently,
+  SLA_ALERT_DAYS,
+} from "./privacy";
+export type {
+  GuestPrivacyDeps,
+  NewPrivacyRequest,
+  PrivacyKind,
+  PrivacyRequestRow,
+} from "./privacy";
 // Spec 018 §14 A-founder-2026-10-22 C.7.4 (TASK-353): occasion reminders, their own consent, the
 // one-click stop and the daily send.
 export {

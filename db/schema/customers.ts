@@ -362,6 +362,89 @@ export const occasionReminder = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* privacy_request                                                            */
+/* -------------------------------------------------------------------------- */
+
+/** `privacy_request.kind`, `.channel` and `.status` (spec 018 §5.1; `0049`). */
+export const privacyRequestKinds = ["export", "erase"] as const;
+export const privacyRequestChannels = [
+  "account",
+  "email_link",
+  "admin",
+] as const;
+export const privacyRequestStatuses = [
+  "received",
+  "verified",
+  "in_progress",
+  "waiting_open_orders",
+  "completed",
+  "rejected",
+] as const;
+
+/**
+ * One GDPR export or erasure request (spec 018 §5.1; migration `0049_privacy_requests`, TASK-345).
+ * No address: `emailHash` is HMAC-SHA-256 hex under `SIGNED_LINK_SECRET`. `dueAt` is one calendar
+ * month after `receivedAt` in UTC, held by a check.
+ */
+export const privacyRequest = pgTable(
+  "privacy_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    customerId: uuid("customer_id").references(() => customer.id, {
+      onDelete: "set null",
+    }),
+    emailHash: text("email_hash").notNull(),
+    channel: text("channel").notNull(),
+    status: text("status").notNull().default("received"),
+    receivedAt: timestamp("received_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    exportObjectKey: text("export_object_key"),
+    exportExpiresAt: timestamp("export_expires_at", { withTimezone: true }),
+    note: text("note"),
+    ...timestamps,
+  },
+  (table) => [
+    check(
+      "privacy_request_kind_check",
+      sql.raw(`kind in ${valueList(privacyRequestKinds)}`),
+    ),
+    check(
+      "privacy_request_channel_check",
+      sql.raw(`channel in ${valueList(privacyRequestChannels)}`),
+    ),
+    check(
+      "privacy_request_status_check",
+      sql.raw(`status in ${valueList(privacyRequestStatuses)}`),
+    ),
+    check(
+      "privacy_request_email_hash_check",
+      sql`${table.emailHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "privacy_request_due_at_check",
+      sql`${table.dueAt} = ((${table.receivedAt} at time zone 'UTC') + interval '1 month') at time zone 'UTC'`,
+    ),
+    check(
+      "privacy_request_completed_check",
+      sql`(${table.status} = 'completed') = (${table.completedAt} is not null)`,
+    ),
+    check(
+      "privacy_request_export_check",
+      sql`(${table.exportObjectKey} is null and ${table.exportExpiresAt} is null) or (${table.kind} = 'export' and ${table.exportObjectKey} is not null and ${table.exportExpiresAt} is not null)`,
+    ),
+    index("privacy_request_customer_id_idx").on(table.customerId),
+    index("privacy_request_open_due_idx")
+      .on(table.dueAt)
+      .where(sql`status not in ('completed', 'rejected')`),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
 /* consent_log                                                                */
 /* -------------------------------------------------------------------------- */
 

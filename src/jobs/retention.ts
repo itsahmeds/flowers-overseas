@@ -97,7 +97,15 @@
  *  - `saved_recipient` (730 days after `last_used_at`, delete; spec 018 §14 A-founder-2026-10-22
  *    C.7.3, C.11, AC-55; TASK-352): a buyer's saved copy of a recipient that nobody used for two
  *    years. The order's own `recipient` keeps `recipient_contact`'s 90 days with no exemption.
- *    `occasion_reminder` is `keep`; `buyer_account_inactive` is TASK-345's handler.
+ *    `occasion_reminder` is `keep`.
+ *  - `buyer_account_inactive` (730 days, pseudonymise; spec 018 §14 C.9, AC-60; TASK-345): an
+ *    account (a customer with a sign-in user) whose last sign-in and latest order are both at or
+ *    before the cut-off, with reminder consent off, is closed with the erasure semantics of
+ *    `eraseCustomer` (`./privacy.ts`). One with an order outside Settled is skipped until it settles.
+ *  - `privacy_export` (spec 018 §5.1, AC-29; TASK-345): every export file whose
+ *    `export_expires_at` has passed is deleted from the private bucket, then the row forgets the
+ *    key. With no private store supplied nothing is deleted (`storage_unavailable`).
+ *  - `privacy_request` (3 years after receipt, delete; spec 018 §5.1): closed requests only.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
  *
  * `dryRun` writes nothing — no row, no object — and reports the same counts, because every count
@@ -246,6 +254,11 @@ export interface RetentionSweepOptions {
   readonly storage?: Storage;
   /** Spec 030b's contract store (the private bucket); absent, contracts are not deleted. */
   readonly contractStorage?: Storage;
+  /** The private bucket of spec 018's export files and delivery photos (TASK-345). */
+  readonly privateStore?: {
+    readonly storage: Storage;
+    readonly bucket: string;
+  };
   /** Raises a founder alert by name with ids only (`alert=partners.contract_purge_failed`). */
   readonly alert?: (
     alert: string,
@@ -278,6 +291,7 @@ interface PolicyContext {
   readonly dryRun: boolean;
   readonly storage: Storage | undefined;
   readonly contractStorage?: Storage | undefined;
+  readonly privateStore?: RetentionSweepOptions["privateStore"];
   readonly alert?: RetentionSweepOptions["alert"];
   readonly onReviewsRedacted?: RetentionSweepOptions["onReviewsRedacted"];
 }
@@ -1236,6 +1250,92 @@ const savedRecipients: PolicyHandler = async ({ db, cutoff, dryRun }) => {
   };
 };
 
+/**
+ * `buyer_account_inactive` (spec 018 §14 C.9, AC-60; TASK-345): inactive accounts closed with
+ * erasure semantics. `./privacy.ts` is loaded when the policy runs, since it reads this file's
+ * pseudonymisation helpers.
+ */
+const buyerAccountInactive: PolicyHandler = async ({
+  db,
+  now,
+  cutoff,
+  dryRun,
+  privateStore,
+}) => {
+  const { closeInactiveAccounts } = await import("./privacy");
+  const executor = {
+    execute: async (query: SQL) =>
+      Array.from((await db.execute(query)) as Iterable<Row>),
+  };
+  const result = await closeInactiveAccounts(executor, cutoff, now, {
+    dryRun,
+    ...(privateStore === undefined ? {} : { store: privateStore }),
+  });
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { accounts_closed: result.closed },
+    skipped: { open_orders: result.waiting },
+  };
+};
+
+/** `privacy_export` (spec 018 §5.1, AC-29; TASK-345): expired export files, objects first. */
+const privacyExport: PolicyHandler = async ({
+  db,
+  now,
+  dryRun,
+  privateStore,
+}) => {
+  const due = await rows<{ id: string; object_key: string }>(
+    db,
+    sql`SELECT id, export_object_key AS object_key FROM public.privacy_request
+        WHERE export_object_key IS NOT NULL AND export_expires_at <= ${ts(now)}
+        ORDER BY id`,
+  );
+  if (privateStore === undefined) {
+    return {
+      status: "storage_unavailable",
+      counts: { exports: 0 },
+      skipped: { storage_unavailable: due.length },
+    };
+  }
+  if (!dryRun) {
+    for (const row of due) {
+      await privateStore.storage.delete({
+        bucket: privateStore.bucket,
+        objectKey: row.object_key,
+      });
+      await db.execute(
+        sql`UPDATE public.privacy_request
+            SET export_object_key = NULL, export_expires_at = NULL
+            WHERE id = ${row.id}::uuid`,
+      );
+    }
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { exports: due.length },
+    skipped: {},
+  };
+};
+
+/** `privacy_request` (3 years after receipt; spec 018 §5.1): closed requests only. */
+const privacyRequests: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const due = sql`received_at <= ${ts(cutoff)} AND status IN ('completed', 'rejected')
+                  AND export_object_key IS NULL`;
+  const counted = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.privacy_request WHERE ${due}`,
+  );
+  if (!dryRun) {
+    await db.execute(sql`DELETE FROM public.privacy_request WHERE ${due}`);
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { privacy_request: counted[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
 /** The handler per `retention_policy.key`. A key absent here is reported `no_handler`. */
 export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   recipient_contact: recipientContact,
@@ -1267,6 +1367,9 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   risk_blocklist: riskRows("risk_blocklist"),
   risk_pause: riskRows("risk_pause"),
   saved_recipient: savedRecipients,
+  buyer_account_inactive: buyerAccountInactive,
+  privacy_export: privacyExport,
+  privacy_request: privacyRequests,
 };
 
 /**
@@ -1312,6 +1415,7 @@ export async function runRetentionSweep(
           dryRun: options.dryRun,
           storage: options.storage,
           contractStorage: options.contractStorage,
+          privateStore: options.privateStore,
           alert: options.alert,
           onReviewsRedacted: options.onReviewsRedacted,
         })),

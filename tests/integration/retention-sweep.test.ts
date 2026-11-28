@@ -630,6 +630,10 @@ describe.skipIf(server.url === undefined)(
         const holder = await make.customer(tx, user?.id);
         const before = await untouchable(tx, guest);
         const clock = daysFromNow(1096);
+        // An account in use: signed in the day before the clock, so spec 018 C.9's inactive
+        // sweep (TASK-345) leaves it to the account's own erasure.
+        await tx`UPDATE customer SET last_signed_in_at = ${daysFromNow(1095).toISOString()}
+                 WHERE id = ${holder}`;
 
         const result = await sweep(tx, { now: clock });
 
@@ -990,6 +994,8 @@ describe.skipIf(server.url === undefined)(
             // spec 034 §5.1 E (`0040`, TASK-449).
             ["basket_reminder", "applied"],
             ["basket_reminder_tokens", "applied"],
+            // spec 018 §14 C.9 (TASK-345): inactive accounts closed with erasure semantics.
+            ["buyer_account_inactive", "applied"],
             ["buyer_personal", "applied"],
             ["checkout_draft", "applied"],
             // spec 010 §14 A-founder-2026-10-22 item 2 C (`0020`); TASK-207's handler.
@@ -1000,6 +1006,8 @@ describe.skipIf(server.url === undefined)(
             ["email_suppression", "applied"],
             ["fraud_signals", "applied"],
             ["invoice_archive", "kept"],
+            // spec 018 §14 C.11 (TASK-352): kept until withdrawal, removal or erasure.
+            ["occasion_reminder", "kept"],
             // spec 025 §5.1 (TASK-488).
             ["ops_alert", "applied"],
             // spec 023 §5.1 (TASK-491): the GA ids of an order, cleared after 60 days.
@@ -1012,9 +1020,21 @@ describe.skipIf(server.url === undefined)(
             ["partner_contract", "storage_unavailable"],
             ["partner_note", "applied"],
             ["payment_balance_txn", "kept"],
+            // spec 018 §5.1 (TASK-345): no private store is passed here, so no file is deleted.
+            ["privacy_export", "storage_unavailable"],
+            ["privacy_request", "applied"],
             ["recipient_contact", "applied"],
             // spec 012b AC-28 (TASK-293): the review ledger's attester names.
             ["review_attestation", "applied"],
+            // spec 021 §5.1 A11 (c) (TASK-493).
+            ["risk_assessment", "applied"],
+            ["risk_blocklist", "applied"],
+            ["risk_identity_email_card", "applied"],
+            ["risk_identity_recipient_address", "applied"],
+            ["risk_pause", "applied"],
+            ["risk_review", "applied"],
+            // spec 018 §14 C.11 (TASK-352).
+            ["saved_recipient", "applied"],
           ],
         );
       });

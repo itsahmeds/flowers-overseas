@@ -119,6 +119,39 @@ export function reminderUnsubscribePath(locale: LocaleCode): string {
   return `/${locale}/account/reminders/unsubscribe`;
 }
 
+/** `/{locale}/account/privacy` (spec 018 §5.3 task 5; TASK-345). */
+export function privacyPath(locale: LocaleCode): string {
+  return `/${locale}/account/privacy`;
+}
+
+/** `/{locale}/account/privacy-request`: the guest form and its verified link, no session (C.13). */
+export function privacyRequestPath(locale: LocaleCode): string {
+  return `/${locale}/account/privacy-request`;
+}
+
+/** The `system` context for the privacy requests (TASK-345): the request rows are system-written. */
+export const asSystemPrivacy: AccountRunner = systemAccountRunner("privacy");
+
+/** Enqueues `privacy.export` or `privacy.erase` for one request, keyed by it. */
+export async function enqueuePrivacyJob(
+  name: "privacy.export" | "privacy.erase",
+  requestId: string,
+): Promise<void> {
+  const { enqueue, ensureQueue, withBoss } = await import("@/jobs/runtime");
+  await withBoss(async (boss) => {
+    await ensureQueue(boss, name);
+    await enqueue(
+      boss,
+      name,
+      { requestId },
+      {
+        requestId: `privacy:${requestId}`,
+        singletonKey: `${name}:${requestId}`,
+      },
+    );
+  });
+}
+
 /** `/{locale}/account/orders/{reference}`. */
 export function orderDetailPath(locale: LocaleCode, reference: string): string {
   return `/${locale}/account/orders/${reference}`;

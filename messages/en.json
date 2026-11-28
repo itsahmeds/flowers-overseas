@@ -1517,6 +1517,24 @@
         "button": "Choose flowers",
         "why": "You get this email because you asked us for reminders.",
         "stop": "Stop reminders"
+      },
+      "privacyVerify": {
+        "subject": "Your link to your data",
+        "preheader": "It works for 24 hours.",
+        "body": "Here is your link to download or delete the data we keep for this address. It works for 24 hours.",
+        "button": "Choose what to do",
+        "paste": "Or paste this link into your browser:",
+        "ignore": "If you did not ask for this, you can ignore this email. Nothing changes.",
+        "why": "You receive this email because someone asked about the data we keep for this address."
+      },
+      "privacyExport": {
+        "subject": "Your data file is ready",
+        "preheader": "Download it within 7 days.",
+        "body": "The file with the data we keep about you is ready. The link works until {date}.",
+        "button": "Download my data",
+        "paste": "Or paste this link into your browser:",
+        "ignore": "If you did not ask for this file, message us.",
+        "why": "You receive this email because you asked for a copy of your data."
       }
     },
     "floristPayoutStatement": {
@@ -1905,7 +1923,8 @@
       "signOut": "Sign out",
       "details": "Your details",
       "recipients": "Saved recipients",
-      "reminders": "Reminders"
+      "reminders": "Reminders",
+      "privacy": "Privacy"
     },
     "orders": {
       "title": "Your orders",
@@ -1993,6 +2012,37 @@
       "unsubscribeTitle": "Stop reminders?",
       "unsubscribeButton": "Stop reminders",
       "unsubscribeDoneTitle": "Reminders are off."
+    },
+    "privacy": {
+      "intro": "What we keep about you, and how to take a copy or delete it.",
+      "exportTitle": "Download my data",
+      "exportBody": "One file with your details, orders, saved recipients, reminders and consents. We email you a link that works for 7 days.",
+      "exportButton": "Download my data",
+      "eraseTitle": "Delete my account",
+      "eraseBody": "We delete your details, saved recipients and reminders. The law makes us keep invoices and order records, without your name or contact details.",
+      "eraseButton": "Delete my account",
+      "eraseConfirmTitle": "Delete your account?",
+      "eraseConfirmBody": "Your details, saved recipients and reminders go for good. Invoices and order records stay, without your name.",
+      "keep": "Keep my account",
+      "historyTitle": "Your requests",
+      "empty": "No requests yet.",
+      "kind": "{kind, select, export {Download} other {Delete}}",
+      "asked": "Asked {received} · due by {due}",
+      "status": "{status, select, completed {Done} waiting_open_orders {Waiting for open orders} rejected {Not possible} other {In progress}}",
+      "readyUntil": "Ready until {date}",
+      "download": "Download the file",
+      "exportPending": "We are preparing your file. We email you when it is ready.",
+      "eraseReceived": "We are deleting your account. Once it is done you are signed out.",
+      "reverify": "For your safety, we have emailed you a fresh link to confirm."
+    },
+    "privacyRequest": {
+      "title": "Your data",
+      "intro": "Enter the email you ordered with.",
+      "email": "Email",
+      "send": "Send me a link",
+      "sent": "If that address has orders with us, we have emailed it a link.",
+      "expired": "This link no longer works. Ask for a new one below.",
+      "chooseTitle": "What would you like to do?"
     }
   },
   "reviews": {

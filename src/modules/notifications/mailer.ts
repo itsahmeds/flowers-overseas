@@ -48,6 +48,9 @@ export const mailTags = [
   // T18, the occasion reminder.
   "buyer_sign_in",
   "occasion_reminder",
+  // Spec 018 §5.2 (TASK-345): T15, the guest's privacy link, and T17, the export is ready.
+  "privacy_verify",
+  "privacy_export_ready",
   // Spec 025 §5.2 (TASK-489): the founder's daily alert summary (`ops_alert` covers each alert).
   "ops_daily_summary",
   // Spec 034 §5.2 "Mailer" (TASK-450): R1, the one consented basket reminder.

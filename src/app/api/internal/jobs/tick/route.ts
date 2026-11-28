@@ -192,6 +192,28 @@ export function POST(request: Request): Promise<Response> {
             startAfter: remindersDailyStartAfter(new Date()),
           },
         );
+        // Spec 018 §5.2 (TASK-345): the waiting erasures, once an hour.
+        await enqueue(
+          boss,
+          "privacy.resume",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "privacy.resume",
+            singletonSeconds: HOURLY_SECONDS,
+          },
+        );
+        // Spec 018 §5.2 (TASK-345): the privacy deadlines, once per UTC day.
+        await enqueue(
+          boss,
+          "privacy.sla_check",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "privacy.sla_check",
+            singletonSeconds: DAILY_SECONDS,
+          },
+        );
         const counts = await runTick(boss, JOB_HANDLERS);
         // Spec 025 AC-27: the dead man's switch, only after a tick that reached the database.
         await tickHeartbeat(boss.getDb() as QueueReader);

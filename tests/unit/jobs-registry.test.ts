@@ -70,6 +70,11 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "payouts.prepaid_ready",
       "payouts.statement_email",
       "payouts.watch",
+      // spec 018 §5.2 (TASK-345): the privacy requests and their deadline check.
+      "privacy.erase",
+      "privacy.export",
+      "privacy.resume",
+      "privacy.sla_check",
       // spec 018 §14 C.7.4 (TASK-353): one day's occasion reminders.
       "reminders.daily",
       "retention.sweep",
@@ -157,8 +162,9 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       [...REGISTERED_JOB_NAMES, ...DECLARED_JOBS].sort(),
     );
     // 40, plus spec 012b's `catalogue.publish` and `cache.invalidate` (TASK-295), plus spec 018's
-    // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372).
-    expect(new Set(JOB_NAMES).size).toBe(44);
+    // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
+    // spec 018's four `privacy.*` jobs (TASK-345).
+    expect(new Set(JOB_NAMES).size).toBe(48);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 

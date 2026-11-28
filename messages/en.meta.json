@@ -9546,5 +9546,215 @@
     "reviewedBy": "founder (delegated), 2026-11-11: recorded by the orchestrator with record-approval-373.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 022a review display, footer links and checkout notice (TASK-373, PR 547); the founder did not read this text",
     "reviewedAt": "2026-11-11T17:30:43Z",
     "sourceHash": "4a2c5e442597f00e80f9f10a94ae13a728b69b5a2eedf152fd85167ab1eb0852"
+  },
+  "account.nav.privacy": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "54a57c3147c49f33de5898b87084ad2b14c4ab308f762454bf92aca907478ad5"
+  },
+  "account.privacy.intro": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1e8a9e02490d7d7ef4e572d33151170f429b2b461ad873549eb40e5a72bfa523"
+  },
+  "account.privacy.exportTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "edbfbe26317edf70a0150073dcef3cd38873d5da50f2238759483d5a4b639372"
+  },
+  "account.privacy.exportBody": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fd10e71f3fcd759f102732a9a735d6b993548720433cdc2f3d4f5f9dfa34775f"
+  },
+  "account.privacy.exportButton": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "edbfbe26317edf70a0150073dcef3cd38873d5da50f2238759483d5a4b639372"
+  },
+  "account.privacy.eraseTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "21d5294717e25f755ac2779d2793aece2da1ff942fb43d70380db96e63edd9ff"
+  },
+  "account.privacy.eraseBody": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4bfb1336ab401288bd7be2c0dd9e4e6111a5c8c8de707136af6052b088ee2977"
+  },
+  "account.privacy.eraseButton": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "21d5294717e25f755ac2779d2793aece2da1ff942fb43d70380db96e63edd9ff"
+  },
+  "account.privacy.eraseConfirmTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e3b4e711266eb759bab93854e0c3924579de108612d1bb4839f16397e443c8c9"
+  },
+  "account.privacy.eraseConfirmBody": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ad7ec4e07e905d391f216d0a31cde1f47e57ab82ee624a0cb20630ecac1eed5c"
+  },
+  "account.privacy.keep": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d62ce03448ec0787975a80de178e33e92c6a3d7799a3f281380253e74c15ba07"
+  },
+  "account.privacy.historyTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4c64a2a1c58138fe301a92028cac974bd41fc9fbef099f668718817c6646c8af"
+  },
+  "account.privacy.empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ea923f45a415c408812651a3b319fc3fbe19d63fe4261add03667a95d2c7292e"
+  },
+  "account.privacy.kind": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "349ca31487d9d021ffe1eea9d5cf63840e18bb639de0655bb074b70f9ab034bd"
+  },
+  "account.privacy.asked": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e6c53b0f501d67b2c072c961eb9a896a6e02ef0b3a9db2c074ce59419b2f8fe1"
+  },
+  "account.privacy.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "83c7a9c6a1db142caa51b85894ce4c52f57546163c936efa0fb7b5b0397c5e2f"
+  },
+  "account.privacy.readyUntil": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2f839456211848d057a1a4c617fdc0f38ca87123a8860b16988c02cb527f047f"
+  },
+  "account.privacy.download": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8007f935d3cb34bf850028cab72752dba3c8d1cd4fefede5d16b62dd35616222"
+  },
+  "account.privacy.exportPending": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4d4fb277d8a8d6ba01167d3d1fff4823a29083db350df4f831dc1f2f4278133c"
+  },
+  "account.privacy.eraseReceived": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8da4b95822a535a8284da1e945cae089a9901095e562f0b1c9ea7afb7da640ec"
+  },
+  "account.privacy.reverify": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8a45936db8b63259cf84fac36ad4b860cbd21bfaced55f507fa9db60ba4eac65"
+  },
+  "account.privacyRequest.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ee5ef73aae180f3e3b67330d9848af25609b8313c9c39703982044e70bc39081"
+  },
+  "account.privacyRequest.intro": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c7457daf3908eaff0e982ec2acc805c362a89078f86ae14826b140b6643395d1"
+  },
+  "account.privacyRequest.email": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "969ccbd3cf6300ecd5c880459d81ae9027df7517563184a1b8b15282db230621"
+  },
+  "account.privacyRequest.send": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "672b79a7ff20479eaf045a1046da8b7d6e335aa0fe983c2282749c79bd444bdd"
+  },
+  "account.privacyRequest.sent": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "89636bf4f4d103bb7461ba7abaaf14318719571fa56064b641db3c1443052ba0"
+  },
+  "account.privacyRequest.expired": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3cba17e56df7eaa87e9cd8bf5b7438a1d12425cb456cbdd7aa22658edbff15f9"
+  },
+  "account.privacyRequest.chooseTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fb0d95c2d7d534e6ddfc7a09db7b35bc27f9e3dc451c9962870c51d8af6ac821"
+  },
+  "emails.account.privacyVerify.subject": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ec4843dabcefeb0b7ee04561b6f0d01238459caf3ea518e8a15a37246d34cdc9"
+  },
+  "emails.account.privacyVerify.preheader": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1d98cde12e46ea0b3e216aa9f84f7c2c177999afb84f3c94f17838d54053cc2f"
+  },
+  "emails.account.privacyVerify.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9b8ad019e0e83bfb7ef22a907d7a0bb915f39430894d18a604149ce2857082ee"
+  },
+  "emails.account.privacyVerify.button": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "73e856d964f58da6fa48a0f308fe8b0bf433415981121d83ce78acb82c90721e"
+  },
+  "emails.account.privacyVerify.paste": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "aa65fc5c29a0c269aa44c5e31333103154a174e89a9f59c56bc9e8199f701eea"
+  },
+  "emails.account.privacyVerify.ignore": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "76ac267cd449a1b764aa8b620687600c4e63653d938ae392a37c984ac5346fb6"
+  },
+  "emails.account.privacyVerify.why": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "05ae1140d62b2c1ee9ab57c3ef9b48e588ecaa28d9aa05efd7a2ada6fac7f5b9"
+  },
+  "emails.account.privacyExport.subject": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "306a2f3997dc607e29764cebd92d2a5f4b05bbd69e9fe3b9b1f8606ac444c367"
+  },
+  "emails.account.privacyExport.preheader": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c2d9822dcf77a45b41f9c2699e63c0a97f146861eaca6e544dd816129ad07f6f"
+  },
+  "emails.account.privacyExport.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "64b2d70c0d184d64432db2c47b5222fd1d3b10d8afc65dd611dc8e206502d976"
+  },
+  "emails.account.privacyExport.button": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "edbfbe26317edf70a0150073dcef3cd38873d5da50f2238759483d5a4b639372"
+  },
+  "emails.account.privacyExport.paste": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "aa65fc5c29a0c269aa44c5e31333103154a174e89a9f59c56bc9e8199f701eea"
+  },
+  "emails.account.privacyExport.ignore": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fc2153723ff0f28dbb45102401c53ca4b7864313b75ad1eea667c0dba335d2d7"
+  },
+  "emails.account.privacyExport.why": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "aeb608c9e55fd589d59110140c092368deee99aa524519cf0e14f350e12993d3"
   }
 }

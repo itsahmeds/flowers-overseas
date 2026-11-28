@@ -40,6 +40,7 @@
     "nav": {
       "details": "Your details",
       "orders": "Orders",
+      "privacy": "Privacy",
       "recipients": "Saved recipients",
       "reminders": "Reminders",
       "signOut": "Sign out"
@@ -56,6 +57,37 @@
       "stems": "{count, plural, one {# stem} other {# stems}}",
       "title": "Your orders",
       "track": "Track"
+    },
+    "privacy": {
+      "asked": "Asked {received} · due by {due}",
+      "download": "Download the file",
+      "empty": "No requests yet.",
+      "eraseBody": "We delete your details, saved recipients and reminders. The law makes us keep invoices and order records, without your name or contact details.",
+      "eraseButton": "Delete my account",
+      "eraseConfirmBody": "Your details, saved recipients and reminders go for good. Invoices and order records stay, without your name.",
+      "eraseConfirmTitle": "Delete your account?",
+      "eraseReceived": "We are deleting your account. Once it is done you are signed out.",
+      "eraseTitle": "Delete my account",
+      "exportBody": "One file with your details, orders, saved recipients, reminders and consents. We email you a link that works for 7 days.",
+      "exportButton": "Download my data",
+      "exportPending": "We are preparing your file. We email you when it is ready.",
+      "exportTitle": "Download my data",
+      "historyTitle": "Your requests",
+      "intro": "What we keep about you, and how to take a copy or delete it.",
+      "keep": "Keep my account",
+      "kind": "{kind, select, export {Download} other {Delete}}",
+      "readyUntil": "Ready until {date}",
+      "reverify": "For your safety, we have emailed you a fresh link to confirm.",
+      "status": "{status, select, completed {Done} waiting_open_orders {Waiting for open orders} rejected {Not possible} other {In progress}}"
+    },
+    "privacyRequest": {
+      "chooseTitle": "What would you like to do?",
+      "email": "Email",
+      "expired": "This link no longer works. Ask for a new one below.",
+      "intro": "Enter the email you ordered with.",
+      "send": "Send me a link",
+      "sent": "If that address has orders with us, we have emailed it a link.",
+      "title": "Your data"
     },
     "recipients": {
       "empty": "No saved recipients yet. You can save one from an order.",
@@ -495,6 +527,7 @@
       "none": "None",
       "recipient": "Recipient"
     },
+    "reviewNotice": "Nach der Lieferung schreiben wir Ihnen einmal eine E-Mail und fragen, wie es war. Sie können diese E-Mails jederzeit abbestellen.",
     "risk": {
       "attemptsExhausted": "This payment did not go through and nothing was charged. Please start again, or call or message us and we will help you place your order.",
       "emailLasting": "Please use an email address you will keep. We send your order confirmation and updates to it.",
@@ -516,8 +549,7 @@
       "total": "You pay",
       "vat": "VAT {rate}",
       "vatOf": "Of which VAT {rate}"
-    },
-    "reviewNotice": "Nach der Lieferung schreiben wir Ihnen einmal eine E-Mail und fragen, wie es war. Sie können diese E-Mails jederzeit abbestellen."
+    }
   },
   "common": {
     "beta": "Beta",
@@ -815,6 +847,24 @@
   },
   "emails": {
     "account": {
+      "privacyExport": {
+        "body": "The file with the data we keep about you is ready. The link works until {date}.",
+        "button": "Download my data",
+        "ignore": "If you did not ask for this file, message us.",
+        "paste": "Or paste this link into your browser:",
+        "preheader": "Download it within 7 days.",
+        "subject": "Your data file is ready",
+        "why": "You receive this email because you asked for a copy of your data."
+      },
+      "privacyVerify": {
+        "body": "Here is your link to download or delete the data we keep for this address. It works for 24 hours.",
+        "button": "Choose what to do",
+        "ignore": "If you did not ask for this, you can ignore this email. Nothing changes.",
+        "paste": "Or paste this link into your browser:",
+        "preheader": "It works for 24 hours.",
+        "subject": "Your link to your data",
+        "why": "You receive this email because someone asked about the data we keep for this address."
+      },
       "reminder": {
         "body": "{name, select, none {Your {occasion} reminder: {date}.} other {{name}'s {occasion} is on {date}.}}",
         "button": "Choose flowers",
@@ -1213,11 +1263,11 @@
       "heading": "Occasion reminders",
       "submit": "Remind me"
     },
-    "signoff": "Mit Liebe, von wo auch immer Sie sind.",
     "reviewLinks": {
-      "reviews": "Bewertungen",
-      "policy": "Bewertungsrichtlinie"
-    }
+      "policy": "Bewertungsrichtlinie",
+      "reviews": "Bewertungen"
+    },
+    "signoff": "Mit Liebe, von wo auch immer Sie sind."
   },
   "forFlorists": {
     "apply": {
@@ -1744,6 +1794,31 @@
     "vat": "VAT {rate}"
   },
   "reviews": {
+    "block": {
+      "country": "Bewertungen von Bestellungen, die wir in {country} geliefert haben.",
+      "heading": "Was unsere Kundinnen und Kunden <em>sagen</em>",
+      "seeAll": "Alle Bewertungen ansehen"
+    },
+    "card": {
+      "delivered": "Geliefert {month} · {country}",
+      "deliveredMonth": "Geliefert {month}",
+      "rated": "Bewertet mit {n} von 5",
+      "reply": "Antwort von Flowers Overseas",
+      "report": "Melden",
+      "reportMessage": "Ich möchte die Bewertung {number} melden.",
+      "verifiedBuyer": "Verifizierter Kauf",
+      "withheld": "Der Kommentar dieser Bewertung wurde zurückgehalten: {reason}",
+      "withheldReason": {
+        "abuse": "beleidigende Sprache",
+        "illegal": "rechtswidrige Inhalte",
+        "personalData": "persönliche Daten"
+      }
+    },
+    "count": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "filter": {
+      "all": "Alle",
+      "label": "Nach Sternen filtern"
+    },
     "form": {
       "delivered": "Geliefert am {date} in {city}",
       "deliveredNoCity": "Geliefert am {date}",
@@ -1769,6 +1844,20 @@
       "usedTitle": "Wir haben Ihre Bewertung für diese Bestellung bereits.",
       "whatsapp": "WhatsApp"
     },
+    "page": {
+      "crumb": "Bewertungen",
+      "h1": "Bewertungen unserer Kundinnen und Kunden",
+      "title": "Bewertungen unserer Kundinnen und Kunden",
+      "verify": "Jede Bewertung hier stammt von jemandem, der bei uns bestellt hat und dessen Blumen geliefert wurden."
+    },
+    "pages": {
+      "label": "Seiten",
+      "next": "Weiter",
+      "page": "Seite {n}",
+      "previous": "Zurück"
+    },
+    "policyLink": "So prüfen wir Bewertungen",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
     "stop": {
       "body": "Wir fragen Sie nicht mehr nach einer Bewertung. Sonst ändert sich nichts.",
       "button": "Bewertungs-E-Mails abbestellen",
@@ -1776,48 +1865,9 @@
       "doneTitle": "Erledigt. Wir fragen Sie nicht mehr nach einer Bewertung.",
       "title": "Keine Bewertungs-E-Mails mehr?"
     },
-    "page": {
-      "title": "Bewertungen unserer Kundinnen und Kunden",
-      "h1": "Bewertungen unserer Kundinnen und Kunden",
-      "crumb": "Bewertungen",
-      "verify": "Jede Bewertung hier stammt von jemandem, der bei uns bestellt hat und dessen Blumen geliefert wurden."
-    },
-    "policyLink": "So prüfen wir Bewertungen",
-    "count": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
-    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
     "summary": {
-      "rated": "Durchschnittliche Bewertung {average} von 5",
-      "bar": "{stars, plural, one {# Stern} other {# Sterne}}: {count, plural, one {# Bewertung} other {# Bewertungen}}"
-    },
-    "filter": {
-      "label": "Nach Sternen filtern",
-      "all": "Alle"
-    },
-    "pages": {
-      "label": "Seiten",
-      "previous": "Zurück",
-      "next": "Weiter",
-      "page": "Seite {n}"
-    },
-    "card": {
-      "rated": "Bewertet mit {n} von 5",
-      "verifiedBuyer": "Verifizierter Kauf",
-      "delivered": "Geliefert {month} · {country}",
-      "deliveredMonth": "Geliefert {month}",
-      "reply": "Antwort von Flowers Overseas",
-      "withheld": "Der Kommentar dieser Bewertung wurde zurückgehalten: {reason}",
-      "withheldReason": {
-        "personalData": "persönliche Daten",
-        "abuse": "beleidigende Sprache",
-        "illegal": "rechtswidrige Inhalte"
-      },
-      "report": "Melden",
-      "reportMessage": "Ich möchte die Bewertung {number} melden."
-    },
-    "block": {
-      "heading": "Was unsere Kundinnen und Kunden <em>sagen</em>",
-      "seeAll": "Alle Bewertungen ansehen",
-      "country": "Bewertungen von Bestellungen, die wir in {country} geliefert haben."
+      "bar": "{stars, plural, one {# Stern} other {# Sterne}}: {count, plural, one {# Bewertung} other {# Bewertungen}}",
+      "rated": "Durchschnittliche Bewertung {average} von 5"
     }
   },
   "search": {

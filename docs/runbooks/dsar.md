@@ -3,16 +3,52 @@
 | Field | Value |
 |---|---|
 | Severity | P3 |
-| Detect | Email to privacy@, the contact form, the recipient landing page form. Self-service export and erasure arrive with spec 018 task 5; until then every request is handled here, by hand |
+| Detect | Self-service: a `privacy_request` row (the account's Privacy page, or the guest link from `/{locale}/account/privacy-request`), and the `privacy.sla_due` alert 5 days before a request falls due. By hand: email to privacy@, the contact form, the recipient landing page form |
 | Owner | founder (on-call) |
 | Deadline | **one calendar month** from receipt (GDPR Art. 12(3)), not 30 days: received 31 January, due 28 February (29 in a leap year) |
 | Last tested | not yet (fill at the Phase 1 gate) |
 
-GDPR sets the deadline, not the channel (Art. 12), so a by-hand answer is lawful. This page is the
-launch-slice path of spec 018 (§1 "What ships when", §5.2 "Erasure semantics", §11 "Runbooks");
-spec 018 task 5 rewrites it around the self-service flow. Every SQL block below runs in the Neon SQL
-editor of the **production** branch, inside `BEGIN; … COMMIT;`, and is read twice before `COMMIT`.
-`:'customer_id'` is psql's variable syntax: in the Neon editor, replace it with the id in quotes.
+GDPR sets the deadline, not the channel (Art. 12). Since spec 018 task 5 (TASK-345) buyers export
+and erase their own data; this page covers watching that flow, the cases it does not cover
+(recipients, objections, a request that came by email, a job that failed) and the by-hand steps,
+which apply the same rules as the code (spec 018 §5.2 "Erasure semantics"). Every SQL block below
+runs in the Neon SQL editor of the **production** branch, inside `BEGIN; … COMMIT;`, and is read
+twice before `COMMIT`. `:'customer_id'` is psql's variable syntax: in the Neon editor, replace it
+with the id in quotes.
+
+## Self-service (spec 018 task 5)
+- **Who can ask.** A signed-in buyer on `/{locale}/account/privacy` ("Download my data", "Delete my
+  account"). Anyone else on `/{locale}/account/privacy-request`: the page answers the same for
+  every address and emails T15, a signed link valid 24 hours, only to an address we hold (3 links
+  per address per hour). The link opens the same two choices. Both pages answer 404 while
+  `account.open` is off; requests then come by email and follow the by-hand steps below.
+- **Identity.** The account's session, or the T15 link that reached the address. Deleting from the
+  account needs a sign-in younger than 15 minutes (`sessions.created_at`); an older session gets a
+  fresh sign-in link back to the page and nothing changes.
+- **What runs.** Each request is one `privacy_request` row (no address: `email_hash` only), due one
+  calendar month after receipt. `privacy.export` writes `exports/{id}.json` to the private bucket and
+  emails T17, a link that works 7 days; `retention.sweep` deletes the file at expiry. `privacy.erase`
+  applies §5.2's erasure, or sets `waiting_open_orders` while an order is not settled;
+  `privacy.resume` (hourly) finishes it once the last order settles. `retention.sweep` also closes
+  accounts quiet for 730 days with reminders off (`buyer_account_inactive`).
+- **Watching it.** The open requests and their due dates:
+
+  ```sql
+  SELECT id, kind, channel, status, received_at, due_at
+  FROM privacy_request
+  WHERE status NOT IN ('completed', 'rejected')
+  ORDER BY due_at;
+  ```
+
+  `privacy.sla_due {request_id, due_at}` fires daily for each one due within 5 days. A request
+  stuck in `verified` means its job failed past pg-boss's retries: read the job's error in
+  `pgboss.job`, fix the cause, apply the by-hand steps below for that customer, then close the row
+  with `UPDATE privacy_request SET status = 'completed', completed_at = now() WHERE id = :'request_id';`.
+  Both jobs skip a request that is already closed, so a late retry changes nothing. One in `waiting_open_orders`
+  past its due date: tell the person in writing why (Art. 12(3) allows two more months for a
+  reason) and log it.
+- **Log.** Self-service requests are their own record (kept 3 years, `privacy_request`); only
+  by-hand requests go into `docs/compliance/dsar-log.md`.
 
 ## Symptoms
 A person asks for a copy of their data, asks us to delete it, or objects to a use of it.
@@ -192,8 +228,8 @@ Templates in `docs/compliance/dsar-templates.md`.
 
 ## Close
 Set the log row's `done` date and check it is on or before the due date; keep the email thread.
-The founder reads `docs/compliance/dsar-log.md` weekly (spec 018 §13 Q16) until task 5's SLA alert
-replaces the habit.
+The `privacy.sla_due` alert covers self-service requests; the founder still reads
+`docs/compliance/dsar-log.md` weekly (spec 018 §13 Q16) for the by-hand ones.
 
 ## Post-incident
 A missed deadline is an incident: a 5-line note in `docs/releases/incidents.md` (what, impact,

@@ -259,6 +259,8 @@ describe("the shipped catalogues and manifests", () => {
    * that half.
    */
   const AWAITING_FOUNDER_REVIEW = [
+    // TASK-345 (spec 018 §5.3 task 5; the account-privacy-* and email-account-* slots): the privacy
+    // page, the guest request page, T15 and T17, sorted in below, until record-approval-345.py.
     // TASK-373 (spec 022a §5.3, §7, §8 "Checkout notice"): the reviews page, the blocks, the two
     // footer links and the pay step's notice, sorted in below, until record-approval-373.py.
     // TASK-353 (spec 018 C.7.4, C.13, C.15; the account-reminders-* and email-account-* slots):
@@ -266,6 +268,34 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-352 (spec 018 C.13, C.15; the account-details-* and account-recipients-* slots): the
     // details and saved-recipients texts, until record-approval-352.py.
     // The basket page (spec 010 §14 A-founder-2026-10-22, Appendix A; TASK-349).
+    "account.nav.privacy",
+    "account.privacy.asked",
+    "account.privacy.download",
+    "account.privacy.empty",
+    "account.privacy.eraseBody",
+    "account.privacy.eraseButton",
+    "account.privacy.eraseConfirmBody",
+    "account.privacy.eraseConfirmTitle",
+    "account.privacy.eraseReceived",
+    "account.privacy.eraseTitle",
+    "account.privacy.exportBody",
+    "account.privacy.exportButton",
+    "account.privacy.exportPending",
+    "account.privacy.exportTitle",
+    "account.privacy.historyTitle",
+    "account.privacy.intro",
+    "account.privacy.keep",
+    "account.privacy.kind",
+    "account.privacy.readyUntil",
+    "account.privacy.reverify",
+    "account.privacy.status",
+    "account.privacyRequest.chooseTitle",
+    "account.privacyRequest.email",
+    "account.privacyRequest.expired",
+    "account.privacyRequest.intro",
+    "account.privacyRequest.send",
+    "account.privacyRequest.sent",
+    "account.privacyRequest.title",
     "checkout.basket.addOns",
     "checkout.basket.added",
     "checkout.basket.checkout",
@@ -369,6 +399,20 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-365's florist payout statement keys (PR 475) left this queue under the delegation, all
     // but the lawyer-gated `deleteReminder` (spec 030a §13 Q12; TASK-436).
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
+    "emails.account.privacyExport.body",
+    "emails.account.privacyExport.button",
+    "emails.account.privacyExport.ignore",
+    "emails.account.privacyExport.paste",
+    "emails.account.privacyExport.preheader",
+    "emails.account.privacyExport.subject",
+    "emails.account.privacyExport.why",
+    "emails.account.privacyVerify.body",
+    "emails.account.privacyVerify.button",
+    "emails.account.privacyVerify.ignore",
+    "emails.account.privacyVerify.paste",
+    "emails.account.privacyVerify.preheader",
+    "emails.account.privacyVerify.subject",
+    "emails.account.privacyVerify.why",
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
