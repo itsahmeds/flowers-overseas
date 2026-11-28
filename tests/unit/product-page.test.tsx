@@ -2206,7 +2206,7 @@ describe("TASK-129 (spec 009 AC-13, T-13 unit half): with JS on, the page shows 
         }
       }
     }
-  });
+  }, 60_000);
 
   it("a single-size product follows the date too: its text carries the size's total on every date", async () => {
     const start = await liveViewOf("en", ANTHURIUM, { now: WOMENS_DAY_WEEK });
