@@ -61,14 +61,15 @@ import { resolve } from "node:path";
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
-import {
-  SITE_LINKS,
-  type SiteLink,
-  isPublished,
-} from "../../src/config/site-links.ts";
 // By path and not through the barrel: `@/modules/i18n`'s index re-exports the suggestion banner's
 // `next/dynamic` loader, which Playwright's ESM loader cannot resolve outside the Next build.
-import { localePath, shownLocales } from "../../src/modules/i18n/routing.ts";
+import { shownLocales } from "../../src/modules/i18n/routing.ts";
+import {
+  type ListingUrl,
+  getPage as get,
+  hrefsIn,
+  unpublishedPaths,
+} from "../support/link-crawl.ts";
 import {
   EXCLUDED,
   HEADER_CATEGORY_HUBS,
@@ -92,7 +93,7 @@ const EXISTENCE_SET = JSON.parse(
     resolve(import.meta.dirname, "../fixtures/shop/listing-urls.json"),
     "utf8",
   ),
-) as Readonly<Record<string, readonly { pageType: string; path: string }[]>>;
+) as Readonly<Record<string, readonly ListingUrl[]>>;
 
 /** AC-21's bound, and the reason this file is a BFS (`plan/02` §11). */
 const MAX_DEPTH = 3;
@@ -119,57 +120,6 @@ function countByType(
   return counts;
 }
 
-/**
- * Every URL an **unpublished** link id would occupy, in one locale.
- *
- * A `route` target occupies one path. A `listing` **family** occupies every member of its page
- * type in the existence set — which is the whole reason a family is its own target kind: the
- * permission is over a set, so the prohibition has to be too. A `pending` target has no route
- * shape at all and therefore no path anything could link to.
- */
-function forbiddenPaths(locale: string): ReadonlySet<string> {
-  const paths = new Set<string>();
-  const pages = EXISTENCE_SET[locale] ?? [];
-  for (const link of SITE_LINKS as readonly SiteLink[]) {
-    if (isPublished(link.id)) continue;
-    if (link.target.kind === "route") {
-      paths.add(localePath(locale, link.target.pageType));
-      continue;
-    }
-    if (link.target.kind === "listing") {
-      const pageType = link.target.pageType;
-      for (const page of pages) {
-        if (page.pageType === pageType) paths.add(page.path);
-      }
-    }
-  }
-  return paths;
-}
-
-/** The `<a href>`s of a served document, normalised to a same-origin path or left as they are. */
-function hrefsIn(html: string): readonly string[] {
-  return [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/gu)].map(
-    (match) => match[1] ?? "",
-  );
-}
-
-interface Fetched {
-  readonly status: number;
-  readonly html: string;
-}
-
-/** One GET, never following a redirect: a 308 to a trailing slash is a failure, not a hop. */
-async function get(request: APIRequestContext, path: string): Promise<Fetched> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  const status = response.status();
-  const type = response.headers()["content-type"] ?? "";
-  return {
-    status,
-    html:
-      status === 200 && type.includes("text/html") ? await response.text() : "",
-  };
-}
-
 interface CrawlResult {
   /** Every internal path the walk reached, with the shallowest depth it was reached at (≤3). */
   readonly depthOf: ReadonlyMap<string, number>;
@@ -194,7 +144,7 @@ async function crawl(
   request: APIRequestContext,
   locale: string,
 ): Promise<CrawlResult> {
-  const forbidden = forbiddenPaths(locale);
+  const forbidden = unpublishedPaths(locale, EXISTENCE_SET[locale] ?? []);
   const home = `/${locale}`;
   const inLocale = (path: string): boolean =>
     path === home || path.startsWith(`${home}/`);
