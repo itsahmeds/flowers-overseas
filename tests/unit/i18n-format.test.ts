@@ -240,28 +240,33 @@ describe("formatMoney (AC-15 / T-15)", () => {
   });
 
   it("does no float arithmetic on the money path (source scan)", () => {
-    const source = readFileSync(
-      resolve(__dirname, "../../src/modules/i18n/format.ts"),
-      "utf8",
-    );
-    const bodyOf = (name: string): string => {
+    // The digit shift and the `Intl` call live in `money-format.ts`, the import-free core that
+    // `format.ts`'s `formatMoney` and the client entry's both end in (TASK-522).
+    const sourceOf = (file: string): string =>
+      readFileSync(
+        resolve(__dirname, `../../src/modules/i18n/${file}`),
+        "utf8",
+      );
+    const bodyOf = (file: string, name: string): string => {
+      const source = sourceOf(file);
       const start = source.indexOf(`function ${name}(`);
-      expect(start, name).toBeGreaterThan(-1);
+      expect(start, `${file} ${name}`).toBeGreaterThan(-1);
       const end = source.indexOf("\n}", start);
       return source.slice(start, end);
     };
-    for (const name of [
-      "decimalString",
-      "formatMoney",
-      "formatPercentFromBasisPoints",
-    ]) {
-      const body = bodyOf(name);
+    for (const [file, name] of [
+      ["money-format.ts", "decimalString"],
+      ["money-format.ts", "formatMinorMoney"],
+      ["format.ts", "formatMoney"],
+      ["format.ts", "formatPercentFromBasisPoints"],
+    ] as const) {
+      const body = bodyOf(file, name);
       expect(body, name).not.toMatch(/parseFloat|toFixed|Math\.pow|Number\(/);
       // No arithmetic on the digits at all: the shift is `padStart` + `slice`.
       expect(body.replace(/\/\/.*$/gm, ""), name).not.toMatch(/[^*/]\/[^*/]/);
       expect(body.replace(/\/\/.*$/gm, ""), name).not.toMatch(/\*\*/);
     }
-    expect(bodyOf("decimalString")).toContain("padStart");
+    expect(bodyOf("money-format.ts", "decimalString")).toContain("padStart");
   });
 });
 
