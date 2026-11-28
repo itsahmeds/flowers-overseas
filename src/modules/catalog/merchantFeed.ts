@@ -65,7 +65,7 @@ import { catalogProviders } from "./providers";
 import { getProduct, listProducts } from "./read";
 
 /** The smallest side Google's Shopping surfaces accept for a product photograph (§13 Q3). */
-export const FEED_IMAGE_MIN_SIDE = 800;
+const FEED_IMAGE_MIN_SIDE = 800;
 
 /** `media_asset.source` values that are real photographs (§13 Q3): AI imagery never enters. */
 const REAL_PHOTO_SOURCES: readonly string[] = ["photo", "partner"];
