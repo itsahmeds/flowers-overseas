@@ -13,6 +13,10 @@ import { describe, expect, it } from "vitest";
 import type { CountryIso2 } from "../../src/config/countries.ts";
 import { productCardView } from "../../src/modules/catalog/listing.ts";
 import { listProducts } from "../../src/modules/catalog/read.ts";
+import {
+  pricesDocuments,
+  rememberedPricesView,
+} from "../../src/modules/catalog/remembered-prices.ts";
 import { shopCountries } from "../../src/modules/catalog/shop.ts";
 import { deliveryGrid } from "../../src/modules/geo/delivery/calendar.ts";
 import type { HolidayProvider } from "../../src/modules/geo/delivery/holidays.ts";
@@ -115,6 +119,18 @@ describe("today's data (AC-34 re-run)", () => {
           now,
         });
         expect(card.slots, `${iso2} ${product.sku}`).toBeNull();
+      }
+    }
+  });
+
+  it("gives no card of any prices document a slot", async () => {
+    const now = new Date("2026-11-28T09:00:00Z");
+    const documents = await pricesDocuments();
+    expect(documents.length).toBeGreaterThan(0);
+    for (const { locale, iso2 } of documents) {
+      const view = await rememberedPricesView(locale, iso2.toLowerCase(), now);
+      for (const card of view?.cards ?? []) {
+        expect(card.slots, `${locale} ${iso2} ${card.productId}`).toBeNull();
       }
     }
   });
