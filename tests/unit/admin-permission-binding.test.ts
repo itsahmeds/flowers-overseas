@@ -437,3 +437,68 @@ describe("/admin/partners and /admin/applications are bound to the §5.2 matrix 
     },
   );
 });
+
+describe("spec 030b supply routes are bound to their permissions (AC-1, AC-36; TASK-443)", () => {
+  const UNAUTHORISED = /;401$/u;
+  const exportUrl = "https://admin.test/admin/supply/export?country=PL";
+
+  it("the supply CSV answers 401 without a session and 403 to every role but admin", async () => {
+    const route =
+      await import("../../src/app/admin/(signed-in)/supply/export/route.ts");
+    session.current = null;
+    expect(await digestOf(() => route.GET(new Request(exportUrl)))).toMatch(
+      UNAUTHORISED,
+    );
+    for (const role of ["ops", "finance", "content"] as const) {
+      session.current = as(role);
+      expect(
+        await digestOf(() => route.GET(new Request(exportUrl))),
+        role,
+      ).toBe(FORBIDDEN);
+    }
+    session.current = as("admin");
+    const digest = await digestOf(() => route.GET(new Request(exportUrl)));
+    expect(digest).not.toBe(FORBIDDEN);
+    expect(digest).not.toMatch(UNAUTHORISED);
+  });
+
+  it("/admin/supply answers 403 to finance and content and lets admin and ops past", async () => {
+    const page =
+      await import("../../src/app/admin/(signed-in)/supply/page.tsx");
+    const open = () => page.default({ searchParams: Promise.resolve({}) });
+    for (const role of ["finance", "content"] as const) {
+      session.current = as(role);
+      expect(await digestOf(open), role).toBe(FORBIDDEN);
+    }
+    for (const role of ["admin", "ops"] as const) {
+      session.current = as(role);
+      expect(await digestOf(open), role).not.toBe(FORBIDDEN);
+    }
+  });
+
+  it("the Products and prices tab answers 403 to ops, finance and content", async () => {
+    const page =
+      await import("../../src/app/admin/(signed-in)/partners/[code]/prices/page.tsx");
+    const open = () =>
+      page.default({ params: Promise.resolve({ code: "pl-waw-01" }) });
+    for (const role of ["ops", "finance", "content"] as const) {
+      session.current = as(role);
+      expect(await digestOf(open), role).toBe(FORBIDDEN);
+    }
+    session.current = as("admin");
+    expect(await digestOf(open)).not.toBe(FORBIDDEN);
+  });
+
+  it("setting a bouquet's origin answers 403 to ops and content (catalogue.supplier)", async () => {
+    const { setOriginAction } =
+      await import("../../src/app/admin/(signed-in)/catalogue/products/actions.ts");
+    const data = new FormData();
+    data.set("productId", "00000000-0000-4000-8000-000000000003");
+    data.set("partnerId", "");
+    data.set("expectedUpdatedAt", "");
+    for (const role of ["ops", "content"] as const) {
+      session.current = as(role);
+      expect(await digestOf(() => setOriginAction(data)), role).toBe(FORBIDDEN);
+    }
+  });
+});

@@ -32,7 +32,6 @@ One dated bullet per `/review`, newest last.
 
 - **2026-11-28, agent 2 (finisher):**
   - AC-56: axe on the Made by tab, the Products and prices tab and `/admin/supply` (with data and empty) is not run: no admin page has a browser axe harness yet (the same carry-forward as TASK-442's Contracts tab). The pages use the shared admin table, chip and filter components, every control is labelled, tables carry captions, the field error is `role="alert"`.
-  - AC-36: no HTTP-level 401/403 test for `/admin/supply` and `/admin/supply/export`; the page guard is source-checked in `tests/unit/admin-permission-binding.test.ts` (`requireAdminPage("supply.view")`, `requireAdminPage("finance.view")` for the Products and prices tab) and the route's first statement is `requirePermission("finance.export")`.
   - AC-51 (last clause): the public HTML and chunk scan of spec 012b AC-17 with `product_origin` filled is CI's build scan; nothing outside `src/modules/admin` reads `product_origin` (import scan in `tests/unit/admin-supply.test.ts`, RLS in `tests/integration/supply-030b.test.ts`).
   - `tests/unit/url-pii.test.ts` is red on main for keys of the catalogue editor, media and occasion reminders (TASK-297, TASK-299, others). This PR registers only its own keys (supply page, CSV route, Products and prices, Made by).
 
