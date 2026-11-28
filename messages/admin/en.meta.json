@@ -13703,5 +13703,15 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "84e99fc8eb08e07c6e969e9a9e5e294f9adfcc563a145441b10e762da3b8248e"
+  },
+  "admin.partners.prices.loading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2063f445e1a7285a0b0ccc886bc8117cee8556f1dd021369400304f2a96a2e6c"
+  },
+  "admin.supply.loading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c83f54a537da8d8602b079b9623e556d6d2cba6f4d170c36501a38445e09a941"
   }
 }

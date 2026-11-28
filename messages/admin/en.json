@@ -1074,7 +1074,8 @@
           "at": "Changed",
           "before": "Before",
           "after": "After"
-        }
+        },
+        "loading": "Loading prices…"
       }
     },
     "applications": {
@@ -3419,7 +3420,8 @@
       "yes": "Yes",
       "no": "No",
       "noRate": "No rate",
-      "rate": "From {from} at the ECB rate of {date}"
+      "rate": "From {from} at the ECB rate of {date}",
+      "loading": "Loading the supply matrix…"
     }
   },
   "emails": {
