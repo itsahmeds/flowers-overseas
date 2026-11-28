@@ -29,7 +29,8 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-11-28, to the founder's copy batch (open): the coverage board's dotted `[slot]` strings had no keys. This PR adds them as `admin.coverage.*`, `admin.countries.coreRange.*`, `admin.countries.order.*` and `admin.catalogue.core.*` in `messages/admin/en.json` with the board's proposed wording, every one `reviewed: false` (admin copy ships unreviewed, spec 012 §7). The core rank and sort weight cards have no board (the boards draw neither control); they reuse the admin card, field and button as drawn elsewhere.
+- 2026-11-28, to the orchestrator (open): migration `0053_core_rank_backfill` needs `0051` (TASK-496) and `0052` (TASK-481) on main first: `pnpm db:check` refuses a gap, so this PR merges after both. Tested locally renumbered to 0051 (up, down, up; an admin-set list is left alone).
 
 ## Progress
 
@@ -37,11 +38,17 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 19:20 Coverage matrix (`src/modules/admin/coverage.ts`, `/admin/coverage`), the preflight's core-range item with the audited override, `setCoreRank` / `setCountrySortWeight` with their cards, `catalogue.read`, the nav entry. Pushed, draft PR 568.
+- 19:25 The catalogue reads `product.core_rank`, the registry overlays `country.sort_weight`, the seed writes both, `0053` backfills the rank on a database seeded before `0050`.
+- 19:30 Unit tests (`tests/unit/admin-coverage.test.tsx`, country page, tags, permissions) and the PG16 suite (`tests/integration/admin-coverage.test.ts`). Found and fixed: `.gitignore`'s `coverage/` hid the route; a negation re-includes it.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR 568. `/admin/coverage` (`catalogue.read`: admin, ops, content; 403 otherwise) lists the core range by rank, then every other active product by name, against the shop countries and every country with an active florist; each cell counts active florists linked (`can_fulfil`) with coverage there; a core cell under `CORE_MIN_FLORISTS` says "under 2", a core cell at 0 in a shop country says "hidden before a choice"; which core products show before a choice is asked of `coreRange()`; the confirmed waitlist counts sit in the last row (and below, for countries that are not columns), no address. `goLivePreflight` carries `coreRange` (`fail` with any 0, `warn` with any 1, `pass`), shown in the go-live card; it is not a reason, so the typed code goes past a failure and the flip's audit reason ends `core range override: no florist for <SKUs>`. `coreRank` (product page) and `sortWeight` (country page) are editable under `catalogue.edit`, audited, the core list held to 8 to 12; each save invalidates every locale's home and hubs. The catalogue now reads `product.core_rank` (TASK-070's carry-forward), the registry `country.sort_weight`. Tests: unit 31 new in `admin-coverage.test.tsx` plus 3 in the country page test, 2 tag rows, 1 permission row; integration 10 in `admin-coverage.test.ts`; `country-go-live`, `catalog-db-providers` (AC-27 parity) green against PG16.
 
-_Pending._
+Carry-forwards:
+- **The phone layout** of the board (per country first, then `/admin/coverage/{iso2}`) is not built: the phone gets the same table, scrolling sideways.
+- **"Core except one country"** is read as "core products missing in exactly one column"; the board does not define it further.
+- **The e2e half of T-119 and T-92's admin part** is not written: it needs a signed-in admin against a seeded database.
+- **The launch email** (TASK-395's carry-forward) is still not built.
+- **An admin save marks the row `source = 'real'`** (`audit_mark_real`), as every admin write does, so a re-seed leaves an edited product or country alone.
