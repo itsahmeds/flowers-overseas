@@ -4,7 +4,7 @@
  *
  * Spec 030b §14.2 B, §14.5 (artboards `admin-product-edit-made-by-{desktop,mobile}.dc.html`;
  * AC-45, AC-51, AC-56; TASK-443). Opens with the editor's permission; the money columns need
- * `finance.view` and are computed only then (`productSuppliers`, the same `mappingMarginRow` as the
+ * `finance.view` (as do the open retail prices above each country) and are computed only then (`productSuppliers`, the same `mappingMarginRow` as the
  * florist's Products and prices tab); the origin is set with `catalogue.supplier`. Demo florists
  * only behind "Include demo florists". Read only otherwise: mappings change on the florist's
  * page, prices on the Prices tab.
@@ -167,11 +167,15 @@ function CountryTable({
   return (
     <AdminSection title={country}>
       <AdminNote>
-        {prices.length === 0
-          ? adminT("admin.catalogue.madeBy.noPrice", { country })
-          : adminT("admin.catalogue.madeBy.prices", {
-              prices: prices.join(", "),
-            })}{" "}
+        {money
+          ? `${
+              prices.length === 0
+                ? adminT("admin.catalogue.madeBy.noPrice", { country })
+                : adminT("admin.catalogue.madeBy.prices", {
+                    prices: prices.join(", "),
+                  })
+            } `
+          : null}
         <a
           href={`${SUPPLY_PATH}?country=${iso2}`}
           className="text-link font-bold underline"
