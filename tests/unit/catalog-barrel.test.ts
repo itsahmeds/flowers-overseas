@@ -430,6 +430,15 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "isShopCountry",
         "normaliseCountryInput",
         "resolveCountryInput",
+        // TASK-392/394: the `from` hint the chooser carries (its query key, its boundary schema
+        // and its parser), the product page's chooser link, and the not-available page's closest
+        // matches (the pure ranking and its catalogue read).
+        "CHOOSER_FROM_KEY",
+        "ChooserFromQuerySchema",
+        "chooserFrom",
+        "closestMatches",
+        "productChooserHref",
+        "rankClosestMatches",
         // the mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383), from the
         // existence functions, the taxonomy and the registries; its committed inputs stay inside.
         "megaMenuModel",
@@ -478,6 +487,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/chooser-choice.ts`,
       // The chooser's paths (spec 004 §14 A-founder-2026-10-24a item 3; TASK-381).
       `${moduleDir}/chooser.ts`,
+      // The not-available page's closest matches (TASK-392).
+      `${moduleDir}/closest-matches.ts`,
       // Spec 012b §2.6 (TASK-298): typed prices, the price change, the margin view. Pure.
       `${moduleDir}/cms/margin.ts`,
       `${moduleDir}/cms/money-input.ts`,
@@ -569,6 +580,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/ui/labels.ts`,
       // What the three country listings' head says (spec 043 item 1, §5.3 E; TASK-289).
       `${moduleDir}/ui/listingHead.ts`,
+      // The not-available page's view (TASK-392).
+      `${moduleDir}/unavailable.ts`,
       // Approved uploads joined to the seed media manifest (spec 012b §2.7; TASK-524).
       `${moduleDir}/uploaded-photos.ts`,
       // Spec 012b §2.5 (TASK-297): the shared catalogue rules with their ids.
@@ -634,6 +647,11 @@ describe("the barrel exposes no provider, dataset or database symbol (AC-2, T-01
           : Array.isArray(value)
             ? "value-set"
             : typeof value;
+      // TASK-392/394: the chooser's `from` query key is a URL parameter name, not data.
+      if (name === "CHOOSER_FROM_KEY") {
+        expect(value, name).toBe("from");
+        continue;
+      }
       expect(kind, name).toMatch(/^(?:schema|value-set|function)$/);
     }
   });
