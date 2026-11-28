@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 
 import {
   PageLocaleSwitcher,
+  headerSelectorModel,
   megaMenuModel,
   pageDestination,
 } from "@/modules/catalog";
@@ -89,10 +90,17 @@ export async function RouteHeader({
   // with no shop root here as out of context, as TASK-288's row did.
   const destination = await pageDestination(locale, segments);
   const megaMenu = await megaMenuModel(locale, destination ?? null);
+  // The "Sending to" selector (item 5; TASK-384): the chooser's form for this route's `next`.
+  const selector = await headerSelectorModel(
+    locale,
+    segments,
+    megaMenu.context,
+  );
   return (
     <SiteHeader
       locale={locale}
       megaMenu={megaMenu}
+      selector={selector}
       priceClaim={home ? null : <NoticePriceClaim />}
       basketCurrent={basketCurrent}
       {...(searchValue === undefined ? {} : { searchValue })}

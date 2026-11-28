@@ -174,7 +174,9 @@
         "newParents": "For new parents",
         "colleague": "For a colleague"
       }
-    }
+    },
+    "sendingTo": "Sending to {country}",
+    "sendingToChoose": "Sending to: choose a country"
   },
   "footer": {
     "group": {

@@ -62,11 +62,7 @@
 import { manifestAdmits, manifestInForce } from "@/lib/existence";
 import { z } from "zod";
 
-import {
-  HUB_PAGE_SIZE,
-  PICKER_CHIPS,
-  PRICE_BAND_KEYS,
-} from "@/config/commerce";
+import { HUB_PAGE_SIZE, PRICE_BAND_KEYS } from "@/config/commerce";
 import {
   type CountryIso2,
   COUNTRY_CODES,
@@ -1663,18 +1659,8 @@ async function hubPickerOf(
   key: string,
 ): Promise<NonNullable<ListingView["hubPicker"]>> {
   // Imported when called, for `chooserCardView()`'s reason.
-  const { chooserPageView } = await import("./chooser-choice");
-  const picker = await chooserPageView(
-    locale,
-    { locale, kind, key },
-    { kind: "ask" },
-    { remembered: undefined, chips: PICKER_CHIPS },
-  );
-  return {
-    action: picker.action,
-    chips: picker.chips.map(({ code, name }) => ({ code, name })),
-    datalist: picker.datalist,
-  };
+  const { chooserPicker } = await import("./chooser-choice");
+  return chooserPicker(locale, { locale, kind, key });
 }
 
 /**

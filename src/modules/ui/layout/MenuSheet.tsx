@@ -68,6 +68,8 @@ export interface MenuSheetProps {
    * absent while search has no page.
    */
   readonly search?: ReactNode;
+  /** The "Sending to" selector (TASK-384), the line after the search form. */
+  readonly selector?: ReactNode;
   readonly currency: { readonly code: string; readonly label: string };
   readonly help: { readonly href: string; readonly label: string };
   readonly className?: string;
@@ -85,6 +87,7 @@ export function MenuSheet({
   links,
   switcher,
   search,
+  selector,
   currency,
   help,
   className,
@@ -135,6 +138,7 @@ export function MenuSheet({
             {search}
           </div>
         )}
+        {selector}
         {menu}
         {links.length === 0 ? null : (
           <nav aria-label={navLabel}>

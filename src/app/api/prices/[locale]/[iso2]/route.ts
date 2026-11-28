@@ -53,6 +53,7 @@ export async function GET(
   const t = createTranslator({
     locale,
     messages: loadMessages(locale, [
+      "nav",
       "catalog",
       "shop",
       "product",
@@ -65,6 +66,7 @@ export async function GET(
     iso2: view.iso2.toLowerCase(),
     chooser: view.chooser,
     line: t("shop.chosen.line", { country }),
+    sendingTo: t("nav.sendingTo", { country }),
     change: t("product.destination.change"),
     cards: Object.fromEntries(
       view.cards.map((card) => [
