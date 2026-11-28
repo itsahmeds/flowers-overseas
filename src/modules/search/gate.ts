@@ -79,6 +79,49 @@ interface Window {
   count: number;
 }
 
+/** One hit counted in its key's fixed window: the count so far and when the window started. */
+interface Hit {
+  readonly count: number;
+  readonly start: number;
+  readonly now: number;
+}
+
+/**
+ * Fixed one-minute windows per key (§2.8). `sweep()` drops the windows that have ended, at most
+ * once a minute, so a key is held for its window only; every admission calls it first.
+ */
+function fixedWindows(clock: () => number) {
+  const windows = new Map<string, Window>();
+  let lastSweep = clock();
+  return {
+    sweep(): void {
+      const now = clock();
+      if (now - lastSweep < RATE_WINDOW_MS) return;
+      lastSweep = now;
+      for (const [held, window] of windows) {
+        if (now - window.start >= RATE_WINDOW_MS) windows.delete(held);
+      }
+    },
+    hit(key: string): Hit {
+      const now = clock();
+      const current = windows.get(key);
+      const window =
+        current === undefined || now - current.start >= RATE_WINDOW_MS
+          ? { start: now, count: 0 }
+          : current;
+      window.count += 1;
+      windows.set(key, window);
+      return { count: window.count, start: window.start, now };
+    },
+    size: () => windows.size,
+  };
+}
+
+/** The HMAC key of an address under `secret`: never the address itself. */
+function keyOf(secret: Buffer, address: string): string {
+  return createHmac("sha256", secret).update(address).digest("base64url");
+}
+
 /**
  * A limiter with its own random secret. `clock` is injected so the window can be tested without
  * waiting; `secret` only so a test can pin it, never from configuration.
@@ -88,20 +131,11 @@ export function rateLimiter(
   clock: () => number = Date.now,
   secret: Buffer = randomBytes(32),
 ): RateLimiter {
-  const windows = new Map<string, Window>();
+  const windows = fixedWindows(clock);
   let running = 0;
-  let lastSweep = clock();
 
   function clientKey(address: string): string {
-    return createHmac("sha256", secret).update(address).digest("base64url");
-  }
-
-  function sweep(now: number): void {
-    if (now - lastSweep < RATE_WINDOW_MS) return;
-    lastSweep = now;
-    for (const [key, window] of windows) {
-      if (now - window.start >= RATE_WINDOW_MS) windows.delete(key);
-    }
+    return keyOf(secret, address);
   }
 
   function limitFor(kind: SearchRouteKind): number {
@@ -112,8 +146,7 @@ export function rateLimiter(
 
   return {
     admit(address, kind) {
-      const now = clock();
-      sweep(now);
+      windows.sweep();
       if (running >= config.maxConcurrent) {
         return {
           admitted: false,
@@ -124,21 +157,14 @@ export function rateLimiter(
       }
       if (address === null) return { admitted: true };
       // One bucket per kind: the suggestions island's keystrokes never use up the results budget.
-      const key = `${kind}:${clientKey(address)}`;
-      const current = windows.get(key);
-      const window =
-        current === undefined || now - current.start >= RATE_WINDOW_MS
-          ? { start: now, count: 0 }
-          : current;
-      window.count += 1;
-      windows.set(key, window);
-      if (window.count <= limitFor(kind)) return { admitted: true };
+      const hit = windows.hit(`${kind}:${clientKey(address)}`);
+      if (hit.count <= limitFor(kind)) return { admitted: true };
       return {
         admitted: false,
         status: 429,
         retryAfterSeconds: Math.max(
           1,
-          Math.ceil((window.start + RATE_WINDOW_MS - now) / 1000),
+          Math.ceil((hit.start + RATE_WINDOW_MS - hit.now) / 1000),
         ),
         reason: "client",
       };
@@ -152,8 +178,31 @@ export function rateLimiter(
       running = Math.max(0, running - 1);
     },
     inFlight: () => running,
-    size: () => windows.size,
+    size: windows.size,
     clientKey,
+  };
+}
+
+/**
+ * The same per-address limit for another public form (spec 004 §14 A-founder-2026-10-24a item 3:
+ * the waitlist takes "the same rate limit as spec 045 §2.8 per IP"; TASK-395): `perMinute` hits per
+ * keyed address per fixed minute, the next refused. `null` (no `CF-Connecting-IP`) is never
+ * limited, as in search. Holds nothing but HMAC keys and counts, in memory.
+ */
+export function addressLimiter(
+  perMinute: number,
+  clock: () => number = Date.now,
+  secret: Buffer = randomBytes(32),
+): { admit(address: string | null): boolean } {
+  const windows = fixedWindows(clock);
+  return {
+    admit(address) {
+      windows.sweep();
+      return (
+        address === null ||
+        windows.hit(keyOf(secret, address)).count <= perMinute
+      );
+    },
   };
 }
 

@@ -41,6 +41,7 @@ import {
   integer,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -220,10 +221,19 @@ export const product = pgTable(
       .notNull()
       .default(sql`'{}'`),
     allergenNote: boolean("allergen_note").notNull().default(false),
+    /**
+     * The curated core range's rank, 1 to 20, unique where set; null is "not core" (`0050`, spec
+     * 004 §14 A-founder-2026-10-24a item 1).
+     */
+    coreRank: smallint("core_rank"),
     ...timestamps,
   },
   (table) => [
     unique("product_sku_key").on(table.sku),
+    check("product_core_rank_check", sql`${table.coreRank} between 1 and 20`),
+    uniqueIndex("product_core_rank_key")
+      .on(table.coreRank)
+      .where(sql`${table.coreRank} is not null`),
     check(
       "product_other_flowers_check",
       sql`not (${table.primaryFlower} = any (${table.otherFlowers}))`,

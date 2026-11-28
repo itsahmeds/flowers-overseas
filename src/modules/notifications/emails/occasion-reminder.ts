@@ -65,7 +65,8 @@ export function reminderDayMonth(isoDate: string, locale: LocaleCode): string {
   );
 }
 
-function link(label: string, href: string): SafeHtml {
+/** A footer link in the link colour, underlined (T18's "Stop reminders", the waitlist's stop). */
+export function footerLink(label: string, href: string): SafeHtml {
   return el(
     "a",
     {
@@ -106,7 +107,7 @@ export function renderOccasionReminderEmail(
     locale,
     subject,
     preheader: time,
-    frame: occasionReminderFrame(t, props.stopUrl, link),
+    frame: occasionReminderFrame(t, props.stopUrl, footerLink),
     blocks: [
       heading(date),
       paragraph("body", body),

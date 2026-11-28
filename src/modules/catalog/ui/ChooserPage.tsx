@@ -10,9 +10,14 @@
  * The no-match state (a typed name that names no registry country) adds, under the form, the line
  * with what was typed, "Did you mean" with the closest names, and every shop country grouped by
  * the registry's region, each a path-form link (`/{locale}/{chooseSegment}/{iso2}/{next}`) with
- * `rel="nofollow"`. A registry country outside the shop set shows the same grouped list until
- * TASK-395's not-live page replaces that state. A product the chosen country does not sell shows
- * the not-available state instead of the form (`UnavailableMain`, TASK-392).
+ * `rel="nofollow"`. A product the chosen country does not sell shows the not-available state
+ * instead of the form (`UnavailableMain`, TASK-392).
+ *
+ * The not-live state (a registry country outside the shop set; AC-85, AC-86;
+ * `docs/design/wireframes/destination-not-live-*`; TASK-395) leads with `destination.notLive.line`
+ * as the `<h1>`, then the waitlist (its form while the privacy notice is published, or the done,
+ * confirmed or stopped line), then the chooser's form again in the hubs' flat skin with `next`
+ * kept. No product card, no price.
  *
  * Every string is a message key; country and region names come from the registry's keys.
  */
@@ -27,9 +32,15 @@ import {
   CountryPicker,
   GridProvenance,
   ListingGrid,
+  WAITLIST_OK_BOX,
+  WaitlistForm,
 } from "@/modules/ui";
 
-import type { ChooserCountryView, ChooserPageView } from "../chooser-choice";
+import type {
+  ChooserCountryView,
+  ChooserPageView,
+  WaitlistState,
+} from "../chooser-choice";
 import type { ChooserUnavailableView } from "../unavailable";
 
 import { localeCode, registryLabel } from "./labels";
@@ -41,6 +52,67 @@ export interface ChooserPageProps {
    * the header's country-less search sent the visitor here with them. Hidden inputs, never a link.
    */
   readonly carry?: readonly { readonly name: string; readonly value: string }[];
+  /**
+   * The published privacy notice's path (AC-86): without it the not-live page draws no waitlist
+   * form, because the consent text must link the notice.
+   */
+  readonly privacyHref?: string | undefined;
+}
+
+/** The not-live page's heading and waitlist (AC-85, AC-86). */
+function NotLive({
+  country,
+  outcome,
+  action,
+  privacyHref,
+}: {
+  readonly country: ChooserCountryView;
+  readonly outcome: WaitlistState | undefined;
+  readonly action: string;
+  readonly privacyHref: string | undefined;
+}): ReactElement {
+  const t = useTranslations();
+  const done =
+    outcome === "sent"
+      ? t("waitlist.done")
+      : outcome === "confirmed"
+        ? t("waitlist.confirmed", { country: country.name })
+        : outcome === "stopped"
+          ? t("waitlist.stopped", { country: country.name })
+          : undefined;
+  const refusal =
+    outcome === "consent"
+      ? { line: t("waitlist.error.consent"), field: "consent" as const }
+      : outcome === "email"
+        ? { line: t("waitlist.error.email"), field: "email" as const }
+        : outcome === "retry"
+          ? { line: t("waitlist.error.retry"), field: "none" as const }
+          : undefined;
+  return (
+    <div className="grid max-w-[720px] gap-[16px]">
+      <h1 className="display text-3xl-fluid m-0 mt-[14px] leading-[1.04] tracking-[-0.015em]">
+        {t("destination.notLive.line", { country: country.name })}
+      </h1>
+      {done !== undefined ? (
+        <div role="status" className={WAITLIST_OK_BOX} data-fo-waitlist-done="">
+          <b>{done}</b>
+        </div>
+      ) : privacyHref === undefined ? null : (
+        <WaitlistForm
+          action={action}
+          country={country.code}
+          emailLabel={t("footer.reminders.emailLabel")}
+          consent={t("waitlist.consent", { country: country.name })}
+          privacy={{
+            label: t("footer.link.privacy"),
+            href: privacyHref,
+          }}
+          submitLabel={t("waitlist.submit")}
+          error={refusal}
+        />
+      )}
+    </div>
+  );
 }
 
 /** Private-use markers a list of names is formatted around, so each name can become a link. */
@@ -150,12 +222,57 @@ function UnavailableMain({
 export function ChooserPage({
   view,
   carry = [],
+  privacyHref,
 }: ChooserPageProps): ReactElement {
   const t = useTranslations();
   const locale = localeCode(useLocale());
   const { state } = view;
   if (view.unavailable !== undefined) {
     return <UnavailableMain unavailable={view.unavailable} />;
+  }
+  const picker = (variant: "page" | "flat") => (
+    <CountryPicker
+      action={view.action}
+      variant={variant}
+      idPrefix="ch"
+      label={t("home.picker.label")}
+      searchLabel={t("home.picker.search")}
+      submitLabel={t("home.picker.submit")}
+      rememberLine={t("shop.choose.remember")}
+      continueTo={
+        view.remembered === undefined
+          ? undefined
+          : {
+              code: view.remembered.code,
+              name: view.remembered.name,
+              label: t("shop.choose.continue", {
+                country: view.remembered.name,
+              }),
+            }
+      }
+      chips={view.chips}
+      datalist={view.datalist}
+      hidden={carry}
+      typed={state.kind === "noMatch" ? state.query : undefined}
+    />
+  );
+  if (state.kind === "notLive" && view.notLive !== undefined) {
+    return (
+      <Container
+        as="main"
+        id="main"
+        className="pt-[24px] pb-[48px] md:pt-[40px] md:pb-[80px]"
+        data-fo-chooser={state.kind}
+      >
+        <NotLive
+          country={view.notLive}
+          outcome={state.waitlist}
+          action={view.waitlistAction}
+          privacyHref={privacyHref}
+        />
+        <div className="mt-[34px] max-w-[720px]">{picker("flat")}</div>
+      </Container>
+    );
   }
   return (
     <Container
@@ -167,30 +284,7 @@ export function ChooserPage({
       <div
         className={`grid max-w-[720px] ${state.kind === "noMatch" ? "gap-[18px]" : "gap-[22px]"}`}
       >
-        <CountryPicker
-          action={view.action}
-          variant="page"
-          idPrefix="ch"
-          label={t("home.picker.label")}
-          searchLabel={t("home.picker.search")}
-          submitLabel={t("home.picker.submit")}
-          rememberLine={t("shop.choose.remember")}
-          continueTo={
-            view.remembered === undefined
-              ? undefined
-              : {
-                  code: view.remembered.code,
-                  name: view.remembered.name,
-                  label: t("shop.choose.continue", {
-                    country: view.remembered.name,
-                  }),
-                }
-          }
-          chips={view.chips}
-          datalist={view.datalist}
-          hidden={carry}
-          typed={state.kind === "noMatch" ? state.query : undefined}
-        />
+        {picker("page")}
         {state.kind === "noMatch" ? (
           <div
             role="status"

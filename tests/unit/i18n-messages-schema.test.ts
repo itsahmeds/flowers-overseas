@@ -259,6 +259,9 @@ describe("the shipped catalogues and manifests", () => {
    * that half.
    */
   const AWAITING_FOUNDER_REVIEW = [
+    // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
+    // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
+    // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.
     // TASK-345 (spec 018 §5.3 task 5; the account-privacy-* and email-account-* slots): the privacy
     // page, the guest request page, T15 and T17, sorted in below, until record-approval-345.py.
     // TASK-373 (spec 022a §5.3, §7, §8 "Checkout notice"): the reviews page, the blocks, the two
@@ -673,6 +676,10 @@ describe("the shipped catalogues and manifests", () => {
       // Spec 022a §7's namespace (TASK-371, TASK-373): the review form, its opt-out page, the
       // reviews page and the PDP and corridor blocks. Server Components only.
       "reviews",
+      // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395): the not-live line and the waitlist,
+      // on the noindex chooser page only. Server Components only.
+      "destination",
+      "waitlist",
     ];
     const provenanceLabel: Messages["media"]["provenance"]["aiExample"] =
       enSource.media.provenance.aiExample;

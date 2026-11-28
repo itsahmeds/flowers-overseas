@@ -64,6 +64,21 @@ export const CHOOSER_INPUT_MAX_CHARS = 64;
 export const CHOICE_ROUTE_PREFIX = "/api/choose";
 
 /**
+ * The waitlist for a country not live yet (spec 004 §14 A-founder-2026-10-24a item 3, AC-86;
+ * TASK-395). `perMinute`: submits per connecting address per minute, the shape of spec 045 §2.8's
+ * limit (the eleventh is refused). `confirmLinkDays`: how long the confirmation link opens, the
+ * same 7 days after which an unconfirmed row is swept. `stateKey`: the chooser page's query key
+ * for the form's outcome (never the address). `routePrefix`: the confirm and stop links' route,
+ * under `/api/`, which `robots.txt` disallows.
+ */
+export const WAITLIST = {
+  perMinute: 10,
+  confirmLinkDays: 7,
+  stateKey: "waitlist",
+  routePrefix: "/api/waitlist",
+} as const;
+
+/**
  * The remembered country's prices document (spec 004 §14 A-founder-2026-10-24a item 3 "With a
  * remembered country", AC-80; TASK-391): `/api/prices/{locale}/{iso2}`, ISR, public, read by the
  * deferred island after the paint when `fo_dest` names a shop country. Under `/api/`, which

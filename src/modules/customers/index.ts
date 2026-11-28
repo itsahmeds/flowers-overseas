@@ -124,3 +124,20 @@ export {
   reminderOneClickResponse,
 } from "./reminder-http";
 export { systemAccountRunner } from "./system-runner";
+// Spec 004 §14 A-founder-2026-10-24a item 3's waitlist (AC-86; TASK-395).
+export {
+  confirmWaitlistSignup,
+  consentTextHash,
+  joinWaitlist,
+  openWaitlistLink,
+  parseWaitlistForm,
+  stopWaitlistSignup,
+  storeWaitlistSignup,
+  waitlistLinkToken,
+} from "./waitlist";
+export type {
+  WaitlistAct,
+  WaitlistEntry,
+  WaitlistLinks,
+  WaitlistPlace,
+} from "./waitlist";

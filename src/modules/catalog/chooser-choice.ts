@@ -32,6 +32,7 @@ import { z } from "zod";
 import {
   CHOICE_ROUTE_PREFIX,
   CHOOSER_INPUT_MAX_CHARS,
+  WAITLIST,
   PICKER_CHIPS,
 } from "@/config/commerce";
 import {
@@ -242,6 +243,29 @@ export function productChooserHref(
   return `${path}?${new URLSearchParams({ [CHOOSER_FROM_KEY]: from.toLowerCase() }).toString()}`;
 }
 
+/**
+ * The waitlist form's outcome, as the chooser page shows it on the not-live state (spec 004 §14
+ * A-founder-2026-10-24a item 3, AC-86; TASK-395): `sent` (the done line), a refusal (`consent`,
+ * `email`), `retry` (the rate limit or a failure), and the two links' landings (`confirmed`,
+ * `stopped`). Carried in the query key `WAITLIST.stateKey`, never with the address.
+ */
+export const WAITLIST_STATES = [
+  "sent",
+  "consent",
+  "email",
+  "retry",
+  "confirmed",
+  "stopped",
+] as const;
+export type WaitlistState = (typeof WAITLIST_STATES)[number];
+
+/** The page query's waitlist outcome, or `undefined` for none or an unknown value. */
+export const WaitlistStateSchema = z
+  .object({
+    [WAITLIST.stateKey]: z.enum(WAITLIST_STATES).optional().catch(undefined),
+  })
+  .transform((query): WaitlistState | undefined => query[WAITLIST.stateKey]);
+
 /** What the chooser page shows when it is not answering a choice. */
 export type ChooserPageState =
   | { readonly kind: "ask" }
@@ -251,7 +275,12 @@ export type ChooserPageState =
       readonly query: string;
       readonly closest: readonly CountryIso2[];
     }
-  | { readonly kind: "notLive"; readonly iso2: CountryIso2 }
+  | {
+      readonly kind: "notLive";
+      readonly iso2: CountryIso2;
+      /** The waitlist form's outcome, when the page is its answer. */
+      readonly waitlist?: WaitlistState | undefined;
+    }
   | {
       readonly kind: "unavailable";
       readonly iso2: CountryIso2;
@@ -336,6 +365,44 @@ export function chooserPageState(decision: ChooserDecision): ChooserPageState {
     : { kind: "ask" };
 }
 
+/**
+ * The not-live decision a waitlist post names (AC-86): its country is a registry country outside
+ * the shop set, read again on the server from the posted `country` and the page's path, so a
+ * forged post for a shop country or an unknown one gets `null`.
+ */
+export async function notLiveTarget(
+  locale: LocaleCode,
+  segments: readonly string[],
+  country: string,
+  data: ShopData = committedShopData,
+): Promise<{ readonly iso2: CountryIso2; readonly next: ChooserNext } | null> {
+  if (!/^[a-z]{2}$/u.test(country)) return null;
+  const decision = await decideChooser(locale, segments, [country], data);
+  return decision.kind === "page" && decision.state.kind === "notLive"
+    ? { iso2: decision.state.iso2, next: decision.next }
+    : null;
+}
+
+/** The not-live page for `iso2` showing the waitlist's `state` (the form's and the links' 303). */
+export function waitlistPageHref(
+  next: ChooserNext,
+  iso2: CountryIso2,
+  state: WaitlistState,
+): string {
+  return `${chooserPageHref(next, iso2.toLowerCase())}&${new URLSearchParams({ [WAITLIST.stateKey]: state }).toString()}`;
+}
+
+/** The waitlist form's `action` on the not-live page of `next`: `/api/waitlist/{locale}/join/{next}`. */
+export function waitlistJoinPath(next: ChooserNext): string {
+  const tail = chooserNextPath(next);
+  return [
+    WAITLIST.routePrefix,
+    next.locale,
+    "join",
+    ...(tail === "" ? [] : [tail]),
+  ].join("/");
+}
+
 /** The choice route's path for a `next`: the chooser form's `action`. */
 export function choiceRoutePath(next: ChooserNext): string {
   const tail = chooserNextPath(next);
@@ -415,7 +482,11 @@ export interface ChooserPageView {
   readonly state: ChooserPageState;
   /** "Did you mean": the no-match state's closest names. */
   readonly closest: readonly ChooserCountryView[];
-  /** The full grouped list of shop countries: the no-match and not-live states only. */
+  /** The not-live state's country (its name in the line and the consent text). */
+  readonly notLive: ChooserCountryView | undefined;
+  /** The waitlist form's POST target (the not-live state's). */
+  readonly waitlistAction: string;
+  /** The full grouped list of shop countries: the no-match state only. */
   readonly regions: readonly ChooserRegionView[];
   /** The not-available state's line, matches and back link (TASK-392); else `undefined`. */
   readonly unavailable: ChooserUnavailableView | undefined;
@@ -455,7 +526,7 @@ export async function chooserPageView(
     shopCodes.includes(rememberedCode)
       ? view(rememberedCode)
       : undefined;
-  const listed = state.kind === "noMatch" || state.kind === "notLive";
+  const listed = state.kind === "noMatch";
   return {
     action: choiceRoutePath(next),
     remembered,
@@ -465,6 +536,8 @@ export async function chooserPageView(
     ),
     state,
     closest: state.kind === "noMatch" ? state.closest.map(view) : [],
+    notLive: state.kind === "notLive" ? view(state.iso2) : undefined,
+    waitlistAction: waitlistJoinPath(next),
     regions: listed
       ? countryRegions.flatMap((region): ChooserRegionView[] => {
           const members = shopCodes.filter(

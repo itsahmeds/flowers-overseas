@@ -497,7 +497,13 @@ export {
   isShopCountry,
   normaliseCountryInput,
   productChooserHref,
+  notLiveTarget,
   resolveCountryInput,
+  WAITLIST_STATES,
+  type WaitlistState,
+  WaitlistStateSchema,
+  waitlistJoinPath,
+  waitlistPageHref,
 } from "./chooser-choice";
 // Not available in the chosen country (spec 004 §14 A-founder-2026-10-24a item 3, AC-83, AC-84;
 // TASK-392): the closest core products that country sells, and the page's view.

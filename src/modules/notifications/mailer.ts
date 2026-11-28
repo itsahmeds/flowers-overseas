@@ -55,6 +55,8 @@ export const mailTags = [
   "ops_daily_summary",
   // Spec 034 §5.2 "Mailer" (TASK-450): R1, the one consented basket reminder.
   "basket_reminder",
+  // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395): the waitlist's double opt-in email.
+  "waitlist_confirm",
 ] as const;
 export type MailTag = (typeof mailTags)[number];
 

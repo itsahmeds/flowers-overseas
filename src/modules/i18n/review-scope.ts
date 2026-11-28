@@ -284,6 +284,8 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
   { match: "emails.florist.*", surface: "email", paths: EMAIL_PATHS },
   // Spec 016 §5.2 (TASK-333): the buyer emails B1 to B6 and B8.
   { match: "emails.buyer.*", surface: "email", paths: EMAIL_PATHS },
+  // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395): the waitlist's confirmation email.
+  { match: "emails.waitlist.*", surface: "email", paths: EMAIL_PATHS },
   // Spec 018 §7 (TASK-339): T16, the tracking lookup's answer, renders in email only; the lookup's
   // seams under `(track)` hand it to the mailer.
   {
