@@ -499,7 +499,7 @@ task actually touches.
 | `tests/unit/` | 562 |
 | `tests/integration/` | 131 |
 | `tests/contract/` | 45 |
-| `tests/e2e/` | 81 |
+| `tests/e2e/` | 82 |
 | `tests/a11y/` | 16 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |

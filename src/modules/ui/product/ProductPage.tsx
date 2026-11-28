@@ -140,6 +140,22 @@ export const BUY_ACTION_ID = "buy";
 /** The buy section's form, which the docked bar's twins of the checkout entry submit (AC-5). */
 export const BUY_FORM_ID = "buy-form";
 
+/**
+ * One size's `total-<date>` strings, each selectable date's total formatted by `money`: the radio
+ * carries them as `data-fo-say-total-<date>`, which the island's `sayFor()` reads.
+ */
+function datedTotals(
+  totals: Readonly<Record<string, number>>,
+  money: (amountMinor: number) => string,
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    Object.entries(totals).map(([date, amountMinor]) => [
+      `total-${date}`,
+      money(amountMinor),
+    ]),
+  );
+}
+
 export function ProductPage({
   view,
   breadcrumb,
@@ -179,27 +195,21 @@ export function ProductPage({
     ) : (
       product("entry.demo")
     );
-  // What each size's radio carries for the island (AC-31): the total of that size on the selected
-  // date (the totals table's entry, or the size's own price when no date is chosen) and its own
-  // equivalents line. Strings formatted here, from the view model's amounts; never summed.
+  // What each size's carrier holds for the island (AC-31, AC-13): with a date chosen, the size's
+  // total on every selectable date (`total-<date>`, the totals table's entries); with none, its
+  // own price as `total`; and its own equivalents line. Strings formatted here, from the view
+  // model's amounts; never summed.
   const say = new Map(
     view.tiers.map((tier) => {
-      const total =
-        view.selectedDate === undefined
-          ? tier.price.amountMinor
-          : view.totals[tier.tierKey]?.[view.selectedDate];
+      const money = (amountMinor: number): string =>
+        formatMoney({ amountMinor, currency: tier.price.currency }, code);
       const line = view.equivalents.tiers?.[tier.tierKey];
       return [
         tier.tierKey,
         {
-          ...(total === undefined
-            ? {}
-            : {
-                total: formatMoney(
-                  { amountMinor: total, currency: tier.price.currency },
-                  code,
-                ),
-              }),
+          ...(view.selectedDate === undefined
+            ? { total: money(tier.price.amountMinor) }
+            : datedTotals(view.totals[tier.tierKey] ?? {}, money)),
           ...(line === undefined
             ? {}
             : {

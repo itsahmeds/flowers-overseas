@@ -465,6 +465,12 @@ describe("`ProductViewSchema` refuses a chip, a tier or a card that contradicts 
       ["tiers", 0, "price", "amountMinor"],
     ],
     [
+      // `/review 101` HOLE 11 (TASK-125, carried to TASK-129): a free tier, the `<= 0` boundary.
+      "H9: another tier at 0",
+      (view) => withTierPrice(view, "stems_11", 0),
+      ["tiers", 0, "price", "amountMinor"],
+    ],
+    [
       "a related card quoting PLN beside a GBP summary",
       (view) => {
         const copy = structuredClone(view) as {

@@ -15,6 +15,8 @@
  *
  *  - **normal** — tier row, delivery and VAT rows, "You pay", the inclusive formula.
  *  - **with surcharge** — the date's line ("Women's Day, Mon 8 Mar · +£5.00") before the rows.
+ *    Every selectable date with a fee has its line in the HTML, the chosen one shown and the
+ *    others `hidden`, so the island shows the line of the date the buyer picks (TASK-129).
  *  - **stale FX** — the projection fell back to the destination's currency, and the page says so
  *    in `catalog.availability.fxUnavailable`'s own words.
  *
@@ -27,7 +29,8 @@
  * The total sits in an `aria-live="polite"` region, which announces only on change. **The size
  * follows the buyer** (spec 009 §14 A12, AC-31; TASK-228): the tier row's label and price, the
  * equivalents line and the total are `data-fo-tier-slot`s, which the page's one island fills from
- * the strings the server printed on the chosen size's radio, never from arithmetic.
+ * the strings the server printed on the chosen size's radio (the total on the chosen date), never
+ * from arithmetic.
  */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -59,6 +62,15 @@ export interface PriceSummaryProps {
   readonly totalId?: string;
 }
 
+type DeliveryDate = PriceSummaryProps["view"]["delivery"]["dates"][number];
+
+/** A date the buyer can choose that carries a fee. */
+function isFeeDate(
+  day: DeliveryDate,
+): day is DeliveryDate & { surcharge: NonNullable<DeliveryDate["surcharge"]> } {
+  return day.selectable && day.surcharge !== undefined;
+}
+
 export function PriceSummary({
   view,
   totalId = "price-total",
@@ -71,11 +83,13 @@ export function PriceSummary({
   const tier = view.tiers.find(
     (option) => option.tierKey === view.selectedTierKey,
   );
-  const date =
+  // One surcharge line per selectable date with a fee, the chosen date's shown and the others
+  // `hidden`, so the island can show the line of the date the buyer picks (TASK-129). With no
+  // date chosen (every state but `live`) there is none.
+  const feeDates =
     view.selectedDate === undefined
-      ? undefined
-      : view.delivery.dates.find((day) => day.date === view.selectedDate);
-  const fee = date?.surcharge;
+      ? []
+      : view.delivery.dates.filter(isFeeDate);
 
   // v2 (product artboards, "the summary"): a butter panel of rows — the included ones in leaf, a
   // fee in poppy-strong — and the total in Fraunces; the demo sentence sits under the panel on a
@@ -114,21 +128,29 @@ export function PriceSummary({
             </dt>
             <dd className={included}>{product("included")}</dd>
           </div>
-          {date === undefined || fee === undefined ? null : (
-            <div className={row} data-fo-summary-row="surcharge">
+          {feeDates.map((day) => (
+            <div
+              className={row}
+              data-fo-fee-date={day.date}
+              data-fo-summary-row="surcharge"
+              hidden={day.date !== view.selectedDate}
+              key={day.date}
+            >
               <dt className="text-ink-muted">
                 {[
-                  ...date.occasionKeys.map((key) =>
+                  ...day.occasionKeys.map((key) =>
                     messageFor(t, occasionByKey(key).labelKey),
                   ),
-                  formatDate(instantOf(date.date), code, "deliveryDate", "UTC"),
+                  formatDate(instantOf(day.date), code, "deliveryDate", "UTC"),
                 ].join(" · ")}
               </dt>
               <dd className="text-accent-strong m-0 text-end font-bold tabular-nums">
-                <bdi>{formatMoney(fee, code, { signDisplay: "always" })}</bdi>
+                <bdi>
+                  {formatMoney(day.surcharge, code, { signDisplay: "always" })}
+                </bdi>
               </dd>
             </div>
-          )}
+          ))}
         </dl>
         {/* The product's one approximate-equivalents line (spec 009 §14 A12 move 2, AC-31): it
             left the price line for this section, beside the tier row, and converts the selected
