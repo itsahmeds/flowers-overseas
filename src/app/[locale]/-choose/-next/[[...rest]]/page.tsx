@@ -11,6 +11,8 @@
  * field, so the choice lands on the results page with them; never in a link, never logged.
  * `noindex, nofollow` in its metadata and in its `X-Robots-Tag`, disallowed in `robots.txt`, in no
  * sitemap, no canonical and no hreflang. It sets no cookie and reads no IP, geo or language header.
+ * A product the chosen country does not sell renders the not-available state (200, `noindex`;
+ * TASK-392) with the closest core products there and, with the carried `from`, the back link.
  *
  * @purpose The country chooser page (noindex, uncached)
  * @spec 004
@@ -26,11 +28,13 @@ import { DEST_COOKIE_NAME } from "@/config/cookies";
 import { isLocaleCode } from "@/config/locales";
 import { SEARCH_PARAM } from "@/config/search";
 import {
+  CHOOSER_FROM_KEY,
   ChooserPage,
   ChooserQuerySchema,
   ChooserSearchParamsSchema,
   chooserPageState,
   chooserPageView,
+  chooserFrom,
   decideChooser,
 } from "@/modules/catalog";
 import { routableLocale } from "@/modules/i18n";
@@ -95,6 +99,9 @@ export default async function ChooserRoute({
       : undefined;
   // The choice route sends a choice it cannot land back here with `to`; the page shows that
   // state and never answers a choice itself (no redirect, no cookie from here).
+  // The country the visitor came from (the product page's "change destination"), carried in the
+  // form and read by the not-available state's back link and matches (TASK-392).
+  const from = chooserFrom(query[CHOOSER_FROM_KEY]);
   const view = await chooserPageView(
     locale,
     decision.next,
@@ -102,13 +109,19 @@ export default async function ChooserRoute({
     {
       remembered: (await cookies()).get(DEST_COOKIE_NAME)?.value,
       chips: PICKER_CHIPS,
+      from,
     },
   );
   return (
     <ChooserPage
-      carry={
-        words === undefined ? [] : [{ name: SEARCH_PARAM.q, value: words }]
-      }
+      carry={[
+        ...(words === undefined
+          ? []
+          : [{ name: SEARCH_PARAM.q, value: words }]),
+        ...(from === undefined
+          ? []
+          : [{ name: CHOOSER_FROM_KEY, value: from.toLowerCase() }]),
+      ]}
       view={view}
     />
   );

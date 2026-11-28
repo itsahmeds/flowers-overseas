@@ -1804,6 +1804,21 @@ async function inOurOrder(
 }
 
 /**
+ * "Our order" of one country's whole shop list, as each product's position (spec 004 §14
+ * A-founder-2026-10-24a item 3's closest matches, TASK-392): the order the country's shop root
+ * lists by default, so a match ranked by it reads as that shop does.
+ */
+export async function countryOurOrder(
+  locale: LocaleCode,
+  iso2: CountryIso2,
+): Promise<ReadonlyMap<string, number>> {
+  const products = await listProducts({ countryIso: iso2 });
+  const curated = await inDefaultOrder(products, locale, iso2);
+  const ordered = await inOurOrder(products, curated, locale, iso2);
+  return new Map(ordered.map((product, index) => [product.sku, index]));
+}
+
+/**
  * One country's price bands and the displayed card price of every product its shop lists (spec
  * 008 §14 A-founder-2026-10-24a "Price bands", AC-90; TASK-390): the "from" price the card prints
  * (`fromPriceProjection()`'s `displayPrice` at `now`), so a band, the card and the price sort read

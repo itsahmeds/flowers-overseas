@@ -12,6 +12,7 @@
  * @spec 004
  */
 import {
+  ChooserFromQuerySchema,
   ChooserQuerySchema,
   ChooserToSchema,
   chooserChoiceResponse,
@@ -30,5 +31,7 @@ export async function GET(
   const to = ChooserToSchema.parse(query);
   // The search words, carried on to the results page for `next=search` only (spec 045 AC-13).
   const q = ChooserQuerySchema.parse(query);
-  return chooserChoiceResponse({ locale, segments: rest, to, q });
+  // The country the visitor came from, handed back to the not-available page (TASK-392).
+  const from = ChooserFromQuerySchema.parse(query);
+  return chooserChoiceResponse({ locale, segments: rest, to, q, from });
 }

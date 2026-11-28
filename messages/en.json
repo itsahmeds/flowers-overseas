@@ -581,6 +581,15 @@
     "price": {
       "name": "The price includes delivery and VAT",
       "claim": "What you see is what we charge, in your own currency."
+    },
+    "promise": {
+      "line": "Not fresh on arrival? Send us a photo within 72 hours and we'll replace them or refund you in full."
+    },
+    "photo": {
+      "short": "Photo at the door"
+    },
+    "payment": {
+      "name": "Secure payment"
     }
   },
   "faq": {
@@ -990,6 +999,10 @@
     "entry": {
       "demo": "Try a demo order",
       "addToBasket": "Add to basket"
+    },
+    "unavailable": {
+      "line": "{product} is not available for delivery to {country}. These are the closest we send there.",
+      "back": "See {product} for {country}"
     }
   },
   "checkout": {

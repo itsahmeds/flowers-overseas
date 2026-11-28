@@ -5,13 +5,16 @@ import type { ReactElement } from "react";
 
 import { CHECKOUT_START_PATH } from "@/config/checkout-entry";
 import { isPublished } from "@/config/site-links";
+import { trueTrustClaims } from "@/config/trust";
 import { appEnvironment } from "@/lib/env.schema";
+import { trustFacts } from "@/lib/trust-facts";
 import {
   ListingBreadcrumb,
   type LocalePathResolution,
   type ProductView,
   type ProductViewOptions,
   productAlternatePaths,
+  productChooserHref,
   productJsonLd,
   productView,
   resolveLocalePath,
@@ -170,6 +173,9 @@ export async function productRouteBody(
   // Spec 022a's line, block and `Product` review markup (AC-26, AC-27; TASK-373): one read of
   // this product's published reviews, so the three cannot disagree; absent under three.
   const reviews = await productReviews(match.locale, match.sku);
+  const guarantee = infoPageExists("guarantee", match.locale)
+    ? infoPagePath("guarantee", match.locale)
+    : undefined;
   const productAlternates = (
     <LanguageAlternates
       paths={await productAlternatePaths({
@@ -200,11 +206,16 @@ export async function productRouteBody(
         // because `modules/ui` may not read the content module.
         reviews={reviews?.block}
         reviewsLine={reviews?.line}
-        guaranteeHref={
-          infoPageExists("guarantee", match.locale)
-            ? infoPagePath("guarantee", match.locale)
-            : undefined
-        }
+        guaranteeHref={guarantee}
+        // Option 2's trust points, each predicate evaluated at this render (spec 004 §14
+        // A-founder-2026-10-24a item 11, AC-114, AC-116; TASK-394).
+        trustClaims={trueTrustClaims(await trustFacts())}
+        // The destination control is the chooser's way in (spec 009's pointer; TASK-392).
+        changeDestinationHref={productChooserHref(
+          match.locale,
+          match.sku,
+          match.iso2,
+        )}
         view={product}
       />
       {productAlternates}

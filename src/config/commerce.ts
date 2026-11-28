@@ -118,3 +118,9 @@ export const HUB_PAGE_SIZE = 24;
  * `fxRateFor()` and `MAX_FX_AGE_HOURS` do (spec 005 AC-35).
  */
 export const EQUIVALENTS_MAX_AGE_DAYS = 14;
+
+/**
+ * How many closest core products the not-available page suggests (item 3, AC-83, AC-84): at most
+ * this many, fewer only when fewer core products are sold in the chosen country.
+ */
+export const CLOSEST_MATCHES_MAX = 3;

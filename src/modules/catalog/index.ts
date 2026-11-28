@@ -479,10 +479,13 @@ export {
   type ChooserPageState,
   type ChooserPageView,
   type ChooserRegionView,
+  CHOOSER_FROM_KEY,
+  ChooserFromQuerySchema,
   ChooserQuerySchema,
   ChooserSearchParamsSchema,
   ChooserToSchema,
   choiceRoutePath,
+  chooserFrom,
   chooserChoiceResponse,
   chooserPageState,
   chooserPageView,
@@ -492,8 +495,18 @@ export {
   destCookieHeader,
   isShopCountry,
   normaliseCountryInput,
+  productChooserHref,
   resolveCountryInput,
 } from "./chooser-choice";
+// Not available in the chosen country (spec 004 §14 A-founder-2026-10-24a item 3, AC-83, AC-84;
+// TASK-392): the closest core products that country sells, and the page's view.
+export {
+  type MatchCandidate,
+  type MatchSubject,
+  closestMatches,
+  rankClosestMatches,
+} from "./closest-matches";
+export { type ChooserUnavailableView } from "./unavailable";
 export { ChooserPage, type ChooserPageProps } from "./ui/ChooserPage";
 // The locale home's model, products first (spec 004 §14 A-founder-2026-10-24a item 4; TASK-386,
 // TASK-387): the picker, the whole core range as country-less cards, the occasion tabs, the price
