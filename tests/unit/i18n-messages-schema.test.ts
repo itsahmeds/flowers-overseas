@@ -486,8 +486,6 @@ describe("the shipped catalogues and manifests", () => {
     "invoice.title.creditNote",
     "invoice.title.receiptOnBehalf",
     "invoice.title.vatInvoice",
-    "nav.sendingTo",
-    "nav.sendingToChoose",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
     "payments.confirmation.arrival",
     "payments.confirmation.cancelled",
