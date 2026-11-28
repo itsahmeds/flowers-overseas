@@ -40,3 +40,4 @@ export * from "./partners.ts";
 export * from "./payments.ts";
 export * from "./review.ts";
 export * from "./risk.ts";
+export * from "./subscriptions.ts";
