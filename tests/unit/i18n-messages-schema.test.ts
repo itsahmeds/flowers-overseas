@@ -505,6 +505,11 @@ describe("the shipped catalogues and manifests", () => {
     "payments.step.noScript",
     "payments.step.submitting",
     "payments.step.testLabel",
+    "product.unavailable.back",
+    "product.unavailable.line",
+    "trust.payment.name",
+    "trust.photo.short",
+    "trust.promise.line",
     // TASK-390's three `shop.price.band.*` texts and TASK-391's `shop.chosen.line` left this queue under the delegation.
     // TASK-402's 14 `search.*` keys (spec 045 Appendix A) left this queue under the delegation.
     // TASK-389's `shop.card.localSpecial` left this queue under the delegation (record-approval-389.py).
@@ -515,6 +520,8 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-449 (spec 034 Appendix A): the basket reminder box, the two basket notices, the two
     // basket pages and the reminder email (`emails.basketReminder.*`), sorted in above.
     // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
+    // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
+    // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {

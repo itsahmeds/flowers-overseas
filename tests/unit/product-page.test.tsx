@@ -1007,12 +1007,8 @@ describe("HOLE 5: a closed date never says “included”", () => {
 const UNBACKED: readonly { name: string; pattern: RegExp }[] = [
   { name: "basket", pattern: /basket|warenkorb|koszyk|add to (cart|bag)/iu },
   { name: "withdrawal", pattern: /withdraw|widerruf|odstąpieni/iu },
-  {
-    name: "delivery photo",
-    // "…delivery" + "Photography to supply" is two adjacent elements' text, not a claim.
-    pattern:
-      /photo(graph)? (at|on) (the )?(door|delivery)|delivery photo(?!graphy to supply)/iu,
-  },
+  // Spec 009 §14 A-founder-2026-10-24a: T-22's delivery-photo marker is dropped, because spec 004's
+  // trust points state the photo claim under `deliveryPhotoRequired()` (TASK-394).
   {
     name: "florist name",
     pattern: /florist (named|called)|meet (our|your) florist/iu,
@@ -1026,7 +1022,7 @@ const UNBACKED: readonly { name: string; pattern: RegExp }[] = [
 ];
 
 describe("AC-22: no claim without backing, in every locale and picker state", () => {
-  it("renders no review, rating, florist, delivery-photo, basket, add-on input, countdown or withdrawal marker", async () => {
+  it("renders no review, rating, florist, basket, add-on input, countdown or withdrawal marker", async () => {
     for (const locale of LOCALES) {
       for (const view of [
         await viewOf(locale, "DE", AMBER),

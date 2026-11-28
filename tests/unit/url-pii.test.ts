@@ -82,6 +82,14 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason:
       "Auth.js's email callback's landing page (`/admin`), in the same in-process URL",
   },
+  // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-392): the country the visitor came from,
+  // carried through the `noindex`, `no-store` chooser to the not-available page's back link. A
+  // registry code, never personal data; not a listing key, so `QUERY_KEYS` does not learn it.
+  {
+    entry: "src/modules/catalog/chooser-choice.ts#from",
+    reason:
+      "the chooser's carried source country (`?from={iso2}`), read and written only by the chooser",
+  },
   // Spec 010 §2 (TASK-203): the checkout's one query, `?step=recipient|card|review`, on a
   // `noindex`, `no-store` page. Not a listing key, so `QUERY_KEYS` does not learn it.
   {
@@ -870,6 +878,7 @@ describe("the real tree (T-59)", () => {
         "src/lib/auth/surface.ts#state",
         "src/lib/auth/surface.ts#token",
         "src/lib/auth/surface.ts#callbackUrl",
+        "src/modules/catalog/chooser-choice.ts#from",
         "src/modules/checkout/steps.ts#step",
         "src/modules/checkout/steps.ts#line",
         "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#step",
