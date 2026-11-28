@@ -480,6 +480,25 @@ async function photoTags(
   return [...tags].sort();
 }
 
+/**
+ * The §5.4 tags of every product showing `assetId`, once `media.derive_variants` has written its
+ * variants (TASK-524): the shop shows an approved photo only with variants, so a photo approved
+ * before they existed appears when they do.
+ */
+export async function derivedPhotoTags(
+  db: DbTransaction,
+  assetId: string,
+): Promise<string[]> {
+  const products = await db.execute<{ id: string }>(sql`
+    SELECT DISTINCT product_id AS id FROM public.product_media
+     WHERE media_asset_id = ${assetId}::uuid`);
+  return photoTags(
+    db,
+    products.map((row) => row.id),
+    "photo",
+  );
+}
+
 async function lockProduct(
   db: DbTransaction,
   productId: string,
