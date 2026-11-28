@@ -373,7 +373,6 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
     // TASK-393 (spec 004 §14 A-founder-2026-10-24a item 10): the delivery countdown's line, the
     // amendment's i18n table text, until record-approval-393.py.
-    "delivery.countdown.tomorrow",
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
