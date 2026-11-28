@@ -14,6 +14,10 @@
  * A product the chosen country does not sell renders the not-available state (200, `noindex`;
  * TASK-392) with the closest core products there and, with the carried `from`, the back link.
  *
+ * A registry country outside the shop set renders the not-live page (AC-85) with the waitlist
+ * (AC-86; TASK-395): the form posts to `/api/waitlist/{locale}/join/{next}`, drawn only while the
+ * privacy notice is published, and the form's or a link's outcome comes back as `waitlist={state}`.
+ *
  * @purpose The country chooser page (noindex, uncached)
  * @spec 004
  */
@@ -36,7 +40,9 @@ import {
   chooserPageView,
   chooserFrom,
   decideChooser,
+  WaitlistStateSchema,
 } from "@/modules/catalog";
+import { infoPageExists, infoPagePath } from "@/modules/content";
 import { routableLocale } from "@/modules/i18n";
 
 /** Per request: the page reads `to` and `fo_dest`, so no response of it is ever stored. */
@@ -102,10 +108,13 @@ export default async function ChooserRoute({
   // The country the visitor came from (the product page's "change destination"), carried in the
   // form and read by the not-available state's back link and matches (TASK-392).
   const from = chooserFrom(query[CHOOSER_FROM_KEY]);
+  const state = chooserPageState(decision);
   const view = await chooserPageView(
     locale,
     decision.next,
-    chooserPageState(decision),
+    state.kind === "notLive"
+      ? { ...state, waitlist: WaitlistStateSchema.parse(query) }
+      : state,
     {
       remembered: (await cookies()).get(DEST_COOKIE_NAME)?.value,
       chips: PICKER_CHIPS,
@@ -123,6 +132,11 @@ export default async function ChooserRoute({
           : [{ name: CHOOSER_FROM_KEY, value: from.toLowerCase() }]),
       ]}
       view={view}
+      privacyHref={
+        infoPageExists("privacy", locale)
+          ? infoPagePath("privacy", locale)
+          : undefined
+      }
     />
   );
 }

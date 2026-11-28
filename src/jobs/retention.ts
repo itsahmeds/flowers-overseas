@@ -106,6 +106,9 @@
  *    `export_expires_at` has passed is deleted from the private bucket, then the row forgets the
  *    key. With no private store supplied nothing is deleted (`storage_unavailable`).
  *  - `privacy_request` (3 years after receipt, delete; spec 018 §5.1): closed requests only.
+ *  - `waitlist_unconfirmed` (7 days, delete), `waitlist_notified` (30 days after the launch email)
+ *    and `waitlist_confirmed` (24 months after confirmation): spec 004 §14 A-founder-2026-10-24a
+ *    item 3, AC-86; TASK-395. The 7-day rule also takes a row 7 days after its unsubscribe.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
  *
  * `dryRun` writes nothing — no row, no object — and reports the same counts, because every count
@@ -1338,6 +1341,28 @@ const privacyRequests: PolicyHandler = async ({ db, cutoff, dryRun }) => {
   };
 };
 
+/**
+ * The waitlist's three rules (spec 004 §14 A-founder-2026-10-24a item 3, AC-86; TASK-395), each a
+ * delete of the `waitlist_signup` rows its moment puts at or before the cut-off.
+ */
+function waitlistRows(due: (cutoff: SQL) => SQL): PolicyHandler {
+  return async ({ db, cutoff, dryRun }) => {
+    const where = due(ts(cutoff));
+    const counted = await rows<{ count: number }>(
+      db,
+      sql`SELECT count(*)::int AS count FROM public.waitlist_signup WHERE ${where}`,
+    );
+    if (!dryRun) {
+      await db.execute(sql`DELETE FROM public.waitlist_signup WHERE ${where}`);
+    }
+    return {
+      status: dryRun ? "dry_run" : "applied",
+      counts: { waitlist_signup: counted[0]?.count ?? 0 },
+      skipped: {},
+    };
+  };
+}
+
 /** The handler per `retention_policy.key`. A key absent here is reported `no_handler`. */
 export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   recipient_contact: recipientContact,
@@ -1372,6 +1397,12 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   buyer_account_inactive: buyerAccountInactive,
   privacy_export: privacyExport,
   privacy_request: privacyRequests,
+  waitlist_unconfirmed: waitlistRows(
+    (cutoff) =>
+      sql`(confirmed_at IS NULL AND created_at <= ${cutoff}) OR unsubscribed_at <= ${cutoff}`,
+  ),
+  waitlist_notified: waitlistRows((cutoff) => sql`notified_at <= ${cutoff}`),
+  waitlist_confirmed: waitlistRows((cutoff) => sql`confirmed_at <= ${cutoff}`),
 };
 
 /**

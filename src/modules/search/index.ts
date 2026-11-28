@@ -119,6 +119,7 @@ export {
   type RateLimiter,
   type RefusalReason,
   type SearchRouteKind,
+  addressLimiter,
   clientAddress,
   installSearchGate,
   rateLimiter,

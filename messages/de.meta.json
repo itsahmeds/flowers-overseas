@@ -2829,6 +2829,11 @@
     "reviewed": false,
     "sourceHash": "a1504556fca4f2c79bd27731a1407969cec75dab1000a9ce4b3c58dbb0799824"
   },
+  "destination.notLive.line": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "a6d238bad725425e9ff28c088fe068f17e4806d868d18274774dabf6650bde9a"
+  },
   "destinations.de.name": {
     "source": "human",
     "reviewed": false,
@@ -3888,6 +3893,46 @@
     "source": "machine",
     "reviewed": false,
     "sourceHash": "88ef690be9982b68efa621d7fa8492ab2a5344042bcb25f00df215d9ee43acfc"
+  },
+  "emails.waitlist.confirm.body": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "682f6e3ee5e0bf4fcc44732a2f0d3a7b505f1c545fd0eef5391237b92c2819f2"
+  },
+  "emails.waitlist.confirm.button": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "cf2f7beb21bdab32d49b9b43eccfe2de8483966f5339c360e1946a24727f7813"
+  },
+  "emails.waitlist.confirm.ignore": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "44f3a46e762ae8a4e1afc06597dcfd144d3b3daa78b9046534d3db062ff90edc"
+  },
+  "emails.waitlist.confirm.paste": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "aa65fc5c29a0c269aa44c5e31333103154a174e89a9f59c56bc9e8199f701eea"
+  },
+  "emails.waitlist.confirm.preheader": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "9d0313c34c4ce9c3fe898cc6780cb9354044fee17c1de485dc047c2ef85ec807"
+  },
+  "emails.waitlist.confirm.stop": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "3e92efb7664f0255ffce2ed60d7eb423059101cbca4b2e2d55e3871aba70ae63"
+  },
+  "emails.waitlist.confirm.subject": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "711e4296e4cd7b78bdbbd8b77c3a81157a1d8f73d1523d6428e78f92f494bc0f"
+  },
+  "emails.waitlist.confirm.why": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "0c2890b5e4d41d55871fc055f0903168daf5ba96a857eda0c75a389c74ab58be"
   },
   "errors.notFound.body": {
     "source": "machine",
@@ -7114,6 +7159,46 @@
     "source": "machine",
     "reviewed": false,
     "sourceHash": "bcfc18f77c106b8fcb98a5a8fc51c977976d278e2dacd6a3ee2d5c73070c9aff"
+  },
+  "waitlist.confirmed": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "92cdbb39fe43bfeb380b11a808618e2996453a84b7155acc5cbf955b59903e43"
+  },
+  "waitlist.consent": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "7102bf75bba38064fb25883cdc408c9fa285941631cf3d3a9bf550dc1ec31e4c"
+  },
+  "waitlist.done": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "67638aac021a14698af84fe1376f4bb6e0c371c9adedfde936b7d02c66cdf0fe"
+  },
+  "waitlist.error.consent": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "f3ac8a76b26fbaa2d05b17b2376c5deca6e57f03fa5c86eeb505021d122909d4"
+  },
+  "waitlist.error.email": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "2cc74094423bd6176c08bffba72fb2a3a53d20050691ffc42002230d6612fee7"
+  },
+  "waitlist.error.retry": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "1b148230f760732d22bd05d78aee2759c6a9f3fdbe03eaf3416b1cbcc443373b"
+  },
+  "waitlist.stopped": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "ce1b9c7ddb6010b613f58410164b46a0cdaae0cd782d17b1c0306515275387d2"
+  },
+  "waitlist.submit": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "573b8c055df445367319e5b8606d374f34ae1dd39808fdf6fd914946424a57e6"
   },
   "whatsapp.florist.offer.alsoEmail": {
     "source": "machine",

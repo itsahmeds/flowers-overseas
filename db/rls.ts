@@ -408,6 +408,9 @@ export const SYSTEM_WRITE_ADMIN_READ_TABLES = [
   "risk_identity",
   "risk_assessment",
   "risk_pause",
+  // spec 004 §14 A-founder-2026-10-24a item 3 (migration `0050_commerce_structure`, TASK-395): the
+  // waitlist, written by the signup's system transactions; an admin reads counts (TASK-396).
+  "waitlist_signup",
 ] as const;
 
 /**

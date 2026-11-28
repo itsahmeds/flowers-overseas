@@ -259,6 +259,9 @@ describe("the shipped catalogues and manifests", () => {
    * that half.
    */
   const AWAITING_FOUNDER_REVIEW = [
+    // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
+    // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
+    // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.
     // TASK-345 (spec 018 §5.3 task 5; the account-privacy-* and email-account-* slots): the privacy
     // page, the guest request page, T15 and T17, sorted in below, until record-approval-345.py.
     // TASK-373 (spec 022a §5.3, §7, §8 "Checkout notice"): the reviews page, the blocks, the two
@@ -371,12 +374,21 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-365's florist payout statement keys (PR 475) left this queue under the delegation, all
     // but the lawyer-gated `deleteReminder` (spec 030a §13 Q12; TASK-436).
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
+    "destination.notLive.line",
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
     // TASK-210: the florist chrome's five keys moved from `floristInbox` to `floristAuth`, the
     // scoped namespace, when the walkthrough made `floristInbox` counted; `floristInbox.orders` is
     // the walkthrough's "Orders" and left this queue with record-approval-210.py.
+    "emails.waitlist.confirm.body",
+    "emails.waitlist.confirm.button",
+    "emails.waitlist.confirm.ignore",
+    "emails.waitlist.confirm.paste",
+    "emails.waitlist.confirm.preheader",
+    "emails.waitlist.confirm.stop",
+    "emails.waitlist.confirm.subject",
+    "emails.waitlist.confirm.why",
     "floristAuth.confirmSubmit",
     "floristAuth.demoNotice",
     "floristAuth.email",
@@ -517,6 +529,14 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
     // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
     // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
+    "waitlist.confirmed",
+    "waitlist.consent",
+    "waitlist.done",
+    "waitlist.error.consent",
+    "waitlist.error.email",
+    "waitlist.error.retry",
+    "waitlist.stopped",
+    "waitlist.submit",
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {
@@ -669,6 +689,10 @@ describe("the shipped catalogues and manifests", () => {
       // Spec 022a §7's namespace (TASK-371, TASK-373): the review form, its opt-out page, the
       // reviews page and the PDP and corridor blocks. Server Components only.
       "reviews",
+      // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395): the not-live line and the waitlist,
+      // on the noindex chooser page only. Server Components only.
+      "destination",
+      "waitlist",
     ];
     const provenanceLabel: Messages["media"]["provenance"]["aiExample"] =
       enSource.media.provenance.aiExample;

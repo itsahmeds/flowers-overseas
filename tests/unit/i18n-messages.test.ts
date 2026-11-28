@@ -75,6 +75,9 @@ describe("the shell catalogue", () => {
       // summary, add-on, trust and related headings. Server Components only, so no
       // `ROUTE_NAMESPACES` entry and no client bytes.
       "delivery",
+      // `destination` and `waitlist` are spec 004 §14 A-founder-2026-10-24a item 3's (TASK-395):
+      // the not-live line and the waitlist, on the noindex chooser page only.
+      "destination",
       "destinations",
       // `destinationsHub` is spec 007 §7's second namespace (TASK-092): the all-destinations
       // hub's `h1`, intro, region headings and the one state line a destination without a page
@@ -136,6 +139,7 @@ describe("the shell catalogue", () => {
       "trackLookup",
       "tracking",
       "trust",
+      "waitlist",
       // `whatsapp` is spec 016 §7's (TASK-332): the florist's WhatsApp message, read only by the
       // email templates, so in no `ROUTE_NAMESPACES` entry and in no indexable page's share.
       "whatsapp",

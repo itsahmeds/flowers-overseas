@@ -499,6 +499,13 @@ export type { TrustStripProps } from "./trust/TrustStrip.tsx";
 // The chooser's form (spec 004 §14 A-founder-2026-10-24a item 3; TASK-385): server-rendered,
 // native GET, zero client JavaScript of its own.
 export { CountryPicker } from "./shop/CountryPicker.tsx";
+// The not-live page's waitlist form (spec 004 §14 A-founder-2026-10-24a item 3, AC-86; TASK-395).
+export {
+  WAITLIST_ERROR_BOX,
+  WAITLIST_OK_BOX,
+  WaitlistForm,
+  type WaitlistFormProps,
+} from "./shop/WaitlistForm.tsx";
 export type {
   CountryPickerChoice,
   CountryPickerProps,

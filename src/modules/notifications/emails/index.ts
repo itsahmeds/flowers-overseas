@@ -218,3 +218,10 @@ export {
   starUrl,
   trustpilotScript,
 } from "./review-invite";
+// Spec 004 §14 A-founder-2026-10-24a item 3's waitlist confirmation (TASK-395); the not-live
+// page's server action sends it.
+export {
+  type RenderedWaitlistEmail,
+  renderWaitlistConfirmEmail,
+  type WaitlistConfirmEmailInput,
+} from "./waitlist";
