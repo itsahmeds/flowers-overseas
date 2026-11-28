@@ -113,7 +113,8 @@ const Minor = z.union([z.number(), z.string()]).transform((value, ctx) => {
 
 const PaymentRow = z.object({
   id: z.uuid(),
-  purchase_id: z.uuid(),
+  purchase_id: z.uuid().nullable(),
+  subscription_id: z.uuid().nullable(),
   status: z.string().min(1),
   currency_code: z.string().regex(/^[A-Z]{3}$/),
   amount_captured_minor: Minor,
@@ -129,7 +130,8 @@ const OrderRow = z.object({
 const RefundRow = z.object({
   id: z.uuid(),
   payment_id: z.uuid(),
-  order_id: z.uuid(),
+  order_id: z.uuid().nullable(),
+  subscription_id: z.uuid().nullable(),
   status: z.string().min(1),
   amount_minor: Minor,
   currency_code: z.string().regex(/^[A-Z]{3}$/),
@@ -138,8 +140,17 @@ const RefundRow = z.object({
 });
 type Refund = z.infer<typeof RefundRow>;
 
-const REFUND_COLUMNS = sql`id, payment_id, order_id, status, amount_minor, currency_code, reason,
-  provider_ref`;
+const REFUND_COLUMNS = sql`id, payment_id, order_id, subscription_id, status, amount_minor,
+  currency_code, reason, provider_ref`;
+
+/** The alert fields naming what a refund is for: its order, or (spec 049) its plan. */
+function subjectFields(
+  refund: Pick<Refund, "order_id" | "subscription_id">,
+): { order_id: string } | { subscription_id: string | null } {
+  return refund.order_id === null
+    ? { subscription_id: refund.subscription_id }
+    : { order_id: refund.order_id };
+}
 
 const counted = sql`(${REFUND_COUNTED_STATUSES[0]}, ${REFUND_COUNTED_STATUSES[1]}, ${REFUND_COUNTED_STATUSES[2]})`;
 
@@ -199,9 +210,14 @@ export async function refundCancelledOrder(
 
   const requested = await d.transaction(
     async (executor): Promise<Requested> => {
+      // A plan-funded order (spec 049 §5.2 "Refunds") draws on its plan's payment, found through
+      // the delivery it materialised; any other order on its purchase's payment.
       const [paymentRaw] = await executor.execute(sql`
-      SELECT p.id, p.purchase_id, p.status, p.currency_code, p.amount_captured_minor
-      FROM payment p JOIN "order" o ON o.purchase_id = p.purchase_id
+      SELECT p.id, p.purchase_id, p.subscription_id, p.status, p.currency_code,
+             p.amount_captured_minor
+      FROM "order" o
+      LEFT JOIN subscription_delivery d ON d.order_id = o.id
+      JOIN payment p ON p.purchase_id = o.purchase_id OR p.subscription_id = d.subscription_id
       WHERE o.id = ${id} AND p.status = 'captured'
       FOR UPDATE OF p`);
       if (paymentRaw === undefined) {
@@ -258,12 +274,18 @@ export async function refundCancelledOrder(
 
       const reason = await cancelReason(executor, id);
       const [inserted] = await executor.execute(sql`
-      INSERT INTO refund (payment_id, order_id, purchase_id, amount_minor, currency_code, reason,
-                          status, requested_by)
-      VALUES (${payment.id}, ${id}, ${payment.purchase_id}, ${remaining},
-              ${payment.currency_code}, ${reason}, 'requested', ${PAYMENTS_ACTOR})
+      INSERT INTO refund (payment_id, order_id, purchase_id, subscription_id, amount_minor,
+                          currency_code, reason, status, requested_by)
+      VALUES (${payment.id}, ${id}, ${payment.purchase_id}, ${payment.subscription_id},
+              ${remaining}, ${payment.currency_code}, ${reason}, 'requested', ${PAYMENTS_ACTOR})
       RETURNING id`);
       const refundId = z.uuid().parse(inserted?.["id"]);
+      if (payment.subscription_id !== null) {
+        // The delivery records its refund, once (spec 049 AC-19).
+        await executor.execute(sql`
+          UPDATE subscription_delivery SET refund_id = ${refundId}
+          WHERE order_id = ${id} AND refund_id IS NULL`);
+      }
       await appendEvent(
         id,
         "order.refund_requested",
@@ -342,7 +364,7 @@ async function markFailed(
                       provider_ref = coalesce(provider_ref, ${providerRef})
     WHERE id = ${refund.id}`);
   alert("payment.refund_failed", {
-    order_id: refund.order_id,
+    ...subjectFields(refund),
     refund_id: refund.id,
     code,
   });
@@ -360,8 +382,8 @@ export async function submitRefund(
   const d = resolve(deps);
   const [row] = await d.transaction((executor) =>
     executor.execute(sql`
-      SELECT r.id, r.payment_id, r.order_id, r.status, r.amount_minor, r.currency_code, r.reason,
-             r.provider_ref, p.provider_ref AS intent_ref
+      SELECT r.id, r.payment_id, r.order_id, r.subscription_id, r.status, r.amount_minor,
+             r.currency_code, r.reason, r.provider_ref, p.provider_ref AS intent_ref
       FROM refund r JOIN payment p ON p.id = r.payment_id WHERE r.id = ${id}`),
   );
   if (row === undefined) return { kind: "unchanged", status: "missing" };
@@ -373,7 +395,7 @@ export async function submitRefund(
   if (intentRef === null || !isCurrencyCode(refund.currency_code)) {
     // A captured payment always has its intent; reaching here is a bug, kept visible.
     d.alert("payment.refund_failed", {
-      order_id: refund.order_id,
+      ...subjectFields(refund),
       refund_id: id,
       code: "no_intent",
     });
@@ -384,7 +406,12 @@ export async function submitRefund(
     intentRef,
     { amountMinor: refund.amount_minor, currency: refund.currency_code },
     id,
-    { orderId: refund.order_id, refundId: id, reason: refund.reason },
+    {
+      // A plan's scheduled deliveries have no order: the plan names the refund (spec 049).
+      orderId: refund.order_id ?? refund.subscription_id ?? refund.payment_id,
+      refundId: id,
+      reason: refund.reason,
+    },
   );
   if (isProviderFailure(answer) && answer.failure === "unavailable") {
     logger.warn({ refund_id: id }, "payments.refund_retry");
@@ -460,6 +487,8 @@ export async function settleRefund(
   await executor.execute(sql`
     UPDATE payment SET amount_refunded_minor = amount_refunded_minor + ${refund.amount_minor}
     WHERE id = ${refund.payment_id}`);
+  // A plan's scheduled deliveries refunded together have no order: the money fact is all.
+  if (refund.order_id === null) return true;
   const [orderRaw] = await executor.execute(sql`
     SELECT status, mode, buyer_total_minor, buyer_currency_code
     FROM "order" WHERE id = ${refund.order_id} FOR UPDATE`);
@@ -869,7 +898,7 @@ export async function applyProviderRefund(
       // The money came back to us after it had reached the buyer: the money fact and its event
       // stand, and the founder looks at it.
       alert("payment.refund_failed", {
-        order_id: row.order_id,
+        ...subjectFields(row),
         refund_id: row.id,
         code: remote.failureCode ?? remote.status,
       });

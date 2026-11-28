@@ -63,6 +63,11 @@ import {
   type ProviderIntent,
   type ProviderMethodType,
 } from "./provider.ts";
+import {
+  reconcilePlanPayment,
+  startPlanPayment,
+  type PaymentSubject,
+} from "./plan.ts";
 import { staleRequestedRefunds, submitRefund } from "./refunds.ts";
 
 export { PAYMENTS_ACTOR, type PaymentTransaction } from "./context.ts";
@@ -87,7 +92,7 @@ export interface LifecycleDeps {
 const systemTransaction: PaymentTransaction = (fn) =>
   withExecutor(undefined, "payments", fn);
 
-interface Resolved {
+export interface Resolved {
   readonly provider: PaymentProvider;
   readonly transaction: PaymentTransaction;
   readonly now: () => Date;
@@ -95,7 +100,7 @@ interface Resolved {
   readonly methodSources: () => Promise<MethodSources>;
 }
 
-function resolve(deps: LifecycleDeps): Resolved {
+export function resolveLifecycle(deps: LifecycleDeps): Resolved {
   return {
     provider: deps.provider,
     transaction: deps.transaction ?? systemTransaction,
@@ -143,7 +148,8 @@ type Order = z.infer<typeof OrderRow>;
 
 const PaymentRow = z.object({
   id: z.uuid(),
-  purchase_id: z.uuid(),
+  purchase_id: z.uuid().nullable(),
+  subscription_id: z.uuid().nullable(),
   status: z.string().min(1),
   provider_ref: z.string().nullable(),
   amount_minor: Minor,
@@ -151,10 +157,10 @@ const PaymentRow = z.object({
   attempts: Minor,
   last_decline_ref: z.string().nullable(),
 });
-type Payment = z.infer<typeof PaymentRow>;
+export type Payment = z.infer<typeof PaymentRow>;
 
 /** The statuses a payment row is "live" in (the partial unique index of `0026`). */
-const ENDED_PAYMENT = ["cancelled", "failed"] as const;
+export const ENDED_PAYMENT = ["cancelled", "failed"] as const;
 
 /** Orders still waiting for their money (A6 row 2's `from`). */
 const PLACED = "placed";
@@ -207,8 +213,8 @@ async function lockOrders(
   return rows.map((row) => OrderRow.parse(row));
 }
 
-const PAYMENT_COLUMNS = sql`id, purchase_id, status, provider_ref, amount_minor, currency_code,
-  attempts, last_decline_ref`;
+const PAYMENT_COLUMNS = sql`id, purchase_id, subscription_id, status, provider_ref, amount_minor,
+  currency_code, attempts, last_decline_ref`;
 
 async function lockPayment(
   executor: OrderExecutor,
@@ -234,11 +240,11 @@ async function livePayment(
 }
 
 /** The value `payment.provider` holds: the fake stands in for Stripe in tests. */
-function providerColumn(provider: PaymentProvider): "stripe" | "mollie" {
+export function providerColumn(provider: PaymentProvider): "stripe" | "mollie" {
   return provider.name === "mollie" ? "mollie" : "stripe";
 }
 
-function minorOf(intent: ProviderIntent): number {
+export function minorOf(intent: ProviderIntent): number {
   return minorUnitsForProvider(intent.amount.amountMinor);
 }
 
@@ -290,11 +296,16 @@ async function isFirstOrder(
  * `pi:create:{paymentId}`. Returns the intent's client secret for the Payment Element.
  */
 export async function startPayment(
-  purchaseId: string,
+  subject: string | PaymentSubject,
   deps: LifecycleDeps,
 ): Promise<StartPaymentResult> {
+  // Spec 049 §5.2: a plan is a subject of its own; a bare id is a purchase, as before.
+  if (typeof subject !== "string" && subject.kind === "subscription") {
+    return startPlanPayment(subject.subscriptionId, deps);
+  }
+  const purchaseId = typeof subject === "string" ? subject : subject.purchaseId;
   const id = z.uuid().parse(purchaseId);
-  const d = resolve(deps);
+  const d = resolveLifecycle(deps);
   const sources = await d.methodSources();
 
   const prepared = await d.transaction(
@@ -428,7 +439,7 @@ export interface ReconcileResult {
 }
 
 /** What the transaction decided, and what must happen at the provider after it commits. */
-interface Decision {
+export interface Decision {
   readonly result: ReconcileResult;
   readonly after?: "cancel_intent";
   /** `captured_after_close`: the refunds to send once the transaction has committed. */
@@ -438,7 +449,7 @@ interface Decision {
 }
 
 /** An intent state the order has not passed: decide nothing, wait. */
-const WAITING: ReadonlySet<string> = new Set([
+export const WAITING: ReadonlySet<string> = new Set([
   "processing",
   "requires_action",
   "requires_confirmation",
@@ -472,7 +483,7 @@ async function captureAll(
   }
 }
 
-async function setCaptured(
+export async function setCaptured(
   executor: OrderExecutor,
   payment: Payment,
   intent: ProviderIntent,
@@ -500,7 +511,7 @@ export async function reconcile(
   deps: LifecycleDeps,
 ): Promise<ReconcileResult> {
   const id = z.uuid().parse(paymentId);
-  const d = resolve(deps);
+  const d = resolveLifecycle(deps);
 
   // `requires_capture` is not expected at launch (no intent asks for a hold): capture at once,
   // raise the alert, then reconcile the intent the capture returned (row 2, never row 1).
@@ -523,6 +534,10 @@ export async function reconcile(
       return {
         result: { outcome: "no_payment", paymentId: id, purchaseId: null },
       };
+    }
+    if (payment.purchase_id === null) {
+      // Spec 049 §5.2: a plan's payment reconciles against its plan, never an order.
+      return reconcilePlanPayment(executor, payment, intent, d);
     }
     const purchase = await readPurchase(executor, payment.purchase_id);
     const orders = await lockOrders(executor, payment.purchase_id);
@@ -692,7 +707,7 @@ export async function syncFromProvider(
   deps: LifecycleDeps,
 ): Promise<ReconcileResult> {
   const id = z.uuid().parse(purchaseId);
-  const d = resolve(deps);
+  const d = resolveLifecycle(deps);
   const payment = await d.transaction((executor) =>
     livePayment(executor, id, false),
   );
@@ -801,7 +816,7 @@ export async function endPaymentAttempts(
   deps: LifecycleDeps,
 ): Promise<EndAttemptsResult> {
   const id = z.uuid().parse(purchaseId);
-  const d = resolve(deps);
+  const d = resolveLifecycle(deps);
   const now = d.now();
   const payment = await d.transaction((executor) =>
     livePayment(executor, id, false),
@@ -832,7 +847,7 @@ export async function endPaymentAttempts(
  * never reached the provider. No branch captures, cancels a paid order or refunds a lapse (AC-18).
  */
 export async function sweepPayments(deps: LifecycleDeps): Promise<SweepCounts> {
-  const d = resolve(deps);
+  const d = resolveLifecycle(deps);
   const now = d.now();
   let closed = 0;
   let paid = 0;

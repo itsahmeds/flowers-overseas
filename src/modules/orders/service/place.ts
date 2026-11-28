@@ -248,8 +248,24 @@ export const PlaceOrderInputSchema = z
      * `amountMinor`; the buyer total is the lines' prices minus it.
      */
     discount: DiscountInputSchema.optional(),
+    /**
+     * Spec 049 §5.1, §5.2 (TASK-481): `subscription` for a monthly-flowers delivery paid with its
+     * plan. Such an order names the `scheduled` delivery it materialises, which `place` locks
+     * and checks in the same transaction; it never has a payment of its own.
+     */
+    funding: z.enum(["payment", "subscription"]).default("payment"),
+    subscriptionDeliveryId: z.uuid().optional(),
   })
   .strict()
+  .refine(
+    (input) =>
+      (input.funding === "subscription") ===
+      (input.subscriptionDeliveryId !== undefined),
+    {
+      error: "a plan-funded order names its delivery, and only it does",
+      path: ["subscriptionDeliveryId"],
+    },
+  )
   .refine(
     (input) => (input.mode === "live") === (input.termsVersion !== undefined),
     {
@@ -324,6 +340,23 @@ const CountryRow = z.object({
 });
 const IdRow = z.object({ id: z.uuid() });
 
+/**
+ * Spec 049 §5.2: a plan-funded order is placed only for a delivery still `scheduled`, locked for
+ * the rest of the transaction, so two workers can never both materialise it.
+ */
+async function assertDeliveryScheduled(
+  executor: OrderExecutor,
+  deliveryId: string,
+): Promise<void> {
+  const [row] = await executor.execute(sql`
+    SELECT status FROM subscription_delivery WHERE id = ${deliveryId} FOR UPDATE`);
+  if (row?.["status"] !== "scheduled") {
+    throw new OrderEngineError("ORDER_INPUT_INVALID", {
+      event: "order.placed",
+    });
+  }
+}
+
 /** The purchase of a lone order: its mode, currency, total, locale and customer (`0019`). */
 async function insertOwnPurchase(
   executor: OrderExecutor,
@@ -372,6 +405,9 @@ export async function placeWith(
     });
   }
   const supplyModel = CountryRow.parse(country).supply_model;
+  if (input.subscriptionDeliveryId !== undefined) {
+    await assertDeliveryScheduled(executor, input.subscriptionDeliveryId);
+  }
 
   let orderId: string | undefined;
   for (let attempt = 1; attempt <= ORDER_REFERENCE_ATTEMPTS; attempt += 1) {
@@ -389,7 +425,7 @@ export async function placeWith(
                              delivery_date, delivery_window, status, buyer_currency_code,
                              buyer_total_minor, fx_rate_ppm, base_currency_code, base_total_minor,
                              vat_breakdown, supply_model, terms_version, buyer_snapshot,
-                             recipient_snapshot, locale_code, purchase_id)
+                             recipient_snapshot, locale_code, purchase_id, funding)
         VALUES (${candidate}, ${input.mode}, ${input.customerId},
                 ${input.recipientId}, ${input.destinationCountryId},
                 ${input.destinationCityId ?? null}, ${input.destinationPostcode ?? null},
@@ -397,7 +433,8 @@ export async function placeWith(
                 ${input.buyerCurrency}, ${input.buyerTotalMinor}, ${input.fxRatePpm ?? null},
                 ${input.baseCurrency}, ${input.baseTotalMinor}, ${jsonb(input.vatBreakdown)},
                 ${supplyModel}, ${input.termsVersion ?? null}, ${jsonb(input.buyerSnapshot)},
-                ${jsonb(input.recipientSnapshot)}, ${input.localeCode}, ${purchaseId})
+                ${jsonb(input.recipientSnapshot)}, ${input.localeCode}, ${purchaseId},
+                ${input.funding})
         RETURNING id`),
       );
       IdRow.parse(inserted);
