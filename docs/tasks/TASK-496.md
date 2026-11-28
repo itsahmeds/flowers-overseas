@@ -43,6 +43,7 @@ here.
 
 - 2026-11-28: migration `0051_calendar_capacity` + down (calendar days, florist day capacity, `holds_capacity`, `occasion_country.peak`, `peak_day` moved out of `country_price` with the narrowed CHECK, flag `delivery.capacity`), Drizzle mirror, `db/rls.ts`; `seed/data/calendar-days.json` and the provider swap (`geo/calendar-days`, `dateSurchargeOn`: one surcharge per date). Next: migration integration test, capacity read model, routing, commands.
 - 2026-11-28: migration round trip and constraints (`tests/integration/calendar-capacity-migration.test.ts`), `floristCapacityOn`, `dayCapacity` (`geo/db/capacity.ts`), routing on `capacityOnDate` (routing test countries now carry delivery weekdays), unit and integration tests green. Next: `upsertCalendarDay`, peak suggestions, florist capacity commands.
+- 2026-11-28: `upsertCalendarDay`, `suggestPeakDays`/`applyPeakSuggestions` (`geo/db/calendar-commands.ts`), `setFloristDayCapacity`/`addFloristDayOff` (`partners/capacity/commands.ts`), permissions `calendar.edit` and `capacity.edit`; integration and unit tests green. Next: lint, cheap gates, codebase map, build, ready.
 
 ## Result
 

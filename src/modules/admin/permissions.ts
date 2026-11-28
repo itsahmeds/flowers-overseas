@@ -61,6 +61,9 @@ export const adminPermissions = [
   "country.status",
   // spec 012b §5.2 (TASK-299): the photo upload.
   "media.upload",
+  // spec 024 §5.1 amendment 7 (TASK-496): the country calendar and florist capacity.
+  "calendar.edit",
+  "capacity.edit",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -115,6 +118,9 @@ export const ADMIN_PERMISSIONS: Readonly<
   "country.status": ["admin"],
   // spec 012b §5.2: photos are uploaded by admin and content, like they are reviewed.
   "media.upload": ["admin", "content"],
+  // spec 024 §5.1 amendment 7: peak and closed days, and florist capacity, admin and ops.
+  "calendar.edit": ["admin", "ops"],
+  "capacity.edit": ["admin", "ops"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

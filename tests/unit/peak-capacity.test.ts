@@ -12,6 +12,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import calendarDaysFile from "../../seed/data/calendar-days.json" with { type: "json" };
+import holidaysFile from "../../seed/data/holidays.json" with { type: "json" };
+import occasionCountryFile from "../../seed/data/occasion-country.json" with { type: "json" };
+import { SeedOccasionCountrySchema } from "../../seed/schema/catalogue.ts";
+import { cacheTagsFor } from "../../src/modules/catalog/cache.ts";
 import { vatBreakdown } from "../../src/modules/catalog/index.ts";
 import {
   calendarDayOn,
@@ -26,6 +31,11 @@ import {
   dayCapacityFrom,
 } from "../../src/modules/geo/index.ts";
 import { withCalendarDayProvider } from "../../src/modules/geo/calendar-days/provider.ts";
+import {
+  peakSuggestions,
+  writableSuggestions,
+} from "../../src/modules/geo/calendar-days/suggest.ts";
+import { calendarDayTags } from "../../src/modules/geo/db/calendar-commands.ts";
 import {
   type RoutingOrder,
   type RoutingPartner,
@@ -356,6 +366,76 @@ describe("eligibleCandidates on the florist's capacity for the date (AC-22)", ()
 });
 
 /* -------------------------------------------------------------------------- */
+/* AC-5, T-05: peak suggestions over the seed.                                  */
+/* -------------------------------------------------------------------------- */
+
+describe("peakSuggestions over the seed (AC-5)", () => {
+  // The seed's PL calendar, with All Saints (on a closed holiday) and name day (the `none` rule)
+  // also marked as peaks, so both edges are in the fixture.
+  const occasions = occasionCountryFile.rows
+    .map((raw) => SeedOccasionCountrySchema.parse(raw))
+    .filter((row) => row.countryIso2 === "PL")
+    .map((row) => ({
+      occasionKey: row.occasionKey,
+      rule: row.rule,
+      observed: row.observed,
+      peak:
+        row.peak ||
+        row.occasionKey === "all_saints" ||
+        row.occasionKey === "name_day",
+    }));
+  const closedHolidays = new Set(
+    holidaysFile.rows
+      .filter((row) => row.iso2 === "PL" && row.closed)
+      .map((row) => row.date),
+  );
+  const activeDates = new Set(
+    calendarDaysFile.rows
+      .filter((row) => row.countryIso2 === "PL")
+      .map((row) => row.date),
+  );
+
+  it("suggests one date per peak, observed occasion for 2027, with its status", () => {
+    expect(
+      peakSuggestions({ year: 2027, occasions, activeDates, closedHolidays }),
+    ).toEqual([
+      { occasionKey: "valentines", date: "2027-02-14", status: "exists" },
+      { occasionKey: "womens_day", date: "2027-03-08", status: "exists" },
+      { occasionKey: "mothers_day", date: "2027-05-26", status: "exists" },
+      {
+        occasionKey: "all_saints",
+        date: "2027-11-01",
+        status: "closedHoliday",
+      },
+    ]);
+  });
+
+  it("never offers a closed holiday or an existing date for writing", () => {
+    const suggestions = peakSuggestions({
+      year: 2028,
+      occasions,
+      activeDates,
+      closedHolidays,
+    });
+    expect(
+      writableSuggestions(
+        suggestions,
+        suggestions.map((s) => s.date),
+      ).map((s) => s.date),
+    ).toEqual(["2028-02-14", "2028-03-08", "2028-05-26"]);
+  });
+});
+
+describe("the cache tags of a calendar edit", () => {
+  it("are the destination's delivery tag and spec 005's catalog tag, spelled as cacheTagsFor spells it", () => {
+    expect(calendarDayTags("PL")).toEqual([
+      "delivery:PL",
+      ...cacheTagsFor({ kind: "catalog", countryIso: "PL" }),
+    ]);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
 /* AC-6, AC-32, T-06, T-32: source scans.                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -364,6 +444,7 @@ const SCANNED = [
   "src/modules/geo/delivery/capacity.ts",
   "src/modules/geo/db/calendar-days.ts",
   "src/modules/geo/db/capacity.ts",
+  "src/modules/geo/db/calendar-commands.ts",
   "src/modules/partners/capacity",
   "src/modules/catalog/pricing/date-surcharge.ts",
 ];
@@ -384,7 +465,7 @@ describe("no code per country (AC-6, T-06)", () => {
   const sources = SCANNED.flatMap(files);
 
   it("scans the modules spec 024 adds", () => {
-    expect(sources.length).toBeGreaterThanOrEqual(8);
+    expect(sources).toHaveLength(10);
   });
 
   it.each(sources)(

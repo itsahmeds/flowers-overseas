@@ -68,6 +68,9 @@ const MATRIX: Record<string, readonly string[]> = {
   "country.status": ["admin"],
   // spec 012b §5.2 "Permission rows" (TASK-299): the photo upload.
   "media.upload": ["admin", "content"],
+  // spec 024 §5.1 amendment 7 (TASK-496): the calendar and florist capacity, admin and ops.
+  "calendar.edit": ["admin", "ops"],
+  "capacity.edit": ["admin", "ops"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {
