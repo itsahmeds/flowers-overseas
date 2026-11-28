@@ -37,7 +37,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28 19:35: started; first commit fixes main's red `tests/unit/catalog-barrel.test.ts` (TASK-384/395 names). Plan: migration 0054 (table, RLS, retention row, flag seed), Drizzle mirror, `seo/merchant/verify.ts` (pure page facts and comparison), `src/jobs/merchant-feed-verify.ts`, tick enqueue at 04:00 Europe/Amsterdam, two alert registry rows.
 
 ## Result
 

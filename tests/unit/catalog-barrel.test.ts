@@ -386,8 +386,11 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         // `src/modules/geo` never reads the catalogue (spec 008 AC-20).
         "corridorShopEntry",
         // the header in a destination's context (spec 043 §5.3 A; TASK-288): which destination a
-        // route is in, read by the `@header` slot to build the mega menu there (TASK-383).
+        // route is in, read by the `@header` slot to build the mega menu there (TASK-383), and
+        // the Sending to selector's model and its chooser return path (TASK-384).
         "pageDestination",
+        "headerSelectorModel",
+        "routeChooserNext",
         // the occasions index's page component (TASK-113): the page that puts every occasion hub
         // two clicks from any document, which is how AC-21's depth bound closes for the hubs.
         "OccasionsIndexPage",
@@ -446,6 +449,14 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "closestMatches",
         "productChooserHref",
         "rankClosestMatches",
+        // TASK-384/395: the header selector's chooser picker and its not-live target, and the
+        // waitlist's states, boundary schema and two paths (spec 004 item 3, AC-86).
+        "chooserPicker",
+        "notLiveTarget",
+        "WAITLIST_STATES",
+        "WaitlistStateSchema",
+        "waitlistJoinPath",
+        "waitlistPageHref",
         // the mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383), from the
         // existence functions, the taxonomy and the registries; its committed inputs stay inside.
         "megaMenuModel",
