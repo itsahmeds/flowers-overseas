@@ -129,7 +129,6 @@ async function deleteCustomer(
     sql`UPDATE public.recipient SET linked_customer_id = NULL WHERE linked_customer_id = ${id}`,
   );
   await db.execute(sql`DELETE FROM public.recipient WHERE customer_id = ${id}`);
-  await db.execute(sql`DELETE FROM public.purchase WHERE customer_id = ${id}`);
   await db.execute(sql`DELETE FROM public.customer WHERE id = ${id}`);
 }
 
@@ -285,11 +284,14 @@ export async function eraseCustomer(
   await db.execute(
     sql`DELETE FROM public.checkout_draft WHERE lower(buyer ->> 'email') = ${email}`,
   );
-  const orders = await count(
+  // A purchase always holds its orders; counted too, so a customer is deleted only when nothing
+  // of the accounting record points at them.
+  const referenced = await count(
     db,
-    sql`SELECT count(*)::int AS count FROM public."order" WHERE customer_id = ${id}::uuid`,
+    sql`SELECT (SELECT count(*) FROM public."order" WHERE customer_id = ${id}::uuid)
+             + (SELECT count(*) FROM public.purchase WHERE customer_id = ${id}::uuid) AS count`,
   );
-  if (orders === 0) {
+  if (referenced === 0) {
     await deleteCustomer(db, id);
     return { outcome: "completed", photosKept: 0, reviewTags: [] };
   }
@@ -543,7 +545,11 @@ export async function closeInactiveAccounts(
   db: AccountExecutor,
   cutoff: Date,
   now: Date,
-  options: { dryRun: boolean; store?: PrivateStore },
+  options: {
+    dryRun: boolean;
+    store?: PrivateStore;
+    onReviewsRedacted?: (tags: readonly string[]) => void;
+  },
 ): Promise<{ closed: number; waiting: number }> {
   const candidates = (
     await db.execute(sql`
@@ -562,7 +568,11 @@ export async function closeInactiveAccounts(
       continue;
     }
     closed += 1;
-    if (!options.dryRun) await eraseCustomer(db, id, now, options.store);
+    if (options.dryRun) continue;
+    const result = await eraseCustomer(db, id, now, options.store);
+    if (result.reviewTags.length > 0) {
+      options.onReviewsRedacted?.(result.reviewTags);
+    }
   }
   return { closed, waiting };
 }

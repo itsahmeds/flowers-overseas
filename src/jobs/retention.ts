@@ -1261,6 +1261,7 @@ const buyerAccountInactive: PolicyHandler = async ({
   cutoff,
   dryRun,
   privateStore,
+  onReviewsRedacted,
 }) => {
   const { closeInactiveAccounts } = await import("./privacy");
   const executor = {
@@ -1270,6 +1271,7 @@ const buyerAccountInactive: PolicyHandler = async ({
   const result = await closeInactiveAccounts(executor, cutoff, now, {
     dryRun,
     ...(privateStore === undefined ? {} : { store: privateStore }),
+    ...(onReviewsRedacted === undefined ? {} : { onReviewsRedacted }),
   });
   return {
     status: dryRun ? "dry_run" : "applied",
