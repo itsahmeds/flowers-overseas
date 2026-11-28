@@ -115,6 +115,11 @@ export {
   pickerStates,
   reasonFor,
   toCountryHolidayRow,
+  // The delivery countdown's facts (spec 004 §14 A-founder-2026-10-24a item 10; TASK-393).
+  DELIVERY_SLOT_COUNT,
+  type DeliverySlot,
+  type DeliverySlots,
+  nextDeliverySlots,
   // Zone arithmetic (spec 016 §5.2 routing windows; TASK-327).
   addDays,
   instantAt,

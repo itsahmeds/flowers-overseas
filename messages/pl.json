@@ -785,6 +785,9 @@
   },
   "delivery": {
     "corridorLink": "What we can tell you about sending flowers to {country}",
+    "countdown": {
+      "tomorrow": "Order within {duration} for delivery tomorrow"
+    },
     "legend": "When should it arrive?",
     "picker": {
       "live": "Zamów do {time} ({city}), według czasu odbiorcy, nie Twojego",

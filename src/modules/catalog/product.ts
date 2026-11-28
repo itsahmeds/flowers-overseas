@@ -75,6 +75,7 @@ import {
   corridorStates,
   deliveryReasonKeys,
   deliveryWindow,
+  nextDeliverySlots,
   pickerStates,
 } from "@/modules/geo";
 import {
@@ -94,6 +95,7 @@ import {
   pageIndexability,
 } from "@/modules/seo";
 import {
+  DeliverySlotsViewSchema,
   type MediaManifest,
   type PriceEquivalentsView,
   PriceEquivalentsViewSchema,
@@ -746,6 +748,12 @@ export const ProductViewSchema = z
       .strict(),
     addons: z.array(AddonLineSchema).readonly(),
     delivery: ProductDeliverySchema,
+    /**
+     * The delivery countdown's facts beside the price block (spec 004 §14 A-founder-2026-10-24a
+     * item 10, AC-109; TASK-393): `nextDeliverySlots()` of `delivery`'s window, `null` unless it
+     * is `live`. Written as `data-fo-slots`; the line is judged in the browser.
+     */
+    slots: DeliverySlotsViewSchema.nullable(),
     totals: DateTotalsSchema,
     breadcrumb: z.array(ListingCrumbSchema).min(1).readonly(),
     related: z
@@ -1811,6 +1819,7 @@ export async function productView(
     },
     addons: await addonLines(locale, iso2, now),
     delivery: deliveryOf(window),
+    slots: nextDeliverySlots(window),
     totals: totalsOf(grid, window),
     breadcrumb: await breadcrumbFor(
       locale,
