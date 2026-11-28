@@ -216,7 +216,7 @@ const REGISTRY = [
     key: "payments.stripe",
     scopeKinds: ["global"],
     description:
-      "Stripe takes payments (spec 013; ADR-0005). Off returns new checkouts to demo while orders already paid keep moving, and removes \"Secure payment\" from every home and product page. Admin only; type the key to confirm.",
+      'Stripe takes payments (spec 013; ADR-0005). Off returns new checkouts to demo while orders already paid keep moving, and removes "Secure payment" from every home and product page. Admin only; type the key to confirm.',
     risk: "high",
     // Spec 004 §14 A-founder-2026-10-24a item 11 (AC-116 (c); TASK-394): the trust points show
     // "Secure payment" only while this is on in live mode, so a toggle purges every page with them.
