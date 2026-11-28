@@ -25,6 +25,11 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 ## Carry-forwards
 
 - **Deferred island budget, shared:** TASK-384 (hover, selector label), TASK-385 (history replace), TASK-391 (fill, URL rule) and TASK-393 (countdown) together add at most 2,560 B Brotli to the existing deferred set, no new island on any route (spec 004 item "Rendering"). Print this PR's share and the running total; if it will not fit, drop the hover first (Q-24g), then stop and report.
+- **TASK-384's own (2026-11-28):**
+  - **Clean-env build and `budget:client-js` not run:** the build stopped at prerender with `ENOSPC` (the Mac's disk had 126 MiB free). So the deferred island's share (the hover module plus the label line, about 0.4 KB of minified source in the `motions` chunk) is not measured against the 2,560 B shared budget. Owed: the build and the budget run once there is disk space.
+  - **e2e owed (T-94, T-99, T-107):** the browser halves (the 303 landing page and prices from the four page types, the basket's X line kept beside a new Y line, the label's layout shift with JavaScript on, pointer and keyboard timings, occlusion and axe with a panel open) are not written; the unit halves are (`tests/unit/header-selector.test.tsx`, `tests/unit/mega-hover.test.ts`, `tests/unit/remembered-country.test.ts`). AC-88's basket clause holds by construction: the selector posts to the choice route, which sets only `fo_dest` and never reads or writes `fo_basket`.
+  - **Main red, not this task's:** `tests/unit/header-slot.test.tsx` "mirrors every route" fails on main since TASK-373 (PR 547) added `-reviews` with no `@header` page.
+  - The search page's header asks with the empty `next` (a change of country there lands on the shop root); AC-88 names only the four page types.
 - **From `/plan-tasks` (orchestrator, 2026-10-24), keyless strings:** the boards mark several strings `[slot]` with no message key. Do not invent a key or text: list each one this PR needs, with a proposed key and text, in the PR and here as an escalation for the founder's copy batch.
 
 ## Escalations
@@ -40,10 +45,11 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-11-28: started on `task/TASK-384-sending-to-selector`; TASK-383's row set `done` (PR 422 merged 11-02). Next: the selector model in the catalogue, the `SendingToSelector` in the header and the Menu, then the hover and dismissal in the motion module.
+- 2026-11-28: selector built (catalogue `routeChooserNext`/`headerSelectorModel`, `SendingToSelector` in the masthead and the Menu, `CountryPicker` `selector` skin, `nav.sendingTo*` keys, the prices document's `sendingTo` label); hover and dismissal in `mega-hover.ts` via the motion module; unit tests green. Clean-env build blocked: the disk is full (ENOSPC, 126 MiB free); `.next` removed, slot released.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 562. The "Sending to" selector in the masthead from `md` (232 px, the 64 px row's free column, before account and basket) and as the phone Menu's line after search: a native `<details name="fo-mega">` whose summary reads `nav.sendingTo` with the URL's country in context and `nav.sendingToChoose` elsewhere (server HTML, never the cookie), its panel the chooser's form (`CountryPicker` `selector` skin) posting to the choice route of the route's own `next` (`routeChooserNext`: product, category, occasion, else the shop root), the URL's country pressed and, on a product page, `from` carried for TASK-392's not-available page. After paint the motion module writes the remembered country's `nav.sendingTo` (new `sendingTo` field of the prices document) into the fixed-size summary. `mega-hover.ts` adds hover intent (150 ms, mouse only, 300 ms close grace, a click on a hover-opened summary keeps it), and Esc with focus back on the summary, focus leaving and a click outside for every panel of the group. No new island; the hub picker now reuses `chooserPicker()`. Tests (unit): `header-selector.test.tsx` 12, `mega-hover.test.ts` 10, `remembered-country.test.ts` +1 and the route's `sendingTo`, `ui-mega-menu-bytes.test.tsx` now counts the selector (within 6,144 B on all four banners), `ui-icons.test.tsx` traces the pin to the chrome board. Two new English keys, `reviewed: false`, queued; `record-approval-384.py --check` passes (en-gb share 0.26 % to 0.52 %, before the record). Not run: the clean-env build and `budget:client-js` (disk full, see carry-forwards); e2e owed.
