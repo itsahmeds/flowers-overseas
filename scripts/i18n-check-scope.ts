@@ -69,10 +69,13 @@ const APP_DIRECTORY = "src/app/";
  * render no HTML page at all, so the keys they reach (the basket-reminder unsubscribe route, the
  * internal mail-capture route; TASK-449) never show on an indexable page (TASK-521). A shared file
  * an API route imports is still a root of its own.
+ * And `src/app/feeds/`: the Google Merchant feed's route handler (spec 046, TASK-453) answers XML
+ * with `X-Robots-Tag: noindex` and renders no HTML page, for the same reason.
  */
 export const NON_INDEXABLE_APP_DIRECTORIES: readonly string[] = [
   "src/app/admin/",
   "src/app/api/",
+  "src/app/feeds/",
 ];
 
 const SOURCE_EXTENSIONS = [".ts", ".tsx"];

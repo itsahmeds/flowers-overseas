@@ -51,12 +51,13 @@ import { productRoutePathFor } from "../../src/lib/product-rewrites";
 import {
   CacheEntitySchema,
   cacheTagsFor,
+  eligibleFeedKeys,
   listProductPages,
   listingPages,
   pricesDocuments,
 } from "../../src/modules/catalog";
 import { localePath } from "../../src/modules/i18n";
-import { absoluteUrl } from "../../src/modules/seo";
+import { absoluteUrl, googleFeedPath } from "../../src/modules/seo";
 
 const BASE_URL = "https://flowersoverseas.com";
 const options = { baseUrl: BASE_URL } as const;
@@ -80,7 +81,13 @@ async function destinationPaths(iso2: string): Promise<string[]> {
   const prices = (await pricesDocuments()).filter(
     (document) => document.iso2 === iso2,
   );
-  return [...listings, ...products, ...prices].map((page) => page.path);
+  // And its eligible Google feeds (spec 046 §5.2, TASK-453).
+  const feeds = (await eligibleFeedKeys())
+    .filter((key) => key.startsWith(`${iso2.toLowerCase()}-`))
+    .map((key) => ({ path: googleFeedPath(key) }));
+  return [...listings, ...products, ...prices, ...feeds].map(
+    (page) => page.path,
+  );
 }
 
 describe("urlsForTag — catalog:{iso2} (spec 012 §2.4)", () => {

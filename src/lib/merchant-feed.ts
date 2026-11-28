@@ -5,9 +5,9 @@
  * codes of every non-demo florist. `catalog/merchantFeed.ts` takes them as data, so the route and
  * the admin preview read them once, here, the same way.
  *
- * "Can really pay" is checkout's `live` mode: `checkout.open` on for the country and the demo
- * guard off, plus legal readiness and a registered live payment step, without which a buyer
- * cannot pay either. No other file reads the checkout flags (spec 010 AC-1).
+ * "Can really pay" is checkout's `live` mode: the country's checkout open and the demo guard off
+ * (spec 046 predicate term 3), plus legal readiness and a registered live payment step, without
+ * which a buyer cannot pay either. Only checkout's mode file reads its flags (spec 010 AC-1).
  */
 import { ne } from "drizzle-orm";
 

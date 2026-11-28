@@ -667,7 +667,6 @@ export {
 // The Google Merchant feed (spec 046 §5.2; TASK-453): a projection of the same view and offer
 // node, gated by the sitemap's own verdict. The preview is for admin only.
 export {
-  FEED_IMAGE_MIN_SIDE,
   type GoogleFeedBuild,
   type GoogleFeedFlags,
   type GoogleFeedOptions,

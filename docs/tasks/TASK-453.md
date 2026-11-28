@@ -41,6 +41,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-11-28 19:25: started; plan: `seo/merchant` (schemas, XML), `catalog/merchantFeed.ts`, `src/lib/merchant-feed.ts` (gates reader), route, cache URLs, flag registry. No migration (the flag's seed row goes to TASK-454's migration).
+- 2026-11-28 19:55: implementation pushed (schemas, XML, projection, gates reader, route, cache URLs, flag + admin description key); `tests/unit/merchant-feed.test.ts` 32 green; cache, barrel, flag and i18n-scope tests updated for the new documents. Next: build check, PR body, finish.
 
 ## Result
 

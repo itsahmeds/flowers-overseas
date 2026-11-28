@@ -40,10 +40,12 @@ import {
 } from "../../src/modules/geo";
 import { infoPagePath, listInfoPages } from "../../src/modules/content";
 import { localePath, routableLocaleCodes } from "../../src/modules/i18n";
+import { eligibleFeedKeys } from "../../src/modules/catalog";
 import {
   absoluteUrl,
   corridorSitemapEntries,
   deploymentDescriptor,
+  googleFeedPath,
   staticSitemapEntries,
 } from "../../src/modules/seo";
 
@@ -174,7 +176,7 @@ describe("urlsForTag — hub:{locale} and the rest of the vocabulary", () => {
     },
   );
 
-  it("resolves `sitemap` to the sitemap index and every locale's index and children, and nothing else (spec 012b §5.2, TASK-296)", async () => {
+  it("resolves `sitemap` to the sitemap index, every locale's index and children and every eligible Google feed, and nothing else (spec 012b §5.2, TASK-296; spec 046 §5.4)", async () => {
     const children = [
       "static",
       "corridors",
@@ -190,6 +192,9 @@ describe("urlsForTag — hub:{locale} and the rest of the vocabulary", () => {
           (child) => `${BASE_URL}/sitemaps/${locale}/${child}.xml`,
         ),
       ]),
+      ...(await eligibleFeedKeys()).map(
+        (key) => `${BASE_URL}${googleFeedPath(key)}`,
+      ),
     ]);
   });
 
