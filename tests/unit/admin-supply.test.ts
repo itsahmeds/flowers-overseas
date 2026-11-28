@@ -4,6 +4,9 @@
  * flag filter and counts, the CSV bytes, the query's money-flag field error, and the statement
  * count of the matrix read for 10 and 300 products.
  */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { SUPPLY_CONFIG } from "@/config/finance";
@@ -429,5 +432,31 @@ describe("supplyMatrix statement count (AC-49)", () => {
     await supplyMatrix(many.db, query, true, "2026-11-28");
     expect(ten.calls.length).toBe(6);
     expect(many.calls.length).toBe(ten.calls.length);
+  });
+});
+
+describe("AC-58: modules/admin/supply is imported only by src/app/admin, src/jobs and itself", () => {
+  const ROOT = join(import.meta.dirname, "../..");
+  function walk(dir: string): string[] {
+    return readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : [path];
+    });
+  }
+
+  it("has no other importer", () => {
+    const importers = walk(join(ROOT, "src"))
+      .filter((file) => /\.(ts|tsx)$/u.test(file))
+      .filter((file) =>
+        /modules\/admin\/supply/u.test(readFileSync(file, "utf8")),
+      )
+      .map((file) => relative(ROOT, file))
+      .filter(
+        (file) =>
+          !file.startsWith("src/app/admin/") &&
+          !file.startsWith("src/jobs/") &&
+          !file.startsWith("src/modules/admin/supply/"),
+      );
+    expect(importers).toEqual([]);
   });
 });

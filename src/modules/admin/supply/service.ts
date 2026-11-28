@@ -13,6 +13,8 @@ import { z } from "zod";
 import { SUPPLY_CONFIG } from "@/config/finance";
 import type { DbTransaction } from "@/lib/db";
 
+import type { AdminRunner } from "../users";
+
 import {
   buildMatrix,
   type MappingLine,
@@ -190,33 +192,39 @@ export async function exportSupplyCsv(
   actor: { readonly userId: string; readonly requestId: string },
   query: SupplyExportQuery,
   today: string,
+  run?: AdminRunner,
 ): Promise<SupplyCsvFile | null> {
   const scope = query.partner ?? query.country ?? "";
-  return readSupply(actor, SUPPLY_EXPORT_ACTION, async (db: DbTransaction) => {
-    let lines: MappingLine[];
-    if (query.partner !== undefined) {
-      const [row] = await db.execute(sql`
+  return readSupply(
+    actor,
+    SUPPLY_EXPORT_ACTION,
+    async (db: DbTransaction) => {
+      let lines: MappingLine[];
+      if (query.partner !== undefined) {
+        const [row] = await db.execute(sql`
         SELECT id FROM fulfillment_partner WHERE code = ${query.partner}`);
-      if (row === undefined) return null;
-      const partnerId = PartnerIdRow.parse(row).id;
-      lines = await partnerSupply(db, partnerId, today);
-    } else {
-      const facts = await supplyFacts(
-        db,
-        { kind: "country", iso2: scope, status: [...PRODUCT_STATUSES] },
-        today,
+        if (row === undefined) return null;
+        const partnerId = PartnerIdRow.parse(row).id;
+        lines = await partnerSupply(db, partnerId, today);
+      } else {
+        const facts = await supplyFacts(
+          db,
+          { kind: "country", iso2: scope, status: [...PRODUCT_STATUSES] },
+          today,
+        );
+        lines = mappingLines(facts, optionsFor(true), () => true);
+      }
+      const kept = lines.filter(
+        (line) => query.includeDemo || line.partner.status !== "demo",
       );
-      lines = mappingLines(facts, optionsFor(true), () => true);
-    }
-    const kept = lines.filter(
-      (line) => query.includeDemo || line.partner.status !== "demo",
-    );
-    await db.execute(
-      sql`SELECT public.audit_record_view(${SUPPLY_EXPORT_ENTITY}, ${scope})`,
-    );
-    return {
-      filename: supplyCsvFilename(scope),
-      body: supplyCsv(kept, query.partner === undefined ? scope : undefined),
-    };
-  });
+      await db.execute(
+        sql`SELECT public.audit_record_view(${SUPPLY_EXPORT_ENTITY}, ${scope})`,
+      );
+      return {
+        filename: supplyCsvFilename(scope),
+        body: supplyCsv(kept, query.partner === undefined ? scope : undefined),
+      };
+    },
+    run,
+  );
 }

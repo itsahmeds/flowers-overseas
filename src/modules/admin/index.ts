@@ -212,6 +212,7 @@ export {
 export type {
   ActivationCondition,
   CatalogueActor,
+  CatalogueDeps,
   CatalogueListFilter,
   CatalogueListRow,
   CatalogueRefusal,
