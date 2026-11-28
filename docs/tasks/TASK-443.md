@@ -56,7 +56,13 @@ here.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR #551 (`feat(supply): supply both ways, Products and prices, Made by, /admin/supply (TASK-443)`). It ships the supply module, `mappingMarginRow`, `0048_product_origin` (guarded down, backfill by one non-demo florist), `setProductOrigin` and the `supplier_save` hook, `/admin/supply` with its CSV, the Products and prices tab, the Made by tab, the Supply menu entry, 111 admin texts (`record-approval-443.py --check` passes) and the runbook section.
 
-_Pending._
+Tests added:
+- Unit: `tests/unit/admin-supply.test.ts` (24: reasons, flags at 6500/6501 bp and 12 500/12 501, PLN against EUR, the matrix, filter and counts, the CSV, the money-flag field error, the statement count, the import scan, `mappingMarginRow`) and `tests/unit/admin-supply-page.test.tsx` (5: admin against ops HTML, the field error runs no read, Made by for content shows no money).
+- Unit, extended: rows in `admin-permission-binding` (4 tests), `partners-crm`, `url-pii`, `motion-css`, `catalog-barrel`, `catalogue-cms-permissions` and `admin-scans`.
+- Integration: `tests/integration/supply-030b.test.ts` (9, on PG16). It covers AC-45 figures equal to `mappingMarginRow`; AC-49 with the same statement count, at most 6, for 10 and 300 products; AC-25 history; AC-50 audit row and byte-identical; AC-51 origin rules; AC-43 RLS; AC-57 backfill, round trip and guard.
+
+`db:check` exits 0 (48 migrations, RLS 117/117).
+
+Handed on: AC-56 axe (no admin browser harness yet), and the import half of AC-51 to TASK-320.
