@@ -2,10 +2,15 @@
  * axe over the product page (spec 009 §5.3 "Accessibility", AC-27's served half for the states a
  * build can reach; TASK-126, TASK-127).
  *
- * Zero serious or critical violations, with no exception list, on the `preview` picker (Poland,
- * every launch locale and the RTL pseudo-locale), the `unavailable` picker (Germany) and the
- * no-photo, single-tier page. The `live` state needs a florist no build has; its markup is the
- * same template and is asserted in the unit layer.
+ * Zero serious or critical violations, with no exception list, on the `preview` picker (Poland)
+ * and the `unavailable` picker (Germany), each in every launch locale and the RTL pseudo-locale,
+ * and the no-photo, single-tier page. The `live` state needs a florist no served build has, so it
+ * is audited where it renders over fixed fixtures: the `/dev/components` gallery's live picker
+ * (spec 009 AC-27, T-27; TASK-132), which is the same `DeliveryDatePicker` in the buy column's look.
+ *
+ * T-27's keyboard half (TASK-132): tier, date row ("more dates" is the row's scroll), and the live
+ * picker's submit are reached and operated with the keyboard alone, and the total the buyer's
+ * choice changes is announced from the page's one `aria-live="polite"` region.
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -21,17 +26,28 @@ const AUDITED = [
   "/pl/polska/produkt/amber-hour",
   "/ar-XB/poland/product/amber-hour",
   "/en/germany/product/amber-hour",
+  "/en-gb/germany/product/amber-hour",
+  "/de/deutschland/produkt/amber-hour",
+  "/pl/niemcy/produkt/amber-hour",
+  "/ar-XB/germany/product/amber-hour",
   "/en/poland/product/anthurium",
 ] as const;
 
 async function audit(
   page: import("@playwright/test").Page,
+  include?: string,
 ): Promise<{ id: string; impact: string | null | undefined }[]> {
   // axe reads the page a reader has scrolled, with the entrances played (TASK-194).
   await atRest(page);
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
+  const builder = new AxeBuilder({ page }).withTags([
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+  ]);
+  const results = await (
+    include === undefined ? builder : builder.include(include)
+  ).analyze();
   return results.violations
     .filter((violation) => BLOCKING.has(violation.impact ?? ""))
     .map((violation) => ({ id: violation.id, impact: violation.impact }));
@@ -73,4 +89,69 @@ test("one <h1>, and the tier and date groups are fieldsets with legends", async 
   await expect(
     page.locator('[aria-live="polite"] [data-fo-price-total]'),
   ).toHaveCount(1);
+});
+
+/** The `/dev/components` gallery's live picker: fixed dates, a selectable window, its submit. */
+const LIVE_PICKER = '[data-fo-product-state="pickerLive"]';
+
+test("the live picker has no serious or critical violations", async ({
+  page,
+}) => {
+  const response = await page.goto("/dev/components");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator(LIVE_PICKER)).toHaveCount(1);
+  expect(await audit(page, LIVE_PICKER)).toEqual([]);
+});
+
+test("keyboard only: a tier arrow announces the new total, Tab reaches the date row, which scrolls to more dates", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/poland/product/amber-hour");
+  // Hydrated: the island's first effect marks the card's sample shown (product-island.spec.ts).
+  await expect(page.locator("[data-fo-card-sample]")).toHaveAttribute(
+    "aria-hidden",
+    "false",
+  );
+  const live = page.locator('[aria-live="polite"]').filter({
+    has: page.locator("[data-fo-price-total]"),
+  });
+  await expect(live).toHaveCount(1);
+  const before = await live.textContent();
+
+  const checked = page.locator('[data-fo-pdp-buy] input[name="tier"]:checked');
+  const first = await checked.inputValue();
+  await checked.focus();
+  await page.keyboard.press("ArrowRight");
+  const second = await checked.inputValue();
+  expect(second).not.toBe(first);
+  await expect(checked).toBeFocused();
+  // The polite region carries the new total: the change is announced, not only painted.
+  await expect(live).not.toHaveText(before ?? "");
+
+  // Tab leaves the radio group for the date row. In `preview` every date is closed, so the row
+  // itself is the tab stop, and the arrow keys scroll it to the dates beyond the first screen.
+  await page.keyboard.press("Tab");
+  const row = page.locator("[data-fo-date-grid] [tabindex='0']");
+  await expect(row).toBeFocused();
+  const start = await row.evaluate((element) => element.scrollLeft);
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => row.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(start);
+});
+
+test("keyboard only: the live picker's dates are arrowed and its submit is the next tab stop", async ({
+  page,
+}) => {
+  await page.goto("/dev/components");
+  const picker = page.locator(LIVE_PICKER);
+  const checked = picker.locator('input[type="radio"]:checked');
+  const first = await checked.inputValue();
+  await checked.focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await checked.inputValue()).not.toBe(first);
+  await expect(checked).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(picker.locator('button[type="submit"]')).toBeFocused();
 });
