@@ -856,6 +856,82 @@ describe("T-33 / AC-31: the charge model in the cancellation and terms documents
   });
 });
 
+describe("Spec 021 §8, §12 (TASK-523): fraud prevention and the dispute sentence in the privacy notice", () => {
+  const ART_6 = { en: "GDPR", "en-gb": "UK GDPR" } as const;
+  const PHONE = REGISTERED.contact.phoneDisplay;
+  const HASH =
+    "The code is a keyed hash: it lets us recognise the same details again, but nobody can read the email address, the card or the address back from it.";
+  const RETENTION =
+    "We keep the codes of your email address and card, and the results, for 12 months. We keep the code of the delivery address for 90 days.";
+  const COUNTRY =
+    "The country of your card, your own country and the recipient's country never count against an order on their own.";
+  const ASK = `Call us or message us on WhatsApp at ${PHONE}. A person on our team then looks at the order and can remove your email address or card from the list that stopped it.`;
+  const DISPUTE =
+    "If the payment for your gift is disputed with the bank, we share your name, the delivery address and the delivery photo with our payment provider, Stripe, and through Stripe with the card company (for example Visa or Mastercard) and the bank that issued the card, to show that the gift was delivered.";
+
+  it.each(ENGLISH)(
+    "%s: the section states the hashes, their retention, the logic, both automated paths and how to ask for a person",
+    (locale) => {
+      const legal = view("privacy", locale, WITH_COMPANY);
+      const ids = legal.sections.map((section) => section.id);
+      expect(ids.indexOf("fraud-prevention")).toBe(
+        ids.indexOf("recipients") - 1,
+      );
+      const text = sectionText(legal, "fraud-prevention");
+      const gdpr = ART_6[locale];
+      for (const sentence of [
+        HASH,
+        RETENTION,
+        COUNTRY,
+        ASK,
+        `Legal basis: our legitimate interest in preventing fraud (${gdpr} Art. 6(1)(f)).`,
+        "In two cases our system decides alone, without a person, and it can cancel the order:",
+        "A warning from the bank, or an earlier dispute.",
+        "No decision in time.",
+        "When an order is cancelled, we refund the full amount to the way you paid.",
+        `because a card payment must be made by the cardholder (${gdpr} Art. 22(2)(a)).`,
+        `You can ask for a person to look at any of these decisions, give your point of view and contest the decision (${gdpr} Art. 22(3)).`,
+      ]) {
+        expect(text, sentence).toContain(sentence);
+      }
+      // Plain and neutral: no dash, no florist hand-off, nothing that calls the buyer a suspect.
+      expect(text).not.toMatch(/[–—]|florist|suspic|fraudster/iu);
+    },
+  );
+
+  it.each(ENGLISH)(
+    "%s: the recipients' section names the dispute evidence and the address hash",
+    (locale) => {
+      const text = sectionText(
+        view("privacy", locale, WITH_COMPANY),
+        "recipients",
+      );
+      expect(text).toContain(
+        `${DISPUTE} Legal basis: our legitimate interest in defending a legal claim (${ART_6[locale]} Art. 6(1)(f)).`,
+      );
+      expect(text).toContain(
+        "To check the payment for fraud, we also keep a coded form of your address for 90 days, from which the address cannot be read back.",
+      );
+    },
+  );
+
+  it.each(["de", "pl"] as const)(
+    "%s: the draft carries the section, citing Art. 22 (2)(a) and (3)",
+    (locale) => {
+      const text = sectionText(
+        view("privacy", locale, WITH_COMPANY),
+        "fraud-prevention",
+      );
+      const cites =
+        locale === "de"
+          ? ["Art. 22 Abs. 2 lit. a DSGVO", "Art. 22 Abs. 3 DSGVO"]
+          : ["art. 22 ust. 2 lit. a RODO", "art. 22 ust. 3 RODO"];
+      for (const cite of cites) expect(text, cite).toContain(cite);
+      expect(text).toContain(PHONE);
+    },
+  );
+});
+
 describe("AC-37 (content half): no person's name in any message or content file", () => {
   it("finds no Hameed, Tahoor or Sheikh Ahmad in messages/ or content/", () => {
     for (const locale of LOCALES) {
