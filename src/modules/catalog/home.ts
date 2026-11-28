@@ -48,12 +48,18 @@ import type { LocaleCode } from "@/config/locales";
 import { isPublished, listingLinkId } from "@/config/site-links";
 import { type DatedOccasion, upcomingOccasions } from "@/modules/geo";
 import { formatDate, formatList, listingPath } from "@/modules/i18n";
-import { type HomeCardView, type HomeView, HomeViewSchema } from "@/modules/ui";
+import {
+  type HomeCardView,
+  type HomeView,
+  HomeViewSchema,
+  type MediaManifest,
+} from "@/modules/ui";
 
 import { chooserPath } from "./chooser";
 import { chooserPageView } from "./chooser-choice";
 import { countryDisplayName } from "./country-order";
 import { listingExists, photoFor } from "./listing";
+import { catalogPhotos } from "./photos";
 import { catalogProviders } from "./providers";
 import { copyRow } from "./copy";
 import {
@@ -183,10 +189,11 @@ function printedDate(date: string, locale: LocaleCode): string {
 function cardOf(
   product: HomeProduct,
   locale: LocaleCode,
+  photos: MediaManifest,
 ): HomeCardView | undefined {
   // A product with no slug in this locale has no page to choose a country for: it is not drawn.
   if (slugFor("product", product.sku, locale) === undefined) return undefined;
-  const { photo, provenance } = photoFor(product.sku, locale);
+  const { photo, provenance } = photoFor(product.sku, locale, photos);
   return {
     productId: product.sku,
     name: copyRow("product", product.sku, locale)?.name ?? product.name,
@@ -264,10 +271,11 @@ export async function homeView(
   );
   const core: HomeProduct[] = [];
   const cards = new Map<string, HomeCardView>();
+  const photos = await catalogPhotos();
   for (const entry of range) {
     const product = bySku.get(entry.sku);
     if (product === undefined) continue;
-    const card = cardOf(product, locale);
+    const card = cardOf(product, locale, photos);
     if (card === undefined) continue;
     core.push(product);
     cards.set(product.sku, card);

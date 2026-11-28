@@ -17,6 +17,7 @@ import type { CatalogProviders } from "../providers";
 
 import { createDbCatalogueProvider } from "./catalogue";
 import { createDbFxRateProvider } from "./fx";
+import { createDbMediaProvider } from "./media";
 import { createDbPriceProvider } from "./price";
 import { type CatalogDbOptions, DEFAULT_CATALOG_DB_OPTIONS } from "./read";
 import { createDbSaleabilityProvider } from "./saleable";
@@ -47,3 +48,8 @@ export const dbSaleabilityProvider = createDbSaleabilityProvider(
   DEFAULT_CATALOG_DB_OPTIONS,
 );
 export { createDbSaleabilityProvider } from "./saleable";
+/** The seed photos with the approved uploads (spec 012b §2.7; TASK-524). */
+export const dbMediaProvider = createDbMediaProvider(
+  DEFAULT_CATALOG_DB_OPTIONS,
+);
+export { createDbMediaProvider } from "./media";

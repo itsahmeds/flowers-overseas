@@ -88,6 +88,7 @@ import {
   pageIndexability,
 } from "@/modules/seo";
 import {
+  type MediaManifest,
   type PriceEquivalentsView,
   PriceEquivalentsViewSchema,
   ProductCardViewSchema,
@@ -98,6 +99,7 @@ import {
 } from "@/modules/ui";
 
 import { copyRow } from "./copy";
+import { catalogPhotos } from "./photos";
 import {
   photoFor,
   ListingCrumbSchema,
@@ -1278,15 +1280,20 @@ async function addonLines(
 }
 
 /**
- * The gallery: every approved asset of the product with alt text **in this locale**, hero first
- * (spec 006 §2.5's manifest order), or the placeholder. An asset with no alt here is skipped
- * rather than shown with borrowed alt (006 AC-18) — the rule `productCardView()` applies.
+ * The gallery: every approved asset of the product in this render's photographs
+ * (`catalogPhotos()`) with alt text **in this locale**, hero first (spec 006 §2.5's manifest
+ * order), or the placeholder. An asset with no alt here is skipped rather than shown with borrowed
+ * alt (006 AC-18) — the rule `productCardView()` applies.
  */
-function galleryFor(sku: string, locale: LocaleCode): ProductGallery {
+function galleryFor(
+  sku: string,
+  locale: LocaleCode,
+  photos: MediaManifest,
+): ProductGallery {
   const images: { assetId: string; alt: string }[] = [];
-  for (const asset of assetsForProduct(sku)) {
-    const alt = altFor(asset.id, locale);
-    if (alt === undefined || !isDisplayable(asset.id, locale)) continue;
+  for (const asset of assetsForProduct(sku, photos)) {
+    const alt = altFor(asset.id, locale, photos);
+    if (alt === undefined || !isDisplayable(asset.id, locale, photos)) continue;
     images.push({ assetId: asset.id, alt });
   }
   const [hero, ...rest] = images;
@@ -1386,10 +1393,11 @@ async function relatedFor(
   );
   // Photographed products first (spec 043 §5.3 F, AC-13; TASK-290), before the six are picked, so
   // the row fills with photographs while there are any; each group keeps spec 005's order.
+  const photos = await catalogPhotos();
   const photographedFirst = photoFirst(
     ordered.map((product) => ({
       product,
-      photo: photoFor(product.sku, locale).photo,
+      photo: photoFor(product.sku, locale, photos).photo,
     })),
   ).map(({ product }) => product);
   const picked: Product[] = [];
@@ -1664,7 +1672,7 @@ export async function productView(
     ...(copy === undefined || copy.descriptionMd.trim() === ""
       ? {}
       : { description: { text: copy.descriptionMd, reviewed: copy.reviewed } }),
-    gallery: galleryFor(sku, locale),
+    gallery: galleryFor(sku, locale, await catalogPhotos()),
     tiers: tiers.map((tier) => {
       const undated = grid.base.get(tier.tierKey);
       if (undated === undefined)

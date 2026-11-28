@@ -45,6 +45,8 @@ import { PRODUCT_TIERS } from "@/config/catalogue/tiers.data";
 import { COUNTRIES } from "@/config/countries";
 import { CURRENCIES } from "@/config/currencies";
 
+import { getMediaManifest } from "@/modules/ui";
+
 import { deepFrozenCopy } from "../frozen";
 import { currencyFlagKey } from "../schemas";
 
@@ -60,6 +62,7 @@ import type {
   FlagProvider,
   FxRateProvider,
   FxRateRecord,
+  MediaProvider,
   OccasionRecord,
   PriceProvider,
   ProductRecord,
@@ -215,4 +218,12 @@ export const PHASE_0_FLAGS: readonly FeatureFlagRecord[] = deepFrozenCopy(
 export const staticFlagProvider: FlagProvider = {
   flags: (): Promise<readonly FeatureFlagRecord[]> =>
     Promise.resolve(PHASE_0_FLAGS),
+};
+
+/**
+ * The seed media manifest (`seed/data/media.json`, spec 006 §2.5): the manifest in force, which is
+ * the committed one unless a test or `/dev/components` installed a fixture (TASK-524).
+ */
+export const staticMediaProvider: MediaProvider = {
+  photos: () => Promise.resolve(getMediaManifest()),
 };

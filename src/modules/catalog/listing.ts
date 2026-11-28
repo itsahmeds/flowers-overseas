@@ -125,6 +125,7 @@ import {
   type CategoryTileView,
   type ChipLinkView,
   type HubCardView,
+  type MediaManifest,
   type ProductCardView,
   CategoryTileViewSchema,
   ChipLinkViewSchema,
@@ -139,6 +140,7 @@ import {
 import { copyRow, copyRows } from "./copy";
 import { orderedCountryCodes } from "./country-order";
 import { ourOrder } from "./our-order";
+import { catalogPhotos } from "./photos";
 import { type PriceBands, bandOf, priceBands } from "./price-bands";
 import { priceEquivalents } from "./pricing/equivalents";
 import { fromPriceProjection, priceProjection } from "./pricing/project";
@@ -1360,25 +1362,27 @@ export async function listingDatedSources(
 /* -------------------------------------------------------------------------- */
 
 /**
- * What a card needs about the photograph it will show (spec 006 §2.5's manifest, never a guess).
+ * What a card needs about the photograph it will show, from this render's photographs
+ * (`catalogPhotos()`: spec 006 §2.5's manifest with spec 012b's approved uploads, never a guess).
  * Exported to the module (not the barrel) so the product page's related row partitions by the
  * same answer the card renders from (spec 043 AC-13; TASK-290).
  */
 export function photoFor(
   sku: string,
   locale: LocaleCode,
+  photos: MediaManifest,
 ): {
   photo: ProductCardView["photo"];
   provenance: ProductCardView["provenance"];
 } {
-  const assets = assetsForProduct(sku);
+  const assets = assetsForProduct(sku, photos);
   const provenance = ((): ProductCardView["provenance"] => {
     const source = assets[0]?.source;
     return source === "photo" || source === "partner" ? source : "ai";
   })();
   for (const asset of assets) {
-    const alt = altFor(asset.id, locale);
-    if (alt === undefined || !isDisplayable(asset.id, locale)) continue;
+    const alt = altFor(asset.id, locale, photos);
+    if (alt === undefined || !isDisplayable(asset.id, locale, photos)) continue;
     return {
       photo: { kind: "asset", assetId: asset.id, alt, slot: CARD_MEDIA_SLOT },
       provenance,
@@ -1424,7 +1428,11 @@ export async function productCardView(
     now,
   });
   const equivalents = await priceEquivalents(projection, now, { locale });
-  const { photo, provenance } = photoFor(product.sku, locale);
+  const { photo, provenance } = photoFor(
+    product.sku,
+    locale,
+    await catalogPhotos(),
+  );
   const slug = slugFor("product", product.sku, locale);
   const href =
     options.productLinks === true && slug !== undefined
@@ -1453,7 +1461,11 @@ export async function hubCardView(
   product: Product,
   locale: LocaleCode,
 ): Promise<HubCardView> {
-  const { photo, provenance } = photoFor(product.sku, locale);
+  const { photo, provenance } = photoFor(
+    product.sku,
+    locale,
+    await catalogPhotos(),
+  );
   return HubCardViewSchema.parse({
     productId: product.sku,
     name: copyRow("product", product.sku, locale)?.name ?? product.name,
@@ -1484,10 +1496,11 @@ async function hubCoreProducts(
       : [product];
   });
   // "Our order" (spec 045 §2.5; spec 043 AC-13): an approved photograph first, then the rank.
+  const photos = await catalogPhotos();
   return photoFirst(
     core.map((product) => ({
       product,
-      photo: photoFor(product.sku, locale).photo,
+      photo: photoFor(product.sku, locale, photos).photo,
     })),
   ).map(({ product }) => product);
 }
@@ -1626,7 +1639,11 @@ async function chooserCardView(
   // Imported when called: `chooser.ts` reads `product.ts`, which reads this module, so a static
   // import would close a cycle at load time.
   const { chooserPath } = await import("./chooser");
-  const { photo, provenance } = photoFor(product.sku, locale);
+  const { photo, provenance } = photoFor(
+    product.sku,
+    locale,
+    await catalogPhotos(),
+  );
   return HubCardViewSchema.parse({
     productId: product.sku,
     name: copyRow("product", product.sku, locale)?.name ?? product.name,
@@ -1774,11 +1791,12 @@ async function inOurOrder(
     curated.map((product, index) => [product.sku, index]),
   );
   const bands = await rankBandsFor(iso2);
+  const photos = await catalogPhotos();
   return ourOrder(
     products.map((product) => ({
       product,
       sku: product.sku,
-      hasPhoto: photoFor(product.sku, locale).photo.kind === "asset",
+      hasPhoto: photoFor(product.sku, locale, photos).photo.kind === "asset",
       marginBand: bands.get(product.sku) ?? 0,
       curationIndex: curation.get(product.sku) ?? curated.length,
     })),

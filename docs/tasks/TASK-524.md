@@ -24,7 +24,7 @@ _None recorded._
 
 ## Progress
 
-_Not started._
+- 2026-11-28 implementer: branch `task/TASK-524-public-photos` from main `6e6bd5d59`; row `in_progress`. Media provider seam (`mediaProviderFor()`, static and `db/media.ts`), `catalogPhotos()` threaded through `photoFor()`/`galleryFor()`, schema `image` from the gallery. No migration. Next: derive-job invalidation, tests.
 
 ## Result
 
