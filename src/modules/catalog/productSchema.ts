@@ -28,7 +28,7 @@
  * refuse one, so a name that carried one would fail the build rather than ship.
  */
 import { moneyDecimalString } from "@/modules/i18n";
-import { resolveMedia } from "@/modules/ui";
+import { type ResolvedMedia, resolveMedia } from "@/modules/ui";
 import {
   type BreadcrumbLabel,
   type CanonicalOptions,
@@ -52,13 +52,16 @@ export function productOfferGateOpen(view: ProductView): boolean {
   );
 }
 
+/** One photograph the gallery renders, as `resolveMedia()` resolved it. */
+export type GalleryImage = Extract<ResolvedMedia, { kind: "image" }>;
+
 /**
- * The `src` of each photograph `Gallery` renders for `view` (spec 012b §2.7; TASK-524): the same
+ * Each photograph `Gallery` renders for `view`, hero first (spec 012b §2.7; TASK-524): the same
  * lookup with the same arguments (`resolveMedia()`, the hero in the `hero` box, the product's name
  * to refuse an alt that repeats it), so a photograph the gallery degrades to the placeholder is
- * not in the structured data either.
+ * not in the structured data, nor in the Merchant feed (spec 046 AC-14), either.
  */
-export function galleryImageSources(view: ProductView): readonly string[] {
+export function galleryImages(view: ProductView): readonly GalleryImage[] {
   if (view.gallery.kind === "placeholder") return [];
   return [view.gallery.hero, ...view.gallery.thumbs].flatMap((image, index) => {
     const resolved = resolveMedia({
@@ -67,8 +70,13 @@ export function galleryImageSources(view: ProductView): readonly string[] {
       productName: view.product.name,
       ...(index === 0 ? { slot: "hero" as const } : {}),
     });
-    return resolved.kind === "image" ? [resolved.fallbackSrc] : [];
+    return resolved.kind === "image" ? [resolved] : [];
   });
+}
+
+/** The `src` of each photograph `galleryImages()` resolves: the JSON-LD `image` list. */
+export function galleryImageSources(view: ProductView): readonly string[] {
+  return galleryImages(view).map((image) => image.fallbackSrc);
 }
 
 /**
