@@ -838,7 +838,7 @@ export default async function CountryPage({
             </>
           }
           aside={
-            <>
+            <div className="grid gap-[16px]">
               {card}
               <OrderNumberCard
                 title={adminT("admin.countries.order.title")}
@@ -871,7 +871,7 @@ export default async function CountryPage({
                     : adminT(`admin.countries.order.refused.${query.order}`)
                 }
               />
-            </>
+            </div>
           }
         />
       </div>

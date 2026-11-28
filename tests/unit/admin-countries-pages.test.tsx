@@ -301,6 +301,64 @@ describe("the list", () => {
   });
 });
 
+describe("Core range in {country} and the order card (spec 004 AC-113; TASK-396)", () => {
+  const core = (florists: readonly number[]) => ({
+    verdict: florists.some((count) => count === 0)
+      ? ("fail" as const)
+      : florists.some((count) => count < 2)
+        ? ("warn" as const)
+        : ("pass" as const),
+    products: florists.map((count, index) => ({
+      sku: `FO-BQ-00${String(index + 1)}`,
+      name: `Bouquet ${String(index + 1)}`,
+      florists: count,
+    })),
+  });
+
+  it("lists each core product's count, fails with a 0, and says the typed code goes past it", async () => {
+    data.detail = detail({
+      preflight: { ...preflight([]), coreRange: core([1, 0, 0]) },
+    });
+    const html = await render();
+    expect(html).toContain("Core range in Poland");
+    expect(html).toContain("Bouquet 1 1, Bouquet 2 0 and Bouquet 3 0");
+    expect(html).toContain("Fails");
+    expect(html).toContain("2 core products have no florist here");
+    expect(html).toContain(
+      "You can still go live by typing the country code; the override is recorded in the audit log.",
+    );
+    // The flip stays offered: a failing core range is not a reason.
+    expect(controlNames(html)).toEqual(["confirmCode", "from", "iso2", "to"]);
+  });
+
+  it("warns with a 1 and passes at 2, without the override note", async () => {
+    data.detail = detail({
+      preflight: { ...preflight([]), coreRange: core([1, 2]) },
+    });
+    const warned = await render();
+    expect(warned).toContain("1 core product has fewer than 2 florists here.");
+    expect(warned).not.toContain("typing the country code");
+    data.detail = detail({
+      preflight: { ...preflight([]), coreRange: core([2, 3]) },
+    });
+    expect(await render()).toContain(
+      "Every core product has at least 2 florists here.",
+    );
+  });
+
+  it("offers the sort weight to catalogue.edit, and shows it as text to ops", async () => {
+    data.detail = detail({ sortWeight: 4 });
+    const admin = await render();
+    expect(admin).toMatch(
+      /name="sortWeight"[^>]*value="4"|value="4"[^>]*name="sortWeight"/u,
+    );
+    data.roles = ["ops"];
+    const ops = await render();
+    expect(ops).not.toContain('name="sortWeight"');
+    expect(ops).toContain("Sort weight 4");
+  });
+});
+
 describe("the actions answer 403 to ops before any command", () => {
   const FORBIDDEN = "NEXT_HTTP_ERROR_FALLBACK;403";
 

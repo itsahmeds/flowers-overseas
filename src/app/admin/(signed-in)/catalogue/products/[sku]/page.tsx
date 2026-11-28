@@ -1380,14 +1380,14 @@ export default async function ProductEditorPage({
         <AdminRecordColumns
           main={main}
           aside={
-            <>
+            <div className="grid gap-[16px]">
               <StatusCard view={view} mayEdit={mayEdit} />
               <CoreRankCard
                 view={view}
                 mayEdit={mayEdit}
                 outcome={CoreOutcomeSchema.parse(raw)}
               />
-            </>
+            </div>
           }
         />
       </div>
