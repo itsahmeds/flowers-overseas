@@ -15,15 +15,17 @@ import {
   type ProductViewOptions,
   productAlternatePaths,
   productChooserHref,
+  productHreflang,
   productJsonLd,
   productView,
   resolveLocalePath,
 } from "@/modules/catalog";
 import { infoPageExists, infoPagePath } from "@/modules/content";
 import { checkoutEntryFor } from "@/modules/geo";
-import { LanguageAlternates } from "@/modules/i18n";
+import { type HreflangAlternate, LanguageAlternates } from "@/modules/i18n";
 import {
   type BreadcrumbLabel,
+  type DeploymentDescriptor,
   JsonLd,
   canonicalFor,
   deploymentDescriptor,
@@ -115,13 +117,18 @@ async function productViewFor(
   return view;
 }
 
-/** The product page's `<head>`: its title, the demo description, the view's robots, the bare canonical. */
+/**
+ * The product page's `<head>`: its title, the demo description, the view's robots, the bare
+ * canonical (one, self-referencing, never cross-locale: `canonicalFor()` throws on another
+ * locale's path) and the bare URL's hreflang cluster (spec 009 AC-17).
+ */
 export async function productRouteMetadata(
   match: ProductMatch,
   request: ProductRequest,
 ): Promise<Metadata> {
   const deployment = deploymentDescriptor(process.env);
   const view = await productViewFor(match, request, deployment);
+  const alternates = await productHeadHreflang(match, request, deployment);
   const t = await getTranslations({ locale: match.locale });
   const label = t as unknown as (
     key: string,
@@ -149,7 +156,24 @@ export async function productRouteMetadata(
     canonical: canonicalFor(match.locale, view.path, {
       baseUrl: deployment.siteUrl,
     }),
+    ...(alternates.length === 0 ? {} : { alternates }),
   });
+}
+
+/**
+ * The bare URL's hreflang cluster, the set its sitemap row prints (spec 009 AC-17). A
+ * parameterised URL is in no sitemap and canonicalises to the bare one, so it announces none.
+ */
+async function productHeadHreflang(
+  match: ProductMatch,
+  request: ProductRequest,
+  deployment: DeploymentDescriptor,
+): Promise<readonly HreflangAlternate[]> {
+  if (request.parameterised) return [];
+  return productHreflang(
+    { locale: match.locale, countryIso: match.iso2, sku: match.sku },
+    deployment,
+  );
 }
 
 /**
