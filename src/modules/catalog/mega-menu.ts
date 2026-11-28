@@ -51,7 +51,7 @@ import {
   isCountryIso2,
 } from "@/config/countries";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
-import { isPublished } from "@/config/site-links";
+import { PRODUCT_LINK_ID, isPublished } from "@/config/site-links";
 import { QUERY_KEY } from "@/config/url-keys";
 import { listCorridorPages, upcomingOccasions } from "@/modules/geo";
 import { localePath } from "@/modules/i18n";
@@ -212,7 +212,10 @@ export const committedMegaMenuData: MegaMenuData = {
     (await catalogProviders().catalogue.addons()).map((addon) => addon.nameKey),
   countryLessCard: (product, locale) => hubCardView(product, locale),
   countryCard: (product, locale, iso2, now) =>
-    productCardView(product, locale, iso2, { productLinks: true, now }),
+    productCardView(product, locale, iso2, {
+      productLinks: isPublished(PRODUCT_LINK_ID),
+      now,
+    }),
 };
 
 /** Options for one build of the model. */
