@@ -441,6 +441,14 @@ export const JOB_HANDLERS: JobHandlers = {
       );
       return;
     }
+    if (outcome.status === "derived" && outcome.inserted > 0) {
+      // Spec 012b §5.4 (TASK-524): the products showing the photo re-render with its variants.
+      const { derivedPhotoTags } = await import("../modules/admin/media");
+      const tags = await withSystemContext("media.derive_variants", (db) =>
+        derivedPhotoTags(db, payload.assetId),
+      );
+      if (tags.length > 0) await invalidate(tags);
+    }
     logger.info(
       {
         job: "media.derive_variants",

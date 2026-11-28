@@ -38,6 +38,7 @@ import { listingItemListEntries } from "../../src/modules/catalog/listingSchema.
 import { catalogProviders } from "../../src/modules/catalog/providers.ts";
 import { listProducts } from "../../src/modules/catalog/read.ts";
 import { slugFor } from "../../src/modules/catalog/slugs.ts";
+import { getMediaManifest } from "../../src/modules/ui/media/manifest.ts";
 import { CategoryHubPage } from "../../src/modules/catalog/ui/CategoryHubPage.tsx";
 import { OccasionHubPage } from "../../src/modules/catalog/ui/OccasionHubPage.tsx";
 import { committedMegaMenuData } from "../../src/modules/catalog/mega-menu.ts";
@@ -170,7 +171,7 @@ const RULE_THREE = HUBS.filter((h) => h.core.length > 0 && h.core.length < 6);
 /** "Our order" for a country-less grid: photographed first, then the core rank. */
 function hubOrder(skus: readonly string[], locale: Locale): string[] {
   const photographed = skus.filter(
-    (sku) => photoFor(sku, locale).photo.kind === "asset",
+    (sku) => photoFor(sku, locale, getMediaManifest()).photo.kind === "asset",
   );
   return [...photographed, ...skus.filter((s) => !photographed.includes(s))];
 }

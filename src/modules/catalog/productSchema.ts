@@ -28,6 +28,7 @@
  * refuse one, so a name that carried one would fail the build rather than ship.
  */
 import { moneyDecimalString } from "@/modules/i18n";
+import { resolveMedia } from "@/modules/ui";
 import {
   type BreadcrumbLabel,
   type CanonicalOptions,
@@ -49,6 +50,25 @@ export function productOfferGateOpen(view: ProductView): boolean {
     view.country.state === "live" &&
     view.delivery.state === "live"
   );
+}
+
+/**
+ * The `src` of each photograph `Gallery` renders for `view` (spec 012b §2.7; TASK-524): the same
+ * lookup with the same arguments (`resolveMedia()`, the hero in the `hero` box, the product's name
+ * to refuse an alt that repeats it), so a photograph the gallery degrades to the placeholder is
+ * not in the structured data either.
+ */
+export function galleryImageSources(view: ProductView): readonly string[] {
+  if (view.gallery.kind === "placeholder") return [];
+  return [view.gallery.hero, ...view.gallery.thumbs].flatMap((image, index) => {
+    const resolved = resolveMedia({
+      assetId: image.assetId,
+      locale: view.locale,
+      productName: view.product.name,
+      ...(index === 0 ? { slot: "hero" as const } : {}),
+    });
+    return resolved.kind === "image" ? [resolved.fallbackSrc] : [];
+  });
 }
 
 /**
@@ -81,6 +101,7 @@ export function productOfferNode(
       name: view.product.name,
       sku: view.product.sku,
       path: view.path,
+      images: galleryImageSources(view),
       offer: {
         price: offer.price,
         priceCurrency: offer.priceCurrency,

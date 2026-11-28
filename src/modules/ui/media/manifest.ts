@@ -121,20 +121,30 @@ export const committedMediaManifest: MediaManifest = {
   ),
 };
 
-let manifest: MediaManifest = committedMediaManifest;
+/**
+ * The slot the manifest in force lives in, on `globalThis` so that every bundle of one server
+ * process (Next compiles `instrumentation.ts`, route handlers and pages separately) reads the one
+ * manifest the catalogue installed (spec 012b §2.7; TASK-524), as the country registry does.
+ */
+const MANIFEST_SLOT = Symbol.for("flowers-overseas.media-manifest");
+
+type ManifestHolder = { [MANIFEST_SLOT]?: MediaManifest };
 
 /** The manifest in force. Read at call time, never captured at import time. */
 export function getMediaManifest(): MediaManifest {
-  return manifest;
+  return (
+    (globalThis as ManifestHolder)[MANIFEST_SLOT] ?? committedMediaManifest
+  );
 }
 
 /**
- * Install a manifest (a fixture in a test; spec 006 §2.6's R2 manifest later). Returns the
- * previous one so a caller can restore it without knowing what it replaced.
+ * Install a manifest: a fixture in a test, or the catalogue's photos with the approved uploads
+ * (`catalogPhotos()` in `src/modules/catalog/photos.ts`). Returns the previous one so a caller
+ * can restore it without knowing what it replaced.
  */
 export function setMediaManifest(next: MediaManifest): MediaManifest {
-  const previous = manifest;
-  manifest = next;
+  const previous = getMediaManifest();
+  (globalThis as ManifestHolder)[MANIFEST_SLOT] = next;
   return previous;
 }
 

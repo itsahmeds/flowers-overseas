@@ -47,6 +47,10 @@
         "name": "Amber Hour",
         "sku": "FO-BQ-001",
         "url": "https://flowersoverseas.com/en/poland/product/amber-hour",
+        "image": [
+          "https://media.flowersoverseas.com/media/fo-bq-001-hero/828.webp",
+          "https://media.flowersoverseas.com/media/fo-bq-001-detail/384.webp"
+        ],
         "offers": {
           "@type": "Offer",
           "price": "56.90",

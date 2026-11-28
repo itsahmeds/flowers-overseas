@@ -34,12 +34,14 @@ import type {
 } from "@/config/catalogue/schemas";
 
 import { buildDatabaseConfigured } from "@/lib/build-login";
+import type { MediaManifest } from "@/modules/ui";
 import { appEnvironment } from "@/lib/env.schema";
 
 import { type CmsSource, cmsSourceFor } from "@/config/countries";
 
 import {
   dbCatalogueProvider,
+  dbMediaProvider,
   dbPriceProvider,
   dbSaleabilityProvider,
 } from "./db";
@@ -47,6 +49,7 @@ import {
   staticCatalogueProvider,
   staticFlagProvider,
   staticFxRateProvider,
+  staticMediaProvider,
   staticPriceProvider,
 } from "./static";
 
@@ -150,6 +153,14 @@ export interface SaleabilityProvider {
   saleableOffers(): Promise<readonly SaleableOfferRecord[]>;
 }
 
+/**
+ * The shop's photographs as spec 006's media manifest (spec 012b §2.2, §2.7; TASK-524): the seed
+ * media file, joined with the approved uploads where the deployment reads the database.
+ */
+export interface MediaProvider {
+  photos(): Promise<MediaManifest>;
+}
+
 /** The provider set the module resolves everything from. */
 export interface CatalogProviders {
   readonly catalogue: CatalogueProvider;
@@ -229,6 +240,25 @@ export function saleabilityFor(
   ) && catalogSourceFor(environment, databaseConfigured) === "database"
     ? dbSaleabilityProvider
     : undefined;
+}
+
+/**
+ * The media provider for `environment` (spec 012b §2.7; TASK-524): the approved uploads joined to
+ * the seed media file wherever `catalogSourceFor()` names the database, the seed media file
+ * alone everywhere else, so a build with no database login renders exactly the committed photos.
+ */
+export function mediaProviderFor(
+  environment: string,
+  databaseConfigured: boolean = buildDatabaseConfigured(),
+): MediaProvider {
+  return catalogSourceFor(environment, databaseConfigured) === "database"
+    ? dbMediaProvider
+    : staticMediaProvider;
+}
+
+/** The composition root's media provider (`mediaProviderFor()` of this environment). */
+export function mediaProvider(): MediaProvider {
+  return mediaProviderFor(appEnvironment(process.env));
 }
 
 /** A saleability term put in place by `withSaleability()`, for the length of its body only. */

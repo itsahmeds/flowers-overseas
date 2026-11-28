@@ -21,6 +21,7 @@
  */
 import type { CountryIso2 } from "@/config/countries";
 import type { LocaleCode } from "@/config/locales";
+import { getMediaManifest } from "@/modules/ui";
 
 import { copyRow } from "./copy";
 import { photoFor } from "./listing";
@@ -49,7 +50,7 @@ export function entityCopy(
 
 /** True when the product's card renders an approved photograph in `locale` (spec 043 §2 F). */
 export function hasCardPhoto(sku: string, locale: LocaleCode): boolean {
-  return photoFor(sku, locale).photo.kind === "asset";
+  return photoFor(sku, locale, getMediaManifest()).photo.kind === "asset";
 }
 
 /**
