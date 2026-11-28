@@ -24,6 +24,8 @@ import { FORMATTING_TAGS_CLIENT } from "../../config/locales-client.data.ts";
 import { type FormatMoneyOptions, formatMinorMoney } from "./money-format.ts";
 import { formatDuration as formatDurationIn } from "./time-format.ts";
 
+export { isoDayIn } from "./time-format.ts";
+
 export type { FormatMoneyOptions } from "./money-format.ts";
 
 /** Integer minor units and an ISO currency: the barrel's `Money`, restated without zod. */
