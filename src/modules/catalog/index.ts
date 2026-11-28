@@ -589,8 +589,8 @@ export type {
 export {
   bareProductPageIndexability,
   listProductPages,
-  productClusterPaths,
   productDatedSources,
+  productHreflang,
   productExistenceCounts,
   productExistenceSummaryMarkdown,
   productAlternatePaths,

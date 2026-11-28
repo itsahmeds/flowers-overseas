@@ -5,7 +5,7 @@
  * Built the way `listings.ts` builds spec 008's children: the page's own existence set
  * (`listProductPages()`, the list `generateStaticParams` emits), the page's own verdict for its
  * bare URL (`bareProductPageIndexability()`, the terms `productView()` hands the `<head>`), its
- * hreflang cluster restricted to the locales where that verdict is `index`, and a `<lastmod>` from
+ * hreflang cluster (`productHreflang()`, the set the page's `<head>` prints), and a `<lastmod>` from
  * dated data only. Caps, the cache header, index membership and the 404 shapes are the tree's.
  *
  * In Phase 0 no destination is operational, so every PDP is `noindex,follow` and the child is
@@ -14,7 +14,7 @@
  * The catalogue is imported lazily for `listings.ts`'s reason: `modules/catalog` imports this
  * module's barrel, so a static import would close a cycle through two barrels.
  */
-import { alternatesFor, catalogueUpdatedAt } from "../../i18n/index.ts";
+import { catalogueUpdatedAt } from "../../i18n/index.ts";
 import { absoluteUrl } from "../canonical.ts";
 import type { DeploymentDescriptor } from "../environment.ts";
 
@@ -39,16 +39,11 @@ export async function productSitemapEntries(
     const verdict = await catalog.bareProductPageIndexability(page, deployment);
     if (!verdict.indexable) continue;
 
-    const loc = absoluteUrl(page.path, { baseUrl });
-    const cluster =
-      alternatesFor(
-        { pathByLocale: await catalog.productClusterPaths(page, deployment) },
-        { baseUrl },
-      ).find((candidate) => candidate.url === loc)?.alternates ?? [];
+    const cluster = await catalog.productHreflang(page, deployment);
     const dated = await catalog.productDatedSources(page);
 
     entries.push({
-      loc,
+      loc: absoluteUrl(page.path, { baseUrl }),
       lastmod: lastmodOf({
         content: dated.content,
         // The country registry carries no date in Phase 0 (see `lastmodOf()`'s header).

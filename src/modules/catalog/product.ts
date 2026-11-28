@@ -77,13 +77,19 @@ import {
   deliveryWindow,
   pickerStates,
 } from "@/modules/geo";
-import { localePath, productPath } from "@/modules/i18n";
+import {
+  type HreflangAlternate,
+  alternatesFor,
+  localePath,
+  productPath,
+} from "@/modules/i18n";
 import {
   type DeploymentDescriptor,
   type IndexabilityVerdict,
   type PageDescriptor,
   INDEX_FOLLOW,
   NOINDEX_FOLLOW,
+  absoluteUrl,
   deploymentDescriptor,
   pageIndexability,
 } from "@/modules/seo";
@@ -241,7 +247,7 @@ export async function productPageExists(identity: unknown): Promise<boolean> {
  * The product page's own path in every locale that has it, for the language popup's options
  * (`LanguageAlternates`, spec 003 §14 A14 as A16 amends it; TASK-197, owed from TASK-179's
  * review). Each path passes `pageExists()` first, so the popup never links a page the router
- * refuses. It feeds no hreflang: the product page is `noindex` and its head is unchanged.
+ * refuses. The hreflang cluster narrows it to the indexable locales (`productHreflang()`).
  */
 export async function productAlternatePaths(identity: {
   readonly sku: string;
@@ -1087,10 +1093,10 @@ export async function bareProductPageIndexability(
 }
 
 /**
- * The product page in every locale whose bare URL is indexable: its hreflang cluster, so a
- * sitemap row names no `noindex` alternate (spec 007 AC-14, `plan/02` §8).
+ * The product page in every locale whose bare URL is indexable: its hreflang cluster, so neither
+ * the `<head>` nor a sitemap row names a `noindex` alternate (spec 007 AC-14, `plan/02` §8).
  */
-export async function productClusterPaths(
+async function productClusterPaths(
   page: ProductPageIdentity,
   deployment: DeploymentDescriptor,
 ): Promise<Readonly<Record<string, string>>> {
@@ -1105,6 +1111,29 @@ export async function productClusterPaths(
     if (verdict.indexable) cluster[locale] = path;
   }
   return cluster;
+}
+
+/**
+ * The hreflang alternates of one PDP's bare URL: the set its `<head>` prints and its sitemap row's
+ * `xhtml:link` set prints (spec 009 **AC-17**, AC-19), one function so the two cannot disagree.
+ * Built from `productClusterPaths()` by `alternatesFor()`, so it is reciprocal, carries
+ * `x-default → /en` and no numeric region (`en-150`). Empty while the page itself is not in its
+ * cluster (every PDP in Phase 0): a `noindex` page announces no alternates.
+ */
+export async function productHreflang(
+  page: ProductPageIdentity,
+  deployment: DeploymentDescriptor,
+): Promise<readonly HreflangAlternate[]> {
+  const pathByLocale = await productClusterPaths(page, deployment);
+  const own = pathByLocale[page.locale];
+  if (own === undefined) return [];
+  const baseUrl = deployment.siteUrl;
+  const url = absoluteUrl(own, { baseUrl });
+  return (
+    alternatesFor({ pathByLocale }, { baseUrl }).find(
+      (candidate) => candidate.url === url,
+    )?.alternates ?? []
+  );
 }
 
 /**
