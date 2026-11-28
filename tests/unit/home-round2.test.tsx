@@ -391,6 +391,11 @@ describe("the marker keeps the approval (AC-52; T-57)", () => {
       "basket",
       "docs/design/wireframes/basket-desktop.dc.html and -mobile (TASK-349)",
     ],
+    [
+      "reviews.block.heading",
+      "say",
+      "docs/design/wireframes/product-desktop.dc.html and -mobile (TASK-373)",
+    ],
   ];
 
   const catalogue = read("en.json");

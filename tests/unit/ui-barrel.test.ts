@@ -228,6 +228,17 @@ describe("src/modules/ui barrel", () => {
         // spec 022a (TASK-371): the review form's star radio group and the stars it displays.
         "RatingStars",
         "StarRadioGroup",
+        // spec 022a §5.3 (TASK-373): the review display on the product page and `/reviews`, the
+        // shown average and the two links it builds.
+        "RatingSummary",
+        "ReviewCard",
+        "ReviewList",
+        "ReviewsBlock",
+        "ReviewsPageView",
+        "ReviewsTitleLine",
+        "reportHref",
+        "reviewsPageHref",
+        "visibleAverage",
         "destinationStatusProviderOf",
         "emptyTrendingProvider",
         "getDestinationStatusProvider",

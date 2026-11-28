@@ -6,7 +6,9 @@
  * currency's exponent, read as one `bigint`. It never goes through a binary float, `Number` on a
  * decimal string, or rounding: a value with more fraction digits than the currency has is refused,
  * not rounded. Accepted shape: `^\d{1,9}([.,]\d{1,E})?$`, E the currency's minor-unit exponent
- * (`src/config/currencies.ts`, the projection of spec 002's `currency` table). Either "." or ","
+ * (`src/config/currencies.ts`, the projection of spec 002's `currency` table, read through its
+ * import-free mirror `src/config/currencies-client.data.ts`: the refund dialog is a client island
+ * and must not ship zod, `tests/unit/client-message-graph.test.ts`). Either "." or ","
  * separates the decimals, whatever the admin's browser locale; nothing else is allowed (no sign,
  * no exponent, no grouping, no symbol, no spaces), and zero is refused.
  *
@@ -14,7 +16,8 @@
  * `requested`, `pending` or `succeeded`. A refund that `failed` or was `cancelled` gives its amount
  * back; one still in flight does not, so two refunds cannot both spend the same balance.
  */
-import { type CurrencyCode, currencyConfig } from "@/config/currencies";
+import type { CurrencyCode } from "@/config/currencies";
+import { CURRENCY_EXPONENTS_CLIENT } from "@/config/currencies-client.data";
 
 export type ParsedMinorUnits =
   | { readonly ok: true; readonly amountMinor: bigint }
@@ -32,11 +35,20 @@ const INVALID: ParsedMinorUnits = Object.freeze({
  */
 const AMOUNT_SHAPE = /^(\d{1,9})(?:[.,](\d+))?$/;
 
+/** `currency`'s minor-unit exponent; throws on a code the table lacks, as `currencyConfig` does. */
+function minorUnitExponent(currency: CurrencyCode): number {
+  const exponent = CURRENCY_EXPONENTS_CLIENT[currency];
+  if (exponent === undefined) {
+    throw new Error(`unknown currency code: ${currency}`);
+  }
+  return exponent;
+}
+
 export function parseMinorUnits(
   text: string,
   currency: CurrencyCode,
 ): ParsedMinorUnits {
-  const exponent = currencyConfig(currency).minorUnitExponent;
+  const exponent = minorUnitExponent(currency);
   const match = AMOUNT_SHAPE.exec(text);
   if (match === null) return INVALID;
   const integerDigits = match[1] ?? "";
@@ -59,7 +71,7 @@ export function minorUnitsText(
   currency: CurrencyCode,
 ): string {
   if (amountMinor < 0n) throw new RangeError("a negative amount");
-  const exponent = currencyConfig(currency).minorUnitExponent;
+  const exponent = minorUnitExponent(currency);
   if (exponent === 0) return amountMinor.toString();
   const digits = amountMinor.toString().padStart(exponent + 1, "0");
   return `${digits.slice(0, -exponent)}.${digits.slice(-exponent)}`;

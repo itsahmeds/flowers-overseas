@@ -10,7 +10,7 @@
  * separator regardless of locale) and string concatenation of an amount with a currency symbol
  * (wrong symbol position, wrong separator, wrong spacing in three of the four launch locales).
  *
- * Flagged everywhere the rule runs, except in the two files of `FORMATTER_MODULE_FILES`:
+ * Flagged everywhere the rule runs, except in the three files of `FORMATTER_MODULE_FILES`:
  *
  *  1. **`Intl.<X>` in any value position** — `new Intl.NumberFormat(…)`,
  *     `Intl.DateTimeFormat(…)` (callable without `new`), and the aliasing form
@@ -48,7 +48,7 @@
  */
 
 /**
- * The two files that own every locale-sensitive string, matched by **path suffix** so the same
+ * The three files that own every locale-sensitive string, matched by **path suffix** so the same
  * rule instance covers the real tree and the mirrored fixture tree
  * (`tests/fixtures/lint/src/modules/i18n/format.ts`, which is how AC-21's "identical code in a
  * fixture path simulating `src/modules/i18n/format.ts`" is executable).
@@ -118,7 +118,7 @@ function posix(filename) {
 }
 
 /**
- * True for the two files allowed to construct an `Intl.*` object and to assemble a formatted
+ * True for the three files allowed to construct an `Intl.*` object and to assemble a formatted
  * value by hand.
  * @param {string} filename
  * @returns {boolean}
