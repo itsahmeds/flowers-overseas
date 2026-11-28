@@ -32,7 +32,7 @@ export const HOVER_CLOSE_MS = 300;
 
 export function armMegaMenu(d: Document): void {
   let hovered: Element | null = null;
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const openPanels = (): HTMLDetailsElement[] => [
     ...d.querySelectorAll<HTMLDetailsElement>(OPEN_PANEL),
   ];
@@ -44,7 +44,7 @@ export function armMegaMenu(d: Document): void {
     clearTimeout(timer);
     const left = hovered;
     hovered = item;
-    timer = window.setTimeout(
+    timer = setTimeout(
       () => {
         if (item) {
           for (const panel of openPanels()) panel.open = panel === item;
