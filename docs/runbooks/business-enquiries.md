@@ -1,7 +1,7 @@
 # Business enquiries (spec 048)
 
 What the founder does with the business page's enquiries. Code: `src/modules/business/`,
-admin pages `src/app/admin/(signed-in)/business-enquiries/`, migration `0055_business_enquiry`.
+admin pages `src/app/admin/(signed-in)/business-enquiries/`, migration `0054_business_enquiry`.
 
 ## Before the form opens (founder steps)
 1. Set `BUSINESS_ENQUIRIES_NOTIFY_EMAIL` in Railway (production and staging) to the address that
@@ -27,4 +27,4 @@ admin pages `src/app/admin/(signed-in)/business-enquiries/`, migration `0055_bus
 
 ## Rollback
 - Export the rows first (`SELECT * FROM business_enquiry` as staff): the down migration
-  `0055_business_enquiry.down.sql` drops the table, the flag and the retention row.
+  `0054_business_enquiry.down.sql` drops the table, the flag and the retention row.

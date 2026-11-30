@@ -1,7 +1,7 @@
--- 0055_business_enquiry: the business gifting enquiry (spec 048 §5.1; AC-8, AC-11, AC-17, AC-18,
+-- 0054_business_enquiry: the business gifting enquiry (spec 048 §5.1; AC-8, AC-11, AC-17, AC-18,
 -- AC-19; TASK-479).
 --
--- Numbered 0055 by the orchestrator (work order 2026-12-01): 0052 to 0054 are held by open branches.
+-- Numbered 0054 by the orchestrator (work order 2026-12-01).
 --
 --   A. `business_enquiry`: one enquiry from the business page's form and its pipeline status. No
 --      money column. `destination_countries` holds ISO 3166-1 alpha-2 codes or `other`; `message`
@@ -15,7 +15,7 @@
 --   E. Audit: spec 012's `audit_row_change()` attached; `audit_mask_columns()` (the body `0044`
 --      left) gains the enquiry's personal columns, so an admin status move is logged masked.
 --
--- Rollback: `0055_business_enquiry.down.sql`.
+-- Rollback: `0054_business_enquiry.down.sql`.
 
 SET LOCAL ROLE app_owner;
 

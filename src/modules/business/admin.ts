@@ -5,7 +5,7 @@
  *
  * Every read and write runs in one admin transaction carrying its audit action. A status move is
  * recorded by spec 012's `audit_row_change()` trigger, with the personal columns masked
- * (`0055_business_enquiry`); opening the detail is recorded by the page through `logAdminRead`
+ * (`0054_business_enquiry`); opening the detail is recorded by the page through `logAdminRead`
  * (`business_enquiry.viewed`). The list row carries no email and no phone.
  *
  * The moves (§2, §5.2): `new → contacted`, `contacted → won | lost`, `lost → contacted` (they came

@@ -1,5 +1,5 @@
 /**
- * `business_enquiry` (spec 048 §5.1; migration `0055_business_enquiry.sql`; TASK-479).
+ * `business_enquiry` (spec 048 §5.1; migration `0054_business_enquiry.sql`; TASK-479).
  *
  * The typed mirror of the hand-written migration, as every file here is: one enquiry from the
  * business page's form and its pipeline status. RLS (public insert only, staff everything) and the

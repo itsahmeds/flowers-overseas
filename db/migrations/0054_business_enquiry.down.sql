@@ -1,4 +1,4 @@
--- Rollback of 0055_business_enquiry (spec 048 §5.1, §12 "Rollback"; TASK-479).
+-- Rollback of 0054_business_enquiry (spec 048 §5.1, §12 "Rollback"; TASK-479).
 --
 -- Drops `business_enquiry` (its policies and triggers go with it), its retention row and its flag,
 -- and restores the audit mask list `0044_catalogue_cms` left.

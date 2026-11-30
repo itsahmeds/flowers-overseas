@@ -637,8 +637,8 @@ describe("migration 0024 — the blog (spec 044 §5.1 item 7, AC-2; TASK-321)", 
 });
 
 describe("migration 0055: business enquiry (spec 048 §5.1, AC-17; TASK-479)", () => {
-  const up0055 = readMigration("0055_business_enquiry.sql");
-  const down0055 = readMigration("0055_business_enquiry.down.sql");
+  const up0055 = readMigration("0054_business_enquiry.sql");
+  const down0055 = readMigration("0054_business_enquiry.down.sql");
 
   it("business_enquiry: staff, plus one public insert-only policy pinning a new or link-rule spam row", () => {
     expect(anyPolicyNamesOf("business_enquiry").sort()).toEqual([

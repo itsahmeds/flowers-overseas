@@ -84,7 +84,7 @@ export const PARTNER_FILTERED_TABLES = {
 export const PUBLIC_INSERT_ONLY_TABLES = {
   partner_application:
     "status = 'new', no converted partner, no decision time (the WITH CHECK)",
-  // spec 048 §5.1 (migration `0055_business_enquiry`, TASK-479): the business page's enquiry, as
+  // spec 048 §5.1 (migration `0054_business_enquiry`, TASK-479): the business page's enquiry, as
   // `new` or as link-rule `spam` (reason `links`); the founder reads it in admin.
   business_enquiry:
     "status = 'new', or status = 'spam' with reason 'links' (the WITH CHECK)",

@@ -63,7 +63,7 @@
  * Spec 046 (TASK-453) adds `merchant.google_feed`, country scope, standard risk, off by default:
  * the Google Merchant feed of a destination. It dirties `catalog`, whose documents carry the feed.
  *
- * Spec 048 (TASK-479, migration `0055_business_enquiry`) adds `business.enquiry_form`, global,
+ * Spec 048 (TASK-479, migration `0054_business_enquiry`) adds `business.enquiry_form`, global,
  * standard risk, off by default: the business page's form. It dirties the business page.
  *
  * No database here (`pnpm check:no-db` scans `src/config`): the reader is `src/lib/flags.ts`.
@@ -408,7 +408,7 @@ const REGISTRY = [
     risk: "high",
     dirties: [],
   },
-  // Spec 048 §2 "The form switch", §5.1 (TASK-479, migration `0055_business_enquiry`): the business
+  // Spec 048 §2 "The form switch", §5.1 (TASK-479, migration `0054_business_enquiry`): the business
   // page's enquiry form, off by default. A toggle dirties the business page (`business`), which
   // draws the form or the direct-contact block.
   {
