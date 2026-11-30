@@ -237,14 +237,17 @@ describe("T-29 — the backup warning (AC-29)", () => {
     expect(await at(null)).toBe(true);
   });
 
+  // AC-29's four sections, plus TASK-396's `/admin/coverage` (spec 004 §14 A-founder-2026-10-24a
+  // item 12 under spec 012b's pointer): a `catalogue.read` page whose folder holds the core rank
+  // and sort weight commands, so it carries the same warning.
   const SECTIONS =
-    /^src\/app\/admin\/\(signed-in\)\/(catalogue|media|countries|publish)\//u;
+    /^src\/app\/admin\/\(signed-in\)\/(catalogue|media|countries|publish|coverage)\//u;
   const pages = walk("src/app/admin").filter((f) => /\/page\.tsx$/u.test(f));
   const PASSES = "backupWarning={await catalogueBackupWarning()}";
 
-  it("is asked for by every page of the four sections, and by no other admin page", () => {
+  it("is asked for by every page of the four sections and coverage, and by no other admin page", () => {
     const inSections = pages.filter((f) => SECTIONS.test(f));
-    expect(inSections).toHaveLength(8);
+    expect(inSections).toHaveLength(9);
     for (const page of inSections) expect(read(page), page).toContain(PASSES);
     for (const page of pages.filter((f) => !SECTIONS.test(f))) {
       expect(read(page), page).not.toContain("catalogueBackupWarning");
@@ -306,11 +309,12 @@ describe("T-29 — runbook, RoPA, env and Railway (AC-29)", () => {
     const row = (n: number): string =>
       ropa.split("\n").find((line) => line.startsWith(`| ${String(n)} |`)) ??
       "";
-    expect(row(25)).toContain("Reviewers and review attestations");
-    expect(row(25)).toContain("3 years after `admin_profile.deactivated_at`");
-    expect(row(25)).toContain("012b");
-    expect(row(26)).toContain("Florist photos and payouts in the catalogue");
-    expect(row(26)).toContain("Art. 6(1)(b)");
+    // Rows 28 and 29 since TASK-370 to TASK-373 put spec 022a's three review flows at 25 to 27.
+    expect(row(28)).toContain("Reviewers and review attestations");
+    expect(row(28)).toContain("3 years after `admin_profile.deactivated_at`");
+    expect(row(28)).toContain("012b");
+    expect(row(29)).toContain("Florist photos and payouts in the catalogue");
+    expect(row(29)).toContain("Art. 6(1)(b)");
     expect(ropa).toContain(
       "**Spec 012b (catalogue CMS): Railway as publish target sends no personal data.**",
     );
