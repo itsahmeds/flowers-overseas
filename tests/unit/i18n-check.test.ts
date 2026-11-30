@@ -1089,3 +1089,46 @@ describe("check 13: no dash in head copy (spec 003 AC-50 / T-50)", () => {
     );
   });
 });
+
+/** The check-15 lines of a run, so another check's fault cannot pass a case. */
+function bodyLines(result: CliResult): string[] {
+  return result.stderr
+    .split("\n")
+    .filter((line) => line.includes("A-orchestrator-2026-11-01a"));
+}
+
+describe("check 15: no dash in body copy (spec 004 AC-117 / T-123)", () => {
+  it("refuses `corridor.facts.orderBy.value` with its old em dashes, naming `en` and the key", () => {
+    const result = headFixture([
+      {
+        locale: "en",
+        key: "corridor.facts.orderBy.value",
+        value:
+          "{time} in {zone} \u2014 the recipient's own time, not yours \u2014 for delivery the same day",
+      },
+    ]);
+    expect(result.status).toBe(1);
+    expect(bodyLines(result)).toEqual([
+      "  - messages/en.json [corridor.facts.orderBy.value]: in locale `en` carries an em dash (U+2014): use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)",
+    ]);
+  });
+
+  it("refuses a spaced en dash in a `pl` body key, naming `pl`", () => {
+    const result = headFixture([
+      {
+        locale: "pl",
+        key: "company.support.hours",
+        value:
+          "Napisz do nas o każdej porze, 24/7 \u2013 odpowiadamy w ciągu kilku godzin.",
+      },
+    ]);
+    expect(result.status).toBe(1);
+    expect(bodyLines(result).map((line) => line.split(" carries ")[0])).toEqual(
+      ["  - messages/pl.json [company.support.hours]: in locale `pl`"],
+    );
+  });
+
+  it("the committed tree carries no dash in any body key outside `PENDING_DASH_KEYS`", () => {
+    expect(bodyLines(runCli())).toEqual([]);
+  });
+});

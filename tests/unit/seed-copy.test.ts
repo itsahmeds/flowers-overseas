@@ -197,6 +197,25 @@ const AWAITING_243_ROWS: ReadonlySet<string> = new Set([
 const awaiting243 = (id: string): boolean =>
   id.startsWith("product:") || AWAITING_243_ROWS.has(id);
 
+/**
+ * TASK-430 and TASK-318 (spec 004 §14 A-orchestrator-2026-11-01a, spec 008 AC-77): the category
+ * and occasion rows whose description lost an em dash. Unreviewed and unattributed until the
+ * record run of record-approval-428.py attests the exact text.
+ */
+const AWAITING_430: ReadonlySet<string> = new Set([
+  "category:anniversary",
+  "category:congratulations",
+  "category:sympathy",
+  "occasion:apology",
+  "occasion:easter",
+  "occasion:grandparents_day",
+  "occasion:name_day",
+  "occasion:retirement",
+]);
+
+const RECORD_428 =
+  /^founder \(delegated\), \d{4}-\d{2}-\d{2}: .*record-approval-428\.py/u;
+
 /** TASK-226: the rows reworded to the founder's relay-copy batches of 2026-10-14 and 2026-10-15. */
 const AWAITING_226: ReadonlySet<string> = new Set([
   "category:funeral",
@@ -469,6 +488,7 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
     const attested: string[] = [];
     const awaiting: string[] = [];
     const awaitingHead: string[] = [];
+    const awaitingBody: string[] = [];
     for (const row of allRows("en")) {
       expect(row.translationStatus).toBe("human");
       expect(row.sourceHash).toBe(copySourceHash(row));
@@ -494,6 +514,15 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
         }
         continue;
       }
+      if (AWAITING_430.has(`${row.entity}:${row.key}`)) {
+        awaitingBody.push(`${row.entity}:${row.key}`);
+        if (row.reviewed) {
+          expect(row.reviewedBy, row.key).toMatch(RECORD_428);
+        } else {
+          expect(row.reviewedBy, row.key).toBeUndefined();
+        }
+        continue;
+      }
       const attestedHash = FOUNDER_179_ROWS.get(`${row.entity}:${row.key}`);
       if (attestedHash !== undefined) {
         // Reworded, then attested by the founder over exactly the text this hash names.
@@ -514,6 +543,7 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
       [...AWAITING_226].filter((id) => !awaiting243(id)).sort(),
     );
     expect(awaitingHead).toHaveLength(84 + 10 + 8);
+    expect(awaitingBody.sort()).toEqual([...AWAITING_430].sort());
   });
 
   it("stays inside the SEO field limits", () => {

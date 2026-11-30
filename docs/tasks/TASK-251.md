@@ -51,6 +51,7 @@ per batch, and no agent sets `reviewed: true`.
 One dated bullet per `/review`, newest last.
 
 - **From `/plan-tasks` (2026-11-01):** spec 004 §14 A-orchestrator-2026-11-01a clause 5. If TASK-430 has merged, its `PENDING_DASH_KEYS` lists this task's four consent keys (`consent.essentialLocked`, `consent.cookies.{session,csrf,stripeMid}.purpose`); delete those entries in this PR, since the check fails on an entry that no longer holds a dash.
+- **From TASK-430 (PR 572, 2026-12-01):** TASK-430 merged its check with the four keys in `PENDING_DASH_KEYS` and left their text alone: their rewrite says which cookies are set today (the register's `status` and spec 013), a compliance fact, not a punctuation change. Also yours: the settings panel's visible `{" — "}` separator between a cookie's name and its purpose (`src/modules/ui/consent/ConsentSettingsPanel.tsx`), which the consent visual baselines show.
 
 ## Escalations
 

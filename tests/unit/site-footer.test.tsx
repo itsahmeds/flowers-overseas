@@ -339,9 +339,10 @@ describe("AC-9: the company block tells the truth about a company that does not 
     expect(phase0).not.toContain("tel:");
     expect(phase0).not.toContain("wa.me/12135925150?");
     expect(phase0).toContain("+1 (213) 592-5150");
-    // Founder copy batch, 2026-10-04: the support line replaces "Mon–Sat 8–20 CET".
+    // Founder copy batch, 2026-10-04: the support line replaces "Mon–Sat 8–20 CET"; spec 004
+    // §14 round 2 P6 then takes out its em dash (TASK-428).
     expect(phase0).toContain(
-      "Message us any time, 24/7 — we reply within a few hours.",
+      "Message us any time, 24/7. We reply within a few hours.",
     );
     expect(phase0).not.toContain("Mon–Sat");
   });

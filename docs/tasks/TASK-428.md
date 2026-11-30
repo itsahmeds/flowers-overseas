@@ -34,11 +34,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: built in feature PR 572 with TASK-430 and TASK-318. `company.support.hours` is P6 in `en` (`en-gb` inherits, no override); `de` "Schreiben Sie uns jederzeit, rund um die Uhr. Wir antworten innerhalb weniger Stunden." and `pl` "Napisz do nas o każdej porze, 24/7. Odpowiadamy w ciągu kilku godzin." (the wording of `emails.*.buyerHours`), both `source: machine`, `reviewed: false`. Readers checked: `company-config`, `site-footer`, `ui-site-header` tests pin the new line; the help page and imprint carry no hours sentence (`info-page-render`).
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR 572 (feature PR, closes TASK-428, TASK-430, TASK-318). The support line reads P6 in `en`, with `de`/`pl` drafts and no dash in any locale; `reviewed: false`, queued in `AWAITING_FOUNDER_REVIEW` and recorded by `.claude/state/record-approval-428.py` (in the worktree `/Users/ahmed/dev/fo-wt-428`, `--check` exits 0). Unreviewed share on the head: `en` 1.3 %, `en-gb` 1.4 %. `copy-batch-2026-10-04.test.ts` drops the key from the 10-04 batch (its attestation was over the dashed words).
