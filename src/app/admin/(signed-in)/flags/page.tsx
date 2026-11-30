@@ -58,6 +58,7 @@ const REFUSED = [
   "conflict",
   "not_seeded",
   "one_way",
+  "not_ready",
 ] as const;
 
 const ResultSchema = z.object({

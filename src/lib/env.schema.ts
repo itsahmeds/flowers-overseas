@@ -472,6 +472,25 @@ export const serverEnvSchema = z.object({
    */
   RISK_HASH_KEY: z.preprocess(emptyToUndefined, base64Key32.optional()),
   /**
+   * The key of the card fingerprint HMAC (spec 050 §5.1 `payment.card_fingerprint_hmac`, AC-47;
+   * TASK-484): at least 32 bytes (`openssl rand -hex 32`), different per environment. The
+   * provider's card fingerprint reaches the database only as HMAC-SHA-256 under this key, for the
+   * referral self-referral and repeat-card checks. SECRET: never logged. **Optional at boot, read
+   * at use** (`fingerprintHmacKey()`): absent in `development` and `test`, a fixed test key is
+   * used; absent in a deployed environment, no fingerprint is stored and the card checks are
+   * skipped (the email and phone checks still apply).
+   */
+  FINGERPRINT_HMAC_KEY: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine(
+        (value) => Buffer.byteLength(value, "utf8") >= 32,
+        "must be at least 32 bytes (`openssl rand -hex 32`)",
+      )
+      .optional(),
+  ),
+  /**
    * The sender of the basket reminder (spec 034 §5.2 "Mailer", §13 Q7, AC-14; TASK-450): a
    * mailbox (`Name <address>` or a bare address) on the marketing subdomain verified in Resend.
    * Not secret. Optional at boot, read at use, with `CONTACT_HMAC_SECRET`'s rule.

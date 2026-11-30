@@ -1267,6 +1267,7 @@ describe.skipIf(server.url === undefined)(
         "analytics.ga4": noop,
         risk: noop,
         reviews: noop,
+        referrals: noop,
       };
       for (let round = 0; round < 2; round += 1) {
         await scratch.sql`

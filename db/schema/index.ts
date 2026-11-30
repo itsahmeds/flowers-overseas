@@ -39,6 +39,7 @@ export * from "./ops.ts";
 export * from "./orders.ts";
 export * from "./partners.ts";
 export * from "./payments.ts";
+export * from "./referrals.ts";
 export * from "./review.ts";
 export * from "./risk.ts";
 export * from "./subscriptions.ts";

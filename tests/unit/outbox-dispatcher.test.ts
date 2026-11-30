@@ -64,6 +64,7 @@ const complete: HandlerRegistry = {
   "analytics.ga4": noop,
   risk: noop,
   reviews: noop,
+  referrals: noop,
   payouts: noop,
 };
 
@@ -85,6 +86,7 @@ describe("HandlerRegistry (AC-20, type half)", () => {
       "notifications",
       "payments",
       "payouts",
+      "referrals",
       "reviews",
       "risk",
       "routing",
@@ -154,17 +156,19 @@ describe("spec 013's outbox routes (§5.2)", () => {
     }
     // Spec 018 (TASK-341) adds `invoices` to a live order's captures, spec 016 (TASK-331)
     // `notifications` to both modes' (B1 live, V3 test and live), spec 023 (TASK-491)
-    // `analytics.ga4` to both.
+    // `analytics.ga4` to both, spec 050 (TASK-484) `referrals` to both (the card checks).
     expect(outboxTargets("order.captured", "live").map((t) => t.name)).toEqual([
       "routing",
       "invoices",
       "notifications",
       "analytics.ga4",
+      "referrals",
     ]);
     expect(outboxTargets("order.captured", "test").map((t) => t.name)).toEqual([
       "routing",
       "notifications",
       "analytics.ga4",
+      "referrals",
     ]);
     expect(
       outboxTargets("assignment.accepted", "test").map((t) => t.name),

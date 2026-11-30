@@ -103,6 +103,17 @@ function withinFxTolerance(
   return difference * 10n <= buyerScaled;
 }
 const Minor = z.number().int().nonnegative();
+
+/** An order's discount plus its referral reductions, in minor units. */
+function reducedMinor(input: {
+  readonly discount?: { readonly amountMinor: number } | undefined;
+  readonly reductions?: readonly { readonly amountMinor: number }[] | undefined;
+}): number {
+  return (
+    (input.discount?.amountMinor ?? 0) +
+    (input.reductions ?? []).reduce((sum, row) => sum + row.amountMinor, 0)
+  );
+}
 const Positive = z.number().int().positive();
 
 /** One rate's integer split (spec 005's `vatBreakdown()` output; `netMinor + vatMinor = gross`). */
@@ -207,6 +218,19 @@ export const DiscountInputSchema = z
   })
   .strict();
 
+/**
+ * Spec 050 §5.2 item 1 (TASK-485): an order's share of a referral reduction, written as its
+ * `order_reduction` row: the friend's offer (source: the referral) or store credit (source: the
+ * customer whose credit it is). At most one of each kind per order.
+ */
+export const ReductionInputSchema = z
+  .object({
+    kind: z.enum(["referral_friend", "store_credit"]),
+    sourceId: z.uuid(),
+    amountMinor: Positive,
+  })
+  .strict();
+
 export const PlaceOrderInputSchema = z
   .object({
     mode: OrderModeSchema,
@@ -248,6 +272,15 @@ export const PlaceOrderInputSchema = z
      * `amountMinor`; the buyer total is the lines' prices minus it.
      */
     discount: DiscountInputSchema.optional(),
+    /** Spec 050 (TASK-485): the order's referral reductions; the lines' shares include them. */
+    reductions: z
+      .array(ReductionInputSchema)
+      .max(2)
+      .refine(
+        (rows) => new Set(rows.map((row) => row.kind)).size === rows.length,
+        { error: "at most one reduction of each kind" },
+      )
+      .optional(),
     /**
      * Spec 049 §5.1, §5.2 (TASK-481): `subscription` for a monthly-flowers delivery paid with its
      * plan. Such an order names the `scheduled` delivery it materialises, which `place` locks
@@ -306,7 +339,7 @@ export const PlaceOrderInputSchema = z
         (sum, line) => sum + line.unitRetailMinor * line.qty,
         0,
       ) -
-        (input.discount?.amountMinor ?? 0) ===
+        reducedMinor(input) ===
       input.buyerTotalMinor,
     {
       error:
@@ -317,9 +350,10 @@ export const PlaceOrderInputSchema = z
   .refine(
     (input) =>
       input.lines.reduce((sum, line) => sum + (line.discountMinor ?? 0), 0) ===
-      (input.discount?.amountMinor ?? 0),
+      reducedMinor(input),
     {
-      error: "the lines' discount shares add up to the order's discount",
+      error:
+        "the lines' discount shares add up to the order's discount and reductions",
       path: ["discount"],
     },
   );
@@ -476,6 +510,14 @@ export async function placeWith(
               ${input.discount.amountMinor}, ${input.buyerCurrency},
               ${input.discount.baseAmountMinor}, ${input.baseCurrency},
               ${input.discount.emailKeySha256}, ${input.mode})`);
+  }
+
+  for (const reduction of input.reductions ?? []) {
+    // Spec 050 §5.2 item 1 (TASK-485): beside the lines that carry it; same transaction.
+    await executor.execute(sql`
+      INSERT INTO order_reduction (order_id, kind, source_id, amount_minor, currency_code)
+      VALUES (${orderId}, ${reduction.kind}, ${reduction.sourceId}, ${reduction.amountMinor},
+              ${input.buyerCurrency})`);
   }
 
   await writeEvent(

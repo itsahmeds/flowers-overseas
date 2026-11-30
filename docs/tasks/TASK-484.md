@@ -29,7 +29,10 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-01 (implementer):** `termsPublished` in `referralSwitchReadiness` defaults to `() => false` until spec 041's `referral` legal document exists; TASK-487 wires the real source.
+- **2026-12-01 (implementer):** `fo_ref` and `fo_ref_n` are in the register as `declared`; TASK-486's invite route sets them and flips them to `set`. Their two purpose keys ship `reviewed: false` (approve with `.claude/state/record-approval-484.py --check`).
+- **2026-12-01 (implementer):** migration `0056` follows `0055_merchant_feed_check` (#570, merged); rebased on it.
+- **2026-12-01 (implementer):** the runbook names admin actions (void, revoke, disable code) that TASK-487 builds.
 
 ## Escalations
 
@@ -43,11 +46,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: migration `0056_referrals` + guarded down, Drizzle mirror, RLS; `src/config/referrals.ts`; codes, settings, readiness, permissions; ledger, outbox consumer, card fingerprint check, expiry job, restore grants, erasure hook; integration on PG16; RoPA row, cookie register, runbook, alert titles; rebased on main (`593fb6536`).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #576 (also closes TASK-485). Migration `0056_referrals` creates `referral_programme`, `referral_setting` (GBP 500/3000, EUR 600/3500, PLN 2500/15000), `referral_code`, `referral`, `store_credit_grant`, `store_credit_movement` (append-only, deferred balance check), the view `store_credit_balance` and `order_reduction`, all staff-only under RLS, with a guarded down (`REFERRALS_ROLLBACK_LIVE_ROWS`). `src/modules/referrals` holds the pure rules, codes, settings and readiness, the ledger (grant, redeem, release, revoke, expire, restore, each idempotent by key) and the outbox consumer. Tests: unit `referrals-rules` (21), `referrals-records` (6); integration `referrals` (19, PG16). Flag `referrals.enabled` stays off. Design note: spec 047 shipped `order_discount` only, so `order_reduction` is created here for the two referral kinds; each line's `discount_minor` carries every reduction and a deferred trigger holds the sum.

@@ -133,6 +133,7 @@ async function dispatch(
       "analytics.ga4": noop,
       risk: noop,
       reviews: noop,
+      referrals: noop,
     },
     transaction: savepoints(tx),
     orderId,
@@ -633,9 +634,10 @@ describe.skipIf(server.url === undefined)(
         await engine(tx, id, "order.captured", { mode: "live" });
         const alert = alerts();
         // One delivery per run, so each run is at most one attempt of the invoices delivery;
-        // the alert count is read after each of its attempts.
+        // the alert count is read after each of its attempts. The bound leaves room for the
+        // row's other deliveries (spec 050 adds `referrals`, TASK-484).
         const alertsAfter: number[] = [];
-        for (let run = 0; run < MAX_ATTEMPTS + 2; run += 1) {
+        for (let run = 0; run < MAX_ATTEMPTS * 2; run += 1) {
           await dispatch(tx, id, alert, 1);
           const [state] = await tx<{ attempts: number }[]>`
             SELECT d.attempts FROM outbox_delivery d JOIN outbox x ON x.id = d.outbox_id

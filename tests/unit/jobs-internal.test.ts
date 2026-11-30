@@ -324,7 +324,7 @@ describe("the route files, as Next loads them", () => {
       (call) => call[1] === "merchant.feed.verify",
     );
     expect(enqueue).toHaveBeenCalledTimes(
-      21 + nightly.length + feedCheck.length,
+      22 + nightly.length + feedCheck.length,
     );
     expect(
       enqueue.mock.calls
@@ -487,6 +487,17 @@ describe("the route files, as Next loads them", () => {
           requestId: "system:jobs.tick",
           singletonKey: "subscription.complete",
           singletonSeconds: 86_400,
+        },
+      ],
+      // Spec 050 §5.2 (TASK-484): store credit expiry, once per UTC day from 00:05.
+      [
+        "referrals.credit_expiry",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "referrals.credit_expiry",
+          singletonSeconds: 86_400,
+          startAfter: expect.any(Date),
         },
       ],
     ]);

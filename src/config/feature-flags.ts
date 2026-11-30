@@ -420,6 +420,16 @@ const REGISTRY = [
     risk: "standard",
     dirties: ["business"],
   },
+  // Spec 050 §2.1, §5.1 (TASK-484): the referral programme, global, off, high-risk. Turning it on
+  // is refused until `referralSwitchReadiness()` finds nothing missing (`REFERRALS_NOT_READY`).
+  {
+    key: "referrals.enabled",
+    scopeKinds: ["global"],
+    description:
+      "The referral programme (spec 050): new codes, invite cookies and friend offers. Off: referrals already placed are still rewarded and granted credit stays usable. Turning it on needs the amounts, the programme terms and the VAT answer.",
+    risk: "high",
+    dirties: [],
+  },
 ] as const satisfies readonly FeatureFlagDefinition[];
 
 /** Every registered key. */

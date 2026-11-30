@@ -43,6 +43,7 @@ import {
   UNPAID_PURCHASE_TIMEOUT_MINUTES,
 } from "@/config/payments";
 import { raiseLegacyAlert } from "@/modules/ops";
+import { cardFingerprintHmac } from "@/modules/referrals";
 import { logger } from "@/lib/logger";
 import {
   appendEvent,
@@ -496,7 +497,12 @@ export async function setCaptured(
         provider_ref = coalesce(provider_ref, ${intent.ref}),
         method = coalesce(method, ${intent.methodType ?? "card"}),
         card_brand = coalesce(card_brand, ${intent.cardBrand ?? null}),
-        card_last4 = coalesce(card_last4, ${intent.cardLast4 ?? null})
+        card_last4 = coalesce(card_last4, ${intent.cardLast4 ?? null}),
+        card_fingerprint_hmac = coalesce(card_fingerprint_hmac, ${
+          intent.cardFingerprint === undefined
+            ? null
+            : cardFingerprintHmac(intent.cardFingerprint)
+        })
     WHERE id = ${payment.id}`);
 }
 

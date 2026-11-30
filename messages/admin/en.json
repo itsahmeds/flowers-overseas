@@ -389,6 +389,9 @@
         },
         "business": {
           "enquiry_form": "Shows the enquiry form on the business page. Off: the page shows the phone and WhatsApp block instead, and nothing is stored."
+        },
+        "referrals": {
+          "enabled": "Runs the referral programme: new codes, invite links and the friend's welcome offer. Off: referrals already placed are still rewarded and credit already given stays usable. It turns on only once every currency has amounts, the programme terms are published and the VAT answer is recorded."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
@@ -498,7 +501,8 @@
         "mismatch": "The name you typed does not match the flag. Nothing changed.",
         "conflict": "This flag changed since the page opened. Nothing changed; the current value is shown.",
         "not_seeded": "This flag is not in the database. Nothing changed.",
-        "one_way": "This flag can only be turned off, never on again. Nothing changed."
+        "one_way": "This flag can only be turned off, never on again. Nothing changed.",
+        "not_ready": "This flag cannot turn on yet: amounts for every currency, the programme terms and the VAT answer come first. Nothing changed."
       },
       "oneWayOff": "Off for good. This flag is never turned on again."
     },
@@ -2192,6 +2196,10 @@
         },
         "partners": {
           "rating_low": "A florist's rating under 4.2"
+        },
+        "referrals": {
+          "self_referral_payment": "A friend's referral paid with the referrer's own card; voided, no credit",
+          "repeat_card": "A friend's referral paid with a card already used by another customer; voided, no credit"
         }
       },
       "component": {

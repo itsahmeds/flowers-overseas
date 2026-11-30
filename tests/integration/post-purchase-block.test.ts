@@ -358,6 +358,7 @@ describe.skipIf(server.url === undefined)(
         "analytics.ga4": () => Promise.resolve(),
         risk: () => Promise.resolve(),
         reviews: () => Promise.resolve(),
+        referrals: () => Promise.resolve(),
         payouts: () => Promise.resolve(),
       };
       for (let run = 0; run < 10; run += 1) {

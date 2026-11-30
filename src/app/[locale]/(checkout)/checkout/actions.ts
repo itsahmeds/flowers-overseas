@@ -19,6 +19,7 @@ import { setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
+import { getBuyerContext } from "@/lib/auth/buyer";
 import {
   applyDiscountAction,
   CHECKOUT_COOKIE_NAME,
@@ -100,7 +101,13 @@ async function screenFor(
   step: string | undefined,
   line: string | undefined,
 ): Promise<Awaited<ReturnType<typeof checkoutScreen>>> {
-  return checkoutScreen({ locale, token: await token(), step, line });
+  return checkoutScreen({
+    locale,
+    token: await token(),
+    step,
+    line,
+    sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
+  });
 }
 
 function screenPath(

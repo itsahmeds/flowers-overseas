@@ -30,6 +30,8 @@
  * nothing here reads `country_price` or `addon_country_price` (AC-28's source scan) or converts
  * a currency. Logs carry ids, counts, codes and durations only (§8, AC-78).
  */
+import { randomUUID } from "node:crypto";
+
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
@@ -48,6 +50,12 @@ import { type AnalyticsContext, recordOrderContext } from "@/modules/analytics";
 import { createRecipient, upsertGuestCustomer } from "@/modules/customers";
 import { emailKey, toBaseMinor } from "@/modules/discounts";
 import { MoneySchema } from "@/modules/i18n";
+import {
+  CreditChangedError,
+  ReferralChangedError,
+  commitReferralReductions,
+  orderTotals,
+} from "@/modules/referrals";
 import {
   type OrderExecutor,
   type PlaceOrderInput,
@@ -79,6 +87,12 @@ import {
 } from "./reminders/attribution";
 import type { CheckoutFlagReader } from "./mode";
 import { paymentStepFor } from "./payment-step";
+import {
+  type DraftReductions,
+  type ReferralsFlagReader,
+  draftReductionsOf,
+  referralsFlagOf,
+} from "./reductions";
 import { type DraftTotals, lineTotals } from "./pricing";
 import {
   type StepOutcome,
@@ -128,6 +142,13 @@ export interface PlaceContext {
   readonly dailyCap?: number;
   /** Replaces the `checkout.discount_codes` reader (spec 047; tests). */
   readonly discountFlag?: DiscountFlagReader;
+  /**
+   * Spec 050 §5.2 (TASK-485): the signed-in buyer's customer id, read by the action from the
+   * buyer session; store credit applies only with it, never from a typed email.
+   */
+  readonly sessionCustomerId?: string | null;
+  /** Replaces the `referrals.enabled` reader (spec 050; tests). */
+  readonly referralsFlag?: ReferralsFlagReader;
   /**
    * Spec 023 §5.2 (TASK-491): the request's analytics context (consent snapshot, GA ids), read by
    * the action from the request cookies. Given, each placed `test` or `live` order gets its
@@ -232,6 +253,7 @@ async function orderInput(
   totals: DraftTotals,
   customerId: string,
   discount: AppliedDiscount | null,
+  reductions: PlacedReductions | null,
 ): Promise<Omit<PlaceOrderInput, "purchaseId">> {
   const recipient = line.recipient;
   const card = line.card;
@@ -276,14 +298,27 @@ async function orderInput(
     },
   });
   // Spec 047 (TASK-447): this delivery's share of the purchase's discount, line by line, in the
-  // order `totals.lines` lists them (the allocation's `index`).
-  const shares = totals.lines.map(
+  // order `totals.lines` lists them (the allocation's `index`). Spec 050 (TASK-485): each line
+  // also carries its share of the friend's offer and of store credit.
+  const codeShares = totals.lines.map(
     (_entry, index) =>
       discount?.allocation.find(
         (share) => share.position === line.position && share.index === index,
       )?.shareMinor ?? 0,
   );
+  const shares =
+    reductions === null
+      ? codeShares
+      : totals.lines.map(
+          (_entry, index) =>
+            reductions.value.lineShares.get(`${line.position}:${index}`) ?? 0,
+        );
   const shareMinor = shares.reduce((sum, share) => sum + share, 0);
+  const codeMinor = codeShares.reduce((sum, share) => sum + share, 0);
+  const referral =
+    reductions === null
+      ? { friendMinor: 0, creditMinor: 0 }
+      : orderTotals(reductions.value.quote, line.position);
   const share = (index: number) =>
     (shares[index] ?? 0) > 0 ? { discountMinor: shares[index] ?? 0 } : {};
   const orderLines: PlaceOrderInput["lines"] = [];
@@ -349,7 +384,7 @@ async function orderInput(
       : {}),
     baseCurrency: totals.base.currency,
     baseTotalMinor: totals.base.amountMinor - baseShareMinor,
-    ...(discount === null || shareMinor === 0
+    ...(discount === null || codeMinor === 0
       ? {}
       : {
           discount: {
@@ -357,10 +392,37 @@ async function orderInput(
             codeSnapshot: discount.code,
             kind: discount.kind,
             percentBp: discount.percentBp,
-            amountMinor: shareMinor,
-            baseAmountMinor: baseShareMinor,
+            amountMinor: codeMinor,
+            baseAmountMinor: toBaseMinor(
+              codeMinor,
+              converted ? totals.ratePpm : null,
+            ),
             emailKeySha256: emailKey(buyer.email),
           },
+        }),
+    ...(reductions === null
+      ? {}
+      : {
+          reductions: [
+            ...(referral.friendMinor > 0
+              ? [
+                  {
+                    kind: "referral_friend" as const,
+                    sourceId: reductions.referralId,
+                    amountMinor: referral.friendMinor,
+                  },
+                ]
+              : []),
+            ...(referral.creditMinor > 0 && reductions.creditOwnerId !== null
+              ? [
+                  {
+                    kind: "store_credit" as const,
+                    sourceId: reductions.creditOwnerId,
+                    amountMinor: referral.creditMinor,
+                  },
+                ]
+              : []),
+          ],
         }),
     vatBreakdown: vat.map((split) => ({
       rateBp: split.rateBp,
@@ -387,6 +449,15 @@ async function orderInput(
     },
     lines: orderLines,
   };
+}
+
+/** The basket's referral reductions at placement, with the ids their rows are written under. */
+interface PlacedReductions {
+  readonly value: DraftReductions;
+  /** The id the friend's referral row gets, the `order_reduction` source of the offer. */
+  readonly referralId: string;
+  /** The signed-in buyer whose store credit is spent, the source of the credit reduction. */
+  readonly creditOwnerId: string | null;
 }
 
 const SAVEPOINT = "checkout_place";
@@ -473,8 +544,8 @@ async function placeWith(
   // the new total and presses again. Only when the review already showed the undiscounted total
   // (the page was drawn after the code stopped applying) does the placement go on without it.
   let discount: AppliedDiscount | null = null;
+  const deliveries = await pricedDeliveries(assessed.lines, locale, now);
   if (draft.discountCodeId !== null) {
-    const deliveries = await pricedDeliveries(assessed.lines, locale, now);
     const on = await discountCodesOn(
       draft.lines.map((line) => line.countryIso),
       discountFlagOf(context),
@@ -515,7 +586,29 @@ async function placeWith(
       }
     }
   }
-  const payable = discount?.total ?? total;
+  // Spec 050 §5.2 (TASK-485): the friend's offer and store credit again, under the code's and the
+  // credit's row locks. Anything changed since step 4 (the programme off, the code disabled, a
+  // setting changed, credit spent or expired) gives another total, so nothing is written below.
+  const reduced = await draftReductionsOf({
+    executor,
+    draft,
+    deliveries,
+    discount,
+    sessionCustomerId: context.sessionCustomerId ?? null,
+    now,
+    lock: true,
+    referralsFlag: referralsFlagOf(context),
+  });
+  if (reduced !== null) discount = reduced.discount;
+  const reductions: PlacedReductions | null =
+    reduced === null
+      ? null
+      : {
+          value: reduced,
+          referralId: randomUUID(),
+          creditOwnerId: context.sessionCustomerId ?? null,
+        };
+  const payable = reduced?.total ?? discount?.total ?? total;
   if (
     seen === null ||
     seen.amountMinor !== payable.amountMinor ||
@@ -573,7 +666,15 @@ async function placeWith(
       const totals = await lineTotals(line, locale, now);
       if (totals === null) throw new PlacementRefused("no_price");
       orders.push(
-        await orderInput(executor, draft, line, totals, customerId, discount),
+        await orderInput(
+          executor,
+          draft,
+          line,
+          totals,
+          customerId,
+          discount,
+          reductions,
+        ),
       );
     }
     const { purchaseId, orderIds } = await orderService.placePurchase(
@@ -587,6 +688,31 @@ async function placeWith(
       },
       { executor },
     );
+    if (reductions !== null && draft.mode !== "demo") {
+      await commitReferralReductions(executor, {
+        quote: reductions.value.quote,
+        mode: draft.mode,
+        currency: payable.currency,
+        purchaseId,
+        buyerCustomerId: customerId,
+        referralId: reductions.referralId,
+        orders: draft.lines.map((line, index) => ({
+          orderKey: line.position,
+          orderId: orderIds[index] ?? "",
+        })),
+        recipients: draft.lines.flatMap((line) =>
+          line.recipient === null
+            ? []
+            : [
+                {
+                  phoneE164: line.recipient.phone.e164,
+                  postcode: line.recipient.address["postcode"] ?? null,
+                  firstLine: addressLines(line.recipient.address)[0] ?? "",
+                },
+              ],
+        ),
+      });
+    }
     await step.authorise({ executor, purchaseId, orderIds });
     if (draft.mode === "demo") {
       for (const orderId of orderIds) {
@@ -622,6 +748,18 @@ async function placeWith(
   } catch (error) {
     await executor.execute(sql.raw(`ROLLBACK TO SAVEPOINT ${SAVEPOINT}`));
     await executor.execute(sql.raw(`RELEASE SAVEPOINT ${SAVEPOINT}`));
+    // Spec 050 (AC-20, AC-21, AC-36): another placement took the friend's offer or the credit
+    // first. Nothing was written; step 4 shows the total as it now is.
+    if (
+      error instanceof ReferralChangedError ||
+      error instanceof CreditChangedError
+    ) {
+      logger.info(
+        { draft_id: draft.id, code: error.code },
+        "checkout.reductions_changed_at_placement",
+      );
+      return { kind: "redirect", location: stepPath(locale, "review") };
+    }
     const code =
       error instanceof PlacementRefused
         ? error.code

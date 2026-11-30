@@ -339,6 +339,7 @@ describe.skipIf(server.url === undefined)(
         "analytics.ga4": () => Promise.resolve(),
         payouts: () => Promise.resolve(),
         reviews: () => Promise.resolve(),
+        referrals: () => Promise.resolve(),
         risk: riskOutboxHandler({
           disputesFor: (executor, id) => disputesFor(executor, id),
         }),

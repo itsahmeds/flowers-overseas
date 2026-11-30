@@ -52,3 +52,14 @@ export const BALANCE_FETCH_GIVE_UP_HOURS = 72;
 export const BALANCE_FETCH_BACKOFF_MINUTES: readonly number[] = [
   5, 15, 30, 60, 120, 240, 360,
 ];
+
+/**
+ * Spec 050 §5.2 `storeCreditSource`, §13 Q3 (TASK-485): the smallest amount a card is charged per
+ * currency, in minor units (GBP 0.30, EUR 0.50, PLN 2.00). Store credit never takes a purchase
+ * below it, so no payment is ever for less than the provider accepts.
+ */
+export const MIN_CHARGE_MINOR: Readonly<Record<string, number>> = {
+  GBP: 30,
+  EUR: 50,
+  PLN: 200,
+};

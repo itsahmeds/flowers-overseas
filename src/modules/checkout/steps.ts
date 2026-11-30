@@ -149,6 +149,8 @@ export interface StepContext {
   readonly analytics?: AnalyticsContext;
   /** Spec 034: the box's flag and review gate (injected by the suites). */
   readonly reminderGate?: ReminderGate;
+  /** Spec 050 (TASK-485): the signed-in buyer's customer id, for store credit at placement. */
+  readonly sessionCustomerId?: string | null;
 }
 
 /** The posted form as plain values: repeated keys become arrays, Next's own keys are dropped. */

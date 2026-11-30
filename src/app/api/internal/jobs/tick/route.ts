@@ -45,6 +45,13 @@ const DAILY_SECONDS = 86_400;
 /** Spec 018 C.7.4: the hour, UTC, the occasion reminders go out. */
 const REMINDERS_HOUR_UTC = 7;
 
+/** Spec 050 §5.2: 00:05 UTC of `now`'s UTC day, when the credit expiry runs. */
+function creditExpiryStartAfter(now: Date): Date {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 5),
+  );
+}
+
 /** 07:00 UTC of `now`'s UTC day: the day's job waits for it when enqueued earlier. */
 function remindersDailyStartAfter(now: Date): Date {
   return new Date(
@@ -251,6 +258,19 @@ export function POST(request: Request): Promise<Response> {
             },
           );
         }
+        // Spec 050 §5.2 "Jobs" (TASK-484): store credit past its expiry, once per UTC day from
+        // 00:05 (idempotent: a second run finds nothing left to expire).
+        await enqueue(
+          boss,
+          "referrals.credit_expiry",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "referrals.credit_expiry",
+            singletonSeconds: DAILY_SECONDS,
+            startAfter: creditExpiryStartAfter(now),
+          },
+        );
         const counts = await runTick(boss, JOB_HANDLERS);
         // Spec 025 AC-27: the dead man's switch, only after a tick that reached the database.
         await tickHeartbeat(boss.getDb() as QueueReader);

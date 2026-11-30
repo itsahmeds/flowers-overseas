@@ -81,6 +81,9 @@ const MATRIX: Record<string, readonly string[]> = {
   "capacity.edit": ["admin", "ops"],
   // spec 048 §5.2 (TASK-479): the business enquiries, admin only.
   "business.manage": ["admin"],
+  // spec 050 §5.2 "Permissions" (TASK-484, AC-3): admin only.
+  "referrals.view": ["admin"],
+  "referrals.manage": ["admin"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {

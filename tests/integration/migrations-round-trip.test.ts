@@ -88,6 +88,8 @@ const FUNCTIONS = [
   "blog_revision_freeze",
   "blog_revision_hash",
   "blog_slug_lock",
+  // 0053 (TASK-496): the calendar day guard.
+  "country_calendar_day_guard",
   // 0044 (TASK-294): `first_live_at`, `first_active_at` and the price-row guard (spec 012b §5.1
   // item 3).
   "country_first_live_at",
@@ -96,6 +98,7 @@ const FUNCTIONS = [
   "delivery_proof_asset_check",
   // 0037 (TASK-445): a discount code's shape (spec 047 §5.1).
   "discount_code_shape_check",
+  "email_match_key",
   "fulfillment_partner_coverage_country_guard",
   // 0021 (TASK-337): an issued invoice never changes (spec 018 §5.1, AC-16).
   "invoice_immutable",
@@ -110,6 +113,7 @@ const FUNCTIONS = [
   "order_line_payout_write_once",
   "order_mode_immutable",
   // 0013 (TASK-245): the reference function `order_reference_idx` reads (spec 010 §14 A2.2).
+  "order_reduction_total_check",
   "order_reference",
   "order_status_guard",
   // 0017 (TASK-254): the `AFTER INSERT ON outbox` fan-out to one delivery per target (spec 002
@@ -156,6 +160,8 @@ const FUNCTIONS = [
   "set_updated_at",
   "status_flip_guard",
   // 0052 (TASK-481): the plan's sum, its append-only history and its status guard.
+  "store_credit_balance_check",
+  "store_credit_immutable",
   "subscription_delivery_sum",
   "subscription_event_append_only",
   "subscription_status_guard",

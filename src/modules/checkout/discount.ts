@@ -53,6 +53,11 @@ import {
   recordFailure,
 } from "@/modules/discounts";
 import type { OrderExecutor } from "@/modules/orders";
+import {
+  loadSetting,
+  normaliseReferralCode,
+  resolveReferralCode,
+} from "@/modules/referrals";
 
 import { type AssessedLine, assessBasket } from "./basket";
 import {
@@ -60,6 +65,7 @@ import {
   type DraftConnection,
   loadDraftForUpdate,
   saveDraftDiscount,
+  saveDraftReferral,
   withDraftConnection,
 } from "./draft";
 import type { CheckoutFlagReader } from "./mode";
@@ -540,6 +546,11 @@ export async function runApplyDiscount(
       // An empty or oversized field is not a guess: refused as `unknown`, not counted.
       if (!parsed.success) return refuse({ reason: "unknown" });
 
+      // Spec 050 §5.2 item 4 (AC-18): a value of the referral pattern is a friend's code first;
+      // an unknown one falls through to the generic invalid-code message below.
+      const referral = await typedReferralCode(executor, draft, typed, now);
+      if (referral !== null) return { kind: "notice", notice: referral };
+
       const code = await (context.lookup ?? lookupTypedCode)(
         parsed.data.code,
         connection,
@@ -599,6 +610,40 @@ export async function runApplyDiscount(
       };
     },
   );
+}
+
+/**
+ * A friend's referral code typed into the code field (spec 050 §5.2 item 4, AC-18): saved on the
+ * draft as if it came from `fo_ref`, with the offer's amount in the purchase's currency. Null when
+ * the value is not an existing referral code, so spec 047's lookup runs as before. Whether the
+ * offer applies is decided on the basket like any friend's offer (one offer per order, §13 Q23).
+ */
+async function typedReferralCode(
+  executor: OrderExecutor,
+  draft: Draft,
+  typed: string,
+  now: Date,
+): Promise<DiscountNotice | null> {
+  if (normaliseReferralCode(typed) === null) return null;
+  const found = await resolveReferralCode(executor, typed);
+  if (found === null || !found.active || draft.currency === null) return null;
+  const setting = await loadSetting(executor, draft.currency);
+  if (setting === null) return null;
+  await saveDraftReferral(draft.id, { referralCodeId: found.id }, now, {
+    executor,
+  });
+  logger.info(
+    { draft_id: draft.id, referral_code_id: found.id },
+    "checkout.referral_code_typed",
+  );
+  return {
+    kind: "applied",
+    code: found.code,
+    amount: IntegerMoneySchema.parse({
+      amountMinor: setting.rewardMinor,
+      currency: setting.currency,
+    }),
+  };
 }
 
 /** `removeDiscountAction` without Next: clears the draft's code (§5.2). */

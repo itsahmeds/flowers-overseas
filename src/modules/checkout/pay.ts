@@ -115,6 +115,9 @@ export async function runPay(
         ...(context.analytics === undefined
           ? {}
           : { analytics: context.analytics }),
+        ...(context.sessionCustomerId === undefined
+          ? {}
+          : { sessionCustomerId: context.sessionCustomerId }),
       },
       parsed.success
         ? {

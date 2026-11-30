@@ -1218,16 +1218,16 @@ function summaryFor(
 /** The VAT inside the total, by rate, summed over every delivery (§14 A-founder-2026-10-22 item 5). */
 function vatLines(screen: StepScreen, t: Translate): VatLine[] {
   const byRate = new Map<number, { vatMinor: number; currency: string }>();
-  // Spec 047 (AC-8): with a code applied, the VAT of what is paid, rate by rate.
-  if (screen.discount !== null) {
-    for (const split of screen.discount.vat) {
-      byRate.set(split.rateBp, {
-        vatMinor: split.vatMinor,
-        currency: screen.discount.total.currency,
-      });
-    }
+  // Spec 047 (AC-8), spec 050 (AC-19): with a code or a referral reduction applied, the VAT of
+  // what is paid, rate by rate.
+  const paidVat = screen.reductions?.vat ?? screen.discount?.vat ?? null;
+  for (const split of paidVat ?? []) {
+    byRate.set(split.rateBp, {
+      vatMinor: split.vatMinor,
+      currency: screen.total?.currency ?? "",
+    });
   }
-  for (const line of screen.discount === null ? screen.lines : []) {
+  for (const line of paidVat === null ? screen.lines : []) {
     for (const split of line.totals?.vat ?? []) {
       const entry = byRate.get(split.rateBp);
       byRate.set(split.rateBp, {

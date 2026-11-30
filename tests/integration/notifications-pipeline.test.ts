@@ -1144,6 +1144,7 @@ describe.skipIf(server.url === undefined)(
           "analytics.ga4": noop,
           risk: noop,
           reviews: noop,
+          referrals: noop,
         },
         transaction: savepoints,
         orderId: options.orderId,

@@ -17,6 +17,8 @@ import type { ReactElement } from "react";
 import { z } from "zod";
 
 import { isLocaleCode } from "@/config/locales";
+import { REFERRALS_CONFIG } from "@/config/referrals";
+import { getBuyerContext } from "@/lib/auth/buyer";
 import {
   CHECKOUT_COOKIE_NAME,
   CHECKOUT_ECHO_COOKIE_NAME,
@@ -75,6 +77,10 @@ export default async function CheckoutPage({
     token: isDraftToken(value) ? value : null,
     step: query.step,
     line: query.line,
+    // Spec 050 (TASK-485): the friend's offer cookie, read on this no-store page only, and the
+    // signed-in buyer for store credit.
+    referralCookie: jar.get(REFERRALS_CONFIG.cookies.code)?.value ?? null,
+    sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
   });
   if (screen.kind === "placed") redirect(`/${locale}/checkout/done`);
   if (screen.kind === "unpaid") {

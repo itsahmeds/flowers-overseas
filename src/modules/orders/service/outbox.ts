@@ -24,6 +24,7 @@ import {
   paymentOutboxTargets,
   payoutOutboxTargets,
   reviewOutboxTargets,
+  referralOutboxTargets,
   riskOutboxTargets,
   routingOutboxTargets,
 } from "../outbox/routes";
@@ -103,6 +104,7 @@ export function outboxTargets(
     ...withoutPeopleUnlessLive(analyticsOutboxTargets(event, mode), mode),
     ...withoutPeopleUnlessLive(riskOutboxTargets(event, mode), mode),
     ...withoutPeopleUnlessLive(reviewOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(referralOutboxTargets(event, mode), mode),
   ]) {
     if (seen.has(target.name)) continue;
     seen.add(target.name);
