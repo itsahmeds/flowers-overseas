@@ -43,6 +43,10 @@ One dated bullet per `/review`, newest last.
 
 - 2026-12-01 03:14 to 04:20: migration 0055 + down, Drizzle mirror, RLS map; module (schemas, submit, sink, alert, flag, admin, state, view); admin list and detail, nav count, cache tag, 413 body bound; retention handler; unit and integration tests; RoPA row and runbook; rebased on main (subscriptions, blog) and resolved message conflicts; de and pl key drafts.
 
+## Copy approval
+
+- founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text: the 32 English message keys of the business page and content/pages/en/business.md, exactly as printed.
+
 ## Result
 
 PR https://github.com/itsahmeds/flowers-overseas/pull/573, one feature PR closing TASK-479 and TASK-480. Migration `0054_business_enquiry` (+ down): table, checks, RLS (public insert only, staff all), retention row 365 days, flag `business.enquiry_form` off, masked audit trigger. `src/modules/business/` holds the input schema, `submitBusinessEnquiry` (checks in §5.2's order), `dbBusinessEnquirySink`, the founder alert (`business_enquiry_alert`, `BUSINESS_ENQUIRIES_NOTIFY_EMAIL`), admin reads and `setBusinessEnquiryStatus`; admin at `/admin/business-enquiries` (permission `business.manage`, admin only). Tests: unit `tests/unit/business-enquiry.test.ts` 35 cases plus additions to rls-policies, pages-check, env, feature-flags, admin-permissions; integration `tests/integration/business-enquiry.test.ts` 5 cases (T-08, T-16, T-17, T-18, T-19) green on PG16 with the migration renumbered locally to 0052. Copy approval: `.claude/state/record-approval-479.py` (`--check` passes). Founder steps: set `BUSINESS_ENQUIRIES_NOTIFY_EMAIL` in Railway, then flip `business.enquiry_form` after the migration.

@@ -59,6 +59,8 @@ honestyAllow:
     rule: "delivery date"
     reason: "Spec 048 Appendix A's intro: the buyer chooses the delivery day at checkout, as on every product page."
 source: human
-reviewed: false
+reviewed: true
+reviewedBy: "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text"
+reviewedAt: "2026-11-30"
 updatedAt: "2026-12-01"
 ---
