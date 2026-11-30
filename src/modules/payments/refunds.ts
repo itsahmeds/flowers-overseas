@@ -692,7 +692,8 @@ export async function requestRefund(
   const currency: string = input.amount.currency;
   const decision = await (async (): Promise<RequestDecision> => {
     const [paymentRaw] = await executor.execute(sql`
-        SELECT p.id, p.purchase_id, p.status, p.currency_code, p.amount_captured_minor
+        SELECT p.id, p.purchase_id, p.subscription_id, p.status, p.currency_code,
+               p.amount_captured_minor
         FROM payment p JOIN "order" o ON o.purchase_id = p.purchase_id
         WHERE o.id = ${orderId} AND p.status = 'captured'
         FOR UPDATE OF p`);

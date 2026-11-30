@@ -376,6 +376,10 @@
         },
         "merchant": {
           "google_feed": "Serves this destination's Google Merchant Center feed. Off: the feed is empty, so Google removes the listings at its next fetch."
+        },
+        "subscriptions": {
+          "open": "Sells monthly flowers for this destination: the plan page and the plan checkout. Off: the plan page is not found and nothing new is sold; plans already paid for keep delivering.",
+          "materialise": "Turns each monthly-flowers delivery into an order 7 days before its date. Off: deliveries already paid for wait, so turn it off only for a short pause."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",

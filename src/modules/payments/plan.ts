@@ -34,8 +34,10 @@ import {
   WAITING,
   minorOf,
   providerColumn,
+  reconcile,
   resolveLifecycle,
   setCaptured,
+  systemTransaction,
   type Decision,
   type LifecycleDeps,
   type Payment,
@@ -43,7 +45,11 @@ import {
   type StartPaymentResult,
 } from "./lifecycle.ts";
 import { paymentMethodTypesFor } from "./methods.ts";
-import { isProviderFailure, type ProviderIntent } from "./provider.ts";
+import {
+  isProviderFailure,
+  type PaymentProvider,
+  type ProviderIntent,
+} from "./provider.ts";
 
 /** What a payment pays for (spec 049 §5.2's `PaymentSubject`). */
 export type PaymentSubject =
@@ -378,4 +384,63 @@ export async function requestPlanRefund(
     UPDATE subscription_delivery SET refund_id = ${refundId}
     WHERE subscription_id = ${input.subscriptionId} AND id IN (${ids})`);
   return { kind: "requested", refundId, amountMinor };
+}
+
+/** What closing an unpaid plan's payment found (`closePlanPayment`). */
+export type PlanPaymentClose = "paid" | "closed" | "kept";
+
+/**
+ * Before an unpaid plan expires (spec 049 §5.2 "Jobs", `subscription.expire_unpaid`): its live
+ * payment, if any, is reconciled once more (a plan paid at the last moment is `paid`, never
+ * expired), then its intent is cancelled at the provider (key `void:{paymentId}`) and the row
+ * ends `cancelled` (a method was tried) or `failed`. `kept` when the provider does not confirm the
+ * cancel: the plan waits for the next run. The provider is built only when an intent exists.
+ */
+export async function closePlanPayment(
+  subscriptionId: string,
+  deps: Omit<LifecycleDeps, "provider"> & {
+    readonly provider: () => PaymentProvider;
+  },
+): Promise<PlanPaymentClose> {
+  const id = z.uuid().parse(subscriptionId);
+  const transaction = deps.transaction ?? systemTransaction;
+  const [row] = await transaction((executor) =>
+    executor.execute(sql`
+      SELECT id, status, provider_ref FROM payment
+      WHERE subscription_id = ${id}
+        AND status NOT IN (${ENDED_PAYMENT[0]}, ${ENDED_PAYMENT[1]})`),
+  );
+  if (row === undefined) return "closed";
+  const payment = LivePaymentRow.parse(row);
+  if (payment.status === "captured") return "paid";
+  if (payment.provider_ref !== null) {
+    const lifecycle: LifecycleDeps = { ...deps, provider: deps.provider() };
+    const intent = await lifecycle.provider.retrieveIntent(
+      payment.provider_ref,
+    );
+    if (isProviderFailure(intent)) return "kept";
+    const synced = await reconcile(payment.id, intent, lifecycle);
+    if (synced.outcome === "captured") return "paid";
+    const cancelled = await lifecycle.provider.cancel(
+      payment.provider_ref,
+      `void:${payment.id}`,
+    );
+    if (isProviderFailure(cancelled) || cancelled.status !== "canceled") {
+      logger.warn(
+        { subscription_id: id, payment_id: payment.id, outcome: "kept" },
+        "payments.end_attempts_kept",
+      );
+      return "kept";
+    }
+  }
+  const now = deps.now?.() ?? new Date();
+  await transaction((executor) =>
+    executor.execute(sql`
+      UPDATE payment
+      SET status = CASE WHEN method IS NULL THEN 'failed' ELSE 'cancelled' END,
+          failed_at = CASE WHEN method IS NULL THEN ${now.toISOString()}::timestamptz
+                      ELSE failed_at END
+      WHERE id = ${payment.id} AND status NOT IN ('cancelled', 'failed', 'captured')`),
+  );
+  return "closed";
 }

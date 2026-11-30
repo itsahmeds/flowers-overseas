@@ -10,9 +10,9 @@
  *  - `completePlans(now)` (`subscription.complete`, daily): an `active` plan with no `scheduled`
  *    delivery whose every materialised order is delivered or later, or cancelled, moves to
  *    `completed`.
- *  - `expireUnpaidPlans(now)` (`subscription.expire_unpaid`): a `pending_payment` plan older than
- *    spec 013's unpaid window moves to `expired`; its payment, when one exists, is closed by the
- *    payments sweep's provider cancel (carry-forward in the brief).
+ *  - `expireUnpaidPlans(closePayment, now)` (`subscription.expire_unpaid`): a `pending_payment`
+ *    plan older than spec 013's unpaid window has its payment closed at the provider
+ *    (`closePlanPayment`), then moves to `expired`.
  */
 import { sql } from "drizzle-orm";
 import { z } from "zod";
@@ -21,6 +21,7 @@ import { STATES } from "@/config/order-machine";
 import { UNPAID_PURCHASE_TIMEOUT_MINUTES } from "@/config/payments";
 import { logger } from "@/lib/logger";
 import { withExecutor, type OrderExecutor } from "@/modules/orders";
+import type { PlanPaymentClose } from "@/modules/payments";
 
 import { materialiseOneWith } from "./materialise";
 import { transitionWith } from "./service";
@@ -104,8 +105,14 @@ export async function completePlans(
   return ids.length;
 }
 
-/** Moves every `pending_payment` plan past the unpaid window to `expired`; returns how many. */
+/**
+ * Moves every `pending_payment` plan past the unpaid window to `expired`, once `closePayment` has
+ * closed its payment (spec 049 §5.2: "cancels their payment intent"); a plan paid at the last
+ * moment, or whose intent the provider did not cancel, is left for its own path. Returns how many
+ * expired.
+ */
 export async function expireUnpaidPlans(
+  closePayment: (subscriptionId: string) => Promise<PlanPaymentClose>,
   now: Date = new Date(),
   transaction: Transaction = systemTransaction("subscriptions.expire_unpaid"),
 ): Promise<number> {
@@ -116,14 +123,26 @@ export async function expireUnpaidPlans(
     const rows = await executor.execute(sql`
       SELECT s.id FROM subscription s
       WHERE s.status = 'pending_payment' AND s.created_at <= ${cutoff.toISOString()}::timestamptz
-        AND NOT EXISTS (SELECT 1 FROM payment p
-                        WHERE p.subscription_id = s.id AND p.status = 'captured')`);
+      ORDER BY s.created_at, s.id`);
     return rows.map((row) => z.uuid().parse(row["id"]));
   });
+  let expired = 0;
   for (const id of ids) {
-    await transaction((executor) =>
-      transitionWith(executor, id, "subscription.expired", EXPIRE_ACTOR, {}),
-    );
+    if ((await closePayment(id)) !== "closed") continue;
+    const moved = await transaction(async (executor) => {
+      const [plan] = await executor.execute(sql`
+        SELECT status FROM subscription WHERE id = ${id} FOR UPDATE`);
+      if (plan?.["status"] !== "pending_payment") return false;
+      await transitionWith(
+        executor,
+        id,
+        "subscription.expired",
+        EXPIRE_ACTOR,
+        {},
+      );
+      return true;
+    });
+    if (moved) expired += 1;
   }
-  return ids.length;
+  return expired;
 }

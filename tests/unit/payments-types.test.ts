@@ -96,6 +96,7 @@ describe("no exported payments function takes a charge amount (spec 013 AC-9, T-
       "balanceKindOf",
       "balanceProviderFromEnv",
       "cancelOrder",
+      "closePlanPayment",
       "createPaymentAcceptedOrderEffect",
       "declineMessageKey",
       "deliverAcceptance",

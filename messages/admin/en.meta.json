@@ -13718,5 +13718,15 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "c83f54a537da8d8602b079b9623e556d6d2cba6f4d170c36501a38445e09a941"
+  },
+  "admin.flags.description.subscriptions.open": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dcc61b99cfd8399293f374d57c87bac542811b28fb1769411be43ef7d3f3537c"
+  },
+  "admin.flags.description.subscriptions.materialise": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3b80310732f5d1beee4b800cddde37546cf3f9e6fcc72334c302f109694fe7fb"
   }
 }

@@ -89,7 +89,7 @@ export interface LifecycleDeps {
   readonly methodSources?: () => Promise<MethodSources>;
 }
 
-const systemTransaction: PaymentTransaction = (fn) =>
+export const systemTransaction: PaymentTransaction = (fn) =>
   withExecutor(undefined, "payments", fn);
 
 export interface Resolved {

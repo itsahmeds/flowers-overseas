@@ -223,10 +223,12 @@ export { type OrderDispute, disputesFor } from "./disputes.ts";
 // Spec 049 §5.2's amendments to spec 013 (TASK-481): a plan's one charge, its reconcile hook and
 // the refund of its scheduled deliveries.
 export {
+  closePlanPayment,
   onPlanPaymentCaptured,
   requestPlanRefund,
   startPlanPayment,
   type PaymentSubject,
   type PlanCapturedHandler,
+  type PlanPaymentClose,
   type PlanRefundRequest,
 } from "./plan.ts";
