@@ -373,6 +373,9 @@
         },
         "catalogue": {
           "placeholder_window": "Lets placeholder bouquets be retired, removed and renamed freely before the site opens to search engines. Admin only. It is turned off once, when indexing opens, and never on again."
+        },
+        "delivery": {
+          "capacity": "Florist capacity decides which dates can be ordered for this country: a date is fully booked once the florists' orders for it reach their capacity. Off: no date is ever fully booked and checkout does not check capacity; orders still go to a florist with room on the date."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
@@ -445,6 +448,12 @@
           "placeholder_window": {
             "off": "Placeholder bouquets will be held to the same rules as real ones: once a product has been on sale in a live country it cannot be retired, taken off a country or renamed. This cannot be turned back on. Type the flag's name to confirm.",
             "on": "This flag cannot be turned on again once it is off."
+          }
+        },
+        "delivery": {
+          "capacity": {
+            "on": "Dates in this country will show as fully booked once the florists' capacity for them is used, and checkout will check capacity. Type the flag's name to confirm.",
+            "off": "No date in this country will show as fully booked and checkout will stop checking capacity. Orders still go to a florist with room on the date. Type the flag's name to confirm."
           }
         }
       },
