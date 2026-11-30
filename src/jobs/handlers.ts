@@ -64,7 +64,9 @@ import {
   routingDeadline,
 } from "../modules/orders";
 import { fxSnapshotStatus } from "../modules/catalog";
+import { expireCredit, referralsOutboxHandler } from "../modules/referrals";
 import {
+  type AlertName,
   dispatchAlert,
   raiseAlert,
   runDailySummary,
@@ -260,6 +262,20 @@ registerOutboxHandler(
   "risk",
   riskOutboxHandler({
     disputesFor: (executor, orderId) => disputesFor(executor, orderId),
+  }),
+);
+
+// Spec 050 §5.2 "The outbox consumer" (TASK-484): the `referrals` target. Referral and store
+// credit rows only: the reward on delivery, the voids and revocations, the credit given back.
+registerOutboxHandler(
+  "referrals",
+  referralsOutboxHandler({
+    alert: (name, fields) => {
+      void raiseAlert(name as AlertName, {
+        component: "site",
+        subKey: fields["referral_id"] ?? name,
+      });
+    },
   }),
 );
 
@@ -509,6 +525,16 @@ export const JOB_HANDLERS: JobHandlers = {
   // re-read, a sent or skipped one is passed over, and the delivery is keyed by invite.
   "review.request": async () => {
     await runReviewRequestJob();
+  },
+  // Spec 050 §5.2 "Jobs" (TASK-484): one `expire` movement per grant past its expiry.
+  "referrals.credit_expiry": async () => {
+    const { withExecutor } = await import("../modules/orders");
+    const expired = await withExecutor(
+      undefined,
+      "referrals.credit_expiry",
+      (executor) => expireCredit(executor, new Date()),
+    );
+    logger.info({ count: expired }, "referrals.credit_expiry");
   },
   // Spec 022a §5.2 (TASK-372): writes two columns from the reviews and offers; re-running it
   // writes the same values.

@@ -124,6 +124,13 @@ export const NotificationsResendPayload = z
 export const OrderCloseSweepPayload = z.object({}).strict();
 
 /**
+ * `referrals.credit_expiry` (spec 050 §5.2 "Jobs", AC-34; TASK-484): one `expire` movement of the
+ * remainder of every store credit grant past its expiry. Takes nothing; the minute tick enqueues
+ * one run per UTC day from 00:05.
+ */
+export const ReferralsCreditExpiryPayload = z.object({}).strict();
+
+/**
  * `review.request` (spec 022a §5.2, AC-7, AC-8; TASK-370): one run of the review invitation, which
  * sends B9 for every due invite (at most 50) while `reviews.invite` is on, and marks the expired.
  * Takes nothing; the minute tick enqueues one run under a `singletonKey`.
@@ -417,6 +424,10 @@ export const REGISTERED_JOBS = {
   },
   "order.close_sweep": { version: 1, payload: OrderCloseSweepPayload },
   "review.request": { version: 1, payload: ReviewRequestPayload },
+  "referrals.credit_expiry": {
+    version: 1,
+    payload: ReferralsCreditExpiryPayload,
+  },
   "partners.rating_refresh": {
     version: 1,
     payload: PartnersRatingRefreshPayload,

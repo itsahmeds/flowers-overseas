@@ -1475,6 +1475,72 @@ const merchantFeedChecks: PolicyHandler = async ({ db, cutoff, dryRun }) => {
   };
 };
 
+/**
+ * `referral_chain` (spec 050 §5.1, AC-43): a referral created before the cut-off, with its credit
+ * grant and that grant's movements, once no grant of the chain has credit left; a `restore` grant
+ * granted before the cut-off with nothing left, with its movements. The sweep's `system` role and
+ * `retention.sweep` action are what `store_credit_immutable` lets delete.
+ */
+const referralChain: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const emptyGrant = sql`NOT EXISTS (
+    SELECT 1 FROM public.store_credit_balance b WHERE b.grant_id = g.id AND b.remaining_minor > 0)`;
+  const grants = await rows<{ id: string; referral_id: string | null }>(
+    db,
+    sql`SELECT g.id, g.referral_id FROM public.store_credit_grant g
+        LEFT JOIN public.referral r ON r.id = g.referral_id
+        WHERE ${emptyGrant}
+          AND ((g.source = 'referral' AND r.created_at <= ${ts(cutoff)})
+            OR (g.source = 'restore' AND g.granted_at <= ${ts(cutoff)}))`,
+  );
+  const referrals = await rows<{ id: string }>(
+    db,
+    sql`SELECT r.id FROM public.referral r
+        WHERE r.created_at <= ${ts(cutoff)}
+          AND NOT EXISTS (
+            SELECT 1 FROM public.store_credit_grant g WHERE g.referral_id = r.id AND NOT ${emptyGrant})`,
+  );
+  if (!dryRun) {
+    for (const grant of grants) {
+      await db.execute(
+        sql`DELETE FROM public.store_credit_movement WHERE grant_id = ${grant.id}::uuid`,
+      );
+      await db.execute(
+        sql`DELETE FROM public.store_credit_grant WHERE id = ${grant.id}::uuid`,
+      );
+    }
+    for (const referral of referrals) {
+      await db.execute(
+        sql`DELETE FROM public.referral WHERE id = ${referral.id}::uuid`,
+      );
+    }
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { store_credit_grant: grants.length, referral: referrals.length },
+    skipped: {},
+  };
+};
+
+/** `card_fingerprint_hmac` (spec 050 §5.1, AC-43): the HMAC set null 13 months after capture. */
+const cardFingerprintHmac: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const due = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.payment
+        WHERE card_fingerprint_hmac IS NOT NULL AND captured_at <= ${ts(cutoff)}`,
+  );
+  if (!dryRun) {
+    await db.execute(
+      sql`UPDATE public.payment SET card_fingerprint_hmac = NULL
+          WHERE card_fingerprint_hmac IS NOT NULL AND captured_at <= ${ts(cutoff)}`,
+    );
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { payment: due[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
 /** The handler per `retention_policy.key`. A key absent here is reported `no_handler`. */
 export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   recipient_contact: recipientContact,
@@ -1519,6 +1585,8 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   subscription_unpaid: subscriptionUnpaid,
   business_enquiry: businessEnquiries,
   merchant_feed_check: merchantFeedChecks,
+  referral_chain: referralChain,
+  card_fingerprint_hmac: cardFingerprintHmac,
 };
 
 /**

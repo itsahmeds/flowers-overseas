@@ -20,7 +20,7 @@
  */
 import { z } from "zod";
 
-const TaxQuestionSchema = z.discriminatedUnion("state", [
+export const TaxQuestionSchema = z.discriminatedUnion("state", [
   z.object({ state: z.literal("open") }).strict(),
   z
     .object({

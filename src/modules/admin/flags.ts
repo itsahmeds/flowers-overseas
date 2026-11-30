@@ -37,6 +37,7 @@ import {
   isRegisteredFlagKey,
 } from "@/config/feature-flags";
 import { invalidate } from "@/lib/cache";
+import { referralSwitchReadiness } from "@/modules/referrals";
 import type { DbActor, DbTransaction } from "@/lib/db";
 import { dirtiedTags } from "@/lib/flags";
 import { type Logger, logger as processLogger } from "@/lib/logger";
@@ -84,7 +85,8 @@ export type FlagToggleRefusal =
   | "mismatch"
   | "conflict"
   | "not_seeded"
-  | "one_way";
+  | "one_way"
+  | "not_ready";
 
 export type FlagToggleResult =
   | {
@@ -94,7 +96,12 @@ export type FlagToggleResult =
       readonly enabled: boolean;
       readonly changed: boolean;
     }
-  | { readonly ok: false; readonly reason: FlagToggleRefusal };
+  | {
+      readonly ok: false;
+      readonly reason: FlagToggleRefusal;
+      /** `not_ready` (spec 050 `REFERRALS_NOT_READY`): what is missing before it may turn on. */
+      readonly missing?: readonly string[];
+    };
 
 /** One value of a registered key: a scope, what `isEnabled` answers for it, and its version. */
 export interface FlagValueView {
@@ -221,16 +228,29 @@ export interface FlagToggleDeps {
   readonly run: AdminRunner;
   readonly invalidate: (tags: readonly string[]) => Promise<unknown>;
   readonly log: Logger;
+  /**
+   * What is missing before `key` may turn on; empty when nothing is. Spec 050 §5.2 "Switch
+   * readiness": `referrals.enabled` turns on only when `referralSwitchReadiness()` is ready.
+   */
+  readonly readiness: (
+    db: DbTransaction,
+    key: FlagKey,
+  ) => Promise<readonly string[]>;
 }
 
 const defaultToggleDeps: FlagToggleDeps = {
   run: adminRunner,
   invalidate: (tags) => invalidate(tags),
   log: processLogger,
+  readiness: async (db, key) =>
+    key === "referrals.enabled"
+      ? (await referralSwitchReadiness(db)).missing
+      : [],
 };
 
 type WriteOutcome =
   | { readonly kind: "saved"; readonly changed: boolean }
+  | { readonly kind: "not_ready"; readonly missing: readonly string[] }
   | { readonly kind: "conflict" }
   | { readonly kind: "not_seeded" };
 
@@ -325,8 +345,17 @@ export async function toggleFlag(
       ...(actor.requestId === undefined ? {} : { requestId: actor.requestId }),
       action: FLAG_ACTIONS.toggle,
     },
-    (db) => writeToggle(db, key, scope, toggle.data.enabled, version),
+    async (db): Promise<WriteOutcome> => {
+      if (toggle.data.enabled) {
+        const missing = await deps.readiness(db, key);
+        if (missing.length > 0) return { kind: "not_ready", missing };
+      }
+      return writeToggle(db, key, scope, toggle.data.enabled, version);
+    },
   );
+  if (outcome.kind === "not_ready") {
+    return { ok: false, reason: "not_ready", missing: outcome.missing };
+  }
   if (outcome.kind === "conflict") return { ok: false, reason: "conflict" };
   if (outcome.kind === "not_seeded") return { ok: false, reason: "not_seeded" };
 

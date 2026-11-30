@@ -76,6 +76,7 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "privacy.resume",
       "privacy.sla_check",
       // spec 018 §14 C.7.4 (TASK-353): one day's occasion reminders.
+      "referrals.credit_expiry",
       "reminders.daily",
       "retention.sweep",
       // spec 022a §5.2 (TASK-370): the review invitation, now registered.

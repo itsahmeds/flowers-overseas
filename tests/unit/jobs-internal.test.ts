@@ -489,6 +489,17 @@ describe("the route files, as Next loads them", () => {
           singletonSeconds: 86_400,
         },
       ],
+      // Spec 050 §5.2 (TASK-484): store credit expiry, once per UTC day from 00:05.
+      [
+        "referrals.credit_expiry",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "referrals.credit_expiry",
+          singletonSeconds: 86_400,
+          startAfter: expect.any(Date),
+        },
+      ],
     ]);
     const daily = enqueue.mock.calls.find(
       (call) => call[1] === "reminders.daily",

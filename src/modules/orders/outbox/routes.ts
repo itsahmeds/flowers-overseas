@@ -62,6 +62,12 @@
  * | Event                  | `live`    | Step                                                     |
  * |------------------------|-----------|----------------------------------------------------------|
  * | `order.photo_uploaded` | `reviews` | one `review_invite`: photo + 24 h to send, + 30 days to expire |
+ *
+ * Spec 050 §5.2 "The outbox consumer" (TASK-484) adds `referrals` (audience `system`: referral and
+ * store credit rows only, no message), for `test` and `live`, none in `demo`: `order.captured`
+ * (the card checks), `order.delivered` (the reward), `order.abandoned`, `order.payment_failed`,
+ * `order.cancelled`, `order.cancelled_refunded`, `order.refunded_partial`, `order.refunded_full`
+ * and `order.chargeback_opened`.
  */
 import type { OrderEventType, OrderMode } from "../service/events";
 import type { OutboxTarget } from "../service/outbox";
@@ -79,6 +85,7 @@ export const OUTBOX_TARGET_NAMES = [
   "analytics.ga4",
   "risk",
   "reviews",
+  "referrals",
 ] as const;
 
 export type OutboxTargetName = (typeof OUTBOX_TARGET_NAMES)[number];
@@ -321,4 +328,38 @@ export function reviewOutboxTargets(
   mode: OrderMode,
 ): readonly OutboxTarget[] {
   return REVIEW_OUTBOX_ROUTES[event]?.[mode] ?? [];
+}
+
+/** The `referrals` target: spec 050's referral and store credit consumer (`src/modules/referrals`). */
+export const REFERRALS_TARGET = {
+  name: "referrals",
+  audience: "system",
+} as const satisfies OutboxTarget & { name: OutboxTargetName };
+
+const REFERRAL_EVENTS = [
+  "order.captured",
+  "order.delivered",
+  "order.abandoned",
+  "order.payment_failed",
+  "order.cancelled",
+  "order.cancelled_refunded",
+  "order.refunded_partial",
+  "order.refunded_full",
+  "order.chargeback_opened",
+] as const satisfies readonly OrderEventType[];
+
+/** Spec 050 §5.2's rows: `test` and `live`, none in `demo`. */
+export const REFERRAL_OUTBOX_ROUTES: ModeOutboxRoutes = Object.fromEntries(
+  REFERRAL_EVENTS.map((event) => [
+    event,
+    { test: [REFERRALS_TARGET], live: [REFERRALS_TARGET] },
+  ]),
+);
+
+/** The targets spec 050's rows give `event` for an order in `mode`. Pure. */
+export function referralOutboxTargets(
+  event: OrderEventType,
+  mode: OrderMode,
+): readonly OutboxTarget[] {
+  return REFERRAL_OUTBOX_ROUTES[event]?.[mode] ?? [];
 }

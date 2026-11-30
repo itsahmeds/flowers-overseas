@@ -73,6 +73,9 @@ export const adminPermissions = [
   "capacity.edit",
   // spec 048 §2 "Admin" (TASK-479): the business enquiries, their contact data and status moves.
   "business.manage",
+  // spec 050 §5.2 "Permissions" (TASK-484): the referrals page, and its settings and actions.
+  "referrals.view",
+  "referrals.manage",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -141,6 +144,9 @@ export const ADMIN_PERMISSIONS: Readonly<
   "capacity.edit": ["admin", "ops"],
   // spec 048 §5.2: `setBusinessEnquiryStatus` is admin only (`requireAdmin()`), and so is the page.
   "business.manage": ["admin"],
+  // spec 050 §5.2 "Permissions" (TASK-484, AC-3): admin only.
+  "referrals.view": ["admin"],
+  "referrals.manage": ["admin"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

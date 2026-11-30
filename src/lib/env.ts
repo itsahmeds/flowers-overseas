@@ -30,6 +30,11 @@ export {
   riskHashKey,
 } from "./env.risk";
 export {
+  FINGERPRINT_HMAC_KEY_KEY,
+  type FingerprintHmacKey,
+  fingerprintHmacKey,
+} from "./env.referrals";
+export {
   BUSINESS_ENQUIRIES_NOTIFY_EMAIL_KEY,
   FLORIST_APPLICATIONS_NOTIFY_EMAIL_KEY,
   businessEnquiriesNotifyEmail,

@@ -385,6 +385,24 @@ export const ALERT_REGISTRY = {
     actBy: "none",
     runbook: rb("reviews", "reviews-pending-overdue"),
   },
+  // Spec 050 §11 (TASK-484): a friend's card matching the referrer's or another customer's (one
+  // alert per referral, its id the sub-key).
+  "referrals.self_referral_payment": {
+    severity: "P3",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("referrals", "void-a-suspicious-referral"),
+  },
+  "referrals.repeat_card": {
+    severity: "P3",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("referrals", "void-a-suspicious-referral"),
+  },
   "partners.rating_low": {
     severity: "P3",
     scope: "component",

@@ -64,6 +64,7 @@ const complete: HandlerRegistry = {
   "analytics.ga4": noop,
   risk: noop,
   reviews: noop,
+  referrals: noop,
   payouts: noop,
 };
 
