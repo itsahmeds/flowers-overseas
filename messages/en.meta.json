@@ -10260,5 +10260,50 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "76103899ad4fd16e81a72ec8740d6e70c99a68ee65f39efca596923e955124b0"
+  },
+  "planCancel.intro": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a1e794740cb2834a88ff6f946edc9630597e4e7317e087d55d2c7dd477e5c9ea"
+  },
+  "planCancel.reference": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0b6183ee295494cbcf20e6d524f77a12c7887f77c58d866bb00274ba9dacd752"
+  },
+  "planCancel.referenceHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c30504f1d9d26bdef6408e2f37f6c5895637c785b5eb4d09d66c45f442678c61"
+  },
+  "planCancel.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8980d194ab4100b2ec82b554719a77603e3f99616392e20669a05e159d7d1ab7"
+  },
+  "planCancel.receipt": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "24efd768a0e85d7c87163749c4c8dcbf85a637ff71bee3e0d27e8bb417ea8503"
+  },
+  "planCancel.limited": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4899ddfc7d13efebb39445c294d50def04feaf88e2abc4b157cda27904cd3e70"
+  },
+  "planCancel.email": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "969ccbd3cf6300ecd5c880459d81ae9027df7517563184a1b8b15282db230621"
+  },
+  "planCancel.optional": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ec91fdd9256cb75ae611249b50cb7eb16533f0fa91b86239ec1d439a1ea033b8"
+  },
+  "planCancel.honeypot": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d076cfad7715f92e82773c1e757d147b5bfbdc28e70c77a9ec6a41a0c9aa2532"
   }
 }

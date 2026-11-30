@@ -2234,6 +2234,15 @@
   },
   "planCancel": {
     "title": "Cancel monthly flowers",
-    "button": "Cancel now"
+    "button": "Cancel now",
+    "intro": "Enter the plan reference and the email you used to buy it. You do not need to sign in, and you see the same answer whatever you enter.",
+    "reference": "Plan reference",
+    "referenceHint": "It starts with FP, for example FP-4A7C-2B9D. It is in your confirmation email.",
+    "reason": "Why are you cancelling?",
+    "receipt": "We received your cancellation on {date} at {time} (UTC). If the details match a plan, you will get an email confirming it.",
+    "limited": "Too many tries at once. Call or message us and we will help:",
+    "email": "Email",
+    "optional": "optional",
+    "honeypot": "Leave this empty"
   }
 }
