@@ -561,7 +561,7 @@
     "description": "Wir verschicken Blumengrüße in ganz Europa. Sie bestellen bei uns; unser Florist am Wohnort der empfangenden Person bindet den Strauß und übergibt ihn persönlich.",
     "operatedBy": "Operated by {legalName}, {address}, {registrationNumber}.",
     "support": {
-      "hours": "Schreiben Sie uns jederzeit, rund um die Uhr – wir antworten innerhalb weniger Stunden.",
+      "hours": "Schreiben Sie uns jederzeit, rund um die Uhr. Wir antworten innerhalb weniger Stunden.",
       "label": "Hilfe & WhatsApp",
       "whatsapp": "WhatsApp"
     }
@@ -680,7 +680,7 @@
       "date": "Date",
       "eyebrow": "The year in {country}",
       "heading": "When flowers are given in {country}",
-      "intro": "These are {country}'s dates, and they are facts whether or not we deliver there — which is why the calendar is on this page in both states.",
+      "intro": "These are {country}'s dates, and they are facts whether or not we deliver there. That is why the calendar is on this page in both states.",
       "occasion": "Occasion",
       "rule": "Rule",
       "ruleEaster": "Moves with Easter",
@@ -697,7 +697,7 @@
     "facts": {
       "cities": {
         "label": "Cities we reach",
-        "none": "— none named. A country we do not deliver to may not list its cities."
+        "none": "None named. A country we do not deliver to may not list its cities."
       },
       "delivering": {
         "label": "Delivering",
@@ -705,7 +705,7 @@
       },
       "deliveryDays": {
         "label": "Delivery days",
-        "none": "— none to state"
+        "none": "None to state."
       },
       "eyebrow": "Delivery facts",
       "headingGuide": "What we can say about delivering here today",
@@ -713,17 +713,17 @@
       "orderBy": {
         "label": "Order by",
         "none": "Noch keine.",
-        "value": "{time} in {zone} — the recipient's own time, not yours — for delivery the same day"
+        "value": "{time} in {zone} (the recipient's own time, not yours) for delivery the same day"
       },
       "prices": {
         "fromLabel": "Prices from",
         "fromValue": "{price}, delivery and VAT already in",
         "label": "Prices",
-        "none": "— no price on this page. Prices appear when we start delivering here."
+        "none": "No price on this page. Prices appear when we start delivering here."
       },
       "soonest": {
         "label": "Soonest date",
-        "none": "— no date"
+        "none": "No date."
       },
       "sunday": {
         "always": "Every Sunday, and the fee is printed on the date before you choose it",
@@ -755,7 +755,7 @@
       "eyebrowGuide": "How we will work here",
       "eyebrowLive": "How we work here",
       "guide": {
-        "oneBody": "In your own language and your own currency, with the whole price — delivery and VAT in it — shown before you pay.",
+        "oneBody": "In your own language and your own currency, with the whole price (delivery and VAT in it) shown before you pay.",
         "oneTitle": "You order from us",
         "threeBody": "The florist photographs what was handed over and we email it to you. If it is not what we promised, we make it right.",
         "threeTitle": "You get the photo",
@@ -1714,7 +1714,7 @@
     "occasionColumn": "Occasion",
     "undatedEyebrow": "Dated elsewhere",
     "undatedHeading": "Kept on a date we cannot compute here",
-    "undatedNote": "These fall on a date, but not one we can work out from {country}'s calendar — the day belongs to another country, or the rule names no day at all. Each page says so in full. We would rather print nothing than a date we guessed."
+    "undatedNote": "These fall on a date, but not one we can work out from {country}'s calendar: the day belongs to another country, or the rule names no day at all. Each page says so in full. We would rather print nothing than a date we guessed."
   },
   "payments": {
     "confirmation": {

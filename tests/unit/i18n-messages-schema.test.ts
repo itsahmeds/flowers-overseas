@@ -259,6 +259,9 @@ describe("the shipped catalogues and manifests", () => {
    * that half.
    */
   const AWAITING_FOUNDER_REVIEW = [
+    // TASK-428 and TASK-430 (spec 004 §14 round 2 P6 and A-orchestrator-2026-11-01a): the support
+    // line and the nine body texts rewritten without their dash, sorted in below, until
+    // record-approval-428.py.
     // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
     // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
     // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.
@@ -378,6 +381,14 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
     // TASK-393 (spec 004 §14 A-founder-2026-10-24a item 10): the delivery countdown's line, the
     // amendment's i18n table text, until record-approval-393.py.
+    "company.support.hours",
+    "corridor.calendar.intro",
+    "corridor.facts.cities.none",
+    "corridor.facts.deliveryDays.none",
+    "corridor.facts.orderBy.value",
+    "corridor.facts.prices.none",
+    "corridor.facts.soonest.none",
+    "corridor.steps.guide.oneBody",
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
@@ -492,6 +503,7 @@ describe("the shipped catalogues and manifests", () => {
     "invoice.title.receiptOnBehalf",
     "invoice.title.vatInvoice",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
+    "occasionsIndex.undatedNote",
     "payments.confirmation.arrival",
     "payments.confirmation.cancelled",
     "payments.confirmation.cancelledByYouRefunded",
