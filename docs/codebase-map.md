@@ -14,24 +14,25 @@ task actually touches.
 |---|---|---|---|
 | `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +38 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
-| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +146 |
+| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +148 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +21 |
-| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +19 |
+| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +25 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
-| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +58 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +161 |
+| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +59 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +163 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +26 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/ops-alerts.test.ts` +5 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/discounts.test.ts`, `integration/email-buyer.test.ts` +19 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +31 |
-| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +19 |
+| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
-| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +47 |
-| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +85 |
+| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +48 |
+| `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `unit/subscriptions-payment.test.ts` |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +86 |
 
 ## Config (`src/config/`)
 
@@ -86,6 +87,7 @@ task actually touches.
 | `payment-methods.ts` | Payment-method registry (spec 004 §2… | 004 |
 | `payments.ts` | Payment lifecycle timings: the unpaid-purchase… | 013 |
 | `payouts.ts` | Florist payout settings: prepaid default, alert… | 030 |
+| `plans.ts` | Monthly flowers: plan lengths, per-length… | 049 |
 | `review-rating.ts` | The one rounding of a review average, shared by… | 022 |
 | `reviews.ts` | Review constants: invite timing, text cap,… | 022 |
 | `risk.ts` | The fraud pre-checks' numbers (spec 021 §5.2… | 021 |
@@ -242,6 +244,7 @@ task actually touches.
 | `[locale]/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/{segment}/{child}/{grandchild}` —… | 008 |
 | `[locale]/[segment]/[child]/page.tsx` | `/{locale}/{segment}/{child}` — one route file… | 008 |
 | `[locale]/[segment]/page.tsx` | `/{locale}/{segment}` — one route file for one… | 008 |
+| `[locale]/blog-route.tsx` | Spec 044's two public blog pages, head and… | — |
 | `[locale]/boom/BoomIsland.tsx` | The throw that reaches `src/app/[locale]/error.t… | 004 |
 | `[locale]/boom/page.tsx` | A route that throws on purpose: the localised… | 004 |
 | `[locale]/country-listing.tsx` | The country category's and the country… | 008 |
@@ -269,6 +272,16 @@ task actually touches.
 | `admin/(signed-in)/applications/view.tsx` | The application pages' shared pieces: status… | 012 |
 | `admin/(signed-in)/audit/page.tsx` | GET /admin/audit: the audit log, filtered | 012 |
 | `admin/(signed-in)/basket-reminders/page.tsx` | GET /admin/basket-reminders: basket email… | 034 |
+| `admin/(signed-in)/blog/[postId]/page.tsx` | GET /admin/blog/[postId]: one post's editor,… | 044 |
+| `admin/(signed-in)/blog/[postId]/preview/page.tsx` | GET /admin/blog/[postId]/preview: the newest… | 044 |
+| `admin/(signed-in)/blog/actions.ts` | /admin/blog actions: save, approve, publish,… | 044 |
+| `admin/(signed-in)/blog/authors/page.tsx` | GET /admin/blog/authors: who may be named on a… | 044 |
+| `admin/(signed-in)/blog/editor-form.tsx` | The blog post form island: the fields, the rule… | 044 |
+| `admin/(signed-in)/blog/form-types.ts` | The blog form island's state types, importing… | 044 |
+| `admin/(signed-in)/blog/form.ts` | The blog editor form's state, its reading into… | 044 |
+| `admin/(signed-in)/blog/new/page.tsx` | GET /admin/blog/new: a new post, written as its… | 044 |
+| `admin/(signed-in)/blog/page.tsx` | GET /admin/blog: every post with its status… | 044 |
+| `admin/(signed-in)/blog/view.tsx` | The blog admin pages' shared server pieces: the… | 044 |
 | `admin/(signed-in)/catalogue/products/[sku]/page.tsx` | GET /admin/catalogue/products/[sku]: one… | 012 |
 | `admin/(signed-in)/catalogue/products/actions.ts` | POST actions of the product editor: details,… | 012 |
 | `admin/(signed-in)/catalogue/products/made-by.tsx` | The product editor's Made by tab: every florist… | 030 |
@@ -505,14 +518,14 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 578 |
-| `tests/integration/` | 133 |
+| `tests/unit/` | 585 |
+| `tests/integration/` | 136 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
-| `tests/fixtures/` | 381 |
+| `tests/fixtures/` | 382 |
 | `tests/msw/` | 4 |
 
 ## Where does X live?

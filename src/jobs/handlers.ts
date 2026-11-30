@@ -82,6 +82,7 @@ import {
   riskFactsFor,
   submitRefund,
   type EarlyFraudWarningHandler,
+  closePlanPayment,
   stripeProviderFromEnv,
   balanceFetchKey,
   balanceProviderFromEnv,
@@ -135,6 +136,13 @@ import {
   reviewsOutboxHandler,
   runReviewRequest,
 } from "../modules/reviews";
+// Spec 049 (TASK-481): loading the subscriptions module registers the plan-captured handler with
+// spec 013's reconcile, so the worker that reconciles payments always has it.
+import {
+  completePlans,
+  expireUnpaidPlans,
+  materialiseDue,
+} from "../modules/subscriptions";
 import { runRetentionSweep } from "./retention";
 import type { JobHandlers } from "./runtime";
 
@@ -693,6 +701,30 @@ export const JOB_HANDLERS: JobHandlers = {
   "basket-reminders.send": async (payload, context) => {
     const { runBasketReminderSend } = await import("./basket-reminders");
     await runBasketReminderSend(payload.reminderId, context.retryCount ?? 0);
+  },
+  // Spec 049 §5.2 "Jobs" (TASK-481). Idempotent: a delivery is materialised under `SKIP LOCKED`
+  // and only from `scheduled` (`order_id UNIQUE` behind it); a plan moves only from the status its
+  // `subscription_transition` row names. With `subscriptions.materialise` off nothing is
+  // materialised (paid deliveries wait: only with the founder's say).
+  "subscription.materialise": async () => {
+    const { isEnabled } = await import("../lib/flags");
+    if (!(await isEnabled("subscriptions.materialise"))) return;
+    const counts = await materialiseDue(new Date());
+    logger.info(
+      { job: "subscription.materialise", ...counts },
+      "subscription.materialise",
+    );
+  },
+  "subscription.complete": async () => {
+    await completePlans();
+  },
+  // The Stripe provider is built only for a plan whose payment reached it.
+  "subscription.expire_unpaid": async () => {
+    await expireUnpaidPlans((subscriptionId) =>
+      closePlanPayment(subscriptionId, {
+        provider: () => stripeProviderFromEnv(),
+      }),
+    );
   },
   // Spec 012b §2.3 (TASK-295): one step of a publish run; while it is open, the next step is
   // enqueued a minute later. Idempotent by run id (`advancePublishRun()`).

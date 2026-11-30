@@ -63,6 +63,11 @@ export const adminPermissions = [
   "media.upload",
   // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
   "catalogue.read",
+  // spec 044 §5.2 (TASK-323): posts, publishing, unpublishing, authors.
+  "blog.edit",
+  "blog.publish",
+  "blog.unpublish",
+  "blog.authors",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -120,6 +125,12 @@ export const ADMIN_PERMISSIONS: Readonly<
   // spec 004 §14 A-founder-2026-10-24a item 12: the people who run the catalogue and the florists;
   // no personal data on the page, and no money.
   "catalogue.read": ["admin", "ops", "content"],
+  // spec 044 §5.2: writing and publishing are admin and content; taking a post down and the
+  // authors are admin only. Approval is `translation.attest` in the user's reviewer locales.
+  "blog.edit": ["admin", "content"],
+  "blog.publish": ["admin", "content"],
+  "blog.unpublish": ["admin"],
+  "blog.authors": ["admin"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

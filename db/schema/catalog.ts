@@ -226,6 +226,8 @@ export const product = pgTable(
      * 004 §14 A-founder-2026-10-24a item 1).
      */
     coreRank: smallint("core_rank"),
+    /** Spec 049 §2 (`0052`, TASK-481): the product a destination's monthly-flowers plan sells. */
+    planEligible: boolean("plan_eligible").notNull().default(false),
     ...timestamps,
   },
   (table) => [

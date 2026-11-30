@@ -581,6 +581,10 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       prices: "199.00 PLN, 229.00 PLN",
       // TASK-396's `admin.countries.order.*`.
       weight: 0,
+      // TASK-323's `admin.blog.*` pages.
+      ref: "fo:corridor/PL",
+      refusal: "conflict",
+      approved: "yes",
     };
     // `code` is a discount code's plain value everywhere but this one key, where it is a tag.
     const plain: Record<string, Record<string, unknown>> = {

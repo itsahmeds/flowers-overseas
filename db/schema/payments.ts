@@ -41,6 +41,7 @@ import {
 import { currency } from "./geo.ts";
 import { timestamps } from "./i18n.ts";
 import { order, purchase } from "./orders.ts";
+import { subscription } from "./subscriptions.ts";
 
 export const paymentProviders = ["stripe", "mollie"] as const;
 
@@ -137,10 +138,23 @@ export const payment = pgTable(
     cardLast4: char("card_last4", { length: 4 }),
     // `0026_payment_purchase` (spec 013 §14 A-founder-2026-10-22 item 2, TASK-350): the payment
     // belongs to the purchase, in its currency; `order_id` is gone.
-    purchaseId: uuid("purchase_id").notNull(),
+    purchaseId: uuid("purchase_id"),
+    // `0052_subscriptions` (spec 049 §5.1, TASK-481): or the prepaid plan it pays for; a payment
+    // pays for exactly one of the two.
+    subscriptionId: uuid("subscription_id"),
   },
   (table) => [
     unique("payment_provider_ref_key").on(table.providerRef),
+    unique("payment_id_subscription_id_key").on(table.id, table.subscriptionId),
+    foreignKey({
+      name: "payment_subscription_fkey",
+      columns: [table.subscriptionId, table.currencyCode],
+      foreignColumns: [subscription.id, subscription.currencyCode],
+    }).onDelete("restrict"),
+    check(
+      "payment_subject_check",
+      sql`num_nonnulls(${table.purchaseId}, ${table.subscriptionId}) = 1`,
+    ),
     unique("payment_id_currency_code_key").on(table.id, table.currencyCode),
     unique("payment_id_purchase_id_key").on(table.id, table.purchaseId),
     foreignKey({
@@ -197,6 +211,11 @@ export const payment = pgTable(
     uniqueIndex("payment_one_live_per_purchase_idx")
       .on(table.purchaseId)
       .where(sql`status not in ('cancelled', 'failed')`),
+    uniqueIndex("payment_one_live_per_subscription_idx")
+      .on(table.subscriptionId)
+      .where(
+        sql`subscription_id is not null and status not in ('cancelled', 'failed')`,
+      ),
   ],
 );
 
@@ -218,8 +237,11 @@ export const refund = pgTable(
     failureCode: text("failure_code"),
     // `0026_payment_purchase` (TASK-350): the order this refund is for, an order of the purchase
     // its payment paid for (both composite keys below), capped by `refund_order_ceiling`.
-    orderId: uuid("order_id").notNull(),
-    purchaseId: uuid("purchase_id").notNull(),
+    // `0052_subscriptions` (spec 049 §5.1, TASK-481): a refund drawing on a plan's payment names
+    // the plan instead of a purchase, and its order only when it refunds a materialised delivery.
+    orderId: uuid("order_id"),
+    purchaseId: uuid("purchase_id"),
+    subscriptionId: uuid("subscription_id"),
   },
   (table) => [
     unique("refund_provider_ref_key").on(table.providerRef),
@@ -238,6 +260,15 @@ export const refund = pgTable(
       columns: [table.orderId, table.purchaseId],
       foreignColumns: [order.id, order.purchaseId],
     }).onDelete("restrict"),
+    foreignKey({
+      name: "refund_payment_subscription_fkey",
+      columns: [table.paymentId, table.subscriptionId],
+      foreignColumns: [payment.id, payment.subscriptionId],
+    }).onDelete("restrict"),
+    check(
+      "refund_subject_check",
+      sql`(${table.subscriptionId} is null and ${table.orderId} is not null and ${table.purchaseId} is not null) or (${table.subscriptionId} is not null and ${table.purchaseId} is null)`,
+    ),
     check("refund_amount_minor_check", sql`${table.amountMinor} > 0`),
     check(
       "refund_currency_code_check",
@@ -261,6 +292,9 @@ export const refund = pgTable(
     ),
     index("refund_payment_id_idx").on(table.paymentId),
     index("refund_order_id_idx").on(table.orderId),
+    index("refund_subscription_id_idx")
+      .on(table.subscriptionId)
+      .where(sql`subscription_id is not null`),
   ],
 );
 

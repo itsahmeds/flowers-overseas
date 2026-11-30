@@ -151,7 +151,22 @@
       "title": "Twoje konto"
     }
   },
+  "blog": {
+    "index": {
+      "h1": "Blog Flowers Overseas",
+      "intro": "Zwyczaje, okazje i praktyczne rady, gdy wysyłasz kwiaty komuś w innym kraju.",
+      "seoDescription": "Zwyczaje, okazje i praktyczne rady, gdy wysyłasz kwiaty komuś w innym kraju Europy. Od Flowers Overseas.",
+      "seoTitle": "Blog: wysyłanie kwiatów po Europie | Flowers Overseas"
+    },
+    "post": {
+      "byline": "Autor: {name}",
+      "nextCorridor": "{country}: przeczytaj nasz przewodnik po wysyłaniu tam kwiatów",
+      "published": "Opublikowano {date}",
+      "updated": "Zaktualizowano {date}"
+    }
+  },
   "breadcrumb": {
+    "blog": "Blog",
     "destinations": "Wyślij kwiaty do",
     "entity": "{name}",
     "occasions": "Okazje",
@@ -1258,6 +1273,7 @@
       "sending": "Wysyłka"
     },
     "link": {
+      "blog": "Blog",
       "cookies": "Pliki cookie",
       "deliveryAndPayment": "Dostawa i płatność",
       "destinations": "Kierunki",
