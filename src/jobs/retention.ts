@@ -106,6 +106,7 @@
  *    `export_expires_at` has passed is deleted from the private bucket, then the row forgets the
  *    key. With no private store supplied nothing is deleted (`storage_unavailable`).
  *  - `privacy_request` (3 years after receipt, delete; spec 018 §5.1): closed requests only.
+ *  - `business_enquiry` (365 days after `updated_at`, delete; spec 048 §2 "Retention").
  *  - `waitlist_unconfirmed` (7 days, delete), `waitlist_notified` (30 days after the launch email)
  *    and `waitlist_confirmed` (24 months after confirmation): spec 004 §14 A-founder-2026-10-24a
  *    item 3, AC-86; TASK-395. The 7-day rule also takes a row 7 days after its unsubscribe.
@@ -1435,6 +1436,26 @@ const subscriptionUnpaid = subscriptionPersonal({
   buyer: true,
 });
 
+/**
+ * `business_enquiry` (12 months after the last change, delete; spec 048 §2 "Retention", AC-18;
+ * TASK-479): every enquiry, whatever its status, whose `updated_at` is at or before the cut-off.
+ */
+const businessEnquiries: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const due = sql`updated_at <= ${ts(cutoff)}`;
+  const counted = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.business_enquiry WHERE ${due}`,
+  );
+  if (!dryRun) {
+    await db.execute(sql`DELETE FROM public.business_enquiry WHERE ${due}`);
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { business_enquiry: counted[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
 /** The handler per `retention_policy.key`. A key absent here is reported `no_handler`. */
 export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   recipient_contact: recipientContact,
@@ -1477,6 +1498,7 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   waitlist_confirmed: waitlistRows((cutoff) => sql`confirmed_at <= ${cutoff}`),
   subscription_recipient: subscriptionRecipient,
   subscription_unpaid: subscriptionUnpaid,
+  business_enquiry: businessEnquiries,
 };
 
 /**
