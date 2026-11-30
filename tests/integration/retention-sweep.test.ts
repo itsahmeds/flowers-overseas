@@ -999,6 +999,8 @@ describe.skipIf(server.url === undefined)(
             // spec 018 §14 C.9 (TASK-345): inactive accounts closed with erasure semantics.
             ["buyer_account_inactive", "applied"],
             ["buyer_personal", "applied"],
+            // spec 050 §5.1 (TASK-484): the card fingerprint HMAC after 13 months.
+            ["card_fingerprint_hmac", "applied"],
             ["checkout_draft", "applied"],
             // spec 010 §14 A-founder-2026-10-22 item 2 C (`0020`); TASK-207's handler.
             ["checkout_draft_personal", "applied"],
@@ -1028,6 +1030,8 @@ describe.skipIf(server.url === undefined)(
             ["privacy_export", "storage_unavailable"],
             ["privacy_request", "applied"],
             ["recipient_contact", "applied"],
+            // spec 050 §5.1 (TASK-484): a referral chain with no credit left after 36 months.
+            ["referral_chain", "applied"],
             // spec 012b AC-28 (TASK-293): the review ledger's attester names.
             ["review_attestation", "applied"],
             // spec 021 §5.1 A11 (c) (TASK-493).

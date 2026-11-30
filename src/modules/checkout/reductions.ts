@@ -37,6 +37,7 @@ import {
   saveDraftReferral,
   withDraftConnection,
 } from "./draft";
+import type { CheckoutFlagReader } from "./mode";
 import type { StepContext } from "./steps";
 
 /** Reads `referrals.enabled`; tests inject a fake. */
@@ -53,6 +54,21 @@ const databaseReferralsFlag: ReferralsFlagReader = async () => {
     throw error;
   }
 };
+
+/**
+ * The reader a caller's context implies: its own `referralsFlag`, else the checkout flag reader it
+ * injected (a test's fake answers every flag key), else the database.
+ */
+export function referralsFlagOf(context: {
+  readonly referralsFlag?: ReferralsFlagReader | undefined;
+  readonly flags?: CheckoutFlagReader | undefined;
+}): ReferralsFlagReader {
+  if (context.referralsFlag !== undefined) return context.referralsFlag;
+  const injected = context.flags;
+  if (injected === undefined) return databaseReferralsFlag;
+  const read = injected as unknown as (key: string) => Promise<boolean>;
+  return () => read("referrals.enabled");
+}
 
 /** The basket with the referral reductions on it. */
 export interface DraftReductions {

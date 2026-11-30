@@ -63,6 +63,7 @@ import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
 import {
   type ReferralsFlagReader,
   draftReductionsOf,
+  referralsFlagOf,
   rememberReferralCookie,
 } from "./reductions";
 import { type ReminderGate, basketReminderOffered } from "./reminders/offer";
@@ -596,7 +597,7 @@ export async function checkoutScreen(
                 sessionCustomerId: request.sessionCustomerId ?? null,
                 now,
                 lock: false,
-                referralsFlag: request.referralsFlag,
+                referralsFlag: referralsFlagOf(request),
               }),
       };
     },

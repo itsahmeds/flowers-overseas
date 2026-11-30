@@ -91,6 +91,7 @@ import {
   type DraftReductions,
   type ReferralsFlagReader,
   draftReductionsOf,
+  referralsFlagOf,
 } from "./reductions";
 import { type DraftTotals, lineTotals } from "./pricing";
 import {
@@ -596,7 +597,7 @@ async function placeWith(
     sessionCustomerId: context.sessionCustomerId ?? null,
     now,
     lock: true,
-    referralsFlag: context.referralsFlag,
+    referralsFlag: referralsFlagOf(context),
   });
   if (reduced !== null) discount = reduced.discount;
   const reductions: PlacedReductions | null =
