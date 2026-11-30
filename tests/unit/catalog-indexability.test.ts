@@ -253,6 +253,16 @@ describe("the sitemap query and the robots decision call one function (AC-21, T-
         ).toEqual(["view.indexability.indexable"]);
         continue;
       }
+      // TASK-453: spec 046's Merchant feed lists an item only where the bare PDP's engine verdict
+      // says `index`, and carries that same verdict onto the item's view: two reads, deciding
+      // nothing of their own.
+      if (path.endsWith(join("modules", "catalog", "merchantFeed.ts"))) {
+        expect(
+          [...code.matchAll(/[\w$.]*\.indexable\b/gu)].map((match) => match[0]),
+          path,
+        ).toEqual(["verdict.indexable", "verdict.indexable"]);
+        continue;
+      }
       expect(code, path).not.toMatch(/\.indexable\b/);
     }
   });
