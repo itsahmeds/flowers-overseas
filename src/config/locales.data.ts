@@ -69,6 +69,9 @@ export const PATH_SEGMENT_KEYS = [
   // Spec 022a §6 "URLs" (TASK-373): the reviews page, which exists with at least one published
   // review. Routed by its own route (`src/lib/reviews-routes.ts`), never by the depth files.
   "reviews",
+  // Spec 049 §6 "URL pattern and localised slugs" (TASK-482): the monthly-flowers plan page,
+  // `/{locale}/{countrySlug}/{plan}`, the destination first as in every shop URL.
+  "plan",
 ] as const;
 export type PathSegmentKey = (typeof PATH_SEGMENT_KEYS)[number];
 
@@ -156,6 +159,7 @@ export const LAUNCH_LOCALE_DATA = [
       imprint: "imprint",
       search: "search",
       reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
   {
@@ -189,6 +193,7 @@ export const LAUNCH_LOCALE_DATA = [
       imprint: "imprint",
       search: "search",
       reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
   {
@@ -223,6 +228,7 @@ export const LAUNCH_LOCALE_DATA = [
       imprint: "impressum",
       search: "suche",
       reviews: "bewertungen",
+      plan: "blumen-abo",
     },
   },
   {
@@ -257,6 +263,7 @@ export const LAUNCH_LOCALE_DATA = [
       imprint: "dane-firmy",
       search: "szukaj",
       reviews: "opinie",
+      plan: "subskrypcja-kwiatow",
     },
   },
 ] as const satisfies readonly LocaleData[];
@@ -311,6 +318,7 @@ export const PSEUDO_LOCALE_DATA = [
       imprint: "imprint",
       search: "search",
       reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
   {
@@ -346,6 +354,7 @@ export const PSEUDO_LOCALE_DATA = [
       imprint: "imprint",
       search: "search",
       reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
 ] as const satisfies readonly LocaleData[];

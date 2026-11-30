@@ -22,6 +22,7 @@ import {
 import { corridorAlternatePaths } from "@/modules/geo";
 
 import { listingAlternatePaths } from "./listing";
+import { planAlternatePaths } from "./plan-page";
 import { productAlternatePaths } from "./product";
 import { resolveLocalePath } from "./routes";
 import { resolveSlug } from "./slugs";
@@ -98,6 +99,8 @@ export async function pageAlternatePaths(
       });
     case "infoPage":
       return infoPageAlternatePaths(match.pageId);
+    case "plan":
+      return planAlternatePaths(match.iso2);
     case "product":
       return productAlternatePaths({
         sku: match.sku,

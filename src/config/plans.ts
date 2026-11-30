@@ -43,3 +43,14 @@ export const PLAN_COVERAGE_MARGIN_DAYS = 14;
 export function isPlanLength(value: number): value is PlanLength {
   return (PLAN_LENGTHS as readonly number[]).includes(value);
 }
+
+/**
+ * The plan product (spec 049 §2 "What is sold", §13 Q2): one seasonal bouquet, a different mix
+ * each month in the chosen size. Sold wherever the catalogue prices it, so a destination gains its
+ * plan page from price data alone, never from code. It stands in for the dataset's `planEligible`
+ * field until spec 012b's product editor carries `product.plan_eligible`.
+ */
+export const PLAN_PRODUCT_SKU = "FO-BQ-034";
+
+/** The length the plan page preselects (the artboard's 6 deliveries). */
+export const PLAN_DEFAULT_LENGTH: PlanLength = 6;

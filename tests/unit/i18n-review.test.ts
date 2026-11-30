@@ -152,6 +152,7 @@ function testLocale(code: string, bcp47: string): LocaleConfig {
       imprint: "imprint",
       search: "search",
       reviews: "reviews",
+      plan: "flower-subscription",
     },
   };
 }

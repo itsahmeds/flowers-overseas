@@ -63,6 +63,7 @@ import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import {
   corridorIso2ForSlug,
   corridorPageExists,
+  corridorSlug,
   listCorridorPages,
 } from "@/modules/geo";
 import { type InfoPageId, infoPageHasProse } from "@/config/info-pages";
@@ -80,6 +81,7 @@ import {
 import { localePath, routableLocale } from "@/modules/i18n";
 
 import { listingExists, listingLocales, listingPages } from "./listing";
+import { planPageExists, planPages } from "./plan-page";
 import { productPageExists, productPrebuildPages } from "./product";
 import { ProductParamsSchema } from "./schemas";
 import { resolveSlug } from "./slugs";
@@ -111,6 +113,16 @@ export type LocalePathResolution =
     }
   | {
       readonly kind: "countryShopRoot";
+      readonly locale: LocaleCode;
+      readonly iso2: CountryIso2;
+      readonly countrySlug: string;
+    }
+  /**
+   * Spec 049's monthly-flowers plan page, `/{locale}/{countrySlug}/{plan}` (§6; TASK-482): the
+   * plan product's product page, existing where `planPageExists()` says it does.
+   */
+  | {
+      readonly kind: "plan";
       readonly locale: LocaleCode;
       readonly iso2: CountryIso2;
       readonly countrySlug: string;
@@ -208,7 +220,8 @@ const NOT_FOUND: LocalePathResolution = { kind: "notFound" };
 /** Whether `segment` is **this** locale's own segment for a page type (`plan/02` §4). */
 function isOwnSegment(
   locale: LocaleCode,
-  pageType: "destinations" | "shopCategory" | "occasions" | "product" | "blog",
+  pageType:
+    "destinations" | "shopCategory" | "occasions" | "product" | "blog" | "plan",
   segment: string,
 ): boolean {
   return localePath(locale, pageType) === `/${locale}/${segment}`;
@@ -320,6 +333,16 @@ export async function resolveLocalePath(
         iso2,
         countrySlug: segment,
       };
+    }
+
+    // `/{locale}/{countrySlug}/{plan}` — spec 049's plan page (TASK-482), country-first like the
+    // shop root and disjoint from it by its second segment.
+    if (isOwnSegment(code, "plan", child)) {
+      const iso2 = corridorIso2ForSlug(code, segment);
+      if (iso2 === undefined || !(await planPageExists(code, iso2))) {
+        return NOT_FOUND;
+      }
+      return { kind: "plan", locale: code, iso2, countrySlug: segment };
     }
 
     // `/{locale}/{shopCategory}/{categorySlug}` — the destination-less category hub (§2 row 10).
@@ -576,6 +599,15 @@ export async function localeChildParams(): Promise<
     for (const slug of corridorSlugsIn(locale)) {
       params.push({ locale, segment: destinations, child: slug });
     }
+  }
+
+  // Spec 049's plan pages (TASK-482): exactly `planPages()`'s set.
+  for (const { locale, countryIso } of await planPages()) {
+    params.push({
+      locale,
+      segment: corridorSlug(countryIso, locale),
+      child: localePath(locale, "plan").split("/")[2] ?? "",
+    });
   }
 
   // Spec 041's legal documents (TASK-183) and spec 011's walkthrough (TASK-210): exactly
