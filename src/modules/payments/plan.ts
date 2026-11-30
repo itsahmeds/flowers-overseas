@@ -6,8 +6,8 @@
  *    `pending` payment row for the plan, committed before the provider call, then one intent for
  *    `subscription.total_minor` in its currency, automatic capture, `metadata.subject =
  *    'subscription'`, key `pi:create:{paymentId}`. No exported function takes an amount; nothing
- *    asks for `setup_future_usage` or an off-session charge (the founder's "charge at once, never
- *    hold cards", 2026-10-14).
+ *    saves the card or charges it later (the founder's "charge at once, never hold cards",
+ *    2026-10-14; spec 049 AC-10's grep gate).
  *  - `reconcilePlanPayment`: `reconcile`'s branch for a payment with no purchase. On a succeeded
  *    intent for the plan's total, the payment is `captured` and the registered plan handler (the
  *    `subscriptions` module's: `subscription.paid`, the first delivery when due) runs in the same
@@ -61,6 +61,7 @@ export type PlanCapturedHandler = (
   executor: OrderExecutor,
   subscriptionId: string,
   paymentId: string,
+  now: Date,
 ) => Promise<void>;
 
 let planCaptured: PlanCapturedHandler | undefined;
@@ -292,7 +293,7 @@ export async function reconcilePlanPayment(
       return { result: { outcome: "waiting", ...base } };
     }
     await setCaptured(executor, payment, intent, d.now());
-    await planCaptured(executor, subscriptionId, payment.id);
+    await planCaptured(executor, subscriptionId, payment.id, d.now());
     return { result: { outcome: "captured", ...base } };
   }
   if (intent.status === "requires_payment_method") {

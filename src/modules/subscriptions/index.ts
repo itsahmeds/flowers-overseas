@@ -10,9 +10,7 @@ import { onPlanPaymentCaptured } from "@/modules/payments";
 import { planPaid } from "./lifecycle";
 import { appendEvent, create, transition } from "./service";
 
-onPlanPaymentCaptured((executor, subscriptionId, paymentId) =>
-  planPaid(executor, subscriptionId, paymentId),
-);
+onPlanPaymentCaptured(planPaid);
 
 export const subscriptionService = { create, transition, appendEvent };
 

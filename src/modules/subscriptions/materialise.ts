@@ -7,7 +7,8 @@
  * within the lead of today **in the destination's zone**; re-check that its date is still a
  * standard date and move it forward when it is not (keeping `original_date`, one
  * `delivery.rescheduled`; a move that would land within 14 days of the next delivery is not made,
- * an alert is raised instead); then `orderService.place()` with `funding = 'subscription'` at the
+ * an alert is raised instead; a moved delivery waits until its new date is within the lead);
+ * then `orderService.place()` with `funding = 'subscription'` at the
  * delivery's locked amount and VAT, and `transition('order.captured',
  * 'system:subscription.materialise', { funding: 'subscription', ... })`, which takes the order
  * `placed -> paid_unrouted` and hands it to routing exactly as a paid order. No payment row is

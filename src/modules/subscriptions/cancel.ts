@@ -24,11 +24,7 @@ import { z } from "zod";
 
 import { SET_P } from "@/config/order-machine";
 import { logger } from "@/lib/logger";
-import {
-  withExecutor,
-  type EngineConnection,
-  type OrderExecutor,
-} from "@/modules/orders";
+import { withExecutor, type OrderExecutor } from "@/modules/orders";
 import {
   cancelOrder,
   requestPlanRefund,
@@ -36,9 +32,11 @@ import {
   type RefundDeps,
 } from "@/modules/payments";
 
+import { DONE_STATUSES } from "./lifecycle";
 import { appendEventWith, transitionWith } from "./service";
 
 const BEING_CANCELLED: ReadonlySet<string> = new Set(SET_P);
+const DONE: ReadonlySet<string> = new Set(DONE_STATUSES);
 
 const DeliveryRow = z.object({
   id: z.uuid(),
@@ -59,7 +57,10 @@ export interface RefundableDelivery {
   readonly orderId: string | null;
 }
 
-/** What a cancel would do now: the deliveries it refunds and those still arriving. */
+/**
+ * What a cancel would do now: the deliveries it refunds, and the seqs of those still arriving
+ * (being prepared or on their way: neither refundable nor done).
+ */
 export interface CancelReview {
   readonly step: "review";
   readonly deliveries: readonly RefundableDelivery[];
@@ -145,7 +146,9 @@ function reviewOf(
     stillArriving: deliveries
       .filter(
         (delivery) =>
-          delivery.status === "materialised" && !refundable(delivery),
+          delivery.status === "materialised" &&
+          !refundable(delivery) &&
+          !DONE.has(delivery.order_status ?? ""),
       )
       .map((delivery) => delivery.seq),
     amountMinor: chosen.reduce(
@@ -227,9 +230,22 @@ async function cancelDeliveries(
   return { refundId, refundedMinor };
 }
 
-export interface CancelDeps extends EngineConnection {
+export interface CancelDeps {
+  /** The cancel's own transaction; a fresh `system` one by default. */
+  readonly transaction?: <T>(
+    fn: (executor: OrderExecutor) => Promise<T>,
+  ) => Promise<T>;
   /** Spec 013's refund collaborators, for sending the scheduled deliveries' refund. */
   readonly refunds: RefundDeps;
+}
+
+/** The deps' transaction, or a fresh `system` one named `job`. */
+function transactionOf(deps: CancelDeps, job: string) {
+  return (
+    deps.transaction ??
+    (<T>(fn: (executor: OrderExecutor) => Promise<T>) =>
+      withExecutor(undefined, job, fn))
+  );
 }
 
 /**
@@ -242,43 +258,42 @@ export async function cancelPlan(
   step: "review" | "confirm",
   deps: CancelDeps,
 ): Promise<CancelReview | CancelResult | null> {
-  const outcome = await withExecutor(
+  const outcome = await transactionOf(
     deps,
     "subscriptions.cancel",
-    async (executor): Promise<CancelReview | CancelResult | null> => {
-      const plan = await lockPlan(executor, subscriptionId);
-      if (plan === null) return null;
-      const review = reviewOf(
-        await readDeliveries(executor, subscriptionId),
-        plan.currency,
-      );
-      if (step === "review") return review;
-      const done = await cancelDeliveries(
-        executor,
-        subscriptionId,
-        review.deliveries,
-        actor,
-      );
-      await transitionWith(
-        executor,
-        subscriptionId,
-        "subscription.cancelled",
-        actor,
-        {
-          deliveries_cancelled: review.deliveries.length,
-          refunded_minor: done.refundedMinor,
-          currency_code: plan.currency,
-        },
-      );
-      return {
-        step: "confirm",
-        cancelled: review.deliveries.length,
-        refundedMinor: done.refundedMinor,
-        currency: plan.currency,
-        refundId: done.refundId,
-      };
-    },
-  );
+  )(async (executor): Promise<CancelReview | CancelResult | null> => {
+    const plan = await lockPlan(executor, subscriptionId);
+    if (plan === null) return null;
+    const review = reviewOf(
+      await readDeliveries(executor, subscriptionId),
+      plan.currency,
+    );
+    if (step === "review") return review;
+    const done = await cancelDeliveries(
+      executor,
+      subscriptionId,
+      review.deliveries,
+      actor,
+    );
+    await transitionWith(
+      executor,
+      subscriptionId,
+      "subscription.cancelled",
+      actor,
+      {
+        deliveries_cancelled: review.deliveries.length,
+        refunded_minor: done.refundedMinor,
+        currency_code: plan.currency,
+      },
+    );
+    return {
+      step: "confirm",
+      cancelled: review.deliveries.length,
+      refundedMinor: done.refundedMinor,
+      currency: plan.currency,
+      refundId: done.refundId,
+    };
+  });
   if (
     outcome !== null &&
     outcome.step === "confirm" &&
@@ -304,29 +319,23 @@ export async function cancelDelivery(
   actor: string,
   deps: CancelDeps,
 ): Promise<boolean> {
-  const outcome = await withExecutor(
+  const outcome = await transactionOf(
     deps,
     "subscriptions.cancel_delivery",
-    async (executor) => {
-      const [owner] = await executor.execute(sql`
+  )(async (executor) => {
+    const [owner] = await executor.execute(sql`
       SELECT subscription_id FROM subscription_delivery WHERE id = ${deliveryId}`);
-      if (owner === undefined) return null;
-      const subscriptionId = z.uuid().parse(owner["subscription_id"]);
-      const plan = await lockPlan(executor, subscriptionId);
-      if (plan?.status !== "active") return null;
-      const review = reviewOf(
-        await readDeliveries(executor, subscriptionId, deliveryId),
-        plan.currency,
-      );
-      if (review.deliveries.length === 0) return null;
-      return cancelDeliveries(
-        executor,
-        subscriptionId,
-        review.deliveries,
-        actor,
-      );
-    },
-  );
+    if (owner === undefined) return null;
+    const subscriptionId = z.uuid().parse(owner["subscription_id"]);
+    const plan = await lockPlan(executor, subscriptionId);
+    if (plan?.status !== "active") return null;
+    const review = reviewOf(
+      await readDeliveries(executor, subscriptionId, deliveryId),
+      plan.currency,
+    );
+    if (review.deliveries.length === 0) return null;
+    return cancelDeliveries(executor, subscriptionId, review.deliveries, actor);
+  });
   if (outcome?.refundId != null)
     await submitRefund(outcome.refundId, deps.refunds);
   return outcome !== null;

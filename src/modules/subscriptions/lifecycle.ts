@@ -31,7 +31,7 @@ export const COMPLETE_ACTOR = "system:subscription.complete";
 export const EXPIRE_ACTOR = "system:subscription.expire_unpaid";
 
 /** Order statuses after which a delivery is done: delivered or later, or cancelled. */
-const DONE_STATUSES = STATES.filter((state) =>
+export const DONE_STATUSES: readonly string[] = STATES.filter((state) =>
   ["delivered", "closed", "cancelled"].includes(state.buyerProjection),
 ).map((state) => state.key);
 
@@ -40,7 +40,7 @@ export async function planPaid(
   executor: OrderExecutor,
   subscriptionId: string,
   paymentId: string,
-  now: Date = new Date(),
+  now: Date,
 ): Promise<void> {
   await transitionWith(
     executor,
