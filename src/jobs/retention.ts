@@ -106,9 +106,14 @@
  *    `export_expires_at` has passed is deleted from the private bucket, then the row forgets the
  *    key. With no private store supplied nothing is deleted (`storage_unavailable`).
  *  - `privacy_request` (3 years after receipt, delete; spec 018 §5.1): closed requests only.
+ *  - `business_enquiry` (365 days after `updated_at`, delete; spec 048 §2 "Retention").
  *  - `waitlist_unconfirmed` (7 days, delete), `waitlist_notified` (30 days after the launch email)
  *    and `waitlist_confirmed` (24 months after confirmation): spec 004 §14 A-founder-2026-10-24a
  *    item 3, AC-86; TASK-395. The 7-day rule also takes a row 7 days after its unsubscribe.
+ *  - `subscription_recipient` (90 days after the later of a completed or cancelled plan's last
+ *    delivery date and its cancellation) and `subscription_unpaid` (7 days after an unpaid plan
+ *    expired), pseudonymise: spec 049 §5.1, AC-26; TASK-481. The plan's recipient snapshot and
+ *    card; for an unpaid plan also its buyer snapshot.
  *  - `merchant_feed_check` (90 days after the run started, delete; spec 046 §5.1, AC-24;
  *    TASK-454): the Google feed parity runs, which hold public values only.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
@@ -1365,6 +1370,94 @@ function waitlistRows(due: (cutoff: SQL) => SQL): PolicyHandler {
   };
 }
 
+/**
+ * A monthly-flowers plan's personal fields (spec 049 §5.1, AC-26; TASK-481), plan by plan:
+ * `recipient_snapshot` as the 90-day rule leaves an order's, `card` null and, where `buyer` is
+ * set, `buyer_snapshot` as the 3-year rule leaves one; `redacted_at` marks the plan done. `since`
+ * is the moment the period runs from, an SQL expression over the plan `s`.
+ */
+function subscriptionPersonal(input: {
+  readonly since: SQL;
+  readonly where: SQL;
+  readonly buyer: boolean;
+}): PolicyHandler {
+  return async ({ db, now, cutoff, dryRun }) => {
+    const due = await rows<{
+      id: string;
+      recipient_snapshot: Snapshot | null;
+      buyer_snapshot: Snapshot;
+    }>(
+      db,
+      sql`SELECT s.id, s.recipient_snapshot, s.buyer_snapshot FROM public.subscription s
+          WHERE s.redacted_at IS NULL AND ${input.where} AND ${input.since} <= ${ts(cutoff)}`,
+    );
+    if (!dryRun) {
+      for (const plan of due) {
+        const recipient =
+          plan.recipient_snapshot === null
+            ? null
+            : pseudonymiseRecipientSnapshot(plan.recipient_snapshot, now);
+        const buyer = input.buyer
+          ? pseudonymiseBuyerSnapshot(plan.buyer_snapshot, now)
+          : plan.buyer_snapshot;
+        await db.execute(
+          sql`UPDATE public.subscription
+              SET recipient_snapshot = ${recipient === null ? null : JSON.stringify(recipient)}::text::jsonb,
+                  card = NULL, buyer_snapshot = ${JSON.stringify(buyer)}::text::jsonb,
+                  redacted_at = ${ts(now)}
+              WHERE id = ${plan.id}`,
+        );
+      }
+    }
+    return {
+      status: dryRun ? "dry_run" : "applied",
+      counts: { subscription: due.length },
+      skipped: {},
+    };
+  };
+}
+
+/**
+ * `subscription_recipient`: a completed or cancelled plan, 90 days after the later of its last
+ * delivery date (the last delivery not cancelled, at the start of its day, UTC) and its
+ * cancellation. A plan still `active` is never reached.
+ */
+const subscriptionRecipient = subscriptionPersonal({
+  where: sql`s.status IN ('completed', 'cancelled')`,
+  since: sql`greatest(
+    (SELECT max(d.scheduled_date) FROM public.subscription_delivery d
+      WHERE d.subscription_id = s.id AND d.status <> 'cancelled')::timestamp AT TIME ZONE 'UTC',
+    s.cancelled_at)`,
+  buyer: false,
+});
+
+/** `subscription_unpaid`: an expired plan formed no contract; 7 days after it expired. */
+const subscriptionUnpaid = subscriptionPersonal({
+  where: sql`s.status = 'expired'`,
+  since: sql`s.expired_at`,
+  buyer: true,
+});
+
+/**
+ * `business_enquiry` (12 months after the last change, delete; spec 048 §2 "Retention", AC-18;
+ * TASK-479): every enquiry, whatever its status, whose `updated_at` is at or before the cut-off.
+ */
+const businessEnquiries: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const due = sql`updated_at <= ${ts(cutoff)}`;
+  const counted = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.business_enquiry WHERE ${due}`,
+  );
+  if (!dryRun) {
+    await db.execute(sql`DELETE FROM public.business_enquiry WHERE ${due}`);
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { business_enquiry: counted[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
 /** `merchant_feed_check` (90 days after the run started; spec 046 §5.1, AC-24; TASK-454). */
 const merchantFeedChecks: PolicyHandler = async ({ db, cutoff, dryRun }) => {
   const due = sql`started_at <= ${ts(cutoff)}`;
@@ -1422,6 +1515,9 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   ),
   waitlist_notified: waitlistRows((cutoff) => sql`notified_at <= ${cutoff}`),
   waitlist_confirmed: waitlistRows((cutoff) => sql`confirmed_at <= ${cutoff}`),
+  subscription_recipient: subscriptionRecipient,
+  subscription_unpaid: subscriptionUnpaid,
+  business_enquiry: businessEnquiries,
   merchant_feed_check: merchantFeedChecks,
 };
 

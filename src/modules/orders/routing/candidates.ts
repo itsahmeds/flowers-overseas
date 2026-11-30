@@ -115,7 +115,8 @@ export const RoutingPartnerSchema = z
   .object({
     partnerId: IdSchema,
     status: PartnerStatusSchema,
-    capacityPerDay: z.number().int().positive(),
+    /** `floristCapacityOn` for the order's date (spec 024 §5.1 amendment 5): override, default, 0. */
+    capacityOnDate: z.number().int().nonnegative(),
     coverage: z.array(CoverageRowSchema),
     catalog: z.array(CatalogRowSchema),
     payoutCurrency: z.string().regex(/^[A-Z]{3}$/u),
@@ -259,8 +260,8 @@ function verdict(
     return { ok: false, rule: "blackout" };
   }
   const capacity = Math.min(
-    partner.capacityPerDay,
-    coverage.capacityPerDay ?? partner.capacityPerDay,
+    partner.capacityOnDate,
+    coverage.capacityPerDay ?? partner.capacityOnDate,
   );
   if (partner.loadOnDate >= capacity) return { ok: false, rule: "capacity" };
   if (order.offeredPartnerIds.includes(partner.partnerId)) {
@@ -283,8 +284,9 @@ function verdict(
  *  2. `coverage` — a coverage row matches the order's postcode zone or city;
  *  3. `catalogue` — `can_fulfil` for every product line and its tier;
  *  4. `blackout` — no blackout on the delivery date;
- *  5. `capacity` — accepted plus open offers on that date below
- *     `min(fulfillment_partner.capacity_per_day, partner_coverage.capacity_per_day)`;
+ *  5. `capacity` — accepted plus open offers on that date below the florist's capacity on the
+ *     date (`floristCapacityOn`, spec 024 §5.1 amendment 5), capped by the area's own
+ *     `partner_coverage.capacity_per_day`;
  *  6. `already_offered` — not offered this order before;
  *  7. `sign_in` — at least one member, and `signInPolicy` allows the partner's status.
  */

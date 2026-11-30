@@ -32,6 +32,7 @@ import {
   UnregisteredFlagError,
   isRegisteredFlagKey,
 } from "@/config/feature-flags";
+import { BUSINESS_CACHE_TAG } from "@/config/business";
 import { TRUST_CACHE_TAG } from "@/config/trust";
 
 import { CacheEntitySchema, cacheTagsFor } from "@/modules/catalog";
@@ -238,6 +239,8 @@ export function dirtiedTags(key: FlagKey, scope?: FlagScope): string[] {
         ];
       case "trust":
         return [TRUST_CACHE_TAG];
+      case "business":
+        return [BUSINESS_CACHE_TAG];
     }
   });
 }

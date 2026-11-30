@@ -106,6 +106,7 @@ import { CORE_RANGE_SIZE } from "../src/config/commerce.ts";
 import { COMPETITOR_MARKS } from "../src/config/competitors.ts";
 import { COUNTRIES, COUNTRY_CODES } from "../src/config/countries.ts";
 import {
+  bodyDashesIn,
   describeHeadDashes,
   headDashesIn,
 } from "../src/modules/i18n/head-punctuation.ts";
@@ -177,6 +178,7 @@ import {
   ProductsFileSchema,
   SEED_COPY_FILES,
   SEED_DATA_DIR,
+  CalendarDaysFileSchema,
   HolidaysFileSchema,
   SEED_DATA_FILES,
   TaxonomyFileSchema,
@@ -484,6 +486,7 @@ function schemaFor(
     "occasions.json": OccasionsFileSchema,
     "occasion-country.json": OccasionCountryFileSchema,
     "holidays.json": HolidaysFileSchema,
+    "calendar-days.json": CalendarDaysFileSchema,
     "products.json": ProductsFileSchema,
     "product-tiers.json": ProductTiersFileSchema,
     "addons.json": AddonsFileSchema,
@@ -1791,6 +1794,32 @@ function checkHubIntros(tree: SeedTree, parsed: Parsed): SeedProblem[] {
 }
 
 /**
+ * `copy/dash-in-body` (spec 004 §14 A-orchestrator-2026-11-01a clause 1, AC-117; spec 008 AC-77;
+ * TASK-430, TASK-318). A row's `descriptionMd` is body copy on every catalogue page, so it carries
+ * no em dash, spaced en dash or spaced hyphen either (`bodyDashesIn`, the head rule read line by
+ * line), in any locale and any entity. One line per row, naming the file, the key and the locale.
+ */
+function bodyCopyProblems(
+  path: string,
+  locale: string,
+  rows: readonly SeedCopy[],
+): SeedProblem[] {
+  return rows.flatMap((row) => {
+    const found = bodyDashesIn(row.descriptionMd ?? "");
+    if (found.length === 0) return [];
+    return [
+      {
+        family: "copy" as const,
+        file: dataFile(path),
+        key: `${row.entity}:${row.key} (${locale})`,
+        rule: "dash-in-body",
+        message: `\`descriptionMd\` carries ${describeHeadDashes(found)}: use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)`,
+      },
+    ];
+  });
+}
+
+/**
  * `copy/dash-in-head` and `copy/product-seo-title-shape` (spec 006 §14 A-founder-2026-10-15a
  * clause 4, AC-33; TASK-242). A row's `name`, `seoTitle` and `seoDescription` reach a `<title>`, a
  * meta description or a JSON-LD name, so none may carry an em dash, a spaced hyphen or a spaced en
@@ -1914,6 +1943,9 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
     // spec 006 §14 A-founder-2026-10-15a clause 4: no dash in head copy, and a product's
     // `seoTitle` is "{name}: {descriptor}" or its bare name.
     problems.push(...headCopyProblems(path, locale, rows));
+
+    // spec 004 §14 A-orchestrator-2026-11-01a and spec 008 AC-77: no dash in a description either.
+    problems.push(...bodyCopyProblems(path, locale, rows));
 
     // spec 006 §14 A4: no copy states a lead time, a "next day"/"same day" claim or a punctuality
     // promise. There is no such data (`src/config/countries.ts` carries no `delivery_days`) and the
@@ -2421,6 +2453,7 @@ function checkBudgets(tree: SeedTree, parsed: Parsed): SeedProblem[] {
 /* -------------------------------------------------------------------------- */
 
 const HOLIDAYS_FILE = "holidays.json";
+const CALENDAR_DAYS_FILE = "calendar-days.json";
 const OCCASION_COUNTRY_FILE = "occasion-country.json";
 const MS_PER_DAY = 86_400_000;
 
@@ -2637,6 +2670,31 @@ function checkCalendar(tree: SeedTree): SeedProblem[] {
   const problems: SeedProblem[] = [];
   const holidays = rawHolidayRows(tree);
   const horizons = calendarHorizons(tree);
+
+  // Spec 024 §5.1: a `closed` calendar day on a date that is already a closed public holiday is
+  // redundant data, and redundant data hides edits (retiring one leaves the date shut).
+  const closedHolidays = new Set(
+    holidays
+      .filter((row) => row["closed"] === true)
+      .map((row) => `${String(row["iso2"])}/${String(row["date"])}`),
+  );
+  const calendarDays = (
+    tree.raw.get(CALENDAR_DAYS_FILE) as { rows?: unknown } | undefined
+  )?.rows;
+  for (const row of Array.isArray(calendarDays) ? calendarDays : []) {
+    if (typeof row !== "object" || row === null) continue;
+    const day = row as Record<string, unknown>;
+    const key = `${String(day["countryIso2"])}/${String(day["date"])}`;
+    if (day["kind"] !== "closed" || !closedHolidays.has(key)) continue;
+    problems.push({
+      family: "calendar",
+      file: dataFile(CALENDAR_DAYS_FILE),
+      key,
+      rule: "closed-on-holiday",
+      message:
+        "is a closed calendar day on a closed public holiday: the holiday already shuts the date, and a second row would keep it shut after either is removed (spec 024 §5.1)",
+    });
+  }
 
   for (const row of holidays) {
     const nameKey = row["nameKey"];

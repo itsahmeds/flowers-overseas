@@ -217,6 +217,27 @@ const CASES: readonly {
     file: "content/pages/en/how-orders-work.md",
     field: "sections",
   },
+  // Spec 048 AC-7 / T-07 (TASK-480): the business page's two rules.
+  {
+    rule: "business-faq-count",
+    what: "a business page with five questions",
+    files: () =>
+      withFile("pages/en/business.md", (s) =>
+        s.replace(/(?:  - q: "[^"]*"\n    a: "[^"]*"\n){3}(?=links:)/u, ""),
+      ),
+    file: "content/pages/en/business.md",
+    field: "faq",
+  },
+  {
+    rule: "business-words",
+    what: "a business page under 400 words of prose",
+    files: () =>
+      withFile("pages/en/business.md", (s) =>
+        s.replaceAll(/(body|text|a): "[^"]*"/gu, '$1: "Yes."'),
+      ),
+    file: "content/pages/en/business.md",
+    field: "sections",
+  },
 ];
 
 describe("pages:check (T-05 / AC-5)", () => {
@@ -797,7 +818,7 @@ describe("pages:check, continued", () => {
       encoding: "utf8",
     });
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain("all 16 rules clean");
+    expect(result.stdout).toContain("all 18 rules clean");
   });
 });
 

@@ -47,7 +47,6 @@ import { ADDONS } from "../../src/config/catalogue/addons.data.ts";
 import {
   ADDON_COUNTRY_PRICES,
   COUNTRY_PRICES,
-  PEAK_DAYS,
   PRICED_DESTINATIONS,
   PRICE_ACTIVE_FROM,
   destinationPricingFor,
@@ -174,7 +173,7 @@ describe("spec 006 §2.2: one price file per priced destination (TASK-074)", () 
 });
 
 describe("spec 006 AC-6: every row is money the way plan/07 §4 requires", () => {
-  it("prices every tier of every product, plus one Sunday and two peak-day rows", () => {
+  it("prices every tier of every product, plus one Sunday row and no peak-day row (spec 024 §5.1)", () => {
     const retailRows = PRODUCT_TIERS.length;
     for (const iso2 of PRICED_DESTINATIONS) {
       const { rows } = priceFile(iso2);
@@ -184,11 +183,9 @@ describe("spec 006 AC-6: every row is money the way plan/07 §4 requires", () =>
       // TASK-120 (spec 004 §14 A19): a surcharge for a day nobody has agreed to work is the
       // 14:00-Warsaw fabrication in money. PL is the one such destination today.
       const sundayRows = iso2 === "PL" ? 0 : PRODUCTS.length;
-      const surchargeRows = sundayRows + PRODUCTS.length * PEAK_DAYS.length;
       expect(of(null), iso2).toBe(retailRows);
       expect(of("sunday"), iso2).toBe(sundayRows);
-      expect(of("peak_day"), iso2).toBe(PRODUCTS.length * PEAK_DAYS.length);
-      expect(rows, iso2).toHaveLength(retailRows + surchargeRows);
+      expect(rows, iso2).toHaveLength(retailRows + sundayRows);
       expect(addonPriceFile(iso2).rows, iso2).toHaveLength(ADDONS.length);
     }
   });
@@ -214,8 +211,8 @@ describe("spec 006 AC-6: every row is money the way plan/07 §4 requires", () =>
 
   /**
    * The Omnibus mechanism, asserted as a file property: history is superseded rows, so exactly one
-   * row per (product, tier, surcharge) may be open-ended and the peak-day rows must be closed
-   * windows — an open-ended peak-day row would surcharge every date, not the named one.
+   * row per (product, tier, surcharge) may be open-ended. Peak days are not price rows since
+   * `0053` (spec 024 §5.1): they are `seed/data/calendar-days.json`.
    */
   it("keeps exactly one open-ended row per (product, tier, surcharge)", () => {
     for (const iso2 of PRICED_DESTINATIONS) {
@@ -233,14 +230,6 @@ describe("spec 006 AC-6: every row is money the way plan/07 §4 requires", () =>
       expect(openEnded.size, iso2).toBe(
         PRODUCT_TIERS.length + (iso2 === "PL" ? 0 : PRODUCTS.length),
       );
-      for (const row of priceFile(iso2).rows) {
-        if (row.surchargeKind !== "peak_day") continue;
-        expect(row.activeTo, `${iso2}/${row.sku}`).not.toBeNull();
-        expect(
-          PEAK_DAYS.some((day) => day.date === row.activeFrom),
-          `${iso2}/${row.sku}/${row.activeFrom}`,
-        ).toBe(true);
-      }
       for (const row of addonPriceFile(iso2).rows) {
         expect(row.activeTo, `${iso2}/${row.addonKey}`).toBeNull();
         expect(row.activeFrom, `${iso2}/${row.addonKey}`).toBe(

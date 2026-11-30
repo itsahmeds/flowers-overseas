@@ -125,6 +125,8 @@ const FUNCTIONS = [
   "partner_offboarded_at",
   // 0039 (TASK-439): a provider balance fact is never changed (spec 030b §5.1, AC-9).
   "payment_balance_txn_immutable",
+  // 0052 (TASK-481): no payment for a plan-funded order (spec 049 §5.1).
+  "payment_for_plan_order",
   "payout_currency_check",
   // 0035 (TASK-363): the payout lifecycle (spec 030a §5.1).
   "payout_line_frozen",
@@ -153,6 +155,10 @@ const FUNCTIONS = [
   "saved_recipient_limit",
   "set_updated_at",
   "status_flip_guard",
+  // 0052 (TASK-481): the plan's sum, its append-only history and its status guard.
+  "subscription_delivery_sum",
+  "subscription_event_append_only",
+  "subscription_status_guard",
 ];
 
 /**

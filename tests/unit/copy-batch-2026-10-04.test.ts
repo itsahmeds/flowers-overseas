@@ -33,8 +33,8 @@ const APPROVED: Readonly<Record<string, string>> = {
   // `catalog.price.allIn` ("all in") left this batch: spec 004 §14 A-founder-2026-10-19b clause 1
   // retired it from every card and deleted the key (TASK-285).
   "catalog.price.equivalents": "about {amounts} at the rate of {date}",
-  "company.support.hours":
-    "Message us any time, 24/7 — we reply within a few hours.",
+  // `company.support.hours` left this batch: spec 004 §14 round 2 P6 replaced its em dash with a
+  // full stop, and the new line waits for its own record (TASK-428, record-approval-428.py).
   "footer.signoff": "With love, from wherever you are.",
   // TASK-177 (PR 174): the home strings of the same batch, attested on `main`.
   // `home.destinations.body` left this batch: the founder replaced it on 2026-10-14 (TASK-226, R3).

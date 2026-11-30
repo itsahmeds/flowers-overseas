@@ -98,12 +98,14 @@ function render(node: React.ReactElement, locale = "en"): string {
  * are spec 022a's two review links while no review is published and `reviews.invite` is off, the
  * seed's state (`missingReviewLinkIds()` with no database; TASK-373).
  */
-function layoutView(locale: string) {
+function layoutView(locale: string, blogIndexExists = false) {
   return footerView(locale, {
     unavailable: [
       ...missingInfoPageLinkIds(locale),
       REVIEWS_LINK_ID,
       REVIEW_POLICY_LINK_ID,
+      // Spec 044 §2.8 (TASK-322): no published post in the locale, no Blog link.
+      ...(blogIndexExists ? [] : ["blog"]),
     ],
   });
 }
@@ -260,6 +262,8 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       // Spec 041's five legal links (TASK-183). Published is permission: imprint, terms and
       // privacy are still drawn nowhere while their page does not exist (AC-21).
       "imprint",
+      // Spec 044 §2.8 (TASK-322): permission, not existence; drawn only where a post exists.
+      "blog",
       "terms",
       "privacy",
       "cookies",
@@ -268,6 +272,15 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       "reviews",
       "review-policy",
     ]);
+  });
+
+  it("draws the Blog link exactly where the index exists (spec 044 AC-13)", () => {
+    const withPost = render(
+      <SiteFooter locale="en" view={layoutView("en", true)} />,
+    );
+    expect(withPost).toMatch(/<a [^>]*href="\/en\/blog"[^>]*>Blog<\/a>/u);
+    expect(phase0).not.toContain('href="/en/blog"');
+    expect(phase0).not.toMatch(/>Blog</u);
   });
 
   it("draws nothing for a published row whose page does not exist in this locale", () => {
@@ -339,9 +352,10 @@ describe("AC-9: the company block tells the truth about a company that does not 
     expect(phase0).not.toContain("tel:");
     expect(phase0).not.toContain("wa.me/12135925150?");
     expect(phase0).toContain("+1 (213) 592-5150");
-    // Founder copy batch, 2026-10-04: the support line replaces "Mon–Sat 8–20 CET".
+    // Founder copy batch, 2026-10-04: the support line replaces "Mon–Sat 8–20 CET"; spec 004
+    // §14 round 2 P6 then takes out its em dash (TASK-428).
     expect(phase0).toContain(
-      "Message us any time, 24/7 — we reply within a few hours.",
+      "Message us any time, 24/7. We reply within a few hours.",
     );
     expect(phase0).not.toContain("Mon–Sat");
   });

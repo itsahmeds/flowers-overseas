@@ -124,7 +124,9 @@ describe("the guide state (AC-8, AC-19)", () => {
 
   it("states the blanks in words and claims no cutoff, date, price or city", () => {
     expect(body).toContain("None yet.");
-    expect(body).toContain("no price on this page");
+    expect(body).toContain(
+      "No price on this page. Prices appear when we start delivering here.",
+    );
     expect(body).toMatch(/Nowhere in Poland, today/u);
     // No price, no time of day, no "same-day": the guide claims nothing operational. (The
     // authored prose may *name* a currency — "we settle with our florists in złoty" — which is

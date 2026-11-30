@@ -199,6 +199,12 @@ export {
   priceProjection,
   priceTable,
 } from "./pricing/project";
+// Spec 049 §5.2's amendment to spec 005 (TASK-481): the one plan price.
+export {
+  planPriceFrom,
+  planPriceProjection,
+  type PlanPrice,
+} from "./pricing/plan";
 // Spec 010 §5.2's amendment to spec 005 (TASK-200): an add-on's display price, by the bouquet's
 // FX rule, so a checkout's add-on lines and its bouquet line are always in one currency.
 export type { AddonPriceProjection } from "./types";

@@ -63,6 +63,10 @@ export const MODULES = [
   // and the PDF. `plan/01` §5 names no module for invoicing; registered here and in
   // `docs/architecture.md` §3 by TASK-522.
   "invoices",
+  // spec 049 §5.2 (TASK-481): monthly flowers, prepaid plans whose deliveries become ordinary
+  // orders. `plan/01` §5 names no module for subscriptions (it sits on `orders` and `payments`);
+  // registered here and in `docs/architecture.md` §3 in the same PR, as the rule above requires.
+  "subscriptions",
 ] as const;
 
 export const REQUIRED_DIRS = [

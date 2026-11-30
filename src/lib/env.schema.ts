@@ -488,6 +488,17 @@ export const serverEnvSchema = z.object({
     z.email().max(254).optional(),
   ),
   /**
+   * Where each stored business enquiry is emailed (spec 048 §2 "The founder alert", §13 Q7;
+   * TASK-479). Not secret. Optional at boot and resolved at use by
+   * `businessEnquiriesNotifyEmail()`, the florist alert's rule: a malformed value is refused
+   * everywhere; unset in `production` the alert fails as a Sentry warning and the enquiry is still
+   * stored; unset elsewhere, no alert is sent.
+   */
+  BUSINESS_ENQUIRIES_NOTIFY_EMAIL: z.preprocess(
+    emptyToUndefined,
+    z.email().max(254).optional(),
+  ),
+  /**
    * GA4 Measurement Protocol API secret (spec 023 §5.2 "Environment", AC-27; TASK-491). SECRET:
    * server only, never logged, never in a URL that leaves the process unscrubbed (the logger and
    * Sentry redact `api_secret`). **Optional**, and accepted only beside

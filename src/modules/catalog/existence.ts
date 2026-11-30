@@ -19,6 +19,7 @@ import {
   existenceHashOf,
   manifestAdmits,
 } from "@/lib/existence";
+import { blogIndexPath, blogPostPath, blogSource } from "@/modules/content";
 import { listCorridorPages } from "@/modules/geo";
 import { localePath, parseLocaleFromPath } from "@/modules/i18n";
 
@@ -45,22 +46,29 @@ export async function databaseUrlSet(): Promise<ReadonlySet<string>> {
     for (const page of listCorridorPages()) {
       urls.add(localePath(page.locale, "destinations", page.slug));
     }
+    // Spec 044 §2.5 (TASK-323): a published post and its locale's index are pages a publish adds.
+    for (const { locale, slug } of await blogSource().blogStaticParams()) {
+      urls.add(blogIndexPath(locale));
+      urls.add(blogPostPath(locale, slug));
+    }
     return urls;
   });
 }
 
 /**
- * Whether `path` is of a structural family (a product page, a listing, a corridor page): the
- * pages whose existence is data. Read from the locale's own segments, as the resolver reads them.
+ * Whether `path` is of a structural family (a product page, a listing, a corridor page, a blog
+ * page): the pages whose existence is data. Read from the locale's own segments, as the resolver reads them.
  */
 export function isStructuralPath(path: string): boolean {
   const { locale, rest } = parseLocaleFromPath(path);
   if (locale === undefined) return false;
   const segments = rest.split("/").filter(Boolean);
   const own = (
-    pageType: "destinations" | "shopCategory" | "occasions" | "product",
+    pageType:
+      "destinations" | "shopCategory" | "occasions" | "product" | "blog",
   ) => localePath(locale, pageType).split("/").filter(Boolean).at(-1);
   if (segments.length === 2 && segments[0] === own("destinations")) return true;
+  if (segments[0] === own("blog") && segments.length <= 2) return true;
   if (
     segments.some(
       (segment) =>

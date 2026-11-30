@@ -37,7 +37,10 @@
       "reviews": "Reviews",
       "countries": "Countries",
       "media": "Photos",
-      "supply": "Supply"
+      "supply": "Supply",
+      "coverage": "Coverage",
+      "blog": "Blog",
+      "businessEnquiries": "Business enquiries"
     },
     "roles": {
       "admin": "admin",
@@ -376,6 +379,16 @@
         },
         "merchant": {
           "google_feed": "Serves this destination's Google Merchant Center feed. Off: the feed is empty, so Google removes the listings at its next fetch."
+        },
+        "subscriptions": {
+          "open": "Sells monthly flowers for this destination: the plan page and the plan checkout. Off: the plan page is not found and nothing new is sold; plans already paid for keep delivering.",
+          "materialise": "Turns each monthly-flowers delivery into an order 7 days before its date. Off: deliveries already paid for wait, so turn it off only for a short pause."
+        },
+        "delivery": {
+          "capacity": "Florist capacity decides which dates can be ordered for this country: a date is fully booked once the florists' orders for it reach their capacity. Off: no date is ever fully booked and checkout does not check capacity; orders still go to a florist with room on the date."
+        },
+        "business": {
+          "enquiry_form": "Shows the enquiry form on the business page. Off: the page shows the phone and WhatsApp block instead, and nothing is stored."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
@@ -449,6 +462,12 @@
             "off": "Placeholder bouquets will be held to the same rules as real ones: once a product has been on sale in a live country it cannot be retired, taken off a country or renamed. This cannot be turned back on. Type the flag's name to confirm.",
             "on": "This flag cannot be turned on again once it is off."
           }
+        },
+        "delivery": {
+          "capacity": {
+            "on": "Dates in this country will show as fully booked once the florists' capacity for them is used, and checkout will check capacity. Type the flag's name to confirm.",
+            "off": "No date in this country will show as fully booked and checkout will stop checking capacity. Orders still go to a florist with room on the date. Type the flag's name to confirm."
+          }
         }
       },
       "confirmField": "Flag name",
@@ -498,6 +517,176 @@
         "bodyLong": "The body has {words} words; consider splitting it above {max}.",
         "noHeading": "The body has {words} words and no ## heading.",
         "unknownConstruct": "Line {line} has something the editor does not format ({construct}); it shows as plain text."
+      },
+      "none": "None",
+      "language": {
+        "en": "English"
+      },
+      "list": {
+        "title": "Blog",
+        "lead": "Posts are written here, approved under your own name and published to /en/blog and /en-gb/blog. English only for now.",
+        "new": "New post",
+        "statusFilter": "Status",
+        "anyStatus": "All",
+        "countryFilter": "Country",
+        "anyCountry": "All countries",
+        "apply": "Apply",
+        "count": "{count, plural, one {# post} other {# posts}} of {total} · newest change first",
+        "emptyTitle": "No posts yet",
+        "emptyBody": "Write the first one. It stays here, unseen, until you approve it and press Publish post.",
+        "noMatch": "No posts match. Clear the filters to see every post.",
+        "noAuthorTitle": "No author record yet",
+        "noAuthorBody": "Add an author first. Every post is by a real person who agreed to be named. An admin adds authors."
+      },
+      "column": {
+        "title": "Title",
+        "status": "Status",
+        "countries": "Countries",
+        "author": "Author",
+        "firstPublished": "First published",
+        "lastChange": "Last change"
+      },
+      "status": {
+        "awaitingApproval": "Awaiting approval",
+        "approved": "Approved",
+        "published": "Published",
+        "unpublished": "Unpublished",
+        "changesWaiting": "Changes waiting"
+      },
+      "field": {
+        "title": {
+          "label": "Title",
+          "hint": "The main heading of the post, at most 110 characters."
+        },
+        "slug": {
+          "label": "Address",
+          "hint": "The end of /en/blog/…: lowercase letters, digits and single hyphens. Free to change until the first publish, then locked: an indexed address never moves."
+        },
+        "excerpt": {
+          "label": "Excerpt",
+          "hint": "120 to 300 characters, shown under the title, in the blog list and to search engines."
+        },
+        "bodyMd": {
+          "label": "Text",
+          "hint": "## and ### for headings, ** for bold, * for italic, - or 1. for lists. Links only from the list of our pages below. A single # is refused: the title is the only main heading."
+        },
+        "seoTitle": {
+          "label": "Search title",
+          "hint": "At most 60 characters."
+        },
+        "seoDescription": {
+          "label": "Search description",
+          "hint": "At most 155 characters."
+        },
+        "countries": {
+          "label": "Destination countries",
+          "hint": "At least one, as two-letter codes separated by commas (PL, DE). The first one gets the link at the end of the post."
+        },
+        "occasions": {
+          "label": "Occasions (optional)",
+          "hint": "Occasion keys separated by commas, such as mothers_day."
+        },
+        "author": {
+          "label": "Author",
+          "hint": "Shown as the byline. Only people who agreed to be named and confirmed it is their own name can be published."
+        },
+        "honestyAllow": {
+          "label": "Sentences allowed with a reason",
+          "hint": "A sentence about delivery times, cutoffs, florist numbers, ratings, reviews or delivery photos is refused unless you list it here, word for word, then | and a one-line reason. One per line. Prices, numbers of florists or cities and day counts are refused even here."
+        }
+      },
+      "editor": {
+        "newTitle": "New post",
+        "revision": "Revision {number} · {approved, select, yes {approved} other {draft}}",
+        "shownAt": "English · shown at /en and /en-gb",
+        "slugLocked": "Locked since the first publish: an indexed address never moves.",
+        "save": "Save draft",
+        "saveHint": "Saving runs every rule. A refused save keeps your text on screen and writes nothing.",
+        "refused": "Nothing was saved. Fix the lines marked below.",
+        "newDraft": "You are editing a new draft. Readers keep seeing the published text until you approve this one and publish the changes.",
+        "preview": "Open the preview"
+      },
+      "links": {
+        "title": "Insert a link to our pages",
+        "hint": "Copy a line into the text and replace the link text with at least two words that say where the link goes, not “here” or “read more”. Only pages that exist in English are listed.",
+        "line": "[link text]({ref})",
+        "group": {
+          "corridor": "Destination guides",
+          "occasion-hub": "Occasion pages",
+          "category-hub": "Flower types",
+          "info": "Help pages",
+          "post": "Our other posts"
+        }
+      },
+      "approval": {
+        "title": "Approval and publishing",
+        "statement": "I wrote or edited this text in {language}, and every claim in it is true.",
+        "signedAs": "Signed as {name}. Approving records your name, the time and a fingerprint of this exact text, the allowed sentences and the author included. Any later edit needs a new approval.",
+        "button": "Approve {language}",
+        "absent": "You cannot approve {language}: approving needs {language} granted to you as a reviewer.",
+        "done": "Approved by {name}, {time}."
+      },
+      "publish": {
+        "hint": "Publish post makes it a page at /en/blog/… and /en-gb/blog/…. A new page needs a rebuild of the site: a few minutes. Then it is in the blog list, the sitemap and the footer.",
+        "button": "Publish post"
+      },
+      "publishChanges": {
+        "hint": "No rebuild: the address stays the same. The new text is on the site within a minute.",
+        "button": "Publish changes"
+      },
+      "live": {
+        "title": "On the site",
+        "firstPublished": "First published {time}"
+      },
+      "unpublish": {
+        "hint": "Unpublish takes the post down at once: its address answers not found, and it leaves the blog list, the sitemap and every link.",
+        "reason": "Reason",
+        "typedSlug": "Type the address ({slug}) to confirm",
+        "button": "Unpublish",
+        "absent": "Only an admin can unpublish a post."
+      },
+      "preview": {
+        "back": "Back to editing",
+        "banner": "Preview. This is how the post will look on the site. It is not on the site, and search engines cannot see this page."
+      },
+      "result": {
+        "created": "Post created as a draft.",
+        "saved": "Draft saved.",
+        "approved": "Approved.",
+        "publishAsked": "Published. The site is rebuilding; the post answers not found until the new version is live and checked. Follow it on Publish.",
+        "published": "Published.",
+        "publishingOff": "Published. This environment rebuilds on its next deploy, and the post goes live then.",
+        "changesPublished": "Changes published. The new text is on the site within a minute.",
+        "unpublished": "Unpublished. The address answers not found.",
+        "authorAdded": "Author added.",
+        "nameConfirmed": "Thank you. Your name is confirmed.",
+        "authorWithdrawn": "Author withdrawn. Their published posts are down.",
+        "refused": "Nothing changed: {refusal, select, conflict {someone saved this post after you opened it; reload to see their change} slug_locked {the address is locked since the first publish} slug_taken {that address is taken} not_approved {the text is not approved} author_withdrawn {the author is withdrawn} typed_slug_mismatch {the typed address does not match} not_own_name {only the person named can confirm their own name} not_admin {that person has no name on their admin account} already_published {the post is already published} not_published {the post is not published} rules {a rule refused it} other {it was refused ({refusal})}}."
+      },
+      "authors": {
+        "title": "Authors",
+        "lead": "Real people with an admin account who agreed to be named. Their own name is the byline: no pen names.",
+        "empty": "No author yet.",
+        "column": {
+          "name": "Name on posts",
+          "agreed": "Agreed to be named",
+          "ownName": "Own name",
+          "published": "Published posts"
+        },
+        "confirmed": "Confirmed {time}",
+        "waiting": "Waiting for them to confirm",
+        "withdrawn": "Withdrawn {time}",
+        "withdraw": "Withdraw",
+        "withdrawHint": "Withdrawing takes down every published post of theirs at once, with the reason “author withdrawn”.",
+        "add": "Add an author",
+        "person": "Person",
+        "agreedOn": "Date they agreed to be named",
+        "addHint": "They then confirm, signed in to their own account, that this is their own name. Until they do, none of their posts can be published.",
+        "addButton": "Add author",
+        "noCandidate": "Every admin user with a name on their account is already an author.",
+        "confirmTitle": "Is “{name}” your own name?",
+        "confirmBody": "Your posts will say “By {name}”, on the page and to search engines. Pen names are not allowed. If this is not your own name, change it in your account first.",
+        "confirmButton": "Yes, this is my own name"
       }
     },
     "partners": {
@@ -3076,6 +3265,22 @@
         },
         "noFigures": "No margin: no open price, or this size cannot be made.",
         "nowhere": "Also mapped, with no price and no coverage anywhere: {codes}."
+      },
+      "core": {
+        "title": "Core range",
+        "rank": "Rank {rank}",
+        "notCore": "Not in the core range",
+        "field": "Core rank",
+        "hint": "1 is shown first. Leave it empty to take the product out of the core range, which holds {min} to {max} products.",
+        "save": "Save rank",
+        "saved": "Core rank saved.",
+        "refused": {
+          "invalid": "Enter a whole number from 1 to 20, or leave it empty.",
+          "notFound": "This product no longer exists.",
+          "rankTaken": "Another product already has this rank.",
+          "size": "The core range would hold {count} products; it must hold {min} to {max}.",
+          "forbidden": "You cannot change the core range."
+        }
       }
     },
     "countries": {
@@ -3225,6 +3430,33 @@
         "conflict": "The status changed since this page was opened. Nothing changed.",
         "preflight": "The go-live check is not clear any more. Nothing changed.",
         "refused": "That change is not allowed. Nothing changed."
+      },
+      "coreRange": {
+        "title": "Core range in {country}",
+        "verdict": {
+          "pass": "Passes",
+          "warn": "Warns",
+          "fail": "Fails"
+        },
+        "item": "{product} {count}",
+        "none": "No core product is set.",
+        "fail": "{count, plural, one {# core product has} other {# core products have}} no florist here; going live would hide {count, plural, one {it} other {them}} from every page shown before a country is chosen.",
+        "warn": "{count, plural, one {# core product has} other {# core products have}} fewer than {min} florists here.",
+        "pass": "Every core product has at least {min} florists here.",
+        "override": "You can still go live by typing the country code; the override is recorded in the audit log."
+      },
+      "order": {
+        "title": "Order in lists",
+        "value": "Sort weight {weight}",
+        "field": "Sort weight",
+        "hint": "Lower comes first in the country picker and the menus; equal weights go by name.",
+        "save": "Save order",
+        "saved": "Order saved.",
+        "refused": {
+          "invalid": "Enter a whole number from -1000 to 1000.",
+          "notFound": "This country no longer exists.",
+          "forbidden": "You cannot change the order."
+        }
       }
     },
     "media": {
@@ -3425,6 +3657,110 @@
       "noRate": "No rate",
       "rate": "From {from} at the ECB rate of {date}",
       "loading": "Loading the supply matrix…"
+    },
+    "coverage": {
+      "title": "Coverage",
+      "intro": "Which florists can make each product in each country. The shop reads the same core list, so this page and the shop cannot disagree.",
+      "show": {
+        "label": "Show",
+        "all": "All active products",
+        "core": "Core only",
+        "coreMissingOne": "Core except one country",
+        "thinCountries": "Countries with fewer than {min} florists"
+      },
+      "caption": "Active florists per product and country",
+      "column": {
+        "product": "Product",
+        "core": "Core",
+        "country": "{country} · {count, plural, one {# florist} other {# florists}}",
+        "without": "Gaps"
+      },
+      "core": "Core {rank}",
+      "notCore": "no",
+      "shownBeforeChoice": "shown before a choice",
+      "hiddenBeforeChoice": "hidden before a choice",
+      "warning": {
+        "hidden": "hidden before a choice",
+        "underMin": "under {min}"
+      },
+      "without": "{count, plural, one {# country without} other {# countries without}}",
+      "waitlist": "Waitlist, confirmed",
+      "waitlistElsewhere": "Waitlist, confirmed, in other countries",
+      "waitlistCountry": "{country}: {count}",
+      "empty": "No active product to show."
+    },
+    "navCount": "{label} ({count, number})",
+    "business": {
+      "title": "Business enquiries",
+      "lead": "Companies that asked about sending flowers. Newest first.",
+      "empty": "No enquiries yet",
+      "filteredEmpty": "No enquiries match these filters",
+      "filter": {
+        "label": "Filter enquiries",
+        "status": "Status",
+        "destination": "Gifts go to",
+        "any": "Any",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "other": "Somewhere else",
+      "column": {
+        "created": "Received ({zone})",
+        "company": "Company",
+        "volume": "Gifts a year",
+        "destinations": "Gifts go to",
+        "status": "Status"
+      },
+      "status": "{status, select, new {New} contacted {Contacted} won {Won} lost {Lost} other {Spam}}",
+      "page": "Page {page, number}",
+      "pager": "Pages",
+      "previous": "Newer",
+      "next": "Older",
+      "back": "All enquiries",
+      "field": {
+        "contact": "Contact name",
+        "email": "Email",
+        "phone": "Phone",
+        "companyCountry": "Company country",
+        "needs": "For",
+        "firstDate": "First date",
+        "message": "Message",
+        "locale": "Page language",
+        "notice": "Notice version",
+        "reason": "Reason"
+      },
+      "none": "Not given",
+      "details": "The enquiry",
+      "history": "Status history",
+      "historyEmpty": "No status change yet",
+      "historyLine": "{status} by {actor}",
+      "move": {
+        "heading": "Change the status",
+        "to": "Mark as {status}",
+        "reason": "Reason",
+        "reasonHint": "Needed for lost and spam. Write no personal details."
+      },
+      "result": "{result, select, moved {Status changed.} illegal {That status change is not allowed from here.} reason {Please give a reason.} notFound {This enquiry no longer exists.} other {That did not work. Try again.}}",
+      "alert": {
+        "subject": "New business enquiry: {company}",
+        "intro": "A company sent an enquiry from the business page.",
+        "open": "Open it in admin",
+        "none": "Not given",
+        "field": {
+          "company": "Company",
+          "contact": "Contact name",
+          "email": "Email",
+          "phone": "Phone",
+          "companyCountry": "Company country",
+          "destinations": "Gifts go to",
+          "volume": "Gifts a year",
+          "needs": "For",
+          "firstDate": "First date",
+          "message": "Message",
+          "locale": "Page language",
+          "notice": "Notice version"
+        }
+      }
     }
   },
   "emails": {

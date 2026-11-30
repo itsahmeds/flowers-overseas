@@ -44,6 +44,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { users } from "./auth.ts";
 import { locale, timestamps } from "./i18n.ts";
 
 /* -------------------------------------------------------------------------- */
@@ -455,6 +456,8 @@ export const occasionCountry = pgTable(
       .notNull()
       .default(0),
     ...timestamps,
+    /** A peak in this country: used only to suggest next year's peak days (`0053`, spec 024). */
+    peak: boolean("peak").notNull().default(false),
   },
   (table) => [
     primaryKey({
@@ -468,6 +471,94 @@ export const occasionCountry = pgTable(
     check(
       "occasion_country_promo_offset_check",
       sql`${table.promoStartOffsetDays} >= 0`,
+    ),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
+/* country_calendar_day (`0053`, spec 024 §5.1)                               */
+/* -------------------------------------------------------------------------- */
+
+/** `country_calendar_day.kind`: a peak day, or a day the destination is shut. */
+export const calendarDayKinds = ["peak", "closed"] as const;
+
+/**
+ * A peak or closed day of one destination. Superseded, never edited: the migration's guard lets an
+ * `UPDATE` set only `retired_at` and `retired_by`, and keeps the surcharge in the country's
+ * currency. One active row per (country, date).
+ */
+export const countryCalendarDay = pgTable(
+  "country_calendar_day",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    countryId: uuid("country_id")
+      .notNull()
+      .references(() => country.id, { onDelete: "restrict" }),
+    date: date("date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    occasionKey: text("occasion_key").references(() => occasion.key, {
+      onDelete: "restrict",
+    }),
+    surchargeMinor: bigint("surcharge_minor", { mode: "number" }),
+    currencyCode: text("currency_code").references(() => currency.code, {
+      onDelete: "restrict",
+    }),
+    orderByDaysBefore: smallint("order_by_days_before"),
+    orderByLocal: time("order_by_local"),
+    orderCap: integer("order_cap"),
+    note: text("note"),
+    source: text("source").notNull().default("seed"),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "restrict",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    retiredAt: timestamp("retired_at", { withTimezone: true }),
+    retiredBy: uuid("retired_by").references(() => users.id, {
+      onDelete: "restrict",
+    }),
+  },
+  (table) => [
+    uniqueIndex("country_calendar_day_active_key")
+      .on(table.countryId, table.date)
+      .where(sql`retired_at IS NULL`),
+    check(
+      "country_calendar_day_kind_check",
+      sql.raw(`kind in ${valueList(calendarDayKinds)}`),
+    ),
+    check(
+      "country_calendar_day_surcharge_minor_check",
+      sql`${table.surchargeMinor} >= 0`,
+    ),
+    check(
+      "country_calendar_day_order_by_days_before_check",
+      sql`${table.orderByDaysBefore} between 0 and 14`,
+    ),
+    check("country_calendar_day_order_cap_check", sql`${table.orderCap} >= 0`),
+    check(
+      "country_calendar_day_note_check",
+      sql`char_length(${table.note}) <= 500`,
+    ),
+    check(
+      "country_calendar_day_source_check",
+      sql.raw(`source in ${valueList(rowSources)}`),
+    ),
+    check(
+      "country_calendar_day_surcharge_currency_check",
+      sql`(${table.surchargeMinor} is null) = (${table.currencyCode} is null)`,
+    ),
+    check(
+      "country_calendar_day_order_by_check",
+      sql`(${table.orderByDaysBefore} is null) = (${table.orderByLocal} is null)`,
+    ),
+    check(
+      "country_calendar_day_closed_check",
+      sql`${table.kind} <> 'closed' or (${table.surchargeMinor} is null and ${table.orderByDaysBefore} is null and ${table.orderCap} is null)`,
+    ),
+    check(
+      "country_calendar_day_retired_check",
+      sql`${table.retiredAt} is null or ${table.retiredAt} >= ${table.createdAt}`,
     ),
   ],
 );

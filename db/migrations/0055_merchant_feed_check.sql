@@ -1,8 +1,7 @@
--- 0054_merchant_feed_check: the daily Google feed parity check's runs, and the feed's flag row
+-- 0055_merchant_feed_check: the daily Google feed parity check's runs, and the feed's flag row
 -- (spec 046 §5.1, §5.2 "src/jobs", §11; AC-3, AC-21, AC-24; TASK-454).
 --
--- Numbered 0054 by the orchestrator (work order 2026-11-28 19:40): main ends at 0050, and 0051 to
--- 0053 are held by builders in flight.
+-- Numbered 0055 by the orchestrator (work order 2026-12-01 03:45): main ends at 0054.
 --
 --   A. `merchant_feed_check`: one row per run of `merchant.feed.verify` for one feed (feed key and
 --      local date), with the item counts, the mismatches and the outcome. Each mismatch is
@@ -14,7 +13,7 @@
 --   D. The `merchant.google_feed` flag row (spec 046 §5.1 "Registry and seed"), off by default and
 --      with no scope row, so every country's feed is empty until it is turned on in `/admin/flags`.
 --
--- Rollback: `0054_merchant_feed_check.down.sql`.
+-- Rollback: `0055_merchant_feed_check.down.sql`.
 
 SET LOCAL ROLE app_owner;
 

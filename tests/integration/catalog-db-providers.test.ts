@@ -95,7 +95,7 @@ const DB_ROW_COUNTS: CatalogProviderRowCounts = {
   "catalogue.categories": 23,
   "catalogue.occasions": 32,
   "catalogue.addons": 6,
-  "price.countryPrices": 3332,
+  "price.countryPrices": 2156,
   "price.addonCountryPrices": 42,
   "fx.fxRates": 10,
   "flags.flags": COUNTRIES.length + CURRENCIES.length,
@@ -277,7 +277,7 @@ describe.skipIf(server.url === undefined)(
             await asWeb.catalogue.products(),
           );
           expect(await asBuild.catalogue.tiers()).toHaveLength(236);
-          expect(await asBuild.price.countryPrices()).toHaveLength(3332);
+          expect(await asBuild.price.countryPrices()).toHaveLength(2156);
           expect(await asBuild.price.addonCountryPrices()).toHaveLength(42);
           expect(await asBuild.fx.fxRates()).toHaveLength(10);
         } finally {
@@ -466,7 +466,7 @@ describe.skipIf(server.url === undefined)(
         await expect(request.price.countryPrices()).rejects.toThrow(
           "connection reset",
         );
-        expect(await request.price.countryPrices()).toHaveLength(3332);
+        expect(await request.price.countryPrices()).toHaveLength(2156);
         expect(calls).toBe(2);
       });
     });

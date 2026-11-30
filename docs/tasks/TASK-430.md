@@ -41,11 +41,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: `bodyDashesIn` and `PENDING_DASH_KEYS` in `head-punctuation.ts`; `i18n:check` check 15 (red on the tree: 40 hits, all the expected keys).
+- 2026-12-01: the nine `en` keys rewritten, `de`/`pl` echo drafts follow, `pl` `shop.category.lede` takes a comma; TASK-251's four consent keys listed as pending. Check 15 green.
+- 2026-12-01: 14 `en` and 2 `en-gb` seed descriptions (the six occasion ones are spec 008 AC-77's verbatim, TASK-318), `de`/`pl` product drafts by `i18n:draft`, snapshot by `seed:diff --write`; the Poland guide's four body dashes (version 4); `corridor:index` regenerated.
+- 2026-12-01: `seed:check` `copy/dash-in-body`, `tests/unit/body-dash-scan.test.ts`, check 15 CLI fixtures; `record-approval-428.py --check` exits 0.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR 572 (feature PR with TASK-428 and TASK-318). No em dash, spaced en dash or spaced hyphen in any catalogue value outside `PENDING_DASH_KEYS` (TASK-251's four consent keys), any seed copy string, any file under `content/corridors`, `content/pages`, `content/legal`, or `error-copy.data.ts`. Gates: `i18n:check` check 15 (every non-head key, every authored locale), `seed:check` `copy/dash-in-body` (every `descriptionMd`), and `tests/unit/body-dash-scan.test.ts` (seed copy, `content/`, error copy, `PENDING_DASH_KEYS` both ways, T-77). Unit tests added: 30 in the new file, 3 CLI cases in `i18n-check.test.ts`, 1 in `seed-check.test.ts` (fixture `copy/bad-dash-in-body-occasion.json`). The approval script is `.claude/state/record-approval-428.py` (one script for both tasks, as the work order named it; it records 9 keys and 9 seed rows and prints the 7 TASK-243 rows read-only). Deviations: the `de`/`pl` human category and occasion rows of the 9 changed keys keep their text and take the new English `sourceHash` (punctuation-only change; `seed-copy.test.ts` pins freshness), and the Poland guide keeps `reviewed: true` (founder's words unchanged, version 4). Visual baselines that show a changed corridor fact line may need the CI artifact refresh.

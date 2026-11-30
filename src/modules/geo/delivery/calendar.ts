@@ -193,7 +193,10 @@ export interface CalendarContext {
  * `CountryOperationsSchema`: `none` never, `always` whenever Sunday is a delivery weekday, and
  * `peak` only on a peak date. §13 Q3's authored Poland is "no Sunday delivery", i.e. `none`.
  */
-function sundayDeliverable(context: CalendarContext, date: IsoDate): boolean {
+function sundayDeliverable(
+  context: Omit<CalendarContext, "reading">,
+  date: IsoDate,
+): boolean {
   const rule = context.operations.sundayDelivery;
   if (rule === "none") return false;
   if (rule === "always") return true;
@@ -221,6 +224,19 @@ export function reasonFor(
   parseIsoDate(date);
   if (date < context.reading.localDate) return "delivery.reason.beforeEarliest";
   if (date < context.reading.earliestDate) return "delivery.reason.pastCutoff";
+  return closedReasonFor(context, date);
+}
+
+/**
+ * The reason the destination itself is shut on this date, whatever today is: a closing holiday,
+ * a Sunday without Sunday delivery, or a non-delivery weekday; `undefined` when it delivers.
+ * `reasonFor` adds the clock's two reasons in front of it; spec 049's `isStandardDate` reads it
+ * alone, because a plan's later dates are judged months before they come.
+ */
+export function closedReasonFor(
+  context: Omit<CalendarContext, "reading">,
+  date: IsoDate,
+): DeliveryReasonKey | undefined {
   if (context.closedHolidays.has(date)) return "delivery.reason.publicHoliday";
   const weekday = isoWeekday(date);
   if (weekday === SUNDAY && !sundayDeliverable(context, date)) {

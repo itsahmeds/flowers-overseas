@@ -206,11 +206,13 @@ describe("the sitemap query and the robots decision call one function (AC-21, T-
       // verdict `listingView()` itself carries, once, with the same limit.
       // TASK-131: spec 009's `products.ts` (behind `products.xml`) reads the bare PDP's verdict,
       // once, with the same limit.
+      // TASK-322: spec 044's `editorial.xml` builder reads the blog page's verdict, one read.
       if (
         path.endsWith(join("modules", "seo", "sitemap", "corridors.ts")) ||
         path.endsWith(join("modules", "seo", "sitemap", "statics.ts")) ||
         path.endsWith(join("modules", "seo", "sitemap", "listings.ts")) ||
-        path.endsWith(join("modules", "seo", "sitemap", "products.ts"))
+        path.endsWith(join("modules", "seo", "sitemap", "products.ts")) ||
+        path.endsWith(join("modules", "seo", "sitemap", "editorial.ts"))
       ) {
         // One read per builder: `statics.ts` holds two since spec 041's info-page rows joined
         // the hub's (TASK-182).

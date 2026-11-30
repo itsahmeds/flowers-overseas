@@ -20,7 +20,9 @@ import {
   type CountryIso2,
   isCountryIso2,
 } from "@/config/countries";
+import { BUSINESS_CACHE_TAG } from "@/config/business";
 import { TRUST_CACHE_TAG } from "@/config/trust";
+import { infoPageExists, infoPagePath } from "@/modules/content";
 import {
   CacheEntitySchema,
   cacheTagsFor,
@@ -29,6 +31,7 @@ import {
   listingPages,
   pricesDocuments,
 } from "@/modules/catalog";
+import { isBlogTag } from "@/modules/content";
 import {
   type PickerState,
   hubView,
@@ -127,7 +130,9 @@ interface TaggedDocument {
  *    static sitemap announces — tagged `hubCacheTags(locale)`;
  *  - every corridor page `listCorridorPages()` says exists, at
  *    `localePath(locale, "destinations", slug)` — the corridor sitemap's own builder — tagged
- *    `corridorCacheTags(iso2, locale)`.
+ *    `corridorCacheTags(iso2, locale)`;
+ *  - the business page wherever it exists (spec 048 §5.4; TASK-480), tagged `business`: the form
+ *    flag dirties it, and every `country:{iso2}` tag reaches it (its "where we deliver" block).
  *
  * A superset of what the sitemaps list, on purpose: the sitemap lists only what is indexable
  * here, while Cloudflare caches every document it serves, `noindex` or not.
@@ -140,6 +145,12 @@ function taggedDocuments(): TaggedDocument[] {
       tags: [homeCacheTag(locale), TRUST_CACHE_TAG],
     });
     documents.push({ path: hubView(locale).path, tags: hubCacheTags(locale) });
+    if (infoPageExists("business", locale)) {
+      documents.push({
+        path: infoPagePath("business", locale),
+        tags: [BUSINESS_CACHE_TAG],
+      });
+    }
   }
   for (const page of listCorridorPages()) {
     documents.push({
@@ -276,6 +287,12 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
  */
 export async function pathsForTag(tag: string): Promise<string[]> {
   if (tag === SITEMAP_CACHE_TAG) return sitemapDocumentPaths();
+  // Spec 044 §5.4 (TASK-322): `blog:{locale}` and `blog:post:{id}` resolve through the blog's own
+  // reader, whatever the post's status, so an unpublish purges the URL it took down.
+  if (isBlogTag(tag)) {
+    const { blogTagPaths } = await import("@/modules/content/blog/db/tags");
+    return [...(await blogTagPaths(tag))];
+  }
   // Spec 022a §5.4 (TASK-373): `reviews` and `info:reviews` are the reviews page and the review
   // policy in every routable locale; `reviews:country:{iso2}` is that country's corridor pages.
   // `reviews:product:{id}` names a product by id, which no registry here resolves without the
@@ -291,13 +308,15 @@ export async function pathsForTag(tag: string): Promise<string[]> {
     return pathsForTag(corridorCacheTag(reviewsCountry));
   }
   // `country:{iso2}` (spec 012b §5.2, §5.4; TASK-296): the destination's corridor pages and its
-  // catalogue documents, everything keyed on the country's row.
+  // catalogue documents, everything keyed on the country's row, and the business page, whose
+  // "where we deliver" block follows every go-live (spec 048 §5.4; TASK-480).
   const country = countryTagIso2(tag);
   if (country !== undefined) {
     return [
       ...new Set([
         ...(await pathsForTag(corridorCacheTag(country))),
         ...(await pathsForTag(catalogTag(country))),
+        ...(await pathsForTag(BUSINESS_CACHE_TAG)),
       ]),
     ];
   }

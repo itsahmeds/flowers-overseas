@@ -38,6 +38,7 @@ const READY: PreflightFacts = {
   productFloor: 6,
   corridorReviewed: true,
   sanctioned: false,
+  coreFlorists: [],
 };
 
 /** One fixture per condition: READY with exactly that condition broken. */

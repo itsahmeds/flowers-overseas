@@ -240,6 +240,8 @@ describe.skipIf(server.url === undefined)(
           realFlorists: 1,
           saleableProducts: 6,
           productFloor: 6,
+          // No product here has a core rank (TASK-396), so the core range passes empty.
+          coreRange: { verdict: "pass", products: [] },
         });
         expect(await countryRow(country.iso2)).toEqual(before);
       });

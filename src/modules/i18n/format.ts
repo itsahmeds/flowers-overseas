@@ -433,6 +433,11 @@ export function formatMinorNumber(
  *
  * `monthName` is the month alone, standalone ("March", "März", "marzec"), added by TASK-353 for
  * spec 018 C.7.4's reminder form (`account-reminders-*`: the month select). Read in UTC.
+ * `longDate` is the sixth, added by TASK-322 for spec 044's blog (artboards `blog-index-*` and
+ * `blog-post-*`): the day, the full month name and the year with no weekday ("21 October 2026",
+ * "21. Oktober 2026", "21 października 2026"), the absolute date a post was published or updated.
+ * `calendarDate` would add a weekday the artboards do not print, and a post's date is never
+ * relative (§2.7), so the year is always there.
  */
 export type DateStyle =
   | "short"
@@ -448,13 +453,15 @@ export type DateStyle =
   | "weekdayDayMonth"
   | "monthName"
   // Spec 022a §7 (TASK-372, TASK-373): a review's "Delivered {month year}", month long.
-  | "monthYear";
+  | "monthYear"
+  | "longDate";
 
 const DATE_STYLE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   short: { day: "2-digit", month: "2-digit", year: "numeric" },
   deliveryDate: { weekday: "short", day: "numeric", month: "short" },
   dayMonth: { day: "numeric", month: "long" },
   monthName: { month: "long" },
+  longDate: { day: "numeric", month: "long", year: "numeric" },
   dayMonthTime: {
     day: "numeric",
     month: "short",

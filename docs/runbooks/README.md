@@ -39,3 +39,4 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [basket-reminders](basket-reminders.md) | Basket reminder emails (spec 034): the founder checklist before production, the automatic pause, a buyer asking to stop, rotating `CONTACT_HMAC_SECRET` |
 | [fraud-review](fraud-review.md) | Fraud pre-checks and review (spec 021): the pay-step checks, the card-testing pause, the gate before routing and the review queue |
 | [reviews](reviews.md) | Reviews (spec 022a): moderating a review, the review alerts and takedown requests |
+| [blog](blog.md) | The blog (spec 044): authors and their own-name confirmation, writing and linking, preview, approval, publishing and publishing changes, unpublishing and takedown, withdrawing an author |

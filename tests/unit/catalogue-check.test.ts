@@ -189,29 +189,26 @@ describe("every failure mode has a fixture (AC-5 / T-03)", () => {
     expect(problems[0]).toContain(duplicate.sku);
   });
 
-  it("ambiguous-price: two closed peak windows that overlap on one delivery date", () => {
-    const peak = clean.countryPrices.find(
-      (row) => row.surchargeKind === "peak_day" && row.activeTo !== null,
+  it("ambiguous-price: two closed Sunday windows that overlap on one delivery date", () => {
+    const sunday = clean.countryPrices.find(
+      (row) => row.surchargeKind === "sunday",
     );
-    expect(peak).toBeDefined();
-    if (peak === undefined) return;
+    expect(sunday).toBeDefined();
+    if (sunday === undefined) return;
     const problems = problemsFor(
       {
-        countryPrices: clean.countryPrices.map((row) =>
-          row.sku === peak.sku &&
-          row.countryIso2 === peak.countryIso2 &&
-          row.surchargeKind === "peak_day" &&
-          row.activeFrom === "2027-03-08"
-            ? { ...row, activeFrom: "2027-02-14", activeTo: "2027-03-09" }
-            : row,
-        ),
+        countryPrices: [
+          ...clean.countryPrices,
+          { ...sunday, activeFrom: "2027-02-01", activeTo: "2027-03-01" },
+          { ...sunday, activeFrom: "2027-02-14", activeTo: "2027-03-09" },
+        ],
       },
       "ambiguous-price",
     );
 
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("overlapping closed windows");
-    expect(problems[0]).toContain(peak.sku);
+    expect(problems[0]).toContain(sunday.sku);
   });
 
   it("band: a smallest-tier price outside its plan/10 §2.3 band", () => {

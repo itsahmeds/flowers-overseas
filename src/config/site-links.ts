@@ -201,6 +201,14 @@ export const SiteLinkTargetSchema = z.discriminatedUnion("kind", [
       page: z.enum(transactionalPages),
     })
     .strict(),
+  /**
+   * **The blog index** of spec 044 (§2.8; TASK-322), `/{locale}/blog`. Its own kind because its
+   * existence per locale is `blogIndexExists()`'s answer (a published post in that locale, in this
+   * build), which only the content module can give: permission here, existence there, the
+   * `infoPage` kind's rule. The document layout asks and hands a missing index to the footer, so
+   * a locale with no post has no Blog link (spec 004 AC-14).
+   */
+  z.object({ kind: z.literal("blogIndex") }).strict(),
   z.object({ kind: z.literal("pending") }).strict(),
 ]);
 
@@ -463,6 +471,17 @@ const siteLinks = [
     surfaces: ["footer"],
   },
   {
+    // Spec 048 §6 "Internal links", §13 Q8 (TASK-480): the business page, in the footer only.
+    // Where its content file is missing, `missingInfoPageLinkIds()` hands the id to the chrome
+    // and the entry is not drawn.
+    id: "for-business",
+    labelKey: "footer.link.forBusiness",
+    target: { kind: "infoPage", page: "business" },
+    published: true,
+    owningSpec: "048",
+    surfaces: ["footer"],
+  },
+  {
     id: "help-and-contact",
     labelKey: "footer.link.helpAndContact",
     target: { kind: "infoPage", page: "help" },
@@ -476,6 +495,15 @@ const siteLinks = [
     target: { kind: "infoPage", page: "imprint" },
     published: true,
     owningSpec: "041",
+    surfaces: ["footer"],
+  },
+  {
+    // Spec 044 §2.8 (TASK-322): last in Company, drawn only where the index exists.
+    id: "blog",
+    labelKey: "footer.link.blog",
+    target: { kind: "blogIndex" },
+    published: true,
+    owningSpec: "044",
     surfaces: ["footer"],
   },
   {
@@ -862,9 +890,11 @@ const siteLinkGroups = [
     linkIds: [
       "how-it-works",
       "for-florists",
+      "for-business",
       "help-and-contact",
       "reviews",
       "imprint",
+      "blog",
     ],
   },
   {

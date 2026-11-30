@@ -21,6 +21,9 @@ export const PUBLIC_REFERENCE_TABLES = [
   "city",
   "city_translation",
   "country",
+  // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496): peak and closed days are public
+  // facts a page renders; staff write them.
+  "country_calendar_day",
   "country_holiday",
   "country_locale_content",
   "country_price",
@@ -81,6 +84,10 @@ export const PARTNER_FILTERED_TABLES = {
 export const PUBLIC_INSERT_ONLY_TABLES = {
   partner_application:
     "status = 'new', no converted partner, no decision time (the WITH CHECK)",
+  // spec 048 §5.1 (migration `0054_business_enquiry`, TASK-479): the business page's enquiry, as
+  // `new` or as link-rule `spam` (reason `links`); the founder reads it in admin.
+  business_enquiry:
+    "status = 'new', or status = 'spam' with reason 'links' (the WITH CHECK)",
 } as const;
 
 /**
@@ -139,6 +146,8 @@ export const PARTNER_SCOPED_TABLES = {
   partner_member: "read",
   partner_coverage: "write",
   partner_blackout: "write",
+  // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496): the florist's capacity per date.
+  partner_capacity_day: "write",
   partner_catalog_mapping: "read",
   payout: "read",
   payout_line: "read",
@@ -285,6 +294,13 @@ export const SELF_SCOPED_TABLES = [
 /** Staff only (`admin`, `system`): no other policy. */
 export const STAFF_ONLY_TABLES = [
   "accounts",
+  // spec 049 §5.1 (migration `0052_subscriptions`, TASK-481): monthly-flowers plans, their
+  // deliveries, transitions and events; system and admin only (the buyer reads a plan through
+  // its signed token page, never through RLS).
+  "subscription",
+  "subscription_delivery",
+  "subscription_event",
+  "subscription_transition",
   // spec 025 §5.1 (migration `0038_ops_alerts`, TASK-488): the founder's alert log, its
   // notifications and the quiet-hours setting. Staff only (classified here by TASK-449, whose
   // suite found them unlisted on main).
@@ -411,7 +427,7 @@ export const SYSTEM_WRITE_ADMIN_READ_TABLES = [
   // spec 004 §14 A-founder-2026-10-24a item 3 (migration `0050_commerce_structure`, TASK-395): the
   // waitlist, written by the signup's system transactions; an admin reads counts (TASK-396).
   "waitlist_signup",
-  // spec 046 §5.1 (migration `0054_merchant_feed_check`, TASK-454): the feed parity runs, written by
+  // spec 046 §5.1 (migration `0055_merchant_feed_check`, TASK-454): the feed parity runs, written by
   // `merchant.feed.verify`'s system transactions; an admin reads the last runs (TASK-455).
   "merchant_feed_check",
 ] as const;

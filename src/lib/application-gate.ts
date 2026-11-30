@@ -25,21 +25,27 @@ import { localePath, routableLocaleCodes } from "@/modules/i18n/routing";
 /** §2: 64 KB. `APPLICATION_MAX_BYTES` in `src/modules/partners/application/form.ts` agrees. */
 export const APPLICATION_BODY_LIMIT = 64 * 1024;
 
-const APPLY_PAGE: InfoPageId = "florist-apply";
+/**
+ * The form pages whose posts are bounded here: spec 011's application and spec 048's business page
+ * (§2 "Abuse controls": 64 KB, then 413; TASK-480), each posting to its own URL.
+ */
+const BOUNDED_PAGES: readonly InfoPageId[] = ["florist-apply", "business"];
 
 let applyPaths: ReadonlySet<string> | undefined;
 
-/** The apply page's path in every routable locale that has one, from the page registry. */
+/** The bounded pages' paths in every routable locale that has one, from the page registry. */
 export function applicationPaths(): ReadonlySet<string> {
   applyPaths ??= new Set(
-    routableLocaleCodes().flatMap((locale) => {
-      try {
-        const { segmentKey, leaves } = infoPageSegments(APPLY_PAGE, locale);
-        return [localePath(locale, segmentKey, ...leaves)];
-      } catch {
-        return [];
-      }
-    }),
+    routableLocaleCodes().flatMap((locale) =>
+      BOUNDED_PAGES.flatMap((page) => {
+        try {
+          const { segmentKey, leaves } = infoPageSegments(page, locale);
+          return [localePath(locale, segmentKey, ...leaves)];
+        } catch {
+          return [];
+        }
+      }),
+    ),
   );
   return applyPaths;
 }
@@ -51,7 +57,7 @@ export interface ApplicationBodyRequest {
   readonly contentLength: string | null;
 }
 
-/** `too_large` for a post to an apply path declaring more than 64 KB; `pass` for everything else. */
+/** `too_large` for a post to a bounded path declaring more than 64 KB; `pass` for everything else. */
 export function applicationBodyGate(
   request: ApplicationBodyRequest,
 ): "too_large" | "pass" {

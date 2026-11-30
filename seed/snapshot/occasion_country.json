@@ -17,7 +17,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": true
       }
     },
     {
@@ -34,7 +35,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": true
       }
     },
     {
@@ -51,7 +53,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": true
       }
     },
     {
@@ -68,7 +71,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -91,7 +95,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -107,7 +112,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -124,7 +130,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -141,7 +148,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -158,7 +166,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -171,7 +180,8 @@
         "rule": null,
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -188,7 +198,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -201,7 +212,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -214,7 +226,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -227,7 +240,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -240,7 +254,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -253,7 +268,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -266,7 +282,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -279,7 +296,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -296,7 +314,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": true
       }
     },
     {
@@ -309,7 +328,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -327,7 +347,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": true
       }
     },
     {
@@ -343,7 +364,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -356,7 +378,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -372,7 +395,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -389,7 +413,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -406,7 +431,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -423,7 +449,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -436,7 +463,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -449,7 +477,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -462,7 +491,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -475,7 +505,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -488,7 +519,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -501,7 +533,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -514,7 +547,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -527,7 +561,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -540,7 +575,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -557,7 +593,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -570,7 +607,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -587,7 +625,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -605,7 +644,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -618,7 +658,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -634,7 +675,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -651,7 +693,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -668,7 +711,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -685,7 +729,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -698,7 +743,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -711,7 +757,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -724,7 +771,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -742,7 +790,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -759,7 +808,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -772,7 +822,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -785,7 +836,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -798,7 +850,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -811,7 +864,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -828,7 +882,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -841,7 +896,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -859,7 +915,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -876,7 +933,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -893,7 +951,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -909,7 +968,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -926,7 +986,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -943,7 +1004,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -960,7 +1022,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -973,7 +1036,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -986,7 +1050,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1003,7 +1068,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1016,7 +1082,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1029,7 +1096,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1042,7 +1110,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1055,7 +1124,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1068,7 +1138,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1081,7 +1152,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1098,7 +1170,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1115,7 +1188,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1133,7 +1207,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1150,7 +1225,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1167,7 +1243,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1183,7 +1260,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1200,7 +1278,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1217,7 +1296,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -1234,7 +1314,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1247,7 +1328,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1260,7 +1342,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1273,7 +1356,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1286,7 +1370,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1299,7 +1384,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1312,7 +1398,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1325,7 +1412,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1338,7 +1426,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1351,7 +1440,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1368,7 +1458,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1385,7 +1476,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1403,7 +1495,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1421,7 +1514,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1434,7 +1528,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1450,7 +1545,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1467,7 +1563,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1484,7 +1581,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -1501,7 +1599,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1514,7 +1613,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1527,7 +1627,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1540,7 +1641,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1553,7 +1655,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1566,7 +1669,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1579,7 +1683,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1592,7 +1697,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1605,7 +1711,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1618,7 +1725,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1635,7 +1743,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1648,7 +1757,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1666,7 +1776,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1684,7 +1795,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1697,7 +1809,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1713,7 +1826,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 14
+        "promo_start_offset_days": 14,
+        "peak": false
       }
     },
     {
@@ -1726,7 +1840,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1743,7 +1858,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 21
+        "promo_start_offset_days": 21,
+        "peak": false
       }
     },
     {
@@ -1760,7 +1876,8 @@
         },
         "observed": true,
         "indexable_override": null,
-        "promo_start_offset_days": 7
+        "promo_start_offset_days": 7,
+        "peak": false
       }
     },
     {
@@ -1773,7 +1890,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1786,7 +1904,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1799,7 +1918,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1812,7 +1932,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1825,7 +1946,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1838,7 +1960,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1851,7 +1974,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1864,7 +1988,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     },
     {
@@ -1877,7 +2002,8 @@
         "rule": null,
         "observed": false,
         "indexable_override": null,
-        "promo_start_offset_days": 0
+        "promo_start_offset_days": 0,
+        "peak": false
       }
     }
   ]

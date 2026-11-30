@@ -17,6 +17,7 @@ export interface AdminNavItem {
     | "risk"
     | "reviews"
     | "applications"
+    | "businessEnquiries"
     | "partners"
     | "supply"
     | "payouts"
@@ -26,6 +27,8 @@ export interface AdminNavItem {
     | "catalogue"
     | "media"
     | "countries"
+    | "coverage"
+    | "blog"
     | "publish"
     | "flags"
     | "audit"
@@ -62,6 +65,14 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "applications",
     href: "/admin/applications",
     permissions: ["application.manage"],
+    built: true,
+  },
+  {
+    // Spec 048 §2 "Admin" (TASK-479): the business enquiries, for `business.manage` (admin); the
+    // shell adds the count of `new` ones to its label.
+    key: "businessEnquiries",
+    href: "/admin/business-enquiries",
+    permissions: ["business.manage"],
     built: true,
   },
   {
@@ -128,6 +139,21 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "countries",
     href: "/admin/countries",
     permissions: [],
+    built: true,
+  },
+  // Spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the product × country coverage
+  // matrix, beside the countries, for `catalogue.read`.
+  {
+    key: "coverage",
+    href: "/admin/coverage",
+    permissions: ["catalogue.read"],
+    built: true,
+  },
+  // Spec 044 §5.3 (TASK-323): the posts, for `blog.edit` (admin, content).
+  {
+    key: "blog",
+    href: "/admin/blog",
+    permissions: ["blog.edit"],
     built: true,
   },
   // Spec 012b §2.3 (TASK-295): structural changes go out here.

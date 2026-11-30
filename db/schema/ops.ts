@@ -314,7 +314,7 @@ export const publishRun = pgTable(
 );
 
 /**
- * `merchant_feed_check` (migration `0054_merchant_feed_check`, spec 046 §5.1; TASK-454): one run of
+ * `merchant_feed_check` (migration `0055_merchant_feed_check`, spec 046 §5.1; TASK-454): one run of
  * the daily Google feed parity check for one feed. `mismatches` holds `{ itemId, field, feedValue,
  * pageValue }` elements, public values only. Written by the system role, read by an admin session
  * (`db/rls.ts`); no audit trigger (machine telemetry).

@@ -139,6 +139,8 @@ export const orderStatus = pgTable(
     key: text("key").primaryKey(),
     isTerminal: boolean("is_terminal").notNull(),
     buyerProjection: text("buyer_projection").notNull(),
+    /** Uses up a delivery slot on the order's date (`0053`, spec 024 §5.1). */
+    holdsCapacity: boolean("holds_capacity").notNull().default(true),
   },
   () => [
     check("order_status_key_check", sql.raw(`key ~ '^[a-z][a-z_]*[a-z]$'`)),
@@ -314,8 +316,17 @@ export const order = pgTable(
     trackingTokenVersion: smallint("tracking_token_version")
       .notNull()
       .default(1),
+    /**
+     * Spec 049 §5.1 (`0052`, TASK-481): `payment` for an order its buyer paid for, `subscription`
+     * for a monthly-flowers delivery paid with its plan (no payment row of its own, ever).
+     */
+    funding: text("funding").notNull().default("payment"),
   },
   (table) => [
+    check(
+      "order_funding_check",
+      sql`${table.funding} in ('payment', 'subscription')`,
+    ),
     unique("order_public_token_key").on(table.publicToken),
     foreignKey({
       name: "order_purchase_id_buyer_currency_code_mode_purchase_fk",

@@ -474,6 +474,8 @@ export const SeedOccasionCountrySchema = z
     observed: z.boolean(),
     indexableOverride: z.boolean().nullable(),
     promoStartOffsetDays: z.number().int().min(0).max(120),
+    /** A peak in this country: suggests next year's peak days (spec 024 §5.1). */
+    peak: z.boolean().default(false),
   })
   .strict()
   .superRefine((row, ctx) => {
@@ -527,6 +529,7 @@ export const OCCASION_COUNTRY_ROW_COLUMNS = [
   "observed",
   "indexable_override",
   "promo_start_offset_days",
+  "peak",
 ] as const;
 
 export interface OccasionCountryRow {
@@ -537,6 +540,7 @@ export interface OccasionCountryRow {
   observed: boolean;
   indexable_override: boolean | null;
   promo_start_offset_days: number;
+  peak: boolean;
 }
 
 /**
@@ -557,6 +561,7 @@ export function toOccasionCountryRow(
     observed: row.observed,
     indexable_override: row.indexableOverride,
     promo_start_offset_days: row.promoStartOffsetDays,
+    peak: row.peak,
   };
 }
 

@@ -32,6 +32,7 @@ import {
 } from "./catalogue.ts";
 import { SeedCopyRegistrySchema } from "./copy.ts";
 import { seedFileSchema } from "./header.ts";
+import { CountryCalendarDaySeedSchema } from "../../src/modules/geo/calendar-days/schemas.ts";
 import { SeedCountryHolidayRegistrySchema } from "./holidays.ts";
 import {
   AltEntrySchema,
@@ -82,6 +83,25 @@ export const OccasionCountryFileSchema = seedFileSchema("occasion_country", {
 export const HolidaysFileSchema = seedFileSchema("country_holiday", {
   notes: z.array(z.string().min(8)).nonempty(),
   rows: SeedCountryHolidayRegistrySchema,
+});
+
+/**
+ * `seed/data/calendar-days.json` — each destination's peak and closed days (spec 024 §5.1;
+ * TASK-496). Authored, with notes, for the holidays' reason: a peak day is a decision per country
+ * and year, not a rule. One row per (country, date).
+ */
+export const CalendarDaysFileSchema = seedFileSchema("country_calendar_day", {
+  notes: z.array(z.string().min(8)).nonempty(),
+  rows: z.array(CountryCalendarDaySeedSchema).superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    for (const row of rows) {
+      const key = `${row.countryIso2}:${row.date}`;
+      if (seen.has(key)) {
+        ctx.addIssue({ code: "custom", message: `two rows for ${key}` });
+      }
+      seen.add(key);
+    }
+  }),
 });
 
 /** `seed/data/products.json` — the 84 products of `plan/10` §2.1 in its 40/14/8/10/12 split. */
@@ -418,6 +438,12 @@ export const SEED_DATA_FILES = [
     entity: "country_holiday",
     origin: "authored",
     schema: HolidaysFileSchema,
+  },
+  {
+    path: "calendar-days.json",
+    entity: "country_calendar_day",
+    origin: "authored",
+    schema: CalendarDaysFileSchema,
   },
   {
     path: "media.json",

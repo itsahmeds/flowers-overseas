@@ -125,6 +125,11 @@ const CONFIRM_BODY = {
     on: "admin.flags.confirmBody.catalogue.placeholder_window.on",
     off: "admin.flags.confirmBody.catalogue.placeholder_window.off",
   },
+  // Spec 024 §12 (TASK-496): capacity per destination, flipped by the founder per country.
+  "delivery.capacity": {
+    on: "admin.flags.confirmBody.delivery.capacity.on",
+    off: "admin.flags.confirmBody.delivery.capacity.off",
+  },
 } as const satisfies Partial<
   Record<FlagKey, { readonly on: string; readonly off: string }>
 >;
