@@ -238,6 +238,9 @@ describe.skipIf(sql === undefined)(
           // 030a §5.1, TASK-363).
           "payout_export_id_payout_export_id_fk",
           "payout_line_reviewed_by_users_id_fk",
+          // `0045` keys a buyer's preferred locale and currency (spec 018 C.11, TASK-352).
+          "customer_preferred_locale_locale_code_fk",
+          "customer_preferred_currency_currency_code_fk",
         ]);
         expect(rows.filter((row) => !LATER.has(row.fk))).toEqual(
           FOREIGN_KEYS.map(([fk, , , , rule]) => ({
@@ -570,6 +573,7 @@ describe.skipIf(sql === undefined)(
               key: string,
               kind: string,
               visibility: string,
+              source = "partner",
             ): Promise<string> =>
               one(tx`
                 INSERT INTO media_asset (
@@ -578,7 +582,7 @@ describe.skipIf(sql === undefined)(
                 )
                 VALUES (
                   ${kind}, 'fo-media-test', ${key}, 'application/pdf', 1, ${SHA},
-                  ${visibility}, 'partner', 'context'
+                  ${visibility}, ${source}, 'context'
                 )
                 RETURNING id
               `);
@@ -592,10 +596,13 @@ describe.skipIf(sql === undefined)(
               "partner",
               "public",
             );
+            // Our own photograph: since `0044_catalogue_cms` (TASK-294) a partner's product photo
+            // must name its supplier, and this row only has to be a product asset.
             const productPhoto = await asset(
               "originals/product/zz-018",
               "product",
               "private",
+              "photo",
             );
 
             /* -------------------------------------------- fulfillment_partner */

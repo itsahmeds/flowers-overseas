@@ -702,14 +702,16 @@ describe.skipIf(server.url === undefined)(
           transaction: transactionOf(),
           orderId: testPurchase.orderIds[0] ?? "",
         });
-        // The live order's delivery meets the stand-in handler: eight attempts, then dead.
+        // The live order's delivery meets the stand-in handler: eight attempts, then dead. Its
+        // `order.captured` also has an `invoices` delivery (live only, spec 018 §5.2, TASK-341),
+        // which is not this test's subject, so its handler succeeds.
         const alerts: Alert[] = [];
         for (let run = 0; run < 8; run += 1) {
           await dispatchOutbox({
             handlers: {
               routing: notConfiguredHandler("routing"),
               payments: notConfiguredHandler("payments"),
-              invoices: notConfiguredHandler("invoices"),
+              invoices: () => Promise.resolve(),
               notifications: () => Promise.resolve(),
               "analytics.ga4": () => Promise.resolve(),
               risk: () => Promise.resolve(),

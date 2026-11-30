@@ -110,6 +110,11 @@ const GATED_PROMISE_KEYS: readonly string[] = [
   // `pickerState()` allows only behind an active partner. The `preview` grid states no cutoff
   // time at all (spec 009 §14 A8), so it has no key here.
   "delivery.picker.live",
+  // The delivery countdown (spec 004 §14 A-founder-2026-10-24a item 10, AC-109; TASK-393):
+  // `DeliveryCountdown` renders only with slots, `nextDeliverySlots()` answers `null` unless the
+  // window is `live` (the picker's predicate above), and the line ships `hidden` until the
+  // browser finds it true for the visitor.
+  "delivery.countdown.tomorrow",
 ];
 
 describe("the message catalogues carry no claim we cannot make (AC-9, A19)", () => {

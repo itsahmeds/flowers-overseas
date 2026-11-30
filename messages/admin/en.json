@@ -468,6 +468,16 @@
             "on": "Dates in this country will show as fully booked once the florists' capacity for them is used, and checkout will check capacity. Type the flag's name to confirm.",
             "off": "No date in this country will show as fully booked and checkout will stop checking capacity. Orders still go to a florist with room on the date. Type the flag's name to confirm."
           }
+        },
+        "subscriptions": {
+          "open": {
+            "on": "Monthly flowers will be sold for this country: the plan page and the plan checkout. Type the flag's name to confirm.",
+            "off": "The plan page will not be found and no new plan will be sold for this country. Plans already paid for keep delivering. Type the flag's name to confirm."
+          },
+          "materialise": {
+            "on": "Monthly-flowers deliveries will become orders 7 days before their date again, including the ones that waited. Type the flag's name to confirm.",
+            "off": "Monthly-flowers deliveries already paid for will wait and not become orders until this is on again. Type the flag's name to confirm."
+          }
         }
       },
       "confirmField": "Flag name",

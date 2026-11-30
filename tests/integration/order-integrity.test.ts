@@ -65,8 +65,11 @@ describe.skipIf(server.url === undefined)(
           tx,
           (sp) => sp`DELETE FROM order_event WHERE order_id = ${id}`,
         );
+        // Since `0042_analytics_ga4` (spec 023, TASK-491) `analytics_dispatch` keys to `order_event`, so a
+        // plain TRUNCATE stops at the foreign key before any trigger fires; CASCADE passes that
+        // check and reaches the append-only trigger, which is the subject here.
         const truncate = await pgFailure(tx, (sp) =>
-          sp.unsafe("TRUNCATE order_event"),
+          sp.unsafe("TRUNCATE order_event CASCADE"),
         );
         const duplicate = await pgFailure(
           tx,

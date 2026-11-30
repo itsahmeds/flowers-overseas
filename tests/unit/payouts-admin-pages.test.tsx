@@ -14,7 +14,6 @@
  *  - `runPayoutCommand` turns a refusal (the module's, a trigger's, the Wise one) into its code
  *    and rethrows anything else.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { formatDate, formatMoney } from "../../src/modules/i18n/index.ts";
@@ -32,6 +31,7 @@ import {
 import { PayoutError } from "../../src/modules/partners/payouts/amount.ts";
 import { WiseRecipientMissing } from "../../src/modules/partners/payouts/export.ts";
 import { parsePayoutOutcome } from "../../src/app/admin/(signed-in)/payouts/outcome.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
 
@@ -252,12 +252,12 @@ const search = (params: Record<string, string> = {}) => Promise.resolve(params);
 async function renderList(
   params: Record<string, string> = {},
 ): Promise<string> {
-  return renderToStaticMarkup(await ListPage({ searchParams: search(params) }));
+  return renderServerMarkup(await ListPage({ searchParams: search(params) }));
 }
 async function renderDetail(
   params: Record<string, string> = {},
 ): Promise<string> {
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await DetailPage({
       params: Promise.resolve({ id: P1 }),
       searchParams: search(params),
@@ -267,7 +267,7 @@ async function renderDetail(
 async function renderExport(
   params: Record<string, string> = {},
 ): Promise<string> {
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await ExportPage({
       params: Promise.resolve({ id: X1 }),
       searchParams: search(params),

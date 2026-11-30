@@ -223,9 +223,10 @@ describe("AC-37: every product address is served by the product route", () => {
   it("mounts the product rules in `beforeFiles` beside the listing rules, and the robots header for a direct hit", () => {
     const config = read("next.config.ts");
     // The product parameter rules (TASK-128) sit between the two, so a `?tier=` / `?date=`
-    // request reaches the parameter route before the unconditional product rule takes it.
+    // request reaches the parameter route before the unconditional product rule takes it. The
+    // search rule (TASK-402) and the reviews rule (TASK-373) come first: two segments, disjoint.
     expect(config).toMatch(
-      /beforeFiles: \[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),\s*\.\.\.productParameterRewriteRules\(\),\s*\.\.\.productRewriteRules\(\),\s*\]/u,
+      /beforeFiles: \[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),(?:\s*\/\/[^\n]*)*\s*\.\.\.reviewsRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),\s*\.\.\.productParameterRewriteRules\(\),\s*\.\.\.productRewriteRules\(\),\s*\]/u,
     );
     expect(config).toContain("...productRouteHeaderRules(),");
     expect(productRouteHeaderRules()).toEqual([
