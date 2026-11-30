@@ -1043,14 +1043,14 @@
         "notice": "Pokazana informacja o prywatności",
         "phone": "Telefon lub WhatsApp",
         "registration": "Numer rejestrowy",
-        "shop": "Kwiaciarnia",
+        "shop": "Sklep",
         "town": "Miejscowość",
         "website": "Instagram lub strona",
         "weekends": "Dostawy w weekendy"
       },
-      "intro": "Kwiaciarnia wysłała zgłoszenie przez stronę. Odpowiedzi są poniżej. Nie dostaje kopii tego e-maila, więc odpowiedź wysyłasz Ty.",
+      "intro": "Florysta wysłał zgłoszenie przez stronę. Odpowiedzi są poniżej. Nie dostaje kopii tego e-maila, więc odpowiedź wysyłasz Ty.",
       "none": "Nie podano",
-      "subject": "Nowe zgłoszenie kwiaciarni: {businessName}"
+      "subject": "Nowe zgłoszenie florysty: {businessName}"
     },
     "floristPayoutStatement": {
       "attached": "Załącznik: {filename}",
