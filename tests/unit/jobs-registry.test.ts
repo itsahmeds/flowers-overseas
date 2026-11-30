@@ -49,6 +49,8 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "invoice.render",
       "invoice.render_sweep",
       "media.derive_variants",
+      // spec 046 §5.2 (TASK-454): the daily feed parity check.
+      "merchant.feed.verify",
       "neon.usage_probe",
       // spec 020a (TASK-360): one admin resend row.
       "notifications.resend",
@@ -168,8 +170,9 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     );
     // 40, plus spec 012b's `catalogue.publish` and `cache.invalidate` (TASK-295), plus spec 018's
     // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
-    // spec 018's four `privacy.*` jobs (TASK-345).
-    expect(new Set(JOB_NAMES).size).toBe(52);
+    // spec 018's four `privacy.*` jobs (TASK-345), plus spec 046's `merchant.feed.verify`
+    // (TASK-454) and spec 050's `referrals.credit_expiry` (TASK-484).
+    expect(new Set(JOB_NAMES).size).toBe(53);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 

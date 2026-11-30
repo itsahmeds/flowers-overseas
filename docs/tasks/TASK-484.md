@@ -31,7 +31,7 @@ One dated bullet per `/review`, newest last.
 
 - **2026-12-01 (implementer):** `termsPublished` in `referralSwitchReadiness` defaults to `() => false` until spec 041's `referral` legal document exists; TASK-487 wires the real source.
 - **2026-12-01 (implementer):** `fo_ref` and `fo_ref_n` are in the register as `declared`; TASK-486's invite route sets them and flips them to `set`. Their two purpose keys ship `reviewed: false` (approve with `.claude/state/record-approval-484.py --check`).
-- **2026-12-01 (implementer):** migration `0056` follows `0055_merchant_feed_check` in PR #570: merge #570 first, or `db:check` reports the gap.
+- **2026-12-01 (implementer):** migration `0056` follows `0055_merchant_feed_check` (#570, merged); rebased on it.
 - **2026-12-01 (implementer):** the runbook names admin actions (void, revoke, disable code) that TASK-487 builds.
 
 ## Escalations
