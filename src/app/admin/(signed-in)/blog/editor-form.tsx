@@ -19,7 +19,7 @@ import {
 import { adminButtonClass } from "@/modules/ui/admin/AdminControls";
 
 import { saveBlogPostAction } from "./actions";
-import type { BlogFormError, BlogFormState } from "./form";
+import type { BlogFormError, BlogFormState } from "./form-types";
 
 export interface BlogEditorValues {
   readonly postId: string | null;

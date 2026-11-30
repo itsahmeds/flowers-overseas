@@ -39,12 +39,8 @@ import {
   withdrawAuthor,
 } from "@/modules/content/blog/db/commands";
 
-import {
-  type BlogFormState,
-  blogFormInput,
-  formFieldOf,
-  publishRunNeeded,
-} from "./form";
+import { blogFormInput, formFieldOf, publishRunNeeded } from "./form";
+import type { BlogFormState } from "./form-types";
 import { blogRuleText } from "./view";
 
 const BASE = "/admin/blog";

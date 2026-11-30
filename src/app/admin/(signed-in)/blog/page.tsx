@@ -200,7 +200,7 @@ export default async function AdminBlogPage({
             )}
             <AdminSecondLine>
               {adminT("admin.blog.list.count", {
-                shown: rows.length,
+                count: rows.length,
                 total: posts.length,
               })}
             </AdminSecondLine>

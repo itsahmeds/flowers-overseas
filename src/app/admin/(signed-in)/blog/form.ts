@@ -7,25 +7,10 @@
  * `publishRunNeeded` is AC-15's "a run only when the existence diff is not empty" for one post.
  */
 import { manifestAdmits, manifestInForce } from "@/lib/existence";
-import type { BlogRefusal } from "@/modules/content/blog/db/commands";
 import type {
   BlogRevisionFields,
   BlogRuleResult,
 } from "@/modules/content/blog";
-
-/** One refused rule, worded on the server, beside its field. */
-export interface BlogFormError {
-  /** The form field it belongs to (`bodyMd`, `honestyAllow`, …). */
-  readonly field: string;
-  readonly rule: string;
-  readonly text: string;
-}
-
-/** What a refused save hands back to the form island; `null` before any save. */
-export type BlogFormState = {
-  readonly refusal: BlogRefusal;
-  readonly errors: readonly BlogFormError[];
-} | null;
 
 /** The form field a rule result's field names (`honestyAllow.2` is the allow list's box). */
 export function formFieldOf(result: BlogRuleResult): string {
