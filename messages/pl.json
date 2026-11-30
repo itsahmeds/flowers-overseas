@@ -481,7 +481,7 @@
       "optional": "opcjonalnie"
     },
     "legal": {
-      "cancellation": "Możesz bezpłatnie anulować zamówienie, dopóki nie zaczniemy go przygotowywać. Kwiaty to świeży towar, więc potem 14-dniowe prawo odstąpienia od umowy nie ma zastosowania.",
+      "cancellation": "Możesz bezpłatnie anulować zamówienie, dopóki nie zaczniemy go przygotowywać. Potem prawo odstąpienia od umowy w ciągu 14 dni nie ma zastosowania, bo kwiaty to towar, który szybko traci przydatność.",
       "payButton": "Zamawiam z obowiązkiem zapłaty: {amount}"
     },
     "placeKind": {
@@ -851,50 +851,50 @@
   "emails": {
     "account": {
       "privacyExport": {
-        "body": "The file with the data we keep about you is ready. The link works until {date}.",
-        "button": "Download my data",
-        "ignore": "If you did not ask for this file, message us.",
-        "paste": "Or paste this link into your browser:",
-        "preheader": "Download it within 7 days.",
-        "subject": "Your data file is ready",
-        "why": "You receive this email because you asked for a copy of your data."
+        "body": "Plik z danymi, które o Tobie przechowujemy, jest gotowy. Link działa do {date}.",
+        "button": "Pobierz moje dane",
+        "ignore": "Jeśli nie prosiłeś o ten plik, napisz do nas.",
+        "paste": "Albo wklej ten link do przeglądarki:",
+        "preheader": "Pobierz go w ciągu 7 dni.",
+        "subject": "Plik z Twoimi danymi jest gotowy",
+        "why": "Dostajesz ten e-mail, bo poprosiłeś o kopię swoich danych."
       },
       "privacyVerify": {
-        "body": "Here is your link to download or delete the data we keep for this address. It works for 24 hours.",
-        "button": "Choose what to do",
-        "ignore": "If you did not ask for this, you can ignore this email. Nothing changes.",
-        "paste": "Or paste this link into your browser:",
-        "preheader": "It works for 24 hours.",
-        "subject": "Your link to your data",
-        "why": "You receive this email because someone asked about the data we keep for this address."
+        "body": "Oto link, przez który pobierzesz lub usuniesz dane, które przechowujemy dla tego adresu. Działa przez 24 godziny.",
+        "button": "Wybierz, co zrobić",
+        "ignore": "Jeśli to nie Ty o to prosiłeś, możesz zignorować tego e-maila. Nic się nie zmieni.",
+        "paste": "Albo wklej ten link do przeglądarki:",
+        "preheader": "Działa przez 24 godziny.",
+        "subject": "Twój link do Twoich danych",
+        "why": "Dostajesz ten e-mail, bo ktoś zapytał o dane, które przechowujemy dla tego adresu."
       },
       "reminder": {
-        "body": "{name, select, none {Your {occasion} reminder: {date}.} other {{name}'s {occasion} is on {date}.}}",
-        "button": "Choose flowers",
-        "occasion": "{key, select, birthday {birthday} anniversary {anniversary} name_day {name day} other {occasion}}",
-        "occasionTitle": "{key, select, birthday {Birthday} anniversary {Anniversary} name_day {Name day} other {Other occasion}}",
-        "stop": "Stop reminders",
-        "subject": "{occasion} on {date}",
-        "time": "There is still time to send flowers for the day.",
-        "why": "You get this email because you asked us for reminders."
+        "body": "{name, select, none {Twoje przypomnienie, {occasion}: {date}.} other {{name}, {occasion}: {date}.}}",
+        "button": "Wybierz kwiaty",
+        "occasion": "{key, select, birthday {urodziny} anniversary {rocznica} name_day {imieniny} other {okazja}}",
+        "occasionTitle": "{key, select, birthday {Urodziny} anniversary {Rocznica} name_day {Imieniny} other {Inna okazja}}",
+        "stop": "Zatrzymaj przypomnienia",
+        "subject": "{occasion}: {date}",
+        "time": "Wciąż jest czas, żeby wysłać kwiaty na ten dzień.",
+        "why": "Dostajesz ten e-mail, bo poprosiłeś nas o przypomnienia."
       },
       "signIn": {
-        "body": "Here is your link to your Flowers Overseas account. It works once, for one hour.",
-        "button": "Sign in",
-        "ignore": "If you did not ask for this, you can ignore this email.",
-        "paste": "Or paste this link into your browser:",
-        "preheader": "It works once, for one hour.",
-        "subject": "Your sign-in link",
-        "why": "You receive this email because someone asked to sign in with this address."
+        "body": "Oto link do Twojego konta w Flowers Overseas. Działa raz, przez godzinę.",
+        "button": "Zaloguj się",
+        "ignore": "Jeśli to nie Ty o to prosiłeś, możesz zignorować tego e-maila.",
+        "paste": "Albo wklej ten link do przeglądarki:",
+        "preheader": "Działa raz, przez godzinę.",
+        "subject": "Twój link do logowania",
+        "why": "Dostajesz ten e-mail, bo ktoś poprosił o logowanie z użyciem tego adresu."
       },
       "trackingLink": {
-        "body": "Here is the link to follow order {reference}, as you asked.",
-        "button": "Track your order",
-        "heading": "Your tracking link",
-        "ignore": "If you did not ask for this link, you can ignore this email.",
-        "paste": "Or paste this link into your browser:",
-        "preheader": "Follow your order step by step, from today to the door.",
-        "subject": "Your tracking link for order {reference}"
+        "body": "Zgodnie z prośbą przesyłamy link do śledzenia zamówienia {reference}.",
+        "button": "Śledź zamówienie",
+        "heading": "Twój link do śledzenia",
+        "ignore": "Jeśli nie prosiłeś o ten link, możesz zignorować tego e-maila.",
+        "paste": "Albo wklej ten link do przeglądarki:",
+        "preheader": "Śledź swoje zamówienie krok po kroku, od dziś aż pod drzwi.",
+        "subject": "Twój link do śledzenia zamówienia {reference}"
       }
     },
     "basketReminder": {
@@ -916,74 +916,74 @@
     },
     "buyer": {
       "beingMade": {
-        "body": "Our florist is making your order. It arrives on {date}.",
-        "heading": "Your bouquet is being made.",
-        "subject": "Your bouquet is being made"
+        "body": "Nasz florysta przygotowuje Twoje zamówienie. Dotrze {date}.",
+        "heading": "Twój bukiet jest układany.",
+        "subject": "Twój bukiet jest układany"
       },
       "cancelled": {
-        "byBuyer": "You cancelled this order.",
-        "byUs": "We could not deliver this order.",
-        "help": "If you need flowers there in time, message us and we will help.",
-        "otherFlowers": "Choose other flowers",
-        "refunded": "We have refunded {amount}.",
-        "sorry": "We are sorry. The refund goes back to your original payment method. Most banks show it within 5 to 10 working days.",
-        "subject": "Order {reference} is cancelled and refunded",
-        "timing": "The refund goes back to your original payment method. Most banks show it within 5 to 10 working days."
+        "byBuyer": "To zamówienie zostało przez Ciebie anulowane.",
+        "byUs": "Nie mogliśmy dostarczyć tego zamówienia.",
+        "help": "Jeśli potrzebujesz tam kwiatów na czas, napisz do nas, a pomożemy.",
+        "otherFlowers": "Wybierz inne kwiaty",
+        "refunded": "Zwróciliśmy {amount}.",
+        "sorry": "Przykro nam. Zwrot trafi tą samą metodą płatności, której użyłeś. Większość banków pokazuje go w ciągu 5 do 10 dni roboczych.",
+        "subject": "Zamówienie {reference} jest anulowane, a pieniądze zwrócone",
+        "timing": "Zwrot trafi tą samą metodą płatności, której użyłeś. Większość banków pokazuje go w ciągu 5 do 10 dni roboczych."
       },
       "creditNote": {
-        "bodyCreditNote": "Your credit note for this order is attached as a PDF.",
-        "bodyInvoice": "Your invoice for this order is attached as a PDF.",
-        "headingCreditNote": "Your credit note",
-        "headingInvoice": "Your invoice",
-        "preheader": "Order {reference}. The PDF is attached.",
-        "subjectCreditNote": "Your credit note {number}",
-        "subjectInvoice": "Your invoice {number}"
+        "bodyCreditNote": "Faktura korygująca do tego zamówienia jest w załączniku jako PDF.",
+        "bodyInvoice": "Faktura za to zamówienie jest w załączniku jako PDF.",
+        "headingCreditNote": "Twoja faktura korygująca",
+        "headingInvoice": "Twoja faktura",
+        "preheader": "Zamówienie {reference}. PDF jest w załączniku.",
+        "subjectCreditNote": "Twoja faktura korygująca {number}",
+        "subjectInvoice": "Twoja faktura {number}"
       },
       "delivered": {
-        "body": "Your flowers reached {city} at {time} on {date}.",
-        "caption": "Delivered to {recipientFirstName}",
-        "headline": "Delivered.",
-        "photoAttached": "Your photo is attached: {filename}",
-        "subject": "Delivered in {city}. Here is your photo."
+        "body": "Twoje kwiaty dotarły {date} o {time}, miejscowość: {city}.",
+        "caption": "Dostarczone dla: {recipientFirstName}",
+        "headline": "Dostarczone.",
+        "photoAttached": "Zdjęcie jest w załączniku: {filename}",
+        "subject": "Dostarczone, {city}. Oto Twoje zdjęcie."
       },
-      "deliveryLine": "Order {reference} to {city}, {date}",
+      "deliveryLine": "Zamówienie {reference}, {city}, {date}",
       "label": {
-        "amount": "Amount",
-        "creditNote": "Credit note",
-        "date": "Date",
-        "invoice": "Invoice",
-        "order": "Order",
+        "amount": "Kwota",
+        "creditNote": "Faktura korygująca",
+        "date": "Data",
+        "invoice": "Faktura",
+        "order": "Zamówienie",
         "pdf": "PDF",
-        "recipient": "Recipient",
+        "recipient": "Odbiorca",
         "status": "Status",
-        "yourOrder": "Your order"
+        "yourOrder": "Twoje zamówienie"
       },
       "orderReceived": {
-        "account": "You can see and manage this order in your account.",
-        "arrival": "Your flowers arrive in {city} on {date}.",
-        "arrivalMany": "Your flowers arrive on the dates below.",
-        "cancelHow": "To cancel, message us on WhatsApp or call us with your order number.",
-        "hero": "Thank you, {firstName}.",
-        "next": "We email you when your bouquet is being made, and again when it is delivered.",
-        "subject": "We have your order {reference}",
-        "termsAttached": "{invoices, plural, =0 {Our terms are attached.} one {Our terms and your invoice are attached.} other {Our terms and your invoices are attached.}}",
-        "termsHeading": "Your order terms",
-        "totalPaid": "Total paid {amount}",
-        "trackDelivery": "Track this delivery"
+        "account": "To zamówienie możesz zobaczyć i zmienić na swoim koncie.",
+        "arrival": "Twoje kwiaty dotrą {date}, miejscowość: {city}.",
+        "arrivalMany": "Twoje kwiaty dotrą w dniach podanych poniżej.",
+        "cancelHow": "Aby anulować, napisz do nas na WhatsAppie albo zadzwoń i podaj numer zamówienia.",
+        "hero": "Dziękujemy, {firstName}.",
+        "next": "Napiszemy, gdy Twój bukiet będzie układany, i jeszcze raz, gdy zostanie dostarczony.",
+        "subject": "Mamy Twoje zamówienie {reference}",
+        "termsAttached": "{invoices, plural, =0 {W załączniku są nasze warunki.} one {W załączniku są nasze warunki i Twoja faktura.} few {W załączniku są nasze warunki i Twoje faktury.} many {W załączniku są nasze warunki i Twoje faktury.} other {W załączniku są nasze warunki i Twoje faktury.}}",
+        "termsHeading": "Warunki Twojego zamówienia",
+        "totalPaid": "Zapłacono łącznie {amount}",
+        "trackDelivery": "Śledź tę dostawę"
       },
       "outForDelivery": {
-        "body": "They arrive today, {date}.",
-        "heading": "Your flowers are on their way.",
-        "subject": "Your flowers are on their way"
+        "body": "Dotrą dziś, {date}.",
+        "heading": "Twoje kwiaty są w drodze.",
+        "subject": "Twoje kwiaty są w drodze"
       },
-      "paid": "You paid",
+      "paid": "Zapłacono",
       "recipientPlace": "{name}, {city}",
       "refund": {
-        "heading": "We have sent you a refund.",
-        "method": "It goes back to your original payment method. Most banks show it within 5 to 10 working days.",
-        "subject": "Refund for order {reference}"
+        "heading": "Wysłaliśmy Ci zwrot pieniędzy.",
+        "method": "Trafi tą samą metodą płatności, której użyłeś. Większość banków pokazuje go w ciągu 5 do 10 dni roboczych.",
+        "subject": "Zwrot za zamówienie {reference}"
       },
-      "trackOrder": "Track this order"
+      "trackOrder": "Śledź to zamówienie"
     },
     "florist": {
       "confirmed": {
@@ -1028,24 +1028,24 @@
     },
     "floristApplicationAlert": {
       "field": {
-        "area": "Where they deliver",
-        "capacity": "Orders a day",
-        "contact": "Contact name",
-        "contactBy": "Contact by",
-        "country": "Country",
-        "email": "Email",
-        "language": "Language",
-        "notice": "Privacy notice shown",
-        "phone": "Phone or WhatsApp",
-        "registration": "Registration number",
-        "shop": "Shop",
-        "town": "Town or city",
-        "website": "Instagram or website",
-        "weekends": "Weekend delivery"
+        "area": "Obszar dostaw",
+        "capacity": "Zamówień dziennie",
+        "contact": "Osoba do kontaktu",
+        "contactBy": "Kontakt przez",
+        "country": "Kraj",
+        "email": "E-mail",
+        "language": "Język",
+        "notice": "Pokazana informacja o prywatności",
+        "phone": "Telefon lub WhatsApp",
+        "registration": "Numer rejestrowy",
+        "shop": "Kwiaciarnia",
+        "town": "Miejscowość",
+        "website": "Instagram lub strona",
+        "weekends": "Dostawy w weekendy"
       },
-      "intro": "A florist applied on the website. Their answers are below. They receive no copy of this email, so the reply is yours to send.",
-      "none": "Not given",
-      "subject": "New florist application: {businessName}"
+      "intro": "Kwiaciarnia wysłała zgłoszenie przez stronę. Odpowiedzi są poniżej. Nie dostaje kopii tego e-maila, więc odpowiedź wysyłasz Ty.",
+      "none": "Nie podano",
+      "subject": "Nowe zgłoszenie kwiaciarni: {businessName}"
     },
     "floristPayoutStatement": {
       "attached": "Załącznik: {filename}",
@@ -1107,14 +1107,14 @@
     },
     "waitlist": {
       "confirm": {
-        "subject": "Please confirm your email address",
-        "preheader": "One click, and we will email you when we start delivering to {country}.",
-        "body": "You asked us to email you once when we start delivering to {country}. Please confirm that this address is yours.",
-        "button": "Confirm my address",
-        "paste": "Or paste this link into your browser:",
-        "ignore": "If you did not ask for this, you can ignore this email. We delete the address within 7 days.",
-        "why": "You receive this email because this address was entered on our waitlist.",
-        "stop": "Unsubscribe"
+        "subject": "Potwierdź swój adres e-mail",
+        "preheader": "Jedno kliknięcie, a napiszemy, gdy zaczniemy dostarczać do kraju {country}.",
+        "body": "Poprosiłeś nas o jedną wiadomość, gdy zaczniemy dostarczać do kraju {country}. Potwierdź, że ten adres należy do Ciebie.",
+        "button": "Potwierdzam mój adres",
+        "paste": "Albo wklej ten link do przeglądarki:",
+        "ignore": "Jeśli to nie Ty o to prosiłeś, możesz zignorować tego e-maila. Usuniemy adres w ciągu 7 dni.",
+        "why": "Dostajesz ten e-mail, bo ten adres został wpisany na naszą listę oczekujących.",
+        "stop": "Wypisz się"
       }
     }
   },
@@ -1429,7 +1429,7 @@
     "picker": {
       "label": "Dokąd mają trafić kwiaty?",
       "search": "Szukaj wśród wszystkich krajów",
-      "submit": "Pokaż ceny"
+      "submit": "Pokaż kwiaty"
     },
     "proof": {
       "guarantee": {
@@ -2158,7 +2158,7 @@
     }
   },
   "waitlist": {
-    "consent": "Napiszcie do mnie jeden raz, gdy zaczniecie dostarczać do kraju {country}. Mogę zrezygnować w każdej chwili.",
+    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
     "submit": "Daj mi znać",
     "done": "Dziękujemy. Potwierdź zapis linkiem, który właśnie wysłaliśmy Ci e-mailem.",
     "error": {
