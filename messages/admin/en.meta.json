@@ -14603,5 +14603,230 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "2d004bed9a6bb5efa749b3a950ca54a6d44e0871a6f37bfbd9c9ec77f459db30"
+  },
+  "admin.nav.businessEnquiries": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1ebd74e5d880af1765d3217a581a9475359c62bc21c7f57c25b9c9072f00d451"
+  },
+  "admin.navCount": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7f5f9b85c81549429f1148507fe113cc5da7a1623ae50d04613d255398d43773"
+  },
+  "admin.flags.description.business.enquiry_form": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "80eedbeeff2e2dfb10e495a2e7a9ccd50a7cf96fbcbcf3f6dd0baf82b43e988d"
+  },
+  "admin.business.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1ebd74e5d880af1765d3217a581a9475359c62bc21c7f57c25b9c9072f00d451"
+  },
+  "admin.business.lead": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dac3958c19a3b600cbb458d1a173d54de57d6760f037a0c22b1cdd29c1931659"
+  },
+  "admin.business.empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2b4fd4543ef80934738ecc4ea2606b72a1a761871164881e97dab0763cae9aac"
+  },
+  "admin.business.filteredEmpty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7324e74c205c87fc88c14edfca443b490fc148c5ea802a1a0b3dae69d0529d01"
+  },
+  "admin.business.filter.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4d2730ceb594e5497f783fd4e217047ca4f5ad00b576b1a61ed702f4297564ba"
+  },
+  "admin.business.filter.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.business.filter.destination": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a520e7d57a5b8b921694254f29b73bc7361fbaa34cc60981db8b00fd5224d80f"
+  },
+  "admin.business.filter.any": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2b505597daa736f13c2910c260e8deb1af3b20ffe375eb5e01a003e92f541db9"
+  },
+  "admin.business.filter.apply": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "31e392d1c0378beca611de66c0f4c71cba29159905cc54242d9bddee5b23d851"
+  },
+  "admin.business.filter.clear": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "83b12c2216efb4fdc924e1deb5182e905e4926ed0c1c324d467107f46d5a26a9"
+  },
+  "admin.business.other": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6fc42e1efc9f1ba8e35e7a3364bf7bee2581abc2633434bc1e4683e26efb494f"
+  },
+  "admin.business.column.created": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "84f2764cf58ddb709f5242812ce4539e6959a18faeb6178e9cd6e541aafaaaf8"
+  },
+  "admin.business.column.company": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "de4743c879734dc38cb3e270ecefcae077c3c2e626f9298115d5a03c8613f89b"
+  },
+  "admin.business.column.volume": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bfb13cca6baf33c6bc030561c44b0bd68a39b381315f57f4e7bfa47f38321a7d"
+  },
+  "admin.business.column.destinations": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a520e7d57a5b8b921694254f29b73bc7361fbaa34cc60981db8b00fd5224d80f"
+  },
+  "admin.business.column.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.business.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6e29c23ed657ccb8daa68be8d450774483b63b842e3dffdb901e37922dd42dd3"
+  },
+  "admin.business.page": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7db207a1b0622971de38ccaf1bf9f8fe0013202be2340854f548a7a9ebd10c03"
+  },
+  "admin.business.pager": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9046da16aea909ba75a36cec13b56cb2144dc2ede45cde361e99a8d79802eabf"
+  },
+  "admin.business.previous": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "718c45696575a3aae41c3701a734767de3f3d1d7658c292804a6e3e90b1ce3a5"
+  },
+  "admin.business.next": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "03281c889c2869e091390f9ad5dd13f0f0e46b42c9c4698f857902451deb3450"
+  },
+  "admin.business.back": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "57958b91a3b0fa90f3531df5a39943153c35b4a81df5dd078cfc907aab88f4b5"
+  },
+  "admin.business.field.contact": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ddec0fc313b406145e0bf98b11c000b5fc6980084d57cf94bf00748950effbe6"
+  },
+  "admin.business.field.email": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "969ccbd3cf6300ecd5c880459d81ae9027df7517563184a1b8b15282db230621"
+  },
+  "admin.business.field.phone": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "63dceb8800b2dd4af9567a1f54f03b7c3dbdc27fac4799091ebfcc4928899ee5"
+  },
+  "admin.business.field.companyCountry": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "802a1cf16d9b24f3a161d120bca13f3ed6a2d4dcf59d09186e322d3eafbf1a86"
+  },
+  "admin.business.field.needs": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ca15ebc05a3c5c1348753b209c4452c54022dbe565d9943b11c795e3af9eb0b0"
+  },
+  "admin.business.field.firstDate": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9dbd4f040963f5d079de9108ae17c4fe2bcb9999d4e5391b9e9fcfa937599e48"
+  },
+  "admin.business.field.message": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2f77668a9dfbf8d5848b9eeb4a7145ca94c6ed9236e4a773f6dcafa5132b2f91"
+  },
+  "admin.business.field.locale": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3fe9e8930791c48471a944e8ee9e40a6448a573392023b29a7b2b6d80b792df4"
+  },
+  "admin.business.field.notice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c120a7ee294c27bf0a7793b466761c021dadcc128e9f3004470c447a5c8d9bda"
+  },
+  "admin.business.field.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f81ab834de5f84918dc040b884267c2b61cb1a52d46442de10e97f35a94d0500"
+  },
+  "admin.business.none": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "be71c56252603aec4aeb947381c4aa680fea7e0ef78108e687c4a55049322fed"
+  },
+  "admin.business.details": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ae54544e95e7f014568a664b40142c46bd8525e10bd2824efb85cdbc3fe3254a"
+  },
+  "admin.business.history": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5e75e48f1fd5e7a96de62a63b5e4d6772b883f482d07ed72ae56d22e94d36e38"
+  },
+  "admin.business.historyEmpty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "87bb33f6a4ccce7aa23221795f3c3c86dd7f8a6a49b5ebdfaecf932df328efdb"
+  },
+  "admin.business.historyLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ce79fd1541deb0b4dd60aa7ffe4c0bcca86c1527f57292a3229fe9a6a8c90e55"
+  },
+  "admin.business.move.heading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "21ae55f754a9f3950e736c8fbb7176597f5ed257a32a061f22fa6f84019613e7"
+  },
+  "admin.business.move.to": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "aa7fb024f83a588404e7cdf00163b305194d67894a648383b79d9f40bfc52251"
+  },
+  "admin.business.move.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f81ab834de5f84918dc040b884267c2b61cb1a52d46442de10e97f35a94d0500"
+  },
+  "admin.business.move.reasonHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "10e98cf7dc2a6b0da9b7ad35830d00c39ad50987ce302d7d3d058f2c74b13503"
+  },
+  "admin.business.result": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c859acc70587d190069962d4e67d876cfea1e02f013477ee3670dd2cd0704eaf"
   }
 }

@@ -84,6 +84,9 @@ export const REDACTED_KEYS: readonly string[] = [
   // covered, and `*name` covers `business_name` and `contact_name`.
   "contactemail",
   "contactphone",
+  // Spec 048 §8 (TASK-479): the business enquiry's company name (`message`, `email`, `phone` and
+  // the `*name` suffix already cover the rest; this is listed so the rule never rests on a suffix).
+  "companyname",
   // Spec 047 §8 (TASK-447): a discount code is treated as a secret in logs. Logs carry the code's
   // id (`discount_code_id`, which stays readable) and its reason, never the text. The bare `code`
   // is not listed: it is this codebase's error-code field in every log line.

@@ -30,7 +30,9 @@ export {
   riskHashKey,
 } from "./env.risk";
 export {
+  BUSINESS_ENQUIRIES_NOTIFY_EMAIL_KEY,
   FLORIST_APPLICATIONS_NOTIFY_EMAIL_KEY,
+  businessEnquiriesNotifyEmail,
   floristApplicationsNotifyEmail,
 } from "./env.florists";
 export {

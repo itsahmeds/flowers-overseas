@@ -412,6 +412,9 @@ describe.skipIf(server.url === undefined)(
           // capacity; their audit rows are asserted by `calendar-capacity-commands.test.ts`.
           "country_calendar_day",
           "partner_capacity_day",
+          // Spec 048's `0055_business_enquiry` (TASK-479): an enquiry's status moves, asserted by
+          // `tests/integration/business-enquiry.test.ts`.
+          "business_enquiry",
           ...CATALOGUE_CMS_AUDITED_TABLES,
         ].sort(),
       );

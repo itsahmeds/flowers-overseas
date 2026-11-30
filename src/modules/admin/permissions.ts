@@ -71,6 +71,8 @@ export const adminPermissions = [
   // spec 024 §5.1 amendment 7 (TASK-496): the country calendar and florist capacity.
   "calendar.edit",
   "capacity.edit",
+  // spec 048 §2 "Admin" (TASK-479): the business enquiries, their contact data and status moves.
+  "business.manage",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -137,6 +139,8 @@ export const ADMIN_PERMISSIONS: Readonly<
   // spec 024 §5.1 amendment 7: peak and closed days, and florist capacity, admin and ops.
   "calendar.edit": ["admin", "ops"],
   "capacity.edit": ["admin", "ops"],
+  // spec 048 §5.2: `setBusinessEnquiryStatus` is admin only (`requireAdmin()`), and so is the page.
+  "business.manage": ["admin"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

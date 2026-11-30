@@ -39,7 +39,8 @@
       "media": "Photos",
       "supply": "Supply",
       "coverage": "Coverage",
-      "blog": "Blog"
+      "blog": "Blog",
+      "businessEnquiries": "Business enquiries"
     },
     "roles": {
       "admin": "admin",
@@ -385,6 +386,9 @@
         },
         "delivery": {
           "capacity": "Florist capacity decides which dates can be ordered for this country: a date is fully booked once the florists' orders for it reach their capacity. Off: no date is ever fully booked and checkout does not check capacity; orders still go to a florist with room on the date."
+        },
+        "business": {
+          "enquiry_form": "Shows the enquiry form on the business page. Off: the page shows the phone and WhatsApp block instead, and nothing is stored."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
@@ -3684,6 +3688,59 @@
       "waitlistElsewhere": "Waitlist, confirmed, in other countries",
       "waitlistCountry": "{country}: {count}",
       "empty": "No active product to show."
+    },
+    "navCount": "{label} ({count, number})",
+    "business": {
+      "title": "Business enquiries",
+      "lead": "Companies that asked about sending flowers. Newest first.",
+      "empty": "No enquiries yet",
+      "filteredEmpty": "No enquiries match these filters",
+      "filter": {
+        "label": "Filter enquiries",
+        "status": "Status",
+        "destination": "Gifts go to",
+        "any": "Any",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "other": "Somewhere else",
+      "column": {
+        "created": "Received ({zone})",
+        "company": "Company",
+        "volume": "Gifts a year",
+        "destinations": "Gifts go to",
+        "status": "Status"
+      },
+      "status": "{status, select, new {New} contacted {Contacted} won {Won} lost {Lost} other {Spam}}",
+      "page": "Page {page, number}",
+      "pager": "Pages",
+      "previous": "Newer",
+      "next": "Older",
+      "back": "All enquiries",
+      "field": {
+        "contact": "Contact name",
+        "email": "Email",
+        "phone": "Phone",
+        "companyCountry": "Company country",
+        "needs": "For",
+        "firstDate": "First date",
+        "message": "Message",
+        "locale": "Page language",
+        "notice": "Notice version",
+        "reason": "Reason"
+      },
+      "none": "Not given",
+      "details": "The enquiry",
+      "history": "Status history",
+      "historyEmpty": "No status change yet",
+      "historyLine": "{status} by {actor}",
+      "move": {
+        "heading": "Change the status",
+        "to": "Mark as {status}",
+        "reason": "Reason",
+        "reasonHint": "Needed for lost and spam. Write no personal details."
+      },
+      "result": "{result, select, moved {Status changed.} illegal {That status change is not allowed from here.} reason {Please give a reason.} notFound {This enquiry no longer exists.} other {That did not work. Try again.}}"
     }
   },
   "emails": {

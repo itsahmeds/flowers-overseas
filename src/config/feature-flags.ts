@@ -63,6 +63,9 @@
  * Spec 046 (TASK-453) adds `merchant.google_feed`, country scope, standard risk, off by default:
  * the Google Merchant feed of a destination. It dirties `catalog`, whose documents carry the feed.
  *
+ * Spec 048 (TASK-479, migration `0055_business_enquiry`) adds `business.enquiry_form`, global,
+ * standard risk, off by default: the business page's form. It dirties the business page.
+ *
  * No database here (`pnpm check:no-db` scans `src/config`): the reader is `src/lib/flags.ts`.
  */
 import { z } from "zod";
@@ -100,14 +103,16 @@ const SCOPE_REF_PATTERNS: Readonly<Record<FlagScopeKind, RegExp>> = {
  * The cache entities a toggle may dirty, each named by its `CacheEntity` kind (spec 005
  * `src/modules/catalog/cache.ts`, the only builder of tags) and keyed by the scope kind that
  * fills it: `catalog` takes the toggled country; `trust` is global, every page carrying the trust
- * points (spec 004 §14 A-founder-2026-10-24a item 11; TASK-394). The tags themselves are built by
+ * points (spec 004 §14 A-founder-2026-10-24a item 11; TASK-394); `business` is global, the
+ * business page in every locale (spec 048 §2; TASK-479). The tags themselves are built by
  * `dirtiedTags()` in `src/lib/flags.ts`, never spelled here.
  */
-export const flagDirtyKinds = ["catalog", "trust"] as const;
+export const flagDirtyKinds = ["catalog", "trust", "business"] as const;
 export type FlagDirtyKind = (typeof flagDirtyKinds)[number];
 const DIRTY_SCOPE: Readonly<Record<FlagDirtyKind, FlagScopeKind>> = {
   catalog: "country",
   trust: "global",
+  business: "global",
 };
 
 /** A scope as a reader names it: `{ kind: "country", ref: "PL" }`. */
@@ -402,6 +407,17 @@ const REGISTRY = [
       "Florist capacity decides which dates can be ordered for a destination (spec 024). Off: no date is ever fully booked there and placement does not check capacity; routing still uses each florist's capacity on the date. Admin only; type the key to confirm.",
     risk: "high",
     dirties: [],
+  },
+  // Spec 048 §2 "The form switch", §5.1 (TASK-479, migration `0055_business_enquiry`): the business
+  // page's enquiry form, off by default. A toggle dirties the business page (`business`), which
+  // draws the form or the direct-contact block.
+  {
+    key: "business.enquiry_form",
+    scopeKinds: ["global"],
+    description:
+      "The business page's enquiry form (spec 048). Off: the page shows the phone and WhatsApp block in its place and the form action writes nothing. Turn on once migration 0055 is applied.",
+    risk: "standard",
+    dirties: ["business"],
   },
 ] as const satisfies readonly FeatureFlagDefinition[];
 
