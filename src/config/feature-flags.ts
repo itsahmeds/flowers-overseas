@@ -373,6 +373,25 @@ const REGISTRY = [
     risk: "standard",
     dirties: ["catalog"],
   },
+  // Spec 049 §5.1, §12 (migration `0052_subscriptions`, TASK-481): monthly flowers. `open` per
+  // destination, off, high-risk (the accountant's and lawyer's sign-off come first); `materialise`
+  // global, on: off delays paid deliveries, so only with the founder's say.
+  {
+    key: "subscriptions.open",
+    scopeKinds: ["country"],
+    description:
+      "Monthly flowers are sold for this destination (spec 049): the plan page and the plan checkout. Off: the page answers 404; paid plans keep delivering.",
+    risk: "high",
+    dirties: ["catalog"],
+  },
+  {
+    key: "subscriptions.materialise",
+    scopeKinds: ["global"],
+    description:
+      "Monthly-flowers deliveries become orders 7 days ahead (spec 049). Off delays deliveries already paid for: only with the founder's say.",
+    risk: "high",
+    dirties: [],
+  },
 ] as const satisfies readonly FeatureFlagDefinition[];
 
 /** Every registered key. */

@@ -40,6 +40,7 @@ import { discountCode } from "./discounts.ts";
 import { country, currency } from "./geo.ts";
 import { locale, timestamps } from "./i18n.ts";
 import { order, purchase } from "./orders.ts";
+import { subscription } from "./subscriptions.ts";
 
 /** The three modes a draft is started in (spec 010 §5.2); `closed` never starts one. */
 export const checkoutDraftModes = ["demo", "test", "live"] as const;
@@ -99,9 +100,31 @@ export const checkoutDraft = pgTable(
       (): AnyPgColumn => basketReminder.id,
       { onDelete: "set null" },
     ),
+    // Spec 049 §5.1 (`0052`, TASK-481): a draft sells an order or a plan; one draft, one plan.
+    kind: text("kind").notNull().default("order"),
+    planDeliveries: smallint("plan_deliveries"),
+    subscriptionId: uuid("subscription_id"),
   },
   (table) => [
     unique("checkout_draft_token_sha256_key").on(table.tokenSha256),
+    unique("checkout_draft_subscription_id_key").on(table.subscriptionId),
+    foreignKey({
+      name: "checkout_draft_subscription_id_fk",
+      columns: [table.subscriptionId],
+      foreignColumns: [subscription.id],
+    }).onDelete("restrict"),
+    check(
+      "checkout_draft_kind_check",
+      sql`${table.kind} in ('order', 'subscription')`,
+    ),
+    check(
+      "checkout_draft_plan_deliveries_check",
+      sql`${table.planDeliveries} in (3, 6, 12)`,
+    ),
+    check(
+      "checkout_draft_plan_check",
+      sql`(${table.kind} = 'subscription') = (${table.planDeliveries} is not null)`,
+    ),
     unique("checkout_draft_purchase_id_key").on(table.purchaseId),
     foreignKey({
       name: "checkout_draft_locale_code_locale_code_fk",

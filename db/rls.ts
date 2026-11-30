@@ -285,6 +285,13 @@ export const SELF_SCOPED_TABLES = [
 /** Staff only (`admin`, `system`): no other policy. */
 export const STAFF_ONLY_TABLES = [
   "accounts",
+  // spec 049 §5.1 (migration `0052_subscriptions`, TASK-481): monthly-flowers plans, their
+  // deliveries, transitions and events; system and admin only (the buyer reads a plan through
+  // its signed token page, never through RLS).
+  "subscription",
+  "subscription_delivery",
+  "subscription_event",
+  "subscription_transition",
   // spec 025 §5.1 (migration `0038_ops_alerts`, TASK-488): the founder's alert log, its
   // notifications and the quiet-hours setting. Staff only (classified here by TASK-449, whose
   // suite found them unlisted on main).

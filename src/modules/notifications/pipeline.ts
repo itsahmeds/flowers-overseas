@@ -209,6 +209,7 @@ const OrderFactsRow = z.object({
   mode: z.enum(ORDER_MODES),
   locale_code: z.string().min(1),
   purchase_id: z.uuid().nullable(),
+  funding: z.enum(["payment", "subscription"]),
   purchase_locale: z.string().min(1).nullable(),
   buyer_email: z.string().nullable(),
 });
@@ -253,7 +254,7 @@ export async function orderFacts(
   orderId: string,
 ): Promise<OrderFacts> {
   const [row] = await executor.execute(sql`
-    SELECT o.mode, o.locale_code, o.purchase_id, p.locale_code AS purchase_locale,
+    SELECT o.mode, o.locale_code, o.purchase_id, o.funding, p.locale_code AS purchase_locale,
            o.buyer_snapshot ->> 'email' AS buyer_email
     FROM "order" o LEFT JOIN purchase p ON p.id = o.purchase_id
     WHERE o.id = ${orderId}`);
@@ -382,6 +383,9 @@ async function recipientsOf(
         );
       }
       if (rule.template === "order-received") {
+        // A monthly-flowers delivery has no B1: the plan's S1 confirmed the contract (spec 049
+        // §5.2 "Notifications").
+        if (facts.funding === "subscription") continue;
         // One B1 per purchase (§14 A-founder-2026-10-22): the purchase is the source.
         if (facts.purchase_id === null) {
           throw new NotificationRecipientMissing("the order has no purchase");

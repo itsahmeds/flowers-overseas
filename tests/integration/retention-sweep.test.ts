@@ -1035,6 +1035,13 @@ describe.skipIf(server.url === undefined)(
             ["risk_review", "applied"],
             // spec 018 §14 C.11 (TASK-352).
             ["saved_recipient", "applied"],
+            // spec 049 §5.1 (TASK-481): a plan's recipient and card; an unpaid plan's fields.
+            ["subscription_recipient", "applied"],
+            ["subscription_unpaid", "applied"],
+            // spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395).
+            ["waitlist_confirmed", "applied"],
+            ["waitlist_notified", "applied"],
+            ["waitlist_unconfirmed", "applied"],
           ],
         );
       });

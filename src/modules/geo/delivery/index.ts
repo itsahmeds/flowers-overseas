@@ -82,3 +82,15 @@ export {
   checkoutEntries,
   checkoutEntryFor,
 } from "./checkout-entry.ts";
+// Monthly flowers' dates (spec 049 §5.2, requested amendment to spec 009; TASK-481).
+export {
+  type PlanScheduleInput,
+  type PlanScheduleResult,
+  type StandardDateSources,
+  daysBetween,
+  holidayCoverageUntil,
+  isStandardDate,
+  monthlyTarget,
+  nextStandardDate,
+  planSchedule,
+} from "./plan-schedule.ts";

@@ -311,12 +311,14 @@ describe("the route files, as Next loads them", () => {
     // Spec 021 (TASK-493) adds one risk.monitor a minute; spec 022a (TASK-370) one review.request
     // a minute, and (TASK-372) partners.rating_refresh only in the 03:00 UTC hour, which this
     // real-clock test leaves out of the ordered list (TASK-522).
-    // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily.
+    // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily; spec 049
+    // (TASK-481) subscription.materialise and subscription.expire_unpaid hourly, and
+    // subscription.complete daily.
     const nightly = enqueue.mock.calls.filter(
       (call) => call[1] === "partners.rating_refresh",
     );
     expect(nightly).toHaveLength(new Date().getUTCHours() === 3 ? 1 : 0);
-    expect(enqueue).toHaveBeenCalledTimes(18 + nightly.length);
+    expect(enqueue).toHaveBeenCalledTimes(21 + nightly.length);
     expect(
       enqueue.mock.calls
         .filter((call) => call[1] !== "partners.rating_refresh")
@@ -390,6 +392,25 @@ describe("the route files, as Next loads them", () => {
           singletonSeconds: 3600,
         },
       ],
+      // Spec 049 §5.2 (TASK-481): deliveries become orders, unpaid plans expire, hourly.
+      [
+        "subscription.materialise",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "subscription.materialise",
+          singletonSeconds: 3600,
+        },
+      ],
+      [
+        "subscription.expire_unpaid",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "subscription.expire_unpaid",
+          singletonSeconds: 3600,
+        },
+      ],
       // Spec 025 §5.2 (TASK-489): the alert monitors and the escalation pass.
       [
         "alerts.monitor",
@@ -444,6 +465,16 @@ describe("the route files, as Next loads them", () => {
         {
           requestId: "system:jobs.tick",
           singletonKey: "privacy.sla_check",
+          singletonSeconds: 86_400,
+        },
+      ],
+      // Spec 049 §5.2 (TASK-481): finished plans complete, once per UTC day.
+      [
+        "subscription.complete",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "subscription.complete",
           singletonSeconds: 86_400,
         },
       ],

@@ -30,13 +30,20 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the finisher (2026-12-01), left open on purpose:**
+  - **S1, S2, S3 are not queued yet (AC-11, AC-16, AC-17 "queues ... once").** The triggers exist and are written once each (`subscription.paid`, `delivery.rescheduled`, `subscription.cancelled` in `subscription_event`), but the `outbox` row needs an `order_event` (`outbox.event_id`), so the plan emails need their own queue. They belong with the templates in TASK-483 (AC-23); B1 is already skipped for plan-funded orders here (`src/modules/notifications/pipeline.ts:388`).
+  - **AC-15 is proved to the hand-off only:** the materialised order's `order.captured` writes the same `routing` outbox delivery a paid order's does (`tests/integration/subscriptions.test.ts:541`). A run through the real dispatcher with spec 016's router fakes (T-15) is not written.
+  - **The web process must load `@/modules/subscriptions`** before it reconciles a plan payment (the pay step's return route, TASK-482): the plan handler registers on import (`onPlanPaymentCaptured`). The worker loads it in `src/jobs/handlers.ts`. Without it reconcile alerts `payment.unmatched_plan` and waits, and the webhook later settles it.
+  - **A dispute on a plan's payment** is recorded and alerted but moves no order (`src/modules/payments/disputes.ts`); the founder handles it by hand until a spec says what a plan chargeback does to its deliveries.
+  - **Admin partial refunds** (`refund()`) find no payment for a plan-funded order (the join is on the purchase); a plan delivery is refunded through `cancelDelivery` only. TASK-483's admin actions use that.
+  - **Not this task's, seen while running neighbouring suites on a scratch PG16:** `payments-a7.test.ts` expects 9 status-preserving events and the code has 11; `payments-lifecycle.test.ts` "with no routing handler ... outbox.dead" sees two dead deliveries (the stand-in `invoices` handler is dead too). Neither file nor its subject is touched here; not checked against `main` separately. `retention-sweep.test.ts` also lacked TASK-395's three waitlist rows: added with this task's two.
+  - **`docs/runbooks/monthly-flowers.md`** (spec 049 §12 "Docs") is not written: it describes the flip, moving a date and the admin cancel, which land with TASK-482 and TASK-483.
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-01, AC-25 (the plan's one `purchase`), to the orchestrator: open.** The "none for any plan-funded order" half is built (`src/modules/analytics/outbox/handler.ts:279`). The "one per plan at `subscription.paid`" half cannot be recorded without a schema change spec 049 §5.1 does not list: `analytics_dispatch.order_id` is `NOT NULL` with a foreign key to `"order"` and `event_id` references `order_event`, and the plan has no GA4 context (client id, consent, transaction id) until TASK-482's checkout stores one for a subscription draft. Question: may TASK-482 (or a small follow-up) add `analytics_dispatch.subscription_id` and a plan analytics context, with a spec 049 amendment?
 
 ## Progress
 
@@ -44,11 +51,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28 19:20: `src/config/plans.ts`, `planSchedule` / `isStandardDate` / `holidayCoverageUntil` in `src/modules/geo/delivery/plan-schedule.ts` (calendar's `closedReasonFor` split out of `reasonFor`), unit test green. Next: migration 0052.
+- 2026-11-28 (first builder, stopped): migration 0052, `planPriceProjection`, plan payment subject, reconcile and refunds; service, materialise, cancel and lifecycle left uncommitted.
+- 2026-12-01 03:00: finisher. Committed the builder's module (dropped its local 0051 placeholder), merged `origin/main`. Added the three jobs, the two flags and admin texts, retention, the B1 and GA4 skips, the unpaid plan's intent cancel; fixed the admin refund's payment parse (`subscription_id` was not selected) and plan disputes.
+- 2026-12-01 03:30: integration suite (16 cases) green on a scratch PG16; round-trip and retention census and the db:check snapshot updated; RoPA row 32. A local, uncommitted `0051_placeholder` is needed for `db:check` until TASK-396's 0051 merges.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR 566. Migration `0052_subscriptions` (+ guarded down, RLS on the four tables, `db/rls.ts`, Drizzle mirror, db:check snapshot), the `subscriptions` module (service and plan machine, placement, materialisation with the destination-zone lead and the date re-check, cancel and refunds, lifecycle), `planSchedule` / `isStandardDate` / `holidayCoverageUntil` in `modules/geo`, `planPriceProjection` in `modules/catalog`, spec 013's plan payment subject, reconcile, refunds and the unpaid plan's intent cancel, `order.captured` v2 and `funding` on `place`, the three jobs on the minute tick, the two flags with their admin texts, the two retention handlers, B1 and the GA4 `purchase` skipped for plan-funded orders, and RoPA row 32. Tests: unit `plan-schedule` (AC-5), `plan-price`, `subscriptions-payment` (AC-10 intent and grep gate, AC-28), plus the job, flag and payments barrel lists; integration `tests/integration/subscriptions.test.ts`, 16 cases on a scratch PG16 (AC-9, AC-11 to AC-14, AC-16 to AC-19, AC-26, AC-27, expire and complete), and the round-trip and retention census updated. Open: AC-25's plan `purchase` (escalated), S1 to S3 queueing and the T-15 dispatcher run (carry-forwards, TASK-483). Founder steps: none for this PR; the plan product's Stripe account and keys are the ones spec 013 already waits for. The production flag `subscriptions.open` stays off until the accountant's prepaid-plan VAT sign-off and the lawyer's plan sections of the terms (spec 049 §12).

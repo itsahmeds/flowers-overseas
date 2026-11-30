@@ -273,6 +273,10 @@ export function ga4OutboxHandler(deps: Ga4HandlerDeps = {}): OutboxHandler {
     if (event.type === "order.captured") {
       // Row 14's second `order.captured` (and any other) is not the sale.
       if (event.toStatus !== "paid_unrouted") return;
+      // Nor is a monthly-flowers delivery's: its plan was the sale (spec 049 §5.2, AC-25).
+      const [funding] = await executor.execute(sql`
+        SELECT funding FROM "order" WHERE id = ${event.orderId}`);
+      if (funding?.["funding"] === "subscription") return;
     } else if (
       event.type !== "order.refunded_partial" &&
       event.type !== "order.refunded_full"

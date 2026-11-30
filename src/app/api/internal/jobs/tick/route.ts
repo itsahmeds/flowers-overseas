@@ -143,6 +143,10 @@ export function POST(request: Request): Promise<Response> {
           "payments.balance_sweep",
           // Spec 030b §14.5 (TASK-442): the contract review reminders, hourly.
           "partners.contract_reminders",
+          // Spec 049 §5.2 (TASK-481): monthly-flowers deliveries become orders, unpaid plans
+          // expire, hourly.
+          "subscription.materialise",
+          "subscription.expire_unpaid",
         ] as const) {
           await enqueue(
             boss,
@@ -211,6 +215,17 @@ export function POST(request: Request): Promise<Response> {
           {
             requestId: "system:jobs.tick",
             singletonKey: "privacy.sla_check",
+            singletonSeconds: DAILY_SECONDS,
+          },
+        );
+        // Spec 049 §5.2 (TASK-481): finished plans move to `completed`, once per UTC day.
+        await enqueue(
+          boss,
+          "subscription.complete",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "subscription.complete",
             singletonSeconds: DAILY_SECONDS,
           },
         );

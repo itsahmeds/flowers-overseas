@@ -258,5 +258,23 @@ export const OrderInProductionV1 = z
   .object({ mode: OrderModeSchema, demo: z.literal(true).optional() })
   .strict();
 
-registerEventSchema("order.captured", 1, OrderCapturedV1);
+/**
+ * Spec 049 §5.2's amendment to spec 010's registry (TASK-481): `order.captured` v2 is v1, or a
+ * monthly-flowers delivery captured by its plan's payment (`funding: 'subscription'`, the plan and
+ * the delivery, no payment of its own). A v1 payload still parses.
+ */
+export const OrderCapturedPlanFields = z
+  .object({
+    mode: OrderModeSchema,
+    funding: z.literal("subscription"),
+    subscription_id: z.uuid(),
+    delivery_id: z.uuid(),
+  })
+  .strict();
+export const OrderCapturedV2 = z.union([
+  OrderCapturedV1,
+  OrderCapturedPlanFields,
+]);
+
+registerEventSchema("order.captured", 2, OrderCapturedV2);
 registerEventSchema("order.in_production", 1, OrderInProductionV1);
