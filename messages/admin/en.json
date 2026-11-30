@@ -37,7 +37,8 @@
       "reviews": "Reviews",
       "countries": "Countries",
       "media": "Photos",
-      "supply": "Supply"
+      "supply": "Supply",
+      "coverage": "Coverage"
     },
     "roles": {
       "admin": "admin",
@@ -3080,6 +3081,22 @@
         },
         "noFigures": "No margin: no open price, or this size cannot be made.",
         "nowhere": "Also mapped, with no price and no coverage anywhere: {codes}."
+      },
+      "core": {
+        "title": "Core range",
+        "rank": "Rank {rank}",
+        "notCore": "Not in the core range",
+        "field": "Core rank",
+        "hint": "1 is shown first. Leave it empty to take the product out of the core range, which holds {min} to {max} products.",
+        "save": "Save rank",
+        "saved": "Core rank saved.",
+        "refused": {
+          "invalid": "Enter a whole number from 1 to 20, or leave it empty.",
+          "notFound": "This product no longer exists.",
+          "rankTaken": "Another product already has this rank.",
+          "size": "The core range would hold {count} products; it must hold {min} to {max}.",
+          "forbidden": "You cannot change the core range."
+        }
       }
     },
     "countries": {
@@ -3229,6 +3246,33 @@
         "conflict": "The status changed since this page was opened. Nothing changed.",
         "preflight": "The go-live check is not clear any more. Nothing changed.",
         "refused": "That change is not allowed. Nothing changed."
+      },
+      "coreRange": {
+        "title": "Core range in {country}",
+        "verdict": {
+          "pass": "Passes",
+          "warn": "Warns",
+          "fail": "Fails"
+        },
+        "item": "{product} {count}",
+        "none": "No core product is set.",
+        "fail": "{count, plural, one {# core product has} other {# core products have}} no florist here; going live would hide {count, plural, one {it} other {them}} from every page shown before a country is chosen.",
+        "warn": "{count, plural, one {# core product has} other {# core products have}} fewer than {min} florists here.",
+        "pass": "Every core product has at least {min} florists here.",
+        "override": "You can still go live by typing the country code; the override is recorded in the audit log."
+      },
+      "order": {
+        "title": "Order in lists",
+        "value": "Sort weight {weight}",
+        "field": "Sort weight",
+        "hint": "Lower comes first in the country picker and the menus; equal weights go by name.",
+        "save": "Save order",
+        "saved": "Order saved.",
+        "refused": {
+          "invalid": "Enter a whole number from -1000 to 1000.",
+          "notFound": "This country no longer exists.",
+          "forbidden": "You cannot change the order."
+        }
       }
     },
     "media": {
@@ -3429,6 +3473,37 @@
       "noRate": "No rate",
       "rate": "From {from} at the ECB rate of {date}",
       "loading": "Loading the supply matrix…"
+    },
+    "coverage": {
+      "title": "Coverage",
+      "intro": "Which florists can make each product in each country. The shop reads the same core list, so this page and the shop cannot disagree.",
+      "show": {
+        "label": "Show",
+        "all": "All active products",
+        "core": "Core only",
+        "coreMissingOne": "Core except one country",
+        "thinCountries": "Countries with fewer than {min} florists"
+      },
+      "caption": "Active florists per product and country",
+      "column": {
+        "product": "Product",
+        "core": "Core",
+        "country": "{country} · {count, plural, one {# florist} other {# florists}}",
+        "without": "Gaps"
+      },
+      "core": "Core {rank}",
+      "notCore": "no",
+      "shownBeforeChoice": "shown before a choice",
+      "hiddenBeforeChoice": "hidden before a choice",
+      "warning": {
+        "hidden": "hidden before a choice",
+        "underMin": "under {min}"
+      },
+      "without": "{count, plural, one {# country without} other {# countries without}}",
+      "waitlist": "Waitlist, confirmed",
+      "waitlistElsewhere": "Waitlist, confirmed, in other countries",
+      "waitlistCountry": "{country}: {count}",
+      "empty": "No active product to show."
     }
   },
   "emails": {

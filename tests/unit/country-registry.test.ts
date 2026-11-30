@@ -44,6 +44,7 @@ async function seededRows(): Promise<CountryRegistryRow[]> {
     sunday_delivery: row[
       "sunday_delivery"
     ] as CountryRegistryRow["sunday_delivery"],
+    sort_weight: Number(row["sort_weight"]),
   }));
 }
 
@@ -77,9 +78,10 @@ describe("countryRegistryFromRows", () => {
     same_day_cutoff_local: "13:30",
     delivery_days: ["1", "2", "3"],
     sunday_delivery: "peak",
+    sort_weight: 5,
   };
 
-  it("takes status, the guide flag and the operations block from the row, everything else from the file", async () => {
+  it("takes status, the guide flag, the sort weight and the operations block from the row, everything else from the file", async () => {
     const rows = (await seededRows()).map((row) =>
       row.iso2 === "PL" ? PL : row,
     );
@@ -91,6 +93,7 @@ describe("countryRegistryFromRows", () => {
       ...file,
       status: "demo",
       guidePublished: false,
+      sortWeight: 5,
       operations: {
         ianaZone: "Europe/Warsaw",
         sameDayCutoffLocal: "13:30",
@@ -153,6 +156,7 @@ describe("pnpm catalogue:parity, country half (AC-2 / T-02)", () => {
         status: { status: "disabled" },
         guidePublished: { guide_published: false },
         operations: { same_day_cutoff_local: "12:00" },
+        sortWeight: { sort_weight: 3 },
       };
       const rows = (await seededRows()).map((row) =>
         row.iso2 === "PL" ? { ...row, ...change[field] } : row,

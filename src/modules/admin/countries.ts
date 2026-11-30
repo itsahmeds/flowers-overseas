@@ -10,7 +10,10 @@
  * context). It lives in the admin module rather than in `src/modules/geo` because the
  * saleable-products count reads the catalogue's floor and the catalogue module imports geo.
  *
- *  - `goLivePreflight(iso2)`: read-only, any status; one reason per unmet condition.
+ *  - `goLivePreflight(iso2)`: read-only, any status; one reason per unmet condition, and the
+ *    "Core range in {country}" item (spec 004 §14 A-founder-2026-10-24a item 12, AC-113;
+ *    TASK-396), which is not a reason: the typed code goes past its failure and the flip's audit
+ *    row records the override (Q-24i).
  *  - `setCountryStatus`: `demo → live` only with the typed ISO code and an empty preflight (re-run
  *    inside the same locked transaction); `live → demo`, `demo ↔ disabled`; `live → disabled`
  *    refused. After the commit: `invalidate()` once with the §5.4 flip set, then a publish
@@ -34,16 +37,24 @@ import { applyCommand, commandOutcome } from "@/lib/command-tags";
 import type { DbActor, DbTransaction } from "@/lib/db";
 import { existenceDiff, productCountFloor } from "@/modules/catalog";
 import {
+  type CoreFlorists,
   CountryStatusFlipSchema,
   GoLiveFiscalFieldsSchema,
   type PreflightReason,
   type PreflightResult,
   confirmsCode,
+  coreRangeOverride,
   evaluatePreflight,
   flipRefusal,
   listCorridorContent,
 } from "@/modules/geo";
 
+import {
+  coreFloristsIn,
+  coreProductsOf,
+  readActiveProducts,
+  readCellFlorists,
+} from "./coverage";
 import { type AdminRole, can } from "./permissions";
 import { type AdminRunner, adminRunner } from "./users";
 
@@ -74,6 +85,7 @@ const CountryFactsRowSchema = z.object({
   sunday_delivery: z.enum(["none", "peak", "always"]),
   guide_published: z.boolean(),
   first_live_at: z.coerce.date().nullable(),
+  sort_weight: z.coerce.number().int(),
   real_florists: z.coerce.number().int(),
   priced_products: z.coerce.number().int(),
   saleable_products: z.coerce.number().int(),
@@ -89,6 +101,7 @@ const FACTS_SELECT = sql`
   SELECT c.id, c.iso2, c.status, c.vat_rate_bp, c.supply_model, c.iana_zone,
          to_char(c.same_day_cutoff_local, 'HH24:MI') AS same_day_cutoff_local,
          c.delivery_days, c.sunday_delivery, c.guide_published, c.first_live_at,
+         c.sort_weight,
          (SELECT count(DISTINCT fp.id)
             FROM public.fulfillment_partner fp
             JOIN public.partner_coverage pc ON pc.partner_id = fp.id
@@ -159,8 +172,38 @@ export const defaultPreflightSources: PreflightSources = {
   sanctioned: isSanctionedDestination,
 };
 
+/**
+ * The "Core range in {country}" facts of each row (spec 004 §14 A-founder-2026-10-24a item 12):
+ * the active core products in rank order, each with its active linked florists in the country.
+ */
+async function readCoreFlorists(
+  db: DbTransaction,
+  rows: readonly CountryFactsRow[],
+): Promise<ReadonlyMap<string, readonly CoreFlorists[]>> {
+  const only = rows.length === 1 ? rows[0]?.iso2 : undefined;
+  const core = coreProductsOf(await readActiveProducts(db));
+  const cells = await readCellFlorists(db, only);
+  return new Map(
+    rows.map((row) => [row.iso2, coreFloristsIn(core, cells, row.iso2)]),
+  );
+}
+
+/** Each row with its preflight. */
+async function withPreflight(
+  db: DbTransaction,
+  rows: readonly CountryFactsRow[],
+  sources: PreflightSources,
+): Promise<readonly { row: CountryFactsRow; preflight: PreflightResult }[]> {
+  const core = await readCoreFlorists(db, rows);
+  return rows.map((row) => ({
+    row,
+    preflight: preflightOf(row, core.get(row.iso2) ?? [], sources),
+  }));
+}
+
 function preflightOf(
   row: CountryFactsRow,
+  coreFlorists: readonly CoreFlorists[],
   sources: PreflightSources,
 ): PreflightResult {
   return evaluatePreflight({
@@ -174,6 +217,7 @@ function preflightOf(
     productFloor: productCountFloor(),
     corridorReviewed: sources.corridorReviewed(row.iso2),
     sanctioned: sources.sanctioned(row.iso2),
+    coreFlorists,
   });
 }
 
@@ -187,8 +231,12 @@ export async function goLivePreflight(
   const code = Iso2Schema.safeParse(iso2);
   if (!code.success) return undefined;
   return run({ ...actor, action: COUNTRY_ACTIONS.read }, async (db) => {
-    const [row] = await readFacts(db, code.data);
-    return row === undefined ? undefined : preflightOf(row, sources);
+    const [checked] = await withPreflight(
+      db,
+      await readFacts(db, code.data),
+      sources,
+    );
+    return checked?.preflight;
   });
 }
 
@@ -210,7 +258,7 @@ export interface CountryListRow {
 
 function listRowOf(
   row: CountryFactsRow,
-  sources: PreflightSources,
+  preflight: PreflightResult,
 ): CountryListRow {
   return {
     iso2: row.iso2,
@@ -220,7 +268,7 @@ function listRowOf(
     realFlorists: row.real_florists,
     pricedProducts: row.priced_products,
     saleableProducts: row.saleable_products,
-    preflight: preflightOf(row, sources),
+    preflight,
   };
 }
 
@@ -230,7 +278,9 @@ export async function listCountries(
   sources: PreflightSources = defaultPreflightSources,
 ): Promise<readonly CountryListRow[]> {
   return run({ ...actor, action: COUNTRY_ACTIONS.list }, async (db) =>
-    (await readFacts(db)).map((row) => listRowOf(row, sources)),
+    (await withPreflight(db, await readFacts(db), sources)).map(
+      ({ row, preflight }) => listRowOf(row, preflight),
+    ),
   );
 }
 
@@ -259,6 +309,8 @@ export interface CountryDetailView extends CountryListRow {
   readonly sameDayCutoffLocal: string | null;
   readonly deliveryDays: readonly number[];
   readonly sundayDelivery: CountryFactsRow["sunday_delivery"];
+  /** `country.sort_weight`: lower comes first in the picker and the menus. */
+  readonly sortWeight: number;
   readonly florists: readonly CountryFlorist[];
 }
 
@@ -271,8 +323,13 @@ export async function countryDetail(
   const code = Iso2Schema.safeParse(iso2);
   if (!code.success) return undefined;
   return run({ ...actor, action: COUNTRY_ACTIONS.read }, async (db) => {
-    const [row] = await readFacts(db, code.data);
-    if (row === undefined) return undefined;
+    const [checked] = await withPreflight(
+      db,
+      await readFacts(db, code.data),
+      sources,
+    );
+    if (checked === undefined) return undefined;
+    const { row, preflight } = checked;
     const florists = await db.execute(sql`
       SELECT fp.code, fp.legal_name, fp.city_label, fp.status,
              (SELECT count(DISTINCT m.product_id) FROM public.partner_catalog_mapping m
@@ -285,13 +342,14 @@ export async function countryDetail(
                       WHERE pc.partner_id = fp.id AND ci.country_id = ${row.id})
        ORDER BY (fp.status = 'demo'), fp.legal_name, fp.code`);
     return {
-      ...listRowOf(row, sources),
+      ...listRowOf(row, preflight),
       vatRateBp: row.vat_rate_bp,
       supplyModel: row.supply_model,
       ianaZone: row.iana_zone,
       sameDayCutoffLocal: row.same_day_cutoff_local,
       deliveryDays: row.delivery_days.map(Number),
       sundayDelivery: row.sunday_delivery,
+      sortWeight: row.sort_weight,
       florists: florists.map((florist) => {
         const parsed = FloristRowSchema.parse(florist);
         return {
@@ -431,13 +489,21 @@ export async function setCountryStatus(
         if (!confirmsCode(flip.iso2, flip.confirmCode)) {
           return { ok: false, reason: "mismatch" };
         }
-        const preflight = preflightOf(row, deps.sources);
-        if (preflight.reasons.length > 0) {
+        const [checked] = await withPreflight(db, [row], deps.sources);
+        const preflight = checked?.preflight;
+        if (preflight === undefined || preflight.reasons.length > 0) {
           return {
             ok: false,
             reason: "preflight",
-            reasons: preflight.reasons,
+            reasons: preflight?.reasons ?? [],
           };
+        }
+        // The typed code goes past a failing core range (Q-24i): the audit row says so.
+        const override = coreRangeOverride(preflight.coreRange);
+        if (override !== undefined) {
+          await db.execute(
+            sql`SELECT set_config('app.audit_reason', ${`${reason}; ${override}`}, true)`,
+          );
         }
       }
       const updated = await db.execute(sql`

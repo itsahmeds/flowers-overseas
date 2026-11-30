@@ -61,6 +61,8 @@ export const adminPermissions = [
   "country.status",
   // spec 012b §5.2 (TASK-299): the photo upload.
   "media.upload",
+  // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
+  "catalogue.read",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -115,6 +117,9 @@ export const ADMIN_PERMISSIONS: Readonly<
   "country.status": ["admin"],
   // spec 012b §5.2: photos are uploaded by admin and content, like they are reviewed.
   "media.upload": ["admin", "content"],
+  // spec 004 §14 A-founder-2026-10-24a item 12: the people who run the catalogue and the florists;
+  // no personal data on the page, and no money.
+  "catalogue.read": ["admin", "ops", "content"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */
