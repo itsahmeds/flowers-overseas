@@ -531,7 +531,8 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
     // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
     // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
-    // TASK-482 (spec 049 Appendix A, §6, §7): the plan page, until record-approval-482.py.
+    // TASK-482 and TASK-483 (spec 049 Appendix A, §5.3, §7): the plan page, the plan status page
+    // and the cancel page, until record-approval-482.py.
     "plan.breadcrumb",
     "plan.continue",
     "plan.eyebrow",
@@ -547,6 +548,26 @@ describe("the shipped catalogues and manifests", () => {
     "plan.price.line",
     "plan.schedule.heading",
     "plan.seoTitle",
+    "planCancel.button",
+    "planCancel.title",
+    "planStatus.cancelIntro",
+    "planStatus.completed",
+    "planStatus.deliveries",
+    "planStatus.done",
+    "planStatus.eyebrow",
+    "planStatus.metaTitle",
+    "planStatus.movedFrom",
+    "planStatus.paid",
+    "planStatus.refunded",
+    "planStatus.review.keep",
+    "planStatus.review.nothing",
+    "planStatus.review.refund",
+    "planStatus.review.stillArriving",
+    "planStatus.review.stops",
+    "planStatus.scheduled",
+    "planStatus.summary",
+    "planStatus.summaryCity",
+    "planStatus.track",
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {
@@ -622,8 +643,10 @@ describe("the shipped catalogues and manifests", () => {
       "destinationsHub",
       // Spec 044 §7's blog namespace (TASK-322).
       "blog",
-      // Spec 049 §7's plan page namespace (TASK-482).
+      // Spec 049 §7's plan page namespaces (TASK-482, TASK-483).
       "plan",
+      "planStatus",
+      "planCancel",
       // Spec 005 §7's namespace: the dataset's label keys, seeded by TASK-062 and rendered from
       // TASK-067. Typed like the rest, so a tier label is `t()`-checkable rather than a string.
       "catalog",

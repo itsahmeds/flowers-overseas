@@ -11,6 +11,7 @@ import {
   basketReminderHeaderRules,
   reviewHeaderRules,
   trackHeaderRules,
+  planHeaderRules,
 } from "./src/lib/transactional-headers";
 import { floristHeaderRules } from "./src/lib/florist-headers";
 import { chooserHeaderRules } from "./src/lib/chooser-routes";
@@ -160,6 +161,8 @@ const headerRules = [
   // and `Referrer-Policy: no-referrer` on the token routes. **After** the security rules, because
   // the last rule to set a key wins and the site-wide referrer policy must lose on a token URL.
   ...trackHeaderRules(),
+  // Spec 049 (TASK-483): the plan status page and the cancel receipt, the tracking page's rules.
+  ...planHeaderRules(),
   // Spec 034 (TASK-451): the basket reminder's token routes, no referrer.
   ...basketReminderHeaderRules(),
   // Spec 022a (TASK-371): the review form and its opt-out page, no referrer, no store, noindex.

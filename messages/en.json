@@ -2209,5 +2209,31 @@
     "schedule": {
       "heading": "Your {n} delivery dates"
     }
+  },
+  "planStatus": {
+    "metaTitle": "Your monthly flowers",
+    "eyebrow": "Plan {reference}",
+    "summary": "{size} · {n, plural, one {# delivery} other {# deliveries}}",
+    "summaryCity": "{size} · {n, plural, one {# delivery} other {# deliveries}} · {city}",
+    "paid": "Paid {amount} on {date}",
+    "refunded": "Refunded {amount} on {date}",
+    "deliveries": "Your deliveries",
+    "movedFrom": "moved from {date}",
+    "scheduled": "Scheduled",
+    "track": "Track this delivery",
+    "completed": "Completed",
+    "cancelIntro": "Cancelling stops every delivery we have not started preparing, and refunds it in full.",
+    "review": {
+      "stops": "These deliveries stop and are refunded",
+      "refund": "Refund: {amount}",
+      "stillArriving": "Still arriving",
+      "nothing": "Every remaining delivery is already being prepared, so there is nothing left to cancel.",
+      "keep": "Keep my monthly flowers"
+    },
+    "done": "You cancelled your monthly flowers. We have refunded {amount}."
+  },
+  "planCancel": {
+    "title": "Cancel monthly flowers",
+    "button": "Cancel now"
   }
 }

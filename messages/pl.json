@@ -1806,6 +1806,32 @@
     },
     "seoTitle": "Monthly flowers to {country}, paid once | Flowers Overseas"
   },
+  "planCancel": {
+    "button": "Cancel now",
+    "title": "Cancel monthly flowers"
+  },
+  "planStatus": {
+    "cancelIntro": "Cancelling stops every delivery we have not started preparing, and refunds it in full.",
+    "completed": "Completed",
+    "deliveries": "Your deliveries",
+    "done": "You cancelled your monthly flowers. We have refunded {amount}.",
+    "eyebrow": "Plan {reference}",
+    "metaTitle": "Your monthly flowers",
+    "movedFrom": "moved from {date}",
+    "paid": "Paid {amount} on {date}",
+    "refunded": "Refunded {amount} on {date}",
+    "review": {
+      "keep": "Keep my monthly flowers",
+      "nothing": "Every remaining delivery is already being prepared, so there is nothing left to cancel.",
+      "refund": "Refund: {amount}",
+      "stillArriving": "Still arriving",
+      "stops": "These deliveries stop and are refunded"
+    },
+    "scheduled": "Scheduled",
+    "summary": "{size} · {n, plural, one {# delivery} other {# deliveries}}",
+    "summaryCity": "{size} · {n, plural, one {# delivery} other {# deliveries}} · {city}",
+    "track": "Track this delivery"
+  },
   "product": {
     "addons": {
       "label": "Add something"

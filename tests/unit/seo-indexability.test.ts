@@ -164,6 +164,9 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       "devGallery",
       "checkout",
       "checkoutDone",
+      // Spec 049 §6 (TASK-483): the plan status page and the cancel page.
+      "planStatus",
+      "planCancel",
       "basket",
       "trackOrder",
       // Spec 011 §6 (TASK-210): the application and its sent page, `noindex,follow` always.
@@ -210,6 +213,9 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       product: "byRule",
       // spec 049 §6 (TASK-482): the plan page, `index,follow` iff live ∧ flag ∧ reviewed prose.
       plan: "byRule",
+      // spec 049 §6 (TASK-483): the plan status and cancel pages, `noindex, nofollow`.
+      planStatus: "never",
+      planCancel: "never",
       // spec 010 §14 A-founder-2026-10-22 item 12, AC-72: "a registered `SeoPageType` with a
       // constant `noindex` rule" (TASK-349).
       basket: "never",
