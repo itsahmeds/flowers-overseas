@@ -25,9 +25,10 @@ task actually touches.
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +28 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
-| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +21 |
+| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +22 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
+| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-quote.test.ts`, `integration/referrals.test.ts` +1 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
@@ -91,6 +92,7 @@ task actually touches.
 | `payments.ts` | Payment lifecycle timings: the unpaid-purchase… | 013 |
 | `payouts.ts` | Florist payout settings: prepaid default, alert… | 030 |
 | `plans.ts` | Monthly flowers: plan lengths, per-length… | 049 |
+| `referrals.ts` | The referral programme's fixed numbers (spec… | 050 |
 | `review-rating.ts` | The one rounding of a review average, shared by… | 022 |
 | `reviews.ts` | Review constants: invite timing, text cap,… | 022 |
 | `risk.ts` | The fraud pre-checks' numbers (spec 021 §5.2… | 021 |
@@ -539,8 +541,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 593 |
-| `tests/integration/` | 141 |
+| `tests/unit/` | 595 |
+| `tests/integration/` | 144 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |
