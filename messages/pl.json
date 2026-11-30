@@ -804,6 +804,11 @@
     },
     "submit": "Wybierz tę datę"
   },
+  "destination": {
+    "notLive": {
+      "line": "Jeszcze nie dostarczamy do kraju {country}."
+    }
+  },
   "destinations": {
     "de": {
       "name": "Niemcy"
@@ -1107,14 +1112,14 @@
     },
     "waitlist": {
       "confirm": {
-        "subject": "Potwierdź swój adres e-mail",
-        "preheader": "Jedno kliknięcie, a napiszemy, gdy zaczniemy dostarczać do kraju {country}.",
         "body": "Poprosiłeś nas o jedną wiadomość, gdy zaczniemy dostarczać do kraju {country}. Potwierdź, że ten adres należy do Ciebie.",
         "button": "Potwierdzam mój adres",
-        "paste": "Albo wklej ten link do przeglądarki:",
         "ignore": "Jeśli to nie Ty o to prosiłeś, możesz zignorować tego e-maila. Usuniemy adres w ciągu 7 dni.",
-        "why": "Dostajesz ten e-mail, bo ten adres został wpisany na naszą listę oczekujących.",
-        "stop": "Wypisz się"
+        "paste": "Albo wklej ten link do przeglądarki:",
+        "preheader": "Jedno kliknięcie, a napiszemy, gdy zaczniemy dostarczać do kraju {country}.",
+        "stop": "Wypisz się",
+        "subject": "Potwierdź swój adres e-mail",
+        "why": "Dostajesz ten e-mail, bo ten adres został wpisany na naszą listę oczekujących."
       }
     }
   },
@@ -1808,11 +1813,11 @@
         "title": "Jeśli czegoś zabraknie"
       }
     },
-    "vat": "VAT {rate}",
     "unavailable": {
-      "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy.",
-      "back": "Zobacz {product}, kraj: {country}"
-    }
+      "back": "Zobacz {product}, kraj: {country}",
+      "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy."
+    },
+    "vat": "VAT {rate}"
   },
   "reviews": {
     "block": {
@@ -2126,19 +2131,31 @@
       "claim": "Nasz florysta na miejscu układa bukiet ręcznie i wręcza go osobiście.",
       "name": "Ręcznie robione w miejscowości odbiorcy"
     },
+    "payment": {
+      "name": "Bezpieczna płatność"
+    },
+    "photo": {
+      "short": "Zdjęcie pod drzwiami"
+    },
     "price": {
       "claim": "Płacisz tyle, ile widzisz, w swojej walucie.",
       "name": "The price includes delivery and VAT"
     },
     "promise": {
       "line": "Kwiaty nie dotarły świeże? Wyślij nam zdjęcie w ciągu 72 godzin, a wymienimy je albo zwrócimy Ci całą kwotę."
-    },
-    "photo": {
-      "short": "Zdjęcie pod drzwiami"
-    },
-    "payment": {
-      "name": "Bezpieczna płatność"
     }
+  },
+  "waitlist": {
+    "confirmed": "Dziękujemy. Napiszemy do Ciebie jeden raz, gdy zaczniemy dostarczać do kraju {country}.",
+    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
+    "done": "Dziękujemy. Potwierdź zapis linkiem, który właśnie wysłaliśmy Ci e-mailem.",
+    "error": {
+      "consent": "Zaznacz pole, abyśmy mogli do Ciebie napisać.",
+      "email": "Podaj swój adres e-mail.",
+      "retry": "Nie udało się. Spróbuj ponownie za minutę."
+    },
+    "stopped": "Gotowe. Nie będziemy już pisać do Ciebie w sprawie kraju {country}.",
+    "submit": "Daj mi znać"
   },
   "whatsapp": {
     "florist": {
@@ -2151,22 +2168,5 @@
         "body": "To zamówienie nie jest już Twoje. Prosimy go nie przygotowywać."
       }
     }
-  },
-  "destination": {
-    "notLive": {
-      "line": "Jeszcze nie dostarczamy do kraju {country}."
-    }
-  },
-  "waitlist": {
-    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
-    "submit": "Daj mi znać",
-    "done": "Dziękujemy. Potwierdź zapis linkiem, który właśnie wysłaliśmy Ci e-mailem.",
-    "error": {
-      "consent": "Zaznacz pole, abyśmy mogli do Ciebie napisać.",
-      "email": "Podaj swój adres e-mail.",
-      "retry": "Nie udało się. Spróbuj ponownie za minutę."
-    },
-    "confirmed": "Dziękujemy. Napiszemy do Ciebie jeden raz, gdy zaczniemy dostarczać do kraju {country}.",
-    "stopped": "Gotowe. Nie będziemy już pisać do Ciebie w sprawie kraju {country}."
   }
 }

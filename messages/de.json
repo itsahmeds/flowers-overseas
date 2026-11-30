@@ -804,6 +804,11 @@
     },
     "submit": "Dieses Datum wählen"
   },
+  "destination": {
+    "notLive": {
+      "line": "Nach {country} liefern wir noch nicht."
+    }
+  },
   "destinations": {
     "de": {
       "name": "Deutschland"
@@ -1107,14 +1112,14 @@
     },
     "waitlist": {
       "confirm": {
-        "subject": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
-        "preheader": "Ein Klick, und wir schreiben Ihnen, sobald wir nach {country} liefern.",
         "body": "Sie haben uns gebeten, Ihnen einmal zu schreiben, sobald wir nach {country} liefern. Bitte bestätigen Sie, dass diese Adresse Ihnen gehört.",
         "button": "Meine Adresse bestätigen",
-        "paste": "Oder kopieren Sie diesen Link in Ihren Browser:",
         "ignore": "Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren. Wir löschen die Adresse innerhalb von 7 Tagen.",
-        "why": "Sie erhalten diese E-Mail, weil diese Adresse auf unserer Warteliste eingetragen wurde.",
-        "stop": "Abmelden"
+        "paste": "Oder kopieren Sie diesen Link in Ihren Browser:",
+        "preheader": "Ein Klick, und wir schreiben Ihnen, sobald wir nach {country} liefern.",
+        "stop": "Abmelden",
+        "subject": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
+        "why": "Sie erhalten diese E-Mail, weil diese Adresse auf unserer Warteliste eingetragen wurde."
       }
     }
   },
@@ -1605,7 +1610,7 @@
       "byPrice": "Nach Preis",
       "byType": "Nach Art",
       "comingUp": "Demnächst",
-      "everyDay": "Für jeden Tag",
+      "everyDay": "Für den Alltag",
       "extras": "Extras zum Dazulegen",
       "flowers": "Blumen",
       "forWhom": "Für wen",
@@ -1627,8 +1632,8 @@
       "label": "Sträuße, Anlässe, Länder und Hilfe durchsuchen",
       "submit": "Suchen"
     },
-    "sendingTo": "Lieferung nach: {country}",
-    "sendingToChoose": "Lieferung nach: Land wählen",
+    "sendingTo": "Senden nach: {country}",
+    "sendingToChoose": "Senden nach: Land wählen",
     "utility": {
       "cutoff": "Bis 14:00 Uhr Warschauer Zeit bestellen, Lieferung heute",
       "cutoffShort": "Bis 14:00 Uhr Warschau · heute",
@@ -1808,11 +1813,11 @@
         "title": "Wenn etwas nicht verfügbar ist"
       }
     },
-    "vat": "VAT {rate}",
     "unavailable": {
-      "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten.",
-      "back": "{product} für {country} ansehen"
-    }
+      "back": "{product} für {country} ansehen",
+      "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten."
+    },
+    "vat": "VAT {rate}"
   },
   "reviews": {
     "block": {
@@ -1950,7 +1955,7 @@
       "closest": "Meinten Sie <countries></countries>?",
       "continue": "Weiter mit {country}",
       "noMatch": "Wir haben „{query}“ nicht gefunden.",
-      "remember": "Wir merken uns dieses Land auf diesem Gerät. Sie können es jederzeit unter „Lieferung nach“ ändern."
+      "remember": "Wir merken uns dieses Land auf diesem Gerät. Sie können es jederzeit unter „Senden nach“ ändern."
     },
     "chosen": {
       "line": "Versand nach {country}"
@@ -2126,19 +2131,31 @@
       "claim": "Unser Florist dort bindet den Strauß von Hand und übergibt ihn persönlich.",
       "name": "Von Hand gebunden am Wohnort der beschenkten Person"
     },
+    "payment": {
+      "name": "Sichere Zahlung"
+    },
+    "photo": {
+      "short": "Foto an der Tür"
+    },
     "price": {
       "claim": "Was Sie sehen, ist das, was wir berechnen, in Ihrer eigenen Währung.",
       "name": "The price includes delivery and VAT"
     },
     "promise": {
       "line": "Nicht frisch angekommen? Schicken Sie uns innerhalb von 72 Stunden ein Foto, und wir ersetzen die Blumen oder erstatten Ihnen den vollen Betrag."
-    },
-    "photo": {
-      "short": "Foto an der Tür"
-    },
-    "payment": {
-      "name": "Sichere Zahlung"
     }
+  },
+  "waitlist": {
+    "confirmed": "Vielen Dank. Wir schreiben Ihnen einmal, sobald wir nach {country} liefern.",
+    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
+    "done": "Vielen Dank. Bitte bestätigen Sie über den Link, den wir Ihnen gerade gemailt haben.",
+    "error": {
+      "consent": "Bitte setzen Sie das Häkchen, damit wir Ihnen schreiben dürfen.",
+      "email": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
+      "retry": "Das hat nicht geklappt. Bitte versuchen Sie es in einer Minute noch einmal."
+    },
+    "stopped": "Erledigt. Wir schreiben Ihnen nicht mehr wegen {country}.",
+    "submit": "Benachrichtigen"
   },
   "whatsapp": {
     "florist": {
@@ -2151,22 +2168,5 @@
         "body": "Dieser Auftrag ist nicht mehr Ihrer. Bitte fertigen Sie ihn nicht."
       }
     }
-  },
-  "destination": {
-    "notLive": {
-      "line": "Nach {country} liefern wir noch nicht."
-    }
-  },
-  "waitlist": {
-    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
-    "submit": "Benachrichtigen",
-    "done": "Vielen Dank. Bitte bestätigen Sie über den Link, den wir Ihnen gerade gemailt haben.",
-    "error": {
-      "consent": "Bitte setzen Sie das Häkchen, damit wir Ihnen schreiben dürfen.",
-      "email": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
-      "retry": "Das hat nicht geklappt. Bitte versuchen Sie es in einer Minute noch einmal."
-    },
-    "confirmed": "Vielen Dank. Wir schreiben Ihnen einmal, sobald wir nach {country} liefern.",
-    "stopped": "Erledigt. Wir schreiben Ihnen nicht mehr wegen {country}."
   }
 }
