@@ -1285,7 +1285,8 @@
       "privacy": "Datenschutz",
       "terms": "AGB",
       "trackOrder": "Bestellung verfolgen",
-      "withdrawal": "Widerruf und Erstattung"
+      "withdrawal": "Widerruf und Erstattung",
+      "forBusiness": "Für Firmen"
     },
     "payment": {
       "heading": "Zahlung",
@@ -2183,6 +2184,45 @@
       "stop": {
         "body": "Dieser Auftrag ist nicht mehr Ihrer. Bitte fertigen Sie ihn nicht."
       }
+    }
+  },
+  "business": {
+    "form": {
+      "heading": "Sagen Sie uns, was Sie brauchen",
+      "company": "Ihre Firma",
+      "gifts": "Ihre Geschenke",
+      "companyName": "Name der Firma",
+      "contactName": "Ihr Name",
+      "email": "Geschäftliche E-Mail",
+      "phone": "Ihre Telefonnummer",
+      "companyCountry": "Wo ist Ihre Firma?",
+      "chooseCountry": "Land wählen",
+      "destinations": "Wohin gehen die Geschenke?",
+      "other": "Anderswohin",
+      "volumeBand": "Wie viele Geschenke im Jahr?",
+      "volumeOption": "{band, select, small {1 bis 10} medium {11 bis 50} large {51 bis 200} other {Mehr als 200}}",
+      "needs": "Wofür sind sie?",
+      "needOption": "{need, select, employees {Mitarbeitende} clients {Kunden} team_occasions {Anlässe im Team} condolences {Beileid} other {Veranstaltungen}}",
+      "firstDate": "Erstes Datum, an dem Sie Blumen brauchen",
+      "message": "Sollten wir noch etwas wissen?",
+      "optional": "freiwillig",
+      "honeypot": "Dieses Feld leer lassen",
+      "submit": "Anfrage senden",
+      "errorSummary": "Bitte prüfen Sie diese Antworten",
+      "error": "{code, select, required {Bitte füllen Sie dieses Feld aus.} tooLong {Bitte kürzen Sie den Text.} email {Bitte geben Sie eine E-Mail-Adresse ein, zum Beispiel name@firma.de.} phone {Bitte geben Sie eine Telefonnummer mit Ziffern, Leerzeichen und Pluszeichen ein, zum Beispiel +44 20 7946 0000.} choose {Bitte wählen Sie mindestens eine Option.} other {Bitte wählen Sie heute oder ein späteres Datum.}}",
+      "summaryItem": "{field}: {error}"
+    },
+    "notice": {
+      "lead": "Wir nutzen diese Angaben nur, um Ihnen zu antworten und, wenn Sie bestellen, Ihre Bestellungen einzurichten. Wir bewahren sie 12 Monate nach Ihrer letzten Nachricht auf.",
+      "privacyLink": "Wie wir Ihre personenbezogenen Daten nutzen",
+      "details": "Rechtsgrundlage: Schritte vor einem Vertrag auf Ihre Anfrage (DSGVO Art. 6 Abs. 1 lit. b). Empfänger: die Dienstleister für unsere E-Mails und unser Hosting. Sie können jederzeit Auskunft, Berichtigung oder Löschung verlangen, indem Sie uns unter {phone} anrufen oder schreiben."
+    },
+    "limited": "Von dieser Seite wurden gerade zu viele Anfragen gesendet. Bitte rufen Sie uns an oder schreiben Sie uns.",
+    "failed": "Wir konnten Ihre Anfrage gerade nicht senden. Bitte rufen Sie uns an oder schreiben Sie uns.",
+    "sent": {
+      "h1": "Danke, Ihre Anfrage ist bei uns",
+      "body": "Wir melden uns per E-Mail oder Telefon bei Ihnen.",
+      "shop": "Zurück zum Shop"
     }
   }
 }

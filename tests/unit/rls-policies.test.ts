@@ -636,6 +636,35 @@ describe("migration 0024 — the blog (spec 044 §5.1 item 7, AC-2; TASK-321)", 
   });
 });
 
+describe("migration 0055: business enquiry (spec 048 §5.1, AC-17; TASK-479)", () => {
+  const up0055 = readMigration("0054_business_enquiry.sql");
+  const down0055 = readMigration("0054_business_enquiry.down.sql");
+
+  it("business_enquiry: staff, plus one public insert-only policy pinning a new or link-rule spam row", () => {
+    expect(anyPolicyNamesOf("business_enquiry").sort()).toEqual([
+      "business_enquiry_public_insert",
+      "business_enquiry_staff",
+    ]);
+    expect(
+      INSERT_POLICIES.filter((p) => p.table === "business_enquiry"),
+    ).toEqual([
+      {
+        name: "business_enquiry_public_insert",
+        table: "business_enquiry",
+        command: "INSERT",
+        using: "",
+        check:
+          "app_current_role() = 'public' AND (status = 'new' OR (status = 'spam' AND status_reason = 'links'))",
+      },
+    ]);
+    expect(up0055).toContain(
+      "WHEN 'business_enquiry' THEN\n      ARRAY['company_name', 'contact_name', 'email', 'phone', 'message', 'status_reason']",
+    );
+    expect(down0055).toContain("DROP TABLE IF EXISTS public.business_enquiry;");
+    expect(down0055).not.toContain("'business_enquiry' THEN");
+  });
+});
+
 describe("migration 0022 — florists v0 (spec 011 §5.1, AC-14; TASK-211)", () => {
   const up0022 = readMigration("0022_florists_v0.sql");
   const down0022 = readMigration("0022_florists_v0.down.sql");
@@ -643,6 +672,7 @@ describe("migration 0022 — florists v0 (spec 011 §5.1, AC-14; TASK-211)", () 
   it("partner_application: staff, plus one public insert-only policy whose check pins status, partner and decision", () => {
     expect(Object.keys(PUBLIC_INSERT_ONLY_TABLES)).toEqual([
       "partner_application",
+      "business_enquiry",
     ]);
     expect(anyPolicyNamesOf("partner_application").sort()).toEqual([
       "partner_application_public_insert",

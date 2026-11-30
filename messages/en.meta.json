@@ -10085,5 +10085,229 @@
     "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-322.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 044 Appendix A, founder 2026-10-21 \"blog ok\" (TASK-322); the founder did not read this text",
     "reviewedAt": "2026-11-30T22:38:35Z",
     "sourceHash": "8c6bc099534a0251b576f6b88bd2db124ae9497c64bd9242e92a6aec23e6a73a"
+  },
+  "footer.link.forBusiness": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "b00fbca023732ab07be22fbc95f389e2b9e1747c498ee8cc1ae3a47a427f1d4e"
+  },
+  "business.form.heading": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "f5cc8539048216900f7cd01b1f413ba739c72a8b7db941ad8fc3c0a522707f1e"
+  },
+  "business.form.company": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "39e3782f7462c8839b42038405b60b65f9acc04b6e6ead9df25039ed16841d3e"
+  },
+  "business.form.gifts": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "84eeae4d8a75007df1afffb0b568fe9ea53c84123bc9940824a0f6d1767af1d8"
+  },
+  "business.form.companyName": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "6dfada13d2f4b97e46847aaec3e20204e45a7718158c4e8c28a2e05f68d6ef23"
+  },
+  "business.form.contactName": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "2c6b2e253c01fb2ed7209c15766745ccee92a35ac8209f544789bdf9500e0944"
+  },
+  "business.form.email": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "932f815786ae75abf32f85c2e222638a12b9348b9d6e2daef63c848266ceb6c9"
+  },
+  "business.form.phone": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "807163670bbc384df37a2de03c8850b5e9632b6c3344e72699877edf63144bb6"
+  },
+  "business.form.companyCountry": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "4d8469a8c0322db581e2c82fc6698d2868307a44c9a85b81e6acc413be28a9a5"
+  },
+  "business.form.chooseCountry": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "19323e2d92e71dc6c99394bc714a9912d38af964218be630e3bac64f0ca99e3d"
+  },
+  "business.form.destinations": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "e247bde7ab62465437133626d1420fa690e144ff5a6c6db5f1db0dbf84f6df3e"
+  },
+  "business.form.other": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "6fc42e1efc9f1ba8e35e7a3364bf7bee2581abc2633434bc1e4683e26efb494f"
+  },
+  "business.form.volumeBand": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "a3ea49d156b2b1776b9e4b4527af08d4a778d0aaf38f1b529048766329639c75"
+  },
+  "business.form.volumeOption": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "1856618c740ac2cca5c18abe479059a614a916d8c046695118c148a916b8359a"
+  },
+  "business.form.needs": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "59cf992038d3d599b310160e3ee25a08df8c393bb42edd6447bea137868c4571"
+  },
+  "business.form.needOption": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "b07f9e62856ae0df8662f6b61efbe01e4982fa737ed3333bf1f58fa4a3d961b7"
+  },
+  "business.form.firstDate": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "c61bbc43e53e129fdcbf2f62f6028fa2443c19663bfbd03f95d492cae321838c"
+  },
+  "business.form.message": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "d1bb371ff482b3dd4b9f6523cc2711b80eed7bc3ccb32346fcdbf4231b0baeee"
+  },
+  "business.form.optional": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "ec91fdd9256cb75ae611249b50cb7eb16533f0fa91b86239ec1d439a1ea033b8"
+  },
+  "business.form.honeypot": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "d076cfad7715f92e82773c1e757d147b5bfbdc28e70c77a9ec6a41a0c9aa2532"
+  },
+  "business.form.submit": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "5e0e9cf992208dd89ce50d9486c3ae13e95da40b0dca4d873b4ee4b05f610f11"
+  },
+  "business.form.errorSummary": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "b7e838d5115f6f624625356388e36c5af5527043df3a4a78779903a3eb1bdce1"
+  },
+  "business.form.error": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "4ffd39d9070aa840f530adf1eef57263b34126e3740362d9d4075b53a59985d1"
+  },
+  "business.form.summaryItem": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "36a5e0d9958c360744d6e205cd2a4171836e11ad3cd78ad108144defd092e1ec"
+  },
+  "business.notice.lead": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "b29d2f050ce26a1a1f7808bc909bff52a90312539a17a27520d7b8cb16f7bcab"
+  },
+  "business.notice.privacyLink": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "7b73c89536c76dd2793bf9b726a881b539a86166f56fb78d524af93130a72d35"
+  },
+  "business.notice.details": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "db0069442016749cb915da715b785886cf10c43732fa153124c86f6f83e9c178"
+  },
+  "business.limited": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "67ee23bab89f31c8cef1e3bd123faac7d69be67756a0bfec410295459cbd2c48"
+  },
+  "business.failed": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "76f90b728f029a34f159e97039f6b855a4bc982a3cec4fd0356ba6aaa11d82ee"
+  },
+  "business.sent.h1": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "a2219ed4f4190e3336814f2cc1828563bc5cd152081f0453e90857ce084387a6"
+  },
+  "business.sent.body": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "95accb27eb1a46c04a8794c77df52f7ab59c0a71823ee53e5d0b964a0336b79b"
+  },
+  "business.sent.shop": {
+    "source": "human",
+    "reviewed": true,
+    "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-479.py under the founder's blanket approval of 2026-10-31, after reading the exact text it printed; spec 048 (TASK-479, TASK-480); the founder did not read this text",
+    "reviewedAt": "2026-11-30T23:13:42Z",
+    "sourceHash": "ac4b19e16dba9140a5c26a70ac917f8b54e107159253bafdc308f80f888b49d7"
   }
 }

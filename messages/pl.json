@@ -1285,7 +1285,8 @@
       "privacy": "Prywatność",
       "terms": "Regulamin",
       "trackOrder": "Śledź zamówienie",
-      "withdrawal": "Odstąpienie i zwroty"
+      "withdrawal": "Odstąpienie i zwroty",
+      "forBusiness": "Dla firm"
     },
     "payment": {
       "heading": "Płatność",
@@ -2183,6 +2184,45 @@
       "stop": {
         "body": "To zamówienie nie jest już Twoje. Prosimy go nie przygotowywać."
       }
+    }
+  },
+  "business": {
+    "form": {
+      "heading": "Napisz, czego potrzebujesz",
+      "company": "Twoja firma",
+      "gifts": "Twoje prezenty",
+      "companyName": "Nazwa firmy",
+      "contactName": "Imię i nazwisko",
+      "email": "Służbowy e-mail",
+      "phone": "Twój telefon",
+      "companyCountry": "Gdzie jest Twoja firma?",
+      "chooseCountry": "Wybierz kraj",
+      "destinations": "Dokąd trafią prezenty?",
+      "other": "Gdzie indziej",
+      "volumeBand": "Ile prezentów rocznie?",
+      "volumeOption": "{band, select, small {od 1 do 10} medium {od 11 do 50} large {od 51 do 200} other {Ponad 200}}",
+      "needs": "Dla kogo są?",
+      "needOption": "{need, select, employees {Pracownicy} clients {Klienci} team_occasions {Okazje w zespole} condolences {Kondolencje} other {Wydarzenia}}",
+      "firstDate": "Pierwsza data, na którą potrzebujesz kwiatów",
+      "message": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
+      "optional": "opcjonalnie",
+      "honeypot": "Zostaw to pole puste",
+      "submit": "Wyślij zapytanie",
+      "errorSummary": "Sprawdź te odpowiedzi",
+      "error": "{code, select, required {Uzupełnij to pole.} tooLong {Skróć ten tekst.} email {Podaj adres e-mail, na przykład imie@firma.pl.} phone {Podaj numer telefonu z cyframi, spacjami i znakiem plus, na przykład +44 20 7946 0000.} choose {Wybierz co najmniej jedną opcję.} other {Wybierz dzisiejszą lub późniejszą datę.}}",
+      "summaryItem": "{field}: {error}"
+    },
+    "notice": {
+      "lead": "Używamy tych danych tylko po to, by Ci odpowiedzieć i, jeśli zamówisz, przygotować Twoje zamówienia. Przechowujemy je przez 12 miesięcy od ostatniego kontaktu.",
+      "privacyLink": "Jak wykorzystujemy Twoje dane osobowe",
+      "details": "Podstawa prawna: działania przed zawarciem umowy na Twoje żądanie (RODO art. 6 ust. 1 lit. b). Odbiorcy: firmy obsługujące naszą pocztę e-mail i hosting. W każdej chwili możesz poprosić o wgląd, poprawienie lub usunięcie danych, dzwoniąc lub pisząc do nas pod numer {phone}."
+    },
+    "limited": "Z tej strony wysłano przed chwilą zbyt wiele zapytań. Zadzwoń lub napisz do nas.",
+    "failed": "Nie udało się teraz wysłać zapytania. Zadzwoń lub napisz do nas.",
+    "sent": {
+      "h1": "Dziękujemy, mamy Twoje zapytanie",
+      "body": "Skontaktujemy się z Tobą e-mailem lub telefonicznie.",
+      "shop": "Wróć do sklepu"
     }
   }
 }

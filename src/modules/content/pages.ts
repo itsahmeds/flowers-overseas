@@ -651,13 +651,16 @@ export function infoPageView(
           ]),
       // The florists' landing names itself "For florists" in its trail, as the header link does
       // and the artboard draws it; every other page's current crumb is its own heading.
+      // The business page names itself "For business" too, as its footer link does (spec 048).
       pageId === "for-florists"
         ? { labelKey: "nav.forFlorists", current: true }
-        : {
-            labelKey: "breadcrumb.entity",
-            labelValue: withoutEmphasis(content.h1),
-            current: true,
-          },
+        : pageId === "business"
+          ? { labelKey: "footer.link.forBusiness", current: true }
+          : {
+              labelKey: "breadcrumb.entity",
+              labelValue: withoutEmphasis(content.h1),
+              current: true,
+            },
     ],
     honestyAllow: content.honestyAllow,
     florists: content.florists,

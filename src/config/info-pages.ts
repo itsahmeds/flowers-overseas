@@ -40,6 +40,9 @@ export const INFO_PAGE_IDS = [
   // Spec 022a §2 "Display", §8 "Consumer information" (TASK-373): the review policy, a legal
   // document that exists once `reviews.invite` is on or a review is published.
   "review-policy",
+  // Spec 048 §2 (TASK-480): the business page and its sent page.
+  "business",
+  "business-sent",
 ] as const;
 
 export const InfoPageIdSchema = z.enum(INFO_PAGE_IDS);
@@ -48,9 +51,16 @@ export type InfoPageId = z.infer<typeof InfoPageIdSchema>;
 /**
  * `florists` is spec 011's third family (§2, TASK-210): the trust family's frontmatter and gate
  * rules, florist-facing copy (so the buyer relay ban does not apply, `RELAY_EXEMPT`), and two
- * pages (the application and its sent page) that carry no prose file at all.
+ * pages (the application and its sent page) that carry no prose file at all. `business` is spec
+ * 048's (TASK-480): the trust family's honesty rules plus a 400-word floor in `en`, one page and
+ * its sent page.
  */
-export const infoPageFamilies = ["trust", "legal", "florists"] as const;
+export const infoPageFamilies = [
+  "trust",
+  "legal",
+  "florists",
+  "business",
+] as const;
 export type InfoPageFamily = (typeof infoPageFamilies)[number];
 
 /** The JSON-LD types a page may emit (spec 041 §6 "Schema"). Nothing else is ever emitted. */
@@ -84,6 +94,7 @@ const InfoPageEntrySchema = z
         "delivery",
         "imprint",
         "forFlorists",
+        "business",
       ])
       .optional(),
     /**
@@ -321,6 +332,25 @@ const infoPages: readonly z.input<typeof InfoPageEntrySchema>[] = [
     family: "legal",
     leafSlugs: leaves("reviews", "bewertungsrichtlinie", "zasady-opinii"),
     siteLinkId: "review-policy",
+    schemaTypes: ["BreadcrumbList"],
+    requiresRegistration: false,
+  },
+  // Spec 048 §2 "The page" (TASK-480): `/{locale}/corporate-flowers`, and its sent page, a
+  // `noindex` leaf the form's 303 lands on, never linked.
+  {
+    id: "business",
+    family: "business",
+    segmentKey: "business",
+    siteLinkId: "for-business",
+    schemaTypes: ["BreadcrumbList", "WebPage", "FAQPage"],
+    requiresRegistration: false,
+  },
+  {
+    id: "business-sent",
+    family: "business",
+    parent: "business",
+    leafSlugs: leaves("sent", "gesendet", "wyslano"),
+    prose: false,
     schemaTypes: ["BreadcrumbList"],
     requiresRegistration: false,
   },

@@ -156,6 +156,7 @@ const FAKE_FIFTH: LocaleConfig = {
     imprint: "imprint",
     search: "search",
     reviews: "reviews",
+    business: "corporate-flowers",
   },
 };
 

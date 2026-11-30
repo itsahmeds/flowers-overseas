@@ -471,6 +471,17 @@ const siteLinks = [
     surfaces: ["footer"],
   },
   {
+    // Spec 048 §6 "Internal links", §13 Q8 (TASK-480): the business page, in the footer only.
+    // Where its content file is missing, `missingInfoPageLinkIds()` hands the id to the chrome
+    // and the entry is not drawn.
+    id: "for-business",
+    labelKey: "footer.link.forBusiness",
+    target: { kind: "infoPage", page: "business" },
+    published: true,
+    owningSpec: "048",
+    surfaces: ["footer"],
+  },
+  {
     id: "help-and-contact",
     labelKey: "footer.link.helpAndContact",
     target: { kind: "infoPage", page: "help" },
@@ -879,6 +890,7 @@ const siteLinkGroups = [
     linkIds: [
       "how-it-works",
       "for-florists",
+      "for-business",
       "help-and-contact",
       "reviews",
       "imprint",

@@ -26,6 +26,8 @@
  * | `florist-faq-count` | the florists' landing has questions outside 8–10 (spec 011 §2) |
  * | `florist-landing-blocks` | the florists' landing's sections are not §2's blocks in §2's order (spec 011 AC-2) |
  * | `walkthrough-words` | the walkthrough carries under 350 words of prose beyond its screens (spec 011 §6, AC-7) |
+ * | `business-faq-count` | the business page has questions outside 6 to 10 (spec 048 §2, AC-7) |
+ * | `business-words` | the business page's `en` file carries under 400 words of prose (spec 048 §6, AC-7) |
  *
  * Spec 011's florists family (TASK-210) keeps every rule above but `relay-language`: its pages
  * address florists, whose own work is accepting and declining orders, and its routes are listed in
@@ -92,6 +94,8 @@ export const PAGES_CHECK_RULES = [
   "florist-faq-count",
   "florist-landing-blocks",
   "walkthrough-words",
+  "business-faq-count",
+  "business-words",
 ] as const;
 export type PagesCheckRule = (typeof PAGES_CHECK_RULES)[number];
 
@@ -101,6 +105,36 @@ export const FLORIST_FAQ_MAX = 10;
 
 /** Spec 011 §6 "Thin-content risk": the walkthrough's prose beyond its screens. */
 export const WALKTHROUGH_MIN_WORDS = 350;
+
+/** Spec 048 §2: the business page's visible questions. */
+export const BUSINESS_FAQ_MIN = 6;
+export const BUSINESS_FAQ_MAX = 10;
+
+/** Spec 048 §6 "Thin-content risk": the business page's prose in `en`. */
+export const BUSINESS_MIN_WORDS = 400;
+
+/** The words of a page's prose: the intro, every section's body and items, and the FAQ. */
+function proseWords(content: {
+  readonly intro?: string | undefined;
+  readonly sections: readonly {
+    readonly body?: string | undefined;
+    readonly items?:
+      readonly { readonly title: string; readonly text: string }[] | undefined;
+  }[];
+  readonly faq?:
+    readonly { readonly q: string; readonly a: string }[] | undefined;
+}): number {
+  return wordCount(
+    [
+      content.intro ?? "",
+      ...content.sections.flatMap((section) => [
+        section.body ?? "",
+        ...(section.items ?? []).map((item) => `${item.title} ${item.text}`),
+      ]),
+      ...(content.faq ?? []).map((item) => `${item.q} ${item.a}`),
+    ].join(" "),
+  );
+}
 
 /**
  * The landing's sections, in §2's order (AC-2): what we do, what you do, what you receive (the
@@ -269,6 +303,24 @@ function checkFile(file: ParsedInfoFile, path: string): PagesCheckProblem[] {
         "sections",
         "walkthrough-words",
         `the walkthrough carries ${String(words)} words of prose beyond its screens; spec 011 §6 asks for at least ${String(WALKTHROUGH_MIN_WORDS)}, or the page is thin`,
+      );
+    }
+  }
+  if (file.kind === "trust" && file.pageId === "business") {
+    const count = file.content.faq?.length ?? 0;
+    if (count < BUSINESS_FAQ_MIN || count > BUSINESS_FAQ_MAX) {
+      push(
+        "faq",
+        "business-faq-count",
+        `the business page has ${String(count)} questions; spec 048 §2 asks for ${String(BUSINESS_FAQ_MIN)} to ${String(BUSINESS_FAQ_MAX)}`,
+      );
+    }
+    const words = proseWords(file.content);
+    if (file.locale === "en" && words < BUSINESS_MIN_WORDS) {
+      push(
+        "sections",
+        "business-words",
+        `the business page carries ${String(words)} words of prose; spec 048 §6 asks for at least ${String(BUSINESS_MIN_WORDS)} in \`en\`, or the page is thin`,
       );
     }
   }
