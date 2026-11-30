@@ -237,9 +237,13 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
     // TASK-418's three for the four steps (`checkout.step.details`, `checkout.progress.details`,
     // `checkout.action.toYourCard`), plus TASK-447's 18 `checkout.discount.*` (spec 047 §7),
     // plus spec 034's 11 basket reminder keys (TASK-449, 179 on main when TASK-493 started), plus
-    // TASK-493's three `checkout.risk.*` (spec 021 §7).
-    expect(checkoutKeys).toHaveLength(182);
-    const metaKeys = Object.keys(enMeta).filter((key) => KEY.test(key));
+    // TASK-493's three `checkout.risk.*` (spec 021 §7), plus TASK-373's one-segment
+    // `checkout.reviewNotice` (spec 022a, the review email notice), which `KEY`'s two-segment
+    // shape does not match, so the meta keys are picked by namespace, as `checkoutKeys` is.
+    expect(checkoutKeys).toHaveLength(183);
+    const metaKeys = Object.keys(enMeta).filter((key) =>
+      /^(?:checkout|confirmation)\./u.test(key),
+    );
     expect(metaKeys.toSorted()).toEqual(checkoutKeys.toSorted());
     const reviewed = metaKeys.filter((key) => enMeta[key]?.reviewed === true);
     // TASK-226: two checkout keys of the founder's relay-copy batches are recorded by his own
@@ -398,14 +402,16 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
         enMeta[key]?.reviewedBy ?? "",
       ),
     );
-    // TASK-447's `checkout.discount.*`, TASK-449's basket reminder keys and TASK-493's
-    // `checkout.risk.*`, each recorded by the orchestrator with its own script (TASK-522).
+    // TASK-447's `checkout.discount.*`, TASK-449's basket reminder keys, TASK-493's
+    // `checkout.risk.*` and TASK-373's `checkout.reviewNotice`, each recorded by the orchestrator
+    // with its own script (TASK-522).
     const recordedLater = metaKeys.filter((key) =>
       [
         ["checkout.discount.", "447"],
         ["checkout.basketReminder.", "449"],
         ["checkout.basket.restored", "449"],
         ["checkout.risk.", "493"],
+        ["checkout.reviewNotice", "373"],
       ].some(
         ([prefix, task]) =>
           key.startsWith(prefix ?? "") &&

@@ -90,6 +90,9 @@ Reds that are real defects or spec conflicts, left red (not papered over):
 - 2026-11-11: fixed the cheap gates, then 33 unit files; pushed after each step (PR 546).
 - 2026-11-28: part 3 (PR 557, branch `task/TASK-522-main-reds-3`): rls-policies, ui-barrel,
   home-round2, the i18n client split, deferred-set; each pushed as its own commit.
+- 2026-12-01: part 4 (PR 577, branch `task/TASK-522-main-reds-4`): 9 unit and 7 integration reds
+  named by the orchestrator, then the reds TASK-479 (PR 573) added while the PR was open
+  (async `AdminFrame`, the business form's type imports, the 0054 snapshot); each pushed.
 
 ## Result
 
@@ -171,3 +174,46 @@ on main e97b51e74 (part 2's fixes). Also green: `client-server-graph`, `lint-fix
 Still owed (rulings, unchanged): ops-registry, order-integrity, url-pii, zod-boundaries,
 codebase-map size (46 236 B), motion-css, consent-sources. Local 5 s timeout only:
 `i18n-check-scope` (the `i18n:check` it runs exits 0).
+
+### Part 4 (PR 577)
+
+Typecheck 0, db:check 0, i18n:check 0, codebase:map --check 0 (regenerated), eslint and prettier on
+the touched files 0. The 9 unit files and the 12 admin page files green with `--maxWorkers=2`; the 7
+integration files green (129 tests) on a scratch Postgres 16 migrated to 0054. No build: no
+rendering code changed (the flags page gains two entries in its confirmation map).
+
+**Defects (code or records wrong, fixed):**
+
+1. `src/app/admin/(signed-in)/flags/page.tsx:213`: a high-risk key with no confirmation body renders
+   as a bare note with no switch, and TASK-481 registered `subscriptions.open` and
+   `subscriptions.materialise` as high-risk without one, so neither could be turned on in admin.
+   Both get on/off bodies (`messages/admin/en.json`, admin copy, `reviewed: false`;
+   `.claude/state/record-approval-522.py` in this worktree records the 4 texts under the
+   delegation, `--check` exits 0). `admin-flags` pins each key's own words, `delivery.capacity` too.
+2. `scripts/db-check.snapshot.json` lacked migrations 0053 (TASK-496) and 0054 (TASK-479): db:check's
+   connected half reported 44 drift lines. Regenerated from a scratch database migrated to 0054;
+   only those migrations' objects changed.
+
+**Stale (a later task changed the subject; the test now asserts the one current value):**
+
+| Red | Changed by | Fix |
+|---|---|---|
+| catalog-barrel surface, files | TASK-384, TASK-395, TASK-481 | 10 exports, `pricing/plan.ts` |
+| catalog-barrel client reach | TASK-479 (form state's `import type`) | walk skips type-only statements |
+| catalog-product-view-source | TASK-481 (plan price, plan dates), TASK-393 (card countdown) | callers listed |
+| catalog-indexability | TASK-453 (Merchant feed: two reads of the verdict) | exempted at exactly two reads |
+| seed-check | TASK-428's record run | 102 unreviewed `en` rows |
+| checkout-config | TASK-373 `checkout.reviewNotice` (one segment, recorded by 373's script) | 183; meta picked by namespace |
+| chrome-honesty | TASK-393 `delivery.countdown.tomorrow`, gated on a `live` window | gated set row |
+| catalogue-cms-records | TASK-396 coverage page shows the backup warning; TASK-370..373 RoPA rows 25..27 | coverage in the section set; rows 28, 29 |
+| product-script-budget | TASK-373 `reviewsRewriteRules()` in `beforeFiles` | pin |
+| 8 admin page files (79 tests) | TASK-479 made `AdminFrame` async | `tests/unit/support/render-server.ts` (prerender) |
+| payments-a7 events | spec 002 A11 (a), TASK-494 | 11 status-preserving events |
+| payments-lifecycle | TASK-341 `invoices` delivery on a live capture | its stand-in succeeds; routing still the one dead |
+| schema-catalog-pricing | 0050 (TASK-395) `product_core_rank_key` | pinned |
+| audit-trail | 0048 (TASK-443) `product_origin` | pinned |
+| schema-partners-customers | 0045 (TASK-352) customer keys; 0044 (TASK-294) supplier check | keys listed; fixture photo `source = photo` |
+| order-integrity T-12 | 0042 (TASK-491) key to `order_event` stops a plain TRUNCATE first | `TRUNCATE ... CASCADE` reaches the trigger |
+| discounts rollback | later migrations roll back first | refused step compared at 0037 |
+
+Not checked here: other unit files TASK-479 may have turned red outside this list.

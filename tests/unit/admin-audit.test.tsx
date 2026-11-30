@@ -13,7 +13,6 @@
  * The data layer is replaced (no database in the unit project); `tests/integration/audit-trail.
  * test.ts` proves the rows themselves.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AuditEntry, AuditFilter } from "../../src/modules/admin/audit.ts";
@@ -24,6 +23,7 @@ import {
   shortEntityId,
   zoneCity,
 } from "../../src/modules/admin/audit.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 const data = vi.hoisted(() => ({
   entries: [] as AuditEntry[],
@@ -124,7 +124,7 @@ function entries(): AuditEntry[] {
 async function render(params: Record<string, string> = {}): Promise<string> {
   const { default: AdminAuditPage } =
     await import("../../src/app/admin/(signed-in)/audit/page.tsx");
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await AdminAuditPage({ searchParams: Promise.resolve(params) }),
   );
 }

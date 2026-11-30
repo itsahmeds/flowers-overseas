@@ -11,7 +11,6 @@
  *  - `/admin/coverage` rendered: 403 without `catalogue.read`, the warnings and counts with it.
  *    The page's nav entry shows for exactly the roles that hold the permission.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -34,6 +33,7 @@ import {
   coreRangeVerdict,
   evaluatePreflight,
 } from "../../src/modules/geo/go-live.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
 
@@ -300,7 +300,7 @@ describe("/admin/coverage rendered", () => {
   });
 
   async function render(show?: string): Promise<string> {
-    return renderToStaticMarkup(
+    return renderServerMarkup(
       await CoveragePage({
         searchParams: Promise.resolve(show === undefined ? {} : { show }),
       }),

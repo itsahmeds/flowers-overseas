@@ -1417,10 +1417,12 @@ describe("§11: a locale or a country cannot look ready in CI while it is gated 
     // §14 A-founder-2026-10-15a), and each changed row ships `reviewed: false` until the
     // founder's own record run, which turns this back to ready (84 + 10 + 8 = 102 rows).
     // TASK-430 and TASK-318 took the em dash out of 3 more category and 5 more occasion
-    // descriptions (spec 004 §14 A-orchestrator-2026-11-01a, spec 008 AC-77): 110 rows.
+    // descriptions (spec 004 §14 A-orchestrator-2026-11-01a, spec 008 AC-77), and TASK-428's
+    // delegated record run (record-approval-428.py) recorded its changed rows: 102 rows again,
+    // 84 products, 10 categories and 8 occasions unreviewed.
     const en = byLocale.get("en");
     expect(en?.ready).toBe(false);
-    expect((en?.rows ?? 0) - (en?.reviewed ?? 0)).toBe(110);
+    expect((en?.rows ?? 0) - (en?.reviewed ?? 0)).toBe(102);
     for (const locale of launchLocales) {
       expect(byLocale.has(locale), locale).toBe(true);
     }

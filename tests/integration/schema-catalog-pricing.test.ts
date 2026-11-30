@@ -230,6 +230,8 @@ describe.skipIf(sql === undefined)(
           "country_price_pkey",
           "product_category_category_idx",
           "product_category_pkey",
+          // `0050_commerce_structure` (TASK-395): one product per core rank, where a rank is set.
+          "product_core_rank_key",
           "product_occasion_occasion_idx",
           "product_occasion_pkey",
           "product_pkey",

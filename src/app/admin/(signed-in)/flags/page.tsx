@@ -125,6 +125,15 @@ const CONFIRM_BODY = {
     on: "admin.flags.confirmBody.catalogue.placeholder_window.on",
     off: "admin.flags.confirmBody.catalogue.placeholder_window.off",
   },
+  // Spec 049 §12 (TASK-481): monthly flowers sold per destination, and deliveries turned into orders.
+  "subscriptions.open": {
+    on: "admin.flags.confirmBody.subscriptions.open.on",
+    off: "admin.flags.confirmBody.subscriptions.open.off",
+  },
+  "subscriptions.materialise": {
+    on: "admin.flags.confirmBody.subscriptions.materialise.on",
+    off: "admin.flags.confirmBody.subscriptions.materialise.off",
+  },
   // Spec 024 §12 (TASK-496): capacity per destination, flipped by the founder per country.
   "delivery.capacity": {
     on: "admin.flags.confirmBody.delivery.capacity.on",
