@@ -15,11 +15,12 @@
  */
 import { createHash } from "node:crypto";
 
+import { getCountries } from "libphonenumber-js/max";
+
 import { activeCountries } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
 import { corridorState, hubView } from "@/modules/geo";
 import { formatRegionName, loadMessages, sortBy } from "@/modules/i18n";
-import { residenceCountryCodes } from "@/modules/checkout";
 
 export interface DestinationLink {
   readonly iso2: string;
@@ -45,6 +46,16 @@ export function liveDestinationLinks(
         ]
       : [],
   );
+}
+
+/**
+ * Every country a company may be in: the regions the numbering-plan library knows, the list
+ * checkout's "country you live in" offers (spec 010 §2 step 2). Two-letter codes, sorted. Read here
+ * rather than through the checkout barrel, which would put checkout's own copy in the business
+ * page's import graph (spec 003 §14 A17 check 11).
+ */
+export function companyCountryCodes(): readonly string[] {
+  return [...getCountries()].filter((code) => /^[A-Z]{2}$/u.test(code)).sort();
 }
 
 export interface BusinessOption {
@@ -74,7 +85,7 @@ export function businessFormOptions(
     (option) => option.label,
   );
   const companyCountries = sortBy(
-    residenceCountryCodes().map((iso2) => ({
+    companyCountryCodes().map((iso2) => ({
       value: iso2,
       label: formatRegionName(iso2, code),
     })),

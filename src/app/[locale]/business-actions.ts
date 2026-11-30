@@ -27,12 +27,12 @@ import {
   businessEntries,
   businessFormOpen,
   businessNoticeVersion,
+  companyCountryCodes,
   dbBusinessEnquirySink,
   keptAnswers,
   refusedState,
   submitBusinessEnquiry,
 } from "@/modules/business";
-import { residenceCountryCodes } from "@/modules/checkout";
 import { infoPageExists, infoPagePath } from "@/modules/content";
 import { routableLocale } from "@/modules/i18n";
 
@@ -66,7 +66,7 @@ export async function submitBusinessEnquiryAction(
     locale,
     privacyNoticeVersion: businessNoticeVersion(locale),
     destinations: activeCountries().map((country) => country.iso2),
-    companyCountries: residenceCountryCodes(),
+    companyCountries: companyCountryCodes(),
     now: new Date(),
   });
   if (outcome.kind === "sent") redirect(infoPagePath("business-sent", locale));

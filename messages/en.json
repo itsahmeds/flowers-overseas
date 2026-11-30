@@ -1702,26 +1702,6 @@
         "why": "You receive this email because this address was entered on our waitlist.",
         "stop": "Unsubscribe"
       }
-    },
-    "businessEnquiryAlert": {
-      "subject": "New business enquiry: {company}",
-      "intro": "A company sent an enquiry from the business page.",
-      "open": "Open it in admin",
-      "none": "Not given",
-      "field": {
-        "company": "Company",
-        "contact": "Contact name",
-        "email": "Email",
-        "phone": "Phone",
-        "companyCountry": "Company country",
-        "destinations": "Gifts go to",
-        "volume": "Gifts a year",
-        "needs": "For",
-        "firstDate": "First date",
-        "message": "Message",
-        "locale": "Page language",
-        "notice": "Notice version"
-      }
     }
   },
   "tracking": {
@@ -2235,7 +2215,7 @@
     "notice": {
       "lead": "We use these details only to answer you and, if you order, to set up your orders. We keep them for 12 months after we last hear from you.",
       "privacyLink": "How we use your personal data",
-      "details": "Legal basis: steps you asked us to take before a contract (GDPR Art. 6(1)(b)). Who receives them: our email and hosting providers. You can ask to see, correct or delete them at any time by calling or messaging us on {phone}."
+      "details": "Legal basis: steps you asked for before a contract (GDPR Art. 6(1)(b)). Who receives them: our email and hosting providers. You can ask to see, correct or delete them at any time by calling or messaging us on {phone}."
     },
     "limited": "Too many enquiries were sent from this page just now. Please call or message us instead.",
     "failed": "We could not send your enquiry just now. Please call or message us instead.",

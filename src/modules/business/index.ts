@@ -77,5 +77,6 @@ export {
   type DestinationLink,
   businessFormOptions,
   businessNoticeVersion,
+  companyCountryCodes,
   liveDestinationLinks,
 } from "./view.ts";

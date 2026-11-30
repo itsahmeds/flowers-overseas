@@ -153,6 +153,11 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/countries/[iso2]/page.tsx": null,
       "src/app/admin/(signed-in)/countries/page.tsx": null,
       "src/app/admin/(signed-in)/basket-reminders/page.tsx": "finance.view",
+      // Spec 048 §2 "Admin" (TASK-479): the enquiries and one enquiry, admin only.
+      "src/app/admin/(signed-in)/business-enquiries/[id]/page.tsx":
+        "business.manage",
+      "src/app/admin/(signed-in)/business-enquiries/page.tsx":
+        "business.manage",
       "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx": null,
       "src/app/admin/(signed-in)/catalogue/products/new/page.tsx":
         "catalogue.edit",

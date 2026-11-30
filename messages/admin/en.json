@@ -3740,7 +3740,27 @@
         "reason": "Reason",
         "reasonHint": "Needed for lost and spam. Write no personal details."
       },
-      "result": "{result, select, moved {Status changed.} illegal {That status change is not allowed from here.} reason {Please give a reason.} notFound {This enquiry no longer exists.} other {That did not work. Try again.}}"
+      "result": "{result, select, moved {Status changed.} illegal {That status change is not allowed from here.} reason {Please give a reason.} notFound {This enquiry no longer exists.} other {That did not work. Try again.}}",
+      "alert": {
+        "subject": "New business enquiry: {company}",
+        "intro": "A company sent an enquiry from the business page.",
+        "open": "Open it in admin",
+        "none": "Not given",
+        "field": {
+          "company": "Company",
+          "contact": "Contact name",
+          "email": "Email",
+          "phone": "Phone",
+          "companyCountry": "Company country",
+          "destinations": "Gifts go to",
+          "volume": "Gifts a year",
+          "needs": "For",
+          "firstDate": "First date",
+          "message": "Message",
+          "locale": "Page language",
+          "notice": "Notice version"
+        }
+      }
     }
   },
   "emails": {

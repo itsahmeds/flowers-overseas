@@ -14828,5 +14828,85 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "c859acc70587d190069962d4e67d876cfea1e02f013477ee3670dd2cd0704eaf"
+  },
+  "admin.business.alert.subject": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "485f25908296d4d78ffb19329f04a8156404fa43eafac24617eb63bc1de291ec"
+  },
+  "admin.business.alert.intro": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3919bfbc22fd0a5327bec9042506aebcd2dd6cbd38d501ec0c2e54b2276ad04a"
+  },
+  "admin.business.alert.open": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f4b7eaa089dd771871c4145cdbfc87b566f66144493dea3a9b7673daf2b416bb"
+  },
+  "admin.business.alert.none": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "be71c56252603aec4aeb947381c4aa680fea7e0ef78108e687c4a55049322fed"
+  },
+  "admin.business.alert.field.company": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "de4743c879734dc38cb3e270ecefcae077c3c2e626f9298115d5a03c8613f89b"
+  },
+  "admin.business.alert.field.contact": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ddec0fc313b406145e0bf98b11c000b5fc6980084d57cf94bf00748950effbe6"
+  },
+  "admin.business.alert.field.email": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "969ccbd3cf6300ecd5c880459d81ae9027df7517563184a1b8b15282db230621"
+  },
+  "admin.business.alert.field.phone": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "63dceb8800b2dd4af9567a1f54f03b7c3dbdc27fac4799091ebfcc4928899ee5"
+  },
+  "admin.business.alert.field.companyCountry": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "802a1cf16d9b24f3a161d120bca13f3ed6a2d4dcf59d09186e322d3eafbf1a86"
+  },
+  "admin.business.alert.field.destinations": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a520e7d57a5b8b921694254f29b73bc7361fbaa34cc60981db8b00fd5224d80f"
+  },
+  "admin.business.alert.field.volume": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bfb13cca6baf33c6bc030561c44b0bd68a39b381315f57f4e7bfa47f38321a7d"
+  },
+  "admin.business.alert.field.needs": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ca15ebc05a3c5c1348753b209c4452c54022dbe565d9943b11c795e3af9eb0b0"
+  },
+  "admin.business.alert.field.firstDate": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9dbd4f040963f5d079de9108ae17c4fe2bcb9999d4e5391b9e9fcfa937599e48"
+  },
+  "admin.business.alert.field.message": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2f77668a9dfbf8d5848b9eeb4a7145ca94c6ed9236e4a773f6dcafa5132b2f91"
+  },
+  "admin.business.alert.field.locale": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3fe9e8930791c48471a944e8ee9e40a6448a573392023b29a7b2b6d80b792df4"
+  },
+  "admin.business.alert.field.notice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c120a7ee294c27bf0a7793b466761c021dadcc128e9f3004470c447a5c8d9bda"
   }
 }

@@ -12,15 +12,20 @@
  */
 import { createTranslator } from "next-intl";
 
+import catalogue from "../../../messages/admin/en.json" with { type: "json" };
+
 import { TRADING_NAME } from "@/config/company.data";
 import { type EnvSource, appEnvironment } from "@/lib/env.schema";
 import { businessEnquiriesNotifyEmail } from "@/lib/env.florists";
-import { formatRegionName, loadMessages } from "@/modules/i18n";
+import { formatRegionName } from "@/modules/i18n";
 import { type Mailer, getMailer } from "@/modules/notifications";
 
 import type { BusinessEnquiry, BusinessEnquiryAlert } from "./submit.ts";
 
+/** The founder's language. The alert's words are in the admin catalogue: only the founder reads them. */
 const ALERT_LOCALE = "en";
+
+const t = createTranslator({ locale: ALERT_LOCALE, messages: catalogue });
 
 function escapeHtml(value: string): string {
   return value
@@ -45,32 +50,35 @@ export function renderBusinessEnquiryAlert(
   enquiry: BusinessEnquiry,
   adminUrl: string,
 ): { subject: string; text: string; html: string } {
-  const t = createTranslator({
-    locale: ALERT_LOCALE,
-    messages: loadMessages(ALERT_LOCALE, ["emails"]),
-    namespace: "emails.businessEnquiryAlert",
-  });
-  const none = t("none");
+  const none = t("admin.business.alert.none");
   const rows: readonly (readonly [string, string])[] = [
-    [t("field.company"), enquiry.companyName],
-    [t("field.contact"), enquiry.contactName],
-    [t("field.email"), enquiry.email],
-    [t("field.phone"), enquiry.phone ?? none],
-    [t("field.companyCountry"), country(enquiry.companyCountry)],
-    [t("field.destinations"), enquiry.destinations.map(country).join(", ")],
-    [t("field.volume"), enquiry.volumeBand],
+    [t("admin.business.alert.field.company"), enquiry.companyName],
+    [t("admin.business.alert.field.contact"), enquiry.contactName],
+    [t("admin.business.alert.field.email"), enquiry.email],
+    [t("admin.business.alert.field.phone"), enquiry.phone ?? none],
     [
-      t("field.needs"),
+      t("admin.business.alert.field.companyCountry"),
+      country(enquiry.companyCountry),
+    ],
+    [
+      t("admin.business.alert.field.destinations"),
+      enquiry.destinations.map(country).join(", "),
+    ],
+    [t("admin.business.alert.field.volume"), enquiry.volumeBand],
+    [
+      t("admin.business.alert.field.needs"),
       enquiry.needs.length > 0 ? enquiry.needs.join(", ") : none,
     ],
-    [t("field.firstDate"), enquiry.firstDate ?? none],
-    [t("field.message"), enquiry.message ?? none],
-    [t("field.locale"), enquiry.locale],
-    [t("field.notice"), enquiry.privacyNoticeVersion],
+    [t("admin.business.alert.field.firstDate"), enquiry.firstDate ?? none],
+    [t("admin.business.alert.field.message"), enquiry.message ?? none],
+    [t("admin.business.alert.field.locale"), enquiry.locale],
+    [t("admin.business.alert.field.notice"), enquiry.privacyNoticeVersion],
   ];
-  const subject = t("subject", { company: enquiry.companyName });
-  const intro = t("intro");
-  const open = t("open");
+  const subject = t("admin.business.alert.subject", {
+    company: enquiry.companyName,
+  });
+  const intro = t("admin.business.alert.intro");
+  const open = t("admin.business.alert.open");
   const text = [
     TRADING_NAME,
     "",
