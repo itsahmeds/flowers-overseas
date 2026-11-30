@@ -65,6 +65,12 @@ function fieldErrorsOf(error: z.ZodError): SaveResult {
   return { ok: false, fieldErrors };
 }
 
+/** Whether the stored `updated_at` is the instant the form was opened at. */
+function sameInstant(stored: unknown, seen: string): boolean {
+  const parsed = z.coerce.date().safeParse(stored);
+  return parsed.success && parsed.data.getTime() === new Date(seen).getTime();
+}
+
 const STALE: SaveResult = {
   ok: false,
   fieldErrors: { updatedAt: "changed since you opened the page" },
@@ -80,16 +86,12 @@ export async function saveReferralSettings(
   if (!parsed.success) return fieldErrorsOf(parsed.error);
   const save = parsed.data;
   const [row] = await executor.execute(sql`
-    SELECT updated_at FROM referral_setting WHERE currency_code = ${save.currency} FOR UPDATE`);
+    SELECT date_trunc('milliseconds', updated_at) AS updated_at FROM referral_setting
+     WHERE currency_code = ${save.currency} FOR UPDATE`);
   if (row === undefined) {
     return { ok: false, fieldErrors: { currency: "no such currency" } };
   }
-  if (
-    new Date(String(row["updated_at"])).getTime() !==
-    new Date(save.updatedAt).getTime()
-  ) {
-    return STALE;
-  }
+  if (!sameInstant(row["updated_at"], save.updatedAt)) return STALE;
   await executor.execute(sql`
     UPDATE referral_setting
        SET reward_minor = ${save.rewardMinor}, min_order_minor = ${save.minOrderMinor},
@@ -112,7 +114,8 @@ export async function saveReferralProgramme(
   if (!parsed.success) return fieldErrorsOf(parsed.error);
   const save = parsed.data;
   const [row] = await executor.execute(sql`
-    SELECT updated_at FROM referral_programme WHERE id FOR UPDATE`);
+    SELECT date_trunc('milliseconds', updated_at) AS updated_at FROM referral_programme
+     WHERE id FOR UPDATE`);
   if (
     new Date(String(row?.["updated_at"])).getTime() !==
     new Date(save.updatedAt).getTime()

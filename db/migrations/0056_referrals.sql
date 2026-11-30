@@ -336,6 +336,9 @@ CREATE VIEW public.store_credit_balance WITH (security_invoker = true) AS
         FROM public.store_credit_movement GROUP BY grant_id
     ) m ON m.grant_id = g.id;
 
+REVOKE ALL ON public.store_credit_balance FROM app_web;
+GRANT SELECT ON public.store_credit_balance TO app_web;
+
 COMMENT ON VIEW public.store_credit_balance IS
   'Spec 050 §5.1: each grant''s remaining amount; available = Σ remaining of grants with expires_at > now() per (customer, mode, currency).';
 

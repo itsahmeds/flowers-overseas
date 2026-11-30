@@ -29,7 +29,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { REFERRALS_CONFIG } from "@/config/referrals";
-import { fingerprintHmacKey } from "@/lib/env";
+import { fingerprintHmacKey } from "@/lib/env.referrals";
 import { logger } from "@/lib/logger";
 import type {
   OrderEventType,

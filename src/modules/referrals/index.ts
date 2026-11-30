@@ -10,6 +10,7 @@ export {
   type CreditLot,
   expireCredit,
   grantCredit,
+  redeemCredit,
   releasePurchaseCredit,
   restoreOrderCredit,
   revokeRemaining,
