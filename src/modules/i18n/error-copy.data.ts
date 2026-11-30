@@ -94,18 +94,18 @@ export const ERROR_COPY: Readonly<Record<string, ErrorCopy>> = {
     home: "Home",
   },
   de: {
-    title: "Something went wrong. Flowers Overseas",
-    heading: "Something went wrong",
-    body: "The page could not be loaded. Nothing you were doing was lost. We apologize for the interruption.",
-    retry: "Try again",
-    home: "Home",
+    title: "Etwas ist schiefgelaufen. Flowers Overseas",
+    heading: "Etwas ist schiefgelaufen",
+    body: "Die Seite konnte nicht geladen werden. Nichts von dem, was Sie gerade getan haben, ist verloren. Bitte entschuldigen Sie die Unterbrechung.",
+    retry: "Erneut versuchen",
+    home: "Startseite",
   },
   pl: {
-    title: "Something went wrong. Flowers Overseas",
-    heading: "Something went wrong",
-    body: "The page could not be loaded. Nothing you were doing was lost. We apologize for the interruption.",
-    retry: "Try again",
-    home: "Home",
+    title: "Coś poszło nie tak. Flowers Overseas",
+    heading: "Coś poszło nie tak",
+    body: "Nie udało się wczytać strony. Nic z tego, co robisz, nie przepadło. Przepraszamy za przerwę.",
+    retry: "Spróbuj ponownie",
+    home: "Strona główna",
   },
 };
 
