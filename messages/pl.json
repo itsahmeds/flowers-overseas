@@ -1286,7 +1286,7 @@
       "terms": "Regulamin",
       "trackOrder": "Śledź zamówienie",
       "withdrawal": "Odstąpienie i zwroty",
-      "forBusiness": "For business"
+      "forBusiness": "Dla firm"
     },
     "payment": {
       "heading": "Płatność",
@@ -2188,41 +2188,41 @@
   },
   "business": {
     "form": {
-      "heading": "Tell us what you need",
-      "company": "Your company",
-      "gifts": "Your gifts",
-      "companyName": "Company name",
-      "contactName": "Your name",
-      "email": "Work email",
-      "phone": "Your phone",
-      "companyCountry": "Where is your company?",
-      "chooseCountry": "Choose a country",
-      "destinations": "Where do the gifts go?",
-      "other": "Somewhere else",
-      "volumeBand": "How many gifts a year?",
-      "volumeOption": "{band, select, small {1 to 10} medium {11 to 50} large {51 to 200} other {More than 200}}",
-      "needs": "What are they for?",
-      "needOption": "{need, select, employees {Employees} clients {Clients} team_occasions {Team occasions} condolences {Condolences} other {Events}}",
-      "firstDate": "First date you need flowers",
-      "message": "Anything else we should know?",
-      "optional": "optional",
-      "honeypot": "Leave this empty",
-      "submit": "Send enquiry",
-      "errorSummary": "Please check these answers",
-      "error": "{code, select, required {Please fill this in.} tooLong {Please make this shorter.} email {Please enter an email address, like name@company.com.} phone {Please enter a phone number using digits, spaces and a plus sign, like +44 20 7946 0000.} choose {Please choose at least one option.} other {Please choose today or a later date.}}",
+      "heading": "Napisz, czego potrzebujesz",
+      "company": "Twoja firma",
+      "gifts": "Twoje prezenty",
+      "companyName": "Nazwa firmy",
+      "contactName": "Imię i nazwisko",
+      "email": "Służbowy e-mail",
+      "phone": "Twój telefon",
+      "companyCountry": "Gdzie jest Twoja firma?",
+      "chooseCountry": "Wybierz kraj",
+      "destinations": "Dokąd trafią prezenty?",
+      "other": "Gdzie indziej",
+      "volumeBand": "Ile prezentów rocznie?",
+      "volumeOption": "{band, select, small {od 1 do 10} medium {od 11 do 50} large {od 51 do 200} other {Ponad 200}}",
+      "needs": "Dla kogo są?",
+      "needOption": "{need, select, employees {Pracownicy} clients {Klienci} team_occasions {Okazje w zespole} condolences {Kondolencje} other {Wydarzenia}}",
+      "firstDate": "Pierwsza data, na którą potrzebujesz kwiatów",
+      "message": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
+      "optional": "opcjonalnie",
+      "honeypot": "Zostaw to pole puste",
+      "submit": "Wyślij zapytanie",
+      "errorSummary": "Sprawdź te odpowiedzi",
+      "error": "{code, select, required {Uzupełnij to pole.} tooLong {Skróć ten tekst.} email {Podaj adres e-mail, na przykład imie@firma.pl.} phone {Podaj numer telefonu z cyframi, spacjami i znakiem plus, na przykład +44 20 7946 0000.} choose {Wybierz co najmniej jedną opcję.} other {Wybierz dzisiejszą lub późniejszą datę.}}",
       "summaryItem": "{field}: {error}"
     },
     "notice": {
-      "lead": "We use these details only to answer you and, if you order, to set up your orders. We keep them for 12 months after we last hear from you.",
-      "privacyLink": "How we use your personal data",
-      "details": "Legal basis: steps you asked for before a contract (GDPR Art. 6(1)(b)). Who receives them: our email and hosting providers. You can ask to see, correct or delete them at any time by calling or messaging us on {phone}."
+      "lead": "Używamy tych danych tylko po to, by Ci odpowiedzieć i, jeśli zamówisz, przygotować Twoje zamówienia. Przechowujemy je przez 12 miesięcy od ostatniego kontaktu.",
+      "privacyLink": "Jak wykorzystujemy Twoje dane osobowe",
+      "details": "Podstawa prawna: działania przed zawarciem umowy na Twoje żądanie (RODO art. 6 ust. 1 lit. b). Odbiorcy: firmy obsługujące naszą pocztę e-mail i hosting. W każdej chwili możesz poprosić o wgląd, poprawienie lub usunięcie danych, dzwoniąc lub pisząc do nas pod numer {phone}."
     },
-    "limited": "Too many enquiries were sent from this page just now. Please call or message us instead.",
-    "failed": "We could not send your enquiry just now. Please call or message us instead.",
+    "limited": "Z tej strony wysłano przed chwilą zbyt wiele zapytań. Zadzwoń lub napisz do nas.",
+    "failed": "Nie udało się teraz wysłać zapytania. Zadzwoń lub napisz do nas.",
     "sent": {
-      "h1": "Thank you, we have your enquiry",
-      "body": "We will contact you by email or phone.",
-      "shop": "Back to the shop"
+      "h1": "Dziękujemy, mamy Twoje zapytanie",
+      "body": "Skontaktujemy się z Tobą e-mailem lub telefonicznie.",
+      "shop": "Wróć do sklepu"
     }
   }
 }

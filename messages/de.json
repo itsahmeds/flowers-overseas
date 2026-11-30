@@ -1286,7 +1286,7 @@
       "terms": "AGB",
       "trackOrder": "Bestellung verfolgen",
       "withdrawal": "Widerruf und Erstattung",
-      "forBusiness": "For business"
+      "forBusiness": "Für Firmen"
     },
     "payment": {
       "heading": "Zahlung",
@@ -2188,41 +2188,41 @@
   },
   "business": {
     "form": {
-      "heading": "Tell us what you need",
-      "company": "Your company",
-      "gifts": "Your gifts",
-      "companyName": "Company name",
-      "contactName": "Your name",
-      "email": "Work email",
-      "phone": "Your phone",
-      "companyCountry": "Where is your company?",
-      "chooseCountry": "Choose a country",
-      "destinations": "Where do the gifts go?",
-      "other": "Somewhere else",
-      "volumeBand": "How many gifts a year?",
-      "volumeOption": "{band, select, small {1 to 10} medium {11 to 50} large {51 to 200} other {More than 200}}",
-      "needs": "What are they for?",
-      "needOption": "{need, select, employees {Employees} clients {Clients} team_occasions {Team occasions} condolences {Condolences} other {Events}}",
-      "firstDate": "First date you need flowers",
-      "message": "Anything else we should know?",
-      "optional": "optional",
-      "honeypot": "Leave this empty",
-      "submit": "Send enquiry",
-      "errorSummary": "Please check these answers",
-      "error": "{code, select, required {Please fill this in.} tooLong {Please make this shorter.} email {Please enter an email address, like name@company.com.} phone {Please enter a phone number using digits, spaces and a plus sign, like +44 20 7946 0000.} choose {Please choose at least one option.} other {Please choose today or a later date.}}",
+      "heading": "Sagen Sie uns, was Sie brauchen",
+      "company": "Ihre Firma",
+      "gifts": "Ihre Geschenke",
+      "companyName": "Name der Firma",
+      "contactName": "Ihr Name",
+      "email": "Geschäftliche E-Mail",
+      "phone": "Ihre Telefonnummer",
+      "companyCountry": "Wo ist Ihre Firma?",
+      "chooseCountry": "Land wählen",
+      "destinations": "Wohin gehen die Geschenke?",
+      "other": "Anderswohin",
+      "volumeBand": "Wie viele Geschenke im Jahr?",
+      "volumeOption": "{band, select, small {1 bis 10} medium {11 bis 50} large {51 bis 200} other {Mehr als 200}}",
+      "needs": "Wofür sind sie?",
+      "needOption": "{need, select, employees {Mitarbeitende} clients {Kunden} team_occasions {Anlässe im Team} condolences {Beileid} other {Veranstaltungen}}",
+      "firstDate": "Erstes Datum, an dem Sie Blumen brauchen",
+      "message": "Sollten wir noch etwas wissen?",
+      "optional": "freiwillig",
+      "honeypot": "Dieses Feld leer lassen",
+      "submit": "Anfrage senden",
+      "errorSummary": "Bitte prüfen Sie diese Antworten",
+      "error": "{code, select, required {Bitte füllen Sie dieses Feld aus.} tooLong {Bitte kürzen Sie den Text.} email {Bitte geben Sie eine E-Mail-Adresse ein, zum Beispiel name@firma.de.} phone {Bitte geben Sie eine Telefonnummer mit Ziffern, Leerzeichen und Pluszeichen ein, zum Beispiel +44 20 7946 0000.} choose {Bitte wählen Sie mindestens eine Option.} other {Bitte wählen Sie heute oder ein späteres Datum.}}",
       "summaryItem": "{field}: {error}"
     },
     "notice": {
-      "lead": "We use these details only to answer you and, if you order, to set up your orders. We keep them for 12 months after we last hear from you.",
-      "privacyLink": "How we use your personal data",
-      "details": "Legal basis: steps you asked for before a contract (GDPR Art. 6(1)(b)). Who receives them: our email and hosting providers. You can ask to see, correct or delete them at any time by calling or messaging us on {phone}."
+      "lead": "Wir nutzen diese Angaben nur, um Ihnen zu antworten und, wenn Sie bestellen, Ihre Bestellungen einzurichten. Wir bewahren sie 12 Monate nach Ihrer letzten Nachricht auf.",
+      "privacyLink": "Wie wir Ihre personenbezogenen Daten nutzen",
+      "details": "Rechtsgrundlage: Schritte vor einem Vertrag auf Ihre Anfrage (DSGVO Art. 6 Abs. 1 lit. b). Empfänger: die Dienstleister für unsere E-Mails und unser Hosting. Sie können jederzeit Auskunft, Berichtigung oder Löschung verlangen, indem Sie uns unter {phone} anrufen oder schreiben."
     },
-    "limited": "Too many enquiries were sent from this page just now. Please call or message us instead.",
-    "failed": "We could not send your enquiry just now. Please call or message us instead.",
+    "limited": "Von dieser Seite wurden gerade zu viele Anfragen gesendet. Bitte rufen Sie uns an oder schreiben Sie uns.",
+    "failed": "Wir konnten Ihre Anfrage gerade nicht senden. Bitte rufen Sie uns an oder schreiben Sie uns.",
     "sent": {
-      "h1": "Thank you, we have your enquiry",
-      "body": "We will contact you by email or phone.",
-      "shop": "Back to the shop"
+      "h1": "Danke, Ihre Anfrage ist bei uns",
+      "body": "Wir melden uns per E-Mail oder Telefon bei Ihnen.",
+      "shop": "Zurück zum Shop"
     }
   }
 }
