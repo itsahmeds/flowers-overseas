@@ -505,8 +505,11 @@ describe("T-25: the refund line, in PLN and GBP, in pl and en-gb", () => {
       );
       const amount = formatMoney({ amountMinor: minor, currency }, locale);
       const date = formatDate(succeededAt, locale, "dayMonth", zone);
-      // en-gb reads the English line; pl's draft echoes it until spec 003's review.
-      const line = `Refunded ${amount} on ${date}`;
+      // Each locale's own line: en-gb's English, pl's agent draft (spec 003 §14 A15).
+      const line =
+        locale === "pl"
+          ? `Zwrócono ${amount} dnia ${date}`
+          : `Refunded ${amount} on ${date}`;
       expect(spaces(rendered.text)).toContain(spaces(line));
       expect(visible(rendered.html)).toContain(spaces(line));
     });
@@ -531,7 +534,7 @@ describe("T-25: the refund line, in PLN and GBP, in pl and en-gb", () => {
       "pl",
     );
     // 22:30 UTC is 00:30 on the 10th in Warsaw.
-    expect(spaces(pln.text)).toContain("Refunded 0,01 zł on 10 października");
+    expect(spaces(pln.text)).toContain("Zwrócono 0,01 zł dnia 10 października");
   });
 
   it("prints one line per succeeded refund, oldest first, and the status beside them", () => {
@@ -590,24 +593,45 @@ describe("T-25: the refund line, in PLN and GBP, in pl and en-gb", () => {
 /* -------------------------------------------------------------------------- */
 
 describe("T-40: B5's exact sentences, and no hold wording anywhere", () => {
+  // B5 in each locale's own words: en's, and de's and pl's agent drafts (spec 003 §14 A15).
+  const B5 = {
+    en: {
+      byUs: "We could not deliver this order.",
+      byBuyer: "You cancelled this order.",
+      refunded: (amount: string) => `We have refunded ${amount}.`,
+      status: "Status Cancelled",
+      closed: /Closed/u,
+    },
+    de: {
+      byUs: "Wir konnten diese Bestellung nicht liefern.",
+      byBuyer: "Sie haben diese Bestellung storniert.",
+      refunded: (amount: string) => `Wir haben ${amount} erstattet.`,
+      status: "Status Storniert",
+      closed: /Abgeschlossen/u,
+    },
+    pl: {
+      byUs: "Nie mogliśmy dostarczyć tego zamówienia.",
+      byBuyer: "To zamówienie zostało przez Ciebie anulowane.",
+      refunded: (amount: string) => `Zwróciliśmy ${amount}.`,
+      status: "Status Anulowane",
+      closed: /Zamknięte/u,
+    },
+  } as const;
   for (const locale of ["en", "de", "pl"] as const) {
     it(`B5 by us and by the buyer in ${locale}: the sentences with the charged total, and "Cancelled"`, () => {
+      const words = B5[locale];
       const amount = spaces(formatMoney(ORDER.amount, locale));
       const ours = visible(renderCancelled(CANCELLED_BY_US, locale).html);
-      expect(ours).toContain(
-        `We could not deliver this order. We have refunded ${amount}.`,
-      );
-      expect(ours).toContain("Status Cancelled");
+      expect(ours).toContain(`${words.byUs} ${words.refunded(amount)}`);
+      expect(ours).toContain(words.status);
       const theirs = visible(
         renderCancelled({ ...CANCELLED_BY_US, cancelledBy: "buyer" }, locale)
           .html,
       );
-      expect(theirs).toContain(
-        `You cancelled this order. We have refunded ${amount}.`,
-      );
-      expect(theirs).toContain("Status Cancelled");
-      expect(theirs).not.toContain("We could not deliver");
-      expect(theirs).not.toMatch(/Closed/u);
+      expect(theirs).toContain(`${words.byBuyer} ${words.refunded(amount)}`);
+      expect(theirs).toContain(words.status);
+      expect(theirs).not.toContain(words.byUs);
+      expect(theirs).not.toMatch(words.closed);
     });
   }
 
