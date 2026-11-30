@@ -265,15 +265,6 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-322, spec 044 Appendix A: the blog's public strings, approved by the founder
     // ("blog ok", 2026-10-21) and shipped `reviewed: false` until the founder's own
     // record-approval-322 run attests the exact values.
-    "blog.index.h1",
-    "blog.index.intro",
-    "blog.index.seoDescription",
-    "blog.index.seoTitle",
-    "blog.post.byline",
-    "blog.post.nextCorridor",
-    "blog.post.published",
-    "blog.post.updated",
-    "breadcrumb.blog",
     // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
     // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
     // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.
@@ -412,7 +403,6 @@ describe("the shipped catalogues and manifests", () => {
     "floristAuth.submit",
     "floristAuth.title",
     // TASK-322 (spec 044 Appendix A), with the blog keys above.
-    "footer.link.blog",
     // TASK-214's 11 inbox page keys and TASK-215's 13 florist action keys left this queue under
     // the delegation (spec 003 A-founder-2026-10-31a, TASK-433), 2026-11-02.
     // TASK-329's withdrawn inbox stage and spec 041's chrome left this queue under the delegation (TASK-436).

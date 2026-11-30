@@ -44,6 +44,10 @@ here.
 
 - 2026-12-01: built in PR 396 with TASK-322 and TASK-325. Permission rows and nav; `/admin/blog` list, new, editor, preview, authors; actions in `src/app/admin/(signed-in)/blog/actions.ts`; admin reads in `src/modules/content/blog/db/admin.ts`; blog URLs in spec 012b's existence diff and the removal-guard exemption wired from both publish actions.
 
+## Copy approval
+
+- founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-322.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 044 Appendix A, founder 2026-10-21 "blog ok" (TASK-322); the founder did not read this text: the 117 admin texts of /admin/blog (`admin.nav.blog`, `admin.blog.*` outside `admin.blog.rule.*`), exactly as printed.
+
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
