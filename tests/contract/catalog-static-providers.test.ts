@@ -31,8 +31,9 @@ const STATIC_ROW_COUNTS: CatalogProviderRowCounts = {
   "catalogue.categories": 23,
   "catalogue.occasions": 32,
   "catalogue.addons": 6,
-  // 1 652 retail rows (236 tiers x 7 destinations) + 1 680 dated surcharge rows (TASK-062, TASK-120).
-  "price.countryPrices": 3332,
+  // 1 652 retail rows (236 tiers x 7 destinations) + 504 Sunday surcharge rows (TASK-062, TASK-120);
+  // the 1 176 peak-day rows moved to the calendar in migration `0053` (spec 024, TASK-496).
+  "price.countryPrices": 2156,
   "price.addonCountryPrices": 42,
   // One euro-base ECB snapshot, one row per configured quote currency.
   // Ten: the nine euro-base rows plus the equivalent-only USD (spec 004 §14 A21 clause 6).
