@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: one feature PR with TASK-483 (branch `task/TASK-482-plan-pages`). Started: rows in progress.
 
 ## Result
 
