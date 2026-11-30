@@ -113,6 +113,27 @@ export {
   setCountryStatus,
   setGoLiveFiscalFields,
 } from "./countries";
+// Spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix and the two orders.
+export {
+  type CoverageCell,
+  type CoverageColumn,
+  type CoverageMatrix,
+  type CoverageRow,
+  type CoverageView,
+  CoverageViewSchema,
+  type CoverageWarning,
+  coverageView,
+  coverageViewOf,
+  coverageViews,
+} from "./coverage";
+export {
+  type CoreRankResult,
+  type SortWeightResult,
+  defaultCommerceOrderDeps,
+  orderNumberOf,
+  setCoreRank,
+  setCountrySortWeight,
+} from "./commerce-order";
 export {
   AUDIT_ENTITIES,
   AUDIT_MASK,

@@ -12,6 +12,8 @@ next-env.d.ts
 
 # tests
 coverage/
+# ...but not the admin coverage page (spec 004 item 12; TASK-396), a route named `coverage`.
+!src/app/admin/(signed-in)/coverage/
 playwright-report/
 test-results/
 # Vitest JSON reports (written by the CI summary steps with --outputFile)
