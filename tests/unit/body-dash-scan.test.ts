@@ -292,13 +292,17 @@ describe("spec 008 AC-77: the six occasion sentences (T-77)", () => {
   const en = occasionRows("en");
 
   it.each(AC77_SENTENCES)(
-    "%s %s holds its replacement sentence, unreviewed, hashed over the English",
+    "%s %s holds its replacement sentence, hashed over the English, with no agent's attestation",
     (locale, key, sentence) => {
       const row = occasionRows(locale).get(key);
       expect(row?.descriptionMd?.split(sentence)).toHaveLength(2);
-      expect(row?.reviewed).toBe(false);
-      expect(row?.reviewedBy).toBeUndefined();
-      expect(row?.reviewedAt).toBeUndefined();
+      // Unreviewed and unattributed until record-approval-428.py records it, then attributed to it.
+      if (row?.reviewed === true) {
+        expect(row.reviewedBy).toMatch(/record-approval-428\.py/u);
+      } else {
+        expect(row?.reviewedBy).toBeUndefined();
+        expect(row?.reviewedAt).toBeUndefined();
+      }
       const source = en.get(key);
       expect(row?.sourceHash).toBe(
         source === undefined ? "" : copySourceHash(source),
