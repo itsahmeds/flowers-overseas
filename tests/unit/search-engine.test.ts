@@ -378,10 +378,16 @@ describe("AC-8 (T-08): typo tolerance only for a word that matches nothing firml
           )
           .map((product) => product.sku),
       );
+      // A product the committed `pl` copy does not already find for `różne` (real Polish carries
+      // the word, "Różne kolory"), so the edit adds exactly one result.
+      const carriesWord = new Set(
+        ranked("pl", "różne").map((match) => match.sku),
+      );
       const various = listed.find(
         (product) =>
           !(product.flowerTypes as readonly string[]).includes("roses") &&
-          !pink.has(product.sku),
+          !pink.has(product.sku) &&
+          !carriesWord.has(product.sku),
       );
       if (various === undefined) throw new Error("no product without roses");
       variousSku = various.sku;
@@ -389,7 +395,7 @@ describe("AC-8 (T-08): typo tolerance only for a word that matches nothing firml
       fixtureIndex = await buildIndex(rosaSource());
     }, 60_000);
 
-    it("the fixture carries the words: `Rosa` finds the pink products, `różne` the edited one", async () => {
+    it("the fixture carries the words: `Rosa` finds the pink products, `różne` the edited one too", async () => {
       const roses = new Set(await withFlower("roses"));
       expect([...pink].filter((sku) => !roses.has(sku)).length).toBeGreaterThan(
         0,
@@ -400,10 +406,12 @@ describe("AC-8 (T-08): typo tolerance only for a word that matches nothing firml
         4,
       );
       expect(
-        (await results("pl", "różne", fixture, fixtureIndex)).map(
-          (match) => match.sku,
-        ),
-      ).toEqual([variousSku]);
+        (await results("pl", "różne", fixture, fixtureIndex))
+          .map((match) => match.sku)
+          .sort(),
+      ).toEqual(
+        [...ranked("pl", "różne").map((match) => match.sku), variousSku].sort(),
+      );
     });
 
     it.each(FIRM)(
