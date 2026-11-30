@@ -25,6 +25,7 @@ import {
   type IntegerMoney,
   IntegerMoneySchema,
   type Tier,
+  type VatSplit,
   addonPriceProjection,
   getProduct,
   listAddons,
@@ -32,6 +33,7 @@ import {
   productAlternatePaths,
 } from "@/modules/catalog";
 import { checkoutDeliveryWindow } from "@/modules/geo";
+import type { ReferralQuote } from "@/modules/referrals";
 
 import { type AddressFormModel, addressFormModel } from "./address";
 import {
@@ -58,6 +60,11 @@ import {
   draftDiscountOf,
 } from "./discount";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
+import {
+  type ReferralsFlagReader,
+  draftReductionsOf,
+  rememberReferralCookie,
+} from "./reductions";
 import { type ReminderGate, basketReminderOffered } from "./reminders/offer";
 import {
   type DraftTotals,
@@ -146,6 +153,14 @@ export interface StepScreen {
    */
   readonly discountControl: { readonly lockedMinutes: number | null } | null;
   /**
+   * Spec 050 (TASK-485): the friend's offer and store credit on the basket, with the VAT of what
+   * is paid after them; `null` when neither is in play. When set, `total` already carries them.
+   */
+  readonly reductions: {
+    readonly quote: ReferralQuote;
+    readonly vat: readonly VatSplit[];
+  } | null;
+  /**
    * Spec 034 (AC-7): step 3's basket-reminder box, `null` or absent when not offered (flag off, a
    * key unreviewed in the locale, env missing). `checked` is the draft's own consent; a refused
    * post's echo decides instead on its re-render.
@@ -192,6 +207,11 @@ export interface ScreenRequest {
   readonly discountFlag?: DiscountFlagReader;
   /** Spec 034: the box's flag and review gate (injected by the suites). */
   readonly reminderGate?: ReminderGate;
+  /** Spec 050 (TASK-485): the signed-in buyer's customer id, for store credit. */
+  readonly sessionCustomerId?: string | null;
+  /** Spec 050: the `fo_ref` cookie's value, read by the no-store checkout page only. */
+  readonly referralCookie?: string | null;
+  readonly referralsFlag?: ReferralsFlagReader;
 }
 
 const LINE_PARAM = /^[1-9][0-9]?$/u;
@@ -542,20 +562,51 @@ export async function checkoutScreen(
     draft.lines.map((entry) => entry.countryIso),
     discountFlagOf(request),
   );
-  const { applied, lockedMinutes } = await withDraftConnection(
+  const { applied, lockedMinutes, reduced } = await withDraftConnection(
     request.connection,
-    async (executor) => ({
-      applied:
+    async (executor) => {
+      const found =
         codesOn && assessed.total !== null
           ? await draftDiscountOf(executor, draft, deliveries, now)
-          : null,
-      lockedMinutes:
-        codesOn && selected.step === "review"
-          ? await discountLockMinutes(executor, draft.id, now)
-          : null,
-    }),
+          : null;
+      // Spec 050 (TASK-485): `fo_ref` onto the draft once, then both reductions on the basket.
+      const remembered = await rememberReferralCookie(
+        draft,
+        request.referralCookie,
+        now,
+        { executor },
+      );
+      return {
+        applied: found,
+        lockedMinutes:
+          codesOn && selected.step === "review"
+            ? await discountLockMinutes(executor, draft.id, now)
+            : null,
+        reduced:
+          assessed.total === null
+            ? null
+            : await draftReductionsOf({
+                executor,
+                draft:
+                  remembered === null
+                    ? draft
+                    : { ...draft, referralCodeId: remembered },
+                deliveries,
+                discount: found?.kind === "applied" ? found.discount : null,
+                sessionCustomerId: request.sessionCustomerId ?? null,
+                now,
+                lock: false,
+                referralsFlag: request.referralsFlag,
+              }),
+      };
+    },
   );
-  const discount = applied?.kind === "applied" ? applied.discount : null;
+  const discount =
+    reduced !== null
+      ? reduced.discount
+      : applied?.kind === "applied"
+        ? applied.discount
+        : null;
   return {
     kind: "step",
     step: selected.step,
@@ -563,7 +614,7 @@ export async function checkoutScreen(
     mode: draft.mode,
     locale,
     lines,
-    total: discount?.total ?? assessed.total,
+    total: reduced?.total ?? discount?.total ?? assessed.total,
     notice: assessed.notice,
     buyer: draft.buyer,
     reachable: furthestScreen(draft, assessed.reviewReachable),
@@ -585,6 +636,8 @@ export async function checkoutScreen(
         : null,
     discountControl:
       codesOn && selected.step === "review" ? { lockedMinutes } : null,
+    reductions:
+      reduced === null ? null : { quote: reduced.quote, vat: reduced.vat },
     basketReminder:
       selected.step === "details" &&
       (await basketReminderOffered(locale, request.reminderGate))

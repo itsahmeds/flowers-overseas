@@ -26,6 +26,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { isLocaleCode } from "@/config/locales";
+import { getBuyerContext } from "@/lib/auth/buyer";
 import { consentSources, readAnalyticsContext } from "@/modules/analytics";
 
 import {
@@ -52,6 +53,7 @@ import {
   encodeCheckoutEcho,
 } from "./echo";
 import { runPlaceOrder } from "./place";
+import { runReferralChoice } from "./reductions";
 import {
   type StepContext,
   type StepOutcome,
@@ -63,6 +65,7 @@ import {
   runUpdateLine,
   runUpdateSelection,
   runUseNextDate,
+  stepPath,
 } from "./steps";
 
 /** The bound locale, parsed like every other input (an unknown one renders the expired state). */
@@ -82,6 +85,8 @@ async function placingContext(locale: string): Promise<StepContext> {
   const jar = await cookies();
   return {
     ...(await context(locale)),
+    // Spec 050 (TASK-485): store credit is spent only by a signed-in buyer.
+    sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
     analytics: readAnalyticsContext(
       jar,
       consentSources(process.env).ga4MeasurementId,
@@ -227,6 +232,35 @@ export async function removeDiscountAction(
   const bound = BoundLocaleSchema.safeParse(locale);
   if (!bound.success) return { kind: "expired" };
   return runRemoveDiscount(await context(bound.data));
+}
+
+/**
+ * Step 4's "Remove offer" (spec 050 §5.3, AC-17; TASK-485): the friend's offer leaves the draft;
+ * step 4 shows the total without it.
+ */
+export async function removeReferralOfferAction(
+  locale: unknown,
+): Promise<void> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) redirect("/");
+  await runReferralChoice(await context(bound.data), { referralRemoved: true });
+  redirect(stepPath(bound.data, "review"));
+}
+
+/**
+ * Step 4's "Keep my credit for later" and its undo (spec 050 §5.3, AC-30; TASK-485): the posted
+ * `keep` is `on` to keep the credit, anything else to use it again.
+ */
+export async function keepCreditAction(
+  locale: unknown,
+  form: FormData,
+): Promise<void> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) redirect("/");
+  await runReferralChoice(await context(bound.data), {
+    keepCredit: form.get("keep") === "on",
+  });
+  redirect(stepPath(bound.data, "review"));
 }
 
 /**

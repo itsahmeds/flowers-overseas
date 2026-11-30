@@ -163,6 +163,13 @@ export interface Draft {
   readonly purchaseId: string | null;
   /** Spec 047 (TASK-447): the discount code applied on step 4, before placement; `null` for none. */
   readonly discountCodeId: string | null;
+  /**
+   * Spec 050 §5.1 (TASK-485): the friend's referral code (from `fo_ref` or typed), whether the
+   * buyer pressed "Remove offer", and whether they chose "Keep my credit for later".
+   */
+  readonly referralCodeId: string | null;
+  readonly referralRemoved: boolean;
+  readonly keepCredit: boolean;
   readonly lastActivityAt: Date;
   readonly expiresAt: Date;
   /** In position order. */
@@ -240,6 +247,9 @@ const DraftRowSchema = z.object({
   pending_notice: z.enum(pendingNotices).nullable(),
   purchase_id: z.uuid().nullable(),
   discount_code_id: z.uuid().nullable(),
+  referral_code_id: z.uuid().nullable(),
+  referral_removed: z.boolean(),
+  keep_credit: z.boolean(),
   last_activity_ms: EpochMsColumn,
   expires_ms: EpochMsColumn,
   reminder_consent_ms: EpochMsColumn.nullable(),
@@ -315,6 +325,9 @@ function toDraft(
     pendingNotice: row.pending_notice,
     purchaseId: row.purchase_id,
     discountCodeId: row.discount_code_id,
+    referralCodeId: row.referral_code_id,
+    referralRemoved: row.referral_removed,
+    keepCredit: row.keep_credit,
     lastActivityAt: row.last_activity_ms,
     expiresAt: row.expires_ms,
     lines,
@@ -329,6 +342,7 @@ const DRAFT_COLUMNS = sql`
   d.expected_total_minor::text AS expected_total_minor, d.expected_currency_code,
   d.confirmed_total_minor::text AS confirmed_total_minor, d.confirmed_currency_code,
   d.pending_notice, d.purchase_id, d.discount_code_id,
+  d.referral_code_id, d.referral_removed, d.keep_credit,
   (extract(epoch FROM d.last_activity_at) * 1000)::bigint::text AS last_activity_ms,
   (extract(epoch FROM d.expires_at) * 1000)::bigint::text AS expires_ms,
   (extract(epoch FROM d.reminder_consent_at) * 1000)::bigint::text AS reminder_consent_ms,
@@ -744,6 +758,41 @@ export async function saveDraftDiscount(
     const rows = await executor.execute(sql`
       UPDATE checkout_draft
          SET ${sql.join([sql`discount_code_id = ${code}::uuid`, ...touch(now)], sql`, `)}
+       WHERE id = ${id} AND purchase_id IS NULL
+      RETURNING id`);
+    return rows.length === 1;
+  });
+}
+
+/**
+ * Spec 050 §5.1, §5.3 (TASK-485): the draft's referral choices. `referralCodeId` sets the friend's
+ * code (a new one clears an earlier "Remove offer"); `referralRemoved` is "Remove offer";
+ * `keepCredit` is "Keep my credit for later". Moves the 30-day window like any change. `false`,
+ * nothing written, when the draft is gone or placed.
+ */
+export async function saveDraftReferral(
+  draftId: string,
+  change:
+    | { readonly referralCodeId: string }
+    | { readonly referralRemoved: boolean }
+    | { readonly keepCredit: boolean },
+  now: Date,
+  connection?: DraftConnection,
+): Promise<boolean> {
+  const id = z.uuid().parse(draftId);
+  const set =
+    "referralCodeId" in change
+      ? [
+          sql`referral_code_id = ${z.uuid().parse(change.referralCodeId)}::uuid`,
+          sql`referral_removed = false`,
+        ]
+      : "referralRemoved" in change
+        ? [sql`referral_removed = ${change.referralRemoved}`]
+        : [sql`keep_credit = ${change.keepCredit}`];
+  return withDraftConnection(connection, async (executor) => {
+    const rows = await executor.execute(sql`
+      UPDATE checkout_draft
+         SET ${sql.join([...set, ...touch(now)], sql`, `)}
        WHERE id = ${id} AND purchase_id IS NULL
       RETURNING id`);
     return rows.length === 1;
