@@ -277,6 +277,8 @@ describe("migration 0011 — each class gets exactly its policies", () => {
       "risk_assessment",
       "risk_pause",
       "waitlist_signup",
+      // spec 046 §5.1 (0055, TASK-454): the feed parity runs.
+      "merchant_feed_check",
     ]);
     for (const table of SYSTEM_WRITE_ADMIN_READ_TABLES) {
       expect(policiesOf(table), table).toEqual([

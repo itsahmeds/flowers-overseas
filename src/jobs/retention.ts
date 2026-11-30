@@ -114,6 +114,8 @@
  *    delivery date and its cancellation) and `subscription_unpaid` (7 days after an unpaid plan
  *    expired), pseudonymise: spec 049 §5.1, AC-26; TASK-481. The plan's recipient snapshot and
  *    card; for an unpaid plan also its buyer snapshot.
+ *  - `merchant_feed_check` (90 days after the run started, delete; spec 046 §5.1, AC-24;
+ *    TASK-454): the Google feed parity runs, which hold public values only.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
  *
  * `dryRun` writes nothing — no row, no object — and reports the same counts, because every count
@@ -1456,6 +1458,23 @@ const businessEnquiries: PolicyHandler = async ({ db, cutoff, dryRun }) => {
   };
 };
 
+/** `merchant_feed_check` (90 days after the run started; spec 046 §5.1, AC-24; TASK-454). */
+const merchantFeedChecks: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const due = sql`started_at <= ${ts(cutoff)}`;
+  const counted = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.merchant_feed_check WHERE ${due}`,
+  );
+  if (!dryRun) {
+    await db.execute(sql`DELETE FROM public.merchant_feed_check WHERE ${due}`);
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { merchant_feed_check: counted[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
 /** The handler per `retention_policy.key`. A key absent here is reported `no_handler`. */
 export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   recipient_contact: recipientContact,
@@ -1499,6 +1518,7 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   subscription_recipient: subscriptionRecipient,
   subscription_unpaid: subscriptionUnpaid,
   business_enquiry: businessEnquiries,
+  merchant_feed_check: merchantFeedChecks,
 };
 
 /**

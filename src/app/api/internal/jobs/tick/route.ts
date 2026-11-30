@@ -14,16 +14,22 @@
  * (spec 030a §5.2, TASK-364); `payments.balance_sweep` (spec 030b §5.2, TASK-439) and
  * `partners.contract_reminders` (spec 030b §14.5, TASK-442); and one
  * `alerts.monitor` and one `alerts.escalate` (spec 025 §5.2, TASK-489), and, once per UTC day
- * not before 07:00, `reminders.daily` (spec 018 §14 C.7.4, TASK-353), after which a tick that
- * reached the database pings the heartbeat (AC-27).
+ * not before 07:00, `reminders.daily` (spec 018 §14 C.7.4, TASK-353), and once per local date in
+ * Europe/Amsterdam from 04:00 there, `merchant.feed.verify` (spec 046 §5.2, TASK-454), after which
+ * a tick that reached the database pings the heartbeat (AC-27).
  */
 import { SCAN_EVERY_MINUTES } from "@/config/basket-reminders";
+import {
+  FEED_VERIFY_HOUR,
+  FEED_VERIFY_TIME_ZONE,
+} from "@/config/merchant-feed";
 import { RATING_REFRESH_HOUR_UTC } from "@/config/reviews";
 import { JOB_HANDLERS } from "@/jobs/handlers";
 import { tickResponse } from "@/jobs/internal";
 import { enqueue, ensureQueues, runTick, withBoss } from "@/jobs/runtime";
 import { env } from "@/lib/env";
-import { type QueueReader, tickHeartbeat } from "@/modules/ops";
+import { zonedClock } from "@/modules/i18n";
+import { localDate, type QueueReader, tickHeartbeat } from "@/modules/ops";
 
 /** Never cached, never prerendered: a write path. */
 export const dynamic = "force-dynamic";
@@ -229,6 +235,22 @@ export function POST(request: Request): Promise<Response> {
             singletonSeconds: DAILY_SECONDS,
           },
         );
+        // Spec 046 §5.2 (TASK-454): the Google feed parity check, once per Amsterdam date from
+        // 04:00 there. Hours 04 to 23 there fall in one UTC day, so the UTC-day slot holds one.
+        const now = new Date();
+        if (zonedClock(now, FEED_VERIFY_TIME_ZONE).hour >= FEED_VERIFY_HOUR) {
+          const date = localDate(now, FEED_VERIFY_TIME_ZONE);
+          await enqueue(
+            boss,
+            "merchant.feed.verify",
+            { date },
+            {
+              requestId: "system:jobs.tick",
+              singletonKey: `merchant.feed.verify:${date}`,
+              singletonSeconds: DAILY_SECONDS,
+            },
+          );
+        }
         const counts = await runTick(boss, JOB_HANDLERS);
         // Spec 025 AC-27: the dead man's switch, only after a tick that reached the database.
         await tickHeartbeat(boss.getDb() as QueueReader);

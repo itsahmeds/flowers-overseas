@@ -312,3 +312,53 @@ export const publishRun = pgTable(
     ),
   ],
 );
+
+/**
+ * `merchant_feed_check` (migration `0055_merchant_feed_check`, spec 046 §5.1; TASK-454): one run of
+ * the daily Google feed parity check for one feed. `mismatches` holds `{ itemId, field, feedValue,
+ * pageValue }` elements, public values only. Written by the system role, read by an admin session
+ * (`db/rls.ts`); no audit trigger (machine telemetry).
+ */
+export const merchantFeedCheck = pgTable(
+  "merchant_feed_check",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    feedKey: text("feed_key").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    itemsInFeed: integer("items_in_feed").notNull(),
+    itemsChecked: integer("items_checked").notNull(),
+    mismatchCount: integer("mismatch_count").notNull(),
+    mismatches: jsonb("mismatches").notNull().default([]),
+    status: text("status").notNull(),
+    errorCode: text("error_code"),
+  },
+  (table) => [
+    check(
+      "merchant_feed_check_feed_key_check",
+      sql.raw(`feed_key ~ '^[a-z]{2}-[a-z]{2}(-[a-z]{2})?$'`),
+    ),
+    check(
+      "merchant_feed_check_items_in_feed_check",
+      sql`${table.itemsInFeed} >= 0`,
+    ),
+    check(
+      "merchant_feed_check_items_checked_check",
+      sql`${table.itemsChecked} >= 0`,
+    ),
+    check(
+      "merchant_feed_check_mismatch_count_check",
+      sql`${table.mismatchCount} >= 0`,
+    ),
+    check(
+      "merchant_feed_check_status_check",
+      sql.raw(`status in ('running', 'passed', 'failed', 'error')`),
+    ),
+    index("merchant_feed_check_feed_key_started_at_idx").on(
+      table.feedKey,
+      table.startedAt.desc(),
+    ),
+  ],
+);

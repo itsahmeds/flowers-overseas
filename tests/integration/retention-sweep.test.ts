@@ -994,6 +994,8 @@ describe.skipIf(server.url === undefined)(
             // spec 034 §5.1 E (`0040`, TASK-449).
             ["basket_reminder", "applied"],
             ["basket_reminder_tokens", "applied"],
+            // spec 048 §2 "Retention" (`0054`, TASK-479): an enquiry 12 months after its last change.
+            ["business_enquiry", "applied"],
             // spec 018 §14 C.9 (TASK-345): inactive accounts closed with erasure semantics.
             ["buyer_account_inactive", "applied"],
             ["buyer_personal", "applied"],
@@ -1006,6 +1008,8 @@ describe.skipIf(server.url === undefined)(
             ["email_suppression", "applied"],
             ["fraud_signals", "applied"],
             ["invoice_archive", "kept"],
+            // spec 046 §5.1 (`0055`, TASK-454): the feed parity runs, 90 days.
+            ["merchant_feed_check", "applied"],
             // spec 018 §14 C.11 (TASK-352): kept until withdrawal, removal or erasure.
             ["occasion_reminder", "kept"],
             // spec 025 §5.1 (TASK-488).

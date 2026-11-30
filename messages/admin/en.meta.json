@@ -5539,6 +5539,16 @@
     "reviewed": false,
     "sourceHash": "93ac7b64b01c02c0d6278657987df775341166edc3db0be4bedb8df2f870dfd5"
   },
+  "admin.alerts.name.merchant.feed_check_failed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0c639d74b9cc5865a1231b39639636e91080cb963cb28819d715fa7f6d58421f"
+  },
+  "admin.alerts.name.merchant.feed_empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a2ffd8229fd41b542e09b8627f86966661a2e62063d937a460a9054582892239"
+  },
   "admin.alerts.component.stripe": {
     "source": "human",
     "reviewed": false,

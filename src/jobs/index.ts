@@ -344,6 +344,15 @@ export const CataloguePublishPayload = z
 export const SubscriptionJobPayload = z.object({}).strict();
 
 /**
+ * `merchant.feed.verify {date}` (spec 046 §5.2 "`src/jobs`", AC-21; TASK-454): the Google feed
+ * parity check of one local date in Europe/Amsterdam, enqueued by the minute tick from 04:00 there
+ * and keyed by the date; each feed's run is idempotent by its feed key and that date.
+ */
+export const MerchantFeedVerifyPayload = z
+  .object({ date: z.iso.date() })
+  .strict();
+
+/**
  * `cache.invalidate` (spec 012b §2.3 F1, AC-38; TASK-295): `invalidate()` with these tags, run by
  * the tick, inside a request, where Next's `revalidatePath` works. A deployment's boot hands its
  * `dataAsOf` here, because `instrumentation.ts` runs outside any request and cannot reach the
@@ -506,6 +515,7 @@ export const REGISTERED_JOBS = {
     version: 1,
     payload: SubscriptionJobPayload,
   },
+  "merchant.feed.verify": { version: 1, payload: MerchantFeedVerifyPayload },
 } as const satisfies Record<string, RegisteredJob>;
 
 /** The declared-only names (spec 002 §5.2 "Declared only"; `plan/01` §8). */
