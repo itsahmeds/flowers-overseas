@@ -1701,6 +1701,15 @@
         "why": "You receive this email because this address was entered on our waitlist.",
         "stop": "Unsubscribe"
       }
+    },
+    "plan": {
+      "seePlan": "See your plan",
+      "cancelled": {
+        "subject": "Your monthly flowers are cancelled ({reference})",
+        "heading": "Monthly flowers cancelled",
+        "body": "You cancelled your monthly flowers. We have refunded {amount}.",
+        "dates": "Cancelled: {dates}"
+      }
     }
   },
   "tracking": {

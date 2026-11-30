@@ -1115,6 +1115,15 @@
       "floristHelp": "Zadzwoń do nas, jeśli coś w zamówieniu jest niejasne.",
       "floristWhy": "Otrzymujesz tę wiadomość, ponieważ Twój sklep przyjmuje zamówienia od Flowers Overseas."
     },
+    "plan": {
+      "cancelled": {
+        "body": "You cancelled your monthly flowers. We have refunded {amount}.",
+        "dates": "Cancelled: {dates}",
+        "heading": "Monthly flowers cancelled",
+        "subject": "Your monthly flowers are cancelled ({reference})"
+      },
+      "seePlan": "See your plan"
+    },
     "reviewInvite": {
       "lede": "Stuknij gwiazdkę i opowiedz nam o swoim zamówieniu.",
       "minute": "To zajmie mniej niż minutę.",

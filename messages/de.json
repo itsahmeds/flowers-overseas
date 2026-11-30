@@ -1115,6 +1115,15 @@
       "floristHelp": "Rufen Sie uns an, wenn an einem Auftrag etwas unklar ist.",
       "floristWhy": "Sie erhalten diese E-Mail, weil Ihr Geschäft Aufträge von Flowers Overseas annimmt."
     },
+    "plan": {
+      "cancelled": {
+        "body": "You cancelled your monthly flowers. We have refunded {amount}.",
+        "dates": "Cancelled: {dates}",
+        "heading": "Monthly flowers cancelled",
+        "subject": "Your monthly flowers are cancelled ({reference})"
+      },
+      "seePlan": "See your plan"
+    },
     "reviewInvite": {
       "lede": "Tippen Sie auf einen Stern und erzählen Sie uns von Ihrer Bestellung.",
       "minute": "Es dauert weniger als eine Minute.",

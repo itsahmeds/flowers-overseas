@@ -14,6 +14,7 @@ import { logger } from "@/lib/logger";
 import { captureWarning } from "@/lib/sentry";
 import { localePath } from "@/modules/i18n";
 import { adminRefundDeps } from "@/modules/payments";
+import { sendPlanCancelled } from "@/lib/plan-emails";
 import { cancelByReference } from "@/modules/subscriptions";
 
 /** Submissions per typed address per hour. */
@@ -50,7 +51,9 @@ export async function runPublicCancel(input: {
       logger.warn({}, "subscriptions.public_cancel_no_provider");
       return;
     }
-    await cancelByReference(input, { cancel: { refunds } });
+    await cancelByReference(input, {
+      cancel: { refunds, notifyCancelled: sendPlanCancelled },
+    });
   } catch (error) {
     const name = error instanceof Error ? error.name : "unknown";
     logger.error({ error: name }, "subscriptions.public_cancel_failed");

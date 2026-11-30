@@ -387,6 +387,12 @@ describe("the shipped catalogues and manifests", () => {
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
+    // TASK-482 and TASK-483 (spec 049): plan, plan status, cancel and S3 texts, until record-approval-482.py.
+    "emails.plan.cancelled.body",
+    "emails.plan.cancelled.dates",
+    "emails.plan.cancelled.heading",
+    "emails.plan.cancelled.subject",
+    "emails.plan.seePlan",
     // TASK-210: the florist chrome's five keys moved from `floristInbox` to `floristAuth`, the
     // scoped namespace, when the walkthrough made `floristInbox` counted; `floristInbox.orders` is
     // the walkthrough's "Orders" and left this queue with record-approval-210.py.
@@ -519,20 +525,6 @@ describe("the shipped catalogues and manifests", () => {
     "payments.step.noScript",
     "payments.step.submitting",
     "payments.step.testLabel",
-    // TASK-390's three `shop.price.band.*` texts and TASK-391's `shop.chosen.line` left this queue under the delegation.
-    // TASK-402's 14 `search.*` keys (spec 045 Appendix A) left this queue under the delegation.
-    // TASK-389's `shop.card.localSpecial` left this queue under the delegation (record-approval-389.py).
-    // TASK-520 (spec 045 §14 A-founder-2026-11-08a, Appendix A; the board slots): the 14 `search.*`
-    // texts and the changed `nav.search.label`, sorted in above, until record-approval-520.py.
-    // TASK-418 (spec 010 §14 A-founder-2026-10-25a, AC-108): the four steps' keys; `checkout.progress.card`
-    // and `checkout.action.toYourCard` are design gaps G6 and G7 (PR 417), queued for the copy batch.
-    // TASK-449 (spec 034 Appendix A): the basket reminder box, the two basket notices, the two
-    // basket pages and the reminder email (`emails.basketReminder.*`), sorted in above.
-    // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
-    // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
-    // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
-    // TASK-482 and TASK-483 (spec 049 Appendix A, §5.3, §7): the plan page, the plan status page
-    // and the cancel page, until record-approval-482.py.
     "plan.breadcrumb",
     "plan.continue",
     "plan.eyebrow",
@@ -577,6 +569,18 @@ describe("the shipped catalogues and manifests", () => {
     "planStatus.summary",
     "planStatus.summaryCity",
     "planStatus.track",
+    // TASK-390's three `shop.price.band.*` texts and TASK-391's `shop.chosen.line` left this queue under the delegation.
+    // TASK-402's 14 `search.*` keys (spec 045 Appendix A) left this queue under the delegation.
+    // TASK-389's `shop.card.localSpecial` left this queue under the delegation (record-approval-389.py).
+    // TASK-520 (spec 045 §14 A-founder-2026-11-08a, Appendix A; the board slots): the 14 `search.*`
+    // texts and the changed `nav.search.label`, sorted in above, until record-approval-520.py.
+    // TASK-418 (spec 010 §14 A-founder-2026-10-25a, AC-108): the four steps' keys; `checkout.progress.card`
+    // and `checkout.action.toYourCard` are design gaps G6 and G7 (PR 417), queued for the copy batch.
+    // TASK-449 (spec 034 Appendix A): the basket reminder box, the two basket notices, the two
+    // basket pages and the reminder email (`emails.basketReminder.*`), sorted in above.
+    // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
+    // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
+    // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {
@@ -652,7 +656,7 @@ describe("the shipped catalogues and manifests", () => {
       "destinationsHub",
       // Spec 044 §7's blog namespace (TASK-322).
       "blog",
-      // Spec 049 §7's plan page namespaces (TASK-482, TASK-483).
+      // Spec 049 §7's plan namespaces (TASK-482, TASK-483).
       "plan",
       "planStatus",
       "planCancel",

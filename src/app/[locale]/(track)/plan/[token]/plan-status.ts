@@ -9,6 +9,7 @@
  */
 import { z } from "zod";
 
+import { sendPlanCancelled } from "@/lib/plan-emails";
 import { withExecutor } from "@/modules/orders";
 import { adminRefundDeps } from "@/modules/payments";
 import {
@@ -47,6 +48,7 @@ export async function confirmCancel(token: string): Promise<boolean> {
   if (subscriptionId === null || refunds === null) return false;
   const result = await cancelPlan(subscriptionId, "buyer", "confirm", {
     refunds,
+    notifyCancelled: sendPlanCancelled,
   });
   return result?.step === "confirm";
 }

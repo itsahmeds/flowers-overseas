@@ -10305,5 +10305,30 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "d076cfad7715f92e82773c1e757d147b5bfbdc28e70c77a9ec6a41a0c9aa2532"
+  },
+  "emails.plan.seePlan": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1078e11dbe453b886f6fe995f32510531cfa33a4d8fa3bfff5bfe6df5371177f"
+  },
+  "emails.plan.cancelled.subject": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2fda101200eee36df137eae3ba066c19f8cc4c1edeecae65c2d9a97076e3c9b3"
+  },
+  "emails.plan.cancelled.heading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "91a358a44ddcae722ab21d27fd8654161fb65c48553c795338a876d8028c7ca3"
+  },
+  "emails.plan.cancelled.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5835283d6600e1a823e203786841a0d1995fc9ff73a268a71a691e0494e53dee"
+  },
+  "emails.plan.cancelled.dates": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "67ff18c703fbf84c15da5155b1aa3714e02222142d1425ee3e037d9aa494d1eb"
   }
 }
