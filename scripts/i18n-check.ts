@@ -92,6 +92,10 @@
  * 14. **Relay language** (spec 018 AC-38, T-38; TASK-337) — `scripts/check-relay-language.ts` over
  *    the resolved catalogues: no value and no key name in spec 018's buyer namespaces gives a
  *    `relayMatches` match, none of them is exempt, and no pattern list is emptied.
+ * 15. **Body punctuation** (spec 004 §14 A-orchestrator-2026-11-01a clauses 4 and 5, AC-117;
+ *    TASK-430) — no value of any other key carries a dash either (`bodyDashesIn`, the head rule
+ *    read line by line), in any authored catalogue. A key in `PENDING_DASH_KEYS` is skipped while
+ *    its value still holds a dash, and is itself a problem once it does not.
  *
  * ## The usage heuristic (check 2) and its limits
  *
@@ -142,6 +146,9 @@ import {
 } from "./check-relay-language.ts";
 import { scopeProblems, validScopeEntries } from "./i18n-check-scope.ts";
 import {
+  PENDING_DASH_KEYS,
+  type PendingDashKey,
+  bodyDashesIn,
   describeHeadDashes,
   headDashesIn,
   isHeadMessageKey,
@@ -932,6 +939,9 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
   // 14: no relay language in spec 018's buyer namespaces (spec 018 AC-38, T-38; TASK-337).
   problems.push(...relayProblems(input.locales));
 
+  // 15: no dash in body copy (spec 004 §14 A-orchestrator-2026-11-01a, AC-117).
+  problems.push(...bodyPunctuationProblems(input.locales));
+
   const unapproved = [...sourceFlat.keys()].filter((key) => {
     const entry = scopeEntryFor(key);
     return (
@@ -1010,6 +1020,51 @@ function headPunctuationProblems(locales: readonly LoadedLocale[]): Problem[] {
         reason: `in locale \`${locale.code}\` is head copy (it reaches a \`<title>\`, a meta description or a JSON-LD name) and carries ${describeHeadDashes(found)}: use a colon or a full stop (spec 003 §14 A-founder-2026-10-15a)`,
       });
     }
+  }
+  return problems;
+}
+
+/** The part of a loaded locale check 15 reads, so a test can hand it a catalogue directly. */
+export type BodyCopyLocale = Pick<
+  LoadedLocale,
+  "code" | "cataloguePath" | "flat"
+>;
+
+/**
+ * Check 15. Every authored value that is not head copy (check 13 holds those to the stricter
+ * rule), locale by locale; a `PENDING_DASH_KEYS` entry is skipped while it holds a dash and named
+ * once it does not, in any locale, so the list only shrinks.
+ */
+export function bodyPunctuationProblems(
+  locales: readonly BodyCopyLocale[],
+  pending: readonly PendingDashKey[] = PENDING_DASH_KEYS,
+): Problem[] {
+  const problems: Problem[] = [];
+  const pendingByKey = new Map(pending.map((entry) => [entry.key, entry]));
+  const stillDashed = new Set<string>();
+  for (const locale of locales) {
+    for (const [key, value] of locale.flat) {
+      if (isHeadMessageKey(key)) continue;
+      const found = bodyDashesIn(value);
+      if (found.length === 0) continue;
+      if (pendingByKey.has(key)) {
+        stillDashed.add(key);
+        continue;
+      }
+      problems.push({
+        file: locale.cataloguePath,
+        key,
+        reason: `in locale \`${locale.code}\` carries ${describeHeadDashes(found)}: use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)`,
+      });
+    }
+  }
+  for (const entry of pending) {
+    if (stillDashed.has(entry.key)) continue;
+    problems.push({
+      file: "src/modules/i18n/head-punctuation.ts",
+      key: entry.key,
+      reason: `is in \`PENDING_DASH_KEYS\` for ${entry.task} but holds no dash in any locale: delete the entry (spec 004 §14 A-orchestrator-2026-11-01a clause 5)`,
+    });
   }
   return problems;
 }

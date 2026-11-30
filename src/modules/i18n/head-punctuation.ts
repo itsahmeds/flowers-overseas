@@ -30,6 +30,11 @@
  * The middle dot of `shop.pagination.titleSuffix` and `plan/02` §5.3's "·" and "|" separators
  * are not dashes.
  *
+ * Body copy reads the same marks through `bodyDashesIn` (spec 004 §14 A-orchestrator-2026-11-01a;
+ * TASK-430): `pnpm i18n:check` over every catalogue key, and `tests/unit/body-dash-scan.test.ts`
+ * over seed copy, `content/` and `error-copy.data.ts`. One definition, so the head rule and the
+ * body rule cannot drift.
+ *
  * Import-free on purpose: the three gates run under plain `node`, outside the Next graph.
  */
 
@@ -166,3 +171,42 @@ export function headDashesIn(value: string): readonly HeadDash[] {
 export function describeHeadDashes(found: readonly HeadDash[]): string {
   return found.map((dash) => dash.mark).join(", ");
 }
+
+/** A line that is markdown or YAML structure, not words: a front-matter fence or a table rule. */
+const STRUCTURE_LINE = /^\s*(?:-{3,}|\|?(?:\s*:?-+:?\s*\|)+\s*:?-*:?)\s*$/u;
+
+/** A list marker opening a line ("- ", "* ", "+ "): markdown, not a dash. */
+const LIST_MARKER = /^(\s*)[-*+]\s+/u;
+
+/** A YAML block-scalar indicator closing a line ("intro: >-"): front matter, not a dash. */
+const BLOCK_INDICATOR = /:\s*[>|][-+]?\d?\s*$/u;
+
+/**
+ * The dashes body copy carries (spec 004 §14 A-orchestrator-2026-11-01a clause 1): the marks of
+ * `headDashesIn`, read line by line, where a list marker, a YAML block indicator, a front-matter
+ * fence and a table rule are structure rather than dashes. Hyphenated words and unspaced ranges
+ * pass, as in head copy.
+ */
+export function bodyDashesIn(value: string): readonly HeadDash[] {
+  const marks = new Map<string, HeadDash>();
+  for (const line of value.split(/\r?\n/u)) {
+    if (STRUCTURE_LINE.test(line)) continue;
+    const words = line.replace(LIST_MARKER, "$1").replace(BLOCK_INDICATOR, ":");
+    for (const dash of headDashesIn(words)) marks.set(dash.mark, dash);
+  }
+  return [...marks.values()];
+}
+
+/** A catalogue key whose dash another task still owns (clause 5): the key and that task's id. */
+export interface PendingDashKey {
+  readonly key: string;
+  readonly task: string;
+}
+
+/**
+ * The closed list of catalogue keys the body check skips because another open task owns their
+ * copy (spec 004 §14 A-orchestrator-2026-11-01a clause 5). `i18n:check` fails on an entry whose
+ * value no longer holds a dash, so the list only shrinks. Empty: TASK-251's four consent keys
+ * were rewritten in TASK-430's feature PR.
+ */
+export const PENDING_DASH_KEYS: readonly PendingDashKey[] = [];
