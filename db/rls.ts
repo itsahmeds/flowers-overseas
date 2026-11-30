@@ -411,6 +411,9 @@ export const SYSTEM_WRITE_ADMIN_READ_TABLES = [
   // spec 004 §14 A-founder-2026-10-24a item 3 (migration `0050_commerce_structure`, TASK-395): the
   // waitlist, written by the signup's system transactions; an admin reads counts (TASK-396).
   "waitlist_signup",
+  // spec 046 §5.1 (migration `0054_merchant_feed_check`, TASK-454): the feed parity runs, written by
+  // `merchant.feed.verify`'s system transactions; an admin reads the last runs (TASK-455).
+  "merchant_feed_check",
 ] as const;
 
 /**

@@ -109,6 +109,8 @@
  *  - `waitlist_unconfirmed` (7 days, delete), `waitlist_notified` (30 days after the launch email)
  *    and `waitlist_confirmed` (24 months after confirmation): spec 004 §14 A-founder-2026-10-24a
  *    item 3, AC-86; TASK-395. The 7-day rule also takes a row 7 days after its unsubscribe.
+ *  - `merchant_feed_check` (90 days after the run started, delete; spec 046 §5.1, AC-24;
+ *    TASK-454): the Google feed parity runs, which hold public values only.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
  *
  * `dryRun` writes nothing — no row, no object — and reports the same counts, because every count
@@ -1363,6 +1365,23 @@ function waitlistRows(due: (cutoff: SQL) => SQL): PolicyHandler {
   };
 }
 
+/** `merchant_feed_check` (90 days after the run started; spec 046 §5.1, AC-24; TASK-454). */
+const merchantFeedChecks: PolicyHandler = async ({ db, cutoff, dryRun }) => {
+  const due = sql`started_at <= ${ts(cutoff)}`;
+  const counted = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.merchant_feed_check WHERE ${due}`,
+  );
+  if (!dryRun) {
+    await db.execute(sql`DELETE FROM public.merchant_feed_check WHERE ${due}`);
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { merchant_feed_check: counted[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
 /** The handler per `retention_policy.key`. A key absent here is reported `no_handler`. */
 export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   recipient_contact: recipientContact,
@@ -1403,6 +1422,7 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   ),
   waitlist_notified: waitlistRows((cutoff) => sql`notified_at <= ${cutoff}`),
   waitlist_confirmed: waitlistRows((cutoff) => sql`confirmed_at <= ${cutoff}`),
+  merchant_feed_check: merchantFeedChecks,
 };
 
 /**
