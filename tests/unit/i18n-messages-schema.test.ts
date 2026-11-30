@@ -381,14 +381,6 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
     // TASK-393 (spec 004 §14 A-founder-2026-10-24a item 10): the delivery countdown's line, the
     // amendment's i18n table text, until record-approval-393.py.
-    "company.support.hours",
-    "corridor.calendar.intro",
-    "corridor.facts.cities.none",
-    "corridor.facts.deliveryDays.none",
-    "corridor.facts.orderBy.value",
-    "corridor.facts.prices.none",
-    "corridor.facts.soonest.none",
-    "corridor.steps.guide.oneBody",
     "emails.floristPayoutStatement.deleteReminder",
     "emails.floristSignIn.body",
     "emails.floristSignIn.subject",
@@ -503,7 +495,6 @@ describe("the shipped catalogues and manifests", () => {
     "invoice.title.receiptOnBehalf",
     "invoice.title.vatInvoice",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
-    "occasionsIndex.undatedNote",
     "payments.confirmation.arrival",
     "payments.confirmation.cancelled",
     "payments.confirmation.cancelledByYouRefunded",

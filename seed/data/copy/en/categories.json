@@ -97,7 +97,9 @@
       "seoTitle": "Anniversary flowers delivered across Europe",
       "seoDescription": "Red and white roses, seasonal peonies, lilies and vase arrangements for an anniversary. Delivery and local tax included in every price.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
       "sourceHash": "d90e19c416f7f0ff63a8eb60dc52766f6c543ef0444893f0251711990bb9e574"
     },
     {
@@ -123,7 +125,9 @@
       "seoTitle": "Congratulations flowers delivered across Europe",
       "seoDescription": "Bright bouquets, desk arrangements, white rose cubes and orchids for a new job, an exam or a first flat. Delivery and tax included.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
       "sourceHash": "7fb0f8c4a5b8a95f9daad7e55b71f389390eebb5f1bb12d8329df099aef2b7c1"
     },
     {
@@ -166,7 +170,9 @@
       "seoTitle": "Sympathy flowers delivered across Europe",
       "seoDescription": "White lilies, white roses, peace lilies and low white arrangements sent to a home or office after a death. Funeral tributes shown separately.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
       "sourceHash": "012070e7459b32d49e66d2de67a883ec6c037f18bf4da90847532f71fa784f51"
     },
     {
