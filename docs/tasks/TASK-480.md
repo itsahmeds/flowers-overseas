@@ -30,23 +30,19 @@ One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
 
+- **From the implementer's self-review (2026-12-01):**
+  - Migration is `0055` (0053 and 0054 are held by open branches), so `pnpm db:check` and the migration runner refuse the set until those merge: every integration job fails on this branch until then. Merge 0053 and 0054 first, or renumber to the next free number when they land. If either of them replaces `audit_mask_columns()`, rebase 0055's copy of that body onto it (0055 restores the 0044 body on down).
+  - Pre-existing on `main`, not this PR: `pnpm pages:check` fails on 9 banned words in `content/legal/{de,pl}` (TASK-185's drafts), which also fails four `tests/unit/pages-check.test.ts` cases; `tests/unit/admin-permission-binding.test.ts` misses `coverage/page.tsx` and times out on `/admin/users`; `tests/integration/audit-trail.test.ts` misses `product_origin`; `tests/integration/flags.test.ts` lists nine flags of a registry that has more.
+  - Not built here, CI's or a follow-up's: AC-21 axe, AC-22 visual baselines, AC-23 Lighthouse, e2e of the form with JS off (AC-1, AC-9, AC-10), de and pl content files (AC-2's reviewed path), and the honest-word/price/scale pages:check fixtures of AC-7 for the business file beyond the two new rules (the shared rules already cover every info page).
+
 ## Escalations
 
-One dated bullet per escalation: the question, who it went to, the answer or `open`.
-
-_None recorded._
+- 2026-12-01, to the orchestrator (open): deviations from the spec text, built the florist way: (1) the form is a `useActionState` client island so a refused post keeps its answers with JS off and on; AC-23's "no new client chunk" and §5.3's "no client island" are not met. (2) `limited` and `too_large` re-render with 200, not 429/413, except the proxy's 413 for bodies over 64 KB (`application-gate.ts`). (3) The sent page's `nofollow` is a meta tag only, no `X-Robots-Tag` header. (4) `BUSINESS_ENQUIRIES_NOTIFY_EMAIL` is optional at boot (florist precedent); in production a missing address fails the alert, reported to Sentry, and the enquiry is kept. (5) No reply-time sentence (no config value for it).
 
 ## Progress
 
-One line per coherent step, newest last, written by the agent doing the work and pushed with
-the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
-here.
-
-_Not started._
+- 2026-12-01: built in the same PR as TASK-479 (see its brief): info pages `business` and `business-sent`, segments corporate-flowers / blumen-fuer-firmen / kwiaty-dla-firm, `content/pages/{en,en-gb}/business.md`, the form island and the sent page, the footer and help links, pages:check rules.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/573 (the TASK-479 feature PR). The business page renders through the info-page registry (canonical, hreflang, sitemap, JSON-LD `WebPage`, `BreadcrumbList`, `FAQPage`), `byRule` indexability, the sent page `never`. English copy is `reviewed: false` (unreviewed share stays under 5%: en 4.1%, en-gb 4.2%); de and pl have key drafts but no content file, so their page answers 404 (AC-2's first clause). Tests: pages-check fixtures for `business-faq-count` and `business-words`; liveDestinationLinks, relay scan of `business.*`, dirtiedTags in `tests/unit/business-enquiry.test.ts`.

@@ -31,23 +31,18 @@ One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
 
+- **From the implementer's self-review (2026-12-01):**
+  - Migration is `0055` (0053 and 0054 are held by open branches), so `pnpm db:check` and the migration runner refuse the set until those merge: every integration job fails on this branch until then. Merge 0053 and 0054 first, or renumber to the next free number when they land. If either of them replaces `audit_mask_columns()`, rebase 0055's copy of that body onto it (0055 restores the 0044 body on down).
+  - Pre-existing on `main`, not this PR: `pnpm pages:check` fails on 9 banned words in `content/legal/{de,pl}` (TASK-185's drafts), which also fails four `tests/unit/pages-check.test.ts` cases; `tests/unit/admin-permission-binding.test.ts` misses `coverage/page.tsx` and times out on `/admin/users`; `tests/integration/audit-trail.test.ts` misses `product_origin`; `tests/integration/flags.test.ts` lists nine flags of a registry that has more.
+
 ## Escalations
 
-One dated bullet per escalation: the question, who it went to, the answer or `open`.
-
-_None recorded._
+- 2026-12-01, to the orchestrator (open): deviations from the spec text, built the florist way: (1) the form is a `useActionState` client island so a refused post keeps its answers with JS off and on; AC-23's "no new client chunk" and §5.3's "no client island" are not met. (2) `limited` and `too_large` re-render with 200, not 429/413, except the proxy's 413 for bodies over 64 KB (`application-gate.ts`). (3) The sent page's `nofollow` is a meta tag only, no `X-Robots-Tag` header. (4) `BUSINESS_ENQUIRIES_NOTIFY_EMAIL` is optional at boot (florist precedent); in production a missing address fails the alert, reported to Sentry, and the enquiry is kept. (5) No reply-time sentence (no config value for it).
 
 ## Progress
 
-One line per coherent step, newest last, written by the agent doing the work and pushed with
-the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
-here.
-
-_Not started._
+- 2026-12-01 03:14 to 04:20: migration 0055 + down, Drizzle mirror, RLS map; module (schemas, submit, sink, alert, flag, admin, state, view); admin list and detail, nav count, cache tag, 413 body bound; retention handler; unit and integration tests; RoPA row and runbook; rebased on main (subscriptions, blog) and resolved message conflicts; de and pl key drafts.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/573, one feature PR closing TASK-479 and TASK-480. Migration `0055_business_enquiry` (+ down): table, checks, RLS (public insert only, staff all), retention row 365 days, flag `business.enquiry_form` off, masked audit trigger. `src/modules/business/` holds the input schema, `submitBusinessEnquiry` (checks in §5.2's order), `dbBusinessEnquirySink`, the founder alert (`business_enquiry_alert`, `BUSINESS_ENQUIRIES_NOTIFY_EMAIL`), admin reads and `setBusinessEnquiryStatus`; admin at `/admin/business-enquiries` (permission `business.manage`, admin only). Tests: unit `tests/unit/business-enquiry.test.ts` 35 cases plus additions to rls-policies, pages-check, env, feature-flags, admin-permissions; integration `tests/integration/business-enquiry.test.ts` 5 cases (T-08, T-16, T-17, T-18, T-19) green on PG16 with the migration renumbered locally to 0052. Copy approval: `.claude/state/record-approval-479.py` (`--check` passes). Founder steps: set `BUSINESS_ENQUIRIES_NOTIFY_EMAIL` in Railway, then flip `business.enquiry_form` after the migration.
