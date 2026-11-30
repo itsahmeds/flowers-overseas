@@ -673,6 +673,12 @@
       },
       "stripeSid": {
         "purpose": "Stripe's short-lived companion to the one above, for the same fraud checks. Not set yet."
+      },
+      "referral": {
+        "purpose": "Keeps the welcome offer from a friend's invite link, so it is ready at checkout. Not set yet."
+      },
+      "referralNote": {
+        "purpose": "Lets the page show a note that your friend's welcome offer is saved. Not set yet."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",

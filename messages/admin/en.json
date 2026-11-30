@@ -2196,6 +2196,10 @@
         },
         "partners": {
           "rating_low": "A florist's rating under 4.2"
+        },
+        "referrals": {
+          "self_referral_payment": "A friend's referral paid with the referrer's own card; voided, no credit",
+          "repeat_card": "A friend's referral paid with a card already used by another customer; voided, no credit"
         }
       },
       "component": {

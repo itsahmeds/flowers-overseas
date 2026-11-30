@@ -293,6 +293,38 @@ const REGISTER: readonly unknown[] = [
     spec: "010",
     scope: "Path=/; SameSite=Lax; Secure outside development",
   },
+  // The friend's welcome offer (spec 050 §2 "Landing", §8 "Our position", AC-12, AC-47;
+  // TASK-484 declares them, TASK-486's invite route sets them). Written only by
+  // `GET /{locale}/invite/{code}`, a `no-store` response to the visitor's own click on a link.
+  // Essential: the visitor asked for the offer the link names, and keeping it until checkout is that
+  // service; never read by analytics, never an identifier of the friend. `fo_ref` holds the code and
+  // is `HttpOnly`; `fo_ref_n` is the digit `1` the saved-offer note reads, so it is not `HttpOnly`.
+  {
+    name: "fo_ref",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    status: "declared",
+    lifetime: { kind: "maxAge", seconds: 30 * DAY },
+    purposeKey: "consent.cookies.referral.purpose",
+    spec: "050",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
+  },
+  {
+    name: "fo_ref_n",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    status: "declared",
+    lifetime: { kind: "maxAge", seconds: 30 * DAY },
+    purposeKey: "consent.cookies.referralNote.purpose",
+    spec: "050",
+    scope: "Path=/; SameSite=Lax; Secure",
+  },
   // The two Stripe rows are classified `essential` / `consentRequired: false` on the Art. 5(3)
   // fraud-prevention exemption, which is the right reading for a payment the visitor asked for —
   // to be **confirmed in spec 013**, where the payment element and the cookies it actually sets

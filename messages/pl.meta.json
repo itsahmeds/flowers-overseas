@@ -2389,6 +2389,16 @@
     "reviewed": false,
     "sourceHash": "e0c4adc9122408f28367675e232b5cd521c49ae49d616728ab39b6fc2e5c0203"
   },
+  "consent.cookies.referral.purpose": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "a3d91c453652c85ec646e35cef783159a9d36854e3f037c39725962b946d110f"
+  },
+  "consent.cookies.referralNote.purpose": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "cb3858f6bb0ca649abd47252b7d8315de6b44af4958af665ef370f4fa51e09d1"
+  },
   "consent.cookies.session.purpose": {
     "source": "machine",
     "reviewed": false,

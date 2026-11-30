@@ -112,6 +112,12 @@
       },
       "dest": {
         "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
+      },
+      "referral": {
+        "purpose": "Keeps the welcome offer from a friend's invite link, so it is ready at checkout. Not set yet."
+      },
+      "referralNote": {
+        "purpose": "Lets the page show a note that your friend's welcome offer is saved. Not set yet."
       }
     },
     "privacyLink": "How we use your personal data"

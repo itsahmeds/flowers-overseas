@@ -4970,6 +4970,16 @@
     "reviewedAt": "2026-10-31T19:00:30Z",
     "sourceHash": "29e6a6ad40afc0f2afe7e41e53fe8b93d844b2e493d1157671317554c3a2515e"
   },
+  "consent.cookies.referral.purpose": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a3d91c453652c85ec646e35cef783159a9d36854e3f037c39725962b946d110f"
+  },
+  "consent.cookies.referralNote.purpose": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cb3858f6bb0ca649abd47252b7d8315de6b44af4958af665ef370f4fa51e09d1"
+  },
   "nav.basketCount": {
     "source": "human",
     "reviewed": true,
