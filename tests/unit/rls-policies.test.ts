@@ -704,16 +704,16 @@ describe("migration 0022 — florists v0 (spec 011 §5.1, AC-14; TASK-211)", () 
   });
 });
 
-describe("migration 0051 — the calendar and florist capacity (spec 024 §5.1; TASK-496)", () => {
-  const up0051 = readMigration("0051_calendar_capacity.sql");
+describe("migration 0053 — the calendar and florist capacity (spec 024 §5.1; TASK-496)", () => {
+  const up0053 = readMigration("0053_calendar_capacity.sql");
 
   it("grants the build SELECT on the calendar and nothing on florist capacity", () => {
-    expect(up0051).toContain(
+    expect(up0053).toContain(
       "GRANT SELECT ON public.country_calendar_day TO app_build;",
     );
-    expect(up0051).toContain(
+    expect(up0053).toContain(
       "REVOKE ALL ON public.partner_capacity_day FROM app_build;",
     );
-    expect(up0051).not.toMatch(/GRANT (?:INSERT|UPDATE|DELETE|TRUNCATE|ALL)/u);
+    expect(up0053).not.toMatch(/GRANT (?:INSERT|UPDATE|DELETE|TRUNCATE|ALL)/u);
   });
 });

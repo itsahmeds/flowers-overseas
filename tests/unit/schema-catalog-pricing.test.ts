@@ -377,9 +377,9 @@ describe("migration 0003 — catalog + pricing (AC-5, AC-8, AC-9, AC-10)", () =>
     expect(values).toHaveLength(7);
   });
 
-  it("0051 narrows the surcharge kinds to the mirror's list (spec 024 §5.1, AC-3)", () => {
+  it("0053 narrows the surcharge kinds to the mirror's list (spec 024 §5.1, AC-3)", () => {
     const narrowed = withoutComments(
-      readFileSync(join(MIGRATIONS_DIR, "0051_calendar_capacity.sql"), "utf8"),
+      readFileSync(join(MIGRATIONS_DIR, "0053_calendar_capacity.sql"), "utf8"),
     );
     expect(checkList(narrowed, "country_price_surcharge_kind_check")).toEqual([
       ...surchargeKinds,
@@ -393,7 +393,7 @@ describe("migration 0003 — catalog + pricing (AC-5, AC-8, AC-9, AC-10)", () =>
       ["product_status_check", productStatuses],
       ["product_source_check", rowSources],
       ["country_price_source_check", rowSources],
-      // `0003` wrote both kinds; `0051` (spec 024 §5.1) narrows the list to `surchargeKinds`.
+      // `0003` wrote both kinds; `0053` (spec 024 §5.1) narrows the list to `surchargeKinds`.
       ["country_price_surcharge_kind_check", ["sunday", "peak_day"]],
       ["addon_kind_check", addonKinds],
       ["category_kind_check", categoryKinds],

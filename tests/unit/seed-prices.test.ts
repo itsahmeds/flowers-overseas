@@ -212,7 +212,7 @@ describe("spec 006 AC-6: every row is money the way plan/07 §4 requires", () =>
   /**
    * The Omnibus mechanism, asserted as a file property: history is superseded rows, so exactly one
    * row per (product, tier, surcharge) may be open-ended. Peak days are not price rows since
-   * `0051` (spec 024 §5.1): they are `seed/data/calendar-days.json`.
+   * `0053` (spec 024 §5.1): they are `seed/data/calendar-days.json`.
    */
   it("keeps exactly one open-ended row per (product, tier, surcharge)", () => {
     for (const iso2 of PRICED_DESTINATIONS) {

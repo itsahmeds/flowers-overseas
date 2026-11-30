@@ -356,7 +356,7 @@ describe("surcharges are dated rows, never a multiplier (§13 Q7, AC-16's data h
   });
 
   it("prices peak days in the seed calendar at each destination's +EUR 6 equivalent (spec 024 §5.1)", () => {
-    // No `country_price` row carries a peak day since `0051`: the 14 Feb and 8 Mar 2027 rows
+    // No `country_price` row carries a peak day since `0053`: the 14 Feb and 8 Mar 2027 rows
     // moved to `seed/data/calendar-days.json` at the same amounts, so no price moved with them.
     expect(
       COUNTRY_PRICES.map((row) => row.surchargeKind).toSorted(),

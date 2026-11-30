@@ -157,7 +157,7 @@ const SPEC_002_COLUMNS: Readonly<Record<string, readonly string[]>> = {
     "observed",
     "indexable_override",
     "promo_start_offset_days",
-    // spec 024 §5.1 (migration `0051_calendar_capacity`, TASK-496).
+    // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496).
     "peak",
   ],
 };
