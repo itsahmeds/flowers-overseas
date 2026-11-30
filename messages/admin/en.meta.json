@@ -14918,5 +14918,25 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "c120a7ee294c27bf0a7793b466761c021dadcc128e9f3004470c447a5c8d9bda"
+  },
+  "admin.flags.confirmBody.subscriptions.open.on": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "79fe8eae8f15ebb13a30954a421ddb599c7b1206a8d27a5c739d41ff2a1100cd"
+  },
+  "admin.flags.confirmBody.subscriptions.open.off": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4224937348146e29f41b9a9826b1986b27d32d959f88a28879889a6a92fad2ce"
+  },
+  "admin.flags.confirmBody.subscriptions.materialise.on": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c3ea06c09bdf054d319efd6061a1d9b5d2e2b9fc4d643694784b90fdbb3c1fc2"
+  },
+  "admin.flags.confirmBody.subscriptions.materialise.off": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b78a2ac7cbe9e6547283d085d1429a0d6cd853be14e9242678b23aee2b2b35e3"
   }
 }

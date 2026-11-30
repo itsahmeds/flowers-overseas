@@ -66,6 +66,15 @@ function specifiersOf(source: string): string[] {
   return found;
 }
 
+/** Whole-statement type imports and re-exports: erased by the compiler, they ship no bytes. */
+const TYPE_ONLY_STATEMENT =
+  /\b(?:import|export)\s+type\s+[^;]*?\bfrom\s*["'][^"']+["']\s*;?/g;
+
+/** The specifiers of `source` that survive compilation (TASK-479's form state imports types). */
+function runtimeSpecifiersOf(source: string): string[] {
+  return specifiersOf(source.replace(TYPE_ONLY_STATEMENT, ""));
+}
+
 /** Resolve a relative or `@/`-aliased specifier to a repository-relative file, or `null`. */
 function resolveLocal(fromFile: string, specifier: string): string | null {
   const base = specifier.startsWith("@/")
@@ -97,7 +106,7 @@ function reachableFrom(entry: string): Reached {
     files.push(file);
     // A `"use server"` module reaches a client as action references only (TASK-522).
     if (file !== entry && isServerActionModule(sourceOf(file))) return;
-    for (const specifier of specifiersOf(sourceOf(file))) {
+    for (const specifier of runtimeSpecifiersOf(sourceOf(file))) {
       const local = resolveLocal(file, specifier);
       if (local === null) {
         if (!packages.has(specifier)) packages.set(specifier, [...chain, file]);
@@ -387,11 +396,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         // `src/modules/geo` never reads the catalogue (spec 008 AC-20).
         "corridorShopEntry",
         // the header in a destination's context (spec 043 §5.3 A; TASK-288): which destination a
-        // route is in, read by the `@header` slot to build the mega menu there (TASK-383), and
-        // the Sending to selector's model and its chooser return path (TASK-384).
+        // route is in, read by the `@header` slot to build the mega menu there (TASK-383).
         "pageDestination",
-        "headerSelectorModel",
-        "routeChooserNext",
         // the occasions index's page component (TASK-113): the page that puts every occasion hub
         // two clicks from any document, which is how AC-21's depth bound closes for the hubs.
         "OccasionsIndexPage",
@@ -450,20 +456,9 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "closestMatches",
         "productChooserHref",
         "rankClosestMatches",
-        // TASK-384/395: the header selector's chooser picker and its not-live target, and the
-        // waitlist's states, boundary schema and two paths (spec 004 item 3, AC-86).
-        "chooserPicker",
-        "notLiveTarget",
-        "WAITLIST_STATES",
-        "WaitlistStateSchema",
-        "waitlistJoinPath",
-        "waitlistPageHref",
         // the mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383), from the
         // existence functions, the taxonomy and the registries; its committed inputs stay inside.
         "megaMenuModel",
-        // spec 049 §5.2's amendment to spec 005 (TASK-481): the one plan price.
-        "planPriceFrom",
-        "planPriceProjection",
         // spec 004 §14 A-founder-2026-10-24a item 4 (TASK-386, TASK-387): the home's model and
         // the dedupe rule (AC-98).
         "dedupeSection",
@@ -495,6 +490,19 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "payoutShareWarningBp",
         // Spec 023 (GA4 item facts), exported on main before this list named it.
         "ga4ProductFacts",
+        // Spec 004 commerce structure (TASK-395): the not-delivering-yet target and the waitlist's states and paths.
+        "WAITLIST_STATES",
+        "WaitlistStateSchema",
+        "notLiveTarget",
+        "waitlistJoinPath",
+        "waitlistPageHref",
+        // Spec 004 header selector (TASK-384): the Sending to picker and its routing.
+        "chooserPicker",
+        "headerSelectorModel",
+        "routeChooserNext",
+        // Spec 049 (TASK-481): a monthly-flowers plan's price, from the one projection.
+        "planPriceFrom",
+        "planPriceProjection",
       ].sort(),
     );
   });
@@ -558,6 +566,7 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/pricing/fx.ts`,
       `${moduleDir}/pricing/history.ts`,
       `${moduleDir}/pricing/money.ts`,
+      // A monthly-flowers plan's price (spec 049; TASK-481).
       `${moduleDir}/pricing/plan.ts`,
       `${moduleDir}/pricing/project.ts`,
       `${moduleDir}/pricing/quote.ts`,

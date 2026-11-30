@@ -415,6 +415,8 @@ describe.skipIf(server.url === undefined)(
           // Spec 048's `0054_business_enquiry` (TASK-479): an enquiry's status moves, asserted by
           // `tests/integration/business-enquiry.test.ts`.
           "business_enquiry",
+          // Spec 030b's `0048_product_origin` (TASK-443): a product's supply origin.
+          "product_origin",
           ...CATALOGUE_CMS_AUDITED_TABLES,
         ].sort(),
       );

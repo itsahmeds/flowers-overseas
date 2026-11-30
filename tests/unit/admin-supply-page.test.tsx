@@ -4,8 +4,8 @@
  * rows and the non-money flags and none of the money strings or money flag texts; a money flag in
  * the URL from ops is a field error and runs no supply query.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 const data = vi.hoisted(() => ({
   roles: ["admin"] as string[],
@@ -103,7 +103,7 @@ vi.mock("@/modules/admin/supply", async (importOriginal) => {
 async function render(search: Record<string, string> = {}): Promise<string> {
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/supply/page.tsx");
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await Page({ searchParams: Promise.resolve(search) }),
   );
 }
@@ -157,7 +157,7 @@ describe("the Made by tab (AC-45)", () => {
     data.from = 1;
     const { MadeByTab } =
       await import("../../src/app/admin/(signed-in)/catalogue/products/made-by.tsx");
-    return renderToStaticMarkup(
+    return renderServerMarkup(
       await MadeByTab({
         productId: P1,
         sku: "FO-BQ-001",

@@ -529,7 +529,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 588 |
+| `tests/unit/` | 589 |
 | `tests/integration/` | 141 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |

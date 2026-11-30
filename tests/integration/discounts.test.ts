@@ -1278,8 +1278,12 @@ describe.skipIf(server.url === undefined)(
       const orderId = await placed(db.sql, c);
       await redeem(db.sql, orderId, id, "guard@example.test", "live");
 
+      // The later migrations roll back first (0038 onwards since this one), so the refused step
+      // is measured against the catalogue at this migration, not at the head.
+      await locked(() => runner(db.url, ["--down", "--to", MY_VERSION]));
+      const atMine = await readCatalogue(db.sql);
       expect(await down()).toContain("DISCOUNT_ROLLBACK_LIVE_ORDERS");
-      expect(await readCatalogue(db.sql)).toEqual(first);
+      expect(await readCatalogue(db.sql)).toEqual(atMine);
       const [still] = await db.sql<
         { n: string }[]
       >`SELECT count(*)::text AS n FROM order_discount`;
