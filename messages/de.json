@@ -139,16 +139,16 @@
   },
   "auth": {
     "account": {
-      "confirmSubmit": "Continue",
-      "email": "Email",
-      "emailInvalid": "Please enter an email address in the form name@example.com.",
-      "expired": "That link has expired or was already used. Enter your email for a new one.",
-      "guestNote": "You never need an account to order.",
-      "intro": "Enter your email and we will send you a link to sign in. No password needed.",
-      "sent": "Check your inbox. If the address is right, your link is on its way. It works once, for one hour.",
-      "signedOut": "You are signed out.",
-      "submit": "Email me a link",
-      "title": "Your account"
+      "confirmSubmit": "Weiter",
+      "email": "E-Mail",
+      "emailInvalid": "Bitte geben Sie eine E-Mail-Adresse im Format name@beispiel.de ein.",
+      "expired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Geben Sie Ihre E-Mail-Adresse ein, um einen neuen zu bekommen.",
+      "guestNote": "Zum Bestellen brauchen Sie nie ein Konto.",
+      "intro": "Geben Sie Ihre E-Mail-Adresse ein, und wir schicken Ihnen einen Link zum Anmelden. Ein Passwort brauchen Sie nicht.",
+      "sent": "Schauen Sie in Ihr Postfach. Stimmt die Adresse, ist Ihr Link unterwegs. Er funktioniert einmal und eine Stunde lang.",
+      "signedOut": "Sie sind abgemeldet.",
+      "submit": "Link per E-Mail senden",
+      "title": "Ihr Konto"
     }
   },
   "breadcrumb": {
@@ -557,7 +557,7 @@
     "homeLink": "Startseite"
   },
   "company": {
-    "controller": "This website is run by {name}. For questions about your cookie choices or your personal data, call or WhatsApp {phone}.",
+    "controller": "Diese Website wird von {name} betrieben. Bei Fragen zu Ihren Cookie-Einstellungen oder Ihren personenbezogenen Daten rufen Sie uns an oder schreiben Sie per WhatsApp an {phone}.",
     "description": "Wir verschicken Blumengrüße in ganz Europa. Sie bestellen bei uns; unser Florist am Wohnort der empfangenden Person bindet den Strauß und übergibt ihn persönlich.",
     "operatedBy": "Operated by {legalName}, {address}, {registrationNumber}.",
     "support": {
@@ -786,12 +786,12 @@
   "delivery": {
     "corridorLink": "Was wir Ihnen über das Blumenschenken in {country} sagen können",
     "countdown": {
-      "tomorrow": "Order within {duration} for delivery tomorrow"
+      "tomorrow": "Bestellen Sie innerhalb von {duration} für die Lieferung morgen"
     },
     "legend": "Wann soll der Strauß ankommen?",
     "picker": {
       "live": "Bestellen bis {time} in {city}, nach der Uhrzeit des Empfängers, nicht Ihrer",
-      "preview": "This is how delivery dates will work in {country}. Ordering opens soon.",
+      "preview": "So werden die Liefertermine in {country} funktionieren. Bestellungen sind bald möglich.",
       "unavailable": "Liefertermine für {country} öffnen, sobald man bestellen kann."
     },
     "reason": {
@@ -829,7 +829,7 @@
     },
     "state": {
       "deliveringNow": "Wir liefern",
-      "guideNotDelivering": "Ordering opens soon"
+      "guideNotDelivering": "Bald bestellbar"
     }
   },
   "destinationsHub": {
@@ -1174,7 +1174,7 @@
     "answerBy": "Antworten bis {time}",
     "bouquets": {
       "askChange": "Änderung anfragen",
-      "changeSubject": "Change request: {sku}, size {size}",
+      "changeSubject": "Änderungswunsch: {sku}, Größe {size}",
       "empty": "Noch keine Sträuße. Wir fügen sie hier hinzu, sobald wir sie mit Ihnen vereinbart haben.",
       "intro": "Das sind die Sträuße, die Sie für uns binden, und der Betrag, den Sie für jede Größe erhalten.",
       "navLabel": "Bereiche",
@@ -1263,7 +1263,7 @@
       "occasions": "Anlässe",
       "privacy": "Datenschutz",
       "terms": "AGB",
-      "trackOrder": "Track an order",
+      "trackOrder": "Bestellung verfolgen",
       "withdrawal": "Widerruf und Erstattung"
     },
     "payment": {
@@ -1290,17 +1290,17 @@
       "error": {
         "area": "Bitte sagen Sie uns, wohin Sie liefern.",
         "capacity": "Bitte geben Sie eine ganze Zahl von 1 bis 500 ein.",
-        "contactBy": "Please choose how we should contact you.",
+        "contactBy": "Bitte wählen Sie, wie wir Sie kontaktieren sollen.",
         "contactName": "Bitte nennen Sie uns Ihren Namen.",
         "country": "Bitte wählen Sie ein Land.",
         "email": "Bitte geben Sie eine E-Mail-Adresse wie name@example.com ein.",
-        "language": "Please choose a language.",
+        "language": "Bitte wählen Sie eine Sprache.",
         "phone": "Bitte geben Sie eine Telefonnummer ein, unter der wir Sie erreichen.",
-        "registration": "Please keep the registration number to 100 characters.",
+        "registration": "Die Registernummer darf höchstens 100 Zeichen lang sein.",
         "shopName": "Bitte nennen Sie uns den Namen Ihres Geschäfts.",
         "town": "Bitte nennen Sie uns Ihren Ort.",
         "website": "Bitte geben Sie eine vollständige Webadresse ein, die mit https:// beginnt.",
-        "weekends": "Please tell us whether you deliver at weekends."
+        "weekends": "Bitte sagen Sie uns, ob Sie am Wochenende liefern."
       },
       "errorSummary": "Bitte prüfen Sie diese Angaben",
       "failed": "Wir konnten Ihre Bewerbung nicht senden. Ihre Angaben sind noch hier. Versuchen Sie es erneut, oder rufen Sie uns an oder schreiben Sie uns unter {phoneDisplay}.",
@@ -1331,9 +1331,9 @@
         },
         "language": {
           "de": "Deutsch",
-          "en": "English",
+          "en": "Englisch",
           "label": "Sprache",
-          "pl": "Polski"
+          "pl": "Polnisch"
         },
         "phone": {
           "help": "Die Nummer, die wir anrufen und an die wir Aufträge schicken",
@@ -1391,7 +1391,7 @@
   },
   "home": {
     "comingUp": {
-      "more": "and {count} more"
+      "more": "und {count} weitere"
     },
     "dates": {
       "heading": "Tage, an denen sich <em>Blumen lohnen</em>"
@@ -1427,9 +1427,9 @@
       "heading": "Was ist der <em>Anlass?</em>"
     },
     "picker": {
-      "label": "Where should the flowers go?",
-      "search": "Search all countries",
-      "submit": "Show prices"
+      "label": "Wohin sollen die Blumen gehen?",
+      "search": "Alle Länder durchsuchen",
+      "submit": "Preise anzeigen"
     },
     "proof": {
       "guarantee": {
@@ -1470,7 +1470,7 @@
   },
   "infoPages": {
     "company": {
-      "detailsToFollow": "Flowers Overseas LLC is registered in Wyoming, USA. We will publish its full company details on this page before our first order."
+      "detailsToFollow": "Die Flowers Overseas LLC ist in Wyoming, USA, eingetragen. Die vollständigen Firmenangaben veröffentlichen wir auf dieser Seite vor unserer ersten Bestellung."
     },
     "contact": {
       "body": "Ein Mensch antwortet. Rufen Sie uns an oder schreiben Sie uns auf WhatsApp, und nennen Sie Ihre Bestellnummer, falls Sie eine haben.",
@@ -1579,8 +1579,8 @@
       "orders": "Meine Bestellungen",
       "signIn": "Anmelden"
     },
-    "basket": "Basket",
-    "basketCount": "{count, plural, one {Basket, # bouquet} other {Basket, # bouquets}}",
+    "basket": "Warenkorb",
+    "basketCount": "{count, plural, one {Warenkorb, # Strauß} other {Warenkorb, # Sträuße}}",
     "categories": {
       "label": "Kategorien"
     },
@@ -1597,38 +1597,38 @@
     },
     "forFlorists": "Für Floristen",
     "mega": {
-      "allDestinations": "All destinations",
-      "allFlowers": "All flowers",
-      "allOccasions": "All occasions",
-      "byColour": "By colour",
-      "byFlower": "By flower",
-      "byPrice": "By price",
-      "byType": "By type",
-      "comingUp": "Coming up",
-      "everyDay": "Every day",
-      "extras": "Extras you can add",
-      "flowers": "Flowers",
-      "forWhom": "For whom",
-      "open": "Ordering open",
-      "plantsGifts": "Plants & gifts",
+      "allDestinations": "Alle Länder",
+      "allFlowers": "Alle Blumen",
+      "allOccasions": "Alle Anlässe",
+      "byColour": "Nach Farbe",
+      "byFlower": "Nach Blume",
+      "byPrice": "Nach Preis",
+      "byType": "Nach Art",
+      "comingUp": "Demnächst",
+      "everyDay": "Für jeden Tag",
+      "extras": "Extras zum Dazulegen",
+      "flowers": "Blumen",
+      "forWhom": "Für wen",
+      "open": "Bestellbar",
+      "plantsGifts": "Pflanzen & Geschenke",
       "recipient": {
-        "colleague": "For a colleague",
-        "grandparents": "For grandparents",
-        "mum": "For mum",
-        "newParents": "For new parents",
-        "partner": "For someone you love"
+        "colleague": "Für Kollegen",
+        "grandparents": "Für Großeltern",
+        "mum": "Für Mama",
+        "newParents": "Für frischgebackene Eltern",
+        "partner": "Für einen geliebten Menschen"
       },
-      "soon": "Opening soon"
+      "soon": "Bald bestellbar"
     },
     "menu": {
       "label": "Menü"
     },
     "search": {
-      "label": "Search bouquets, occasions, countries and help",
+      "label": "Sträuße, Anlässe, Länder und Hilfe durchsuchen",
       "submit": "Suchen"
     },
-    "sendingTo": "Sending to {country}",
-    "sendingToChoose": "Sending to: choose a country",
+    "sendingTo": "Lieferung nach: {country}",
+    "sendingToChoose": "Lieferung nach: Land wählen",
     "utility": {
       "cutoff": "Bis 14:00 Uhr Warschauer Zeit bestellen, Lieferung heute",
       "cutoffShort": "Bis 14:00 Uhr Warschau · heute",
@@ -1645,7 +1645,7 @@
     "aboutHeading": "Was man verschickt",
     "countryColumn": "Land",
     "dateColumn": "Datum",
-    "dateUnknown": "Omitted: we cannot compute this country's date yet",
+    "dateUnknown": "Ausgelassen: Das Datum für dieses Land können wir noch nicht berechnen",
     "datesCaption": "{entity} in jedem Zielland, das wir abdecken, berechnet nach der Regel des jeweiligen Landes",
     "datesEyebrow": "Die Termine",
     "datesHeading": "Wann der Tag ist, dort, wo wir liefern",
@@ -1726,7 +1726,7 @@
       "notDeliveredRefunded": "Wir konnten diese Bestellung nicht zustellen. Wir haben {amount} erstattet.",
       "notDeliveredRefunding": "Wir konnten diese Bestellung nicht zustellen. Wir erstatten {amount} auf Ihr ursprüngliches Zahlungsmittel.",
       "paid": "Vielen Dank. Ihre Bestellung ist bei uns.",
-      "yourOrder": "Your order"
+      "yourOrder": "Ihre Bestellung"
     },
     "error": {
       "authenticationFailed": "Wir konnten die Zahlung bei Ihrer Bank nicht bestätigen. Bitte versuchen Sie es erneut.",
@@ -1740,24 +1740,24 @@
       "unavailable": "Zahlungen sind gerade nicht möglich. Es wurde nichts berechnet. Bitte versuchen Sie es in ein paar Minuten erneut."
     },
     "step": {
-      "cancelling": "Cancelling",
-      "delivery": "Delivery",
-      "deliveryItem": "Delivery {n} of {total}: {item} · {date}, {city}",
+      "cancelling": "Stornieren",
+      "delivery": "Lieferung",
+      "deliveryItem": "Lieferung {n} von {total}: {item} · {date}, {city}",
       "deliveryWhen": "{date}, {city}",
-      "draftLabel": "Draft, not in force",
+      "draftLabel": "Entwurf, nicht in Kraft",
       "item": "{name}, {details}",
       "noScript": "Zum Bezahlen wird JavaScript benötigt. Schalten Sie es ein, oder rufen Sie uns an oder schreiben Sie uns, dann helfen wir Ihnen beim Bestellen.",
-      "notPaidYet": "Not paid yet. Nothing was charged.",
-      "payTitle": "Payment",
-      "preContractTitle": "Before you pay",
-      "printedCard": "with a printed card",
-      "processedBy": "Card payments are processed by Stripe. We never store card numbers.",
-      "seller": "Seller",
+      "notPaidYet": "Noch nicht bezahlt. Es wurde nichts abgebucht.",
+      "payTitle": "Zahlung",
+      "preContractTitle": "Vor dem Bezahlen",
+      "printedCard": "mit gedruckter Karte",
+      "processedBy": "Kartenzahlungen wickelt Stripe ab. Kartennummern speichern wir nie.",
+      "seller": "Verkäufer",
       "submitting": "Ihre Zahlung wird verarbeitet…",
       "testLabel": "Testmodus. Verwenden Sie eine Testkarte. Es fließt kein echtes Geld.",
-      "total": "Total",
+      "total": "Gesamt",
       "totalIncluded": "{amount}, VAT and delivery included",
-      "whatYouBuy": "What you buy"
+      "whatYouBuy": "Was Sie kaufen"
     }
   },
   "product": {
@@ -1770,15 +1770,15 @@
     },
     "demo": {
       "body": "Sobald Bestellungen möglich sind, ist das der Preis, den Sie zahlen. In einem späteren Schritt kommt nichts dazu.",
-      "heading": "Ordering opens soon"
+      "heading": "Bald bestellbar"
     },
     "destination": {
       "change": "Ziel ändern",
       "label": "Wohin geht der Strauß?"
     },
     "entry": {
-      "addToBasket": "Add to basket",
-      "demo": "Try a demo order"
+      "addToBasket": "In den Warenkorb",
+      "demo": "Probebestellung ausprobieren"
     },
     "excludes": "Was der Preis nicht enthält: eine Vase. Auf dem Foto steht der Strauß in einer Vase, geliefert wird er eingewickelt. Deshalb sagen wir es hier, statt es das Bild andeuten zu lassen.",
     "eyebrow": "{descriptor} · für {country}",
@@ -1810,8 +1810,8 @@
     },
     "vat": "VAT {rate}",
     "unavailable": {
-      "line": "{product} is not available for delivery to {country}. These are the closest we send there.",
-      "back": "See {product} for {country}"
+      "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten.",
+      "back": "{product} für {country} ansehen"
     }
   },
   "reviews": {
@@ -1892,49 +1892,49 @@
     }
   },
   "search": {
-    "anyDate": "Show every date",
-    "browseOccasions": "Browse by occasion",
+    "anyDate": "Alle Termine anzeigen",
+    "browseOccasions": "Nach Anlass stöbern",
     "chip": {
-      "choose": "Choose a country",
-      "remove": "Show all countries"
+      "choose": "Land wählen",
+      "remove": "Alle Länder anzeigen"
     },
-    "didYouMean": "Did you mean {suggestion}?",
+    "didYouMean": "Meinten Sie {suggestion}?",
     "groups": {
-      "bouquets": "Bouquets",
-      "categories": "Flowers",
-      "destinations": "Countries",
-      "help": "Help and information",
-      "occasions": "Occasions"
+      "bouquets": "Sträuße",
+      "categories": "Blumen",
+      "destinations": "Länder",
+      "help": "Hilfe und Informationen",
+      "occasions": "Anlässe"
     },
-    "heading": "Search",
-    "hiddenByDate": "{count, plural, one {# more bouquet matches but cannot arrive on {date}.} other {# more bouquets match but cannot arrive on {date}.}}",
+    "heading": "Suche",
+    "hiddenByDate": "{count, plural, one {# weiterer Strauß passt, kann aber nicht am {date} ankommen.} other {# weitere Sträuße passen, können aber nicht am {date} ankommen.}}",
     "meta": {
-      "title": "Search"
+      "title": "Suche"
     },
-    "next": "Next page",
-    "noResults": "We found nothing for “{query}”. Try a flower, a colour or an occasion.",
-    "previous": "Previous page",
+    "next": "Nächste Seite",
+    "noResults": "Zu „{query}“ haben wir nichts gefunden. Versuchen Sie es mit einer Blume, einer Farbe oder einem Anlass.",
+    "previous": "Vorherige Seite",
     "ranking": {
-      "disclosure": "Bouquets that match your words most closely come first. Among equally close matches, those we can send to the destination you chose come first, then those with a photograph, then our own order. Nobody pays us to place a bouquet higher, and the order does not depend on who you are or where you are."
+      "disclosure": "Sträuße, die am besten zu Ihren Suchwörtern passen, stehen oben. Bei gleich guter Übereinstimmung kommen zuerst die, die wir in Ihr gewähltes Land schicken können, dann die mit Foto, dann unsere eigene Reihenfolge. Niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und die Reihenfolge hängt nicht davon ab, wer Sie sind oder wo Sie sind."
     },
-    "rateLimited": "Too many searches in a short time. Please wait a moment and try again.",
-    "resultsHeading": "Results for “{query}”",
+    "rateLimited": "Zu viele Suchen in kurzer Zeit. Bitte warten Sie einen Moment und versuchen Sie es dann erneut.",
+    "resultsHeading": "Ergebnisse für „{query}“",
     "suggest": {
-      "all": "See all results for “{query}”",
-      "count": "{count, plural, one {# suggestion} other {# suggestions}}",
+      "all": "Alle Ergebnisse für „{query}“ ansehen",
+      "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
       "kind": {
-        "category": "Flowers",
-        "destination": "Country",
-        "occasion": "Occasion",
-        "page": "Help",
-        "product": "Bouquet"
+        "category": "Blumen",
+        "destination": "Land",
+        "occasion": "Anlass",
+        "page": "Hilfe",
+        "product": "Strauß"
       }
     },
-    "tooShort": "Type at least two letters."
+    "tooShort": "Geben Sie mindestens zwei Buchstaben ein."
   },
   "shop": {
     "card": {
-      "localSpecial": "Only in {country}"
+      "localSpecial": "Nur in {country}"
     },
     "cardNote": {
       "heading": "Zu jedem davon gehört eine Karte, ohne Aufpreis."
@@ -1946,17 +1946,17 @@
       "siblingsHeading": "Auch für {country}"
     },
     "choose": {
-      "all": "Every country we send to",
-      "closest": "Did you mean <countries></countries>?",
-      "continue": "Continue to {country}",
-      "noMatch": "We could not find “{query}”.",
-      "remember": "We will remember this country on this device. Change it any time under Sending to."
+      "all": "Alle Länder, in die wir liefern",
+      "closest": "Meinten Sie <countries></countries>?",
+      "continue": "Weiter mit {country}",
+      "noMatch": "Wir haben „{query}“ nicht gefunden.",
+      "remember": "Wir merken uns dieses Land auf diesem Gerät. Sie können es jederzeit unter „Lieferung nach“ ändern."
     },
     "chosen": {
       "line": "Versand nach {country}"
     },
     "cta": {
-      "chooseCountry": "Choose where to send"
+      "chooseCountry": "Lieferland wählen"
     },
     "empty": {
       "body": "Heute haben wir nichts, was wir in {country} liefern können. Im Ratgeber zu {country} steht, was wir über das Blumenschenken dort gelernt haben, und auf den Seiten zu den Anlässen finden Sie die Termine.",
@@ -1969,9 +1969,9 @@
       "label": "{count, plural, one {# Strauß auf dieser Seite} other {# Sträuße auf dieser Seite}}"
     },
     "h1": {
-      "countryCategory": "{entity} to {country}",
-      "countryOccasion": "{occasion} flowers to {country}",
-      "countryShopRoot": "Flowers to {country}"
+      "countryCategory": "{entity} nach {country}",
+      "countryOccasion": "Blumen zum Anlass {occasion} nach {country}",
+      "countryShopRoot": "Blumen nach {country}"
     },
     "hub": {
       "noMoney": "Auf dieser Seite zeigen wir keinen Preis, denn er hängt davon ab, wohin die Blumen gehen. Wählen Sie ein Ziel, und jeder Preis dort enthält MwSt. und Lieferung."
@@ -2001,11 +2001,11 @@
         "under": "Unter {amount}"
       },
       "bandWord": {
-        "high": "Higher prices",
-        "low": "Lower prices",
-        "mid": "Middle prices"
+        "high": "Höhere Preise",
+        "low": "Günstigere Preise",
+        "mid": "Mittlere Preise"
       },
-      "choose": "Choose a country to see the price"
+      "choose": "Wählen Sie ein Land, um den Preis zu sehen"
     },
     "root": {
       "dateColumn": "Datum",
@@ -2026,7 +2026,7 @@
       "tilesHeading": "Nach Art",
       "tilesSubheading": "Auswahl eingrenzen"
     },
-    "seeAll": "{count, plural, one {See the one bouquet} other {See all #}}",
+    "seeAll": "{count, plural, one {Den einen Strauß ansehen} other {Alle # ansehen}}",
     "sort": {
       "default": "Unsere Reihenfolge",
       "priceAsc": "Preis: aufsteigend",
@@ -2035,24 +2035,24 @@
     "toolbar": {
       "count": "{count, plural, one {# Strauß} other {# Sträuße}}",
       "disclosure": "Die Reihenfolge wählen wir selbst, nicht nach Verkäufen, Beliebtheit oder Bezahlung. Sie ist für alle gleich.",
-      "howWeSort": "How we sort",
+      "howWeSort": "So sortieren wir",
       "sortLabel": "Sortieren nach",
       "submit": "Sortieren",
       "summary": "{count, plural, one {# Strauß} other {# Sträuße}} · Seite {page} von {pageCount}"
     }
   },
   "trackLookup": {
-    "body": "Enter your order reference and the email you ordered with. We email you the tracking link.",
-    "email": "Email you ordered with",
-    "emailPlaceholder": "name@example.com",
+    "body": "Geben Sie Ihre Bestellnummer und die E-Mail-Adresse ein, mit der Sie bestellt haben. Wir mailen Ihnen den Link zur Sendungsverfolgung.",
+    "email": "E-Mail-Adresse Ihrer Bestellung",
+    "emailPlaceholder": "name@beispiel.de",
     "meta": {
-      "title": "Find your order"
+      "title": "Bestellung finden"
     },
-    "reference": "Order reference",
+    "reference": "Bestellnummer",
     "referencePlaceholder": "FO-XXXX-XXXX",
-    "sent": "If that order exists, we have emailed its link to the address it was placed with.",
-    "submit": "Send me the link",
-    "title": "Find your order"
+    "sent": "Wenn es diese Bestellung gibt, haben wir den Link an die Adresse geschickt, mit der sie aufgegeben wurde.",
+    "submit": "Link zusenden",
+    "title": "Bestellung finden"
   },
   "tracking": {
     "calendar": {
@@ -2131,13 +2131,13 @@
       "name": "The price includes delivery and VAT"
     },
     "promise": {
-      "line": "Not fresh on arrival? Send us a photo within 72 hours and we'll replace them or refund you in full."
+      "line": "Nicht frisch angekommen? Schicken Sie uns innerhalb von 72 Stunden ein Foto, und wir ersetzen die Blumen oder erstatten Ihnen den vollen Betrag."
     },
     "photo": {
-      "short": "Photo at the door"
+      "short": "Foto an der Tür"
     },
     "payment": {
-      "name": "Secure payment"
+      "name": "Sichere Zahlung"
     }
   },
   "whatsapp": {
@@ -2154,19 +2154,19 @@
   },
   "destination": {
     "notLive": {
-      "line": "We don't deliver to {country} yet."
+      "line": "Nach {country} liefern wir noch nicht."
     }
   },
   "waitlist": {
-    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
-    "submit": "Tell me",
-    "done": "Thank you. Please confirm with the link we just emailed you.",
+    "consent": "Schreiben Sie mir einmal eine E-Mail, sobald Sie nach {country} liefern. Ich kann mich jederzeit abmelden.",
+    "submit": "Benachrichtigen",
+    "done": "Vielen Dank. Bitte bestätigen Sie über den Link, den wir Ihnen gerade gemailt haben.",
     "error": {
-      "consent": "Please tick the box so we may email you.",
-      "email": "Please enter your email address.",
-      "retry": "That did not go through. Please try again in a minute."
+      "consent": "Bitte setzen Sie das Häkchen, damit wir Ihnen schreiben dürfen.",
+      "email": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
+      "retry": "Das hat nicht geklappt. Bitte versuchen Sie es in einer Minute noch einmal."
     },
-    "confirmed": "Thank you. We will email you once when we start delivering to {country}.",
-    "stopped": "Done. We will not email you about {country}."
+    "confirmed": "Vielen Dank. Wir schreiben Ihnen einmal, sobald wir nach {country} liefern.",
+    "stopped": "Erledigt. Wir schreiben Ihnen nicht mehr wegen {country}."
   }
 }
