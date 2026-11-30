@@ -224,7 +224,13 @@ describe("AC-37: the PL classic roses at the Polish market price, everything els
           row.vatRateBp,
         ].join("|"),
       ),
-    ).toEqual(SURCHARGE_ADDON_BASE.surcharges);
+    ).toEqual(
+      // Migration `0053` (spec 024 §5.1, TASK-496) moved the peak-day rows, at the same amounts,
+      // to `seed/data/calendar-days.json`; the Sunday rows stay as they were.
+      SURCHARGE_ADDON_BASE.surcharges.filter(
+        (row) => row.split("|")[2] !== "peak_day",
+      ),
+    );
     expect(
       ADDON_COUNTRY_PRICES.map((row) =>
         [
