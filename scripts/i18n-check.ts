@@ -1033,7 +1033,7 @@ export type BodyCopyLocale = Pick<
 /**
  * Check 15. Every authored value that is not head copy (check 13 holds those to the stricter
  * rule), locale by locale; a `PENDING_DASH_KEYS` entry is skipped while it holds a dash and named
- * once it does not, in any locale, so the list only shrinks.
+ * once it does not, in any locale that carries it, so the list only shrinks.
  */
 export function bodyPunctuationProblems(
   locales: readonly BodyCopyLocale[],
@@ -1041,10 +1041,12 @@ export function bodyPunctuationProblems(
 ): Problem[] {
   const problems: Problem[] = [];
   const pendingByKey = new Map(pending.map((entry) => [entry.key, entry]));
+  const present = new Set<string>();
   const stillDashed = new Set<string>();
   for (const locale of locales) {
     for (const [key, value] of locale.flat) {
       if (isHeadMessageKey(key)) continue;
+      present.add(key);
       const found = bodyDashesIn(value);
       if (found.length === 0) continue;
       if (pendingByKey.has(key)) {
@@ -1059,7 +1061,8 @@ export function bodyPunctuationProblems(
     }
   }
   for (const entry of pending) {
-    if (stillDashed.has(entry.key)) continue;
+    // A key the tree does not carry (a fixture catalogue) has nothing to judge.
+    if (!present.has(entry.key) || stillDashed.has(entry.key)) continue;
     problems.push({
       file: "src/modules/i18n/head-punctuation.ts",
       key: entry.key,
