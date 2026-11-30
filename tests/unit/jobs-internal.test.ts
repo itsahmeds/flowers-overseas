@@ -324,7 +324,7 @@ describe("the route files, as Next loads them", () => {
       (call) => call[1] === "merchant.feed.verify",
     );
     expect(enqueue).toHaveBeenCalledTimes(
-      21 + nightly.length + feedCheck.length,
+      22 + nightly.length + feedCheck.length,
     );
     expect(
       enqueue.mock.calls

@@ -169,7 +169,7 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     // 40, plus spec 012b's `catalogue.publish` and `cache.invalidate` (TASK-295), plus spec 018's
     // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
     // spec 018's four `privacy.*` jobs (TASK-345).
-    expect(new Set(JOB_NAMES).size).toBe(51);
+    expect(new Set(JOB_NAMES).size).toBe(52);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 
