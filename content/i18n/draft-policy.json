@@ -262,6 +262,10 @@
         "reason": "same-word"
       },
       {
+        "key": "breadcrumb.blog",
+        "reason": "same-word"
+      },
+      {
         "key": "breadcrumb.entity",
         "reason": "icu-only"
       },
@@ -333,6 +337,10 @@
       {
         "key": "floristInbox.bouquets.sku",
         "reason": "icu-only"
+      },
+      {
+        "key": "footer.link.blog",
+        "reason": "same-word"
       },
       {
         "key": "footer.link.cookies",
@@ -412,6 +420,10 @@
         "reason": "icu-only"
       },
       {
+        "key": "breadcrumb.blog",
+        "reason": "same-word"
+      },
+      {
         "key": "breadcrumb.entity",
         "reason": "icu-only"
       },
@@ -469,6 +481,10 @@
       },
       {
         "key": "floristAuth.menu",
+        "reason": "same-word"
+      },
+      {
+        "key": "footer.link.blog",
         "reason": "same-word"
       },
       {

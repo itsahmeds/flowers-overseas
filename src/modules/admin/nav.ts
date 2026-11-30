@@ -27,6 +27,7 @@ export interface AdminNavItem {
     | "media"
     | "countries"
     | "coverage"
+    | "blog"
     | "publish"
     | "flags"
     | "audit"
@@ -137,6 +138,13 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "coverage",
     href: "/admin/coverage",
     permissions: ["catalogue.read"],
+    built: true,
+  },
+  // Spec 044 §5.3 (TASK-323): the posts, for `blog.edit` (admin, content).
+  {
+    key: "blog",
+    href: "/admin/blog",
+    permissions: ["blog.edit"],
     built: true,
   },
   // Spec 012b §2.3 (TASK-295): structural changes go out here.

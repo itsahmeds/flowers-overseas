@@ -151,7 +151,22 @@
       "title": "Ihr Konto"
     }
   },
+  "blog": {
+    "index": {
+      "h1": "Der Blog von Flowers Overseas",
+      "intro": "Bräuche, Anlässe und praktische Tipps, wenn Sie jemandem in einem anderen Land Blumen schicken.",
+      "seoDescription": "Bräuche, Anlässe und praktische Tipps, wenn Sie jemandem in einem anderen europäischen Land Blumen schicken, von Flowers Overseas.",
+      "seoTitle": "Blog: Blumen in ganz Europa verschicken | Flowers Overseas"
+    },
+    "post": {
+      "byline": "Von {name}",
+      "nextCorridor": "Unser Ratgeber zum Blumenversand nach {country}",
+      "published": "Veröffentlicht am {date}",
+      "updated": "Aktualisiert am {date}"
+    }
+  },
   "breadcrumb": {
+    "blog": "Blog",
     "destinations": "Blumen senden nach",
     "entity": "{name}",
     "occasions": "Anlässe",
@@ -1258,6 +1273,7 @@
       "sending": "Versand"
     },
     "link": {
+      "blog": "Blog",
       "cookies": "Cookies",
       "deliveryAndPayment": "Lieferung und Zahlung",
       "destinations": "Zielländer",
