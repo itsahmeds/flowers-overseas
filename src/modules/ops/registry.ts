@@ -417,6 +417,25 @@ export const ALERT_REGISTRY = {
     actBy: "none",
     runbook: rb("site-down", "search-slow"),
   },
+  // Spec 046 §11 (TASK-454): the daily Google feed parity check found a page that differs from
+  // its feed item, or could not run (the feed key is the sub-key); and a flagged feed served no
+  // item on two consecutive daily runs in the indexing environment.
+  "merchant.feed_check_failed": {
+    severity: "P2",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("google-merchant-center", "merchant-feed-check-failed"),
+  },
+  "merchant.feed_empty": {
+    severity: "P3",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("google-merchant-center", "merchant-feed-empty"),
+  },
 } as const satisfies Record<string, AlertDefinition>;
 
 export type AlertName = keyof typeof ALERT_REGISTRY;
