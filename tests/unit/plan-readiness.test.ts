@@ -3,12 +3,16 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 import {
   type PlanReadinessSources,
   planCheckoutMode,
   planReadiness,
 } from "@/modules/subscriptions";
 import { planOpen } from "@/lib/plan-open";
+
+import { startCheckout } from "../../src/modules/checkout/start.ts";
 
 const READY: PlanReadinessSources = {
   coversSubscription: () => true,
@@ -91,5 +95,40 @@ describe("planOpen", () => {
     await expect(
       planOpen("PL", () => Promise.reject(new Error("no database"))),
     ).resolves.toBe(false);
+  });
+});
+
+describe("the start route for a plan (AC-8's start half)", () => {
+  it("writes nothing and sends the buyer back to the plan page while the plan checkout is closed", async () => {
+    const host = "staging.flowersoverseas.com";
+    const response = await startCheckout(
+      new Request(`https://${host}/api/checkout/start`, {
+        method: "POST",
+        headers: {
+          Origin: `https://${host}`,
+          Host: host,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          locale: "en-gb",
+          countryIso: "PL",
+          sku: "FO-BQ-034",
+          kind: "subscription",
+          tierKey: "stems_15",
+          deliveries: "6",
+          date: "2027-03-05",
+          expectedTotalMinor: "28140",
+          expectedCurrency: "GBP",
+        }),
+      }),
+      {
+        flags: () => Promise.reject(new Error("no database is touched")),
+      },
+    );
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(
+      "/en-gb/poland/flower-subscription",
+    );
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 });

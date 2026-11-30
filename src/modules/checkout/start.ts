@@ -52,6 +52,7 @@ import {
   type Quote,
   getProduct,
   listTiers,
+  planPagePath,
   productAlternatePaths,
 } from "@/modules/catalog";
 
@@ -285,11 +286,32 @@ export async function startCheckout(
   }
 }
 
+/**
+ * A plan page's Continue (spec 049 §2 "Buying a plan"; TASK-482). The subscription draft on the
+ * four-step checkout is not built yet (TASK-482's carry-forward), so a plan is `closed` at the
+ * start route: nothing is written and the buyer goes back to the plan page, never to a product
+ * page.
+ */
+function planStartClosed(fields: Record<string, string>): Response {
+  refused("plan_checkout_closed");
+  const locale = fields["locale"];
+  const countryIso = fields["countryIso"];
+  return seeOther(
+    locale !== undefined &&
+      isLocaleCode(locale) &&
+      countryIso !== undefined &&
+      isCountryIso2(countryIso)
+      ? planPagePath(locale, countryIso)
+      : "/",
+  );
+}
+
 async function startFromFields(
   request: Request,
   fields: Record<string, string> | null,
   dependencies: StartDependencies,
 ): Promise<Response> {
+  if (fields?.["kind"] === "subscription") return planStartClosed(fields);
   const parsed = CheckoutStartSchema.safeParse(fields ?? undefined);
   if (!parsed.success) {
     refused("invalid_selection");
