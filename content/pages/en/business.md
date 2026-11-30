@@ -1,8 +1,8 @@
 ---
-seoTitle: "Corporate flowers to Poland and Europe | Flowers Overseas"
+seoTitle: "Corporate flowers across Europe | Flowers Overseas"
 seoDescription: "Send flowers on your company's behalf to employees, clients and teams abroad. Order online, or tell us what you need and we will come back to you."
 h1: "Flowers for your team and clients abroad"
-intro: "Send flowers on your company's behalf to Poland and across Europe. Made fresh and delivered by hand on the date you choose."
+intro: "Send flowers on your company's behalf to people across Europe. Made fresh and delivered by hand on the date you choose."
 sections:
   - id: how
     heading: "How it works for a company today"
@@ -11,11 +11,11 @@ sections:
     heading: "What companies send us for"
     items:
       - title: "Family news abroad"
-        text: "A colleague's mother has died in Kraków, or a baby has arrived in a team member's family in another country. Flowers from the company say what an email cannot, at the door of the people who matter to them."
+        text: "A colleague's mother has died in another country, or a baby has arrived in a team member's family in another country. Flowers from the company say what an email cannot, at the door of the people who matter to them."
       - title: "Clients in another country"
         text: "A contract signed, a project finished, a client who helped you through a hard year. A bouquet on their desk in another country is remembered long after the call is over."
       - title: "A team on a national day"
-        text: "Women's Day in Poland, Mother's Day, the end of a busy season. When your people work in several countries, tell us the list once and every person gets flowers on the right day."
+        text: "Women's Day, Mother's Day, the end of a busy season. When your people work in several countries, tell us the list once and every person gets flowers on the right day."
       - title: "Condolences on the company's behalf"
         text: "When someone your company knew has died, flowers for the family or the funeral show that the company cares. We handle these gifts quietly and keep you informed."
   - id: deliver
