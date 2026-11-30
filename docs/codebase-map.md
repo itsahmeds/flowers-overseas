@@ -20,7 +20,7 @@ task actually touches.
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +63 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +162 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +163 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +26 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/ops-alerts.test.ts` +5 |
@@ -483,6 +483,7 @@ task actually touches.
 | `fx-refresh.ts` | — | Weekday FX rebuild: rebuild each Railway `web`… |
 | `fx-snapshot.ts` | — | Build-time ECB fetch: the day's euro reference… |
 | `gates-cheap.ts` | `gates:cheap` | `pnpm gates:cheap` — every cheap gate of… |
+| `i18n-check-drafts.ts` | — | `pnpm i18n:check` check 10, "drafts" (spec 003… |
 | `i18n-check-scope.ts` | — | `pnpm i18n:check` check 11, "scope" |
 | `i18n-check.ts` | `i18n:check` | `pnpm i18n:check` (spec 003 §2 "Lint, checks,… |
 | `i18n-draft.ts` | `i18n:draft` | `pnpm i18n:draft --locale <code> [--dry-run]` |
@@ -517,7 +518,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 585 |
+| `tests/unit/` | 586 |
 | `tests/integration/` | 139 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
