@@ -3,10 +3,11 @@
  *
  * `planSchedule` and `isStandardDate` are pure and take surcharge dates as data; this reads them
  * from spec 005's `dateSurcharges()` for the span a plan can reach, in windows of at most
- * `SURCHARGE_WINDOW_DAYS` (the catalogue's range bound).
+ * `SURCHARGE_WINDOW_DAYS` (the catalogue's range bound). In the catalogue since TASK-482, so the plan
+ * page reads it without importing the plan service.
  */
 import type { CountryIso2 } from "@/config/countries";
-import { dateSurcharges } from "@/modules/catalog";
+import { dateSurcharges } from "./pricing/resolve";
 import { addDays, type StandardDateSources } from "@/modules/geo";
 
 /** `dateSurcharges()`'s longest range, in days (spec 005's `MAX_SURCHARGE_RANGE_DAYS`). */

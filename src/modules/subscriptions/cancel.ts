@@ -24,6 +24,7 @@ import { z } from "zod";
 
 import { SET_P } from "@/config/order-machine";
 import { logger } from "@/lib/logger";
+import { raiseLegacyAlert } from "@/modules/ops";
 import { withExecutor, type OrderExecutor } from "@/modules/orders";
 import {
   cancelOrder,
@@ -76,6 +77,8 @@ export interface CancelResult {
   readonly currency: string;
   /** The scheduled deliveries' refund, sent once the transaction has committed. */
   readonly refundId: string | null;
+  /** The cancelled deliveries' dates, for S3. */
+  readonly dates: readonly string[];
 }
 
 function refundable(delivery: DeliveryState): boolean {
@@ -237,6 +240,18 @@ export interface CancelDeps {
   ) => Promise<T>;
   /** Spec 013's refund collaborators, for sending the scheduled deliveries' refund. */
   readonly refunds: RefundDeps;
+  /**
+   * S3 (TASK-483): called once after a `confirm` committed. A failure is logged and alerted and
+   * never undoes the cancel.
+   */
+  readonly notifyCancelled?: (
+    subscriptionId: string,
+    cancelled: {
+      readonly dates: readonly string[];
+      readonly refundedMinor: number;
+      readonly currency: string;
+    },
+  ) => Promise<void>;
 }
 
 /** The deps' transaction, or a fresh `system` one named `job`. */
@@ -292,6 +307,7 @@ export async function cancelPlan(
       refundedMinor: done.refundedMinor,
       currency: plan.currency,
       refundId: done.refundId,
+      dates: review.deliveries.map((delivery) => delivery.date),
     };
   });
   if (
@@ -306,8 +322,36 @@ export async function cancelPlan(
       { subscription_id: subscriptionId, cancelled: outcome.cancelled },
       "subscription_cancelled",
     );
+    await notifyOnce(subscriptionId, outcome, deps);
   }
   return outcome;
+}
+
+/** S3 after the commit; a failed send is logged and alerted, and the cancel stands. */
+async function notifyOnce(
+  subscriptionId: string,
+  outcome: CancelResult,
+  deps: CancelDeps,
+): Promise<void> {
+  if (deps.notifyCancelled === undefined) return;
+  try {
+    await deps.notifyCancelled(subscriptionId, {
+      dates: outcome.dates,
+      refundedMinor: outcome.refundedMinor,
+      currency: outcome.currency,
+    });
+  } catch (error) {
+    logger.error(
+      {
+        subscription_id: subscriptionId,
+        error: error instanceof Error ? error.name : "unknown",
+      },
+      "subscription_cancelled_email_failed",
+    );
+    raiseLegacyAlert("subscription.cancelled_email_failed", {
+      subscription_id: subscriptionId,
+    });
+  }
 }
 
 /**

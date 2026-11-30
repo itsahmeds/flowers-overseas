@@ -38,9 +38,9 @@ import {
   type EngineConnection,
   type OrderExecutor,
 } from "@/modules/orders";
+import { standardDateSources } from "@/modules/catalog";
 import { raiseLegacyAlert } from "@/modules/ops";
 
-import { standardDateSources } from "./calendar";
 import {
   FxSnapshotSchema,
   PlanCardSchema,

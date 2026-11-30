@@ -1136,6 +1136,21 @@
         "subject": "Potwierdź swój adres e-mail",
         "why": "Dostajesz ten e-mail, bo ten adres został wpisany na naszą listę oczekujących."
       }
+    },
+    "plan": {
+      "cancelled": {
+        "body": "Anulowano Twoje comiesięczne kwiaty. Zwróciliśmy {amount}.",
+        "dates": "Anulowane: {dates}",
+        "heading": "Comiesięczne kwiaty anulowane",
+        "subject": "Twoje comiesięczne kwiaty są anulowane ({reference})"
+      },
+      "deliveryLine": "Dostawa {k} z {n} Twoich comiesięcznych kwiatów.",
+      "link": {
+        "body": "Zgodnie z prośbą przesyłamy link do subskrypcji {reference} i wszystkich dostaw.",
+        "heading": "Twój link do comiesięcznych kwiatów",
+        "subject": "Twój link do comiesięcznych kwiatów {reference}"
+      },
+      "seePlan": "Zobacz subskrypcję"
     }
   },
   "errors": {
@@ -2224,5 +2239,65 @@
       "body": "Skontaktujemy się z Tobą e-mailem lub telefonicznie.",
       "shop": "Wróć do sklepu"
     }
+  },
+  "plan": {
+    "breadcrumb": "Comiesięczne kwiaty",
+    "continue": "Dalej, {amount}",
+    "eyebrow": "Comiesięczne kwiaty · dostawa: {country}",
+    "firstDate": {
+      "legend": "Kiedy ma dotrzeć pierwszy bukiet?",
+      "standardOnly": "Subskrypcja zaczyna się w zwykły dzień dostaw.",
+      "tooSoon": "Subskrypcja zaczyna się najwcześniej za 2 dni."
+    },
+    "h1": "Comiesięczne kwiaty, dostawa: {country}",
+    "lead": "Co miesiąc świeży, sezonowy bukiet dla bliskiej osoby. Płacisz raz, a my dostarczamy co miesiąc tego samego dnia.",
+    "length": {
+      "legend": "Ile miesięcy?",
+      "option": "{n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}"
+    },
+    "openSoon": "{country}: comiesięczne kwiaty już wkrótce",
+    "price": {
+      "included": "Z VAT i dostawą. Płatność jednorazowa. Bez automatycznego odnowienia.",
+      "line": "{total} za {n, plural, one {# dostawę} few {# dostawy} many {# dostaw} other {# dostawy}} ({perDelivery} za dostawę)."
+    },
+    "schedule": {
+      "heading": "Daty dostaw ({n})"
+    },
+    "seoTitle": "Comiesięczne kwiaty, {country}, płatność jednorazowa | Flowers Overseas"
+  },
+  "planCancel": {
+    "button": "Anuluj teraz",
+    "email": "Adres e-mail",
+    "honeypot": "Zostaw to pole puste",
+    "intro": "Wpisz numer subskrypcji i adres e-mail użyty przy zakupie. Nie musisz się logować, a odpowiedź jest zawsze taka sama, niezależnie od tego, co wpiszesz.",
+    "limited": "Zbyt wiele prób naraz. Zadzwoń lub napisz do nas, pomożemy:",
+    "optional": "opcjonalnie",
+    "reason": "Dlaczego anulujesz?",
+    "receipt": "Otrzymaliśmy Twoje anulowanie {date} o {time} (UTC). Jeśli dane pasują do subskrypcji, potwierdzimy to e-mailem.",
+    "reference": "Numer subskrypcji",
+    "referenceHint": "Zaczyna się od FP, na przykład FP-4A7C-2B9D. Znajdziesz go w e-mailu z potwierdzeniem.",
+    "title": "Anuluj comiesięczne kwiaty"
+  },
+  "planStatus": {
+    "cancelIntro": "Anulowanie zatrzymuje wszystkie dostawy, których jeszcze nie przygotowujemy, i zwracamy za nie całą kwotę.",
+    "completed": "Zakończona",
+    "deliveries": "Twoje dostawy",
+    "done": "Anulowano Twoje comiesięczne kwiaty. Zwróciliśmy {amount}.",
+    "eyebrow": "Subskrypcja {reference}",
+    "metaTitle": "Twoje comiesięczne kwiaty",
+    "movedFrom": "przeniesiona z {date}",
+    "paid": "Zapłacono {amount}, {date}",
+    "refunded": "Zwrócono {amount}, {date}",
+    "review": {
+      "keep": "Zachowaj comiesięczne kwiaty",
+      "nothing": "Wszystkie pozostałe dostawy są już przygotowywane, więc nie ma nic do anulowania.",
+      "refund": "Zwrot: {amount}",
+      "stillArriving": "Nadal dotrą",
+      "stops": "Te dostawy zostaną zatrzymane, a kwota zwrócona"
+    },
+    "scheduled": "Zaplanowana",
+    "summary": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
+    "summaryCity": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} · {city}",
+    "track": "Śledź tę dostawę"
   }
 }

@@ -1136,6 +1136,21 @@
         "subject": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
         "why": "Sie erhalten diese E-Mail, weil diese Adresse auf unserer Warteliste eingetragen wurde."
       }
+    },
+    "plan": {
+      "cancelled": {
+        "body": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
+        "dates": "Gekündigt: {dates}",
+        "heading": "Monatliche Blumen gekündigt",
+        "subject": "Ihre monatlichen Blumen sind gekündigt ({reference})"
+      },
+      "deliveryLine": "Lieferung {k} von {n} Ihrer monatlichen Blumen.",
+      "link": {
+        "body": "Wie gewünscht, hier ist der Link zu Ihrem Abo {reference} und jeder Lieferung.",
+        "heading": "Ihr Link zu den monatlichen Blumen",
+        "subject": "Ihr Link zu den monatlichen Blumen {reference}"
+      },
+      "seePlan": "Ihr Abo ansehen"
     }
   },
   "errors": {
@@ -2224,5 +2239,65 @@
       "body": "Wir melden uns per E-Mail oder Telefon bei Ihnen.",
       "shop": "Zurück zum Shop"
     }
+  },
+  "plan": {
+    "breadcrumb": "Monatliche Blumen",
+    "continue": "Weiter, {amount}",
+    "eyebrow": "Monatliche Blumen · für {country}",
+    "firstDate": {
+      "legend": "Wann soll der erste Strauß ankommen?",
+      "standardOnly": "Ein Abo beginnt an einem regulären Liefertag.",
+      "tooSoon": "Ein Abo beginnt frühestens in 2 Tagen."
+    },
+    "h1": "Monatliche Blumen nach {country}",
+    "lead": "Jeden Monat ein frischer Strauß der Saison für einen lieben Menschen. Sie zahlen einmal, und wir liefern jeden Monat am selben Tag.",
+    "length": {
+      "legend": "Wie viele Monate?",
+      "option": "{n, plural, one {# Lieferung} other {# Lieferungen}}"
+    },
+    "openSoon": "Monatliche Blumen nach {country} gibt es bald",
+    "price": {
+      "included": "Inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
+      "line": "{total} für {n, plural, one {# Lieferung} other {# Lieferungen}} ({perDelivery} pro Lieferung)."
+    },
+    "schedule": {
+      "heading": "Ihre {n} Liefertermine"
+    },
+    "seoTitle": "Monatliche Blumen nach {country}, einmal bezahlt | Flowers Overseas"
+  },
+  "planCancel": {
+    "button": "jetzt kündigen",
+    "email": "E-Mail",
+    "honeypot": "Dieses Feld leer lassen",
+    "intro": "Geben Sie die Abo-Nummer und die E-Mail-Adresse ein, mit der Sie gekauft haben. Sie müssen sich nicht anmelden, und Sie sehen immer dieselbe Antwort, egal was Sie eingeben.",
+    "limited": "Zu viele Versuche auf einmal. Rufen Sie uns an oder schreiben Sie uns, wir helfen Ihnen:",
+    "optional": "optional",
+    "reason": "Warum kündigen Sie?",
+    "receipt": "Wir haben Ihre Kündigung am {date} um {time} (UTC) erhalten. Wenn die Angaben zu einem Abo passen, bestätigen wir sie per E-Mail.",
+    "reference": "Abo-Nummer",
+    "referenceHint": "Sie beginnt mit FP, zum Beispiel FP-4A7C-2B9D, und steht in Ihrer Bestätigungs-E-Mail.",
+    "title": "Monatliche Blumen kündigen"
+  },
+  "planStatus": {
+    "cancelIntro": "Mit der Kündigung enden alle Lieferungen, die wir noch nicht vorbereiten, und wir erstatten sie vollständig.",
+    "completed": "Abgeschlossen",
+    "deliveries": "Ihre Lieferungen",
+    "done": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
+    "eyebrow": "Abo {reference}",
+    "metaTitle": "Ihre monatlichen Blumen",
+    "movedFrom": "verschoben vom {date}",
+    "paid": "{amount} bezahlt am {date}",
+    "refunded": "{amount} erstattet am {date}",
+    "review": {
+      "keep": "Monatliche Blumen behalten",
+      "nothing": "Alle übrigen Lieferungen werden schon vorbereitet, es gibt also nichts mehr zu kündigen.",
+      "refund": "Erstattung: {amount}",
+      "stillArriving": "Kommt noch an",
+      "stops": "Diese Lieferungen enden und werden erstattet"
+    },
+    "scheduled": "Geplant",
+    "summary": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
+    "summaryCity": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}} · {city}",
+    "track": "Diese Lieferung verfolgen"
   }
 }

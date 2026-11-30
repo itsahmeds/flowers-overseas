@@ -52,6 +52,40 @@ export {
   type SubscriptionTransitionEvent,
 } from "./schemas";
 export {
+  PHASE_0_PLAN_SOURCES,
+  planCheckoutMode,
+  planReadiness,
+  planReadinessReport,
+  type PlanReadinessSources,
+} from "./readiness";
+export {
+  PlanReferenceInputSchema,
+  findPlanByReference,
+  isPlanReference,
+  lookupPlan,
+  type PlanLinkMail,
+  type PlanLookupDeps,
+} from "./lookup";
+export {
+  cancelByReference,
+  type PublicCancelDeps,
+  type PublicCancelOutcome,
+} from "./public-cancel";
+export {
+  planStatusView,
+  type PlanStatusDelivery,
+  type PlanStatusView,
+} from "./queries";
+export {
+  PLAN_REFERENCE_PATTERN,
+  PLAN_TOKEN_FAILURE,
+  planLinkFor,
+  planReference,
+  referencePrefix,
+  resolvePlanToken,
+  type PlanTokenResolution,
+} from "./token";
+export {
   SUBSCRIPTION_ERROR_CODES,
   SubscriptionError,
   appendEventWith,

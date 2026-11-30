@@ -83,6 +83,9 @@ export const DISALLOWED_PATHS: readonly string[] = [
   // Spec 022a §6, AC-12 (TASK-371): the review form and its opt-out page under every locale. The
   // trailing slash is the point: `/{locale}/reviews` (the public reviews page) stays crawlable.
   "/*/review/",
+  // Spec 049 §6 (TASK-483): the plan status token pages and the cancel page. The plan page itself
+  // lives under the country segment (`/{locale}/{country}/{plan}`) and stays crawlable.
+  "/*/plan/",
   "/search",
   "/dev/",
   "/*?*sort=",

@@ -252,6 +252,10 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
     paths: [...ACCOUNT_PATHS, "src/modules/customers/reminder-http.ts"],
   },
   { match: "trackLookup", surface: "orderTracking", paths: TRACK_PATHS },
+  // Spec 049 §5.3 (TASK-483): the plan status page, `noindex`, `no-store`, under `(track)`.
+  { match: "planStatus", surface: "orderTracking", paths: TRACK_PATHS },
+  // Spec 049 §5.3 (TASK-483): the public cancel page and its receipt, `noindex`, under `(track)`.
+  { match: "planCancel", surface: "orderTracking", paths: TRACK_PATHS },
   // Spec 013 §7 (TASK-255): the pay step's errors and labels render on step 3 only, and the
   // payment lines of the confirmation states on the confirmation page only; both are `no-store`,
   // `noindex` checkout routes. `src/modules/payments/**` names the keys (`declineMessageKey`).

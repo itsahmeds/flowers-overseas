@@ -122,6 +122,7 @@ const FRENCH: LocaleConfig = {
     imprint: "mentions",
     search: "recherche",
     reviews: "avis",
+    plan: "abonnement-fleurs",
     business: "corporate-flowers",
   },
 };

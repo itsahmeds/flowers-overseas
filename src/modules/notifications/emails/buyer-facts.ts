@@ -127,6 +127,8 @@ const OrderRow = z.object({
   terms_version: z.string().nullable(),
   buyer_name: z.string().nullable(),
   projection: z.string().min(1),
+  plan_seq: z.coerce.number().int().positive().nullable(),
+  plan_of: z.coerce.number().int().positive().nullable(),
 });
 type OrderRow = z.infer<typeof OrderRow>;
 
@@ -158,9 +160,12 @@ async function orderRows(
            o.buyer_total_minor AS amount_minor, o.buyer_currency_code AS currency_code,
            o.terms_version,
            nullif(btrim(o.buyer_snapshot ->> 'name'), '') AS buyer_name,
-           s.buyer_projection AS projection
+           s.buyer_projection AS projection,
+           d.seq AS plan_seq, p.deliveries_total AS plan_of
     FROM "order" o
     JOIN order_status s ON s.key = o.status
+    LEFT JOIN subscription_delivery d ON d.order_id = o.id
+    LEFT JOIN subscription p ON p.id = d.subscription_id
     JOIN country c ON c.id = o.destination_country_id
     LEFT JOIN city ci ON ci.id = o.destination_city_id
     WHERE ${filter}`);
@@ -237,6 +242,9 @@ async function buyerOrders(
         products: products.get(row.id) ?? [],
         amount: { amountMinor: row.amount_minor, currency: row.currency_code },
         trackingUrl: await link(row.id, locale, executor),
+        ...(row.plan_seq === null || row.plan_of === null
+          ? {}
+          : { plan: { seq: row.plan_seq, of: row.plan_of } }),
       }),
     );
   }

@@ -54,6 +54,8 @@ export const TRANSACTIONAL_PAGE_TYPES = [
   "checkout",
   "checkoutDone",
   "trackOrder",
+  "planStatus",
+  "planCancel",
 ] as const satisfies readonly SeoPageType[];
 
 export type TransactionalPageType = (typeof TRANSACTIONAL_PAGE_TYPES)[number];

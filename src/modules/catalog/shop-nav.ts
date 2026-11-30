@@ -35,6 +35,7 @@ export async function pageDestination(
     case "countryCategory":
     case "countryOccasion":
     case "product":
+    case "plan":
       return match.iso2;
     case "notFound":
     case "destinationsHub":

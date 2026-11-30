@@ -36,6 +36,9 @@ import { signedLinkSecret } from "./env.signed-link";
  * `{ t: reminder_unsubscribe_token }`, no expiry; the token rotates when consent is given again.
  * `waitlist` (spec 004 §14 A-founder-2026-10-24a item 3, AC-86; TASK-395): a waitlist email's
  * confirm or stop link, payload `{ id, act }`, the row id and never the address.
+ * `plan` (spec 049 §2 "What the buyer sees", AC-21; TASK-483): a monthly-flowers plan's status
+ * page, payload `{ publicToken, version }` of the plan, spec 018's tracking scheme on the plan's own
+ * columns, no expiry in the token (the plan's dates decide it).
  */
 export const SIGNED_LINK_PURPOSES = [
   "track",
@@ -44,6 +47,7 @@ export const SIGNED_LINK_PURPOSES = [
   "export",
   "unsubscribe",
   "waitlist",
+  "plan",
 ] as const;
 export const PurposeSchema = z.enum(SIGNED_LINK_PURPOSES);
 export type Purpose = z.infer<typeof PurposeSchema>;

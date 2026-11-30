@@ -44,6 +44,7 @@ import {
 import { corridorReviews } from "../../reviews-blocks";
 import { BlogPostRoute, blogPostMetadata } from "../../blog-route";
 import { InfoPageRoute, infoPageRouteMetadata } from "../../info-page-route";
+import { PlanRoute, planRouteMetadata } from "../../plan-route";
 import { ListingJsonLd } from "../../listing-json-ld";
 
 /**
@@ -198,6 +199,11 @@ export async function generateMetadata({
 
   if (match.kind === "countryShopRoot") {
     return countryShopRootMetadata(match, listingRequest());
+  }
+
+  // Spec 049's plan page (TASK-482), through the one plan helper.
+  if (match.kind === "plan") {
+    return planRouteMetadata(match);
   }
 
   if (match.kind === "categoryHub" || match.kind === "occasionHub") {
@@ -356,6 +362,10 @@ export default async function LocaleChildRoute({ params }: ChildParams) {
 
   if (match.kind === "countryShopRoot") {
     return <CountryShopRoot match={match} request={listingRequest()} />;
+  }
+
+  if (match.kind === "plan") {
+    return <PlanRoute match={match} />;
   }
 
   if (match.kind === "categoryHub" || match.kind === "occasionHub") {

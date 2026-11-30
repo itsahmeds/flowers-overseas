@@ -7469,5 +7469,270 @@
     "source": "machine",
     "reviewed": false,
     "sourceHash": "ac4b19e16dba9140a5c26a70ac917f8b54e107159253bafdc308f80f888b49d7"
+  },
+  "emails.plan.cancelled.body": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "5835283d6600e1a823e203786841a0d1995fc9ff73a268a71a691e0494e53dee"
+  },
+  "emails.plan.cancelled.dates": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "67ff18c703fbf84c15da5155b1aa3714e02222142d1425ee3e037d9aa494d1eb"
+  },
+  "emails.plan.cancelled.heading": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "91a358a44ddcae722ab21d27fd8654161fb65c48553c795338a876d8028c7ca3"
+  },
+  "emails.plan.cancelled.subject": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "2fda101200eee36df137eae3ba066c19f8cc4c1edeecae65c2d9a97076e3c9b3"
+  },
+  "emails.plan.deliveryLine": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "95222be079dba095dc950e551e4d06b62048e8512c410deefe0dd0d6ae02919f"
+  },
+  "emails.plan.link.body": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "d3093fc32a38e9e0cfd96046f65861c57d7b88921e7118091e9cb77b264e1bd1"
+  },
+  "emails.plan.link.heading": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "45cb02ea77d4cdf3344f67bf253dfd1c824b64e4a01e665da3c65ed6274db227"
+  },
+  "emails.plan.link.subject": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "c53ef5a77c344a8443be059b62be5b431f1b8ddfa6152adf05277c3465504afb"
+  },
+  "emails.plan.seePlan": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "1078e11dbe453b886f6fe995f32510531cfa33a4d8fa3bfff5bfe6df5371177f"
+  },
+  "plan.breadcrumb": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "92849b85347dd7be597ec28fcaa197f788ef3f9e896bfbf350f340fa81cfb47f"
+  },
+  "plan.continue": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "bf5094a52782f1f4895d21f28843a4d7f6efc1544ccbde64a270c88142e5bc6c"
+  },
+  "plan.eyebrow": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "b24465bf47e505a830b01e3ed26bd4dc77e671a1206af0c0816d41f3b841c012"
+  },
+  "plan.firstDate.legend": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "9965f99d39a3552a3cee2d2d68bcc1c61944b27b27925c5850feb8268f966ff5"
+  },
+  "plan.firstDate.standardOnly": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "3d2b5b1d1e3c17fbbb86c353b86dc5b0104f629c352a7e0957728c7ab54bda81"
+  },
+  "plan.firstDate.tooSoon": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "60320ae5fbf45b4b33892fc61388dd2feacace4074a06c0e10e71e9516d530e4"
+  },
+  "plan.h1": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "c1efcace8b4ec7b678fc3494f355587d12be04d7739c45b775e88e3603da5f2b"
+  },
+  "plan.lead": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "feffe8d8df43a3a37679a0b3565cd46dd7e82d1653f11f87e70c9ec7ce706548"
+  },
+  "plan.length.legend": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "9b3fd76729cc74d07f1bd94f351f239ff2d8d483fae4ed0f7e47137d82e04270"
+  },
+  "plan.length.option": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "7a6d22b935639e5d0adfbe150f361a8361f7247e4115deca2f9d60a0d2806f61"
+  },
+  "plan.openSoon": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "139fe7f31e409c7b3f03b31fb1812de48f6b3188a6e450aa84bf43784c41ead8"
+  },
+  "plan.price.included": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "74ab5c3e67d56087ea099a15cf06f0a86b5789738ef7d75e2b996da97c268cef"
+  },
+  "plan.price.line": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "ff6b1fde211691ac51a8e7d6d3d96a8f9c21a02222eb59fb3c76442025e186ec"
+  },
+  "plan.schedule.heading": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "1cbdc30349fa3b6e61f80609c7375e38e667b71e9cf9f27fe9b02e6f91fe29eb"
+  },
+  "plan.seoTitle": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "ecec88c4a6075611da1736ba432da54858a01b6fb1b2f2858f027a7ce8a072f0"
+  },
+  "planCancel.button": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "76103899ad4fd16e81a72ec8740d6e70c99a68ee65f39efca596923e955124b0"
+  },
+  "planCancel.email": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "969ccbd3cf6300ecd5c880459d81ae9027df7517563184a1b8b15282db230621"
+  },
+  "planCancel.honeypot": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "d076cfad7715f92e82773c1e757d147b5bfbdc28e70c77a9ec6a41a0c9aa2532"
+  },
+  "planCancel.intro": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "a1e794740cb2834a88ff6f946edc9630597e4e7317e087d55d2c7dd477e5c9ea"
+  },
+  "planCancel.limited": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "4899ddfc7d13efebb39445c294d50def04feaf88e2abc4b157cda27904cd3e70"
+  },
+  "planCancel.optional": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "ec91fdd9256cb75ae611249b50cb7eb16533f0fa91b86239ec1d439a1ea033b8"
+  },
+  "planCancel.reason": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "8980d194ab4100b2ec82b554719a77603e3f99616392e20669a05e159d7d1ab7"
+  },
+  "planCancel.receipt": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "24efd768a0e85d7c87163749c4c8dcbf85a637ff71bee3e0d27e8bb417ea8503"
+  },
+  "planCancel.reference": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "0b6183ee295494cbcf20e6d524f77a12c7887f77c58d866bb00274ba9dacd752"
+  },
+  "planCancel.referenceHint": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "c30504f1d9d26bdef6408e2f37f6c5895637c785b5eb4d09d66c45f442678c61"
+  },
+  "planCancel.title": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "52f6aeb4cd8e0976449a3fd10ba0d23128685015d7e3c4e0d48e1eb0ebf1b5c6"
+  },
+  "planStatus.cancelIntro": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "fcbbed75f8cf4236a0406ee3bc25012c9b579e0d6ece4f76010398e4e2fdd469"
+  },
+  "planStatus.completed": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "22a970d2e5b1cc233e462be7c7b64e135a275bb09d83d87683bf4236c43113a1"
+  },
+  "planStatus.deliveries": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "fb9df665005d1be7a6d3778c51885d153a184f46ea8583eb65958dd3bfc0b352"
+  },
+  "planStatus.done": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "5835283d6600e1a823e203786841a0d1995fc9ff73a268a71a691e0494e53dee"
+  },
+  "planStatus.eyebrow": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "25cafd959ef496c78970080a22733b8d6e754511cdd0de48f896a5efb2efaac8"
+  },
+  "planStatus.metaTitle": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "360e6877d2c8542c93f55cd7381f6af3c5bcfd259f7172f61bc43cffcc42541d"
+  },
+  "planStatus.movedFrom": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "8a6bed5915741369b699613f5cd03e525fffbad12806fe4347eb287e8c6e4587"
+  },
+  "planStatus.paid": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "ec5ce8d61f14ea189eb2ec556f0a71a985a98a089470b8ac7ea40f978d9087be"
+  },
+  "planStatus.refunded": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "262da0fb3be51f75a841dfd42b35a94b2380915b211ec06162262bc314664a96"
+  },
+  "planStatus.review.keep": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "f315ec29d147c9a00b6fe9db6cd2b0d914067b9423f16b7be84a1168e6153752"
+  },
+  "planStatus.review.nothing": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "f2028f076d64f8f356a9b99e99dc8cb223b1d3db96200f1196a21d8b32ea4654"
+  },
+  "planStatus.review.refund": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "2e48c3769aafecbdce16759d74ab7cca4c615c11e963f2f837afe3e7198e98f7"
+  },
+  "planStatus.review.stillArriving": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "c84a786eed840d4a5bfac264457dd3c4bb32149956e917ec5f6808fd64a3f428"
+  },
+  "planStatus.review.stops": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "58d09ec8494297f1b6a27081f4fb2105a384c151f6ea31d03a3addca6b18c81a"
+  },
+  "planStatus.scheduled": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "4724f344c1c0e4a1c5e4085610cc31bf67d0959dfda9793d4605b7b329399775"
+  },
+  "planStatus.summary": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "728e3e205ddca37d3a6cb806bc93de9d2c18cce10364913e43fa77609f788773"
+  },
+  "planStatus.summaryCity": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "eac12502f99a410d7c973abc8f42f3e912ae8766d118e45bb6a8a688b9735628"
+  },
+  "planStatus.track": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "ff0e130bd1929dce903271002c16b5f6e68746e42100577f88b0b20ef664a99a"
   }
 }

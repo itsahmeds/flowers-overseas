@@ -34,8 +34,16 @@ import {
   type ProcessDeps,
 } from "@/modules/payments/webhooks";
 import {
+  PLAN_TOKEN_FAILURE,
+  cancelByReference,
   cancelDelivery,
   cancelPlan,
+  lookupPlan,
+  planLinkFor,
+  planReference,
+  type PlanLinkMail,
+  planStatusView,
+  resolvePlanToken,
   completePlans,
   createWith,
   expireUnpaidPlans,
@@ -1172,6 +1180,176 @@ describe.skipIf(server.url === undefined)(
         redacted: true,
         redacted_at: `${addDays(last, 91)}T12:00:00.000Z`,
       });
+    });
+
+    // -----------------------------------------------------------------------------------------
+    // TASK-483: AC-21 the plan link and status view, AC-20 the public cancel
+    // -----------------------------------------------------------------------------------------
+
+    const SECRET = "plan-link-test-secret-0123456789abcdef";
+    /** A link's token, signed at `now`. */
+    async function tokenOf(subscriptionId: string): Promise<string> {
+      const link = await transaction((executor) =>
+        planLinkFor(subscriptionId, "en-gb", {
+          executor,
+          secret: SECRET,
+          origin: "https://example.test",
+        }),
+      );
+      return link.split("/en-gb/plan/")[1] ?? "";
+    }
+
+    function resolveAt(token: string, now: Date) {
+      return transaction((executor) =>
+        resolvePlanToken(token, { executor, secret: SECRET, now: () => now }),
+      );
+    }
+
+    it("AC-21: a valid plan link opens its plan; a bad MAC, a stale version and a link past its end answer the one failure", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-10",
+        deliveries: 3,
+      });
+      const token = await tokenOf(subscriptionId);
+      const inPlan = new Date("2027-06-01T10:00:00.000Z");
+      expect(await resolveAt(token, inPlan)).toEqual({
+        ok: true,
+        subscriptionId,
+      });
+
+      const tampered = `${token.slice(0, -2)}${token.endsWith("AA") ? "BB" : "AA"}`;
+      expect(await resolveAt(tampered, inPlan)).toBe(PLAN_TOKEN_FAILURE);
+
+      const [last] = await scratch.sql<{ last: string }[]>`
+        SELECT max(scheduled_date)::text AS last FROM subscription_delivery
+        WHERE subscription_id = ${subscriptionId}`;
+      const lastDate = last?.last ?? "";
+      // Warsaw is UTC+2 in summer: the 91st day after the last date starts at 22:00 UTC the day before.
+      const end = new Date(`${addDays(lastDate, 91)}T00:00:00+02:00`);
+      expect(await resolveAt(token, new Date(end.getTime() - 60_000))).toEqual({
+        ok: true,
+        subscriptionId,
+      });
+      expect(await resolveAt(token, end)).toBe(PLAN_TOKEN_FAILURE);
+
+      await scratch.sql`
+        UPDATE subscription SET token_version = token_version + 1 WHERE id = ${subscriptionId}`;
+      expect(await resolveAt(token, inPlan)).toBe(PLAN_TOKEN_FAILURE);
+    });
+
+    it("AC-21: the status view carries the reference, the paid amount and every delivery, and no recipient name, street, phone or card message", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-12",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-05-01T10:00:00.000Z"));
+      const view = await transaction((executor) =>
+        planStatusView(subscriptionId, { executor }),
+      );
+      expect(view?.reference).toBe(planReference(subscriptionId));
+      expect(view?.status).toBe("active");
+      expect(view?.paid).toEqual({
+        amountMinor: 3 * PER_DELIVERY,
+        currency: "PLN",
+      });
+      expect(view?.city).toBe("Gdańsk");
+      expect(view?.deliveries.map((delivery) => delivery.state)).toEqual([
+        "scheduled",
+        "scheduled",
+        "scheduled",
+      ]);
+      const text = JSON.stringify(view);
+      for (const secret of [
+        "Test Recipient",
+        "Testowa 1",
+        "+48500000000",
+        "Thinking of you",
+        "Ania",
+      ]) {
+        expect(text).not.toContain(secret);
+      }
+    });
+
+    it("AC-20: the public cancel cancels on a matching reference and email, and changes nothing on any other pair", async () => {
+      const now = new Date("2027-05-01T10:00:00.000Z");
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-20",
+        deliveries: 3,
+      });
+      const { fake } = await payPlan(subscriptionId, now);
+      const deps = {
+        cancel: {
+          transaction,
+          refunds: { provider: fake, transaction, alert: () => undefined },
+        },
+      };
+      const reference = planReference(subscriptionId);
+
+      const cancelBy = (input: { reference: string; email: string }) =>
+        transaction((executor) =>
+          cancelByReference(input, { ...deps, executor }),
+        );
+      expect(
+        await cancelBy({ reference, email: "someone-else@example.test" }),
+      ).toBe("silent");
+      expect(
+        await cancelBy({
+          reference: "FP-0000-0000",
+          email: "buyer@example.test",
+        }),
+      ).toBe("silent");
+      expect(await planStatus(subscriptionId)).toBe("active");
+
+      expect(
+        await cancelBy({
+          reference: ` ${reference.toLowerCase()} `,
+          email: "Buyer@Example.test",
+        }),
+      ).toBe("cancelled");
+      expect(await planStatus(subscriptionId)).toBe("cancelled");
+      expect(await cancelBy({ reference, email: "buyer@example.test" })).toBe(
+        "silent",
+      );
+    });
+
+    it("AC-22: the lookup with a plan reference and the buyer's email sends the plan link once; an unknown pair sends nothing", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-24",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-05-01T10:00:00.000Z"));
+      const sent: PlanLinkMail[] = [];
+      const lookup = (input: { reference: string; email: string }) =>
+        transaction((executor) =>
+          lookupPlan(input, "en-gb", {
+            executor,
+            secret: SECRET,
+            origin: "https://example.test",
+            now: () => new Date("2027-05-02T10:00:00.000Z"),
+            claim: () => Promise.resolve(true),
+            send: (mail) => {
+              sent.push(mail);
+              return Promise.resolve();
+            },
+          }),
+        );
+      const reference = planReference(subscriptionId);
+
+      expect(await lookup({ reference, email: "stranger@example.test" })).toBe(
+        "silent",
+      );
+      expect(sent).toEqual([]);
+
+      expect(await lookup({ reference, email: "buyer@example.test" })).toBe(
+        "sent",
+      );
+      expect(sent).toHaveLength(1);
+      expect(sent[0]?.to).toBe("buyer@example.test");
+      expect(sent[0]?.reference).toBe(reference);
+      const token = sent[0]?.link.split("/en-gb/plan/")[1] ?? "";
+      expect(
+        await resolveAt(token, new Date("2027-05-02T10:00:00.000Z")),
+      ).toEqual({ ok: true, subscriptionId });
     });
 
     // -----------------------------------------------------------------------------------------

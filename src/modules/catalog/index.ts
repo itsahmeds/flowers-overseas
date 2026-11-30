@@ -590,6 +590,21 @@ export {
 // This page in every launch locale, for the language links (spec 003 §2, §5.3; TASK-233): the
 // `@switcher` slot hands its segments here, and the page type's own alternates builder answers.
 export { pageAlternatePaths } from "./alternates";
+
+// Spec 049's plan page (TASK-482): its existence set, path and language links.
+export { planAlternatePaths, planPageExists, planPagePath } from "./plan-page";
+export { standardDateSources } from "./plan-dates";
+export {
+  PLAN_FIRST_DATE_REASONS,
+  planPageModel,
+  planPageView,
+  priceCell,
+  scheduleCell,
+  type PlanPageModel,
+  type PlanPageView,
+  type PlanTierPrices,
+} from "./plan-view";
+export { PlanPage } from "./ui/PlanPage";
 export { PageLocaleSwitcher } from "./ui/PageLocaleSwitcher";
 
 // The product page's existence set and its prebuild list (spec 009 §2, §5.2, §11, **AC-3**,

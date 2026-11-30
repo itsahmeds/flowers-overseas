@@ -21,6 +21,7 @@ import { z } from "zod";
 import { isPlanLength } from "@/config/plans";
 import type { CountryIso2 } from "@/config/countries";
 import { logger } from "@/lib/logger";
+import { standardDateSources } from "@/modules/catalog";
 import { planSchedule } from "@/modules/geo";
 import {
   ActorSchema,
@@ -31,7 +32,6 @@ import {
   type OrderExecutor,
 } from "@/modules/orders";
 
-import { standardDateSources } from "./calendar";
 import {
   DELIVERY_EVENTS,
   PlanCreateInputSchema,

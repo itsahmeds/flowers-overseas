@@ -1702,6 +1702,21 @@
         "why": "You receive this email because this address was entered on our waitlist.",
         "stop": "Unsubscribe"
       }
+    },
+    "plan": {
+      "seePlan": "See your plan",
+      "cancelled": {
+        "subject": "Your monthly flowers are cancelled ({reference})",
+        "heading": "Monthly flowers cancelled",
+        "body": "You cancelled your monthly flowers. We have refunded {amount}.",
+        "dates": "Cancelled: {dates}"
+      },
+      "link": {
+        "subject": "Your link for monthly flowers {reference}",
+        "heading": "Your monthly flowers link",
+        "body": "Here is the link to see plan {reference} and every delivery, as you asked."
+      },
+      "deliveryLine": "Delivery {k} of {n} of your monthly flowers."
     }
   },
   "tracking": {
@@ -2224,5 +2239,65 @@
       "body": "We will contact you by email or phone.",
       "shop": "Back to the shop"
     }
+  },
+  "plan": {
+    "breadcrumb": "Monthly flowers",
+    "eyebrow": "Monthly flowers · for {country}",
+    "h1": "Monthly flowers to {country}",
+    "lead": "A fresh seasonal bouquet every month for someone you love. You pay once, and we deliver on the same day each month.",
+    "seoTitle": "Monthly flowers to {country}, paid once | Flowers Overseas",
+    "length": {
+      "legend": "How many months?",
+      "option": "{n, plural, one {# delivery} other {# deliveries}}"
+    },
+    "firstDate": {
+      "legend": "When should the first bouquet arrive?",
+      "standardOnly": "Plans start on a standard delivery day.",
+      "tooSoon": "Plans start at least 2 days from today."
+    },
+    "price": {
+      "line": "{total} for {n, plural, one {# delivery} other {# deliveries}} ({perDelivery} each).",
+      "included": "VAT and delivery included. Paid once. No automatic renewal."
+    },
+    "continue": "Continue, {amount}",
+    "openSoon": "Monthly flowers to {country} open soon",
+    "schedule": {
+      "heading": "Your {n} delivery dates"
+    }
+  },
+  "planStatus": {
+    "metaTitle": "Your monthly flowers",
+    "eyebrow": "Plan {reference}",
+    "summary": "{size} · {n, plural, one {# delivery} other {# deliveries}}",
+    "summaryCity": "{size} · {n, plural, one {# delivery} other {# deliveries}} · {city}",
+    "paid": "Paid {amount} on {date}",
+    "refunded": "Refunded {amount} on {date}",
+    "deliveries": "Your deliveries",
+    "movedFrom": "moved from {date}",
+    "scheduled": "Scheduled",
+    "track": "Track this delivery",
+    "completed": "Completed",
+    "cancelIntro": "Cancelling stops every delivery we have not started preparing, and refunds it in full.",
+    "review": {
+      "stops": "These deliveries stop and are refunded",
+      "refund": "Refund: {amount}",
+      "stillArriving": "Still arriving",
+      "nothing": "Every remaining delivery is already being prepared, so there is nothing left to cancel.",
+      "keep": "Keep my monthly flowers"
+    },
+    "done": "You cancelled your monthly flowers. We have refunded {amount}."
+  },
+  "planCancel": {
+    "title": "Cancel monthly flowers",
+    "button": "Cancel now",
+    "intro": "Enter the plan reference and the email you used to buy it. You do not need to sign in, and you see the same answer whatever you enter.",
+    "reference": "Plan reference",
+    "referenceHint": "It starts with FP, for example FP-4A7C-2B9D. It is in your confirmation email.",
+    "reason": "Why are you cancelling?",
+    "receipt": "We received your cancellation on {date} at {time} (UTC). If the details match a plan, you will get an email confirming it.",
+    "limited": "Too many tries at once. Call or message us and we will help:",
+    "email": "Email",
+    "optional": "optional",
+    "honeypot": "Leave this empty"
   }
 }

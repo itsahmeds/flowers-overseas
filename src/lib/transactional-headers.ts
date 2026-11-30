@@ -74,6 +74,23 @@ export function trackHeaderRules(): TransactionalHeaderRule[] {
 }
 
 /**
+ * The monthly-flowers plan routes (spec 049 §5.4, §6; AC-21; TASK-483): the status page under its
+ * token and the public cancel page and receipt, `noindex, nofollow`, `private, no-store` and no
+ * referrer, the tracking page's rules.
+ */
+export function planHeaderRules(): TransactionalHeaderRule[] {
+  const headers = [
+    { ...BASKET_ROBOTS_HEADER },
+    { ...TRACK_CACHE_HEADER },
+    { ...TRACK_REFERRER_HEADER },
+  ];
+  return [
+    { source: "/:locale/plan/:token", headers },
+    { source: "/:locale/plan/cancel/done", headers },
+  ];
+}
+
+/**
  * The headers of the buyer account (spec 018 §5.4, §14 A-founder-2026-10-22 C.13, C.14, AC-51;
  * TASK-344): `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store` and
  * `Referrer-Policy: no-referrer` on `/{locale}/account` and every page below it. The bare
