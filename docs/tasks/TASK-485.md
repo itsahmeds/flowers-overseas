@@ -28,7 +28,10 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-01 (implementer):** AC-18 (typed referral code) is implemented (`src/modules/checkout/discount.ts` `typedReferralCode`) but has **no test yet**; owed before the flag goes on.
+- **2026-12-01 (implementer):** AC-21's two-tab placement is proven at the database and commit level (`referral_friend_once`, T-21; T-36 for two spends of one credit), not end to end.
+- **2026-12-01 (implementer):** the price-changed notice with both totals, the reduction lines on the basket and step 4, and reading `fo_ref` on the basket page are UI for TASK-486; placement already redirects to the review step on a changed total and writes nothing.
+- **2026-12-01 (implementer):** spec 047's `IssueCodeInputSchema` should refuse a code of the referral pattern, so a 047 code can never shadow a friend's code.
 
 ## Escalations
 
@@ -42,11 +45,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: `quoteReferralReductions` (one offer per order, larger wins, tie to the friend), `commitReferralReductions`, draft columns, `fo_ref` remembered on the no-store checkout render, typed codes before 047's lookup, remove-offer and keep-credit actions, placement under the lock with the stale check; integration `referrals-quote` (10) and `checkout-referrals` (4) on PG16.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #576 (with TASK-484). The friend's offer and store credit are reductions beside spec 047's codes: one offer per order (the larger wins, a tie goes to the friend), credit after it at most 50 % of the total and never below the currency's minimum charge, shares spread over orders and lines by largest remainder (500 off 3000 + 1500 is 333 + 167). Placement recomputes under the lock; a different payable redirects to the review step and writes nothing, so the price shown is the price charged. Tests: integration `referrals-quote` (10) and `checkout-referrals` (4, through the real checkout), plus the rules' unit tests. Everything is behind `referrals.enabled`, off.
