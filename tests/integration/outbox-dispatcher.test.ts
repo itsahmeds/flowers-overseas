@@ -598,15 +598,16 @@ describe.skipIf(server.url === undefined)(
       });
       // Spec 016 (TASK-331) routes row 2 to `notifications` too (V3 shares the event name); for a
       // `test` order from `placed` that delivery sends nothing. Spec 023 (TASK-491) adds
-      // `analytics.ga4` for `test` and `live`.
+      // `analytics.ga4` for `test` and `live`; spec 050 (TASK-484) adds `referrals`.
       expect(result.created.map((d) => d.target).sort()).toEqual([
         "analytics.ga4",
         "notifications",
+        "referrals",
         "routing",
       ]);
       expect(result.counts).toEqual({
-        claimed: 3,
-        sent: 3,
+        claimed: 4,
+        sent: 4,
         failed: 0,
         dead: 0,
       });
@@ -654,10 +655,12 @@ describe.skipIf(server.url === undefined)(
           left,
         };
       });
-      // Three deliveries per row 2: routing, notifications (TASK-331) and analytics.ga4 (TASK-491).
-      expect(result.counts.claimed).toBe(3);
+      // Four deliveries per row 2: routing, notifications (TASK-331), analytics.ga4 (TASK-491) and
+      // referrals (TASK-484).
+      expect(result.counts.claimed).toBe(4);
       expect(result.orders).toEqual([result.second.orderId]);
       expect(result.left.map((d) => d.status)).toEqual([
+        "pending",
         "pending",
         "pending",
         "pending",
