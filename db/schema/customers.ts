@@ -88,6 +88,10 @@ export const customer = pgTable(
       onDelete: "set null",
     }),
     emailNormalised: text("email_normalised").notNull(),
+    /** Spec 050 §5.1 (`0056_referrals`): `email_match_key(email_normalised)`, generated. */
+    emailMatchKey: text("email_match_key").generatedAlwaysAs(
+      sql`email_match_key(email_normalised)`,
+    ),
     name: text("name"),
     phoneE164: text("phone_e164"),
     /** Invoicing and payment methods only, never access control (ADR-0006). */

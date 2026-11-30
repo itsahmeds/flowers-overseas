@@ -136,6 +136,8 @@ export const payment = pgTable(
     lastDeclineRef: text("last_decline_ref"),
     cardBrand: text("card_brand"),
     cardLast4: char("card_last4", { length: 4 }),
+    /** Spec 050 §5.1 (`0056_referrals`): HMAC-SHA256 of the card fingerprint, never the raw value. */
+    cardFingerprintHmac: text("card_fingerprint_hmac"),
     // `0026_payment_purchase` (spec 013 §14 A-founder-2026-10-22 item 2, TASK-350): the payment
     // belongs to the purchase, in its currency; `order_id` is gone.
     purchaseId: uuid("purchase_id"),

@@ -92,6 +92,10 @@ export const checkoutDraft = pgTable(
     discountLockedUntil: timestamp("discount_locked_until", {
       withTimezone: true,
     }),
+    /** Spec 050 §5.1 (`0056_referrals`): the friend's offer and the buyer's two choices. */
+    referralCodeId: uuid("referral_code_id"),
+    referralRemoved: boolean("referral_removed").notNull().default(false),
+    keepCredit: boolean("keep_credit").notNull().default(false),
     /** Spec 034 §5.1 A (`0040_basket_reminder`): the buyer's basket-reminder consent, both or neither. */
     reminderConsentAt: timestamp("reminder_consent_at", { withTimezone: true }),
     reminderConsentVersion: integer("reminder_consent_version"),

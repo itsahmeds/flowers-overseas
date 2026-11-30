@@ -270,6 +270,8 @@ export const CUSTOMER_VIEWS = {
 export const STAFF_VIEWS = [
   "finance_order_facts",
   "finance_partner_position",
+  // spec 050 §5.1 (migration `0056_referrals`, TASK-484): each grant's remaining credit.
+  "store_credit_balance",
 ] as const;
 
 /** Columns a partner must never read, whatever the path (spec 002 §8). */
@@ -294,6 +296,16 @@ export const SELF_SCOPED_TABLES = [
 /** Staff only (`admin`, `system`): no other policy. */
 export const STAFF_ONLY_TABLES = [
   "accounts",
+  // spec 050 §5.1 (migration `0056_referrals`, TASK-484): the programme, its amounts, codes,
+  // referrals, the store credit ledger and the referral reductions of an order. System and admin
+  // only: a buyer reads their credit through server functions scoped to their session.
+  "order_reduction",
+  "referral",
+  "referral_code",
+  "referral_programme",
+  "referral_setting",
+  "store_credit_grant",
+  "store_credit_movement",
   // spec 049 §5.1 (migration `0052_subscriptions`, TASK-481): monthly-flowers plans, their
   // deliveries, transitions and events; system and admin only (the buyer reads a plan through
   // its signed token page, never through RLS).
