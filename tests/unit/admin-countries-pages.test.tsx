@@ -10,7 +10,6 @@
  *  - A typed code that did not match re-opens the dialog with the refusal.
  *  - Both actions answer 403 to `ops` before any command runs.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
@@ -18,6 +17,7 @@ import type {
   CountryListRow,
 } from "../../src/modules/admin/countries.ts";
 import type { PreflightReason } from "../../src/modules/geo/go-live.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
 
@@ -124,7 +124,7 @@ function detail(over: Partial<CountryDetailView> = {}): CountryDetailView {
 }
 
 async function render(query: Record<string, string> = {}): Promise<string> {
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await DetailPage({
       params: Promise.resolve({ iso2: "PL" }),
       searchParams: Promise.resolve(query),
@@ -292,7 +292,7 @@ describe("the list", () => {
       row("PL", "demo", []),
       row("NL", "live", ["noRealFlorist"]),
     ];
-    const html = renderToStaticMarkup(await ListPage());
+    const html = await renderServerMarkup(await ListPage());
     expect(html).toContain('href="/admin/countries/DE"');
     expect(html).toContain("2 to fix");
     expect(html).toContain("Ready");

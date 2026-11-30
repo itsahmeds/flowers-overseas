@@ -16,7 +16,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkEnvFile } from "../../scripts/env-check.ts";
@@ -39,6 +38,7 @@ import {
   catalogueBackupWarning,
 } from "../../src/modules/admin/backup.ts";
 import { adminMessages } from "../../src/modules/admin/messages.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
 
@@ -257,7 +257,7 @@ describe("T-29 — the backup warning (AC-29)", () => {
   async function countriesHtml(): Promise<string> {
     const { default: CountriesPage } =
       await import("../../src/app/admin/(signed-in)/countries/page.tsx");
-    return renderToStaticMarkup(await CountriesPage());
+    return renderServerMarkup(await CountriesPage());
   }
 
   it("shows on a section page in production while no backup is verified", async () => {

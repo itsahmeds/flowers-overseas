@@ -21,7 +21,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
@@ -43,6 +42,7 @@ import {
   orderStatusTone,
   parseOrderQueueQuery,
 } from "../../src/modules/admin/orders.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
 
@@ -308,7 +308,7 @@ async function renderList(
 ): Promise<string> {
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/orders/page.tsx");
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await Page({ searchParams: Promise.resolve(params) }),
   );
 }
@@ -316,7 +316,7 @@ async function renderList(
 async function renderDetail(id: string): Promise<string> {
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/orders/[id]/page.tsx");
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await Page({
       params: Promise.resolve({ id }),
       searchParams: Promise.resolve({}),

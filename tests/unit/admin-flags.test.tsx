@@ -15,7 +15,6 @@
  * The data layer is replaced (no database in the unit project); `tests/integration/admin-flags.
  * test.ts` proves the commands on the migrated tables.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { COUNTRIES } from "../../src/config/countries.ts";
@@ -26,6 +25,7 @@ import type {
   RegisteredFlagView,
 } from "../../src/modules/admin/flags.ts";
 import { adminNavFor } from "../../src/modules/admin/nav.ts";
+import { renderServerMarkup } from "./support/render-server.ts";
 
 const data = vi.hoisted(() => ({
   view: { registered: [], orphans: [] } as FlagsView,
@@ -120,7 +120,7 @@ async function render(
   data.view = view;
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/flags/page.tsx");
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await Page({ searchParams: Promise.resolve(search) }),
   );
 }
