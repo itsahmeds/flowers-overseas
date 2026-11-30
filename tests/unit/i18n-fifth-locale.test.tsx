@@ -123,6 +123,7 @@ const FRENCH: LocaleConfig = {
     search: "recherche",
     reviews: "avis",
     plan: "abonnement-fleurs",
+    business: "corporate-flowers",
   },
 };
 

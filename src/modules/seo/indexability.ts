@@ -177,6 +177,11 @@ export const PAGE_TYPE_POLICY: Readonly<
   // indexing environment, a data answer, not a policy one.
   blogIndex: "byRule",
   blogPost: "byRule",
+  // Spec 048 §6 (TASK-480): the business page by spec 041's rule (a reviewed content file, an
+  // indexable locale, the indexing environment); its sent page never. §6 calls them `business` and
+  // `businessSent`; they are registered by page id, as spec 011's are.
+  business: "byRule",
+  "business-sent": "never",
 };
 
 /**

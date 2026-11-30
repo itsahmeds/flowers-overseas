@@ -356,7 +356,7 @@ describe("migration 0011 — each class gets exactly its policies", () => {
         .filter(([, mode]) => mode === "write")
         .map(([table]) => table)
         .sort(),
-    ).toEqual(["partner_blackout", "partner_coverage"]);
+    ).toEqual(["partner_blackout", "partner_capacity_day", "partner_coverage"]);
     // Item 1: no row policy lets a partner at the order row or its lines.
     for (const table of ["order", "order_line"]) {
       expect(
@@ -513,6 +513,9 @@ describe("rollback 0011", () => {
   });
 });
 
+/** Public reference tables created after `0018`, each granted to the build by its own migration. */
+const LATER_BUILD_GRANTS: readonly string[] = ["country_calendar_day"];
+
 describe("migration 0018 — the build role reads the public set (spec 012b AC-4; TASK-292)", () => {
   const up0018 = readMigration("0018_catalogue_build_role.sql");
   const down0018 = readMigration("0018_catalogue_build_role.down.sql");
@@ -546,7 +549,9 @@ describe("migration 0018 — the build role reads the public set (spec 012b AC-4
       .sort();
     expect(granted).toEqual(
       [
-        ...BUILD_ROLE_READ_TABLES,
+        ...BUILD_ROLE_READ_TABLES.filter(
+          (table) => !LATER_BUILD_GRANTS.includes(table),
+        ),
         ...Object.keys(BUILD_ROLE_FILTERED_TABLES),
         // Granted by `0018`, revoked by `0047` (TASK-373): the build reads `public_review`.
         "review",
@@ -562,7 +567,7 @@ describe("migration 0018 — the build role reads the public set (spec 012b AC-4
   it("rolls back every policy it creates, revokes the grants and drops the role", () => {
     const blog: readonly string[] = BUILD_ROLE_BLOG_TABLES;
     for (const policy of BUILD_POLICIES.filter(
-      (p) => !blog.includes(p.table),
+      (p) => !blog.includes(p.table) && !LATER_BUILD_GRANTS.includes(p.table),
     )) {
       expect(down0018).toContain(
         `DROP POLICY IF EXISTS ${policy.name} ON public.${policy.table};`,
@@ -631,6 +636,35 @@ describe("migration 0024 — the blog (spec 044 §5.1 item 7, AC-2; TASK-321)", 
   });
 });
 
+describe("migration 0055: business enquiry (spec 048 §5.1, AC-17; TASK-479)", () => {
+  const up0055 = readMigration("0054_business_enquiry.sql");
+  const down0055 = readMigration("0054_business_enquiry.down.sql");
+
+  it("business_enquiry: staff, plus one public insert-only policy pinning a new or link-rule spam row", () => {
+    expect(anyPolicyNamesOf("business_enquiry").sort()).toEqual([
+      "business_enquiry_public_insert",
+      "business_enquiry_staff",
+    ]);
+    expect(
+      INSERT_POLICIES.filter((p) => p.table === "business_enquiry"),
+    ).toEqual([
+      {
+        name: "business_enquiry_public_insert",
+        table: "business_enquiry",
+        command: "INSERT",
+        using: "",
+        check:
+          "app_current_role() = 'public' AND (status = 'new' OR (status = 'spam' AND status_reason = 'links'))",
+      },
+    ]);
+    expect(up0055).toContain(
+      "WHEN 'business_enquiry' THEN\n      ARRAY['company_name', 'contact_name', 'email', 'phone', 'message', 'status_reason']",
+    );
+    expect(down0055).toContain("DROP TABLE IF EXISTS public.business_enquiry;");
+    expect(down0055).not.toContain("'business_enquiry' THEN");
+  });
+});
+
 describe("migration 0022 — florists v0 (spec 011 §5.1, AC-14; TASK-211)", () => {
   const up0022 = readMigration("0022_florists_v0.sql");
   const down0022 = readMigration("0022_florists_v0.down.sql");
@@ -638,6 +672,7 @@ describe("migration 0022 — florists v0 (spec 011 §5.1, AC-14; TASK-211)", () 
   it("partner_application: staff, plus one public insert-only policy whose check pins status, partner and decision", () => {
     expect(Object.keys(PUBLIC_INSERT_ONLY_TABLES)).toEqual([
       "partner_application",
+      "business_enquiry",
     ]);
     expect(anyPolicyNamesOf("partner_application").sort()).toEqual([
       "partner_application_public_insert",
@@ -696,5 +731,19 @@ describe("migration 0022 — florists v0 (spec 011 §5.1, AC-14; TASK-211)", () 
     expect(down0022).toMatch(
       /DELETE FROM public\.retention_policy\s+WHERE key IN \('partner_application', 'auth_session', 'auth_verification_token'\);/,
     );
+  });
+});
+
+describe("migration 0053 — the calendar and florist capacity (spec 024 §5.1; TASK-496)", () => {
+  const up0053 = readMigration("0053_calendar_capacity.sql");
+
+  it("grants the build SELECT on the calendar and nothing on florist capacity", () => {
+    expect(up0053).toContain(
+      "GRANT SELECT ON public.country_calendar_day TO app_build;",
+    );
+    expect(up0053).toContain(
+      "REVOKE ALL ON public.partner_capacity_day FROM app_build;",
+    );
+    expect(up0053).not.toMatch(/GRANT (?:INSERT|UPDATE|DELETE|TRUNCATE|ALL)/u);
   });
 });

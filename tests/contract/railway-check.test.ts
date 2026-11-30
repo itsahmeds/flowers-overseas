@@ -129,7 +129,7 @@ describe("service drift (AC-9, T-10)", () => {
 });
 
 describe("the declared key set (AC-11)", () => {
-  it("is AC-11's 55: the 53 of the env contract plus APP_ENV and NEXT_PUBLIC_APP_ENV", () => {
+  it("is AC-11's 56: the 54 of the env contract plus APP_ENV and NEXT_PUBLIC_APP_ENV", () => {
     // 29 since TASK-200 added QUOTE_SIGNING_SECRET (spec 005 §13 Q5, spec 010 §8); 33 since TASK-217
     // added the sign-in core's AUTH_SECRET, RESEND_API_KEY, EMAIL_FROM and MAILER (spec 012 §2.2);
     // 34 since TASK-337 added SIGNED_LINK_SECRET (spec 018 §5.2, §12 founder action 1); 36 since
@@ -139,14 +139,15 @@ describe("the declared key set (AC-11)", () => {
     // FLORIST_APPLICATIONS_NOTIFY_EMAIL (spec 011 §12); 41 since TASK-335 added
     // RESEND_WEBHOOK_SECRET (spec 016 §12); 52 with the alert, analytics, basket-reminder and
     // risk keys of specs 021, 023, 025 and 034; 55 since TASK-301 added spec 012b's
-    // DATABASE_BUILD_URL, PUBLISH_TARGET and RAILWAY_PUBLISH_TOKEN (AC-29).
-    expect(CONTRACT_VARIABLE_KEYS).toHaveLength(55);
+    // DATABASE_BUILD_URL, PUBLISH_TARGET and RAILWAY_PUBLISH_TOKEN (AC-29); 56 since TASK-479 added
+    // BUSINESS_ENQUIRIES_NOTIFY_EMAIL (spec 048 §13 Q7).
+    expect(CONTRACT_VARIABLE_KEYS).toHaveLength(56);
     expect(CONTRACT_VARIABLE_KEYS).toContain("APP_ENV");
     expect(CONTRACT_VARIABLE_KEYS).toContain("NEXT_PUBLIC_APP_ENV");
   });
 
-  it("requires 51 of them: the four Vercel keys are injected, never pasted", () => {
-    expect(REQUIRED_VARIABLE_KEYS).toHaveLength(51);
+  it("requires 52 of them: the four Vercel keys are injected, never pasted", () => {
+    expect(REQUIRED_VARIABLE_KEYS).toHaveLength(52);
     for (const key of PLATFORM_INJECTED_CONTRACT_KEYS) {
       expect(CONTRACT_VARIABLE_KEYS, key).toContain(key);
       expect(REQUIRED_VARIABLE_KEYS, key).not.toContain(key);

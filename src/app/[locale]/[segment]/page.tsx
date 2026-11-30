@@ -12,6 +12,7 @@ import {
   resolveLocalePath,
 } from "@/modules/catalog";
 import { infoPageAlternatePaths } from "@/modules/content";
+import { BusinessPage, businessFormOpen } from "@/modules/business";
 import { DestinationsHubPage, hubView } from "@/modules/geo";
 import { FloristsLanding, floristsLandingView } from "@/modules/partners";
 import {
@@ -33,6 +34,7 @@ import {
 } from "@/modules/seo";
 
 import { BlogIndexRoute, blogIndexMetadata } from "../blog-route";
+import { submitBusinessEnquiryAction } from "../business-actions";
 import { InfoPageRoute, infoPageRouteMetadata } from "../info-page-route";
 import { ListingJsonLd } from "../listing-json-ld";
 
@@ -240,6 +242,30 @@ export default async function LocaleSegmentRoute({ params }: SegmentParams) {
       return (
         <>
           <FloristsLanding view={landing} />
+          <LanguageAlternates paths={infoPageAlternatePaths(match.pageId)} />
+          <JsonLd
+            nodes={infoPageJsonLd(
+              match.pageId,
+              match.locale,
+              deploymentDescriptor(process.env),
+              await registryLabels(match.locale),
+            )}
+          />
+        </>
+      );
+    }
+    // Spec 048's business page (TASK-480): the same resolver answer, its own page component,
+    // with the form drawn only while `business.enquiry_form` is on.
+    if (infoPage(match.pageId).family === "business") {
+      setRequestLocale(match.locale);
+      return (
+        <>
+          <BusinessPage
+            locale={match.locale}
+            formOpen={await businessFormOpen()}
+            action={submitBusinessEnquiryAction}
+            now={new Date()}
+          />
           <LanguageAlternates paths={infoPageAlternatePaths(match.pageId)} />
           <JsonLd
             nodes={infoPageJsonLd(

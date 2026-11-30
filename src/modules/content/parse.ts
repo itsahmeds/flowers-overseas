@@ -12,6 +12,7 @@ import type { z } from "zod";
 
 import {
   INFO_PAGE_IDS,
+  type InfoPageFamily,
   type InfoPageId,
   infoPage,
 } from "../../config/info-pages.ts";
@@ -40,7 +41,7 @@ export interface InfoParseIssue {
 }
 
 export interface InfoPathFacts {
-  readonly family: "trust" | "legal" | "florists";
+  readonly family: InfoPageFamily;
   readonly locale: string;
   readonly pageId: InfoPageId;
 }

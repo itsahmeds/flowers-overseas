@@ -237,14 +237,15 @@ describe("spec 006 AC-10: the merged tree passes every rule family", () => {
     expect(SEED_CHECK_FAMILIES).toHaveLength(10);
   });
 
-  it("declares its cases from a table of 48 fixtures, and spec 009 AC-2's and spec 008 AC-2's rules have theirs (T-02)", () => {
+  it("declares its cases from a table of 49 fixtures, and spec 009 AC-2's and spec 008 AC-2's rules have theirs (T-02)", () => {
     // The `describe.each` below declares its cases from this directory; an emptied or thinned
     // directory would otherwise just declare fewer cases and stay green. Spec 006 AC-33 added four
     // (`copy/bad-dash-in-head-*`, `copy/bad-product-seo-title-shape`; TASK-242). Spec 008 AC-75
     // added five (`schema/bad-also-*`: the `fixed` rule's `also` dates; TASK-317). Spec 004 AC-72
     // added two (`counts/bad-core-range-7`, `-13`: the core list outside 8 to 12; TASK-381).
     // Spec 008 AC-77 added one (`copy/bad-dash-in-body-occasion`; TASK-318, TASK-430).
-    expect(cases).toHaveLength(48);
+    // Spec 024 §5.1 added one (`calendar/bad-closed-on-holiday`; TASK-496).
+    expect(cases).toHaveLength(49);
     expect(
       cases
         .filter((testCase) => testCase.name.startsWith("bad-also-"))

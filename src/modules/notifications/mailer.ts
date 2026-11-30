@@ -61,6 +61,8 @@ export const mailTags = [
   // the plan link the tracking lookup sends for a plan reference.
   "plan_cancelled",
   "plan_link",
+  // Spec 048 §5.2 (TASK-479): the founder's alert for each stored business enquiry.
+  "business_enquiry_alert",
 ] as const;
 export type MailTag = (typeof mailTags)[number];
 

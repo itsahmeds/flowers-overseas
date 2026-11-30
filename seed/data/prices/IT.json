@@ -2614,28 +2614,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-002",
       "countryIso2": "IT",
       "tierKey": null,
@@ -2645,28 +2623,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-003",
@@ -2680,28 +2636,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-004",
       "countryIso2": "IT",
       "tierKey": null,
@@ -2711,28 +2645,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-005",
@@ -2746,28 +2658,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-006",
       "countryIso2": "IT",
       "tierKey": null,
@@ -2777,28 +2667,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-007",
@@ -2812,28 +2680,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-008",
       "countryIso2": "IT",
       "tierKey": null,
@@ -2843,28 +2689,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-009",
@@ -2878,28 +2702,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-010",
       "countryIso2": "IT",
       "tierKey": null,
@@ -2909,28 +2711,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-011",
@@ -2944,28 +2724,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-011",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-011",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-012",
       "countryIso2": "IT",
       "tierKey": null,
@@ -2975,28 +2733,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-012",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-012",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-013",
@@ -3010,28 +2746,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-013",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-013",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-014",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3041,28 +2755,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-014",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-014",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-015",
@@ -3076,28 +2768,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-015",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-015",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-016",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3107,28 +2777,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-016",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-016",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-017",
@@ -3142,28 +2790,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-017",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-017",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-018",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3173,28 +2799,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-018",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-018",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-019",
@@ -3208,28 +2812,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-019",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-019",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-020",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3239,28 +2821,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-020",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-020",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-021",
@@ -3274,28 +2834,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-021",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-021",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-022",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3305,28 +2843,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-022",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-022",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-023",
@@ -3340,28 +2856,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-023",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-023",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-024",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3371,28 +2865,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-024",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-024",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-025",
@@ -3406,28 +2878,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-025",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-025",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-026",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3437,28 +2887,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-026",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-026",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-027",
@@ -3472,28 +2900,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-027",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-027",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-028",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3503,28 +2909,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-028",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-028",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-029",
@@ -3538,28 +2922,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-029",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-029",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-030",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3569,28 +2931,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-030",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-030",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-031",
@@ -3604,28 +2944,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-031",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-031",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-032",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3635,28 +2953,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-032",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-032",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-033",
@@ -3670,28 +2966,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-033",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-033",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-034",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3701,28 +2975,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-034",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-034",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-035",
@@ -3736,28 +2988,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-035",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-035",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-036",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3767,28 +2997,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-036",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-036",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-037",
@@ -3802,28 +3010,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-037",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-037",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-038",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3833,28 +3019,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-038",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-038",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-BQ-039",
@@ -3868,28 +3032,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-BQ-039",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-039",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-BQ-040",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3899,28 +3041,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-040",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-040",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-001",
@@ -3934,28 +3054,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-002",
       "countryIso2": "IT",
       "tierKey": null,
@@ -3965,28 +3063,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-003",
@@ -4000,28 +3076,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-004",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4031,28 +3085,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-005",
@@ -4066,28 +3098,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-006",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4097,28 +3107,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-007",
@@ -4132,28 +3120,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-008",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4163,28 +3129,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-009",
@@ -4198,28 +3142,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-010",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4229,28 +3151,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-011",
@@ -4264,28 +3164,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-011",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-011",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-012",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4295,28 +3173,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-012",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-012",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-AR-013",
@@ -4330,28 +3186,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-AR-013",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-013",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-AR-014",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4361,28 +3195,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-AR-014",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-AR-014",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-PT-001",
@@ -4396,28 +3208,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-PT-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-PT-002",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4427,28 +3217,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-PT-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-PT-003",
@@ -4462,28 +3230,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-PT-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-PT-004",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4493,28 +3239,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-PT-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-PT-005",
@@ -4528,28 +3252,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-PT-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-PT-006",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4559,28 +3261,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-PT-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-PT-007",
@@ -4594,28 +3274,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-PT-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-PT-008",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4625,28 +3283,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-PT-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-PT-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-FN-001",
@@ -4660,28 +3296,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-FN-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-FN-002",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4691,28 +3305,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-FN-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-FN-003",
@@ -4726,28 +3318,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-FN-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-FN-004",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4757,28 +3327,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-FN-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-FN-005",
@@ -4792,28 +3340,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-FN-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-FN-006",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4823,28 +3349,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-FN-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-FN-007",
@@ -4858,28 +3362,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-FN-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-FN-008",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4889,28 +3371,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-FN-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-FN-009",
@@ -4924,28 +3384,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-FN-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-FN-010",
       "countryIso2": "IT",
       "tierKey": null,
@@ -4955,28 +3393,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-FN-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-FN-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-GS-001",
@@ -4990,28 +3406,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-GS-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-001",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-GS-002",
       "countryIso2": "IT",
       "tierKey": null,
@@ -5021,28 +3415,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-GS-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-002",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-GS-003",
@@ -5056,28 +3428,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-GS-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-003",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-GS-004",
       "countryIso2": "IT",
       "tierKey": null,
@@ -5087,28 +3437,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-GS-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-004",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-GS-005",
@@ -5122,28 +3450,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-GS-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-005",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-GS-006",
       "countryIso2": "IT",
       "tierKey": null,
@@ -5153,28 +3459,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-GS-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-006",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-GS-007",
@@ -5188,28 +3472,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-GS-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-007",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-GS-008",
       "countryIso2": "IT",
       "tierKey": null,
@@ -5219,28 +3481,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-GS-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-008",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-GS-009",
@@ -5254,28 +3494,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-GS-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-009",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-GS-010",
       "countryIso2": "IT",
       "tierKey": null,
@@ -5285,28 +3503,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-GS-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-010",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     },
     {
       "sku": "FO-GS-011",
@@ -5320,28 +3516,6 @@
       "activeTo": null
     },
     {
-      "sku": "FO-GS-011",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-011",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
-    },
-    {
       "sku": "FO-GS-012",
       "countryIso2": "IT",
       "tierKey": null,
@@ -5351,28 +3525,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-GS-012",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-GS-012",
-      "countryIso2": "IT",
-      "tierKey": null,
-      "retailMinor": 600,
-      "currency": "EUR",
-      "vatRateBp": 1000,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     }
   ]
 }

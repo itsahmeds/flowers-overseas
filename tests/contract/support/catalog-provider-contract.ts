@@ -327,10 +327,10 @@ export function describeCatalogProviderContract(
       const providers = providersFor();
       const prices = await providers.price.countryPrices();
 
-      // Both kinds are present, which is the whole point of "a provider hands over history":
-      // the active rows a page prices from, and the closed ones Art. 6a is derived from.
+      // The active rows a page prices from. The dataset has no closed row since migration `0053`
+      // moved the peak windows to the calendar (spec 024 §5.1), so "every row, superseded ones
+      // included" is pinned by the exact row count of each suite, which a narrowed set misses.
       expect(prices.some((row) => row.activeTo === null)).toBe(true);
-      expect(prices.some((row) => row.activeTo !== null)).toBe(true);
       // ...and the surcharge rows, which a provider that pre-resolved would have folded in.
       expect(prices.some((row) => row.surchargeKind !== null)).toBe(true);
     });

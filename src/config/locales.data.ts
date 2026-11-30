@@ -72,6 +72,9 @@ export const PATH_SEGMENT_KEYS = [
   // Spec 049 §6 "URL pattern and localised slugs" (TASK-482): the monthly-flowers plan page,
   // `/{locale}/{countrySlug}/{plan}`, the destination first as in every shop URL.
   "plan",
+  // Spec 048 §2 "The page" (TASK-480): the business gifting page, an info page served by the
+  // depth-2 route; its sent page is a leaf under it.
+  "business",
 ] as const;
 export type PathSegmentKey = (typeof PATH_SEGMENT_KEYS)[number];
 
@@ -150,6 +153,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -184,6 +188,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -219,6 +224,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "produkt",
       blog: "blog",
       forFlorists: "fuer-floristen",
+      business: "blumen-fuer-firmen",
       legal: "rechtliches",
       howItWorks: "so-funktioniert-es",
       guarantee: "garantie",
@@ -254,6 +260,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "produkt",
       blog: "blog",
       forFlorists: "dla-kwiaciarni",
+      business: "kwiaty-dla-firm",
       legal: "informacje-prawne",
       howItWorks: "jak-to-dziala",
       guarantee: "gwarancja",
@@ -309,6 +316,7 @@ export const PSEUDO_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -345,6 +353,7 @@ export const PSEUDO_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",

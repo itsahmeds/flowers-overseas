@@ -554,7 +554,7 @@ describe.skipIf(sql === undefined)(
                       surcharge_kind, active_from, active_to
                     )
                     VALUES (
-                      ${productId}, ${countryId}, 1900, 'ZZZ', 800, 'peak_day',
+                      ${productId}, ${countryId}, 1900, 'ZZZ', 800, 'sunday',
                       DATE '2026-02-01', DATE '2026-01-01'
                     )
                   `;
@@ -667,24 +667,24 @@ describe.skipIf(sql === undefined)(
             await tx`
               INSERT INTO country_price (
                 product_id, country_id, retail_minor, currency_code, vat_rate_bp, surcharge_kind,
-                active_from, updated_at
+                active_from, active_to, updated_at
               )
               VALUES (
-                ${productId}, ${countryId}, 2400, 'ZZZ', 800, 'peak_day', DATE '2026-01-01',
-                now() - interval '1 day'
+                ${productId}, ${countryId}, 2400, 'ZZZ', 800, 'sunday', DATE '2026-01-01',
+                DATE '2026-01-02', now() - interval '1 day'
               )
             `;
             const [priceBefore] = await tx<{ updated_at: string }[]>`
               SELECT updated_at::text FROM country_price
-              WHERE product_id = ${productId} AND surcharge_kind = 'peak_day'
+              WHERE product_id = ${productId} AND retail_minor = 2400
             `;
             await tx`
               UPDATE country_price SET created_at = created_at
-              WHERE product_id = ${productId} AND surcharge_kind = 'peak_day'
+              WHERE product_id = ${productId} AND retail_minor = 2400
             `;
             const [priceAfter] = await tx<{ updated_at: string }[]>`
               SELECT updated_at::text FROM country_price
-              WHERE product_id = ${productId} AND surcharge_kind = 'peak_day'
+              WHERE product_id = ${productId} AND retail_minor = 2400
             `;
             expect(
               Date.parse(priceAfter?.updated_at ?? ""),

@@ -881,8 +881,11 @@ export const AddonRegistrySchema = z
 /* Price and FX records — the shapes TASK-062 authors and this task projects.  */
 /* -------------------------------------------------------------------------- */
 
-/** `country_price.surcharge_kind` — spec 002 §5.1's CHECK list. Dated rows, never a multiplier. */
-export const surchargeKinds = ["sunday", "peak_day"] as const;
+/**
+ * `country_price.surcharge_kind` — spec 002 §5.1's CHECK list as migration `0053` narrowed it.
+ * Dated rows, never a multiplier; a peak day's surcharge is a `country_calendar_day` (spec 024).
+ */
+export const surchargeKinds = ["sunday"] as const;
 export type SurchargeKind = (typeof surchargeKinds)[number];
 
 const DateRangeSchema = {

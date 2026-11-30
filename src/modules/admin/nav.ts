@@ -17,6 +17,7 @@ export interface AdminNavItem {
     | "risk"
     | "reviews"
     | "applications"
+    | "businessEnquiries"
     | "partners"
     | "supply"
     | "payouts"
@@ -64,6 +65,14 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "applications",
     href: "/admin/applications",
     permissions: ["application.manage"],
+    built: true,
+  },
+  {
+    // Spec 048 §2 "Admin" (TASK-479): the business enquiries, for `business.manage` (admin); the
+    // shell adds the count of `new` ones to its label.
+    key: "businessEnquiries",
+    href: "/admin/business-enquiries",
+    permissions: ["business.manage"],
     built: true,
   },
   {

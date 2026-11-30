@@ -228,8 +228,9 @@ describe.skipIf(server.url === undefined)(
       const iso2 = `X${String.fromCharCode(64 + countryCounter)}`;
       return scratch.sql.begin(async (tx) => {
         const [country] = await tx<{ id: string }[]>`
-          INSERT INTO country (iso2, currency_code, vat_rate_bp, iana_zone, same_day_cutoff_local)
-          VALUES (${iso2}, 'PLN', 800, 'Europe/Warsaw', '14:00') RETURNING id`;
+          INSERT INTO country (iso2, currency_code, vat_rate_bp, iana_zone, same_day_cutoff_local,
+                               delivery_days)
+          VALUES (${iso2}, 'PLN', 800, 'Europe/Warsaw', '14:00', '{1,2,3,4,5,6}') RETURNING id`;
         const countryId = country?.id ?? "";
         const [city] = await tx<{ id: string }[]>`
           INSERT INTO city (country_id) VALUES (${countryId}) RETURNING id`;
