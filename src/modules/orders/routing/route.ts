@@ -41,6 +41,7 @@ import { ROUTING_WINDOWS } from "@/config/routing";
 import { appEnvironment } from "@/lib/env.schema";
 import { logger as defaultLogger, type Logger } from "@/lib/logger";
 import { raiseLegacyAlert } from "@/modules/ops";
+import { floristCapacityOn, regularDeliveryDay } from "@/modules/partners";
 
 import { appendEvent } from "../service/append-event";
 import { OrderModeSchema } from "../service/events";
@@ -177,6 +178,9 @@ const PartnerRow = z.object({
   acceptance_rate_bp: z.coerce.number().int().nullable(),
   member_count: z.coerce.number().int().nonnegative(),
   blackout: z.boolean(),
+  capacity_override: z.coerce.number().int().nonnegative().nullable(),
+  delivery_days: z.array(z.string()),
+  sunday_delivery: z.enum(["none", "peak", "always"]),
   load: z.coerce.number().int().nonnegative(),
   offers_90d: z.coerce.number().int().nonnegative(),
   last_offered_at: Instant.nullable(),
@@ -321,6 +325,9 @@ export async function readRoutingPartners(
            (SELECT count(*) FROM partner_member m WHERE m.partner_id = p.id)::int AS member_count,
            EXISTS (SELECT 1 FROM partner_blackout b
                    WHERE b.partner_id = p.id AND b.date = ${input.deliveryDate}::date) AS blackout,
+           (SELECT d.capacity FROM partner_capacity_day d
+             WHERE d.partner_id = p.id AND d.date = ${input.deliveryDate}::date) AS capacity_override,
+           c.delivery_days, c.sunday_delivery,
            (SELECT count(*) FROM order_assignment a JOIN "order" o ON o.id = a.order_id
             WHERE a.partner_id = p.id AND o.delivery_date = ${input.deliveryDate}::date
               AND a.withdrawn_at IS NULL
@@ -343,7 +350,7 @@ export async function readRoutingPartners(
                      WHERE m.partner_id = p.id
                        AND m.product_id::text = ANY(${textArray(input.productIds)})),
                     '[]'::json) AS catalog
-    FROM fulfillment_partner p
+    FROM fulfillment_partner p JOIN country c ON c.id = p.country_id
     WHERE p.country_id = ${input.countryId} AND p.status = ${input.status}
     ORDER BY p.id`);
   return rows.map((raw) => {
@@ -351,7 +358,18 @@ export async function readRoutingPartners(
     return RoutingPartnerSchema.parse({
       partnerId: row.id,
       status: row.status,
-      capacityPerDay: row.capacity_per_day,
+      capacityOnDate: floristCapacityOn({
+        defaultCapacity: row.capacity_per_day,
+        override: row.capacity_override,
+        dayOff: row.blackout,
+        regularDay: regularDeliveryDay(
+          {
+            deliveryDays: row.delivery_days.map(Number),
+            sundayDelivery: row.sunday_delivery,
+          },
+          input.deliveryDate,
+        ),
+      }),
       coverage: row.coverage,
       catalog: row.catalog,
       payoutCurrency: row.payout_currency_code,

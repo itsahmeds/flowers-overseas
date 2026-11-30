@@ -392,6 +392,17 @@ const REGISTRY = [
     risk: "high",
     dirties: [],
   },
+  // Spec 024 §12 (migration `0053_calendar_capacity`, TASK-496): florist capacity decides which
+  // dates can be ordered, per destination, off by default and high-risk. Nothing cached reads it
+  // until spec 024's date picker (TASK-497) does, so it dirties no page yet.
+  {
+    key: "delivery.capacity",
+    scopeKinds: ["country"],
+    description:
+      "Florist capacity decides which dates can be ordered for a destination (spec 024). Off: no date is ever fully booked there and placement does not check capacity; routing still uses each florist's capacity on the date. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
 ] as const satisfies readonly FeatureFlagDefinition[];
 
 /** Every registered key. */

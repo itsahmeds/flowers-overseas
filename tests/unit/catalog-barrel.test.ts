@@ -26,6 +26,7 @@ import { dirname, join, relative, resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { COUNTRY_PRICES } from "../../src/config/catalogue/prices.data.ts";
 import { COUNTRIES } from "../../src/config/countries.ts";
 import { CURRENCIES } from "../../src/config/currencies.ts";
 import { MODULES } from "../../scripts/check-layout.ts";
@@ -538,6 +539,7 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/photos.ts`,
       // One country's price bands (spec 008 AC-90; TASK-390).
       `${moduleDir}/price-bands.ts`,
+      `${moduleDir}/pricing/date-surcharge.ts`,
       `${moduleDir}/pricing/equivalents.ts`,
       `${moduleDir}/pricing/fx.ts`,
       `${moduleDir}/pricing/history.ts`,
@@ -850,7 +852,8 @@ describe("the provider seam and its Phase 0 stubs", () => {
     // 2 peak days x 7 destinations, plus one open-ended Sunday row per product for the **six**
     // destinations that price a Sunday at all. PL, the one `live` destination, has no agreed
     // `country.sunday_delivery`, so it carries none (spec 004 §14 A19; TASK-120) — TASK-062.
-    ["price.countryPrices", () => providers.price.countryPrices(), 3332],
+    // Spec 024 §5.1 (TASK-496): the peak-day rows moved to `seed/data/calendar-days.json`.
+    ["price.countryPrices", () => providers.price.countryPrices(), 2156],
     [
       "price.addonCountryPrices",
       () => providers.price.addonCountryPrices(),
@@ -873,14 +876,13 @@ describe("the provider seam and its Phase 0 stubs", () => {
     });
   }
 
-  it("hands over the price history, not only the active rows (plan/07 §2.1)", async () => {
+  it("hands over every authored row unfiltered, so the price history reaches its reader (plan/07 §2.1)", async () => {
     // A provider is a data source: the superseded rows are what makes the Omnibus Art. 6a
     // 30-day-lowest figure derivable, so filtering for `activeTo === null` here would remove the
-    // only reason the history is stored. The dated peak-day rows are that history's first case.
+    // only reason the history is stored.
     const rows = await providers.price.countryPrices();
 
-    expect(rows.some((row) => row.activeTo !== null)).toBe(true);
-    expect(rows.some((row) => row.surchargeKind === "peak_day")).toBe(true);
+    expect(rows).toEqual(COUNTRY_PRICES);
   });
 });
 

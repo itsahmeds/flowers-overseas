@@ -127,6 +127,8 @@ async function partnerWorld(
   await tx`INSERT INTO partner_coverage (partner_id, city_id, capacity_per_day)
            VALUES (${partnerId}, ${city?.id ?? ""}, 15)`;
   await tx`INSERT INTO partner_blackout (partner_id, date) VALUES (${partnerId}, DATE '2027-01-01')`;
+  await tx`INSERT INTO partner_capacity_day (partner_id, date, capacity, set_by_role, set_by)
+           VALUES (${partnerId}, DATE '2027-02-14', 40, 'florist', ${userId})`;
   await tx`INSERT INTO partner_catalog_mapping (partner_id, product_id, partner_payout_minor, currency_code)
            VALUES (${partnerId}, ${productId}, 9000, 'PLN')`;
   const buyer = await customer(tx);
@@ -164,6 +166,7 @@ const OWNER: Record<PartnerTable, string> = {
   partner_member: "t.partner_id",
   partner_coverage: "t.partner_id",
   partner_blackout: "t.partner_id",
+  partner_capacity_day: "t.partner_id",
   partner_catalog_mapping: "t.partner_id",
   payout: "t.partner_id",
   payout_line:
@@ -183,6 +186,7 @@ const KEY: Record<PartnerTable, string> = {
   partner_member: "t.user_id::text || '/' || t.partner_id::text",
   partner_coverage: "t.id::text",
   partner_blackout: "t.partner_id::text || '/' || t.date::text",
+  partner_capacity_day: "t.partner_id::text || '/' || t.date::text",
   partner_catalog_mapping: "t.id::text",
   payout: "t.id::text",
   payout_line: "t.id::text",
@@ -199,6 +203,7 @@ const TOUCH: Record<PartnerTable, string> = {
   partner_member: "role = role",
   partner_coverage: "capacity_per_day = capacity_per_day",
   partner_blackout: "reason = reason",
+  partner_capacity_day: "capacity = capacity",
   partner_catalog_mapping: "can_fulfil = can_fulfil",
   payout: "total_minor = total_minor",
   payout_line: "note = note",
@@ -500,6 +505,14 @@ describe.skipIf(server.url === undefined)(
                 inner`INSERT INTO partner_blackout (partner_id, date) VALUES (${b.partnerId}, DATE '2027-03-01')`,
             ),
           ),
+          insertCapacityForB: await as(tx, ctx, (sp) =>
+            pgFailure(
+              sp,
+              (inner) =>
+                inner`INSERT INTO partner_capacity_day (partner_id, date, capacity, set_by_role, set_by)
+                      VALUES (${b.partnerId}, DATE '2027-03-01', 9, 'florist', ${a.userId})`,
+            ),
+          ),
           customerSeesPartners: await as(
             tx,
             { role: "customer", partnerIds: [a.partnerId] },
@@ -521,6 +534,7 @@ describe.skipIf(server.url === undefined)(
         "insertCoverageForB",
         "blackoutToB",
         "insertBlackoutForB",
+        "insertCapacityForB",
       ] as const) {
         expect(result[key].code, key).toBe("42501");
       }

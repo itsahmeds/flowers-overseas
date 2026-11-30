@@ -21,6 +21,9 @@ export const PUBLIC_REFERENCE_TABLES = [
   "city",
   "city_translation",
   "country",
+  // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496): peak and closed days are public
+  // facts a page renders; staff write them.
+  "country_calendar_day",
   "country_holiday",
   "country_locale_content",
   "country_price",
@@ -139,6 +142,8 @@ export const PARTNER_SCOPED_TABLES = {
   partner_member: "read",
   partner_coverage: "write",
   partner_blackout: "write",
+  // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496): the florist's capacity per date.
+  partner_capacity_day: "write",
   partner_catalog_mapping: "read",
   payout: "read",
   payout_line: "read",

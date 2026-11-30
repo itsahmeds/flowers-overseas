@@ -68,6 +68,9 @@ export const adminPermissions = [
   "blog.publish",
   "blog.unpublish",
   "blog.authors",
+  // spec 024 §5.1 amendment 7 (TASK-496): the country calendar and florist capacity.
+  "calendar.edit",
+  "capacity.edit",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -131,6 +134,9 @@ export const ADMIN_PERMISSIONS: Readonly<
   "blog.publish": ["admin", "content"],
   "blog.unpublish": ["admin"],
   "blog.authors": ["admin"],
+  // spec 024 §5.1 amendment 7: peak and closed days, and florist capacity, admin and ops.
+  "calendar.edit": ["admin", "ops"],
+  "capacity.edit": ["admin", "ops"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

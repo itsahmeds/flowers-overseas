@@ -14588,5 +14588,20 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "af4347baad47a21d2941222fdbaa4435089843e18cedf057393fc7bec00cc1e6"
+  },
+  "admin.flags.description.delivery.capacity": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "44610026f9f2451515002d0debb29c437ea70f219872b29bb3937ecccc9ff076"
+  },
+  "admin.flags.confirmBody.delivery.capacity.on": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f84b474a2f687a515140c670cdd2d7fc16f69ac183abe2fbe970ea3c507a5024"
+  },
+  "admin.flags.confirmBody.delivery.capacity.off": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2d004bed9a6bb5efa749b3a950ca54a6d44e0871a6f37bfbd9c9ec77f459db30"
   }
 }

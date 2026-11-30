@@ -52,7 +52,7 @@ function partner(
   return {
     partnerId,
     status: "active",
-    capacityPerDay: 5,
+    capacityOnDate: 5,
     coverage: [{ cityId: CITY, postcodeZoneId: null, capacityPerDay: null }],
     catalog: [
       { productId: ROSES, tierKey: null, canFulfil: true, payoutMinor: 4000 },

@@ -178,6 +178,7 @@ import {
   ProductsFileSchema,
   SEED_COPY_FILES,
   SEED_DATA_DIR,
+  CalendarDaysFileSchema,
   HolidaysFileSchema,
   SEED_DATA_FILES,
   TaxonomyFileSchema,
@@ -485,6 +486,7 @@ function schemaFor(
     "occasions.json": OccasionsFileSchema,
     "occasion-country.json": OccasionCountryFileSchema,
     "holidays.json": HolidaysFileSchema,
+    "calendar-days.json": CalendarDaysFileSchema,
     "products.json": ProductsFileSchema,
     "product-tiers.json": ProductTiersFileSchema,
     "addons.json": AddonsFileSchema,
@@ -2451,6 +2453,7 @@ function checkBudgets(tree: SeedTree, parsed: Parsed): SeedProblem[] {
 /* -------------------------------------------------------------------------- */
 
 const HOLIDAYS_FILE = "holidays.json";
+const CALENDAR_DAYS_FILE = "calendar-days.json";
 const OCCASION_COUNTRY_FILE = "occasion-country.json";
 const MS_PER_DAY = 86_400_000;
 
@@ -2667,6 +2670,31 @@ function checkCalendar(tree: SeedTree): SeedProblem[] {
   const problems: SeedProblem[] = [];
   const holidays = rawHolidayRows(tree);
   const horizons = calendarHorizons(tree);
+
+  // Spec 024 §5.1: a `closed` calendar day on a date that is already a closed public holiday is
+  // redundant data, and redundant data hides edits (retiring one leaves the date shut).
+  const closedHolidays = new Set(
+    holidays
+      .filter((row) => row["closed"] === true)
+      .map((row) => `${String(row["iso2"])}/${String(row["date"])}`),
+  );
+  const calendarDays = (
+    tree.raw.get(CALENDAR_DAYS_FILE) as { rows?: unknown } | undefined
+  )?.rows;
+  for (const row of Array.isArray(calendarDays) ? calendarDays : []) {
+    if (typeof row !== "object" || row === null) continue;
+    const day = row as Record<string, unknown>;
+    const key = `${String(day["countryIso2"])}/${String(day["date"])}`;
+    if (day["kind"] !== "closed" || !closedHolidays.has(key)) continue;
+    problems.push({
+      family: "calendar",
+      file: dataFile(CALENDAR_DAYS_FILE),
+      key,
+      rule: "closed-on-holiday",
+      message:
+        "is a closed calendar day on a closed public holiday: the holiday already shuts the date, and a second row would keep it shut after either is removed (spec 024 §5.1)",
+    });
+  }
 
   for (const row of holidays) {
     const nameKey = row["nameKey"];

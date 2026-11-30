@@ -76,6 +76,9 @@ const MATRIX: Record<string, readonly string[]> = {
   "blog.publish": ["admin", "content"],
   "blog.unpublish": ["admin"],
   "blog.authors": ["admin"],
+  // spec 024 §5.1 amendment 7 (TASK-496): the calendar and florist capacity, admin and ops.
+  "calendar.edit": ["admin", "ops"],
+  "capacity.edit": ["admin", "ops"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {

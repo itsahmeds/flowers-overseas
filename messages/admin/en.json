@@ -382,6 +382,9 @@
         "subscriptions": {
           "open": "Sells monthly flowers for this destination: the plan page and the plan checkout. Off: the plan page is not found and nothing new is sold; plans already paid for keep delivering.",
           "materialise": "Turns each monthly-flowers delivery into an order 7 days before its date. Off: deliveries already paid for wait, so turn it off only for a short pause."
+        },
+        "delivery": {
+          "capacity": "Florist capacity decides which dates can be ordered for this country: a date is fully booked once the florists' orders for it reach their capacity. Off: no date is ever fully booked and checkout does not check capacity; orders still go to a florist with room on the date."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
@@ -454,6 +457,12 @@
           "placeholder_window": {
             "off": "Placeholder bouquets will be held to the same rules as real ones: once a product has been on sale in a live country it cannot be retired, taken off a country or renamed. This cannot be turned back on. Type the flag's name to confirm.",
             "on": "This flag cannot be turned on again once it is off."
+          }
+        },
+        "delivery": {
+          "capacity": {
+            "on": "Dates in this country will show as fully booked once the florists' capacity for them is used, and checkout will check capacity. Type the flag's name to confirm.",
+            "off": "No date in this country will show as fully booked and checkout will stop checking capacity. Orders still go to a florist with room on the date. Type the flag's name to confirm."
           }
         }
       },

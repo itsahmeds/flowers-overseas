@@ -75,6 +75,7 @@ describe("spec 006 §2.2: every dataset file parses and carries its header", () 
     expect(authored).toEqual([
       "occasion-country.json",
       "holidays.json",
+      "calendar-days.json",
       "media.json",
       "media-variants.json",
     ]);
