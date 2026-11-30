@@ -29,6 +29,7 @@ import {
   listingPages,
   pricesDocuments,
 } from "@/modules/catalog";
+import { isBlogTag } from "@/modules/content";
 import {
   type PickerState,
   hubView,
@@ -276,6 +277,12 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
  */
 export async function pathsForTag(tag: string): Promise<string[]> {
   if (tag === SITEMAP_CACHE_TAG) return sitemapDocumentPaths();
+  // Spec 044 §5.4 (TASK-322): `blog:{locale}` and `blog:post:{id}` resolve through the blog's own
+  // reader, whatever the post's status, so an unpublish purges the URL it took down.
+  if (isBlogTag(tag)) {
+    const { blogTagPaths } = await import("@/modules/content/blog/db/tags");
+    return [...(await blogTagPaths(tag))];
+  }
   // Spec 022a §5.4 (TASK-373): `reviews` and `info:reviews` are the reviews page and the review
   // policy in every routable locale; `reviews:country:{iso2}` is that country's corridor pages.
   // `reviews:product:{id}` names a product by id, which no registry here resolves without the

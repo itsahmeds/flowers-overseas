@@ -70,6 +70,12 @@ const MATRIX: Record<string, readonly string[]> = {
   "media.upload": ["admin", "content"],
   // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
   "catalogue.read": ["admin", "ops", "content"],
+  // spec 044 §5.2 "Permission rows" (TASK-323, AC-19): writing and publishing admin and content;
+  // unpublishing and the authors admin only.
+  "blog.edit": ["admin", "content"],
+  "blog.publish": ["admin", "content"],
+  "blog.unpublish": ["admin"],
+  "blog.authors": ["admin"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {

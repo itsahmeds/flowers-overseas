@@ -46,6 +46,7 @@ import { SITEMAP_PATH } from "../robots.ts";
 
 import { categorySitemapEntries } from "./categories.ts";
 import { corridorSitemapEntries } from "./corridors.ts";
+import { editorialSitemapEntries } from "./editorial.ts";
 import { occasionSitemapEntries } from "./occasions.ts";
 import { productSitemapEntries } from "./products.ts";
 import { staticSitemapEntries } from "./statics.ts";
@@ -99,6 +100,8 @@ const SITEMAP_CHILD_BUILDERS = {
   occasions: occasionSitemapEntries,
   // Spec 009 §2, AC-19 (TASK-131): the product pages, on the same rule.
   products: productSitemapEntries,
+  // Spec 044 §2.8, AC-10 (TASK-322): the blog index and its posts, absent while empty.
+  editorial: editorialSitemapEntries,
 } as const satisfies Readonly<Record<string, SitemapChildBuilder>>;
 
 export type SitemapChild = keyof typeof SITEMAP_CHILD_BUILDERS;
