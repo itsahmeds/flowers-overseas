@@ -33,7 +33,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-01: AC-24 `/admin/subscriptions` with audited actions needs audit coverage of `subscription` and `subscription_delivery`: either a migration adding `audit_row_change()` triggers (would be 0056; spec 049 lists none, so asked first) or explicit audit writes, plus admin permissions and nav. To the orchestrator in PR 575. `open`.
 
 ## Progress
 
@@ -41,11 +41,20 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: built in PR 575 with TASK-482: plan token and reference, status view, status page with cancel review and confirm, public cancel page, lookup by plan reference, S3 and the plan link email, B2 to B4 plan line, robots and headers for the plan pages.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/575 (one feature PR with TASK-482). `/{locale}/plan/{token}` (spec 018's token scheme, `plan` purpose; expires at the earlier of last delivery + 91 days local midnight and cancellation + 90 days; `src/modules/subscriptions/token.ts:123`) shows reference `FP-XXXX-XXXX`, status, paid, refunds and every delivery with tracking links, and cancels with a review step (`refundableNow`) then S3 after commit (`src/lib/plan-emails.ts:37`; failure raises `subscription.cancelled_email_failed`). `/{locale}/plan/cancel` takes reference and email, answers the same receipt every time via `after()`, 5 per address per hour (`src/modules/subscriptions/public-cancel.ts:31`). The tracking lookup sends the plan link for an FP reference (`lookup.ts:106`). Both pages noindex/nofollow, header rules, robots `Disallow: /*/plan/`. Tests: integration subscriptions +4 (AC-20, AC-21 x2, AC-22; 20/20 on scratch PG16), email-buyer 4/4, unit plan-buyer-line, plan-copy S3, seo-robots. No migration.
+
+### Carry-forwards (TASK-483)
+
+- AC-24: `/admin/subscriptions` (list, detail, move a date, cancel one delivery) is not built: see Escalations.
+- AC-23: S1 (with the terms and invoice PDFs) and S2 are not queued: `planPaid` and reschedule run inside transactions and need a post-commit queue. S3 and the plan link email ship; B2 to B4 carry "Delivery {k} of {n}".
+- The footer link "Cancel monthly flowers" (de "Verträge hier kündigen") is not added: a site-links registry row at the flip.
+- The cancel page's 429 status, its 64 KB body bound and a server-side invalid state are not done (fields bounded by Zod and HTML validation; the limit renders the `limited` page).
+- The lookup page copy for plan references, the full no-PII log suite (AC-30, partly covered by the status view test), axe and visual baselines for the status and cancel pages.
+
