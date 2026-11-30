@@ -344,14 +344,14 @@
     "action": {
       "toCard": "Przejdź do swoich danych",
       "toReview": "Przejdź do sprawdzenia",
-      "toYourCard": "Continue to your card"
+      "toYourCard": "Dalej do bileciku"
     },
     "addons": {
-      "add": "Add",
-      "addLabel": "Add {name}, {price}",
-      "legend": "Add something",
-      "remove": "Remove",
-      "removeLabel": "Remove {name}"
+      "add": "Dodaj",
+      "addLabel": "Dodaj: {name}, {price}",
+      "legend": "Dodaj coś od siebie",
+      "remove": "Usuń",
+      "removeLabel": "Usuń: {name}"
     },
     "address": {
       "city": "Miejscowość",
@@ -361,28 +361,28 @@
       "street": "Ulica i numer"
     },
     "basket": {
-      "addOns": "Add-ons · {list}",
-      "added": "Added to your basket.",
-      "alsoInBasket": "Your basket also has {count, plural, one {# other bouquet} other {# other bouquets}}. Remove any you do not want before you place your order.",
-      "checkout": "Check out",
-      "continue": "Continue shopping",
-      "dateLater": "You choose the date at checkout.",
-      "empty": "Your basket is empty.",
-      "emptyLink": "Choose flowers",
-      "full": "Your basket has room for up to {max} bouquets. Please check out first, then start a new basket.",
+      "addOns": "Dodatki · {list}",
+      "added": "Dodano do koszyka.",
+      "alsoInBasket": "W Twoim koszyku {count, plural, one {jest jeszcze # inny bukiet} few {są jeszcze # inne bukiety} many {jest jeszcze # innych bukietów} other {jest jeszcze # innego bukietu}}. Usuń te, których nie chcesz, zanim złożysz zamówienie.",
+      "checkout": "Do kasy",
+      "continue": "Kontynuuj zakupy",
+      "dateLater": "Datę wybierzesz przy kasie.",
+      "empty": "Twój koszyk jest pusty.",
+      "emptyLink": "Wybierz kwiaty",
+      "full": "W koszyku zmieści się najwyżej {max} bukietów. Najpierw dokończ to zamówienie, a potem zacznij nowy koszyk.",
       "included": "Each price includes VAT and delivery to its address.",
-      "otherCurrency": "Your basket is in {currency}, and this bouquet cannot be priced in {currency} today. Please check out your basket first.",
-      "otherMode": "This bouquet cannot go in this basket. Please check out or empty your basket first.",
-      "remove": "Remove",
-      "removeLabel": "Remove {product} from your basket",
+      "otherCurrency": "Twój koszyk jest w walucie {currency}, a tego bukietu nie możemy dziś wycenić w {currency}. Najpierw dokończ zamówienie z koszyka.",
+      "otherMode": "Tego bukietu nie można dodać do tego koszyka. Najpierw dokończ zamówienie albo opróżnij koszyk.",
+      "remove": "Usuń",
+      "removeLabel": "Usuń {product} z koszyka",
       "restored": "Witamy ponownie. Twój koszyk jest taki, jak go zostawiłeś.",
       "restoredDetails": "Witamy ponownie. Twoje kwiaty są w koszyku. Ze względu na prywatność prosimy ponownie o dane dostawy.",
-      "title": "Your <em>basket</em>",
-      "to": "To {country}",
-      "total": "Total",
-      "unavailable": "This bouquet is no longer available. Please remove it to continue.",
+      "title": "Twój <em>koszyk</em>",
+      "to": "Do: {country}",
+      "total": "Razem",
+      "unavailable": "Ten bukiet nie jest już dostępny. Usuń go, aby kontynuować.",
       "unavailableSummary": "{count, plural, one {Jeden bukiet w koszyku jest już niedostępny. Usuń go, aby kontynuować.} few {# bukiety w koszyku są już niedostępne. Usuń je, aby kontynuować.} many {# bukietów w koszyku jest już niedostępnych. Usuń je, aby kontynuować.} other {# bukietu w koszyku jest już niedostępne. Usuń je, aby kontynuować.}}",
-      "useNext": "Use {next}"
+      "useNext": "Wybierz {next}"
     },
     "basketReminder": {
       "hint": "Jeden e-mail, około 2 godziny później. Bez ofert. Można go wyłączyć jednym kliknięciem.",
@@ -403,7 +403,7 @@
       "country": "Kraj, w którym mieszkasz",
       "email": "E-mail",
       "fullName": "Twoje imię i nazwisko",
-      "legend": "Your details",
+      "legend": "Twoje dane",
       "phone": "Twój telefon"
     },
     "card": {
@@ -416,46 +416,46 @@
       "signAsHint": "Do {max} znaków"
     },
     "closed": {
-      "back": "Back to the flowers",
-      "opensSoon": "Ordering opens soon.",
-      "title": "We are not taking orders for {country} yet."
+      "back": "Wróć do kwiatów",
+      "opensSoon": "Zamówienia ruszą wkrótce.",
+      "title": "Jeszcze nie przyjmujemy zamówień do kraju {country}."
     },
     "date": {
-      "gone": "{date} is no longer available in {country}: {reason}. The next date is {next}.",
-      "legend": "Delivery date",
+      "gone": "Dzień {date} nie jest już dostępny, kraj: {country}. Powód: {reason}. Najbliższy termin to {next}.",
+      "legend": "Dzień dostawy",
       "offNote": "{date}: {reason}",
-      "useNext": "Use {next}"
+      "useNext": "Wybierz {next}"
     },
     "demo": {
       "bannerBody": "Nic nie jest pobierane i nic nie jest dostarczane. Pokazuje, jak działa zamawianie.",
       "bannerTitle": "To jest zamówienie pokazowe.",
-      "cap": "The demo has had a lot of orders today. Please try again tomorrow.",
-      "dateHeading": "Pick any date to see how it works. In the demo, nothing is delivered.",
+      "cap": "Wersja demonstracyjna miała dziś bardzo dużo zamówień. Spróbuj ponownie jutro.",
+      "dateHeading": "Wybierz dowolny dzień, aby zobaczyć, jak to działa. W wersji demonstracyjnej nic nie jest dostarczane.",
       "place": "Złóż zamówienie pokazowe. Nic nie pobieramy.",
       "placing": "Składamy Twoje zamówienie pokazowe…",
       "useSample": "Użyj przykładowych danych"
     },
     "discount": {
-      "applied": "Code {code} applied. You save {amount}.",
-      "apply": "Apply",
-      "changedAtPlacement": "Your code {code} can no longer be used, so your total is now {new} instead of {old}. Please check it before you continue.",
+      "applied": "Kod {code} zastosowany. Oszczędzasz {amount}.",
+      "apply": "Zastosuj",
+      "changedAtPlacement": "Twojego kodu {code} nie można już użyć, więc kwota do zapłaty to teraz {new} zamiast {old}. Sprawdź ją, zanim przejdziesz dalej.",
       "error": {
-        "alreadyUsed": "You have already used this code.",
-        "belowMinimum": "This code needs an order of at least {amount}.",
-        "ended": "This code has ended.",
-        "locked": "Too many tries. Please wait {minutes, plural, one {# minute} other {# minutes}} and try again.",
-        "notStarted": "This code starts on {date}.",
-        "unknown": "This code does not work. Please check it and try again.",
-        "usedUp": "This code has been used as many times as it can be.",
-        "wrongCurrency": "This code does not work for payments in {currency}.",
-        "wrongDestination": "This code does not work for deliveries to {country}.",
-        "wrongProduct": "This code does not work for this bouquet."
+        "alreadyUsed": "Ten kod został już przez Ciebie wykorzystany.",
+        "belowMinimum": "Ten kod działa przy zamówieniu za co najmniej {amount}.",
+        "ended": "Ten kod już wygasł.",
+        "locked": "Za dużo prób. Poczekaj {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}} i spróbuj ponownie.",
+        "notStarted": "Ten kod zacznie działać {date}.",
+        "unknown": "Ten kod nie działa. Sprawdź go i spróbuj ponownie.",
+        "usedUp": "Ten kod został już wykorzystany tyle razy, ile było można.",
+        "wrongCurrency": "Ten kod nie działa przy płatnościach w walucie {currency}.",
+        "wrongDestination": "Ten kod nie działa przy dostawach do kraju {country}.",
+        "wrongProduct": "Ten kod nie działa dla tego bukietu."
       },
-      "label": "Discount code",
-      "line": "Discount ({code})",
-      "open": "Add a discount code",
-      "remove": "Remove",
-      "replaced": "One code per order. We replaced {old} with {new}."
+      "label": "Kod rabatowy",
+      "line": "Rabat ({code})",
+      "open": "Dodaj kod rabatowy",
+      "remove": "Usuń",
+      "replaced": "Jeden kod na zamówienie. Zastąpiliśmy {old} kodem {new}."
     },
     "error": {
       "addonUnavailable": "Ten dodatek nie jest dostępny przy tej dostawie. Usuń go.",
@@ -470,19 +470,19 @@
       "summaryItem": "{field}: {message}",
       "summaryTitle": "Sprawdź te dane",
       "tooLong": "Skróć to do najwyżej {max} znaków.",
-      "unable": "We could not place this order. Please check the details and try again."
+      "unable": "Nie udało się złożyć tego zamówienia. Sprawdź dane i spróbuj ponownie."
     },
     "expired": {
-      "link": "Choose flowers",
-      "title": "This order was not started, or it has expired."
+      "link": "Wybierz kwiaty",
+      "title": "To zamówienie nie zostało rozpoczęte albo wygasło."
     },
     "field": {
-      "namePlaceholder": "First and last name",
+      "namePlaceholder": "Imię i nazwisko",
       "optional": "opcjonalnie"
     },
     "legal": {
-      "cancellation": "You can cancel for free until we start preparing your order. Flowers are fresh, so the 14-day cancellation right does not apply after that.",
-      "payButton": "Pay {amount} and place order"
+      "cancellation": "Możesz bezpłatnie anulować zamówienie, dopóki nie zaczniemy go przygotowywać. Kwiaty to świeży towar, więc potem 14-dniowe prawo odstąpienia od umowy nie ma zastosowania.",
+      "payButton": "Zamawiam z obowiązkiem zapłaty: {amount}"
     },
     "placeKind": {
       "cemetery": "Cmentarz",
@@ -503,46 +503,46 @@
       "demoNotice": "<b>Użyj przykładowych danych, a nie danych prawdziwej osoby.</b> To, co tu wpiszesz, przechowujemy przez {period, select, hours24 {24 godziny} other {7 dni}}, aby pokazać, jak działa zamawianie, a potem usuwamy dane osobowe. {controllerLine}"
     },
     "progress": {
-      "card": "Your card",
+      "card": "Twój bilecik",
       "compact": "Krok {current} z {total} · {name}",
-      "details": "Your details",
+      "details": "Twoje dane",
       "label": "Kroki zamówienia",
       "recipient": "Odbiorca",
       "review": "Sprawdź"
     },
     "recipient": {
-      "deliveryNote": "Delivery note",
-      "deliveryNoteHint": "Up to {max} characters",
+      "deliveryNote": "Uwagi do dostawy",
+      "deliveryNoteHint": "Do {max} znaków",
       "phoneNonLocal": "{country}: to nie wygląda na numer telefonu z tego kraju. Nasz florysta może nie móc się dodzwonić.",
       "phoneReason": "Nasz florysta zadzwoni do odbiorcy, jeśli nikt nie otworzy drzwi. Używamy tego numeru tylko do tej dostawy."
     },
     "review": {
-      "addons": "Add-ons",
-      "amount": "Price",
-      "bouquet": "Bouquet",
-      "card": "Card",
-      "change": "Change",
-      "date": "Date",
-      "noCard": "No card",
-      "none": "None",
-      "recipient": "Recipient"
+      "addons": "Dodatki",
+      "amount": "Cena",
+      "bouquet": "Bukiet",
+      "card": "Bilecik",
+      "change": "Zmień",
+      "date": "Data",
+      "noCard": "Bez bileciku",
+      "none": "Brak",
+      "recipient": "Odbiorca"
     },
     "reviewNotice": "Po dostawie wyślemy Ci jeden e-mail z pytaniem, jak nam poszło. Możesz zrezygnować z tych e-maili w każdej chwili.",
     "risk": {
-      "attemptsExhausted": "This payment did not go through and nothing was charged. Please start again, or call or message us and we will help you place your order.",
-      "emailLasting": "Please use an email address you will keep. We send your order confirmation and updates to it.",
-      "startAgain": "Start again"
+      "attemptsExhausted": "Ta płatność nie przeszła i nic nie zostało pobrane. Zacznij od nowa albo zadzwoń lub napisz do nas, a pomożemy Ci złożyć zamówienie.",
+      "emailLasting": "Podaj adres e-mail, z którego będziesz dalej korzystać. Wysyłamy na niego potwierdzenie zamówienia i informacje o nim.",
+      "startAgain": "Zacznij od nowa"
     },
     "step": {
-      "card": "Your <em>card</em>",
-      "deliveryOf": "Delivery {n} of {total}",
-      "details": "Your <em>details</em>",
-      "recipient": "Who are the flowers <em>for?</em>",
-      "review": "Check and place <em>your order</em>"
+      "card": "Twój <em>bilecik</em>",
+      "deliveryOf": "Dostawa {n} z {total}",
+      "details": "Twoje <em>dane</em>",
+      "recipient": "Dla kogo są <em>kwiaty?</em>",
+      "review": "Sprawdź i złóż <em>zamówienie</em>"
     },
     "summary": {
       "delivery": "Dostawa",
-      "guaranteeLink": "Our guarantee",
+      "guaranteeLink": "Nasza gwarancja",
       "included": "w cenie",
       "mini": "Twoje zamówienie · {product}",
       "title": "Twoje zamówienie",
@@ -568,36 +568,36 @@
   },
   "confirmation": {
     "demo": {
-      "body": "Nothing was charged and nothing will be delivered.",
-      "next": "In the real service, our florist in {city} makes the bouquet on the morning of delivery and hands it over in person.",
-      "reference": "Order {reference}",
-      "referenceSentence": "Order <b>{reference}</b>.",
-      "title": "Your demo order <em>is in.</em>"
+      "body": "Nic nie zostało pobrane i nic nie zostanie dostarczone.",
+      "next": "W prawdziwej usłudze nasz florysta w mieście {city} układa bukiet rano w dniu dostawy i wręcza go osobiście.",
+      "reference": "Zamówienie {reference}",
+      "referenceSentence": "Zamówienie <b>{reference}</b>.",
+      "title": "Twoje zamówienie demonstracyjne <em>jest przyjęte.</em>"
     },
     "page": {
-      "gone": "This confirmation is no longer available.",
-      "promise": "Our fresh-flower promise covers the flowers when they arrive."
+      "gone": "To potwierdzenie nie jest już dostępne.",
+      "promise": "Nasza obietnica świeżych kwiatów obejmuje kwiaty w chwili, gdy docierają."
     },
     "postPurchase": {
-      "cancelConfirmBody": "We refund {amount} in full.",
-      "cancelConfirmNo": "Keep my order",
-      "cancelConfirmTitle": "Cancel this order?",
-      "cancelConfirmYes": "Yes, cancel it",
-      "cancelLine": "Plans changed? <cancel>You can cancel for free</cancel> until we start preparing your order.",
-      "cancelRefused": "We have started preparing your order, so it can no longer be cancelled. Message us on WhatsApp if something is wrong.",
-      "emailSent": "A confirmation is on its way to <b>{email}</b>.",
-      "invoiceIssued": "We have emailed it to you.",
-      "invoicePending": "We will email your invoice shortly.",
-      "invoiceTitle": "Invoice",
-      "nextTitle": "What happens next",
+      "cancelConfirmBody": "Zwrócimy {amount} w całości.",
+      "cancelConfirmNo": "Zostaw zamówienie",
+      "cancelConfirmTitle": "Anulować to zamówienie?",
+      "cancelConfirmYes": "Tak, anuluj",
+      "cancelLine": "Zmiana planów? <cancel>Możesz bezpłatnie anulować zamówienie</cancel>, dopóki nie zaczniemy go przygotowywać.",
+      "cancelRefused": "Zaczęliśmy już przygotowywać Twoje zamówienie, więc nie można go anulować. Napisz do nas na WhatsAppie, jeśli coś jest nie tak.",
+      "emailSent": "Potwierdzenie jest już w drodze na adres <b>{email}</b>.",
+      "invoiceIssued": "Wysłaliśmy ją do Ciebie e-mailem.",
+      "invoicePending": "Wkrótce wyślemy Ci fakturę e-mailem.",
+      "invoiceTitle": "Faktura",
+      "nextTitle": "Co dalej",
       "steps": {
-        "beingMade": "Being made",
-        "delivered": "Delivered, with a photo",
-        "onItsWay": "On its way",
-        "order": "We have your order and your payment"
+        "beingMade": "W przygotowaniu",
+        "delivered": "Dostarczone, ze zdjęciem",
+        "onItsWay": "W drodze",
+        "order": "Mamy Twoje zamówienie i płatność"
       },
-      "trackBody": "One link for every step. Keep it, or share it.",
-      "trackTitle": "Track this order"
+      "trackBody": "Jeden link do każdego etapu. Zachowaj go albo udostępnij.",
+      "trackTitle": "Śledź to zamówienie"
     },
     "recap": {
       "card": "Bilecik",
@@ -2056,65 +2056,65 @@
   },
   "tracking": {
     "calendar": {
-      "summary": "Flowers delivered in {city}",
-      "summaryNoCity": "Flowers delivered",
-      "title": "Add to calendar",
-      "when": "{date}, all day"
+      "summary": "Kwiaty dostarczone, {city}",
+      "summaryNoCity": "Kwiaty dostarczone",
+      "title": "Dodaj do kalendarza",
+      "when": "{date}, cały dzień"
     },
     "cancelled": {
-      "byBuyer": "You cancelled this order.",
-      "byUs": "We could not deliver this order.",
-      "refundPending": "We are refunding {amount} to your original payment method."
+      "byBuyer": "To zamówienie zostało przez Ciebie anulowane.",
+      "byUs": "Nie mogliśmy dostarczyć tego zamówienia.",
+      "refundPending": "Zwracamy {amount} tą samą metodą płatności, której użyłeś."
     },
     "demo": {
-      "body": "Nothing is charged and nothing is delivered. It shows how ordering works.",
-      "testBody": "No real money moves and nothing is delivered.",
-      "testTitle": "This is a test order.",
-      "title": "This is a demo order."
+      "body": "Nic nie jest pobierane i nic nie jest dostarczane. Pokazuje, jak działa zamawianie.",
+      "testBody": "Nie przepływają żadne prawdziwe pieniądze i nic nie jest dostarczane.",
+      "testTitle": "To jest zamówienie testowe.",
+      "title": "To jest zamówienie demonstracyjne."
     },
-    "eyebrow": "Order {reference}",
-    "floristLine": "Made by our florist {name} in {city}",
-    "floristLineNoName": "Made by our florist in {city}",
+    "eyebrow": "Zamówienie {reference}",
+    "floristLine": "Ułożył nasz florysta {name}, {city}",
+    "floristLineNoName": "Ułożył nasz florysta, {city}",
     "headline": {
-      "beingMade": "Being made",
-      "cancelled": "Cancelled",
-      "closed": "Closed",
-      "confirmed": "We have your order",
-      "delivered": "Delivered",
-      "onItsWay": "On its way",
-      "placed": "We are confirming your payment"
+      "beingMade": "W przygotowaniu",
+      "cancelled": "Anulowane",
+      "closed": "Zamknięte",
+      "confirmed": "Mamy Twoje zamówienie",
+      "delivered": "Dostarczone",
+      "onItsWay": "W drodze",
+      "placed": "Potwierdzamy Twoją płatność"
     },
     "help": {
-      "hours": "Message us any time, 24/7. We reply within a few hours.",
-      "quote": "Quote your order {reference}.",
-      "title": "Need help?",
+      "hours": "Pisz do nas o każdej porze, 24/7. Odpowiadamy w ciągu kilku godzin.",
+      "quote": "Podaj numer zamówienia {reference}.",
+      "title": "Potrzebujesz pomocy?",
       "whatsapp": "WhatsApp {phone}"
     },
     "lede": {
-      "delivered": "Delivered {date}, {city}.",
-      "deliveredNoCity": "Delivered {date}.",
-      "planned": "Delivery {date}, {city}.",
-      "plannedNoCity": "Delivery {date}."
+      "delivered": "Dostarczone: {date}, {city}.",
+      "deliveredNoCity": "Dostarczone: {date}.",
+      "planned": "Dostawa: {date}, {city}.",
+      "plannedNoCity": "Dostawa: {date}."
     },
     "meta": {
-      "title": "Track your order"
+      "title": "Śledź zamówienie"
     },
     "notWorking": {
-      "body": "It may be old, or it may have been replaced. Enter your order reference and email, and we send you the current link.",
-      "title": "This tracking link does not work."
+      "body": "Może jest stary albo został zastąpiony. Podaj numer zamówienia i e-mail, a wyślemy Ci aktualny link.",
+      "title": "Ten link do śledzenia nie działa."
     },
-    "photoAlt": "Photo of your delivered flowers, taken on {date}",
-    "photoCaption": "Taken {time}.",
-    "photoDeleted": "The delivery photo was deleted on {date} under our privacy policy.",
-    "refundLine": "Refunded {amount} on {date}",
-    "refundsLabel": "Refunds",
+    "photoAlt": "Zdjęcie dostarczonych kwiatów, zrobione {date}",
+    "photoCaption": "Zrobione {time}.",
+    "photoDeleted": "Zdjęcie z dostawy zostało usunięte {date} zgodnie z naszą polityką prywatności.",
+    "refundLine": "Zwrócono {amount} dnia {date}",
+    "refundsLabel": "Zwroty",
     "share": {
-      "body": "Opens your phone's share sheet, or copies the link.",
-      "copied": "Link copied.",
-      "title": "Share the tracking link"
+      "body": "Otwiera menu udostępniania w telefonie albo kopiuje link.",
+      "copied": "Link skopiowany.",
+      "title": "Udostępnij link do śledzenia"
     },
-    "substitution": "We made a small change to your bouquet: {note}",
-    "timelineLabel": "Your order, step by step"
+    "substitution": "Wprowadziliśmy małą zmianę w Twoim bukiecie: {note}",
+    "timelineLabel": "Twoje zamówienie krok po kroku"
   },
   "trust": {
     "guarantee": {
