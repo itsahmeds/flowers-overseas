@@ -51,6 +51,10 @@
       "because": "spec 022a §6 'Indexability' (TASK-371): the review form and its opt-out page, a bearer link like the tracking page; the trailing slash keeps /*/reviews crawlable"
     },
     {
+      "path": "/*/plan/",
+      "because": "spec 049 §6 (TASK-483): the plan status page is a bearer link like the tracking page and the cancel page is transactional; the monthly flowers page itself lives under the country segment and stays crawlable"
+    },
+    {
       "path": "/search",
       "because": "plan/02 §7 'Search: noindex'; it generates unbounded URLs and ranks for nothing"
     },

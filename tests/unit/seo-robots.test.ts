@@ -73,6 +73,7 @@ Disallow: /track/
 Disallow: /*/track/
 Disallow: /*/account/
 Disallow: /*/review/
+Disallow: /*/plan/
 Disallow: /search
 Disallow: /dev/
 Disallow: /*?*sort=
