@@ -17,6 +17,7 @@ import {
   requestPublishFromAdmin,
 } from "@/lib/publish-runtime";
 import { adminRequestId, requirePermission } from "@/modules/admin";
+import { unpublishedBlogPaths } from "@/modules/content/blog/db/admin";
 
 /** The audit reason of a publish asked from this page. */
 const PUBLISH_REASON = "publish asked on /admin/publish";
@@ -32,6 +33,8 @@ export async function publishAction(): Promise<void> {
     await requestPublishFromAdmin({
       reason: PUBLISH_REASON,
       userId: session.userId,
+      // Spec 044 §2.6 (TASK-323): a post taken down with a reason is no refused removal.
+      exempt: await unpublishedBlogPaths({ userId: session.userId, requestId }),
       enqueue: (runId, addedUrls) =>
         enqueuePublishJob(runId, addedUrls, requestId),
     });

@@ -283,7 +283,8 @@ export interface BlogViewDeps {
   readonly corridorHref?: (iso2: string, locale: string) => string | undefined;
 }
 
-function defaultDeps(routeLocales: readonly string[]): BlogViewDeps {
+/** The site's view dependencies: the one source, its link targets, the dates gate. */
+export function blogViewDeps(routeLocales: readonly string[]): BlogViewDeps {
   const source = blogSource();
   return {
     source,
@@ -339,7 +340,7 @@ export async function blogPostPageView(
   locale: string,
   slug: string,
   routeLocales: readonly string[],
-  deps: BlogViewDeps = defaultDeps(routeLocales),
+  deps: BlogViewDeps = blogViewDeps(routeLocales),
 ): Promise<BlogPostPageView | undefined> {
   const record = await deps.source.blogPostView(locale, slug);
   return record === undefined ? undefined : postPageView(record, locale, deps);

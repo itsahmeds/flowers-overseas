@@ -14003,5 +14003,590 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "3b80310732f5d1beee4b800cddde37546cf3f9e6fcc72334c302f109694fe7fb"
+  },
+  "admin.nav.blog": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8c6bc099534a0251b576f6b88bd2db124ae9497c64bd9242e92a6aec23e6a73a"
+  },
+  "admin.blog.none": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "admin.blog.language.en": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ba118bf7fc9c1aedc1edb28a0aa86e0b43b681f222af6616e13c43be87815b06"
+  },
+  "admin.blog.list.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8c6bc099534a0251b576f6b88bd2db124ae9497c64bd9242e92a6aec23e6a73a"
+  },
+  "admin.blog.list.lead": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "97ed578c11d528c6bb48f34d484ee8dc4d5b53320dfa670eccf2d4564ba4e8b3"
+  },
+  "admin.blog.list.new": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e50e2667b865ad7cd28b93791443042fc2c0b127e469f066e12ada61f328170"
+  },
+  "admin.blog.list.statusFilter": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.blog.list.anyStatus": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a52ace420f2175d08b1577a1bea5445e36801229c074ef9ed6c55a73401fd9c2"
+  },
+  "admin.blog.list.countryFilter": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "701d021d08c54579f23343581e45b65ffb1150b2c99f94352fdac4b7036dbbd5"
+  },
+  "admin.blog.list.anyCountry": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b2bd06b999d7b1e367a2e6dc193b7d95b9118f29c33404a83047f5c80a0a56cb"
+  },
+  "admin.blog.list.apply": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "31e392d1c0378beca611de66c0f4c71cba29159905cc54242d9bddee5b23d851"
+  },
+  "admin.blog.list.count": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a1ea78de1a21c051cd0d5756fab58ab4779f627988c5d9dba3b7aa53c71af985"
+  },
+  "admin.blog.list.emptyTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f2bd677095e47a534f681ad2ce8d853e3559512a8d2adb80a491ab3757f83aa1"
+  },
+  "admin.blog.list.emptyBody": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ef70ec16a16ddc470a8d61a99fd586c98525ed0738c12fca36a76030563d0f12"
+  },
+  "admin.blog.list.noMatch": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7f0f56ecf6ffe7a93c1b8a2f7a3bdb3db80d0e7e2cde99e60e6b0c53204a02dc"
+  },
+  "admin.blog.list.noAuthorTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fa48317c8646fe762da12c526aed0606d8708c96fc9ab35dcacf6d98494fe4e9"
+  },
+  "admin.blog.list.noAuthorBody": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ad5f13f23603effe717611b534f399d001f1b1419aeb70a703822aa78977ec00"
+  },
+  "admin.blog.column.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e8cd2056da73a7fefb6cd91f4e5d199d08d9058c517b9a2476b1b520324d674"
+  },
+  "admin.blog.column.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.blog.column.countries": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8faf7ec7ab20ca1cb49b159bf28c95e43895aad06e2727e3227524e82a9cc6e1"
+  },
+  "admin.blog.column.author": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d95082a2ee57f3e40e3050662a346e26a872fd4d0baf57d293ac5a883f0f4ff5"
+  },
+  "admin.blog.column.firstPublished": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "05b999139309f9d466ce2dca0acd00209905db68c60af4b1f46ab89721f6d362"
+  },
+  "admin.blog.column.lastChange": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8b0275e2260957c7f769c46ef563c14fea5460a398294042b2a5207877a6187c"
+  },
+  "admin.blog.status.awaitingApproval": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ae25c9b1d366d15918cab61519f7f89b637b22c9bec59b7cf60c87712658f7f7"
+  },
+  "admin.blog.status.approved": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "87b42e40c2a290e01d87b721bf381c3c5e259d1eb0a4660e41fdbf8bc73f7ddd"
+  },
+  "admin.blog.status.published": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2ef42ec21d9300dd21ae3c7ca3711806cce3003fa4edafd22ee744fe86599799"
+  },
+  "admin.blog.status.unpublished": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b6e07310433505db7342ee6c6d80258ad89b6e78905d7b351bf648c9626fce0a"
+  },
+  "admin.blog.status.changesWaiting": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "26b740fb88b59745f260d17966a29e2fe58f96539dfca7b68c9ef3cbdb176158"
+  },
+  "admin.blog.field.title.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e8cd2056da73a7fefb6cd91f4e5d199d08d9058c517b9a2476b1b520324d674"
+  },
+  "admin.blog.field.title.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3fc60f9a864378bf3124ae745e2b044222170556802917525fc96e4157ec3427"
+  },
+  "admin.blog.field.slug.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "56ef8f20955f256423d328f65b62106005252551db25d660031887e421cb4684"
+  },
+  "admin.blog.field.slug.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e8a6609526a8b289a77566a868b9d5d832b1d7c0d58ca925d3a6f9b5353dad11"
+  },
+  "admin.blog.field.excerpt.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e1098352b26a647a46ebf0df7dd4919c33111e6690a6c0fe2d16b9f231f917b9"
+  },
+  "admin.blog.field.excerpt.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7de6936a620fe7547a6d4fbb7773c49a4a50df77c9c90447fdd7c67360f238b5"
+  },
+  "admin.blog.field.bodyMd.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3"
+  },
+  "admin.blog.field.bodyMd.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7d218a9dfd608f0c0a9ed48375c0378f4d1b7edf1bb7f8473ea77666df4d36e3"
+  },
+  "admin.blog.field.seoTitle.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "464919e426cfda2bcd9aa2acba102ebe64ff4742e54839ca2c1ed5253adbaf7d"
+  },
+  "admin.blog.field.seoTitle.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "50ca731aef31264d661a78e48ea5d4b6ed818c757f53ad2d13c850bd8bf4c100"
+  },
+  "admin.blog.field.seoDescription.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "354bb67ebf6ec8e76f1697ac82bf16018086178ca31b6b0d20dedc31ec5c8764"
+  },
+  "admin.blog.field.seoDescription.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "aa998e9bc8d6dd7150861e9cfa1962659ab557d8cc4d3e794616e9a185d5c665"
+  },
+  "admin.blog.field.countries.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1ea07aaa6fe9da0cf8ac36f52dcef50ba3ca758cfaeb332eb006253c22b87a5c"
+  },
+  "admin.blog.field.countries.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "19965b019e93257fdca9cdfa3b1b997c945cf54ad6e37ab8df73538880f06b1b"
+  },
+  "admin.blog.field.occasions.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "840af0cb98378726ca648db24a9e099ea73e4c676a1b6ed5a941d983b21d9b0d"
+  },
+  "admin.blog.field.occasions.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "30e5ea4288679f9382c646ce0fb73ae31cc298060eaba2aeedd70320ef83735f"
+  },
+  "admin.blog.field.author.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d95082a2ee57f3e40e3050662a346e26a872fd4d0baf57d293ac5a883f0f4ff5"
+  },
+  "admin.blog.field.author.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b29dce10d1ea03a124f3cc9763165847349deeb2403a57745a974e4d1e859010"
+  },
+  "admin.blog.field.honestyAllow.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "46bd87b83ae09fe2176bfb66c8dc785173d943fbcfab9e23dd61af4faf7d6845"
+  },
+  "admin.blog.field.honestyAllow.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7b07f6bf05ca25dbd10f2e3f1d034642b2ecdd47e1c68dcfa3fb8a8493c4d313"
+  },
+  "admin.blog.editor.newTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e50e2667b865ad7cd28b93791443042fc2c0b127e469f066e12ada61f328170"
+  },
+  "admin.blog.editor.revision": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1047812f3c8818208f8f94f6261adf87273b0aa20b7ad3ef8628dda5859b21ad"
+  },
+  "admin.blog.editor.shownAt": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f6ebe1db575e446d46cb95ac2c501d26f107ef4caa93d15c796b5b85eb3bd9a7"
+  },
+  "admin.blog.editor.slugLocked": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1f5bc2fce97157cbdf76f824b32155bd06c920654fec23c55e619ef22e8c0915"
+  },
+  "admin.blog.editor.save": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3de100106dd4e52eaa1f8a07bb71180adf2046a5ed79cbd6dcbb3a5d8505f01a"
+  },
+  "admin.blog.editor.saveHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "63bd6414092e095dccccf36d704521d59dca97cc15fb35aea88aa17e6f7b8850"
+  },
+  "admin.blog.editor.refused": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a772b568e45971c4f0c474f3ce94201d6fd0c1c53a2e48e03a51f48d8f308c0d"
+  },
+  "admin.blog.editor.newDraft": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ddda7a94d983b49274cc59f0791dcbfb29a1e8f601824b93a3875afb43b9585e"
+  },
+  "admin.blog.editor.preview": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4fe51aeef83554679f683815e1ff35c4fb5f4ce6ab9e5eecdeb34fb51bbac924"
+  },
+  "admin.blog.links.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4b11219fd3d60e33240d64845c11fbaf46798c6259ffd880b2fa96461c83c7dd"
+  },
+  "admin.blog.links.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3de85221d87c322b279c883bb2cd2a82533da011fd73d91f7231e6322dc02fca"
+  },
+  "admin.blog.links.line": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3796011ba42ad7e6fe6cd3b5c403de8a0220f1947823e6a55de4a63e122b187a"
+  },
+  "admin.blog.links.group.corridor": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f39e53c748992fadc4b29d1212759998cc55e2db46473f2f7ad8574b95f3a90d"
+  },
+  "admin.blog.links.group.occasion-hub": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f437526266174c224695d71c5df2f8b7ae328ec6b58403e6f8acda97bd3dd5b8"
+  },
+  "admin.blog.links.group.category-hub": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b7bbca02e4b16a6a67b1e64767e173e7f2b22ae8ba5b6ef61453e27d432df2d5"
+  },
+  "admin.blog.links.group.info": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3f869a9ea54033612642744a234b4cd37111b6699577aaffd9f584ece03bb885"
+  },
+  "admin.blog.links.group.post": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "58c169d2d395d940979440d252b85991fd4d9acf99d1a2d1d4c38d1edfb8b245"
+  },
+  "admin.blog.approval.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8122721e11559410f158f35aa1a62861b3cc007df8c3597897e3c8e866da07cf"
+  },
+  "admin.blog.approval.statement": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6d466bf6e6dd6b8c9224bb1ea760c5d715581b1ed41a6da870da5df4250c78a0"
+  },
+  "admin.blog.approval.signedAs": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "edb3182eb4a882902307bc4379a5f7d39551557092655e4b59bbbf4ce5142748"
+  },
+  "admin.blog.approval.button": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2ed1e92cd32b6670e591c58ef7994ee20403d577bff9a30b7bb17d780c600823"
+  },
+  "admin.blog.approval.absent": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ae5cca803e6a7d19cd2aa900347636485179474d3b99dfb6db73fc8d95da0f06"
+  },
+  "admin.blog.approval.done": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5008fd8b0f1e4e508f841f01532e04828550539007c0168d0685df2eb90588f0"
+  },
+  "admin.blog.publish.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "34ff922da33ee3cf1e8a92a8968ed5fd1743b75dd64fc259d8a0f693e5f9a704"
+  },
+  "admin.blog.publish.button": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2bbc9de21caa1f28c88fd65bb49ae25f70838bd4f1e8b56163d531fac4f5ca60"
+  },
+  "admin.blog.publishChanges.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7c027f18551697765a6fe55ed191299540fc5861caeb2684c9156e224095018d"
+  },
+  "admin.blog.publishChanges.button": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "defa65f6991a1c549ded69a6e5f5507d588be54dc4cf4cabf02248beb9586b0d"
+  },
+  "admin.blog.live.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "963b17019546465639ef442adbf2c37ecab3060b739ae55eee7688cd2a084290"
+  },
+  "admin.blog.live.firstPublished": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dd38e583c992e6d0478e06f4c177cdbb02ed41cf2a9d7dcf82c23b935271cea7"
+  },
+  "admin.blog.unpublish.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "756b698af884c494de458880f5fa26435f78d011d41df807f57b53bb8e3510c5"
+  },
+  "admin.blog.unpublish.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f81ab834de5f84918dc040b884267c2b61cb1a52d46442de10e97f35a94d0500"
+  },
+  "admin.blog.unpublish.typedSlug": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "48f7feb59a4c7fbb7e3a3d62de74ede5f803465da2bc7be0d8fad83d8a55d40a"
+  },
+  "admin.blog.unpublish.button": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2db04a54fa743150aac9259ab21824c61a166edc57138c0c9781dd3de3f1c559"
+  },
+  "admin.blog.unpublish.absent": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cff4bd36f36a060fb879195c86c2f73683ff6807afac66d689b0d36fece74c48"
+  },
+  "admin.blog.preview.back": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "69a02c64d5c5c950bb837291ba232693fe7b59dc4545d0458758998255079d4e"
+  },
+  "admin.blog.preview.banner": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5948b4662522b6de134abd52a8581f5af49f67527436c04287de0d95f3d63cda"
+  },
+  "admin.blog.result.created": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f6668451824282e9657235dfb481c48abad82f69808ad0d2dceea4a95ad65d89"
+  },
+  "admin.blog.result.saved": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "be997844b2a8950fe51c391a6a2bffeed247da4f5dc51ea304e838fd3c9041e7"
+  },
+  "admin.blog.result.approved": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e0019a3769b3e37d8a83d04a70720b100041b63e8000b03eafc85071a7a67bf"
+  },
+  "admin.blog.result.publishAsked": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0ada407a30315b88c75e792d95e4aef15ddabd7edcd312b0676cf572826e9907"
+  },
+  "admin.blog.result.published": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d17777228ed2d1b7d4668444b2a2e013b3b64aff4d7c92161c8cd959b59b9b05"
+  },
+  "admin.blog.result.publishingOff": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6a15432679f369d22c73cae65b832f8ba78b7a83cdd1744566f9b7caf52e2599"
+  },
+  "admin.blog.result.changesPublished": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4865d99c42c659588f68faa20f093f7d4f1a8f9b430a1ad12d71e600556bd8b7"
+  },
+  "admin.blog.result.unpublished": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c706992f85c6cf4a00b2544c4ac4829c3b051ac4aef7a2a378fe78f6f069aa93"
+  },
+  "admin.blog.result.authorAdded": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7e08d413eb12c202414a94e23bebcbfbe76542cca3aab18f8119b3819bb3bdd9"
+  },
+  "admin.blog.result.nameConfirmed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "794a4aa0314809bb89e6068b7f96f416e980a9ad2e0b1f32fcc1a82c3137efc1"
+  },
+  "admin.blog.result.authorWithdrawn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6d52d99637902533706dc9a910e77afcb04022d706970bb3631455f86f832ab8"
+  },
+  "admin.blog.result.refused": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4538bf5aa70c6ad22735b0ef9d6555ef3cb2e5de710e6fdfb53cad777fdb2e2f"
+  },
+  "admin.blog.authors.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2c00c9aaa72c717ad6d901a09c4d698a68b2e9740be3769e0af7d6bd85d72d5d"
+  },
+  "admin.blog.authors.lead": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a461f8738a43505027f212dbf0c5b7e6f4aac7364797daf76e277b0f3caa89e5"
+  },
+  "admin.blog.authors.empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5cb3c09d6634514edfbd402ae6f4da7efb558cc7be0f45a6f55b3fca2346632f"
+  },
+  "admin.blog.authors.column.name": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bb93ad29252100a4caf75879d565300f91b03d25be9dcb85bfdd7760c6278353"
+  },
+  "admin.blog.authors.column.agreed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "341d7c6f062a5ea7203bed4eab69a105285d44703bbd3bce2f775e286d5b1aa5"
+  },
+  "admin.blog.authors.column.ownName": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3b7e148533cf7ac2531ba06d001c8832724654f687323aa804b6e7444aaa4cdb"
+  },
+  "admin.blog.authors.column.published": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5b91f73889a03723e0a5c00c65271f662dbfa0ba57cb1c08aa566ca88a6f044f"
+  },
+  "admin.blog.authors.confirmed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a33358b35d6d460a13fb72600f9cf31c86865fd4993a6e537e5c438f70714cbb"
+  },
+  "admin.blog.authors.waiting": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e72c62e5e9a8c9cc989c71fb5f89098b781a8a58cd02935d0e61e5bb71fae9cf"
+  },
+  "admin.blog.authors.withdrawn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d549cfb1127cbdad1b014993f9ede310289deda232819b3f05f845aef570a50e"
+  },
+  "admin.blog.authors.withdraw": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "164546a9c54814805d81b2474160728961ec0230d8efe0c5eb1626c7a2b55fe7"
+  },
+  "admin.blog.authors.withdrawHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f2e81a91226d5525271634f992a750edc2545aaa3a70d385e50ff688b6bb0241"
+  },
+  "admin.blog.authors.add": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0e5fbbaaeab4b6b082a97f9090cba4ab4b35ca4bec5fb99bbae80015104415af"
+  },
+  "admin.blog.authors.person": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6007db63e18e532c7399975ed77d2e3900810aa75cad165b8d2e5d8b08085c3d"
+  },
+  "admin.blog.authors.agreedOn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e9a6eb94d72b0db4bdfd5c7cf2f56516323f675cff7a6634bb2bd1904e2337a9"
+  },
+  "admin.blog.authors.addHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d0b6a1187227a087645a01b72deb3c109f023a9e7108d71f621319ce595d756b"
+  },
+  "admin.blog.authors.addButton": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e25d31ccd5cb1895cf2bc541482586d3f48c0dc5c5705be43f72d0364b8466d8"
+  },
+  "admin.blog.authors.noCandidate": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5e61020af536a93b21723f8c02e2b45be59d1d221673eac21166e22604480797"
+  },
+  "admin.blog.authors.confirmTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fb36b84574c3da124551c981377e2bc89e828e20718cca0e960eac8b715f7813"
+  },
+  "admin.blog.authors.confirmBody": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f7b3d4b715735ec0a92c84db1d551ac8e77ac49308828b57c74db9122654f86d"
+  },
+  "admin.blog.authors.confirmButton": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "af4347baad47a21d2941222fdbaa4435089843e18cedf057393fc7bec00cc1e6"
   }
 }
