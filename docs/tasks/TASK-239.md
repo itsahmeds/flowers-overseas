@@ -78,3 +78,7 @@ _Not started._
 ## Result
 
 _Pending._
+
+## Dropped
+
+2026-11-28: dropped by the founder ("Yes, drop it"). It was built around Poland; the founder's country-agnostic rule (2026-10-24) and TASK-300's go-live flip in admin replace it. PR 293 stays closed.

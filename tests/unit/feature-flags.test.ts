@@ -32,7 +32,7 @@ import {
 /* -------------------------------------------------------------------------- */
 
 describe("T-16 — the registry", () => {
-  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags and spec 012b's placeholder window", () => {
+  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags, spec 012b's placeholder window and spec 046's merchant.google_feed", () => {
     expect(FEATURE_FLAGS.map((flag) => flag.key)).toEqual([
       "checkout.open",
       "checkout.demo_guard",
@@ -55,6 +55,7 @@ describe("T-16 — the registry", () => {
       "risk.strict",
       "risk.pay_pause",
       "catalogue.placeholder_window",
+      "merchant.google_feed",
     ]);
   });
 
@@ -76,6 +77,16 @@ describe("T-16 — the registry", () => {
       scopeKinds: ["global"],
       risk: "standard",
       dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 046's merchant.google_feed per country, standard risk, dirtying the catalogue (§5.1)", () => {
+    expect(flagDefinition("merchant.google_feed")).toEqual({
+      key: "merchant.google_feed",
+      scopeKinds: ["country"],
+      risk: "standard",
+      dirties: ["catalog"],
       description: expect.stringMatching(/\S/u) as unknown as string,
     });
   });

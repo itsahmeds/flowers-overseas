@@ -43,10 +43,12 @@ function problemsFor(
 }
 
 describe("the import rule's roots (spec 003 A17 clause 2)", () => {
-  it("names admin and the API route handlers, and only those, as app directories with no indexable page", () => {
+  it("names admin, the API route handlers and the feed route handler, and only those, as app directories with no indexable page", () => {
     expect(NON_INDEXABLE_APP_DIRECTORIES).toEqual([
       "src/app/admin/",
       "src/app/api/",
+      // The Google Merchant feed's XML route handler (spec 046, TASK-453).
+      "src/app/feeds/",
     ]);
   });
 

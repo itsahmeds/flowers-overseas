@@ -24,10 +24,12 @@ import {
   urlsForTag,
 } from "../../src/lib/cache";
 import {
+  eligibleFeedKeys,
   listProductPages,
   listingPages,
   pricesDocuments,
 } from "../../src/modules/catalog";
+import { googleFeedPath } from "../../src/modules/seo";
 import { pickerState } from "../../src/modules/geo";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
 
@@ -158,14 +160,30 @@ describe("`urlsForTag()` learns the product page's tags (A10)", () => {
       .filter((document) => document.iso2 === "PL")
       .map((document) => document.path);
     expect(prices.length).toBeGreaterThan(0);
+    // And Poland's eligible Google feeds (spec 046 §5.2, TASK-453).
+    const feeds = (await eligibleFeedKeys())
+      .filter((key) => key.startsWith("pl-"))
+      .map(googleFeedPath);
     expect(await urlsForTag("catalog:PL", { baseUrl: BASE })).toStrictEqual(
-      absolute([...listings, ...products, ...prices]),
+      absolute([...listings, ...products, ...prices, ...feeds]),
     );
-    // `sitemap` names the sitemap documents only (spec 012b §5.2, TASK-296), never a page.
+    // `sitemap` names the sitemap documents and the Google feeds only (spec 012b §5.2, TASK-296;
+    // spec 046 §5.4), never a page.
     const sitemap = await urlsForTag("sitemap", { baseUrl: BASE });
     expect(
-      sitemap.filter((url) => !/\/sitemaps?[./]/u.test(url)),
+      sitemap.filter((url) => !/\/sitemaps?[./]|\/feeds\/google\//u.test(url)),
     ).toStrictEqual([]);
     expect(sitemap).toContain(`${BASE}/sitemap.xml`);
+  });
+});
+
+describe("`urlsForTag()` purges the Google feed with its destination (spec 046 AC-17, TASK-453)", () => {
+  it("lists Poland's feed under catalog:PL and sitemap, and under no other destination", async () => {
+    const feed = `${BASE}/feeds/google/pl-pl.xml`;
+    expect(await urlsForTag("catalog:PL", { baseUrl: BASE })).toContain(feed);
+    expect(await urlsForTag("sitemap", { baseUrl: BASE })).toContain(feed);
+    expect(await urlsForTag("catalog:DE", { baseUrl: BASE })).not.toContain(
+      feed,
+    );
   });
 });
