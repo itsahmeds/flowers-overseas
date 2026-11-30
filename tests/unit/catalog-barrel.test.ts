@@ -481,6 +481,19 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "payoutShareWarningBp",
         // Spec 023 (GA4 item facts), exported on main before this list named it.
         "ga4ProductFacts",
+        // Spec 004 commerce structure (TASK-395): the not-delivering-yet target and the waitlist's states and paths.
+        "WAITLIST_STATES",
+        "WaitlistStateSchema",
+        "notLiveTarget",
+        "waitlistJoinPath",
+        "waitlistPageHref",
+        // Spec 004 header selector (TASK-384): the Sending to picker and its routing.
+        "chooserPicker",
+        "headerSelectorModel",
+        "routeChooserNext",
+        // Spec 049 (TASK-481): a monthly-flowers plan's price, from the one projection.
+        "planPriceFrom",
+        "planPriceProjection",
       ].sort(),
     );
   });
@@ -544,6 +557,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/pricing/fx.ts`,
       `${moduleDir}/pricing/history.ts`,
       `${moduleDir}/pricing/money.ts`,
+      // A monthly-flowers plan's price (spec 049; TASK-481).
+      `${moduleDir}/pricing/plan.ts`,
       `${moduleDir}/pricing/project.ts`,
       `${moduleDir}/pricing/quote.ts`,
       `${moduleDir}/pricing/resolve.ts`,
