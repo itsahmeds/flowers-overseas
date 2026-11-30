@@ -20,14 +20,12 @@ import {
   type PlanLength,
 } from "@/config/plans";
 import type { CountryIso2 } from "@/config/countries";
+import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
 import type { LocaleCode } from "@/config/locales";
-import {
-  type PlanPrice,
-  type ProductView,
-  planPagePath,
-  planPriceProjection,
-  productView,
-} from "@/modules/catalog";
+import { standardDateSources } from "./plan-dates";
+import { planPagePath } from "./plan-page";
+import { type PlanPrice, planPriceProjection } from "./pricing/plan";
+import { type ProductView, productView } from "./product";
 import {
   type PlanScheduleResult,
   addDays,
@@ -35,8 +33,6 @@ import {
   planSchedule,
   zonedDate,
 } from "@/modules/geo";
-
-import { standardDateSources } from "./calendar";
 
 /** The plan page's own first-date reasons, beside spec 009's `delivery.reason.*` keys. */
 export const PLAN_FIRST_DATE_REASONS = {
@@ -92,7 +88,7 @@ export interface PlanScheduleCell {
 }
 
 export interface PlanPageModel {
-  readonly currency: string;
+  readonly currency: CurrencyCode;
   readonly tiers: readonly {
     readonly tierKey: string;
     readonly labelKey: string;
@@ -174,8 +170,12 @@ export function planPageModel(inputs: PlanPageInputs): PlanPageModel {
   );
 
   const firstDate = starts[0];
+  const currency = defaultTier.prices[PLAN_DEFAULT_LENGTH].currency;
+  if (!isCurrencyCode(currency)) {
+    throw new Error(`\`${currency}\` is not a configured currency`);
+  }
   return {
-    currency: defaultTier.prices[PLAN_DEFAULT_LENGTH].currency,
+    currency,
     tiers: inputs.tiers.map(({ tierKey, labelKey }) => ({ tierKey, labelKey })),
     lengths,
     firstDates,

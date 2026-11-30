@@ -13,6 +13,7 @@
  * predicate the router uses, every emitted param is checked to resolve back to the page it was
  * emitted for. A set that disagreed with the resolver would prebuild a URL the server then 404s.
  */
+import { planPages } from "@/modules/catalog/plan-page";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -305,8 +306,15 @@ describe("generateStaticParams is the union of both existence sets (AC-3)", () =
       (page) => page.pageId === "how-orders-work",
     );
     expect(walkthroughs.length).toBeGreaterThan(0);
+    // Spec 049's plan pages (TASK-482): one per locale and destination the plan product has.
+    const plans = await planPages();
+    expect(plans.length).toBeGreaterThan(0);
     expect(params).toHaveLength(
-      corridors.length + listings.length + legal.length + walkthroughs.length,
+      corridors.length +
+        listings.length +
+        legal.length +
+        walkthroughs.length +
+        plans.length,
     );
 
     const kinds = await Promise.all(
@@ -322,6 +330,7 @@ describe("generateStaticParams is the union of both existence sets (AC-3)", () =
         ...listings.map((page) => page.pageType),
         ...legal.map(() => "infoPage"),
         ...walkthroughs.map(() => "infoPage"),
+        ...plans.map(() => "plan"),
       ].sort(),
     );
   });

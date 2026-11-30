@@ -78,6 +78,8 @@ export type SeoPageType =
   // AC-16, "no new `noindex` branch in this spec"; TASK-125). `catalog/product.ts` gathers its
   // terms — every one of them **stated**, none omitted — and calls `pageIndexability()`.
   | "product"
+  // Spec 049 §6 (TASK-482): the monthly-flowers plan page, indexable by rule.
+  | "plan"
   // Spec 010 §14 A-founder-2026-10-22 item 12 (AC-72; TASK-349): the basket, a transactional
   // page. `"never"` below is its constant `noindex` rule; `./transactional.ts` adds the `nofollow`
   // half and the header, which a transactional page carries and an indexable one never does.
@@ -134,6 +136,7 @@ export const PAGE_TYPE_POLICY: Readonly<
   // **and** the product is indexable there **and** the locale is **and** this is the indexing
   // environment. Every PDP answers `noindex,follow` in Phase 0 by data, not by policy.
   product: "byRule",
+  plan: "byRule",
   // Spec 010 §14 A-founder-2026-10-22 item 12: `noindex, nofollow` by header and meta, never in a
   // sitemap, disallowed in `robots.txt` (AC-72). No data flip can lift it.
   basket: "never",

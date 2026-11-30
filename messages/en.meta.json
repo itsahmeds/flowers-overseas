@@ -10085,5 +10085,80 @@
     "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-322.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 044 Appendix A, founder 2026-10-21 \"blog ok\" (TASK-322); the founder did not read this text",
     "reviewedAt": "2026-11-30T22:38:35Z",
     "sourceHash": "8c6bc099534a0251b576f6b88bd2db124ae9497c64bd9242e92a6aec23e6a73a"
+  },
+  "plan.breadcrumb": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "92849b85347dd7be597ec28fcaa197f788ef3f9e896bfbf350f340fa81cfb47f"
+  },
+  "plan.eyebrow": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b24465bf47e505a830b01e3ed26bd4dc77e671a1206af0c0816d41f3b841c012"
+  },
+  "plan.h1": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c1efcace8b4ec7b678fc3494f355587d12be04d7739c45b775e88e3603da5f2b"
+  },
+  "plan.lead": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "feffe8d8df43a3a37679a0b3565cd46dd7e82d1653f11f87e70c9ec7ce706548"
+  },
+  "plan.seoTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ecec88c4a6075611da1736ba432da54858a01b6fb1b2f2858f027a7ce8a072f0"
+  },
+  "plan.length.legend": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9b3fd76729cc74d07f1bd94f351f239ff2d8d483fae4ed0f7e47137d82e04270"
+  },
+  "plan.length.option": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7a6d22b935639e5d0adfbe150f361a8361f7247e4115deca2f9d60a0d2806f61"
+  },
+  "plan.firstDate.legend": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9965f99d39a3552a3cee2d2d68bcc1c61944b27b27925c5850feb8268f966ff5"
+  },
+  "plan.firstDate.standardOnly": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3d2b5b1d1e3c17fbbb86c353b86dc5b0104f629c352a7e0957728c7ab54bda81"
+  },
+  "plan.firstDate.tooSoon": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "60320ae5fbf45b4b33892fc61388dd2feacace4074a06c0e10e71e9516d530e4"
+  },
+  "plan.price.line": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ff6b1fde211691ac51a8e7d6d3d96a8f9c21a02222eb59fb3c76442025e186ec"
+  },
+  "plan.price.included": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "74ab5c3e67d56087ea099a15cf06f0a86b5789738ef7d75e2b996da97c268cef"
+  },
+  "plan.continue": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bf5094a52782f1f4895d21f28843a4d7f6efc1544ccbde64a270c88142e5bc6c"
+  },
+  "plan.openSoon": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "139fe7f31e409c7b3f03b31fb1812de48f6b3188a6e450aa84bf43784c41ead8"
+  },
+  "plan.schedule.heading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1cbdc30349fa3b6e61f80609c7375e38e667b71e9cf9f27fe9b02e6f91fe29eb"
   }
 }

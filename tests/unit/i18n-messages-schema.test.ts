@@ -531,6 +531,22 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
     // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
     // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
+    // TASK-482 (spec 049 Appendix A, §6, §7): the plan page, until record-approval-482.py.
+    "plan.breadcrumb",
+    "plan.continue",
+    "plan.eyebrow",
+    "plan.firstDate.legend",
+    "plan.firstDate.standardOnly",
+    "plan.firstDate.tooSoon",
+    "plan.h1",
+    "plan.lead",
+    "plan.length.legend",
+    "plan.length.option",
+    "plan.openSoon",
+    "plan.price.included",
+    "plan.price.line",
+    "plan.schedule.heading",
+    "plan.seoTitle",
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {
@@ -606,6 +622,8 @@ describe("the shipped catalogues and manifests", () => {
       "destinationsHub",
       // Spec 044 §7's blog namespace (TASK-322).
       "blog",
+      // Spec 049 §7's plan page namespace (TASK-482).
+      "plan",
       // Spec 005 §7's namespace: the dataset's label keys, seeded by TASK-062 and rendered from
       // TASK-067. Typed like the rest, so a tier label is `t()`-checkable rather than a string.
       "catalog",

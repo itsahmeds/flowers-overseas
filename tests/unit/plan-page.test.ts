@@ -10,17 +10,15 @@ import { describe, expect, it } from "vitest";
 
 import type { PlanLength } from "@/config/plans";
 import {
-  PriceProjectionSchema,
-  planPriceFrom,
-  type PlanPrice,
-} from "@/modules/catalog";
-import {
   PLAN_FIRST_DATE_REASONS,
-  type PlanTierPrices,
+  PriceProjectionSchema,
   planPageModel,
+  planPriceFrom,
   priceCell,
   scheduleCell,
-} from "@/modules/subscriptions/page";
+  type PlanPrice,
+  type PlanTierPrices,
+} from "@/modules/catalog";
 
 function prices(amountMinor: number): Record<PlanLength, PlanPrice> {
   const projection = PriceProjectionSchema.parse({

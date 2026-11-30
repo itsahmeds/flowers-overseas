@@ -2184,5 +2184,30 @@
       "updated": "Updated {date}",
       "nextCorridor": "Read our guide to sending flowers to {country}"
     }
+  },
+  "plan": {
+    "breadcrumb": "Monthly flowers",
+    "eyebrow": "Monthly flowers · for {country}",
+    "h1": "Monthly flowers to {country}",
+    "lead": "A fresh seasonal bouquet every month for someone you love. You pay once, and we deliver on the same day each month.",
+    "seoTitle": "Monthly flowers to {country}, paid once | Flowers Overseas",
+    "length": {
+      "legend": "How many months?",
+      "option": "{n, plural, one {# delivery} other {# deliveries}}"
+    },
+    "firstDate": {
+      "legend": "When should the first bouquet arrive?",
+      "standardOnly": "Plans start on a standard delivery day.",
+      "tooSoon": "Plans start at least 2 days from today."
+    },
+    "price": {
+      "line": "{total} for {n, plural, one {# delivery} other {# deliveries}} ({perDelivery} each).",
+      "included": "VAT and delivery included. Paid once. No automatic renewal."
+    },
+    "continue": "Continue, {amount}",
+    "openSoon": "Monthly flowers to {country} open soon",
+    "schedule": {
+      "heading": "Your {n} delivery dates"
+    }
   }
 }

@@ -151,12 +151,26 @@
       "title": "Your account"
     }
   },
+  "blog": {
+    "index": {
+      "h1": "The Flowers Overseas blog",
+      "intro": "Customs, occasions and practical advice for sending flowers to someone in another country.",
+      "seoDescription": "Customs, occasions and practical advice for sending flowers to someone in another European country, from Flowers Overseas.",
+      "seoTitle": "Blog: sending flowers across Europe | Flowers Overseas"
+    },
+    "post": {
+      "byline": "By {name}",
+      "nextCorridor": "Read our guide to sending flowers to {country}",
+      "published": "Published {date}",
+      "updated": "Updated {date}"
+    }
+  },
   "breadcrumb": {
+    "blog": "Blog",
     "destinations": "Send flowers to",
     "entity": "{name}",
     "occasions": "Occasions",
-    "shopRoot": "Flowers",
-    "blog": "Blog"
+    "shopRoot": "Flowers"
   },
   "catalog": {
     "addon": {
@@ -805,6 +819,11 @@
     },
     "submit": "Use this date"
   },
+  "destination": {
+    "notLive": {
+      "line": "We don't deliver to {country} yet."
+    }
+  },
   "destinations": {
     "de": {
       "name": "Niemcy"
@@ -1108,14 +1127,14 @@
     },
     "waitlist": {
       "confirm": {
-        "subject": "Please confirm your email address",
-        "preheader": "One click, and we will email you when we start delivering to {country}.",
         "body": "You asked us to email you once when we start delivering to {country}. Please confirm that this address is yours.",
         "button": "Confirm my address",
-        "paste": "Or paste this link into your browser:",
         "ignore": "If you did not ask for this, you can ignore this email. We delete the address within 7 days.",
-        "why": "You receive this email because this address was entered on our waitlist.",
-        "stop": "Unsubscribe"
+        "paste": "Or paste this link into your browser:",
+        "preheader": "One click, and we will email you when we start delivering to {country}.",
+        "stop": "Unsubscribe",
+        "subject": "Please confirm your email address",
+        "why": "You receive this email because this address was entered on our waitlist."
       }
     }
   },
@@ -1254,6 +1273,7 @@
       "sending": "Wysyłka"
     },
     "link": {
+      "blog": "Blog",
       "cookies": "Pliki cookie",
       "deliveryAndPayment": "Dostawa i płatność",
       "destinations": "Kierunki",
@@ -1265,8 +1285,7 @@
       "privacy": "Prywatność",
       "terms": "Regulamin",
       "trackOrder": "Track an order",
-      "withdrawal": "Odstąpienie i zwroty",
-      "blog": "Blog"
+      "withdrawal": "Odstąpienie i zwroty"
     },
     "payment": {
       "heading": "Płatność",
@@ -1762,6 +1781,31 @@
       "whatYouBuy": "What you buy"
     }
   },
+  "plan": {
+    "breadcrumb": "Monthly flowers",
+    "continue": "Continue, {amount}",
+    "eyebrow": "Monthly flowers · for {country}",
+    "firstDate": {
+      "legend": "When should the first bouquet arrive?",
+      "standardOnly": "Plans start on a standard delivery day.",
+      "tooSoon": "Plans start at least 2 days from today."
+    },
+    "h1": "Monthly flowers to {country}",
+    "lead": "A fresh seasonal bouquet every month for someone you love. You pay once, and we deliver on the same day each month.",
+    "length": {
+      "legend": "How many months?",
+      "option": "{n, plural, one {# delivery} other {# deliveries}}"
+    },
+    "openSoon": "Monthly flowers to {country} open soon",
+    "price": {
+      "included": "VAT and delivery included. Paid once. No automatic renewal.",
+      "line": "{total} for {n, plural, one {# delivery} other {# deliveries}} ({perDelivery} each)."
+    },
+    "schedule": {
+      "heading": "Your {n} delivery dates"
+    },
+    "seoTitle": "Monthly flowers to {country}, paid once | Flowers Overseas"
+  },
   "product": {
     "addons": {
       "label": "Add something"
@@ -1810,11 +1854,11 @@
         "title": "If something is unavailable"
       }
     },
-    "vat": "VAT {rate}",
     "unavailable": {
-      "line": "{product} is not available for delivery to {country}. These are the closest we send there.",
-      "back": "See {product} for {country}"
-    }
+      "back": "See {product} for {country}",
+      "line": "{product} is not available for delivery to {country}. These are the closest we send there."
+    },
+    "vat": "VAT {rate}"
   },
   "reviews": {
     "block": {
@@ -2128,19 +2172,31 @@
       "claim": "Our florist there makes it by hand and hands it over in person.",
       "name": "Hand-made in the recipient's own town"
     },
+    "payment": {
+      "name": "Secure payment"
+    },
+    "photo": {
+      "short": "Photo at the door"
+    },
     "price": {
       "claim": "What you see is what we charge, in your own currency.",
       "name": "The price includes delivery and VAT"
     },
     "promise": {
       "line": "Not fresh on arrival? Send us a photo within 72 hours and we'll replace them or refund you in full."
-    },
-    "photo": {
-      "short": "Photo at the door"
-    },
-    "payment": {
-      "name": "Secure payment"
     }
+  },
+  "waitlist": {
+    "confirmed": "Thank you. We will email you once when we start delivering to {country}.",
+    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
+    "done": "Thank you. Please confirm with the link we just emailed you.",
+    "error": {
+      "consent": "Please tick the box so we may email you.",
+      "email": "Please enter your email address.",
+      "retry": "That did not go through. Please try again in a minute."
+    },
+    "stopped": "Done. We will not email you about {country}.",
+    "submit": "Tell me"
   },
   "whatsapp": {
     "florist": {
@@ -2152,37 +2208,6 @@
       "stop": {
         "body": "To zamówienie nie jest już Twoje. Prosimy go nie przygotowywać."
       }
-    }
-  },
-  "destination": {
-    "notLive": {
-      "line": "We don't deliver to {country} yet."
-    }
-  },
-  "waitlist": {
-    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
-    "submit": "Tell me",
-    "done": "Thank you. Please confirm with the link we just emailed you.",
-    "error": {
-      "consent": "Please tick the box so we may email you.",
-      "email": "Please enter your email address.",
-      "retry": "That did not go through. Please try again in a minute."
-    },
-    "confirmed": "Thank you. We will email you once when we start delivering to {country}.",
-    "stopped": "Done. We will not email you about {country}."
-  },
-  "blog": {
-    "index": {
-      "h1": "The Flowers Overseas blog",
-      "intro": "Customs, occasions and practical advice for sending flowers to someone in another country.",
-      "seoTitle": "Blog: sending flowers across Europe | Flowers Overseas",
-      "seoDescription": "Customs, occasions and practical advice for sending flowers to someone in another European country, from Flowers Overseas."
-    },
-    "post": {
-      "byline": "By {name}",
-      "published": "Published {date}",
-      "updated": "Updated {date}",
-      "nextCorridor": "Read our guide to sending flowers to {country}"
     }
   }
 }

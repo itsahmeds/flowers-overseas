@@ -208,6 +208,8 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       // spec 009 §6: the PDP is `index,follow` iff exists ∧ `corridorState(iso2) === 'live'` ∧
       // `isProductIndexable()` ∧ `isLocaleIndexable()` ∧ `isIndexingEnvironment()` (TASK-125).
       product: "byRule",
+      // spec 049 §6 (TASK-482): the plan page, `index,follow` iff live ∧ flag ∧ reviewed prose.
+      plan: "byRule",
       // spec 010 §14 A-founder-2026-10-22 item 12, AC-72: "a registered `SeoPageType` with a
       // constant `noindex` rule" (TASK-349).
       basket: "never",
