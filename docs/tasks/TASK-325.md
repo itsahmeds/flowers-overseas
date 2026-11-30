@@ -38,11 +38,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: runbook, RoPA row 32, architecture line and the regenerated map in PR 396 (with TASK-322 and TASK-323).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 396. **AC-21**: `docs/runbooks/blog.md` (write and link, preview and approve, publish, unpublish and takedown, withdraw an author, the later slices) listed in `docs/runbooks/README.md`; RoPA row 32 "Blog authors" (§8 flow 1); `docs/architecture.md`'s `content` row names the blog and its one database directory; `docs/codebase-map.md` regenerated (`codebase:map --check` green); `pnpm check:no-db` green with `src/modules/content/blog/db` the content module's only allowed path. Test: `tests/unit/blog-records.test.ts` (3). Carry-forward: the decision record of spec 044 Appendix B is not filed (ADR-0023 went to another decision); the runbook says to link it once it exists.
