@@ -59,7 +59,14 @@ export {
   type PlanReadinessSources,
 } from "./readiness";
 export {
-  PlanCancelFormSchema,
+  PlanReferenceInputSchema,
+  findPlanByReference,
+  isPlanReference,
+  lookupPlan,
+  type PlanLinkMail,
+  type PlanLookupDeps,
+} from "./lookup";
+export {
   cancelByReference,
   type PublicCancelDeps,
   type PublicCancelOutcome,

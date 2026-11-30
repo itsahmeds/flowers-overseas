@@ -38,8 +38,10 @@ import {
   cancelByReference,
   cancelDelivery,
   cancelPlan,
+  lookupPlan,
   planLinkFor,
   planReference,
+  type PlanLinkMail,
   planStatusView,
   resolvePlanToken,
   completePlans,
@@ -1308,6 +1310,46 @@ describe.skipIf(server.url === undefined)(
       expect(await cancelBy({ reference, email: "buyer@example.test" })).toBe(
         "silent",
       );
+    });
+
+    it("AC-22: the lookup with a plan reference and the buyer's email sends the plan link once; an unknown pair sends nothing", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-24",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-05-01T10:00:00.000Z"));
+      const sent: PlanLinkMail[] = [];
+      const lookup = (input: { reference: string; email: string }) =>
+        transaction((executor) =>
+          lookupPlan(input, "en-gb", {
+            executor,
+            secret: SECRET,
+            origin: "https://example.test",
+            now: () => new Date("2027-05-02T10:00:00.000Z"),
+            claim: () => Promise.resolve(true),
+            send: (mail) => {
+              sent.push(mail);
+              return Promise.resolve();
+            },
+          }),
+        );
+      const reference = planReference(subscriptionId);
+
+      expect(await lookup({ reference, email: "stranger@example.test" })).toBe(
+        "silent",
+      );
+      expect(sent).toEqual([]);
+
+      expect(await lookup({ reference, email: "buyer@example.test" })).toBe(
+        "sent",
+      );
+      expect(sent).toHaveLength(1);
+      expect(sent[0]?.to).toBe("buyer@example.test");
+      expect(sent[0]?.reference).toBe(reference);
+      const token = sent[0]?.link.split("/en-gb/plan/")[1] ?? "";
+      expect(
+        await resolveAt(token, new Date("2027-05-02T10:00:00.000Z")),
+      ).toEqual({ ok: true, subscriptionId });
     });
 
     // -----------------------------------------------------------------------------------------

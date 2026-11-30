@@ -3924,6 +3924,21 @@
     "reviewed": false,
     "sourceHash": "2fda101200eee36df137eae3ba066c19f8cc4c1edeecae65c2d9a97076e3c9b3"
   },
+  "emails.plan.link.body": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "d3093fc32a38e9e0cfd96046f65861c57d7b88921e7118091e9cb77b264e1bd1"
+  },
+  "emails.plan.link.heading": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "45cb02ea77d4cdf3344f67bf253dfd1c824b64e4a01e665da3c65ed6274db227"
+  },
+  "emails.plan.link.subject": {
+    "source": "machine",
+    "reviewed": false,
+    "sourceHash": "c53ef5a77c344a8443be059b62be5b431f1b8ddfa6152adf05277c3465504afb"
+  },
   "emails.plan.seePlan": {
     "source": "machine",
     "reviewed": false,

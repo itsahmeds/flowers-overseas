@@ -20,7 +20,10 @@ import { logger } from "@/lib/logger";
 import { captureWarning } from "@/lib/sentry";
 import { localePath } from "@/modules/i18n";
 import { getMailer } from "@/modules/notifications";
-import { renderTrackingLinkEmail } from "@/modules/notifications/emails";
+import {
+  renderPlanLinkEmail,
+  renderTrackingLinkEmail,
+} from "@/modules/notifications/emails";
 import {
   lookupTracking,
   TRACKING_LOOKUP_LIMIT,
@@ -28,6 +31,12 @@ import {
   type TrackingLinkMail,
   type TrackingLookupDeps,
 } from "@/modules/orders";
+import {
+  type PlanLinkMail,
+  type PlanLookupDeps,
+  isPlanReference,
+  lookupPlan,
+} from "@/modules/subscriptions";
 
 /** The query the lookup page reads to show its one "sent" message. */
 export const SENT_PARAM = "sent";
@@ -66,13 +75,38 @@ export function lookupDeps(): TrackingLookupDeps {
   };
 }
 
-/** The lookup itself, after the response: never throws, logs the outcome only. */
+/** The plan link for a plan reference (spec 049 AC-22; TASK-483), in the asking page's language. */
+export async function sendPlanLink(mail: PlanLinkMail): Promise<void> {
+  const rendered = renderPlanLinkEmail(mail);
+  await getMailer().send({
+    tag: "plan_link",
+    to: mail.to,
+    subject: rendered.subject,
+    text: rendered.text,
+    html: rendered.html,
+  });
+}
+
+/** The plan lookup's collaborators: the same per-address limit as an order lookup. */
+export function planLookupDeps(): PlanLookupDeps {
+  return { claim: lookupDeps().claim, send: sendPlanLink };
+}
+
+/**
+ * The lookup itself, after the response: never throws, logs the outcome only. A plan reference
+ * (`FP-`) goes to spec 049's plan lookup, every other reference to the order lookup.
+ */
 export async function runLookup(
   input: { readonly reference: unknown; readonly email: unknown },
   locale: LocaleCode,
   deps: TrackingLookupDeps = lookupDeps(),
+  planDeps: PlanLookupDeps = planLookupDeps(),
 ): Promise<void> {
   try {
+    if (isPlanReference(input.reference)) {
+      await lookupPlan(input, locale, planDeps);
+      return;
+    }
     await lookupTracking(input, locale, deps);
   } catch (error) {
     const name = error instanceof Error ? error.name : "unknown";

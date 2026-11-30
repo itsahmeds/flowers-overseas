@@ -1709,6 +1709,11 @@
         "heading": "Monthly flowers cancelled",
         "body": "You cancelled your monthly flowers. We have refunded {amount}.",
         "dates": "Cancelled: {dates}"
+      },
+      "link": {
+        "subject": "Your link for monthly flowers {reference}",
+        "heading": "Your monthly flowers link",
+        "body": "Here is the link to see plan {reference} and every delivery, as you asked."
       }
     }
   },

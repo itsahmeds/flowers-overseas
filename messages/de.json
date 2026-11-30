@@ -1122,6 +1122,11 @@
         "heading": "Monthly flowers cancelled",
         "subject": "Your monthly flowers are cancelled ({reference})"
       },
+      "link": {
+        "body": "Here is the link to see plan {reference} and every delivery, as you asked.",
+        "heading": "Your monthly flowers link",
+        "subject": "Your link for monthly flowers {reference}"
+      },
       "seePlan": "See your plan"
     },
     "reviewInvite": {

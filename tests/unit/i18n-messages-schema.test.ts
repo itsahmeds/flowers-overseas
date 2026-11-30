@@ -392,6 +392,9 @@ describe("the shipped catalogues and manifests", () => {
     "emails.plan.cancelled.dates",
     "emails.plan.cancelled.heading",
     "emails.plan.cancelled.subject",
+    "emails.plan.link.body",
+    "emails.plan.link.heading",
+    "emails.plan.link.subject",
     "emails.plan.seePlan",
     // TASK-210: the florist chrome's five keys moved from `floristInbox` to `floristAuth`, the
     // scoped namespace, when the walkthrough made `floristInbox` counted; `floristInbox.orders` is

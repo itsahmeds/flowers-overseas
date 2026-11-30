@@ -2,6 +2,10 @@
  * The monthly-flowers plan emails (spec 049 §2 "What the buyer sees", §7 `emails.plan.*`; AC-23;
  * artboards `email-plan-desktop` and `-mobile`; TASK-483).
  *
+ * The plan link (`plan_link`), spec 018's lookup answer for a plan reference: one heading, one
+ * sentence naming the reference, the button to the signed plan link, the link as plain text and
+ * the note for someone who did not ask.
+ *
  * S3 `plan_cancelled`: the cancellation confirmed on a durable medium (BGB §312k, CRD Art. 11a)
  * with the amount refunded and the deliveries that stop, and the plan link. In the buyer frame,
  * whose footer names the plan reference. It carries no personal data beyond the `To:` address: no
@@ -10,7 +14,14 @@
 import type { LocaleCode } from "@/config/locales";
 
 import { buyerFooterText, buyerFrame, emailTranslator } from "./copy";
-import { button, emailDocument, heading, paragraph } from "./layout";
+import {
+  button,
+  emailDocument,
+  heading,
+  note,
+  paragraph,
+  pasteBlock,
+} from "./layout";
 
 export interface PlanCancelledEmailInput {
   readonly locale: LocaleCode;
@@ -62,6 +73,47 @@ export function renderPlanCancelledEmail(
     body,
     ...(dates === null ? [] : [dates]),
     `${action}:\n${input.link}`,
+    buyerFooterText(t, input.reference),
+  ].join("\n\n");
+  return { subject, html, text: `${textPart}\n` };
+}
+
+export interface PlanLinkEmailInput {
+  readonly locale: LocaleCode;
+  readonly reference: string;
+  readonly link: string;
+}
+
+/** The plan link: subject, HTML part in the buyer frame, plain text. */
+export function renderPlanLinkEmail(
+  input: PlanLinkEmailInput,
+): RenderedPlanEmail {
+  const t = emailTranslator(input.locale);
+  const subject = t("emails.plan.link.subject", { reference: input.reference });
+  const title = t("emails.plan.link.heading");
+  const body = t("emails.plan.link.body", { reference: input.reference });
+  const action = t("emails.plan.seePlan");
+  const paste = t("emails.account.trackingLink.paste");
+  const ignore = t("emails.account.trackingLink.ignore");
+  const html = emailDocument({
+    locale: input.locale,
+    subject,
+    preheader: body,
+    frame: buyerFrame(t, input.reference),
+    blocks: [
+      heading(title),
+      paragraph("body", body),
+      button(action, input.link),
+      note(paste),
+      pasteBlock(input.link),
+      note(ignore),
+    ],
+  });
+  const textPart = [
+    title,
+    body,
+    `${action}:\n${input.link}`,
+    ignore,
     buyerFooterText(t, input.reference),
   ].join("\n\n");
   return { subject, html, text: `${textPart}\n` };
