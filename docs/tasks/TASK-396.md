@@ -30,7 +30,7 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
 - 2026-11-28, to the founder's copy batch (open): the coverage board's dotted `[slot]` strings had no keys. This PR adds them as `admin.coverage.*`, `admin.countries.coreRange.*`, `admin.countries.order.*` and `admin.catalogue.core.*` in `messages/admin/en.json` with the board's proposed wording, every one `reviewed: false` (admin copy ships unreviewed, spec 012 §7). The core rank and sort weight cards have no board (the boards draw neither control); they reuse the admin card, field and button as drawn elsewhere.
-- 2026-11-28, to the orchestrator (open): migration `0053_core_rank_backfill` needs `0051` (TASK-496) and `0052` (TASK-481) on main first: `pnpm db:check` refuses a gap, so this PR merges after both. Tested locally renumbered to 0051 (up, down, up; an admin-set list is left alone).
+- 2026-11-28, to the orchestrator (open): migration `0051_core_rank_backfill` needs `0051` (TASK-496) and `0052` (TASK-481) on main first: `pnpm db:check` refuses a gap, so this PR merges after both. Tested locally renumbered to 0051 (up, down, up; an admin-set list is left alone).
 
 ## Progress
 
@@ -39,7 +39,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 19:20 Coverage matrix (`src/modules/admin/coverage.ts`, `/admin/coverage`), the preflight's core-range item with the audited override, `setCoreRank` / `setCountrySortWeight` with their cards, `catalogue.read`, the nav entry. Pushed, draft PR 568.
-- 19:25 The catalogue reads `product.core_rank`, the registry overlays `country.sort_weight`, the seed writes both, `0053` backfills the rank on a database seeded before `0050`.
+- 19:25 The catalogue reads `product.core_rank`, the registry overlays `country.sort_weight`, the seed writes both, `0051` backfills the rank on a database seeded before `0050`.
 - 19:30 Unit tests (`tests/unit/admin-coverage.test.tsx`, country page, tags, permissions) and the PG16 suite (`tests/integration/admin-coverage.test.ts`). Found and fixed: `.gitignore`'s `coverage/` hid the route; a negation re-includes it.
 - 12-01 03:00 Finisher: merged origin/main (map regenerated), typecheck, i18n:check, eslint, unit (24 files) green; db:check passes renumbered to 0051, refuses the gap as 0053; clean-env build in the slot. No local Postgres today: the PG16 suite (green 11-28) is CI's.
 
@@ -54,3 +54,4 @@ Carry-forwards:
 - **The launch email** (TASK-395's carry-forward) is still not built.
 - **Merge order:** 0053 needs TASK-496's 0051 and TASK-481's 0052 on main first (`pnpm db:check` refuses the gap).
 - **An admin save marks the row `source = 'real'`** (`audit_mark_real`), as every admin write does, so a re-seed leaves an edited product or country alone.
+- 12-01 orchestrator: renumbered to 0051 so it merges first; TASK-481 keeps 0052, TASK-496 moves to 0053.

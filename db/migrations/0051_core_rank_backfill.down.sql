@@ -1,4 +1,4 @@
--- Rollback of 0053_core_rank_backfill (TASK-396).
+-- Rollback of 0051_core_rank_backfill (TASK-396).
 --
 -- Empties `product.core_rank` again, as `0050` left it: the code this rollback goes with reads
 -- the rank from the repository. Roll the code back first.

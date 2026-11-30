@@ -1,7 +1,7 @@
--- 0053_core_rank_backfill: the core range moves from the repository into `product.core_rank`
+-- 0051_core_rank_backfill: the core range moves from the repository into `product.core_rank`
 -- (spec 004 §14 A-founder-2026-10-24a item 1, "Data model (§5.1)"; TASK-396).
 --
--- Numbered 0053 by the orchestrator (work order 2026-11-28).
+-- Numbered 0051 by the orchestrator (work order 2026-12-01).
 --
 -- `0050` added `product.core_rank` empty, and the catalogue still read the rank from the
 -- repository (`src/config/catalogue/products.data.ts`). From TASK-396 the shop reads the column
@@ -13,7 +13,7 @@
 -- exist, and only while no product has a rank: a list the admin already set is never touched,
 -- and on a fresh database (no product yet) it does nothing and the seed writes the ranks.
 --
--- Rollback: `0053_core_rank_backfill.down.sql`.
+-- Rollback: `0051_core_rank_backfill.down.sql`.
 
 SET LOCAL ROLE app_owner;
 
