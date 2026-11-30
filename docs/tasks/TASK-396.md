@@ -41,6 +41,7 @@ here.
 - 19:20 Coverage matrix (`src/modules/admin/coverage.ts`, `/admin/coverage`), the preflight's core-range item with the audited override, `setCoreRank` / `setCountrySortWeight` with their cards, `catalogue.read`, the nav entry. Pushed, draft PR 568.
 - 19:25 The catalogue reads `product.core_rank`, the registry overlays `country.sort_weight`, the seed writes both, `0053` backfills the rank on a database seeded before `0050`.
 - 19:30 Unit tests (`tests/unit/admin-coverage.test.tsx`, country page, tags, permissions) and the PG16 suite (`tests/integration/admin-coverage.test.ts`). Found and fixed: `.gitignore`'s `coverage/` hid the route; a negation re-includes it.
+- 12-01 03:00 Finisher: merged origin/main (map regenerated), typecheck, i18n:check, eslint, unit (24 files) green; db:check passes renumbered to 0051, refuses the gap as 0053; clean-env build in the slot. No local Postgres today: the PG16 suite (green 11-28) is CI's.
 
 ## Result
 
@@ -51,4 +52,5 @@ Carry-forwards:
 - **"Core except one country"** is read as "core products missing in exactly one column"; the board does not define it further.
 - **The e2e half of T-119 and T-92's admin part** is not written: it needs a signed-in admin against a seeded database.
 - **The launch email** (TASK-395's carry-forward) is still not built.
+- **Merge order:** 0053 needs TASK-496's 0051 and TASK-481's 0052 on main first (`pnpm db:check` refuses the gap).
 - **An admin save marks the row `source = 'real'`** (`audit_mark_real`), as every admin write does, so a re-seed leaves an edited product or country alone.
