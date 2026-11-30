@@ -66,6 +66,15 @@ function specifiersOf(source: string): string[] {
   return found;
 }
 
+/** Whole-statement type imports and re-exports: erased by the compiler, they ship no bytes. */
+const TYPE_ONLY_STATEMENT =
+  /\b(?:import|export)\s+type\s+[^;]*?\bfrom\s*["'][^"']+["']\s*;?/g;
+
+/** The specifiers of `source` that survive compilation (TASK-479's form state imports types). */
+function runtimeSpecifiersOf(source: string): string[] {
+  return specifiersOf(source.replace(TYPE_ONLY_STATEMENT, ""));
+}
+
 /** Resolve a relative or `@/`-aliased specifier to a repository-relative file, or `null`. */
 function resolveLocal(fromFile: string, specifier: string): string | null {
   const base = specifier.startsWith("@/")
@@ -97,7 +106,7 @@ function reachableFrom(entry: string): Reached {
     files.push(file);
     // A `"use server"` module reaches a client as action references only (TASK-522).
     if (file !== entry && isServerActionModule(sourceOf(file))) return;
-    for (const specifier of specifiersOf(sourceOf(file))) {
+    for (const specifier of runtimeSpecifiersOf(sourceOf(file))) {
       const local = resolveLocal(file, specifier);
       if (local === null) {
         if (!packages.has(specifier)) packages.set(specifier, [...chain, file]);
