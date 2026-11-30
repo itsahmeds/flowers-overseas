@@ -240,3 +240,18 @@ export {
   googleFeedPath,
 } from "./merchant/schemas.ts";
 export { googleFeedXml } from "./merchant/xml.ts";
+/** The feed parity check's page facts, comparison and sample (spec 046 §5.2; TASK-454). Pure. */
+export {
+  type FeedCheckOutcome,
+  type FeedMismatch,
+  type FeedMismatchField,
+  FeedMismatchSchema,
+  type FetchedItem,
+  type ProductPageFacts,
+  feedCheckOutcome,
+  feedMismatchFields,
+  feedPriceMoney,
+  itemMismatches,
+  productPageFacts,
+  verificationSample,
+} from "./merchant/verify.ts";

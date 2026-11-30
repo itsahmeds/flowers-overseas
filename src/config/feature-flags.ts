@@ -60,8 +60,9 @@
  * `risk.strict` (global, standard, off) and `risk.pay_pause` (global, high risk, off). None dirties
  * a page.
  *
- * Spec 046 (TASK-453) adds `merchant.google_feed`, country scope, standard risk, off by default:
- * the Google Merchant feed of a destination. It dirties `catalog`, whose documents carry the feed.
+ * Spec 046 (TASK-453) adds `merchant.google_feed`, country scope, standard risk, off by default
+ * (row seeded by migration `0055_merchant_feed_check`, TASK-454): the Google Merchant feed of a
+ * destination. It dirties `catalog`, whose documents carry the feed.
  *
  * Spec 048 (TASK-479, migration `0054_business_enquiry`) adds `business.enquiry_form`, global,
  * standard risk, off by default: the business page's form. It dirties the business page.

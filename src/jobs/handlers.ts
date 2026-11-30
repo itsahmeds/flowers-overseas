@@ -726,6 +726,12 @@ export const JOB_HANDLERS: JobHandlers = {
       }),
     );
   },
+  // Spec 046 §5.2 (TASK-454): one date's Google feed parity check. Idempotent: each feed's run is
+  // one `merchant_feed_check` row per local date, and a finished one is not checked again.
+  "merchant.feed.verify": async (payload) => {
+    const { runMerchantFeedVerify } = await import("./merchant-feed-verify");
+    await runMerchantFeedVerify(payload.date);
+  },
   // Spec 012b §2.3 (TASK-295): one step of a publish run; while it is open, the next step is
   // enqueued a minute later. Idempotent by run id (`advancePublishRun()`).
   "catalogue.publish": async (payload) => {

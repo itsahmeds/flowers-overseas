@@ -318,10 +318,21 @@ describe("the route files, as Next loads them", () => {
       (call) => call[1] === "partners.rating_refresh",
     );
     expect(nightly).toHaveLength(new Date().getUTCHours() === 3 ? 1 : 0);
-    expect(enqueue).toHaveBeenCalledTimes(21 + nightly.length);
+    // Spec 046 (TASK-454): merchant.feed.verify only from 04:00 Amsterdam; the clock is pinned in
+    // the next case.
+    const feedCheck = enqueue.mock.calls.filter(
+      (call) => call[1] === "merchant.feed.verify",
+    );
+    expect(enqueue).toHaveBeenCalledTimes(
+      21 + nightly.length + feedCheck.length,
+    );
     expect(
       enqueue.mock.calls
-        .filter((call) => call[1] !== "partners.rating_refresh")
+        .filter(
+          (call) =>
+            call[1] !== "partners.rating_refresh" &&
+            call[1] !== "merchant.feed.verify",
+        )
         .map((call) => call.slice(1)),
     ).toEqual([
       ["outbox.dispatch", {}, { requestId: "system:jobs.tick" }],
@@ -499,5 +510,45 @@ describe("the route files, as Next loads them", () => {
       tick.mock.invocationCallOrder[0] ?? 0,
     );
     expect(handlers).toBe(JOB_HANDLERS);
+  });
+
+  it("tick: enqueues merchant.feed.verify once per Amsterdam date, from 04:00 there (spec 046, TASK-454)", async () => {
+    const route = await import("../../src/app/api/internal/jobs/tick/route");
+    const feedChecks = async (instant: string): Promise<unknown[][]> => {
+      enqueue.mockClear();
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(instant) });
+      try {
+        await route.POST(request("/api/internal/jobs/tick", "POST", SECRET));
+      } finally {
+        vi.useRealTimers();
+      }
+      return enqueue.mock.calls
+        .filter((call) => call[1] === "merchant.feed.verify")
+        .map((call) => call.slice(1));
+    };
+    const keyed = (date: string): unknown[][] => [
+      [
+        "merchant.feed.verify",
+        { date },
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: `merchant.feed.verify:${date}`,
+          singletonSeconds: 86_400,
+        },
+      ],
+    ];
+    // Winter (CET, UTC+1): 03:59 there is not yet, 04:00 is, 23:59 is still that date.
+    expect(await feedChecks("2027-01-15T02:59:00.000Z")).toEqual([]);
+    expect(await feedChecks("2027-01-15T03:00:00.000Z")).toEqual(
+      keyed("2027-01-15"),
+    );
+    expect(await feedChecks("2027-01-15T22:59:00.000Z")).toEqual(
+      keyed("2027-01-15"),
+    );
+    // Summer (CEST, UTC+2): 04:00 there is 02:00 UTC.
+    expect(await feedChecks("2027-07-15T01:59:00.000Z")).toEqual([]);
+    expect(await feedChecks("2027-07-15T02:00:00.000Z")).toEqual(
+      keyed("2027-07-15"),
+    );
   });
 });
