@@ -133,6 +133,17 @@ export const BuyerOrderFactsSchema = z
     amount: MoneySchema,
     /** `tracking.linkFor(orderId, locale)`. */
     trackingUrl: z.url(),
+    /**
+     * A plan delivery's place in its plan (spec 049 §2, AC-23; TASK-483): B2 to B4 print
+     * "Delivery {k} of {n} of your monthly flowers." Absent for an order bought on its own.
+     */
+    plan: z
+      .object({
+        seq: z.number().int().min(1).max(12),
+        of: z.number().int().min(1).max(12),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type BuyerOrderFacts = z.infer<typeof BuyerOrderFactsSchema>;
@@ -335,6 +346,19 @@ function deliveryLine(
     ),
     text: t("emails.buyer.deliveryLine", { ...values, city: words.city }),
   };
+}
+
+/** "Delivery {k} of {n} of your monthly flowers." for a plan delivery, else nothing. */
+function planLine(
+  t: EmailTranslator,
+  order: BuyerOrderFacts,
+): { readonly html: readonly Block[]; readonly text: readonly string[] } {
+  if (order.plan === undefined) return { html: [], text: [] };
+  const text = t("emails.plan.deliveryLine", {
+    k: order.plan.seq,
+    n: order.plan.of,
+  });
+  return { html: [paragraph("body", text)], text: [text] };
 }
 
 /** The buyer translator of a locale: a buyer locale only. */
@@ -614,6 +638,7 @@ export function renderBeingMade(
   const title = t("emails.buyer.beingMade.heading");
   const body = t("emails.buyer.beingMade.body", { date: words.date });
   const track = t("emails.buyer.trackOrder");
+  const plan = planLine(t, order);
   const label = {
     yourOrder: t("emails.buyer.label.yourOrder"),
     recipient: t("emails.buyer.label.recipient"),
@@ -626,6 +651,7 @@ export function renderBeingMade(
     blocks: [
       line.html,
       heading(title),
+      ...plan.html,
       paragraph("body", body),
       factList([
         { label: label.yourOrder, value: words.products },
@@ -637,6 +663,7 @@ export function renderBeingMade(
     text: [
       line.text,
       title,
+      ...plan.text,
       body,
       textFacts([
         [label.yourOrder, words.productsText],
@@ -660,6 +687,7 @@ export function renderOutForDelivery(
   const title = t("emails.buyer.outForDelivery.heading");
   const body = t("emails.buyer.outForDelivery.body", { date: words.date });
   const track = t("emails.buyer.trackOrder");
+  const plan = planLine(t, order);
   return assemble(t, locale, {
     subject: t("emails.buyer.outForDelivery.subject"),
     preheader: body,
@@ -667,10 +695,17 @@ export function renderOutForDelivery(
     blocks: [
       line.html,
       heading(title),
+      ...plan.html,
       paragraph("body", body),
       button(track, order.trackingUrl),
     ],
-    text: [line.text, title, body, `${track}:\n${order.trackingUrl}`],
+    text: [
+      line.text,
+      title,
+      ...plan.text,
+      body,
+      `${track}:\n${order.trackingUrl}`,
+    ],
   });
 }
 
@@ -702,6 +737,7 @@ export function renderDeliveredPhoto(
   });
   const caption = t("emails.buyer.delivered.caption", { recipientFirstName });
   const track = t("emails.account.trackingLink.button");
+  const plan = planLine(t, order);
   const filename = deliveryPhotoFilename(words.reference);
   const photo = {
     content: facts.photo.content,
@@ -733,12 +769,14 @@ export function renderDeliveredPhoto(
           { recipientFirstName: bdi(recipientFirstName) },
         ),
       ),
+      ...plan.html,
       textLink(track, order.trackingUrl, 28),
     ],
     text: [
       headline,
       t("emails.buyer.delivered.photoAttached", { filename }),
       `${body}\n${caption}`,
+      ...plan.text,
       `${track}:\n${order.trackingUrl}`,
     ],
     // Inline in the HTML part, and attached as a file as well (§13 16-8).

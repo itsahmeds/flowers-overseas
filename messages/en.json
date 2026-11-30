@@ -1714,7 +1714,8 @@
         "subject": "Your link for monthly flowers {reference}",
         "heading": "Your monthly flowers link",
         "body": "Here is the link to see plan {reference} and every delivery, as you asked."
-      }
+      },
+      "deliveryLine": "Delivery {k} of {n} of your monthly flowers."
     }
   },
   "tracking": {

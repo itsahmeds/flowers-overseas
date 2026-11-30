@@ -392,6 +392,7 @@ describe("the shipped catalogues and manifests", () => {
     "emails.plan.cancelled.dates",
     "emails.plan.cancelled.heading",
     "emails.plan.cancelled.subject",
+    "emails.plan.deliveryLine",
     "emails.plan.link.body",
     "emails.plan.link.heading",
     "emails.plan.link.subject",

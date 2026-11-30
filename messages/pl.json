@@ -1122,6 +1122,7 @@
         "heading": "Monthly flowers cancelled",
         "subject": "Your monthly flowers are cancelled ({reference})"
       },
+      "deliveryLine": "Delivery {k} of {n} of your monthly flowers.",
       "link": {
         "body": "Here is the link to see plan {reference} and every delivery, as you asked.",
         "heading": "Your monthly flowers link",
