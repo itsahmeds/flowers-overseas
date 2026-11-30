@@ -259,6 +259,9 @@ describe("the shipped catalogues and manifests", () => {
    * that half.
    */
   const AWAITING_FOUNDER_REVIEW = [
+    // TASK-428 and TASK-430 (spec 004 §14 round 2 P6 and A-orchestrator-2026-11-01a): the support
+    // line and the nine body texts rewritten without their dash, sorted in below, until
+    // record-approval-428.py.
     // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
     // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
     // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.

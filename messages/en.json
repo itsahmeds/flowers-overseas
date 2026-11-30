@@ -222,7 +222,7 @@
     "operatedBy": "Operated by {legalName}, {address}, {registrationNumber}.",
     "support": {
       "label": "Help & WhatsApp",
-      "hours": "Message us any time, 24/7 — we reply within a few hours.",
+      "hours": "Message us any time, 24/7. We reply within a few hours.",
       "whatsapp": "WhatsApp"
     },
     "controller": "This website is run by {name}. For questions about your cookie choices or your personal data, call or WhatsApp {phone}."
@@ -631,11 +631,11 @@
       "orderBy": {
         "label": "Order by",
         "none": "None yet.",
-        "value": "{time} in {zone} — the recipient's own time, not yours — for delivery the same day"
+        "value": "{time} in {zone} (the recipient's own time, not yours) for delivery the same day"
       },
       "deliveryDays": {
         "label": "Delivery days",
-        "none": "— none to state"
+        "none": "None to state."
       },
       "sunday": {
         "label": "Sundays",
@@ -645,15 +645,15 @@
       },
       "soonest": {
         "label": "Soonest date",
-        "none": "— no date"
+        "none": "No date."
       },
       "cities": {
         "label": "Cities we reach",
-        "none": "— none named. A country we do not deliver to may not list its cities."
+        "none": "None named. A country we do not deliver to may not list its cities."
       },
       "prices": {
         "label": "Prices",
-        "none": "— no price on this page. Prices appear when we start delivering here.",
+        "none": "No price on this page. Prices appear when we start delivering here.",
         "fromLabel": "Prices from",
         "fromValue": "{price}, delivery and VAT already in"
       }
@@ -665,7 +665,7 @@
       "headingLive": "How we send flowers to {country}",
       "guide": {
         "oneTitle": "You order from us",
-        "oneBody": "In your own language and your own currency, with the whole price — delivery and VAT in it — shown before you pay.",
+        "oneBody": "In your own language and your own currency, with the whole price (delivery and VAT in it) shown before you pay.",
         "twoTitle": "Our florist makes it where it is going",
         "twoBody": "Our florist sees the recipient's address and your card message, and nothing else about you.",
         "threeTitle": "You get the photo",
@@ -683,7 +683,7 @@
     "calendar": {
       "eyebrow": "The year in {country}",
       "heading": "When flowers are given in {country}",
-      "intro": "These are {country}'s dates, and they are facts whether or not we deliver there — which is why the calendar is on this page in both states.",
+      "intro": "These are {country}'s dates, and they are facts whether or not we deliver there. That is why the calendar is on this page in both states.",
       "caption": "Occasions in {country} over the next twelve months, with the rule each date is computed from",
       "occasion": "Occasion",
       "date": "Date",
@@ -927,7 +927,7 @@
     "occasionColumn": "Occasion",
     "dateColumn": "Next date",
     "undatedHeading": "Kept on a date we cannot compute here",
-    "undatedNote": "These fall on a date, but not one we can work out from {country}'s calendar — the day belongs to another country, or the rule names no day at all. Each page says so in full. We would rather print nothing than a date we guessed.",
+    "undatedNote": "These fall on a date, but not one we can work out from {country}'s calendar: the day belongs to another country, or the rule names no day at all. Each page says so in full. We would rather print nothing than a date we guessed.",
     "everydayEyebrow": "Everyday",
     "everydayHeading": "Any day of the year",
     "everydayNote": "These carry no date because they have none.",

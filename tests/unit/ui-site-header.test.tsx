@@ -636,7 +636,7 @@ describe("the rendered header (AC-7, AC-14)", () => {
       expect(dayCountIn(phrase), phrase).toBeDefined();
     }
     for (const phrase of [
-      "Message us any time, 24/7 — we reply within a few hours.",
+      "Message us any time, 24/7. We reply within a few hours.",
       "Schreiben Sie uns rund um die Uhr, 24/7.",
       "Order by 14:00 in Warsaw",
       "send us a photo within 72 hours of delivery",

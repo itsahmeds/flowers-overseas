@@ -561,7 +561,7 @@
     "description": "Wir verschicken Blumengrüße in ganz Europa. Sie bestellen bei uns; unser Florist am Wohnort der empfangenden Person bindet den Strauß und übergibt ihn persönlich.",
     "operatedBy": "Operated by {legalName}, {address}, {registrationNumber}.",
     "support": {
-      "hours": "Schreiben Sie uns jederzeit, rund um die Uhr – wir antworten innerhalb weniger Stunden.",
+      "hours": "Schreiben Sie uns jederzeit, rund um die Uhr. Wir antworten innerhalb weniger Stunden.",
       "label": "Hilfe & WhatsApp",
       "whatsapp": "WhatsApp"
     }
@@ -705,7 +705,7 @@
       },
       "deliveryDays": {
         "label": "Liefertage",
-        "none": "Keine anzugeben"
+        "none": "Keine anzugeben."
       },
       "eyebrow": "Zur Lieferung",
       "headingGuide": "Was wir heute über die Lieferung hierher sagen können",
@@ -723,7 +723,7 @@
       },
       "soonest": {
         "label": "Frühester Termin",
-        "none": "Kein Termin"
+        "none": "Kein Termin."
       },
       "sunday": {
         "always": "Jeden Sonntag; der Aufpreis steht am Datum, bevor Sie es wählen",

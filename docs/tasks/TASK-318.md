@@ -38,11 +38,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: carried in TASK-430's feature PR 572 (orchestrator work order: the hold was copy approval only, and the 5 % line no longer binds: `en` 1.3 %, `en-gb` 1.4 % on the head). The six sentences verbatim, `reviewed: false`, `sourceHash` by `copySourceHash`; `seed:check` `copy/dash-in-body` with the fixture `copy/bad-dash-in-body-occasion.json`.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR 572. AC-77: the six rows hold the amendment's sentences (T-77 in `tests/unit/body-dash-scan.test.ts`), unreviewed until `record-approval-428.py`. The `seed:check` rule covers every `descriptionMd`, not only occasion copy: product and category copy (Q-21c-4) lost their dashes in the same PR (TASK-430), so the wider rule is green. The `de` and `pl` occasion rows are human and protected: their text is unchanged and their `sourceHash` follows the English (a restamp, since `i18n:draft` has no restamp mode; TASK-269). The "nothing else changed" diff check is the PR diff itself (no other `descriptionMd` changed).

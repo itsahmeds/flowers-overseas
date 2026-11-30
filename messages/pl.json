@@ -561,7 +561,7 @@
     "description": "Wysyłamy kwiaty w całej Europie. Zamawiasz u nas; nasz florysta w miejscowości odbiorcy przygotowuje bukiet i wręcza go osobiście.",
     "operatedBy": "Operated by {legalName}, {address}, {registrationNumber}.",
     "support": {
-      "hours": "Napisz do nas o każdej porze, 24/7 – odpowiadamy w ciągu kilku godzin.",
+      "hours": "Napisz do nas o każdej porze, 24/7. Odpowiadamy w ciągu kilku godzin.",
       "label": "Pomoc i WhatsApp",
       "whatsapp": "WhatsApp"
     }
@@ -705,7 +705,7 @@
       },
       "deliveryDays": {
         "label": "Dni dostaw",
-        "none": "Brak do podania"
+        "none": "Brak do podania."
       },
       "eyebrow": "Dostawa w skrócie",
       "headingGuide": "Co możemy dziś powiedzieć o dostawie w tym kraju",
@@ -723,7 +723,7 @@
       },
       "soonest": {
         "label": "Najbliższy termin",
-        "none": "Brak terminu"
+        "none": "Brak terminu."
       },
       "sunday": {
         "always": "W każdą niedzielę; dopłata jest podana przy dacie, zanim ją wybierzesz",
@@ -1945,7 +1945,7 @@
       "heading": "Do każdego z nich dołączamy bilecik, bez dopłaty."
     },
     "category": {
-      "lede": "{count, plural, one {Jeden bukiet, który nasz florysta układa w mieście odbiorcy rano w dniu dostawy.} few {# bukiety, które nasz florysta układa w mieście odbiorcy rano w dniu dostawy.} many {# bukietów, które nasz florysta układa w mieście odbiorcy rano w dniu dostawy.} other {# bukietu, które nasz florysta układa w mieście odbiorcy rano w dniu dostawy.}} Każdy w jednej cenie — z VAT-em i dostawą już w środku.",
+      "lede": "{count, plural, one {Jeden bukiet, który nasz florysta układa w mieście odbiorcy rano w dniu dostawy.} few {# bukiety, które nasz florysta układa w mieście odbiorcy rano w dniu dostawy.} many {# bukietów, które nasz florysta układa w mieście odbiorcy rano w dniu dostawy.} other {# bukietu, które nasz florysta układa w mieście odbiorcy rano w dniu dostawy.}} Każdy w jednej cenie, z VAT-em i dostawą już w środku.",
       "seoDescription": "{entity}, które nasz florysta może zrobić w {country}, każdy z jedną ceną obejmującą VAT i dostawę. Na razie nie można niczego zamówić.",
       "seoTitle": "{entity} z dostawą do kraju: {country}. Jedna pełna cena",
       "siblingsHeading": "{country}: zobacz też"
@@ -2039,7 +2039,7 @@
     },
     "toolbar": {
       "count": "{count, plural, one {# bukiet} few {# bukiety} many {# bukietów} other {# bukietu}}",
-      "disclosure": "Kolejność wybraliśmy sami. To nie jest ranking według sprzedaży, popularności ani opłat i nie zmienia się w zależności od tego, kim jesteś.",
+      "disclosure": "Kolejność wybraliśmy sami. To nie jest ranking według sprzedaży, popularności ani tego, kto nam zapłacił, i nie zmienia się w zależności od tego, kim jesteś.",
       "howWeSort": "Jak sortujemy",
       "sortLabel": "Sortuj według",
       "submit": "Sortuj",

@@ -13718,5 +13718,280 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "c83f54a537da8d8602b079b9623e556d6d2cba6f4d170c36501a38445e09a941"
+  },
+  "admin.nav.coverage": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "523487a5de21adb5301bbf09807653a537991aded9884ef99c115d906c5b8a1d"
+  },
+  "admin.coverage.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "523487a5de21adb5301bbf09807653a537991aded9884ef99c115d906c5b8a1d"
+  },
+  "admin.coverage.intro": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "73e51887329dcc319ef5c7b33dc6de0772467fb0de24fabf16d445d042b05f23"
+  },
+  "admin.coverage.show.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0df6f1cad36c49da768a6efdcc2c4be102f5729f7381cb53e4ff8061d17eaeb6"
+  },
+  "admin.coverage.show.all": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5535f4894e2ba7239d4587eb1108f4785c314e9b41adb7f70a1e47fcda8eb9df"
+  },
+  "admin.coverage.show.core": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "342187d847e7a69e84f355c95f4e9bcf8594242444690c80a77cfea7bafb1b24"
+  },
+  "admin.coverage.show.coreMissingOne": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f272105f8e3189cfb8b9b0e90eaab1bb20d6eb4b5338d83f31b45bd1c1671ca7"
+  },
+  "admin.coverage.show.thinCountries": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "749c319c536b9f4fbf8907cfabd6b4e0ddd59496d87a3b5cbc0d5d67a2937a52"
+  },
+  "admin.coverage.caption": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "482562b1260c376102bc47585ffd063f36289d850362a7ba7be307e480fae527"
+  },
+  "admin.coverage.column.product": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fb9ef894175c327470f768d95ca7bee65e19853a0eaace3805f8a7b8a12270da"
+  },
+  "admin.coverage.column.core": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "70ea1983c983deacc1b61805aea3d43648afd932f346fb2e5d9b15facd4035c2"
+  },
+  "admin.coverage.column.country": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7ae5b5e078bc06f95a4abc0db0e3c36aeb2dd6a31da8884666ee3f55999329cc"
+  },
+  "admin.coverage.column.without": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4e134813796ef4b60e6f21d07c23b90b65df05b8a0275f668b17b2a7c79ebc99"
+  },
+  "admin.coverage.core": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "021938c47ec738a1149ca0dc153c313ec4386ff6fd3c5bb24eaa2a3b06b18737"
+  },
+  "admin.coverage.notCore": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9390298f3fb0c5b160498935d79cb139aef28e1c47358b4bbba61862b9c26e59"
+  },
+  "admin.coverage.shownBeforeChoice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ba064156822ad7efa346cd52aa288ddd34fe99e6b95a719e59d96dba880c8ed7"
+  },
+  "admin.coverage.hiddenBeforeChoice": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ce7c23b733b623f8001cd338fa99bf0363caf9fd7f0fe726febb649bc483da48"
+  },
+  "admin.coverage.warning.hidden": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ce7c23b733b623f8001cd338fa99bf0363caf9fd7f0fe726febb649bc483da48"
+  },
+  "admin.coverage.warning.underMin": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7a00587b444c6c495f13b363fe886b7bd4a0fb3996622f91abeefe8cbb03e12f"
+  },
+  "admin.coverage.without": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7adaa2e1251a9bbe1bb2cd3f2c431391c9800463e5c35572dcdd7c71bbc71ee5"
+  },
+  "admin.coverage.waitlist": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8cf9a0a6aa496115b05e7b3919c49007cd668ce3372c15095b5b24dbd6f74352"
+  },
+  "admin.coverage.waitlistElsewhere": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "37693ce59babe0340d33cd3a325f640cc9a3ecd906d86a21546710b505d50026"
+  },
+  "admin.coverage.waitlistCountry": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "98845d98a0da8ba374cc0ec6250f0f9f56eaa92ed767545e68d174233aba0e4a"
+  },
+  "admin.coverage.empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d73e6cfe083d7940cb097c861073f19ddf82f244ae797c8fc4f39178e0157c6f"
+  },
+  "admin.countries.coreRange.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "31feb03cad94a8c4e48e8bdac8787c43556cd92422cb5b364095582d9b53e4ef"
+  },
+  "admin.countries.coreRange.verdict.pass": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d9720c0030b1d3942edbed6468c8949cfaf24ca87cc5bc797748f51f1348f66e"
+  },
+  "admin.countries.coreRange.verdict.warn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6bf2bed8c921b51a83d3879ecf4796c41fc864b63ab652726eb6902d080ef146"
+  },
+  "admin.countries.coreRange.verdict.fail": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c5d507708563fdfb4e693545580e3e01173a5974e13b48febc3f9e3cae03ea48"
+  },
+  "admin.countries.coreRange.item": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6e9a17d268eb0529c2926469dcd58193be7659d5f018b704d0d4f66035cbbecb"
+  },
+  "admin.countries.coreRange.none": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "bd51f394b4294e42fe04acfd89e3e75adb1b9069024c9d97af75092dab42a90a"
+  },
+  "admin.countries.coreRange.fail": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "601a37b80455baa7f946f985be4dd48893911ac529cc1a33af4e4a5156cd07e5"
+  },
+  "admin.countries.coreRange.warn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3c5cbce2d41f1b2b1461c80076cb853e00a39f54fbd9f2a4cfee30a8bbac441c"
+  },
+  "admin.countries.coreRange.pass": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "905f9049992fece27eb1bfd94aedaf645545cb6773c9ce267c4b0ebdce7657cc"
+  },
+  "admin.countries.coreRange.override": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e32d02d950f6dd2980044cc07d3b5abf4da9becd1ea2dad1e6907f76c01cabdb"
+  },
+  "admin.countries.order.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f02213481d529f6add462a100227dce370cbe23112272b9656d5d0ca23051320"
+  },
+  "admin.countries.order.value": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6ea8e276b75e2f57d1dc4c2b382dc8e6283371ea0ea69279d73a2d8581b85b83"
+  },
+  "admin.countries.order.field": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4473b1a9b7c9b3ca7cb12fcbc647ec56adcdafa25f83af53b2a30a362ec4e786"
+  },
+  "admin.countries.order.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5a9cb7f8a37e0dd1e5b7af85243056739a003bdae6b23472b16502dc58809f81"
+  },
+  "admin.countries.order.save": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "16544230ad1a7e0b7acfe5d0619736b70394a5b7737b4d59b5598ca04ba04950"
+  },
+  "admin.countries.order.saved": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "779c10e89596ab934c2414c3c1e3d69e8d6da61ee6247a01084241c8935b456e"
+  },
+  "admin.countries.order.refused.invalid": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0e36d33abdf9d14ec18e9888d9b05a10be3e86dec0d1b88dc218fadc2de13c31"
+  },
+  "admin.countries.order.refused.notFound": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "63fa68d85533092f93c530be7fbefecb24a99391c441d1e69ea9bdd96efb9a77"
+  },
+  "admin.countries.order.refused.forbidden": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0b19c319d2c12d9de69bdd0e55feaab3ca79fef0b68ad5f9a69a2db144f6650c"
+  },
+  "admin.catalogue.core.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "335ed7538d9b751c59b79e772374c7ca4d18322b2e02fb8102549326cce09728"
+  },
+  "admin.catalogue.core.rank": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3c409126ef1c83fe9a7de689bded36a7a205c1daa94515d8aa5df5ddabac747a"
+  },
+  "admin.catalogue.core.notCore": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "416859552162f479c70552f6f7fa8ab9a8e12984d9cbe32dcc804aad3f291cb5"
+  },
+  "admin.catalogue.core.field": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b16cbe7ec3d0fa9f60d197f8b724518d96ea2e93da16a6cf9ead42cb9b9e00d9"
+  },
+  "admin.catalogue.core.hint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8951e66da4326f660855566d5b3059c05bfc75188f1f5212ac995cbb78655e41"
+  },
+  "admin.catalogue.core.save": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0993d09fc62dade073739c5dec763d2775434b31500e89faefc152603067a060"
+  },
+  "admin.catalogue.core.saved": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "10d6293bf3533ad64757be9f0215a84cf939bb1487fd8af115fd534b9ac21153"
+  },
+  "admin.catalogue.core.refused.invalid": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f4cf0e0c08f041e0ad9b073114b49f3caf9be6b50620f5bc4641fea6a5d6322f"
+  },
+  "admin.catalogue.core.refused.notFound": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f7244b7ec4175afd9840dde2a74c7cb4877d5838d29a9e6a4f66749058c8ff4c"
+  },
+  "admin.catalogue.core.refused.rankTaken": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6f41d953bfc0f9c0931f09fe7bab580f7bfa310aeaf293bdac6b6a9417a85cc3"
+  },
+  "admin.catalogue.core.refused.size": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b25c292a758da655eb3145205d66570f941c00d5e2c8518b1a90ab6556a56c8f"
+  },
+  "admin.catalogue.core.refused.forbidden": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8d09557d3ff45b448f32873dec67167789c6a090865155c0ed28e7fd43fb8c51"
   }
 }

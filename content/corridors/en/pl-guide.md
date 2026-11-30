@@ -50,8 +50,8 @@ source: human
 reviewed: true
 reviewedBy: "Ahmed (founder)"
 reviewedAt: 2026-10-15
-version: 3
-updatedAt: "2026-10-14"
+version: 4
+updatedAt: "2026-12-01"
 ---
 
 ## Why we started here
@@ -88,15 +88,15 @@ frequent and sincere beats large and occasional.
 Four dates shape the year. On 8 March, Dzień Kobiet, men give flowers to the women
 around them; a single tulip is a complete gift that day, and the shops know it. On
 26 May, Dzień Matki, everyone gives flowers to their mother, and the date does not
-move — a fixed day, unlike the wandering Sundays used in Britain and the United
+move: a fixed day, unlike the wandering Sundays used in Britain and the United
 States. On 1 November, Wszystkich Świętych, the country travels to its cemeteries;
 it is the heaviest flower day of the year and the one when a shop will politely tell
 you it has nothing left. And on 24 December, Wigilia, the Christmas Eve supper, homes
 are dressed with poinsettias and the last of the season's greenery.
 
 Around those sit the public holidays, which close shops and slow everything down:
-1 and 6 January, Easter Sunday and Easter Monday — 5 and 6 April in 2026, 28 and 29
-March in 2027 — 1 and 3 May, Pentecost and Corpus Christi, 15 August, 1 and 11
+1 and 6 January, Easter Sunday and Easter Monday (5 and 6 April in 2026, 28 and 29
+March in 2027), 1 and 3 May, Pentecost and Corpus Christi, 15 August, 1 and 11
 November, and 25 and 26 December. If the day you have in mind is one of those, plan
 around it rather than through it.
 
@@ -108,7 +108,7 @@ name, you can find the day; if you know the day, you know what to send.
 
 ## What a Polish florist is good at
 
-The shops we like there — a kwiaciarnia is a florist's shop — build loose, soft,
+The shops we like there (a kwiaciarnia is a florist's shop) build loose, soft,
 hand-tied bunches, wrapped in paper and tied with ribbon, rather than the packed
 foam arrangements common elsewhere. Seasonal work is genuinely seasonal: tulips
 carry the spring, peonies own late May and June, and dahlias and asters take over
