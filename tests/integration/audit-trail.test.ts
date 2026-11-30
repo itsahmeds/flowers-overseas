@@ -408,6 +408,10 @@ describe.skipIf(server.url === undefined)(
           // Spec 021's `0043_risk_021` (TASK-493): the blocklist and the review queue.
           "risk_blocklist",
           "risk_review",
+          // Spec 024's `0053_calendar_capacity` (TASK-496): the country calendar and florist
+          // capacity; their audit rows are asserted by `calendar-capacity-commands.test.ts`.
+          "country_calendar_day",
+          "partner_capacity_day",
           ...CATALOGUE_CMS_AUDITED_TABLES,
         ].sort(),
       );
