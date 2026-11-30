@@ -385,6 +385,10 @@
         "reason": "icu-only"
       },
       {
+        "key": "planCancel.optional",
+        "reason": "same-word"
+      },
+      {
         "key": "product.eyebrowPhone",
         "reason": "icu-only"
       },

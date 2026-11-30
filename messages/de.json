@@ -1139,18 +1139,18 @@
     },
     "plan": {
       "cancelled": {
-        "body": "You cancelled your monthly flowers. We have refunded {amount}.",
-        "dates": "Cancelled: {dates}",
-        "heading": "Monthly flowers cancelled",
-        "subject": "Your monthly flowers are cancelled ({reference})"
+        "body": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
+        "dates": "Gekündigt: {dates}",
+        "heading": "Monatliche Blumen gekündigt",
+        "subject": "Ihre monatlichen Blumen sind gekündigt ({reference})"
       },
-      "deliveryLine": "Delivery {k} of {n} of your monthly flowers.",
+      "deliveryLine": "Lieferung {k} von {n} Ihrer monatlichen Blumen.",
       "link": {
-        "body": "Here is the link to see plan {reference} and every delivery, as you asked.",
-        "heading": "Your monthly flowers link",
-        "subject": "Your link for monthly flowers {reference}"
+        "body": "Wie gewünscht, hier ist der Link zu Ihrem Abo {reference} und jeder Lieferung.",
+        "heading": "Ihr Link zu den monatlichen Blumen",
+        "subject": "Ihr Link zu den monatlichen Blumen {reference}"
       },
-      "seePlan": "See your plan"
+      "seePlan": "Ihr Abo ansehen"
     }
   },
   "errors": {
@@ -2241,63 +2241,63 @@
     }
   },
   "plan": {
-    "breadcrumb": "Monthly flowers",
-    "continue": "Continue, {amount}",
-    "eyebrow": "Monthly flowers · for {country}",
+    "breadcrumb": "Monatliche Blumen",
+    "continue": "Weiter, {amount}",
+    "eyebrow": "Monatliche Blumen · für {country}",
     "firstDate": {
-      "legend": "When should the first bouquet arrive?",
-      "standardOnly": "Plans start on a standard delivery day.",
-      "tooSoon": "Plans start at least 2 days from today."
+      "legend": "Wann soll der erste Strauß ankommen?",
+      "standardOnly": "Ein Abo beginnt an einem regulären Liefertag.",
+      "tooSoon": "Ein Abo beginnt frühestens in 2 Tagen."
     },
-    "h1": "Monthly flowers to {country}",
-    "lead": "A fresh seasonal bouquet every month for someone you love. You pay once, and we deliver on the same day each month.",
+    "h1": "Monatliche Blumen nach {country}",
+    "lead": "Jeden Monat ein frischer Strauß der Saison für einen lieben Menschen. Sie zahlen einmal, und wir liefern jeden Monat am selben Tag.",
     "length": {
-      "legend": "How many months?",
-      "option": "{n, plural, one {# delivery} other {# deliveries}}"
+      "legend": "Wie viele Monate?",
+      "option": "{n, plural, one {# Lieferung} other {# Lieferungen}}"
     },
-    "openSoon": "Monthly flowers to {country} open soon",
+    "openSoon": "Monatliche Blumen nach {country} gibt es bald",
     "price": {
-      "included": "VAT and delivery included. Paid once. No automatic renewal.",
-      "line": "{total} for {n, plural, one {# delivery} other {# deliveries}} ({perDelivery} each)."
+      "included": "Inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
+      "line": "{total} für {n, plural, one {# Lieferung} other {# Lieferungen}} ({perDelivery} pro Lieferung)."
     },
     "schedule": {
-      "heading": "Your {n} delivery dates"
+      "heading": "Ihre {n} Liefertermine"
     },
-    "seoTitle": "Monthly flowers to {country}, paid once | Flowers Overseas"
+    "seoTitle": "Monatliche Blumen nach {country}, einmal bezahlt | Flowers Overseas"
   },
   "planCancel": {
     "button": "jetzt kündigen",
-    "email": "Email",
-    "honeypot": "Leave this empty",
-    "intro": "Enter the plan reference and the email you used to buy it. You do not need to sign in, and you see the same answer whatever you enter.",
-    "limited": "Too many tries at once. Call or message us and we will help:",
+    "email": "E-Mail",
+    "honeypot": "Dieses Feld leer lassen",
+    "intro": "Geben Sie die Abo-Nummer und die E-Mail-Adresse ein, mit der Sie gekauft haben. Sie müssen sich nicht anmelden, und Sie sehen immer dieselbe Antwort, egal was Sie eingeben.",
+    "limited": "Zu viele Versuche auf einmal. Rufen Sie uns an oder schreiben Sie uns, wir helfen Ihnen:",
     "optional": "optional",
-    "reason": "Why are you cancelling?",
-    "receipt": "We received your cancellation on {date} at {time} (UTC). If the details match a plan, you will get an email confirming it.",
-    "reference": "Plan reference",
-    "referenceHint": "It starts with FP, for example FP-4A7C-2B9D. It is in your confirmation email.",
-    "title": "Cancel monthly flowers"
+    "reason": "Warum kündigen Sie?",
+    "receipt": "Wir haben Ihre Kündigung am {date} um {time} (UTC) erhalten. Wenn die Angaben zu einem Abo passen, bestätigen wir sie per E-Mail.",
+    "reference": "Abo-Nummer",
+    "referenceHint": "Sie beginnt mit FP, zum Beispiel FP-4A7C-2B9D, und steht in Ihrer Bestätigungs-E-Mail.",
+    "title": "Monatliche Blumen kündigen"
   },
   "planStatus": {
-    "cancelIntro": "Cancelling stops every delivery we have not started preparing, and refunds it in full.",
-    "completed": "Completed",
-    "deliveries": "Your deliveries",
-    "done": "You cancelled your monthly flowers. We have refunded {amount}.",
-    "eyebrow": "Plan {reference}",
-    "metaTitle": "Your monthly flowers",
-    "movedFrom": "moved from {date}",
-    "paid": "Paid {amount} on {date}",
-    "refunded": "Refunded {amount} on {date}",
+    "cancelIntro": "Mit der Kündigung enden alle Lieferungen, die wir noch nicht vorbereiten, und wir erstatten sie vollständig.",
+    "completed": "Abgeschlossen",
+    "deliveries": "Ihre Lieferungen",
+    "done": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
+    "eyebrow": "Abo {reference}",
+    "metaTitle": "Ihre monatlichen Blumen",
+    "movedFrom": "verschoben vom {date}",
+    "paid": "{amount} bezahlt am {date}",
+    "refunded": "{amount} erstattet am {date}",
     "review": {
-      "keep": "Keep my monthly flowers",
-      "nothing": "Every remaining delivery is already being prepared, so there is nothing left to cancel.",
-      "refund": "Refund: {amount}",
-      "stillArriving": "Still arriving",
-      "stops": "These deliveries stop and are refunded"
+      "keep": "Monatliche Blumen behalten",
+      "nothing": "Alle übrigen Lieferungen werden schon vorbereitet, es gibt also nichts mehr zu kündigen.",
+      "refund": "Erstattung: {amount}",
+      "stillArriving": "Kommt noch an",
+      "stops": "Diese Lieferungen enden und werden erstattet"
     },
-    "scheduled": "Scheduled",
-    "summary": "{size} · {n, plural, one {# delivery} other {# deliveries}}",
-    "summaryCity": "{size} · {n, plural, one {# delivery} other {# deliveries}} · {city}",
-    "track": "Track this delivery"
+    "scheduled": "Geplant",
+    "summary": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
+    "summaryCity": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}} · {city}",
+    "track": "Diese Lieferung verfolgen"
   }
 }
