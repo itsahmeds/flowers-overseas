@@ -5,9 +5,10 @@
  * Membership is `blogPageVerdict()`'s, the same call the page's `<head>` makes, so nothing
  * `noindex` can appear; the alternates are the same `alternatesFor()` cluster the head prints;
  * `<lastmod>` is the day the served revision was published (the index: the newest of its posts),
- * never "now". The pages arrive as data from the blog (the route reads them), so this module
- * keeps reading no blog source of its own.
+ * never "now". The pages are the blog's own answer (`editorialPages()`, database AND manifest),
+ * imported lazily for `products.ts`'s reason: `modules/content` imports this module's barrel.
  */
+import { routableLocaleCodes } from "../../i18n/index.ts";
 import { absoluteUrl } from "../canonical.ts";
 import type { DeploymentDescriptor } from "../environment.ts";
 import { blogAlternates, blogPageVerdict } from "../blog-head.ts";
@@ -29,7 +30,8 @@ function lastmodDay(instant: string): string {
   return new Date(instant).toISOString().slice(0, 10);
 }
 
-export function editorialSitemapEntries(
+/** The `editorial.xml` rows of `pages`, each kept only where its own verdict is indexable. */
+export function editorialEntriesOf(
   locale: string,
   pages: readonly EditorialSitemapPage[],
   deployment: DeploymentDescriptor,
@@ -48,4 +50,14 @@ export function editorialSitemapEntries(
     });
   }
   return entries;
+}
+
+/** Every `editorial.xml` row of this locale: the blog's pages that exist now. */
+export async function editorialSitemapEntries(
+  locale: string,
+  deployment: DeploymentDescriptor,
+): Promise<readonly SitemapEntry[]> {
+  const { editorialPages } = await import("../../content/index.ts");
+  const pages = await editorialPages(locale, routableLocaleCodes());
+  return editorialEntriesOf(locale, pages, deployment);
 }

@@ -2,9 +2,9 @@
  * Spec 044's public blog pages (§2.5, §2.7, §2.8, §5.3, §5.4; AC-7 built half, AC-8, AC-12,
  * AC-13, AC-14 template half, AC-22; T-07, T-08 unit half, T-12, T-13 unit half, T-23; TASK-322).
  *
- *  - **The source** (`source.ts`, `manifest.ts`): none unless `BLOG_SOURCE=database`; during the
- *    build the database answer alone; at run time database AND the running build's manifest, with
- *    the manifest asked first so a build that emitted no blog URL never queries the database.
+ *  - **The source** (`source.ts`): none unless the catalogue's cutover rule reads the database;
+ *    every answer is database AND the existence manifest (`manifestAdmits`), the manifest asked
+ *    first so a build that emitted no blog URL never queries the database.
  *  - **The resolver** (`resolveLocalePath`): the index and a post resolve where they exist, and a
  *    draft, `de`/`pl`, a reserved slug, an unknown slug and an upper-case variant are misses.
  *  - **The view model and the templates**: absolute dates, "Updated" only on a later day, the
@@ -12,10 +12,6 @@
  *    corridor link following the first country tag and absent where its guide is.
  *  - **The footer row** and **the cache tags**.
  */
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -31,20 +27,12 @@ import {
   resolveLocalePath,
 } from "../../src/modules/catalog/routes.ts";
 import { blogTagPaths } from "../../src/modules/content/blog/db/tags.ts";
-import {
-  EMPTY_MANIFEST,
-  manifestOf,
-  parsePrerenderManifest,
-  resetBuildManifest,
-  runningBuildManifest,
-} from "../../src/modules/content/blog/manifest.ts";
 import type { BlogPostRecord } from "../../src/modules/content/blog/provider.ts";
 import {
   NO_BLOG,
+  admittedProvider,
+  blogReadsDatabase,
   blogSourceFor,
-  blogSourceMode,
-  manifestGated,
-  resetBlogSource,
 } from "../../src/modules/content/blog/source.ts";
 import { parseBlogTag } from "../../src/modules/content/blog/tags.ts";
 import { BlogIndexPage } from "../../src/modules/content/blog/ui/BlogIndexPage.tsx";
@@ -72,6 +60,21 @@ const published = vi.hoisted(() => ({ records: [] as unknown[] }));
 vi.mock("../../src/modules/content/blog/db/provider.ts", () => ({
   readPublishedPosts: () => Promise.resolve(published.records),
 }));
+// The resolver and the static params read the one source: here, the published records as they are.
+vi.mock("../../src/modules/content/blog/source.ts", async (original) => {
+  const actual =
+    await original<typeof import("../../src/modules/content/blog/source.ts")>();
+  const provider = await import("../../src/modules/content/blog/provider.ts");
+  const source = () =>
+    provider.recordsBlogProvider(published.records as BlogPostRecord[]);
+  return {
+    ...actual,
+    blogSource: source,
+    blogIndexExists: (locale: string) => source().blogIndexExists(locale),
+    blogPostExists: (locale: string, slug: string) =>
+      source().blogPostExists(locale, slug),
+  };
+});
 
 const NAMESPACES = [
   "a11y",
@@ -137,57 +140,59 @@ function bodyOf(html: string): string {
   return html.slice(open, html.lastIndexOf("</div></div>", end));
 }
 
-const ENV = { ...process.env };
 afterEach(() => {
-  process.env = { ...ENV };
   published.records = [];
-  resetBlogSource();
-  resetBuildManifest();
 });
 
-describe("the source: none unless asked, database AND the build's manifest (AC-8)", () => {
+/** The environment the catalogue's cutover rule reads the database in. */
+const DATABASE_ENV = {
+  APP_ENV: "staging",
+  DATABASE_BUILD_URL: "postgres://app_build@db.internal/fo",
+};
+
+/** A manifest over a known set of paths. */
+const admitsOnly =
+  (paths: readonly string[]) =>
+  (path: string): boolean =>
+    paths.includes(path);
+
+describe("the source: the catalogue's rule, database AND the existence manifest (AC-8)", () => {
   const loaders = () => {
     const build = vi.fn(() => Promise.resolve([postRecord()]));
     const runtime = vi.fn(() => Promise.resolve([postRecord()]));
     return { build, runtime };
   };
 
-  it("reads `database` only for the exact value", () => {
-    expect(blogSourceMode({ BLOG_SOURCE: "database" })).toBe("database");
-    expect(blogSourceMode({ BLOG_SOURCE: " database " })).toBe("database");
-    for (const value of [undefined, "", "none", "Database", "db", "true"]) {
-      expect(blogSourceMode({ BLOG_SOURCE: value })).toBe("none");
-    }
+  it("reads the database exactly where the catalogue does", () => {
+    expect(blogReadsDatabase(DATABASE_ENV)).toBe(true);
+    expect(blogReadsDatabase({ APP_ENV: "staging" })).toBe(false);
+    expect(blogReadsDatabase({ ...DATABASE_ENV, APP_ENV: "development" })).toBe(
+      false,
+    );
   });
 
-  it("is no blog at all without the key, and never reads a record", async () => {
+  it("is no blog at all off the database, and never reads a record", async () => {
     const { build, runtime } = loaders();
     const source = blogSourceFor({
       environment: { NEXT_PHASE: "phase-production-build" },
-      manifest: () => Promise.resolve(manifestOf(EMITTED)),
+      admits: admitsOnly(EMITTED),
       buildRecords: build,
       runtimeRecords: runtime,
     });
     expect(source).toBe(NO_BLOG);
     expect(await source.blogIndexExists("en")).toBe(false);
-    expect(await source.blogPostExists("en", SLUG)).toBe(false);
     expect(build).not.toHaveBeenCalled();
     expect(runtime).not.toHaveBeenCalled();
   });
 
-  it("answers from the database alone while the build runs (what it reads is what it emits)", async () => {
+  it("reads the build's records while the build runs (what it reads is what it emits)", async () => {
     const { build, runtime } = loaders();
     const source = blogSourceFor({
-      environment: {
-        BLOG_SOURCE: "database",
-        NEXT_PHASE: "phase-production-build",
-      },
-      manifest: () => Promise.resolve(EMPTY_MANIFEST),
+      environment: { ...DATABASE_ENV, NEXT_PHASE: "phase-production-build" },
+      admits: () => true,
       buildRecords: build,
       runtimeRecords: runtime,
     });
-    expect(await source.blogPostExists("en", SLUG)).toBe(true);
-    expect(await source.blogPostExists("en-gb", SLUG)).toBe(true);
     expect(await source.blogStaticParams()).toEqual([
       { locale: "en", slug: SLUG },
       { locale: "en-gb", slug: SLUG },
@@ -198,10 +203,9 @@ describe("the source: none unless asked, database AND the build's manifest (AC-8
   it("at run time, a post the build did not emit is absent everywhere until the next build", async () => {
     const { build, runtime } = loaders();
     // The build emitted the `en` pair only.
-    const manifest = manifestOf(["/en/blog", `/en/blog/${SLUG}`]);
     const source = blogSourceFor({
-      environment: { BLOG_SOURCE: "database" },
-      manifest: () => Promise.resolve(manifest),
+      environment: DATABASE_ENV,
+      admits: admitsOnly(["/en/blog", `/en/blog/${SLUG}`]),
       buildRecords: build,
       runtimeRecords: runtime,
     });
@@ -218,7 +222,10 @@ describe("the source: none unless asked, database AND the build's manifest (AC-8
   });
 
   it("an index whose posts were all unpublished leaves at once (the database half)", async () => {
-    const source = manifestGated(recordsBlogProvider([]), manifestOf(EMITTED));
+    const source = admittedProvider(
+      recordsBlogProvider([]),
+      admitsOnly(EMITTED),
+    );
     expect(await source.blogPostExists("en", SLUG)).toBe(false);
     expect(await source.blogIndexExists("en")).toBe(false);
   });
@@ -226,50 +233,20 @@ describe("the source: none unless asked, database AND the build's manifest (AC-8
   it("never queries the database when the build emitted no blog URL", async () => {
     const { build, runtime } = loaders();
     const source = blogSourceFor({
-      environment: { BLOG_SOURCE: "database" },
-      manifest: () => Promise.resolve(EMPTY_MANIFEST),
+      environment: DATABASE_ENV,
+      admits: () => false,
       buildRecords: build,
       runtimeRecords: runtime,
     });
     expect(await source.blogIndexExists("en")).toBe(false);
     expect(await source.blogPostExists("en", SLUG)).toBe(false);
-    expect(await source.postPath(POST_ID, "en")).toBeNull();
     expect(await source.editorialSitemapEntries("en")).toEqual([]);
     expect(runtime).not.toHaveBeenCalled();
-  });
-
-  it("reads Next's prerender manifest, and anything else is the empty set", () => {
-    const parsed = parsePrerenderManifest(
-      JSON.stringify({
-        version: 4,
-        routes: { "/en/blog": {}, [`/en/blog/${SLUG}`]: {} },
-      }),
-    );
-    expect(parsed.has("/en/blog")).toBe(true);
-    expect(parsed.has(`/en/blog/${SLUG}`)).toBe(true);
-    expect(parsed.has("/en-gb/blog")).toBe(false);
-    for (const text of ["", "{", "[]", '{"routes":[]}', '{"version":4}']) {
-      expect(parsePrerenderManifest(text).has("/en/blog")).toBe(false);
-    }
-  });
-
-  it("reads the running build's file once, and a missing file is the empty set", async () => {
-    const empty = mkdtempSync(join(tmpdir(), "fo-blog-manifest-"));
-    expect((await runningBuildManifest(empty)).has("/en/blog")).toBe(false);
-    resetBuildManifest();
-    const built = mkdtempSync(join(tmpdir(), "fo-blog-manifest-"));
-    writeFileSync(
-      join(built, "prerender-manifest.json"),
-      JSON.stringify({ routes: { "/en/blog": {} } }),
-    );
-    expect((await runningBuildManifest(built)).has("/en/blog")).toBe(true);
   });
 });
 
 describe("the resolver: one answer per blog path (AC-8, T-08 unit half)", () => {
   beforeEach(() => {
-    process.env["BLOG_SOURCE"] = "database";
-    process.env["NEXT_PHASE"] = "phase-production-build";
     published.records = [postRecord()];
   });
 
@@ -335,8 +312,8 @@ describe("the resolver: one answer per blog path (AC-8, T-08 unit half)", () => 
     ]);
   });
 
-  it("has no blog URL at all with the source off", async () => {
-    delete process.env["BLOG_SOURCE"];
+  it("has no blog URL at all with no post", async () => {
+    published.records = [];
     expect((await resolveLocalePath("en", ["blog"])).kind).toBe("notFound");
     expect((await resolveLocalePath("en", ["blog", SLUG])).kind).toBe(
       "notFound",

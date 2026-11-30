@@ -268,6 +268,9 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       "privacy",
       "cookies",
       "withdrawal-and-refunds",
+      // Spec 022a §5.3 "Footer" (TASK-373): drawn only while the page exists (data).
+      "reviews",
+      "review-policy",
     ]);
   });
 

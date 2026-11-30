@@ -78,7 +78,6 @@ export {
   SITEMAP_INDEX_PATH,
   SITEMAP_LOCALE_INDEX,
   type SitemapChild,
-  type SitemapSources,
   type SitemapParams,
   SitemapParamsSchema,
   isSitemapChild,
@@ -132,7 +131,7 @@ export { productSitemapEntries } from "./sitemap/products.ts";
 // route reads from the blog and hands in.
 export {
   type EditorialSitemapPage,
-  editorialSitemapEntries,
+  editorialEntriesOf,
 } from "./sitemap/editorial.ts";
 export {
   type BlogHeadInput,

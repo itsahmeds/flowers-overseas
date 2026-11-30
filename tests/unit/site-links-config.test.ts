@@ -224,6 +224,9 @@ describe("src/config/site-links.ts", () => {
       "privacy",
       "cookies",
       "withdrawal-and-refunds",
+      // Spec 022a §5.3 "Footer" (TASK-373): published; drawn only while the page exists (data).
+      "reviews",
+      "review-policy",
       "corridor-pl",
       "corridor-de",
       "corridor-fr",
@@ -572,8 +575,6 @@ describe("src/config/site-links.ts", () => {
       // The product link is drawn on no chrome canvas: its label is the product's own name, which
       // the listing cards print (spec 009 AC-20), not a phrase the homepage artboard could carry.
       if (link.id === "product") continue;
-      // The Blog row is drawn on spec 044's blog artboards (TASK-322), which the 2026-09 homepage
-      // canvas predates; its label is Appendix A's "Blog", checked against those artboards.
       const label = messageAt(link.labelKey) as string;
       // Spec 018's "Track an order" (TASK-339) postdates the 2026-09 homepage canvas: the footer
       // that carries it is drawn on the tracking boards.
@@ -587,6 +588,8 @@ describe("src/config/site-links.ts", () => {
         expect(chromeCanvas, link.id).toContain(`>${label}<`);
         continue;
       }
+      // The Blog row (TASK-322) is drawn on spec 044's blog artboards, which postdate the
+      // homepage canvas; its label is Appendix A's "Blog".
       if (link.id === "blog") {
         expect(label).toBe("Blog");
         continue;

@@ -262,6 +262,18 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-428 and TASK-430 (spec 004 §14 round 2 P6 and A-orchestrator-2026-11-01a): the support
     // line and the nine body texts rewritten without their dash, sorted in below, until
     // record-approval-428.py.
+    // TASK-322, spec 044 Appendix A: the blog's public strings, approved by the founder
+    // ("blog ok", 2026-10-21) and shipped `reviewed: false` until the founder's own
+    // record-approval-322 run attests the exact values.
+    "blog.index.h1",
+    "blog.index.intro",
+    "blog.index.seoDescription",
+    "blog.index.seoTitle",
+    "blog.post.byline",
+    "blog.post.nextCorridor",
+    "blog.post.published",
+    "blog.post.updated",
+    "breadcrumb.blog",
     // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
     // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
     // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.
@@ -356,18 +368,6 @@ describe("the shipped catalogues and manifests", () => {
     // record-approval-119 run, 2026-10-05.
     // Copy batch 4 (28 keys) left this queue on the founder's record-approval-batch4.py run, 2026-10-18.
     // Copy batch 5 (79 keys) left this queue on the founder's record-approval-batch5.py run, 2026-10-19.
-    // TASK-322, spec 044 Appendix A: the blog's public strings, approved by the founder
-    // ("blog ok", 2026-10-21) and shipped `reviewed: false` until the founder's own
-    // record-approval-322 run attests the exact values.
-    "blog.index.h1",
-    "blog.index.intro",
-    "blog.index.seoDescription",
-    "blog.index.seoTitle",
-    "blog.post.byline",
-    "blog.post.nextCorridor",
-    "blog.post.published",
-    "blog.post.updated",
-    "breadcrumb.blog",
     // TASK-183, spec 041's legal set: the controller sentence and the privacy link (Appendix A.1,
     // batch 1) ship `reviewed: false` until the founder's own record-approval run.
     // Spec 010's lawyer-gated cancellation sentence, which B1 prints (TASK-333).

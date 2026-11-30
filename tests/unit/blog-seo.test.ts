@@ -10,9 +10,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { recordsBlogProvider } from "../../src/modules/content/blog/provider.ts";
+import type { BlogPostRecord } from "../../src/modules/content/blog/provider.ts";
 import {
   type BlogPostPageView,
-  editorialPages,
   postPageView,
 } from "../../src/modules/content/blog/view.ts";
 import {
@@ -34,6 +34,19 @@ import {
   fakeTargets,
   postRecord,
 } from "../fixtures/blog-pages.ts";
+
+// The sitemap child reads `blogSource()`: here, these published records.
+const blog = vi.hoisted(() => ({ records: [] as unknown[] }));
+vi.mock("../../src/modules/content/blog/source.ts", async (original) => {
+  const actual =
+    await original<typeof import("../../src/modules/content/blog/source.ts")>();
+  const provider = await import("../../src/modules/content/blog/provider.ts");
+  return {
+    ...actual,
+    blogSource: () =>
+      provider.recordsBlogProvider(blog.records as BlogPostRecord[]),
+  };
+});
 
 const gate = vi.hoisted(() => ({ indexable: new Set(["en", "en-gb"]) }));
 vi.mock("../../src/modules/i18n/review.ts", async (original) => ({
@@ -222,25 +235,13 @@ describe("the head: one verdict, self-canonical, the English cluster (AC-9, AC-1
 });
 
 describe("editorial.xml: exactly the indexable blog URLs, from the same verdict (AC-10, T-10)", () => {
-  const sources = async (records = [postRecord()]) => {
-    const source = recordsBlogProvider(records);
-    return {
-      editorial: Object.fromEntries(
-        await Promise.all(
-          LOCALES.map(
-            async (locale) =>
-              [locale, await editorialPages(locale, LOCALES, source)] as const,
-          ),
-        ),
-      ),
-    };
+  const publish = (records: readonly BlogPostRecord[] = [postRecord()]) => {
+    blog.records = [...records];
   };
 
   it("lists the index and the post with the revision's day and the head's cluster", async () => {
-    const editorial = await sources([
-      postRecord({ revisionPublishedAt: "2026-10-23T08:00:00.000Z" }),
-    ]);
-    const entries = sitemapChildEntries("en", "editorial", INDEXING, editorial);
+    publish([postRecord({ revisionPublishedAt: "2026-10-23T08:00:00.000Z" })]);
+    const entries = await sitemapChildEntries("en", "editorial", INDEXING);
     expect(entries.map((entry) => entry.loc)).toEqual([
       `${ORIGIN}/en/blog`,
       `${ORIGIN}/en/blog/${SLUG}`,
@@ -278,44 +279,36 @@ describe("editorial.xml: exactly the indexable blog URLs, from the same verdict 
         ]),
       ),
     ).toEqual(headCluster);
-    expect(
-      sitemapChildDocument("en", "editorial", INDEXING, editorial),
-    ).toContain(`<loc>${ORIGIN}/en/blog/${SLUG}</loc>`);
-    expect(localeSitemapChildren("en", INDEXING, editorial)).toContain(
+    expect(await sitemapChildDocument("en", "editorial", INDEXING)).toContain(
+      `<loc>${ORIGIN}/en/blog/${SLUG}</loc>`,
+    );
+    expect(await localeSitemapChildren("en", INDEXING)).toContain(
       `${ORIGIN}/sitemaps/en/editorial.xml`,
     );
   });
 
   it("is absent outside the indexing environment, for a lapsed approval, in de and pl, and with no post", async () => {
-    const editorial = await sources();
-    expect(sitemapChildEntries("en", "editorial", PREVIEW, editorial)).toEqual(
-      [],
-    );
-    const lapsed = await sources([postRecord({ reviewed: false })]);
-    expect(sitemapChildEntries("en", "editorial", INDEXING, lapsed)).toEqual(
-      [],
-    );
+    publish();
+    expect(await sitemapChildEntries("en", "editorial", PREVIEW)).toEqual([]);
     for (const locale of ["de", "pl"]) {
-      expect(
-        sitemapChildEntries(locale, "editorial", INDEXING, editorial),
-      ).toEqual([]);
+      expect(await sitemapChildEntries(locale, "editorial", INDEXING)).toEqual(
+        [],
+      );
     }
-    const none = await sources([]);
+    publish([postRecord({ reviewed: false })]);
+    expect(await sitemapChildEntries("en", "editorial", INDEXING)).toEqual([]);
+    publish([]);
     expect(
-      sitemapChildDocument("en", "editorial", INDEXING, none),
+      await sitemapChildDocument("en", "editorial", INDEXING),
     ).toBeUndefined();
-    expect(localeSitemapChildren("en", INDEXING, none)).not.toContain(
-      `${ORIGIN}/sitemaps/en/editorial.xml`,
-    );
-    expect(localeSitemapChildren("en", INDEXING)).not.toContain(
+    expect(await localeSitemapChildren("en", INDEXING)).not.toContain(
       `${ORIGIN}/sitemaps/en/editorial.xml`,
     );
   });
 
   it("keeps the post id out of every URL it announces", async () => {
-    const editorial = await sources();
-    const xml =
-      sitemapChildDocument("en", "editorial", INDEXING, editorial) ?? "";
+    publish();
+    const xml = (await sitemapChildDocument("en", "editorial", INDEXING)) ?? "";
     expect(xml).not.toContain(POST_ID);
   });
 });

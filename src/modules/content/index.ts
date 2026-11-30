@@ -106,6 +106,7 @@ export {
   blogPostPath,
   blogSource,
 } from "./blog/source.ts";
+export { type EditorialPageInput, editorialPages } from "./blog/editorial.ts";
 export {
   type BlogTag,
   blogLocaleTag,

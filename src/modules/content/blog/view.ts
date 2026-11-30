@@ -42,10 +42,14 @@ import {
   type BlogIndexEntry,
   type BlogPostRecord,
   type BlogProvider,
-  blogContentLocale,
-  blogRouteLocales,
 } from "./provider.ts";
-import { blogIndexPath, blogPostPath, blogSource } from "./source.ts";
+import {
+  blogIndexAlternatePaths,
+  blogIndexPath,
+  blogPostAlternatePaths,
+  blogPostPath,
+  blogSource,
+} from "./source.ts";
 
 /** One absolute date: its ISO day for `datetime` and schema, its words for the page. */
 export interface BlogDateView {
@@ -270,35 +274,6 @@ function trail(
   ];
 }
 
-/** Where `slug` exists now among `locales` (its hreflang cluster, §6). */
-async function postPathsIn(
-  source: BlogProvider,
-  locales: readonly string[],
-  slug: string,
-): Promise<Readonly<Record<string, string>>> {
-  const paths: Record<string, string> = {};
-  for (const locale of locales) {
-    if (await source.blogPostExists(locale, slug)) {
-      paths[locale] = blogPostPath(locale, slug);
-    }
-  }
-  return paths;
-}
-
-/** Where the index exists now among `locales`. */
-async function indexPathsIn(
-  source: BlogProvider,
-  locales: readonly string[],
-): Promise<Readonly<Record<string, string>>> {
-  const paths: Record<string, string> = {};
-  for (const locale of locales) {
-    if (await source.blogIndexExists(locale)) {
-      paths[locale] = blogIndexPath(locale);
-    }
-  }
-  return paths;
-}
-
 /** What a post page reads besides the record; tests replace any of it. */
 export interface BlogViewDeps {
   readonly source: BlogProvider;
@@ -351,10 +326,10 @@ export async function postPageView(
     nextCorridor: nextCorridorFor(record.countries, locale, deps.corridorHref),
     breadcrumb: trail(locale, { title: record.title, path }),
     reviewed: record.reviewed,
-    alternatePaths: await postPathsIn(
-      deps.source,
+    alternatePaths: await blogPostAlternatePaths(
       deps.routeLocales,
       record.slug,
+      deps.source,
     ),
   };
 }
@@ -395,74 +370,7 @@ export async function blogIndexPageView(
     path: blogIndexPath(locale),
     entries: entries.map((entry) => entryView(entry, locale)),
     breadcrumb: trail(locale),
-    alternatePaths: await indexPathsIn(source, routeLocales),
+    alternatePaths: await blogIndexAlternatePaths(routeLocales, source),
     anyReviewed: entries.some((entry) => entry.reviewed),
   };
-}
-
-/** One editorial URL with what its sitemap entry needs (§2.8, AC-10). */
-export interface EditorialPageInput {
-  readonly pageType: "blogIndex" | "blogPost";
-  readonly path: string;
-  /** ISO 8601 instant: the published revision's publish time (the index: the newest). */
-  readonly lastmod: string;
-  readonly reviewed: boolean;
-  readonly pathByLocale: Readonly<Record<string, string>>;
-}
-
-/** Every blog URL of a route locale that exists now, for `editorial.xml` (AC-10). */
-export async function editorialPages(
-  locale: string,
-  routeLocales: readonly string[],
-  source: BlogProvider = blogSource(),
-): Promise<readonly EditorialPageInput[]> {
-  const content = blogContentLocale(locale);
-  if (content === undefined) return [];
-  const entries = await source.editorialSitemapEntries(locale);
-  if (entries.length === 0) return [];
-  const pages: EditorialPageInput[] = [];
-  const records: BlogPostRecord[] = [];
-  for (const entry of entries) {
-    const record = await source.blogPostView(locale, entry.slug);
-    if (record !== undefined) records.push(record);
-  }
-  const served = routeLocales.filter((code) =>
-    blogRouteLocales(content).includes(code),
-  );
-  for (const record of records) {
-    pages.push({
-      pageType: "blogPost",
-      path: blogPostPath(locale, record.slug),
-      lastmod: record.revisionPublishedAt,
-      reviewed: record.reviewed,
-      pathByLocale: await postPathsIn(source, served, record.slug),
-    });
-  }
-  const newest = records
-    .map((record) => record.revisionPublishedAt)
-    .sort()
-    .at(-1);
-  if (newest !== undefined) {
-    pages.unshift({
-      pageType: "blogIndex",
-      path: blogIndexPath(locale),
-      lastmod: newest,
-      reviewed: records.some((record) => record.reviewed),
-      pathByLocale: await indexPathsIn(source, served),
-    });
-  }
-  return pages;
-}
-
-/** The editorial pages of every route locale, keyed by locale (the sitemap routes' input). */
-export async function editorialSitemapSources(
-  routeLocales: readonly string[],
-  source: BlogProvider = blogSource(),
-): Promise<Readonly<Record<string, readonly EditorialPageInput[]>>> {
-  const byLocale: Record<string, readonly EditorialPageInput[]> = {};
-  for (const locale of routeLocales) {
-    const pages = await editorialPages(locale, routeLocales, source);
-    if (pages.length > 0) byLocale[locale] = pages;
-  }
-  return byLocale;
 }
