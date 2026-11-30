@@ -236,7 +236,9 @@ describe.skipIf(server.url === undefined)(
           distinct: 28,
         });
         expect(TRANSITION_EVENTS).toHaveLength(28);
-        expect(STATUS_PRESERVING_EVENTS).toHaveLength(9);
+        // 11 since spec 002 §14 A11 (a) (raised by spec 021, TASK-494): `order.risk_held` and
+        // `order.risk_released` joined; still no row for any of them (below).
+        expect(STATUS_PRESERVING_EVENTS).toHaveLength(11);
         expect(STATUS_PRESERVING_EVENTS).toContain(
           "order.payment_attempt_failed",
         );
