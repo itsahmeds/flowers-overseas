@@ -2,7 +2,7 @@
  * The country calendar's shapes (spec 024 §5.2 "Schemas"; TASK-496): a peak or closed day of one
  * destination, the seed row it is authored as, and the admin input that writes one.
  *
- * The refinements mirror migration `0051_calendar_capacity`'s CHECKs, so admin is told before
+ * The refinements mirror migration `0053_calendar_capacity`'s CHECKs, so admin is told before
  * Postgres is: a `closed` day carries no surcharge, order-by or cap; an order-by is days before
  * and a local time together. Money is integer minor units and the currency is never typed: it is
  * the country's (the migration's guard refuses any other).

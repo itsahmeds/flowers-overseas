@@ -106,6 +106,7 @@ import { CORE_RANGE_SIZE } from "../src/config/commerce.ts";
 import { COMPETITOR_MARKS } from "../src/config/competitors.ts";
 import { COUNTRIES, COUNTRY_CODES } from "../src/config/countries.ts";
 import {
+  bodyDashesIn,
   describeHeadDashes,
   headDashesIn,
 } from "../src/modules/i18n/head-punctuation.ts";
@@ -1793,6 +1794,32 @@ function checkHubIntros(tree: SeedTree, parsed: Parsed): SeedProblem[] {
 }
 
 /**
+ * `copy/dash-in-body` (spec 004 §14 A-orchestrator-2026-11-01a clause 1, AC-117; spec 008 AC-77;
+ * TASK-430, TASK-318). A row's `descriptionMd` is body copy on every catalogue page, so it carries
+ * no em dash, spaced en dash or spaced hyphen either (`bodyDashesIn`, the head rule read line by
+ * line), in any locale and any entity. One line per row, naming the file, the key and the locale.
+ */
+function bodyCopyProblems(
+  path: string,
+  locale: string,
+  rows: readonly SeedCopy[],
+): SeedProblem[] {
+  return rows.flatMap((row) => {
+    const found = bodyDashesIn(row.descriptionMd ?? "");
+    if (found.length === 0) return [];
+    return [
+      {
+        family: "copy" as const,
+        file: dataFile(path),
+        key: `${row.entity}:${row.key} (${locale})`,
+        rule: "dash-in-body",
+        message: `\`descriptionMd\` carries ${describeHeadDashes(found)}: use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)`,
+      },
+    ];
+  });
+}
+
+/**
  * `copy/dash-in-head` and `copy/product-seo-title-shape` (spec 006 §14 A-founder-2026-10-15a
  * clause 4, AC-33; TASK-242). A row's `name`, `seoTitle` and `seoDescription` reach a `<title>`, a
  * meta description or a JSON-LD name, so none may carry an em dash, a spaced hyphen or a spaced en
@@ -1916,6 +1943,9 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
     // spec 006 §14 A-founder-2026-10-15a clause 4: no dash in head copy, and a product's
     // `seoTitle` is "{name}: {descriptor}" or its bare name.
     problems.push(...headCopyProblems(path, locale, rows));
+
+    // spec 004 §14 A-orchestrator-2026-11-01a and spec 008 AC-77: no dash in a description either.
+    problems.push(...bodyCopyProblems(path, locale, rows));
 
     // spec 006 §14 A4: no copy states a lead time, a "next day"/"same day" claim or a punctuality
     // promise. There is no such data (`src/config/countries.ts` carries no `delivery_days`) and the

@@ -15,6 +15,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { CORE_RANGE_SIZE } from "@/config/commerce";
 import { isCurrencyCode } from "@/config/currencies";
 import { launchLocales, localeConfig } from "@/config/locales";
 import {
@@ -61,6 +62,8 @@ import {
   AdminRecordHead,
   AdminSection,
 } from "@/modules/ui/admin/AdminRecord";
+import { setCoreRankAction } from "../../../coverage/actions";
+import { OrderNumberCard } from "../../../coverage/view";
 import { AdminFrame } from "../../../frame";
 import { MadeByTab } from "../made-by";
 import {
@@ -84,6 +87,63 @@ import {
 } from "../view";
 
 export const dynamic = "force-dynamic";
+
+/** The core rank save's outcome (spec 004 §14 A-founder-2026-10-24a item 12; TASK-396). */
+const CoreOutcomeSchema = z.object({
+  core: z
+    .enum(["saved", "invalid", "notFound", "rankTaken", "size", "forbidden"])
+    .optional()
+    .catch(undefined),
+  coreSize: z.coerce.number().int().min(0).max(100).optional().catch(undefined),
+});
+
+function CoreRankCard({
+  view,
+  mayEdit,
+  outcome,
+}: {
+  readonly view: ProductEditorView;
+  readonly mayEdit: boolean;
+  readonly outcome: z.infer<typeof CoreOutcomeSchema>;
+}): ReactElement {
+  const range = { min: CORE_RANGE_SIZE.min, max: CORE_RANGE_SIZE.max };
+  return (
+    <OrderNumberCard
+      title={adminT("admin.catalogue.core.title")}
+      value={
+        view.coreRank === null
+          ? adminT("admin.catalogue.core.notCore")
+          : adminT("admin.catalogue.core.rank", { rank: view.coreRank })
+      }
+      mayEdit={mayEdit}
+      action={setCoreRankAction}
+      hidden={<input type="hidden" name="sku" value={view.sku} />}
+      field={{
+        id: "core-rank",
+        name: "coreRank",
+        label: adminT("admin.catalogue.core.field"),
+        hint: adminT("admin.catalogue.core.hint", range),
+        defaultValue: view.coreRank === null ? "" : String(view.coreRank),
+        min: 1,
+        max: 20,
+        save: adminT("admin.catalogue.core.save"),
+      }}
+      saved={
+        outcome.core === "saved"
+          ? adminT("admin.catalogue.core.saved")
+          : undefined
+      }
+      error={
+        outcome.core === undefined || outcome.core === "saved"
+          ? undefined
+          : adminT(`admin.catalogue.core.refused.${outcome.core}`, {
+              ...range,
+              count: outcome.coreSize ?? 0,
+            })
+      }
+    />
+  );
+}
 
 const BASE = "/admin/catalogue/products";
 const TABS = [
@@ -1319,7 +1379,16 @@ export default async function ProductEditorPage({
         />
         <AdminRecordColumns
           main={main}
-          aside={<StatusCard view={view} mayEdit={mayEdit} />}
+          aside={
+            <div className="grid gap-[16px]">
+              <StatusCard view={view} mayEdit={mayEdit} />
+              <CoreRankCard
+                view={view}
+                mayEdit={mayEdit}
+                outcome={CoreOutcomeSchema.parse(raw)}
+              />
+            </div>
+          }
         />
       </div>
     </AdminFrame>

@@ -199,6 +199,12 @@ export {
   priceProjection,
   priceTable,
 } from "./pricing/project";
+// Spec 049 §5.2's amendment to spec 005 (TASK-481): the one plan price.
+export {
+  planPriceFrom,
+  planPriceProjection,
+  type PlanPrice,
+} from "./pricing/plan";
 // Spec 010 §5.2's amendment to spec 005 (TASK-200): an add-on's display price, by the bouquet's
 // FX rule, so a checkout's add-on lines and its bouquet line are always in one currency.
 export type { AddonPriceProjection } from "./types";
@@ -663,6 +669,19 @@ export {
   productOfferGateOpen,
   productOfferNode,
 } from "./productSchema";
+
+// The Google Merchant feed (spec 046 §5.2; TASK-453): a projection of the same view and offer
+// node, gated by the sitemap's own verdict. The preview is for admin only.
+export {
+  type GoogleFeedBuild,
+  type GoogleFeedFlags,
+  type GoogleFeedOptions,
+  buildGoogleFeed,
+  eligibleFeedKeys,
+  googleFeedDocument,
+  longestNonDeliveryRun,
+  previewGoogleFeed,
+} from "./merchantFeed";
 
 // The listing pages' structured data (spec 008 §2 "Schema", AC-17, AC-18; TASK-115): the
 // `BreadcrumbList` from `view.breadcrumb` and the `ItemList` of the rendered cards, in rendered

@@ -24,10 +24,12 @@ import { TRUST_CACHE_TAG } from "@/config/trust";
 import {
   CacheEntitySchema,
   cacheTagsFor,
+  eligibleFeedKeys,
   listProductPages,
   listingPages,
   pricesDocuments,
 } from "@/modules/catalog";
+import { isBlogTag } from "@/modules/content";
 import {
   type PickerState,
   hubView,
@@ -37,10 +39,12 @@ import {
 import { localePath, routableLocaleCodes } from "@/modules/i18n";
 import { reviewPolicyLeaf } from "@/modules/reviews/policy";
 import {
+  GoogleFeedKeySchema,
   SITEMAP_CHILDREN,
   SITEMAP_INDEX_PATH,
   absoluteUrl,
   deploymentDescriptor,
+  googleFeedPath,
   localeSitemapIndexPath,
   sitemapChildPath,
 } from "@/modules/seo";
@@ -156,9 +160,10 @@ export const SITEMAP_CACHE_TAG = "sitemap";
  * child of the registry, whether or not the index announces it today, because a purge of a URL
  * nobody cached is harmless and a child that was announced before a publish must lose its copy.
  * Not the pages that also declare `sitemap` (corridors, hubs, listings, products): a publish
- * changes which URLs the sitemaps list, not those pages, which carry their own tags.
+ * changes which URLs the sitemaps list, not those pages, which carry their own tags. Every
+ * eligible Google feed too (spec 046 §5.2, §5.4; TASK-453): a publish adds or removes its items.
  */
-function sitemapDocumentPaths(): string[] {
+async function sitemapDocumentPaths(): Promise<string[]> {
   const paths = [SITEMAP_INDEX_PATH];
   for (const locale of routableLocaleCodes()) {
     paths.push(localeSitemapIndexPath(locale));
@@ -166,7 +171,17 @@ function sitemapDocumentPaths(): string[] {
       paths.push(sitemapChildPath(locale, child));
     }
   }
+  for (const feed of await googleFeedDocuments()) paths.push(feed.path);
   return paths;
+}
+
+/** Every eligible Google feed with its destination's `catalog:{iso2}` (spec 046 §5.2, AC-17). */
+async function googleFeedDocuments(): Promise<TaggedDocument[]> {
+  return (await eligibleFeedKeys()).flatMap((key) => {
+    const { iso2 } = GoogleFeedKeySchema.parse(key);
+    if (!isCountryIso2(iso2)) return [];
+    return [{ path: googleFeedPath(key), tags: [catalogTag(iso2)] }];
+  });
 }
 
 /** `country:{iso2}`, spelled by spec 005's `cacheTagsFor()`, for a destination of the registry. */
@@ -195,7 +210,8 @@ function catalogTag(iso2: CountryIso2): string {
  * spec 012 §2.4; TASK-220, TASK-128): every country shop listing (the shop root, the country
  * categories and occasions) with `catalog:{iso2}` and `catalog:{iso2}:{locale}`, and every product
  * page with `productCachePolicy()`'s tags for its destination's picker state, every prices
- * document (`/api/prices/{locale}/{iso2}`, TASK-391) with `catalog:{iso2}`, read from the
+ * document (`/api/prices/{locale}/{iso2}`, TASK-391) and every eligible Google feed
+ * (`/feeds/google/{feedKey}.xml`, spec 046, TASK-453) with `catalog:{iso2}`, read from the
  * catalogue's own existence sets, `listingPages()` and `listProductPages()`, which
  * `generateStaticParams`, the sitemaps and the crawl read too. Listings first, then products, each
  * in registry order.
@@ -244,7 +260,12 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
     path: document.path,
     tags: [catalogTag(document.iso2)],
   }));
-  return [...listings, ...products, ...prices];
+  return [
+    ...listings,
+    ...products,
+    ...prices,
+    ...(await googleFeedDocuments()),
+  ];
 }
 
 /**
@@ -256,6 +277,12 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
  */
 export async function pathsForTag(tag: string): Promise<string[]> {
   if (tag === SITEMAP_CACHE_TAG) return sitemapDocumentPaths();
+  // Spec 044 §5.4 (TASK-322): `blog:{locale}` and `blog:post:{id}` resolve through the blog's own
+  // reader, whatever the post's status, so an unpublish purges the URL it took down.
+  if (isBlogTag(tag)) {
+    const { blogTagPaths } = await import("@/modules/content/blog/db/tags");
+    return [...(await blogTagPaths(tag))];
+  }
   // Spec 022a §5.4 (TASK-373): `reviews` and `info:reviews` are the reviews page and the review
   // policy in every routable locale; `reviews:country:{iso2}` is that country's corridor pages.
   // `reviews:product:{id}` names a product by id, which no registry here resolves without the

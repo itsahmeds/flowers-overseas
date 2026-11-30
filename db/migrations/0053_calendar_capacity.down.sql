@@ -1,4 +1,4 @@
--- Rollback of 0051_calendar_capacity (spec 024 §5.1 "Rollback line", AC-1; TASK-496).
+-- Rollback of 0053_calendar_capacity (spec 024 §5.1 "Rollback line", AC-1; TASK-496).
 --
 -- Guard first. `country_price` can hold a peak surcharge and nothing else of a calendar day, so a
 -- day admin entered (`source = 'real'`) that is closed, has an order-by or a cap, or any florist
@@ -18,7 +18,7 @@ BEGIN
         WHERE retired_at IS NULL AND source = 'real'
           AND (kind = 'closed' OR order_by_days_before IS NOT NULL OR order_cap IS NOT NULL)
      ) THEN
-    RAISE EXCEPTION 'CALENDAR_CAPACITY_ROLLBACK_ROWS_IN_USE: florist capacity or a closed, order-by or capped day was set; 0051_calendar_capacity is not rolled back'
+    RAISE EXCEPTION 'CALENDAR_CAPACITY_ROLLBACK_ROWS_IN_USE: florist capacity or a closed, order-by or capped day was set; 0053_calendar_capacity is not rolled back'
       USING ERRCODE = 'restrict_violation';
   END IF;
 END

@@ -21,6 +21,7 @@
  */
 import { z } from "zod";
 
+import { CORE_MIN_FLORISTS } from "@/config/commerce";
 import { countryStatuses } from "@/config/countries";
 
 const Iso2Schema = z.string().regex(/^[A-Z]{2}$/u);
@@ -94,6 +95,34 @@ export interface PreflightFacts {
   readonly productFloor: number;
   readonly corridorReviewed: boolean;
   readonly sanctioned: boolean;
+  /** Each core product, in rank order, with its active linked florists in the country. */
+  readonly coreFlorists: readonly CoreFlorists[];
+}
+
+/** One core product and the active florists linked to it with coverage in the country. */
+export interface CoreFlorists {
+  readonly sku: string;
+  /** The product's `en` name, as the admin shows it. */
+  readonly name: string;
+  readonly florists: number;
+}
+
+/**
+ * The "Core range in {country}" item (spec 004 §14 A-founder-2026-10-24a item 12, AC-113):
+ * `fail` while any core product has no florist there (going live would hide it from every
+ * country-less page), `warn` while any has fewer than `CORE_MIN_FLORISTS`, `pass` otherwise.
+ */
+export const coreRangeVerdicts = ["pass", "warn", "fail"] as const;
+export type CoreRangeVerdict = (typeof coreRangeVerdicts)[number];
+
+export function coreRangeVerdict(
+  coreFlorists: readonly CoreFlorists[],
+): CoreRangeVerdict {
+  if (coreFlorists.some((entry) => entry.florists === 0)) return "fail";
+  if (coreFlorists.some((entry) => entry.florists < CORE_MIN_FLORISTS)) {
+    return "warn";
+  }
+  return "pass";
 }
 
 export const PreflightResultSchema = z.strictObject({
@@ -102,6 +131,20 @@ export const PreflightResultSchema = z.strictObject({
   realFlorists: z.number().int().min(0),
   saleableProducts: z.number().int().min(0),
   productFloor: z.number().int().min(1),
+  /**
+   * Not a reason: a `fail` here does not block the flip. The typed code goes past it and the flip
+   * records the override in the audit trail (Q-24i).
+   */
+  coreRange: z.strictObject({
+    verdict: z.enum(coreRangeVerdicts),
+    products: z.array(
+      z.strictObject({
+        sku: z.string(),
+        name: z.string(),
+        florists: z.number().int().min(0),
+      }),
+    ),
+  }),
 });
 export type PreflightResult = z.infer<typeof PreflightResultSchema>;
 
@@ -122,7 +165,25 @@ export function evaluatePreflight(facts: PreflightFacts): PreflightResult {
     realFlorists: facts.realFlorists,
     saleableProducts: facts.saleableProducts,
     productFloor: facts.productFloor,
+    coreRange: {
+      verdict: coreRangeVerdict(facts.coreFlorists),
+      products: facts.coreFlorists,
+    },
   });
+}
+
+/**
+ * The audit reason's override clause of a flip to `live` past a failing core range, or
+ * `undefined` when the core range does not fail. SKUs only, never personal data.
+ */
+export function coreRangeOverride(
+  coreRange: PreflightResult["coreRange"],
+): string | undefined {
+  if (coreRange.verdict !== "fail") return undefined;
+  const missing = coreRange.products
+    .filter((entry) => entry.florists === 0)
+    .map((entry) => entry.sku);
+  return `core range override: no florist for ${missing.join(", ")}`;
 }
 
 /** Why a flip is refused by the graph alone, or `undefined` when the move is allowed. */

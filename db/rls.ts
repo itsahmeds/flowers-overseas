@@ -21,7 +21,7 @@ export const PUBLIC_REFERENCE_TABLES = [
   "city",
   "city_translation",
   "country",
-  // spec 024 §5.1 (migration `0051_calendar_capacity`, TASK-496): peak and closed days are public
+  // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496): peak and closed days are public
   // facts a page renders; staff write them.
   "country_calendar_day",
   "country_holiday",
@@ -142,7 +142,7 @@ export const PARTNER_SCOPED_TABLES = {
   partner_member: "read",
   partner_coverage: "write",
   partner_blackout: "write",
-  // spec 024 §5.1 (migration `0051_calendar_capacity`, TASK-496): the florist's capacity per date.
+  // spec 024 §5.1 (migration `0053_calendar_capacity`, TASK-496): the florist's capacity per date.
   partner_capacity_day: "write",
   partner_catalog_mapping: "read",
   payout: "read",
@@ -290,6 +290,13 @@ export const SELF_SCOPED_TABLES = [
 /** Staff only (`admin`, `system`): no other policy. */
 export const STAFF_ONLY_TABLES = [
   "accounts",
+  // spec 049 §5.1 (migration `0052_subscriptions`, TASK-481): monthly-flowers plans, their
+  // deliveries, transitions and events; system and admin only (the buyer reads a plan through
+  // its signed token page, never through RLS).
+  "subscription",
+  "subscription_delivery",
+  "subscription_event",
+  "subscription_transition",
   // spec 025 §5.1 (migration `0038_ops_alerts`, TASK-488): the founder's alert log, its
   // notifications and the quiet-hours setting. Staff only (classified here by TASK-449, whose
   // suite found them unlisted on main).

@@ -1,7 +1,7 @@
 /**
  * One date surcharge per date (spec 024 §2 "Peak surcharges and price", §13 Q3, AC-7; TASK-496).
  *
- * A peak day's surcharge is a `country_calendar_day` row since migration `0051`; the Sunday one
+ * A peak day's surcharge is a `country_calendar_day` row since migration `0053`; the Sunday one
  * stays a `country_price` row. On a date with both, the peak replaces the Sunday surcharge: the
  * buyer pays one date surcharge, never two. A peak row with no surcharge leaves the Sunday one in
  * place. The peak amount applies to every product of the country, a product created after the row

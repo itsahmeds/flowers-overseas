@@ -60,6 +60,9 @@
  * `risk.strict` (global, standard, off) and `risk.pay_pause` (global, high risk, off). None dirties
  * a page.
  *
+ * Spec 046 (TASK-453) adds `merchant.google_feed`, country scope, standard risk, off by default:
+ * the Google Merchant feed of a destination. It dirties `catalog`, whose documents carry the feed.
+ *
  * No database here (`pnpm check:no-db` scans `src/config`): the reader is `src/lib/flags.ts`.
  */
 import { z } from "zod";
@@ -358,7 +361,38 @@ const REGISTRY = [
     dirties: [],
     oneWay: "off",
   },
-  // Spec 024 §12 (migration `0051_calendar_capacity`, TASK-496): florist capacity decides which
+  // Spec 046 §5.1 "Registry and seed" (TASK-453): the Google Merchant feed per destination, off by
+  // default. Its seed row (off) travels with TASK-454's migration; until then the reader in
+  // `src/lib/merchant-feed.ts` answers an unseeded flag as off. A toggle purges the country's
+  // catalogue documents, the feed among them.
+  {
+    key: "merchant.google_feed",
+    scopeKinds: ["country"],
+    description:
+      "Google Merchant Center feed for this destination: on serves items, off serves an empty feed so Google removes the listings at its next fetch",
+    risk: "standard",
+    dirties: ["catalog"],
+  },
+  // Spec 049 §5.1, §12 (migration `0052_subscriptions`, TASK-481): monthly flowers. `open` per
+  // destination, off, high-risk (the accountant's and lawyer's sign-off come first); `materialise`
+  // global, on: off delays paid deliveries, so only with the founder's say.
+  {
+    key: "subscriptions.open",
+    scopeKinds: ["country"],
+    description:
+      "Monthly flowers are sold for this destination (spec 049): the plan page and the plan checkout. Off: the page answers 404; paid plans keep delivering.",
+    risk: "high",
+    dirties: ["catalog"],
+  },
+  {
+    key: "subscriptions.materialise",
+    scopeKinds: ["global"],
+    description:
+      "Monthly-flowers deliveries become orders 7 days ahead (spec 049). Off delays deliveries already paid for: only with the founder's say.",
+    risk: "high",
+    dirties: [],
+  },
+  // Spec 024 §12 (migration `0053_calendar_capacity`, TASK-496): florist capacity decides which
   // dates can be ordered, per destination, off by default and high-risk. Nothing cached reads it
   // until spec 024's date picker (TASK-497) does, so it dirties no page yet.
   {

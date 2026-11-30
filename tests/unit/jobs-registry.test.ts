@@ -29,7 +29,7 @@ import {
 const REQUEST_ID = "3f2a1c64-9b7e-4d21-8f0a-5c6d7e8f9a0b";
 
 describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", () => {
-  it("registers exactly the four queues the Binding names, spec 013's outbox.dispatch, payments.production_start, payments.monitor and webhook.process, spec 022a's order.close_sweep, spec 016's six routing jobs (TASK-328, TASK-329), spec 030a's payouts.prepaid_ready, payouts.close, payouts.watch and payouts.statement_email, spec 018's three invoice jobs (TASK-342), spec 020a's notifications.resend (TASK-360) spec 030b's payments.balance_fetch and payments.balance_sweep (TASK-439), partners.contract_reminders (TASK-442) and spec 012b's catalogue.publish and cache.invalidate (TASK-295)", () => {
+  it("registers exactly the four queues the Binding names, spec 013's outbox.dispatch, payments.production_start, payments.monitor and webhook.process, spec 022a's order.close_sweep, spec 016's six routing jobs (TASK-328, TASK-329), spec 030a's payouts.prepaid_ready, payouts.close, payouts.watch and payouts.statement_email, spec 018's three invoice jobs (TASK-342), spec 020a's notifications.resend (TASK-360) spec 030b's payments.balance_fetch and payments.balance_sweep (TASK-439), partners.contract_reminders (TASK-442) spec 012b's catalogue.publish and cache.invalidate (TASK-295) and spec 049's three subscription jobs (TASK-481)", () => {
     expect([...REGISTERED_JOB_NAMES].sort()).toEqual([
       // spec 025 (TASK-488, TASK-489): founder alerts.
       "alerts.daily_summary",
@@ -82,6 +82,10 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "review.request",
       "risk.monitor",
       "routing.sla_watch",
+      // spec 049 §5.2 (TASK-481): monthly flowers.
+      "subscription.complete",
+      "subscription.expire_unpaid",
+      "subscription.materialise",
       "webhook.process",
       // spec 016 (TASK-335): one stored Resend webhook.
       "webhook.resend.process",
@@ -164,7 +168,7 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     // 40, plus spec 012b's `catalogue.publish` and `cache.invalidate` (TASK-295), plus spec 018's
     // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
     // spec 018's four `privacy.*` jobs (TASK-345).
-    expect(new Set(JOB_NAMES).size).toBe(48);
+    expect(new Set(JOB_NAMES).size).toBe(51);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 

@@ -57,6 +57,11 @@ export function warmUrls(
 export async function requestPublishFromAdmin(input: {
   readonly reason: string;
   readonly userId: string;
+  /**
+   * Addresses the removal guard exempts (spec 044 §2.6, AC-16): the posts taken down through
+   * `unpublishPost` with a reason. Read by the caller, which may reach the blog's database half.
+   */
+  readonly exempt?: ReadonlySet<string>;
   readonly enqueue: (
     runId: string,
     addedUrls: readonly string[],
@@ -84,6 +89,7 @@ export async function requestPublishFromAdmin(input: {
             // indexing opens).
             isIndexable: (url) =>
               indexingEnvironment && running.has(url) && isStructuralPath(url),
+            exemptions: [(url) => input.exempt?.has(url) === true],
           },
         },
         {

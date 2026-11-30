@@ -8,14 +8,15 @@
  * `infoPageExists()` and `infoPagePath()`, and `post/<id>` through the blog provider. A target
  * that does not exist in the locale now resolves to `null`, so its anchor renders as text.
  */
-import { listingExists, slugFor } from "@/modules/catalog";
+import { listingExists, listingPages, slugFor } from "@/modules/catalog";
 import {
   corridorContentView,
   corridorLinkHref,
   corridorState,
 } from "@/modules/geo";
 import { listingPath } from "@/modules/i18n";
-import { isCountryIso2 } from "@/config/countries";
+import { COUNTRY_CODES, isCountryIso2 } from "@/config/countries";
+import { INFO_PAGE_IDS } from "@/config/info-pages";
 import { isLocaleCode } from "@/config/locales";
 
 import { infoPageExists, infoPagePath } from "../pages.ts";
@@ -98,4 +99,47 @@ export async function blogRuleContextFor(
     return text === undefined ? [] : [{ iso2, text }];
   });
   return { existingRefs, otherPosts, corridorGuides };
+}
+
+/** One page the editor's link picker offers (§2.3): its reference and the address it opens. */
+export interface BlogLinkCandidate {
+  readonly kind: BlogLinkRef["kind"];
+  readonly ref: string;
+  readonly path: string;
+}
+
+/**
+ * Every page a post in `locale` may link now, grouped by kind in the picker's order: the
+ * destination guides, the occasion and flower-type hubs, the help pages, the other posts. Only
+ * targets that exist resolve (`targets.pathOf`), so the picker never offers a missing page.
+ */
+export async function blogLinkCandidates(
+  locale: string,
+  targets: BlogLinkTargets,
+  postIds: readonly string[],
+): Promise<readonly BlogLinkCandidate[]> {
+  if (!isLocaleCode(locale)) return [];
+  const hubs = (await listingPages(locale)).filter(
+    (page) =>
+      page.pageType === "occasionHub" || page.pageType === "categoryHub",
+  );
+  const refs: string[] = [
+    ...COUNTRY_CODES.map((iso2) => `fo:corridor/${iso2}`),
+    ...hubs
+      .filter((page) => page.pageType === "occasionHub")
+      .map((page) => `fo:occasion-hub/${page.entityKey ?? ""}`),
+    ...hubs
+      .filter((page) => page.pageType === "categoryHub")
+      .map((page) => `fo:category-hub/${page.entityKey ?? ""}`),
+    ...INFO_PAGE_IDS.map((id) => `fo:info/${id}`),
+    ...postIds.map((id) => `fo:post/${id}`),
+  ];
+  const candidates: BlogLinkCandidate[] = [];
+  for (const ref of refs) {
+    const parsed = BlogLinkRefSchema.safeParse(ref);
+    if (!parsed.success) continue;
+    const path = await targets.pathOf(parsed.data, locale);
+    if (path !== null) candidates.push({ kind: parsed.data.kind, ref, path });
+  }
+  return candidates;
 }

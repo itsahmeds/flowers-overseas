@@ -456,7 +456,7 @@ export const occasionCountry = pgTable(
       .notNull()
       .default(0),
     ...timestamps,
-    /** A peak in this country: used only to suggest next year's peak days (`0051`, spec 024). */
+    /** A peak in this country: used only to suggest next year's peak days (`0053`, spec 024). */
     peak: boolean("peak").notNull().default(false),
   },
   (table) => [
@@ -476,7 +476,7 @@ export const occasionCountry = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
-/* country_calendar_day (`0051`, spec 024 §5.1)                               */
+/* country_calendar_day (`0053`, spec 024 §5.1)                               */
 /* -------------------------------------------------------------------------- */
 
 /** `country_calendar_day.kind`: a peak day, or a day the destination is shut. */

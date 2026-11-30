@@ -1,7 +1,7 @@
--- 0051_calendar_capacity: peak days, closed days and florist capacity per date, all as data
+-- 0053_calendar_capacity: peak days, closed days and florist capacity per date, all as data
 -- (spec 024 §5.1, §12 steps 1 and 2; AC-1, AC-2, AC-3; TASK-496).
 --
--- Numbered 0051 by the orchestrator (work order 2026-11-28 19:00): main ends at 0050 (TASK-395).
+-- Numbered 0053 by the orchestrator (work orders 2026-11-28 19:00 and 2026-12-01): main ends at 0052 (TASK-481).
 --
 --   A. `country_calendar_day`: one active row per (country, date) of kind `peak` or `closed`. A
 --      `peak` row may carry an occasion key, a date surcharge in the country's currency, an
@@ -20,7 +20,7 @@
 --      Audit trigger on both.
 --   F. The `delivery.capacity` flag (country scope, off by default).
 --
--- Rollback: `0051_calendar_capacity.down.sql` (guarded; re-expands peak rows into `country_price`).
+-- Rollback: `0053_calendar_capacity.down.sql` (guarded; re-expands peak rows into `country_price`).
 
 SET LOCAL ROLE app_owner;
 

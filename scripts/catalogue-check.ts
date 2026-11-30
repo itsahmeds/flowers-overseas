@@ -1103,7 +1103,7 @@ function checkSurchargeAmounts(input: CatalogueCheckInput): Problem[] {
     if (row.surchargeKind === null) continue;
     const destination = destinations.get(row.countryIso2);
     if (destination === undefined) continue;
-    // The only kind a row carries since `0051`: a peak day is a `country_calendar_day` (spec 024).
+    // The only kind a row carries since `0053`: a peak day is a `country_calendar_day` (spec 024).
     const expected = destination.sundaySurchargeMinor;
     if (row.retailMinor !== expected) {
       problems.push({

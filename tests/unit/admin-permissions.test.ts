@@ -68,6 +68,14 @@ const MATRIX: Record<string, readonly string[]> = {
   "country.status": ["admin"],
   // spec 012b §5.2 "Permission rows" (TASK-299): the photo upload.
   "media.upload": ["admin", "content"],
+  // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
+  "catalogue.read": ["admin", "ops", "content"],
+  // spec 044 §5.2 "Permission rows" (TASK-323, AC-19): writing and publishing admin and content;
+  // unpublishing and the authors admin only.
+  "blog.edit": ["admin", "content"],
+  "blog.publish": ["admin", "content"],
+  "blog.unpublish": ["admin"],
+  "blog.authors": ["admin"],
   // spec 024 §5.1 amendment 7 (TASK-496): the calendar and florist capacity, admin and ops.
   "calendar.edit": ["admin", "ops"],
   "capacity.edit": ["admin", "ops"],

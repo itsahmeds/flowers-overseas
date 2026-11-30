@@ -370,6 +370,12 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "productJsonLd",
         "productOfferGateOpen",
         "productOfferNode",
+        // spec 046's Google Merchant feed (TASK-453): a projection of the same view and node.
+        "buildGoogleFeed",
+        "eligibleFeedKeys",
+        "googleFeedDocument",
+        "longestNonDeliveryRun",
+        "previewGoogleFeed",
         // spec 008's listing structured data (TASK-115): the listings' JSON-LD nodes from one
         // `ListingView`, the cards the `ItemList` lists, and the occasions index's grouping that
         // the page and its `ItemList` share so the list's order is the order shown.
@@ -524,6 +530,7 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/listingSchema.ts`,
       // The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
       `${moduleDir}/mega-menu.ts`,
+      `${moduleDir}/merchantFeed.ts`,
       `${moduleDir}/observability.ts`,
       // "Our order" (spec 008 AC-9 as amended; TASK-390).
       `${moduleDir}/our-order.ts`,

@@ -396,7 +396,7 @@ export const partnerBlackout = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
-/* partner_capacity_day (`0051`, spec 024 §5.1)                               */
+/* partner_capacity_day (`0053`, spec 024 §5.1)                               */
 /* -------------------------------------------------------------------------- */
 
 /** `partner_capacity_day.set_by_role`: who set a florist's capacity for a date. */

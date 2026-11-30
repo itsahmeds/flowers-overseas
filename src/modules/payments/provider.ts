@@ -48,6 +48,13 @@ export type PaymentOrderMode = "test" | "live";
  * orders). Nothing else: no name, no email, no address, no card message.
  */
 export interface IntentMetadataInput {
+  /**
+   * Spec 049 §5.2 (TASK-481): what the intent pays for. Absent or `order`: a purchase, named by
+   * `purchaseId`; `subscription`: a prepaid plan, named by `subscriptionId` (`purchaseId` is then
+   * not sent).
+   */
+  readonly subject?: "order" | "subscription";
+  readonly subscriptionId?: string;
   readonly purchaseId: string;
   readonly paymentId: string;
   /** The number of orders the intent pays for (1 to 5). */

@@ -156,7 +156,7 @@ function activeRetailRow(
  * Two conditions, both of them data: the date falls inside the row's half-open window
  * `[activeFrom, activeTo)` — the shape the dataset authors and `catalogue:check` refuses overlaps
  * in — and the date is a Sunday, the one kind a `country_price` row carries since migration
- * `0051` (a peak day is a `country_calendar_day`, spec 024 §5.1).
+ * `0053` (a peak day is a `country_calendar_day`, spec 024 §5.1).
  */
 function surchargeAppliesOn(row: CountryPriceRecord, date: IsoDate): boolean {
   if (row.surchargeKind === null) return false;

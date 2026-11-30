@@ -1,5 +1,5 @@
 /**
- * Migration `0051_calendar_capacity` on a database (spec 024 §5.1, §10 T-01, T-02, T-03; AC-1,
+ * Migration `0053_calendar_capacity` on a database (spec 024 §5.1, §10 T-01, T-02, T-03; AC-1,
  * AC-2, AC-3; TASK-496).
  *
  *  - T-01/T-02: up, down, up on a database holding `peak_day` price rows of products that have
@@ -31,7 +31,7 @@ import {
 
 const server = await probeLocalServer();
 
-const BEFORE = "0050";
+const BEFORE = "0052";
 const FROM = "2027-02-01";
 const DAYS = 59; // through 2027-03-31
 
@@ -59,7 +59,7 @@ async function activeProduct(tx: Tx): Promise<string> {
   return row?.id ?? "";
 }
 
-/** The 0050 dataset shape: retail rows, DE's Sunday rows, both peak windows in both countries. */
+/** The 0052 dataset shape: retail rows, DE's Sunday rows, both peak windows in both countries. */
 async function seedPrices(sql: Sql): Promise<{ products: number }> {
   return sql.begin(async (tx) => {
     const { pl, de } = await destinations(tx);
@@ -173,7 +173,7 @@ async function surchargeSet(sql: Sql): Promise<string[]> {
 }
 
 describe.skipIf(server.url === undefined)(
-  `spec 024 — 0051 up, down, up${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
+  `spec 024 — 0053 up, down, up${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
   () => {
     let scratch: ScratchDatabase;
 
@@ -244,7 +244,7 @@ describe.skipIf(server.url === undefined)(
 );
 
 describe.skipIf(server.url === undefined)(
-  `spec 024 — 0051 constraints${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
+  `spec 024 — 0053 constraints${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
   () => {
     let scratch: ScratchDatabase;
 

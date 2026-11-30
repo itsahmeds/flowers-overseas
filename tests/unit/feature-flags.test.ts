@@ -32,7 +32,7 @@ import {
 /* -------------------------------------------------------------------------- */
 
 describe("T-16 — the registry", () => {
-  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags, spec 012b's placeholder window and spec 024's delivery.capacity", () => {
+  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags, spec 012b's placeholder window, spec 046's merchant.google_feed, spec 049's two subscriptions flags and spec 024's delivery.capacity", () => {
     expect(FEATURE_FLAGS.map((flag) => flag.key)).toEqual([
       "checkout.open",
       "checkout.demo_guard",
@@ -55,6 +55,9 @@ describe("T-16 — the registry", () => {
       "risk.strict",
       "risk.pay_pause",
       "catalogue.placeholder_window",
+      "merchant.google_feed",
+      "subscriptions.open",
+      "subscriptions.materialise",
       "delivery.capacity",
     ]);
   });
@@ -77,6 +80,33 @@ describe("T-16 — the registry", () => {
       scopeKinds: ["global"],
       risk: "standard",
       dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 049's subscriptions.open per country and subscriptions.materialise globally, both high risk (§5.1, §12)", () => {
+    expect(flagDefinition("subscriptions.open")).toEqual({
+      key: "subscriptions.open",
+      scopeKinds: ["country"],
+      risk: "high",
+      dirties: ["catalog"],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+    expect(flagDefinition("subscriptions.materialise")).toEqual({
+      key: "subscriptions.materialise",
+      scopeKinds: ["global"],
+      risk: "high",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 046's merchant.google_feed per country, standard risk, dirtying the catalogue (§5.1)", () => {
+    expect(flagDefinition("merchant.google_feed")).toEqual({
+      key: "merchant.google_feed",
+      scopeKinds: ["country"],
+      risk: "standard",
+      dirties: ["catalog"],
       description: expect.stringMatching(/\S/u) as unknown as string,
     });
   });

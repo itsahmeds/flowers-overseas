@@ -36,7 +36,11 @@ import { CHARGEBACK_OPEN, IN_SET_C } from "./states.ts";
 
 export type DisputeApplied = "changed" | "unchanged" | "unknown";
 
-const PaymentRow = z.object({ id: z.uuid(), purchase_id: z.uuid() });
+/**
+ * A plan's payment (spec 049 §5.1) has no purchase: its dispute is recorded and alerted, and no
+ * order moves (a plan's deliveries are cancelled through the plan, carry-forward in TASK-481).
+ */
+const PaymentRow = z.object({ id: z.uuid(), purchase_id: z.uuid().nullable() });
 
 const DisputeRow = z.object({
   id: z.uuid(),
@@ -56,13 +60,14 @@ const OrderRow = z.object({
 interface Scope {
   readonly executor: OrderExecutor;
   readonly paymentId: string;
-  readonly purchaseId: string;
+  readonly purchaseId: string | null;
   readonly disputeId: string;
   readonly alert: AlertRaiser;
 }
 
 /** The purchase's orders, locked in a fixed order so two runs never deadlock. */
 async function lockedOrders(scope: Scope) {
+  if (scope.purchaseId === null) return [];
   const rows = await scope.executor.execute(sql`
     SELECT id, status, mode FROM "order" WHERE purchase_id = ${scope.purchaseId}
     ORDER BY created_at, id FOR UPDATE`);

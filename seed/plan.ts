@@ -227,6 +227,7 @@ function countryRow(country: CountryConfig): SeedDbRow {
     delivery_days: (ops?.deliveryDays ?? []).map(String),
     sunday_delivery: ops?.sundayDelivery ?? "none",
     guide_published: projected.guide_published,
+    sort_weight: country.sortWeight,
     source: "seed",
   };
 }
@@ -445,6 +446,7 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
           other_flowers: product.flowerTypes.slice(1),
           other_colours: product.colours.slice(1),
           allergen_note: product.allergenNote,
+          core_rank: product.coreRank ?? null,
         };
       }),
     },

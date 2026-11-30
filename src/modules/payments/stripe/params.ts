@@ -31,6 +31,13 @@ export type IntentMetadata = Readonly<
   Record<(typeof INTENT_METADATA_KEYS)[number], string>
 >;
 
+/** The metadata sent: an order intent's seven keys, or a plan's (spec 049 §5.2). */
+type SubjectMetadata = Omit<IntentMetadata, "purchase_id"> & {
+  readonly purchase_id?: string;
+  readonly subject?: "subscription";
+  readonly subscription_id?: string;
+};
+
 export function stripeCreateIntentParams(input: CreateIntentInput) {
   const metadata: IntentMetadata = {
     purchase_id: input.metadata.purchaseId,
@@ -41,13 +48,23 @@ export function stripeCreateIntentParams(input: CreateIntentInput) {
     is_first_order: input.metadata.isFirstOrder ? "true" : "false",
     order_mode: input.metadata.orderMode,
   };
+  // Spec 049 §5.2 (TASK-481): a plan's intent names its subject and its plan, never a purchase.
+  const { purchase_id: purchaseId, ...common } = metadata;
+  const keyed: SubjectMetadata =
+    input.metadata.subject === "subscription"
+      ? {
+          ...common,
+          subject: "subscription" as const,
+          subscription_id: input.metadata.subscriptionId ?? "",
+        }
+      : { purchase_id: purchaseId, ...common };
   return {
     amount: toStripeAmount(input.amount),
     currency: input.amount.currency.toLowerCase(),
     capture_method: "automatic",
     payment_method_types: [...input.methodTypes],
     payment_method_options: { card: { request_three_d_secure: "any" } },
-    metadata,
+    metadata: keyed,
     description: input.description,
   } as const;
 }

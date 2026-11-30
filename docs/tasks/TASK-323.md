@@ -42,11 +42,17 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: built in PR 396 with TASK-322 and TASK-325. Permission rows and nav; `/admin/blog` list, new, editor, preview, authors; actions in `src/app/admin/(signed-in)/blog/actions.ts`; admin reads in `src/modules/content/blog/db/admin.ts`; blog URLs in spec 012b's existence diff and the removal-guard exemption wired from both publish actions.
+
+## Copy approval
+
+- founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-322.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 044 Appendix A, founder 2026-10-21 "blog ok" (TASK-322); the founder did not read this text: the 117 admin texts of /admin/blog (`admin.nav.blog`, `admin.blog.*` outside `admin.blog.rule.*`), exactly as printed.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 396. **AC-19**: the four rows in `ADMIN_PERMISSIONS` (`src/modules/admin/permissions.ts`), pinned cell by cell in `tests/unit/admin-permissions.test.ts`; every new page and action is found by `admin-unauthenticated.test.ts` from the file tree (green) and every `admin.blog.*` key formats in `admin-scans.test.ts`; the preview (`[postId]/preview/page.tsx`) renders the newest revision with the public `BlogPostPage` inside the admin shell. **AC-15**: `publishBlogPostAction` asks for one spec 012b run only when `publishRunNeeded()` says the running manifest lacks the post (`form.ts`), `publishBlogChangesAction` purges the command's three tags and asks none; blog URLs join `databaseUrlSet()` and `isStructuralPath()` so a run adds them. **AC-16**: `unpublishBlogPostAction` is `blog.unpublish` (admin only) with reason and typed slug; `unpublishedBlogPaths()` feeds `requestPublishFromAdmin({ exempt })` from both publish actions, and `isRemovalRefused` exempts exactly those (`tests/unit/blog-admin.test.ts`). Tests: unit `blog-admin.test.ts` (14), integration `blog-admin.test.ts` (4, scratch Postgres 16).
+
+**Carry-forwards.** (1) The editor is a server form with one island, not the artboard's full layout: the link picker is a copyable list under the form (no insert at the cursor), the checks card and the publish-run progress steps are not drawn (the run is followed on `/admin/publish`), tags are typed as codes rather than chips, and there is no reassign control (the `reassignAuthor` command exists); T-22's `admin-blog-edit` baseline is not taken. (2) The list's "Draft" chip has no source in slice A: every saved revision has passed the hard rules, so an unapproved one shows "Awaiting approval" and an approved one "Approved". (3) The browser halves of AC-15 and AC-16 (edge HTML within 60 s on a preview) need a deployment with a database. (4) Admin copy is the builder's wording of the artboards' slots, `reviewed: false`; recorded by `record-approval-322.py`.

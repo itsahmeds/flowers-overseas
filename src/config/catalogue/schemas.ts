@@ -882,7 +882,7 @@ export const AddonRegistrySchema = z
 /* -------------------------------------------------------------------------- */
 
 /**
- * `country_price.surcharge_kind` — spec 002 §5.1's CHECK list as migration `0051` narrowed it.
+ * `country_price.surcharge_kind` — spec 002 §5.1's CHECK list as migration `0053` narrowed it.
  * Dated rows, never a multiplier; a peak day's surcharge is a `country_calendar_day` (spec 024).
  */
 export const surchargeKinds = ["sunday"] as const;

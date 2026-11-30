@@ -69,7 +69,8 @@ export const COUNTRY_REGISTRY_QUERY = `
          iana_zone,
          to_char(same_day_cutoff_local, 'HH24:MI') AS same_day_cutoff_local,
          delivery_days,
-         sunday_delivery
+         sunday_delivery,
+         sort_weight
   FROM public.country
   ORDER BY iso2`;
 
@@ -86,6 +87,7 @@ export const CountryRegistryRowSchema = z
       .nullable(),
     delivery_days: z.array(z.string().regex(/^[1-7]$/u)),
     sunday_delivery: z.enum(["none", "peak", "always"]),
+    sort_weight: z.number().int(),
   })
   .strict();
 export type CountryRegistryRow = z.infer<typeof CountryRegistryRowSchema>;
@@ -137,8 +139,8 @@ export function countryRegistryFromRows(
       region: country.region,
       nameKey: country.nameKey,
       slugs: country.slugs,
-      // `country.sort_weight` arrives with TASK-395's migration; until then the file's weight.
-      sortWeight: country.sortWeight,
+      // `country.sort_weight` (TASK-395's `0050`), edited on the admin country page (TASK-396).
+      sortWeight: row.sort_weight,
       corridorPagePublished: country.corridorPagePublished,
       guidePublished: row.guide_published,
       ...(country.citiesKey === undefined
@@ -156,6 +158,7 @@ export const COUNTRY_PARITY_FIELDS = [
   "guidePublished",
   "corridorPagePublished",
   "operations",
+  "sortWeight",
 ] as const;
 export type CountryParityField = (typeof COUNTRY_PARITY_FIELDS)[number];
 
