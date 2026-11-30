@@ -74,17 +74,34 @@ const PINNED_EXPORTS = [
   "launchLocaleCodes",
   "launchLocales",
   "countGraphemes",
+  // TASK-447 (spec 019): a currency's name in the locale, for the discount summary.
+  "formatCurrencyName",
   "formatDate",
   // Added by TASK-187 (spec 008 A15, the country occasion's date): the parts of one
   // `formatDate` value, so the artboard's day, month, weekday and year come from one formatter.
   "formatDateParts",
   "formatList",
+  "formatMinorNumber",
   "formatMoney",
   "formatNumber",
+  // TASK-440 (spec 030b §5.2): the admin finance formatters, exact decimals into `Intl`.
+  "formatPercentBp",
   "formatPercentFromBasisPoints",
   "formatRange",
+  // TASK-437: a range's two ends, for a key that joins them in words (no dash).
+  "formatRangeEnds",
+  "formatRatePpm",
+  "formatRatingBp",
+  // TASK-204 (spec 010 AC-12): a country's name in the locale, for the residence select.
+  "formatRegionName",
   "formatRelativeTime",
   "formatTimeInZone",
+  // TASK-445 (spec 019): an admin wall-clock date-time to and from an instant in a zone.
+  "instantToWallClock",
+  "wallClockToInstant",
+  // TASK-449: the reminder email's source hash and per-locale reviewed check.
+  "messageSourceHash",
+  "messagesReviewedFor",
   "loadMessages",
   // TASK-119: the language popup's gate attribute, rendered on `<html>` by the layout.
   "localeGateDocumentAttributes",
@@ -127,6 +144,17 @@ const PINNED_EXPORTS = [
   // or CEST at this instant". **No date is computed there**: every piece of arithmetic that
   // turns these integers into a delivery grid is in `src/modules/geo/delivery` (plan/03 §9/§10).
   "zonedClock",
+  // Added by TASK-293 (spec 012b §5.2): the review ledger's entry points — the one writer
+  // (`attest`, and `requestChange`, an attestation with a note), the review state of a subject
+  // and its hash. Functions over the ledger; the database and snapshot providers stay inside.
+  "attest",
+  "requestChange",
+  "reviewState",
+  "subjectHash",
+  // Added by TASK-321 (spec 044 §2.4): the blog revision's hash, `subjectHash`'s third kind.
+  "blogRevisionHash",
+  "AttestInputSchema",
+  "RequestChangeInputSchema",
 ].sort();
 
 /**
@@ -143,6 +171,9 @@ const PINNED_SCHEMA_EXPORTS = [
   "MessageMetaSchema",
   "MessagesSchema",
   "MoneySchema",
+  // TASK-293: what an admin action parses a review decision with (spec 012b §5.2).
+  "AttestInputSchema",
+  "RequestChangeInputSchema",
 ];
 
 /** Names that must never appear in the barrel, with the reason each is a seam and not an API. */
@@ -168,6 +199,9 @@ const FORBIDDEN_EXPORTS = [
   "localeRegistryOf",
   "getMessageSource",
   "resolveCatalogue",
+  // TASK-293: the ledger's providers are seams, not an API.
+  "dbAttestationProvider",
+  "snapshotAttestationProvider",
 ];
 
 describe("the i18n barrel (AC-3)", () => {

@@ -54,6 +54,9 @@ export const SCANNED_PATHS = [
   // own manifest and nothing else — no database, no network, no clock — which is why
   // `pnpm media:variants --check` is a CI gate that needs no service (spec 006 AC-1, AC-14).
   "seed/media-variants.ts",
+  // TASK-082: the ladder `seed/media-variants.ts` re-exports, moved out so the derive worker can
+  // share it; the same no-database property, now asserted on the file that holds the code.
+  "seed/derive.ts",
   // spec 006 AC-1 (TASK-075): the dataset gate, its byte budgets and its fixture-overlay tooling.
   // `pnpm seed:check` runs on every pull request with `DATABASE_URL` unset and must keep working
   // that way for as long as spec 002's provisioning is parked — and afterwards, because a gate
@@ -67,6 +70,15 @@ export const SCANNED_PATHS = [
   // (TASK-083) will live beside `seed/index.ts`, which is deliberately outside this set.
   "seed/diff.ts",
   "seed/target.ts",
+  // spec 006 AC-1, the whole-seam close (TASK-081): the two §2.2–§2.5 files the entries above
+  // did not reach. The demo watermark and its pixel check (§2.5, TASK-080) and the prompt
+  // records' generator for the remaining imagery (§2.4, §14 A7, TASK-144) read committed data and
+  // `sharp` only. `seed/index.ts` (the importer), `seed/plan.ts` (spec 002's seed plan, which it
+  // feeds) and `scripts/media-upload.ts` (§2.6, the bucket) stay outside the set by design;
+  // `tests/unit/seed-no-db-seam.test.ts` names every spec 006 file and fails one that is in
+  // neither list.
+  "seed/watermark.ts",
+  "scripts/imagery-prompts-remaining.ts",
   // spec 004 AC-2 (TASK-056): **the whole of `src/modules/ui`**, which is the rest of what spec
   // 004 added — tokens, primitives, icons, fonts, chrome, the home sections, the consent sheet and
   // the notice shell. TASK-079 could only name `media/` because the module was still being
@@ -74,6 +86,13 @@ export const SCANNED_PATHS = [
   // that becomes checkable. `src/modules/ui/media` is no longer listed separately: this entry is
   // recursive and listing it twice would report every hit in it twice.
   "src/modules/ui",
+  // spec 011 task 1 (TASK-210): the florists' public pages and the inbox's presentational half
+  // ship with no database. `src/modules/partners` will gain the read models and commands that
+  // read Postgres (TASK-214, TASK-215), so the no-database files are named, not the module.
+  "src/modules/partners/index.ts",
+  "src/modules/partners/inbox",
+  "src/modules/partners/public",
+  "src/modules/partners/ui",
   // spec 004 AC-2 (TASK-056): the route tree the spec added or rewrote. Named file by file rather
   // than as `src/app`, for the reason the seed entries give: `src/app/api/` grows handlers that
   // *will* read the database the day spec 002 unparks (spec 013's checkout, spec 012's admin), and
@@ -101,8 +120,26 @@ export const SCANNED_PATHS = [
   // a database for a per-tenant host is the day the no-database render is over.
   "src/lib/media-origin.ts",
   // spec 004 §2 "Analytics": the gated GA4 loader. It reads one env variable and renders two
-  // script elements; a database import here would be a surprise of the worst kind.
-  "src/modules/analytics",
+  // script elements; a database import here would be a surprise of the worst kind. Named file by
+  // file since spec 023 (TASK-491) gave the module its two server-side database halves, which
+  // stay outside the set: `record.ts` (the order-context insert) and `outbox/` (the Measurement
+  // Protocol job handler).
+  "src/modules/analytics/client",
+  "src/modules/analytics/client.ts",
+  "src/modules/analytics/consent-sources.ts",
+  "src/modules/analytics/context.ts",
+  "src/modules/analytics/discount-events.ts",
+  "src/modules/analytics/events.ts",
+  "src/modules/analytics/ga4.ts",
+  "src/modules/analytics/index.ts",
+  "src/modules/analytics/items.ts",
+  "src/modules/analytics/location.ts",
+  "src/modules/analytics/money.ts",
+  "src/modules/analytics/mp",
+  "src/modules/analytics/page.ts",
+  "src/modules/analytics/search-event.ts",
+  "src/modules/analytics/ui",
+  "src/modules/analytics/views.ts",
   // spec 007 AC-1 (TASK-087): the corridor content model, its provider seam and its gate. The
   // whole of spec 007's Phase 0 is buildable and testable with no database — the corpus is
   // committed markdown read at build time — and `dbCountryContentProvider` arrives as a *second*
@@ -143,10 +180,20 @@ export const SCANNED_PATHS = [
  * A scanned module's database adapter directory, left out of the walk (spec 012b §5.2, §12:
  * "`check:no-db` keeps covering `src/modules/catalog` outside `db/`"; TASK-292). The database
  * implementation of a provider seam lives there and nowhere else in the module, so everything else
- * in the module stays provably database-free. `src/modules/geo/db` holds `dbCountryRegistry`;
- * TASK-070 adds `src/modules/catalog/db` for the catalogue providers.
+ * in the module stays provably database-free. `src/modules/geo/db` holds `dbCountryRegistry`,
+ * `src/modules/i18n/db` the review ledger's `attest()` (TASK-293); `src/modules/catalog/db` holds
+ * the catalogue, price and FX providers (TASK-070).
  */
-export const DATABASE_ADAPTER_DIRS = ["src/modules/geo/db"] as const;
+export const DATABASE_ADAPTER_DIRS = [
+  "src/modules/geo/db",
+  // spec 012b §2.4 (TASK-293): the review ledger's writer and reads (`attest()`).
+  "src/modules/i18n/db",
+  // spec 044 §5.2 (TASK-321): the blog's database provider and commands; the rest of
+  // `src/modules/content` stays database-free (spec 041 §2).
+  "src/modules/content/blog/db",
+  // TASK-070: the catalogue, price and FX providers.
+  "src/modules/catalog/db",
+] as const;
 
 const SCANNED_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx"];
 

@@ -32,13 +32,151 @@ import {
 /* -------------------------------------------------------------------------- */
 
 describe("T-16 — the registry", () => {
-  it("holds exactly spec 010's two checkout flags and spec 018's two", () => {
+  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags, spec 012b's placeholder window, spec 046's merchant.google_feed and spec 049's two subscriptions flags", () => {
     expect(FEATURE_FLAGS.map((flag) => flag.key)).toEqual([
       "checkout.open",
       "checkout.demo_guard",
       "account.open",
+      "account.recipients",
+      "account.reminders",
       "invoice.issue",
+      "payments.stripe",
+      "reviews.invite",
+      "reviews.trustpilot",
+      "routing.auto",
+      "notifications.email",
+      "payouts.accrue",
+      "checkout.discount_codes",
+      "alerts.push",
+      "payments.balance_fetch",
+      "analytics.mp_send",
+      "marketing.basket_reminder",
+      "risk.gate",
+      "risk.strict",
+      "risk.pay_pause",
+      "catalogue.placeholder_window",
+      "merchant.google_feed",
+      "subscriptions.open",
+      "subscriptions.materialise",
     ]);
+  });
+
+  it("registers spec 012b's placeholder window: global, high risk, dirties nothing, one way", () => {
+    expect(flagDefinition("catalogue.placeholder_window")).toEqual({
+      key: "catalogue.placeholder_window",
+      scopeKinds: ["global"],
+      risk: "high",
+      dirties: [],
+      // TASK-297 (AC-16): turned off once, never on again.
+      oneWay: "off",
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 034's marketing.basket_reminder as global, standard risk, dirtying nothing (§5.1 E, §12)", () => {
+    expect(flagDefinition("marketing.basket_reminder")).toEqual({
+      key: "marketing.basket_reminder",
+      scopeKinds: ["global"],
+      risk: "standard",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 049's subscriptions.open per country and subscriptions.materialise globally, both high risk (§5.1, §12)", () => {
+    expect(flagDefinition("subscriptions.open")).toEqual({
+      key: "subscriptions.open",
+      scopeKinds: ["country"],
+      risk: "high",
+      dirties: ["catalog"],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+    expect(flagDefinition("subscriptions.materialise")).toEqual({
+      key: "subscriptions.materialise",
+      scopeKinds: ["global"],
+      risk: "high",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 046's merchant.google_feed per country, standard risk, dirtying the catalogue (§5.1)", () => {
+    expect(flagDefinition("merchant.google_feed")).toEqual({
+      key: "merchant.google_feed",
+      scopeKinds: ["country"],
+      risk: "standard",
+      dirties: ["catalog"],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 047's checkout.discount_codes per country, standard risk, dirtying nothing (§12)", () => {
+    expect(flagDefinition("checkout.discount_codes")).toEqual({
+      key: "checkout.discount_codes",
+      scopeKinds: ["country"],
+      risk: "standard",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 023's analytics.mp_send as global, standard risk, dirtying nothing (§12)", () => {
+    expect(flagDefinition("analytics.mp_send")).toEqual({
+      key: "analytics.mp_send",
+      scopeKinds: ["global"],
+      risk: "standard",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 030b's payments.balance_fetch as global, standard risk, dirtying nothing (§5.1, §12)", () => {
+    expect(flagDefinition("payments.balance_fetch")).toEqual({
+      key: "payments.balance_fetch",
+      scopeKinds: ["global"],
+      risk: "standard",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 030a's payouts.accrue as global and high-risk (§5.1, §12)", () => {
+    expect(flagDefinition("payouts.accrue")).toEqual({
+      key: "payouts.accrue",
+      scopeKinds: ["global"],
+      risk: "high",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 016's rollback switches as high-risk: routing.auto per country, notifications.email global (§5.1, §12)", () => {
+    expect(flagDefinition("routing.auto")).toEqual({
+      key: "routing.auto",
+      scopeKinds: ["country"],
+      risk: "high",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+    expect(flagDefinition("notifications.email")).toEqual({
+      key: "notifications.email",
+      scopeKinds: ["global"],
+      risk: "high",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it("registers spec 018's account.recipients and account.reminders as global, standard risk, dirtying nothing (C.11)", () => {
+    for (const key of ["account.recipients", "account.reminders"] as const) {
+      expect(flagDefinition(key)).toEqual({
+        key,
+        scopeKinds: ["global"],
+        description: expect.stringMatching(/\S/u) as unknown as string,
+        risk: "standard",
+        dirties: [],
+      });
+    }
   });
 
   it("registers spec 018's flags: account.open global or per locale, invoice.issue per country", () => {
@@ -57,6 +195,29 @@ describe("T-16 — the registry", () => {
       description: expect.stringMatching(/\S/u) as unknown as string,
     });
   });
+
+  it("registers payments.stripe as global and high-risk, dirtying the trust points' pages (spec 013 §12; spec 004 AC-116 (c))", () => {
+    expect(flagDefinition("payments.stripe")).toEqual({
+      key: "payments.stripe",
+      scopeKinds: ["global"],
+      risk: "high",
+      dirties: ["trust"],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+  });
+
+  it.each(["reviews.invite", "reviews.trustpilot"] as const)(
+    "registers %s as global and high-risk, dirtying no public page (spec 022a §12)",
+    (key) => {
+      expect(flagDefinition(key)).toEqual({
+        key,
+        scopeKinds: ["global"],
+        risk: "high",
+        dirties: [],
+        description: expect.stringMatching(/\S/u) as unknown as string,
+      });
+    },
+  );
 
   it("registers checkout.open with country scope, standard risk and the catalog:{iso2} tag", () => {
     expect(flagDefinition("checkout.open")).toEqual({
@@ -122,9 +283,11 @@ describe("T-16 — the registry", () => {
   it("knows its keys and no others", () => {
     expect(isRegisteredFlagKey("checkout.open")).toBe(true);
     expect(isRegisteredFlagKey("checkout.demo_guard")).toBe(true);
-    expect(isRegisteredFlagKey("payments.stripe")).toBe(false);
+    expect(isRegisteredFlagKey("payments.stripe")).toBe(true);
+    // Seeded by 0009 but not registered: spec 014 registers it.
+    expect(isRegisteredFlagKey("payments.mollie")).toBe(false);
     expect(isRegisteredFlagKey("checkout.opened")).toBe(false);
-    expect(() => flagDefinition("payments.stripe" as never)).toThrow(
+    expect(() => flagDefinition("payments.mollie" as never)).toThrow(
       UnregisteredFlagError,
     );
   });
@@ -159,7 +322,7 @@ describe("FlagToggleSchema", () => {
   it.each([
     [
       {
-        key: "payments.stripe",
+        key: "payments.mollie",
         scope: { kind: "global", ref: "*" },
         enabled: true,
       },
@@ -337,7 +500,7 @@ describe("T-16 — isEnabled", () => {
   it("refuses an unregistered key, before reading anything", async () => {
     const load = vi.fn(() => Promise.resolve(snapshot({})));
     const reader = createFlagReader({ load });
-    await expect(reader.isEnabled("payments.stripe" as never)).rejects.toThrow(
+    await expect(reader.isEnabled("payments.mollie" as never)).rejects.toThrow(
       UnregisteredFlagError,
     );
     await expect(reader.isEnabled("checkout.opened" as never)).rejects.toThrow(

@@ -34,6 +34,11 @@ describe("the shell catalogue", () => {
   it("ships the spec 003 §2 shell namespaces plus spec 004's chrome namespaces", () => {
     expect([...MESSAGE_NAMESPACES].sort()).toEqual([
       "a11y",
+      // `account` and `auth` are the buyer account's namespaces (spec 018 and its sign-in), on
+      // `noindex` routes under `(account)` and the buyer auth API; `reviews` is spec 022a's
+      // (TASK-368 to TASK-373); `search` is the site search's (spec 045).
+      "account",
+      "auth",
       // `catalog` is spec 005 §7's namespace: the tier, add-on, surcharge and facet **label
       // keys** the authored dataset refers to, seeded `retained: true` by TASK-062 and rendered
       // from TASK-067. It is deliberately in no `ROUTE_NAMESPACES` entry, so it reaches no
@@ -70,11 +75,18 @@ describe("the shell catalogue", () => {
       // summary, add-on, trust and related headings. Server Components only, so no
       // `ROUTE_NAMESPACES` entry and no client bytes.
       "delivery",
+      // `destination` and `waitlist` are spec 004 §14 A-founder-2026-10-24a item 3's (TASK-395):
+      // the not-live line and the waitlist, on the noindex chooser page only.
+      "destination",
       "destinations",
       // `destinationsHub` is spec 007 §7's second namespace (TASK-092): the all-destinations
       // hub's `h1`, intro, region headings and the one state line a destination without a page
       // in this locale carries.
       "destinationsHub",
+      // `emails`, `floristAuth` and `floristInbox` are spec 011 §7's (TASK-212): the florist
+      // sign-in email, the sign-in pages and the inbox chrome, all under `FLORIST_BASE_PATH` or in
+      // email, so in no `ROUTE_NAMESPACES` entry and in no indexable page's share (A17).
+      "emails",
       "errors",
       // `faq`, `occasions` and `trust` are the locale home's lower sections (TASK-053): the five
       // `<details>` questions, the occasion tiles and dated occasions, and the three trust
@@ -83,11 +95,17 @@ describe("the shell catalogue", () => {
       // `finder` and `home` are the locale home's own copy (TASK-052): the hero, the finder card,
       // the destination states and the four-fact proof row.
       "finder",
+      "floristAuth",
+      "floristInbox",
       "footer",
+      "forFlorists",
       "home",
       // `infoPages` is spec 041 §7's namespace (TASK-182): the trust pages' not-open line, the
       // help page's contact block and the about page's company line. Server Components only.
       "infoPages",
+      // `invoice` is spec 018 §7's namespace (TASK-342): the invoice and credit-note PDF's labels,
+      // read by the renderer in the `invoice.render` job only, so in no `ROUTE_NAMESPACES` entry.
+      "invoice",
       // `languagePopup` is the language popup's seven strings (spec 003 §14 A16, TASK-119), which
       // replaced the suggestion strip's `banner`: resolved on the server by `languagePopupCopy()`
       // and handed to the island as props, so it is in no `ROUTE_NAMESPACES` entry.
@@ -109,13 +127,22 @@ describe("the shell catalogue", () => {
       // the confirmation states' payment lines, all on `noindex` checkout routes.
       "payments",
       "product",
+      "reviews",
+      "search",
       // `shop` is spec 008 §7's namespace (TASK-108): the listing grid's accessible name, the
       // toolbar's count, its three sort labels and the ranking disclosure, the pagination labels
       // and the empty state's two sentences. Like `catalog` and `media` it is in no
       // `ROUTE_NAMESPACES` entry — every component that reads it is a Server Component and the
       // whole set adds zero client bytes (spec 008 §5.4).
       "shop",
+      // Spec 018 §7 (TASK-338): the tracking page and the lookup form's labels.
+      "trackLookup",
+      "tracking",
       "trust",
+      "waitlist",
+      // `whatsapp` is spec 016 §7's (TASK-332): the florist's WhatsApp message, read only by the
+      // email templates, so in no `ROUTE_NAMESPACES` entry and in no indexable page's share.
+      "whatsapp",
     ]);
   });
 

@@ -46,6 +46,7 @@ import { BASKET_MAX_LINES } from "@/config/checkout";
 import { isCountryIso2 } from "@/config/countries";
 import type { CurrencyCode } from "@/config/currencies";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
+import { EnvValidationError } from "@/lib/env.schema";
 import { logger } from "@/lib/logger";
 import {
   type Quote,
@@ -68,6 +69,7 @@ import {
   loadDraft,
   saveDraft,
 } from "./draft";
+import { dateRefusalReason } from "./dates";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
 import {
   BasketCurrencyUnavailable,
@@ -119,6 +121,36 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
+/** Where the product page's two submits post (`formaction`, AC-5): `config/checkout-entry.ts`. */
+export { CHECKOUT_START_PATH } from "@/config/checkout-entry";
+
+/**
+ * The product page's form as `CheckoutStartSchema` reads it (AC-5, TASK-206): the size radio is
+ * named `tier` (the page's `GET` form shares it with the size island), and the page carries what
+ * it displayed for **each** size as `expect-{tierKey}`, because the size can change after the
+ * page was served; the one matching the posted size is `expectedTotalMinor`. A body already in the
+ * schema's own shape passes unchanged.
+ */
+export function startFields(
+  fields: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (key === "tier" || key.startsWith("expect-")) continue;
+    out[key] = value;
+  }
+  const tier = fields["tier"];
+  if (out["tierKey"] === undefined && tier !== undefined) out["tierKey"] = tier;
+  const shown =
+    out["tierKey"] === undefined
+      ? undefined
+      : fields[`expect-${out["tierKey"]}`];
+  if (out["expectedTotalMinor"] === undefined && shown !== undefined) {
+    out["expectedTotalMinor"] = shown;
+  }
+  return out;
+}
+
 /** The posted form: string fields only (a file part is refused), each key once. */
 const StartBodySchema = z.record(z.string().max(256), z.string().max(256));
 
@@ -133,7 +165,7 @@ async function formFields(
     const parsed = StartBodySchema.safeParse(
       Object.fromEntries((await request.formData()).entries()),
     );
-    return parsed.success ? parsed.data : null;
+    return parsed.success ? startFields(parsed.data) : null;
   } catch {
     return null;
   }
@@ -167,6 +199,14 @@ function refused(code: string): void {
   logger.info({ code }, "checkout.refused");
 }
 
+/**
+ * The product page offered the product but the runtime database holds no row for it: a database
+ * migrated but not seeded (`pnpm db:seed --insert-only`), an operator's fault, so it is loud.
+ */
+function notInDatabase(): void {
+  logger.error({ code: "product_not_in_database" }, "checkout.refused");
+}
+
 /** A refusal into an existing basket (item 4): the notice is stored, no line is (AC-78 keys). */
 async function refuseIntoBasket(
   draft: Draft,
@@ -191,7 +231,38 @@ async function refuseIntoBasket(
   return seeOther(`/${locale}/basket`);
 }
 
-/** `POST /api/checkout/start`. */
+/**
+ * The name and Postgres `SQLSTATE` of an unexpected failure, for the log line: never its message,
+ * which can quote a row (`Key (…)=(…)`), a query's parameters or a connection string. Drizzle
+ * wraps the driver's error, so the `SQLSTATE` is looked for along the `cause` chain: `42P01` (a
+ * table missing: the runtime database is not migrated), `42501` (a role or grant), `28P01` (the
+ * login), `3D000` (no such database).
+ */
+export function failureFields(error: unknown): Record<string, string> {
+  const fields: Record<string, string> = {
+    error_name: error instanceof Error ? error.name : typeof error,
+  };
+  for (
+    let current: unknown = error, depth = 0;
+    typeof current === "object" && current !== null && depth < 5;
+    current = (current as { cause?: unknown }).cause, depth += 1
+  ) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/u.test(code)) {
+      fields["sql_state"] = code;
+      break;
+    }
+  }
+  return fields;
+}
+
+/**
+ * `POST /api/checkout/start`. Never a 500 (TASK-504): whatever the steps below throw (a database
+ * that is unreachable or not migrated, a role without a grant, an environment that fails
+ * validation) is logged once at error level with the code `start_failed`, the error's name and
+ * its `SQLSTATE`, and the buyer is sent back to the product page, which shows the destination's
+ * state, exactly like any other refusal. Nothing is written by a start that failed.
+ */
 export async function startCheckout(
   request: Request,
   dependencies: StartDependencies = {},
@@ -203,6 +274,22 @@ export async function startCheckout(
   }
 
   const fields = await formFields(request);
+  try {
+    return await startFromFields(request, fields, dependencies);
+  } catch (error) {
+    logger.error(
+      { code: "start_failed", ...failureFields(error) },
+      "checkout.refused",
+    );
+    return seeOther(await backTo(fields).catch(() => "/"));
+  }
+}
+
+async function startFromFields(
+  request: Request,
+  fields: Record<string, string> | null,
+  dependencies: StartDependencies,
+): Promise<Response> {
   const parsed = CheckoutStartSchema.safeParse(fields ?? undefined);
   if (!parsed.success) {
     refused("invalid_selection");
@@ -273,8 +360,20 @@ export async function startCheckout(
   }
 
   // The product page offers a date only when the destination is live (spec 009 AC-8); in `demo`
-  // and `test` step 1 shows the demo calendar, so a posted date is not carried over.
-  const deliveryDate = mode === "live" ? (start.date ?? null) : null;
+  // and `test` step 1 shows the demo calendar, so a posted date is not carried over. A live date
+  // the destination cannot deliver at `now` (a day already past, a closed Sunday, a holiday, a
+  // passed cutoff: a cached page can still show one) is refused here, never stored: the line
+  // starts with no date and step 1 asks for one (TASK-504).
+  const postedDate = mode === "live" ? (start.date ?? null) : null;
+  const dateRefusal =
+    postedDate === null ? null : dateRefusalReason(countryIso, postedDate, now);
+  if (dateRefusal !== null) {
+    logger.info(
+      { reason_key: dateRefusal, country_iso: countryIso, mode },
+      "checkout.date_refused",
+    );
+  }
+  const deliveryDate = dateRefusal === null ? postedDate : null;
   const selection = {
     countryIso,
     sku: start.sku,
@@ -300,7 +399,12 @@ export async function startCheckout(
         connection,
       );
     }
-    refused("no_price");
+    if (error instanceof EnvValidationError) {
+      // A deployment without `QUOTE_SIGNING_SECRET` cannot sign a price, so every start is sent
+      // back to the product page: an operator's fault, not the buyer's, and loud (TASK-504). The
+      // code is the one field, so nothing of the secret can reach a log.
+      logger.error({ code: "quote_signing_unavailable" }, "checkout.refused");
+    } else refused("no_price");
     return seeOther(await backTo(fields));
   }
 
@@ -364,7 +468,7 @@ export async function startCheckout(
       return seeOther(destination, [basketCookieHeader(appended.position)]);
     }
     if (appended.status === "missing") {
-      refused("product_not_in_database");
+      notInDatabase();
       return seeOther(await backTo(fields));
     }
     // `placed`: placed between the read and the lock; a new basket below.
@@ -375,7 +479,7 @@ export async function startCheckout(
     connection,
   );
   if (created === null) {
-    refused("product_not_in_database");
+    notInDatabase();
     return seeOther(await backTo(fields));
   }
   logger.info(

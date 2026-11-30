@@ -10,7 +10,10 @@
  *  2. Send flowers, the full-width send pill;
  *  3. spec 003's `LocaleSwitcher`, mounted with its markup unchanged (spec 003 AC-3), and the
  *     currency as text with its localised label (AC-8: no cookie, the same for every visitor);
- *  4. the help line, the WhatsApp link the notice bar carries from `lg` up.
+ *  4. the help line, the WhatsApp link the notice bar carries from `lg` up;
+ *
+ * and, first, the header's search form (spec 045 §2.1, AC-1; TASK-404): the same GET form the `md`-up
+ * search panel holds, so the words can be typed without leaving the Menu.
  *
  * **A native disclosure** (`<details>`/`<summary>`): it opens and closes with JavaScript off, and
  * it is the one control below `md` besides the logo. With JavaScript on, the header's motion module (`MotionIsland`, TASK-194) adds `Esc`
@@ -28,7 +31,7 @@
  * the home's `#send`). The scrim is `display: none` until the module has loaded, so with JavaScript off,
  * or before the deferred module arrives, the native `<details>` is all there is.
  *
- * The panel scrolls inside itself (`max-block-size` of the viewport under the 65 px header,
+ * The panel scrolls inside itself (`max-block-size` of the viewport under the 122 px header with its search row,
  * `overscroll-contain`): the header is sticky, so a panel taller than the screen would otherwise
  * leave its foot where no scroll can reach it (WCAG 1.4.10, 360 × 640).
  *
@@ -37,8 +40,6 @@
  * their own attributes, so a test of one never counts the other.
  */
 import type { ReactElement, ReactNode } from "react";
-
-import { Button } from "../primitives/Button.tsx";
 
 export interface MenuSheetLink {
   readonly id: string;
@@ -53,12 +54,22 @@ export interface MenuSheetProps {
   readonly closeLabel: string;
   /** The links list's accessible name, the category row's (`nav.categories.label`). */
   readonly navLabel: string;
-  /** The header's published entries, in the row's order. */
+  /**
+   * The mega menu's six accordions (`MegaMenuAccordions`, spec 004 §14 A-founder-2026-10-24a item
+   * 5, AC-104), after the selector's place (TASK-384).
+   */
+  readonly menu: ReactNode;
+  /** The header's published end entries (account, for florists), once their pages exist. */
   readonly links: readonly MenuSheetLink[];
-  /** Send flowers: the home's sentence. */
-  readonly send: { readonly href: string; readonly label: string };
   /** Spec 003's `LocaleSwitcher`, as the header mounts it. */
   readonly switcher: ReactNode;
+  /**
+   * The header's search form (`HeaderSearchForm`, spec 045 §2.1; TASK-404), first in the panel;
+   * absent while search has no page.
+   */
+  readonly search?: ReactNode;
+  /** The "Sending to" selector (TASK-384), the line after the search form. */
+  readonly selector?: ReactNode;
   readonly currency: { readonly code: string; readonly label: string };
   readonly help: { readonly href: string; readonly label: string };
   readonly className?: string;
@@ -72,9 +83,11 @@ export function MenuSheet({
   label,
   closeLabel,
   navLabel,
+  menu,
   links,
-  send,
   switcher,
+  search,
+  selector,
   currency,
   help,
   className,
@@ -108,36 +121,42 @@ export function MenuSheet({
           {closeLabel}
         </span>
       </summary>
-      {/* The scrim under the open panel, over the page below the header (65 px on the phone).
+      {/* The scrim under the open panel, over the page below the header (122 px on the phone, its search row included).
           `display: none` until the motion module marks the page (`globals.css`): a tap on it
           closes the Menu only where that module runs. */}
       <div
         aria-hidden="true"
-        className="bg-scrim fixed start-0 end-0 top-[65px] bottom-0 hidden"
+        className="bg-scrim fixed start-0 end-0 top-[122px] bottom-0 hidden"
         data-fo-menu-scrim=""
       />
       <div
-        className="bg-surface border-rule absolute start-0 end-0 top-full grid max-h-[calc(100dvh-65px)] gap-[16px] overflow-y-auto overscroll-contain border-b px-(--gutter-s) pt-[8px] pb-[24px] shadow-md"
+        className="bg-surface border-rule absolute start-0 end-0 top-full grid max-h-[calc(100dvh-122px)] gap-[16px] overflow-y-auto overscroll-contain border-b px-(--gutter-s) pt-[8px] pb-[24px] shadow-md"
         data-fo-menu-panel
       >
-        <nav aria-label={navLabel}>
-          <ul className="m-0 grid list-none p-0">
-            {links.map((link) => (
-              <li key={link.id}>
-                <a
-                  className="display text-h3 border-rule flex min-h-[52px] items-center border-b"
-                  data-fo-menu-item={link.id}
-                  href={link.href}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <Button href={send.href} size="send">
-          {send.label}
-        </Button>
+        {search === undefined ? null : (
+          <div className="pt-[8px]" data-fo-menu-search="">
+            {search}
+          </div>
+        )}
+        {selector}
+        {menu}
+        {links.length === 0 ? null : (
+          <nav aria-label={navLabel}>
+            <ul className="m-0 grid list-none p-0">
+              {links.map((link) => (
+                <li key={link.id}>
+                  <a
+                    className="border-rule text-ui flex min-h-(--target-min) items-center border-b"
+                    data-fo-menu-item={link.id}
+                    href={link.href}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-x-[14px] gap-y-[8px] text-sm">
           <div className={SWITCHER} data-fo-menu-switcher>
             {switcher}

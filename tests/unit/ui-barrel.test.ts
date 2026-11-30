@@ -34,13 +34,17 @@ describe("src/modules/ui barrel", () => {
         "MIRRORED_IN_RTL",
         "Mark",
         "Wordmark",
-        // chrome (TASK-048), and the header's listing targets the `@header` slot resolves
-        // (TASK-173, TASK-288); the notice bar's price claim, which that slot passes everywhere
-        // but the locale home (TASK-176); the in-context hrefs of spec 043 §5.3 A (TASK-288)
+        // chrome (TASK-048); the notice bar's price claim, which the `@header` slot passes
+        // everywhere but the locale home (TASK-176)
         "NoticePriceClaim",
         "SiteHeader",
-        "headerListingTargets",
-        "inContextListingHrefs",
+        // the mega menu's model, which the catalogue builds and the header draws (TASK-383)
+        "MegaColumnSchema",
+        "MegaEntrySchema",
+        "MegaFeaturedSchema",
+        "MegaMenuModelSchema",
+        "MegaPanelSchema",
+        "panelEntries",
         // layout primitives
         "CONTAINER_WIDTHS",
         "Cluster",
@@ -186,8 +190,18 @@ describe("src/modules/ui barrel", () => {
         // landing a photograph is a data change with no edit under `src/app/` (spec 006 AC-20).
         "HOME_HERO_ASSET",
         "HomeHero",
-        "HomeProvenanceNote",
-        "homeMediaAssetIds",
+        // the v3 home, products first (spec 004 §14 A-founder-2026-10-24a item 4; TASK-386,
+        // TASK-387): the sections, their view model and the tighter rhythm.
+        "HOME_OCCASION_GROUP",
+        "HOME_V3_SECTION",
+        "HomeCardViewSchema",
+        "HomeComingUp",
+        "HomeOccasionTabs",
+        "HomePickerViewSchema",
+        "HomePriceWords",
+        "HomeSelection",
+        "HomeViewSchema",
+        "homeItemListEntries",
         "PROOF_FACTS",
         "ProofRow",
         // the locale home's lower sections and the trust strip (TASK-053)
@@ -196,7 +210,6 @@ describe("src/modules/ui barrel", () => {
         "HomeFaq",
         "HowItWorks",
         "OCCASIONS_ANCHOR",
-        "OccasionDates",
         "OccasionTiles",
         "occasionAssetId",
         "TRUST_CLAIMS",
@@ -211,9 +224,21 @@ describe("src/modules/ui barrel", () => {
         "REVIEWS_ANCHOR",
         "REVIEW_KINDS",
         "ReviewsSection",
-        "TRENDING_ANCHOR",
         "TRENDING_BASES",
-        "TrendingRow",
+        // spec 022a (TASK-371): the review form's star radio group and the stars it displays.
+        "RatingStars",
+        "StarRadioGroup",
+        // spec 022a §5.3 (TASK-373): the review display on the product page and `/reviews`, the
+        // shown average and the two links it builds.
+        "RatingSummary",
+        "ReviewCard",
+        "ReviewList",
+        "ReviewsBlock",
+        "ReviewsPageView",
+        "ReviewsTitleLine",
+        "reportHref",
+        "reviewsPageHref",
+        "visibleAverage",
         "destinationStatusProviderOf",
         "emptyTrendingProvider",
         "getDestinationStatusProvider",
@@ -254,9 +279,10 @@ describe("src/modules/ui barrel", () => {
         // spec 043 §5.2 (TASK-290): the stable photo-first partition every product list uses.
         "photoFirst",
         "ListingSortSchema",
-        // TASK-187 (spec 004 A23 R8, A10): the sort form on its own, placed under the grid as
-        // "Change the order" on the shop root and the country category. A Server Component GET
-        // form over `LISTING_SORTS`, not a generic form control.
+        // TASK-187, redrawn by TASK-289 (spec 043 §14 A-founder-2026-10-22 item 3): the compact
+        // sort pill on the listing's toolbar row. A Server Component GET form over
+        // `LISTING_SORTS`, not a generic form control; its chevron is the "How we sort" one too.
+        "ChevronDown",
         "ListingSortForm",
         "ListingToolbar",
         "MediaSlotSchema",
@@ -270,6 +296,8 @@ describe("src/modules/ui barrel", () => {
         // values, the product page's only since A-founder-2026-10-19b clause 2 (TASK-285).
         "PriceEquivalentsViewSchema",
         "equivalentsMessageValues",
+        // the chooser's form (spec 004 §14 A-founder-2026-10-24a item 3; TASK-385)
+        "CountryPicker",
         "ProductCard",
         "ProductCardPhotoSchema",
         "ProductCardViewSchema",
@@ -364,7 +392,10 @@ describe("src/modules/ui barrel", () => {
       "OCCASIONS_ANCHOR",
       // TASK-054: the ids of the two gated sections — DOM contracts, like the three above.
       "REVIEWS_ANCHOR",
-      "TRENDING_ANCHOR",
+      // TASK-386, TASK-387: the v3 home's section rhythm (a utility list) and its occasion radio
+      // group's `name` (a DOM contract).
+      "HOME_V3_SECTION",
+      "HOME_OCCASION_GROUP",
       // TASK-186: the page frame, a utility list like `HOME_BLEED`, shared by the header and every
       // page's `Container` so the two cannot drift (spec 004 §14 A23 clause 2).
       "PAGE_FRAME",

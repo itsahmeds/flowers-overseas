@@ -63,16 +63,23 @@ const OPEN_BODY = `User-Agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin/
+Disallow: /demo/
 Disallow: /vendor/
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /*/basket
+Disallow: /*/checkout
 Disallow: /track/
 Disallow: /*/track/
 Disallow: /*/account/
+Disallow: /*/review/
 Disallow: /search
 Disallow: /dev/
 Disallow: /*?*sort=
+Disallow: /en/choose-country
+Disallow: /en-gb/choose-country
+Disallow: /de/land-waehlen
+Disallow: /pl/wybierz-kraj
 
 Sitemap: https://flowersoverseas.com/sitemap.xml
 `;
@@ -80,6 +87,7 @@ Sitemap: https://flowersoverseas.com/sitemap.xml
 interface DisallowFixture {
   readonly mayDisallow: readonly { readonly path: string }[];
   readonly mustStayCrawlable: readonly { readonly url: string }[];
+  readonly stillDisallowed: readonly { readonly url: string }[];
 }
 
 const fixture = JSON.parse(
@@ -169,6 +177,10 @@ describe("the disallow list against plan/02 §7 (AC-12, T-13)", () => {
       "/checkout/payment",
       "/en-gb/basket",
       "/pl/basket",
+      // Spec 010 AC-30 (TASK-204): the locale-prefixed checkout and its confirmation.
+      "/en-gb/checkout",
+      "/pl/checkout?step=card&line=2",
+      "/de/checkout/done",
       "/track/abc123",
       "/search?q=roses",
       "/dev/components",
@@ -178,6 +190,25 @@ describe("the disallow list against plan/02 §7 (AC-12, T-13)", () => {
       expect(
         DISALLOWED_PATHS.some((pattern) => matches(pattern, url)),
         `${url} must be blocked`,
+      ).toBe(true);
+    }
+  });
+
+  it("keeps a product parameter crawlable, and a sort beside it blocked (spec 009 §6 (b); TASK-128)", () => {
+    // The fixture names the product page's `?tier=` / `?date=` shapes among the crawlable URLs
+    // above; this pins that they are there, and that the sort rule still wins beside them.
+    const crawlable = fixture.mustStayCrawlable.map((entry) => entry.url);
+    expect(crawlable.some((url) => /\/product\/[^?]+\?tier=/u.test(url))).toBe(
+      true,
+    );
+    expect(crawlable.some((url) => /\/product\/[^?]+\?date=/u.test(url))).toBe(
+      true,
+    );
+    expect(fixture.stillDisallowed.length).toBeGreaterThan(0);
+    for (const { url } of fixture.stillDisallowed) {
+      expect(
+        DISALLOWED_PATHS.some((pattern) => matches(pattern, url)),
+        `${url} must stay blocked`,
       ).toBe(true);
     }
   });

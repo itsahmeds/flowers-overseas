@@ -54,6 +54,13 @@ describe("plan/01 §5 layout manifest (T-03)", () => {
         "payments",
         // spec 045 §5.2 (TASK-400, TASK-401): site search's text core and engine.
         "search",
+        // spec 022a §2, §5.2 (TASK-368): reviews.
+        "reviews",
+        // spec 025 (TASK-488), spec 021 (TASK-493), spec 047 (TASK-445), spec 018 (TASK-341).
+        "ops",
+        "risk",
+        "discounts",
+        "invoices",
         "seo",
         "ui",
       ].sort(),

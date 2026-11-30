@@ -194,7 +194,10 @@ describe("AC-51: no buyer message value relays, in en, en-gb, de or pl", () => {
     });
 
     it(`a phrase planted into one \`${locale}\` key is found, and only there`, () => {
-      const [key] = leaves(CATALOGUES[locale]).at(-1) ?? [""];
+      // The last buyer key: the florist namespaces (spec 011) are exempt by design.
+      const [key] = leaves(CATALOGUES[locale])
+        .filter(([candidate]) => !relayExemptKey(candidate))
+        .at(-1) ?? [""];
       expect(
         catalogueFindings(locale, withValue(CATALOGUES[locale], key, PLANTED)),
       ).toEqual([
@@ -227,10 +230,15 @@ describe("AC-51: no buyer message value relays, in en, en-gb, de or pl", () => {
   it("exempts the one decided string and nothing broader (decisions-log 2026-10-04, spec 004 §14 A22 clause 2)", () => {
     const who = at(CATALOGUES.en, "home.sentence.who");
     expect(who).toContain("partner {my partner}");
-    // Without the exemption, the who option is a match: the exemption is doing the work.
-    expect(catalogueFindings("en", CATALOGUES.en, [])).toEqual([
-      "en › home.sentence.who › partner",
-    ]);
+    // Without the exemption, the who option is a match: the exemption is doing the work. The
+    // florist namespaces stay exempt here (spec 016's florist emails say "accept" by design).
+    expect(
+      catalogueFindings(
+        "en",
+        CATALOGUES.en,
+        RELAY_EXEMPT.filter((rule) => rule.kind === "non-buyer-namespace"),
+      ),
+    ).toEqual(["en › home.sentence.who › partner"]);
     // The same text under another key, a longer case, or another locale is not exempt.
     for (const [locale, key, value] of [
       ["en", "home.howItWorks.make.title", String(who)],
@@ -254,9 +262,19 @@ describe("AC-51: no buyer message value relays, in en, en-gb, de or pl", () => {
     ).toHaveLength(1);
     for (const rule of RELAY_EXEMPT)
       expect(rule.reason.length).toBeGreaterThan(0);
-    // No buyer namespace of today's catalogues is exempt.
+    // No buyer namespace of today's catalogues is exempt: every exempt key is a florist-facing
+    // (spec 011: the for-florists pages and the inbox; spec 016: the florist emails and the
+    // florist's WhatsApp message) or an admin one.
+    const exempt = leaves(CATALOGUES.en)
+      .map(([key]) => key)
+      .filter((key) => relayExemptKey(key));
     expect(
-      leaves(CATALOGUES.en).filter(([key]) => relayExemptKey(key)),
+      exempt.filter(
+        (key) =>
+          !/^(?:forFlorists|floristAuth|floristInbox|admin|emails\.florist|whatsapp\.florist)\./u.test(
+            key,
+          ),
+      ),
     ).toEqual([]);
   });
 });
@@ -479,8 +497,9 @@ const APPROVED = {
     "Made by our florist, a few streets from their door.",
   "home.destinations.body":
     "We open one country at a time, and only when we can promise the same flowers and the same care.",
-  "destinationsHub.intro":
-    "Seven countries in Europe, and we have written a guide to every one of them: what is given, what is never given, how an address is written, and which dates matter in a year there. We write the guide first and open delivery after it. Where we are not delivering yet, this page says so in the same words on every row.",
+  // `destinationsHub.intro` (R-batch) left this list when TASK-431 replaced its "Seven countries in
+  // Europe" with the data's count (spec 007 §14 A-orchestrator-2026-11-01b); its new text is pinned
+  // in `destinations-hub-count.test.tsx`.
   "corridor.steps.guide.twoBody":
     "Our florist sees the recipient's address and your card message, and nothing else about you.",
   "corridor.steps.live.twoBody":

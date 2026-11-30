@@ -12,61 +12,94 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and actions) | 012 | `integration/admin-flags.test.ts`, `integration/admin-users.test.ts` +7 |
-| `analytics` | Public barrel for `analytics` (Consent Mode v2 + the… | 004, 023 | `unit/app-shell.test.tsx`, `unit/consent-bootstrap.test.tsx` +1 |
-| `catalog` | The only import path into the catalogue and pricing… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +98 |
-| `checkout` | Checkout's import path | 010 | `unit/basket-view.test.tsx`, `unit/checkout-address.test.ts` +7 |
-| `content` | The only import path into the content module: the trust… | 041 | `e2e/info-pages.spec.ts`, `unit/catalog-routes.test.ts` +9 |
-| `customers` | Public barrel for `customers` (customers, recipients,… | 019 | — |
-| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +41 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/listing-schema-fixtures.test.ts`, `contract/pdp-schema.test.ts` +107 |
-| `notifications` | Public barrel for `notifications` (email + WhatsApp… | 017 | `contract/resend-mailer.test.ts`, `integration/auth-after.test.ts` +2 |
-| `orders` | Public barrel for `orders` (state machine, order… | 015, 016 | `unit/admin-order-poll.test.ts`, `unit/admin-orders.test.tsx` |
-| `partners` | Public barrel for `partners` (fulfilment partners,… | 011, 026 | — |
-| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-provider.test.ts`, `contract/stripe-adapter.test.ts` +7 |
-| `search` | The only import path into the search module: site… | 045 | `unit/search-config.test.ts`, `unit/search-default-engine.test.ts` +6 |
-| `seo` | Indexability rule engine, canonical builder, robots… | 007 | `contract/listing-schema-fixtures.test.ts`, `contract/pdp-schema.test.ts` +31 |
-| `ui` | The only import path for the design system (spec 004 §2… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +61 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +38 |
+| `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
+| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +146 |
+| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +21 |
+| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +19 |
+| `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
+| `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
+| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +59 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +160 |
+| `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
+| `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +26 |
+| `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/ops-alerts.test.ts` +5 |
+| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/discounts.test.ts`, `integration/email-buyer.test.ts` +19 |
+| `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +31 |
+| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
+| `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
+| `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
+| `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
+| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +47 |
+| `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `unit/subscriptions-payment.test.ts` |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +85 |
 
 ## Config (`src/config/`)
 
 | File | Purpose | Spec |
 |---|---|---|
 | `address-formats.ts` | Address formats per destination country | 003 |
+| `alerts.ts` | The founder alerts' numbers: quiet hours, storm… | 025 |
+| `analytics.ts` | The GA4 client's closed lists (spec 023 §5.2… | 023 |
+| `auth.ts` | The buyer sign-in's limits and session length | 018 |
+| `basket-reminders.ts` | The basket reminder's timings, limits and… | 034 |
 | `basket.ts` | The basket's two numbers | 010 |
 | `card-message.ts` | The printed card's one limit (spec 004 §14… | 004 |
-| `catalogue/addons.data.ts` | The six Phase 0 add-ons (`plan/10` §2.1 "6 (chocolates,… | 005 |
-| `catalogue/categories.data.ts` | The 23 seeded categories (`plan/10` §2.1 "5 product… | 005 |
-| `catalogue/fx.data.ts` | The committed FX snapshot: one dated set of ECB euro… | 005 |
-| `catalogue/listing-presentation.ts` | The listing presentation registry (spec 004 §14 A23… | 004 |
-| `catalogue/occasions.data.ts` | The occasion facet as rows (`plan/10` §1.1; spec 002… | 002 |
+| `catalogue/addons.data.ts` | The six Phase 0 add-ons (`plan/10` §2.1 "6… | 005 |
+| `catalogue/categories.data.ts` | The 23 seeded categories (`plan/10` §2.1 "5… | 005 |
+| `catalogue/fx.data.ts` | The committed FX snapshot: one dated set of ECB… | 005 |
+| `catalogue/listing-presentation.ts` | The listing presentation registry (spec 004 §14… | 004 |
+| `catalogue/occasions.data.ts` | The occasion facet as rows (`plan/10` §1.1;… | 002 |
 | `catalogue/prices.data.ts` | The authored price dataset: `country_price` and… | 005 |
 | `catalogue/products.data.ts` | The 84 seeded products | 005 |
-| `catalogue/projections.ts` | The dataset's projections onto spec 002 §5.1's row… | 002 |
-| `catalogue/schemas.ts` | The catalogue dataset's closed taxonomy and its zod… | 005 |
-| `catalogue/tiers.data.ts` | The tier structure of the 84 seeded products (spec 005… | 005 |
-| `categories.ts` | Category-row registry | 004 |
+| `catalogue/projections.ts` | The dataset's projections onto spec 002 §5.1's… | 002 |
+| `catalogue/schemas.ts` | The catalogue dataset's closed taxonomy and its… | 005 |
+| `catalogue/tiers.data.ts` | The tier structure of the 84 seeded products… | 005 |
+| `checkout-entry.ts` | The product page's way into checkout | 010 |
 | `checkout-samples.ts` | Demo samples | 010 |
 | `checkout.ts` | Checkout limits | 010 |
 | `commerce.ts` | The commerce structure's numbers (spec 004 §14… | 004 |
-| `company.data.ts` | The trading name as a plain constant, with no imports… | 004 |
-| `company.ts` | Company identity (spec 004 §2 "Everything data-gated is… | 004 |
+| `company.data.ts` | The trading name as a plain constant, with no… | 004 |
+| `company.ts` | Company identity (spec 004 §2 "Everything… | 004 |
+| `competitors.ts` | Competitor and third-party marks, every one of… | 006 |
+| `contracts.ts` | Florist contracts settings | 030 |
 | `cookies.ts` | The cookie register | 004 |
-| `countries.ts` | Destination-country registry (spec 004 §2 "Everything… | 004 |
+| `countries.ts` | Destination-country registry (spec 004 §2… | 004 |
+| `currencies-client.data.ts` | Each currency's minor-unit exponent,… | 003 |
 | `currencies.ts` | Currency configuration | 003 |
+| `discounts.ts` | Discount code limits | 047 |
 | `feature-flags.ts` | The feature-flag registry (AC-14) | 012 |
+| `finance.ts` | Admin finance settings (spec 030b §5.2… | 030 |
+| `florists.ts` | The florist surface's configuration (spec 011… | 011 |
 | `freshness-claim.ts` | Freshness scan | 009 |
 | `honesty.ts` | Relay-language check, and the claim, scale and… | 041 |
 | `info-pages.ts` | The info-page registry | 041 |
 | `interactions.ts` | Spec 042's build-time switches, one per idea | 042 |
-| `locales-client.data.ts` | The few locale values the browser needs, and nothing… | 003 |
-| `locales.data.ts` | Locale data as plain typed constants — the zod-free… | 004 |
+| `locales-client.data.ts` | The few locale values the browser needs, and… | 003 |
+| `locales.data.ts` | Locale data as plain typed constants — the… | 004 |
 | `locales.ts` | Locale registry | 003 |
-| `occasions.ts` | Occasion registry for the locale home (spec 004 §2… | 004 |
-| `payment-methods.ts` | Payment-method registry (spec 004 §2 "Everything… | 004 |
+| `media-upload.ts` | The admin photo upload's limits and the… | 012 |
+| `mega-menu.ts` | The mega menu's shape as config (spec 004 §14… | 004 |
+| `notifications.ts` | The buyer emails' configuration slots | 016 |
+| `occasions.ts` | Occasion registry for the locale home (spec 004… | 004 |
+| `order-machine.ts` | The order machine as committed: spec 002 §14… | 002 |
+| `orders.ts` | Order timing rules: the destination-local hour… | 013 |
+| `payment-methods.ts` | Payment-method registry (spec 004 §2… | 004 |
+| `payments.ts` | Payment lifecycle timings: the unpaid-purchase… | 013 |
+| `payouts.ts` | Florist payout settings: prepaid default, alert… | 030 |
+| `plans.ts` | Monthly flowers: plan lengths, per-length… | 049 |
+| `review-rating.ts` | The one rounding of a review average, shared by… | 022 |
+| `reviews.ts` | Review constants: invite timing, text cap,… | 022 |
+| `risk.ts` | The fraud pre-checks' numbers (spec 021 §5.2… | 021 |
+| `risk/card-message-patterns.ts` | The card-message patterns of signal S15 (spec… | 021 |
+| `risk/disposable-domains.ts` | The disposable email domains: a | 021 |
+| `risk/relay-allowlist.ts` | Privacy relay domains | 021 |
+| `routing.ts` | The routing rules' numbers (spec 016 §5.2… | 016 |
+| `sanctions.ts` | Destinations the go-live preflight refuses… | 012 |
 | `search.ts` | Site search's numbers and word lists | 045 |
 | `site-links.ts` | Site-link registry | 004 |
-| `trending.ts` | The florists' picks the "Most sent this week" row shows… | 004 |
+| `trending.ts` | The florists' picks the "Most sent this week"… | 004 |
+| `trust.ts` | The trust points' claims (spec 004 §14… | 004 |
 | `url-keys.ts` | The query keys our own URLs carry | 001 |
 | `voice.ts` | The voice register | 004 |
 
@@ -76,64 +109,266 @@ task actually touches.
 |---|---|---|
 | `(dev)/dev/boom/page.tsx` | A route that throws on purpose: the global 500… | 004 |
 | `(dev)/dev/components/CheckoutErrorDemo.tsx` | The gallery's live error state | 010 |
-| `(dev)/dev/components/action-bar/page.tsx` | `/dev/components/action-bar` — the sticky action bar's… | 004 |
+| `(dev)/dev/components/action-bar/page.tsx` | `/dev/components/action-bar` — the sticky… | 004 |
 | `(dev)/dev/components/catalog.ts` | The gallery's own copy | 004 |
 | `(dev)/dev/components/checkout-fixtures.ts` | The gallery's fixtures for spec 010's checkout… | 010 |
-| `(dev)/dev/components/checkout.tsx` | The gallery's "Checkout" section: every state of spec… | 010 |
-| `(dev)/dev/components/corridor-state-b/page.tsx` | `/dev/components/corridor-state-b` — the corridor page… | 007 |
-| `(dev)/dev/components/gated.ts` | The fake providers `/dev/components` renders the three… | 004 |
-| `(dev)/dev/components/page.tsx` | `/dev/components` — the component gallery (spec 004 §2… | 004 |
-| `(dev)/dev/components/product.ts` | The gallery's fixtures for spec 009's six product-page… | 009 |
-| `(dev)/layout.tsx` | Document layout for the `(dev)` route group — today… | 004 |
-| `[locale]/%5Fquery/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/_query/{segment}/{child}/{grandchild}` — the… | 008 |
-| `[locale]/%5Fquery/[segment]/[child]/page.tsx` | `/{locale}/_query/{segment}/{child}` — the parameter… | 008 |
+| `(dev)/dev/components/checkout.tsx` | The gallery's "Checkout" section: every state… | 010 |
+| `(dev)/dev/components/corridor-state-b/page.tsx` | `/dev/components/corridor-state-b` — the… | 007 |
+| `(dev)/dev/components/gated.ts` | The fake providers `/dev/components` renders… | 004 |
+| `(dev)/dev/components/page.tsx` | `/dev/components` — the component gallery (spec… | 004 |
+| `(dev)/dev/components/product.ts` | The gallery's fixtures for spec 009's six… | 009 |
+| `(dev)/dev/components/trader-identity/[segment]/page.tsx` | `/dev/components/trader-identity/{imprint\|terms… | 041 |
+| `(dev)/layout.tsx` | Document layout for the `(dev)` route group —… | 004 |
+| `[locale]/%5Fquery/-product/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/_query/-product/{segment}/{child}/{gr… | 009 |
+| `[locale]/%5Fquery/-reviews/first/route.ts` | `/{locale}/{reviews}?page=1`: a 301 to the bare… | 022 |
+| `[locale]/%5Fquery/-reviews/page.tsx` | `/{locale}/{reviews}?page=N` and `?stars=n`:… | 022 |
+| `[locale]/%5Fquery/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/_query/{segment}/{child}/{grandchild}… | 008 |
+| `[locale]/%5Fquery/[segment]/[child]/page.tsx` | `/{locale}/_query/{segment}/{child}` — the… | 008 |
+| `[locale]/(account)/account/_parts/AccountShell.tsx` | The signed-in account's frame… | 018 |
+| `[locale]/(account)/account/_parts/OrdersView.tsx` | `/{locale}/account` with a buyer session… | 018 |
+| `[locale]/(account)/account/_parts/SignInView.tsx` | `/{locale}/account` without a buyer session… | 018 |
+| `[locale]/(account)/account/_parts/account-request.ts` | The account pages' request helpers (spec 018… | 018 |
+| `[locale]/(account)/account/_parts/order-display.ts` | What the account's list and detail share | 018 |
+| `[locale]/(account)/account/details/DetailsForm.tsx` | The details form (`account-details-*` "the… | 018 |
+| `[locale]/(account)/account/details/DetailsView.tsx` | `account-details-*`: the | 018 |
+| `[locale]/(account)/account/details/actions.ts` | The details page's two server actions (spec 018… | 018 |
+| `[locale]/(account)/account/details/details-fields.ts` | The details form's field names, ids and answer… | 018 |
+| `[locale]/(account)/account/details/details-form.ts` | The details form's boundary: the | 018 |
+| `[locale]/(account)/account/details/page.tsx` | The buyer's details: name, phone, country,… | 018 |
+| `[locale]/(account)/account/invoices/[invoiceId]/route.ts` | GET: the invoice PDF for a signed link or the… | 018 |
+| `[locale]/(account)/account/orders/[reference]/OrderDetailView.tsx` | One order for its owner (`account-order-detail-*… | 018 |
+| `[locale]/(account)/account/orders/[reference]/actions.ts` | The account order detail's one server action:… | 018 |
+| `[locale]/(account)/account/orders/[reference]/page.tsx` | The buyer's one order: timeline, recipient,… | 018 |
+| `[locale]/(account)/account/page.tsx` | The buyer account: sign-in form without a… | 018 |
+| `[locale]/(account)/account/privacy-request/GuestPrivacyView.tsx` | `account-privacy-*` "Guest" | 018 |
+| `[locale]/(account)/account/privacy-request/actions.ts` | The guest privacy page's two server actions… | 018 |
+| `[locale]/(account)/account/privacy-request/page.tsx` | The guest privacy request: the email form, and… | 018 |
+| `[locale]/(account)/account/privacy/PrivacyView.tsx` | `account-privacy-*`: the | 018 |
+| `[locale]/(account)/account/privacy/actions.ts` | The privacy page's two server actions (spec 018… | 018 |
+| `[locale]/(account)/account/privacy/export/route.ts` | GET: the privacy export file for a signed… | 018 |
+| `[locale]/(account)/account/privacy/page.tsx` | The buyer's privacy page: download my data,… | 018 |
+| `[locale]/(account)/account/recipients/RecipientsView.tsx` | `account-recipients-*` | 018 |
+| `[locale]/(account)/account/recipients/actions.ts` | The saved-recipients page's one server action:… | 018 |
+| `[locale]/(account)/account/recipients/page.tsx` | The buyer's saved recipients: the list and… | 018 |
+| `[locale]/(account)/account/reminders/RemindersView.tsx` | `account-reminders-*` (spec 018 §14… | 018 |
+| `[locale]/(account)/account/reminders/actions.ts` | The reminders page's three server actions (spec… | 018 |
+| `[locale]/(account)/account/reminders/page.tsx` | The buyer's occasion reminders: consent, list,… | 018 |
+| `[locale]/(account)/account/reminders/unsubscribe/actions.ts` | The unsubscribe page's one server action (spec… | 018 |
+| `[locale]/(account)/account/reminders/unsubscribe/page.tsx` | The occasion reminder's stop page: confirm,… | 018 |
+| `[locale]/(account)/account/sign-in/confirm/page.tsx` | The buyer sign-in link's page: one Continue… | 018 |
+| `[locale]/(checkout)/_views/CheckoutHeader.tsx` | The checkout's header | 010 |
+| `[locale]/(checkout)/_views/CheckoutView.tsx` | `/{locale}/checkout`, drawn (spec 010 §2 "The… | 010 |
+| `[locale]/(checkout)/_views/ConfirmationView.tsx` | `/{locale}/checkout/done`, drawn (spec 010 §2… | 010 |
+| `[locale]/(checkout)/_views/PayStep.tsx` | Step 3 in `test` and `live` (spec 013 §5.3… | 013 |
+| `[locale]/(checkout)/_views/PaymentConfirmation.tsx` | `/{locale}/checkout/done` in `test` and `live`… | 013 |
+| `[locale]/(checkout)/_views/PostPurchaseBlock.tsx` | Spec 018's post-purchase block, its quiet… | 018 |
+| `[locale]/(checkout)/_views/discount-messages.ts` | The discount control's refusal messages: each… | 047 |
 | `[locale]/(checkout)/basket/BasketView.tsx` | The basket page's body (spec 010 §14… | 010 |
-| `[locale]/(checkout)/basket/page.tsx` | `/{locale}/basket` (spec 010 §14 A-founder-2026-10-22… | 010 |
-| `[locale]/-product/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/-product/{segment}/{child}/{grandchild}` —… | 009 |
+| `[locale]/(checkout)/basket/link-ended/page.tsx` | `/{locale}/basket/link-ended`: where | 034 |
+| `[locale]/(checkout)/basket/page.tsx` | `/{locale}/basket` (spec 010 §14… | 010 |
+| `[locale]/(checkout)/basket/restore/[token]/route.ts` | `GET /{locale}/basket/restore/{token}`: the | 034 |
+| `[locale]/(checkout)/basket/unsubscribe/[token]/actions.ts` | The unsubscribe page's one server action: the | 034 |
+| `[locale]/(checkout)/basket/unsubscribe/[token]/page.tsx` | `/{locale}/basket/unsubscribe/{token}` (spec… | 034 |
+| `[locale]/(checkout)/checkout/actions.ts` | The checkout page's one server action. Thin glue | 010 |
+| `[locale]/(checkout)/checkout/done/actions.ts` | The confirmation's one server action: the… | 018 |
+| `[locale]/(checkout)/checkout/done/buyer-cancel.ts` | The confirmation's buyer cancel, the part that… | 018 |
+| `[locale]/(checkout)/checkout/done/page.tsx` | `/{locale}/checkout/done` (spec 010 §2… | 010 |
+| `[locale]/(checkout)/checkout/page.tsx` | `/{locale}/checkout` (spec 010 §2 "The… | 010 |
+| `[locale]/(checkout)/checkout/pay-actions.ts` | Step 3's two payment actions for the… | 013 |
+| `[locale]/(checkout)/checkout/return/route.ts` | GET: the 3DS and bank-redirect return;… | 013 |
+| `[locale]/(review)/review/[token]/actions.ts` | The review form's two server actions (spec 022a… | 022 |
+| `[locale]/(review)/review/[token]/page.tsx` | Review form: the buyer's one review of a… | 022 |
+| `[locale]/(review)/review/[token]/review-routes.ts` | The review pages' fixed segments: where the two… | 022 |
+| `[locale]/(review)/review/[token]/stop/page.tsx` | Review emails opt-out page | 022 |
+| `[locale]/(track)/track/LookupForm.tsx` | Tracking lookup page body and form | 018 |
+| `[locale]/(track)/track/[token]/ShareTile.tsx` | Share-link island | 018 |
+| `[locale]/(track)/track/[token]/TrackingPageView.tsx` | Tracking and not-working page bodies | 018 |
+| `[locale]/(track)/track/[token]/calendar.ics/route.ts` | Tracking calendar file | 018 |
+| `[locale]/(track)/track/[token]/not-found.tsx` | Tracking not-working 404 | 018 |
+| `[locale]/(track)/track/[token]/page.tsx` | Buyer tracking page | 018 |
+| `[locale]/(track)/track/[token]/photo/route.ts` | Tracking photo proxy | 018 |
+| `[locale]/(track)/track/[token]/tracking-routes.ts` | Tracking routes' work, .ics | 018 |
+| `[locale]/(track)/track/actions.ts` | The tracking lookup's server action (spec 018… | 018 |
+| `[locale]/(track)/track/lookup.ts` | Tracking lookup's seams and answer path | 018 |
+| `[locale]/(track)/track/page.tsx` | Tracking lookup page | 018 |
+| `[locale]/-choose/-next/[[...rest]]/page.tsx` | The country chooser page (noindex, uncached) | 004 |
+| `[locale]/-product/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/-product/{segment}/{child}/{grandchil… | 009 |
+| `[locale]/-reviews/page.tsx` | `/{locale}/{reviews}` (`/en/reviews`,… | 022 |
+| `[locale]/-search/limited/page.tsx` | The search page's rate-limited state (429/503) | 045 |
+| `[locale]/-search/page.tsx` | The search results page (SSR, noindex) | 045 |
+| `[locale]/-search/search-locale.ts` | The search routes' locale or 404 | 045 |
+| `[locale]/@header/%5Fquery/-product/[segment]/[child]/[grandchild]/page.tsx` | The header of the product parameter route,… | 043 |
 | `[locale]/@header/%5Fquery/[segment]/[child]/[grandchild]/page.tsx` | The header of the depth-4 parameter route,… | 043 |
 | `[locale]/@header/%5Fquery/[segment]/[child]/page.tsx` | The header of the shop root's parameter route,… | 043 |
+| `[locale]/@header/(account)/account/details/page.tsx` | Account details header | 018 |
+| `[locale]/@header/(account)/account/orders/[reference]/page.tsx` | Account order detail header | 018 |
+| `[locale]/@header/(account)/account/page.tsx` | Account header | 018 |
+| `[locale]/@header/(account)/account/privacy-request/page.tsx` | Account guest privacy request header | 018 |
+| `[locale]/@header/(account)/account/privacy/page.tsx` | Account privacy header | 018 |
+| `[locale]/@header/(account)/account/recipients/page.tsx` | Account saved recipients header | 018 |
+| `[locale]/@header/(account)/account/reminders/page.tsx` | Account reminders header | 018 |
+| `[locale]/@header/(account)/account/reminders/unsubscribe/page.tsx` | Account reminders unsubscribe header | 018 |
+| `[locale]/@header/(account)/account/sign-in/confirm/page.tsx` | Account sign-in confirm header | 018 |
+| `[locale]/@header/(checkout)/basket/link-ended/page.tsx` | The header of spec 034's basket reminder page… | 034 |
 | `[locale]/@header/(checkout)/basket/page.tsx` | The header of `/{locale}/basket` (spec 010 §14… | 010 |
-| `[locale]/@header/-product/[segment]/[child]/[grandchild]/page.tsx` | The product page's header. Next fills a slot from the… | 043 |
-| `[locale]/@header/[segment]/[child]/[grandchild]/page.tsx` | The header at depth 4, `/{locale}/{segment}/{child}/{gra… | 043 |
-| `[locale]/@header/[segment]/[child]/page.tsx` | The header at depth 3, `/{locale}/{segment}/{child}`: a | 043 |
-| `[locale]/@header/[segment]/page.tsx` | The header at depth 2, `/{locale}/{segment}`: the… | 043 |
-| `[locale]/@header/boom/page.tsx` | The header of the `boom` test route: out of context. A… | 043 |
-| `[locale]/@header/default.tsx` | The `@header` slot's fallback: the out-of-context… | 043 |
-| `[locale]/@header/page.tsx` | The locale home's header: out of context, and with no… | 043 |
+| `[locale]/@header/(checkout)/basket/unsubscribe/[token]/page.tsx` | The header of spec 034's basket reminder page… | 034 |
+| `[locale]/@header/(checkout)/checkout/done/page.tsx` | The checkout's header | 010 |
+| `[locale]/@header/(checkout)/checkout/page.tsx` | The checkout's header | 010 |
+| `[locale]/@header/(review)/review/[token]/page.tsx` | The header of spec 022a's review form (artboard… | 022 |
+| `[locale]/@header/(review)/review/[token]/stop/page.tsx` | The header of spec 022a's review form (artboard… | 022 |
+| `[locale]/@header/(track)/track/[token]/page.tsx` | Tracking page header | 018 |
+| `[locale]/@header/(track)/track/page.tsx` | Tracking lookup header | 018 |
+| `[locale]/@header/-choose/-next/[[...rest]]/page.tsx` | The chooser page's header, out of context | 004 |
+| `[locale]/@header/-product/[segment]/[child]/[grandchild]/page.tsx` | The product page's header. Next fills a slot… | 043 |
+| `[locale]/@header/-search/limited/page.tsx` | The rate-limited search page's header (the… | 045 |
+| `[locale]/@header/-search/page.tsx` | The search page's header, holding the searched… | 045 |
+| `[locale]/@header/[segment]/[child]/[grandchild]/page.tsx` | The header at depth 4, `/{locale}/{segment}/{chi… | 043 |
+| `[locale]/@header/[segment]/[child]/page.tsx` | The header at depth 3, `/{locale}/{segment}/{chi… | 043 |
+| `[locale]/@header/[segment]/page.tsx` | The header at depth 2, `/{locale}/{segment}`:… | 043 |
+| `[locale]/@header/boom/page.tsx` | The header of the `boom` test route: out of… | 043 |
+| `[locale]/@header/default.tsx` | The `@header` slot's fallback: the… | 043 |
+| `[locale]/@header/dla-kwiaciarni/zglos-sie/page.tsx` | The header of `/{locale}/dla-kwiaciarni/zglos-si… | 043 |
+| `[locale]/@header/dla-kwiaciarni/zglos-sie/wyslano/page.tsx` | The header of `/{locale}/dla-kwiaciarni/zglos-si… | 043 |
+| `[locale]/@header/for-florists/apply/page.tsx` | The header of `/{locale}/for-florists/apply`:… | 043 |
+| `[locale]/@header/for-florists/apply/sent/page.tsx` | The header of `/{locale}/for-florists/apply/sent… | 043 |
+| `[locale]/@header/fuer-floristen/bewerben/gesendet/page.tsx` | The header of `/{locale}/fuer-floristen/bewerben… | 043 |
+| `[locale]/@header/fuer-floristen/bewerben/page.tsx` | The header of `/{locale}/fuer-floristen/bewerben… | 043 |
+| `[locale]/@header/page.tsx` | The locale home's header: out of context, and… | 043 |
 | `[locale]/@switcher/-product/[segment]/[child]/[grandchild]/page.tsx` | Product page language links | 003 |
+| `[locale]/@switcher/-search/limited/page.tsx` | The rate-limited search page's language links… | 045 |
+| `[locale]/@switcher/-search/page.tsx` | Search page language links (bare search paths) | 045 |
 | `[locale]/@switcher/[segment]/[child]/[grandchild]/page.tsx` | Depth-4 language links | 003 |
 | `[locale]/@switcher/[segment]/[child]/page.tsx` | Depth-3 language links | 003 |
 | `[locale]/@switcher/[segment]/page.tsx` | Depth-2 language links | 003 |
 | `[locale]/@switcher/default.tsx` | Unmirrored routes' language links (homes) | 003 |
-| `[locale]/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/{segment}/{child}/{grandchild}` — one route… | 008 |
-| `[locale]/[segment]/[child]/page.tsx` | `/{locale}/{segment}/{child}` — one route file for one… | 008 |
-| `[locale]/[segment]/page.tsx` | `/{locale}/{segment}` — one route file for one URL… | 008 |
-| `[locale]/boom/BoomIsland.tsx` | The throw that reaches `src/app/[locale]/error.tsx` | 004 |
-| `[locale]/boom/page.tsx` | A route that throws on purpose: the localised 500… | 004 |
-| `[locale]/country-listing.tsx` | The country category's and the country occasion's head… | 008 |
-| `[locale]/country-shop-root.tsx` | The country shop root's head and body, once, for the… | 007 |
+| `[locale]/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/{segment}/{child}/{grandchild}` —… | 008 |
+| `[locale]/[segment]/[child]/page.tsx` | `/{locale}/{segment}/{child}` — one route file… | 008 |
+| `[locale]/[segment]/page.tsx` | `/{locale}/{segment}` — one route file for one… | 008 |
+| `[locale]/boom/BoomIsland.tsx` | The throw that reaches `src/app/[locale]/error.t… | 004 |
+| `[locale]/boom/page.tsx` | A route that throws on purpose: the localised… | 004 |
+| `[locale]/country-listing.tsx` | The country category's and the country… | 008 |
+| `[locale]/country-shop-root.tsx` | The country shop root's head and body, once,… | 007 |
+| `[locale]/dla-kwiaciarni/zglos-sie/page.tsx` | `/{locale}/dla-kwiaciarni/zglos-sie`: The… | 011 |
+| `[locale]/dla-kwiaciarni/zglos-sie/wyslano/page.tsx` | `/{locale}/dla-kwiaciarni/zglos-sie/wyslano`:… | 011 |
 | `[locale]/error.tsx` | Localised 500 boundary | 003 |
-| `[locale]/info-page-route.tsx` | One spec 041 info page's head and body, once, for the… | 041 |
-| `[locale]/layout.tsx` | The document layout for every localised URL (spec 003… | 003 |
-| `[locale]/listing-json-ld.tsx` | The listing pages' JSON-LD, mounted once per route… | 008 |
-| `[locale]/page.tsx` | `/{locale}` placeholder home (spec 003 §5.3, §5.4;… | 003 |
-| `[locale]/route-header.tsx` | The commerce header as one route draws it (spec 043 §2… | 043 |
+| `[locale]/for-florists/apply/actions.ts` | The florist application's server action (spec… | 011 |
+| `[locale]/for-florists/apply/page.tsx` | `/{locale}/for-florists/apply`: The… | 011 |
+| `[locale]/for-florists/apply/sent/page.tsx` | `/{locale}/for-florists/apply/sent`: The… | 011 |
+| `[locale]/fuer-floristen/bewerben/gesendet/page.tsx` | `/{locale}/fuer-floristen/bewerben/gesendet`:… | 011 |
+| `[locale]/fuer-floristen/bewerben/page.tsx` | `/{locale}/fuer-floristen/bewerben`: The… | 011 |
+| `[locale]/info-page-route.tsx` | One spec 041 info page's head and body, once,… | 041 |
+| `[locale]/layout.tsx` | The document layout for every localised URL… | 003 |
+| `[locale]/listing-json-ld.tsx` | The listing pages' JSON-LD, mounted once per… | 008 |
+| `[locale]/page-analytics.tsx` | The localised pages' GA4 payload elements (spec… | 023 |
+| `[locale]/page.tsx` | `/{locale}` placeholder home (spec 003 §5.3,… | 003 |
+| `[locale]/product-route.tsx` | The product page's head and body, once, for the… | 009 |
+| `[locale]/reviews-blocks.tsx` | Spec 022a's PDP and corridor blocks, composed… | 009 |
+| `[locale]/reviews-route.tsx` | The reviews page's head and body, once, for its… | 022 |
+| `[locale]/route-header.tsx` | The search page's language links: each launch… | 045 |
+| `admin/(signed-in)/applications/[id]/page.tsx` | GET /admin/applications/[id]: one application,… | 012 |
+| `admin/(signed-in)/applications/actions.ts` | /admin/applications actions, each guarded first… | 012 |
+| `admin/(signed-in)/applications/page.tsx` | GET /admin/applications: florist applications,… | 012 |
+| `admin/(signed-in)/applications/view.tsx` | The application pages' shared pieces: status… | 012 |
 | `admin/(signed-in)/audit/page.tsx` | GET /admin/audit: the audit log, filtered | 012 |
-| `admin/(signed-in)/flags/actions.ts` | /admin/flags toggle action, guarded first (AC-14) | 012 |
-| `admin/(signed-in)/flags/page.tsx` | GET /admin/flags: registry flags, toggles, orphans | 012 |
-| `admin/(signed-in)/frame.tsx` | Signed-in admin shell: nav, person, sign-out | 012 |
-| `admin/(signed-in)/layout.tsx` | Signed-in admin group: no session goes to sign-in (AC-1) | 012 |
-| `admin/(signed-in)/orders/[id]/page.tsx` | GET /admin/orders/[id]: one order, read only, every… | 012 |
-| `admin/(signed-in)/orders/page.tsx` | GET /admin/orders: the read-only order queue (AC-18,… | 012 |
-| `admin/(signed-in)/orders/view.tsx` | The order queue's shared view pieces: chips, money,… | 012 |
-| `admin/(signed-in)/page.tsx` | GET /admin: three counters | 012 |
-| `admin/(signed-in)/users/actions.ts` | /admin/users actions, each guarded first (AC-3, AC-4) | 012 |
+| `admin/(signed-in)/basket-reminders/page.tsx` | GET /admin/basket-reminders: basket email… | 034 |
+| `admin/(signed-in)/catalogue/products/[sku]/page.tsx` | GET /admin/catalogue/products/[sku]: one… | 012 |
+| `admin/(signed-in)/catalogue/products/actions.ts` | POST actions of the product editor: details,… | 012 |
+| `admin/(signed-in)/catalogue/products/made-by.tsx` | The product editor's Made by tab: every florist… | 030 |
+| `admin/(signed-in)/catalogue/products/new/page.tsx` | GET /admin/catalogue/products/new: a new… | 012 |
+| `admin/(signed-in)/catalogue/products/page.tsx` | GET /admin/catalogue/products: every product,… | 012 |
+| `admin/(signed-in)/catalogue/products/view.tsx` | The product editor's shared pieces: the outcome… | 012 |
+| `admin/(signed-in)/countries/[iso2]/actions.ts` | POST /admin/countries/[iso2]: the go-live flip,… | 012 |
+| `admin/(signed-in)/countries/[iso2]/page.tsx` | GET /admin/countries/[iso2]: one country… | 012 |
+| `admin/(signed-in)/countries/page.tsx` | GET /admin/countries: every destination, its… | 012 |
+| `admin/(signed-in)/countries/status.tsx` | The country status chip and the country-page… | 012 |
+| `admin/(signed-in)/coverage/actions.ts` | POST: a product's core rank (product page) and… | 004 |
+| `admin/(signed-in)/coverage/page.tsx` | GET /admin/coverage: florists per product and… | 004 |
+| `admin/(signed-in)/coverage/view.tsx` | The one-number order form of the product page… | 004 |
+| `admin/(signed-in)/discounts/[id]/page.tsx` | GET /admin/discounts/[id]: one code, edit,… | 047 |
+| `admin/(signed-in)/discounts/actions.ts` | /admin/discounts actions, each guarded first | 047 |
+| `admin/(signed-in)/discounts/discount-form.tsx` | The discount code form island: fields,… | 047 |
+| `admin/(signed-in)/discounts/form-types.ts` | The discount form island's prop and state… | 047 |
+| `admin/(signed-in)/discounts/new/page.tsx` | GET /admin/discounts/new: create a code, with… | 047 |
+| `admin/(signed-in)/discounts/page.tsx` | GET /admin/discounts: the codes, their computed… | 047 |
+| `admin/(signed-in)/discounts/view.tsx` | The discount pages' shared server pieces:… | 047 |
+| `admin/(signed-in)/finance/export/route.ts` | GET /admin/finance/export: the… | 030 |
+| `admin/(signed-in)/finance/loading.tsx` | The finance overview's loading state: the… | 030 |
+| `admin/(signed-in)/finance/orders/loading.tsx` | The finance order list's loading state: the… | 030 |
+| `admin/(signed-in)/finance/orders/page.tsx` | GET /admin/finance/orders: one row per paid… | 030 |
+| `admin/(signed-in)/finance/page.tsx` | GET /admin/finance: totals, by country, by… | 030 |
+| `admin/(signed-in)/finance/view.tsx` | The finance pages' shared pieces: the range… | 030 |
+| `admin/(signed-in)/flags/actions.ts` | /admin/flags toggle action, guarded first… | 012 |
+| `admin/(signed-in)/flags/page.tsx` | GET /admin/flags: registry flags, toggles,… | 012 |
+| `admin/(signed-in)/frame.tsx` | Signed-in admin shell: nav, person, sign-out,… | 012 |
+| `admin/(signed-in)/layout.tsx` | Signed-in admin group: no session goes to… | 012 |
+| `admin/(signed-in)/media/[id]/page.tsx` | GET /admin/media/[id]: one photo at full size,… | 012 |
+| `admin/(signed-in)/media/actions.ts` | POST action of the photo review page: approve… | 012 |
+| `admin/(signed-in)/media/page.tsx` | GET /admin/media: every photo, newest first,… | 012 |
+| `admin/(signed-in)/orders/[id]/actions-data.ts` | Reads what the order page's Actions card and… | 020 |
+| `admin/(signed-in)/orders/[id]/actions-panel.tsx` | The order page's Actions card: reroute, cancel… | 020 |
+| `admin/(signed-in)/orders/[id]/actions.ts` | /admin/orders/[id] reroute, cancel, refund and… | 020 |
+| `admin/(signed-in)/orders/[id]/money-panel.tsx` | The order's read-only Money panel: the 11-line… | 030 |
+| `admin/(signed-in)/orders/[id]/order-lists.tsx` | The order page's refunds list, emails list with… | 020 |
+| `admin/(signed-in)/orders/[id]/page.tsx` | GET /admin/orders/[id]: one order, read only,… | 012 |
+| `admin/(signed-in)/orders/[id]/panel-reasons.ts` | The Actions card's "Not available" reason per… | 020 |
+| `admin/(signed-in)/orders/[id]/refund-form.tsx` | The refund dialog's form island: amount,… | 020 |
+| `admin/(signed-in)/orders/[id]/risk-panel.tsx` | The order page's Risk card: the last check, the… | 021 |
+| `admin/(signed-in)/orders/page.tsx` | GET /admin/orders: the read-only order queue… | 012 |
+| `admin/(signed-in)/orders/view.tsx` | The order queue's shared view pieces: chips,… | 012 |
+| `admin/(signed-in)/page.tsx` | GET /admin: the three counters, plus spec… | 012 |
+| `admin/(signed-in)/partners/[code]/contracts/[id]/download/route.ts` | GET /admin/partners/[code]/contracts/[id]/downlo… | 030 |
+| `admin/(signed-in)/partners/[code]/contracts/actions.ts` | The Contracts tab's edit and withdraw actions,… | 030 |
+| `admin/(signed-in)/partners/[code]/contracts/loading.tsx` | The florist Contracts tab's loading state: a… | 030 |
+| `admin/(signed-in)/partners/[code]/contracts/page.tsx` | GET /admin/partners/[code]/contracts: the… | 030 |
+| `admin/(signed-in)/partners/[code]/contracts/upload/route.ts` | POST /admin/partners/[code]/contracts/upload:… | 030 |
+| `admin/(signed-in)/partners/[code]/contracts/view.ts` | The Contracts tab's outcome codes: forms,… | 030 |
+| `admin/(signed-in)/partners/[code]/money/loading.tsx` | The florist Money tab's loading state: a line,… | 030 |
+| `admin/(signed-in)/partners/[code]/money/page.tsx` | GET /admin/partners/[code]/money: one florist's… | 030 |
+| `admin/(signed-in)/partners/[code]/page.tsx` | GET /admin/partners/[code]: one florist, its… | 012 |
+| `admin/(signed-in)/partners/[code]/prices/loading.tsx` | The florist Products and prices tab's loading… | 030 |
+| `admin/(signed-in)/partners/[code]/prices/page.tsx` | GET /admin/partners/[code]/prices: the… | 030 |
+| `admin/(signed-in)/partners/[code]/relationship/actions.ts` | The Relationship tab's CRM actions, each… | 030 |
+| `admin/(signed-in)/partners/[code]/relationship/loading.tsx` | The florist Relationship tab's loading state: a… | 030 |
+| `admin/(signed-in)/partners/[code]/relationship/page.tsx` | GET /admin/partners/[code]/relationship:… | 030 |
+| `admin/(signed-in)/partners/[code]/relationship/view.ts` | The Relationship tab's outcome codes: forms,… | 030 |
+| `admin/(signed-in)/partners/[code]/tabs.tsx` | The florist page's tab bar and the head every… | 030 |
+| `admin/(signed-in)/partners/actions.ts` | /admin/partners actions, each guarded first… | 012 |
+| `admin/(signed-in)/partners/new/page.tsx` | GET /admin/partners/new: add a florist in… | 012 |
+| `admin/(signed-in)/partners/page.tsx` | GET /admin/partners: the florists, by status… | 012 |
+| `admin/(signed-in)/partners/profile-form.tsx` | The florist profile form, for create and edit… | 012 |
+| `admin/(signed-in)/partners/view.tsx` | The florist pages' shared view pieces: chips,… | 012 |
+| `admin/(signed-in)/payouts/[id]/page.tsx` | GET /admin/payouts/[id]: one payout, its lines,… | 030 |
+| `admin/(signed-in)/payouts/actions.ts` | /admin/payouts actions, each guarded first… | 030 |
+| `admin/(signed-in)/payouts/exports/[id]/page.tsx` | GET /admin/payouts/exports/[id]: one Wise… | 030 |
+| `admin/(signed-in)/payouts/outcome.ts` | The payouts pages' outcome in the query string:… | 030 |
+| `admin/(signed-in)/payouts/page.tsx` | GET /admin/payouts: five payout groups, open… | 030 |
+| `admin/(signed-in)/payouts/view.tsx` | The payout pages' shared view pieces: money,… | 030 |
+| `admin/(signed-in)/publish/actions.ts` | POST /admin/publish: the Publish button's… | 012 |
+| `admin/(signed-in)/publish/page.tsx` | GET /admin/publish: what a publish would add… | 012 |
+| `admin/(signed-in)/reviews/[id]/page.tsx` | GET /admin/reviews/[id]: one review, its facts… | 022 |
+| `admin/(signed-in)/reviews/actions.ts` | /admin/reviews actions: publish, publish… | 022 |
+| `admin/(signed-in)/reviews/page.tsx` | GET /admin/reviews: the reviews queue, oldest… | 022 |
+| `admin/(signed-in)/reviews/view.tsx` | The shared pieces of `/admin/reviews` and… | 022 |
+| `admin/(signed-in)/risk/[reviewId]/page.tsx` | GET /admin/risk/[reviewId]: one review, its… | 021 |
+| `admin/(signed-in)/risk/actions.ts` | /admin/risk decisions: approve, cancel and… | 021 |
+| `admin/(signed-in)/risk/evidence/[orderId]/route.ts` | GET /admin/risk/evidence/[orderId]: the… | 021 |
+| `admin/(signed-in)/risk/page.tsx` | GET /admin/risk: open risk reviews by deadline,… | 021 |
+| `admin/(signed-in)/risk/view.tsx` | The risk pages' shared pieces: signal labels,… | 021 |
+| `admin/(signed-in)/supply/export/route.ts` | GET /admin/supply/export: the supply CSV of a… | 030 |
+| `admin/(signed-in)/supply/loading.tsx` | The Supply page's loading state: a line, no… | 030 |
+| `admin/(signed-in)/supply/page.tsx` | GET /admin/supply: every bouquet size priced in… | 030 |
+| `admin/(signed-in)/supply/view.tsx` | The supply pieces the Supply matrix, the… | 030 |
+| `admin/(signed-in)/users/actions.ts` | /admin/users actions, each guarded first (AC-3,… | 012 |
 | `admin/(signed-in)/users/page.tsx` | GET /admin/users: grant, revoke, deactivate | 012 |
 | `admin/api/auth/[...nextauth]/route.ts` | Every Auth.js endpoint answers 404 | 012 |
 | `admin/api/auth/confirm/route.ts` | POST: confirm sign-in, use the token (AC-9) | 012 |
 | `admin/api/auth/request/route.ts` | POST: ask for a link, one 303 for all (AC-2) | 012 |
 | `admin/api/auth/sign-out/route.ts` | POST: admin sign-out | 012 |
-| `admin/api/orders/head/route.ts` | GET: the order queue's head, for the 3 s poll (AC-18) | 012 |
+| `admin/api/media/[id]/original/route.ts` | GET /admin/api/media/[id]/original: a photo's… | 012 |
+| `admin/api/media/route.ts` | POST /admin/api/media: upload one photo,… | 012 |
+| `admin/api/orders/head/route.ts` | GET: the order queue's head, for the 3 s poll… | 012 |
+| `admin/api/payouts/[payoutId]/statement/route.ts` | GET: a sent payout's statement PDF through a… | 030 |
+| `admin/api/payouts/exports/[exportId]/route.ts` | GET: one Wise export as its bulk-payment CSV,… | 030 |
 | `admin/environment.ts` | The admin environment chip | 012 |
 | `admin/forbidden.tsx` | Admin 403, noindex | 012 |
 | `admin/layout.tsx` | Admin document: English, noindex | 012 |
@@ -141,78 +376,127 @@ task actually touches.
 | `admin/sign-in/confirm/page.tsx` | GET: one Continue button, uses nothing (AC-9) | 012 |
 | `admin/sign-in/page.tsx` | GET /admin/sign-in: form and its states | 012 |
 | `admin/unauthorized.tsx` | Admin 401, noindex (AC-1) | 012 |
-| `api/checkout/start/route.ts` | `POST /api/checkout/start`: the product page's entry… | 010 |
+| `api/auth/buyer/[...nextauth]/route.ts` | Every buyer Auth.js endpoint answers 404 | 018 |
+| `api/auth/buyer/confirm/route.ts` | POST: confirm the buyer sign-in, use the token… | 018 |
+| `api/auth/buyer/request/route.ts` | POST: ask for a buyer sign-in link, one 303 for… | 018 |
+| `api/auth/buyer/sign-out/route.ts` | POST: buyer sign-out, the session row deleted… | 018 |
+| `api/basket-reminders/unsubscribe/[token]/route.ts` | `POST /api/basket-reminders/unsubscribe/{token}`… | 034 |
+| `api/checkout/start/route.ts` | `POST /api/checkout/start`: the product page's… | 010 |
+| `api/choose/[locale]/[[...rest]]/route.ts` | The chooser's 303 and its one fo_dest cookie | 004 |
 | `api/consent/route.ts` | `POST /api/consent` | 004 |
 | `api/csp-report/route.ts` | `POST /api/csp-report` | 004 |
 | `api/health/route.ts` | `GET /api/health` | 001 |
 | `api/internal/db-health/route.ts` | GET: secret-gated database probe for cron | 002 |
-| `api/internal/jobs/tick/route.ts` | POST: secret-gated minute pg-boss tick, counts only | 002 |
+| `api/internal/jobs/tick/route.ts` | POST: secret-gated minute pg-boss tick, counts… | 002 |
 | `api/internal/mail-capture/route.ts` | GET: captured sign-in mail for e2e | 012 |
-| `api/reminders/route.ts` | `POST /api/reminders` — the occasion-reminder signup… | 004 |
-| `api/send/[locale]/route.ts` | `GET /api/send/{locale}` — the home sentence picker's… | 004 |
-| `global-error.tsx` | The last-resort 500 document (spec 003 §5.3 "and… | 003 |
+| `api/internal/payments/backfill-balance/route.ts` | POST: secret-gated backfill of Stripe balance… | 030 |
+| `api/internal/payments/replay-webhooks/route.ts` | POST: secret-gated replay of missed Stripe… | 013 |
+| `api/prices/[locale]/[iso2]/route.ts` | The cached prices document the deferred island… | 004 |
+| `api/reminders/route.ts` | `POST /api/reminders` — the occasion-reminder… | 004 |
+| `api/reminders/unsubscribe/route.ts` | POST: the occasion reminder's one-click stop… | 018 |
+| `api/search/suggest/route.ts` | The search suggestions endpoint (POST only,… | 045 |
+| `api/send/[locale]/route.ts` | `GET /api/send/{locale}` — the home sentence… | 004 |
+| `api/waitlist/[locale]/[act]/route.ts` | The waitlist email's confirm and stop links | 004 |
+| `api/waitlist/[locale]/join/[[...rest]]/route.ts` | The waitlist form's POST: one row, one… | 004 |
+| `api/webhooks/resend/route.ts` | POST: Resend webhook endpoint, Svix verify,… | 016 |
+| `api/webhooks/stripe/route.ts` | POST: Stripe webhook endpoint, verify, store… | 013 |
+| `feeds/google/[feedKey]/route.ts` | `GET /feeds/google/{feedKey}.xml`: one… | 046 |
+| `global-error.tsx` | The last-resort 500 document (spec 003 §5.3… | 003 |
 | `layout.tsx` | App-root layout | 003 |
-| `not-found.tsx` | The `.label` metadata line: the status code this… | 003 |
+| `not-found.tsx` | The `.label` metadata line: the status code… | 003 |
 | `robots.ts` | `robots.txt` | 001 |
-| `sitemap.xml/route.ts` | `GET /sitemap.xml` — the sitemap index (spec 007 §2… | 007 |
-| `sitemaps/[locale]/[child]/route.ts` | `GET /sitemaps/{locale}/{index\|static\|corridors}.xml`… | 007 |
+| `sitemap.xml/route.ts` | `GET /sitemap.xml` — the sitemap index (spec… | 007 |
+| `sitemaps/[locale]/[child]/route.ts` | `GET /sitemaps/{locale}/{index\|static\|corridor… | 007 |
+| `vendor/actions.ts` | The florist action posts' shared plumbing:… | 011 |
+| `vendor/api/auth/[...nextauth]/route.ts` | Every florist Auth.js endpoint answers 404 | 011 |
+| `vendor/api/auth/confirm/route.ts` | POST: confirm the florist sign-in, use the… | 011 |
+| `vendor/api/auth/request/route.ts` | POST: ask for a florist link, one 303 for every… | 011 |
+| `vendor/api/auth/sign-out/route.ts` | POST: florist sign-out | 011 |
+| `vendor/api/language/route.ts` | POST: store the florist's language (AC-32) | 011 |
+| `vendor/api/orders/[assignmentId]/dispatch/route.ts` | POST: the florist marks an accepted order out… | 011 |
+| `vendor/api/orders/[assignmentId]/photo/route.ts` | POST the delivery photo (deliver, or add it);… | 011 |
+| `vendor/api/orders/[assignmentId]/respond/route.ts` | POST: the florist accepts or declines an offer… | 011 |
+| `vendor/api/test-order/route.ts` | POST: the demo member's "Send a test order"… | 011 |
+| `vendor/bouquets/page.tsx` | GET {base}/bouquets: the florist's own bouquets… | 030 |
+| `vendor/chrome.tsx` | The florist pages' shared frame: header,… | 011 |
+| `vendor/layout.tsx` | Florist document: the member's language, noindex | 011 |
+| `vendor/not-found.tsx` | The florist tree's 404: an order that is not… | 011 |
+| `vendor/orders/[assignmentId]/decline/page.tsx` | GET {base}/orders/{assignmentId}/decline: why… | 011 |
+| `vendor/orders/[assignmentId]/page.tsx` | GET {base}/orders/{assignmentId}: one florist… | 011 |
+| `vendor/orders/[assignmentId]/photo/page.tsx` | GET {base}/orders/{assignmentId}/photo: the… | 011 |
+| `vendor/page.tsx` | GET {base}: the florist inbox list (signed in;… | 011 |
+| `vendor/request.ts` | The florist request's context and language,… | 011 |
+| `vendor/sign-in/confirm/page.tsx` | GET {base}/sign-in/confirm: one Continue… | 011 |
+| `vendor/sign-in/page.tsx` | GET {base}/sign-in: the florist sign-in form… | 011 |
 
 ## Scripts (`scripts/`)
 
 | Script | `pnpm` | Purpose |
 |---|---|---|
 | `admin-grant.ts` | `admin:grant` | Create or update an admin (§2.2) |
+| `attestations-import.ts` | `attestations:import` | Recorded approvals into the review ledger… |
 | `audit-secrets.ts` | `audit:secrets` | `pnpm audit:secrets` — the gitleaks half of the… |
-| `branch-protection.ts` | `branch-protection` | `pnpm branch-protection` — AC-21 / T-22 (spec 001 §2… |
-| `build.ts` | `build` | `pnpm build`: the ECB snapshot step, then `next build`… |
-| `catalogue-check.ts` | `catalogue:check` | `pnpm catalogue:check` (spec 005 §2 "Docs, fixtures,… |
-| `catalogue-parity.ts` | `catalogue:parity` | Static vs database registry parity, read-only (AC-2) |
+| `branch-protection.ts` | `branch-protection` | `pnpm branch-protection` — AC-21 / T-22 (spec… |
+| `build.ts` | `build` | `pnpm build`: the ECB snapshot step, `next… |
+| `cache-warm.ts` | `cache:warm` | `pnpm cache:warm`: request each given URL once… |
+| `catalogue-check.ts` | `catalogue:check` | `pnpm catalogue:check` (spec 005 §2 "Docs,… |
+| `catalogue-parity-catalogue.ts` | — | `pnpm catalogue:parity`, the catalogue and… |
+| `catalogue-parity.ts` | `catalogue:parity` | Static vs database registry parity, read-only… |
 | `check-layout.ts` | `check-layout` | Layout manifest for `plan/01-architecture.md` §5 |
 | `check-no-db-imports.ts` | `check:no-db` | `pnpm check:no-db` |
-| `check-no-literal-disable.ts` | `check:no-literal-disable` | `pnpm check:no-literal-disable` (spec 001 §14 A20,… |
+| `check-no-literal-disable.ts` | `check:no-literal-disable` | `pnpm check:no-literal-disable` (spec 001 §14… |
 | `check-no-vercel-env.ts` | `check:no-vercel-env` | Host-agnostic env gate |
-| `check-relay-language.ts` | `check:relay-language` | `pnpm check:relay-language`: the catalogue scan of spec… |
-| `client-js-budget.ts` | `budget:client-js` | `pnpm budget:client-js` — the AC-27 measurement (spec… |
+| `check-relay-language.ts` | `check:relay-language` | `pnpm check:relay-language`: the catalogue scan… |
+| `client-js-budget.ts` | `budget:client-js` | `pnpm budget:client-js` — the AC-27 measurement… |
 | `cloudflare/apply-zone-settings.ts` | `cloudflare:check` | Zone apply and check |
 | `cloudflare/edge.ts` | — | Edge as code |
 | `codebase-map.ts` | `codebase:map` | The codebase map — AC-33 / T-34 |
 | `cookie-register.ts` | `cookies:check` | `pnpm cookies:check [--write]` — renders… |
-| `corridor-check-cases.ts` | — | One deliberately failing fixture per `corridor:check`… |
-| `corridor-check.ts` | `corridor:check` | `pnpm corridor:check` — the corridor content gate |
+| `corridor-check-cases.ts` | — | One deliberately failing fixture per… |
+| `corridor-check.ts` | `corridor:check` | `pnpm corridor:check` — the corridor content… |
 | `corridor-index.ts` | `corridor:index` | `pnpm corridor:index` — regenerate the typed… |
-| `coverage-thresholds.ts` | — | Coverage-threshold loader for `vitest.coverage.json`… |
+| `country-registry-build-step.ts` | — | `pnpm build`'s country-registry step: the… |
+| `coverage-thresholds.ts` | — | Coverage-threshold loader for… |
 | `db-check-live.ts` | — | `pnpm db:check`, connected half |
-| `db-check.ts` | `db:check` | `pnpm db:check` — the migration gate (spec 001 §2… |
-| `db-migrate.ts` | `db:migrate` | `pnpm db:migrate` / `pnpm db:rollback` — the migration… |
-| `decisions-log.ts` | `decisions:log` | Decision files collected into `docs/decisions-log.md` —… |
-| `dev-os-check.ts` | `dev-os:check` | `pnpm dev-os:check` (spec 001 §2 "Scripts", §11 "Dev… |
+| `db-check.ts` | `db:check` | `pnpm db:check` — the migration gate (spec 001… |
+| `db-migrate-bundle.ts` | — | Bundles the migration runner into one… |
+| `db-migrate.ts` | `db:migrate` | `pnpm db:migrate` / `pnpm db:rollback` — the… |
+| `db-migration-set.ts` | — | The migration set, as files on disk: the… |
+| `decisions-log.ts` | `decisions:log` | Decision files collected into… |
+| `dev-os-check.ts` | `dev-os:check` | `pnpm dev-os:check` (spec 001 §2 "Scripts", §11… |
 | `env-check.ts` | `env:check` | `pnpm env:check` |
-| `fonts/build-fonts.ts` | `fonts:build` | `pnpm fonts:build` — regenerates the committed WOFF2… |
-| `fonts/build-wordmark.ts` | `fonts:wordmark` | `pnpm fonts:wordmark` — outlines the wordmark to paths |
-| `fx-refresh.ts` | — | Weekday FX rebuild: rebuild each Railway `web` whose… |
-| `fx-snapshot.ts` | — | Build-time ECB fetch: the day's euro reference rates,… |
-| `gates-cheap.ts` | `gates:cheap` | `pnpm gates:cheap` — every cheap gate of `CLAUDE.md`… |
+| `existence-manifest.ts` | — | The existence manifest step of `pnpm build`:… |
+| `florists-demo-member.ts` | `florists:demo-member` | Link or unlink an email to a seeded demo… |
+| `fonts/build-fonts.ts` | `fonts:build` | `pnpm fonts:build` — regenerates the committed… |
+| `fonts/build-wordmark.ts` | `fonts:wordmark` | `pnpm fonts:wordmark` — outlines the wordmark… |
+| `fx-refresh.ts` | — | Weekday FX rebuild: rebuild each Railway `web`… |
+| `fx-snapshot.ts` | — | Build-time ECB fetch: the day's euro reference… |
+| `gates-cheap.ts` | `gates:cheap` | `pnpm gates:cheap` — every cheap gate of… |
 | `i18n-check-scope.ts` | — | `pnpm i18n:check` check 11, "scope" |
-| `i18n-check.ts` | `i18n:check` | `pnpm i18n:check` (spec 003 §2 "Lint, checks, CI", §6… |
+| `i18n-check.ts` | `i18n:check` | `pnpm i18n:check` (spec 003 §2 "Lint, checks,… |
 | `i18n-draft.ts` | `i18n:draft` | `pnpm i18n:draft --locale <code> [--dry-run]` |
-| `i18n-pseudo.ts` | `i18n:pseudo` | `pnpm i18n:pseudo [--check] [--messages-dir messages]`… |
-| `imagery-prompts-remaining.ts` | — | Generate the prompt records for every product that has… |
+| `i18n-pseudo.ts` | `i18n:pseudo` | `pnpm i18n:pseudo [--check] [--messages-dir… |
+| `imagery-prompts-remaining.ts` | — | Generate the prompt records for every product… |
+| `jobs-replay-webhooks.ts` | `jobs:replay-webhooks` | Replay missed Stripe webhooks through the inbox |
 | `lint-fixtures.ts` | `lint:fixtures` | `pnpm lint:fixtures` |
-| `media-upload.ts` | `media:upload` | `pnpm media:upload [--dry-run] [--only <assetId>]… |
-| `pages-check.ts` | `pages:check` | `pnpm pages:check` — the info-page honesty gate (spec… |
-| `pages-index.ts` | `pages:index` | `pnpm pages:index` — regenerate the typed info-page… |
+| `media-originals.ts` | — | `pnpm media:upload --originals [--backfill]… |
+| `media-upload.ts` | `media:upload` | `pnpm media:upload [--dry-run] [--only… |
+| `orders-rotate-tracking.ts` | `orders:rotate-tracking` | Rotate an order's tracking link (§5.2) |
+| `pages-check.ts` | `pages:check` | `pnpm pages:check` — the info-page honesty gate… |
+| `pages-index.ts` | `pages:index` | `pnpm pages:index` — regenerate the typed… |
+| `payments-backfill-balance.ts` | `payments:backfill-balance` | Ask Stripe for the fees of every payment since… |
 | `pr-policy.ts` | `pr-policy` | PR policy |
-| `railway-check.ts` | `railway:check` | `pnpm railway:check [--env <name>]` — the Railway drift… |
-| `release.ts` | `release:status` | `pnpm release:status`, `pnpm release:promote` and `pnpm… |
-| `seo/brotli-origin.ts` | `lighthouse:origin` | `pnpm lighthouse:origin` — a Brotli reverse proxy in… |
+| `railway-check.ts` | `railway:check` | `pnpm railway:check [--env <name>]` — the… |
+| `release.ts` | `release:status` | `pnpm release:status`, `pnpm release:promote`… |
+| `seo/brotli-origin.ts` | `lighthouse:origin` | `pnpm lighthouse:origin` — a Brotli reverse… |
 | `seo/generate-hreflang-fixtures.ts` | — | `node scripts/seo/generate-hreflang-fixtures.ts… |
-| `seo/generate-sitemap-fixtures.ts` | — | The committed sitemap fixtures, generated from the real… |
-| `seo/lib.ts` | — | Shared plumbing for the three SEO validator CLIs (spec… |
+| `seo/generate-sitemap-fixtures.ts` | — | The committed sitemap fixtures, generated from… |
+| `seo/lib.ts` | — | Shared plumbing for the three SEO validator… |
 | `seo/lighthouse-urls.ts` | `lighthouse` | `lighthouse-urls` |
 | `seo/validate-hreflang.ts` | `seo:validate` | `validate-hreflang` |
 | `seo/validate-schema.ts` | `seo:validate` | `validate-schema` |
 | `seo/validate-sitemap.ts` | `seo:validate` | `validate-sitemap` |
-| `shop/generate-listing-url-fixture.ts` | — | The committed listing URL set, generated from the real… |
+| `shop/generate-listing-url-fixture.ts` | — | The committed listing URL set, generated from… |
 | `specs-index.ts` | `specs:index` | Section-anchored spec indexes — AC-35 / T-36 |
 | `tasks-brief.ts` | `tasks:brief` | Per-task brief files — AC-34 / T-35 |
 | `tasks-open-decisions.ts` | `tasks:check` | `TASKS.md` ledger parser — AC-31 / T-32 |
@@ -222,14 +506,14 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 387 |
-| `tests/integration/` | 48 |
-| `tests/contract/` | 25 |
-| `tests/e2e/` | 71 |
-| `tests/a11y/` | 15 |
+| `tests/unit/` | 580 |
+| `tests/integration/` | 134 |
+| `tests/contract/` | 45 |
+| `tests/e2e/` | 83 |
+| `tests/a11y/` | 16 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
-| `tests/fixtures/` | 354 |
+| `tests/fixtures/` | 381 |
 | `tests/msw/` | 4 |
 
 ## Where does X live?

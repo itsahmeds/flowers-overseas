@@ -9,6 +9,148 @@
     },
     "skipToContent": "Skip to content"
   },
+  "account": {
+    "detail": {
+      "back": "Orders",
+      "card": "Card",
+      "creditNote": "Credit note",
+      "date": "Date",
+      "documentsTitle": "Documents",
+      "eyebrow": "Order {reference}",
+      "invoice": "Invoice",
+      "orderTitle": "Your order",
+      "paid": "You paid",
+      "pdf": "PDF",
+      "placed": "Order {reference} · placed {date}",
+      "recipient": "Recipient",
+      "recipientTitle": "Who it is for",
+      "removed": "We removed the recipient's details on {date}."
+    },
+    "details": {
+      "currency": "Currency",
+      "currencyOption": "{code} · {name}",
+      "emailNote": "To change your email, message us.",
+      "language": "Language for our emails",
+      "save": "Save",
+      "saved": "Saved.",
+      "signOutEverywhere": "Sign out on all devices",
+      "signOutEverywhereNote": "Signs you out here and on every other phone or computer. Your orders stay.",
+      "title": "Your details"
+    },
+    "nav": {
+      "details": "Your details",
+      "orders": "Orders",
+      "privacy": "Privacy",
+      "recipients": "Saved recipients",
+      "reminders": "Reminders",
+      "signOut": "Sign out"
+    },
+    "orders": {
+      "choose": "Choose flowers",
+      "details": "Details",
+      "empty": "No orders yet with this email.",
+      "groupCount": "{count, plural, one {# delivery} other {# deliveries, paid together}}",
+      "groupHeading": "Ordered on {date}",
+      "invoice": "Invoice",
+      "line": "Order {reference} · {city} · {date}",
+      "lineNoCity": "Order {reference} · {date}",
+      "stems": "{count, plural, one {# stem} other {# stems}}",
+      "title": "Your orders",
+      "track": "Track"
+    },
+    "privacy": {
+      "asked": "Asked {received} · due by {due}",
+      "download": "Download the file",
+      "empty": "No requests yet.",
+      "eraseBody": "We delete your details, saved recipients and reminders. The law makes us keep invoices and order records, without your name or contact details.",
+      "eraseButton": "Delete my account",
+      "eraseConfirmBody": "Your details, saved recipients and reminders go for good. Invoices and order records stay, without your name.",
+      "eraseConfirmTitle": "Delete your account?",
+      "eraseReceived": "We are deleting your account. Once it is done you are signed out.",
+      "eraseTitle": "Delete my account",
+      "exportBody": "One file with your details, orders, saved recipients, reminders and consents. We email you a link that works for 7 days.",
+      "exportButton": "Download my data",
+      "exportPending": "We are preparing your file. We email you when it is ready.",
+      "exportTitle": "Download my data",
+      "historyTitle": "Your requests",
+      "intro": "What we keep about you, and how to take a copy or delete it.",
+      "keep": "Keep my account",
+      "kind": "{kind, select, export {Download} other {Delete}}",
+      "readyUntil": "Ready until {date}",
+      "reverify": "For your safety, we have emailed you a fresh link to confirm.",
+      "status": "{status, select, completed {Done} waiting_open_orders {Waiting for open orders} rejected {Not possible} other {In progress}}"
+    },
+    "privacyRequest": {
+      "chooseTitle": "What would you like to do?",
+      "email": "Email",
+      "expired": "This link no longer works. Ask for a new one below.",
+      "intro": "Enter the email you ordered with.",
+      "send": "Send me a link",
+      "sent": "If that address has orders with us, we have emailed it a link.",
+      "title": "Your data"
+    },
+    "recipients": {
+      "empty": "No saved recipients yet. You can save one from an order.",
+      "keep": "Keep",
+      "limit": "You have saved 20 recipients, the most we keep. Remove one to save another.",
+      "place": "{city}, {country}",
+      "remove": "Remove",
+      "removeBody": "We delete these details. Your orders are not changed.",
+      "removeLabel": "Remove {name}",
+      "removeTitle": "Remove {name}?",
+      "removed": "Removed. We have deleted these details.",
+      "save": "Save {name}'s details for next time",
+      "saveHint": "Only if they would be happy for you to. We keep them until you remove them, or for 2 years after you last use them.",
+      "saveSubmit": "Save",
+      "saved": "Saved to your recipients."
+    },
+    "reminders": {
+      "addTitle": "Add a date",
+      "consent": "Email me reminders before the dates I save. I can stop at any time.",
+      "dayLabel": "Day",
+      "empty": "No dates saved yet.",
+      "errorConsent": "Tick the box so we may email you reminders.",
+      "errorDate": "That date does not exist. Choose another day or month.",
+      "forLabel": "For",
+      "forNone": "No saved recipient",
+      "intro": "We email you before each date you save, so there is time to send flowers.",
+      "keep": "Keep them",
+      "lead": "{days, plural, other {# days before}}",
+      "leadLabel": "How early",
+      "limit": "You have saved 50 dates, the most we keep. Remove one to add another.",
+      "line": "{occasion} · {date}",
+      "lineFor": "{lead} · <bdi>{name}</bdi>",
+      "monthLabel": "Month",
+      "occasion": "{key, select, birthday {Birthday} anniversary {Anniversary} name_day {Name day} other {Other occasion}}",
+      "occasionLabel": "Occasion",
+      "off": "Turn off reminders",
+      "offConfirm": "Turning reminders off deletes your saved dates.",
+      "offTitle": "Turn off reminders?",
+      "optional": "optional",
+      "remove": "Remove",
+      "removeLabel": "Remove {occasion} on {date}",
+      "save": "Save this date",
+      "saved": "Saved.",
+      "unsubscribeButton": "Stop reminders",
+      "unsubscribeDone": "Reminders are off. We have deleted your saved dates.",
+      "unsubscribeDoneTitle": "Reminders are off.",
+      "unsubscribeTitle": "Stop reminders?"
+    }
+  },
+  "auth": {
+    "account": {
+      "confirmSubmit": "Continue",
+      "email": "Email",
+      "emailInvalid": "Please enter an email address in the form name@example.com.",
+      "expired": "That link has expired or was already used. Enter your email for a new one.",
+      "guestNote": "You never need an account to order.",
+      "intro": "Enter your email and we will send you a link to sign in. No password needed.",
+      "sent": "Check your inbox. If the address is right, your link is on its way. It works once, for one hour.",
+      "signedOut": "You are signed out.",
+      "submit": "Email me a link",
+      "title": "Your account"
+    }
+  },
   "breadcrumb": {
     "destinations": "Send flowers to",
     "entity": "{name}",
@@ -192,19 +334,24 @@
       "plant": "Something that is still there next season.",
       "roses": "Red for love, white for a loss, pink and orange for everything in between."
     },
-    "destinationCount": "{count, plural, one {We can make # of them there.} other {We can make # of them there.}}",
     "destinationLink": "See them with prices for {country}",
-    "destinationPending": "No page yet. This becomes a link the day we start delivering here.",
     "destinationsEyebrow": "First, the destination",
     "destinationsHeading": "Where are they?",
     "h1": "{entity} to send abroad",
-    "productsEyebrow": "Then, what we make",
     "productsHeading": "Our {entity}"
   },
   "checkout": {
     "action": {
       "toCard": "Continue to your details",
-      "toReview": "Continue to check"
+      "toReview": "Continue to check",
+      "toYourCard": "Continue to your card"
+    },
+    "addons": {
+      "add": "Add",
+      "addLabel": "Add {name}, {price}",
+      "legend": "Add something",
+      "remove": "Remove",
+      "removeLabel": "Remove {name}"
     },
     "address": {
       "city": "Town or city",
@@ -216,6 +363,7 @@
     "basket": {
       "addOns": "Add-ons · {list}",
       "added": "Added to your basket.",
+      "alsoInBasket": "Your basket also has {count, plural, one {# other bouquet} other {# other bouquets}}. Remove any you do not want before you place your order.",
       "checkout": "Check out",
       "continue": "Continue shopping",
       "dateLater": "You choose the date at checkout.",
@@ -227,6 +375,8 @@
       "otherMode": "This bouquet cannot go in this basket. Please check out or empty your basket first.",
       "remove": "Remove",
       "removeLabel": "Remove {product} from your basket",
+      "restored": "Willkommen zurück. Ihr Warenkorb ist so, wie Sie ihn verlassen haben.",
+      "restoredDetails": "Willkommen zurück. Ihre Auswahl liegt im Warenkorb. Zum Schutz Ihrer Daten fragen wir die Lieferdaten erneut ab.",
       "title": "Your <em>basket</em>",
       "to": "To {country}",
       "total": "Total",
@@ -234,10 +384,26 @@
       "unavailableSummary": "{count, plural, one {One bouquet in your basket is no longer available.} other {# bouquets in your basket are no longer available.}} Please remove {count, plural, one {it} other {them}} to continue.",
       "useNext": "Use {next}"
     },
+    "basketReminder": {
+      "hint": "Eine E-Mail, etwa 2 Stunden später. Keine Angebote. Mit einem Klick abbestellbar.",
+      "label": "Wenn ich meine Bestellung nicht abschließe, schickt mir einmal eine E-Mail mit einem Link zurück zu meinem Warenkorb.",
+      "linkEnded": {
+        "body": "Ihr Warenkorb-Link ist abgelaufen, aber unsere Sträuße sind noch da. Wählen Sie einen Strauß, um neu zu beginnen.",
+        "cta": "Strauß wählen",
+        "title": "Dieser Link ist nicht mehr aktiv"
+      },
+      "unsubscribe": {
+        "body": "Wir schreiben Ihnen nicht mehr zu nicht abgeschlossenen Warenkörben.",
+        "button": "Warenkorb-E-Mails abbestellen",
+        "done": "Erledigt. Wir senden Ihnen keine Warenkorb-E-Mails mehr, außer Sie bitten erneut darum.",
+        "title": "Warenkorb-E-Mails abbestellen?"
+      }
+    },
     "buyer": {
       "country": "Country you live in",
       "email": "Email",
       "fullName": "Your name",
+      "legend": "Your details",
       "phone": "Your phone"
     },
     "card": {
@@ -249,15 +415,47 @@
       "signAs": "Sign as",
       "signAsHint": "Up to {max} characters"
     },
+    "closed": {
+      "back": "Back to the flowers",
+      "opensSoon": "Ordering opens soon.",
+      "title": "We are not taking orders for {country} yet."
+    },
     "date": {
-      "gone": "{date} is no longer available in {country}: {reason}. The next date is {next}."
+      "gone": "{date} is no longer available in {country}: {reason}. The next date is {next}.",
+      "legend": "Delivery date",
+      "offNote": "{date}: {reason}",
+      "useNext": "Use {next}"
     },
     "demo": {
       "bannerBody": "Nothing is charged and nothing is delivered. It shows how ordering works.",
       "bannerTitle": "This is a demo order.",
+      "cap": "The demo has had a lot of orders today. Please try again tomorrow.",
+      "dateHeading": "Pick any date to see how it works. In the demo, nothing is delivered.",
       "place": "Place demo order. Nothing is charged.",
       "placing": "Placing your demo order…",
       "useSample": "Use sample details"
+    },
+    "discount": {
+      "applied": "Code {code} applied. You save {amount}.",
+      "apply": "Apply",
+      "changedAtPlacement": "Your code {code} can no longer be used, so your total is now {new} instead of {old}. Please check it before you continue.",
+      "error": {
+        "alreadyUsed": "You have already used this code.",
+        "belowMinimum": "This code needs an order of at least {amount}.",
+        "ended": "This code has ended.",
+        "locked": "Too many tries. Please wait {minutes, plural, one {# minute} other {# minutes}} and try again.",
+        "notStarted": "This code starts on {date}.",
+        "unknown": "This code does not work. Please check it and try again.",
+        "usedUp": "This code has been used as many times as it can be.",
+        "wrongCurrency": "This code does not work for payments in {currency}.",
+        "wrongDestination": "This code does not work for deliveries to {country}.",
+        "wrongProduct": "This code does not work for this bouquet."
+      },
+      "label": "Discount code",
+      "line": "Discount ({code})",
+      "open": "Add a discount code",
+      "remove": "Remove",
+      "replaced": "One code per order. We replaced {old} with {new}."
     },
     "error": {
       "addonUnavailable": "This extra is not available for this delivery. Please remove it.",
@@ -271,10 +469,20 @@
       "required": "Please fill this in to continue.",
       "summaryItem": "{field}: {message}",
       "summaryTitle": "Please check these details",
-      "tooLong": "Please shorten this to {max} characters or fewer."
+      "tooLong": "Please shorten this to {max} characters or fewer.",
+      "unable": "We could not place this order. Please check the details and try again."
+    },
+    "expired": {
+      "link": "Choose flowers",
+      "title": "This order was not started, or it has expired."
     },
     "field": {
+      "namePlaceholder": "First and last name",
       "optional": "optional"
+    },
+    "legal": {
+      "cancellation": "You can cancel for free until we start preparing your order. Flowers are fresh, so the 14-day cancellation right does not apply after that.",
+      "payButton": "Pay {amount} and place order"
     },
     "placeKind": {
       "cemetery": "A cemetery",
@@ -295,18 +503,46 @@
       "demoNotice": "<b>Bitte verwenden Sie Beispieldaten, nicht die einer echten Person.</b> Wir speichern, was Sie hier eingeben, {period, select, hours24 {24 Stunden} other {7 Tage}} lang, um zu zeigen, wie Bestellen funktioniert, und löschen dann die persönlichen Angaben. {controllerLine}"
     },
     "progress": {
-      "card": "Card and you",
+      "card": "Your card",
       "compact": "Step {current} of {total} · {name}",
+      "details": "Your details",
       "label": "Checkout steps",
       "recipient": "Recipient",
       "review": "Check"
     },
     "recipient": {
+      "deliveryNote": "Delivery note",
+      "deliveryNoteHint": "Up to {max} characters",
       "phoneNonLocal": "This does not look like a phone number in {country}. Our florist may not be able to call it.",
       "phoneReason": "Our florist calls the recipient if nobody answers the door. We use this number for this delivery only."
     },
+    "review": {
+      "addons": "Add-ons",
+      "amount": "Price",
+      "bouquet": "Bouquet",
+      "card": "Card",
+      "change": "Change",
+      "date": "Date",
+      "noCard": "No card",
+      "none": "None",
+      "recipient": "Recipient"
+    },
+    "reviewNotice": "Nach der Lieferung schreiben wir Ihnen einmal eine E-Mail und fragen, wie es war. Sie können diese E-Mails jederzeit abbestellen.",
+    "risk": {
+      "attemptsExhausted": "This payment did not go through and nothing was charged. Please start again, or call or message us and we will help you place your order.",
+      "emailLasting": "Please use an email address you will keep. We send your order confirmation and updates to it.",
+      "startAgain": "Start again"
+    },
+    "step": {
+      "card": "Your <em>card</em>",
+      "deliveryOf": "Delivery {n} of {total}",
+      "details": "Your <em>details</em>",
+      "recipient": "Who are the flowers <em>for?</em>",
+      "review": "Check and place <em>your order</em>"
+    },
     "summary": {
       "delivery": "Delivery",
+      "guaranteeLink": "Our guarantee",
       "included": "included",
       "mini": "Your order · {product}",
       "title": "Your order",
@@ -325,12 +561,44 @@
     "description": "Wir verschicken Blumengrüße in ganz Europa. Sie bestellen bei uns; unser Florist am Wohnort der empfangenden Person bindet den Strauß und übergibt ihn persönlich.",
     "operatedBy": "Operated by {legalName}, {address}, {registrationNumber}.",
     "support": {
-      "hours": "Schreiben Sie uns jederzeit, rund um die Uhr – wir antworten innerhalb weniger Stunden.",
+      "hours": "Schreiben Sie uns jederzeit, rund um die Uhr. Wir antworten innerhalb weniger Stunden.",
       "label": "Hilfe & WhatsApp",
       "whatsapp": "WhatsApp"
     }
   },
   "confirmation": {
+    "demo": {
+      "body": "Nothing was charged and nothing will be delivered.",
+      "next": "In the real service, our florist in {city} makes the bouquet on the morning of delivery and hands it over in person.",
+      "reference": "Order {reference}",
+      "referenceSentence": "Order <b>{reference}</b>.",
+      "title": "Your demo order <em>is in.</em>"
+    },
+    "page": {
+      "gone": "This confirmation is no longer available.",
+      "promise": "Our fresh-flower promise covers the flowers when they arrive."
+    },
+    "postPurchase": {
+      "cancelConfirmBody": "We refund {amount} in full.",
+      "cancelConfirmNo": "Keep my order",
+      "cancelConfirmTitle": "Cancel this order?",
+      "cancelConfirmYes": "Yes, cancel it",
+      "cancelLine": "Plans changed? <cancel>You can cancel for free</cancel> until we start preparing your order.",
+      "cancelRefused": "We have started preparing your order, so it can no longer be cancelled. Message us on WhatsApp if something is wrong.",
+      "emailSent": "A confirmation is on its way to <b>{email}</b>.",
+      "invoiceIssued": "We have emailed it to you.",
+      "invoicePending": "We will email your invoice shortly.",
+      "invoiceTitle": "Invoice",
+      "nextTitle": "What happens next",
+      "steps": {
+        "beingMade": "Being made",
+        "delivered": "Delivered, with a photo",
+        "onItsWay": "On its way",
+        "order": "We have your order and your payment"
+      },
+      "trackBody": "One link for every step. Keep it, or share it.",
+      "trackTitle": "Track this order"
+    },
     "recap": {
       "card": "Card",
       "date": "Date",
@@ -369,6 +637,9 @@
       },
       "currency": {
         "purpose": "Remembers the currency you chose to pay in. Not set yet."
+      },
+      "dest": {
+        "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
       },
       "ga": {
         "purpose": "Google Analytics: tells one visit from another so a visit is not counted twice. Not set unless you accept analytics."
@@ -409,7 +680,7 @@
       "date": "Date",
       "eyebrow": "The year in {country}",
       "heading": "When flowers are given in {country}",
-      "intro": "These are {country}'s dates, and they are facts whether or not we deliver there — which is why the calendar is on this page in both states.",
+      "intro": "These are {country}'s dates, and they are facts whether or not we deliver there. That is why the calendar is on this page in both states.",
       "occasion": "Occasion",
       "rule": "Rule",
       "ruleEaster": "Moves with Easter",
@@ -426,7 +697,7 @@
     "facts": {
       "cities": {
         "label": "Cities we reach",
-        "none": "— none named. A country we do not deliver to may not list its cities."
+        "none": "None named. A country we do not deliver to may not list its cities."
       },
       "delivering": {
         "label": "Delivering",
@@ -434,7 +705,7 @@
       },
       "deliveryDays": {
         "label": "Delivery days",
-        "none": "— none to state"
+        "none": "None to state."
       },
       "eyebrow": "Delivery facts",
       "headingGuide": "What we can say about delivering here today",
@@ -442,17 +713,17 @@
       "orderBy": {
         "label": "Order by",
         "none": "Noch keine.",
-        "value": "{time} in {zone} — the recipient's own time, not yours — for delivery the same day"
+        "value": "{time} in {zone} (the recipient's own time, not yours) for delivery the same day"
       },
       "prices": {
         "fromLabel": "Prices from",
         "fromValue": "{price}, delivery and VAT already in",
         "label": "Prices",
-        "none": "— no price on this page. Prices appear when we start delivering here."
+        "none": "No price on this page. Prices appear when we start delivering here."
       },
       "soonest": {
         "label": "Soonest date",
-        "none": "— no date"
+        "none": "No date."
       },
       "sunday": {
         "always": "Every Sunday, and the fee is printed on the date before you choose it",
@@ -484,7 +755,7 @@
       "eyebrowGuide": "How we will work here",
       "eyebrowLive": "How we work here",
       "guide": {
-        "oneBody": "In your own language and your own currency, with the whole price — delivery and VAT in it — shown before you pay.",
+        "oneBody": "In your own language and your own currency, with the whole price (delivery and VAT in it) shown before you pay.",
         "oneTitle": "You order from us",
         "threeBody": "The florist photographs what was handed over and we email it to you. If it is not what we promised, we make it right.",
         "threeTitle": "You get the photo",
@@ -514,10 +785,13 @@
   },
   "delivery": {
     "corridorLink": "What we can tell you about sending flowers to {country}",
+    "countdown": {
+      "tomorrow": "Order within {duration} for delivery tomorrow"
+    },
     "legend": "When should it arrive?",
     "picker": {
       "live": "Bestellen bis {time} in {city}, nach der Uhrzeit des Empfängers, nicht Ihrer",
-      "preview": "This is how delivery dates will work in {country}. We are not taking orders yet.",
+      "preview": "This is how delivery dates will work in {country}. Ordering opens soon.",
       "unavailable": "Delivery dates for {country} open when ordering does."
     },
     "reason": {
@@ -555,15 +829,15 @@
     },
     "state": {
       "deliveringNow": "Delivering now",
-      "guideNotDelivering": "Guide · not delivering yet"
+      "guideNotDelivering": "Ordering opens soon"
     }
   },
   "destinationsHub": {
     "emptyBody": "We have not written a guide in this language yet, so every destination on this page is text. These are the countries we write about: {destinations}. Each guide is written by a person in the language you are reading, which is why this page waits rather than showing you a translation nobody checked.",
     "h1": "Where we can <em>send flowers</em>",
-    "intro": "Sieben Länder in Europa, und zu jedem haben wir einen Ratgeber geschrieben: was man schenkt, was man nie schenkt, wie eine Adresse geschrieben wird und welche Daten dort im Jahr zählen. Wir schreiben zuerst den Ratgeber und öffnen danach die Lieferung. Wo wir noch nicht liefern, sagt diese Seite das in jeder Zeile mit denselben Worten.",
+    "intro": "{count, plural, one {# Land, und dazu haben wir einen Ratgeber geschrieben} other {# Länder, und zu jedem haben wir einen Ratgeber geschrieben}}: was man schenkt, was man nie schenkt, wie eine Adresse geschrieben wird und welche Daten dort im Jahr zählen. Wir schreiben zuerst den Ratgeber und öffnen danach die Bestellungen. Wo Bestellungen bald möglich sind, sagt diese Seite das in jeder Zeile mit denselben Worten.",
     "noGuide": "We have not written a guide to {country} in this language yet. When we have, this line becomes a link.",
-    "phoneIntro": "Seven countries in Europe, each with a guide we wrote ourselves.",
+    "phoneIntro": "{count, plural, one {# Land mit einem Ratgeber, den wir selbst geschrieben haben} other {# Länder, jedes mit einem Ratgeber, den wir selbst geschrieben haben}}.",
     "readGuide": "Read the guide →",
     "region": {
       "centralEurope": "Central Europe",
@@ -571,8 +845,278 @@
       "westernSouthernEurope": "Western and Southern Europe"
     },
     "regionLabel": "Region · {region}",
-    "seoDescription": "Seven countries in Europe, each with a guide we wrote ourselves: what is given, what is never given, and which dates matter in a year there.",
+    "seoDescription": "{count, plural, one {# Land mit einem Ratgeber, den wir selbst geschrieben haben} other {# Länder, jedes mit einem Ratgeber, den wir selbst geschrieben haben}}: was man schenkt, was man nie schenkt und welche Daten dort im Jahr zählen.",
     "seoTitle": "Where we can send flowers"
+  },
+  "emails": {
+    "account": {
+      "privacyExport": {
+        "body": "The file with the data we keep about you is ready. The link works until {date}.",
+        "button": "Download my data",
+        "ignore": "If you did not ask for this file, message us.",
+        "paste": "Or paste this link into your browser:",
+        "preheader": "Download it within 7 days.",
+        "subject": "Your data file is ready",
+        "why": "You receive this email because you asked for a copy of your data."
+      },
+      "privacyVerify": {
+        "body": "Here is your link to download or delete the data we keep for this address. It works for 24 hours.",
+        "button": "Choose what to do",
+        "ignore": "If you did not ask for this, you can ignore this email. Nothing changes.",
+        "paste": "Or paste this link into your browser:",
+        "preheader": "It works for 24 hours.",
+        "subject": "Your link to your data",
+        "why": "You receive this email because someone asked about the data we keep for this address."
+      },
+      "reminder": {
+        "body": "{name, select, none {Your {occasion} reminder: {date}.} other {{name}'s {occasion} is on {date}.}}",
+        "button": "Choose flowers",
+        "occasion": "{key, select, birthday {birthday} anniversary {anniversary} name_day {name day} other {occasion}}",
+        "occasionTitle": "{key, select, birthday {Birthday} anniversary {Anniversary} name_day {Name day} other {Other occasion}}",
+        "stop": "Stop reminders",
+        "subject": "{occasion} on {date}",
+        "time": "There is still time to send flowers for the day.",
+        "why": "You get this email because you asked us for reminders."
+      },
+      "signIn": {
+        "body": "Here is your link to your Flowers Overseas account. It works once, for one hour.",
+        "button": "Sign in",
+        "ignore": "If you did not ask for this, you can ignore this email.",
+        "paste": "Or paste this link into your browser:",
+        "preheader": "It works once, for one hour.",
+        "subject": "Your sign-in link",
+        "why": "You receive this email because someone asked to sign in with this address."
+      },
+      "trackingLink": {
+        "body": "Here is the link to follow order {reference}, as you asked.",
+        "button": "Track your order",
+        "heading": "Your tracking link",
+        "ignore": "If you did not ask for this link, you can ignore this email.",
+        "paste": "Or paste this link into your browser:",
+        "preheader": "Follow your order step by step, from today to the door.",
+        "subject": "Your tracking link for order {reference}"
+      }
+    },
+    "basketReminder": {
+      "button": "Meinen Warenkorb öffnen",
+      "dateKept": "Lieferung am {date}",
+      "dateMoved": "Der früheste Liefertermin ist jetzt der {date}.",
+      "dateOpen": "Wählen Sie einen Liefertermin, wenn Sie zurückkommen.",
+      "heading": "Ihr Warenkorb ist gespeichert",
+      "help": "Fragen? Wir helfen gern: {helpLink}",
+      "helpLink": "Hilfe und Kontakt",
+      "intro": "Sie haben eine Bestellung bei uns begonnen. Alles, was Sie ausgewählt haben, liegt noch in Ihrem Warenkorb.",
+      "preheader": "Machen Sie weiter, wo Sie aufgehört haben, wann es Ihnen passt.",
+      "privacy": "Datenschutz",
+      "stop": "Warenkorb-E-Mails abbestellen",
+      "subject": "Ihr Warenkorb ist gespeichert",
+      "to": "Nach {country}",
+      "total": "Ihr Warenkorb zeigt den Gesamtpreis inklusive MwSt. und Lieferung, bevor Sie bezahlen.",
+      "why": "Sie erhalten diese E-Mail, weil Sie uns beim Start Ihrer Bestellung darum gebeten haben. Es ist die einzige, die wir zu diesem Warenkorb senden."
+    },
+    "buyer": {
+      "beingMade": {
+        "body": "Our florist is making your order. It arrives on {date}.",
+        "heading": "Your bouquet is being made.",
+        "subject": "Your bouquet is being made"
+      },
+      "cancelled": {
+        "byBuyer": "You cancelled this order.",
+        "byUs": "We could not deliver this order.",
+        "help": "If you need flowers there in time, message us and we will help.",
+        "otherFlowers": "Choose other flowers",
+        "refunded": "We have refunded {amount}.",
+        "sorry": "We are sorry. The refund goes back to your original payment method. Most banks show it within 5 to 10 working days.",
+        "subject": "Order {reference} is cancelled and refunded",
+        "timing": "The refund goes back to your original payment method. Most banks show it within 5 to 10 working days."
+      },
+      "creditNote": {
+        "bodyCreditNote": "Your credit note for this order is attached as a PDF.",
+        "bodyInvoice": "Your invoice for this order is attached as a PDF.",
+        "headingCreditNote": "Your credit note",
+        "headingInvoice": "Your invoice",
+        "preheader": "Order {reference}. The PDF is attached.",
+        "subjectCreditNote": "Your credit note {number}",
+        "subjectInvoice": "Your invoice {number}"
+      },
+      "delivered": {
+        "body": "Your flowers reached {city} at {time} on {date}.",
+        "caption": "Delivered to {recipientFirstName}",
+        "headline": "Delivered.",
+        "photoAttached": "Your photo is attached: {filename}",
+        "subject": "Delivered in {city}. Here is your photo."
+      },
+      "deliveryLine": "Order {reference} to {city}, {date}",
+      "label": {
+        "amount": "Amount",
+        "creditNote": "Credit note",
+        "date": "Date",
+        "invoice": "Invoice",
+        "order": "Order",
+        "pdf": "PDF",
+        "recipient": "Recipient",
+        "status": "Status",
+        "yourOrder": "Your order"
+      },
+      "orderReceived": {
+        "account": "You can see and manage this order in your account.",
+        "arrival": "Your flowers arrive in {city} on {date}.",
+        "arrivalMany": "Your flowers arrive on the dates below.",
+        "cancelHow": "To cancel, message us on WhatsApp or call us with your order number.",
+        "hero": "Thank you, {firstName}.",
+        "next": "We email you when your bouquet is being made, and again when it is delivered.",
+        "subject": "We have your order {reference}",
+        "termsAttached": "{invoices, plural, =0 {Our terms are attached.} one {Our terms and your invoice are attached.} other {Our terms and your invoices are attached.}}",
+        "termsHeading": "Your order terms",
+        "totalPaid": "Total paid {amount}",
+        "trackDelivery": "Track this delivery"
+      },
+      "outForDelivery": {
+        "body": "They arrive today, {date}.",
+        "heading": "Your flowers are on their way.",
+        "subject": "Your flowers are on their way"
+      },
+      "paid": "You paid",
+      "recipientPlace": "{name}, {city}",
+      "refund": {
+        "heading": "We have sent you a refund.",
+        "method": "It goes back to your original payment method. Most banks show it within 5 to 10 working days.",
+        "subject": "Refund for order {reference}"
+      },
+      "trackOrder": "Track this order"
+    },
+    "florist": {
+      "confirmed": {
+        "body": "Öffnen Sie den Auftrag für Name, Adresse und Telefon der empfangenden Person und den Kartentext zum Drucken.",
+        "heading": "Bestätigt. Bitte fertigen Sie diesen Auftrag.",
+        "preheader": "Öffnen Sie den Auftrag für die Angaben zur empfangenden Person und den Kartentext.",
+        "subject": "Bestätigt: Bitte fertigen Sie den Auftrag für {date}"
+      },
+      "label": {
+        "addOns": "Extras",
+        "bouquet": "Strauß",
+        "town": "Ort",
+        "youReceive": "Sie erhalten"
+      },
+      "offer": {
+        "heading": "Ein neuer Auftrag für Sie",
+        "recipientLater": "Name, Adresse und Telefon der empfangenden Person sehen Sie im Auftrag, sobald Sie ihn annehmen.",
+        "subject": "Neuer Auftrag für {date} · antworten bis {time}"
+      },
+      "oneTap": "Die Schaltfläche meldet Sie an und öffnet diesen Auftrag. Sie funktioniert einmal, eine Stunde lang.",
+      "oneTapText": "Der Link meldet Sie an und öffnet diesen Auftrag. Er funktioniert einmal, eine Stunde lang.",
+      "openOrder": "Auftrag öffnen",
+      "photoReminder": {
+        "body": "Danke für die Lieferung von {product} heute. Bitte fügen Sie ein Foto des Straußes hinzu, wie Sie ihn übergeben haben.",
+        "preheader": "Ein Foto des Straußes, wie Sie ihn übergeben haben.",
+        "subject": "Fügen Sie das Foto zum Auftrag für {date} hinzu"
+      },
+      "reminder": {
+        "heading": "Dieser Auftrag wartet noch auf Ihre Antwort.",
+        "preheader": "Ein Auftrag für {date} wartet noch auf Ihre Antwort.",
+        "subject": "Erinnerung: antworten bis {time}"
+      },
+      "timedOut": {
+        "subject": "Die Zeit für eine Antwort auf den Auftrag für {date} ist abgelaufen"
+      },
+      "withdrawn": {
+        "body": "Bitte fertigen Sie ihn nicht.",
+        "heading": "Dieser Auftrag ist nicht mehr Ihrer.",
+        "started": "Wenn Sie schon begonnen haben, rufen Sie uns an: {phone}.",
+        "subject": "Bitte fertigen Sie den Auftrag für {date} nicht"
+      }
+    },
+    "floristApplicationAlert": {
+      "field": {
+        "area": "Where they deliver",
+        "capacity": "Orders a day",
+        "contact": "Contact name",
+        "contactBy": "Contact by",
+        "country": "Country",
+        "email": "Email",
+        "language": "Language",
+        "notice": "Privacy notice shown",
+        "phone": "Phone or WhatsApp",
+        "registration": "Registration number",
+        "shop": "Shop",
+        "town": "Town or city",
+        "website": "Instagram or website",
+        "weekends": "Weekend delivery"
+      },
+      "intro": "A florist applied on the website. Their answers are below. They receive no copy of this email, so the reply is yours to send.",
+      "none": "Not given",
+      "subject": "New florist application: {businessName}"
+    },
+    "floristPayoutStatement": {
+      "attached": "Anhang: {filename}",
+      "currencyLabel": "Währung",
+      "deleteReminder": "Bitte löschen Sie Name, Adresse und Telefon der empfangenden Person für die obigen Aufträge, wie es unsere Vereinbarung mit Ihnen vorsieht.",
+      "documentTitle": "Auszahlungsübersicht",
+      "forLabel": "Für",
+      "fromLabel": "Von",
+      "item": "{product} · {tier}",
+      "linesCaption": "Aufträge in dieser Übersicht",
+      "manualLine": {
+        "adjustment": "Korrektur",
+        "goodwill": "Kulanz"
+      },
+      "notInvoice": "Dies ist eine Auszahlungsübersicht, keine Rechnung.",
+      "numberLabel": "Übersicht {number}",
+      "ordersLabel": "Aufträge",
+      "page": "Seite {page} von {pages}",
+      "paymentLabel": "Zahlung",
+      "paymentMethod": "Wir überweisen diesen Betrag über Wise auf Ihr Bankkonto, in {currency}.",
+      "periodLabel": "Zeitraum",
+      "preheader": "Für {period}. Wir überweisen über Wise, in {currency}.",
+      "quantity": "{item} × {quantity}",
+      "sentLabel": "Gesendet am",
+      "singleDateLabel": "Datum",
+      "statementNumber": "Übersichtsnummer",
+      "subject": "Auszahlungsübersicht {number} · {total}",
+      "table": {
+        "amount": "Betrag",
+        "bouquet": "Strauß",
+        "date": "Lieferdatum",
+        "order": "Auftrag"
+      },
+      "title": "Ihre Auszahlungsübersicht",
+      "totalLabel": "Summe"
+    },
+    "floristSignIn": {
+      "body": "Öffnen Sie Ihre Aufträge: {link}. Der Link funktioniert einmal, eine Stunde lang. Wenn Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.",
+      "subject": "Ihr Anmeldelink für Flowers Overseas"
+    },
+    "layout": {
+      "audience": {
+        "florist": "Für unsere Floristen"
+      },
+      "buyerHours": "Schreiben Sie uns jederzeit, rund um die Uhr. Wir antworten innerhalb weniger Stunden.",
+      "buyerWhy": "Sie erhalten diese E-Mail, weil Sie bei uns die Bestellung {reference} aufgegeben haben.",
+      "floristHelp": "Rufen Sie uns an, wenn an einem Auftrag etwas unklar ist.",
+      "floristWhy": "Sie erhalten diese E-Mail, weil Ihr Geschäft Aufträge von Flowers Overseas annimmt."
+    },
+    "reviewInvite": {
+      "lede": "Tippen Sie auf einen Stern und erzählen Sie uns von Ihrer Bestellung.",
+      "minute": "Es dauert weniger als eine Minute.",
+      "optOutLead": "Lieber nicht gefragt werden?",
+      "optOutLink": "Diese E-Mails abbestellen.",
+      "policy": "Wie wir Bewertungen prüfen",
+      "starLabel": "{n} von 5",
+      "starText": "{n, plural, one {# Stern} other {# Sterne}}",
+      "subject": "Wie war es?"
+    },
+    "waitlist": {
+      "confirm": {
+        "subject": "Please confirm your email address",
+        "preheader": "One click, and we will email you when we start delivering to {country}.",
+        "body": "You asked us to email you once when we start delivering to {country}. Please confirm that this address is yours.",
+        "button": "Confirm my address",
+        "paste": "Or paste this link into your browser:",
+        "ignore": "If you did not ask for this, you can ignore this email. We delete the address within 7 days.",
+        "why": "You receive this email because this address was entered on our waitlist.",
+        "stop": "Unsubscribe"
+      }
+    }
   },
   "errors": {
     "notFound": {
@@ -610,6 +1154,97 @@
     },
     "submit": "Continue"
   },
+  "floristAuth": {
+    "confirmSubmit": "Weiter zu Ihren Aufträgen",
+    "demoNotice": "<b>Demo:</b> Das sind Beispielaufträge. Niemand zahlt und nichts wird geliefert.",
+    "email": "E-Mail",
+    "expiredBody": "Dieser Link ist abgelaufen oder wurde schon verwendet. Fordern Sie einen neuen an.",
+    "homeLabel": "Flowers Overseas, Ihre Aufträge",
+    "language": "Sprache",
+    "menu": "Menü",
+    "sentBody": "Wenn diese Adresse zu einem unserer Floristen gehört, haben wir einen Link an sie gesendet. Der Link funktioniert einmal, eine Stunde lang.",
+    "sentTitle": "Prüfen Sie Ihr Postfach",
+    "signOut": "Abmelden",
+    "submit": "Link senden",
+    "title": "Melden Sie sich an, um Ihre Aufträge zu sehen"
+  },
+  "floristInbox": {
+    "accept": "Annehmen",
+    "address": "Adresse",
+    "answerBy": "Antworten bis {time}",
+    "bouquets": {
+      "askChange": "Änderung anfragen",
+      "changeSubject": "Change request: {sku}, size {size}",
+      "empty": "Noch keine Sträuße. Wir fügen sie hier hinzu, sobald wir sie mit Ihnen vereinbart haben.",
+      "intro": "Das sind die Sträuße, die Sie für uns binden, und der Betrag, den Sie für jede Größe erhalten.",
+      "navLabel": "Bereiche",
+      "sku": "Code {sku}",
+      "state": {
+        "notYet": "Noch nicht im Verkauf",
+        "onSale": "Im Verkauf",
+        "paused": "Pausiert",
+        "withdrawn": "Nicht mehr im Verkauf"
+      },
+      "stems": "{count, plural, one {# Stiel} other {# Stiele}}",
+      "supportLine": "Für eine Änderung kontaktieren Sie uns: {support}",
+      "title": "Meine Sträuße",
+      "youReceive": "Sie erhalten {amount}"
+    },
+    "cardMessage": "Kartentext zum Ausdrucken",
+    "decline": "Ablehnen",
+    "declineReason": {
+      "capacity": "Wir sind an dem Tag ausgebucht",
+      "closed": "Wir haben an dem Tag geschlossen",
+      "other": "Ein anderer Grund",
+      "outOfArea": "Wir liefern nicht dorthin",
+      "productUnavailable": "Wir bekommen diese Blumensorte nicht"
+    },
+    "declineSubmit": "Auftrag ablehnen",
+    "declineWhy": "Warum lehnen Sie ab?",
+    "deliveredAddPhoto": "Zugestellt, Foto hinzufügen",
+    "deliveryDate": "Liefertag",
+    "deliveryNote": "Hinweis zur Zustellung",
+    "forDate": "Für {date}",
+    "notice": {
+      "answered": "Dieser Auftrag wurde bereits beantwortet.",
+      "changed": "Dieser Auftrag hat sich geändert, seit Sie ihn geöffnet haben."
+    },
+    "orders": "Aufträge",
+    "outForDelivery": "Unterwegs zur Zustellung",
+    "page": {
+      "addPhoto": "Foto hinzufügen",
+      "beingMade": "Wird gebunden",
+      "empty": "Im Moment gibt es keine Aufträge. Wir schreiben Ihnen eine E-Mail, sobald einer eingeht.",
+      "expired": "Die Zeit für eine Antwort ist abgelaufen.",
+      "groupDelivered": "Zugestellt",
+      "notFoundLine": "Dieser Auftrag ist nicht mehr in Ihrer Liste.",
+      "notFoundTitle": "Auftrag nicht gefunden",
+      "photoReceived": "Foto erhalten. Vielen Dank.",
+      "refresh": "Aktualisieren",
+      "refreshStopped": "Die Aktualisierung ist pausiert, solange Sie nicht da sind.",
+      "testOrder": "Testauftrag senden"
+    },
+    "paused": {
+      "notice": "Ihr Geschäft ist pausiert. Sie können die Aufträge abschließen, die Sie bereits angenommen haben. Neue Aufträge erhalten Sie wieder, sobald Ihr Geschäft aktiv ist."
+    },
+    "photo": {
+      "alt": "Ihr Foto des zugestellten Straußes",
+      "choose": "Foto des zugestellten Straußes aufnehmen oder auswählen",
+      "send": "Foto senden",
+      "tooLarge": "Dieses Foto ist zu groß. Bitte senden Sie eines unter 15 MB.",
+      "wrongType": "Diese Datei können wir nicht verwenden. Bitte senden Sie ein JPEG-, PNG- oder WebP-Bild."
+    },
+    "recipient": "Empfänger",
+    "stage": {
+      "inProgress": "In Arbeit",
+      "waiting": "Wartet auf Ihre Antwort"
+    },
+    "withdrawn": {
+      "body": "Bitte fertigen Sie ihn nicht.",
+      "title": "Dieser Auftrag ist nicht mehr Ihrer."
+    },
+    "youReceive": "Sie erhalten <strong>{payout}</strong>"
+  },
   "footer": {
     "cookieSettings": "Cookie-Einstellungen",
     "group": {
@@ -619,7 +1254,7 @@
     },
     "link": {
       "cookies": "Cookies",
-      "deliveryAndPayment": "Delivery and payment",
+      "deliveryAndPayment": "Lieferung und Zahlung",
       "destinations": "Zielländer",
       "guarantee": "Die Garantie",
       "helpAndContact": "Hilfe und Kontakt",
@@ -628,6 +1263,7 @@
       "occasions": "Anlässe",
       "privacy": "Datenschutz",
       "terms": "AGB",
+      "trackOrder": "Track an order",
       "withdrawal": "Widerruf und Erstattung"
     },
     "payment": {
@@ -642,13 +1278,123 @@
       "heading": "Occasion reminders",
       "submit": "Remind me"
     },
+    "reviewLinks": {
+      "policy": "Bewertungsrichtlinie",
+      "reviews": "Bewertungen"
+    },
     "signoff": "Mit Liebe, von wo auch immer Sie sind."
   },
+  "forFlorists": {
+    "apply": {
+      "crumb": "Bewerben",
+      "error": {
+        "area": "Bitte sagen Sie uns, wohin Sie liefern.",
+        "capacity": "Bitte geben Sie eine ganze Zahl von 1 bis 500 ein.",
+        "contactBy": "Please choose how we should contact you.",
+        "contactName": "Bitte nennen Sie uns Ihren Namen.",
+        "country": "Bitte wählen Sie ein Land.",
+        "email": "Bitte geben Sie eine E-Mail-Adresse wie name@example.com ein.",
+        "language": "Please choose a language.",
+        "phone": "Bitte geben Sie eine Telefonnummer ein, unter der wir Sie erreichen.",
+        "registration": "Please keep the registration number to 100 characters.",
+        "shopName": "Bitte nennen Sie uns den Namen Ihres Geschäfts.",
+        "town": "Bitte nennen Sie uns Ihren Ort.",
+        "website": "Bitte geben Sie eine vollständige Webadresse ein, die mit https:// beginnt.",
+        "weekends": "Please tell us whether you deliver at weekends."
+      },
+      "errorSummary": "Bitte prüfen Sie diese Angaben",
+      "failed": "Wir konnten Ihre Bewerbung nicht senden. Ihre Angaben sind noch hier. Versuchen Sie es erneut, oder rufen Sie uns an oder schreiben Sie uns unter {phoneDisplay}.",
+      "field": {
+        "area": {
+          "help": "Stadtteile, Postleitzahlen oder eine Entfernung von Ihrem Geschäft",
+          "label": "Wohin Sie liefern"
+        },
+        "capacity": {
+          "help": "Eine ehrliche Zahl. Wir schicken Ihnen lieber weniger, und jeder Auftrag wird zugestellt.",
+          "label": "Aufträge pro Tag, die Sie übernehmen könnten"
+        },
+        "contactBy": {
+          "email": "E-Mail",
+          "label": "Wie sollen wir Sie kontaktieren?",
+          "phone": "Telefon",
+          "whatsapp": "WhatsApp"
+        },
+        "contactName": {
+          "label": "Ihr Name"
+        },
+        "country": {
+          "choose": "Land wählen",
+          "label": "Land"
+        },
+        "email": {
+          "label": "E-Mail"
+        },
+        "language": {
+          "de": "Deutsch",
+          "en": "English",
+          "label": "Sprache",
+          "pl": "Polski"
+        },
+        "phone": {
+          "help": "Die Nummer, die wir anrufen und an die wir Aufträge schicken",
+          "label": "Telefon oder WhatsApp"
+        },
+        "registration": {
+          "help": "NIP, KRS, Handelsregister oder das Gegenstück in Ihrem Land",
+          "label": "Registernummer"
+        },
+        "shopName": {
+          "help": "So wie er an Ihrem Geschäft steht",
+          "label": "Name Ihres Geschäfts"
+        },
+        "town": {
+          "label": "Ort"
+        },
+        "website": {
+          "label": "Instagram oder Website"
+        },
+        "weekends": {
+          "label": "Liefern Sie am Wochenende?",
+          "no": "Nein",
+          "sometimes": "Manchmal",
+          "yes": "Ja"
+        }
+      },
+      "formOff": "Rufen Sie uns an oder schreiben Sie uns unter {phoneDisplay}, dann besprechen wir alles mit Ihnen. Wir hören lieber von Ihnen selbst, wie Ihr Geschäft arbeitet.",
+      "h1": "Bewerben Sie sich bei uns",
+      "honeypot": "Dieses Feld leer lassen",
+      "intro": "Erzählen Sie uns von Ihrem Geschäft. Es dauert ein paar Minuten, und nach Bankdaten fragen wir nicht.",
+      "next": {
+        "body": "Wir lesen jede Bewerbung und antworten, ob die Antwort Ja oder Nein lautet. Wenn sie Ja lautet, rufen wir Sie an, vereinbaren, was Sie pro Strauß erhalten, und schicken Ihnen einen Testauftrag vor dem ersten echten. Sie fangen an, wenn wir uns beide einig sind, nicht weil Sie dieses Formular geschickt haben.",
+        "heading": "Wie es weitergeht"
+      },
+      "notice": {
+        "body": "Wir nutzen diese Angaben, um Ihre Bewerbung zu prüfen und Sie wegen einer Zusammenarbeit zu kontaktieren. Rechtsgrundlage sind Schritte, um die Sie vor einem Vertrag gebeten haben (DSGVO Art. 6 Abs. 1 lit. b). Wir bewahren sie 12 Monate nach unserem letzten Kontakt auf und löschen sie dann, es sei denn, wir beginnen eine Zusammenarbeit. Gespeichert werden sie bei unseren Anbietern für Hosting, Datenbank und E-Mail, darunter US-Unternehmen, die unter den EU-Garantien für Datenübermittlungen arbeiten. Wir verkaufen sie nicht und zeigen sie keinem Käufer. Um sie einzusehen, zu berichtigen oder zu löschen, rufen Sie uns an oder schreiben Sie uns unter {phoneDisplay}.",
+        "controller": "Diese Website wird von {name} betrieben. Bei Fragen zu Ihren personenbezogenen Daten rufen Sie uns an oder schreiben Sie uns unter {phoneDisplay}.",
+        "heading": "Was wir mit Ihren Angaben tun",
+        "privacyLink": "Unsere Datenschutzerklärung"
+      },
+      "optional": "optional",
+      "submit": "Bewerbung senden",
+      "title": "Bewerben Sie sich bei uns | Für Floristen",
+      "tooMany": "Gerade kommen zu viele Bewerbungen auf einmal an. Bitte versuchen Sie es gleich noch einmal, oder rufen Sie uns an oder schreiben Sie uns unter {phoneDisplay}."
+    },
+    "sent": {
+      "body": "Wir lesen jede Bewerbung und antworten, ob die Antwort Ja oder Nein lautet. Wenn Sie früher sprechen möchten, rufen Sie uns an oder schreiben Sie uns unter <phone>{phoneDisplay}</phone>.",
+      "h1": "Danke. Wir haben Ihre Bewerbung.",
+      "title": "Danke | Für Floristen",
+      "walkthrough": "So kommt ein Auftrag zu Ihnen"
+    },
+    "status": {
+      "choosingFirst": "Wir nehmen noch keine Bestellungen an."
+    }
+  },
   "home": {
+    "comingUp": {
+      "more": "and {count} more"
+    },
     "dates": {
-      "eyebrow": "Coming up in Poland",
-      "heading": "Dates worth <em>sending for</em>",
-      "orderBy": "Order by {date}, {time}"
+      "heading": "Dates worth <em>sending for</em>"
     },
     "destinations": {
       "body": "Wir öffnen ein Land nach dem anderen, und nur, wenn wir dieselben Sträuße und dieselbe Sorgfalt versprechen können.",
@@ -679,6 +1425,11 @@
     "occasions": {
       "eyebrow": "Shop by occasion",
       "heading": "What is the <em>occasion?</em>"
+    },
+    "picker": {
+      "label": "Where should the flowers go?",
+      "search": "Search all countries",
+      "submit": "Show prices"
     },
     "proof": {
       "guarantee": {
@@ -714,22 +1465,21 @@
       "who": "{who, select, mum {meine Mama} dad {meinen Papa} grandma {meine Oma} grandad {meinen Opa} friend {jemanden aus dem Freundeskreis} someoneILove {einen lieben Menschen} other {meinen Schatz}}"
     },
     "trending": {
-      "basis": "Von uns ausgewählt, bis die ersten echten Bestellungen eingehen.",
       "heading": "Beliebte <em>Auswahl</em>"
     }
   },
   "infoPages": {
     "company": {
-      "notRegistered": "Flowers Overseas is not yet a registered company. We are registering it in Estonia and will publish its details here when that is done."
+      "detailsToFollow": "Flowers Overseas LLC is registered in Wyoming, USA. We will publish its full company details on this page before our first order."
     },
     "contact": {
-      "body": "A person answers. Call us or message us on WhatsApp, and include your order number if you have one.",
-      "heading": "Talk to us",
-      "phone": "Phone",
-      "privacy": "Questions about your personal data come to the same number."
+      "body": "Ein Mensch antwortet. Rufen Sie uns an oder schreiben Sie uns auf WhatsApp, und nennen Sie Ihre Bestellnummer, falls Sie eine haben.",
+      "heading": "Sprechen Sie mit uns",
+      "phone": "Telefon",
+      "privacy": "Fragen zu Ihren personenbezogenen Daten richten Sie an dieselbe Nummer."
     },
     "cookies": {
-      "change": "Change cookie settings"
+      "change": "Cookie-Einstellungen ändern"
     },
     "delivery": {
       "status": "Status"
@@ -749,7 +1499,48 @@
       "version": "Version {version}"
     },
     "status": {
-      "notYetOpen": "We are not taking orders yet. This page describes how ordering will work when we open."
+      "notYetOpen": "Wir nehmen noch keine Bestellungen an. Diese Seite beschreibt, wie das Bestellen funktioniert, sobald wir öffnen.",
+      "untranslated": "Diese Übersetzung wurde noch nicht geprüft. Weicht sie von der englischen Fassung ab, gilt die englische Fassung."
+    }
+  },
+  "invoice": {
+    "label": {
+      "buyer": "Käufer",
+      "corrects": "Korrigiert Rechnung",
+      "currency": "Währung",
+      "description": "Beschreibung",
+      "gross": "Brutto",
+      "issueDate": "Rechnungsdatum",
+      "lineNo": "Nr.",
+      "net": "Netto",
+      "number": "Nummer",
+      "order": "Bestellung",
+      "outsideVat": "Nicht steuerbar",
+      "page": "Seite {page} von {pages}",
+      "paid": "Bezahlt",
+      "pricesInclude": "Preise inklusive USt. und Lieferung.",
+      "rateSource": "NBP-Kurs, Tabelle A Nr. {table}, {date}: 1 {from} = {rate} {to}",
+      "refunded": "Erstattet",
+      "registryCode": "Registernummer",
+      "seller": "Verkäufer",
+      "supplyDate": "Lieferdatum",
+      "totalAtRate": "Summe {rate}",
+      "totalDue": "Gesamtbetrag",
+      "totalRefunded": "Erstattet",
+      "vat": "USt.",
+      "vatAtRate": "{rate}: USt. {amount}",
+      "vatId": "USt-IdNr. {country}",
+      "vatInCurrency": "USt. in {currency}",
+      "vatRate": "USt.-Satz"
+    },
+    "line": {
+      "quantity": "{name} × {qty}",
+      "surcharge": "Lieferzuschlag"
+    },
+    "title": {
+      "creditNote": "Rechnungskorrektur",
+      "receiptOnBehalf": "Quittung",
+      "vatInvoice": "Rechnung"
     }
   },
   "languagePopup": {
@@ -795,30 +1586,49 @@
     },
     "category": {
       "addOns": "Add-ons",
-      "birthday": "Birthday",
-      "bouquets": "Bouquets",
       "destinations": "Destinations",
       "occasions": "Occasions",
       "ourSelection": "Our selection",
-      "plants": "Plants",
       "roses": "Roses",
-      "sameDayDelivery": "Same-day delivery",
-      "sameDayShort": "Same-day",
       "sympathy": "Sympathy"
     },
     "currency": {
       "label": "Prices shown in {currency}"
     },
     "forFlorists": "For florists",
+    "mega": {
+      "allDestinations": "All destinations",
+      "allFlowers": "All flowers",
+      "allOccasions": "All occasions",
+      "byColour": "By colour",
+      "byFlower": "By flower",
+      "byPrice": "By price",
+      "byType": "By type",
+      "comingUp": "Coming up",
+      "everyDay": "Every day",
+      "extras": "Extras you can add",
+      "flowers": "Flowers",
+      "forWhom": "For whom",
+      "open": "Ordering open",
+      "plantsGifts": "Plants & gifts",
+      "recipient": {
+        "colleague": "For a colleague",
+        "grandparents": "For grandparents",
+        "mum": "For mum",
+        "newParents": "For new parents",
+        "partner": "For someone you love"
+      },
+      "soon": "Opening soon"
+    },
     "menu": {
       "label": "Menu"
     },
     "search": {
-      "help": "Search opens when the shop does.",
-      "label": "Search flowers, occasions, a city or a country",
+      "label": "Search bouquets, occasions, countries and help",
       "submit": "Search"
     },
-    "send": "Strauß senden",
+    "sendingTo": "Sending to {country}",
+    "sendingToChoose": "Sending to: choose a country",
     "utility": {
       "cutoff": "Order by 14:00 in Warsaw for delivery today",
       "cutoffShort": "Order by 14:00 in Warsaw · today",
@@ -835,7 +1645,7 @@
     "aboutHeading": "What people send",
     "countryColumn": "Country",
     "dateColumn": "Date",
-    "dateUnknown": "Omitted — we cannot compute this country's date yet",
+    "dateUnknown": "Omitted: we cannot compute this country's date yet",
     "datesCaption": "{entity} in every destination we cover, computed from each country's own rule",
     "datesEyebrow": "The dates",
     "datesHeading": "When it falls, where we deliver",
@@ -845,7 +1655,6 @@
     "destinationLink": "{entity} flowers for {country}",
     "destinationsHeading": "Where we have a page for it",
     "h1": "{entity}, country by country",
-    "productsEyebrow": "What we make for it",
     "productsHeading": "{entity} flowers",
     "productsHeadingPlain": "Flowers for {entity}"
   },
@@ -905,7 +1714,7 @@
     "occasionColumn": "Occasion",
     "undatedEyebrow": "Dated elsewhere",
     "undatedHeading": "Kept on a date we cannot compute here",
-    "undatedNote": "These fall on a date, but not one we can work out from {country}'s calendar — the day belongs to another country, or the rule names no day at all. Each page says so in full. We would rather print nothing than a date we guessed."
+    "undatedNote": "These fall on a date, but not one we can work out from {country}'s calendar: the day belongs to another country, or the rule names no day at all. Each page says so in full. We would rather print nothing than a date we guessed."
   },
   "payments": {
     "confirmation": {
@@ -916,7 +1725,8 @@
       "notCompleted": "Your payment was not completed. Nothing was charged. You can try again.",
       "notDeliveredRefunded": "We could not deliver this order. We have refunded {amount}.",
       "notDeliveredRefunding": "We could not deliver this order. We are refunding {amount} to your original payment method.",
-      "paid": "Thank you. We have your order."
+      "paid": "Thank you. We have your order.",
+      "yourOrder": "Your order"
     },
     "error": {
       "authenticationFailed": "We could not confirm the payment with your bank. Please try again.",
@@ -930,9 +1740,24 @@
       "unavailable": "Payments are not available right now. Nothing was charged. Please try again in a few minutes."
     },
     "step": {
+      "cancelling": "Cancelling",
+      "delivery": "Delivery",
+      "deliveryItem": "Delivery {n} of {total}: {item} · {date}, {city}",
+      "deliveryWhen": "{date}, {city}",
+      "draftLabel": "Draft, not in force",
+      "item": "{name}, {details}",
       "noScript": "Paying needs JavaScript. Turn it on, or call or message us and we will help you order.",
+      "notPaidYet": "Not paid yet. Nothing was charged.",
+      "payTitle": "Payment",
+      "preContractTitle": "Before you pay",
+      "printedCard": "with a printed card",
+      "processedBy": "Card payments are processed by Stripe. We never store card numbers.",
+      "seller": "Seller",
       "submitting": "Processing your payment…",
-      "testLabel": "Test mode. Use a test card. No real money moves."
+      "testLabel": "Test mode. Use a test card. No real money moves.",
+      "total": "Total",
+      "totalIncluded": "{amount}, VAT and delivery included",
+      "whatYouBuy": "What you buy"
     }
   },
   "product": {
@@ -945,11 +1770,15 @@
     },
     "demo": {
       "body": "When ordering opens, this is the price you will pay. Nothing is added at a later step.",
-      "heading": "Ordering is not open yet"
+      "heading": "Ordering opens soon"
     },
     "destination": {
       "change": "change destination",
       "label": "Where is it going?"
+    },
+    "entry": {
+      "addToBasket": "Add to basket",
+      "demo": "Try a demo order"
     },
     "excludes": "What the price does not include: a vase. The photograph is styled with one and the bouquet is delivered wrapped, so we say it here rather than let the picture imply it.",
     "eyebrow": "{descriptor} · for {country}",
@@ -979,9 +1808,134 @@
         "title": "If something is unavailable"
       }
     },
-    "vat": "VAT {rate}"
+    "vat": "VAT {rate}",
+    "unavailable": {
+      "line": "{product} is not available for delivery to {country}. These are the closest we send there.",
+      "back": "See {product} for {country}"
+    }
+  },
+  "reviews": {
+    "block": {
+      "country": "Bewertungen von Bestellungen, die wir in {country} geliefert haben.",
+      "heading": "Was unsere Kundinnen und Kunden <em>sagen</em>",
+      "seeAll": "Alle Bewertungen ansehen"
+    },
+    "card": {
+      "delivered": "Geliefert {month} · {country}",
+      "deliveredMonth": "Geliefert {month}",
+      "rated": "Bewertet mit {n} von 5",
+      "reply": "Antwort von Flowers Overseas",
+      "report": "Melden",
+      "reportMessage": "Ich möchte die Bewertung {number} melden.",
+      "verifiedBuyer": "Verifizierter Kauf",
+      "withheld": "Der Kommentar dieser Bewertung wurde zurückgehalten: {reason}",
+      "withheldReason": {
+        "abuse": "beleidigende Sprache",
+        "illegal": "rechtswidrige Inhalte",
+        "personalData": "persönliche Daten"
+      }
+    },
+    "count": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "filter": {
+      "all": "Alle",
+      "label": "Nach Sternen filtern"
+    },
+    "form": {
+      "delivered": "Geliefert am {date} in {city}",
+      "deliveredNoCity": "Geliefert am {date}",
+      "errorLong": "Ihr Text hat {count, number} Zeichen. Bitte bleiben Sie bei {max, number}.",
+      "errorRating": "Wählen Sie 1 bis 5 Sterne.",
+      "errorSummary": "Wählen Sie eine Bewertung, um sie zu senden",
+      "goneBody": "Bewertungslinks gelten {days, number} Tage nach der Lieferung. Wenn Sie uns etwas sagen möchten, schreiben Sie uns auf WhatsApp.",
+      "goneTitle": "Dieser Bewertungslink ist nicht mehr aktiv.",
+      "heading": "Wie war es?",
+      "home": "Zurück zu Flowers Overseas",
+      "legend": "Ihre Bewertung",
+      "notice": "Wir prüfen jede Bewertung vor der Veröffentlichung, innerhalb von 3 Werktagen. Sie erscheint mit dem Liefermonat und dem Land, nie mit Ihrem Nachnamen oder Ihrer E-Mail-Adresse.",
+      "policyLink": "Wie wir Bewertungen prüfen",
+      "send": "Senden",
+      "showName": "Meinen Vornamen mit meiner Bewertung zeigen",
+      "showNameHint": "Ohne Häkchen zeigen wir „Verifizierter Käufer“.",
+      "starLabel": "{n} von 5",
+      "textHint": "Bis zu {max, number} Zeichen. Wir veröffentlichen Ihre Worte so, wie Sie sie schreiben.",
+      "textLabel": "Erzählen Sie uns mehr (optional)",
+      "thanksBody": "Wir prüfen sie und veröffentlichen sie innerhalb von 3 Werktagen.",
+      "thanksTitle": "Danke. Wir lesen jede Bewertung.",
+      "usedBody": "Danke, dass Sie sie geschickt haben.",
+      "usedTitle": "Wir haben Ihre Bewertung für diese Bestellung bereits.",
+      "whatsapp": "WhatsApp"
+    },
+    "page": {
+      "crumb": "Bewertungen",
+      "h1": "Bewertungen unserer Kundinnen und Kunden",
+      "title": "Bewertungen unserer Kundinnen und Kunden",
+      "verify": "Jede Bewertung hier stammt von jemandem, der bei uns bestellt hat und dessen Blumen geliefert wurden."
+    },
+    "pages": {
+      "label": "Seiten",
+      "next": "Weiter",
+      "page": "Seite {n}",
+      "previous": "Zurück"
+    },
+    "policyLink": "So prüfen wir Bewertungen",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "stop": {
+      "body": "Wir fragen Sie nicht mehr nach einer Bewertung. Sonst ändert sich nichts.",
+      "button": "Bewertungs-E-Mails abbestellen",
+      "doneBody": "Ihre Bestellung und ihre Sendungsseite bleiben, wie sie sind.",
+      "doneTitle": "Erledigt. Wir fragen Sie nicht mehr nach einer Bewertung.",
+      "title": "Keine Bewertungs-E-Mails mehr?"
+    },
+    "summary": {
+      "bar": "{stars, plural, one {# Stern} other {# Sterne}}: {count, plural, one {# Bewertung} other {# Bewertungen}}",
+      "rated": "Durchschnittliche Bewertung {average} von 5"
+    }
+  },
+  "search": {
+    "anyDate": "Show every date",
+    "browseOccasions": "Browse by occasion",
+    "chip": {
+      "choose": "Choose a country",
+      "remove": "Show all countries"
+    },
+    "didYouMean": "Did you mean {suggestion}?",
+    "groups": {
+      "bouquets": "Bouquets",
+      "categories": "Flowers",
+      "destinations": "Countries",
+      "help": "Help and information",
+      "occasions": "Occasions"
+    },
+    "heading": "Search",
+    "hiddenByDate": "{count, plural, one {# more bouquet matches but cannot arrive on {date}.} other {# more bouquets match but cannot arrive on {date}.}}",
+    "meta": {
+      "title": "Search"
+    },
+    "next": "Next page",
+    "noResults": "We found nothing for “{query}”. Try a flower, a colour or an occasion.",
+    "previous": "Previous page",
+    "ranking": {
+      "disclosure": "Bouquets that match your words most closely come first. Among equally close matches, those we can send to the destination you chose come first, then those with a photograph, then our own order. Nobody pays us to place a bouquet higher, and the order does not depend on who you are or where you are."
+    },
+    "rateLimited": "Too many searches in a short time. Please wait a moment and try again.",
+    "resultsHeading": "Results for “{query}”",
+    "suggest": {
+      "all": "See all results for “{query}”",
+      "count": "{count, plural, one {# suggestion} other {# suggestions}}",
+      "kind": {
+        "category": "Flowers",
+        "destination": "Country",
+        "occasion": "Occasion",
+        "page": "Help",
+        "product": "Bouquet"
+      }
+    },
+    "tooShort": "Type at least two letters."
   },
   "shop": {
+    "card": {
+      "localSpecial": "Only in {country}"
+    },
     "cardNote": {
       "heading": "Every one of these comes with a card, at no cost."
     },
@@ -990,6 +1944,19 @@
       "seoDescription": "{entity}, die unser Florist in {country} binden kann, jeweils mit einem Preis inklusive MwSt. und Lieferung. Noch kann nichts bestellt werden.",
       "seoTitle": "{entity} for {country}: one all-in price",
       "siblingsHeading": "Also for {country}"
+    },
+    "choose": {
+      "all": "Every country we send to",
+      "closest": "Did you mean <countries></countries>?",
+      "continue": "Continue to {country}",
+      "noMatch": "We could not find “{query}”.",
+      "remember": "We will remember this country on this device. Change it any time under Sending to."
+    },
+    "chosen": {
+      "line": "Versand nach {country}"
+    },
+    "cta": {
+      "chooseCountry": "Choose where to send"
     },
     "empty": {
       "body": "We have nothing we can deliver in {country} today. The {country} guide has what we have learned about sending flowers there, and the occasions pages have the dates.",
@@ -1002,19 +1969,12 @@
       "label": "{count, plural, one {# Strauß auf dieser Seite} other {# Sträuße auf dieser Seite}}"
     },
     "h1": {
-      "countryCategory": "{entity} we make for {country}",
-      "countryOccasion": "{occasion} flowers for {country}",
-      "countryShopRoot": "Flowers we make for {country}"
+      "countryCategory": "{entity} to {country}",
+      "countryOccasion": "{occasion} flowers to {country}",
+      "countryShopRoot": "Flowers to {country}"
     },
     "hub": {
       "noMoney": "We show no price on this page, because the price depends on where the flowers are going. Choose a destination and every price you see there includes VAT and delivery."
-    },
-    "listing": {
-      "eyebrow": "Sending to {country}"
-    },
-    "note": {
-      "label": "A note before you choose",
-      "mark": "P.S."
     },
     "occasion": {
       "dateNote": "That is the date {country} keeps for it, worked out from that country's own rule. It can fall on a different day from the one you keep at home.",
@@ -1033,6 +1993,19 @@
       "pageOf": "Page {page} of {total}",
       "previous": "Previous",
       "titleSuffix": "{title} · Page {page}"
+    },
+    "price": {
+      "band": {
+        "between": "{from} bis {to}",
+        "over": "{amount} und mehr",
+        "under": "Unter {amount}"
+      },
+      "bandWord": {
+        "high": "Higher prices",
+        "low": "Lower prices",
+        "mid": "Middle prices"
+      },
+      "choose": "Choose a country to see the price"
     },
     "root": {
       "dateColumn": "Date",
@@ -1053,6 +2026,7 @@
       "tilesHeading": "By what it is",
       "tilesSubheading": "Narrow it down"
     },
+    "seeAll": "{count, plural, one {See the one bouquet} other {See all #}}",
     "sort": {
       "default": "Our order",
       "priceAsc": "Price: low to high",
@@ -1061,11 +2035,86 @@
     "toolbar": {
       "count": "{count, plural, one {# Strauß} other {# Sträuße}}",
       "disclosure": "Our order is the order we chose ourselves. It is not a ranking by sales, by popularity or by payment, and it does not change with who you are.",
-      "reorderLabel": "Change the order",
+      "howWeSort": "How we sort",
       "sortLabel": "Sort by",
       "submit": "Sort",
       "summary": "{count, plural, one {# Strauß} other {# Sträuße}} · Seite {page} von {pageCount}"
     }
+  },
+  "trackLookup": {
+    "body": "Enter your order reference and the email you ordered with. We email you the tracking link.",
+    "email": "Email you ordered with",
+    "emailPlaceholder": "name@example.com",
+    "meta": {
+      "title": "Find your order"
+    },
+    "reference": "Order reference",
+    "referencePlaceholder": "FO-XXXX-XXXX",
+    "sent": "If that order exists, we have emailed its link to the address it was placed with.",
+    "submit": "Send me the link",
+    "title": "Find your order"
+  },
+  "tracking": {
+    "calendar": {
+      "summary": "Flowers delivered in {city}",
+      "summaryNoCity": "Flowers delivered",
+      "title": "Add to calendar",
+      "when": "{date}, all day"
+    },
+    "cancelled": {
+      "byBuyer": "You cancelled this order.",
+      "byUs": "We could not deliver this order.",
+      "refundPending": "We are refunding {amount} to your original payment method."
+    },
+    "demo": {
+      "body": "Nothing is charged and nothing is delivered. It shows how ordering works.",
+      "testBody": "No real money moves and nothing is delivered.",
+      "testTitle": "This is a test order.",
+      "title": "This is a demo order."
+    },
+    "eyebrow": "Order {reference}",
+    "floristLine": "Made by our florist {name} in {city}",
+    "floristLineNoName": "Made by our florist in {city}",
+    "headline": {
+      "beingMade": "Being made",
+      "cancelled": "Cancelled",
+      "closed": "Closed",
+      "confirmed": "We have your order",
+      "delivered": "Delivered",
+      "onItsWay": "On its way",
+      "placed": "We are confirming your payment"
+    },
+    "help": {
+      "hours": "Message us any time, 24/7. We reply within a few hours.",
+      "quote": "Quote your order {reference}.",
+      "title": "Need help?",
+      "whatsapp": "WhatsApp {phone}"
+    },
+    "lede": {
+      "delivered": "Delivered {date}, {city}.",
+      "deliveredNoCity": "Delivered {date}.",
+      "planned": "Delivery {date}, {city}.",
+      "plannedNoCity": "Delivery {date}."
+    },
+    "meta": {
+      "title": "Track your order"
+    },
+    "notWorking": {
+      "body": "It may be old, or it may have been replaced. Enter your order reference and email, and we send you the current link.",
+      "title": "This tracking link does not work."
+    },
+    "photoAlt": "Photo of your delivered flowers, taken on {date}",
+    "photoCaption": "Taken {time}.",
+    "photoDeleted": "The delivery photo was deleted on {date} under our privacy policy.",
+    "refundLine": "Refunded {amount} on {date}",
+    "refundsLabel": "Refunds",
+    "share": {
+      "body": "Opens your phone's share sheet, or copies the link.",
+      "copied": "Link copied.",
+      "title": "Share the tracking link"
+    },
+    "substitution": "We made a small change to your bouquet: {note}",
+    "timelineLabel": "Your order, step by step"
   },
   "trust": {
     "guarantee": {
@@ -1080,6 +2129,44 @@
     "price": {
       "claim": "What you see is what we charge, in your own currency.",
       "name": "The price includes delivery and VAT"
+    },
+    "promise": {
+      "line": "Not fresh on arrival? Send us a photo within 72 hours and we'll replace them or refund you in full."
+    },
+    "photo": {
+      "short": "Photo at the door"
+    },
+    "payment": {
+      "name": "Secure payment"
     }
+  },
+  "whatsapp": {
+    "florist": {
+      "offer": {
+        "alsoEmail": "Wir haben Ihnen diesen Auftrag auch per E-Mail geschickt.",
+        "open": "Auftrag öffnen: {url}",
+        "title": "Neuer Auftrag von Flowers Overseas"
+      },
+      "stop": {
+        "body": "Dieser Auftrag ist nicht mehr Ihrer. Bitte fertigen Sie ihn nicht."
+      }
+    }
+  },
+  "destination": {
+    "notLive": {
+      "line": "We don't deliver to {country} yet."
+    }
+  },
+  "waitlist": {
+    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
+    "submit": "Tell me",
+    "done": "Thank you. Please confirm with the link we just emailed you.",
+    "error": {
+      "consent": "Please tick the box so we may email you.",
+      "email": "Please enter your email address.",
+      "retry": "That did not go through. Please try again in a minute."
+    },
+    "confirmed": "Thank you. We will email you once when we start delivering to {country}.",
+    "stopped": "Done. We will not email you about {country}."
   }
 }

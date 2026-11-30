@@ -96,6 +96,10 @@ vi.mock("@/modules/admin", async (importOriginal) => {
       permission: Parameters<typeof actual.requirePermission>[0],
     ) => actual.requirePermission(permission, { session }),
     adminRequestId: () => Promise.resolve("request-1"),
+    // Spec 020a's Actions card reads the refund state (TASK-358); none in these fixtures.
+    orderRefunds: () => Promise.resolve(null),
+    // Spec 020a's action history (TASK-361); none in these fixtures (TASK-522).
+    orderActionHistory: () => Promise.resolve(null),
     logAdminRead: (_actor: unknown, entity: string, id: string) => {
       if (data.viewLogFails) {
         return Promise.reject(new Error("audit_log write failed"));
@@ -105,6 +109,35 @@ vi.mock("@/modules/admin", async (importOriginal) => {
     },
   };
 });
+
+// The detail page's database reads that arrived after this suite (TASK-522): spec 030b's
+// Money panel (TASK-440, `finance.view` only; no money facts in these fixtures) and spec 021's
+// risk panel (TASK-494; no assessment or review in these fixtures). Unmocked, each opens a
+// database transaction, which a unit run has no environment for.
+vi.mock("@/modules/admin/order-actions/resend", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/modules/admin/order-actions/resend")
+  >()),
+  // Spec 020a's emails list (TASK-360) reads the notifications flag and the deliveries.
+  orderEmails: () => Promise.resolve(null),
+}));
+
+vi.mock("@/modules/admin/finance", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/admin/finance")>()),
+  readFinance: () => Promise.resolve(null),
+}));
+
+vi.mock("@/modules/risk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/risk")>()),
+  adminRiskTransaction: () => () =>
+    Promise.resolve({ assessment: null, review: null }),
+}));
+
+vi.mock("@/modules/orders/routing/jobs", () => ({
+  rerouteCandidates: () => Promise.resolve([]),
+  noPartnerGrace: () => Promise.resolve(null),
+  manualReroute: () => Promise.reject(new Error("not in this suite")),
+}));
 
 vi.mock("@/modules/orders", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/modules/orders")>();
@@ -283,7 +316,12 @@ async function renderList(
 async function renderDetail(id: string): Promise<string> {
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/orders/[id]/page.tsx");
-  return renderToStaticMarkup(await Page({ params: Promise.resolve({ id }) }));
+  return renderToStaticMarkup(
+    await Page({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
 }
 
 async function thrown(fn: () => unknown): Promise<unknown> {
@@ -610,7 +648,11 @@ describe("/admin/orders/[id] (AC-13, AC-19)", () => {
     expect(html).toContain("Accepted 11:09");
     expect(html).toContain("pl-waw-demo-2");
     expect(html).toContain("No payment. Demo orders are never charged.");
-    expect(html).toContain("Changes to orders are not available in admin yet.");
+    // Spec 020a §5.2 "Mode" (TASK-358): a demo order's Actions card names why it has no control.
+    expect(html).toContain("Demo order: no actions");
+    expect(html).not.toContain(
+      "Changes to orders are not available in admin yet.",
+    );
     expect(actionControls(html)).toEqual([]);
     expect(html.slice(html.indexOf("<main"))).not.toContain("<form");
   });

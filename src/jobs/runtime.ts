@@ -34,6 +34,8 @@ import { logger as defaultLogger, type Logger } from "../lib/logger";
 import {
   REGISTERED_JOB_NAMES,
   buildJobData,
+  jobQueuePolicy,
+  jobRetryLimit,
   parseJobData,
   type JobPayload,
   type JobPayloadInput,
@@ -126,20 +128,51 @@ export async function withBoss<T>(
 }
 
 /**
+ * Creates the queue of one registered job with its registry policy (`short` for spec 016's keyed
+ * routing jobs). Idempotent: an existing queue is left as it is.
+ */
+export async function ensureQueue(
+  boss: PgBoss,
+  name: RegisteredJobName,
+): Promise<void> {
+  const policy = jobQueuePolicy(name);
+  await (policy === "standard"
+    ? boss.createQueue(name)
+    : boss.createQueue(name, { policy }));
+}
+
+/**
  * Creates the queue of every **registered** job and of nothing else; declared-only names get a
  * queue when their spec implements them. Idempotent (`ON CONFLICT DO NOTHING` in pg-boss), and no
  * DDL: every queue shares `pgboss.job_common`.
  */
 export async function ensureQueues(boss: PgBoss): Promise<void> {
   for (const name of REGISTERED_JOB_NAMES) {
-    await boss.createQueue(name);
+    await ensureQueue(boss, name);
   }
 }
 
 export interface EnqueueOptions {
   /** The enqueuing request's `x-request-id`, or `system:{job}`. */
   readonly requestId: string;
+  /**
+   * On a `standard` queue: at most one job of this name and key per minute (pg-boss
+   * `singletonKey` with `singletonSeconds: 60`): a second enqueue in the same minute returns
+   * `null` and writes nothing. The minute tick's sweeps use it (spec 022a §5.2). On a `short`
+   * queue (spec 016's routing jobs): at most one **waiting** job per key, whenever it was sent.
+   */
+  readonly singletonKey?: string;
+  /**
+   * On a `standard` queue with a `singletonKey`: the window the key is unique within, in seconds
+   * (default `SINGLETON_SECONDS`, one minute tick). Spec 030a's hourly jobs pass 3600.
+   */
+  readonly singletonSeconds?: number;
+  /** Not fetched before this instant (spec 016: a deferred offer, a reminder, a timeout). */
+  readonly startAfter?: Date;
 }
+
+/** The window a `singletonKey` enqueue is unique within: one minute tick. */
+export const SINGLETON_SECONDS = 60;
 
 /**
  * Enqueues one job after validating its payload against the registry. Throws `JobPayloadError`
@@ -152,7 +185,29 @@ export async function enqueue<Name extends RegisteredJobName>(
   options: EnqueueOptions,
 ): Promise<string | null> {
   const data = buildJobData(name, payload, options.requestId);
-  return boss.send(name, data);
+  const retryLimit = jobRetryLimit(name);
+  const sendOptions = {
+    ...(options.startAfter === undefined
+      ? {}
+      : { startAfter: options.startAfter }),
+    ...(retryLimit === undefined ? {} : { retryLimit }),
+  };
+  if (options.singletonKey === undefined) {
+    return Object.keys(sendOptions).length === 0
+      ? boss.send(name, data)
+      : boss.send(name, data, sendOptions);
+  }
+  if (jobQueuePolicy(name) !== "standard") {
+    return boss.send(name, data, {
+      singletonKey: options.singletonKey,
+      ...sendOptions,
+    });
+  }
+  return boss.send(name, data, {
+    singletonKey: options.singletonKey,
+    singletonSeconds: options.singletonSeconds ?? SINGLETON_SECONDS,
+    ...sendOptions,
+  });
 }
 
 /** What a handler receives besides its payload. */
@@ -160,6 +215,25 @@ export interface JobContext {
   readonly jobId: string;
   /** From the envelope: the request that enqueued the job (spec 002 §11). */
   readonly requestId: string;
+  /**
+   * pg-boss's count of earlier attempts: 0 on the first (spec 018's `invoice.render` alert).
+   * Absent where a caller runs a handler outside a tick (the suites).
+   */
+  readonly retryCount?: number;
+  /**
+   * pg-boss's own connection, for a handler that reads the queue itself (spec 025's
+   * `alerts.monitor`: the backlog and failure checks, TASK-489). The web role holds nothing in
+   * schema `pgboss`, so this is the only way in. Absent outside a tick.
+   */
+  readonly queue?: QueueDb;
+}
+
+/** The slice of pg-boss's database handle a handler may use: one parameterised statement. */
+export interface QueueDb {
+  executeSql(
+    text: string,
+    values?: unknown[],
+  ): Promise<{ rows: Record<string, unknown>[] }>;
 }
 
 export type JobHandler<Name extends RegisteredJobName> = (
@@ -245,6 +319,8 @@ export async function runTick(
         await handler(parsed.envelope.payload as JobPayload<typeof name>, {
           jobId: job.id,
           requestId: parsed.envelope.requestId,
+          retryCount: typeof job.retryCount === "number" ? job.retryCount : 0,
+          queue: boss.getDb() as QueueDb,
         });
       } catch (error) {
         await boss.fail(name, job.id, {

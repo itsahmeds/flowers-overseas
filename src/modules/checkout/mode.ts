@@ -41,16 +41,13 @@ import { z } from "zod";
 
 import { isCompanyRegistered } from "@/config/company";
 import { isCountryIso2 } from "@/config/countries";
-import { DEMO_ENTRY_ENVIRONMENTS } from "@/config/checkout";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
-import {
-  type DeploymentEnvironment,
-  appEnvironment,
-  deploymentEnvironments,
-} from "@/lib/env.schema";
-import { type PickerState, pickerState, pickerStates } from "@/modules/geo";
+import { appEnvironment, deploymentEnvironments } from "@/lib/env.schema";
+import { logger } from "@/lib/logger";
+import { pickerState, pickerStates } from "@/modules/geo";
 
 import { addressFormModel } from "./address";
+import { paymentStepFor } from "./payment-step";
 
 /* -------------------------------------------------------------------------- */
 /* The vocabulary                                                              */
@@ -283,44 +280,15 @@ export function legalReadiness(
 }
 
 /* -------------------------------------------------------------------------- */
-/* checkoutEntryFor()                                                          */
+/* checkoutEntryFor(): in `modules/geo` (the product page may not import this module)    */
 /* -------------------------------------------------------------------------- */
 
-/** What the product page's price summary offers (spec 010 §5.3, the spec 009 amendment). */
-export const checkoutEntries = ["none", "demo", "continue"] as const;
-export type CheckoutEntry = (typeof checkoutEntries)[number];
-
-/** The build-time facts about a deployment the entry depends on (§5.4, §12). */
-export interface CheckoutDeployment {
-  readonly environment: DeploymentEnvironment;
-}
-
-/**
- * The product page's entry into checkout, decided without a database so the cached page stays
- * byte-identical for every visitor (spec 010 §5.3, §5.4, AC-5):
- *
- *  - `unavailable` → `none`: no control at all;
- *  - `preview` → `demo` ("Try a demo order") where the deployment offers the demo
- *    (`DEMO_ENTRY_ENVIRONMENTS`, §13 Q1), otherwise `none`;
- *  - `live` → `continue` ("Continue, {total}").
- *
- * A button drawn here can still lead to the `closed` state: `checkoutMode()` decides at the start
- * route, so a flag flipped after the page was cached is honoured on the click.
- */
-export function checkoutEntryFor(
-  pickerState: PickerState,
-  deployment: CheckoutDeployment,
-): CheckoutEntry {
-  const state = z.enum(pickerStates).parse(pickerState);
-  const environment = z
-    .enum(deploymentEnvironments)
-    .parse(deployment.environment);
-  if (state === "live") return "continue";
-  if (state === "preview" && DEMO_ENTRY_ENVIRONMENTS.includes(environment)) {
-    return "demo";
-  }
-  return "none";
-}
+export {
+  type CheckoutDeployment,
+  type CheckoutEntry,
+  checkoutEntries,
+  checkoutEntryFor,
+} from "@/modules/geo";
 
 /* -------------------------------------------------------------------------- */
 /* currentCheckoutMode(): the inputs read, then the decision (TASK-203)        */
@@ -328,15 +296,52 @@ export function checkoutEntryFor(
 
 /** Where `currentCheckoutMode()` reads a flag: TASK-219's `isEnabled`, or a test's fake. */
 export type CheckoutFlagReader = (
-  key: (typeof CHECKOUT_FLAG_KEYS)["open" | "demoGuard"],
+  key: (typeof CHECKOUT_FLAG_KEYS)["open" | "demoGuard" | "stripe"],
   scope?: { readonly kind: "country"; readonly ref: string },
 ) => Promise<boolean>;
 
+/**
+ * What a checkout flag reads as when its `feature_flag` row is missing (a database migrated but
+ * not seeded for it). Each is the flag's safe value: checkout closed, the demo guard on (no card
+ * charged), Stripe off. `src/lib/flags.ts` refuses to guess (`FlagNotSeededError`); checkout
+ * must not answer 500 for it either (TASK-504), so the guess is made here, per flag.
+ */
+export const CHECKOUT_FLAG_MISSING_VALUE: Readonly<
+  Record<(typeof CHECKOUT_FLAG_KEYS)["open" | "demoGuard" | "stripe"], boolean>
+> = Object.freeze({
+  [CHECKOUT_FLAG_KEYS.open]: false,
+  [CHECKOUT_FLAG_KEYS.demoGuard]: true,
+  [CHECKOUT_FLAG_KEYS.stripe]: false,
+});
+
+/**
+ * `read`, with a missing flag row answered by `CHECKOUT_FLAG_MISSING_VALUE` and logged at error
+ * level with the key and a code (a flag key is configuration, never personal data). Any other
+ * failure (the database down, a scope error) still throws: the caller decides.
+ */
+export function withMissingFlagDefaults(
+  read: CheckoutFlagReader,
+): CheckoutFlagReader {
+  return async (key, scope) => {
+    try {
+      return await read(key, scope);
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== "FlagNotSeededError") {
+        throw error;
+      }
+      logger.error({ code: "flag_not_seeded", flag: key }, "checkout.flag");
+      return CHECKOUT_FLAG_MISSING_VALUE[key];
+    }
+  };
+}
+
 /** The production reader: `isEnabled` of `src/lib/flags.ts`, loaded on first use. */
-const databaseFlags: CheckoutFlagReader = async (key, scope) => {
-  const { isEnabled } = await import("@/lib/flags");
-  return scope === undefined ? isEnabled(key) : isEnabled(key, scope);
-};
+const databaseFlags: CheckoutFlagReader = withMissingFlagDefaults(
+  async (key, scope) => {
+    const { isEnabled } = await import("@/lib/flags");
+    return scope === undefined ? isEnabled(key) : isEnabled(key, scope);
+  },
+);
 
 /** What a request knows when it asks for the mode. */
 export interface CheckoutModeRequest {
@@ -354,9 +359,10 @@ export interface CheckoutModeRequest {
  * global `checkout.demo_guard` through `isEnabled`, spec 009's `pickerState()`, the destination's
  * address format and the deployment's `APP_ENV`, and hands them to `checkoutMode()`.
  *
- * Spec 013's inputs are absent in Phase 0 and are passed as such: no payment step is registered,
- * `payments.stripe` is not a registered flag yet, and no Stripe key is declared in the env schema,
- * so the key kind is `absent`. Spec 013 replaces these three lines, here and nowhere else.
+ * Spec 013's inputs (TASK-262, the three lines below): whether its test and live payment steps
+ * are registered (`paymentStepFor`), the global `payments.stripe` flag (read only while a Stripe
+ * step is registered, so a Phase 0 deployment reads no extra flag), and the kind of the
+ * environment's `STRIPE_SECRET_KEY`, here and nowhere else.
  *
  * An unknown destination is `closed` without a read.
  */
@@ -373,19 +379,25 @@ export async function currentCheckoutMode(
     flags(CHECKOUT_FLAG_KEYS.demoGuard),
   ]);
   const model = addressFormModel(request.countryIso);
+  const testStepRegistered = paymentStepFor("test") !== null;
+  const liveStepRegistered = paymentStepFor("live") !== null;
+  const stripeFlag =
+    testStepRegistered || liveStepRegistered
+      ? await flags(CHECKOUT_FLAG_KEYS.stripe)
+      : false;
   return checkoutMode({
     countryCheckoutOpen,
     addressFormat: model.status === "closed" ? "generic" : "authored",
     pickerState: pickerState(request.countryIso),
     demoGuard,
-    testStepRegistered: false,
-    stripeFlag: false,
-    stripeKeyKind: stripeKeyKind(undefined),
+    testStepRegistered,
+    stripeFlag,
+    stripeKeyKind: stripeKeyKind(process.env["STRIPE_SECRET_KEY"]),
     appEnv: appEnvironment(process.env),
     legalReady: legalReadiness(
       request.locale,
       request.buyerCountry ?? request.countryIso,
     ),
-    liveStepRegistered: false,
+    liveStepRegistered,
   });
 }

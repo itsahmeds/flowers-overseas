@@ -2,7 +2,8 @@
  * Drizzle definitions for the `geo` tables — `currency`, `country`, `country_translation`,
  * `country_locale_content`, `region`, `city`, `city_translation`, `postcode_zone`,
  * `country_holiday`, `occasion`, `occasion_translation`, `occasion_country` and `fx_rate`
- * (spec 002 §5.1 "`geo`", §6, §7; `plan/03` §9; migration `0002_i18n_geo.sql`; TASK-015).
+ * (spec 002 §5.1 "`geo`", §6, §7; `plan/03` §9; migration `0002_i18n_geo.sql`; TASK-015), and
+ * `waitlist_signup` (spec 004 §14 A-founder-2026-10-24a item 3; migration `0050`; TASK-395).
  *
  * The typed mirror of the migration, as in `i18n.ts`: the applied SQL is hand-written and
  * `pnpm db:check` compares the two sides (AC-26). Three properties are worth reading off this
@@ -39,6 +40,7 @@ import {
   time,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -137,6 +139,10 @@ export const country = pgTable(
     guidePublished: boolean("guide_published").notNull().default(false),
     supplyModel: text("supply_model"),
     source: text("source").notNull().default("seed"),
+    /** Set once by a trigger when `status` becomes `live`, never cleared (`0044`, spec 012b §2.5). */
+    firstLiveAt: timestamp("first_live_at", { withTimezone: true }),
+    /** The picker's and menus' order, heaviest first (`0050`, spec 004 §14 A-founder-2026-10-24a). */
+    sortWeight: integer("sort_weight").notNull().default(0),
     ...timestamps,
   },
   (table) => [
@@ -491,5 +497,56 @@ export const fxRate = pgTable(
       "fx_rate_distinct_currencies_check",
       sql`${table.baseCode} <> ${table.quoteCode}`,
     ),
+  ],
+);
+
+/**
+ * `waitlist_signup` (migration `0050_commerce_structure`, spec 004 §14 A-founder-2026-10-24a item
+ * 3): one consented, double opt-in request to be emailed once when a country opens. Written by the
+ * system role, read by an admin session (`db/rls.ts`).
+ */
+export const waitlistSignup = pgTable(
+  "waitlist_signup",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    countryIso2: text("country_iso2").notNull(),
+    locale: text("locale").notNull(),
+    /** SHA-256 hex of the consent sentence the visitor ticked, in their locale. */
+    consentTextHash: text("consent_text_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: "waitlist_signup_country_iso2_country_iso2_fk",
+      columns: [table.countryIso2],
+      foreignColumns: [country.iso2],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "waitlist_signup_locale_locale_code_fk",
+      columns: [table.locale],
+      foreignColumns: [locale.code],
+    }).onDelete("restrict"),
+    check(
+      "waitlist_signup_email_check",
+      sql`char_length(${table.email}) between 3 and 320 and ${table.email} ~ '^[^@\s]+@[^@\s]+$'`,
+    ),
+    check(
+      "waitlist_signup_consent_text_hash_check",
+      sql`${table.consentTextHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "waitlist_signup_notified_check",
+      sql`${table.notifiedAt} is null or ${table.confirmedAt} is not null`,
+    ),
+    uniqueIndex("waitlist_signup_email_country_key")
+      .on(sql`lower(${table.email})`, table.countryIso2)
+      .where(sql`${table.unsubscribedAt} is null`),
+    index("waitlist_signup_country_iso2_idx").on(table.countryIso2),
   ],
 );

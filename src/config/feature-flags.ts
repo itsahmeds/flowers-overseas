@@ -20,7 +20,10 @@
  *    dirties no public page (spec 012 §5.4). High-risk means admin-only, with the key typed to
  *    confirm (TASK-220).
  *
- * Spec 013 adds `payments.stripe` and `payments.mollie` here, high-risk, when it lands.
+ * Spec 013 adds `payments.stripe` (TASK-257), high-risk and global: migration `0009` already
+ * seeds its row. A toggle dirties the `trust` entity (spec 004's trust points, TASK-394). The per-method `payments.method.{id}` keys wait for their seed rows (a reader
+ * refuses a registered key with no row), so until then no method is on and `startPayment` answers
+ * `payments_unavailable` (fail closed; carry-forward in `docs/tasks/TASK-257.md`).
  *
  * Spec 018 (TASK-337, migration `0021_post_purchase`) adds two, neither dirtying a public page
  * (every route they gate is `noindex`, `no-store`):
@@ -28,6 +31,37 @@
  *  - `account.open`, global or per locale: the account and privacy surfaces (tasks 4 and 5). Spec
  *    018 §12 calls it `account`; `0009`'s key check needs a dotted key, so it is `account.open`.
  *  - `invoice.issue`, country scope: invoices for live orders to that destination.
+ *
+ * Spec 022a (TASK-368, migration `0029_reviews_close`) adds `reviews.invite` and
+ * `reviews.trustpilot`, global and high-risk.
+ *
+ * Spec 016 (TASK-327, migration `0030_routing_notifications`) adds its two rollback switches, both
+ * on by default and high-risk: `routing.auto` (country scope: off sends a destination's paid
+ * orders to the founder instead of to florists) and `notifications.email` (global: off holds every
+ * email, never drops one).
+ *
+ * Spec 030a (TASK-363, migration `0035_payouts_030a`) adds `payouts.accrue`, global and high-risk,
+ * on by default: off holds the `payouts` outbox rows (nothing is lost) and dirties no page.
+ *
+ * Spec 047 (TASK-445, migration `0037_discount_codes`) adds `checkout.discount_codes`, country
+ * scope, off by default: the discount code control at checkout. It dirties no page.
+ *
+ * Spec 030b (TASK-439, migration `0039_finance_crm_030b`) adds `payments.balance_fetch`, global,
+ * standard risk, on by default: off holds the balance-fact fetch jobs (finance shows fees
+ * pending; nothing is lost). It dirties no page.
+ *
+ * Spec 023 (TASK-491, migration `0042_analytics_ga4`) adds `analytics.mp_send`, global, standard
+ * risk, off by default: the GA4 Measurement Protocol kill switch. It dirties no page.
+ *
+ * Spec 034 (TASK-449, migration `0040_basket_reminder`) adds `marketing.basket_reminder`, global,
+ * standard risk, off by default: the consented basket reminder. It dirties no page.
+ *
+ * Spec 021 (TASK-493, migration `0043_risk_021`) adds `risk.gate` (global, high risk, on),
+ * `risk.strict` (global, standard, off) and `risk.pay_pause` (global, high risk, off). None dirties
+ * a page.
+ *
+ * Spec 046 (TASK-453) adds `merchant.google_feed`, country scope, standard risk, off by default:
+ * the Google Merchant feed of a destination. It dirties `catalog`, whose documents carry the feed.
  *
  * No database here (`pnpm check:no-db` scans `src/config`): the reader is `src/lib/flags.ts`.
  */
@@ -65,13 +99,15 @@ const SCOPE_REF_PATTERNS: Readonly<Record<FlagScopeKind, RegExp>> = {
 /**
  * The cache entities a toggle may dirty, each named by its `CacheEntity` kind (spec 005
  * `src/modules/catalog/cache.ts`, the only builder of tags) and keyed by the scope kind that
- * fills it: `catalog` takes the toggled country. The tags themselves are built by
+ * fills it: `catalog` takes the toggled country; `trust` is global, every page carrying the trust
+ * points (spec 004 §14 A-founder-2026-10-24a item 11; TASK-394). The tags themselves are built by
  * `dirtiedTags()` in `src/lib/flags.ts`, never spelled here.
  */
-export const flagDirtyKinds = ["catalog"] as const;
+export const flagDirtyKinds = ["catalog", "trust"] as const;
 export type FlagDirtyKind = (typeof flagDirtyKinds)[number];
 const DIRTY_SCOPE: Readonly<Record<FlagDirtyKind, FlagScopeKind>> = {
   catalog: "country",
+  trust: "global",
 };
 
 /** A scope as a reader names it: `{ kind: "country", ref: "PL" }`. */
@@ -91,6 +127,11 @@ const FeatureFlagDefinitionSchema = z
     description: z.string().trim().min(1),
     risk: z.enum(flagRiskLevels),
     dirties: z.array(z.enum(flagDirtyKinds)),
+    /**
+     * `"off"`: the flag may only be turned off, never on again (spec 012b §2.5,
+     * `catalogue.placeholder_window`, §13 Q6).
+     */
+    oneWay: z.literal("off").optional(),
   })
   .strict()
   .superRefine((flag, context) => {
@@ -147,12 +188,208 @@ const REGISTRY = [
     risk: "standard",
     dirties: [],
   },
+  // Spec 018 §14 A-founder-2026-10-22 C.7.3, C.7.4, C.11 (migration `0045_buyer_account`,
+  // TASK-352): saved recipients and occasion reminders, each global and off. Every route they
+  // gate is `noindex`, `no-store`, so neither dirties a page.
+  {
+    key: "account.recipients",
+    scopeKinds: ["global"],
+    description:
+      "Saved recipients in the account (spec 018 C.7.3): the save box on an order and the recipients page. Off in production until the founder signs docs/compliance/lia-saved-recipients.md.",
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "account.reminders",
+    scopeKinds: ["global"],
+    description:
+      "Occasion reminders in the account (spec 018 C.7.4): the reminders page and the daily email. Off until the founder approves the email and the consent line.",
+    risk: "standard",
+    dirties: [],
+  },
   {
     key: "invoice.issue",
     scopeKinds: ["country"],
     description:
       "Issue invoices and credit notes for live orders to a destination (spec 018). On for a country only after docs/compliance/vat-signoff.md records the accountant's answers.",
     risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "payments.stripe",
+    scopeKinds: ["global"],
+    description:
+      'Stripe takes payments (spec 013; ADR-0005). Off returns new checkouts to demo while orders already paid keep moving, and removes "Secure payment" from every home and product page. Admin only; type the key to confirm.',
+    risk: "high",
+    // Spec 004 §14 A-founder-2026-10-24a item 11 (AC-116 (c); TASK-394): the trust points show
+    // "Secure payment" only while this is on in live mode, so a toggle purges every page with them.
+    dirties: ["trust"],
+  },
+  // Spec 022a §5.1, §12 (migration `0029_reviews_close`, TASK-368): the two review switches,
+  // global, off, high-risk. Display follows data, so neither dirties a page.
+  {
+    key: "reviews.invite",
+    scopeKinds: ["global"],
+    description:
+      "One review email to every delivered live order, 24 hours after the photo (spec 022a). Turn on only after the founder approves the email copy and the review policy. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
+  {
+    key: "reviews.trustpilot",
+    scopeKinds: ["global"],
+    description:
+      "The review email carries Trustpilot's automatic feedback BCC (spec 022a §13 Q2). Turn on only after the Trustpilot DPA is filed and TRUSTPILOT_AFS_ADDRESS is set. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
+  // Spec 016 §5.1, §12 (migration `0030_routing_notifications`, TASK-327): the two rollback
+  // switches, both on by default and high-risk. Neither dirties a page: routing and email run on
+  // the worker and no cached page shows either.
+  {
+    key: "routing.auto",
+    scopeKinds: ["country"],
+    description:
+      "Paid orders to a destination are offered to florists automatically (spec 016). Off: each paid order there goes to the founder at once and is cancelled and refunded at its grace end if nobody acts. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
+  {
+    key: "notifications.email",
+    scopeKinds: ["global"],
+    description:
+      "Order emails are sent (spec 016). Off: every email waits, held and never dropped, until it is on again. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
+  {
+    key: "payouts.accrue",
+    scopeKinds: ["global"],
+    description:
+      "Florist payouts are written (spec 030a): the amount fixed at acceptance, prepaid payouts and payout lines. Off: the payouts outbox rows wait, held and never dropped, until it is on again. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
+  // Spec 047 §12 (migration `0037_discount_codes`, TASK-445): the discount code control at
+  // checkout, per destination, off by default. Checkout is `no-store`, so it dirties no page.
+  {
+    key: "checkout.discount_codes",
+    scopeKinds: ["country"],
+    description:
+      'The "Add a discount code" control at checkout for a destination (spec 047). Off until the founder turns it on per destination; codes themselves are made and disabled in Discounts.',
+    risk: "standard",
+    dirties: [],
+  },
+  // Spec 025 §5.5, §12 (migration `0038_ops_alerts`, TASK-488): founder alert push, global. Push
+  // is sent in production unless a global row turns it off, elsewhere only while one turns it on;
+  // email is always sent. Alerts run on the worker, so it dirties no page.
+  {
+    key: "alerts.push",
+    scopeKinds: ["global"],
+    description:
+      "Founder alerts are pushed to the phone (spec 025). Production pushes unless this is turned off; staging and preview push only while it is on. Email is always sent.",
+    risk: "standard",
+    dirties: [],
+  },
+  // Spec 030b §5.1, §12 (migration `0039_finance_crm_030b`, TASK-439): the provider's balance
+  // facts (fee, settled amount, FX). Off holds the fetch jobs; admin pages only, no page dirtied.
+  {
+    key: "payments.balance_fetch",
+    scopeKinds: ["global"],
+    description:
+      "Fetches each payment's fee, settled amount and FX from the provider's balance transactions (spec 030b). Off: the fetch jobs wait and finance shows fees pending; nothing is lost.",
+    risk: "standard",
+    dirties: [],
+  },
+  // Spec 023 §5.2, §12 (migration `0042_analytics_ga4`, TASK-491): the GA4 Measurement Protocol
+  // kill switch, global, off by default. Off: each `analytics.ga4` delivery is recorded as skipped
+  // `disabled`, never held and never silent. Server side only, so no page is dirtied.
+  {
+    key: "analytics.mp_send",
+    scopeKinds: ["global"],
+    description:
+      "Sends purchase and refund to GA4 by Measurement Protocol for buyers who accepted analytics (spec 023). Off: each delivery is recorded as skipped (disabled); nothing is sent.",
+    risk: "standard",
+    dirties: [],
+  },
+  // Spec 034 §5.1 E, §12 (migration `0040_basket_reminder`, TASK-449): the one consented basket
+  // reminder email. Off hides the step 3 box and stops scheduling and sending; restore and
+  // unsubscribe always work. The auto-pause turns it off; only a person turns it on. The box sits
+  // on a `no-store` checkout step, so no page is dirtied.
+  {
+    key: "marketing.basket_reminder",
+    scopeKinds: ["global"],
+    description:
+      "One basket reminder email, only to buyers who ticked the box on checkout step 3 (spec 034). Off: the box is hidden and nothing is scheduled or sent; restore and unsubscribe links keep working.",
+    risk: "standard",
+    dirties: [],
+  },
+  // Spec 021 §5.2 "Flags", §12 (migration `0043_risk_021`, TASK-493): the fraud gate (on; off is
+  // shadow mode), the stricter thresholds (off) and the payment pause (off). All three act on the
+  // worker and the pay step, so none dirties a page.
+  {
+    key: "risk.gate",
+    scopeKinds: ["global"],
+    description:
+      "The fraud gate before routing acts on its decision (spec 021). Off is shadow mode: every order is assessed and recorded, never held or cancelled.",
+    risk: "high",
+    dirties: [],
+  },
+  {
+    key: "risk.strict",
+    scopeKinds: ["global"],
+    description:
+      "Stricter fraud thresholds (spec 021): hold at a score of 20 and every first order at or above the strict band.",
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "risk.pay_pause",
+    scopeKinds: ["global"],
+    description:
+      'Refuse every new payment while on (spec 021). Nothing is charged; buyers read "Payments are not available right now".',
+    risk: "high",
+    dirties: [],
+  },
+  // Spec 012b §12 "Feature flags" (migration `0046_placeholder_window`, TASK-295): one way.
+  {
+    key: "catalogue.placeholder_window",
+    scopeKinds: ["global"],
+    description:
+      "Placeholder products may be retired, removed from a country and renamed freely while on, and a publish may remove their URLs (spec 012b). Admin only, one way: turned off when the site opens to search engines, never on again.",
+    risk: "high",
+    dirties: [],
+    oneWay: "off",
+  },
+  // Spec 046 §5.1 "Registry and seed" (TASK-453): the Google Merchant feed per destination, off by
+  // default. Its seed row (off) travels with TASK-454's migration; until then the reader in
+  // `src/lib/merchant-feed.ts` answers an unseeded flag as off. A toggle purges the country's
+  // catalogue documents, the feed among them.
+  {
+    key: "merchant.google_feed",
+    scopeKinds: ["country"],
+    description:
+      "Google Merchant Center feed for this destination: on serves items, off serves an empty feed so Google removes the listings at its next fetch",
+    risk: "standard",
+    dirties: ["catalog"],
+  },
+  // Spec 049 §5.1, §12 (migration `0052_subscriptions`, TASK-481): monthly flowers. `open` per
+  // destination, off, high-risk (the accountant's and lawyer's sign-off come first); `materialise`
+  // global, on: off delays paid deliveries, so only with the founder's say.
+  {
+    key: "subscriptions.open",
+    scopeKinds: ["country"],
+    description:
+      "Monthly flowers are sold for this destination (spec 049): the plan page and the plan checkout. Off: the page answers 404; paid plans keep delivering.",
+    risk: "high",
+    dirties: ["catalog"],
+  },
+  {
+    key: "subscriptions.materialise",
+    scopeKinds: ["global"],
+    description:
+      "Monthly-flowers deliveries become orders 7 days ahead (spec 049). Off delays deliveries already paid for: only with the founder's say.",
+    risk: "high",
     dirties: [],
   },
 ] as const satisfies readonly FeatureFlagDefinition[];

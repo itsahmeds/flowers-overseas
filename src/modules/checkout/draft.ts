@@ -110,6 +110,10 @@ export const pendingNotices = [
   "full",
   "other_mode",
   "other_currency",
+  // Spec 034 §5.3 (`0040_basket_reminder`, TASK-451): the basket came back from a reminder's link,
+  // in the same browser (`restored`) or rebuilt with the bouquets only (`restored_details`).
+  "restored",
+  "restored_details",
 ] as const;
 export type PendingNotice = (typeof pendingNotices)[number];
 
@@ -157,10 +161,19 @@ export interface Draft {
   readonly confirmed: IntegerMoney | null;
   readonly pendingNotice: PendingNotice | null;
   readonly purchaseId: string | null;
+  /** Spec 047 (TASK-447): the discount code applied on step 4, before placement; `null` for none. */
+  readonly discountCodeId: string | null;
   readonly lastActivityAt: Date;
   readonly expiresAt: Date;
   /** In position order. */
   readonly lines: readonly BasketLine[];
+  /**
+   * Spec 034 §5.1 A: when the buyer ticked the basket-reminder box, or `null` (optional so the
+   * many fixtures that predate it stay valid; every read from the database sets it).
+   */
+  readonly reminderConsentAt?: Date | null;
+  /** Spec 034 §5.1 A: the reminder whose link rebuilt this basket, or `null`. */
+  readonly restoredFromReminderId?: string | null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -226,8 +239,11 @@ const DraftRowSchema = z.object({
   confirmed_currency_code: CurrencyColumn,
   pending_notice: z.enum(pendingNotices).nullable(),
   purchase_id: z.uuid().nullable(),
+  discount_code_id: z.uuid().nullable(),
   last_activity_ms: EpochMsColumn,
   expires_ms: EpochMsColumn,
+  reminder_consent_ms: EpochMsColumn.nullable(),
+  restored_from_reminder_id: z.uuid().nullable(),
 });
 
 const LineRowSchema = z.object({
@@ -298,9 +314,12 @@ function toDraft(
     confirmed: money(row.confirmed_total_minor, row.confirmed_currency_code),
     pendingNotice: row.pending_notice,
     purchaseId: row.purchase_id,
+    discountCodeId: row.discount_code_id,
     lastActivityAt: row.last_activity_ms,
     expiresAt: row.expires_ms,
     lines,
+    reminderConsentAt: row.reminder_consent_ms,
+    restoredFromReminderId: row.restored_from_reminder_id,
   };
 }
 
@@ -309,9 +328,11 @@ const DRAFT_COLUMNS = sql`
   d.id, d.locale_code, d.mode, d.currency_code, d.buyer, d.buyer_saved,
   d.expected_total_minor::text AS expected_total_minor, d.expected_currency_code,
   d.confirmed_total_minor::text AS confirmed_total_minor, d.confirmed_currency_code,
-  d.pending_notice, d.purchase_id,
+  d.pending_notice, d.purchase_id, d.discount_code_id,
   (extract(epoch FROM d.last_activity_at) * 1000)::bigint::text AS last_activity_ms,
-  (extract(epoch FROM d.expires_at) * 1000)::bigint::text AS expires_ms`;
+  (extract(epoch FROM d.expires_at) * 1000)::bigint::text AS expires_ms,
+  (extract(epoch FROM d.reminder_consent_at) * 1000)::bigint::text AS reminder_consent_ms,
+  d.restored_from_reminder_id`;
 
 const LINE_COLUMNS = sql`
   l.id, l.position, c.iso2, p.sku, l.tier_key, l.delivery_date::text AS delivery_date,
@@ -489,6 +510,83 @@ export async function loadDraft(
   });
 }
 
+/**
+ * `loadDraft` under the draft's row lock (`FOR UPDATE`), in the caller's open transaction: the
+ * placement's first read (TASK-205, AC-21, AC-65). Two placements of one basket serialise here;
+ * the second reads the `purchase_id` the first set and returns the same confirmation. An expired
+ * draft is answered `expired` and left for the sweep (no delete inside a placement).
+ */
+export async function loadDraftForUpdate(
+  executor: OrderExecutor,
+  token: string | null,
+  now: Date,
+): Promise<DraftLookup> {
+  if (!isDraftToken(token)) return { status: "missing" };
+  const rows = await executor.execute(sql`
+    SELECT ${DRAFT_COLUMNS}
+      FROM checkout_draft d
+     WHERE d.token_sha256 = ${draftTokenHash(token)}
+       FOR UPDATE OF d`);
+  const raw = rows[0];
+  if (raw === undefined) return { status: "missing" };
+  const row = DraftRowSchema.parse(raw);
+  if (now.getTime() >= row.expires_ms.getTime()) return { status: "expired" };
+  return {
+    status: "active",
+    draft: toDraft(row, await linesOf(executor, row.id)),
+  };
+}
+
+/**
+ * A draft by id under its row lock, in the caller's open transaction (spec 034's send and restore,
+ * TASK-450): `null` when there is none. Unlike `loadDraftForUpdate` it does not judge expiry; the
+ * caller's own rules do.
+ */
+export async function loadDraftByIdForUpdate(
+  executor: OrderExecutor,
+  draftId: string,
+): Promise<Draft | null> {
+  const rows = await executor.execute(sql`
+    SELECT ${DRAFT_COLUMNS}
+      FROM checkout_draft d
+     WHERE d.id = ${z.uuid().parse(draftId)}
+       FOR UPDATE OF d`);
+  const raw = rows[0];
+  if (raw === undefined) return null;
+  const row = DraftRowSchema.parse(raw);
+  return toDraft(row, await linesOf(executor, row.id));
+}
+
+/**
+ * Marks a basket placed, in the placement's transaction (§14 A-founder-2026-10-22 item 4): the
+ * purchase on the draft, each order on its line, and the buyer's, recipients' and cards' details
+ * cleared (they now live in the orders' snapshots, §5.1 B). Writes nothing and answers `false`
+ * when the draft was already placed. The draft is read-only from here on (AC-52).
+ */
+export async function markDraftPlaced(
+  executor: OrderExecutor,
+  draftId: string,
+  purchaseId: string,
+  orders: readonly { readonly position: number; readonly orderId: string }[],
+  now: Date,
+): Promise<boolean> {
+  const id = z.uuid().parse(draftId);
+  const placed = await executor.execute(sql`
+    UPDATE checkout_draft
+       SET purchase_id = ${z.uuid().parse(purchaseId)}, buyer = NULL, pending_notice = NULL,
+           last_activity_at = ${timestamptz(now)}
+     WHERE id = ${id} AND purchase_id IS NULL
+    RETURNING id`);
+  if (placed.length === 0) return false;
+  for (const order of orders) {
+    await executor.execute(sql`
+      UPDATE checkout_draft_line
+         SET order_id = ${z.uuid().parse(order.orderId)}, recipient = NULL, card = NULL
+       WHERE draft_id = ${id} AND position = ${order.position}`);
+  }
+  return true;
+}
+
 /* -------------------------------------------------------------------------- */
 /* appendLine                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -622,6 +720,30 @@ export async function saveDraft(
   return withDraftConnection(connection, async (executor) => {
     const rows = await executor.execute(sql`
       UPDATE checkout_draft SET ${sql.join([...draftSets(value), ...touch(now)], sql`, `)}
+       WHERE id = ${id} AND purchase_id IS NULL
+      RETURNING id`);
+    return rows.length === 1;
+  });
+}
+
+/**
+ * Sets or clears the draft's applied discount code (spec 047 §5.2 `applyDiscountAction`,
+ * `removeDiscountAction`, the placement re-check; TASK-447). One code per purchase: a new code
+ * replaces the old in the one column, so the draft never holds two (AC-12). Moves the 30-day
+ * window like any change. `false`, nothing written, when the draft is gone or placed.
+ */
+export async function saveDraftDiscount(
+  draftId: string,
+  discountCodeId: string | null,
+  now: Date,
+  connection?: DraftConnection,
+): Promise<boolean> {
+  const id = z.uuid().parse(draftId);
+  const code = discountCodeId === null ? null : z.uuid().parse(discountCodeId);
+  return withDraftConnection(connection, async (executor) => {
+    const rows = await executor.execute(sql`
+      UPDATE checkout_draft
+         SET ${sql.join([sql`discount_code_id = ${code}::uuid`, ...touch(now)], sql`, `)}
        WHERE id = ${id} AND purchase_id IS NULL
       RETURNING id`);
     return rows.length === 1;

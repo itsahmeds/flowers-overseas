@@ -62,6 +62,9 @@ describe("AC-2: no database import in the spec 003 file set (T-02)", () => {
       // spec 006 AC-1/AC-14 (TASK-078): the variant CLI, whose `--check` mode is a CI gate and
       // reads only `seed/data/` and the git-ignored derived tree.
       "seed/media-variants.ts",
+      // TASK-082: the ladder `seed/media-variants.ts` re-exports, moved out so the derive worker can
+      // share it; the same no-database property, now asserted on the file that holds the code.
+      "seed/derive.ts",
       // spec 006 AC-1 (TASK-075): the dataset gate, its byte budgets and its fixture-overlay
       // tooling. `pnpm seed:check` runs on every pull request with `DATABASE_URL` unset.
       "seed/check.ts",
@@ -72,6 +75,10 @@ describe("AC-2: no database import in the spec 003 file set (T-02)", () => {
       // `seed/index.ts`, which is deliberately outside this set.
       "seed/diff.ts",
       "seed/target.ts",
+      // spec 006 AC-1, the whole-seam close (TASK-081): the watermark check and the remaining
+      // imagery's prompt generator, the two §2.2–§2.5 files the entries above did not reach.
+      "seed/watermark.ts",
+      "scripts/imagery-prompts-remaining.ts",
       // spec 004 AC-2 (TASK-056): "`pnpm check:no-db` covers every file this spec adds". The
       // whole design module (TASK-079's `src/modules/ui/media` entry is folded into it — the walk
       // is recursive, and two entries would report every hit in it twice), the route tree spec
@@ -79,6 +86,11 @@ describe("AC-2: no database import in the spec 003 file set (T-02)", () => {
       // the gated GA4 loader. `src/app` is **not** listed as a whole: `src/app/api/` grows
       // handlers that will import the client on purpose from spec 013.
       "src/modules/ui",
+      // spec 011 task 1 (TASK-210): the florists' public pages and the inbox's screens.
+      "src/modules/partners/index.ts",
+      "src/modules/partners/inbox",
+      "src/modules/partners/public",
+      "src/modules/partners/ui",
       "src/app/(dev)",
       "src/app/[locale]",
       "src/app/layout.tsx",
@@ -93,7 +105,22 @@ describe("AC-2: no database import in the spec 003 file set (T-02)", () => {
       "src/lib/robots-headers.ts",
       "src/lib/media-headers.ts",
       "src/lib/media-origin.ts",
-      "src/modules/analytics",
+      "src/modules/analytics/client",
+      "src/modules/analytics/client.ts",
+      "src/modules/analytics/consent-sources.ts",
+      "src/modules/analytics/context.ts",
+      "src/modules/analytics/discount-events.ts",
+      "src/modules/analytics/events.ts",
+      "src/modules/analytics/ga4.ts",
+      "src/modules/analytics/index.ts",
+      "src/modules/analytics/items.ts",
+      "src/modules/analytics/location.ts",
+      "src/modules/analytics/money.ts",
+      "src/modules/analytics/mp",
+      "src/modules/analytics/page.ts",
+      "src/modules/analytics/search-event.ts",
+      "src/modules/analytics/ui",
+      "src/modules/analytics/views.ts",
       // spec 007 AC-1 (TASK-087): the corridor content model, its provider seam and its gate.
       "src/modules/geo",
       // spec 007 AC-1, TASK-090/094: the seo module and the two sitemap route handlers.
@@ -229,18 +256,34 @@ describe("AC-2: no database import in the spec 003 file set (T-02)", () => {
     ]);
   });
 
-  it("leaves a module's db/ adapter directory out, and only that directory (spec 012b §12; TASK-292)", () => {
-    expect([...DATABASE_ADAPTER_DIRS]).toEqual(["src/modules/geo/db"]);
-    const adapter = tempTree(
-      'import { withDbContext } from "@/lib/db";\nexport const a = withDbContext;\n',
+  it("leaves a module's db/ adapter directory out, and only that directory (spec 012b §12; TASK-292, TASK-070)", () => {
+    // TASK-293 adds the review ledger's adapter directory (spec 012b §2.4).
+    expect([...DATABASE_ADAPTER_DIRS]).toEqual([
+      "src/modules/geo/db",
+      "src/modules/i18n/db",
+      // TASK-321: the blog's provider and commands (spec 044 §5.2).
+      "src/modules/content/blog/db",
+      // TASK-070: the catalogue, price and FX providers.
+      "src/modules/catalog/db",
+    ]);
+    for (const file of [
       "src/modules/geo/db/registry.ts",
-    );
-    expect(findDatabaseImports(adapter)).toEqual([]);
+      "src/modules/catalog/db/price.ts",
+    ]) {
+      const adapter = tempTree(
+        'import { withDbContext } from "@/lib/db";\nexport const a = withDbContext;\n',
+        file,
+      );
+      expect(findDatabaseImports(adapter)).toEqual([]);
+    }
     // A sibling of the adapter directory, and a directory whose name merely starts with `db`,
-    // are scanned as before.
+    // are scanned as before: the rest of the catalogue module stays database-free (AC-2).
     for (const file of [
       "src/modules/geo/registry.ts",
       "src/modules/geo/dbx/registry.ts",
+      "src/modules/catalog/providers.ts",
+      "src/modules/catalog/pricing/resolve.ts",
+      "src/modules/catalog/dbx/price.ts",
     ]) {
       const root = tempTree(
         'import { withDbContext } from "@/lib/db";\nexport const a = withDbContext;\n',

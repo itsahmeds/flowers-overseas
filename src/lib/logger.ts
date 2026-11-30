@@ -79,6 +79,19 @@ export const REDACTED_KEYS: readonly string[] = [
   // credential, below), and `*_snapshot` is the suffix rule in `isRedactedKey`.
   "signas",
   "deliverynote",
+  // Spec 011 §8 (TASK-213): the florist application's contact columns. `email`, `identifier`,
+  // `token` (a credential, below), `card_message` and `address_lines` (the prefixes) are already
+  // covered, and `*name` covers `business_name` and `contact_name`.
+  "contactemail",
+  "contactphone",
+  // Spec 047 §8 (TASK-447): a discount code is treated as a secret in logs. Logs carry the code's
+  // id (`discount_code_id`, which stays readable) and its reason, never the text. The bare `code`
+  // is not listed: it is this codebase's error-code field in every log line.
+  "discountcode",
+  "promo",
+  "promocode",
+  "coupon",
+  "couponcode",
 ];
 
 /**
@@ -97,7 +110,14 @@ export const REDACTED_KEY_PREFIXES: readonly string[] = ["address", "card"];
  * `?token=` in process). A credential in a URL is spec 012's decision; a credential in a log line
  * is never anyone's.
  */
-export const REDACTED_CREDENTIAL_KEYS: readonly string[] = ["token"];
+export const REDACTED_CREDENTIAL_KEYS: readonly string[] = [
+  "token",
+  // Spec 016 §8 (TASK-331): the Resend webhook's `svix-signature` header (and `svix_signature`,
+  // `svixSignature`), a credential over the body. Compared after `_`, `-` and spaces are dropped.
+  "svixsignature",
+  // Spec 023 §8 (TASK-491): the GA4 Measurement Protocol secret (`api_secret`, `apiSecret`).
+  "apisecret",
+];
 
 /** What `redact()` and Sentry's scrub treat as a key whose value never leaves the process. */
 export function isRedactedLogKey(key: string): boolean {

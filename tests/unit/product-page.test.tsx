@@ -40,9 +40,23 @@ import {
 } from "../../src/modules/catalog";
 import { dateSurcharges } from "../../src/modules/catalog/pricing/resolve.ts";
 import { getProduct } from "../../src/modules/catalog/read.ts";
-import { infoPageExists, infoPageView } from "../../src/modules/content";
+import {
+  infoPageExists,
+  infoPagePath,
+  infoPageView,
+} from "../../src/modules/content";
+import type { PickerState } from "../../src/modules/geo/delivery/types.ts";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
 import { formatDate, formatMoney, loadMessages } from "../../src/modules/i18n";
+import {
+  CHOSEN_DATE_SELECTOR,
+  CHOSEN_SIZE_SELECTOR,
+  FEE_ROW_SELECTOR,
+  type SayCarrier,
+  sayFor,
+  showSelection,
+  TIER_SLOT_SELECTOR,
+} from "../../src/modules/ui/product/DateAndTierEnhancer.ts";
 import { ProductPage } from "../../src/modules/ui/product/ProductPage.tsx";
 import { zoneCity } from "../../src/modules/ui/product/labels.ts";
 import { equivalentsMessageValues } from "../../src/modules/ui/shop/equivalents.ts";
@@ -203,6 +217,13 @@ function block(html: string, marker: string): string {
 
 /** Every run of white space (the formatter's no-break spaces included) as one plain space. */
 const spaced = (text: string): string => text.replace(/\s+/gu, " ");
+
+/** The page without its `hidden` surcharge lines: the summary lines of the dates not chosen. */
+const shown = (html: string): string =>
+  html.replaceAll(
+    /<div[^>]*data-fo-fee-date="[^"]*"[^>]*hidden=""[^>]*>[\s\S]*?<\/div>/gu,
+    "",
+  );
 
 const decode = (text: string): string =>
   text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
@@ -412,7 +433,9 @@ describe("AC-9: the fee is on the chip before selection, and selecting moves exa
       "en",
       { signDisplay: "always" },
     );
-    const count = (html: string): number => html.split(`>${fee}<`).length - 1;
+    // Counted where it shows: the summary's other dates' lines are `hidden` (TASK-129).
+    const count = (html: string): number =>
+      shown(html).split(`>${fee}<`).length - 1;
     expect(count(before)).toBe(1);
     expect(count(after)).toBe(2);
     expect(block(after, "data-fo-price-summary")).toContain(`>${fee}<`);
@@ -484,6 +507,39 @@ describe("AC-9: the fee is on the chip before selection, and selecting moves exa
 const RELATIVE =
   /\b(today|tomorrow|tonight|heute|morgen|dzisiaj|dziś|jutro)\b|\bin \d+ ?(h|hours?|min|minutes?)\b|order within|noch \d+|countdown/iu;
 
+/**
+ * The page without spec 004's delivery countdown box (§14 A-founder-2026-10-24a item 10, AC-109;
+ * spec 009 §14 A-founder-2026-10-24a: the price block "carries the countdown's `data-fo-slots`";
+ * TASK-393), which the amendment brings in as the one exception to AC-10 and AC-22: its line is in
+ * the served HTML, `hidden`, with no duration, and only the motion module may show it. Each box
+ * is lifted out by its own element, present in `live` and never otherwise, and its line must be
+ * hidden; everything else is scanned whole.
+ */
+function withoutCountdown(
+  html: string,
+  state: PickerState,
+  where: string,
+): string {
+  // The price block's box and, in `live`, each related card's (spec 004 AC-109).
+  let rest = html;
+  let boxes = 0;
+  for (
+    let box = block(rest, "data-fo-slots=");
+    box !== "";
+    box = block(rest, "data-fo-slots=")
+  ) {
+    expect(box, where).toContain('<span data-fo-countdown="" hidden="">');
+    expect(box, where).toContain('<span data-fo-countdown-duration=""></span>');
+    rest = rest.replace(box, "");
+    boxes += 1;
+  }
+  expect(boxes > 0, where).toBe(state === "live");
+  return rest;
+}
+
+/** The one countdown key the amendment adds (spec 004 item 10's i18n table). */
+const COUNTDOWN_KEY = "countdown";
+
 describe("AC-10: absolute dates and an absolute cutoff, in every state and locale", () => {
   it("renders no relative day label and no countdown", async () => {
     for (const locale of LOCALES) {
@@ -492,23 +548,49 @@ describe("AC-10: absolute dates and an absolute cutoff, in every state and local
         await viewOf(locale, "PL", AMBER, { now: WOMENS_DAY_WEEK }),
         await liveViewOf(locale, AMBER, { now: WOMENS_DAY_WEEK }),
       ]) {
-        // No exemption: the facts heading's "today" left the page with the facts block (spec 009
-        // §14 A-founder-2026-10-14d, AC-35), so the scan covers every word.
-        const text = readable(render(view));
-        expect(
-          RELATIVE.exec(text)?.[0],
-          `${locale} ${view.delivery.state}`,
-        ).toBe(undefined);
+        // No exemption but the countdown box: the facts heading's "today" left the page with the
+        // facts block (spec 009 §14 A-founder-2026-10-14d, AC-35), so the scan covers every word.
+        const where = `${locale} ${view.delivery.state}`;
+        const text = readable(
+          withoutCountdown(render(view), view.delivery.state, where),
+        );
+        expect(RELATIVE.exec(text)?.[0], where).toBe(undefined);
       }
     }
+  });
+
+  it("AC-109: the live price block carries the next two slots, the same for every visitor", async () => {
+    // Monday 1 March 2027, 09:00 in Warsaw: today and Tuesday, each closing at 14:00 CET.
+    const view = await liveViewOf("en", AMBER, { now: WOMENS_DAY_WEEK });
+    expect(view.slots).toEqual({
+      timeZone: "Europe/Warsaw",
+      slots: [
+        { date: "2027-03-01", cutoff: "2027-03-01T13:00:00.000Z" },
+        { date: "2027-03-02", cutoff: "2027-03-02T13:00:00.000Z" },
+      ],
+    });
+    const box = block(render(view), "data-fo-slots=");
+    expect(readable(/data-fo-slots="([^"]*)"/u.exec(box)?.[1] ?? "")).toBe(
+      JSON.stringify(view.slots),
+    );
+    expect(
+      (await viewOf("en", "PL", AMBER, { now: WOMENS_DAY_WEEK })).slots,
+    ).toBe(null);
   });
 
   it("ships no relative-day or countdown string in the page's own namespaces", () => {
     for (const locale of LOCALES) {
       const messages = loadMessages(locale, ["product", "delivery"]);
-      expect(RELATIVE.exec(JSON.stringify(messages))?.[0], locale).toBe(
-        undefined,
-      );
+      const delivery = messages["delivery"] as Record<string, unknown>;
+      expect(Object.keys(delivery), locale).toContain(COUNTDOWN_KEY);
+      const { [COUNTDOWN_KEY]: countdown, ...rest } = delivery;
+      expect(countdown, locale).toEqual({
+        tomorrow: expect.any(String) as unknown,
+      });
+      expect(
+        RELATIVE.exec(JSON.stringify({ ...messages, delivery: rest }))?.[0],
+        locale,
+      ).toBe(undefined);
     }
   });
 
@@ -701,12 +783,19 @@ describe("AC-21: one all-in price with its formula, VAT and delivery rows, and t
       // v2 moves the sentence out of the summary into the "Good to know" band (TASK-179); the
       // page still prints it, once.
       expect([...html.matchAll(/data-fo-price-excludes/gu)]).toHaveLength(1);
-      // No "from", no strike-through, no reference price.
+      // No "from", no strike-through, no reference price on the page's own price. The related
+      // row's cards are country cards, which say "from" their smallest size (spec 004 §14
+      // A-founder-2026-10-24a item 8; TASK-389), so they are cut out before the scan.
       const fromWord = messages.catalog.price.from
         .replace("{price}", "")
         .trim();
+      let own = html;
+      for (let card = block(own, "data-fo-product-card="); card !== "";) {
+        own = own.replace(card, "");
+        card = block(own, "data-fo-product-card=");
+      }
       expect(
-        new RegExp(`\\b${fromWord}\\s+\\S*\\d`, "iu").exec(readable(html))?.[0],
+        new RegExp(`\\b${fromWord}\\s+\\S*\\d`, "iu").exec(readable(own))?.[0],
         `${locale}: a "from" price`,
       ).toBe(undefined);
       expect(html).not.toMatch(/<(s|del|strike)[\s>]|line-through/u);
@@ -938,7 +1027,7 @@ describe("HOLE 4: a chip prints the date it carries, and the summary's surcharge
       const html = render(chosen);
       const expected = printedDate(day, locale);
       const line = firstText(
-        block(html, 'data-fo-summary-row="surcharge"'),
+        block(html, `data-fo-fee-date="${day}"`),
         /<dt[^>]*>([^<]*)<\/dt>/u,
       );
       expect(line.split(" · ").at(-1), locale).toBe(expected);
@@ -978,12 +1067,8 @@ describe("HOLE 5: a closed date never says “included”", () => {
 const UNBACKED: readonly { name: string; pattern: RegExp }[] = [
   { name: "basket", pattern: /basket|warenkorb|koszyk|add to (cart|bag)/iu },
   { name: "withdrawal", pattern: /withdraw|widerruf|odstąpieni/iu },
-  {
-    name: "delivery photo",
-    // "…delivery" + "Photography to supply" is two adjacent elements' text, not a claim.
-    pattern:
-      /photo(graph)? (at|on) (the )?(door|delivery)|delivery photo(?!graphy to supply)/iu,
-  },
+  // Spec 009 §14 A-founder-2026-10-24a: T-22's delivery-photo marker is dropped, because spec 004's
+  // trust points state the photo claim under `deliveryPhotoRequired()` (TASK-394).
   {
     name: "florist name",
     pattern: /florist (named|called)|meet (our|your) florist/iu,
@@ -997,16 +1082,16 @@ const UNBACKED: readonly { name: string; pattern: RegExp }[] = [
 ];
 
 describe("AC-22: no claim without backing, in every locale and picker state", () => {
-  it("renders no review, rating, florist, delivery-photo, basket, add-on input, countdown or withdrawal marker", async () => {
+  it("renders no review, rating, florist, basket, add-on input, countdown or withdrawal marker", async () => {
     for (const locale of LOCALES) {
       for (const view of [
         await viewOf(locale, "DE", AMBER),
         await viewOf(locale, "PL", AMBER, { now: WOMENS_DAY_WEEK }),
         await liveViewOf(locale, AMBER, { now: WOMENS_DAY_WEEK }),
       ]) {
-        const html = render(view);
-        const text = readable(html);
         const where = `${locale} ${view.delivery.state}`;
+        const html = withoutCountdown(render(view), view.delivery.state, where);
+        const text = readable(html);
         // The listing scan forbids any "order by 14:00": a listing has no calendar to back one.
         // The picker's cutoff line is the one place the PDP may print it — in `live` only, since
         // spec 009 §14 A8 took it out of `preview` — so it is lifted out by its own element, and
@@ -1116,10 +1201,14 @@ describe("spec 009 §14 A11 bullet 1 (TASK-287): the promise is the guarantee pa
     },
   );
 
-  it.each(["de", "pl"] as const)(
-    "%s has no guarantee page, so its product page links nowhere",
-    (locale) => {
-      expect(infoPageExists("guarantee", locale)).toBe(false);
+  it.each([
+    ["de", "/de/garantie"],
+    ["pl", "/pl/gwarancja"],
+  ] as const)(
+    "%s has its guarantee draft (TASK-184), so its product page links to %s",
+    (locale, path) => {
+      expect(infoPageExists("guarantee", locale)).toBe(true);
+      expect(infoPagePath("guarantee", locale)).toBe(path);
     },
   );
 
@@ -1563,7 +1652,7 @@ function sayOf(
   for (const match of html.matchAll(/<input[^>]*name="tier"[^>]*>/gu)) {
     const tag = match[0];
     const say: Record<string, string> = {};
-    for (const attr of tag.matchAll(/data-fo-say-([a-z]+)="([^"]*)"/gu)) {
+    for (const attr of tag.matchAll(/data-fo-say-([a-z0-9-]+)="([^"]*)"/gu)) {
       say[attr[1] ?? ""] = decode(attr[2] ?? "");
     }
     found.set(/value="([^"]+)"/u.exec(tag)?.[1] ?? "", say);
@@ -1624,18 +1713,28 @@ describe("TASK-228 (spec 009 AC-31, T-34 unit half; spec 004 AC-48): each size c
             /data-fo-tier-label[^>]*>([^<]*)</u,
           ),
         );
-        // The size's total on the chosen date is the totals table's entry; with no date, its
-        // own price. Read off the view, never summed.
-        const total =
-          view.selectedDate === undefined
-            ? tier.price.amountMinor
-            : view.totals[tier.tierKey]?.[view.selectedDate];
-        expect(own.total, at).toBe(
+        // With no date chosen, the size's total is its own price; with one, the size carries its
+        // total on every selectable date, each the totals table's entry. Read off the view, never
+        // summed (TASK-129).
+        const money = (amountMinor: number): string =>
           formatMoney(
-            { amountMinor: total ?? -1, currency: tier.price.currency },
+            { amountMinor, currency: tier.price.currency },
             view.locale as Locale,
+          );
+        const expected =
+          view.selectedDate === undefined
+            ? { total: money(tier.price.amountMinor) }
+            : Object.fromEntries(
+                Object.entries(view.totals[tier.tierKey] ?? {}).map(
+                  ([date, amount]) => [`total-${date}`, money(amount)],
+                ),
+              );
+        expect(
+          Object.fromEntries(
+            Object.entries(own).filter(([slot]) => slot.startsWith("total")),
           ),
-        );
+          at,
+        ).toEqual(expected);
         const line = view.equivalents.tiers?.[tier.tierKey];
         if (line === undefined) {
           expect(own.equivalents, at).toBeUndefined();
@@ -1670,11 +1769,13 @@ describe("TASK-228 (spec 009 AC-31, T-34 unit half; spec 004 AC-48): each size c
     const pageTotal = decode(
       /data-fo-price-total[^>]*>([^<]+)</u.exec(html)?.[1] ?? "",
     );
-    expect(say.get(view.selectedTierKey)?.total).toBe(pageTotal);
+    expect(say.get(view.selectedTierKey)?.[`total-${surcharged.date}`]).toBe(
+      pageTotal,
+    );
     for (const tier of view.tiers) {
       const at = tier.tierKey;
       const undated = formatMoney(tier.price, "en");
-      const own = say.get(tier.tierKey)?.total;
+      const own = say.get(tier.tierKey)?.[`total-${surcharged.date}`];
       // Not the size's own price: the chosen date's fee is in it, for every size.
       expect(own, at).not.toBe(undated);
       const entry = view.totals[tier.tierKey]?.[surcharged.date];
@@ -1706,8 +1807,15 @@ describe("TASK-228 (spec 009 AC-31, T-34 unit half; spec 004 AC-48): each size c
       expect(count("equivalents"), where).toBe(
         view.equivalents.price === undefined ? 0 : 1,
       );
+      // Read the way the island reads it: the slot's string on the chosen date, else undated.
+      const carrier = {
+        getAttribute: (name: string) =>
+          checked[name.replace("data-fo-say-", "")] ?? null,
+      };
       for (const [slot, text] of slots) {
-        expect(text, `${where}: ${slot}`).toBe(checked[slot]);
+        expect(text, `${where}: ${slot}`).toBe(
+          sayFor(carrier, slot, view.selectedDate),
+        );
       }
       // The total slot is the one `aria-live` total, and it is the view's price, byte for byte.
       expect(
@@ -1935,5 +2043,284 @@ describe("TASK-249 (N-07, spec 004 AC-50, §8 WCAG 2.4.3): the trail is the firs
     expect(trail?.split(" ")).toEqual(
       expect.arrayContaining(["max-md:row-start-3", "md:row-start-1"]),
     );
+  });
+});
+
+/**
+ * The page's one `GET` form (spec 009 §2, §5.2, §14 A10, AC-15; AC-13's JS-off half is built here
+ * and asserted in TASK-129's T-13; TASK-128). It submits to the **bare** product URL, holds every
+ * size radio and every date radio, holds the submit only in `live`, and draws nothing of its own.
+ */
+describe("the product form (TASK-128)", () => {
+  /** The one `<form …>…</form>` of the markup, and its opening tag. */
+  const formOf = (html: string): { open: string; body: string } => {
+    const forms = html.match(/<form\b[^>]*>[\s\S]*?<\/form>/gu) ?? [];
+    expect(forms).toHaveLength(1);
+    const [form = ""] = forms;
+    return { open: /^<form\b[^>]*>/u.exec(form)?.[0] ?? "", body: form };
+  };
+  const count = (html: string, pattern: RegExp): number =>
+    html.match(pattern)?.length ?? 0;
+
+  for (const [state, make] of [
+    ["live", () => liveViewOf("en", AMBER, { now: WOMENS_DAY_WEEK })],
+    ["preview", () => viewOf("en", "PL", AMBER, { now: WOMENS_DAY_WEEK })],
+    ["unavailable", () => viewOf("en", "DE", AMBER, { now: WOMENS_DAY_WEEK })],
+  ] as const) {
+    it(`${state}: one GET form to the bare URL, holding every size and date radio`, async () => {
+      const view = await make();
+      expect(view.delivery.state).toBe(state);
+      const html = render(view);
+      const { open, body } = formOf(html);
+      expect(open).toContain('method="get"');
+      expect(open).toContain(`action="${view.path}"`);
+      expect(view.path).not.toContain("?");
+      // `display: contents`: the buy section's grid places its two blocks as before.
+      expect(open).toMatch(/class="contents"/u);
+      const tiers = count(html, /name="tier"/gu);
+      expect(tiers).toBe(view.tiers.length);
+      expect(count(body, /name="tier"/gu)).toBe(tiers);
+      const dates = count(html, /name="date"/gu);
+      expect(count(body, /name="date"/gu)).toBe(dates);
+      // The submit renders only where a date can be chosen (TASK-126), inside the form.
+      const submits = count(html, /type="submit"/gu);
+      expect(submits).toBe(state === "live" ? 1 : 0);
+      expect(count(body, /type="submit"/gu)).toBe(submits);
+      if (state === "live") expect(dates).toBeGreaterThan(0);
+    });
+  }
+
+  it("is never an `<a href>` carrying `tier` or `date` (AC-15)", async () => {
+    for (const view of [
+      await liveViewOf("en", AMBER, { now: WOMENS_DAY_WEEK }),
+      await viewOf("de", "PL", AMBER, { now: WOMENS_DAY_WEEK }),
+    ]) {
+      const hrefs = [
+        ...render(view).matchAll(/<a\b[^>]*\bhref="([^"]*)"/gu),
+      ].map((match) => match[1] ?? "");
+      expect(hrefs.length).toBeGreaterThan(5);
+      expect(hrefs.filter((href) => /[?&](?:tier|date)=/u.test(href))).toEqual(
+        [],
+      );
+    }
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* TASK-129 — the island shows what the server renders, byte for byte (spec    */
+/* 009 AC-13, T-13 unit half).                                                 */
+/* -------------------------------------------------------------------------- */
+
+/** One tag's attributes, entity-decoded, as a carrier the island can read. */
+function attributesOf(
+  tag: string,
+): SayCarrier & { has(name: string): boolean } {
+  const attrs = new Map(
+    [...tag.matchAll(/\s([a-z][a-z0-9-]*)="([^"]*)"/gu)].map(
+      (match) => [match[1] ?? "", decode(match[2] ?? "")] as const,
+    ),
+  );
+  return {
+    getAttribute: (name) => attrs.get(name) ?? null,
+    has: (name) => attrs.has(name),
+  };
+}
+
+/** The size carrier of `tierKey`: its radio, or the single size's text. */
+function sizeCarrierOf(html: string, tierKey: string): SayCarrier {
+  for (const match of html.matchAll(
+    /<(?:input|p)\s[^>]*data-fo-say-price="[^"]*"[^>]*>/gu,
+  )) {
+    const carrier = attributesOf(match[0]);
+    if (
+      carrier.getAttribute("value") === tierKey ||
+      carrier.getAttribute("data-fo-tier") === tierKey
+    ) {
+      return carrier;
+    }
+  }
+  throw new Error(`no carrier for ${tierKey}`);
+}
+
+interface FakeSlot {
+  readonly dataset: { foTierSlot: string };
+  textContent: string;
+}
+interface FakeRow {
+  readonly dataset: { foFeeDate: string };
+  hidden: boolean;
+}
+
+/**
+ * The default page as the island finds it after the buyer checks `tierKey` and `date`: its slots
+ * and surcharge lines read off the server HTML, behind the four selectors the island queries.
+ */
+function pageAfterChoosing(
+  html: string,
+  tierKey: string,
+  date: string,
+): { root: ParentNode; slots: FakeSlot[]; rows: FakeRow[] } {
+  const slots: FakeSlot[] = slotsOf(html).map(([slot, text]) => ({
+    dataset: { foTierSlot: slot },
+    textContent: text,
+  }));
+  const rows: FakeRow[] = [
+    ...html.matchAll(/<div[^>]*data-fo-fee-date="([^"]+)"[^>]*>/gu),
+  ].map((match) => ({
+    dataset: { foFeeDate: match[1] ?? "" },
+    hidden: match[0].includes('hidden=""'),
+  }));
+  const size = sizeCarrierOf(html, tierKey);
+  const root = {
+    querySelector: (selector: string) =>
+      selector === CHOSEN_SIZE_SELECTOR
+        ? size
+        : selector === CHOSEN_DATE_SELECTOR
+          ? { value: date }
+          : null,
+    querySelectorAll: (selector: string) =>
+      selector === TIER_SLOT_SELECTOR
+        ? slots
+        : selector === FEE_ROW_SELECTOR
+          ? rows
+          : [],
+  } as unknown as ParentNode;
+  return { root, slots, rows };
+}
+
+/** The surcharge lines the page shows (not `hidden`), each without its `hidden` attribute. */
+function shownFeeRows(html: string): readonly string[] {
+  return [...html.matchAll(/data-fo-fee-date="([^"]+)"/gu)]
+    .map((match) => block(html, `data-fo-fee-date="${match[1] ?? ""}"`))
+    .filter((row) => !/^<div[^>]*hidden=""/u.test(row));
+}
+
+describe("TASK-129 (spec 009 AC-13, T-13 unit half): with JS on, the page shows what the server renders for the same selection", () => {
+  it("every tier x every selectable date of a fixture product: each slot, the total included, equals the server's byte for byte", async () => {
+    for (const locale of ["en", "pl"] as const) {
+      const start = await liveViewOf(locale, AMBER, { now: WOMENS_DAY_WEEK });
+      const page = render(start);
+      const dates = start.delivery.dates
+        .filter((day) => day.selectable)
+        .map((day) => day.date);
+      // A real grid: several dates, one of them with a fee, and three sizes.
+      expect(dates.length, locale).toBeGreaterThan(3);
+      expect(start.tiers.length, locale).toBe(3);
+      expect(
+        start.delivery.dates.some(
+          (day) => day.selectable && day.surcharge !== undefined,
+        ),
+        locale,
+      ).toBe(true);
+      for (const tier of start.tiers) {
+        for (const date of dates) {
+          const at = `${locale} ${tier.tierKey} ${date}`;
+          const server = render(
+            await liveViewOf(locale, AMBER, {
+              now: WOMENS_DAY_WEEK,
+              selection: { tierKey: tier.tierKey, date },
+            }),
+          );
+          const { root, slots, rows } = pageAfterChoosing(
+            page,
+            tier.tierKey,
+            date,
+          );
+          showSelection(root);
+          const served = slotsOf(server);
+          expect(
+            slots.map((slot) => [slot.dataset.foTierSlot, slot.textContent]),
+            at,
+          ).toEqual(served);
+          // The one total, named: what the live region announces.
+          expect(
+            slots.find((slot) => slot.dataset.foTierSlot === "total")
+              ?.textContent,
+            at,
+          ).toBe(
+            decode(
+              firstText(server, /data-fo-tier-slot="total"[^>]*>([^<]*)</u),
+            ),
+          );
+          // The surcharge line the island shows is the one the server shows, byte for byte.
+          const shownByIsland = rows
+            .filter((row) => !row.hidden)
+            .map((row) => row.dataset.foFeeDate);
+          const servedRows = shownFeeRows(server);
+          expect(shownByIsland, at).toEqual(
+            servedRows.length === 0 ? [] : [date],
+          );
+          for (const row of servedRows) {
+            expect(
+              block(page, `data-fo-fee-date="${date}"`).replace(
+                ' hidden=""',
+                "",
+              ),
+              at,
+            ).toBe(row);
+          }
+        }
+      }
+    }
+  }, 60_000);
+
+  it("a single-size product follows the date too: its text carries the size's total on every date", async () => {
+    const start = await liveViewOf("en", ANTHURIUM, { now: WOMENS_DAY_WEEK });
+    expect(start.tiers.length).toBe(1);
+    const page = render(start);
+    const [only] = start.tiers;
+    const dates = Object.keys(start.totals[only?.tierKey ?? ""] ?? {});
+    expect(dates.length).toBeGreaterThan(3);
+    for (const date of dates) {
+      const server = render(
+        await liveViewOf("en", ANTHURIUM, {
+          now: WOMENS_DAY_WEEK,
+          selection: { date },
+        }),
+      );
+      const { root, slots } = pageAfterChoosing(
+        page,
+        only?.tierKey ?? "",
+        date,
+      );
+      showSelection(root);
+      expect(
+        slots.find((slot) => slot.dataset.foTierSlot === "total")?.textContent,
+        date,
+      ).toBe(
+        decode(firstText(server, /data-fo-tier-slot="total"[^>]*>([^<]*)</u)),
+      );
+    }
+  });
+
+  it("writes a slot only when its text moves, so the live region speaks once per change", () => {
+    const writes: string[] = [];
+    const slot = {
+      dataset: { foTierSlot: "total" },
+      get textContent(): string {
+        return "£40.00";
+      },
+      set textContent(text: string) {
+        writes.push(text);
+      },
+    };
+    const size = attributesOf(
+      '<input data-fo-say-total-2027-03-02="£40.00" data-fo-say-total-2027-03-08="£45.00">',
+    );
+    const root = (date: string): ParentNode =>
+      ({
+        querySelector: (selector: string) =>
+          selector === CHOSEN_SIZE_SELECTOR
+            ? size
+            : selector === CHOSEN_DATE_SELECTOR
+              ? { value: date }
+              : null,
+        querySelectorAll: (selector: string) =>
+          selector === TIER_SLOT_SELECTOR ? [slot] : [],
+      }) as unknown as ParentNode;
+    showSelection(root("2027-03-02"));
+    expect(writes).toEqual([]);
+    showSelection(root("2027-03-08"));
+    expect(writes).toEqual(["£45.00"]);
   });
 });

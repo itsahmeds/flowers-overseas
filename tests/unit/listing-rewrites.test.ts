@@ -91,13 +91,20 @@ describe("the listing rewrite (TASK-170)", () => {
       ].sort(),
     );
     // From the registries, not retyped: a new honoured key or facet brings its rule with it.
+    // `to` is the chooser's field (TASK-385), never a listing's.
+    // `price` is both a query key and the band facet's parameter (TASK-390): one rule, not two.
     expect(LISTING_REWRITE_KEYS).toStrictEqual([
-      ...QUERY_KEYS,
-      ...Object.values(FACET_PARAMETERS),
+      ...new Set([
+        ...QUERY_KEYS.filter((key) => key !== "to"),
+        ...Object.values(FACET_PARAMETERS),
+      ]),
     ]);
+    expect(new Set(LISTING_REWRITE_KEYS).size).toBe(
+      LISTING_REWRITE_KEYS.length,
+    );
     // A campaign or click id is answered by the prebuilt page (canonical stripping, spec 007
     // §14 A5): rewriting it would render per request for a page that is byte-for-byte the bare one.
-    for (const key of ["utm_source", "gclid", "fbclid", "q"]) {
+    for (const key of ["utm_source", "gclid", "fbclid", "q", "to"]) {
       expect(LISTING_REWRITE_KEYS, key).not.toContain(key);
     }
   });
@@ -254,9 +261,10 @@ describe("the listing rewrite (TASK-170)", () => {
     expect(source).toMatch(
       /import \{[^}]*\blistingRewriteRules\b[^}]*\} from "\.\/src\/lib\/listing-rewrites"/u,
     );
-    // First in the list; the product rules follow (spec 009 AC-37, `product-script-budget.test.ts`).
+    // First after the two-segment search rule (spec 045, TASK-402); the product rules follow
+    // (spec 009 AC-37, `product-script-budget.test.ts`).
     expect(source).toMatch(
-      /beforeFiles:\s*\[\s*\.\.\.listingRewriteRules\(\),/u,
+      /beforeFiles:\s*\[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),/u,
     );
   });
 });

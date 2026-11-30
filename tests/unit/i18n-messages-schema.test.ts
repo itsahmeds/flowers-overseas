@@ -259,6 +259,48 @@ describe("the shipped catalogues and manifests", () => {
    * that half.
    */
   const AWAITING_FOUNDER_REVIEW = [
+    // TASK-428 and TASK-430 (spec 004 §14 round 2 P6 and A-orchestrator-2026-11-01a): the support
+    // line and the nine body texts rewritten without their dash, sorted in below, until
+    // record-approval-428.py.
+    // TASK-395 (spec 004 §14 A-founder-2026-10-24a item 3; destination-not-live-*): the not-live
+    // line, the waitlist's form and outcomes (`waitlist.*`) and the confirmation email
+    // (`emails.waitlist.confirm.*`), sorted in below, until record-approval-395.py.
+    // TASK-345 (spec 018 §5.3 task 5; the account-privacy-* and email-account-* slots): the privacy
+    // page, the guest request page, T15 and T17, sorted in below, until record-approval-345.py.
+    // TASK-373 (spec 022a §5.3, §7, §8 "Checkout notice"): the reviews page, the blocks, the two
+    // footer links and the pay step's notice, sorted in below, until record-approval-373.py.
+    // TASK-353 (spec 018 C.7.4, C.13, C.15; the account-reminders-* and email-account-* slots):
+    // the reminders page, the stop page and T18, until record-approval-353.py.
+    // TASK-352 (spec 018 C.13, C.15; the account-details-* and account-recipients-* slots): the
+    // details and saved-recipients texts, until record-approval-352.py.
+    // TASK-384 (spec 004 §14 A-founder-2026-10-24a item 5, the i18n table): the selector's two
+    // summaries, `nav.sendingTo*`, sorted in below, until record-approval-384.py.
+    // The basket page (spec 010 §14 A-founder-2026-10-22, Appendix A; TASK-349).
+    "checkout.basket.addOns",
+    "checkout.basket.added",
+    "checkout.basket.checkout",
+    "checkout.basket.continue",
+    "checkout.basket.dateLater",
+    "checkout.basket.empty",
+    "checkout.basket.emptyLink",
+    "checkout.basket.full",
+    "checkout.basket.included",
+    "checkout.basket.otherCurrency",
+    "checkout.basket.otherMode",
+    "checkout.basket.remove",
+    "checkout.basket.removeLabel",
+    "checkout.basket.title",
+    "checkout.basket.to",
+    "checkout.basket.total",
+    "checkout.basket.unavailable",
+    "checkout.basket.unavailableSummary",
+    "checkout.basket.useNext",
+    "checkout.date.gone",
+    // Spec 004 §14 A-founder-2026-10-24a, the commerce structure: TASK-385's chooser keys
+    // (`home.picker.*`, `shop.choose.*`) and TASK-386/387's home keys (`shop.price.choose`,
+    // `shop.cta.chooseCountry`, `shop.seeAll`, `shop.price.bandWord.*`, `shop.toolbar.howWeSort`,
+    // `nav.mega.byPrice`, `nav.mega.comingUp`, `home.comingUp.more`), each the amendment's i18n
+    // table's text, `reviewed: false` until the founder's own record-approval run attests it.
     // TASK-242/243 (spec 003 §14 A-founder-2026-10-15a): head copy without a dash. The approved
     // targets ("specs ok", 2026-10-15; the home title and description by the founder's own words,
     // 2026-10-18) ship `reviewed: false` until the founder's record run attests the exact values.
@@ -316,98 +358,143 @@ describe("the shipped catalogues and manifests", () => {
     // Copy batch 5 (79 keys) left this queue on the founder's record-approval-batch5.py run, 2026-10-19.
     // TASK-183, spec 041's legal set: the controller sentence and the privacy link (Appendix A.1,
     // batch 1) ship `reviewed: false` until the founder's own record-approval run.
-    // The basket page (spec 010 §14 A-founder-2026-10-22, Appendix A; TASK-349).
-    "checkout.basket.addOns",
-    "checkout.basket.added",
-    "checkout.basket.checkout",
-    "checkout.basket.continue",
-    "checkout.basket.dateLater",
-    "checkout.basket.empty",
-    "checkout.basket.emptyLink",
-    "checkout.basket.full",
-    "checkout.basket.included",
-    "checkout.basket.otherCurrency",
-    "checkout.basket.otherMode",
-    "checkout.basket.remove",
-    "checkout.basket.removeLabel",
-    "checkout.basket.title",
-    "checkout.basket.to",
-    "checkout.basket.total",
-    "checkout.basket.unavailable",
-    "checkout.basket.unavailableSummary",
-    "checkout.basket.useNext",
-    "checkout.date.gone",
-    "company.controller",
-    "consent.privacyLink",
-    // TASK-189 (spec 007 §14 A11 (a), spec 004 §14 A23 clause 6, Appendix A A11): the guide
-    // calendar's Rule column in words, approved in the 2026-10-04 batch ("approve copy") and
-    // shipped `reviewed: false` until the founder's own record run attests the exact values.
-    "corridor.calendar.ruleEaster",
-    "corridor.calendar.ruleFixed",
-    "corridor.calendar.ruleWeekday",
+    // Spec 010's lawyer-gated cancellation sentence, which B1 prints (TASK-333).
+    // TASK-447 (spec 047 §7): the discount control's 18 `checkout.discount.*` texts, until record-approval-447.py.
+    "checkout.legal.cancellation",
+    "checkout.legal.payButton",
+    // TASK-353 (spec 018 C.7.4, C.15; email-account-* T18): until record-approval-353.py.
+    // TASK-340 (spec 018 §5.2, §7; §14 A-founder-2026-10-14b): the post-purchase block, the quiet
+    // cancel line and its dialog, the spec's and the boards' words, `reviewed: false` until the
+    // record run (`.claude/state/record-approval-340.py`) attests them.
+    // TASK-332's 34 florist email, email layout and WhatsApp keys and TASK-213's 21 application
+    // keys left this queue under the delegation (spec 003 A-founder-2026-10-31a, TASK-433), 2026-11-02.
     // TASK-182, spec 041's trust pages: Appendix A.1's chrome lines and the destination table's
     // "Status" label ship `reviewed: false` until the founder's own record-approval run.
-    "footer.link.deliveryAndPayment",
-    // TASK-182 and TASK-183 (spec 041): the trust pages' and the legal set's `infoPages.*` chrome.
-    "infoPages.company.notRegistered",
-    "infoPages.contact.body",
-    "infoPages.contact.heading",
-    "infoPages.contact.phone",
-    "infoPages.contact.privacy",
-    "infoPages.cookies.change",
-    "infoPages.delivery.status",
-    "infoPages.legal.appliesTo.eu",
-    "infoPages.legal.appliesTo.uk",
-    "infoPages.legal.changeLog",
-    "infoPages.legal.contents",
-    "infoPages.legal.inForce",
-    "infoPages.legal.inForceSince",
-    "infoPages.legal.notInForce",
-    "infoPages.legal.notInForceYet",
-    "infoPages.legal.unreviewed",
-    "infoPages.legal.version",
-    "infoPages.status.notYetOpen",
+    // TASK-212, spec 011 Appendix A: the florist sign-in, inbox chrome and sign-in email copy,
+    // shipped `reviewed: false` (founder copy pending on the artboards); not counted in the
+    // unreviewed share (`review-scope.ts`, A17).
+    // TASK-333 (spec 016 §5.2, §7): the buyer emails B1 to B6 and B8, the spec's and the boards'
+    // words and the builder's proposals, `reviewed: false` until the record run
+    // (`.claude/state/record-approval-333.py`) attests them.
+    // TASK-365's florist payout statement keys (PR 475) left this queue under the delegation, all
+    // but the lawyer-gated `deleteReminder` (spec 030a §13 Q12; TASK-436).
+    // TASK-431's three `destinationsHub.*` count lines (spec 007 AC-37) left this queue under the delegation.
+    // TASK-393 (spec 004 §14 A-founder-2026-10-24a item 10): the delivery countdown's line, the
+    // amendment's i18n table text, until record-approval-393.py.
+    "emails.floristPayoutStatement.deleteReminder",
+    "emails.floristSignIn.body",
+    "emails.floristSignIn.subject",
+    // TASK-210: the florist chrome's five keys moved from `floristInbox` to `floristAuth`, the
+    // scoped namespace, when the walkthrough made `floristInbox` counted; `floristInbox.orders` is
+    // the walkthrough's "Orders" and left this queue with record-approval-210.py.
+    "floristAuth.confirmSubmit",
+    "floristAuth.demoNotice",
+    "floristAuth.email",
+    "floristAuth.expiredBody",
+    "floristAuth.homeLabel",
+    "floristAuth.language",
+    "floristAuth.menu",
+    "floristAuth.sentBody",
+    "floristAuth.sentTitle",
+    "floristAuth.signOut",
+    "floristAuth.submit",
+    "floristAuth.title",
+    // TASK-214's 11 inbox page keys and TASK-215's 13 florist action keys left this queue under
+    // the delegation (spec 003 A-founder-2026-10-31a, TASK-433), 2026-11-02.
+    // TASK-329's withdrawn inbox stage and spec 041's chrome left this queue under the delegation (TASK-436).
+    // Spec 030b §14.10 Appendix A (TASK-444): My bouquets, awaiting the delegated copy record.
+    "forFlorists.apply.crumb",
+    "forFlorists.apply.error.area",
+    "forFlorists.apply.error.capacity",
+    "forFlorists.apply.error.contactName",
+    "forFlorists.apply.error.country",
+    "forFlorists.apply.error.email",
+    "forFlorists.apply.error.phone",
+    "forFlorists.apply.error.shopName",
+    "forFlorists.apply.error.town",
+    "forFlorists.apply.error.website",
+    "forFlorists.apply.errorSummary",
+    "forFlorists.apply.failed",
+    "forFlorists.apply.field.area.help",
+    "forFlorists.apply.field.area.label",
+    "forFlorists.apply.field.capacity.help",
+    "forFlorists.apply.field.capacity.label",
+    "forFlorists.apply.field.contactBy.email",
+    "forFlorists.apply.field.contactBy.label",
+    "forFlorists.apply.field.contactBy.phone",
+    "forFlorists.apply.field.contactBy.whatsapp",
+    "forFlorists.apply.field.contactName.label",
+    "forFlorists.apply.field.country.choose",
+    "forFlorists.apply.field.country.label",
+    "forFlorists.apply.field.email.label",
+    "forFlorists.apply.field.language.de",
+    "forFlorists.apply.field.language.en",
+    "forFlorists.apply.field.language.label",
+    "forFlorists.apply.field.language.pl",
+    "forFlorists.apply.field.phone.help",
+    "forFlorists.apply.field.phone.label",
+    "forFlorists.apply.field.registration.help",
+    "forFlorists.apply.field.registration.label",
+    "forFlorists.apply.field.shopName.help",
+    "forFlorists.apply.field.shopName.label",
+    "forFlorists.apply.field.town.label",
+    "forFlorists.apply.field.website.label",
+    "forFlorists.apply.field.weekends.label",
+    "forFlorists.apply.field.weekends.no",
+    "forFlorists.apply.field.weekends.sometimes",
+    "forFlorists.apply.field.weekends.yes",
+    "forFlorists.apply.formOff",
+    "forFlorists.apply.h1",
+    "forFlorists.apply.honeypot",
+    "forFlorists.apply.intro",
+    "forFlorists.apply.next.body",
+    "forFlorists.apply.next.heading",
+    "forFlorists.apply.notice.body",
+    "forFlorists.apply.notice.controller",
+    "forFlorists.apply.notice.heading",
+    "forFlorists.apply.notice.privacyLink",
+    "forFlorists.apply.optional",
+    "forFlorists.apply.submit",
+    "forFlorists.apply.title",
+    "forFlorists.apply.tooMany",
+    "forFlorists.sent.body",
+    "forFlorists.sent.h1",
+    "forFlorists.sent.title",
+    "forFlorists.sent.walkthrough",
+    // Spec 018 §7's invoice PDF wording (TASK-342), awaiting the founder's exact-text approval.
+    "invoice.label.buyer",
+    "invoice.label.corrects",
+    "invoice.label.currency",
+    "invoice.label.description",
+    "invoice.label.gross",
+    "invoice.label.issueDate",
+    "invoice.label.lineNo",
+    "invoice.label.net",
+    "invoice.label.number",
+    "invoice.label.order",
+    "invoice.label.outsideVat",
+    "invoice.label.page",
+    "invoice.label.paid",
+    "invoice.label.pricesInclude",
+    "invoice.label.rateSource",
+    "invoice.label.refunded",
+    "invoice.label.registryCode",
+    "invoice.label.seller",
+    "invoice.label.supplyDate",
+    "invoice.label.totalAtRate",
+    "invoice.label.totalDue",
+    "invoice.label.totalRefunded",
+    "invoice.label.vat",
+    "invoice.label.vatAtRate",
+    "invoice.label.vatId",
+    "invoice.label.vatInCurrency",
+    "invoice.label.vatRate",
+    "invoice.line.quantity",
+    "invoice.line.surcharge",
+    "invoice.title.creditNote",
+    "invoice.title.receiptOnBehalf",
+    "invoice.title.vatInvoice",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
-    "nav.basket",
-    "nav.basketCount",
-    "occasionHub.dateUnknown",
-    // TASK-113, the occasions index. Eleven of its thirteen strings are transcribed from
-    // `wireframes/occasions-index-{desktop,mobile}.dc.html` and carry the founder's attestation;
-    // these two are the implementer's generalisation of the artboard's name-day-specific prose
-    // into a heading and a sentence that hold for every occasion whose date we cannot compute
-    // (Sant Jordi, Grandmothers' Day in France, the May Day lily of the valley). No `<head>` pair
-    // waits here, because the page has none: its `<title>` is its own `h1` and its description is
-    // its own intro, both of them artboard copy.
-    // `/review 98` round 1 moved `occasionsIndex.datedCaption` back here: its transcribed
-    // "— the one destination we have published" stopped being true when TASK-091 published all
-    // seven guides, so the implementer cut the count and the string waits for the founder again.
-    // `undatedNote` was reworded in the same round ("a country we have not published yet" →
-    // "another country") and was already waiting.
-    // On 2026-10-03 the founder signed off `datedCaption` and `undatedNote` as written (chat, "go
-    // ahead whatever u feel is good"; TASK-171), so they left this queue; `undatedHeading` was
-    // not in that sign-off and still waits.
-    // TASK-179, the v2 product page: the eyebrow "{descriptor} · for {country}" was attested with
-    // the 2026-10-04 copy batch by mistake. It is not one of the batch's 14 items (orchestrator
-    // check, 2026-10-04), so it waits here for the founder.
-    // TASK-197, product v3: spec 004 §14 A24 clause 10's P2 (the phone sheet's eyebrow) and P1
-    // ("Read more"), proposed copy that ships `reviewed: false` until the founder attests it.
-    // TASK-111, the country occasion page. Five of its eleven strings are transcribed from the
-    // founder-approved artboards (`wireframes/country-occasion-{desktop,mobile}.dc.html`,
-    // `country-shop-{desktop,mobile}.dc.html`) and carry his attestation; these six are wording
-    // the implementer composed — the generalised date note in place of the drawing's
-    // Poland-specific sentence, the honest blank for an occasion with no computable rule
-    // (§14 design round Q6), the lede, the two `<head>` strings and the third column's link
-    // label — so they wait here until he ticks them. No `reviewedBy`, by the rule above.
-    // TASK-187 (spec 004 §14 A23 clause 6, Appendix A A9 and A10; A24 clause 10 P3): the tile noun,
-    // "Change the order" and the phone pager's page line ("Next" reuses the reviewed key, so
-    // `en-gb` stays under spec 003's 5 %). A9 and A10 are approved English text;
-    // each still ships `reviewed: false` until the founder's own script attests the exact value.
-    // TASK-172 (spec 009 §14 A11): the trust strip's guarantee name retired as "Fresh-flower
-    // promise". The words are in the founder's 2026-10-04 batch (decisions log, item 2) for the
-    // header and the home; this key's value waits for his own attestation all the same.
-    // TASK-255, spec 013 §7 and Appendix A: the pay step's errors and labels and the confirmation
-    // states' payment lines, 20 strings waiting for the founder's copy batch. Not counted in the
-    // unreviewed share (`review-scope.ts`, A17), but not exempt from his tick (A17 clause 5).
     "payments.confirmation.arrival",
     "payments.confirmation.cancelled",
     "payments.confirmation.cancelledByYouRefunded",
@@ -428,6 +515,18 @@ describe("the shipped catalogues and manifests", () => {
     "payments.step.noScript",
     "payments.step.submitting",
     "payments.step.testLabel",
+    // TASK-390's three `shop.price.band.*` texts and TASK-391's `shop.chosen.line` left this queue under the delegation.
+    // TASK-402's 14 `search.*` keys (spec 045 Appendix A) left this queue under the delegation.
+    // TASK-389's `shop.card.localSpecial` left this queue under the delegation (record-approval-389.py).
+    // TASK-520 (spec 045 §14 A-founder-2026-11-08a, Appendix A; the board slots): the 14 `search.*`
+    // texts and the changed `nav.search.label`, sorted in above, until record-approval-520.py.
+    // TASK-418 (spec 010 §14 A-founder-2026-10-25a, AC-108): the four steps' keys; `checkout.progress.card`
+    // and `checkout.action.toYourCard` are design gaps G6 and G7 (PR 417), queued for the copy batch.
+    // TASK-449 (spec 034 Appendix A): the basket reminder box, the two basket notices, the two
+    // basket pages and the reminder email (`emails.basketReminder.*`), sorted in above.
+    // TASK-493 (spec 021 §7): the three `checkout.risk.*` texts, sorted in above, until record-approval-493.py.
+    // TASK-392 and TASK-394 (spec 004 §14 A-founder-2026-10-24a items 3 and 11): the two
+    // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {
@@ -527,6 +626,8 @@ describe("the shipped catalogues and manifests", () => {
       // state. Every component that reads it is a Server Component, so it reaches no client
       // provider and costs no client bytes (spec 008 §5.4).
       "shop",
+      // Spec 045 §7's results page (TASK-402): its H1, states, pager and ranking sentence.
+      "search",
       // Spec 008 §7's two hub namespaces (TASK-112): the `h1` patterns, the destination picker's
       // headings and the date table's caption and columns. The "prices depend on where it is
       // going" sentence is **one** key in `shop.hub` rather than one per hub, because both
@@ -553,6 +654,35 @@ describe("the shipped catalogues and manifests", () => {
       // Spec 013 §7's namespace (TASK-255): the pay step's decline messages and labels and the
       // confirmation states' payment lines.
       "payments",
+      // Spec 011 §7's namespaces (TASK-212): the florist sign-in pages and the inbox chrome, under
+      // `FLORIST_BASE_PATH` only, and the florist sign-in email (`emails.floristSignIn`).
+      "floristAuth",
+      "floristInbox",
+      "emails",
+      // Spec 011 §7's public pages (TASK-210): the for-florists landing, application and sent
+      // pages. `floristInbox` above also carries the walkthrough's example-screen labels.
+      "forFlorists",
+      // Spec 018 §7's namespaces (TASK-338): the tracking page and its not-working page, and the
+      // lookup form's labels. Server Components only; the share island gets strings as props.
+      "tracking",
+      "trackLookup",
+      // Spec 018 §7's invoice wording (TASK-342): the PDF's labels, read only by the renderer
+      // in `src/modules/invoices/pdf/`, so in no `ROUTE_NAMESPACES` entry.
+      "invoice",
+      // Spec 016 §7's namespace (TASK-332): the florist's WhatsApp message, pasted by the founder;
+      // read only by the email templates, so in no `ROUTE_NAMESPACES` entry.
+      "whatsapp",
+      // Spec 018 §14 C.15's account namespaces (TASK-344): the sign-in page, the order list and
+      // the order detail, under `(account)` only.
+      "auth",
+      "account",
+      // Spec 022a §7's namespace (TASK-371, TASK-373): the review form, its opt-out page, the
+      // reviews page and the PDP and corridor blocks. Server Components only.
+      "reviews",
+      // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395): the not-live line and the waitlist,
+      // on the noindex chooser page only. Server Components only.
+      "destination",
+      "waitlist",
     ];
     const provenanceLabel: Messages["media"]["provenance"]["aiExample"] =
       enSource.media.provenance.aiExample;

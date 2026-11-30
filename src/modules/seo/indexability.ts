@@ -82,6 +82,17 @@ export type SeoPageType =
   // page. `"never"` below is its constant `noindex` rule; `./transactional.ts` adds the `nofollow`
   // half and the header, which a transactional page carries and an indexable one never does.
   | "basket"
+  // Spec 010 §6's checkout and confirmation (TASK-204): transactional, never indexed
+  // (`transactional.ts` holds their `noindex, nofollow` header and meta).
+  | "checkout"
+  | "checkoutDone"
+  // Spec 018 §6 (AC-12; TASK-338): the buyer's tracking page and its not-working page, a
+  // transactional page whose URL carries a credential. `"never"` below, as the basket.
+  | "trackOrder"
+  // Spec 022a §6 (TASK-373): the reviews page, which exists with one published review and may be
+  // indexed with ten with visible text (its owner states that term as `exists`'s twin below, in
+  // `reviewed`: see `src/app/[locale]/reviews-route.tsx`).
+  | "reviewsPage"
   // Spec 041 §2's ten info pages, by page id (§11: GA4's `page_type` is the page id), registered
   // here rather than branching there (AC-17; TASK-182). A trust page is indexable iff it exists,
   // its content is reviewed, the locale is indexable and this is the indexing environment; a
@@ -98,6 +109,9 @@ export const PAGE_TYPE_POLICY: Readonly<
 > = {
   // spec 004 AC-28: a development affordance, refused in production by the env schema.
   devGallery: "never",
+  // Spec 010 §6, AC-30: a checkout is a transaction, not a page; no data can lift it.
+  checkout: "never",
+  checkoutDone: "never",
   localeHome: "byRule",
   destinationsHub: "byRule",
   corridor: "byRule",
@@ -117,6 +131,10 @@ export const PAGE_TYPE_POLICY: Readonly<
   // Spec 010 §14 A-founder-2026-10-22 item 12: `noindex, nofollow` by header and meta, never in a
   // sitemap, disallowed in `robots.txt` (AC-72). No data flip can lift it.
   basket: "never",
+  // Spec 018 §6: `noindex, nofollow` by header and meta, never in a sitemap, `/*/track/` disallowed
+  // in `robots.txt`, no canonical and no alternate (a token page with alternates would advertise
+  // a credential in four locales; AC-12).
+  trackOrder: "never",
   // Spec 041 §6: all ten are `byRule`. Every Phase 0 legal page is `noindex,follow` by data
   // (`lawyerReviewed: false`), every `de`/`pl` draft by data (`reviewed: false`), not by policy.
   "how-it-works": "byRule",
@@ -129,6 +147,18 @@ export const PAGE_TYPE_POLICY: Readonly<
   privacy: "byRule",
   cookies: "byRule",
   cancellation: "byRule",
+  // Spec 011 §6 (TASK-210): the florists' landing and walkthrough are `byRule` (the content file
+  // reviewed, the locale indexable, the indexing environment), spec 041's rule; the application
+  // and its sent page are `noindex,follow` in every combination, rendered, linked and crawlable,
+  // never in a sitemap. §6 calls them `forFlorists`, `howOrdersWork`, `floristApply` and
+  // `floristApplySent`; they are registered by page id, as spec 041's ten are.
+  "for-florists": "byRule",
+  "how-orders-work": "byRule",
+  "florist-apply": "never",
+  "florist-apply-sent": "never",
+  // Spec 022a §6 (TASK-373): the reviews page by rule, the policy as every legal page.
+  reviewsPage: "byRule",
+  "review-policy": "byRule",
 };
 
 /**
@@ -152,6 +182,7 @@ export const INDEXABILITY_TERMS = [
   "indexingEnvironment",
   "operational",
   "unparameterised",
+  "coreStocked",
 ] as const;
 
 export type IndexabilityTerm = (typeof INDEXABILITY_TERMS)[number];
@@ -167,8 +198,17 @@ export type IndexabilityTerm = (typeof INDEXABILITY_TERMS)[number];
  * literal outside `modules/seo`" holds. `?page=N` is deliberately **not** part of it: a paginated
  * URL is a real page that inherits the base page's directive and is self-canonical (`plan/02` §7),
  * so the term names the parameters that make a *duplicate*, not the one that makes a page.
+ *
+ * `coreStocked` is spec 008 §14 A-orchestrator-2026-11-04a's rule 2 (AC-94; TASK-438): a hub
+ * whose grid would hold no core product is thin, so it is `noindex,follow` until one exists. It
+ * is stated only by the hubs that take rule 2 (a category hub of kind `productType` or
+ * `flowerType`, and an occasion hub whose tagged products are all funeral pieces, Q-04a-2) and
+ * omitted by every other page type, which leaves it out of their conjunction. Registered here for
+ * the reason the two terms above were: a term is not a branch, it can only remove `index`, and no
+ * robots literal is written outside `modules/seo` (AC-14).
  */
-export type OptionalIndexabilityTerm = "operational" | "unparameterised";
+export type OptionalIndexabilityTerm =
+  "operational" | "unparameterised" | "coreStocked";
 
 export type IndexabilityTerms = Readonly<
   Record<Exclude<IndexabilityTerm, OptionalIndexabilityTerm>, boolean>
@@ -188,6 +228,7 @@ export interface IndexabilityVerdict {
 export const OPTIONAL_INDEXABILITY_TERMS = [
   "operational",
   "unparameterised",
+  "coreStocked",
 ] as const satisfies readonly IndexabilityTerm[];
 
 function isOptionalTerm(term: IndexabilityTerm): boolean {
@@ -248,6 +289,12 @@ export interface PageDescriptor {
    * page's directive.
    */
   readonly unparameterised?: boolean;
+  /**
+   * Spec 008 §14 A-orchestrator-2026-11-04a's core gate (AC-94; TASK-438): the hub's grid holds at
+   * least one core product in this locale. Stated only by a hub that takes rule 2; omitted by
+   * every other page, whose conjunction it then leaves.
+   */
+  readonly coreStocked?: boolean;
 }
 
 /**
@@ -271,5 +318,8 @@ export function pageIndexability(
     ...(page.unparameterised === undefined
       ? {}
       : { unparameterised: page.unparameterised }),
+    ...(page.coreStocked === undefined
+      ? {}
+      : { coreStocked: page.coreStocked }),
   });
 }

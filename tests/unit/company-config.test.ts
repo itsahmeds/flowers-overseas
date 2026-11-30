@@ -85,9 +85,10 @@ describe("src/config/company.ts", () => {
       "We send flowers across Europe. You order from us; our florist in the recipient's town makes the bouquet and hands it over in person.",
     );
     expect(canvas).toContain(messages.company.description);
-    // The support line is the founder's 2026-10-04 copy batch, which postdates the artboard.
+    // The support line is the founder's 2026-10-04 copy batch, which postdates the artboard, with
+    // spec 004 §14 round 2 P6's full stop in place of its em dash (TASK-428).
     expect(messages.company.support.hours).toBe(
-      "Message us any time, 24/7 — we reply within a few hours.",
+      "Message us any time, 24/7. We reply within a few hours.",
     );
     // The identity sentence is the registered-state clause and takes all three facts.
     expect(messages.company.operatedBy).toContain("{legalName}");

@@ -26,7 +26,19 @@
       "partners": "Florists",
       "flags": "Flags",
       "audit": "Audit log",
-      "users": "Users"
+      "users": "Users",
+      "payouts": "Payouts",
+      "discounts": "Discounts",
+      "finance": "Finance",
+      "basketReminders": "Basket emails",
+      "risk": "Risk",
+      "catalogue": "Catalogue",
+      "publish": "Publish",
+      "reviews": "Reviews",
+      "countries": "Countries",
+      "media": "Photos",
+      "supply": "Supply",
+      "coverage": "Coverage"
     },
     "roles": {
       "admin": "admin",
@@ -70,7 +82,13 @@
         "offboarded": "Offboarded"
       },
       "nothingToday": "Nothing yet today.",
-      "noApplications": "No new applications."
+      "noApplications": "No new applications.",
+      "waitingToPublish": "Changes waiting to publish",
+      "publishOpen": "Open publish",
+      "nothingToPublish": "Nothing waiting.",
+      "awaitingReview": "Waiting for your review",
+      "photosAwaiting": "Photos",
+      "noReviewLocales": "No language is granted to you for review."
     },
     "orders": {
       "title": "Orders",
@@ -312,13 +330,57 @@
       "description": {
         "checkout": {
           "open": "Lets the product page's demo button lead to the checkout, per country.",
-          "demo_guard": "Keeps every checkout in demo mode: nothing is charged."
+          "demo_guard": "Keeps every checkout in demo mode: nothing is charged.",
+          "discount_codes": "Shows the \"Add a discount code\" link at checkout, per country. Codes themselves are made and disabled under Discounts."
         },
         "account": {
-          "open": "Opens the customer account and its privacy requests, everywhere or per language."
+          "open": "Opens the customer account and its privacy requests, everywhere or per language.",
+          "recipients": "Lets signed-in buyers save a recipient from an order and see the list in their account. Keep off in production until the saved-recipients assessment is signed.",
+          "reminders": "Lets signed-in buyers save occasion dates and get a reminder email before each. Keep off until the reminder email and its consent line are approved."
         },
         "invoice": {
           "issue": "Issues an invoice for every paid live order to this country. Turn on only after the accountant has signed off the VAT setup."
+        },
+        "payments": {
+          "stripe": "Lets buyers pay through Stripe wherever checkout is open. Off sends new checkouts back to demo mode.",
+          "balance_fetch": "Fetches each payment's fee, settled amount and currency conversion from Stripe. Off: the fetches wait and finance shows fees pending; nothing is lost."
+        },
+        "reviews": {
+          "invite": "Sends one review email to every delivered order, a day after the photo.",
+          "trustpilot": "Copies each review email to Trustpilot, which then invites the buyer too."
+        },
+        "routing": {
+          "auto": "Offers each paid order to florists automatically, per country. Off: paid orders there come to you instead, and are cancelled and refunded at the end of their grace time if nobody acts."
+        },
+        "notifications": {
+          "email": "Sends order emails to buyers, florists and you. Off: every email waits and goes out once this is on again. Nothing is dropped."
+        },
+        "payouts": {
+          "accrue": "Writes what each florist is owed: the price fixed when they accept, their prepaid orders and their payout lines. Off: payout work waits and is done once this is on again. Nothing is dropped."
+        },
+        "alerts": {
+          "push": "Push founder alerts to the phone. Production pushes unless this is off; staging pushes only while it is on. Email is always sent."
+        },
+        "marketing": {
+          "basket_reminder": "Sends one basket reminder email, only to buyers who ticked the box at checkout. Off: the box is hidden and nothing is sent; links in emails already sent keep working."
+        },
+        "analytics": {
+          "mp_send": "Sends each purchase and refund to Google Analytics from our server, only for buyers who accepted analytics. Off: nothing is sent and each one is recorded as skipped."
+        },
+        "risk": {
+          "gate": "Holds an order for your review before it goes to a florist when the fraud checks say so, and cancels it on a decisive signal. Off: every order is still checked and recorded, but none is held or cancelled.",
+          "strict": "Stricter fraud checks: an order is held from a lower score, and every first order above the strict amount waits for your review.",
+          "pay_pause": "Refuses every new payment while on. Nothing is charged; buyers see that payments are not available right now."
+        },
+        "catalogue": {
+          "placeholder_window": "Lets placeholder bouquets be retired, removed and renamed freely before the site opens to search engines. Admin only. It is turned off once, when indexing opens, and never on again."
+        },
+        "merchant": {
+          "google_feed": "Serves this destination's Google Merchant Center feed. Off: the feed is empty, so Google removes the listings at its next fetch."
+        },
+        "subscriptions": {
+          "open": "Sells monthly flowers for this destination: the plan page and the plan checkout. Off: the plan page is not found and nothing new is sold; plans already paid for keep delivering.",
+          "materialise": "Turns each monthly-flowers delivery into an order 7 days before its date. Off: deliveries already paid for wait, so turn it off only for a short pause."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
@@ -342,6 +404,56 @@
             "off": "Checkouts will stop being demonstrations wherever checkout is open. Type the flag's name to confirm.",
             "on": "Every checkout will be a demonstration again: nothing is charged. Type the flag's name to confirm."
           }
+        },
+        "payments": {
+          "stripe": {
+            "off": "New checkouts will go back to demo mode. Orders already paid keep moving. Type the flag's name to confirm.",
+            "on": "Checkouts will take payments through Stripe wherever checkout is open. Type the flag's name to confirm."
+          }
+        },
+        "reviews": {
+          "invite": {
+            "on": "Every delivered order will get one review email a day after its photo. Type the flag's name to confirm.",
+            "off": "No more review emails will be sent; waiting invitations expire after 30 days. Type the flag's name to confirm."
+          },
+          "trustpilot": {
+            "on": "Each review email will be copied to Trustpilot's invitation address. Type the flag's name to confirm.",
+            "off": "Review emails will no longer be copied to Trustpilot. Type the flag's name to confirm."
+          }
+        },
+        "routing": {
+          "auto": {
+            "off": "Paid orders to this country will no longer be offered to florists. Each one comes to you, and is cancelled and refunded at the end of its grace time if nobody acts. Type the flag's name to confirm.",
+            "on": "Paid orders to this country will be offered to florists automatically again. Type the flag's name to confirm."
+          }
+        },
+        "notifications": {
+          "email": {
+            "off": "No order email will be sent until this is on again. Emails wait and are not lost. Type the flag's name to confirm.",
+            "on": "Order emails will be sent again, including the ones that waited. Type the flag's name to confirm."
+          }
+        },
+        "payouts": {
+          "accrue": {
+            "off": "Payout work will stop: no price is fixed when a florist accepts and no prepaid payout is made. The work waits and is done once this is on again. Type the flag's name to confirm.",
+            "on": "Payout work that waited will be done now, then each time a florist accepts. Type the flag's name to confirm."
+          }
+        },
+        "risk": {
+          "gate": {
+            "on": "Orders our checks hold will wait for your decision before any florist sees them, and a decisive signal cancels and refunds. Type the flag's name to confirm.",
+            "off": "Every order will go to florists whatever the checks say; they are still recorded, and open reviews stay open until decided. Type the flag's name to confirm."
+          },
+          "pay_pause": {
+            "on": "Every new payment will be refused until you turn this off. Nothing is charged. Type the flag's name to confirm.",
+            "off": "New payments will be taken again. Type the flag's name to confirm."
+          }
+        },
+        "catalogue": {
+          "placeholder_window": {
+            "off": "Placeholder bouquets will be held to the same rules as real ones: once a product has been on sale in a live country it cannot be retired, taken off a country or renamed. This cannot be turned back on. Type the flag's name to confirm.",
+            "on": "This flag cannot be turned on again once it is off."
+          }
         }
       },
       "confirmField": "Flag name",
@@ -361,7 +473,3172 @@
         "forbidden": "Only an admin can change a high-risk flag. Nothing changed.",
         "mismatch": "The name you typed does not match the flag. Nothing changed.",
         "conflict": "This flag changed since the page opened. Nothing changed; the current value is shown.",
-        "not_seeded": "This flag is not in the database. Nothing changed."
+        "not_seeded": "This flag is not in the database. Nothing changed.",
+        "one_way": "This flag can only be turned off, never on again. Nothing changed."
+      },
+      "oneWayOff": "Off for good. This flag is never turned on again."
+    },
+    "blog": {
+      "rule": {
+        "slugShape": "The slug uses lowercase letters, digits and single hyphens only.",
+        "slugReserved": "The slug \"{slug}\" is reserved for a blog page. Choose another.",
+        "length": "This field has {length} characters; it needs {min} to {max}.",
+        "countryTag": "Tag at least one destination country.",
+        "linkCorridor": "Link at least one destination guide that exists in this language.",
+        "linkOccasionOrCategory": "Link at least one occasion or flower page that exists in this language.",
+        "anchorGeneric": "The link text \"{anchor}\" does not say where it goes. Use at least two descriptive words.",
+        "minWords": "The body has {words} words; a post needs at least {min}.",
+        "distinct": "The body is too close to {against} (distinctness {score}, at least {min} needed).",
+        "rawContact": "Remove \"{match}\": posts carry no web address, email address or phone number. Link pages with the link picker.",
+        "priceLiteral": "Remove the price \"{match}\": posts carry no prices.",
+        "scaleClaim": "Remove \"{match}\": posts make no claim of scale.",
+        "relay": "Rephrase this sentence ({pattern}, \"{match}\"): \"{sentence}\"",
+        "voice": "Rephrase without the word \"{word}\".",
+        "freshness": "Remove the claim {detail}: posts promise no number of days.",
+        "competitor": "Remove the brand name \"{mark}\".",
+        "claim": "This sentence makes a {label} claim (\"{match}\"): \"{sentence}\". Rephrase it, or add the exact sentence to the honesty list with a reason.",
+        "allowStale": "The honesty list entry \"{sentence}\" matches no sentence that needs it. Remove it.",
+        "h1InBody": "Line {line} is a top-level heading. The title is the only one; use ## for a section.",
+        "titleLong": "The title has {length} characters; search results may cut it after {max}.",
+        "bodyLong": "The body has {words} words; consider splitting it above {max}.",
+        "noHeading": "The body has {words} words and no ## heading.",
+        "unknownConstruct": "Line {line} has something the editor does not format ({construct}); it shows as plain text."
+      }
+    },
+    "partners": {
+      "title": "Florists",
+      "lead": "Names and contacts never appear on a public page.",
+      "add": "Add a florist",
+      "filter": {
+        "label": "Filter florists",
+        "country": "Country",
+        "countryAny": "Any country",
+        "apply": "Apply",
+        "summary": "Filters"
+      },
+      "tabs": {
+        "label": "Status",
+        "all": "All"
+      },
+      "status": {
+        "demo": "Demo",
+        "onboarding": "Onboarding",
+        "active": "Active",
+        "paused": "Paused",
+        "offboarded": "Offboarded"
+      },
+      "column": {
+        "florist": "Florist",
+        "city": "City",
+        "status": "Status",
+        "zones": "Zones",
+        "products": "Products",
+        "lastAccepted": "Last accepted",
+        "rating": "Rating",
+        "followUps": "Follow-ups",
+        "owedNow": "Owed now"
+      },
+      "termsLine": "Terms {version}, {date}",
+      "termsNone": "Not recorded",
+      "counts": "{zones, plural, one {# zone} other {# zones}} · {products, plural, one {# product} other {# products}}",
+      "empty": {
+        "title": "{status, select, demo {No demo florists} onboarding {No florists in onboarding} active {No active florists yet} paused {No paused florists} offboarded {No offboarded florists} other {No florists yet}}",
+        "body": "A florist becomes active once their terms are recorded, a delivery zone and a product with a payout are set, and their contact is complete."
+      },
+      "back": "Florists",
+      "updated": "Updated {when} ({zone})",
+      "profile": {
+        "title": "Profile",
+        "legalName": "Legal name",
+        "cityLabel": "City label",
+        "country": "Country",
+        "channel": "Notification channel",
+        "contactEmail": "Contact email",
+        "contactPhone": "Contact phone",
+        "currency": "Payout currency",
+        "capacity": "Orders a day",
+        "save": "Save profile",
+        "saveNote": "Saved changes are in the audit log; contact values are recorded as “changed”.",
+        "readOnly": "Only admin and ops can change this florist.",
+        "phoneHint": "With the country code, for example +{callingCode}.",
+        "choose": "Choose"
+      },
+      "signIn": {
+        "heading": "Florist sign-in",
+        "address": "Signs in with {email}",
+        "notYet": "Not signed in yet",
+        "firstSignedIn": "First signed in on {date}",
+        "help": "This is the contact email above. It is the one address that can sign in to the florist inbox at flowersoverseas.com/vendor, and only while the florist is active or paused. Changing it moves access to the new address at once."
+      },
+      "channel": {
+        "email": "Email",
+        "whatsapp": "WhatsApp"
+      },
+      "new": {
+        "title": "Add a florist",
+        "lead": "The florist starts in onboarding. Record their terms, zones and products on the next page.",
+        "code": "Code",
+        "codeHint": "Lowercase letters, digits and hyphens, for example pl-krk-01. It appears in admin addresses and the audit log, never to buyers.",
+        "submit": "Add florist"
+      },
+      "terms": {
+        "title": "Terms",
+        "signedOn": "Signed on",
+        "version": "Version",
+        "record": "Record terms",
+        "note": "The signed florist agreement, with its data-processing clauses.",
+        "recorded": "Signed on {date}, version {version}."
+      },
+      "zones": {
+        "title": "Delivery zones",
+        "add": "Add a zone",
+        "zone": "Zone",
+        "kind": "Kind",
+        "capacity": "Orders a day",
+        "capacityOptional": "Orders a day, if fewer than the florist's own",
+        "city": "City",
+        "postcodes": "Postcodes",
+        "zoneLabel": "{city} · {prefix}",
+        "own": "Florist's own",
+        "remove": "Remove",
+        "removeLabel": "Remove {zone}",
+        "empty": "No delivery zones yet.",
+        "none": "No city or postcode zone of this country is in the database yet."
+      },
+      "daysOff": {
+        "title": "Days off",
+        "add": "Add a day",
+        "date": "Day",
+        "reason": "Reason, if any",
+        "empty": "No days off recorded.",
+        "remove": "Remove",
+        "removeLabel": "Remove {date}"
+      },
+      "products": {
+        "title": "Products and payouts",
+        "product": "Product",
+        "size": "Size",
+        "allSizes": "All sizes",
+        "stems": "{count, plural, one {# stem} other {# stems}}",
+        "canMake": "Can make",
+        "yes": "Yes",
+        "no": "No",
+        "payout": "Payout",
+        "payoutField": "Payout ({currency} minor units)",
+        "hint": "Whole minor units, in the florist's payout currency: {example} is entered as {minor}.",
+        "add": "Add product",
+        "empty": "No products mapped yet.",
+        "readOnly": "Only admin and finance can change products and payouts.",
+        "remove": "Remove",
+        "removeLabel": "Remove {product}"
+      },
+      "state": {
+        "title": "Status",
+        "before": "Before this florist can be active",
+        "appears": "Make active appears when all five are met.",
+        "met": "Met",
+        "missing": "Missing",
+        "condition": {
+          "terms": {
+            "met": "Signed terms recorded",
+            "missing": "Signed terms are not recorded"
+          },
+          "coverage": {
+            "met": "At least one delivery zone",
+            "missing": "At least one delivery zone"
+          },
+          "mapping": {
+            "met": "At least one product with a payout",
+            "missing": "No product with a payout yet"
+          },
+          "contact": {
+            "met": "{channel, select, whatsapp {WhatsApp number for the chosen channel} other {Email for the chosen channel}}",
+            "missing": "{channel, select, whatsapp {WhatsApp number for the chosen channel} other {Email for the chosen channel}}"
+          },
+          "agreement": {
+            "met": "Signed agreement on file",
+            "missing": "No signed agreement on file"
+          }
+        },
+        "move": {
+          "active": "Make active",
+          "paused": "Pause",
+          "offboarded": "Offboard"
+        },
+        "demo": "A demo florist can only be offboarded. Demo florists exist for staging and demo calls; they never receive a real order.",
+        "offboarded": "This florist is offboarded. Its status cannot change again.",
+        "readOnly": "Only admin and ops can change a florist's status.",
+        "agreementLink": "Open contracts"
+      },
+      "result": {
+        "saved": "Saved.",
+        "status": "{status, select, active {The florist is active.} paused {The florist is paused.} offboarded {The florist is offboarded.} other {Status saved.}}",
+        "created": "Florist added in onboarding.",
+        "conflict": "Someone changed this florist after you opened it. Nothing was saved. Reload to see their changes, then make yours again.",
+        "invalid": "Nothing was saved. Check the fields marked below.",
+        "code_taken": "That code is already taken. Nothing was saved.",
+        "duplicate": "That is already on the list. Nothing was saved.",
+        "country_has_zones": "Remove the delivery zones before changing the country. Nothing was saved.",
+        "currency_has_mappings": "Remove the products before changing the payout currency. Nothing was saved.",
+        "currency_mismatch": "Payouts are in the florist's payout currency. Nothing was saved.",
+        "outside_country": "That zone is not in the florist's country. Nothing was saved.",
+        "illegal_edge": "That status change is not allowed from the florist's status. Nothing was saved.",
+        "preflight": "The florist cannot be made active yet. The status card lists what is missing.",
+        "not_found": "That was already removed. Nothing was saved."
+      },
+      "error": {
+        "required": "Fill this in.",
+        "tooLong": "This is too long.",
+        "email": "Enter an email address, for example name@example.com.",
+        "phone": "Enter a number of the florist's country, with its country code.",
+        "phoneForChannel": "WhatsApp needs a phone number.",
+        "currency": "Choose a currency.",
+        "country": "Choose a country.",
+        "capacity": "Enter a whole number from 1 to 500.",
+        "payout": "Enter a whole number above zero, in minor units.",
+        "code": "Use lowercase letters, digits and single hyphens.",
+        "date": "Enter a date.",
+        "dateFuture": "That date is in the future.",
+        "dateFar": "Choose a day within the next two years.",
+        "datePast": "That day has passed.",
+        "version": "Use letters, digits, dots and hyphens, for example v1.",
+        "reason": "Give a reason of at least 3 characters.",
+        "target": "Choose one.",
+        "product": "Choose a product.",
+        "cadence": "Choose weekly or per order.",
+        "prepaidLimit": "Enter a whole number from 0 to 50.",
+        "wiseRecipient": "Enter the id Wise shows: 1 to 20 digits.",
+        "tooShort": "Enter 2 to 120 characters.",
+        "contactDetails": "A name only. Contact details go in the contact fields."
+      },
+      "where": "{city}, {country}",
+      "payoutTerms": {
+        "title": "Payout terms",
+        "permission": "partner.payout · admin and finance",
+        "cadence": "How often we pay",
+        "cadenceHint": "Weekly: one statement after each Sunday. Per order: one statement for each delivered order.",
+        "cadenceOption": {
+          "weekly": "Weekly",
+          "per_order": "Per order"
+        },
+        "prepaid": "Prepaid orders",
+        "prepaidHint": "Used {used} of {limit}. These first orders are paid when the florist accepts them.",
+        "wise": "Wise recipient id",
+        "wiseHint": "Add the florist as a recipient in our Wise account, then copy its id here. We never store bank details.",
+        "save": "Save payout terms",
+        "notSet": "Not set: this florist's statements cannot go into a Wise export yet.",
+        "wiseNone": "Not set",
+        "readOnly": "Only admin and finance can change payout terms."
+      },
+      "tab": {
+        "label": "Florist pages",
+        "profile": "Profile",
+        "payoutTerms": "Payout terms",
+        "money": "Money",
+        "relationship": "Relationship",
+        "contracts": "Contracts",
+        "prices": "Products and prices"
+      },
+      "list": {
+        "followUpsDue": "Follow-ups due",
+        "noneDue": "No follow-ups due. You are up to date.",
+        "dueWhen": "Today or earlier, {zone} time",
+        "lastAccepted": "Last accepted {date}",
+        "followUpCount": "{count, plural, one {# follow-up due} other {# follow-ups due}}",
+        "owed": "owed {amount}",
+        "noMoney": "No money",
+        "agreement": "Agreement",
+        "agreementNone": "No signed agreement on file",
+        "agreementOk": "{template}",
+        "contractsDue": "Contracts due",
+        "contractsDueLine": "{florist}: {kind} v{version}, review {date}",
+        "contractsDueState": {
+          "due": "Due",
+          "passed": "Passed"
+        }
+      },
+      "money": {
+        "loading": "Loading figures…",
+        "nothing": "None",
+        "demo": {
+          "title": "A demo florist takes no money",
+          "body": "Demo orders are never charged and never appear in finance figures."
+        },
+        "sales": {
+          "title": "Sales and margin",
+          "settled": "Sales, settled",
+          "none": "No orders in this range, {from} to {to}. What we owe and what we paid still show, because they do not depend on it.",
+          "rates": "Each order at its own rates: ECB on its paid day, Stripe as settled.",
+          "provisional": "Includes {count, plural, one {# order} other {# orders}} whose figures can still change. Each says why in Finance, orders."
+        },
+        "paid": {
+          "title": "Paid",
+          "caption": "Statements paid in this range",
+          "statement": "Statement",
+          "paidOn": "Paid on",
+          "amount": "Amount",
+          "noneInRange": "No statement was paid in this range.",
+          "inRange": "In this range",
+          "allTime": "All time",
+          "since": "{amount} since {date}"
+        },
+        "owe": {
+          "title": "What we owe",
+          "nothingOwed": "Nothing owed",
+          "statement": "Statement {number}, sent {date}, not paid yet",
+          "undecided": "Amount not decided.",
+          "settle": "Settle or waive in Payouts"
+        },
+        "outcomes": {
+          "title": "Orders and offers",
+          "accepted": "Accepted",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled after acceptance",
+          "declined": "Offers declined",
+          "timedOut": "Offers timed out",
+          "see": "See these orders"
+        }
+      },
+      "relationship": {
+        "loading": "Loading the record…"
+      },
+      "crm": {
+        "hint": "Business facts only. No details about buyers, recipients, health or family. Contact details go in the contact fields.",
+        "cancel": "Cancel",
+        "close": "Close",
+        "when": "{when} ({zone})",
+        "banner": {
+          "today": "Follow-up due today",
+          "overdue": "Follow-up overdue since {date}",
+          "from": "{topic}, from the contact on {date}:"
+        },
+        "note": {
+          "title": "Notes",
+          "add": "Add a note",
+          "field": "Note",
+          "pin": "Pin this note",
+          "limit": "Up to {max, number} characters.",
+          "save": "Save note",
+          "empty": "No notes yet.",
+          "pinned": "Pinned",
+          "edit": "Edit",
+          "editTitle": "Edit the note",
+          "pinAction": "Pin",
+          "unpin": "Unpin",
+          "delete": "Delete",
+          "deleteTitle": "Delete this note?",
+          "deleteBody": "It is removed for good. The audit log keeps only that a note was deleted, not its text.",
+          "deleteConfirm": "Delete note"
+        },
+        "contact": {
+          "title": "Contact log",
+          "add": "Log a contact",
+          "edit": "Edit",
+          "editTitle": "Edit the contact",
+          "empty": "No contacts logged yet.",
+          "when": "When",
+          "whenHint": "{zone} time. Not more than 5 minutes ahead.",
+          "channel": "Channel",
+          "direction": "Direction",
+          "topic": "Topic",
+          "summary": "Summary",
+          "followUp": "Follow up on (optional)",
+          "save": "Save"
+        },
+        "channel": {
+          "phone": "Phone",
+          "email": "Email",
+          "whatsapp": "WhatsApp",
+          "video": "Video",
+          "in_person": "In person",
+          "other": "Other"
+        },
+        "direction": {
+          "inbound": "Inbound",
+          "outbound": "Outbound"
+        },
+        "topic": {
+          "onboarding": "Onboarding",
+          "order_issue": "Order issue",
+          "payout": "Payout",
+          "pricing": "Pricing",
+          "quality": "Quality",
+          "other": "Other"
+        },
+        "followUp": {
+          "none": "No follow-up",
+          "done": "Done, was due {due}",
+          "today": "Due today",
+          "overdue": "Overdue since {date}",
+          "on": "Follow up on {date}",
+          "mark": "Mark follow-up done"
+        },
+        "standing": {
+          "title": "Standing",
+          "status": "Status",
+          "termsLabel": "Terms",
+          "terms": "{version}, signed {date}",
+          "rating": "Rating",
+          "ratingValue": "{rating} out of 5 (90 days)",
+          "ratingShort": "{rating} out of 5",
+          "fewRatings": "Fewer than 3 ratings",
+          "acceptance": "Acceptance",
+          "noOffers": "No offers yet",
+          "lastAccepted": "Last accepted order",
+          "noOrders": "No orders yet",
+          "note": "Status and terms change on the Profile tab."
+        },
+        "contactBlock": {
+          "title": "Contact",
+          "person": "Contact person",
+          "personHint": "A name only. 2 to 120 characters.",
+          "save": "Save",
+          "noPerson": "Not recorded",
+          "noPhone": "None",
+          "language": "Language",
+          "noLanguage": "Not set yet",
+          "note": "Email, phone and channel change on the Profile tab."
+        },
+        "error": {
+          "required": "Fill this in.",
+          "tooShort": "Enter 2 to 120 characters.",
+          "tooLong": "This is too long.",
+          "contactDetails": "This looks like a phone number or an email address. Put contact details in the contact fields, not in notes.",
+          "contactNameDetails": "A name only. The email goes in Contact email.",
+          "choice": "Choose one from the list.",
+          "date": "Enter a date.",
+          "future": "That is more than 5 minutes ahead of now.",
+          "target": "Reload the page and try again."
+        },
+        "result": {
+          "saved": {
+            "note": "Note saved.",
+            "noteEdit": "Note saved.",
+            "noteDelete": "Note deleted.",
+            "contact": "Contact logged.",
+            "contactEdit": "Contact saved.",
+            "followUp": "Follow-up marked done.",
+            "contactName": "Contact person saved."
+          },
+          "invalid": "Nothing was saved. Check the fields marked below.",
+          "conflict": "Someone changed this after you opened it. Nothing was saved. Reload to see their change, then make yours again.",
+          "not_found": "That was already removed. Nothing was saved.",
+          "no_follow_up": "That entry has no follow-up date. Nothing was saved."
+        }
+      },
+      "contracts": {
+        "lead": "The signed PDFs we hold for this florist. Upload a new version to replace one; earlier versions are kept.",
+        "upload": "Upload a document",
+        "uploadSubmit": "Upload",
+        "section": {
+          "agreement": "Florist agreement",
+          "dpa_addendum": "Data-processing addendum",
+          "annex": "Annexes"
+        },
+        "kind": {
+          "agreement": "Florist agreement",
+          "dpa_addendum": "Data-processing addendum",
+          "annex": "Annex"
+        },
+        "version": "{kind} v{version}",
+        "current": "Current",
+        "superseded": "Superseded",
+        "containsDpa": "Contains the data-processing clauses",
+        "coveredBy": "Covered by agreement v{version}",
+        "none": "Nothing on file yet.",
+        "review": "Review",
+        "reviewLine": "{date}, reminder {days, plural, one {# day} other {# days}} before",
+        "uploaded": "Uploaded",
+        "uploadedLine": "{when} ({zone}) by {by}",
+        "file": "File",
+        "fileLine": "{size} · {pages, plural, one {# page} other {# pages}}",
+        "size": "{mb} MB",
+        "when": "{when} ({zone})",
+        "download": "Download",
+        "downloadLabel": "Download {kind} v{version}",
+        "edit": "Edit details",
+        "editTitle": "Edit details of {kind} v{version}",
+        "editNote": "The file, its kind, version and upload are fixed. Changing the review date sets a new reminder.",
+        "save": "Save",
+        "field": {
+          "file": "Signed PDF",
+          "fileHint": "PDF only, up to 10 MB. Stored exactly as uploaded.",
+          "kind": "Kind",
+          "template": "Template version",
+          "language": "Language",
+          "signedOn": "Signed on",
+          "effectiveOn": "Effective from",
+          "reviewOn": "Review on (optional)",
+          "notice": "Reminder, days before",
+          "includesDpa": "This agreement contains the data-processing clauses",
+          "note": "Note",
+          "noteHint": "Optional, up to {max} characters. Business facts only; no contact details."
+        },
+        "withdraw": {
+          "open": "Withdraw",
+          "title": "Withdraw {kind} v{version}?",
+          "previous": "Use this only for a wrong upload. The file is deleted and agreement v{version} becomes current again, with its date and version copied back to the profile.",
+          "only": "Use this only for a wrong upload. The file is deleted and this florist has no agreement on file; an active florist is paused until a new one is uploaded.",
+          "other": "Use this only for a wrong upload. The file is deleted and the previous version, if any, becomes current again.",
+          "reason": "Reason",
+          "reasonHint": "At least 10 characters. Kept in the audit log.",
+          "confirm": "Withdraw",
+          "until": "Possible until {when}",
+          "closed": "Withdraw closed on {when}. To correct it, upload a new version; both are kept."
+        },
+        "flag": {
+          "no_agreement": "No signed agreement on file",
+          "no_dpa": "No data-processing addendum on file",
+          "terms_mismatch": "Profile terms differ from the agreement on file",
+          "review_due": "Review due",
+          "review_passed": "Review date passed",
+          "cannotGoLive": "Cannot go live until one is uploaded."
+        },
+        "flagHint": {
+          "no_agreement": "Upload the signed florist agreement below.",
+          "no_dpa": "Upload the data-processing addendum, or mark the agreement as containing its clauses.",
+          "terms_mismatch": "Upload a new version or correct the profile.",
+          "review_due": "The notice window before a review date has opened.",
+          "review_passed": "A review date has passed and that version is still current."
+        },
+        "onFile": {
+          "title": "On file",
+          "signed": "v{version}, signed {date}",
+          "terms": "Profile terms",
+          "review": "Next review",
+          "noReview": "No review date set",
+          "private": "Private: admins only. Each download is logged and opens as an attachment, never in the browser."
+        },
+        "rule": {
+          "too_large": "This file is larger than 10 MB. Scan it at a lower resolution, then upload it again.",
+          "not_pdf": "This file is not a PDF. Upload the signed contract as a PDF.",
+          "unreadable": "This PDF cannot be read. Save it again as a PDF, then upload it again.",
+          "no_pages": "This PDF has no pages.",
+          "encrypted": "This PDF needs a password to open. Upload a copy without a password.",
+          "active_content": "This PDF contains scripts, attached files or forms. Print it to a new PDF and upload that."
+        },
+        "result": {
+          "uploaded": "Document uploaded.",
+          "saved": "Details saved.",
+          "withdrawn": "Document withdrawn.",
+          "invalid": "Check the fields marked below. Nothing was saved.",
+          "rule": "This file was refused. Nothing was saved.",
+          "conflict": "This document changed while you had it open. Nothing was saved. Reload to see it.",
+          "version_conflict": "Someone uploaded a newer version while you had this open. Nothing was saved. Reload to see it, then upload again if yours is still needed.",
+          "window_closed": "The 7 days to withdraw this upload have passed. Upload a new version instead; both are kept.",
+          "not_found": "This document is no longer on file."
+        },
+        "error": {
+          "required": "Fill this in.",
+          "choice": "Choose one of the options.",
+          "template": "Use letters, digits, dots and dashes, up to 40 characters.",
+          "language": "Choose a language.",
+          "date": "Enter a date.",
+          "dateFuture": "This date cannot be in the future.",
+          "reviewOrder": "The review date must come after the effective date.",
+          "notice": "Enter a whole number of days from 0 to 365.",
+          "tooLong": "This is too long.",
+          "contactDetails": "Leave out email addresses and phone numbers.",
+          "reasonLength": "Write at least 10 characters.",
+          "target": "This document is no longer on file."
+        },
+        "loading": "Loading documents…"
+      },
+      "prices": {
+        "title": "Bouquets and margin",
+        "caption": "Bouquets this florist makes, with the retail price and our margin",
+        "readOnly": "Read only. Florist prices and retail prices change in the catalogue.",
+        "matrix": "Open the Supply page",
+        "column": {
+          "product": "Product",
+          "size": "Size",
+          "canFulfil": "Can make",
+          "floristPrice": "Florist price",
+          "country": "Country",
+          "saleable": "On sale",
+          "retail": "Retail",
+          "vat": "VAT",
+          "net": "Net",
+          "margin": "Margin",
+          "share": "Florist share of net",
+          "flags": "Flags"
+        },
+        "origin": {
+          "own": "Own bouquet",
+          "also": "Also makes"
+        },
+        "noPrice": "No open retail price here, so no margin yet.",
+        "cannotMake": "Not made by this florist, so no margin is shown.",
+        "nowhere": "No open price and no coverage in any country.",
+        "addons": "Add-ons: no agreed price on file",
+        "empty": {
+          "title": "No bouquets mapped yet",
+          "body": "Add what this florist makes on the Profile tab, under Products and payouts."
+        },
+        "history": {
+          "title": "Price history",
+          "caption": "Florist price changes from the audit log, newest first",
+          "none": "No price changes yet.",
+          "at": "Changed",
+          "before": "Before",
+          "after": "After"
+        },
+        "loading": "Loading prices…"
+      }
+    },
+    "applications": {
+      "title": "Applications",
+      "lead": "From the apply form on the for-florists page. Kept 12 months after the last change unless converted.",
+      "tabs": {
+        "label": "Status",
+        "all": "All"
+      },
+      "status": {
+        "new": "New",
+        "contacted": "Contacted",
+        "converted": "Converted",
+        "rejected": "Rejected"
+      },
+      "column": {
+        "shop": "Shop",
+        "contact": "Contact",
+        "where": "Where",
+        "perDay": "A day",
+        "weekends": "Weekends",
+        "received": "Received ({zone})",
+        "status": "Status"
+      },
+      "where": "{city}, {country}",
+      "weekend": {
+        "yes": "Yes",
+        "sometimes": "Sometimes",
+        "no": "No"
+      },
+      "notGiven": "Not given",
+      "empty": {
+        "title": "{status, select, new {No new applications} contacted {No contacted applications} converted {No converted applications} rejected {No rejected applications} other {No applications yet}}",
+        "body": "Applications arrive from the apply form on the for-florists page."
+      },
+      "back": "Applications",
+      "received": "Received {when} ({zone})",
+      "notice": "Notice version {version}",
+      "field": {
+        "shop": "Shop",
+        "contact": "Contact",
+        "email": "Email",
+        "phone": "Phone or WhatsApp",
+        "country": "Country",
+        "town": "Town",
+        "area": "Where they deliver",
+        "perDay": "Orders a day",
+        "weekends": "Weekends",
+        "registration": "Registration",
+        "web": "Instagram or website",
+        "contactBy": "Contact by",
+        "language": "Language"
+      },
+      "contactBy": {
+        "email": "Email",
+        "whatsapp": "WhatsApp",
+        "phone": "Phone"
+      },
+      "viewLogged": "Opening this application is recorded in the audit log.",
+      "next": {
+        "title": "Next step",
+        "contactHint": "Call or message them first, then mark it.",
+        "markContacted": "Mark as contacted",
+        "convert": "Convert to a florist",
+        "convertHint": "Creates an onboarding florist from these details and links it.",
+        "reject": "Reject",
+        "rejectTitle": "Reject this application",
+        "reason": "Reason, kept with the application",
+        "rejectSubmit": "Reject application",
+        "cancel": "Cancel",
+        "rejectNote": "The applicant is not emailed by the system; reply to them yourself."
+      },
+      "state": {
+        "title": "Status",
+        "converted": "Converted. {shop} is now an onboarding florist.",
+        "openFlorist": "Open the florist",
+        "rejected": "Rejected.",
+        "reason": "Reason: {reason}"
+      },
+      "result": {
+        "contacted": "Marked as contacted.",
+        "converted": "Converted into an onboarding florist.",
+        "rejected": "Application rejected.",
+        "conflict": "Someone changed this application after you opened it. Nothing was saved. Reload, then try again.",
+        "illegal_edge": "That step is not allowed from the application's status. Nothing was saved.",
+        "invalid": "Give a reason of at least 3 characters. Nothing was saved.",
+        "not_found": "That application no longer exists."
+      }
+    },
+    "orderActions": {
+      "title": "Actions",
+      "demo": "Demo order: no actions",
+      "grace": "Cancelled automatically at {time} ({city}) unless rerouted",
+      "graceDestination": "{time} in {city} ({zone}), the delivery’s own time",
+      "close": "Close",
+      "reroute": {
+        "open": "Reroute",
+        "title": "Reroute {reference}",
+        "intro": "Phone the florist first. They get the offer by email in their language, with the usual time to answer. The buyer is told nothing.",
+        "rank": "#",
+        "florist": "Florist",
+        "town": "Town",
+        "payout": "Payout",
+        "earlier": "Earlier on this order",
+        "declined": "declined earlier",
+        "timed_out": "did not answer earlier",
+        "none": "None",
+        "offer": "Offer this order",
+        "offerTo": "Offer this order to {florist}",
+        "offering": "Offering…",
+        "empty": "No florist is eligible: check coverage, capacity and blackouts in <link>Florists</link>.",
+        "footnote": "Only florists who cover this address, make this bouquet and are open with room on {date}, and who can sign in, are listed. Ranked as automatic routing ranks them.",
+        "done": "Offered to {florist}."
+      },
+      "cancel": {
+        "open": "Cancel the order",
+        "title": "Cancel {reference}?",
+        "why": "Why",
+        "reason": {
+          "buyer_cancel": "The buyer asked",
+          "no_partner": "No florist can make it",
+          "other": "Other"
+        },
+        "accepted": "{florist} accepted this order. From now on only the buyer’s own request can cancel it.",
+        "note": "Note",
+        "noteOptional": "(optional)",
+        "noteHint": "Internal note. Do not type names, addresses or phone numbers.",
+        "noteCount": "{count} / {max}",
+        "noteRequired": "Add a note when the reason is Other.",
+        "whatHappens": "What happens",
+        "refund": "The buyer is refunded {amount} in full, to the card or wallet they paid with.",
+        "florist": "{florist} is told to stop (the offer-withdrawn email).",
+        "payout": "A payout adjustment is recorded for {florist}.",
+        "buyerEmail": "The buyer receives the cancellation email:",
+        "youCancelled": "You cancelled this order. We have refunded {amount}.",
+        "couldNotDeliver": "We could not deliver this order. We have refunded {amount}.",
+        "keep": "Keep the order",
+        "confirm": "Cancel the order",
+        "cancelling": "Cancelling…",
+        "done": "Order cancelled. A refund of {amount} is on its way."
+      },
+      "refund": {
+        "openFull": "Refund in full · {amount}",
+        "openRetry": "Retry in full · {amount}",
+        "openPartial": "Refund in part",
+        "titleFull": "Refund in full",
+        "titleRetry": "Retry in full",
+        "titlePartial": "Refund in part",
+        "failedAutomatic": "The automatic refund of {amount} failed. Retry it with the cancellation’s reason, {reason}.",
+        "now": "Refund now",
+        "amount": "Amount",
+        "amountName": "Amount, {currency}",
+        "amountPlaceholder": "0.00",
+        "amountHint": "Less than {amount}, what is left to refund. A dot or a comma before the cents.",
+        "invalid": "Enter an amount like 12.50 or 12,50.",
+        "exceeds": "That is more than the {amount} left to refund.",
+        "whole": "That is everything left to refund. Use Refund in full.",
+        "suggested": "Suggested",
+        "suggestedAddon": "Add-on missing · {item}",
+        "suggestedHint": "Fills the amount and the reason. Nothing is sent until you press Refund.",
+        "reason": "Reason",
+        "fixedReason": "Reason: {reason}. Set by the order, not chosen here.",
+        "reasonRequired": "Choose a reason.",
+        "goesBack": "Refunds go to the card or wallet the buyer paid with.",
+        "buyerGets": "The buyer receives the refund email and a credit note.",
+        "keep": "Keep",
+        "submit": "Refund {amount}",
+        "submitBare": "Refund",
+        "refunding": "Refunding…",
+        "done": "Refund of {amount} requested."
+      },
+      "refused": {
+        "ORDER_CHANGED": "This order changed after you opened it. Nothing was done. Reload to see it as it is now.",
+        "DEMO_ORDER": "Demo order: no actions. Nothing was done.",
+        "FORBIDDEN": "Your role cannot do this. Nothing was done.",
+        "INPUT_INVALID": "The form was incomplete. Nothing was done.",
+        "PARTNER_NOT_ELIGIBLE": "That florist can no longer take this order. Nothing was sent. Choose another florist.",
+        "ROUTING_DEADLINE_PASSED": "It is too late for this order to arrive on its date. Nothing was sent. Cancel it instead.",
+        "REROUTE_ILLEGAL": "This order is no longer waiting for a florist. Nothing was done.",
+        "CANCEL_ILLEGAL": "This order is being made now, so it can no longer be cancelled. Nothing was done. Refund instead.",
+        "CANCEL_REASON_NOT_ALLOWED": "Once a florist has accepted, only “The buyer asked” can cancel. Nothing was done.",
+        "other": "Nothing was done. Reload and try again.",
+        "RESEND_NOT_ALLOWED": "This email cannot be resent now. Nothing was sent.",
+        "RESEND_RATE_LIMITED": "Already resent 3 times in 24 hours. Nothing was sent.",
+        "NOT_REFUNDABLE": "This order cannot be refunded now. Nothing was done.",
+        "CURRENCY_MISMATCH": "The amount is not in the currency the buyer paid in. Nothing was done.",
+        "PROVIDER_NOT_CONFIGURED": "Refunds from this page start once the card provider is connected. Nothing was done.",
+        "REFUND_ORDER_CHANGED": "Another refund was made meanwhile. Only {amount} is left now. Nothing was done."
+      },
+      "notAvailable": "Not available",
+      "control": {
+        "reroute": "Reroute",
+        "cancel": "Cancel the order",
+        "refundFull": "Refund in full",
+        "refundPartial": "Refund in part",
+        "retryFull": "Retry in full"
+      },
+      "unavailable": {
+        "reroute": {
+          "status": "Only when no florist has taken the order.",
+          "permission": "Needs the admin or ops role."
+        },
+        "cancel": {
+          "notPaid": "Only once the payment is secured.",
+          "made": "The bouquet is being made or delivered. Refund instead.",
+          "ended": "The order has ended.",
+          "permission": "Needs the admin role."
+        },
+        "refund": {
+          "notPaid": "Only once the payment is secured.",
+          "cancelInstead": "Cancel instead: a cancel refunds in full.",
+          "refundedFull": "Refunded in full already.",
+          "closed": "The order is closed.",
+          "chargeback": "A chargeback decides the money now.",
+          "cancelledFullOnly": "A cancelled order is retried in full only.",
+          "anomalyFullOnly": "Only a full refund, reason Other, for a payment taken on an abandoned order.",
+          "inFlight": "A refund is on its way. Wait until it settles.",
+          "noCapture": "No payment was taken, so there is nothing to refund.",
+          "nothingLeft": "Nothing is left to refund.",
+          "belowTwo": "Too little is left for a part refund. Refund in full instead.",
+          "permission": "Needs the admin role.",
+          "provider": "Refunds from this page start once the card provider is connected."
+        }
+      },
+      "emails": {
+        "title": "Emails",
+        "note": "No email address is shown. A resend goes to the address on the order.",
+        "email": "Email",
+        "to": "To",
+        "status": "Status",
+        "when": "When",
+        "empty": "No emails yet.",
+        "resend": "Resend",
+        "resending": "Resending…",
+        "resendThis": "Resend {email} to {to}",
+        "resent": "{email}, resent",
+        "audience": {
+          "buyer": "Buyer",
+          "ops": "Founder",
+          "florist": "Florist"
+        },
+        "template": {
+          "order-received": "Order received",
+          "being-made": "Being made",
+          "out-for-delivery": "On its way",
+          "delivered-photo": "Delivered, with the photo",
+          "cancelled": "Cancelled",
+          "refund": "Refund",
+          "credit-note": "Credit note",
+          "offer": "Offer",
+          "offer-reminder": "Reminder",
+          "order-confirmed": "Order confirmed",
+          "offer-withdrawn": "Offer withdrawn",
+          "photo-reminder": "Photo reminder",
+          "alert-no-partner": "No florist",
+          "whatsapp-copy": "WhatsApp copy",
+          "payout-prepaid-ready": "Prepaid payout ready",
+          "payouts-ready": "Payouts ready",
+          "payout-line-missing": "Payout line missing",
+          "florist-payout-statement": "Payout statement"
+        },
+        "deliveryStatus": {
+          "queued": "Queued",
+          "sent": "Sent",
+          "delivered": "Delivered",
+          "delivery_delayed": "Delayed",
+          "bounced": "Bounced",
+          "complained": "Marked as spam",
+          "failed": "Failed",
+          "held": "Held"
+        },
+        "cause": {
+          "demo": "Demo order: no actions",
+          "reminder": "Reminders are not resent.",
+          "own_alert": "Your own alerts are not resent.",
+          "test_order": "Test order: buyer emails are not sent.",
+          "queued": "Not sent yet.",
+          "held": "Held: email sending is off.",
+          "context_missing": "This email cannot be resent.",
+          "not_being_made": "Only while the order is being made.",
+          "not_on_its_way": "Only while the order is on its way.",
+          "not_cancelled": "Only while the order is cancelled.",
+          "answered": "Answered: not resent.",
+          "timed_out": "Timed out: not resent.",
+          "withdrawn": "Withdrawn: not resent.",
+          "not_accepted": "Only once the florist has accepted.",
+          "delivered": "Delivered: not resent.",
+          "not_withdrawn": "Only once the offer is withdrawn.",
+          "date_passed": "The delivery date has passed.",
+          "recipient_gone": "This person no longer works at the florist.",
+          "rate_limited": "Resent 3 times in 24 hours.",
+          "permission": "Needs the admin or ops role."
+        },
+        "done": "Resent: {email}, to {to}.",
+        "doneShort": "Resent."
+      },
+      "refunds": {
+        "status": "Status",
+        "amount": "Amount",
+        "reasonColumn": "Reason",
+        "reason": {
+          "buyer_cancel": "The buyer asked",
+          "no_partner": "No florist could make it",
+          "authorisation_lapsing": "Payment authorisation lapsing",
+          "redelivery_failed": "Redelivery failed",
+          "addon_missing": "Add-on missing",
+          "late_delivery": "Late delivery",
+          "substitution_complaint": "Substitution complaint",
+          "quality": "Quality",
+          "goodwill": "Goodwill",
+          "duplicate": "Duplicate charge",
+          "other": "Other"
+        },
+        "askedBy": "Asked by",
+        "requested": "Requested",
+        "settled": "Settled",
+        "none": "No refunds.",
+        "charged": "Charged",
+        "onItsWay": "Refunded or on its way",
+        "left": "Left to refund",
+        "state": {
+          "requested": "Requested",
+          "pending": "Pending",
+          "succeeded": "Succeeded",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        },
+        "settledLine": {
+          "requested": "Not yet",
+          "pending": "Waiting for the card provider",
+          "failed": "Not refunded. Nothing left the account.",
+          "cancelled": "Not refunded."
+        },
+        "automatic": "Automatic",
+        "unknownAdmin": "An admin"
+      },
+      "history": {
+        "title": "Action history",
+        "empty": "No actions on this order yet.",
+        "who": "Who",
+        "what": "What",
+        "when": "When",
+        "reason": "Reason",
+        "amount": "Amount",
+        "none": "None",
+        "kind": {
+          "reroute": "Reroute",
+          "cancel": "Cancel",
+          "refund_full": "Refund in full",
+          "refund_partial": "Refund in part",
+          "resend": "Resend"
+        },
+        "resendWhat": "{email}, {to}"
+      },
+      "bar": {
+        "count": "{count, plural, one {# action} other {# actions}}"
+      }
+    },
+    "payouts": {
+      "title": "Payouts",
+      "lead": "What each florist is owed, in their currency. Weekly payouts close after Sunday in the florist's time zone; you send the statement, then pay through Wise.",
+      "jumpLabel": "Groups",
+      "group": {
+        "open": "Open",
+        "ready": "Ready to send",
+        "sent": "Sent, waiting for an export",
+        "exported": "Exported, waiting for payment",
+        "paid": "Paid in the last 8 weeks",
+        "adjustments": "Open adjustments",
+        "waivers": "Delivered without a photo"
+      },
+      "jump": {
+        "open": "Open",
+        "ready": "Ready to send",
+        "sent": "Sent",
+        "exported": "Exported",
+        "paid": "Paid",
+        "adjustments": "Open adjustments",
+        "waivers": "Delivered without a photo"
+      },
+      "empty": {
+        "open": "No payout is open. A weekly payout opens with a florist's first delivery photo of the week.",
+        "ready": "Nothing to send. Weekly payouts close after Sunday in each florist's time zone.",
+        "sent": "No statement is waiting for a Wise export.",
+        "exported": "No export is waiting for payment.",
+        "paid": "Nothing paid in the last 8 weeks.",
+        "adjustments": "No open adjustments.",
+        "waivers": "Every delivered order has its photo.",
+        "allTitle": "No payouts yet",
+        "allBody": "The first payout appears when a florist accepts one of their prepaid orders, or adds the delivery photo for a live order."
+      },
+      "column": {
+        "florist": "Florist",
+        "kind": "Kind",
+        "period": "Period",
+        "lines": "Lines",
+        "total": "Total",
+        "closes": "Closes",
+        "action": "Action",
+        "statement": "Statement",
+        "sent": "Sent",
+        "wise": "Wise recipient",
+        "export": "Export",
+        "paid": "Paid",
+        "select": "Select"
+      },
+      "kind": {
+        "weekly": "Weekly",
+        "prepaid": "Prepaid",
+        "per_order": "Per order"
+      },
+      "closes": "After {date}",
+      "period": "{start} to {end}",
+      "rowLine": "{kind} · {period} ({zone}) · {count, plural, one {# line} other {# lines}}",
+      "rowLineCloses": "{kind} · {period} ({zone}) · {count, plural, one {# line} other {# lines}} · closes after {date}",
+      "sentOn": "Sent {date}",
+      "sentOnMissing": "Sent {date} · no Wise recipient id: add it on the <link>florist page</link>",
+      "paidOn": "Paid {date}",
+      "wiseSet": "Set",
+      "wiseMissing": "No Wise recipient id. Add it under Payout terms on the <link>florist page</link>.",
+      "exportOf": "Export of {date}",
+      "selectOne": "Select {number}",
+      "selection": {
+        "summary": "{count, plural, =0 {None selected} other {# selected}}",
+        "separator": " · ",
+        "create": "Create Wise export",
+        "none": "No statement can go into an export yet."
+      },
+      "review": {
+        "chip": "{count, plural, one {# line to review} other {# lines to review}}",
+        "hint": "Resolve it on the payout page, then send."
+      },
+      "held": {
+        "chip": "Open adjustment",
+        "hint": "{reference}, created {date}, must be settled or waived first."
+      },
+      "nothing": {
+        "chip": "Nothing to send",
+        "hint": "The total is not above zero; a weekly payout rolls over to next Sunday."
+      },
+      "send": "Send statement",
+      "sending": "Sending…",
+      "adjustment": {
+        "holds": "Holds a statement",
+        "line": "Cancelled by the buyer after acceptance · {when} ({zone})",
+        "note": "A weekly statement waits while its florist has an open adjustment created on or before the period's last day. Prepaid statements never wait.",
+        "settle": "Settle",
+        "waive": "Waive"
+      },
+      "settle": {
+        "title": "Settle the adjustment for {reference}",
+        "intro": "The buyer cancelled after {florist} accepted. Enter what the florist is paid for this order. It goes into their open weekly payout as an adjustment line.",
+        "amount": "Amount in minor units ({currency})",
+        "amountHint": "Whole minor units, never zero: {example} is {formatted}.",
+        "note": "Note",
+        "noteHint": "The florist sees this note on their statement. 3 to 500 characters.",
+        "submit": "Settle",
+        "pending": "Settling…"
+      },
+      "waive": {
+        "title": "Waive the adjustment for {reference}",
+        "intro": "Nothing is paid or recovered for this order. The reason goes to the audit log, not to the florist.",
+        "reason": "Reason",
+        "reasonHint": "10 to 500 characters.",
+        "submit": "Waive",
+        "pending": "Waiving…"
+      },
+      "waiver": {
+        "line": "Delivered {when} ({zone}) · no photo for {hours, plural, one {# hour} other {# hours}}",
+        "open": "Accrue without photo",
+        "title": "Accrue {reference} without a photo",
+        "intro": "Use this only when the delivery is confirmed another way. The order's payout line is written now; the reason goes to the audit log.",
+        "reason": "Reason",
+        "reasonHint": "10 to 500 characters.",
+        "submit": "Accrue without photo",
+        "pending": "Writing…",
+        "note": "Listed 2 hours after delivery. Accrue without a photo only when the delivery is confirmed another way; your reason goes to the audit log."
+      },
+      "cancel": "Cancel",
+      "fieldError": {
+        "amountMinor": "Enter a whole number of minor units that is not zero.",
+        "goodwill": "A goodwill line is above zero.",
+        "note": "Write a note of 3 to 500 characters. The florist sees it on the statement.",
+        "reason": "Write at least 10 characters.",
+        "kind": "Choose adjustment or goodwill.",
+        "orderId": "Choose an order of this payout, or none."
+      },
+      "detail": {
+        "back": "Payouts",
+        "title": "{kind, select, weekly {Weekly payout, {period}} prepaid {Prepaid payout, {period}} other {Per-order payout, {period}}}",
+        "prepaidLine": "Prepaid order {rank} of {limit} · closed when the florist accepted",
+        "perOrderLine": "Paid per order · closed at the delivery photo",
+        "lines": "Lines",
+        "column": {
+          "order": "Order",
+          "date": "Delivery date",
+          "bouquet": "Bouquet",
+          "line": "Line",
+          "amount": "Amount"
+        },
+        "lineKind": {
+          "order": "Order",
+          "adjustment": "Adjustment",
+          "goodwill": "Goodwill"
+        },
+        "item": "{name} · {stems, plural, one {# stem} other {# stems}}",
+        "itemNoStems": "{name}",
+        "quantity": "{item} × {quantity}",
+        "reviewChip": "Review: add-on not priced",
+        "markReviewed": "Mark reviewed",
+        "markReviewedLabel": "Mark the line of {reference} reviewed",
+        "remove": "Remove",
+        "removeLabel": "Remove the {kind} line of {amount}",
+        "total": "Total",
+        "totalNote": "{count, plural, one {# line} other {# lines}} · kept equal to the sum of the lines by the database",
+        "linesNote": "Order lines carry the amount fixed when the florist accepted; a later price change never moves them. Product names are shown in English here and in the florist's language on the statement.",
+        "noLines": "No lines yet.",
+        "status": "Status",
+        "chip": {
+          "open": "Open · collecting lines",
+          "closed": "Draft · closed",
+          "sent": "Statement sent",
+          "exported": "Exported",
+          "paid": "Paid {date}"
+        },
+        "closedAt": "Closed {when} ({zone}). Lines can still change until you send.",
+        "totalLabel": "Total",
+        "totalSoFar": "Total so far",
+        "sendUnavailable": "Send statement is not available",
+        "refusal": {
+          "PAYOUT_NOT_CLOSED": "This payout is still open. It closes after {date} in {zone}.",
+          "PAYOUT_TOTAL_NOT_POSITIVE": "The total is {amount}, so there is nothing to send. A weekly payout rolls over to next Sunday until it is above zero.",
+          "PAYOUT_REVIEW_OPEN": "{count, plural, one {# line needs} other {# lines need}} your review before this statement can go.",
+          "PAYOUT_ADJUSTMENT_OPEN": "An open adjustment for this florist ({reference}, created {date}) must be settled or waived first.",
+          "PAYOUT_STATUS_ILLEGAL": "This statement was already sent."
+        },
+        "numberNote": "The statement number is given when you send.",
+        "sendNote": "Sends it to the florist's contact email, in their language, with the PDF attached. Lines are frozen from then on.",
+        "number": "Number",
+        "sent": "Sent",
+        "sentWhen": "{when} ({zone}) by {name}",
+        "sentWhenAnon": "{when} ({zone})",
+        "email": "Email",
+        "emailStatus": "{status, select, sent {Sent to the florist} delivered {Delivered to the florist} bounced {Bounced} failed {Not sent} queued {Waiting to send} other {Waiting to send}}",
+        "openPdf": "Open the PDF",
+        "pdfNote": "Opens a private link that works for 5 minutes.",
+        "pdfPending": "The PDF is made with the email. Reload this page in a minute.",
+        "awaitingExport": "Waiting for a Wise export. Select it under “Sent” on Payouts.",
+        "inExport": "In the <link>Wise export of {date}</link>. Mark it paid once Wise has sent it.",
+        "markPaid": "Mark paid",
+        "paidNote": "Paid through its Wise export, marked by {name}. Kept for 10 years.",
+        "paidNoteAnon": "Paid through its Wise export. Kept for 10 years.",
+        "addLine": {
+          "open": "Add a line",
+          "title": "Add a line",
+          "kind": "Kind",
+          "adjustment": "Adjustment",
+          "adjustmentHint": "positive or negative",
+          "goodwill": "Goodwill",
+          "goodwillHint": "above zero",
+          "amount": "Amount in minor units ({currency})",
+          "amountHint": "Whole minor units: {example} is {formatted}; a minus sign takes money back.",
+          "order": "Order (optional)",
+          "orderNone": "No order",
+          "note": "Note",
+          "noteHint": "The florist sees this note on the statement. 3 to 500 characters.",
+          "submit": "Add line",
+          "pending": "Adding…"
+        }
+      },
+      "export": {
+        "back": "Payouts",
+        "title": "Wise export, {date}",
+        "created": "Created {when} ({zone}) by {name}",
+        "createdAnon": "Created {when} ({zone})",
+        "count": "{count, plural, one {# payout} other {# payouts}}",
+        "source": "Paid from our {currency} balance",
+        "download": "Download CSV",
+        "markAll": "Mark all paid",
+        "cancel": "Cancel export",
+        "steps": {
+          "label": "How to pay this export",
+          "download": "Download the CSV",
+          "downloadNote": "The same file every time you download it.",
+          "upload": "Upload it to Wise",
+          "uploadNote": "As a batch payment to saved recipients.",
+          "mark": "Mark paid",
+          "markNote": "Once Wise shows the transfers as sent."
+        },
+        "rows": "In this export",
+        "column": {
+          "statement": "Statement",
+          "florist": "Florist",
+          "wise": "Wise recipient",
+          "currency": "Currency",
+          "amount": "Amount",
+          "status": "Status",
+          "action": "Action"
+        },
+        "chip": {
+          "exported": "Exported",
+          "paid": "Paid {date}"
+        },
+        "markOne": "Mark paid",
+        "markOneLabel": "Mark {number} paid",
+        "totalIn": "Total in {currency}",
+        "totalNote": "one row per currency",
+        "note": "Each florist receives exactly the amount shown, in their currency; Wise's fee is paid from our {currency} balance. The payment reference is the statement number.",
+        "partlyPaid": "{count, plural, one {# payout is} other {# payouts are}} paid. This export can no longer be cancelled.",
+        "cancelled": "Cancelled {when} ({zone}). {count, plural, one {Its payout is} other {Its # payouts are}} back under “Sent” and can go into a new export. Do not upload this file to Wise.",
+        "cancelledBy": "Cancelled {when} ({zone}) by {name}. {count, plural, one {Its payout is} other {Its # payouts are}} back under “Sent” and can go into a new export. Do not upload this file to Wise.",
+        "markAllTitle": "Mark all {count, plural, one {# payout} other {# payouts}} paid?",
+        "markAllIntro": "Do this only after Wise shows the transfers as sent. Paid payouts cannot be changed back.",
+        "notYet": "Not yet",
+        "markAllSubmit": "Mark {count} paid",
+        "cancelTitle": "Cancel this export?",
+        "cancelIntro": "Its payouts return to “Sent” so you can export them again. If you already uploaded the file to Wise, cancel the batch there first.",
+        "keep": "Keep it",
+        "cancelSubmit": "Cancel export",
+        "empty": "This export holds no payouts.",
+        "allPaid": "Every payout in this export is paid."
+      },
+      "done": {
+        "sent": "Statement {number} sent to {florist}.",
+        "created": "Wise export created with {count, plural, one {# payout} other {# payouts}}.",
+        "settled": "Adjustment settled. The line is in the florist's open weekly payout.",
+        "waived": "Adjustment waived.",
+        "accrued": "Payout line written.",
+        "lineAdded": "Line added.",
+        "lineRemoved": "Line removed.",
+        "reviewed": "Line marked reviewed.",
+        "paid": "Marked paid.",
+        "exportPaid": "{count, plural, one {# payout} other {# payouts}} marked paid.",
+        "cancelled": "Export cancelled. Its payouts are back under “Sent”."
+      },
+      "refused": {
+        "PAYOUT_AMOUNT_UNKNOWN": "Nothing was written: an order line has no fixed payout amount.",
+        "PAYOUT_CURRENCY_MISMATCH": "Nothing was written: the amounts are in different currencies.",
+        "PAYOUT_ASSIGNMENT_NOT_ACCEPTED": "Nothing was written: no florist has a standing acceptance of this order.",
+        "PAYOUT_WAIVER_ILLEGAL": "Nothing was written: only a live order in delivered can be accrued without a photo.",
+        "PAYOUT_NOT_FOUND": "Nothing changed: it no longer exists. Reload the page.",
+        "PAYOUT_NOT_DRAFT": "Nothing changed: the statement was sent, so its lines are frozen.",
+        "PAYOUT_LINE_NOT_REMOVABLE": "Nothing changed: an order line, or the line of a settled adjustment, cannot be removed.",
+        "PAYOUT_REVIEW_NONE": "Nothing changed: that line has no review flag.",
+        "PAYOUT_ADJUSTMENT_RESOLVED": "Nothing changed: this adjustment was already settled or waived.",
+        "PAYOUT_STATUS_ILLEGAL": "Nothing changed: the payout is not in a state that allows this.",
+        "PAYOUT_NOT_CLOSED": "Nothing was sent: the payout is still open.",
+        "PAYOUT_TOTAL_NOT_POSITIVE": "Nothing was sent: the total is not above zero.",
+        "PAYOUT_REVIEW_OPEN": "Nothing was sent: a line still needs your review.",
+        "PAYOUT_ADJUSTMENT_OPEN": "Nothing was sent: the florist has an open adjustment in this period.",
+        "PAYOUT_STATEMENT_NUMBER_EXHAUSTED": "Nothing was sent: the statement numbers are used up. Tell the developer.",
+        "PAYOUT_IN_EXPORT": "Nothing was exported: a selected statement is already in an active export.",
+        "PAYOUT_WISE_RECIPIENT_MISSING": "Nothing was exported. {codes} {count, plural, one {has} other {have}} no Wise recipient id. Add it on the florist page, or leave that statement out.",
+        "PAYOUT_EXPORT_PAID": "This export has a paid payout, so it cannot be cancelled. Nothing changed.",
+        "PAYOUT_EXPORT_CANCELLED": "Nothing changed: this export was cancelled.",
+        "PAYOUT_NOT_EXPORTED": "Nothing changed: the payout is in no active export.",
+        "invalid": "Nothing changed: check the form.",
+        "other": "Nothing changed. Reload the page and try again."
+      }
+    },
+    "discounts": {
+      "list": {
+        "title": "Discount codes",
+        "lead": "{count, plural, one {# code} other {# codes}} · {active} active · uses and amounts are live orders only",
+        "new": "New code",
+        "statusFilter": "Status",
+        "anyStatus": "Any status",
+        "apply": "Apply",
+        "footnote": "Status is worked out from the dates, the uses and the switch. Uses count live orders that were paid and not cancelled before we started preparing them; demo and test orders never count.",
+        "noMatch": "No codes with this status."
+      },
+      "column": {
+        "code": "Code",
+        "campaign": "Campaign",
+        "offer": "Offer",
+        "valid": "Valid ({zone})",
+        "uses": "Uses",
+        "given": "Discount given",
+        "status": "Status"
+      },
+      "valid": {
+        "range": "{from} to {to}",
+        "from": "from {from}"
+      },
+      "uses": {
+        "capped": "{uses} of {cap}"
+      },
+      "separator": {
+        "offer": " / ",
+        "given": " · "
+      },
+      "status": {
+        "scheduled": "Scheduled",
+        "active": "Active",
+        "ended": "Ended",
+        "used_up": "Used up",
+        "disabled": "Disabled"
+      },
+      "empty": {
+        "title": "No discount codes yet",
+        "body": "Make one for a community group, then turn on Discount codes for its destination in Flags."
+      },
+      "back": "Discount codes",
+      "new": {
+        "title": "New discount code",
+        "lead": "We pay for the discount out of our margin; the florist's pay never changes."
+      },
+      "form": {
+        "section": "The code",
+        "code": "Code",
+        "generate": "Generate",
+        "codeHint": "6 to 32 letters and digits. Case, spaces and hyphens are ignored.",
+        "campaign": "Campaign",
+        "campaignHint": "Who it is for. Never shown to buyers; reports and analytics use it.",
+        "offer": "Offer",
+        "kind": {
+          "percent": "Percent off",
+          "fixed": "Amount off"
+        },
+        "percent": "Percent",
+        "percentHint": "1 % to 50 %. Buyers see only the amount it takes off.",
+        "perCurrency": "Per currency",
+        "currency": "Currency",
+        "amountOff": "Amount off",
+        "minOrder": "Minimum order",
+        "amountLabel": "Amount off in {currency}",
+        "minLabel": "Minimum order in {currency}",
+        "fixedOnly": "fixed codes only",
+        "starts": "Starts",
+        "startsHint": "Entered in UK time; change the zone per code.",
+        "ends": "Ends",
+        "optional": "Optional.",
+        "zone": "Time zone",
+        "maxRedemptions": "Total uses",
+        "maxRedemptionsHint": "Optional. Live orders only.",
+        "maxPerEmail": "Uses per buyer email",
+        "maxPerEmailHint": "anna+1@ and Anna@ count as one buyer. Empty means no limit.",
+        "destinations": "Destinations",
+        "destinationsHint": "Empty means every destination. Never limited by where the buyer lives.",
+        "allDestinations": "All destinations",
+        "bouquets": "Bouquets",
+        "bouquetsHint": "Empty means every bouquet.",
+        "allBouquets": "All bouquets",
+        "chosen": "{count, plural, one {# chosen} other {# chosen}}",
+        "note": "Note",
+        "create": "Create code",
+        "save": "Save changes",
+        "cancel": "Cancel",
+        "frozen": "Used on {count, plural, one {# live order} other {# live orders}}, so the offer is fixed. To change it, make a new code. Dates, uses, status, campaign and note stay editable."
+      },
+      "preview": {
+        "title": "Cost preview",
+        "lead": "Every bouquet and destination in scope, at the default size, in the destination's currency. Updates as you type; nothing is saved.",
+        "belowTitle": "{count, plural, one {# bouquet would sell} other {# bouquets would sell}} at or below what we pay the florist.",
+        "belowItem": "{product} in {country}: {margin} after the discount. You can still save: we pay for the discount, never the florist.",
+        "claimTitle": "A lower price in the last 30 days.",
+        "claimItem": "{product} in {country} was {lowest} in the last 30 days and is {today} today. A public percentage off is measured against that lower price. Narrow the bouquets, or announce the amount without a percentage.",
+        "column": {
+          "bouquet": "Bouquet",
+          "destination": "Destination",
+          "price": "Price",
+          "discount": "Discount",
+          "vat": "VAT",
+          "payout": "Highest florist pay",
+          "margin": "Margin after discount"
+        },
+        "vatRate": "VAT {rate}",
+        "notMapped": "Not mapped",
+        "empty": "Nothing in scope has a price yet.",
+        "truncated": "Showing the first {count} bouquet and destination pairs.",
+        "updating": "Updating the preview."
+      },
+      "stats": {
+        "title": "So far",
+        "liveUses": "Live uses",
+        "given": "Discount given",
+        "none": "None yet",
+        "created": "Created",
+        "createdLine": "{date} by {name}",
+        "lastChange": "Last change"
+      },
+      "disabled": {
+        "banner": "Disabled. A buyer who types it sees the same message as for a code that does not exist.",
+        "enable": "Turn back on"
+      },
+      "dialog": {
+        "open": "Disable code",
+        "title": "Disable {code}?",
+        "body": "It stops working at once, also for buyers who applied it and have not paid yet: their last checkout step shows the new total before they pay.",
+        "cancel": "Cancel",
+        "confirm": "Disable code"
+      },
+      "result": {
+        "created": "Code created.",
+        "saved": "Changes saved.",
+        "disabled": "Code disabled.",
+        "enabled": "Code turned back on.",
+        "not_found": "That code no longer exists.",
+        "invalid": "Check the fields marked below."
+      },
+      "error": {
+        "required": "Required.",
+        "codeShape": "Use 6 to 32 letters and digits.",
+        "codeTaken": "Another code already reads {code}.",
+        "labelLength": "1 to 80 characters.",
+        "percentRange": "Between 1 % and 50 %.",
+        "percentHasAmount": "A percent code has no amount off.",
+        "fixedNeedsAmount": "Give an amount off in at least one currency.",
+        "amountAboveCeiling": "At most half the minimum order.",
+        "currencyUnknown": "Not one of our currencies.",
+        "currencyTwice": "This currency is listed twice.",
+        "minorUnits": "Enter an amount such as 5 or 5.00.",
+        "endsBeforeStart": "The end must be after the start.",
+        "instant": "Enter a date and a time.",
+        "capPositive": "A whole number, 1 or more.",
+        "noteLength": "At most 2000 characters.",
+        "offerFrozen": "Fixed after the first live use. Make a new code to change it."
+      }
+    },
+    "alerts": {
+      "name": {
+        "webhook": {
+          "dead": "Payment or email webhook stopped processing",
+          "error_rate": "Webhook errors above 2 % in 10 minutes",
+          "silent_24h": "No Stripe webhook for 24 hours"
+        },
+        "outbox": {
+          "dead": "An order step failed for good"
+        },
+        "risk": {
+          "card_testing_suspected": "Many declined card payments in 10 minutes; new payments paused for 30 minutes in live"
+        },
+        "payment": {
+          "amount_mismatch": "Payment amount does not match the order",
+          "paid_not_routed": "Paid order not sent to a florist",
+          "refund_failed": "Refund failed",
+          "dispute_opened": "Card dispute opened",
+          "unexpected_hold": "Payment held unexpectedly",
+          "unexpected_cancel": "Payment cancelled unexpectedly",
+          "captured_after_close": "Payment captured after the order closed",
+          "dispute_outside_machine": "Dispute on an order in an unexpected state",
+          "refund_state_mismatch": "Refund state does not match Stripe",
+          "refund_exceeds_captured": "Refund asked for more than was captured"
+        },
+        "routing": {
+          "no_partner": "No florist left for an order",
+          "sla_overdue": "Florist offer overdue"
+        },
+        "notifications": {
+          "florist_bounce": "Email to a florist bounced"
+        },
+        "order": {
+          "not_accepted": "Order not accepted by a florist yet",
+          "dispatch_at_risk": "Delivery today not out yet",
+          "not_delivered": "Delivery today not done by evening",
+          "photo_missing": "Delivered order has no photo"
+        },
+        "jobs": {
+          "backlog": "Background jobs are stuck",
+          "failed_spike": "Many background jobs failed"
+        },
+        "site": {
+          "down": "Site is down",
+          "page_failing": "A key page is failing"
+        },
+        "fx": {
+          "stale": "Exchange rates are stale",
+          "aging": "Exchange rates will go stale soon"
+        },
+        "email": {
+          "bounce_rate": "Email hard bounces above 4 %",
+          "complaint": "Email marked as spam"
+        },
+        "db": {
+          "usage_high": "Database usage is high",
+          "backup_failed": "Database backup not verified"
+        },
+        "alerts": {
+          "channel_failed": "An alert channel failed",
+          "test": "Test alert"
+        },
+        "invoice": {
+          "refused": "Invoice could not be issued",
+          "nbp_failed": "NBP exchange rate unavailable for an invoice",
+          "render_overdue": "Invoice PDF overdue",
+          "render_dead": "Invoice PDF failed for good"
+        },
+        "payouts": {
+          "line_missing": "Florist payout line missing"
+        },
+        "orders": {
+          "close_backlog": "Orders waiting to close"
+        },
+        "auth": {
+          "buyer": {
+            "link_cap": "Sign-in emails near the hourly cap"
+          }
+        },
+        "search": {
+          "slow": "Site search is slow"
+        },
+        "analytics": {
+          "value_mismatch": "Order lines do not add up to the amount charged",
+          "rejected": "Google Analytics refused a purchase or refund"
+        },
+        "reviews": {
+          "pending_overdue": "A review waiting more than 72 hours"
+        },
+        "partners": {
+          "rating_low": "A florist's rating under 4.2"
+        }
+      },
+      "component": {
+        "stripe": "Stripe",
+        "mollie": "Mollie",
+        "resend": "Resend",
+        "worker": "Worker",
+        "queue": "Job queue",
+        "site": "Website",
+        "fx": "Exchange rates",
+        "neon": "Database",
+        "backup": "Database backup",
+        "push": "Pushover",
+        "email": "Email",
+        "alerts": "Alerts"
+      },
+      "message": {
+        "actBy": "Act by {time}",
+        "actByTwoZones": "Act by {time} ({local})",
+        "occurrences": "Seen {count} times",
+        "resolved": "Resolved: {title}",
+        "stormTitle": "More alerts held: {count}",
+        "heldTitle": "Alerts held overnight: {count}",
+        "openLog": "Open the alert log to see them."
+      },
+      "email": {
+        "lead": "An alert needs your attention.",
+        "bumpLead": "This alert became more urgent.",
+        "escalationLead": "This alert is still unacknowledged.",
+        "runbook": "Runbook: {url}",
+        "admin": "Alert page: {url}",
+        "runbookLink": "Open the runbook",
+        "adminLink": "Open the alert",
+        "footer": "Internal: sent to OPS_ALERT_EMAIL, never forwarded to a buyer or a florist.",
+        "stormSubject": "Many alerts at once: open the alert log"
+      },
+      "summary": {
+        "subject": "Daily alert summary for {date}",
+        "allClear": "No open alerts.",
+        "open": "Open alerts",
+        "openLine": "[{severity}] {title}, {subject}, open {age}",
+        "last24h": "Last 24 hours",
+        "raised": "Raised: P1 {p1}, P2 {p2}, P3 {p3}",
+        "resolvedCount": "Resolved: P1 {p1}, P2 {p2}, P3 {p3}",
+        "orders": "Orders due today: {today} ({todayAtRisk} at risk). Tomorrow: {tomorrow} ({tomorrowAtRisk} at risk).",
+        "monitorRun": "Monitor last run: {time}",
+        "pushConfigured": "Push: configured",
+        "pushMissing": "Push: not configured (missing {keys})",
+        "lastPush": "Last push sent: {time}",
+        "pushRemaining": "Pushover messages left this month: {count}",
+        "neon": "Database usage: {percent}",
+        "fx": "Exchange rates as of: {date}",
+        "backup": "Last backup verified: {time}",
+        "test": "Last test alert acknowledged: {time}",
+        "pagesCapped": "Paged 3 times in 24 hours, now email only: {count}",
+        "never": "never",
+        "unknown": "unknown",
+        "ageMinutes": "{count} min",
+        "ageHours": "{count} h",
+        "ageDays": "{count} d"
+      }
+    },
+    "finance": {
+      "title": "Finance",
+      "intro": "Management figures for live orders, in {currency} at each order's own rates. Not accounting records.",
+      "testLabel": "Test orders",
+      "testIntro": "Stripe test-mode payments only. Never added to live figures.",
+      "form": {
+        "label": "Choose the range",
+        "from": "From",
+        "to": "To",
+        "basis": "Basis",
+        "basisPaid": "Paid on",
+        "basisDelivery": "Delivery date",
+        "mode": "Orders",
+        "live": "Live",
+        "test": "Test",
+        "country": "Country",
+        "allCountries": "All countries",
+        "partner": "Florist",
+        "allPartners": "All florists",
+        "figures": "Figures",
+        "figuresAll": "All",
+        "submit": "Show figures",
+        "zone": "Dates in {zone}"
+      },
+      "error": {
+        "from_after_to": "From must be on or before To.",
+        "too_long": "Choose a range of {max} days or fewer.",
+        "not_a_date": "This is not a date. Pick one from the calendar."
+      },
+      "tax": {
+        "lead": "Accountant to confirm:",
+        "question": {
+          "supplyModel": "supply model",
+          "payoutVat": "florist VAT in the agreed amount",
+          "selfBilling": "self-billing"
+        },
+        "note": "Until a sign-off file exists, VAT figures are estimates. These are management figures, not accounting records.",
+        "row": "Accountant to confirm"
+      },
+      "basisShort": {
+        "paid": "paid on",
+        "delivery": "delivery date"
+      },
+      "modeShort": {
+        "live": "live",
+        "test": "test"
+      },
+      "totals": {
+        "title": "Totals",
+        "sub": "{from} to {to} · {basis} · {mode}",
+        "orders": "Orders",
+        "grossNative": "Gross, in buyer currencies",
+        "grossEcb": "Gross at ECB",
+        "ratesUsed": "Rates used: each order at its own rates, ECB on its paid day and Stripe as settled.",
+        "ratesLink": "Rates per order",
+        "fxCost": "FX cost",
+        "settled": "Settled by Stripe",
+        "refunds": "Refunds",
+        "vat": "VAT included in prices",
+        "net": "Net sale",
+        "floristCost": "Florist cost",
+        "fees": "Payment fees",
+        "disputes": "Disputes",
+        "margin": "Margin",
+        "marginPercent": "Margin, % of net sale",
+        "includesProvisional": "Includes {count, plural, one {# provisional order} other {# provisional orders}}.",
+        "seeWhy": "See why"
+      },
+      "counts": {
+        "title": "Figures",
+        "final": "Final",
+        "provisional": "Provisional",
+        "rateMissing": "Rate missing",
+        "note": "Provisional figures can still change; each order says why."
+      },
+      "csv": {
+        "orders": "Orders CSV",
+        "countries": "Countries CSV",
+        "florists": "Florists CSV",
+        "download": "Download CSV"
+      },
+      "owed": {
+        "title": "Owed and paid, all florists",
+        "owedNow": "Owed now",
+        "awaitingPhoto": "Earned, awaiting photo",
+        "openAdjustments": "Open adjustments",
+        "paid": "Paid, all time",
+        "none": "None",
+        "note": "Each currency on its own; never added together.",
+        "payouts": "Payouts"
+      },
+      "country": {
+        "title": "By destination country",
+        "caption": "Figures by destination country, {from} to {to}",
+        "country": "Country",
+        "all": "All"
+      },
+      "florist": {
+        "title": "By florist",
+        "caption": "Figures by florist",
+        "florist": "Florist",
+        "city": "City",
+        "owedNow": "Owed now",
+        "unassigned": "No florist yet",
+        "note": "A florist row opens that florist's orders for the same range."
+      },
+      "vat": {
+        "title": "VAT estimate by country",
+        "caption": "VAT included in prices, by destination country",
+        "native": "VAT in prices, buyer currencies",
+        "status": "Status",
+        "note": "The VAT already inside each price, less the VAT of refunds (estimated pro rata where no credit note exists). The VAT return is the accountant's."
+      },
+      "column": {
+        "orders": "Orders",
+        "gross": "Gross, buyer currencies",
+        "net": "Net sale, {currency}",
+        "floristCost": "Florist cost, {currency}",
+        "fees": "Fees, {currency}",
+        "margin": "Margin, {currency}",
+        "marginPercent": "Margin %",
+        "vat": "VAT, {currency}"
+      },
+      "empty": {
+        "title": "No paid orders in this range",
+        "body": "{from} to {to}, {basis}, {mode}. Figures start with the first live payment."
+      },
+      "rateMissing": "{count, plural, one {# order has no ECB rate. Its {currency} figures are left out of the totals and its own-currency figures are listed.} other {# orders have no ECB rate. Their {currency} figures are left out of the totals and their own-currency figures are listed.}}",
+      "allProvisional": {
+        "title": "Every figure in this range is provisional.",
+        "body": "Stripe fees or florist costs are still to come. Each order lists its reasons."
+      },
+      "loading": "Loading figures…",
+      "orders": {
+        "title": "Order figures",
+        "intro": "One row per paid order, with its rates. Management figures, not accounting records.",
+        "caption": "Orders with their money, newest paid first",
+        "order": "Order",
+        "florist": "Florist",
+        "gross": "Gross",
+        "paid": "Paid {time}",
+        "delivery": "Delivery {date}",
+        "foot": "{count, plural, one {# order} other {# orders}}",
+        "footNote": "{count, plural, one {# order} other {# orders}} · newest paid first. The CSV lists them by paid date, then reference.",
+        "emptyTitle": "No orders match",
+        "emptyBody": "Nothing in this range with these filters.",
+        "clear": "Clear filters",
+        "noRate": "No rate",
+        "noRateRange": "No ECB rate, {from} to {to}",
+        "loading": "Loading orders…"
+      },
+      "status": {
+        "final": "Final",
+        "provisional": "Provisional",
+        "rate_missing": "Rate missing"
+      },
+      "reason": {
+        "fees_pending": "Fee pending: Stripe has not reported this payment's fee yet",
+        "fees_unsupported_provider": "Fee not available: this payment provider does not report fees here yet",
+        "refund_pending": "Refund pending: a refund is requested and not settled yet",
+        "florist_not_assigned": "No florist yet: no florist has accepted this order",
+        "florist_cost_pending": "Florist cost pending: the agreed amount until the payout line is written",
+        "adjustment_open": "Adjustment open: a change to the florist amount is still undecided",
+        "fx_rate_missing": "Rate missing: no ECB rate in the {days} days before the date"
+      },
+      "source": {
+        "ecb": "ECB",
+        "stripe": "Stripe"
+      },
+      "rateLine": "{rate} · {date}",
+      "money": {
+        "title": "Money",
+        "grossEcb": "Gross at ECB",
+        "vat": "VAT included in the price",
+        "ecbAt": "at {rate}, {date}",
+        "stripeAt": "settled at {rate}, {date}",
+        "noConversion": "{currency} payment: no conversion",
+        "fxNote": "Stripe's conversion against the ECB rate",
+        "noFeeRow": "No fee row yet: settled taken as gross at ECB",
+        "balanceTxn": "Stripe balance transaction, {date}",
+        "refundsNative": "Refunds of {amount}",
+        "vatNative": "{amount} in the price",
+        "vatEstimate": "refund VAT estimated pro rata, no credit note yet",
+        "floristPaid": "{amount} at {rate}, {date} (paid {paid})",
+        "floristUnpaid": "{amount} at {rate}, {date} (not paid yet: newest rate)",
+        "floristNoRate": "{amount}, no ECB rate yet",
+        "noFlorist": "No accepted florist",
+        "feeStripe": "Stripe fee, in {currency}, from the balance transaction",
+        "feePending": "Fee pending",
+        "feeNotAvailable": "Fee not available for this provider",
+        "balanceTitle": "Balance transactions:",
+        "readOnly": "Read only. Management figures in {currency}; amounts change in Payouts, refunds in Actions.",
+        "notPaid": "No captured payment yet, so this order has no money figures.",
+        "noFigures": "No rate"
+      }
+    },
+    "basketReminders": {
+      "title": "Basket emails",
+      "intro": "Live baskets only. Counts are this period's sends; revenue per currency.",
+      "range": {
+        "label": "Period",
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days"
+      },
+      "sent": "Sent",
+      "recovered": "Baskets bought after the email",
+      "rate": "Recovery rate",
+      "revenue": "Revenue from recovered baskets, before refunds",
+      "revenueNone": "None in this period",
+      "linksOpened": "Links opened (includes automatic link checks by some email providers)",
+      "failed": "Failed to send",
+      "stopped": "Stopped",
+      "bounced": "Bounced",
+      "complained": "Marked as spam",
+      "skipped": "Not sent, by reason",
+      "column": {
+        "reason": "Reason",
+        "count": "Count"
+      },
+      "reason": {
+        "purchased": "Bought before the email",
+        "purchased_elsewhere": "Bought in another basket",
+        "consent_withdrawn": "Box unticked",
+        "suppressed": "Address stopped, bounced or marked as spam",
+        "recent_reminder": "Already emailed in the last 7 days",
+        "no_available_line": "Nothing left that we can deliver",
+        "no_email": "No email saved",
+        "too_late": "Too late to send",
+        "flag_off": "Basket emails were off"
+      },
+      "empty": "No basket emails sent in this period.",
+      "off": "Basket emails are off.",
+      "paused": "Basket emails were paused automatically on {date} because too many were marked as spam or bounced.",
+      "pausedHint": "Turn them back on in Flags once the cause is fixed."
+    },
+    "risk": {
+      "title": "Risk review",
+      "summary": "{count, plural, one {# open} other {# open}} · soonest deadline first",
+      "column": {
+        "order": "Order",
+        "placed": "Placed ({zone})",
+        "delivery": "Delivery (local)",
+        "total": "Total",
+        "score": "Score",
+        "signals": "Signals",
+        "deadline": "Decide by ({zone})",
+        "recommended": "Recommended",
+        "decided": "Decided ({zone})",
+        "outcome": "Outcome",
+        "by": "By",
+        "reason": "Reason"
+      },
+      "recommendation": {
+        "approve": "Approve",
+        "cancel": "Cancel",
+        "refund": "Refund"
+      },
+      "left": {
+        "hours": "{hours} h {minutes} min left",
+        "minutes": "{minutes} min left",
+        "passed": "Deciding now: deadline passed",
+        "none": "No deadline"
+      },
+      "empty": {
+        "title": "Nothing to review",
+        "body": "Held orders appear here within a minute of payment."
+      },
+      "shadow": "Checks are recorded only: risk.gate is off, so nothing is held. Turn it on in Flags.",
+      "shadowLink": "Flags",
+      "decidedSummary": "Decided in the last 7 days ({count})",
+      "decidedEmpty": "Nothing decided in the last 7 days.",
+      "outcome": {
+        "open": "Open",
+        "approved": "Approved",
+        "auto_released": "Released at the deadline",
+        "cancelled": "Cancelled and refunded",
+        "auto_cancelled": "Cancelled at the deadline",
+        "auto_refunded": "Refunded at the deadline",
+        "superseded": "Closed without action"
+      },
+      "automatic": "automatic",
+      "reason": {
+        "looks_genuine": "Looks genuine",
+        "buyer_contacted": "Spoke to the buyer",
+        "card_testing": "Card testing",
+        "stolen_card_suspected": "Card looks stolen",
+        "blocklist_match": "Matches the blocklist",
+        "efw": "Card network warning",
+        "deadline_default": "Deadline default",
+        "superseded": "The order changed first",
+        "other": "Other"
+      },
+      "points": {
+        "hold": "Always holds",
+        "cancel": "Cancels"
+      },
+      "detail": {
+        "back": "Risk review",
+        "chipPre": "Held before routing",
+        "chipPost": "After routing",
+        "placed": "Placed {date} ({zone})",
+        "opened": "Review opened {date} ({zone})",
+        "whyHeld": "Why it is held",
+        "whyOpen": "Why it is open",
+        "score": "Score",
+        "scoreValue": "{score} / 100",
+        "high": "high",
+        "scoreNote": "Held at 40 or more, or by any signal that always holds. Card, buyer and delivery in different countries is never counted.",
+        "radar": "Radar",
+        "radarLevel": "Radar risk level",
+        "radarScore": "Radar risk score",
+        "radarOutcome": "Radar outcome",
+        "threeDs": "3D Secure",
+        "threeDsShift": "Authenticated: liability shift",
+        "threeDsNoShift": "Not authenticated: no liability shift",
+        "notReported": "Not reported",
+        "rules": "Rules",
+        "rulesValue": "Version {version}, assessed {date} ({zone})",
+        "buyer": "Buyer",
+        "buyerEmail": "Email",
+        "buyerName": "Name",
+        "buyerLogged": "Opening this review is recorded in the audit log.",
+        "buyerHidden": "Hidden for your role. Admins with orders.view_pii can see the buyer's email and name.",
+        "decide": "Decide",
+        "decideBy": "Decide by {date} ({zone})",
+        "decideLocal": "{left} · {local} at the destination ({destZone})",
+        "recommended": {
+          "approve": "Recommended: approve",
+          "cancel": "Recommended: cancel",
+          "refund": "Recommended: refund"
+        },
+        "defaultRelease": "At the deadline with no decision: release to florists (liability shift, and a score under 70).",
+        "defaultCancel": "At the deadline with no decision: cancel and refund in full, without blocking (no liability shift, or a score of 70 or more).",
+        "noDeadline": "No deadline",
+        "noDeadlineNote": "being made, so nothing happens on its own",
+        "postNote": "A card network warning arrived after our florist started making the bouquet. Refund from the order page if you choose to; otherwise keep the evidence pack ready for a dispute.",
+        "postOpen": "Open the order to refund",
+        "blockUnavailable": "Not available",
+        "blockAdminsOnly": "Admins only.",
+        "decided": "Decided",
+        "closed": "Closed",
+        "decidedPerson": "{outcome} by {name} on {date} ({zone}). Reason: {reason}.",
+        "decidedAuto": "{outcome} automatically, {date} ({zone}).",
+        "closedLine": "Closed without action on {date} ({zone}): the order changed before anyone decided. Nothing more to do here.",
+        "outcome": "Outcome",
+        "orderNow": "Order now",
+        "summary": "Summary",
+        "mode": "Mode",
+        "status": "Status",
+        "destination": "Destination",
+        "delivery": "Delivery",
+        "deliveryValue": "{date} (local)",
+        "city": "City",
+        "total": "Total",
+        "openOrder": "Open the order and its timeline",
+        "leftRefund": "{left} · refund in full at the deadline",
+        "defaultRefund": "At the deadline with no decision: refund in full, and tell Stripe the payment was fraudulent."
+      },
+      "action": {
+        "approve": "Approve",
+        "cancel": "Cancel and refund",
+        "cancel_block": "Cancel, refund and block",
+        "pending": {
+          "approve": "Approving…",
+          "cancel": "Cancelling…",
+          "cancel_block": "Cancelling…",
+          "keep": "Keeping…",
+          "refundFull": "Refunding…"
+        },
+        "keep": "Keep the order",
+        "refundFull": "Refund in full"
+      },
+      "dialog": {
+        "why": "Why",
+        "whatHappens": "What happens",
+        "keep": "Keep reviewing",
+        "close": "Close",
+        "approveGo": "The order goes to florists now, as any paid order does.",
+        "approveNoRefund": "No refund. The buyer notices nothing.",
+        "refunded": "The buyer is refunded {amount} in full, to the card or wallet they paid with.",
+        "refundedFraud": "The buyer is refunded {amount} in full, to the card or wallet they paid with. Stripe is told the payment was fraudulent, which adds the card and email to Radar's block lists.",
+        "buyerEmail": "The buyer receives the cancellation email:",
+        "buyerLine": "We could not deliver this order. We have refunded {amount}.",
+        "notBlocked": "Nothing is offered to a florist. The email and card are not blocked.",
+        "blocked": "This email and this card go on our blocklist for 12 months: a later order with either is refused at the pay step, with no payment taken.",
+        "keepGo": "The order goes on as planned and nothing is refunded. Keep the evidence pack ready in case the bank opens a dispute.",
+        "refundStops": "The florist is told to stop, and the buyer receives the refund email."
+      },
+      "result": {
+        "approved": "Approved. The order goes to florists now.",
+        "cancelled": "Cancelled. A refund of {amount} is on its way.",
+        "cancelled_blocked": "Cancelled and blocked. A refund of {amount} is on its way.",
+        "already_decided": "This review was already decided. Nothing was done.",
+        "superseded": "The order changed while you were deciding. The review is closed and nothing else was done.",
+        "refused": "That did not go through. Nothing was done.",
+        "refunded": "Refunded. A refund of {amount} is on its way."
+      },
+      "panel": {
+        "title": "Risk",
+        "lastCheck": "Last check",
+        "pass": "Passed",
+        "hold": "Held",
+        "cancel": "Cancelled",
+        "shadow": {
+          "pass": "Recorded only: would have passed",
+          "hold": "Recorded only: would have held",
+          "cancel": "Recorded only: would have cancelled"
+        },
+        "shadowNote": "risk.gate is off, so the order went on as usual",
+        "meta": "{date} · rules version {version}",
+        "review": "Review",
+        "reviewNone": "None",
+        "reviewOpen": "Open: decide by {date}",
+        "reviewOpenNoDeadline": "Open: no deadline",
+        "reviewDecided": "{outcome}, {date}",
+        "notChecked": "Not checked yet: the order is not paid",
+        "demo": "Demo order: never checked",
+        "evidence": "Download evidence pack",
+        "evidenceAdminsOnly": "Admins can download the evidence pack."
+      },
+      "signal": {
+        "S1": {
+          "label": "Radar: elevated risk",
+          "why": "Stripe Radar rated this payment elevated."
+        },
+        "S1h": {
+          "label": "Radar: highest risk",
+          "why": "Stripe Radar rated this payment highest, and it still went through."
+        },
+        "S2": {
+          "label": "Radar review rule",
+          "why": "One of our Radar review rules fired on this payment."
+        },
+        "S3": {
+          "label": "No 3D Secure liability shift",
+          "why": "The bank did not authenticate the payment, so a fraud dispute would cost us."
+        },
+        "S4": {
+          "label": "Large first order",
+          "why": "A first order with this email, at or above the first-order amount."
+        },
+        "S5": {
+          "label": "Total at the review band",
+          "why": "Every order at or above the review amount is decided by a person."
+        },
+        "S6": {
+          "label": "Same-day first order",
+          "why": "A first order with this email, for delivery today."
+        },
+        "S7": {
+          "label": "3 or more paid orders for this email",
+          "why": "This email paid for 3 or more orders in the last 24 hours."
+        },
+        "S8": {
+          "label": "4 or more addresses for this email",
+          "why": "This email sent to 4 or more different addresses in the last 7 days."
+        },
+        "S9": {
+          "label": "3 or more cards for this email",
+          "why": "Three or more different cards paid with this email in the last 7 days."
+        },
+        "S10": {
+          "label": "3 or more emails for this card",
+          "why": "This card paid under 3 or more different emails in the last 7 days."
+        },
+        "S11": {
+          "label": "3 or more buyers for this address",
+          "why": "Three or more different buyers sent to this address in the last 7 days."
+        },
+        "S12": {
+          "label": "3 or more declined tries",
+          "why": "The payment was declined 3 or more times before it went through."
+        },
+        "S13": {
+          "label": "Card from a third country",
+          "why": "The card was issued outside both the buyer's country and the destination. It counts only beside another signal."
+        },
+        "S14": {
+          "label": "Throwaway email",
+          "why": "The email's domain is on the disposable list."
+        },
+        "S15": {
+          "label": "Card message asks for money",
+          "why": "The card message or signature reads like a payment, transfer, crypto or gift card request."
+        },
+        "S16": {
+          "label": "Radar facts missing",
+          "why": "We could not read the payment's Radar facts, so a person decides."
+        },
+        "D1": {
+          "label": "Matches the blocklist",
+          "why": "This email or card is on our blocklist."
+        },
+        "D2": {
+          "label": "Card network warning",
+          "why": "The card's issuer reported this payment as possible fraud."
+        }
+      },
+      "evidence": {
+        "title": "Chargeback evidence: order {reference}",
+        "intro": "Prepared for the card issuer from our order records. Each time is shown in UTC and in the delivery destination's time zone.",
+        "line": "{label}: {value}",
+        "notReported": "Not reported",
+        "page": "Page {page} of {pages}",
+        "summary": {
+          "title": "1. Summary",
+          "caption": "The order as it was placed, and how it ended.",
+          "reference": "Order reference",
+          "amount": "Amount charged",
+          "product": "Product",
+          "tier": "Size",
+          "ordered": "Order date (UTC)",
+          "delivery": "Delivery date",
+          "outcome": "Outcome",
+          "delivered": "Delivered on {date} at {time} ({zone})",
+          "notDelivered": "Not delivered yet"
+        },
+        "auth": {
+          "title": "2. Proof of authorisation",
+          "caption": "How the card payment was authenticated, as Stripe reported it.",
+          "threeDs": "3D Secure result",
+          "shift": "Liability shift",
+          "yes": "Yes",
+          "no": "No",
+          "card": "Card",
+          "cardValue": "{brand} ending {last4}",
+          "country": "Buyer's declared country"
+        },
+        "timeline": {
+          "title": "3. Timeline",
+          "caption": "Each step from the order's event log, which is never edited. Local times are in {zone}.",
+          "when": "{utc} UTC, {local} {zone}",
+          "step": {
+            "placed": "Order placed",
+            "paid": "Payment taken",
+            "in_production": "Being made",
+            "out_for_delivery": "Out for delivery",
+            "delivered": "Delivered",
+            "photo_uploaded": "Delivery photo uploaded"
+          },
+          "confirmation": "Order confirmation email sent"
+        },
+        "delivery": {
+          "title": "4. Delivery",
+          "caption": "Where the order was delivered, and the photo taken at delivery.",
+          "recipient": "Recipient",
+          "address": "Delivery address:",
+          "photoAt": "Photo uploaded: {when}",
+          "photoAlt": "The delivery photo",
+          "noPhoto": "No delivery photo was uploaded."
+        },
+        "terms": {
+          "title": "5. What the buyer agreed to",
+          "caption": "The cancellation sentence shown at checkout, in the buyer's language.",
+          "version": "Terms version: {version}",
+          "noVersion": "Terms version: not recorded"
+        }
+      }
+    },
+    "publish": {
+      "title": "Publish",
+      "intro": "Price and text changes reach the site within a minute without this. New and removed pages appear only after a publish, which rebuilds the live version on Railway in a few minutes. A release publishes too.",
+      "button": "Publish {count, plural, one {# change} other {# changes}}",
+      "waitingTitle": "Waiting to publish",
+      "waitingIntro": "Compared with the live page list: what the database has now that the live version does not, and the reverse.",
+      "colLanguage": "Language",
+      "colAdded": "Pages added",
+      "colRemoved": "Pages removed",
+      "total": "Total",
+      "listAdded": "{language}: {count} added",
+      "listRemoved": "{language}: {count} removed",
+      "today": "Publishes today: {count} of {limit}. The site keeps serving the live version until the new one is ready and checked.",
+      "liveTitle": "Live now",
+      "version": "Version",
+      "pageList": "Page list",
+      "pageListNote": "the fingerprint of every address this build created",
+      "built": "Built",
+      "none": "None",
+      "historyTitle": "Earlier publishes",
+      "historyZone": "times in {timeZone}",
+      "colAsked": "Asked",
+      "colResult": "Result",
+      "colBy": "By",
+      "colPages": "Pages",
+      "colVersion": "Version",
+      "byRelease": "Release",
+      "byAdmin": "Admin",
+      "status": {
+        "requested": "Asked",
+        "building": "Building",
+        "deployed": "Deployed",
+        "verified": "Live and checked",
+        "failed": "Failed",
+        "timed_out": "Timed out"
+      },
+      "runTitle": "Publishing: {status}",
+      "runOpen": "One publish at a time: the button comes back when this one ends.",
+      "checking": "The new version is up. Checking that its page list is the one we expect.",
+      "verifiedBody": "The new version has the expected page list. Each added page was opened once so the first buyer gets it fast. The sitemaps are refreshed.",
+      "failedTitle": "Publish failed",
+      "failedBody": "Nothing a buyer sees has changed: the site still serves the previous version.",
+      "timedOutBody": "No result after 30 minutes. The site still serves the previous version. Check Railway, then try again.",
+      "nothingTitle": "Nothing to publish",
+      "nothingBody": "The live version has every page the database has. Price and text changes are already live.",
+      "limitTitle": "{limit} publishes today: the limit.",
+      "limitBody": "The next can start tomorrow. Changes keep waiting here; a release also publishes them.",
+      "refused": "These pages are open to search engines, so a publish cannot remove them:",
+      "noTarget": "Publish is not available here: this environment has no publish target. Changes go out with the next release.",
+      "noManifest": "Publish is not available: this version has no page list. The next release creates one.",
+      "noPermission": "Only an admin or a content editor can publish.",
+      "asked": "Publish asked. The new version is being built.",
+      "couldNotStart": "The publish did not start ({code})."
+    },
+    "reviews": {
+      "title": "Reviews",
+      "intro": "Every review comes from a delivered order. Publish it, withhold its text for a stated reason, remove only what is not genuine, or reply. Ratings and words are never edited.",
+      "tab": {
+        "pending": "Pending {count}",
+        "published": "Published {count}",
+        "withheld": "Text withheld {count}",
+        "removed": "Removed {count}",
+        "all": "All {count}"
+      },
+      "filter": {
+        "rating": "Rating",
+        "country": "Country",
+        "any": "Any",
+        "apply": "Apply"
+      },
+      "column": {
+        "received": "Received ({zone})",
+        "rating": "Rating",
+        "comment": "Comment · name shown · country",
+        "order": "Order"
+      },
+      "overdue": "Over 72 hours",
+      "waiting": "{hours, plural, one {# hour} other {# hours}}",
+      "hasComment": "Comment",
+      "noComment": "No comment",
+      "firstName": "First name",
+      "verifiedBuyer": "Verified buyer",
+      "queueNote": "Oldest first. A review waiting more than 72 hours raises an alert once.",
+      "metric": {
+        "title": "Average rating · the Phase 1 exit reading",
+        "body": "{count, plural, one {# rating} other {# ratings}}: every first-party rating that is not removed, withheld text included.",
+        "none": "No ratings yet."
+      },
+      "empty": {
+        "title": "No reviews waiting",
+        "body": "New reviews appear here, oldest first, after a buyer sends one."
+      },
+      "detail": {
+        "title": "Review of {reference}",
+        "received": "Received {at}",
+        "rating": "{rating} out of 5",
+        "words": "The buyer's words, exactly as sent, in their language. Rating and text cannot be edited.",
+        "noText": "No comment.",
+        "nameShown": "Name shown",
+        "delivered": "Delivered",
+        "bouquet": "Bouquet",
+        "florist": "Florist",
+        "order": "Order",
+        "language": "Language",
+        "status": "Status",
+        "reply": "Reply from Flowers Overseas",
+        "redacted": "Redacted {at} · erasure request. Text and name removed at the buyer's request; the rating stays as an anonymous verified rating.",
+        "moderated": "Moderated {at} by {by}.",
+        "note": "Note: {note}",
+        "auditNote": "Each action is in the audit log and updates the public pages at once."
+      },
+      "status": {
+        "pending": "Pending",
+        "published": "Published",
+        "withheld": "Published · text withheld · {reason}",
+        "removed": "Removed · {reason}"
+      },
+      "reason": {
+        "personal_data": "Personal data",
+        "abuse": "Abuse",
+        "illegal": "Illegal content",
+        "not_genuine": "Not genuine",
+        "duplicate": "Duplicate",
+        "test_order": "Test order"
+      },
+      "action": {
+        "publish": "Publish",
+        "withhold": "Publish without text",
+        "withholdBody": "The stars are published and counted; the comment is replaced by a line naming the reason. Choose why.",
+        "remove": "Remove",
+        "removeBody": "Only for a review that is not genuine. A removed review appears nowhere public and counts nowhere. A low rating is never a reason.",
+        "note": "Note",
+        "noteHint": "Write a note: what makes this not genuine.",
+        "reason": "Reason",
+        "reply": "Publish reply",
+        "replyBody": "Shown under the review as “Reply from Flowers Overseas”, in the page's language. Thank the buyer; never argue."
+      },
+      "result": {
+        "done": "Saved. The public pages are updated.",
+        "refused": "Not saved: choose a reason from the list, and write a note for a removal.",
+        "not_found": "This review no longer exists."
+      }
+    },
+    "catalogue": {
+      "title": "Catalogue",
+      "summary": "{total, plural, one {# product} other {# products}} · {florist} from florists · {seed} placeholders",
+      "newProduct": "New product",
+      "readOnly": "You can read the catalogue. Editing needs the catalogue role.",
+      "filters": {
+        "label": "Filter products",
+        "type": "Type",
+        "status": "Status",
+        "source": "Source",
+        "anyType": "Any type",
+        "anyStatus": "Any status",
+        "anySource": "Placeholder or florist",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "source": {
+        "seed": "Placeholder",
+        "real": "Real"
+      },
+      "status": {
+        "draft": "Draft",
+        "active": "Active",
+        "retired": "Retired"
+      },
+      "type": {
+        "bouquet": "Bouquet",
+        "arrangement": "Arrangement",
+        "plant": "Plant",
+        "funeral": "Funeral",
+        "gift_set": "Gift set",
+        "hamper": "Hamper",
+        "voucher": "Voucher"
+      },
+      "columns": {
+        "product": "Product",
+        "type": "Type",
+        "status": "Status",
+        "pricedIn": "Priced in",
+        "text": "Text",
+        "notes": "Notes"
+      },
+      "pricedIn": "{count, plural, =0 {No price yet} one {# country} other {# countries}}",
+      "placeholderChip": "Placeholder",
+      "empty": {
+        "title": "No products yet",
+        "body": "A fresh database has no catalogue until the seed runs. Add the first product, or run the seed."
+      },
+      "filteredEmpty": {
+        "title": "No product matches these filters",
+        "clear": "Clear filters"
+      },
+      "back": "Catalogue",
+      "fromFlorist": "From {florist}",
+      "tabs": {
+        "label": "Product sections",
+        "details": "Details",
+        "sizes": "Sizes",
+        "text": "Text",
+        "prices": "Prices",
+        "margin": "Margin",
+        "photos": "Photos",
+        "madeBy": "Made by"
+      },
+      "details": {
+        "sku": "SKU",
+        "skuHint": "FO-BQ-001 style: the type's letters and three digits. It never changes.",
+        "productType": "Type",
+        "primaryFlower": "Main flower",
+        "colourPrimary": "Main colour",
+        "style": "Style",
+        "priceTier": "Price band",
+        "priceTierHint": "Sets the price range the price check warns outside of.",
+        "substitutionClass": "If a flower is short",
+        "substitutionHint": "Substitution class.",
+        "vaseIncluded": "Vase included",
+        "stemCount": "Stems",
+        "stemCountHint": "Leave empty for a product without a stem count.",
+        "freshnessDays": "Fresh for (days)",
+        "partnerOnly": "Only the florist who makes it",
+        "florist": "Florist who makes it",
+        "floristNone": "No florist yet",
+        "floristHint": "Onboarding and active florists only, never a demo one.",
+        "floristPrice": "Florist's price",
+        "floristPriceHint": "What we pay the florist for any size, in their payout currency. Per size on the Sizes tab.",
+        "supplierAbsent": "Choosing the florist and their price needs the finance or admin role.",
+        "yes": "Yes",
+        "no": "No",
+        "save": "Save",
+        "create": "Create draft",
+        "saveHint": "Saving checks every rule the catalogue check runs in CI."
+      },
+      "sizes": {
+        "title": "Sizes",
+        "key": "Key",
+        "stems": "Stems",
+        "sort": "Order",
+        "default": "Default",
+        "floristPrice": "Florist's price",
+        "addRow": "Empty rows add a size; clear a key to remove it.",
+        "hint": "Exactly one size is the default; it is the one the shop shows first. The florist's price is what we pay that florist for the size, in their payout currency. Saving writes it to their product list in the same step, or nothing is saved.",
+        "save": "Save sizes"
+      },
+      "text": {
+        "languages": "Languages",
+        "notReviewed": "Not reviewed",
+        "approved": "Approved",
+        "noText": "No text",
+        "name": "Name",
+        "slug": "Address (slug)",
+        "slugHint": "Lowercase letters, digits and hyphens.",
+        "slugLocked": "Locked: this product has been on sale in a live country, so its address cannot change.",
+        "slugFree": "Free to change: never on sale in a live country.",
+        "description": "Description",
+        "descriptionHint": "{words, plural, one {# word} other {# words}} · 60 to 90",
+        "seoTitle": "Search title",
+        "seoTitleHint": "{count} of 60 characters",
+        "seoDescription": "Search description",
+        "seoDescriptionHint": "{count} of 155 characters",
+        "reason": "Reason to save anyway",
+        "reasonHint": "Stored on the audit row with the change.",
+        "forbidden": "You are not a reviewer for this language, so its text is read only here.",
+        "save": "Save text"
+      },
+      "prices": {
+        "title": "Prices",
+        "country": "Country",
+        "size": "Size",
+        "current": "Price now",
+        "since": "Since",
+        "none": "No price",
+        "amount": "New price",
+        "amountHint": "All-in: VAT and delivery included, in the country's currency.",
+        "check": "Check the price",
+        "remove": "Take off {country}",
+        "removeAbsent": "Cannot be taken off {country}: it has been on sale in a live country.",
+        "editAbsent": "Changing a price needs the finance or admin role."
+      },
+      "change": {
+        "title": "Confirm the price",
+        "locale": "Language",
+        "old": "Now",
+        "new": "New",
+        "percent": "Change",
+        "warn": "A change of more than 30 %. Check the amount before you confirm.",
+        "lowest": "Lowest price in the last 30 days",
+        "lowestNone": "No price in the last 30 days",
+        "share": "The florist's share of the net price is {share}, above 65 %. Saving needs a reason.",
+        "below": "Refused: the net price is at or below the highest florist price {payout}, so every order would lose money.",
+        "sameDay": "This price already changed today. The next change can start tomorrow.",
+        "reason": "Reason",
+        "confirm": "Confirm the price",
+        "cancel": "Cancel",
+        "draftNote": "Never active: the price is replaced, with no history."
+      },
+      "margin": {
+        "title": "Margin",
+        "country": "Country",
+        "show": "Show",
+        "size": "Size",
+        "gross": "Price",
+        "vat": "VAT",
+        "net": "Net",
+        "lowest": "Lowest florist price",
+        "highest": "Highest florist price",
+        "margin": "Margin",
+        "share": "Florist's share",
+        "suggested": "Suggested price",
+        "none": "No price in this country yet.",
+        "noFlorist": "No florist mapped",
+        "rate": "Converted at the rate of {date}.",
+        "unconverted": "No rate that day for {florists}."
+      },
+      "statusCard": {
+        "title": "Status: {status}",
+        "toActivate": "To make it active:",
+        "condition": {
+          "en_copy": "English name, slug and description",
+          "sizes": "At least one size, exactly one of them the default",
+          "primary_photo": "An approved main photo",
+          "price": "A price in at least one country"
+        },
+        "met": "Done",
+        "missing": "Missing",
+        "activate": "Make active",
+        "activateHint": "After that, the product is on the site from the next publish.",
+        "retire": "Retire",
+        "retireAbsent": "Cannot be retired: it has been on sale in a live country.",
+        "onSite": "On the site",
+        "exposedYes": "Yes, so its address and countries are fixed",
+        "exposedNo": "No",
+        "window": "The placeholder window is open: placeholders can still be renamed, taken off a country and retired."
+      },
+      "saved": "Saved.",
+      "refused": {
+        "invalid": "That could not be read. Nothing was saved.",
+        "rules": "A catalogue rule refuses this. Nothing was saved.",
+        "reason_required": "A soft rule needs a reason before this saves.",
+        "conflict": "This product changed since the page opened. Nothing was saved; the current version is shown.",
+        "not_found": "That product or country does not exist.",
+        "duplicate_sku": "That SKU is taken. Nothing was saved.",
+        "forbidden_locale": "You are not a reviewer for that language. Nothing was saved.",
+        "exposed": "This product has been on sale in a live country, so this is not allowed.",
+        "preconditions": "Not every condition is met yet.",
+        "same_day": "This price already changed today. Nothing was saved.",
+        "not_draft": "This product has been active, so its price changes from today instead.",
+        "below_payout": "The net price is at or below the highest florist price. Nothing was saved.",
+        "supplier": "That florist cannot make bouquets: only onboarding and active florists can.",
+        "mapping_failed": "The florist's price could not be saved, so nothing was saved.",
+        "no_vat_rate": "This country has no VAT rate yet. Nothing was saved.",
+        "transition": "That status change is not possible from here.",
+        "origin_not_mapped": "That florist does not make this bouquet. Add it to their products first, then choose them here.",
+        "origin_demo": "A demo florist cannot own a bouquet on the live site."
+      },
+      "rule": {
+        "slug": {
+          "shape": "Lowercase letters, digits and single hyphens only.",
+          "unique": "Another product uses this address in this language."
+        },
+        "tier": {
+          "none": "Add at least one size.",
+          "default_one": "Exactly one size is the default.",
+          "stem_count_odd": "Stem counts are odd numbers.",
+          "stem_count_thirteen": "No size offers 13 stems.",
+          "stem_key": "The key must read stems_ and the stem count."
+        },
+        "price": {
+          "integer_minor": "Type an amount like 229.00 or 229,00, with no sign or grouping.",
+          "currency": "The price is in the country's currency.",
+          "one_open": "There can be one price at a time.",
+          "band": "Outside the price band for this type.",
+          "rounding": "Does not end the way prices in this currency end."
+        },
+        "copy": {
+          "banned_word": "Uses a word we never show buyers.",
+          "florist_name": "Names a florist or their city.",
+          "price_literal": "Contains a price; prices come from the price list.",
+          "seo_title_length": "Longer than 60 characters.",
+          "seo_description_length": "Longer than 155 characters.",
+          "contact": "Contains an email address, phone number or web address.",
+          "competitor": "Names another flower company.",
+          "description_words": "Outside 60 to 90 words."
+        }
+      },
+      "photos": {
+        "empty": "No photos on this product yet. Attach one below.",
+        "main": "Main photo",
+        "order": "Photo {order}",
+        "language": "Language",
+        "alt": "Alt text (part of that language's reviewed text)",
+        "altFor": "Alt text in {language}",
+        "shown": "On the site",
+        "shows": "Shown",
+        "hidden": "Not shown",
+        "saveAlt": "Save",
+        "note": "One main photo per product. A photo shows in a language only once it is approved and that language has alt text that is not a file name. Changing alt text makes that language's text unreviewed.",
+        "attach": "Attach a photo",
+        "photo": "Photo",
+        "option": "{id}… · {state}",
+        "makeMain": "Make it the main photo (approved photos only)",
+        "attachSubmit": "Attach",
+        "mainTaken": "This product has its main photo. Other photos are added after it.",
+        "noneAttachable": "No photo is waiting to be attached.",
+        "allPhotos": "All photos",
+        "result": {
+          "attached": "Photo attached.",
+          "altSaved": "Alt text saved. That language's text now needs review again."
+        },
+        "refused": {
+          "invalid": "Something in the form was not valid. Nothing changed.",
+          "not_found": "That photo or product was not found. Nothing changed.",
+          "conflict": "Someone changed this product after you opened it. Nothing changed: reload and try again.",
+          "not_approved": "Only an approved photo can be the main photo. Nothing changed.",
+          "primary_taken": "This product already has a main photo. Nothing changed.",
+          "already_attached": "This photo is already on this product. Nothing changed.",
+          "forbidden_locale": "You can edit alt text only in the languages you review. Nothing changed.",
+          "alt_file_name": "Alt text says what the photo shows; a file name is not alt text. Nothing changed."
+        }
+      },
+      "backupWarning": {
+        "title": "No checked backup in the last 48 hours.",
+        "body": "The database is the only copy of the catalogue. Check the nightly backup before you edit."
+      },
+      "madeBy": {
+        "origin": {
+          "title": "Origin",
+          "label": "Bouquet of",
+          "hint": "The florist whose design this is. Choose None if it is our own design. Never shown on the site.",
+          "none": "None (our own design)",
+          "save": "Save",
+          "gone": "The bouquet's florist no longer makes it. Choose another florist or None."
+        },
+        "badge": "Bouquet of {code}",
+        "includeDemo": "Include demo florists",
+        "show": "Show",
+        "none": {
+          "title": "No florist makes this bouquet yet",
+          "body": "Add it to a florist's products on their Profile tab, under Products and payouts."
+        },
+        "onlyDemo": {
+          "title": "Only demo florists make this bouquet",
+          "body": "Demo florists never make a real order. Tick Include demo florists to see them."
+        },
+        "prices": "Open prices {prices}, VAT and delivery included.",
+        "noPrice": "No open price in {country}.",
+        "matrix": "Supply page for {country}",
+        "caption": "Florists who make this bouquet, with sale in {country}",
+        "column": {
+          "florist": "Florist",
+          "size": "Size",
+          "canFulfil": "Can make",
+          "covers": "Covers in {country}",
+          "saleable": "On sale in {country}",
+          "floristPrice": "Florist price",
+          "shown": "Shown price",
+          "vat": "VAT",
+          "net": "Net",
+          "margin": "Margin",
+          "share": "Share of net"
+        },
+        "noFigures": "No margin: no open price, or this size cannot be made.",
+        "nowhere": "Also mapped, with no price and no coverage anywhere: {codes}."
+      },
+      "core": {
+        "title": "Core range",
+        "rank": "Rank {rank}",
+        "notCore": "Not in the core range",
+        "field": "Core rank",
+        "hint": "1 is shown first. Leave it empty to take the product out of the core range, which holds {min} to {max} products.",
+        "save": "Save rank",
+        "saved": "Core rank saved.",
+        "refused": {
+          "invalid": "Enter a whole number from 1 to 20, or leave it empty.",
+          "notFound": "This product no longer exists.",
+          "rankTaken": "Another product already has this rank.",
+          "size": "The core range would hold {count} products; it must hold {min} to {max}.",
+          "forbidden": "You cannot change the core range."
+        }
+      }
+    },
+    "countries": {
+      "title": "Countries",
+      "intro": "Going live is a switch here, never a code change. Each country shows what still stands in the way.",
+      "col": {
+        "country": "Country",
+        "status": "Status",
+        "firstLive": "First live",
+        "guide": "Guide",
+        "countryPage": "Country page",
+        "realFlorists": "Real florists",
+        "priced": "Priced products",
+        "saleable": "Can be bought",
+        "check": "Go-live check"
+      },
+      "status": {
+        "demo": "Demo",
+        "live": "Live",
+        "disabled": "Disabled"
+      },
+      "notYet": "Not yet",
+      "published": "Published",
+      "notPublished": "Not published",
+      "toFix": "{count, plural, one {# to fix} other {# to fix}}",
+      "ready": "Ready",
+      "noLongerHold": "{count, plural, one {# no longer holds} other {# no longer hold}}",
+      "allHold": "All hold",
+      "legend": "Real florists: active, not demo, covering the country. Can be bought: active, priced, with an approved main photo and a real florist who makes it.",
+      "empty": "No country is in the database yet. The seed adds them.",
+      "back": "Countries",
+      "firstLiveAt": "First live {date} ({timeZone})",
+      "firstLiveNotYet": "First live: not yet",
+      "facts": {
+        "title": "Delivery and tax",
+        "vatRate": "VAT rate",
+        "vatRateCode": "vat_rate_bp {value}",
+        "zone": "Time zone",
+        "cutoff": "Same-day order by",
+        "cutoffValue": "{time}, {city} time",
+        "deliveryDays": "Delivery days",
+        "dayRange": "{first} to {last}",
+        "sundays": "Sundays",
+        "supplyModel": "Supply model",
+        "supplyNote": "the accountant’s answer, plan/06 §4",
+        "notSet": "Not set",
+        "guide": "Guide",
+        "countryPage": "Country page"
+      },
+      "weekday": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "sunday": {
+        "none": "No delivery",
+        "peak": "Peak days only",
+        "always": "Every Sunday"
+      },
+      "supply": {
+        "principal": "Principal",
+        "agent": "Agent"
+      },
+      "later": {
+        "title": "Later",
+        "body": "Editing these comes after the first sale. Only a missing VAT rate or supply model can be set now, in the go-live check."
+      },
+      "florists": {
+        "title": "Florists covering {country}",
+        "colFlorist": "Florists",
+        "colStatus": "Status",
+        "colProducts": "Products they make",
+        "neverCounts": "never counts",
+        "empty": "No florist covers {country} yet."
+      },
+      "products": {
+        "title": "Products in {country}",
+        "priced": "Priced",
+        "saleable": "Can be bought"
+      },
+      "check": {
+        "title": "Go live",
+        "checked": "Checked just now. Go live appears when every line is ticked.",
+        "liveTitle": "Still true?",
+        "liveChecked": "Checked just now. Nothing here changes {country}’s status by itself.",
+        "met": "Met",
+        "missing": "Missing",
+        "operations": "Delivery days, time zone and same-day time set",
+        "fiscal": "VAT rate and supply model set",
+        "fiscalNoVat": "VAT rate and supply model set: the VAT rate is not set",
+        "fiscalNoSupply": "VAT rate and supply model set: the supply model is not set",
+        "fiscalNeither": "VAT rate and supply model set: neither is set",
+        "florist": "At least one real florist covers {country}",
+        "products": "At least {floor} products can be bought here: {count} of {floor}",
+        "corridor": "The English country guide is reviewed in its live version",
+        "sanctions": "{country} is not on the sanctions list"
+      },
+      "demoNote": "While {country} is a demo, checkout runs only as a demonstration: no money is taken.",
+      "alsoNeeded": "Real orders also need checkout open for {country} and payments switched on (Flags).",
+      "liveNoFlorist": "No real florist covers {country}, so every product shows “cannot be sent” and nothing can be bought.",
+      "noPermission": "Only an admin can change the status.",
+      "disabledNote": "{country} is disabled. It can go back to demo.",
+      "noDisabled": "Disabled is not offered for a live country until the “gone” page exists.",
+      "goLive": {
+        "button": "Go live in {country}",
+        "title": "Take {country} live?",
+        "bodySearch": "{country}’s pages can be found by search engines and join the sitemaps within a minute.",
+        "bodyOffers": "Prices show as offers, for the products that can be bought.",
+        "bodyPublish": "A publish starts, to add the pages only a live country has, such as city pages.",
+        "bodyFirstLive": "First live is set to now and never changes again.",
+        "field": "Type {iso2} to confirm",
+        "cancel": "Cancel",
+        "confirm": "Go live"
+      },
+      "backToDemo": {
+        "button": "Back to demo",
+        "title": "Move {country} back to demo?",
+        "body": "Within a minute its pages are hidden from search engines again and leave the sitemaps. Nobody can place a real order. First live keeps its date.",
+        "cancel": "Cancel",
+        "confirm": "Back to demo"
+      },
+      "fiscal": {
+        "title": "The accountant’s answer",
+        "note": "Shown only while a value is missing. Once both are set, this form is gone.",
+        "vat": "VAT rate, in basis points",
+        "vatHint": "For example 800 for 8 %. A whole number from 0 to 10000.",
+        "supply": "Supply model",
+        "reason": "Reason",
+        "reasonHint": "Name the accountant’s answer: who, when, where it is recorded. Required, and stored on the audit row.",
+        "save": "Save",
+        "saved": "Saved. The go-live check has been read again.",
+        "alreadySet": "That value is already set, so nothing changed. Changing it comes after the first sale.",
+        "errorVat": "Enter a whole number from 0 to 10000.",
+        "errorSupply": "Choose principal or agent.",
+        "errorReason": "Name the accountant’s answer."
+      },
+      "result": {
+        "live": "{country} is live. Its pages update within a minute; a publish has started.",
+        "liveNoPublish": "{country} is live. Its pages update within a minute.",
+        "demo": "{country} is back to demo. Its pages are hidden from search engines within a minute.",
+        "publishNotStarted": "The publish did not start ({code}). Start it on the Publish page.",
+        "mismatch": "That is not {iso2}. Nothing changed.",
+        "conflict": "The status changed since this page was opened. Nothing changed.",
+        "preflight": "The go-live check is not clear any more. Nothing changed.",
+        "refused": "That change is not allowed. Nothing changed."
+      },
+      "coreRange": {
+        "title": "Core range in {country}",
+        "verdict": {
+          "pass": "Passes",
+          "warn": "Warns",
+          "fail": "Fails"
+        },
+        "item": "{product} {count}",
+        "none": "No core product is set.",
+        "fail": "{count, plural, one {# core product has} other {# core products have}} no florist here; going live would hide {count, plural, one {it} other {them}} from every page shown before a country is chosen.",
+        "warn": "{count, plural, one {# core product has} other {# core products have}} fewer than {min} florists here.",
+        "pass": "Every core product has at least {min} florists here.",
+        "override": "You can still go live by typing the country code; the override is recorded in the audit log."
+      },
+      "order": {
+        "title": "Order in lists",
+        "value": "Sort weight {weight}",
+        "field": "Sort weight",
+        "hint": "Lower comes first in the country picker and the menus; equal weights go by name.",
+        "save": "Save order",
+        "saved": "Order saved.",
+        "refused": {
+          "invalid": "Enter a whole number from -1000 to 1000.",
+          "notFound": "This country no longer exists.",
+          "forbidden": "You cannot change the order."
+        }
+      }
+    },
+    "media": {
+      "title": "Photos",
+      "summary": "{total, plural, one {# photo} other {# photos}} · {waiting} waiting for review",
+      "readOnly": "You can see the photos. Uploading needs the content role.",
+      "notAttached": "not attached",
+      "imported": "Imported, not re-read",
+      "state": {
+        "pending": "Waiting for review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "source": {
+        "partner": "From a florist",
+        "ai": "AI image",
+        "photo": "Stock photo"
+      },
+      "filters": {
+        "label": "Filter photos",
+        "state": "Review",
+        "anyState": "Any state",
+        "source": "Source",
+        "anySource": "Florist, AI or stock",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "empty": {
+        "title": "No photos yet"
+      },
+      "filteredEmpty": {
+        "title": "No photo matches these filters"
+      },
+      "upload": {
+        "open": "Upload a photo",
+        "title": "Upload a photo",
+        "file": "Photo",
+        "fileHint": "JPEG, PNG or WebP, up to 15 MB and 40 megapixels. We remove location, camera and every other detail stored in the file before it is saved.",
+        "source": "Where is it from?",
+        "sourceOption": {
+          "partner": "A florist",
+          "ai": "AI image",
+          "photo": "Stock photo"
+        },
+        "florist": "Florist",
+        "floristHint": "Licence: their signed terms, version recorded with the photo.",
+        "chooseFlorist": "Choose the florist",
+        "generator": "Made with",
+        "generatorModel": "Model",
+        "promptHash": "Prompt fingerprint",
+        "generatorSeed": "Seed",
+        "credit": "Credit",
+        "creditHint": "Photographer and library",
+        "licence": "Licence",
+        "depicts": "It shows",
+        "depictsOption": {
+          "product": "A product",
+          "brand": "Our brand",
+          "context": "A setting, no product"
+        },
+        "deliveryNote": "Delivery photos come with the order, never through this page.",
+        "product": "Product",
+        "productHint": "Optional: the SKU, such as FO-BQ-046. The photo is attached to it, not as the main photo.",
+        "checksTitle": "Before you upload",
+        "checksNote": "The same four lines are checked again at review.",
+        "submit": "Upload",
+        "cancel": "Cancel",
+        "progress": "Uploading: {percent}"
+      },
+      "checks": {
+        "people": "No people in the photo",
+        "address": "No address, phone number or shop sign",
+        "brand": "No other brand",
+        "matches": "It is the bouquet the florist will make"
+      },
+      "refusedNote": "Nothing is stored when an upload is refused.",
+      "refused": {
+        "empty": "Choose a photo to upload.",
+        "too_large": "The file is larger than 15 MB.",
+        "type": "JPEG, PNG or WebP only. On an iPhone, share the photo as JPEG.",
+        "too_many_pixels": "The photo has more than 40 megapixels.",
+        "undecodable": "This file could not be read as a photo.",
+        "delivery": "Delivery photos are not uploaded here.",
+        "supplier_required": "Choose the florist the photo is from.",
+        "provenance": "Fill in every field about where the photo is from.",
+        "supplier_unknown": "That florist is not one we work with.",
+        "product_unknown": "No product has that SKU.",
+        "duplicate": "This photo is already stored.",
+        "storage_unconfigured": "Photo storage is not set up yet.",
+        "failed": "The upload did not finish. Try again."
+      },
+      "back": "All photos",
+      "when": "{date} ({timeZone})",
+      "result": {
+        "uploaded": "Saved, with location and camera details removed. It is ready for review.",
+        "approved": "Approved. Your name, the time and this exact image are recorded.",
+        "rejected": "Rejected, with your note."
+      },
+      "review": {
+        "title": "Photo {id}…",
+        "imageAlt": "The uploaded photo, with every detail stored in the file removed",
+        "decision": "Review",
+        "checks": "The four checks",
+        "approveHint": "Approve when all four are true. Approving records your name, the time and this exact image.",
+        "approve": "Approve",
+        "approveAgain": "Approve again",
+        "reject": "Reject",
+        "note": "Why (needed to reject)",
+        "noteHint": "For example: a person's face is visible",
+        "noteShown": "Note: {note}",
+        "noPermission": "Approving and rejecting photos needs the content role.",
+        "noTerms": "{florist} has no signed terms recorded. Their terms grant us the right to use their photos, so this photo cannot be approved yet.",
+        "recordTerms": "Record their terms",
+        "approvedBy": "Approved by {name}, {when}.",
+        "rejectedBy": "Rejected by {name}, {when}.",
+        "importedBody": "Approved as written in the old file. It counts as approved until someone approves it again.",
+        "deriving": "Still making the sizes the site needs. They are ready in a minute.",
+        "provenance": "Where it is from",
+        "privateNote": "The florist's name and code stay in admin. They never appear on the site."
+      },
+      "reviewRefused": {
+        "invalid": "Tick all four checks to approve, or write a note to reject. Nothing was recorded.",
+        "not_a_reviewer": "Only a signed-in admin can review photos. Nothing was recorded.",
+        "no_display_name": "Add your name in Users before you review. Nothing was recorded.",
+        "permission_denied": "Reviewing photos needs the content role. Nothing was recorded.",
+        "unknown_subject": "This photo was not found. Nothing was recorded.",
+        "stale_hash": "The photo changed after you opened it. Nothing was recorded: reload and look again.",
+        "no_supplier_terms": "The florist has no signed terms recorded, so their photo cannot be approved. Nothing was recorded.",
+        "note_required": "Write a note to reject. Nothing was recorded."
+      },
+      "facts": {
+        "source": "Source",
+        "florist": "Florist",
+        "licence": "Licence",
+        "termsVersion": "Their terms, version {version}",
+        "noTerms": "No terms recorded",
+        "credit": "Credit",
+        "uploaded": "Uploaded",
+        "file": "File",
+        "fileValue": "{width} × {height} · {mime} · details removed",
+        "fingerprint": "Fingerprint",
+        "usedOn": "Used on"
+      }
+    },
+    "supply": {
+      "title": "Supply",
+      "sub": "Which florist makes which bouquet, and where a bouquet is at risk.",
+      "csv": "Download CSV",
+      "filter": {
+        "label": "Filter the supply matrix",
+        "country": "Country",
+        "countryDefault": "First live country",
+        "status": "Status",
+        "statusDefault": "Active and draft",
+        "flag": "Flag",
+        "flagAll": "All flags",
+        "flagError": "This flag needs finance access.",
+        "includeDemo": "Include demo florists",
+        "show": "Show"
+      },
+      "counts": "Rows per flag",
+      "flag": {
+        "no_active_florist": "No active florist",
+        "single_florist": "Only one florist",
+        "unpriced": "Unpriced",
+        "payout_share_high": "Share above {limit}",
+        "price_spread": "Price spread"
+      },
+      "cell": {
+        "notMapped": "Not made by this florist",
+        "cannotMake": "Cannot make",
+        "makes": "Makes"
+      },
+      "caption": "Bouquet sizes priced in {country} or made by florists who cover {country}",
+      "column": {
+        "product": "Bouquet and size",
+        "flags": "Flags"
+      },
+      "shown": "Shown {price}",
+      "noFlag": "None",
+      "notDrawn": "The matrix is not drawn. Choose another flag and show again.",
+      "noCountry": "No country is set up yet.",
+      "empty": "No bouquets match {country} with these filters.",
+      "clear": "Clear filters",
+      "allSaleable": "Every priced bouquet has two or more active florists. No flag here.",
+      "saleable": "Yes",
+      "reason": {
+        "demo": "Demo florist",
+        "not_active": "Florist not active",
+        "cannot_make": "Cannot make",
+        "no_coverage": "No coverage there",
+        "no_price": "No open price"
+      },
+      "coverage": "{names} ({count, plural, one {# area} other {# areas}})",
+      "oneSize": "One size",
+      "yes": "Yes",
+      "no": "No",
+      "noRate": "No rate",
+      "rate": "From {from} at the ECB rate of {date}",
+      "loading": "Loading the supply matrix…"
+    },
+    "coverage": {
+      "title": "Coverage",
+      "intro": "Which florists can make each product in each country. The shop reads the same core list, so this page and the shop cannot disagree.",
+      "show": {
+        "label": "Show",
+        "all": "All active products",
+        "core": "Core only",
+        "coreMissingOne": "Core except one country",
+        "thinCountries": "Countries with fewer than {min} florists"
+      },
+      "caption": "Active florists per product and country",
+      "column": {
+        "product": "Product",
+        "core": "Core",
+        "country": "{country} · {count, plural, one {# florist} other {# florists}}",
+        "without": "Gaps"
+      },
+      "core": "Core {rank}",
+      "notCore": "no",
+      "shownBeforeChoice": "shown before a choice",
+      "hiddenBeforeChoice": "hidden before a choice",
+      "warning": {
+        "hidden": "hidden before a choice",
+        "underMin": "under {min}"
+      },
+      "without": "{count, plural, one {# country without} other {# countries without}}",
+      "waitlist": "Waitlist, confirmed",
+      "waitlistElsewhere": "Waitlist, confirmed, in other countries",
+      "waitlistCountry": "{country}: {count}",
+      "empty": "No active product to show."
+    }
+  },
+  "emails": {
+    "ops": {
+      "layout": {
+        "audience": "Internal",
+        "sentTo": "Sent to {variable}. Internal: never forwarded to a buyer or a florist."
+      },
+      "noFlorist": {
+        "subject": "No florist: {reference} · {city} · {date}",
+        "band": "Cancels automatically at {time} {zone} time unless you act.",
+        "bandTomorrow": "Cancels automatically at {time} tomorrow, {date}, {zone} time, unless you act.",
+        "heading": "No florist took order {reference}",
+        "destination": "Destination",
+        "destinationValue": "{city}, {country}",
+        "deliveryDate": "Delivery date",
+        "today": "{date} (today)",
+        "cancelsAt": "Cancels at",
+        "offersMade": "Offers made",
+        "column": {
+          "number": "#",
+          "florist": "Florist",
+          "outcome": "Outcome"
+        },
+        "outcome": {
+          "declined": "Declined · {reason}",
+          "noAnswer": "No answer by {time}",
+          "withdrawn": "Withdrawn",
+          "accepted": "Accepted",
+          "open": "Waiting for an answer"
+        },
+        "reason": {
+          "capacity": "We are full that day",
+          "out_of_area": "We do not deliver there",
+          "product_unavailable": "We cannot get these flowers",
+          "closed": "We are closed that day",
+          "other": "Another reason"
+        },
+        "none": "None",
+        "noCandidate": "No florist covers this date and place",
+        "open": "Open the order in admin",
+        "what": "Reroute to a florist you have phoned, or cancel, from the order page. The buyer has paid; a cancel refunds in full."
+      },
+      "whatsapp": {
+        "subjectOffer": "WhatsApp: new order for {florist} · answer by {time}",
+        "subjectStop": "WhatsApp: stop message for {florist}",
+        "preheader": "Paste the message below into the chat with {shop}.",
+        "headingOffer": "Paste this offer into WhatsApp",
+        "headingStop": "Paste this stop message into WhatsApp",
+        "florist": "Florist",
+        "language": "Language",
+        "pasteBefore": "Paste before",
+        "languageName": {
+          "en": "English",
+          "pl": "Polski",
+          "de": "Deutsch"
+        },
+        "copyFrom": "----- copy from here -----",
+        "copyTo": "----- to here -----",
+        "note": "The florist has the same offer by email already. Never accept or decline for them; ask them to open the order."
+      },
+      "payouts": {
+        "prepaidReady": {
+          "subject": "Prepaid payout ready: {partnerCode} · {amount}",
+          "preheader": "Prepaid order {number} of {limit}. Send the statement and pay it this week.",
+          "heading": "A prepaid payout is ready to send",
+          "florist": "Florist",
+          "prepaidOrder": "Prepaid order",
+          "prepaidOrderValue": "{number} of {limit} · {reference}",
+          "amount": "Amount",
+          "open": "Open the payout",
+          "note": "Send the statement, then add it to the next Wise export. The florist is paid before they make the bouquet."
+        },
+        "ready": {
+          "subject": "{count, plural, one {# payout ready for review} other {# payouts ready for review}}",
+          "preheader": "Weekly payouts closed after Sunday. Send the statements, then pay through Wise.",
+          "heading": "Weekly payouts are ready",
+          "lead": "{count, plural, one {# weekly payout closed after Sunday.} other {# weekly payouts closed after Sunday.}} Review any flagged line, then send the statements.",
+          "readyToSend": "Ready to send",
+          "needLook": "Need a look first",
+          "needLookReview": "{count} (a line to review)",
+          "needLookAdjustment": "{count} (an open adjustment)",
+          "needLookBoth": "{count} (a line to review, an open adjustment)",
+          "open": "Open payouts"
+        },
+        "lineMissing": {
+          "subject": "No payout line: {reference}",
+          "preheader": "The delivery photo arrived {minutes} minutes ago and the florist's line is not written.",
+          "band": "The delivery photo arrived {minutes} minutes ago and no payout line exists.",
+          "heading": "A delivered order has no payout line",
+          "order": "Order",
+          "photoReceived": "Photo received",
+          "photoReceivedValue": "{time} {zone}",
+          "florist": "Florist",
+          "open": "Open the order in admin",
+          "note": "The usual cause: the florist has no price for this bouquet and size. Add it on the florist page; the line is written on the next retry."
+        }
+      },
+      "contracts": {
+        "subjectKind": {
+          "agreement": "agreement",
+          "dpa_addendum": "data-processing addendum"
+        },
+        "florist": "Florist",
+        "document": "Document",
+        "documentValue": "{kind} v{version}",
+        "reviewDate": "Review date",
+        "reviewDateValue": "{date}, {zone}",
+        "open": "Open the Contracts tab",
+        "due": {
+          "subject": "Contract review due: {code} · {kind} v{version} · {date}",
+          "preheader": "{days, plural, =0 {The review date is today.} one {The review date is in # day.} other {The review date is in # days.}}",
+          "band": {
+            "agreement": "Review the florist agreement by {date}.",
+            "dpa_addendum": "Review the data-processing addendum by {date}."
+          },
+          "heading": "Contract review due for {code}",
+          "note": {
+            "agreement": "Renew or replace it before the review date: upload the new version on the Contracts tab. Earlier versions are kept.",
+            "dpa_addendum": "Renew or replace it before the review date: upload the new version on the Contracts tab. Earlier versions are kept."
+          }
+        },
+        "passed": {
+          "subject": "Contract review date passed: {code} · {kind} v{version}",
+          "preheader": "The review date was {date}.",
+          "band": {
+            "agreement": "The review date of this florist agreement has passed.",
+            "dpa_addendum": "The review date of this data-processing addendum has passed."
+          },
+          "heading": "Contract review date passed for {code}",
+          "note": {
+            "agreement": "The agreement is still the current one on file. Upload the renewed version, or edit its review date if the agreement runs on.",
+            "dpa_addendum": "The addendum is still the current one on file. Upload the renewed version, or edit its review date if the addendum runs on."
+          }
+        }
       }
     }
   }

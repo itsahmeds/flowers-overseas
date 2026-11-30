@@ -85,6 +85,16 @@ export const SDK_ADAPTERS = [
     // `scripts/admin-grant.ts` is spec 012 §2.2's `pnpm admin:grant`, over the direct URL too
     // (TASK-217). `scripts/catalogue-parity.ts` is spec 012b's read-only `pnpm catalogue:parity`,
     // one `READ ONLY` transaction against the `--target` it is given (TASK-292).
+    // `scripts/attestations-import.ts` is spec 012b's `pnpm attestations:import`, which carries
+    // the recorded approvals into the review ledger over the direct URL (TASK-293).
+    // `scripts/orders-rotate-tracking.ts` is spec 018 §5.2's `pnpm orders:rotate-tracking`, one
+    // transaction over the direct URL that bumps a token version and audits it (TASK-338).
+    // `scripts/catalogue-parity-catalogue.ts` is the parity's catalogue and price half, inside the
+    // same read-only transaction as `scripts/catalogue-parity.ts` (TASK-294).
+    // `scripts/florists-demo-member.ts` is spec 011 §2's `pnpm florists:demo-member`, one
+    // transaction over the direct URL that links or unlinks a demo florist member (TASK-214).
+    // `scripts/existence-manifest.ts` reads the database's `now()` once through
+    // `DATABASE_BUILD_URL` before `next build` (spec 012b §2.3 F1, TASK-295).
     files: [
       "src/lib/db.ts",
       "scripts/db-migrate.ts",
@@ -93,6 +103,11 @@ export const SDK_ADAPTERS = [
       "seed/index.ts",
       "scripts/admin-grant.ts",
       "scripts/catalogue-parity.ts",
+      "scripts/attestations-import.ts",
+      "scripts/orders-rotate-tracking.ts",
+      "scripts/florists-demo-member.ts",
+      "scripts/catalogue-parity-catalogue.ts",
+      "scripts/existence-manifest.ts",
     ],
     use: "src/lib/db.ts",
   },

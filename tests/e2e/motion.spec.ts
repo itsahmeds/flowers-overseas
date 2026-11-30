@@ -23,7 +23,7 @@
  *  6b. motion 6, premium (spec 004 §14 A-founder-2026-10-19e; TASK-277): every AC-44 bullet it
  *     adds, read after the link's `transitionend` (or 700 ms), on a fine and a coarse pointer, under
  *     both preferences, in `en` and `/ar-XB`, the priority card and the header's primary pill;
- *  7. motion 4 plays once, unless the form was touched first;
+ *  7. (motion 4, the sentence's shimmer, retired with the sentence by TASK-386);
  *  8. the 2 px bar grows from the inline start, in both directions.
  *
  * The bytes the module costs are AC-25's (`tests/e2e/client-js-budget.spec.ts`,
@@ -36,6 +36,9 @@ import { openConsentSettings } from "../support/consent.ts";
 const HOME = "/en";
 const SHOP = "/en/poland/flowers";
 const SHOP_PAGE_2 = `${SHOP}?page=2`;
+/** A page with a primary `Button` (motion 6's pill): the component gallery. */
+const PILL_PAGE = "/dev/components";
+const PRIMARY_PILL = ".fo-pill.bg-accent";
 const PDP = "/en-gb/poland/product/amber-hour";
 const PAGES = [HOME, "/en-gb", SHOP, SHOP_PAGE_2, PDP] as const;
 
@@ -243,7 +246,7 @@ test.describe("1c. the bloom clears, and never starts for another tab (motion 1)
 // it for the bar.
 
 test.describe("1b. a jump inside the page is not a navigation", () => {
-  test("clicking the header's #send on the home shows no loader", async ({
+  test("clicking the action bar's #send on the home shows no loader", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -551,14 +554,16 @@ test.describe("4. motions 11 and 12 never hold back the first viewport (A24 clau
 });
 
 test.describe("5. motion 3: the pending button", () => {
-  test("Continue takes aria-busy and disabled at the same width, and pageshow releases it", async ({
+  test("Show prices takes aria-busy and disabled at the same width, and pageshow releases it", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(HOME);
     // The module loads after the LCP paint (TASK-244): submit once it has run.
     await expect(page.locator("html[data-fo-motion]")).toHaveCount(1);
-    const button = page.locator("button[data-fo-pending]");
+    const button = page.locator(
+      "[data-fo-home-picker] button[data-fo-pending]",
+    );
     await button.scrollIntoViewIfNeeded();
     const before = await button.boundingBox();
     await page.route(
@@ -607,20 +612,19 @@ test.describe("5. motion 3: the pending button", () => {
       );
       return { during, after: read() };
     });
-    expect(states.during).toEqual({
+    // The v3 home's primary action is the picker's "Show prices" (TASK-386), which draws no
+    // arrow: the bloom opens in the label's inline-end padding, as `Button` places it there.
+    expect(states.during).toMatchObject({
       busy: "true",
       disabled: true,
       width: before?.width,
       bloom: "1",
       stem: "fo-bloom-stem",
-      arrow: "0",
-      inArrowSlot: true,
     });
     expect(states.after).toMatchObject({
       busy: null,
       disabled: false,
       bloom: "0",
-      arrow: "1",
     });
   });
 
@@ -630,7 +634,9 @@ test.describe("5. motion 3: the pending button", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(HOME);
     await expect(page.locator("html[data-fo-motion]")).toHaveCount(1);
-    const button = page.locator("button[data-fo-pending]");
+    const button = page.locator(
+      "[data-fo-home-picker] button[data-fo-pending]",
+    );
     await page.route(
       (url) => url.pathname.includes("/api/") || url.pathname !== HOME,
       async (route) => {
@@ -651,7 +657,7 @@ test.describe("5. motion 3: the pending button", () => {
         ).opacity,
       };
     });
-    expect(during).toEqual({ busy: "true", arrow: "1", bloom: "0" });
+    expect(during).toMatchObject({ busy: "true", bloom: "0" });
   });
 });
 
@@ -718,7 +724,7 @@ function reducedViolations(
 }
 
 test.describe("6. reduced motion (AC-6, T-06): opacity of 120 ms or less only", () => {
-  test("the consent sheet, the Menu, the sections and the sentence: a fade at most", async ({
+  test("the consent sheet, the Menu and the sections: a fade at most", async ({
     page,
     isMobile,
   }) => {
@@ -769,8 +775,9 @@ test.describe("6. reduced motion (AC-6, T-06): opacity of 120 ms or less only", 
     await page.waitForTimeout(1500);
     const motions = await recorded(page);
     expect(reducedViolations(motions).length).toBeGreaterThan(0);
+    // The H1's underline (motion 5); the sentence's shimmer left with the sentence (TASK-386).
     expect(motions.map((motion) => motion.what)).toContain(
-      "@keyframes fo-shimmer",
+      "@keyframes fo-underline-draw",
     );
   });
 
@@ -993,15 +1000,17 @@ test.describe("6b. motion 6, premium (A-founder-2026-10-19e; AC-44, T-48)", () =
     ).toBe("underline");
   });
 
-  test("the header's primary pill fades its layer, presses in 120 ms and settles in 200 ms", async ({
+  test("the primary pill fades its layer, presses in 120 ms and settles in 200 ms", async ({
     page,
     isMobile,
   }) => {
-    test.skip(isMobile, "the header's pill shows from `md` up");
+    test.skip(isMobile, "the hover and press are a fine pointer's");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(SHOP);
-    const pill = page.locator("header a.fo-pill").first();
-    // The page and the variant, named: the header's Send flowers is `Button` `primary`.
+    // The header's Send flowers pill left with the mega menu (spec 004 §14
+    // A-founder-2026-10-24a, Q-24d; TASK-383): the gallery's primary `Button` carries motion 6.
+    await page.goto(PILL_PAGE);
+    const pill = page.locator(PRIMARY_PILL).first();
+    // The variant, named: `Button` `primary`.
     expect(await pill.getAttribute("class")).toContain(
       "bg-accent text-on-accent",
     );
@@ -1042,10 +1051,10 @@ test.describe("6b. motion 6, premium (A-founder-2026-10-19e; AC-44, T-48)", () =
     page,
     isMobile,
   }) => {
-    test.skip(isMobile, "the header's pill shows from `md` up");
+    test.skip(isMobile, "the hover and press are a fine pointer's");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(SHOP);
-    const pill = page.locator("header a.fo-pill").first();
+    await page.goto(PILL_PAGE);
+    const pill = page.locator(PRIMARY_PILL).first();
     await pill.hover();
     await page.mouse.down();
     await page.waitForTimeout(200);
@@ -1055,37 +1064,6 @@ test.describe("6b. motion 6, premium (A-founder-2026-10-19e; AC-44, T-48)", () =
     await page.mouse.move(4, 400);
     await page.mouse.up();
     expect(transform).toBe("none");
-  });
-});
-
-test.describe("7. motion 4: once, 800 ms after load, unless the form was touched", () => {
-  test("a reader who touches the sentence first gets no shimmer", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(HOME);
-    await expect(page.locator("html[data-fo-motion]")).toHaveCount(1);
-    const shimmer = await page.evaluate(async () => {
-      document
-        .querySelector<HTMLSelectElement>("form[data-fo-sentence] select")
-        ?.focus();
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      return document
-        .querySelector("form[data-fo-sentence]")
-        ?.getAttribute("data-fo-shimmer");
-    });
-    expect(shimmer).toBeNull();
-  });
-
-  test("an untouched sentence shimmers once (not vacuous)", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(HOME);
-    await expect(page.locator("form[data-fo-sentence]")).toHaveAttribute(
-      "data-fo-shimmer",
-      "",
-    );
   });
 });
 
@@ -1148,11 +1126,17 @@ async function openMenu(page: Page): Promise<void> {
   await expect(panel).toHaveCSS("transform", "none");
 }
 
+/**
+ * A page whose `<main>` holds a primary link (`Button` `primary` with an `href`): the guide's
+ * shop entry. The chrome had one (the header's and the phone Menu's Send pill) until the mega menu
+ * replaced it (spec 004 §14 A-founder-2026-10-24a, Q-24d; TASK-383).
+ */
+const PRIMARY_LINK_PAGE = "/en/send-flowers-to/poland";
+
 /** Clicks the first primary link a reader can see, from inside the page, and reads it twice. */
-async function pressPrimaryLink(page: Page, isMobile: boolean) {
+async function pressPrimaryLink(page: Page) {
   await expect(page.locator("html[data-fo-motion]")).toHaveCount(1);
-  if (isMobile) await openMenu(page);
-  const link = page.locator("a[data-fo-pending]:visible").first();
+  const link = page.locator("main a[data-fo-pending]:visible").first();
   const before = await link.boundingBox();
   const href = (await link.getAttribute("href")) ?? "";
   await holdDocument(page, new URL(href, page.url()).pathname);
@@ -1184,11 +1168,10 @@ async function pressPrimaryLink(page: Page, isMobile: boolean) {
 test.describe("9. motion 3 on every primary action (TASK-283)", () => {
   test("a primary link: aria-busy and aria-disabled at the same width, its bloom and not motion 1's, released on pageshow", async ({
     page,
-    isMobile,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(SHOP);
-    const { before, during, after } = await pressPrimaryLink(page, isMobile);
+    await page.goto(PRIMARY_LINK_PAGE);
+    const { before, during, after } = await pressPrimaryLink(page);
     expect(during).toEqual({
       busy: "true",
       disabled: "true",
@@ -1202,11 +1185,10 @@ test.describe("9. motion 3 on every primary action (TASK-283)", () => {
 
   test("under reduced motion only aria-busy changes: no bloom shows", async ({
     page,
-    isMobile,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(SHOP);
-    const { during } = await pressPrimaryLink(page, isMobile);
+    await page.goto(PRIMARY_LINK_PAGE);
+    const { during } = await pressPrimaryLink(page);
     expect(during).toMatchObject({ busy: "true", bloom: "0", stem: "none" });
   });
 
@@ -1493,7 +1475,7 @@ test.describe("12. motion 10's close half: the Menu and the consent sheet (TASK-
     await page.goto(SHOP);
     await expect(page.locator("html[data-fo-motion]")).toHaveCount(1);
     await openMenu(page);
-    await page.locator("[data-fo-menu-item]").first().focus();
+    await page.locator("[data-fo-menu-accordion] > summary").first().focus();
     await page.keyboard.press("Escape");
     await expect(
       page.locator("details[data-fo-menu][data-fo-closing]"),
@@ -1528,7 +1510,8 @@ test.describe("12. motion 10's close half: the Menu and the consent sheet (TASK-
   }) => {
     test.skip(!isMobile, "the action bar is drawn below md");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(HOME);
+    // The v3 home draws no action bar (TASK-386); the product page does.
+    await page.goto(PDP);
     await expect(page.locator("[data-fo-action-bar]")).toHaveCount(1);
     await openConsentSettings(page);
     const sheet = page.locator('[data-fo-consent-sheet="fixed"]');

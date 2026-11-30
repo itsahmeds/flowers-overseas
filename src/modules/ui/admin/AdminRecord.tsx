@@ -267,17 +267,26 @@ export function AdminKeyValues({
   );
 }
 
-/** A quiet sentence in place of a block (`.ad-banner`): hidden by role, no payment, no actions. */
+/**
+ * A quiet sentence in place of a block (`.ad-banner`): hidden by role, no payment, no actions.
+ * `warn` is `.ad-banner.warn` (butter on the warning rule), e.g. spec 012b's backup warning.
+ */
 export function AdminBanner({
   children,
   small = false,
+  tone = "plain",
 }: {
   readonly children: ReactNode;
   readonly small?: boolean;
+  readonly tone?: "plain" | "warn";
 }): ReactElement {
+  const surface =
+    tone === "warn"
+      ? "bg-butter shadow-[inset_0_0_0_1px_var(--color-warning)]"
+      : "bg-paper-2 shadow-[inset_0_0_0_1px_var(--color-rule)]";
   return (
     <p
-      className={`bg-paper-2 flex flex-wrap items-center gap-x-[12px] gap-y-[6px] rounded-[10px] px-[14px] py-[10px] shadow-[inset_0_0_0_1px_var(--color-rule)] ${
+      className={`${surface} flex flex-wrap items-center gap-x-[12px] gap-y-[6px] rounded-[10px] px-[14px] py-[10px] ${
         small ? "text-[13px]" : "text-[14px]"
       }`}
     >
@@ -354,5 +363,63 @@ export function AdminTimeline({
         </li>
       ))}
     </ol>
+  );
+}
+
+/* ---------------------------------------------------------------- checklist */
+
+/** One condition of the checklist: met or missing, in words. */
+export interface AdminCheck {
+  readonly key: string;
+  readonly met: boolean;
+  readonly text: string;
+}
+
+/**
+ * The status card's condition list (`.ad-pre-list`, TASK-221): a stem tick for a met condition
+ * and a danger cross for a missing one, each also said in words (`metLabel`, `missingLabel`) to a
+ * screen reader, so the state is never colour or glyph alone.
+ */
+export function AdminChecklist({
+  checks,
+  metLabel,
+  missingLabel,
+}: {
+  readonly checks: readonly AdminCheck[];
+  readonly metLabel: string;
+  readonly missingLabel: string;
+}): ReactElement {
+  return (
+    <ul className="grid gap-[6px] text-[14px]">
+      {checks.map((check) => (
+        <li key={check.key} className="text-ink flex items-baseline gap-[10px]">
+          <span
+            aria-hidden="true"
+            className={`w-[18px] flex-none text-center font-bold ${check.met ? "text-stem" : "text-danger"}`}
+          >
+            {check.met ? "✓" : "×"}
+          </span>
+          <span>
+            <span className="sr-only">
+              {check.met ? metLabel : missingLabel}:{" "}
+            </span>
+            {check.text}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A small uppercase label inside a card (`.ad-lbl`). */
+export function AdminLabel({
+  children,
+}: {
+  readonly children: ReactNode;
+}): ReactElement {
+  return (
+    <span className="text-ink-3 text-[12px] font-bold tracking-[0.08em] uppercase">
+      {children}
+    </span>
   );
 }

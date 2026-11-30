@@ -45,7 +45,7 @@ import { toCountryHolidayRow } from "../src/modules/geo/delivery/projections.ts"
 
 import type { SeedTree } from "./check.ts";
 import { datasetRows } from "./diff.ts";
-import { HolidaysFileSchema } from "./schema/index.ts";
+import { HolidaysFileSchema, ProductsFileSchema } from "./schema/index.ts";
 import type { SeedRow } from "./target.ts";
 
 /** The groups `--only` selects, in dependency order. */
@@ -130,6 +130,13 @@ export const INVOICE_PROFILES: readonly SeedDbRow[] = [
 
 /** Locales whose product translations the seed writes; `de`/`pl` stay absent (§6). */
 export const SEEDED_TRANSLATION_LOCALES = ["en", "en-gb"] as const;
+
+/** `product_translation`'s review columns: written on insert only, and always unreviewed. */
+export const REVIEW_COLUMNS = [
+  "reviewed",
+  "reviewed_by",
+  "reviewed_at",
+] as const;
 
 /** The seeded partners per country (`plan/10` §2.4: 3–5). */
 export const DEMO_PARTNERS_PER_COUNTRY = 3;
@@ -216,6 +223,7 @@ function countryRow(country: CountryConfig): SeedDbRow {
     delivery_days: (ops?.deliveryDays ?? []).map(String),
     sunday_delivery: ops?.sundayDelivery ?? "none",
     guide_published: projected.guide_published,
+    sort_weight: country.sortWeight,
     source: "seed",
   };
 }
@@ -356,6 +364,16 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
     },
   ];
 
+  // The facets spec 002 §5.1's `product` row has no column for (TASK-070): the flower types and
+  // colours after the primary and the allergen attribute (`0025_product_facets`), and the occasion
+  // set, which is `product_occasion`. Read from the authored products file the projection reads.
+  const productsRaw = tree.raw.get("products.json");
+  const authoredProducts =
+    productsRaw === undefined ? [] : ProductsFileSchema.parse(productsRaw).rows;
+  const facetsBySku = new Map(
+    authoredProducts.map((product) => [product.sku, product]),
+  );
+
   const catalog: SeedTablePlan[] = [
     {
       group: "catalog",
@@ -369,18 +387,56 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
       table: "product",
       key: ["sku"],
       sourceGuarded: true,
-      rows: datasetTable(dataset, "product", values),
+      rows: datasetTable(dataset, "product", (row) => {
+        const product = facetsBySku.get(row.key["sku"] ?? "");
+        if (product === undefined) {
+          throw new Error(
+            `seed: product ${row.key["sku"] ?? ""} is projected but absent from products.json`,
+          );
+        }
+        return {
+          ...values(row),
+          other_flowers: product.flowerTypes.slice(1),
+          other_colours: product.colours.slice(1),
+          allergen_note: product.allergenNote,
+          core_rank: product.coreRank ?? null,
+        };
+      }),
+    },
+    {
+      group: "catalog",
+      table: "product_occasion",
+      key: ["product_id", "occasion_id"],
+      sourceGuarded: false,
+      rows: authoredProducts.flatMap((product) =>
+        product.occasions.map((occasion, sort) => ({
+          product_id: ref("product", product.sku),
+          occasion_id: ref("occasion", occasion),
+          sort,
+        })),
+      ),
     },
     {
       group: "catalog",
       table: "product_translation",
       key: ["product_id", "locale_code"],
       sourceGuarded: false,
+      // The review columns belong to the ledger (spec 012b §2.4; TASK-293): a translation goes in
+      // unreviewed and `attest()` — the replay of `seed/data/attestations.json` at the end of the
+      // run — is what may mark it reviewed. They are never updated here, so a rerun cannot
+      // un-review an attested row (`review_write_guard()` would refuse it anyway).
+      insertOnlyColumns: [...REVIEW_COLUMNS],
       rows: datasetTable(dataset, "product_translation", (row) =>
         (SEEDED_TRANSLATION_LOCALES as readonly string[]).includes(
           row.key["locale"] ?? "",
         )
-          ? { product_id: ref("product", row.key["sku"] ?? ""), ...values(row) }
+          ? {
+              product_id: ref("product", row.key["sku"] ?? ""),
+              ...values(row),
+              reviewed: false,
+              reviewed_by: null,
+              reviewed_at: null,
+            }
           : undefined,
       ),
     },
@@ -412,6 +468,10 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
         "active_from",
       ],
       sourceGuarded: true,
+      // A price amount is written on insert only (spec 012b §2.6, F2): from a product's first
+      // activation `0044`'s guard refuses any change to it, and a price is corrected by
+      // superseding the row, never by the seed rewriting it.
+      insertOnlyColumns: ["retail_minor"],
       rows: datasetTable(dataset, "country_price", (row) =>
         seededIso2.has(row.key["country"] ?? "")
           ? {

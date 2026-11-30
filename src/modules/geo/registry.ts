@@ -26,12 +26,30 @@ import {
   COUNTRIES,
   type CountryConfig,
   type CountryOperations,
+  type CmsSource,
+  cmsSourceFor,
   countryStatuses,
 } from "../../config/countries.ts";
 
 /** A source of the destination registry. Both answer the same shape (`CountryConfig`). */
 export interface CountryRegistryProvider {
   countries(): Promise<readonly CountryConfig[]>;
+}
+
+/** Where a deployment's destination registry comes from (spec 012b AC-3). */
+export type CountryRegistrySource = CmsSource;
+
+/**
+ * The composition root's rule (spec 012b §2.2, AC-3; TASK-294), `cmsSourceFor()`: `production`,
+ * `staging` and `preview` serve the database's registry (`dbCountryRegistry`) while the
+ * deployment carries the build login (`buildDatabaseConfigured()`), the file's otherwise and in
+ * `development` and `test`. The catalogue's composition root reads the same rule.
+ */
+export function countryRegistrySourceFor(
+  environment: string,
+  buildDatabaseConfigured: boolean,
+): CountryRegistrySource {
+  return cmsSourceFor(environment, buildDatabaseConfigured);
 }
 
 /** The file registry, as a provider. */
@@ -51,7 +69,8 @@ export const COUNTRY_REGISTRY_QUERY = `
          iana_zone,
          to_char(same_day_cutoff_local, 'HH24:MI') AS same_day_cutoff_local,
          delivery_days,
-         sunday_delivery
+         sunday_delivery,
+         sort_weight
   FROM public.country
   ORDER BY iso2`;
 
@@ -68,6 +87,7 @@ export const CountryRegistryRowSchema = z
       .nullable(),
     delivery_days: z.array(z.string().regex(/^[1-7]$/u)),
     sunday_delivery: z.enum(["none", "peak", "always"]),
+    sort_weight: z.number().int(),
   })
   .strict();
 export type CountryRegistryRow = z.infer<typeof CountryRegistryRowSchema>;
@@ -119,8 +139,8 @@ export function countryRegistryFromRows(
       region: country.region,
       nameKey: country.nameKey,
       slugs: country.slugs,
-      // `country.sort_weight` arrives with TASK-395's migration; until then the file's weight.
-      sortWeight: country.sortWeight,
+      // `country.sort_weight` (TASK-395's `0050`), edited on the admin country page (TASK-396).
+      sortWeight: row.sort_weight,
       corridorPagePublished: country.corridorPagePublished,
       guidePublished: row.guide_published,
       ...(country.citiesKey === undefined
@@ -138,6 +158,7 @@ export const COUNTRY_PARITY_FIELDS = [
   "guidePublished",
   "corridorPagePublished",
   "operations",
+  "sortWeight",
 ] as const;
 export type CountryParityField = (typeof COUNTRY_PARITY_FIELDS)[number];
 

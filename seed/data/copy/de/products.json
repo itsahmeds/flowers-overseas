@@ -362,12 +362,12 @@
       "locale": "de",
       "name": "Warsaw Morning",
       "slug": "warsaw-morning",
-      "descriptionMd": "A mixed bouquet built around roses and whatever else the market has that morning — spray flowers, a focal bloom and two kinds of foliage. Eighteen stems as standard, with twelve and twenty-four sizes. Sent for birthdays, thank yous and no occasion at all. The mix is our florist's choice on the day, kept to this size and to mixed colour. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "A mixed bouquet built around roses and whatever else the market has that morning: spray flowers, a focal bloom and two kinds of foliage. Eighteen stems as standard, with twelve and twenty-four sizes. Sent for birthdays, thank yous and no occasion at all. The mix is our florist's choice on the day, kept to this size and to mixed colour. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Warsaw Morning: hand-tied mixed flower bouquet",
       "seoDescription": "A mixed bouquet built around roses with spray flowers, a focal bloom and two foliages. Our florist chooses the mix on the day.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "bf8ab00c7dca5dabdfacd150a7b814f58c867e7f81c0519d23430e5959e342a6"
+      "sourceHash": "08b6e2ab14552abf122b7ead40abb313118bfcd32025f98f8706d5352feea935"
     },
     {
       "entity": "product",
@@ -453,12 +453,12 @@
       "locale": "de",
       "name": "Harvest Light",
       "slug": "harvest-light",
-      "descriptionMd": "Seasonal stems in orange and amber — flowers, seed heads and turning foliage — tied wide for an autumn table. Eighteen stems as standard, twelve or twenty-four available. Sent for housewarmings and thank yous from September onwards. Our florist chooses the stems on the day and keeps them within the orange scheme, so the bouquet reads as autumn rather than as a list. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Seasonal stems in orange and amber (flowers, seed heads and turning foliage) tied wide for an autumn table. Eighteen stems as standard, twelve or twenty-four available. Sent for housewarmings and thank yous from September onwards. Our florist chooses the stems on the day and keeps them within the orange scheme, so the bouquet reads as autumn rather than as a list. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Harvest Light: hand-tied autumn bouquet",
       "seoDescription": "Seasonal stems in orange and amber with flowers, seed heads and turning foliage, tied wide for an autumn table.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "f9b4d8cb26714c805531925df496db48103e4626f99769ceec1b6514ea0f388a"
+      "sourceHash": "3a54ea0c8cfede6ab7c1e5360da9193fe60519961f6242daef58606f1b42e1a3"
     },
     {
       "entity": "product",
@@ -479,12 +479,12 @@
       "locale": "de",
       "name": "Spring Post",
       "slug": "spring-post",
-      "descriptionMd": "Yellow spring stems — narcissi, tulips, mimosa or ranunculus depending on the week — tied loose with their own leaves. Eighteen stems as standard, twelve or twenty-four on request. Sent for Easter, Women's Day and Mother's Day. Our florist chooses within the yellow scheme, because the spring window for each of these flowers is only a few weeks long. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Yellow spring stems (narcissi, tulips, mimosa or ranunculus, depending on the week) tied loose with their own leaves. Eighteen stems as standard, twelve or twenty-four on request. Sent for Easter, Women's Day and Mother's Day. Our florist chooses within the yellow scheme, because the spring window for each of these flowers is only a few weeks long. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Spring Post: hand-tied yellow spring bouquet",
       "seoDescription": "Yellow spring stems: narcissi, tulips, mimosa or ranunculus, tied loose with their own leaves. For Easter and Mother's Day.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "5b19a602c6e80167ca78132cf6da015f07288f936aae50c9d63439388d1e7a88"
+      "sourceHash": "13b72352b07e4c32df1fd2f7e7e32025bb5cc3533141dd42672fb4fe38439e00"
     },
     {
       "entity": "product",
@@ -492,12 +492,12 @@
       "locale": "de",
       "name": "Old Town",
       "slug": "old-town",
-      "descriptionMd": "Red carnations with ruscus, tied in the round in the old style and wrapped in plain paper. Eighteen stems as standard, with twelve and twenty-four sizes. A long-lasting, unfussy bouquet for a birthday, a name day or a Sunday visit; carnations often last two weeks in water. Carnations are always the flower; the foliage follows the season. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Red carnations with ruscus, tied in the round in the old style and wrapped in plain paper. Eighteen stems as standard, with twelve and twenty-four sizes. A long-lasting, unfussy bouquet for a birthday, a name day or a Sunday visit. Carnations are always the flower; the foliage follows the season. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Old Town: hand-tied red carnation bouquet",
       "seoDescription": "Eighteen red carnations with ruscus, tied in the round in the old style. Long-lasting, for a birthday, a name day or a Sunday visit.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "a9c05e65d5243f232951335ece11b18cc4c17f6d52f5f4e19ce9e43683275ae7"
+      "sourceHash": "faf89d95d59874071f4d648fd562b13ad800fe34441ca2ee3fda094f6f3d0608"
     },
     {
       "entity": "product",
@@ -700,12 +700,12 @@
       "locale": "de",
       "name": "Linen Basket",
       "slug": "linen-basket",
-      "descriptionMd": "Pastel alstroemeria arranged in a lined linen-look basket, long-lasting and easy to keep topped up with water. Small, medium as standard, or large. Sent for a new baby, a get-well or a birthday; alstroemeria often lasts two weeks. We keep the pastel scheme, and our florist chooses shades and any filler from the day's delivery. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Pastel alstroemeria arranged in a lined linen-look basket, long-lasting and easy to keep topped up with water. Small, medium as standard, or large. Sent for a new baby, a get-well or a birthday. We keep the pastel scheme, and our florist chooses shades and any filler from the day's delivery. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Linen Basket: pastel alstroemeria in a basket",
       "seoDescription": "Pastel alstroemeria arranged in a lined linen-look basket, long-lasting. For a new baby, a get-well or a birthday. Three sizes.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "490747568e4c21cf0dafcd4edf9e26ebbcb20bc021b5297b37fbbfa08cd682d0"
+      "sourceHash": "c981ca19e66170904aab2c0ffe9f3c6d35d794b0e05eeb176cb6dbf03eae7ab2"
     },
     {
       "entity": "product",
@@ -739,12 +739,12 @@
       "locale": "de",
       "name": "Twin Orchid",
       "slug": "twin-orchid",
-      "descriptionMd": "A two-stem white moth orchid in a heavier pot — the same plant as our single-stem orchid with twice the flower and a fuller shape. One size. Sent for weddings, anniversaries and retirements, where a plant that lasts says more than cut flowers. Always a white two-stem moth orchid; the pot is chosen by our florist to match the plant's height. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "A two-stem white moth orchid in a heavier pot: the same plant as our single-stem orchid with twice the flower and a fuller shape. One size. Sent for weddings, anniversaries and retirements, where a plant that lasts says more than cut flowers. Always a white two-stem moth orchid; the pot is chosen by our florist to match the plant's height. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Twin Orchid: two-stem white orchid plant",
       "seoDescription": "A two-stem white moth orchid in a heavier pot, twice the flower of the single. For weddings, anniversaries and retirements.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "070b07013bb3cb56c0341f008810edbeb8a2838fa2790c76894e517fb62b9ca2"
+      "sourceHash": "7da14727002299ff53745c1fa5e8223021da7aa1af496a518c63ef6b7a1baa42"
     },
     {
       "entity": "product",
@@ -765,12 +765,12 @@
       "locale": "de",
       "name": "Anthurium",
       "slug": "anthurium",
-      "descriptionMd": "An anthurium with red spathes and glossy leaves in a plain pot — modern, upright and hard to kill in a warm room. One size. Sent for housewarmings and congratulations, and it flowers on and off through the year. Always a red anthurium; the number of open spathes and the pot finish depend on our florist's stock that week. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "An anthurium with red spathes and glossy leaves in a plain pot: modern, upright and hard to kill in a warm room. One size. Sent for housewarmings and congratulations, and it flowers on and off through the year. Always a red anthurium; the number of open spathes and the pot finish depend on our florist's stock that week. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Anthurium: red anthurium plant in a pot",
       "seoDescription": "An anthurium with red spathes and glossy leaves in a plain pot. Modern, upright, easy care. For housewarmings and congratulations.",
       "translationStatus": "machine",
       "reviewed": false,
-      "sourceHash": "d3629c536212ac7094a4f0a67c707be058d2341534ead2ba6e886e489ba7b386"
+      "sourceHash": "3ebd8594ac27c8ebb5960d0be6e3ef1df40c3df6271e2276a7450fe0dbeffa23"
     },
     {
       "entity": "product",

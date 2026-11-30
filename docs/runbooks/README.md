@@ -11,19 +11,31 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [railway-cloudflare-setup](railway-cloudflare-setup.md) | Standing the Railway `web` service up on `staging`: config-as-code, the 24 pasted variables, the `STAGING_BASIC_AUTH` wall, the health checks, `pnpm railway:check`, and what is still to verify against the live URL (ADR-0018) |
 | [branch-protection](branch-protection.md) | Required checks, merge method and review policy on `main`, and the verifier |
 | [payment-webhook-down](payment-webhook-down.md) | Stripe/Mollie webhooks failing or delayed |
+| [alerts](alerts.md) | What each routing and notification alert means and what to do: `routing.no_partner`, `routing.sla_overdue`, `notifications.florist_bounce`, `webhook.dead` (Resend), the `webhook-signature:resend` rule |
+| [discount-codes](discount-codes.md) | Creating a code, the below-cost and reduction-claim warnings, announcing it, disabling it, reading its cost, what the lawyer and the accountant confirm |
+| [finance](finance.md) | Reading the finance overview and a florist's Money tab, what each reason means, backfilling fees, confirming a tax question with its evidence file, what the CSV is and is not, and the florist Relationship record |
+| [invoices](invoices.md) | An invoice refused, a stuck render, a hash mismatch, re-issuing, the year's series, the backfill |
 | [florist-declines-peak](florist-declines-peak.md) | A partner declines during a peak day |
+| [whatsapp-phase1](whatsapp-phase1.md) | Pasting the offer and stop messages of a WhatsApp florist from the founder email (spec 016 W) |
 | [csp-enforce](csp-enforce.md) | Enforcing the Content-Security-Policy: what `CSP_REPORT_ONLY=false` enforces and where, reading the Report-Only evidence with the flight-block noise filtered, the per-instance rate-limit caveat, the staging-first flip and the rollback with a Cloudflare purge |
 | [analytics-consent](analytics-consent.md) | Turning GA4 on: the consent plumbing, the RoPA-affecting env variable, the verification order, turning it off again |
 | [imagery](imagery.md) | Generating, reviewing, deriving and committing product imagery: the Phase-0 ladder and its byte caps, the 2026-09-18 review record, the C2PA carry-forward, replacing an image |
+| [seed-catalogue](seed-catalogue.md) | Editing a product, adding a destination's prices, running `seed:check`, reading a `seed:diff`, re-seeding a database safely, and what "never touch `source = 'real'`" means in practice |
 | [visual-baselines](visual-baselines.md) | Which platform's screenshots decide pass or fail, refreshing the Linux set from a Mac, the measured 0.1 % threshold, and how a reviewer judges a baseline commit |
 | [design-system](design-system.md) | Adding a token or a component, the contrast manifest, `<bdi>` and `mirror-in-rtl`, the gallery, updating a visual baseline, reading the bundle table and a red Lighthouse job |
+| [info-and-legal-pages](info-and-legal-pages.md) | Editing, approving and versioning the ten trust and legal pages, publishing a lawyer-reviewed version, the de/pl drafts, the trader-identity flip checklist (the gated pages' axe run and the imprint's baseline, the five legal risks), the go-live copy batch |
 | [i18n-translations](i18n-translations.md) | Adding a message key, drafting a locale, reading the reviewed share, handing a locale to a native reviewer, what makes a locale indexable |
 | [hreflang-regression](hreflang-regression.md) | Hreflang or canonical regression found in Search Console or the auditor |
 | [sitemap-or-robots-broken](sitemap-or-robots-broken.md) | Sitemap or `robots.txt` serving the wrong thing |
 | [sla-breach-vendor](sla-breach-vendor.md) | Delivery SLA breached by a fulfilment partner |
+| [checkout](checkout.md) | Opening and closing the demo per country, production data before the first demo order, the daily cap, retention per environment, the refused-post echo cookie, what turning the guard off requires, rollback |
+| [catalogue](catalogue.md) | The catalogue in admin (spec 012b): the founder setup before the first production edit (backups, the build login, the publish target and token, parity), putting a florist's bouquets on sale, publishing and its refusals, going live and back, the backup warning, reverting the cutover |
 | [pricing](pricing.md) | Setting and superseding a price, reading a `PricePoint`, stale FX, the 30-day-lowest figure, the mutation → cache-tag map, the checklist for changing a band |
 | [peak-day](peak-day.md) | Peak-day readiness and on-the-day procedure |
 | [rollback](rollback.md) | Reverting a deploy, a migration or a task |
 | [host-failover](host-failover.md) | Moving off Vercel to the Railway + Cloudflare fallback (ADR-0012) |
 | [data-breach](data-breach.md) | Personal-data breach: containment, assessment, 72-hour notification |
 | [dsar](dsar.md) | Data-subject access, deletion or portability request |
+| [basket-reminders](basket-reminders.md) | Basket reminder emails (spec 034): the founder checklist before production, the automatic pause, a buyer asking to stop, rotating `CONTACT_HMAC_SECRET` |
+| [fraud-review](fraud-review.md) | Fraud pre-checks and review (spec 021): the pay-step checks, the card-testing pause, the gate before routing and the review queue |
+| [reviews](reviews.md) | Reviews (spec 022a): moderating a review, the review alerts and takedown requests |

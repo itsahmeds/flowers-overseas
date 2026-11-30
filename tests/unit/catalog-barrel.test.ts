@@ -30,9 +30,11 @@ import { COUNTRIES } from "../../src/config/countries.ts";
 import { CURRENCIES } from "../../src/config/currencies.ts";
 import { MODULES } from "../../scripts/check-layout.ts";
 import { findDatabaseImports } from "../../scripts/check-no-db-imports.ts";
+import { isServerActionModule } from "./support/import-closure.ts";
 import * as catalog from "../../src/modules/catalog/index.ts";
 import {
   catalogProviders,
+  withCatalogProviders,
   type CatalogProviders,
 } from "../../src/modules/catalog/providers.ts";
 
@@ -92,6 +94,8 @@ function reachableFrom(entry: string): Reached {
   const walk = (file: string, chain: readonly string[]): void => {
     if (files.includes(file)) return;
     files.push(file);
+    // A `"use server"` module reaches a client as action references only (TASK-522).
+    if (file !== entry && isServerActionModule(sourceOf(file))) return;
     for (const specifier of specifiersOf(sourceOf(file))) {
       const local = resolveLocal(file, specifier);
       if (local === null) {
@@ -227,7 +231,14 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "QuoteSchema",
         "TierKeySchema",
         "availability",
+        // spec 012b §2.3 (TASK-295): existence now, and a publish's diff.
+        "existenceDiff",
+        "existsNow",
         "isProductIndexable",
+        // spec 012b §5.2 (AC-39; TASK-294): the saleability term, for spec 010's placement.
+        "isSaleable",
+        // spec 012b §2.3 (TASK-295): the publish diff's family test.
+        "isStructuralPath",
         "lowestPriceInLast30Days",
         "quote",
         "verifyQuote",
@@ -275,7 +286,15 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "listingLocales",
         "listingPages",
         "listingView",
+        // the sitemap row's two reads (TASK-116, spec 008 §6 / AC-19): the verdict
+        // `listingView()` carries, and the dated sources of the row's `<lastmod>`.
+        "listingDatedSources",
+        "listingPageIndexability",
         "productCardView",
+        // spec 012b AC-5 (TASK-296): a grid's half of "the database AND the running manifest".
+        "productPageAdmitted",
+        // spec 012b §2.8: the go-live preflight's "n of 6" (TASK-300).
+        "productCountFloor",
         // spec 043 §5.2 (TASK-290): photographed products first, re-exported from the design system.
         "photoFirst",
         "publishedCountries",
@@ -312,15 +331,23 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         // `PRODUCT_COUNT_FLOOR`'s reason.
         "ProductPageIdentitySchema",
         "ProductParamsSchema",
+        "ProductSearchParamsSchema",
         "listProductPages",
         "localeProductParams",
         "productExistenceCounts",
         "productExistenceSummaryMarkdown",
         "productPageExists",
         "productPrebuildPages",
+        "productSearchParams",
         // The language popup's per-locale paths of one product page (TASK-197).
         "productAlternatePaths",
         "writeProductExistenceSummary",
+        // The product sitemap row's three reads (TASK-131): the bare URL's verdict, its
+        // hreflang cluster (also the PDP head's, TASK-132) and the dated data behind its
+        // `<lastmod>`.
+        "bareProductPageIndexability",
+        "productHreflang",
+        "productDatedSources",
         // spec 009's product view model (TASK-125): the single input to the page, its JSON-LD
         // and its sitemap row, the tier ladder and the totals table it is built from, and the
         // PDP descriptor for spec 007's engine. `trustClaims` and `fxStates` are value sets; the
@@ -342,6 +369,12 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "productJsonLd",
         "productOfferGateOpen",
         "productOfferNode",
+        // spec 046's Google Merchant feed (TASK-453): a projection of the same view and node.
+        "buildGoogleFeed",
+        "eligibleFeedKeys",
+        "googleFeedDocument",
+        "longestNonDeliveryRun",
+        "previewGoogleFeed",
         // spec 008's listing structured data (TASK-115): the listings' JSON-LD nodes from one
         // `ListingView`, the cards the `ItemList` lists, and the occasions index's grouping that
         // the page and its `ItemList` share so the list's order is the order shown.
@@ -352,9 +385,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         // link into the shop" with "does this destination have a shop root in this locale", so
         // `src/modules/geo` never reads the catalogue (spec 008 AC-20).
         "corridorShopEntry",
-        // the header in a destination's context (spec 043 §5.2; TASK-288): which destination a
-        // route is in, and where each header shop item links there, read by the `@header` slot.
-        "destinationShopLinks",
+        // the header in a destination's context (spec 043 §5.3 A; TASK-288): which destination a
+        // route is in, read by the `@header` slot to build the mega menu there (TASK-383).
         "pageDestination",
         // the occasions index's page component (TASK-113): the page that puts every occasion hub
         // two clicks from any document, which is how AC-21's depth bound closes for the hubs.
@@ -379,36 +411,133 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "countryVersionOf",
         "parseChooserNext",
         "parseChooserPath",
+        // the remembered country's prices document (spec 004 item 3, AC-80; TASK-391).
+        "pricesDocuments",
+        "rememberedPricesView",
         // site search's catalogue reads (spec 045 §5.2; TASK-401): an entity's copy in a locale,
         // the card's photograph test, and the margin band per product (all 0 until TASK-405).
         "entityCopy",
         "hasCardPhoto",
         "listingHref",
         "rankBandsFor",
+        // spec 004 §14 A-founder-2026-10-24a item 3 (TASK-385): the chooser's one decision, its
+        // `303` with the `fo_dest` cookie, its boundary schemas and its page.
+        "ChooserPage",
+        "ChooserQuerySchema",
+        "ChooserSearchParamsSchema",
+        "ChooserToSchema",
+        "choiceRoutePath",
+        "chooserChoiceResponse",
+        "chooserPageState",
+        "chooserPageView",
+        "chosenInput",
+        "closestCountries",
+        "decideChooser",
+        "destCookieHeader",
+        "isShopCountry",
+        "normaliseCountryInput",
+        "resolveCountryInput",
+        // TASK-392/394: the `from` hint the chooser carries (its query key, its boundary schema
+        // and its parser), the product page's chooser link, and the not-available page's closest
+        // matches (the pure ranking and its catalogue read).
+        "CHOOSER_FROM_KEY",
+        "ChooserFromQuerySchema",
+        "chooserFrom",
+        "closestMatches",
+        "productChooserHref",
+        "rankClosestMatches",
+        // the mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383), from the
+        // existence functions, the taxonomy and the registries; its committed inputs stay inside.
+        "megaMenuModel",
+        // spec 004 §14 A-founder-2026-10-24a item 4 (TASK-386, TASK-387): the home's model and
+        // the dedupe rule (AC-98).
+        "dedupeSection",
+        "homeView",
+        // Spec 012b §2.5, §2.6 (TASK-297, TASK-298): the shared catalogue rules, typed prices,
+        // the price-change confirmation and the margin view. Pure.
+        "HARD_RULES",
+        "SOFT_RULES",
+        "RULE_IDS",
+        "copyViolations",
+        "hardViolations",
+        "isHardRule",
+        "openPriceViolations",
+        "priceViolations",
+        "slugUniqueViolations",
+        "slugViolations",
+        "softViolations",
+        "tierViolations",
+        "violation",
+        "parseMinorInput",
+        "DraftPriceReplaceSchema",
+        "PriceChangeSchema",
+        "ProductDelistSchema",
+        "pricePreview",
+        "marginVerdict",
+        "marginView",
+        "suggestedPrice",
+        // Spec 030b (TASK-443): the warning line a supply flag names, read, never copied.
+        "payoutShareWarningBp",
+        // Spec 023 (GA4 item facts), exported on main before this list named it.
+        "ga4ProductFacts",
       ].sort(),
     );
   });
 
-  it("has the module's Phase 0 files and no `db/` implementation yet", () => {
+  it("has the module's files, the `db/` providers among them (TASK-070)", () => {
     expect(moduleFiles.sort()).toEqual([
       // This page in every launch locale, for the language links (TASK-233).
       `${moduleDir}/alternates.ts`,
       `${moduleDir}/availability.ts`,
       `${moduleDir}/cache.ts`,
+      // The chooser's answer: the decision, the 303 and the page's view (TASK-385).
+      `${moduleDir}/chooser-choice.ts`,
       // The chooser's paths (spec 004 §14 A-founder-2026-10-24a item 3; TASK-381).
       `${moduleDir}/chooser.ts`,
+      // The not-available page's closest matches (TASK-392).
+      `${moduleDir}/closest-matches.ts`,
+      // Spec 012b §2.6 (TASK-298): typed prices, the price change, the margin view. Pure.
+      `${moduleDir}/cms/margin.ts`,
+      `${moduleDir}/cms/money-input.ts`,
+      `${moduleDir}/cms/price-change.ts`,
       `${moduleDir}/copy.ts`,
       // The one country order: `sortWeight`, then collation (item 13; TASK-381).
       `${moduleDir}/country-order.ts`,
+      // The database providers (spec 005 §5.2 `db/`, AC-27; TASK-070): the module's adapter
+      // directory, the one place in it that may import a database client.
+      `${moduleDir}/db/catalogue.ts`,
+      `${moduleDir}/db/fx.ts`,
+      `${moduleDir}/db/index.ts`,
+      // The approved uploaded photos (spec 012b §2.7; TASK-524).
+      `${moduleDir}/db/media.ts`,
+      `${moduleDir}/db/price.ts`,
+      `${moduleDir}/db/read.ts`,
+      // The `saleable_offer` view (spec 012b AC-39; TASK-294).
+      `${moduleDir}/db/saleable.ts`,
+      // Existence now and the publish diff (spec 012b §2.3; TASK-295).
+      `${moduleDir}/existence.ts`,
       `${moduleDir}/flags.ts`,
+      // Deep-frozen provider values, shared by `static/` and `db/` (TASK-148, TASK-070).
+      `${moduleDir}/frozen.ts`,
+      // The locale home's model, products first (spec 004 §14 A-founder-2026-10-24a item 4).
+      `${moduleDir}/home.ts`,
       `${moduleDir}/index.ts`,
       // What a basket line shows about its bouquet (spec 010 item 6; TASK-349).
       `${moduleDir}/line-display.ts`,
       `${moduleDir}/listing.ts`,
       // The listings' JSON-LD over their view (spec 008 AC-17, AC-18; TASK-115).
       `${moduleDir}/listingSchema.ts`,
+      // The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
+      `${moduleDir}/mega-menu.ts`,
+      `${moduleDir}/merchantFeed.ts`,
       `${moduleDir}/observability.ts`,
+      // "Our order" (spec 008 AC-9 as amended; TASK-390).
+      `${moduleDir}/our-order.ts`,
       `${moduleDir}/params.ts`,
+      // The photographs a render shows, installed as the manifest in force (TASK-524).
+      `${moduleDir}/photos.ts`,
+      // One country's price bands (spec 008 AC-90; TASK-390).
+      `${moduleDir}/price-bands.ts`,
       `${moduleDir}/pricing/equivalents.ts`,
       `${moduleDir}/pricing/fx.ts`,
       `${moduleDir}/pricing/history.ts`,
@@ -422,7 +551,11 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // The PDP's JSON-LD over its view (spec 009 AC-18; TASK-130).
       `${moduleDir}/productSchema.ts`,
       `${moduleDir}/providers.ts`,
+      // One catalogue read scope outside a render (TASK-294 carry-forward 1; TASK-295).
+      `${moduleDir}/read-scope.ts`,
       `${moduleDir}/read.ts`,
+      // The remembered country's prices document (spec 004 item 3, AC-80; TASK-391).
+      `${moduleDir}/remembered-prices.ts`,
       `${moduleDir}/routes.ts`,
       `${moduleDir}/schemas.ts`,
       // Site search's catalogue reads (spec 045 §5.2; TASK-401).
@@ -438,16 +571,31 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/static/index.ts`,
       `${moduleDir}/types.ts`,
       `${moduleDir}/ui/CategoryHubPage.tsx`,
+      `${moduleDir}/ui/ChooserPage.tsx`,
       `${moduleDir}/ui/CountryCategoryPage.tsx`,
       `${moduleDir}/ui/CountryOccasionPage.tsx`,
       `${moduleDir}/ui/CountryShopRootPage.tsx`,
       `${moduleDir}/ui/HubHero.tsx`,
+      // The products-first hub blocks (spec 008 §14 A-founder-2026-10-24a; TASK-388).
+      `${moduleDir}/ui/HubProductsFirst.tsx`,
       `${moduleDir}/ui/ListingBreadcrumb.tsx`,
       `${moduleDir}/ui/ListingChrome.tsx`,
+      // The facet line of a `?price=` or `?colour=` result (spec 008 AC-90; TASK-390).
+      `${moduleDir}/ui/ListingFacetLine.tsx`,
       `${moduleDir}/ui/OccasionHubPage.tsx`,
       `${moduleDir}/ui/OccasionsIndexPage.tsx`,
       `${moduleDir}/ui/PageLocaleSwitcher.tsx`,
       `${moduleDir}/ui/labels.ts`,
+      // What the three country listings' head says (spec 043 item 1, §5.3 E; TASK-289).
+      `${moduleDir}/ui/listingHead.ts`,
+      // The not-available page's view (TASK-392).
+      `${moduleDir}/unavailable.ts`,
+      // Approved uploads joined to the seed media manifest (spec 012b §2.7; TASK-524).
+      `${moduleDir}/uploaded-photos.ts`,
+      // Spec 012b §2.5 (TASK-297): the shared catalogue rules with their ids.
+      `${moduleDir}/validate/catalogue.ts`,
+      `${moduleDir}/validate/index.ts`,
+      `${moduleDir}/validate/rules.ts`,
     ]);
   });
 });
@@ -464,6 +612,9 @@ describe("the barrel exposes no provider, dataset or database symbol (AC-2, T-01
       "dbPriceProvider",
       "dbFxRateProvider",
       "catalogProviders",
+      // The composition root's test hook (TASK-070): swapping providers is the seam's, not a caller's.
+      "withCatalogProviders",
+      "createDbCatalogProviders",
       "CatalogueDatasetPendingError",
       // The flag seam is internal too (spec 005 §12): callers ask for the add-ons they may
       // offer, never for the state of a flag, so spec 002's `feature_flag` table can take the
@@ -504,6 +655,11 @@ describe("the barrel exposes no provider, dataset or database symbol (AC-2, T-01
           : Array.isArray(value)
             ? "value-set"
             : typeof value;
+      // TASK-392/394: the chooser's `from` query key is a URL parameter name, not data.
+      if (name === "CHOOSER_FROM_KEY") {
+        expect(value, name).toBe("from");
+        continue;
+      }
       expect(kind, name).toMatch(/^(?:schema|value-set|function)$/);
     }
   });
@@ -572,12 +728,16 @@ describe("the barrel exposes no provider, dataset or database symbol (AC-2, T-01
     }
   });
 
-  it("imports no database client, ORM or driver anywhere in the module", () => {
+  it("imports no database client, ORM or driver anywhere in the module outside `db/`", () => {
     expect(findDatabaseImports(repoRoot, [moduleDir])).toEqual([]);
   });
 
-  it("reads no `DATABASE_URL` and names no database package in any module file", () => {
-    for (const file of moduleFiles) {
+  it("reads no `DATABASE_URL` and names no database package in any module file outside `db/`", () => {
+    const outsideDb = moduleFiles.filter(
+      (file) => !file.startsWith(`${moduleDir}/db/`),
+    );
+    expect(outsideDb.length).toBeLessThan(moduleFiles.length);
+    for (const file of outsideDb) {
       const source = sourceOf(file);
       expect(source, file).not.toContain("DATABASE_URL");
       for (const specifier of specifiersOf(source)) {
@@ -646,6 +806,27 @@ describe("the provider seam and its Phase 0 stubs", () => {
 
   it("returns the same shape on every call, so nothing caches a connection", () => {
     expect(Object.keys(catalogProviders())).toEqual(Object.keys(providers));
+  });
+
+  it("swaps the composition root for the body of `withCatalogProviders()` only, one swap at a time (TASK-070)", async () => {
+    const other: CatalogProviders = {
+      ...providers,
+      flags: { flags: () => Promise.resolve([]) },
+    };
+    const seen = await withCatalogProviders(other, async () => {
+      await expect(
+        withCatalogProviders(providers, () => Promise.resolve(null)),
+      ).rejects.toThrow(/one swap at a time/u);
+      return catalogProviders();
+    });
+    expect(seen.flags).toBe(other.flags);
+    expect(catalogProviders().flags).toBe(providers.flags);
+    expect(catalogProviders()).not.toBe(catalogProviders());
+
+    await expect(
+      withCatalogProviders(other, () => Promise.reject(new Error("boom"))),
+    ).rejects.toThrow("boom");
+    expect(catalogProviders().flags).toBe(providers.flags);
   });
 
   /**

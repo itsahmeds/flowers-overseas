@@ -102,6 +102,10 @@ export {
   type PickerState,
   type PickerStateTerms,
   checkoutDeliveryWindow,
+  checkoutEntries,
+  checkoutEntryFor,
+  type CheckoutDeployment,
+  type CheckoutEntry,
   cutoffAt,
   deliveryCalendar,
   deliveryReasonKeys,
@@ -111,6 +115,27 @@ export {
   pickerStates,
   reasonFor,
   toCountryHolidayRow,
+  // The delivery countdown's facts (spec 004 §14 A-founder-2026-10-24a item 10; TASK-393).
+  DELIVERY_SLOT_COUNT,
+  type DeliverySlot,
+  type DeliverySlots,
+  nextDeliverySlots,
+  // Zone arithmetic (spec 016 §5.2 routing windows; TASK-327).
+  addDays,
+  instantAt,
+  minuteOfDay,
+  zonedDate,
+  zonedMinuteOfDay,
+  // Monthly flowers' dates (spec 049 §5.2; TASK-481).
+  type PlanScheduleInput,
+  type PlanScheduleResult,
+  type StandardDateSources,
+  daysBetween,
+  holidayCoverageUntil,
+  isStandardDate,
+  monthlyTarget,
+  nextStandardDate,
+  planSchedule,
 } from "./delivery/index.ts";
 // The corridor page: existence rule, states, view model and blocks (spec 007 §5.2; TASK-091).
 export {
@@ -165,3 +190,29 @@ export {
   DestinationsHubPage,
   type DestinationsHubPageProps,
 } from "./ui/DestinationsHubPage.tsx";
+// Country go-live's rules (spec 012b §2.8, AC-25; TASK-300): the three boundaries of §5.2, the
+// preflight's reasons, the status graph and the fiscal inputs. The database half (the facts, the
+// two commands) is `src/modules/admin/countries.ts`.
+export {
+  CountryStatusFlipSchema,
+  GoLiveFiscalFieldsSchema,
+  PreflightResultSchema,
+  VatRateBpSchema,
+  confirmsCode,
+  coreRangeOverride,
+  coreRangeVerdict,
+  evaluatePreflight,
+  fiscalInputsFor,
+  flipRefusal,
+  preflightReasons,
+  supplyModels,
+  type CoreFlorists,
+  type CoreRangeVerdict,
+  type CountryStatusFlip,
+  type FlipRefusal,
+  type GoLiveFiscalFields,
+  type PreflightFacts,
+  type PreflightReason,
+  type PreflightResult,
+  type SupplyModel,
+} from "./go-live.ts";

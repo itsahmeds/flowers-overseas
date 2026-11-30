@@ -22,12 +22,17 @@
  *
  * **Every entry with no page is absent** (AC-14 as §14 A20 amends it; TASK-173). An entry is drawn
  * exactly when `./header-model.ts` resolves it to a URL; this file has no `published` branch, so a
- * go-live is a data flip in `src/config/site-links.ts`. No search and no account cluster: each
- * would be a control that does nothing. The phone's Menu opens something real (A24 clause 3 lifts
+ * go-live is a data flip in `src/config/site-links.ts`. No account cluster: it would be a control
+ * that does nothing. **Search** (spec 045 §14 A-founder-2026-11-08a item 2, TASK-520): a visible
+ * field on every page, one GET form (`./HeaderSearch.tsx`). From `md` it sits in the 64 px row
+ * between the logo and the row's end, 240 to 480 px wide, and the six items keep their 48 px
+ * second row at every width (the item-row fallback: the sticky header is 114 px from `md`); below
+ * `md` the same form is a full-width 56 px row under the 64 px row, inside the sticky header
+ * (122 px). The Menu keeps its own form. The phone's Menu opens something real (A24 clause 3 lifts
  * A20 clause 2's omission of it), and so does the Basket link since `/{locale}/basket` answers 200
- * (spec 010 §14 A-founder-2026-10-22 D10, item 13 "Spec 004"; TASK-349): an icon link after
- * "Send flowers", beside the Menu on a phone, with a count slot the motion module fills after the
- * LCP paint.
+ * (spec 010 §14 A-founder-2026-10-22 D10, item 13 "Spec 004"; TASK-349): an icon link at the end
+ * of the row, beside the Menu on a phone, with a count slot the motion module fills after the LCP
+ * paint.
  *
  * **A reserved box, the same before and after hydration** (AC-7). One Server Component and no
  * `<button>`; the Menu is a native disclosure, and its one island (`MotionIsland`, which adds `Esc` with
@@ -52,7 +57,6 @@ import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 
 import { BASKET_MAX_LINES } from "../../../config/basket.ts";
-import { CATEGORY_NAV_LABEL_KEY } from "../../../config/categories.ts";
 import { COMPANY, whatsappHref } from "../../../config/company.ts";
 import { BASKET_LINK_REL } from "../../../config/site-links.ts";
 import { anyDeliveryDatesOpen } from "../../../config/countries.ts";
@@ -61,6 +65,7 @@ import {
   isLocaleCode,
   xDefaultLocale,
 } from "../../../config/locales.ts";
+import { MEGA_MENU_NAV_LABEL_KEY } from "../../../config/mega-menu.ts";
 import { LocaleSwitcher, formatNumber, localePath } from "../../i18n/index.ts";
 import { BasketCountBadge } from "../basket/BasketCountBadge.tsx";
 import { AfterPaint } from "../deferred/AfterPaint.tsx";
@@ -68,20 +73,40 @@ import { MotionLoader } from "../deferred/MotionLoader.tsx";
 import { Icon } from "../icons/Icon.tsx";
 import { Mark } from "../icons/Mark.tsx";
 import { Wordmark } from "../icons/Wordmark.tsx";
-import { Button } from "../primitives/Button.tsx";
 import { NoticeBar } from "../primitives/NoticeBar.tsx";
 import { PAGE_FRAME } from "../primitives/layout.tsx";
+import { HeaderSearchField, HeaderSearchForm } from "./HeaderSearch.tsx";
+import { MegaMenuAccordions, MegaMenuNav } from "./MegaMenu.tsx";
 import { MenuSheet } from "./MenuSheet.tsx";
 import {
-  type HeaderItem,
-  type HeaderListingHrefs,
+  type HeaderSelectorModel,
+  SendingToSelector,
+} from "./SendingToSelector.tsx";
+import {
   headerAccountItems,
   headerBasketHref,
-  headerCategoryItems,
   headerCurrencyCode,
   headerEndClusterItems,
-  headerSendHref,
+  headerSearchForm,
 } from "./header-model.ts";
+import { SUGGEST_QUERY_MARK } from "../search/suggest-mark.ts";
+import type { MegaMenuModel } from "./mega-model.ts";
+
+/** No menu: a header with no route behind it draws none rather than a wrong one. */
+const EMPTY_MEGA_MENU: MegaMenuModel = { context: null, panels: [] };
+
+/**
+ * The masthead's columns (spec 045 §14 A-founder-2026-11-08a item 2, `chrome-*.dc.html` 2026-11-08
+ * sections). Below `md`: the logo's flexible column, then the Basket where drawn and the Menu; the
+ * search field spans the second row. From `md`, at every width: the logo, the field (240 to
+ * 480 px), the free space, the row's end and the Basket; the six items span the second row.
+ * Literal class names, so Tailwind compiles each.
+ */
+const MASTHEAD_COLUMNS = {
+  basket:
+    "grid-cols-[minmax(0,1fr)_auto_auto] md:grid-cols-[auto_minmax(240px,480px)_minmax(0,1fr)_auto_auto]",
+  none: "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(240px,480px)_minmax(0,1fr)_auto_auto]",
+} as const;
 
 /**
  * next-intl's translator, deliberately **unnamespaced**: the registries carry fully-qualified keys
@@ -116,39 +141,6 @@ export const CHROME_WRAP = PAGE_FRAME;
  */
 
 /**
- * One category link. A plain text link in the desktop row (17 px, muted ink, padded to 44 px) and
- * a chip in the mobile row (`--text-sm`, card fill with a rule edge, 44 px, fully rounded) — one
- * DOM node, two looks, so the two artboards cannot list different entries.
- */
-const CATEGORY_LINK = [
-  // Mobile: the chip.
-  "inline-flex flex-none items-center whitespace-nowrap min-h-(--target-min) px-[16px] rounded-full bg-card text-sm text-ink-muted shadow-[inset_0_0_0_1px_var(--color-rule)]",
-  // Desktop: the text link.
-  "xl:px-0 xl:rounded-none xl:bg-transparent xl:shadow-none xl:text-[17px]",
-  "hover:text-ink",
-].join(" ");
-
-function CategoryEntry({
-  item,
-  t,
-}: {
-  readonly item: HeaderItem;
-  readonly t: Translator;
-}): ReactElement {
-  return (
-    <li className="flex-none">
-      <a
-        className={CATEGORY_LINK}
-        data-fo-header-item={item.id}
-        href={item.href}
-      >
-        {registryLabel(t, item.labelKey)}
-      </a>
-    </li>
-  );
-}
-
-/**
  * A decorative `·` or `|` between two claims or controls. `data-fo-sep` lets the notice line hide
  * one that would open the line (see the claims span below).
  */
@@ -164,12 +156,18 @@ export interface SiteHeaderProps {
   /** The locale of the document the header is rendered on; it drives every URL and the currency. */
   readonly locale: string;
   /**
-   * The URLs of the listing pages the category row may link to **that exist in this locale**, by
-   * link id (`./header-model.ts` `headerListingTargets()`; spec 008 §14 A14; TASK-173). The
-   * document layout resolves them, because only the catalogue knows which hub exists in German
-   * and `src/modules/ui` may not import it. Absent → those entries are not drawn.
+   * The mega menu as this route draws it (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383):
+   * `megaMenuModel(locale, iso2 | null)` from the catalogue, composed by the `@header` slot in
+   * `app/` because `src/modules/ui` may not read the catalogue. Absent → no menu (a unit render,
+   * the gallery), never a stale one.
    */
-  readonly listingHrefs?: HeaderListingHrefs;
+  readonly megaMenu?: MegaMenuModel;
+  /**
+   * The "Sending to" selector as this route draws it (spec 004 §14 A-founder-2026-10-24a item 5;
+   * TASK-384): `headerSelectorModel()` from the catalogue, composed by the `@header` slot like the
+   * menu. Absent → no selector.
+   */
+  readonly selector?: HeaderSelectorModel | undefined;
   /**
    * The notice bar's "Prices include delivery and VAT" claim, decided **by the route** (founder,
    * 2026-10-04: "Every price includes VAT and delivery. dont write this on home"). The `@header`
@@ -194,6 +192,15 @@ export interface SiteHeaderProps {
    * `chrome-*` "Basket current" state). Decided by the route, like the price claim.
    */
   readonly basketCurrent?: boolean;
+  /**
+   * The results page's words and destination (spec 045 AC-43): its header field holds the query
+   * as `value` and the resolved `to`. Decided by the route; absent on every prebuilt page, whose
+   * field has no `value` and whose `to` is the URL's destination.
+   */
+  readonly searchValue?: {
+    readonly q: string;
+    readonly to: string | undefined;
+  };
 }
 
 /**
@@ -203,17 +210,6 @@ export interface SiteHeaderProps {
  */
 const BASKET_LINK =
   "text-ink hover:bg-paper-3 relative inline-grid size-(--target-min) place-items-center rounded-full no-underline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus aria-[current=page]:shadow-[inset_0_0_0_1.5px_var(--color-ink)]";
-
-/**
- * The desktop row's gap once the Basket link takes its column. The basket board draws 22 px at
- * 1440 (`.hx-hdr .nav ul`); at 1280 the eight links, the pill and the 44 px icon ran the links
- * under the wordmark on the Linux runner (German is about 10 px longer still), so the gap eases
- * from 22 px at a 1440 px viewport to 16 px at 1280, which keeps the board's 32 px column gap to the
- * logo (`tests/e2e/header.spec.ts`). `vw`, not a container unit: a size container would also become
- * the containing block of the Menu sheet.
- */
-const BASKET_ROW_GAP =
-  "xl:gap-[clamp(16px,calc(16px_+_(100vw_-_1280px)_*_0.0375),22px)]";
 
 /**
  * Every state the count can take, for `../basket/basket-count.ts`: index 0 the empty link
@@ -252,10 +248,12 @@ export function NoticePriceClaim(): ReactElement {
 
 export function SiteHeader({
   locale,
-  listingHrefs = {},
+  megaMenu = EMPTY_MEGA_MENU,
+  selector,
   priceClaim = <NoticePriceClaim />,
   switcher = <LocaleSwitcher locale={locale} />,
   basketCurrent = false,
+  searchValue,
 }: SiteHeaderProps): ReactElement {
   const t = useTranslations();
   // Namespace-bound for the one key with an ICU argument (`{currency}`).
@@ -265,8 +263,7 @@ export function SiteHeader({
   const currency = headerCurrencyCode(locale);
   // The category row, then whatever the registry publishes after it (account, for florists): each
   // is an entry with a page, or it is not an item at all.
-  const entries = [
-    ...headerCategoryItems(locale, listingHrefs),
+  const endItems = [
     ...headerEndClusterItems(locale),
     ...headerAccountItems(locale),
   ];
@@ -274,6 +271,45 @@ export function SiteHeader({
   // between the logo and the Menu; from `md` after "Send flowers".
   const basketHref = headerBasketHref(locale);
   const basket = basketHref !== undefined;
+  // The search (spec 045 §14 A-founder-2026-11-08a items 1 and 2; TASK-520): always the search
+  // path; the destination is the mega menu's context, the URL's country with a shop (spec 043 §2
+  // A's rule), or on the results page the `to` it searched. Never a cookie or a header.
+  const destination =
+    searchValue === undefined ? megaMenu.context : (searchValue.to ?? null);
+  const searchForm = headerSearchForm(locale, destination);
+  const searchLabels = {
+    label: t("nav.search.label"),
+    submit: t("nav.search.submit"),
+  };
+  // Whole keys, so `pnpm i18n:check`'s usage scan reads each one (TASK-521).
+  const suggestLabels = {
+    kinds: {
+      product: registryLabel(t, "search.suggest.kind.product"),
+      occasion: registryLabel(t, "search.suggest.kind.occasion"),
+      category: registryLabel(t, "search.suggest.kind.category"),
+      destination: registryLabel(t, "search.suggest.kind.destination"),
+      page: registryLabel(t, "search.suggest.kind.page"),
+    },
+    counts: Array.from({ length: 7 }, (_, count) =>
+      t("search.suggest.count", { count }),
+    ),
+    all: t("search.suggest.all", { query: SUGGEST_QUERY_MARK }),
+    list: searchLabels.label,
+  };
+  // The selector's strings (AC-93): in context the URL's country, else the choose line.
+  const selectorLabels =
+    selector === undefined
+      ? undefined
+      : {
+          summary:
+            selector.country === null
+              ? t("nav.sendingToChoose")
+              : t("nav.sendingTo", { country: selector.country.name }),
+          picker: t("home.picker.label"),
+          search: t("home.picker.search"),
+          submit: t("home.picker.submit"),
+          remember: t("shop.choose.remember"),
+        };
   const { contact, tradingName } = COMPANY;
   /** A19's single chrome predicate: may this document assert a delivery date at all? */
   const datesOpen = anyDeliveryDatesOpen();
@@ -384,61 +420,98 @@ export function SiteHeader({
           <MotionLoader />
         </AfterPaint>
         <div
-          className={`grid ${basket ? "grid-cols-[minmax(0,1fr)_auto_auto] xl:grid-cols-[auto_minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[auto_minmax(0,1fr)_auto]"} grid-rows-[64px_auto] items-center gap-x-(--space-sm2) xl:grid-rows-[82px] xl:gap-x-(--space-lg2) ${CHROME_WRAP}`}
+          className={`grid ${MASTHEAD_COLUMNS[basket ? "basket" : "none"]} grid-rows-[64px_auto] items-center gap-x-(--space-sm2) md:gap-x-[16px] ${CHROME_WRAP}`}
           data-fo-header-band="masthead"
         >
           {/* The logo: the mark and the outlined wordmark; the wordmark's name (the trading name)
-              names the link. */}
+              names the link. The 2026-11-08 boards: 28 and 19 px on a phone; from 768 to 1023 the
+              34 px mark alone (the wordmark stays the link's name, visually hidden), so the field
+              keeps its 240 px; 28 and 19 px from 1024; 34 and 22 px from 1280. */}
           <a
-            className="text-logo-ink inline-flex min-h-(--target-min) max-w-full min-w-0 items-center gap-[10px] justify-self-start"
+            className="text-logo-ink col-start-1 row-start-1 inline-flex min-h-(--target-min) max-w-full min-w-0 items-center gap-[10px] justify-self-start"
             data-fo-header-logo
             href={home}
           >
-            <Mark className="h-[28px] w-[28px] flex-none xl:h-[38px] xl:w-[38px]" />
+            <Mark className="h-[28px] w-[28px] flex-none md:h-[34px] md:w-[34px] lg:h-[28px] lg:w-[28px] xl:h-[34px] xl:w-[34px]" />
             {/* `min-w-0`: on a phone narrower than the artboard the wordmark scales down inside
-                its column rather than running under the Send pill (it keeps its aspect ratio). */}
+                its column rather than running under the Menu (it keeps its aspect ratio). */}
             <Wordmark
-              className="h-[19px] min-w-0 shrink xl:h-[25px]"
+              className="h-[19px] min-w-0 shrink md:max-lg:sr-only xl:h-[22px]"
               label={tradingName}
             />
           </a>
 
-          {/* The eight links: a scrolling chip row under the logo on mobile, one row of text links
-              between the logo and the pill on desktop. */}
-          <nav
-            aria-label={registryLabel(t, CATEGORY_NAV_LABEL_KEY)}
-            className={`${basket ? "col-span-3" : "col-span-2"} row-start-2 -mx-(--gutter-s) min-w-0 max-md:hidden md:-mx-(--gutter) xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:mx-0`}
-            data-fo-header-band="categories"
-          >
+          {/* The search field (spec 045 §14 A-founder-2026-11-08a item 2; TASK-520): one form.
+              Below `md` a full-width 56 px row under the 64 px row, its 1 px rule above, inside the
+              sticky header; from `md` in the 64 px row after the logo, 240 to 480 px. */}
+          {searchForm === undefined ? null : (
+            <HeaderSearchField
+              className="border-rule col-span-full row-start-2 -mx-(--gutter-s) flex min-h-[57px] items-center border-t px-(--gutter-s) py-[6px] md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:block md:min-h-0 md:border-t-0 md:p-0"
+              form={searchForm}
+              label={searchLabels.label}
+              locale={locale}
+              submit={searchLabels.submit}
+              suggest={suggestLabels}
+              {...(searchValue === undefined ? {} : { value: searchValue.q })}
+            />
+          )}
+
+          {/* The six mega menu items (spec 004 §14 A-founder-2026-10-24a item 5): from `md`, at
+              every width, on a second 48 px row under a rule, which does not scroll (spec 045 §14
+              A-founder-2026-11-08a item 2's fallback); below `md` in the Menu. The panels hang
+              from the header, the sticky frame, so opening one moves nothing below it (AC-102). */}
+          <MegaMenuNav
+            className="border-rule col-span-full row-start-2 -mx-(--gutter-s) flex min-h-[48px] items-center border-t px-[calc(var(--gutter)-11px)] max-md:hidden md:-mx-(--gutter)"
+            locale={locale}
+            model={megaMenu}
+            navLabel={registryLabel(t, MEGA_MENU_NAV_LABEL_KEY)}
+          />
+
+          {/* The "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384): from
+              `md` in the 64 px row's free column, at its end, before account and basket (the
+              2026-11-08 boards' `.sx-r1 .cm-seld`); below `md` it is the Menu's first line. */}
+          {selector === undefined || selectorLabels === undefined ? null : (
+            <div className="col-start-3 row-start-1 justify-self-end max-md:hidden">
+              <SendingToSelector
+                labels={selectorLabels}
+                model={selector}
+                placement="bar"
+              />
+            </div>
+          )}
+
+          {/* The row's end: account and the rest once their pages are published (A20: an entry
+              with no page is absent). */}
+          {endItems.length === 0 ? null : (
             <ul
-              className={`m-0 flex list-none gap-(--space-sm) overflow-x-auto px-(--gutter-s) pb-(--space-sm2) md:px-(--gutter) xl:justify-end ${basket ? BASKET_ROW_GAP : "xl:gap-[26px]"} xl:overflow-visible xl:px-0 xl:pb-0`}
+              className="row-start-1 m-0 flex list-none items-center gap-[18px] p-0 max-md:hidden md:col-start-4"
+              data-fo-header-end=""
             >
-              {entries.map((item) => (
-                <CategoryEntry item={item} key={item.id} t={t} />
+              {endItems.map((item) => (
+                <li key={item.id}>
+                  <a
+                    className="text-ink-muted hover:text-ink inline-flex min-h-(--target-min) items-center text-sm"
+                    data-fo-header-item={item.id}
+                    href={item.href}
+                  >
+                    {registryLabel(t, item.labelKey)}
+                  </a>
+                </li>
               ))}
             </ul>
-          </nav>
-
-          {/* The one action: to the home's sentence (`#send`, TASK-177's form). */}
-          <Button
-            className={`col-start-2 row-start-1 max-md:hidden xl:col-start-3`}
-            href={headerSendHref(locale)}
-            size="sm"
-          >
-            {t("nav.send")}
-          </Button>
+          )}
 
           {/* The Basket link (spec 010 §14 A-founder-2026-10-22 D10, AC-70): the same static
               HTML for every visitor, `rel="nofollow"` (the page is `noindex` and disallowed in
               robots), its name `nav.basket` and an empty badge slot of a fixed 20 x 20 px. The
               motion module, after the LCP paint, reads `fo_basket` and writes the figure and the
               `nav.basketCount` name from `data-fo-basket` (`../basket/basket-count.ts`). Below
-              `md` it sits between the logo and the Menu (spec 010 §13 Q26); from `md` after the
-              pill. */}
+              `md` it sits between the logo and the Menu (spec 010 §13 Q26); from `md` it ends
+              the row, after the selector, search and account (the mega menu board's row). */}
           {basketHref === undefined ? null : (
             <a
               aria-current={basketCurrent ? "page" : undefined}
-              className={`${BASKET_LINK} col-start-2 row-start-1 justify-self-end md:col-start-3 xl:col-start-4`}
+              className={`${BASKET_LINK} col-start-2 row-start-1 justify-self-end md:col-start-5`}
               data-fo-basket={JSON.stringify(
                 basketCountStates(locale, t("nav.basket"), (count) =>
                   nav("basketCount", { count }),
@@ -453,15 +526,11 @@ export function SiteHeader({
             </a>
           )}
 
-          {/* Below `md`: the Menu, the header's second and last control (§14 A24 clause 3). It
-              holds the same entries, Send flowers, the switcher, the currency and the help line;
-              from `md` up it is `display: none` and the row, the pill and the strip draw them. */}
+          {/* Below `md`: the Menu, the header's last control (§14 A24 clause 3). It holds the
+              selector (TASK-384), the six items as accordions with the desktop panels' entries,
+              the switcher, the currency and the help line; from `md` up it is `display: none`. */}
           <MenuSheet
-            className={
-              basket
-                ? "col-start-3 row-start-1 justify-self-end md:hidden [&>summary]:gap-[8px] [&>summary]:px-[12px]"
-                : "col-start-2 row-start-1 justify-self-end md:hidden"
-            }
+            className={`${basket ? "col-start-3" : "col-start-2"} row-start-1 justify-self-end md:hidden ${basket ? "[&>summary]:gap-[8px] [&>summary]:px-[12px]" : ""}`}
             currency={{
               code: currency,
               label: nav("currency.label", { currency }),
@@ -473,13 +542,36 @@ export function SiteHeader({
             label={t("nav.menu.label")}
             // The reviewed "Close", reused (spec 004 §14 A-founder-2026-10-19c clause 3; no new key).
             closeLabel={t("consent.close")}
-            links={entries.map((item) => ({
+            links={endItems.map((item) => ({
               id: item.id,
               href: item.href,
               label: registryLabel(t, item.labelKey),
             }))}
-            navLabel={registryLabel(t, CATEGORY_NAV_LABEL_KEY)}
-            send={{ href: headerSendHref(locale), label: t("nav.send") }}
+            menu={<MegaMenuAccordions locale={locale} model={megaMenu} />}
+            {...(selector === undefined || selectorLabels === undefined
+              ? {}
+              : {
+                  selector: (
+                    <SendingToSelector
+                      labels={selectorLabels}
+                      model={selector}
+                      placement="sheet"
+                    />
+                  ),
+                })}
+            {...(searchForm === undefined
+              ? {}
+              : {
+                  search: (
+                    <HeaderSearchForm
+                      form={searchForm}
+                      idPrefix="menu-search"
+                      label={searchLabels.label}
+                      submit={searchLabels.submit}
+                    />
+                  ),
+                })}
+            navLabel={registryLabel(t, MEGA_MENU_NAV_LABEL_KEY)}
             switcher={switcher}
           />
         </div>

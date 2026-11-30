@@ -14,8 +14,20 @@ export interface AdminNavItem {
   readonly key:
     | "home"
     | "orders"
+    | "risk"
+    | "reviews"
     | "applications"
     | "partners"
+    | "supply"
+    | "payouts"
+    | "discounts"
+    | "finance"
+    | "basketReminders"
+    | "catalogue"
+    | "media"
+    | "countries"
+    | "coverage"
+    | "publish"
     | "flags"
     | "audit"
     | "users";
@@ -34,16 +46,105 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     built: true,
   },
   {
+    // Spec 021 §5.3 (TASK-494): the risk review queue, for `risk.review` (admin, ops).
+    key: "risk",
+    href: "/admin/risk",
+    permissions: ["risk.review"],
+    built: true,
+  },
+  {
+    // Spec 022a §5.3 (TASK-372): the reviews queue, for `reviews.moderate` (admin, ops).
+    key: "reviews",
+    href: "/admin/reviews",
+    permissions: ["reviews.moderate"],
+    built: true,
+  },
+  {
     key: "applications",
     href: "/admin/applications",
     permissions: ["application.manage"],
-    built: false,
+    built: true,
   },
   {
     key: "partners",
     href: "/admin/partners",
     permissions: ["partner.edit", "partner.payout"],
-    built: false,
+    built: true,
+  },
+  {
+    // Spec 030b §14.2 B (TASK-443): the Supply matrix, after Florists, for `supply.view`.
+    key: "supply",
+    href: "/admin/supply",
+    permissions: ["supply.view"],
+    built: true,
+  },
+  {
+    // Spec 030a §2.8 (TASK-367): the payouts pages, for `payouts.manage` (admin, finance).
+    key: "payouts",
+    href: "/admin/payouts",
+    permissions: ["payouts.manage"],
+    built: true,
+  },
+  {
+    // Spec 047 §5.3 (TASK-446): the discount codes, for `discounts.read` (admin, finance).
+    key: "discounts",
+    href: "/admin/discounts",
+    permissions: ["discounts.read"],
+    built: true,
+  },
+  {
+    // Spec 030b §5.3 (TASK-440): the finance overview and order list, for `finance.view` (admin).
+    key: "finance",
+    href: "/admin/finance",
+    permissions: ["finance.view"],
+    built: true,
+  },
+  {
+    // Spec 034 §14 item 4, §13 Q12 (TASK-452): "Basket emails", the admin role only (revenue
+    // figures included), through `finance.view`, which only `admin` holds.
+    key: "basketReminders",
+    href: "/admin/basket-reminders",
+    permissions: ["finance.view"],
+    built: true,
+  },
+  // Spec 012b §2.5 (TASK-297): the product editor. Every role reads the list; editing is
+  // `catalogue.edit`, prices `price.edit`.
+  {
+    key: "catalogue",
+    href: "/admin/catalogue/products",
+    permissions: ["catalogue.edit", "price.edit"],
+    built: true,
+  },
+  // Spec 012b §2.7 (TASK-299): every photo, the upload and the review. Upload is `media.upload`,
+  // review `media.review` (both admin and content).
+  {
+    key: "media",
+    href: "/admin/media",
+    permissions: ["media.upload", "media.review"],
+    built: true,
+  },
+  // Spec 012b §2.8 (TASK-300): every destination and its go-live check; any admin role reads
+  // it, only `country.status` (admin) flips a status.
+  {
+    key: "countries",
+    href: "/admin/countries",
+    permissions: [],
+    built: true,
+  },
+  // Spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the product × country coverage
+  // matrix, beside the countries, for `catalogue.read`.
+  {
+    key: "coverage",
+    href: "/admin/coverage",
+    permissions: ["catalogue.read"],
+    built: true,
+  },
+  // Spec 012b §2.3 (TASK-295): structural changes go out here.
+  {
+    key: "publish",
+    href: "/admin/publish",
+    permissions: ["catalogue.publish"],
+    built: true,
   },
   {
     key: "flags",

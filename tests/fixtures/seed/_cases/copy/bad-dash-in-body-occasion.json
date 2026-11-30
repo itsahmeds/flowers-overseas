@@ -1,0 +1,18 @@
+{
+  "family": "copy",
+  "rule": "dash-in-body",
+  "replaces": "copy/en/occasions.json",
+  "expect": "`descriptionMd` carries an em dash (U+2014)",
+  "why": "spec 004 §14 A-orchestrator-2026-11-01a, AC-117, and spec 008 §14 A-founder-2026-10-21c, AC-77: no em dash, spaced en dash or spaced hyphen in a description; the name day row with its old dash put back.",
+  "ops": [
+    {
+      "op": "setRow",
+      "match": {
+        "key": "name_day"
+      },
+      "set": {
+        "descriptionMd": "A name day matters as much as a birthday in Poland and much of central Europe, and is unknown elsewhere. Carnations, a mixed bunch or a modest bouquet is the register — this is a small, frequent gift, not a grand one. Calendars differ by country, so the destination page carries the local one. Every order is made by hand and delivered in person by our florist in the recipient's city."
+      }
+    }
+  ]
+}

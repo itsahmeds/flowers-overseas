@@ -183,6 +183,40 @@ const CASES: readonly {
       ),
     file: "content/pages/en/guarantee.md",
   },
+  // Spec 011 AC-7 / T-07 (TASK-210): the florists family's three rules of its own.
+  {
+    rule: "florist-faq-count",
+    what: "a florists' landing with seven questions",
+    files: () =>
+      withFile("pages/en/for-florists.md", (s) =>
+        s.replace(
+          /  - q: "In which language do orders arrive\?"\n    a: "[^"]*"\n  - q: "Do I need a registered business\?"\n    a: "[^"]*"\n/u,
+          "",
+        ),
+      ),
+    file: "content/pages/en/for-florists.md",
+    field: "faq",
+  },
+  {
+    rule: "florist-landing-blocks",
+    what: "a florists' landing with the questions before the steps",
+    files: () =>
+      withFile("pages/en/for-florists.md", (s) =>
+        s.replace("  - id: steps\n", "  - id: questions-first\n"),
+      ),
+    file: "content/pages/en/for-florists.md",
+    field: "sections",
+  },
+  {
+    rule: "walkthrough-words",
+    what: "a walkthrough under 350 words of prose",
+    files: () =>
+      withFile("pages/en/how-orders-work.md", (s) =>
+        s.replaceAll(/\\n\\n[^"]*"\n    screen:/gu, '"\n    screen:'),
+      ),
+    file: "content/pages/en/how-orders-work.md",
+    field: "sections",
+  },
 ];
 
 describe("pages:check (T-05 / AC-5)", () => {
@@ -555,6 +589,198 @@ describe("the shared claim patterns, one case per label (AC-5, AC-8)", () => {
   });
 });
 
+/**
+ * `/break 270` HOLE 10 (carried to TASK-184): one hit row per **alternation branch** of every
+ * claim pattern, not one per label. Each row names the exact text the pattern returns, so a branch
+ * deleted from `CLAIM_PATTERNS` (or from `DELIVERY_TIMING_PATTERN`, which `seed:check` reads too)
+ * turns its own row red: either nothing matches, or a different branch does and returns other text.
+ * `corridor:check` and `seed:check` read the same two patterns, so these rows hold for both.
+ */
+const BRANCH_ROWS: readonly {
+  readonly label: string;
+  readonly hit: string;
+  readonly match: string;
+}[] = [
+  {
+    label: "delivery timing",
+    hit: "We offer next-day flowers.",
+    match: "next-day",
+  },
+  {
+    label: "delivery timing",
+    hit: "We offer same day flowers.",
+    match: "same day",
+  },
+  {
+    label: "delivery timing",
+    hit: "It takes two working days.",
+    match: "working days",
+  },
+  {
+    label: "delivery timing",
+    hit: "The lead time is short.",
+    match: "lead time",
+  },
+  {
+    label: "delivery timing",
+    hit: "Arriving on time or late.",
+    match: "or late",
+  },
+  {
+    label: "delivery timing",
+    hit: "It arrives within 4 hours.",
+    match: "within 4 hours",
+  },
+  {
+    label: "delivery timing",
+    hit: "Please order by 2pm.",
+    match: "order by 2pm",
+  },
+  {
+    label: "delivery timing",
+    hit: "Choose 10am for delivery tomorrow.",
+    match: "10am for delivery tomorrow",
+  },
+  { label: "cutoff", hit: "Mind the cutoffs.", match: "cutoffs" },
+  { label: "cutoff", hit: "Mind the cut off.", match: "cut off" },
+  {
+    label: "delivery date",
+    hit: "Pick from the delivery dates.",
+    match: "delivery dates",
+  },
+  {
+    label: "delivery date",
+    hit: "It is delivered today.",
+    match: "delivered today",
+  },
+  {
+    label: "delivery date",
+    hit: "We deliver tomorrow.",
+    match: "deliver tomorrow",
+  },
+  {
+    label: "delivery date",
+    hit: "It arrives by tomorrow.",
+    match: "by tomorrow",
+  },
+  {
+    label: "delivery date",
+    hit: "It comes on the date they picked.",
+    match: "on the date they picked",
+  },
+  {
+    label: "florist count",
+    hit: "We know 300+ florists.",
+    match: "300+ florists",
+  },
+  {
+    label: "florist count",
+    hit: "We know dozens of florists.",
+    match: "dozens of florists",
+  },
+  {
+    label: "florist count",
+    hit: "We know thousands of florists.",
+    match: "thousands of florists",
+  },
+  {
+    label: "florist count",
+    hit: "We are a network of florists.",
+    match: "a network of florists",
+  },
+  { label: "rating", hit: "See our ratings.", match: "ratings" },
+  { label: "rating", hit: "Five stars from everyone.", match: "stars" },
+  { label: "rating", hit: "A star-rated shop.", match: "star-rated" },
+  { label: "review", hit: "See our reviews.", match: "reviews" },
+  { label: "review", hit: "Read a testimonial.", match: "testimonial" },
+  { label: "review", hit: "Find us on Trustpilot.", match: "trustpilot" },
+  {
+    label: "delivery photo",
+    hit: "You get delivery photos.",
+    match: "delivery photos",
+  },
+  {
+    label: "delivery photo",
+    hit: "You get a photo of the delivery.",
+    match: "photo of the delivery",
+  },
+  {
+    label: "delivery photo",
+    hit: "They photograph the bouquet at the doorstep.",
+    match: "photograph the bouquet at the doorstep",
+  },
+  {
+    label: "delivery photo",
+    hit: "We photographed it on the door.",
+    match: "photographed it on the door",
+  },
+  {
+    label: "delivery photo",
+    hit: "You get proof of delivery.",
+    match: "proof of delivery",
+  },
+];
+
+describe("HOLE 10: one hit row per alternation branch of the claim patterns", () => {
+  it("covers every label", () => {
+    expect([...new Set(BRANCH_ROWS.map((row) => row.label))]).toEqual(
+      CLAIM_PATTERNS.map((claim) => claim.label),
+    );
+  });
+
+  it.each(BRANCH_ROWS)(
+    '$label returns exactly "$match" for "$hit"',
+    ({ label, hit, match }) => {
+      const claim = CLAIM_PATTERNS.find((c) => c.label === label);
+      expect(claim?.pattern.exec(hit)?.[0].toLowerCase()).toBe(match);
+      // The gate itself fails the sentence on a trust page, under that label.
+      const files = sectionBody(
+        "pages/en/about.md",
+        "We are not taking orders yet.",
+        hit,
+      );
+      expect(
+        checkInfoCorpus(files)
+          .filter((problem) => problem.rule === "trust-claims")
+          .map((problem) => problem.message.split(" claim ")[0]),
+      ).toContain(`makes a ${label}`);
+    },
+  );
+});
+
+/**
+ * `/break 270` HOLE 11 (carried to TASK-184): a claim in an FAQ question and in a section item's
+ * title is read, each naming its own field. Dropping the `faq.N.q` push, or the item title from
+ * the item's text, in `proseOf()` turns its case red.
+ */
+describe("HOLE 11: the FAQ question and the item title are prose too", () => {
+  it("a claim in a help question fails trust-claims at faq.1.q", () => {
+    const files = sectionBody(
+      "pages/en/help.md",
+      'q: "Can I order now?"',
+      'q: "Can I read your reviews?"',
+    );
+    expect(
+      checkInfoCorpus(files)
+        .filter((problem) => problem.rule === "trust-claims")
+        .map((problem) => problem.field),
+    ).toEqual(["faq.1.q"]);
+  });
+
+  it("a claim in a step's title fails trust-claims at that item", () => {
+    const files = sectionBody(
+      "pages/en/how-it-works.md",
+      'title: "You order from us."',
+      'title: "Next-day, from us."',
+    );
+    expect(
+      checkInfoCorpus(files)
+        .filter((problem) => problem.rule === "trust-claims")
+        .map((problem) => problem.field),
+    ).toEqual(["sections.0.items.0"]);
+  });
+});
+
 describe("pages:check, continued", () => {
   it("prints the §11 summary table, one row per file", () => {
     const table = summaryTable(FILES);
@@ -571,6 +797,124 @@ describe("pages:check, continued", () => {
       encoding: "utf8",
     });
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain("all 13 rules clean");
+    expect(result.stdout).toContain("all 16 rules clean");
+  });
+});
+
+/**
+ * Spec 011 AC-7 / T-07 (TASK-210): `pages:check` covers both florists files and fails one fixture
+ * each of the four §6 and §13 Q11 cases, naming file, field and rule; the merged tree is clean
+ * (the `is clean on the committed tree` case above reads the same corpus, florists included).
+ */
+describe("pages:check over the florists family (spec 011 AC-7, T-07)", () => {
+  function problemsOf(
+    files: ReturnType<typeof withFile>,
+    rule: PagesCheckRule,
+  ) {
+    return checkInfoCorpus(files).filter((problem) => problem.rule === rule);
+  }
+
+  it("reads both florists files in every locale that has them", () => {
+    const paths = FILES.map((file) => file.path);
+    for (const locale of ["en", "en-gb", "de", "pl"]) {
+      expect(paths).toContain(`pages/${locale}/for-florists.md`);
+      expect(paths).toContain(`pages/${locale}/how-orders-work.md`);
+    }
+  });
+
+  it('fails banned-words on "partner" in the landing\'s prose (§13 Q11 keeps the ban)', () => {
+    const problems = problemsOf(
+      sectionBody(
+        "pages/en/for-florists.md",
+        "We find the buyer and talk to them in their language.",
+        "We are your partner and talk to the buyer in their language.",
+      ),
+      "banned-words",
+    );
+    expect(problems).toEqual([
+      expect.objectContaining({
+        file: "content/pages/en/for-florists.md",
+        field: "sections.0.bullets.0",
+        rule: "banned-words",
+      }),
+    ]);
+  });
+
+  it("fails scale-claim on a digit-bearing claim in the walkthrough", () => {
+    const problems = problemsOf(
+      sectionBody(
+        "pages/en/how-orders-work.md",
+        "Tell us before you deliver and say what you used instead.",
+        "Like our 40 florists, tell us before you deliver and say what you used instead.",
+      ),
+      "scale-claim",
+    );
+    expect(problems).toEqual([
+      expect.objectContaining({
+        file: "content/pages/en/how-orders-work.md",
+        field: "sections.4.body",
+        rule: "scale-claim",
+      }),
+    ]);
+  });
+
+  it("fails trust-claims on a delivery-photo sentence the file's honestyAllow does not list", () => {
+    const problems = problemsOf(
+      sectionBody(
+        "pages/en/for-florists.md",
+        "You add one photo of the delivered bouquet.",
+        "You add the delivery photo for the buyer.",
+      ),
+      "trust-claims",
+    );
+    expect(problems).toEqual([
+      expect.objectContaining({
+        file: "content/pages/en/for-florists.md",
+        field: "sections.1.bullets.3",
+        rule: "trust-claims",
+      }),
+    ]);
+  });
+
+  it("fails walkthrough-words on a walkthrough one word under 350, and passes it at 350", () => {
+    const source = FILES.find(
+      (file) => file.path === "pages/en/how-orders-work.md",
+    )?.source;
+    expect(source).toBeDefined();
+    // The committed English walkthrough carries 385 words of prose (intro and section bodies).
+    const words = (n: number) =>
+      Array.from({ length: n }, () => "word").join(" ");
+    const trimmed = (target: number) =>
+      withFile("pages/en/how-orders-work.md", (s) => {
+        // Replace the photo step's second paragraph so the file holds exactly `target` words.
+        const paragraph =
+          "One clear photo of the bouquet is enough. Your phone's camera opens from the page, and the photo is sent without its location or any other details stored in the file. Once the photo is in, the recipient's details leave your screen, because you no longer need them.";
+        expect(s).toContain(paragraph);
+        const others = 385 - paragraph.split(" ").length;
+        return s.replace(paragraph, words(target - others));
+      });
+    expect(problemsOf(trimmed(349), "walkthrough-words")).toEqual([
+      expect.objectContaining({
+        file: "content/pages/en/how-orders-work.md",
+        field: "sections",
+        rule: "walkthrough-words",
+      }),
+    ]);
+    expect(problemsOf(trimmed(350), "walkthrough-words")).toEqual([]);
+  });
+
+  it("does not run the buyer relay rule on florist-facing prose, and still runs it on a trust page", () => {
+    const florist = sectionBody(
+      "pages/en/for-florists.md",
+      "You make the bouquet from what is fresh that morning.",
+      "You accept the order and make the bouquet from what is fresh that morning.",
+    );
+    expect(problemsOf(florist, "relay-language")).toEqual([]);
+    const trust = sectionBody(
+      "pages/en/guarantee.md",
+      "until we start preparing your order",
+      "until a florist accepts your order",
+    );
+    expect(problemsOf(trust, "relay-language").length).toBeGreaterThan(0);
   });
 });

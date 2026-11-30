@@ -24,7 +24,7 @@ import { recipientEmailViolations } from "../../scripts/db-check.ts";
 import { FOREIGN_KEYS } from "../fixtures/schema-foreign-keys.ts";
 import { insertPlacedOrder } from "../fixtures/order-state.ts";
 
-import { orderParents } from "./support/rows.ts";
+import { agreement, orderParents } from "./support/rows.ts";
 import { probeLocalServer, scratchDatabase } from "./support/scratch-db.ts";
 
 // TASK-027 (spec 002 AC-28): a migrated scratch database of a disposable local Postgres 16 —
@@ -232,6 +232,12 @@ describe.skipIf(sql === undefined)(
           "payout_line_order_id_order_id_fk",
           "partner_member_user_id_users_id_fk",
           "customer_user_id_users_id_fk",
+          // `0022` keys `partner_member.locale_code` to `locale` (spec 011 §5.1, TASK-211).
+          "partner_member_locale_code_locale_code_fk",
+          // `0035` keys a payout to its Wise export and a reviewed line to its reviewer (spec
+          // 030a §5.1, TASK-363).
+          "payout_export_id_payout_export_id_fk",
+          "payout_line_reviewed_by_users_id_fk",
         ]);
         expect(rows.filter((row) => !LATER.has(row.fk))).toEqual(
           FOREIGN_KEYS.map(([fk, , , , rule]) => ({
@@ -342,6 +348,15 @@ describe.skipIf(sql === undefined)(
       const setup = async (): Promise<string> => {
         await db`INSERT INTO locale (code, bcp47, name) VALUES ('zw', 'zw', 'Two sessions')
                  ON CONFLICT DO NOTHING`;
+        await db`INSERT INTO currency (code, minor_unit_exponent) VALUES ('EUR', 2)
+                 ON CONFLICT DO NOTHING`;
+        await db`INSERT INTO country (iso2, currency_code, vat_rate_bp, iana_zone)
+                 VALUES ('XW', 'EUR', 2000, 'Europe/Berlin') ON CONFLICT DO NOTHING`;
+        // `0022_florists_v0` keeps `media_asset_ids` empty in Phase 0 (spec 011 §13 Q5); these
+        // cases exercise `0005`'s guards, which stay for the spec that drops that check, so the
+        // check is lifted here and restored by `cleanup`.
+        await db`ALTER TABLE partner_application
+                 DROP CONSTRAINT IF EXISTS partner_application_media_asset_ids_empty_check`;
         const [row] = await db<{ id: string }[]>`
           INSERT INTO media_asset (
             kind, bucket, object_key, mime, bytes, checksum_sha256, visibility, source, depicts
@@ -358,13 +373,22 @@ describe.skipIf(sql === undefined)(
         await db`DELETE FROM partner_application WHERE business_name = ${KEY}`;
         await db`DELETE FROM media_asset WHERE object_key LIKE ${`originals/partner/${KEY}-%`}`;
         await db`DELETE FROM locale WHERE code = 'zw'`;
+        await db`DELETE FROM country WHERE iso2 = 'XW'`;
+        await db`ALTER TABLE partner_application
+                 DROP CONSTRAINT IF EXISTS partner_application_media_asset_ids_empty_check,
+                 ADD CONSTRAINT partner_application_media_asset_ids_empty_check
+                   CHECK (cardinality(media_asset_ids) = 0)`;
       };
       const listing = (
         sql: postgres.Sql | postgres.TransactionSql,
         asset: string,
       ) =>
-        sql`INSERT INTO partner_application (business_name, city, language_code, media_asset_ids)
-            VALUES (${KEY}, 'Zed', 'zw', ${`{${asset}}`}::uuid[])`;
+        sql`INSERT INTO partner_application (business_name, city, language_code, media_asset_ids,
+                                             country_id, contact_name, contact_email,
+                                             contact_phone, privacy_notice_version)
+            VALUES (${KEY}, 'Zed', 'zw', ${`{${asset}}`}::uuid[],
+                    (SELECT id FROM country WHERE iso2 = 'XW'), 'Test Applicant',
+                    'applicant@example.test', '+48 500 000 000', '2026-10-04')`;
 
       /** Session A lists the asset and holds its transaction open while session B runs `change`. */
       const changeWhileListed = async (
@@ -503,6 +527,9 @@ describe.skipIf(sql === undefined)(
             /* ------------------------------------------------------- parents */
 
             await tx`INSERT INTO locale (code, bcp47, name) VALUES ('zz', 'zz', 'Test locale')`;
+            // `partner_member.locale_code` defaults to `en` (`0022`, spec 011 §5.1).
+            await tx`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English')
+                     ON CONFLICT DO NOTHING`;
             await tx`INSERT INTO currency (code, minor_unit_exponent) VALUES ('ZZZ', 2)`;
             await tx`INSERT INTO currency (code, minor_unit_exponent) VALUES ('ZZY', 2)`;
             const countryA = await one(tx`
@@ -606,6 +633,8 @@ describe.skipIf(sql === undefined)(
               (sp) =>
                 sp`UPDATE fulfillment_partner SET status = 'live' WHERE id = ${partner}`,
             );
+            // Spec 030b AC-40 (TASK-442): only with a signed agreement on file.
+            await agreement(tx, partner);
             await accept(
               "fulfillment_partner flipped to active",
               () =>
@@ -862,9 +891,25 @@ describe.skipIf(sql === undefined)(
 
             /* --------------------------------------------- application media */
 
+            // `0022` constrains the array empty (spec 011 §13 Q5); `0005`'s guards, tested here,
+            // stay for the spec that drops that check, so it is lifted inside this transaction.
+            await tx`ALTER TABLE partner_application
+                     DROP CONSTRAINT partner_application_media_asset_ids_empty_check`;
+            const applicant = {
+              country_id: countryA,
+              contact_name: "Test Applicant",
+              contact_email: "applicant@example.test",
+              contact_phone: "+48 500 000 000",
+              privacy_notice_version: "2026-10-04",
+            };
             const application = (ids: string) =>
-              tx`INSERT INTO partner_application (business_name, city, language_code, media_asset_ids)
-                 VALUES ('Kwiaty', 'Zed', 'zz', ${ids}::uuid[]) RETURNING id`;
+              tx`INSERT INTO partner_application (business_name, city, language_code, media_asset_ids,
+                                                  country_id, contact_name, contact_email,
+                                                  contact_phone, privacy_notice_version)
+                 VALUES ('Kwiaty', 'Zed', 'zz', ${ids}::uuid[], ${applicant.country_id},
+                         ${applicant.contact_name}, ${applicant.contact_email},
+                         ${applicant.contact_phone}, ${applicant.privacy_notice_version})
+                 RETURNING id`;
             const appId = await one(application(`{${shopPhoto}}`));
             accepted.push(
               "partner_application listing a private partner asset",
@@ -872,8 +917,13 @@ describe.skipIf(sql === undefined)(
             await refuse(
               "partner_application listing an unknown asset",
               (sp) =>
-                sp`INSERT INTO partner_application (business_name, city, language_code, media_asset_ids)
-                 VALUES ('X', 'Zed', 'zz', ${"{00000000-0000-4000-8000-0000000000aa}"}::uuid[])`,
+                sp`INSERT INTO partner_application (business_name, city, language_code, media_asset_ids,
+                                                   country_id, contact_name, contact_email,
+                                                   contact_phone, privacy_notice_version)
+                 VALUES ('X', 'Zed', 'zz', ${"{00000000-0000-4000-8000-0000000000aa}"}::uuid[],
+                         ${applicant.country_id}, ${applicant.contact_name},
+                         ${applicant.contact_email}, ${applicant.contact_phone},
+                         ${applicant.privacy_notice_version})`,
             );
             await refuse(
               "partner_application listing a public asset",
@@ -907,6 +957,8 @@ describe.skipIf(sql === undefined)(
               (sp) =>
                 sp`UPDATE media_asset SET kind = 'brand' WHERE id = ${shopPhoto}`,
             );
+            // `0023` (spec 012b, TASK-293): review columns change under `attest()`'s flag.
+            await tx`SELECT set_config('app.allow_review_write', 'on', true)`;
             await accept(
               "media_asset a listed asset reviewed in place",
               () =>
@@ -957,10 +1009,20 @@ describe.skipIf(sql === undefined)(
                 sp`INSERT INTO payout (partner_id, period_start, period_end, total_minor, currency_code)
                  VALUES (${partner}, '2026-11-30', '2026-11-01', 1, 'ZZZ')`,
             );
+            // `0035`'s `payout_status_guard` judges an UPDATE of the status before the check
+            // does (spec 030a §5.1); an INSERT still meets `payout_status_check`.
             await refuse(
               "payout status sent",
               (sp) =>
                 sp`UPDATE payout SET status = 'sent' WHERE id = ${payoutId}`,
+            );
+            await refuse(
+              "payout inserted as sent",
+              (sp) =>
+                sp`INSERT INTO payout (partner_id, period_start, period_end, total_minor, currency_code, status,
+                                       closed_at, sent_at, statement_number)
+                 VALUES (${partner}, '2026-12-01', '2026-12-31', 1, 'ZZZ', 'sent',
+                         now(), now(), 'P-000001')`,
             );
             await refuse(
               "payout in another currency than the partner's (B6)",
@@ -982,8 +1044,10 @@ describe.skipIf(sql === undefined)(
               currency = "ZZZ",
               orderId: string | null = null,
             ) =>
-              sp`INSERT INTO payout_line (payout_id, order_id, amount_minor, currency_code, kind)
-                 VALUES (${payoutId}, ${orderId}, ${amount}, ${currency}, ${kind})`;
+              // `0035`'s `payout_line_note_check`: a manual line says why (spec 030a §5.1).
+              sp`INSERT INTO payout_line (payout_id, order_id, amount_minor, currency_code, kind, note)
+                 VALUES (${payoutId}, ${orderId}, ${amount}, ${currency}, ${kind},
+                         ${kind === "order" ? null : "a manual line"})`;
             await accept(
               "payout_line an order, a negative adjustment, a goodwill",
               async () => {
@@ -1324,9 +1388,11 @@ describe.skipIf(sql === undefined)(
             "partner_application converted without a partner: partner_application_converted_check",
             "partner_application a partner while still new: partner_application_converted_check",
             "partner_application status approved: partner_application_status_check",
-            "payout the same period twice: payout_partner_period_key",
+            // `0035` replaces the period key with a weekly-only index (spec 030a §5.1).
+            "payout the same period twice: payout_weekly_period_idx",
             "payout ends before it starts: payout_period_check",
-            "payout status sent: payout_status_check",
+            "payout status sent: PAYOUT_STATUS_ILLEGAL (23001)",
+            "payout inserted as sent: payout_status_check",
             "payout_line in another currency than its payout: payout_line_payout_fkey",
             "payout_line the same order paid twice: payout_line_order_once_idx",
             "payout_line an order line without an order: payout_line_order_check",

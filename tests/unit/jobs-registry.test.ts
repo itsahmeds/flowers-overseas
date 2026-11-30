@@ -12,39 +12,145 @@ import {
   JobPayloadError,
   MediaDeriveVariantsPayload,
   NeonUsageProbePayload,
+  OrderCloseSweepPayload,
   REGISTERED_JOBS,
   REGISTERED_JOB_NAMES,
   RetentionSweepPayload,
   buildJobData,
   isDeclaredJob,
   isRegisteredJob,
+  jobQueuePolicy,
+  OrderRoutePayload,
+  AssignmentJobPayload,
+  jobRetryLimit,
   parseJobData,
 } from "../../src/jobs/index";
 
 const REQUEST_ID = "3f2a1c64-9b7e-4d21-8f0a-5c6d7e8f9a0b";
 
 describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", () => {
-  it("registers exactly the four queues the Binding names, and spec 013's outbox.dispatch", () => {
+  it("registers exactly the four queues the Binding names, spec 013's outbox.dispatch, payments.production_start, payments.monitor and webhook.process, spec 022a's order.close_sweep, spec 016's six routing jobs (TASK-328, TASK-329), spec 030a's payouts.prepaid_ready, payouts.close, payouts.watch and payouts.statement_email, spec 018's three invoice jobs (TASK-342), spec 020a's notifications.resend (TASK-360) spec 030b's payments.balance_fetch and payments.balance_sweep (TASK-439), partners.contract_reminders (TASK-442) spec 012b's catalogue.publish and cache.invalidate (TASK-295) and spec 049's three subscription jobs (TASK-481)", () => {
     expect([...REGISTERED_JOB_NAMES].sort()).toEqual([
+      // spec 025 (TASK-488, TASK-489): founder alerts.
+      "alerts.daily_summary",
+      "alerts.dispatch",
+      "alerts.escalate",
+      "alerts.monitor",
+      "assignment.photo_remind",
+      "assignment.remind",
+      "assignment.timeout",
+      // spec 034 (TASK-450): the basket reminder's scan and send.
+      "basket-reminders.scan",
+      "basket-reminders.send",
+      "cache.invalidate",
+      "catalogue.publish",
       "db.backup_verify",
+      "invoice.email",
+      "invoice.render",
+      "invoice.render_sweep",
       "media.derive_variants",
       "neon.usage_probe",
+      // spec 020a (TASK-360): one admin resend row.
+      "notifications.resend",
+      "order.close_sweep",
+      "order.no_partner_expire",
+      "order.route",
       "outbox.dispatch",
+      // spec 030b §14.5 (TASK-442): the hourly contract review reminders.
+      "partners.contract_reminders",
+      // spec 022a §5.2 (TASK-372): the 90-day rating refresh.
+      "partners.rating_refresh",
+      // spec 013 §11 (TASK-264): the paid-not-routed and webhook-silence monitors.
+      // spec 030b (TASK-439): the balance facts and their hourly sweep.
+      "payments.balance_fetch",
+      "payments.balance_sweep",
+      "payments.monitor",
+      "payments.production_start",
+      "payouts.close",
+      "payouts.prepaid_ready",
+      "payouts.statement_email",
+      "payouts.watch",
+      // spec 018 §5.2 (TASK-345): the privacy requests and their deadline check.
+      "privacy.erase",
+      "privacy.export",
+      "privacy.resume",
+      "privacy.sla_check",
+      // spec 018 §14 C.7.4 (TASK-353): one day's occasion reminders.
+      "reminders.daily",
       "retention.sweep",
+      // spec 022a §5.2 (TASK-370): the review invitation, now registered.
+      "review.request",
+      "risk.monitor",
+      "routing.sla_watch",
+      // spec 049 §5.2 (TASK-481): monthly flowers.
+      "subscription.complete",
+      "subscription.expire_unpaid",
+      "subscription.materialise",
+      "webhook.process",
+      // spec 016 (TASK-335): one stored Resend webhook.
+      "webhook.resend.process",
     ]);
   });
 
-  it("declares exactly the eight names later specs implement", () => {
+  it("declares exactly the five names later specs implement", () => {
     expect([...DECLARED_JOBS].sort()).toEqual([
-      "assignment.timeout",
       "fx.refresh",
       "notification.deliver",
       "occasion.reminders",
-      "order.route",
       "payout.accrue",
-      "review.request",
       "sitemap.regenerate",
     ]);
+  });
+
+  it("spec 016's keyed routing jobs and spec 018's invoice.email are short queues (one waiting job per key); invoice.render is exclusive (one queued or running per invoice, 5 attempts); every other queue is standard", () => {
+    const short = REGISTERED_JOB_NAMES.filter(
+      (name) => jobQueuePolicy(name) === "short",
+    ).sort();
+    expect(short).toEqual([
+      // spec 025: keyed by alert and kind, and by date.
+      "alerts.daily_summary",
+      "alerts.dispatch",
+      "assignment.photo_remind",
+      "assignment.remind",
+      "assignment.timeout",
+      // spec 034 (TASK-450): keyed by the reminder.
+      "basket-reminders.send",
+      "invoice.email",
+      // spec 020a (TASK-360): keyed by the resend row.
+      "notifications.resend",
+      "order.no_partner_expire",
+      "order.route",
+      // spec 030b (TASK-439): one fetch per balance source, keyed `{kind}:{ref}`.
+      "payments.balance_fetch",
+      // spec 030a (TASK-363): F1, keyed by payout; (TASK-365) the statement email, likewise.
+      "payouts.prepaid_ready",
+      "payouts.statement_email",
+    ]);
+    expect(
+      REGISTERED_JOB_NAMES.filter(
+        (name) => jobQueuePolicy(name) === "exclusive",
+      ),
+    ).toEqual(["invoice.render"]);
+    expect(jobRetryLimit("invoice.render")).toBe(4);
+    expect(jobRetryLimit("invoice.render_sweep")).toBeUndefined();
+    // Spec 016 §5.2 (TASK-334): B8's retries, one per minute tick, outlast `B1_INVOICE_WAIT`.
+    expect(jobRetryLimit("invoice.email")).toBe(15);
+    // Spec 016 §5.2 (TASK-335): 7 retries, so the eighth attempt is the one that marks `dead`.
+    expect(jobRetryLimit("webhook.resend.process")).toBe(7);
+    expect(jobQueuePolicy("webhook.resend.process")).toBe("standard");
+    // Spec 020a §5.2 (TASK-360): held while `notifications.email` is off, retried.
+    expect(jobRetryLimit("notifications.resend")).toBe(7);
+    expect(jobQueuePolicy("routing.sla_watch")).toBe("standard");
+    expect(OrderRoutePayload.parse({ orderId: REQUEST_ID })).toEqual({
+      orderId: REQUEST_ID,
+    });
+    expect(OrderRoutePayload.safeParse({ orderId: "nope" }).success).toBe(
+      false,
+    );
+    expect(
+      AssignmentJobPayload.safeParse({ assignmentId: REQUEST_ID, extra: 1 })
+        .success,
+    ).toBe(false);
   });
 
   it("keeps the two sets disjoint and JOB_NAMES their union", () => {
@@ -59,7 +165,10 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     expect([...JOB_NAMES].sort()).toEqual(
       [...REGISTERED_JOB_NAMES, ...DECLARED_JOBS].sort(),
     );
-    expect(new Set(JOB_NAMES).size).toBe(13);
+    // 40, plus spec 012b's `catalogue.publish` and `cache.invalidate` (TASK-295), plus spec 018's
+    // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
+    // spec 018's four `privacy.*` jobs (TASK-345).
+    expect(new Set(JOB_NAMES).size).toBe(51);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 
@@ -80,6 +189,15 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       version: 1,
       payload: BackupVerifyPayload,
     });
+    expect(REGISTERED_JOBS["order.close_sweep"]).toEqual({
+      version: 1,
+      payload: OrderCloseSweepPayload,
+    });
+  });
+
+  it("OrderCloseSweepPayload takes nothing (spec 022a §5.2: `{}`)", () => {
+    expect(OrderCloseSweepPayload.parse({})).toEqual({});
+    expect(OrderCloseSweepPayload.safeParse({ limit: 5 }).success).toBe(false);
   });
 });
 
@@ -231,7 +349,7 @@ describe("parseJobData — the consuming half (T-21: refused before the handler 
   });
 
   it("refuses a name that is not registered", () => {
-    expect(parseJobData("order.route" as never, valid)).toEqual({
+    expect(parseJobData("payout.accrue" as never, valid)).toEqual({
       ok: false,
       reason: "not_registered",
       issues: [],

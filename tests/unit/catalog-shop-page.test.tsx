@@ -45,6 +45,8 @@ const NAMESPACES = [
   "media",
   "occasions",
   "destinations",
+  "nav",
+  "home",
 ] as const;
 
 function render(node: ReactElement, locale: string): string {
@@ -73,11 +75,12 @@ async function viewFor(locale: string, country: string): Promise<ListingView> {
 const en = await viewFor("en", "poland");
 
 /**
- * How many of the twelve cards on `/en/poland/flowers` carry an approved photograph: all twelve
- * since TASK-168 approved photo batch 2 (two from TASK-080's bytes before). Pinned, not
+ * How many of the 24 cards on `/en/poland/flowers` page 1 carry an approved photograph: all of
+ * them since TASK-168 approved photo batch 2 (two from TASK-080's bytes before; 24 per page since
+ * TASK-390). Pinned, not
  * recomputed, so AC-24's case cannot drift with the corpus unnoticed.
  */
-const PHOTOGRAPHED_CARDS = 12;
+const PHOTOGRAPHED_CARDS = 24;
 
 describe("the populated shop root (§5.3 row 1)", () => {
   const html = render(<CountryShopRootPage view={en} />, "en");
@@ -97,7 +100,10 @@ describe("the populated shop root (§5.3 row 1)", () => {
 
   it("renders one `<h1>`, and it is the shop root's heading", () => {
     expect(html.match(/<h1/gu)).toHaveLength(1);
-    expect(text).toContain("Flowers we make for Poland");
+    // The short H1 (spec 043 §14 A-founder-2026-10-22 item 5, revised 2026-10-24).
+    expect(textOf(/<h1[^>]*>(.*?)<\/h1>/su.exec(html)?.[1] ?? "")).toBe(
+      "Flowers to Poland",
+    );
   });
 
   it("opens with the priced grid, before any prose block", () => {
@@ -111,18 +117,19 @@ describe("the populated shop root (§5.3 row 1)", () => {
     expect(occasions).toBeLessThan(intro);
   });
 
-  it("carries the demo sentence — the whole of the Phase 0 state (§13 Q8)", () => {
-    // N1 (spec 004 §14 A23 clause 12; TASK-193): the whole sentence, so a reworded notice is red.
-    expect(text).toContain(
-      "Ordering opens soon. Every price here is the price you will pay, with VAT and delivery included.",
-    );
+  it("says the Phase 0 state once, in the quiet line, and no demo sentence (§13 Q8; spec 043 AC-7)", () => {
+    // Spec 043 §14 A-founder-2026-10-22 item 1: the quiet line says both halves of the demo
+    // sentence, which leaves the listing (Q-22e keeps its value for the product meta).
+    expect(text.split("Ordering opens soon")).toHaveLength(2);
+    expect(text.split("Prices include delivery and VAT")).toHaveLength(2);
+    expect(text).not.toContain("Every price here is the price you will pay");
     // No **purchase** affordance of any kind, disabled or otherwise. The one `<form>` and the one
     // `<button>` on the page are the sort control TASK-114 added (`method="get"`, submit): a
-    // control that only re-renders the same twelve bouquets in another order, and the only way to
+    // control that only re-renders the same bouquets in another order, and the only way to
     // sort with JavaScript off. Counted exactly, so a second form — a basket, an email capture —
     // fails here.
     expect(html.match(/<form/giu) ?? []).toHaveLength(1);
-    expect(html).toMatch(/<form class="[^"]*" method="get"/u);
+    expect(html).toMatch(/<form class="[^"]*"[^>]*method="get"/u);
     expect(html.match(/<button/giu) ?? []).toHaveLength(1);
     expect(html).toContain('type="submit"');
     expect(html).not.toMatch(/basket|cart|buy now|add to/iu);
@@ -187,15 +194,26 @@ describe("the populated shop root (§5.3 row 1)", () => {
     expect(text).toContain("currency of the delivery country");
   });
 
-  it("renders the round-2 head: the H1, the state line and the P.S., and no printed-card band", () => {
-    // Spec 004 §14 A24 clause 2: the note is a flat P.S. beside the H1; the round-2 artboard
-    // draws no eyebrow and no band inside the grid (TASK-187).
-    expect(html).toMatch(/role="note" aria-label="A note before you choose"/u);
-    expect(text).toContain("P.S.");
+  it("renders the redrawn head: no P.S., no state eyebrow, no band, and the tiles grouped in the Categories panel (spec 043 AC-35, §5.3 E)", () => {
+    expect(html).not.toContain('role="note"');
+    expect(text).not.toContain("P.S.");
     expect(html).not.toContain("data-fo-listing-interlude");
-    expect(html).toContain('data-fo-listing-state-line="guide"');
-    expect(text).toContain("Guide · not delivering yet");
+    expect(html).not.toContain("data-fo-listing-state-line");
+    expect(text).not.toContain("Guide · not delivering yet");
     expect(text).toContain("Narrow it down");
+    // Every tile is also a chip of the closed "Categories" panel, what it is before occasions.
+    const panel = html.slice(
+      html.indexOf("data-fo-listing-categories"),
+      html.indexOf("</details>", html.indexOf("data-fo-listing-categories")),
+    );
+    expect(html).toMatch(/<details[^>]*data-fo-listing-categories[^>]*>/u);
+    expect(html).not.toMatch(
+      /<details[^>]*data-fo-listing-categories[^>]*\bopen\b/u,
+    );
+    for (const tile of en.tiles) {
+      expect(panel, tile.key).toContain(`href="${tile.href}"`);
+    }
+    expect(textOf(panel)).toContain("By what it is");
   });
 
   it("renders the category tiles with their `from` prices and plural counts", () => {
@@ -256,7 +274,7 @@ describe("the populated shop root (§5.3 row 1)", () => {
     // bytes for the first Polish card are ever withdrawn this goes red and the new numbers are
     // written here deliberately. `tests/support/lcp-nomination.ts` is PR 89 round 3's reading of
     // AC-24, reused rather than restated; the browser-side half is `tests/e2e/country-shop.spec.ts`.
-    expect(en.items).toHaveLength(12);
+    expect(en.items).toHaveLength(24);
     expect(en.items.filter((card) => card.photo.kind === "asset")).toHaveLength(
       PHOTOGRAPHED_CARDS,
     );
@@ -291,7 +309,7 @@ describe("page 2 and a sorted page (AC-9, AC-10; TASK-114)", () => {
     const html = render(<CountryShopRootPage view={second} />, "en");
     const text = textOf(html);
     expect(second.page).toBe(2);
-    expect(second.items).toHaveLength(12);
+    expect(second.items).toHaveLength(24);
     expect(text).toContain("page 2 of");
     expect(text).toContain("Previous");
     // Page 1's link is the bare URL, and the current page is not a link at all.

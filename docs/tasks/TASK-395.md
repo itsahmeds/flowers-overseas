@@ -25,10 +25,12 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 ## Carry-forwards
 
 - **From `/plan-tasks` (orchestrator, 2026-10-24), keyless strings:** the boards mark several strings `[slot]` with no message key. Do not invent a key or text: list each one this PR needs, with a proposed key and text, in the PR and here as an escalation for the founder's copy batch.
+- From TASK-070 (PR 324, 2026-10-25): `src/modules/catalog/db/catalogue.ts` reads `coreRank` from the static provider by SKU because `product.core_rank` does not exist yet. When this task's migration adds the column, select it in `productRows`, backfill it from `products.data.ts`, drop the repository overlay, and keep `tests/integration/catalog-db-providers.test.ts` (AC-27 parity) green.
 
 ## Escalations
 
-- **2026-10-24, the privacy link** (design PR 372 → orchestrator; `open`): the waitlist's consent text links the privacy notice, which must be published (spec 041's legal set) before this form goes live. If it is not, keep the form off and say so.
+- **2026-10-24, the privacy link** (design PR 372 → orchestrator; `closed by TASK-395`): the form renders, and the POST route accepts, only while `infoPageExists("privacy", locale)`; with the notice unpublished the page shows the line and the chooser only.
+- **2026-11-28, keyless strings (TASK-395 → founder's copy batch; `open`):** the board left these as `[slot]`; this PR ships them `reviewed: false` with these proposed texts, recorded by `.claude/state/record-approval-395.py`: `waitlist.error.consent` "Please tick the box so we may email you." (the board's own words), `waitlist.error.email` "Please enter your email address.", `waitlist.error.retry` "That did not go through. Please try again in a minute." (rate limit and failure), `waitlist.confirmed` "Thank you. We will email you once when we start delivering to {country}.", `waitlist.stopped` "Done. We will not email you about {country}.", and the email `emails.waitlist.confirm.*` (8 keys; the spec's `email.waitlist.*` lives under the existing `emails` namespace).
 
 ## Progress
 
@@ -36,11 +38,20 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28 (TASK-395 builder): migration 0050 (+ down, RLS system-write/admin-read, three retention rows), Drizzle mirror, `db/rls.ts`; waitlist core in `src/modules/customers/waitlist.ts`; not-live state in `ChooserPage` with `WaitlistForm` (ui/shop); POST `/api/waitlist/{locale}/join/{next}` and GET `/api/waitlist/{locale}/{confirm|stop}`; `waitlist_confirm` email; per-address limit `addressLimiter` (search gate, shared windows); sweeps in `src/jobs/retention.ts`; RoPA row 31; unit and integration tests green. Clean-env build compiled, then hit ENOSPC (disk 100 %) while prerendering.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/560. Migration `0050_commerce_structure` adds `waitlist_signup` (unique on lower(email), country while not unsubscribed; FK to `country.iso2`), `country.sort_weight` and `product.core_rank` (1 to 20, unique where set), with RLS (system writes, admin reads) and three retention rules (`waitlist_unconfirmed` 7 days, also 7 days after an unsubscribe; `waitlist_notified` 30; `waitlist_confirmed` 730). The not-live state of the chooser page (AC-85) leads with `destination.notLive.line` as the h1, then the waitlist, then the picker in the flat skin with `next` kept; no card, no amount, no grouped list. The form (AC-86) is a plain POST to a route handler (not a server action: the page may import no email code, i18n:check's scope rule), with one unticked box, the privacy link, refusals as a labelled `role="alert"` box, double opt-in through the existing mailer (tag `waitlist_confirm`) with signed `waitlist` links (row id and act, never the address; confirm 7 days), a per-address limit of 10 a minute (the eleventh refused) built on the search gate's HMAC windows, and log lines with the row id and country only. Tests: unit `tests/unit/waitlist.test.tsx` (14), integration `tests/integration/waitlist.test.ts` (7, on a throwaway PG16: rows, case-folded uniqueness, confirm, stop, RLS, the three sweeps, up-down-up, the core_rank check). `i18n:check` ok; `en-gb` share after: 1.4 %. 17 new `en` keys `reviewed: false`.
+
+Carry-forwards:
+- **The launch email** (`email.waitlist.launch.*`, "one launch email then deletion"): not built; it belongs with the go-live flip and the admin export (TASK-396 or a new row). `notified_at` and its 30-day sweep are ready for it.
+- **The guide link** on the not-live page ("where the country has a published guide, the page links it", board state 3, keyless): not built.
+- **TASK-070's `core_rank` carry-forward** (select `core_rank` in `productRows`, backfill from `products.data.ts` through the seed, drop the repository overlay): the column exists now; the provider still reads the rank from the repository. Not done in this PR.
+- **A refused submit empties the email field** (the 303 cannot carry the address back); the board draws it kept. With JavaScript off there is no other lawful way; an island could keep it.
+- **The confirm link confirms on GET**, so a mail scanner that follows links could confirm an address; a confirm page with a button would need a board.
+- **The e2e half of T-91/T-92** is not written: no registry country is outside the shop set today, so the page is unreachable on a real build without a fixture.
+- **Clean-env build**: compiled successfully, then failed with ENOSPC (the Mac's disk at 100 %, about 1 GB free) during static generation; not re-run to avoid filling the disk for other agents. CI's build is the record.

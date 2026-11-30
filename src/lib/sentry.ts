@@ -34,13 +34,22 @@
  *   `message` (the gift message) explicitly. The cost is that a captured event groups by
  *   exception `type` and stack rather than by text; the alternative is shipping an untested
  *   pattern matcher and hoping. Spec 025 revisits this when alerts exist.
+ * - **Tokens** (spec 018 AC-14; TASK-339): the tracking link's path token and a signed link's
+ *   `?t=` are replaced by `:token` (`scrubUrlTokens`, `./url-tokens.ts`) in `request.url`, the
+ *   transaction name and every string of the breadcrumbs (a navigation's `from`/`to`, a fetch's
+ *   `url`). The query string is dropped whole, as before.
+ * - **Search words** (spec 045 §2.8, AC-23; TASK-403): a `q` value becomes `:q`
+ *   (`scrubSearchTerms`, `./url-tokens.ts`) in every string of the same places and of `extra`,
+ *   `tags` and `contexts` (a span's `url.full` or `url.query`), in `beforeSend` and, for the SDK's
+ *   own buffer, in `beforeBreadcrumb`.
  * - Org region: EU (`de.sentry.io`), spec 001 §13 Q6. The region lives in the DSN the founder
  *   pastes into the Vercel env store; no code depends on it.
  */
 import { captureMessage, getCurrentScope } from "@sentry/nextjs";
-import type { ErrorEvent, EventHint } from "@sentry/nextjs";
+import type { Breadcrumb, ErrorEvent, EventHint } from "@sentry/nextjs";
 
 import { REDACTED, isRedactedLogKey, redact, scrubText } from "./logger";
+import { scrubSearchTerms, scrubUrlTokens } from "./url-tokens.ts";
 
 /**
  * Tags that may be attached to an event, with the reason each is not PII (spec 003 §11).
@@ -122,19 +131,47 @@ export function captureGuardError(
  * personal data (spec 013 §11). `fields` go to `extra` and pass the same key-based scrubber as any
  * other event data. A no-op when no client is initialised (no DSN); the caller logs the same
  * fields through `src/lib/logger.ts` regardless.
+ *
+ * `options.fingerprint` (spec 013 AC-39, TASK-264): a monitor that raises the same alert on every
+ * minute tick passes `[alert, order_id]`, so every tick for one order groups into one Sentry issue
+ * rather than the default grouping by message and stack. Without it, Sentry's default applies.
  */
 export function captureAlert(
   alert: string,
   fields: Readonly<Record<string, unknown>> & {
     readonly order_id?: string;
   } = {},
+  options: { readonly fingerprint?: readonly string[] } = {},
 ): void {
   captureMessage(alert, {
     level: "error",
+    ...(options.fingerprint === undefined
+      ? {}
+      : { fingerprint: [...options.fingerprint] }),
     tags: {
       alert,
       ...(fields.order_id === undefined ? {} : { order_id: fields.order_id }),
     },
+    extra: { ...fields },
+  });
+}
+
+/**
+ * A webhook refused for its signature or timestamp (spec 016 §5.2 "Resend webhooks", §11;
+ * TASK-335): a warning fingerprinted `webhook-signature:{provider}`, so every refusal of one
+ * provider groups into one issue and Sentry's rule (`webhook-signature:*`, 3 events in 15 minutes)
+ * can count them. The fingerprint is also the `signal` tag, a constant built from a closed provider
+ * name, never from input. No header, body or secret is attached.
+ */
+export function captureWebhookSignatureRejected(
+  provider: "resend" | "stripe" | "mollie",
+  fields: Readonly<Record<string, unknown>> = {},
+): void {
+  const fingerprint = `webhook-signature:${provider}`;
+  captureMessage(fingerprint, {
+    level: "warning",
+    fingerprint: [fingerprint],
+    tags: { signal: fingerprint },
     extra: { ...fields },
   });
 }
@@ -212,6 +249,33 @@ function scrubException(exception: { values?: unknown }): {
   };
 }
 
+/** A URL (or any string) with its tokens and its search words replaced. */
+function scrubUrl(text: string): string {
+  return scrubSearchTerms(scrubUrlTokens(text));
+}
+
+/**
+ * Every string at any depth with its URL tokens and search words replaced (arrays and plain
+ * records walked).
+ */
+function scrubTokensDeep(
+  value: unknown,
+  seen = new WeakSet<object>(),
+): unknown {
+  if (typeof value === "string") return scrubUrl(value);
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return value;
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.map((item) => scrubTokensDeep(item, seen));
+  }
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value)) {
+    out[key] = scrubTokensDeep(item, seen);
+  }
+  return out;
+}
+
 /** Remove PII from an event before it leaves the process. Returns a scrubbed copy. */
 export function beforeSend<T extends ScrubbableEvent>(event: T): T {
   const scrubbed: T = { ...event };
@@ -223,7 +287,7 @@ export function beforeSend<T extends ScrubbableEvent>(event: T): T {
     scrubbed.request = {
       ...omit(scrubbed.request, ["cookies", "data", "query_string", "headers"]),
       ...(headers === undefined ? {} : { headers: scrubRecord(headers) }),
-      ...(typeof url === "string" ? { url: scrubText(url) } : {}),
+      ...(typeof url === "string" ? { url: scrubUrl(scrubText(url)) } : {}),
     };
   }
 
@@ -231,11 +295,33 @@ export function beforeSend<T extends ScrubbableEvent>(event: T): T {
     scrubbed.user = scrubRecord(omit(scrubbed.user, ["ip_address"]));
   }
 
-  if (scrubbed.extra) scrubbed.extra = scrubRecord(scrubbed.extra);
-  if (scrubbed.tags) scrubbed.tags = scrubRecord(scrubbed.tags);
-  if (scrubbed.contexts) scrubbed.contexts = scrubRecord(scrubbed.contexts);
+  // A span's `url.full`, `url.query` or `http.query` can sit in any of these (spec 045 AC-23).
+  if (scrubbed.extra) {
+    scrubbed.extra = scrubTokensDeep(scrubRecord(scrubbed.extra)) as Record<
+      string,
+      unknown
+    >;
+  }
+  if (scrubbed.tags) {
+    scrubbed.tags = scrubTokensDeep(scrubRecord(scrubbed.tags)) as Record<
+      string,
+      unknown
+    >;
+  }
+  if (scrubbed.contexts) {
+    scrubbed.contexts = scrubTokensDeep(
+      scrubRecord(scrubbed.contexts),
+    ) as Record<string, unknown>;
+  }
   if (scrubbed.breadcrumbs !== undefined) {
-    scrubbed.breadcrumbs = scrubBreadcrumbs(scrubbed.breadcrumbs);
+    scrubbed.breadcrumbs = scrubTokensDeep(
+      scrubBreadcrumbs(scrubbed.breadcrumbs),
+    );
+  }
+  if (typeof scrubbed["transaction"] === "string") {
+    (scrubbed as Record<string, unknown>)["transaction"] = scrubUrl(
+      scrubbed["transaction"],
+    );
   }
   if (scrubbed.exception) {
     scrubbed.exception = scrubException(scrubbed.exception);
@@ -243,6 +329,16 @@ export function beforeSend<T extends ScrubbableEvent>(event: T): T {
   if (scrubbed.message !== undefined) scrubbed.message = REDACTED;
 
   return scrubbed;
+}
+
+/**
+ * `beforeBreadcrumb` (spec 045 §2.8, AC-23; TASK-403): the same breadcrumb scrub `beforeSend`
+ * applies, at the moment the SDK records the crumb, so a navigation's or a fetch's URL never holds
+ * the search words or a token even in the SDK's buffer. Returns a scrubbed copy.
+ */
+export function beforeBreadcrumb<T extends object>(crumb: T): T {
+  const [scrubbed] = scrubTokensDeep(scrubBreadcrumbs([crumb])) as T[];
+  return scrubbed ?? crumb;
 }
 
 /**
@@ -262,6 +358,7 @@ export interface SentryOptions {
   readonly sendDefaultPii: false;
   readonly tracesSampleRate: number;
   readonly beforeSend: (event: ErrorEvent, hint: EventHint) => ErrorEvent;
+  readonly beforeBreadcrumb: (breadcrumb: Breadcrumb) => Breadcrumb;
 }
 
 /**
@@ -309,5 +406,6 @@ export function sentryOptions(
     // No performance data in Phase 0; spec 025 sets a real rate when alerts exist.
     tracesSampleRate: 0,
     beforeSend: scrubEvent,
+    beforeBreadcrumb: (breadcrumb: Breadcrumb) => beforeBreadcrumb(breadcrumb),
   };
 }

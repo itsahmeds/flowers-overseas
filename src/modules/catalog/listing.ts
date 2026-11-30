@@ -59,12 +59,15 @@
  * too. Making it synchronous would mean re-reading the dataset outside the provider seam, which
  * is the one thing spec 005 §5.2 forbids. `pnpm check:no-db` covers this file.
  */
+import { manifestAdmits, manifestInForce } from "@/lib/existence";
 import { z } from "zod";
 
+import { HUB_PAGE_SIZE, PRICE_BAND_KEYS } from "@/config/commerce";
 import {
   type CountryIso2,
   COUNTRY_CODES,
   countryConfig,
+  deliveryDatesOpen,
   isCountryIso2,
   isGuidePublished,
 } from "@/config/countries";
@@ -73,7 +76,12 @@ import {
   categoryPresentation,
   occasionPresentation,
 } from "@/config/catalogue/listing-presentation";
-import { CATALOGUE_LOCALE } from "@/config/catalogue/schemas";
+import {
+  type CategoryKind,
+  type ProductType,
+  CATALOGUE_LOCALE,
+  colours,
+} from "@/config/catalogue/schemas";
 import { type LocaleCode, LOCALES, isLocaleCode } from "@/config/locales";
 import {
   type ListingLinkPageType,
@@ -88,12 +96,15 @@ import {
   corridorPageExists,
   corridorSlug,
   corridorState,
+  deliveryWindow,
   destinationsHubHref,
+  nextDeliverySlots,
   nextOccurrenceDates,
   upcomingOccasions,
 } from "@/modules/geo";
 import {
   type ListingTarget,
+  MoneySchema,
   listingPath,
   localePath,
   productPath,
@@ -112,6 +123,7 @@ import {
   type CategoryTileView,
   type ChipLinkView,
   type HubCardView,
+  type MediaManifest,
   type ProductCardView,
   CategoryTileViewSchema,
   ChipLinkViewSchema,
@@ -125,7 +137,12 @@ import {
 
 import { copyRow, copyRows } from "./copy";
 import { orderedCountryCodes } from "./country-order";
+import { ourOrder } from "./our-order";
+import { catalogPhotos } from "./photos";
+import { type PriceBands, bandOf, priceBands } from "./price-bands";
+import { priceEquivalents } from "./pricing/equivalents";
 import { fromPriceProjection, priceProjection } from "./pricing/project";
+import { resolvePrice } from "./pricing/resolve";
 import {
   countProductsFor,
   countProductsIn,
@@ -140,10 +157,13 @@ import {
   ListingParamsSchema,
   ListingPageTypeSchema,
 } from "./schemas";
+import { type CoreRangeEntry, coreRange, localSpecialSkus } from "./shop";
+import { rankBandsFor } from "./search-reads";
 import { slugFor } from "./slugs";
 import type {
   Category,
   IsoDate,
+  ListingFacets,
   ListingPageType,
   ListingSort,
   Occasion,
@@ -163,8 +183,22 @@ import type {
  */
 export const PRODUCT_COUNT_FLOOR = 6;
 
-/** Products per page (§2 "Pagination", §5.4 — 12 keeps the image budget inside spec 006's). */
-export const LISTING_PAGE_SIZE = 12;
+/**
+ * The floor, read: spec 012b §2.8's go-live preflight asks for "at least six
+ * (`PRODUCT_COUNT_FLOOR`) products that can be bought" in the country, and shows "n of 6". It
+ * applies the number to saleable products, never to a listing's existence, which stays
+ * `listingExists()`'s alone (TASK-300).
+ */
+export function productCountFloor(): number {
+  return PRODUCT_COUNT_FLOOR;
+}
+
+/**
+ * Products per page on a country listing (spec 008 AC-10 as amended by §14 A-founder-2026-10-24a:
+ * "24 per page"; spec 004 §14 A-founder-2026-10-24a item 8; TASK-390). The hubs' size is the same
+ * number (`HUB_PAGE_SIZE`), so every listing pages alike.
+ */
+export const LISTING_PAGE_SIZE = HUB_PAGE_SIZE;
 
 /**
  * The shop root's occasion window, in months (§5.3 row 1's "Coming up in {country}"; the corridor
@@ -244,6 +278,13 @@ export const ListingCountrySchema = z
      * listing module reads `corridorView()` (spec 008 §14 A9).
      */
     state: z.enum(["guide", "live"]),
+    /**
+     * Whether ordering is open in this destination: `deliveryDatesOpen(iso2)`, the one predicate
+     * spec 007 §14 A-founder-2026-10-14c clause 1 names. The listing head's quiet line prints the
+     * not-open state part only while this is `false` (spec 043 §14 A-founder-2026-10-22 item 1,
+     * revised 2026-10-24; AC-36; TASK-289).
+     */
+    orderingOpen: z.boolean(),
   })
   .strict();
 
@@ -409,6 +450,12 @@ export const ListingViewSchema = z
     items: z.array(ProductCardViewSchema).readonly(),
     hubItems: z.array(HubCardViewSchema).readonly(),
     tiles: z.array(CategoryTileViewSchema).readonly(),
+    /**
+     * Of the category keys this page links in its "Categories" panel (the shop root's tiles, the
+     * country category's sibling chips), those of kind `occasion` in the authored taxonomy: the
+     * panel's second group (spec 043 §5.3 E; TASK-289). Absent on every other page type.
+     */
+    occasionCategoryKeys: z.array(z.string().min(1)).readonly().optional(),
     occasionDates: z.array(ListingOccasionDateSchema).readonly().optional(),
     occasions: z.array(ListingOccasionEntrySchema).readonly().optional(),
     /**
@@ -419,11 +466,26 @@ export const ListingViewSchema = z
      */
     nextOccasions: z.array(ListingOccasionEntrySchema).readonly().optional(),
     /**
-     * A hub's lead figure (spec 004 §14 A23 **R2**; TASK-188): the registry's `leadSku`, falling
-     * back to the hub's first product. A card view with no money, like every hub card. It is not
-     * a grid card and not an `ItemList` element: the grid keeps every product in its own place.
+     * A hub's country picker (spec 004 §14 A-founder-2026-10-24a items 3 and 6; spec 008 §14
+     * A-founder-2026-10-24a "Hubs"; TASK-388): the chooser's form with `next` set to the hub's own
+     * key, its buttons the first `PICKER_CHIPS` shop countries, its `<datalist>` every registry
+     * country. The same `chooserPageView()` the home and the chooser page read. Absent on every
+     * other page type (it replaces TASK-188's lead figure, which the products-first boards drop).
      */
-    hubLead: HubCardViewSchema.optional(),
+    hubPicker: z
+      .object({
+        action: z.string().min(1),
+        chips: z
+          .array(
+            z
+              .object({ code: z.string().min(2), name: z.string().min(1) })
+              .strict(),
+          )
+          .readonly(),
+        datalist: z.array(z.string().min(1)).readonly(),
+      })
+      .strict()
+      .optional(),
     /**
      * A hub's deck (A23 clause 6): an approved message (`key`, A1 and A5), or one verbatim
      * sentence of the hub's own authored intro, chosen by the registry's `deckSentence`. Absent
@@ -471,6 +533,28 @@ export const ListingViewSchema = z
      * that produced it, and an unconverted one is never shown without saying so.
      */
     fxFallback: z.boolean(),
+    /**
+     * The honoured facets of this request (spec 008 §14 A-founder-2026-10-24a "Facets", AC-90;
+     * TASK-390), present only on a country shop root or country category that was asked for one.
+     * `price` carries its band's bounds as money (absent bound: the lowest or highest band), so
+     * the facet line prints the amounts `priceBands()` computed for this country; `bareCount` is
+     * the unfiltered listing's size, for the clear link back to the bare page.
+     */
+    facet: z
+      .object({
+        price: z
+          .object({
+            key: z.enum(PRICE_BAND_KEYS),
+            from: MoneySchema.optional(),
+            to: MoneySchema.optional(),
+          })
+          .strict()
+          .optional(),
+        colour: z.enum(colours).optional(),
+        bareCount: z.int().nonnegative(),
+      })
+      .strict()
+      .optional(),
     resultCount: z.int().nonnegative(),
     page: z.int().min(1),
     pageCount: z.int().nonnegative(),
@@ -757,6 +841,57 @@ async function occasionsIndexExists(
  */
 export async function listingExists(identity: unknown): Promise<boolean> {
   const parsed = ListingIdentitySchema.parse(identity);
+  if (!(await databaseListingExists(parsed))) return false;
+  // Spec 012b §2.3, AC-5 (TASK-295/296): the database says so AND the running build emitted it.
+  const path = existingListingPath(parsed);
+  return path !== undefined && manifestAdmits(path);
+}
+
+/** The path of the listing `parsed` names, by the builders `listingPages()` uses. */
+function existingListingPath(
+  parsed: z.infer<typeof ListingIdentitySchema>,
+): string | undefined {
+  if (!isLocaleCode(parsed.locale)) return undefined;
+  const locale = parsed.locale;
+  const iso2 =
+    parsed.countryIso !== undefined && isCountryIso2(parsed.countryIso)
+      ? parsed.countryIso
+      : undefined;
+  const key = parsed.entityKey;
+  const kind = (pageType: ListingPageType): "category" | "occasion" =>
+    pageType === "countryCategory" || pageType === "categoryHub"
+      ? "category"
+      : "occasion";
+  switch (parsed.pageType) {
+    case "countryShopRoot":
+      return iso2 === undefined
+        ? undefined
+        : pathOf(locale, "countryShopRoot", corridorSlug(iso2, locale));
+    case "countryCategory":
+    case "countryOccasion": {
+      if (iso2 === undefined || key === undefined) return undefined;
+      const slug = slugFor(kind(parsed.pageType), key, locale);
+      return slug === undefined
+        ? undefined
+        : pathOf(locale, parsed.pageType, corridorSlug(iso2, locale), slug);
+    }
+    case "categoryHub":
+    case "occasionHub": {
+      if (key === undefined) return undefined;
+      const slug = slugFor(kind(parsed.pageType), key, locale);
+      return slug === undefined
+        ? undefined
+        : pathOf(locale, parsed.pageType, undefined, slug);
+    }
+    case "occasionsIndex":
+      return pathOf(locale, "occasionsIndex");
+  }
+}
+
+/** The database half of `listingExists()`: the rules of spec 008 §2, as before publishing. */
+async function databaseListingExists(
+  parsed: z.infer<typeof ListingIdentitySchema>,
+): Promise<boolean> {
   if (!isLocaleCode(parsed.locale)) return false;
   const locale = parsed.locale;
   const iso2 =
@@ -908,7 +1043,8 @@ export async function listingPages(
     }
   }
 
-  return pages;
+  // Spec 012b §2.3, AC-5 (TASK-296): the database AND the running manifest.
+  return pages.filter((page) => manifestAdmits(page.path));
 }
 
 /**
@@ -952,14 +1088,26 @@ export async function listingHref(
  * from one path with the locale swapped would claim `/de/polen/blumen/roses` where no German slug
  * was ever authored. A locale with no page contributes nothing, which is the honest answer and the
  * reason the `de`/`pl` clusters are small today (§13 Q10).
+ *
+ * `cluster: true` asks for the **hreflang cluster** rather than the link map: it also leaves out a
+ * hub version whose `coreStocked` term is false (A-orchestrator-2026-11-04a rule 2; TASK-438), so
+ * every remaining cluster stays reciprocal. The `<head>` and the sitemap's `xhtml:link` set ask
+ * for it; the menu, the language switcher and the popup do not, because "every link to it stays".
  */
 export async function listingAlternatePaths(
   identity: ListingIdentity,
+  options: { readonly cluster?: boolean } = {},
 ): Promise<Readonly<Record<string, string>>> {
   const paths: Record<string, string> = {};
   for (const locale of listingLocales()) {
     const here: ListingIdentity = { ...identity, locale };
     if (!(await listingExists(here))) continue;
+    // A hub version with no core product that takes rule 2 is in no hreflang cluster, in any
+    // environment (spec 008 §14 A-orchestrator-2026-11-04a, AC-16 as amended, AC-94; TASK-438).
+    // Only the cluster drops it: every link to it (menu, switcher, popup) keeps its path.
+    if (options.cluster === true && (await hubCoreStocked(here)) === false) {
+      continue;
+    }
     const countrySlug =
       identity.countryIso === undefined
         ? undefined
@@ -1000,6 +1148,12 @@ export interface ListingIndexabilityTerms {
    * thing that makes it a duplicate of the base.
    */
   readonly unparameterised?: boolean;
+  /**
+   * The hub's grid holds at least one core product in this locale (spec 008 §14
+   * A-orchestrator-2026-11-04a rule 2, AC-94; TASK-438). Stated only by a hub that takes rule 2
+   * when it has none; absent everywhere else.
+   */
+  readonly coreStocked?: boolean;
 }
 
 /**
@@ -1023,6 +1177,9 @@ export function listingDescriptor(
     ...(terms.unparameterised === undefined
       ? {}
       : { unparameterised: terms.unparameterised }),
+    ...(terms.coreStocked === undefined
+      ? {}
+      : { coreStocked: terms.coreStocked }),
   };
 }
 
@@ -1048,30 +1205,182 @@ export function listingIndexability(
   return pageIndexability(listingDescriptor(identity, terms), deployment);
 }
 
+/** The catalogue kind an entity-scoped page type names; `undefined` for the two that name none. */
+function kindOf(
+  pageType: ListingPageType,
+): "category" | "occasion" | undefined {
+  if (pageType === "countryCategory" || pageType === "categoryHub") {
+    return "category";
+  }
+  if (pageType === "countryOccasion" || pageType === "occasionHub") {
+    return "occasion";
+  }
+  return undefined;
+}
+
+/**
+ * The verdict for one page **of the existence set**, with §6's terms gathered from the data: the
+ * rendered entity's copy `reviewed` flag and, for the three country-scoped types, whether the
+ * destination is operational (`corridorState(iso2) === 'live'`).
+ *
+ * This is the one place those two terms are read. `listingView()` calls it for the page's robots
+ * meta, and the `categories.xml` / `occasions.xml` builders (spec 008 AC-19; TASK-116) call it
+ * for sitemap membership. A listing URL is therefore in a sitemap **iff** its own document says
+ * `index,follow`, by construction rather than by two readings agreeing (spec 008 §6: membership
+ * and the robots directive come from one predicate; spec 007 AC-14).
+ *
+ * The caller asserts existence: `listingView()` has just asked `listingExists()`, and the sitemap
+ * reads `listingPages()`, which is the existence set. `parameterised` is the request's own term
+ * (AC-15); a sitemap row is a bare URL and never passes it.
+ */
+export async function listingPageIndexability(
+  identity: ListingIdentity,
+  deployment: DeploymentDescriptor,
+  options: { readonly parameterised?: boolean } = {},
+): Promise<IndexabilityVerdict> {
+  const kind = kindOf(identity.pageType);
+  const entityRow =
+    identity.entityKey === undefined || kind === undefined
+      ? undefined
+      : copyRow(kind, identity.entityKey, identity.locale);
+  // A page with no entity (the shop root, the occasions index) renders message-catalogue chrome
+  // and authored names, and asserts no copy record of its own.
+  const reviewed = entityRow?.reviewed ?? true;
+  const iso2 = identity.countryIso;
+  // A-orchestrator-2026-11-04a rule 2 (TASK-438): stated only by a hub that can take it.
+  const coreStocked = await hubCoreStocked(identity);
+  return listingIndexability(
+    identity,
+    {
+      exists: true,
+      reviewed,
+      ...(isCountryScoped(identity.pageType)
+        ? {
+            operational:
+              iso2 !== undefined &&
+              corridorState(iso2, identity.locale) === "live",
+          }
+        : {}),
+      ...(options.parameterised === undefined
+        ? {}
+        : { unparameterised: !options.parameterised }),
+      ...(coreStocked === undefined ? {} : { coreStocked }),
+    },
+    deployment,
+  );
+}
+
+/**
+ * The dated sources of one listing page's `<lastmod>` (spec 008 §6 "Sitemap membership": "the
+ * real max `updatedAt` across the catalogue entity, its copy and its price data, never 'now'";
+ * AC-19; TASK-116). Each value is the newest **day** that source changed, or `undefined` when the
+ * source carries no date; `lastmodOf()` in `modules/seo` takes the maximum and refuses to invent
+ * one.
+ *
+ *  - **`content`**: the copy the page prints. On the four entity-scoped types, the entity's own
+ *    copy row's `reviewedAt`; on the shop root (whose tiles print the category names) and the
+ *    occasions index (whose rows print the occasion names), the newest `reviewedAt` of that
+ *    locale's category or occasion rows. The catalogue entity rows themselves
+ *    (`src/config/catalogue/*.data.ts`) carry no date in Phase 0, so their copy is their dated
+ *    record, as `xml.ts` documents for the country registry.
+ *  - **`prices`**: the country-scoped types only, because a hub and the occasions index show no
+ *    money (§2, §8). For every product the page lists, the default tier's retail row in force
+ *    (`activeFrom`) and the FX snapshot the displayed amount was converted at (`fxAsOf`): the two
+ *    dates on which the number a buyer sees can change. Read through `resolvePrice()` and
+ *    `priceProjection()`, the functions the card's price comes from, so the date describes the
+ *    number printed.
+ */
+export interface ListingDatedSources {
+  readonly content?: string;
+  readonly prices?: string;
+}
+
+/** The newest of some `YYYY-MM-DD…` values, as a day, or `undefined`. */
+export function newestDay(
+  values: readonly (string | undefined)[],
+): string | undefined {
+  let newest: string | undefined;
+  for (const value of values) {
+    const day = value?.slice(0, 10);
+    if (day?.length !== 10) continue;
+    if (newest === undefined || day > newest) newest = day;
+  }
+  return newest;
+}
+
+export async function listingDatedSources(
+  identity: ListingIdentity,
+  options: { readonly now?: Date } = {},
+): Promise<ListingDatedSources> {
+  const { pageType, locale, entityKey } = identity;
+  const iso2 = identity.countryIso;
+  const kind = kindOf(pageType);
+
+  const content =
+    kind !== undefined && entityKey !== undefined
+      ? newestDay([copyRow(kind, entityKey, locale)?.reviewedAt])
+      : newestDay(
+          copyRows(
+            pageType === "occasionsIndex" ? "occasion" : "category",
+            locale,
+          ).map((row) => row.reviewedAt),
+        );
+
+  if (iso2 === undefined || !isCountryScoped(pageType)) {
+    return content === undefined ? {} : { content };
+  }
+
+  const now = options.now ?? new Date();
+  const days: (string | undefined)[] = [];
+  for (const product of await productsFor(
+    pageType,
+    entityKey,
+    kind,
+    iso2,
+    locale,
+  )) {
+    const tier = await defaultTier(product.sku);
+    const query = {
+      productId: product.sku,
+      tierKey: tier.tierKey,
+      countryIso: iso2,
+    };
+    days.push((await resolvePrice(query)).activeFrom);
+    days.push((await priceProjection(locale, { ...query, now })).fxAsOf);
+  }
+  const prices = newestDay(days);
+  return {
+    ...(content === undefined ? {} : { content }),
+    ...(prices === undefined ? {} : { prices }),
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Projections: the card, the tile, the chip.                                 */
 /* -------------------------------------------------------------------------- */
 
 /**
- * What a card needs about the photograph it will show (spec 006 §2.5's manifest, never a guess).
+ * What a card needs about the photograph it will show, from this render's photographs
+ * (`catalogPhotos()`: spec 006 §2.5's manifest with spec 012b's approved uploads, never a guess).
  * Exported to the module (not the barrel) so the product page's related row partitions by the
  * same answer the card renders from (spec 043 AC-13; TASK-290).
  */
 export function photoFor(
   sku: string,
   locale: LocaleCode,
+  photos: MediaManifest,
 ): {
   photo: ProductCardView["photo"];
   provenance: ProductCardView["provenance"];
 } {
-  const assets = assetsForProduct(sku);
+  const assets = assetsForProduct(sku, photos);
   const provenance = ((): ProductCardView["provenance"] => {
     const source = assets[0]?.source;
     return source === "photo" || source === "partner" ? source : "ai";
   })();
   for (const asset of assets) {
-    const alt = altFor(asset.id, locale);
-    if (alt === undefined || !isDisplayable(asset.id, locale)) continue;
+    const alt = altFor(asset.id, locale, photos);
+    if (alt === undefined || !isDisplayable(asset.id, locale, photos)) continue;
     return {
       photo: { kind: "asset", assetId: asset.id, alt, slot: CARD_MEDIA_SLOT },
       provenance,
@@ -1083,32 +1392,46 @@ export function photoFor(
 }
 
 /**
- * One product card for a country-scoped listing (§2 "The product card contract"): the photo or
- * the placeholder, the name in this locale, and **one** all-in price, the default tier's
- * `priceProjection().displayPrice`, a payable configuration, with the `catalog.price.inclusive`
- * wording beside it. The equivalents line, the delivery slots and the local-special label have
- * their fields since TASK-381 (spec 004 §14 A-founder-2026-10-24a items 7, 8, 10) and are filled
- * by the tasks that render them.
+ * One product card in a country (spec 008 AC-6's second form as amended by §14
+ * A-founder-2026-10-24a; spec 004 §14 A-founder-2026-10-24a items 7 and 8; TASK-389): the photo
+ * or the placeholder, the name in this locale, and **"from" the smallest size's exact all-in
+ * price** in this country (`fromPriceProjection()`, a payable configuration, printed inside
+ * `catalog.price.from` with `catalog.price.inclusive` beside it). Under it the equivalents line
+ * (`priceEquivalents()` of that same projection at the same `now`, in item 7's order with the
+ * locale's display currency first, `null` where the line is hidden: the stale-FX fallback, a leg
+ * past the display bound). `localSpecial` is the caller's answer (`localSpecialSkus()`), because
+ * it is a property of the listing's country set, not of the product alone. `slots` is the
+ * countdown's facts at the same `now` (`nextDeliverySlots()` of the country's `deliveryWindow()`,
+ * spec 004 item 10; TASK-393), `null` while the country takes no orders.
  *
- * `href` is present only when spec 009's `product` link id is published (§13 Q8, AC-12). It is
- * not in `site-links.ts` yet, so the caller passes `productLinks: false` — its default — and
- * every card renders as a tile with no `<a>`. The flip is then a data change with no markup
- * change, because nothing else in the shape moves.
+ * The equivalents are display values only: no `ItemList`, `Offer`, sitemap, sort key or band reads
+ * them (item 7 (c)); the sort and the bands read `price`, the number the card prints.
+ *
+ * `href` is present only when the caller asks for product links (§13 Q8, AC-12); otherwise the
+ * card renders as a tile with no `<a>`, and the flip is a data change with no markup change.
  */
 export async function productCardView(
   product: Product,
   locale: LocaleCode,
   iso2: CountryIso2,
-  options: { readonly productLinks?: boolean; readonly now?: Date } = {},
+  options: {
+    readonly productLinks?: boolean;
+    readonly now?: Date;
+    readonly localSpecial?: boolean;
+  } = {},
 ): Promise<ProductCardView> {
-  const tier = await defaultTier(product.sku);
-  const projection = await priceProjection(locale, {
+  const now = options.now ?? new Date();
+  const projection = await fromPriceProjection(locale, {
     productId: product.sku,
-    tierKey: tier.tierKey,
     countryIso: iso2,
-    now: options.now ?? new Date(),
+    now,
   });
-  const { photo, provenance } = photoFor(product.sku, locale);
+  const equivalents = await priceEquivalents(projection, now, { locale });
+  const { photo, provenance } = photoFor(
+    product.sku,
+    locale,
+    await catalogPhotos(),
+  );
   const slug = slugFor("product", product.sku, locale);
   const href =
     options.productLinks === true && slug !== undefined
@@ -1123,12 +1446,12 @@ export async function productCardView(
     price: projection.displayPrice,
     priceLabelKey: PRICE_LABEL_KEY,
     provenance,
-    // The country card's three new fields (spec 008 AC-6 as amended; TASK-381 adds the shape).
-    // Rendered by TASK-389 (equivalents, local special) and the countdown's task (slots), which
-    // fill them; until then no card prints a line from them, so none is computed here.
-    equivalents: null,
-    slots: null,
-    localSpecial: false,
+    equivalents:
+      equivalents === null
+        ? null
+        : { asOf: equivalents.asOf, amounts: [...equivalents.amounts] },
+    slots: nextDeliverySlots(deliveryWindow({ countryIso: iso2, from: now })),
+    localSpecial: options.localSpecial ?? false,
   });
 }
 
@@ -1137,13 +1460,207 @@ export async function hubCardView(
   product: Product,
   locale: LocaleCode,
 ): Promise<HubCardView> {
-  const { photo, provenance } = photoFor(product.sku, locale);
+  const { photo, provenance } = photoFor(
+    product.sku,
+    locale,
+    await catalogPhotos(),
+  );
   return HubCardViewSchema.parse({
     productId: product.sku,
     name: copyRow("product", product.sku, locale)?.name ?? product.name,
     photo,
     provenance,
   });
+}
+
+/**
+ * A hub's core products (spec 008 §14 A-founder-2026-10-24a "Hubs"; AC-88; TASK-388): of the
+ * products tagged to the hub, those in `coreRange()` (core, and saleable in every shop country
+ * today), in "Our order": photographed first, then the core range's rank. Nothing here reads a
+ * header, a cookie or an IP.
+ */
+async function hubCoreProducts(
+  tagged: readonly Product[],
+  locale: LocaleCode,
+  range?: readonly CoreRangeEntry[],
+): Promise<readonly Product[]> {
+  const bySku = new Map(tagged.map((product) => [product.sku, product]));
+  // `range` lets a caller walking every hub of a locale read the core range once.
+  const core = (range ?? (await coreRange(locale))).flatMap((entry) => {
+    const product = bySku.get(entry.sku);
+    // A product with no slug in this locale has no page to choose a country for.
+    return product === undefined ||
+      slugFor("product", product.sku, locale) === undefined
+      ? []
+      : [product];
+  });
+  // "Our order" (spec 045 §2.5; spec 043 AC-13): an approved photograph first, then the rank.
+  const photos = await catalogPhotos();
+  return photoFirst(
+    core.map((product) => ({
+      product,
+      photo: photoFor(product.sku, locale, photos).photo,
+    })),
+  ).map(({ product }) => product);
+}
+
+/**
+ * The category kinds whose hub, with no core product, is `noindex,follow` (spec 008 §14
+ * A-orchestrator-2026-11-04a rule 2: "a flower type or product kind"). A category of kind
+ * `occasion` is neither and takes rule 1 (Q-04a-1). Taxonomy values, never a category key.
+ */
+const RULE2_CATEGORY_KINDS: readonly CategoryKind[] = [
+  "productType",
+  "flowerType",
+];
+
+/**
+ * The product type that makes an occasion hub a funeral-register one (Q-04a-2, answered
+ * 2026-11-04): an occasion hub with no core product whose tagged products are all of this type
+ * takes rule 2, so no bright bouquet is drawn on it. A taxonomy value, never an occasion key.
+ */
+const FUNERAL_PRODUCT_TYPE: ProductType = "funeral";
+
+/** Which of A-orchestrator-2026-11-04a's three rules a hub's grid follows. */
+export type HubCoreRule =
+  /** Rule 3 (and every stocked hub): its own core products, never topped up. */
+  | "own"
+  /** Rule 1: no core product, occasion kind: every slugged product of `coreRange()`. */
+  | "wholeRange"
+  /** Rule 2: no core product, flower type, product kind or funeral register: no grid, `noindex`. */
+  | "unstocked";
+
+/** A hub's core products, its core count and the rule it takes, in one locale. */
+export interface HubCoreState {
+  /** `hubCoreProducts()`'s set: the products of `coreRange()` tagged to the hub, slugged here. */
+  readonly coreCount: number;
+  readonly rule: HubCoreRule;
+  /**
+   * The `coreStocked` term as this hub states it (`coreCount >= 1`), or `undefined` where the
+   * hub's kind never takes rule 2 and so does not state the term (spec 007 §14 A7).
+   */
+  readonly coreStocked: boolean | undefined;
+  /** The grid's products, in the hub grids' order. Empty under rule 2. */
+  readonly grid: readonly Product[];
+}
+
+/**
+ * **The one reading of a hub's core** (spec 008 §14 A-orchestrator-2026-11-04a; TASK-438): the
+ * grid `listingView()` draws, the `coreStocked` term `listingPageIndexability()` states, the
+ * cluster `listingAlternatePaths()` keeps and the count `thinCoreHubs()` prints all come from
+ * here, so the page, its `ItemList`, its robots meta, its sitemap row and its hreflang cluster
+ * cannot disagree (§5.4, T-31's rule).
+ *
+ * Which rule a zero-core hub takes is data: the category's `kind`, or for an occasion hub whether
+ * every product tagged to it is a funeral piece. `tagged` is the hub's products across published
+ * countries (`productsFor()`), passed by a caller that already holds them.
+ */
+export async function hubCoreState(
+  identity: ListingIdentity,
+  tagged?: readonly Product[],
+): Promise<HubCoreState | undefined> {
+  const hub = await hubTagged(identity, tagged);
+  if (hub === undefined) return undefined;
+  const own = await hubCoreProducts(hub.tagged, identity.locale);
+  const coreStocked = hub.statesTerm ? own.length > 0 : undefined;
+
+  if (own.length > 0) {
+    return { coreCount: own.length, rule: "own", coreStocked, grid: own };
+  }
+  if (hub.statesTerm) {
+    return { coreCount: 0, rule: "unstocked", coreStocked, grid: [] };
+  }
+  // Rule 1: the whole core range, each product once, in the order every hub grid uses.
+  return {
+    coreCount: 0,
+    rule: "wholeRange",
+    coreStocked,
+    grid: await hubCoreProducts(await listProducts(), identity.locale),
+  };
+}
+
+/**
+ * `hubCoreState()`'s `coreStocked` alone, for the readers that need only the term (the robots
+ * meta, the sitemap row, the cluster): the same two readings, without drawing a grid, and without
+ * reading the core range for a hub whose kind never states the term.
+ */
+export async function hubCoreStocked(
+  identity: ListingIdentity,
+): Promise<boolean | undefined> {
+  const hub = await hubTagged(identity);
+  if (hub === undefined || !hub.statesTerm) return undefined;
+  return (await hubCoreProducts(hub.tagged, identity.locale)).length > 0;
+}
+
+/**
+ * A hub's tagged products and whether its kind states `coreStocked` (rule 2's kinds): a category
+ * of kind `productType` or `flowerType`, or an occasion every tagged product of which is a
+ * funeral piece. `undefined` for a page that is not a hub.
+ */
+async function hubTagged(
+  identity: ListingIdentity,
+  tagged?: readonly Product[],
+): Promise<
+  | { readonly tagged: readonly Product[]; readonly statesTerm: boolean }
+  | undefined
+> {
+  const { pageType, entityKey } = identity;
+  if (pageType !== "categoryHub" && pageType !== "occasionHub") {
+    return undefined;
+  }
+  if (entityKey === undefined) return undefined;
+  const kind = pageType === "categoryHub" ? "category" : "occasion";
+  const products =
+    tagged ??
+    (await productsFor(pageType, entityKey, kind, undefined, identity.locale));
+  const statesTerm =
+    pageType === "categoryHub"
+      ? RULE2_CATEGORY_KINDS.includes(
+          (await getCategory(entityKey))?.kind ?? "occasion",
+        )
+      : products.length > 0 &&
+        products.every(
+          (product) => product.productType === FUNERAL_PRODUCT_TYPE,
+        );
+  return { tagged: products, statesTerm };
+}
+
+/**
+ * The **country-less card** of a hub (spec 008 AC-6's first form; spec 004 §14
+ * A-founder-2026-10-24a items 2 and 6; TASK-388): `hubCardView()`'s photograph and name, and one
+ * link through the chooser with `next=product/{slug}`. No price, currency, equivalent or slot:
+ * the schema has no field one could arrive in.
+ */
+async function chooserCardView(
+  product: Product,
+  locale: LocaleCode,
+): Promise<HubCardView> {
+  // Imported when called: `chooser.ts` reads `product.ts`, which reads this module, so a static
+  // import would close a cycle at load time.
+  const { chooserPath } = await import("./chooser");
+  const { photo, provenance } = photoFor(
+    product.sku,
+    locale,
+    await catalogPhotos(),
+  );
+  return HubCardViewSchema.parse({
+    productId: product.sku,
+    name: copyRow("product", product.sku, locale)?.name ?? product.name,
+    href: chooserPath(locale, { locale, kind: "product", sku: product.sku }),
+    photo,
+    provenance,
+  });
+}
+
+/** The hub's picker: the chooser's form with `next` the hub's own key (items 3 and 6). */
+async function hubPickerOf(
+  locale: LocaleCode,
+  kind: "category" | "occasion",
+  key: string,
+): Promise<NonNullable<ListingView["hubPicker"]>> {
+  // Imported when called, for `chooserCardView()`'s reason.
+  const { chooserPicker } = await import("./chooser-choice");
+  return chooserPicker(locale, { locale, kind, key });
 }
 
 /**
@@ -1176,10 +1693,12 @@ export async function categoryTileView(
   const slug = slugFor("category", category.key, locale);
   if (slug === undefined) return undefined;
 
-  const products = await listProducts({
-    facets: { [category.kind]: [category.key] },
-    countryIso: iso2,
-  });
+  const products = (
+    await listProducts({
+      facets: { [category.kind]: [category.key] },
+      countryIso: iso2,
+    })
+  ).filter((product) => productPageAdmitted(product.sku, iso2, locale));
   if (products.length === 0) return undefined;
 
   // One clock for every candidate: two `new Date()`s could straddle a rate's validity bound and
@@ -1244,6 +1763,103 @@ async function inDefaultOrder(
   );
 }
 
+/**
+ * "Our order" over a country's list (spec 008 AC-9 as amended, AC-91; spec 045's key; TASK-390):
+ * photograph first, then the margin band high first (`rankBandsFor()`, all 0 until spec 045's
+ * signal, TASK-405), then spec 005's curation (the position in `curated`, which is
+ * `inDefaultOrder()`'s `topProductsForPrebuild()` order), then SKU. `products` may be a filtered
+ * subset of `curated`; their curation positions are the whole list's.
+ */
+async function inOurOrder(
+  products: readonly Product[],
+  curated: readonly Product[],
+  locale: LocaleCode,
+  iso2: CountryIso2,
+): Promise<readonly Product[]> {
+  const curation = new Map(
+    curated.map((product, index) => [product.sku, index]),
+  );
+  const bands = await rankBandsFor(iso2);
+  const photos = await catalogPhotos();
+  return ourOrder(
+    products.map((product) => ({
+      product,
+      sku: product.sku,
+      hasPhoto: photoFor(product.sku, locale, photos).photo.kind === "asset",
+      marginBand: bands.get(product.sku) ?? 0,
+      curationIndex: curation.get(product.sku) ?? curated.length,
+    })),
+  ).map(({ product }) => product);
+}
+
+/**
+ * "Our order" of one country's whole shop list, as each product's position (spec 004 §14
+ * A-founder-2026-10-24a item 3's closest matches, TASK-392): the order the country's shop root
+ * lists by default, so a match ranked by it reads as that shop does.
+ */
+export async function countryOurOrder(
+  locale: LocaleCode,
+  iso2: CountryIso2,
+): Promise<ReadonlyMap<string, number>> {
+  const products = await listProducts({ countryIso: iso2 });
+  const curated = await inDefaultOrder(products, locale, iso2);
+  const ordered = await inOurOrder(products, curated, locale, iso2);
+  return new Map(ordered.map((product, index) => [product.sku, index]));
+}
+
+/**
+ * One country's price bands and the displayed card price of every product its shop lists (spec
+ * 008 §14 A-founder-2026-10-24a "Price bands", AC-90; TASK-390): the "from" price the card prints
+ * (`fromPriceProjection()`'s `displayPrice` at `now`), so a band, the card and the price sort read
+ * one number. The bands are the **country's**, over its whole shop list, so a product has the same
+ * band on the shop root, on every country category and in the chooser's `price/{band}`.
+ *
+ * The page quotes one currency (the projection's; spec 005 §14 A3's fallback moves every card at
+ * once), so the bands are computed in the first price's currency and a price in any other has no
+ * band.
+ */
+export async function countryPriceBands(
+  locale: LocaleCode,
+  iso2: CountryIso2,
+  now: Date,
+): Promise<{
+  /** `undefined` when the shop lists nothing: no price, no band. */
+  readonly bands: PriceBands | undefined;
+  readonly prices: ReadonlyMap<string, ProductCardView["price"]>;
+}> {
+  const products = await listProducts({ countryIso: iso2 });
+  const prices = new Map(
+    await Promise.all(
+      products.map(
+        async (product) =>
+          [
+            product.sku,
+            (
+              await fromPriceProjection(locale, {
+                productId: product.sku,
+                countryIso: iso2,
+                now,
+              })
+            ).displayPrice,
+          ] as const,
+      ),
+    ),
+  );
+  const currency = [...prices.values()][0]?.currency;
+  return {
+    bands:
+      currency === undefined
+        ? undefined
+        : priceBands(
+            [...prices.values()]
+              .filter((price) => price.currency === currency)
+              .map((price) => price.amountMinor),
+            currency,
+          ),
+    prices,
+  };
+}
+
 /** Price ascending or descending, over the same all-in amount the card prints. */
 function byPrice(
   cards: readonly ProductCardView[],
@@ -1281,6 +1897,13 @@ export interface ListingViewOptions {
    * neither of them should announce.
    */
   readonly parameterised?: boolean;
+  /**
+   * The honoured `?price=` and `?colour=` (`listingRequest().facets`; spec 008 §14
+   * A-founder-2026-10-24a "Facets", AC-90; TASK-390). Acted on by the country shop root and the
+   * country category only; every other page type renders its base content (the request is still
+   * `parameterised`, so `noindex,follow` with a canonical to the base).
+   */
+  readonly facets?: ListingFacets;
   readonly deployment?: DeploymentDescriptor;
   /**
    * The one instant every card's price is evaluated at (spec 004 §14 A21 clause 6 (b); TASK-178).
@@ -1512,55 +2135,121 @@ export async function listingView(
    * the whole set below.
    */
   const sort: ListingSort = hub ? "default" : (options.sort ?? "default");
-  const products = await productsFor(pageType, entityKey, kind, iso2);
+  const products = await productsFor(pageType, entityKey, kind, iso2, locale);
   const ordered = await inDefaultOrder(products, locale, iso2);
   /*
-   * **Photographed products first** (spec 043 §5.3 F, AC-13; spec 008 AC-9 as amended; TASK-290):
-   * the default order, and every hub, is spec 005's order partitioned by `photoFirst()`, over the
-   * **whole** set before paging, so page 1 holds the photographs. The price sorts below read the
-   * unpartitioned `ordered`: a price order is the price order, ties included.
+   * **The facets** (spec 008 §14 A-founder-2026-10-24a "Facets", AC-90; TASK-390): on the shop
+   * root and a country category, `?colour=` keeps the products whose `colours` hold it and
+   * `?price=` those whose displayed card price is in that band of this country's
+   * `priceBands()`. Every other page type ignores them (its request is still `parameterised`).
+   * A facet that matches nothing renders the honest empty state, never a 404 (page 1 always
+   * exists).
    */
-  const photographedFirst = photoFirst(
-    ordered.map((product) => ({
-      product,
-      photo: photoFor(product.sku, locale).photo,
-    })),
-  ).map(({ product }) => product);
-  const total = ordered.length;
-  const pageCount = Math.ceil(total / LISTING_PAGE_SIZE);
+  const facets: ListingFacets =
+    iso2 !== undefined &&
+    (pageType === "countryShopRoot" || pageType === "countryCategory")
+      ? (options.facets ?? {})
+      : {};
+  const faceted = facets.price !== undefined || facets.colour !== undefined;
+  let filtered = ordered;
+  let priceFacet: NonNullable<ListingView["facet"]>["price"];
+  if (facets.colour !== undefined) {
+    const colour = facets.colour;
+    filtered = filtered.filter((product) => product.colours.includes(colour));
+  }
+  if (facets.price !== undefined && iso2 !== undefined) {
+    const key = facets.price;
+    const { bands, prices } = await countryPriceBands(locale, iso2, now);
+    const band = bands?.bands.find((candidate) => candidate.key === key);
+    filtered =
+      bands === undefined || band === undefined
+        ? []
+        : filtered.filter((product) => {
+            const price = prices.get(product.sku);
+            return (
+              price !== undefined &&
+              price.currency === bands.currency &&
+              bandOf(bands, price.amountMinor) === key
+            );
+          });
+    priceFacet = {
+      key,
+      ...(bands === undefined || band?.fromMinor === undefined
+        ? {}
+        : { from: { amountMinor: band.fromMinor, currency: bands.currency } }),
+      ...(bands === undefined || band?.toMinor === undefined
+        ? {}
+        : { to: { amountMinor: band.toMinor, currency: bands.currency } }),
+    };
+  }
+  /*
+   * **"Our order"** (spec 008 AC-9 as amended, AC-91; TASK-390): photograph first, margin band,
+   * curation, SKU, over the **whole** (filtered) set before paging, so page 1 holds the
+   * photographs. The price sorts below read the unpartitioned `filtered`: a price order is the
+   * price order, ties in curation order.
+   */
+  const ourOrdered =
+    iso2 === undefined ? [] : await inOurOrder(filtered, ordered, locale, iso2);
+  /*
+   * **A hub shows only its core products, in the core range's order** (spec 008 §14
+   * A-founder-2026-10-24a "Hubs", AC-7 as amended, AC-88; spec 004 item 1; TASK-388): every
+   * product of `coreRange()` tagged to the hub, 24 per page. A florist's own bouquet and every
+   * other non-core product never shows before a country is chosen. The hub still *exists* by the
+   * count of every tagged product (AC-70 unchanged), so a hub may hold fewer core cards than the
+   * floor, or none. With none, A-orchestrator-2026-11-04a decides by the hub's kind (TASK-438):
+   * the whole core range (rule 1) or no grid and `noindex` (rule 2); `hubCoreState()` is the one
+   * reading, shared with the robots meta, the sitemap and the cluster.
+   */
+  const hubCore = hub
+    ? (await hubCoreState(identity, ordered))?.grid
+    : undefined;
+  const listed = hubCore ?? filtered;
+  const pageSize = hub ? HUB_PAGE_SIZE : LISTING_PAGE_SIZE;
+  const total = listed.length;
+  const pageCount = Math.ceil(total / pageSize);
   if (page > 1 && page > pageCount) return undefined;
   const pageOf = <T>(all: readonly T[]): readonly T[] =>
-    all.slice((page - 1) * LISTING_PAGE_SIZE, page * LISTING_PAGE_SIZE);
+    all.slice((page - 1) * pageSize, page * pageSize);
 
   /*
    * **Sort the whole set, then paginate** (§2 "Sort", §5.4; `/review 76`). Page 1 of
-   * `?sort=price-asc` is the twelve cheapest products of the listing and page 2 continues from
-   * the thirteenth — not the default page re-ordered inside itself, which is what slicing first
+   * `?sort=price-asc` is the 24 cheapest products of the listing and page 2 continues from
+   * the 25th — not the default page re-ordered inside itself, which is what slicing first
    * produced and what a reader comparing two pages would catch before a test did.
    *
-   * The default order needs no price to order by, so it pages first and projects twelve cards; a
+   * The default order needs no price to order by, so it pages first and projects one page of cards; a
    * price sort has to project the whole set to order it, which is the cost of the honest answer.
    */
   let items: readonly ProductCardView[] = [];
   let hubItems: readonly HubCardView[] = [];
   if (iso2 === undefined) {
     hubItems = await Promise.all(
-      pageOf(photographedFirst).map((product) => hubCardView(product, locale)),
+      pageOf(hubCore ?? []).map((product) => chooserCardView(product, locale)),
     );
   } else {
     const productLinks = options.productLinks ?? false;
+    // "Only in {country}" (AC-6, TASK-389): one question for the whole list, asked of the shop set.
+    const specials = await localSpecialSkus(
+      locale,
+      iso2,
+      ordered.map((product) => product.sku),
+    );
     const cards = async (
       list: readonly Product[],
     ): Promise<readonly ProductCardView[]> =>
       Promise.all(
         list.map((product) =>
-          productCardView(product, locale, iso2, { productLinks, now }),
+          productCardView(product, locale, iso2, {
+            productLinks,
+            now,
+            localSpecial: specials.has(product.sku),
+          }),
         ),
       );
     items =
       sort === "default"
-        ? await cards(pageOf(photographedFirst))
-        : pageOf(byPrice(await cards(ordered), sort));
+        ? await cards(pageOf(ourOrdered))
+        : pageOf(byPrice(await cards(filtered), sort));
   }
 
   const entityRow =
@@ -1580,20 +2269,16 @@ export async function listingView(
       ? await tilesFor(locale, iso2, now)
       : [];
 
-  const reviewed = entityRow?.reviewed ?? true;
   const state: CorridorState | undefined =
     iso2 === undefined ? undefined : corridorState(iso2, locale);
-  const verdict = listingIndexability(
+  // The sitemap builders ask the same function (TASK-116), so the robots meta this view carries
+  // and the page's sitemap membership are one answer.
+  const verdict = await listingPageIndexability(
     identity,
-    {
-      exists: true,
-      reviewed,
-      ...(isCountryScoped(pageType) ? { operational: state === "live" } : {}),
-      ...(options.parameterised === undefined
-        ? {}
-        : { unparameterised: !options.parameterised }),
-    },
     options.deployment ?? deploymentDescriptor(process.env),
+    options.parameterised === undefined
+      ? {}
+      : { parameterised: options.parameterised },
   );
 
   const links = await linksFor(locale, pageType, iso2, entityKey, kind, path);
@@ -1627,6 +2312,7 @@ export async function listingView(
                 }
               : {}),
             state: state ?? "guide",
+            orderingOpen: deliveryDatesOpen(iso2),
           },
         }),
     ...(entityKey === undefined ||
@@ -1677,12 +2363,22 @@ export async function listingView(
     items,
     hubItems,
     tiles,
+    ...(pageType === "countryShopRoot" ||
+    (pageType === "countryCategory" && kind === "category")
+      ? {
+          occasionCategoryKeys: await occasionCategoryKeysOf([
+            ...tiles.map((tile) => tile.key),
+            ...links.chips.map((chip) => chip.key),
+          ]),
+        }
+      : {}),
+    ...(hub && entityKey !== undefined && kind !== undefined
+      ? { hubPicker: await hubPickerOf(locale, kind, entityKey) }
+      : {}),
     ...(hubPresentation === undefined
       ? {}
-      : await hubFirstScreen(
+      : hubFirstScreen(
           hubPresentation,
-          ordered,
-          locale,
           authoredIntro(kind ?? "category", entityKey ?? "", locale),
         )),
     ...(pageType === "occasionHub" && entityKey !== undefined
@@ -1753,6 +2449,15 @@ export async function listingView(
         }
       : {}),
     fxFallback: await pageFxFallback(locale, iso2, ordered[0], now),
+    ...(faceted
+      ? {
+          facet: {
+            ...(priceFacet === undefined ? {} : { price: priceFacet }),
+            ...(facets.colour === undefined ? {} : { colour: facets.colour }),
+            bareCount: ordered.length,
+          },
+        }
+      : {}),
     resultCount: total,
     page,
     pageCount,
@@ -1798,25 +2503,21 @@ export function introSentences(intro: string): readonly string[] {
 
 /**
  * A hub's first-screen extras (spec 004 §14 A23 **R2** and clause 6; TASK-188), all read off the
- * presentation registry and never chosen by a component: the lead figure (the registry's
- * `leadSku`, else the hub's first product in its own order), the deck (an approved message, else
- * the intro sentence the registry names, else none) and the about block's approved keys.
+ * presentation registry and never chosen by a component: the deck (an approved message, else the
+ * intro sentence the registry names, else none) and the about block's approved keys. The lead
+ * figure left with the products-first hub (spec 008 §14 A-founder-2026-10-24a; TASK-388): the
+ * boards draw the grid's first card as the page's one photograph above the fold.
  */
-async function hubFirstScreen(
+function hubFirstScreen(
   row: {
-    readonly leadSku?: string | undefined;
     readonly deckKey?: string | undefined;
     readonly deckSentence?: number | undefined;
     readonly aboutEyebrowKey?: string | undefined;
     readonly aboutHeadingKey?: string | undefined;
     readonly plainProductsHeading?: true | undefined;
   },
-  ordered: readonly Product[],
-  locale: LocaleCode,
   intro: string | undefined,
-): Promise<Pick<ListingView, "hubLead" | "hubDeck" | "hubAbout">> {
-  const leadProduct =
-    ordered.find((product) => product.sku === row.leadSku) ?? ordered[0];
+): Pick<ListingView, "hubDeck" | "hubAbout"> {
   const sentence =
     row.deckSentence === undefined || intro === undefined
       ? undefined
@@ -1833,9 +2534,6 @@ async function hubFirstScreen(
       : { plainProductsHeading: row.plainProductsHeading }),
   };
   return {
-    ...(leadProduct === undefined
-      ? {}
-      : { hubLead: await hubCardView(leadProduct, locale) }),
     ...(row.deckKey !== undefined
       ? { hubDeck: { key: row.deckKey } }
       : sentence === undefined
@@ -1882,26 +2580,52 @@ function resolveEntityKey(
   return undefined;
 }
 
+/**
+ * Whether `sku`'s page in `iso2` and `locale` is one the running build emitted (spec 012b §2.3,
+ * AC-5; TASK-296): a bouquet made active after the build is in no grid until a publish, because its
+ * card would stand for a page that answers 404. Without a manifest (a laptop, the tests, the build
+ * itself, `databaseOnly()`) every product is admitted, exactly as before publishing.
+ */
+export function productPageAdmitted(
+  sku: string,
+  iso2: CountryIso2,
+  locale: LocaleCode,
+): boolean {
+  if (!manifestInForce()) return true;
+  const slug = slugFor("product", sku, locale);
+  if (slug === undefined) return false;
+  return manifestAdmits(productPath(locale, corridorSlug(iso2, locale), slug));
+}
+
 /** Which products a page lists (§2, §5.3). A hub lists the entity's products across destinations. */
 async function productsFor(
   pageType: ListingPageType,
   entityKey: string | undefined,
   kind: "category" | "occasion" | undefined,
   iso2: CountryIso2 | undefined,
+  locale: LocaleCode,
 ): Promise<readonly Product[]> {
   if (pageType === "occasionsIndex") return [];
+  // The database AND the running manifest (spec 012b AC-5, TASK-296).
+  const admitted = (products: readonly Product[], country: CountryIso2) =>
+    products.filter((product) =>
+      productPageAdmitted(product.sku, country, locale),
+    );
   if (pageType === "countryShopRoot" && iso2 !== undefined) {
-    return listProducts({ countryIso: iso2 });
+    return admitted(await listProducts({ countryIso: iso2 }), iso2);
   }
   if (entityKey === undefined || kind === undefined) return [];
 
   const facets = await facetsFor(kind, entityKey);
   if (facets === undefined) return [];
-  if (iso2 !== undefined) return listProducts({ facets, countryIso: iso2 });
+  if (iso2 !== undefined) {
+    return admitted(await listProducts({ facets, countryIso: iso2 }), iso2);
+  }
 
   const seen = new Map<string, Product>();
   for (const country of publishedCountries()) {
-    for (const product of await listProducts({ facets, countryIso: country })) {
+    const listed = await listProducts({ facets, countryIso: country });
+    for (const product of admitted(listed, country)) {
       seen.set(product.sku, product);
     }
   }
@@ -2137,9 +2861,9 @@ async function destinationRowHref(
  * The href a hub's own destination list gives one destination (spec 043 §5.2), or `undefined`
  * when the hub does not exist in this locale or its row for that destination is text.
  *
- * Read by `destinationShopLinks()`: on a page in a destination's context the header's Bouquets,
- * Roses, Plants, Birthday and Sympathy link where the matching hub's picker links that
- * destination, never to a slug guessed from the entity's key.
+ * Read by `megaMenuModel()`: on a page in a destination's context the mega menu's hub entries
+ * link where the matching hub's picker links that destination, never to a slug guessed from the
+ * entity's key (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
  */
 export async function hubDestinationHref(
   locale: string,
@@ -2155,6 +2879,21 @@ export async function hubDestinationHref(
       : await occasionHubExists(hub.entityKey, locale, memo);
   if (!hubExists) return undefined;
   return destinationRowHref(locale, hub.kind, hub.entityKey, iso2, memo);
+}
+
+/**
+ * The keys of `keys` whose authored category is of kind `occasion`, in input order, each once
+ * (spec 043 §5.3 E: the "Categories" panel's second group). Read through the catalogue
+ * provider, like every other category fact here.
+ */
+async function occasionCategoryKeysOf(
+  keys: readonly string[],
+): Promise<readonly string[]> {
+  const out: string[] = [];
+  for (const key of new Set(keys)) {
+    if ((await getCategory(key))?.kind === "occasion") out.push(key);
+  }
+  return out;
 }
 
 /** Every link §2 asks the page to render, and only to pages that exist. */
@@ -2351,7 +3090,12 @@ export async function writeExistenceSummary(
   env: Readonly<Record<string, string | undefined>> = process.env,
   write: (text: string) => void = writeStepSummaryStdout,
 ): Promise<string> {
-  const summary = existenceSummaryMarkdown(await existenceCounts());
+  const summary = [
+    existenceSummaryMarkdown(await existenceCounts()),
+    thinCoreHubsMarkdown(await thinCoreHubs()),
+  ]
+    .filter((part) => part !== "")
+    .join("\n\n");
   const stepSummary = env["GITHUB_STEP_SUMMARY"];
   if (stepSummary !== undefined && stepSummary !== "") {
     // `node:fs` is reached by a **dynamic** import, and only on the branch that needs it: this
@@ -2366,6 +3110,66 @@ export async function writeExistenceSummary(
     write(`${summary}\n`);
   }
   return summary;
+}
+
+/** One hub that shows fewer core cards than the listing floor (spec 008 §14 A-founder-2026-10-24a). */
+export interface ThinCoreHub {
+  readonly locale: LocaleCode;
+  readonly pageType: "categoryHub" | "occasionHub";
+  readonly entityKey: string;
+  readonly path: string;
+  readonly coreCount: number;
+}
+
+/**
+ * The hubs whose grid holds fewer core products than `PRODUCT_COUNT_FLOOR` (spec 008 §14
+ * A-founder-2026-10-24a "Hubs": such a hub "still exists ... the build's listing summary prints
+ * each such hub as a warning for the coverage matrix"; TASK-388). Existence is unchanged (AC-70
+ * counts every tagged product); this is the coverage signal only.
+ */
+export async function thinCoreHubs(
+  locales: readonly LocaleCode[] = listingLocales(),
+): Promise<readonly ThinCoreHub[]> {
+  const thin: ThinCoreHub[] = [];
+  for (const locale of locales) {
+    const range = await coreRange(locale);
+    for (const page of await listingPages(locale)) {
+      if (page.pageType !== "categoryHub" && page.pageType !== "occasionHub") {
+        continue;
+      }
+      // Each hub's count is `hubCoreState()`'s, the grid's own reading (TASK-438).
+      const hub = await hubTagged({
+        pageType: page.pageType,
+        locale,
+        ...(page.entityKey === undefined ? {} : { entityKey: page.entityKey }),
+      });
+      const coreCount =
+        hub === undefined
+          ? 0
+          : (await hubCoreProducts(hub.tagged, locale, range)).length;
+      if (coreCount >= PRODUCT_COUNT_FLOOR) continue;
+      thin.push({
+        locale,
+        pageType: page.pageType,
+        entityKey: page.entityKey ?? "",
+        path: page.path,
+        coreCount,
+      });
+    }
+  }
+  return thin;
+}
+
+/** The thin hubs as a warning list for the step summary; empty when there are none. */
+export function thinCoreHubsMarkdown(hubs: readonly ThinCoreHub[]): string {
+  if (hubs.length === 0) return "";
+  return [
+    `Warning: ${String(hubs.length)} hubs show fewer than ${String(PRODUCT_COUNT_FLOOR)} core products (coverage matrix):`,
+    "",
+    ...hubs.map(
+      (hub) => `- ${hub.path}: ${String(hub.coreCount)} core products`,
+    ),
+  ].join("\n");
 }
 
 /** The counts as the Markdown table §11 asks CI to print. No colour, no emoji, one table. */

@@ -17,6 +17,7 @@ import { isCountryIso2 } from "@/config/countries";
 import {
   type FlagKey,
   type FlagScopeKind,
+  flagDefinition,
   isRegisteredFlagKey,
 } from "@/config/feature-flags";
 import {
@@ -56,6 +57,7 @@ const REFUSED = [
   "mismatch",
   "conflict",
   "not_seeded",
+  "one_way",
 ] as const;
 
 const ResultSchema = z.object({
@@ -80,6 +82,48 @@ const CONFIRM_BODY = {
   "checkout.demo_guard": {
     on: "admin.flags.confirmBody.checkout.demo_guard.on",
     off: "admin.flags.confirmBody.checkout.demo_guard.off",
+  },
+  // Spec 013 §12 (TASK-257): high-risk, flipped by the founder in admin, never in code.
+  "payments.stripe": {
+    on: "admin.flags.confirmBody.payments.stripe.on",
+    off: "admin.flags.confirmBody.payments.stripe.off",
+  },
+  // Spec 022a §12 (TASK-368): the two review switches.
+  "reviews.invite": {
+    on: "admin.flags.confirmBody.reviews.invite.on",
+    off: "admin.flags.confirmBody.reviews.invite.off",
+  },
+  "reviews.trustpilot": {
+    on: "admin.flags.confirmBody.reviews.trustpilot.on",
+    off: "admin.flags.confirmBody.reviews.trustpilot.off",
+  },
+  // Spec 016 §12 (TASK-327): the two rollback switches.
+  "routing.auto": {
+    on: "admin.flags.confirmBody.routing.auto.on",
+    off: "admin.flags.confirmBody.routing.auto.off",
+  },
+  "notifications.email": {
+    on: "admin.flags.confirmBody.notifications.email.on",
+    off: "admin.flags.confirmBody.notifications.email.off",
+  },
+  // Spec 030a §12 (TASK-363): payout accrual, held while off.
+  "payouts.accrue": {
+    on: "admin.flags.confirmBody.payouts.accrue.on",
+    off: "admin.flags.confirmBody.payouts.accrue.off",
+  },
+  // Spec 021 §12 (TASK-494): the risk gate (off is shadow mode) and the payment pause.
+  "risk.gate": {
+    on: "admin.flags.confirmBody.risk.gate.on",
+    off: "admin.flags.confirmBody.risk.gate.off",
+  },
+  "risk.pay_pause": {
+    on: "admin.flags.confirmBody.risk.pay_pause.on",
+    off: "admin.flags.confirmBody.risk.pay_pause.off",
+  },
+  // Spec 012b §2.5 (TASK-297): one way; the page offers no Turn on once it is off.
+  "catalogue.placeholder_window": {
+    on: "admin.flags.confirmBody.catalogue.placeholder_window.on",
+    off: "admin.flags.confirmBody.catalogue.placeholder_window.off",
   },
 } as const satisfies Partial<
   Record<FlagKey, { readonly on: string; readonly off: string }>
@@ -146,6 +190,10 @@ function Toggle({
     onLabel: adminT("admin.flags.on"),
     offLabel: adminT("admin.flags.off"),
   };
+  // Spec 012b §2.5 (TASK-297): a one-way flag that is off has no control, only the reason.
+  if (flagDefinition(flag.key).oneWay === "off" && !value.enabled) {
+    return <AdminNote>{adminT("admin.flags.oneWayOff")}</AdminNote>;
+  }
   if (flag.risk === "high") {
     const body = confirmBodyFor(flag.key);
     if (body === undefined) return <AdminNote>{flag.key}</AdminNote>;

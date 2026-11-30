@@ -86,6 +86,8 @@ export {
   getCategory,
   getOccasion,
   getProduct,
+  ga4ProductFacts,
+  type Ga4ProductFacts,
   hasIndexableProducts,
   isAuthoredFacetPath,
   listProducts,
@@ -197,6 +199,12 @@ export {
   priceProjection,
   priceTable,
 } from "./pricing/project";
+// Spec 049 §5.2's amendment to spec 005 (TASK-481): the one plan price.
+export {
+  planPriceFrom,
+  planPriceProjection,
+  type PlanPrice,
+} from "./pricing/plan";
 // Spec 010 §5.2's amendment to spec 005 (TASK-200): an add-on's display price, by the bouquet's
 // FX rule, so a checkout's add-on lines and its bouquet line are always in one currency.
 export type { AddonPriceProjection } from "./types";
@@ -258,7 +266,9 @@ export {
   QuoteSchema,
   TierKeySchema,
 } from "./schemas";
-export { availability } from "./availability";
+export { availability, isSaleable } from "./availability";
+// Spec 012b §2.3 (TASK-295): existence now, and what a publish would change.
+export { existenceDiff, existsNow, isStructuralPath } from "./existence";
 export { isProductIndexable } from "./read";
 export { lowestPriceInLast30Days } from "./pricing/history";
 export { quote, verifyQuote } from "./pricing/quote";
@@ -314,7 +324,11 @@ export { listingPageTypes, listingSorts, slugKinds } from "./types";
 // variant, a slash-bearing segment or a fourth parameter is a parse failure and therefore a 404.
 // `ProductPageIdentitySchema` is the same page named by (locale, destination, SKU) — what
 // `productPageExists()` answers for.
-export type { ListingParams, ProductParams } from "./schemas";
+export type {
+  ListingParams,
+  ProductParams,
+  ProductSearchParams,
+} from "./schemas";
 export {
   CatalogueSlugSchema,
   EntityKeySchema,
@@ -324,6 +338,7 @@ export {
   ListingSortSchema,
   ProductPageIdentitySchema,
   ProductParamsSchema,
+  ProductSearchParamsSchema,
   SlugKindSchema,
 } from "./schemas";
 export { hasSlug, resolveSlug, slugFor } from "./slugs";
@@ -361,6 +376,7 @@ export { listingRequest } from "./params";
 export type {
   HubCardView,
   ListingCrumb,
+  ListingDatedSources,
   ListingHeading,
   ListingIdentity,
   ListingIndexabilityTerms,
@@ -393,14 +409,22 @@ export {
   // The per-locale paths of one listing page — spec 007's `corridorAlternatePaths()` precedent,
   // so a hreflang cluster is one call over the pages that genuinely exist (AC-16; TASK-109).
   listingAlternatePaths,
+  // The sitemap row's two reads (spec 008 §6, AC-19; TASK-116): the verdict `listingView()`
+  // itself carries, and the dated sources of the row's `<lastmod>`.
+  listingDatedSources,
   listingDescriptor,
   listingExists,
   listingHref,
   listingIndexability,
   listingLocales,
+  listingPageIndexability,
   listingPages,
   listingView,
   productCardView,
+  // A grid's half of "the database AND the running manifest" (spec 012b AC-5; TASK-296).
+  productPageAdmitted,
+  // The floor as spec 012b's go-live preflight reads it ("n of 6"; TASK-300).
+  productCountFloor,
   // Photographed products first, stable within each group (spec 043 §5.2, AC-13; TASK-290): the
   // design system's partition, re-exported here as §5.2 names it.
   photoFirst,
@@ -445,6 +469,69 @@ export {
   parseChooserNext,
   parseChooserPath,
 } from "./chooser";
+// The remembered country's prices document (spec 004 §14 A-founder-2026-10-24a item 3, AC-80;
+// TASK-391): what `/api/prices/{locale}/{iso2}` formats for the deferred island.
+export {
+  type PricesDocument,
+  type RememberedPricesView,
+  pricesDocuments,
+  rememberedPricesView,
+} from "./remembered-prices";
+// The chooser's answer (spec 004 §14 A-founder-2026-10-24a item 3, AC-77, AC-78; TASK-385): the
+// one decision `src/proxy.ts`, the choice route and the chooser page share, and the page's view.
+export {
+  type ChooserCountryView,
+  type ChooserDecision,
+  type ChooserPageState,
+  type ChooserPageView,
+  type ChooserRegionView,
+  CHOOSER_FROM_KEY,
+  ChooserFromQuerySchema,
+  ChooserQuerySchema,
+  ChooserSearchParamsSchema,
+  ChooserToSchema,
+  choiceRoutePath,
+  chooserFrom,
+  chooserChoiceResponse,
+  chooserPageState,
+  chooserPageView,
+  chooserPicker,
+  chosenInput,
+  closestCountries,
+  decideChooser,
+  destCookieHeader,
+  isShopCountry,
+  normaliseCountryInput,
+  productChooserHref,
+  notLiveTarget,
+  resolveCountryInput,
+  WAITLIST_STATES,
+  type WaitlistState,
+  WaitlistStateSchema,
+  waitlistJoinPath,
+  waitlistPageHref,
+} from "./chooser-choice";
+// Not available in the chosen country (spec 004 §14 A-founder-2026-10-24a item 3, AC-83, AC-84;
+// TASK-392): the closest core products that country sells, and the page's view.
+export {
+  type MatchCandidate,
+  type MatchSubject,
+  closestMatches,
+  rankClosestMatches,
+} from "./closest-matches";
+export { type ChooserUnavailableView } from "./unavailable";
+export { ChooserPage, type ChooserPageProps } from "./ui/ChooserPage";
+// The locale home's model, products first (spec 004 §14 A-founder-2026-10-24a item 4; TASK-386,
+// TASK-387): the picker, the whole core range as country-less cards, the occasion tabs, the price
+// words and "Coming up", with the dedupe rule (AC-98). No price is read.
+export {
+  type HomeData,
+  type HomeOccasion,
+  type HomeProduct,
+  type HomeViewOptions,
+  dedupeSection,
+  homeView,
+} from "./home";
 
 // The corridor page's shop entry (spec 007 §2 "Internal links", spec 008 §2 "Links", AC-20;
 // TASK-113). `src/modules/geo` cannot read the catalogue — the dependency runs catalog → geo — so
@@ -452,11 +539,22 @@ export {
 // "may the site link into this destination's shop, and is there a shop root there to link at".
 export { corridorShopEntry } from "./shop-entry";
 
-// The header in a destination's context (spec 043 §5.2, AC-1, AC-2; TASK-288). `src/modules/ui`
+export {
+  type MegaCorridor,
+  type MegaMenuData,
+  type MegaMenuOptions,
+  type MegaTaxonomyRow,
+  megaMenuModel,
+} from "./mega-menu";
+
+// The header in a destination's context (spec 043 §5.3 A; TASK-288, TASK-383). `src/modules/ui`
 // may not read the catalogue, so the `@header` slot asks here which destination a route is in and
-// where each shop item links there, and hands the answer to `SiteHeader` as data.
-export type { ShopNavLinks } from "./shop-nav";
-export { destinationShopLinks, pageDestination } from "./shop-nav";
+// hands `megaMenuModel()`'s answer for it to `SiteHeader` as data.
+export {
+  headerSelectorModel,
+  pageDestination,
+  routeChooserNext,
+} from "./shop-nav";
 
 // Site search's catalogue reads (spec 045 §5.2; TASK-401): the copy a locale shows for an entity,
 // the card's photograph test and the margin band per product (all 0 on the static catalogue;
@@ -506,7 +604,10 @@ export type {
   ProductPageRecord,
 } from "./product";
 export {
+  bareProductPageIndexability,
   listProductPages,
+  productDatedSources,
+  productHreflang,
   productExistenceCounts,
   productExistenceSummaryMarkdown,
   productAlternatePaths,
@@ -536,6 +637,8 @@ export type {
   ProductGallery,
   ProductIndexabilityTerms,
   ProductPriceQuery,
+  ProductQuery,
+  ProductSearchRequest,
   ProductView,
   ProductViewOptions,
   TierOption,
@@ -551,6 +654,7 @@ export {
   fxStates,
   productDescriptor,
   productPageIndexability,
+  productSearchParams,
   productView,
   tierOptions,
   trustClaims,
@@ -565,6 +669,19 @@ export {
   productOfferGateOpen,
   productOfferNode,
 } from "./productSchema";
+
+// The Google Merchant feed (spec 046 §5.2; TASK-453): a projection of the same view and offer
+// node, gated by the sitemap's own verdict. The preview is for admin only.
+export {
+  type GoogleFeedBuild,
+  type GoogleFeedFlags,
+  type GoogleFeedOptions,
+  buildGoogleFeed,
+  eligibleFeedKeys,
+  googleFeedDocument,
+  longestNonDeliveryRun,
+  previewGoogleFeed,
+} from "./merchantFeed";
 
 // The listing pages' structured data (spec 008 §2 "Schema", AC-17, AC-18; TASK-115): the
 // `BreadcrumbList` from `view.breadcrumb` and the `ItemList` of the rendered cards, in rendered
@@ -623,3 +740,43 @@ export {
   CountryOccasionPage,
   type CountryOccasionPageProps,
 } from "./ui/CountryOccasionPage.tsx";
+
+// Spec 012b §2.5 (AC-15; TASK-297): the shared catalogue rules with their ids, read by the admin
+// save and by `catalogue:check` / `seed:check`. Pure.
+export {
+  HARD_RULES,
+  SOFT_RULES,
+  RULE_IDS,
+  copyViolations,
+  hardViolations,
+  isHardRule,
+  openPriceViolations,
+  priceViolations,
+  slugUniqueViolations,
+  slugViolations,
+  softViolations,
+  tierViolations,
+  violation,
+  type RuleId,
+  type Violation,
+} from "./validate/index.ts";
+// Spec 012b §2.6 (AC-18, AC-20, AC-21; TASK-298): typed prices, the price-change confirmation
+// and the margin view. Pure: the commands that write are the admin module's.
+export { parseMinorInput, type MinorInput } from "./cms/money-input.ts";
+export {
+  DraftPriceReplaceSchema,
+  PriceChangeSchema,
+  ProductDelistSchema,
+  pricePreview,
+  type PriceChange,
+  type PricePreview,
+} from "./cms/price-change.ts";
+export {
+  marginVerdict,
+  marginView,
+  payoutShareWarningBp,
+  suggestedPrice,
+  type DatedRates,
+  type MarginVerdict,
+  type MarginView,
+} from "./cms/margin.ts";

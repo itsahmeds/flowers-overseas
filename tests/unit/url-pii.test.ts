@@ -82,6 +82,14 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason:
       "Auth.js's email callback's landing page (`/admin`), in the same in-process URL",
   },
+  // Spec 004 §14 A-founder-2026-10-24a item 3 (TASK-392): the country the visitor came from,
+  // carried through the `noindex`, `no-store` chooser to the not-available page's back link. A
+  // registry code, never personal data; not a listing key, so `QUERY_KEYS` does not learn it.
+  {
+    entry: "src/modules/catalog/chooser-choice.ts#from",
+    reason:
+      "the chooser's carried source country (`?from={iso2}`), read and written only by the chooser",
+  },
   // Spec 010 §2 (TASK-203): the checkout's one query, `?step=recipient|card|review`, on a
   // `noindex`, `no-store` page. Not a listing key, so `QUERY_KEYS` does not learn it.
   {
@@ -95,6 +103,38 @@ const EXTERNAL_QUERY_KEYS: readonly {
     entry: "src/modules/checkout/steps.ts#line",
     reason:
       "the basket line a checkout screen is for (spec 010 §14 A-founder-2026-10-22: `&line=` is an integer position)",
+  },
+  // Spec 010 §2 (TASK-204): the checkout page builds the same `?step=` and `&line=` links (the
+  // progress, the review's "Change", the 303 back to a refused screen).
+  {
+    entry: "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#step",
+    reason:
+      "the progress and the review's Change links (`?step=`; no personal data)",
+  },
+  {
+    entry: "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#line",
+    reason:
+      "the review's Change link for a basket line (`&line=` is an integer position)",
+  },
+  {
+    entry: "src/app/[locale]/(checkout)/checkout/actions.ts#step",
+    reason: "the 303 back to the screen a refused post came from (`?step=`)",
+  },
+  {
+    entry: "src/app/[locale]/(checkout)/checkout/actions.ts#line",
+    reason: "the same 303's basket line (`&line=` is an integer position)",
+  },
+  // Spec 020a (TASK-358): /admin/orders/[id]'s outcome after a reroute or a cancel, on a
+  // `noindex`, `no-store`, admin-only page. The action's name and a result code; never a note,
+  // a florist or a person.
+  {
+    entry: "src/app/admin/(signed-in)/orders/[id]/actions.ts#action",
+    reason: "/admin/orders/[id]'s last action (`reroute` or `cancel`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/orders/[id]/actions.ts#result",
+    reason:
+      "/admin/orders/[id]'s outcome line (`done`, or a refusal code such as `ORDER_CHANGED`)",
   },
   {
     entry: "src/app/admin/(signed-in)/users/actions.ts#result",
@@ -137,6 +177,11 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason:
       "Stripe's `GET /v1/payment_intents/:id` and `GET /v1/events` query (spec 013 §5.2)",
   })),
+  // TASK-261: `GET /v1/refunds?charge=ch_…` (a `charge.refunded` webhook's refunds): a charge id.
+  {
+    entry: "src/modules/payments/stripe/adapter.ts#charge",
+    reason: "Stripe's `GET /v1/refunds` filter by charge id (spec 013 §5.2)",
+  },
   // Spec 012 §2.4 (TASK-220): /admin/flags's outcome after a toggle, on a `noindex`, `no-store`,
   // admin-only page. A code, a registry key and a scope reference; no person, not listing keys.
   {
@@ -183,6 +228,242 @@ const EXTERNAL_QUERY_KEYS: readonly {
     entry: "src/modules/admin/orders.ts#since",
     reason:
       "the queue's head instant the open tab started from (an ISO instant), which marks rows as New",
+  },
+  // Spec 011 §2, §7 (TASK-212): the florist sign-in pages under `FLORIST_BASE_PATH` (`noindex`,
+  // `private, no-store`, 404 in production). `hl` is the language before sign-in (en, pl, de);
+  // `state` and `t` are the shared core's (above). None carries personal data, and none may become
+  // a listing key: `QUERY_KEYS` feeds the listing rewrites, so `?hl=` there would send a public
+  // page to the parameter route.
+  {
+    entry: "src/lib/auth/florist.ts#hl",
+    reason:
+      "the next florist page's language after a sign-in request or a failed confirm (spec 011 §7)",
+  },
+  {
+    entry: "src/app/vendor/sign-in/page.tsx#state",
+    reason:
+      "the florist sign-in page's language links keep its state (`sent`, `expired`, `signed-out`)",
+  },
+  {
+    entry: "src/app/vendor/sign-in/page.tsx#hl",
+    reason: "the florist sign-in page's language links (spec 011 §7)",
+  },
+  {
+    entry: "src/app/vendor/sign-in/confirm/page.tsx#t",
+    reason:
+      "the confirm page's language links keep the emailed token on the same page (no address, spec 011 AC-19)",
+  },
+  {
+    entry: "src/app/vendor/sign-in/confirm/page.tsx#hl",
+    reason: "the florist confirm page's language links (spec 011 §7)",
+  }, // TASK-521: the keys added since TASK-449, TASK-488 and TASK-492 merged. Each is a fixed word,
+  // a uuid, a signed token, a code or a third party's API parameter; none is personal data.
+  {
+    entry: "src/modules/catalog/chooser-choice.ts#q",
+    reason:
+      "the search words the buyer typed, carried through the country chooser to the results page (spec 045 §2.7, AC-13; TASK-402); never logged",
+  },
+  {
+    entry: "src/modules/ops/pushover.ts#token",
+    reason:
+      "Pushover's API app token on the receipt lookup URL Pushover defines (TASK-488); a secret, not personal data. Sends go as a JSON body (TASK-521)",
+  },
+  {
+    entry: "src/lib/auth/buyer.ts#return",
+    reason:
+      "the account sign-in's return path, checked by `isBuyerReturnPath` (our own path only)",
+  },
+  {
+    entry: "src/lib/auth/buyer.ts#state",
+    reason: "the account sign-in page's fixed state word after an invalid link",
+  },
+  {
+    entry: "src/modules/payments/stripe/adapter.ts#source",
+    reason:
+      "Stripe's events list filter, a Stripe object id, server to Stripe only",
+  },
+  {
+    entry: "src/modules/invoices/nbp.ts#format",
+    reason: "the NBP exchange-rate API's `?format=json`",
+  },
+  {
+    entry: "src/lib/storage.ts#download",
+    reason:
+      "the in-memory storage fake's signed download name (`contract-{code}-{kind}-v{n}.pdf`); R2 uses its own header",
+  },
+  {
+    entry: "src/modules/invoices/download.ts#t",
+    reason:
+      "a signed, expiring invoice link token over the invoice uuid (no personal value)",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/invoices/[invoiceId]/route.ts#t",
+    reason: "the same signed invoice token, read back by the signed-in route",
+  },
+  {
+    entry:
+      "src/app/[locale]/(account)/account/orders/[reference]/actions.ts#cancel",
+    reason: "the order page's fixed state word after a buyer cancel (`review`)",
+  },
+  {
+    entry: "src/modules/analytics/mp/client.ts#measurement_id",
+    reason:
+      "GA4 Measurement Protocol's measurement id, server to Google (spec 023; TASK-492)",
+  },
+  {
+    entry: "src/modules/analytics/mp/client.ts#api_secret",
+    reason:
+      "GA4 Measurement Protocol's API secret in the URL Google defines, server to Google only (TASK-492)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/applications/actions.ts#result",
+    reason: "the admin applications page's fixed outcome word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/discounts/actions.ts#result",
+    reason: "the admin discounts page's fixed outcome word (TASK-444)",
+  },
+  {
+    entry: "src/modules/admin/finance/range.ts#from",
+    reason: "the admin finance range's ISO start date",
+  },
+  {
+    entry: "src/modules/admin/finance/range.ts#basis",
+    reason: "the admin finance range's fixed basis word",
+  },
+  {
+    entry: "src/modules/admin/finance/range.ts#mode",
+    reason: "the admin finance range's fixed mode word",
+  },
+  {
+    entry: "src/modules/admin/finance/range.ts#country",
+    reason: "the admin finance filter's ISO country code",
+  },
+  {
+    entry: "src/modules/admin/finance/range.ts#partner",
+    reason: "the admin finance filter's partner code (a business slug)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/finance/export/route.ts#kind",
+    reason: "the admin finance export's fixed kind word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/orders/[id]/actions.ts#ref",
+    reason: "a resend's delivery row or a refund row uuid (TASK-361)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/actions.ts#form",
+    reason: "which admin partner form answered, a fixed word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/actions.ts#result",
+    reason: "the admin partner form's fixed outcome word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/actions.ts#err",
+    reason: "the refused fields as `field:code` pairs, never the typed values",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#form",
+    reason: "which contract form answered, a fixed word (TASK-442)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#result",
+    reason: "the contract form's fixed outcome word (TASK-442)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#entry",
+    reason: "the edited contract's uuid (TASK-442)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#err",
+    reason: "the refused contract fields as `field:code` pairs (TASK-442)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/contracts/upload/route.ts#form",
+    reason: "which contract form answered, a fixed word (TASK-442)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#result",
+    reason: "the relationship form's fixed outcome word",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#form",
+    reason: "which relationship form answered, a fixed word",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#entry",
+    reason: "the edited relationship row's uuid",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#err",
+    reason: "the refused fields as `field:code` pairs",
+  },
+  {
+    entry: "src/modules/partners/portal/view.ts#subject",
+    reason:
+      "the florist portal's `mailto:` to our support address; the subject names the bouquet (spec 030b AC-55; TASK-444)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/applications/page.tsx#status",
+    reason: "the admin applications filter's fixed status word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/basket-reminders/page.tsx#range",
+    reason:
+      "the admin basket-reminder report's range (`7d`, `30d`, `90d`; TASK-449)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/finance/page.tsx#kind",
+    reason: "the admin finance export link's fixed kind word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/page.tsx#country",
+    reason: "the Supply matrix's ISO country code (TASK-443)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/page.tsx#flag",
+    reason: "the Supply matrix's fixed flag word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/page.tsx#tab",
+    reason: "the product editor's fixed tab word, linked from the matrix",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/export/route.ts#country",
+    reason: "the supply CSV's ISO country code",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/export/route.ts#partner",
+    reason: "the supply CSV's partner code (a business slug)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/supply/export/route.ts#includeDemo",
+    reason: "the supply CSV's demo switch, a fixed word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#tab",
+    reason: "the product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#country",
+    reason: "the Supply matrix link's ISO country code",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#partner",
+    reason: "the supply CSV link's partner code (a business slug)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/made-by.tsx#country",
+    reason: "the Supply matrix link's ISO country code",
   },
 ];
 const EXTERNAL = EXTERNAL_QUERY_KEYS.map(({ entry }) => entry);
@@ -597,8 +878,15 @@ describe("the real tree (T-59)", () => {
         "src/lib/auth/surface.ts#state",
         "src/lib/auth/surface.ts#token",
         "src/lib/auth/surface.ts#callbackUrl",
+        "src/modules/catalog/chooser-choice.ts#from",
         "src/modules/checkout/steps.ts#step",
         "src/modules/checkout/steps.ts#line",
+        "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#step",
+        "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#line",
+        "src/app/[locale]/(checkout)/checkout/actions.ts#step",
+        "src/app/[locale]/(checkout)/checkout/actions.ts#line",
+        "src/app/admin/(signed-in)/orders/[id]/actions.ts#action",
+        "src/app/admin/(signed-in)/orders/[id]/actions.ts#result",
         "src/app/admin/(signed-in)/users/actions.ts#result",
         "src/app/admin/(signed-in)/audit/page.tsx#entity",
         "src/app/admin/(signed-in)/audit/page.tsx#actor",
@@ -610,6 +898,7 @@ describe("the real tree (T-59)", () => {
         "src/modules/payments/stripe/adapter.ts#created[gte]",
         "src/modules/payments/stripe/adapter.ts#limit",
         "src/modules/payments/stripe/adapter.ts#starting_after",
+        "src/modules/payments/stripe/adapter.ts#charge",
         "src/app/admin/(signed-in)/flags/actions.ts#result",
         "src/app/admin/(signed-in)/flags/actions.ts#key",
         "src/app/admin/(signed-in)/flags/actions.ts#ref",
@@ -620,6 +909,58 @@ describe("the real tree (T-59)", () => {
         "src/modules/admin/orders.ts#placedFrom",
         "src/modules/admin/orders.ts#placedTo",
         "src/modules/admin/orders.ts#since",
+        "src/lib/auth/florist.ts#hl",
+        "src/app/vendor/sign-in/page.tsx#state",
+        "src/app/vendor/sign-in/page.tsx#hl",
+        "src/app/vendor/sign-in/confirm/page.tsx#t",
+        "src/app/vendor/sign-in/confirm/page.tsx#hl",
+        "src/modules/catalog/chooser-choice.ts#q",
+        "src/modules/ops/pushover.ts#token",
+        "src/lib/auth/buyer.ts#return",
+        "src/lib/auth/buyer.ts#state",
+        "src/modules/payments/stripe/adapter.ts#source",
+        "src/modules/invoices/nbp.ts#format",
+        "src/lib/storage.ts#download",
+        "src/modules/invoices/download.ts#t",
+        "src/app/[locale]/(account)/account/invoices/[invoiceId]/route.ts#t",
+        "src/app/[locale]/(account)/account/orders/[reference]/actions.ts#cancel",
+        "src/modules/analytics/mp/client.ts#measurement_id",
+        "src/modules/analytics/mp/client.ts#api_secret",
+        "src/app/admin/(signed-in)/applications/actions.ts#result",
+        "src/app/admin/(signed-in)/discounts/actions.ts#result",
+        "src/modules/admin/finance/range.ts#from",
+        "src/modules/admin/finance/range.ts#basis",
+        "src/modules/admin/finance/range.ts#mode",
+        "src/modules/admin/finance/range.ts#country",
+        "src/modules/admin/finance/range.ts#partner",
+        "src/app/admin/(signed-in)/finance/export/route.ts#kind",
+        "src/app/admin/(signed-in)/orders/[id]/actions.ts#ref",
+        "src/app/admin/(signed-in)/partners/actions.ts#form",
+        "src/app/admin/(signed-in)/partners/actions.ts#result",
+        "src/app/admin/(signed-in)/partners/actions.ts#err",
+        "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#form",
+        "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#result",
+        "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#entry",
+        "src/app/admin/(signed-in)/partners/[code]/contracts/actions.ts#err",
+        "src/app/admin/(signed-in)/partners/[code]/contracts/upload/route.ts#form",
+        "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#result",
+        "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#form",
+        "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#entry",
+        "src/app/admin/(signed-in)/partners/[code]/relationship/actions.ts#err",
+        "src/modules/partners/portal/view.ts#subject",
+        "src/app/admin/(signed-in)/applications/page.tsx#status",
+        "src/app/admin/(signed-in)/basket-reminders/page.tsx#range",
+        "src/app/admin/(signed-in)/finance/page.tsx#kind",
+        "src/app/admin/(signed-in)/supply/page.tsx#country",
+        "src/app/admin/(signed-in)/supply/page.tsx#flag",
+        "src/app/admin/(signed-in)/supply/page.tsx#tab",
+        "src/app/admin/(signed-in)/supply/export/route.ts#country",
+        "src/app/admin/(signed-in)/supply/export/route.ts#partner",
+        "src/app/admin/(signed-in)/supply/export/route.ts#includeDemo",
+        "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#tab",
+        "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#country",
+        "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#partner",
+        "src/app/admin/(signed-in)/catalogue/products/made-by.tsx#country",
       ]);
       expect(urlPiiViolations(repoRoot)).toEqual([]);
     },
@@ -641,31 +982,59 @@ describe("the real tree (T-59)", () => {
   );
 
   it(
-    "keeps today's six dynamic segments, none a PII key",
+    "keeps today's fifteen dynamic segments, none a PII key",
     () => {
       const names = dirsUnder(join(repoRoot, "src/app")).flatMap((dir) => {
         const name = SEGMENT.exec(dir.slice(dir.lastIndexOf(sep) + 1))?.[1];
         return name === undefined ? [] : [name];
       });
       expect([...new Set(names)].sort()).toEqual([
+        // `{FLORIST_BASE_PATH}/orders/[assignmentId]` (spec 011; TASK-214): an assignment's uuid,
+        // never an order reference, a name or an address.
+        "assignmentId",
         "child",
+        // `/admin/partners/[code]` (TASK-442): a partner's admin-chosen business slug
+        // (`PARTNER_CODE_PATTERN`), admin only and `noindex`; never a person's name field.
+        "code",
+        // `/admin/api/payouts/exports/[exportId]`: a payout export's uuid.
+        "exportId",
         "grandchild",
         // `/admin/orders/[id]` (TASK-222): an order's uuid.
         "id",
+        // `/{locale}/account/invoices/[invoiceId]`: an invoice's uuid (`z.uuid()`), signed-in
+        // and with a signed `t` token.
+        "invoiceId",
+        // `/api/prices/[locale]/[iso2]`: an ISO 3166-1 country code.
+        "iso2",
         "locale",
         "nextauth",
+        // `/admin/api/payouts/[payoutId]`: a payout's uuid.
+        "payoutId",
+        // `/{locale}/account/orders/[reference]` (spec 018): the random `FO-XXXX-XXXX` order
+        // code, behind the buyer's sign-in and shown only to the order's owner.
+        "reference",
+        // `/api/choose/[locale]/[[...rest]]` and `/[locale]/-choose/-next/[[...rest]]` (TASK-385):
+        // the chooser's country code and `next` path, slugs and fixed words only.
+        "rest",
         "segment",
+        // `/{locale}/track/[token]` (spec 018 AC-2; TASK-338): a signed `{ publicToken, version }`,
+        // no order id, reference, date or personal value. `/{locale}/basket/restore/[token]`,
+        // `/{locale}/basket/unsubscribe/[token]` and `/api/basket-reminders/unsubscribe/[token]`
+        // (spec 034; TASK-449): the basket reminder's random restore and unsubscribe tokens.
+        "token",
       ]);
     },
     REAL_TREE_MS,
   );
 
   it(
-    "reads QUERY_KEYS = page, sort, price from src/config/url-keys.ts",
+    "reads QUERY_KEYS = page, sort, price, to from src/config/url-keys.ts",
     () => {
       // `price`: the chooser's 303 to a country page's band (spec 004 §14 A-founder-2026-10-24a
       // item 3; TASK-381), honoured by TASK-390's band facet.
-      expect(readQueryKeys(repoRoot)).toEqual(["page", "sort", "price"]);
+      // `to`: the country chooser's form field (spec 004 §14 A-founder-2026-10-24a item 3;
+      // TASK-385), a country's code or name, read only on a chooser address.
+      expect(readQueryKeys(repoRoot)).toEqual(["page", "sort", "price", "to"]);
     },
     REAL_TREE_MS,
   );
@@ -816,7 +1185,7 @@ describe("scratch trees (T-59)", () => {
     const violations = (): string[] =>
       urlPiiViolations(scratchTree(files), {
         external: EXTERNAL.filter((entry) =>
-          entry.startsWith("src/modules/analytics/"),
+          entry.startsWith("src/modules/analytics/ga4.ts#"),
         ),
       });
 

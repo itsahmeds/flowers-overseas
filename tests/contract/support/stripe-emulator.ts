@@ -13,9 +13,12 @@ import { createHmac } from "node:crypto";
 
 import { http, HttpResponse, type RequestHandler } from "msw";
 
+import balanceFixture from "../fixtures/stripe/2026-09-30.endive/balance_transaction.json" with { type: "json" };
 import chargeFixture from "../fixtures/stripe/2026-09-30.endive/charge.json" with { type: "json" };
+import disputeFixture from "../fixtures/stripe/2026-09-30.endive/dispute.json" with { type: "json" };
 import eventFixture from "../fixtures/stripe/2026-09-30.endive/event.json" with { type: "json" };
 import intentFixture from "../fixtures/stripe/2026-09-30.endive/payment_intent.json" with { type: "json" };
+import warningFixture from "../fixtures/stripe/2026-09-30.endive/radar.early_fraud_warning.json" with { type: "json" };
 import refundFixture from "../fixtures/stripe/2026-09-30.endive/refund.json" with { type: "json" };
 import {
   STRIPE_API_BASE,
@@ -110,6 +113,12 @@ export class StripeEmulator {
   private readonly intents = new Map<string, Json>();
   private readonly charges = new Map<string, Json>();
   private readonly refunded = new Map<string, number>();
+  private readonly refunds = new Map<string, Json>();
+  private readonly disputes = new Map<string, Json>();
+  /** Spec 021 (TASK-495): early fraud warnings, in the fixture's shape (no `payment_intent`). */
+  private readonly warnings = new Map<string, Json>();
+  /** Balance transactions by their `source` (`ch_…`, `re_…`, `dp_…`), oldest first. */
+  private readonly balance = new Map<string, Json[]>();
   private readonly events: Json[] = [];
   private readonly idempotent = new Map<
     string,
@@ -237,12 +246,28 @@ export class StripeEmulator {
       }),
 
       http.get(`${base}/payment_intents/:id`, async ({ request, params }) => {
-        await this.read(request);
+        const recorded = await this.read(request);
         const intent = this.intents.get(String(params["id"]));
         if (intent === undefined) {
           return stripeError(404, "invalid_request_error", "resource_missing");
         }
-        return HttpResponse.json(this.intentView(intent, true));
+        // As Stripe does: the charge is an object only when `expand[]=latest_charge` asks.
+        const expand = recorded.pairs.some(
+          ([key, value]) => key === "expand[]" && value === "latest_charge",
+        );
+        return HttpResponse.json(this.intentView(intent, expand));
+      }),
+
+      http.get(`${base}/balance_transactions`, async ({ request }) => {
+        const recorded = await this.read(request);
+        const source = String(recorded.params["source"] ?? "");
+        const newestFirst = [...(this.balance.get(source) ?? [])].reverse();
+        return HttpResponse.json({
+          object: "list",
+          url: "/v1/balance_transactions",
+          has_more: false,
+          data: clone(newestFirst),
+        });
       }),
 
       http.post(
@@ -355,8 +380,74 @@ export class StripeEmulator {
             payment_intent: ref,
             status: "succeeded",
           };
+          this.refunds.set(String(refund["id"]), refund);
+          this.addBalance(String(refund["id"]), "refund", -amount, 0);
           return { status: 200, body: refund };
         });
+      }),
+
+      http.get(`${base}/refunds/:id`, async ({ request, params }) => {
+        await this.read(request);
+        const refund = this.refunds.get(String(params["id"]));
+        return refund === undefined
+          ? this.missing()
+          : HttpResponse.json(clone(refund));
+      }),
+
+      http.get(`${base}/refunds`, async ({ request }) => {
+        const recorded = await this.read(request);
+        const charge = String(recorded.params["charge"] ?? "");
+        const newestFirst = [...this.refunds.values()]
+          .filter((refund) => refund["charge"] === charge)
+          .reverse();
+        return HttpResponse.json({
+          object: "list",
+          url: "/v1/refunds",
+          has_more: false,
+          data: clone(newestFirst),
+        });
+      }),
+
+      http.get(`${base}/disputes/:id`, async ({ request, params }) => {
+        await this.read(request);
+        const dispute = this.disputes.get(String(params["id"]));
+        return dispute === undefined
+          ? this.missing()
+          : HttpResponse.json(clone(dispute));
+      }),
+
+      http.get(
+        `${base}/radar/early_fraud_warnings/:id`,
+        async ({ request, params }) => {
+          await this.read(request);
+          const warning = this.warnings.get(String(params["id"]));
+          return warning === undefined
+            ? this.missing()
+            : HttpResponse.json(clone(warning));
+        },
+      ),
+
+      http.get(`${base}/radar/early_fraud_warnings`, async ({ request }) => {
+        const recorded = await this.read(request);
+        const intentRef = String(recorded.params["payment_intent"] ?? "");
+        const charge = this.intents.get(intentRef)?.["latest_charge"];
+        const newestFirst = [...this.warnings.values()]
+          .filter((warning) => warning["charge"] === charge)
+          .reverse();
+        return HttpResponse.json({
+          object: "list",
+          url: "/v1/radar/early_fraud_warnings",
+          has_more: false,
+          data: clone(newestFirst),
+        });
+      }),
+
+      http.get(`${base}/charges/:id`, async ({ request, params }) => {
+        await this.read(request);
+        const charge = this.charges.get(String(params["id"]));
+        return charge === undefined
+          ? this.missing()
+          : HttpResponse.json(clone(charge));
       }),
 
       http.get(`${base}/events`, async ({ request }) => {
@@ -440,9 +531,70 @@ export class StripeEmulator {
     return id;
   }
 
+  /**
+   * Adds one balance transaction to `source`, in the fixture's shape. EUR intents settle 1:1 here;
+   * a test that needs Stripe's FX plants the recorded values with `setBalanceTransactions`.
+   */
+  private addBalance(
+    source: string,
+    category: string,
+    amount: number,
+    fee: number,
+  ): void {
+    const list = this.balance.get(source) ?? [];
+    list.push({
+      ...clone(balanceFixture),
+      id: this.id("txn"),
+      amount,
+      fee,
+      net: amount - fee,
+      currency: "eur",
+      exchange_rate: null,
+      created: this.seconds(),
+      available_on: this.seconds() + 2 * 86_400,
+      reporting_category: category,
+      type: category === "charge" ? "charge" : category,
+      source,
+      description: "Emulated balance transaction (never stored)",
+    });
+    this.balance.set(source, list);
+  }
+
+  /** Replaces the balance transactions of `source` with recorded ones (Stripe's own shape). */
+  setBalanceTransactions(source: string, transactions: readonly Json[]): void {
+    this.balance.set(
+      source,
+      transactions.map((txn) => ({
+        ...clone(balanceFixture),
+        ...clone(txn),
+        source,
+      })),
+    );
+  }
+
+  /** Makes the intent's fixture carry a billing name and email on its charge, as Stripe's would. */
+  plantBillingDetails(ref: string, name: string, email: string): void {
+    const chargeId = this.intent(ref)["latest_charge"];
+    const charge =
+      typeof chargeId === "string" ? this.charges.get(chargeId) : undefined;
+    if (charge !== undefined) {
+      charge["billing_details"] = { name, email, address: null, phone: null };
+    }
+    this.intent(ref)["receipt_email"] = email;
+  }
+
   simulateSuccess(ref: string): Promise<void> {
     const intent = this.intent(ref);
     intent["latest_charge"] = this.newCharge(intent, true);
+    if (intent["currency"] === "eur") {
+      const amount = Number(intent["amount"]);
+      this.addBalance(
+        String(intent["latest_charge"]),
+        "charge",
+        amount,
+        Math.floor((amount * 15 + 500) / 1000) + 25,
+      );
+    }
     intent["status"] = "succeeded";
     intent["amount_received"] = intent["amount"];
     intent["last_payment_error"] = null;
@@ -477,6 +629,67 @@ export class StripeEmulator {
         type: "card",
       },
     };
+    return Promise.resolve();
+  }
+
+  private missing() {
+    return HttpResponse.json(
+      this.errorBody("invalid_request_error", "resource_missing"),
+      { status: 404 },
+    );
+  }
+
+  chargeRefOf(intentRef: string): Promise<string> {
+    const charge = this.intent(intentRef)["latest_charge"];
+    if (typeof charge !== "string") throw new Error(`${intentRef} is unpaid`);
+    return Promise.resolve(charge);
+  }
+
+  /**
+   * The bank opens a dispute on the intent's charge. Like Stripe's published fixture, the
+   * dispute names only its charge (`payment_intent: null`), so the adapter reads the intent from
+   * the charge.
+   */
+  simulateDispute(intentRef: string, reason: string): Promise<string> {
+    const intent = this.intent(intentRef);
+    const id = this.id("dp");
+    this.disputes.set(id, {
+      ...clone(disputeFixture),
+      id,
+      amount: intent["amount"],
+      currency: intent["currency"],
+      charge: intent["latest_charge"],
+      payment_intent: null,
+      created: this.seconds(),
+      livemode: this.options.livemode ?? false,
+      reason,
+      status: "needs_response",
+    });
+    this.addBalance(id, "dispute", -Number(intent["amount"]), 1500);
+    return Promise.resolve(id);
+  }
+
+  simulateEarlyFraudWarning(
+    intentRef: string,
+    fraudType: string,
+  ): Promise<string> {
+    const intent = this.intent(intentRef);
+    const id = this.id("issfr");
+    this.warnings.set(id, {
+      ...clone(warningFixture),
+      id,
+      charge: intent["latest_charge"],
+      created: this.seconds(),
+      livemode: this.options.livemode ?? false,
+      fraud_type: fraudType,
+    });
+    return Promise.resolve(id);
+  }
+
+  simulateDisputeOutcome(ref: string, outcome: "won" | "lost"): Promise<void> {
+    const dispute = this.disputes.get(ref);
+    if (dispute === undefined) throw new Error(`no emulated dispute ${ref}`);
+    dispute["status"] = outcome;
     return Promise.resolve();
   }
 

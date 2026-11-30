@@ -156,10 +156,20 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
     .filter(([, policy]) => policy === "never")
     .map(([pageType]) => pageType as SeoPageType);
 
-  it("keeps the dev gallery and the basket permanently out of the index, and only them", () => {
+  it("keeps the dev gallery, the basket, the checkout and spec 011's application pages permanently out of the index, and only them", () => {
     // `/` was the other one until spec 003 §14 A16 made it a 308 with no document. The basket is
-    // spec 010 §14 A-founder-2026-10-22 item 12's transactional page (AC-72; TASK-349).
-    expect(never).toEqual(["devGallery", "basket"]);
+    // spec 010 §14 A-founder-2026-10-22 item 12's transactional page (AC-72; TASK-349); spec 010
+    // §6 (TASK-204) added the checkout and its confirmation; spec 018 §6 (TASK-338) the tracking page.
+    expect(never).toEqual([
+      "devGallery",
+      "checkout",
+      "checkoutDone",
+      "basket",
+      "trackOrder",
+      // Spec 011 §6 (TASK-210): the application and its sent page, `noindex,follow` always.
+      "florist-apply",
+      "florist-apply-sent",
+    ]);
   });
 
   it("answers `noindex,follow` for a never-indexable page type in all sixteen cases", () => {
@@ -176,6 +186,9 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
     expect(PAGE_TYPE_POLICY).toStrictEqual({
       // spec 004 AC-28 / spec 007 §6: "`/dev/components` … stay `noindex`".
       devGallery: "never",
+      // spec 010 §6, AC-30 (TASK-204): the checkout and its confirmation are never indexed.
+      checkout: "never",
+      checkoutDone: "never",
       // spec 007 §6: "The locale home lifts to `index,follow` under the same engine".
       localeHome: "byRule",
       // spec 007 §6: "The hub is indexable when at least one corridor in that locale is".
@@ -198,6 +211,13 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       // spec 010 §14 A-founder-2026-10-22 item 12, AC-72: "a registered `SeoPageType` with a
       // constant `noindex` rule" (TASK-349).
       basket: "never",
+      // spec 018 §6, AC-12: the tracking page, `noindex, nofollow` by header and meta, never in a
+      // sitemap (TASK-338).
+      trackOrder: "never",
+      // spec 022a §6 (TASK-373): the reviews page by rule (exists with one published review,
+      // indexable with ten with text), and its policy as every legal page.
+      reviewsPage: "byRule",
+      "review-policy": "byRule",
       // spec 041 §6, AC-17 (TASK-182): the ten info pages, by page id.
       "how-it-works": "byRule",
       guarantee: "byRule",
@@ -209,6 +229,12 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       privacy: "byRule",
       cookies: "byRule",
       cancellation: "byRule",
+      // spec 011 §6 (TASK-210): the landing and the walkthrough by rule; the application and its
+      // sent page "always `noindex,follow`, rendered, linked and crawlable, never in a sitemap".
+      "for-florists": "byRule",
+      "how-orders-work": "byRule",
+      "florist-apply": "never",
+      "florist-apply-sent": "never",
     });
   });
 });

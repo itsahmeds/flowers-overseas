@@ -224,17 +224,26 @@ describe("robots (spec 001 §6, spec 002 §6 'Crawl efficiency')", () => {
   });
 });
 
-const { probe, tick, ensure, enqueue } = vi.hoisted(() => ({
-  probe: vi.fn(),
-  tick: vi.fn(),
-  ensure: vi.fn(),
-  enqueue: vi.fn(),
-}));
+const { probe, tick, ensure, enqueue, heartbeat, QUEUE_DB } = vi.hoisted(
+  () => ({
+    probe: vi.fn(),
+    tick: vi.fn(),
+    ensure: vi.fn(),
+    enqueue: vi.fn(),
+    heartbeat: vi.fn(),
+    // Spec 025 AC-27 (TASK-489): the tick pings the heartbeat after `runTick`, over pg-boss's db.
+    QUEUE_DB: { executeSql: () => Promise.resolve({ rows: [] }) },
+  }),
+);
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/modules/ops", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/ops")>()),
+  tickHeartbeat: (...args: unknown[]) => heartbeat(...args),
+}));
 vi.mock("@/jobs/runtime", () => ({
   withBoss: async (fn: (boss: unknown) => Promise<unknown>) =>
-    fn({ boss: true }),
+    fn({ boss: true, getDb: () => QUEUE_DB }),
   probeDbHealth: (...args: unknown[]) => probe(...args),
   ensureQueues: (...args: unknown[]) => ensure(...args),
   enqueue: (...args: unknown[]) => enqueue(...args),
@@ -293,22 +302,202 @@ describe("the route files, as Next loads them", () => {
     );
     expect(allowed.status).toBe(200);
     expect(ensure).toHaveBeenCalledTimes(1);
-    // Spec 013 §5.2 (TASK-254): every tick enqueues one outbox.dispatch, before it ticks, so the
-    // same tick consumes it.
-    expect(enqueue).toHaveBeenCalledTimes(1);
-    expect(enqueue.mock.calls[0]?.slice(1)).toEqual([
-      "outbox.dispatch",
-      {},
-      { requestId: "system:jobs.tick" },
-    ]);
-    expect(enqueue.mock.invocationCallOrder[0]).toBeLessThan(
-      tick.mock.invocationCallOrder[0] ?? 0,
+    // Spec 013 §5.2 (TASK-254, TASK-258): every tick enqueues one outbox.dispatch and one
+    // payments.production_start, and spec 022a §5.2 (TASK-369) one order.close_sweep under its
+    // singletonKey, spec 016 §5.2 (TASK-328) one routing.sla_watch under its own, and spec 018
+    // §11 (TASK-342) one invoice.render_sweep under its own, before it ticks, so the same tick
+    // consumes them; spec 030a §5.2 (TASK-364) adds payouts.close and payouts.watch, each under a
+    // key unique for an hour; spec 013 §11 (TASK-264) one payments.monitor under its own key.
+    // Spec 021 (TASK-493) adds one risk.monitor a minute; spec 022a (TASK-370) one review.request
+    // a minute, and (TASK-372) partners.rating_refresh only in the 03:00 UTC hour, which this
+    // real-clock test leaves out of the ordered list (TASK-522).
+    // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily; spec 049
+    // (TASK-481) subscription.materialise and subscription.expire_unpaid hourly, and
+    // subscription.complete daily.
+    const nightly = enqueue.mock.calls.filter(
+      (call) => call[1] === "partners.rating_refresh",
     );
+    expect(nightly).toHaveLength(new Date().getUTCHours() === 3 ? 1 : 0);
+    expect(enqueue).toHaveBeenCalledTimes(21 + nightly.length);
+    expect(
+      enqueue.mock.calls
+        .filter((call) => call[1] !== "partners.rating_refresh")
+        .map((call) => call.slice(1)),
+    ).toEqual([
+      ["outbox.dispatch", {}, { requestId: "system:jobs.tick" }],
+      ["payments.production_start", {}, { requestId: "system:jobs.tick" }],
+      [
+        "payments.monitor",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "payments.monitor" },
+      ],
+      [
+        "order.close_sweep",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "order.close_sweep" },
+      ],
+      [
+        "review.request",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "review.request" },
+      ],
+      [
+        "routing.sla_watch",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "routing.sla_watch" },
+      ],
+      [
+        "invoice.render_sweep",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "invoice.render_sweep",
+        },
+      ],
+      [
+        "payouts.close",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "payouts.close",
+          singletonSeconds: 3600,
+        },
+      ],
+      [
+        "payouts.watch",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "payouts.watch",
+          singletonSeconds: 3600,
+        },
+      ],
+      // Spec 030b §5.2 (TASK-439): the balance-fact sweep, hourly.
+      [
+        "payments.balance_sweep",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "payments.balance_sweep",
+          singletonSeconds: 3600,
+        },
+      ],
+      // Spec 030b §14.5 (TASK-442): the contract review reminders, hourly.
+      [
+        "partners.contract_reminders",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "partners.contract_reminders",
+          singletonSeconds: 3600,
+        },
+      ],
+      // Spec 049 §5.2 (TASK-481): deliveries become orders, unpaid plans expire, hourly.
+      [
+        "subscription.materialise",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "subscription.materialise",
+          singletonSeconds: 3600,
+        },
+      ],
+      [
+        "subscription.expire_unpaid",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "subscription.expire_unpaid",
+          singletonSeconds: 3600,
+        },
+      ],
+      // Spec 025 §5.2 (TASK-489): the alert monitors and the escalation pass.
+      [
+        "alerts.monitor",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "alerts.monitor" },
+      ],
+      [
+        "alerts.escalate",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "alerts.escalate" },
+      ],
+      // Spec 021 §5.2 (TASK-493): the card-testing check, once a minute.
+      [
+        "risk.monitor",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "risk.monitor" },
+      ],
+      // Spec 034 §5.2 (TASK-450): the basket reminder scan, every 10 minutes.
+      [
+        "basket-reminders.scan",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "basket-reminders.scan",
+          singletonSeconds: 600,
+        },
+      ],
+      // Spec 018 §14 C.7.4 (TASK-353): the occasion reminders, once per UTC day, from 07:00.
+      [
+        "reminders.daily",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "reminders.daily",
+          singletonSeconds: 86_400,
+          startAfter: expect.any(Date),
+        },
+      ],
+      // Spec 018 §5.2 (TASK-345): the waiting erasures hourly, the privacy deadlines daily.
+      [
+        "privacy.resume",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "privacy.resume",
+          singletonSeconds: 3600,
+        },
+      ],
+      [
+        "privacy.sla_check",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "privacy.sla_check",
+          singletonSeconds: 86_400,
+        },
+      ],
+      // Spec 049 §5.2 (TASK-481): finished plans complete, once per UTC day.
+      [
+        "subscription.complete",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "subscription.complete",
+          singletonSeconds: 86_400,
+        },
+      ],
+    ]);
+    const daily = enqueue.mock.calls.find(
+      (call) => call[1] === "reminders.daily",
+    )?.[3] as { startAfter: Date } | undefined;
+    const today = new Date().toISOString().slice(0, 10);
+    expect(daily?.startAfter.toISOString()).toBe(`${today}T07:00:00.000Z`);
+    for (const order of enqueue.mock.invocationCallOrder) {
+      expect(order).toBeLessThan(tick.mock.invocationCallOrder[0] ?? 0);
+    }
     expect(tick).toHaveBeenCalledTimes(1);
     // Identity, not deep equality: `JOB_HANDLERS` is `{}` today, so `toHaveBeenCalledWith` would
     // also pass for a route that ticked with a fresh `{}` (breaker hole 7, U39).
     const [boss, handlers] = tick.mock.calls[0] as [unknown, unknown];
-    expect(boss).toEqual({ boss: true });
+    expect(boss).toMatchObject({ boss: true });
+    // AC-27: one heartbeat after the tick, over the tick's own queue connection.
+    expect(heartbeat).toHaveBeenCalledTimes(1);
+    expect(heartbeat.mock.calls[0]?.[0]).toBe(QUEUE_DB);
+    expect(heartbeat.mock.invocationCallOrder[0] ?? 0).toBeGreaterThan(
+      tick.mock.invocationCallOrder[0] ?? 0,
+    );
     expect(handlers).toBe(JOB_HANDLERS);
   });
 });

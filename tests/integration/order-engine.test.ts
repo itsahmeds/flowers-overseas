@@ -308,7 +308,8 @@ describe.skipIf(server.url === undefined)(
         const [counts] = await tx<
           { payments: number; outbox: number; lines: number }[]
         >`
-          SELECT (SELECT count(*)::int FROM payment WHERE order_id = ${orderId}) AS payments,
+          SELECT (SELECT count(*)::int FROM payment p JOIN "order" o ON o.purchase_id = p.purchase_id
+                   WHERE o.id = ${orderId}) AS payments,
                  (SELECT count(*)::int FROM outbox) AS outbox,
                  (SELECT count(*)::int FROM order_line WHERE order_id = ${orderId}) AS lines`;
         return {
@@ -514,9 +515,10 @@ describe.skipIf(server.url === undefined)(
         }
         return { rows: rows.length, seen };
       });
-      // A6.3's 73 plus spec 002 §14 A8.1's two (`0021`, TASK-337).
-      expect(outcomes.rows).toBe(75);
-      expect(outcomes.seen).toHaveLength(75 * ACTOR_CLASSES.length);
+      // A6.3's 73, spec 002 §14 A8.1's two (`0021`, TASK-337), A10's two (TASK-258) and A9.7's
+      // three (TASK-261).
+      expect(outcomes.rows).toBe(80);
+      expect(outcomes.seen).toHaveLength(80 * ACTOR_CLASSES.length);
       const expected = TRANSITIONS.flatMap((row) =>
         ACTOR_CLASSES.map(
           (klass) =>

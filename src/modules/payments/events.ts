@@ -58,6 +58,10 @@ export const REFUND_REASONS = [
   "goodwill",
   "duplicate",
   "other",
+  // Spec 021 §5.1 A11 (b) (TASK-494): a precautionary risk cancel, and a confirmed fraud, which
+  // the provider is told (`reason: 'fraudulent'` at Stripe, `refundProviderReason`).
+  "risk_cancel",
+  "fraud_confirmed",
 ] as const;
 
 export const RefundReasonSchema = z.enum(REFUND_REASONS);
@@ -230,3 +234,47 @@ for (const [type, entry] of Object.entries(PAYMENT_EVENT_SCHEMAS) as [
 ][]) {
   registerEventSchema(type, entry.version, entry.schema);
 }
+
+/**
+ * Spec 011's `OrderCapturedV1` and `OrderInProductionV1`, registered here **ahead of TASK-215**
+ * (spec 011's florist commands, not built yet), because spec 013 writes both first: row 2
+ * (`placed → paid_unrouted`, `order.captured`, TASK-257), row 14 (TASK-259) and row 16
+ * (`order.in_production`, TASK-258). Spec 011 §5.2 gives their fields: `demo: true` for a
+ * `system:demo` actor; spec 013 §5.2 adds `payment_id` and `provider_call` to `OrderCapturedV1`
+ * (`ORDER_CAPTURED_PAYMENT_FIELDS`). The registry refuses a second registration of one name, so
+ * TASK-215 imports these two schemas from here instead of registering its own (carry-forward in
+ * `docs/tasks/TASK-215.md`).
+ */
+export const OrderCapturedV1 = z
+  .object({
+    mode: OrderModeSchema,
+    demo: z.literal(true).optional(),
+    ...ORDER_CAPTURED_PAYMENT_FIELDS,
+  })
+  .strict();
+
+/** `order.in_production` v1 (row 16): the delivery morning's start, or spec 011's demo effect. */
+export const OrderInProductionV1 = z
+  .object({ mode: OrderModeSchema, demo: z.literal(true).optional() })
+  .strict();
+
+/**
+ * Spec 049 §5.2's amendment to spec 010's registry (TASK-481): `order.captured` v2 is v1, or a
+ * monthly-flowers delivery captured by its plan's payment (`funding: 'subscription'`, the plan and
+ * the delivery, no payment of its own). A v1 payload still parses.
+ */
+export const OrderCapturedPlanFields = z
+  .object({
+    mode: OrderModeSchema,
+    funding: z.literal("subscription"),
+    subscription_id: z.uuid(),
+    delivery_id: z.uuid(),
+  })
+  .strict();
+export const OrderCapturedV2 = z.union([
+  OrderCapturedV1,
+  OrderCapturedPlanFields,
+]);
+
+registerEventSchema("order.captured", 2, OrderCapturedV2);
+registerEventSchema("order.in_production", 1, OrderInProductionV1);

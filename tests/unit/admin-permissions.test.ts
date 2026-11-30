@@ -1,5 +1,7 @@
 /**
- * T-05 — `ADMIN_PERMISSIONS` is spec 012 §5.2's v0 matrix, cell by cell (AC-4; TASK-217).
+ * T-05 — `ADMIN_PERMISSIONS` is spec 012 §5.2's v0 matrix, cell by cell (AC-4; TASK-217), plus
+ * spec 020a T-01: the four order-action permissions of §2.1 and §13 Q2 (AC-1; TASK-357), and no
+ * `orders.transition`; spec 030a §5.2 "Permissions": `payouts.manage` (TASK-363).
  *
  * The expected table is written out here from the spec, not derived from the constant: a cell
  * flipped in `src/modules/admin/permissions.ts` turns exactly one row red.
@@ -22,8 +24,52 @@ const MATRIX: Record<string, readonly string[]> = {
   "partner.status": ["admin", "ops"],
   "application.manage": ["admin", "ops"],
   "partner.payout": ["admin", "finance"],
+  // spec 030a §5.2 "Permissions" (TASK-363): every payouts command but the terms; ops and content
+  // get 403 (spec 030a AC-1 for the terms through `partner.payout`, AC-29 for the pages).
+  "payouts.manage": ["admin", "finance"],
   "orders.view": ["admin", "ops", "finance"],
   "orders.view_pii": ["admin", "ops"],
+  // spec 020a §2.1, §13 Q2: money moves admin only; reroute and resend also ops.
+  "orders.reroute": ["admin", "ops"],
+  "orders.cancel": ["admin"],
+  "orders.refund": ["admin"],
+  "orders.resend": ["admin", "ops"],
+  // spec 012b §5.2 "Permission rows" (TASK-293): the two the review ledger reads.
+  "translation.attest": ["admin", "ops", "finance", "content"],
+  "media.review": ["admin", "content"],
+  // spec 047 §13 Q12 (TASK-446): admin creates and edits, admin and finance read.
+  "discounts.read": ["admin", "finance"],
+  "discounts.write": ["admin"],
+  // spec 030b §5.2 "Permissions", §13 Q1 and Q2 (TASK-440, AC-1): money admin only, the
+  // relationship record admin and ops.
+  "finance.view": ["admin"],
+  "finance.export": ["admin"],
+  "partner.crm.view": ["admin", "ops"],
+  "partner.crm.write": ["admin", "ops"],
+  // spec 030b §13 Q15 (TASK-442): contracts are admin only.
+  "partner.contract.view": ["admin"],
+  "partner.contract.write": ["admin"],
+  // spec 030b §13 Q24 (TASK-443, AC-36): the Supply page admin and ops.
+  "supply.view": ["admin", "ops"],
+  // spec 021 §5.2 "Permissions" (TASK-494, AC-22): the queue admin and ops; blocking and the
+  // evidence pack admin only.
+  "risk.review": ["admin", "ops"],
+  "risk.blocklist": ["admin"],
+  "risk.evidence": ["admin"],
+  // spec 012b §5.2 "Permission rows" (TASK-295): Publish.
+  "catalogue.publish": ["admin", "content"],
+  // Spec 022a §2 (TASK-372): moderation is admin and ops.
+  "reviews.moderate": ["admin", "ops"],
+  // spec 012b §5.2 (TASK-297, TASK-298).
+  "catalogue.edit": ["admin", "content"],
+  "catalogue.supplier": ["admin", "finance"],
+  "price.edit": ["admin", "finance"],
+  // spec 012b §5.2 "Permission rows" (TASK-300): the go-live flip and fiscal fields, admin only.
+  "country.status": ["admin"],
+  // spec 012b §5.2 "Permission rows" (TASK-299): the photo upload.
+  "media.upload": ["admin", "content"],
+  // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
+  "catalogue.read": ["admin", "ops", "content"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {
@@ -52,5 +98,12 @@ describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {
 
   it("refuses an unknown permission", () => {
     expect(can(["admin"], "orders.transition" as never)).toBe(false);
+  });
+
+  it("has no generic orders.transition permission (spec 020a AC-1)", () => {
+    expect(Object.hasOwn(ADMIN_PERMISSIONS, "orders.transition")).toBe(false);
+    expect(
+      (adminPermissions as readonly string[]).includes("orders.transition"),
+    ).toBe(false);
   });
 });

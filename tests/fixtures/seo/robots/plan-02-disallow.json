@@ -1,6 +1,6 @@
 {
   "source": "plan/02-seo-spec.md §7 (Canonicalisation, pagination, facets, noindex) + spec 007 §2 (the `(dev)` group)",
-  "note": "`mayDisallow` is the closed universe of paths robots.txt is allowed to block: every row of plan/02 §7 that says 'robots disallow' or is unreachable-by-design, plus the (dev) route group of spec 004 AC-28. `mustStayCrawlable` is the other half of the same section — URLs whose `noindex` can only be seen if the crawler may fetch them (plan/02 §7: facets are 'not blocked in robots so the noindex is seen'), plus the parameter shapes that carry real landing traffic.",
+  "note": "`mayDisallow` is the closed universe of paths robots.txt is allowed to block: every row of plan/02 §7 that says 'robots disallow' or is unreachable-by-design, plus the (dev) route group of spec 004 AC-28. `mustStayCrawlable` is the other half of the same section — URLs whose `noindex` can only be seen if the crawler may fetch them (plan/02 §7: facets are 'not blocked in robots so the noindex is seen'), plus the parameter shapes that carry real landing traffic. `stillDisallowed` pins URLs a crawlable parameter must not unblock.",
   "mayDisallow": [
     {
       "path": "/api/",
@@ -9,6 +9,10 @@
     {
       "path": "/admin/",
       "because": "plan/02 §7, same row; plan/02 §4.1 'no locale prefix'"
+    },
+    {
+      "path": "/demo/",
+      "because": "spec 011 §6: the retired Phase 0 florist inbox under /demo/ (its paths answer 404 since spec 026a AC-2); no locale prefix"
     },
     {
       "path": "/vendor/",
@@ -27,6 +31,10 @@
       "because": "plan/02 §4 L89 'cart: noindex + robots disallow'; spec 010 §14 A-founder-2026-10-22 item 12, AC-72 (TASK-349)"
     },
     {
+      "path": "/*/checkout",
+      "because": "plan/02 §7, same row: spec 010 §6 created the locale-prefixed segment (`/{locale}/checkout`, `/{locale}/checkout/done`; AC-30)"
+    },
+    {
       "path": "/track/",
       "because": "plan/02 §7, same row (locale-prefixed forms follow when spec 013 creates the segment)"
     },
@@ -39,6 +47,10 @@
       "because": "plan/02 §7, same row; spec 018 §2 and AC-13: the locale-prefixed account pages below /{locale}/account, which stays fetchable for its noindex"
     },
     {
+      "path": "/*/review/",
+      "because": "spec 022a §6 'Indexability' (TASK-371): the review form and its opt-out page, a bearer link like the tracking page; the trailing slash keeps /*/reviews crawlable"
+    },
+    {
       "path": "/search",
       "because": "plan/02 §7 'Search: noindex'; it generates unbounded URLs and ranks for nothing"
     },
@@ -49,6 +61,22 @@
     {
       "path": "/*?*sort=",
       "because": "plan/02 §7 'Sort: never in indexable URLs' — there is nothing for a crawler to learn by fetching one"
+    },
+    {
+      "path": "/en/choose-country",
+      "because": "spec 004 §14 A-founder-2026-10-24a item 3 and 'SEO': the country chooser is noindex, uncached, linked only with rel=nofollow and robots-disallowed in every locale (TASK-385)"
+    },
+    {
+      "path": "/en-gb/choose-country",
+      "because": "spec 004 §14 A-founder-2026-10-24a item 3 and 'SEO': the country chooser is noindex, uncached, linked only with rel=nofollow and robots-disallowed in every locale (TASK-385)"
+    },
+    {
+      "path": "/de/land-waehlen",
+      "because": "spec 004 §14 A-founder-2026-10-24a item 3 and 'SEO': the country chooser is noindex, uncached, linked only with rel=nofollow and robots-disallowed in every locale (TASK-385)"
+    },
+    {
+      "path": "/pl/wybierz-kraj",
+      "because": "spec 004 §14 A-founder-2026-10-24a item 3 and 'SEO': the country chooser is noindex, uncached, linked only with rel=nofollow and robots-disallowed in every locale (TASK-385)"
     }
   ],
   "mustStayCrawlable": [
@@ -99,6 +127,32 @@
     {
       "url": "/sitemap.xml",
       "because": "plan/02 §10: robots.txt names it, so it must be fetchable"
+    },
+    {
+      "url": "/en-gb/poland/product/amber-hour?tier=stems_15",
+      "because": "spec 009 §6 (b): ?tier= is noindex,follow with a canonical to the bare URL, and robots.txt adds its shape without blocking it, so the noindex can be seen (TASK-128)"
+    },
+    {
+      "url": "/en-gb/poland/product/amber-hour?date=2026-11-03",
+      "because": "spec 009 §6 (b), same rule for ?date= (TASK-128)"
+    },
+    {
+      "url": "/en-gb/poland/product/amber-hour?tier=stems_15&date=2026-11-03",
+      "because": "spec 009 §6 (b), the form's combined shape (TASK-128)"
+    },
+    {
+      "url": "/en/reviews",
+      "because": "spec 022a §6: the public reviews page carries its own robots"
+    },
+    {
+      "url": "/de/bewertungen",
+      "because": "spec 022a §6: the public reviews page carries its own robots"
+    }
+  ],
+  "stillDisallowed": [
+    {
+      "url": "/en-gb/poland/product/amber-hour?tier=stems_15&sort=price-asc",
+      "because": "spec 007 §14 A5: the sort rule blocks any URL carrying sort=, and a product parameter beside it does not unblock it (TASK-128)"
     }
   ]
 }

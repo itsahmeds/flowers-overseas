@@ -19,6 +19,7 @@ import {
 } from "@/modules/seo";
 
 import { ListingJsonLd } from "./listing-json-ld";
+import { ListingAnalytics } from "./page-analytics";
 
 /**
  * The country shop root's head and body, **once**, for the two route files that render it (spec
@@ -95,6 +96,7 @@ export async function countryShopRootMetadata(
       page: request.page,
       sort: request.sort,
       parameterised: request.parameterised,
+      facets: request.facets,
     },
   );
   if (view === undefined) notFound();
@@ -171,6 +173,7 @@ export async function CountryShopRoot({
       page: request.page,
       sort: request.sort,
       parameterised: request.parameterised,
+      facets: request.facets,
       // Spec 009 publishes the `product` link id, so each card becomes a link (AC-20).
       productLinks: isPublished("product"),
     },
@@ -184,6 +187,7 @@ export async function CountryShopRoot({
     <>
       <CountryShopRootPage view={view} />
       <ListingJsonLd view={view} />
+      <ListingAnalytics view={view} />
       <LanguageAlternates
         paths={await listingAlternatePaths({
           pageType: "countryShopRoot",

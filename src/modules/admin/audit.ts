@@ -29,7 +29,7 @@ import { type AdminRunner, adminRunner } from "./users";
 /** What `audit_mask()` writes in place of a personal value (the migration's constant). */
 export const AUDIT_MASK = "[masked]";
 
-/** The tables `audit_row_change()` is attached to (spec 012 §5.1), in the migration's order. */
+/** The tables `audit_row_change()` is attached to (spec 012 §5.1, spec 026a §5.1), in migration order. */
 export const AUDITED_TABLES = [
   "country",
   "fulfillment_partner",
@@ -41,22 +41,52 @@ export const AUDITED_TABLES = [
   "feature_flag_scope",
   "user_role",
   "admin_profile",
+  // Spec 026a §5.1 (`0034_florist_access`, TASK-355): a florist's access, granted and removed.
+  "partner_member",
 ] as const;
 
 /** The entities a view row names (AC-13): the order, and the application by its table. */
 export const VIEWED_ENTITIES = {
   order: "order",
   application: "partner_application",
+  // Spec 030a §5.2 (TASK-366): each Wise CSV download.
+  payout_export: "payout_export",
+  // Spec 030a §5.3 (TASK-367): each opening of a statement PDF through its signed link.
+  payout: "payout",
+  // Spec 030b §5.2 "Audit" (TASK-441): each opening of a florist's Relationship tab.
+  partner_crm: "partner_crm",
+  // Spec 021 §5.2 "Evidence pack" (TASK-495): each download of an order's evidence pack.
+  order_evidence: "order",
 } as const;
 export type ViewedEntity = keyof typeof VIEWED_ENTITIES;
 
+/**
+ * The payout tables (spec 030a §11 "Audit"): not under `audit_row_change()`, each payouts command
+ * writes its own row (`writePayoutAudit`), so the filter offers them beside the triggered tables
+ * (TASK-367, from TASK-366's carry-forward).
+ */
+export const PAYOUT_AUDIT_TABLES = [
+  "payout",
+  "payout_line",
+  "payout_adjustment",
+  "payout_export",
+] as const;
+
 /** Every `entity_table` the log can hold, the entity filter's options. */
-export const AUDIT_ENTITIES = [...AUDITED_TABLES, "order"] as const;
+export const AUDIT_ENTITIES = [
+  ...AUDITED_TABLES,
+  "order",
+  ...PAYOUT_AUDIT_TABLES,
+] as const;
 
 /** The audit action of each entity's view. */
 export const VIEW_ACTIONS = Object.freeze({
   order: "order.viewed",
   application: "application.viewed",
+  payout_export: "payout_export.viewed",
+  payout: "payout.viewed",
+  partner_crm: "partner_crm.viewed",
+  order_evidence: "order_evidence.viewed",
 } as const satisfies Record<ViewedEntity, string>);
 
 /** The audit page reads with this action; no trigger records a read. */
@@ -146,7 +176,16 @@ export async function logAdminRead(
   id: string,
   run: AdminRunner = adminRunner,
 ): Promise<void> {
-  const parsedEntity = z.enum(["order", "application"]).parse(entity);
+  const parsedEntity = z
+    .enum([
+      "order",
+      "application",
+      "payout_export",
+      "payout",
+      "partner_crm",
+      "order_evidence",
+    ])
+    .parse(entity);
   const entityId = z.uuid().parse(id);
   await run({ ...actor, action: VIEW_ACTIONS[parsedEntity] }, async (db) => {
     await db.execute(

@@ -369,6 +369,12 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       "src/lib/auth/",
       "src/modules/admin/",
       "emails/admin-",
+      // Spec 016 (TASK-332): the job worker hands the founder's emails (A1, W) their English copy
+      // and the admin order path. It renders no page; the tick route that loads it is internal.
+      "src/jobs/handlers.ts",
+      // Spec 034 (TASK-449): the basket-reminder job turns its own flag off on an anomaly through
+      // `systemTurnFlagOff`; it renders nothing and runs only in the worker.
+      "src/jobs/basket-reminders.ts",
     ];
     const importers = sources.filter(
       (f) =>
@@ -444,11 +450,146 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       rate: "8%",
       status: "routed",
       window: "09:00–12:00",
-      code: (chunks: string) => chunks,
+      code: "SPRING10",
+      // TASK-321's `admin.blog.rule.*`.
+      slug: "feed",
+      length: 12,
+      min: 120,
+      max: 300,
+      anchor: "here",
+      words: 420,
+      against: "post:1",
+      score: 0.5,
+      match: "on hold",
+      pattern: "hold",
+      sentence: "Your order is on hold.",
+      word: "network",
+      detail: "a number of days",
+      mark: "interflora",
+      label: "review",
+      line: 3,
+      construct: "quote",
+      // TASK-332's `emails.ops.*`.
+      variable: "OPS_ALERT_EMAIL",
+      reference: "FO-7K2M-9QXA",
+      shop: "Kwiaciarnia Przykładowa",
+      // TASK-221's `admin.partners.*` and `admin.applications.*`.
+      version: "v1",
+      zones: 2,
+      products: 4,
+      prefix: "30-",
+      when: "5 Oct, 12:02",
+      example: "1.00 zł",
+      minor: "100",
+      currency: "PLN",
+      channel: "email",
+      product: "Amber Hour",
+      callingCode: "48",
+      // TASK-355's `admin.partners.signIn.*`.
+      email: "florist@example.test",
+      // TASK-363's `emails.ops.payouts.prepaidReady.*` (F1).
+      partnerCode: "PL-WAW-01",
+      amount: "397.00 PLN",
+      number: "1",
+      limit: "5",
+      // TASK-358's `admin.orderActions.*` (`amount` above serves it too).
+      link: (chunks: string) => chunks,
+      // TASK-364's `emails.ops.payouts.weeklyReady.*` (F2) and `lineMissing.*` (F3).
+      minutes: "60",
+      // TASK-367's `admin.payouts.*` and `admin.partners.payoutTerms.*`.
+      used: "2",
+      // TASK-297's and TASK-298's `admin.catalogue.*`.
+      seed: "84",
+      share: "66.00%",
+      payout: "212.04 PLN",
+      florists: "pl-krk-pod-lipa",
+      // TASK-295's `admin.publish.list*`.
+      language: "English",
+      // TASK-370's `admin.reviews.detail.*`.
+      at: "5 Oct, 12:02",
+      note: "Checked with the florist",
+      formatted: "45.00 zł",
+      hours: 19,
+      kind: "weekly",
+      period: "19–25 Oct 2026",
+      rank: "3",
+      item: "Amber Hour · 18 stems",
+      quantity: 2,
+      stems: 18,
+      codes: "pl-waw-02",
+      // TASK-494's `admin.risk.*`.
+      left: "8 h 25 min left",
+      local: "8 Oct, 07:13",
+      destZone: "Europe/Warsaw",
+      outcome: "Approved",
+      // The keys of TASK-442 (contracts), the CRM, discounts, alerts, payouts and finance pages
+      // that shipped without a value here (TASK-495 restores the scan).
+      template: "v1",
+      topic: "Pricing",
+      due: "5 Oct",
+      rating: "4.5",
+      days: 30,
+      by: "admin",
+      pages: 3,
+      mb: "1.2",
+      start: "19 Oct",
+      end: "25 Oct",
+      active: "2",
+      uses: "3",
+      cap: "10",
+      margin: "12%",
+      lowest: "40.00 zł",
+      today: "5 Oct",
+      title: "Queue stalled",
+      url: "https://example.test/runbook",
+      severity: "P1",
+      subject: "Queue stalled",
+      age: "5 min",
+      p1: "1",
+      p2: "2",
+      p3: "3",
+      todayAtRisk: "1",
+      tomorrow: "4",
+      tomorrowAtRisk: "0",
+      keys: "VAPID_PUBLIC_KEY",
+      percent: "80%",
+      basis: "paid",
+      mode: "live",
+      paid: "100.00 zł",
+      // TASK-495's `admin.risk.evidence.*` (`label`, `local`, `pages`, `version`, `when` serve it too).
+      value: "FO-7K2M-9QXA",
+      page: "1",
+      utc: "24 Dec 2027, 09:02",
+      brand: "visa",
+      last4: "4242",
+      // TASK-299's `admin.media.*` and `admin.catalogue.photos.*`.
+      order: "2",
+      id: "3c1e",
+      state: "Approved",
+      waiting: "2",
+      width: "3,024",
+      height: "4,032",
+      mime: "image/jpeg",
+      // TASK-300's `admin.countries.*`.
+      first: "Monday",
+      last: "Saturday",
+      floor: "6",
+      iso2: "PL",
+      // TASK-443's `admin.supply.*`, `admin.partners.prices.*` and `admin.catalogue.madeBy.*`.
+      names: "Warszawa, Piaseczno",
+      price: "229.00 PLN",
+      prices: "199.00 PLN, 229.00 PLN",
+      // TASK-396's `admin.countries.order.*`.
+      weight: 0,
+    };
+    // `code` is a discount code's plain value everywhere but this one key, where it is a tag.
+    const plain: Record<string, Record<string, unknown>> = {
+      "admin.orders.detail.timelineNote": { code: (chunks: string) => chunks },
     };
     for (const key of keys) {
       expect(meta[key]?.reviewed, key).toBe(false);
-      expect(adminT(key as never, params as never), key).not.toBe(key);
+      const values = { ...params, ...plain[key] };
+      expect(adminT(key as never, values as never), key).not.toBe(key);
     }
   });
 });

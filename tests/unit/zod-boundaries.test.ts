@@ -63,10 +63,35 @@ const READERS: readonly Entry[] = [
 
 /** Functions trusted to parse their argument. A raw input passed to one counts as parsed. */
 const PARSERS: readonly Entry[] = [
+  // Spec 013 §5.2 "Webhook inbox" (TASK-260): the raw body is measured against the 1 MB cap, then
+  // the provider verifies its signature over the exact bytes and parses it (Stripe:
+  // `StripeEventSchema.safeParse` in `stripe/webhook.ts`; the fake: `FakeEventSchema`) before
+  // anything reads a field. The signature must be checked on the unparsed text.
+  {
+    entry: "src/modules/payments/webhooks.ts#ingestWebhook",
+    reason:
+      "Buffer.byteLength cap, then provider.verifyAndParseWebhook (StripeEventSchema.safeParse) before any field is read",
+  },
+  // Spec 016 §5.2 "Resend webhooks" (TASK-335): `ingestResendWebhook` reads the body and hands it
+  // here; the raw body is measured against the 1 MB cap,
+  // the Svix signature is checked over the exact text, then `ResendEnvelopeSchema.safeParse`
+  // parses it before any field is read. The signature must be checked on the unparsed text.
+  {
+    entry: "src/modules/notifications/resend-webhook.ts#ingestResendBody",
+    reason:
+      "Buffer.byteLength cap, verifySvixSignature over the raw text, then ResendEnvelopeSchema.safeParse(JSON.parse(rawBody)) before any field is read",
+  },
   {
     entry: "src/modules/catalog/params.ts#listingRequest",
     reason:
       "calls the same-file parseSearch(), which runs ListingSearchParamsSchema.parse",
+  },
+  // Spec 009 §5.2, §14 A10 (TASK-128): the product parameter route hands its query to the one
+  // parser, which runs the strict schema on `tier` and `date` and drops every other key.
+  {
+    entry: "src/modules/catalog/product.ts#productSearchParams",
+    reason:
+      "ProductSearchParamsSchema.safeParse per key, then ProductSearchParamsSchema.parse",
   },
   // Spec 010 (TASK-203): the step actions hand the posted FormData to their runner, which builds
   // the destination's strict step schema and parses the form with it before anything reads it.
@@ -74,10 +99,15 @@ const PARSERS: readonly Entry[] = [
     entry: "src/modules/checkout/steps.ts#runRecipientStep",
     reason: "RecipientStepSchema(country, locale).safeParse(formValues(form))",
   },
+  // §14 A-founder-2026-10-25a item 1 (TASK-418): step 2 per line, step 3 once per order.
   {
-    entry: "src/modules/checkout/steps.ts#runCardAndBuyerStep",
+    entry: "src/modules/checkout/steps.ts#runCardStep",
     reason:
-      "CardAndBuyerStepSchema({ locale, offeredAddonKeys }).safeParse(formValues(form))",
+      "CardStepSchema({ locale, offeredAddonKeys }).safeParse(formValues(form))",
+  },
+  {
+    entry: "src/modules/checkout/steps.ts#runBuyerStep",
+    reason: "BuyerStepSchema({ locale }).safeParse(formValues(form))",
   },
   {
     entry: "src/modules/checkout/steps.ts#runUpdateSelection",
@@ -93,6 +123,11 @@ const PARSERS: readonly Entry[] = [
     entry: "src/modules/checkout/steps.ts#runUpdateLine",
     reason:
       "LinePositionSchema (through linePrelude) and UpdateLineSchema.safeParse(formValues(form))",
+  },
+  // Spec 010 §2 step 3 (TASK-205): placement reads only the total the buyer saw.
+  {
+    entry: "src/modules/checkout/place.ts#runPlaceOrder",
+    reason: "PlaceOrderFormSchema.safeParse of the seen total and currency",
   },
   {
     entry: "src/modules/checkout/steps.ts#runUseNextDate",
@@ -954,17 +989,22 @@ describe("T-57: the real tree", () => {
     expect(problems(result)).toEqual([]);
   });
 
-  it("the lists are today's: one reader, seven parsers (adding one changes this file)", () => {
+  it("the lists are today's: one reader, eight parsers (adding one changes this file)", () => {
     expect(READERS.map((e) => e.entry)).toEqual([
       "src/lib/consent.ts#readBoundedBody",
     ]);
     expect(PARSERS.map((e) => e.entry)).toEqual([
+      "src/modules/payments/webhooks.ts#ingestWebhook",
+      "src/modules/notifications/resend-webhook.ts#ingestResendBody",
       "src/modules/catalog/params.ts#listingRequest",
+      "src/modules/catalog/product.ts#productSearchParams",
       "src/modules/checkout/steps.ts#runRecipientStep",
-      "src/modules/checkout/steps.ts#runCardAndBuyerStep",
+      "src/modules/checkout/steps.ts#runCardStep",
+      "src/modules/checkout/steps.ts#runBuyerStep",
       "src/modules/checkout/steps.ts#runUpdateSelection",
       "src/modules/checkout/steps.ts#runRemoveLine",
       "src/modules/checkout/steps.ts#runUpdateLine",
+      "src/modules/checkout/place.ts#runPlaceOrder",
       "src/modules/checkout/steps.ts#runUseNextDate",
     ]);
   });

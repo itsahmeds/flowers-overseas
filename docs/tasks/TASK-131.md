@@ -25,6 +25,19 @@ One dated bullet per `/review`, newest last.
   root's product cards can stay unlinked (`productLinks: false` in
   `src/app/[locale]/[segment]/[child]/page.tsx:424` on PR 135's branch passed every unit test; the only card-link e2e is
   on the depth-4 listing). This task's crawl must cover the shop roots' card links.
+  **Closed by TASK-131:** `tests/e2e/pdp-reachability.spec.ts` requires every PDP within four
+  clicks of each locale home; a PDP linked only from a shop root's cards is reached at depth 3.
+- **From TASK-131 (2026-11-28), to TASK-132:** the PDP `<head>` still emits no hreflang. When
+  AC-17 adds it, build it with `productClusterPaths(page, deployment)` (the call the
+  `products.xml` row makes), so the head cluster and the sitemap set are one function's output.
+- **From TASK-131 (2026-11-28), T-32's sitemap half:** the row does not call `productView()`
+  (it would price a 21-day grid for every one of ~2 352 PDPs on each sitemap fetch). It reads the
+  same terms through `existingPageTerms()`, which `productView()` now also calls, and the same
+  `ProductPageRecord.path`. A "fake provider changes page, JSON-LD and row together" test is not
+  written; the shared helper is what holds them together.
+- **From TASK-131 (2026-11-28), to TASK-117:** the card tile-to-link DOM-diff proof (visual) stays
+  TASK-117's. TASK-131 proves the flag half in units: withdrawn, the two builders that took
+  `productLinks: true` emit no `href`; `ProductCard` already renders `<article>` without one.
 
 ## Escalations
 
@@ -32,9 +45,21 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 
 _None recorded._
 
+## Progress
+
+- 2026-11-28: `products.xml` child (`src/modules/seo/sitemap/products.ts`) registered in the sitemap tree; the PDP verdict terms gathered by one helper shared with `productView()`; unit test `tests/unit/seo-sitemap-products.test.ts`; sitemap fixtures refreshed (catalogue date moved on main) and two stale integration counts fixed.
+- 2026-11-28: mega menu featured card and remembered-country prices read `isPublished(PRODUCT_LINK_ID)` instead of `true`; unit test `tests/unit/product-link-publishing.test.ts`.
+- 2026-11-28: e2e crawl `tests/e2e/pdp-reachability.spec.ts`; shared crawl helpers moved to `tests/support/link-crawl.ts`.
+
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR [#559](https://github.com/itsahmeds/flowers-overseas/pull/559). `products.xml` is the fifth
+child in `SITEMAP_CHILD_BUILDERS` (`src/modules/seo/sitemap/products.ts`): PDP existence set, the
+bare URL's verdict, an hreflang set restricted to indexable locales, `<lastmod>` from copy
+sign-off / retail rows / FX snapshot; empty in Phase 0, so absent from the locale index and a 404.
+The mega menu's featured card and the remembered-country prices document now read
+`isPublished(PRODUCT_LINK_ID)` (they passed `true`). Tests: unit `seo-sitemap-products` (10),
+`product-link-publishing` (5); e2e `pdp-reachability` (4 locales, green locally against a
+clean-env `next start` in 1.6 min; `shop-reachability` after the helper move also green locally).
+Fixed on the way: sitemap fixtures refreshed (the catalogue date moved on main) and two stale
+counts in `tests/integration/sitemap.test.ts` (the florists' static page).

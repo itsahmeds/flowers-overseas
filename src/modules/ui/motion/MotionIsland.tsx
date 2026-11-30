@@ -22,6 +22,18 @@
  *    through takes `aria-busy="true"` and `aria-disabled="true"` (a link has no `disabled`), and
  *    plays instead of motion 1's header bloom, one flourish at a time. All of it comes off on
  *    `pageshow`, when the back/forward cache brings the page back.
+ *  - **The chooser's history replace** (spec 004 §14 A-founder-2026-10-24a item 3, AC-79;
+ *    TASK-385). A `form[data-fo-choose]` submit becomes `location.replace()` of the same GET, its
+ *    submitter's `to` included, so the chooser leaves the history. The pending button is the
+ *    submitter when it carries `data-fo-pending`. With the module not loaded the GET is native and
+ *    Back shows the chooser again, which never forwards on its own.
+ *  - **The remembered country** (spec 004 §14 A-founder-2026-10-24a item 3, AC-80, AC-81;
+ *    TASK-391): `../shop/remembered-country.ts`. On a country page an existing `fo_dest` follows
+ *    the URL's country; on a country-less page with `fo_dest` set, one cached document fills the
+ *    cards' reserved price boxes, the chooser links and the "Sending to" line.
+ *  - **The header panels' hover and dismissal** (spec 004 §14 A-founder-2026-10-24a item 5, AC-101;
+ *    TASK-384): `../layout/mega-hover.ts`. Hover intent opens a menu item's panel for a mouse;
+ *    `Esc`, focus leaving and a click outside close any panel of the group, the selector's too.
  *  - **Motion 4, the sentence's shimmer.** 800 ms after load, once, unless the form was touched.
  *  - **The open phone Menu** (spec 004 §14 A-founder-2026-10-19c clause 3, AC-47; TASK-282). A tap
  *    on its scrim closes it; `Tab` and `Shift+Tab` keep focus inside it and its summary. On the
@@ -34,6 +46,10 @@
  *    the summary), marks it `data-fo-closing`: the panel fades and rises out on the transition
  *    `globals.css` gives it, and the `<details>` closes when that transition ends (at once when
  *    nothing runs). `display` never transitions (AC-44), so the open state is held until then.
+ *  - **The delivery countdown** (spec 004 §14 A-founder-2026-10-24a item 10, AC-110; TASK-393):
+ *    `../shop/countdown.ts`. Where a country card or the product page's price block carries
+ *    `data-fo-slots`, "Order within {duration} for delivery tomorrow" shows while it is true in
+ *    both the country's and the visitor's zone, re-judged by one 60 s timer.
  *  - **The header's basket count** (spec 010 §14 A-founder-2026-10-22 D10, AC-71; TASK-349).
  *    `../basket/basket-count.ts` reads `fo_basket` and fills the Basket link's reserved slot and
  *    name. It rides in this chunk, which every page already loads after the paint, instead of a
@@ -42,16 +58,37 @@
  *    images whose top is at or below the first viewport's foot take their `pending` start state,
  *    and each plays once (`in`). Nothing in the first viewport is ever hidden, and without
  *    JavaScript nothing is (A24 (g)).
+ *  - **Motion 14, the photo morph** (spec 042 §5.3.1; TASK-307), behind its build-time switch
+ *    (`interactions.morph`): the same plain click, on a product card's link, arms `./morph.ts`,
+ *    whose `pageswap` handler names that card's photograph and nothing else.
  */
 import { useEffect } from "react";
 
+import { interactions } from "@/config/interactions";
+
 import { fillBasketCount } from "../basket/basket-count.ts";
+import { armMegaMenu } from "../layout/mega-hover.ts";
+import { startCountdown } from "../shop/countdown.ts";
+import {
+  fillRememberedCountry,
+  followUrlCountry,
+} from "../shop/remembered-country.ts";
+import { armMorph } from "./morph.ts";
 
 export function MotionIsland(): null {
   useEffect(() => {
     const d = document;
     // The header's basket count (spec 010 D10, AC-71), after the paint like everything here.
     fillBasketCount(d);
+    // The remembered country (spec 004 item 3, AC-80, AC-81; TASK-391): the URL rule on a country
+    // page, the price and link fill on a country-less one.
+    followUrlCountry(d);
+    void fillRememberedCountry(d);
+    // The header panels' hover intent, Esc and click-outside (spec 004 item 5, AC-101; TASK-384).
+    armMegaMenu(d);
+    // The delivery countdown (spec 004 item 10, AC-110; TASK-393): one 60 s timer, only on a page
+    // whose cards or price block carry slots.
+    startCountdown(d);
     const root = d.documentElement;
     const here = location;
     const fold = innerHeight;
@@ -61,6 +98,8 @@ export function MotionIsland(): null {
     const openMenu = "details[data-fo-menu][open]";
     let timer = 0;
     let touched = false;
+    // Motion 14 (spec 042 §5.3.1; TASK-307): the card a plain click activated, for `pageswap`.
+    const morph = interactions.morph ? armMorph(d) : undefined;
 
     // Motion 10's close: hold the Menu open until its panel's transition ends.
     const close = (menu: HTMLDetailsElement): void => {
@@ -137,6 +176,11 @@ export function MotionIsland(): null {
       ) {
         return;
       }
+      morph?.(
+        link.closest("[data-fo-product-card],[data-fo-trending-pick]")
+          ? link
+          : null,
+      );
       if (link.matches(pending)) {
         setTimeout(() => {
           link.setAttribute(busy, "true");
@@ -151,14 +195,25 @@ export function MotionIsland(): null {
     });
 
     d.addEventListener("submit", (event) => {
-      const button = (event.target as Element).querySelector(
-        `button${pending}`,
-      );
-      if (button && !event.defaultPrevented) {
+      const form = event.target as HTMLFormElement;
+      const { submitter } = event;
+      const button = submitter?.matches(pending)
+        ? submitter
+        : form.querySelector(`button${pending}`);
+      if (event.defaultPrevented) return;
+      if (button) {
         setTimeout(() => {
           button.setAttribute(busy, "true");
           button.setAttribute("disabled", "");
         });
+      }
+      // The chooser's GET replaces the chooser in the history (spec 004 §14 A-founder-2026-10-24a
+      // item 3, AC-79): Back from the page it answers returns to the page the visitor came from.
+      if (form.matches("[data-fo-choose]")) {
+        event.preventDefault();
+        here.replace(
+          `${form.action}?${new URLSearchParams(new FormData(form, submitter) as unknown as string[][]).toString()}`,
+        );
       }
     });
 

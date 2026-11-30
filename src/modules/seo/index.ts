@@ -51,11 +51,17 @@ export {
   TRANSACTIONAL_PAGE_TYPES,
   TRANSACTIONAL_ROBOTS,
   TRANSACTIONAL_ROBOTS_HEADER,
+  TRANSACTIONAL_ROBOTS_HEADERS,
+  UNLISTED_ROBOTS_HEADERS,
+  TRANSACTIONAL_ROBOTS_META,
+  type TransactionalHeaderRule,
   type TransactionalPageType,
+  checkoutHeaderRules,
   transactionalMetadata,
 } from "./transactional.ts";
 
 export {
+  CHOOSER_LINK_REL,
   DISALLOWED_PATHS,
   SITEMAP_PATH,
   type RobotsPolicy,
@@ -108,6 +114,20 @@ export {
 
 export { corridorSitemapEntries } from "./sitemap/corridors.ts";
 
+// Spec 008's two listing children (§6 "Sitemap membership", AC-19; TASK-116): each is its
+// page-type list applied to `listingPages()` and the page's own verdict.
+export {
+  CATEGORY_SITEMAP_PAGE_TYPES,
+  categorySitemapEntries,
+} from "./sitemap/categories.ts";
+export type { ListingSitemapPageType } from "./sitemap/listings.ts";
+export {
+  OCCASION_SITEMAP_PAGE_TYPES,
+  occasionSitemapEntries,
+} from "./sitemap/occasions.ts";
+// Spec 009's product child (AC-19; TASK-131): the PDP existence set and its bare URL's verdict.
+export { productSitemapEntries } from "./sitemap/products.ts";
+
 export {
   STATIC_SITEMAP_PAGE_TYPES,
   type StaticSitemapPageType,
@@ -115,7 +135,11 @@ export {
 } from "./sitemap/statics.ts";
 
 /** An info page's `<head>` and JSON-LD (spec 041 AC-18, AC-19; TASK-182). */
-export { infoPageJsonLd, infoPageMetadata } from "./info-page-head.ts";
+export {
+  infoPageHreflangPaths,
+  infoPageJsonLd,
+  infoPageMetadata,
+} from "./info-page-head.ts";
 
 export {
   SEO_DESCRIPTION_MAX_LENGTH,
@@ -169,4 +193,34 @@ export {
   productOffer,
 } from "./schema/productOffer.ts";
 
+export {
+  PRODUCT_REVIEW_ENTRIES_MAX,
+  type ProductReviewMarkupInput,
+  withProductReviews,
+} from "./schema/productReviews.ts";
+export { webPage } from "./schema/webPage.ts";
 export { webSite } from "./schema/webSite.ts";
+
+/** The Google Merchant feed's vocabulary and serialiser (spec 046 §5.2; TASK-453). Pure. */
+export {
+  FeedExclusionSchema,
+  GOOGLE_FEED_LIMITS,
+  GOOGLE_NAMESPACE,
+  GOOGLE_PRODUCT_CATEGORY_FRESH_CUT_FLOWERS,
+  type FeedExclusion,
+  type FeedExclusionReason,
+  type FeedGateReason,
+  type GoogleAvailability,
+  type GoogleFeed,
+  type GoogleFeedItem,
+  GoogleFeedItemSchema,
+  type GoogleFeedKey,
+  GoogleFeedKeySchema,
+  type GooglePrice,
+  availabilityFromSchemaOrg,
+  feedExclusionReasons,
+  feedGateReasons,
+  googleFeedKey,
+  googleFeedPath,
+} from "./merchant/schemas.ts";
+export { googleFeedXml } from "./merchant/xml.ts";

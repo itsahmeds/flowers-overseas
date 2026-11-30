@@ -104,7 +104,9 @@ import {
   ON_INPUT_CHUNK_MARKERS,
   CONSENT_ISLAND_MARKER,
   LANGUAGE_POPUP_MARKER,
+  LISTING_SORT_MARKER,
   onInputChunkMarkers,
+  unmountedIslandMarkers,
   pageLocaleOf,
   measurePages,
   messagesPayloadSizes,
@@ -748,6 +750,33 @@ describe("parseClientReferences (which Client Components a document mounts)", ()
     ]);
   });
 
+  // TASK-383: a text row (`id:T<hex bytes>,…`) has no newline after its bytes, so the chunk row
+  // after it starts mid-line. The mega menu's guide page put row 77 there in the CI build.
+  it("reads a chunk row that follows a text row, and one split across two pushes", () => {
+    const text = '{"@type":"Thing","name":"Zażółć"}';
+    const length = Buffer.byteLength(text, "utf8").toString(16);
+    const rsc =
+      `2:"/_next/static/chunks/f.js"\n:HL["/_next/static/chunks/s.css","style"]\n` +
+      `75:T${length},${text}77:"/_next/static/chunks/a.js"\n` +
+      '78:I[144668,["$2","$77"],"default"]\n';
+    expect(parseClientReferences(rsc)).toEqual([
+      {
+        id: "144668",
+        name: "default",
+        chunks: ["static/chunks/f.js", "static/chunks/a.js"],
+      },
+    ]);
+
+    const html = `<script>self.__next_f.push([1,${JSON.stringify(rsc.slice(0, 120))}])</script><script>self.__next_f.push([1,${JSON.stringify(rsc.slice(120))}])</script>`;
+    expect(parseClientReferences(html)).toEqual([
+      {
+        id: "144668",
+        name: "default",
+        chunks: ["static/chunks/f.js", "static/chunks/a.js"],
+      },
+    ]);
+  });
+
   it("reads both forms side by side in one reference", () => {
     const html =
       '<script>self.__next_f.push([1,"1b:\\"/_next/static/chunks/a.js\\"\\n' +
@@ -921,6 +950,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(ON_INPUT_CHUNK_MARKERS).toEqual([
       "fo:deferred:home-sentence",
       "data-fo-consent-panel",
+      "fo:analytics:deferred",
     ]);
   });
 
@@ -929,6 +959,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(onInputChunkMarkers({})).toEqual([
       "fo:deferred:home-sentence",
       "data-fo-consent-panel",
+      "fo:analytics:deferred",
       "fo:consent:island",
     ]);
     // A malformed id loads no tag (`ga4MeasurementId`), so nothing needs consent.
@@ -938,7 +969,24 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     // The consent-active build: the sheet asks on load, so its chunk is page-load again.
     expect(
       onInputChunkMarkers({ NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE }),
-    ).toEqual(["fo:deferred:home-sentence", "data-fo-consent-panel"]);
+    ).toEqual([
+      "fo:deferred:home-sentence",
+      "data-fo-consent-panel",
+      "fo:analytics:deferred",
+    ]);
+  });
+
+  it("charges the listing sort island only to a document that mounts SortLoader (TASK-289)", () => {
+    expect(LISTING_SORT_MARKER).toBe("fo:deferred:listing-sort");
+    const motion = { id: "1", name: "MotionLoader", chunks: [] };
+    const sort = { id: "2", name: "SortLoader", chunks: [] };
+    // A home, a guide or a product page: no SortLoader, so its chunk is never fetched there.
+    expect(unmountedIslandMarkers([motion])).toEqual([
+      "fo:deferred:listing-sort",
+    ]);
+    expect(unmountedIslandMarkers([])).toEqual(["fo:deferred:listing-sort"]);
+    // A country listing mounts it after paint, so its chunk is page-load there.
+    expect(unmountedIslandMarkers([motion, sort])).toEqual([]);
   });
 
   it("adds the language popup's marker exactly on a page with nothing to offer (TASK-280)", async () => {
@@ -949,6 +997,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
       expect(onInputChunkMarkers(active, locale), locale).toEqual([
         "fo:deferred:home-sentence",
         "data-fo-consent-panel",
+        "fo:analytics:deferred",
         "data-fo-language-popup",
       ]);
     }
@@ -956,6 +1005,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(onInputChunkMarkers(active)).toEqual([
       "fo:deferred:home-sentence",
       "data-fo-consent-panel",
+      "fo:analytics:deferred",
     ]);
     // `de` shown: every page offers a language, so the popup's loader mounts and it is page-load.
     await withLocaleRegistry(deShown, () => {
@@ -963,6 +1013,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
         expect(onInputChunkMarkers(active, locale), locale).toEqual([
           "fo:deferred:home-sentence",
           "data-fo-consent-panel",
+          "fo:analytics:deferred",
         ]);
       }
     });

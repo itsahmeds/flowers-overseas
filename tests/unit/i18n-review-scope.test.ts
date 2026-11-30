@@ -233,45 +233,226 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
   it("parses at load, and holds spec 010's checkout and confirmation entries (TASK-201, TASK-203)", () => {
     const paths = [
       "src/app/[locale]/(checkout)/**",
+      "src/app/[locale]/@header/(checkout)/**",
       "src/app/api/checkout/**",
       "src/app/(dev)/dev/components/**",
       "src/modules/checkout/**",
       "src/config/checkout.ts",
     ];
+    // Spec 018 §14 C.13 (TASK-344): the buyer account's routes and its auth surface.
+    const account = [
+      "src/app/[locale]/(account)/**",
+      "src/app/[locale]/@header/(account)/**",
+      "src/app/api/auth/buyer/**",
+      "src/lib/auth/buyer.ts",
+    ];
+    // Spec 018 §14 C.7.2 (TASK-352): the account's details form prints these subtrees verbatim.
+    const accountShared = ["buyer", "error", "field"];
     expect(NON_INDEXABLE_SCOPE).toEqual([
       ...[
         "action",
-        // The basket page and its date-gone notice (spec 010 §14 A-founder-2026-10-22; TASK-349).
+        // The basket page and its date-gone notice (spec 010 §14 A-founder-2026-10-22; TASK-349),
+        // and TASK-204's checkout page subtrees.
+        "addons",
         "basket",
         "buyer",
         "card",
+        "closed",
         "date",
         "demo",
         "error",
+        "expired",
         "field",
         "placeKind",
         "price",
         "privacy",
         "progress",
         "recipient",
+        "review",
+        "step",
         "summary",
       ].map((subtree) => ({
         match: `checkout.${subtree}.*`,
         surface: "checkout",
-        paths,
+        paths: accountShared.includes(subtree) ? [...paths, ...account] : paths,
       })),
-      { match: "confirmation", surface: "orderConfirmation", paths },
-      // Spec 013 §7 (TASK-255): the payments module names the decline keys.
+      // TASK-344: the account's order detail prints the confirmation's cancel line and dialog.
+      {
+        match: "confirmation",
+        surface: "orderConfirmation",
+        paths: [...paths, ...account],
+      },
+      // Spec 018 §7 (TASK-338): the tracking routes read the tracking copy; TASK-333's buyer
+      // emails print its labels, refund line, photo alt text and eyebrow verbatim; TASK-340's
+      // post-purchase block prints its contact line, calendar and share tiles on the confirmation.
+      {
+        match: "tracking",
+        surface: "orderTracking",
+        paths: [
+          "src/app/[locale]/(track)/**",
+          "src/modules/notifications/emails/**",
+          ...paths,
+          ...account,
+        ],
+      },
+      // TASK-344: the account's sign-in page, order list and order detail; TASK-353's one-click
+      // reminder stop answers the done sentence as plain text.
+      { match: "auth", surface: "orderTracking", paths: account },
+      {
+        match: "account",
+        surface: "orderTracking",
+        paths: [...account, "src/modules/customers/reminder-http.ts"],
+      },
+      {
+        match: "trackLookup",
+        surface: "orderTracking",
+        paths: ["src/app/[locale]/(track)/**"],
+      },
+      // Spec 013 §7 (TASK-255): the payments module names the decline keys; B1's preheader is
+      // the confirmation's line (TASK-333), and B1 prints the pay step's cancellation sentence.
       ...(
         [
-          ["payments.error.*", "checkout"],
-          ["payments.step.*", "checkout"],
-          ["payments.confirmation.*", "orderConfirmation"],
+          ["payments.error.*", "checkout", []],
+          ["payments.step.*", "checkout", []],
+          [
+            "payments.confirmation.*",
+            "orderConfirmation",
+            ["src/modules/notifications/emails/**"],
+          ],
+          [
+            "checkout.legal.*",
+            "checkout",
+            ["src/modules/notifications/emails/**"],
+          ],
+        ] as const
+      ).map(([match, surface, email]) => ({
+        match,
+        surface,
+        paths: [
+          ...paths,
+          "src/modules/payments/**",
+          // Spec 021's pre-pay risk checks (TASK-493, TASK-521).
+          "src/modules/risk/**",
+          "src/app/api/webhooks/**",
+          "src/app/api/internal/payments/**",
+          "src/app/api/internal/jobs/**",
+          ...email,
+        ],
+      })),
+      // Spec 011 §7 (TASK-212): the florist surface under `FLORIST_BASE_PATH` and its email.
+      // `floristInbox` is counted since TASK-210: the indexable walkthrough prints its labels.
+      ...(
+        [
+          ["floristAuth", "florist"],
+          ["emails.floristSignIn.*", "email"],
         ] as const
       ).map(([match, surface]) => ({
         match,
         surface,
-        paths: [...paths, "src/modules/payments/**"],
+        paths: [
+          "src/app/vendor/**",
+          "src/modules/partners/auth/**",
+          "src/lib/auth/florist.ts",
+        ],
+      })),
+      // TASK-332, spec 016 §5.3: the email layout, the florist emails and the WhatsApp copy.
+      ...["emails.layout.*", "emails.florist.*", "emails.buyer.*"].map(
+        (match) => ({
+          match,
+          surface: "email",
+          paths: ["src/modules/notifications/emails/**"],
+        }),
+      ),
+      // TASK-339: T16, the tracking lookup's answer, rendered by the email module and sent from
+      // the lookup's seams under `(track)`.
+      {
+        match: "emails.account.*",
+        surface: "email",
+        paths: [
+          "src/modules/notifications/emails/**",
+          "src/app/[locale]/(track)/**",
+          ...account,
+        ],
+      },
+      {
+        match: "whatsapp.florist.*",
+        surface: "email",
+        paths: ["src/modules/notifications/emails/**"],
+      },
+      // Spec 022a (TASK-370, TASK-371): B9, and the review form with its opt-out page.
+      {
+        match: "emails.reviewInvite.*",
+        surface: "email",
+        paths: ["src/modules/notifications/emails/**"],
+      },
+      ...["reviews.form.*", "reviews.stop.*"].map((match) => ({
+        match,
+        surface: "orderTracking",
+        paths: [
+          "src/app/[locale]/(review)/**",
+          "src/app/[locale]/@header/(review)/**",
+        ],
+      })),
+      // TASK-214: the inbox pages' own lines; TASK-332's florist emails reuse them verbatim.
+      {
+        match: "floristInbox.page.*",
+        surface: "florist",
+        paths: [
+          "src/app/vendor/**",
+          "src/modules/partners/auth/**",
+          "src/lib/auth/florist.ts",
+          "src/modules/notifications/emails/**",
+        ],
+      },
+      // Spec 026a (TASK-354): the paused notice, on the florist pages only.
+      {
+        match: "floristInbox.paused.*",
+        surface: "florist",
+        paths: [
+          "src/app/vendor/**",
+          "src/modules/partners/auth/**",
+          "src/lib/auth/florist.ts",
+        ],
+      },
+      // Spec 030b (TASK-444): My bouquets, on the florist pages only.
+      {
+        match: "floristInbox.bouquets.*",
+        surface: "florist",
+        paths: [
+          "src/app/vendor/**",
+          "src/modules/partners/auth/**",
+          "src/lib/auth/florist.ts",
+          "src/modules/partners/portal/**",
+        ],
+      },
+      // TASK-213: the founder's application alert, an email.
+      {
+        match: "emails.floristApplicationAlert.*",
+        surface: "email",
+        paths: ["src/modules/partners/application/alert.ts"],
+      },
+      // Spec 018 §7 (TASK-342): the invoice PDF's labels, a document on no page.
+      {
+        match: "invoice",
+        surface: "email",
+        paths: [
+          "src/modules/invoices/pdf/**",
+          "src/app/[locale]/(account)/account/invoices/**",
+        ],
+      },
+      // Spec 011 (TASK-210): the application and sent pages, noindex, on route files of their own;
+      // TASK-213 adds the form's schema and the alert, which read `forFlorists.apply.*` keys.
+      ...["forFlorists.apply.*", "forFlorists.sent.*"].map((match) => ({
+        match,
+        surface: "florist",
+        paths: [
+          "src/app/[locale]/for-florists/apply/**",
+          "src/app/[locale]/fuer-floristen/bewerben/**",
+          "src/app/[locale]/dla-kwiaciarni/zglos-sie/**",
+          "src/modules/partners/ui/apply/**",
+          "src/modules/partners/application/schema.ts",
+          "src/modules/partners/application/alert.ts",
+        ],
       })),
     ]);
     // The address-format labels are read by a shared module (`src/modules/i18n/address.ts`), so

@@ -43,7 +43,7 @@ export const ICON_NAMES = [
   // is only observable with a mirrored icon, and the header/footer links of TASK-048 need them.
   "arrow-end",
   "chevron-end",
-  // Hero trust row and trust strip: "7-day freshness guarantee".
+  // Hero trust row and trust strip: the fresh-flower promise (spec 009 §14 A11, no number of days).
   "shield-check",
   // Mobile header search field: "Search flowers, occasions, a city or a country".
   "search",
@@ -68,6 +68,18 @@ export const ICON_NAMES = [
   // v2 (`system/components.dc.html`): the round-2 notice bar's mark before "Fresh-flower promise",
   // and the promise band's guarantee card. A leaf is not direction-carrying: never mirrored.
   "leaf",
+  // The trust points (spec 004 §14 A-founder-2026-10-24a item 11, option 2; TASK-394): the
+  // delivery photo and secure payment, drawn on the v2 grid as `system/components.dc.html` and
+  // `wireframes/product-*` draw them. Neither is direction-carrying: never mirrored.
+  "camera",
+  "lock",
+  // The header's "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384),
+  // as `chrome-desktop.dc.html` `.cm-sel` draws it. A pin is not direction-carrying.
+  "pin",
+  // The delivery countdown's mark before "Order within {duration} for delivery tomorrow" (spec 004
+  // §14 A-founder-2026-10-24a item 10; `wireframes/product-desktop.dc.html`, the countdown state;
+  // TASK-393). A clock is not direction-carrying: never mirrored.
+  "clock",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -83,7 +95,11 @@ export const MIRRORED_IN_RTL: ReadonlySet<IconName> = new Set<IconName>([
 ]);
 
 /** The icons drawn on design system v2's 34 unit grid (`viewBox="0 0 34 34"`), as the sheet draws them. */
-export const V2_GRID_ICONS: ReadonlySet<IconName> = new Set<IconName>(["leaf"]);
+export const V2_GRID_ICONS: ReadonlySet<IconName> = new Set<IconName>([
+  "leaf",
+  "camera",
+  "lock",
+]);
 
 /** The geometry, keyed by name: `viewBox="0 0 24 24"`, or 34 for `V2_GRID_ICONS`. */
 const GEOMETRY: Readonly<Record<IconName, ReactElement>> = {
@@ -128,6 +144,13 @@ const GEOMETRY: Readonly<Record<IconName, ReactElement>> = {
       <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
     </>
   ),
+  // The selector's pin (`chrome-desktop.dc.html` `.cm-sel`, TASK-384).
+  pin: (
+    <>
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="1" />
@@ -160,6 +183,26 @@ const GEOMETRY: Readonly<Record<IconName, ReactElement>> = {
       <path d="M17 31V15" />
       <path d="M17 15c0-6 4-10 11-11-1 7-5 11-11 11Z" />
       <path d="M17 20c0-5-3-8-9-9 1 5 4 9 9 9Z" />
+    </>
+  ),
+  camera: (
+    <>
+      <rect x="4" y="9" width="26" height="19" rx="3" />
+      <path d="M12 9l2-4h6l2 4" />
+      <circle cx="17" cy="18.5" r="5" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="6.5" y="15" width="21" height="15" rx="3" />
+      <path d="M11 15v-4.5a6 6 0 0 1 12 0V15" />
+      <path d="M17 21v3" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </>
   ),
 };

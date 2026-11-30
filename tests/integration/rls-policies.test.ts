@@ -33,6 +33,7 @@ import {
 } from "../../db/rls.ts";
 import { insertPlacedOrder } from "../fixtures/order-state.ts";
 import {
+  application,
   country,
   customer,
   mediaAsset,
@@ -149,6 +150,8 @@ async function partnerWorld(
     VALUES (${partnerId}, DATE '2027-02-01', DATE '2027-02-07', 9000, 'PLN') RETURNING id`;
   await tx`INSERT INTO payout_line (payout_id, order_id, amount_minor, currency_code, kind)
            VALUES (${payout?.id ?? ""}, ${orderId}, 9000, 'PLN', 'order')`;
+  await tx`INSERT INTO payout_adjustment (order_id, partner_id, assignment_id, kind)
+           VALUES (${orderId}, ${partnerId}, ${assignment?.id ?? ""}, 'withdrawn_by_buyer_after_acceptance')`;
   return { partnerId, userId, orderId, assignmentId: assignment?.id ?? "" };
 }
 
@@ -165,6 +168,7 @@ const OWNER: Record<PartnerTable, string> = {
   payout: "t.partner_id",
   payout_line:
     "(SELECT p.partner_id FROM public.payout p WHERE p.id = t.payout_id)",
+  payout_adjustment: "t.partner_id",
   order_assignment: "t.partner_id",
   delivery_proof:
     "(SELECT a.partner_id FROM public.order_assignment a WHERE a.order_id = t.order_id)",
@@ -182,6 +186,7 @@ const KEY: Record<PartnerTable, string> = {
   partner_catalog_mapping: "t.id::text",
   payout: "t.id::text",
   payout_line: "t.id::text",
+  payout_adjustment: "t.id::text",
   order_assignment: "t.id::text",
   delivery_proof: "t.id::text",
   substitution_note: "t.id::text",
@@ -197,6 +202,7 @@ const TOUCH: Record<PartnerTable, string> = {
   partner_catalog_mapping: "can_fulfil = can_fulfil",
   payout: "total_minor = total_minor",
   payout_line: "note = note",
+  payout_adjustment: "status = status",
   order_assignment: "reason = reason",
   delivery_proof: "approved = approved",
   substitution_note: "proposal_md = proposal_md",
@@ -558,17 +564,30 @@ describe.skipIf(server.url === undefined)(
           await tx`INSERT INTO substitution_note (order_id, proposed_by, proposal_md)
                    VALUES (${orderId}, 'partner:test', 'Tulips')`;
           const [payment] = await tx<{ id: string }[]>`
-            INSERT INTO payment (order_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
-            VALUES (${orderId}, 'stripe', ${unique("pi_")}, 'authorised', 'card', 18900, 'PLN', false) RETURNING id`;
-          await tx`INSERT INTO refund (payment_id, provider_ref, amount_minor, currency_code, reason, status,
-                                       requested_by, succeeded_at)
-                   VALUES (${payment?.id ?? ""}, ${unique("re_")}, 500, 'PLN', 'addon_missing', 'succeeded',
-                           'system:payments', now())`;
+            INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
+            VALUES ((SELECT purchase_id FROM "order" WHERE id = ${orderId}), 'stripe', ${unique("pi_")}, 'authorised', 'card', 18900, 'PLN', false) RETURNING id`;
+          await tx`INSERT INTO refund (payment_id, order_id, purchase_id, provider_ref, amount_minor,
+                                       currency_code, reason, status, requested_by, succeeded_at)
+                   VALUES (${payment?.id ?? ""}, ${orderId},
+                           (SELECT purchase_id FROM "order" WHERE id = ${orderId}), ${unique("re_")}, 500,
+                           'PLN', 'addon_missing', 'succeeded', 'system:payments', now())`;
           await tx`INSERT INTO invoice (kind, order_id, series_key, number, issued_at, supply_date,
                                         currency_code, total_minor, profile_key, snapshot,
                                         snapshot_version)
                    VALUES ('invoice', ${orderId}, 'fo-pl-2026', ${unique("FO-PL/2026/")}, now(),
                            DATE '2027-02-14', 'PLN', 18900, 'rls-profile', '{}'::jsonb, 1)`;
+          // Spec 018 §14 C.11 (TASK-352) and §5.1 (TASK-345): a saved recipient, a reminder and a
+          // privacy request each.
+          await tx`INSERT INTO saved_recipient (customer_id, full_name, phone_e164, lines, city,
+                                                country_id, last_used_at)
+                   VALUES (${customerId}, 'Saved Person', '+48500000001', '{"3 Test Street"}',
+                           'Warszawa', ${countryId}, now())`;
+          await tx`INSERT INTO occasion_reminder (customer_id, occasion_key, day, month, lead_days)
+                   VALUES (${customerId}, 'birthday', 14, 3, 7)`;
+          await tx`INSERT INTO privacy_request (kind, customer_id, email_hash, channel, received_at,
+                                                due_at)
+                   VALUES ('export', ${customerId}, ${"b".repeat(64)}, 'account',
+                           '2027-03-10T09:00:00Z', '2027-04-10T09:00:00Z')`;
           worlds.push({ customerId, recipientId, orderId });
         }
         const [mine, theirs] = worlds as [
@@ -750,8 +769,8 @@ describe.skipIf(server.url === undefined)(
           recipientId: await recipient(tx, customerId),
           countryId,
         });
-        await tx`INSERT INTO payment (order_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
-                 VALUES (${orderId}, 'stripe', 'pi_unset', 'authorised', 'card', 18900, 'PLN', false)`;
+        await tx`INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
+                 VALUES ((SELECT purchase_id FROM "order" WHERE id = ${orderId}), 'stripe', 'pi_unset', 'authorised', 'card', 18900, 'PLN', false)`;
         await tx`INSERT INTO webhook_inbox (provider, event_id, signature_verified, raw, livemode, event_type)
                  VALUES ('stripe', 'evt_unset', true, '{}', false, 'payment_intent.succeeded')`;
         const p = await partner(tx, countryId);
@@ -835,8 +854,9 @@ describe.skipIf(server.url === undefined)(
                  VALUES (${occasion?.id ?? ""}, 'en', 'Birthday', 'birthday')`;
         await mediaAsset(tx, { kind: "product", visibility: "public" });
         await mediaAsset(tx, { kind: "product", visibility: "private" });
+        // `trustpilot`: spec 022a's `0029` keeps `internal` reviews to verified orders.
         await tx`INSERT INTO review (source, rating, moderation_status, published_at)
-                 VALUES ('internal', 5, 'published', now()), ('internal', 1, 'pending', NULL)`;
+                 VALUES ('trustpilot', 5, 'published', now()), ('trustpilot', 1, 'pending', NULL)`;
         const [someone] = await tx<{ id: string }[]>`
           INSERT INTO users (email) VALUES ('someone@example.test') RETURNING id`;
         const someoneId = someone?.id ?? "";
@@ -847,8 +867,8 @@ describe.skipIf(server.url === undefined)(
         await tx`INSERT INTO verification_tokens (identifier, token, expires)
                  VALUES ('someone@example.test', 'hashed', now() + interval '1 hour')`;
         const world = await partnerWorld(tx, countryId, productId);
-        await tx`INSERT INTO payment (order_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
-                 VALUES (${world.orderId}, 'stripe', 'pi_t17', 'authorised', 'card', 18900, 'PLN', false)`;
+        await tx`INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
+                 VALUES ((SELECT purchase_id FROM "order" WHERE id = ${world.orderId}), 'stripe', 'pi_t17', 'authorised', 'card', 18900, 'PLN', false)`;
         await tx`INSERT INTO outbox (event_id, order_id, targets, payload, payload_version)
                  VALUES (gen_random_uuid(), ${world.orderId}, '{crm}', '{}', 1)`;
         await tx`INSERT INTO audit_log (actor_label, action, entity_table, entity_id, after, request_id)
@@ -857,8 +877,7 @@ describe.skipIf(server.url === undefined)(
                  VALUES ('stripe', 'evt_t17', true, '{}', false, 'payment_intent.succeeded')`;
         await tx`INSERT INTO consent_log (subject_kind, subject_ref, choices, policy_version, occurred_at)
                  VALUES ('customer', gen_random_uuid(), '{"analytics": false}', 1, now())`;
-        await tx`INSERT INTO partner_application (business_name, city, language_code)
-                 VALUES ('Applicant Florist', 'Kraków', 'pl')`;
+        await application(tx, { countryId });
 
         const PRIVATE = [
           "customer",
@@ -878,6 +897,9 @@ describe.skipIf(server.url === undefined)(
           "partner_application",
           "feature_flag",
           "retention_policy",
+          // Spec 022a §5.1 (`0029`, AC-19): the public reads reviews through `public_review`,
+          // never the table.
+          "review",
           ...Object.keys(PARTNER_SCOPED_TABLES),
         ];
         const owner: Record<string, number> = {};
@@ -895,12 +917,12 @@ describe.skipIf(server.url === undefined)(
             "t.visibility <> 'public'",
           );
           out.media_asset = await countOf(sp, "media_asset");
-          out.review_unpublished = await countOf(
-            sp,
-            "review",
-            "t.moderation_status <> 'published'",
-          );
-          out.review = await countOf(sp, "review");
+          out.public_review =
+            (
+              await sp<
+                { n: number }[]
+              >`SELECT count(*)::int AS n FROM public_review`
+            )[0]?.n ?? -1;
           out.partner_order =
             (
               await sp<
@@ -946,8 +968,8 @@ describe.skipIf(server.url === undefined)(
       }
       expect(report.seen.media_asset).toBe(1);
       expect(report.seen.media_asset_private).toBe(0);
-      expect(report.seen.review).toBe(1);
-      expect(report.seen.review_unpublished).toBe(0);
+      // Spec 002's public-read criterion through spec 022a's view: the published one only.
+      expect(report.seen.public_review).toBe(1);
       expect(report.seen.partner_order).toBe(0);
       expect(report.seen.customer_order_event).toBe(0);
     });

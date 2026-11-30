@@ -2,13 +2,19 @@
 seoTitle: "Privacy notice"
 seoDescription: "Who is responsible for your personal data on this website, what we process today and once orders open, who handles it, and your rights."
 h1: "Privacy notice"
-version: "0.1.0"
+version: "0.3.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.3.0"
+    date: "2026-11-28"
+    summary: "Added how we check payments for fraud, the decisions our system makes alone and how to ask for a person, and what we share about a recipient if a payment is disputed."
+  - version: "0.2.0"
+    date: "2026-11-11"
+    summary: "Named Trustpilot, which would send its own invitation to review us; switched off."
   - version: "0.1.0"
     date: "2026-10-24"
     summary: "First version, published before a lawyer has reviewed it."
@@ -21,7 +27,7 @@ links:
     label: "Imprint"
 source: human
 reviewed: false
-updatedAt: "2026-10-24"
+updatedAt: "2026-11-28"
 ---
 
 ## Who is responsible {#who-is-responsible}
@@ -69,9 +75,40 @@ This part describes the future: none of it happens yet.
 
 Before the first order, this section will name every company that handles these details.
 
+## How we check payments for fraud {#fraud-prevention}
+
+This part also describes the future: it starts with the first order.
+
+We check every card payment for fraud, to protect people whose card is used without their permission. Legal basis: our legitimate interest in preventing fraud (GDPR Art. 6(1)(f)).
+
+### What we keep
+
+We keep a coded form of your email address, of the card you pay with and of the delivery address. The code is a keyed hash: it lets us recognise the same details again, but nobody can read the email address, the card or the address back from it. We never see or keep your card number. We also keep the result of the check for each order.
+
+We keep the codes of your email address and card, and the results, for 12 months. We keep the code of the delivery address for 90 days. If a payment is disputed with us because the card was used without permission, we keep the codes of that email address and card for 12 months after we last see them. We never use any of this for marketing or for prices.
+
+### How the check works
+
+The check looks at the order: for example, how many cards or email addresses are used together, how many recipients one buyer sends to in a short time, a first large order, an order for the same day, and the risk assessment that our payment provider, Stripe, makes of the payment. No single fact decides on its own. The country of your card, your own country and the recipient's country never count against an order on their own.
+
+Most orders go ahead at once. For some, a person on our team looks at the order before it goes ahead, and that person decides. The delivery day stays the same.
+
+### Decisions our system makes alone
+
+In two cases our system decides alone, without a person, and it can cancel the order:
+
+- **A warning from the bank, or an earlier dispute.** The bank that issued the card tells us the card was used without the cardholder's permission, or the email address or card was used for a payment disputed with us before for that reason.
+- **No decision in time.** A person on our team has not looked at the order in time for its delivery day. If the bank confirmed the payment with its own security step, for example in your banking app, and the order shows few of the signs above, the order goes ahead. Otherwise it is cancelled.
+
+When an order is cancelled, we refund the full amount to the way you paid. These decisions are necessary to enter into and carry out our contract with you, because a card payment must be made by the cardholder (GDPR Art. 22(2)(a)).
+
+You can ask for a person to look at any of these decisions, give your point of view and contest the decision (GDPR Art. 22(3)). Call us or message us on WhatsApp at {phone}. A person on our team then looks at the order and can remove your email address or card from the list that stopped it.
+
 ## If you received flowers from us {#recipients}
 
-Someone sent you flowers through us and gave us your name, address and phone number, so that our florist could deliver them and call you if needed. We use these details only to deliver the gift, we share them only with the florist who delivers it, and we never use them for marketing. We delete or pseudonymise them 90 days after delivery.
+Someone sent you flowers through us and gave us your name, address and phone number, so that our florist could deliver them and call you if needed. We use these details only to deliver the gift, we share them only with the florist who delivers it, and we never use them for marketing. We delete or pseudonymise them 90 days after delivery. To check the payment for fraud, we also keep a coded form of your address for 90 days, from which the address cannot be read back.
+
+If the payment for your gift is disputed with the bank, we share your name, the delivery address and the delivery photo with our payment provider, Stripe, and through Stripe with the card company (for example Visa or Mastercard) and the bank that issued the card, to show that the gift was delivered. Legal basis: our legitimate interest in defending a legal claim (GDPR Art. 6(1)(f)).
 
 You can ask us what we keep about you, or ask us to delete it, using the contact details above.
 
@@ -83,6 +120,7 @@ You can ask us what we keep about you, or ask us to delete it, using the contact
 - **Sentry** receives error reports, in its European Union region.
 - **Neon** runs our database in Frankfurt.
 - **Google** would run Google Analytics, which is switched off.
+- **Trustpilot** would send its own invitation to review us, which is switched off.
 
 ## Transfers outside the European Union {#transfers}
 

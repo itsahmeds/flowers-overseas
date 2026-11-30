@@ -1,7 +1,7 @@
 /**
  * The checkout's server actions (spec 010 §5.2 "Server actions and the route"; TASK-203):
- * `saveRecipientStep`, `saveCardAndBuyerStep`, `updateSelection`. `placeOrderAction` is
- * TASK-205's.
+ * `saveRecipientStep`, `saveCardStep`, `saveBuyerStep` (§14 A-founder-2026-10-25a item 1,
+ * TASK-418), `updateSelection`; TASK-205's `placeOrderAction` (`place.ts`).
  *
  * Thin: each reads the `fo_checkout` cookie, hands the form to its runner in `steps.ts` (which
  * loads the draft, re-runs the mode, parses, verifies the quote and saves), then answers with a
@@ -26,6 +26,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { isLocaleCode } from "@/config/locales";
+import { consentSources, readAnalyticsContext } from "@/modules/analytics";
 
 import {
   BASKET_COOKIE_ATTRIBUTES,
@@ -35,10 +36,28 @@ import {
   isDraftToken,
 } from "./cookie";
 import {
+  type DiscountOutcome,
+  runApplyDiscount,
+  runRemoveDiscount,
+} from "./discount";
+import {
+  type DeclineOutcome,
+  type PayOutcome,
+  runPay,
+  runPaymentDeclined,
+} from "./pay";
+import {
+  CHECKOUT_ECHO_COOKIE_NAME,
+  checkoutEchoCookieAttributes,
+  encodeCheckoutEcho,
+} from "./echo";
+import { runPlaceOrder } from "./place";
+import {
   type StepContext,
   type StepOutcome,
   type StepState,
-  runCardAndBuyerStep,
+  runBuyerStep,
+  runCardStep,
   runRecipientStep,
   runRemoveLine,
   runUpdateLine,
@@ -52,6 +71,22 @@ const BoundLocaleSchema = z.string().refine(isLocaleCode);
 async function context(locale: string): Promise<StepContext> {
   const value = (await cookies()).get(CHECKOUT_COOKIE_NAME)?.value ?? null;
   return { locale, token: isDraftToken(value) ? value : null };
+}
+
+/**
+ * The placing actions' context: the step context plus the request's analytics context (spec 023
+ * §5.2 "Context capture at placement"; TASK-491). The checkout routes are `no-store`, so reading
+ * `fo_consent`, `_ga` and `_ga_<id>` here changes no cache rule; the measurement id is read at use.
+ */
+async function placingContext(locale: string): Promise<StepContext> {
+  const jar = await cookies();
+  return {
+    ...(await context(locale)),
+    analytics: readAnalyticsContext(
+      jar,
+      consentSources(process.env).ga4MeasurementId,
+    ),
+  };
 }
 
 async function answer(
@@ -88,8 +123,8 @@ export async function saveRecipientStep(
   return answer(await runRecipientStep(ctx, form), ctx.token);
 }
 
-/** Step 2, "Your card and your details". */
-export async function saveCardAndBuyerStep(
+/** Step 2, "Your card", once per line. */
+export async function saveCardStep(
   locale: unknown,
   _previous: StepState,
   form: FormData,
@@ -97,7 +132,19 @@ export async function saveCardAndBuyerStep(
   const bound = BoundLocaleSchema.safeParse(locale);
   if (!bound.success) return { status: "expired" };
   const ctx = await context(bound.data);
-  return answer(await runCardAndBuyerStep(ctx, form), ctx.token);
+  return answer(await runCardStep(ctx, form), ctx.token);
+}
+
+/** Step 3, "Your details", once per order. */
+export async function saveBuyerStep(
+  locale: unknown,
+  _previous: StepState,
+  form: FormData,
+): Promise<StepState> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { status: "expired" };
+  const ctx = await context(bound.data);
+  return answer(await runBuyerStep(ctx, form), ctx.token);
 }
 
 /** The summary panel's tier, add-on and date edits, and the price notice's confirmation. */
@@ -146,4 +193,83 @@ export async function useNextDateAction(
   if (!bound.success) return { status: "expired" };
   const ctx = await context(bound.data);
   return answer(await runUseNextDate(ctx, form), ctx.token);
+}
+
+/** Step 4's place control (TASK-205): one purchase for the basket, then the confirmation. */
+export async function placeOrderAction(
+  locale: unknown,
+  _previous: StepState,
+  form: FormData,
+): Promise<StepState> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { status: "expired" };
+  const ctx = await placingContext(bound.data);
+  return answer(await runPlaceOrder(ctx, form), ctx.token);
+}
+
+/**
+ * Step 4's "Apply" in the discount control (spec 047 §5.2 `applyDiscountAction`; TASK-447). The
+ * code is read from the posted form body only; Next's own `Origin` check runs first.
+ */
+export async function applyDiscountAction(
+  locale: unknown,
+  form: FormData,
+): Promise<DiscountOutcome> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { kind: "expired" };
+  return runApplyDiscount(await context(bound.data), form);
+}
+
+/** Step 4's "Remove" (spec 047 §5.2 `removeDiscountAction`; TASK-447). */
+export async function removeDiscountAction(
+  locale: unknown,
+): Promise<DiscountOutcome> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { kind: "expired" };
+  return runRemoveDiscount(await context(bound.data));
+}
+
+/**
+ * Step 4's "Pay" in `test` and `live` (spec 013 §5.2 flow 2 to 3; TASK-262): the island calls it
+ * after `elements.submit()` and gets the client secret, a message key or a place to go. The
+ * basket is placed by now (or was already), so its header count is cleared, as on placement.
+ */
+export async function payAction(
+  locale: unknown,
+  form: FormData,
+): Promise<PayOutcome> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { kind: "redirect", location: "/" };
+  const ctx = await placingContext(bound.data);
+  const outcome = await runPay(ctx, form);
+  if (outcome.kind === "redirect" && outcome.discountChanged !== undefined) {
+    // Spec 047 (AC-14): nothing placed; step 4 names the old and new totals from the echo.
+    const encoded = encodeCheckoutEcho({
+      step: "review",
+      line: 1,
+      values: {},
+      errors: {},
+      attempt: Date.now(),
+      discount: { kind: "changed", ...outcome.discountChanged },
+    });
+    if (encoded !== null) {
+      (await cookies()).set(
+        CHECKOUT_ECHO_COOKIE_NAME,
+        encoded,
+        checkoutEchoCookieAttributes(bound.data),
+      );
+    }
+    return { kind: "redirect", location: outcome.location };
+  }
+  if (outcome.kind !== "error") (await cookies()).delete(BASKET_COOKIE_NAME);
+  return outcome;
+}
+
+/** After `confirmPayment` reports a decline: reconcile, then our message key (AC-5). */
+export async function paymentDeclinedAction(
+  locale: unknown,
+): Promise<DeclineOutcome> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { kind: "redirect", location: "/" };
+  return runPaymentDeclined(await context(bound.data));
 }

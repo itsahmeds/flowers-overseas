@@ -25,7 +25,7 @@
  */
 import { CORE_RANGE_SIZE } from "@/config/commerce";
 import {
-  COUNTRIES,
+  activeCountries,
   deliveryDatesOpen,
   isCountryIso2,
 } from "@/config/countries";
@@ -83,7 +83,7 @@ export interface ShopData {
 
 /** The registries and the catalogue as committed. */
 export const committedShopData: ShopData = {
-  countries: () => COUNTRIES,
+  countries: () => activeCountries(),
   orderingOpen: (iso2) => isCountryIso2(iso2) && deliveryDatesOpen(iso2),
   shopRootExists: (iso2, locale) =>
     listingExists({ pageType: "countryShopRoot", locale, countryIso: iso2 }),
@@ -172,6 +172,27 @@ export async function coreRange(
   return range;
 }
 
+/**
+ * The core products saleable in `iso2` today, in rank order (item 3's closest-match candidates;
+ * TASK-392): unlike `coreRange()`, a product missing in another shop country still counts, because
+ * the question is what `iso2` can send. By the same saleability `coreRange()` reads (the demo
+ * mapping while the shop set is the demo stand-in). Empty when `iso2` is not in the shop set.
+ */
+export async function coreSaleableIn(
+  locale: LocaleCode,
+  iso2: string,
+  data: ShopData = committedShopData,
+): Promise<readonly CoreRangeEntry[]> {
+  const { mode, countries } = await shopSet(locale, data);
+  if (!countries.includes(iso2)) return [];
+  const saleable = mode === "open" ? data.liveSaleable : data.demoSaleable;
+  const sold: CoreRangeEntry[] = [];
+  for (const entry of await rankedProducts(data)) {
+    if (await saleable(entry.sku, iso2)) sold.push(entry);
+  }
+  return sold;
+}
+
 /** Is this product in the founder's core list (whatever its coverage today)? */
 export async function isCore(
   sku: string,
@@ -182,6 +203,43 @@ export async function isCore(
     return product.coreRank !== undefined && product.coreRank !== null;
   }
   return false;
+}
+
+/**
+ * Of `skus`, the **local specials** of `iso2` (spec 004 §14 A-founder-2026-10-24a item 1; spec
+ * 008 AC-6's "Only in {country}"; TASK-389): the non-core products saleable in `iso2` and in no
+ * other country of the shop set, by the same saleability `coreRange()` reads (the demo mapping
+ * while the shop set is the demo stand-in). Empty when `iso2` is not in the shop set: a label that
+ * says "only here" needs a set to be the only one of. Reads no header, cookie or IP (AC-72).
+ */
+export async function localSpecialSkus(
+  locale: LocaleCode,
+  iso2: string,
+  skus: readonly string[],
+  data: ShopData = committedShopData,
+): Promise<ReadonlySet<string>> {
+  const { mode, countries } = await shopSet(locale, data);
+  if (!countries.includes(iso2)) return new Set();
+  const saleable = mode === "open" ? data.liveSaleable : data.demoSaleable;
+  const others = countries.filter((country) => country !== iso2);
+  const ranked = new Map(
+    (await data.products()).map((product) => [product.sku, product.coreRank]),
+  );
+  const specials = new Set<string>();
+  for (const sku of skus) {
+    const rank = ranked.get(sku);
+    if (rank !== undefined && rank !== null) continue;
+    if (!(await saleable(sku, iso2))) continue;
+    let elsewhere = false;
+    for (const other of others) {
+      if (await saleable(sku, other)) {
+        elsewhere = true;
+        break;
+      }
+    }
+    if (!elsewhere) specials.add(sku);
+  }
+  return specials;
 }
 
 /**

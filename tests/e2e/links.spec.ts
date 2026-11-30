@@ -33,11 +33,40 @@ import { SITE_LINKS, type SiteLink, isPublished } from "@/config/site-links";
 // build. `routing.ts` is the URL builder and imports only the registry.
 import { localePath, shownLocales } from "@/modules/i18n/routing";
 
+import { CORE_RANGE_TODAY } from "../support/home-today.ts";
+
 /**
  * The four launch locales, restated the way every other spec in this directory restates them
  * (`tests/e2e/footer.spec.ts`): a rename should show up as a diff here, not be absorbed.
  */
 const LAUNCH_LOCALES = ["en", "en-gb", "de", "pl"] as const;
+
+/**
+ * The legal row's accessible name per launch locale (`footer.group.legal`), restated from
+ * `messages/<locale>.json` rather than read from it: the row is an inline `<nav>` named by
+ * `aria-label`, so a de or pl page names it in its own language.
+ */
+const LEGAL_ROW_NAME: Readonly<
+  Record<(typeof LAUNCH_LOCALES)[number], string>
+> = {
+  en: "Legal",
+  "en-gb": "Legal",
+  de: "Rechtliches",
+  pl: "Informacje prawne",
+};
+
+/**
+ * The withdrawal and refunds page's leaf slug below the legal segment, per launch locale,
+ * restated from `src/config/info-pages.ts` (spec 041 §6): de and pl name it in their own language.
+ */
+const WITHDRAWAL_LEAF: Readonly<
+  Record<(typeof LAUNCH_LOCALES)[number], string>
+> = {
+  en: "cancellation",
+  "en-gb": "cancellation",
+  de: "widerruf",
+  pl: "odstapienie-od-umowy",
+};
 
 /**
  * The locales the chrome offers (spec 004 §14 A-founder-2026-10-14e: AC-14's crawl reads "the
@@ -69,9 +98,8 @@ function unpublishedPaths(): ReadonlySet<string> {
     if (isPublished(link.id)) continue;
     // A `pending` target has no route shape at all, so there is no path it could occupy; a
     // `route` target has one, and that is the path nothing may link to while it is unpublished.
-    // An unpublished `listingPage` target (spec 008 §14 A14) is never even resolved: the layout
-    // asks the catalogue only about published ones (`headerListingTargets()`, pinned by
-    // `tests/unit/ui-site-header.test.tsx`), so no URL for it reaches a document.
+    // A `listingPage` target is never resolved from the registry at all: the header's listing
+    // entries are the mega menu's (TASK-383), so no URL for one reaches a document from here.
     if (link.target.kind !== "route") continue;
     for (const locale of LAUNCH_LOCALES) {
       paths.add(localePath(locale, link.target.pageType));
@@ -212,26 +240,14 @@ test.describe("AC-14: the site links to nothing that is not there", () => {
  * a menu, a search, a basket, most of a footer and five bouquet cards that looked like controls
  * and did nothing. The crawl above asks "does every link answer 200", which a page of dead text
  * passes; this one asks the other half too — **which** controls the chrome draws, that each is an
- * `<a>`, and that each answers 200 — in the header, the footer and the home's trending row of
- * every launch locale.
+ * `<a>`, and that each answers 200 — in the header, the footer and the home's Popular choices
+ * (the trending row until TASK-386) of every launch locale.
  */
 const CHROME = [
   "[data-fo-utility]",
   "[data-fo-header]",
   "footer",
-  "[data-fo-trending]",
-] as const;
-
-/** The header's category row per locale, as the ruling draws it: eight entries, all links. */
-const ROW_IDS = [
-  "our-selection",
-  "birthday",
-  "sympathy",
-  "occasions",
-  "bouquets",
-  "roses",
-  "plants",
-  "destinations",
+  '[data-fo-home-section="selection"]',
 ] as const;
 
 test.describe("TASK-173: every chrome control is a link that answers 200, or is not drawn", () => {
@@ -242,34 +258,36 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
     }) => {
       expect((await page.goto(`/${locale}`))?.status()).toBe(200);
 
-      // The header's category row: the eight entries with a page, each an `<a>`, in order.
-      const row = await page
-        .locator("[data-fo-header-item]")
+      // The header's mega menu (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383): six items,
+      // and every entry inside them an `<a>` in this locale (out of context, no form).
+      await expect(page.locator("[data-fo-mega-summary]")).toHaveCount(6);
+      const entries = await page
+        .locator("[data-fo-header] [data-fo-mega-entry]")
         .evaluateAll((nodes) =>
           nodes.map((node) => ({
-            id: node.getAttribute("data-fo-header-item") ?? "",
+            id: node.getAttribute("data-fo-mega-entry") ?? "",
             tag: node.tagName,
             href: node.getAttribute("href") ?? "",
           })),
         );
-      // …then the Basket icon link (spec 010 §14 A-founder-2026-10-22 D10; TASK-349).
-      expect(row.map((item) => item.id)).toEqual([...ROW_IDS, "basket"]);
-      expect(row.at(-1)?.href).toBe(`/${locale}/basket`);
-      for (const item of row) {
+      expect(entries.length).toBeGreaterThan(40);
+      for (const item of entries) {
         expect(item.tag, item.id).toBe("A");
         expect(item.href, item.id).toMatch(new RegExp(`^/${locale}/`, "u"));
       }
-      // Our selection is the demo destination's shop, Destinations the hub.
-      expect(row[0]?.href).toMatch(
-        /\/(?:poland|polen|polska)\/(?:flowers|blumen|kwiaty)$/u,
+      // All destinations is the hub.
+      expect(entries.find((item) => item.id === "all-destinations")?.href).toBe(
+        localePath(locale, "destinations"),
       );
-      expect(row.at(-2)?.href).toBe(localePath(locale, "destinations"));
+      // …then the Basket icon link (spec 010 §14 A-founder-2026-10-22 D10; TASK-349).
+      await expect(
+        page.locator('[data-fo-header] [data-fo-header-item="basket"]'),
+      ).toHaveAttribute("href", `/${locale}/basket`);
 
       // The footer's link columns are the entries with a page, and nothing else. Spec 041's trust
-      // pages exist in English only (TASK-182): `en` and `en-gb` gain Delivery and payment and
-      // the guarantee under Sending, and How it works and Help and contact under Company; `de`
-      // and `pl` have no content file, so those entries and the Company heading are not drawn.
-      const hasTrustPages = locale === "en" || locale === "en-gb";
+      // pages exist in English (TASK-182) and as the de/pl drafts (TASK-184), so every launch
+      // locale draws Delivery and payment and the guarantee under Sending, and How it works and
+      // Help and contact under Company, each at its own locale's path.
       const sending = await page
         .locator('footer nav[aria-labelledby$="-group-sending"] a')
         .evaluateAll((nodes) =>
@@ -278,40 +296,37 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       expect(sending).toEqual([
         localePath(locale, "destinations"),
         localePath(locale, "occasions"),
-        ...(hasTrustPages
-          ? [localePath(locale, "delivery"), localePath(locale, "guarantee")]
-          : []),
+        localePath(locale, "delivery"),
+        localePath(locale, "guarantee"),
       ]);
       const company = await page
         .locator('footer nav[aria-labelledby$="-group-company"] a')
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("href") ?? ""),
         );
-      expect(company).toEqual(
-        hasTrustPages
-          ? [localePath(locale, "howItWorks"), localePath(locale, "help")]
-          : [],
-      );
-      // Spec 041's legal row (TASK-183): cookies and withdrawal and refunds exist in English;
-      // imprint, terms and privacy wait for the company, so no locale draws them.
+      // For florists (spec 011, TASK-210) has a landing in every locale, between How it works and
+      // Help and contact in registry order.
+      expect(company).toEqual([
+        localePath(locale, "howItWorks"),
+        localePath(locale, "forFlorists"),
+        localePath(locale, "help"),
+      ]);
+      // Spec 041's legal row: cookies and withdrawal and refunds exist in every launch locale
+      // (TASK-183, TASK-184); imprint, terms and privacy wait for the company, so none draws them.
       const legal = await page
-        .locator('footer nav[aria-label="Legal"] a')
+        .locator(`footer nav[aria-label="${LEGAL_ROW_NAME[locale]}"] a`)
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("href") ?? ""),
         );
-      expect(legal).toEqual(
-        hasTrustPages
-          ? [
-              localePath(locale, "legal", "cookies"),
-              localePath(locale, "legal", "cancellation"),
-            ]
-          : [],
-      );
+      expect(legal).toEqual([
+        localePath(locale, "legal", "cookies"),
+        localePath(locale, "legal", WITHDRAWAL_LEAF[locale]),
+      ]);
 
-      // The trending row: five cards, five product pages.
-      await expect(page.locator("[data-fo-trending] li a[href]")).toHaveCount(
-        5,
-      );
+      // Popular choices (v3, AC-95): the whole core range, each card a chooser link, then See all.
+      await expect(
+        page.locator('[data-fo-home-section="selection"] article a[href]'),
+      ).toHaveCount(CORE_RANGE_TODAY.length);
 
       // Every `<a>` in the four chrome regions has a target, and every internal one answers 200.
       const hrefs = new Set<string>();
@@ -331,15 +346,39 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
           else expect(href, href).toMatch(/^(?:tel:|https:\/\/)[^\s]+$/u);
         }
       }
-      // Exactly: the header's eight (the footer's two are among them), the header's Basket link
-      // (TASK-349), five products, the lockup's home, the switcher's sibling shown homes (one on a shown locale, both English
-      // homes on a hidden one; spec 003 §14 A-founder-2026-10-14c) and, in English, the footer's
-      // four trust pages and two legal pages. A further control is a diff here.
-      const siblings = SHOWN_LOCALES.filter((shown) => shown !== locale).length;
-      expect(siblings).toBe(SHOWN_LOCALES.includes(locale) ? 1 : 2);
-      expect(hrefs.size).toBe(
-        8 + 1 + 5 + 1 + siblings + (hasTrustPages ? 6 : 0),
-      );
+      // Exactly: the mega menu's entries and featured cards (the footer's hubs are among the
+      // entries; TASK-383 replaced the eight-link category row), the header's Basket link (TASK-349),
+      // the lockup's home, the switcher's
+      // sibling shown homes (one on a shown locale, both English homes on a hidden one; spec 003
+      // §14 A-founder-2026-10-14c), the trending row's five products and shop link and, in every
+      // launch locale, the footer's trust, florists' and legal pages (TASK-184). A further control is a diff
+      // here.
+      const siblings = SHOWN_LOCALES.filter((shown) => shown !== locale);
+      expect(siblings.length).toBe(SHOWN_LOCALES.includes(locale) ? 1 : 2);
+      const featured = await page
+        .locator("[data-fo-header] [data-fo-mega-featured] a[href]")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("href") ?? ""),
+        );
+      expect(featured.length).toBeGreaterThan(0);
+      // The trending row's five products and its link to the demo shop.
+      const trending = await page
+        .locator("[data-fo-trending] a[href]")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("href") ?? ""),
+        );
+      const expected = new Set<string>([
+        ...entries.map((item) => item.href),
+        ...featured,
+        `/${locale}/basket`,
+        `/${locale}`,
+        ...siblings.map((shown) => `/${shown}`),
+        ...trending,
+        ...sending,
+        ...company,
+        ...legal,
+      ]);
+      expect([...hrefs].sort()).toEqual([...expected].sort());
       for (const href of hrefs) {
         expect(await statusOf(request, href), href).toBe(200);
       }
@@ -349,8 +388,8 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
         for (const word of [
           "Sign in",
           "My orders",
-          // "Basket" has a page since TASK-349 and is a live header link above.
-          "For florists",
+          // "Basket" has a page since TASK-349 and is a live header link above; so has "For
+          // florists" since TASK-210.
           "Add-ons",
           "Imprint",
           // "Withdrawal and refunds" has a page since TASK-183 and is a live footer link above.

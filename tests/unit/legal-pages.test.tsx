@@ -201,10 +201,11 @@ describe("T-02 / AC-2: imprint, terms and privacy wait for the complete trader i
   it("a complete identity makes them exist wherever a file does, and changes nothing else", () => {
     for (const locale of LOCALES) {
       for (const pageId of GATED) {
+        // Every launch locale has a file for the three (the de/pl drafts are TASK-184's).
         expect(
           infoPageExists(pageId, locale, WITH_COMPANY),
           `${pageId} ${locale}`,
-        ).toBe((ENGLISH as readonly string[]).includes(locale));
+        ).toBe(true);
       }
       for (const pageId of INFO_PAGE_IDS.filter(
         (id) => !(GATED as readonly string[]).includes(id),
@@ -561,7 +562,27 @@ describe("T-17 / AC-17: a legal page also needs lawyerReviewed to be indexed", (
 });
 
 describe("T-21 / AC-21: the legal links in the footer", () => {
-  it("en and en-gb link cookies and withdrawal and refunds; no locale links imprint, terms or privacy", () => {
+  it("every launch locale links cookies and withdrawal and refunds at its own path; no locale links imprint, terms or privacy", () => {
+    const paths: Readonly<
+      Record<string, { cookies: string; cancellation: string }>
+    > = {
+      en: {
+        cookies: "/en/legal/cookies",
+        cancellation: "/en/legal/cancellation",
+      },
+      "en-gb": {
+        cookies: "/en-gb/legal/cookies",
+        cancellation: "/en-gb/legal/cancellation",
+      },
+      de: {
+        cookies: "/de/rechtliches/cookies",
+        cancellation: "/de/rechtliches/widerruf",
+      },
+      pl: {
+        cookies: "/pl/informacje-prawne/cookies",
+        cancellation: "/pl/informacje-prawne/odstapienie-od-umowy",
+      },
+    };
     for (const locale of LOCALES) {
       const view = footerView(locale, {
         unavailable: missingInfoPageLinkIds(locale),
@@ -571,12 +592,9 @@ describe("T-21 / AC-21: the legal links in the footer", () => {
           .flatMap((group) => group.links)
           .map((link) => [link.id, link.href]),
       );
-      const english = (ENGLISH as readonly string[]).includes(locale);
-      expect(hrefs.get("cookies"), locale).toBe(
-        english ? `/${locale}/legal/cookies` : undefined,
-      );
+      expect(hrefs.get("cookies"), locale).toBe(paths[locale]?.cookies);
       expect(hrefs.get("withdrawal-and-refunds"), locale).toBe(
-        english ? `/${locale}/legal/cancellation` : undefined,
+        paths[locale]?.cancellation,
       );
       for (const id of ["imprint", "terms", "privacy"]) {
         expect(hrefs.get(id), `${locale} ${id}`).toBeUndefined();
@@ -604,7 +622,16 @@ describe("T-21 / AC-21: the legal links in the footer", () => {
 describe("T-25 / AC-25: the notices name every processor the RoPA names", () => {
   const ropa = readFileSync(resolve(ROOT, "docs/compliance/ropa.md"), "utf8");
   /** The processor names this project uses, and the RoPA's numbered rows' Recipients cells. */
-  const KNOWN = ["Railway", "Cloudflare", "Vercel", "Sentry", "Neon", "Google"];
+  const KNOWN = [
+    "Railway",
+    "Cloudflare",
+    "Vercel",
+    "Sentry",
+    "Neon",
+    "Google",
+    // Spec 022a §8 (3) (TASK-373): RoPA row 27, inactive until `reviews.trustpilot`.
+    "Trustpilot",
+  ];
   const rows = new Map(
     ropa
       .split("\n")
@@ -827,6 +854,82 @@ describe("T-33 / AC-31: the charge model in the cancellation and terms documents
       CHARGE,
     );
   });
+});
+
+describe("Spec 021 §8, §12 (TASK-523): fraud prevention and the dispute sentence in the privacy notice", () => {
+  const ART_6 = { en: "GDPR", "en-gb": "UK GDPR" } as const;
+  const PHONE = REGISTERED.contact.phoneDisplay;
+  const HASH =
+    "The code is a keyed hash: it lets us recognise the same details again, but nobody can read the email address, the card or the address back from it.";
+  const RETENTION =
+    "We keep the codes of your email address and card, and the results, for 12 months. We keep the code of the delivery address for 90 days.";
+  const COUNTRY =
+    "The country of your card, your own country and the recipient's country never count against an order on their own.";
+  const ASK = `Call us or message us on WhatsApp at ${PHONE}. A person on our team then looks at the order and can remove your email address or card from the list that stopped it.`;
+  const DISPUTE =
+    "If the payment for your gift is disputed with the bank, we share your name, the delivery address and the delivery photo with our payment provider, Stripe, and through Stripe with the card company (for example Visa or Mastercard) and the bank that issued the card, to show that the gift was delivered.";
+
+  it.each(ENGLISH)(
+    "%s: the section states the hashes, their retention, the logic, both automated paths and how to ask for a person",
+    (locale) => {
+      const legal = view("privacy", locale, WITH_COMPANY);
+      const ids = legal.sections.map((section) => section.id);
+      expect(ids.indexOf("fraud-prevention")).toBe(
+        ids.indexOf("recipients") - 1,
+      );
+      const text = sectionText(legal, "fraud-prevention");
+      const gdpr = ART_6[locale];
+      for (const sentence of [
+        HASH,
+        RETENTION,
+        COUNTRY,
+        ASK,
+        `Legal basis: our legitimate interest in preventing fraud (${gdpr} Art. 6(1)(f)).`,
+        "In two cases our system decides alone, without a person, and it can cancel the order:",
+        "A warning from the bank, or an earlier dispute.",
+        "No decision in time.",
+        "When an order is cancelled, we refund the full amount to the way you paid.",
+        `because a card payment must be made by the cardholder (${gdpr} Art. 22(2)(a)).`,
+        `You can ask for a person to look at any of these decisions, give your point of view and contest the decision (${gdpr} Art. 22(3)).`,
+      ]) {
+        expect(text, sentence).toContain(sentence);
+      }
+      // Plain and neutral: no dash, no florist hand-off, nothing that calls the buyer a suspect.
+      expect(text).not.toMatch(/[–—]|florist|suspic|fraudster/iu);
+    },
+  );
+
+  it.each(ENGLISH)(
+    "%s: the recipients' section names the dispute evidence and the address hash",
+    (locale) => {
+      const text = sectionText(
+        view("privacy", locale, WITH_COMPANY),
+        "recipients",
+      );
+      expect(text).toContain(
+        `${DISPUTE} Legal basis: our legitimate interest in defending a legal claim (${ART_6[locale]} Art. 6(1)(f)).`,
+      );
+      expect(text).toContain(
+        "To check the payment for fraud, we also keep a coded form of your address for 90 days, from which the address cannot be read back.",
+      );
+    },
+  );
+
+  it.each(["de", "pl"] as const)(
+    "%s: the draft carries the section, citing Art. 22 (2)(a) and (3)",
+    (locale) => {
+      const text = sectionText(
+        view("privacy", locale, WITH_COMPANY),
+        "fraud-prevention",
+      );
+      const cites =
+        locale === "de"
+          ? ["Art. 22 Abs. 2 lit. a DSGVO", "Art. 22 Abs. 3 DSGVO"]
+          : ["art. 22 ust. 2 lit. a RODO", "art. 22 ust. 3 RODO"];
+      for (const cite of cites) expect(text, cite).toContain(cite);
+      expect(text).toContain(PHONE);
+    },
+  );
 });
 
 describe("AC-37 (content half): no person's name in any message or content file", () => {

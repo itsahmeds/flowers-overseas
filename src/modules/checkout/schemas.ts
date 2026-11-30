@@ -107,12 +107,14 @@ const CONTROL_CHARACTER_EXCEPT_LINE_BREAK = new RegExp(
  * joiner U+034F, the Hangul fillers U+115F, U+1160 and U+3164, the Mongolian vowel separator
  * U+180E, the word joiner and the invisible operators U+2060–U+2064, the
  * unassigned U+2065, the deprecated format controls U+206A–U+206F, the byte-order mark U+FEFF and
- * the Unicode tag characters U+E0000–U+E007F, which can carry text no reader sees. A value made
+ * the Unicode tag characters U+E0000–U+E007F, which can carry text no reader sees, plus the
+ * halfwidth Hangul filler U+FFA0, the blank Braille pattern U+2800 and the soft hyphen U+00AD
+ * (`/break 275` hole 18, carried to TASK-204 and closed there). A value made
  * only of them is blank, not refused (a card of only U+FEFF is no card). The tags inside the three
  * subdivision flags (England, Scotland, Wales) are kept.
  */
 const HIDDEN_FORMAT =
-  /[\u200B\u034F\u115F\u1160\u180E\u3164\u2060-\u206F\uFEFF\u{E0000}-\u{E007F}]/u;
+  /[\u00AD\u200B\u034F\u115F\u1160\u180E\u2800\u3164\u2060-\u206F\uFEFF\uFFA0\u{E0000}-\u{E007F}]/u;
 /**
  * The three emoji flags Unicode recommends that use tag characters: England (`gbeng`), Scotland
  * (`gbsct`) and Wales (`gbwls`). Any other tag run after U+1F3F4 is text no reader sees
@@ -456,72 +458,20 @@ function postcodeField(model: AddressFormModel, required: boolean) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Step 2: CardAndBuyerStepSchema                                              */
+/* Step 2: CardStepSchema, step 3: BuyerStepSchema                             */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Step 2, "Your card and your details" (spec 010 §2, §5.2, AC-10, AC-11, AC-12).
- *
- * The card message (at most 200 graphemes; blank means no card), "sign as" (at most 40), the
- * add-ons the buyer ticked (only those on offer for the destination, each once; none is ever
- * pre-selected because there is no field that could say so), the buyer's email, full name and
- * optional phone (any country, read in the plan of the country of residence when typed without
- * a country code) and the country of residence (any country with a numbering plan; never used in
- * a price, EU 2018/302).
+ * Step 2, "Your card", once per line (spec 010 §2, §5.2, AC-10, AC-11; §14 A-founder-2026-10-25a
+ * item 1): the card message (at most 200 graphemes; blank means no card), "sign as" (at most 40)
+ * and the add-ons the buyer ticked (only those on offer for the destination, each once; none is
+ * ever pre-selected because there is no field that could say so). No buyer field: a posted email
+ * or name is a parse error (`.strict()`).
  *
  * @param context.offeredAddonKeys the add-ons with an active price for the destination
- *   (`listAddons()`), which TASK-205 passes; an add-on outside it is refused.
- */
-/** The card half of step 2: the card, "sign as" and the line's add-ons. */
-function cardFields(context: {
-  readonly locale: LocaleCode;
-  readonly offeredAddonKeys: readonly string[];
-}) {
-  const offered = new Set(context.offeredAddonKeys);
-  return {
-    cardMessage: textField({
-      required: false,
-      max: CHECKOUT_LIMITS.cardMessage,
-      locale: context.locale,
-      multiline: true,
-    }),
-    signAs: textField({
-      required: false,
-      max: CHECKOUT_LIMITS.signAs,
-      locale: context.locale,
-    }),
-    addonKeys: z
-      .array(z.string())
-      .optional()
-      .transform((keys, ctx) => {
-        const list = keys ?? [];
-        if (
-          list.some((key) => !offered.has(key)) ||
-          new Set(list).size !== list.length
-        ) {
-          ctx.addIssue({
-            code: "custom",
-            message: CHECKOUT_ERROR_KEYS.addonUnavailable,
-          });
-          return z.NEVER;
-        }
-        return list;
-      }),
-  };
-}
-
-/**
- * Step 2 of a basket line that is not the last (§14 A-founder-2026-10-22 item 5): the card and
- * the line's add-ons only; the buyer's fields render on the last line's step 2.
+ *   (`listAddons()`); an add-on outside it is refused.
  */
 export function CardStepSchema(context: {
-  readonly locale: LocaleCode;
-  readonly offeredAddonKeys: readonly string[];
-}) {
-  return z.object(cardFields(context)).strict();
-}
-
-export function CardAndBuyerStepSchema(context: {
   readonly locale: LocaleCode;
   readonly offeredAddonKeys: readonly string[];
 }) {
@@ -556,6 +506,29 @@ export function CardAndBuyerStepSchema(context: {
           }
           return list;
         }),
+    })
+    .strict();
+}
+
+/** Step 3's parsed value: what `checkout_draft.buyer` stores. */
+export interface BuyerStep {
+  readonly email: string;
+  readonly buyerName: string;
+  /** E.164, or `null` when left blank. */
+  readonly buyerPhone: string | null;
+  readonly residenceCountry: string;
+}
+
+/**
+ * Step 3, "Your details", once per order (spec 010 §2, §5.2, AC-12; §14 A-founder-2026-10-25a
+ * item 1): the buyer's email, full name, optional phone (any country, read in the plan of the
+ * country of residence when typed without a country code) and the country of residence (any
+ * country with a numbering plan; never used in a price, EU 2018/302). The same fields and rules
+ * step 2 carried before the split; no card or add-on field (`.strict()`).
+ */
+export function BuyerStepSchema(context: { readonly locale: LocaleCode }) {
+  return z
+    .object({
       email: formString({
         maxCodeUnits: EMAIL_MAX_CODE_UNITS,
         message: CHECKOUT_ERROR_KEYS.emailInvalid,
@@ -576,9 +549,19 @@ export function CardAndBuyerStepSchema(context: {
         (value) => /^[A-Z]{2}$/u.test(value) && hasNumberingPlan(value),
         CHECKOUT_ERROR_KEYS.countryInvalid,
       ),
+      // Spec 034 §14 A-orchestrator-2026-10-25 item 1 (AC-7, AC-8): the basket-reminder box's form
+      // value; absent means not ticked. Read by `runBuyerStep` from the posted form, never stored
+      // in the buyer.
+      basketReminder: z.literal("on").optional(),
     })
     .strict()
-    .transform((values, ctx) => {
+    .transform((posted, ctx): BuyerStep => {
+      const values = {
+        email: posted.email,
+        buyerName: posted.buyerName,
+        buyerPhone: posted.buyerPhone,
+        residenceCountry: posted.residenceCountry,
+      };
       if (values.buyerPhone === "") {
         return { ...values, buyerPhone: null };
       }
@@ -596,11 +579,11 @@ export function CardAndBuyerStepSchema(context: {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Step 3: ReviewStepSchema                                                    */
+/* Step 4: ReviewStepSchema                                                    */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Step 3's post (spec 010 §5.2, AC-17): the total, currency and quote digest the buyer saw on the
+ * Step 4's post, "Check and pay" (spec 010 §5.2, AC-17): the total, currency and quote digest the buyer saw on the
  * review. The server compares all three with the draft's current quote before placing; no order
  * is written at an amount other than `confirmedTotalMinor`.
  */

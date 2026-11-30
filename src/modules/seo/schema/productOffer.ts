@@ -61,6 +61,12 @@ export interface ProductOfferInput {
    * absent where the page renders none.
    */
   readonly cutoffTime?: string | undefined;
+  /**
+   * The `src` of each photograph the page's gallery renders, in its order (spec 012b §2.7,
+   * `plan/02` §15: structured data equals the visible content); absolute or root-relative, made
+   * absolute here. Empty or absent where the gallery shows the placeholder: no `image` then.
+   */
+  readonly images?: readonly string[];
 }
 
 /** U+2014 anywhere, or a hyphen / U+2013 with a space on either side (AC-36). */
@@ -104,12 +110,14 @@ export function productOffer(
     );
   }
   const url = absoluteUrl(input.path, options);
+  const images = (input.images ?? []).map((src) => new URL(src, url).href);
 
   return {
     "@type": "Product",
     name,
     sku: required(input.sku, "Product.sku"),
     url,
+    ...(images.length === 0 ? {} : { image: images }),
     offers: {
       "@type": "Offer",
       price,

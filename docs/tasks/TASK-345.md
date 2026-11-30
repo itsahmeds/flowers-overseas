@@ -28,12 +28,27 @@ Planned 2026-10-22 by `/plan-tasks` (work order `wo-1022-common.md`). Merges aft
 One dated bullet per `/review`, newest last.
 
 - **From `/plan-tasks` (b) (2026-10-22):** launch slice (spec 018 §14 A-founder-2026-10-22 C.9): adds AC-29 and AC-30 as amended, AC-59, AC-60; export and erasure cover details, saved recipients, reminders and the consent history; erasure deletes a customer with no order; the inactive-account sweep (730 days, reminder consent off). Its migration follows TASK-352's `buyer_account`.
+- **From the implementer (2026-11-28), left open:**
+  - Guest links are limited to 3 per address **per hour** (the core's `claimSend` window is one hour), not the
+    3 per day of §5.2 "Rate limits". A per-day window needs a `window` option on `claimSend` (spec 012 core).
+  - The pseudonymised email is `redacted-{id}@redacted.invalid` (`redactedEmail`, shared with the 3-year sweep),
+    not §5.2's `redacted+{id}@invalid`; both are under `.invalid`, which the buyer allow predicate refuses (C.4).
+  - AC-72 (provider links, added emails) is TASK-417's; `signInMethods`/`addedEmails` are not in the export yet.
+  - Delivery photos are deleted only when R2's private bucket is configured (`optionalPrivateStore`); without it
+    the erasure completes and logs `photos_kept`. Production has the bucket (invoices use it).
+  - No browser, axe or visual run of the two new pages (TASK-346 owns axe and keyboard on the privacy pages).
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-11-28, the `privacy` outbox target (spec 018 §5.2) against spec 022a AC-5** (implementer, to the
+  orchestrator; `open`). §5.2 routes the arrows into Settled, `order.closed` among them, to a `privacy` target
+  (`privacy.resume {orderId}`); spec 022a AC-5 and `tests/unit/order-close.test.ts` hold that `order.closed` has no
+  outbox target in any mode. Built instead: `privacy.resume {}`, hourly from the minute tick, which re-runs every
+  `waiting_open_orders` erasure (`src/jobs/privacy.ts` `resumeWaitingErasures`). The effect AC-30 asks for holds
+  (T-30 walks the order to `closed` and the resume completes it); the delay is at most an hour, far inside the
+  month. If the founder wants the outbox row, spec 022a AC-5 needs an amendment first.
 
 ## Progress
 
@@ -41,11 +56,33 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28 17:00 migration `0049_privacy_requests` + down, RLS map, Drizzle mirror; pushed.
+- 2026-11-28 17:10 module `customers/privacy.ts`, jobs `jobs/privacy.ts` + `privacy-runtime.ts`, three sweep steps,
+  four jobs, T15/T17; draft PR 555.
+- 2026-11-28 17:13 integration suite (9 cases, PG16) green; copy (42 `en` keys) queued for review.
+- 2026-11-28 17:17 privacy page, guest page, export download route, header slots.
+- 2026-11-28 17:20 resume moved off the outbox (escalation above); policy and RLS suites completed.
+- 2026-11-28 17:25 i18n fixes (`keep` not `hold`, literal email keys), DSAR runbook, RoPA row 30, unit suite; rebased
+  on main (squashed to one commit to take TASK-522's `jobs-internal` change once).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 555](https://github.com/itsahmeds/flowers-overseas/pull/555), one squashed commit plus fixes. Migration
+`0049_privacy_requests` (+ down): `privacy_request` (no address, `email_hash` HMAC hex; `due_at` held by a check to
+one calendar month in UTC), customer read RLS, retention rows `privacy_export` (7 days) and `privacy_request`
+(3 years). `src/modules/customers/privacy.ts`: request recording, the 15-minute `sessions.created_at` check, the
+guest flow, the two signed links (`privacy` 24 h, `export` 7 days), `PrivacyExportV1`. `src/jobs/privacy.ts`:
+`eraseCustomer` (keeps order, payment, refund, invoice, consent_log, privacy_request; deletes saved recipients,
+reminders, the sign-in user and its sessions, drafts with the address, a customer nothing points at; pseudonymises
+the rest, photos and review text included; waits on open orders), `privacy.export`, `privacy.erase`,
+`privacy.resume` (hourly), `privacy.sla_check` (daily). Sweep steps `buyer_account_inactive`, `privacy_export`,
+`privacy_request`. Pages `/{locale}/account/privacy`, `/{locale}/account/privacy-request`, the export download
+route; Privacy in the side list. T15 and T17. DSAR runbook, RoPA row 30. Tests: integration 9
+(`privacy-requests.test.ts`, PG16) plus the extended `retention-sweep` (policy list completed), `rls-policies`
+(fixtures for the three customer-scoped tables) and `migrations-round-trip`; unit 8 (`privacy-requests.test.ts`)
+plus the job registry, runtime and tick lists. New `en` keys: 42, listed in `.claude/state/record-approval-345.py`
+(its `--check` passes). The clean-env `next build` ran in the build slot because the work order requires it
+before ready.

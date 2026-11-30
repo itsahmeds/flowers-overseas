@@ -46,6 +46,7 @@ const NAMESPACES = [
   "destinations",
   // The "Categories" button's reviewed label (spec 008 §14 A-founder-2026-10-18a).
   "nav",
+  "home",
 ] as const;
 
 function render(node: ReactElement, locale: string): string {
@@ -76,6 +77,8 @@ async function viewFor(
 }
 
 const roses = await viewFor("en", "poland", "roses");
+// Fifty products, so three pages at 24 (AC-10 as amended; TASK-390): the pager's subject.
+const mixed = await viewFor("en", "poland", "mixed-flowers");
 
 describe("the populated country category (§5.3 row 2)", () => {
   const html = render(<CountryCategoryPage view={roses} />, "en");
@@ -83,7 +86,9 @@ describe("the populated country category (§5.3 row 2)", () => {
 
   it("renders one `<h1>`, and it names the category and the destination", () => {
     expect(html.match(/<h1/gu)).toHaveLength(1);
-    expect(text).toContain("Roses we make for Poland");
+    expect(textOf(/<h1[^>]*>(.*?)<\/h1>/su.exec(html)?.[1] ?? "")).toBe(
+      "Roses to Poland",
+    );
   });
 
   // v2 (spec 004 §14 A21; `country-category-desktop.dc.html`): the grid comes straight after the
@@ -104,13 +109,12 @@ describe("the populated country category (§5.3 row 2)", () => {
     expect(html).not.toContain("data-fo-listing-chips");
   });
 
-  it("carries the counted lede and the demo sentence", () => {
+  it("carries the counted lede, and the state once in the quiet line, no demo sentence (spec 043 AC-7)", () => {
     expect(roses.resultCount).toBeGreaterThan(1);
     expect(text).toContain(`${String(roses.resultCount)} of ours`);
-    // N1 (spec 004 §14 A23 clause 12; TASK-193): the whole sentence, so a reworded notice is red.
-    expect(text).toContain(
-      "Ordering opens soon. Every price here is the price you will pay, with VAT and delivery included.",
-    );
+    expect(text.split("Ordering opens soon")).toHaveLength(2);
+    expect(text.split("Prices include delivery and VAT")).toHaveLength(2);
+    expect(text).not.toContain("Every price here is the price you will pay");
   });
 
   it("prices every card, through `formatMoney` and nowhere else", () => {
@@ -178,9 +182,13 @@ describe("the populated country category (§5.3 row 2)", () => {
   });
 
   it('folds the siblings into a native "Categories" disclosure on the toolbar row, every link in the HTML (A-founder-2026-10-15c; TASK-241)', () => {
-    // One `<details>`, before the sort form and the grid, its `<summary>` the button's words; every
-    // sibling that is not this page is a real link inside it, closed, with no script.
-    expect(html.match(/<details/gu) ?? []).toHaveLength(1);
+    // Two `<details>` on the toolbar row: "Categories" and "How we sort" (spec 043 item 2). The
+    // first, before the sort form and the grid, its `<summary>` the button's words; every sibling
+    // that is not this page is a real link inside it, closed, with no script.
+    expect(html.match(/<details/gu) ?? []).toHaveLength(2);
+    expect(
+      html.match(/<details[^>]*data-fo-ranking-disclosure/gu) ?? [],
+    ).toHaveLength(1);
     const start = html.indexOf("data-fo-listing-categories");
     const end = html.indexOf("</details>", start);
     expect(start).toBeGreaterThan(-1);
@@ -207,6 +215,37 @@ describe("the populated country category (§5.3 row 2)", () => {
     }
   });
 
+  it("groups the panel by kind: what it is, then the occasions, each under its reviewed heading (spec 043 §5.3 E)", async () => {
+    const { CATEGORIES } =
+      await import("../../src/config/catalogue/categories.data");
+    const kindOf = new Map(CATEGORIES.map((c) => [c.key, c.kind] as const));
+    const start = html.indexOf("data-fo-listing-categories");
+    const panel = html.slice(start, html.indexOf("</details>", start));
+    const headings = [...panel.matchAll(/<h3[^>]*>([^<]*)<\/h3>/gu)].map(
+      (match) => match[1],
+    );
+    expect(headings).toStrictEqual(["By what it is", "Shop by occasion"]);
+    // Every chip's kind, in DOM order: no occasion before a product or flower type.
+    const keys = roses.links.chips.map((chip) => chip.key);
+    const order = keys
+      .map((key) => ({
+        key,
+        at: panel.indexOf(
+          `>${roses.links.chips.find((c) => c.key === key)?.name ?? ""}<`,
+        ),
+      }))
+      .sort((a, b) => a.at - b.at)
+      .map((entry) => kindOf.get(entry.key));
+    const firstOccasion = order.indexOf("occasion");
+    expect(firstOccasion).toBeGreaterThan(0);
+    expect(
+      order.slice(firstOccasion).every((kind) => kind === "occasion"),
+    ).toBe(true);
+    expect(roses.occasionCategoryKeys?.length).toBe(
+      order.length - firstOccasion,
+    );
+  });
+
   it("is a breadcrumb of five crumbs, the leaf marked and not a link", () => {
     expect(roses.breadcrumb.map((crumb) => crumb.labelKey)).toEqual([
       "common.homeLink",
@@ -221,21 +260,31 @@ describe("the populated country category (§5.3 row 2)", () => {
   });
 
   it("renders the sort form above the grid and a real pager after it (spec 008 §14 A-founder-2026-10-14c; TASK-241)", () => {
-    // C3 (AC-33): one `<form method="get">`, before the grid, labelled "Change the order" (A10);
-    // the pager after the grid.
+    // C3 (AC-33): one `<form method="get">`, before the grid, its label "Sort by" (spec 043
+    // item 3: no "Change the order"); the pager after the grid.
     expect(html.match(/<form/giu) ?? []).toHaveLength(1);
     const grid = html.indexOf("data-fo-listing-grid=");
     const form = html.indexOf("<form");
     expect(grid).toBeGreaterThan(-1);
     expect(form).toBeGreaterThan(-1);
     expect(form).toBeLessThan(grid);
-    expect(html.indexOf("data-fo-pagination")).toBeGreaterThan(grid);
-    expect(text).toContain("Change the order");
+    // Fifteen roses are one page at 24: no pager (AC-10 as amended; TASK-390).
+    expect(roses.pageCount).toBe(1);
+    expect(html).not.toContain("data-fo-pagination");
+    expect(text).not.toContain("Change the order");
+    expect(html).toMatch(
+      /<label[^>]*for="listing-sort"[^>]*>Sort by<\/label>/u,
+    );
     // The pager links only `?page=N`; no sorted URL is ever a crawlable link (AC-15).
     expect(html).not.toMatch(/href="[^"]*[?&]sort=/iu);
-    expect(roses.pageCount).toBe(2);
-    expect(html).toContain("Pages of products");
-    expect(html).toContain(`href="${roses.path}?page=2"`);
+    const paged = render(<CountryCategoryPage view={mixed} />, "en");
+    expect(mixed.pageCount).toBe(3);
+    expect(paged.indexOf("data-fo-pagination")).toBeGreaterThan(
+      paged.indexOf("data-fo-listing-grid="),
+    );
+    expect(paged).toContain("Pages of products");
+    expect(paged).toContain(`href="${mixed.path}?page=2"`);
+    expect(paged).not.toMatch(/href="[^"]*[?&]sort=/iu);
   });
 
   it("omits the delivery-facts panel the artboard draws (§14 A9)", () => {
@@ -259,7 +308,7 @@ describe("the populated country category (§5.3 row 2)", () => {
  * **AC-24: one nomination, and it is the first card's photograph** (§5.4, **AC-24**, T-24).
  *
  * `/en/poland/flowers/roses` carries a photograph on its first card — since TASK-168 approved photo
- * batch 2, all twelve of its twelve cards do (three since TASK-080) — so the count it ships with is
+ * batch 2, all of its cards do (three since TASK-080; fifteen on one page since 24 per page, TASK-390) — so the count it ships with is
  * pinned as a stated number rather than recomputed from the page's own output, and the two
  * fabricated views below prove that the nomination follows the *first card's* photograph rather
  * than the page having one anywhere. The occasion twin is
@@ -282,17 +331,17 @@ describe("the one LCP nomination (§5.4, AC-24, T-24)", () => {
     };
   }
 
-  it("nominates exactly one on the page as it ships: twelve of twelve cards are photographs, and the first is one", () => {
+  it("nominates exactly one on the page as it ships: fifteen of fifteen cards are photographs, and the first is one", () => {
     // The pin. Stated numbers, read from the view model: if the corpus changes, this line goes
     // red and the new numbers are written here deliberately.
-    expect(roses.items).toHaveLength(12);
+    expect(roses.items).toHaveLength(15);
     expect(
       roses.items.filter((card) => card.photo.kind === "asset"),
-    ).toHaveLength(12);
+    ).toHaveLength(15);
     expect(roses.items[0]?.photo.kind).toBe("asset");
     const nominated = lcpNominations(shipped);
-    expect(nominated.images).toBe(12);
-    // One of the twelve, never two: the preload's `imagesrcset`/`imagesizes` are the first card's
+    expect(nominated.images).toBe(15);
+    // One of the fifteen, never two: the preload's `imagesrcset`/`imagesizes` are the first card's
     // own `<source>`, which is AC-24's "built from the same manifest lookup as its `srcset`".
     expect(nominated.eager).toBe(1);
     expect(nominated.high).toBe(1);
@@ -300,20 +349,20 @@ describe("the one LCP nomination (§5.4, AC-24, T-24)", () => {
     expect(nominated.preloaded).toEqual(
       expectedPreloads(firstCardPhotograph(shipped)),
     );
-    // And it is the **first card's** image, not merely one of the twelve.
+    // And it is the **first card's** image, not merely one of the fifteen.
     expect(nominatedImageCard(shipped)).toBe(0);
   });
 
   it("withdraws the nomination with the first card's photograph, and promotes nothing in its place", () => {
     // The data flip AC-20 promises, in the direction nobody tests: withdraw the first card's
     // image and the page must nominate **nothing** — not the next photograph down the grid,
-    // whose box is not the LCP element. Eleven photographs remain, all lazy.
+    // whose box is not the LCP element. Fourteen photographs remain, all lazy.
     const markup = render(
       <CountryCategoryPage view={withoutPhotographAt(0)} />,
       "en",
     );
     const nominated = lcpNominations(markup);
-    expect(nominated.images).toBe(11);
+    expect(nominated.images).toBe(14);
     expect(firstCardPhotograph(markup)).toBeUndefined();
     expect(nominated.preloaded).toEqual(expectedPreloads(undefined));
     expect(nominated.eager).toBe(0);

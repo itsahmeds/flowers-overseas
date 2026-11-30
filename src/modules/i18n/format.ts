@@ -48,7 +48,13 @@ import {
   currencyConfig,
 } from "../../config/currencies.ts";
 
+import {
+  type FormatMoneyOptions,
+  decimalString,
+  formatMinorMoney,
+} from "./money-format.ts";
 import { type LocaleCode, getLocaleRegistry } from "./registry.ts";
+import { formatDuration as formatDurationIn } from "./time-format.ts";
 
 /* -------------------------------------------------------------------------- */
 /* Boundary schemas                                                            */
@@ -207,45 +213,19 @@ function tagFor(locale: LocaleCode): string {
 /* The integer → decimal-string path                                           */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Shift `minorUnits` right by `exponent` digits, as text. This is the whole of the minor→major
- * conversion in the codebase (§5.3 "behavioural contracts"): string slicing on the decimal
- * digits of an integer, so the result is exact for every integer `bigint` can hold and for every
- * exponent, including 0 (HUF renders no fraction part at all).
- */
-function decimalString(
-  minorUnits: number | bigint,
-  exponent: number,
-): Intl.StringNumericLiteral {
-  const units = BigInt(minorUnits);
-  const negative = units < 0n;
-  const digits = (negative ? -units : units).toString();
-  const sign = negative ? "-" : "";
-  if (exponent === 0) {
-    return `${sign}${digits}` as Intl.StringNumericLiteral;
-  }
-  const padded = digits.padStart(exponent + 1, "0");
-  const split = padded.length - exponent;
-  const whole = padded.slice(0, split);
-  const fraction = padded.slice(split);
-  // The cast is the one place a built string meets `Intl`'s `${number}` template type; the
-  // string is a decimal literal by construction (sign, digits, `.`, digits).
-  return `${sign}${whole}.${fraction}` as Intl.StringNumericLiteral;
-}
-
 /* -------------------------------------------------------------------------- */
 /* Public formatters                                                           */
 /* -------------------------------------------------------------------------- */
 
-export interface FormatMoneyOptions {
-  /**
-   * Render the ISO code instead of the symbol (`45,00 EUR`), for the `title`/`aria-label` that
-   * `plan/03` §7 asks for "for clarity across currencies". `Intl` places the code per locale, so
-   * no caller concatenates one.
-   */
-  readonly withIsoCode?: boolean;
-  /** `always` for an explicit `+`, e.g. a refund line or an FX delta. Default: `auto`. */
-  readonly signDisplay?: "auto" | "always" | "exceptZero" | "never";
+export type { FormatMoneyOptions } from "./money-format.ts";
+
+/**
+ * `minutes` as a short duration in `locale`'s words, hours and minutes or minutes under an hour
+ * (spec 004 §14 A-founder-2026-10-24a item 10: the delivery countdown). The one implementation is
+ * `time-format.ts`'s, which the browser reaches through `client.ts` with the same tag.
+ */
+export function formatDuration(minutes: number, locale: LocaleCode): string {
+  return formatDurationIn(minutes, tagFor(locale));
 }
 
 /**
@@ -259,12 +239,13 @@ export function formatMoney(
 ): string {
   const { amountMinor, currency } = MoneySchema.parse(money);
   const { minorUnitExponent } = currencyConfig(currency);
-  return numberFormat(tagFor(locale), {
-    style: "currency",
+  return formatMinorMoney(
+    tagFor(locale),
     currency,
-    currencyDisplay: opts.withIsoCode === true ? "code" : "symbol",
-    signDisplay: opts.signDisplay ?? "auto",
-  }).format(decimalString(amountMinor, minorUnitExponent));
+    amountMinor,
+    minorUnitExponent,
+    opts,
+  );
 }
 
 /**
@@ -337,6 +318,87 @@ export function formatPercentFromBasisPoints(
 }
 
 /**
+ * Spec 030b §5.2 `format.ts` (TASK-440): the admin finance formatters. Each builds an exact
+ * decimal string by integer arithmetic (`decimalString`) and hands that string to
+ * `Intl.NumberFormat`, so no float is ever formed.
+ *
+ *  - `formatRatePpm(865000, "EUR", "GBP")` → `1 EUR = 0.865000 GBP`: a rate in parts per million
+ *    of the quote currency per one unit of the base, six decimals always (§7 "Formatting");
+ *  - `formatPercentBp(2536)` → `25.36%`: basis points of a percentage, two decimals always (a
+ *    margin; `formatPercentFromBasisPoints` is the buyer-facing VAT rate with up to two);
+ *  - `formatRatingBp(9000)` → `4.50`: a 0 to 10 000 bp rating on the five-point scale, two
+ *    decimals, half away from zero.
+ */
+export function formatRatePpm(
+  ratePpm: number | bigint,
+  base: string,
+  quote: string,
+  locale: LocaleCode,
+): string {
+  const ppm = BigInt(
+    z
+      .union([z.number().int().positive(), z.bigint().positive()])
+      .parse(ratePpm),
+  );
+  const rate = numberFormat(tagFor(locale), {
+    minimumFractionDigits: 6,
+    maximumFractionDigits: 6,
+    useGrouping: "always",
+  }).format(decimalString(ppm, 6));
+  const one = numberFormat(tagFor(locale), {}).format(1);
+  return `${one} ${base} = ${rate} ${quote}`;
+}
+
+export function formatPercentBp(
+  basisPoints: number | bigint,
+  locale: LocaleCode,
+): string {
+  const bp = BigInt(z.union([z.number().int(), z.bigint()]).parse(basisPoints));
+  return numberFormat(tagFor(locale), {
+    style: "percent",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(decimalString(bp, 4));
+}
+
+export function formatRatingBp(
+  basisPoints: number | bigint,
+  locale: LocaleCode,
+): string {
+  const bp = BigInt(
+    z
+      .union([z.number().int().min(0).max(10_000), z.bigint()])
+      .parse(basisPoints),
+  );
+  // bp × 5 ÷ 10 000 out of 5, in hundredths: bp ÷ 20, half away from zero (bp is never negative).
+  const hundredths = (bp * 2n + 20n) / 40n;
+  return numberFormat(tagFor(locale), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(decimalString(hundredths, 2));
+}
+
+/**
+ * Spec 030b §5.3 (TASK-440): an amount in minor units as a plain number in its currency's
+ * exponent, no symbol (`5302` EUR → `53.02`, `-19` → `-0.19`): the finance tables name the
+ * reporting currency in the column header and show the number only.
+ */
+export function formatMinorNumber(
+  amountMinor: number | bigint,
+  currency: CurrencyCode,
+  locale: LocaleCode,
+): string {
+  const units = BigInt(
+    z.union([z.number().int(), z.bigint()]).parse(amountMinor),
+  );
+  const { minorUnitExponent } = currencyConfig(currency);
+  return numberFormat(tagFor(locale), {
+    minimumFractionDigits: minorUnitExponent,
+    maximumFractionDigits: minorUnitExponent,
+  }).format(decimalString(units, minorUnitExponent));
+}
+
+/**
  * `short` is the numeric form (`14/02/2027` / `14.02.2027`) for tables and metadata;
  * `deliveryDate` is `plan/03` §7's unambiguous weekday + month-name form (`Sat 13 Feb`,
  * `Sa., 13. Feb.`, `sob., 13 lut`) and is the one a buyer picks and a florist reads.
@@ -362,6 +424,15 @@ export function formatPercentFromBasisPoints(
  * `dayMonthYearTime` is the placed instant in the page head ("5 Oct 2026, 11:05"),
  * `dayMonthTimeSeconds` a timeline event ("5 Oct, 11:05:02", where events a second apart must
  * read apart), and `time` an assignment's offer and answer ("11:05").
+ *
+ * Two more, added by TASK-338 for spec 018's tracking page (artboard
+ * `track-order-desktop.dc.html`), each in the **destination's** zone: `stepTime` dates a timeline
+ * step with the short zone name ("Tue 6 Oct, 19:22 CEST", spec 018 §7 "Formatting"), and
+ * `weekdayDayMonth` is the delivery line and the calendar tile ("Thursday 8 October"; no year,
+ * because a tracking link lives 90 days after the delivery date).
+ *
+ * `monthName` is the month alone, standalone ("March", "März", "marzec"), added by TASK-353 for
+ * spec 018 C.7.4's reminder form (`account-reminders-*`: the month select). Read in UTC.
  */
 export type DateStyle =
   | "short"
@@ -369,14 +440,21 @@ export type DateStyle =
   | "calendarDate"
   | "dayMonth"
   | "dayMonthTime"
+  | "dayMonthYear"
   | "dayMonthYearTime"
   | "dayMonthTimeSeconds"
-  | "time";
+  | "time"
+  | "stepTime"
+  | "weekdayDayMonth"
+  | "monthName"
+  // Spec 022a §7 (TASK-372, TASK-373): a review's "Delivered {month year}", month long.
+  | "monthYear";
 
 const DATE_STYLE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   short: { day: "2-digit", month: "2-digit", year: "numeric" },
   deliveryDate: { weekday: "short", day: "numeric", month: "short" },
   dayMonth: { day: "numeric", month: "long" },
+  monthName: { month: "long" },
   dayMonthTime: {
     day: "numeric",
     month: "short",
@@ -390,6 +468,8 @@ const DATE_STYLE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
     month: "long",
     year: "numeric",
   },
+  // Spec 012 (TASK-221): a calendar day with its year, "2 Oct 2026" (signed terms, days off).
+  dayMonthYear: { day: "numeric", month: "short", year: "numeric" },
   dayMonthYearTime: {
     day: "numeric",
     month: "short",
@@ -407,6 +487,17 @@ const DATE_STYLE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
     hourCycle: "h23",
   },
   time: { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
+  stepTime: {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "short",
+  },
+  weekdayDayMonth: { weekday: "long", day: "numeric", month: "long" },
+  monthYear: { month: "long", year: "numeric" },
 };
 
 /**
@@ -428,6 +519,81 @@ export function formatDate(
   }).format(instant);
 }
 
+/** `YYYY-MM-DDTHH:mm`, the value of an `<input type="datetime-local">`. */
+const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/u;
+
+/** The numeric wall-clock parts of `instant` in `timeZone`, through the one `Intl` door. */
+function wallClockParts(instant: Date, timeZone: string): number[] {
+  const parts = dateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(instant);
+  const value = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find((part) => part.type === type)?.value ?? "0");
+  return [
+    value("year"),
+    value("month"),
+    value("day"),
+    value("hour"),
+    value("minute"),
+  ];
+}
+
+/**
+ * The instant a wall-clock time names in `timeZone` (spec 047 §13 Q13, TASK-446: codes are entered
+ * in Europe/London and stored in UTC). `local` is `YYYY-MM-DDTHH:mm`; null when it is not one. A
+ * time the clocks skip (the spring-forward hour) moves forward by the gap; a time they repeat
+ * (the autumn hour) is the first of the two.
+ */
+export function wallClockToInstant(
+  local: string,
+  timeZone: string,
+): Date | null {
+  const match = WALL_CLOCK.exec(local);
+  if (match === null) return null;
+  const zone = TimeZoneSchema.parse(timeZone);
+  const [year, month, day, hour, minute] = match.slice(1).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const asUtc = Date.UTC(year, month - 1, day, hour, minute);
+  if (Number.isNaN(asUtc)) return null;
+  const offsetAt = (instant: number): number => {
+    const [y, mo, d, h, mi] = wallClockParts(new Date(instant), zone) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    return Date.UTC(y, mo - 1, d, h, mi) - instant;
+  };
+  const halfDay = 43_200_000;
+  const before = asUtc - offsetAt(asUtc - halfDay);
+  const after = asUtc - offsetAt(asUtc + halfDay);
+  const valid = [before, after].filter((c) => offsetAt(c) === asUtc - c);
+  // Both valid: the repeated autumn hour, take the first. None: the skipped spring hour, which
+  // moves forward by the gap.
+  return new Date(valid.length > 0 ? Math.min(...valid) : before);
+}
+
+/** `instant` as `YYYY-MM-DDTHH:mm` in `timeZone`, for an `<input type="datetime-local">`. */
+export function instantToWallClock(instant: Date, timeZone: string): string {
+  const [year, month, day, hour, minute] = wallClockParts(
+    InstantSchema.parse(instant),
+    TimeZoneSchema.parse(timeZone),
+  ).map((n) => String(n).padStart(2, "0"));
+  return `${year ?? ""}-${month ?? ""}-${day ?? ""}T${hour ?? ""}:${minute ?? ""}`;
+}
+
 /** The four parts of one `calendarDate` value, each the locale's own spelling of it. */
 export interface DateParts {
   readonly day: string;
@@ -437,21 +603,67 @@ export interface DateParts {
 }
 
 /**
+ * A country's name in the locale's language, through `Intl.DisplayNames` (spec 010 §2 step 2:
+ * the buyer's country of residence, every country selectable). An unknown code reads as itself.
+ */
+export function formatRegionName(
+  countryIso: string,
+  locale: LocaleCode,
+): string {
+  const code = z
+    .string()
+    .regex(/^[A-Z]{2}$/u)
+    .parse(countryIso);
+  return (
+    new Intl.DisplayNames([tagFor(locale)], {
+      type: "region",
+      fallback: "code",
+    }).of(code) ?? code
+  );
+}
+
+/**
+ * A currency's name in the locale's language, through `Intl.DisplayNames` (spec 047 §7: the
+ * `wrongCurrency` refusal names the currency, "Euro", "złoty"; TASK-447). An unknown code reads as
+ * itself.
+ */
+export function formatCurrencyName(
+  currencyCode: string,
+  locale: LocaleCode,
+): string {
+  const code = z
+    .string()
+    .regex(/^[A-Z]{3}$/u)
+    .parse(currencyCode);
+  return (
+    new Intl.DisplayNames([tagFor(locale)], {
+      type: "currency",
+      fallback: "code",
+    }).of(code) ?? code
+  );
+}
+
+/**
  * The day, month, weekday and year of **one** `calendarDate` value, as `Intl` spells each part in
  * that value (spec 004 §14 A23 clause 5; TASK-187). The country occasion page's date card sets them
  * apart ("26" · "May" · "Wednesday" · "2027"); they come from `formatToParts` of the same
  * formatter and options `formatDate(…, "calendarDate", zone)` uses, so the parts can never name a
  * different day from the sentence beside them, and no component touches `Intl`.
+ *
+ * `style` picks the preset the parts come from: `calendarDate` (the default, long weekday) or
+ * `deliveryDate` (short weekday and month), which the checkout's day tiles set apart ("Thu" ·
+ * "8"; spec 010 §5.3, TASK-204).
  */
 export function formatDateParts(
   date: Date,
   locale: LocaleCode,
   timeZone: string,
+  style: "calendarDate" | "deliveryDate" = "calendarDate",
 ): DateParts {
   const instant = InstantSchema.parse(date);
   const zone = TimeZoneSchema.parse(timeZone);
   const parts = dateTimeFormat(tagFor(locale), {
-    ...DATE_STYLE_OPTIONS.calendarDate,
+    ...DATE_STYLE_OPTIONS[style],
     timeZone: zone,
   }).formatToParts(instant);
   const part = (type: Intl.DateTimeFormatPartTypes): string =>
@@ -632,8 +844,12 @@ export function formatRelativeTime(
   );
 }
 
-/** `conjunction` = "a, b and c"; `disjunction` = "a, b or c" (`plan/03` §7 "Lists"). */
-export type ListType = "conjunction" | "disjunction";
+/**
+ * `conjunction` = "a, b and c"; `disjunction` = "a, b or c" (`plan/03` §7 "Lists"); `unit` = "a, b"
+ * with no final word, for a list a message continues (the home's "France, Germany and 4 more",
+ * spec 004 §14 A-founder-2026-10-24a item 4.6).
+ */
+export type ListType = "conjunction" | "disjunction" | "unit";
 
 export function formatList(
   items: readonly string[],
@@ -664,6 +880,49 @@ export function formatRange(
     ...DATE_STYLE_OPTIONS[style],
     timeZone: zone,
   }).formatRange(from, until);
+}
+
+/** The two ends of a date range, each as `Intl` writes it, for a template that joins them in words. */
+export interface RangeEnds {
+  readonly start: string;
+  readonly end: string;
+}
+
+/**
+ * A date range split into its two ends (TASK-437), so a message key can join them in words
+ * ("19 to 25 Oct 2026") instead of the dash `formatRange` prints (founder 2026-10-05: no dash
+ * anywhere). The start is what `Intl.DateTimeFormat#formatRangeToParts` gives the start, with the
+ * fields both ends share left to the end ("19", "26 Oct", "28 Dec 2026"; a field shared *before*
+ * the start, as in `en-US`'s "Oct 19", stays with it); the end is the end date in full. A range
+ * that collapses to one formatted value returns that value twice; the caller decides to print one.
+ */
+export function formatRangeEnds(
+  start: Date,
+  end: Date,
+  locale: LocaleCode,
+  style: DateStyle,
+  timeZone: string,
+): RangeEnds {
+  const from = InstantSchema.parse(start);
+  const until = InstantSchema.parse(end);
+  const zone = TimeZoneSchema.parse(timeZone);
+  const format = dateTimeFormat(tagFor(locale), {
+    ...DATE_STYLE_OPTIONS[style],
+    timeZone: zone,
+  });
+  const whole = format.format(until);
+  const parts = format.formatRangeToParts(from, until);
+  let lastStart = -1;
+  parts.forEach((part, index) => {
+    if (part.source === "startRange") lastStart = index;
+  });
+  if (lastStart === -1) return { start: whole, end: whole };
+  const startText = parts
+    .slice(0, lastStart + 1)
+    .map((part) => part.value)
+    .join("")
+    .trim();
+  return { start: startText, end: whole };
 }
 
 /**

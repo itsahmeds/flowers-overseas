@@ -50,7 +50,12 @@
  */
 
 /** Every island id the set declares. */
-export type DeferredIslandId = "motions" | "language-popup" | "home-sentence";
+export type DeferredIslandId =
+  | "motions"
+  | "language-popup"
+  | "home-sentence"
+  | "listing-sort"
+  | "search-suggest";
 
 /** When an island may load (`./paintSignal.ts`). */
 export type DeferredTrigger = "paint" | "interaction";
@@ -104,7 +109,7 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     status: "deferred",
     trigger: "paint",
     control: null,
-    what: "the motions (spec 004 §14 A23 clause 11, AC-44) and, inside the same module, the header and phone Menu enhancement: Esc closes the Menu (§14 A24 clause 3, AC-47), and the header basket count (spec 010 §14 A-founder-2026-10-22 D10, AC-71)",
+    what: "the motions (spec 004 §14 A23 clause 11, AC-44) and, inside the same module, the header and phone Menu enhancement: Esc closes the Menu (§14 A24 clause 3, AC-47), the header basket count (spec 010 §14 A-founder-2026-10-22 D10, AC-71), the country chooser's history replace (§14 A-founder-2026-10-24a item 3, AC-79), the remembered country's price and link fill and URL rule (item 3, AC-80, AC-81; TASK-391), the header panels' hover intent, Esc and click-outside with the selector's remembered label (item 5, AC-93, AC-101; TASK-384), and the delivery countdown (item 10, AC-110; TASK-393)",
     task: "TASK-194",
     module: "src/modules/ui/motion/MotionIsland.tsx",
     chunk: "src/modules/ui/motion/MotionIsland.tsx",
@@ -140,6 +145,34 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     mountedBy: "src/modules/ui/home/SentencePicker.tsx",
     mounts: "SentenceLoader",
     marker: "fo:deferred:home-sentence",
+  },
+  {
+    id: "listing-sort",
+    status: "deferred",
+    trigger: "paint",
+    control: null,
+    what: "the country listings' sort select, applied on change with the client router (spec 043 §14 A-founder-2026-10-22 item 3, revised 2026-10-24): off the first screen's paint path, and present before a visitor reaches the select",
+    task: "TASK-289",
+    module: "src/modules/ui/shop/SortIsland.tsx",
+    chunk: "src/modules/ui/shop/SortIsland.tsx",
+    loader: "src/modules/ui/shop/SortLoader.tsx",
+    mountedBy: "src/modules/ui/shop/ListingToolbar.tsx",
+    mounts: "SortLoader",
+    marker: "fo:deferred:listing-sort",
+  },
+  {
+    id: "search-suggest",
+    status: "deferred",
+    trigger: "paint",
+    control: null,
+    what: "the header field's suggestions (spec 045 §14 A-founder-2026-11-08a item 3, AC-44): the APG combobox over the server's GET form, loaded after the LCP paint (on idle, first focus or first input), at most 4,096 B Brotli",
+    task: "TASK-520",
+    module: "src/modules/ui/search/SearchSuggest.tsx",
+    chunk: "src/modules/ui/search/SearchSuggest.tsx",
+    loader: "src/modules/ui/search/SearchSuggestLoader.tsx",
+    mountedBy: "src/modules/ui/layout/HeaderSearch.tsx",
+    mounts: "SearchSuggestLoader",
+    marker: "fo:deferred:search-suggest",
   },
 ];
 
@@ -178,12 +211,43 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "a checkout island: mounted on no public page yet (spec 010; only /dev); clause 4 applies when a checkout page mounts it",
   "src/modules/ui/checkout/PlaceOrderButton.tsx":
     "a checkout island: mounted on no public page yet (spec 010; only /dev); clause 4 applies when a checkout page mounts it",
+  "src/app/[locale]/(track)/track/[token]/ShareTile.tsx":
+    "the tracking page's share and copy tile (spec 018 §5.3, its one island): mounted on /{locale}/track/{token} only, a no-store page that is never indexed and is outside the audited set, and it acts only on the buyer's own press",
   "src/modules/ui/basket/BasketRefresh.tsx":
     "the basket page's focus and count refresh after a Remove (spec 010 AC-79): mounted on /{locale}/basket only, a no-store page that is never indexed and is outside the audited set, and it acts only after the buyer's own Remove",
   "src/modules/ui/admin/AdminConfirmSwitch.tsx":
     "the flags page's typed-key confirm switch (TASK-220): admin only, not a public page, no LCP budget",
   "src/modules/ui/admin/OrderQueuePoll.tsx":
     "the order queue's arrival poll (TASK-222): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/AdminActionDialog.tsx":
+    "the order page's action dialogs (TASK-358): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/AdminCancelForm.tsx":
+    "the order page's cancel form (TASK-358): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/AdminPendingSubmit.tsx":
+    "the order page's pending submit button (TASK-358): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/AdminActionsSheet.tsx":
+    "the order page's phone Actions bar and sheet (TASK-361): admin only, not a public page, no LCP budget",
+  "src/app/admin/(signed-in)/orders/[id]/refund-form.tsx":
+    "the order page's refund dialog form (TASK-361): admin only, not a public page, no LCP budget",
+  // Listed by TASK-522: client modules merged without a row here.
+  "src/app/admin/(signed-in)/discounts/discount-form.tsx":
+    "the discount form's live cost preview (TASK-445): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/AdminSelectionSummary.tsx":
+    "the payout pages' selection total (TASK-367): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/RiskDecisionForm.tsx":
+    "the risk review queue's decision form (TASK-494): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/MediaUploadForm.tsx":
+    "the photo upload's progress island (TASK-299): admin only, not a public page, no LCP budget",
+  "src/app/[locale]/(account)/account/details/DetailsForm.tsx":
+    "the account details form (TASK-352): an unindexed, no-store account page, on no audited URL",
+  "src/modules/partners/ui/apply/ApplyForm.tsx":
+    "the florist application form (TASK-213): an unindexed page, on no audited URL",
+  "src/modules/partners/ui/inbox/InboxRefresh.tsx":
+    "the florist inbox's refresh (TASK-214): under FLORIST_BASE_PATH, not a public page, no LCP budget",
+  "src/modules/ui/checkout/payment/PaymentPanel.tsx":
+    "the pay step's card panel (TASK-262): an unindexed, no-store checkout step, on no audited URL",
+  "src/modules/ui/checkout/payment/PaymentErrorNotice.tsx":
+    "the pay step's decline notice (TASK-262): an unindexed, no-store checkout step, on no audited URL",
   "src/modules/ui/product/CardMessageField.tsx":
     "the product page's card field: on no audited URL, and its buy section belongs to PR 239 (TASK-228); clause 4's new row is the orchestrator's",
 };

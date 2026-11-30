@@ -25,6 +25,7 @@ import {
   InfoPageRegistrySchema,
   INFO_PAGES,
   TRUST_PAGE_IDS,
+  infoPage,
 } from "../../src/config/info-pages.ts";
 import {
   LAUNCH_LOCALE_DATA,
@@ -188,15 +189,16 @@ describe("the generated index (spec 041 §2; pages:index)", () => {
 });
 
 describe("T-02 / AC-2: infoPageExists is the one existence predicate", () => {
-  it("the five trust pages exist in en and en-gb, and in no other locale yet", () => {
+  it("the five trust pages exist in the four launch locales (the de/pl drafts are TASK-184's), and nowhere else", () => {
     for (const pageId of TRUST_PAGE_IDS) {
-      for (const locale of ENGLISH) {
+      for (const locale of [...ENGLISH, "de", "pl"]) {
         expect(infoPageExists(pageId, locale), `${pageId} ${locale}`).toBe(
           true,
         );
       }
-      expect(infoPageExists(pageId, "de")).toBe(false);
-      expect(infoPageExists(pageId, "pl")).toBe(false);
+      // A code that is no routable locale has no page, whatever files exist.
+      expect(infoPageExists(pageId, "fr")).toBe(false);
+      expect(infoPageExists(pageId, "en-us")).toBe(false);
     }
   });
 
@@ -208,9 +210,13 @@ describe("T-02 / AC-2: infoPageExists is the one existence predicate", () => {
       }),
     );
     expect(infoPageExists("about", "en", { provider })).toBe(false);
-    expect(
-      listInfoPages({ provider }).some((page) => page.pageId === "about"),
-    ).toBe(false);
+    const about = listInfoPages({ provider })
+      .filter((page) => page.pageId === "about")
+      .map((page) => page.locale);
+    // Only the two deleted locales lose the page; the de/pl drafts keep their own files.
+    expect(about).not.toContain("en");
+    expect(about).not.toContain("en-gb");
+    expect(about).toEqual(expect.arrayContaining(["de", "pl"]));
     const links = infoPageView("how-it-works", "en", { provider })?.links ?? [];
     expect(links.map((link) => link.to)).not.toContain("about");
     // The control: with the file, the link is there.
@@ -404,13 +410,25 @@ describe("T-07 / AC-7: the copy share and the 400-character cap", () => {
         key !== "footer.link.deliveryAndPayment"
       )
         continue;
+      // The one exception is a key recorded by a record-approval run, never by an agent's edit:
+      // `infoPages.status.untranslated`, recorded with record-approval-210b.py (PR 344), and the
+      // keys the orchestrator records under the delegation with a record-approval script
+      // (record-approval-436.py, PR 481; record-approval-437.py, TASK-437).
+      if (
+        (key === "infoPages.status.untranslated" &&
+          /record-approval-210b\.py/u.test(record.reviewedBy ?? "")) ||
+        /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-\d+[a-z]?\.py /u.test(
+          record.reviewedBy ?? "",
+        )
+      )
+        continue;
       expect(record.reviewed, key).toBe(false);
     }
   });
 });
 
 describe("T-11 / AC-11: the company block and company.ts's refinements", () => {
-  it("about renders notRegistered, no name and no address field while unregistered", () => {
+  it("about renders detailsToFollow, no name and no address field while unregistered", () => {
     const view = infoPageView("about", "en", { registered: false });
     expect(view?.company).toEqual({ registered: false });
     // "Who runs it" names the company once it is registered and is not drawn before (spec 041
@@ -623,7 +641,11 @@ describe("T-16 / AC-16: the fresh-flower promise, never a number of days", () =>
 
 describe("T-17 / AC-17: the ten page types are byRule", () => {
   it("registers every page id as byRule", () => {
-    for (const pageId of INFO_PAGE_IDS)
+    // Spec 041's ten; spec 011's florists family states its own answers (TASK-210): its
+    // application and sent pages are `never`, pinned in `tests/unit/florists-seo.test.ts`.
+    for (const pageId of INFO_PAGE_IDS.filter(
+      (id) => infoPage(id).family !== "florists",
+    ))
       expect(PAGE_TYPE_POLICY[pageId]).toBe("byRule");
   });
 
@@ -686,7 +708,36 @@ describe("T-21 / AC-21: the infoPage link kind and the footer", () => {
   });
 
   it("the footer draws each trust page where it exists, and no imprint, terms or privacy", () => {
-    for (const locale of ["en", "en-gb", "de", "pl"]) {
+    // Spec 041 §2's table: one URL per page and locale. The de/pl drafts exist (TASK-184), so the
+    // footer links them in their own locale, at their own localised path.
+    const expected: Readonly<Record<string, Readonly<Record<string, string>>>> =
+      {
+        en: {
+          "help-and-contact": "/en/help",
+          guarantee: "/en/guarantee",
+          "how-it-works": "/en/how-it-works",
+          "delivery-times": "/en/delivery",
+        },
+        "en-gb": {
+          "help-and-contact": "/en-gb/help",
+          guarantee: "/en-gb/guarantee",
+          "how-it-works": "/en-gb/how-it-works",
+          "delivery-times": "/en-gb/delivery",
+        },
+        de: {
+          "help-and-contact": "/de/hilfe",
+          guarantee: "/de/garantie",
+          "how-it-works": "/de/so-funktioniert-es",
+          "delivery-times": "/de/lieferung-und-zahlung",
+        },
+        pl: {
+          "help-and-contact": "/pl/pomoc",
+          guarantee: "/pl/gwarancja",
+          "how-it-works": "/pl/jak-to-dziala",
+          "delivery-times": "/pl/dostawa-i-platnosc",
+        },
+      };
+    for (const [locale, links] of Object.entries(expected)) {
       const view = footerView(locale, {
         unavailable: missingInfoPageLinkIds(locale),
       });
@@ -695,28 +746,35 @@ describe("T-21 / AC-21: the infoPage link kind and the footer", () => {
           .flatMap((group) => group.links)
           .map((link) => [link.id, link.href]),
       );
-      const english = locale === "en" || locale === "en-gb";
-      expect(hrefs.get("help-and-contact"), locale).toBe(
-        english ? `/${locale}/help` : undefined,
-      );
-      expect(hrefs.get("guarantee"), locale).toBe(
-        english ? `/${locale}/guarantee` : undefined,
-      );
-      expect(hrefs.get("how-it-works"), locale).toBe(
-        english ? `/${locale}/how-it-works` : undefined,
-      );
-      expect(hrefs.get("delivery-times"), locale).toBe(
-        english ? `/${locale}/delivery` : undefined,
-      );
+      for (const [id, href] of Object.entries(links)) {
+        expect(hrefs.get(id), `${locale} ${id}`).toBe(href);
+      }
       for (const id of ["imprint", "terms", "privacy"])
         expect(hrefs.get(id), `${locale} ${id}`).toBeUndefined();
     }
+  });
+
+  it("a locale with no draft of a page draws no footer link to it (the de help file removed)", () => {
+    // Mutation guard for the case above: the link follows the file, not the locale.
+    const provider = fixtureInfoContentProvider(
+      overlay({ "pages/de/help.md": undefined }),
+    );
+    expect(missingInfoPageLinkIds("de", { provider })).toContain(
+      "help-and-contact",
+    );
+    expect(missingInfoPageLinkIds("pl", { provider })).not.toContain(
+      "help-and-contact",
+    );
   });
 });
 
 describe("T-32 / AC-30: no relay language in the content or in infoPages.*", () => {
   it("relayMatches finds nothing in any content file or infoPages value", () => {
-    for (const page of listInfoPages()) {
+    // Spec 011's florists pages address florists, on routes `RELAY_EXEMPT` lists as non-buyer
+    // (TASK-210): a florist accepts and declines orders by design. Every buyer page is read.
+    for (const page of listInfoPages().filter(
+      (candidate) => infoPage(candidate.pageId).family !== "florists",
+    )) {
       expect(
         relayMatches(proseOf(page.pageId, page.locale), page.locale),
         `${page.pageId} ${page.locale}`,

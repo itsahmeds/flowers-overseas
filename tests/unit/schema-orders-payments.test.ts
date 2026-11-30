@@ -24,9 +24,11 @@ import {
   refundStatuses,
 } from "../../db/schema/payments.ts";
 import {
+  A6_STATES,
   STATES,
   STATUS_PRESERVING_EVENTS,
-  TRANSITIONS,
+  A6_TRANSITIONS,
+  A8_TRANSITIONS,
   TRANSITION_EVENTS,
   derivedTerminal,
 } from "../fixtures/order-machine.ts";
@@ -60,7 +62,15 @@ const a8 = readMigration(
     /^\d{4}_post_purchase\.sql$/.test(name),
   ) ?? "NNNN_post_purchase.sql",
 );
-const later = `${readMigration("0013_order_engine_columns.sql")}\n${a7}\n${purchase}\n${a8}`;
+/**
+ * `0026` (spec 013 §14 A-founder-2026-10-22 item 2, TASK-350) moves the payment to the purchase:
+ * `payment.purchase_id` and its keys, `payment.order_id` dropped, `refund.order_id` and
+ * `refund.purchase_id` with their keys, `"order" UNIQUE (id, purchase_id)`. `0029` (spec 022a
+ * §5.1, TASK-368) adds `review`'s moderation, display and routing columns. `0037` (spec 047
+ * §5.1, TASK-445) adds `order_line.discount_minor` and its check. `0039` (spec 030b §5.1,
+ * TASK-439) adds `payment_captured_at_idx`.
+ */
+const later = `${readMigration("0013_order_engine_columns.sql")}\n${a7}\n${purchase}\n${a8}\n${readMigration("0026_payment_purchase.sql")}\n${readMigration("0029_reviews_close.sql")}\n${readMigration("0030_routing_notifications.sql")}\n${readMigration("0037_discount_codes.sql")}\n${readMigration("0039_finance_crm_030b.sql")}`;
 
 const TABLES = [
   "order_status",
@@ -199,7 +209,9 @@ describe("AC-14 / T-14 (unit) — the seed is A6, both ways", () => {
     expect(statusRows).toHaveLength(26);
     expect(new Set(statusRows)).toEqual(
       new Set(
-        STATES.map((s) => [s.key, s.isTerminal, s.buyerProjection].join("|")),
+        A6_STATES.map((s) =>
+          [s.key, s.isTerminal, s.buyerProjection].join("|"),
+        ),
       ),
     );
   });
@@ -208,7 +220,7 @@ describe("AC-14 / T-14 (unit) — the seed is A6, both ways", () => {
     expect(transitionRows).toHaveLength(75);
     expect(new Set(transitionRows)).toEqual(
       new Set(
-        TRANSITIONS.map((t) =>
+        [...A6_TRANSITIONS, ...A8_TRANSITIONS].map((t) =>
           [t.from, t.event, t.to, t.allowedActors.join(",")].join("|"),
         ),
       ),
@@ -216,7 +228,10 @@ describe("AC-14 / T-14 (unit) — the seed is A6, both ways", () => {
   });
 
   it("is_terminal is true exactly for the states with no row to a different state (A6.1)", () => {
-    const derived = derivedTerminal(STATES, TRANSITIONS);
+    const derived = derivedTerminal(STATES, [
+      ...A6_TRANSITIONS,
+      ...A8_TRANSITIONS,
+    ]);
     for (const state of STATES) {
       expect(state.isTerminal, state.key).toBe(derived.get(state.key));
     }
