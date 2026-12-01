@@ -41,6 +41,11 @@ export const ORDER_ERROR_CODES = [
   "DEMO_ROUTE_NO_PARTNER",
   /** `demoRoute`'s named partner is unknown or is not a `demo` florist (§2). */
   "DEMO_ROUTE_PARTNER_INVALID",
+  /**
+   * Spec 024 §5.2 `assertDateHasCapacity` (AC-20): the delivery date has no slot left for the
+   * destination, or no florist works it. Raised before the order is written or any payment exists.
+   */
+  "DATE_FULLY_BOOKED",
 ] as const;
 
 export type OrderErrorCode = (typeof ORDER_ERROR_CODES)[number];
@@ -50,6 +55,8 @@ export interface OrderErrorDetail {
   readonly orderId?: string;
   readonly event?: string;
   readonly actorClass?: string;
+  /** The delivery date a capacity refusal is about (a calendar day, no personal data). */
+  readonly deliveryDate?: string;
 }
 
 export class OrderEngineError extends Error {
@@ -63,6 +70,9 @@ export class OrderEngineError extends Error {
       detail.actorClass === undefined
         ? undefined
         : `actor class ${detail.actorClass}`,
+      detail.deliveryDate === undefined
+        ? undefined
+        : `date ${detail.deliveryDate}`,
     ].filter((part) => part !== undefined);
     super(parts.length === 0 ? code : `${code}: ${parts.join(", ")}`);
     this.name = "OrderEngineError";

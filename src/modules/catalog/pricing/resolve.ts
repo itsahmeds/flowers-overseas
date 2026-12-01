@@ -41,7 +41,11 @@
  * filters for the active row itself instead of being handed a pre-filtered list.
  */
 import type { CountryIso2 } from "@/config/countries";
-import { type CountryCalendarDay, calendarDayProvider } from "@/modules/geo";
+import {
+  type CountryCalendarDay,
+  type UnavoidableSurcharge,
+  calendarDayProvider,
+} from "@/modules/geo";
 
 import {
   CATALOG_SIGNALS,
@@ -442,9 +446,19 @@ export async function tierPrices(query: {
 export async function fromPrice(query: {
   readonly productId: string;
   readonly countryIso: CountryIso2;
+  readonly unavoidableSurcharge?: UnavoidableSurcharge | null;
 }): Promise<PricePoint> {
-  const { productId, countryIso } = FromPriceQuerySchema.parse(query);
-  const prices = await tierPrices({ productId, countryIso });
+  const { productId, countryIso, unavoidableSurcharge } =
+    FromPriceQuerySchema.parse(query);
+  // Spec 024 §5.2, §8 (AC-10): when every selectable date carries a surcharge, the headline is
+  // the cheapest tier on the date with the smallest one, priced whole (its VAT included).
+  const prices = await tierPrices({
+    productId,
+    countryIso,
+    ...(unavoidableSurcharge == null
+      ? {}
+      : { deliveryDate: unavoidableSurcharge.date }),
+  });
   const cheapest = [...prices].sort(
     (left, right) => left.price.amountMinor - right.price.amountMinor,
   )[0];

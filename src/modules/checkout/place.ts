@@ -57,6 +57,8 @@ import {
   orderTotals,
 } from "@/modules/referrals";
 import {
+  type CapacityGate,
+  type FilledDate,
   type OrderExecutor,
   type PlaceOrderInput,
   isOrderEngineError,
@@ -114,6 +116,8 @@ export type PlaceOutcome =
       readonly orderIds: readonly string[];
       /** True when this call found the basket already placed (AC-21, AC-65). */
       readonly replay: boolean;
+      /** The dates this placement filled (spec 024 AC-24): purged after commit. */
+      readonly filled?: readonly FilledDate[];
     }
   | { readonly kind: "redirect"; readonly location: string }
   | { readonly kind: "expired" }
@@ -158,6 +162,10 @@ export interface PlaceContext {
   readonly sessionCustomerId?: string | null;
   /** Replaces the `referrals.enabled` reader (spec 050; tests). */
   readonly referralsFlag?: ReferralsFlagReader;
+  /** Replaces the `delivery.capacity` reader `place` consults (spec 024; tests). */
+  readonly capacityGate?: CapacityGate;
+  /** Replaces `invalidate()` for the `delivery:{iso2}` purge of a filled date (spec 024; tests). */
+  readonly invalidate?: (tags: readonly string[]) => Promise<unknown>;
   /**
    * Spec 023 §5.2 (TASK-491): the request's analytics context (consent snapshot, GA ids), read by
    * the action from the request cookies. Given, each placed `test` or `live` order gets its
@@ -699,7 +707,7 @@ async function placeWith(
         ),
       );
     }
-    const { purchaseId, orderIds } = await orderService.placePurchase(
+    const { purchaseId, orderIds, filled } = await orderService.placePurchase(
       {
         mode: draft.mode,
         buyerCurrency: payable.currency as CurrencyCode,
@@ -708,7 +716,12 @@ async function placeWith(
         customerId,
         orders,
       },
-      { executor },
+      {
+        executor,
+        ...(context.capacityGate === undefined
+          ? {}
+          : { capacityGate: context.capacityGate }),
+      },
     );
     if (reductions !== null && draft.mode !== "demo") {
       await commitReferralReductions(executor, {
@@ -767,7 +780,13 @@ async function placeWith(
       now,
     });
     await executor.execute(sql.raw(`RELEASE SAVEPOINT ${SAVEPOINT}`));
-    return { kind: "placed", purchaseId, orderIds, replay: false };
+    return {
+      kind: "placed",
+      purchaseId,
+      orderIds,
+      replay: false,
+      ...(filled === undefined ? {} : { filled }),
+    };
   } catch (error) {
     await executor.execute(sql.raw(`ROLLBACK TO SAVEPOINT ${SAVEPOINT}`));
     await executor.execute(sql.raw(`RELEASE SAVEPOINT ${SAVEPOINT}`));
@@ -783,6 +802,19 @@ async function placeWith(
       );
       return { kind: "redirect", location: stepPath(locale, "review") };
     }
+    // Spec 024 §5.2 (AC-20): another buyer took the date's last slot. Nothing was written and no
+    // payment exists; the line's step 1 shows the date as fully booked and the next one.
+    const full = fullDateLine(draft, error);
+    if (full !== undefined) {
+      logger.info(
+        { iso2: full.countryIso, date: full.deliveryDate, step: "placement" },
+        "checkout.date_full_refused",
+      );
+      return {
+        kind: "redirect",
+        location: stepPath(locale, "recipient", full.position),
+      };
+    }
     const code =
       error instanceof PlacementRefused
         ? error.code
@@ -794,6 +826,37 @@ async function placeWith(
       "checkout.place_refused",
     );
     return { kind: "refused", reason: "unable" };
+  }
+}
+
+/** The line whose date a `DATE_FULLY_BOOKED` refusal names, when `error` is one. */
+function fullDateLine(draft: Draft, error: unknown): BasketLine | undefined {
+  if (!isOrderEngineError(error, "DATE_FULLY_BOOKED")) return undefined;
+  const date = error.detail.deliveryDate;
+  return (
+    draft.lines.find((line) => line.deliveryDate === date) ?? draft.lines[0]
+  );
+}
+
+/**
+ * Spec 024 §5.4 (AC-24): a placement that took a date's last slot purges its destination's
+ * `delivery:{iso2}` once, after commit, so cached pages stop offering the date. A placement that
+ * leaves a slot purges nothing. A failed purge never fails the order: the 300 s window holds.
+ */
+async function purgeFilled(
+  filled: readonly FilledDate[],
+  invalidate: ((tags: readonly string[]) => Promise<unknown>) | undefined,
+): Promise<void> {
+  const tags = [...new Set(filled.map((day) => `delivery:${day.countryIso}`))];
+  if (tags.length === 0) return;
+  try {
+    const run = invalidate ?? (await import("@/lib/cache")).invalidate;
+    await run(tags);
+  } catch (error) {
+    logger.warn(
+      { error_class: error instanceof Error ? error.name : "unknown" },
+      "checkout.delivery_purge_failed",
+    );
   }
 }
 
@@ -809,6 +872,9 @@ export async function placeBasket(
   const outcome = await withDraftConnection(context.connection, (executor) =>
     placeWith(executor, context, locale, seen, now),
   );
+  if (outcome.kind === "placed" && outcome.filled !== undefined) {
+    await purgeFilled(outcome.filled, context.invalidate);
+  }
   if (
     outcome.kind === "placed" &&
     !outcome.replay &&

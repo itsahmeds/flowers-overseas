@@ -53,7 +53,7 @@ import { MoneySchema } from "@/modules/i18n";
 import { isDisposableEmail } from "@/modules/risk";
 
 import { assessBasket } from "./basket";
-import { lineDateStatus } from "./dates";
+import { checkoutFacts, lineDateStatus } from "./dates";
 import {
   type BasketLine,
   type Draft,
@@ -1155,8 +1155,12 @@ export async function runUseNextDate(
       : basketPath(locale);
   if (
     !parsed.success ||
-    lineDateStatus(line.countryIso, parsed.data.deliveryDate, now).status !==
-      "ok" ||
+    lineDateStatus(
+      line.countryIso,
+      parsed.data.deliveryDate,
+      now,
+      await checkoutFacts(line.countryIso, draft.mode, now),
+    ).status !== "ok" ||
     (await planDateRefusal(draft, line, parsed.data.deliveryDate, now)) !== null
   ) {
     return redirect(back, draft.lines.length);

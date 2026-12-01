@@ -25,6 +25,10 @@ export type { SeedCountryHoliday as CountryHoliday } from "../../../../seed/sche
  * holiday", because that is the sentence a buyer learns something from; the Sunday rule is a
  * standing fact they can read once in the delivery facts.
  *
+ * `fullyBooked` (spec 024 §5.2, AC-19) follows them: a date the destination is shut on says why
+ * it is shut, and only an open day can be full. A `closed` calendar row and a date no florist works
+ * reuse `notDeliveryDay`; `calendar.ts` places the closed row before `sundayClosed`.
+ *
  * `notOrderable` is last and is not a fact about the destination's calendar at all: it is the
  * `preview` state saying that no date can be taken yet (§13 Q6, "the preview grid's closed chips
  * share one sentence"), and it applies only where none of the five does. `DeliveryWindowSchema`
@@ -36,6 +40,7 @@ export const deliveryReasonKeys = [
   "delivery.reason.publicHoliday",
   "delivery.reason.sundayClosed",
   "delivery.reason.notDeliveryDay",
+  "delivery.reason.fullyBooked",
   "delivery.reason.notOrderable",
 ] as const;
 
@@ -44,7 +49,13 @@ export type DeliveryReasonKey = (typeof deliveryReasonKeys)[number];
 /** The reason that exists only in `preview`. */
 export const NOT_ORDERABLE_REASON = "delivery.reason.notOrderable" as const;
 
-/** The five reasons AC-7 enumerates: facts about the destination's calendar. */
+/** Spec 024's capacity reason: only in `live`, only from real capacity (AC-18). */
+export const FULLY_BOOKED_REASON = "delivery.reason.fullyBooked" as const;
+
+/** The picker's sentence when every date shown is fully booked (spec 024 §5.3, AC-11). */
+export const ALL_BOOKED_NOTICE_KEY = "delivery.picker.allBooked" as const;
+
+/** The calendar reasons: facts about the destination's calendar and its capacity. */
 export const CALENDAR_REASON_KEYS: readonly DeliveryReasonKey[] =
   deliveryReasonKeys.filter((key) => key !== NOT_ORDERABLE_REASON);
 
@@ -81,6 +92,40 @@ export interface DeliveryDate {
   /** Spec 005's `dateSurcharges()` amount for this day, exact, printed before selection. */
   readonly surcharge?: Money | undefined;
   readonly occasionKeys: readonly string[];
+  /**
+   * A peak day's earlier order-by (spec 024 §2 "Earlier cutoffs"): the destination's calendar day
+   * and wall-clock time it closes at, while the date is open and on the date it closed
+   * (`pastCutoff` names that time). Absolute, never a countdown.
+   */
+  readonly orderBy?: OrderByLine | undefined;
+}
+
+/** "Order by {date}, {time} {city} time": the day and `HH:mm` in the destination's zone. */
+export interface OrderByLine {
+  readonly date: IsoDate;
+  readonly localTime: string;
+}
+
+/**
+ * One `country_calendar_day` row of the destination, as the calendar reads it (spec 024 §5.1): a
+ * `peak` day (it may open a Sunday and carry an earlier order-by) or a `closed` day.
+ */
+export interface DeliveryCalendarDay {
+  readonly date: IsoDate;
+  readonly kind: "peak" | "closed";
+  readonly orderBy: {
+    readonly daysBefore: number;
+    readonly localTime: string;
+  } | null;
+}
+
+/**
+ * One date's capacity state (spec 024 §5.2 `DayCapacity`): the state only, never a number, so no
+ * count can reach a page (AC-28).
+ */
+export interface DeliveryCapacityDay {
+  readonly date: IsoDate;
+  readonly state: "open" | "full" | "noFlorists";
 }
 
 /** The grid the page renders, with the state that decides what it is allowed to say. */
@@ -92,4 +137,9 @@ export interface DeliveryWindow {
   readonly cutoffLocal?: string | undefined;
   readonly dates: readonly DeliveryDate[];
   readonly noticeKey: string;
+  /**
+   * With `noticeKey` the all-booked sentence: the next date that can be delivered beyond the grid,
+   * when the capacity read reaches one (spec 024 §5.3 "PDP picker notice").
+   */
+  readonly nextDate?: IsoDate | undefined;
 }

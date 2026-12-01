@@ -4,9 +4,9 @@
  *
  *  - `productCachePolicy()` is a pure function of the picker state: `unavailable` and `preview`
  *    get `revalidate` 3600 and §5.4's four tags; `live` gets 300 and the same tags plus
- *    `cutoff:{iso2}`. One value per state, asserted whole.
+ *    `delivery:{iso2}`. One value per state, asserted whole.
  *  - The product route's `revalidate` literal is that policy's Phase 0 answer.
- *  - `urlsForTag()` resolves `product:{sku}`, `catalog:{iso2}:{locale}` and `cutoff:{iso2}` to
+ *  - `urlsForTag()` resolves `product:{sku}`, `catalog:{iso2}:{locale}` and `delivery:{iso2}` to
  *    exactly the documents that declare them, from the catalogue's own existence sets: never a
  *    hand-written list, never another destination's or locale's page.
  */
@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 import {
   LIVE_PRODUCT_REVALIDATE_SECONDS,
   PRODUCT_REVALIDATE_SECONDS,
-  cutoffCacheTag,
+  deliveryCacheTag,
   localeCatalogCacheTag,
   productCachePolicy,
   urlsForTag,
@@ -51,7 +51,7 @@ describe("`productCachePolicy()`: one answer per picker state (A10)", () => {
     }
   });
 
-  it("gives `live` five minutes and adds `cutoff:{iso2}`", () => {
+  it("gives `live` five minutes and adds `delivery:{iso2}`", () => {
     expect(productCachePolicy({ ...page, state: "live" })).toStrictEqual({
       revalidate: 300,
       tags: [
@@ -59,7 +59,7 @@ describe("`productCachePolicy()`: one answer per picker state (A10)", () => {
         "catalog:PL",
         "catalog:PL:en",
         "sitemap",
-        "cutoff:PL",
+        "delivery:PL",
       ],
     });
     expect(PRODUCT_REVALIDATE_SECONDS).toBe(3600);
@@ -68,7 +68,7 @@ describe("`productCachePolicy()`: one answer per picker state (A10)", () => {
 
   it("spells each tag from its builder", () => {
     expect(localeCatalogCacheTag("DE", "de")).toBe("catalog:DE:de");
-    expect(cutoffCacheTag("RO")).toBe("cutoff:RO");
+    expect(deliveryCacheTag("RO")).toBe("delivery:RO");
   });
 
   it("is what the product route exports for every Phase 0 destination (route segment configs are literals)", async () => {
@@ -126,24 +126,26 @@ describe("`urlsForTag()` learns the product page's tags (A10)", () => {
     expect(urls.every((url) => url.startsWith(`${BASE}/de/polen/`))).toBe(true);
   });
 
-  it("`cutoff:{iso2}` is nothing while the destination is not live", async () => {
+  it("`delivery:{iso2}` is nothing while the destination is not live", async () => {
     expect(pickerState("PL")).toBe("preview");
-    expect(await urlsForTag("cutoff:PL", { baseUrl: BASE })).toStrictEqual([]);
+    expect(await urlsForTag("delivery:PL", { baseUrl: BASE })).toStrictEqual(
+      [],
+    );
   });
 
-  it("`cutoff:{iso2}` is the live destination's product pages, in every locale, and no listing", async () => {
+  it("`delivery:{iso2}` is the live destination's product pages, in every locale, and no listing", async () => {
     const expected = (await listProductPages())
       .filter((page) => page.countryIso === "PL")
       .map((page) => page.path);
     const urls = await withActivePartnersProvider(
       { hasActivePartners: (iso2: string) => iso2 === "PL" },
-      () => urlsForTag("cutoff:PL", { baseUrl: BASE }),
+      () => urlsForTag("delivery:PL", { baseUrl: BASE }),
     );
     expect(urls).toStrictEqual(absolute(expected));
     // Germany has no `operations` block, so a partner there still makes no live picker.
     const germany = await withActivePartnersProvider(
       { hasActivePartners: () => true },
-      () => urlsForTag("cutoff:DE", { baseUrl: BASE }),
+      () => urlsForTag("delivery:DE", { baseUrl: BASE }),
     );
     expect(germany).toStrictEqual([]);
   });

@@ -18,9 +18,9 @@
  *    path, it opens as a data flip with no edit here.
  *
  * **Price shown = price charged, or no Offer** (AC-31, A12: "the gated `Offer.price` equals the
- * buy section's price"). The buy section prints the selected tier's all-in amount; `view.price` is
- * that amount on the bare page unless the date preselected for the buyer carries a surcharge (a
- * peak day), when it is the dated total instead. An `Offer` that disagreed with the visible price
+ * buy section's price"). The buy section prints the selected tier's all-in amount on the date
+ * preselected for the buyer, a peak day's surcharge included (spec 024 §6, AC-11); `view.price` is
+ * that amount. An `Offer` that disagreed with the visible price
  * would be the "structured data ≠ visible content" defect of `plan/02` §15, so when the two
  * differ the `Product` and its `Offer` are **not emitted** (fail closed), and a test pins it.
  *
@@ -37,6 +37,7 @@ import {
   productOffer,
 } from "@/modules/seo";
 
+import { toMinor } from "./pricing/money";
 import { offerProjection } from "./pricing/project";
 import type { ProductView } from "./product";
 
@@ -80,6 +81,37 @@ export function galleryImageSources(view: ProductView): readonly string[] {
 }
 
 /**
+ * The total the buy section prints on load (spec 024 §6, AC-11): the selected size on the
+ * preselected date, from the totals table, its peak surcharge included; with no date chosen, the
+ * size's own price. `undefined` when the two disagree with the view's tiers.
+ */
+function visibleTotal(
+  view: ProductView,
+): ProductView["tiers"][number]["price"] | undefined {
+  const selected = view.tiers.find(
+    (tier) => tier.tierKey === view.selectedTierKey,
+  );
+  if (selected === undefined) return undefined;
+  if (view.selectedDate === undefined) return selected.price;
+  const amountMinor = view.totals[view.selectedTierKey]?.[view.selectedDate];
+  return amountMinor === undefined
+    ? undefined
+    : { ...selected.price, amountMinor: toMinor(amountMinor) };
+}
+
+/**
+ * `InStock` while a date can be chosen within `NEXT_AVAILABLE_HORIZON_DAYS`: one in the grid, or
+ * the next date the all-booked sentence names; else `OutOfStock`, as the notice says (spec 024
+ * §6, AC-11). Never a scarcity value, never a count.
+ */
+function deliverable(view: ProductView): boolean {
+  return (
+    view.delivery.dates.some((date) => date.selectable) ||
+    view.delivery.nextDate !== undefined
+  );
+}
+
+/**
  * The `Product` + single `Offer` node of one PDP, or `undefined` when the gate is shut, the
  * destination has no offer (spec 005: not `live` in the registry) or the offer would not equal the
  * buy section's price.
@@ -89,16 +121,14 @@ export function productOfferNode(
   options: CanonicalOptions,
 ): JsonLdNode | undefined {
   if (!productOfferGateOpen(view)) return undefined;
-  const offer = offerProjection(view.price);
+  const offer = offerProjection(view.price, { inStock: deliverable(view) });
   if (offer === null) return undefined;
 
-  const selected = view.tiers.find(
-    (tier) => tier.tierKey === view.selectedTierKey,
-  );
+  const visible = visibleTotal(view);
   if (
-    selected === undefined ||
-    offer.priceCurrency !== selected.price.currency ||
-    offer.price !== moneyDecimalString(selected.price)
+    visible === undefined ||
+    offer.priceCurrency !== visible.currency ||
+    offer.price !== moneyDecimalString(visible)
   ) {
     return undefined;
   }

@@ -82,7 +82,10 @@ import {
   catalogAvailabilityKeys,
 } from "../types";
 
+import type { UnavoidableSurcharge } from "@/modules/geo";
+
 import { convertForDisplay } from "./fx";
+import { unavoidableSurchargeAt } from "./unavoidable";
 import {
   fromPrice,
   resolveAddonPrice,
@@ -295,12 +298,26 @@ export async function fromPriceProjection(
     readonly productId: string;
     readonly countryIso: CountryIso2;
     readonly now?: Date;
+    /**
+     * Spec 024 (AC-10): the surcharge no selectable date avoids. Omitted, it is read for the
+     * destination at `now` (`unavoidableSurchargeAt`); `null` prices the base.
+     */
+    readonly unavoidableSurcharge?: UnavoidableSurcharge | null;
   },
 ): Promise<PriceProjection> {
-  const { productId, countryIso, now } =
+  const { productId, countryIso, now, unavoidableSurcharge } =
     FromPriceProjectionQuerySchema.parse(query);
-  const price = await fromPrice({ productId, countryIso });
-  return projectionOf(price, productId, locale, countryIso, now ?? new Date());
+  const at = now ?? new Date();
+  const surcharge =
+    unavoidableSurcharge === undefined
+      ? await unavoidableSurchargeAt(countryIso, at)
+      : unavoidableSurcharge;
+  const price = await fromPrice({
+    productId,
+    countryIso,
+    unavoidableSurcharge: surcharge,
+  });
+  return projectionOf(price, productId, locale, countryIso, at);
 }
 
 /**

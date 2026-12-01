@@ -36,6 +36,7 @@ import { checkoutDeliveryWindow } from "@/modules/geo";
 import type { ReferralQuote } from "@/modules/referrals";
 
 import { type AddressFormModel, addressFormModel } from "./address";
+import { checkoutFacts } from "./dates";
 import {
   type AssessedLine,
   type BasketAssessment,
@@ -107,6 +108,8 @@ export interface CalendarDay {
   readonly surcharge: IntegerMoney | null;
   readonly reasonKey: string | null;
   readonly occasionKeys: readonly string[];
+  /** A peak day's earlier order-by (spec 024 §5.3), in the destination's zone. */
+  readonly orderBy?: { readonly date: string; readonly localTime: string };
 }
 
 /**
@@ -300,13 +303,18 @@ async function productPathOf(
 /** The step 1 calendar for a line, with each day's surcharge in the basket's currency. */
 async function calendarFor(
   line: BasketLine,
+  mode: DraftMode,
   currency: CurrencyCode | null,
   locale: LocaleCode,
   now: Date,
 ): Promise<CalendarDay[]> {
+  // Spec 024 §5.3: the product page's chip states, computed fresh (`no-store`).
+  const facts = await checkoutFacts(line.countryIso, mode, now);
   const window = checkoutDeliveryWindow({
     countryIso: line.countryIso,
     from: now,
+    calendarDays: facts.calendarDays,
+    capacity: facts.capacity,
   });
   let base: number | null = null;
   const selection = { ...selectionOf(line), addonKeys: [] as string[] };
@@ -348,6 +356,7 @@ async function calendarFor(
       surcharge,
       reasonKey: day.reasonKey ?? null,
       occasionKeys: day.occasionKeys,
+      ...(day.orderBy === undefined ? {} : { orderBy: day.orderBy }),
     });
   }
   return days;
@@ -664,7 +673,7 @@ export async function checkoutScreen(
       selected.step !== "recipient"
         ? []
         : plan === null
-          ? await calendarFor(current, currency, locale, now)
+          ? await calendarFor(current, draft.mode, currency, locale, now)
           : (await planCalendar(current.countryIso, plan.deliveries, now)).map(
               (day) => ({ ...day, surcharge: null, occasionKeys: [] }),
             ),

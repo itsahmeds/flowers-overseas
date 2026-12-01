@@ -42,8 +42,13 @@ export {
 } from "./calendar.ts";
 export {
   CALENDAR_REASON_KEYS,
+  ALL_BOOKED_NOTICE_KEY,
+  FULLY_BOOKED_REASON,
   NOT_ORDERABLE_REASON,
   PICKER_NOTICE_KEYS,
+  type DeliveryCalendarDay,
+  type DeliveryCapacityDay,
+  type OrderByLine,
   type CountryHoliday,
   type DeliveryDate,
   type DeliveryReasonKey,

@@ -379,6 +379,24 @@ export const TierPricesQuerySchema = ResolvePriceQuerySchema.omit({
 export const FromPriceQuerySchema = ResolvePriceQuerySchema.omit({
   tierKey: true,
   deliveryDate: true,
+}).extend({
+  /**
+   * Spec 024 §5.2 (AC-10): the surcharge no selectable date avoids, with the date carrying it.
+   * Given, the figure is the cheapest tier **on that date**: never below what can be bought.
+   */
+  unavoidableSurcharge: z
+    .object({
+      date: IsoDateSchema,
+      amount: z
+        .object({
+          amountMinor: z.number().int().nonnegative(),
+          currency: z.string().regex(/^[A-Z]{3}$/u),
+        })
+        .strict(),
+    })
+    .strict()
+    .nullable()
+    .optional(),
 });
 
 /**
@@ -590,6 +608,8 @@ export const PriceProjectionQuerySchema = z
 export const FromPriceProjectionQuerySchema = PriceProjectionQuerySchema.omit({
   tierKey: true,
   deliveryDate: true,
+}).extend({
+  unavoidableSurcharge: FromPriceQuerySchema.shape.unavoidableSurcharge,
 });
 
 /** `priceTable()`'s query: a product and a destination; every display currency is enumerated. */

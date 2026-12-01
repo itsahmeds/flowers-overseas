@@ -51,3 +51,38 @@ export function dayCapacityFrom(input: {
       floristCapacity === 0 ? "noFlorists" : remaining === 0 ? "full" : "open",
   });
 }
+
+/** A surcharge no selectable date avoids, and the date that carries it (spec 024 §5.2). */
+export interface UnavoidableSurcharge {
+  readonly date: string;
+  readonly amount: { readonly amountMinor: number; readonly currency: string };
+}
+
+/**
+ * `unavoidableSurcharge(window)` (spec 024 §5.2, §8, AC-10): `null` when a selectable date carries
+ * no surcharge or none is selectable (the headline may be the base price); otherwise the smallest
+ * surcharge among the selectable dates, with its date, so a "from" figure is the price of a
+ * configuration that can actually be bought (UK CMA price transparency guidance).
+ */
+export function unavoidableSurcharge(
+  dates: readonly {
+    readonly date: string;
+    readonly selectable: boolean;
+    readonly surcharge?: UnavoidableSurcharge["amount"] | undefined;
+  }[],
+): UnavoidableSurcharge | null {
+  let smallest: UnavoidableSurcharge | null = null;
+  for (const day of dates) {
+    if (!day.selectable) continue;
+    if (day.surcharge === undefined || day.surcharge.amountMinor === 0) {
+      return null;
+    }
+    if (
+      smallest === null ||
+      day.surcharge.amountMinor < smallest.amount.amountMinor
+    ) {
+      smallest = { date: day.date, amount: day.surcharge };
+    }
+  }
+  return smallest;
+}

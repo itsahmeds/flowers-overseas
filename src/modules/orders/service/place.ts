@@ -39,6 +39,11 @@ import { z } from "zod";
 import { logger } from "@/lib/logger";
 
 import { ActorSchema, BUYER_ACTOR } from "./actor";
+import {
+  type CapacityGate,
+  assertDateHasCapacity,
+  capacityFlagGate,
+} from "./capacity";
 import { OrderEngineError } from "./errors";
 import { writeEvent } from "./event-writer";
 import { OrderModeSchema, OrderPlacedV1 } from "./events";
@@ -360,19 +365,62 @@ export const PlaceOrderInputSchema = z
 
 export type PlaceOrderInput = z.input<typeof PlaceOrderInputSchema>;
 
+/** A destination's date this placement took the last slot of (spec 024 AC-24). */
+export interface FilledDate {
+  readonly countryIso: string;
+  readonly date: string;
+}
+
 export interface PlaceResult {
   readonly orderId: string;
+  /** Present when this order took the date's last slot: the caller purges after commit. */
+  readonly filled?: FilledDate;
 }
 
 export interface PlaceOptions extends EngineOptions {
   /** Replaces `crypto.randomUUID()` as the id generator (tests: a forced reference clash). */
   readonly newId?: () => string;
+  /** Replaces the `delivery.capacity` flag read (spec 024; tests). */
+  readonly capacityGate?: CapacityGate;
 }
 
 const CountryRow = z.object({
   supply_model: z.enum(["principal", "agent"]).nullable(),
 });
 const IdRow = z.object({ id: z.uuid() });
+const IsoRow = z.object({ iso2: z.string().regex(/^[A-Z]{2}$/u) });
+
+/**
+ * Spec 024 §5.2 (AC-20): a paid `live` or `test` order takes a slot of its destination's date,
+ * checked under the date's lock before anything is written; a `demo` order and a plan-funded
+ * delivery (paid when the plan was bought, spec 049) take none, and neither does a destination
+ * whose `delivery.capacity` flag is off. Returns the date when this order fills it.
+ */
+async function takeCapacity(
+  executor: OrderExecutor,
+  input: z.output<typeof PlaceOrderInputSchema>,
+  gate: CapacityGate,
+): Promise<FilledDate | undefined> {
+  if (input.mode === "demo" || input.funding !== "payment") return undefined;
+  const [row] = await executor.execute(sql`
+    SELECT iso2 FROM country WHERE id = ${input.destinationCountryId}`);
+  const parsed = IsoRow.safeParse(row);
+  if (!parsed.success) {
+    throw new OrderEngineError("ORDER_INPUT_INVALID", {
+      event: "order.placed",
+    });
+  }
+  const countryIso = parsed.data.iso2;
+  if (!(await gate(countryIso))) return undefined;
+  const day = await assertDateHasCapacity(executor, {
+    countryIso,
+    date: input.deliveryDate,
+    mode: input.mode,
+  });
+  return day.remaining === 1
+    ? { countryIso, date: input.deliveryDate }
+    : undefined;
+}
 
 /**
  * Spec 049 §5.2: a plan-funded order is placed only for a delivery still `scheduled`, locked for
@@ -409,6 +457,7 @@ export async function placeWith(
   raw: unknown,
   resolver?: OutboxTargetResolver,
   newId: () => string = randomUUID,
+  capacityGate: CapacityGate = capacityFlagGate,
 ): Promise<PlaceResult> {
   const parsedInput = PlaceOrderInputSchema.safeParse(raw);
   if (!parsedInput.success) {
@@ -442,6 +491,7 @@ export async function placeWith(
   if (input.subscriptionDeliveryId !== undefined) {
     await assertDeliveryScheduled(executor, input.subscriptionDeliveryId);
   }
+  const filled = await takeCapacity(executor, input, capacityGate);
 
   let orderId: string | undefined;
   for (let attempt = 1; attempt <= ORDER_REFERENCE_ATTEMPTS; attempt += 1) {
@@ -533,7 +583,7 @@ export async function placeWith(
     },
     resolver,
   );
-  return { orderId };
+  return filled === undefined ? { orderId } : { orderId, filled };
 }
 
 /** `orderService.place(input)` (§5.2). */
@@ -542,6 +592,12 @@ export async function place(
   options: PlaceOptions = {},
 ): Promise<PlaceResult> {
   return withExecutor(options, "orders.place", (executor) =>
-    placeWith(executor, input, options.outboxTargets, options.newId),
+    placeWith(
+      executor,
+      input,
+      options.outboxTargets,
+      options.newId,
+      options.capacityGate,
+    ),
   );
 }
