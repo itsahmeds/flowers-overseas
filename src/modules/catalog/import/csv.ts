@@ -36,7 +36,10 @@ export function headerDelimiter(text: string): "," | ";" {
 }
 
 /** Splits CSV text into records of fields (RFC 4180). */
-export function splitCsv(text: string, delimiter: string): string[][] | undefined {
+export function splitCsv(
+  text: string,
+  delimiter: string,
+): string[][] | undefined {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -63,7 +66,10 @@ export function splitCsv(text: string, delimiter: string): string[][] | undefine
     } else if (character === delimiter) {
       row.push(field);
       field = "";
-    } else if (character === "\n" || (character === "\r" && text[index + 1] === "\n")) {
+    } else if (
+      character === "\n" ||
+      (character === "\r" && text[index + 1] === "\n")
+    ) {
       row.push(field);
       rows.push(row);
       row = [];
@@ -86,7 +92,9 @@ export function readCsv(bytes: Uint8Array): CsvRead {
   const text = decode(bytes);
   if (text === undefined) return { ok: false, reason: "not_utf8" };
   const rows = splitCsv(text, headerDelimiter(text));
-  return rows === undefined ? { ok: false, reason: "unreadable" } : { ok: true, rows };
+  return rows === undefined
+    ? { ok: false, reason: "unreadable" }
+    : { ok: true, rows };
 }
 
 function quote(value: string): string {

@@ -28,8 +28,8 @@ export type ZipRead =
 
 const PUSH_BYTES = 1024;
 
-function joined(chunks: readonly Uint8Array[], total: number): Uint8Array {
-  const out = new Uint8Array(total);
+function joined(chunks: readonly Uint8Array[], byteLength: number): Uint8Array {
+  const out = new Uint8Array(byteLength);
   let offset = 0;
   for (const chunk of chunks) {
     out.set(chunk, offset);
@@ -101,6 +101,7 @@ export function readZip(
     return { ok: false, reason: refusal };
   }
   const parts = new Map<string, Uint8Array>();
-  for (const [name, kept] of chunks) parts.set(name, joined(kept.list, kept.size));
+  for (const [name, kept] of chunks)
+    parts.set(name, joined(kept.list, kept.size));
   return { ok: true, names, parts };
 }

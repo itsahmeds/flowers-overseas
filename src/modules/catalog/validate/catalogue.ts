@@ -196,7 +196,10 @@ export function startsWithFormulaLead(text: string): boolean {
   return FORMULA_LEAD.test(text.replace(/^ +/u, ""));
 }
 
-export function formulaLeadViolations(text: string, field: string): Violation[] {
+export function formulaLeadViolations(
+  text: string,
+  field: string,
+): Violation[] {
   return startsWithFormulaLead(text)
     ? [violation("copy.formula_lead", field)]
     : [];

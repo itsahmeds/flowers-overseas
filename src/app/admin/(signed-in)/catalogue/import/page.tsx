@@ -42,17 +42,25 @@ export const dynamic = "force-dynamic";
 
 const TEMPLATE = "/admin/api/catalogue/import/template";
 const UPLOAD = "/admin/api/catalogue/import";
+const PRODUCTS = "/admin/catalogue/products";
 
 const RefusedQuerySchema = z
   .object({
     refused: FileRefusalSchema.shape.code,
     count: z.coerce.number().int().nonnegative().optional(),
-    column: z.string().regex(/^[a-z_-]{1,40}$/u).optional(),
+    column: z
+      .string()
+      .regex(/^[a-z_-]{1,40}$/u)
+      .optional(),
   })
   .catch({ refused: "empty" })
   .optional();
 
-const STATUS_TONE = { previewed: "warn", applied: "ok", expired: "plain" } as const;
+const STATUS_TONE = {
+  previewed: "warn",
+  applied: "ok",
+  expired: "plain",
+} as const;
 
 export default async function CatalogueImportPage({
   searchParams,
@@ -62,7 +70,9 @@ export default async function CatalogueImportPage({
   const session = await requireAdminPage("catalogue.edit");
   const params = await searchParams;
   const refusal =
-    params["refused"] === undefined ? undefined : RefusedQuerySchema.parse(params);
+    params["refused"] === undefined
+      ? undefined
+      : RefusedQuerySchema.parse(params);
   const user = {
     userId: session.userId,
     requestId: await adminRequestId(),
@@ -76,23 +86,34 @@ export default async function CatalogueImportPage({
   const locales = session.roles.includes("admin")
     ? launchLocales.map((code) => formatLanguageName(code, "en")).join(", ")
     : null;
-  const card = "bg-card grid gap-[12px] rounded-[12px] p-[18px] shadow-[inset_0_0_0_1px_var(--color-rule)]";
-  const t = (key: Parameters<typeof adminT>[0], values?: Record<string, string | number>): string =>
-    adminT(key, values);
+  const card =
+    "bg-card grid gap-[12px] rounded-[12px] p-[18px] shadow-[inset_0_0_0_1px_var(--color-rule)]";
+  const t = (
+    key: Parameters<typeof adminT>[0],
+    values?: Record<string, string | number>,
+  ): string => adminT(key, values);
 
   return (
-    <AdminFrame session={session} current="catalogue" backupWarning={await catalogueBackupWarning()}>
+    <AdminFrame
+      session={session}
+      current="catalogue"
+      backupWarning={await catalogueBackupWarning()}
+    >
       <div className="grid gap-[20px]">
         <header>
-          <a href="/admin/catalogue/products" className="text-ink-2 text-[14px]">
+          <a href={PRODUCTS} className="text-ink-2 text-[14px]">
             {t("admin.catalogue.back")}
           </a>
           <AdminPageTitle>{t("admin.catalogue.import.title")}</AdminPageTitle>
-          <p className="text-ink-3 mt-[6px] text-[14px]">{t("admin.catalogue.import.lede")}</p>
+          <p className="text-ink-3 mt-[6px] text-[14px]">
+            {t("admin.catalogue.import.lede")}
+          </p>
         </header>
         {refusal === undefined ? null : (
           <div className="bg-blush grid gap-[4px] rounded-[10px] p-[14px] [border-inline-start:4px_solid_var(--color-danger)]">
-            <AdminRefusal>{t("admin.catalogue.import.refused.title")}</AdminRefusal>
+            <AdminRefusal>
+              {t("admin.catalogue.import.refused.title")}
+            </AdminRefusal>
             <p className="text-[14px]">
               {t(`admin.catalogue.import.refused.${refusal.refused}`, {
                 count: refusal.count ?? 0,
@@ -107,23 +128,44 @@ export default async function CatalogueImportPage({
               <h2 id="import-template" className="text-[18px] font-bold">
                 {t("admin.catalogue.import.template.title")}
               </h2>
-              <p className="text-ink-2 text-[14px]">{t("admin.catalogue.import.template.body")}</p>
+              <p className="text-ink-2 text-[14px]">
+                {t("admin.catalogue.import.template.body")}
+              </p>
               <div className="flex flex-wrap gap-[10px]">
-                <a href={`${TEMPLATE}?format=xlsx`} className={adminButtonClass("ink")} download>
+                <a
+                  href={`${TEMPLATE}?format=xlsx`}
+                  className={adminButtonClass("ink")}
+                  download
+                >
                   {t("admin.catalogue.import.template.xlsx")}
                 </a>
-                <a href={`${TEMPLATE}?format=csv`} className={adminButtonClass("ghost")} download>
+                <a
+                  href={`${TEMPLATE}?format=csv`}
+                  className={adminButtonClass("ghost")}
+                  download
+                >
                   {t("admin.catalogue.import.template.csv")}
                 </a>
               </div>
               {florists.length === 0 ? null : (
-                <form method="get" action={TEMPLATE} className="border-rule grid gap-[8px] border-t pt-[12px]">
+                <form
+                  method="get"
+                  action={TEMPLATE}
+                  className="border-rule grid gap-[8px] border-t pt-[12px]"
+                >
                   <input type="hidden" name="format" value="xlsx" />
-                  <h3 className="text-[14px] font-bold">{t("admin.catalogue.import.template.fromFlorist")}</h3>
+                  <h3 className="text-[14px] font-bold">
+                    {t("admin.catalogue.import.template.fromFlorist")}
+                  </h3>
                   <div className="flex flex-wrap items-end gap-[10px]">
                     <label className="grid gap-[4px] text-[13px]">
-                      <span className="text-ink-3 font-bold uppercase">{t("admin.catalogue.import.template.florist")}</span>
-                      <select name="florist" className="border-field-edge bg-card min-h-[36px] rounded-[8px] border px-[10px]">
+                      <span className="text-ink-3 font-bold uppercase">
+                        {t("admin.catalogue.import.template.florist")}
+                      </span>
+                      <select
+                        name="florist"
+                        className="border-field-edge bg-card min-h-[36px] rounded-[8px] border px-[10px]"
+                      >
                         {florists.map((florist) => (
                           <option key={florist.code} value={florist.code}>
                             {florist.name}
@@ -135,7 +177,9 @@ export default async function CatalogueImportPage({
                       {t("admin.catalogue.import.template.download")}
                     </button>
                   </div>
-                  <p className="text-ink-3 text-[13px]">{t("admin.catalogue.import.template.downloadBody")}</p>
+                  <p className="text-ink-3 text-[13px]">
+                    {t("admin.catalogue.import.template.downloadBody")}
+                  </p>
                 </form>
               )}
             </section>
@@ -143,8 +187,16 @@ export default async function CatalogueImportPage({
               <h2 id="import-upload" className="text-[18px] font-bold">
                 {t("admin.catalogue.import.upload.title")}
               </h2>
-              <form method="post" action={UPLOAD} encType="multipart/form-data" className="grid gap-[10px]">
-                <label htmlFor="import-file" className="text-ink-3 text-[13px] font-bold uppercase">
+              <form
+                method="post"
+                action={UPLOAD}
+                encType="multipart/form-data"
+                className="grid gap-[10px]"
+              >
+                <label
+                  htmlFor="import-file"
+                  className="text-ink-3 text-[13px] font-bold uppercase"
+                >
                   {t("admin.catalogue.import.upload.label")}
                 </label>
                 <input
@@ -164,7 +216,9 @@ export default async function CatalogueImportPage({
                     {t("admin.catalogue.import.upload.submit")}
                   </button>
                 </div>
-                <p className="text-ink-2 text-[13px]">{t("admin.catalogue.import.upload.note")}</p>
+                <p className="text-ink-2 text-[13px]">
+                  {t("admin.catalogue.import.upload.note")}
+                </p>
               </form>
             </section>
           </div>
@@ -181,7 +235,9 @@ export default async function CatalogueImportPage({
               <li>{t("admin.catalogue.import.does.items.country")}</li>
               <li>{t("admin.catalogue.import.does.items.seed")}</li>
               {locales === null ? null : (
-                <li>{t("admin.catalogue.import.does.items.locales", { locales })}</li>
+                <li>
+                  {t("admin.catalogue.import.does.items.locales", { locales })}
+                </li>
               )}
               <li>{t("admin.catalogue.import.does.items.photos")}</li>
             </ul>
@@ -192,7 +248,9 @@ export default async function CatalogueImportPage({
             <h2 id="import-recent" className="text-[18px] font-bold">
               {t("admin.catalogue.import.recent.title")}
             </h2>
-            <p className="text-ink-3 text-[13px]">{t("admin.catalogue.import.recent.kept")}</p>
+            <p className="text-ink-3 text-[13px]">
+              {t("admin.catalogue.import.recent.kept")}
+            </p>
           </div>
           {imports.length === 0 ? (
             <AdminEmpty title={t("admin.catalogue.import.recent.emptyTitle")}>
@@ -202,22 +260,47 @@ export default async function CatalogueImportPage({
             <AdminTable
               caption={t("admin.catalogue.import.recent.caption")}
               columns={[
-                { key: "uploaded", label: t("admin.catalogue.import.recent.uploaded", { zone }) },
+                {
+                  key: "uploaded",
+                  label: t("admin.catalogue.import.recent.uploaded", { zone }),
+                },
                 { key: "by", label: t("admin.catalogue.import.recent.by") },
                 { key: "file", label: t("admin.catalogue.import.recent.file") },
-                { key: "rows", label: t("admin.catalogue.import.recent.rows"), align: "end" },
-                { key: "result", label: t("admin.catalogue.import.recent.result") },
-                { key: "status", label: t("admin.catalogue.import.recent.status") },
-                { key: "open", label: t("admin.catalogue.import.recent.open"), hidden: true },
+                {
+                  key: "rows",
+                  label: t("admin.catalogue.import.recent.rows"),
+                  align: "end",
+                },
+                {
+                  key: "result",
+                  label: t("admin.catalogue.import.recent.result"),
+                },
+                {
+                  key: "status",
+                  label: t("admin.catalogue.import.recent.status"),
+                },
+                {
+                  key: "open",
+                  label: t("admin.catalogue.import.recent.open"),
+                  hidden: true,
+                },
               ]}
             >
               {imports.map((item) => (
                 <AdminRow key={item.id}>
-                  <AdminCell nowrap>{formatDate(item.createdAt, "en", "dayMonthYearTime", zone)}</AdminCell>
+                  <AdminCell nowrap>
+                    {formatDate(item.createdAt, "en", "dayMonthYearTime", zone)}
+                  </AdminCell>
                   <AdminCell>{item.createdBy}</AdminCell>
-                  <AdminCell>{t(`admin.catalogue.import.format.${item.format}`)}</AdminCell>
-                  <AdminCell align="end">{formatNumber(item.counts.rows, "en")}</AdminCell>
-                  <AdminCell>{t("admin.catalogue.import.result", { ...item.counts })}</AdminCell>
+                  <AdminCell>
+                    {t(`admin.catalogue.import.format.${item.format}`)}
+                  </AdminCell>
+                  <AdminCell align="end">
+                    {formatNumber(item.counts.rows, "en")}
+                  </AdminCell>
+                  <AdminCell>
+                    {t("admin.catalogue.import.result", { ...item.counts })}
+                  </AdminCell>
                   <AdminCell>
                     <AdminChip tone={STATUS_TONE[item.status]}>
                       {t(`admin.catalogue.import.status.${item.status}`)}

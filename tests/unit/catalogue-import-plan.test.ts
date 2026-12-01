@@ -37,7 +37,10 @@ const DETAILS = {
 
 const DESCRIPTION = Array.from({ length: 70 }, () => "roses").join(" ");
 
-function product(sku: string, overrides: Partial<SnapshotProduct> = {}): SnapshotProduct {
+function product(
+  sku: string,
+  overrides: Partial<SnapshotProduct> = {},
+): SnapshotProduct {
   return {
     sku,
     source: "real",
@@ -59,9 +62,22 @@ function product(sku: string, overrides: Partial<SnapshotProduct> = {}): Snapsho
       },
     },
     prices: [
-      { iso2: "PL", tierKey: "stems_15", retailMinor: 26900, activeFrom: "2026-11-01", lowestMinor: 26900 },
+      {
+        iso2: "PL",
+        tierKey: "stems_15",
+        retailMinor: 26900,
+        activeFrom: "2026-11-01",
+        lowestMinor: 26900,
+      },
     ],
-    mappings: [{ floristCode: "pl-lipa", tierKey: "stems_15", payoutMinor: 14900, currency: "PLN" }],
+    mappings: [
+      {
+        floristCode: "pl-lipa",
+        tierKey: "stems_15",
+        payoutMinor: 14900,
+        currency: "PLN",
+      },
+    ],
     ...overrides,
   };
 }
@@ -69,8 +85,24 @@ function product(sku: string, overrides: Partial<SnapshotProduct> = {}): Snapsho
 const SNAPSHOT: ImportSnapshot = {
   products: new Map([
     ["FO-BQ-041", product("FO-BQ-041")],
-    ["FO-BQ-042", product("FO-BQ-042", { prices: [{ iso2: "PL", tierKey: "stems_15", retailMinor: 26900, activeFrom: TODAY, lowestMinor: 26900 }] })],
-    ["FO-BQ-046", product("FO-BQ-046", { firstActive: false, exposed: false, prices: [] })],
+    [
+      "FO-BQ-042",
+      product("FO-BQ-042", {
+        prices: [
+          {
+            iso2: "PL",
+            tierKey: "stems_15",
+            retailMinor: 26900,
+            activeFrom: TODAY,
+            lowestMinor: 26900,
+          },
+        ],
+      }),
+    ],
+    [
+      "FO-BQ-046",
+      product("FO-BQ-046", { firstActive: false, exposed: false, prices: [] }),
+    ],
     ["FO-BQ-001", product("FO-BQ-001", { source: "seed" })],
   ]),
   florists: new Map([
@@ -82,18 +114,38 @@ const SNAPSHOT: ImportSnapshot = {
     ["PL", { iso2: "PL", currency: "PLN", vatRateBp: 800, today: TODAY }],
     ["RO", { iso2: "RO", currency: "RON", vatRateBp: null, today: TODAY }],
   ]),
-  slugs: new Map([["en", new Map([["red-roses-041", "FO-BQ-041"], ["taken-slug", "FO-BQ-012"]])]]),
+  slugs: new Map([
+    [
+      "en",
+      new Map([
+        ["red-roses-041", "FO-BQ-041"],
+        ["taken-slug", "FO-BQ-012"],
+      ]),
+    ],
+  ]),
   floristTerms: [],
   rates: { base: "EUR", asOf: TODAY, ratePpm: { PLN: 4_300_000 } },
   production: true,
 };
 
-const ADMIN: ImportActor = { mayPrice: true, maySupplier: true, locales: ["en", "en-gb", "de", "pl"] };
+const ADMIN: ImportActor = {
+  mayPrice: true,
+  maySupplier: true,
+  locales: ["en", "en-gb", "de", "pl"],
+};
 
-const HEADER = "sku,florist,size,size_default,florist_price,florist_currency,country,price,currency,name_en,slug_en,description_en";
+const HEADER =
+  "sku,florist,size,size_default,florist_price,florist_currency,country,price,currency,name_en,slug_en,description_en";
 
-function plan(lines: readonly string[], actor: ImportActor = ADMIN, header = HEADER): PlanRow[] {
-  const parsed = parseImportFile(new TextEncoder().encode(`${header}\n${lines.join("\n")}\n`), "csv");
+function plan(
+  lines: readonly string[],
+  actor: ImportActor = ADMIN,
+  header = HEADER,
+): PlanRow[] {
+  const parsed = parseImportFile(
+    new TextEncoder().encode(`${header}\n${lines.join("\n")}\n`),
+    "csv",
+  );
   if (!parsed.ok) throw new Error(`refused: ${parsed.refusal.code}`);
   return planImport(parsed.parsed, SNAPSHOT, actor).rows;
 }
@@ -118,20 +170,33 @@ describe("outcomes (T-44)", () => {
       ADMIN,
       NEW_DETAILS_HEADER,
     );
-    expect(rows.map((row) => row.outcome)).toEqual(["create", "update", "skip", "error"]);
+    expect(rows.map((row) => row.outcome)).toEqual([
+      "create",
+      "update",
+      "skip",
+      "error",
+    ]);
     expect(rules(rows[3])).toEqual(["import.seed_sku"]);
   });
 
   it("a create row with no price takes the suggested price, marked suggested", () => {
     const [row] = plan([NEW + NEW_DETAILS], ADMIN, NEW_DETAILS_HEADER);
-    expect(row?.price).toMatchObject({ newMinor: suggestedPrice(14900, "PLN", 800), suggested: true, oldMinor: null });
+    expect(row?.price).toMatchObject({
+      newMinor: suggestedPrice(14900, "PLN", 800),
+      suggested: true,
+      oldMinor: null,
+    });
     expect(row?.price?.newMinor).toBe(26900);
   });
 
   it("a create row missing a required column is an error naming it", () => {
     const [row] = plan([NEW]);
     expect(row?.outcome).toBe("error");
-    expect(row?.issues).toContainEqual({ rule: "import.required", column: "product_type", severity: "hard" });
+    expect(row?.issues).toContainEqual({
+      rule: "import.required",
+      column: "product_type",
+      severity: "hard",
+    });
   });
 });
 
@@ -141,8 +206,16 @@ describe("money cells (AC-44, T-46)", () => {
 
   it("12,50 and 12.50 are the same integer; 1.250,00 is a row error", () => {
     // Below the payout: the plan still reads both decimal styles as 1250.
-    expect(priced("12,50")?.issues).toContainEqual({ rule: "price.below_payout", column: "price", severity: "hard" });
-    expect(priced("12.50")?.issues).toContainEqual({ rule: "price.below_payout", column: "price", severity: "hard" });
+    expect(priced("12,50")?.issues).toContainEqual({
+      rule: "price.below_payout",
+      column: "price",
+      severity: "hard",
+    });
+    expect(priced("12.50")?.issues).toContainEqual({
+      rule: "price.below_payout",
+      column: "price",
+      severity: "hard",
+    });
     expect(rules(priced("1.250,00"))).toEqual(["price.integer_minor"]);
     expect(rules(priced("229.001"))).toEqual(["price.integer_minor"]);
     expect(rules(priced("1 229"))).toEqual(["price.integer_minor"]);
@@ -156,32 +229,60 @@ describe("money cells (AC-44, T-46)", () => {
   });
 
   it("a currency other than the country's and a florist currency other than the payout's", () => {
-    expect(rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,299.00,EUR,,,"])[0])).toEqual(["price.currency"]);
-    expect(rules(plan(["FO-BQ-046,pl-lipa,stems_15,,149.00,EUR,,,,,,"])[0])).toEqual(["price.currency"]);
+    expect(
+      rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,299.00,EUR,,,"])[0]),
+    ).toEqual(["price.currency"]);
+    expect(
+      rules(plan(["FO-BQ-046,pl-lipa,stems_15,,149.00,EUR,,,,,,"])[0]),
+    ).toEqual(["price.currency"]);
   });
 
   it("66 % share warns, net at the payout refuses, one minor unit above passes the hard rule", () => {
-    expect(rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,239.00,PLN,,,"])[0])).toEqual(["price.share_over_65"]);
+    expect(
+      rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,239.00,PLN,,,"])[0]),
+    ).toEqual(["price.share_over_65"]);
     // 160.92 PLN gross at 8 % VAT is 149.00 net: equal to the payout.
-    expect(rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,160.92,PLN,,,"])[0])).toContain("price.below_payout");
-    expect(rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,160.93,PLN,,,"])[0])).not.toContain("price.below_payout");
+    expect(
+      rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,160.92,PLN,,,"])[0]),
+    ).toContain("price.below_payout");
+    expect(
+      rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,PL,160.93,PLN,,,"])[0]),
+    ).not.toContain("price.below_payout");
   });
 
   it("a same-day second change on an active product is an error; on a draft it is not", () => {
-    expect(rules(plan(["FO-BQ-042,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"])[0])).toEqual(["price.same_day"]);
-    expect(rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"])[0])).toEqual([]);
+    expect(
+      rules(plan(["FO-BQ-042,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"])[0]),
+    ).toEqual(["price.same_day"]);
+    expect(
+      rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"])[0]),
+    ).toEqual([]);
   });
 
   it("beyond 30 % on an active product warns; 29 % does not; on a draft it is a flag only", () => {
     const over = plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,359.00,PLN,,,"])[0];
     expect(rules(over)).toEqual(["price.change_over_30"]);
     expect(over?.price?.changeBp).toBe(3346);
-    expect(rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,349.00,PLN,,,"])[0])).toEqual([]);
+    expect(
+      rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,349.00,PLN,,,"])[0]),
+    ).toEqual([]);
     const draft = new Map(SNAPSHOT.products);
-    draft.set("FO-BQ-041", product("FO-BQ-041", { firstActive: false, exposed: false }));
-    const parsed = parseImportFile(new TextEncoder().encode(`${HEADER}\nFO-BQ-041,pl-lipa,stems_15,,,,PL,359.00,PLN,,,\n`), "csv");
+    draft.set(
+      "FO-BQ-041",
+      product("FO-BQ-041", { firstActive: false, exposed: false }),
+    );
+    const parsed = parseImportFile(
+      new TextEncoder().encode(
+        `${HEADER}\nFO-BQ-041,pl-lipa,stems_15,,,,PL,359.00,PLN,,,\n`,
+      ),
+      "csv",
+    );
     if (!parsed.ok) throw new Error("refused");
-    const [row] = planImport(parsed.parsed, { ...SNAPSHOT, products: draft }, ADMIN).rows;
+    const [row] = planImport(
+      parsed.parsed,
+      { ...SNAPSHOT, products: draft },
+      ADMIN,
+    ).rows;
     expect(rules(row)).toEqual([]);
     expect(row?.price?.flagged).toBe(true);
   });
@@ -190,14 +291,21 @@ describe("money cells (AC-44, T-46)", () => {
     const priced = plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,,PLN,,,"])[0];
     expect(priced?.price).toBeNull();
     expect(priced?.outcome).toBe("skip");
-    const unpriced = plan(["FO-BQ-041,pl-lipa,stems_9,,99.00,PLN,PL,,PLN,,,"])[0];
-    expect(unpriced?.price).toMatchObject({ suggested: true, newMinor: suggestedPrice(9900, "PLN", 800) });
+    const unpriced = plan([
+      "FO-BQ-041,pl-lipa,stems_9,,99.00,PLN,PL,,PLN,,,",
+    ])[0];
+    expect(unpriced?.price).toMatchObject({
+      suggested: true,
+      newMinor: suggestedPrice(9900, "PLN", 800),
+    });
     const noPayout = plan(["FO-BQ-041,pl-lipa,stems_9,,,,PL,,PLN,,,"])[0];
     expect(rules(noPayout)).toEqual(["price.no_suggestion"]);
   });
 
   it("a country without a VAT rate makes its price rows errors", () => {
-    expect(rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,RO,299.00,RON,,,"])[0])).toEqual(["price.no_vat_rate"]);
+    expect(
+      rules(plan(["FO-BQ-046,pl-lipa,stems_15,,,,RO,299.00,RON,,,"])[0]),
+    ).toEqual(["price.no_vat_rate"]);
   });
 
   it("ImportRowSchema has no net-of-VAT and no buyer-country key", () => {
@@ -208,49 +316,101 @@ describe("money cells (AC-44, T-46)", () => {
 
 describe("within-file conflicts mark every row involved (AC-42)", () => {
   it("two rows for one (SKU, size, country)", () => {
-    const rows = plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,", "FO-BQ-041,pl-lipa,stems_15,,,,PL,289.00,PLN,,,"]);
-    expect(rows.map((row) => rules(row).includes("import.duplicate_row"))).toEqual([true, true]);
+    const rows = plan([
+      "FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,",
+      "FO-BQ-041,pl-lipa,stems_15,,,,PL,289.00,PLN,,,",
+    ]);
+    expect(
+      rows.map((row) => rules(row).includes("import.duplicate_row")),
+    ).toEqual([true, true]);
   });
 
   it("a product-level value differing between rows of one SKU", () => {
-    const rows = plan(["FO-BQ-041,pl-lipa,stems_15,,,,,,,,,", "FO-BQ-041,pl-demo,stems_9,,,,,,,,,"]);
-    expect(rows.map((row) => rules(row).includes("import.level_mismatch"))).toEqual([true, true]);
+    const rows = plan([
+      "FO-BQ-041,pl-lipa,stems_15,,,,,,,,,",
+      "FO-BQ-041,pl-demo,stems_9,,,,,,,,,",
+    ]);
+    expect(
+      rows.map((row) => rules(row).includes("import.level_mismatch")),
+    ).toEqual([true, true]);
   });
 
   it("two default sizes for one SKU", () => {
-    const rows = plan(["FO-BQ-041,pl-lipa,stems_9,yes,,,,,,,,", "FO-BQ-041,pl-lipa,stems_15,yes,,,,,,,,"]);
-    expect(rows.map((row) => rules(row).includes("tier.default_one"))).toEqual([true, true]);
+    const rows = plan([
+      "FO-BQ-041,pl-lipa,stems_9,yes,,,,,,,,",
+      "FO-BQ-041,pl-lipa,stems_15,yes,,,,,,,,",
+    ]);
+    expect(rows.map((row) => rules(row).includes("tier.default_one"))).toEqual([
+      true,
+      true,
+    ]);
   });
 
   it("one slug for two SKUs in a locale, and a slug taken in the database", () => {
     const rows = plan(
-      [`FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,same-slug,${DESCRIPTION}${NEW_DETAILS}`, `FO-BQ-048,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,same-slug,${DESCRIPTION}${NEW_DETAILS}`],
+      [
+        `FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,same-slug,${DESCRIPTION}${NEW_DETAILS}`,
+        `FO-BQ-048,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,same-slug,${DESCRIPTION}${NEW_DETAILS}`,
+      ],
       ADMIN,
       NEW_DETAILS_HEADER,
     );
     expect(rows.map(rules)).toEqual([["slug.unique"], ["slug.unique"]]);
-    const taken = plan([`FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,taken-slug,${DESCRIPTION}${NEW_DETAILS}`], ADMIN, NEW_DETAILS_HEADER);
+    const taken = plan(
+      [
+        `FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,taken-slug,${DESCRIPTION}${NEW_DETAILS}`,
+      ],
+      ADMIN,
+      NEW_DETAILS_HEADER,
+    );
     expect(rules(taken[0])).toEqual(["slug.unique"]);
   });
 });
 
 describe("florists, permissions, locales (AC-45, AC-47 preview half)", () => {
   it("an unknown florist, a demo florist in production, a paused florist", () => {
-    expect(rules(plan(["FO-BQ-041,pl-nobody,stems_15,,,,,,,,,"])[0])).toEqual(["import.unknown_florist"]);
-    expect(rules(plan(["FO-BQ-041,pl-demo,stems_15,,,,,,,,,"])[0])).toEqual(["import.unknown_florist"]);
-    expect(rules(plan(["FO-BQ-041,pl-paused,stems_15,,,,,,,,,"])[0])).toEqual(["import.florist_inactive"]);
+    expect(rules(plan(["FO-BQ-041,pl-nobody,stems_15,,,,,,,,,"])[0])).toEqual([
+      "import.unknown_florist",
+    ]);
+    expect(rules(plan(["FO-BQ-041,pl-demo,stems_15,,,,,,,,,"])[0])).toEqual([
+      "import.unknown_florist",
+    ]);
+    expect(rules(plan(["FO-BQ-041,pl-paused,stems_15,,,,,,,,,"])[0])).toEqual([
+      "import.florist_inactive",
+    ]);
   });
 
   it("a price row without price.edit and a florist price without catalogue.supplier", () => {
-    const content: ImportActor = { mayPrice: false, maySupplier: false, locales: ["en"] };
-    expect(rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"], content)[0])).toEqual(["import.permission"]);
-    expect(rules(plan(["FO-BQ-041,pl-lipa,stems_15,,159.00,PLN,,,,,,"], content)[0])).toEqual(["import.permission"]);
+    const content: ImportActor = {
+      mayPrice: false,
+      maySupplier: false,
+      locales: ["en"],
+    };
+    expect(
+      rules(
+        plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"], content)[0],
+      ),
+    ).toEqual(["import.permission"]);
+    expect(
+      rules(plan(["FO-BQ-041,pl-lipa,stems_15,,159.00,PLN,,,,,,"], content)[0]),
+    ).toEqual(["import.permission"]);
   });
 
   it("a copy column outside the uploader's locales", () => {
     const enOnly: ImportActor = { ...ADMIN, locales: ["en", "en-gb"] };
-    const [row] = plan(["FO-BQ-041,pl-lipa,stems_15,,,,,,,,,,Bukiet róż"], enOnly, `${HEADER},name_pl`);
-    expect(row?.issues).toEqual([{ rule: "copy.locale_not_granted", column: "name_pl", severity: "hard", locale: "pl" }]);
+    const [row] = plan(
+      ["FO-BQ-041,pl-lipa,stems_15,,,,,,,,,,Bukiet róż"],
+      enOnly,
+      `${HEADER},name_pl`,
+    );
+    expect(row?.issues).toEqual([
+      {
+        rule: "copy.locale_not_granted",
+        column: "name_pl",
+        severity: "hard",
+        locale: "pl",
+      },
+    ]);
   });
 });
 
@@ -258,7 +418,9 @@ describe("copy and slugs (AC-42, AC-46, T-48)", () => {
   it("Bukiet róż folds to bukiet-roz exactly; ü and ß follow the slug rule's own fold", () => {
     expect(asciiFoldSlug("Bukiet róż")).toBe("bukiet-roz");
     const [row] = plan(
-      [`FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,,${DESCRIPTION}${NEW_DETAILS},Bukiet róż`],
+      [
+        `FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,,${DESCRIPTION}${NEW_DETAILS},Bukiet róż`,
+      ],
       ADMIN,
       `${NEW_DETAILS_HEADER},name_pl`,
     );
@@ -270,22 +432,41 @@ describe("copy and slugs (AC-42, AC-46, T-48)", () => {
   });
 
   it("a malformed typed slug is slug.shape, never suffixed", () => {
-    const [row] = plan([`FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,Bad Slug,${DESCRIPTION}${NEW_DETAILS}`], ADMIN, NEW_DETAILS_HEADER);
+    const [row] = plan(
+      [
+        `FO-BQ-047,pl-lipa,stems_15,yes,149.00,PLN,,,,Red roses,Bad Slug,${DESCRIPTION}${NEW_DETAILS}`,
+      ],
+      ADMIN,
+      NEW_DETAILS_HEADER,
+    );
     expect(rules(row)).toEqual(["slug.shape"]);
   });
 
   it("a slug change on an exposed product is locked", () => {
-    expect(rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,,,,,new-slug,"])[0])).toContain("copy.slug_locked");
+    expect(
+      rules(plan(["FO-BQ-041,pl-lipa,stems_15,,,,,,,,new-slug,"])[0]),
+    ).toContain("copy.slug_locked");
   });
 
   it("changing approved English text is a copy.reopens_approved warning naming en", () => {
-    const [row] = plan([`FO-BQ-041,pl-lipa,stems_15,,,,,,,,,${DESCRIPTION} today`]);
+    const [row] = plan([
+      `FO-BQ-041,pl-lipa,stems_15,,,,,,,,,${DESCRIPTION} today`,
+    ]);
     expect(row?.outcome).toBe("update");
-    expect(row?.issues).toEqual([{ rule: "copy.reopens_approved", column: "description_en", severity: "soft", locale: "en" }]);
+    expect(row?.issues).toEqual([
+      {
+        rule: "copy.reopens_approved",
+        column: "description_en",
+        severity: "soft",
+        locale: "en",
+      },
+    ]);
   });
 
   it("copy rules come from the shared validators with their ids", () => {
-    const [row] = plan(["FO-BQ-041,pl-lipa,stems_15,,,,,,,Roses from www.example.com,,"]);
+    const [row] = plan([
+      "FO-BQ-041,pl-lipa,stems_15,,,,,,,Roses from www.example.com,,",
+    ]);
     expect(rules(row)).toContain("copy.contact");
   });
 });
@@ -293,12 +474,18 @@ describe("copy and slugs (AC-42, AC-46, T-48)", () => {
 describe("the florist export (AC-40, T-42)", () => {
   it("uploading the export unchanged previews every row as skip", () => {
     const exported = floristExportRows(SNAPSHOT, "pl-lipa", ADMIN.locales);
-    expect(exported.map((row) => `${row["sku"] ?? ""}/${row["size"] ?? ""}/${row["country"] ?? ""}`)).toEqual([
-      "FO-BQ-041/stems_15/PL",
-      "FO-BQ-042/stems_15/PL",
-    ]);
+    expect(
+      exported.map(
+        (row) =>
+          `${row["sku"] ?? ""}/${row["size"] ?? ""}/${row["country"] ?? ""}`,
+      ),
+    ).toEqual(["FO-BQ-041/stems_15/PL", "FO-BQ-042/stems_15/PL"]);
     for (const format of ["csv", "xlsx"] as const) {
-      const bytes = buildImportFile({ format, rows: exported, instructions: [] });
+      const bytes = buildImportFile({
+        format,
+        rows: exported,
+        instructions: [],
+      });
       const parsed = parseImportFile(bytes, format);
       if (!parsed.ok) throw new Error(parsed.refusal.code);
       const result = planImport(parsed.parsed, SNAPSHOT, ADMIN);
@@ -307,12 +494,32 @@ describe("the florist export (AC-40, T-42)", () => {
   });
 
   it("the plan hash is stable and moves with the data", () => {
-    const parsed = parseImportFile(new TextEncoder().encode(`${HEADER}\nFO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,\n`), "csv");
+    const parsed = parseImportFile(
+      new TextEncoder().encode(
+        `${HEADER}\nFO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,\n`,
+      ),
+      "csv",
+    );
     if (!parsed.ok) throw new Error("refused");
     const first = planImport(parsed.parsed, SNAPSHOT, ADMIN);
     expect(planImport(parsed.parsed, SNAPSHOT, ADMIN).hash).toBe(first.hash);
     const moved = new Map(SNAPSHOT.products);
-    moved.set("FO-BQ-041", product("FO-BQ-041", { prices: [{ iso2: "PL", tierKey: "stems_15", retailMinor: 27900, activeFrom: "2026-11-01", lowestMinor: 26900 }] }));
-    expect(planImport(parsed.parsed, { ...SNAPSHOT, products: moved }, ADMIN).hash).not.toBe(first.hash);
+    moved.set(
+      "FO-BQ-041",
+      product("FO-BQ-041", {
+        prices: [
+          {
+            iso2: "PL",
+            tierKey: "stems_15",
+            retailMinor: 27900,
+            activeFrom: "2026-11-01",
+            lowestMinor: 26900,
+          },
+        ],
+      }),
+    );
+    expect(
+      planImport(parsed.parsed, { ...SNAPSHOT, products: moved }, ADMIN).hash,
+    ).not.toBe(first.hash);
   });
 });

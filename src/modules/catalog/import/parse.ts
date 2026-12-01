@@ -21,7 +21,12 @@ import { CATALOGUE_IMPORT_LIMITS } from "@/config/catalogue-import";
 import { startsWithFormulaLead } from "../validate/catalogue";
 
 import { readCsv } from "./csv";
-import { type ImportColumn, ImportRowSchema, importColumn, IMPORT_COLUMNS } from "./columns";
+import {
+  type ImportColumn,
+  ImportRowSchema,
+  importColumn,
+  IMPORT_COLUMNS,
+} from "./columns";
 import { type SheetCell, readXlsx } from "./xlsx";
 
 /** What the uploader's file name says it is; the bytes decide what it is. */
@@ -148,7 +153,10 @@ function isRefusal<T>(value: T | FileRefusal): value is FileRefusal {
   return !Array.isArray(value);
 }
 
-function refused(code: FileRefusalCode, extra: Omit<FileRefusal, "code"> = {}): ParseResult {
+function refused(
+  code: FileRefusalCode,
+  extra: Omit<FileRefusal, "code"> = {},
+): ParseResult {
   return { ok: false, refusal: { code, ...extra } };
 }
 
@@ -157,7 +165,9 @@ function trimSpaces(text: string): string {
 }
 
 function isBlank(cell: SheetCell | undefined): boolean {
-  return cell === undefined || (cell.kind === "text" && trimSpaces(cell.text) === "");
+  return (
+    cell === undefined || (cell.kind === "text" && trimSpaces(cell.text) === "")
+  );
 }
 
 /** One cell as its column's normalised text, or the row error it is. */
@@ -179,7 +189,9 @@ export function normaliseCell(
     case "number":
       if (column.kind === "money") return { rule: "price.number_cell" };
       if (column.kind === "integer") {
-        return /^\d{1,4}$/u.test(cell.raw) ? { value: cell.raw } : { rule: "import.cell_format" };
+        return /^\d{1,4}$/u.test(cell.raw)
+          ? { value: cell.raw }
+          : { rule: "import.cell_format" };
       }
       return checkText(column, cell.raw, limits);
     case "text":
@@ -194,15 +206,24 @@ function checkText(
 ): { readonly value?: string; readonly rule?: CellRule } {
   const trimmed = trimSpaces(text);
   if (trimmed === "") return {};
-  if ([...trimmed].length > limits.maxCellChars) return { rule: "import.cell_too_long" };
+  if ([...trimmed].length > limits.maxCellChars)
+    return { rule: "import.cell_too_long" };
   if (startsWithFormulaLead(trimmed)) return { rule: "copy.formula_lead" };
   const value =
-    column.kind === "country" || column.kind === "currency" ? trimmed.toUpperCase() : trimmed;
-  return column.schema.safeParse(value).success ? { value } : { rule: "import.cell_format" };
+    column.kind === "country" || column.kind === "currency"
+      ? trimmed.toUpperCase()
+      : trimmed;
+  return column.schema.safeParse(value).success
+    ? { value }
+    : { rule: "import.cell_format" };
 }
 
-function gridOf(bytes: Uint8Array, declared: DeclaredFormat): Grid | FileRefusal {
-  if (declared === "xls" || startsWith(bytes, OLE2)) return { code: "format_xls" };
+function gridOf(
+  bytes: Uint8Array,
+  declared: DeclaredFormat,
+): Grid | FileRefusal {
+  if (declared === "xls" || startsWith(bytes, OLE2))
+    return { code: "format_xls" };
   if (declared === "xlsm") return { code: "format_macro" };
   if (declared === "ods") return { code: "format_ods" };
   if (declared === "other") return { code: "format_unknown" };
@@ -221,26 +242,37 @@ function gridOf(bytes: Uint8Array, declared: DeclaredFormat): Grid | FileRefusal
 }
 
 /** Header cell ids by position, or the refusal the header is. */
-function headerOf(grid: Grid, headerIndex: number): (ImportColumn | undefined)[] | FileRefusal {
+function headerOf(
+  grid: Grid,
+  headerIndex: number,
+): (ImportColumn | undefined)[] | FileRefusal {
   const header = grid[headerIndex]?.cells ?? [];
   const columns: (ImportColumn | undefined)[] = [];
   const seen = new Set<string>();
   for (const [position, cell] of header.entries()) {
     if (isBlank(cell)) {
-      const used = grid.slice(headerIndex + 1).some((row) => !isBlank(row.cells[position]));
+      const used = grid
+        .slice(headerIndex + 1)
+        .some((row) => !isBlank(row.cells[position]));
       if (used) return { code: "column_unknown", count: position + 1 };
       columns.push(undefined);
       continue;
     }
     const id = cell?.kind === "text" ? trimSpaces(cell.text).toLowerCase() : "";
     const column = importColumn(id);
-    if (column === undefined) return { code: "column_unknown", count: position + 1 };
-    if (seen.has(column.id)) return { code: "column_duplicate", column: column.id };
+    if (column === undefined)
+      return { code: "column_unknown", count: position + 1 };
+    if (seen.has(column.id))
+      return { code: "column_duplicate", column: column.id };
     seen.add(column.id);
     columns.push(column);
   }
-  const missing = IMPORT_COLUMNS.find((item) => item.requiredInHeader && !seen.has(item.id));
-  return missing === undefined ? columns : { code: "column_missing", column: missing.id };
+  const missing = IMPORT_COLUMNS.find(
+    (item) => item.requiredInHeader && !seen.has(item.id),
+  );
+  return missing === undefined
+    ? columns
+    : { code: "column_missing", column: missing.id };
 }
 
 /** Reads an uploaded file into normalised rows, or refuses it whole. */
@@ -253,7 +285,9 @@ export function parseImportFile(
   if (bytes.byteLength === 0) return refused("empty");
   const grid = gridOf(bytes, declared);
   if (isRefusal(grid)) return { ok: false, refusal: grid };
-  const headerIndex = grid.findIndex((row) => row.cells.some((cell) => !isBlank(cell)));
+  const headerIndex = grid.findIndex((row) =>
+    row.cells.some((cell) => !isBlank(cell)),
+  );
   if (headerIndex === -1) return refused("empty");
   const header = headerOf(grid, headerIndex);
   if (isRefusal(header)) return { ok: false, refusal: header };
@@ -261,20 +295,27 @@ export function parseImportFile(
     .slice(headerIndex + 1)
     .filter((row) => row.cells.some((cell) => !isBlank(cell)));
   if (data.length === 0) return refused("empty");
-  if (data.length > limits.maxRows) return refused("too_many_rows", { count: data.length });
+  if (data.length > limits.maxRows)
+    return refused("too_many_rows", { count: data.length });
   const rows: ParsedRow[] = data.map((row) => {
     const cells: Record<string, string> = {};
     const issues: CellIssue[] = [];
     header.forEach((column, position) => {
       if (column === undefined) return;
       const normal = normaliseCell(column, row.cells[position], limits);
-      if (normal.rule !== undefined) issues.push({ column: column.id, rule: normal.rule });
+      if (normal.rule !== undefined)
+        issues.push({ column: column.id, rule: normal.rule });
       if (normal.value !== undefined) cells[column.id] = normal.value;
     });
     return { line: row.line, cells, issues };
   });
-  const skus = new Set(rows.flatMap((row) => (row.cells["sku"] === undefined ? [] : [row.cells["sku"]])));
-  if (skus.size > limits.maxSkus) return refused("too_many_skus", { count: skus.size });
+  const skus = new Set(
+    rows.flatMap((row) =>
+      row.cells["sku"] === undefined ? [] : [row.cells["sku"]],
+    ),
+  );
+  if (skus.size > limits.maxSkus)
+    return refused("too_many_skus", { count: skus.size });
   const format = startsWith(bytes, ZIP) ? "xlsx" : "csv";
   return {
     ok: true,

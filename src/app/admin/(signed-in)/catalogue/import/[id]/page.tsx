@@ -69,7 +69,12 @@ const QuerySchema = z
   })
   .catch({});
 
-const OUTCOME_TONE = { create: "ok", update: "ink", skip: "plain", error: "bad" } as const;
+const OUTCOME_TONE = {
+  create: "ok",
+  update: "ink",
+  skip: "plain",
+  error: "bad",
+} as const;
 
 function isImportRule(rule: string): rule is ImportRuleId {
   return (IMPORT_RULES as readonly string[]).includes(rule);
@@ -91,35 +96,53 @@ function countryLocale(iso2: string): LocaleCode | undefined {
   return launchLocales.find((code) => code === iso2.toLowerCase());
 }
 
-function money(amountMinor: number, currency: string, locale: LocaleCode): string {
-  return isCurrencyCode(currency) ? formatMoney({ amountMinor, currency }, locale) : String(amountMinor);
+function money(
+  amountMinor: number,
+  currency: string,
+  locale: LocaleCode,
+): string {
+  return isCurrencyCode(currency)
+    ? formatMoney({ amountMinor, currency }, locale)
+    : String(amountMinor);
 }
 
 function PriceLine({ price }: { readonly price: ImportPrice }): ReactElement {
   const local = countryLocale(price.country);
   const fresh = money(price.newMinor, price.currency, "en");
-  const localText = local === undefined ? "" : ` (${money(price.newMinor, price.currency, local)})`;
+  const localText =
+    local === undefined
+      ? ""
+      : ` (${money(price.newMinor, price.currency, local)})`;
   return (
     <p className="text-[14px]">
       {price.oldMinor === null
-        ? adminT("admin.catalogue.import.check.priceNew", { country: price.country, new: `${fresh}${localText}` })
+        ? adminT("admin.catalogue.import.check.priceNew", {
+            country: price.country,
+            new: `${fresh}${localText}`,
+          })
         : adminT("admin.catalogue.import.check.price", {
             country: price.country,
             old: money(price.oldMinor, price.currency, "en"),
             new: `${fresh}${localText}`,
           })}
-      {price.changeBp === null ? null : ` · ${formatPercentBp(price.changeBp, "en")}`}
+      {price.changeBp === null
+        ? null
+        : ` · ${formatPercentBp(price.changeBp, "en")}`}
       {price.lowestMinor === null
         ? null
         : ` · ${adminT("admin.catalogue.import.check.lowest", { lowest: money(price.lowestMinor, price.currency, "en") })}`}
       {price.suggested ? (
         <>
           {" "}
-          <AdminChip tone="sky">{adminT("admin.catalogue.import.check.suggested")}</AdminChip>
+          <AdminChip tone="sky">
+            {adminT("admin.catalogue.import.check.suggested")}
+          </AdminChip>
         </>
       ) : null}
       {price.flagged ? (
-        <span className="text-ink-3 block text-[13px]">{adminT("admin.catalogue.import.check.flagged")}</span>
+        <span className="text-ink-3 block text-[13px]">
+          {adminT("admin.catalogue.import.check.flagged")}
+        </span>
       ) : null}
     </p>
   );
@@ -136,8 +159,15 @@ function IssueLine({ issue }: { readonly issue: PlanIssue }): ReactElement {
 
 function What({ row }: { readonly row: PlanRow }): ReactNode {
   const parts: ReactNode[] = [];
-  if (row.outcome === "create" && row.derivedSlugs.length + row.changes.length > 0) {
-    parts.push(<p key="new" className="font-bold">{adminT("admin.catalogue.import.check.newBouquet")}</p>);
+  if (
+    row.outcome === "create" &&
+    row.derivedSlugs.length + row.changes.length > 0
+  ) {
+    parts.push(
+      <p key="new" className="font-bold">
+        {adminT("admin.catalogue.import.check.newBouquet")}
+      </p>,
+    );
   }
   if (row.changes.length > 0) {
     parts.push(
@@ -159,11 +189,13 @@ function What({ row }: { readonly row: PlanRow }): ReactNode {
   for (const derived of row.derivedSlugs) {
     parts.push(
       <p key={`slug-${derived.locale}`} className="text-[14px]">
-        {adminT("admin.catalogue.import.check.derivedSlug", derived)} {adminT("admin.catalogue.import.check.derived")}
+        {adminT("admin.catalogue.import.check.derivedSlug", derived)}{" "}
+        {adminT("admin.catalogue.import.check.derived")}
       </p>,
     );
   }
-  if (row.price !== null) parts.push(<PriceLine key="price" price={row.price} />);
+  if (row.price !== null)
+    parts.push(<PriceLine key="price" price={row.price} />);
   if (row.issues.length > 0) {
     parts.push(
       <ul key="issues" className="grid gap-[2px] text-[14px]">
@@ -174,14 +206,19 @@ function What({ row }: { readonly row: PlanRow }): ReactNode {
     );
   }
   if (parts.length === 0) {
-    parts.push(<p key="same" className="text-ink-3">{adminT("admin.catalogue.import.check.same")}</p>);
+    parts.push(
+      <p key="same" className="text-ink-3">
+        {adminT("admin.catalogue.import.check.same")}
+      </p>,
+    );
   }
   return <div className="grid gap-[6px]">{parts}</div>;
 }
 
 function matches(row: PlanRow, filter: Filter | undefined): boolean {
   if (filter === undefined) return true;
-  if (filter === "warning") return row.issues.some((issue) => issue.severity === "soft");
+  if (filter === "warning")
+    return row.issues.some((issue) => issue.severity === "soft");
   return row.outcome === filter;
 }
 
@@ -196,18 +233,28 @@ export default async function CatalogueImportCheckPage({
   const { id } = await params;
   const query = QuerySchema.parse(await searchParams);
   const view = await importView(
-    { userId: session.userId, requestId: await adminRequestId(), roles: session.roles },
+    {
+      userId: session.userId,
+      requestId: await adminRequestId(),
+      roles: session.roles,
+    },
     id,
   );
   if (view === undefined) notFound();
   const zone = session.timeZone;
   const n = (value: number): string => formatNumber(value, "en");
-  const until = new Date(view.createdAt.getTime() + CATALOGUE_IMPORT_LIMITS.payloadHours * 3_600_000);
+  const until = new Date(
+    view.createdAt.getTime() + CATALOGUE_IMPORT_LIMITS.payloadHours * 3_600_000,
+  );
   const plan = view.plan;
   const counts = plan?.counts ?? view.counts;
-  const warnings = plan === null ? new Map<string, PlanRow[]>() : warningsByRule(plan);
-  const missing = [...warnings.keys()].filter((rule) => (view.reasons[rule] ?? "") === "").length;
-  const rows = plan === null ? [] : plan.rows.filter((row) => matches(row, query.outcome));
+  const warnings =
+    plan === null ? new Map<string, PlanRow[]>() : warningsByRule(plan);
+  const missing = [...warnings.keys()].filter(
+    (rule) => (view.reasons[rule] ?? "") === "",
+  ).length;
+  const rows =
+    plan === null ? [] : plan.rows.filter((row) => matches(row, query.outcome));
   const size = CATALOGUE_IMPORT_LIMITS.previewPageSize;
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const page = Math.min(query.page ?? 1, pages);
@@ -219,7 +266,10 @@ export default async function CatalogueImportCheckPage({
     const text = search.toString();
     return `${BASE}/${view.id}${text === "" ? "" : `?${text}`}`;
   };
-  const tally: { key: "rows" | "create" | "update" | "skip" | "error" | "warning"; filter: Filter | undefined }[] = [
+  const tally: {
+    key: "rows" | "create" | "update" | "skip" | "error" | "warning";
+    filter: Filter | undefined;
+  }[] = [
     { key: "rows", filter: undefined },
     { key: "create", filter: "create" },
     { key: "update", filter: "update" },
@@ -227,22 +277,34 @@ export default async function CatalogueImportCheckPage({
     { key: "error", filter: "error" },
     { key: "warning", filter: "warning" },
   ];
-  const card = "bg-card grid gap-[10px] rounded-[12px] p-[16px] shadow-[inset_0_0_0_1px_var(--color-rule)]";
+  const card =
+    "bg-card grid gap-[10px] rounded-[12px] p-[16px] shadow-[inset_0_0_0_1px_var(--color-rule)]";
   const band = (tone: "danger" | "warning" | "ok"): string =>
     `${tone === "danger" ? "bg-blush" : "bg-card"} grid gap-[4px] rounded-[10px] p-[14px] [border-inline-start:4px_solid_var(--color-${tone === "ok" ? "leaf" : tone})]`;
 
   return (
-    <AdminFrame session={session} current="catalogue" backupWarning={await catalogueBackupWarning()}>
+    <AdminFrame
+      session={session}
+      current="catalogue"
+      backupWarning={await catalogueBackupWarning()}
+    >
       <div className="grid gap-[18px]">
         <header className="grid gap-[4px]">
           <a href={BASE} className="text-ink-2 text-[14px]">
             {adminT("admin.catalogue.import.check.back")}
           </a>
-          <AdminPageTitle>{adminT("admin.catalogue.import.check.title")}</AdminPageTitle>
+          <AdminPageTitle>
+            {adminT("admin.catalogue.import.check.title")}
+          </AdminPageTitle>
           <p className="text-ink-3 text-[14px]">
             {adminT("admin.catalogue.import.check.meta", {
               format: adminT(`admin.catalogue.import.format.${view.format}`),
-              uploaded: formatDate(view.createdAt, "en", "dayMonthYearTime", zone),
+              uploaded: formatDate(
+                view.createdAt,
+                "en",
+                "dayMonthYearTime",
+                zone,
+              ),
               zone,
               by: view.createdBy,
               until: formatDate(until, "en", "dayMonthYearTime", zone),
@@ -251,65 +313,103 @@ export default async function CatalogueImportCheckPage({
         </header>
         <nav aria-label={adminT("admin.catalogue.import.check.steps.label")}>
           <ol className="flex flex-wrap gap-[14px] text-[14px]">
-            {(["upload", "check", "apply", "photos"] as const).map((step, index) => (
-              <li
-                key={step}
-                {...(step === "check" ? { "aria-current": "step" as const } : {})}
-                className={step === "check" ? "text-ink font-bold" : "text-ink-3"}
-              >
-                {n(index + 1)} · {adminT(`admin.catalogue.import.check.steps.${step}`)}
-              </li>
-            ))}
+            {(["upload", "check", "apply", "photos"] as const).map(
+              (step, index) => (
+                <li
+                  key={step}
+                  {...(step === "check"
+                    ? { "aria-current": "step" as const }
+                    : {})}
+                  className={
+                    step === "check" ? "text-ink font-bold" : "text-ink-3"
+                  }
+                >
+                  {n(index + 1)} ·{" "}
+                  {adminT(`admin.catalogue.import.check.steps.${step}`)}
+                </li>
+              ),
+            )}
           </ol>
         </nav>
         <dl className="grid grid-cols-3 gap-[10px] md:grid-cols-6">
           {tally.map((item) => (
-            <div key={item.key} className="bg-card rounded-[10px] p-[12px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            <div
+              key={item.key}
+              className="bg-card rounded-[10px] p-[12px] shadow-[inset_0_0_0_1px_var(--color-rule)]"
+            >
               <dt className="text-ink-3 text-[12px] font-bold uppercase">
                 {adminT(`admin.catalogue.import.check.tally.${item.key}`)}
               </dt>
-              <dd className="text-[24px] font-bold tabular-nums">{n(counts[item.key])}</dd>
+              <dd className="text-[24px] font-bold tabular-nums">
+                {n(counts[item.key])}
+              </dd>
             </div>
           ))}
         </dl>
         {view.status === "expired" || plan === null ? (
           <div className={band("warning")} role="status">
-            <p className="font-bold">{adminT("admin.catalogue.import.check.expiredTitle")}</p>
-            <p className="text-[14px]">{adminT("admin.catalogue.import.check.expiredBody")}</p>
+            <p className="font-bold">
+              {adminT("admin.catalogue.import.check.expiredTitle")}
+            </p>
+            <p className="text-[14px]">
+              {adminT("admin.catalogue.import.check.expiredBody")}
+            </p>
             <a href={BASE} className={adminButtonClass("ghost")}>
               {adminT("admin.catalogue.import.check.uploadAgain")}
             </a>
           </div>
         ) : view.status === "applied" ? (
           <div className={band("ok")} role="status">
-            <p className="font-bold">{adminT("admin.catalogue.import.check.appliedTitle")}</p>
+            <p className="font-bold">
+              {adminT("admin.catalogue.import.check.appliedTitle")}
+            </p>
           </div>
         ) : (
           <div
-            className={band(counts.error > 0 ? "danger" : missing > 0 ? "warning" : "ok")}
+            className={band(
+              counts.error > 0 ? "danger" : missing > 0 ? "warning" : "ok",
+            )}
             role="status"
             aria-live="polite"
           >
             {plan.hash === view.planHash ? null : (
-              <AdminRefusal>{adminT("admin.catalogue.import.check.changed")}</AdminRefusal>
+              <AdminRefusal>
+                {adminT("admin.catalogue.import.check.changed")}
+              </AdminRefusal>
             )}
             {counts.error > 0 ? (
               <>
-                <p className="font-bold">{adminT("admin.catalogue.import.check.blockedErrors", { count: counts.error })}</p>
-                <p className="text-[14px]">{adminT("admin.catalogue.import.check.blockedErrorsBody")}</p>
+                <p className="font-bold">
+                  {adminT("admin.catalogue.import.check.blockedErrors", {
+                    count: counts.error,
+                  })}
+                </p>
+                <p className="text-[14px]">
+                  {adminT("admin.catalogue.import.check.blockedErrorsBody")}
+                </p>
                 <a href={BASE} className={adminButtonClass("ghost")}>
                   {adminT("admin.catalogue.import.check.uploadAgain")}
                 </a>
               </>
             ) : missing > 0 ? (
               <>
-                <p className="font-bold">{adminT("admin.catalogue.import.check.blockedReasons")}</p>
-                <p className="text-[14px]">{adminT("admin.catalogue.import.check.blockedReasonsBody", { count: missing })}</p>
+                <p className="font-bold">
+                  {adminT("admin.catalogue.import.check.blockedReasons")}
+                </p>
+                <p className="text-[14px]">
+                  {adminT("admin.catalogue.import.check.blockedReasonsBody", {
+                    count: missing,
+                  })}
+                </p>
               </>
             ) : (
               <>
-                <p className="font-bold">{adminT("admin.catalogue.import.check.ready")}</p>
-                <p className="text-[14px]">{adminT("admin.catalogue.import.check.readyBody")}</p>
+                <p className="font-bold">
+                  {adminT("admin.catalogue.import.check.ready")}
+                </p>
+                <p className="text-[14px]">
+                  {adminT("admin.catalogue.import.check.readyBody")}
+                </p>
               </>
             )}
           </div>
@@ -319,7 +419,13 @@ export default async function CatalogueImportCheckPage({
             <AdminTabs
               label={adminT("admin.catalogue.import.check.filters")}
               tabs={[
-                { key: "all", label: adminT("admin.catalogue.import.check.all"), href: href(undefined), current: query.outcome === undefined, count: n(counts.rows) },
+                {
+                  key: "all",
+                  label: adminT("admin.catalogue.import.check.all"),
+                  href: href(undefined),
+                  current: query.outcome === undefined,
+                  count: n(counts.rows),
+                },
                 ...FILTERS.map((filter) => ({
                   key: filter,
                   label: adminT(`admin.catalogue.import.check.tally.${filter}`),
@@ -330,14 +436,36 @@ export default async function CatalogueImportCheckPage({
               ]}
             />
             <AdminTable
-              caption={adminT(query.outcome === undefined ? "admin.catalogue.import.check.caption" : "admin.catalogue.import.check.captionFiltered")}
+              caption={adminT(
+                query.outcome === undefined
+                  ? "admin.catalogue.import.check.caption"
+                  : "admin.catalogue.import.check.captionFiltered",
+              )}
               columns={[
-                { key: "row", label: adminT("admin.catalogue.import.check.columns.row") },
-                { key: "sku", label: adminT("admin.catalogue.import.check.columns.sku") },
-                { key: "size", label: adminT("admin.catalogue.import.check.columns.size") },
-                { key: "country", label: adminT("admin.catalogue.import.check.columns.country") },
-                { key: "outcome", label: adminT("admin.catalogue.import.check.columns.outcome") },
-                { key: "what", label: adminT("admin.catalogue.import.check.columns.what") },
+                {
+                  key: "row",
+                  label: adminT("admin.catalogue.import.check.columns.row"),
+                },
+                {
+                  key: "sku",
+                  label: adminT("admin.catalogue.import.check.columns.sku"),
+                },
+                {
+                  key: "size",
+                  label: adminT("admin.catalogue.import.check.columns.size"),
+                },
+                {
+                  key: "country",
+                  label: adminT("admin.catalogue.import.check.columns.country"),
+                },
+                {
+                  key: "outcome",
+                  label: adminT("admin.catalogue.import.check.columns.outcome"),
+                },
+                {
+                  key: "what",
+                  label: adminT("admin.catalogue.import.check.columns.what"),
+                },
               ]}
               foot={
                 <div className="flex flex-wrap items-center justify-between gap-[10px] text-[13px]">
@@ -351,8 +479,16 @@ export default async function CatalogueImportCheckPage({
                     {adminT("admin.catalogue.import.check.pageSize")}
                   </span>
                   <span className="flex gap-[10px]">
-                    {page > 1 ? <a href={href(query.outcome, page - 1)}>{adminT("admin.catalogue.import.check.previous")}</a> : null}
-                    {page < pages ? <a href={href(query.outcome, page + 1)}>{adminT("admin.catalogue.import.check.next")}</a> : null}
+                    {page > 1 ? (
+                      <a href={href(query.outcome, page - 1)}>
+                        {adminT("admin.catalogue.import.check.previous")}
+                      </a>
+                    ) : null}
+                    {page < pages ? (
+                      <a href={href(query.outcome, page + 1)}>
+                        {adminT("admin.catalogue.import.check.next")}
+                      </a>
+                    ) : null}
                   </span>
                 </div>
               }
@@ -363,15 +499,26 @@ export default async function CatalogueImportCheckPage({
                   danger={row.outcome === "error"}
                   highlight={row.outcome === "create"}
                 >
-                  <th scope="row" className="border-rule border-b px-[14px] py-[10px] text-start align-top tabular-nums">
+                  <th
+                    scope="row"
+                    className="border-rule border-b px-[14px] py-[10px] text-start align-top tabular-nums"
+                  >
                     {n(row.line)}
                   </th>
-                  <td className="border-rule border-b px-[14px] py-[10px] align-top whitespace-nowrap">{row.sku ?? ""}</td>
-                  <td className="border-rule border-b px-[14px] py-[10px] align-top whitespace-nowrap">{row.size ?? ""}</td>
-                  <td className="border-rule border-b px-[14px] py-[10px] align-top">{row.country ?? ""}</td>
+                  <td className="border-rule border-b px-[14px] py-[10px] align-top whitespace-nowrap">
+                    {row.sku ?? ""}
+                  </td>
+                  <td className="border-rule border-b px-[14px] py-[10px] align-top whitespace-nowrap">
+                    {row.size ?? ""}
+                  </td>
+                  <td className="border-rule border-b px-[14px] py-[10px] align-top">
+                    {row.country ?? ""}
+                  </td>
                   <td className="border-rule border-b px-[14px] py-[10px] align-top">
                     <AdminChip tone={OUTCOME_TONE[row.outcome]}>
-                      {adminT(`admin.catalogue.import.check.outcome.${row.outcome}`)}
+                      {adminT(
+                        `admin.catalogue.import.check.outcome.${row.outcome}`,
+                      )}
                     </AdminChip>
                   </td>
                   <td className="border-rule border-b px-[14px] py-[10px] align-top">
@@ -382,14 +529,26 @@ export default async function CatalogueImportCheckPage({
             </AdminTable>
           </>
         )}
-        {plan === null || warnings.size === 0 || view.status !== "previewed" ? null : (
+        {plan === null ||
+        warnings.size === 0 ||
+        view.status !== "previewed" ? null : (
           <section className={card} aria-labelledby="import-reasons">
             <h2 id="import-reasons" className="text-[18px] font-bold">
               {adminT("admin.catalogue.import.reasons.title")}
             </h2>
-            <p className="text-ink-2 text-[14px]">{adminT("admin.catalogue.import.reasons.body")}</p>
-            {query.reasons === "saved" ? <AdminToast>{adminT("admin.catalogue.import.reasons.saved")}</AdminToast> : null}
-            {query.reasons === "refused" ? <AdminRefusal>{adminT("admin.catalogue.import.reasons.refused")}</AdminRefusal> : null}
+            <p className="text-ink-2 text-[14px]">
+              {adminT("admin.catalogue.import.reasons.body")}
+            </p>
+            {query.reasons === "saved" ? (
+              <AdminToast>
+                {adminT("admin.catalogue.import.reasons.saved")}
+              </AdminToast>
+            ) : null}
+            {query.reasons === "refused" ? (
+              <AdminRefusal>
+                {adminT("admin.catalogue.import.reasons.refused")}
+              </AdminRefusal>
+            ) : null}
             <form action={saveReasonsAction} className="grid gap-[14px]">
               <input type="hidden" name="importId" value={view.id} />
               {[...warnings.entries()].map(([rule, covered]) => (
@@ -400,17 +559,24 @@ export default async function CatalogueImportCheckPage({
                   <p className="text-ink-3 text-[13px]">
                     {adminT("admin.catalogue.import.reasons.rows", {
                       count: covered.length,
-                      rows: covered.map((row) => `${n(row.line)} (${row.sku ?? ""})`).join(", "),
+                      rows: covered
+                        .map((row) => `${n(row.line)} (${row.sku ?? ""})`)
+                        .join(", "),
                     })}
                   </p>
-                  <label htmlFor={`reason-${rule}`} className="text-ink-3 text-[12px] font-bold uppercase">
+                  <label
+                    htmlFor={`reason-${rule}`}
+                    className="text-ink-3 text-[12px] font-bold uppercase"
+                  >
                     {adminT("admin.catalogue.import.reasons.label")}
                   </label>
                   <textarea
                     id={`reason-${rule}`}
                     name={`reason.${rule}`}
                     defaultValue={view.reasons[rule] ?? ""}
-                    placeholder={adminT("admin.catalogue.import.reasons.placeholder")}
+                    placeholder={adminT(
+                      "admin.catalogue.import.reasons.placeholder",
+                    )}
                     maxLength={500}
                     rows={2}
                     className="border-field-edge bg-card rounded-[8px] border p-[8px] text-[14px]"

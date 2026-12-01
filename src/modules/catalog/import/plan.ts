@@ -21,10 +21,20 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-import { type CurrencyCode, currencyConfig, isCurrencyCode } from "@/config/currencies";
+import {
+  type CurrencyCode,
+  currencyConfig,
+  isCurrencyCode,
+} from "@/config/currencies";
 import { type LocaleCode, launchLocales } from "@/config/locales";
 
-import { type DatedRates, type Payout, marginVerdict, marginView, suggestedPrice } from "../cms/margin";
+import {
+  type DatedRates,
+  type Payout,
+  marginVerdict,
+  marginView,
+  suggestedPrice,
+} from "../cms/margin";
 import { parseMinorInput } from "../cms/money-input";
 import { pricePreview } from "../cms/price-change";
 import {
@@ -36,7 +46,11 @@ import {
 } from "../validate/catalogue";
 import { type RuleId, isHardRule } from "../validate/rules";
 
-import { IMPORT_COPY_FIELDS, IMPORT_COLUMNS, type ImportCopyField } from "./columns";
+import {
+  IMPORT_COPY_FIELDS,
+  IMPORT_COLUMNS,
+  type ImportCopyField,
+} from "./columns";
 import { type ParsedImport, type ParsedRow } from "./parse";
 import { asciiFoldSlug } from "./slug";
 
@@ -214,7 +228,9 @@ export const PlanRowSchema = z
     issues: z.array(PlanIssueSchema),
     price: ImportPriceSchema.nullable(),
     /** Slugs made from the name on a create row, per locale. */
-    derivedSlugs: z.array(z.object({ locale: z.string(), slug: z.string() }).strict()),
+    derivedSlugs: z.array(
+      z.object({ locale: z.string(), slug: z.string() }).strict(),
+    ),
   })
   .strict();
 export type PlanRow = z.infer<typeof PlanRowSchema>;
@@ -299,7 +315,10 @@ interface SkuGroup {
   readonly values: Map<string, string>;
 }
 
-function groupBy(rows: readonly ParsedRow[], key: (row: ParsedRow) => string | undefined): Map<string, ParsedRow[]> {
+function groupBy(
+  rows: readonly ParsedRow[],
+  key: (row: ParsedRow) => string | undefined,
+): Map<string, ParsedRow[]> {
   const groups = new Map<string, ParsedRow[]>();
   for (const row of rows) {
     const value = key(row);
@@ -310,7 +329,11 @@ function groupBy(rows: readonly ParsedRow[], key: (row: ParsedRow) => string | u
 }
 
 /** Product- or size-level values differing across `rows` mark every row that carries one. */
-function levelMismatches(rows: readonly ParsedRow[], level: "product" | "size", issues: RowIssues): Map<string, string> {
+function levelMismatches(
+  rows: readonly ParsedRow[],
+  level: "product" | "size",
+  issues: RowIssues,
+): Map<string, string> {
   const values = new Map<string, string>();
   for (const column of IMPORT_COLUMNS.filter((item) => item.level === level)) {
     const filled = rows.filter((row) => row.cells[column.id] !== undefined);
@@ -318,7 +341,8 @@ function levelMismatches(rows: readonly ParsedRow[], level: "product" | "size", 
     const first = filled[0]?.cells[column.id];
     if (first !== undefined) values.set(column.id, first);
     if (distinct.size > 1) {
-      for (const row of filled) issues.add(row.line, "import.level_mismatch", column.id);
+      for (const row of filled)
+        issues.add(row.line, "import.level_mismatch", column.id);
     }
   }
   return values;
@@ -351,28 +375,43 @@ function planProduct(
   const first = group.rows[0];
   const firstLine = first?.line ?? 1;
   const lineOf = (column: string): number =>
-    group.rows.find((row) => row.cells[column] !== undefined)?.line ?? firstLine;
+    group.rows.find((row) => row.cells[column] !== undefined)?.line ??
+    firstLine;
   const create = existing === undefined;
   const changes: PlanChange[] = [];
   const derivedSlugs: { locale: string; slug: string }[] = [];
 
   if (existing?.source === "seed") {
-    for (const row of group.rows) issues.add(row.line, "import.seed_sku", "sku");
+    for (const row of group.rows)
+      issues.add(row.line, "import.seed_sku", "sku");
   }
   // The florist: exists, not demo in production, and can make bouquets.
   const floristCode = group.values.get("florist");
-  const florist = floristCode === undefined ? undefined : snapshot.florists.get(floristCode);
+  const florist =
+    floristCode === undefined ? undefined : snapshot.florists.get(floristCode);
   if (floristCode !== undefined) {
-    if (florist === undefined || (snapshot.production && florist.status === "demo")) {
+    if (
+      florist === undefined ||
+      (snapshot.production && florist.status === "demo")
+    ) {
       issues.add(lineOf("florist"), "import.unknown_florist", "florist");
-    } else if (!(florist.status === "active" || florist.status === "onboarding" || florist.status === "demo")) {
+    } else if (!(
+      florist.status === "active" ||
+      florist.status === "onboarding" ||
+      florist.status === "demo"
+    )) {
       issues.add(lineOf("florist"), "import.florist_inactive", "florist");
     }
   }
   // Required columns of a create row (blank on every row of the SKU).
   if (create) {
-    for (const column of IMPORT_COLUMNS.filter((item) => item.requiredOnCreate && item.level === "product")) {
-      if (!group.values.has(column.id) && !hasCellIssue(group.rows, column.id)) {
+    for (const column of IMPORT_COLUMNS.filter(
+      (item) => item.requiredOnCreate && item.level === "product",
+    )) {
+      if (
+        !group.values.has(column.id) &&
+        !hasCellIssue(group.rows, column.id)
+      ) {
         issues.add(firstLine, "import.required", column.id);
       }
     }
@@ -386,18 +425,33 @@ function planProduct(
   }
   // Copy, per locale.
   for (const locale of launchLocales) {
-    const filled = IMPORT_COPY_FIELDS.filter((field) => group.values.has(`${field}_${locale}`));
+    const filled = IMPORT_COPY_FIELDS.filter((field) =>
+      group.values.has(`${field}_${locale}`),
+    );
     const altFilled = group.values.has(`primary_alt_${locale}`);
     if (filled.length === 0 && !altFilled) continue;
     if (!actor.locales.includes(locale)) {
-      for (const field of filled) issues.add(lineOf(`${field}_${locale}`), "copy.locale_not_granted", `${field}_${locale}`, locale);
-      if (altFilled) issues.add(lineOf(`primary_alt_${locale}`), "copy.locale_not_granted", `primary_alt_${locale}`, locale);
+      for (const field of filled)
+        issues.add(
+          lineOf(`${field}_${locale}`),
+          "copy.locale_not_granted",
+          `${field}_${locale}`,
+          locale,
+        );
+      if (altFilled)
+        issues.add(
+          lineOf(`primary_alt_${locale}`),
+          "copy.locale_not_granted",
+          `primary_alt_${locale}`,
+          locale,
+        );
       continue;
     }
     if (filled.length === 0) continue;
     const before = existing?.copy[locale];
     const value = (field: ImportCopyField): string =>
-      group.values.get(`${field}_${locale}`) ?? (before === undefined ? "" : String(before[COPY_KEY[field]]));
+      group.values.get(`${field}_${locale}`) ??
+      (before === undefined ? "" : String(before[COPY_KEY[field]]));
     let slug = value("slug");
     const nameColumn = `name_${locale}`;
     if (value("name") === "") {
@@ -409,15 +463,26 @@ function planProduct(
       derivedSlugs.push({ locale, slug });
     }
     const slugColumn = `slug_${locale}`;
-    const slugLine = lineOf(group.values.has(slugColumn) ? slugColumn : nameColumn);
-    for (const item of slugViolations(slug, slugColumn)) issues.add(slugLine, item.rule, slugColumn, locale);
+    const slugLine = lineOf(
+      group.values.has(slugColumn) ? slugColumn : nameColumn,
+    );
+    for (const item of slugViolations(slug, slugColumn))
+      issues.add(slugLine, item.rule, slugColumn, locale);
     const owner = snapshot.slugs.get(locale)?.get(slug);
-    const takenInDb = owner !== undefined && owner !== group.sku ? new Set([slug]) : new Set<string>();
-    for (const item of slugUniqueViolations(slug, takenInDb, slugColumn)) issues.add(slugLine, item.rule, slugColumn, locale);
+    const takenInDb =
+      owner !== undefined && owner !== group.sku
+        ? new Set([slug])
+        : new Set<string>();
+    for (const item of slugUniqueViolations(slug, takenInDb, slugColumn))
+      issues.add(slugLine, item.rule, slugColumn, locale);
     const inFile = fileSlugs.get(locale) ?? new Map<string, Set<string>>();
     inFile.set(slug, new Set([...(inFile.get(slug) ?? []), group.sku]));
     fileSlugs.set(locale, inFile);
-    if (before !== undefined && slug !== before.slug && existing?.exposed === true) {
+    if (
+      before !== undefined &&
+      slug !== before.slug &&
+      existing?.exposed === true
+    ) {
       issues.add(slugLine, "copy.slug_locked", slugColumn, locale);
     }
     const shape = {
@@ -437,21 +502,34 @@ function planProduct(
       const old = before === undefined ? null : String(before[COPY_KEY[field]]);
       if (old !== value(field)) {
         changed = true;
-        changes.push({ column: `${field}_${locale}`, old: old === "" ? null : old, new: value(field) });
+        changes.push({
+          column: `${field}_${locale}`,
+          old: old === "" ? null : old,
+          new: value(field),
+        });
       }
     }
     if (create || changed) {
-      for (const item of copyViolations(shape, { floristTerms: snapshot.floristTerms })) {
+      for (const item of copyViolations(shape, {
+        floristTerms: snapshot.floristTerms,
+      })) {
         const column = `${fieldColumn[item.field] ?? "name"}_${locale}`;
         issues.add(lineOf(column), item.rule, column, locale);
       }
     }
     if (changed && before?.reviewed === true) {
-      issues.add(lineOf(`${filled[0] ?? "name"}_${locale}`), "copy.reopens_approved", `${filled[0] ?? "name"}_${locale}`, locale);
+      issues.add(
+        lineOf(`${filled[0] ?? "name"}_${locale}`),
+        "copy.reopens_approved",
+        `${filled[0] ?? "name"}_${locale}`,
+        locale,
+      );
     }
   }
   // Tiers: the database's, overlaid by the file's sizes.
-  const tiers = new Map<string, SnapshotTier>((existing?.tiers ?? []).map((tier) => [tier.tierKey, tier]));
+  const tiers = new Map<string, SnapshotTier>(
+    (existing?.tiers ?? []).map((tier) => [tier.tierKey, tier]),
+  );
   const sizes = groupBy(group.rows, (row) => row.cells["size"]);
   let position = tiers.size;
   for (const [tierKey, rows] of sizes) {
@@ -462,17 +540,30 @@ function planProduct(
     const defaultText = values.get("size_default");
     tiers.set(tierKey, {
       tierKey,
-      stems: stemsText === undefined ? (before?.stems ?? null) : intOrNull(stemsText),
-      sort: sortText === undefined ? (before?.sort ?? position) : (intOrNull(sortText) ?? 0),
-      isDefault: defaultText === undefined ? (before?.isDefault ?? false) : defaultText === "yes",
+      stems:
+        stemsText === undefined
+          ? (before?.stems ?? null)
+          : intOrNull(stemsText),
+      sort:
+        sortText === undefined
+          ? (before?.sort ?? position)
+          : (intOrNull(sortText) ?? 0),
+      isDefault:
+        defaultText === undefined
+          ? (before?.isDefault ?? false)
+          : defaultText === "yes",
     });
     position += 1;
   }
   const tierBroken = tierViolations([...tiers.values()]);
   for (const item of tierBroken) {
     const index = /^tiers\.(\d+)\./u.exec(item.field)?.[1];
-    const tierKey = index === undefined ? undefined : [...tiers.keys()][Number.parseInt(index, 10)];
-    const rows = tierKey === undefined ? group.rows : (sizes.get(tierKey) ?? group.rows);
+    const tierKey =
+      index === undefined
+        ? undefined
+        : [...tiers.keys()][Number.parseInt(index, 10)];
+    const rows =
+      tierKey === undefined ? group.rows : (sizes.get(tierKey) ?? group.rows);
     const column = index === undefined ? "size_default" : "size_stems";
     for (const row of rows) issues.add(row.line, item.rule, column);
   }
@@ -480,7 +571,9 @@ function planProduct(
 }
 
 function hasCellIssue(rows: readonly ParsedRow[], column: string): boolean {
-  return rows.some((row) => row.issues.some((issue) => issue.column === column));
+  return rows.some((row) =>
+    row.issues.some((issue) => issue.column === column),
+  );
 }
 
 interface RowContext {
@@ -501,48 +594,76 @@ function sizeChanges(context: RowContext, firstOfSize: boolean): PlanChange[] {
   const before = existing?.tiers.find((tier) => tier.tierKey === tierKey);
   const after = context.product.tiers.get(tierKey);
   if (after === undefined) return [];
-  if (before === undefined) return [{ column: "size", old: null, new: tierKey }];
+  if (before === undefined)
+    return [{ column: "size", old: null, new: tierKey }];
   const changes: PlanChange[] = [];
   const pairs: [string, string, string][] = [
-    ["size_stems", before.stems === null ? "" : String(before.stems), after.stems === null ? "" : String(after.stems)],
+    [
+      "size_stems",
+      before.stems === null ? "" : String(before.stems),
+      after.stems === null ? "" : String(after.stems),
+    ],
     ["size_sort", String(before.sort), String(after.sort)],
-    ["size_default", before.isDefault ? "yes" : "no", after.isDefault ? "yes" : "no"],
+    [
+      "size_default",
+      before.isDefault ? "yes" : "no",
+      after.isDefault ? "yes" : "no",
+    ],
   ];
   for (const [column, old, next] of pairs) {
-    if (row.cells[column] !== undefined && old !== next) changes.push({ column, old: old === "" ? null : old, new: next });
+    if (row.cells[column] !== undefined && old !== next)
+      changes.push({ column, old: old === "" ? null : old, new: next });
   }
   return changes;
 }
 
 /** The florist's price for the row's size: the change, and the payout the margin reads. */
-function floristPrice(context: RowContext, firstOfSize: boolean): { changes: PlanChange[]; payout: Payout | undefined } {
+function floristPrice(
+  context: RowContext,
+  firstOfSize: boolean,
+): { changes: PlanChange[]; payout: Payout | undefined } {
   const { row, existing, snapshot, actor, issues } = context;
   const code = context.group.values.get("florist");
   const florist = code === undefined ? undefined : snapshot.florists.get(code);
   const tierKey = row.cells["size"];
   const before = existing?.mappings.find(
-    (mapping) => mapping.floristCode === code && (mapping.tierKey === tierKey || mapping.tierKey === null),
+    (mapping) =>
+      mapping.floristCode === code &&
+      (mapping.tierKey === tierKey || mapping.tierKey === null),
   );
   const current: Payout | undefined =
     before === undefined || !isCurrencyCode(before.currency)
       ? undefined
-      : { partnerCode: before.floristCode, amountMinor: before.payoutMinor, currency: before.currency };
+      : {
+          partnerCode: before.floristCode,
+          amountMinor: before.payoutMinor,
+          currency: before.currency,
+        };
   const text = row.cells["florist_price"];
   const declared = row.cells["florist_currency"];
-  if (text !== undefined && code === undefined) issues.add(row.line, "import.required", "florist");
-  if (florist === undefined || !isCurrencyCode(florist.currency)) return { changes: [], payout: current };
+  if (text !== undefined && code === undefined)
+    issues.add(row.line, "import.required", "florist");
+  if (florist === undefined || !isCurrencyCode(florist.currency))
+    return { changes: [], payout: current };
   if (declared !== undefined && declared !== florist.currency) {
     issues.add(row.line, "price.currency", "florist_currency");
   }
   if (text === undefined) return { changes: [], payout: current };
-  if (!actor.maySupplier) issues.add(row.line, "import.permission", "florist_price");
+  if (!actor.maySupplier)
+    issues.add(row.line, "import.permission", "florist_price");
   const parsed = parseMinorInput(text, florist.currency);
   if (!parsed.ok || parsed.amountMinor <= 0) {
     issues.add(row.line, "price.integer_minor", "florist_price");
     return { changes: [], payout: current };
   }
-  const payout: Payout = { partnerCode: florist.code, amountMinor: parsed.amountMinor, currency: florist.currency };
-  const changed = current?.amountMinor !== parsed.amountMinor || current.currency !== florist.currency;
+  const payout: Payout = {
+    partnerCode: florist.code,
+    amountMinor: parsed.amountMinor,
+    currency: florist.currency,
+  };
+  const changed =
+    current?.amountMinor !== parsed.amountMinor ||
+    current.currency !== florist.currency;
   return {
     payout,
     changes:
@@ -550,7 +671,10 @@ function floristPrice(context: RowContext, firstOfSize: boolean): { changes: Pla
         ? [
             {
               column: "florist_price",
-              old: current === undefined ? null : `${current.currency} ${minorText(current.amountMinor, current.currency)}`,
+              old:
+                current === undefined
+                  ? null
+                  : `${current.currency} ${minorText(current.amountMinor, current.currency)}`,
               new: `${florist.currency} ${minorText(parsed.amountMinor, florist.currency)}`,
             },
           ]
@@ -559,13 +683,17 @@ function floristPrice(context: RowContext, firstOfSize: boolean): { changes: Pla
 }
 
 /** The selling price of the row's (product, size, country). */
-function sellingPrice(context: RowContext, payout: Payout | undefined): ImportPrice | null {
+function sellingPrice(
+  context: RowContext,
+  payout: Payout | undefined,
+): ImportPrice | null {
   const { row, existing, snapshot, actor, issues } = context;
   const iso2 = row.cells["country"];
   const tierKey = row.cells["size"];
   const text = row.cells["price"];
   if (iso2 === undefined) {
-    if (text !== undefined || row.cells["currency"] !== undefined) issues.add(row.line, "import.required", "country");
+    if (text !== undefined || row.cells["currency"] !== undefined)
+      issues.add(row.line, "import.required", "country");
     return null;
   }
   const country = snapshot.countries.get(iso2);
@@ -575,19 +703,33 @@ function sellingPrice(context: RowContext, payout: Payout | undefined): ImportPr
   }
   const currency = country.currency;
   const declared = row.cells["currency"];
-  if (declared !== undefined && declared !== currency) issues.add(row.line, "price.currency", "currency");
-  if (text !== undefined && declared === undefined) issues.add(row.line, "import.required", "currency");
-  const open = existing?.prices.find((price) => price.iso2 === iso2 && price.tierKey === tierKey);
+  if (declared !== undefined && declared !== currency)
+    issues.add(row.line, "price.currency", "currency");
+  if (text !== undefined && declared === undefined)
+    issues.add(row.line, "import.required", "currency");
+  const open = existing?.prices.find(
+    (price) => price.iso2 === iso2 && price.tierKey === tierKey,
+  );
   if (text === undefined && open !== undefined) return null;
   if (country.vatRateBp === null) {
     issues.add(row.line, "price.no_vat_rate", "price");
     return null;
   }
   const others = (existing?.mappings ?? [])
-    .filter((mapping) => (mapping.tierKey === tierKey || mapping.tierKey === null) && mapping.floristCode !== payout?.partnerCode)
+    .filter(
+      (mapping) =>
+        (mapping.tierKey === tierKey || mapping.tierKey === null) &&
+        mapping.floristCode !== payout?.partnerCode,
+    )
     .flatMap((mapping): Payout[] =>
       isCurrencyCode(mapping.currency)
-        ? [{ partnerCode: mapping.floristCode, amountMinor: mapping.payoutMinor, currency: mapping.currency }]
+        ? [
+            {
+              partnerCode: mapping.floristCode,
+              amountMinor: mapping.payoutMinor,
+              currency: mapping.currency,
+            },
+          ]
         : [],
     );
   const payouts = payout === undefined ? others : [...others, payout];
@@ -596,7 +738,13 @@ function sellingPrice(context: RowContext, payout: Payout | undefined): ImportPr
   if (text === undefined) {
     // The margin view converts every payout into the country's currency at the dated rate; its
     // highest is what `suggestedPrice` starts from (the gross is irrelevant to that number).
-    const highest = marginView({ grossMinor: 1, currency, vatRateBp: country.vatRateBp, payouts, rates: snapshot.rates }).highestPayoutMinor;
+    const highest = marginView({
+      grossMinor: 1,
+      currency,
+      vatRateBp: country.vatRateBp,
+      payouts,
+      rates: snapshot.rates,
+    }).highestPayoutMinor;
     if (highest === null) {
       issues.add(row.line, "price.no_suggestion", "price");
       return null;
@@ -611,15 +759,26 @@ function sellingPrice(context: RowContext, payout: Payout | undefined): ImportPr
     }
     amountMinor = parsed.amountMinor;
     if (open !== undefined && open.retailMinor === amountMinor) return null;
-    for (const item of priceViolations({ amountMinor, currency, countryCurrency: currency }, "price")) {
+    for (const item of priceViolations(
+      { amountMinor, currency, countryCurrency: currency },
+      "price",
+    )) {
       issues.add(row.line, item.rule, "price");
     }
     if (amountMinor <= 0) return null;
     const verdict = marginVerdict(
-      marginView({ grossMinor: amountMinor, currency, vatRateBp: country.vatRateBp, payouts, rates: snapshot.rates }),
+      marginView({
+        grossMinor: amountMinor,
+        currency,
+        vatRateBp: country.vatRateBp,
+        payouts,
+        rates: snapshot.rates,
+      }),
     );
-    if (verdict === "below_payout") issues.add(row.line, "price.below_payout", "price");
-    if (verdict === "share_high") issues.add(row.line, "price.share_over_65", "price");
+    if (verdict === "below_payout")
+      issues.add(row.line, "price.below_payout", "price");
+    if (verdict === "share_high")
+      issues.add(row.line, "price.share_over_65", "price");
   }
   if (open !== undefined && open.retailMinor === amountMinor) return null;
   if (!actor.mayPrice) issues.add(row.line, "import.permission", "price");
@@ -634,7 +793,8 @@ function sellingPrice(context: RowContext, payout: Payout | undefined): ImportPr
   if (open !== undefined && firstActive && open.activeFrom === country.today) {
     issues.add(row.line, "price.same_day", "price");
   }
-  if (preview.warn && firstActive) issues.add(row.line, "price.change_over_30", "price");
+  if (preview.warn && firstActive)
+    issues.add(row.line, "price.change_over_30", "price");
   return {
     country: iso2,
     currency,
@@ -652,39 +812,70 @@ function planHash(rows: readonly PlanRow[]): string {
 }
 
 /** The preview: one outcome per data row, its changes and rule ids, the counts and the hash. */
-export function planImport(parsed: ParsedImport, snapshot: ImportSnapshot, actor: ImportActor): ImportPlan {
+export function planImport(
+  parsed: ParsedImport,
+  snapshot: ImportSnapshot,
+  actor: ImportActor,
+): ImportPlan {
   const issues = new RowIssues();
   for (const row of parsed.rows) {
-    for (const issue of row.issues) issues.add(row.line, issue.rule, issue.column);
-    if (row.cells["sku"] === undefined && !row.issues.some((issue) => issue.column === "sku")) {
+    for (const issue of row.issues)
+      issues.add(row.line, issue.rule, issue.column);
+    if (
+      row.cells["sku"] === undefined &&
+      !row.issues.some((issue) => issue.column === "sku")
+    ) {
       issues.add(row.line, "import.required", "sku");
     }
-    if (row.cells["size"] === undefined && !row.issues.some((issue) => issue.column === "size")) {
+    if (
+      row.cells["size"] === undefined &&
+      !row.issues.some((issue) => issue.column === "size")
+    ) {
       issues.add(row.line, "import.required", "size");
     }
   }
   // Two rows for one (SKU, size, country).
   for (const rows of groupBy(parsed.rows, (row) =>
-    row.cells["sku"] === undefined || row.cells["size"] === undefined || row.cells["country"] === undefined
+    row.cells["sku"] === undefined ||
+    row.cells["size"] === undefined ||
+    row.cells["country"] === undefined
       ? undefined
       : `${row.cells["sku"]}|${row.cells["size"]}|${row.cells["country"]}`,
   ).values()) {
-    if (rows.length > 1) for (const row of rows) issues.add(row.line, "import.duplicate_row", "sku");
+    if (rows.length > 1)
+      for (const row of rows)
+        issues.add(row.line, "import.duplicate_row", "sku");
   }
   const fileSlugs = new Map<string, Map<string, Set<string>>>();
   const groups = groupBy(parsed.rows, (row) => row.cells["sku"]);
-  const plans = new Map<string, { group: SkuGroup; product: ProductPlan; existing: SnapshotProduct | undefined }>();
+  const plans = new Map<
+    string,
+    {
+      group: SkuGroup;
+      product: ProductPlan;
+      existing: SnapshotProduct | undefined;
+    }
+  >();
   for (const [sku, rows] of groups) {
-    const group: SkuGroup = { sku, rows, values: levelMismatches(rows, "product", issues) };
+    const group: SkuGroup = {
+      sku,
+      rows,
+      values: levelMismatches(rows, "product", issues),
+    };
     const existing = snapshot.products.get(sku);
-    plans.set(sku, { group, existing, product: planProduct(group, existing, snapshot, actor, fileSlugs, issues) });
+    plans.set(sku, {
+      group,
+      existing,
+      product: planProduct(group, existing, snapshot, actor, fileSlugs, issues),
+    });
   }
   // One slug for two SKUs in a locale: every row of both.
   for (const [locale, bySlug] of fileSlugs) {
     for (const [, skus] of bySlug) {
       if (skus.size < 2) continue;
       for (const sku of skus) {
-        for (const row of groups.get(sku) ?? []) issues.add(row.line, "slug.unique", `slug_${locale}`, locale);
+        for (const row of groups.get(sku) ?? [])
+          issues.add(row.line, "slug.unique", `slug_${locale}`, locale);
       }
     }
   }
@@ -700,7 +891,15 @@ export function planImport(parsed: ParsedImport, snapshot: ImportSnapshot, actor
       const sizeKey = `${sku}|${row.cells["size"] ?? ""}`;
       const firstOfSize = !seenSizes.has(sizeKey);
       seenSizes.add(sizeKey);
-      const context: RowContext = { row, existing: plan.existing, product: plan.product, group: plan.group, snapshot, actor, issues };
+      const context: RowContext = {
+        row,
+        existing: plan.existing,
+        product: plan.product,
+        group: plan.group,
+        snapshot,
+        actor,
+        issues,
+      };
       if (firstOfSku) {
         changes.push(...plan.product.changes);
         derivedSlugs = plan.product.derivedSlugs;
@@ -711,7 +910,9 @@ export function planImport(parsed: ParsedImport, snapshot: ImportSnapshot, actor
       price = sellingPrice(context, florist.payout);
     }
     const rowIssues = issues.get(row.line);
-    const outcome: Outcome = rowIssues.some((issue) => issue.severity === "hard")
+    const outcome: Outcome = rowIssues.some(
+      (issue) => issue.severity === "hard",
+    )
       ? "error"
       : plan?.existing === undefined
         ? "create"
@@ -730,7 +931,8 @@ export function planImport(parsed: ParsedImport, snapshot: ImportSnapshot, actor
       derivedSlugs,
     };
   });
-  const count = (outcome: Outcome): number => rows.filter((row) => row.outcome === outcome).length;
+  const count = (outcome: Outcome): number =>
+    rows.filter((row) => row.outcome === outcome).length;
   return {
     rows,
     counts: {
@@ -740,7 +942,9 @@ export function planImport(parsed: ParsedImport, snapshot: ImportSnapshot, actor
       update: count("update"),
       skip: count("skip"),
       error: count("error"),
-      warning: rows.filter((row) => row.issues.some((issue) => issue.severity === "soft")).length,
+      warning: rows.filter((row) =>
+        row.issues.some((issue) => issue.severity === "soft"),
+      ).length,
     },
     hash: planHash(rows),
   };
@@ -772,11 +976,17 @@ export function floristExportRows(
 ): Record<string, string>[] {
   const rows: Record<string, string>[] = [];
   const products = [...snapshot.products.values()]
-    .filter((item) => item.source === "real" && item.mappings.some((mapping) => mapping.floristCode === floristCode))
+    .filter(
+      (item) =>
+        item.source === "real" &&
+        item.mappings.some((mapping) => mapping.floristCode === floristCode),
+    )
     .sort((a, b) => a.sku.localeCompare(b.sku));
   for (const item of products) {
     const copy: Record<string, string> = {};
-    for (const locale of launchLocales.filter((code) => locales.includes(code))) {
+    for (const locale of launchLocales.filter((code) =>
+      locales.includes(code),
+    )) {
       const text = item.copy[locale];
       if (text === undefined) continue;
       for (const field of IMPORT_COPY_FIELDS) {
@@ -784,21 +994,30 @@ export function floristExportRows(
         if (value !== "") copy[`${field}_${locale}`] = value;
       }
     }
-    const tiers = [...item.tiers].sort((a, b) => a.sort - b.sort || a.tierKey.localeCompare(b.tierKey));
+    const tiers = [...item.tiers].sort(
+      (a, b) => a.sort - b.sort || a.tierKey.localeCompare(b.tierKey),
+    );
     for (const tier of tiers) {
       const mapping = item.mappings.find(
-        (entry) => entry.floristCode === floristCode && (entry.tierKey === tier.tierKey || entry.tierKey === null),
+        (entry) =>
+          entry.floristCode === floristCode &&
+          (entry.tierKey === tier.tierKey || entry.tierKey === null),
       );
       const prices = item.prices
         .filter((price) => price.tierKey === tier.tierKey)
         .sort((a, b) => a.iso2.localeCompare(b.iso2));
       for (const price of prices) {
         const country = snapshot.countries.get(price.iso2);
-        if (country === undefined || !isCurrencyCode(country.currency)) continue;
+        if (country === undefined || !isCurrencyCode(country.currency))
+          continue;
         const row: Record<string, string> = {
           sku: item.sku,
           florist: floristCode,
-          ...Object.fromEntries(DETAIL_COLUMNS.filter((id) => id !== "florist" && (item.details[id] ?? "") !== "").map((id) => [id, item.details[id] ?? ""])),
+          ...Object.fromEntries(
+            DETAIL_COLUMNS.filter(
+              (id) => id !== "florist" && (item.details[id] ?? "") !== "",
+            ).map((id) => [id, item.details[id] ?? ""]),
+          ),
           size: tier.tierKey,
           ...(tier.stems === null ? {} : { size_stems: String(tier.stems) }),
           size_sort: String(tier.sort),
@@ -809,7 +1028,10 @@ export function floristExportRows(
           ...copy,
         };
         if (mapping !== undefined && isCurrencyCode(mapping.currency)) {
-          row["florist_price"] = minorText(mapping.payoutMinor, mapping.currency);
+          row["florist_price"] = minorText(
+            mapping.payoutMinor,
+            mapping.currency,
+          );
           row["florist_currency"] = mapping.currency;
         }
         rows.push(row);

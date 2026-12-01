@@ -23,13 +23,7 @@ import { type LocaleCode, launchLocales } from "@/config/locales";
 
 export type ImportLevel = "product" | "size" | "price";
 export type ImportKind =
-  | "text"
-  | "money"
-  | "integer"
-  | "yesno"
-  | "list"
-  | "currency"
-  | "country";
+  "text" | "money" | "integer" | "yesno" | "list" | "currency" | "country";
 
 export interface ImportColumn {
   readonly id: string;
@@ -153,7 +147,10 @@ export const IMPORT_COLUMNS: readonly ImportColumn[] = Object.freeze([
   list("price_tier", priceTiers),
   list("substitution_class", substitutionClasses),
   column("stem_count", "product", "integer", { schema: between(1, 999) }),
-  column("vase", "product", "yesno", { values: YES_NO, requiredOnCreate: true }),
+  column("vase", "product", "yesno", {
+    values: YES_NO,
+    requiredOnCreate: true,
+  }),
   column("freshness_days", "product", "integer", {
     requiredOnCreate: true,
     schema: between(1, 60),

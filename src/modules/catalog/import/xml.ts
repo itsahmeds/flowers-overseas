@@ -37,7 +37,8 @@ function decodeReferences(text: string): string {
       const code = Number.parseInt(ref.slice(2), 16);
       return codePoint(code);
     }
-    if (ref.startsWith("#")) return codePoint(Number.parseInt(ref.slice(1), 10));
+    if (ref.startsWith("#"))
+      return codePoint(Number.parseInt(ref.slice(1), 10));
     const value = PREDEFINED[ref];
     if (value === undefined) throw new XmlRefused("unsafe");
     return value;
@@ -62,7 +63,8 @@ function parseAttributes(source: string): Record<string, string> {
   const attrs: Record<string, string> = {};
   for (const match of source.matchAll(ATTRIBUTE)) {
     const [, name, double, single] = match;
-    if (name !== undefined) attrs[name] = decodeReferences(double ?? single ?? "");
+    if (name !== undefined)
+      attrs[name] = decodeReferences(double ?? single ?? "");
   }
   return attrs;
 }
@@ -85,7 +87,8 @@ export function parseXml(text: string): XmlElement {
       if (text.slice(index).trim() !== "") throw new XmlRefused("unreadable");
       break;
     }
-    if (open > index) top.children.push(decodeReferences(text.slice(index, open)));
+    if (open > index)
+      top.children.push(decodeReferences(text.slice(index, open)));
     if (text.startsWith("<?", open)) {
       const end = text.indexOf("?>", open);
       if (end === -1) throw new XmlRefused("unreadable");
@@ -136,10 +139,7 @@ export function parseXml(text: string): XmlElement {
 }
 
 /** The element children of `element` named `name`. */
-export function childrenNamed(
-  element: XmlElement,
-  name: string,
-): XmlElement[] {
+export function childrenNamed(element: XmlElement, name: string): XmlElement[] {
   return element.children.filter(
     (child): child is XmlElement =>
       typeof child !== "string" && child.name === name,
@@ -154,7 +154,10 @@ export function firstChild(
 }
 
 /** The concatenated text of an element and its descendants, skipping `skip` subtrees. */
-export function textOf(element: XmlElement, skip: readonly string[] = []): string {
+export function textOf(
+  element: XmlElement,
+  skip: readonly string[] = [],
+): string {
   return element.children
     .map((child) =>
       typeof child === "string"

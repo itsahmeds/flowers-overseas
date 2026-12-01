@@ -35,11 +35,7 @@ export type SheetCell =
   | { readonly kind: "error" };
 
 export type SheetRefusal =
-  | "unsafe"
-  | "unreadable"
-  | "format_macro"
-  | "format_ods"
-  | "no_products_sheet";
+  "unsafe" | "unreadable" | "format_macro" | "format_ods" | "no_products_sheet";
 
 export type SheetRead =
   | {
@@ -76,7 +72,8 @@ function columnIndex(reference: string): number | undefined {
   const letters = /^([A-Z]{1,3})\d+$/u.exec(reference)?.[1];
   if (letters === undefined) return undefined;
   let index = 0;
-  for (const letter of letters) index = index * 26 + (letter.charCodeAt(0) - 64);
+  for (const letter of letters)
+    index = index * 26 + (letter.charCodeAt(0) - 64);
   return index - 1;
 }
 
@@ -87,7 +84,8 @@ function sheetPath(
   const sheets = firstChild(workbook, "sheets");
   if (sheets === undefined || rels === undefined) return undefined;
   const sheet = childrenNamed(sheets, "sheet").find(
-    (item) => (item.attrs["name"] ?? "").trim().toLowerCase() === PRODUCTS_SHEET,
+    (item) =>
+      (item.attrs["name"] ?? "").trim().toLowerCase() === PRODUCTS_SHEET,
   );
   const id = sheet?.attrs["r:id"];
   if (id === undefined) return undefined;
@@ -98,14 +96,18 @@ function sheetPath(
   return target.startsWith("/") ? target.slice(1) : `xl/${target}`;
 }
 
-function cellOf(element: XmlElement, shared: readonly string[]): SheetCell | undefined {
+function cellOf(
+  element: XmlElement,
+  shared: readonly string[],
+): SheetCell | undefined {
   if (firstChild(element, "f") !== undefined) return { kind: "formula" };
   const type = element.attrs["t"] ?? "n";
   const value = firstChild(element, "v");
   const raw = value === undefined ? undefined : textOf(value);
   switch (type) {
     case "s": {
-      if (raw === undefined || !/^\d+$/u.test(raw)) throw new XmlRefused("unreadable");
+      if (raw === undefined || !/^\d+$/u.test(raw))
+        throw new XmlRefused("unreadable");
       const text = shared[Number.parseInt(raw, 10)];
       if (text === undefined) throw new XmlRefused("unreadable");
       return { kind: "text", text };
@@ -117,9 +119,13 @@ function cellOf(element: XmlElement, shared: readonly string[]): SheetCell | und
         : { kind: "text", text: decodeOoxmlEscapes(textOf(inline, ["rPh"])) };
     }
     case "str":
-      return raw === undefined ? undefined : { kind: "text", text: decodeOoxmlEscapes(raw) };
+      return raw === undefined
+        ? undefined
+        : { kind: "text", text: decodeOoxmlEscapes(raw) };
     case "b":
-      return raw === undefined ? undefined : { kind: "bool", value: raw === "1" };
+      return raw === undefined
+        ? undefined
+        : { kind: "bool", value: raw === "1" };
     case "e":
       return { kind: "error" };
     default:
@@ -127,7 +133,10 @@ function cellOf(element: XmlElement, shared: readonly string[]): SheetCell | und
   }
 }
 
-function parsePart(parts: ReadonlyMap<string, Uint8Array>, name: string): XmlElement | undefined {
+function parsePart(
+  parts: ReadonlyMap<string, Uint8Array>,
+  name: string,
+): XmlElement | undefined {
   const bytes = parts.get(name);
   return bytes === undefined ? undefined : parseXml(decoder().decode(bytes));
 }
@@ -138,39 +147,53 @@ export function readXlsx(bytes: Uint8Array): SheetRead {
   if (!zip.ok) return zip;
   try {
     const mimetype = zip.parts.get("mimetype");
-    if (mimetype !== undefined && decoder().decode(mimetype).includes("opendocument")) {
+    if (
+      mimetype !== undefined &&
+      decoder().decode(mimetype).includes("opendocument")
+    ) {
       return { ok: false, reason: "format_ods" };
     }
-    if (zip.names.some((name) => name.toLowerCase().endsWith("vbaproject.bin"))) {
+    if (
+      zip.names.some((name) => name.toLowerCase().endsWith("vbaproject.bin"))
+    ) {
       return { ok: false, reason: "format_macro" };
     }
     for (const [name, part] of zip.parts) {
       if (name === "mimetype") continue;
-      if (hasDeclaration(decoder().decode(part))) return { ok: false, reason: "unsafe" };
+      if (hasDeclaration(decoder().decode(part)))
+        return { ok: false, reason: "unsafe" };
     }
     const types = parsePart(zip.parts, "[Content_Types].xml");
     if (types === undefined) return { ok: false, reason: "unreadable" };
-    const contentTypes = [...childrenNamed(types, "Override"), ...childrenNamed(types, "Default")]
-      .map((item) => item.attrs["ContentType"] ?? "");
+    const contentTypes = [
+      ...childrenNamed(types, "Override"),
+      ...childrenNamed(types, "Default"),
+    ].map((item) => item.attrs["ContentType"] ?? "");
     if (contentTypes.some((type) => /macroEnabled|vbaProject/iu.test(type))) {
       return { ok: false, reason: "format_macro" };
     }
     const workbook = parsePart(zip.parts, "xl/workbook.xml");
     if (workbook === undefined) return { ok: false, reason: "unreadable" };
-    const path = sheetPath(workbook, parsePart(zip.parts, "xl/_rels/workbook.xml.rels"));
+    const path = sheetPath(
+      workbook,
+      parsePart(zip.parts, "xl/_rels/workbook.xml.rels"),
+    );
     const sheet = path === undefined ? undefined : parsePart(zip.parts, path);
     if (sheet === undefined) return { ok: false, reason: "no_products_sheet" };
     const sst = parsePart(zip.parts, "xl/sharedStrings.xml");
     const shared =
       sst === undefined
         ? []
-        : childrenNamed(sst, "si").map((item) => decodeOoxmlEscapes(textOf(item, ["rPh"])));
+        : childrenNamed(sst, "si").map((item) =>
+            decodeOoxmlEscapes(textOf(item, ["rPh"])),
+          );
     const data = firstChild(sheet, "sheetData");
     const rows: { line: number; cells: (SheetCell | undefined)[] }[] = [];
     let line = 0;
     for (const row of data === undefined ? [] : childrenNamed(data, "row")) {
       const declared = Number.parseInt(row.attrs["r"] ?? "", 10);
-      line = Number.isSafeInteger(declared) && declared > line ? declared : line + 1;
+      line =
+        Number.isSafeInteger(declared) && declared > line ? declared : line + 1;
       const cells: (SheetCell | undefined)[] = [];
       let next = 0;
       for (const element of childrenNamed(row, "c")) {
@@ -238,7 +261,9 @@ function sheetXml(
   const body = rows
     .map((row, r) => {
       const cells = row
-        .map((value, c) => cellXml(`${columnLetters(c)}${String(r + 1)}`, value, styles[c] ?? 0))
+        .map((value, c) =>
+          cellXml(`${columnLetters(c)}${String(r + 1)}`, value, styles[c] ?? 0),
+        )
         .join("");
       return `<row r="${String(r + 1)}">${cells}</row>`;
     })
@@ -247,22 +272,35 @@ function sheetXml(
 }
 
 const LIST_ROWS = 1_000;
+/** The A1 notation's absolute-reference mark (`lists!$A$2`), not a currency. */
+const ABSOLUTE = "\u0024";
+
+function absolute(letter: string, row: string): string {
+  return `${ABSOLUTE}${letter}${ABSOLUTE}${row}`;
+}
 const MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-const SHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml";
+const REL =
+  "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const SHEET_TYPE =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml";
 
 /** The workbook: `products`, `instructions` and `lists`, as `.xlsx` bytes. */
 export function writeXlsx(input: WorkbookInput): Uint8Array {
   const listed = input.columns.filter((item) => item.values !== undefined);
   const listRows: string[][] = [listed.map((item) => item.id)];
-  const longest = Math.max(0, ...listed.map((item) => item.values?.length ?? 0));
+  const longest = Math.max(
+    0,
+    ...listed.map((item) => item.values?.length ?? 0),
+  );
   for (let r = 0; r < longest; r += 1) {
     listRows.push(listed.map((item) => item.values?.[r] ?? ""));
   }
   const styles = input.columns.map((item) => (item.text ? 1 : 0));
   const cols = input.columns
     .map((item, c) =>
-      item.text ? `<col min="${String(c + 1)}" max="${String(c + 1)}" width="14" style="1" customWidth="1"/>` : "",
+      item.text
+        ? `<col min="${String(c + 1)}" max="${String(c + 1)}" width="14" style="1" customWidth="1"/>`
+        : "",
     )
     .join("");
   const validations = listed
@@ -271,11 +309,13 @@ export function writeXlsx(input: WorkbookInput): Uint8Array {
       const letter = columnLetters(c);
       const listLetter = columnLetters(l);
       const last = String((item.values?.length ?? 0) + 1);
-      return `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${letter}2:${letter}${String(LIST_ROWS + 1)}"><formula1>lists!$${listLetter}$2:$${listLetter}$${last}</formula1></dataValidation>`;
+      return `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${letter}2:${letter}${String(LIST_ROWS + 1)}"><formula1>lists!${absolute(listLetter, "2")}:${absolute(listLetter, last)}</formula1></dataValidation>`;
     })
     .join("");
   const extra =
-    validations === "" ? "" : `<dataValidations count="${String(listed.length)}">${validations}</dataValidations>`;
+    validations === ""
+      ? ""
+      : `<dataValidations count="${String(listed.length)}">${validations}</dataValidations>`;
   const products = sheetXml(
     [input.columns.map((item) => item.id), ...input.rows],
     styles,

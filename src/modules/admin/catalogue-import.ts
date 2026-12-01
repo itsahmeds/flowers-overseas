@@ -62,7 +62,10 @@ const defaults: ImportDeps = {
   environment: () => appEnvironment(process.env),
 };
 
-function context(user: ImportUser, action: string): {
+function context(
+  user: ImportUser,
+  action: string,
+): {
   userId: string;
   requestId?: string;
   action: string;
@@ -113,14 +116,19 @@ function details(row: ProductRow): Record<string, string> {
 
 /** The EUR mid rates in force on `today` (spec 005's `fx_rate`), as the editor reads them. */
 async function ratesOn(db: DbTransaction, today: string): Promise<DatedRates> {
-  const rows = await db.execute<{ quote: string; ppm: string; asOf: string }>(sql`
+  const rows = await db.execute<{
+    quote: string;
+    ppm: string;
+    asOf: string;
+  }>(sql`
     SELECT quote_code AS quote, rate_ppm::text AS ppm, to_char(as_of, 'YYYY-MM-DD') AS "asOf"
       FROM fx_rate
      WHERE base_code = 'EUR'
        AND as_of = (SELECT max(as_of) FROM fx_rate WHERE base_code = 'EUR' AND as_of <= ${today}::date)`);
   const ratePpm: Partial<Record<string, number>> = {};
   for (const row of rows) {
-    if (isCurrencyCode(row.quote)) ratePpm[row.quote] = Number.parseInt(row.ppm, 10);
+    if (isCurrencyCode(row.quote))
+      ratePpm[row.quote] = Number.parseInt(row.ppm, 10);
   }
   return { base: "EUR", asOf: rows[0]?.asOf ?? today, ratePpm };
 }
@@ -140,7 +148,9 @@ export async function readImportSnapshot(
   const skuFilter =
     "skus" in select
       ? sql`p.sku IN (${sql.join(
-          (select.skus.length === 0 ? [""] : select.skus).map((sku) => sql`${sku}`),
+          (select.skus.length === 0 ? [""] : select.skus).map(
+            (sku) => sql`${sku}`,
+          ),
           sql`, `,
         )})`
       : sql`EXISTS (SELECT 1 FROM partner_catalog_mapping m JOIN fulfillment_partner fp ON fp.id = m.partner_id
@@ -158,7 +168,9 @@ export async function readImportSnapshot(
       FROM product p WHERE ${skuFilter}`);
   const ids = products.map((row) => row.id);
   const idList = sql.join(
-    (ids.length === 0 ? ["00000000-0000-0000-0000-000000000000"] : ids).map((id) => sql`${id}::uuid`),
+    (ids.length === 0 ? ["00000000-0000-0000-0000-000000000000"] : ids).map(
+      (id) => sql`${id}::uuid`,
+    ),
     sql`, `,
   );
   const countries = await db.execute<{
@@ -237,13 +249,19 @@ export async function readImportSnapshot(
   }>(sql`
     SELECT code, status, payout_currency_code AS currency, legal_name AS "legalName", city_label AS "cityLabel"
       FROM fulfillment_partner`);
-  const slugs = await db.execute<{ locale: string; slug: string; sku: string }>(sql`
+  const slugs = await db.execute<{
+    locale: string;
+    slug: string;
+    sku: string;
+  }>(sql`
     SELECT t.locale_code AS locale, t.slug, p.sku
       FROM product_translation t JOIN product p ON p.id = t.product_id`);
 
   const today = countries[0]?.today ?? at.slice(0, 10);
-  const byProduct = <T extends { productId: string }>(rows: readonly T[], id: string): T[] =>
-    rows.filter((row) => row.productId === id);
+  const byProduct = <T extends { productId: string }>(
+    rows: readonly T[],
+    id: string,
+  ): T[] => rows.filter((row) => row.productId === id);
   const snapshotProducts = new Map<string, SnapshotProduct>();
   for (const row of products) {
     const ownCopy: Partial<Record<LocaleCode, SnapshotCopy>> = {};
@@ -265,15 +283,24 @@ export async function readImportSnapshot(
       firstActive: row.firstActive,
       exposed: row.exposed,
       details: details(row),
-      tiers: byProduct(tiers, row.id).map(({ tierKey, stems, sort, isDefault }) => ({ tierKey, stems, sort, isDefault })),
+      tiers: byProduct(tiers, row.id).map(
+        ({ tierKey, stems, sort, isDefault }) => ({
+          tierKey,
+          stems,
+          sort,
+          isDefault,
+        }),
+      ),
       copy: ownCopy,
-      prices: byProduct(prices, row.id).map(({ iso2, tierKey, retailMinor, activeFrom, lowestMinor }) => ({
-        iso2,
-        tierKey,
-        retailMinor,
-        activeFrom,
-        lowestMinor,
-      })),
+      prices: byProduct(prices, row.id).map(
+        ({ iso2, tierKey, retailMinor, activeFrom, lowestMinor }) => ({
+          iso2,
+          tierKey,
+          retailMinor,
+          activeFrom,
+          lowestMinor,
+        }),
+      ),
       mappings: byProduct(mappings, row.id).map((mapping) => ({
         floristCode: mapping.code,
         tierKey: mapping.tierKey,
@@ -290,9 +317,22 @@ export async function readImportSnapshot(
   }
   return {
     products: snapshotProducts,
-    florists: new Map(florists.map((row) => [row.code, { code: row.code, status: row.status, currency: row.currency }])),
+    florists: new Map(
+      florists.map((row) => [
+        row.code,
+        { code: row.code, status: row.status, currency: row.currency },
+      ]),
+    ),
     countries: new Map(
-      countries.map((row) => [row.iso2, { iso2: row.iso2, currency: row.currency, vatRateBp: row.vatRateBp, today: row.today }]),
+      countries.map((row) => [
+        row.iso2,
+        {
+          iso2: row.iso2,
+          currency: row.currency,
+          vatRateBp: row.vatRateBp,
+          today: row.today,
+        },
+      ]),
     ),
     slugs: slugMap,
     floristTerms: florists
@@ -304,7 +344,10 @@ export async function readImportSnapshot(
 }
 
 /** What the uploader may write: prices, florist prices, and which copy locales. */
-export async function importActor(db: DbTransaction, user: ImportUser): Promise<ImportActor> {
+export async function importActor(
+  db: DbTransaction,
+  user: ImportUser,
+): Promise<ImportActor> {
   const admin = user.roles.includes("admin");
   const granted = admin
     ? [...launchLocales]
@@ -314,7 +357,9 @@ export async function importActor(db: DbTransaction, user: ImportUser): Promise<
       ).map((row) => row.locale);
   return {
     mayPrice: can(user.roles, "price.edit"),
-    maySupplier: can(user.roles, "catalogue.supplier") && can(user.roles, "partner.payout"),
+    maySupplier:
+      can(user.roles, "catalogue.supplier") &&
+      can(user.roles, "partner.payout"),
     locales: granted,
   };
 }
@@ -329,7 +374,13 @@ export interface ImportUploadMeta {
 }
 
 function skusOf(parsed: ParsedImport): string[] {
-  return [...new Set(parsed.rows.flatMap((row) => (row.cells["sku"] === undefined ? [] : [row.cells["sku"]])))];
+  return [
+    ...new Set(
+      parsed.rows.flatMap((row) =>
+        row.cells["sku"] === undefined ? [] : [row.cells["sku"]],
+      ),
+    ),
+  ];
 }
 
 /**
@@ -345,7 +396,12 @@ export async function createImportPreview(
   const all = { ...defaults, ...deps };
   const payload = ParsedImportSchema.parse(parsed);
   return all.run(context(user, IMPORT_ACTIONS.preview), async (db) => {
-    const snapshot = await readImportSnapshot(db, { skus: skusOf(payload) }, all.now(), all.environment());
+    const snapshot = await readImportSnapshot(
+      db,
+      { skus: skusOf(payload) },
+      all.now(),
+      all.environment(),
+    );
     const plan = planImport(payload, snapshot, await importActor(db, user));
     const [row] = await db
       .insert(catalogueImport)
@@ -366,12 +422,16 @@ export async function createImportPreview(
         status: "previewed",
       })
       .returning({ id: catalogueImport.id });
-    if (row === undefined) throw new Error("catalogue_import insert returned no row");
+    if (row === undefined)
+      throw new Error("catalogue_import insert returned no row");
     return { id: row.id, plan };
   });
 }
 
-export const ImportReasonsSchema = z.record(z.string().regex(/^[a-z_]+\.[a-z_0-9]+$/u), z.string().trim().min(3).max(500));
+export const ImportReasonsSchema = z.record(
+  z.string().regex(/^[a-z_]+\.[a-z_0-9]+$/u),
+  z.string().trim().min(3).max(500),
+);
 export type ImportReasons = z.infer<typeof ImportReasonsSchema>;
 
 export interface ImportSummary {
@@ -393,7 +453,9 @@ export interface ImportView extends ImportSummary {
 const summaryColumns = {
   id: catalogueImport.id,
   createdAt: catalogueImport.createdAt,
-  createdBy: sql<string | null>`(SELECT a.display_name FROM admin_profile a WHERE a.user_id = ${catalogueImport.createdBy})`,
+  createdBy: sql<
+    string | null
+  >`(SELECT a.display_name FROM admin_profile a WHERE a.user_id = ${catalogueImport.createdBy})`,
   format: catalogueImport.format,
   status: catalogueImport.status,
   rows: catalogueImport.rowCount,
@@ -447,9 +509,17 @@ function summary(row: SummaryRow): ImportSummary {
 }
 
 /** The latest uploads, newest first (the upload page's list). */
-export async function recentImports(user: ImportUser, limit = 20, run: AdminRunner = adminRunner): Promise<ImportSummary[]> {
+export async function recentImports(
+  user: ImportUser,
+  limit = 20,
+  run: AdminRunner = adminRunner,
+): Promise<ImportSummary[]> {
   return run(context(user, IMPORT_ACTIONS.view), async (db) => {
-    const rows = await db.select(summaryColumns).from(catalogueImport).orderBy(desc(catalogueImport.createdAt)).limit(limit);
+    const rows = await db
+      .select(summaryColumns)
+      .from(catalogueImport)
+      .orderBy(desc(catalogueImport.createdAt))
+      .limit(limit);
     return rows.map(summary);
   });
 }
@@ -468,10 +538,21 @@ export async function importView(
       .from(catalogueImport)
       .where(eq(catalogueImport.id, id));
     if (row === undefined) return undefined;
-    const parsed = row.payload === null ? undefined : ParsedImportSchema.safeParse(row.payload);
+    const parsed =
+      row.payload === null
+        ? undefined
+        : ParsedImportSchema.safeParse(row.payload);
     if (parsed?.success !== true) return { ...summary(row), plan: null };
-    const snapshot = await readImportSnapshot(db, { skus: skusOf(parsed.data) }, all.now(), all.environment());
-    return { ...summary(row), plan: planImport(parsed.data, snapshot, await importActor(db, user)) };
+    const snapshot = await readImportSnapshot(
+      db,
+      { skus: skusOf(parsed.data) },
+      all.now(),
+      all.environment(),
+    );
+    return {
+      ...summary(row),
+      plan: planImport(parsed.data, snapshot, await importActor(db, user)),
+    };
   });
 }
 
@@ -488,7 +569,12 @@ export async function saveImportReasons(
     const updated = await db
       .update(catalogueImport)
       .set({ overrideReasons: reasons.data })
-      .where(and(eq(catalogueImport.id, id), eq(catalogueImport.status, "previewed")))
+      .where(
+        and(
+          eq(catalogueImport.id, id),
+          eq(catalogueImport.status, "previewed"),
+        ),
+      )
       .returning({ id: catalogueImport.id });
     return { ok: updated.length === 1 };
   });
@@ -502,18 +588,32 @@ export async function exportFloristRows(
 ): Promise<Record<string, string>[]> {
   const all = { ...defaults, ...deps };
   return all.run(context(user, IMPORT_ACTIONS.export), async (db) => {
-    const snapshot = await readImportSnapshot(db, { florist: code }, all.now(), all.environment());
+    const snapshot = await readImportSnapshot(
+      db,
+      { florist: code },
+      all.now(),
+      all.environment(),
+    );
     const actor = await importActor(db, user);
     const rows = floristExportRows(snapshot, code, actor.locales);
     // Payouts are `partner.payout`'s: without it the export carries no florist price.
     return actor.maySupplier
       ? rows
-      : rows.map(({ florist_price: _price, florist_currency: _currency, ...rest }) => rest);
+      : rows.map((row) =>
+          Object.fromEntries(
+            Object.entries(row).filter(
+              ([key]) => key !== "florist_price" && key !== "florist_currency",
+            ),
+          ),
+        );
   });
 }
 
 /** Florists whose list can be exported: active and onboarding, by code. */
-export async function importFlorists(user: ImportUser, run: AdminRunner = adminRunner): Promise<{ code: string; name: string }[]> {
+export async function importFlorists(
+  user: ImportUser,
+  run: AdminRunner = adminRunner,
+): Promise<{ code: string; name: string }[]> {
   return run(context(user, IMPORT_ACTIONS.view), async (db) => {
     const rows = await db.execute<{ code: string; name: string }>(sql`
       SELECT code, legal_name AS name FROM fulfillment_partner
@@ -555,11 +655,18 @@ const INSTRUCTION_KEYS = [
 type InstructionKey = (typeof INSTRUCTION_KEYS)[number];
 
 /** A column id's instruction key and copy locale (`name_pl` → `name`, `pl`). */
-function instructionFor(id: string): { key: InstructionKey; locale: string } | undefined {
-  const match = /^(name|slug|description|seo_title|seo_description|primary_alt)_(.+)$/u.exec(id);
+function instructionFor(
+  id: string,
+): { key: InstructionKey; locale: string } | undefined {
+  const match =
+    /^(name|slug|description|seo_title|seo_description|primary_alt)_(.+)$/u.exec(
+      id,
+    );
   const key = match?.[1] ?? id;
   const found = INSTRUCTION_KEYS.find((item) => item === key);
-  return found === undefined ? undefined : { key: found, locale: match?.[2] ?? "" };
+  return found === undefined
+    ? undefined
+    : { key: found, locale: match?.[2] ?? "" };
 }
 
 /** The template's `instructions` sheet: the intro line, then one line per column (§14.2). */
@@ -575,7 +682,15 @@ export function importInstructions(): string[][] {
       const found = instructionFor(column.id);
       return found === undefined
         ? []
-        : [[column.id, adminT(`admin.catalogue.import.instructions.column.${found.key}`, { locale: found.locale })]];
+        : [
+            [
+              column.id,
+              adminT(
+                `admin.catalogue.import.instructions.column.${found.key}`,
+                { locale: found.locale },
+              ),
+            ],
+          ];
     }),
   ];
 }
