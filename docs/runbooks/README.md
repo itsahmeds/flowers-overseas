@@ -45,7 +45,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [catalogue](catalogue.md) | The catalogue in admin (spec 012b): the founder setup before the first production edit (backups, the build login, the publish target and token, parity), putting a florist's bouquets on sale, publishing and its refusals, going live and back, the backup warning, reverting the cutover |
 | [pricing](pricing.md) | Setting and superseding a price, reading a `PricePoint`, stale FX, the 30-day-lowest figure, the mutation → cache-tag map, the checklist for changing a band |
 | [referrals](referrals.md) | Switching the referral programme on, voiding a suspicious referral, reading the credit figures, the monthly Search Console check for invite URLs |
-| [peak-day](peak-day.md) | Peak-day readiness and on-the-day procedure |
+| [peak-day](peak-day.md) | Peak days: setting up a peak, what the A2 capacity and A3 readiness emails mean, raising capacity mid-day, closing a date, rerouting after a day off, the 1 Feb checklist |
 | [rollback](rollback.md) | Reverting a deploy, a migration or a task |
 | [host-failover](host-failover.md) | Moving off Vercel to the Railway + Cloudflare fallback (ADR-0012) |
 | [data-breach](data-breach.md) | Personal-data breach: containment, assessment, 72-hour notification |
