@@ -705,3 +705,136 @@ export const SCALE_CLAIM_PATTERN =
  */
 export const PRICE_LITERAL_PATTERN =
   /(?:[£€$]\s?\d|\b\d[\d,.]*\s?(?:zł|złotych|pln|eur|gbp|euros?|pounds?|lei|ron)(?![\p{L}\p{N}]))/iu;
+
+/* -------------------------------------------------------------------------- */
+/* Pressure language (spec 024 §8 "No fake urgency or scarcity", AC-27).      */
+/* -------------------------------------------------------------------------- */
+
+/** One pressure phrase, with the sentence it must catch and one it must leave alone. */
+export interface PressurePattern {
+  readonly id: string;
+  readonly pattern: RegExp;
+  readonly mustMatch: string;
+  readonly mustNotMatch: string;
+}
+
+/**
+ * **`PRESSURE_PATTERNS`** (spec 024 §8, AC-27; TASK-497): remaining counts, "only N left",
+ * "selling fast", "almost gone", "hurry", viewer counts and their `de` and `pl` forms. A buyer
+ * page shows a date's state ("Fully booked") and never a count or a push (Directive 2005/29/EC
+ * Annex I point 7; `plan/07` §4). `en-gb` reads `en`; `de` and `pl` read `en` too, as the relay
+ * check does, because their drafts may echo English.
+ */
+export const PRESSURE_PATTERNS: Readonly<
+  Record<RelayLocale, readonly PressurePattern[]>
+> = {
+  en: [
+    {
+      id: "en-only-n-left",
+      pattern: /\b(?:only|just)\s+\d+\s+(?:\w+\s+)?(?:left|remaining)\b/iu,
+      mustMatch: "Only 3 left for Sunday.",
+      mustNotMatch: "Fully booked",
+    },
+    {
+      id: "en-n-slots-left",
+      pattern:
+        /\b\d+\s+(?:slots?|bouquets?|deliveries|places?|spots?|orders?)\s+(?:left|remaining|available)\b/iu,
+      mustMatch: "12 slots left on 14 Feb.",
+      mustNotMatch: "Order by Fri 12 Feb, 18:00 Warsaw time",
+    },
+    {
+      id: "en-selling-fast",
+      pattern: /\bselling\s+(?:fast|out)\b/iu,
+      mustMatch: "These are selling fast.",
+      mustNotMatch: "Every date shown is fully booked.",
+    },
+    {
+      id: "en-almost-gone",
+      pattern: /\b(?:almost|nearly)\s+(?:gone|sold\s+out|full|booked)\b/iu,
+      mustMatch: "Valentine's Day is almost gone.",
+      mustNotMatch: "Fully booked",
+    },
+    {
+      id: "en-hurry",
+      pattern: /\bhurry\b|\bdon['’]t\s+miss\s+out\b/iu,
+      mustMatch: "Hurry, Sunday is filling up.",
+      mustNotMatch:
+        "We cannot deliver on Sun 14 Feb. Please choose another date.",
+    },
+    {
+      id: "en-viewers",
+      pattern:
+        /\b\d+\s+(?:people|others|buyers|visitors)\s+(?:are\s+)?(?:viewing|looking|watching)\b/iu,
+      mustMatch: "5 people are viewing this bouquet.",
+      mustNotMatch: "The next date we can deliver is Mon 15 Feb.",
+    },
+  ],
+  de: [
+    {
+      id: "de-nur-noch",
+      pattern: /\bnur\s+noch\s+\d+\b/iu,
+      mustMatch: "Nur noch 3 Termine frei.",
+      mustNotMatch: "Ausgebucht",
+    },
+    {
+      id: "de-fast-ausverkauft",
+      pattern: /\b(?:fast|beinahe)\s+(?:ausverkauft|ausgebucht|weg)\b/iu,
+      mustMatch: "Der Valentinstag ist fast ausgebucht.",
+      mustNotMatch: "Alle angezeigten Termine sind ausgebucht.",
+    },
+    {
+      id: "de-schnell",
+      pattern: /\bschnell\s+(?:zugreifen|sein|vergriffen)\b|\bbeeil/iu,
+      mustMatch: "Schnell zugreifen!",
+      mustNotMatch: "Bitte wählen Sie ein anderes Datum.",
+    },
+    {
+      id: "de-viewers",
+      pattern: /\b\d+\s+(?:Personen|Kunden|Besucher)\s+(?:sehen|schauen)\b/iu,
+      mustMatch: "5 Personen sehen sich diesen Strauß an.",
+      mustNotMatch: "Der nächste mögliche Liefertermin ist der 15. Februar.",
+    },
+  ],
+  pl: [
+    {
+      id: "pl-zostalo-tylko",
+      pattern:
+        /\b(?:zostało|zostały|zostal\w*)\s+(?:już\s+)?tylko\b|\btylko\s+\d+\s+\w*\s*(?:wolne|wolnych|sztuk)/iu,
+      mustMatch: "Zostało tylko 3 wolnych terminów.",
+      mustNotMatch: "Brak wolnych terminów",
+    },
+    {
+      id: "pl-prawie-wyprzedane",
+      pattern: /\bprawie\s+(?:wyprzedan\w*|zajęt\w*|pełn\w*)/iu,
+      mustMatch: "Walentynki są prawie wyprzedane.",
+      mustNotMatch: "Wszystkie pokazane terminy są już zajęte.",
+    },
+    {
+      id: "pl-pospiesz",
+      pattern: /\bpospiesz\w*|\bszybko\s+się\s+(?:sprzeda|kończ)\w*/iu,
+      mustMatch: "Pospiesz się z zamówieniem!",
+      mustNotMatch: "Wybierz inną datę.",
+    },
+    {
+      id: "pl-viewers",
+      pattern: /\b\d+\s+(?:osób|osoby|klientów)\s+(?:ogląda|przegląda)\w*/iu,
+      mustMatch: "5 osób ogląda ten bukiet.",
+      mustNotMatch: "Najbliższy możliwy termin dostawy to 15 lutego.",
+    },
+  ],
+};
+
+/** Every pressure match in `text`, with `locale`'s list and the `en` list. Empty means clean. */
+export function pressureMatches(
+  text: string,
+  locale: string,
+): readonly { readonly id: string; readonly match: string }[] {
+  const key = relayLocale(locale);
+  const lists: readonly RelayLocale[] = key === "en" ? ["en"] : [key, "en"];
+  return lists.flatMap((list) =>
+    PRESSURE_PATTERNS[list].flatMap((pattern) => {
+      const found = pattern.pattern.exec(text);
+      return found === null ? [] : [{ id: pattern.id, match: found[0] }];
+    }),
+  );
+}

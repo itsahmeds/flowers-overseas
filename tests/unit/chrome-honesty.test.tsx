@@ -115,6 +115,9 @@ const GATED_PROMISE_KEYS: readonly string[] = [
   // window is `live` (the picker's predicate above), and the line ships `hidden` until the
   // browser finds it true for the visitor.
   "delivery.countdown.tomorrow",
+  // A peak date's earlier order-by (spec 024 §5.3; TASK-497): the chip prints it only on a
+  // selectable date of a `live` grid, from the destination's own calendar row.
+  "delivery.peak.orderBy",
 ];
 
 describe("the message catalogues carry no claim we cannot make (AC-9, A19)", () => {

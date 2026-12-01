@@ -133,10 +133,16 @@ describe("`urlsForTag()` learns the product page's tags (A10)", () => {
     );
   });
 
-  it("`delivery:{iso2}` is the live destination's product pages, in every locale, and no listing", async () => {
-    const expected = (await listProductPages())
-      .filter((page) => page.countryIso === "PL")
-      .map((page) => page.path);
+  it("`delivery:{iso2}` is the live destination's listings and product pages, in every locale", async () => {
+    // Spec 024 §5.4 (TASK-497): the listings print "from" figures that follow the dates.
+    const expected = [
+      ...(await listingPages())
+        .filter((page) => page.countryIso === "PL")
+        .map((page) => page.path),
+      ...(await listProductPages())
+        .filter((page) => page.countryIso === "PL")
+        .map((page) => page.path),
+    ];
     const urls = await withActivePartnersProvider(
       { hasActivePartners: (iso2: string) => iso2 === "PL" },
       () => urlsForTag("delivery:PL", { baseUrl: BASE }),

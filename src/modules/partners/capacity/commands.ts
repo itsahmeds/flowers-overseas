@@ -64,12 +64,55 @@ export interface CapacityRunners {
     context: AdminContextInput,
     fn: (db: DbTransaction) => Promise<T>,
   ) => Promise<T>;
+  /** The cache purge after commit (spec 024 AC-24); `invalidate()` unless a test injects one. */
+  readonly invalidate?: (tags: readonly string[]) => Promise<unknown>;
+  /** The clock the 21-day purge window is read from (tests). */
+  readonly now?: () => Date;
 }
 
 const defaultRunners: CapacityRunners = {
   florist: withDbContext,
   admin: withAdminContext,
 };
+
+/** A capacity edit this many days ahead or nearer purges the destination's pages (AC-24). */
+export const CAPACITY_PURGE_DAYS = 21;
+
+/** The florist's destination, read in the command's transaction. */
+async function partnerCountry(
+  db: DbTransaction,
+  partnerId: string,
+): Promise<string | null> {
+  const [row] = await db.execute(sql`
+    SELECT c.iso2 FROM fulfillment_partner p JOIN country c ON c.id = p.country_id
+     WHERE p.id = ${partnerId}`);
+  const parsed = z.object({ iso2: z.string() }).safeParse(row);
+  return parsed.success ? parsed.data.iso2 : null;
+}
+
+/**
+ * Spec 024 §5.4 (AC-24): a saved capacity edit for a date in the next 21 days purges the
+ * destination's `delivery:{iso2}` once, after commit; a later date purges nothing (the pages do
+ * not show it). A failed purge never undoes the edit.
+ */
+async function purgeAfterEdit(
+  iso2: string | null,
+  date: string,
+  runners: CapacityRunners,
+): Promise<void> {
+  if (iso2 === null) return;
+  const today = (runners.now ?? (() => new Date()))();
+  const until = new Date(today.getTime() + CAPACITY_PURGE_DAYS * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  if (date > until) return;
+  try {
+    const run = runners.invalidate ?? (await import("@/lib/cache")).invalidate;
+    await run([`delivery:${iso2}`]);
+  } catch {
+    // The next revalidate (300 s on a live page) shows the change.
+  }
+}
 
 export const CAPACITY_ACTIONS = Object.freeze({
   capacity: "partner.capacity.set",
@@ -154,7 +197,8 @@ export async function setFloristDayCapacity(
   const parsed = FloristDayCapacityInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid" };
   const { date, capacity } = parsed.data;
-  return runAs(
+  let iso2: string | null = null;
+  const result = await runAs(
     actor,
     partnerId,
     CAPACITY_ACTIONS.capacity,
@@ -169,10 +213,13 @@ export async function setFloristDayCapacity(
         ON CONFLICT (partner_id, date) DO UPDATE
           SET capacity = EXCLUDED.capacity, set_by_role = EXCLUDED.set_by_role,
               set_by = EXCLUDED.set_by`);
+      iso2 = await partnerCountry(db, partnerId);
       return { ok: true, affectedAssignmentIds: [] };
     },
     runners,
   );
+  if (result.ok) await purgeAfterEdit(iso2, date, runners);
+  return result;
 }
 
 /**
@@ -188,7 +235,8 @@ export async function addFloristDayOff(
   const parsed = FloristDayOffInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid" };
   const { date, reason } = parsed.data;
-  return runAs(
+  let iso2: string | null = null;
+  const result = await runAs(
     actor,
     partnerId,
     CAPACITY_ACTIONS.dayOff,
@@ -209,8 +257,11 @@ export async function addFloristDayOff(
         INSERT INTO partner_blackout (partner_id, date, reason)
         VALUES (${partnerId}, ${date}::date, ${reason})
         ON CONFLICT (partner_id, date) DO NOTHING`);
+      iso2 = await partnerCountry(db, partnerId);
       return { ok: true, affectedAssignmentIds: committed };
     },
     runners,
   );
+  if (result.ok) await purgeAfterEdit(iso2, date, runners);
+  return result;
 }
