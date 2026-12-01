@@ -4,13 +4,17 @@
  * `POST /api/internal/payments/replay-webhooks` (spec 013 §5.2 "Webhook inbox", AC-26; TASK-260),
  * what `pnpm jobs:replay-webhooks` calls. Gated like the other internal routes by
  * `INTERNAL_CRON_SECRET` in `x-internal-cron-secret`, compared in constant time. Body
- * `{ since?: ISO, inboxId?: uuid, dryRun?: boolean }`, exactly one of `since` and `inboxId`. The
+ * `{ since?: ISO, inboxId?: uuid, dryRun?: boolean, provider?: 'stripe' | 'airwallex' }`, exactly
+ * one of `since` and `inboxId`; Stripe when `provider` is absent (spec 014 AC-15). The
  * work is `replayStripeWebhooks` in `payments`; the answer is counts, never an event.
  */
 import { hasInternalSecret, INTERNAL_HEADERS } from "@/jobs/internal";
 import { enqueue, ensureQueues, withBoss } from "@/jobs/runtime";
 import { env, environment } from "@/lib/env";
-import { replayStripeWebhooks } from "@/modules/payments";
+import {
+  airwallexProviderFromEnv,
+  replayStripeWebhooks,
+} from "@/modules/payments";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +35,8 @@ export async function POST(request: Request): Promise<Response> {
     secretKey: env.STRIPE_SECRET_KEY,
     webhookSecret: env.STRIPE_WEBHOOK_SECRET,
     livemode: environment === "production",
+    // Spec 014 AC-15: `provider: 'airwallex'` replays through the Airwallex adapter.
+    airwallex: () => airwallexProviderFromEnv(),
     enqueue: (inboxId) =>
       withBoss(async (boss) => {
         await ensureQueues(boss);

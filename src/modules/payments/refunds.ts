@@ -63,6 +63,7 @@ import {
   type PaymentProvider,
   type ProviderRefund,
 } from "./provider.ts";
+import { boundProvider, type ProviderName } from "./processor.ts";
 import { IN_CANCELLED, IN_CLOSED_UNPAID, IN_SET_F } from "./states.ts";
 
 /** The refund statuses that count against a ceiling (spec 013 §5.2 "Refunds"). */
@@ -77,6 +78,11 @@ const CLOSED_UNPAID = IN_CLOSED_UNPAID;
 
 export interface RefundDeps {
   readonly provider: PaymentProvider;
+  /**
+   * The adapter for a payment by its row's `provider` (spec 014 AC-3, AC-16): a refund goes to
+   * the processor that captured. By default `provider` when the row names it, else `providerFor`.
+   */
+  readonly providers?: (name: ProviderName) => PaymentProvider;
   /** Defaults to a fresh `system` transaction (`withSystemContext('payments', …)`). */
   readonly transaction?: PaymentTransaction;
   readonly now?: () => Date;
@@ -85,6 +91,7 @@ export interface RefundDeps {
 
 interface Resolved {
   readonly provider: PaymentProvider;
+  readonly providers?: (name: ProviderName) => PaymentProvider;
   readonly transaction: PaymentTransaction;
   readonly now: () => Date;
   readonly alert: AlertRaiser;
@@ -96,6 +103,7 @@ const systemTransaction: PaymentTransaction = (fn) =>
 function resolve(deps: RefundDeps): Resolved {
   return {
     provider: deps.provider,
+    ...(deps.providers === undefined ? {} : { providers: deps.providers }),
     transaction: deps.transaction ?? systemTransaction,
     now: deps.now ?? (() => new Date()),
     alert: deps.alert ?? raiseLegacyAlert,
@@ -383,7 +391,8 @@ export async function submitRefund(
   const [row] = await d.transaction((executor) =>
     executor.execute(sql`
       SELECT r.id, r.payment_id, r.order_id, r.subscription_id, r.status, r.amount_minor,
-             r.currency_code, r.reason, r.provider_ref, p.provider_ref AS intent_ref
+             r.currency_code, r.reason, r.provider_ref, p.provider_ref AS intent_ref,
+             p.provider AS payment_provider
       FROM refund r JOIN payment p ON p.id = r.payment_id WHERE r.id = ${id}`),
   );
   if (row === undefined) return { kind: "unchanged", status: "missing" };
@@ -402,7 +411,11 @@ export async function submitRefund(
     return { kind: "retry" };
   }
 
-  const answer = await d.provider.refund(
+  // Spec 014 AC-16: the processor that captured, whatever the flags say now.
+  const answer = await boundProvider(
+    d,
+    z.string().parse(row["payment_provider"]),
+  ).refund(
     intentRef,
     { amountMinor: refund.amount_minor, currency: refund.currency_code },
     id,

@@ -4651,6 +4651,14 @@
     "source": "human",
     "sourceHash": "05b387ec6e60e2b9d9dfe37f86b9a2109bbeee1c0a686814688736cee7fd3984"
   },
+  "admin.flags.description.payments.airwallex": {
+    "source": "human",
+    "sourceHash": "b3d8985ca9513cccf32eb803cddb4eedfd544e490d31ac2662ed6aa22b7b4421"
+  },
+  "admin.flags.description.payments.fallback": {
+    "source": "human",
+    "sourceHash": "e1f9a0db1917775eea1dae20568d417dcaa6384548988b0cd3b228385c45c320"
+  },
   "admin.nav.finance": {
     "source": "human",
     "sourceHash": "b696d75511dc16f2b52563e3113a498311a79866f4672862197aa9a8c5c0da12"

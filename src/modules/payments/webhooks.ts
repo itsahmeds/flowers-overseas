@@ -60,6 +60,13 @@ import { applyProviderRefund, type ProviderRefundApplied } from "./refunds.ts";
 import { createStripeProvider } from "./stripe/adapter.ts";
 import { reconcile, type LifecycleDeps } from "./lifecycle.ts";
 import {
+  boundProvider,
+  ProcessorSchema,
+  PROVIDER_NAMES,
+  providerColumn,
+  type ProviderName,
+} from "./processor.ts";
+import {
   isProviderFailure,
   type PaymentProvider,
   type ProviderEvent,
@@ -117,10 +124,6 @@ export type EarlyFraudWarningHandler = (
 
 const systemTransaction: PaymentTransaction = (fn) =>
   withExecutor(undefined, "payments.webhook", fn);
-
-function providerColumn(provider: PaymentProvider): "stripe" | "mollie" {
-  return provider.name === "mollie" ? "mollie" : "stripe";
-}
 
 // ---------------------------------------------------------------------------------------------
 // Ingest
@@ -251,6 +254,7 @@ export async function ingestWebhook(
 /** The columns a run reads, and the shape they must have to be processed at all. */
 export const InboxEventSchema = z.object({
   id: z.uuid(),
+  provider: z.enum(PROVIDER_NAMES),
   status: z.string().min(1),
   attempts: z.number().int().nonnegative(),
   event_type: z.string().regex(/^[a-z_]+(\.[a-z_]+)+$/),
@@ -259,7 +263,7 @@ export const InboxEventSchema = z.object({
 
 export interface ProcessDeps extends Pick<
   LifecycleDeps,
-  "provider" | "now" | "alert"
+  "provider" | "providers" | "now" | "alert"
 > {
   readonly transaction?: PaymentTransaction;
   /** The lifecycle's own transactions; defaults to `transaction`. */
@@ -300,6 +304,45 @@ class WebhookRetry extends Error {
 /** The balance fetches a run asks for once it has committed (spec 030b §2.2). */
 type BalanceJobs = BalanceFetchJobInput[];
 
+/** What a route is handed: the run's deps with the adapter of the row's processor. */
+interface Routing extends ProcessDeps {
+  /** The inbox row's `provider`: the processor that sent and signed the event. */
+  readonly name: ProviderName;
+}
+
+/** Which path an event type takes, per processor (spec 014 §5.2 "Webhook route"). */
+type Route = "intent" | "refund" | "charge_refunds" | "dispute" | "efw";
+
+/** Stripe's types (spec 013 §5.2), unchanged. */
+function stripeRouteOf(type: string): Route | null {
+  if (type.startsWith(PAYMENT_INTENT_PREFIX)) return "intent";
+  if (REFUND_TYPES.has(type)) return "refund";
+  if (type === CHARGE_REFUNDED) return "charge_refunds";
+  if (type.startsWith(DISPUTE_PREFIX)) return "dispute";
+  if (type === EARLY_FRAUD_WARNING) return "efw";
+  return null;
+}
+
+/**
+ * Airwallex's types (`SUBSCRIBED_AIRWALLEX_EVENT_NAMES`, and the replay's synthetic
+ * `{object}.{status}`): an attempt's event names its intent (the adapter normalised it).
+ */
+function airwallexRouteOf(type: string): Route | null {
+  if (
+    type.startsWith("payment_intent.") ||
+    type.startsWith("payment_attempt.")
+  ) {
+    return "intent";
+  }
+  if (type.startsWith("refund.")) return "refund";
+  if (type.startsWith("payment_dispute.")) return "dispute";
+  return null;
+}
+
+function routeOf(name: ProviderName, type: string): Route | null {
+  return name === "airwallex" ? airwallexRouteOf(type) : stripeRouteOf(type);
+}
+
 const DISPUTE_BALANCE_TYPES: ReadonlySet<string> = new Set([
   "charge.dispute.created",
   "charge.dispute.closed",
@@ -308,13 +351,15 @@ const DISPUTE_BALANCE_TYPES: ReadonlySet<string> = new Set([
 async function routePaymentIntent(
   type: string,
   objectRef: string,
-  deps: ProcessDeps,
+  deps: Routing,
   lifecycle: LifecycleDeps,
   executor: OrderExecutor,
   balanceJobs: BalanceJobs,
 ): Promise<Routed> {
+  // Spec 014 AC-3: only a payment this processor took; another processor's event names nothing.
   const [payment] = await executor.execute(sql`
-    SELECT id FROM payment WHERE provider_ref = ${objectRef}`);
+    SELECT id FROM payment
+    WHERE provider_ref = ${objectRef} AND provider = ${deps.name}`);
   if (payment === undefined)
     return { kind: "ignored", reason: "unknown_object" };
   const paymentId = z.uuid().parse(payment["id"]);
@@ -343,7 +388,7 @@ function routedOf(applied: ProviderRefundApplied): Routed {
 async function routeRefund(
   type: string,
   objectRef: string,
-  deps: ProcessDeps,
+  deps: Routing,
   lifecycle: LifecycleDeps,
   executor: OrderExecutor,
   balanceJobs: BalanceJobs,
@@ -388,7 +433,7 @@ async function routeRefund(
 async function routeDispute(
   type: string,
   objectRef: string,
-  deps: ProcessDeps,
+  deps: Routing,
   lifecycle: LifecycleDeps,
   executor: OrderExecutor,
   balanceJobs: BalanceJobs,
@@ -423,7 +468,7 @@ async function routeDispute(
 
 async function routeEarlyFraudWarning(
   objectRef: string,
-  deps: ProcessDeps,
+  deps: Routing,
   executor: OrderExecutor,
 ): Promise<Routed> {
   if (deps.earlyFraudWarning === undefined) {
@@ -437,7 +482,8 @@ async function routeEarlyFraudWarning(
     throw new WebhookRetry(`retrieve_${warning.failure}`);
   }
   const [payment] = await executor.execute(sql`
-    SELECT purchase_id FROM payment WHERE provider_ref = ${warning.intentRef}`);
+    SELECT purchase_id FROM payment
+    WHERE provider_ref = ${warning.intentRef} AND provider = ${deps.name}`);
   if (payment === undefined) {
     return { kind: "ignored", reason: "unknown_object" };
   }
@@ -475,68 +521,79 @@ export async function processWebhook(
   const transaction = deps.transaction ?? systemTransaction;
   const alert: AlertRaiser = deps.alert ?? raiseLegacyAlert;
   const now = deps.now ?? (() => new Date());
-  const lifecycle: LifecycleDeps = {
-    provider: deps.provider,
+  /** The run's deps for the processor that sent the row (spec 014 AC-3). */
+  const routingFor = (name: ProviderName): Routing => ({
+    ...deps,
+    name,
+    provider: boundProvider(deps, name),
+  });
+  const lifecycleOf = (routing: Routing): LifecycleDeps => ({
+    provider: routing.provider,
+    processor: routing.name,
+    ...(deps.providers === undefined ? {} : { providers: deps.providers }),
     transaction: deps.lifecycle?.transaction ?? transaction,
     now,
     alert,
     ...(deps.lifecycle?.methodSources === undefined
       ? {}
       : { methodSources: deps.lifecycle.methodSources }),
-  };
+  });
 
   const balanceJobs: BalanceJobs = [];
+  let provider = "stripe";
   const outcome = await transaction(
     async (executor): Promise<ProcessOutcome> => {
       const [raw] = await executor.execute(sql`
-      SELECT id, status, attempts, event_type, object_ref FROM webhook_inbox
+      SELECT id, provider, status, attempts, event_type, object_ref FROM webhook_inbox
       WHERE id = ${id} FOR UPDATE SKIP LOCKED`);
       if (raw === undefined) return { kind: "skipped", status: "busy" };
       const status = z.string().parse(raw["status"]);
       if (!OPEN_STATUSES.has(status)) return { kind: "skipped", status };
       const attempts = z.number().int().parse(raw["attempts"]) + 1;
+      provider = z.string().parse(raw["provider"]);
 
       let routed: Routed;
       try {
         const row = InboxEventSchema.safeParse(raw);
         if (!row.success) throw new WebhookRetry("schema_invalid");
         const type = row.data.event_type;
-        if (type.startsWith(PAYMENT_INTENT_PREFIX)) {
+        const route = routeOf(row.data.provider, type);
+        const routing = route === null ? null : routingFor(row.data.provider);
+        const objectRef = row.data.object_ref;
+        if (routing === null || route === null) {
+          routed = { kind: "ignored", reason: "unknown_type" };
+        } else if (route === "intent") {
           routed = await routePaymentIntent(
             type,
-            row.data.object_ref,
-            deps,
-            lifecycle,
+            objectRef,
+            routing,
+            lifecycleOf(routing),
             executor,
             balanceJobs,
           );
-        } else if (REFUND_TYPES.has(type) || type === CHARGE_REFUNDED) {
+        } else if (route === "refund" || route === "charge_refunds") {
           routed = await routeRefund(
             type,
-            row.data.object_ref,
-            deps,
-            lifecycle,
+            objectRef,
+            routing,
+            lifecycleOf(routing),
             executor,
             balanceJobs,
           );
-        } else if (type.startsWith(DISPUTE_PREFIX)) {
+        } else if (route === "dispute") {
           routed = await routeDispute(
             type,
-            row.data.object_ref,
-            deps,
-            lifecycle,
+            objectRef,
+            routing,
+            lifecycleOf(routing),
             executor,
             balanceJobs,
           );
-        } else if (type === EARLY_FRAUD_WARNING) {
-          routed = await routeEarlyFraudWarning(
-            row.data.object_ref,
-            deps,
-            executor,
-          );
         } else {
-          routed = { kind: "ignored", reason: "unknown_type" };
+          routed = await routeEarlyFraudWarning(objectRef, routing, executor);
         }
+        // Spec 030b's balance facts are Stripe's: no fetch is asked for another processor.
+        if (row.data.provider !== "stripe") balanceJobs.length = 0;
       } catch (error) {
         const code =
           error instanceof WebhookRetry
@@ -555,7 +612,7 @@ export async function processWebhook(
         );
         balanceJobs.length = 0;
         if (dead) {
-          alert("webhook.dead", { inbox_id: id, provider: "stripe" });
+          alert("webhook.dead", { inbox_id: id, provider });
           return { kind: "dead" };
         }
         return { kind: "failed", attempts };
@@ -699,14 +756,36 @@ export interface StripeEndpointConfig {
   readonly enqueue: (inboxId: string) => Promise<void>;
   /** Defaults to a fresh `system` transaction (tests pass their own). */
   readonly transaction?: PaymentTransaction;
+  /** Spec 014 AC-15: the Airwallex adapter for `provider: 'airwallex'`, or `null` without keys. */
+  readonly airwallex?: () => PaymentProvider | null;
 }
 
 /** An empty answer with `status`: the provider reads the status alone, and no body echoes input. */
-function empty(status: number): Response {
+function empty(status: number, noindex = false): Response {
   return new Response(null, {
     status,
-    headers: { "cache-control": "no-store" },
+    headers: {
+      "cache-control": "no-store",
+      ...(noindex ? { "x-robots-tag": "noindex" } : {}),
+    },
   });
+}
+
+/** Reads the raw body (a declared length over the cap is refused unread) and ingests it. */
+async function ingestRequest(
+  request: Request,
+  deps: IngestDeps,
+): Promise<IngestResult> {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declared) && declared > WEBHOOK_MAX_BYTES) {
+    return { status: 413 };
+  }
+  const rawBody = await request.text();
+  const headers: Record<string, string> = {};
+  request.headers.forEach((value, key) => {
+    headers[key] = value;
+  });
+  return ingestWebhook(rawBody, headers, deps);
 }
 
 /**
@@ -730,16 +809,7 @@ export async function ingestStripeWebhook(
   ) {
     return empty(503);
   }
-  const declared = Number(request.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > WEBHOOK_MAX_BYTES) {
-    return empty(413);
-  }
-  const rawBody = await request.text();
-  const headers: Record<string, string> = {};
-  request.headers.forEach((value, key) => {
-    headers[key] = value;
-  });
-  const result = await ingestWebhook(rawBody, headers, {
+  const result = await ingestRequest(request, {
     provider: build(config.secretKey, config.webhookSecret),
     livemode: config.livemode,
     enqueue: config.enqueue,
@@ -750,12 +820,55 @@ export async function ingestStripeWebhook(
   return empty(result.status);
 }
 
+// ---------------------------------------------------------------------------------------------
+// The Airwallex endpoint (`POST /api/webhooks/airwallex`; spec 014 §5.2 "Webhook route", AC-12)
+// ---------------------------------------------------------------------------------------------
+
+export interface AirwallexEndpointConfig {
+  /** The adapter over the environment's four `AIRWALLEX_*` keys, or `null` without them. */
+  readonly provider: () => PaymentProvider | null;
+  /**
+   * The environment's mode: Airwallex's demo and production hosts have separate secrets, so an
+   * event this environment's secret verifies is of this environment's mode.
+   */
+  readonly livemode: boolean;
+  readonly enqueue: (inboxId: string) => Promise<void>;
+  readonly transaction?: PaymentTransaction;
+  readonly now?: () => Date;
+}
+
+/**
+ * The Airwallex route's whole body: the same inbox, the same `webhook.process` job, the same
+ * answers as Stripe's (413 before reading an oversized body, 400 and nothing stored on a failed
+ * verification, 500 on a database failure, 200 after the insert commits), `noindex`. Without the
+ * keys it answers 503 and stores nothing.
+ */
+export async function ingestAirwallexWebhook(
+  request: Request,
+  config: AirwallexEndpointConfig,
+): Promise<Response> {
+  const provider = config.provider();
+  if (provider === null) return empty(503, true);
+  const result = await ingestRequest(request, {
+    provider,
+    livemode: config.livemode,
+    enqueue: config.enqueue,
+    ...(config.transaction === undefined
+      ? {}
+      : { transaction: config.transaction }),
+    ...(config.now === undefined ? {} : { now: config.now }),
+  });
+  return empty(result.status, true);
+}
+
 /** The body `POST /api/internal/payments/replay-webhooks` accepts (`pnpm jobs:replay-webhooks`). */
 export const ReplayRequestSchema = z
   .object({
     since: z.iso.datetime({ offset: true }).optional(),
     inboxId: z.uuid().optional(),
     dryRun: z.boolean().optional(),
+    /** Spec 014 AC-15: whose events to feed; Stripe when absent (spec 013 AC-26). */
+    provider: ProcessorSchema.optional(),
   })
   .strict()
   .refine(
@@ -787,11 +900,22 @@ export async function replayStripeWebhooks(
   if (!parsed.success) {
     return { status: 400, body: { ok: false, error: "invalid" } };
   }
+  const airwallex =
+    parsed.data.provider === "airwallex"
+      ? (config.airwallex?.() ?? null)
+      : undefined;
+  if (airwallex === null) {
+    return {
+      status: 503,
+      body: { ok: false, error: "payments_not_configured" },
+    };
+  }
   if (
-    config.secretKey === undefined ||
-    config.secretKey === "" ||
-    config.webhookSecret === undefined ||
-    config.webhookSecret === ""
+    airwallex === undefined &&
+    (config.secretKey === undefined ||
+      config.secretKey === "" ||
+      config.webhookSecret === undefined ||
+      config.webhookSecret === "")
   ) {
     return {
       status: 503,
@@ -811,7 +935,8 @@ export async function replayStripeWebhooks(
         : { dryRun: parsed.data.dryRun }),
     },
     {
-      provider: build(config.secretKey, config.webhookSecret),
+      provider:
+        airwallex ?? build(config.secretKey ?? "", config.webhookSecret ?? ""),
       livemode: config.livemode,
       enqueue: config.enqueue,
       ...(config.transaction === undefined

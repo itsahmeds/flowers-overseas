@@ -41,7 +41,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: migration `0065_payments_fallback` + down, `processor.ts` (`processorFor`,
+  `providerFor`, `boundProvider`, `providerColumn` mapping `airwallex`), every lifecycle, plan,
+  refund and webhook call bound to `payment.provider`, the placed-order switch in `startPayment`,
+  the Airwallex route and replay `--provider`, flag registry rows. Next: routed steps and
+  `ProcessorChanged`, ledger check, the two alerts, tests.
 
 ## Result
 

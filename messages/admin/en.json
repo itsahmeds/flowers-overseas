@@ -351,6 +351,8 @@
         "payments": {
           "stripe": "Lets buyers pay through Stripe wherever checkout is open. Off sends new checkouts back to demo mode.",
           "balance_fetch": "Fetches each payment's fee, settled amount and currency conversion from Stripe. Off: the fetches wait and finance shows fees pending; nothing is lost.",
+          "airwallex": "Lets Airwallex take new payments where the fallback is switched on. Off stops new Airwallex payments only; payments Airwallex already took still refund and reconcile.",
+          "fallback": "New checkouts to this destination pay through Airwallex instead of Stripe, while the Airwallex switch is on. Payments already taken stay with the processor that took them.",
           "method": {
             "card": "Lets buyers pay by card.",
             "apple_pay": "Lets buyers pay with Apple Pay, on \"Check and pay\" and in express checkout.",
