@@ -61,6 +61,8 @@ export const VIEWED_ENTITIES = {
   business_enquiry: "business_enquiry",
   // Spec 049 §2 "Admin" (TASK-483): each opening of a plan's detail.
   subscription: "subscription",
+  // Spec 045 §5.2 (TASK-408): each view of `/admin/search`; the id names the window and filters.
+  search_insights: "search_insights",
 } as const;
 export type ViewedEntity = keyof typeof VIEWED_ENTITIES;
 
@@ -93,7 +95,13 @@ export const VIEW_ACTIONS = Object.freeze({
   order_evidence: "order_evidence.viewed",
   business_enquiry: "business_enquiry.viewed",
   subscription: "subscription.viewed",
+  search_insights: "search_insights.viewed",
 } as const satisfies Record<ViewedEntity, string>);
+
+/** A search insights view's audit id: its window, then its locale and destination or `all`. */
+const SearchInsightsViewIdSchema = z
+  .string()
+  .regex(/^(?:7|30|90)d\.(?:all|[a-z]{2}(?:-[a-z]{2})?)\.(?:all|[A-Z]{2})$/u);
 
 /** The audit page reads with this action; no trigger records a read. */
 export const AUDIT_READ_ACTION = "audit.list";
@@ -192,9 +200,14 @@ export async function logAdminRead(
       "order_evidence",
       "business_enquiry",
       "subscription",
+      "search_insights",
     ])
     .parse(entity);
-  const entityId = z.uuid().parse(id);
+  // A row's uuid, or for `search_insights` the view's window and filters (`30d.en.PL`).
+  const entityId =
+    parsedEntity === "search_insights"
+      ? SearchInsightsViewIdSchema.parse(id)
+      : z.uuid().parse(id);
   await run({ ...actor, action: VIEW_ACTIONS[parsedEntity] }, async (db) => {
     await db.execute(
       sql`SELECT public.audit_record_view(${VIEWED_ENTITIES[parsedEntity]}, ${entityId})`,

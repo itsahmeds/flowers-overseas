@@ -46,6 +46,10 @@ export async function register(): Promise<void> {
       loadExistenceManifest();
       const { bootPublish } = await import("./src/lib/publish-boot");
       void bootPublish();
+      // Spec 045 §2.10 (TASK-407): the search insights recorder, its 60 s flush and the flush on
+      // SIGTERM; nothing without a database.
+      const { startSearchInsights } = await import("./src/lib/search-insights");
+      startSearchInsights();
     }
   }
   if (process.env.NEXT_RUNTIME === "edge") {

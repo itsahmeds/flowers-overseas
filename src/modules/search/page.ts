@@ -38,6 +38,12 @@ import { collator } from "@/modules/i18n";
 import { searchEngine } from "./default-engine";
 import type { SearchEngine } from "./engine";
 import { type RateLimiter, searchGate } from "./gate";
+import {
+  type InsightsRecorder,
+  installInsightsAlert,
+  recordSearch,
+  searchInsightsRecorder,
+} from "./insights";
 import { type SearchParams, searchParamsSchema } from "./params";
 import { NO_GROUPS, type SearchResultView } from "./schemas";
 import { normaliseForSearch, tokenise } from "./text";
@@ -129,6 +135,11 @@ const slowSearches = slowSearchMonitor((alert) => {
   raiseLegacyAlert(alert);
 });
 
+// The insights flush raises `alert=search.insights_flush_failed` through this (§11).
+installInsightsAlert((alert) => {
+  raiseLegacyAlert(alert);
+});
+
 interface RequestLog {
   info(fields: Record<string, unknown>, msg?: string): void;
 }
@@ -141,6 +152,11 @@ export interface SearchPageDeps {
   /** The shop countries in the one country order (`shopCountries`). */
   readonly shops?: (locale: LocaleCode) => Promise<readonly string[]>;
   readonly takesDates?: (iso2: string) => boolean;
+  /**
+   * The insights recorder (§2.10); default the process's (`searchInsightsRecorder()`), which is
+   * absent with no database, and then nothing is counted.
+   */
+  readonly insights?: InsightsRecorder | undefined;
 }
 
 function takesDatesFromRegistry(iso2: string): boolean {
@@ -238,6 +254,13 @@ export async function searchPage(
     "search request",
   );
   (deps.slow ?? slowSearches).record(durationMs, now());
+  // Counted in memory, page 1 only, after the page's own work; the flush writes later (§2.10).
+  recordSearch(
+    "insights" in deps ? deps.insights : searchInsightsRecorder(),
+    locale,
+    view,
+    outcome.vocabulary,
+  );
 
   if (view.state === "outOfRange") return { kind: "notFound" };
 

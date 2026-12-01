@@ -35,6 +35,7 @@ export interface AdminNavItem {
     | "publish"
     | "alerts"
     | "feeds"
+    | "search"
     | "flags"
     | "audit"
     | "users";
@@ -196,6 +197,14 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "feeds",
     href: "/admin/feeds",
     permissions: ["feeds.view"],
+    built: true,
+  },
+  // Spec 045 §2.10, §5.3 (TASK-408): what buyers search for, read only, for
+  // `search.insights.view`. Its label is `admin.search.navLabel` (AC-25: `admin.search.*` keys).
+  {
+    key: "search",
+    href: "/admin/search",
+    permissions: ["search.insights.view"],
     built: true,
   },
   {

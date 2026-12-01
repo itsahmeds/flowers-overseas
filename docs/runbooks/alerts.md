@@ -71,6 +71,7 @@ email sent, the runbook link, and Acknowledge and Resolve. Setup and the test al
 | `orders.close_backlog` | P3 | Orders waiting to close | by hand in `/admin/alerts` | [jobs-stuck.md#orders-close-backlog](jobs-stuck.md#orders-close-backlog) |
 | `auth.buyer.link_cap` | P2 | Sign-in emails near the hourly cap | by hand in `/admin/alerts` | [email-deliverability.md#auth-buyer-link-cap](email-deliverability.md#auth-buyer-link-cap) |
 | `search.slow` | P3 | Site search is slow | by hand in `/admin/alerts` | [site-down.md#search-slow](site-down.md#search-slow) |
+| `search.insights_flush_failed` | P3 | Search insights are not being saved | by hand in `/admin/alerts` | [search.md#search-insights-flush-failed](search.md#search-insights-flush-failed) |
 | `merchant.feed_check_failed` | P2 | Google feed check found a mismatch | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-check-failed](google-merchant-center.md#merchant-feed-check-failed) |
 | `merchant.feed_empty` | P3 | Google feed served no products twice | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-empty](google-merchant-center.md#merchant-feed-empty) |
 

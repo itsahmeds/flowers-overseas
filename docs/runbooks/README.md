@@ -15,6 +15,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [alerts-setup](alerts-setup.md) | Founder alert setup (Pushover, aliases, healthchecks.io, Sentry rule, Railway variables), the test alert and the go-live gate, a failed alert channel |
 | [contacts](contacts.md) | Vendor support routes as public URLs; florist contacts live in admin |
 | [site-down](site-down.md) | The site or a key page failing, a Sentry spike, slow search |
+| [search](search.md) | Site search: reading `/admin/search`, a failed insights flush, turning the margin preference off, the Cloudflare cache-bypass and rate-limit rules, when to switch the engine, adding a locale's stop words |
 | [payments](payments.md) | Payment alerts: outbox step dead, amount mismatch, refund failed, disputes, unexpected payment states |
 | [order-not-accepted](order-not-accepted.md) | A paid order with no florist yes |
 | [routing-exhausted](routing-exhausted.md) | No florist left for an order, or a paid order never routed |

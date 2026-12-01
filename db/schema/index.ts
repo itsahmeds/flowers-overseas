@@ -43,4 +43,5 @@ export * from "./payments.ts";
 export * from "./referrals.ts";
 export * from "./review.ts";
 export * from "./risk.ts";
+export * from "./search.ts";
 export * from "./subscriptions.ts";

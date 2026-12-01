@@ -2204,7 +2204,8 @@
           }
         },
         "search": {
-          "slow": "Site search is slow"
+          "slow": "Site search is slow",
+          "insights_flush_failed": "Search insights are not being saved"
         },
         "merchant": {
           "feed_check_failed": "Google feed check found a mismatch",
@@ -4636,6 +4637,51 @@
           "title": "No check yet",
           "body": "The check runs once a day, before Merchant Center's morning fetch, on feeds whose flag is on."
         }
+      }
+    },
+    "search": {
+      "navLabel": "Search insights",
+      "title": "Search insights",
+      "lead": "What buyers search for on the site, counted per day from the first results page of a search with a destination. A query shows only when it was searched at least {min} times in the window. Read only.",
+      "window": {
+        "label": "Window",
+        "option": "Last {days} days"
+      },
+      "filter": {
+        "label": "Filter search insights",
+        "locale": "Language",
+        "destination": "Destination",
+        "any": "All",
+        "apply": "Apply",
+        "clear": "Clear filters"
+      },
+      "column": {
+        "measure": "Measure",
+        "value": "Count",
+        "query": "Query",
+        "searches": "Searches"
+      },
+      "totals": {
+        "title": "Totals",
+        "caption": "Search totals in the window",
+        "searches": "Searches",
+        "noResults": "Searches with no results",
+        "noResultShare": "Share with no results",
+        "withheld": "Withheld queries",
+        "withheldNote": "A withheld query is counted, but its words are never stored: it looked like a name, an address or a number."
+      },
+      "top": {
+        "title": "Top queries",
+        "caption": "Queries searched at least {min} times in the window, most searched first"
+      },
+      "noResults": {
+        "title": "Top queries with no results",
+        "caption": "Queries with no results, searched at least {min} times in the window, most searched first"
+      },
+      "belowThreshold": "No query was searched {min} times or more in this window.",
+      "empty": {
+        "title": "No searches in this window yet.",
+        "body": "Counts reach this page within a minute of a search."
       }
     },
     "calendar": {
