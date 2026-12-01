@@ -34,6 +34,7 @@ import {
   type PlaceKind,
 } from "@/config/checkout";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
+import { PLAN_LENGTHS } from "@/config/plans";
 import { MoneySchema, countGraphemes } from "@/modules/i18n";
 
 import { type AddressFormModel, addressFormModel } from "./address";
@@ -296,6 +297,21 @@ export const CheckoutStartSchema = z
   })
   .strict();
 export type CheckoutStart = z.infer<typeof CheckoutStartSchema>;
+
+/**
+ * The plan page's Continue (spec 049 §2 "Buying a plan"; TASK-482): the same selection with
+ * `kind: 'subscription'` and the number of deliveries; the total is the plan's, as displayed. A
+ * plan has no basket, so there is no `then`.
+ */
+export const PlanStartSchema = CheckoutStartSchema.omit({ then: true })
+  .extend({
+    kind: z.literal("subscription"),
+    deliveries: z.coerce
+      .number()
+      .pipe(z.union(PLAN_LENGTHS.map((length) => z.literal(length)))),
+  })
+  .strict();
+export type PlanStart = z.infer<typeof PlanStartSchema>;
 
 /**
  * A basket line's position as a form posts it (§14 A-founder-2026-10-22 item 4): an integer from

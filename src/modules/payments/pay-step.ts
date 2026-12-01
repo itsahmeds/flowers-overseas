@@ -18,6 +18,10 @@
  *  - `sync(purchaseId)` is `syncFromProvider`, then the page's answer: `paid` once every order
  *    has left `placed`, else `unpaid` with the `declineMessageKey` of the payment's last decline
  *    code (the provider's message never reaches a page or an event, AC-5).
+ *  - `confirmPlan(subscriptionId)` and `syncPlan(subscriptionId)` are the same two for a
+ *    monthly-flowers plan (spec 049 §5.2; TASK-482): `startPayment({ kind: 'subscription' })`,
+ *    whose amount is `subscription.total_minor`, and `syncPlanPayment`; `paid` once the plan has
+ *    left `pending_payment` for anything but `expired`.
  *
  * **No exported function takes a charge amount** (AC-9): `prepare` echoes the draft's total into
  * the Element's display options only, and every amount sent to the provider is read from the
@@ -46,6 +50,7 @@ import { isOutboxHandlerRegistered, withExecutor } from "@/modules/orders";
 import { type PrePayVerdict, prePayCheck } from "@/modules/risk";
 
 import type { PaymentTransaction } from "./context.ts";
+import { syncPlanPayment } from "./plan.ts";
 import { declineMessageKey } from "./decline.ts";
 import {
   endPaymentAttempts,
@@ -181,6 +186,34 @@ export function stripePaymentStep(
         case "not_payable":
           return { kind: "not_payable" };
       }
+    },
+    async confirmPlan(subscriptionId: string): Promise<ConfirmOutcome> {
+      const started = await startPayment(
+        { kind: "subscription", subscriptionId },
+        lifecycle(),
+      );
+      switch (started.kind) {
+        case "started":
+          return { kind: "confirm", clientSecret: started.clientSecret };
+        case "payments_unavailable":
+          return { kind: "payments_unavailable" };
+        case "not_payable":
+          return { kind: "not_payable" };
+      }
+    },
+    async syncPlan(subscriptionId: string): Promise<SyncOutcome> {
+      const state = await syncPlanPayment(subscriptionId, lifecycle());
+      if (state === null || state.status === "expired") {
+        return { kind: "unpaid", messageKey: null };
+      }
+      if (state.status !== "pending_payment") return { kind: "paid" };
+      return {
+        kind: "unpaid",
+        messageKey:
+          state.lastDeclineCode === null
+            ? null
+            : declineMessageKey(state.lastDeclineCode),
+      };
     },
     async sync(purchaseId: string): Promise<SyncOutcome> {
       const id = z.uuid().parse(purchaseId);

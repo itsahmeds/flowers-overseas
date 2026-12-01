@@ -42,6 +42,8 @@ here.
 
 - 2026-12-01: one feature PR with TASK-483 (branch `task/TASK-482-plan-pages`). Started: rows in progress.
 - 2026-12-01: plan page (route, view model, buy form island), readiness, start-route closed branch, robots, runbook, de/pl drafts, merge of origin/main; PR 575 ready.
+- 2026-12-01 (plan checkout, branch `task/TASK-482-plan-checkout`, PR 581): plan start creates a subscription draft; steps, assessment and screen read the plan's mode, first date and price; Pay places the plan through `subscriptionService.create` and charges `subscription.total_minor` through the Stripe step's `confirmPlan`/`syncPlan`.
+- 2026-12-01: step 4 for a plan (every date, per-delivery price, total, VAT by rate, the plan pre-contract block above "Pay {amount} and order"), 12 keys `reviewed: false`; integration suite (7 cases) green on a scratch PG16.
 
 ## Result
 
@@ -52,9 +54,22 @@ PR https://github.com/itsahmeds/flowers-overseas/pull/575 (one feature PR with T
 
 ### Carry-forwards (TASK-482)
 
-- AC-6, AC-7: the subscription draft on the four-step checkout (no add-on row, no express, every date and the plan pre-contract block on step 4, payment) is not built. Until it is, `checkout/start.ts` answers a plan's continue with a 303 back to the plan page (`plan_checkout_closed`).
+- AC-6, AC-7: built in PR 581 (the Result below); the start route no longer answers a plan's Continue with `plan_checkout_closed` unless the plan is closed.
 - AC-3: JSON-LD `Offer` and sitemap entries wait for reviewed plan prose (`content/pages/{locale}/plan.md`); the page is noindex today by `pageIndexability` (reviewed: false).
 - AC-29: axe, visual baselines and Lighthouse for the plan page not run (CI's browser jobs).
 - `PLAN_PRODUCT_SKU` in `src/config/plans.ts` stands in for a dataset `planEligible` field; country page slot links to the plan page are not added.
 - Pre-existing on main (TASK-479/480, not this PR): `tests/unit/seo-indexability.test.ts` lacks `business-sent`/`business`, and `tests/unit/i18n-messages-schema.test.ts`'s namespace list lacks `business`; both fail on origin/main too.
 
+### Result (PR 581, the plan checkout: AC-6, AC-7)
+
+PR https://github.com/itsahmeds/flowers-overseas/pull/581. The plan page's Continue (`kind: 'subscription'`) now starts a subscription draft (`checkout_draft.kind`, `plan_deliveries`; no migration) and runs spec 010's four steps: step 1 with the plan calendar (standard dates, 2 days ahead, a schedule `planSchedule` accepts), step 2 with no add-on row (none offered, a posted one refused), step 3 (the checkout has no express panel), step 4 with every date, the per-delivery price, the one total, VAT by rate and the plan pre-contract block (what, total and each, how long and no renewal, cancelling, seller, terms and cancel links) above "Pay {amount} and order". The plan's money is the line's signed quote times the deliveries and must equal `planPriceProjection()` (`src/modules/checkout/plan.ts` `planPriceFor`), so step 4, the plan row and the charge read one number. Pay: `subscriptionService.create` under the draft's row lock (`src/modules/subscriptions/checkout.ts`), then the Stripe step's `confirmPlan` (one intent for `subscription.total_minor`, automatic capture); a decline and the return route reconcile the plan's payment (`syncPlanPayment`), and a paid plan lands on its plan page. The web loads `@/modules/subscriptions` through `ensurePlanCheckout()` on the checkout page, the pay actions and the return route (TASK-481's carry-forward). `planReadiness`/`planCheckoutMode` moved to `src/modules/checkout/plan-mode.ts` (the subscriptions barrel re-exports them) with `currentPlanCheckoutMode` (flag off means closed, in `test` too). Tests: integration `tests/integration/plan-checkout.test.ts` (7: money equality, no add-on row, a replayed webhook, a declined card, two tabs, AC-6, the flag off), unit `tests/unit/pay-step.test.tsx` (+1, the plan's block); neighbours pay-step, subscriptions, checkout-basket, plan-readiness, plan-page green. Copy: 12 keys `reviewed: false`; `.claude/state/record-approval-482b.py --check` exits 0 for the 5 `checkout.plan.*` keys; the 7 `checkout.legal.plan.*` keys wait for the lawyer (spec 049 §8, §12; `planReadiness()` reads them).
+
+### Carry-forwards (PR 581)
+
+- AC-29, T-07: no e2e, axe or visual baselines for the checkout plan states yet (CI's browser jobs, with the plan page's).
+- A plan length with a discount (`PLAN_DISCOUNT_BP` above 0) is refused at start and at step 4: the line's signed quote cannot carry the discount, so `planPriceFor` answers `null` until spec 005's quote does (every length is 0 today).
+- A `live` plan is refused at placement (`plan_terms_version_missing`): `subscription.terms_version` needs the version of terms with the plan sections, which do not exist yet; `planReadiness()` keeps `live` closed anyway.
+- Spec 021's pay-step pre-check (`prePayCheck`) is purchase-based and does not run for a plan's payment; the 5-attempt cap does not close a plan (an unpaid plan expires through `subscription.expire_unpaid`).
+- The plan start replaces the `fo_checkout` cookie: an open basket stays in the database but the browser now holds the plan draft. Spec 049 is silent; a way back to the basket is a later choice.
+- A paid plan lands on `/{locale}/plan/{token}` (TASK-483's page), not on `/checkout/done`; no GA4 `purchase` context is stored for a plan (TASK-481's AC-25 escalation stands).
+- Pre-existing on main, not this PR: `tests/unit/i18n-messages-schema.test.ts` fails on referrals' `account.credit.*`/`checkout.credit.*` queue entries and the `business` namespace.

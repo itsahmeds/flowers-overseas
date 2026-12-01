@@ -13,6 +13,8 @@ import {
 } from "@/modules/checkout";
 // Spec 013 (TASK-262): the Stripe steps, registered when the keys exist.
 import { ensureStripePaymentSteps } from "@/modules/payments/wiring";
+// Spec 049 (TASK-482): the plan's placement, and its payment's reconcile handler.
+import { ensurePlanCheckout } from "@/modules/subscriptions";
 
 /** "Pay": place (or resume) the purchase, then its one intent's client secret. */
 export async function payStepAction(
@@ -20,6 +22,7 @@ export async function payStepAction(
   form: FormData,
 ): Promise<PayOutcome> {
   ensureStripePaymentSteps();
+  ensurePlanCheckout();
   return payAction(locale, form);
 }
 
@@ -28,5 +31,6 @@ export async function payDeclinedAction(
   locale: string,
 ): Promise<DeclineOutcome> {
   ensureStripePaymentSteps();
+  ensurePlanCheckout();
   return paymentDeclinedAction(locale);
 }

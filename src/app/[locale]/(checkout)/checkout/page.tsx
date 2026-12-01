@@ -35,6 +35,8 @@ import { CheckoutAnalytics } from "../../page-analytics";
 import { checkoutAction } from "./actions";
 // Spec 013 (TASK-262): the Stripe steps, registered when the keys exist (the mode reads them).
 import { ensureStripePaymentSteps } from "@/modules/payments/wiring";
+// Spec 049 (TASK-482): the plan's placement, and its payment's reconcile handler.
+import { ensurePlanCheckout } from "@/modules/subscriptions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -66,6 +68,7 @@ export default async function CheckoutPage({
   searchParams,
 }: CheckoutParams): Promise<ReactElement> {
   ensureStripePaymentSteps();
+  ensurePlanCheckout();
   const { locale } = await params;
   if (!isLocaleCode(locale)) notFound();
   setRequestLocale(locale);
@@ -83,6 +86,7 @@ export default async function CheckoutPage({
     sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
   });
   if (screen.kind === "placed") redirect(`/${locale}/checkout/done`);
+  if (screen.kind === "plan_paid") redirect(screen.location);
   if (screen.kind === "unpaid") {
     // Spec 013 (TASK-262, AC-5): placed and not paid, step 3 again from the purchase's orders.
     const token = isDraftToken(value) ? value : null;

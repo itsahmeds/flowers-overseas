@@ -73,6 +73,12 @@ import {
   lineTotals,
   selectionOf,
 } from "./pricing";
+import {
+  type PlanReview,
+  planCalendar,
+  planCheckoutHandler,
+  planReview,
+} from "./plan";
 import { firstIncompleteScreen } from "./steps";
 
 /** One line as every screen lists it (the summary panel, the review, the basket notice). */
@@ -167,6 +173,12 @@ export interface StepScreen {
    * post's echo decides instead on its re-render.
    */
   readonly basketReminder?: { readonly checked: boolean } | null;
+  /**
+   * Spec 049 (TASK-482): a monthly-flowers draft's every date and price (step 4 lists them, the
+   * panel shows "{n} x {amount}"); `null` or absent for an order basket, or a plan whose first
+   * date or price no longer holds (step 1 then reopens).
+   */
+  readonly plan?: PlanReview | null;
 }
 
 export type CheckoutScreen =
@@ -189,6 +201,8 @@ export type CheckoutScreen =
       readonly productPath: string | null;
     }
   | { readonly kind: "empty" }
+  /** Spec 049 (TASK-482): the draft's plan is paid; its own page is at `location`. */
+  | { readonly kind: "plan_paid"; readonly location: string }
   | {
       readonly kind: "closed";
       readonly countryIso: CountryIso2 | null;
@@ -465,6 +479,24 @@ export async function checkoutScreen(
     }
     return { kind: "placed" };
   }
+  const plan = draft.plan ?? null;
+  if (plan?.subscriptionId != null) {
+    // A placed plan: step 4 again while it waits for its payment, its own page once paid.
+    const handler = planCheckoutHandler();
+    if (
+      handler !== null &&
+      !(await handler.awaitingPayment(plan.subscriptionId, request.connection))
+    ) {
+      return {
+        kind: "plan_paid",
+        location: await handler.paidPath(
+          plan.subscriptionId,
+          request.locale,
+          request.connection,
+        ),
+      };
+    }
+  }
   if (draft.lines.length === 0) return { kind: "empty" };
   const locale = request.locale;
   const assessed = await assessBasket(draft, {
@@ -505,7 +537,7 @@ export async function checkoutScreen(
   const selected = selectScreen(
     draft,
     assessed.reviewReachable,
-    request.step,
+    plan?.subscriptionId != null ? "review" : request.step,
     request.line,
   );
   const lines: ScreenLine[] = [];
@@ -559,13 +591,20 @@ export async function checkoutScreen(
       ? []
       : [{ position: entry.position, totals: entry.totals }],
   );
-  const codesOn = await discountCodesOn(
-    draft.lines.map((entry) => entry.countryIso),
-    discountFlagOf(request),
-  );
+  // A plan takes no code, no friend's offer and no credit: nothing is added or taken off at
+  // checkout (spec 049 §2 "No add-ons in a plan").
+  const codesOn =
+    plan === null &&
+    (await discountCodesOn(
+      draft.lines.map((entry) => entry.countryIso),
+      discountFlagOf(request),
+    ));
   const { applied, lockedMinutes, reduced } = await withDraftConnection(
     request.connection,
     async (executor) => {
+      if (plan !== null) {
+        return { applied: null, lockedMinutes: null, reduced: null };
+      }
       const found =
         codesOn && assessed.total !== null
           ? await draftDiscountOf(executor, draft, deliveries, now)
@@ -622,11 +661,15 @@ export async function checkoutScreen(
     reviewReachable: assessed.reviewReachable,
     address: address?.status === "open" ? address : null,
     calendar:
-      selected.step === "recipient"
-        ? await calendarFor(current, currency, locale, now)
-        : [],
+      selected.step !== "recipient"
+        ? []
+        : plan === null
+          ? await calendarFor(current, currency, locale, now)
+          : (await planCalendar(current.countryIso, plan.deliveries, now)).map(
+              (day) => ({ ...day, surcharge: null, occasionKeys: [] }),
+            ),
     addons:
-      selected.step === "card"
+      selected.step === "card" && plan === null
         ? await offeredAddons(current, currency, locale, now)
         : [],
     productPath: await productPathOf(locale, current.sku, current.countryIso),
@@ -641,8 +684,13 @@ export async function checkoutScreen(
       reduced === null ? null : { quote: reduced.quote, vat: reduced.vat },
     basketReminder:
       selected.step === "details" &&
+      plan === null &&
       (await basketReminderOffered(locale, request.reminderGate))
         ? { checked: (draft.reminderConsentAt ?? null) !== null }
         : null,
+    plan:
+      plan === null
+        ? null
+        : await planReview(current, plan.deliveries, locale).catch(() => null),
   };
 }

@@ -68,6 +68,8 @@ import {
   withDraftConnection,
 } from "./draft";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
+import { planFirstDateStatus } from "./plan";
+import { currentPlanCheckoutMode } from "./plan-mode";
 import { type ReminderGate, basketReminderOffered } from "./reminders/offer";
 import {
   type QuoteCheck,
@@ -279,6 +281,10 @@ async function prelude(context: StepContext): Promise<Prelude> {
   if (draft.purchaseId !== null) {
     return { done: redirect(`/${locale}/checkout/done`, 0) };
   }
+  // Spec 049: a placed plan holds its own snapshot; step 4 resumes its payment, nothing changes.
+  if (draft.plan?.subscriptionId != null) {
+    return { done: redirect(stepPath(locale, "review"), draft.lines.length) };
+  }
   return { draft, locale, now };
 }
 
@@ -310,14 +316,17 @@ async function linePrelude(
       ),
     };
   }
-  const mode = await currentCheckoutMode({
+  const modeRequest = {
     countryIso: line.countryIso,
     locale,
     ...(draft.buyer === null
       ? {}
       : { buyerCountry: draft.buyer.residenceCountry }),
     ...(context.flags === undefined ? {} : { flags: context.flags }),
-  });
+  };
+  const mode = await ((draft.plan ?? null) === null
+    ? currentCheckoutMode(modeRequest)
+    : currentPlanCheckoutMode(modeRequest));
   if (mode === "closed") {
     logger.info(
       { draft_id: draft.id, position: line.position, code: "mode_closed" },
@@ -517,6 +526,16 @@ export async function runRecipientStep(
     });
   }
   const { deliveryDate, ...recipient } = parsed.data;
+  const planDate = await planDateRefusal(draft, line, deliveryDate, now);
+  if (planDate !== null) {
+    return render({
+      status: "invalid",
+      step: "recipient",
+      line: line.position,
+      errors: { deliveryDate: [{ key: planDate }] },
+      values,
+    });
+  }
   const next: BasketLine = { ...line, deliveryDate };
   const priced = await pricedPatch(
     line,
@@ -547,9 +566,37 @@ export async function runRecipientStep(
 /* Step 2: saveCardStep                                                        */
 /* -------------------------------------------------------------------------- */
 
-/** The add-ons on offer for the line's destination (AC-11): only those with an active price. */
-async function offeredAddonKeys(line: BasketLine): Promise<string[]> {
+/**
+ * The add-ons on offer for the line's destination (AC-11): only those with an active price. A plan
+ * has none (spec 049 §2 "No add-ons in a plan", AC-7).
+ */
+async function offeredAddonKeys(
+  draft: Draft,
+  line: BasketLine,
+): Promise<string[]> {
+  if ((draft.plan ?? null) !== null) return [];
   return (await listAddons(line.countryIso)).map((addon) => addon.key);
+}
+
+/**
+ * Why `date` cannot start the draft's plan at `now` (spec 049 AC-6), as a message key, or `null`
+ * (always for an order basket, whose date rules are the calendar's own).
+ */
+async function planDateRefusal(
+  draft: Draft,
+  line: BasketLine,
+  date: string,
+  now: Date,
+): Promise<string | null> {
+  const plan = draft.plan ?? null;
+  if (plan === null) return null;
+  const status = await planFirstDateStatus(
+    line.countryIso,
+    date,
+    plan.deliveries,
+    now,
+  );
+  return status.status === "gone" ? (status.reasonKey ?? null) : null;
 }
 
 function sameKeys(left: readonly string[], right: readonly string[]): boolean {
@@ -583,7 +630,7 @@ export async function runCardStep(
   }
   const parsed = CardStepSchema({
     locale,
-    offeredAddonKeys: await offeredAddonKeys(line),
+    offeredAddonKeys: await offeredAddonKeys(draft, line),
   }).safeParse(withoutKeys(values, ["line"]));
   if (!parsed.success) {
     return render({
@@ -952,7 +999,7 @@ export async function runUpdateSelection(
     }
     case "addAddon":
     case "removeAddon": {
-      const offered = await offeredAddonKeys(line);
+      const offered = await offeredAddonKeys(draft, line);
       if (update.intent === "addAddon" && !offered.includes(update.addonKey)) {
         return invalid("addonKeys", "checkout.error.addonUnavailable");
       }
@@ -968,6 +1015,13 @@ export async function runUpdateSelection(
       break;
     }
     case "date": {
+      const planDate = await planDateRefusal(
+        draft,
+        line,
+        update.deliveryDate,
+        now,
+      );
+      if (planDate !== null) return invalid("deliveryDate", planDate);
       patch = { deliveryDate: update.deliveryDate };
       next = { ...line, deliveryDate: update.deliveryDate };
       break;
@@ -1024,7 +1078,7 @@ export async function runUpdateLine(
   const { line, currency } = found;
   const parsed = UpdateLineSchema.safeParse(withoutKeys(values, ["line"]));
   const tiers = parsed.success ? await listTiers(line.sku) : [];
-  const offered = parsed.success ? await offeredAddonKeys(line) : [];
+  const offered = parsed.success ? await offeredAddonKeys(draft, line) : [];
   if (
     !parsed.success ||
     !tiers.some((tier) => tier.tierKey === parsed.data.tierKey) ||
@@ -1102,7 +1156,8 @@ export async function runUseNextDate(
   if (
     !parsed.success ||
     lineDateStatus(line.countryIso, parsed.data.deliveryDate, now).status !==
-      "ok"
+      "ok" ||
+    (await planDateRefusal(draft, line, parsed.data.deliveryDate, now)) !== null
   ) {
     return redirect(back, draft.lines.length);
   }

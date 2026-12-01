@@ -25,12 +25,18 @@ import {
   type Confirmation,
   type ConfirmedDelivery,
   paymentStepFor,
+  type PlanReview,
   type StepScreen,
   type UnpaidPurchase,
 } from "@/modules/checkout";
 import { type IntegerMoney } from "@/modules/catalog";
 import { infoPageExists, infoPagePath } from "@/modules/content";
-import { formatDate, formatMoney, formatNumber } from "@/modules/i18n";
+import {
+  MoneySchema,
+  formatDate,
+  formatMoney,
+  formatNumber,
+} from "@/modules/i18n";
 import { PAGE_FRAME } from "@/modules/ui";
 import { DemoBanner, checkoutButtonClass } from "@/modules/ui/checkout";
 import {
@@ -147,6 +153,67 @@ export function preContractRows(
   ];
 }
 
+/** What a monthly-flowers plan's pre-contract block states (spec 049 §8, AC-7). */
+export interface PlanPreContract {
+  readonly review: PlanReview;
+  readonly size: string;
+  readonly city: string;
+}
+
+/**
+ * The plan's block (spec 049 §8 "Consumer information"): what is bought on which dates, the total
+ * and the per-delivery price with VAT and delivery included, how long it lasts and that it does
+ * not renew, how to cancel and what is refunded, and the seller.
+ */
+export function planPreContractRows(
+  all: Translate,
+  plan: PlanPreContract,
+  locale: LocaleCode,
+): PreContractBlockProps["rows"] {
+  const { price, deliveries } = plan.review;
+  const money = (amountMinor: number): string =>
+    formatMoney(
+      MoneySchema.parse({ amountMinor, currency: price.currency }),
+      locale,
+    );
+  return [
+    {
+      term: all("payments.step.whatYouBuy"),
+      details: [
+        all("checkout.legal.plan.whatYouBuy", {
+          city: plan.city,
+          size: plan.size,
+          n: deliveries,
+        }),
+      ],
+    },
+    {
+      term: all("payments.step.total"),
+      details: [
+        all("checkout.legal.plan.total", {
+          total: money(price.totalMinor),
+          perDelivery: money(price.perDeliveryMinor),
+        }),
+      ],
+    },
+    {
+      term: all("checkout.legal.plan.durationTerm"),
+      details: [all("checkout.legal.plan.duration", { n: deliveries })],
+    },
+    {
+      term: all("payments.step.cancelling"),
+      details: [all("checkout.legal.plan.cancelling")],
+    },
+    {
+      term: all("payments.step.seller"),
+      details: [
+        COMPANY.tradingName,
+        ...(COMPANY.legalName === undefined ? [] : [COMPANY.legalName]),
+      ],
+    },
+  ];
+}
+
 /** The terms and withdrawal links, where the page exists in the locale. */
 function legalLinks(
   all: Translate,
@@ -171,12 +238,15 @@ async function Panel({
   total,
   buyerCountry,
   items,
+  plan,
 }: {
   readonly locale: LocaleCode;
   readonly mode: "test" | "live";
   readonly total: IntegerMoney;
   readonly buyerCountry: string;
   readonly items: readonly PreContractItem[];
+  /** Spec 049 (AC-7): a monthly-flowers plan's block and button instead of an order's. */
+  readonly plan?: PlanPreContract;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const step = paymentStepFor(mode);
@@ -211,9 +281,12 @@ async function Panel({
         messageKeys={PANEL_MESSAGE_KEYS}
         messages={messages}
         pay={payStepAction}
-        payLabel={all("checkout.legal.payButton", {
-          amount: formatMoney(total, locale),
-        })}
+        payLabel={all(
+          plan === undefined
+            ? "checkout.legal.payButton"
+            : "checkout.legal.plan.payButton",
+          { amount: formatMoney(total, locale) },
+        )}
         pendingLabel={all("payments.step.submitting")}
         preparation={prepared.preparation}
         processedBy={all("payments.step.processedBy")}
@@ -224,8 +297,22 @@ async function Panel({
         title={all("payments.step.payTitle")}
       >
         <PreContractBlock
-          links={legalLinks(all, locale)}
-          rows={preContractRows(all, items, total, locale)}
+          links={[
+            ...legalLinks(all, locale),
+            ...(plan === undefined
+              ? []
+              : [
+                  {
+                    label: all("checkout.legal.plan.cancelLink"),
+                    href: `/${locale}/plan/cancel`,
+                  },
+                ]),
+          ]}
+          rows={
+            plan === undefined
+              ? preContractRows(all, items, total, locale)
+              : planPreContractRows(all, plan, locale)
+          }
           title={all("payments.step.preContractTitle")}
           {...(mode === "test"
             ? { draftLabel: all("payments.step.draftLabel") }
@@ -296,12 +383,22 @@ export async function PayArea({
     date: line.deliveryDate ?? "",
     city: line.recipient?.address["city"] ?? "",
   }));
+  const [line] = screen.lines;
   return Panel({
     locale: screen.locale,
     mode: screen.mode,
     total,
     buyerCountry,
     items,
+    ...(screen.plan == null || line === undefined
+      ? {}
+      : {
+          plan: {
+            review: screen.plan,
+            size: items[0]?.details[0] ?? "",
+            city: line.recipient?.address["city"] ?? "",
+          },
+        }),
   });
 }
 

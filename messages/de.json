@@ -522,7 +522,16 @@
     },
     "legal": {
       "cancellation": "Sie können kostenlos stornieren, bis wir mit dem Binden Ihrer Bestellung beginnen. Da Blumen frische Ware sind, gilt das 14-tägige Widerrufsrecht danach nicht.",
-      "payButton": "Zahlungspflichtig bestellen: {amount}"
+      "payButton": "Zahlungspflichtig bestellen: {amount}",
+      "plan": {
+        "whatYouBuy": "Monatsblumen nach {city}, {size}, mit gedruckter Karte, {n, plural, one {# Lieferung} other {# Lieferungen}} an den oben genannten Terminen",
+        "total": "{total} ({perDelivery} pro Lieferung), inkl. MwSt. und Lieferung",
+        "durationTerm": "Laufzeit",
+        "duration": "{n, plural, one {# Monat} other {# Monate}}. Keine automatische Verlängerung.",
+        "cancelling": "Sie können jederzeit kündigen. Wir erstatten jede Lieferung, deren Zubereitung noch nicht begonnen hat. Blumen sind frisch, daher kann eine Lieferung nach Beginn der Zubereitung nicht mehr storniert werden.",
+        "cancelLink": "Monatsblumen kündigen",
+        "payButton": "{amount} zahlen und bestellen"
+      }
     },
     "placeKind": {
       "cemetery": "Ein Friedhof",
@@ -606,6 +615,13 @@
       "keep": "Guthaben für später aufheben",
       "use": "Mein Guthaben verwenden",
       "otherCurrency": "Ihr Guthaben ist in {currency} und kann für Bestellungen in {currency} verwendet werden."
+    },
+    "plan": {
+      "reviewTitle": "Ihre <em>Monatsblumen</em> prüfen",
+      "label": "Abo",
+      "row": "Monatsblumen · {size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
+      "firstDate": "{date}, dann monatlich",
+      "perDelivery": "{n} Lieferungen × {amount}"
     }
   },
   "common": {

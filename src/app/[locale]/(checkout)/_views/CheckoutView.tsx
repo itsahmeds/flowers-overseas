@@ -37,6 +37,7 @@ import {
   type DiscountEcho,
   type ReductionsChangedEcho,
   type DiscountRefusal,
+  type PlanReview,
   type ScreenLine,
   type StepScreen,
   callingCodeOf,
@@ -938,6 +939,175 @@ async function ReviewList({
   );
 }
 
+/**
+ * Step 4 for a monthly-flowers draft (spec 049 AC-7; artboard `checkout-plan-*`): the plan row,
+ * the first date, the recipient and the card (printed on every delivery), then every delivery
+ * date with its price, the one total, VAT by rate and "Paid once. No automatic renewal.". No
+ * add-on row: a plan has none.
+ */
+async function PlanReviewList({
+  screen,
+  plan,
+}: {
+  readonly screen: StepScreen;
+  readonly plan: PlanReview;
+}): Promise<ReactElement> {
+  const { t, all } = await translators(screen.locale);
+  const locale = screen.locale;
+  const line = screen.lines[0];
+  const money = (amountMinor: number): string =>
+    formatMoney(
+      MoneySchema.parse({ amountMinor, currency: plan.price.currency }),
+      locale,
+    );
+  const row =
+    "text-ui grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-[12px] gap-y-[2px] border-rule border-b border-solid py-[11px] md:grid-cols-[150px_minmax(0,1fr)_auto] md:gap-x-[16px]";
+  const term =
+    "text-ink-3 col-span-full text-xs font-bold tracking-[0.1em] uppercase md:col-span-1";
+  const link =
+    "text-link hover:text-link-strong inline-flex min-h-(--target-min) items-center text-sm underline underline-offset-4 -my-[12px]";
+  const recipient = line?.recipient ?? null;
+  const first = plan.dates[0];
+  return (
+    <div className="grid gap-[24px]" data-fo-review="" data-fo-plan-review="">
+      <dl className="border-rule m-0 border-t border-solid">
+        <div className={row}>
+          <dt className={term}>{t("plan.label")}</dt>
+          <dd className="m-0">
+            {t("plan.row", {
+              size: line === undefined ? "" : tierText(all, line),
+              n: plan.deliveries,
+            })}
+          </dd>
+          <dd className="m-0" />
+        </div>
+        <div className={row}>
+          <dt className={term}>{t("review.date")}</dt>
+          <dd className="m-0">
+            {first === undefined
+              ? ""
+              : t("plan.firstDate", {
+                  date: formatDate(day(first), locale, "calendarDate", ZONE),
+                })}
+          </dd>
+          <dd className="m-0">
+            <a className={link} href="?step=recipient">
+              {t("review.change")}
+            </a>
+          </dd>
+        </div>
+        <div className={row}>
+          <dt className={term}>{t("review.recipient")}</dt>
+          <dd className="m-0 grid">
+            <bdi>{recipient?.fullName ?? ""}</bdi>
+            <bdi>
+              {recipient === null
+                ? ""
+                : [
+                    ...Object.entries(recipient.address)
+                      .filter(([key]) => key !== "postcode" && key !== "city")
+                      .map(([, value]) => value),
+                    [recipient.address["postcode"], recipient.address["city"]]
+                      .filter(Boolean)
+                      .join(" "),
+                  ]
+                    .filter((part) => part !== "")
+                    .join(", ")}
+            </bdi>
+            <span>
+              <bdi>
+                {recipient === null
+                  ? ""
+                  : internationalPhone(recipient.phone.e164)}
+              </bdi>
+              {recipient === null
+                ? ""
+                : ` · ${all(PLACE_KIND_LABEL_KEYS[recipient.placeKind])}`}
+            </span>
+          </dd>
+          <dd className="m-0">
+            <a className={link} href="?step=recipient">
+              {t("review.change")}
+            </a>
+          </dd>
+        </div>
+        <div className={row}>
+          <dt className={term}>{t("review.card")}</dt>
+          <dd className="m-0">
+            {line?.card == null || line.card.cardMessage === "" ? (
+              t("review.noCard")
+            ) : (
+              <>
+                <bdi className="whitespace-pre-line">
+                  {line.card.cardMessage}
+                </bdi>
+                {line.card.signAs === "" ? null : (
+                  <>
+                    {" "}
+                    <bdi>{line.card.signAs}</bdi>
+                  </>
+                )}
+              </>
+            )}
+          </dd>
+          <dd className="m-0">
+            <a className={link} href="?step=card">
+              {t("review.change")}
+            </a>
+          </dd>
+        </div>
+      </dl>
+      <section aria-labelledby="co-plan-dates" data-fo-plan-schedule="">
+        <h2 className="text-ui m-0 mb-[8px] font-bold" id="co-plan-dates">
+          {all("plan.schedule.heading", { n: plan.deliveries })}
+        </h2>
+        <ol className="border-rule m-0 list-none border-t border-solid p-0">
+          {plan.dates.map((date) => (
+            <li
+              className="text-ui border-rule flex justify-between gap-[12px] border-b border-solid py-[9px]"
+              key={date}
+            >
+              <span>{formatDate(day(date), locale, "calendarDate", ZONE)}</span>
+              <span className="num">{money(plan.price.perDeliveryMinor)}</span>
+            </li>
+          ))}
+        </ol>
+        <dl className="m-0 grid gap-[4px] pt-[12px]">
+          <div className="text-ui flex justify-between gap-[12px] font-bold">
+            <dt>
+              {t("plan.perDelivery", {
+                n: plan.deliveries,
+                amount: money(plan.price.perDeliveryMinor),
+              })}
+            </dt>
+            <dd className="num m-0" data-fo-plan-total="">
+              {money(plan.price.totalMinor)}
+            </dd>
+          </div>
+          {plan.price.vatPerDelivery.map((split) => (
+            <div
+              className="text-ink-2 flex justify-between gap-[12px] text-sm"
+              key={split.rateBp}
+            >
+              <dt>
+                {t("summary.vatOf", {
+                  rate: formatPercentFromBasisPoints(split.rateBp, locale),
+                })}
+              </dt>
+              <dd className="num m-0">
+                {money(split.vatMinor * plan.deliveries)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-ink-2 m-0 pt-[8px] text-sm">
+          {all("plan.price.included")}
+        </p>
+      </section>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* The step form's body                                                         */
 /* -------------------------------------------------------------------------- */
@@ -1159,6 +1329,36 @@ function summaryFor(
   t: Translate,
 ): { lines: SummaryLine[]; vat: VatLine[] } {
   const locale = screen.locale;
+  const plan = screen.plan ?? null;
+  if (plan !== null) {
+    // Spec 049 (AC-7): one line for the whole plan, "{n} x {amount}", at the plan's total.
+    const money = (amountMinor: number) =>
+      MoneySchema.parse({ amountMinor, currency: plan.price.currency });
+    return {
+      lines: [
+        {
+          id: "plan",
+          label: t("plan.perDelivery", {
+            n: plan.deliveries,
+            amount: formatMoney(money(plan.price.perDeliveryMinor), locale),
+          }),
+          amount: { kind: "money", money: money(plan.price.totalMinor) },
+        },
+        {
+          id: "delivery",
+          label: t("summary.delivery"),
+          amount: { kind: "included" },
+        },
+      ],
+      vat: plan.price.vatPerDelivery.map((split) => ({
+        id: `vat-${String(split.rateBp)}`,
+        label: t("summary.vatOf", {
+          rate: formatPercentFromBasisPoints(split.rateBp, locale),
+        }),
+        money: money(split.vatMinor * plan.deliveries),
+      })),
+    };
+  }
   if (screen.lines.length === 1) {
     const line = screen.lines[0];
     const product = line?.totals?.lines.find(
@@ -1552,12 +1752,14 @@ export async function CheckoutStepPage({
     gone === null || line?.deliveryDate == null
       ? undefined
       : screen.calendar.find((entry) => entry.date === line.deliveryDate);
+  // A plan's first date carries its own reason (spec 049 AC-6), on every step.
   const reasonKey =
-    goneDay?.reasonKey !== null &&
+    gone?.reasonKey ??
+    (goneDay?.reasonKey !== null &&
     goneDay?.reasonKey !== undefined &&
     goneDay.reasonKey !== "delivery.reason.pastCutoff"
       ? goneDay.reasonKey
-      : "delivery.reason.beforeEarliest";
+      : "delivery.reason.beforeEarliest");
   const others = screen.lines.length - 1;
   const formFrame =
     "bg-card shadow-letter rounded-letter grid gap-[18px] px-[34px] pt-[30px] pb-[32px] max-md:gap-[14px] max-md:px-[18px] max-md:pt-[22px] max-md:pb-[24px]";
@@ -1721,9 +1923,18 @@ export async function CheckoutStepPage({
                   className={`${formFrame} max-lg:rounded-b-none max-lg:pb-[8px]!`}
                 >
                   <h1 className={TITLE}>
-                    {rich(STEP_TITLES.review, { em: emphasis })}
+                    {rich(
+                      screen.plan == null
+                        ? STEP_TITLES.review
+                        : "plan.reviewTitle",
+                      { em: emphasis },
+                    )}
                   </h1>
-                  <ReviewList screen={screen} />
+                  {screen.plan == null ? (
+                    <ReviewList screen={screen} />
+                  ) : (
+                    <PlanReviewList plan={screen.plan} screen={screen} />
+                  )}
                   {/* Spec 013 (TASK-262): in `test` and `live`, the Payment Element, the
                       pre-contract block and Pay; nothing in `demo`. */}
                   {paying ? await PayArea({ screen }) : null}

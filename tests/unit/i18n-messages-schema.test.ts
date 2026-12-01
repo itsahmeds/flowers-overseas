@@ -365,6 +365,20 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-447 (spec 047 §7): the discount control's 18 `checkout.discount.*` texts, until record-approval-447.py.
     "checkout.legal.cancellation",
     "checkout.legal.payButton",
+    // TASK-482 (spec 049 §8, AC-7; checkout-plan-*): the plan checkout's step 4 and its
+    // lawyer-gated pre-contract block, until record-approval-482b.py.
+    "checkout.legal.plan.cancelLink",
+    "checkout.legal.plan.cancelling",
+    "checkout.legal.plan.duration",
+    "checkout.legal.plan.durationTerm",
+    "checkout.legal.plan.payButton",
+    "checkout.legal.plan.total",
+    "checkout.legal.plan.whatYouBuy",
+    "checkout.plan.firstDate",
+    "checkout.plan.label",
+    "checkout.plan.perDelivery",
+    "checkout.plan.reviewTitle",
+    "checkout.plan.row",
     // TASK-353 (spec 018 C.7.4, C.15; email-account-* T18): until record-approval-353.py.
     // TASK-340 (spec 018 §5.2, §7; §14 A-founder-2026-10-14b): the post-purchase block, the quiet
     // cancel line and its dialog, the spec's and the boards' words, `reviewed: false` until the

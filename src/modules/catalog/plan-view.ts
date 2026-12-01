@@ -105,8 +105,11 @@ export interface PlanPageModel {
   };
 }
 
-/** One first date of the grid: spec 009's verdict, then the plan's two rules (AC-4). */
-function firstDateOf(
+/**
+ * One first date: spec 009's verdict, then the plan's two rules (AC-4). The plan page's grid and
+ * the plan checkout's step 1 calendar and first-date re-check (AC-6) read the same rule.
+ */
+export function planFirstDate(
   date: WindowDate,
   earliest: string,
   isStandard: (date: string) => boolean,
@@ -142,7 +145,7 @@ export function planPageModel(inputs: PlanPageInputs): PlanPageModel {
   }
   const earliest = addDays(inputs.today, PLAN_FIRST_DATE_MIN_DAYS);
   const firstDates = inputs.window.map((date) =>
-    firstDateOf(date, earliest, inputs.isStandard),
+    planFirstDate(date, earliest, inputs.isStandard),
   );
   const starts = firstDates
     .filter((date) => date.selectable)

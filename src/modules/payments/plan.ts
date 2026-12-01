@@ -315,6 +315,64 @@ export async function reconcilePlanPayment(
   return { result: { outcome: "unchanged", ...base } };
 }
 
+const PlanPaymentStateRow = z.object({
+  status: z.string().min(1),
+  payment_id: z.uuid().nullable(),
+  provider_ref: z.string().nullable(),
+  last_decline_code: z.string().nullable(),
+});
+
+async function planPaymentState(
+  d: Resolved,
+  subscriptionId: string,
+): Promise<z.infer<typeof PlanPaymentStateRow> | null> {
+  const [row] = await d.transaction((executor) =>
+    executor.execute(sql`
+      SELECT s.status, p.id AS payment_id, p.provider_ref, p.last_decline_code
+        FROM subscription s
+        LEFT JOIN payment p ON p.subscription_id = s.id
+                           AND p.status NOT IN (${ENDED_PAYMENT[0]}, ${ENDED_PAYMENT[1]})
+       WHERE s.id = ${subscriptionId}`),
+  );
+  return row === undefined ? null : PlanPaymentStateRow.parse(row);
+}
+
+/** What `syncPlanPayment` found: the plan's status and its live payment's last decline code. */
+export interface PlanPaymentState {
+  readonly status: string;
+  readonly lastDeclineCode: string | null;
+}
+
+/**
+ * The checkout's read of a plan's payment (spec 049 §5.2; TASK-482): the provider's intent for the
+ * plan's live payment, reconciled exactly as a webhook would be (so the return route after 3DS
+ * and the island after a decline settle the plan without waiting for one), then the plan's
+ * status. `null` for no such plan.
+ */
+export async function syncPlanPayment(
+  subscriptionId: string,
+  deps: LifecycleDeps,
+): Promise<PlanPaymentState | null> {
+  const id = z.uuid().parse(subscriptionId);
+  const d = resolveLifecycle(deps);
+  const before = await planPaymentState(d, id);
+  if (before?.payment_id != null && before.provider_ref !== null) {
+    const intent = await d.provider.retrieveIntent(before.provider_ref);
+    if (isProviderFailure(intent)) {
+      logger.warn(
+        { subscription_id: id, failure: intent.failure },
+        "payments.sync_unavailable",
+      );
+    } else {
+      await reconcile(before.payment_id, intent, deps);
+    }
+  }
+  const after = await planPaymentState(d, id);
+  return after === null
+    ? null
+    : { status: after.status, lastDeclineCode: after.last_decline_code };
+}
+
 export type PlanRefundRequest =
   | {
       readonly kind: "requested";

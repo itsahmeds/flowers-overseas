@@ -85,6 +85,14 @@ export interface CheckoutPaymentStep {
   confirm?(purchaseId: string): Promise<ConfirmOutcome>;
   /** Reads the provider and reconciles the purchase (the return route, a decline). */
   sync?(purchaseId: string): Promise<SyncOutcome>;
+  /**
+   * Spec 049 §5.2 (TASK-482): a monthly-flowers plan's one intent, for `subscription.total_minor`
+   * read from the plan, after `subscriptionService.create` commits (a second call returns the
+   * same intent).
+   */
+  confirmPlan?(subscriptionId: string): Promise<ConfirmOutcome>;
+  /** Reads the provider and reconciles the plan's payment (`paid` once the plan is active). */
+  syncPlan?(subscriptionId: string): Promise<SyncOutcome>;
 }
 
 /** The demo: no provider, no payment row; the guard authorises (§2, AC-2, AC-20). */
