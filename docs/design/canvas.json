@@ -1983,6 +1983,70 @@
       "y": 1201778,
       "w": 390,
       "h": 15100
+    },
+    {
+      "file": "wireframes/admin-feeds-desktop.dc.html",
+      "title": "Admin · Google feeds: list, gates, served and preview counts, exclusions, last check (spec 046) · desktop 1440",
+      "x": 0,
+      "y": 1217278,
+      "w": 1440,
+      "h": 5200
+    },
+    {
+      "file": "wireframes/admin-feeds-mobile.dc.html",
+      "title": "Admin · Google feeds: list, gates, served and preview counts, exclusions, last check (spec 046) · mobile 390",
+      "x": 1520,
+      "y": 1217278,
+      "w": 390,
+      "h": 9000
+    },
+    {
+      "file": "wireframes/admin-feed-detail-desktop.dc.html",
+      "title": "Admin · one Google feed: preview items, exclusions, the last 14 checks (spec 046) · desktop 1440",
+      "x": 2000,
+      "y": 1217278,
+      "w": 1440,
+      "h": 5200
+    },
+    {
+      "file": "wireframes/admin-feed-detail-mobile.dc.html",
+      "title": "Admin · one Google feed: preview items, exclusions, the last 14 checks (spec 046) · mobile 390",
+      "x": 3520,
+      "y": 1217278,
+      "w": 390,
+      "h": 9000
+    },
+    {
+      "file": "wireframes/admin-alerts-desktop.dc.html",
+      "title": "Admin · alerts: log, filters, channel tiles, quiet hours, Send test alert, go-live refusal (spec 025) · desktop 1440",
+      "x": 0,
+      "y": 1226678,
+      "w": 1440,
+      "h": 5600
+    },
+    {
+      "file": "wireframes/admin-alerts-mobile.dc.html",
+      "title": "Admin · alerts: log, filters, channel tiles, quiet hours, Send test alert, go-live refusal (spec 025) · mobile 390",
+      "x": 1520,
+      "y": 1226678,
+      "w": 390,
+      "h": 10000
+    },
+    {
+      "file": "wireframes/admin-alert-detail-desktop.dc.html",
+      "title": "Admin · one alert: summary, context, notification timeline, acknowledge, resolve (spec 025) · desktop 1440",
+      "x": 2000,
+      "y": 1226678,
+      "w": 1440,
+      "h": 5600
+    },
+    {
+      "file": "wireframes/admin-alert-detail-mobile.dc.html",
+      "title": "Admin · one alert: summary, context, notification timeline, acknowledge, resolve (spec 025) · mobile 390",
+      "x": 3520,
+      "y": 1226678,
+      "w": 390,
+      "h": 10000
     }
   ],
   "annotations": [
@@ -2664,6 +2728,20 @@
       "y": 1201684,
       "w": 1400,
       "text": "Fraud pre-checks (spec 021; 2026-11-08): the admin risk review queue, one review with its three dialogs, and the order page Risk card; the checkout boards gain the step 3 email state and the step 4 tries-used-up state. The components sheet gains its “Risk review” group."
+    },
+    {
+      "id": "feeds-046",
+      "x": 0,
+      "y": 1217184,
+      "w": 1400,
+      "text": "Google Merchant Center feeds (spec 046; 2026-12-01): the admin list of feeds with their address, gates, served and preview counts, exclusions and last check, and one feed with its preview items, exclusions and last 14 checks."
+    },
+    {
+      "id": "alerts-025",
+      "x": 0,
+      "y": 1226584,
+      "w": 1400,
+      "text": "Founder alerts (spec 025; 2026-12-01): the admin alert log with filters, channel tiles, quiet hours and Send test alert, the go-live refusal on Flags, and one alert with its notification timeline, Acknowledge and Resolve."
     }
   ],
   "launch": {
