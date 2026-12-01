@@ -35,14 +35,21 @@ export const API_SECRET_PARAM = /((?:^|[?&])api_secret=)[^&#\s]*/g;
 export const API_SECRET_PLACEHOLDER = "[redacted]";
 
 /**
+ * `/invite/{code}`: the friend's offer code in the invite path (spec 050 §8 "Logs and PII",
+ * AC-42; TASK-486). The logged path reads `/{locale}/invite/[redacted]`.
+ */
+export const INVITE_PATH_CODE = /(\/invite\/)[^/?#]+/g;
+
+/**
  * `text` with every tracking-path token and every `t` query value replaced by `:token`, and every
- * `api_secret` query value by `[redacted]`.
+ * `api_secret` query value and invite code by `[redacted]`.
  */
 export function scrubUrlTokens(text: string): string {
   return text
     .replace(TRACK_PATH_TOKEN, `$1${TOKEN_PLACEHOLDER}`)
     .replace(QUERY_TOKEN, `$1${TOKEN_PLACEHOLDER}`)
-    .replace(API_SECRET_PARAM, `$1${API_SECRET_PLACEHOLDER}`);
+    .replace(API_SECRET_PARAM, `$1${API_SECRET_PLACEHOLDER}`)
+    .replace(INVITE_PATH_CODE, `$1${API_SECRET_PLACEHOLDER}`);
 }
 
 /**

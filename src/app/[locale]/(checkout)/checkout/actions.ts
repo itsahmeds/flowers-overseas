@@ -29,6 +29,7 @@ import {
   checkoutScreen,
   encodeCheckoutEcho,
   isDraftToken,
+  keepCreditAction,
   placeOrderAction,
   removeDiscountAction,
   saveBuyerStep,
@@ -233,6 +234,9 @@ export async function checkoutAction(form: FormData): Promise<void> {
     });
   }
 
+  // Spec 050 (TASK-486): "Keep my credit for later" (`keep=on`) and "Use my store credit".
+  if (intent === "keepCredit") await keepCreditAction(locale, posted);
+
   if (
     intent === "card" &&
     [...posted.keys()].some((key) => ADDON_PRESSES.has(key))
@@ -278,6 +282,18 @@ export async function checkoutAction(form: FormData): Promise<void> {
         errors: {},
         attempt: Date.now(),
         refused: state.reason,
+      });
+      return;
+    }
+    case "reductions_changed": {
+      // Spec 050 (AC-20; TASK-486): nothing placed; step 4 names the old and new totals.
+      await echoTo(locale, {
+        step: "review",
+        line: 1,
+        values: {},
+        errors: {},
+        attempt: Date.now(),
+        reductionsChanged: { old: state.old, new: state.new },
       });
       return;
     }

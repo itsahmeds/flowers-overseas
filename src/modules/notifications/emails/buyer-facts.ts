@@ -34,6 +34,13 @@ import {
   type PurchaseFacts,
   type RefundFacts,
 } from "./buyer";
+import { localePath } from "@/modules/i18n";
+import {
+  invitePath,
+  orderShareOffer as referrerShare,
+  referralsProgrammeOn,
+} from "@/modules/referrals";
+
 import { FloristFactsMissing as EmailFactsMissing } from "./facts";
 import { type B1Timing, type InvoiceSource, b1Invoices } from "./invoice-wait";
 
@@ -70,6 +77,36 @@ export interface BuyerFactSources {
   readonly invoices?: InvoiceSource;
   /** The site origin of the account and home links (`NEXT_PUBLIC_SITE_URL`). */
   readonly siteOrigin?: () => string;
+  /** Spec 050 (TASK-486): `referrals.enabled`; the flag table when absent. */
+  readonly referralsOn?: () => Promise<boolean>;
+}
+
+/**
+ * B1's share block (spec 050 §8 "Email", §13 Q10; AC-8): only for a buyer with
+ * `marketing_consent` while the programme is on, and only for a `live` order with a code.
+ */
+async function b1Referral(
+  executor: OrderExecutor,
+  orderId: string,
+  locale: LocaleCode,
+  origin: string,
+  sources: BuyerFactSources,
+): Promise<PurchaseFacts["referral"]> {
+  if (!(await (sources.referralsOn ?? referralsProgrammeOn)())) return null;
+  const [row] = await executor.execute(sql`
+    SELECT c.marketing_consent FROM "order" o JOIN customer c ON c.id = o.customer_id
+     WHERE o.id = ${orderId}`);
+  if (row?.["marketing_consent"] !== true) return null;
+  const share = await referrerShare(executor, orderId);
+  if (share === null) return null;
+  return {
+    link: `${origin}${invitePath(locale, share.code)}`,
+    code: share.code,
+    reward: share.reward,
+    minimum: share.minimum,
+    others: [...share.others],
+    termsUrl: `${origin}${localePath(locale, "legal", "referral")}`,
+  };
 }
 
 /** A B1 that would say "Our terms are attached." without them: retried, then `dead`. */
@@ -378,6 +415,13 @@ export async function loadOrderReceived(
       contentType: file.contentType,
     })),
     complaintKey: B1_COMPLAINT_PATH_KEY,
+    referral: await b1Referral(
+      executor,
+      first.orderId,
+      locale,
+      origin,
+      sources,
+    ),
   };
   return { facts, invoiceIds: invoices.invoiceIds };
 }

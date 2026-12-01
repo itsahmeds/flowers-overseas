@@ -55,6 +55,10 @@
       "because": "spec 049 §6 (TASK-483): the plan status page is a bearer link like the tracking page and the cancel page is transactional; the monthly flowers page itself lives under the country segment and stays crawlable"
     },
     {
+      "path": "/*/invite/",
+      "because": "spec 050 §6 (TASK-486): the friend's offer link is a no-store 302 to the locale home with noindex, nofollow; it is never in a sitemap or an internal link"
+    },
+    {
       "path": "/search",
       "because": "plan/02 §7 'Search: noindex'; it generates unbounded URLs and ranks for nothing"
     },

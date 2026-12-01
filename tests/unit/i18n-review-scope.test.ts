@@ -258,6 +258,10 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
         "buyer",
         "card",
         "closed",
+        // Spec 050 (TASK-486): the reduction lines, the offer's notes and the credit controls.
+        "credit",
+        "reduction",
+        "referral",
         "date",
         "demo",
         "error",
@@ -301,7 +305,22 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
       {
         match: "account",
         surface: "orderTracking",
-        paths: [...account, "src/modules/customers/reminder-http.ts"],
+        paths: [
+          ...account,
+          "src/modules/customers/reminder-http.ts",
+          "src/modules/referrals/ui/CreditViews.tsx",
+        ],
+      },
+      // Spec 050 (TASK-486): the share block on the confirmation, the account and B1.
+      {
+        match: "orderConfirmation",
+        surface: "orderConfirmation",
+        paths: [
+          ...paths,
+          ...account,
+          "src/modules/notifications/emails/**",
+          "src/modules/referrals/ui/ShareBlock.tsx",
+        ],
       },
       {
         match: "trackLookup",

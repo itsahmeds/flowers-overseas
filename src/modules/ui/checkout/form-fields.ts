@@ -22,6 +22,8 @@ export const CHECKOUT_FORM_INTENTS = [
   // Spec 047 (TASK-447): step 4's discount control, apply and remove.
   "discount",
   "discountRemove",
+  // Spec 050 (TASK-486): step 4's "Keep my credit for later" and its way back.
+  "keepCredit",
 ] as const;
 export type CheckoutFormIntent = (typeof CHECKOUT_FORM_INTENTS)[number];
 

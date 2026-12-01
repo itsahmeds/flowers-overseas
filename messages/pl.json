@@ -43,7 +43,8 @@
       "privacy": "Prywatność",
       "recipients": "Zapisani odbiorcy",
       "reminders": "Przypomnienia",
-      "signOut": "Wyloguj się"
+      "signOut": "Wyloguj się",
+      "credit": "Środki w sklepie"
     },
     "orders": {
       "choose": "Wybierz kwiaty",
@@ -135,6 +136,30 @@
       "unsubscribeDone": "Przypomnienia są wyłączone. Usunęliśmy Twoje zapisane daty.",
       "unsubscribeDoneTitle": "Przypomnienia są wyłączone.",
       "unsubscribeTitle": "Zatrzymać przypomnienia?"
+    },
+    "credit": {
+      "title": "Twoje środki w sklepie",
+      "pageTitle": "Twoje <em>środki w sklepie</em>",
+      "available": "<b>{amount}</b> do wykorzystania",
+      "useBy": "Wykorzystaj do {date}",
+      "state": {
+        "available": "Dostępne",
+        "used": "Wykorzystane",
+        "expired": "Wygasłe",
+        "removed": "Usunięte"
+      },
+      "waiting": "{count, plural, one {# zamówienie znajomego w drodze} few {# zamówienia znajomych w drodze} many {# zamówień znajomych w drodze} other {# zamówienia znajomych w drodze}}",
+      "rewardsLeft": "{count, plural, one {Pozostała # nagroda} few {Pozostały # nagrody} many {Pozostało # nagród} other {Pozostało # nagrody}}",
+      "empty": "Nie masz jeszcze środków. Udostępnij swój link i otrzymaj {amount}, gdy kwiaty znajomego zostaną doręczone.",
+      "emptyPlain": "Nie masz jeszcze środków.",
+      "see": "Zobacz swoje środki",
+      "column": {
+        "amount": "Kwota",
+        "remaining": "Pozostało",
+        "added": "Dodano",
+        "useBy": "Wykorzystaj do",
+        "state": "Stan"
+      }
     }
   },
   "auth": {
@@ -564,6 +589,23 @@
       "total": "Płacisz",
       "vat": "VAT {rate}",
       "vatOf": "Of which VAT {rate}"
+    },
+    "reduction": {
+      "friendOffer": "Oferta powitalna od znajomego",
+      "storeCredit": "Środki w sklepie"
+    },
+    "referral": {
+      "basketNote": "Zniżka {amount} od Twojego znajomego zostanie naliczona przy kasie dla pierwszego zamówienia za co najmniej {minimum}.",
+      "addMore": "Dodaj jeszcze {difference}, aby skorzystać ze zniżki {amount} od znajomego.",
+      "firstOrderOnly": "Oferta powitalna od znajomego dotyczy pierwszego zamówienia, więc Twoja suma pozostaje bez zmian.",
+      "oneOffer": "Jedna oferta na zamówienie. Zastosowaliśmy tę, dzięki której oszczędzasz najwięcej.",
+      "remove": "Usuń ofertę",
+      "changed": "Twoja suma wynosi teraz {new} zamiast {old}, ponieważ zmieniła się oferta powitalna lub Twoje środki. Sprawdź ją i zapłać, gdy będziesz gotowy."
+    },
+    "credit": {
+      "keep": "Zachowaj środki na później",
+      "use": "Użyj moich środków",
+      "otherCurrency": "Twoje środki są w walucie {currency} i można je wykorzystać przy zamówieniach płatnych w tej walucie."
     }
   },
   "common": {
@@ -675,10 +717,10 @@
         "purpose": "Stripe's short-lived companion to the one above, for the same fraud checks. Not set yet."
       },
       "referral": {
-        "purpose": "Keeps the welcome offer from a friend's invite link, so it is ready at checkout. Not set yet."
+        "purpose": "Przechowuje ofertę powitalną od znajomego do momentu zakupu. Zawiera tylko kod oferty."
       },
       "referralNote": {
-        "purpose": "Lets the page show a note that your friend's welcome offer is saved. Not set yet."
+        "purpose": "Wyświetla krótką informację, że oferta znajomego jest zapisana. Zawiera tylko cyfrę 1."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",
@@ -2305,5 +2347,28 @@
     "summary": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
     "summaryCity": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} · {city}",
     "track": "Śledź tę dostawę"
+  },
+  "orderConfirmation": {
+    "referral": {
+      "title": "Podaruj {amount}, otrzymaj {amount}",
+      "conditions": "Twoi znajomi otrzymają {amount} zniżki na pierwsze zamówienie za co najmniej {minimum}. Ty otrzymasz {amount} do wykorzystania u nas, gdy ich kwiaty zostaną doręczone. Środki są ważne 6 miesięcy.",
+      "otherCurrencies": "Znajomi płacący w innych walutach otrzymają {amounts} zniżki.",
+      "linkLabel": "Twój link",
+      "codeLabel": "Twój kod: {code}",
+      "copy": "Kopiuj link",
+      "copied": "Link skopiowany",
+      "whatsappLabel": "Udostępnij na WhatsApp",
+      "share": "Udostępnij",
+      "whatsapp": "Wysyłam kwiaty z Flowers Overseas. Oto {amount} zniżki na Twoje pierwsze zamówienie: {link}",
+      "keptFor": "Twoje środki czekają na adres <b>{email}</b>. Zaloguj się nim, aby z nich skorzystać.",
+      "capped": "Masz już najwięcej nagród, jakie oferuje ten program. Twoi znajomi nadal otrzymają {amount} zniżki.",
+      "terms": "Regulamin programu"
+    }
+  },
+  "referral": {
+    "savedNote": {
+      "text": "Oferta powitalna od Twojego znajomego jest zapisana. Zobaczysz ją przy kasie.",
+      "close": "Zamknij"
+    }
   }
 }

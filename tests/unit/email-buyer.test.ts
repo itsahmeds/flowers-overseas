@@ -964,3 +964,47 @@ describe("T-38: the relay check over the buyer keys, the template files and ever
     });
   }
 });
+
+describe("B1's referral block (spec 050 AC-8; TASK-486)", () => {
+  const REFERRAL: NonNullable<PurchaseFacts["referral"]> = {
+    link: "https://flowersoverseas.com/en-gb/invite/K7M2Q9XD",
+    code: "K7M2Q9XD",
+    reward: { amountMinor: 500, currency: "GBP" },
+    minimum: { amountMinor: 3000, currency: "GBP" },
+    others: [
+      { amountMinor: 600, currency: "EUR" },
+      { amountMinor: 2500, currency: "PLN" },
+    ],
+    termsUrl: "https://flowersoverseas.com/en-gb/legal/referral",
+  };
+
+  it("a consenting buyer's B1 carries the block after the next line and before the terms", () => {
+    const rendered = renderOrderReceived(
+      { ...PURCHASE, referral: REFERRAL },
+      "en-gb",
+    );
+    const block = [
+      "Give £5, get £5",
+      "Your friends get £5 off their first order of £30 or more. You get £5 to spend with us once their flowers are delivered. Credit lasts 6 months.",
+      "Friends paying in other currencies get €6 or PLN\u00a025 off.",
+      "Your link: https://flowersoverseas.com/en-gb/invite/K7M2Q9XD",
+      "Your code: K7M2Q9XD",
+      "Programme terms: https://flowersoverseas.com/en-gb/legal/referral",
+    ].join("\n");
+    expect(rendered.text).toContain(block);
+    expect(rendered.text.indexOf(block)).toBeLessThan(
+      rendered.text.indexOf("YOUR ORDER TERMS"),
+    );
+    expect(rendered.html).toContain(`href="${REFERRAL.link}"`);
+  });
+
+  it("every other buyer's B1 carries none of it", () => {
+    for (const referral of [undefined, null]) {
+      const rendered = renderOrderReceived(
+        { ...PURCHASE, ...(referral === undefined ? {} : { referral }) },
+        "en-gb",
+      );
+      expect(rendered.text).not.toMatch(/K7M2Q9XD|invite|Give £5/u);
+    }
+  });
+});

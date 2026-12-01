@@ -86,6 +86,8 @@ export const DISALLOWED_PATHS: readonly string[] = [
   // Spec 049 §6 (TASK-483): the plan status token pages and the cancel page. The plan page itself
   // lives under the country segment (`/{locale}/{country}/{plan}`) and stays crawlable.
   "/*/plan/",
+  // Spec 050 §6, AC-40 (TASK-486): the friend's offer link, a no-store 302 home with `noindex`.
+  "/*/invite/",
   "/search",
   "/dev/",
   "/*?*sort=",

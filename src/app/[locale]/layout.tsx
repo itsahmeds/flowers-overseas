@@ -14,6 +14,7 @@ import {
   consentSources,
 } from "@/modules/analytics";
 import { blogIndexExists, missingInfoPageLinkIds } from "@/modules/content";
+import { SavedOfferNote } from "@/modules/referrals/ui/SavedOfferNote";
 import { missingReviewLinkIds } from "@/modules/reviews/display";
 import {
   LanguagePopup,
@@ -244,6 +245,11 @@ export default async function LocaleLayout({
             idle or at the first interaction, and the consent sheet keeps waiting on the gate. */}
         <AfterPaint island="language-popup" on="paint">
           <LanguagePopup locale={locale.code} pageLang={locale.bcp47} />
+        </AfterPaint>
+        {/* Spec 050 §5.4 (TASK-486): the saved-offer note, after the paint, the same props for
+            every visitor; the island reads `fo_ref_n` in the browser, so the HTML never varies. */}
+        <AfterPaint island="saved-offer-note" on="paint">
+          <SavedOfferNote />
         </AfterPaint>
       </body>
     </html>

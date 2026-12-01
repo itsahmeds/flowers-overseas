@@ -194,6 +194,8 @@ export {
 } from "./steps";
 export {
   applyDiscountAction,
+  keepCreditAction,
+  removeBasketOfferAction,
   payAction,
   paymentDeclinedAction,
   removeDiscountAction,
@@ -278,6 +280,7 @@ export {
   CheckoutEchoSchema,
   DiscountEchoSchema,
   type DiscountEcho,
+  type ReductionsChangedEcho,
   type CheckoutEchoInput,
   type CheckoutEchoState,
   checkoutEchoCookieAttributes,

@@ -55,7 +55,8 @@ export type DeferredIslandId =
   | "language-popup"
   | "home-sentence"
   | "listing-sort"
-  | "search-suggest";
+  | "search-suggest"
+  | "saved-offer-note";
 
 /** When an island may load (`./paintSignal.ts`). */
 export type DeferredTrigger = "paint" | "interaction";
@@ -174,6 +175,20 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     mounts: "SearchSuggestLoader",
     marker: "fo:deferred:search-suggest",
   },
+  {
+    id: "saved-offer-note",
+    status: "deferred",
+    trigger: "paint",
+    control: null,
+    what: 'the saved-offer note (spec 050 §5.3 "Public pages", §5.4, AC-11): shown after the LCP paint while `fo_ref_n` is set, no request, fixed so it shifts nothing, at most 512 B Brotli',
+    task: "TASK-486",
+    module: "src/modules/referrals/ui/SavedOfferNoteIsland.tsx",
+    chunk: "src/modules/referrals/ui/SavedOfferNoteIsland.tsx",
+    loader: "src/modules/referrals/ui/SavedOfferNoteLoader.tsx",
+    mountedBy: "src/app/[locale]/layout.tsx",
+    mounts: "SavedOfferNote",
+    marker: "data-fo-saved-offer-note",
+  },
 ];
 
 /**
@@ -213,6 +228,8 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "a checkout island: mounted on no public page yet (spec 010; only /dev); clause 4 applies when a checkout page mounts it",
   "src/app/[locale]/(track)/track/[token]/ShareTile.tsx":
     "the tracking page's share and copy tile (spec 018 §5.3, its one island): mounted on /{locale}/track/{token} only, a no-store page that is never indexed and is outside the audited set, and it acts only on the buyer's own press",
+  "src/modules/referrals/ui/ShareActions.tsx":
+    "the referral share block's Copy and Share buttons (spec 050 §5.4, TASK-486): mounted on the no-store confirmation and account pages only, never indexed and outside the audited set, and it acts only on the buyer's own press",
   "src/modules/ui/basket/BasketRefresh.tsx":
     "the basket page's focus and count refresh after a Remove (spec 010 AC-79): mounted on /{locale}/basket only, a no-store page that is never indexed and is outside the audited set, and it acts only after the buyer's own Remove",
   "src/modules/ui/admin/AdminConfirmSwitch.tsx":

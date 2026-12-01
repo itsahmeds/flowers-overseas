@@ -164,9 +164,79 @@ export const PurchaseFactsSchema = z
     invoices: z.array(AttachmentFactSchema),
     /** B1's complaint-path sentence key, while the lawyer's text is a slot: null. */
     complaintKey: z.string().nullable(),
+    /**
+     * Spec 050 §2.2, §8 "Email", §13 Q10 (AC-8; TASK-486): the share block, only for a buyer with
+     * marketing consent while the programme is on; absent or null for everyone else.
+     */
+    referral: z
+      .object({
+        link: z.url(),
+        code: z.string().min(1),
+        reward: MoneySchema,
+        minimum: MoneySchema,
+        others: z.array(MoneySchema),
+        termsUrl: z.url(),
+      })
+      .strict()
+      .nullable()
+      .optional(),
   })
   .strict();
 export type PurchaseFacts = z.infer<typeof PurchaseFactsSchema>;
+
+/**
+ * B1's share block (`email-buyer-*` "B1 with the referral block"): the headline, the conditions,
+ * the other currencies, the link, the code and the terms link, in the offer's whole amounts.
+ * No button: the email carries links only.
+ */
+function referralBlocks(
+  t: EmailTranslator,
+  locale: LocaleCode,
+  referral: NonNullable<PurchaseFacts["referral"]>,
+): { readonly blocks: readonly Block[]; readonly text: string } {
+  const whole = (money: z.infer<typeof MoneySchema>) =>
+    formatMoney(money, locale, { wholeAmount: "short" });
+  const amount = whole(referral.reward);
+  const title = t("orderConfirmation.referral.title", { amount });
+  const conditions = t("orderConfirmation.referral.conditions", {
+    amount,
+    minimum: whole(referral.minimum),
+  });
+  const others =
+    referral.others.length === 0
+      ? null
+      : t("orderConfirmation.referral.otherCurrencies", {
+          amounts: formatList(
+            referral.others.map(whole),
+            locale,
+            "disjunction",
+          ),
+        });
+  const linkLabel = t("orderConfirmation.referral.linkLabel");
+  const codeLine = t("orderConfirmation.referral.codeLabel", {
+    code: referral.code,
+  });
+  const terms = t("orderConfirmation.referral.terms");
+  return {
+    blocks: [
+      heading(title),
+      paragraph("body", conditions),
+      ...(others === null ? [] : [paragraph("sub", others)]),
+      paragraph("body", linkLabel),
+      textLink(referral.link, referral.link),
+      paragraph("sub", codeLine),
+      textLink(terms, referral.termsUrl),
+    ],
+    text: [
+      title,
+      conditions,
+      ...(others === null ? [] : [others]),
+      `${linkLabel}: ${referral.link}`,
+      codeLine,
+      `${terms}: ${referral.termsUrl}`,
+    ].join("\n"),
+  };
+}
 
 /** B4: the order, the delivery's time and the photo. */
 export const DeliveredFactsSchema = z
@@ -567,6 +637,11 @@ export function renderOrderReceived(
     text.push(
       `${t("emails.buyer.orderReceived.totalPaid", { amount: total })} (${inclusive})\n${next}`,
     );
+  }
+  if (facts.referral !== undefined && facts.referral !== null) {
+    const shared = referralBlocks(t, locale, facts.referral);
+    blocks.push(...shared.blocks);
+    text.push(shared.text);
   }
   // "Your order terms": every plan/07 §2.1 item after this heading, and none before it.
   const termsHeading = t("emails.buyer.orderReceived.termsHeading");

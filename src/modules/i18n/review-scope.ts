@@ -146,6 +146,11 @@ const CHECKOUT_SUBTREES = [
   "buyer",
   "card",
   "closed",
+  // Spec 050 §5.3 (TASK-486): the reduction lines, the offer's notes and the credit controls on
+  // the basket and step 4 only.
+  "credit",
+  "reduction",
+  "referral",
   "date",
   "demo",
   "error",
@@ -249,7 +254,23 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
   {
     match: "account",
     surface: "orderTracking",
-    paths: [...ACCOUNT_PATHS, "src/modules/customers/reminder-http.ts"],
+    paths: [
+      ...ACCOUNT_PATHS,
+      "src/modules/customers/reminder-http.ts",
+      // Spec 050 §5.3 (TASK-486): the store credit card and table, on account pages only.
+      "src/modules/referrals/ui/CreditViews.tsx",
+    ],
+  },
+  // Spec 050 §5.3 (TASK-486): the share block on the paid confirmation, the account home and B1.
+  {
+    match: "orderConfirmation",
+    surface: "orderConfirmation",
+    paths: [
+      ...CHECKOUT_PATHS,
+      ...ACCOUNT_PATHS,
+      ...EMAIL_PATHS,
+      "src/modules/referrals/ui/ShareBlock.tsx",
+    ],
   },
   { match: "trackLookup", surface: "orderTracking", paths: TRACK_PATHS },
   // Spec 049 §5.3 (TASK-483): the plan status page, `noindex`, `no-store`, under `(track)`.

@@ -149,13 +149,14 @@ const deferred = DEFERRED_ISLANDS.filter(
 );
 
 describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
-  it("is exactly the motions (with the Menu's Esc), the language popup, the home sentence, the listing sort and the search suggestions", () => {
+  it("is exactly the motions (with the Menu's Esc), the language popup, the home sentence, the listing sort, the search suggestions and the saved-offer note", () => {
     expect(DEFERRED_ISLANDS.map((island) => island.id)).toEqual([
       "motions",
       "language-popup",
       "home-sentence",
       "listing-sort",
       "search-suggest",
+      "saved-offer-note",
     ]);
   });
 

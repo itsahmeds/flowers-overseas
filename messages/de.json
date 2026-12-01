@@ -43,7 +43,8 @@
       "privacy": "Datenschutz",
       "recipients": "Gespeicherte Empfänger",
       "reminders": "Erinnerungen",
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "credit": "Guthaben"
     },
     "orders": {
       "choose": "Blumen aussuchen",
@@ -135,6 +136,30 @@
       "unsubscribeDone": "Die Erinnerungen sind aus. Wir haben Ihre gespeicherten Daten gelöscht.",
       "unsubscribeDoneTitle": "Die Erinnerungen sind aus.",
       "unsubscribeTitle": "Erinnerungen beenden?"
+    },
+    "credit": {
+      "title": "Ihr Guthaben",
+      "pageTitle": "Ihr <em>Guthaben</em>",
+      "available": "<b>{amount}</b> verfügbar",
+      "useBy": "Gültig bis {date}",
+      "state": {
+        "available": "Verfügbar",
+        "used": "Verwendet",
+        "expired": "Abgelaufen",
+        "removed": "Entfernt"
+      },
+      "waiting": "{count, plural, one {# Bestellung eines Freundes unterwegs} other {# Bestellungen von Freunden unterwegs}}",
+      "rewardsLeft": "{count, plural, one {# Prämie übrig} other {# Prämien übrig}}",
+      "empty": "Noch kein Guthaben. Teilen Sie Ihren Link und erhalten Sie {amount}, wenn die Blumen eines Freundes zugestellt sind.",
+      "emptyPlain": "Noch kein Guthaben.",
+      "see": "Ihr Guthaben ansehen",
+      "column": {
+        "amount": "Betrag",
+        "remaining": "Verbleibend",
+        "added": "Hinzugefügt am",
+        "useBy": "Gültig bis",
+        "state": "Status"
+      }
     }
   },
   "auth": {
@@ -564,6 +589,23 @@
       "total": "Sie zahlen",
       "vat": "VAT {rate}",
       "vatOf": "Of which VAT {rate}"
+    },
+    "reduction": {
+      "friendOffer": "Willkommensangebot von einem Freund",
+      "storeCredit": "Guthaben"
+    },
+    "referral": {
+      "basketNote": "Der Rabatt Ihres Freundes von {amount} gilt an der Kasse für eine erste Bestellung ab {minimum}.",
+      "addMore": "Fügen Sie {difference} hinzu, um den Rabatt Ihres Freundes von {amount} zu nutzen.",
+      "firstOrderOnly": "Das Willkommensangebot Ihres Freundes gilt für eine erste Bestellung, daher bleibt Ihr Gesamtbetrag wie angezeigt.",
+      "oneOffer": "Ein Angebot pro Bestellung. Wir haben das verwendet, mit dem Sie am meisten sparen.",
+      "remove": "Angebot entfernen",
+      "changed": "Ihr Gesamtbetrag ist jetzt {new} statt {old}, weil sich das Willkommensangebot oder Ihr Guthaben geändert hat. Prüfen Sie ihn und bezahlen Sie, wenn Sie bereit sind."
+    },
+    "credit": {
+      "keep": "Guthaben für später aufheben",
+      "use": "Mein Guthaben verwenden",
+      "otherCurrency": "Ihr Guthaben ist in {currency} und kann für Bestellungen in {currency} verwendet werden."
     }
   },
   "common": {
@@ -675,10 +717,10 @@
         "purpose": "Stripe's short-lived companion to the one above, for the same fraud checks. Not set yet."
       },
       "referral": {
-        "purpose": "Keeps the welcome offer from a friend's invite link, so it is ready at checkout. Not set yet."
+        "purpose": "Bewahrt das Willkommensangebot Ihres Freundes bis zur Kasse auf. Es enthält nur den Angebotscode."
       },
       "referralNote": {
-        "purpose": "Lets the page show a note that your friend's welcome offer is saved. Not set yet."
+        "purpose": "Zeigt einen kurzen Hinweis, dass das Angebot Ihres Freundes gespeichert ist. Es enthält nur die Zahl 1."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",
@@ -2305,5 +2347,28 @@
     "summary": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
     "summaryCity": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}} · {city}",
     "track": "Diese Lieferung verfolgen"
+  },
+  "orderConfirmation": {
+    "referral": {
+      "title": "Schenken Sie {amount}, erhalten Sie {amount}",
+      "conditions": "Ihre Freunde erhalten {amount} Rabatt auf ihre erste Bestellung ab {minimum}. Sie erhalten {amount} Guthaben bei uns, sobald deren Blumen zugestellt sind. Das Guthaben gilt 6 Monate.",
+      "otherCurrencies": "Freunde, die in anderen Währungen bezahlen, erhalten {amounts} Rabatt.",
+      "linkLabel": "Ihr Link",
+      "codeLabel": "Ihr Code: {code}",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "whatsappLabel": "Auf WhatsApp teilen",
+      "share": "Teilen",
+      "whatsapp": "Ich verschicke Blumen mit Flowers Overseas. Hier sind {amount} Rabatt auf Ihre erste Bestellung: {link}",
+      "keptFor": "Ihr Guthaben wird für <b>{email}</b> aufbewahrt. Melden Sie sich mit dieser Adresse an, um es zu nutzen.",
+      "capped": "Sie haben die meisten Prämien gesammelt, die dieses Programm bietet. Ihre Freunde erhalten weiterhin {amount} Rabatt.",
+      "terms": "Programmbedingungen"
+    }
+  },
+  "referral": {
+    "savedNote": {
+      "text": "Das Willkommensangebot Ihres Freundes ist gespeichert. Sie sehen es an der Kasse.",
+      "close": "Schließen"
+    }
   }
 }

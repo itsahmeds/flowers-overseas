@@ -6,6 +6,12 @@
  * `transition`, no `appendEvent`, no order column (ADR-0009, AC-25).
  */
 export {
+  inviteLanding,
+  type LandingDeps,
+  landingCookies,
+  landingHeaders,
+} from "./landing";
+export {
   CreditChangedError,
   type CreditLot,
   expireCredit,
@@ -60,6 +66,26 @@ export {
   type ReferralQuoteInput,
   quoteReferralReductions,
 } from "./sources";
+export {
+  accountShareOffer,
+  balancesOf,
+  type BasketOffer,
+  basketOffer,
+  basketOfferOf,
+  type CreditBalance,
+  type CreditGrantView,
+  type CreditSummary,
+  creditSummary,
+  type GrantState,
+  grantState,
+  invitePath,
+  landingCode,
+  type OfferMoney,
+  orderShareOffer,
+  referralsProgrammeOn,
+  type ShareOffer,
+  shareOffer,
+} from "./surfaces";
 export {
   codeById,
   ensureReferralCode,

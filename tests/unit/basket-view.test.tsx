@@ -49,7 +49,12 @@ const { BasketView } =
   await import("../../src/app/[locale]/(checkout)/basket/BasketView.tsx");
 
 const noop = (): Promise<void> => Promise.resolve();
-const ACTIONS = { remove: noop, useNextDate: noop, confirmPrice: noop };
+const ACTIONS = {
+  remove: noop,
+  useNextDate: noop,
+  confirmPrice: noop,
+  removeOffer: noop,
+};
 const HREFS = {
   home: "/en-gb",
   checkout: "/en-gb/checkout",

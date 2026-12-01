@@ -33,6 +33,8 @@ export interface BasketSummaryProps {
   readonly continueShopping: { readonly href: string; readonly label: string };
   /** The fresh-flower promise line, with its link when the guarantee page exists. */
   readonly promise?: ReactNode;
+  /** Spec 050 (TASK-486): the friend's offer note, above Check out (`basket-*`). */
+  readonly note?: ReactNode;
 }
 
 /** `.link`: bold, link ink, underlined 1.5 px at 5 px. */
@@ -48,6 +50,7 @@ export function BasketSummary({
   included,
   checkout,
   continueShopping,
+  note,
   promise,
 }: BasketSummaryProps): ReactElement {
   const titleId = `${id}-title`;
@@ -75,6 +78,7 @@ export function BasketSummary({
       <p className="text-included mt-[8px] mb-0 text-sm font-bold">
         {included}
       </p>
+      {note}
       <a
         className={buttonClass("primary", "send", "mt-[20px] max-lg:hidden")}
         data-fo-basket-checkout=""

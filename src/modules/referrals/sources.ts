@@ -100,7 +100,7 @@ export type FriendOffer =
       readonly amountMinor: number;
       readonly shortMinor?: number;
     }
-  /** A larger spec 047 code applies instead (`checkout.referral.oneOffer`). */
+  /** A larger spec 047 code applies instead (step 4 says one offer per order). */
   | { readonly kind: "one_offer"; readonly amountMinor: number };
 
 export type CreditOffer =
