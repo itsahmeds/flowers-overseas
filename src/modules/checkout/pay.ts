@@ -185,6 +185,7 @@ async function runPlanPay(
 async function syncPlacedPlan(
   draft: Draft,
   locale: LocaleCode,
+  connection: StepContext["connection"],
 ): Promise<
   | { readonly kind: "paid"; readonly location: string }
   | { readonly kind: "unpaid"; readonly messageKey: string | null }
@@ -199,7 +200,7 @@ async function syncPlacedPlan(
   if (synced.kind === "paid") {
     return {
       kind: "paid",
-      location: await plans.paidPath(subscriptionId, locale),
+      location: await plans.paidPath(subscriptionId, locale, connection),
     };
   }
   return {
@@ -290,7 +291,11 @@ export async function runPaymentDeclined(
   const now = (context.now ?? (() => new Date()))();
   const lookup = await loadDraft(context.token, now, context.connection);
   if (lookup.status === "active" && (lookup.draft.plan ?? null) !== null) {
-    const plan = await syncPlacedPlan(lookup.draft, context.locale);
+    const plan = await syncPlacedPlan(
+      lookup.draft,
+      context.locale,
+      context.connection,
+    );
     if (plan === null) return { kind: "error", messageKey: GENERIC };
     return plan.kind === "paid"
       ? { kind: "redirect", location: plan.location }
@@ -330,7 +335,11 @@ export async function paymentReturnLocation(
   const now = (context.now ?? (() => new Date()))();
   const lookup = await loadDraft(context.token, now, context.connection);
   if (lookup.status === "active" && (lookup.draft.plan ?? null) !== null) {
-    const plan = await syncPlacedPlan(lookup.draft, locale.data);
+    const plan = await syncPlacedPlan(
+      lookup.draft,
+      locale.data,
+      context.connection,
+    );
     return plan?.kind === "paid"
       ? plan.location
       : stepPath(locale.data, "review");

@@ -27,6 +27,7 @@ import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { logger } from "@/lib/logger";
 import {
   type Draft,
+  type DraftConnection,
   type PlaceContext,
   type PlanCheckout,
   type PlanPlaceOutcome,
@@ -257,7 +258,7 @@ export async function placePlanDraft(
 /** Whether the plan still waits for its payment. */
 export async function planAwaitingPayment(
   subscriptionId: string,
-  connection?: Parameters<typeof withDraftConnection>[0],
+  connection?: DraftConnection,
 ): Promise<boolean> {
   const [row] = await withDraftConnection(connection, (executor) =>
     executor.execute(
@@ -273,6 +274,9 @@ export async function planAwaitingPayment(
 /** What this module registers with the checkout. */
 export const planCheckout: PlanCheckout = {
   place: placePlanDraft,
-  awaitingPayment: (subscriptionId) => planAwaitingPayment(subscriptionId),
-  paidPath: (subscriptionId, locale) => planLinkFor(subscriptionId, locale),
+  awaitingPayment: planAwaitingPayment,
+  paidPath: (subscriptionId, locale, connection) =>
+    withDraftConnection(connection, (executor) =>
+      planLinkFor(subscriptionId, locale, { executor }),
+    ),
 };

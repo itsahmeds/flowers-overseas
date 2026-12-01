@@ -485,11 +485,15 @@ export async function checkoutScreen(
     const handler = planCheckoutHandler();
     if (
       handler !== null &&
-      !(await handler.awaitingPayment(plan.subscriptionId))
+      !(await handler.awaitingPayment(plan.subscriptionId, request.connection))
     ) {
       return {
         kind: "plan_paid",
-        location: await handler.paidPath(plan.subscriptionId, request.locale),
+        location: await handler.paidPath(
+          plan.subscriptionId,
+          request.locale,
+          request.connection,
+        ),
       };
     }
   }

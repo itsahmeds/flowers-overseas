@@ -34,7 +34,7 @@ import {
 } from "@/modules/geo";
 
 import type { LineDateStatus } from "./dates";
-import type { BasketLine } from "./draft";
+import type { BasketLine, DraftConnection } from "./draft";
 import type { PlaceContext } from "./place";
 
 /** One chip of a plan's step 1 calendar. */
@@ -163,9 +163,16 @@ export interface PlanCheckout {
     seen: { readonly amountMinor: number; readonly currency: string } | null,
   ): Promise<PlanPlaceOutcome>;
   /** Whether the plan is still waiting for its payment. */
-  awaitingPayment(subscriptionId: string): Promise<boolean>;
+  awaitingPayment(
+    subscriptionId: string,
+    connection?: DraftConnection,
+  ): Promise<boolean>;
   /** Where the buyer lands once the plan is paid: its own page. */
-  paidPath(subscriptionId: string, locale: LocaleCode): Promise<string>;
+  paidPath(
+    subscriptionId: string,
+    locale: LocaleCode,
+    connection?: DraftConnection,
+  ): Promise<string>;
 }
 
 let planCheckout: PlanCheckout | null = null;
