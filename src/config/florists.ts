@@ -279,6 +279,8 @@ export function floristPaths(base: string = FLORIST_BASE_PATH) {
       `${base}/api/orders/${assignmentId}/photo`,
     /** Spec 030b §14.2 C (TASK-444): the florist's own bouquets, read only. */
     bouquets: `${base}/bouquets`,
+    /** Spec 024 §5.3 (TASK-498): the florist's next 60 days, capacity and days off. */
+    days: `${base}/days`,
   });
 }
 

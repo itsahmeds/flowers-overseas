@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +48 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +50 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +154 |
@@ -20,13 +20,13 @@ task actually touches.
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +26 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
-| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +65 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +178 |
+| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +66 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +179 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +30 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +9 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
-| `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
+| `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +35 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
 | `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +4 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
@@ -321,6 +321,8 @@ task actually touches.
 | `admin/(signed-in)/catalogue/products/page.tsx` | GET /admin/catalogue/products: every product,… | 012 |
 | `admin/(signed-in)/catalogue/products/view.tsx` | The product editor's shared pieces: the outcome… | 012 |
 | `admin/(signed-in)/countries/[iso2]/actions.ts` | POST /admin/countries/[iso2]: the go-live flip,… | 012 |
+| `admin/(signed-in)/countries/[iso2]/calendar/actions.ts` | POST /admin/countries/[iso2]/calendar: save,… | 024 |
+| `admin/(signed-in)/countries/[iso2]/calendar/page.tsx` | GET /admin/countries/[iso2]/calendar: one… | 024 |
 | `admin/(signed-in)/countries/[iso2]/page.tsx` | GET /admin/countries/[iso2]: one country… | 012 |
 | `admin/(signed-in)/countries/page.tsx` | GET /admin/countries: every destination, its… | 012 |
 | `admin/(signed-in)/countries/status.tsx` | The country status chip and the country-page… | 012 |
@@ -475,6 +477,8 @@ task actually touches.
 | `vendor/api/test-order/route.ts` | POST: the demo member's "Send a test order"… | 011 |
 | `vendor/bouquets/page.tsx` | GET {base}/bouquets: the florist's own bouquets… | 030 |
 | `vendor/chrome.tsx` | The florist pages' shared frame: header,… | 011 |
+| `vendor/days/actions.ts` | POST {base}/days: the florist's capacity, day… | 024 |
+| `vendor/days/page.tsx` | GET {base}/days: the florist's next 60 days,… | 024 |
 | `vendor/layout.tsx` | Florist document: the member's language, noindex | 011 |
 | `vendor/not-found.tsx` | The florist tree's 404: an order that is not… | 011 |
 | `vendor/orders/[assignmentId]/decline/page.tsx` | GET {base}/orders/{assignmentId}/decline: why… | 011 |
@@ -566,8 +570,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 611 |
-| `tests/integration/` | 154 |
+| `tests/unit/` | 612 |
+| `tests/integration/` | 155 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

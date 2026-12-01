@@ -22,8 +22,11 @@ import {
   type DbTransaction,
   withAdminContext,
   withDbContext,
+  withSystemContext,
 } from "@/lib/db";
 import { can } from "@/modules/admin";
+
+import { regularDeliveryDay } from "./capacity.ts";
 
 export const FloristDayCapacityInputSchema = z
   .object({ date: z.iso.date(), capacity: z.number().int().min(0).max(500) })
@@ -117,6 +120,9 @@ async function purgeAfterEdit(
 export const CAPACITY_ACTIONS = Object.freeze({
   capacity: "partner.capacity.set",
   dayOff: "partner.blackout.add",
+  usual: "partner.capacity.usual",
+  clear: "partner.capacity.clear",
+  dayOn: "partner.blackout.remove",
 });
 
 export type CapacityCommandResult =
@@ -263,5 +269,206 @@ export async function addFloristDayOff(
     runners,
   );
   if (result.ok) await purgeAfterEdit(iso2, date, runners);
+  return result;
+}
+
+export const FloristDefaultCapacityInputSchema = z
+  .object({ capacity: z.number().int().min(1).max(500) })
+  .strict();
+
+const DateOnlySchema = z.object({ date: z.iso.date() }).strict();
+
+/** The florist's usual number and the country's weekday rule, read under the florist's lock. */
+const UsualRow = z.object({
+  capacity_per_day: z.coerce.number().int().nonnegative(),
+  delivery_days: z.array(z.coerce.number().int()),
+  sunday_delivery: z.enum(["none", "peak", "always"]),
+});
+
+async function usualOf(
+  db: DbTransaction,
+  partnerId: string,
+): Promise<z.infer<typeof UsualRow> | undefined> {
+  const [row] = await db.execute(sql`
+    SELECT p.capacity_per_day, c.delivery_days, c.sunday_delivery
+      FROM fulfillment_partner p JOIN country c ON c.id = p.country_id
+     WHERE p.id = ${partnerId}`);
+  return row === undefined ? undefined : UsualRow.parse(row);
+}
+
+/**
+ * `clearFloristDayCapacity`: the date goes back to the florist's usual number (on a regular
+ * delivery weekday; else 0). Refused when that falls below what the florist committed.
+ */
+export async function clearFloristDayCapacity(
+  actor: CapacityActor,
+  partnerId: string,
+  input: unknown,
+  runners: CapacityRunners = defaultRunners,
+): Promise<CapacityCommandResult> {
+  const parsed = DateOnlySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { date } = parsed.data;
+  let iso2: string | null = null;
+  const result = await runAs(
+    actor,
+    partnerId,
+    CAPACITY_ACTIONS.clear,
+    async (db) => {
+      const committed = (await committedOn(db, partnerId, date)).length;
+      const usual = await usualOf(db, partnerId);
+      if (usual === undefined) return { ok: false, reason: "forbidden" };
+      const fallback = regularDeliveryDay(
+        {
+          deliveryDays: usual.delivery_days,
+          sundayDelivery: usual.sunday_delivery,
+        },
+        date,
+      )
+        ? usual.capacity_per_day
+        : 0;
+      if (fallback < committed) {
+        return { ok: false, reason: "CAPACITY_BELOW_COMMITTED", committed };
+      }
+      await db.execute(sql`
+        DELETE FROM partner_capacity_day WHERE partner_id = ${partnerId} AND date = ${date}::date`);
+      iso2 = await partnerCountry(db, partnerId);
+      return { ok: true, affectedAssignmentIds: [] };
+    },
+    runners,
+  );
+  if (result.ok) await purgeAfterEdit(iso2, date, runners);
+  return result;
+}
+
+/** `removeFloristDayOff`: the florist works the date again. Raising capacity is never refused. */
+export async function removeFloristDayOff(
+  actor: CapacityActor,
+  partnerId: string,
+  input: unknown,
+  runners: CapacityRunners = defaultRunners,
+): Promise<CapacityCommandResult> {
+  const parsed = DateOnlySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { date } = parsed.data;
+  let iso2: string | null = null;
+  const result = await runAs(
+    actor,
+    partnerId,
+    CAPACITY_ACTIONS.dayOn,
+    async (db) => {
+      await db.execute(sql`
+        DELETE FROM partner_blackout WHERE partner_id = ${partnerId} AND date = ${date}::date`);
+      iso2 = await partnerCountry(db, partnerId);
+      return { ok: true, affectedAssignmentIds: [] };
+    },
+    runners,
+  );
+  if (result.ok) await purgeAfterEdit(iso2, date, runners);
+  return result;
+}
+
+/**
+ * The highest count the florist committed on a future regular delivery day that follows the
+ * usual number (no override, no day off): the floor a new usual number may not cross.
+ */
+async function committedOnUsualDays(
+  db: DbTransaction,
+  partnerId: string,
+  from: string,
+  usual: z.infer<typeof UsualRow>,
+): Promise<number> {
+  await db.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext('partner-capacity:' || ${partnerId}))`,
+  );
+  const rows = await db.execute(sql`
+    SELECT to_char(d.delivery_date, 'YYYY-MM-DD') AS date, count(*)::int AS committed
+      FROM order_assignment a
+      JOIN (SELECT o.id, o.delivery_date FROM "order" o
+            UNION SELECT p.id, p.delivery_date FROM partner_order p) d ON d.id = a.order_id
+     WHERE a.partner_id = ${partnerId} AND a.withdrawn_at IS NULL
+       AND (a.response IS NULL OR a.response = 'accept')
+       AND d.delivery_date >= ${from}::date
+       AND NOT EXISTS (SELECT 1 FROM partner_capacity_day k
+                        WHERE k.partner_id = ${partnerId} AND k.date = d.delivery_date)
+       AND NOT EXISTS (SELECT 1 FROM partner_blackout b
+                        WHERE b.partner_id = ${partnerId} AND b.date = d.delivery_date)
+     GROUP BY d.delivery_date`);
+  const rule = {
+    deliveryDays: usual.delivery_days,
+    sundayDelivery: usual.sunday_delivery,
+  };
+  return rows
+    .map((raw) =>
+      z
+        .object({ date: z.string(), committed: z.coerce.number().int() })
+        .parse(raw),
+    )
+    .filter((row) => regularDeliveryDay(rule, row.date))
+    .reduce((most, row) => Math.max(most, row.committed), 0);
+}
+
+/** Runs `fn` in the system context named after `job` (`withSystemContext`). */
+export type SystemRunner = <T>(
+  job: string,
+  fn: (db: DbTransaction) => Promise<T>,
+) => Promise<T>;
+
+/** The system context's name for a florist's own usual-number change. */
+export const DEFAULT_CAPACITY_JOB = "florist.usual_capacity";
+
+/**
+ * `setFloristDefaultCapacity`: the florist's usual number (1 to 500), never below what it
+ * committed on a coming day that follows it (§13 Q6). Row-level security lets a florist read its
+ * partner row but not write it, so a florist's change runs in the system context once the
+ * membership check has passed; an admin's runs in its audited admin context. "Coming" starts at
+ * the UTC date, which is never later than the destination's date in Europe, so the floor is read
+ * over the same days or one more.
+ */
+export async function setFloristDefaultCapacity(
+  actor: CapacityActor,
+  partnerId: string,
+  input: unknown,
+  runners: CapacityRunners & {
+    readonly system?: SystemRunner;
+  } = defaultRunners,
+): Promise<CapacityCommandResult> {
+  const parsed = FloristDefaultCapacityInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { capacity } = parsed.data;
+  const today = (runners.now ?? (() => new Date()))()
+    .toISOString()
+    .slice(0, 10);
+  let iso2: string | null = null;
+  const write = async (db: DbTransaction): Promise<CapacityCommandResult> => {
+    const usual = await usualOf(db, partnerId);
+    if (usual === undefined) return { ok: false, reason: "forbidden" };
+    const committed = await committedOnUsualDays(db, partnerId, today, usual);
+    if (capacity < committed) {
+      return { ok: false, reason: "CAPACITY_BELOW_COMMITTED", committed };
+    }
+    await db.execute(sql`
+      UPDATE fulfillment_partner SET capacity_per_day = ${capacity} WHERE id = ${partnerId}`);
+    iso2 = await partnerCountry(db, partnerId);
+    return { ok: true, affectedAssignmentIds: [] };
+  };
+  let result: CapacityCommandResult;
+  if (actor.kind === "florist") {
+    if (!actor.partnerIds.includes(partnerId))
+      return { ok: false, reason: "forbidden" };
+    result = await (runners.system ?? withSystemContext)(
+      DEFAULT_CAPACITY_JOB,
+      write,
+    );
+  } else {
+    result = await runAs(
+      actor,
+      partnerId,
+      CAPACITY_ACTIONS.usual,
+      write,
+      runners,
+    );
+  }
+  if (result.ok) await purgeAfterEdit(iso2, today, runners);
   return result;
 }

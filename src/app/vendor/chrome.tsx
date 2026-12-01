@@ -82,8 +82,8 @@ export function SignedOutFrame({
   );
 }
 
-/** The florist's sections (spec 030b AC-56): the orders list and "My bouquets". */
-export type FloristSection = "orders" | "bouquets";
+/** The florist's sections (spec 030b AC-56, spec 024 §5.3): orders, "My bouquets", "Your days". */
+export type FloristSection = "orders" | "bouquets" | "days";
 
 function sectionLinks(
   t: FloristTranslator,
@@ -99,6 +99,11 @@ function sectionLinks(
       href: FLORIST_PATHS.bouquets,
       label: t("floristInbox.bouquets.title"),
       current: section === "bouquets",
+    },
+    {
+      href: FLORIST_PATHS.days,
+      label: t("florist.days.title"),
+      current: section === "days",
     },
   ];
 }

@@ -840,6 +840,15 @@ export default async function CountryPage({
           aside={
             <div className="grid gap-[16px]">
               {card}
+              <AdminCard title={adminT("admin.calendar.entry.title")}>
+                <AdminQuiet>{adminT("admin.calendar.entry.body")}</AdminQuiet>
+                <a
+                  href={`/admin/countries/${country.iso2}/calendar`}
+                  className="text-link text-[14px] font-bold underline underline-offset-[4px]"
+                >
+                  {adminT("admin.calendar.entry.link")}
+                </a>
+              </AdminCard>
               <OrderNumberCard
                 title={adminT("admin.countries.order.title")}
                 value={adminT("admin.countries.order.value", {

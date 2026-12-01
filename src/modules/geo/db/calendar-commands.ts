@@ -150,6 +150,53 @@ export async function upsertCalendarDay(
   return result;
 }
 
+export const CALENDAR_DAY_RETIRE_ACTION = "calendar_day.retire";
+
+const RetireInputSchema = z
+  .object({
+    countryIso: z.string().regex(/^[A-Z]{2}$/u),
+    id: z.uuid(),
+    reason: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict();
+
+/**
+ * `retireCalendarDay` (spec 024 §5.2): the active row becomes history and the date a regular
+ * day again, in one admin transaction (one audit row); then the destination's delivery dates and
+ * listings are invalidated. Orders already placed keep their amounts on their own lines.
+ */
+export async function retireCalendarDay(
+  actor: CalendarActor,
+  input: unknown,
+  deps: CalendarCommandDeps = defaultDeps(),
+): Promise<CalendarCommandResult> {
+  if (!can(actor.roles, "calendar.edit"))
+    return { ok: false, reason: "forbidden" };
+  const parsed = RetireInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { countryIso, id, reason } = parsed.data;
+  const result = await deps.run(
+    {
+      userId: actor.userId,
+      action: CALENDAR_DAY_RETIRE_ACTION,
+      ...(reason === undefined ? {} : { reason }),
+    },
+    async (db): Promise<CalendarCommandResult> => {
+      const [row] = await db.execute(sql`
+        UPDATE country_calendar_day d SET retired_at = now(), retired_by = ${actor.userId}
+          FROM country c
+         WHERE d.id = ${id} AND d.retired_at IS NULL
+           AND c.id = d.country_id AND c.iso2 = ${countryIso}
+        RETURNING d.id`);
+      return row === undefined
+        ? { ok: false, reason: "not_found" }
+        : { ok: true, id };
+    },
+  );
+  if (result.ok) await deps.invalidate(calendarDayTags(countryIso));
+  return result;
+}
+
 const SuggestionSourceRow = z.object({
   occasion_key: z.string(),
   rule: OccasionRuleSchema,
