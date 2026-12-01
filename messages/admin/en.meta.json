@@ -14690,5 +14690,9 @@
   "admin.catalogue.import.instructions.headerMeaning": {
     "source": "human",
     "sourceHash": "e0ae7a1f3f51e7e76a5177ff625cd35549fcb6b7d18a9be456764d55ce38c971"
+  },
+  "admin.catalogue.photos.refused.formula_lead": {
+    "source": "human",
+    "sourceHash": "d24669b97959eac32a28bb5dd1a5d5d968cd0e9b9be5bc136d414ce3efca10d3"
   }
 }

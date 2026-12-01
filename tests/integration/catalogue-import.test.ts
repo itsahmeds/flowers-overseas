@@ -77,7 +77,10 @@ describe.skipIf(server.url === undefined)(
     }
 
     function csv(lines: readonly string[]): ReturnType<typeof parseImportFile> {
-      return parseImportFile(new TextEncoder().encode(`${lines.join("\n")}\n`), "csv");
+      return parseImportFile(
+        new TextEncoder().encode(`${lines.join("\n")}\n`),
+        "csv",
+      );
     }
 
     beforeAll(async () => {
@@ -91,7 +94,9 @@ describe.skipIf(server.url === undefined)(
         await tx`INSERT INTO fx_rate (base_code, quote_code, rate_ppm, as_of, source)
                  VALUES ('EUR', 'PLN', 4250000, '2026-11-01', 'ecb')`;
         floristId = await make.partner(tx, plId, "onboarding");
-        const [florist] = await tx<{ code: string }[]>`SELECT code FROM fulfillment_partner WHERE id = ${floristId}`;
+        const [florist] = await tx<
+          { code: string }[]
+        >`SELECT code FROM fulfillment_partner WHERE id = ${floristId}`;
         floristCode = florist?.code ?? "";
         const [made] = await tx<{ id: string }[]>`
           INSERT INTO product (sku, product_type, primary_flower, colour_primary, style,
@@ -116,7 +121,10 @@ describe.skipIf(server.url === undefined)(
         scratch.sql.begin(async (tx) => {
           await tx`SELECT set_config('app.audit_action', ${context.action}, true)`;
           await tx`SELECT set_config('app.request_id', ${context.requestId ?? randomUUID()}, true)`;
-          await asApp(tx, { role: "admin", ...(context.userId === undefined ? {} : { userId: context.userId }) });
+          await asApp(tx, {
+            role: "admin",
+            ...(context.userId === undefined ? {} : { userId: context.userId }),
+          });
           return fn(drizzleOver(tx, scratch.sql));
         })) as AdminRunner;
     }, 300_000);
@@ -134,32 +142,77 @@ describe.skipIf(server.url === undefined)(
       ]);
       if (!parsed.ok) throw new Error(parsed.refusal.code);
       const before = await checksums();
-      const { id, plan } = await createImportPreview(user, parsed.parsed, { fileSha256: parsed.fileSha256, byteSize: parsed.byteSize }, { run, now: () => NOW, environment: () => "test" });
+      const { id, plan } = await createImportPreview(
+        user,
+        parsed.parsed,
+        { fileSha256: parsed.fileSha256, byteSize: parsed.byteSize },
+        { run, now: () => NOW, environment: () => "test" },
+      );
       expect(await checksums()).toEqual(before);
-      expect(plan.rows.map((row) => row.outcome)).toEqual(["create", "error", "error"]);
+      expect(plan.rows.map((row) => row.outcome)).toEqual([
+        "create",
+        "error",
+        "error",
+      ]);
       const rows = await scratch.sql<
-        { status: string; row_count: number; create_count: number; error_count: number; plan_hash: string; file_sha256: string }[]
+        {
+          status: string;
+          row_count: number;
+          create_count: number;
+          error_count: number;
+          plan_hash: string;
+          file_sha256: string;
+        }[]
       >`SELECT status, row_count, create_count, error_count, plan_hash, file_sha256 FROM catalogue_import`;
       expect(rows).toEqual([
-        { status: "previewed", row_count: 3, create_count: 1, error_count: 2, plan_hash: plan.hash, file_sha256: parsed.fileSha256 },
+        {
+          status: "previewed",
+          row_count: 3,
+          create_count: 1,
+          error_count: 2,
+          plan_hash: plan.hash,
+          file_sha256: parsed.fileSha256,
+        },
       ]);
       const [audit] = await scratch.sql<{ after: Record<string, unknown> }[]>`
         SELECT after FROM audit_log WHERE entity_table = 'catalogue_import' AND entity_id = ${id}`;
       expect(audit?.after["payload"]).toBe("[masked]");
       expect(JSON.stringify(audit)).not.toContain("Morning Light");
-      const view = await importView(user, id, { run, now: () => NOW, environment: () => "test" });
+      const view = await importView(user, id, {
+        run,
+        now: () => NOW,
+        environment: () => "test",
+      });
       expect(view?.plan?.hash).toBe(plan.hash);
     });
 
     it("T-42: the florist's export, uploaded back unchanged, previews every row as skip", async () => {
-      const exported = await exportFloristRows(user, floristCode, { run, now: () => NOW, environment: () => "test" });
-      expect(exported.map((row) => [row["sku"], row["size"], row["country"], row["price"], row["florist_price"]])).toEqual([
-        ["FO-BQ-850", "stems_15", "PL", "269.00", "149.00"],
-      ]);
+      const exported = await exportFloristRows(user, floristCode, {
+        run,
+        now: () => NOW,
+        environment: () => "test",
+      });
+      expect(
+        exported.map((row) => [
+          row["sku"],
+          row["size"],
+          row["country"],
+          row["price"],
+          row["florist_price"],
+        ]),
+      ).toEqual([["FO-BQ-850", "stems_15", "PL", "269.00", "149.00"]]);
       for (const format of ["csv", "xlsx"] as const) {
-        const parsed = parseImportFile(buildImportFile({ format, rows: exported, instructions: [] }), format);
+        const parsed = parseImportFile(
+          buildImportFile({ format, rows: exported, instructions: [] }),
+          format,
+        );
         if (!parsed.ok) throw new Error(parsed.refusal.code);
-        const { plan } = await createImportPreview(user, parsed.parsed, { fileSha256: parsed.fileSha256, byteSize: parsed.byteSize }, { run, now: () => NOW, environment: () => "test" });
+        const { plan } = await createImportPreview(
+          user,
+          parsed.parsed,
+          { fileSha256: parsed.fileSha256, byteSize: parsed.byteSize },
+          { run, now: () => NOW, environment: () => "test" },
+        );
         expect(plan.rows.map((row) => row.outcome)).toEqual(["skip"]);
       }
     });
@@ -181,9 +234,13 @@ describe.skipIf(server.url === undefined)(
           { now: NOW, dryRun: false },
         );
       });
-      const rows = await scratch.sql<{ status: string; payload: unknown; row_count: number }[]>`
+      const rows = await scratch.sql<
+        { status: string; payload: unknown; row_count: number }[]
+      >`
         SELECT status, payload, row_count FROM catalogue_import ORDER BY row_count DESC`;
-      expect(rows.map((row) => [row.row_count, row.status, row.payload === null])).toEqual([
+      expect(
+        rows.map((row) => [row.row_count, row.status, row.payload === null]),
+      ).toEqual([
         [3, "previewed", false],
         [1, "expired", true],
         [1, "expired", true],

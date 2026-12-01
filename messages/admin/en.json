@@ -3416,7 +3416,8 @@
           "primary_taken": "This product already has a main photo. Nothing changed.",
           "already_attached": "This photo is already on this product. Nothing changed.",
           "forbidden_locale": "You can edit alt text only in the languages you review. Nothing changed.",
-          "alt_file_name": "Alt text says what the photo shows; a file name is not alt text. Nothing changed."
+          "alt_file_name": "Alt text says what the photo shows; a file name is not alt text. Nothing changed.",
+          "formula_lead": "Alt text cannot start with =, +, -, @ or ', or with a tab. Nothing changed."
         }
       },
       "backupWarning": {
