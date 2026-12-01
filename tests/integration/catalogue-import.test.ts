@@ -165,7 +165,9 @@ describe.skipIf(server.url === undefined)(
     });
 
     it("AC-47: 24 hours after upload the sweep nulls the payload, expires the preview and keeps the counts", async () => {
-      await scratch.sql`UPDATE catalogue_import SET created_at = ${new Date(NOW.getTime() - 25 * 3_600_000)}`;
+      await scratch.sql`UPDATE catalogue_import SET created_at = ${new Date(NOW.getTime() - 25 * 3_600_000).toISOString()}::timestamptz`;
+      // One upload 23 hours old: inside the window, untouched.
+      await scratch.sql`UPDATE catalogue_import SET created_at = ${new Date(NOW.getTime() - 23 * 3_600_000).toISOString()}::timestamptz WHERE row_count = 3`;
       await scratch.sql.begin(async (tx) => {
         await asApp(tx, { role: "system" });
         await tx`SELECT set_config('app.audit_action', 'retention.sweep', true)`;
@@ -181,8 +183,11 @@ describe.skipIf(server.url === undefined)(
       });
       const rows = await scratch.sql<{ status: string; payload: unknown; row_count: number }[]>`
         SELECT status, payload, row_count FROM catalogue_import ORDER BY row_count DESC`;
-      expect(rows.every((row) => row.payload === null && row.status === "expired")).toBe(true);
-      expect(rows.map((row) => row.row_count)).toEqual([3, 1, 1]);
+      expect(rows.map((row) => [row.row_count, row.status, row.payload === null])).toEqual([
+        [3, "previewed", false],
+        [1, "expired", true],
+        [1, "expired", true],
+      ]);
     });
   },
 );

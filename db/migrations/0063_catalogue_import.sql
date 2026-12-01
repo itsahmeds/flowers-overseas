@@ -118,3 +118,5 @@ $fn$;
 CREATE TRIGGER catalogue_import_audit
   AFTER INSERT OR UPDATE OR DELETE ON public.catalogue_import
   FOR EACH ROW EXECUTE FUNCTION public.audit_row_change('id');
+
+RESET ROLE;
