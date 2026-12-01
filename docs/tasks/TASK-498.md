@@ -27,6 +27,12 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **Owed by this task (2026-12-01, implementer):** T-29, T-30 and T-31's browser half: axe on `{base}/days` in en, pl, de and on `/admin/countries/[iso2]/calendar`, keyboard-only edit flows, and visual baselines at 390 px. They need a seeded signed-in florist and admin in Playwright; the unit and integration layers below prove the rows, words, refusals and RLS.
+- **Out of scope (orchestrator 2026-12-01):** the capacity tab on the admin florist detail page (spec 024 §5.3 last row; "same component as the florist screen, admin copy"). The commands already take an admin actor with `capacity.edit`; the tab needs its own task.
+- **For TASK-499:** calendar and capacity edits do not enqueue `capacity.watch` yet; they purge `delivery:{iso2}` directly (upsert and retire: both tags; florist edits within 21 days). Wire the enqueue there.
+- **Retention:** the RoPA row (36) names `retention.sweep` deleting `partner_capacity_day` 2 years after the date; the `retention_policy` row is not written yet.
+- **Multi-florist members:** a member of two florists sees and edits the first membership's days only.
+- **No Cancel button in the day editor:** the row's own "Change" summary closes it (works with JavaScript off). The designer's Cancel can be added as a JS-only control later.
 
 ## Escalations
 
@@ -40,11 +46,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: commands (clear, remove day off, usual number), florist read and rows, `{base}/days` page with the `DayEditForm` island, admin read model, `retireCalendarDay`, `/admin/countries/[iso2]/calendar` with grid, list, breakdown, editor, retire and suggest; copy en with pl and de drafts. Tests: unit `tests/unit/florist-days.test.tsx`, integration `tests/integration/florist-days.test.ts`. Clean-env build green. No migration.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+[PR 594](https://github.com/itsahmeds/flowers-overseas/pull/594). The florist "Your days" screen (`{base}/days`, nav link after "My bouquets") lists the next 60 days on the destination's calendar with booked of capacity, busy-day markers by occasion name, "Set by you/us", day off, no deliveries and public holiday states, and edits through spec 024's commands (set, back to usual, day off, open again, usual number); refusals `CAPACITY_BELOW_COMMITTED` and `DAY_OFF_HAS_ORDERS` come back in the florist's language; no price or surcharge. The admin calendar (`/admin/countries/[iso2]/calendar`, entry card on the country page) shows the month grid and list with kind, occasion, surcharge, order-by in the country's zone, cap, florist sum, held, remaining and state, the chosen date's florist breakdown, the row editor, retire and "Suggest peak days for {year}"; read only without `calendar.edit`; demo country and flag off keep capacity blank and stay editable. Added commands: `clearFloristDayCapacity`, `removeFloristDayOff`, `setFloristDefaultCapacity` (a florist's write runs in the system context after the membership check, because RLS gives partners SELECT only on `fulfillment_partner`), `retireCalendarDay`. Tests: unit 21 (`tests/unit/florist-days.test.tsx`), integration 7 (`tests/integration/florist-days.test.ts`, scratch PG16), existing `calendar-capacity-commands` 5 still green. Local runs: one clean-env `next build` in the build slot (load average 5.5) because the change adds two routes and a client island; it caught a ui-barrel import in the island, fixed. No migration. Browser tests owed (carry-forwards).
