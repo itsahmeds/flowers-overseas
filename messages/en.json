@@ -1764,7 +1764,25 @@
         "heading": "Your monthly flowers link",
         "body": "Here is the link to see plan {reference} and every delivery, as you asked."
       },
-      "deliveryLine": "Delivery {k} of {n} of your monthly flowers."
+      "deliveryLine": "Delivery {k} of {n} of your monthly flowers.",
+      "confirmed": {
+        "subject": "Your monthly flowers are confirmed ({reference})",
+        "hero": "Thank you, {firstName}.",
+        "lede": "Monthly flowers arrive in {city} from {date}.",
+        "datesHeading": "{n, plural, one {Your # delivery date} other {Your # delivery dates}}",
+        "delivery": "Delivery {k}",
+        "paid": "You paid {amount}",
+        "paidNote": "{n, plural, one {# delivery} other {# deliveries}} of {perDelivery}, VAT and delivery included. Paid once. No automatic renewal.",
+        "termsHeading": "Your plan terms",
+        "termsAttached": "Our terms are attached."
+      },
+      "moved": {
+        "subject": "A new date for your monthly flowers ({reference})",
+        "heading": "A new delivery date",
+        "body": "Your {month} delivery now arrives on {date}, the nearest delivery day.",
+        "bodyAgreed": "Your {month} delivery now arrives on {date}, as agreed.",
+        "holiday": "The planned day is a public holiday in {country}."
+      }
     }
   },
   "tracking": {

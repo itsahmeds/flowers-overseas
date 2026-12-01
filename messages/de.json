@@ -1223,7 +1223,25 @@
         "heading": "Ihr Link zu den monatlichen Blumen",
         "subject": "Ihr Link zu den monatlichen Blumen {reference}"
       },
-      "seePlan": "Ihr Abo ansehen"
+      "seePlan": "Ihr Abo ansehen",
+      "confirmed": {
+        "subject": "Ihre monatlichen Blumen sind bestätigt ({reference})",
+        "hero": "Vielen Dank, {firstName}.",
+        "lede": "Monatliche Blumen kommen ab {date} in {city} an.",
+        "datesHeading": "{n, plural, one {Ihr # Liefertermin} other {Ihre # Liefertermine}}",
+        "delivery": "Lieferung {k}",
+        "paid": "Sie haben {amount} bezahlt",
+        "paidNote": "{n, plural, one {# Lieferung} other {# Lieferungen}} zu je {perDelivery}, inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
+        "termsHeading": "Ihre Bedingungen für monatliche Blumen",
+        "termsAttached": "Unsere AGB sind beigefügt."
+      },
+      "moved": {
+        "subject": "Ein neuer Termin für Ihre monatlichen Blumen ({reference})",
+        "heading": "Ein neuer Liefertermin",
+        "body": "Ihre Lieferung im {month} kommt jetzt am {date}, dem nächsten Liefertag.",
+        "bodyAgreed": "Ihre Lieferung im {month} kommt jetzt wie vereinbart am {date}.",
+        "holiday": "Der geplante Tag ist ein gesetzlicher Feiertag in {country}."
+      }
     }
   },
   "errors": {

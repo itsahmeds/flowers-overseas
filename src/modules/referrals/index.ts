@@ -14,6 +14,8 @@ export {
   REFERRAL_LIST_LIMIT,
   REFERRAL_STATUSES,
   type ReferralCurrencyMetrics,
+  referralFinance,
+  type ReferralFinanceFigures,
   type ReferralListItem,
   referralList,
   referralMetrics,

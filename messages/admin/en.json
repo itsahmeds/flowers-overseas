@@ -41,7 +41,8 @@
       "coverage": "Coverage",
       "blog": "Blog",
       "businessEnquiries": "Business enquiries",
-      "referrals": "Referrals"
+      "referrals": "Referrals",
+      "subscriptions": "Monthly flowers"
     },
     "roles": {
       "admin": "admin",
@@ -2291,7 +2292,12 @@
         "figures": "Figures",
         "figuresAll": "All",
         "submit": "Show figures",
-        "zone": "Dates in {zone}"
+        "zone": "Dates in {zone}",
+        "referred": "Referral",
+        "referredOption": {
+          "all": "All orders",
+          "referred": "Referred"
+        }
       },
       "error": {
         "from_after_to": "From must be on or before To.",
@@ -2303,7 +2309,8 @@
         "question": {
           "supplyModel": "supply model",
           "payoutVat": "florist VAT in the agreed amount",
-          "selfBilling": "self-billing"
+          "selfBilling": "self-billing",
+          "referralVat": "VAT on referral credit"
         },
         "note": "Until a sign-off file exists, VAT figures are estimates. These are management figures, not accounting records.",
         "row": "Accountant to confirm"
@@ -2418,7 +2425,9 @@
         "clear": "Clear filters",
         "noRate": "No rate",
         "noRateRange": "No ECB rate, {from} to {to}",
-        "loading": "Loading orders…"
+        "loading": "Loading orders…",
+        "referredChip": "Referred",
+        "listPrice": "List price {amount}"
       },
       "status": {
         "final": "Final",
@@ -2462,7 +2471,19 @@
         "balanceTitle": "Balance transactions:",
         "readOnly": "Read only. Management figures in {currency}; amounts change in Payouts, refunds in Actions.",
         "notPaid": "No captured payment yet, so this order has no money figures.",
-        "noFigures": "No rate"
+        "noFigures": "No rate",
+        "listPrice": "List price",
+        "friendOffer": "Welcome offer from a friend",
+        "storeCredit": "Store credit used"
+      },
+      "referrals": {
+        "title": "Referrals",
+        "cost": "Referral cost",
+        "costNote": "Friend offers on kept orders plus store credit used, less credit given back, in this range.",
+        "outstanding": "Store credit outstanding",
+        "outstandingNote": "A liability: credit customers can still spend today.",
+        "note": "Each currency on its own; never added together. Every referral, whatever the country or florist filter.",
+        "link": "Referral figures"
       }
     },
     "basketReminders": {
@@ -3955,6 +3976,94 @@
         "currency": "that currency cannot have amounts.",
         "programme": "each programme number must be a whole number within its limits."
       }
+    },
+    "plan": {
+      "title": "Monthly flowers",
+      "lead": "Prepaid plans. One payment each; every delivery becomes an order {days} days before its date.",
+      "empty": "No plans yet.",
+      "filteredEmpty": "No plans match these filters.",
+      "filter": {
+        "label": "Filter plans",
+        "status": "Status",
+        "destination": "Destination",
+        "nextFrom": "Next delivery from",
+        "any": "Any",
+        "apply": "Filter",
+        "clear": "Clear"
+      },
+      "column": {
+        "reference": "Reference",
+        "created": "Created ({zone})",
+        "status": "Status",
+        "destination": "Destination",
+        "product": "Product and size",
+        "delivered": "Delivered",
+        "next": "Next",
+        "total": "Total"
+      },
+      "status": "{status, select, pending_payment {Awaiting payment} active {Active} completed {Completed} cancelled {Cancelled} other {Expired}}",
+      "test": "test",
+      "product": "{sku} · {tier}",
+      "deliveredOf": "{done} of {total}",
+      "none": "None",
+      "page": "Page {page, number}",
+      "pager": "Pages",
+      "previous": "Newer",
+      "next": "Older",
+      "back": "All plans",
+      "summary": "{sku} · {tier} · {n, plural, one {# delivery} other {# deliveries}} · {city}",
+      "payment": {
+        "heading": "Payment",
+        "captured": "{amount} captured {date}",
+        "refunded": "Refunded {amount}",
+        "none": "Not paid yet"
+      },
+      "viewed": "Opening this plan is recorded in the audit log.",
+      "schedule": {
+        "heading": "Schedule",
+        "seq": "#",
+        "date": "Date",
+        "original": "Original date",
+        "state": "State",
+        "order": "Order",
+        "amount": "Amount",
+        "refund": "Refund"
+      },
+      "state": "{state, select, scheduled {Scheduled} materialised {Materialised} delivered {Delivered} other {Cancelled}}",
+      "history": {
+        "heading": "History",
+        "empty": "No events yet.",
+        "delivery": "#{seq}",
+        "moved": "{from} to {to}"
+      },
+      "actions": {
+        "heading": "Actions",
+        "none": "No action is open for this plan."
+      },
+      "move": {
+        "label": "Move delivery {k} to",
+        "after": "A standard delivery day after {date}.",
+        "before": "A standard delivery day before {date}.",
+        "between": "A standard delivery day after {after} and before {before}.",
+        "lead": "At least {days} days from today. The buyer gets an email.",
+        "button": "Move date"
+      },
+      "cancelDelivery": {
+        "heading": "Cancel one delivery",
+        "open": "Cancel delivery {k}",
+        "confirm": "Delivery {k} is cancelled and {amount} is refunded. The plan stays active.",
+        "button": "Cancel delivery {k} and refund {amount}"
+      },
+      "cancelPlan": {
+        "heading": "Cancel the plan",
+        "open": "Cancel the plan",
+        "confirm": "Deliveries {list} stop and are refunded: {amount}. Nothing already being made is refunded.",
+        "stillArriving": "Still arriving, not refunded: {list}.",
+        "nothing": "No delivery is left to refund; the plan is still cancelled.",
+        "button": "Cancel the plan and refund {amount}",
+        "keep": "Keep it"
+      },
+      "result": "{result, select, moved {Date moved. The buyer gets an email.} deliveryCancelled {Delivery cancelled and refunded.} planCancelled {Plan cancelled and refunded. The buyer gets an email.} same_date {That is already its date.} outside_neighbours {Choose a date between the deliveries before and after it.} within_lead {Choose a date at least the lead time from today.} not_standard {That day is not a standard delivery day.} not_scheduled {That delivery is no longer scheduled.} plan_not_active {The plan is not active, so nothing changed.} not_cancellable {That delivery is being made or is done, so nothing changed.} not_found {That plan or delivery does not exist.} noRefunds {No payment provider is set up, so nothing changed.} other {That did not work. Nothing changed.}}"
     }
   },
   "emails": {

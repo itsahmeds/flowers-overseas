@@ -6589,5 +6589,61 @@
   "checkout.legal.plan.payButton": {
     "source": "human",
     "sourceHash": "95bfeceb6cf12bc5d9d37c8987c59ebaa562d71ee23eef5790ad758b769849c3"
+  },
+  "emails.plan.confirmed.subject": {
+    "source": "human",
+    "sourceHash": "4155c5616f3b205f8073d7e9a985eaaea5a3f47be8249f998325402486435444"
+  },
+  "emails.plan.confirmed.hero": {
+    "source": "human",
+    "sourceHash": "5cb12793c3ffdda85878422eb13ef6268a8e48a3dd9f78af6652a6dfa18d4ba1"
+  },
+  "emails.plan.confirmed.lede": {
+    "source": "human",
+    "sourceHash": "779b2c27f9a40f68277a94c9dfb01bd2c7ac49041d7dec5d2b0e214d75810c6e"
+  },
+  "emails.plan.confirmed.datesHeading": {
+    "source": "human",
+    "sourceHash": "dabb2ffa8a37142a157b61350f3972b9346ad643af0d102ebf55fc0710aa8afc"
+  },
+  "emails.plan.confirmed.delivery": {
+    "source": "human",
+    "sourceHash": "03fd6fabacbb905c9930e676fe0ada3411186b7700b9197dc9646cbc46bca596"
+  },
+  "emails.plan.confirmed.paid": {
+    "source": "human",
+    "sourceHash": "15962f3130471a33ecc3231aa8766b027c99145b5958bc919d2a42fb0cc28f9d"
+  },
+  "emails.plan.confirmed.paidNote": {
+    "source": "human",
+    "sourceHash": "f45c3222950c1cdaa845dda354f0f87a526c7ca17055863fa44dfb919e3286d1"
+  },
+  "emails.plan.confirmed.termsHeading": {
+    "source": "human",
+    "sourceHash": "d3b8593d414d67593dee01d560109e46d7c99eccd3d37de673120a2dc5eff4c9"
+  },
+  "emails.plan.confirmed.termsAttached": {
+    "source": "human",
+    "sourceHash": "3e85239b1b77a58121cba9cdd9f2e28ae9aaa9bd5d9aff3a85205d52310a6d06"
+  },
+  "emails.plan.moved.subject": {
+    "source": "human",
+    "sourceHash": "5cf9a9a9165178088bcaac493b60a2dcb7c59f9393d95daa34c27170fe62a4a0"
+  },
+  "emails.plan.moved.heading": {
+    "source": "human",
+    "sourceHash": "cc1c721ad1119d4cdc8ecce3b48fa433cb509888a14bbc5fc7a4af3f7d9a51bd"
+  },
+  "emails.plan.moved.body": {
+    "source": "human",
+    "sourceHash": "effd9caa2332af9e59931a02ea39e494167e06f8cf0f876e8c331a90480308cb"
+  },
+  "emails.plan.moved.bodyAgreed": {
+    "source": "human",
+    "sourceHash": "ac05895c8096827de60eacdf64b120ccd98663dc23b3a650410fa02dcd7357ce"
+  },
+  "emails.plan.moved.holiday": {
+    "source": "human",
+    "sourceHash": "a9317f2b95cb21264b868c1886eed71065d70b88478270a8d784cd79ec741cad"
   }
 }

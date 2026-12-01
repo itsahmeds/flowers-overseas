@@ -346,7 +346,8 @@ export const CataloguePublishPayload = z
  * delivery becomes an order 7 days ahead), `subscription.complete` (daily: finished plans move to
  * `completed`) and `subscription.expire_unpaid` (hourly: unpaid plans past spec 013's window
  * expire, their intent cancelled). Each takes nothing; the minute tick enqueues them under a
- * `singletonKey`.
+ * `singletonKey`. `subscription.notify` (TASK-483, every minute) sends S1 and S2 for committed
+ * `subscription.paid` and `delivery.rescheduled` events that have no sent email yet.
  */
 export const SubscriptionJobPayload = z.object({}).strict();
 
@@ -526,6 +527,7 @@ export const REGISTERED_JOBS = {
     version: 1,
     payload: SubscriptionJobPayload,
   },
+  "subscription.notify": { version: 1, payload: SubscriptionJobPayload },
   "merchant.feed.verify": { version: 1, payload: MerchantFeedVerifyPayload },
 } as const satisfies Record<string, RegisteredJob>;
 

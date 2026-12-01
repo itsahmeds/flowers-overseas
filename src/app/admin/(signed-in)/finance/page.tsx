@@ -1,14 +1,16 @@
 /**
- * @purpose GET /admin/finance: totals, by country, by florist, VAT by country, counts, owed and paid (030b AC-18 to AC-24)
+ * @purpose GET /admin/finance: totals, by country, by florist, VAT by country, counts, owed and paid (030b AC-18 to AC-24); referral cost and store credit outstanding per currency (050 AC-39)
  * @spec 030b
  *
  * `finance.view` (admin only); ops, finance and content get 403, no session goes to sign-in (the
  * signed-in layout, spec 012 AC-1). SSR `no-store` and `noindex` from the admin document and
  * headers. The range form is a plain GET form; a refused range shows its field errors and runs
- * no finance query (AC-20). Six SQL statements whatever the number of orders (AC-22), the
+ * no finance query (AC-20). Seven SQL statements whatever the number of orders (AC-22), the
  * arithmetic in `orderMargin` and `rollUp`. Native subtotals are listed per currency and never
  * added across currencies; EUR totals add the per-order EUR figures (AC-19). Test orders sit
- * under their own label (AC-24). Artboards `admin-finance-overview-{desktop,mobile}.dc.html`.
+ * under their own label (AC-24). Spec 050 (AC-39): the "Referrals" card lists the referral cost
+ * and the store credit outstanding (a liability) per currency, the figures `/admin/referrals`
+ * shows for the same range. Artboards `admin-finance-overview-{desktop,mobile}.dc.html`.
  */
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
@@ -335,6 +337,43 @@ function Owed({
         className="text-link text-[14px] font-bold underline underline-offset-[3px]"
       >
         {adminT("admin.finance.owed.payouts")}
+      </Link>
+    </AdminCard>
+  );
+}
+
+function Referrals({
+  overview,
+}: {
+  readonly overview: PortfolioOverview;
+}): ReactElement | null {
+  if (overview.referrals.length === 0) return null;
+  const cost = new Map<string, bigint>();
+  const outstanding = new Map<string, bigint>();
+  for (const entry of overview.referrals) {
+    cost.set(entry.currency, entry.referralCostMinor);
+    outstanding.set(entry.currency, entry.creditOutstandingMinor);
+  }
+  return (
+    <AdminCard title={adminT("admin.finance.referrals.title")}>
+      <div>
+        <StatementLine
+          label={adminT("admin.finance.referrals.cost")}
+          value={nativeList(cost)}
+          note={adminT("admin.finance.referrals.costNote")}
+        />
+        <StatementLine
+          label={adminT("admin.finance.referrals.outstanding")}
+          value={nativeList(outstanding)}
+          note={adminT("admin.finance.referrals.outstandingNote")}
+        />
+      </div>
+      <AdminQuiet>{adminT("admin.finance.referrals.note")}</AdminQuiet>
+      <Link
+        href={`/admin/referrals?${rangeQuery(overview.range)}`}
+        className="text-link text-[14px] font-bold underline underline-offset-[3px]"
+      >
+        {adminT("admin.finance.referrals.link")}
       </Link>
     </AdminCard>
   );
@@ -692,6 +731,7 @@ export default async function AdminFinancePage({
           <div className="grid gap-[16px]">
             <Counts overview={overview} canExport={canExport} />
             <Owed overview={overview} />
+            <Referrals overview={overview} />
           </div>
         </div>
         <ByCountry overview={overview} canExport={canExport} />

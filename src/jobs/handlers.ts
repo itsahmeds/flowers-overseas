@@ -744,6 +744,19 @@ export const JOB_HANDLERS: JobHandlers = {
   "subscription.complete": async () => {
     await completePlans();
   },
+  // Spec 049 §2 "What the buyer sees" (TASK-483): S1 and S2 after their events committed. Keyed
+  // per event in `notification_delivery`, so a re-run sends nothing twice. Held while spec 016's
+  // `notifications.email` is off: the events wait inside the sweep's look-back.
+  "subscription.notify": async () => {
+    const { isEnabled } = await import("../lib/flags");
+    if (!(await isEnabled("notifications.email"))) return;
+    const { sendDuePlanEmails } = await import("../lib/plan-emails");
+    const counts = await sendDuePlanEmails();
+    logger.info(
+      { job: "subscription.notify", ...counts },
+      "subscription.notify",
+    );
+  },
   // The Stripe provider is built only for a plan whose payment reached it.
   "subscription.expire_unpaid": async () => {
     await expireUnpaidPlans((subscriptionId) =>

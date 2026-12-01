@@ -6,6 +6,8 @@
  *    kept, friend reductions on kept orders, credit granted, redeemed net of releases, expired,
  *    revoked, and outstanding (Σ remaining of unexpired grants, as of now). Three statements
  *    whatever the number of referrals; no figure adds two currencies.
+ *  - `referralFinance`: spec 030b's two overview lines per currency (referral cost, credit
+ *    outstanding), one statement over the same three queries, so both pages agree (AC-39).
  *  - `referralList`: the range's referrals with their code, status, end reason and signals, and
  *    the first order of the friend's purchase for the link. One statement. No friend's name,
  *    email, phone or recipient is selected.
@@ -18,7 +20,7 @@
  * audit reason. Nothing here touches an order, an order line or an order reduction, and nothing
  * creates a grant.
  */
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { logger } from "@/lib/logger";
@@ -144,15 +146,9 @@ function currencyFilter(column: string, currency: string | undefined) {
     : sql`AND ${sql.raw(column)} = ${currency}`;
 }
 
-/** The range's figures per currency, sorted by currency (the file header). */
-export async function referralMetrics(
-  executor: OrderExecutor,
-  range: ReferralsRange,
-  now: Date,
-): Promise<readonly ReferralCurrencyMetrics[]> {
-  const from = range.from.toISOString();
-  const to = range.to.toISOString();
-  const referred = await executor.execute(sql`
+/** The range's referred purchases per currency: counts by status, revenue kept, friend offers. */
+function referredQuery(range: ReferralsRange): SQL {
+  return sql`
     SELECT r.currency_code,
            count(*) FILTER (WHERE r.status = 'pending') AS pending,
            count(*) FILTER (WHERE r.status = 'rewarded') AS rewarded,
@@ -175,10 +171,17 @@ export async function referralMetrics(
               AND o.status NOT IN ${NOT_KEPT}) AS reduction_minor
       ) k
      WHERE r.mode = ${range.mode}
-       AND r.created_at >= ${from}::timestamptz AND r.created_at < ${to}::timestamptz
+       AND r.created_at >= ${range.from.toISOString()}::timestamptz
+       AND r.created_at < ${range.to.toISOString()}::timestamptz
        ${currencyFilter("r.currency_code", range.currency)}
-     GROUP BY r.currency_code`);
-  const ledger = await executor.execute(sql`
+     GROUP BY r.currency_code`;
+}
+
+/** The range's credit ledger per currency: granted, redeemed net of releases, expired, revoked. */
+function ledgerQuery(range: ReferralsRange): SQL {
+  const from = range.from.toISOString();
+  const to = range.to.toISOString();
+  return sql`
     SELECT x.currency_code,
            coalesce(sum(x.amount_minor) FILTER (WHERE x.kind = 'grant'), 0) AS granted_minor,
            count(*) FILTER (WHERE x.kind = 'grant') AS grants,
@@ -199,13 +202,28 @@ export async function referralMetrics(
            AND m.occurred_at >= ${from}::timestamptz AND m.occurred_at < ${to}::timestamptz
       ) x
      WHERE true ${currencyFilter("x.currency_code", range.currency)}
-     GROUP BY x.currency_code`);
-  const outstanding = await executor.execute(sql`
+     GROUP BY x.currency_code`;
+}
+
+/** The credit still spendable at `now` per currency: the liability, whatever the range's dates. */
+function outstandingQuery(range: ReferralsRange, now: Date): SQL {
+  return sql`
     SELECT b.currency_code, coalesce(sum(b.remaining_minor), 0) AS outstanding_minor
       FROM store_credit_balance b
      WHERE b.mode = ${range.mode} AND b.expires_at > ${now.toISOString()}::timestamptz
        ${currencyFilter("b.currency_code", range.currency)}
-     GROUP BY b.currency_code`);
+     GROUP BY b.currency_code`;
+}
+
+/** The range's figures per currency, sorted by currency (the file header). */
+export async function referralMetrics(
+  executor: OrderExecutor,
+  range: ReferralsRange,
+  now: Date,
+): Promise<readonly ReferralCurrencyMetrics[]> {
+  const referred = await executor.execute(referredQuery(range));
+  const ledger = await executor.execute(ledgerQuery(range));
+  const outstanding = await executor.execute(outstandingQuery(range, now));
 
   const byCurrency = new Map<string, ReferralCurrencyMetrics>();
   const at = (currency: string) =>
@@ -243,6 +261,62 @@ export async function referralMetrics(
   return [...byCurrency.values()].sort((a, b) =>
     a.currency.localeCompare(b.currency),
   );
+}
+
+/** Spec 030b's referral lines for one currency (spec 050 §2.7, AC-39). */
+export interface ReferralFinanceFigures {
+  readonly currency: string;
+  /** Friend offers on kept orders plus credit redeemed net of releases, in the range. */
+  readonly referralCostMinor: bigint;
+  /** Credit still spendable now: a liability. */
+  readonly creditOutstandingMinor: bigint;
+}
+
+const FinanceRow = z.object({
+  currency_code: z.string(),
+  reduction_minor: z.coerce.bigint(),
+  redeemed_minor: z.coerce.bigint(),
+  outstanding_minor: z.coerce.bigint(),
+});
+
+/**
+ * The finance overview's "Referral cost" and "Store credit outstanding" per currency, sorted by
+ * currency, in one statement over `referralMetrics`' own three queries, so the figures equal
+ * `/admin/referrals`' for the same range by construction. A currency with neither is left out.
+ */
+export async function referralFinance(
+  executor: OrderExecutor,
+  range: ReferralsRange,
+  now: Date,
+): Promise<readonly ReferralFinanceFigures[]> {
+  const rows = await executor.execute(sql`
+    WITH referred AS (${referredQuery(range)}),
+         ledger AS (${ledgerQuery(range)}),
+         outstanding AS (${outstandingQuery(range, now)}),
+         currencies AS (
+           SELECT currency_code FROM referred
+           UNION SELECT currency_code FROM ledger
+           UNION SELECT currency_code FROM outstanding)
+    SELECT c.currency_code,
+           coalesce(r.reduction_minor, 0)::text AS reduction_minor,
+           coalesce(l.redeemed_minor, 0)::text AS redeemed_minor,
+           coalesce(o.outstanding_minor, 0)::text AS outstanding_minor
+      FROM currencies c
+      LEFT JOIN referred r USING (currency_code)
+      LEFT JOIN ledger l USING (currency_code)
+      LEFT JOIN outstanding o USING (currency_code)
+     ORDER BY c.currency_code`);
+  return rows
+    .map((raw) => FinanceRow.parse(raw))
+    .map((row) => ({
+      currency: row.currency_code,
+      referralCostMinor: row.reduction_minor + row.redeemed_minor,
+      creditOutstandingMinor: row.outstanding_minor,
+    }))
+    .filter(
+      (row) =>
+        row.referralCostMinor !== 0n || row.creditOutstandingMinor !== 0n,
+    );
 }
 
 /** At most this many referrals are listed for a range, newest first. */

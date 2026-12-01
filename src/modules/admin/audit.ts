@@ -59,6 +59,8 @@ export const VIEWED_ENTITIES = {
   order_evidence: "order",
   // Spec 048 §2 "Admin" (TASK-479): each opening of a business enquiry's detail.
   business_enquiry: "business_enquiry",
+  // Spec 049 §2 "Admin" (TASK-483): each opening of a plan's detail.
+  subscription: "subscription",
 } as const;
 export type ViewedEntity = keyof typeof VIEWED_ENTITIES;
 
@@ -90,6 +92,7 @@ export const VIEW_ACTIONS = Object.freeze({
   partner_crm: "partner_crm.viewed",
   order_evidence: "order_evidence.viewed",
   business_enquiry: "business_enquiry.viewed",
+  subscription: "subscription.viewed",
 } as const satisfies Record<ViewedEntity, string>);
 
 /** The audit page reads with this action; no trigger records a read. */
@@ -188,6 +191,7 @@ export async function logAdminRead(
       "partner_crm",
       "order_evidence",
       "business_enquiry",
+      "subscription",
     ])
     .parse(entity);
   const entityId = z.uuid().parse(id);

@@ -46,6 +46,8 @@ export const financeFigureFilters = [
   "provisional",
   "rate_missing",
 ] as const;
+/** Spec 050 (AC-39): the order list's "Referred" filter, every order or only referred ones. */
+export const financeReferredFilters = ["all", "referred"] as const;
 
 function rangeSchema(config: FinanceConfig) {
   return z

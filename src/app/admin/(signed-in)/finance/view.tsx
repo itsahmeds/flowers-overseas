@@ -11,6 +11,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { FINANCE_CONFIG, openTaxQuestions } from "@/config/finance";
+import { REFERRALS_CONFIG } from "@/config/referrals";
 import { isCurrencyCode } from "@/config/currencies";
 import { adminT } from "@/modules/admin";
 import type {
@@ -157,13 +158,23 @@ export function ReasonList({
   );
 }
 
+/** Spec 050 §5.2: the referral credit's VAT question joins the banner while it is open. */
+function openQuestions() {
+  return [
+    ...openTaxQuestions(),
+    ...(REFERRALS_CONFIG.taxQuestions.referralVat.state === "open"
+      ? (["referralVat"] as const)
+      : []),
+  ];
+}
+
 /** The "Accountant to confirm" banner naming exactly the open tax questions (AC-18). */
 export function TaxBanner({
   withNote = true,
 }: {
   readonly withNote?: boolean;
 }): ReactElement | null {
-  const open = openTaxQuestions();
+  const open = openQuestions();
   if (open.length === 0) return null;
   return (
     <div

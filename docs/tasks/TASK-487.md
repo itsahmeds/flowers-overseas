@@ -31,7 +31,11 @@ One dated bullet per `/review`, newest last.
   totals). Owed: the Money panel's "List price" and the two reduction lines above Gross, the
   overview's "Referral cost" and "Store credit outstanding" per currency (the outstanding figure is
   `referralMetrics(...).creditOutstandingMinor`'s query), the order list's "Referred" filter and the
-  CSV's two reduction columns. A follow-up row should own it.
+  CSV's two reduction columns. A follow-up row should own it. **Closed 2026-12-01 by PR #582.**
+- **2026-12-01 (implementer, PR #582): the overview's referral lines ignore the country and
+  florist filters.** "Referral cost" and "Store credit outstanding" are the programme's figures for
+  the range (the card says so), as `/admin/referrals` shows them; a per-country split would need a
+  spec line. The "Referred" filter means the order's purchase has a referral row of any status.
 - **2026-12-01 (implementer): AC-10 is a founder step.** The Cloudflare cache bypass and the
   30-per-10-minutes rate rule on `/*/invite/*` are written in `docs/runbooks/referrals.md` "Invite
   links at the edge", with the staging verification; nothing was set in any dashboard.
@@ -73,6 +77,12 @@ here.
   cookie notice change log; the credit life follows the setting; terms links use each locale's
   path; runbook edge rules.
 
+- 2026-12-01 (PR #582): AC-39 built: `orderMargin` carries list price and the two reductions,
+  the Money panel, the overview's Referrals card (`referralFinance`, one statement over
+  `referralMetrics`' own queries, overview at 7 statements), the "Referred" filter, the CSV's
+  `friend_offer` and `store_credit` columns, the `referralVat` banner question; the db:check
+  snapshot regenerated for 0056. Left: AC-10 (founder's Cloudflare step) and the lawyer on AC-44.
+
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
@@ -96,4 +106,12 @@ currency); unit `tests/unit/referrals-terms.test.tsx` (15: AC-44 sections per lo
 hreflang, tag paths, the amounts table, no build read, AC-3 drafts not published); the share block
 months test in `tests/unit/referral-surfaces.test.tsx`; count updates in
 `tests/unit/info-pages-drafts.test.tsx`. Not built: AC-39 (carry-forward above). One clean-env
+`next build` in the build slot before ready (the work order's build check).
+
+PR https://github.com/itsahmeds/flowers-overseas/pull/582 (AC-39 and the db:check snapshot):
+unit `tests/unit/finance-margin.test.ts` +4 (list price 3000 / offer 333 / gross 2667, nothing
+changes from gross down, zero case, CSV columns in GBP and HUF exponents); integration
+`tests/integration/referrals-finance.test.ts` (4: T-39 Money figures, overview lines equal to
+AC-37's per currency with an expired grant excluded, the Referred filter, 7 statements).
+`tests/integration/payments-a7.test.ts` passes on a database migrated to 0056. One clean-env
 `next build` in the build slot before ready (the work order's build check).
