@@ -210,8 +210,10 @@ describe("POST /api/auth/buyer/request (AC-48 response half)", () => {
       }),
       closed,
     );
+    // `SameSite=None` since the buyer surface has OAuth providers (spec 018 §14
+    // A-founder-2026-10-25a S.2, AC-66): Apple's callback is a cross-site `POST`.
     expect(good.headers.getSetCookie()[0]).toMatch(
-      /^__Secure-fo-buyer\.callback-url=\/en\/account\/orders\/FO-AB12-CD34; Path=\/; Max-Age=3600; Secure; HttpOnly; SameSite=Lax$/u,
+      /^__Secure-fo-buyer\.callback-url=\/en\/account\/orders\/FO-AB12-CD34; Path=\/; Max-Age=3600; Secure; HttpOnly; SameSite=None$/u,
     );
     const evil = await requestBuyerSignIn(
       form({ email: "anna@example.test", locale: "en", return: "//evil" }),

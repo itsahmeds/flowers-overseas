@@ -95,8 +95,11 @@ export const CookieLifetimeSchema = z.discriminatedUnion("kind", [
 ]);
 export type CookieLifetime = z.infer<typeof CookieLifetimeSchema>;
 
-/** Cookie-name token per RFC 6265, plus one optional trailing `*` for a per-container family. */
-const NAME_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_-]*\*?$/;
+/**
+ * Cookie-name token per RFC 6265 (letters, digits, `_`, `-` and `.`, as in Auth.js's
+ * `__Secure-fo-buyer.state`), plus one optional trailing `*` for a per-container family.
+ */
+const NAME_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_.-]*\*?$/;
 
 /** The message key the settings panel and the cookie policy read the purpose from (§7). */
 const PURPOSE_KEY_PATTERN = /^consent\.cookies\.[a-z][A-Za-z0-9]*\.purpose$/;
@@ -326,6 +329,46 @@ const REGISTER: readonly unknown[] = [
     purposeKey: "consent.cookies.referralNote.purpose",
     spec: "050",
     scope: "Path=/; SameSite=Lax; Secure",
+  },
+  // Spec 018 §14 A-founder-2026-10-25a S.2, S.3, S.8 (TASK-413): the buyer's provider sign-in.
+  // Set only after the buyer presses "Continue with Google" or "Continue with Apple", on the
+  // `no-store` answers of the start action and the callbacks. The three transient cookies carry
+  // Auth.js's `state`, PKCE verifier and `nonce` for 15 minutes, `SameSite=None` because Apple's
+  // callback is a cross-site `POST`; `pending-link` holds 32 random bytes (only their SHA-256 is
+  // stored) while an address the provider did not vouch for waits for its emailed link.
+  ...(
+    [
+      "__Secure-fo-buyer.state",
+      "__Secure-fo-buyer.pkce.code_verifier",
+      "__Secure-fo-buyer.nonce",
+    ] as const
+  ).map((name) => ({
+    name,
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 15 * 60 },
+    purposeKey: "consent.cookies.providerSignIn.purpose",
+    spec: "018",
+    scope: "Path=/api/auth/buyer; SameSite=None; HttpOnly; Secure",
+  })),
+  {
+    name: "__Secure-fo-buyer.pending-link",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 60 * 60 },
+    purposeKey: "consent.cookies.pendingLink.purpose",
+    spec: "018",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
   },
   // The two Stripe rows are classified `essential` / `consentRequired: false` on the Art. 5(3)
   // fraud-prevention exemption, which is the right reading for a payment the visitor asked for —

@@ -30,7 +30,10 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **Carry-forward (2026-12-01): pixel check against `account-sign-in-desktop` and `-mobile`.** Not done here (no browser run in this PR; the founder asked for speed): screenshots at 1280 x 800 and 390 x 844 against the artboards, axe, target sizes and baselines go with TASK-424.
+- **Carry-forward (2026-12-01): the network-log half of AC-63** (zero requests to a Google or Apple host before a click) is e2e, TASK-424. The unit test proves the HTML holds no script, iframe, image or provider URL.
+- **Carry-forward (2026-12-01): provider wording.** The de and pl labels are spec S.9's ("Weiter mit Google", "Mit Apple fortfahren", "Kontynuuj z Google", "Kontynuuj z Apple"); not re-checked against the providers' live guideline pages in this run.
+- **G2 (2026-12-01): built without widening any rule.** `fo/no-raw-color` refuses colour literals in classes and styles, so the button chrome uses our nearest tokens (`logo-ink` label and Apple edge, `field-edge` Google edge, `paper-2` hover, `paper-3` pressed); the four-colour G keeps Google's colours as SVG `fill` attributes of the mark itself. The exact provider chrome colours from the board need the founder's call on G2 (a rule exception), still open.
 
 ## Escalations
 
@@ -40,17 +43,25 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 - **G2 (design PR 417, 2026-10-25): provider colours.** They are not our tokens; the boards write them as OKLCH literals in one marked style block (design README rule 2's exception). Default as drawn: one marked block beside `ProviderButton`, nowhere else. If a colour lint or the design-docs test refuses it, stop and report rather than widen the rule.
 - **G3:** the `provider-error` state also covers a cancelled consent (see TASK-414).
 
+## Copy awaiting approval
+
+New buyer keys (en written from spec S.9 verbatim; de and pl are drafts, `source: machine`):
+
+- `auth.account.continueGoogle`, `auth.account.continueApple`, `auth.account.or`, `auth.account.confirmEmail`, `auth.account.backToOrder`, `auth.account.providerError`
+- `consent.cookies.providerSignIn.purpose`, `consent.cookies.pendingLink.purpose` (the cookie register's disclosure of the new cookies)
+- admin only: `admin.flags.description.auth.provider.google`, `admin.flags.description.auth.provider.apple`
+
 ## Progress
 
 One line per coherent step, newest last, written by the agent doing the work and pushed with
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: `ProviderButton` and `TextDivider` in `src/modules/ui/primitives/ProviderButton.tsx`; `SignInView` with the two provider forms, divider, `confirm-email` and `provider-error`; account page reads `availableProviders()`; `/{locale}/account` CSP with the provider `form-action` (`providerSignInCspValue`, `accountCspHeaders`, wired in `src/proxy.ts` beside step 3's); six `auth.account.*` keys in en, de, pl (en-gb inherits en).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Shipped in https://github.com/itsahmeds/flowers-overseas/pull/588. Tests: unit `account-providers-page.test.tsx` (11: order, forms, accessible names, no script or provider URL, one off, both off equals C.13's page, both states, de and pl wording, `form-action` on the account page and `'self'` elsewhere). Clean-env build and `pnpm budget:client-js` green in the build slot (the page gains a server action form and no client JavaScript of ours).

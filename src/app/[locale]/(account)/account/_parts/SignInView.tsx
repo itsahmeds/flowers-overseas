@@ -8,12 +8,23 @@
  * States, from `?state=` alone: `sent` (the same page for every address: the sentence and the
  * guest note, no form), `expired` and `signed-out` (a notice above the form), `invalid` (the field
  * error, linked by `aria-describedby`). No address is ever in a URL.
+ *
+ * Google and Apple (spec 018 §14 A-founder-2026-10-25a S.1; AC-63; TASK-415): while a provider's
+ * flag is on and its configuration present, "Continue with Google" and "Continue with Apple" come
+ * first, each a `<button>` in its own `<form method="post">` posting `startProviderSignIn`, then
+ * the "or" divider, then the email form unchanged. With neither, the page is C.13's exactly.
+ * `provider-error` adds one alert above the buttons; `confirm-email` replaces the form with "Check
+ * your inbox" and, when the sign-in started at checkout, "Back to your order".
  */
 import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 
 import type { LocaleCode } from "@/config/locales";
 import { BUYER_AUTH_PATHS } from "@/lib/auth/buyer";
+import {
+  ProviderButton,
+  TextDivider,
+} from "@/modules/ui/primitives/ProviderButton";
 import {
   FIELD,
   FIELD_ERROR,
@@ -24,26 +35,93 @@ import {
 } from "@/modules/ui/checkout/styles";
 import { PAGE_FRAME } from "@/modules/ui/primitives/layout";
 
-export type SignInPageState = "sent" | "expired" | "signed-out" | "invalid";
+import { startProviderSignIn } from "../provider-actions";
+
+export type SignInPageState =
+  | "sent"
+  | "expired"
+  | "signed-out"
+  | "invalid"
+  | "confirm-email"
+  | "provider-error";
+
+/** Which provider buttons render (flag on and configuration present; spec 018 S.6). */
+export interface ProviderButtons {
+  readonly google: boolean;
+  readonly apple: boolean;
+}
 
 const LETTER =
   "bg-card mx-auto grid w-full max-w-[480px] gap-[16px] rounded-(--radius-letter) px-[20px] pt-[26px] pb-[28px] shadow-(--shadow-letter) md:px-[36px] md:pt-[34px] md:pb-[36px]";
 const NOTICE =
   "bg-paper-2 rounded-field text-ui text-ink m-0 px-[16px] py-[12px]";
 const ERROR_ID = "account-email-error";
+const PROVIDER_ALERT =
+  "bg-blush rounded-field text-ui text-ink m-0 px-[18px] py-[16px] leading-[1.45]";
+
+/** The `confirm-email` state's envelope (`.ac-mail`), decorative. */
+function MailIcon(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-[24px]"
+      fill="none"
+      focusable="false"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      <rect height="13" rx="2" width="18" x="3" y="5.5" />
+      <path d="M3.5 7l8.5 6 8.5-6" />
+    </svg>
+  );
+}
+
+/** One provider's form: a native post to the server action, with JavaScript off too (S.1). */
+function ProviderForm({
+  provider,
+  label,
+  locale,
+  fromCheckout,
+}: {
+  readonly provider: "google" | "apple";
+  readonly label: string;
+  readonly locale: LocaleCode;
+  readonly fromCheckout: boolean;
+}): ReactElement {
+  return (
+    <form action={startProviderSignIn} className="contents" method="post">
+      <input name="provider" type="hidden" value={provider} />
+      <input
+        name="return"
+        type="hidden"
+        value={fromCheckout ? "checkout" : "account"}
+      />
+      <input name="locale" type="hidden" value={locale} />
+      <ProviderButton label={label} provider={provider} />
+    </form>
+  );
+}
 
 export async function SignInView({
   locale,
   state,
   returnTo,
+  providers = { google: false, apple: false },
 }: {
   readonly locale: LocaleCode;
   readonly state: SignInPageState | undefined;
   /** An admitted return path (`isBuyerReturnPath`), carried in the form. */
   readonly returnTo: string | undefined;
+  /** The provider buttons to render (S.1); none by default, which is C.13's page exactly. */
+  readonly providers?: ProviderButtons;
 }): Promise<ReactElement> {
   const t = await getTranslations({ locale, namespace: "auth" });
   const invalid = state === "invalid";
+  const fromCheckout = returnTo === `/${locale}/checkout`;
+  const anyProvider = providers.google || providers.apple;
   return (
     <main
       className={`${PAGE_FRAME} pt-[28px] pb-[64px] md:pt-[64px]`}
@@ -55,12 +133,57 @@ export async function SignInView({
         <h1 className="display text-3xl-fluid m-0 leading-[1.08]">
           {t("account.title")}
         </h1>
-        {state === "sent" ? (
+        {state === "confirm-email" ? (
+          <>
+            <span className="bg-sage-wash text-sky grid size-[44px] place-items-center rounded-full">
+              <MailIcon />
+            </span>
+            <p className="text-ink-2 m-0" role="status">
+              {t("account.confirmEmail")}
+            </p>
+            {fromCheckout ? (
+              <a
+                className="text-sky inline-flex min-h-(--target-min) items-center justify-self-start font-bold underline"
+                href={`/${locale}/checkout`}
+              >
+                {t("account.backToOrder")}
+              </a>
+            ) : null}
+          </>
+        ) : state === "sent" ? (
           <p className="text-ink-2 m-0" role="status">
             {t("account.sent")}
           </p>
         ) : (
           <>
+            {state === "provider-error" ? (
+              <p className={PROVIDER_ALERT} role="alert">
+                {t("account.providerError")}
+              </p>
+            ) : null}
+            {anyProvider ? (
+              <>
+                <div className="grid gap-[12px]">
+                  {providers.google ? (
+                    <ProviderForm
+                      fromCheckout={fromCheckout}
+                      label={t("account.continueGoogle")}
+                      locale={locale}
+                      provider="google"
+                    />
+                  ) : null}
+                  {providers.apple ? (
+                    <ProviderForm
+                      fromCheckout={fromCheckout}
+                      label={t("account.continueApple")}
+                      locale={locale}
+                      provider="apple"
+                    />
+                  ) : null}
+                </div>
+                <TextDivider>{t("account.or")}</TextDivider>
+              </>
+            ) : null}
             {state === "expired" ? (
               <p className={NOTICE} role="status">
                 {t("account.expired")}

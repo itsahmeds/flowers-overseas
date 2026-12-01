@@ -20,6 +20,7 @@ import { z } from "zod";
 // `.ts` extension: `pnpm railway:check` loads this module under plain `node` through
 // `src/lib/railway.ts`, whose ESM resolver does not guess extensions.
 import { BUILD_DATABASE_URL_KEY } from "./build-login.ts";
+import { providerEnvIssues } from "./env.providers.ts";
 
 /**
  * Deployment environment (spec 040 §5.2, AC-1; TASK-097). `APP_ENV` is the single signal, set by
@@ -351,6 +352,21 @@ export const serverEnvSchema = z.object({
    * is `resend` (staging and production by default).
    */
   RESEND_API_KEY: optionalText,
+  /**
+   * "Continue with Google" (spec 018 §14 A-founder-2026-10-25a S.2; TASK-413): this environment's
+   * OAuth client id and secret (SECRET). Both or neither; a button renders only with both, and
+   * PR environments carry neither. Checked as a group by `providerEnvIssues()`.
+   */
+  AUTH_GOOGLE_ID: optionalText,
+  AUTH_GOOGLE_SECRET: optionalText,
+  /**
+   * "Continue with Apple" (S.2): the Services ID, the team id, the key id and the `.p8` PEM
+   * (SECRET, newlines as `\n`). All four or none; the key must be a PKCS#8 P-256 private key.
+   */
+  AUTH_APPLE_ID: optionalText,
+  AUTH_APPLE_TEAM_ID: optionalText,
+  AUTH_APPLE_KEY_ID: optionalText,
+  AUTH_APPLE_PRIVATE_KEY: optionalText,
   /**
    * Stripe secret key (test `sk_test_` or production's restricted `rk_live_`; spec 013 §5.2
    * "Keys and environments"; TASK-260). SECRET. Optional until the founder opens the Stripe
@@ -1111,6 +1127,12 @@ export function validateRuntimeEnv(source: EnvSource): {
       key: REVIEW_TOKEN_SECRET_KEY,
       message: `must not be the committed development key in ${environment}; generate one with \`openssl rand -hex 32\``,
     });
+  }
+
+  // Spec 018 S.2, AC-67 (TASK-413): a partial Google or Apple group, or an Apple key that is not
+  // a PKCS#8 P-256 private key, fails where real buyers sign in. No group at all passes.
+  if (PRODUCTION_LIKE_ENVIRONMENTS.includes(environment)) {
+    issues.push(...providerEnvIssues(source));
   }
 
   issues.push(...liveStripeKeyIssues(source, environment));

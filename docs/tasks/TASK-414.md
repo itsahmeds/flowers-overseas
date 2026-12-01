@@ -29,7 +29,11 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **Carry-forward (2026-12-01): GA4 `login {method}`.** Spec 023's layer here is server-side Measurement Protocol for purchase and refund only; there is no consent-gated client event layer to emit `login` from. Not built; the server log `auth.buyer.signed_in {method, first}` is. Owner: the spec 023 client-events task.
+- **Carry-forward (2026-12-01): AC-73's e2e half.** The integration suite checks log lines and `Location` for markers; the Sentry `beforeSend` fixture, the URL log and the GA4 stub across e2e journeys are TASK-424's e2e (with T-64's JS-off browser run). Manual staging halves of T-65 and T-66 stay TASK-425's.
+- **Self-found (2026-12-01):** the code exchange runs inside the callback's database transaction (so S.3's writes are one transaction): a slow provider holds one pooled connection for that call. Acceptable at one replica; revisit if the pool is ever tight.
+- **Self-found (2026-12-01):** Apple and PKCE. The spec asks for PKCE `S256` on both providers; Auth.js's stock Apple provider uses `state` and `nonce` only. We send `code_challenge` and `code_verifier` to Apple as the spec says; T-66's staging run (TASK-425) must confirm Apple accepts the verifier at its token endpoint.
+- **Interpretation (2026-12-01):** AC-73 says the callbacks redirect "to a URL without a query"; S.2 says "without the provider's query". A signed-in landing has no query; the `confirm-email` and `provider-error` landings carry only our own `?state=` (and `&return=/{locale}/checkout` for Back to your order), never the provider's.
 
 ## Escalations
 
@@ -43,11 +47,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: `src/lib/auth/oauth.ts` (core OIDC half on `@auth/core` `raw`), `src/lib/auth/providers/{config,claims,sign-in,pending-link}.ts`, the two callback routes and the `startProviderSignIn` server action; fake-issuer integration suite (MSW strict, RS256 test key) green, 26 cases; mutation runs recorded in PR 588.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Shipped in https://github.com/itsahmeds/flowers-overseas/pull/588. Start (`startBuyerProviderSignIn`), callbacks (`buyerProviderCallback`, one transaction around Auth.js's callback, S.3's decision in its `signIn` hook before any link or user is written), pending link (`consumePendingLink` inside the email confirm's `afterSignIn` transaction), S.10 logs and the in-memory hourly alert (one replica, ADR-0018). Tests: integration `buyer-providers.test.ts` (26) and unit `auth-providers.test.ts` (trust matrix). Spec 012 and 011 auth suites (`auth-core`, `auth-core-extension`, `florist-auth`, `auth-after`, `buyer-account`) pass unmodified.

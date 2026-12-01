@@ -120,6 +120,9 @@ export function createAuthAdapter(run: AuthRunner = systemAuthRunner): Adapter {
     async deleteUser(userId) {
       await run((db) => db.delete(users).where(eq(users.id, userId)));
     },
+    // Token-free (spec 018 §14 A-founder-2026-10-25a S.2; TASK-413): we call no provider API
+    // after sign-in, so no token is kept. Only the link itself and `linked_at` (its default) are
+    // written; every token column stays null whatever Auth.js hands over.
     async linkAccount(account: AdapterAccount) {
       await run((db) =>
         db
@@ -129,16 +132,6 @@ export function createAuthAdapter(run: AuthRunner = systemAuthRunner): Adapter {
             type: account.type,
             provider: account.provider,
             providerAccountId: account.providerAccountId,
-            refresh_token: account.refresh_token ?? null,
-            access_token: account.access_token ?? null,
-            expires_at: account.expires_at ?? null,
-            token_type: account.token_type ?? null,
-            scope: account.scope ?? null,
-            id_token: account.id_token ?? null,
-            session_state:
-              typeof account.session_state === "string"
-                ? account.session_state
-                : null,
           })
           .onConflictDoNothing(),
       );

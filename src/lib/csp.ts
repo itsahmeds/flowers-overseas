@@ -372,6 +372,49 @@ export function payStepCspValue(
 }
 
 /**
+ * The provider origins the account page's forms lead to (spec 018 §14 A-founder-2026-10-25a S.2,
+ * AC-63): Chrome applies `form-action` to the redirect that follows a form post, so the start
+ * action's `303` to Google or Apple needs them. Nothing else: no script, frame or connect source.
+ */
+export const PROVIDER_FORM_ACTION_SOURCES = [
+  "https://accounts.google.com",
+  "https://appleid.apple.com",
+] as const;
+
+/**
+ * `/{locale}/account`'s policy (S.2, AC-63; TASK-415): the static policy of the same environment
+ * with `script-src` gaining this response's nonce and `'strict-dynamic'` (the page posts a server
+ * action, so Next's own scripts carry the nonce, as on checkout step 3) and `form-action` exactly
+ * `'self'` and the two provider origins. Every other directive is the static policy's.
+ */
+export function providerSignInCspValue(
+  environment: DeploymentEnvironment,
+  options: PayStepCspOptions,
+): string {
+  if (!isCspNonce(options.nonce)) {
+    throw new Error(
+      "providerSignInCspValue: the nonce is not a base64 CSP nonce",
+    );
+  }
+  const directives = staticDirectives(environment, options).map(
+    ([name, values]): Directive => {
+      switch (name) {
+        case "script-src":
+          return [
+            name,
+            [...values, `'nonce-${options.nonce}'`, "'strict-dynamic'"],
+          ];
+        case "form-action":
+          return [name, ["'self'", ...PROVIDER_FORM_ACTION_SOURCES]];
+        default:
+          return [name, values];
+      }
+    },
+  );
+  return serialise(environment, directives);
+}
+
+/**
  * Step 3's header: the enforcing name only when the deployment enforces (`cspEnforced()`, the
  * exact string `CSP_REPORT_ONLY=false`), the Report-Only name otherwise, so a report-only
  * deployment can watch Stripe's loads before the flip exactly as every other page is watched.

@@ -21,9 +21,9 @@ task actually touches.
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +65 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +175 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +176 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
-| `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +29 |
+| `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +30 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
@@ -153,6 +153,7 @@ task actually touches.
 | `[locale]/(account)/account/privacy/actions.ts` | The privacy page's two server actions (spec 018… | 018 |
 | `[locale]/(account)/account/privacy/export/route.ts` | GET: the privacy export file for a signed… | 018 |
 | `[locale]/(account)/account/privacy/page.tsx` | The buyer's privacy page: download my data,… | 018 |
+| `[locale]/(account)/account/provider-actions.ts` | The provider buttons' one server action (spec… | 018 |
 | `[locale]/(account)/account/recipients/RecipientsView.tsx` | `account-recipients-*` | 018 |
 | `[locale]/(account)/account/recipients/actions.ts` | The saved-recipients page's one server action:… | 018 |
 | `[locale]/(account)/account/recipients/page.tsx` | The buyer's saved recipients: the list and… | 018 |
@@ -422,6 +423,8 @@ task actually touches.
 | `admin/sign-in/page.tsx` | GET /admin/sign-in: form and its states | 012 |
 | `admin/unauthorized.tsx` | Admin 401, noindex (AC-1) | 012 |
 | `api/auth/buyer/[...nextauth]/route.ts` | Every buyer Auth.js endpoint answers 404 | 018 |
+| `api/auth/buyer/callback/apple/route.ts` | POST: Apple's form_post sign-in callback,… | 018 |
+| `api/auth/buyer/callback/google/route.ts` | GET: Google's sign-in callback, no-referrer, a… | 018 |
 | `api/auth/buyer/confirm/route.ts` | POST: confirm the buyer sign-in, use the token… | 018 |
 | `api/auth/buyer/request/route.ts` | POST: ask for a buyer sign-in link, one 303 for… | 018 |
 | `api/auth/buyer/sign-out/route.ts` | POST: buyer sign-out, the session row deleted… | 018 |
@@ -555,8 +558,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 602 |
-| `tests/integration/` | 150 |
+| `tests/unit/` | 605 |
+| `tests/integration/` | 152 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |

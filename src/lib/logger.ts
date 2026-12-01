@@ -120,6 +120,13 @@ export const REDACTED_CREDENTIAL_KEYS: readonly string[] = [
   "svixsignature",
   // Spec 023 §8 (TASK-491): the GA4 Measurement Protocol secret (`api_secret`, `apiSecret`).
   "apisecret",
+  // Spec 018 §14 A-founder-2026-10-25a S.8 (TASK-413): the provider sign-in's tokens and the
+  // provider's stable user id. `token` already ends `id_token` and `access_token`; they are named so
+  // the rule never rests on a suffix.
+  "idtoken",
+  "accesstoken",
+  "codeverifier",
+  "provideraccountid",
 ];
 
 /** What `redact()` and Sentry's scrub treat as a key whose value never leaves the process. */

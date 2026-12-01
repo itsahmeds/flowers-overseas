@@ -117,7 +117,16 @@ describe("the register itself (AC-22)", () => {
       COOKIE_REGISTRY.filter(
         (entry) => entry.status === "set" && entry.writer === "server",
       ).map((entry) => entry.name),
-    ).toEqual(["fo_dest", "fo_ref", "fo_ref_n"]);
+    ).toEqual([
+      "fo_dest",
+      "fo_ref",
+      "fo_ref_n",
+      // Spec 018 S.8 (TASK-413): the provider sign-in's cookies, after the button is pressed.
+      "__Secure-fo-buyer.state",
+      "__Secure-fo-buyer.pkce.code_verifier",
+      "__Secure-fo-buyer.nonce",
+      "__Secure-fo-buyer.pending-link",
+    ]);
     // The analytics and marketing rows exist so the disclosure is complete before the tag does
     // (spec 004 §2); none of them is set today.
     for (const entry of cookiesRequiringConsent()) {

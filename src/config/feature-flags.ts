@@ -213,6 +213,26 @@ const REGISTRY = [
     risk: "standard",
     dirties: [],
   },
+  // Spec 018 §14 A-founder-2026-10-25a S.6 (migration `0059_buyer_providers`, TASK-413): the
+  // "Continue with Google" and "Continue with Apple" buttons, each global and off. A button renders
+  // only while its flag is on and its configuration is present; off keeps every linked account.
+  // The routes they touch are `noindex`, `no-store`, so neither dirties a page.
+  {
+    key: "auth.provider.google",
+    scopeKinds: ["global"],
+    description:
+      "Continue with Google on the account page and checkout (spec 018 S.6). Needs the AUTH_GOOGLE_* configuration; off keeps every linked account.",
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "auth.provider.apple",
+    scopeKinds: ["global"],
+    description:
+      "Continue with Apple on the account page and checkout (spec 018 S.6). Needs the AUTH_APPLE_* configuration; off keeps every linked account.",
+    risk: "standard",
+    dirties: [],
+  },
   {
     key: "invoice.issue",
     scopeKinds: ["country"],

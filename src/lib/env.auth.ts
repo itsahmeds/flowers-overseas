@@ -1,6 +1,7 @@
 /**
  * The sign-in core's env resolvers (spec 012 §2.2; TASK-217): `authSecret()` and `mailerConfig()`,
- * optional at boot and required at use. Kept out of `env.schema.ts`, which the browser bundle
+ * optional at boot and required at use; and the buyer's providers, `googleProviderConfig()` and
+ * `appleProviderConfig()` (spec 018 §14 A-founder-2026-10-25a S.2; TASK-413). Kept out of `env.schema.ts`, which the browser bundle
  * reaches through `env.client.ts`, so no public page carries a byte of them; read through the
  * `@/lib/env` barrel.
  */
@@ -15,6 +16,12 @@ import {
   appEnvironment,
   serverEnvSchema,
 } from "./env.schema";
+import {
+  APPLE_PROVIDER_KEYS,
+  isPkcs8P256PrivateKey,
+  pemText,
+  providerValue,
+} from "./env.providers";
 
 /** The sender the capturing mailer stamps when `EMAIL_FROM` is unset; it never leaves the process. */
 export const DEVELOPMENT_EMAIL_FROM = "sign-in@localhost.invalid";
@@ -137,4 +144,52 @@ export function mailerConfig(source: EnvSource): MailerConfig {
     );
   }
   return { kind, apiKey, from };
+}
+
+/** Google's client, as `googleProviderConfig()` resolves it (spec 018 S.2). */
+export interface GoogleProviderConfig {
+  readonly clientId: string;
+  readonly clientSecret: string;
+}
+
+/** Apple's Services ID, team, key id and `.p8` PEM (newlines restored; spec 018 S.2). */
+export interface AppleProviderConfig {
+  readonly clientId: string;
+  readonly teamId: string;
+  readonly keyId: string;
+  readonly privateKey: string;
+}
+
+/**
+ * Google's configuration, or null when the group is not complete (spec 018 S.2, S.6; TASK-413).
+ * Optional at boot, required at use: null means no button and a `config_missing` refusal; a
+ * partial group is refused at boot in `staging` and `production` (`providerEnvIssues()`).
+ */
+export function googleProviderConfig(
+  source: EnvSource,
+): GoogleProviderConfig | null {
+  const clientId = providerValue(source, "AUTH_GOOGLE_ID");
+  const clientSecret = providerValue(source, "AUTH_GOOGLE_SECRET");
+  return clientId === undefined || clientSecret === undefined
+    ? null
+    : { clientId, clientSecret };
+}
+
+/** Apple's configuration, or null when the group is not complete or the key is malformed. */
+export function appleProviderConfig(
+  source: EnvSource,
+): AppleProviderConfig | null {
+  const [clientId, teamId, keyId, privateKey] = APPLE_PROVIDER_KEYS.map((key) =>
+    providerValue(source, key),
+  );
+  if (
+    clientId === undefined ||
+    teamId === undefined ||
+    keyId === undefined ||
+    privateKey === undefined ||
+    !isPkcs8P256PrivateKey(privateKey)
+  ) {
+    return null;
+  }
+  return { clientId, teamId, keyId, privateKey: pemText(privateKey).trim() };
 }

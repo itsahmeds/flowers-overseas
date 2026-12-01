@@ -118,6 +118,12 @@
       },
       "referralNote": {
         "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
+      },
+      "providerSignIn": {
+        "purpose": "Protects a sign-in with Google or Apple you started. Set only after you press that button, for 15 minutes."
+      },
+      "pendingLink": {
+        "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
       }
     },
     "privacyLink": "How we use your personal data"
@@ -2028,7 +2034,13 @@
       "sent": "Check your inbox. If the address is right, your link is on its way. It works once, for one hour.",
       "expired": "That link has expired or was already used. Enter your email for a new one.",
       "signedOut": "You are signed out.",
-      "confirmSubmit": "Continue"
+      "confirmSubmit": "Continue",
+      "continueGoogle": "Continue with Google",
+      "continueApple": "Continue with Apple",
+      "or": "or",
+      "confirmEmail": "Check your inbox. To finish signing in, open the link we have sent to that address.",
+      "backToOrder": "Back to your order",
+      "providerError": "We could not sign you in that way. Please try again, or use your email."
     }
   },
   "account": {

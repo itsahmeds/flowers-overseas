@@ -57,6 +57,15 @@ const CookiePrefixSchema = z
  * One surface of the core. `allow` is the surface's predicate: who may receive a link (spec 012
  * §2.2's table). `rolling` decides whether a session is extended while used.
  */
+/** The OpenID Connect providers a surface may name (spec 018 S.2). */
+export const oauthProviderIds = ["google", "apple"] as const;
+export type OAuthProviderId = (typeof oauthProviderIds)[number];
+
+/** What the core passes `afterSignIn` beside the user: the request's `Cookie` header. */
+export interface AfterSignInContext {
+  readonly cookieHeader: string | null;
+}
+
 export const AuthSurfaceSchema = z
   .object({
     /** The surface's name, used in log events and the mail tag (`admin`, `florist`, `buyer`). */
@@ -109,12 +118,29 @@ export const AuthSurfaceSchema = z
      * §14 C.4, the first sign-in's customer). When it throws, the confirm commits nothing.
      */
     afterSignIn: z
-      .custom<(userId: string, email: string) => Promise<void>>(
-        (value) => typeof value === "function",
-      )
+      .custom<
+        (
+          userId: string,
+          email: string,
+          context?: AfterSignInContext,
+        ) => Promise<void>
+      >((value) => typeof value === "function")
       .optional(),
+    /**
+     * The OpenID Connect providers of the surface (spec 018 §14 A-founder-2026-10-25a S.2, the
+     * core extension; TASK-413), admitted only on `buyer`. Present: Auth.js's transient cookies
+     * (`{prefix}.state`, `.pkce.code_verifier`, `.nonce`) are `SameSite=None`, scoped to the base
+     * path, 15 minutes, and `callback-url` becomes `SameSite=None`, because Apple's callback is a
+     * cross-site `POST`. The session and CSRF cookies keep their attributes.
+     */
+    oauthProviders: z.array(z.enum(oauthProviderIds)).min(1).optional(),
   })
   .strict()
+  .refine(
+    (surface) =>
+      surface.oauthProviders === undefined || surface.name === "buyer",
+    { message: "only the buyer surface has OAuth providers" },
+  )
   .refine(
     (surface) =>
       surface.cookiePath === "/" ||

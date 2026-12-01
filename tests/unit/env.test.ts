@@ -598,7 +598,7 @@ const repoFile = (relative: string): string =>
  * here is what `validateEnv()` does with the answer.
  */
 describe("the APP_ENV contract (spec 040 AC-3, T-03)", () => {
-  it("carries APP_ENV and NEXT_PUBLIC_APP_ENV, and 56 keys in total", () => {
+  it("carries APP_ENV and NEXT_PUBLIC_APP_ENV, and 63 keys in total", () => {
     expect(ENV_KEYS).toContain(APP_ENV_KEY);
     expect(ENV_KEYS).toContain(NEXT_PUBLIC_APP_ENV_KEY);
     // PR #62's 26-key contract plus the two spec 040 adds. The number is spelled out because
@@ -617,8 +617,10 @@ describe("the APP_ENV contract (spec 040 AC-3, T-03)", () => {
     // reminder's two: `CONTACT_HMAC_SECRET`, `MARKETING_MAIL_FROM`; spec 021 (TASK-493) the risk
     // hash key `RISK_HASH_KEY`; spec 012b (TASK-301, AC-29) the build login `DATABASE_BUILD_URL`,
     // `PUBLISH_TARGET` and `RAILWAY_PUBLISH_TOKEN`; spec 048 (TASK-479) the business enquiry
-    // alert's `BUSINESS_ENQUIRIES_NOTIFY_EMAIL`.
-    expect(ENV_KEYS).toHaveLength(56);
+    // alert's `BUSINESS_ENQUIRIES_NOTIFY_EMAIL`; spec 018 §14 A-founder-2026-10-25a (TASK-413) the
+    // six sign-in provider keys `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_APPLE_ID`,
+    // `AUTH_APPLE_TEAM_ID`, `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY` (main counted 57 before).
+    expect(ENV_KEYS).toHaveLength(63);
     expect(new Set(ENV_KEYS).size).toBe(ENV_KEYS.length);
   });
 

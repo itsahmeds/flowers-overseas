@@ -28,6 +28,7 @@ import {
   CSP_REPORT_ONLY_HEADER,
   newCspNonce,
   payStepCspValue,
+  providerSignInCspValue,
 } from "./csp";
 import { cspEnforced } from "./csp-response.ts";
 import { type EnvSource, appEnvironment, hostPlatform } from "./env.schema";
@@ -75,6 +76,37 @@ export function checkoutCspHeaders(
     nonce: makeNonce(),
     inlineHashes: [consentBootstrapHash()],
     // The one reader (spec 004 AC-21), so the CSP and the tag agree on whether GA4 loads.
+    ga4: consentSources(source).ga4MeasurementId !== undefined,
+    platform: hostPlatform(source),
+  });
+  return cspEnforced(source)
+    ? [
+        { key: CSP_REPORT_ONLY_HEADER, value },
+        { key: CSP_HEADER, value },
+      ]
+    : [{ key: CSP_REPORT_ONLY_HEADER, value }];
+}
+
+/** `/{launch locale}/account` exactly: the page that renders the provider buttons (S.1). */
+export function isAccountSignInPath(pathname: string): boolean {
+  const { locale, rest } = parseLocaleFromPath(pathname);
+  return locale !== undefined && rest === "/account";
+}
+
+/**
+ * The account page's headers (spec 018 §14 A-founder-2026-10-25a S.2, AC-63; TASK-415): the
+ * provider sign-in policy with a fresh nonce, under the same report-only or enforcing names as
+ * step 3. `null` for every other path, whose policy is unchanged.
+ */
+export function accountCspHeaders(
+  pathname: string,
+  source: EnvSource,
+  makeNonce: () => string = newCspNonce,
+): readonly CheckoutCspHeader[] | null {
+  if (!isAccountSignInPath(pathname)) return null;
+  const value = providerSignInCspValue(appEnvironment(source), {
+    nonce: makeNonce(),
+    inlineHashes: [consentBootstrapHash()],
     ga4: consentSources(source).ga4MeasurementId !== undefined,
     platform: hostPlatform(source),
   });
