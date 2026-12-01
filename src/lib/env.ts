@@ -29,6 +29,12 @@ export {
   mailerConfig,
 } from "./env.auth";
 export { signedLinkSecret } from "./env.signed-link";
+export {
+  AIRWALLEX_KEYS,
+  type AirwallexEnvConfig,
+  airwallexConfig,
+  airwallexEnvIssues,
+} from "./env.airwallex";
 export { reviewTokenSecret, trustpilotAfsAddress } from "./env.reviews";
 export { opsAlertEmail } from "./env.notifications";
 export {

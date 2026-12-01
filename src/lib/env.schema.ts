@@ -20,6 +20,7 @@ import { z } from "zod";
 // `.ts` extension: `pnpm railway:check` loads this module under plain `node` through
 // `src/lib/railway.ts`, whose ESM resolver does not guess extensions.
 import { BUILD_DATABASE_URL_KEY } from "./build-login.ts";
+import { airwallexEnvIssues } from "./env.airwallex.ts";
 import { providerEnvIssues } from "./env.providers.ts";
 
 /**
@@ -387,6 +388,16 @@ export const serverEnvSchema = z.object({
    * `demo` or `closed`. A live prefix outside production is refused (AC-10).
    */
   STRIPE_PUBLISHABLE_KEY: optionalText,
+  /**
+   * The Airwallex fallback processor (spec 014 §5.2 "Environment variables", AC-10; TASK-500):
+   * `AIRWALLEX_ENV` (`demo` | `prod`), the client id, the API key (SECRET) and the webhook secret
+   * (SECRET). All four or none, checked as a group by `airwallexEnvIssues()`; `prod` only in
+   * production, `demo` never there. With none set no Airwallex step registers.
+   */
+  AIRWALLEX_ENV: optionalText,
+  AIRWALLEX_CLIENT_ID: optionalText,
+  AIRWALLEX_API_KEY: optionalText,
+  AIRWALLEX_WEBHOOK_SECRET: optionalText,
   /**
    * The signing secret of the environment's Resend webhook (`whsec_…`, Svix's scheme; spec 016
    * §5.2 "Resend webhooks", §12 "Env contract"; TASK-335). SECRET: never logged, never in an
@@ -1136,6 +1147,7 @@ export function validateRuntimeEnv(source: EnvSource): {
   }
 
   issues.push(...liveStripeKeyIssues(source, environment));
+  issues.push(...airwallexEnvIssues(source, environment));
   issues.push(...ga4ServerKeyIssues(source, environment));
   issues.push(...publishTargetIssues(source, environment));
 

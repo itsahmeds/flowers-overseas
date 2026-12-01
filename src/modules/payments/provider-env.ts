@@ -9,10 +9,12 @@
  * `production` is refused again here (spec 013 AC-10), whatever the boot check said. The message
  * names the missing key, never a value.
  */
+import { airwallexConfig } from "@/lib/env.airwallex";
 import { appEnvironment, LIVE_STRIPE_KEY_PREFIXES } from "@/lib/env.schema";
 
 import type { PaymentProvider } from "./provider.ts";
 import type { RefundDeps } from "./refunds.ts";
+import { createAirwallexProvider } from "./airwallex/adapter.ts";
 import { createStripeProvider } from "./stripe/adapter.ts";
 
 /** Thrown when the environment holds no usable Stripe keys. */
@@ -71,4 +73,16 @@ export function adminRefundDeps(
     if (error instanceof PaymentsNotConfigured) return null;
     throw error;
   }
+}
+
+/**
+ * The Airwallex adapter over the environment's four `AIRWALLEX_*` keys (spec 014 §5.2, AC-10;
+ * TASK-500), or `null` when they are absent, partial, or name the wrong environment for this
+ * `APP_ENV`. `null` means no Airwallex step registers (TASK-501 wires the registry to it).
+ */
+export function airwallexProviderFromEnv(
+  source: EnvSource = process.env,
+): PaymentProvider | null {
+  const config = airwallexConfig(source, appEnvironment(source));
+  return config === null ? null : createAirwallexProvider(config);
 }
