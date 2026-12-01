@@ -50,11 +50,8 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   Moving A2 onto `raiseAlert` later is one registry entry (`capacity.threshold`, P3, 100 % raised
   to P2, runbook `peak-day#capacity-threshold`, the anchor is in place), two context keys
   (`held`, `effective`) and one call in `src/jobs/capacity.ts`.
-- **2026-12-01, to the orchestrator, open:** migration `0062_capacity_watch` (the number the work
-  order gave). `pnpm db:check` and `pnpm db:migrate` refuse a gap, so CI's database jobs stay red on
-  this PR until 0059 (TASK-413, PR 588), 0060 (reserved) and 0061 (TASK-490, PR 589) are on main,
-  or the file is renumbered at merge (rename both files and the header line; nothing else names
-  the number). Local runs used uncommitted no-op fillers for 0059 to 0061.
+- **2026-12-01, orchestrator, answered:** the migration is `0061_capacity_watch`, the next free
+  number after main's 0060 (the orchestrator's correction of the 0062 first given).
 
 ## Progress
 
@@ -63,7 +60,9 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-01: jobs, migration 0062, A2/A3 emails, tick wiring pushed; unit and integration tests
-  green on scratch PG16; runbook rewritten; next: gates, build, PR ready.
+  green on scratch PG16; runbook rewritten.
+- 2026-12-01: migration renumbered 0061, rebased on main (0060 merged), snapshot and map
+  regenerated, clean-env build exit 0 in the build slot; PR ready.
 
 ## Result
 
@@ -78,5 +77,6 @@ on a change, a release that reopens a full date included, and sends A2 once at 8
 peak order-bys, DST-safe), and `docs/runbooks/peak-day.md`. Tests: unit
 `tests/unit/capacity-watch.test.ts` (24), `tests/unit/capacity-alert-sentry.test.ts` (2);
 integration `tests/integration/capacity-jobs.test.ts` (4: T-21, T-25, T-26, T-33); enumeration
-updates in four job/rule tests. Clean-env build in the build slot: see the PR. Handed on: see
+updates in four job/rule tests. Clean-env build (`env -i ... pnpm build`) in the build slot: exit 0, before the rebase onto 0060
+(the rebase brought no conflict in `src/`). Handed on: see
 Carry-forwards.
