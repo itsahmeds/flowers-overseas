@@ -9,9 +9,9 @@
  * reviewer does not hold (spec 004 §14 A20). An approval reaches the public pages at the next
  * build, and the page says so.
  *
- * Built after the v2 admin system of `admin-media-review-desktop.dc.html` and
- * `admin-reviews-desktop.dc.html` (tabs, chips, cards, the pager): the spec's own
- * `admin-translations` artboards are not drawn yet (TASK-303 brief, Escalations).
+ * Drawn in `docs/design/wireframes/admin-translations-{desktop,mobile}.dc.html`: each card is
+ * headed by its key (an `h3`), the status chip keeps its tone and the machine mark is the plain
+ * chip, and every text box is a labelled keyboard stop so a long text scrolls by keyboard.
  */
 import type { ReactElement } from "react";
 import { z } from "zod";
@@ -41,7 +41,6 @@ import {
 } from "@/modules/ui/admin/AdminControls";
 import {
   AdminChip,
-  AdminCode,
   AdminEmpty,
   AdminField,
   AdminFilterBar,
@@ -82,13 +81,11 @@ const OutcomeSchema = z
   })
   .catch({});
 
-const STATUS_TONE: Readonly<
-  Record<QueueStatus, "bad" | "warn" | "sky" | "demo">
-> = {
+const STATUS_TONE: Readonly<Record<QueueStatus, "bad" | "warn" | "sky">> = {
   changes_requested: "bad",
   unreviewed: "warn",
   stale: "sky",
-  imported: "demo",
+  imported: "warn",
 };
 
 function hrefOf(
@@ -112,28 +109,33 @@ function kindTotal(view: TranslationQueueView, kind: FileSubjectKind): number {
   );
 }
 
-/** Where the text lives in the repository. */
+/** The file the text lives in: the key itself is the card's heading, so it is not repeated. */
 function Location({ item }: { readonly item: QueueItem }): ReactElement {
   return (
     <AdminNote>
-      {item.kind === "message"
-        ? adminT("admin.translations.messageAt", {
-            key: item.ref,
-            path: `messages/${item.locale}.json`,
-          })
-        : adminT("admin.translations.fileAt", { path: item.ref })}
+      {adminT("admin.translations.fileAt", {
+        path:
+          item.kind === "message" ? `messages/${item.locale}.json` : item.ref,
+      })}
     </AdminNote>
   );
 }
 
+/**
+ * One side of the card. A long text scrolls inside its box, so the box is a keyboard stop
+ * (`tabIndex` 0) and a named region, its label the column and the key (axe
+ * `scrollable-region-focusable`); the application's `:focus-visible` ring shows on it.
+ */
 function TextColumn({
   title,
   text,
   lang,
+  subject,
 }: {
   readonly title: string;
   readonly text: string | null;
   readonly lang: string;
+  readonly subject: string;
 }): ReactElement {
   return (
     <div className="grid min-w-0 content-start gap-[6px]">
@@ -146,7 +148,13 @@ function TextColumn({
         <pre
           lang={lang}
           dir="auto"
-          className="bg-paper-2 max-h-[360px] overflow-auto rounded-[8px] p-[10px] font-sans text-[14px] leading-[1.5] break-words whitespace-pre-wrap"
+          tabIndex={0}
+          role="region"
+          aria-label={adminT("admin.translations.textRegion", {
+            title,
+            subject,
+          })}
+          className="bg-paper-2 max-h-[220px] overflow-auto rounded-[8px] p-[10px] font-sans text-[14px] leading-[1.5] break-words whitespace-pre-wrap"
         >
           {text}
         </pre>
@@ -257,12 +265,12 @@ function Item({
             {adminT(`admin.translations.status.${item.status}`)}
           </AdminChip>
           {item.machine ? (
-            <AdminChip tone="warn">
-              {adminT("admin.translations.machine")}
-            </AdminChip>
+            <AdminChip>{adminT("admin.translations.machine")}</AdminChip>
           ) : null}
-          <AdminCode>{item.ref}</AdminCode>
         </div>
+        <h3 className="font-mono text-[14px] font-bold [overflow-wrap:anywhere]">
+          {item.ref}
+        </h3>
         <Location item={item} />
         {item.request === undefined ? null : (
           <div className="grid gap-[4px] text-[14px]">
@@ -288,6 +296,7 @@ function Item({
               title={adminT("admin.translations.sourceTitle")}
               text={item.sourceText}
               lang="en"
+              subject={item.ref}
             />
           )}
           <TextColumn
@@ -296,6 +305,7 @@ function Item({
             })}
             text={item.text}
             lang={item.locale}
+            subject={item.ref}
           />
         </div>
         {view.mayDecide ? <Decision item={item} view={view} /> : null}
