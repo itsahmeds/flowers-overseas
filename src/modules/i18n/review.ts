@@ -2,7 +2,8 @@
  * Translation review gate (spec 003 §2 "Messages", §5.2, §5.3, §6 "Thin/duplicate-content risk",
  * §7 "Translation review plan and `noindex` gating", AC-24; TASK-039).
  *
- * Three pure, synchronous functions over the review manifests, and one rule each:
+ * Three pure, synchronous functions over the message catalogues and the review ledger's index,
+ * and one rule each:
  *
  *  - `unreviewedShare(locale)` — how much of the copy a visitor to `/{locale}` would read on a
  *    page that can be indexed is not reviewed in that language, as a fraction in `[0, 1]`.
@@ -21,10 +22,13 @@
  * The share is computed over the **resolved** catalogue — the keys the locale actually renders
  * after the `fallbackCode` chain is merged — because that is what a visitor reads, **counted
  * keys only** (the scope rule below). For each key,
- * the nearest locale in the chain that provides it is the one whose manifest is consulted, and
+ * the nearest locale in the chain that provides it is the one whose text the ledger is asked about,
+ * and
  * the key counts as reviewed only when **both** hold:
  *
- *  1. that manifest says `reviewed: true` for the key; and
+ *  1. the review ledger says the key's text in that locale is reviewed — its newest decision is
+ *     `approved` for the hash of the value served now (spec 012b §2.9, AC-32; `./file-review.ts`,
+ *     whose generated index the build compiles from the ledger); and
  *  2. the providing locale speaks the same language as the locale under test (same primary
  *     subtag: `en-gb` ← `en` qualifies, `de` ← `en` does not).
  *
@@ -67,6 +71,7 @@ import {
   getMessageSource,
   resolveCatalogue,
 } from "./messages.ts";
+import { getFileReviewIndex } from "./file-review.ts";
 import { getLocaleRegistry } from "./registry.ts";
 import {
   type ScopeEntry,
@@ -99,18 +104,39 @@ function flattenKeys(tree: Record<string, unknown>, prefix = ""): string[] {
   return keys;
 }
 
+/** The string `catalogue` defines at this dot path itself, if any. */
+function valueAt(
+  catalogue: Readonly<Record<string, unknown>> | undefined,
+  key: string,
+): string | undefined {
+  let value: unknown = catalogue;
+  for (const segment of key.split(".")) {
+    if (typeof value !== "object" || value === null) return undefined;
+    value = (value as Record<string, unknown>)[segment];
+  }
+  return typeof value === "string" ? value : undefined;
+}
+
 /** Does `catalogue` define this dot path itself? */
 function provides(
   catalogue: Readonly<Record<string, unknown>> | undefined,
   key: string,
 ): boolean {
-  if (catalogue === undefined) return false;
-  let value: unknown = catalogue;
-  for (const segment of key.split(".")) {
-    if (typeof value !== "object" || value === null) return false;
-    value = (value as Record<string, unknown>)[segment];
-  }
-  return typeof value === "string";
+  return valueAt(catalogue, key) !== undefined;
+}
+
+/** Is `key` reviewed as `code`'s catalogue defines it, by the ledger (rule 1 above)? */
+function reviewedIn(
+  code: string,
+  catalogue: Readonly<Record<string, unknown>> | undefined,
+  key: string,
+): boolean {
+  return getFileReviewIndex().reviewed(
+    "message",
+    key,
+    code,
+    valueAt(catalogue, key),
+  );
 }
 
 /**
@@ -136,12 +162,10 @@ function computeBreakdown(locale: string): ReviewBreakdown {
   const keys = flattenKeys(resolveCatalogue(locale));
   const language = primaryLanguage(locale);
   const source = getMessageSource();
-  // Read each provider's catalogue and manifest once: `meta()` parses the manifest with zod on
-  // every call, and the loop below asks about every key in the catalogue.
+  // Read each provider's catalogue once: the loop below asks about every key in the catalogue.
   const chainData = chain.map((code) => ({
     code,
     catalogue: source.catalogue(code),
-    meta: source.meta(code),
   }));
   const scope = getReviewScope();
   let counted = 0;
@@ -160,7 +184,7 @@ function computeBreakdown(locale: string): ReviewBreakdown {
     const reviewed =
       provider !== undefined &&
       primaryLanguage(provider.code) === language &&
-      provider.meta?.[key]?.reviewed === true;
+      reviewedIn(provider.code, provider.catalogue, key);
     if (!reviewed) unreviewedCounted += 1;
   }
 
@@ -169,6 +193,7 @@ function computeBreakdown(locale: string): ReviewBreakdown {
 
 let cache = new Map<string, ReviewBreakdown>();
 let cacheScope: readonly ScopeEntry[] | undefined;
+let cacheIndex: ReturnType<typeof getFileReviewIndex> | undefined;
 
 /**
  * The split behind `unreviewedShare()`, for the `i18n:check` summary (AC-43), which prints these
@@ -178,9 +203,11 @@ let cacheScope: readonly ScopeEntry[] | undefined;
  */
 export function reviewBreakdown(locale: string): ReviewBreakdown {
   const inForce = getReviewScope();
-  if (cacheScope !== inForce) {
+  const index = getFileReviewIndex();
+  if (cacheScope !== inForce || cacheIndex !== index) {
     cache = new Map();
     cacheScope = inForce;
+    cacheIndex = index;
   }
   const cached = cache.get(locale);
   if (cached !== undefined) return cached;
@@ -227,16 +254,18 @@ export function isLocaleIndexable(locale: string): boolean {
 export function resetReviewCache(): void {
   cache = new Map();
   cacheScope = undefined;
+  cacheIndex = undefined;
 }
 
 /**
  * The newest review date in the locale's own catalogue, as a `YYYY-MM-DD` day, or `undefined`
- * when the locale ships no manifest (spec 007 §2 "Sitemaps", AC-13; TASK-094).
+ * when no approval of a string it renders is recorded (spec 007 §2 "Sitemaps", AC-13; TASK-094).
  *
  * Spec 007 fixes a sitemap `<lastmod>` as "the real maximum `updatedAt` across the content file,
  * the country registry entry and the **message catalogue** — never `now`". The catalogue's own
- * dated fact is `reviewedAt` in `messages/{locale}.meta.json`: the day a human last signed off a
- * string the page renders. It lives here rather than in `modules/seo` for the reason the header
+ * dated fact is the day a human last signed off a string the page renders: since spec 012b slice
+ * B, the newest `approved` ledger row of a message in the locale (the recorded day, verbatim, for
+ * an imported approval). It lives here rather than in `modules/seo` for the reason the header
  * gives for every other function in this file — `messages/` never leaves the i18n module, so the
  * sitemap builder asks a question instead of reading a path — and it is a *function over the
  * manifests*, not a data export, so AC-3's ban on exported configuration is untouched.
@@ -251,24 +280,16 @@ export function resetReviewCache(): void {
  * of the three sources is a total order rather than a timezone argument.
  */
 export function catalogueUpdatedAt(locale: string): string | undefined {
-  const source = getMessageSource();
-  let newest: string | undefined;
-  for (const code of fallbackChain(locale)) {
-    const manifest = source.meta(code);
-    if (manifest === undefined) continue;
-    for (const record of Object.values(manifest)) {
-      const day = record.reviewedAt?.slice(0, 10);
-      if (day === undefined) continue;
-      if (newest === undefined || day > newest) newest = day;
-    }
-  }
-  return newest;
+  return getFileReviewIndex().newestApprovedDay(
+    "message",
+    fallbackChain(locale),
+  );
 }
 
 /**
  * Is every message under `prefix` reviewed **for a reader of `locale`** (spec 034 §5.2, §7, AC-7;
  * TASK-449)? For each such key of the resolved catalogue, the nearest locale in the fallback chain
- * that provides it must say `reviewed: true` and speak the same language (the rule above): `en-gb`
+ * that provides it must be reviewed in the ledger and speak the same language (the rule above): `en-gb`
  * inherits reviewed English, `de` never does. Used to gate consent text, which must never collect
  * a consent in an unreviewed sentence. No key under the prefix answers `false` (fail closed).
  */
@@ -287,7 +308,7 @@ export function messagesReviewedFor(locale: string, prefix: string): boolean {
     );
     if (provider === undefined) return false;
     if (primaryLanguage(provider) !== language) return false;
-    return source.meta(provider)?.[key]?.reviewed === true;
+    return reviewedIn(provider, source.catalogue(provider), key);
   });
 }
 

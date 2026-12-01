@@ -44,6 +44,5 @@ honestyAllow:
     rule: "delivery timing"
     reason: "The guarantee's claim window, counted from delivery (spec 041 §13 Q4)."
 source: human
-reviewed: false
 updatedAt: "2026-10-19"
 ---

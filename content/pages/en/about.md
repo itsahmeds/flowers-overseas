@@ -25,6 +25,5 @@ links:
     label: "Imprint"
 honestyAllow: []
 source: human
-reviewed: false
 updatedAt: "2026-10-19"
 ---

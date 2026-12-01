@@ -7,6 +7,17 @@
 | Owner | founder (author of English), per-locale native reviewer (`plan/13` B12) |
 | Last tested | 2026-09-08 (spec 003, TASK-043) |
 
+> **Review lives in the ledger (spec 012b §2.9, TASK-302).** `messages/*.meta.json`, corridor
+> frontmatter and info and legal frontmatter no longer carry `reviewed`, `reviewedBy` or
+> `reviewedAt`: `i18n:check`, `corridor:check` and `pages:check` refuse them by name. A string or a
+> file is reviewed exactly when its newest `review_attestation` row is an approval of its current
+> text (hash in `src/modules/i18n/attestation.ts`, `fileTextHash`). The render path reads the
+> generated index `src/modules/i18n/file-review.generated.json`: `pnpm review:index` writes it
+> from `seed/data/attestations.json`, and `pnpm build` rewrites it from the database where the
+> build reads one, so an approval recorded in the database reaches the next build. Where this
+> runbook says "set `reviewed: true`", read "record an approval in the ledger" (the admin
+> translations queue, spec 012b AC-33). A new key's record is `{ "source": …, "sourceHash": … }`.
+
 Spec 003 is the contract behind every step below; `content/i18n/glossary.en.md` is the style
 authority; `pnpm i18n:check` is the gate. Nothing here needs a database.
 

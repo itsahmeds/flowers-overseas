@@ -30,7 +30,6 @@ labels:
     creditShare: "Most of an order that credit can pay:"
     unavailable: "The current amounts are shown in your account and at checkout."
 source: human
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 

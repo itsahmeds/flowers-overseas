@@ -158,7 +158,10 @@ export async function attest(
   command: AttestCommand,
   overrides: Partial<AttestDeps> = {},
 ): Promise<AttestOutcome> {
-  /** Mirrors a decision onto the subject's row, under the guard's session flag. */
+  /**
+   * Mirrors a decision onto the subject's row, under the guard's session flag. A repository
+   * subject (a UI string, a guide or page file) has no row: the ledger alone answers for it.
+   */
   const mirror = async (
     db: LedgerExecutor,
     subject: Subject,
@@ -195,7 +198,7 @@ export async function attest(
                 AND public.review_blog_revision_current_hash(id) = ${valueHash}`,
         );
       }
-    } else {
+    } else if (subject.kind === "media_asset") {
       const state =
         decision === "approved"
           ? "approved"

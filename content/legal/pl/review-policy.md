@@ -18,7 +18,6 @@ links:
   - to: help
     label: "Pomoc i kontakt"
 source: machine
-reviewed: false
 updatedAt: "2026-11-11"
 ---
 

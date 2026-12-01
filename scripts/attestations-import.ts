@@ -2,7 +2,7 @@
  * @purpose Recorded approvals into the review ledger (AC-13)
  * @spec 012b
  *
- * `pnpm attestations:import [--only=catalogue,media] [--root=seed/data] [--out=seed/data/attestations.json] [--dry-run]`
+ * `pnpm attestations:import [--only=catalogue,media,files] [--root=seed/data] [--out=seed/data/attestations.json] [--dry-run]`
  * (spec 012b §2.0 item 4, §2.4, AC-13, T-13; proposed ADR-0022; TASK-293).
  *
  * Carries every approval the repository files record — product copy in
@@ -22,7 +22,10 @@
  *  - **Idempotent**: an identical import row already in the ledger is counted as existing, so a
  *    second run creates zero rows.
  *  - `--only=catalogue,media` is slice A's scope (§2.4): category and occasion copy keep their
- *    seeded flags until slice B, and UI strings, guides and legal pages are slice B's import.
+ *    seeded flags until slice B. `files` is slice B's (§2.9, AC-30, AC-31; TASK-302): UI strings,
+ *    guides and info and legal pages, planned by `./attestations-files.ts`. It runs only when its
+ *    parity proof is empty, and after the ledger rows are written it rewrites the files without
+ *    their review fields and regenerates `src/modules/i18n/file-review.generated.json`.
  *  - `--dry-run` runs the whole import in a transaction that is rolled back, and writes no file.
  *
  * Connects over `DATABASE_URL_UNPOOLED` (spec 002 §13 Q6) from the process environment only, in
@@ -44,13 +47,33 @@ import {
   SOURCE_LOCALE,
 } from "../src/modules/i18n/attestation.ts";
 import { attest, executorOf } from "../src/modules/i18n/db/ledger.ts";
+import {
+  type FileReviewIndexFile,
+  FileReviewIndexFileSchema,
+  fileReviewIndexFileOf,
+  formatFileReviewIndexFile,
+  sortFileReviewHeads,
+} from "../src/modules/i18n/file-review.ts";
+import {
+  type FilePlan,
+  fileReviewParity,
+  formatParityDifferences,
+  planFileImport,
+} from "./attestations-files.ts";
 
 export const CLI_NAME = "attestations:import";
 
-export const IMPORT_SCOPES = ["catalogue", "media"] as const;
+export const IMPORT_SCOPES = ["catalogue", "media", "files"] as const;
 export type ImportScope = (typeof IMPORT_SCOPES)[number];
 
 const REPO_ROOT = resolve(import.meta.dirname, "..");
+export const FILE_REVIEW_INDEX = join(
+  REPO_ROOT,
+  "src",
+  "modules",
+  "i18n",
+  "file-review.generated.json",
+);
 export const DEFAULT_ROOT = join(REPO_ROOT, "seed", "data");
 export const DEFAULT_OUT = join(DEFAULT_ROOT, "attestations.json");
 
@@ -102,7 +125,7 @@ export interface UnreviewedEntry {
   readonly subjectKind: LedgerEntry["subjectKind"];
   readonly subjectRef: string;
   readonly localeCode: string | null;
-  readonly missing: readonly ("name" | "date")[];
+  readonly missing: readonly ("name" | "date" | "text")[];
 }
 
 export interface ImportPlan {
@@ -294,6 +317,53 @@ export async function readImportedLedger(
   });
 }
 
+/**
+ * The repository subjects' ledger heads in a database, read-only through `review_file_heads()`
+ * (migration `0057`): what `pnpm review:index --target` and the build's review step compile into
+ * `src/modules/i18n/file-review.generated.json`. Never an attester's name (§8).
+ */
+export async function readIndexFromDatabase(
+  target: string,
+): Promise<FileReviewIndexFile> {
+  const sql = postgres(target, { max: 1, onnotice: () => undefined });
+  try {
+    const rows = await sql.begin(
+      "READ ONLY",
+      (tx) => tx<
+        {
+          subject_kind: string;
+          subject_ref: string;
+          locale_code: string;
+          value_hash: string;
+          source_hash: string | null;
+          decision: string;
+          channel: string;
+          attested_day: string;
+        }[]
+      >`
+      SELECT subject_kind, subject_ref, locale_code, value_hash, source_hash, decision, channel,
+             attested_day
+      FROM public.review_file_heads()`,
+    );
+    const file = FileReviewIndexFileSchema.parse({
+      version: 1,
+      heads: rows.map((row) => [
+        row.subject_kind,
+        row.subject_ref,
+        row.locale_code,
+        row.value_hash,
+        row.source_hash,
+        row.decision,
+        row.channel,
+        row.attested_day,
+      ]),
+    });
+    return { version: 1, heads: sortFileReviewHeads(file.heads) };
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
 export interface ImportReport {
   readonly created: number;
   readonly existing: number;
@@ -403,7 +473,7 @@ async function main(): Promise<number> {
     args = parseImportArgs(process.argv.slice(2));
   } catch {
     process.stderr.write(
-      `usage: pnpm ${CLI_NAME} [--only=catalogue,media] [--root=<dir>] [--out=<file>] [--dry-run]\n`,
+      `usage: pnpm ${CLI_NAME} [--only=catalogue,media,files] [--root=<dir>] [--out=<file>] [--dry-run]\n`,
     );
     return 2;
   }
@@ -413,11 +483,39 @@ async function main(): Promise<number> {
     return 1;
   }
   const plan = planImport(resolve(args.root), args.only);
+  const files: FilePlan | undefined = args.only.includes("files")
+    ? planFileImport(REPO_ROOT)
+    : undefined;
+  if (files !== undefined) {
+    const differences = fileReviewParity(files.subjects, files.entries);
+    if (differences.length > 0) {
+      process.stderr.write(
+        `${CLI_NAME}: the cutover would change what is reviewed, so nothing was written (AC-30):\n${formatParityDifferences(differences)}\n`,
+      );
+      return 1;
+    }
+  }
   const sql = postgres(url, { max: 1, onnotice: () => undefined });
   try {
-    const report = await runImport(sql, plan, { dryRun: args.dryRun });
+    const report = await runImport(
+      sql,
+      {
+        entries: [...plan.entries, ...(files?.entries ?? [])],
+        unreviewed: [...plan.unreviewed, ...(files?.unreviewed ?? [])],
+      },
+      { dryRun: args.dryRun },
+    );
     if (!args.dryRun) {
       writeFileSync(resolve(args.out), formatAttestationsFile(report.ledger));
+      if (files !== undefined) {
+        for (const [path, text] of files.rewrites) {
+          writeFileSync(join(REPO_ROOT, path), text);
+        }
+        writeFileSync(
+          FILE_REVIEW_INDEX,
+          formatFileReviewIndexFile(fileReviewIndexFileOf(report.ledger.rows)),
+        );
+      }
     }
     process.stdout.write(formatImportReport(report));
     return 0;

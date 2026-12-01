@@ -158,13 +158,21 @@ export const FloristLabelsSchema = z
 export type FloristLabels = z.infer<typeof FloristLabelsSchema>;
 export type InfoSection = z.infer<typeof InfoSectionSchema>;
 
+/**
+ * Who wrote the file and when it last changed. Its review is not here: since spec 012b slice B
+ * (§2.9, AC-31; TASK-302) the review ledger answers for the file's exact text, the loader adds that
+ * answer as `reviewed`, and the strict schemas refuse `reviewed`, `reviewedBy` and `reviewedAt` by
+ * name.
+ */
 const ReviewFieldsSchema = z.object({
   source: z.enum(["human", "machine"]),
-  reviewed: z.boolean(),
-  reviewedBy: z.string().min(1).optional(),
-  reviewedAt: z.iso.date().optional(),
   updatedAt: z.iso.date(),
 });
+
+/** The review ledger's answer for the file's text, added by the loader (`./parse.ts`). */
+export interface LedgerReview {
+  readonly reviewed: boolean;
+}
 
 /** The trust family's frontmatter (spec 041 §2). */
 export const InfoPageContentSchema = ReviewFieldsSchema.extend({
@@ -183,17 +191,6 @@ export const InfoPageContentSchema = ReviewFieldsSchema.extend({
 })
   .strict()
   .superRefine((page, ctx) => {
-    if (
-      page.reviewed &&
-      (page.reviewedBy === undefined || page.reviewedAt === undefined)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["reviewedBy"],
-        message:
-          "`reviewed: true` needs `reviewedBy` and `reviewedAt` (spec 041 §2)",
-      });
-    }
     const ids = new Set<string>();
     page.sections.forEach((section, index) => {
       if (ids.has(section.id)) {
@@ -206,7 +203,8 @@ export const InfoPageContentSchema = ReviewFieldsSchema.extend({
       ids.add(section.id);
     });
   });
-export type InfoPageContent = z.infer<typeof InfoPageContentSchema>;
+export type InfoPageContent = z.infer<typeof InfoPageContentSchema> &
+  LedgerReview;
 
 /**
  * The cookie register's column headings and status words (spec 041 §2 "Cookies", AC-13). They
@@ -324,7 +322,7 @@ export const LegalDocumentSchema = ReviewFieldsSchema.extend({
       });
     }
   });
-export type LegalDocument = z.infer<typeof LegalDocumentSchema>;
+export type LegalDocument = z.infer<typeof LegalDocumentSchema> & LedgerReview;
 
 /**
  * An `en-gb` file that differs in nothing from `en` (spec 041 §2): it names its parent and carries

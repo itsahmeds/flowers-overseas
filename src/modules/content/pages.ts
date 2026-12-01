@@ -31,6 +31,7 @@ import {
 
 import { destinationsHubHref, hubView } from "../geo/index.ts";
 import {
+  getFileReviewIndex,
   launchLocaleCodes,
   localePath,
   routableLocale,
@@ -71,7 +72,10 @@ export interface InfoPageOptions {
 
 const parsedCache = new WeakMap<
   InfoContentProvider,
-  ReadonlyMap<string, ParsedInfoFile>
+  {
+    readonly index: ReturnType<typeof getFileReviewIndex>;
+    readonly files: ReadonlyMap<string, ParsedInfoFile>;
+  }
 >();
 
 function fileKey(pageId: string, locale: string): string {
@@ -85,11 +89,16 @@ function fileKey(pageId: string, locale: string): string {
 export function parsedInfoFiles(
   provider: InfoContentProvider = staticInfoContentProvider,
 ): ReadonlyMap<string, ParsedInfoFile> {
+  // A file's review is the review ledger's answer for its exact text (spec 012b §2.9), so the
+  // parse is cached per provider and per ledger index in force.
+  const index = getFileReviewIndex();
   const cached = parsedCache.get(provider);
-  if (cached !== undefined) return cached;
+  if (cached?.index === index) return cached.files;
   const map = new Map<string, ParsedInfoFile>();
   for (const file of provider.files()) {
-    const result = parseInfoFile(file.path, file.source);
+    const result = parseInfoFile(file.path, file.source, (path, locale, text) =>
+      index.reviewed("info_page_file", path, locale, text),
+    );
     if (!result.ok) {
       const lines = result.issues.map(
         (issue) => `${issue.file} [${issue.field}] ${issue.message}`,
@@ -98,7 +107,7 @@ export function parsedInfoFiles(
     }
     map.set(fileKey(result.file.pageId, result.file.locale), result.file);
   }
-  parsedCache.set(provider, map);
+  parsedCache.set(provider, { index, files: map });
   return map;
 }
 

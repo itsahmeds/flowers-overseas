@@ -15,11 +15,18 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
+import { fileTextHash } from "../../src/modules/i18n/attestation.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 const sandboxes: string[] = [];
@@ -35,10 +42,13 @@ interface CliResult {
 }
 
 function run(cwd: string, ...args: readonly string[]): CliResult {
+  const ledger = existsSync(join(cwd, "attestations.json"))
+    ? ["--attestations", "attestations.json"]
+    : [];
   try {
     const stdout = execFileSync(
       process.execPath,
-      [join(repoRoot, "scripts/i18n-check.ts"), ...args],
+      [join(repoRoot, "scripts/i18n-check.ts"), ...ledger, ...args],
       { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
     return { status: 0, stdout, stderr: "" };
@@ -72,29 +82,44 @@ function sandbox(files: Files): string {
 const sha = (value: string): string =>
   createHash("sha256").update(value).digest("hex");
 
-/** `en.json` + `en.meta.json` for a flat `{ namespace: { name: value } }` tree. */
+/**
+ * `en.json` + `en.meta.json` for a flat `{ namespace: { name: value } }` tree, and the review
+ * ledger (`attestations.json`) approving each key `reviewed` names: a string's review is the
+ * ledger's answer for its value (spec 012b §2.9), which `run()` hands the CLI.
+ */
 function catalogue(
   tree: Readonly<Record<string, Readonly<Record<string, string>>>>,
   reviewed: (key: string) => boolean,
 ): Files {
   const meta: Record<string, unknown> = {};
+  const rows: unknown[] = [];
   for (const [namespace, entries] of Object.entries(tree)) {
     for (const [name, value] of Object.entries(entries)) {
       const key = `${namespace}.${name}`;
-      meta[key] = {
-        source: "human",
-        reviewed: reviewed(key),
-        ...(reviewed(key)
-          ? { reviewedBy: "founder", reviewedAt: "2026-10-05T00:00:00Z" }
-          : {}),
-        sourceHash: sha(value),
-        retained: true,
-      };
+      meta[key] = { source: "human", sourceHash: sha(value), retained: true };
+      if (!reviewed(key)) continue;
+      rows.push({
+        subjectKind: "message",
+        subjectRef: key,
+        localeCode: "en",
+        valueHash: fileTextHash("message", value),
+        sourceHash: null,
+        decision: "approved",
+        attesterName: "founder",
+        attestedAt: "2026-10-05T00:00:00Z",
+        channel: "import",
+      });
     }
   }
   return {
     "messages/en.json": JSON.stringify(tree),
     "messages/en.meta.json": JSON.stringify(meta),
+    "attestations.json": JSON.stringify({
+      version: 1,
+      source: "import",
+      entity: "review_attestation",
+      rows,
+    }),
   };
 }
 
@@ -408,14 +433,15 @@ describe("the summary prints the counted columns and the unapproved list (AC-43)
 
   it("lists a buyer-facing key that has no review record at all", () => {
     const files = fixtureTree({ unreviewedCounted: 4, checkoutReviewed: true });
-    const meta = JSON.parse(files["messages/en.meta.json"] as string) as Record<
-      string,
-      unknown
-    >;
-    delete meta["checkout.s7"];
+    const ledger = JSON.parse(files["attestations.json"] as string) as {
+      rows: { subjectRef: string }[];
+    };
     const result = summary({
       ...files,
-      "messages/en.meta.json": JSON.stringify(meta),
+      "attestations.json": JSON.stringify({
+        ...ledger,
+        rows: ledger.rows.filter((row) => row.subjectRef !== "checkout.s7"),
+      }),
     });
     expect(result.stdout).toContain("- `checkout.s7`");
   });

@@ -18,7 +18,6 @@ links:
   - to: help
     label: "Help and contact"
 source: human
-reviewed: false
 updatedAt: "2026-11-11"
 ---
 

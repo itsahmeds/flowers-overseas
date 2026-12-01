@@ -30,7 +30,6 @@ labels:
     creditShare: "Największa część zamówienia, którą mogą pokryć środki:"
     unavailable: "Aktualne kwoty widać na koncie i przy kasie."
 source: machine
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 

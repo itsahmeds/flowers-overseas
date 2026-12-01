@@ -42,6 +42,7 @@ import {
   PHONE_NON_LOCAL_KEY,
   RecipientStepSchema,
 } from "../../src/modules/checkout/index.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 const readJson = (path: string): Record<string, unknown> =>
@@ -67,7 +68,7 @@ function flatten(
 }
 
 const en = flatten(readJson("messages/en.json"));
-const enMeta = readJson("messages/en.meta.json") as Record<
+const enMeta = ledgerMeta("en") as Record<
   string,
   { reviewed: boolean; reviewedBy?: string; source: string }
 >;

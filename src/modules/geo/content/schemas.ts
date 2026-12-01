@@ -118,18 +118,26 @@ export const CountryLocaleContentBaseSchema = z
      * cannot parse one at all.
      */
     source: z.enum(["human", "machine"]),
-    reviewed: z.boolean(),
-    reviewedBy: z.string().trim().min(1).optional(),
-    reviewedAt: z.iso.date().optional(),
     version: z.number().int().min(1),
     updatedAt: z.iso.date(),
     body: z.string().trim().min(1),
   })
   .strict();
 
+/**
+ * Whether a human approved this exact file: the review ledger's answer for the file's text (spec
+ * 012b §2.9, AC-32; TASK-302), added by the loader. The frontmatter carries no review field: the
+ * strict schemas refuse `reviewed`, `reviewedBy` and `reviewedAt` by name (AC-31). It is one of the
+ * four inputs to indexability (spec 007 §6).
+ */
+export interface LedgerReview {
+  readonly reviewed: boolean;
+}
+
 export type CountryLocaleContentBase = z.infer<
   typeof CountryLocaleContentBaseSchema
->;
+> &
+  LedgerReview;
 
 /**
  * The refinements a *build* enforces (AC-1). Each one is a claim that cannot be made without its
@@ -139,8 +147,6 @@ export type CountryLocaleContentBase = z.infer<
  *  - the FAQ is inside the 8–12 band a `FAQPage` is allowed to describe;
  *  - `relatedIso2` is two or three distinct other countries — never the file's own (spec 007 §14
  *    A3; the band, not "exactly three", is what makes AC-18's reciprocity satisfiable);
- *  - `reviewed: true` requires a reviewer and a date, so "a native speaker read this" cannot be
- *    asserted by a boolean alone (it is the input to indexability, spec 007 §6);
  *  - `extends` only ever means "this `en-gb` file inherits `en`".
  */
 export const CountryLocaleContentSchema = CountryLocaleContentBaseSchema.extend(
@@ -196,29 +202,6 @@ export const CountryLocaleContentSchema = CountryLocaleContentBaseSchema.extend(
       message: `relatedIso2 names the file's own country \`${content.iso2}\``,
     });
   }
-  if (content.reviewed && content.reviewedBy === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["reviewedBy"],
-      message:
-        "reviewed: true requires reviewedBy — a review claim needs its reviewer (spec 007 §5.2)",
-    });
-  }
-  if (content.reviewed && content.reviewedAt === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["reviewedAt"],
-      message:
-        "reviewed: true requires reviewedAt — a review claim needs its date (spec 007 §5.2)",
-    });
-  }
-  if (!content.reviewed && content.reviewedBy !== undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["reviewedBy"],
-      message: "reviewedBy is set while reviewed is false",
-    });
-  }
   if (content.extends !== undefined && content.locale === content.extends) {
     ctx.addIssue({
       code: "custom",
@@ -229,4 +212,5 @@ export const CountryLocaleContentSchema = CountryLocaleContentBaseSchema.extend(
 });
 
 /** A parsed corridor content file: the frontmatter, the path facts and the markdown body. */
-export type CountryLocaleContent = z.infer<typeof CountryLocaleContentSchema>;
+export type CountryLocaleContent = z.infer<typeof CountryLocaleContentSchema> &
+  LedgerReview;

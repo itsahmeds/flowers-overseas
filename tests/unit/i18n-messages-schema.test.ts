@@ -30,6 +30,7 @@ import {
   MessagesSchema,
   REPO_ONLY_META_FIELDS,
 } from "../../src/modules/i18n/schemas.ts";
+import { messageApproval } from "./support/approval.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 const messagesDir = join(repoRoot, "messages");
@@ -65,17 +66,14 @@ const enFlat = flatten(readJson("en.json"));
 /** A valid machine record, for tests that break exactly one field. */
 const machineMeta = {
   source: "machine",
-  reviewed: false,
   sourceHash: sha256("x"),
 } as const;
 
 describe("MESSAGE_META_COLUMNS (AC-4, T-04)", () => {
   it("maps every `MessageMetaSchema` field onto spec 002 §5.1's review columns", () => {
+    // The review columns left the manifest with spec 012b slice B: the ledger holds review.
     expect(MESSAGE_META_COLUMNS).toEqual({
       source: "source",
-      reviewed: "reviewed",
-      reviewedBy: "reviewed_by",
-      reviewedAt: "reviewed_at",
       sourceHash: "source_hash",
     });
   });
@@ -147,17 +145,10 @@ describe("MessageMetaSchema", () => {
     expect(MessageMetaSchema.parse(machineMeta)).toEqual(machineMeta);
   });
 
-  it("accepts a reviewed human record and the `retained` escape", () => {
-    const reviewed = {
-      source: "human",
-      reviewed: true,
-      reviewedBy: "founder",
-      reviewedAt: "2026-09-08T00:00:00Z",
-      sourceHash: sha256("x"),
-      retained: true,
-    };
+  it("accepts a human record and the `retained` escape", () => {
+    const human = { source: "human", sourceHash: sha256("x"), retained: true };
 
-    expect(MessageMetaSchema.parse(reviewed)).toEqual(reviewed);
+    expect(MessageMetaSchema.parse(human)).toEqual(human);
   });
 
   it("rejects `reviewed: true` without a reviewer and a date", () => {
@@ -625,21 +616,24 @@ describe("the shipped catalogues and manifests", () => {
     // required change 2). The queue is pinned key-exact so growing it is a deliberate act.
     expect(
       Object.entries(en)
-        .filter(([, meta]) => !meta.reviewed)
+        .filter(([key]) => !messageApproval("en", key).reviewed)
         .map(([key]) => key)
         .sort(),
     ).toStrictEqual(AWAITING_FOUNDER_REVIEW);
-    for (const [key, meta] of Object.entries(en)) {
+    for (const key of Object.keys(en)) {
       // Unreviewed and *unattributed*: an implementer never signs the founder's name.
-      expect(meta.reviewedBy === undefined, key).toBe(!meta.reviewed);
+      const approval = messageApproval("en", key);
+      expect(approval.reviewedBy === undefined, key).toBe(!approval.reviewed);
     }
 
     for (const locale of ["de", "pl"] as const) {
       const manifest = MessageMetaManifestSchema.parse(
         readJson(`${locale}.meta.json`),
       );
-      for (const [key, meta] of Object.entries(manifest)) {
-        expect(meta.reviewed, `${locale}/${key}`).toBe(false);
+      for (const key of Object.keys(manifest)) {
+        expect(messageApproval(locale, key).reviewed, `${locale}/${key}`).toBe(
+          false,
+        );
       }
       // The plural forms are the one piece of real `de`/`pl` copy this task authors, so they are
       // `human` and still unreviewed: a native reviewer has not seen them (`plan/13` B12).

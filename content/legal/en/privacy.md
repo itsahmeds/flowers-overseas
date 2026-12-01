@@ -29,7 +29,6 @@ links:
   - to: imprint
     label: "Imprint"
 source: human
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 
