@@ -6,7 +6,9 @@
  * unquoted machine decimals from `signedDecimalString` with a currency column beside them; rates
  * are six-decimal strings with their date and source; text cells are neutralised against
  * formula injection (`src/lib/csv.ts`). No buyer, recipient, legal name, email, phone or public
- * token is read, so none can be written. Built in memory; nothing goes to disk or to R2.
+ * token is read, so none can be written. The order file carries spec 050's two referral
+ * reductions (friend offer, store credit) in the buyer currency before gross (AC-39). Built in
+ * memory; nothing goes to disk or to R2.
  *
  * The download writes one audit row (`audit_record_view('finance_export', kind)`, action
  * `finance_export.viewed`, the range in the reason), in the same admin transaction as the read.
@@ -112,6 +114,8 @@ function orderRecord(order: OrderMargin, config: FinanceConfig): CsvCell[] {
     csvText(order.final ? "final" : "provisional"),
     order.reasons.length === 0 ? csvEmpty : csvText(order.reasons.join(";")),
     csvText(order.buyerCurrency),
+    csvAmount(order.friendOfferMinor, expB),
+    csvAmount(order.storeCreditMinor, expB),
     csvAmount(order.grossMinor, expB),
     ...rateCells(order.saleRate),
     csvText(config.reportingCurrency),

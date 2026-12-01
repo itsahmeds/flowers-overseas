@@ -4,8 +4,10 @@
  * Each read runs in the caller's admin transaction (`readFinance`, action `finance.view`) and
  * issues a fixed number of statements whatever the number of orders: the facts, the purchases'
  * orders (for the split by weight), the refunds with their credit-note VAT, the balance rows,
- * the ECB rows, and for the overview the florists' owed and paid position. Six statements at
- * most (AC-22: at most eight); everything else is `orderMargin` and `rollUp` in memory.
+ * the ECB rows, and for the overview the florists' owed and paid position and spec 050's referral
+ * lines. Seven statements at most (AC-22: at most eight); everything else is `orderMargin` and
+ * `rollUp` in memory. The facts carry each order's referral reductions and whether its purchase
+ * was referred (spec 050 AC-39), read in statement 1.
  *
  * No personal data is selected: no buyer, recipient, legal name, email, phone or public token.
  * `demo` orders never appear (the view keeps `live` and `test` only, and every read names one).
@@ -15,7 +17,12 @@ import { z } from "zod";
 
 import { FINANCE_CONFIG, type FinanceConfig } from "@/config/finance";
 import type { AdminContextInput } from "@/lib/db";
+import { wallClockToInstant } from "@/modules/i18n";
 import type { OrderExecutor } from "@/modules/orders";
+import {
+  referralFinance,
+  type ReferralFinanceFigures,
+} from "@/modules/referrals";
 
 import {
   addDays,
@@ -79,6 +86,9 @@ const FactRow = z.object({
     }),
   ),
   open_adjustments: z.coerce.number().int(),
+  friend_offer_minor: Minor,
+  store_credit_minor: Minor,
+  referred: z.boolean(),
 });
 
 const SiblingRow = z.object({
@@ -130,7 +140,14 @@ async function readFactRows(
            f.vat_breakdown, f.vat_total_minor::text AS vat_total_minor, f.partner_id,
            fp.code AS partner_code, fp.city_label AS partner_city,
            f.fixed_minor::text AS fixed_minor, f.fixed_currency_code, f.payout_lines,
-           f.open_adjustments
+           f.open_adjustments,
+           (SELECT coalesce(sum(r.amount_minor), 0) FROM order_reduction r
+             WHERE r.order_id = f.order_id AND r.kind = 'referral_friend')::text
+             AS friend_offer_minor,
+           (SELECT coalesce(sum(r.amount_minor), 0) FROM order_reduction r
+             WHERE r.order_id = f.order_id AND r.kind = 'store_credit')::text
+             AS store_credit_minor,
+           EXISTS (SELECT 1 FROM referral rf WHERE rf.purchase_id = f.purchase_id) AS referred
     FROM finance_order_facts f
     LEFT JOIN fulfillment_partner fp ON fp.id = f.partner_id
     WHERE ${where}
@@ -208,6 +225,9 @@ async function assembleFacts(
       paidOn: line.paidAt === null ? null : utcDay(line.paidAt),
     })),
     openAdjustments: row.open_adjustments,
+    friendOfferMinor: row.friend_offer_minor,
+    storeCreditMinor: row.store_credit_minor,
+    referred: row.referred,
     refunds: refunds
       .filter((refund) => refund.order_id === row.order_id)
       .map((refund) => ({
@@ -385,6 +405,8 @@ export interface PortfolioOverview {
   readonly byCountry: readonly FinanceGroup[];
   readonly byPartner: readonly FinanceGroup[];
   readonly positions: readonly PartnerPosition[];
+  /** Spec 050 (AC-39): referral cost and store credit outstanding per currency, never mixed. */
+  readonly referrals: readonly ReferralFinanceFigures[];
 }
 
 /** §5.2 `financeOrders(range)`: every order of the range through `orderMargin`. */
@@ -413,6 +435,24 @@ export async function financeOrders(
   };
 }
 
+/**
+ * The finance range's whole days in the viewer's zone as `/admin/referrals`' instants: from the
+ * first day's midnight to the midnight after the last day. The referral lines are the
+ * programme's, so the country and florist filters do not narrow them.
+ */
+function referralsRangeOf(range: FinanceRange, zone: string) {
+  const at = (day: string): Date => {
+    const instant = wallClockToInstant(`${day}T00:00`, zone);
+    if (instant === null) throw new RangeError(`not a calendar day: ${day}`);
+    return instant;
+  };
+  return {
+    from: at(range.from),
+    to: at(addDays(range.to, 1)),
+    mode: range.mode,
+  };
+}
+
 /** §5.2 `portfolioOverview(range)`: totals, by country, by florist, and the owed position. */
 export async function portfolioOverview(
   executor: OrderExecutor,
@@ -429,6 +469,11 @@ export async function portfolioOverview(
     config,
   );
   const positions = await partnerPositions(executor, range.partner);
+  const referrals = await referralFinance(
+    executor,
+    referralsRangeOf(range, zone),
+    now,
+  );
   const [totals] = rollUp(orders, "all");
   if (totals === undefined)
     throw new Error("rollUp(all) always returns one group");
@@ -440,6 +485,7 @@ export async function portfolioOverview(
     byCountry: rollUp(orders, "country"),
     byPartner: rollUp(orders, "partner"),
     positions,
+    referrals,
   };
 }
 

@@ -1,5 +1,5 @@
 /**
- * @purpose The order's read-only Money panel: the 11-line waterfall from gross to margin, rates and dates (030b AC-31)
+ * @purpose The order's read-only Money panel: the 11-line waterfall from gross to margin, rates and dates (030b AC-31); a referred or credit-paid order leads with list price and its reductions (050 AC-39)
  * @spec 030b
  *
  * Rendered by `/admin/orders/[id]` for `finance.view` only (admin); for every other role the page
@@ -7,7 +7,9 @@
  * `orderMargin`'s output exactly, each converted figure with its rate, source and date (AC-21);
  * a provisional order lists each reason as text; the "Accountant to confirm" line names the open
  * tax questions (AC-18). No control writes (AC-31). Artboard `admin-order-detail-desktop.dc.html`,
- * "Money panel".
+ * "Money panel". Spec 050 (AC-39): an order with a referral reduction shows "List price" and its
+ * reductions (the friend's offer, store credit) in the buyer currency above gross; from gross
+ * down nothing changes. An order without one shows the 11 lines only.
  */
 import type { ReactElement, ReactNode } from "react";
 
@@ -178,6 +180,15 @@ export function MoneyPanel({
       );
     }
   }
+  const reduced = margin.listPriceMinor !== margin.grossMinor;
+  const reduction = (key: "friendOffer" | "storeCredit", minor: bigint) =>
+    minor === 0n ? null : (
+      <Line
+        sign="−"
+        label={adminT(`admin.finance.money.${key}`)}
+        value={native(minor, margin.buyerCurrency)}
+      />
+    );
   const feeNote = margin.settledFromProvider
     ? adminT("admin.finance.money.feeStripe", { currency: REPORTING })
     : margin.provider === "mollie"
@@ -194,7 +205,18 @@ export function MoneyPanel({
         <ReasonList reasons={margin.reasons} />
         <TaxBanner withNote={false} />
         <div>
+          {reduced ? (
+            <>
+              <Line
+                label={adminT("admin.finance.money.listPrice")}
+                value={native(margin.listPriceMinor, margin.buyerCurrency)}
+              />
+              {reduction("friendOffer", margin.friendOfferMinor)}
+              {reduction("storeCredit", margin.storeCreditMinor)}
+            </>
+          ) : null}
           <Line
+            {...(reduced ? { sign: "=", strong: true } : {})}
             label={adminT("admin.finance.money.grossEcb")}
             value={
               <>
