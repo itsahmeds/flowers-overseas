@@ -25,6 +25,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "next-intl";
 
 import { relayMatches } from "../../src/config/honesty.ts";
+import { requestCspNonce } from "../../src/lib/csp.ts";
 import {
   registerPaymentStep,
   type StepScreen,
@@ -41,11 +42,15 @@ import { ExpressCheckoutPanel } from "../../src/modules/ui/checkout/payment/Expr
 import {
   createExpressController,
   exactLineItems,
+  expressSlots,
   type ExpressAnswer,
   type ExpressConfirmEvent,
   type ExpressPreparation,
   type ExpressState,
   type ExpressStripeLike,
+  WALLET_SLOTS_ATTRIBUTE,
+  walletSlotsHint,
+  walletSlotsScript,
 } from "../../src/modules/ui/checkout/payment/express-controller.ts";
 
 vi.mock("next-intl/server", () => ({
@@ -62,6 +67,17 @@ vi.mock("next-intl/server", () => ({
         messages: loadMessages(locale, MESSAGE_NAMESPACES),
         ...(namespace === undefined ? {} : { namespace }),
       } as Parameters<typeof createTranslator>[0]),
+    ),
+}));
+
+// The request's nonced policy, as the proxy sets it on step 3 (`src/lib/checkout-csp.ts`).
+const NONCE = "bm9uY2Utb2YtdGhpcy1yZXF1ZXN0";
+vi.mock("next/headers", () => ({
+  headers: () =>
+    Promise.resolve(
+      new Headers({
+        "content-security-policy-report-only": `script-src 'self' 'nonce-${NONCE}' 'strict-dynamic'`,
+      }),
     ),
 }));
 
@@ -699,7 +715,7 @@ describe("the panel's server HTML (AC-54, AC-62, spec 010 AC-106)", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // Nothing between the block and the buttons.
     expect(html).toContain(
-      '<section data-block="">block</section><div class="grid min-h-[182px] md:min-h-[54px]" data-fo-express-slot="">',
+      '<section data-block="">block</section><div class="grid min-h-[118px] md:min-h-[54px]" data-fo-express-slot="">',
     );
   });
 
@@ -708,7 +724,9 @@ describe("the panel's server HTML (AC-54, AC-62, spec 010 AC-106)", () => {
     expect(html).toMatch(
       /class="contents noscript:hidden" data-fo-express-area=""/u,
     );
-    expect(html.match(/h-\[54px\] rounded-full/gu)).toHaveLength(3);
+    // Three flags on, two buttons at most: Apple Pay and Google Pay never render together.
+    expect(html.match(/h-\[54px\] rounded-full/gu)).toHaveLength(2);
+    expect(html).toContain("data-fo-express-skeleton");
   });
 
   it("an empty live region for a refusal, and no secret", () => {
@@ -846,6 +864,137 @@ describe("ExpressArea (AC-54 server half, AC-60)", () => {
       await area({ total: { amountMinor: 8579, currency: "GBP" } as never }),
     ).toBe("");
     expect(await area({ total: null })).toBe("");
+  });
+});
+
+describe("the space reserved is the buttons' space (X.9, AC-62, G5)", () => {
+  it("expressSlots: Link plus one for Apple Pay or Google Pay, never both", () => {
+    expect(expressSlots(ALL_ON)).toBe(2);
+    expect(expressSlots({ applePay: true, googlePay: false, link: true })).toBe(
+      2,
+    );
+    expect(expressSlots({ applePay: true, googlePay: true, link: false })).toBe(
+      1,
+    );
+    expect(
+      expressSlots({ applePay: false, googlePay: false, link: true }),
+    ).toBe(1);
+  });
+
+  /** Runs the pre-paint script against a browser's globals; answers what it wrote, or null. */
+  function slotsIn(
+    browser: Record<string, unknown>,
+    methods: ExpressPreparation["methods"] = ALL_ON,
+  ): string | null {
+    const written = new Map<string, string>();
+    const script = {
+      setAttribute: (name: string, value: string) => written.set(name, value),
+    };
+    new Function("window", "document", walletSlotsScript(methods))(browser, {
+      currentScript: script,
+    });
+    return written.get(WALLET_SLOTS_ATTRIBUTE) ?? null;
+  }
+  const paymentRequest = function PaymentRequest() {};
+  const applePay = (ready: boolean | "throws") => ({
+    ApplePaySession: Object.assign(function ApplePaySession() {}, {
+      canMakePayments: () => {
+        if (ready === "throws") throw new Error("insecure");
+        return ready;
+      },
+    }),
+  });
+
+  it("Firefox on a desktop (no Apple Pay, no Payment Request): none, before the first paint", () => {
+    expect(slotsIn({})).toBe("0");
+  });
+
+  it("Chrome: Link and Google Pay; with Google Pay off, Link alone", () => {
+    expect(slotsIn({ PaymentRequest: paymentRequest })).toBe("2");
+    expect(
+      slotsIn(
+        { PaymentRequest: paymentRequest },
+        { applePay: true, googlePay: false, link: true },
+      ),
+    ).toBe("1");
+    expect(
+      slotsIn(
+        { PaymentRequest: paymentRequest },
+        { applePay: false, googlePay: true, link: false },
+      ),
+    ).toBe("1");
+  });
+
+  it("Safari: Apple Pay only where it can pay, and never Google Pay", () => {
+    expect(slotsIn({ PaymentRequest: paymentRequest, ...applePay(true) })).toBe(
+      "2",
+    );
+    expect(
+      slotsIn({ PaymentRequest: paymentRequest, ...applePay(false) }),
+    ).toBe("1");
+    expect(
+      slotsIn({ PaymentRequest: paymentRequest, ...applePay("throws") }),
+    ).toBe("1");
+    expect(
+      slotsIn(
+        { PaymentRequest: paymentRequest, ...applePay(true) },
+        { applePay: false, googlePay: true, link: false },
+      ),
+    ).toBe("0");
+  });
+
+  it("the script carries the flags as booleans and nothing else", () => {
+    expect(
+      walletSlotsScript({ applePay: false, googlePay: true, link: true }),
+    ).toMatch(/,\{"applePay":false,"googlePay":true,"link":true\}\)$/u);
+  });
+
+  it("walletSlotsHint reads 0, 1 or 2 from the script, and nothing else", () => {
+    const script = (value: string | null) =>
+      ({ getAttribute: () => value }) as unknown as Element;
+    expect(walletSlotsHint(script("0"))).toBe(0);
+    expect(walletSlotsHint(script("2"))).toBe(2);
+    expect(walletSlotsHint(script(null))).toBeNull();
+    expect(walletSlotsHint(script("3"))).toBeNull();
+    expect(walletSlotsHint(script("0 "))).toBeNull();
+    expect(walletSlotsHint(null)).toBeNull();
+  });
+
+  it("requestCspNonce: the request policy's nonce, enforced first, else none", () => {
+    const nonce = "bm9uY2Utb2YtdGhpcy1yZXF1ZXN0";
+    expect(
+      requestCspNonce(
+        new Headers({
+          "content-security-policy": `script-src 'self' 'nonce-${nonce}'`,
+        }),
+      ),
+    ).toBe(nonce);
+    expect(
+      requestCspNonce(
+        new Headers({
+          "content-security-policy-report-only": `script-src 'nonce-${nonce}'`,
+        }),
+      ),
+    ).toBe(nonce);
+    expect(
+      requestCspNonce(
+        new Headers({ "content-security-policy": "script-src 'self'" }),
+      ),
+    ).toBeNull();
+    expect(
+      requestCspNonce(
+        new Headers({ "content-security-policy": "script-src 'nonce-a\"b'" }),
+      ),
+    ).toBeNull();
+  });
+
+  it("ExpressArea: the nonced pre-paint script directly before the panel's area", async () => {
+    const html = await area();
+    const script = `<script data-fo-wallet-probe="" nonce="${NONCE}">`;
+    expect(html.startsWith(script)).toBe(true);
+    expect(html).toContain(
+      `${walletSlotsScript(ALL_ON)}</script><div class="contents noscript:hidden" data-fo-express-area="">`,
+    );
   });
 });
 

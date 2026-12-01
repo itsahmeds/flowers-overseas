@@ -301,6 +301,21 @@ export function isCspNonce(value: string): boolean {
 }
 
 /**
+ * This request's nonce, as the proxy put it into the request's policy header for Next to stamp
+ * its own scripts (`src/lib/checkout-csp.ts`), so a server component can stamp an inline script
+ * of its own the same way; `null` when the request carries no nonced policy.
+ */
+export function requestCspNonce(headers: {
+  get(name: string): string | null;
+}): string | null {
+  for (const name of [CSP_HEADER, CSP_REPORT_ONLY_HEADER]) {
+    const nonce = /'nonce-([^']+)'/u.exec(headers.get(name) ?? "")?.[1];
+    if (nonce !== undefined && isCspNonce(nonce)) return nonce;
+  }
+  return null;
+}
+
+/**
  * A fresh per-request nonce: 128 bits from the platform CSPRNG (Web Crypto, so the proxy and a
  * route can both call it), base64. One per response, never stored, never reused: the response it
  * goes into is `no-store` (spec 013 §5.4, ADR-0016).

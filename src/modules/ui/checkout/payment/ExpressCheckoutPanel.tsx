@@ -11,8 +11,12 @@
  * document order: the refusal region, then the panel (heading, the server-rendered compact
  * pre-contract block as `children`, directly followed by the element's slot, then the privacy
  * line), then the text divider. While the element loads its space is reserved, so the form below
- * does not move when the buttons appear (X.9, G5); when no wallet is ready the panel and the
- * divider are removed (G5, the founder's delegated answer of 2026-12-01). With JavaScript off
+ * does not move when the buttons appear (X.9, G5): the space is the buttons' own
+ * (`expressSlots`), and an inline script before the panel lowers it, or removes the panel, before
+ * the first paint where the browser can show fewer or none (`walletSlotsScript`). When Stripe
+ * still answers no ready wallet after load, the panel and the divider are removed (G5, the
+ * founder's delegated answer of 2026-12-01; the move is measured in
+ * `tests/e2e/express-layout-shift.spec.ts`). With JavaScript off
  * (`@media (scripting: none)`) neither shows: the typed form is the way.
  *
  * The logic is `createExpressController` (`./express-controller.ts`); this file holds the state.
@@ -40,22 +44,26 @@ import {
   type ExpressPreparation,
   type ExpressStripeLike,
   type ExpressStripeLoader,
+  expressSlots,
   NEW_SLOT,
   OLD_SLOT,
+  walletSlotsHint,
 } from "./express-controller.ts";
 import { NOTICE_BLOCKING } from "../styles.ts";
 import { SubmitButton } from "../SubmitButton.tsx";
 
-/** The reserved slot's height by the number of wallet flags on: stacked on a phone, one row from `md`. */
+/**
+ * The reserved slot's height by the buttons the element can render (`expressSlots`): stacked on a
+ * phone, one row from `md`. The pre-paint script can lower it to one or remove the panel
+ * (`globals.css`, "Express panel"), so the space reserved is the space the buttons take.
+ */
 const RESERVED = {
   1: "min-h-[54px]",
   2: "min-h-[118px] md:min-h-[54px]",
-  3: "min-h-[182px] md:min-h-[54px]",
 } as const;
 const SKELETON_COLUMNS = {
   1: "md:grid-cols-1",
   2: "md:grid-cols-2",
-  3: "md:grid-cols-3",
 } as const;
 
 export interface ExpressPriceCopy {
@@ -169,6 +177,7 @@ export function ExpressCheckoutPanel({
 }: ExpressCheckoutPanelProps): ReactElement {
   const [phase, setPhase] = useState<"loading" | "ready" | "none">("loading");
   const [notice, setNotice] = useState<ExpressNotice | null>(null);
+  const area = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const alert = useRef<HTMLDivElement>(null);
   const controller = useMemo(
@@ -197,6 +206,12 @@ export function ExpressCheckoutPanel({
   useEffect(() => {
     const target = slot.current;
     if (target === null) return;
+    // The pre-paint script found no wallet this browser could show: the stylesheet already keeps
+    // the panel out of the layout, and Stripe.js is not loaded for nothing.
+    if (walletSlotsHint(area.current?.previousElementSibling ?? null) === 0) {
+      setPhase("none");
+      return;
+    }
     void controller.mount(target);
   }, [controller]);
   useEffect(() => {
@@ -205,19 +220,15 @@ export function ExpressCheckoutPanel({
 
   // A price change takes the panel aside until the buyer confirms the new total (the board).
   const absent = phase === "none" || notice?.kind === "price";
-  const count = Math.max(
-    1,
-    Math.min(
-      3,
-      [view.methods.applePay, view.methods.googlePay, view.methods.link].filter(
-        Boolean,
-      ).length,
-    ),
-  ) as 1 | 2 | 3;
+  const count = expressSlots(view.methods);
 
   return (
     // `contents`: the panel's parts sit in the letter's own grid, as the board draws them.
-    <div className="contents noscript:hidden" data-fo-express-area="">
+    <div
+      className="contents noscript:hidden"
+      data-fo-express-area=""
+      ref={area}
+    >
       <div
         aria-live="polite"
         className="empty:hidden"
@@ -265,6 +276,7 @@ export function ExpressCheckoutPanel({
           <div
             aria-hidden="true"
             className={`col-start-1 row-start-1 grid gap-[10px] ${SKELETON_COLUMNS[count]}`}
+            data-fo-express-skeleton=""
             hidden={phase !== "loading"}
           >
             {Array.from({ length: count }, (_, index) => (

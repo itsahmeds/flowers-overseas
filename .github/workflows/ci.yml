@@ -1871,6 +1871,7 @@ jobs:
     env:
       PLAYWRIGHT_BASE_URL: ${{ needs.preview.outputs.preview_url }}
       CHECKOUT_E2E_BASE_URL: http://localhost:3100
+      EXPRESS_E2E_BASE_URL: http://localhost:3200
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -1904,6 +1905,25 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
           DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
         run: |
+          QUOTE_SIGNING_SECRET="$(openssl rand -hex 32)"
+          export QUOTE_SIGNING_SECRET
+          bash ./.github/actions/preview-origin/serve.sh
+      # Step 3's express panel in `test` mode (spec 013 X.2, AC-62's layout-shift half; TASK-422):
+      # the same build a third time, on port 3200, with placeholder Stripe test keys (no request
+      # reaches Stripe: `tests/e2e/express-layout-shift.spec.ts` serves a double of Stripe.js) and
+      # the express flags on in the same throwaway database. Port 3100 has no Stripe key, so its
+      # checkout stays `demo` whatever these flags say.
+      - name: Serve the test-mode origin for the express panel (TASK-422)
+        env:
+          PREVIEW_PORT: "3200"
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
+          STRIPE_SECRET_KEY: sk_test_e2e_double
+          STRIPE_PUBLISHABLE_KEY: pk_test_e2e_double
+          STRIPE_WEBHOOK_SECRET: whsec_e2e_double
+        run: |
+          set -euo pipefail
+          PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d fo_e2e -f tests/support/express-e2e-flags.sql
           QUOTE_SIGNING_SECRET="$(openssl rand -hex 32)"
           export QUOTE_SIGNING_SECRET
           bash ./.github/actions/preview-origin/serve.sh

@@ -1726,3 +1726,32 @@ details[data-fo-menu][data-fo-closing] [data-fo-menu-scrim],
       calc(var(--fo-route-delay) + var(--duration-draw)) 1 backwards;
   }
 }
+
+/* Step 3's express panel, from the pre-paint answer of `walletSlotsScript` (spec 013 X.9, G5;
+   TASK-422). The script sits directly before the panel's area and says how many wallet buttons
+   this browser could show: none removes the panel and its divider before the first paint, one
+   reserves one button's space. With no answer (no JavaScript, a blocked script) the island's own
+   reservation stands. Unlayered on purpose: it must win over the utilities it narrows. */
+[data-fo-wallet-slots="0"] + [data-fo-express-area] {
+  display: none;
+}
+
+[data-fo-wallet-slots="1"] + [data-fo-express-area] [data-fo-express-slot] {
+  min-block-size: 54px;
+}
+
+[data-fo-wallet-slots="1"]
+  + [data-fo-express-area]
+  [data-fo-express-skeleton]
+  > i
+  + i {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  [data-fo-wallet-slots="1"]
+    + [data-fo-express-area]
+    [data-fo-express-skeleton] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

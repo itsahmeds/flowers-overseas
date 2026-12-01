@@ -43,6 +43,13 @@ export const EXPRESS_BUTTON_HEIGHT = 54;
 /** Half the button height: a pill (G4). Stripe applies it to the wallet buttons. */
 export const EXPRESS_BUTTON_RADIUS = `${String(EXPRESS_BUTTON_HEIGHT / 2)}px`;
 
+/**
+ * The attribute the pre-paint script (`walletSlotsScript`) writes on itself: how many wallet
+ * buttons this browser could show, `0`, `1` or `2`. The stylesheet (`globals.css`, "Express
+ * panel") sizes or removes the panel from it before the first paint, and the island reads it.
+ */
+export const WALLET_SLOTS_ATTRIBUTE = "data-fo-wallet-slots";
+
 /** The three wallet flags (`payments.method.apple_pay`, `.google_pay`, `.link`). */
 export interface ExpressMethodFlags {
   readonly applePay: boolean;
@@ -267,6 +274,40 @@ export function payerOf(
     phone: phone === "" ? null : phone,
     countryIso: country !== null && ISO2.test(country) ? country : null,
   };
+}
+
+/**
+ * How many buttons the element can render with these flags, server-side: Link, plus one for
+ * Apple Pay or Google Pay. With `'auto'` (`methodSetting`) Stripe shows Apple Pay only where
+ * WebKit's `ApplePaySession` runs and Google Pay only where it does not, so the two never render
+ * together. This is the space reserved while the element loads (X.9, G5): never more rows than
+ * can appear.
+ */
+export function expressSlots(methods: ExpressMethodFlags): 1 | 2 {
+  return methods.link && (methods.applePay || methods.googlePay) ? 2 : 1;
+}
+
+/**
+ * The inline script step 3 runs before the panel is parsed, so before the first paint: from what
+ * this browser offers (`ApplePaySession`, the Payment Request API, which Link and Google Pay need)
+ * and the flags, how many buttons it could show, written on the script as
+ * `WALLET_SLOTS_ATTRIBUTE`. It errs towards showing: a browser it cannot rule out keeps the
+ * space reserved, and Stripe's own answer decides after load. It reads and stores nothing about
+ * the buyer and sends nothing.
+ */
+export function walletSlotsScript(methods: ExpressMethodFlags): string {
+  const flags = JSON.stringify({
+    applePay: methods.applePay,
+    googlePay: methods.googlePay,
+    link: methods.link,
+  });
+  return `(function(s,m){var w=window,n;try{var a=w.ApplePaySession,p=typeof w.PaymentRequest==="function",ap=false;if(m.applePay&&typeof a==="function"){try{ap=a.canMakePayments()===true}catch(e){}}var gp=m.googlePay&&p&&typeof a!=="function";n=(m.link&&p?1:0)+(ap||gp?1:0)}catch(e){return}if(s)s.setAttribute(${JSON.stringify(WALLET_SLOTS_ATTRIBUTE)},String(n))})(document.currentScript,${flags})`;
+}
+
+/** The pre-paint answer on `script`, or `null` when the script did not run (no JavaScript, CSP). */
+export function walletSlotsHint(script: Element | null): number | null {
+  const value = script?.getAttribute(WALLET_SLOTS_ATTRIBUTE) ?? null;
+  return value === null || !/^[0-2]$/u.test(value) ? null : Number(value);
 }
 
 /** Whether the element reported at least one ready wallet. */
