@@ -54,9 +54,18 @@ PR https://github.com/itsahmeds/flowers-overseas/pull/575 (one feature PR with T
 
 ### Carry-forwards (TASK-483)
 
-- AC-24: `/admin/subscriptions` (list, detail, move a date, cancel one delivery) is not built: see Escalations.
-- AC-23: S1 (with the terms and invoice PDFs) and S2 are not queued: `planPaid` and reschedule run inside transactions and need a post-commit queue. S3 and the plan link email ship; B2 to B4 carry "Delivery {k} of {n}".
+- AC-24: built in PR 584 (see "Second PR" below).
+- AC-23: S1 and S2 built in PR 584. Still open: **the invoice PDF in S1**. No plan invoice exists (spec 049 §5.2's requested amendment to spec 018: one invoice per plan at `subscription.paid`, then S1 waits for it as B1 does); that needs its own task on spec 018's invoice module and schema. S1 attaches the terms PDF only.
+- AC-23 / board conflict: the board's S1 "Your plan terms" block quotes `checkout.legal.plan.cancelling` ("We refund every delivery..."), but AC-23 says no S1 text mentions a refund. AC wins: S1's terms block carries the duration, the cancel page link and the attached terms; the refund rules travel in the terms PDF. Founder or lawyer to confirm.
 - The footer link "Cancel monthly flowers" (de "Verträge hier kündigen") is not added: a site-links registry row at the flip.
 - The cancel page's 429 status, its 64 KB body bound and a server-side invalid state are not done (fields bounded by Zod and HTML validation; the limit renders the `limited` page).
 - The lookup page copy for plan references, the full no-PII log suite (AC-30, partly covered by the status view test), axe and visual baselines for the status and cancel pages.
 
+
+### Second PR (TASK-483 finish, PR 584)
+
+https://github.com/itsahmeds/flowers-overseas/pull/584. Migration `0058_subscription_audit` (renumbered from 0057): `audit_row_change()` on `subscription` and `subscription_delivery`, snapshots, card and token masked. `/admin/subscriptions` list (newest first, 50 a page, status, destination and next-date filters, no contact data) and `/admin/subscriptions/[id]` (`subscription.viewed`, schedule, payment, history, move date, cancel one delivery, cancel plan), permission `subscriptions.manage` (admin), nav "Monthly flowers"; every action in an admin-context transaction, actor `admin:{uuid}`. S1 and S2 sent after their events commit by `subscription.notify` (minute tick), keyed per event in `notification_delivery`, held while `notifications.email` is off; a live plan without a configured terms PDF gets no S1 (`TERMS_PDF_MISSING`), as B1. Tests: integration `subscriptions.test.ts` +7 (27/27 on scratch PG16), unit `plan-copy.test.ts` S1/S2 in en-gb, de, pl; job, permission and review-queue pins updated. Pre-existing reds on main, not this PR: `admin-permission-binding` (blog and coverage pages unlisted), `i18n-messages-schema` (account.credit keys, namespaces).
+
+### Copy awaiting approval
+
+Buyer email keys (en human, de and pl machine drafts), unreviewed until an attestation row exists: `emails.plan.confirmed.{subject,hero,lede,datesHeading,delivery,paid,paidNote,termsHeading,termsAttached}`, `emails.plan.moved.{subject,heading,body,bodyAgreed,holiday}`. Admin copy `admin.plan.*` and `admin.nav.subscriptions` (English only) ships unreviewed.
