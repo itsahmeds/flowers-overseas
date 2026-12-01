@@ -27,13 +27,34 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-_None yet._
+- 2026-12-02 (self-review): `fx.refresh` is still a declared-only job (`DECLARED_JOBS`), so nothing
+  enqueues `search.rank_signals` from it; when TASK-071 registers it, its handler calls
+  `requestRankSignals()` (`src/jobs/rank-signals-enqueue.ts`). The hourly run covers rate changes
+  until then.
+- 2026-12-02 (self-review): `inputs_hash` hashes the open price's content (tier, gross, currency,
+  VAT rate), the saleable payout rows, their rates and the thresholds, not the price row's id:
+  the band is a function of that content, so a supersede to the same amount rightly writes nothing.
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-02 (implementer): the "Blocked until" clause is met. TASK-070 and TASK-298 merged, and
+  spec 030b's `mappingMarginRow` is on `main` (`src/modules/admin/finance/mapping-margin.ts`, used
+  by `src/app/admin/(signed-in)/supply/view.tsx` and `partners/[code]/prices/page.tsx`). Built on
+  it. Answer: proceed (orchestrator, 2026-12-02).
+- 2026-12-02 (implementer, to the orchestrator): `computeRankSignals` lives in
+  `src/modules/admin/supply/rank-signals.ts`, not `src/modules/catalog` as §5.2 names, because
+  `mappingMarginRow` and the saleability rule (`saleReason`) are `admin`'s and `admin` already
+  imports `catalog`: `catalog` importing `admin` would make the two barrels import each other.
+  The pure `marginBand` and `rankBandsFor` stay in `catalog`. `open` (no behaviour depends on it).
+- 2026-12-02 (implementer, to the orchestrator): AC-18's "`app_web` and `app_build` have `SELECT`
+  only" read as: `app_build` has the `SELECT` grant and nothing else; on `app_web` (which also
+  carries the system context, so it holds DML by `0001`'s default privileges) only the `system`
+  policy writes and `public`, `customer` and `admin` sessions can only read (T-18 proves an insert
+  refused and an update touching nothing for each). `open`.
+- 2026-12-02 (implementer, to the orchestrator): the flag `ranking.margin_preference` needs a
+  `feature_flag` row for its reader, so `0066` seeds it (on); §5.1 does not list the row. `open`.
 
 ## Progress
 
@@ -41,11 +62,26 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: migration `0066_product_rank_signal` (+ down, RLS, build grant, flag row; renumbered
+  from 0065 after TASK-501 took it), Drizzle mirror, `db/rls.ts` class, `marginBand`,
+  `computeRankSignals`, the job (registry, handler, hourly tick, enqueue on price, mapping, status
+  and coverage saves), the database `rankBandsFor`, the alert and runbook; unit and PG16
+  integration suites green; `db:check` live exit 0 with the snapshot regenerated at 0066.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #613 (one feature PR with TASK-406). Migration `0066_product_rank_signal` and its down file;
+`product_rank_signal` classified `SYSTEM_WRITE_PUBLIC_READ_TABLES` and `BUILD_ROLE_SIGNAL_TABLES`;
+pure `marginBand`/`marginShareBp` (`src/modules/catalog/margin-band.ts`); `computeRankSignals`
+over the supply facts through `mappingMarginRow` (`src/modules/admin/supply/rank-signals.ts`);
+`search.rank_signals` (`src/jobs/rank-signals.ts`: per-country advisory lock, `inputs_hash`
+diff, one upsert and one delete statement, one `invalidate(['catalog:{iso2}'])` when a band
+moved, `search.rank_signals` log of counts, `search.rank_signals_failed` on the third consecutive
+failure per country); hourly from the tick and enqueued (60 s, keyed) by the price, supplier,
+mapping, status and coverage admin actions; the database `rankBandsFor` honouring the flag. Tests:
+unit `tests/unit/rank-signals.test.ts` (27), integration `tests/integration/rank-signals.test.ts`
+(6, PG16 scratch), registry lists updated. Local build in the slot: see the PR. Carry-forwards
+above (`fx.refresh`).

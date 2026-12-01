@@ -28,13 +28,33 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-_None yet._
+- 2026-12-02 (self-review, blocked on the escalation above): AC-20's listing half (`defaultOrder`
+  with the band first in listings and `topProductsForPrebuild`, the three Poland listings' order
+  and `ItemList` with fixture bands, the flag-off equality) and AC-21's listing and hub half
+  (`shop.toolbar.disclosureWithMargin` in `<main>` with the flag on). The key and its `de`/`pl`
+  drafts exist (`retained: true` in `messages/en.meta.json` until it renders).
+- 2026-12-02 (self-review): AC-21's founder `record-approval` of the two `en` texts
+  (`search.ranking.disclosureWithMargin`, `shop.toolbar.disclosureWithMargin`) on the branch before
+  merge: founder's step, listed under "Copy awaiting approval" in PR #613.
+- 2026-12-02 (self-review): AC-19's HTML scans of the three country listings and the suggest JSON,
+  and AC-35/AC-36's e2e halves (JavaScript off) are CI's e2e; the unit halves are in
+  `tests/unit/margin-preference.test.tsx` and `tests/unit/search-rank.test.ts` (TASK-402).
+- 2026-12-02 (self-review): AC-22's "repository's florist outreach sources": no outreach source is
+  tracked in the repository (the kits live outside git), so the scan covers the four florist
+  namespaces in `en`, `de` and `pl` and the florist portal sources only.
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-02 (implementer, to the orchestrator and the spec writer): spec 045 §5.5's pointer
+  amendments are not on `main`. Spec 008 AC-9 still reads "approved photograph first, then margin
+  band high first" while spec 045 §2.5 ("strong boost") puts the band first, and spec 043's
+  "How we sort" criterion still names `shop.toolbar.disclosure` only. Which order do listings
+  use, and may listings render `shop.toolbar.disclosureWithMargin`? `open`. Until it is answered
+  the listings read **no** stored band (every listing band 0, `src/modules/catalog/listing.ts`
+  `inOurOrder`), so their order is `main`'s byte for byte and `shop.toolbar.disclosure` stays the
+  true sentence; search reads the stored bands and shows `search.ranking.disclosureWithMargin`.
 
 ## Progress
 
@@ -42,11 +62,20 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: flag `ranking.margin_preference` (global, on, `catalog_all` dirty kind: one
+  `catalog:{iso2}` per country), the results page's flag-selected disclosure, the two `WithMargin`
+  keys with `de`/`pl` drafts, AC-19/AC-21/AC-22 unit tests green. Listing half escalated.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #613 with TASK-405. Built: the flag (`src/config/feature-flags.ts`, `catalog_all` in
+`src/lib/flags.ts`), `marginPreferenceOn()` and the flag-aware `rankBandsFor`, the results page's
+"How we sort" choosing `search.ranking.disclosureWithMargin` or `search.ranking.disclosure`, the
+two `WithMargin` keys (`en` per spec 045 §2.6, `de`/`pl` machine drafts), the florist-copy scan,
+the strict-schema refusals. Unit: `tests/unit/margin-preference.test.tsx` (11). `i18n:check` `en`
+unreviewed share 0.1117 before, 0.1136 after; `en-gb` 0.1128 before, 0.1147 after. Not built
+(escalated, carry-forwards above): the listings' band-first order and listing disclosure, and the
+founder's `record-approval`. Row stays `in_progress`.
