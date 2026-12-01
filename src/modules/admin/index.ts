@@ -299,18 +299,26 @@ export type {
 // Spec 012b §14 (TASK-319): the bulk upload's snapshot, preview row, view, reasons and export.
 export {
   IMPORT_ACTIONS,
+  ImportApplySchema,
   ImportReasonsSchema,
+  addImportPhoto,
+  applyImport,
   createImportPreview,
   exportFloristRows,
   importFlorists,
   importInstructions,
+  importPhotoStep,
+  importReport,
   importView,
   readImportSnapshot,
   recentImports,
   saveImportReasons,
 } from "./catalogue-import";
 export type {
+  ImportApplyResult,
+  ImportPhotoResult,
   ImportReasons,
+  ImportReport,
   ImportSummary,
   ImportUser,
   ImportView,

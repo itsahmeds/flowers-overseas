@@ -4,6 +4,7 @@
  */
 export * from "./columns";
 export * from "./parse";
+export * from "./photos";
 export * from "./plan";
 export * from "./template";
 export { asciiFoldSlug } from "./slug";
