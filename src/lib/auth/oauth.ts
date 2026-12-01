@@ -21,12 +21,7 @@
  */
 import { Auth, raw, skipCSRFCheck, type AuthConfig } from "@auth/core";
 import type { Adapter } from "@auth/core/adapters";
-import {
-  AccessDenied,
-  AuthError,
-  InvalidCheck,
-  OAuthCallbackError,
-} from "@auth/core/errors";
+import { AccessDenied, AuthError, InvalidCheck } from "@auth/core/errors";
 import type { Provider } from "@auth/core/providers";
 import type { Account, Profile, User } from "@auth/core/types";
 
@@ -172,16 +167,6 @@ export type OAuthResult =
 export function oauthFailureOf(error: unknown): OAuthFailure {
   if (error instanceof AccessDenied) return "refused";
   if (error instanceof InvalidCheck) return "state_mismatch";
-  if (error instanceof OAuthCallbackError) {
-    const cause: unknown = error.cause;
-    const code =
-      typeof cause === "object" && cause !== null && "error" in cause
-        ? cause.error
-        : undefined;
-    return code === "access_denied" || code === "user_cancelled_authorize"
-      ? "access_denied"
-      : "provider_unavailable";
-  }
   // oauth4webapi's own checks (a `nonce` or `state` that does not match the stored one) reach us
   // wrapped in Auth.js's `CallbackRouteError`; their message names the check.
   const inner: unknown =
@@ -216,10 +201,23 @@ export async function completeOAuth(
   if (cookie !== null) headers.set("cookie", cookie);
   const contentType = request.headers.get("content-type");
   if (contentType !== null) headers.set("content-type", contentType);
+  const body = request.method === "POST" ? await request.text() : undefined;
+  // The provider's own refusal (`error=…`, a cancelled consent or a provider fault) creates
+  // nothing, so it is answered before Auth.js runs: Auth.js's error drops the provider's code.
+  const refusal = new URLSearchParams(body ?? url.search).get("error");
+  if (refusal !== null) {
+    return {
+      ok: false,
+      failure:
+        refusal === "access_denied" || refusal === "user_cancelled_authorize"
+          ? "access_denied"
+          : "provider_unavailable",
+    };
+  }
   const internal = new Request(url, {
     method: request.method,
     headers,
-    ...(request.method === "POST" ? { body: await request.text() } : {}),
+    ...(body === undefined ? {} : { body }),
   });
   let answer: RawAnswer;
   try {
