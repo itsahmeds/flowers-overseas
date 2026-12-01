@@ -292,6 +292,8 @@ registerPaymentConfirmationStates({
       block(orderId, state, orderId === ID_1 ? "FO-7K2M-9QXA" : "FO-3PRT-H8WD"),
     );
   },
+  share: () => Promise.resolve(null),
+  origin: () => "https://flowersoverseas.com",
 });
 
 async function render(

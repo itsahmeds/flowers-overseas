@@ -12,7 +12,10 @@ import type { LocaleCode } from "@/config/locales";
 import { accountPath, BUYER_AUTH_PATHS } from "@/lib/auth/buyer";
 import { PAGE_FRAME } from "@/modules/ui/primitives/layout";
 
+import { referralsProgrammeOn } from "@/modules/referrals";
+
 import {
+  creditPath,
   detailsPath,
   privacyPath,
   recipientsOpen,
@@ -23,10 +26,11 @@ import {
 
 /** The account's pages, in the side list's order. */
 export type AccountPage =
-  "orders" | "details" | "recipients" | "reminders" | "privacy";
+  "orders" | "credit" | "details" | "recipients" | "reminders" | "privacy";
 
 const NAV_KEY = {
   orders: "nav.orders",
+  credit: "nav.credit",
   details: "nav.details",
   recipients: "nav.recipients",
   reminders: "nav.reminders",
@@ -54,6 +58,10 @@ export async function AccountShell({
   const auth = await getTranslations({ locale, namespace: "auth" });
   const links: { page: AccountPage; href: string }[] = [
     { page: "orders", href: accountPath(locale) },
+    // Spec 050 §5.3 (TASK-486): the store credit page, while the programme is on.
+    ...((await referralsProgrammeOn())
+      ? [{ page: "credit" as const, href: creditPath(locale) }]
+      : []),
     { page: "details", href: detailsPath(locale) },
     ...((await recipientsOpen())
       ? [{ page: "recipients" as const, href: recipientsPath(locale) }]

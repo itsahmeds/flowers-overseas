@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { REFERRAL_CODE_PATTERN } from "@/config/referrals";
+import { type Money, MoneySchema } from "@/modules/i18n";
 import type { OrderExecutor } from "@/modules/orders";
 
 import {
@@ -33,9 +34,14 @@ export async function referralsProgrammeOn(): Promise<boolean> {
 }
 
 /** An amount in integer minor units with its currency. */
-export interface OfferMoney {
+export interface OfferMoney extends Money {
   readonly amountMinor: number;
-  readonly currency: string;
+}
+
+/** `amountMinor` of `currency`, the currency checked against the registry. */
+function moneyOf(amountMinor: number, currency: string): OfferMoney {
+  const parsed = MoneySchema.parse({ amountMinor, currency });
+  return { amountMinor, currency: parsed.currency };
 }
 
 /** The share block's facts: the referrer's code and the amounts it promises (§5.3). */
@@ -73,19 +79,44 @@ export async function shareOffer(
        AND status IN ('pending', 'rewarded', 'revoked')`);
   return {
     code: code.code,
-    reward: { amountMinor: setting.rewardMinor, currency: setting.currency },
-    minimum: { amountMinor: setting.minOrderMinor, currency: setting.currency },
+    reward: moneyOf(setting.rewardMinor, setting.currency),
+    minimum: moneyOf(setting.minOrderMinor, setting.currency),
     others: others.map((row) => {
       const parsed = z
         .object({ currency_code: z.string(), reward_minor: Int })
         .parse(row);
-      return {
-        amountMinor: parsed.reward_minor,
-        currency: parsed.currency_code,
-      };
+      return moneyOf(parsed.reward_minor, parsed.currency_code);
     }),
     capped: Int.parse(held?.["n"] ?? 0) >= programme.maxRewardsPerReferrer,
   };
+}
+
+/**
+ * The share offer of a paid order's buyer (the confirmation, AC-4, AC-5): `live` orders only, as
+ * drawn (`confirmation-*`: absent in `demo` and `test`). Null for any other order.
+ */
+export async function orderShareOffer(
+  executor: OrderExecutor,
+  orderId: string,
+): Promise<ShareOffer | null> {
+  const [row] = await executor.execute(sql`
+    SELECT customer_id, buyer_currency_code, mode FROM "order" WHERE id = ${orderId}`);
+  const parsed = z
+    .object({
+      customer_id: z.uuid().nullable(),
+      buyer_currency_code: z.string(),
+      mode: z.string(),
+    })
+    .nullable()
+    .parse(row ?? null);
+  if (
+    parsed === null ||
+    parsed.mode !== "live" ||
+    parsed.customer_id === null
+  ) {
+    return null;
+  }
+  return shareOffer(executor, parsed.customer_id, parsed.buyer_currency_code);
 }
 
 /**
@@ -104,7 +135,10 @@ export async function accountShareOffer(
           AND status NOT IN ('placed', 'abandoned', 'payment_failed')
         ORDER BY created_at DESC LIMIT 1)
     ) AS currency_code`);
-  const currency = z.string().nullable().parse(row?.["currency_code"] ?? null);
+  const currency = z
+    .string()
+    .nullable()
+    .parse(row?.["currency_code"] ?? null);
   return currency === null ? null : shareOffer(executor, customerId, currency);
 }
 
@@ -175,11 +209,10 @@ export function balancesOf(
     if (grant.state !== "available") continue;
     const seen = byCurrency.get(grant.amount.currency);
     byCurrency.set(grant.amount.currency, {
-      available: {
-        amountMinor:
-          (seen?.available.amountMinor ?? 0) + grant.remaining.amountMinor,
-        currency: grant.amount.currency,
-      },
+      available: moneyOf(
+        (seen?.available.amountMinor ?? 0) + grant.remaining.amountMinor,
+        grant.amount.currency,
+      ),
       useBy:
         seen === undefined || grant.expiresAt < seen.useBy
           ? grant.expiresAt
@@ -218,11 +251,8 @@ export async function creditSummary(
     const parsed = GrantRow.parse(row);
     return {
       id: parsed.grant_id,
-      amount: { amountMinor: parsed.amount_minor, currency: parsed.currency_code },
-      remaining: {
-        amountMinor: parsed.remaining_minor,
-        currency: parsed.currency_code,
-      },
+      amount: moneyOf(parsed.amount_minor, parsed.currency_code),
+      remaining: moneyOf(parsed.remaining_minor, parsed.currency_code),
       grantedAt: parsed.granted_at,
       expiresAt: parsed.expires_at,
       state: grantState({
@@ -254,29 +284,37 @@ export async function creditSummary(
 
 /** The basket's note (§5.3 "Basket"): the offer waits, or how much more it needs. */
 export type BasketOffer =
-  | { readonly kind: "saved"; readonly reward: OfferMoney; readonly minimum: OfferMoney }
-  | { readonly kind: "short"; readonly reward: OfferMoney; readonly short: OfferMoney };
+  | {
+      readonly kind: "saved";
+      readonly reward: OfferMoney;
+      readonly minimum: OfferMoney;
+    }
+  | {
+      readonly kind: "short";
+      readonly reward: OfferMoney;
+      readonly short: OfferMoney;
+    };
 
 /** The note for `listTotal` (pure): `short` below the minimum, else `saved`. */
 export function basketOfferOf(
   setting: { readonly rewardMinor: number; readonly minOrderMinor: number },
   listTotal: OfferMoney,
 ): BasketOffer {
-  const reward = { amountMinor: setting.rewardMinor, currency: listTotal.currency };
+  const reward = moneyOf(setting.rewardMinor, listTotal.currency);
   if (listTotal.amountMinor < setting.minOrderMinor) {
     return {
       kind: "short",
       reward,
-      short: {
-        amountMinor: setting.minOrderMinor - listTotal.amountMinor,
-        currency: listTotal.currency,
-      },
+      short: moneyOf(
+        setting.minOrderMinor - listTotal.amountMinor,
+        listTotal.currency,
+      ),
     };
   }
   return {
     kind: "saved",
     reward,
-    minimum: { amountMinor: setting.minOrderMinor, currency: listTotal.currency },
+    minimum: moneyOf(setting.minOrderMinor, listTotal.currency),
   };
 }
 

@@ -8,7 +8,7 @@
  * "No orders yet with this email." and "Choose flowers" to the locale home.
  */
 import { getTranslations } from "next-intl/server";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import type { LocaleCode } from "@/config/locales";
 import { formatDate, localePath } from "@/modules/i18n";
@@ -149,9 +149,12 @@ async function PurchaseGroup({
 export async function OrdersView({
   locale,
   rows,
+  referral = null,
 }: {
   readonly locale: LocaleCode;
   readonly rows: readonly AccountOrderRow[];
+  /** Spec 050 (TASK-486): the store credit card and the share block, under the heading. */
+  readonly referral?: ReactNode;
 }): Promise<ReactElement> {
   const t = await getTranslations({ locale, namespace: "account" });
   const groups = groupByPurchase(rows);
@@ -160,6 +163,7 @@ export async function OrdersView({
       <h1 className="display text-3xl-fluid m-0 leading-[1.08]">
         {t("orders.title")}
       </h1>
+      {referral}
       {groups.length === 0 ? (
         <div
           className="grid justify-items-start gap-[16px]"

@@ -21,17 +21,28 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import type { LocaleCode } from "@/config/locales";
 import { getBuyerContext, isBuyerReturnPath } from "@/lib/auth/buyer";
 import {
   accountOrderRows,
   ownedOrderIds,
 } from "@/modules/orders/account-orders";
+import { withExecutor } from "@/modules/orders";
+import {
+  accountShareOffer,
+  creditSummary,
+  referralsProgrammeOn,
+} from "@/modules/referrals";
+import { CreditSummaryCard } from "@/modules/referrals/ui/CreditViews";
+import { ShareBlock } from "@/modules/referrals/ui/ShareBlock";
 import { transactionalMetadata } from "@/modules/seo";
 
 import {
   accountLocale,
   accountOpen,
   asCustomer,
+  creditModes,
+  creditPath,
   listedModes,
 } from "./_parts/account-request";
 import { AccountShell } from "./_parts/AccountShell";
@@ -68,6 +79,47 @@ export async function generateMetadata({
   return transactionalMetadata("trackOrder", t("account.title"));
 }
 
+/**
+ * Spec 050 §5.3 "Account home" (AC-7; TASK-486): the store credit card while credit is available
+ * (with the programme off too), and the share block while the programme is on.
+ */
+async function referralBlocks(
+  locale: LocaleCode,
+  customerId: string,
+): Promise<ReactElement> {
+  const on = await referralsProgrammeOn();
+  const { credit, offer } = await withExecutor(
+    undefined,
+    "referrals.account",
+    async (executor) => ({
+      credit: await creditSummary(executor, {
+        customerId,
+        modes: creditModes(),
+        now: new Date(),
+      }),
+      offer: on ? await accountShareOffer(executor, customerId) : null,
+    }),
+  );
+  const [card, share] = await Promise.all([
+    CreditSummaryCard({ credit, locale, href: creditPath(locale) }),
+    offer === null
+      ? null
+      : ShareBlock({
+          offer,
+          locale,
+          origin:
+            process.env["NEXT_PUBLIC_SITE_URL"] ?? "http://localhost:3000",
+          idSuffix: "account",
+        }),
+  ]);
+  return (
+    <>
+      {card}
+      {share}
+    </>
+  );
+}
+
 export default async function AccountRoute({
   params,
   searchParams,
@@ -87,7 +139,11 @@ export default async function AccountRoute({
   const rows = await accountOrderRows(ids, { locale });
   return (
     <AccountShell current="orders" locale={locale}>
-      <OrdersView locale={locale} rows={rows} />
+      <OrdersView
+        locale={locale}
+        referral={await referralBlocks(locale, context.customerId)}
+        rows={rows}
+      />
     </AccountShell>
   );
 }

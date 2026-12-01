@@ -104,6 +104,18 @@ export function detailsPath(locale: LocaleCode): string {
   return `/${locale}/account/details`;
 }
 
+/** `/{locale}/account/credit` (spec 050 §5.3; TASK-486). */
+export function creditPath(locale: LocaleCode): string {
+  return `/${locale}/account/credit`;
+}
+
+/** The store credit modes the account reads: the listed order modes that hold credit. */
+export function creditModes(): readonly ("test" | "live")[] {
+  return listedModes().filter(
+    (mode): mode is "test" | "live" => mode === "test" || mode === "live",
+  );
+}
+
 /** `/{locale}/account/recipients`. */
 export function recipientsPath(locale: LocaleCode): string {
   return `/${locale}/account/recipients`;

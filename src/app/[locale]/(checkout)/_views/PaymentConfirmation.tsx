@@ -40,6 +40,13 @@ import {
   confirmationKey,
   getPaymentConfirmations,
 } from "@/modules/payments/confirmation";
+import { withExecutor } from "@/modules/orders";
+import {
+  orderShareOffer,
+  referralsProgrammeOn,
+  type ShareOffer,
+} from "@/modules/referrals";
+import { ShareBlock } from "@/modules/referrals/ui/ShareBlock";
 import { PAGE_FRAME } from "@/modules/ui";
 import {
   checkoutButtonClass,
@@ -78,12 +85,45 @@ export interface PaymentConfirmationSources {
     orderId: string,
     locale: LocaleCode,
   ) => Promise<ConfirmationBlock>;
+  /** Spec 050 (TASK-486): the paid order's share offer, null with the programme off. */
+  readonly share: (orderId: string) => Promise<ShareOffer | null>;
+  /** The site origin the invite link is built on. */
+  readonly origin: () => string;
 }
 
 const DATABASE: PaymentConfirmationSources = {
   states: (orderIds) => getPaymentConfirmations(orderIds),
   block: (orderId, locale) => getConfirmationBlock(orderId, { locale }),
+  share: async (orderId) =>
+    (await referralsProgrammeOn())
+      ? withExecutor(undefined, "referrals.share", (executor) =>
+          orderShareOffer(executor, orderId),
+        )
+      : null,
+  origin: () => process.env["NEXT_PUBLIC_SITE_URL"] ?? "http://localhost:3000",
 };
+
+/**
+ * Spec 050 §5.3 (AC-5): the share block of a paid purchase, after spec 018's block and before the
+ * quiet cancel line; null with the programme off or for an order that is not `live`.
+ */
+async function shareSection(
+  sources: PaymentConfirmationSources,
+  orderId: string | undefined,
+  locale: LocaleCode,
+  keptFor: string | null,
+): Promise<ReactElement | null> {
+  if (orderId === undefined) return null;
+  const offer = await sources.share(orderId);
+  if (offer === null) return null;
+  return ShareBlock({
+    offer,
+    locale,
+    origin: sources.origin(),
+    keptFor,
+    idSuffix: "done",
+  });
+}
 
 /** `.s18-msg`: the unpaid and cancelled states. */
 const MSG =
@@ -204,6 +244,7 @@ async function SingleDelivery({
   block,
   locale,
   cancel,
+  share,
 }: {
   readonly confirmation: Placed;
   readonly delivery: ConfirmedDelivery;
@@ -211,6 +252,7 @@ async function SingleDelivery({
   readonly block: ConfirmationBlock | null;
   readonly locale: LocaleCode;
   readonly cancel: CancelUiState;
+  readonly share: ReactElement | null;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const p = (await getTranslations({
@@ -321,6 +363,11 @@ async function SingleDelivery({
               })}
         />
       </div>
+      {share === null ? null : (
+        <div className={PAGE_FRAME} inert={open}>
+          {share}
+        </div>
+      )}
       {line}
       {dialog}
     </>
@@ -334,12 +381,14 @@ async function ManyDeliveries({
   blocks,
   locale,
   cancel,
+  share,
 }: {
   readonly confirmation: Placed;
   readonly states: readonly ConfirmationState[];
   readonly blocks: readonly (ConfirmationBlock | null)[];
   readonly locale: LocaleCode;
   readonly cancel: CancelUiState;
+  readonly share: ReactElement | null;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const p = (await getTranslations({
@@ -484,6 +533,11 @@ async function ManyDeliveries({
               {formatMoney(confirmation.total, locale)}
             </bdi>
           </p>
+          {share === null ? null : (
+            <div className="w-full" inert={anyOpen}>
+              {share}
+            </div>
+          )}
           {unpaid ? (
             <a
               className={checkoutButtonClass("ghost", "sm", "max-md:w-full")}
@@ -529,6 +583,13 @@ export function paymentConfirmationRenderer(
     const [delivery] = confirmation.deliveries;
     const [state] = known;
     const [block] = blocks;
+    const paidIndex = known.findIndex(showsBlock);
+    const share = await shareSection(
+      sources,
+      paidIndex === -1 ? undefined : ids[paidIndex],
+      locale,
+      blocks.find((entry) => entry?.maskedEmail != null)?.maskedEmail ?? null,
+    );
     // Each part is awaited here, not nested as an async element, so the page is one tree of
     // plain elements whichever renderer draws it (Next, or a test's static renderer).
     const [strip, body] = await Promise.all([
@@ -539,6 +600,7 @@ export function paymentConfirmationRenderer(
         ? SingleDelivery({
             block: block ?? null,
             cancel,
+            share,
             confirmation,
             delivery,
             locale,
@@ -547,6 +609,7 @@ export function paymentConfirmationRenderer(
         : ManyDeliveries({
             blocks,
             cancel,
+            share,
             confirmation,
             locale,
             states: known,

@@ -80,6 +80,7 @@ export {
   grantState,
   landingCode,
   type OfferMoney,
+  orderShareOffer,
   referralsProgrammeOn,
   type ShareOffer,
   shareOffer,

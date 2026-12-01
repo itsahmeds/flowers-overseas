@@ -4973,12 +4973,12 @@
   "consent.cookies.referral.purpose": {
     "source": "human",
     "reviewed": false,
-    "sourceHash": "a3d91c453652c85ec646e35cef783159a9d36854e3f037c39725962b946d110f"
+    "sourceHash": "b50eea0ae556c28e6418134d451a04d25a463065d635a1ebc4e3cf6095c4caaa"
   },
   "consent.cookies.referralNote.purpose": {
     "source": "human",
     "reviewed": false,
-    "sourceHash": "cb3858f6bb0ca649abd47252b7d8315de6b44af4958af665ef370f4fa51e09d1"
+    "sourceHash": "ff1e6ddf79155f8e3f21300093b23e89fab7e51a60af521f2161e0a0671181db"
   },
   "nav.basketCount": {
     "source": "human",
@@ -10584,5 +10584,230 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "95222be079dba095dc950e551e4d06b62048e8512c410deefe0dd0d6ae02919f"
+  },
+  "orderConfirmation.referral.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b89219c8a7214edd00eb424a3a3c89966f82f5a2cba0e3038ec3093605452dd4"
+  },
+  "orderConfirmation.referral.conditions": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f7b7704647adf59c7186b0cc0718f18e4bc5aa61915060f56e6496d209512c45"
+  },
+  "orderConfirmation.referral.otherCurrencies": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fdda530db8dc04a0955620c289d632f06b01c1a90a04c9c3cd86a786d002879d"
+  },
+  "orderConfirmation.referral.linkLabel": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "0afdb9bcf849a7f08629123c46f4667988cbe27889678cb8b909baa37c06dee6"
+  },
+  "orderConfirmation.referral.codeLabel": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e8f3a0c8e6fd366beef6f2ded4525155589800a3e0dd50b3f35a4be0133703a1"
+  },
+  "orderConfirmation.referral.copy": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dbf362d4f210c780513a9258278d4d07abe8a224f84ba7ad775d819039342e77"
+  },
+  "orderConfirmation.referral.copied": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d12860c21e78baa522ac743ecfbd77fb9cf4558e581e0e54afcace23b3ce1849"
+  },
+  "orderConfirmation.referral.whatsappLabel": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a0d01c1659c92eb1db7c589afd482d499257abd971a6bf0004ab0012a03989d9"
+  },
+  "orderConfirmation.referral.share": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223"
+  },
+  "orderConfirmation.referral.whatsapp": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a23791247accacbd3a9ab6b60048a188d9c6f59817dab8f3d0b7de8d3a165135"
+  },
+  "orderConfirmation.referral.keptFor": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "71adf89003526fc877660d3aa7678f4929ed7d39179fde9d5d1e342da4605dda"
+  },
+  "orderConfirmation.referral.capped": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "42a14bbad3ab42fe4e7336b4bdf24a26c32ac8e439377477ae7bc897d70156ed"
+  },
+  "orderConfirmation.referral.terms": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9ca46294bc03fdf5806cdfb16ffdccd44aac7f800a66496bebbaef847dc5d002"
+  },
+  "referral.savedNote.text": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "c023f84f4f77bfcb74d0e36bd2cbd9da34d7aa50805c5ff01b3021a8c3c41b90"
+  },
+  "referral.savedNote.close": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7d9eb7acb13e24625c404401d8e88b2350e32162455885f18276cf802f7701ed"
+  },
+  "checkout.reduction.friendOffer": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6b4642b7e1e24881ed94f74b6afabe9194be1a636d241aa3f60a05db2f3d86e8"
+  },
+  "checkout.reduction.storeCredit": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "53c7548e8a0557686d9f7cc2a5392819d93b6a6db7e1887b0e52469960789352"
+  },
+  "checkout.referral.basketNote": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7f94b0976da352a3ab364f91cb71872270d3fe822aabb2615cca3634fb0bad21"
+  },
+  "checkout.referral.addMore": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8800f94fa8bb425c7c8acbeb167be9c37c906ad4bac100c425af74e499f04f50"
+  },
+  "checkout.referral.firstOrderOnly": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ec643e2ae16da6378cb0e8ee6f78c6a5fb0dd3721d8d8d8e0271f5caef39d346"
+  },
+  "checkout.referral.oneOffer": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d76ae02aec177b9749cc1e2d7dfcd717d54631cb120b0bbd7877bb2cd3affc7e"
+  },
+  "checkout.referral.remove": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "213d065b4ab9c674f5cf99c418b3ce34cb44391349ef558222de7cd8d1f29160"
+  },
+  "checkout.referral.changed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ab5c44ac1d9b1b1fa102cb031d9e1e73ea9d7ed826377452a0b153eb14ed0785"
+  },
+  "checkout.credit.keep": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1054412a28888e1e4668d77360156410cb08114914523a5b6472a47a7206e735"
+  },
+  "checkout.credit.use": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4e2cb7776fb1852c0bca8599d6d259921f4ee6f6c9f4b2f9a3358dc42d902559"
+  },
+  "checkout.credit.otherCurrency": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "38fd0792944d827a2bcfe5bfb0b868937cb2bad4dc99975afecba9ce5f07d8c5"
+  },
+  "account.credit.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b8948ed30439783e54fd69ad0a4a0914d242a299c678f1a09b65b4c4ce979976"
+  },
+  "account.credit.pageTitle": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ab8e0c2b55992a9eb0cb6278029cc7a1bed5f007ed698f62564a23ef8461d67c"
+  },
+  "account.credit.available": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "90565a9a900ae091cb8ce4447274aab6a04c6404867032de9a98929e97f9b229"
+  },
+  "account.credit.useBy": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a24684530fc547940d33e1b4da36c9cd5fea77af3befa83a6e83185f84472a1c"
+  },
+  "account.credit.state.available": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e674447337e83c1346f6122ed69f35bf5526e2a11842b2f2b788f3fb67d714ca"
+  },
+  "account.credit.state.used": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ae7d8dfac9ff5e0fc9aee0d70b174a16d556f7759ed94b7a9f7b88c3dd3230a9"
+  },
+  "account.credit.state.expired": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "424a2551d356754c882d04ac16c63e6b50b80b159549d23231001f629455756e"
+  },
+  "account.credit.state.removed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4118fb4fed0ecec996876cae9dc97177e50fb5f8702ddd8a26eff63813cfd6aa"
+  },
+  "account.credit.waiting": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "353907eca5b9742ecb9e3d153f640ac7bf48441b7a68fc26da3326bc4db5f21f"
+  },
+  "account.credit.rewardsLeft": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a8fe6e28e6bc822f45bc7e221def99c8ee05e08f2eababd1124dde2ff84f9452"
+  },
+  "account.credit.empty": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b4c9dffb5314f13a7739ee633e8067d57dbeaad22c4cf90bfacb5b77f884e099"
+  },
+  "account.credit.emptyPlain": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f5c74911b9e2b4f8da707975968225d52753fb5bdf21ff87d231a18c0c5e97d3"
+  },
+  "account.credit.see": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "081511687e6d584e80998e86a2722183273bb0c300736cac7a48b7369efb595e"
+  },
+  "account.credit.column.amount": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "49e96d7cdf58069cc793555324e2226642f2f7f8bfff4cebe0c11a61eecef60a"
+  },
+  "account.credit.column.remaining": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f3e4352a5df650e5a198f98bba91af0e6d2102fe2a3d9825db4df85aebfbe39f"
+  },
+  "account.credit.column.added": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9d1b90f8d856681668d1a67a6cdb575c83025f30bb2e4aa99bcbbd72be6a8195"
+  },
+  "account.credit.column.useBy": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cb9ef6b18930ece13562c413ed2d8499c79ea3ee46e09eff70f38d4bbba8910c"
+  },
+  "account.credit.column.state": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a3b50c476732c7409d297c3d7d0e23569fee5e08318553ae76041ab5fe60582e"
+  },
+  "account.nav.credit": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "53c7548e8a0557686d9f7cc2a5392819d93b6a6db7e1887b0e52469960789352"
   }
 }

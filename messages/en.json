@@ -114,10 +114,10 @@
         "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
       },
       "referral": {
-        "purpose": "Keeps the welcome offer from a friend's invite link, so it is ready at checkout. Not set yet."
+        "purpose": "Keeps your friend's welcome offer until checkout. It holds only the offer code."
       },
       "referralNote": {
-        "purpose": "Lets the page show a note that your friend's welcome offer is saved. Not set yet."
+        "purpose": "Shows a short note that your friend's offer is saved. It holds only the number 1."
       }
     },
     "privacyLink": "How we use your personal data"
@@ -1228,7 +1228,24 @@
       "emailLasting": "Please use an email address you will keep. We send your order confirmation and updates to it.",
       "startAgain": "Start again"
     },
-    "reviewNotice": "After delivery we will email you once to ask how we did. You can stop these emails at any time."
+    "reviewNotice": "After delivery we will email you once to ask how we did. You can stop these emails at any time.",
+    "reduction": {
+      "friendOffer": "Welcome offer from a friend",
+      "storeCredit": "Store credit"
+    },
+    "referral": {
+      "basketNote": "Your friend's {amount} off applies at checkout to a first order of {minimum} or more.",
+      "addMore": "Add {difference} more to use your friend's {amount} off.",
+      "firstOrderOnly": "Your friend's welcome offer is for a first order, so your total stays as shown.",
+      "oneOffer": "One offer per order. We have used the one that saves you most.",
+      "remove": "Remove offer",
+      "changed": "Your total is now {new} instead of {old}, because the welcome offer or your store credit has changed. Check it and pay when you are ready."
+    },
+    "credit": {
+      "keep": "Keep my credit for later",
+      "use": "Use my store credit",
+      "otherCurrency": "Your store credit is in {currency} and can be used on orders paid in {currency}."
+    }
   },
   "confirmation": {
     "recap": {
@@ -1978,7 +1995,8 @@
       "details": "Your details",
       "recipients": "Saved recipients",
       "reminders": "Reminders",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "credit": "Store credit"
     },
     "orders": {
       "title": "Your orders",
@@ -2097,6 +2115,30 @@
       "sent": "If that address has orders with us, we have emailed it a link.",
       "expired": "This link no longer works. Ask for a new one below.",
       "chooseTitle": "What would you like to do?"
+    },
+    "credit": {
+      "title": "Your store credit",
+      "pageTitle": "Your <em>store credit</em>",
+      "available": "<b>{amount}</b> available",
+      "useBy": "Use by {date}",
+      "state": {
+        "available": "Available",
+        "used": "Used",
+        "expired": "Expired",
+        "removed": "Removed"
+      },
+      "waiting": "{count, plural, one {# friend's order on its way} other {# friends' orders on their way}}",
+      "rewardsLeft": "{count, plural, one {# reward left} other {# rewards left}}",
+      "empty": "No store credit yet. Share your link and get {amount} when a friend's flowers are delivered.",
+      "emptyPlain": "No store credit yet.",
+      "see": "See your store credit",
+      "column": {
+        "amount": "Amount",
+        "remaining": "Remaining",
+        "added": "Added on",
+        "useBy": "Use by",
+        "state": "State"
+      }
     }
   },
   "reviews": {
@@ -2305,5 +2347,28 @@
     "email": "Email",
     "optional": "optional",
     "honeypot": "Leave this empty"
+  },
+  "orderConfirmation": {
+    "referral": {
+      "title": "Give {amount}, get {amount}",
+      "conditions": "Your friends get {amount} off their first order of {minimum} or more. You get {amount} to spend with us once their flowers are delivered. Credit lasts 6 months.",
+      "otherCurrencies": "Friends paying in other currencies get {amounts} off.",
+      "linkLabel": "Your link",
+      "codeLabel": "Your code: {code}",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "whatsappLabel": "Share on WhatsApp",
+      "share": "Share",
+      "whatsapp": "I send flowers with Flowers Overseas. Here is {amount} off your first order: {link}",
+      "keptFor": "Your credit is kept for <b>{email}</b>. Sign in with it to use it.",
+      "capped": "You have collected the most rewards this programme offers. Your friends still get {amount} off.",
+      "terms": "Programme terms"
+    }
+  },
+  "referral": {
+    "savedNote": {
+      "text": "Your friend's welcome offer is saved. You will see it at checkout.",
+      "close": "Close"
+    }
   }
 }

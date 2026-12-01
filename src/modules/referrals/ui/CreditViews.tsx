@@ -12,12 +12,12 @@ import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 
 import type { LocaleCode } from "@/config/locales";
-import { formatDate, formatMoney, formatNumber } from "@/modules/i18n";
+import { formatDate, formatMoney } from "@/modules/i18n";
 
-import type { CreditSummary, GrantState } from "../surfaces";
+import type { CreditSummary, GrantState, OfferMoney } from "../surfaces";
 
 /** The last UTC instant credit can be used: the day before `expiresAt` (AC-34). */
-export function useByDay(expiresAt: Date): Date {
+export function lastUseDay(expiresAt: Date): Date {
   return new Date(expiresAt.getTime() - 1);
 }
 
@@ -45,14 +45,9 @@ async function Counts({
   return (
     <p className="text-ink-2 m-0 flex flex-wrap gap-x-[24px] gap-y-[8px] text-sm">
       {credit.waiting > 0 ? (
-        <span>{t("waiting", { count: credit.waiting, n: formatNumber(credit.waiting, locale) })}</span>
+        <span>{t("waiting", { count: credit.waiting })}</span>
       ) : null}
-      <span>
-        {t("rewardsLeft", {
-          count: credit.rewardsLeft,
-          n: formatNumber(credit.rewardsLeft, locale),
-        })}
-      </span>
+      <span>{t("rewardsLeft", { count: credit.rewardsLeft })}</span>
     </p>
   );
 }
@@ -84,7 +79,7 @@ async function Balances({
             })}
           </p>
           <p className="text-ink-2 m-0 text-sm leading-(--line-height-tight)">
-            {t("useBy", { date: day(useByDay(balance.useBy), locale) })}
+            {t("useBy", { date: day(lastUseDay(balance.useBy), locale) })}
           </p>
         </div>
       ))}
@@ -116,7 +111,10 @@ export async function CreditSummaryCard({
       {balances}
       {counts}
       <p className="m-0">
-        <a className="text-link text-ui underline underline-offset-[4px]" href={href}>
+        <a
+          className="text-link text-ui underline underline-offset-[4px]"
+          href={href}
+        >
           {t("see")}
         </a>
       </p>
@@ -133,7 +131,7 @@ export async function CreditPageView({
   readonly credit: CreditSummary;
   readonly locale: LocaleCode;
   /** The reward the empty sentence names, whole (`wholeAmount: 'short'`); null hides it. */
-  readonly emptyAmount: { readonly amountMinor: number; readonly currency: string } | null;
+  readonly emptyAmount: OfferMoney | null;
 }): Promise<ReactElement> {
   const t = await getTranslations({ locale, namespace: "account.credit" });
   const [balances, counts] = await Promise.all([
@@ -142,7 +140,8 @@ export async function CreditPageView({
   ]);
   const TH =
     "border-rule text-ink-3 border-b border-solid py-[10px] pe-[12px] text-start text-xs font-bold tracking-[0.1em] uppercase";
-  const TD = "border-rule border-b border-solid py-[14px] pe-[12px] align-baseline";
+  const TD =
+    "border-rule border-b border-solid py-[14px] pe-[12px] align-baseline";
   return (
     <div className="grid gap-[22px]" data-fo-account="credit">
       <h1 className="display text-3xl-fluid m-0 leading-[1.08]">
@@ -154,7 +153,9 @@ export async function CreditPageView({
             {emptyAmount === null
               ? t("emptyPlain")
               : t("empty", {
-                  amount: formatMoney(emptyAmount, locale, { wholeAmount: "short" }),
+                  amount: formatMoney(emptyAmount, locale, {
+                    wholeAmount: "short",
+                  }),
                 })}
           </p>
         </div>
@@ -165,7 +166,10 @@ export async function CreditPageView({
             {counts}
           </div>
           <div className={`${CARD} overflow-x-auto`}>
-            <table className="text-ui w-full border-collapse" data-fo-credit-table="">
+            <table
+              className="text-ui w-full border-collapse"
+              data-fo-credit-table=""
+            >
               <thead>
                 <tr>
                   <th className={`${TH} text-end`} scope="col">
@@ -202,7 +206,9 @@ export async function CreditPageView({
                         {formatMoney(grant.remaining, locale)}
                       </td>
                       <td className={TD}>{day(grant.grantedAt, locale)}</td>
-                      <td className={TD}>{day(useByDay(grant.expiresAt), locale)}</td>
+                      <td className={TD}>
+                        {day(lastUseDay(grant.expiresAt), locale)}
+                      </td>
                       <td className={TD}>
                         <span
                           className={`inline-block rounded-full px-[10px] py-[3px] text-sm ${STATE_CLASS[grant.state]}`}
