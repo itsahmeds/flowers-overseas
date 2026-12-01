@@ -56,7 +56,6 @@ here.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR [#601](https://github.com/itsahmeds/flowers-overseas/pull/601), with TASK-420. Accounts at checkout through one registered seam: the route group's `account-source.ts` reads the flags, the providers on offer, the buyer session and spec 018's `buyerCheckoutProfile`, and hands the checkout module a `CheckoutAccess` (`src/modules/checkout/account.ts`); nothing under `src/modules/checkout` imports the sign-in surface any more. Step 3: the guest row (AC-80's link, TASK-420's provider forms) or the signed-in email with "Not you? Sign out" and the prefill; the account's email stored and snapshotted whatever was posted; placement on the session's customer without `upsertGuestCustomer`; a session gone by placement takes the guest path. Step 1: saved recipients of the line's country, "Use" (id in the POST body), the unticked save box hidden for the three place kinds; ticked lines saved after commit, refusals logged as `checkout.recipient_save_skipped`. Sign-out clears the buyer, recipients, cards and reminder consent and keeps the bouquets. `demo` ignores any session. Tests: unit `checkout-accounts.test.tsx` 24, integration `checkout-accounts.test.ts` 8; ten mutations each watched red. Clean-env build green; `budget:client-js` within budget (no new client code: every new element is server-rendered HTML).
 
-_Pending._
+**Not built (row stays `in_review`):** the browser halves listed in Carry-forwards.
