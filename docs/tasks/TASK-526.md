@@ -26,8 +26,8 @@ _None._
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-- **2026-12-02, edit guard (to the orchestrator):** the guard reads the main checkout's `TASKS.md`, which has no TASK-526 row, so `db/rls.ts` cannot be edited in the worktree. Ask: land the TASK-526 row on main (merge this PR's row, or add it on main) and pull the main checkout, then re-dispatch. The fix is ready below. `open`.
-- **2026-12-02, work order vs spec:** the work order asked for a migration adding a `<table>_staff` policy to each table. Spec 018 S.7 says system only, and `buyer-providers-migration.test.ts:120` asserts admin reads nothing. Resolution: spec wins, so system-only classification and no migration. Decided by the implementer (founder asleep, spec is binding).
+- **2026-12-02, edit guard (to the orchestrator):** the guard reads the main checkout's `TASKS.md`, which has no TASK-526 row, so `db/rls.ts` cannot be edited in the worktree. Ask: land the TASK-526 row on main (merge this PR's row, or add it on main) and pull the main checkout, then re-dispatch. The fix is ready below. Answered: the orchestrator merged PR 602 (the row) and pulled the main checkout; the work restarted on `task/TASK-526-system-only`.
+- **2026-12-02, work order vs spec:** the work order asked for a migration adding a `<table>_staff` policy to each table. Spec 018 S.7 says system only, and `buyer-providers-migration.test.ts:120` asserts admin reads nothing. Resolution: spec wins, so system-only classification and no migration. Decided by the implementer (founder asleep, spec is binding); the orchestrator confirmed.
 
 ## Progress
 
@@ -42,4 +42,4 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+`db/rls.ts` puts `auth_pending_link` and `buyer_email_claim` in `SYSTEM_ONLY_TABLES`. No migration, no snapshot change: `0059`'s single `<table>_system` policies already match the class. Tests: `tests/unit/rls-policies.test.ts` went from 2 failed and 26 passed on main to 28 passed. On a scratch PG16 (16.16), `tests/integration/rls-policies.test.ts`, `buyer-providers-migration.test.ts` and `buyer-providers.test.ts` gave 3 files, 39 passed. Cheap gates all exit 0: typecheck, eslint, prettier, `codebase:map --check`, `check:no-db`, `i18n:check`. No build needed.
