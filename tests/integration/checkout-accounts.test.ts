@@ -37,6 +37,13 @@ import {
   startCheckout,
 } from "@/modules/checkout";
 import type { SavedRecipient } from "@/modules/customers";
+import * as customers from "@/modules/customers";
+
+// AC-81: a spy over the real writer, so "not called" is observable while every call still runs.
+vi.mock("@/modules/customers", async (original) => {
+  const real = await original<typeof import("@/modules/customers")>();
+  return { ...real, upsertGuestCustomer: vi.fn(real.upsertGuestCustomer) };
+});
 import type { OrderExecutor } from "@/modules/orders";
 import { FakePaymentProvider } from "@/modules/payments/fake";
 import type { PaymentTransaction } from "@/modules/payments/lifecycle";
@@ -492,11 +499,13 @@ describeDb(`accounts at checkout (${server.reason})`, () => {
         await tx`SELECT to_jsonb(c) AS c FROM customer c WHERE id = ${customerId}`;
       expect(after).toEqual(before);
 
+      vi.mocked(customers.upsertGuestCustomer).mockClear();
       const placed = await placeBasket(
         ctx(connection, token, session, OPEN, 3),
         await total(connection, token),
       );
       if (placed.kind !== "placed") throw new Error(placed.kind);
+      expect(customers.upsertGuestCustomer).not.toHaveBeenCalled();
       const orders = await tx<{ customer_id: string; email: string }[]>`
         SELECT customer_id, buyer_snapshot ->> 'email' AS email FROM "order"
          WHERE purchase_id = ${placed.purchaseId}`;
@@ -519,6 +528,7 @@ describeDb(`accounts at checkout (${server.reason})`, () => {
       await fill(connection, token, 1, session);
       await buyer(connection, token, session, CRAFTED_EMAIL);
       const gone: CheckoutAccess = { ...GUEST, providers: [] };
+      vi.mocked(customers.upsertGuestCustomer).mockClear();
       const placed = await placeBasket(
         ctx(connection, token, gone, OPEN, 3),
         await total(connection, token),
@@ -530,6 +540,7 @@ describeDb(`accounts at checkout (${server.reason})`, () => {
          WHERE o.purchase_id = ${placed.purchaseId}`;
       // The draft holds the account's email (saved while signed in); the guest path upserts it,
       // which finds the same customer by address: never another person's.
+      expect(customers.upsertGuestCustomer).toHaveBeenCalledTimes(1);
       expect(order?.email).toBe(ACCOUNT_EMAIL);
     });
   });
