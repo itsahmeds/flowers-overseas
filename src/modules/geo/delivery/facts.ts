@@ -16,6 +16,7 @@ import { logger } from "@/lib/logger";
 
 import { calendarDayProvider } from "../calendar-days/provider.ts";
 import type { CapacityExecutor } from "../db/capacity.ts";
+import type { PeakReadinessFacts } from "../db/capacity-jobs.ts";
 import type { IsoDate } from "../occasions/index.ts";
 import type { DayCapacity } from "./capacity.ts";
 import type { DeliveryCalendarDay, DeliveryCapacityDay } from "./types.ts";
@@ -44,6 +45,16 @@ export async function dayCapacityIn(
 ): Promise<readonly DayCapacity[]> {
   const { dayCapacity } = await import("../db/capacity.ts");
   return dayCapacity(executor, query);
+}
+
+/** One peak date's readiness digest facts (spec 024 AC-26), its module loaded on first use. */
+export async function peakReadinessFactsIn(
+  executor: CapacityExecutor,
+  iso2: string,
+  date: string,
+): Promise<PeakReadinessFacts> {
+  const { peakReadinessFacts } = await import("../db/capacity-jobs.ts");
+  return peakReadinessFacts(executor, iso2, date);
 }
 
 /** Is `delivery.capacity` on for the destination? A flag row missing reads as off. */

@@ -56,6 +56,10 @@ export const NOTIFICATION_TEMPLATE_KEYS = [
   "contract-review-passed",
   // spec 022a §5.2 (TASK-370): B9, the review invitation, a day after the delivery photo.
   "review-invite",
+  // spec 024 §5.2 (TASK-499): A2, a date's capacity reaching 80 % or 100 %, and A3, the peak
+  // readiness digest 14 and 3 days before a peak date.
+  "capacity-threshold",
+  "peak-readiness",
 ] as const;
 export type NotificationTemplateKey =
   (typeof NOTIFICATION_TEMPLATE_KEYS)[number];
@@ -83,6 +87,9 @@ export const NOTIFICATION_JOBS = [
   "payouts.statement_email",
   "partners.contract_reminders",
   "review.request",
+  // spec 024 §5.2 (TASK-499): A2 from `capacity.watch`, A3 from `peak.readiness`; about no order.
+  "capacity.watch",
+  "peak.readiness",
 ] as const;
 export type NotificationJob = (typeof NOTIFICATION_JOBS)[number];
 
@@ -276,6 +283,25 @@ export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
     template: "contract-review-passed",
     audience: "ops",
     trigger: "partners.contract_reminders",
+    from: ANY,
+    modes: LIVE,
+  },
+  // Spec 024 §5.2, AC-25, AC-26 (TASK-499): about a destination date, no order
+  // (`sendOpsJobNotification`, keyed `{iso2}:{date}:{threshold}` and `{iso2}:{date}:{lead}`);
+  // `live`, as a `live` destination's `live` orders are what they count.
+  {
+    code: "A2",
+    template: "capacity-threshold",
+    audience: "ops",
+    trigger: "capacity.watch",
+    from: ANY,
+    modes: LIVE,
+  },
+  {
+    code: "A3",
+    template: "peak-readiness",
+    audience: "ops",
+    trigger: "peak.readiness",
     from: ANY,
     modes: LIVE,
   },

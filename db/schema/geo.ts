@@ -563,6 +563,53 @@ export const countryCalendarDay = pgTable(
   ],
 );
 
+/** The capacity states `capacity.watch` records (spec 024 §5.2 `DayCapacity.state`). */
+export const capacityWatchStates = ["open", "full", "noFlorists"] as const;
+/** The order modes capacity is counted in (`live`, and `test` for demo florists). */
+export const capacityWatchModes = ["live", "test"] as const;
+
+/**
+ * What `capacity.watch` last recorded for one destination date (spec 024 §5.2, `0062`; TASK-499):
+ * its capacity state (a change purges `delivery:{iso2}`) and the thresholds already alerted (each
+ * once). Counts and states only. Written by the watch's system transactions alone.
+ */
+export const capacityWatch = pgTable(
+  "capacity_watch",
+  {
+    countryId: uuid("country_id")
+      .notNull()
+      .references(() => country.id, { onDelete: "restrict" }),
+    date: date("date", { mode: "string" }).notNull(),
+    mode: text("mode").notNull(),
+    state: text("state").notNull(),
+    alerted: smallint("alerted")
+      .array()
+      .notNull()
+      .default(sql`'{}'::smallint[]`),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: "capacity_watch_pkey",
+      columns: [table.countryId, table.date, table.mode],
+    }),
+    check(
+      "capacity_watch_mode_check",
+      sql.raw(`mode in ${valueList(capacityWatchModes)}`),
+    ),
+    check(
+      "capacity_watch_state_check",
+      sql.raw(`state in ${valueList(capacityWatchStates)}`),
+    ),
+    check(
+      "capacity_watch_alerted_check",
+      sql`${table.alerted} <@ array[80, 100]::smallint[]`,
+    ),
+  ],
+);
+
 /** Parts per million as a `bigint`, never a float (§7): 1 EUR = 4.3215 PLN is `4321500`. */
 export const fxRate = pgTable(
   "fx_rate",

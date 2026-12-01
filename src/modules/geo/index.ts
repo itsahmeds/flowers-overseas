@@ -254,7 +254,13 @@ export {
   capacityFlagOn,
   dayCapacityIn,
   deliveryFacts,
+  peakReadinessFactsIn,
 } from "./delivery/facts.ts";
+// Spec 024 §5.2 (TASK-499): the peak readiness digest's facts (A3).
+export type {
+  PeakReadinessFacts,
+  ReadinessFlorist,
+} from "./db/capacity-jobs.ts";
 // A destination's capacity per date (spec 024 §5.2; TASK-496).
 export {
   DayCapacitySchema,
