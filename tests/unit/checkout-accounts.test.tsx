@@ -27,6 +27,23 @@ import type { SavedRecipient } from "../../src/modules/customers";
 import { loadMessages } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 
+vi.mock("next-intl/server", () => ({
+  getTranslations: ({
+    locale,
+    namespace,
+  }: {
+    locale: string;
+    namespace?: string;
+  }) =>
+    Promise.resolve(
+      createTranslator({
+        locale,
+        messages: loadMessages(locale, MESSAGE_NAMESPACES),
+        ...(namespace === undefined ? {} : { namespace }),
+      } as Parameters<typeof createTranslator>[0]),
+    ),
+}));
+
 vi.mock("../../src/app/[locale]/(account)/account/provider-actions", () => ({
   startProviderSignIn: vi.fn(),
 }));
@@ -40,18 +57,6 @@ const {
   await import("../../src/app/[locale]/(checkout)/_views/AccountTouchpoints.tsx");
 
 const ROOT = new URL("../../", import.meta.url);
-
-const translator = (namespace?: string) =>
-  createTranslator({
-    locale: "en-gb",
-    messages: loadMessages("en-gb", MESSAGE_NAMESPACES),
-    ...(namespace === undefined ? {} : { namespace }),
-  } as Parameters<typeof createTranslator>[0]) as unknown as (
-    key: string,
-    values?: Record<string, unknown>,
-  ) => string;
-const t = translator("checkout");
-const all = translator();
 
 const T0 = new Date("2026-10-01T09:00:00.000Z");
 const saved = (
@@ -134,7 +139,7 @@ const draft = (
 /* ------------------------------------------------------------------------------------------- */
 
 describe("signedInFor (item 1)", () => {
-  it("counts a session only in test and live with account on", () => {
+  it("counts a session only in test and live with account on", async () => {
     expect(signedInFor(SIGNED_IN, "test")?.customerId).toBe(CUSTOMER);
     expect(signedInFor(SIGNED_IN, "live")?.customerId).toBe(CUSTOMER);
     expect(signedInFor(SIGNED_IN, "demo")).toBeNull();
@@ -145,7 +150,7 @@ describe("signedInFor (item 1)", () => {
 });
 
 describe("accountScreen (AC-80, AC-81, AC-83, AC-84, AC-107)", () => {
-  it("a guest's step 3: the row with the providers on offer; none in demo or with account off", () => {
+  it("a guest's step 3: the row with the providers on offer; none in demo or with account off", async () => {
     expect(
       accountScreen(GUEST, draft("test"), "details", PL_LINE)?.details,
     ).toEqual({
@@ -177,7 +182,7 @@ describe("accountScreen (AC-80, AC-81, AC-83, AC-84, AC-107)", () => {
     }
   });
 
-  it("a signed-in step 3: the account's email and no provider; the prefill until the buyer is saved", () => {
+  it("a signed-in step 3: the account's email and no provider; the prefill until the buyer is saved", async () => {
     const screen = accountScreen(SIGNED_IN, draft("test"), "details", PL_LINE);
     expect(screen?.details).toEqual({
       kind: "signedIn",
@@ -197,7 +202,7 @@ describe("accountScreen (AC-80, AC-81, AC-83, AC-84, AC-107)", () => {
     ).toBeNull();
   });
 
-  it("step 1 lists only the line country's saved recipients, in the profile's order", () => {
+  it("step 1 lists only the line country's saved recipients, in the profile's order", async () => {
     const screen = accountScreen(
       SIGNED_IN,
       draft("test"),
@@ -234,7 +239,7 @@ describe("accountScreen (AC-80, AC-81, AC-83, AC-84, AC-107)", () => {
     ).toBeNull();
   });
 
-  it("the save box: offered under the limit, absent for a recipient from a saved one and at 20 with other ticks", () => {
+  it("the save box: offered under the limit, absent for a recipient from a saved one and at 20 with other ticks", async () => {
     expect(
       accountScreen(SIGNED_IN, draft("test"), "recipient", PL_LINE)?.saveBox,
     ).toBe(true);
@@ -265,7 +270,7 @@ describe("accountScreen (AC-80, AC-81, AC-83, AC-84, AC-107)", () => {
 });
 
 describe("savedRecipientValues (item 6, AC-83)", () => {
-  it("copies exactly name, phone, address lines, postcode and city; place kind and note empty", () => {
+  it("copies exactly name, phone, address lines, postcode and city; place kind and note empty", async () => {
     expect(
       savedRecipientValues(PL_1, [
         "fullName",
@@ -285,7 +290,7 @@ describe("savedRecipientValues (item 6, AC-83)", () => {
     });
   });
 
-  it("splits a German street line into street and house number, and fills c/o", () => {
+  it("splits a German street line into street and house number, and fills c/o", async () => {
     expect(
       savedRecipientValues(DE_1, [
         "fullName",
@@ -320,15 +325,13 @@ function screen(overrides: Partial<StepScreen>): StepScreen {
     ...overrides,
   } as unknown as StepScreen;
 }
-function row(
+async function row(
   account: StepScreen["account"],
   step: StepScreen["step"] = "details",
-): string {
-  const element = DetailsAccountRow({
+): Promise<string> {
+  const element = await DetailsAccountRow({
     screen: screen(account === undefined ? { step } : { step, account }),
     signOut,
-    t,
-    all,
   });
   return element === null ? "" : renderToStaticMarkup(element);
 }
@@ -341,8 +344,8 @@ const guestRow = (providers: ("google" | "apple")[]) =>
   });
 
 describe("step 3's account row (AC-80, AC-107)", () => {
-  it("both providers: two secondary buttons, each in its own post form with return=checkout, then the one link", () => {
-    const html = guestRow(["google", "apple"]);
+  it("both providers: two secondary buttons, each in its own post form with return=checkout, then the one link", async () => {
+    const html = await guestRow(["google", "apple"]);
     expect(html.match(/<form/gu)).toHaveLength(2);
     expect(
       html.match(/<input type="hidden" name="return" value="checkout"\/>/gu),
@@ -365,17 +368,17 @@ describe("step 3's account row (AC-80, AC-107)", () => {
     expect(html).not.toMatch(/<dialog|type="password"|type="email"/u);
   });
 
-  it("one provider off: only the other's button; none on offer: the link alone", () => {
-    const apple = guestRow(["apple"]);
+  it("one provider off: only the other's button; none on offer: the link alone", async () => {
+    const apple = await guestRow(["apple"]);
     expect(apple).not.toContain('value="google"');
     expect(apple.match(/<form/gu)).toHaveLength(1);
-    const none = guestRow([]);
+    const none = await guestRow([]);
     expect(none).not.toContain("<form");
     expect(none).toContain('href="/en-gb/account?return=checkout"');
   });
 
-  it("signed in: the account's email as text in <bdi>, no email input, and 'Not you? Sign out' posting the locale only", () => {
-    const html = row({
+  it("signed in: the account's email as text in <bdi>, no email input, and 'Not you? Sign out' posting the locale only", async () => {
+    const html = await row({
       details: { kind: "signedIn", email: "anna@example.com" },
       savedRecipients: [],
       saveBox: false,
@@ -392,11 +395,11 @@ describe("step 3's account row (AC-80, AC-107)", () => {
     expect(html).toContain(">Not you? Sign out</button>");
   });
 
-  it("nothing in demo, with account off, or on another step", () => {
-    expect(row(null)).toBe("");
-    expect(row(undefined)).toBe("");
+  it("nothing in demo, with account off, or on another step", async () => {
+    expect(await row(null)).toBe("");
+    expect(await row(undefined)).toBe("");
     expect(
-      row(
+      await row(
         {
           details: { kind: "guest", providers: ["google"] },
           savedRecipients: [],
@@ -408,7 +411,7 @@ describe("step 3's account row (AC-80, AC-107)", () => {
     ).toBe("");
   });
 
-  it("the link carries only return=checkout", () => {
+  it("the link carries only return=checkout", async () => {
     expect(checkoutSignInHref("pl")).toBe("/pl/account?return=checkout");
   });
 });
@@ -425,8 +428,8 @@ describe("a line's step 1 (AC-83, AC-84)", () => {
       },
     });
 
-  it("each saved recipient is a submit naming its id in the body, labelled 'Use {name}, {city}'", () => {
-    const element = SavedRecipientList({ screen: recipientScreen(true), t });
+  it("each saved recipient is a submit naming its id in the body, labelled 'Use {name}, {city}'", async () => {
+    const element = await SavedRecipientList({ screen: recipientScreen(true) });
     const html = element === null ? "" : renderToStaticMarkup(element);
     expect(html).toContain(">Your saved recipients</h2>");
     expect(html).toContain("<bdi>Maria</bdi>, <bdi>Warszawa</bdi>");
@@ -438,13 +441,11 @@ describe("a line's step 1 (AC-83, AC-84)", () => {
     expect(html).not.toMatch(/checked|<input/u);
   });
 
-  it("the box: unticked, the exact label and hint, hidden by :has() for the three place kinds", () => {
-    const element = SaveRecipientBox({
+  it("the box: unticked, the exact label and hint, hidden by :has() for the three place kinds", async () => {
+    const element = await SaveRecipientBox({
       screen: recipientScreen(true),
       checked: false,
       fromSaved: false,
-      t,
-      all,
     });
     const html = element === null ? "" : renderToStaticMarkup(element);
     expect(html).toContain(
@@ -465,23 +466,19 @@ describe("a line's step 1 (AC-83, AC-84)", () => {
     expect(html).not.toContain("value=home]");
   });
 
-  it("no box for a recipient from a saved one, or where the screen offers none", () => {
+  it("no box for a recipient from a saved one, or where the screen offers none", async () => {
     expect(
-      SaveRecipientBox({
+      await SaveRecipientBox({
         screen: recipientScreen(true),
         checked: false,
         fromSaved: true,
-        t,
-        all,
       }),
     ).toBeNull();
     expect(
-      SaveRecipientBox({
+      await SaveRecipientBox({
         screen: recipientScreen(false),
         checked: false,
         fromSaved: false,
-        t,
-        all,
       }),
     ).toBeNull();
   });
@@ -492,7 +489,7 @@ describe("step 3's letter order (AC-106) and the details form (AC-81)", () => {
     new URL("src/app/[locale]/(checkout)/_views/CheckoutView.tsx", ROOT),
     "utf8",
   );
-  it("the panel, then the account row, then the details form", () => {
+  it("the panel, then the account row, then the details form", async () => {
     const letter = view.slice(view.indexOf('data-fo-details-letter=""'));
     const order = ["{express}", "{accountRow}", "<StepForm"].map((marker) =>
       letter.indexOf(marker),
@@ -500,7 +497,7 @@ describe("step 3's letter order (AC-106) and the details form (AC-81)", () => {
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
-  it("a signed-in buyer's details form has no email input", () => {
+  it("a signed-in buyer's details form has no email input", async () => {
     expect(view).toMatch(
       /\{signedIn \? null : \(\s*<TextField\s+autoComplete="email"/u,
     );
@@ -527,7 +524,7 @@ const formAction = (source: Record<string, string>): string | undefined =>
   )?.[1];
 
 describe("step 3's form-action (AC-107, spec 018 S.2)", () => {
-  it("names the two provider origins when a provider is configured", () => {
+  it("names the two provider origins when a provider is configured", async () => {
     expect(formAction({ ...STRIPE, ...GOOGLE })).toBe(
       ["'self'", ...PROVIDER_FORM_ACTION_SOURCES].join(" "),
     );
@@ -535,14 +532,14 @@ describe("step 3's form-action (AC-107, spec 018 S.2)", () => {
       ["'self'", ...PROVIDER_FORM_ACTION_SOURCES].join(" "),
     );
   });
-  it("stays 'self' without a provider's configuration, and the policy stays static with neither", () => {
+  it("stays 'self' without a provider's configuration, and the policy stays static with neither", async () => {
     expect(formAction(STRIPE)).toBe("'self'");
     expect(checkoutCspHeaders("/en-gb/checkout", {})).toBeNull();
     expect(
       checkoutCspHeaders("/en-gb/checkout", GOOGLE, () => NONCE)?.[0]?.key,
     ).toBe(CSP_REPORT_ONLY_HEADER);
   });
-  it("no other path gains a provider origin", () => {
+  it("no other path gains a provider origin", async () => {
     expect(
       checkoutCspHeaders("/en-gb/checkout/done", { ...STRIPE, ...GOOGLE }),
     ).toBeNull();
@@ -568,7 +565,7 @@ function files(dir: URL): string[] {
 }
 
 describe("the seams (AC-85)", () => {
-  it("nothing under src/modules/checkout reads a session, an auth cookie or an account table", () => {
+  it("nothing under src/modules/checkout reads a session, an auth cookie or an account table", async () => {
     for (const file of files(new URL("src/modules/checkout/", ROOT))) {
       const text = readFileSync(file, "utf8");
       expect(text, file).not.toMatch(
@@ -577,7 +574,7 @@ describe("the seams (AC-85)", () => {
     }
   });
 
-  it("under (checkout), only the account source and the sign-out touch the buyer surface", () => {
+  it("under (checkout), only the account source and the sign-out touch the buyer surface", async () => {
     const touching = files(new URL("src/app/[locale]/(checkout)/", ROOT))
       .filter((file) =>
         /@\/lib\/auth|checkout-profile|saveRecipientFromOrder/u.test(
@@ -632,12 +629,12 @@ describe("the six keys (AC-86)", () => {
         messages,
       );
 
-  it("en carries the spec's exact text", () => {
+  it("en carries the spec's exact text", async () => {
     const en = read("messages/en.json");
     for (const key of NEW_KEYS) expect(at(en, key), key).toBe(EN[key]);
   });
 
-  it("de and pl carry drafts; no dash, no relay word, no review field in any locale", () => {
+  it("de and pl carry drafts; no dash, no relay word, no review field in any locale", async () => {
     for (const locale of ["en", "de", "pl"]) {
       const messages = read(`messages/${locale}.json`);
       const meta = read(`messages/${locale}.meta.json`);

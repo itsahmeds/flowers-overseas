@@ -1309,20 +1309,17 @@ export async function CheckoutStepBody({
       ) : null}
       {screen.step === "recipient" ? (
         <>
-          <SavedRecipientList screen={screen} t={t} />
+          {await SavedRecipientList({ screen })}
           {fromSaved ? hidden("fromSaved", "on") : null}
           <RecipientFields echo={echo} line={line} screen={screen} />
-          <SaveRecipientBox
-            all={all}
-            checked={
+          {await SaveRecipientBox({
+            screen,
+            checked:
               echo === undefined
                 ? line.recipient?.saveForNextTime === true
-                : echo.values["saveForNextTime"] === "on"
-            }
-            fromSaved={fromSaved}
-            screen={screen}
-            t={t}
-          />
+                : echo.values["saveForNextTime"] === "on",
+            fromSaved,
+          })}
         </>
       ) : screen.step === "card" ? (
         <CardFields echo={echo} line={line} screen={screen} />
@@ -1870,7 +1867,7 @@ export async function CheckoutStepPage({
       : null;
   // Spec 010 AC-80, AC-81, AC-106, AC-107 (TASK-419, TASK-420): step 3's account row, under the
   // express divider and above the details form.
-  const accountRow = DetailsAccountRow({ screen, signOut, t, all });
+  const accountRow = await DetailsAccountRow({ screen, signOut });
   const gone =
     line?.availability.status === "date_gone" ? line.availability : null;
   const goneDay =

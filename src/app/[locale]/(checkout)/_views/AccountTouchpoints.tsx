@@ -17,6 +17,7 @@
  *
  * Names, cities and the email sit in `<bdi>`. Logical properties only, every target 44 px.
  */
+import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 
 import type { LocaleCode } from "@/config/locales";
@@ -29,8 +30,6 @@ import { FIELD, FIELD_LABEL } from "@/modules/ui/checkout/styles";
 import { ProviderButton } from "@/modules/ui/primitives/ProviderButton";
 
 import { startProviderSignIn } from "../../(account)/account/provider-actions";
-
-type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 /** `.sso-acct .ilink`: a quiet text link, 44 px tall. */
 const QUIET_LINK =
@@ -47,19 +46,23 @@ export function checkoutSignInHref(locale: LocaleCode): string {
 }
 
 /** Step 3's account row, or `null` where AC-80 and AC-107 render nothing. */
-export function DetailsAccountRow({
+export async function DetailsAccountRow({
   screen,
   signOut,
-  t,
-  all,
 }: {
   readonly screen: StepScreen;
   readonly signOut: SignOutAction | undefined;
-  readonly t: Translate;
-  readonly all: Translate;
-}): ReactElement | null {
+}): Promise<ReactElement | null> {
   const details = screen.account?.details ?? null;
   if (screen.step !== "details" || details === null) return null;
+  const t = await getTranslations({
+    locale: screen.locale,
+    namespace: "checkout",
+  });
+  const auth = await getTranslations({
+    locale: screen.locale,
+    namespace: "auth",
+  });
   if (details.kind === "signedIn") {
     return (
       <div className={FIELD} data-fo-account-signed-in="">
@@ -104,11 +107,11 @@ export function DetailsAccountRow({
               <input name="return" type="hidden" value="checkout" />
               <input name="locale" type="hidden" value={screen.locale} />
               <ProviderButton
-                label={all(
+                label={
                   provider === "google"
-                    ? "auth.account.continueGoogle"
-                    : "auth.account.continueApple",
-                )}
+                    ? auth("account.continueGoogle")
+                    : auth("account.continueApple")
+                }
                 provider={provider}
                 size="secondary"
               />
@@ -128,15 +131,17 @@ export function DetailsAccountRow({
 }
 
 /** A line's saved recipients of its country, each a "Use" submit (item 6, AC-83). */
-export function SavedRecipientList({
+export async function SavedRecipientList({
   screen,
-  t,
 }: {
   readonly screen: StepScreen;
-  readonly t: Translate;
-}): ReactElement | null {
+}): Promise<ReactElement | null> {
   const saved = screen.account?.savedRecipients ?? [];
   if (screen.step !== "recipient" || saved.length === 0) return null;
+  const t = await getTranslations({
+    locale: screen.locale,
+    namespace: "checkout",
+  });
   return (
     <section
       aria-labelledby="co-saved-heading"
@@ -179,23 +184,27 @@ export function SavedRecipientList({
  * The save box (item 7, AC-84): unticked unless the buyer ticked it, never for a recipient filled
  * from a saved one, hidden while a place kind that is never saved is chosen.
  */
-export function SaveRecipientBox({
+export async function SaveRecipientBox({
   screen,
   checked,
   fromSaved,
-  t,
-  all,
 }: {
   readonly screen: StepScreen;
   readonly checked: boolean;
   readonly fromSaved: boolean;
-  readonly t: Translate;
-  readonly all: Translate;
-}): ReactElement | null {
+}): Promise<ReactElement | null> {
   if (screen.step !== "recipient" || screen.account?.saveBox !== true) {
     return null;
   }
   if (fromSaved) return null;
+  const t = await getTranslations({
+    locale: screen.locale,
+    namespace: "checkout",
+  });
+  const account = await getTranslations({
+    locale: screen.locale,
+    namespace: "account",
+  });
   return (
     <div
       className="group-has-[[name=placeKind][value=cemetery]:checked]/co-recipient:hidden group-has-[[name=placeKind][value=funeral_home]:checked]/co-recipient:hidden group-has-[[name=placeKind][value=hospital]:checked]/co-recipient:hidden"
@@ -203,7 +212,7 @@ export function SaveRecipientBox({
     >
       <ReminderConsentCheckbox
         checked={checked}
-        hint={all("account.recipients.saveHint")}
+        hint={account("recipients.saveHint")}
         id="co-save-recipient"
         label={t("recipient.saveForNextTime")}
         name="saveForNextTime"
