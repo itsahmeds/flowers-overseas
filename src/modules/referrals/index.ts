@@ -59,6 +59,7 @@ export {
   qualifies,
 } from "./rules";
 export {
+  NO_SETTING_ROW,
   type ReadinessGap,
   type ReadinessSources,
   ReferralProgrammeSaveSchema,
