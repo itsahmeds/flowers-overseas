@@ -59,9 +59,9 @@ const SKELETON_COLUMNS = {
 } as const;
 
 export interface ExpressPriceCopy {
-  /** `checkout.price.changed` with `{old}` and `{new}` left as slots and its `<b>` kept. */
+  /** The price notice's sentence, with `{old}` and `{new}` left as slots and its `<b>` kept. */
   readonly message: string;
-  /** `checkout.price.confirm` with `{new}` left as a slot. */
+  /** Its "Continue at" label, with `{new}` left as a slot. */
   readonly confirm: string;
 }
 
@@ -106,7 +106,7 @@ interface AnalyticsWindow {
 const loadExpressStripe: ExpressStripeLoader = (key, locale) =>
   loadStripeGlobal<ExpressStripeLike>(key, locale);
 
-/** The `<b>` of `checkout.price.changed` as React, the rest as text (no HTML is injected). */
+/** The `<b>` of the price notice as React, the rest as text (no HTML is injected). */
 function bolded(text: string): ReactNode[] {
   return text
     .split(/<\/?b>/u)

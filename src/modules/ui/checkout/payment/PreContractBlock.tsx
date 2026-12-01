@@ -92,7 +92,7 @@ export interface CompactPreContractBlockProps {
   /** The total, formatted, and "Includes VAT and delivery". */
   readonly total: string;
   readonly included: string;
-  /** `checkout.legal.cancellation`, exactly. */
+  /** The lawyer-gated cancellation sentence, exactly. */
   readonly cancellation: string;
   readonly trader: string;
   readonly links: readonly { readonly label: string; readonly href: string }[];

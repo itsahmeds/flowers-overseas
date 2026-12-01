@@ -29,8 +29,8 @@ import {
 } from "./controller.ts";
 
 /**
- * The slots the server leaves in the price notice's strings (`checkout.price.changed`,
- * `.confirm`), which the island fills with `Intl`. Here, not in the island: a server component
+ * The slots the server leaves in the price notice's strings (the checkout's price sentence and
+ * its confirm label), which the island fills with `Intl`. Here, not in the island: a server component
  * importing a value from a `"use client"` file receives a client reference, not the string.
  */
 export const OLD_SLOT = "{old}";

@@ -33,6 +33,7 @@ import {
   runPaymentDeclined,
   runRecipientStep,
   startCheckout,
+  unpaidPurchase,
 } from "@/modules/checkout";
 import type { OrderExecutor } from "@/modules/orders";
 import { FakePaymentProvider } from "@/modules/payments/fake";
@@ -745,5 +746,74 @@ describeDb(`express checkout, server side (${server.reason})`, () => {
     } finally {
       for (const spy of spies) spy.mockRestore();
     }
+  });
+  /* TASK-422: the panel's server-visible conditions on the screen, and Link's defaults. */
+
+  async function expressOf(
+    connection: DraftConnection,
+    token: string,
+    step: string,
+    expressFlags: ExpressFlagReader = EXPRESS_ON,
+  ) {
+    const screen = await checkoutScreen({
+      locale: "pl",
+      token,
+      connection,
+      flags: OPEN,
+      expressFlags,
+      step,
+      now: () => at(2),
+    });
+    if (screen.kind !== "step") throw new Error(screen.kind);
+    return { step: screen.step, express: screen.express };
+  }
+
+  it("AC-54 (server half): step 3 carries the methods whose flags are on; step 2, a flag off and a pending price notice carry none", async () => {
+    await rolledBack(sql(), async (tx) => {
+      const { connection, token, total } = await basket(tx, 2);
+      expect(await expressOf(connection, token, "details")).toEqual({
+        step: "details",
+        express: { applePay: true, googlePay: true, link: true },
+      });
+      expect(
+        await expressOf(connection, token, "details", (key) =>
+          Promise.resolve(key !== "payments.method.google_pay"),
+        ),
+      ).toEqual({
+        step: "details",
+        express: { applePay: true, googlePay: false, link: true },
+      });
+      expect(await expressOf(connection, token, "card")).toEqual({
+        step: "card",
+        express: null,
+      });
+      expect(
+        await expressOf(connection, token, "details", (key, scope) =>
+          Promise.resolve(
+            !(key === "checkout.express_checkout" && scope?.kind === "country"),
+          ),
+        ),
+      ).toEqual({ step: "details", express: null });
+      // The buyer last saw another price for the first line: its notice is pending.
+      await tx`UPDATE checkout_draft_line SET last_seen_total_minor = ${total.amountMinor - 1}
+                WHERE position = 1`;
+      expect(await expressOf(connection, token, "details")).toEqual({
+        step: "details",
+        express: null,
+      });
+    });
+  });
+
+  it("AC-58: after a decline, the resumed step 4 has the buyer's email and name for Link", async () => {
+    await rolledBack(sql(), async (tx) => {
+      const { connection, token, total } = await basket(tx, 1);
+      const paid = await runPayExpress(ctx(connection, token, 2), body(total));
+      expect(paid.outcome).toBe("pay");
+      const unpaid = await unpaidPurchase(ctx(connection, token, 3));
+      expect(unpaid?.buyer).toEqual({
+        email: PAYER.email,
+        name: PAYER.name,
+      });
+    });
   });
 });
