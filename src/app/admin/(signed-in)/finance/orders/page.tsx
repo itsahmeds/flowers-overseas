@@ -1,10 +1,11 @@
 /**
- * @purpose GET /admin/finance/orders: one row per paid order with its figures, rates, status and reasons (030b AC-17, AC-18, AC-21, AC-24)
+ * @purpose GET /admin/finance/orders: one row per paid order with its figures, rates, status and reasons (030b AC-17, AC-18, AC-21, AC-24); the "Referred" filter (050 AC-39)
  * @spec 030b
  *
  * `finance.view` (admin only); Download CSV needs `finance.export`. Filters: the range, live or
- * test, country, florist and figures (final, provisional, rate missing), all in the query string
- * (codes and dates only). Each EUR figure has its rate, date and source beside it, the ones
+ * test, country, florist, figures (final, provisional, rate missing) and spec 050's "Referred"
+ * (orders of a purchase placed through a referral, AC-39), all in the query string (codes and
+ * dates only). A reduced order shows its list price under gross. Each EUR figure has its rate, date and source beside it, the ones
  * `orderMargin` used (AC-21); an order whose supply model is null or `agent` carries the
  * "Accountant to confirm" label whatever the config says (AC-18). Newest paid first; the CSV
  * lists paid on, then reference. Artboards `admin-finance-orders-{desktop,mobile}.dc.html`.
@@ -17,6 +18,7 @@ import {
   addDays,
   financeFigureFilters,
   financeOrders,
+  financeReferredFilters,
   marginBp as marginBpOf,
   type OrderMargin,
   parseFinanceRange,
@@ -64,6 +66,15 @@ function figureFilterOf(value: string | string[] | undefined): FigureFilter {
   return financeFigureFilters.find((filter) => filter === text) ?? "all";
 }
 
+type ReferredFilter = (typeof financeReferredFilters)[number];
+
+function referredFilterOf(
+  value: string | string[] | undefined,
+): ReferredFilter {
+  const text = typeof value === "string" ? value : value?.[0];
+  return financeReferredFilters.find((filter) => filter === text) ?? "all";
+}
+
 function NoRate(): ReactElement {
   return (
     <span className="text-ink-3">{adminT("admin.finance.orders.noRate")}</span>
@@ -106,6 +117,11 @@ function OrderRow({
         <div className="mt-[4px] flex flex-wrap gap-[4px]">
           <StatusChip order={order} />
           {order.needsAccountant ? <AccountantChip /> : null}
+          {order.referred ? (
+            <span className="bg-paper-2 text-ink-2 inline-flex rounded-full px-[8px] text-[12px] font-bold">
+              {adminT("admin.finance.orders.referredChip")}
+            </span>
+          ) : null}
         </div>
         <ReasonList reasons={order.reasons} />
       </AdminCell>
@@ -121,6 +137,13 @@ function OrderRow({
       </AdminCell>
       <AdminCell top align="end">
         {native(order.grossMinor, order.buyerCurrency)}
+        {order.listPriceMinor === order.grossMinor ? null : (
+          <span className="text-ink-3 block text-[12px]">
+            {adminT("admin.finance.orders.listPrice", {
+              amount: native(order.listPriceMinor, order.buyerCurrency),
+            })}
+          </span>
+        )}
         {needsRate(order.saleRate) ? <RateNote rate={order.saleRate} /> : null}
         {needsRate(order.settledRate) ? (
           <RateNote rate={order.settledRate} />
@@ -171,6 +194,7 @@ export default async function AdminFinanceOrdersPage({
   const query = await searchParams;
   const parsed = parseFinanceRange(query, session.timeZone, new Date());
   const figures = figureFilterOf(query["figures"]);
+  const referred = referredFilterOf(query["referred"]);
   const canExport = can(session.roles, "finance.export");
   const result = parsed.ok
     ? await readFinance(
@@ -182,6 +206,7 @@ export default async function AdminFinanceOrdersPage({
   const all = result?.orders ?? [];
   const shown = [...all]
     .filter((order) => figures === "all" || figureStatus(order) === figures)
+    .filter((order) => referred === "all" || order.referred)
     .reverse();
   const net = shown.reduce(
     (acc, order) => acc + (order.reporting?.net ?? 0n),
@@ -305,6 +330,16 @@ export default async function AdminFinanceOrdersPage({
                 filter === "all"
                   ? adminT("admin.finance.form.figuresAll")
                   : adminT(`admin.finance.status.${filter}`),
+            }))}
+          />
+          <RangeSelect
+            id="finance-referred"
+            name="referred"
+            label={adminT("admin.finance.form.referred")}
+            value={referred}
+            options={financeReferredFilters.map((filter) => ({
+              value: filter,
+              label: adminT(`admin.finance.form.referredOption.${filter}`),
             }))}
           />
         </RangeForm>

@@ -8,7 +8,9 @@
  *    zero, no FX buffer (spec 005's `convert` is a buyer-price function and is not used);
  *  - `rateOn`: the newest ECB row at most `rateLookbackDays` before the date; EUR is 1 000 000;
  *  - `refundVatEstimate`: the VAT of a refund pro rata to the order's gross, per rate;
- *  - `orderMargin`: §5.2's twelve steps, B = buyer currency, C = florist currency, R = EUR;
+ *  - `orderMargin`: §5.2's twelve steps, B = buyer currency, C = florist currency, R = EUR; the
+ *    referral reductions (spec 050 AC-39) only lead to gross (list price less them) and change
+ *    nothing from gross down;
  *  - `marginBp`, `rollUp`.
  *
  * Every amount is a `bigint` of minor units beside its ISO code. Rates are integer parts per
@@ -346,6 +348,12 @@ export interface FinanceOrderFacts {
   readonly siblings: readonly WeightedPart[];
   /** Every balance row of the purchase's payment. */
   readonly balance: readonly FinanceBalanceRow[];
+  /** Spec 050: this order's share of the friend's welcome offer (`order_reduction`), else 0. */
+  readonly friendOfferMinor: bigint;
+  /** Spec 050: this order's share of the store credit spent on it (`order_reduction`), else 0. */
+  readonly storeCreditMinor: bigint;
+  /** Spec 050: the order's purchase was placed through a referral (the "Referred" filter). */
+  readonly referred: boolean;
 }
 
 /** The reporting-currency figures of one order (§5.2 steps 1 to 10). */
@@ -378,6 +386,12 @@ export interface OrderMargin {
   readonly partnerCode: string | null;
   readonly partnerCity: string | null;
   readonly buyerCurrency: string;
+  /** Spec 050 (AC-39): the price before the referral reductions, `gross + friend offer + credit`. */
+  readonly listPriceMinor: bigint;
+  readonly friendOfferMinor: bigint;
+  readonly storeCreditMinor: bigint;
+  readonly referred: boolean;
+  /** What the buyer paid for this order: the list price less the reductions. */
   readonly grossMinor: bigint;
   /** VAT in the buyer currency, net of the VAT on succeeded refunds. */
   readonly vatMinor: bigint;
@@ -640,6 +654,10 @@ export function orderMargin(
     partnerCode: facts.partnerCode,
     partnerCity: facts.partnerCity,
     buyerCurrency: facts.buyerCurrency,
+    listPriceMinor: G + facts.friendOfferMinor + facts.storeCreditMinor,
+    friendOfferMinor: facts.friendOfferMinor,
+    storeCreditMinor: facts.storeCreditMinor,
+    referred: facts.referred,
     grossMinor: G,
     vatMinor: vatB,
     vatIsEstimate,

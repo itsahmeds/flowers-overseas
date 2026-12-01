@@ -12754,5 +12754,69 @@
   "admin.plan.result": {
     "source": "human",
     "sourceHash": "585c27760cd2561cb5d3215a10b47456714ce586bc7f9a789b0823c1c1bb8814"
+  },
+  "admin.finance.tax.question.referralVat": {
+    "source": "human",
+    "sourceHash": "82a1306fe517372d66217349d64e642cdfe771d6f8f62e0bd1c2ab07d881a86e"
+  },
+  "admin.finance.money.listPrice": {
+    "source": "human",
+    "sourceHash": "5d5835fd6adc9d3668b491a9447d766a215843e652b4d200cb73371a1bb90c38"
+  },
+  "admin.finance.money.friendOffer": {
+    "source": "human",
+    "sourceHash": "6b4642b7e1e24881ed94f74b6afabe9194be1a636d241aa3f60a05db2f3d86e8"
+  },
+  "admin.finance.money.storeCredit": {
+    "source": "human",
+    "sourceHash": "2539b3c13a8905e2605a998a608dc19b30feba1c89fba6cb88f2ec2a4fdd43ce"
+  },
+  "admin.finance.referrals.title": {
+    "source": "human",
+    "sourceHash": "76ffc344c6ae80b58b96bbff96722d32fb251e3e73cdbf57de94d81031f8693f"
+  },
+  "admin.finance.referrals.cost": {
+    "source": "human",
+    "sourceHash": "e84d18a4488e73e5ae024755afceb43a754e68166dd7382ea4cdad0cfbcff483"
+  },
+  "admin.finance.referrals.costNote": {
+    "source": "human",
+    "sourceHash": "bd5109a934e373af2a0ba397a9b02ee84f2826d012b8b72cb1b6e47331a6aa88"
+  },
+  "admin.finance.referrals.outstanding": {
+    "source": "human",
+    "sourceHash": "d55e7baa95a12cde7cf4c918721643b5e7217632d3982bcea6837f9becdbd156"
+  },
+  "admin.finance.referrals.outstandingNote": {
+    "source": "human",
+    "sourceHash": "35dd4295237eea6baebe692deca571acecebdd565d051b12ccb7e40c0b734716"
+  },
+  "admin.finance.referrals.note": {
+    "source": "human",
+    "sourceHash": "e5e57cf8136fc8f0d39b5ccaabb17c6f6d73cf65e29fd118c1c8f1f023fea6f8"
+  },
+  "admin.finance.referrals.link": {
+    "source": "human",
+    "sourceHash": "5f879055aba30b6e54130702d6e95161d1cf2d4018061d99743ff4e582b1774a"
+  },
+  "admin.finance.form.referred": {
+    "source": "human",
+    "sourceHash": "aeb7b00433003f75c286e214eccd11a1e4ba6fbd0d0413cb35864749821cc8e0"
+  },
+  "admin.finance.form.referredOption.all": {
+    "source": "human",
+    "sourceHash": "e655c2be4fa31ff363ce4dfcf818ad2f1a10b800dc7a375925c5e03de71c638b"
+  },
+  "admin.finance.form.referredOption.referred": {
+    "source": "human",
+    "sourceHash": "0346e4ec31082ecb89172c7cf79546bee3dbbe9ebf3215cff7066c04f68bb6d7"
+  },
+  "admin.finance.orders.referredChip": {
+    "source": "human",
+    "sourceHash": "0346e4ec31082ecb89172c7cf79546bee3dbbe9ebf3215cff7066c04f68bb6d7"
+  },
+  "admin.finance.orders.listPrice": {
+    "source": "human",
+    "sourceHash": "09666784dd82b3fcd0b42de93e8cba984d9e7f4c0459bc4ec64064ba12528333"
   }
 }
