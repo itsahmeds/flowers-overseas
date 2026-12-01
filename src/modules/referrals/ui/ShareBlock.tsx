@@ -16,11 +16,7 @@ import type { ReactElement } from "react";
 import type { LocaleCode } from "@/config/locales";
 import { infoPagePath } from "@/modules/content";
 import { formatList, formatMoney } from "@/modules/i18n";
-import {
-  checkoutButtonClass,
-  codeSlot,
-  withCodes,
-} from "@/modules/ui/checkout";
+import { checkoutButtonClass, codeSlot, withCodes } from "@/modules/ui";
 
 import { invitePath, type OfferMoney, type ShareOffer } from "../surfaces";
 import { ShareActions } from "./ShareActions";

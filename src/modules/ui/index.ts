@@ -645,3 +645,10 @@ export {
   reviewsPageHref,
 } from "./reviews/ReviewsPageView.tsx";
 export type { ReviewsPageViewProps } from "./reviews/ReviewsPageView.tsx";
+
+// Spec 050 §5.3 (TASK-486): the checkout button's class and the code slots, for the referral share
+// block. Pure and server-safe (`styles.ts` imports nothing, `codes.tsx` only React), so a client
+// island importing this barrel reaches no server code; the checkout's form layer stays behind
+// `./checkout` (TASK-528, plan/01 §5).
+export { buttonClass as checkoutButtonClass } from "./checkout/styles.ts";
+export { codeSlot, withCodes } from "./checkout/codes.tsx";

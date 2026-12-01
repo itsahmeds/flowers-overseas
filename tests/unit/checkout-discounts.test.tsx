@@ -40,11 +40,10 @@ import {
   DISCOUNT_REFUSAL_KEYS,
   discountRefusalMessage,
 } from "../../src/app/[locale]/(checkout)/_views/discount-messages.ts";
+import { codeSlot, withCodes } from "../../src/modules/ui/checkout/codes.tsx";
 import {
   DiscountCodeField,
   type DiscountFieldState,
-  codeSlot,
-  withCodes,
 } from "../../src/modules/ui/checkout/DiscountCodeField.tsx";
 import { OrderSummaryPanel } from "../../src/modules/ui/checkout/OrderSummaryPanel.tsx";
 import { ConfirmationRecap } from "../../src/modules/ui/checkout/ConfirmationRecap.tsx";
