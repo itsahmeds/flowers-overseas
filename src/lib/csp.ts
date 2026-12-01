@@ -316,6 +316,11 @@ export function newCspNonce(): string {
 export interface PayStepCspOptions extends CspOptions {
   /** This response's nonce, from `newCspNonce()`; anything else throws. */
   readonly nonce: string;
+  /**
+   * Spec 018 §14 A-founder-2026-10-25a S.2, S.5 (TASK-420): step 3's provider forms, so
+   * `form-action` is `'self'` and the two provider origins. Absent or false: the static value.
+   */
+  readonly providerForms?: boolean;
 }
 
 /**
@@ -363,6 +368,10 @@ export function payStepCspValue(
           ];
         case "connect-src":
           return [name, [...values, ...PAY_STEP_STRIPE_SOURCES.connect]];
+        case "form-action":
+          return options.providerForms === true
+            ? [name, ["'self'", ...PROVIDER_FORM_ACTION_SOURCES]]
+            : [name, values];
         default:
           return [name, values];
       }
