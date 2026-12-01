@@ -594,6 +594,8 @@ describe("the queue's admin copy", () => {
       text: "Szukaj",
       page: "1",
       pages: "2",
+      title: "Polish text",
+      subject: "nav.search",
     };
     for (const key of keys) {
       expect(adminT(key as never, values as never), key).not.toBe(key);

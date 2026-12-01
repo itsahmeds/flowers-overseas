@@ -4104,6 +4104,7 @@
       "noSource": "No English counterpart.",
       "messageAt": "Key {key} in {path}. Read-only: change it in a pull request.",
       "fileAt": "{path}. Read-only: change it in a pull request.",
+      "textRegion": "{title}, {subject}",
       "request": "Change requested: {note}",
       "suggested": "Suggested text: {text}",
       "approve": "Approve",
