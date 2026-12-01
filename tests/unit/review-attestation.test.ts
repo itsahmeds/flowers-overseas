@@ -224,11 +224,22 @@ describe("the input schemas and the refusals (AC-11)", () => {
 
   it("parses a decision, and refuses a malformed hash, subject or extra key", () => {
     expect(AttestInputSchema.parse(valid)).toMatchObject(valid);
+    // Slice B's repository subjects (spec 012b §2.9; TASK-302).
+    expect(
+      AttestInputSchema.parse({
+        ...valid,
+        subject: { kind: "message", ref: "nav.search.label", locale: "pl" },
+      }).subject,
+    ).toStrictEqual({ kind: "message", ref: "nav.search.label", locale: "pl" });
     for (const bad of [
       { ...valid, valueHash: "A".repeat(64) },
       { ...valid, valueHash: "a".repeat(63) },
       { ...valid, subject: { kind: "media_asset", ref: "x" } },
-      { ...valid, subject: { kind: "message", ref: "x", locale: "pl" } },
+      {
+        ...valid,
+        subject: { kind: "addon_translation", ref: "x", locale: "pl" },
+      },
+      { ...valid, subject: { kind: "message", ref: "x", locale: "PL" } },
       { ...valid, decision: "maybe" },
       { ...valid, attesterName: "someone else" },
     ]) {

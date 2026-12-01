@@ -52,6 +52,7 @@ import {
 } from "../../src/modules/seo/index.ts";
 import { consentView } from "../../src/modules/ui/consent/consentView.ts";
 import { footerView } from "../../src/modules/ui/layout/footerView.ts";
+import { withApprovedFiles } from "./support/fixture-review.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const FILES = staticInfoContentProvider.files();
@@ -510,26 +511,21 @@ describe("T-13 / AC-13: the cookie register and the re-open button", () => {
 
 describe("T-17 / AC-17: a legal page also needs lawyerReviewed to be indexed", () => {
   const path = "legal/en/cookies.md";
-  const reviewedOnly = fixtureInfoContentProvider(
-    overlay({
-      [path]: source(path).replace(
-        "reviewed: false",
-        'reviewed: true\nreviewedBy: "fixture"\nreviewedAt: "2026-10-24"',
-      ),
-    }),
+  const reviewedOnly = fixtureInfoContentProvider(overlay({}));
+  const lawyered = source(path).replace(
+    "lawyerReviewed: false\nlawyerReviewedAt: null",
+    'lawyerReviewed: true\nlawyerReviewedAt: "2026-10-24"',
   );
-  const both = fixtureInfoContentProvider(
-    overlay({
-      [path]: source(path)
-        .replace(
-          "reviewed: false",
-          'reviewed: true\nreviewedBy: "fixture"\nreviewedAt: "2026-10-24"',
-        )
-        .replace(
-          "lawyerReviewed: false\nlawyerReviewedAt: null",
-          'lawyerReviewed: true\nlawyerReviewedAt: "2026-10-24"',
-        ),
-    }),
+  const both = fixtureInfoContentProvider(overlay({ [path]: lawyered }));
+  // A reviewer approved each file's exact text in the review ledger (spec 012b §2.9).
+  const approvals = [source(path), lawyered].map(
+    (text) =>
+      ({
+        kind: "info_page_file",
+        path: `content/${path}`,
+        locale: "en",
+        text,
+      }) as const,
   );
 
   function directive(provider: typeof both) {
@@ -545,10 +541,13 @@ describe("T-17 / AC-17: a legal page also needs lawyerReviewed to be indexed", (
     ).directive;
   }
 
-  it("reviewed copy without the lawyer is noindex,follow; with the lawyer, index,follow", () => {
+  it("reviewed copy without the lawyer is noindex,follow; with the lawyer, index,follow", async () => {
     // Mutation: dropping `&& lawyerReviewed` from the legal head view turns the first line red.
-    expect(directive(reviewedOnly)).toBe(NOINDEX_FOLLOW);
-    expect(directive(both)).toBe(INDEX_FOLLOW);
+    const directives = await withApprovedFiles(approvals, () => [
+      directive(reviewedOnly),
+      directive(both),
+    ]);
+    expect(directives).toStrictEqual([NOINDEX_FOLLOW, INDEX_FOLLOW]);
   });
 
   it("every committed legal page is noindex in Phase 0", () => {

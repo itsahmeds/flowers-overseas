@@ -94,6 +94,5 @@ florists:
     note: "This is one example, not an average. We agree a fixed amount for each bouquet with you before your first order. It does not change with the exchange rate or with what the buyer paid."
 honestyAllow: []
 source: human
-reviewed: false
 updatedAt: "2026-10-23"
 ---

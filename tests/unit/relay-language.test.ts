@@ -33,13 +33,13 @@ import {
   sentencesOf,
   withoutDecidedStrings,
 } from "../../src/config/honesty.ts";
-import { MessageMetaManifestSchema } from "../../src/modules/i18n/schemas.ts";
 import {
   type CopyRecord,
   corridorCopy,
   forbiddenPhrasesIn,
   seedCopy,
 } from "../support/forbidden-phrases.ts";
+import { messageApproval, ledgerMeta } from "./support/approval.ts";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 type Locale = (typeof LOCALES)[number];
@@ -530,18 +530,19 @@ const hash = (text: string): string =>
   createHash("sha256").update(text).digest("hex");
 
 describe("the approved copy (spec 041 §14 A-founder-2026-10-14; spec 010 §14 A4.3)", () => {
-  const enMeta = MessageMetaManifestSchema.parse(readMessages("en.meta.json"));
+  const enMeta = ledgerMeta("en");
 
   for (const [key, text] of Object.entries(APPROVED)) {
     it(`\`${key}\` is the approved English, byte for byte, unreviewed or attested by the founder's record run`, () => {
       expect(at(CATALOGUES.en, key)).toBe(text);
       // `en-gb` inherits it: an override would bypass the approval.
       expect(at(CATALOGUES["en-gb"], key)).toBeUndefined();
-      if (enMeta[key]?.reviewed === true) {
+      const approval = messageApproval("en", key);
+      if (approval.reviewed === true) {
         // Only the founder's own record run may attest it, and only this hash.
-        expect(enMeta[key]?.reviewedBy).toMatch(FOUNDER_226);
+        expect(approval.reviewedBy).toMatch(FOUNDER_226);
       } else {
-        expect(enMeta[key]?.reviewedBy).toBeUndefined();
+        expect(approval.reviewedBy).toBeUndefined();
       }
       expect(enMeta[key]?.sourceHash).toBe(hash(text));
     });
@@ -549,15 +550,15 @@ describe("the approved copy (spec 041 §14 A-founder-2026-10-14; spec 010 §14 A
 
   for (const locale of ["de", "pl"] as const) {
     it(`\`${locale}\` drafts every approved key in ${locale}, unreviewed, from the new English`, () => {
-      const meta = MessageMetaManifestSchema.parse(
-        readMessages(`${locale}.meta.json`),
-      );
+      const meta = ledgerMeta(locale);
       for (const [key, text] of Object.entries(APPROVED)) {
         const value = at(CATALOGUES[locale], key);
         expect(typeof value, `${locale} ${key}`).toBe("string");
         expect(value, `${locale} ${key} is still the English`).not.toBe(text);
         expect(meta[key]?.source, `${locale} ${key}`).toBe("machine");
-        expect(meta[key]?.reviewed, `${locale} ${key}`).toBe(false);
+        expect(messageApproval(locale, key).reviewed, `${locale} ${key}`).toBe(
+          false,
+        );
         expect(meta[key]?.sourceHash, `${locale} ${key}`).toBe(hash(text));
       }
     });

@@ -94,24 +94,16 @@ describe("a malformed file fails, naming the field (AC-1, T-01)", () => {
     expect(result.issues[0]?.file).toBe("content/corridors/en/pl-guide.md");
   });
 
-  it("names `reviewedBy` when `reviewed: true` carries no reviewer", () => {
-    // The committed guide has been reviewed since 2026-09-16, so strip the reviewer fields to
-    // reproduce the malformed shape the rule exists for.
+  it("names `reviewed` when the frontmatter claims a review: the ledger holds it (spec 012b AC-31)", () => {
     const result = parseCorridorContent(
       "en/pl-guide.md",
-      withFields({
-        reviewed: true,
-        reviewedBy: undefined,
-        reviewedAt: undefined,
-      }),
+      withFields({ reviewed: true }),
     );
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.issues.map((issue) => issue.field)).toContain("reviewedBy");
-    expect(result.issues.map((issue) => issue.field)).toContain("reviewedAt");
-    expect(
-      result.issues.find((issue) => issue.field === "reviewedBy")?.message,
-    ).toContain("requires reviewedBy");
+    expect(result.issues.map((issue) => issue.message)).toContain(
+      'Unrecognized key: "reviewed"',
+    );
   });
 
   it("names `faq` when there are seven items", () => {

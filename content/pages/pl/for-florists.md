@@ -94,6 +94,5 @@ florists:
     note: "To jeden przykład, nie średnia. Przed pierwszym zamówieniem ustalamy z Tobą stałą kwotę za każdy bukiet. Nie zmienia się ona z kursem walut ani z tym, ile zapłacił kupujący."
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-23"
 ---

@@ -73,14 +73,14 @@ const CASES: readonly {
     field: "seoDescription",
   },
   {
-    rule: "reviewed-meta",
-    what: "reviewed: true with no reviewedBy",
+    rule: "review-field",
+    what: "a reviewedBy field: review is the ledger's (spec 012b AC-31)",
     files: () =>
       withFile("pages/en/about.md", (s) =>
-        s.replace("reviewed: false", "reviewed: true"),
+        s.replace("source: human", "source: human\nreviewedBy: someone"),
       ),
     file: "content/pages/en/about.md",
-    field: "reviewedBy",
+    field: "-",
   },
   {
     rule: "source-human",
@@ -278,7 +278,6 @@ changeLog:
     date: "2026-10-19"
     summary: "First draft."
 source: human
-reviewed: false
 updatedAt: "2026-10-19"
 ---
 ## Delivery

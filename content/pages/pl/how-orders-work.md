@@ -37,6 +37,5 @@ links:
     label: "Dla kwiaciarni"
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-23"
 ---

@@ -106,12 +106,26 @@ function zodIssues(file: string, error: z.ZodError): readonly InfoParseIssue[] {
 }
 
 /**
+ * Whether a human approved this file's exact text (`file` is repo-relative): the review ledger's
+ * answer (spec 012b §2.9, AC-32), which the caller passes (`./pages.ts`, the gate). A caller that
+ * passes none reads every file as unreviewed.
+ */
+export type FileReviewed = (
+  file: string,
+  locale: string,
+  source: string,
+) => boolean;
+
+const NOT_REVIEWED: FileReviewed = () => false;
+
+/**
  * Parse one file. A legal document in `en-gb` for `terms`, `privacy` or `cancellation` may not
  * `extends: en`, because the UK regime differs (spec 041 §2, AC-3).
  */
 export function parseInfoFile(
   relativePath: string,
   source: string,
+  isReviewed: FileReviewed = NOT_REVIEWED,
 ): InfoParseResult {
   const file = infoFilePath(relativePath);
   const facts = infoPathFacts(relativePath);
@@ -205,17 +219,29 @@ export function parseInfoFile(
     if (tokenIssues.length > 0) return { ok: false, issues: tokenIssues };
     return {
       ok: true,
-      file: { ...facts, kind: "trust", content: parsed.data, body },
+      file: {
+        ...facts,
+        kind: "trust",
+        content: {
+          ...parsed.data,
+          reviewed: isReviewed(file, facts.locale, source),
+        },
+        body,
+      },
     };
   }
   const parsed = LegalDocumentSchema.safeParse(frontmatter);
   if (!parsed.success)
     return { ok: false, issues: zodIssues(file, parsed.error) };
-  const bodyIssues = legalBodyIssues(file, facts.pageId, parsed.data, body);
+  const doc = {
+    ...parsed.data,
+    reviewed: isReviewed(file, facts.locale, source),
+  };
+  const bodyIssues = legalBodyIssues(file, facts.pageId, doc, body);
   if (bodyIssues.length > 0) return { ok: false, issues: bodyIssues };
   return {
     ok: true,
-    file: { ...facts, kind: "legal", content: parsed.data, body },
+    file: { ...facts, kind: "legal", content: doc, body },
   };
 }
 

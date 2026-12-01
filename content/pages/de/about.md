@@ -25,6 +25,5 @@ links:
     label: "Impressum"
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-25"
 ---

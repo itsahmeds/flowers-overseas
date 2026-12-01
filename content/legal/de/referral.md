@@ -30,7 +30,6 @@ labels:
     creditShare: "Höchster Anteil einer Bestellung, den Guthaben bezahlen kann:"
     unavailable: "Die aktuellen Beträge sehen Sie in Ihrem Konto und an der Kasse."
 source: machine
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 
