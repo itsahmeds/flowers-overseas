@@ -21,25 +21,18 @@ import { setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
 
-import { OCCASIONS } from "@/config/catalogue/occasions.data";
 import { FLORIST_PATHS } from "@/config/florists";
 import { isPausedMember, toDbContext } from "@/lib/auth/florist";
 import { withDbContext } from "@/lib/db";
 import { instantAt } from "@/modules/geo";
-import { formatDate, formatDateParts, loadMessages } from "@/modules/i18n";
+import { formatDate, loadMessages } from "@/modules/i18n";
 import { InboxNotice } from "@/modules/partners";
-import {
-  type FloristTranslator,
-  floristTranslator,
-} from "@/modules/partners/auth/copy";
+import { floristTranslator } from "@/modules/partners/auth/copy";
 import { floristDaysFacts } from "@/modules/partners/capacity/read";
-import {
-  type FloristDayRow,
-  floristDayRows,
-  rowsByMonth,
-} from "@/modules/partners/capacity/view";
+import { floristDayRows, rowsByMonth } from "@/modules/partners/capacity/view";
 import { DayEditForm } from "@/modules/partners/ui/portal/DayEditForm";
-import { DayList, type DayRowView } from "@/modules/partners/ui/portal/DayList";
+import { DayList } from "@/modules/partners/ui/portal/DayList";
+import { dayRowView } from "@/modules/partners/ui/portal/day-rows";
 
 import { SignedInFrame } from "../chrome";
 import { currentFloristContext } from "../request";
@@ -52,107 +45,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const NOON = 12 * 60;
-
-/** The occasion's name, or none for a key the catalogue does not know. */
-function occasionName(
-  key: string | null,
-  catalog: (key: string) => string,
-): string | undefined {
-  const occasion = OCCASIONS.find((candidate) => candidate.key === key);
-  return occasion === undefined ? undefined : catalog(occasion.labelKey);
-}
-
-function rowView(
-  row: FloristDayRow,
-  input: {
-    readonly t: FloristTranslator;
-    readonly catalog: (key: string) => string;
-    readonly locale: "en" | "pl" | "de";
-    readonly zone: string;
-    readonly usual: number;
-  },
-): DayRowView {
-  const { t, locale, zone } = input;
-  const instant = instantAt(row.date, NOON, zone);
-  const parts = formatDateParts(instant, locale, zone, "deliveryDate");
-  const label = formatDate(instant, locale, "deliveryDate", zone);
-  const occasion = occasionName(row.occasionKey, input.catalog);
-  const status = {
-    open: t("florist.days.booked", {
-      booked: row.booked,
-      capacity: row.capacity,
-    }),
-    dayOff: t("florist.days.dayOff"),
-    notSet: t("florist.days.busy", { occasion: occasion ?? "" }),
-    noDelivery: t("florist.days.noDelivery"),
-    holiday: t("florist.days.holiday"),
-  }[row.state];
-  const idBase = `day-${row.date}`;
-  return {
-    date: row.date,
-    weekday: parts.weekday,
-    day: parts.day,
-    status,
-    tone:
-      row.state === "dayOff"
-        ? "off"
-        : row.state === "noDelivery" || row.state === "holiday"
-          ? "na"
-          : "plain",
-    ...(occasion === undefined || row.state === "notSet"
-      ? {}
-      : { busy: t("florist.days.busy", { occasion }) }),
-    ...(row.setBy === null
-      ? {}
-      : {
-          badge:
-            row.setBy === "florist"
-              ? t("florist.days.setByYou")
-              : t("florist.days.setByUs"),
-        }),
-    ...(row.state === "notSet" ? { note: t("florist.days.notSet") } : {}),
-    ...(row.editable
-      ? {
-          edit: {
-            summary:
-              row.state === "notSet"
-                ? t("florist.days.setNumber")
-                : t("florist.days.change"),
-            summaryLabel:
-              row.state === "notSet"
-                ? t("florist.days.setNumberLabel", { date: label })
-                : t("florist.days.changeLabel", { date: label }),
-            form: (
-              <DayEditForm
-                action={saveDayAction}
-                date={row.date}
-                idBase={idBase}
-                value={Math.max(row.capacity, row.booked)}
-                min={row.booked}
-                dayOff={row.state === "dayOff"}
-                labels={{
-                  label: t("florist.days.edit.label"),
-                  have: t("florist.days.edit.have", {
-                    committed: row.booked,
-                  }),
-                  hint: t("florist.days.edit.hint", { min: row.booked }),
-                  save: t("florist.days.edit.save"),
-                  saving: t("florist.days.edit.saving"),
-                  useUsual: t("florist.days.edit.useUsual", {
-                    usual: input.usual,
-                  }),
-                  dayOff: t("florist.days.edit.dayOff"),
-                  reopen: t("florist.days.edit.reopen"),
-                  fewer: t("florist.days.edit.fewer"),
-                  more: t("florist.days.edit.more"),
-                }}
-              />
-            ),
-          },
-        }
-      : {}),
-  };
-}
 
 export default async function FloristDaysPage(): Promise<ReactElement> {
   const context = await currentFloristContext();
@@ -217,7 +109,8 @@ export default async function FloristDaysPage(): Promise<ReactElement> {
             facts.timeZone,
           ),
           rows: month.rows.map((row) =>
-            rowView(row, {
+            dayRowView(row, {
+              action: saveDayAction,
               t,
               catalog,
               locale: context.locale,
