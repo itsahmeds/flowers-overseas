@@ -591,6 +591,22 @@
     "source": "human",
     "sourceHash": "8976beed9a60477ff82d8bc8eb5fdb059d321ff56d1783597b7ac56f8908587c"
   },
+  "admin.flags.confirmBody.payments.airwallex.on": {
+    "source": "human",
+    "sourceHash": "42b6e8a7f09a779cd6730f0cfe1a79bf76dc78aa3743ada4d4f125a151b592ca"
+  },
+  "admin.flags.confirmBody.payments.airwallex.off": {
+    "source": "human",
+    "sourceHash": "b0611cf9d063d1affe0f344417863dae9b0abd495501e8679c65f1d397ec3b93"
+  },
+  "admin.flags.confirmBody.payments.fallback.on": {
+    "source": "human",
+    "sourceHash": "239f6331c79326010fd0db438e7bfc6a4bf80016d37ab7c1df72ebcc9cd76854"
+  },
+  "admin.flags.confirmBody.payments.fallback.off": {
+    "source": "human",
+    "sourceHash": "4f12f357b2832302cd23dd9fd232e2e8bed2b414a63a205acfc25508b361887a"
+  },
   "admin.flags.confirmBody.reviews.invite.off": {
     "source": "human",
     "sourceHash": "a349ce5d27afebcbe3e35e4a93b3ceec5c22bf31eb3925d1f772d7e169c76a91"

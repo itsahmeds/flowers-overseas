@@ -133,6 +133,15 @@ const CONFIRM_BODY = {
     on: "admin.flags.confirmBody.payments.stripe.on",
     off: "admin.flags.confirmBody.payments.stripe.off",
   },
+  // Spec 014 §12 (TASK-501): the fallback processor's kill switch and its per-destination switch.
+  "payments.airwallex": {
+    on: "admin.flags.confirmBody.payments.airwallex.on",
+    off: "admin.flags.confirmBody.payments.airwallex.off",
+  },
+  "payments.fallback": {
+    on: "admin.flags.confirmBody.payments.fallback.on",
+    off: "admin.flags.confirmBody.payments.fallback.off",
+  },
   // Spec 022a §12 (TASK-368): the two review switches.
   "reviews.invite": {
     on: "admin.flags.confirmBody.reviews.invite.on",

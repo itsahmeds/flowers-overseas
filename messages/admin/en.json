@@ -439,6 +439,14 @@
           "stripe": {
             "off": "New checkouts will go back to demo mode. Orders already paid keep moving. Type the flag's name to confirm.",
             "on": "Checkouts will take payments through Stripe wherever checkout is open. Type the flag's name to confirm."
+          },
+          "airwallex": {
+            "on": "Airwallex may take new payments for the destinations where the fallback is on. Type the flag's name to confirm.",
+            "off": "No new payment will go to Airwallex. Payments Airwallex already took still refund and reconcile. Type the flag's name to confirm."
+          },
+          "fallback": {
+            "on": "New checkouts to this country will pay through Airwallex instead of Stripe. Type the flag's name to confirm.",
+            "off": "New checkouts to this country will pay through Stripe again. Payments already taken stay where they are. Type the flag's name to confirm."
           }
         },
         "reviews": {
