@@ -3380,7 +3380,8 @@
           "seo_description_length": "Longer than 155 characters.",
           "contact": "Contains an email address, phone number or web address.",
           "competitor": "Names another flower company.",
-          "description_words": "Outside 60 to 90 words."
+          "description_words": "Outside 60 to 90 words.",
+          "formula_lead": "Text cannot start with =, +, -, @ or ', or with a tab."
         }
       },
       "photos": {

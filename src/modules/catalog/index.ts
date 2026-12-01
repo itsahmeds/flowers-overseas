@@ -796,3 +796,6 @@ export {
   type MarginVerdict,
   type MarginView,
 } from "./cms/margin.ts";
+
+// Spec 012b §14.10 (TASK-319): the bulk upload's columns, parser, plan and template writer.
+export * from "./import/index.ts";

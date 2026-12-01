@@ -25,6 +25,8 @@ export const HARD_RULES = [
   "copy.seo_description_length",
   "copy.contact",
   "copy.competitor",
+  // Spec 012b §14.4 (TASK-319): text a spreadsheet could run as a formula.
+  "copy.formula_lead",
 ] as const;
 
 export const SOFT_RULES = [
