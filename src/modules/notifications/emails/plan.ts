@@ -244,8 +244,7 @@ export interface PlanMovedEmailInput {
   readonly reference: string;
   /** The month the delivery was planned in, formatted ("March"). */
   readonly month: string;
-  /** The date planned and the new date, formatted. */
-  readonly fromDate: string;
+  /** The new date, formatted. */
   readonly toDate: string;
   /** `system`: the planned day stopped being a delivery day; `agreed`: moved on request. */
   readonly cause: "system" | "agreed";
@@ -267,7 +266,7 @@ export function renderPlanMovedEmail(
     input.cause === "system"
       ? "emails.plan.moved.body"
       : "emails.plan.moved.bodyAgreed",
-    { month: input.month, fromDate: input.fromDate, date: input.toDate },
+    { month: input.month, date: input.toDate },
   );
   const holiday =
     input.holidayCountry === null

@@ -1229,8 +1229,8 @@
       "moved": {
         "subject": "Ein neuer Termin für Ihre monatlichen Blumen ({reference})",
         "heading": "Ein neuer Liefertermin",
-        "body": "Ihre Lieferung vom {fromDate} kommt jetzt am {date}, dem nächsten Liefertag.",
-        "bodyAgreed": "Ihre Lieferung vom {fromDate} kommt jetzt wie vereinbart am {date}.",
+        "body": "Ihre Lieferung im {month} kommt jetzt am {date}, dem nächsten Liefertag.",
+        "bodyAgreed": "Ihre Lieferung im {month} kommt jetzt wie vereinbart am {date}.",
         "holiday": "Der geplante Tag ist ein gesetzlicher Feiertag in {country}."
       }
     }

@@ -307,7 +307,6 @@ async function composeMoved(
       locale: facts.locale,
       reference: planReference(subscriptionId),
       month: day(from, facts.locale, "monthName"),
-      fromDate: day(from, facts.locale, "weekdayDayMonth"),
       toDate: day(event.payload.to_date, facts.locale, "weekdayDayMonth"),
       cause: event.actor.startsWith("admin:") ? "agreed" : "system",
       holidayCountry: holiday
