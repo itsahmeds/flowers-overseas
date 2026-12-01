@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +40 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +41 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +152 |
@@ -25,10 +25,10 @@ task actually touches.
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +28 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
-| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +23 |
+| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
-| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-quote.test.ts` +3 |
+| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +4 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
@@ -547,7 +547,7 @@ task actually touches.
 | Layer | Files |
 |---|---|
 | `tests/unit/` | 597 |
-| `tests/integration/` | 146 |
+| `tests/integration/` | 147 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |
