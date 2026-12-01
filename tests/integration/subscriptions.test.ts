@@ -1659,6 +1659,18 @@ describe.skipIf(server.url === undefined)(
       expect(audit.map((entry) => entry.action)).toEqual([
         "subscription.cancelled",
       ]);
+      // 0057's mask: a plan row in the log never carries its snapshots, card or token.
+      const [masked] = await scratch.sql<{ row: Record<string, unknown> }[]>`
+        SELECT public.audit_mask('subscription', jsonb_build_object(
+          'buyer_snapshot', 'Test Buyer', 'recipient_snapshot', 'Test Recipient',
+          'card', 'Thinking of you', 'public_token', 'secret', 'status', 'active')) AS row`;
+      expect(masked?.row).toEqual({
+        buyer_snapshot: "[masked]",
+        recipient_snapshot: "[masked]",
+        card: "[masked]",
+        public_token: "[masked]",
+        status: "active",
+      });
       expect(JSON.stringify(audit)).not.toMatch(
         /Test Buyer|Test Recipient|Thinking of you/u,
       );
@@ -1768,6 +1780,25 @@ describe.skipIf(server.url === undefined)(
         { template_key: "plan-confirmed", status: "sent" },
         { template_key: "plan-delivery-moved", status: "sent" },
       ]);
+    });
+
+    it("AC-23: two sweeps at once (a double tick) send S1 once", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-04-14",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-03-20T10:00:00.000Z"));
+      const reference = planReference(subscriptionId);
+      const left = recordingMailer();
+      const right = recordingMailer();
+      await Promise.all([
+        sendDuePlanEmails(emailDeps(left.mailer)),
+        sendDuePlanEmails(emailDeps(right.mailer)),
+      ]);
+      const sent = [...left.sent, ...right.sent].filter((message) =>
+        message.subject.includes(reference),
+      );
+      expect(sent.map((message) => message.tag)).toEqual(["plan_confirmed"]);
     });
 
     it("AC-23: a live plan whose terms PDF is not configured gets no S1 and no ledger row; it goes once the PDF exists", async () => {
