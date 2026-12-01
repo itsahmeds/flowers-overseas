@@ -62,7 +62,12 @@ export {
   raiseAlert,
   raiseLegacyAlert,
 } from "./raise.ts";
-export { acknowledgeAlert, resolveAlert, type AckDeps } from "./actions.ts";
+export {
+  type AckDeps,
+  acknowledgeAlert,
+  closeAcknowledgedTests,
+  resolveAlert,
+} from "./actions.ts";
 export {
   type CapturedPush,
   type CapturingPushChannel,
@@ -95,6 +100,7 @@ export {
   type DispatchOutcome,
   dispatchAlert,
   pushAllowed,
+  pushChannelFromEnv,
   resetDispatchWarnings,
 } from "./dispatch.ts";
 export {
@@ -132,6 +138,15 @@ export {
   siteDecision,
   weekdayHoursBetween,
 } from "./monitor.ts";
+export {
+  GO_LIVE_GAPS,
+  type GoLiveFacts,
+  type GoLiveGap,
+  configuredAlertKeys,
+  goLiveGaps,
+  lastTestAcknowledgedAt,
+  stripeGoLiveGaps,
+} from "./go-live.ts";
 export {
   type SummaryDeps,
   type SummaryResult,

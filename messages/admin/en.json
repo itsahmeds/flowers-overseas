@@ -43,7 +43,8 @@
       "businessEnquiries": "Business enquiries",
       "referrals": "Referrals",
       "subscriptions": "Monthly flowers",
-      "translations": "Translations"
+      "translations": "Translations",
+      "alerts": "Alerts"
     },
     "roles": {
       "admin": "admin",
@@ -2275,6 +2276,137 @@
         "ageMinutes": "{count} min",
         "ageHours": "{count} h",
         "ageDays": "{count} d"
+      },
+      "page": {
+        "title": "Alerts",
+        "lead": "Open first, then newest",
+        "live": "Checking every 30 seconds",
+        "times": "Times in {zone}"
+      },
+      "tiles": {
+        "label": "Alert channels",
+        "push": "Push",
+        "heartbeat": "Heartbeat",
+        "heartbeatSet": "Heartbeat: configured",
+        "heartbeatMissing": "Heartbeat: not configured (missing {key})",
+        "test": "Test alert"
+      },
+      "filter": {
+        "label": "Filter alerts",
+        "status": "Status",
+        "severity": "Severity",
+        "name": "Alert",
+        "allSeverities": "All",
+        "allNames": "All alerts",
+        "show": "Show",
+        "clear": "Clear filters"
+      },
+      "status": {
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "resolved": "Resolved",
+        "notResolved": "Not resolved",
+        "all": "All"
+      },
+      "column": {
+        "severity": "Severity",
+        "alert": "Alert",
+        "subject": "Order or part",
+        "seen": "First and last seen",
+        "actBy": "Act by",
+        "status": "Status"
+      },
+      "actByNone": "None",
+      "testMarker": "[TEST]",
+      "rowLabel": "{severity} {title}, {subject}, {status}",
+      "mode": {
+        "live": "live",
+        "test": "test"
+      },
+      "settings": {
+        "title": "Quiet hours and test",
+        "body": "Between these times P2 alerts wait until morning. P1 alerts and orders at risk still page you. Email is never held.",
+        "quietStart": "Quiet from",
+        "quietEnd": "Quiet until",
+        "timeZone": "Time zone",
+        "save": "Save",
+        "saved": "Quiet hours saved.",
+        "errorZone": "Choose a time zone from the list.",
+        "errorEqual": "Start and end must differ.",
+        "errorInvalid": "Enter each time as hours and minutes, for example 23:00.",
+        "adminsOnly": "Quiet hours and the test alert are for admins."
+      },
+      "test": {
+        "button": "Send test alert",
+        "hint": "Sends a P1 test to your phone now, even in quiet hours. Acknowledge it in Pushover; the time shows above.",
+        "emailOnly": "Push is not configured, so the test alert goes by email only.",
+        "pushOff": "Push is off here: the alerts.push flag is off, so alerts go by email only.",
+        "sent": "Test alert sent. Acknowledge it on your phone.",
+        "waiting": "A test alert is already waiting. Acknowledge it on your phone first.",
+        "failed": "The test alert could not be recorded. Try again."
+      },
+      "empty": {
+        "title": "No open alerts",
+        "body": "Resolved alerts are under the Resolved filter.",
+        "filtered": "No alerts match these filters.",
+        "clear": "Clear filters"
+      },
+      "goLive": {
+        "refused": "Real payments stay off until alerts work.",
+        "missing": {
+          "variable": "is not set",
+          "test": "No test alert acknowledged in the last 7 days"
+        },
+        "open": "Open alerts"
+      },
+      "home": {
+        "counter": "Open alerts",
+        "line": "P1 and P2",
+        "open": "Open the alert log"
+      },
+      "detail": {
+        "back": "Alerts",
+        "summary": "Summary",
+        "severity": "Severity",
+        "severityRaised": "Raised as {from}, now {to}",
+        "status": "Status",
+        "order": "Order",
+        "seen": "Seen",
+        "seenOnce": "Seen once",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen",
+        "actBy": "Act by",
+        "reopened": "Reopened",
+        "context": "Context",
+        "contextEmpty": "No context.",
+        "notifications": "Notifications",
+        "notificationsEmpty": "Nothing sent yet.",
+        "priority": "priority {value}",
+        "whatToDo": "What to do",
+        "openOrder": "Open the order",
+        "act": "Act",
+        "acknowledge": "Acknowledge",
+        "acknowledgeHint": "Stops the repeating page and the escalation. The alert stays open until you resolve it or the order is accepted.",
+        "resolve": "Resolve",
+        "resolution": "Resolution",
+        "acknowledgedBy": "Acknowledged by {name} at {time}.",
+        "acknowledgedPushover": "Acknowledged in Pushover at {time}.",
+        "resolvedBy": "Resolved by {name} at {time}: {resolution}.",
+        "resolvedAuto": "Resolved automatically at {time}: {resolution}.",
+        "someone": "an admin",
+        "testCap": "Test orders never go above P2, so they never wake you.",
+        "stale": "This alert was already resolved. Nothing changed.",
+        "invalid": "Choose a resolution.",
+        "done": {
+          "acknowledged": "Acknowledged. The repeating page stopped.",
+          "resolved": "Resolved."
+        }
+      },
+      "resolution": {
+        "condition_cleared": "Condition cleared",
+        "fixed": "Fixed",
+        "false_alarm": "False alarm",
+        "accepted_risk": "Accepted risk"
       }
     },
     "finance": {

@@ -37,6 +37,7 @@ import {
   isRegisteredFlagKey,
 } from "@/config/feature-flags";
 import { invalidate } from "@/lib/cache";
+import { stripeGoLiveGaps } from "@/modules/ops";
 import { referralSwitchReadiness } from "@/modules/referrals";
 import type { DbActor, DbTransaction } from "@/lib/db";
 import { dirtiedTags } from "@/lib/flags";
@@ -242,10 +243,21 @@ const defaultToggleDeps: FlagToggleDeps = {
   run: adminRunner,
   invalidate: (tags) => invalidate(tags),
   log: processLogger,
-  readiness: async (db, key) =>
-    key === "referrals.enabled"
-      ? (await referralSwitchReadiness(db)).missing
-      : [],
+  readiness: async (db, key) => {
+    if (key === "referrals.enabled") {
+      return (await referralSwitchReadiness(db)).missing;
+    }
+    // Spec 025 §13 Q8 (AC-32; TASK-490): in production, real payments wait for working alerts.
+    if (key === "payments.stripe") {
+      return stripeGoLiveGaps({
+        async execute(query) {
+          const rows: unknown = await db.execute(query);
+          return rows as readonly Record<string, unknown>[];
+        },
+      });
+    }
+    return [];
+  },
 };
 
 type WriteOutcome =

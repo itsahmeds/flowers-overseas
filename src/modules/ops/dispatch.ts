@@ -39,6 +39,7 @@ import {
   STORM_WINDOW_MINUTES,
 } from "@/config/alerts";
 import { pushoverConfig } from "@/lib/env.alerts";
+import type { EnvSource } from "@/lib/env.schema";
 import { opsAlertEmail } from "@/lib/env.notifications";
 
 import {
@@ -130,6 +131,24 @@ export function resetDispatchWarnings(): void {
   warnedNotConfigured = false;
 }
 
+/** The Pushover channel the environment configures, or null with the missing key names. */
+export function pushChannelFromEnv(source: EnvSource): {
+  readonly push: PushChannel | null;
+  readonly missing: readonly string[];
+} {
+  const config = pushoverConfig(source);
+  return config.configured
+    ? {
+        push: pushoverChannel({
+          appToken: config.appToken,
+          userKey: config.userKey,
+          backupUserKey: config.backupUserKey,
+        }),
+        missing: [],
+      }
+    : { push: null, missing: config.missing };
+}
+
 export function resolveDispatchDeps(
   deps: DispatchDeps,
   job: string,
@@ -138,15 +157,7 @@ export function resolveDispatchDeps(
   let push = deps.push;
   let missing = deps.pushMissing ?? [];
   if (push === undefined) {
-    const config = pushoverConfig(process.env);
-    push = config.configured
-      ? pushoverChannel({
-          appToken: config.appToken,
-          userKey: config.userKey,
-          backupUserKey: config.backupUserKey,
-        })
-      : null;
-    missing = config.configured ? [] : config.missing;
+    ({ push, missing } = pushChannelFromEnv(process.env));
   }
   return {
     ...base,

@@ -26,9 +26,11 @@ import {
   type RegisteredFlagView,
   adminRequestId,
   adminT,
+  alertsListHref,
   listFlags,
   requireAdminPage,
 } from "@/modules/admin";
+import { GO_LIVE_GAPS, type GoLiveGap } from "@/modules/ops";
 import { AdminPageTitle } from "@/modules/ui/admin/AdminChrome";
 import { AdminConfirmSwitch } from "@/modules/ui/admin/AdminConfirmSwitch";
 import {
@@ -76,7 +78,49 @@ const ResultSchema = z.object({
     .regex(/^(?:\*|[A-Z]{2})$/u)
     .optional()
     .catch(undefined),
+  // Spec 025 AC-32 (TASK-490): the go-live gate's missing items, closed-set codes only.
+  missing: z
+    .string()
+    .transform((list) => list.split(","))
+    .pipe(z.array(z.enum(GO_LIVE_GAPS)))
+    .optional()
+    .catch(undefined),
 });
+
+/** Spec 025 AC-32: `payments.stripe` refused in production, each missing item named. */
+function GoLiveRefusal({
+  missing,
+}: {
+  readonly missing: readonly GoLiveGap[];
+}): ReactElement {
+  return (
+    <div role="alert" className="grid gap-[8px]" data-go-live-refusal="">
+      <p className="text-danger text-[14px] font-bold">
+        {adminT("admin.alerts.goLive.refused")}
+      </p>
+      <ul className="text-ink-2 grid list-disc gap-[4px] ps-[20px] text-[14px]">
+        {missing.map((gap) => (
+          <li key={gap}>
+            {gap === "test_acknowledged" ? (
+              adminT("admin.alerts.goLive.missing.test")
+            ) : (
+              <>
+                <code>{gap}</code>{" "}
+                {adminT("admin.alerts.goLive.missing.variable")}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <a
+        href={alertsListHref()}
+        className="text-link justify-self-start text-[14px] font-bold underline underline-offset-[3px]"
+      >
+        {adminT("admin.alerts.goLive.open")}
+      </a>
+    </div>
+  );
+}
 
 /** The confirmation body of each high-risk key, by the value asked for (`tests/unit/admin-flags`). */
 const CONFIRM_BODY = {
@@ -315,12 +359,22 @@ function Message({
   result,
   keyName,
   scopeRef,
+  missing,
 }: {
   readonly result: z.infer<typeof ResultSchema>["result"];
   readonly keyName: string | undefined;
   readonly scopeRef: string | undefined;
+  readonly missing: readonly GoLiveGap[] | undefined;
 }): ReactElement | null {
   if (result === undefined) return null;
+  if (
+    result === "not_ready" &&
+    keyName === "payments.stripe" &&
+    missing !== undefined &&
+    missing.length > 0
+  ) {
+    return <GoLiveRefusal missing={missing} />;
+  }
   if (result === "on" || result === "off" || result === "unchanged") {
     if (keyName === undefined) return null;
     if (result === "unchanged") {
@@ -361,7 +415,7 @@ export default async function AdminFlagsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("flags.toggle");
-  const { result, key, ref } = ResultSchema.parse(await searchParams);
+  const { result, key, ref, missing } = ResultSchema.parse(await searchParams);
   const { registered, orphans } = await listFlags({
     userId: session.userId,
     requestId: await adminRequestId(),
@@ -379,7 +433,12 @@ export default async function AdminFlagsPage({
           <AdminPageTitle>{adminT("admin.flags.title")}</AdminPageTitle>
           <p className="text-ink-3 text-[14px]">{adminT("admin.flags.lead")}</p>
         </header>
-        <Message result={result} keyName={key} scopeRef={ref} />
+        <Message
+          result={result}
+          keyName={key}
+          scopeRef={ref}
+          missing={missing}
+        />
         <div className="hidden md:block">
           <AdminTable columns={columns}>
             {registered.map((flag) => (

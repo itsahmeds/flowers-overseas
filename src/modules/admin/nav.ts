@@ -33,6 +33,7 @@ export interface AdminNavItem {
     | "coverage"
     | "blog"
     | "publish"
+    | "alerts"
     | "flags"
     | "audit"
     | "users";
@@ -186,6 +187,14 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "publish",
     href: "/admin/publish",
     permissions: ["catalogue.publish"],
+    built: true,
+  },
+  {
+    // Spec 025 §5.3 (TASK-490): the alert log, for `alerts.view` (admin, ops), before Flags as
+    // drawn; the shell adds the count of open P1 and P2 alerts to its label.
+    key: "alerts",
+    href: "/admin/alerts",
+    permissions: ["alerts.view"],
     built: true,
   },
   {

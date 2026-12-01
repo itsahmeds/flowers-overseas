@@ -96,6 +96,15 @@ export const MONITOR = {
   backupMaxAgeHours: 36,
 } as const;
 
+/** `payments.stripe` turns on in production only after a test alert acknowledged this recently (AC-32). */
+export const GO_LIVE_TEST_WITHIN_DAYS = 7;
+
+/** How often the alert log re-renders while the tab is visible (§5.3 "polling"). */
+export const ALERT_LOG_REFRESH_MS = 30_000;
+
+/** The most rows one alert log view lists, open first. */
+export const ALERT_LOG_LIMIT = 200;
+
 /** Where an alert email's runbook link points: the repository's files on `main` (§5.3). */
 export const RUNBOOK_BASE_URL =
   "https://github.com/itsahmeds/flowers-overseas/blob/main";
