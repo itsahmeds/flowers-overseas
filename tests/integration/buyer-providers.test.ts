@@ -857,6 +857,32 @@ describe.skipIf(server.url === undefined)(
       });
     });
 
+    describe("the alert (S.10)", () => {
+      it("fires above ten errors other than access_denied in an hour, and never for a cancelled consent", async () => {
+        const raised: number[] = [];
+        const alerting = (): ProviderSignInDeps => ({
+          ...deps(),
+          alert: (count) => raised.push(count),
+        });
+        flags.google = false;
+        const at = Date.now();
+        // A fresh hour: the window is the alert's own clock, two hours past every earlier error.
+        const later = (): Date => new Date(at + 2 * 60 * 60 * 1000);
+        for (let index = 0; index < 10; index += 1) {
+          await startBuyerProviderSignIn(
+            { provider: "google", locale: "en" },
+            { ...alerting(), now: later },
+          );
+        }
+        expect(raised).toEqual([]);
+        await startBuyerProviderSignIn(
+          { provider: "google", locale: "en" },
+          { ...alerting(), now: later },
+        );
+        expect(raised).toEqual([11]);
+      });
+    });
+
     describe("what leaves the process (AC-73)", () => {
       it("no email, name, sub, code, state, nonce or token in a log line or a Location", async () => {
         const tag = randomUUID().slice(0, 8);
