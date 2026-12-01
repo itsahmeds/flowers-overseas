@@ -2,13 +2,16 @@
 seoTitle: "Pliki cookie"
 seoDescription: "Pliki cookie, które ta strona zapisuje lub planuje zapisywać, do czego służy każdy z nich, jak długo jest przechowywany i jak zmienić wybór."
 h1: "Pliki cookie"
-version: "0.2.0"
+version: "0.3.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.3.0"
+    date: "2026-12-01"
+    summary: "Dodano fo_ref i fo_ref_n, które przechowują zniżkę z polecenia znajomego do kasy, gdy program poleceń jest włączony."
   - version: "0.2.0"
     date: "2026-10-25"
     summary: "Dodano plik cookie fo_dest, który zapamiętuje kraj wybrany przez Państwa jako cel wysyłki kwiatów."
@@ -40,7 +43,7 @@ interim:
   heading: "Państwa dane osobowe"
 source: machine
 reviewed: false
-updatedAt: "2026-10-25"
+updatedAt: "2026-12-01"
 ---
 
 ## Czym jest plik cookie {#what-a-cookie-is}

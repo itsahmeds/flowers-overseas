@@ -2,13 +2,16 @@
 seoTitle: "Polityka prywatności"
 seoDescription: "Kto odpowiada za Państwa dane osobowe na tej stronie, co przetwarzamy dziś i po otwarciu zamówień, kto je przetwarza i jakie mają Państwo prawa."
 h1: "Polityka prywatności"
-version: "0.3.0"
+version: "0.4.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.4.0"
+    date: "2026-12-01"
+    summary: "Dodano program poleceń: co przechowujemy, gdy udostępniają Państwo link lub z niego korzystają, dlaczego i jak długo."
   - version: "0.3.0"
     date: "2026-11-28"
     summary: "Dodano opis sprawdzania płatności pod kątem oszustw, decyzji podejmowanych przez nasz system samodzielnie i sposobu poproszenia o decyzję człowieka oraz informację, co przekazujemy o odbiorcy, gdy płatność zostanie zakwestionowana."
@@ -27,7 +30,7 @@ links:
     label: "Dane firmy"
 source: machine
 reviewed: false
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-01"
 ---
 
 ## Kto jest odpowiedzialny {#who-is-responsible}
@@ -74,6 +77,18 @@ Ta część opisuje przyszłość: nic z tego jeszcze się nie dzieje.
 - **Zdjęcie z doręczenia**, jako potwierdzenie doręczenia dla Państwa. Przechowywane przez dwa lata.
 
 Przed pierwszym zamówieniem ta sekcja wymieni każdą firmę, która przetwarza te dane.
+
+## Program poleceń {#referral-programme}
+
+Ta część również opisuje przyszłość: zacznie obowiązywać, gdy włączymy program.
+
+Jeśli udostępniają Państwo swój link lub kod polecający albo korzystają z linku znajomego, przechowujemy Państwa kod, informację, do którego polecenia należy, kwoty zniżki i środków, stan polecenia i powód jego zakończenia oraz Państwa środki z każdą ich zmianą. Wykorzystujemy je do prowadzenia programu, który jest umową z każdą biorącą w nim udział osobą. Podstawa prawna: umowa z Państwem (art. 6 ust. 1 lit. b RODO).
+
+Aby nikt nie polecał samego siebie, porównujemy adres e-mail i numer telefonu podane przy kasie z danymi osoby polecającej, przechowujemy zakodowaną postać karty, którą płaci osoba polecona (skrót z kluczem, nigdy samą kartę), i odnotowujemy, gdy kwiaty osoby poleconej trafiają do tego samego odbiorcy co kwiaty osoby polecającej. Podstawa prawna: nasz prawnie uzasadniony interes w zapobieganiu nadużyciom (art. 6 ust. 1 lit. f RODO). Przechowujemy tylko kod i adnotację, nigdy ponownie danych odbiorcy.
+
+Osoba polecająca nigdy nie dowie się od nas, jak nazywa się osoba polecona, jaki ma adres e-mail, zamówienie ani odbiorcę: widzi tylko kwoty i liczby. Nigdy nie kontaktujemy się z osobą poleconą. Dwa pliki cookie, fo_ref i fo_ref_n, przechowują zniżkę osoby poleconej do kasy i nie służą niczemu innemu; wymienia je informacja o plikach cookie.
+
+Dane poleceń przechowujemy przez 36 miesięcy od polecenia i dłużej, dopóki zostały z niego środki. Kod karty przechowujemy przez 13 miesięcy od płatności.
 
 ## Jak sprawdzamy płatności pod kątem oszustw {#fraud-prevention}
 
