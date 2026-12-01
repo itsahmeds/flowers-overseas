@@ -234,36 +234,44 @@ test.describe("step 3's express panel at 390 px (AC-62, G5)", () => {
     ).toBe(0);
   });
 
-  test("no wallet, known after load: one move, the panel's own height (G5)", async ({
+  test("no wallet, known after load: one move, by the panel's own block (G5)", async ({
     page,
   }, testInfo) => {
     await routeStripeJsDouble(page, { wallets: NONE, delayMs: 600 });
     await recordShifts(page);
     await page.addInitScript(() => {
-      // The block the form sits under while the element loads: the panel, the divider and the
-      // gaps between them, measured at the first paint.
+      // At the first layout: where the panel starts, and where the content after its divider
+      // (the account row or the details form) starts.
       document.addEventListener("DOMContentLoaded", () => {
-        const form = document.querySelector("#co-email");
-        (window as unknown as { __foFormTop?: number }).__foFormTop =
-          form?.getBoundingClientRect().top ?? -1;
+        const panel = document.querySelector("[data-fo-express]");
+        const next = document.querySelector(
+          "[data-fo-express-area]",
+        )?.nextElementSibling;
+        (window as unknown as { __foTops?: number[] }).__foTops = [
+          panel?.getBoundingClientRect().top ?? -1,
+          next?.getBoundingClientRect().top ?? -1,
+        ];
       });
     });
     await freshStepThree(page);
     await expect(page.locator("[data-fo-express]")).toBeHidden();
     await expect(page.locator("[data-fo-express-or]")).toBeHidden();
     const result = await measured(page);
-    const moved = await page.evaluate(() => {
-      const before =
-        (window as unknown as { __foFormTop?: number }).__foFormTop ?? -1;
-      const after =
-        document.querySelector("#co-email")?.getBoundingClientRect().top ?? -1;
-      return Math.round(before - after);
-    });
+    const [panelTop = -1, nextTop = -1, nextAfter = -1] = await page.evaluate(
+      () => [
+        ...((window as unknown as { __foTops?: number[] }).__foTops ?? []),
+        document
+          .querySelector("[data-fo-express-area]")
+          ?.nextElementSibling?.getBoundingClientRect().top ?? -1,
+      ],
+    );
+    const moved = Math.round(nextTop - nextAfter);
     testInfo.annotations.push({
       type: "layout-shift",
-      description: `no wallet after load: CLS ${String(result.cls)}, ${String(result.px)} px (form moved ${String(moved)} px)`,
+      description: `no wallet after load: CLS ${String(result.cls)}, content below moved up ${String(moved)} px`,
     });
+    // One shift, and the content below lands exactly where the panel began: nothing else moved.
     expect(result.entries).toBe(1);
-    expect(Math.round(result.px)).toBe(moved);
+    expect(Math.round(nextAfter)).toBe(Math.round(panelTop));
   });
 });
