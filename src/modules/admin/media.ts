@@ -32,6 +32,7 @@ import { z } from "zod";
 import { isLocaleCode, launchLocales } from "@/config/locales";
 import { isFileNameAlt } from "@/config/media-upload";
 import { invalidate as invalidateCache } from "@/lib/cache";
+import { startsWithFormulaLead } from "@/modules/catalog";
 import { type AdminCommand, commandTags } from "@/lib/command-tags";
 import type { AdminContextInput, DbTransaction } from "@/lib/db";
 import { type ObjectKind, type Storage, objectKey } from "@/lib/storage";
@@ -167,6 +168,8 @@ export type MediaRefusalReason =
   | "already_attached"
   | "forbidden_locale"
   | "alt_file_name"
+  /** Spec 012b §14.4 (TASK-319): alt text a spreadsheet could run as a formula. */
+  | "formula_lead"
   | AttestRefusal;
 
 export type MediaResult<T> =
@@ -660,6 +663,7 @@ export async function savePhotoAlt(
     } else {
       const keyId = attached.key.split("/").at(-1) ?? "";
       if (isFileNameAlt(edit.alt, [keyId])) throw new Refused("alt_file_name");
+      if (startsWithFormulaLead(edit.alt)) throw new Refused("formula_lead");
       await db.execute(sql`
         INSERT INTO public.product_media_alt (product_media_id, locale_code, alt)
         VALUES (${edit.productMediaId}::uuid, ${edit.locale}, ${edit.alt})

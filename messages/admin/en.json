@@ -3380,7 +3380,8 @@
           "seo_description_length": "Longer than 155 characters.",
           "contact": "Contains an email address, phone number or web address.",
           "competitor": "Names another flower company.",
-          "description_words": "Outside 60 to 90 words."
+          "description_words": "Outside 60 to 90 words.",
+          "formula_lead": "Text cannot start with =, +, -, @ or ', or with a tab."
         }
       },
       "photos": {
@@ -3415,7 +3416,8 @@
           "primary_taken": "This product already has a main photo. Nothing changed.",
           "already_attached": "This photo is already on this product. Nothing changed.",
           "forbidden_locale": "You can edit alt text only in the languages you review. Nothing changed.",
-          "alt_file_name": "Alt text says what the photo shows; a file name is not alt text. Nothing changed."
+          "alt_file_name": "Alt text says what the photo shows; a file name is not alt text. Nothing changed.",
+          "formula_lead": "Alt text cannot start with =, +, -, @ or ', or with a tab. Nothing changed."
         }
       },
       "backupWarning": {
@@ -3476,6 +3478,228 @@
           "rankTaken": "Another product already has this rank.",
           "size": "The core range would hold {count} products; it must hold {min} to {max}.",
           "forbidden": "You cannot change the core range."
+        }
+      },
+      "uploadLink": "Upload a price list",
+      "import": {
+        "title": "Upload a price list",
+        "lede": "A florist's bouquets, sizes, text and prices from one file.",
+        "template": {
+          "title": "1 · Get the template",
+          "body": "One row per bouquet, size and country. The Excel template keeps price columns as text, so 229,00 stays exact, and has an instructions sheet and the allowed values.",
+          "xlsx": "Excel template (.xlsx)",
+          "csv": "CSV template (.csv)",
+          "fromFlorist": "Or start from a florist's current list",
+          "florist": "Florist",
+          "download": "Download their list (.xlsx)",
+          "downloadBody": "Their bouquets, sizes and prices as they are now. Change what you need and upload it back: rows you did not touch show as unchanged."
+        },
+        "upload": {
+          "title": "2 · Upload the filled file",
+          "label": "The filled file",
+          "limits": ".xlsx or .csv · up to 2 MB, 1,000 rows and 200 bouquets",
+          "submit": "Upload and check",
+          "pending": "Checking the file…",
+          "note": "Nothing is saved yet. You see every row first, then decide."
+        },
+        "does": {
+          "title": "What an upload does",
+          "items": {
+            "drafts": "Adds new bouquets as drafts, and changes sizes, text and prices of florists' bouquets.",
+            "all": "Saves the whole file at once, or nothing.",
+            "live": "Price changes on bouquets on sale reach the shop within a minute of Apply.",
+            "status": "Never puts a bouquet on sale or takes one off, and never deletes anything.",
+            "blank": "A blank cell never clears a value.",
+            "country": "Never changes a country, its go-live or a flag.",
+            "seed": "Cannot change placeholder bouquets.",
+            "locales": "Accepts text only in your languages: {locales}.",
+            "photos": "Does not fetch photos from links. You add photo files after Apply."
+          }
+        },
+        "recent": {
+          "title": "Recent uploads",
+          "kept": "Kept 24 hours, then only the counts remain.",
+          "caption": "Recent uploads, newest first",
+          "uploaded": "Uploaded ({zone})",
+          "by": "By",
+          "file": "File",
+          "rows": "Rows",
+          "result": "Result",
+          "status": "Status",
+          "open": "Open",
+          "emptyTitle": "No uploads yet",
+          "emptyBody": "Download the template, fill it in and upload it here."
+        },
+        "format": {
+          "csv": "CSV",
+          "xlsx": "Excel"
+        },
+        "status": {
+          "previewed": "Checked, not applied",
+          "applied": "Applied",
+          "expired": "Expired"
+        },
+        "result": "{create, plural, =0 {} other {# new · }}{update, plural, =0 {} other {# changed · }}{skip, plural, =0 {} other {# unchanged · }}{error, plural, one {# error} other {# errors}}",
+        "refused": {
+          "title": "This file was not read. No row was saved.",
+          "format_xls": "This is an old Excel file (.xls). Save it as .xlsx or .csv and upload it again.",
+          "format_macro": "This file contains macros. Save it as a plain .xlsx and upload it again.",
+          "format_ods": "OpenOffice files (.ods) are not accepted. Save it as .xlsx or .csv.",
+          "format_mismatch": "The file's name and its contents disagree: an Excel file must end in .xlsx and a CSV file in .csv.",
+          "format_unknown": "Only .xlsx and .csv files are accepted.",
+          "too_large": "The file is over 2 MB. Split it into two uploads.",
+          "too_many_rows": "The file has {count, number} rows; one upload takes up to 1,000. Split it into two uploads.",
+          "too_many_skus": "The file has {count, number} bouquets; one upload takes up to 200. Split it into two uploads.",
+          "unsafe": "This file could not be read safely. Save it again from Excel as a new .xlsx.",
+          "not_utf8": "This CSV is not saved as UTF-8. In Excel, choose \"CSV UTF-8\" when you save.",
+          "unreadable": "This file could not be read. Save it again from Excel as a new .xlsx or as CSV UTF-8.",
+          "no_products_sheet": "The workbook has no sheet named products. Start from the template.",
+          "empty": "The file has no rows to check. Fill in the template and upload it again.",
+          "column_unknown": "Column {count, number} is not in the template. Remove it and upload again: we never keep columns we do not know.",
+          "column_duplicate": "The column \"{column}\" appears twice.",
+          "column_missing": "The column \"{column}\" is missing. Start from the template.",
+          "forbidden": "Your roles do not include this upload."
+        },
+        "check": {
+          "back": "Uploads",
+          "title": "Check the upload",
+          "meta": "{format} file · uploaded {uploaded} ({zone}) by {by} · kept until {until}",
+          "steps": {
+            "label": "Upload steps",
+            "upload": "Upload",
+            "check": "Check",
+            "apply": "Apply",
+            "photos": "Photos"
+          },
+          "tally": {
+            "rows": "Rows",
+            "create": "New",
+            "update": "Changed",
+            "skip": "Unchanged",
+            "error": "Errors",
+            "warning": "Warnings"
+          },
+          "blockedErrors": "Apply is not available: {count, plural, one {# row has errors} other {# rows have errors}}.",
+          "blockedErrorsBody": "Fix them in the file and upload it again. Nothing has been saved.",
+          "blockedReasons": "Apply is not available until each warning has a reason.",
+          "blockedReasonsBody": "{count, plural, one {# warning still needs one} other {# warnings still need one}}.",
+          "ready": "No errors, and every warning has a reason.",
+          "readyBody": "Nothing has been saved yet.",
+          "changed": "The catalogue changed since this upload was checked. Upload the file again for a fresh check.",
+          "uploadAgain": "Upload again",
+          "expiredTitle": "This check has expired.",
+          "expiredBody": "Uploads are kept 24 hours, then only the counts remain. Upload the file again.",
+          "appliedTitle": "This upload was already applied.",
+          "notFound": "No upload with this id.",
+          "filters": "Rows by outcome",
+          "all": "All",
+          "warnings": "Warnings",
+          "caption": "Every row of the upload and its outcome",
+          "captionFiltered": "Rows with this outcome",
+          "columns": {
+            "row": "Row",
+            "sku": "SKU",
+            "size": "Size",
+            "country": "Country",
+            "outcome": "Outcome",
+            "what": "What changes, or what is wrong"
+          },
+          "outcome": {
+            "create": "New",
+            "update": "Changed",
+            "skip": "Unchanged",
+            "error": "Error"
+          },
+          "same": "Same as now",
+          "newBouquet": "New bouquet, saved as a draft",
+          "derived": "(derived)",
+          "derivedSlug": "Address in {locale}: {slug}",
+          "change": "{column}: {old} → {new}",
+          "changeNew": "{column}: {new}",
+          "noneYet": "none yet",
+          "price": "Price in {country}: {old} → {new}",
+          "priceNew": "Price in {country}: {new}",
+          "suggested": "suggested",
+          "lowest": "lowest in 30 days {lowest}",
+          "flagged": "More than 30 % away from today's price. This bouquet is a draft, so it is only a flag.",
+          "page": "Rows {from} to {to} of {total}",
+          "previous": "Previous",
+          "next": "Next",
+          "pageSize": "100 rows per page"
+        },
+        "reasons": {
+          "title": "Reasons for the warnings",
+          "body": "One reason per kind of warning. It is saved on the audit row of every bouquet it covers.",
+          "rows": "{count, plural, one {Row {rows}} other {Rows {rows}}}",
+          "label": "Reason",
+          "placeholder": "Why this is right, for the audit log",
+          "save": "Save reasons",
+          "saved": "Reasons saved.",
+          "refused": "The reasons could not be saved: each needs 3 to 500 characters."
+        },
+        "rule": {
+          "import": {
+            "formula_cell": "This cell is a formula. Type the value itself: formulas are never worked out.",
+            "cell_format": "This value is not one the column accepts. The template's lists sheet has the allowed values.",
+            "cell_too_long": "Longer than 2,000 characters.",
+            "required": "This column needs a value here.",
+            "level_mismatch": "Differs between rows of the same bouquet or size. A bouquet's details must match on all its rows.",
+            "duplicate_row": "Two rows for the same bouquet, size and country. Both are marked.",
+            "seed_sku": "A placeholder bouquet. Uploads change florists' bouquets only.",
+            "unknown_florist": "No florist has this code here (a demo florist cannot be used in production).",
+            "florist_inactive": "This florist cannot make bouquets now: only onboarding and active florists can.",
+            "unknown_country": "No shop country has this code.",
+            "permission": "Your roles do not include changing this."
+          },
+          "price": {
+            "number_cell": "This cell is a number. Format the column as text, as the template does, so 149,00 stays exact.",
+            "no_vat_rate": "This country has no VAT rate yet.",
+            "no_suggestion": "No florist price for this size, so there is no suggested price. Type a price or a florist price.",
+            "below_payout": "This price loses money: before VAT it is at or below the florist's price.",
+            "same_day": "This price already changed today. The next change can start tomorrow, in the country's time.",
+            "share_over_65": "The florist's share is above 65 %. Give a reason.",
+            "change_over_30": "More than 30 % away from today's price, on a bouquet on sale. Give a reason."
+          },
+          "copy": {
+            "locale_not_granted": "You are not granted this language. Its reviewer adds this text, by file or in the editor.",
+            "slug_locked": "This bouquet's address is fixed: it has been on sale.",
+            "reopens_approved": "Approved text changes: this language leaves the index until it is approved again."
+          }
+        },
+        "instructions": {
+          "intro": "Fill one row per bouquet, size and country on the products sheet. Only that sheet is read. A blank cell never clears a value. Type prices as text, like 229,00 or 229.00, with no spaces.",
+          "column": {
+            "sku": "The bouquet's SKU, like FO-BQ-047. A new SKU makes a new draft bouquet.",
+            "florist": "The code of the florist who makes this bouquet.",
+            "product_type": "The kind of product (lists sheet).",
+            "primary_flower": "The main flower (lists sheet).",
+            "colour_primary": "The main colour (lists sheet).",
+            "style": "The style (lists sheet).",
+            "price_tier": "The price tier (lists sheet).",
+            "substitution_class": "What the florist may substitute (lists sheet).",
+            "stem_count": "Stems in the bouquet, digits only.",
+            "vase": "yes or no: a vase is included.",
+            "freshness_days": "Days the flowers stay fresh, 1 to 60.",
+            "partner_only": "yes or no: only florists can offer it.",
+            "size": "The size key: stems_15, size_m or single.",
+            "size_stems": "Stems in this size, an odd number.",
+            "size_sort": "The size's place in the list, 0 first.",
+            "size_default": "yes for the one default size of the bouquet.",
+            "florist_price": "What we pay the florist for this size, as text.",
+            "florist_currency": "The florist's payout currency, like PLN.",
+            "country": "The country the price is for, like PL. Blank: a size with no price.",
+            "price": "The selling price there, VAT and delivery included, as text. Blank: the suggested price.",
+            "currency": "The country's currency, like PLN.",
+            "name": "The bouquet's name in {locale}.",
+            "slug": "The address in {locale}. Blank on a new bouquet: made from the name.",
+            "description": "The description in {locale}.",
+            "seo_title": "The search title in {locale}, up to 60 characters.",
+            "seo_description": "The search description in {locale}, up to 155 characters.",
+            "primary_photo": "The main photo's file name. You add the file after Apply.",
+            "primary_alt": "The main photo's alt text in {locale}."
+          },
+          "headerColumn": "Column",
+          "headerMeaning": "What it holds"
         }
       }
     },

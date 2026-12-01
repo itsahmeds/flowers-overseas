@@ -651,6 +651,11 @@ describe.skipIf(server.url === undefined)(
           ok: false,
           reason: "alt_file_name",
         });
+        // Spec 012b §14.4, AC-15 (TASK-319): no alt text starts like a formula.
+        expect(await alt("en", "=HYPERLINK(1)")).toEqual({
+          ok: false,
+          reason: "formula_lead",
+        });
         expect(
           await alt("en", "Pink peonies hand-tied in kraft paper"),
         ).toEqual({ ok: true, value: { productMediaId: main.productMediaId } });

@@ -185,6 +185,26 @@ export function wordCount(text: string): number {
   return text.split(/\s+/u).filter((word) => word !== "").length;
 }
 
+/**
+ * Spec 012b §14.4 (TASK-319): `=`, `+`, `-`, `@`, `'`, a tab or a carriage return first, after
+ * leading spaces, is what a spreadsheet may run as a formula. Every free-text field refuses it,
+ * so no stored value ever needs the export's `'` prefix.
+ */
+export const FORMULA_LEAD = /^[=+\-@'\t\r]/u;
+
+export function startsWithFormulaLead(text: string): boolean {
+  return FORMULA_LEAD.test(text.replace(/^ +/u, ""));
+}
+
+export function formulaLeadViolations(
+  text: string,
+  field: string,
+): Violation[] {
+  return startsWithFormulaLead(text)
+    ? [violation("copy.formula_lead", field)]
+    : [];
+}
+
 export interface CopyShape {
   readonly name: string;
   readonly description: string;
@@ -217,6 +237,7 @@ export function copyViolations(
     const text = copy[field];
     if (text === "") continue;
     const lower = text.toLowerCase();
+    out.push(...formulaLeadViolations(text, field));
     if (bannedVoiceWordsIn(text).length > 0) {
       out.push(violation("copy.banned_word", field));
     }

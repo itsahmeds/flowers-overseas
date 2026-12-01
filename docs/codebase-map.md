@@ -12,10 +12,10 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +50 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +51 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
-| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +154 |
+| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +157 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +23 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +26 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
@@ -48,6 +48,7 @@ task actually touches.
 | `basket.ts` | The basket's two numbers | 010 |
 | `business.ts` | The business enquiry's bands, needs, limits and… | 048 |
 | `card-message.ts` | The printed card's one limit (spec 004 §14… | 004 |
+| `catalogue-import.ts` | The bulk upload's file limits: bytes, rows,… | 012 |
 | `catalogue/addons.data.ts` | The six Phase 0 add-ons (`plan/10` §2.1 "6… | 005 |
 | `catalogue/categories.data.ts` | The 23 seeded categories (`plan/10` §2.1 "5… | 005 |
 | `catalogue/fx.data.ts` | The committed FX snapshot: one dated set of ECB… | 005 |
@@ -314,6 +315,9 @@ task actually touches.
 | `admin/(signed-in)/business-enquiries/actions.ts` | /admin/business-enquiries status move, guarded… | 048 |
 | `admin/(signed-in)/business-enquiries/page.tsx` | GET /admin/business-enquiries: business… | 048 |
 | `admin/(signed-in)/business-enquiries/view.tsx` | The business enquiry pages' shared pieces: the… | 048 |
+| `admin/(signed-in)/catalogue/import/[id]/page.tsx` | GET /admin/catalogue/import/[id]: the check of… | 012 |
+| `admin/(signed-in)/catalogue/import/actions.ts` | POST action of the bulk upload's check page:… | 012 |
+| `admin/(signed-in)/catalogue/import/page.tsx` | GET /admin/catalogue/import: template links, a… | 012 |
 | `admin/(signed-in)/catalogue/products/[sku]/page.tsx` | GET /admin/catalogue/products/[sku]: one… | 012 |
 | `admin/(signed-in)/catalogue/products/actions.ts` | POST actions of the product editor: details,… | 012 |
 | `admin/(signed-in)/catalogue/products/made-by.tsx` | The product editor's Made by tab: every florist… | 030 |
@@ -420,6 +424,8 @@ task actually touches.
 | `admin/api/auth/confirm/route.ts` | POST: confirm sign-in, use the token (AC-9) | 012 |
 | `admin/api/auth/request/route.ts` | POST: ask for a link, one 303 for all (AC-2) | 012 |
 | `admin/api/auth/sign-out/route.ts` | POST: admin sign-out | 012 |
+| `admin/api/catalogue/import/route.ts` | POST /admin/api/catalogue/import: read an… | 012 |
+| `admin/api/catalogue/import/template/route.ts` | GET /admin/api/catalogue/import/template: the… | 012 |
 | `admin/api/media/[id]/original/route.ts` | GET /admin/api/media/[id]/original: a photo's… | 012 |
 | `admin/api/media/route.ts` | POST /admin/api/media: upload one photo,… | 012 |
 | `admin/api/orders/head/route.ts` | GET: the order queue's head, for the 3 s poll… | 012 |
@@ -570,8 +576,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 612 |
-| `tests/integration/` | 157 |
+| `tests/unit/` | 614 |
+| `tests/integration/` | 158 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

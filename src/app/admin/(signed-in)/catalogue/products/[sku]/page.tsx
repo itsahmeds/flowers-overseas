@@ -164,6 +164,7 @@ const PHOTO_REFUSALS = [
   "already_attached",
   "forbidden_locale",
   "alt_file_name",
+  "formula_lead",
 ] as const;
 type Tab = (typeof TABS)[number];
 const CONDITIONS: readonly ActivationCondition[] = [

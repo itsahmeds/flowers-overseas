@@ -185,6 +185,10 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
     saveFiscalFieldsAction: "country.status",
   },
   [`${SECTION}/media/actions.ts`]: { reviewPhotoAction: "media.review" },
+  // Spec 012b §14.10 (TASK-319): the bulk upload's warning reasons.
+  [`${SECTION}/catalogue/import/actions.ts`]: {
+    saveReasonsAction: "catalogue.edit",
+  },
   [`${SECTION}/publish/actions.ts`]: { publishAction: "catalogue.publish" },
 };
 
@@ -192,12 +196,21 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
 const HANDLERS = [
   ["src/app/admin/api/media/route.ts", "POST", "media.upload"],
   ["src/app/admin/api/media/[id]/original/route.ts", "GET", "media.review"],
+  // Spec 012b §14.10 (TASK-319): the bulk upload's template and upload handlers.
+  [
+    "src/app/admin/api/catalogue/import/template/route.ts",
+    "GET",
+    "catalogue.edit",
+  ],
+  ["src/app/admin/api/catalogue/import/route.ts", "POST", "catalogue.edit"],
 ] as const;
 
 /** The 012b pages whose first statement names a permission. */
 const FIXED_PAGES = [
   [`${SECTION}/catalogue/products/new/page.tsx`, "catalogue.edit"],
   [`${SECTION}/publish/page.tsx`, "catalogue.publish"],
+  [`${SECTION}/catalogue/import/page.tsx`, "catalogue.edit"],
+  [`${SECTION}/catalogue/import/[id]/page.tsx`, "catalogue.edit"],
 ] as const;
 
 async function load(file: string): Promise<Record<string, unknown>> {
@@ -363,7 +376,7 @@ describe("T-26 — spec 012's enumerated suites find every 012b page, action and
 
   it("puts every 012b page in T-01's redirect walk", () => {
     const pages = files012b.filter((f) => /\/page\.tsx$/u.test(f));
-    expect(pages).toHaveLength(8);
+    expect(pages).toHaveLength(10);
     for (const page of pages) expect(t01Pages, page).toContain(page);
   });
 
@@ -415,6 +428,10 @@ describe("T-26 — spec 012's enumerated suites find every 012b page, action and
         "/admin/publish",
         "/admin/api/media",
         "/admin/api/media/[id]/original",
+        "/admin/catalogue/import",
+        "/admin/catalogue/import/[id]",
+        "/admin/api/catalogue/import",
+        "/admin/api/catalogue/import/template",
       ]),
     );
     for (const url of urls) expect(url, url).toMatch(/^\/admin\/.+/u);

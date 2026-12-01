@@ -84,6 +84,10 @@ describe("the shared rules (spec 012b §2.5)", () => {
       "seoDescription",
     ],
     ["copy.competitor", { name: "Better than Interflora" }, "name"],
+    // Spec 012b §14.4, AC-15 (TASK-319): a spreadsheet would run these as formulas.
+    ["copy.formula_lead", { name: "=HYPERLINK(1)" }, "name"],
+    ["copy.formula_lead", { seoTitle: "  +Roses" }, "seoTitle"],
+    ["copy.formula_lead", { seoDescription: "\tRoses" }, "seoDescription"],
     ["copy.seo_title_length", { seoTitle: "x".repeat(61) }, "seoTitle"],
     [
       "copy.seo_description_length",
