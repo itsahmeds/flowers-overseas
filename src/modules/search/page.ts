@@ -38,6 +38,11 @@ import { collator } from "@/modules/i18n";
 import { searchEngine } from "./default-engine";
 import type { SearchEngine } from "./engine";
 import { type RateLimiter, searchGate } from "./gate";
+import {
+  type InsightsRecorder,
+  recordSearch,
+  searchInsightsRecorder,
+} from "./insights";
 import { type SearchParams, searchParamsSchema } from "./params";
 import { NO_GROUPS, type SearchResultView } from "./schemas";
 import { normaliseForSearch, tokenise } from "./text";
@@ -141,6 +146,11 @@ export interface SearchPageDeps {
   /** The shop countries in the one country order (`shopCountries`). */
   readonly shops?: (locale: LocaleCode) => Promise<readonly string[]>;
   readonly takesDates?: (iso2: string) => boolean;
+  /**
+   * The insights recorder (§2.10); default the process's (`searchInsightsRecorder()`), which is
+   * absent with no database, and then nothing is counted.
+   */
+  readonly insights?: InsightsRecorder | undefined;
 }
 
 function takesDatesFromRegistry(iso2: string): boolean {
@@ -238,6 +248,13 @@ export async function searchPage(
     "search request",
   );
   (deps.slow ?? slowSearches).record(durationMs, now());
+  // Counted in memory, page 1 only, after the page's own work; the flush writes later (§2.10).
+  recordSearch(
+    "insights" in deps ? deps.insights : searchInsightsRecorder(),
+    locale,
+    view,
+    outcome.vocabulary,
+  );
 
   if (view.state === "outOfRange") return { kind: "notFound" };
 

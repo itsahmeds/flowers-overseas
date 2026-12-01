@@ -435,6 +435,16 @@ export const ALERT_REGISTRY = {
     actBy: "none",
     runbook: rb("site-down", "search-slow"),
   },
+  // Spec 045 §11 (TASK-407): the third consecutive failed flush of the search insights counts.
+  // Search itself is unaffected; the counts of the failed minutes are lost.
+  "search.insights_flush_failed": {
+    severity: "P3",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("search", "search-insights-flush-failed"),
+  },
   // Spec 046 §11 (TASK-454): the daily Google feed parity check found a page that differs from
   // its feed item, or could not run (the feed key is the sub-key); and a flagged feed served no
   // item on two consecutive daily runs in the indexing environment.

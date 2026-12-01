@@ -82,6 +82,11 @@ export interface SearchOutcome {
   readonly tierCounts: Readonly<Record<1 | 2 | 3 | 4 | 5, number>>;
   /** Which build of the index answered. */
   readonly generation: number;
+  /**
+   * The searched destination's index vocabulary (its tokens and stems), for `isStorableQuery`
+   * (§2.10); absent for a country-less search or a destination with no shop.
+   */
+  readonly vocabulary?: ReadonlyMap<string, number>;
 }
 
 export interface SearchEngine {
@@ -436,6 +441,7 @@ export function memoryEngine(deps: MemoryEngineDeps): MemoryEngine {
       }),
       tierCounts,
       generation: built.generation,
+      ...(shop === undefined ? {} : { vocabulary: shop.vocabulary }),
     });
     const selection = async (): Promise<SearchResultView["selection"]> =>
       shop === undefined || destination === undefined

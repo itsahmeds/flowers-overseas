@@ -1083,6 +1083,9 @@ describe.skipIf(server.url === undefined)(
             ["risk_review", "applied"],
             // spec 018 §14 C.11 (TASK-352).
             ["saved_recipient", "applied"],
+            // spec 045 §2.10 (`0063`, TASK-407): site search's anonymised counts.
+            ["search_day_total", "applied"],
+            ["search_query_daily", "applied"],
             // spec 049 §5.1 (TASK-481): a plan's recipient and card; an unpaid plan's fields.
             ["subscription_recipient", "applied"],
             ["subscription_unpaid", "applied"],

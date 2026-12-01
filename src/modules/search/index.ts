@@ -125,6 +125,31 @@ export {
   rateLimiter,
   searchGate,
 } from "./gate";
+// Search insights (spec 045 §2.10, AC-24; TASK-407): anonymised counts, flushed by the process's
+// writer (`src/lib/search-insights.ts`); no database here.
+export {
+  type CountedSearch,
+  type DayTotalRow,
+  INSIGHTS_FLUSH_ALERT_AFTER,
+  INSIGHTS_FLUSH_FAILED_ALERT,
+  INSIGHTS_FLUSH_MS,
+  INSIGHTS_MAX_PENDING_QUERIES,
+  type InsightOutcome,
+  type InsightsBatch,
+  type InsightsRecorder,
+  type InsightsRecorderDeps,
+  type QueryCountRow,
+  STORABLE_QUERY,
+  type SearchVocabulary,
+  errorClass,
+  foundAnything,
+  insightOutcomes,
+  insightsRecorder,
+  installSearchInsights,
+  isStorableQuery,
+  recordSearch,
+  searchInsightsRecorder,
+} from "./insights";
 export {
   SUGGEST_HEADERS,
   type SuggestRouteDeps,

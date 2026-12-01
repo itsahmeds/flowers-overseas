@@ -120,6 +120,9 @@
  *    TASK-454): the Google feed parity runs, which hold public values only.
  *  - `catalogue_import_payload` (1 day after upload; spec 012b §14.9, AC-47; TASK-319): an upload's
  *    cell text becomes null and a `previewed` upload `expired`; the counts stay.
+ *  - `search_query_daily` (90 days after `day`) and `search_day_total` (400 days after `day`),
+ *    delete: spec 045 §2.10, AC-24; TASK-407. Site search's anonymised counts; the row of the
+ *    cut-off's own UTC day is kept.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
  *
  * `dryRun` writes nothing — no row, no object — and reports the same counts, because every count
@@ -1536,6 +1539,33 @@ const catalogueImportPayload: PolicyHandler = async ({
 };
 
 /**
+ * Site search's anonymised counts (spec 045 §2.10, §5.1, AC-24; TASK-407): every row of `table`
+ * whose `day` is before the cut-off's UTC date. With a 90-day policy run on day D, the row of
+ * D - 90 is kept and the row of D - 91 is deleted (the counts are of whole UTC days).
+ */
+function searchInsightRows(
+  table: "search_query_daily" | "search_day_total",
+): PolicyHandler {
+  return async ({ db, cutoff, dryRun }) => {
+    const due = sql`day < (${ts(cutoff)} AT TIME ZONE 'UTC')::date`;
+    const counted = await rows<{ count: number }>(
+      db,
+      sql`SELECT count(*)::int AS count FROM public.${sql.identifier(table)} WHERE ${due}`,
+    );
+    if (!dryRun) {
+      await db.execute(
+        sql`DELETE FROM public.${sql.identifier(table)} WHERE ${due}`,
+      );
+    }
+    return {
+      status: dryRun ? "dry_run" : "applied",
+      counts: { [table]: counted[0]?.count ?? 0 },
+      skipped: {},
+    };
+  };
+}
+
+/**
  * `referral_chain` (spec 050 §5.1, AC-43): a referral created before the cut-off, with its credit
  * grant and that grant's movements, once no grant of the chain has credit left; a `restore` grant
  * granted before the cut-off with nothing left, with its movements. The sweep's `system` role and
@@ -1650,6 +1680,8 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   catalogue_import_payload: catalogueImportPayload,
   referral_chain: referralChain,
   card_fingerprint_hmac: cardFingerprintHmac,
+  search_query_daily: searchInsightRows("search_query_daily"),
+  search_day_total: searchInsightRows("search_day_total"),
 };
 
 /**
