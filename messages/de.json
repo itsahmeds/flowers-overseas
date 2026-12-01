@@ -1941,7 +1941,8 @@
       "insufficientFunds": "Laut Ihrer Bank ist auf dieser Karte nicht genug Guthaben. Versuchen Sie eine andere Karte oder Zahlungsart.",
       "processingError": "Bei der Verarbeitung der Zahlung ist etwas schiefgelaufen. Es wurde nichts berechnet. Bitte versuchen Sie es erneut.",
       "tryAnotherMethod": "Diese Zahlung ist nicht durchgegangen. Versuchen Sie eine andere Zahlungsart.",
-      "unavailable": "Zahlungen sind gerade nicht möglich. Es wurde nichts berechnet. Bitte versuchen Sie es in ein paar Minuten erneut."
+      "unavailable": "Zahlungen sind gerade nicht möglich. Es wurde nichts berechnet. Bitte versuchen Sie es in ein paar Minuten erneut.",
+      "methodsChanged": "Die Zahlungsmöglichkeiten haben sich gerade geändert. Bitte prüfen Sie die Angaben und versuchen Sie es erneut."
     },
     "step": {
       "cancelling": "Stornieren",

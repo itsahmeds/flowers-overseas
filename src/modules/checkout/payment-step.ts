@@ -12,6 +12,8 @@
  * `paymentStepFor(mode)` answers `null` for a mode with no registered step, and placement then
  * refuses as `closed` (fail closed: no order is ever placed in a mode nothing can pay for).
  */
+import { z } from "zod";
+
 import {
   DEMO_GUARD_ACTOR,
   type OrderExecutor,
@@ -32,7 +34,9 @@ export interface PaymentStepContext {
  * deferred intent): the amount and currency of the draft's confirmed total, the method types,
  * automatic capture, the publishable key and the Element's locale. No intent exists yet.
  */
-export interface PaymentPreparation {
+export interface StripePreparation {
+  /** Spec 014 §5.2: the processor step 3 was prepared for; absent means Stripe. */
+  readonly processor?: "stripe";
   readonly elementOptions: {
     readonly mode: "payment";
     readonly amountMinor: number;
@@ -44,12 +48,52 @@ export interface PaymentPreparation {
   readonly stripeLocale: string;
 }
 
+/**
+ * Spec 014 §5.2 "Step 3 with Airwallex": the hosted payment page needs no script to render step
+ * 3, only the amount, the currency and the methods; no intent exists yet.
+ */
+export interface HostedPreparation {
+  readonly processor: "airwallex";
+  readonly mode: "test" | "live";
+  readonly amountMinor: number;
+  readonly currency: string;
+  readonly methodTypes: readonly string[];
+}
+
+/** What step 3 renders from: Stripe's Payment Element options, or the hosted page's facts. */
+export type PaymentPreparation = StripePreparation | HostedPreparation;
+
+/**
+ * The processors a payment step may be prepared for (spec 014 §5.2): step 3's hidden tag is
+ * validated against exactly these at the form boundary.
+ */
+export const PaymentProcessorSchema = z.enum(["stripe", "airwallex"]);
+export type PaymentProcessor = z.infer<typeof PaymentProcessorSchema>;
+
+/** The processor a preparation is for. */
+export function processorOfPreparation(
+  preparation: PaymentPreparation,
+): PaymentProcessor {
+  return preparation.processor ?? "stripe";
+}
+
+/** What `confirm` is told about the page the buyer pressed "Pay" on (spec 014 §5.2). */
+export interface ConfirmOptions {
+  /** The processor step 3 was rendered for; absent when the form carried no tag. */
+  readonly processor?: PaymentProcessor;
+}
+
 /** What a step asks the provider for at step 3: the draft's total and the declared country. */
 export interface PaymentPrepareInput {
   readonly amountMinor: number;
   readonly currency: string;
   readonly buyerCountryDeclared: string;
   readonly locale: string;
+  /**
+   * Spec 014 §5.2: the basket's destination countries, which choose the processor. Absent or
+   * empty: Stripe, the primary.
+   */
+  readonly destinationCountries?: readonly string[];
 }
 
 export type PrepareOutcome =
@@ -62,7 +106,19 @@ export type ConfirmOutcome =
   | { readonly kind: "payments_unavailable" }
   | { readonly kind: "not_payable" }
   /** Spec 021 (AC-3, AC-5, AC-6): the pay-step pre-check refused; no intent was created. */
-  | { readonly kind: "refused"; readonly messageKey: string };
+  | { readonly kind: "refused"; readonly messageKey: string }
+  /**
+   * Spec 014 AC-4 (`ProcessorChanged`): the processor changed between step 3's render and the
+   * press; no intent was created on either processor and step 3 renders again.
+   */
+  | { readonly kind: "processor_changed" }
+  /** Spec 014 §5.2: the Airwallex intent, for the island's hosted-page redirect only. */
+  | {
+      readonly kind: "hosted";
+      readonly processor: "airwallex";
+      readonly intentId: string;
+      readonly clientSecret: string;
+    };
 
 /** `sync`'s answer: whether the purchase is now paid, still unpaid, or what the decline was. */
 export type SyncOutcome =
@@ -82,7 +138,10 @@ export interface CheckoutPaymentStep {
   /** Step 3's Element options from the draft's total (no intent yet). */
   prepare?(input: PaymentPrepareInput): Promise<PrepareOutcome>;
   /** After placement commits: the purchase's one intent (a second call returns the same one). */
-  confirm?(purchaseId: string): Promise<ConfirmOutcome>;
+  confirm?(
+    purchaseId: string,
+    options?: ConfirmOptions,
+  ): Promise<ConfirmOutcome>;
   /** Reads the provider and reconciles the purchase (the return route, a decline). */
   sync?(purchaseId: string): Promise<SyncOutcome>;
   /**

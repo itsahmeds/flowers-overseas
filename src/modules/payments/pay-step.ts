@@ -57,6 +57,7 @@ import {
   type LifecycleDeps,
   RISK_ACTOR,
   startPayment,
+  type StartPaymentResult,
   syncFromProvider,
 } from "./lifecycle.ts";
 import {
@@ -66,6 +67,7 @@ import {
   paymentMethodTypesFor,
 } from "./methods.ts";
 import type { PaymentProvider } from "./provider.ts";
+import { routedPaymentStep } from "./routed-step.ts";
 import { toStripeAmount } from "./stripe/amount.ts";
 import { stripeLocaleFor } from "./stripe/locale.ts";
 
@@ -108,11 +110,23 @@ const StatusRow = z.object({
   last_decline_code: z.string().nullable(),
 });
 
-/** One Stripe step for `mode` (the file header). */
-export function stripePaymentStep(
+/** What any card processor's step needs: Stripe's deps without the Element's key. */
+export type CardStepDeps = Omit<StripeStepDeps, "publishableKey">;
+
+/** A started payment as the page receives it: the Element's secret, or the hosted page's intent. */
+type StartedAnswer = (
+  started: Extract<StartPaymentResult, { kind: "started" }>,
+) => ConfirmOutcome;
+
+/**
+ * Everything of a step but `prepare` (the file header), on spec 013's lifecycle: the same for
+ * every processor, because the lifecycle reaches each payment's own adapter (spec 014 AC-3).
+ */
+export function lifecyclePaymentStep(
   mode: "test" | "live",
-  deps: StripeStepDeps,
-): CheckoutPaymentStep {
+  deps: CardStepDeps,
+  answer: StartedAnswer,
+): Omit<CheckoutPaymentStep, "prepare"> {
   const lifecycle = (): LifecycleDeps => ({
     ...deps.lifecycle,
     provider: deps.provider(),
@@ -122,39 +136,6 @@ export function stripePaymentStep(
     mode,
     // Nothing is written in the placement transaction: the orders stay `placed` until row 2.
     authorise: () => Promise.resolve(),
-    async prepare(input: PaymentPrepareInput): Promise<PrepareOutcome> {
-      if (!isCurrencyCode(input.currency)) {
-        return { kind: "payments_unavailable" };
-      }
-      const amountMinor = toStripeAmount({
-        amountMinor: input.amountMinor,
-        currency: input.currency,
-      });
-      const types = paymentMethodTypesFor(
-        {
-          buyerCountryDeclared: input.buyerCountryDeclared,
-          currency: input.currency,
-        },
-        await deps.methodSources(),
-      ).providerTypes;
-      if (types.length === 0 || deps.publishableKey === "") {
-        return { kind: "payments_unavailable" };
-      }
-      return {
-        kind: "ready",
-        preparation: {
-          elementOptions: {
-            mode: "payment",
-            amountMinor,
-            currency: input.currency.toLowerCase(),
-            methodTypes: [...types],
-            captureMethod: "automatic",
-          },
-          publishableKey: deps.publishableKey,
-          stripeLocale: stripeLocaleFor(input.locale),
-        },
-      };
-    },
     async confirm(purchaseId: string): Promise<ConfirmOutcome> {
       // Spec 021 (AC-3, AC-5, AC-6): the pre-check runs before any intent exists. A refused
       // email ends the purchase unpaid; a pause leaves it placed ("try again in a few minutes").
@@ -180,7 +161,7 @@ export function stripePaymentStep(
       const started = await startPayment(purchaseId, lifecycle());
       switch (started.kind) {
         case "started":
-          return { kind: "confirm", clientSecret: started.clientSecret };
+          return answer(started);
         case "payments_unavailable":
           return { kind: "payments_unavailable" };
         case "not_payable":
@@ -194,7 +175,7 @@ export function stripePaymentStep(
       );
       switch (started.kind) {
         case "started":
-          return { kind: "confirm", clientSecret: started.clientSecret };
+          return answer(started);
         case "payments_unavailable":
           return { kind: "payments_unavailable" };
         case "not_payable":
@@ -252,6 +233,52 @@ export function stripePaymentStep(
   };
 }
 
+/** One Stripe step for `mode` (the file header). */
+export function stripePaymentStep(
+  mode: "test" | "live",
+  deps: StripeStepDeps,
+): CheckoutPaymentStep {
+  return {
+    ...lifecyclePaymentStep(mode, deps, (started) => ({
+      kind: "confirm",
+      clientSecret: started.clientSecret,
+    })),
+    async prepare(input: PaymentPrepareInput): Promise<PrepareOutcome> {
+      if (!isCurrencyCode(input.currency)) {
+        return { kind: "payments_unavailable" };
+      }
+      const amountMinor = toStripeAmount({
+        amountMinor: input.amountMinor,
+        currency: input.currency,
+      });
+      const types = paymentMethodTypesFor(
+        {
+          buyerCountryDeclared: input.buyerCountryDeclared,
+          currency: input.currency,
+        },
+        await deps.methodSources(),
+      ).providerTypes;
+      if (types.length === 0 || deps.publishableKey === "") {
+        return { kind: "payments_unavailable" };
+      }
+      return {
+        kind: "ready",
+        preparation: {
+          elementOptions: {
+            mode: "payment",
+            amountMinor,
+            currency: input.currency.toLowerCase(),
+            methodTypes: [...types],
+            captureMethod: "automatic",
+          },
+          publishableKey: deps.publishableKey,
+          stripeLocale: stripeLocaleFor(input.locale),
+        },
+      };
+    },
+  };
+}
+
 /**
  * The method flags as `MethodSources`, read through `reader` (`isEnabled` in production). A key
  * the flag registry does not know yet reads as off (TASK-421 seeds `payments.method.*`): fail
@@ -289,7 +316,17 @@ export function registerStripePaymentSteps(
   if (!routingReady() || options.deps.publishableKey === "") return [];
   const modes = ["test", "live"] as const;
   for (const mode of modes) {
-    registerPaymentStep(stripePaymentStep(mode, options.deps));
+    // Spec 014 §12 (2): the registry holds the routed step, which delegates to this Stripe step
+    // unless `processorFor` answers `airwallex`.
+    registerPaymentStep(
+      routedPaymentStep(
+        mode,
+        stripePaymentStep(mode, options.deps),
+        options.deps.lifecycle?.transaction === undefined
+          ? {}
+          : { transaction: options.deps.lifecycle.transaction },
+      ),
+    );
   }
   return modes;
 }

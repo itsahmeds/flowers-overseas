@@ -156,6 +156,9 @@ export function PaymentPanel({
         value={String(seenTotal.amountMinor)}
       />
       <input name="seenCurrency" type="hidden" value={seenTotal.currency} />
+      {/* Spec 014 §5.2: the processor this step was rendered for. This panel is Stripe's Payment
+          Element; a press after the founder switched the destination answers "options changed". */}
+      <input name="processor" type="hidden" value="stripe" />
       {children}
       {ready ? (
         <PayButton
