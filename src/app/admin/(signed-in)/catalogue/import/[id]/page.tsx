@@ -6,8 +6,13 @@
  * (check with errors, warnings waiting for a reason, ready, expired, applied). `catalogue.edit`
  * first. The plan is recomputed from the held payload over today's data (the same `planImport`
  * the upload ran), filtered by `?outcome=` and paged by 100 (`?page=`). Row numbers are the
- * spreadsheet's and each is a row header. Apply itself is TASK-320's: this page states whether
- * the upload could be applied and why not, and takes the reasons.
+ * spreadsheet's and each is a row header. The page states whether the upload can be applied and
+ * why not, and takes the reasons.
+ *
+ * TASK-320: once ready, Apply is offered (a server action carrying the plan hash shown); its
+ * refusals (changed since the check, a fault or a refused row, already applied, expired) come
+ * back as `?apply=` with the row's line, SKU and rule id. An applied upload shows its report and,
+ * while the payload is held, the photo step.
  */
 import { notFound } from "next/navigation";
 import type { ReactElement, ReactNode } from "react";
@@ -20,6 +25,8 @@ import {
   adminRequestId,
   adminT,
   catalogueBackupWarning,
+  importPhotoStep,
+  importReport,
   importView,
   requireAdminPage,
 } from "@/modules/admin";
@@ -52,8 +59,12 @@ import {
   AdminTabs,
 } from "@/modules/ui/admin/AdminData";
 
+import { AdminPendingSubmit } from "@/modules/ui/admin/AdminPendingSubmit";
+
 import { AdminFrame } from "../../../frame";
-import { saveReasonsAction } from "../actions";
+import { applyImportAction, saveReasonsAction } from "../actions";
+
+import { ImportAppliedReport, ImportPhotoStep } from "./applied";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +77,37 @@ const QuerySchema = z
     outcome: z.enum(FILTERS).optional().catch(undefined),
     page: z.coerce.number().int().min(1).max(1_000).optional().catch(undefined),
     reasons: z.enum(["saved", "refused"]).optional().catch(undefined),
+    apply: z
+      .enum([
+        "done",
+        "invalid",
+        "not_found",
+        "applied",
+        "expired",
+        "blocked",
+        "stale",
+        "row_refused",
+        "fault",
+      ])
+      .optional()
+      .catch(undefined),
+    line: z.coerce.number().int().positive().optional().catch(undefined),
+    sku: z
+      .string()
+      .regex(/^FO-[A-Z]{2}-\d{3}$/u)
+      .optional()
+      .catch(undefined),
+    why: z
+      .string()
+      .regex(/^[a-z_]+(?:\.[a-z_0-9]+)?$/u)
+      .optional()
+      .catch(undefined),
+    photo: z.enum(["added", "refused"]).optional().catch(undefined),
+    reason: z
+      .string()
+      .regex(/^[a-z_]+$/u)
+      .optional()
+      .catch(undefined),
   })
   .catch({});
 
@@ -222,6 +264,63 @@ function matches(row: PlanRow, filter: Filter | undefined): boolean {
   return row.outcome === filter;
 }
 
+type Query = z.infer<typeof QuerySchema>;
+
+/** What a refused Apply came back with: nothing was saved, and why. */
+function ApplyRefusal({ query }: { readonly query: Query }): ReactNode {
+  const at = { line: query.line ?? 0, sku: query.sku ?? "" };
+  switch (query.apply) {
+    case undefined:
+    case "done":
+    case "applied":
+      return null;
+    case "stale":
+      return (
+        <AdminRefusal>
+          <strong>{adminT("admin.catalogue.import.apply.stale")}</strong>{" "}
+          {adminT("admin.catalogue.import.apply.staleBody")}
+        </AdminRefusal>
+      );
+    case "fault":
+      return (
+        <AdminRefusal>
+          <strong>{adminT("admin.catalogue.import.apply.fault")}</strong>{" "}
+          {adminT("admin.catalogue.import.apply.faultBody", at)}
+        </AdminRefusal>
+      );
+    case "row_refused":
+      return (
+        <AdminRefusal>
+          <strong>
+            {adminT("admin.catalogue.import.apply.rowRefused", at)}
+          </strong>{" "}
+          {adminT("admin.catalogue.import.apply.rowRefusedBody", {
+            why: query.why ?? "",
+          })}
+        </AdminRefusal>
+      );
+    case "blocked":
+      return (
+        <AdminRefusal>
+          {adminT("admin.catalogue.import.apply.blocked")}
+        </AdminRefusal>
+      );
+    case "expired":
+      return (
+        <AdminRefusal>
+          {adminT("admin.catalogue.import.check.expiredTitle")}
+        </AdminRefusal>
+      );
+    case "invalid":
+    case "not_found":
+      return (
+        <AdminRefusal>
+          {adminT("admin.catalogue.import.apply.invalid")}
+        </AdminRefusal>
+      );
+  }
+}
+
 export default async function CatalogueImportCheckPage({
   params,
   searchParams,
@@ -241,6 +340,17 @@ export default async function CatalogueImportCheckPage({
     id,
   );
   if (view === undefined) notFound();
+  const actor = {
+    userId: session.userId,
+    requestId: await adminRequestId(),
+    roles: session.roles,
+  };
+  const report =
+    view.status === "applied" ? await importReport(actor, view.id) : undefined;
+  const photos =
+    view.status === "applied"
+      ? await importPhotoStep(actor, view.id)
+      : { open: false, names: [] };
   const zone = session.timeZone;
   const n = (value: number): string => formatNumber(value, "en");
   const until = new Date(
@@ -359,11 +469,45 @@ export default async function CatalogueImportCheckPage({
             </a>
           </div>
         ) : view.status === "applied" ? (
-          <div className={band("ok")} role="status">
-            <p className="font-bold">
-              {adminT("admin.catalogue.import.check.appliedTitle")}
-            </p>
-          </div>
+          <>
+            {query.apply === "applied" ? (
+              <div className={band("warning")} role="status">
+                <p className="font-bold">
+                  {adminT("admin.catalogue.import.apply.applied")}
+                </p>
+                <p className="text-[14px]">
+                  {adminT("admin.catalogue.import.apply.appliedBody")}
+                </p>
+              </div>
+            ) : null}
+            {report === undefined ? (
+              <div className={band("ok")} role="status">
+                <p className="font-bold">
+                  {adminT("admin.catalogue.import.check.appliedTitle")}
+                </p>
+              </div>
+            ) : (
+              <ImportAppliedReport
+                report={report}
+                zone={zone}
+                counts={view.counts}
+              />
+            )}
+            <ImportPhotoStep
+              importId={view.id}
+              open={photos.open}
+              until={until}
+              zone={zone}
+              names={photos.names}
+              outcome={
+                query.photo === "added" && query.sku !== undefined
+                  ? { kind: "added", sku: query.sku }
+                  : query.photo === "refused"
+                    ? { kind: "refused", reason: query.reason ?? "" }
+                    : undefined
+              }
+            />
+          </>
         ) : (
           <div
             className={band(
@@ -377,6 +521,7 @@ export default async function CatalogueImportCheckPage({
                 {adminT("admin.catalogue.import.check.changed")}
               </AdminRefusal>
             )}
+            <ApplyRefusal query={query} />
             {counts.error > 0 ? (
               <>
                 <p className="font-bold">
@@ -410,6 +555,43 @@ export default async function CatalogueImportCheckPage({
                 <p className="text-[14px]">
                   {adminT("admin.catalogue.import.check.readyBody")}
                 </p>
+                {plan.hash === view.planHash ? (
+                  <form
+                    action={applyImportAction}
+                    className="grid gap-[8px] pt-[6px]"
+                  >
+                    <input type="hidden" name="importId" value={view.id} />
+                    <input
+                      type="hidden"
+                      name="planHash"
+                      value={view.planHash}
+                    />
+                    <ul className="grid list-disc gap-[2px] ps-[20px] text-[14px]">
+                      <li>{adminT("admin.catalogue.import.apply.drafts")}</li>
+                      <li>{adminT("admin.catalogue.import.apply.prices")}</li>
+                    </ul>
+                    <p className="text-ink-2 text-[14px]">
+                      {adminT("admin.catalogue.import.apply.body")}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-[10px]">
+                      <AdminPendingSubmit
+                        label={adminT("admin.catalogue.import.apply.button", {
+                          count: counts.rows,
+                        })}
+                        pendingLabel={adminT(
+                          "admin.catalogue.import.apply.pending",
+                        )}
+                      />
+                      <a href={BASE} className={adminButtonClass("ghost")}>
+                        {adminT("admin.catalogue.import.check.uploadAgain")}
+                      </a>
+                    </div>
+                  </form>
+                ) : (
+                  <a href={BASE} className={adminButtonClass("ghost")}>
+                    {adminT("admin.catalogue.import.check.uploadAgain")}
+                  </a>
+                )}
               </>
             )}
           </div>

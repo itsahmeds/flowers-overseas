@@ -44,6 +44,7 @@ import {
   IMPORT_COLUMNS,
   ParsedImportSchema,
   floristExportRows,
+  importPhotoNames,
   matchImportPhoto,
   minorText,
   planImport,
@@ -1223,10 +1224,15 @@ export async function importPhotoStep(
   user: ImportUser,
   importId: string,
   deps: Partial<ImportDeps> = {},
-): Promise<{ readonly open: boolean }> {
-  if (!z.uuid().safeParse(importId).success) return { open: false };
+): Promise<{
+  readonly open: boolean;
+  readonly names: readonly { name: string; skus: readonly string[] }[];
+}> {
+  if (!z.uuid().safeParse(importId).success) return { open: false, names: [] };
   const payload = await openPhotoStep(user, importId, { ...defaults, ...deps });
-  return { open: payload !== undefined };
+  return payload === undefined
+    ? { open: false, names: [] }
+    : { open: true, names: importPhotoNames(payload) };
 }
 
 /* -------------------------------------------------------------------------- */
