@@ -457,6 +457,24 @@
 }
 
 /*
+ * The footer sign-off waits for hydration before it asks for Fraunces 300 italic (spec 004 AC-24's
+ * margin; TASK-429; the mechanism is `src/modules/ui/deferred/footerFace.ts`). Until
+ * `FooterFaceRelease` removes the attribute, the sign-off is drawn from the two italic faces above
+ * (no request: `local()` sources, matched to the italic file) and the rest of the display stack,
+ * so no 17.8 KB italic file is fetched before the first paint of a page whose only italic is the
+ * sign-off. Unlayered, so it wins over the `display-em` utility. Only with scripting on: without it
+ * nothing would ever remove the attribute, so the sign-off is Fraunces from the start.
+ * `tests/unit/footer-face.test.tsx` checks that the list names no web font.
+ */
+@media (scripting: enabled) {
+  html[data-fo-footer-face="deferred"] [data-fo-footer-signoff] {
+    font-family:
+      "displayFont Fallback", "Fraunces Fallback Liberation", "Iowan Old Style",
+      Georgia, serif;
+  }
+}
+
+/*
  * Base reset (spec 004 §2 "Logical CSS and RTL readiness", §5.3 accessibility rules, AC-5, AC-6).
  *
  * Tailwind's preflight already normalises margins, borders and headings; this layer adds only what
