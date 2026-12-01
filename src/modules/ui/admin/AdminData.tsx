@@ -265,20 +265,24 @@ export function AdminTable({
 
 /**
  * A table row; `highlight` is the expanded or new row (`tr.new`, sage wash); `muted` is a row
- * that cannot act, in the quiet ink (`tr.muted`: the flags page's orphaned key).
+ * that cannot act, in the quiet ink (`tr.muted`: the flags page's orphaned key); `danger` is a
+ * row that names a fault in its text (`tr.mis`, blush: the feeds page's mismatch rows).
  */
 export function AdminRow({
   highlight = false,
   muted = false,
+  danger = false,
   children,
 }: {
   readonly highlight?: boolean;
   readonly muted?: boolean;
+  readonly danger?: boolean;
   readonly children: ReactNode;
 }): ReactElement {
   const classes = [
     highlight ? "[&>td]:bg-sage-wash" : "",
     muted ? "[&>td]:text-ink-3" : "",
+    danger ? "[&>td]:bg-blush" : "",
   ]
     .filter((name) => name !== "")
     .join(" ");

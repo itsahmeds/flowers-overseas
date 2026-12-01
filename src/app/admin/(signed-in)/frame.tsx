@@ -90,7 +90,10 @@ export async function AdminFrame({
     alerts,
   };
   const navLabel = (item: AdminNavItem): string => {
-    const label = adminT(`admin.nav.${item.key}`);
+    const label =
+      item.key === "feeds"
+        ? adminT("admin.feeds.navLabel")
+        : adminT(`admin.nav.${item.key}`);
     const count = counts[item.key] ?? 0;
     return count > 0 ? adminT("admin.navCount", { label, count }) : label;
   };

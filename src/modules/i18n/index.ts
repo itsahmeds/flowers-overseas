@@ -168,6 +168,7 @@ export {
   formatRatePpm,
   formatRatingBp,
   formatCurrencyName,
+  formatLanguageName,
   formatRegionName,
   formatRange,
   formatRangeEnds,

@@ -76,6 +76,8 @@ const PINNED_EXPORTS = [
   "countGraphemes",
   // TASK-447 (spec 019): a currency's name in the locale, for the discount summary.
   "formatCurrencyName",
+  // TASK-455 (spec 046 §5.3): a language's name in the locale, for the admin feed names.
+  "formatLanguageName",
   "formatDate",
   // Added by TASK-187 (spec 008 A15, the country occasion's date): the parts of one
   // `formatDate` value, so the artboard's day, month, weekday and year come from one formatter.

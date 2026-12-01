@@ -82,6 +82,8 @@ export const adminPermissions = [
   "alerts.view",
   "alerts.act",
   "alerts.settings",
+  // spec 046 §5.2 "Permissions" (TASK-455): the two read-only Google feed pages.
+  "feeds.view",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -159,6 +161,8 @@ export const ADMIN_PERMISSIONS: Readonly<
   "alerts.view": ["admin", "ops"],
   "alerts.act": ["admin", "ops"],
   "alerts.settings": ["admin"],
+  // spec 046 §5.2 "Permissions": admin, content and ops read the feeds; finance does not.
+  "feeds.view": ["admin", "ops", "content"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

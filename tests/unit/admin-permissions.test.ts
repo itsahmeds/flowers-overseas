@@ -90,6 +90,8 @@ const MATRIX: Record<string, readonly string[]> = {
   "alerts.view": ["admin", "ops"],
   "alerts.act": ["admin", "ops"],
   "alerts.settings": ["admin"],
+  // spec 046 §5.2 "Permissions" (TASK-455): the feeds pages, admin, content and ops; not finance.
+  "feeds.view": ["admin", "ops", "content"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {
