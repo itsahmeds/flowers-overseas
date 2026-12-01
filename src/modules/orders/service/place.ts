@@ -294,6 +294,13 @@ export const PlaceOrderInputSchema = z
      */
     funding: z.enum(["payment", "subscription"]).default("payment"),
     subscriptionDeliveryId: z.uuid().optional(),
+    /**
+     * Spec 013 §14 A-founder-2026-10-25a X.10 (TASK-421): `checkout_express` for an order paid
+     * with a wallet on step 3 (`payExpress`), `checkout` otherwise.
+     */
+    checkoutChannel: z
+      .enum(["checkout", "checkout_express"])
+      .default("checkout"),
   })
   .strict()
   .refine(
@@ -535,7 +542,8 @@ export async function placeWith(
                              delivery_date, delivery_window, status, buyer_currency_code,
                              buyer_total_minor, fx_rate_ppm, base_currency_code, base_total_minor,
                              vat_breakdown, supply_model, terms_version, buyer_snapshot,
-                             recipient_snapshot, locale_code, purchase_id, funding)
+                             recipient_snapshot, locale_code, purchase_id, funding,
+                             checkout_channel)
         VALUES (${candidate}, ${input.mode}, ${input.customerId},
                 ${input.recipientId}, ${input.destinationCountryId},
                 ${input.destinationCityId ?? null}, ${input.destinationPostcode ?? null},
@@ -544,7 +552,7 @@ export async function placeWith(
                 ${input.baseCurrency}, ${input.baseTotalMinor}, ${jsonb(input.vatBreakdown)},
                 ${supplyModel}, ${input.termsVersion ?? null}, ${jsonb(input.buyerSnapshot)},
                 ${jsonb(input.recipientSnapshot)}, ${input.localeCode}, ${purchaseId},
-                ${input.funding})
+                ${input.funding}, ${input.checkoutChannel})
         RETURNING id`),
       );
       IdRow.parse(inserted);

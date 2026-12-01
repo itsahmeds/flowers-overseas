@@ -337,7 +337,8 @@
         "checkout": {
           "open": "Lets the product page's demo button lead to the checkout, per country.",
           "demo_guard": "Keeps every checkout in demo mode: nothing is charged.",
-          "discount_codes": "Shows the \"Add a discount code\" link at checkout, per country. Codes themselves are made and disabled under Discounts."
+          "discount_codes": "Shows the \"Add a discount code\" link at checkout, per country. Codes themselves are made and disabled under Discounts.",
+          "express_checkout": "Shows Apple Pay, Google Pay and Link at the top of \"Your details\", per language and per destination country. Keep a language off in live until the lawyer confirms the buttons for it."
         },
         "account": {
           "open": "Opens the customer account and its privacy requests, everywhere or per language.",
@@ -349,7 +350,13 @@
         },
         "payments": {
           "stripe": "Lets buyers pay through Stripe wherever checkout is open. Off sends new checkouts back to demo mode.",
-          "balance_fetch": "Fetches each payment's fee, settled amount and currency conversion from Stripe. Off: the fetches wait and finance shows fees pending; nothing is lost."
+          "balance_fetch": "Fetches each payment's fee, settled amount and currency conversion from Stripe. Off: the fetches wait and finance shows fees pending; nothing is lost.",
+          "method": {
+            "card": "Lets buyers pay by card.",
+            "apple_pay": "Lets buyers pay with Apple Pay, on \"Check and pay\" and in express checkout.",
+            "google_pay": "Lets buyers pay with Google Pay, on \"Check and pay\" and in express checkout.",
+            "link": "Lets buyers pay with Link: it fills a saved card on \"Check and pay\" and pays in express checkout."
+          }
         },
         "reviews": {
           "invite": "Sends one review email to every delivered order, a day after the photo.",

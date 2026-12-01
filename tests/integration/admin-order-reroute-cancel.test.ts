@@ -147,8 +147,8 @@ const quiet = () => createLogger({ level: "fatal", write: () => undefined });
 const METHODS_ON: MethodSources = {
   enabledFlags: new Set([
     "payments.method.card",
-    "payments.method.apple-pay",
-    "payments.method.google-pay",
+    "payments.method.apple_pay",
+    "payments.method.google_pay",
   ]),
   registry: PAYMENT_METHODS.map((method) => ({
     ...method,

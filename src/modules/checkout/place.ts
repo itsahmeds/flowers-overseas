@@ -77,9 +77,11 @@ import {
 import {
   type BasketLine,
   type Draft,
+  type DraftBuyer,
   type DraftConnection,
   loadDraftForUpdate,
   markDraftPlaced,
+  saveDraft,
   saveDraftDiscount,
   withDraftConnection,
 } from "./draft";
@@ -142,7 +144,28 @@ export type PlaceOutcome =
       readonly kind: "reductions_changed";
       readonly old: IntegerMoney;
       readonly new: IntegerMoney;
-    };
+    }
+  /**
+   * Spec 013 §14 A-founder-2026-10-25a X.4 (TASK-421), express only: the total the wallet sheet
+   * showed is not the basket's payable total, or a line's price moved. Nothing was written.
+   */
+  | {
+      readonly kind: "price_changed";
+      readonly old: IntegerMoney;
+      readonly new: IntegerMoney;
+    }
+  /** Express only (X.4): the payer is not a valid buyer. Nothing was written. */
+  | { readonly kind: "buyer_invalid" };
+
+/**
+ * Spec 013 §14 A-founder-2026-10-25a X.4 (TASK-421): a placement from the express panel. `buyer`
+ * is the payer mapped onto step 3's buyer (`null` when it did not pass `BuyerStepSchema`); it is
+ * written to the draft under the draft's row lock only after the total checks pass, and every
+ * order gets `checkout_channel = 'checkout_express'`.
+ */
+export interface ExpressPlacement {
+  readonly buyer: DraftBuyer | null;
+}
 
 /** What a placement is handed; production passes the locale, the token and nothing else. */
 export interface PlaceContext {
@@ -172,6 +195,8 @@ export interface PlaceContext {
    * `order_analytics` row after the placement commits; a failure there never fails the order.
    */
   readonly analytics?: AnalyticsContext;
+  /** Spec 013 X.4 (TASK-421): set by `payExpress` only. */
+  readonly express?: ExpressPlacement;
 }
 
 /** The step 3 form: the total the review displayed. */
@@ -273,6 +298,7 @@ async function orderInput(
   customerId: string,
   discount: AppliedDiscount | null,
   reductions: PlacedReductions | null,
+  channel: "checkout" | "checkout_express",
 ): Promise<Omit<PlaceOrderInput, "purchaseId">> {
   const recipient = line.recipient;
   const card = line.card;
@@ -467,6 +493,7 @@ async function orderInput(
       ...(signAs === undefined ? {} : { signAs }),
     },
     lines: orderLines,
+    checkoutChannel: channel,
   };
 }
 
@@ -491,7 +518,17 @@ async function placeWith(
 ): Promise<PlaceOutcome> {
   const lookup = await loadDraftForUpdate(executor, context.token, now);
   if (lookup.status !== "active") return { kind: "expired" };
-  const draft = lookup.draft;
+  const express = context.express;
+  // Express (X.4): every check below reads the payer as the saved buyer; nothing is written
+  // until the totals match.
+  const draft: Draft =
+    express === undefined
+      ? lookup.draft
+      : {
+          ...lookup.draft,
+          buyer: express.buyer ?? lookup.draft.buyer,
+          buyerSaved: true,
+        };
   if (draft.purchaseId !== null) {
     return {
       kind: "placed",
@@ -547,6 +584,13 @@ async function placeWith(
     };
   }
   const noticed = assessed.lines.find((entry) => entry.notice !== null);
+  if (express !== undefined && assessed.notice !== null) {
+    return {
+      kind: "price_changed",
+      old: IntegerMoneySchema.parse(assessed.notice.previous),
+      new: IntegerMoneySchema.parse(assessed.notice.current),
+    };
+  }
   if (noticed !== undefined) {
     return {
       kind: "redirect",
@@ -629,6 +673,19 @@ async function placeWith(
         };
   const payable = reduced?.total ?? discount?.total ?? total;
   if (
+    express !== undefined &&
+    (seen === null ||
+      seen.amountMinor !== payable.amountMinor ||
+      seen.currency !== payable.currency)
+  ) {
+    return {
+      kind: "price_changed",
+      old: IntegerMoneySchema.parse(seen ?? payable),
+      new: payable,
+    };
+  }
+  if (express?.buyer === null) return { kind: "buyer_invalid" };
+  if (
     seen === null ||
     seen.amountMinor !== payable.amountMinor ||
     seen.currency !== payable.currency
@@ -685,6 +742,16 @@ async function placeWith(
 
   await executor.execute(sql.raw(`SAVEPOINT ${SAVEPOINT}`));
   try {
+    // Express (X.4): the payer becomes the draft's buyer under the row lock `loadDraftForUpdate`
+    // took, inside the savepoint, so a refused placement leaves the draft as it was.
+    if (
+      express !== undefined &&
+      !(await saveDraft(draft.id, { buyer, buyerSaved: true }, now, {
+        executor,
+      }))
+    ) {
+      throw new PlacementRefused("draft_changed");
+    }
     const { customerId } = await upsertGuestCustomer(executor, {
       email: buyer.email,
       name: buyer.buyerName,
@@ -704,6 +771,7 @@ async function placeWith(
           customerId,
           discount,
           reductions,
+          express === undefined ? "checkout" : "checkout_express",
         ),
       );
     }
@@ -972,5 +1040,9 @@ export async function runPlaceOrder(
           new: outcome.new,
         },
       };
+    case "price_changed":
+    case "buyer_invalid":
+      // Express answers only (`context.express`); step 4's form never sets it.
+      return { kind: "redirect", location: stepPath(locale, "review") };
   }
 }

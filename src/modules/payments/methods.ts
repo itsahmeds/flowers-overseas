@@ -16,6 +16,10 @@
  * row whose config is `available: false` and whose flag is never set, so no code path offers it
  * (§12 task 9). Google Pay has no `payment-methods.ts` row yet; TASK-266 adds it with the flip, and
  * until then it reads as not available.
+ *
+ * Link (§14 A-founder-2026-10-25a X.5, X.6; TASK-421) is its own Stripe type, `link`, in the
+ * intent's `payment_method_types` exactly when `payments.method.link` is on. The flag keys follow
+ * X.6's spelling (`payments.method.apple_pay`), seeded off by migration `0062`.
  */
 import { PAYMENT_METHODS, type PaymentMethod } from "@/config/payment-methods";
 
@@ -25,6 +29,7 @@ export const paymentMethodIds = [
   "card",
   "apple-pay",
   "google-pay",
+  "link",
   "blik",
 ] as const;
 export type PaymentMethodCapabilityId = (typeof paymentMethodIds)[number];
@@ -63,6 +68,13 @@ export const METHOD_CAPABILITIES: readonly MethodCapability[] = Object.freeze([
     configIds: ["google-pay"],
   },
   {
+    id: "link",
+    providerType: "link",
+    currencies: ["GBP", "EUR", "PLN"],
+    buyerCountries: "any",
+    configIds: ["link"],
+  },
+  {
     id: "blik",
     providerType: "blik",
     currencies: ["PLN"],
@@ -71,9 +83,9 @@ export const METHOD_CAPABILITIES: readonly MethodCapability[] = Object.freeze([
   },
 ]);
 
-/** The flag that switches one method on (`payment_method` scope, spec 013 §12). */
+/** The flag that switches one method on (global, X.6's spelling: `payments.method.apple_pay`). */
 export function methodFlagKey(id: PaymentMethodCapabilityId): string {
-  return `payments.method.${id}`;
+  return `payments.method.${id.replaceAll("-", "_")}`;
 }
 
 export interface MethodSelection {

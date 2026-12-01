@@ -1,5 +1,5 @@
 /**
- * Step 3's two payment actions for the `PaymentPanel` island (spec 013 §5.2 flow 2 to 4, AC-5;
+ * The checkout's payment actions for the `PaymentPanel` and express islands (spec 013 §5.2 flow 2 to 4, AC-5;
  * TASK-262). Thin: the decisions are `runPay` and `runPaymentDeclined` in `modules/checkout`;
  * this file makes sure the Stripe steps are registered in the process that runs them.
  */
@@ -7,8 +7,10 @@
 
 import {
   type DeclineOutcome,
+  type ExpressPayOutcome,
   type PayOutcome,
   payAction,
+  payExpressAction,
   paymentDeclinedAction,
 } from "@/modules/checkout";
 // Spec 013 (TASK-262): the Stripe steps, registered when the keys exist.
@@ -24,6 +26,18 @@ export async function payStepAction(
   ensureStripePaymentSteps();
   ensurePlanCheckout();
   return payAction(locale, form);
+}
+
+/**
+ * Step 3's express checkout (spec 013 §14 A-founder-2026-10-25a X.4; TASK-421): the wallet's
+ * payer and the sheet's total in; the client secret of the purchase's one intent, or a refusal.
+ */
+export async function payExpressStepAction(
+  locale: string,
+  input: unknown,
+): Promise<ExpressPayOutcome> {
+  ensureStripePaymentSteps();
+  return payExpressAction(locale, input);
 }
 
 /** After a decline: reconcile the purchase, then our message key. */

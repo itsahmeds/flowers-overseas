@@ -94,7 +94,10 @@ function stepOf(mode: string) {
 }
 
 /** What placement is handed from a step's context. */
-function placeContextOf(context: StepContext, locale: string): PlaceContext {
+export function placeContextOf(
+  context: StepContext,
+  locale: string,
+): PlaceContext {
   return {
     locale,
     token: context.token,
@@ -253,6 +256,10 @@ export async function runPay(
           location: stepPath(locale, "review"),
           reductionsChanged: { old: placed.old, new: placed.new },
         };
+      case "price_changed":
+      case "buyer_invalid":
+        // Express answers only (`payExpress`); "Pay" never sets `context.express`.
+        return { kind: "redirect", location: stepPath(locale, "review") };
       case "discount_changed":
         return {
           kind: "redirect",

@@ -35,8 +35,11 @@ export const providerIntentStatuses = [
 ] as const;
 export type ProviderIntentStatus = (typeof providerIntentStatuses)[number];
 
-/** The method types an intent may offer (spec 013 §13 Q5; BLIK is a row that is never available). */
-export const providerMethodTypes = ["card", "blik"] as const;
+/**
+ * The method types an intent may offer (spec 013 §13 Q5; BLIK is a row that is never available;
+ * `link` is §14 A-founder-2026-10-25a X.5's, offered exactly when `payments.method.link` is on).
+ */
+export const providerMethodTypes = ["card", "link", "blik"] as const;
 export type ProviderMethodType = (typeof providerMethodTypes)[number];
 
 /** The modes that create an intent (spec 010 `checkoutMode()`); `demo` never reaches a provider. */

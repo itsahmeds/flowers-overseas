@@ -67,6 +67,13 @@
  * Spec 048 (TASK-479, migration `0054_business_enquiry`) adds `business.enquiry_form`, global,
  * standard risk, off by default: the business page's form. It dirties the business page.
  *
+ * Spec 013 §14 A-founder-2026-10-25a (TASK-421, migration `0062_checkout_express_channel`) adds
+ * `checkout.express_checkout`, locale and country scopes, off by default: the express panel on
+ * step 3 shows only with the page's locale and every line's destination on. A live locale stays
+ * off until the lawyer confirms the buttons (X.7). It also registers the four method flags,
+ * global, off: `payments.method.card`, `.apple_pay`, `.google_pay` and `.link`. None dirties a page
+ * (checkout is `no-store`).
+ *
  * No database here (`pnpm check:no-db` scans `src/config`): the reader is `src/lib/flags.ts`.
  */
 import { z } from "zod";
@@ -250,6 +257,47 @@ const REGISTRY = [
     // Spec 004 §14 A-founder-2026-10-24a item 11 (AC-116 (c); TASK-394): the trust points show
     // "Secure payment" only while this is on in live mode, so a toggle purges every page with them.
     dirties: ["trust"],
+  },
+  // Spec 013 §14 A-founder-2026-10-25a X.2, X.6 (migration `0062`, TASK-421): express checkout
+  // and the method flags, all off. Checkout is `no-store`, so none dirties a page.
+  {
+    key: "checkout.express_checkout",
+    scopeKinds: ["locale", "country"],
+    description:
+      'Apple Pay, Google Pay and Link at the top of step 3 "Your details" (spec 013). Shown only when the page\'s locale and every destination in the basket are on. Keep a locale off in live until the lawyer confirms the buttons for it.',
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "payments.method.card",
+    scopeKinds: ["global"],
+    description: "Card payments at checkout (spec 013).",
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "payments.method.apple_pay",
+    scopeKinds: ["global"],
+    description:
+      "Apple Pay at checkout, on step 4 and in express checkout (spec 013).",
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "payments.method.google_pay",
+    scopeKinds: ["global"],
+    description:
+      "Google Pay at checkout, on step 4 and in express checkout (spec 013).",
+    risk: "standard",
+    dirties: [],
+  },
+  {
+    key: "payments.method.link",
+    scopeKinds: ["global"],
+    description:
+      "Link at checkout: it fills a saved card on step 4 and pays in express checkout (spec 013).",
+    risk: "standard",
+    dirties: [],
   },
   // Spec 022a §5.1, §12 (migration `0029_reviews_close`, TASK-368): the two review switches,
   // global, off, high-risk. Display follows data, so neither dirties a page.
