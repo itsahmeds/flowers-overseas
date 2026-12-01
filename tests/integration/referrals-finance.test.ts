@@ -5,7 +5,8 @@
  * The fixture is AC-13's purchase: two GBP orders of list 3000 and 1500, the friend's 500 offer
  * split 333 and 167, so gross 2667 and 1333; one PLN referral of 15000 with a 2500 offer; one
  * order the referrer paid 4000 for with 150 of store credit (a 200 redeem and a 50 release); one
- * order nobody referred. Outstanding: the GBP grant's 500 less 150, so 350. Every read runs as
+ * order nobody referred. Outstanding: the GBP grant's 500 less 150, so 350; a PLN grant that
+ * expired unspent before the range counts for nothing. Every read runs as
  * `app_web` with the admin role, as the finance pages do.
  */
 import { randomUUID } from "node:crypto";
@@ -156,9 +157,21 @@ async function fixture(tx: Tx): Promise<World> {
 
   const plnFriend = await customer(tx, "friend");
   const pln = await paidPurchase(tx, countryId, plnFriend, "PLN", [12500]);
-  await referral(tx, codeId, referrerId, plnFriend, pln.purchaseId, "PLN", [
-    [pln.orderIds[0] ?? "", 2500],
-  ]);
+  const plnReferral = await referral(
+    tx,
+    codeId,
+    referrerId,
+    plnFriend,
+    pln.purchaseId,
+    "PLN",
+    [[pln.orderIds[0] ?? "", 2500]],
+  );
+  // A PLN grant from before the range that expired unspent: no liability any more.
+  await tx`
+    INSERT INTO store_credit_grant (customer_id, mode, currency_code, amount_minor, source,
+                                    referral_id, granted_at, expires_at)
+    VALUES (${referrerId}, 'live', 'PLN', 2500, 'referral', ${plnReferral},
+            '2026-06-01T00:00:00Z', '2026-12-01T00:00:00Z')`;
 
   // The referrer's credit: granted for the GBP referral, 200 spent on an order, 50 given back.
   const [grant] = await tx<{ id: string }[]>`
