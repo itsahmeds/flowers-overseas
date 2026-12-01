@@ -26,7 +26,31 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-01 (implementer): AC-39 not built.** Spec 030b's finance view is merged, but it has no
+  reduction lines at all yet (`src/modules/admin/finance/margin.ts` computes from the order's
+  totals). Owed: the Money panel's "List price" and the two reduction lines above Gross, the
+  overview's "Referral cost" and "Store credit outstanding" per currency (the outstanding figure is
+  `referralMetrics(...).creditOutstandingMinor`'s query), the order list's "Referred" filter and the
+  CSV's two reduction columns. A follow-up row should own it.
+- **2026-12-01 (implementer): AC-10 is a founder step.** The Cloudflare cache bypass and the
+  30-per-10-minutes rate rule on `/*/invite/*` are written in `docs/runbooks/referrals.md` "Invite
+  links at the edge", with the staging verification; nothing was set in any dashboard.
+- **2026-12-01 (implementer): the terms are drafts pending the lawyer.** `content/legal/*/referral.md`
+  ship `inForce: false`, `lawyerReviewed: false`, `reviewed: false` (de, pl `source: machine`), so
+  `referralSwitchReadiness` reports `terms_unpublished` and the switch stays refused. Founder: send
+  the four drafts with the legal set; the lawyer signs; then `inForce: true`, `effectiveFrom`,
+  `lawyerReviewed: true` per locale, and the native de/pl review.
+- **2026-12-01 (implementer): the terms' amounts table after a deploy.** No build role reads
+  referral data (§5.1 RLS), so the prebuilt terms page prints its "current amounts are shown in your
+  account and at checkout" line until its first runtime revalidation (the segment's 3 600 s, or the
+  next settings save, which invalidates `referrals:settings`). A post-deploy invalidation of that tag
+  would close the gap.
+- **2026-12-01 (implementer): readiness counts every registry currency.** `settings_currency` needs a
+  `referral_setting` row for all 11 registry currencies (TASK-484's reading of "every currency in
+  the currency registry"); the admin can now add the first row for a currency ("not set", **Save**),
+  which needs that currency's row in the `currency` table (seeded by `seed/plan.ts`).
+- **2026-12-01 (implementer): no admin customer page exists,** so the referral list links the
+  friend's first order only, not the customer.
 
 ## Escalations
 
@@ -40,11 +64,36 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: admin reads and writes (`src/modules/referrals/admin.ts`), settings view, readiness
+  wired to the committed terms, the `referral` legal page in four locales with the `[[amounts]]`
+  table, `noindex, follow`, no hreflang, the `referrals:settings` tag.
+- 2026-12-01: `/admin/referrals` page and actions, nav entry, admin strings; the flags page's
+  confirmation for `referrals.enabled`.
+- 2026-12-01: integration suite on scratch PG16 and the terms unit suite; privacy sections and the
+  cookie notice change log; the credit life follows the setting; terms links use each locale's
+  path; runbook edge rules.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/579. `/admin/referrals` (admin only through
+`referrals.view`/`referrals.manage`): the switch with its readiness checklist and delivered-order
+count (spec 012's typed-key toggle, refused `not_ready` with the missing items), amounts per
+currency (a currency without amounts can be set), the five programme integers, metrics per
+currency for a range (3 statements) and the referral list (1 statement), void a waiting referral
+with a 10+ character reason kept as the audit reason, disable a code; no control creates credit.
+The programme terms `content/legal/{en,en-gb,de,pl}/referral.md` as lawyer-pending drafts, with an
+amounts table and three programme rules read from the database at render; `noindex, follow`,
+self-canonical, no hreflang, never in a sitemap. The privacy notice's referral section (four
+locales, version 0.4.0) and the cookie notice change log (0.3.0). Carry-forwards: TASK-486's two
+(the credit life now follows `credit_valid_months`; the share block and B1 terms links now use
+each locale's terms path, so `/de` and `/pl` no longer 404). Tests: integration
+`tests/integration/referrals-admin.test.ts` (4: AC-37 figures per currency, 4 statements for 12
+and 600 referrals, AC-38 void/refusals/audit row/disable/no order change, first amounts for a
+currency); unit `tests/unit/referrals-terms.test.tsx` (15: AC-44 sections per locale, AC-40 head,
+hreflang, tag paths, the amounts table, no build read, AC-3 drafts not published); the share block
+months test in `tests/unit/referral-surfaces.test.tsx`; count updates in
+`tests/unit/info-pages-drafts.test.tsx`. Not built: AC-39 (carry-forward above). One clean-env
+`next build` in the build slot before ready (the work order's build check).
