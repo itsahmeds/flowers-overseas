@@ -35,7 +35,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: started on branch `task/TASK-302-cms-slice-b` (one feature PR for TASK-302 and TASK-303); TASK-302 first.
 
 ## Result
 
