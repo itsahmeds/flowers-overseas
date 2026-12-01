@@ -357,7 +357,7 @@ export interface ProviderBalanceFact {
 export type WebhookHeaders = Readonly<Record<string, string | undefined>>;
 
 export interface PaymentProvider {
-  readonly name: "stripe" | "mollie" | "fake";
+  readonly name: "stripe" | "mollie" | "airwallex" | "fake";
   createIntent(
     input: CreateIntentInput,
   ): Promise<ProviderIntent | ProviderFailure>;

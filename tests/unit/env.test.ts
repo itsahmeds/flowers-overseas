@@ -619,8 +619,10 @@ describe("the APP_ENV contract (spec 040 AC-3, T-03)", () => {
     // `PUBLISH_TARGET` and `RAILWAY_PUBLISH_TOKEN`; spec 048 (TASK-479) the business enquiry
     // alert's `BUSINESS_ENQUIRIES_NOTIFY_EMAIL`; spec 018 §14 A-founder-2026-10-25a (TASK-413) the
     // six sign-in provider keys `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_APPLE_ID`,
-    // `AUTH_APPLE_TEAM_ID`, `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY` (main counted 57 before).
-    expect(ENV_KEYS).toHaveLength(63);
+    // `AUTH_APPLE_TEAM_ID`, `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY` (main counted 57 before); spec
+    // 014 (TASK-500) the Airwallex group `AIRWALLEX_ENV`, `AIRWALLEX_CLIENT_ID`, `AIRWALLEX_API_KEY`,
+    // `AIRWALLEX_WEBHOOK_SECRET`.
+    expect(ENV_KEYS).toHaveLength(67);
     expect(new Set(ENV_KEYS).size).toBe(ENV_KEYS.length);
   });
 

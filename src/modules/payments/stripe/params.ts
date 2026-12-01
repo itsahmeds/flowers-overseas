@@ -32,32 +32,41 @@ export type IntentMetadata = Readonly<
 >;
 
 /** The metadata sent: an order intent's seven keys, or a plan's (spec 049 §5.2). */
-type SubjectMetadata = Omit<IntentMetadata, "purchase_id"> & {
+export type SubjectMetadata = Omit<IntentMetadata, "purchase_id"> & {
   readonly purchase_id?: string;
   readonly subject?: "subscription";
   readonly subscription_id?: string;
 };
 
-export function stripeCreateIntentParams(input: CreateIntentInput) {
+/**
+ * The intent metadata sent, shared by every adapter (spec 014 §5.2 sends spec 013's keys to
+ * Airwallex unchanged): an order intent's seven keys, or a plan's (spec 049 §5.2).
+ */
+export function intentMetadataFor(
+  input: CreateIntentInput["metadata"],
+): SubjectMetadata {
   const metadata: IntentMetadata = {
-    purchase_id: input.metadata.purchaseId,
-    payment_id: input.metadata.paymentId,
-    order_count: String(input.metadata.orderCount),
-    destination_countries: input.metadata.destinationCountries.join(","),
-    buyer_country_declared: input.metadata.buyerCountryDeclared,
-    is_first_order: input.metadata.isFirstOrder ? "true" : "false",
-    order_mode: input.metadata.orderMode,
+    purchase_id: input.purchaseId,
+    payment_id: input.paymentId,
+    order_count: String(input.orderCount),
+    destination_countries: input.destinationCountries.join(","),
+    buyer_country_declared: input.buyerCountryDeclared,
+    is_first_order: input.isFirstOrder ? "true" : "false",
+    order_mode: input.orderMode,
   };
   // Spec 049 §5.2 (TASK-481): a plan's intent names its subject and its plan, never a purchase.
   const { purchase_id: purchaseId, ...common } = metadata;
-  const keyed: SubjectMetadata =
-    input.metadata.subject === "subscription"
-      ? {
-          ...common,
-          subject: "subscription" as const,
-          subscription_id: input.metadata.subscriptionId ?? "",
-        }
-      : { purchase_id: purchaseId, ...common };
+  return input.subject === "subscription"
+    ? {
+        ...common,
+        subject: "subscription" as const,
+        subscription_id: input.subscriptionId ?? "",
+      }
+    : { purchase_id: purchaseId, ...common };
+}
+
+export function stripeCreateIntentParams(input: CreateIntentInput) {
+  const keyed = intentMetadataFor(input.metadata);
   return {
     amount: toStripeAmount(input.amount),
     currency: input.amount.currency.toLowerCase(),
