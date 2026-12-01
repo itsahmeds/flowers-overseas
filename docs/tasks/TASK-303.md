@@ -38,6 +38,12 @@ One dated bullet per `/review`, newest last.
   (d) Admin strings (`messages/admin/**`) are not listed: they sit outside every public share (spec
   003 A17) and ship unreviewed by the founder's rule. (e) The founder holds `en` and `en-gb`; to
   approve `de` and `pl` they need `pnpm admin:grant --email <address> --locale de` / `pl`.
+- 2026-12-01 (board fixes, branch `task/TASK-303-board-fixes`): align `/admin/translations` with the
+  boards drawn after PR #586 (`docs/design/wireframes/admin-translations-*`, "Implementation
+  differs" 1, 2, 3 and 6): scrolling text boxes focusable and labelled, the key once as the card's
+  heading, "Imported, not re-read" in the warn tone, "Machine draft" in the plain tone. Differs 4
+  (glossary marks) and 5 (database text in place) stay open as carry-forwards (a) and (b): AC-33's
+  text names neither.
 
 ## Escalations
 
