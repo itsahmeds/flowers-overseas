@@ -31,7 +31,31 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-01, AC-18 cannot pass yet (to the orchestrator; `open`).** On a migrated, seeded
+  insert-only database (the e2e job's own steps, run locally on Postgres 16) `previewGoogleFeed('pl-pl')`
+  returns 0 items and 84 exclusions, every one `not_indexable`: no product page is indexable in any
+  environment, because `PHASE_0_REVIEWED_COPY` is the constant `false`
+  (`src/modules/catalog/read.ts:529`), and flipping it alone locally still left all 84
+  `not_indexable` (a second term, most likely the `pl` catalogue's unreviewed share in
+  `isLocaleIndexable`, also holds). Every seed photo is also `source = 'ai'`, so `no_real_photo`
+  would follow. The parity test is therefore written (`tests/e2e/merchant-feed-parity.spec.ts`)
+  but **not wired into CI**: wired, it fails by design on every pull request (it must fail on an
+  empty preview). It also means the production feed and gate G4 stay empty until reviewed copy is
+  data. Question: which task makes product indexability data (replaces `PHASE_0_REVIEWED_COPY`), and
+  should the e2e seed then give one product a `photo` primary (T-18's fixture)? When it lands, add
+  to the "Migrate and seed the checkout database" step of `e2e-shard` in `.github/workflows/ci.yml`:
+
+  ```bash
+  uid=$(cat /proc/sys/kernel/random/uuid)
+  token="admin.$(openssl rand -hex 32)"
+  echo "::add-mask::$token"
+  PGPASSWORD=postgres psql -h localhost -U postgres -d fo_e2e -v ON_ERROR_STOP=1 -c "
+    INSERT INTO users (id, email) VALUES ('$uid', 'feeds-e2e@example.test');
+    INSERT INTO admin_profile (user_id, display_name) VALUES ('$uid', 'Feeds e2e');
+    INSERT INTO user_role (user_id, role) VALUES ('$uid', 'admin');
+    INSERT INTO sessions (session_token, user_id, expires) VALUES ('$token', '$uid', now() + interval '2 hours');"
+  echo "ADMIN_E2E_SESSION_TOKEN=$token" >> "$GITHUB_ENV"
+  ```
 
 ## Progress
 
@@ -40,10 +64,22 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-01: started on `task/TASK-455-feeds-admin`; boards `admin-feeds-*` and `admin-feed-detail-*` merged in PR 587, so the row moved from `blocked` to `in_progress`.
+- 2026-12-01: both pages, `feeds.view`, the nav entry (`admin.feeds.navLabel`), `admin.feeds.*` keys, `CopyField`, `formatLanguageName`; unit test `tests/unit/admin-feeds.test.tsx` (29 green).
+- 2026-12-01: runbook extended (setup, G1 to G5, weekly check, rollback, log); parity e2e written; AC-18 escalated (empty preview by construction, see Escalations).
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/590. `/admin/feeds` and
+`/admin/feeds/[feedKey]` (server components, `requireAdminPage('feeds.view')` first; admin, content,
+ops; finance 403), drawn from the boards: the indexing banner, per-row gate chips with the Flags link
+for `flags.toggle`, served and preview counts (Preview chip on every preview count, the head, the
+banner, the tile and the items caption), exclusions in plain words with codes, the last 14 runs with
+failed-run mismatches on blush rows and error codes, a Copy island with a polite status, 390 card
+layouts. Reads in `src/modules/admin/feeds.ts` (runs parsed with Zod, `FeedMismatchSchema`) and
+`adminGoogleFeed()` in `src/lib/merchant-feed.ts`. Keys only under `admin.feeds` (navLabel included).
+Tests: unit 29 (`tests/unit/admin-feeds.test.tsx`), plus the pinned lists in
+`admin-permissions.test.ts` and `i18n-barrel.test.ts`; e2e `merchant-feed-parity.spec.ts` written,
+not wired (AC-18 escalated above). Runbook `docs/runbooks/google-merchant-center.md` completed. One
+clean-env build ran in the build slot (a new route needed compiling once). Handed on: AC-18's CI
+wiring once product pages can be indexable; the a11y (axe) run of the two pages needs the same
+signed-in, database-backed origin and is part of that wiring (T-23).
