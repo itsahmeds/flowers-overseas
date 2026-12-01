@@ -6378,62 +6378,50 @@
   },
   "checkout.plan.reviewTitle": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "4e9eecca95a113450f10466b169891db0a4f44b6f593fef552d3fc06d0d3335b"
   },
   "checkout.plan.label": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "fa8ed0bdabdd6bcb1c0746f1d3e15212f7f3439d74339fbaaf16c60c0a80fb8e"
   },
   "checkout.plan.row": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "3400bd90dab2e661d8c715df8a9a97920664cd5ef2c09b5097926b23f8db7c5e"
   },
   "checkout.plan.firstDate": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "08615000839bc7847e9b36fdd75123bb4e0c85903019943dc62bc885e1326eb9"
   },
   "checkout.plan.perDelivery": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "e72e629c5d9fe81fef07849cfd6a42836aed4dac4f124ec2001fec020a09c9e5"
   },
   "checkout.legal.plan.whatYouBuy": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "9e30965be1fa79d2cd1e48fcc3f577fa2c3be64c64bf5c8a2f83fe74dee8471f"
   },
   "checkout.legal.plan.total": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "b400eff04ed4704aa65da508e9482fe3540aaec50768d208ee0329d999300c06"
   },
   "checkout.legal.plan.durationTerm": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "8ddab050d5e09f41adadfb7048c73b9d57263b0e7ef5fdad15979f0aa925cfab"
   },
   "checkout.legal.plan.duration": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "80a456f2164967f6debb85f891ceb4085636d2dcf32d61f1b1ce3e34b692bbc8"
   },
   "checkout.legal.plan.cancelling": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "fd7079611cb11cd10db427edcb902f022e3055134f1447a652178e343776aa77"
   },
   "checkout.legal.plan.cancelLink": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "52f6aeb4cd8e0976449a3fd10ba0d23128685015d7e3c4e0d48e1eb0ebf1b5c6"
   },
   "checkout.legal.plan.payButton": {
     "source": "machine",
-    "reviewed": false,
     "sourceHash": "95bfeceb6cf12bc5d9d37c8987c59ebaa562d71ee23eef5790ad758b769849c3"
   }
 }
