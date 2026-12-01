@@ -37,6 +37,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { logger } from "@/lib/logger";
+import { captureWarning } from "@/lib/sentry";
 
 import { ActorSchema, BUYER_ACTOR } from "./actor";
 import {
@@ -391,6 +392,31 @@ const IdRow = z.object({ id: z.uuid() });
 const IsoRow = z.object({ iso2: z.string().regex(/^[A-Z]{2}$/u) });
 
 /**
+ * Whether capacity is modelled for the destination: the `delivery.capacity` flag. A flag that
+ * cannot be read leaves capacity unmodelled (spec 024 §5.2: unmodelled is "skip", never "full"),
+ * so a broken flag read never refuses an order; it is logged at error level and sent to Sentry,
+ * never swallowed.
+ */
+async function capacityModelled(
+  gate: CapacityGate,
+  countryIso: string,
+): Promise<boolean> {
+  try {
+    return await gate(countryIso);
+  } catch (error) {
+    logger.error(
+      {
+        iso2: countryIso,
+        error_class: error instanceof Error ? error.name : "unknown",
+      },
+      "orders.capacity_flag_unread",
+    );
+    captureWarning("orders.capacity_flag_unread", { iso2: countryIso });
+    return false;
+  }
+}
+
+/**
  * Spec 024 §5.2 (AC-20): a paid `live` or `test` order takes a slot of its destination's date,
  * checked under the date's lock before anything is written; a `demo` order and a plan-funded
  * delivery (paid when the plan was bought, spec 049) take none, and neither does a destination
@@ -411,7 +437,7 @@ async function takeCapacity(
     });
   }
   const countryIso = parsed.data.iso2;
-  if (!(await gate(countryIso))) return undefined;
+  if (!(await capacityModelled(gate, countryIso))) return undefined;
   const day = await assertDateHasCapacity(executor, {
     countryIso,
     date: input.deliveryDate,

@@ -50,6 +50,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-01: grid with calendar rows, capacity and peak order-by (DST-safe, first occurrence closes); `assertDateHasCapacity` in `place` under an advisory lock; checkout step 1 facts and the full-date refusal; PDP chips, all-booked notice, disabled Continue; `Offer` price and availability; `fromPrice` unavoidable surcharge; `delivery:{iso2}` tag and purges; `PRESSURE_PATTERNS`. Tests: unit `peak-picker.test.tsx`, integration `peak-placement.test.ts`. Next: the carry-forwards above.
+- 2026-12-01: a `delivery.capacity` flag that cannot be read (in tests, `@/lib/flags` failing on env) refused every live/test placement as `unable`; now it leaves capacity unmodelled, logs `orders.capacity_flag_unread` at error and sends a Sentry warning. Tests: "no calendar rows: placement succeeds" and "an unreadable flag" (rethrow mutation red).
 
 ## Copy awaiting approval
 

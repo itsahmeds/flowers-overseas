@@ -176,6 +176,27 @@ describe.skipIf(server.url === undefined)(
       expect(await ordersOn(db, at)).toBe(2);
     });
 
+    it("no calendar rows: placement succeeds with capacity checked", async () => {
+      const at = await db.sql.begin((tx) => world(tx, 2));
+      const [rows] = await db.sql<{ n: number }[]>`
+        SELECT count(*)::int AS n FROM country_calendar_day WHERE country_id = ${at.countryId}`;
+      expect(rows?.n).toBe(0);
+      const input = await db.sql.begin((tx) => inputFor(tx, at));
+      const result = await placeOn(input);
+      expect(result.orderId).toMatch(/^[0-9a-f-]{36}$/u);
+      expect(await ordersOn(db, at)).toBe(1);
+    });
+
+    it("an unreadable flag leaves capacity unmodelled: the order is placed, not refused", async () => {
+      const at = await db.sql.begin((tx) => world(tx, 1));
+      const input = await db.sql.begin((tx) => inputFor(tx, at));
+      const broken = async (): Promise<boolean> => {
+        throw new Error("flag store unreachable");
+      };
+      await placeOn(input, broken);
+      expect(await ordersOn(db, at)).toBe(1);
+    });
+
     it("a demo order takes no slot and is never refused", async () => {
       const at = await db.sql.begin((tx) => world(tx, 0));
       const input = await db.sql.begin((tx) => inputFor(tx, at, "demo"));
