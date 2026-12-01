@@ -115,6 +115,7 @@ export function placeContextOf(
     ...(context.sessionCustomerId === undefined
       ? {}
       : { sessionCustomerId: context.sessionCustomerId }),
+    ...(context.access === undefined ? {} : { access: context.access }),
   };
 }
 

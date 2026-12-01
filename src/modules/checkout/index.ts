@@ -182,6 +182,8 @@ export {
   runBuyerStep,
   runCardStep,
   runRecipientStep,
+  runSignOutFromCheckout,
+  runUseSavedRecipient,
   runRemoveLine,
   runUpdateLine,
   runUpdateSelection,
@@ -209,7 +211,26 @@ export {
   updateLineAction,
   updateSelection,
   useNextDateAction,
+  applySavedRecipientAction,
+  clearCheckoutDetailsAction,
 } from "./actions";
+// Spec 010 §14 A-founder-2026-10-22b, A-founder-2026-10-25a item 3 (TASK-419, TASK-420): accounts
+// at checkout. The route group registers the buyer session's reader; the module reads no cookie.
+export {
+  type AccountScreen,
+  type CheckoutAccess,
+  type CheckoutProfile,
+  type CheckoutProvider,
+  type DetailsAccount,
+  type SavedRecipientChoice,
+  CHECKOUT_PROVIDERS,
+  NO_CHECKOUT_ACCESS,
+  accountScreen,
+  checkoutAccess,
+  registerCheckoutAccess,
+  savedRecipientValues,
+  signedInFor,
+} from "./account";
 // The basket page's view model (spec 010 §14 A-founder-2026-10-22 item 6; TASK-349).
 export {
   type BasketPage,

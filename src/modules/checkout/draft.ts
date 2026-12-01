@@ -76,6 +76,10 @@ export const DraftRecipientSchema = z
     address: z.record(z.string(), z.string()),
     placeKind: z.enum(PLACE_KINDS),
     deliveryNote: z.string(),
+    // Spec 010 §14 A-founder-2026-10-22b items 6 and 7 (TASK-419): filled from a saved recipient,
+    // and the buyer's ticked save box. Cleared with the recipient by the sweep and by sign-out.
+    fromSaved: z.literal(true).optional(),
+    saveForNextTime: z.literal(true).optional(),
   })
   .strict();
 export type DraftRecipient = z.infer<typeof DraftRecipientSchema>;
@@ -771,6 +775,34 @@ export async function saveDraft(
        WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL
       RETURNING id`);
     return rows.length === 1;
+  });
+}
+
+/**
+ * "Not you? Sign out" (spec 010 §14 A-founder-2026-10-22b item 5, AC-82; TASK-419): clears exactly
+ * what the 24-hour sweep clears (the buyer, its reminder consent, every line's recipient and card),
+ * sets `buyer_saved` false and every line back to step 1, and keeps each line's product, tier,
+ * destination, date and add-ons. `false`, nothing written, when the draft is gone or placed.
+ */
+export async function clearDraftDetails(
+  draftId: string,
+  now: Date,
+  connection?: DraftConnection,
+): Promise<boolean> {
+  const id = z.uuid().parse(draftId);
+  return withDraftConnection(connection, async (executor) => {
+    const rows = await executor.execute(sql`
+      UPDATE checkout_draft
+         SET buyer = NULL, buyer_saved = false, reminder_consent_at = NULL,
+             reminder_consent_version = NULL, ${sql.join(touch(now), sql`, `)}
+       WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL
+      RETURNING id`);
+    if (rows.length !== 1) return false;
+    await executor.execute(sql`
+      UPDATE checkout_draft_line
+         SET recipient = NULL, card = NULL, steps_completed = 0
+       WHERE draft_id = ${id}`);
+    return true;
   });
 }
 

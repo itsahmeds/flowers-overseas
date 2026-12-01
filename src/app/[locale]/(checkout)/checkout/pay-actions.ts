@@ -17,6 +17,8 @@ import {
 import { ensureStripePaymentSteps } from "@/modules/payments/wiring";
 // Spec 049 (TASK-482): the plan's placement, and its payment's reconcile handler.
 import { ensurePlanCheckout } from "@/modules/subscriptions";
+// Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account's reader.
+import { ensureCheckoutAccess } from "./account-source";
 
 /** "Pay": place (or resume) the purchase, then its one intent's client secret. */
 export async function payStepAction(
@@ -24,6 +26,7 @@ export async function payStepAction(
   form: FormData,
 ): Promise<PayOutcome> {
   ensureStripePaymentSteps();
+  ensureCheckoutAccess();
   ensurePlanCheckout();
   return payAction(locale, form);
 }
@@ -37,6 +40,7 @@ export async function payExpressStepAction(
   input: unknown,
 ): Promise<ExpressPayOutcome> {
   ensureStripePaymentSteps();
+  ensureCheckoutAccess();
   return payExpressAction(locale, input);
 }
 
@@ -45,6 +49,7 @@ export async function payDeclinedAction(
   locale: string,
 ): Promise<DeclineOutcome> {
   ensureStripePaymentSteps();
+  ensureCheckoutAccess();
   ensurePlanCheckout();
   return paymentDeclinedAction(locale);
 }

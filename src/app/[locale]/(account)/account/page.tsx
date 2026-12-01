@@ -69,13 +69,27 @@ const QuerySchema = z.object({
     ])
     .optional()
     .catch(undefined),
+  // Spec 010 §14 A-founder-2026-10-22b item 3 (TASK-419): checkout's link carries the symbol
+  // `checkout`, never a path; the page maps it to `/{locale}/checkout` (C.4's allowed target).
   return: z
-    .string()
-    .max(512)
-    .refine((path) => isBuyerReturnPath(path))
+    .union([
+      z.literal("checkout"),
+      z
+        .string()
+        .max(512)
+        .refine((path) => isBuyerReturnPath(path)),
+    ])
     .optional()
     .catch(undefined),
 });
+
+/** The return path the sign-in form carries: `checkout` read as `/{locale}/checkout`. */
+function signInReturnPath(
+  locale: string,
+  value: string | undefined,
+): string | undefined {
+  return value === "checkout" ? `/${locale}/checkout` : value;
+}
 
 export async function generateMetadata({
   params,
@@ -143,7 +157,7 @@ export default async function AccountRoute({
       <SignInView
         locale={locale}
         providers={await availableProviders()}
-        returnTo={query.return}
+        returnTo={signInReturnPath(locale, query.return)}
         state={query.state}
       />
     );

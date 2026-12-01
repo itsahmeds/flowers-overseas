@@ -101,6 +101,12 @@ import {
 } from "@/modules/ui/checkout";
 import { discountRefusalMessage } from "./discount-messages";
 import { ExpressArea, PayArea } from "./PayStep";
+import {
+  DetailsAccountRow,
+  SavedRecipientList,
+  SaveRecipientBox,
+  type SignOutAction,
+} from "./AccountTouchpoints";
 
 /** What a refused post is drawn again with. */
 export interface CheckoutEcho {
@@ -735,10 +741,18 @@ async function BuyerFields({
   const locale = screen.locale;
   const optional = t("field.optional");
   const buyer = screen.buyer;
+  // Spec 010 §14 A-founder-2026-10-22b item 4 (AC-81): a signed-in buyer's email is the account's,
+  // drawn as text above this form; name, phone and country are prefilled from the profile until
+  // step 3 is saved, and stay editable.
+  const signedIn = screen.account?.details?.kind === "signedIn";
+  const prefill = screen.account?.prefill ?? null;
   const residence = valueOf(
     echo,
     "residenceCountry",
-    buyer?.residenceCountry ?? residenceDefault(locale),
+    buyer?.residenceCountry ??
+      (prefill === null || prefill.residenceCountry === ""
+        ? residenceDefault(locale)
+        : prefill.residenceCountry),
   );
   const countries = residenceCountryCodes().map((code) => ({
     value: code,
@@ -755,21 +769,23 @@ async function BuyerFields({
       data-fo-checkout-buyer=""
     >
       <legend className="sr-only">{t("buyer.legend")}</legend>
-      <TextField
-        autoComplete="email"
-        clientMessages={{
-          required: t("error.required"),
-          format: t("error.emailInvalid"),
-        }}
-        defaultValue={valueOf(echo, "email", buyer?.email)}
-        id={fieldId("email")}
-        inputMode="email"
-        label={t("buyer.email")}
-        name="email"
-        required
-        type="email"
-        {...error("email")}
-      />
+      {signedIn ? null : (
+        <TextField
+          autoComplete="email"
+          clientMessages={{
+            required: t("error.required"),
+            format: t("error.emailInvalid"),
+          }}
+          defaultValue={valueOf(echo, "email", buyer?.email)}
+          id={fieldId("email")}
+          inputMode="email"
+          label={t("buyer.email")}
+          name="email"
+          required
+          type="email"
+          {...error("email")}
+        />
+      )}
       {screen.basketReminder === undefined ||
       screen.basketReminder === null ? null : (
         <ReminderConsentCheckbox
@@ -788,7 +804,11 @@ async function BuyerFields({
           autoComplete="name"
           bidiIsolate
           clientMessages={{ required: t("error.required") }}
-          defaultValue={valueOf(echo, "buyerName", buyer?.buyerName)}
+          defaultValue={valueOf(
+            echo,
+            "buyerName",
+            buyer?.buyerName ?? prefill?.buyerName,
+          )}
           id={fieldId("buyerName")}
           label={t("buyer.fullName")}
           name="buyerName"
@@ -797,7 +817,11 @@ async function BuyerFields({
         />
         <TextField
           autoComplete="tel"
-          defaultValue={valueOf(echo, "buyerPhone", buyer?.buyerPhone ?? "")}
+          defaultValue={valueOf(
+            echo,
+            "buyerPhone",
+            buyer?.buyerPhone ?? prefill?.buyerPhone ?? "",
+          )}
           id={fieldId("buyerPhone")}
           inputMode="tel"
           label={t("buyer.phone")}
@@ -1222,6 +1246,11 @@ export async function CheckoutStepBody({
     });
   if (screen.step === "review") return <></>;
   const intent: CheckoutFormIntent = screen.step;
+  // Item 6: a form filled by "Use" says so, so its save box stays absent (AC-84).
+  const fromSaved =
+    echo === undefined
+      ? line.recipient?.fromSaved === true
+      : echo.values["fromSaved"] === "on";
   const continueLabel = t(CONTINUE_LABELS[screen.step]);
   const perLine = screen.step !== "details";
   const privacy = rich("privacy.demoNotice", {
@@ -1234,7 +1263,9 @@ export async function CheckoutStepBody({
   });
 
   return (
-    <div className="grid gap-[18px]">
+    <div
+      className={`grid gap-[18px] ${screen.step === "recipient" ? "group/co-recipient" : ""}`}
+    >
       {titled ? (
         <h1 className={TITLE}>
           {rich(STEP_TITLES[screen.step], { em: emphasis })}
@@ -1277,7 +1308,22 @@ export async function CheckoutStepBody({
         />
       ) : null}
       {screen.step === "recipient" ? (
-        <RecipientFields echo={echo} line={line} screen={screen} />
+        <>
+          <SavedRecipientList screen={screen} t={t} />
+          {fromSaved ? hidden("fromSaved", "on") : null}
+          <RecipientFields echo={echo} line={line} screen={screen} />
+          <SaveRecipientBox
+            all={all}
+            checked={
+              echo === undefined
+                ? line.recipient?.saveForNextTime === true
+                : echo.values["saveForNextTime"] === "on"
+            }
+            fromSaved={fromSaved}
+            screen={screen}
+            t={t}
+          />
+        </>
       ) : screen.step === "card" ? (
         <CardFields echo={echo} line={line} screen={screen} />
       ) : (
@@ -1755,11 +1801,14 @@ export async function CheckoutStepPage({
   screen,
   action,
   echo,
+  signOut,
 }: {
   readonly screen: StepScreen;
   readonly action: CheckoutAction;
   /** A refused post's echo, already matched to this screen by the page. */
   readonly echo?: CheckoutEcho;
+  /** Spec 010 §14 A-founder-2026-10-22b item 5 (TASK-419): "Not you? Sign out". */
+  readonly signOut?: SignOutAction;
 }): Promise<ReactElement> {
   const { t, all, rich } = await translators(screen.locale);
   const locale = screen.locale;
@@ -1819,6 +1868,9 @@ export async function CheckoutStepPage({
           },
         })
       : null;
+  // Spec 010 AC-80, AC-81, AC-106, AC-107 (TASK-419, TASK-420): step 3's account row, under the
+  // express divider and above the details form.
+  const accountRow = DetailsAccountRow({ screen, signOut, t, all });
   const gone =
     line?.availability.status === "date_gone" ? line.availability : null;
   const goneDay =
@@ -2058,7 +2110,7 @@ export async function CheckoutStepPage({
                       pre-contract block and Pay; nothing in `demo`. */}
                   {paying ? await PayArea({ screen }) : null}
                 </div>
-              ) : express === null ? (
+              ) : express === null && accountRow === null ? (
                 <StepForm
                   action={action}
                   className={formFrame}
@@ -2070,14 +2122,16 @@ export async function CheckoutStepPage({
                   />
                 </StepForm>
               ) : (
-                // Spec 013 X.2, spec 010 AC-106 (TASK-422): the letter is a `div` holding the
-                // title, the express panel and its divider, then the details form (forms cannot
-                // nest, and the panel's "Continue at" is a form of its own).
+                // Spec 013 X.2, spec 010 AC-106 (TASK-422, TASK-419): the letter is a `div` holding
+                // the title, the express panel and its divider, the account row, then the details
+                // form (forms cannot nest: the panel's "Continue at", each provider button and
+                // "Not you? Sign out" are forms of their own).
                 <div className={formFrame} data-fo-details-letter="">
                   <h1 className={TITLE}>
                     {rich(STEP_TITLES.details, { em: emphasis })}
                   </h1>
                   {express}
+                  {accountRow}
                   <StepForm action={action} id={CHECKOUT_FORM_IDS.step}>
                     <CheckoutStepBody
                       screen={screen}

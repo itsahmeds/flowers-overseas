@@ -52,6 +52,14 @@ import { recordBasketReminderConsent } from "@/modules/customers";
 import { MoneySchema } from "@/modules/i18n";
 import { isDisposableEmail } from "@/modules/risk";
 
+import {
+  type CheckoutAccess,
+  isUnsaveablePlaceKind,
+  recipientsFor,
+  savedRecipientValues,
+  signedInFor,
+} from "./account";
+import { addressFormModel } from "./address";
 import { assessBasket } from "./basket";
 import { checkoutFacts, lineDateStatus } from "./dates";
 import {
@@ -61,6 +69,7 @@ import {
   type DraftPatch,
   type LinePatch,
   LinePatchSchema,
+  clearDraftDetails,
   loadDraft,
   removeLine,
   saveDraft,
@@ -159,6 +168,8 @@ export interface StepContext {
   readonly reminderGate?: ReminderGate;
   /** Spec 050 (TASK-485): the signed-in buyer's customer id, for store credit at placement. */
   readonly sessionCustomerId?: string | null;
+  /** Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read by the route group. */
+  readonly access?: CheckoutAccess;
 }
 
 /** The posted form as plain values: repeated keys become arrays, Next's own keys are dropped. */
@@ -501,6 +512,32 @@ async function saveLineAndGo(
 /* Step 1: saveRecipientStep                                                   */
 /* -------------------------------------------------------------------------- */
 
+/** Step 1's account fields (item 6, item 7), read beside the recipient schema, never inside it. */
+const ACCOUNT_RECIPIENT_FIELDS = ["fromSaved", "saveForNextTime"] as const;
+
+/**
+ * The recipient as stored, with the two account marks (items 6 and 7): `fromSaved` when the form
+ * was filled by "Use", `saveForNextTime` only for a ticked box of a signed-in buyer whose recipient
+ * is not a saved one and whose place kind may be saved. A tick from anyone else is ignored.
+ */
+function withAccountMarks<T extends { readonly placeKind: string }>(
+  recipient: T,
+  values: Readonly<Record<string, string | string[]>>,
+  saving: boolean,
+): T & { fromSaved?: true; saveForNextTime?: true } {
+  if (!saving) return recipient;
+  const fromSaved = values["fromSaved"] === "on";
+  const save =
+    !fromSaved &&
+    values["saveForNextTime"] === "on" &&
+    !isUnsaveablePlaceKind(recipient.placeKind);
+  return {
+    ...recipient,
+    ...(fromSaved ? { fromSaved: true as const } : {}),
+    ...(save ? { saveForNextTime: true as const } : {}),
+  };
+}
+
 /** Step 1 of one line, "Who are the flowers for?" (§2, AC-8, AC-9, AC-13; item 5). */
 export async function runRecipientStep(
   context: StepContext,
@@ -514,7 +551,7 @@ export async function runRecipientStep(
   if ("done" in found) return found.done;
   const { line, currency } = found;
   const parsed = RecipientStepSchema(line.countryIso, locale).safeParse(
-    withoutKeys(values, ["line"]),
+    withoutKeys(values, ["line", ...ACCOUNT_RECIPIENT_FIELDS]),
   );
   if (!parsed.success) {
     return render({
@@ -525,7 +562,12 @@ export async function runRecipientStep(
       values,
     });
   }
-  const { deliveryDate, ...recipient } = parsed.data;
+  const { deliveryDate, ...step } = parsed.data;
+  const recipient = withAccountMarks(
+    step,
+    values,
+    recipientsFor(context.access, draft.mode) !== null,
+  );
   const planDate = await planDateRefusal(draft, line, deliveryDate, now);
   if (planDate !== null) {
     return render({
@@ -703,6 +745,9 @@ export async function runBuyerStep(
     if ("done" in found) return found.done;
   }
   const values = formValues(form);
+  // AC-81: while a session counts, the email is the account's, whatever the form posted.
+  const signedIn = signedInFor(context.access, draft.mode);
+  if (signedIn !== null) values["email"] = signedIn.profile.email;
   const parsed = BuyerStepSchema({ locale }).safeParse(
     withoutKeys(values, ["line"]),
   );
@@ -1231,4 +1276,102 @@ export async function runRemoveLine(
     "checkout.basket_line_removed",
   );
   return redirect(basketPath(locale), left);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Accounts at checkout (spec 010 §14 A-founder-2026-10-22b, TASK-419)         */
+/* -------------------------------------------------------------------------- */
+
+/** "Use" on a line's step 1: the saved recipient's id, from the POST body only (item 6). */
+export const UseSavedRecipientSchema = z
+  .object({ line: LinePositionSchema, savedRecipientId: z.uuid() })
+  .strict();
+
+/**
+ * "Use {name}, {city}" (item 6, AC-83). The id must be one of the session's saved recipients with
+ * the line's destination country; anything else writes nothing and goes back to that step 1. A
+ * use sets that recipient's `last_used_at` through spec 018's seam and draws step 1 again filled
+ * with exactly the name, phone, address lines, postcode and city (the echo of a refused post, so
+ * every field stays editable and the buyer still chooses the place kind). The draft's recipient is
+ * written when the buyer saves step 1, with `fromSaved` set.
+ */
+export async function runUseSavedRecipient(
+  context: StepContext,
+  form: FormData,
+): Promise<StepOutcome> {
+  const start = await prelude(context);
+  if ("done" in start) return start.done;
+  const { draft, locale } = start;
+  const values = formValues(form);
+  const found = await linePrelude(context, draft, locale, values["line"]);
+  if ("done" in found) return found.done;
+  const { line } = found;
+  const back = redirect(
+    stepPath(locale, "recipient", line.position),
+    draft.lines.length,
+  );
+  const recipients = recipientsFor(context.access, draft.mode);
+  const parsed = UseSavedRecipientSchema.safeParse({
+    line: values["line"],
+    savedRecipientId: values["savedRecipientId"],
+  });
+  const listed =
+    recipients === null || !parsed.success
+      ? undefined
+      : recipients.profile.savedRecipients.find(
+          (entry) =>
+            entry.id === parsed.data.savedRecipientId &&
+            entry.countryIso2 === line.countryIso,
+        );
+  const taken =
+    listed === undefined || context.access?.takeSavedRecipient === undefined
+      ? null
+      : await context.access.takeSavedRecipient(listed.id);
+  const model = addressFormModel(line.countryIso);
+  if (
+    taken === null ||
+    taken.countryIso2 !== line.countryIso ||
+    model.status !== "open"
+  ) {
+    logger.info(
+      { draft_id: draft.id, position: line.position, code: "refused" },
+      "checkout.saved_recipient_refused",
+    );
+    return back;
+  }
+  logger.info(
+    { draft_id: draft.id, position: line.position, mode: draft.mode },
+    "checkout.saved_recipient_used",
+  );
+  return render({
+    status: "invalid",
+    step: "recipient",
+    line: line.position,
+    errors: {},
+    values: {
+      ...(line.deliveryDate === null
+        ? {}
+        : { deliveryDate: line.deliveryDate }),
+      ...savedRecipientValues(
+        taken,
+        model.fields.map((field) => field.field),
+      ),
+      fromSaved: "on",
+    },
+  });
+}
+
+/**
+ * "Not you? Sign out" after the session is gone (item 5, AC-82): the draft forgets the buyer and
+ * every line's recipient and card, keeps the bouquets, and the checkout renders as for a guest.
+ */
+export async function runSignOutFromCheckout(
+  context: StepContext,
+): Promise<StepOutcome> {
+  const start = await prelude(context);
+  if ("done" in start) return start.done;
+  const { draft, locale, now } = start;
+  await clearDraftDetails(draft.id, now, context.connection);
+  logger.info({ draft_id: draft.id, mode: draft.mode }, "checkout.signed_out");
+  return redirect(`/${locale}/checkout`, draft.lines.length);
 }

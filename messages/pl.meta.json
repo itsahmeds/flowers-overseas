@@ -6707,5 +6707,29 @@
   "checkout.express.walletPrivacy": {
     "source": "machine",
     "sourceHash": "2bf7e5aec6983cc9fefa17b4a5a4d53ac4b53477b268562a12a666009ca0f4ae"
+  },
+  "checkout.account.signIn": {
+    "source": "machine",
+    "sourceHash": "c4e0e7347acde16febdcda123455b1a280cc6b3dd33d7792c437716e2f136133"
+  },
+  "checkout.account.notYou": {
+    "source": "machine",
+    "sourceHash": "7dfd844a343152a9810f07530766f7b497a318db44332fe337b76a9bc89783fb"
+  },
+  "checkout.recipient.savedHeading": {
+    "source": "machine",
+    "sourceHash": "5cbec9818c7a73ec943edbc11bba57e4b87f51762890996be30af207101f6877"
+  },
+  "checkout.recipient.use": {
+    "source": "machine",
+    "sourceHash": "c36d819e7bc6d2b7da51394411c733db89c395987885ca6770167a3b9bc45c3c"
+  },
+  "checkout.recipient.useLabel": {
+    "source": "machine",
+    "sourceHash": "7dcf0181606f361d4b165f61871c6ca5fe9614201daa72b4c23d6d0a27492622"
+  },
+  "checkout.recipient.saveForNextTime": {
+    "source": "machine",
+    "sourceHash": "5d923b9bd82c6aaae0bfaf8172798bcf1f43d90f54d8b91660d4114a36143845"
   }
 }

@@ -13,15 +13,18 @@
  */
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
-import { getBuyerContext } from "@/lib/auth/buyer";
+import { buyerAuth } from "@/lib/auth/buyer";
+import { sameOrigin } from "@/lib/auth/surface";
 import {
   applyDiscountAction,
+  checkoutAccess,
+  clearCheckoutDetailsAction,
   CHECKOUT_COOKIE_NAME,
   CHECKOUT_ECHO_COOKIE_NAME,
   type CheckoutEchoInput,
@@ -37,6 +40,7 @@ import {
   saveRecipientStep,
   updateSelection,
   useNextDateAction as nextDateAction,
+  applySavedRecipientAction,
 } from "@/modules/checkout";
 import {
   CHECKOUT_FORM_FIELDS,
@@ -45,6 +49,7 @@ import {
 } from "@/modules/ui/checkout";
 
 import { sampleValues } from "../_views/CheckoutView";
+import { ensureCheckoutAccess } from "./account-source";
 // Spec 013 (TASK-262): the Stripe steps, registered when the keys exist (the mode reads them).
 import { ensureStripePaymentSteps } from "@/modules/payments/wiring";
 
@@ -107,7 +112,7 @@ async function screenFor(
     token: await token(),
     step,
     line,
-    sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
+    sessionCustomerId: (await checkoutAccess(locale)).customerId,
   });
 }
 
@@ -179,8 +184,12 @@ async function pressAddon(
   redirect(`/${locale}/checkout`);
 }
 
+/** Spec 010 §14 A-founder-2026-10-22b item 6: "Use" names a saved recipient in the POST body. */
+const SAVED_RECIPIENT_PRESS = "savedRecipientId";
+
 export async function checkoutAction(form: FormData): Promise<void> {
   ensureStripePaymentSteps();
+  ensureCheckoutAccess();
   const routing = RoutingSchema.safeParse(Object.fromEntries(form.entries()));
   if (!routing.success) return;
   const locale = routing.data[CHECKOUT_FORM_FIELDS.locale] as LocaleCode;
@@ -245,17 +254,19 @@ export async function checkoutAction(form: FormData): Promise<void> {
   }
 
   const state =
-    intent === "recipient"
-      ? await saveRecipientStep(locale, IDLE, posted)
-      : intent === "card"
-        ? await saveCardStep(locale, IDLE, posted)
-        : intent === "details"
-          ? await saveBuyerStep(locale, IDLE, posted)
-          : intent === "selection"
-            ? await updateSelection(locale, IDLE, selection(posted))
-            : intent === "useNextDate"
-              ? await nextDateAction(locale, IDLE, posted)
-              : await placeOrderAction(locale, IDLE, posted);
+    intent === "recipient" && posted.has(SAVED_RECIPIENT_PRESS)
+      ? await applySavedRecipientAction(locale, posted)
+      : intent === "recipient"
+        ? await saveRecipientStep(locale, IDLE, posted)
+        : intent === "card"
+          ? await saveCardStep(locale, IDLE, posted)
+          : intent === "details"
+            ? await saveBuyerStep(locale, IDLE, posted)
+            : intent === "selection"
+              ? await updateSelection(locale, IDLE, selection(posted))
+              : intent === "useNextDate"
+                ? await nextDateAction(locale, IDLE, posted)
+                : await placeOrderAction(locale, IDLE, posted);
 
   switch (state.status) {
     case "invalid": {
@@ -319,3 +330,42 @@ export async function checkoutAction(form: FormData): Promise<void> {
       redirect(`/${locale}/checkout`);
   }
 }
+
+const SignOutFormSchema = z.object({
+  [CHECKOUT_FORM_FIELDS.locale]: z.string().refine(isLocaleCode),
+});
+
+/**
+ * "Not you? Sign out" (spec 010 §14 A-founder-2026-10-22b item 5, AC-82; TASK-419): a post from
+ * this site's own origin only (Next checks it for every server action; the buyer surface checks it
+ * again), so a foreign `Origin` changes nothing. The buyer session goes through spec 018's buyer
+ * surface (`signOut`: the session row is deleted, the cookie expired), then the draft forgets the
+ * buyer and every line's recipient and card, and the answer is a 303 to `/{locale}/checkout`, which
+ * renders as for a guest. The posted body carries the page's locale and nothing else.
+ */
+export async function signOutFromCheckout(form: FormData): Promise<void> {
+  ensureCheckoutAccess();
+  const parsed = SignOutFormSchema.safeParse(
+    Object.fromEntries(PostedFormSchema.parse(form).entries()),
+  );
+  if (!parsed.success) return;
+  const locale = parsed.data[CHECKOUT_FORM_FIELDS.locale] as LocaleCode;
+  const request = new Request(`https://${SIGN_OUT_HOST}/`, {
+    method: "POST",
+    headers: await headers(),
+  });
+  if (!sameOrigin(request)) return;
+  await buyerAuth.signOut(request, { locale });
+  (await cookies()).set(buyerAuth.cookies.sessionToken, "", {
+    path: "/",
+    maxAge: 0,
+    secure: true,
+    httpOnly: true,
+    sameSite: "lax",
+  });
+  await clearCheckoutDetailsAction(locale);
+  redirect(`/${locale}/checkout`);
+}
+
+/** The placeholder origin of the request handed to the buyer surface (only its headers count). */
+const SIGN_OUT_HOST = "checkout.invalid";

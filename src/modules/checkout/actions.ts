@@ -25,11 +25,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { isLocaleCode } from "@/config/locales";
+import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { REFERRALS_CONFIG } from "@/config/referrals";
-import { getBuyerContext } from "@/lib/auth/buyer";
 import { consentSources, readAnalyticsContext } from "@/modules/analytics";
 
+import { checkoutAccess } from "./account";
 import {
   BASKET_COOKIE_ATTRIBUTES,
   BASKET_COOKIE_NAME,
@@ -64,18 +64,27 @@ import {
   runCardStep,
   runRecipientStep,
   runRemoveLine,
+  runSignOutFromCheckout,
   runUpdateLine,
+  runUseSavedRecipient,
   runUpdateSelection,
   runUseNextDate,
   stepPath,
 } from "./steps";
 
 /** The bound locale, parsed like every other input (an unknown one renders the expired state). */
-const BoundLocaleSchema = z.string().refine(isLocaleCode);
+const BoundLocaleSchema = z.custom<LocaleCode>(
+  (value) => typeof value === "string" && isLocaleCode(value),
+);
 
-async function context(locale: string): Promise<StepContext> {
+async function context(locale: LocaleCode): Promise<StepContext> {
   const value = (await cookies()).get(CHECKOUT_COOKIE_NAME)?.value ?? null;
-  return { locale, token: isDraftToken(value) ? value : null };
+  return {
+    locale,
+    token: isDraftToken(value) ? value : null,
+    // Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account as the route group read it.
+    access: await checkoutAccess(locale),
+  };
 }
 
 /**
@@ -83,12 +92,13 @@ async function context(locale: string): Promise<StepContext> {
  * §5.2 "Context capture at placement"; TASK-491). The checkout routes are `no-store`, so reading
  * `fo_consent`, `_ga` and `_ga_<id>` here changes no cache rule; the measurement id is read at use.
  */
-async function placingContext(locale: string): Promise<StepContext> {
+async function placingContext(locale: LocaleCode): Promise<StepContext> {
   const jar = await cookies();
+  const step = await context(locale);
   return {
-    ...(await context(locale)),
+    ...step,
     // Spec 050 (TASK-485): store credit is spent only by a signed-in buyer.
-    sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
+    sessionCustomerId: step.access?.customerId ?? null,
     analytics: readAnalyticsContext(
       jar,
       consentSources(process.env).ga4MeasurementId,
@@ -152,6 +162,33 @@ export async function saveBuyerStep(
   if (!bound.success) return { status: "expired" };
   const ctx = await context(bound.data);
   return answer(await runBuyerStep(ctx, form), ctx.token);
+}
+
+/**
+ * "Use {name}, {city}" on a line's step 1 (spec 010 §14 A-founder-2026-10-22b item 6; TASK-419).
+ * Answers the filled step 1 as a refused post's state (the page draws it from the echo), or a 303.
+ */
+export async function applySavedRecipientAction(
+  locale: unknown,
+  form: FormData,
+): Promise<StepState> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { status: "expired" };
+  const ctx = await context(bound.data);
+  return answer(await runUseSavedRecipient(ctx, form), ctx.token);
+}
+
+/**
+ * The draft half of "Not you? Sign out" (item 5, AC-82), after the route group ended the session:
+ * the buyer, the recipients and the cards go, the bouquets stay, then 303 to the checkout.
+ */
+export async function clearCheckoutDetailsAction(
+  locale: unknown,
+): Promise<StepState> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { status: "expired" };
+  const ctx = await context(bound.data);
+  return answer(await runSignOutFromCheckout(ctx), ctx.token);
 }
 
 /** The summary panel's tier, add-on and date edits, and the price notice's confirmation. */
