@@ -14,7 +14,8 @@ import { getTranslations } from "next-intl/server";
 import type { ReactElement } from "react";
 
 import type { LocaleCode } from "@/config/locales";
-import { formatList, formatMoney, localePath } from "@/modules/i18n";
+import { infoPagePath } from "@/modules/content";
+import { formatList, formatMoney } from "@/modules/i18n";
 import {
   checkoutButtonClass,
   codeSlot,
@@ -89,7 +90,11 @@ export async function ShareBlock({
           className="text-ui text-ink-2 m-0 mt-[12px] max-w-[46ch] leading-[1.5]"
           data-fo-share-conditions=""
         >
-          {t("conditions", { amount, minimum: whole(offer.minimum) })}
+          {t("conditions", {
+            amount,
+            minimum: whole(offer.minimum),
+            months: offer.creditValidMonths,
+          })}
         </p>
         {offer.others.length === 0 ? null : (
           <p className="text-ink-3 m-0 mt-[8px] text-sm">
@@ -104,7 +109,7 @@ export async function ShareBlock({
         )}
         <a
           className="text-link mt-[6px] inline-flex min-h-(--target-min) items-center text-sm underline-offset-[4px]"
-          href={localePath(locale, "legal", "referral")}
+          href={infoPagePath("referral", locale)}
         >
           {t("terms")}
         </a>

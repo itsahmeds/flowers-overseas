@@ -175,6 +175,7 @@ export const PurchaseFactsSchema = z
         reward: MoneySchema,
         minimum: MoneySchema,
         others: z.array(MoneySchema),
+        creditValidMonths: z.number().int().positive(),
         termsUrl: z.url(),
       })
       .strict()
@@ -201,6 +202,7 @@ function referralBlocks(
   const conditions = t("orderConfirmation.referral.conditions", {
     amount,
     minimum: whole(referral.minimum),
+    months: referral.creditValidMonths,
   });
   const others =
     referral.others.length === 0

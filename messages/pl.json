@@ -2351,7 +2351,7 @@
   "orderConfirmation": {
     "referral": {
       "title": "Podaruj {amount}, otrzymaj {amount}",
-      "conditions": "Twoi znajomi otrzymają {amount} zniżki na pierwsze zamówienie za co najmniej {minimum}. Ty otrzymasz {amount} do wykorzystania u nas, gdy ich kwiaty zostaną doręczone. Środki są ważne 6 miesięcy.",
+      "conditions": "Twoi znajomi otrzymają {amount} zniżki na pierwsze zamówienie za co najmniej {minimum}. Ty otrzymasz {amount} do wykorzystania u nas, gdy ich kwiaty zostaną doręczone. {months, plural, one {Środki są ważne # miesiąc.} few {Środki są ważne # miesiące.} many {Środki są ważne # miesięcy.} other {Środki są ważne # miesiąca.}}",
       "otherCurrencies": "Znajomi płacący w innych walutach otrzymają {amounts} zniżki.",
       "linkLabel": "Twój link",
       "codeLabel": "Twój kod: {code}",

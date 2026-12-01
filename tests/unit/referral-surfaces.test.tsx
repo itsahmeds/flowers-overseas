@@ -237,6 +237,7 @@ const OFFER: ShareOffer = {
   minimum: gbp(3000),
   others: [eur(600), pln(2500)],
   capped: false,
+  creditValidMonths: 6,
 };
 
 async function share(
@@ -257,6 +258,19 @@ async function share(
 }
 
 describe("the share block (AC-5, AC-6, AC-41)", () => {
+  it("names how long credit lasts from the programme setting, not a fixed figure (TASK-487)", async () => {
+    const conditions = async (
+      creditValidMonths: number,
+      locale: LocaleCode = "en",
+    ) =>
+      /data-fo-share-conditions="">([^<]*)</u.exec(
+        await share({ ...OFFER, creditValidMonths }, locale),
+      )?.[1] ?? "";
+    expect(await conditions(12)).toMatch(/Credit lasts 12 months\.$/u);
+    expect(await conditions(1)).toMatch(/Credit lasts 1 month\.$/u);
+    expect(await conditions(5, "pl")).toMatch(/Środki są ważne 5 miesięcy\.$/u);
+  });
+
   it("headline in whole amounts, the conditions as its next sibling, the other currencies", async () => {
     const html = await share(OFFER);
     expect(html).toMatch(
