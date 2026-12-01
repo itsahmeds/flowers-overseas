@@ -753,7 +753,8 @@
       "disclosure": "Our order is the order we chose ourselves. It is not a ranking by sales, by popularity or by payment, and it does not change with who you are.",
       "howWeSort": "How we sort",
       "sortLabel": "Sort by",
-      "submit": "Sort"
+      "submit": "Sort",
+      "disclosureWithMargin": "Our order is the order we chose ourselves: we put first the bouquets that earn us more, then those with a photograph, then our own picks. It is not a ranking by sales or popularity, nobody pays us to place a bouquet higher, and it does not change with who you are."
     },
     "sort": {
       "default": "Our order",
@@ -868,7 +869,8 @@
     "next": "Next page",
     "rateLimited": "Too many searches in a short time. Please wait a moment and try again.",
     "ranking": {
-      "disclosure": "Bouquets that match your words most closely come first. Among equally close matches, those we can send to the destination you chose come first, then those with a photograph, then our own order. Nobody pays us to place a bouquet higher, and the order does not depend on who you are or where you are."
+      "disclosure": "Bouquets that match your words most closely come first. Among equally close matches, those we can send to the destination you chose come first, then those with a photograph, then our own order. Nobody pays us to place a bouquet higher, and the order does not depend on who you are or where you are.",
+      "disclosureWithMargin": "Bouquets that match your words most closely come first. Among equally close matches, we put first the bouquets that earn us more, then those we can send to the destination you chose, then those with a photograph, then our own order. Nobody pays us to place a bouquet higher, and the order does not depend on who you are or where you are."
     },
     "groups": {
       "destinations": "Countries",

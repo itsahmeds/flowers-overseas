@@ -561,7 +561,15 @@ export {
 // TASK-405 adds the database read). `src/modules/search` composes its source from these and the
 // listing functions above, never from the dataset.
 export type { EntityCopy, MarginBand } from "./search-reads";
-export { entityCopy, hasCardPhoto, rankBandsFor } from "./search-reads";
+export {
+  entityCopy,
+  hasCardPhoto,
+  marginPreferenceOn,
+  rankBandsFor,
+} from "./search-reads";
+// The margin band itself (spec 045 §2.5, §5.2; TASK-405): pure integer arithmetic, shared by the
+// `search.rank_signals` job (through spec 030b's `mappingMarginRow`) and its tests.
+export { marginBand, marginShareBp } from "./margin-band";
 
 // The shared per-depth route resolver (spec 008 §14 **A5**, spec 007 §14 **A8**; TASK-109).
 //

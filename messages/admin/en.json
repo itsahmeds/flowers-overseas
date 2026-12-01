@@ -411,6 +411,9 @@
             "google": "Shows Continue with Google on the account page and at checkout. Needs the Google keys on the server; turning it off keeps every linked account.",
             "apple": "Shows Continue with Apple on the account page and at checkout. Needs the Apple keys on the server; turning it off keeps every linked account."
           }
+        },
+        "ranking": {
+          "margin_preference": "Bouquets that earn us more come first among equally relevant ones, in search and in every shop listing. Off: margin no longer counts, and the \"How we sort\" text drops its margin sentence. A toggle refreshes every country's shop pages."
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",

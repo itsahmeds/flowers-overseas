@@ -17,6 +17,7 @@ import {
   BUILD_ROLE_BLOG_TABLES,
   BUILD_ROLE_FILTERED_TABLES,
   BUILD_ROLE_READ_TABLES,
+  BUILD_ROLE_SIGNAL_TABLES,
   CUSTOMER_SCOPED_TABLES,
   CUSTOMER_VIEWS,
   PARTNER_FILTERED_TABLES,
@@ -31,6 +32,7 @@ import {
   STAFF_ONLY_TABLES,
   SYSTEM_ONLY_TABLES,
   SYSTEM_WRITE_ADMIN_READ_TABLES,
+  SYSTEM_WRITE_PUBLIC_READ_TABLES,
 } from "../../db/rls.ts";
 import {
   MIGRATIONS_DIR,
@@ -224,6 +226,7 @@ describe("migration 0011 — coverage", () => {
     const withoutStaff: readonly string[] = [
       ...SYSTEM_ONLY_TABLES,
       ...SYSTEM_WRITE_ADMIN_READ_TABLES,
+      ...SYSTEM_WRITE_PUBLIC_READ_TABLES,
     ];
     for (const table of MIRROR.filter((name) => !withoutStaff.includes(name))) {
       expect(policiesOf(table), table).toContainEqual({
@@ -248,6 +251,7 @@ describe("migration 0011 — coverage", () => {
       ...STAFF_ONLY_TABLES,
       ...SYSTEM_ONLY_TABLES,
       ...SYSTEM_WRITE_ADMIN_READ_TABLES,
+      ...SYSTEM_WRITE_PUBLIC_READ_TABLES,
     ]);
     expect([...classified].sort()).toEqual(MIRROR);
   });
@@ -299,6 +303,32 @@ describe("migration 0011 — each class gets exactly its policies", () => {
           using: "public.app_current_role() = 'admin'",
           check: "",
         },
+      ]);
+    }
+  });
+
+  it("system-write, public-read tables: the system writes, public, customer and admin read, a partner nothing (spec 045 §5.1, AC-18)", () => {
+    expect(SYSTEM_WRITE_PUBLIC_READ_TABLES).toEqual(["product_rank_signal"]);
+    for (const table of SYSTEM_WRITE_PUBLIC_READ_TABLES) {
+      expect(policiesOf(table), table).toEqual([
+        {
+          name: `${table}_system`,
+          table,
+          command: "ALL",
+          using: "public.app_current_role() = 'system'",
+          check: "public.app_current_role() = 'system'",
+        },
+        {
+          name: `${table}_public`,
+          table,
+          command: "SELECT",
+          using: "public.app_current_role() IN ('public', 'customer', 'admin')",
+          check: "",
+        },
+      ]);
+      expect(anyPolicyNamesOf(table), table).toEqual([
+        `${table}_system`,
+        `${table}_public`,
       ]);
     }
   });
@@ -519,7 +549,10 @@ describe("rollback 0011", () => {
 });
 
 /** Public reference tables created after `0018`, each granted to the build by its own migration. */
-const LATER_BUILD_GRANTS: readonly string[] = ["country_calendar_day"];
+const LATER_BUILD_GRANTS: readonly string[] = [
+  "country_calendar_day",
+  ...BUILD_ROLE_SIGNAL_TABLES,
+];
 
 describe("migration 0018 — the build role reads the public set (spec 012b AC-4; TASK-292)", () => {
   const up0018 = readMigration("0018_catalogue_build_role.sql");
@@ -530,6 +563,7 @@ describe("migration 0018 — the build role reads the public set (spec 012b AC-4
       ...BUILD_ROLE_READ_TABLES,
       ...Object.keys(BUILD_ROLE_FILTERED_TABLES),
       ...BUILD_ROLE_BLOG_TABLES,
+      ...BUILD_ROLE_SIGNAL_TABLES,
     ].sort();
     expect(BUILD_POLICIES.map((p) => p.table).sort()).toEqual(tables);
     for (const policy of BUILD_POLICIES) {

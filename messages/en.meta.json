@@ -6881,5 +6881,13 @@
   "payments.error.methodsChanged": {
     "source": "human",
     "sourceHash": "580f8b41ca19580405a4d51474fb107031362d8a1ddee48bdd479d04e1ccb930"
+  },
+  "search.ranking.disclosureWithMargin": {
+    "source": "human",
+    "sourceHash": "81286886bd5c4838c1e4db2c432a6e773b0e9b3361403d7396e5ee9da6f2705f"
+  },
+  "shop.toolbar.disclosureWithMargin": {
+    "source": "human",
+    "sourceHash": "c769b88a4d7194698091167f1f0f308ff65a679e631822cc8a0369eb12df6d2d"
   }
 }

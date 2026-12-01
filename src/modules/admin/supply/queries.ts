@@ -56,7 +56,9 @@ const ProductRow = z.object({
   name: z.string().nullable(),
   origin: z.uuid().nullable(),
   origin_updated_at: z.coerce.date().nullable(),
-  tiers: z.array(z.object({ tierKey: z.string(), sort: Int })),
+  tiers: z.array(
+    z.object({ tierKey: z.string(), sort: Int, isDefault: z.boolean() }),
+  ),
 });
 const PartnerColumns = {
   partner_id: z.uuid(),
@@ -146,10 +148,12 @@ export async function supplyFacts(
   const products = (
     await db.execute(sql`
       SELECT p.id, p.sku, p.status, tr.name, po.partner_id AS origin, po.updated_at AS origin_updated_at,
-             coalesce((SELECT json_agg(json_build_object('tierKey', t.tier_key, 'sort', t.sort)
+             coalesce((SELECT json_agg(json_build_object('tierKey', t.tier_key, 'sort', t.sort,
+                                                         'isDefault', t.is_default)
                                        ORDER BY t.sort, t.tier_key)
                          FROM product_tier t WHERE t.product_id = p.id),
-                      json_build_array(json_build_object('tierKey', '', 'sort', 0))) AS tiers
+                      json_build_array(json_build_object('tierKey', '', 'sort', 0,
+                                                         'isDefault', true))) AS tiers
         FROM product p
         LEFT JOIN product_translation tr ON tr.product_id = p.id AND tr.locale_code = 'en'
         LEFT JOIN product_origin po ON po.product_id = p.id

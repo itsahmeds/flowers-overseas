@@ -22,6 +22,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactElement } from "react";
 
+import { marginPreferenceOn } from "@/modules/catalog";
 import {
   SearchResultsPage,
   searchPath,
@@ -74,6 +75,7 @@ export default async function SearchRoute({
   if (outcome.kind === "notFound") notFound();
   return (
     <SearchResultsPage
+      marginPreference={await marginPreferenceOn()}
       rateLimited={outcome.kind === "rateLimited"}
       view={outcome.view}
     />

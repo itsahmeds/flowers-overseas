@@ -430,6 +430,10 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "hasCardPhoto",
         "listingHref",
         "rankBandsFor",
+        // spec 045 §2.5 (TASK-405): the margin share and band, pure integers.
+        "marginBand",
+        "marginPreferenceOn",
+        "marginShareBp",
         // spec 004 §14 A-founder-2026-10-24a item 3 (TASK-385): the chooser's one decision, its
         // `303` with the `fo_dest` cookie, its boundary schemas and its page.
         "ChooserPage",

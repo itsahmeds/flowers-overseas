@@ -43,6 +43,7 @@ import {
   dbCatalogueProvider,
   dbMediaProvider,
   dbPriceProvider,
+  dbRankSignalProvider,
   dbSaleabilityProvider,
 } from "./db";
 import {
@@ -161,6 +162,23 @@ export interface MediaProvider {
   photos(): Promise<MediaManifest>;
 }
 
+/** One stored margin band (spec 045 §2.5): a product's place among equally good matches. */
+export interface RankBandRecord {
+  readonly sku: string;
+  readonly countryIso2: string;
+  readonly band: 0 | 1 | 2 | 3 | 4;
+}
+
+/**
+ * `product_rank_signal`'s bands (spec 045 §5.2; TASK-405), already filtered by
+ * `ranking.margin_preference`: with the flag off it hands over none.
+ */
+export interface RankSignalProvider {
+  /** Whether `ranking.margin_preference` is on (an unseeded flag reads as off). */
+  preferenceOn(): Promise<boolean>;
+  rankBands(): Promise<readonly RankBandRecord[]>;
+}
+
 /** The provider set the module resolves everything from. */
 export interface CatalogProviders {
   readonly catalogue: CatalogueProvider;
@@ -254,6 +272,25 @@ export function mediaProviderFor(
   return catalogSourceFor(environment, databaseConfigured) === "database"
     ? dbMediaProvider
     : staticMediaProvider;
+}
+
+/**
+ * The margin bands for `environment` (spec 045 §2.5; TASK-405): `product_rank_signal` wherever
+ * `catalogSourceFor()` names the database, none everywhere else, where every band is 0 because no
+ * real florist prices a real bouquet in the repository's catalogue.
+ */
+export function rankSignalProviderFor(
+  environment: string,
+  databaseConfigured: boolean = buildDatabaseConfigured(),
+): RankSignalProvider | undefined {
+  return catalogSourceFor(environment, databaseConfigured) === "database"
+    ? dbRankSignalProvider
+    : undefined;
+}
+
+/** The composition root's margin bands (`rankSignalProviderFor()` of this environment). */
+export function rankSignalProvider(): RankSignalProvider | undefined {
+  return rankSignalProviderFor(appEnvironment(process.env));
 }
 
 /** The composition root's media provider (`mediaProviderFor()` of this environment). */

@@ -91,6 +91,8 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "review.request",
       "risk.monitor",
       "routing.sla_watch",
+      // spec 045 §5.2 (TASK-405): the margin bands per destination.
+      "search.rank_signals",
       // spec 049 §5.2 (TASK-481): monthly flowers.
       "subscription.complete",
       "subscription.expire_unpaid",
@@ -137,6 +139,8 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       // spec 030a (TASK-363): F1, keyed by payout; (TASK-365) the statement email, likewise.
       "payouts.prepaid_ready",
       "payouts.statement_email",
+      // spec 045 (TASK-405): one waiting run per destination.
+      "search.rank_signals",
     ]);
     expect(
       REGISTERED_JOB_NAMES.filter(
@@ -182,8 +186,9 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     // spec 018's four `privacy.*` jobs (TASK-345), plus spec 046's `merchant.feed.verify`
     // (TASK-454), spec 050's `referrals.credit_expiry` (TASK-484) and spec 049's
     // `subscription.notify` (TASK-483), plus spec 024's `capacity.watch`, `peak.readiness` and
-    // `delivery.cutoff_purge` (TASK-499), plus spec 014's `payments.ledger_check` (TASK-501).
-    expect(new Set(JOB_NAMES).size).toBe(58);
+    // `delivery.cutoff_purge` (TASK-499), plus spec 014's `payments.ledger_check` (TASK-501),
+    // plus spec 045's `search.rank_signals` (TASK-405).
+    expect(new Set(JOB_NAMES).size).toBe(59);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 

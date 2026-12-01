@@ -24,6 +24,13 @@ export {
 } from "./core";
 export { supplyCsv, supplyCsvFilename } from "./csv";
 export {
+  computeRankSignals,
+  defaultTier,
+  type RankSignal,
+  rankSignalOf,
+  rankSignalsOf,
+} from "./rank-signals";
+export {
   partnerPriceHistory,
   type PriceChange,
   readSupply,

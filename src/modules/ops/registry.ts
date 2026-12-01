@@ -462,6 +462,17 @@ export const ALERT_REGISTRY = {
     actBy: "none",
     runbook: rb("search", "search-insights-flush-failed"),
   },
+  // Spec 045 §11 (TASK-405): the third consecutive failed `search.rank_signals` run for one
+  // country (the country is the sub-key). The stored bands stay as they were, so the shop keeps
+  // its last order; a price change does not reach the order until a run succeeds.
+  "search.rank_signals_failed": {
+    severity: "P3",
+    scope: "component",
+    component: "queue",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("search", "search-rank-signals-failed"),
+  },
   // Spec 046 §11 (TASK-454): the daily Google feed parity check found a page that differs from
   // its feed item, or could not run (the feed key is the sub-key); and a flagged feed served no
   // item on two consecutive daily runs in the indexing environment.

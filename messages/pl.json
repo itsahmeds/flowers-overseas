@@ -2120,7 +2120,8 @@
     "noResults": "Nic nie znaleźliśmy dla „{query}”. Spróbuj wpisać kwiat, kolor albo okazję.",
     "previous": "Poprzednia strona",
     "ranking": {
-      "disclosure": "Najpierw pokazujemy bukiety, które najlepiej pasują do wpisanych słów. Spośród równie dobrze pasujących pierwsze są te, które możemy wysłać do wybranego przez Ciebie kraju, potem te ze zdjęciem, a potem według naszej własnej kolejności. Nikt nam nie płaci za wyższe miejsce bukietu, a kolejność nie zależy od tego, kim jesteś ani gdzie jesteś."
+      "disclosure": "Najpierw pokazujemy bukiety, które najlepiej pasują do wpisanych słów. Spośród równie dobrze pasujących pierwsze są te, które możemy wysłać do wybranego przez Ciebie kraju, potem te ze zdjęciem, a potem według naszej własnej kolejności. Nikt nam nie płaci za wyższe miejsce bukietu, a kolejność nie zależy od tego, kim jesteś ani gdzie jesteś.",
+      "disclosureWithMargin": "Najpierw pokazujemy bukiety, które najlepiej pasują do wpisanych słów. Spośród równie dobrze pasujących pierwsze są bukiety, na których zarabiamy więcej, potem te, które możemy wysłać do wybranego przez Ciebie kraju, potem te ze zdjęciem, a potem według naszej własnej kolejności. Nikt nam nie płaci za wyższe miejsce bukietu, a kolejność nie zależy od tego, kim jesteś ani gdzie jesteś."
     },
     "rateLimited": "Za dużo wyszukiwań w krótkim czasie. Poczekaj chwilę i spróbuj ponownie.",
     "resultsHeading": "Wyniki dla „{query}”",
@@ -2243,7 +2244,8 @@
       "howWeSort": "Jak sortujemy",
       "sortLabel": "Sortuj według",
       "submit": "Sortuj",
-      "summary": "{count, plural, one {# bukiet} few {# bukiety} many {# bukietów} other {# bukietu}} · strona {page} z {pageCount}"
+      "summary": "{count, plural, one {# bukiet} few {# bukiety} many {# bukietów} other {# bukietu}} · strona {page} z {pageCount}",
+      "disclosureWithMargin": "Kolejność wybraliśmy sami: najpierw pokazujemy bukiety, na których zarabiamy więcej, potem te ze zdjęciem, a potem nasz własny wybór. To nie jest ranking według sprzedaży ani popularności, nikt nam nie płaci za wyższe miejsce bukietu i kolejność nie zmienia się w zależności od tego, kim jesteś."
     }
   },
   "trackLookup": {

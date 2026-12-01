@@ -19,6 +19,7 @@ import { createDbCatalogueProvider } from "./catalogue";
 import { createDbFxRateProvider } from "./fx";
 import { createDbMediaProvider } from "./media";
 import { createDbPriceProvider } from "./price";
+import { createDbRankSignalProvider } from "./rank-signal";
 import { type CatalogDbOptions, DEFAULT_CATALOG_DB_OPTIONS } from "./read";
 import { createDbSaleabilityProvider } from "./saleable";
 
@@ -53,3 +54,8 @@ export const dbMediaProvider = createDbMediaProvider(
   DEFAULT_CATALOG_DB_OPTIONS,
 );
 export { createDbMediaProvider } from "./media";
+/** The stored margin bands, honouring `ranking.margin_preference` (spec 045; TASK-405). */
+export const dbRankSignalProvider = createDbRankSignalProvider(
+  DEFAULT_CATALOG_DB_OPTIONS,
+);
+export { createDbRankSignalProvider } from "./rank-signal";
