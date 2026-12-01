@@ -1659,7 +1659,7 @@ describe.skipIf(server.url === undefined)(
       expect(audit.map((entry) => entry.action)).toEqual([
         "subscription.cancelled",
       ]);
-      // 0057's mask: a plan row in the log never carries its snapshots, card or token.
+      // 0058's mask: a plan row in the log never carries its snapshots, card or token.
       const [masked] = await scratch.sql<{ row: Record<string, unknown> }[]>`
         SELECT public.audit_mask('subscription', jsonb_build_object(
           'buyer_snapshot', 'Test Buyer', 'recipient_snapshot', 'Test Recipient',

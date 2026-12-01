@@ -1,4 +1,4 @@
--- Rollback of 0057_subscription_audit (spec 049 AC-24; TASK-483).
+-- Rollback of 0058_subscription_audit (spec 049 AC-24; TASK-483).
 --
 -- Drops the two audit triggers and restores the audit mask list `0054_business_enquiry` left.
 -- The `audit_log` rows already written stay: the log is append-only.

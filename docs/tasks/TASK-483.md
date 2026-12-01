@@ -33,7 +33,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-- 2026-12-01: AC-24 `/admin/subscriptions` with audited actions needs audit coverage of `subscription` and `subscription_delivery`: either a migration adding `audit_row_change()` triggers (would be 0056; spec 049 lists none, so asked first) or explicit audit writes, plus admin permissions and nav. To the orchestrator in PR 575. Answer, orchestrator, 2026-12-01: migration 0057. Audit coverage comes from a migration adding `audit_row_change()` triggers on `subscription` and `subscription_delivery`, the pattern of 0016, 0044 and 0053; 0057 is reserved for TASK-483 with its rollback file. Closed.
+- 2026-12-01: AC-24 `/admin/subscriptions` with audited actions needs audit coverage of `subscription` and `subscription_delivery`: either a migration adding `audit_row_change()` triggers (would be 0056; spec 049 lists none, so asked first) or explicit audit writes, plus admin permissions and nav. To the orchestrator in PR 575. Answer, orchestrator, 2026-12-01: migration 0057. Audit coverage comes from a migration adding `audit_row_change()` triggers on `subscription` and `subscription_delivery`, the pattern of 0016, 0044 and 0053; 0057 is reserved for TASK-483 with its rollback file. Orchestrator, later on 2026-12-01: PR 580 takes 0057 (`review_file_heads`); this migration is 0058, with its rollback. Closed.
 
 ## Progress
 
@@ -43,7 +43,7 @@ here.
 
 - 2026-12-01: built in PR 575 with TASK-482: plan token and reference, status view, status page with cancel review and confirm, public cancel page, lookup by plan reference, S3 and the plan link email, B2 to B4 plan line, robots and headers for the plan pages.
 
-- 2026-12-01 (second PR, branch `task/TASK-483-admin-subscriptions`): migration 0057 (audit triggers, mask), `/admin/subscriptions` list, detail and the three actions, S1 and S2 through the `subscription.notify` post-commit sweep. Next: integration tests on scratch PG16, gates, build.
+- 2026-12-01 (second PR, branch `task/TASK-483-admin-subscriptions`): migration 0058 (audit triggers, mask; renumbered from 0057), `/admin/subscriptions` list, detail and the three actions, S1 and S2 through the `subscription.notify` post-commit sweep. Next: integration tests on scratch PG16, gates, build.
 
 ## Result
 

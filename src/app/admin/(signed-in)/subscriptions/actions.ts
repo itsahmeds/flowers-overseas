@@ -4,7 +4,7 @@
  *
  * Thin (`plan/01` §5): `requirePermission("subscriptions.manage")` is the first statement, then one
  * command of `@/modules/subscriptions` in its admin-context transaction (each change audited by
- * `0057_subscription_audit`'s triggers, actor `admin:{uuid}`), then a redirect back to the plan
+ * `0058_subscription_audit`'s triggers, actor `admin:{uuid}`), then a redirect back to the plan
  * naming the outcome. The URL carries ids and an outcome code only.
  */
 "use server";

@@ -1,8 +1,8 @@
--- 0057_subscription_audit: every admin change to a monthly-flowers plan writes one masked
+-- 0058_subscription_audit: every admin change to a monthly-flowers plan writes one masked
 -- `audit_log` row (spec 049 §2 "Admin", AC-24; spec 012's trigger; TASK-483).
 --
--- Numbered 0057 by the orchestrator (work order 2026-12-01 06:55, escalation answer of the same
--- day in `docs/tasks/TASK-483.md`): main ends at 0056.
+-- Numbered 0058 by the orchestrator (escalation answer of 2026-12-01 in `docs/tasks/TASK-483.md`,
+-- renumbered from 0057 when PR 580 took 0057 for `review_file_heads`).
 --
 --   A. `audit_mask_columns()` gains `subscription`: the buyer and recipient snapshots, the card and
 --      the plan's public token are masked in `before` and `after`, so the audit log holds no name,
@@ -12,7 +12,7 @@
 --      the buyer's cancel, the webhook and the jobs write nothing here: their trail is
 --      `subscription_event`.
 --
--- Rollback: `0057_subscription_audit.down.sql`.
+-- Rollback: `0058_subscription_audit.down.sql`.
 
 SET LOCAL ROLE app_owner;
 

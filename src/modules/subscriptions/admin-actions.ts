@@ -4,7 +4,7 @@
  *
  * The server actions of `/admin/subscriptions` call `requirePermission("subscriptions.manage")`
  * first, then one of these. Each opens `withAdminContext` with its audit action, so the
- * `audit_row_change()` triggers of `0057_subscription_audit` write one masked `audit_log` row per
+ * `audit_row_change()` triggers of `0058_subscription_audit` write one masked `audit_log` row per
  * changed `subscription` and `subscription_delivery` row, in the same transaction, with the admin
  * as actor. The actor of every event is `admin:{userId}`.
  *
