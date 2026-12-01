@@ -46,6 +46,7 @@ import {
   type MarginView,
   type MarginVerdict,
   type PricePreview,
+  type PriceChange,
   type Violation,
   PriceChangeSchema,
   ProductDelistSchema,
@@ -175,6 +176,27 @@ function refuse(
   });
 }
 
+/** The refusal a command step threw inside a caller's transaction, or undefined for any other error. */
+export function catalogueRefusalOf(
+  error: unknown,
+): CatalogueRefusal | undefined {
+  return error instanceof Refused ? error.refusal : undefined;
+}
+
+/** What a command step returns inside a transaction: its value and its §5.4 command. */
+export interface CommandStep<T> {
+  readonly value: T;
+  readonly command: AdminCommand;
+}
+
+/**
+ * A command's input inside a caller's transaction: the caller (the bulk upload's Apply) locked the
+ * product and re-checked its plan, so the form's `updatedAt` version is optional.
+ */
+export type InTransaction<T> = Omit<T, "updatedAt"> & {
+  readonly updatedAt?: string | undefined;
+};
+
 function context(
   actor: CatalogueActor,
   action: string,
@@ -288,6 +310,8 @@ export const TierEditSchema = z
   })
   .strict();
 
+export type TierEdit = z.infer<typeof TierEditSchema>;
+
 /** `saveCopy`: one locale's name, slug, description and search fields (§2.5 "copy"). */
 export const ProductCopyEditSchema = z
   .object({
@@ -302,6 +326,8 @@ export const ProductCopyEditSchema = z
     overrideReason: Reason.optional(),
   })
   .strict();
+
+export type ProductCopyEdit = z.infer<typeof ProductCopyEditSchema>;
 
 /** `setProductStatus` (§2.5 "status"). */
 export const ProductStatusChangeSchema = z
@@ -488,60 +514,71 @@ export async function saveProduct(
     creating ? CATALOGUE_ACTIONS.create : CATALOGUE_ACTIONS.update,
     undefined,
     deps,
-    async (db) => {
-      const values = {
-        productType: edit.productType,
-        primaryFlower: edit.primaryFlower,
-        colourPrimary: edit.colourPrimary,
-        style: edit.style,
-        priceTier: edit.priceTier,
-        substitutionClass: edit.substitutionClass,
-        vaseIncluded: edit.vaseIncluded,
-        stemCount: edit.stemCount,
-        freshnessDays: edit.freshnessDays,
-        partnerOnly: edit.partnerOnly,
-      };
-      let productId: string;
-      let sku = edit.sku;
-      if (edit.productId === undefined) {
-        const inserted = await db
-          .insert(product)
-          .values({ ...values, sku: edit.sku, status: "draft", source: "real" })
-          .onConflictDoNothing()
-          .returning({ id: product.id });
-        const row = inserted[0];
-        if (row === undefined) refuse("duplicate_sku");
-        productId = row.id;
-      } else {
-        const locked = await lockProduct(db, edit.productId, edit.updatedAt);
-        productId = locked.id;
-        sku = locked.sku;
-        await db
-          .update(product)
-          .set({ ...values, updatedAt: sql`clock_timestamp()` })
-          .where(eq(product.id, productId));
-      }
-      if (edit.supplier !== undefined) {
-        await writeSupplier(db, actor, productId, edit.supplier);
-        if (creating) {
-          await db.insert(productOrigin).values({
-            productId,
-            partnerId: edit.supplier.partnerId,
-            source: "supplier_save",
-            setBy: actor.userId ?? null,
-          });
-        }
-      }
-      const priced = creating ? [] : await pricedIn(db, productId);
-      return {
-        value: { productId, sku },
-        command:
-          priced.length === 0
-            ? { kind: "structural" }
-            : { kind: "size", sku, pricedIn: priced },
-      };
-    },
+    (db) => saveProductIn(db, actor, edit),
   );
+}
+
+/**
+ * `saveProduct`'s writes with a caller's transaction handle (spec 012b §14.10), so the bulk
+ * upload's Apply runs it and the commands after it in one transaction. Throws a refusal.
+ */
+export async function saveProductIn(
+  db: DbTransaction,
+  actor: CatalogueActor,
+  edit: InTransaction<ProductEdit>,
+): Promise<CommandStep<{ productId: string; sku: string }>> {
+  const creating = edit.productId === undefined;
+  const values = {
+    productType: edit.productType,
+    primaryFlower: edit.primaryFlower,
+    colourPrimary: edit.colourPrimary,
+    style: edit.style,
+    priceTier: edit.priceTier,
+    substitutionClass: edit.substitutionClass,
+    vaseIncluded: edit.vaseIncluded,
+    stemCount: edit.stemCount,
+    freshnessDays: edit.freshnessDays,
+    partnerOnly: edit.partnerOnly,
+  };
+  let productId: string;
+  let sku = edit.sku;
+  if (edit.productId === undefined) {
+    const inserted = await db
+      .insert(product)
+      .values({ ...values, sku: edit.sku, status: "draft", source: "real" })
+      .onConflictDoNothing()
+      .returning({ id: product.id });
+    const row = inserted[0];
+    if (row === undefined) refuse("duplicate_sku");
+    productId = row.id;
+  } else {
+    const locked = await lockProduct(db, edit.productId, edit.updatedAt);
+    productId = locked.id;
+    sku = locked.sku;
+    await db
+      .update(product)
+      .set({ ...values, updatedAt: sql`clock_timestamp()` })
+      .where(eq(product.id, productId));
+  }
+  if (edit.supplier !== undefined) {
+    await writeSupplier(db, actor, productId, edit.supplier);
+    if (creating) {
+      await db.insert(productOrigin).values({
+        productId,
+        partnerId: edit.supplier.partnerId,
+        source: "supplier_save",
+        setBy: actor.userId ?? null,
+      });
+    }
+  }
+  const priced = creating ? [] : await pricedIn(db, productId);
+  return {
+    value: { productId, sku },
+    command:
+      priced.length === 0
+        ? { kind: "structural" }
+        : { kind: "size", sku, pricedIn: priced },
+  };
 }
 
 function labelKeyFor(tierKey: string): string {
@@ -559,85 +596,83 @@ export async function saveTiers(
   const parsed = TierEditSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid", violations: [] };
   const edit = parsed.data;
+  return command(actor, CATALOGUE_ACTIONS.tiers, undefined, deps, (db) =>
+    saveTiersIn(db, actor, edit),
+  );
+}
+
+/** `saveTiers`' checks and writes with a caller's transaction handle (§14.10). Throws a refusal. */
+export async function saveTiersIn(
+  db: DbTransaction,
+  actor: CatalogueActor,
+  edit: InTransaction<TierEdit>,
+): Promise<CommandStep<{ productId: string }>> {
   const broken = tierViolations(edit.tiers);
-  if (broken.length > 0)
-    return { ok: false, reason: "rules", violations: broken };
+  if (broken.length > 0) refuse("rules", broken);
   if (
     new Set(edit.tiers.map((tier) => tier.tierKey)).size !== edit.tiers.length
   ) {
-    return {
-      ok: false,
-      reason: "rules",
-      violations: [violation("tier.stem_key", "tiers")],
-    };
+    refuse("rules", [violation("tier.stem_key", "tiers")]);
   }
-  return command(
-    actor,
-    CATALOGUE_ACTIONS.tiers,
-    undefined,
-    deps,
-    async (db) => {
-      const locked = await lockProduct(db, edit.productId, edit.updatedAt);
-      const existing = await db
-        .select({ tierKey: productTier.tierKey })
-        .from(productTier)
-        .where(eq(productTier.productId, locked.id));
-      const keep = new Set(edit.tiers.map((tier) => tier.tierKey));
-      const dropped = existing.filter((row) => !keep.has(row.tierKey));
-      if (dropped.length > 0 && (await isExposedIn(db, locked.id)))
-        refuse("exposed");
-      // One default per product (a partial unique index): clear it first, then write the set.
-      await db
-        .update(productTier)
-        .set({ isDefault: false })
-        .where(eq(productTier.productId, locked.id));
-      for (const row of dropped) {
-        await db
-          .delete(productTier)
-          .where(
-            and(
-              eq(productTier.productId, locked.id),
-              eq(productTier.tierKey, row.tierKey),
-            ),
-          );
-      }
-      for (const tier of [...edit.tiers].sort(
-        (a, b) => Number(a.isDefault) - Number(b.isDefault),
-      )) {
-        await db
-          .insert(productTier)
-          .values({
-            productId: locked.id,
-            tierKey: tier.tierKey,
-            labelKey: labelKeyFor(tier.tierKey),
-            stems: tier.stems,
-            sort: tier.sort,
-            isDefault: tier.isDefault,
-          })
-          .onConflictDoUpdate({
-            target: [productTier.productId, productTier.tierKey],
-            set: {
-              labelKey: labelKeyFor(tier.tierKey),
-              stems: tier.stems,
-              sort: tier.sort,
-              isDefault: tier.isDefault,
-            },
-          });
-      }
-      if (edit.supplier !== undefined) {
-        await writeSupplier(db, actor, locked.id, edit.supplier);
-      }
-      await bumpProduct(db, locked.id);
-      const priced = await pricedIn(db, locked.id);
-      return {
-        value: { productId: locked.id },
-        command:
-          priced.length === 0
-            ? { kind: "structural" }
-            : { kind: "size", sku: locked.sku, pricedIn: priced },
-      };
-    },
-  );
+  const locked = await lockProduct(db, edit.productId, edit.updatedAt);
+  const existing = await db
+    .select({ tierKey: productTier.tierKey })
+    .from(productTier)
+    .where(eq(productTier.productId, locked.id));
+  const keep = new Set(edit.tiers.map((tier) => tier.tierKey));
+  const dropped = existing.filter((row) => !keep.has(row.tierKey));
+  if (dropped.length > 0 && (await isExposedIn(db, locked.id)))
+    refuse("exposed");
+  // One default per product (a partial unique index): clear it first, then write the set.
+  await db
+    .update(productTier)
+    .set({ isDefault: false })
+    .where(eq(productTier.productId, locked.id));
+  for (const row of dropped) {
+    await db
+      .delete(productTier)
+      .where(
+        and(
+          eq(productTier.productId, locked.id),
+          eq(productTier.tierKey, row.tierKey),
+        ),
+      );
+  }
+  for (const tier of [...edit.tiers].sort(
+    (a, b) => Number(a.isDefault) - Number(b.isDefault),
+  )) {
+    await db
+      .insert(productTier)
+      .values({
+        productId: locked.id,
+        tierKey: tier.tierKey,
+        labelKey: labelKeyFor(tier.tierKey),
+        stems: tier.stems,
+        sort: tier.sort,
+        isDefault: tier.isDefault,
+      })
+      .onConflictDoUpdate({
+        target: [productTier.productId, productTier.tierKey],
+        set: {
+          labelKey: labelKeyFor(tier.tierKey),
+          stems: tier.stems,
+          sort: tier.sort,
+          isDefault: tier.isDefault,
+        },
+      });
+  }
+  if (edit.supplier !== undefined) {
+    await writeSupplier(db, actor, locked.id, edit.supplier);
+  }
+  await bumpProduct(db, locked.id);
+  const priced = await pricedIn(db, locked.id);
+  return {
+    value: { productId: locked.id },
+    command:
+      priced.length === 0
+        ? { kind: "structural" }
+        : { kind: "size", sku: locked.sku, pricedIn: priced },
+  };
 }
 
 /** `saveCopy` (`ProductCopyEditSchema`): one locale's text, in the user's reviewer locales. */
@@ -654,90 +689,94 @@ export async function saveCopy(
     CATALOGUE_ACTIONS.copy,
     edit.overrideReason,
     deps,
-    async (db) => {
-      if (!actor.roles.includes("admin")) {
-        const granted = await db.execute<{ one: number }>(sql`
-          SELECT 1 AS one FROM reviewer_locale
-           WHERE user_id = ${actor.userId ?? null} AND locale_code = ${edit.locale}`);
-        if (granted.length === 0) refuse("forbidden_locale");
-      }
-      const locked = await lockProduct(db, edit.productId, edit.updatedAt);
-      const taken = await db
-        .select({ slug: productTranslation.slug })
-        .from(productTranslation)
-        .where(
-          and(
-            eq(productTranslation.localeCode, edit.locale),
-            ne(productTranslation.productId, locked.id),
-          ),
-        );
-      const violations = [
-        ...slugViolations(edit.slug),
-        ...slugUniqueViolations(
-          edit.slug,
-          new Set(taken.map((row) => row.slug)),
-        ),
-        ...copyViolations(
-          {
-            name: edit.name,
-            description: edit.description,
-            seoTitle: edit.seoTitle,
-            seoDescription: edit.seoDescription,
-          },
-          { floristTerms: await floristTerms(db) },
-        ),
-      ];
-      if (hardViolations(violations).length > 0) {
-        refuse("rules", hardViolations(violations));
-      }
-      if (
-        softViolations(violations).length > 0 &&
-        edit.overrideReason === undefined
-      ) {
-        refuse("reason_required", softViolations(violations));
-      }
-      const [current] = await db
-        .select({ slug: productTranslation.slug })
-        .from(productTranslation)
-        .where(
-          and(
-            eq(productTranslation.productId, locked.id),
-            eq(productTranslation.localeCode, edit.locale),
-          ),
-        );
-      if (
-        current !== undefined &&
-        current.slug !== edit.slug &&
-        (await isExposedIn(db, locked.id))
-      ) {
-        refuse("exposed", [violation("slug.shape", "slug")]);
-      }
-      const text = {
-        name: edit.name,
-        slug: edit.slug,
-        descriptionMd: edit.description === "" ? null : edit.description,
-        seoTitle: edit.seoTitle === "" ? null : edit.seoTitle,
-        seoDescription: edit.seoDescription === "" ? null : edit.seoDescription,
-        translationStatus: "human",
-      };
-      await db
-        .insert(productTranslation)
-        .values({ productId: locked.id, localeCode: edit.locale, ...text })
-        .onConflictDoUpdate({
-          target: [productTranslation.productId, productTranslation.localeCode],
-          set: text,
-        });
-      await bumpProduct(db, locked.id);
-      const priced = await pricedIn(db, locked.id);
-      return {
-        value: { productId: locked.id },
-        command:
-          priced.length === 0
-            ? { kind: "structural" }
-            : { kind: "copy", sku: locked.sku, pricedIn: priced },
-      };
-    },
+    (db) => saveCopyIn(db, actor, edit),
   );
+}
+
+/** `saveCopy`'s checks and writes with a caller's transaction handle (§14.10). Throws a refusal. */
+export async function saveCopyIn(
+  db: DbTransaction,
+  actor: CatalogueActor,
+  edit: InTransaction<ProductCopyEdit>,
+): Promise<CommandStep<{ productId: string }>> {
+  if (!actor.roles.includes("admin")) {
+    const granted = await db.execute<{ one: number }>(sql`
+      SELECT 1 AS one FROM reviewer_locale
+       WHERE user_id = ${actor.userId ?? null} AND locale_code = ${edit.locale}`);
+    if (granted.length === 0) refuse("forbidden_locale");
+  }
+  const locked = await lockProduct(db, edit.productId, edit.updatedAt);
+  const taken = await db
+    .select({ slug: productTranslation.slug })
+    .from(productTranslation)
+    .where(
+      and(
+        eq(productTranslation.localeCode, edit.locale),
+        ne(productTranslation.productId, locked.id),
+      ),
+    );
+  const violations = [
+    ...slugViolations(edit.slug),
+    ...slugUniqueViolations(edit.slug, new Set(taken.map((row) => row.slug))),
+    ...copyViolations(
+      {
+        name: edit.name,
+        description: edit.description,
+        seoTitle: edit.seoTitle,
+        seoDescription: edit.seoDescription,
+      },
+      { floristTerms: await floristTerms(db) },
+    ),
+  ];
+  if (hardViolations(violations).length > 0) {
+    refuse("rules", hardViolations(violations));
+  }
+  if (
+    softViolations(violations).length > 0 &&
+    edit.overrideReason === undefined
+  ) {
+    refuse("reason_required", softViolations(violations));
+  }
+  const [current] = await db
+    .select({ slug: productTranslation.slug })
+    .from(productTranslation)
+    .where(
+      and(
+        eq(productTranslation.productId, locked.id),
+        eq(productTranslation.localeCode, edit.locale),
+      ),
+    );
+  if (
+    current !== undefined &&
+    current.slug !== edit.slug &&
+    (await isExposedIn(db, locked.id))
+  ) {
+    refuse("exposed", [violation("slug.shape", "slug")]);
+  }
+  const text = {
+    name: edit.name,
+    slug: edit.slug,
+    descriptionMd: edit.description === "" ? null : edit.description,
+    seoTitle: edit.seoTitle === "" ? null : edit.seoTitle,
+    seoDescription: edit.seoDescription === "" ? null : edit.seoDescription,
+    translationStatus: "human",
+  };
+  await db
+    .insert(productTranslation)
+    .values({ productId: locked.id, localeCode: edit.locale, ...text })
+    .onConflictDoUpdate({
+      target: [productTranslation.productId, productTranslation.localeCode],
+      set: text,
+    });
+  await bumpProduct(db, locked.id);
+  const priced = await pricedIn(db, locked.id);
+  return {
+    value: { productId: locked.id },
+    command:
+      priced.length === 0
+        ? { kind: "structural" }
+        : { kind: "copy", sku: locked.sku, pricedIn: priced },
+  };
 }
 
 /** One `draft → active` precondition of §2.5. */
@@ -870,25 +909,29 @@ async function priceContext(
        AND tier_key = ${tierKey} AND surcharge_kind IS NULL AND active_to IS NULL
      ${lock ? sql`FOR UPDATE` : sql``}`);
   const open = openRows[0];
-  const vat = await db.execute<{ bp: number }>(sql`
-    SELECT vat_rate_bp AS bp FROM country_price
-     WHERE country_id = ${target.id} AND surcharge_kind IS NULL
-     ORDER BY (product_id = ${productId}) DESC, active_from DESC LIMIT 1`);
+  // The latest price row's rate, else the country's own (set at go-live, A-orchestrator-2026-10-20a),
+  // the source the bulk upload's suggested price reads too.
+  const vat = await db.execute<{ bp: number | null }>(sql`
+    SELECT COALESCE(
+             (SELECT vat_rate_bp FROM country_price
+               WHERE country_id = ${target.id} AND surcharge_kind IS NULL
+               ORDER BY (product_id = ${productId}) DESC, active_from DESC LIMIT 1),
+             (SELECT vat_rate_bp FROM country WHERE id = ${target.id})) AS bp`);
   const lowest = await db.execute<{ lowestMinor: number | null }>(sql`
     SELECT min(retail_minor)::int AS "lowestMinor" FROM country_price
      WHERE product_id = ${productId} AND country_id = ${target.id}
        AND tier_key = ${tierKey} AND surcharge_kind IS NULL
        AND active_from <= ${target.today}::date
        AND (active_to IS NULL OR active_to > ${target.today}::date - 30)`);
-  const vatRow = vat[0];
-  if (vatRow === undefined) refuse("no_vat_rate");
+  const vatRate = vat[0]?.bp;
+  if (vatRate === undefined || vatRate === null) refuse("no_vat_rate");
   const lowestMinor = lowest[0]?.lowestMinor ?? null;
   return {
     countryId: target.id,
     iso2,
     currency: target.currency,
     today: target.today,
-    vatRateBp: vatRow.bp,
+    vatRateBp: vatRate,
     open:
       open === undefined
         ? null
@@ -1100,41 +1143,34 @@ export async function supersedePrice(
     CATALOGUE_ACTIONS.price,
     change.overrideReason,
     deps,
-    async (db, all) => {
-      const locked = await lockProduct(db, change.productId, undefined);
-      const { check, context: ctx } = await checkPrice(
-        db,
-        change,
-        all.now(),
-        true,
-      );
-      judge(check, change.overrideReason);
-      if (ctx.open !== null) {
-        if (check.sameDay) refuse("same_day");
-        await db
-          .update(countryPrice)
-          .set({ activeTo: ctx.today })
-          .where(
-            and(
-              eq(countryPrice.id, ctx.open.id),
-              isNull(countryPrice.activeTo),
-            ),
-          );
-      }
-      await insertOpenRow(
-        db,
-        locked.id,
-        change.tierKey,
-        ctx,
-        check.amountMinor,
-      );
-      await bumpProduct(db, locked.id);
-      return {
-        value: { amountMinor: check.amountMinor, activeFrom: ctx.today },
-        command: { kind: "price", sku: locked.sku, iso2: ctx.iso2 },
-      };
-    },
+    (db, all) => supersedePriceIn(db, change, all),
   );
+}
+
+/** `supersedePrice`'s checks and writes with a caller's transaction handle (§14.10). Throws a refusal. */
+export async function supersedePriceIn(
+  db: DbTransaction,
+  change: PriceChange,
+  all: Pick<CatalogueDeps, "now">,
+): Promise<CommandStep<{ amountMinor: number; activeFrom: string }>> {
+  const locked = await lockProduct(db, change.productId, undefined);
+  const { check, context: ctx } = await checkPrice(db, change, all.now(), true);
+  judge(check, change.overrideReason);
+  if (ctx.open !== null) {
+    if (check.sameDay) refuse("same_day");
+    await db
+      .update(countryPrice)
+      .set({ activeTo: ctx.today })
+      .where(
+        and(eq(countryPrice.id, ctx.open.id), isNull(countryPrice.activeTo)),
+      );
+  }
+  await insertOpenRow(db, locked.id, change.tierKey, ctx, check.amountMinor);
+  await bumpProduct(db, locked.id);
+  return {
+    value: { amountMinor: check.amountMinor, activeFrom: ctx.today },
+    command: { kind: "price", sku: locked.sku, iso2: ctx.iso2 },
+  };
 }
 
 /**
@@ -1155,33 +1191,29 @@ export async function replaceDraftPrice(
     CATALOGUE_ACTIONS.draftPrice,
     change.overrideReason,
     deps,
-    async (db, all) => {
-      const locked = await lockProduct(db, change.productId, undefined);
-      if (locked.firstActiveAt !== null) refuse("not_draft");
-      const { check, context: ctx } = await checkPrice(
-        db,
-        change,
-        all.now(),
-        true,
-      );
-      judge(check, change.overrideReason);
-      if (ctx.open !== null) {
-        await db.delete(countryPrice).where(eq(countryPrice.id, ctx.open.id));
-      }
-      await insertOpenRow(
-        db,
-        locked.id,
-        change.tierKey,
-        ctx,
-        check.amountMinor,
-      );
-      await bumpProduct(db, locked.id);
-      return {
-        value: { amountMinor: check.amountMinor },
-        command: { kind: "price", sku: locked.sku, iso2: ctx.iso2 },
-      };
-    },
+    (db, all) => replaceDraftPriceIn(db, change, all),
   );
+}
+
+/** `replaceDraftPrice`'s checks and writes with a caller's transaction handle (§14.10). Throws a refusal. */
+export async function replaceDraftPriceIn(
+  db: DbTransaction,
+  change: PriceChange,
+  all: Pick<CatalogueDeps, "now">,
+): Promise<CommandStep<{ amountMinor: number }>> {
+  const locked = await lockProduct(db, change.productId, undefined);
+  if (locked.firstActiveAt !== null) refuse("not_draft");
+  const { check, context: ctx } = await checkPrice(db, change, all.now(), true);
+  judge(check, change.overrideReason);
+  if (ctx.open !== null) {
+    await db.delete(countryPrice).where(eq(countryPrice.id, ctx.open.id));
+  }
+  await insertOpenRow(db, locked.id, change.tierKey, ctx, check.amountMinor);
+  await bumpProduct(db, locked.id);
+  return {
+    value: { amountMinor: check.amountMinor },
+    command: { kind: "price", sku: locked.sku, iso2: ctx.iso2 },
+  };
 }
 
 /**

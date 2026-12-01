@@ -16,8 +16,10 @@ import {
   buildImportFile,
   escapeExportCell,
   floristExportRows,
+  matchImportPhoto,
   parseImportFile,
   planImport,
+  planImportWrites,
   suggestedPrice,
 } from "../../src/modules/catalog";
 
@@ -570,5 +572,130 @@ describe("export escaping (AC-40, T-42)", () => {
       }),
     );
     expect(text).toContain("'=HYPERLINK(1)");
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* TASK-320: the writes Apply makes, and the photo step's match                */
+/* -------------------------------------------------------------------------- */
+
+function parsed(lines: readonly string[], header = HEADER) {
+  const result = parseImportFile(
+    new TextEncoder().encode(`${header}\n${lines.join("\n")}\n`),
+    "csv",
+  );
+  if (!result.ok) throw new Error(`refused: ${result.refusal.code}`);
+  return result.parsed;
+}
+
+function writes(lines: readonly string[], header = HEADER) {
+  return planImportWrites(parsed(lines, header), SNAPSHOT, ADMIN).writes;
+}
+
+describe("Apply's writes (T-45, T-46, T-47)", () => {
+  it("a price-only update writes one supersede and nothing else", () => {
+    expect(writes(["FO-BQ-041,pl-lipa,stems_15,,,,PL,279.00,PLN,,,"])).toEqual([
+      {
+        sku: "FO-BQ-041",
+        lines: [2],
+        create: false,
+        firstActive: true,
+        florist: "pl-lipa",
+        details: null,
+        tiers: null,
+        tierRules: [],
+        payouts: [],
+        copy: [],
+        prices: [
+          {
+            line: 2,
+            iso2: "PL",
+            tierKey: "stems_15",
+            amountMinor: 27900,
+            currency: "PLN",
+            rules: [],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("a new bouquet writes its details, its size, its florist's price, its copy and the suggested price", () => {
+    const [write] = writes([NEW + NEW_DETAILS], NEW_DETAILS_HEADER);
+    expect(write?.create).toBe(true);
+    expect(write?.details).toMatchObject({ vase: "no", freshness_days: "7" });
+    expect(write?.tiers).toEqual([
+      { tierKey: "stems_15", stems: null, sort: 0, isDefault: true },
+    ]);
+    expect(write?.payouts).toEqual([
+      { line: 2, tierKey: "stems_15", amountMinor: 14900, currency: "PLN" },
+    ]);
+    expect(write?.copy.map((text) => [text.locale, text.slug])).toEqual([
+      ["en", "red-roses"],
+    ]);
+    expect(write?.prices.map((price) => price.amountMinor)).toEqual([
+      suggestedPrice(14900, "PLN", 800),
+    ]);
+  });
+
+  it("a blank cell never clears: an update of one detail carries every other from the database", () => {
+    const [write] = writes(
+      ["FO-BQ-041,pl-lipa,stems_15,,,,,,,,,,yes"],
+      `${HEADER},vase`,
+    );
+    expect(write?.details).toEqual({ ...DETAILS, vase: "yes" });
+    expect(write?.copy).toEqual([]);
+    expect(write?.prices).toEqual([]);
+  });
+
+  it("an unchanged row writes nothing", () => {
+    expect(writes(["FO-BQ-041,pl-lipa,stems_15,,,,PL,269.00,PLN,,,"])).toEqual([
+      expect.objectContaining({
+        details: null,
+        tiers: null,
+        payouts: [],
+        copy: [],
+        prices: [],
+      }),
+    ]);
+  });
+
+  it("a soft rule's id travels with the write it covers, so its reason lands on that audit row", () => {
+    const [write] = writes(["FO-BQ-041,pl-lipa,stems_15,,,,PL,359.00,PLN,,,"]);
+    expect(write?.prices.map((price) => price.rules)).toEqual([
+      ["price.change_over_30"],
+    ]);
+  });
+});
+
+describe("the photo step's match (T-50)", () => {
+  const file = parsed(
+    [
+      "FO-BQ-047,pl-lipa,stems_15,,,,,,,,,,Róża.jpg,Red roses",
+      "FO-BQ-047,pl-lipa,stems_9,,,,,,,,,,Róża.jpg,",
+      "FO-BQ-048,pl-lipa,stems_15,,,,,,,,,,shared.jpg,",
+      "FO-BQ-049,pl-lipa,stems_15,,,,,,,,,,shared.jpg,",
+    ],
+    `${HEADER},primary_photo,primary_alt_en`,
+  );
+
+  it("matches by name after NFC and lower-casing, with the row's florist and alt text", () => {
+    expect(matchImportPhoto(file, "RO\u0301Z\u0307A.JPG")).toEqual({
+      kind: "matched",
+      sku: "FO-BQ-047",
+      florist: "pl-lipa",
+      alts: { en: "Red roses" },
+    });
+  });
+
+  it("refuses a name no row carries, and one carried by two bouquets", () => {
+    expect(matchImportPhoto(file, "IMG_2041.jpg")).toEqual({
+      kind: "unmatched",
+    });
+    expect(matchImportPhoto(file, "Shared.JPG")).toEqual({
+      kind: "ambiguous",
+      skus: ["FO-BQ-048", "FO-BQ-049"],
+    });
+    expect(matchImportPhoto(file, "  ")).toEqual({ kind: "unmatched" });
   });
 });

@@ -56,6 +56,40 @@ Content changes to an existing bouquet (a price, a name, a description, a photo)
 within 60 seconds without a publish. Editing approved text makes that locale unreviewed again:
 its page leaves the index, the sitemap and hreflang until it is approved again.
 
+### 2a. A florist's whole price list from one file (bulk upload)
+
+Spec 012b §14 (TASK-319, TASK-320). `/admin/catalogue/import`, `catalogue.edit`.
+
+1. Download the Excel template, or a florist's current list ("Download their list"): their
+   bouquets, sizes and prices as they are now. Keep the money columns as text (`229,00` or
+   `229.00`, no thousands separator).
+2. Upload the filled file. Nothing is saved: the check page lists every row as new, changed,
+   unchanged or error, with the rule id of each problem. Fix errors in the file and upload again.
+3. Each kind of warning (`price.share_over_65`, `price.change_over_30`, `copy.reopens_approved`, or
+   a soft text rule) needs one reason. Save the reasons; each lands on the audit row of every
+   bouquet it covers.
+4. **Apply** saves every row in one transaction, or nothing:
+   - "changed after this check": someone edited a bouquet, price or florist since the upload.
+     Upload the file again for a fresh check.
+   - "saving stopped at row N": every change was undone; the check still stands, try again. If it
+     repeats, the row's SKU and the request id in the audit log tell you where to look.
+   - "row N was refused": a slice A rule refused it at save time (the rule id is shown). Fix the
+     row and upload again.
+   - "already applied": a second Apply, or two people pressing it at once, writes nothing.
+   - An upload is applied at most once and expires 24 hours after upload.
+5. The report lists the new drafts, the prices written, and every text waiting for approval with
+   a link to its copy tab. New bouquets are drafts; prices on bouquets on sale are live within a
+   minute (one cache purge for the whole file). Apply never changes a bouquet's status, a
+   country, its go-live or a flag, approves no text, and deletes nothing.
+6. **Photos** (within the same 24 hours): drop the files named in the `primary_photo` column.
+   Each is matched by file name (capitals ignored), stored as the row's florist's photo under
+   their recorded terms with location and camera details removed, and waits in `/admin/media`
+   for approval; make it the main photo there once approved. A name used for two bouquets, or
+   one no row names, is refused: add that photo in the bouquet's editor. No link is ever fetched.
+
+The file is never stored. Its cell text is kept 24 hours, then cleared by the retention sweep
+(RoPA row 29); after that the check page shows only the counts.
+
 ## 3. Publishing
 
 `/admin/publish` lists what the database would add and remove against the running deployment,

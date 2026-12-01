@@ -8,13 +8,28 @@
  * mapping, country and flag tables and writes **only** the `catalogue_import` row (status
  * `previewed`, its counts and plan hash, the normalised cell text as `payload`), in one admin
  * transaction under `catalogue.import.preview`. The file and its name are never passed here.
- * Apply is TASK-320's.
+ *
+ * Apply (TASK-320, §14.5) is one admin transaction under `catalogue.import.apply`: it locks the
+ * import row (a second Apply waits, then finds it `applied`), locks the named products, recomputes
+ * the plan from the held payload over the locked rows and writes nothing unless its hash equals
+ * the preview's. Then, per SKU, slice A's commands run with this transaction's handle in §14.5's
+ * order (`saveProductIn`, `saveTiersIn`, `saveMapping`, `saveCopyIn`, `replaceDraftPriceIn` or
+ * `supersedePriceIn`), each soft rule's typed reason set as `app.audit_reason` around the writes
+ * it covers. Any refusal or fault rolls every write back and names the row. After commit,
+ * `invalidate()` runs once with the union of the changed existing products' tags, never for
+ * drafts only.
  */
+import { randomUUID } from "node:crypto";
+
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { CATALOGUE_IMPORT_LIMITS } from "@/config/catalogue-import";
+
 import { isCurrencyCode } from "@/config/currencies";
 import { launchLocales, type LocaleCode } from "@/config/locales";
+import { invalidate as invalidateCache } from "@/lib/cache";
+import { type AdminCommand, unionTags } from "@/lib/command-tags";
 import type { DbTransaction } from "@/lib/db";
 import { appEnvironment, type DeploymentEnvironment } from "@/lib/env.schema";
 import {
@@ -22,17 +37,41 @@ import {
   type ImportActor,
   type ImportPlan,
   type ImportSnapshot,
+  type ImportWrite,
   type ParsedImport,
   type SnapshotCopy,
   type SnapshotProduct,
   IMPORT_COLUMNS,
   ParsedImportSchema,
   floristExportRows,
+  importPhotoNames,
+  matchImportPhoto,
+  minorText,
   planImport,
+  planImportWrites,
 } from "@/modules/catalog";
+import { saveMapping } from "@/modules/partners";
 
 import { catalogueImport } from "../../../db/schema/catalogue-import";
+import { fulfillmentPartner } from "../../../db/schema/partners";
 
+import {
+  type CatalogueActor,
+  type CommandStep,
+  ProductEditSchema,
+  catalogueRefusalOf,
+  replaceDraftPriceIn,
+  saveCopyIn,
+  saveProductIn,
+  saveTiersIn,
+  supersedePriceIn,
+} from "./catalogue";
+import {
+  type MediaDeps,
+  type UploadRefusalReason,
+  savePhotoAlt,
+  uploadPhoto,
+} from "./media";
 import { adminT } from "./messages";
 import { can } from "./permissions";
 import { type AdminRunner, adminRunner } from "./users";
@@ -42,6 +81,8 @@ export const IMPORT_ACTIONS = Object.freeze({
   view: "catalogue.import.view",
   reasons: "catalogue.import.reasons",
   export: "catalogue.import.export",
+  apply: "catalogue.import.apply",
+  photos: "catalogue.import.photos",
 } as const);
 
 export interface ImportUser {
@@ -693,4 +734,596 @@ export function importInstructions(): string[][] {
           ];
     }),
   ];
+}
+
+/* -------------------------------------------------------------------------- */
+/* Apply                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** §14.10 `ImportApplySchema`: the import and the plan hash the page showed. */
+export const ImportApplySchema = z
+  .object({
+    importId: z.uuid(),
+    planHash: z.string().regex(/^[0-9a-f]{64}$/u),
+  })
+  .strict();
+
+export type ImportApplyRefusal =
+  | "invalid"
+  | "not_found"
+  | "applied"
+  | "expired"
+  /** An error row, or a soft warning with no reason. */
+  | "blocked"
+  /** The recomputed plan's hash differs from the preview's: nothing written. */
+  | "stale"
+  /** A slice A command refused a row: everything rolled back. */
+  | "row_refused"
+  /** A write failed: everything rolled back. */
+  | "fault";
+
+export type ImportApplyResult =
+  | {
+      readonly ok: true;
+      readonly requestId: string;
+      readonly created: number;
+      readonly changed: number;
+      readonly tags: readonly string[];
+    }
+  | {
+      readonly ok: false;
+      readonly reason: ImportApplyRefusal;
+      /** `row_refused`, `fault`: the spreadsheet row and its SKU. */
+      readonly line?: number;
+      readonly sku?: string;
+      /** `row_refused`: the command's refusal and its first rule id. */
+      readonly why?: string;
+    };
+
+export interface ImportApplyDeps extends ImportDeps {
+  readonly invalidate: (tags: readonly string[]) => Promise<unknown>;
+}
+
+class ApplyRefused extends Error {
+  readonly result: Extract<ImportApplyResult, { ok: false }>;
+  constructor(result: Extract<ImportApplyResult, { ok: false }>) {
+    super(result.reason);
+    this.result = result;
+  }
+}
+
+function stop(
+  reason: ImportApplyRefusal,
+  detail: { line?: number; sku?: string; why?: string } = {},
+): never {
+  throw new ApplyRefused({ ok: false, reason, ...detail });
+}
+
+/** The typed reasons of `rules`, joined, as one audit reason (none when no rule applies). */
+function reasonFor(
+  rules: readonly string[],
+  reasons: ImportReasons,
+): string | undefined {
+  const texts = [...new Set(rules.flatMap((rule) => reasons[rule] ?? []))];
+  return texts.length === 0 ? undefined : texts.join(" | ").slice(0, 500);
+}
+
+/** Runs `fn` with `reason` on the audit row of every row it writes, then clears it. */
+async function withReason<T>(
+  db: DbTransaction,
+  reason: string | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
+  await db.execute(
+    sql`SELECT set_config('app.audit_reason', ${reason ?? ""}, true)`,
+  );
+  const out = await fn();
+  await db.execute(sql`SELECT set_config('app.audit_reason', '', true)`);
+  return out;
+}
+
+/** The product-level cells as `ProductEditSchema`'s input. */
+function productEditInput(
+  write: ImportWrite,
+  details: Readonly<Record<string, string>>,
+  productId: string | undefined,
+): unknown {
+  const int = (text: string | undefined): number | null =>
+    text === undefined || text === "" ? null : Number.parseInt(text, 10);
+  return {
+    ...(productId === undefined ? {} : { productId }),
+    sku: write.sku,
+    productType: details["product_type"],
+    primaryFlower: details["primary_flower"],
+    colourPrimary: details["colour_primary"],
+    style: details["style"],
+    priceTier: details["price_tier"],
+    substitutionClass: details["substitution_class"],
+    vaseIncluded: details["vase"] === "yes",
+    stemCount: int(details["stem_count"]),
+    freshnessDays: int(details["freshness_days"]),
+    partnerOnly: details["partner_only"] === "yes",
+  };
+}
+
+interface SkuOutcome {
+  /** The §5.4 commands of an existing product (a created draft's need no purge). */
+  readonly commands: readonly AdminCommand[];
+}
+
+/** One SKU's writes, in §14.5's order, through slice A's commands on `db`. */
+async function applySku(
+  db: DbTransaction,
+  actor: CatalogueActor & { readonly userId: string },
+  write: ImportWrite,
+  reasons: ImportReasons,
+  clock: { readonly now: () => Date },
+): Promise<SkuOutcome> {
+  const commands: AdminCommand[] = [];
+  const firstLine = write.lines[0] ?? 0;
+  let line = firstLine;
+  const step = async <T>(
+    at: number,
+    rules: readonly string[],
+    fn: () => Promise<CommandStep<T>>,
+  ): Promise<T> => {
+    line = at;
+    const done = await withReason(db, reasonFor(rules, reasons), fn);
+    commands.push(done.command);
+    return done.value;
+  };
+  try {
+    const [found] = await db.execute<{ id: string }>(
+      sql`SELECT id FROM product WHERE sku = ${write.sku}`,
+    );
+    let productId = found?.id;
+    if (write.details !== null) {
+      const edit = ProductEditSchema.safeParse(
+        productEditInput(write, write.details, productId),
+      );
+      if (!edit.success)
+        stop("row_refused", { line, sku: write.sku, why: "invalid" });
+      productId = (
+        await step(firstLine, [], () => saveProductIn(db, actor, edit.data))
+      ).productId;
+    }
+    if (productId === undefined)
+      stop("row_refused", { line, sku: write.sku, why: "not_found" });
+    const id = productId;
+    if (write.tiers !== null) {
+      const tiers = write.tiers;
+      await step(firstLine, write.tierRules, () =>
+        saveTiersIn(db, actor, { productId: id, tiers: [...tiers] }),
+      );
+    }
+    const [florist] =
+      write.florist === null
+        ? []
+        : await db
+            .select({ id: fulfillmentPartner.id })
+            .from(fulfillmentPartner)
+            .where(eq(fulfillmentPartner.code, write.florist));
+    if (write.create && florist !== undefined) {
+      await db.execute(sql`
+        INSERT INTO product_origin (product_id, partner_id, source, set_by)
+        VALUES (${id}::uuid, ${florist.id}::uuid, 'import', ${actor.userId}::uuid)
+        ON CONFLICT (product_id) DO NOTHING`);
+    }
+    for (const payout of write.payouts) {
+      line = payout.line;
+      if (florist === undefined)
+        stop("row_refused", { line, sku: write.sku, why: "supplier" });
+      // `saveMapping` bumps the florist's version, so each payout reads the current one.
+      const [version] = await db
+        .select({ updatedAt: fulfillmentPartner.updatedAt })
+        .from(fulfillmentPartner)
+        .where(eq(fulfillmentPartner.id, florist.id));
+      const saved = await saveMapping(
+        { userId: actor.userId },
+        {
+          partnerId: florist.id,
+          updatedAt: version?.updatedAt.toISOString(),
+          product: id,
+          size: payout.tierKey,
+          canFulfil: "yes",
+          payoutMinor: String(payout.amountMinor),
+          currency: payout.currency,
+        },
+        (_context, fn) => fn(db),
+      );
+      if (!saved.ok)
+        stop("row_refused", { line, sku: write.sku, why: saved.reason });
+    }
+    for (const text of write.copy) {
+      const { rules, ...copy } = text;
+      const overrideReason = reasonFor(rules, reasons);
+      await step(firstLine, rules, () =>
+        saveCopyIn(db, actor, {
+          productId: id,
+          ...copy,
+          ...(overrideReason === undefined ? {} : { overrideReason }),
+        }),
+      );
+    }
+    for (const price of write.prices) {
+      const overrideReason = reasonFor(price.rules, reasons);
+      const change = {
+        productId: id,
+        countryIso2: price.iso2,
+        tierKey: price.tierKey,
+        amountText: minorText(price.amountMinor, price.currency),
+        ...(overrideReason === undefined ? {} : { overrideReason }),
+      };
+      await step(price.line, price.rules, () =>
+        write.firstActive
+          ? supersedePriceIn(db, change, clock)
+          : replaceDraftPriceIn(db, change, clock),
+      );
+    }
+  } catch (error) {
+    if (error instanceof ApplyRefused) throw error;
+    const refusal = catalogueRefusalOf(error);
+    if (refusal !== undefined) {
+      stop("row_refused", {
+        line,
+        sku: write.sku,
+        why: refusal.violations[0]?.rule ?? refusal.reason,
+      });
+    }
+    stop("fault", { line, sku: write.sku });
+  }
+  return { commands: write.create ? [] : commands };
+}
+
+/**
+ * Applies a previewed upload: all or nothing, at most once, within 24 hours, only while its plan
+ * is unchanged; see the header. The result names the row that stopped it.
+ */
+export async function applyImport(
+  user: ImportUser,
+  input: unknown,
+  deps: Partial<ImportApplyDeps> = {},
+): Promise<ImportApplyResult> {
+  const parsed = ImportApplySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const all: ImportApplyDeps = {
+    ...defaults,
+    invalidate: (tags) => invalidateCache([...tags]),
+    ...deps,
+  };
+  const requestId = user.requestId ?? randomUUID();
+  const actor = { userId: user.userId, requestId, roles: user.roles };
+  try {
+    const done = await all.run(
+      { userId: user.userId, requestId, action: IMPORT_ACTIONS.apply },
+      async (db) => {
+        const [row] = await db
+          .select({
+            status: catalogueImport.status,
+            createdAt: catalogueImport.createdAt,
+            planHash: catalogueImport.planHash,
+            payload: catalogueImport.payload,
+            reasons: catalogueImport.overrideReasons,
+          })
+          .from(catalogueImport)
+          .where(eq(catalogueImport.id, parsed.data.importId))
+          .for("update");
+        if (row === undefined) stop("not_found");
+        if (row.status === "applied") stop("applied");
+        const now = all.now();
+        const expiresAt =
+          row.createdAt.getTime() +
+          CATALOGUE_IMPORT_LIMITS.payloadHours * 3_600_000;
+        const payload = ParsedImportSchema.safeParse(row.payload);
+        if (
+          row.status !== "previewed" ||
+          now.getTime() >= expiresAt ||
+          !payload.success
+        ) {
+          stop("expired");
+        }
+        if (row.planHash !== parsed.data.planHash) stop("stale");
+        const skus = skusOf(payload.data);
+        await db.execute(sql`
+          SELECT id FROM product
+           WHERE sku IN (${sql.join(
+             (skus.length === 0 ? [""] : skus).map((sku) => sql`${sku}`),
+             sql`, `,
+           )})
+           ORDER BY id FOR UPDATE`);
+        const snapshot = await readImportSnapshot(
+          db,
+          { skus },
+          now,
+          all.environment(),
+        );
+        const { plan, writes } = planImportWrites(
+          payload.data,
+          snapshot,
+          await importActor(db, user),
+        );
+        if (plan.hash !== row.planHash) stop("stale");
+        const reasons = ImportReasonsSchema.safeParse(row.reasons ?? {});
+        const typed = reasons.success ? reasons.data : {};
+        const unreasoned = [
+          ...new Set(
+            plan.rows.flatMap((item) =>
+              item.issues
+                .filter((issue) => issue.severity === "soft")
+                .map((issue) => issue.rule),
+            ),
+          ),
+        ].some((rule) => (typed[rule] ?? "") === "");
+        if (plan.counts.error > 0 || unreasoned) stop("blocked");
+        const commands: AdminCommand[] = [];
+        for (const write of writes) {
+          commands.push(
+            ...(await applySku(db, actor, write, typed, all)).commands,
+          );
+        }
+        await db
+          .update(catalogueImport)
+          .set({
+            status: "applied",
+            appliedBy: user.userId,
+            appliedAt: sql`clock_timestamp()`,
+            applyRequestId: requestId,
+          })
+          .where(eq(catalogueImport.id, parsed.data.importId));
+        return {
+          commands,
+          created: writes.filter((write) => write.create).length,
+          changed: plan.counts.update,
+        };
+      },
+    );
+    const tags = unionTags(done.commands);
+    if (tags.length > 0) await all.invalidate(tags);
+    return {
+      ok: true,
+      requestId,
+      created: done.created,
+      changed: done.changed,
+      tags,
+    };
+  } catch (error) {
+    if (error instanceof ApplyRefused) return error.result;
+    throw error;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* the photo step                                                             */
+/* -------------------------------------------------------------------------- */
+
+export type ImportPhotoResult =
+  | {
+      readonly ok: true;
+      readonly sku: string;
+      readonly assetId: string;
+      /** The locales whose `primary_alt_{l}` cell was saved. */
+      readonly alts: readonly string[];
+    }
+  | {
+      readonly ok: false;
+      readonly reason:
+        | "invalid"
+        /** Not applied yet, or the payload was purged 24 hours after upload. */
+        | "closed"
+        | "unmatched"
+        | "ambiguous"
+        | UploadRefusalReason;
+      readonly skus?: readonly string[];
+    };
+
+/** The held payload of an applied import whose 24 hours have not run out, or undefined. */
+async function openPhotoStep(
+  user: ImportUser,
+  importId: string,
+  all: ImportDeps,
+): Promise<ParsedImport | undefined> {
+  return all.run(context(user, IMPORT_ACTIONS.view), async (db) => {
+    const [row] = await db
+      .select({
+        status: catalogueImport.status,
+        createdAt: catalogueImport.createdAt,
+        payload: catalogueImport.payload,
+      })
+      .from(catalogueImport)
+      .where(eq(catalogueImport.id, importId));
+    if (row?.status !== "applied") return undefined;
+    const open =
+      all.now().getTime() <
+      row.createdAt.getTime() +
+        CATALOGUE_IMPORT_LIMITS.payloadHours * 3_600_000;
+    const payload = ParsedImportSchema.safeParse(row.payload);
+    return open && payload.success ? payload.data : undefined;
+  });
+}
+
+/**
+ * `matchImportPhotos`, one file at a time (§14.8, AC-48): the file's name picks the SKU whose
+ * `primary_photo` cell carries it; the bytes go through `uploadPhoto` (`uploadOriginal`, every
+ * AC-22 rule) as a `partner` photo of the row's florist, licensed under its `terms_version` and
+ * attached to the product `pending`; then each `primary_alt_{l}` cell is saved with
+ * `savePhotoAlt`. The name is compared, never stored, logged or fetched.
+ */
+export async function addImportPhoto(
+  user: ImportUser,
+  importId: string,
+  fileName: string,
+  bytes: Uint8Array,
+  deps: Partial<ImportDeps> & { readonly media?: Partial<MediaDeps> } = {},
+): Promise<ImportPhotoResult> {
+  if (!z.uuid().safeParse(importId).success)
+    return { ok: false, reason: "invalid" };
+  const all = { ...defaults, ...deps };
+  const payload = await openPhotoStep(user, importId, all);
+  if (payload === undefined) return { ok: false, reason: "closed" };
+  const match = matchImportPhoto(payload, fileName);
+  if (match.kind === "unmatched") return { ok: false, reason: "unmatched" };
+  if (match.kind === "ambiguous")
+    return { ok: false, reason: "ambiguous", skus: match.skus };
+  const florist = match.florist;
+  const [partner] =
+    florist === null
+      ? []
+      : await all.run(context(user, IMPORT_ACTIONS.view), (db) =>
+          db
+            .select({ id: fulfillmentPartner.id })
+            .from(fulfillmentPartner)
+            .where(eq(fulfillmentPartner.code, florist)),
+        );
+  if (partner === undefined) return { ok: false, reason: "supplier_unknown" };
+  const media = { run: all.run, ...deps.media };
+  const actor = {
+    userId: user.userId,
+    ...(user.requestId === undefined ? {} : { requestId: user.requestId }),
+    roles: user.roles,
+  };
+  const uploaded = await uploadPhoto(
+    actor,
+    {
+      depicts: "product",
+      productSku: match.sku,
+      source: "partner",
+      supplierPartnerId: partner.id,
+    },
+    bytes,
+    media,
+  );
+  if (!uploaded.ok) return { ok: false, reason: uploaded.reason };
+  const alts: string[] = [];
+  for (const [locale, alt] of Object.entries(match.alts)) {
+    const [attached] = await all.run(context(user, IMPORT_ACTIONS.view), (db) =>
+      db.execute<{ productId: string; mediaId: string; updatedAt: string }>(sql`
+          SELECT pm.product_id AS "productId", pm.id AS "mediaId",
+                 to_json(p.updated_at)#>>'{}' AS "updatedAt"
+            FROM product_media pm JOIN product p ON p.id = pm.product_id
+           WHERE pm.media_asset_id = ${uploaded.assetId}::uuid`),
+    );
+    if (attached === undefined) break;
+    const saved = await savePhotoAlt(
+      actor,
+      {
+        productId: attached.productId,
+        updatedAt: new Date(attached.updatedAt).toISOString(),
+        productMediaId: attached.mediaId,
+        locale,
+        alt,
+      },
+      media,
+    );
+    if (saved.ok) alts.push(locale);
+  }
+  return { ok: true, sku: match.sku, assetId: uploaded.assetId, alts };
+}
+
+/** The photo step's state for the page: open with the names the file carries, or closed. */
+export async function importPhotoStep(
+  user: ImportUser,
+  importId: string,
+  deps: Partial<ImportDeps> = {},
+): Promise<{
+  readonly open: boolean;
+  readonly names: readonly { name: string; skus: readonly string[] }[];
+}> {
+  if (!z.uuid().safeParse(importId).success) return { open: false, names: [] };
+  const payload = await openPhotoStep(user, importId, { ...defaults, ...deps });
+  return payload === undefined
+    ? { open: false, names: [] }
+    : { open: true, names: importPhotoNames(payload) };
+}
+
+/* -------------------------------------------------------------------------- */
+/* the report                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export interface ImportReport {
+  readonly appliedAt: Date;
+  readonly appliedBy: string;
+  /** Drafts the Apply created, by SKU. */
+  readonly created: readonly string[];
+  /** Prices the Apply opened, as the shop now charges them. */
+  readonly prices: readonly {
+    readonly sku: string;
+    readonly iso2: string;
+    readonly tierKey: string;
+    readonly amountMinor: number;
+    readonly currency: string;
+    readonly activeFrom: string;
+    readonly live: boolean;
+  }[];
+  /** Copy locales of the file's SKUs that wait for a reviewer. */
+  readonly unreviewed: readonly {
+    readonly sku: string;
+    readonly locale: string;
+  }[];
+}
+
+/** What an applied import changed, read back by its request id from the audit log (§14.7 report). */
+export async function importReport(
+  user: ImportUser,
+  importId: string,
+  run: AdminRunner = adminRunner,
+): Promise<ImportReport | undefined> {
+  if (!z.uuid().safeParse(importId).success) return undefined;
+  return run(context(user, IMPORT_ACTIONS.view), async (db) => {
+    const [row] = await db
+      .select({
+        appliedAt: catalogueImport.appliedAt,
+        requestId: catalogueImport.applyRequestId,
+        payload: catalogueImport.payload,
+        appliedBy: sql<
+          string | null
+        >`(SELECT a.display_name FROM admin_profile a WHERE a.user_id = ${catalogueImport.appliedBy})`,
+      })
+      .from(catalogueImport)
+      .where(eq(catalogueImport.id, importId));
+    if (row === undefined || row.appliedAt === null || row.requestId === null)
+      return undefined;
+    const created = await db.execute<{ sku: string }>(sql`
+      SELECT DISTINCT p.sku FROM audit_log a JOIN product p ON p.id::text = a.entity_id
+       WHERE a.request_id = ${row.requestId} AND a.entity_table = 'product' AND a.before IS NULL
+       ORDER BY p.sku`);
+    const prices = await db.execute<{
+      sku: string;
+      iso2: string;
+      tierKey: string;
+      amountMinor: number;
+      currency: string;
+      activeFrom: string;
+      live: boolean;
+    }>(sql`
+      SELECT p.sku, c.iso2, cp.tier_key AS "tierKey", cp.retail_minor::int AS "amountMinor",
+             cp.currency_code AS currency, to_char(cp.active_from, 'YYYY-MM-DD') AS "activeFrom",
+             p.first_active_at IS NOT NULL AS live
+        FROM audit_log a
+        JOIN country_price cp ON cp.id::text = a.entity_id
+        JOIN product p ON p.id = cp.product_id
+        JOIN country c ON c.id = cp.country_id
+       WHERE a.request_id = ${row.requestId} AND a.entity_table = 'country_price'
+         AND a.before IS NULL AND cp.active_to IS NULL
+       ORDER BY p.sku, c.iso2, cp.tier_key`);
+    const payload = ParsedImportSchema.safeParse(row.payload);
+    const skus = payload.success ? skusOf(payload.data) : [];
+    const unreviewed =
+      skus.length === 0
+        ? []
+        : await db.execute<{ sku: string; locale: string }>(sql`
+            SELECT p.sku, t.locale_code AS locale
+              FROM product_translation t JOIN product p ON p.id = t.product_id
+             WHERE p.sku IN (${sql.join(
+               skus.map((sku) => sql`${sku}`),
+               sql`, `,
+             )}) AND NOT t.reviewed
+             ORDER BY p.sku, t.locale_code`);
+    return {
+      appliedAt: row.appliedAt,
+      appliedBy: row.appliedBy ?? "",
+      created: created.map((item) => item.sku),
+      prices: [...prices],
+      unreviewed: [...unreviewed],
+    };
+  });
 }

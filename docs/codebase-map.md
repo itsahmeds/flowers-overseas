@@ -12,10 +12,10 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +53 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +54 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
-| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +157 |
+| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +158 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +25 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +27 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +2 |
@@ -317,8 +317,9 @@ task actually touches.
 | `admin/(signed-in)/business-enquiries/actions.ts` | /admin/business-enquiries status move, guarded… | 048 |
 | `admin/(signed-in)/business-enquiries/page.tsx` | GET /admin/business-enquiries: business… | 048 |
 | `admin/(signed-in)/business-enquiries/view.tsx` | The business enquiry pages' shared pieces: the… | 048 |
+| `admin/(signed-in)/catalogue/import/[id]/applied.tsx` | The applied report and the photo step of… | 012 |
 | `admin/(signed-in)/catalogue/import/[id]/page.tsx` | GET /admin/catalogue/import/[id]: the check of… | 012 |
-| `admin/(signed-in)/catalogue/import/actions.ts` | POST action of the bulk upload's check page:… | 012 |
+| `admin/(signed-in)/catalogue/import/actions.ts` | POST actions of the bulk upload's check page:… | 012 |
 | `admin/(signed-in)/catalogue/import/page.tsx` | GET /admin/catalogue/import: template links, a… | 012 |
 | `admin/(signed-in)/catalogue/products/[sku]/page.tsx` | GET /admin/catalogue/products/[sku]: one… | 012 |
 | `admin/(signed-in)/catalogue/products/actions.ts` | POST actions of the product editor: details,… | 012 |
@@ -427,6 +428,7 @@ task actually touches.
 | `admin/api/auth/confirm/route.ts` | POST: confirm sign-in, use the token (AC-9) | 012 |
 | `admin/api/auth/request/route.ts` | POST: ask for a link, one 303 for all (AC-2) | 012 |
 | `admin/api/auth/sign-out/route.ts` | POST: admin sign-out | 012 |
+| `admin/api/catalogue/import/[id]/photos/route.ts` | POST /admin/api/catalogue/import/[id]/photos:… | 012 |
 | `admin/api/catalogue/import/route.ts` | POST /admin/api/catalogue/import: read an… | 012 |
 | `admin/api/catalogue/import/template/route.ts` | GET /admin/api/catalogue/import/template: the… | 012 |
 | `admin/api/media/[id]/original/route.ts` | GET /admin/api/media/[id]/original: a photo's… | 012 |
@@ -579,8 +581,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 619 |
-| `tests/integration/` | 160 |
+| `tests/unit/` | 620 |
+| `tests/integration/` | 161 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

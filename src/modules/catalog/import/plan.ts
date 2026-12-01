@@ -362,6 +362,8 @@ interface ProductPlan {
   readonly changes: PlanChange[];
   readonly derivedSlugs: { locale: string; slug: string }[];
   readonly tiers: Map<string, SnapshotTier>;
+  /** Each created or changed copy locale, whole, as `saveCopy` takes it. */
+  readonly copy: Omit<ImportCopyWrite, "rules">[];
 }
 
 function planProduct(
@@ -380,6 +382,7 @@ function planProduct(
   const create = existing === undefined;
   const changes: PlanChange[] = [];
   const derivedSlugs: { locale: string; slug: string }[] = [];
+  const copy: Omit<ImportCopyWrite, "rules">[] = [];
 
   if (existing?.source === "seed") {
     for (const row of group.rows)
@@ -517,6 +520,7 @@ function planProduct(
         issues.add(lineOf(column), item.rule, column, locale);
       }
     }
+    if (create || changed) copy.push({ locale, slug, ...shape });
     if (changed && before?.reviewed === true) {
       issues.add(
         lineOf(`${filled[0] ?? "name"}_${locale}`),
@@ -567,7 +571,7 @@ function planProduct(
     const column = index === undefined ? "size_default" : "size_stems";
     for (const row of rows) issues.add(row.line, item.rule, column);
   }
-  return { create, changes, derivedSlugs, tiers };
+  return { create, changes, derivedSlugs, tiers, copy };
 }
 
 function hasCellIssue(rows: readonly ParsedRow[], column: string): boolean {
@@ -807,6 +811,145 @@ function sellingPrice(
   };
 }
 
+/* -------------------------------------------------------------------------- */
+/* the writes Apply makes                                                     */
+/* -------------------------------------------------------------------------- */
+
+/** One copy locale as `saveCopy` takes it, with the soft rules whose reasons cover it. */
+export interface ImportCopyWrite {
+  readonly locale: LocaleCode;
+  readonly name: string;
+  readonly slug: string;
+  readonly description: string;
+  readonly seoTitle: string;
+  readonly seoDescription: string;
+  readonly rules: readonly string[];
+}
+
+/** One selling price as `supersedePrice` or `replaceDraftPrice` takes it. */
+export interface ImportPriceWrite {
+  readonly line: number;
+  readonly iso2: string;
+  readonly tierKey: string;
+  readonly amountMinor: number;
+  readonly currency: CurrencyCode;
+  readonly rules: readonly string[];
+}
+
+/** One florist price (`saveMapping`), in the florist's payout currency. */
+export interface ImportPayoutWrite {
+  readonly line: number;
+  readonly tierKey: string;
+  readonly amountMinor: number;
+  readonly currency: CurrencyCode;
+}
+
+/**
+ * What Apply writes for one SKU, in the order of §14.5: the product (`details`, null when no
+ * detail changed), the whole size set (null when no size changed), the florist's prices, the copy
+ * locales, the selling prices. Blank cells are already resolved: a field the file left blank
+ * carries the database's value, so a write never clears one.
+ */
+export interface ImportWrite {
+  readonly sku: string;
+  readonly lines: readonly number[];
+  readonly create: boolean;
+  /** `first_active_at` is set: prices supersede; otherwise they replace the draft's. */
+  readonly firstActive: boolean;
+  readonly florist: string | null;
+  readonly details: Readonly<Record<string, string>> | null;
+  readonly tiers: readonly SnapshotTier[] | null;
+  readonly tierRules: readonly string[];
+  readonly payouts: readonly ImportPayoutWrite[];
+  readonly copy: readonly ImportCopyWrite[];
+  readonly prices: readonly ImportPriceWrite[];
+}
+
+const SIZE_COLUMNS = new Set([
+  "size",
+  "size_stems",
+  "size_sort",
+  "size_default",
+]);
+
+function softRules(
+  rows: readonly PlanRow[],
+  covers: (issue: PlanIssue) => boolean,
+): string[] {
+  return [
+    ...new Set(
+      rows.flatMap((row) =>
+        row.issues
+          .filter((issue) => issue.severity === "soft" && covers(issue))
+          .map((issue) => issue.rule),
+      ),
+    ),
+  ].sort();
+}
+
+function skuWrite(
+  sku: string,
+  plan: {
+    group: SkuGroup;
+    product: ProductPlan;
+    existing: SnapshotProduct | undefined;
+  },
+  rows: readonly PlanRow[],
+  payouts: readonly ImportPayoutWrite[],
+): ImportWrite {
+  const { group, product, existing } = plan;
+  const own = rows.filter((row) => row.sku === sku);
+  const changed = (columns: (column: string) => boolean): boolean =>
+    own.some((row) => row.changes.some((change) => columns(change.column)));
+  const detailIds: readonly string[] = DETAIL_COLUMNS;
+  const details =
+    product.create || changed((column) => detailIds.includes(column))
+      ? {
+          ...existing?.details,
+          ...Object.fromEntries(
+            DETAIL_COLUMNS.filter((id) => id !== "florist").flatMap((id) => {
+              const value = group.values.get(id);
+              return value === undefined ? [] : [[id, value]];
+            }),
+          ),
+        }
+      : null;
+  return {
+    sku,
+    lines: own.map((row) => row.line),
+    create: product.create,
+    firstActive: existing?.firstActive === true,
+    florist: group.values.get("florist") ?? null,
+    details,
+    tiers:
+      product.create || changed((column) => SIZE_COLUMNS.has(column))
+        ? [...product.tiers.values()]
+        : null,
+    tierRules: softRules(own, (issue) => SIZE_COLUMNS.has(issue.column)),
+    payouts,
+    copy: product.copy.map((text) => ({
+      ...text,
+      rules: softRules(own, (issue) => issue.locale === text.locale),
+    })),
+    prices: own.flatMap((row): ImportPriceWrite[] =>
+      row.price === null ||
+      row.size === null ||
+      !isCurrencyCode(row.price.currency)
+        ? []
+        : [
+            {
+              line: row.line,
+              iso2: row.price.country,
+              tierKey: row.size,
+              amountMinor: row.price.newMinor,
+              currency: row.price.currency,
+              rules: softRules([row], (issue) => issue.column === "price"),
+            },
+          ],
+    ),
+  };
+}
+
 function planHash(rows: readonly PlanRow[]): string {
   return createHash("sha256").update(JSON.stringify(rows)).digest("hex");
 }
@@ -817,6 +960,19 @@ export function planImport(
   snapshot: ImportSnapshot,
   actor: ImportActor,
 ): ImportPlan {
+  return planImportWrites(parsed, snapshot, actor).plan;
+}
+
+/**
+ * `planImport` and, per SKU, the writes Apply makes from it (§14.5). Apply recomputes both inside
+ * its transaction and writes only when the plan's hash equals the preview's, so the writes are
+ * never stored: they are a function of the held payload and the locked rows.
+ */
+export function planImportWrites(
+  parsed: ParsedImport,
+  snapshot: ImportSnapshot,
+  actor: ImportActor,
+): { readonly plan: ImportPlan; readonly writes: readonly ImportWrite[] } {
   const issues = new RowIssues();
   for (const row of parsed.rows) {
     for (const issue of row.issues)
@@ -880,6 +1036,7 @@ export function planImport(
     }
   }
   const seenSizes = new Set<string>();
+  const payouts = new Map<string, ImportPayoutWrite[]>();
   const rows: PlanRow[] = parsed.rows.map((row) => {
     const sku = row.cells["sku"];
     const plan = sku === undefined ? undefined : plans.get(sku);
@@ -907,6 +1064,22 @@ export function planImport(
       changes.push(...sizeChanges(context, firstOfSize));
       const florist = floristPrice(context, firstOfSize);
       changes.push(...florist.changes);
+      const size = row.cells["size"];
+      if (
+        florist.changes.length > 0 &&
+        florist.payout !== undefined &&
+        size !== undefined
+      ) {
+        payouts.set(sku, [
+          ...(payouts.get(sku) ?? []),
+          {
+            line: row.line,
+            tierKey: size,
+            amountMinor: florist.payout.amountMinor,
+            currency: florist.payout.currency,
+          },
+        ]);
+      }
       price = sellingPrice(context, florist.payout);
     }
     const rowIssues = issues.get(row.line);
@@ -933,7 +1106,7 @@ export function planImport(
   });
   const count = (outcome: Outcome): number =>
     rows.filter((row) => row.outcome === outcome).length;
-  return {
+  const plan: ImportPlan = {
     rows,
     counts: {
       rows: rows.length,
@@ -947,6 +1120,12 @@ export function planImport(
       ).length,
     },
     hash: planHash(rows),
+  };
+  return {
+    plan,
+    writes: [...plans].map(([sku, item]) =>
+      skuWrite(sku, item, rows, payouts.get(sku) ?? []),
+    ),
   };
 }
 

@@ -188,6 +188,8 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
   // Spec 012b §14.10 (TASK-319): the bulk upload's warning reasons.
   [`${SECTION}/catalogue/import/actions.ts`]: {
     saveReasonsAction: "catalogue.edit",
+    // TASK-320: Apply.
+    applyImportAction: "catalogue.edit",
   },
   [`${SECTION}/publish/actions.ts`]: { publishAction: "catalogue.publish" },
 };
@@ -203,6 +205,12 @@ const HANDLERS = [
     "catalogue.edit",
   ],
   ["src/app/admin/api/catalogue/import/route.ts", "POST", "catalogue.edit"],
+  // TASK-320: the photo step, per file as `/admin/api/media`.
+  [
+    "src/app/admin/api/catalogue/import/[id]/photos/route.ts",
+    "POST",
+    "media.upload",
+  ],
 ] as const;
 
 /** The 012b pages whose first statement names a permission. */
@@ -432,6 +440,7 @@ describe("T-26 — spec 012's enumerated suites find every 012b page, action and
         "/admin/catalogue/import/[id]",
         "/admin/api/catalogue/import",
         "/admin/api/catalogue/import/template",
+        "/admin/api/catalogue/import/[id]/photos",
       ]),
     );
     for (const url of urls) expect(url, url).toMatch(/^\/admin\/.+/u);
