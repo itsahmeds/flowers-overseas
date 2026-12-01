@@ -282,6 +282,7 @@ async function Panel({
   mode,
   total,
   buyerCountry,
+  destinations,
   items,
   plan,
   billing,
@@ -290,6 +291,8 @@ async function Panel({
   readonly mode: "test" | "live";
   readonly total: IntegerMoney;
   readonly buyerCountry: string;
+  /** Spec 014 §5.2: the basket's destinations, which choose the processor. */
+  readonly destinations: readonly string[];
   readonly items: readonly PreContractItem[];
   /** Spec 049 (AC-7): a monthly-flowers plan's block and button instead of an order's. */
   readonly plan?: PlanPreContract;
@@ -306,8 +309,14 @@ async function Panel({
           currency: total.currency,
           buyerCountryDeclared: buyerCountry,
           locale,
+          destinationCountries: destinations,
         });
-  if (prepared.kind !== "ready") {
+  // Spec 014: the Airwallex variant of this step (the hosted page) is TASK-502's; until it exists
+  // no Airwallex step registers, so a Stripe preparation is the only one that renders here.
+  if (
+    prepared.kind !== "ready" ||
+    prepared.preparation.processor === "airwallex"
+  ) {
     return (
       <p
         className="bg-blush rounded-field text-ink m-0 px-[14px] py-[12px] text-sm"
@@ -443,6 +452,7 @@ export async function PayArea({
     mode: screen.mode,
     total,
     buyerCountry,
+    destinations: screen.lines.map((entry) => entry.countryIso),
     items,
     billing:
       screen.buyer === null
@@ -506,8 +516,15 @@ export async function ExpressArea({
     buyerCountryDeclared:
       screen.buyer?.residenceCountry ?? expressResidenceDefault(locale),
     locale,
+    destinationCountries: screen.lines.map((entry) => entry.countryIso),
   });
-  if (prepared.kind !== "ready") return null;
+  // Spec 014: the wallet sheet is Stripe's; a destination on the fallback shows no express area.
+  if (
+    prepared.kind !== "ready" ||
+    prepared.preparation.processor === "airwallex"
+  ) {
+    return null;
+  }
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const t = await getTranslations({ locale, namespace: "checkout" });
   const when = (date: string): string =>
@@ -735,6 +752,7 @@ export async function UnpaidPayPage({
             mode,
             total,
             buyerCountry: unpaid.buyerCountry,
+            destinations: unpaid.destinationCountries,
             billing: unpaid.buyer,
             items: confirmation.deliveries.map((delivery) => ({
               name: delivery.productName,

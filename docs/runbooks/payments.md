@@ -25,6 +25,8 @@ the order in admin.
 - <a id="payment-dispute-outside-machine"></a>**`payment.dispute_outside_machine`** (P2): a dispute arrived on an order in a state that does not expect one.
 - <a id="payment-refund-exceeds-captured"></a>**`payment.refund_exceeds_captured`** (P2): a refund asked for more than was captured; it was refused.
 - <a id="payment-refund-state-mismatch"></a>**`payment.refund_state_mismatch`** (P3): our refund record and Stripe's disagree.
+- <a id="payment-provider-unavailable"></a>**`payment.provider_unavailable`** (P1, tag `provider`): one payment processor answered three errors (5xx, timeout, network) within five minutes. Nothing switches by itself (spec 014).
+- <a id="payment-ledger-mismatch"></a>**`payment.ledger_mismatch`** (P2, tag `provider`): the daily ledger check found a payment or refund that the processor and our database do not agree on (`missing_local`, `missing_provider` or `amount_differs`, with the currency, count and summed amounts).
 
 ## Check
 
@@ -42,6 +44,13 @@ the order in admin.
 4. `outbox.dead`: once the cause is fixed, re-run the step from the order page (Resend or Reroute); for
    routing see `routing-exhausted.md`.
 5. Buyer messages about a cancelled order use spec 016's B5 wording only.
+6. `payment.provider_unavailable`: open the processor's status page. If Stripe is down or the account is
+   restricted, switch `payments.fallback` on in admin for the affected destinations (with
+   `payments.airwallex` on); switch it off again once Stripe is back. Payments already taken stay with the
+   processor that took them.
+7. `payment.ledger_mismatch`: compare the named currency and kind in the processor's dashboard. Never fix it
+   by editing a row: replay the webhooks (`pnpm jobs:replay-webhooks --provider <name> --since <ISO>`) or
+   refund through the order page.
 
 ## Contact
 

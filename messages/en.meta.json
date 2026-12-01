@@ -6877,5 +6877,9 @@
   "checkout.recipient.saveForNextTime": {
     "source": "human",
     "sourceHash": "5d923b9bd82c6aaae0bfaf8172798bcf1f43d90f54d8b91660d4114a36143845"
+  },
+  "payments.error.methodsChanged": {
+    "source": "human",
+    "sourceHash": "580f8b41ca19580405a4d51474fb107031362d8a1ddee48bdd479d04e1ccb930"
   }
 }

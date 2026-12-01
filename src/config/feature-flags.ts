@@ -56,6 +56,10 @@
  * Spec 034 (TASK-449, migration `0040_basket_reminder`) adds `marketing.basket_reminder`, global,
  * standard risk, off by default: the consented basket reminder. It dirties no page.
  *
+ * Spec 014 (TASK-501, migration `0065_payments_fallback`) adds `payments.airwallex` (global) and
+ * `payments.fallback` (country scope, by destination), both high-risk and off: the fallback
+ * processor's kill switch and its per-destination switch. Neither dirties a page.
+ *
  * Spec 021 (TASK-493, migration `0043_risk_021`) adds `risk.gate` (global, high risk, on),
  * `risk.strict` (global, standard, off) and `risk.pay_pause` (global, high risk, off). None dirties
  * a page.
@@ -257,6 +261,25 @@ const REGISTRY = [
     // Spec 004 §14 A-founder-2026-10-24a item 11 (AC-116 (c); TASK-394): the trust points show
     // "Secure payment" only while this is on in live mode, so a toggle purges every page with them.
     dirties: ["trust"],
+  },
+  // Spec 014 §5.1 item 4, §12 (migration `0065`, TASK-501): the fallback processor, both off and
+  // high-risk. Neither is ever flipped by code; `src/modules/payments/processor.ts` is their only
+  // reader. Checkout is `no-store`, so neither dirties a page.
+  {
+    key: "payments.airwallex",
+    scopeKinds: ["global"],
+    description:
+      "Airwallex may take new payments (spec 014). Off stops new Airwallex payments only: payments Airwallex already took keep reconciling and refunding. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
+  },
+  {
+    key: "payments.fallback",
+    scopeKinds: ["country"],
+    description:
+      "New checkouts to this destination pay through Airwallex instead of Stripe (spec 014), only while payments.airwallex is on. Orders already paid stay with the processor that took them. Admin only; type the key to confirm.",
+    risk: "high",
+    dirties: [],
   },
   // Spec 013 §14 A-founder-2026-10-25a X.2, X.6 (migration `0062`, TASK-421): express checkout
   // and the method flags, all off. Checkout is `no-store`, so none dirties a page.

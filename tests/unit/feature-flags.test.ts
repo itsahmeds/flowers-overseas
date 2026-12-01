@@ -43,6 +43,9 @@ describe("T-16 — the registry", () => {
       "auth.provider.apple",
       "invoice.issue",
       "payments.stripe",
+      // Spec 014 (TASK-501): the fallback processor's two switches.
+      "payments.airwallex",
+      "payments.fallback",
       "checkout.express_checkout",
       "payments.method.card",
       "payments.method.apple_pay",

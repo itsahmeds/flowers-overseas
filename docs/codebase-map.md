@@ -16,7 +16,7 @@ task actually touches.
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +159 |
-| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +26 |
+| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +27 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +27 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +2 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
@@ -27,7 +27,7 @@ task actually touches.
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +11 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +35 |
-| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/airwallex-adapter.test.ts`, `contract/payment-balance.test.ts` +26 |
+| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/airwallex-adapter.test.ts`, `contract/payment-balance.test.ts` +27 |
 | `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +4 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
@@ -467,6 +467,7 @@ task actually touches.
 | `api/send/[locale]/route.ts` | `GET /api/send/{locale}` — the home sentence… | 004 |
 | `api/waitlist/[locale]/[act]/route.ts` | The waitlist email's confirm and stop links | 004 |
 | `api/waitlist/[locale]/join/[[...rest]]/route.ts` | The waitlist form's POST: one row, one… | 004 |
+| `api/webhooks/airwallex/route.ts` | POST: Airwallex webhook endpoint, verify, store… | 014 |
 | `api/webhooks/resend/route.ts` | POST: Resend webhook endpoint, Svix verify,… | 016 |
 | `api/webhooks/stripe/route.ts` | POST: Stripe webhook endpoint, verify, store… | 013 |
 | `feeds/google/[feedKey]/route.ts` | `GET /feeds/google/{feedKey}.xml`: one… | 046 |
@@ -581,8 +582,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 625 |
-| `tests/integration/` | 161 |
+| `tests/unit/` | 626 |
+| `tests/integration/` | 163 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 86 |
 | `tests/a11y/` | 17 |

@@ -33,7 +33,6 @@ import {
   ENDED_PAYMENT,
   WAITING,
   minorOf,
-  providerColumn,
   reconcile,
   resolveLifecycle,
   setCaptured,
@@ -103,6 +102,7 @@ async function readPlan(
 
 const LivePaymentRow = z.object({
   id: z.uuid(),
+  provider: z.string().min(1).optional(),
   status: z.string().min(1),
   provider_ref: z.string().nullable(),
 });
@@ -160,7 +160,7 @@ export async function startPlanPayment(
         const [row] = await executor.execute(sql`
           INSERT INTO payment (subscription_id, provider, status, amount_minor, currency_code,
                                livemode)
-          VALUES (${id}, ${providerColumn(d.provider)}, 'pending', ${plan.total_minor},
+          VALUES (${id}, ${d.processor}, 'pending', ${plan.total_minor},
                   ${plan.currency_code}, ${plan.mode === "live"})
           RETURNING id`);
         paymentId = z.uuid().parse(row?.["id"]);
@@ -318,6 +318,7 @@ export async function reconcilePlanPayment(
 const PlanPaymentStateRow = z.object({
   status: z.string().min(1),
   payment_id: z.uuid().nullable(),
+  provider: z.string().nullable(),
   provider_ref: z.string().nullable(),
   last_decline_code: z.string().nullable(),
 });
@@ -328,7 +329,7 @@ async function planPaymentState(
 ): Promise<z.infer<typeof PlanPaymentStateRow> | null> {
   const [row] = await d.transaction((executor) =>
     executor.execute(sql`
-      SELECT s.status, p.id AS payment_id, p.provider_ref, p.last_decline_code
+      SELECT s.status, p.id AS payment_id, p.provider, p.provider_ref, p.last_decline_code
         FROM subscription s
         LEFT JOIN payment p ON p.subscription_id = s.id
                            AND p.status NOT IN (${ENDED_PAYMENT[0]}, ${ENDED_PAYMENT[1]})
@@ -357,7 +358,9 @@ export async function syncPlanPayment(
   const d = resolveLifecycle(deps);
   const before = await planPaymentState(d, id);
   if (before?.payment_id != null && before.provider_ref !== null) {
-    const intent = await d.provider.retrieveIntent(before.provider_ref);
+    const intent = await d
+      .providerFor(before.provider ?? d.processor)
+      .retrieveIntent(before.provider_ref);
     if (isProviderFailure(intent)) {
       logger.warn(
         { subscription_id: id, failure: intent.failure },
@@ -465,7 +468,7 @@ export async function closePlanPayment(
   const transaction = deps.transaction ?? systemTransaction;
   const [row] = await transaction((executor) =>
     executor.execute(sql`
-      SELECT id, status, provider_ref FROM payment
+      SELECT id, provider, status, provider_ref FROM payment
       WHERE subscription_id = ${id}
         AND status NOT IN (${ENDED_PAYMENT[0]}, ${ENDED_PAYMENT[1]})`),
   );
@@ -474,13 +477,15 @@ export async function closePlanPayment(
   if (payment.status === "captured") return "paid";
   if (payment.provider_ref !== null) {
     const lifecycle: LifecycleDeps = { ...deps, provider: deps.provider() };
-    const intent = await lifecycle.provider.retrieveIntent(
-      payment.provider_ref,
+    // Spec 014 AC-3: the processor that took the plan's payment, whatever the flags say now.
+    const serving = resolveLifecycle(lifecycle).providerFor(
+      payment.provider ?? "stripe",
     );
+    const intent = await serving.retrieveIntent(payment.provider_ref);
     if (isProviderFailure(intent)) return "kept";
     const synced = await reconcile(payment.id, intent, lifecycle);
     if (synced.outcome === "captured") return "paid";
-    const cancelled = await lifecycle.provider.cancel(
+    const cancelled = await serving.cancel(
       payment.provider_ref,
       `void:${payment.id}`,
     );

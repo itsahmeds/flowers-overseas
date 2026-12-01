@@ -65,6 +65,16 @@ import {
   type ProviderMethodType,
 } from "./provider.ts";
 import {
+  countProviderError,
+  type ProviderErrorCounter,
+} from "./availability.ts";
+import {
+  boundProvider,
+  PROVIDER_NAMES,
+  providerColumn,
+  type ProviderName,
+} from "./processor.ts";
+import {
   reconcilePlanPayment,
   startPlanPayment,
   type PaymentSubject,
@@ -77,7 +87,20 @@ export const SWEEP_ACTOR = "system:payments.sweep";
 
 /** What the lifecycle needs from outside: the provider, a transaction, a clock, an alert. */
 export interface LifecycleDeps {
+  /** The processor a **new** payment is created on (spec 014: the routed step's choice). */
   readonly provider: PaymentProvider;
+  /**
+   * The `payment.provider` value a new payment is written with; by default `provider`'s own
+   * (`providerColumn`). Tests that stand a fake in for Airwallex set `airwallex`.
+   */
+  readonly processor?: ProviderName;
+  /**
+   * The adapter for an **existing** payment, by its row's `provider` (spec 014 §5.2, AC-3). By
+   * default `provider` when the row names it, else `providerFor` (the environment's adapter).
+   */
+  readonly providers?: (name: ProviderName) => PaymentProvider;
+  /** Spec 014 AC-20: counts provider errors for `payment.provider_unavailable` (the process's). */
+  readonly errorCounter?: ProviderErrorCounter;
   /** Defaults to a fresh `system` transaction (`withSystemContext('payments', …)`). */
   readonly transaction?: PaymentTransaction;
   readonly now?: () => Date;
@@ -95,6 +118,10 @@ export const systemTransaction: PaymentTransaction = (fn) =>
 
 export interface Resolved {
   readonly provider: PaymentProvider;
+  /** The `payment.provider` value of a new payment. */
+  readonly processor: ProviderName;
+  /** The adapter that serves an existing payment whose row names `name` (spec 014 AC-3). */
+  readonly providerFor: (name: string) => PaymentProvider;
   readonly transaction: PaymentTransaction;
   readonly now: () => Date;
   readonly alert: AlertRaiser;
@@ -102,8 +129,14 @@ export interface Resolved {
 }
 
 export function resolveLifecycle(deps: LifecycleDeps): Resolved {
+  const binding = {
+    provider: deps.provider,
+    ...(deps.providers === undefined ? {} : { providers: deps.providers }),
+  };
   return {
     provider: deps.provider,
+    processor: deps.processor ?? providerColumn(deps.provider),
+    providerFor: (name) => boundProvider(binding, name),
     transaction: deps.transaction ?? systemTransaction,
     now: deps.now ?? (() => new Date()),
     alert: deps.alert ?? raiseLegacyAlert,
@@ -149,6 +182,7 @@ type Order = z.infer<typeof OrderRow>;
 
 const PaymentRow = z.object({
   id: z.uuid(),
+  provider: z.string().min(1),
   purchase_id: z.uuid().nullable(),
   subscription_id: z.uuid().nullable(),
   status: z.string().min(1),
@@ -214,7 +248,7 @@ async function lockOrders(
   return rows.map((row) => OrderRow.parse(row));
 }
 
-const PAYMENT_COLUMNS = sql`id, purchase_id, subscription_id, status, provider_ref, amount_minor,
+const PAYMENT_COLUMNS = sql`id, provider, purchase_id, subscription_id, status, provider_ref, amount_minor,
   currency_code, attempts, last_decline_ref`;
 
 async function lockPayment(
@@ -240,13 +274,98 @@ async function livePayment(
   return row === undefined ? null : PaymentRow.parse(row);
 }
 
-/** The value `payment.provider` holds: the fake stands in for Stripe in tests. */
-export function providerColumn(provider: PaymentProvider): "stripe" | "mollie" {
-  return provider.name === "mollie" ? "mollie" : "stripe";
+export { providerColumn } from "./processor.ts";
+
+/** The `payment.provider` of one payment, or `null` when there is no such row. */
+async function providerNameOf(
+  d: Resolved,
+  paymentId: string,
+): Promise<string | null> {
+  const [row] = await d.transaction((executor) =>
+    executor.execute(sql`SELECT provider FROM payment WHERE id = ${paymentId}`),
+  );
+  return row === undefined ? null : z.string().parse(row["provider"]);
 }
 
 export function minorOf(intent: ProviderIntent): number {
   return minorUnitsForProvider(intent.amount.amountMinor);
+}
+
+// ---------------------------------------------------------------------------------------------
+// switchProcessor (spec 014 §5.2 "A placed order whose live payment is on the other processor")
+// ---------------------------------------------------------------------------------------------
+
+/** The intent states a buyer has not paid in yet: the only ones a switch may cancel. */
+const SWITCHABLE: ReadonlySet<string> = new Set([
+  "requires_payment_method",
+  "requires_action",
+]);
+
+/**
+ * Ends the purchase's live payment on its old processor so a new one can be created on
+ * `d.processor`, under the purchase, order and payment locks `startPayment` holds. Only an intent
+ * nobody has paid in is cancelled (key `void:{paymentId}`), and the row ends only once the old
+ * processor answers `canceled`. Anything else keeps the purchase on the old processor: money
+ * that may be moving (`processing`, `succeeded`) is left to reconcile, and a refused or failed
+ * cancel answers "try again". A row that never reached its processor has no intent to cancel.
+ */
+async function switchProcessor(
+  executor: OrderExecutor,
+  payment: Payment,
+  d: Resolved,
+): Promise<"moved" | Exclude<StartPaymentResult, { kind: "started" }>> {
+  const fields = {
+    payment_id: payment.id,
+    from: payment.provider,
+    processor: d.processor,
+  };
+  if (payment.provider_ref !== null) {
+    const old = d.providerFor(payment.provider);
+    const intent = await old.retrieveIntent(payment.provider_ref);
+    if (isProviderFailure(intent)) {
+      logger.warn(
+        { ...fields, outcome: "unreachable" },
+        "payments.switch_kept",
+      );
+      return { kind: "payments_unavailable" };
+    }
+    if (intent.status === "processing" || intent.status === "succeeded") {
+      logger.info(
+        { ...fields, outcome: intent.status },
+        "payments.switch_kept",
+      );
+      return { kind: "not_payable", reason: "paid_or_closed" };
+    }
+    if (intent.status !== "canceled") {
+      if (!SWITCHABLE.has(intent.status)) {
+        logger.warn(
+          { ...fields, outcome: intent.status },
+          "payments.switch_kept",
+        );
+        return { kind: "payments_unavailable" };
+      }
+      const cancelled = await old.cancel(
+        payment.provider_ref,
+        `void:${payment.id}`,
+      );
+      if (isProviderFailure(cancelled) || cancelled.status !== "canceled") {
+        logger.warn(
+          { ...fields, outcome: "cancel_refused" },
+          "payments.switch_kept",
+        );
+        return { kind: "payments_unavailable" };
+      }
+    }
+  }
+  // As `closeUnpaid`: `cancelled` needs the method that was tried, else the row ends `failed`.
+  await executor.execute(sql`
+    UPDATE payment
+    SET status = CASE WHEN method IS NULL THEN 'failed' ELSE 'cancelled' END,
+        failed_at = CASE WHEN method IS NULL THEN ${d.now().toISOString()}::timestamptz
+                    ELSE failed_at END
+    WHERE id = ${payment.id}`);
+  logger.info({ ...fields, outcome: "moved" }, "payments.switch_moved");
+  return "moved";
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -333,16 +452,23 @@ export async function startPayment(
       ).providerTypes;
       const [first, ...rest] = types;
       if (first === undefined) return { kind: "payments_unavailable" };
-      const existing = await livePayment(executor, id, true);
+      let existing = await livePayment(executor, id, true);
       if (existing?.status === "captured") {
         return { kind: "not_payable", reason: "paid_or_closed" };
+      }
+      if (existing !== null && existing.provider !== d.processor) {
+        // Spec 014 §5.2 (§13 Q4): the founder switched processor while this purchase was
+        // mid-payment. It moves only once the old processor confirms its intent cancelled.
+        const moved = await switchProcessor(executor, existing, d);
+        if (moved !== "moved") return moved;
+        existing = null;
       }
       let paymentId = existing?.id;
       if (paymentId === undefined) {
         const [row] = await executor.execute(sql`
           INSERT INTO payment (purchase_id, provider, status, amount_minor, currency_code,
                                livemode)
-          VALUES (${id}, ${providerColumn(d.provider)}, 'pending', ${purchase.total_minor},
+          VALUES (${id}, ${d.processor}, 'pending', ${purchase.total_minor},
                   ${purchase.buyer_currency_code}, ${purchase.mode === "live"})
           RETURNING id`);
         paymentId = z.uuid().parse(row?.["id"]);
@@ -365,7 +491,7 @@ export async function startPayment(
   const destinations = [...new Set(orders.map((o) => o.destination_iso2))];
   const [firstDestination, ...otherDestinations] = destinations;
   if (firstDestination === undefined) return { kind: "payments_unavailable" };
-  const intent = await d.provider.createIntent({
+  const created = await d.provider.createIntent({
     amount: {
       amountMinor: purchase.total_minor,
       currency,
@@ -384,6 +510,12 @@ export async function startPayment(
     description: orders.map((o) => orderReference(o.id)).join(", "),
     idempotencyKey: `pi:create:${paymentId}`,
   });
+  const intent = countProviderError(
+    d.processor,
+    created,
+    d.now(),
+    deps.errorCounter,
+  );
   if (isProviderFailure(intent)) {
     logger.warn(
       {
@@ -396,11 +528,28 @@ export async function startPayment(
     return { kind: "payments_unavailable" };
   }
   if (prepared.providerRef === null) {
-    await d.transaction(async (executor) => {
+    const bound = await d.transaction(async (executor) => {
       await executor.execute(sql`
         UPDATE payment SET provider_ref = ${intent.ref}
         WHERE id = ${paymentId} AND provider_ref IS NULL`);
+      const [row] = await executor.execute(sql`
+        SELECT status FROM payment WHERE id = ${paymentId}`);
+      return row?.["status"];
     });
+    if (bound === "cancelled" || bound === "failed") {
+      // Spec 014 AC-4: another tab moved the purchase to the other processor (or the sweep
+      // failed the row) while this intent was being created. It must never be payable.
+      const voided = await d.provider.cancel(intent.ref, `void:${paymentId}`);
+      logger.warn(
+        {
+          purchase_id: purchase.id,
+          payment_id: paymentId,
+          outcome: isProviderFailure(voided) ? voided.failure : voided.status,
+        },
+        "payments.start_superseded",
+      );
+      return { kind: "payments_unavailable" };
+    }
   }
   logger.info(
     {
@@ -522,7 +671,8 @@ export async function reconcile(
   // `requires_capture` is not expected at launch (no intent asks for a hold): capture at once,
   // raise the alert, then reconcile the intent the capture returned (row 2, never row 1).
   if (intent.status === "requires_capture") {
-    const captured = await d.provider.capture(intent.ref, `capture:${id}`);
+    const serving = d.providerFor((await providerNameOf(d, id)) ?? d.processor);
+    const captured = await serving.capture(intent.ref, `capture:${id}`);
     d.alert("payment.unexpected_hold", { payment_id: id });
     if (isProviderFailure(captured)) {
       logger.warn(
@@ -680,7 +830,8 @@ export async function reconcile(
     await submitRefund(refundId, deps);
   }
   if (decision.after === "cancel_intent") {
-    const cancelled = await d.provider.cancel(intent.ref, `void:${id}`);
+    const serving = d.providerFor((await providerNameOf(d, id)) ?? d.processor);
+    const cancelled = await serving.cancel(intent.ref, `void:${id}`);
     if (isProviderFailure(cancelled)) {
       logger.warn(
         { payment_id: id, failure: cancelled.failure },
@@ -723,7 +874,12 @@ export async function syncFromProvider(
   if (payment.provider_ref === null) {
     return { outcome: "no_payment", paymentId: payment.id, purchaseId: id };
   }
-  const intent = await d.provider.retrieveIntent(payment.provider_ref);
+  const intent = countProviderError(
+    z.enum(PROVIDER_NAMES).parse(payment.provider),
+    await d.providerFor(payment.provider).retrieveIntent(payment.provider_ref),
+    d.now(),
+    deps.errorCounter,
+  );
   if (isProviderFailure(intent)) {
     logger.warn(
       { purchase_id: id, failure: intent.failure },
@@ -828,10 +984,9 @@ export async function endPaymentAttempts(
     livePayment(executor, id, false),
   );
   if (payment !== null && payment.provider_ref !== null) {
-    const cancelled = await d.provider.cancel(
-      payment.provider_ref,
-      `void:${payment.id}`,
-    );
+    const cancelled = await d
+      .providerFor(payment.provider)
+      .cancel(payment.provider_ref, `void:${payment.id}`);
     if (isProviderFailure(cancelled) || cancelled.status !== "canceled") {
       logger.warn(
         { purchase_id: id, payment_id: payment.id, outcome: "kept" },
@@ -906,7 +1061,8 @@ export async function sweepPayments(deps: LifecycleDeps): Promise<SweepCounts> {
       else kept += 1;
       continue;
     }
-    const intent = await d.provider.retrieveIntent(payment.provider_ref);
+    const serving = d.providerFor(payment.provider);
+    const intent = await serving.retrieveIntent(payment.provider_ref);
     if (
       isProviderFailure(intent) ||
       intent.status === "processing" ||
@@ -919,7 +1075,7 @@ export async function sweepPayments(deps: LifecycleDeps): Promise<SweepCounts> {
     const cancelled =
       intent.status === "canceled"
         ? intent
-        : await d.provider.cancel(payment.provider_ref, `void:${payment.id}`);
+        : await serving.cancel(payment.provider_ref, `void:${payment.id}`);
     if (isProviderFailure(cancelled) || cancelled.status !== "canceled") {
       kept += 1;
       continue;

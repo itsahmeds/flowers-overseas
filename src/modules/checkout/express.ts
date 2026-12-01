@@ -359,10 +359,15 @@ export async function runPayExpress(
     );
   }
 
-  const confirmed = await step.confirm(purchaseId);
+  // Spec 014 §5.2: the wallet sheet is Stripe's, so the press is tagged Stripe; a destination the
+  // founder switched to the fallback answers `processor_changed` and nothing is created.
+  const confirmed = await step.confirm(purchaseId, { processor: "stripe" });
   switch (confirmed.kind) {
     case "confirm":
       return { outcome: "pay", clientSecret: confirmed.clientSecret };
+    case "processor_changed":
+    case "hosted":
+      return refused("unavailable");
     case "payments_unavailable":
       logger.warn(
         {

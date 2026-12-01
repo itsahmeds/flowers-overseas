@@ -591,6 +591,22 @@
     "source": "human",
     "sourceHash": "8976beed9a60477ff82d8bc8eb5fdb059d321ff56d1783597b7ac56f8908587c"
   },
+  "admin.flags.confirmBody.payments.airwallex.on": {
+    "source": "human",
+    "sourceHash": "42b6e8a7f09a779cd6730f0cfe1a79bf76dc78aa3743ada4d4f125a151b592ca"
+  },
+  "admin.flags.confirmBody.payments.airwallex.off": {
+    "source": "human",
+    "sourceHash": "b0611cf9d063d1affe0f344417863dae9b0abd495501e8679c65f1d397ec3b93"
+  },
+  "admin.flags.confirmBody.payments.fallback.on": {
+    "source": "human",
+    "sourceHash": "239f6331c79326010fd0db438e7bfc6a4bf80016d37ab7c1df72ebcc9cd76854"
+  },
+  "admin.flags.confirmBody.payments.fallback.off": {
+    "source": "human",
+    "sourceHash": "4f12f357b2832302cd23dd9fd232e2e8bed2b414a63a205acfc25508b361887a"
+  },
   "admin.flags.confirmBody.reviews.invite.off": {
     "source": "human",
     "sourceHash": "a349ce5d27afebcbe3e35e4a93b3ceec5c22bf31eb3925d1f772d7e169c76a91"
@@ -4287,6 +4303,14 @@
     "source": "human",
     "sourceHash": "7742e3629e3fcfe65e73c07f899fd9484ab8db186eeb72ea19d8a13620ccd167"
   },
+  "admin.alerts.name.payment.provider_unavailable": {
+    "source": "human",
+    "sourceHash": "6fa1d6f44e86e0eb744d2c62fe8356616383dcc9ff13568b671aa966b2f52d43"
+  },
+  "admin.alerts.name.payment.ledger_mismatch": {
+    "source": "human",
+    "sourceHash": "ec8313c178b7e6ec6eb93c367a1857748dff9b7e88bdadcf08c0d526198b898a"
+  },
   "admin.alerts.name.payment.paid_not_routed": {
     "source": "human",
     "sourceHash": "844c2b3e213dd397163e3981610cf5637db1b55223717ea0d5dbbe1a092abf0a"
@@ -4650,6 +4674,14 @@
   "admin.flags.description.payments.balance_fetch": {
     "source": "human",
     "sourceHash": "05b387ec6e60e2b9d9dfe37f86b9a2109bbeee1c0a686814688736cee7fd3984"
+  },
+  "admin.flags.description.payments.airwallex": {
+    "source": "human",
+    "sourceHash": "b3d8985ca9513cccf32eb803cddb4eedfd544e490d31ac2662ed6aa22b7b4421"
+  },
+  "admin.flags.description.payments.fallback": {
+    "source": "human",
+    "sourceHash": "e1f9a0db1917775eea1dae20568d417dcaa6384548988b0cd3b228385c45c320"
   },
   "admin.nav.finance": {
     "source": "human",

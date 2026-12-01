@@ -28,6 +28,29 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-02), for TASK-502 (step 3 variant):** (1) no Airwallex step is
+  registered in production yet: `registerAirwallexPaymentSteps` (`airwallex/steps.ts`) is the seam,
+  to be called from `wiring.ts` with `airwallexProviderFromEnv()` once the island exists; until
+  then `processorFor` answers `stripe` everywhere, whatever the flags. (2) `runPay` maps
+  `processor_changed` to `payments.error.methodsChanged` (key added in four catalogues) and
+  `hosted` to the unavailable notice; the island must refresh step 3 on the first and redirect to
+  the hosted page on the second (`PayOutcome` gains `hosted`). (3) `PayStep.tsx` renders the
+  unavailable notice for an Airwallex preparation and the express area hides for it. (4)
+  `methodsFor`'s processor dimension (AC-11): the Airwallex step uses the Stripe capability rows.
+- **From the implementer (2026-12-02), deviation (AC-4):** the placed-order switch runs at the pay
+  press (`startPayment` under the purchase, order and payment locks), not on the re-render: a page
+  render (a GET, a prefetch) must not cancel a payment. Same rule otherwise: only after the old
+  processor answers `canceled`.
+- **From the implementer (2026-12-02), decision (no spec text):** a purchase pays one intent for
+  up to five orders; it goes to Airwallex only when every destination in it answers `airwallex`
+  (`processorForDestinations`), else Stripe.
+- **Not yet proved here (carry to TASK-502's gates pass):** AC-13's three recorded out-of-order
+  sequences, AC-14's full reconcile table and AC-17's dispute set C with Airwallex event names (the
+  routing by `payment_intent.`, `payment_attempt.`, `refund.`, `payment_dispute.` is built and the
+  success path is tested), AC-16's crash-recovery and AC-28 refusals with the Airwallex fake.
+- **Ops (spec 019):** `alertComponents` has no `airwallex`; Airwallex alerts file under the
+  `stripe` component (fingerprints carry the provider). Spec 030b balance fetches are not asked
+  for Airwallex payments.
 
 ## Escalations
 
@@ -41,11 +64,29 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: migration `0065_payments_fallback` + down, `processor.ts` (`processorFor`,
+  `providerFor`, `boundProvider`, `providerColumn` mapping `airwallex`), every lifecycle, plan,
+  refund and webhook call bound to `payment.provider`, the placed-order switch in `startPayment`,
+  the Airwallex route and replay `--provider`, flag registry rows. Next: routed steps and
+  `ProcessorChanged`, ledger check, the two alerts, tests.
+- 2026-12-02: routed steps, `ProcessorChanged`, the Airwallex step (not wired in production),
+  `payments.ledger_check` (job, tick 03:00 UTC), per-processor silence, `provider_unavailable`,
+  spec 013 §14 seams, tests (unit 16, integration 14 new), db-check snapshot. Finish: gates, build.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #611. Migration `0065_payments_fallback` + down (refuses with a live Airwallex row);
+`processor.ts` (`processorFor`, `processorForDestinations`, `providerFor`, `boundProvider`,
+`providerColumn` writing `airwallex`, the TASK-500 carry-forward); every lifecycle, plan, refund
+and webhook call bound to `payment.provider`; the switch in `startPayment`; `routed-step.ts`;
+`airwallex/steps.ts`; `ingestAirwallexWebhook` and `POST /api/webhooks/airwallex`; replay
+`--provider`; `ledger.ts` (`payments.ledger_check`); per-processor `webhook.silent_24h`;
+`availability.ts` (`payment.provider_unavailable`); two flags, two alerts with runbook rows; spec
+013 §14 A-spec014. Tests: unit `payment-processor.test.ts` (16), integration
+`payments-fallback.test.ts` (11) and `payments-fallback-migration.test.ts` (3); spec 013's
+payments integration files and touched unit files green on the head except main's known reds
+(`flags.test.ts` nine-flag list, `schema-orders-payments` 0007 mirror, `ops-registry` source
+scan). One clean-env build in the slot (see the PR). Carry-forwards above go to TASK-502.

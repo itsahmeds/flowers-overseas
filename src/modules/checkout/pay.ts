@@ -33,7 +33,7 @@ import { logger } from "@/lib/logger";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 
 import { type Draft, loadDraft, withDraftConnection } from "./draft";
-import { paymentStepFor } from "./payment-step";
+import { PaymentProcessorSchema, paymentStepFor } from "./payment-step";
 import { type PlaceContext, PlaceOrderFormSchema, placeBasket } from "./place";
 import { planCheckoutHandler } from "./plan";
 import { formValues, stepPath, type StepContext } from "./steps";
@@ -80,6 +80,8 @@ export type DeclineOutcome =
   | { readonly kind: "redirect"; readonly location: string };
 
 const UNAVAILABLE = "payments.error.unavailable";
+/** Spec 014 AC-4: the processor changed between step 3's render and the press. */
+const METHODS_CHANGED = "payments.error.methodsChanged";
 const GENERIC = "payments.error.generic";
 
 function donePath(locale: string): string {
@@ -136,6 +138,14 @@ function seenTotalOf(
     : null;
 }
 
+/** The processor step 3 was rendered for (its hidden `processor` field), or `null`. */
+function processorTagOf(form: FormData) {
+  const parsed = PaymentProcessorSchema.safeParse(
+    formValues(form)["processor"],
+  );
+  return parsed.success ? parsed.data : null;
+}
+
 /** "Pay" for a monthly-flowers draft (the file header). */
 async function runPlanPay(
   context: StepContext,
@@ -179,6 +189,10 @@ async function runPlanPay(
       return { kind: "redirect", location: review };
     case "refused":
       return { kind: "error", messageKey: confirmed.messageKey };
+    case "processor_changed":
+    case "hosted":
+      // A plan is always Stripe's (the routed step delegates `confirmPlan` to it).
+      return { kind: "error", messageKey: UNAVAILABLE };
   }
 }
 
@@ -273,7 +287,11 @@ export async function runPay(
         };
     }
   }
-  const confirmed = await step.confirm(purchaseId);
+  const tag = processorTagOf(form);
+  const confirmed = await step.confirm(
+    purchaseId,
+    tag === null ? {} : { processor: tag },
+  );
   switch (confirmed.kind) {
     case "confirm":
       return { kind: "confirm", clientSecret: confirmed.clientSecret };
@@ -286,6 +304,14 @@ export async function runPay(
     case "refused":
       // Spec 021: the pre-check refused before any intent; spec 013's notice, nothing charged.
       return { kind: "error", messageKey: confirmed.messageKey };
+    case "processor_changed":
+      // Spec 014 AC-4: nothing was created on either processor; step 3 says the options changed.
+      logger.info({ purchase_id: purchaseId }, "checkout.processor_changed");
+      return { kind: "error", messageKey: METHODS_CHANGED };
+    case "hosted":
+      // Spec 014 §12 task 4 (TASK-502) sends the buyer to the hosted page from here; until its
+      // island exists no Airwallex step registers, so this answer cannot be reached.
+      return { kind: "error", messageKey: UNAVAILABLE };
   }
 }
 
@@ -371,6 +397,7 @@ const UnpaidRow = z.object({
     .nullable(),
   buyer_name: z.string().nullable(),
   buyer_email: z.string().nullable(),
+  destinations: z.array(z.string().regex(/^[A-Z]{2}$/u)),
 });
 
 /** What step 3 needs to resume an unpaid purchase: its total and the declared buyer country. */
@@ -378,6 +405,8 @@ export interface UnpaidPurchase {
   readonly purchaseId: string;
   readonly total: { readonly amountMinor: number; readonly currency: string };
   readonly buyerCountry: string;
+  /** Spec 014 §5.2: the purchase's destination countries, which choose the processor. */
+  readonly destinationCountries: readonly string[];
   /** The buyer's email and name from the snapshot, for Link on the resumed step (X.5). */
   readonly buyer: { readonly email: string; readonly name: string } | null;
 }
@@ -401,7 +430,10 @@ export async function unpaidPurchase(
       SELECT p.total_minor::text AS total_minor, p.buyer_currency_code AS currency,
              fo.buyer_snapshot ->> 'countryIso2' AS buyer_country,
              fo.buyer_snapshot ->> 'name' AS buyer_name,
-             fo.buyer_snapshot ->> 'email' AS buyer_email
+             fo.buyer_snapshot ->> 'email' AS buyer_email,
+             ARRAY(SELECT DISTINCT c.iso2 FROM "order" o
+                     JOIN country c ON c.id = o.destination_country_id
+                    WHERE o.purchase_id = p.id ORDER BY c.iso2) AS destinations
         FROM purchase p
         LEFT JOIN LATERAL (SELECT o.buyer_snapshot FROM "order" o
                             WHERE o.purchase_id = p.id
@@ -417,6 +449,7 @@ export async function unpaidPurchase(
     purchaseId,
     total: { amountMinor: row.total_minor, currency: row.currency },
     buyerCountry: row.buyer_country,
+    destinationCountries: row.destinations,
     buyer:
       row.buyer_email === null || row.buyer_name === null
         ? null

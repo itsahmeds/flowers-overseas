@@ -1377,7 +1377,8 @@
       "processingError": "Something went wrong while processing the payment. Nothing was charged. Please try again.",
       "tryAnotherMethod": "This payment did not go through. Try another payment method.",
       "generic": "The payment did not go through. Nothing was charged. Please try again or use another method.",
-      "unavailable": "Payments are not available right now. Nothing was charged. Please try again in a few minutes."
+      "unavailable": "Payments are not available right now. Nothing was charged. Please try again in a few minutes.",
+      "methodsChanged": "The payment options have just changed. Please check the details and try again."
     },
     "step": {
       "testLabel": "Test mode. Use a test card. No real money moves.",

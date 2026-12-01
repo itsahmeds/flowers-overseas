@@ -154,6 +154,7 @@ export type {
 
 // Spec 013 §5.2 "Webhook inbox" (TASK-260): the endpoint's body, the job and the replay.
 export {
+  ingestAirwallexWebhook,
   ingestStripeWebhook,
   processWebhook,
   replayStripeWebhooks,
@@ -162,6 +163,7 @@ export {
   WEBHOOK_MAX_BYTES,
 } from "./webhooks.ts";
 export type {
+  AirwallexEndpointConfig,
   EarlyFraudWarningHandler,
   EarlyFraudWarningInput,
   ProcessOutcome,
@@ -217,7 +219,30 @@ export {
   RiskFactsUnavailable,
   riskFactsFor,
 } from "./risk-facts.ts";
-export { stripeProviderFromEnv } from "./provider-env.ts";
+export {
+  airwallexProviderFromEnv,
+  stripeProviderFromEnv,
+} from "./provider-env.ts";
+// Spec 014 §5.2 (TASK-501): the processor of a new payment and the adapter of an existing one,
+// the daily ledger check and the provider error counter.
+export {
+  PROCESSORS,
+  type Processor,
+  processorFor,
+  providerFor,
+  ProviderNotRegistered,
+} from "./processor.ts";
+export {
+  LEDGER_CHECK_HOUR_UTC,
+  LEDGER_CHECK_JOB,
+  ledgerWindow,
+  type LedgerCheckResult,
+  runLedgerCheck,
+} from "./ledger.ts";
+export {
+  createProviderErrorCounter,
+  PROVIDER_UNAVAILABLE_ALERT,
+} from "./availability.ts";
 // Spec 021 §12 requirement (f) (TASK-495): the risk target reads an order's disputes.
 export { type OrderDispute, disputesFor } from "./disputes.ts";
 // Spec 049 §5.2's amendments to spec 013 (TASK-481): a plan's one charge, its reconcile hook and

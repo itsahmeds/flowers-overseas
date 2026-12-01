@@ -1941,7 +1941,8 @@
       "insufficientFunds": "Twój bank informuje, że na tej karcie brakuje środków. Spróbuj innej karty albo metody.",
       "processingError": "Coś poszło nie tak podczas przetwarzania płatności. Nic nie zostało pobrane. Spróbuj ponownie.",
       "tryAnotherMethod": "Ta płatność nie przeszła. Spróbuj innej metody płatności.",
-      "unavailable": "Płatności są teraz niedostępne. Nic nie zostało pobrane. Spróbuj ponownie za kilka minut."
+      "unavailable": "Płatności są teraz niedostępne. Nic nie zostało pobrane. Spróbuj ponownie za kilka minut.",
+      "methodsChanged": "Opcje płatności właśnie się zmieniły. Sprawdź dane i spróbuj ponownie."
     },
     "step": {
       "cancelling": "Anulowanie",

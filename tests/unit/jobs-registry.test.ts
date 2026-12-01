@@ -69,6 +69,8 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       // spec 030b (TASK-439): the balance facts and their hourly sweep.
       "payments.balance_fetch",
       "payments.balance_sweep",
+      // spec 014 (TASK-501): the daily ledger check.
+      "payments.ledger_check",
       "payments.monitor",
       "payments.production_start",
       "payouts.close",
@@ -180,8 +182,8 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     // spec 018's four `privacy.*` jobs (TASK-345), plus spec 046's `merchant.feed.verify`
     // (TASK-454), spec 050's `referrals.credit_expiry` (TASK-484) and spec 049's
     // `subscription.notify` (TASK-483), plus spec 024's `capacity.watch`, `peak.readiness` and
-    // `delivery.cutoff_purge` (TASK-499).
-    expect(new Set(JOB_NAMES).size).toBe(57);
+    // `delivery.cutoff_purge` (TASK-499), plus spec 014's `payments.ledger_check` (TASK-501).
+    expect(new Set(JOB_NAMES).size).toBe(58);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 

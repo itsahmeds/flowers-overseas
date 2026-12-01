@@ -351,6 +351,8 @@
         "payments": {
           "stripe": "Lets buyers pay through Stripe wherever checkout is open. Off sends new checkouts back to demo mode.",
           "balance_fetch": "Fetches each payment's fee, settled amount and currency conversion from Stripe. Off: the fetches wait and finance shows fees pending; nothing is lost.",
+          "airwallex": "Lets Airwallex take new payments where the fallback is switched on. Off stops new Airwallex payments only; payments Airwallex already took still refund and reconcile.",
+          "fallback": "New checkouts to this destination pay through Airwallex instead of Stripe, while the Airwallex switch is on. Payments already taken stay with the processor that took them.",
           "method": {
             "card": "Lets buyers pay by card.",
             "apple_pay": "Lets buyers pay with Apple Pay, on \"Check and pay\" and in express checkout.",
@@ -437,6 +439,14 @@
           "stripe": {
             "off": "New checkouts will go back to demo mode. Orders already paid keep moving. Type the flag's name to confirm.",
             "on": "Checkouts will take payments through Stripe wherever checkout is open. Type the flag's name to confirm."
+          },
+          "airwallex": {
+            "on": "Airwallex may take new payments for the destinations where the fallback is on. Type the flag's name to confirm.",
+            "off": "No new payment will go to Airwallex. Payments Airwallex already took still refund and reconcile. Type the flag's name to confirm."
+          },
+          "fallback": {
+            "on": "New checkouts to this country will pay through Airwallex instead of Stripe. Type the flag's name to confirm.",
+            "off": "New checkouts to this country will pay through Stripe again. Payments already taken stay where they are. Type the flag's name to confirm."
           }
         },
         "reviews": {
@@ -2139,6 +2149,8 @@
         },
         "payment": {
           "amount_mismatch": "Payment amount does not match the order",
+          "provider_unavailable": "A payment processor keeps failing",
+          "ledger_mismatch": "Payments differ from the processor's records",
           "paid_not_routed": "Paid order not sent to a florist",
           "refund_failed": "Refund failed",
           "dispute_opened": "Card dispute opened",

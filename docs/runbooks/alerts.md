@@ -30,6 +30,8 @@ email sent, the runbook link, and Acknowledge and Resolve. Setup and the test al
 | `payment.amount_mismatch` | P1 | Payment amount does not match the order | by hand in `/admin/alerts` | [payments.md#payment-amount-mismatch](payments.md#payment-amount-mismatch) |
 | `payment.paid_not_routed` | P1 | Paid order not sent to a florist | when the order leaves the at-risk state | [routing-exhausted.md#payment-paid-not-routed](routing-exhausted.md#payment-paid-not-routed) |
 | `payment.refund_failed` | P2 | Refund failed | by hand in `/admin/alerts` | [payments.md#payment-refund-failed](payments.md#payment-refund-failed) |
+| `payment.provider_unavailable` | P1 | A payment processor keeps failing | by hand in `/admin/alerts` | [payments.md#payment-provider-unavailable](payments.md#payment-provider-unavailable) |
+| `payment.ledger_mismatch` | P2 | Payments differ from the processor's records | by hand in `/admin/alerts` | [payments.md#payment-ledger-mismatch](payments.md#payment-ledger-mismatch) |
 | `payment.dispute_opened` | P2 | Card dispute opened | by hand in `/admin/alerts` | [payments.md#payment-dispute-opened](payments.md#payment-dispute-opened) |
 | `payment.unexpected_hold` | P2 | Payment held unexpectedly | by hand in `/admin/alerts` | [payments.md#payment-unexpected-hold](payments.md#payment-unexpected-hold) |
 | `payment.unexpected_cancel` | P2 | Payment cancelled unexpectedly | by hand in `/admin/alerts` | [payments.md#payment-unexpected-cancel](payments.md#payment-unexpected-cancel) |

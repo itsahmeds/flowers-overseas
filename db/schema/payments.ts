@@ -43,7 +43,11 @@ import { timestamps } from "./i18n.ts";
 import { order, purchase } from "./orders.ts";
 import { subscription } from "./subscriptions.ts";
 
-export const paymentProviders = ["stripe", "mollie"] as const;
+/** `payment.provider`: `airwallex` from `0065_payments_fallback` (spec 014 §5.1 item 1). */
+export const paymentProviders = ["stripe", "mollie", "airwallex"] as const;
+
+/** `payment_balance_txn.provider` (spec 030b §5.1): the balance facts are Stripe's; 0065 left it. */
+export const balanceTxnProviders = ["stripe", "mollie"] as const;
 
 /** `webhook_inbox.provider`: the payment providers, and Resend from `0030` (spec 016 §5.1). */
 export const webhookInboxProviders = [...paymentProviders, "resend"] as const;
@@ -208,6 +212,11 @@ export const payment = pgTable(
     ),
     check("payment_attempts_check", sql`${table.attempts} >= 0`),
     index("payment_purchase_id_idx").on(table.purchaseId),
+    // `0065_payments_fallback` (spec 014 §5.1 item 5): the ledger check and the silence monitor.
+    index("payment_provider_created_at_idx").on(
+      table.provider,
+      table.createdAt,
+    ),
     // `0039_finance_crm_030b` (spec 030b §5.1): the finance date-range scan.
     index("payment_captured_at_idx").on(table.capturedAt),
     uniqueIndex("payment_one_live_per_purchase_idx")
@@ -376,9 +385,11 @@ export const webhookInbox = pgTable(
       "webhook_inbox_status_check",
       sql.raw(`status in ${valueList(webhookInboxStatuses)}`),
     ),
+    // `0065_payments_fallback` (spec 014 §5.1 item 3): a card processor's event has its mode
+    // and type; Resend's rows have neither.
     check(
-      "webhook_inbox_stripe_fields_check",
-      sql`${table.provider} <> 'stripe' or (${table.livemode} is not null and ${table.eventType} is not null)`,
+      "webhook_inbox_card_provider_fields_check",
+      sql`${table.provider} not in ('stripe', 'airwallex') or (${table.livemode} is not null and ${table.eventType} is not null)`,
     ),
     index("webhook_inbox_unprocessed_idx")
       .on(table.receivedAt)
@@ -452,7 +463,7 @@ export const paymentBalanceTxn = pgTable(
     ),
     check(
       "payment_balance_txn_provider_check",
-      sql.raw(`provider in ${valueList(paymentProviders)}`),
+      sql.raw(`provider in ${valueList(balanceTxnProviders)}`),
     ),
     check(
       "payment_balance_txn_effective_rate_ppm_check",

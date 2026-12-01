@@ -220,7 +220,11 @@ describe("runPaymentsMonitor over a fake executor", () => {
     const statements: string[] = [];
     const execute = vi.fn(async (query: unknown) => {
       statements.push(JSON.stringify(query));
-      return statements.length === 1 ? unrouted : [silence];
+      // Spec 014 AC-19: one silence read per processor, Stripe's first; Airwallex's is off here.
+      if (statements.length === 1) return unrouted;
+      return statements.length === 2
+        ? [silence]
+        : [{ switch_on: false, last_webhook_at: null, last_payment_at: null }];
     });
     return {
       statements,
@@ -260,7 +264,7 @@ describe("runPaymentsMonitor over a fake executor", () => {
           secured_at: "2026-11-03T22:00:00Z",
         },
       ],
-      { stripe_on: false, last_webhook_at: null, last_payment_at: null },
+      { switch_on: false, last_webhook_at: null, last_payment_at: null },
     );
     const alert = vi.fn();
     const first = await runPaymentsMonitor({
@@ -271,7 +275,11 @@ describe("runPaymentsMonitor over a fake executor", () => {
       livemode: false,
     });
     // NIGHT was secured at 23:00 the night before; it was expected at 07:30 and is overdue too.
-    expect(first).toEqual({ paidNotRouted: 2, webhookSilent: false });
+    expect(first).toEqual({
+      paidNotRouted: 2,
+      webhookSilent: false,
+      silentProviders: [],
+    });
     const second = await runPaymentsMonitor({
       transaction: fakeTransaction(
         [
@@ -283,7 +291,7 @@ describe("runPaymentsMonitor over a fake executor", () => {
             secured_at: "2026-11-04T09:00:00Z",
           },
         ],
-        { stripe_on: false, last_webhook_at: null, last_payment_at: null },
+        { switch_on: false, last_webhook_at: null, last_payment_at: null },
       ).transaction,
       now: () => plus(now, MINUTE),
       alert,
@@ -314,7 +322,7 @@ describe("runPaymentsMonitor over a fake executor", () => {
 
   it("reads the inbox of the environment's livemode, and alerts the silence once with its fingerprint", async () => {
     const fake = fakeTransaction([], {
-      stripe_on: true,
+      switch_on: true,
       last_webhook_at: plus(now, -25 * HOUR).toISOString(),
       last_payment_at: plus(now, -3 * DAY).toISOString(),
     });
@@ -326,7 +334,11 @@ describe("runPaymentsMonitor over a fake executor", () => {
       log,
       livemode: true,
     });
-    expect(counts).toEqual({ paidNotRouted: 0, webhookSilent: true });
+    expect(counts).toEqual({
+      paidNotRouted: 0,
+      webhookSilent: true,
+      silentProviders: ["stripe"],
+    });
     expect(alert).toHaveBeenCalledTimes(1);
     expect(alert).toHaveBeenCalledWith(
       "webhook.silent_24h",

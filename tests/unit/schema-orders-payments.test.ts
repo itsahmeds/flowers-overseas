@@ -20,6 +20,7 @@ import {
 } from "../../db/schema/orders.ts";
 import {
   paymentProviders,
+  webhookInboxProviders,
   paymentStatuses,
   refundStatuses,
 } from "../../db/schema/payments.ts";
@@ -51,6 +52,8 @@ const down = readMigration("0007_orders_payments.down.sql");
  * `public_token` check.
  */
 const a7 = readMigration("0017_payments_a7.sql");
+/** Spec 014 (TASK-501) recreates both provider checks with `airwallex`. */
+const fallback = readMigration("0065_payments_fallback.sql");
 /** `0019` (spec 010 §14 A-founder-2026-10-22, TASK-347) adds `"order".purchase_id`, its key and index. */
 const purchase = readMigration("0019_purchase.sql");
 /**
@@ -149,14 +152,16 @@ describe("migration 0007 — the CHECK lists are the mirror's tuples (AC-7)", ()
     ["payment_provider_check", paymentProviders],
     ["payment_status_check", paymentStatuses],
     ["refund_status_check", refundStatuses],
-    ["webhook_inbox_provider_check", paymentProviders],
+    ["webhook_inbox_provider_check", webhookInboxProviders],
   ];
   for (const [constraint, values] of LISTS) {
     it(constraint, () => {
       // A7 (`0017`) drops and re-adds the two status lists; the latest definition is the one.
-      expect(checkList(a7, constraint) ?? checkList(up, constraint)).toEqual([
-        ...values,
-      ]);
+      expect(
+        checkList(fallback, constraint) ??
+          checkList(a7, constraint) ??
+          checkList(up, constraint),
+      ).toEqual([...values]);
     });
   }
 

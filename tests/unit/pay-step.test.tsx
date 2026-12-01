@@ -115,7 +115,9 @@ describe("prepare: the Element's deferred intent (AC-1 Element half, AC-7)", () 
       locale: "pl",
     });
     expect(
-      answer?.kind === "ready" && answer.preparation.elementOptions.methodTypes,
+      answer?.kind === "ready" &&
+        "elementOptions" in answer.preparation &&
+        answer.preparation.elementOptions.methodTypes,
     ).toEqual(["card"]);
   });
 

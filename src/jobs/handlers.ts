@@ -95,6 +95,8 @@ import {
   runBalanceSweep,
   runPaymentsMonitor,
   runProductionStart,
+  runLedgerCheck,
+  providerFor,
   type BalanceFetchJobInput,
 } from "../modules/payments";
 // Spec 030a §5.2 (TASK-363): the `payouts` target and F1's job, the worker's entry, not the barrel.
@@ -512,6 +514,17 @@ export const JOB_HANDLERS: JobHandlers = {
   // fingerprint (`[alert, order_id]`) into the issue already open.
   "payments.monitor": async () => {
     await runPaymentsMonitor();
+  },
+  // Spec 014 §5.2 "Jobs" (AC-18; TASK-501): read-only, so a re-run raises the same mismatches,
+  // which group by their fingerprint. Each processor is built from the environment at its turn
+  // (`providerFor`), so one without keys is skipped and the other still checked.
+  "payments.ledger_check": async () => {
+    await runLedgerCheck({
+      providers: [
+        { name: "stripe", provider: () => providerFor("stripe") },
+        { name: "airwallex", provider: () => providerFor("airwallex") },
+      ],
+    });
   },
   // Spec 016 §5.2 (TASK-335): one stored Resend webhook. Idempotent: the inbox row is locked
   // `SKIP LOCKED` and a settled one is skipped; a `failed` run throws so pg-boss retries it, and

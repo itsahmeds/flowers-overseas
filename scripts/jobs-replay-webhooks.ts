@@ -4,6 +4,8 @@
  *
  * `pnpm jobs:replay-webhooks --since <ISO> [--dry-run]` or `--inbox-id <uuid> [--dry-run]` (spec
  * 013 §5.2 "Webhook inbox", AC-26; TASK-260; `docs/runbooks/payment-webhook-down.md`).
+ * `--provider airwallex` replays Airwallex's synthetic events instead (spec 014 AC-15, TASK-501);
+ * without it, Stripe's, exactly as before.
  *
  * Posts to the deployment's `POST /api/internal/payments/replay-webhooks` with
  * `INTERNAL_CRON_SECRET`, because the replay needs the app's Stripe key and job queue, which live
@@ -22,6 +24,7 @@ export const ReplayArgsSchema = z
     inboxId: z.uuid().optional(),
     dryRun: z.boolean().default(false),
     baseUrl: z.url().optional(),
+    provider: z.enum(["stripe", "airwallex"]).optional(),
   })
   .strict()
   .refine(
@@ -40,6 +43,7 @@ export function parseReplayArgs(argv: readonly string[]): ReplayArgs {
       "inbox-id": { type: "string" },
       "dry-run": { type: "boolean" },
       "base-url": { type: "string" },
+      provider: { type: "string" },
     },
     strict: true,
   });
@@ -48,6 +52,7 @@ export function parseReplayArgs(argv: readonly string[]): ReplayArgs {
     inboxId: values["inbox-id"],
     dryRun: values["dry-run"] ?? false,
     baseUrl: values["base-url"],
+    provider: values.provider,
   });
 }
 
@@ -57,6 +62,7 @@ export function replayRequestBody(args: ReplayArgs): Record<string, unknown> {
     ...(args.since === undefined ? {} : { since: args.since }),
     ...(args.inboxId === undefined ? {} : { inboxId: args.inboxId }),
     dryRun: args.dryRun,
+    ...(args.provider === undefined ? {} : { provider: args.provider }),
   };
 }
 
@@ -66,7 +72,7 @@ async function main(): Promise<number> {
     args = parseReplayArgs(process.argv.slice(2));
   } catch {
     process.stderr.write(
-      "usage: pnpm jobs:replay-webhooks (--since <ISO> | --inbox-id <uuid>) [--dry-run] [--base-url <url>]\n",
+      "usage: pnpm jobs:replay-webhooks (--since <ISO> | --inbox-id <uuid>) [--provider stripe|airwallex] [--dry-run] [--base-url <url>]\n",
     );
     return 2;
   }
