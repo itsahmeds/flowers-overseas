@@ -82,6 +82,15 @@ export function isStandardDate(
   );
 }
 
+/** True when `date` is a public holiday the destination closes on (S2's reason line, TASK-483). */
+export function isClosedHoliday(
+  countryIso: CountryIso2,
+  date: IsoDate,
+  provider: HolidayProvider = getHolidayProvider(),
+): boolean {
+  return closedHolidaysBetween(countryIso, date, date, provider).has(date);
+}
+
 /**
  * The first standard date on or after `from`, or `null` when none lies within the move horizon
  * (or past `until`, when given).

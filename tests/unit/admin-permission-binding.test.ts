@@ -196,6 +196,11 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/reviews/page.tsx": "reviews.moderate",
       "src/app/admin/(signed-in)/risk/[reviewId]/page.tsx": "risk.review",
       "src/app/admin/(signed-in)/risk/page.tsx": "risk.review",
+      // Spec 049 §2 "Admin" (TASK-483): the plans and one plan, admin only.
+      "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx":
+        "subscriptions.manage",
+      "src/app/admin/(signed-in)/subscriptions/page.tsx":
+        "subscriptions.manage",
       "src/app/admin/(signed-in)/supply/page.tsx": "supply.view",
       "src/app/admin/(signed-in)/users/page.tsx": "users.manage",
     };

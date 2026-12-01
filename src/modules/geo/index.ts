@@ -132,6 +132,7 @@ export {
   type StandardDateSources,
   daysBetween,
   holidayCoverageUntil,
+  isClosedHoliday,
   isStandardDate,
   monthlyTarget,
   nextStandardDate,

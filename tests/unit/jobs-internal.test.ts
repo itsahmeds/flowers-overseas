@@ -358,6 +358,11 @@ describe("the route files, as Next loads them", () => {
         { requestId: "system:jobs.tick", singletonKey: "routing.sla_watch" },
       ],
       [
+        "subscription.notify",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "subscription.notify" },
+      ],
+      [
         "invoice.render_sweep",
         {},
         {

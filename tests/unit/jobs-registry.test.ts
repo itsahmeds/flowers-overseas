@@ -89,6 +89,7 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "subscription.complete",
       "subscription.expire_unpaid",
       "subscription.materialise",
+      "subscription.notify",
       "webhook.process",
       // spec 016 (TASK-335): one stored Resend webhook.
       "webhook.resend.process",
