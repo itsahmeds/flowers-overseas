@@ -37,7 +37,7 @@ import {
 } from "../../src/modules/partners/portal/view.ts";
 import { BouquetList } from "../../src/modules/partners/ui/portal/BouquetList.tsx";
 import { SignedInFrame } from "../../src/app/vendor/chrome.tsx";
-import { unreviewedOrDelegated } from "./support/approval.ts";
+import { unreviewedOrDelegated, ledgerMeta } from "./support/approval.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const LANGUAGES = ["en", "pl", "de"] as const;
@@ -330,9 +330,10 @@ describe("T-56: keys, voice and the sections navigation", () => {
           readFileSync(join(ROOT, "messages", `${locale}.json`), "utf8"),
         ),
       );
-      const meta = JSON.parse(
-        readFileSync(join(ROOT, "messages", `${locale}.meta.json`), "utf8"),
-      ) as Record<string, { reviewed: boolean; reviewedBy?: string }>;
+      const meta = ledgerMeta(locale) as Record<
+        string,
+        { reviewed: boolean; reviewedBy?: string }
+      >;
       const own = Object.keys(messages).filter((key) =>
         key.startsWith("floristInbox.bouquets."),
       );

@@ -17,11 +17,11 @@ task actually touches.
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +152 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +23 |
-| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +25 |
+| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +26 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
-| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +63 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +166 |
+| `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +64 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +172 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +28 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
@@ -473,6 +473,7 @@ task actually touches.
 | Script | `pnpm` | Purpose |
 |---|---|---|
 | `admin-grant.ts` | `admin:grant` | Create or update an admin (§2.2) |
+| `attestations-files.ts` | — | The repository half of the slice B import: file… |
 | `attestations-import.ts` | `attestations:import` | Recorded approvals into the review ledger… |
 | `audit-secrets.ts` | `audit:secrets` | `pnpm audit:secrets` — the gitleaks half of the… |
 | `branch-protection.ts` | `branch-protection` | `pnpm branch-protection` — AC-21 / T-22 (spec… |
@@ -528,6 +529,7 @@ task actually touches.
 | `pr-policy.ts` | `pr-policy` | PR policy |
 | `railway-check.ts` | `railway:check` | `pnpm railway:check [--env <name>]` — the… |
 | `release.ts` | `release:status` | `pnpm release:status`, `pnpm release:promote`… |
+| `review-index.ts` | `review:index` | `pnpm review:index`: the ledger's answer for… |
 | `seo/brotli-origin.ts` | `lighthouse:origin` | `pnpm lighthouse:origin` — a Brotli reverse… |
 | `seo/generate-hreflang-fixtures.ts` | — | `node scripts/seo/generate-hreflang-fixtures.ts… |
 | `seo/generate-sitemap-fixtures.ts` | — | The committed sitemap fixtures, generated from… |
@@ -546,8 +548,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 597 |
-| `tests/integration/` | 146 |
+| `tests/unit/` | 600 |
+| `tests/integration/` | 147 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |

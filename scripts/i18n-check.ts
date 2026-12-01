@@ -180,6 +180,13 @@ import {
   resolveCatalogue,
   withMessageSource,
 } from "../src/modules/i18n/messages.ts";
+import { AttestationsFileSchema } from "../src/modules/i18n/attestation.ts";
+import {
+  fileReviewIndexFileOf,
+  fileReviewIndexOf,
+  getFileReviewIndex,
+  withFileReviewIndex,
+} from "../src/modules/i18n/file-review.ts";
 import {
   getLocaleRegistry,
   localeRegistryOf,
@@ -258,6 +265,11 @@ export interface CheckOptions {
   readonly scopeFile?: string;
   /** A fixture draft policy in place of `content/i18n/draft-policy.json` (check 10). */
   readonly policyFile?: string;
+  /**
+   * A fixture review ledger (`seed/data/attestations.json`'s shape) in place of the committed
+   * index: a string's review is the ledger's answer for its value (spec 012b §2.9).
+   */
+  readonly attestationsFile?: string;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -882,7 +894,12 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
         problems.push({
           file: locale.metaPath,
           key,
-          reason: record.reviewed
+          reason: getFileReviewIndex().reviewed(
+            "message",
+            key,
+            locale.code,
+            locale.flat.get(key),
+          )
             ? `has a stale sourceHash: the \`${SOURCE_LOCALE}\` value changed after this translation was reviewed, so \`${locale.code}\` renders copy that no longer exists (expected ${expected}, found ${record.sourceHash}) — re-review it`
             : `has a stale sourceHash: the \`${SOURCE_LOCALE}\` value changed since it was drafted (expected ${expected}, found ${record.sourceHash}) — re-run \`pnpm i18n:draft --locale ${locale.code}\``,
         });
@@ -1003,7 +1020,12 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
     return (
       entry !== undefined &&
       BUYER_FACING_SURFACES.includes(entry.surface) &&
-      source.meta?.[key]?.reviewed !== true
+      !getFileReviewIndex().reviewed(
+        "message",
+        key,
+        SOURCE_LOCALE,
+        sourceFlat.get(key),
+      )
     );
   });
 
@@ -1213,6 +1235,16 @@ function readScope(
  * `isLocaleIndexable()` uses": there is no second copy of the rule here to drift from it.
  */
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
+  if (options.attestationsFile !== undefined) {
+    const { attestationsFile, ...rest } = options;
+    const ledger = AttestationsFileSchema.parse(
+      JSON.parse(readFileSync(resolve(options.root, attestationsFile), "utf8")),
+    );
+    return withFileReviewIndex(
+      fileReviewIndexOf(fileReviewIndexFileOf(ledger.rows).heads),
+      () => runCheck(rest),
+    );
+  }
   const problems: Problem[] = [];
   const registry = checkRegistry(options, problems);
   if (registry === undefined) return { problems, rows: [], unapproved: [] };
@@ -1371,6 +1403,7 @@ export async function main(
   const registryFile = argValue(argv, "--registry");
   const scopeFile = argValue(argv, "--scope");
   const policyFile = argValue(argv, "--policy");
+  const attestationsFile = argValue(argv, "--attestations");
   const options: CheckOptions = {
     root: process.cwd(),
     ...(messagesDir === undefined ? {} : { messagesDir }),
@@ -1378,6 +1411,7 @@ export async function main(
     ...(registryFile === undefined ? {} : { registryFile }),
     ...(scopeFile === undefined ? {} : { scopeFile }),
     ...(policyFile === undefined ? {} : { policyFile }),
+    ...(attestationsFile === undefined ? {} : { attestationsFile }),
   };
 
   const { problems, rows, unapproved } = await runCheck(options);

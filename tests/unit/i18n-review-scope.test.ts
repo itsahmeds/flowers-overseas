@@ -21,7 +21,6 @@ import type {
   MessageCatalogue,
   MessageSource,
 } from "../../src/modules/i18n/messages.ts";
-import { withMessageSource } from "../../src/modules/i18n/messages.ts";
 import {
   UNREVIEWED_SHARE_THRESHOLD,
   isLocaleIndexable,
@@ -40,6 +39,7 @@ import {
   withReviewScope,
 } from "../../src/modules/i18n/review-scope.ts";
 import type { MessageMetaManifest } from "../../src/modules/i18n/schemas.ts";
+import { withFixtureReview } from "./support/fixture-review.ts";
 
 const REVIEWED = {
   source: "human",
@@ -111,7 +111,7 @@ async function within<T>(
 ): Promise<T> {
   resetReviewCache();
   try {
-    return await withMessageSource(source, () =>
+    return await withFixtureReview(source, () =>
       withReviewScope(entries, body),
     );
   } finally {
@@ -205,7 +205,7 @@ describe("the share counts only keys an indexable page can render (AC-40)", () =
   it("never answers from a cache built under another registry", async () => {
     resetReviewCache();
     try {
-      await withMessageSource(fixtureA.source, async () => {
+      await withFixtureReview(fixtureA.source, async () => {
         await withReviewScope(CHECKOUT, () => {
           expect(reviewBreakdown("en").counted).toBe(100);
         });

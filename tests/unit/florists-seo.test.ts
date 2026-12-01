@@ -13,28 +13,25 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { DeploymentDescriptor } from "../../src/modules/seo/index.ts";
 
-const REVIEWED_AT = "2026-10-23";
-
+// The English landing, approved for its committed text in the review ledger (spec 012b §2.9).
 vi.mock(
-  "../../src/modules/content/corpus.generated.ts",
+  "../../src/modules/i18n/file-review.generated.json",
   async (importOriginal) => {
-    const original =
-      await importOriginal<
-        typeof import("../../src/modules/content/corpus.generated.ts")
-      >();
-    return {
-      INFO_CONTENT_FILES: original.INFO_CONTENT_FILES.map((file) =>
-        file.path === "pages/en/for-florists.md"
-          ? {
-              ...file,
-              source: file.source.replace(
-                "reviewed: false",
-                `reviewed: true\nreviewedBy: "founder"\nreviewedAt: "${REVIEWED_AT}"`,
-              ),
-            }
-          : file,
-      ),
-    };
+    const { INFO_CONTENT_FILES } =
+      await import("../../src/modules/content/corpus.generated.ts");
+    const { indexWithApprovals } =
+      await import("./support/review-index-mock.ts");
+    const landing = INFO_CONTENT_FILES.find(
+      (file) => file.path === "pages/en/for-florists.md",
+    );
+    return indexWithApprovals(await importOriginal(), [
+      {
+        kind: "info_page_file",
+        path: "content/pages/en/for-florists.md",
+        locale: "en",
+        text: landing?.source ?? "",
+      },
+    ]);
   },
 );
 

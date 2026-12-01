@@ -119,6 +119,7 @@ import {
   headDashesIn,
 } from "../src/modules/i18n/head-punctuation.ts";
 import type { CorridorSourceFile } from "../src/modules/geo/content/corpus.ts";
+import { getFileReviewIndex } from "../src/modules/i18n/file-review.ts";
 import {
   readCorridorCorpus,
   repoRootFromModule,
@@ -919,7 +920,12 @@ export function corridorSummaryRows(
 ): readonly CorridorSummaryRow[] {
   return launchLocales.map((locale) => {
     const parsed = corpus.files.flatMap((file) => {
-      const result = parseCorridorContentShape(file.path, file.source);
+      const result = parseCorridorContentShape(
+        file.path,
+        file.source,
+        (path, code, text) =>
+          getFileReviewIndex().reviewed("corridor_file", path, code, text),
+      );
       return result.ok && result.content.locale === locale
         ? [result.content]
         : [];

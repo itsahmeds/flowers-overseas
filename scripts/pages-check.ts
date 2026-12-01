@@ -14,7 +14,7 @@
  * |---|---|
  * | `parses` | the name, the frontmatter or its shape does not parse (AC-3) |
  * | `seo-title` / `seo-description` | the title is over 60, the description over 155 characters |
- * | `reviewed-meta` | `reviewed: true` without `reviewedBy` and `reviewedAt` |
+ * | `review-field` | a `reviewed`, `reviewedBy` or `reviewedAt` field: review is the ledger's (spec 012b AC-31) |
  * | `source-human` | `source: machine` in an `en` or `en-gb` file |
  * | `faq-count` | the help page's questions are outside 10–14 |
  * | `banned-words` | one of the nine words of `src/config/voice.ts`, in any prose |
@@ -63,6 +63,7 @@ import {
 import { guaranteeTextViolations } from "../src/config/freshness-claim.ts";
 import { bannedVoiceWordsIn } from "../src/config/voice.ts";
 import { readInfoContent } from "../src/modules/content/corpus-files.ts";
+import { getFileReviewIndex } from "../src/modules/i18n/file-review.ts";
 import {
   type InfoSourceFile,
   type ParsedInfoFile,
@@ -81,7 +82,7 @@ export const PAGES_CHECK_RULES = [
   "parses",
   "seo-title",
   "seo-description",
-  "reviewed-meta",
+  "review-field",
   "source-human",
   "faq-count",
   "banned-words",
@@ -173,11 +174,14 @@ export interface PagesCheckProblem {
   readonly message: string;
 }
 
-/** The schema field a parse issue names, mapped to the rule it breaks. */
-function ruleForField(field: string): PagesCheckRule {
+/** A strict schema's refusal of a review field (spec 012b §2.9, AC-31). */
+const REVIEW_FIELD = /^Unrecognized keys?: .*"reviewed(?:By|At)?"/u;
+
+/** The parse issue, mapped to the rule it breaks. */
+function ruleForIssue(field: string, message: string): PagesCheckRule {
   if (field === "seoTitle") return "seo-title";
   if (field === "seoDescription") return "seo-description";
-  if (field === "reviewedBy" || field === "reviewedAt") return "reviewed-meta";
+  if (REVIEW_FIELD.test(message)) return "review-field";
   return "parses";
 }
 
@@ -424,13 +428,18 @@ export function checkInfoCorpus(
   const problems: PagesCheckProblem[] = [];
   for (const source of files) {
     const path = infoFilePath(source.path);
-    const result = parseInfoFile(source.path, source.source);
+    const result = parseInfoFile(
+      source.path,
+      source.source,
+      (file, locale, text) =>
+        getFileReviewIndex().reviewed("info_page_file", file, locale, text),
+    );
     if (!result.ok) {
       for (const issue of result.issues) {
         problems.push({
           file: issue.file,
           field: issue.field,
-          rule: ruleForField(issue.field),
+          rule: ruleForIssue(issue.field, issue.message),
           message: issue.message,
         });
       }
@@ -448,7 +457,12 @@ export function summaryTable(files: readonly InfoSourceFile[]): string {
     "|---|---|---|---|---|",
   ];
   for (const source of files) {
-    const result = parseInfoFile(source.path, source.source);
+    const result = parseInfoFile(
+      source.path,
+      source.source,
+      (file, locale, text) =>
+        getFileReviewIndex().reviewed("info_page_file", file, locale, text),
+    );
     if (!result.ok) continue;
     const file = result.file;
     if (file.kind === "extends") {

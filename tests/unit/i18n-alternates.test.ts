@@ -29,7 +29,6 @@ import {
 import {
   type MessageSource,
   repoMessageSource,
-  withMessageSource,
 } from "../../src/modules/i18n/messages.ts";
 import {
   localeRegistryOf,
@@ -38,6 +37,7 @@ import {
 } from "../../src/modules/i18n/registry.ts";
 import { resetReviewCache } from "../../src/modules/i18n/review.ts";
 import type { MessageMetaManifest } from "../../src/modules/i18n/schemas.ts";
+import { withFixtureReview } from "./support/fixture-review.ts";
 
 const BASE = "https://flowersoverseas.com";
 const repoRoot = resolve(__dirname, "../..");
@@ -83,7 +83,7 @@ async function withAllLocalesReviewed<T>(body: () => T): Promise<T> {
   resetReviewCache();
   try {
     return await withLocaleRegistry(allShown, () =>
-      withMessageSource(allReviewed, body),
+      withFixtureReview(allReviewed, body),
     );
   } finally {
     resetReviewCache();
@@ -263,7 +263,7 @@ describe("what cannot appear in the output", () => {
       meta: (locale) => (locale === "en" ? {} : repoMessageSource.meta(locale)),
     };
     resetReviewCache();
-    const pages = await withMessageSource(enUnreviewed, () =>
+    const pages = await withFixtureReview(enUnreviewed, () =>
       alternatesFor({ pageType: "home" }, { baseUrl: BASE }),
     );
     resetReviewCache();

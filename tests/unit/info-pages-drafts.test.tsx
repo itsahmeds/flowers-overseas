@@ -48,6 +48,9 @@ import {
   pageIndexability,
 } from "../../src/modules/seo/index.ts";
 import { staticSitemapEntries } from "../../src/modules/seo/sitemap/statics.ts";
+import { ledgerMeta } from "./support/approval.ts";
+import { getFileReviewIndex } from "../../src/modules/i18n/file-review.ts";
+import { withApprovedFiles } from "./support/fixture-review.ts";
 
 /**
  * Spec 041's ten pages, the trust and legal families. Spec 011's florists' pages (TASK-210) share
@@ -156,8 +159,6 @@ describe("T-23 / AC-23: a draft file for each of the ten pages, in de and pl", (
         }
         expect(parsed.file.content.source).toBe("machine");
         expect(parsed.file.content.reviewed).toBe(false);
-        expect(parsed.file.content.reviewedBy).toBeUndefined();
-        expect(parsed.file.content.reviewedAt).toBeUndefined();
         if (parsed.file.kind === "legal") {
           // A legal draft needs the lawyer on its own wording too (§7).
           expect(parsed.file.content.lawyerReviewed).toBe(false);
@@ -192,8 +193,17 @@ describe("T-23 / AC-23: a draft file for each of the ten pages, in de and pl", (
     expect(drafts).toHaveLength(24);
     for (const file of drafts) {
       expect(file.source, file.path).toMatch(/^source: machine$/mu);
-      expect(file.source, file.path).toMatch(/^reviewed: false$/mu);
-      expect(file.source, file.path).not.toMatch(/^reviewedBy:/mu);
+      // Review is the ledger's (spec 012b §2.9): no file claims it, and no draft has it.
+      expect(file.source, file.path).not.toMatch(/^reviewed/mu);
+      expect(
+        getFileReviewIndex().reviewed(
+          "info_page_file",
+          `content/${file.path}`,
+          file.path.split("/")[1] ?? "",
+          file.source,
+        ),
+        file.path,
+      ).toBe(false);
     }
   });
 });
@@ -246,27 +256,32 @@ describe("T-23 / AC-23: each draft renders the untranslated line under its h1", 
     expect(isUntranslatedDraft("en-gb", false)).toBe(false);
   });
 
-  it("a reviewed de file drops the line (fixture), and only that file", () => {
-    const provider = fixtureInfoContentProvider(
-      INFO_CONTENT_FILES.map((file) =>
-        file.path === "pages/de/help.md"
-          ? {
-              ...file,
-              source: file.source
-                .replace("source: machine", "source: human")
-                .replace(
-                  "reviewed: false",
-                  'reviewed: true\nreviewedBy: "native reviewer (fixture)"\nreviewedAt: "2026-10-25"',
-                ),
-            }
-          : file,
-      ),
+  it("a reviewed de file drops the line (fixture), and only that file", async () => {
+    const files = INFO_CONTENT_FILES.map((file) =>
+      file.path === "pages/de/help.md"
+        ? {
+            ...file,
+            source: file.source.replace("source: machine", "source: human"),
+          }
+        : file,
     );
-    expect(infoPageView("help", "de", { provider })?.untranslated).toBe(false);
-    expect(infoPageView("guarantee", "de", { provider })?.untranslated).toBe(
-      true,
-    );
-    expect(infoPageView("help", "pl", { provider })?.untranslated).toBe(true);
+    const provider = fixtureInfoContentProvider(files);
+    const help = files.find((file) => file.path === "pages/de/help.md");
+    const approval = {
+      kind: "info_page_file",
+      path: "content/pages/de/help.md",
+      locale: "de",
+      text: help?.source ?? "",
+    } as const;
+    await withApprovedFiles([approval], () => {
+      expect(infoPageView("help", "de", { provider })?.untranslated).toBe(
+        false,
+      );
+      expect(infoPageView("guarantee", "de", { provider })?.untranslated).toBe(
+        true,
+      );
+      expect(infoPageView("help", "pl", { provider })?.untranslated).toBe(true);
+    });
   });
 });
 
@@ -359,23 +374,20 @@ describe("AC-18: no de/pl draft is in an hreflang cluster while it is unreviewed
     }
   });
 
-  it("a de file that a native reviewer has checked joins the hreflang source (fixture)", () => {
-    const provider = fixtureInfoContentProvider(
-      INFO_CONTENT_FILES.map((file) =>
-        file.path === "pages/de/help.md"
-          ? {
-              ...file,
-              source: file.source.replace(
-                "reviewed: false",
-                'reviewed: true\nreviewedBy: "native reviewer (fixture)"\nreviewedAt: "2026-10-25"',
-              ),
-            }
-          : file,
-      ),
+  it("a de file that a native reviewer has checked joins the hreflang source (fixture)", async () => {
+    const help = INFO_CONTENT_FILES.find(
+      (file) => file.path === "pages/de/help.md",
     );
-    expect(
-      Object.keys(infoPageHreflangPaths("help", { provider })).sort(),
-    ).toEqual(["de", "en", "en-gb"]);
+    const approval = {
+      kind: "info_page_file",
+      path: "content/pages/de/help.md",
+      locale: "de",
+      text: help?.source ?? "",
+    } as const;
+    const paths = await withApprovedFiles([approval], () =>
+      Object.keys(infoPageHreflangPaths("help")).sort(),
+    );
+    expect(paths).toEqual(["de", "en", "en-gb"]);
   });
 });
 
@@ -409,7 +421,7 @@ describe("the de/pl message drafts of the infoPages keys (spec 003 §14 A15 clau
   for (const locale of DRAFT_LOCALES) {
     it(`${locale}: each drafted key is a machine draft of the current en value`, () => {
       const values = flat(read(`${locale}.json`));
-      const meta = read(`${locale}.meta.json`) as Record<string, unknown>;
+      const meta = ledgerMeta(locale) as Record<string, unknown>;
       for (const key of DRAFTED) {
         expect(values[key], key).not.toBe(en[key]);
         expect(meta[key], key).toEqual({
@@ -425,10 +437,7 @@ describe("the de/pl message drafts of the infoPages keys (spec 003 §14 A15 clau
   }
 
   it("en carries the untranslated line's source, its hash the current value", () => {
-    const meta = read("en.meta.json") as Record<
-      string,
-      Record<string, unknown>
-    >;
+    const meta = ledgerMeta("en") as Record<string, object>;
     expect(en["infoPages.status.untranslated"]).toBe(
       "This translation has not been checked yet. If it differs from the English version, the English version applies.",
     );

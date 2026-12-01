@@ -105,7 +105,8 @@ export function toCountryLocaleContentRow(
     taboos_md: content.taboos,
     version: content.version,
     reviewed: content.reviewed,
-    reviewed_by: content.reviewedBy ?? null,
-    reviewed_at: content.reviewedAt ?? null,
+    // Who approved the file and when is the review ledger's record (spec 012b §2.9), not the file's.
+    reviewed_by: null,
+    reviewed_at: null,
   };
 }

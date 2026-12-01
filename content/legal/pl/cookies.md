@@ -42,7 +42,6 @@ interim:
     - what-else-this-website-records
   heading: "Państwa dane osobowe"
 source: machine
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 

@@ -39,6 +39,7 @@ import {
 } from "../../src/modules/admin/backup.ts";
 import { adminMessages } from "../../src/modules/admin/messages.ts";
 import { renderServerMarkup } from "./support/render-server.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
 
@@ -159,10 +160,7 @@ describe("T-27 — slice A's copy is admin copy (AC-27)", () => {
         string,
         unknown
       >;
-      const meta = JSON.parse(read(`messages/${locale}.meta.json`)) as Record<
-        string,
-        unknown
-      >;
+      const meta = ledgerMeta(locale) as Record<string, unknown>;
       const admin = catalogue["admin"];
       for (const namespace of NAMESPACES_012B) {
         expect(

@@ -21,6 +21,7 @@
  * provider that silently dropped an unparseable guide would turn a content fault into a missing
  * page, and a missing page is indistinguishable from a country we chose not to publish.
  */
+import { getFileReviewIndex } from "../../i18n/index.ts";
 import { type CorridorSourceFile, corridorCorpus } from "./corpus.ts";
 import {
   corridorContentPath,
@@ -61,7 +62,12 @@ export function countryContentProviderOf(
 ): CountryContentProvider {
   const records: CountryLocaleContent[] = [];
   for (const file of files) {
-    const result = parseCorridorContent(file.path, file.source);
+    const result = parseCorridorContent(
+      file.path,
+      file.source,
+      (path, locale, source) =>
+        getFileReviewIndex().reviewed("corridor_file", path, locale, source),
+    );
     if (!result.ok) {
       throw new Error(
         `corridor content is invalid:\n${formatContentIssues(result.issues)}`,
