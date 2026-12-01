@@ -121,6 +121,12 @@ export const DiscountEchoSchema = z.discriminatedUnion("kind", [
 ]);
 export type DiscountEcho = z.infer<typeof DiscountEchoSchema>;
 
+/** Spec 050 (AC-20): both totals of the price-changed notice. */
+export interface ReductionsChangedEcho {
+  readonly old: { readonly amountMinor: number; readonly currency: string };
+  readonly new: { readonly amountMinor: number; readonly currency: string };
+}
+
 const ValueSchema = z.union([
   z.string().max(MAX_VALUE_LENGTH),
   z.array(z.string().max(120)).max(MAX_FIELDS),
@@ -139,6 +145,11 @@ export const CheckoutEchoSchema = z
     attempt: z.number().int().nonnegative(),
     refused: z.enum(["cap", "unable"]).optional(),
     discount: DiscountEchoSchema.optional(),
+    /** Spec 050 (AC-20; TASK-486): the total step 4 showed and the one it is now. */
+    reductionsChanged: z
+      .object({ old: EchoMoneySchema, new: EchoMoneySchema })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -159,6 +170,7 @@ export interface CheckoutEchoState {
   readonly attempt: number;
   readonly refused?: "cap" | "unable" | undefined;
   readonly discount?: DiscountEcho | undefined;
+  readonly reductionsChanged?: ReductionsChangedEcho | undefined;
 }
 
 /** What `encodeCheckoutEcho` takes: a step state's messages carry params of any type. */
@@ -178,6 +190,7 @@ export interface CheckoutEchoInput {
   readonly attempt: number;
   readonly refused?: "cap" | "unable" | undefined;
   readonly discount?: DiscountEcho | undefined;
+  readonly reductionsChanged?: ReductionsChangedEcho | undefined;
 }
 
 /** Only the params a message can format: strings and numbers. */
@@ -223,6 +236,9 @@ export function encodeCheckoutEcho(echo: CheckoutEchoInput): string | null {
     attempt: echo.attempt,
     ...(echo.refused === undefined ? {} : { refused: echo.refused }),
     ...(echo.discount === undefined ? {} : { discount: echo.discount }),
+    ...(echo.reductionsChanged === undefined
+      ? {}
+      : { reductionsChanged: echo.reductionsChanged }),
   };
   for (const candidate of [full, { ...full, values: {} }]) {
     const parsed = CheckoutEchoSchema.safeParse(candidate);

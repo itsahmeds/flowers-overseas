@@ -110,6 +110,12 @@ export type StepState =
       readonly old: { readonly amountMinor: number; readonly currency: string };
       readonly new: { readonly amountMinor: number; readonly currency: string };
     }
+  /** Spec 050 (AC-20; TASK-486): the friend's offer or the credit changed since step 4. */
+  | {
+      readonly status: "reductions_changed";
+      readonly old: { readonly amountMinor: number; readonly currency: string };
+      readonly new: { readonly amountMinor: number; readonly currency: string };
+    }
   | {
       readonly status: "invalid";
       readonly step: CheckoutStep;

@@ -279,15 +279,25 @@ export async function payAction(
   if (!bound.success) return { kind: "redirect", location: "/" };
   const ctx = await placingContext(bound.data);
   const outcome = await runPay(ctx, form);
-  if (outcome.kind === "redirect" && outcome.discountChanged !== undefined) {
-    // Spec 047 (AC-14): nothing placed; step 4 names the old and new totals from the echo.
+  if (
+    outcome.kind === "redirect" &&
+    (outcome.discountChanged !== undefined ||
+      outcome.reductionsChanged !== undefined)
+  ) {
+    // Spec 047 (AC-14), spec 050 (AC-20): nothing placed; step 4 names the old and new totals
+    // from the echo.
     const encoded = encodeCheckoutEcho({
       step: "review",
       line: 1,
       values: {},
       errors: {},
       attempt: Date.now(),
-      discount: { kind: "changed", ...outcome.discountChanged },
+      ...(outcome.discountChanged === undefined
+        ? {}
+        : { discount: { kind: "changed", ...outcome.discountChanged } }),
+      ...(outcome.reductionsChanged === undefined
+        ? {}
+        : { reductionsChanged: outcome.reductionsChanged }),
     });
     if (encoded !== null) {
       (await cookies()).set(

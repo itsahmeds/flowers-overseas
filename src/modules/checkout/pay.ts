@@ -43,6 +43,17 @@ export type PayOutcome =
        * writes it into the one-hop echo so step 4 names the old and new totals. Never sent to
        * the island.
        */
+      /** Spec 050 (AC-20; TASK-486): both totals of the price-changed notice. */
+      readonly reductionsChanged?: {
+        readonly old: {
+          readonly amountMinor: number;
+          readonly currency: string;
+        };
+        readonly new: {
+          readonly amountMinor: number;
+          readonly currency: string;
+        };
+      };
       readonly discountChanged?: {
         readonly code: string;
         readonly old: {
@@ -137,6 +148,12 @@ export async function runPay(
         return { kind: "redirect", location: stepPath(locale, "review") };
       case "refused":
         return { kind: "error", messageKey: "checkout.error.unable" };
+      case "reductions_changed":
+        return {
+          kind: "redirect",
+          location: stepPath(locale, "review"),
+          reductionsChanged: { old: placed.old, new: placed.new },
+        };
       case "discount_changed":
         return {
           kind: "redirect",

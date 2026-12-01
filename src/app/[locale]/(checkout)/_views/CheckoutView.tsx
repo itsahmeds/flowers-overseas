@@ -35,6 +35,7 @@ import { COMPANY, controllerName } from "@/config/company";
 import {
   type CheckoutScreen,
   type DiscountEcho,
+  type ReductionsChangedEcho,
   type DiscountRefusal,
   type ScreenLine,
   type StepScreen,
@@ -117,6 +118,8 @@ export interface CheckoutEcho {
   readonly refused?: "cap" | "unable" | undefined;
   /** Spec 047 (TASK-447): step 4's discount control after an apply, a remove or a placement. */
   readonly discount?: DiscountEcho | undefined;
+  /** Spec 050 (AC-20; TASK-486): both totals after the offer or the credit changed at Pay. */
+  readonly reductionsChanged?: ReductionsChangedEcho | undefined;
 }
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -1519,6 +1522,28 @@ export async function CheckoutStepPage({
   const total = screen.total;
   const discount = discountPieces(screen, echo, action, t, all);
   const referral = referralPieces(screen, action, t);
+  // Spec 050 (AC-20; TASK-486): the friend's offer or the credit changed between step 4 and Pay.
+  const reductionsChanged =
+    echo?.reductionsChanged === undefined ? null : (
+      <div
+        className={`${NOTICE_BLOCKING} mt-[12px]`}
+        data-fo-reductions-changed=""
+        role="alert"
+      >
+        <p className="m-0">
+          {t("referral.changed", {
+            old: formatMoney(
+              MoneySchema.parse(echo.reductionsChanged.old),
+              locale,
+            ),
+            new: formatMoney(
+              MoneySchema.parse(echo.reductionsChanged.new),
+              locale,
+            ),
+          })}
+        </p>
+      </div>
+    );
   // Spec 013 (TASK-262): step 3 pays through the registered Stripe step in `test` and `live`.
   const paying = screen.mode === "test" || screen.mode === "live";
   const gone =
@@ -1760,11 +1785,14 @@ export async function CheckoutStepPage({
               {...(discount.line === undefined
                 ? {}
                 : { discountLine: discount.line })}
-              {...(discount.control === undefined && referral.notes === null
+              {...(discount.control === undefined &&
+              referral.notes === null &&
+              reductionsChanged === null
                 ? {}
                 : {
                     discountControl: (
                       <>
+                        {reductionsChanged}
                         {referral.notes}
                         {discount.control}
                       </>

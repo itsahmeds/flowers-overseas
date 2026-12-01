@@ -129,6 +129,15 @@ export type PlaceOutcome =
       readonly code: string;
       readonly old: IntegerMoney;
       readonly new: IntegerMoney;
+    }
+  /**
+   * Spec 050 §2.4 (AC-20; TASK-486): with the friend's offer or store credit in play, the total
+   * differs from the one step 4 showed. Nothing was written; step 4 names both totals.
+   */
+  | {
+      readonly kind: "reductions_changed";
+      readonly old: IntegerMoney;
+      readonly new: IntegerMoney;
     };
 
 /** What a placement is handed; production passes the locale, the token and nothing else. */
@@ -614,6 +623,17 @@ async function placeWith(
     seen.amountMinor !== payable.amountMinor ||
     seen.currency !== payable.currency
   ) {
+    if (
+      reduced !== null &&
+      seen !== null &&
+      seen.currency === payable.currency
+    ) {
+      return {
+        kind: "reductions_changed",
+        old: IntegerMoneySchema.parse(seen),
+        new: payable,
+      };
+    }
     // The review showed another total (a line changed in another tab): show it again.
     return { kind: "redirect", location: stepPath(locale, "review") };
   }
@@ -870,6 +890,15 @@ export async function runPlaceOrder(
         state: {
           status: "discount_changed",
           code: outcome.code,
+          old: outcome.old,
+          new: outcome.new,
+        },
+      };
+    case "reductions_changed":
+      return {
+        kind: "render",
+        state: {
+          status: "reductions_changed",
           old: outcome.old,
           new: outcome.new,
         },

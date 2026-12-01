@@ -285,6 +285,18 @@ export async function checkoutAction(form: FormData): Promise<void> {
       });
       return;
     }
+    case "reductions_changed": {
+      // Spec 050 (AC-20; TASK-486): nothing placed; step 4 names the old and new totals.
+      await echoTo(locale, {
+        step: "review",
+        line: 1,
+        values: {},
+        errors: {},
+        attempt: Date.now(),
+        reductionsChanged: { old: state.old, new: state.new },
+      });
+      return;
+    }
     case "discount_changed": {
       // Spec 047 (AC-14): nothing placed; step 4 names the old and new totals.
       await echoTo(locale, {
