@@ -92,6 +92,8 @@ const LATER_KEYS = [
   "payments.step.total",
   "payments.step.totalIncluded",
   "payments.step.whatYouBuy",
+  // Spec 014 §7 (TASK-501): the processor changed between step 3 and the press (AC-4).
+  "payments.error.methodsChanged",
 ];
 
 /** Every `payments.*` key main's catalogues hold. */

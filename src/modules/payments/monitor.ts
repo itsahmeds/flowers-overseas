@@ -188,7 +188,6 @@ const UnroutedRow = z.object({
 });
 
 const SilenceRow = z.object({
-  provider: z.enum(["stripe", "airwallex"]),
   switch_on: z.boolean().nullable(),
   last_webhook_at: z.coerce.date().nullable(),
   last_payment_at: z.coerce.date().nullable(),
@@ -247,7 +246,7 @@ export async function runPaymentsMonitor(
     const silenceRows = [];
     for (const { provider, flag } of SILENCE_PROVIDERS) {
       const [silenceRow] = await executor.execute(sql`
-        SELECT ${provider}::text AS provider,
+        SELECT
           (SELECT coalesce(
                     (SELECT s.enabled FROM feature_flag_scope s
                      WHERE s.flag_key = f.key AND s.scope = 'global' AND s.scope_ref = '*'),
@@ -257,7 +256,7 @@ export async function runPaymentsMonitor(
            WHERE w.provider = ${provider} AND w.livemode = ${livemode}) AS last_webhook_at,
           (SELECT max(p.created_at) FROM payment p
            WHERE p.provider_ref IS NOT NULL AND p.provider = ${provider}) AS last_payment_at`);
-      silenceRows.push(SilenceRow.parse(silenceRow));
+      silenceRows.push({ provider, ...SilenceRow.parse(silenceRow) });
     }
     return {
       unrouted: unroutedRows.map((row) => UnroutedRow.parse(row)),
