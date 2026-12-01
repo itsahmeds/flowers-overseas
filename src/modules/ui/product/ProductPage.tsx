@@ -189,6 +189,10 @@ export function ProductPage({
   const country = messageFor(t, view.country.nameKey);
   const entryOpen = checkout !== undefined && checkout.entry !== "none";
   const live = view.delivery.state === "live";
+  // Spec 024 §5.3 (drawn choice 2): every date shown is fully booked, so nothing can be ordered
+  // from this page now and both checkout submits are disabled.
+  const allBooked =
+    live && !view.delivery.dates.some((date) => date.selectable);
   const selectedTier = view.tiers.find(
     (tier) => tier.tierKey === view.selectedTierKey,
   );
@@ -421,6 +425,7 @@ export function ProductPage({
                   >
                     <button
                       className={`${ENTRY_BUTTON} ${checkout?.entry === "continue" ? ENTRY_PRIMARY : ENTRY_GHOST}`}
+                      disabled={allBooked}
                       formAction={checkout?.action}
                       formMethod="post"
                       name="then"
@@ -431,6 +436,7 @@ export function ProductPage({
                     </button>
                     <button
                       className={`${ENTRY_BUTTON} ${ENTRY_GHOST}`}
+                      disabled={allBooked}
                       formAction={checkout?.action}
                       formMethod="post"
                       name="then"
@@ -660,7 +666,7 @@ export function ProductPage({
       <StickyActionBar
         action={{ href: `#${BUY_ACTION_ID}`, label: product("demo.heading") }}
         submits={
-          entryOpen && checkout !== undefined
+          entryOpen && checkout !== undefined && !allBooked
             ? [
                 {
                   form: BUY_FORM_ID,

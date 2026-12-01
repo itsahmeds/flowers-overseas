@@ -43,6 +43,36 @@ export const SHARED_REASON_KEY = "delivery.reason.notOrderable";
 /** The one calendar reason whose sentence names the cutoff time (`{time}`). */
 const CUTOFF_REASON_KEY = "delivery.reason.pastCutoff";
 
+/** Spec 024's capacity reason: printed inside the chip, never moved under the row (§5.3). */
+export const FULLY_BOOKED_REASON_KEY = "delivery.reason.fullyBooked";
+
+/** "Order by {date}, {time} {city} time" (spec 024 §5.3): the line under the row and in the name. */
+export function orderByText(
+  t: Parameters<typeof messageFor>[0],
+  orderBy: NonNullable<ProductDeliveryDate["orderBy"]>,
+  locale: string,
+  timeZone: string | undefined,
+): string {
+  return messageFor(t, "delivery.peak.orderBy", {
+    date: formatDate(
+      instantOf(orderBy.date),
+      localeOf(locale),
+      "deliveryDate",
+      "UTC",
+    ),
+    time: orderBy.localTime,
+    city: timeZone === undefined ? "" : zoneCity(timeZone),
+  });
+}
+
+/** The cutoff a date's `pastCutoff` names: its peak order-by when it has one, else the regular. */
+export function cutoffTimeOf(
+  date: ProductDeliveryDate,
+  cutoffLocal: string | undefined,
+): string {
+  return date.orderBy?.localTime ?? cutoffLocal ?? "";
+}
+
 /**
  * Whether a chip prints no reason of its own and is named by the picker's notice instead: the
  * shared `notOrderable` reason in any state, and a past-cutoff day in `preview` (§14 A8, E-1).
@@ -198,11 +228,18 @@ export function DateChip({
         >
           {messageFor(t, date.reasonKey, {
             country,
-            time: cutoffLocal ?? "",
+            time: cutoffTimeOf(date, cutoffLocal),
             city: timeZone === undefined ? "" : zoneCity(timeZone),
           })}
         </span>
       )}
+      {date.selectable && date.orderBy !== undefined ? (
+        // The order-by is in the radio's name; its visible line sits under the row (§5.3).
+        <span className="sr-only" data-fo-date-order-by>
+          {", "}
+          {orderByText(t, date.orderBy, locale, timeZone)}
+        </span>
+      ) : null}
       {occasions.length === 0 ? null : (
         <b
           className="display-em text-accent bg-surface absolute -start-[12px] -end-[12px] -top-[10px] z-1 rounded-md py-px text-center text-[13px] leading-none font-light whitespace-nowrap"

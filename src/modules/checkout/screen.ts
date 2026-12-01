@@ -108,8 +108,12 @@ export interface CalendarDay {
   readonly surcharge: IntegerMoney | null;
   readonly reasonKey: string | null;
   readonly occasionKeys: readonly string[];
-  /** A peak day's earlier order-by (spec 024 §5.3), in the destination's zone. */
-  readonly orderBy?: { readonly date: string; readonly localTime: string };
+  /** A peak day's earlier order-by (spec 024 §5.3), in the destination's zone and its city. */
+  readonly orderBy?: {
+    readonly date: string;
+    readonly localTime: string;
+    readonly city: string;
+  };
 }
 
 /**
@@ -356,7 +360,20 @@ async function calendarFor(
       surcharge,
       reasonKey: day.reasonKey ?? null,
       occasionKeys: day.occasionKeys,
-      ...(day.orderBy === undefined ? {} : { orderBy: day.orderBy }),
+      ...(day.orderBy === undefined
+        ? {}
+        : {
+            orderBy: {
+              ...day.orderBy,
+              // The zone database's exemplar city (`Europe/Warsaw` → `Warsaw`), as the product
+              // page's `zoneCity()` reads it.
+              city:
+                (window.timeZone ?? "")
+                  .split("/")
+                  .at(-1)
+                  ?.replaceAll("_", " ") ?? "",
+            },
+          }),
     });
   }
   return days;

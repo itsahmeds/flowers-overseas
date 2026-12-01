@@ -36,7 +36,13 @@ import { HorizontalScroller } from "../primitives/HorizontalScroller.tsx";
 
 import { formatDate, formatList } from "@/modules/i18n";
 
-import { DateChip, sharesNotice } from "./DateChip.tsx";
+import {
+  DateChip,
+  FULLY_BOOKED_REASON_KEY,
+  cutoffTimeOf,
+  orderByText,
+  sharesNotice,
+} from "./DateChip.tsx";
 import { instantOf, localeOf, messageFor, zoneCity } from "./labels.ts";
 import { StepLegend } from "./StepLegend.tsx";
 
@@ -60,6 +66,9 @@ export interface DeliveryDatePickerProps {
 const NOTE =
   "bg-sage-wash text-ink rounded-field text-ui m-0 px-[16px] py-[12px] leading-[1.4]";
 
+/** Spec 024 §5.3: every date shown is fully booked, the sentence then names the next one. */
+const ALL_BOOKED_KEY = "delivery.picker.allBooked";
+
 /** v3's buy column draws the picker's sentence as a plain caption (`.pv-cap`), not a wash box. */
 const NOTE_BUY = "text-ink-muted text-sm m-0 leading-[1.35]";
 
@@ -78,11 +87,26 @@ export function DeliveryDatePicker({
   const noticeId = `${idPrefix}-notice`;
   const city =
     delivery.timeZone === undefined ? "" : zoneCity(delivery.timeZone);
-  const notice = messageFor(t, delivery.noticeKey, {
-    country,
-    time: delivery.cutoffLocal ?? "",
-    city,
-  });
+  const notice =
+    delivery.noticeKey === ALL_BOOKED_KEY
+      ? messageFor(t, ALL_BOOKED_KEY, {
+          hasNext: delivery.nextDate === undefined ? "no" : "yes",
+          country,
+          date:
+            delivery.nextDate === undefined
+              ? ""
+              : formatDate(
+                  instantOf(delivery.nextDate),
+                  localeOf(locale),
+                  "deliveryDate",
+                  "UTC",
+                ),
+        })
+      : messageFor(t, delivery.noticeKey, {
+          country,
+          time: delivery.cutoffLocal ?? "",
+          city,
+        });
   const fieldset = "m-0 flex min-w-0 flex-col gap-[10px] border-0 p-0";
   const note = look === "buy" ? NOTE_BUY : NOTE;
   const legend = (
@@ -133,19 +157,39 @@ export function DeliveryDatePicker({
   // line under the row, one line per reason with the dates it closes ("Sun 18 Oct · We do not
   // deliver on Sundays in Poland."), so every chip is the same card. Each closed chip's radio is
   // named by its date and its line (spec 009 AC-7: visible words beside the date, in the name).
-  const reasons = new Map<string, { id: string; dates: string[] }>();
+  // A peak date past its own order-by names its own time, so lines group by reason and time.
+  // "Fully booked" stays inside its chip (spec 024 §5.3: visible text in the chip).
+  const reasons = new Map<
+    string,
+    { id: string; reasonKey: string; time: string; dates: string[] }
+  >();
+  const reasonOf = new Map<string, string>();
   if (buy) {
     for (const date of delivery.dates) {
       if (date.reasonKey === undefined) continue;
       if (sharesNotice(date.reasonKey, pickerState)) continue;
-      const line = reasons.get(date.reasonKey) ?? {
+      if (date.reasonKey === FULLY_BOOKED_REASON_KEY) continue;
+      const time = cutoffTimeOf(date, delivery.cutoffLocal);
+      const group = `${date.reasonKey}|${time}`;
+      const line = reasons.get(group) ?? {
         id: `${idPrefix}-why-${String(reasons.size + 1)}`,
+        reasonKey: date.reasonKey,
+        time,
         dates: [],
       };
       line.dates.push(date.date);
-      reasons.set(date.reasonKey, line);
+      reasons.set(group, line);
+      reasonOf.set(date.date, line.id);
     }
   }
+  // Spec 024 §5.3: each open peak date's order-by, one line under the row (`.k24-cap`).
+  const orderByLines = live
+    ? delivery.dates.flatMap((date) =>
+        date.selectable && date.orderBy !== undefined
+          ? [{ date: date.date, orderBy: date.orderBy }]
+          : [],
+      )
+    : [];
 
   return (
     <fieldset className={fieldset} data-fo-picker-state={delivery.state}>
@@ -156,7 +200,14 @@ export function DeliveryDatePicker({
         </p>
       )}
       {showCutoff ? (
-        <div className={`${NOTE} self-start`} data-fo-cutoff id={noticeId}>
+        <div
+          className={`${NOTE} self-start`}
+          data-fo-cutoff
+          {...(delivery.noticeKey === ALL_BOOKED_KEY
+            ? { "data-fo-all-booked": "" }
+            : {})}
+          id={noticeId}
+        >
           <p className="m-0 font-bold">{notice}</p>
         </div>
       ) : null}
@@ -185,10 +236,9 @@ export function DeliveryDatePicker({
                 pickerState={pickerState}
                 sharedReasonId={noticeId}
                 compact={buy}
-                {...(date.reasonKey === undefined ||
-                reasons.get(date.reasonKey) === undefined
+                {...(reasonOf.get(date.date) === undefined
                   ? {}
-                  : { reasonId: reasons.get(date.reasonKey)?.id ?? "" })}
+                  : { reasonId: reasonOf.get(date.date) ?? "" })}
                 {...(delivery.cutoffLocal === undefined
                   ? {}
                   : { cutoffLocal: delivery.cutoffLocal })}
@@ -202,8 +252,20 @@ export function DeliveryDatePicker({
           label={d("legend")}
         />
       </div>
-      {[...reasons.entries()].map(([reasonKey, line]) => (
-        <p className={NOTE_BUY} data-fo-date-why-line key={reasonKey}>
+      {orderByLines.map((line) => (
+        <p className={NOTE_BUY} data-fo-date-order-by-line key={line.date}>
+          {formatDate(
+            instantOf(line.date),
+            localeOf(locale),
+            "deliveryDate",
+            "UTC",
+          )}
+          {": "}
+          <bdi>{orderByText(t, line.orderBy, locale, delivery.timeZone)}</bdi>
+        </p>
+      ))}
+      {[...reasons.entries()].map(([group, line]) => (
+        <p className={NOTE_BUY} data-fo-date-why-line key={group}>
           {formatList(
             line.dates.map((day) =>
               formatDate(
@@ -217,9 +279,9 @@ export function DeliveryDatePicker({
           )}
           {" · "}
           <span data-fo-date-why id={line.id}>
-            {messageFor(t, reasonKey, {
+            {messageFor(t, line.reasonKey, {
               country,
-              time: delivery.cutoffLocal ?? "",
+              time: line.time,
               city,
             })}
           </span>

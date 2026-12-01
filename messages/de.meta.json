@@ -1307,6 +1307,14 @@
     "source": "machine",
     "sourceHash": "b08e064b2e425e18d29a06da71df77e7e0c60672ae495b517894a0a9d4bdc5c3"
   },
+  "checkout.coverage.nextDate": {
+    "source": "machine",
+    "sourceHash": "e86cfb3a69741a9a3224a814aa05aca2d0234344ed0c8dc06bf44c95d796858a"
+  },
+  "checkout.coverage.noCapacity": {
+    "source": "machine",
+    "sourceHash": "3d12bb190dbeb280b77fc78c724c654e4d6487ef72888d2f8482703a10f3cf74"
+  },
   "checkout.date.gone": {
     "source": "machine",
     "sourceHash": "9a1b2f67b9d48c5123ebf83ac710e1dff1b0cec3cca9ca512a4af888746e2360"
@@ -2271,6 +2279,14 @@
     "source": "machine",
     "sourceHash": "c2ff4508e13efc40d390e1d52f2efaec6f12dfb1ddefddb6f88bf7db15c58559"
   },
+  "delivery.peak.orderBy": {
+    "source": "machine",
+    "sourceHash": "cf672b81f4419d9e4923d0bea4a07b3772b780d9b50d9d7b0d71a4f1dc6b9643"
+  },
+  "delivery.picker.allBooked": {
+    "source": "machine",
+    "sourceHash": "ba78f4b4d81df89d6b713227b25a110f6e402869639e9422d977938416044547"
+  },
   "delivery.picker.live": {
     "source": "machine",
     "sourceHash": "e0cc4e98f3c62bb869d4120da4c3e537a699352cf07280f656dae576d4c0ebac"
@@ -2286,6 +2302,10 @@
   "delivery.reason.beforeEarliest": {
     "source": "machine",
     "sourceHash": "efed0dfec73b710b78d5cc1ee83451341d5a73bfbbe4352bdc00bfd989dd0894"
+  },
+  "delivery.reason.fullyBooked": {
+    "source": "machine",
+    "sourceHash": "4815c9fac7ac070b03328b39eca71c4e7f1e40576e66f2ce3f4e18ad2c84da9f"
   },
   "delivery.reason.notDeliveryDay": {
     "source": "machine",
