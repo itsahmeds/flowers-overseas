@@ -423,6 +423,11 @@ export const SYSTEM_ONLY_TABLES = [
   // spec 024 §5.2 (migration `0061_capacity_watch`, TASK-499): the capacity watch's record per
   // destination date (states and alerted thresholds), read and written only by the watch.
   "capacity_watch",
+  // spec 018 §14 S.7 (migration `0059_buyer_providers`, TASK-413): an unconfirmed provider
+  // sign-in's pending link and an added address's claim, each short-lived and personal; "RLS on
+  // both: `app.role = 'system'` only", so not even admin reads them (classified by TASK-526).
+  "auth_pending_link",
+  "buyer_email_claim",
 ] as const;
 
 /**
