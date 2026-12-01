@@ -28,7 +28,14 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-01 (implementer):** AC-6's JavaScript-on half (Copy writes exactly the link and says "Link copied" once; Share only where `navigator.share` exists) has no automated test: the unit project has no DOM environment. Owed as a Playwright case before the flag goes on.
+- **2026-12-01 (implementer):** AC-11's byte-identical HTML, note-after-LCP, zero requests and CLS, and AC-45's axe matrix at 390 and 1440 px are CI's (e2e, a11y, Lighthouse); no new e2e or a11y spec was added for the new states, and no `/ar-XB` visual baseline (AC-41). Owed before the flag goes on.
+- **2026-12-01 (implementer):** the share block renders on `live` paid orders only, as `confirmation-*` draws it (absent in `demo` and `test`), so staging in `test` mode never shows it.
+- **2026-12-01 (implementer):** the changed-total notice (AC-20) shows when the friend's offer or credit is in play and the total moved; when another tab took the offer or the credit first (`ReferralChangedError`, `CreditChangedError`, AC-21, AC-36), placement still returns to step 4 with the new total and no notice.
+- **2026-12-01 (implementer):** "Credit lasts 6 months" is Appendix A's literal, while `referral_programme.credit_valid_months` is admin data; TASK-487 should make the sentence follow the setting or lock the setting.
+- **2026-12-01 (implementer):** "Programme terms" links `/{locale}/legal/referral`, which TASK-487 publishes (AC-44); until then the link answers 404.
+- **2026-12-01 (implementer):** the two cookie purposes read "It stores only …" instead of Appendix A's "It holds only …": the copy check refuses "holds" (card-hold language).
+- **2026-12-01 (implementer):** reds already on `main`, untouched here: `deferred-set` "every other client module" (three client modules of other tasks), `basket-view` de/pl document titles, `i18n-review-scope` registry list (`planStatus`, `planCancel`, the email entry).
 
 ## Escalations
 
@@ -42,11 +49,12 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: invite route and cookies, robots line, path redaction, saved-offer note island (deferred after paint), ShareBlock with ShareActions, store credit page and account card, keys in four locales.
+- 2026-12-01: basket offer note with Remove offer, step 4 reduction lines, keep or use credit, the other-currency and first-order notes, the changed-total notice; B1 block for consenting buyers; unit tests; clean-env build and client JS budget in the slot.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #578. `GET /{locale}/invite/{code}` answers 302 home with `no-store, private`, `noindex, nofollow`, `no-referrer`, and `fo_ref` (HttpOnly) plus `fo_ref_n` only for an active code with the programme on; `robots.txt` disallows `/*/invite/` and Sentry paths read `/invite/[redacted]`. The saved-offer note is a deferred island (after the LCP paint, 0 requests, fixed); the ShareBlock renders on paid `live` confirmations (after spec 018's block, before the cancel line), on the account home, and in B1 for buyers with marketing consent; `/{locale}/account/credit` lists grants with use-by the UTC day before expiry; the basket shows the offer note with Remove offer; step 4 shows "Welcome offer from a friend" and "Store credit" lines, keep or use credit, the first-order, one-offer, add-more and other-currency notes, and the changed-total notice. `formatMoney` gained `wholeAmount: 'short'`. 47 keys in en, de, pl, `reviewed: false` (`.claude/state/record-approval-486.py --check` passes). Tests: unit `referral-surfaces` (25), `email-buyer` B1 block (2), updated `cookies-config`, `seo-robots`, `i18n-review-scope`, `deferred-set`, `payment-confirmation`, `basket-view`. Clean-env build exit 0; `budget:client-js` within budget on every measured URL.
