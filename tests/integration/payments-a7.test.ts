@@ -726,9 +726,11 @@ describe.skipIf(server.url === undefined)(
           out["stripe default status"] = stripe?.status;
           return out;
         });
+        // Spec 014's `0065` (TASK-501) renames 0017's check for Stripe and Airwallex alike.
         expect(result).toEqual({
-          "stripe without livemode": "webhook_inbox_stripe_fields_check",
-          "stripe without event_type": "webhook_inbox_stripe_fields_check",
+          "stripe without livemode": "webhook_inbox_card_provider_fields_check",
+          "stripe without event_type":
+            "webhook_inbox_card_provider_fields_check",
           "unknown status": "webhook_inbox_status_check",
           "mollie without both": "received",
           "stripe default status": "received",

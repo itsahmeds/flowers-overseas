@@ -723,7 +723,7 @@
     "payment payment_method_check": "CHECK ((method ~ '^[a-z][a-z0-9_]*$'::text))",
     "payment payment_method_required_check": "CHECK (((method IS NOT NULL) OR (status = ANY (ARRAY['pending'::text, 'failed'::text]))))",
     "payment payment_pkey": "PRIMARY KEY (id)",
-    "payment payment_provider_check": "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text])))",
+    "payment payment_provider_check": "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'airwallex'::text])))",
     "payment payment_provider_ref_key": "UNIQUE (provider_ref)",
     "payment payment_provider_ref_required_check": "CHECK (((provider_ref IS NOT NULL) OR (status = ANY (ARRAY['pending'::text, 'failed'::text]))))",
     "payment payment_purchase_fkey": "FOREIGN KEY (purchase_id, currency_code) REFERENCES purchase(id, buyer_currency_code) ON DELETE RESTRICT",
@@ -1150,12 +1150,12 @@
     "waitlist_signup waitlist_signup_notified_check": "CHECK (((notified_at IS NULL) OR (confirmed_at IS NOT NULL)))",
     "waitlist_signup waitlist_signup_pkey": "PRIMARY KEY (id)",
     "webhook_inbox webhook_inbox_attempts_check": "CHECK ((attempts >= 0))",
+    "webhook_inbox webhook_inbox_card_provider_fields_check": "CHECK (((provider <> ALL (ARRAY['stripe'::text, 'airwallex'::text])) OR ((livemode IS NOT NULL) AND (event_type IS NOT NULL))))",
     "webhook_inbox webhook_inbox_pkey": "PRIMARY KEY (id)",
     "webhook_inbox webhook_inbox_processed_check": "CHECK (((processed_at IS NULL) OR signature_verified))",
-    "webhook_inbox webhook_inbox_provider_check": "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'resend'::text])))",
+    "webhook_inbox webhook_inbox_provider_check": "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'airwallex'::text, 'resend'::text])))",
     "webhook_inbox webhook_inbox_provider_event_id_key": "UNIQUE (provider, event_id)",
-    "webhook_inbox webhook_inbox_status_check": "CHECK ((status = ANY (ARRAY['received'::text, 'processed'::text, 'ignored'::text, 'failed'::text, 'dead'::text])))",
-    "webhook_inbox webhook_inbox_stripe_fields_check": "CHECK (((provider <> 'stripe'::text) OR ((livemode IS NOT NULL) AND (event_type IS NOT NULL))))"
+    "webhook_inbox webhook_inbox_status_check": "CHECK ((status = ANY (ARRAY['received'::text, 'processed'::text, 'ignored'::text, 'failed'::text, 'dead'::text])))"
   },
   "indexes": {
     "accounts_pkey": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (provider, provider_account_id)",
@@ -1388,6 +1388,7 @@
     "payment_one_live_per_purchase_idx": "CREATE UNIQUE INDEX payment_one_live_per_purchase_idx ON public.payment USING btree (purchase_id) WHERE (status <> ALL (ARRAY['cancelled'::text, 'failed'::text]))",
     "payment_one_live_per_subscription_idx": "CREATE UNIQUE INDEX payment_one_live_per_subscription_idx ON public.payment USING btree (subscription_id) WHERE ((subscription_id IS NOT NULL) AND (status <> ALL (ARRAY['cancelled'::text, 'failed'::text])))",
     "payment_pkey": "CREATE UNIQUE INDEX payment_pkey ON public.payment USING btree (id)",
+    "payment_provider_created_at_idx": "CREATE INDEX payment_provider_created_at_idx ON public.payment USING btree (provider, created_at)",
     "payment_provider_ref_key": "CREATE UNIQUE INDEX payment_provider_ref_key ON public.payment USING btree (provider_ref)",
     "payment_purchase_id_idx": "CREATE INDEX payment_purchase_id_idx ON public.payment USING btree (purchase_id)",
     "payout_adjustment_assignment_id_key": "CREATE UNIQUE INDEX payout_adjustment_assignment_id_key ON public.payout_adjustment USING btree (assignment_id)",
