@@ -24,6 +24,8 @@ import {
   type RepositoryText,
   type RepositoryTextLookup,
 } from "../../src/modules/i18n/translation-queue.ts";
+import en from "../../messages/admin/en.json" with { type: "json" };
+import { adminT } from "../../src/modules/admin/messages.ts";
 import {
   reviewTranslation,
   translationQueue,
@@ -568,5 +570,33 @@ describe("pnpm i18n:requests (AC-33)", () => {
     );
     expect(open).toEqual([]);
     expect(applied).toBe(2);
+  });
+});
+
+describe("the queue's admin copy", () => {
+  it("every admin.translations key formats with its values", () => {
+    const keys: string[] = [];
+    const walk = (tree: Record<string, unknown>, prefix: string): void => {
+      for (const [key, value] of Object.entries(tree)) {
+        const path = `${prefix}.${key}`;
+        if (typeof value === "string") keys.push(path);
+        else walk(value as Record<string, unknown>, path);
+      }
+    };
+    walk(en.admin.translations, "admin.translations");
+    expect(keys.length).toBeGreaterThan(40);
+    const values = {
+      language: "Polish",
+      count: "3",
+      key: "nav.search",
+      path: "messages/pl.json",
+      note: "Too formal",
+      text: "Szukaj",
+      page: "1",
+      pages: "2",
+    };
+    for (const key of keys) {
+      expect(adminT(key as never, values as never), key).not.toBe(key);
+    }
   });
 });

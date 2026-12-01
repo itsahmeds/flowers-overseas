@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +42 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +44 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +152 |
@@ -21,7 +21,7 @@ task actually touches.
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +64 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +172 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +174 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +29 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
@@ -401,6 +401,8 @@ task actually touches.
 | `admin/(signed-in)/supply/loading.tsx` | The Supply page's loading state: a line, no… | 030 |
 | `admin/(signed-in)/supply/page.tsx` | GET /admin/supply: every bouquet size priced in… | 030 |
 | `admin/(signed-in)/supply/view.tsx` | The supply pieces the Supply matrix, the… | 030 |
+| `admin/(signed-in)/translations/actions.ts` | POST action of the translations queue: Approve… | 012 |
+| `admin/(signed-in)/translations/page.tsx` | GET /admin/translations: per locale and kind,… | 012 |
 | `admin/(signed-in)/users/actions.ts` | /admin/users actions, each guarded first (AC-3,… | 012 |
 | `admin/(signed-in)/users/page.tsx` | GET /admin/users: grant, revoke, deactivate | 012 |
 | `admin/api/auth/[...nextauth]/route.ts` | Every Auth.js endpoint answers 404 | 012 |
@@ -521,6 +523,7 @@ task actually touches.
 | `i18n-check.ts` | `i18n:check` | `pnpm i18n:check` (spec 003 §2 "Lint, checks,… |
 | `i18n-draft.ts` | `i18n:draft` | `pnpm i18n:draft --locale <code> [--dry-run]` |
 | `i18n-pseudo.ts` | `i18n:pseudo` | `pnpm i18n:pseudo [--check] [--messages-dir… |
+| `i18n-requests.ts` | `i18n:requests` | `pnpm i18n:requests`: every open change request… |
 | `imagery-prompts-remaining.ts` | — | Generate the prompt records for every product… |
 | `jobs-replay-webhooks.ts` | `jobs:replay-webhooks` | Replay missed Stripe webhooks through the inbox |
 | `lint-fixtures.ts` | `lint:fixtures` | `pnpm lint:fixtures` |
@@ -552,8 +555,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 600 |
-| `tests/integration/` | 148 |
+| `tests/unit/` | 601 |
+| `tests/integration/` | 149 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |

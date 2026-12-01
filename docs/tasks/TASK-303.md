@@ -26,12 +26,29 @@ One dated bullet per `/review`, newest last.
   `info_page_file` subjects, `getFileReviewIndex().state()` gives reviewed, stale, edited and
   imported-not-re-read per subject, and `attest()` needs a file-subject path that takes the hash the
   deployment serves (the database cannot hash repository text).
+- 2026-12-01 (implementer of PR #586, self-review): left for later tasks, none of them in AC-33's text:
+  (a) **glossary terms highlighted** (§2.9 prose): the glossaries are markdown under
+  `content/i18n/` with no machine-readable term list and are not in the bundle; needs a generated
+  term index first. (b) **database text editable in place** (§2.9 prose): the only database subjects
+  are product copy (edited and approved in the product editor, slice A) and category, add-on and
+  occasion copy, whose subjects arrive with AC-37's task; the queue lists repository subjects only.
+  (c) **T-33 is specified as e2e**; it is covered by unit (`tests/unit/translation-queue.test.ts`)
+  and integration (`tests/integration/translations-queue.test.ts`, real `withAdminContext` and
+  `attest()` on PG16). No admin e2e harness with a signed-in database session exists to run it in.
+  (d) Admin strings (`messages/admin/**`) are not listed: they sit outside every public share (spec
+  003 A17) and ship unreviewed by the founder's rule. (e) The founder holds `en` and `en-gb`; to
+  approve `de` and `pl` they need `pnpm admin:grant --email <address> --locale de` / `pl`.
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-01, recorded by the implementer, not blocking: the spec's `admin-translations` and
+  `admin-translation-review` artboards (§5.3) are **not drawn** in `docs/design/`, and CLAUDE.md
+  says no page is built from a description alone. Under the founder's blanket approval and the
+  dispatch ("work alone, never ask"), the page was built from the v2 admin system of
+  `admin-media-review` and `admin-reviews` (tabs, chips, cards, pager). `open`: the designer draws
+  the two artboards and the page is aligned to them in a follow-up row.
 
 ## Progress
 
@@ -40,10 +57,22 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-01: started on branch `task/TASK-302-cms-slice-b` (one feature PR for TASK-302 and TASK-303); TASK-302 first.
+- 2026-12-01: own branch `task/TASK-303-translations-queue`, PR #586. Queue (pure `src/modules/i18n/translation-queue.ts`, reads and command `src/modules/admin/translations.ts`), page and action under `src/app/admin/(signed-in)/translations/`, nav entry, admin copy, `attest()` repository path (`repositoryText` lookup), `pnpm i18n:requests`. **No migration** (0060 was offered after the renumbering; not needed).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #586. `/admin/translations` lists, per language (en, en-gb, de, pl) and kind (UI strings,
+corridor guides, info and legal pages), every subject that is unreviewed, stale (English changed),
+change-requested or imported-not-re-read, source beside draft, machine drafts marked, 25 per page,
+with Approve and Request change (note required, suggested text optional) for a reviewer holding the
+language. Decisions go through `attest()`, which now hashes a repository subject from the text the
+deployment serves (`fileTextHash`) and refuses a text changed since it was read (`stale_hash`) or
+no longer served (`unknown_subject`); the row is audited by `0044`'s trigger. An approval reaches
+pages at the next build (`review_file_heads()`, 0057), and the page says so. `pnpm i18n:requests`
+prints open requests (still on the requested text) and counts applied ones. Tests: unit
+`tests/unit/translation-queue.test.ts` (26, with the admin copy formatting), integration `tests/integration/translations-queue.test.ts`
+(6, PG16) plus `review-ledger` and `review-file-heads` re-run green; 8 mutations each turned a test
+red. The i18n barrel pins the seven new functions (`tests/unit/i18n-barrel.test.ts`). The clean-env build ran in the build slot. No migration, no new dependency. Carry-forwards above.

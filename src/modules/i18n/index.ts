@@ -242,13 +242,8 @@ export { attest, requestChange, reviewState } from "./review-ledger.ts";
 
 // The translations queue (spec 012b §2.9, AC-33; TASK-303): the deployed repository text per
 // locale and each subject's place in the queue. Pure; the admin module reads the ledger.
+export { type FileSubjectKind, fileTextHash } from "./attestation.ts";
 export {
-  FILE_SUBJECT_KINDS,
-  type FileSubjectKind,
-  fileTextHash,
-} from "./attestation.ts";
-export {
-  QUEUE_STATUSES,
   type QueueCounts,
   type QueueHead,
   type QueueItem,

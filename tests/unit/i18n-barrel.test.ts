@@ -155,6 +155,15 @@ const PINNED_EXPORTS = [
   "blogRevisionHash",
   "AttestInputSchema",
   "RequestChangeInputSchema",
+  // Added by TASK-303 (spec 012b §2.9, AC-33): the translations queue's pure half: the deployed
+  // repository text per locale, its hash, and each subject's place in the queue.
+  "fileTextHash",
+  "fileTexts",
+  "messageTexts",
+  "queueCounts",
+  "queueKey",
+  "queueOf",
+  "repositoryTextLookupOf",
 ].sort();
 
 /**

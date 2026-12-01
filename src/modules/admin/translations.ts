@@ -31,14 +31,12 @@ import {
   type AttestOutcome,
   type AttestRefusal,
   attest,
-  FILE_SUBJECT_KINDS,
   type FileSubjectKind,
   fileTexts,
   messageTexts,
   type QueueCounts,
   type QueueHead,
   type QueueItem,
-  QUEUE_STATUSES,
   type QueueStatus,
   queueCounts,
   queueKey,
@@ -53,6 +51,21 @@ import { type AdminRunner, adminRunner } from "./users";
 export const TRANSLATION_ACTIONS = Object.freeze({
   view: "translations.view",
 } as const);
+
+/** The repository subject kinds the queue lists, in tab order (`FILE_SUBJECT_KINDS`). */
+export const TRANSLATION_KINDS = [
+  "message",
+  "corridor_file",
+  "info_page_file",
+] as const satisfies readonly FileSubjectKind[];
+
+/** The queue statuses, in filter order (`QUEUE_STATUSES`). */
+export const TRANSLATION_STATUSES = [
+  "changes_requested",
+  "unreviewed",
+  "stale",
+  "imported",
+] as const satisfies readonly QueueStatus[];
 
 /** One page of the queue. */
 export const TRANSLATION_PAGE_SIZE = 25;
@@ -100,8 +113,8 @@ export function repositoryTexts(locale: string): readonly RepositoryText[] {
 export const TranslationQuerySchema = z
   .object({
     locale: z.enum(TRANSLATION_LOCALES).optional().catch(undefined),
-    kind: z.enum(FILE_SUBJECT_KINDS).optional().catch(undefined),
-    status: z.enum(QUEUE_STATUSES).optional().catch(undefined),
+    kind: z.enum(TRANSLATION_KINDS).optional().catch(undefined),
+    status: z.enum(TRANSLATION_STATUSES).optional().catch(undefined),
     page: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
   })
   .catch({ page: 1 });
@@ -148,7 +161,7 @@ function context(actor: TranslationActor, action: string) {
 }
 
 const HeadRowSchema = z.object({
-  subject_kind: z.enum(FILE_SUBJECT_KINDS),
+  subject_kind: z.enum(TRANSLATION_KINDS),
   subject_ref: z.string(),
   decision: z.enum(["approved", "changes_requested", "rejected"]),
   value_hash: z.string(),
@@ -207,8 +220,8 @@ export async function translationQueue(
   const counts = queueCounts(items);
   const kind =
     query.kind ??
-    FILE_SUBJECT_KINDS.find((candidate) =>
-      QUEUE_STATUSES.some((status) => counts[candidate][status] > 0),
+    TRANSLATION_KINDS.find((candidate) =>
+      TRANSLATION_STATUSES.some((status) => counts[candidate][status] > 0),
     ) ??
     "message";
   const matching = items.filter(
@@ -241,7 +254,7 @@ export async function translationQueue(
 
 export const TranslationDecisionSchema = z
   .object({
-    kind: z.enum(FILE_SUBJECT_KINDS),
+    kind: z.enum(TRANSLATION_KINDS),
     ref: z.string().trim().min(1).max(512),
     locale: z.enum(TRANSLATION_LOCALES),
     decision: z.enum(["approved", "changes_requested"]),

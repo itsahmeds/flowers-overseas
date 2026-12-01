@@ -17,7 +17,9 @@ import type { ReactElement } from "react";
 import { z } from "zod";
 
 import {
+  TRANSLATION_KINDS,
   TRANSLATION_LOCALES,
+  TRANSLATION_STATUSES,
   type TranslationQueueView,
   TranslationQuerySchema,
   adminRequestId,
@@ -26,9 +28,7 @@ import {
   translationQueue,
 } from "@/modules/admin";
 import {
-  FILE_SUBJECT_KINDS,
   type FileSubjectKind,
-  QUEUE_STATUSES,
   type QueueItem,
   type QueueStatus,
   formatNumber,
@@ -106,7 +106,7 @@ function languageOf(locale: string): string {
 }
 
 function kindTotal(view: TranslationQueueView, kind: FileSubjectKind): number {
-  return QUEUE_STATUSES.reduce(
+  return TRANSLATION_STATUSES.reduce(
     (sum, status) => sum + view.counts[kind][status],
     0,
   );
@@ -338,7 +338,7 @@ export default async function TranslationsPage({
   );
   const outcome = OutcomeSchema.parse(params);
   const language = languageOf(view.locale);
-  const waiting = FILE_SUBJECT_KINDS.reduce(
+  const waiting = TRANSLATION_KINDS.reduce(
     (sum, kind) => sum + kindTotal(view, kind),
     0,
   );
@@ -385,7 +385,7 @@ export default async function TranslationsPage({
           <>
             <AdminTabs
               label={adminT("admin.translations.kindsLabel")}
-              tabs={FILE_SUBJECT_KINDS.map((kind) => ({
+              tabs={TRANSLATION_KINDS.map((kind) => ({
                 key: kind,
                 label: adminT(`admin.translations.kind.${kind}`),
                 count: formatNumber(kindTotal(view, kind), "en"),
@@ -405,7 +405,7 @@ export default async function TranslationsPage({
                 label={adminT("admin.translations.statusLabel")}
                 anyLabel={adminT("admin.translations.statusAny")}
                 value={view.status}
-                options={QUEUE_STATUSES.map((status) => ({
+                options={TRANSLATION_STATUSES.map((status) => ({
                   value: status,
                   label: `${adminT(`admin.translations.status.${status}`)} (${formatNumber(view.counts[view.kind][status], "en")})`,
                 }))}

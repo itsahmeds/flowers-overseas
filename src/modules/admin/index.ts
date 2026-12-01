@@ -92,8 +92,10 @@ export {
 // Spec 012b §2.9 (TASK-303): the translations queue and its Approve and Request change.
 export {
   TRANSLATION_ACTIONS,
+  TRANSLATION_KINDS,
   TRANSLATION_LOCALES,
   TRANSLATION_PAGE_SIZE,
+  TRANSLATION_STATUSES,
   type TranslationDecision,
   TranslationDecisionSchema,
   type TranslationDeps,
