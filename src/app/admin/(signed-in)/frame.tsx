@@ -59,7 +59,10 @@ export async function AdminFrame({
   const navItems = adminNavFor(session.roles);
   const count = await newEnquiries(session, navItems);
   const navLabel = (item: AdminNavItem): string => {
-    const label = adminT(`admin.nav.${item.key}`);
+    const label =
+      item.key === "feeds"
+        ? adminT("admin.feeds.navLabel")
+        : adminT(`admin.nav.${item.key}`);
     return item.key === "businessEnquiries" && count > 0
       ? adminT("admin.navCount", { label, count })
       : label;

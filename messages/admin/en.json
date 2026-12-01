@@ -4136,6 +4136,144 @@
         "no_supplier_terms": "This needs the florist's signed terms first.",
         "note_required": "Write what needs to change."
       }
+    },
+    "feeds": {
+      "navLabel": "Google feeds",
+      "title": "Google feeds",
+      "sub": "Read only. Turn a country on or off in Flags with merchant.google_feed.",
+      "indexing": {
+        "open": "Search engines can see the site.",
+        "openBody": "Gate 1 of 3 is open for every feed; gates 2 and 3 are per country, in each row.",
+        "closed": "Search engines cannot see this site yet, so every feed serves 0 products.",
+        "closedBody": "Preview counts show what each feed would send once the site is open."
+      },
+      "caption": "One feed per live country and page language that shows the country's own currency. Preview counts ignore the three whole-feed gates and apply every product check.",
+      "column": {
+        "feed": "Feed",
+        "gates": "Gates",
+        "served": "Served now",
+        "preview": "Preview",
+        "excluded": "Excluded",
+        "lastCheck": "Last check",
+        "address": "Feed address for Merchant Center"
+      },
+      "feedName": "{country} · {language}",
+      "previewLabel": "Preview",
+      "gate": {
+        "flagOn": "Flag on",
+        "flagOff": "Flag off",
+        "checkoutReal": "Real checkout",
+        "checkoutNotReal": "Checkout not real"
+      },
+      "turnOn": "Turn on in Flags",
+      "check": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "error": "Error",
+        "running": "Running",
+        "notChecked": "Not checked: the check runs on feeds whose flag is on",
+        "notCheckedYet": "Not checked yet",
+        "mismatches": "{count, plural, one {# mismatch} other {# mismatches}}",
+        "errorBody": "The check could not finish"
+      },
+      "copy": "Copy",
+      "copyLabel": "Copy the {key} feed address",
+      "copied": "Feed address copied.",
+      "empty": {
+        "title": "No feed yet",
+        "body": "A feed exists for each live country whose page language shows the country's own currency. No country is live yet.",
+        "link": "Countries"
+      },
+      "reason": {
+        "flag_off": "The flag is off for this country.",
+        "not_indexing_environment": "Search engines cannot see the site yet.",
+        "checkout_not_real": "Real payments are not open in this country.",
+        "page_not_published": "The product page is not published.",
+        "not_indexable": "The page is not indexed in this language (copy not reviewed).",
+        "no_offer": "The page shows no price offer (no live date picker or no florist).",
+        "not_native_price": "The page shows a converted price, not the country's own currency.",
+        "availability_unsupported": "Availability cannot be sent to Google.",
+        "no_real_photo": "The main image is not a real photograph yet.",
+        "image_too_small": "The main photograph is under 800 px on one side.",
+        "copy_rejected": "The title or description failed the copy checks.",
+        "id_too_long": "The item id is longer than 50 characters."
+      },
+      "detail": {
+        "back": "Google feeds",
+        "previewBanner": "This page shows a preview: the products the feed would send if all three whole-feed gates were open. Served now is what Google receives today.",
+        "tiles": {
+          "label": "Feed counts",
+          "served": "Served now",
+          "preview": "Preview",
+          "excluded": "Excluded"
+        },
+        "address": {
+          "title": "Feed address",
+          "hint": "Paste it into Merchant Center once: country {country}, language {language}."
+        },
+        "gates": {
+          "title": "Whole-feed gates",
+          "indexing": "Search engines can see the site",
+          "flag": "Flag merchant.google_feed is on for {country}",
+          "checkout": "Checkout takes real payments in {country}",
+          "met": "Open",
+          "missing": "Closed",
+          "closedNote": "Google receives 0 products from this feed until every gate is open. The preview below is unaffected."
+        },
+        "items": {
+          "title": "Products in the feed",
+          "caption": "What this feed would send with the three whole-feed gates open: {count, plural, one {# product} other {# products}}, default size only.",
+          "column": {
+            "photo": "Photo",
+            "id": "Item id and SKU",
+            "title": "Title",
+            "price": "Price, and as sent",
+            "availability": "Availability",
+            "link": "Link"
+          },
+          "open": "Open the page",
+          "photoAlt": "Main photograph of {sku}",
+          "asSent": "As sent"
+        },
+        "zero": {
+          "title": "No product would be sent",
+          "body": "Every product priced in {country} fails a check. The reasons are listed under Left out."
+        },
+        "exclusions": {
+          "title": "Left out",
+          "caption": "Products priced in {country} that the feed leaves out, with the first check each one fails.",
+          "column": {
+            "sku": "SKU",
+            "reason": "Why it is left out",
+            "code": "Code"
+          },
+          "none": "No product is left out."
+        },
+        "runs": {
+          "title": "Daily checks",
+          "caption": "The last 14 daily checks: each opens every item's page and compares price, currency, availability, canonical, JSON-LD price and status.",
+          "column": {
+            "started": "Started",
+            "finished": "Finished",
+            "result": "Result",
+            "inFeed": "In feed",
+            "checked": "Checked",
+            "mismatches": "Mismatches"
+          },
+          "notFinished": "not finished",
+          "line": "In feed {inFeed} · checked {checked} · mismatches {mismatches}"
+        },
+        "mismatch": {
+          "field": "field",
+          "feed": "feed",
+          "page": "page",
+          "noValue": "none"
+        },
+        "noRuns": {
+          "title": "No check yet",
+          "body": "The check runs once a day, before Merchant Center's morning fetch, on feeds whose flag is on."
+        }
+      }
     }
   },
   "emails": {

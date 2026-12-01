@@ -18,6 +18,7 @@ import {
   type GoogleFeedOptions,
   buildGoogleFeed,
   eligibleFeedKeys,
+  previewGoogleFeed,
 } from "@/modules/catalog";
 import { currentCheckoutMode } from "@/modules/checkout";
 import { type DeploymentDescriptor, GoogleFeedKeySchema } from "@/modules/seo";
@@ -119,4 +120,32 @@ export async function servedGoogleFeed(
   const build = await buildGoogleFeed(feedKey, options);
   if (build !== undefined) logBuilt(build, startedAt);
   return build;
+}
+
+/** One feed as `/admin/feeds` shows it: what Google receives now, and the labelled preview. */
+export interface AdminGoogleFeed {
+  readonly served: GoogleFeedBuild;
+  readonly preview: GoogleFeedBuild;
+}
+
+/**
+ * The served feed and the preview of `feedKey` from one read of its options (spec 046 §5.3,
+ * TASK-455), or `undefined` for a malformed or ineligible key (the page's 404). The served build
+ * skips every product while a whole-feed gate is closed, so it costs a product loop only when the
+ * feed is really live.
+ */
+export async function adminGoogleFeed(
+  feedKey: string,
+  deployment: DeploymentDescriptor,
+): Promise<AdminGoogleFeed | undefined> {
+  const startedAt = Date.now();
+  const options = await googleFeedOptions(feedKey, deployment);
+  if (options === undefined) return undefined;
+  const [served, preview] = await Promise.all([
+    buildGoogleFeed(feedKey, options),
+    previewGoogleFeed(feedKey, options),
+  ]);
+  if (served === undefined || preview === undefined) return undefined;
+  logBuilt(preview, startedAt);
+  return { served, preview };
 }

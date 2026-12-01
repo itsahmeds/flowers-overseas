@@ -651,6 +651,28 @@ export function formatCurrencyName(
 }
 
 /**
+ * A language's name in the locale's language, through `Intl.DisplayNames` (spec 046 §5.3: the
+ * feeds pages name a feed "Poland · Polish"; TASK-455). `languageTag` is a BCP 47 tag; a region
+ * subtag is named in full ("English (United Kingdom)"). An unknown tag reads as itself.
+ */
+export function formatLanguageName(
+  languageTag: string,
+  locale: LocaleCode,
+): string {
+  const tag = z
+    .string()
+    .regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u)
+    .parse(languageTag);
+  return (
+    new Intl.DisplayNames([tagFor(locale)], {
+      type: "language",
+      languageDisplay: "standard",
+      fallback: "code",
+    }).of(tag) ?? tag
+  );
+}
+
+/**
  * The day, month, weekday and year of **one** `calendarDate` value, as `Intl` spells each part in
  * that value (spec 004 §14 A23 clause 5; TASK-187). The country occasion page's date card sets them
  * apart ("26" · "May" · "Wednesday" · "2027"); they come from `formatToParts` of the same
