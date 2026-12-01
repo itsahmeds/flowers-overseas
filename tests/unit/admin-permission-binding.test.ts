@@ -148,6 +148,9 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/applications/[id]/page.tsx":
         "application.manage",
       "src/app/admin/(signed-in)/applications/page.tsx": "application.manage",
+      // Spec 025 §5.3 (TASK-490): the alert log and one alert, admin and ops.
+      "src/app/admin/(signed-in)/alerts/[id]/page.tsx": "alerts.view",
+      "src/app/admin/(signed-in)/alerts/page.tsx": "alerts.view",
       "src/app/admin/(signed-in)/audit/page.tsx": "audit.read",
       // spec 012b §2.8 (TASK-300): any admin role reads both; the actions need `country.status`.
       "src/app/admin/(signed-in)/countries/[iso2]/page.tsx": null,
@@ -511,4 +514,69 @@ describe("spec 030b supply routes are bound to their permissions (AC-1, AC-36; T
       expect(await digestOf(() => setOriginAction(data)), role).toBe(FORBIDDEN);
     }
   });
+});
+
+describe("/admin/alerts, its detail and its actions are bound to alerts.* (spec 025 AC-29, AC-30; TASK-490)", () => {
+  const ALERT = "5c0f3a8e-2b1d-4e6f-9a7c-1d2e3f4a5b6c";
+  const alertActions = async () =>
+    import("../../src/app/admin/(signed-in)/alerts/actions.ts");
+
+  it.each(["finance", "content"] as const)(
+    "the list and the detail answer 403 to %s",
+    async (role) => {
+      session.current = as(role);
+      const list =
+        await import("../../src/app/admin/(signed-in)/alerts/page.tsx");
+      const detail =
+        await import("../../src/app/admin/(signed-in)/alerts/[id]/page.tsx");
+      expect(
+        await digestOf(() =>
+          list.default({ searchParams: Promise.resolve({}) }),
+        ),
+      ).toBe(FORBIDDEN);
+      expect(
+        await digestOf(() =>
+          detail.default({
+            params: Promise.resolve({ id: ALERT }),
+            searchParams: Promise.resolve({}),
+          }),
+        ),
+      ).toBe(FORBIDDEN);
+    },
+  );
+
+  it.each(["finance", "content"] as const)(
+    "acknowledge, resolve and the test alert answer 403 to %s before reading the form",
+    async (role) => {
+      session.current = as(role);
+      const actions = await alertActions();
+      const form = new FormData();
+      form.set("alertId", ALERT);
+      form.set("resolution", "fixed");
+      expect(await digestOf(() => actions.acknowledgeAlertAction(form))).toBe(
+        FORBIDDEN,
+      );
+      expect(await digestOf(() => actions.resolveAlertAction(form))).toBe(
+        FORBIDDEN,
+      );
+      expect(await digestOf(() => actions.sendTestAlertAction())).toBe(
+        FORBIDDEN,
+      );
+    },
+  );
+
+  it.each(["ops", "finance", "content"] as const)(
+    "the quiet-hours save answers 403 to %s",
+    async (role) => {
+      session.current = as(role);
+      const actions = await alertActions();
+      const form = new FormData();
+      form.set("quietStart", "22:00");
+      form.set("quietEnd", "06:00");
+      form.set("timeZone", "Europe/Warsaw");
+      expect(await digestOf(() => actions.saveAlertSettingsAction(form))).toBe(
+        FORBIDDEN,
+      );
+    },
+  );
 });

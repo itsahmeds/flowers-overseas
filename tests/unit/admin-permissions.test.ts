@@ -86,6 +86,10 @@ const MATRIX: Record<string, readonly string[]> = {
   "referrals.manage": ["admin"],
   // spec 049 §2 "Admin" (TASK-483): monthly-flowers plans, admin only.
   "subscriptions.manage": ["admin"],
+  // spec 025 §5.2 (TASK-490): the alert log and its actions admin and ops; quiet hours admin only.
+  "alerts.view": ["admin", "ops"],
+  "alerts.act": ["admin", "ops"],
+  "alerts.settings": ["admin"],
 };
 
 describe("T-05 — ADMIN_PERMISSIONS (spec 012 §5.2)", () => {
