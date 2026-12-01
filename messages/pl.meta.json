@@ -6499,5 +6499,13 @@
   "emails.plan.moved.holiday": {
     "source": "machine",
     "sourceHash": "a9317f2b95cb21264b868c1886eed71065d70b88478270a8d784cd79ec741cad"
+  },
+  "consent.cookies.providerSignIn.purpose": {
+    "source": "machine",
+    "sourceHash": "23df4f5fc1eb5982dad6bfb9fb3f47dc2483d92639a15917c91728625f713ea1"
+  },
+  "consent.cookies.pendingLink.purpose": {
+    "source": "machine",
+    "sourceHash": "b96db9d891544aa5ea50dd79fd96b2ff1c5ee0ecaf2839b8aff010356ef3a833"
   }
 }

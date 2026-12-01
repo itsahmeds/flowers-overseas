@@ -193,6 +193,57 @@ export function cookieNames(prefix: string): {
   };
 }
 
+/** How long Auth.js's OAuth transient cookies live: 15 minutes (spec 018 S.2). */
+export const OAUTH_TRANSIENT_MAX_AGE_SECONDS = 15 * 60;
+
+/** The three OAuth transient cookie names of a surface (spec 018 S.2). */
+export function oauthCookieNames(prefix: string): {
+  state: string;
+  pkceCodeVerifier: string;
+  nonce: string;
+} {
+  return {
+    state: `${prefix}.state`,
+    pkceCodeVerifier: `${prefix}.pkce.code_verifier`,
+    nonce: `${prefix}.nonce`,
+  };
+}
+
+/**
+ * Auth.js's `cookies` entries for the transient cookies: `Secure`, `HttpOnly`, `SameSite=None`,
+ * `Path={basePath}`, 15 minutes (S.2; `None` because Apple answers with a cross-site `POST`).
+ */
+export function oauthCookies(
+  prefix: string,
+  basePath: string,
+): Record<
+  "state" | "pkceCodeVerifier" | "nonce",
+  {
+    name: string;
+    options: {
+      httpOnly: true;
+      sameSite: "none";
+      path: string;
+      secure: true;
+      maxAge: number;
+    };
+  }
+> {
+  const names = oauthCookieNames(prefix);
+  const options = {
+    httpOnly: true,
+    sameSite: "none",
+    path: basePath,
+    secure: true,
+    maxAge: OAUTH_TRANSIENT_MAX_AGE_SECONDS,
+  } as const;
+  return {
+    state: { name: names.state, options },
+    pkceCodeVerifier: { name: names.pkceCodeVerifier, options },
+    nonce: { name: names.nonce, options },
+  };
+}
+
 /** The cookie options every cookie of a surface carries. */
 export function cookieOptions(cookiePath: string): {
   httpOnly: true;
@@ -251,6 +302,16 @@ export interface AuthSurface {
   readonly cookies: ReturnType<typeof cookieNames>;
   /** The Auth.js configuration (for the contract test and the route). */
   authConfig(): NextAuthConfig;
+  /**
+   * Sends the surface's link to `email` after the response, exactly as `requestSignIn` would
+   * (the predicate, the send limit, the mail); the caller's answer does not depend on it. Used by
+   * the buyer's pending provider link (spec 018 S.3 item 4: T14 through the core).
+   */
+  queueSignInLink(email: string, locale?: string): void;
+  /** The `Set-Cookie` storing an admitted return path, or clearing the cookie. */
+  returnPathCookie(path: string | undefined): string;
+  /** The admitted return path stored in the request's `callback-url` cookie, or null. */
+  readReturnPath(cookieHeader: string | null): string | null;
   /** `POST` of the email form. */
   requestSignIn(request: Request, options?: SignInOptions): Promise<Response>;
   /** `POST` of the confirm page's "Continue". */
@@ -368,11 +429,16 @@ export function createAuthSurface(
     isSafeReturnPath(path) &&
     config.returnTo(path) === true;
 
-  /** The `callback-url` cookie storing `path`, or clearing it. Admitted paths need no escaping. */
+  /**
+   * The `callback-url` cookie storing `path`, or clearing it. Admitted paths need no escaping. On
+   * a surface with OAuth providers it is `SameSite=None` (S.2: Apple's callback is a cross-site
+   * `POST`); it holds a same-origin path that is checked again at use.
+   */
+  const callbackSameSite = config.oauthProviders === undefined ? "Lax" : "None";
   const returnPathCookie = (path: string | undefined): string =>
     path === undefined
-      ? `${names.callbackUrl}=; Path=${config.cookiePath}; Max-Age=0; Secure; HttpOnly; SameSite=Lax`
-      : `${names.callbackUrl}=${path}; Path=${config.cookiePath}; Max-Age=${String(RETURN_PATH_MAX_AGE_SECONDS)}; Secure; HttpOnly; SameSite=Lax`;
+      ? `${names.callbackUrl}=; Path=${config.cookiePath}; Max-Age=0; Secure; HttpOnly; SameSite=${callbackSameSite}`
+      : `${names.callbackUrl}=${path}; Path=${config.cookiePath}; Max-Age=${String(RETURN_PATH_MAX_AGE_SECONDS)}; Secure; HttpOnly; SameSite=${callbackSameSite}`;
 
   const emailProvider: EmailConfig = {
     id: EMAIL_PROVIDER_ID,
@@ -407,7 +473,16 @@ export function createAuthSurface(
       cookies: {
         sessionToken: { name: names.sessionToken, options },
         csrfToken: { name: names.csrfToken, options },
-        callbackUrl: { name: names.callbackUrl, options },
+        callbackUrl: {
+          name: names.callbackUrl,
+          options:
+            config.oauthProviders === undefined
+              ? options
+              : { ...options, sameSite: "none" },
+        },
+        ...(config.oauthProviders === undefined
+          ? {}
+          : oauthCookies(config.cookiePrefix, config.basePath)),
       },
       pages: {
         signIn: config.pages.signIn,
@@ -627,6 +702,7 @@ export function createAuthSurface(
     response: Response,
     token: string,
     row: { identifier: string; expires: Date; callbackPath: string | null },
+    cookieHeader: string | null,
   ): Promise<boolean> {
     const hook = config.afterSignIn;
     if (hook === undefined) return true;
@@ -651,7 +727,9 @@ export function createAuthSurface(
               return found;
             });
       if (owner === undefined) throw new Error("no session after confirm");
-      await hook(owner.userId, normaliseEmail(owner.email));
+      await hook(owner.userId, normaliseEmail(owner.email), {
+        cookieHeader,
+      });
       return true;
     } catch (error) {
       log.error(
@@ -760,7 +838,12 @@ export function createAuthSurface(
     if (!signedIn) return expired;
     if (
       spent !== null &&
-      !(await runAfterSignIn(response, parsed.data.t, spent))
+      !(await runAfterSignIn(
+        response,
+        parsed.data.t,
+        spent,
+        request.headers.get("cookie"),
+      ))
     ) {
       return expired;
     }
@@ -854,10 +937,22 @@ export function createAuthSurface(
     });
   }
 
+  /** Queues the surface's link to `email` after the response (`requestSignIn`'s rules). */
+  function queueSignInLink(email: string, locale?: string): void {
+    (deps.defer ?? deferAfterResponse)(() => sendLink(email, localeOf(locale)));
+  }
+
   return {
     config,
     cookies: names,
     authConfig,
+    queueSignInLink,
+    returnPathCookie: (path) =>
+      returnPathCookie(returnPathAdmitted(path) ? path : undefined),
+    readReturnPath: (cookieHeader) => {
+      const stored = readCookie(cookieHeader, names.callbackUrl);
+      return returnPathAdmitted(stored) ? stored : null;
+    },
     requestSignIn,
     confirm,
     signOut,

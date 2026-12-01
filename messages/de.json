@@ -741,6 +741,12 @@
       },
       "referralNote": {
         "purpose": "Zeigt einen kurzen Hinweis, dass das Angebot Ihres Freundes gespeichert ist. Es enthält nur die Zahl 1."
+      },
+      "providerSignIn": {
+        "purpose": "Schützt eine Anmeldung mit Google oder Apple, die Sie begonnen haben. Wird erst gesetzt, wenn Sie auf diese Schaltfläche drücken, für 15 Minuten."
+      },
+      "pendingLink": {
+        "purpose": "Merkt sich eine Stunde lang die Anmeldung mit Google oder Apple, die auf den Link aus unserer E-Mail wartet, damit sie in diesem Browser abgeschlossen wird."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",

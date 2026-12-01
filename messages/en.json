@@ -118,6 +118,12 @@
       },
       "referralNote": {
         "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
+      },
+      "providerSignIn": {
+        "purpose": "Protects a sign-in with Google or Apple you started. Set only after you press that button, for 15 minutes."
+      },
+      "pendingLink": {
+        "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
       }
     },
     "privacyLink": "How we use your personal data"

@@ -91,6 +91,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@auth/core": "0.41.3",
     "@cantoo/pdf-lib": "2.11.1",
     "@next/env": "16.4.2",
     "@sentry/nextjs": "^10.75.3",

@@ -741,6 +741,12 @@
       },
       "referralNote": {
         "purpose": "Wyświetla krótką informację, że oferta znajomego jest zapisana. Zawiera tylko cyfrę 1."
+      },
+      "providerSignIn": {
+        "purpose": "Chroni rozpoczęte logowanie przez Google lub Apple. Zapisywany dopiero po naciśnięciu tego przycisku, na 15 minut."
+      },
+      "pendingLink": {
+        "purpose": "Przez godzinę pamięta logowanie przez Google lub Apple, które czeka na link z naszego e-maila, aby zakończyło się w tej przeglądarce."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",
