@@ -569,7 +569,7 @@ export const capacityWatchStates = ["open", "full", "noFlorists"] as const;
 export const capacityWatchModes = ["live", "test"] as const;
 
 /**
- * What `capacity.watch` last recorded for one destination date (spec 024 §5.2, `0062`; TASK-499):
+ * What `capacity.watch` last recorded for one destination date (spec 024 §5.2, `0061`; TASK-499):
  * its capacity state (a change purges `delivery:{iso2}`) and the thresholds already alerted (each
  * once). Counts and states only. Written by the watch's system transactions alone.
  */

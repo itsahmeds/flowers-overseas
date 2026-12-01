@@ -1,11 +1,10 @@
--- 0062_capacity_watch: what `capacity.watch` last recorded for each destination date
+-- 0061_capacity_watch: what `capacity.watch` last recorded for each destination date
 -- (spec 024 §5.2 "Jobs", AC-21, AC-25; TASK-499).
 --
--- Numbered 0062 by the orchestrator (work order of 2026-12-01: 0059 TASK-413, 0060 reserved,
--- 0061 TASK-490). Spec 024 §5.1's one migration (`0053_calendar_capacity`) had no place for the
--- watch's memory, and the 80 % and 100 % alerts now go through spec 025's `raiseAlert` (TASK-488),
--- whose open-row deduplication forgets a threshold once the founder resolves its alert; so the
--- watch keeps its own record.
+-- Numbered 0061, the next free number after main's 0060 (orchestrator, 2026-12-01). Spec 024
+-- §5.1's one migration (`0053_calendar_capacity`) had no place for the watch's memory: a purge is
+-- due only when a date's state changes, and each 80 % and 100 % alert only once, so the watch
+-- records what it last saw.
 --
 --   A. `capacity_watch`: per (destination, date, mode), the capacity state the watch last saw
 --      (`open`, `full`, `noFlorists`: a change purges `delivery:{iso2}` once) and the thresholds it
@@ -14,7 +13,7 @@
 --      destination's rows a week after their date.
 --   B. RLS: read and written only by the watch's system transactions.
 --
--- Rollback: `0062_capacity_watch.down.sql`.
+-- Rollback: `0061_capacity_watch.down.sql`.
 
 SET LOCAL ROLE app_owner;
 

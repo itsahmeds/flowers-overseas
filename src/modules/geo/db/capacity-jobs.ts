@@ -4,7 +4,7 @@
  *
  *  - `runCapacityWatch`: once a minute, for each destination with florists and capacity modelled,
  *    the next `CAPACITY_WATCH_DAYS` destination days in each mode against what the watch last
- *    recorded (`capacity_watch`, `0062`). A date whose state changed (a release that reopens a full
+ *    recorded (`capacity_watch`, `0061`). A date whose state changed (a release that reopens a full
  *    date: spec 013's sweep to `abandoned`, a cancellation with its full refund) purges
  *    `delivery:{iso2}` once, for a `live` destination's `live` dates (the tag is nothing
  *    elsewhere); held first reaching 80 % or 100 % of effective capacity is handed to `alert` once
