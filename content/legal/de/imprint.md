@@ -27,7 +27,6 @@ labels:
     email: "E-Mail"
     phone: "Telefon"
 source: machine
-reviewed: false
 updatedAt: "2026-10-25"
 ---
 

@@ -37,6 +37,5 @@ links:
     label: "Für Floristen"
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-23"
 ---

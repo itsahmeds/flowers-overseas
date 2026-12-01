@@ -56,6 +56,7 @@ import {
 } from "../../src/modules/seo/indexability.ts";
 import { footerView } from "../../src/modules/ui/layout/footerView.ts";
 import { pagesIndexSource } from "../../scripts/pages-index.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const FILES = staticInfoContentProvider.files();
@@ -149,7 +150,6 @@ changeLog:
     date: "2026-11-01"
     summary: "First version."
 source: human
-reviewed: false
 updatedAt: "2026-11-01"
 ---
 `,
@@ -388,9 +388,10 @@ describe("T-07 / AC-7: the copy share and the 400-character cap", () => {
   ) as {
     infoPages: Record<string, unknown>;
   };
-  const meta = JSON.parse(
-    readFileSync(resolve(ROOT, "messages/en.meta.json"), "utf8"),
-  ) as Record<string, { reviewed: boolean; reviewedBy?: string }>;
+  const meta = ledgerMeta("en") as Record<
+    string,
+    { reviewed: boolean; reviewedBy?: string }
+  >;
 
   it("keeps en and en-gb indexable (under spec 003's 5 %)", () => {
     expect(isLocaleIndexable("en")).toBe(true);

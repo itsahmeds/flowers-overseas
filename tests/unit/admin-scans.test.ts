@@ -24,6 +24,7 @@ import { adminHeaderRules } from "../../src/lib/admin-headers.ts";
 import { AUTH_RESPONSE_HEADERS } from "../../src/lib/auth/surface.ts";
 import { adminMessages, adminT } from "../../src/modules/admin/messages.ts";
 import { DISALLOWED_PATHS } from "../../src/modules/seo/robots.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 
@@ -418,7 +419,7 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
 
   it("formats every key and ships every key unreviewed", () => {
     const keys = keysOf(adminMessages);
-    const meta = JSON.parse(read("messages/admin/en.meta.json")) as Record<
+    const meta = ledgerMeta("en", { admin: true }) as Record<
       string,
       { reviewed: boolean }
     >;

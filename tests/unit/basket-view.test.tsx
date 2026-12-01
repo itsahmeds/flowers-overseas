@@ -26,7 +26,7 @@ import {
 import type { BasketPage, BasketPageLine } from "../../src/modules/checkout";
 import { formatDate, formatMoney, loadMessages } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
-import { unreviewedOrDelegated } from "./support/approval.ts";
+import { unreviewedOrDelegated, ledgerMeta } from "./support/approval.ts";
 
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
@@ -477,10 +477,8 @@ function loadMeta(): Record<
   string,
   { reviewed: boolean; reviewedBy?: string }
 > {
-  return JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, "../../messages/en.meta.json"),
-      "utf8",
-    ),
-  ) as Record<string, { reviewed: boolean; reviewedBy?: string }>;
+  return ledgerMeta("en") as Record<
+    string,
+    { reviewed: boolean; reviewedBy?: string }
+  >;
 }

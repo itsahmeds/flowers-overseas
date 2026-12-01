@@ -33,6 +33,7 @@ import {
   type ShareOffer,
 } from "../../src/modules/referrals/index.ts";
 import { DISALLOWED_PATHS } from "../../src/modules/seo/robots.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
@@ -537,12 +538,7 @@ describe("the basket note (AC-14, AC-17)", () => {
 describe("keys (AC-41)", () => {
   it("every new buyer key exists in en, de and pl, unreviewed, with no em or en dash", () => {
     const keys = Object.entries(
-      JSON.parse(
-        readFileSync(
-          resolve(import.meta.dirname, "../../messages/en.meta.json"),
-          "utf8",
-        ),
-      ) as Record<string, { reviewed: boolean }>,
+      ledgerMeta("en") as Record<string, { reviewed: boolean }>,
     )
       .map(([key]) => key)
       .filter((key) =>
@@ -552,12 +548,7 @@ describe("keys (AC-41)", () => {
       );
     expect(keys.length).toBe(44);
     for (const locale of ["en", "de", "pl"]) {
-      const meta = JSON.parse(
-        readFileSync(
-          resolve(import.meta.dirname, `../../messages/${locale}.meta.json`),
-          "utf8",
-        ),
-      ) as Record<string, { reviewed: boolean }>;
+      const meta = ledgerMeta(locale) as Record<string, { reviewed: boolean }>;
       const messages = loadMessages(locale as LocaleCode, MESSAGE_NAMESPACES);
       for (const key of keys) {
         expect(meta[key]?.reviewed, `${locale} ${key}`).toBe(false);

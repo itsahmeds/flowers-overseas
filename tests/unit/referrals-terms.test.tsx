@@ -25,6 +25,7 @@ import {
   infoPageMetadata,
   pageIndexability,
 } from "@/modules/seo";
+import { getFileReviewIndex } from "../../src/modules/i18n/file-review.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
@@ -69,7 +70,16 @@ describe("spec 050 programme terms", () => {
       const [, front = ""] = file.split("---\n");
       expect(front).toMatch(/^lawyerReviewed: false$/mu);
       expect(front).toMatch(/^inForce: false$/mu);
-      expect(front).toMatch(/^reviewed: false$/mu);
+      // Review is the ledger's (spec 012b §2.9): the file claims none, and nobody approved it.
+      expect(front).not.toMatch(/^reviewed/mu);
+      expect(
+        getFileReviewIndex().reviewed(
+          "info_page_file",
+          `content/legal/${locale}/referral.md`,
+          locale,
+          file,
+        ),
+      ).toBe(false);
       expect(file).not.toMatch(/[–—]/u);
       expect([...file.matchAll(/\{#([a-z-]+)\}/gu)].map((m) => m[1])).toEqual([
         "who-can-take-part",

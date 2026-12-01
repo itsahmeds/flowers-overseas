@@ -64,6 +64,7 @@
     "catalogue:parity": "node scripts/catalogue-parity.ts",
     "cache:warm": "node scripts/cache-warm.ts",
     "attestations:import": "node scripts/attestations-import.ts",
+    "review:index": "node scripts/review-index.ts",
     "corridor:check": "node scripts/corridor-check.ts",
     "corridor:index": "node scripts/corridor-index.ts",
     "pages:check": "node scripts/pages-check.ts",

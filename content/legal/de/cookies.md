@@ -42,7 +42,6 @@ interim:
     - what-else-this-website-records
   heading: "Ihre personenbezogenen Daten"
 source: machine
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 

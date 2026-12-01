@@ -37,6 +37,11 @@ import {
   sourceHash,
   unflattenMessages,
 } from "../../scripts/i18n-draft.ts";
+import {
+  fileReviewIndexOf,
+  fileTextHash,
+  withFileReviewIndex,
+} from "../../src/modules/i18n/file-review.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 
@@ -129,7 +134,6 @@ describe("what a written key carries (AC-23)", () => {
     for (const [key, record] of Object.entries(meta)) {
       expect(record, key).toEqual({
         source: "machine",
-        reviewed: false,
         sourceHash: sourceHash(en[key] ?? ""),
       });
     }
@@ -184,10 +188,7 @@ describe("what the script may never touch (AC-23)", () => {
       unknown
     >;
     meta[reviewKey] = {
-      source: "human",
-      reviewed: true,
-      reviewedBy: "reviewer",
-      reviewedAt: "2026-09-08T00:00:00Z",
+      source: "machine",
       // Deliberately stale: the English string moved after the review.
       sourceHash: sourceHash("an older English value"),
     };
@@ -199,10 +200,25 @@ describe("what the script may never touch (AC-23)", () => {
     writeMessages("pl.json", catalogue);
   };
 
-  it("keeps a `reviewed: true` value and its record, and reports it stale", () => {
+  it("keeps a value the ledger approved and its record, and reports it stale", async () => {
     markReviewed();
+    // A native reviewer approved "Języki" in the review ledger (spec 012b §2.9).
+    const approved = fileReviewIndexOf([
+      [
+        "message",
+        reviewKey,
+        "pl",
+        fileTextHash("message", "Języki"),
+        null,
+        "approved",
+        "admin",
+        "2026-09-08",
+      ],
+    ]);
 
-    const report = draftLocale({ root, locale: "pl" });
+    const report = await withFileReviewIndex(approved, () =>
+      draftLocale({ root, locale: "pl" }),
+    );
     const catalogue = JSON.parse(report.catalogue) as {
       a11y: Record<string, string>;
     };
@@ -212,8 +228,10 @@ describe("what the script may never touch (AC-23)", () => {
     >;
 
     expect(catalogue.a11y["localeChooser"]).toBe("Języki");
-    expect(meta[reviewKey]?.reviewed).toBe(true);
-    expect(meta[reviewKey]?.reviewedBy).toBe("reviewer");
+    expect(meta[reviewKey]).toEqual({
+      source: "machine",
+      sourceHash: sourceHash("an older English value"),
+    });
     expect(
       report.outcomes.find((outcome) => outcome.key === reviewKey)?.action,
     ).toBe("stale");
@@ -229,7 +247,7 @@ describe("what the script may never touch (AC-23)", () => {
     expect(catalogue.common["floristCount"]).toContain("kwiaciarnie");
     expect(
       JSON.parse(report.meta)["common.floristCount"] as Record<string, unknown>,
-    ).toMatchObject({ source: "human", reviewed: false });
+    ).toMatchObject({ source: "human" });
   });
 
   it("refuses the source locale and a code that is not a locale code", () => {
@@ -267,12 +285,10 @@ describe("unused keys", () => {
     >;
     meta["legacy.gone"] = {
       source: "machine",
-      reviewed: false,
       sourceHash: sourceHash("gone"),
     };
     meta["legacy.kept"] = {
       source: "machine",
-      reviewed: false,
       sourceHash: sourceHash("kept"),
       retained: true,
     };

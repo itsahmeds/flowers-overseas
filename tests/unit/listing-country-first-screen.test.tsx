@@ -31,6 +31,7 @@ import { CountryOccasionPage } from "../../src/modules/catalog/ui/CountryOccasio
 import { CountryShopRootPage } from "../../src/modules/catalog/ui/CountryShopRootPage.tsx";
 import { formatMoney, loadMessages } from "../../src/modules/i18n";
 import { textOf } from "../support/listing-honesty";
+import { ledgerMeta } from "./support/approval.ts";
 
 const FROM = "2026-10-14";
 
@@ -493,12 +494,7 @@ describe("spec 004 T-40: A9 and A10 byte for byte, unreviewed (AC-38)", () => {
   ) as {
     shop: { toolbar: Record<string, string>; root: Record<string, string> };
   };
-  const meta = JSON.parse(
-    readFileSync(
-      resolve(import.meta.dirname, "../../messages/en.meta.json"),
-      "utf8",
-    ),
-  ) as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed: boolean; reviewedBy?: string; sourceHash: string }
   >;

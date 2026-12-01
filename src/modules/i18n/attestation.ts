@@ -29,13 +29,30 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-/** The subject kinds slice A reviews (the ledger's CHECK admits slice B's six as well). */
+/** The subject kinds slice A reviews: rows in the database, hashed by the database too. */
 export const SLICE_A_SUBJECT_KINDS = [
   "product_translation",
   "media_asset",
   "blog_post_revision",
 ] as const;
-export type SubjectKind = (typeof SLICE_A_SUBJECT_KINDS)[number];
+
+/**
+ * Slice B's repository subjects (spec 012b §2.9; TASK-302): one UI string per (key, locale), one
+ * corridor guide file, one info or legal page file, each referenced by its key or its repo-relative
+ * path and hashed from the text the deployment serves (`./file-review.ts`).
+ */
+export const FILE_SUBJECT_KINDS = [
+  "message",
+  "corridor_file",
+  "info_page_file",
+] as const;
+export type FileSubjectKind = (typeof FILE_SUBJECT_KINDS)[number];
+
+export const SUBJECT_KINDS = [
+  ...SLICE_A_SUBJECT_KINDS,
+  ...FILE_SUBJECT_KINDS,
+] as const;
+export type SubjectKind = (typeof SUBJECT_KINDS)[number];
 
 export const REVIEW_DECISIONS = [
   "approved",
@@ -71,6 +88,13 @@ export const SubjectSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("blog_post_revision"),
       ref: z.uuid(),
+      locale: LocaleSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.enum(FILE_SUBJECT_KINDS),
+      ref: z.string().trim().min(1).max(512),
       locale: LocaleSchema,
     })
     .strict(),
@@ -124,7 +148,7 @@ export type RequestChangeInput = z.input<typeof RequestChangeInputSchema>;
  */
 export const LedgerEntrySchema = z
   .object({
-    subjectKind: z.enum(SLICE_A_SUBJECT_KINDS),
+    subjectKind: z.enum(SUBJECT_KINDS),
     subjectRef: z.string().trim().min(1),
     localeCode: LocaleSchema.nullable(),
     valueHash: HashSchema,
@@ -139,8 +163,7 @@ export const LedgerEntrySchema = z
     (entry) =>
       (entry.subjectKind === "media_asset") === (entry.localeCode === null),
     {
-      message:
-        "a photo has no locale; product copy and a blog revision have one",
+      message: "a photo has no locale; every other subject has one",
       path: ["localeCode"],
     },
   );
@@ -281,6 +304,18 @@ export function blogRevisionHash(content: BlogRevisionContent): string {
     "|author" +
     part(content.authorId.toLowerCase());
   return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/**
+ * The hash of one repository text (spec 012b §2.9; TASK-302): SHA-256 over a version tag naming
+ * the kind and the text's UTF-8 byte length and bytes, so a message and a file with the same text
+ * never share a hash. A UI string is hashed as its ICU value; a file as every byte of it,
+ * frontmatter included.
+ */
+export function fileTextHash(kind: FileSubjectKind, text: string): string {
+  return createHash("sha256")
+    .update(`fo.review.${kind}.v1${part(text)}`, "utf8")
+    .digest("hex");
 }
 
 /** The hash of what a subject serves now (§5.2 `subjectHash`). */

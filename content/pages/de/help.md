@@ -39,6 +39,5 @@ links:
     label: "Über uns"
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-25"
 ---

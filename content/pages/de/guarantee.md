@@ -41,6 +41,5 @@ links:
     label: "Hilfe und Kontakt"
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-25"
 ---
