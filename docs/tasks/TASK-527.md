@@ -21,7 +21,7 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-_None._
+- **From self-review (2026-12-02):** red on main and not in this task's scope: `tests/unit/ops-registry.test.ts` "finds no raised name outside the registry and no captureAlert call outside src/modules/ops" lists 27 unregistered names or stray `captureAlert` calls (`risk.*`, `payments.balance_*`, `payment.unmatched_plan`, `subscription.*`, `partners.contract_*`, `reminders.daily_failed`, `basket_reminders.send_failed`, `auth.buyer.provider_errors`). Each needs the same treatment as this task (registry entry, runbook, `raiseAlert`); a new row.
 
 ## Escalations
 
@@ -35,11 +35,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: names registered (P3, peak-day anchors), `capacityAlerter` raises after each A2 sent; unit and T-25 integration green on scratch PG16; PR 608.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#608](https://github.com/itsahmeds/flowers-overseas/pull/608). `capacity.threshold_80` and `capacity.threshold_100` (P3, `site`, manual, `docs/runbooks/peak-day.md#capacity-threshold-80`/`-100`) are in `ALERT_REGISTRY`; `src/jobs/capacity.ts` `capacityAlerter` sends A2 once per key and only then calls `raiseAlert` (sub-key `{iso2}:{date}`, context counts only), replacing the bare Sentry warning. P3 because A2 is the one ops email AC-25 allows. Unit: `capacity-alert-sentry` 6. Integration: `capacity-jobs` T-25 asserts one `ops_alert` row per threshold with `occurrences: 1` and the Sentry names; T-33 scans the Sentry calls too. No build (no client change).
