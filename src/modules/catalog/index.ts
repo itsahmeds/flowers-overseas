@@ -596,6 +596,7 @@ export { planAlternatePaths, planPageExists, planPagePath } from "./plan-page";
 export { standardDateSources } from "./plan-dates";
 export {
   PLAN_FIRST_DATE_REASONS,
+  planFirstDate,
   planPageModel,
   planPageView,
   priceCell,

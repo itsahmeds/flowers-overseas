@@ -43,7 +43,8 @@
 import { z } from "zod";
 
 import { BASKET_MAX_LINES } from "@/config/checkout";
-import { isCountryIso2 } from "@/config/countries";
+import { PLAN_PRODUCT_SKU } from "@/config/plans";
+import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import type { CurrencyCode } from "@/config/currencies";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { EnvValidationError } from "@/lib/env.schema";
@@ -72,12 +73,14 @@ import {
 } from "./draft";
 import { dateRefusalReason } from "./dates";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
+import { planFirstDateStatus, planPriceFor } from "./plan";
+import { currentPlanCheckoutMode } from "./plan-mode";
 import {
   BasketCurrencyUnavailable,
   deriveLineQuote,
   deriveQuote,
 } from "./pricing";
-import { CheckoutStartSchema } from "./schemas";
+import { CheckoutStartSchema, PlanStartSchema } from "./schemas";
 
 /** What a test injects; production passes nothing. */
 export interface StartDependencies {
@@ -286,14 +289,9 @@ export async function startCheckout(
   }
 }
 
-/**
- * A plan page's Continue (spec 049 §2 "Buying a plan"; TASK-482). The subscription draft on the
- * four-step checkout is not built yet (TASK-482's carry-forward), so a plan is `closed` at the
- * start route: nothing is written and the buyer goes back to the plan page, never to a product
- * page.
- */
-function planStartClosed(fields: Record<string, string>): Response {
-  refused("plan_checkout_closed");
+/** A refused plan start: nothing is written and the buyer goes back to the plan page. */
+function planRefused(code: string, fields: Record<string, string>): Response {
+  refused(code);
   const locale = fields["locale"];
   const countryIso = fields["countryIso"];
   return seeOther(
@@ -306,12 +304,122 @@ function planStartClosed(fields: Record<string, string>): Response {
   );
 }
 
+/**
+ * A plan page's Continue (spec 049 §2 "Buying a plan", §15 A-orchestrator-2026-10-25; AC-6;
+ * TASK-482): always a new subscription draft (a plan is checked out on its own, never in a
+ * basket), with one line, the plan product in the posted size on the first date, and the plan's
+ * number of deliveries. Refused back to the plan page, writing nothing, for a malformed post, a
+ * product other than the plan product, a size it does not have, a plan `closed` for the
+ * destination (`currentPlanCheckoutMode`: the flag off, a `demo` checkout, or `live` without
+ * `planReadiness()`), or a plan the checkout cannot price as `planPriceProjection()` does. A
+ * first date that no longer starts a plan at `now` is not carried: step 1 asks for one.
+ *
+ * The line's last-seen amount is one delivery's share of the total the page displayed (the
+ * page's totals are whole multiples), so the price-changed notice opens on step 1 exactly when
+ * the plan's total moved since the page was served.
+ */
+async function startPlan(
+  fields: Record<string, string>,
+  dependencies: StartDependencies,
+): Promise<Response> {
+  const parsed = PlanStartSchema.safeParse(fields);
+  if (!parsed.success || !isCountryIso2(parsed.data.countryIso)) {
+    return planRefused("invalid_selection", fields);
+  }
+  const start = parsed.data;
+  const countryIso = start.countryIso as CountryIso2;
+  const tiers =
+    start.sku === PLAN_PRODUCT_SKU
+      ? await listTiers(start.sku).catch(() => [])
+      : [];
+  if (!tiers.some((tier) => tier.tierKey === start.tierKey)) {
+    return planRefused("unknown_tier", fields);
+  }
+  const mode = await currentPlanCheckoutMode({
+    countryIso,
+    locale: start.locale,
+    ...(dependencies.flags === undefined ? {} : { flags: dependencies.flags }),
+  });
+  if (mode === "closed") return planRefused("plan_checkout_closed", fields);
+
+  const now = (dependencies.now ?? (() => new Date()))();
+  const posted = start.date ?? null;
+  const firstDate =
+    posted !== null &&
+    (await planFirstDateStatus(countryIso, posted, start.deliveries, now))
+      .status === "ok"
+      ? posted
+      : null;
+  const selection = {
+    countryIso,
+    sku: start.sku,
+    tierKey: start.tierKey,
+    deliveryDate: firstDate,
+    addonKeys: [] as string[],
+  };
+  let quote: Quote;
+  try {
+    quote = await deriveQuote({ locale: start.locale, ...selection }, now);
+  } catch {
+    return planRefused("no_price", fields);
+  }
+  const line = {
+    countryIso,
+    sku: start.sku,
+    tierKey: start.tierKey,
+    deliveryDate: firstDate,
+    quote,
+    lastSeen: {
+      amountMinor: Math.floor(start.expectedTotalMinor / start.deliveries),
+      currency: start.expectedCurrency,
+    },
+  };
+  const price = await planPriceFor(line, start.deliveries, start.locale).catch(
+    () => null,
+  );
+  if (price === null) return planRefused("no_price", fields);
+
+  const created = await createDraft(
+    {
+      locale: start.locale,
+      mode,
+      line,
+      expected: {
+        amountMinor: start.expectedTotalMinor,
+        currency: start.expectedCurrency,
+      },
+      planDeliveries: start.deliveries,
+      now,
+    },
+    dependencies.connection,
+  );
+  if (created === null) {
+    notInDatabase();
+    return planRefused("product_not_in_database", fields);
+  }
+  logger.info(
+    {
+      draft_id: created.draftId,
+      country_iso: countryIso,
+      mode,
+      deliveries: start.deliveries,
+    },
+    "checkout.plan_started",
+  );
+  return seeOther(`/${start.locale}/checkout`, [
+    checkoutCookieHeader(created.token),
+    basketCookieHeader(1),
+  ]);
+}
+
 async function startFromFields(
   request: Request,
   fields: Record<string, string> | null,
   dependencies: StartDependencies,
 ): Promise<Response> {
-  if (fields?.["kind"] === "subscription") return planStartClosed(fields);
+  if (fields?.["kind"] === "subscription") {
+    return startPlan(fields, dependencies);
+  }
   const parsed = CheckoutStartSchema.safeParse(fields ?? undefined);
   if (!parsed.success) {
     refused("invalid_selection");

@@ -17,18 +17,25 @@
  *    query parameters: the purchase comes from the `fo_checkout` cookie, `sync` reconciles it, and
  *    the answer is always `/{locale}/checkout/done` with no query (AC-4).
  *
+ * A monthly-flowers draft (spec 049 §2 "Buying a plan"; TASK-482) runs the same three: "Pay" asks
+ * the `subscriptions` module's registered `place` (one plan through `subscriptionService.create`,
+ * at the total step 4 showed) and then the step's `confirmPlan` (one intent for the plan's total,
+ * automatic capture); a decline and the return route reconcile the plan's payment with
+ * `syncPlan`, and a paid plan's buyer lands on its own page.
+ *
  * Every refusal is a typed answer; nothing here logs a client secret, a token or a person's data.
  */
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { isLocaleCode } from "@/config/locales";
+import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { logger } from "@/lib/logger";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 
-import { loadDraft, withDraftConnection } from "./draft";
+import { type Draft, loadDraft, withDraftConnection } from "./draft";
 import { paymentStepFor } from "./payment-step";
-import { PlaceOrderFormSchema, placeBasket } from "./place";
+import { type PlaceContext, PlaceOrderFormSchema, placeBasket } from "./place";
+import { planCheckoutHandler } from "./plan";
 import { formValues, stepPath, type StepContext } from "./steps";
 
 /** What the island is told after "Pay". */
@@ -86,6 +93,121 @@ function stepOf(mode: string) {
   return step?.confirm === undefined || step.sync === undefined ? null : step;
 }
 
+/** What placement is handed from a step's context. */
+function placeContextOf(context: StepContext, locale: string): PlaceContext {
+  return {
+    locale,
+    token: context.token,
+    ...(context.now === undefined ? {} : { now: context.now }),
+    ...(context.connection === undefined
+      ? {}
+      : { connection: context.connection }),
+    ...(context.flags === undefined ? {} : { flags: context.flags }),
+    ...(context.discountFlag === undefined
+      ? {}
+      : { discountFlag: context.discountFlag }),
+    ...(context.analytics === undefined
+      ? {}
+      : { analytics: context.analytics }),
+    ...(context.sessionCustomerId === undefined
+      ? {}
+      : { sessionCustomerId: context.sessionCustomerId }),
+  };
+}
+
+/** The total step 4 displayed, as the pay form posts it, or `null`. */
+function seenTotalOf(
+  form: FormData,
+): { readonly amountMinor: number; readonly currency: string } | null {
+  const values = formValues(form);
+  const parsed = PlaceOrderFormSchema.safeParse({
+    seenTotalMinor: values["seenTotalMinor"],
+    seenCurrency: values["seenCurrency"],
+  });
+  return parsed.success
+    ? {
+        amountMinor: parsed.data.seenTotalMinor,
+        currency: parsed.data.seenCurrency,
+      }
+    : null;
+}
+
+/** "Pay" for a monthly-flowers draft (the file header). */
+async function runPlanPay(
+  context: StepContext,
+  locale: LocaleCode,
+  draft: Draft,
+  form: FormData,
+): Promise<PayOutcome> {
+  const review = stepPath(locale, "review");
+  const step = stepOf(draft.mode);
+  const plans = planCheckoutHandler();
+  if (step?.confirmPlan === undefined || plans === null) {
+    return { kind: "error", messageKey: UNAVAILABLE };
+  }
+  const placed = await plans.place(
+    placeContextOf(context, locale),
+    seenTotalOf(form),
+  );
+  switch (placed.kind) {
+    case "placed":
+      break;
+    case "redirect":
+      return { kind: "redirect", location: placed.location };
+    case "expired":
+    case "closed":
+      return { kind: "redirect", location: review };
+    case "refused":
+      return { kind: "error", messageKey: "checkout.error.unable" };
+  }
+  const confirmed = await step.confirmPlan(placed.subscriptionId);
+  switch (confirmed.kind) {
+    case "confirm":
+      return { kind: "confirm", clientSecret: confirmed.clientSecret };
+    case "payments_unavailable":
+      logger.warn(
+        { subscription_id: placed.subscriptionId },
+        "checkout.pay_unavailable",
+      );
+      return { kind: "error", messageKey: UNAVAILABLE };
+    case "not_payable":
+      // Paid in another tab, or by a webhook first: step 4 sends the buyer to the plan's page.
+      return { kind: "redirect", location: review };
+    case "refused":
+      return { kind: "error", messageKey: confirmed.messageKey };
+  }
+}
+
+/**
+ * Reconciles a placed plan's payment: `paid` with the plan's page, else the decline's message
+ * key. `null` when the draft is not a placed plan or nothing can read its payment.
+ */
+async function syncPlacedPlan(
+  draft: Draft,
+  locale: LocaleCode,
+): Promise<
+  | { readonly kind: "paid"; readonly location: string }
+  | { readonly kind: "unpaid"; readonly messageKey: string | null }
+  | null
+> {
+  const subscriptionId = draft.plan?.subscriptionId ?? null;
+  const step = stepOf(draft.mode);
+  const plans = planCheckoutHandler();
+  if (subscriptionId === null || step?.syncPlan === undefined || plans === null)
+    return null;
+  const synced = await step.syncPlan(subscriptionId);
+  if (synced.kind === "paid") {
+    return {
+      kind: "paid",
+      location: await plans.paidPath(subscriptionId, locale),
+    };
+  }
+  return {
+    kind: "unpaid",
+    messageKey: synced.kind === "unpaid" ? synced.messageKey : null,
+  };
+}
+
 /** "Pay" (the file header). */
 export async function runPay(
   context: StepContext,
@@ -104,38 +226,14 @@ export async function runPay(
   if (step?.confirm === undefined) {
     return { kind: "error", messageKey: UNAVAILABLE };
   }
+  if ((lookup.draft.plan ?? null) !== null) {
+    return runPlanPay(context, locale, lookup.draft, form);
+  }
   let purchaseId = lookup.draft.purchaseId;
   if (purchaseId === null) {
-    const values = formValues(form);
-    const parsed = PlaceOrderFormSchema.safeParse({
-      seenTotalMinor: values["seenTotalMinor"],
-      seenCurrency: values["seenCurrency"],
-    });
     const placed = await placeBasket(
-      {
-        locale,
-        token: context.token,
-        ...(context.now === undefined ? {} : { now: context.now }),
-        ...(context.connection === undefined
-          ? {}
-          : { connection: context.connection }),
-        ...(context.flags === undefined ? {} : { flags: context.flags }),
-        ...(context.discountFlag === undefined
-          ? {}
-          : { discountFlag: context.discountFlag }),
-        ...(context.analytics === undefined
-          ? {}
-          : { analytics: context.analytics }),
-        ...(context.sessionCustomerId === undefined
-          ? {}
-          : { sessionCustomerId: context.sessionCustomerId }),
-      },
-      parsed.success
-        ? {
-            amountMinor: parsed.data.seenTotalMinor,
-            currency: parsed.data.seenCurrency,
-          }
-        : null,
+      placeContextOf(context, locale),
+      seenTotalOf(form),
     );
     switch (placed.kind) {
       case "placed":
@@ -191,6 +289,13 @@ export async function runPaymentDeclined(
   }
   const now = (context.now ?? (() => new Date()))();
   const lookup = await loadDraft(context.token, now, context.connection);
+  if (lookup.status === "active" && (lookup.draft.plan ?? null) !== null) {
+    const plan = await syncPlacedPlan(lookup.draft, context.locale);
+    if (plan === null) return { kind: "error", messageKey: GENERIC };
+    return plan.kind === "paid"
+      ? { kind: "redirect", location: plan.location }
+      : { kind: "error", messageKey: plan.messageKey ?? GENERIC };
+  }
   if (lookup.status !== "active" || lookup.draft.purchaseId === null) {
     return { kind: "error", messageKey: GENERIC };
   }
@@ -224,6 +329,12 @@ export async function paymentReturnLocation(
   if (!locale.success) return "/";
   const now = (context.now ?? (() => new Date()))();
   const lookup = await loadDraft(context.token, now, context.connection);
+  if (lookup.status === "active" && (lookup.draft.plan ?? null) !== null) {
+    const plan = await syncPlacedPlan(lookup.draft, locale.data);
+    return plan?.kind === "paid"
+      ? plan.location
+      : stepPath(locale.data, "review");
+  }
   if (lookup.status === "active" && lookup.draft.purchaseId !== null) {
     const step = stepOf(lookup.draft.mode);
     if (step?.sync !== undefined) {

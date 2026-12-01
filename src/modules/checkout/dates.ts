@@ -17,7 +17,12 @@ import { checkoutDeliveryWindow } from "@/modules/geo";
 export type LineDateStatus =
   | { readonly status: "none" }
   | { readonly status: "ok" }
-  | { readonly status: "gone"; readonly next: string | null };
+  | {
+      readonly status: "gone";
+      readonly next: string | null;
+      /** A plan's first date (spec 049 AC-6): why it no longer starts a plan. */
+      readonly reasonKey?: string;
+    };
 
 /** The first selectable date of the destination's checkout calendar at `now`, or `null`. */
 export function nextDeliveryDate(

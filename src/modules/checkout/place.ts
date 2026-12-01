@@ -233,7 +233,9 @@ async function demoOrdersOn(
 }
 
 /** The recipient's address lines, in the format's order, blank ones dropped (at most four). */
-function addressLines(address: Readonly<Record<string, string>>): string[] {
+export function recipientAddressLines(
+  address: Readonly<Record<string, string>>,
+): string[] {
   const street = [address["street"], address["houseNumber"]]
     .filter((part): part is string => part !== undefined && part !== "")
     .join(" ");
@@ -250,7 +252,7 @@ function addressLines(address: Readonly<Record<string, string>>): string[] {
 }
 
 /** Optional text: absent when blank (a blank card message means no card, §2). */
-function optional(value: string): string | undefined {
+export function optionalText(value: string): string | undefined {
   return value === "" ? undefined : value;
 }
 
@@ -287,12 +289,12 @@ async function orderInput(
     "country_not_in_database",
   );
   const city = recipient.address["city"];
-  const lines = addressLines(recipient.address);
+  const lines = recipientAddressLines(recipient.address);
   if (city === undefined || city === "" || lines.length === 0) {
     throw new PlacementRefused("incomplete_address");
   }
-  const postcode = optional(recipient.address["postcode"] ?? "");
-  const deliveryNote = optional(recipient.deliveryNote);
+  const postcode = optionalText(recipient.address["postcode"] ?? "");
+  const deliveryNote = optionalText(recipient.deliveryNote);
   const created = await createRecipient(executor, {
     customerId,
     fullName: recipient.fullName,
@@ -358,8 +360,8 @@ async function orderInput(
       });
     }
   }
-  const cardMessage = optional(card.cardMessage);
-  const signAs = optional(card.signAs);
+  const cardMessage = optionalText(card.cardMessage);
+  const signAs = optionalText(card.signAs);
   const converted = totals.base.currency !== totals.total.currency;
   const baseShareMinor =
     shareMinor === 0
@@ -727,7 +729,8 @@ async function placeWith(
                 {
                   phoneE164: line.recipient.phone.e164,
                   postcode: line.recipient.address["postcode"] ?? null,
-                  firstLine: addressLines(line.recipient.address)[0] ?? "",
+                  firstLine:
+                    recipientAddressLines(line.recipient.address)[0] ?? "",
                 },
               ],
         ),

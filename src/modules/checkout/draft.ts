@@ -23,7 +23,8 @@
  *    with it) and answered as `expired`; `expireDrafts()` is the sweep for the ones nobody reads.
  *    The buyer's, recipients' and cards' details are cleared after 24 hours by the retention row
  *    `checkout_draft_personal` (TASK-207's handler).
- *  - **A placed draft is read-only.** Nothing here writes once `purchase_id` is set (AC-52).
+ *  - **A placed draft is read-only.** Nothing here writes once `purchase_id` is set (AC-52), or a
+ *    subscription draft's `subscription_id` (spec 049: its plan holds the snapshot).
  *  - **Positions have no gap.** An append takes the draft's row lock (`FOR UPDATE`) and the next
  *    position under it, so two concurrent appends get consecutive positions, never the same one
  *    (AC-54); the `BASKET_MAX_LINES + 1`th is refused under the same lock (AC-55); a removal
@@ -45,6 +46,7 @@ import {
 } from "@/config/checkout";
 import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
+import { PLAN_LENGTHS, type PlanLength } from "@/config/plans";
 import {
   type IntegerMoney,
   IntegerMoneySchema,
@@ -181,6 +183,19 @@ export interface Draft {
   readonly reminderConsentAt?: Date | null;
   /** Spec 034 §5.1 A: the reminder whose link rebuilt this basket, or `null`. */
   readonly restoredFromReminderId?: string | null;
+  /**
+   * Spec 049 §5.1 (TASK-482): a monthly-flowers draft (`kind = 'subscription'`): its number of
+   * deliveries and, once placed, its plan. `null` or absent for an order basket (optional so the
+   * fixtures that predate plans stay valid; every read from the database sets it).
+   */
+  readonly plan?: DraftPlan | null;
+}
+
+/** A subscription draft's plan facts (spec 049 §5.1 `checkout_draft.plan_deliveries`). */
+export interface DraftPlan {
+  readonly deliveries: PlanLength;
+  /** Set by `subscriptionService.create`; the draft is then read-only, like a placed basket. */
+  readonly subscriptionId: string | null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -254,6 +269,12 @@ const DraftRowSchema = z.object({
   expires_ms: EpochMsColumn,
   reminder_consent_ms: EpochMsColumn.nullable(),
   restored_from_reminder_id: z.uuid().nullable(),
+  kind: z.enum(["order", "subscription"]),
+  plan_deliveries: z.coerce
+    .number()
+    .pipe(z.union(PLAN_LENGTHS.map((length) => z.literal(length))))
+    .nullable(),
+  subscription_id: z.uuid().nullable(),
 });
 
 const LineRowSchema = z.object({
@@ -333,6 +354,13 @@ function toDraft(
     lines,
     reminderConsentAt: row.reminder_consent_ms,
     restoredFromReminderId: row.restored_from_reminder_id,
+    plan:
+      row.kind === "subscription" && row.plan_deliveries !== null
+        ? {
+            deliveries: row.plan_deliveries,
+            subscriptionId: row.subscription_id,
+          }
+        : null,
   };
 }
 
@@ -346,7 +374,7 @@ const DRAFT_COLUMNS = sql`
   (extract(epoch FROM d.last_activity_at) * 1000)::bigint::text AS last_activity_ms,
   (extract(epoch FROM d.expires_at) * 1000)::bigint::text AS expires_ms,
   (extract(epoch FROM d.reminder_consent_at) * 1000)::bigint::text AS reminder_consent_ms,
-  d.restored_from_reminder_id`;
+  d.restored_from_reminder_id, d.kind, d.plan_deliveries, d.subscription_id`;
 
 const LINE_COLUMNS = sql`
   l.id, l.position, c.iso2, p.sku, l.tier_key, l.delivery_date::text AS delivery_date,
@@ -425,6 +453,10 @@ export const CreateDraftInputSchema = z
     line: NewLineSchema,
     expected: AmountSchema,
     pendingNotice: z.enum(pendingNotices).nullable().default(null),
+    /** Spec 049: a monthly-flowers draft of this many deliveries (its line is the plan). */
+    planDeliveries: z
+      .union(PLAN_LENGTHS.map((length) => z.literal(length)))
+      .optional(),
     now: z.date(),
   })
   .strict();
@@ -456,12 +488,14 @@ export async function createDraft(
         INSERT INTO checkout_draft (
           token_sha256, locale_code, mode, currency_code, expected_total_minor,
           expected_currency_code, confirmed_total_minor, confirmed_currency_code, pending_notice,
-          last_activity_at, expires_at)
+          last_activity_at, expires_at, kind, plan_deliveries)
         SELECT ${draftTokenHash(token)}, ${value.locale}, ${value.mode},
                ${value.line.quote.currency}, ${value.expected.amountMinor},
                ${value.expected.currency}, ${value.expected.amountMinor},
                ${value.expected.currency}, ${value.pendingNotice},
-               ${timestamptz(value.now)}, ${timestamptz(draftExpiryAt(value.now))}
+               ${timestamptz(value.now)}, ${timestamptz(draftExpiryAt(value.now))},
+               ${value.planDeliveries === undefined ? "order" : "subscription"},
+               ${value.planDeliveries ?? null}
           FROM keys
         RETURNING id
       )
@@ -589,7 +623,7 @@ export async function markDraftPlaced(
     UPDATE checkout_draft
        SET purchase_id = ${z.uuid().parse(purchaseId)}, buyer = NULL, pending_notice = NULL,
            last_activity_at = ${timestamptz(now)}
-     WHERE id = ${id} AND purchase_id IS NULL
+     WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL
     RETURNING id`);
   if (placed.length === 0) return false;
   for (const order of orders) {
@@ -734,7 +768,7 @@ export async function saveDraft(
   return withDraftConnection(connection, async (executor) => {
     const rows = await executor.execute(sql`
       UPDATE checkout_draft SET ${sql.join([...draftSets(value), ...touch(now)], sql`, `)}
-       WHERE id = ${id} AND purchase_id IS NULL
+       WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL
       RETURNING id`);
     return rows.length === 1;
   });
@@ -758,7 +792,7 @@ export async function saveDraftDiscount(
     const rows = await executor.execute(sql`
       UPDATE checkout_draft
          SET ${sql.join([sql`discount_code_id = ${code}::uuid`, ...touch(now)], sql`, `)}
-       WHERE id = ${id} AND purchase_id IS NULL
+       WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL
       RETURNING id`);
     return rows.length === 1;
   });
@@ -793,7 +827,7 @@ export async function saveDraftReferral(
     const rows = await executor.execute(sql`
       UPDATE checkout_draft
          SET ${sql.join([...set, ...touch(now)], sql`, `)}
-       WHERE id = ${id} AND purchase_id IS NULL
+       WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL
       RETURNING id`);
     return rows.length === 1;
   });
@@ -814,7 +848,7 @@ export async function clearPendingNotice(
   return withDraftConnection(connection, async (executor) => {
     const rows = await executor.execute(sql`
       UPDATE checkout_draft SET pending_notice = NULL
-       WHERE id = ${id} AND purchase_id IS NULL AND pending_notice IS NOT NULL
+       WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL AND pending_notice IS NOT NULL
       RETURNING id`);
     return rows.length === 1;
   });
@@ -870,7 +904,7 @@ export async function saveLine(
       UPDATE checkout_draft_line l SET ${sql.join(sets, sql`, `)}
        WHERE l.draft_id = ${id} AND l.position = ${at}
          AND EXISTS (SELECT 1 FROM checkout_draft d
-                      WHERE d.id = l.draft_id AND d.purchase_id IS NULL)${ifUnchanged === undefined ? sql`` : lineUnchangedSince(ifUnchanged)}
+                      WHERE d.id = l.draft_id AND d.purchase_id IS NULL AND d.subscription_id IS NULL)${ifUnchanged === undefined ? sql`` : lineUnchangedSince(ifUnchanged)}
       RETURNING l.id`);
     if (rows.length !== 1) return false;
     await executor.execute(sql`
@@ -919,7 +953,7 @@ export async function removeLine(
   const at = z.number().int().min(1).max(BASKET_MAX_LINES).parse(position);
   return withDraftConnection(connection, async (executor) => {
     const [locked] = await executor.execute(sql`
-      SELECT id FROM checkout_draft WHERE id = ${id} AND purchase_id IS NULL FOR UPDATE`);
+      SELECT id FROM checkout_draft WHERE id = ${id} AND purchase_id IS NULL AND subscription_id IS NULL FOR UPDATE`);
     if (locked === undefined) return null;
     const deleted = await executor.execute(sql`
       DELETE FROM checkout_draft_line

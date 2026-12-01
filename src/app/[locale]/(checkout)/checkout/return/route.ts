@@ -18,6 +18,8 @@ import {
 } from "@/modules/checkout";
 // Spec 013 (TASK-262): registers the Stripe steps in this process when the keys exist.
 import { ensureStripePaymentSteps } from "@/modules/payments/wiring";
+// Spec 049 (TASK-482): the plan's placement, and its payment's reconcile handler.
+import { ensurePlanCheckout } from "@/modules/subscriptions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +30,7 @@ export async function GET(
   { params }: { params: Promise<{ locale: string }> },
 ): Promise<Response> {
   ensureStripePaymentSteps();
+  ensurePlanCheckout();
   const { locale } = await params;
   const value = (await cookies()).get(CHECKOUT_COOKIE_NAME)?.value ?? null;
   const location = await paymentReturnLocation({

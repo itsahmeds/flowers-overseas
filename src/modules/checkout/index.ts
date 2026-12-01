@@ -122,6 +122,7 @@ export {
   type BasketLine,
   type CreateDraftInput,
   type Draft,
+  type DraftPlan,
   type DraftBuyer,
   type DraftCard,
   type DraftConnection,
@@ -225,6 +226,8 @@ export {
   placeBasket,
   placementRefusals,
   runPlaceOrder,
+  optionalText,
+  recipientAddressLines,
   type PlaceContext,
   type PlaceOutcome,
   type PlacementRefusal,
@@ -252,6 +255,28 @@ export {
   type PrepareOutcome,
   type SyncOutcome,
 } from "./payment-step";
+
+// Spec 049 (TASK-482): a monthly-flowers draft on this checkout, and when a plan may be sold.
+export {
+  planCalendar,
+  planCheckoutHandler,
+  planFirstDateStatus,
+  planPriceFor,
+  planReview,
+  registerPlanCheckout,
+  type PlanCalendarDay,
+  type PlanCheckout,
+  type PlanPlaceOutcome,
+  type PlanReview,
+} from "./plan";
+export {
+  PHASE_0_PLAN_SOURCES,
+  currentPlanCheckoutMode,
+  planCheckoutMode,
+  planReadiness,
+  planReadinessReport,
+  type PlanReadinessSources,
+} from "./plan-mode";
 
 // TASK-204: what `/{locale}/checkout` draws.
 export {

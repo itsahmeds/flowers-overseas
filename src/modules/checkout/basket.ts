@@ -36,6 +36,8 @@ import {
 import { type LineDateStatus, lineDateStatus } from "./dates";
 import type { BasketLine, Draft } from "./draft";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
+import { planFirstDateStatus, planPriceFor } from "./plan";
+import { currentPlanCheckoutMode } from "./plan-mode";
 import {
   type NoticeAmount,
   type PriceNotice,
@@ -60,7 +62,12 @@ export type UnavailableReason = (typeof unavailableReasons)[number];
 export type LineAvailability =
   | { readonly status: "ok" }
   | { readonly status: "unavailable"; readonly reason: UnavailableReason }
-  | { readonly status: "date_gone"; readonly next: string | null };
+  | {
+      readonly status: "date_gone";
+      readonly next: string | null;
+      /** A plan's first date (spec 049 AC-6): why it no longer starts a plan. */
+      readonly reasonKey?: string;
+    };
 
 /** One line, re-derived. */
 export interface AssessedLine {
@@ -120,7 +127,18 @@ export async function assessLine(
   line: BasketLine,
   options: AssessOptions,
 ): Promise<AssessedLine> {
-  const date = lineDateStatus(line.countryIso, line.deliveryDate, options.now);
+  // Spec 049 (TASK-482): a plan's line is its first date and one delivery's quote; the plan's
+  // amounts are `deliveries` times the line's, and its date and mode follow the plan's rules.
+  const plan = draft.plan ?? null;
+  const date =
+    plan === null
+      ? lineDateStatus(line.countryIso, line.deliveryDate, options.now)
+      : await planFirstDateStatus(
+          line.countryIso,
+          line.deliveryDate,
+          plan.deliveries,
+          options.now,
+        );
   const unavailable = (reason: UnavailableReason): AssessedLine => ({
     line,
     availability: { status: "unavailable", reason },
@@ -131,14 +149,17 @@ export async function assessLine(
   });
   const offered = await stillOffered(line);
   if (offered !== null) return unavailable(offered);
-  const mode = await currentCheckoutMode({
+  const modeRequest = {
     countryIso: line.countryIso,
     locale: options.locale,
     ...(draft.buyer === null
       ? {}
       : { buyerCountry: draft.buyer.residenceCountry }),
     ...(options.flags === undefined ? {} : { flags: options.flags }),
-  });
+  };
+  const mode = await (plan === null
+    ? currentCheckoutMode(modeRequest)
+    : currentPlanCheckoutMode(modeRequest));
   if (mode === "closed") return unavailable("closed");
   if (mode !== draft.mode) return unavailable("mode");
   const currency = (draft.currency ??
@@ -153,24 +174,59 @@ export async function assessLine(
       error instanceof BasketCurrencyUnavailable ? "currency" : "unpriced",
     );
   }
+  if (
+    plan !== null &&
+    (await planPriceFor(
+      { ...line, quote: check.quote },
+      plan.deliveries,
+      options.locale,
+    ).catch(() => null)) === null
+  ) {
+    return unavailable("unpriced");
+  }
+  const times = plan?.deliveries ?? 1;
   const amount = IntegerMoneySchema.parse({
-    amountMinor: check.quote.totalMinor,
+    amountMinor: check.quote.totalMinor * times,
     currency: check.quote.currency,
   });
-  const notice = linePriceChange({
-    quote: check.quote,
-    lastSeen: line.lastSeen,
-  });
+  const notice = timesNotice(
+    linePriceChange({ quote: check.quote, lastSeen: line.lastSeen }),
+    times,
+  );
   return {
     line,
     availability:
       date.status === "gone"
-        ? { status: "date_gone", next: date.next }
+        ? {
+            status: "date_gone",
+            next: date.next,
+            ...(date.reasonKey === undefined
+              ? {}
+              : { reasonKey: date.reasonKey }),
+          }
         : { status: "ok" },
     check,
     amount,
     notice,
     date,
+  };
+}
+
+/** A plan's notice: both amounts for every delivery, not one. */
+function timesNotice(
+  notice: PriceNotice | null,
+  times: number,
+): PriceNotice | null {
+  if (notice === null || times === 1) return notice;
+  return {
+    previous: {
+      ...notice.previous,
+      amountMinor: notice.previous.amountMinor * times,
+    },
+    current: {
+      ...notice.current,
+      amountMinor: notice.current.amountMinor * times,
+    },
   };
 }
 

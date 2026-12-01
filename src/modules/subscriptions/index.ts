@@ -3,17 +3,31 @@
  * (spec 049 §5.2; TASK-481). The service, materialisation, cancellation and the plan's jobs.
  *
  * Importing it registers the plan-captured handler with spec 013's reconcile, so every process
- * that reconciles payments (the worker) has it.
+ * that reconciles payments (the worker) has it; the web's checkout entries load it through
+ * `ensurePlanCheckout()` (TASK-482).
  */
+import { registerPlanCheckout } from "@/modules/checkout";
 import { onPlanPaymentCaptured } from "@/modules/payments";
 
+import { planCheckout } from "./checkout";
 import { planPaid } from "./lifecycle";
 import { appendEvent, create, transition } from "./service";
 
 onPlanPaymentCaptured(planPaid);
 
+/**
+ * Registers the plan's placement with spec 010's checkout (TASK-482). Every web entry that
+ * renders or pays a checkout calls it first, as it calls `ensureStripePaymentSteps()`; calling it
+ * also loads this barrel, so the plan-captured handler is registered before the pay step or the
+ * return route reconciles a plan's payment.
+ */
+export function ensurePlanCheckout(): void {
+  registerPlanCheckout(planCheckout);
+}
+
 export const subscriptionService = { create, transition, appendEvent };
 
+export { placePlanDraft, planAwaitingPayment } from "./checkout";
 export {
   cancelDelivery,
   cancelPlan,
@@ -57,7 +71,7 @@ export {
   planReadiness,
   planReadinessReport,
   type PlanReadinessSources,
-} from "./readiness";
+} from "@/modules/checkout";
 export {
   PlanReferenceInputSchema,
   findPlanByReference,
