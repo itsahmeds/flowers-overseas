@@ -119,6 +119,11 @@ export async function orderShareOffer(
   return shareOffer(executor, parsed.customer_id, parsed.buyer_currency_code);
 }
 
+/** `/{locale}/invite/{code}`: the only form of the friend's link (§2.3). */
+export function invitePath(locale: string, code: string): string {
+  return `/${locale}/invite/${code}`;
+}
+
 /**
  * The account's share offer: the customer's code currency, else the currency of their latest
  * paid live order. Null for a customer who has never paid (no code is made for them).

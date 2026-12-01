@@ -17,7 +17,7 @@ import type { LocaleCode } from "@/config/locales";
 import { formatList, formatMoney, localePath } from "@/modules/i18n";
 import { checkoutButtonClass } from "@/modules/ui/checkout";
 
-import type { OfferMoney, ShareOffer } from "../surfaces";
+import { invitePath, type OfferMoney, type ShareOffer } from "../surfaces";
 import { ShareActions } from "./ShareActions";
 
 export interface ShareBlockProps {
@@ -37,7 +37,7 @@ export function inviteLink(
   locale: LocaleCode,
   code: string,
 ): string {
-  return `${new URL(origin).origin}/${locale}/invite/${code}`;
+  return `${new URL(origin).origin}${invitePath(locale, code)}`;
 }
 
 /** `https://wa.me/?text=` and the message, URL-encoded once (§7 "WhatsApp text"). */
@@ -90,7 +90,11 @@ export async function ShareBlock({
         {offer.others.length === 0 ? null : (
           <p className="text-ink-3 m-0 mt-[8px] text-sm">
             {t("otherCurrencies", {
-              amounts: formatList(offer.others.map(whole), locale, "disjunction"),
+              amounts: formatList(
+                offer.others.map(whole),
+                locale,
+                "disjunction",
+              ),
             })}
           </p>
         )}

@@ -78,6 +78,7 @@ export {
   creditSummary,
   type GrantState,
   grantState,
+  invitePath,
   landingCode,
   type OfferMoney,
   orderShareOffer,
