@@ -179,8 +179,8 @@ export function googleProviderConfig(
 export function appleProviderConfig(
   source: EnvSource,
 ): AppleProviderConfig | null {
-  const [clientId, teamId, keyId, privateKey] = APPLE_PROVIDER_KEYS.map(
-    (key) => providerValue(source, key),
+  const [clientId, teamId, keyId, privateKey] = APPLE_PROVIDER_KEYS.map((key) =>
+    providerValue(source, key),
   );
   if (
     clientId === undefined ||

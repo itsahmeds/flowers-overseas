@@ -30,7 +30,10 @@ import {
 
 import type { AuthRunner } from "../../src/lib/auth/adapter.ts";
 import { createAdminAuth } from "../../src/lib/auth/admin.ts";
-import { confirmBuyerSignIn, createBuyerAuth } from "../../src/lib/auth/buyer.ts";
+import {
+  confirmBuyerSignIn,
+  createBuyerAuth,
+} from "../../src/lib/auth/buyer.ts";
 import {
   APPLE_ENDPOINTS,
   GOOGLE_ENDPOINTS,
@@ -367,7 +370,11 @@ describe.skipIf(server.url === undefined)(
 
       it.each([
         ["the flag off", () => (flags.google = false), "flag_off"],
-        ["the configuration absent", () => (configured = false), "config_missing"],
+        [
+          "the configuration absent",
+          () => (configured = false),
+          "config_missing",
+        ],
       ])(
         "with %s: 303 to provider-error, no cookie and no request to the provider",
         async (_, arrange, code) => {
@@ -396,15 +403,20 @@ describe.skipIf(server.url === undefined)(
         await user(email);
         const response = await signInWith(
           "google",
-          { sub: "g-gmail-1", email, email_verified: true, picture: "https://p" },
+          {
+            sub: "g-gmail-1",
+            email,
+            email_verified: true,
+            picture: "https://p",
+          },
           { fields: { return: "checkout" } },
         );
         expect(response.status).toBe(303);
         expect(response.headers.get("location")).toBe("/en/checkout");
         expect(response.headers.get("referrer-policy")).toBe("no-referrer");
-        expect(setCookieValue(response, "__Secure-fo-buyer.session-token")).toMatch(
-          /^buyer\./u,
-        );
+        expect(
+          setCookieValue(response, "__Secure-fo-buyer.session-token"),
+        ).toMatch(/^buyer\./u);
         const [row] = await scratch.sql<Record<string, unknown>[]>`
           SELECT a.provider, a.provider_account_id, a.linked_at IS NOT NULL AS linked,
                  a.access_token, a.refresh_token, a.id_token, a.expires_at, a.token_type,
@@ -447,7 +459,11 @@ describe.skipIf(server.url === undefined)(
         >`
           SELECT u.email AS user_email, u.email_verified IS NOT NULL AS verified, c.name
           FROM customer c JOIN users u ON u.id = c.user_id WHERE c.id = ${customerId}`;
-        expect(linked).toEqual({ user_email: email, verified: true, name: "Bo Shop" });
+        expect(linked).toEqual({
+          user_email: email,
+          verified: true,
+          name: "Bo Shop",
+        });
         expect(lines.join("")).toContain('"outcome":"created"');
         expect(lines.join("")).toContain('"method":"google","first":true');
       });
@@ -473,13 +489,18 @@ describe.skipIf(server.url === undefined)(
 
       it.each([
         ["a verified non-Gmail address without hd", { email_verified: true }],
-        ["email_verified false on Gmail", { email_verified: false, gmail: true }],
+        [
+          "email_verified false on Gmail",
+          { email_verified: false, gmail: true },
+        ],
       ])(
         "untrusted (%s) with an existing user: no link, no session, no customer change; one pending link, one T14, confirm-email",
         async (_, shape) => {
           const tag = randomUUID().slice(0, 8);
           const email =
-            "gmail" in shape ? `dee.${tag}@gmail.com` : `dee.${tag}@corp.example`;
+            "gmail" in shape
+              ? `dee.${tag}@gmail.com`
+              : `dee.${tag}@corp.example`;
           const sub = `g-untrusted-${tag}`;
           await user(email);
           const customerId = await guest(email, "Saved Name");
@@ -492,16 +513,18 @@ describe.skipIf(server.url === undefined)(
           expect(response.headers.get("location")).toBe(
             "/en/account?state=confirm-email",
           );
-          expect(setCookieValue(response, "__Secure-fo-buyer.session-token")).toBe(
-            undefined,
-          );
+          expect(
+            setCookieValue(response, "__Secure-fo-buyer.session-token"),
+          ).toBe(undefined);
           expect(await counts(sub, email)).toEqual({
             accounts: 0,
             pending: 1,
             users: 1,
           });
           expect(await sessionsOf(email)).toBe(0);
-          const [kept] = await scratch.sql<{ user_id: string | null; name: string }[]>`
+          const [kept] = await scratch.sql<
+            { user_id: string | null; name: string }[]
+          >`
             SELECT user_id, name FROM customer WHERE id = ${customerId}`;
           expect(kept).toEqual({ user_id: null, name: "Saved Name" });
           expect(mailer.messages(email)).toHaveLength(1);
@@ -527,7 +550,10 @@ describe.skipIf(server.url === undefined)(
           email,
           email_verified: true,
         });
-        const pending = setCookieValue(response, "__Secure-fo-buyer.pending-link");
+        const pending = setCookieValue(
+          response,
+          "__Secure-fo-buyer.pending-link",
+        );
         const link = /https:\/\/\S+?(?=\.?\s|$)/u.exec(
           mailer.messages(email).at(-1)?.text ?? "",
         )?.[0];
@@ -543,7 +569,8 @@ describe.skipIf(server.url === undefined)(
         const otherLink = /https:\/\/\S+?(?=\.?\s|$)/u.exec(
           mailer.messages(otherEmail).at(-1)?.text ?? "",
         )?.[0];
-        const otherT = new URL(otherLink ?? `${ORIGIN}/`).searchParams.get("t") ?? "";
+        const otherT =
+          new URL(otherLink ?? `${ORIGIN}/`).searchParams.get("t") ?? "";
         const confirmRequest = (token: string, cookie?: string) =>
           new Request(`${ORIGIN}/api/auth/buyer/confirm`, {
             method: "POST",
@@ -558,12 +585,15 @@ describe.skipIf(server.url === undefined)(
         // The other address's link, confirmed in this browser (which holds eve's pending cookie):
         // neither pending row matches both the cookie and the confirmed email, so nothing links.
         const elsewhere = await confirmBuyerSignIn(
-          confirmRequest(otherT, `__Secure-fo-buyer.pending-link=${pending ?? ""}`),
+          confirmRequest(
+            otherT,
+            `__Secure-fo-buyer.pending-link=${pending ?? ""}`,
+          ),
           auth(),
         );
-        expect(setCookieValue(elsewhere, "__Secure-fo-buyer.session-token")).toMatch(
-          /^buyer\./u,
-        );
+        expect(
+          setCookieValue(elsewhere, "__Secure-fo-buyer.session-token"),
+        ).toMatch(/^buyer\./u);
         expect(await counts(otherSub, otherEmail)).toEqual({
           accounts: 0,
           pending: 1,
@@ -590,14 +620,20 @@ describe.skipIf(server.url === undefined)(
         ).toContain("Max-Age=0");
       });
 
-      it("Apple's \"true\" is trusted; the first user name fills a null customer name, a later different one changes nothing", async () => {
+      it('Apple\'s "true" is trusted; the first user name fills a null customer name, a later different one changes nothing', async () => {
         const tag = randomUUID().slice(0, 8);
         const email = `gil.${tag}@privaterelay.appleid.com`;
         const sub = `a-${tag}`;
         const first = await signInWith(
           "apple",
           { sub, email, email_verified: "true", is_private_email: "true" },
-          { extra: { user: JSON.stringify({ name: { firstName: "Gil", lastName: "Ode" } }) } },
+          {
+            extra: {
+              user: JSON.stringify({
+                name: { firstName: "Gil", lastName: "Ode" },
+              }),
+            },
+          },
         );
         expect(first.headers.get("location")).toBe("/en/account");
         expect(first.headers.get("referrer-policy")).toBe("no-referrer");
@@ -610,7 +646,13 @@ describe.skipIf(server.url === undefined)(
         await signInWith(
           "apple",
           { sub, email, email_verified: true },
-          { extra: { user: JSON.stringify({ name: { firstName: "Not", lastName: "Me" } }) } },
+          {
+            extra: {
+              user: JSON.stringify({
+                name: { firstName: "Not", lastName: "Me" },
+              }),
+            },
+          },
         );
         expect(await nameOf()).toBe("Gil Ode");
         await signInWith("apple", { sub, email, email_verified: true });
@@ -624,7 +666,11 @@ describe.skipIf(server.url === undefined)(
         const [redacted] = await scratch.sql<{ id: string }[]>`
           INSERT INTO customer (email_normalised, redacted, redacted_at)
           VALUES (${email}, true, now()) RETURNING id`;
-        await signInWith("google", { sub: `g-red-${tag}`, email, email_verified: true });
+        await signInWith("google", {
+          sub: `g-red-${tag}`,
+          email,
+          email_verified: true,
+        });
         const rows = await scratch.sql<{ id: string; linked: boolean }[]>`
           SELECT id, user_id IS NOT NULL AS linked FROM customer
           WHERE email_normalised = ${email} ORDER BY redacted DESC`;
@@ -666,9 +712,9 @@ describe.skipIf(server.url === undefined)(
           { sub: `g-fresh-${tag}`, email: theirs, email_verified: true },
           { cookie: `__Secure-fo-buyer.session-token=${token}` },
         );
-        expect(setCookieValue(response, "__Secure-fo-buyer.session-token")).not.toBe(
-          token,
-        );
+        expect(
+          setCookieValue(response, "__Secure-fo-buyer.session-token"),
+        ).not.toBe(token);
         const owners = await scratch.sql<{ email: string }[]>`
           SELECT u.email FROM accounts a JOIN users u ON u.id = a.user_id
           WHERE a.provider_account_id = ${`g-fresh-${tag}`}`;
@@ -682,7 +728,10 @@ describe.skipIf(server.url === undefined)(
           email,
           email_verified: true,
         });
-        const token = setCookieValue(response, "__Secure-fo-buyer.session-token");
+        const token = setCookieValue(
+          response,
+          "__Secure-fo-buyer.session-token",
+        );
         expect(await auth().sessionUserId(token)).not.toBeNull();
         const admin = createAdminAuth({
           run,
@@ -791,7 +840,11 @@ describe.skipIf(server.url === undefined)(
       it("the callback with the flag off makes no provider request", async () => {
         const started = await start("google");
         flags.google = false;
-        nextClaims = { sub: "g-off-1", email: "x@gmail.com", email_verified: true };
+        nextClaims = {
+          sub: "g-off-1",
+          email: "x@gmail.com",
+          email_verified: true,
+        };
         const response = await buyerProviderCallback(
           callbackRequest("google", started.location, jar(started.cookies)),
           "google",

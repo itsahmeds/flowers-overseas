@@ -126,9 +126,7 @@ describe("the provider groups in validateEnv (AC-67)", () => {
     AUTH_APPLE_PRIVATE_KEY: APPLE.privateKey.replace(/\n/gu, "\\n"),
   };
   const providerIssues = (source: Record<string, string>) =>
-    validateEnv(source).issues.filter((issue) =>
-      issue.key.startsWith("AUTH_"),
-    );
+    validateEnv(source).issues.filter((issue) => issue.key.startsWith("AUTH_"));
 
   it("passes with no group, and both resolvers answer null (no button renders)", () => {
     expect(providerIssues(staging)).toEqual([]);
@@ -173,7 +171,10 @@ describe("the provider groups in validateEnv (AC-67)", () => {
   it.each([
     ["a P-384 key", pem(p384.privateKey)],
     ["an RSA key", pem(rsa.privateKey)],
-    ["a public key", p256.publicKey.export({ type: "spki", format: "pem" }).toString()],
+    [
+      "a public key",
+      p256.publicKey.export({ type: "spki", format: "pem" }).toString(),
+    ],
     ["text that is no PEM", "not-a-key-sentinel"],
   ])("fails %s as AUTH_APPLE_PRIVATE_KEY, printing no value", (_, key) => {
     const issues = providerIssues({
@@ -186,12 +187,22 @@ describe("the provider groups in validateEnv (AC-67)", () => {
     ]);
     expect(JSON.stringify(issues)).not.toContain("sentinel");
     expect(JSON.stringify(issues)).not.toContain("BEGIN");
-    expect(appleProviderConfig({ ...staging, ...apple, AUTH_APPLE_PRIVATE_KEY: key })).toBeNull();
+    expect(
+      appleProviderConfig({
+        ...staging,
+        ...apple,
+        AUTH_APPLE_PRIVATE_KEY: key,
+      }),
+    ).toBeNull();
   });
 
   it("does not grade the groups in development (PR environments and laptops carry none)", () => {
     expect(
-      providerIssues({ ...staging, APP_ENV: "development", AUTH_GOOGLE_ID: "x" }),
+      providerIssues({
+        ...staging,
+        APP_ENV: "development",
+        AUTH_GOOGLE_ID: "x",
+      }),
     ).toEqual([]);
   });
 

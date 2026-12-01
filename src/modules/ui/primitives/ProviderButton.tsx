@@ -112,7 +112,7 @@ export function TextDivider({
   readonly children: string;
 }): ReactElement {
   return (
-    <p className="text-ink-2 m-0 flex items-center gap-[14px] text-sm before:h-px before:flex-1 before:bg-rule before:content-[''] after:h-px after:flex-1 after:bg-rule after:content-['']">
+    <p className="text-ink-2 before:bg-rule after:bg-rule m-0 flex items-center gap-[14px] text-sm before:h-px before:flex-1 before:content-[''] after:h-px after:flex-1 after:content-['']">
       {children}
     </p>
   );

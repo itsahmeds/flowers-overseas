@@ -73,7 +73,9 @@ describe("the signed-out page with Google and Apple (AC-63)", () => {
   it("puts each button in its own POST form carrying the provider, the return and the locale", async () => {
     const page = await html({ providers: BOTH });
     const forms = page.match(/<form[^>]*>.*?<\/form>/gsu) ?? [];
-    const providerForms = forms.filter((form) => form.includes('name="provider"'));
+    const providerForms = forms.filter((form) =>
+      form.includes('name="provider"'),
+    );
     expect(providerForms).toHaveLength(2);
     for (const [form, provider] of providerForms.map(
       (form, index) => [form, ["google", "apple"][index]] as const,
@@ -89,11 +91,14 @@ describe("the signed-out page with Google and Apple (AC-63)", () => {
 
   it("names each button exactly by its visible label: the mark is aria-hidden SVG", async () => {
     const page = await html({ providers: BOTH });
-    const buttons = page.match(/<button[^>]*data-fo-provider[^>]*>.*?<\/button>/gsu) ?? [];
+    const buttons =
+      page.match(/<button[^>]*data-fo-provider[^>]*>.*?<\/button>/gsu) ?? [];
     expect(buttons).toHaveLength(2);
     for (const button of buttons) {
       expect(button).toMatch(/<svg aria-hidden="true"/u);
-      const text = button.replace(/<svg.*?<\/svg>/gsu, "").replace(/<[^>]+>/gu, "");
+      const text = button
+        .replace(/<svg.*?<\/svg>/gsu, "")
+        .replace(/<[^>]+>/gu, "");
       expect(["Continue with Google", "Continue with Apple"]).toContain(text);
     }
   });
@@ -168,11 +173,7 @@ describe("form-action (AC-63)", () => {
 
   it("is exactly 'self' and the two provider origins on /{locale}/account", () => {
     for (const path of ["/en/account", "/pl/account"]) {
-      const headers = accountCspHeaders(
-        path,
-        { APP_ENV: "production" },
-        nonce,
-      );
+      const headers = accountCspHeaders(path, { APP_ENV: "production" }, nonce);
       expect(headers?.map(({ value }) => formAction(value))).toEqual(
         headers?.map(
           () => "'self' https://accounts.google.com https://appleid.apple.com",
@@ -191,10 +192,10 @@ describe("form-action (AC-63)", () => {
       "/en/account/details",
       "/en/checkout",
     ]) {
-      expect([path, accountCspHeaders(path, { APP_ENV: "production" }, nonce)]).toEqual([
+      expect([
         path,
-        null,
-      ]);
+        accountCspHeaders(path, { APP_ENV: "production" }, nonce),
+      ]).toEqual([path, null]);
     }
     expect(formAction(cspValue("production"))).toBe("'self'");
   });

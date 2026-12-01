@@ -15,13 +15,25 @@ describe("isTrustedEmail (S.3 item 2)", () => {
   it.each([
     ["google", { email: "a@gmail.com", email_verified: true }, true],
     ["google", { email: "a@googlemail.com", email_verified: true }, true],
-    ["google", { email: "a@Shop.Example", email_verified: true, hd: "shop.example" }, true],
+    [
+      "google",
+      { email: "a@Shop.Example", email_verified: true, hd: "shop.example" },
+      true,
+    ],
     ["google", { email: "a@shop.example", email_verified: true }, false],
-    ["google", { email: "a@shop.example", email_verified: true, hd: "other.example" }, false],
+    [
+      "google",
+      { email: "a@shop.example", email_verified: true, hd: "other.example" },
+      false,
+    ],
     ["google", { email: "a@gmail.com", email_verified: false }, false],
     ["google", { email: "a@gmail.com", email_verified: "true" }, false],
     ["google", { email_verified: true }, false],
-    ["apple", { email: "a@privaterelay.appleid.com", email_verified: "true" }, true],
+    [
+      "apple",
+      { email: "a@privaterelay.appleid.com", email_verified: "true" },
+      true,
+    ],
     ["apple", { email: "a@icloud.com", email_verified: true }, true],
     ["apple", { email: "a@icloud.com", email_verified: "false" }, false],
     ["apple", { email: "a@icloud.com" }, false],
@@ -55,12 +67,15 @@ describe("the core extension (S.2)", () => {
 });
 
 describe("the logger's redaction (S.8)", () => {
-  it.each(["id_token", "access_token", "code_verifier", "providerAccountId", "provider_account_id"])(
-    "redacts %s",
-    (key) => {
-      expect(isRedactedLogKey(key)).toBe(true);
-    },
-  );
+  it.each([
+    "id_token",
+    "access_token",
+    "code_verifier",
+    "providerAccountId",
+    "provider_account_id",
+  ])("redacts %s", (key) => {
+    expect(isRedactedLogKey(key)).toBe(true);
+  });
 
   it("keeps provider and outcome readable", () => {
     expect(isRedactedLogKey("provider")).toBe(false);

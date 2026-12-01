@@ -15,10 +15,7 @@ import Apple from "@auth/core/providers/apple";
 import Google from "@auth/core/providers/google";
 import type { Provider } from "@auth/core/providers";
 
-import type {
-  AppleProviderConfig,
-  GoogleProviderConfig,
-} from "../../env.auth";
+import type { AppleProviderConfig, GoogleProviderConfig } from "../../env.auth";
 import { appleClientSecret } from "./apple-secret";
 import { AppleUserFieldSchema, ProviderClaimsSchema } from "./claims";
 

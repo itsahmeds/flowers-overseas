@@ -142,7 +142,9 @@ function groupIssues(
   keys: readonly string[],
   provider: string,
 ): ProviderEnvIssue[] {
-  const missing = keys.filter((key) => providerValue(source, key) === undefined);
+  const missing = keys.filter(
+    (key) => providerValue(source, key) === undefined,
+  );
   if (missing.length === 0 || missing.length === keys.length) return [];
   return missing.map((key) => ({
     key,
@@ -154,7 +156,9 @@ function groupIssues(
  * The provider issues of a source (AC-67): a partial Google or Apple group names its missing
  * keys; an Apple key that is not a PKCS#8 P-256 private key names `AUTH_APPLE_PRIVATE_KEY`.
  */
-export function providerEnvIssues(source: ProviderEnvSource): ProviderEnvIssue[] {
+export function providerEnvIssues(
+  source: ProviderEnvSource,
+): ProviderEnvIssue[] {
   const issues = [
     ...groupIssues(source, GOOGLE_PROVIDER_KEYS, "Google"),
     ...groupIssues(source, APPLE_PROVIDER_KEYS, "Apple"),

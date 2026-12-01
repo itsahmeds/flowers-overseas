@@ -25,7 +25,6 @@ import { AccessDenied, AuthError, InvalidCheck } from "@auth/core/errors";
 import type { Provider } from "@auth/core/providers";
 import type { Account, Profile, User } from "@auth/core/types";
 
-
 import type { OAuthProviderId } from "./schema";
 import {
   type AuthSurface,
@@ -36,10 +35,7 @@ import {
 
 /** Why a provider sign-in did not produce a session (spec 018 S.10's codes, minus our own). */
 export type OAuthFailure =
-  | "access_denied"
-  | "state_mismatch"
-  | "refused"
-  | "provider_unavailable";
+  "access_denied" | "state_mismatch" | "refused" | "provider_unavailable";
 
 export interface OAuthCall {
   readonly surface: AuthSurface;
@@ -233,4 +229,3 @@ export async function completeOAuth(
     ? { ok: false, failure: "provider_unavailable" }
     : { ok: true, sessionToken: session.value };
 }
-

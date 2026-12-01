@@ -55,7 +55,11 @@ import { isEnabled } from "../../flags";
 import { logger } from "../../logger";
 import { raiseLegacyAlert } from "../../../modules/ops";
 
-import { type AuthRunner, createAuthAdapter, systemAuthRunner } from "../adapter";
+import {
+  type AuthRunner,
+  createAuthAdapter,
+  systemAuthRunner,
+} from "../adapter";
 import {
   accountPath,
   buyerAuth,
@@ -294,7 +298,11 @@ type Decision =
       readonly outcome: "existing" | "linked" | "created";
       readonly name: string | null;
     }
-  | { readonly kind: "pending"; readonly email: string; readonly cookie: string }
+  | {
+      readonly kind: "pending";
+      readonly email: string;
+      readonly cookie: string;
+    }
   | { readonly kind: "refused"; readonly code: ProviderErrorCode };
 
 /**
@@ -335,7 +343,8 @@ async function decide(
       );
     return row;
   });
-  if (linked !== undefined) return { kind: "sign_in", outcome: "existing", name };
+  if (linked !== undefined)
+    return { kind: "sign_in", outcome: "existing", name };
   const email =
     claims.data.email === undefined ? "" : normaliseEmail(claims.data.email);
   if (email === "" || !isBuyerAllowedAddress(email)) {
@@ -493,7 +502,10 @@ export async function buyerProviderCallback(
   if (typeof result !== "string") {
     const outcome = settled.kind === "sign_in" ? settled.outcome : "existing";
     logger.info({ provider, outcome }, "auth.buyer.provider_link");
-    logger.info({ method: provider, first: result.first }, "auth.buyer.signed_in");
+    logger.info(
+      { method: provider, first: result.first },
+      "auth.buyer.signed_in",
+    );
     return landing(stored ?? accountPath(locale), [
       {
         name: auth.cookies.sessionToken,
@@ -520,15 +532,15 @@ export async function buyerProviderCallback(
         ? `${confirm}&${new URLSearchParams({ return: stored }).toString()}`
         : confirm,
       [
-      {
-        name: PENDING_LINK_COOKIE,
-        value: settled.cookie,
-        path: "/",
-        maxAge: PENDING_LINK_MAX_AGE_SECONDS,
-        sameSite: "Lax",
-      },
-      // The return path stays: the emailed link, confirmed here, lands there (S.5).
-      ...cleared,
+        {
+          name: PENDING_LINK_COOKIE,
+          value: settled.cookie,
+          path: "/",
+          maxAge: PENDING_LINK_MAX_AGE_SECONDS,
+          sameSite: "Lax",
+        },
+        // The return path stays: the emailed link, confirmed here, lands there (S.5).
+        ...cleared,
       ],
     );
   }
