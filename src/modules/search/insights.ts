@@ -127,6 +127,7 @@ export interface InsightsRecorderDeps {
   /** Milliseconds since the epoch. Default `Date.now`. */
   readonly now?: () => number;
   readonly log?: InsightsLog;
+  /** Raises an alert by name; default the process's hook (`installInsightsAlert`). */
   readonly alert?: (name: string) => void;
   readonly maxPendingQueries?: number;
 }
@@ -237,7 +238,7 @@ export function insightsRecorder(deps: InsightsRecorderDeps): InsightsRecorder {
         "search insights flush failed",
       );
       if (failures === INSIGHTS_FLUSH_ALERT_AFTER) {
-        deps.alert?.(INSIGHTS_FLUSH_FAILED_ALERT);
+        (deps.alert ?? raiseInsightsAlert)(INSIGHTS_FLUSH_FAILED_ALERT);
       }
     }
   }
@@ -302,8 +303,12 @@ export function recordSearch(
 const EMPTY_VOCABULARY: SearchVocabulary = { has: () => false };
 
 const REGISTRY = Symbol.for("fo.search.insights");
+const ALERT_HOOK = Symbol.for("fo.search.insights.alert");
 
-type RecorderHolder = { [REGISTRY]?: InsightsRecorder };
+type RecorderHolder = {
+  [REGISTRY]?: InsightsRecorder;
+  [ALERT_HOOK]?: (name: string) => void;
+};
 
 /** The process's recorder, shared by the boot hook and the page through `globalThis`. */
 export function searchInsightsRecorder(): InsightsRecorder | undefined {
@@ -317,6 +322,20 @@ export function installSearchInsights(
   const holder = globalThis as RecorderHolder;
   if (recorder === undefined) delete holder[REGISTRY];
   else holder[REGISTRY] = recorder;
+}
+
+/**
+ * Installs the process's alert raiser for the flush (the results page installs `raiseLegacyAlert`
+ * when it loads). Through `globalThis` because the boot hook that owns the flush cannot import the
+ * ops module: its bundle would carry the notification pipeline's fonts. A flush only fails after
+ * a search has been counted, which loaded the page, so the hook is in place by then.
+ */
+export function installInsightsAlert(raise: (name: string) => void): void {
+  (globalThis as RecorderHolder)[ALERT_HOOK] = raise;
+}
+
+function raiseInsightsAlert(name: string): void {
+  (globalThis as RecorderHolder)[ALERT_HOOK]?.(name);
 }
 
 /** The flush period (§2.10), from the configuration. */

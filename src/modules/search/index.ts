@@ -145,6 +145,7 @@ export {
   foundAnything,
   insightOutcomes,
   insightsRecorder,
+  installInsightsAlert,
   installSearchInsights,
   isStorableQuery,
   recordSearch,

@@ -40,6 +40,7 @@ import type { SearchEngine } from "./engine";
 import { type RateLimiter, searchGate } from "./gate";
 import {
   type InsightsRecorder,
+  installInsightsAlert,
   recordSearch,
   searchInsightsRecorder,
 } from "./insights";
@@ -131,6 +132,11 @@ export function slowSearchMonitor(raise: (alert: string) => void): {
 
 const slowSearches = slowSearchMonitor((alert) => {
   logger.error({ alert }, "search slow");
+  raiseLegacyAlert(alert);
+});
+
+// The insights flush raises `alert=search.insights_flush_failed` through this (§11).
+installInsightsAlert((alert) => {
   raiseLegacyAlert(alert);
 });
 

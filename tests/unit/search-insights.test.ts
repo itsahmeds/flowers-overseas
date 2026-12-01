@@ -24,6 +24,7 @@ import {
   type InsightsRecorder,
   type SearchVocabulary,
   insightsRecorder,
+  installInsightsAlert,
   installSearchInsights,
   isStorableQuery,
   normaliseForSearch,
@@ -308,6 +309,25 @@ describe("the recorder's own rules (§2.10, §11)", () => {
       INSIGHTS_FLUSH_FAILED_ALERT,
       INSIGHTS_FLUSH_FAILED_ALERT,
     ]);
+  });
+
+  it("raises through the process's hook when no raiser is injected; the results page installs it", async () => {
+    const hook = Symbol.for("fo.search.insights.alert");
+    expect(typeof (globalThis as Record<symbol, unknown>)[hook]).toBe(
+      "function",
+    );
+    const raised: string[] = [];
+    installInsightsAlert((name) => {
+      raised.push(name);
+    });
+    const recorder = insightsRecorder({
+      write: () => Promise.reject(new Error("down")),
+    });
+    for (let round = 1; round <= 3; round += 1) {
+      recorder.count(counted("roses"));
+      await recorder.flush();
+    }
+    expect(raised).toEqual([INSIGHTS_FLUSH_FAILED_ALERT]);
   });
 
   it("logs a successful flush with counts only", async () => {

@@ -19,7 +19,6 @@
  */
 import { sql } from "drizzle-orm";
 
-import { raiseLegacyAlert } from "@/modules/ops";
 import {
   INSIGHTS_FLUSH_MS,
   type InsightsBatch,
@@ -110,10 +109,9 @@ export function databaseInsightsRecorder(): InsightsRecorder {
       withSystemContext(INSIGHTS_FLUSH_JOB, (db) =>
         writeSearchInsights(batch, db),
       ),
+    // The alert goes through the hook the results page installs (`installInsightsAlert`): this
+    // file is loaded by `instrumentation.ts`, whose bundle must not carry the ops module.
     log: logger,
-    alert: (name) => {
-      raiseLegacyAlert(name);
-    },
   });
 }
 
