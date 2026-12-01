@@ -11,18 +11,11 @@
  * The database half is imported lazily, so the module barrel never pulls the florist module in.
  * Nothing here reads a buyer, an IP or a header (ADR-0006): the destination and the clock only.
  */
-import type { SQL } from "drizzle-orm";
-
-import {
-  type CountryIso2,
-  cmsSourceFor,
-  countryConfig,
-} from "../../../config/countries.ts";
-import { buildDatabaseConfigured } from "@/lib/build-login";
-import { appEnvironment } from "@/lib/env.schema";
+import { type CountryIso2, countryConfig } from "../../../config/countries.ts";
 import { logger } from "@/lib/logger";
 
 import { calendarDayProvider } from "../calendar-days/provider.ts";
+import type { CapacityExecutor } from "../db/capacity.ts";
 import type { IsoDate } from "../occasions/index.ts";
 import type { DayCapacity } from "./capacity.ts";
 import type { DeliveryCalendarDay, DeliveryCapacityDay } from "./types.ts";
@@ -42,10 +35,7 @@ export interface CapacityQuery {
   readonly mode: CapacityMode;
 }
 
-/** Any handle that runs one statement in an open transaction. */
-export interface CapacityExecutor {
-  execute(query: SQL): PromiseLike<readonly unknown[]>;
-}
+export type { CapacityExecutor };
 
 /** `dayCapacity` over `executor`'s transaction, its module loaded on first use. */
 export async function dayCapacityIn(
@@ -88,26 +78,12 @@ export interface CalendarFactsDeps {
   ) => Promise<readonly DeliveryCapacityDay[] | null>;
 }
 
-/** The capacity read of a running deployment: `null` wherever capacity is unmodelled. */
+/** The capacity read of a running deployment (`../db/delivery-facts.ts`), loaded on first use. */
 async function databaseCapacity(
   query: CapacityQuery,
 ): Promise<readonly DeliveryCapacityDay[] | null> {
-  // `next build` prerenders as `app_build`, which reads no orders: the page's first revalidate
-  // reads capacity, within the live 300 s window.
-  if (process.env["NEXT_PHASE"] === "phase-production-build") return null;
-  if (
-    cmsSourceFor(appEnvironment(process.env), buildDatabaseConfigured()) !==
-    "database"
-  ) {
-    return null;
-  }
-  if (!(await capacityFlagOn(query.countryIso))) return null;
-  const { withSystemContext } = await import("@/lib/db");
-  const days = await withSystemContext("delivery.capacity", (db) =>
-    dayCapacityIn(db, query),
-  );
-  // The state only: no count leaves this function (AC-28).
-  return days.map((day) => ({ date: day.date, state: day.state }));
+  const { runningCapacity } = await import("../db/delivery-facts.ts");
+  return runningCapacity(query);
 }
 
 const defaultDeps: CalendarFactsDeps = {
