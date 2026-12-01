@@ -182,7 +182,7 @@ task actually touches.
 | `[locale]/(checkout)/checkout/done/buyer-cancel.ts` | The confirmation's buyer cancel, the part that… | 018 |
 | `[locale]/(checkout)/checkout/done/page.tsx` | `/{locale}/checkout/done` (spec 010 §2… | 010 |
 | `[locale]/(checkout)/checkout/page.tsx` | `/{locale}/checkout` (spec 010 §2 "The… | 010 |
-| `[locale]/(checkout)/checkout/pay-actions.ts` | Step 3's two payment actions for the… | 013 |
+| `[locale]/(checkout)/checkout/pay-actions.ts` | The checkout's payment actions for the… | 013 |
 | `[locale]/(checkout)/checkout/return/route.ts` | GET: the 3DS and bank-redirect return;… | 013 |
 | `[locale]/(review)/review/[token]/actions.ts` | The review form's two server actions (spec 022a… | 022 |
 | `[locale]/(review)/review/[token]/page.tsx` | Review form: the buyer's one review of a… | 022 |
@@ -571,7 +571,7 @@ task actually touches.
 | Layer | Files |
 |---|---|
 | `tests/unit/` | 612 |
-| `tests/integration/` | 155 |
+| `tests/integration/` | 157 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

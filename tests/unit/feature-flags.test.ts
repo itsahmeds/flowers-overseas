@@ -32,7 +32,7 @@ import {
 /* -------------------------------------------------------------------------- */
 
 describe("T-16 — the registry", () => {
-  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags, spec 012b's placeholder window, spec 046's merchant.google_feed, spec 049's two subscriptions flags, spec 024's delivery.capacity spec 048's business.enquiry_form and spec 050's referrals.enabled", () => {
+  it("holds exactly spec 010's two checkout flags, spec 018's four, spec 013's payments.stripe, spec 022a's two review switches, spec 016's two rollback switches, spec 030a's payouts.accrue, spec 047's checkout.discount_codes, spec 025's alerts.push, spec 030b's payments.balance_fetch, spec 034's marketing.basket_reminder, spec 021's three risk flags, spec 012b's placeholder window, spec 046's merchant.google_feed, spec 049's two subscriptions flags, spec 024's delivery.capacity spec 048's business.enquiry_form, spec 050's referrals.enabled and spec 013's express checkout and four method flags", () => {
     expect(FEATURE_FLAGS.map((flag) => flag.key)).toEqual([
       "checkout.open",
       "checkout.demo_guard",
@@ -43,6 +43,11 @@ describe("T-16 — the registry", () => {
       "auth.provider.apple",
       "invoice.issue",
       "payments.stripe",
+      "checkout.express_checkout",
+      "payments.method.card",
+      "payments.method.apple_pay",
+      "payments.method.google_pay",
+      "payments.method.link",
       "reviews.invite",
       "reviews.trustpilot",
       "routing.auto",
@@ -74,6 +79,25 @@ describe("T-16 — the registry", () => {
       dirties: ["business"],
       description: expect.stringMatching(/\S/u) as unknown as string,
     });
+  });
+
+  it("registers spec 013's checkout.express_checkout per locale and per country, off by a seed row, dirtying nothing (X.2, X.10)", () => {
+    expect(flagDefinition("checkout.express_checkout")).toEqual({
+      key: "checkout.express_checkout",
+      scopeKinds: ["locale", "country"],
+      risk: "standard",
+      dirties: [],
+      description: expect.stringMatching(/\S/u) as unknown as string,
+    });
+    for (const key of [
+      "payments.method.card",
+      "payments.method.apple_pay",
+      "payments.method.google_pay",
+      "payments.method.link",
+    ] as const) {
+      expect(flagDefinition(key).scopeKinds).toEqual(["global"]);
+      expect(flagDefinition(key).dirties).toEqual([]);
+    }
   });
 
   it("registers spec 012b's placeholder window: global, high risk, dirties nothing, one way", () => {

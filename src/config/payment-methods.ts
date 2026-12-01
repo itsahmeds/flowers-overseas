@@ -165,6 +165,18 @@ const paymentMethods = [
     available: false,
     owningSpec: "013",
   },
+  // Spec 013 §14 A-founder-2026-10-25a X.6 (TASK-421): Link, EUR, GBP and PLN (its currencies
+  // are `METHOD_CAPABILITIES`' in `src/modules/payments/methods.ts`). `available` flips with card
+  // and Apple Pay when the Stripe account exists (TASK-266), as every row here: the footer prints
+  // the available names, and none can take a payment before then (spec 004 §8).
+  {
+    id: "link",
+    displayName: "Link",
+    kind: "wallet",
+    markets: [],
+    available: false,
+    owningSpec: "013",
+  },
 ] as const;
 
 /** Parsed at module load: a malformed registry throws on first import, never at request time. */

@@ -13946,5 +13946,25 @@
   "admin.calendar.entry.link": {
     "source": "human",
     "sourceHash": "70dee06c09148888cdc648e59118fd6e2eb6d16348141c2301c06ceff33bfdb7"
+  },
+  "admin.flags.description.checkout.express_checkout": {
+    "source": "human",
+    "sourceHash": "d643f47930589b156213dbd2fb9da7ec9e88871a571d78765004fb2b8a85e5b3"
+  },
+  "admin.flags.description.payments.method.card": {
+    "source": "human",
+    "sourceHash": "289e9f49e47c3f9580eddc046f457ac612a921e674f2e0c4a2ec9c32178c1360"
+  },
+  "admin.flags.description.payments.method.apple_pay": {
+    "source": "human",
+    "sourceHash": "867acb5a388a4bc4c66fbe2e5d6694db5ed978b85c96fcc6982bacf4d3ed99d9"
+  },
+  "admin.flags.description.payments.method.google_pay": {
+    "source": "human",
+    "sourceHash": "afe5bfaa220affbdb9e60464ca9a96c8e86c27ba4c6714922fdb28e29a2b46be"
+  },
+  "admin.flags.description.payments.method.link": {
+    "source": "human",
+    "sourceHash": "6fdc39431542b59209fbd1ef5064afbe40caddbd7f458d887a063ad98a16c535"
   }
 }

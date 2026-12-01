@@ -53,6 +53,7 @@ import {
   checkoutEchoCookieAttributes,
   encodeCheckoutEcho,
 } from "./echo";
+import { type ExpressPayOutcome, runPayExpress } from "./express";
 import { runPlaceOrder } from "./place";
 import { runReferralChoice } from "./reductions";
 import {
@@ -264,6 +265,24 @@ export async function keepCreditAction(
     keepCredit: form.get("keep") === "on",
   });
   redirect(stepPath(bound.data, "review"));
+}
+
+/**
+ * Step 3's express checkout (spec 013 §14 A-founder-2026-10-25a X.4; TASK-421): the island calls
+ * it after `elements.submit()` with the wallet's payer and the total its sheet showed, and gets
+ * the client secret or a refusal. Placed, the header's basket count is cleared, as on "Pay".
+ */
+export async function payExpressAction(
+  locale: unknown,
+  input: unknown,
+): Promise<ExpressPayOutcome> {
+  const bound = BoundLocaleSchema.safeParse(locale);
+  if (!bound.success) return { outcome: "refused", reason: "invalid" };
+  const outcome = await runPayExpress(await placingContext(bound.data), input);
+  if (outcome.outcome !== "refused") {
+    (await cookies()).delete(BASKET_COOKIE_NAME);
+  }
+  return outcome;
 }
 
 /**

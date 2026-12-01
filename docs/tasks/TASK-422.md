@@ -33,6 +33,7 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From TASK-421's feature PR #596 (2026-12-01): not started there.** The server side is merged with it: `runPayExpress` and `expressMethods` (`src/modules/checkout/express.ts`, barrel exports), the server action `payExpressStepAction(locale, input)` in `src/app/[locale]/(checkout)/checkout/pay-actions.ts` answering `{ outcome: 'pay', clientSecret }`, `{ outcome: 'refused', reason, old?, new?, location?, messageKey? }` or `{ outcome: 'done', location }`. The island calls it after `elements.submit()` with exactly `{ expectedTotalMinor, expectedCurrency, payer: { name, email, phone, countryIso } }`; on `refused` it calls `event.paymentFailed()` and shows the notice for `reason` (`price_changed` with both totals: `checkout.price.changed`; `buyer_invalid`: the email field error; `changed`: navigate to `location`; `unavailable`/`expired`/`refused`: the existing generic notices). `expressMethods(draft, locale)` gives the server-visible conditions for mounting the panel and loading Stripe.js on step 3. The intent's `payment_method_types` already include `link` when its flag is on; step 4's Payment Element `defaultValues.billingDetails`, `paymentMethodTypes` with `link` and `wallets` per flag (AC-58's element half) are this task's. No `checkout.express.*` key exists yet.
 
 ## Escalations
 
@@ -41,6 +42,9 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 - **G4 (design PR 417, 2026-10-25): button height and corners.** X.2 lists the element options "exactly" and sets neither `buttonHeight` nor an appearance border radius, so Stripe's defaults (44 px buttons, 4 px corners) would ship; the boards draw 54 px pills. Default the designer drew: 54 px pills (`buttonHeight: 54` and the pill radius), recorded in T-55's expected options. Open with the founder; the orchestrator carries a spec 013 pointer if he agrees.
 - **G5 (design PR 417, 2026-10-25): no ready wallet after load.** Removing the reserved panel moves the form, so X.2's "no layout shift" and "absent" cannot both hold after load. Default as drawn: space reserved while the element loads; when no method turns out ready, the panel and divider are removed, and the PR reports the measured shift at 390 px for the founder's decision. AC-62's zero-shift assertion runs on the ready path. Open.
 - **G2** applies to any wallet colour drawn outside Stripe's frames: one marked OKLCH block, as in TASK-415.
+- **G4 answered, founder (delegated), 2026-12-01.** The drawn default stands: 54 px pills (`buttonHeight: 54` and the pill radius), in T-55's expected options.
+- **G5 answered, founder (delegated), 2026-12-01.** The drawn default stands: space reserved while the element loads; when no wallet is ready, the panel and divider are removed; the PR reports the measured shift at 390 px.
+- **TASK-420 not built (orchestrator, 2026-12-01).** Step 3's CSP carries only §5.4's Stripe origins now; TASK-420 adds its two provider origins to `form-action` when it lands.
 
 ## Progress
 

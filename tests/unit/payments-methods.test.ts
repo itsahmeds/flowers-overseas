@@ -160,7 +160,64 @@ describe("paymentMethodTypesFor (spec 013 AC-7, T-07)", () => {
     }
   });
 
-  it("flags are named payments.method.{id}", () => {
-    expect(methodFlagKey("google-pay")).toBe("payments.method.google-pay");
+  it("flags are named payments.method.{id} in X.6's spelling", () => {
+    expect(methodFlagKey("google-pay")).toBe("payments.method.google_pay");
+    expect(methodFlagKey("apple-pay")).toBe("payments.method.apple_pay");
+    expect(methodFlagKey("link")).toBe("payments.method.link");
+  });
+});
+
+describe("Link (spec 013 §14 A-founder-2026-10-25a X.5, X.6; AC-7 as amended, T-07 half)", () => {
+  const WITH_LINK = registryWith([
+    "visa",
+    "mastercard",
+    "apple-pay",
+    "google-pay",
+    "link",
+  ]);
+
+  it("link is in payment_method_types when its flag is on", () => {
+    const types = paymentMethodTypesFor(
+      { buyerCountryDeclared: "DE", currency: "EUR" },
+      { registry: WITH_LINK, enabledFlags: ALL_FLAGS },
+    );
+    expect(types.providerTypes).toEqual(["card", "link"]);
+  });
+
+  it("link is not in payment_method_types when its flag is off", () => {
+    const flags = new Set(ALL_FLAGS);
+    flags.delete("payments.method.link");
+    const types = paymentMethodTypesFor(
+      { buyerCountryDeclared: "DE", currency: "EUR" },
+      { registry: WITH_LINK, enabledFlags: flags },
+    );
+    expect(types.providerTypes).toEqual(["card"]);
+  });
+
+  it("link serves GBP, EUR and PLN and nothing else", () => {
+    const link = METHOD_CAPABILITIES.find((row) => row.id === "link");
+    expect(link?.currencies).toEqual(["GBP", "EUR", "PLN"]);
+    expect(link?.providerType).toBe("link");
+  });
+
+  it("available is true only for card (with Apple Pay and Google Pay) and link", () => {
+    const allowed = new Set([
+      "visa",
+      "mastercard",
+      "apple-pay",
+      "google-pay",
+      "link",
+    ]);
+    for (const method of PAYMENT_METHODS) {
+      if (method.available) expect(allowed.has(method.id)).toBe(true);
+    }
+    expect(PAYMENT_METHODS.find((method) => method.id === "link")).toEqual({
+      id: "link",
+      displayName: "Link",
+      kind: "wallet",
+      markets: [],
+      available: false,
+      owningSpec: "013",
+    });
   });
 });

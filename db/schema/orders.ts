@@ -321,11 +321,20 @@ export const order = pgTable(
      * for a monthly-flowers delivery paid with its plan (no payment row of its own, ever).
      */
     funding: text("funding").notNull().default("payment"),
+    /**
+     * Spec 013 §14 A-founder-2026-10-25a X.10 (`0062`, TASK-421): `checkout` for an order placed
+     * through the checkout steps, `checkout_express` for one paid with a wallet on step 3.
+     */
+    checkoutChannel: text("checkout_channel").notNull().default("checkout"),
   },
   (table) => [
     check(
       "order_funding_check",
       sql`${table.funding} in ('payment', 'subscription')`,
+    ),
+    check(
+      "order_checkout_channel_check",
+      sql`${table.checkoutChannel} in ('checkout', 'checkout_express')`,
     ),
     unique("order_public_token_key").on(table.publicToken),
     foreignKey({

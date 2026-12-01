@@ -198,6 +198,7 @@ export {
   keepCreditAction,
   removeBasketOfferAction,
   payAction,
+  payExpressAction,
   paymentDeclinedAction,
   removeDiscountAction,
   placeOrderAction,
@@ -243,6 +244,22 @@ export {
   type PayOutcome,
   type UnpaidPurchase,
 } from "./pay";
+// Spec 013 §14 A-founder-2026-10-25a (TASK-421): express checkout on step 3, server side.
+export {
+  EXPRESS_FLAG_KEY,
+  EXPRESS_METHOD_FLAGS,
+  ExpressPayInputSchema,
+  expressBuyer,
+  expressMethods,
+  expressRefusals,
+  runPayExpress,
+  type ExpressContext,
+  type ExpressFlagReader,
+  type ExpressMethods,
+  type ExpressPayInput,
+  type ExpressPayOutcome,
+  type ExpressRefusal,
+} from "./express";
 export {
   demoPaymentStep,
   paymentStepFor,
