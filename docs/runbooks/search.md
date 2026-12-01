@@ -29,7 +29,7 @@ destination (the filters).
   down, so the page is at most a minute behind. A crash or a failed write loses that minute.
 - **Retention.** Query rows are deleted 90 days after their day and totals 400 days after, by the
   scheduled `retention.sweep`. The counts are disposable by design: nothing else is derived from
-  them, and rolling back migration `0063_search_insights` drops them with no loss that matters.
+  them, and rolling back migration `0064_search_insights` drops them with no loss that matters.
 - **Rights requests.** No stored row can single out a person (no IP address, user agent, cookie,
   session, account or time of day), so an access or erasure request is answered that we hold
   nothing linkable to them (GDPR Art. 11; RoPA row 37).

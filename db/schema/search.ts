@@ -1,6 +1,6 @@
 /**
  * Drizzle definitions for site search's anonymised insight counts (spec 045 §2.10, §5.1;
- * migration `0063_search_insights`; TASK-407).
+ * migration `0064_search_insights`; TASK-407).
  *
  *  - `searchQueryDaily`: per (day, locale, destination, normalised query, outcome) a count, for
  *    the queries `isStorableQuery` keeps (`src/modules/search/insights.ts`); the CHECK on

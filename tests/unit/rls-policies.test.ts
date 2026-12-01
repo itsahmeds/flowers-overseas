@@ -279,7 +279,7 @@ describe("migration 0011 — each class gets exactly its policies", () => {
       "waitlist_signup",
       // spec 046 §5.1 (0055, TASK-454): the feed parity runs.
       "merchant_feed_check",
-      // spec 045 §5.1 (0063, TASK-407): site search's anonymised counts.
+      // spec 045 §5.1 (0064, TASK-407): site search's anonymised counts.
       "search_query_daily",
       "search_day_total",
     ]);

@@ -1,7 +1,7 @@
--- 0063_search_insights: site search's anonymised insight counts (spec 045 §2.8, §2.10, §5.1
+-- 0064_search_insights: site search's anonymised insight counts (spec 045 §2.8, §2.10, §5.1
 -- "NNNN_search_insights", §8; AC-24, AC-32; TASK-407).
 --
--- Numbered 0063: the next after main's last (0062) when this branch was pushed.
+-- Numbered 0064: the next after main's last (0063_catalogue_import) when this branch was pushed.
 --
 --   A. `search_query_daily`: per (day, locale, destination, normalised query, outcome) a count. A
 --      query is stored only when `isStorableQuery` passes (`src/modules/search/insights.ts`); the
@@ -18,7 +18,7 @@
 --
 -- No IP address, user agent, cookie, session, user id or time of day is stored anywhere here.
 --
--- Rollback: `0063_search_insights.down.sql`.
+-- Rollback: `0064_search_insights.down.sql`.
 
 SET LOCAL ROLE app_owner;
 

@@ -1041,6 +1041,8 @@ describe.skipIf(server.url === undefined)(
             ["buyer_personal", "applied"],
             // spec 050 §5.1 (TASK-484): the card fingerprint HMAC after 13 months.
             ["card_fingerprint_hmac", "applied"],
+            // spec 012b §14.9 (`0063`, TASK-319): an upload's cell text after one day.
+            ["catalogue_import_payload", "applied"],
             ["checkout_draft", "applied"],
             // spec 010 §14 A-founder-2026-10-22 item 2 C (`0020`); TASK-207's handler.
             ["checkout_draft_personal", "applied"],
@@ -1083,7 +1085,7 @@ describe.skipIf(server.url === undefined)(
             ["risk_review", "applied"],
             // spec 018 §14 C.11 (TASK-352).
             ["saved_recipient", "applied"],
-            // spec 045 §2.10 (`0063`, TASK-407): site search's anonymised counts.
+            // spec 045 §2.10 (`0064`, TASK-407): site search's anonymised counts.
             ["search_day_total", "applied"],
             ["search_query_daily", "applied"],
             // spec 049 §5.1 (TASK-481): a plan's recipient and card; an unpaid plan's fields.

@@ -448,7 +448,7 @@ export const SYSTEM_WRITE_ADMIN_READ_TABLES = [
   // spec 046 §5.1 (migration `0055_merchant_feed_check`, TASK-454): the feed parity runs, written by
   // `merchant.feed.verify`'s system transactions; an admin reads the last runs (TASK-455).
   "merchant_feed_check",
-  // spec 045 §5.1 (migration `0063_search_insights`, TASK-407): site search's anonymised counts,
+  // spec 045 §5.1 (migration `0064_search_insights`, TASK-407): site search's anonymised counts,
   // written by the insights flush's system transaction; an admin reads them (`/admin/search`).
   "search_query_daily",
   "search_day_total",

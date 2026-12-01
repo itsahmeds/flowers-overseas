@@ -1,7 +1,7 @@
 /**
  * Spec 045's search insights against a migrated PG16 (TASK-407, TASK-408):
  *
- *  - T-32 (AC-32, the `search_insights` half): `0063_search_insights` up, down, up restores the
+ *  - T-32 (AC-32, the `search_insights` half): `0064_search_insights` up, down, up restores the
  *    schema and retention facts exactly; the CHECKs refuse a `query_norm` of `ul lipowa 5` and of
  *    `a`, a lower-case destination, and a `no_result_searches` or `withheld_searches` above
  *    `searches`; RLS: the system writes, an admin reads, a customer and a partner see nothing.
@@ -51,7 +51,7 @@ import {
 import { runnerOf, sqlText } from "./support/sql-runner.ts";
 
 const server = await probeLocalServer();
-const BEFORE = "0062";
+const BEFORE = "0063";
 const DAY_MS = 86_400_000;
 
 /** The schema and retention facts a round trip must restore exactly. */
@@ -84,7 +84,7 @@ function dayOf(now: Date, daysAgo: number): string {
 }
 
 describe.skipIf(server.url === undefined)(
-  `spec 045 — 0063 up, down, up, the CHECKs and RLS${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
+  `spec 045 — 0064 up, down, up, the CHECKs and RLS${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
   () => {
     let scratch: ScratchDatabase;
 

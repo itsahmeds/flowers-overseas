@@ -1,4 +1,4 @@
--- Rollback of 0063_search_insights (spec 045 §5.1; TASK-407): the retention rows, then the two
+-- Rollback of 0064_search_insights (spec 045 §5.1; TASK-407): the retention rows, then the two
 -- tables (their policies go with them), in reverse order. The counts are disposable by design
 -- (`docs/runbooks/search.md`): nothing else derives from them and no admin choice is lost.
 
