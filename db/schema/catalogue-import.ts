@@ -1,5 +1,5 @@
 /**
- * `catalogue_import` (spec 012b §14.9; migration `0062_catalogue_import.sql`; TASK-319).
+ * `catalogue_import` (spec 012b §14.9; migration `0063_catalogue_import.sql`; TASK-319).
  *
  * The typed mirror of the hand-written migration: one bulk upload, its preview counts and plan
  * hash, and `payload`, the normalised cell text per row (never the file, never its name), which

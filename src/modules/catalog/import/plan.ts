@@ -610,6 +610,7 @@ function sellingPrice(context: RowContext, payout: Payout | undefined): PlanPric
       return null;
     }
     amountMinor = parsed.amountMinor;
+    if (open !== undefined && open.retailMinor === amountMinor) return null;
     for (const item of priceViolations({ amountMinor, currency, countryCurrency: currency }, "price")) {
       issues.add(row.line, item.rule, "price");
     }
@@ -757,4 +758,63 @@ export function warningsByRule(plan: ImportPlan): Map<string, PlanRow[]> {
     }
   }
   return out;
+}
+
+/**
+ * `exportFloristRows`' pure half (AC-40): one row per (SKU, size, country with an open price) of
+ * the florist's `real` products, with current values as the template's cell text, copy only in
+ * `locales` (the uploader's). Uploaded back unchanged, every row plans as `skip`.
+ */
+export function floristExportRows(
+  snapshot: ImportSnapshot,
+  floristCode: string,
+  locales: readonly string[],
+): Record<string, string>[] {
+  const rows: Record<string, string>[] = [];
+  const products = [...snapshot.products.values()]
+    .filter((item) => item.source === "real" && item.mappings.some((mapping) => mapping.floristCode === floristCode))
+    .sort((a, b) => a.sku.localeCompare(b.sku));
+  for (const item of products) {
+    const copy: Record<string, string> = {};
+    for (const locale of launchLocales.filter((code) => locales.includes(code))) {
+      const text = item.copy[locale];
+      if (text === undefined) continue;
+      for (const field of COPY_FIELDS) {
+        const value = String(text[COPY_KEY[field]]);
+        if (value !== "") copy[`${field}_${locale}`] = value;
+      }
+    }
+    const tiers = [...item.tiers].sort((a, b) => a.sort - b.sort || a.tierKey.localeCompare(b.tierKey));
+    for (const tier of tiers) {
+      const mapping = item.mappings.find(
+        (entry) => entry.floristCode === floristCode && (entry.tierKey === tier.tierKey || entry.tierKey === null),
+      );
+      const prices = item.prices
+        .filter((price) => price.tierKey === tier.tierKey)
+        .sort((a, b) => a.iso2.localeCompare(b.iso2));
+      for (const price of prices) {
+        const country = snapshot.countries.get(price.iso2);
+        if (country === undefined || !isCurrencyCode(country.currency)) continue;
+        const row: Record<string, string> = {
+          sku: item.sku,
+          florist: floristCode,
+          ...Object.fromEntries(DETAIL_COLUMNS.filter((id) => id !== "florist" && (item.details[id] ?? "") !== "").map((id) => [id, item.details[id] ?? ""])),
+          size: tier.tierKey,
+          ...(tier.stems === null ? {} : { size_stems: String(tier.stems) }),
+          size_sort: String(tier.sort),
+          size_default: tier.isDefault ? "yes" : "no",
+          country: price.iso2,
+          price: minorText(price.retailMinor, country.currency),
+          currency: country.currency,
+          ...copy,
+        };
+        if (mapping !== undefined && isCurrencyCode(mapping.currency)) {
+          row["florist_price"] = minorText(mapping.payoutMinor, mapping.currency);
+          row["florist_currency"] = mapping.currency;
+        }
+        rows.push(row);
+      }
+    }
+  }
+  return rows;
 }

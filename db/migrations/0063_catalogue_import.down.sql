@@ -1,4 +1,4 @@
--- Rollback of 0062_catalogue_import (spec 012b §14.9 "Rollback"; TASK-319).
+-- Rollback of 0063_catalogue_import (spec 012b §14.9 "Rollback"; TASK-319).
 --
 -- Detaches the audit trigger, restores the audit mask list `0058_subscription_audit` left, deletes
 -- the retention row and drops `catalogue_import`. Products, prices and mappings an applied import

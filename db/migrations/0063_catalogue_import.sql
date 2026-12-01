@@ -1,4 +1,4 @@
--- 0062_catalogue_import: one bulk upload of a florist's bouquets and prices, its preview counts and
+-- 0063_catalogue_import: one bulk upload of a florist's bouquets and prices, its preview counts and
 -- its 24-hour payload (spec 012b §14.9, AC-42, AC-47; TASK-319).
 --
 --   A. `catalogue_import`: who uploaded what kind of file, when, the counts and plan hash of its
@@ -12,7 +12,7 @@
 --   D. Audit: spec 012's `audit_row_change()` attached; `audit_mask_columns()` gains `payload`, so
 --      no cell value reaches `audit_log` (AC-47).
 --
--- Rollback: `0062_catalogue_import.down.sql`.
+-- Rollback: `0063_catalogue_import.down.sql`.
 
 SET LOCAL ROLE app_owner;
 
