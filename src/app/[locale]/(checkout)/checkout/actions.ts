@@ -29,6 +29,7 @@ import {
   checkoutScreen,
   encodeCheckoutEcho,
   isDraftToken,
+  keepCreditAction,
   placeOrderAction,
   removeDiscountAction,
   saveBuyerStep,
@@ -232,6 +233,9 @@ export async function checkoutAction(form: FormData): Promise<void> {
       discount: outcome.notice,
     });
   }
+
+  // Spec 050 (TASK-486): "Keep my credit for later" (`keep=on`) and "Use my store credit".
+  if (intent === "keepCredit") await keepCreditAction(locale, posted);
 
   if (
     intent === "card" &&

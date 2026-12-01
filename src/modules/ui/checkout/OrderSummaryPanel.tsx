@@ -89,6 +89,15 @@ export interface OrderSummaryPanelProps {
   readonly discountLine?: { readonly label: ReactNode; readonly amount: Money };
   /** Spec 047: step 4's code control, between the lines and "You pay" (the boards). */
   readonly discountControl?: ReactNode;
+  /**
+   * Spec 050 (TASK-486): the friend's offer and store credit, after the code's line, each drawn
+   * negative like it; `id` names the line (`friend`, `credit`).
+   */
+  readonly reductionLines?: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly amount: Money;
+  }[];
   /** Extra classes on the panel (the page hides or flattens it on a phone, per the boards). */
   readonly className?: string;
   /** Extra classes on the title and the bouquet row (step 3 on a phone draws neither). */
@@ -122,6 +131,7 @@ export function OrderSummaryPanel({
   lineLabels = "plain",
   discountLine,
   discountControl,
+  reductionLines = [],
   className,
   headClassName,
 }: OrderSummaryPanelProps): ReactElement {
@@ -213,6 +223,18 @@ export function OrderSummaryPanel({
             </dd>
           </div>
         )}
+        {reductionLines.map((line) => (
+          <div
+            className="text-ui flex justify-between gap-[16px]"
+            data-fo-reduction-line={line.id}
+            key={line.id}
+          >
+            <dt className="text-ink-2">{line.label}</dt>
+            <dd className="text-included m-0 font-bold [font-variant-numeric:tabular-nums]">
+              {discountAmountText(line.amount, locale)}
+            </dd>
+          </div>
+        ))}
       </dl>
       {discountControl}
       <div

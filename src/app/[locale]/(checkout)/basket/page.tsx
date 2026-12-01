@@ -6,18 +6,22 @@ import type { ReactElement } from "react";
 
 import { infoPageLocation } from "@/config/info-pages";
 import { isLocaleCode } from "@/config/locales";
+import { REFERRALS_CONFIG } from "@/config/referrals";
 import { corridorShopEntry } from "@/modules/catalog";
 import {
   CHECKOUT_COOKIE_NAME,
   type StepState,
   isDraftToken,
   loadBasketPage,
+  removeBasketOfferAction,
   removeLineAction,
   updateSelection,
   useNextDateAction as nextDateAction,
 } from "@/modules/checkout";
 import { missingInfoPageLinkIds } from "@/modules/content";
 import { localePath, routableLocale } from "@/modules/i18n";
+import { withExecutor } from "@/modules/orders";
+import { basketOffer, referralsProgrammeOn } from "@/modules/referrals";
 import { transactionalMetadata } from "@/modules/seo";
 
 import { BasketView } from "./BasketView";
@@ -81,7 +85,8 @@ export default async function BasketRoute({
   const locale = routableLocale(requested)?.code;
   if (locale === undefined || !isLocaleCode(locale)) notFound();
   setRequestLocale(locale);
-  const value = (await cookies()).get(CHECKOUT_COOKIE_NAME)?.value ?? null;
+  const jar = await cookies();
+  const value = jar.get(CHECKOUT_COOKIE_NAME)?.value ?? null;
   const page = await loadBasketPage({
     token: isDraftToken(value) ? value : null,
     locale,
@@ -95,13 +100,25 @@ export default async function BasketRoute({
   const guarantee = missingInfoPageLinkIds(locale).includes("guarantee")
     ? undefined
     : localePath(locale, infoPageLocation("guarantee", locale).segmentKey);
+  // Spec 050 §5.3 "Basket" (TASK-486): `fo_ref`, read on this no-store page only.
+  const referral = jar.get(REFERRALS_CONFIG.cookies.code)?.value ?? null;
+  const listTotal =
+    page.kind === "lines" && page.mode !== "demo" ? page.total : null;
+  const offer =
+    referral !== null && listTotal !== null && (await referralsProgrammeOn())
+      ? await withExecutor(undefined, "referrals.basket", (executor) =>
+          basketOffer(executor, { codeText: referral, listTotal }),
+        )
+      : null;
   return (
     <BasketView
       actions={{
         remove: formAction(removeLineAction.bind(null, locale, IDLE)),
         useNextDate: formAction(nextDateAction.bind(null, locale, IDLE)),
         confirmPrice: formAction(updateSelection.bind(null, locale, IDLE)),
+        removeOffer: removeBasketOfferAction.bind(null, locale),
       }}
+      offer={offer}
       hrefs={{
         home,
         checkout: localePath(locale, "home", "checkout"),

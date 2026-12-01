@@ -194,6 +194,8 @@ export {
 } from "./steps";
 export {
   applyDiscountAction,
+  keepCreditAction,
+  removeBasketOfferAction,
   payAction,
   paymentDeclinedAction,
   removeDiscountAction,

@@ -265,7 +265,7 @@ export type ReferralChoice =
   { readonly referralRemoved: true } | { readonly keepCredit: boolean };
 
 /**
- * `removeReferralOfferAction` and `keepCreditAction` without Next: the choice on the open draft,
+ * `removeBasketOfferAction` and `keepCreditAction` without Next: the choice on the open draft,
  * under its row lock. `expired` when the draft is gone or placed; step 4 then re-renders with the
  * total the choice gives.
  */

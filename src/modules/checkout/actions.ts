@@ -26,6 +26,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { isLocaleCode } from "@/config/locales";
+import { REFERRALS_CONFIG } from "@/config/referrals";
 import { getBuyerContext } from "@/lib/auth/buyer";
 import { consentSources, readAnalyticsContext } from "@/modules/analytics";
 
@@ -235,16 +236,18 @@ export async function removeDiscountAction(
 }
 
 /**
- * Step 4's "Remove offer" (spec 050 §5.3, AC-17; TASK-485): the friend's offer leaves the draft;
- * step 4 shows the total without it.
+ * The basket's "Remove offer" (spec 050 §5.3 "Basket", AC-17; TASK-486; `basket-*`): both
+ * referral cookies go, and a draft that already holds the friend's code marks it removed, so
+ * step 4 shows the total without it and placement writes no referral. Back to the basket.
  */
-export async function removeReferralOfferAction(
-  locale: unknown,
-): Promise<void> {
+export async function removeBasketOfferAction(locale: unknown): Promise<void> {
   const bound = BoundLocaleSchema.safeParse(locale);
   if (!bound.success) redirect("/");
+  const jar = await cookies();
+  jar.delete({ name: REFERRALS_CONFIG.cookies.code, path: "/" });
+  jar.delete({ name: REFERRALS_CONFIG.cookies.note, path: "/" });
   await runReferralChoice(await context(bound.data), { referralRemoved: true });
-  redirect(stepPath(bound.data, "review"));
+  redirect(`/${bound.data}/basket`);
 }
 
 /**

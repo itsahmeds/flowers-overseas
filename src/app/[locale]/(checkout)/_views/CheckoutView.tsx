@@ -46,6 +46,7 @@ import { infoPageExists, infoPagePath } from "@/modules/content";
 import {
   countGraphemes,
   formatDate,
+  formatCurrencyName,
   formatDateParts,
   formatMoney,
   formatNumber,
@@ -1377,6 +1378,120 @@ function discountPieces(
   return line === undefined ? { control } : { line, control };
 }
 
+/* -------------------------------------------------------------------------- */
+/* The friend's offer and store credit (spec 050, TASK-486)                     */
+/* -------------------------------------------------------------------------- */
+
+/** `.gr-calm`: a quiet note under the lines. */
+const REFERRAL_NOTE =
+  "rounded-field bg-paper-2 text-ink mt-[12px] px-[14px] py-[12px] text-sm leading-(--line-height-tight) shadow-[inset_0_0_0_1px_var(--color-rule)]";
+/** `.gr-rm`: a text button, at least 44 px tall. */
+const REFERRAL_BUTTON =
+  "text-link inline-flex min-h-(--target-min) cursor-pointer items-center border-0 bg-transparent p-0 text-sm underline underline-offset-[4px] [font:inherit]";
+
+/** Why the friend's offer gives the first-order sentence (§5.3: the same words for all three). */
+const FIRST_ORDER_ONLY = new Set([
+  "not_first_order",
+  "is_referrer",
+  "code_velocity",
+]);
+
+/**
+ * Spec 050 §5.3 "Step 3" read as step 4 (§14 item 2; AC-13, AC-23, AC-30, AC-32; `checkout-*`):
+ * the reduction lines wherever the summary shows the total, and on step 4 the one note the
+ * offer's state gives and the credit's control. Amounts are transaction money: minor digits kept.
+ */
+export function referralPieces(
+  screen: StepScreen,
+  action: CheckoutAction,
+  t: Translate,
+): {
+  readonly lines: readonly { id: string; label: string; amount: Money }[];
+  readonly notes: ReactNode;
+} {
+  const quote = screen.reductions?.quote ?? null;
+  const currency = screen.total?.currency;
+  if (quote === null || currency === undefined)
+    return { lines: [], notes: null };
+  const money = (amountMinor: number): Money =>
+    MoneySchema.parse({ amountMinor, currency });
+  const { friend, credit } = quote;
+  const lines = [
+    ...(friend?.kind === "applied"
+      ? [
+          {
+            id: "friend",
+            label: t("reduction.friendOffer"),
+            amount: money(friend.amountMinor),
+          },
+        ]
+      : []),
+    ...(credit?.kind === "applied"
+      ? [
+          {
+            id: "credit",
+            label: t("reduction.storeCredit"),
+            amount: money(credit.amountMinor),
+          },
+        ]
+      : []),
+  ];
+  if (screen.step !== "review") return { lines, notes: null };
+  const locale = screen.locale;
+  const note = (text: string, id: string): ReactElement => (
+    <div className={REFERRAL_NOTE} data-fo-referral-note={id}>
+      <p className="m-0">{text}</p>
+    </div>
+  );
+  const friendNote =
+    friend?.kind === "one_offer"
+      ? note(t("referral.oneOffer"), "oneOffer")
+      : friend?.kind === "ineligible" && FIRST_ORDER_ONLY.has(friend.reason)
+        ? note(t("referral.firstOrderOnly"), "firstOrderOnly")
+        : friend?.kind === "ineligible" &&
+            friend.reason === "below_minimum" &&
+            friend.shortMinor !== undefined
+          ? note(
+              t("referral.addMore", {
+                difference: formatMoney(money(friend.shortMinor), locale),
+                amount: formatMoney(money(friend.amountMinor), locale),
+              }),
+              "addMore",
+            )
+          : null;
+  const creditControl =
+    credit?.kind === "applied" || credit?.kind === "kept" ? (
+      <div
+        className="-mt-[4px] flex justify-end"
+        data-fo-credit-control={credit.kind}
+      >
+        <form action={action} className="contents">
+          {routing("keepCredit", screen)}
+          {credit.kind === "applied" ? hidden("keep", "on") : null}
+          <button className={REFERRAL_BUTTON} type="submit">
+            {t(credit.kind === "applied" ? "credit.keep" : "credit.use")}
+          </button>
+        </form>
+      </div>
+    ) : credit?.kind === "other_currency" ? (
+      note(
+        t("credit.otherCurrency", {
+          currency: formatCurrencyName(credit.currency, locale),
+        }),
+        "otherCurrency",
+      )
+    ) : null;
+  return {
+    lines,
+    notes: (
+      <>
+        {creditControl}
+        {friendNote}
+      </>
+    ),
+  };
+}
+
 /** A step of the checkout: banner, progress, the step's form, the summary, the phone's bar. */
 export async function CheckoutStepPage({
   screen,
@@ -1403,6 +1518,7 @@ export async function CheckoutStepPage({
   const summary = summaryFor(screen, all, t);
   const total = screen.total;
   const discount = discountPieces(screen, echo, action, t, all);
+  const referral = referralPieces(screen, action, t);
   // Spec 013 (TASK-262): step 3 pays through the registered Stripe step in `test` and `live`.
   const paying = screen.mode === "test" || screen.mode === "live";
   const gone =
@@ -1644,9 +1760,17 @@ export async function CheckoutStepPage({
               {...(discount.line === undefined
                 ? {}
                 : { discountLine: discount.line })}
-              {...(discount.control === undefined
+              {...(discount.control === undefined && referral.notes === null
                 ? {}
-                : { discountControl: discount.control })}
+                : {
+                    discountControl: (
+                      <>
+                        {referral.notes}
+                        {discount.control}
+                      </>
+                    ),
+                  })}
+              reductionLines={referral.lines}
               locale={locale}
               title={t("summary.title")}
               total={total}
