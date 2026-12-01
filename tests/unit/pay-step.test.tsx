@@ -476,7 +476,7 @@ vi.mock("../../src/app/[locale]/(checkout)/checkout/pay-actions.ts", () => ({
   payDeclinedAction: vi.fn(),
 }));
 
-const { preContractRows } =
+const { planPreContractRows, preContractRows } =
   await import("../../src/app/[locale]/(checkout)/_views/PayStep.tsx");
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -499,6 +499,64 @@ function text(html: string): string {
 }
 
 const GBP = { amountMinor: 4590, currency: "GBP" as const };
+
+describe("a monthly-flowers plan's pre-contract block (spec 049 §8, AC-7; TASK-482)", () => {
+  const review = {
+    deliveries: 6,
+    dates: [
+      "2026-11-06",
+      "2026-12-07",
+      "2027-01-07",
+      "2027-02-06",
+      "2027-03-06",
+      "2027-04-06",
+    ],
+    price: {
+      perDeliveryMinor: 4690,
+      totalMinor: 28_140,
+      currency: "GBP",
+      vatPerDelivery: [
+        { rateBp: 800, netMinor: 4343, vatMinor: 347, grossMinor: 4690 },
+      ],
+      discountBp: 0,
+      base: { currency: "PLN", perDeliveryMinor: 23_900 },
+    },
+  } as const;
+
+  it("states what is bought, the one total and each delivery's price, the duration with no renewal, cancelling and the seller", () => {
+    const rows = planPreContractRows(
+      en,
+      { review: review as never, size: "18 stems", city: "Warszawa" },
+      "en-gb",
+    );
+    expect(rows).toEqual([
+      {
+        term: "What you buy",
+        details: [
+          "Monthly flowers to Warszawa, 18 stems, with a printed card, 6 deliveries on the dates above",
+        ],
+      },
+      {
+        term: "Total",
+        details: ["£281.40 (£46.90 each), VAT and delivery included"],
+      },
+      { term: "How long", details: ["6 months. It does not renew."] },
+      {
+        term: "Cancelling",
+        details: [
+          "You can cancel at any time. We refund every delivery we have not started preparing. Flowers are fresh, so a delivery cannot be cancelled once we start preparing it.",
+        ],
+      },
+      { term: "Seller", details: expect.arrayContaining(["Flowers Overseas"]) },
+    ]);
+    expect(en("checkout.legal.plan.payButton", { amount: "£281.40" })).toBe(
+      "Pay £281.40 and order",
+    );
+    for (const row of rows) {
+      expect(relayMatches(row.details.join(" "), "en-gb")).toEqual([]);
+    }
+  });
+});
 
 describe("the pre-contract block (AC-3, spec 010 AC-77)", () => {
   const item = {
