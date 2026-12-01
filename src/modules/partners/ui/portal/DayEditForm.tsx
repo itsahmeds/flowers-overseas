@@ -15,8 +15,6 @@
  */
 import { type ReactElement, useActionState, useState } from "react";
 
-import { Button } from "@/modules/ui";
-
 import type { DayActionState } from "../../capacity/days-form.ts";
 
 const IDLE: DayActionState = { status: "idle", message: "" };
@@ -51,6 +49,15 @@ export interface DayEditFormProps {
 }
 
 const MAX = 500;
+
+/**
+ * The sheet's small pill and quiet link (`.btn.sm`, `.btn.quiet`), drawn here: a client island
+ * may not pull the `@/modules/ui` barrel, whose server modules would enter the browser bundle.
+ */
+const PRIMARY =
+  "bg-accent text-accent-ink text-ui inline-flex min-h-(--target-min) cursor-pointer items-center justify-center rounded-full border-0 px-[20px] font-bold whitespace-nowrap aria-busy:bg-accent-strong max-md:w-full";
+const QUIET =
+  "text-link text-ui inline-flex min-h-(--target-min) cursor-pointer items-center border-0 bg-transparent p-0 underline decoration-[1.5px] underline-offset-[5px]";
 
 const ROUND =
   "bg-card text-ink inline-grid size-(--target-min) cursor-pointer place-items-center rounded-full border-0 text-[22px] leading-none shadow-[inset_0_0_0_1.5px_var(--color-field-edge)]";
@@ -146,48 +153,35 @@ export function DayEditForm({
       )}
       <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
         {dayOff ? (
-          <Button
+          <button
             type="submit"
-            size="sm"
             name="intent"
             value="on"
-            busy={pending}
+            aria-busy={pending}
+            className={PRIMARY}
           >
             {labels.reopen}
-          </Button>
+          </button>
         ) : (
-          <Button
+          <button
             type="submit"
-            size="sm"
             name="intent"
             value={date === null ? "default" : "set"}
-            busy={pending}
-            className="max-md:w-full"
+            aria-busy={pending}
+            className={PRIMARY}
           >
             {pending ? labels.saving : labels.save}
-          </Button>
+          </button>
         )}
         {date !== null && !dayOff && labels.useUsual !== undefined ? (
-          <Button
-            type="submit"
-            size="sm"
-            variant="quiet"
-            name="intent"
-            value="usual"
-          >
+          <button type="submit" name="intent" value="usual" className={QUIET}>
             {labels.useUsual}
-          </Button>
+          </button>
         ) : null}
         {date !== null && !dayOff && labels.dayOff !== undefined ? (
-          <Button
-            type="submit"
-            size="sm"
-            variant="quiet"
-            name="intent"
-            value="off"
-          >
+          <button type="submit" name="intent" value="off" className={QUIET}>
             {labels.dayOff}
-          </Button>
+          </button>
         ) : null}
       </div>
       {answer}
