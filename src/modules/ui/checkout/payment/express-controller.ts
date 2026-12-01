@@ -260,6 +260,26 @@ export function exactLineItems(
   return sum === amountMinor ? items : null;
 }
 
+/**
+ * Each delivery's amount once a code's shares are taken off it (spec 047 `allocateDiscount`, which
+ * spreads the discount over every eligible line of every delivery; §13 Q15 Option B, TASK-448),
+ * so the sheet keeps one `lineItems` entry per delivery and they sum to the reduced total.
+ */
+export function amountAfterShares(
+  position: number,
+  amountMinor: number,
+  shares: readonly {
+    readonly position: number;
+    readonly shareMinor: number;
+  }[],
+): number {
+  return shares.reduce(
+    (left, share) =>
+      share.position === position ? left - share.shareMinor : left,
+    amountMinor,
+  );
+}
+
 const ISO2 = /^[A-Z]{2}$/u;
 
 /** X.3: exactly `{ name, email, phone, countryIso }` from the wallet; nothing else. */

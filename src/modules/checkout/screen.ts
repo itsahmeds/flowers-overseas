@@ -172,8 +172,10 @@ export interface StepScreen {
     readonly refusal: DiscountRefusal;
   } | null;
   /**
-   * Step 4's code control: `null` when `checkout.discount_codes` is off for the basket (or on any
-   * other step); else whether the field is locked and for how many minutes.
+   * The code control: `null` when `checkout.discount_codes` is off for the basket, or on a step
+   * without it; else whether the field is locked and for how many minutes. Step 4 always has it;
+   * step 3 has it directly above the express panel whenever the panel's server-visible conditions
+   * hold (`express` not `null`; spec 047 §13 Q15 Option B, TASK-448).
    */
   readonly discountControl: { readonly lockedMinutes: number | null } | null;
   /**
@@ -644,6 +646,17 @@ export async function checkoutScreen(
       ? []
       : [{ position: entry.position, totals: entry.totals }],
   );
+  // Spec 013 X.2's server-visible conditions on step 3 (TASK-422), read before the code control,
+  // which follows the panel onto step 3 (spec 047 §13 Q15 Option B; TASK-448).
+  const express =
+    selected.step === "details" &&
+    assessed.notice === null &&
+    assessed.lines.every((entry) => entry.availability.status === "ok")
+      ? await expressMethods(draft, locale, request.expressFlags)
+      : null;
+  const codeStep =
+    selected.step === "review" ||
+    (selected.step === "details" && express !== null);
   // A plan takes no code, no friend's offer and no credit: nothing is added or taken off at
   // checkout (spec 049 §2 "No add-ons in a plan").
   const codesOn =
@@ -672,7 +685,7 @@ export async function checkoutScreen(
       return {
         applied: found,
         lockedMinutes:
-          codesOn && selected.step === "review"
+          codesOn && codeStep
             ? await discountLockMinutes(executor, draft.id, now)
             : null,
         reduced:
@@ -731,8 +744,7 @@ export async function checkoutScreen(
       applied?.kind === "refused"
         ? { code: applied.code, refusal: applied.refusal }
         : null,
-    discountControl:
-      codesOn && selected.step === "review" ? { lockedMinutes } : null,
+    discountControl: codesOn && codeStep ? { lockedMinutes } : null,
     reductions:
       reduced === null ? null : { quote: reduced.quote, vat: reduced.vat },
     basketReminder:
@@ -745,12 +757,7 @@ export async function checkoutScreen(
       plan === null
         ? null
         : await planReview(current, plan.deliveries, locale).catch(() => null),
-    express:
-      selected.step === "details" &&
-      assessed.notice === null &&
-      assessed.lines.every((entry) => entry.availability.status === "ok")
-        ? await expressMethods(draft, locale, request.expressFlags)
-        : null,
+    express,
     account:
       plan === null
         ? accountScreen(request.access, draft, selected.step, current)

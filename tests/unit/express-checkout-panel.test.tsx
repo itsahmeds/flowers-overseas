@@ -19,6 +19,7 @@
  */
 import { readFileSync } from "node:fs";
 
+import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -38,8 +39,12 @@ import {
   type PanelPreparation,
   type StripeLike,
 } from "../../src/modules/ui/checkout/payment/controller.ts";
-import { ExpressCheckoutPanel } from "../../src/modules/ui/checkout/payment/ExpressCheckoutPanel.tsx";
 import {
+  ExpressCheckoutPanel,
+  type ExpressCheckoutPanelProps,
+} from "../../src/modules/ui/checkout/payment/ExpressCheckoutPanel.tsx";
+import {
+  amountAfterShares,
   createExpressController,
   exactLineItems,
   expressSlots,
@@ -821,6 +826,116 @@ async function area(overrides: Partial<StepScreen> = {}): Promise<string> {
   });
   return element === null ? "" : renderToStaticMarkup(element);
 }
+
+/** The island's props as `ExpressArea` builds them (the fragment's second child). */
+async function areaPanel(
+  overrides: Partial<StepScreen>,
+  codeControl?: ReactNode,
+): Promise<ExpressCheckoutPanelProps | null> {
+  const element = await ExpressArea({
+    screen: screen(overrides),
+    ...(codeControl === undefined ? {} : { codeControl }),
+    confirmPrice: { action: vi.fn(), fields: null },
+  });
+  if (element === null) return null;
+  const children = (element.props as { children: ReactElement[] }).children;
+  const panel = children.find((child) => child.type === ExpressCheckoutPanel);
+  return (panel?.props as ExpressCheckoutPanelProps | undefined) ?? null;
+}
+
+/** POLONIA10 on the two-line basket: 859 off 8 580, shared 459 and 400 (spec 047 allocateDiscount). */
+const POLONIA10 = {
+  code: "POLONIA10",
+  amount: { amountMinor: 859, currency: "GBP" },
+  subtotal: { amountMinor: 8580, currency: "GBP" },
+  total: { amountMinor: 7721, currency: "GBP" },
+  allocation: [
+    { position: 1, shareMinor: 459 },
+    { position: 2, shareMinor: 400 },
+  ],
+} as unknown as StepScreen["discount"];
+
+describe("a code on step 3, above the express panel (spec 047 §13 Q15 Option B, TASK-448)", () => {
+  it("amountAfterShares takes each delivery's own shares off it, and only those", () => {
+    const shares = [
+      { position: 1, shareMinor: 300 },
+      { position: 2, shareMinor: 400 },
+      { position: 1, shareMinor: 159 },
+    ];
+    expect(amountAfterShares(1, 4590, shares)).toBe(4131);
+    expect(amountAfterShares(2, 3990, shares)).toBe(3590);
+    expect(amountAfterShares(3, 1000, shares)).toBe(1000);
+  });
+
+  it("the element's amount, the sheet's lines and payExpress's expected total are the reduced total, one integer", async () => {
+    const view = (
+      await areaPanel({
+        discount: POLONIA10,
+        total: { amountMinor: 7721, currency: "GBP" } as never,
+      })
+    )?.view;
+    expect(view?.preparation.elementOptions.amountMinor).toBe(7721);
+    expect(view?.expected).toEqual({ amountMinor: 7721, currency: "GBP" });
+    expect(view?.lineItems.map((item) => item.amountMinor)).toEqual([
+      4131, 3590,
+    ]);
+  });
+
+  it("removing the code gives back the full total everywhere", async () => {
+    const view = (await areaPanel({ discount: null }))?.view;
+    expect(view?.preparation.elementOptions.amountMinor).toBe(8580);
+    expect(view?.expected.amountMinor).toBe(8580);
+    expect(view?.lineItems.map((item) => item.amountMinor)).toEqual([
+      4590, 3990,
+    ]);
+  });
+
+  it("a reduction the shares do not explain (store credit on top) keeps the panel away", async () => {
+    expect(
+      await areaPanel({
+        discount: POLONIA10,
+        total: { amountMinor: 7221, currency: "GBP" } as never,
+      }),
+    ).toBeNull();
+  });
+
+  it("a new total remounts the island, so Stripe's Elements are created with it", async () => {
+    const element = await ExpressArea({
+      screen: screen({
+        discount: POLONIA10,
+        total: { amountMinor: 7721, currency: "GBP" } as never,
+      }),
+      confirmPrice: { action: vi.fn(), fields: null },
+    });
+    const children = (element?.props as { children: ReactElement[] }).children;
+    expect(
+      children.find((child) => child.type === ExpressCheckoutPanel)?.key,
+    ).toBe("7721:GBP");
+  });
+
+  it("the block lists the discount line and the reduced total; the control sits above the panel", async () => {
+    const element = await ExpressArea({
+      screen: screen({
+        discount: POLONIA10,
+        total: { amountMinor: 7721, currency: "GBP" } as never,
+      }),
+      codeControl: <form data-code-control="">control</form>,
+      confirmPrice: { action: vi.fn(), fields: null },
+    });
+    const html = element === null ? "" : renderToStaticMarkup(element);
+    expect(html).toMatch(
+      /data-fo-pre-contract-reduction=""><span>Discount \(<bdi[^>]*>POLONIA10<\/bdi>\)<\/span><span class="num">-£8\.59<\/span>/u,
+    );
+    expect(html).toContain("£77.21");
+    expect(html).not.toContain("£85.80");
+    expect(html).toContain(
+      '<div data-fo-express-code=""><form data-code-control="">control</form></div>',
+    );
+    expect(html.indexOf("data-fo-express-code")).toBeLessThan(
+      html.indexOf('id="co-express-title"'),
+    );
+  });
+});
 
 describe("ExpressArea (AC-54 server half, AC-60)", () => {
   it("test: the compact block with the draft label, each delivery on one line, the total, the exact cancellation item", async () => {

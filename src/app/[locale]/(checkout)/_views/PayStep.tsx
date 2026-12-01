@@ -46,6 +46,9 @@ import {
   type CheckoutAction,
   DemoBanner,
   checkoutButtonClass,
+  codeSlot,
+  discountAmountText,
+  withCodes,
 } from "@/modules/ui/checkout";
 import {
   CompactPreContractBlock,
@@ -57,6 +60,7 @@ import {
   PaymentPanel,
   PreContractBlock,
   type PreContractBlockProps,
+  amountAfterShares,
   exactLineItems,
   walletSlotsScript,
 } from "@/modules/ui/checkout/payment";
@@ -468,15 +472,20 @@ const EXPRESS_MESSAGE_KEYS = {
  * AC-60; TASK-422): `ExpressCheckoutPanel` with the compact pre-contract block directly above
  * the buttons and the privacy line under them, or nothing. Nothing when any condition the server
  * can see fails (`screen.express` is `null`), when the step has no prepared Element, or when the
- * deliveries do not sum exactly to the total (a reduction the sheet cannot itemise yet: the
- * wallet's total must be the charged one, X.7). `confirmPrice` is the checkout's own "Continue
- * at" post, for a price that moved while the sheet was open.
+ * deliveries, less an applied code's shares, do not sum exactly to the total (a reduction the
+ * sheet cannot itemise, such as a friend's offer or store credit: the wallet's total must be the
+ * charged one, X.7). `confirmPrice` is the checkout's own "Continue at" post, for a price that
+ * moved while the sheet was open. `codeControl` is spec 047's code control, directly above the
+ * panel (§13 Q15 Option B, TASK-448); with a code applied, the block lists its line and the
+ * reduced total, and each delivery's sheet line carries its share of the discount.
  */
 export async function ExpressArea({
   screen,
+  codeControl,
   confirmPrice,
 }: {
   readonly screen: StepScreen;
+  readonly codeControl?: ReactNode;
   readonly confirmPrice: {
     readonly action: CheckoutAction;
     readonly fields: ReactNode;
@@ -503,6 +512,7 @@ export async function ExpressArea({
   const t = await getTranslations({ locale, namespace: "checkout" });
   const when = (date: string): string =>
     formatDate(day(date), locale, "weekdayDayMonth", "UTC");
+  const applied = screen.discount ?? null;
   const lineItems = exactLineItems(
     screen.lines.map((line) => ({
       name: all("checkout.express.lineLabel", {
@@ -511,7 +521,11 @@ export async function ExpressArea({
       }),
       amountMinor:
         line.amount?.currency === total.currency
-          ? line.amount.amountMinor
+          ? amountAfterShares(
+              line.position,
+              line.amount.amountMinor,
+              applied?.allocation ?? [],
+            )
           : Number.NaN,
     })),
     prepared.preparation.elementOptions.amountMinor,
@@ -539,7 +553,10 @@ export async function ExpressArea({
         suppressHydrationWarning
       />
       <ExpressCheckoutPanel
+        code={codeControl}
         declined={payDeclinedAction}
+        // A new amount is a new element (Stripe's Elements are created with it): remount.
+        key={`${String(total.amountMinor)}:${total.currency}`}
         dividerLabel={all("checkout.express.or")}
         heading={all("checkout.express.heading")}
         locale={locale}
@@ -588,6 +605,19 @@ export async function ExpressArea({
           deliveries={compactDeliveries(all, items, locale)}
           included={all("catalog.price.inclusive")}
           links={legalLinks(all, locale)}
+          reductions={
+            applied === null
+              ? []
+              : [
+                  {
+                    label: withCodes(
+                      all("checkout.discount.line", { code: codeSlot("code") }),
+                      { code: applied.code },
+                    ),
+                    amount: discountAmountText(applied.amount, locale),
+                  },
+                ]
+          }
           title={all("payments.step.preContractTitle")}
           total={formatMoney(total, locale)}
           trader={[

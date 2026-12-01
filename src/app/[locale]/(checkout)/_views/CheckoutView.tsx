@@ -1569,7 +1569,11 @@ function refusalMessage(
   return all(message.key, message.values);
 }
 
-/** Step 4's code control, its line and its notice, or nothing when the flag is off. */
+/**
+ * The code control, its line and its notice, or nothing when the flag is off: on step 4, and on
+ * step 3 when the screen carries it there (above the express panel; spec 047 §13 Q15 Option B,
+ * TASK-448). The control posts its step, so the answer comes back to the same step.
+ */
 function discountPieces(
   screen: StepScreen,
   echo: CheckoutEcho | undefined,
@@ -1591,7 +1595,10 @@ function discountPieces(
           }),
           amount: applied.amount,
         };
-  if (screen.step !== "review" || screen.discountControl === null) {
+  if (
+    (screen.step !== "review" && screen.step !== "details") ||
+    screen.discountControl === null
+  ) {
     return line === undefined ? {} : { line };
   }
   const notice = echo?.discount;
@@ -1852,6 +1859,9 @@ export async function CheckoutStepPage({
     screen.step === "details"
       ? await ExpressArea({
           screen,
+          ...(discount.control === undefined
+            ? {}
+            : { codeControl: discount.control }),
           confirmPrice: {
             action,
             fields: (

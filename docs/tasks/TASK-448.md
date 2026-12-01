@@ -29,7 +29,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **Spec 047 §13 Q15 answered: Option B, founder (delegated), 2026-12-02.** The orchestrator confirmed the drawn default under the founder's delegation: the same code control on step 3 directly above the express panel, the compact block listing the discount line and the reduced total, the wallet amount equal to that total, a code applied on either step shown on the other.
 
 ## Progress
 
@@ -37,11 +37,15 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: built on TASK-422's PR #610 branch (both change `ExpressArea` in `PayStep.tsx`, the same lines). Screen, discount loader, action echo, island, compact block, unit +6, integration +2; mutations red. PR #611.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#611](https://github.com/itsahmeds/flowers-overseas/pull/611), stacked on TASK-422's #610 (merge #610 first). Step 3 carries spec 047's control directly above the express panel whenever the panel's server-visible conditions hold (`screen.ts`: `express` is read first, `discountControl` follows it onto step 3); applying or removing there comes back to step 3 (`actions.ts` echoes the posted step) and works before the buyer's details are saved (`discount.ts` `stepThreeOpen`, with `expressOpen` injected by `modules/checkout/actions.ts`, because `./express` reaches `discount.ts` through placement). `ExpressArea` gives each delivery's sheet line its amount less its own shares (`amountAfterShares`), so the element amount, the `lineItems` sum, `payExpress`'s expected total, the intent and `purchase.total_minor` are the one reduced integer; the compact block lists "Discount (CODE)" with its negative amount; the island remounts on a new total and hides the control with the panel when no wallet is ready. No new message key (it reuses `checkout.discount.*`). Tests: unit `express-checkout-panel.test.tsx` +6 (54), integration `express-checkout.test.ts` +2 (19), `checkout-discounts` suites unchanged and green.
+
+**Copy awaiting approval:** none (no new key).
+
+**Carry-forward:** a friend's offer or store credit on top of a code (spec 050) still keeps the panel away on step 3 (the shares do not explain the total); listing those lines in the block and the sheet is spec 050's step-3 work, not built here.

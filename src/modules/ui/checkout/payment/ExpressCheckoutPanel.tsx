@@ -103,6 +103,12 @@ export interface ExpressCheckoutPanelProps {
   readonly load?: ExpressStripeLoader;
   /** The compact pre-contract block, server-rendered, directly above the buttons. */
   readonly children: ReactNode;
+  /**
+   * Spec 047's code control, server-rendered, directly above the panel (§13 Q15 Option B;
+   * TASK-448). It goes with the panel: when no wallet is ready, the buyer pays on step 4, where
+   * the same control sits.
+   */
+  readonly code?: ReactNode;
 }
 
 interface AnalyticsWindow {
@@ -174,6 +180,7 @@ export function ExpressCheckoutPanel({
   declined,
   load = loadExpressStripe,
   children,
+  code,
 }: ExpressCheckoutPanelProps): ReactElement {
   const [phase, setPhase] = useState<"loading" | "ready" | "none">("loading");
   const [notice, setNotice] = useState<ExpressNotice | null>(null);
@@ -229,6 +236,11 @@ export function ExpressCheckoutPanel({
       data-fo-express-area=""
       ref={area}
     >
+      {code === undefined ? null : (
+        <div data-fo-express-code="" hidden={phase === "none"}>
+          {code}
+        </div>
+      )}
       <div
         aria-live="polite"
         className="empty:hidden"

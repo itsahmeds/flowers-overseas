@@ -53,7 +53,12 @@ import {
   checkoutEchoCookieAttributes,
   encodeCheckoutEcho,
 } from "./echo";
-import { type ExpressPayOutcome, runPayExpress } from "./express";
+import type { Draft } from "./draft";
+import {
+  type ExpressPayOutcome,
+  expressMethods,
+  runPayExpress,
+} from "./express";
 import { runPlaceOrder } from "./place";
 import { runReferralChoice } from "./reductions";
 import {
@@ -252,8 +257,9 @@ export async function placeOrderAction(
 }
 
 /**
- * Step 4's "Apply" in the discount control (spec 047 §5.2 `applyDiscountAction`; TASK-447). The
- * code is read from the posted form body only; Next's own `Origin` check runs first.
+ * "Apply" in the discount control on step 4, or on step 3 above the express panel (spec 047 §5.2
+ * `applyDiscountAction`, §13 Q15 Option B; TASK-447, TASK-448). The code is read from the posted
+ * form body only; Next's own `Origin` check runs first.
  */
 export async function applyDiscountAction(
   locale: unknown,
@@ -261,16 +267,30 @@ export async function applyDiscountAction(
 ): Promise<DiscountOutcome> {
   const bound = BoundLocaleSchema.safeParse(locale);
   if (!bound.success) return { kind: "expired" };
-  return runApplyDiscount(await context(bound.data), form);
+  return runApplyDiscount(
+    { ...(await context(bound.data)), expressOpen: expressPanelOpen },
+    form,
+  );
 }
 
-/** Step 4's "Remove" (spec 047 §5.2 `removeDiscountAction`; TASK-447). */
+/** "Remove", on step 4 or step 3 (spec 047 §5.2 `removeDiscountAction`; TASK-447, TASK-448). */
 export async function removeDiscountAction(
   locale: unknown,
 ): Promise<DiscountOutcome> {
   const bound = BoundLocaleSchema.safeParse(locale);
   if (!bound.success) return { kind: "expired" };
-  return runRemoveDiscount(await context(bound.data));
+  return runRemoveDiscount({
+    ...(await context(bound.data)),
+    expressOpen: expressPanelOpen,
+  });
+}
+
+/** Step 3's express panel may show for `draft` (X.2's server-visible flags; `expressMethods`). */
+async function expressPanelOpen(
+  draft: Draft,
+  locale: LocaleCode,
+): Promise<boolean> {
+  return (await expressMethods(draft, locale)) !== null;
 }
 
 /**
