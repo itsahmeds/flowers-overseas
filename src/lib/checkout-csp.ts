@@ -31,6 +31,7 @@ import {
   providerSignInCspValue,
 } from "./csp";
 import { cspEnforced } from "./csp-response.ts";
+import { appleProviderConfig, googleProviderConfig } from "./env.auth";
 import { type EnvSource, appEnvironment, hostPlatform } from "./env.schema";
 import { consentSources } from "../modules/analytics/consent-sources.ts";
 import { parseLocaleFromPath } from "@/modules/i18n/routing";
@@ -61,24 +62,44 @@ export interface CheckoutCspHeader {
 }
 
 /**
+ * Whether Google's or Apple's configuration is complete (spec 018 S.6): step 3 can then render a
+ * provider button, so its `form-action` names the provider origins (S.2, S.5; TASK-420). The
+ * proxy reads no flag (the database is the page's), so this keys on the configuration as the
+ * Stripe policy keys on the Stripe keys; with neither configured, no provider origin is added.
+ */
+export function providerFormsConfigured(source: EnvSource): boolean {
+  return (
+    googleProviderConfig(source) !== null ||
+    appleProviderConfig(source) !== null
+  );
+}
+
+/**
  * The headers to set on a request for `pathname`, or `null` when this path keeps the static
- * policy (not the steps page, or not both Stripe keys). One nonce per call, from `makeNonce`.
+ * policy (not the steps page, or neither both Stripe keys nor a provider's configuration). With
+ * the Stripe keys, step 3's pay policy, its `form-action` with the provider origins when a
+ * provider is configured; with a provider alone, the provider sign-in policy of the account page.
+ * One nonce per call, from `makeNonce`.
  */
 export function checkoutCspHeaders(
   pathname: string,
   source: EnvSource,
   makeNonce: () => string = newCspNonce,
 ): readonly CheckoutCspHeader[] | null {
-  if (!isCheckoutStepsPath(pathname) || !stripeKeysConfigured(source)) {
-    return null;
-  }
-  const value = payStepCspValue(appEnvironment(source), {
+  if (!isCheckoutStepsPath(pathname)) return null;
+  const stripe = stripeKeysConfigured(source);
+  const providerForms = providerFormsConfigured(source);
+  if (!stripe && !providerForms) return null;
+  const options = {
     nonce: makeNonce(),
     inlineHashes: [consentBootstrapHash()],
     // The one reader (spec 004 AC-21), so the CSP and the tag agree on whether GA4 loads.
     ga4: consentSources(source).ga4MeasurementId !== undefined,
     platform: hostPlatform(source),
-  });
+  };
+  const value = stripe
+    ? payStepCspValue(appEnvironment(source), { ...options, providerForms })
+    : providerSignInCspValue(appEnvironment(source), options);
   return cspEnforced(source)
     ? [
         { key: CSP_REPORT_ONLY_HEADER, value },

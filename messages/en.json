@@ -1055,7 +1055,11 @@
       "phoneReason": "Our florist calls the recipient if nobody answers the door. We use this number for this delivery only.",
       "phoneNonLocal": "This does not look like a phone number in {country}. Our florist may not be able to call it.",
       "deliveryNote": "Delivery note",
-      "deliveryNoteHint": "Up to {max} characters"
+      "deliveryNoteHint": "Up to {max} characters",
+      "savedHeading": "Your saved recipients",
+      "use": "Use",
+      "useLabel": "Use {name}, {city}",
+      "saveForNextTime": "Save this recipient's name, phone and address for next time."
     },
     "address": {
       "fullName": "Recipient's name",
@@ -1282,6 +1286,10 @@
       "lineLabel": "{product}, {date}",
       "or": "Or enter your details",
       "walletPrivacy": "We use the name, email and phone from your wallet for this order only. {privacyLink}"
+    },
+    "account": {
+      "signIn": "Have an account? Sign in",
+      "notYou": "Not you? Sign out"
     }
   },
   "confirmation": {

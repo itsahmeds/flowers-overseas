@@ -122,6 +122,10 @@ const TRACK_PATHS = ["src/app/[locale]/(track)/**"];
  * Spec 018 §14 A-founder-2026-10-22 C.13 (TASK-344): the buyer account, every page `no-store` and
  * `noindex` under `(account)` with its header slot, and the buyer surface that renders T14.
  */
+/** Spec 010 (TASK-419, TASK-420): checkout's account elements, on no-store, noindex steps only. */
+const CHECKOUT_ACCOUNT_VIEW =
+  "src/app/[locale]/(checkout)/_views/AccountTouchpoints.tsx";
+
 const ACCOUNT_PATHS = [
   "src/app/[locale]/(account)/**",
   "src/app/[locale]/@header/(account)/**",
@@ -249,7 +253,13 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
   },
   // Spec 018 §14 C.13, C.15 (TASK-344): the account's sign-in page, order list and order detail.
   // The account is the buyer's view of their orders: the tracking surface's other face.
-  { match: "auth", surface: "orderTracking", paths: ACCOUNT_PATHS },
+  // Spec 010 §14 A-founder-2026-10-22b, A-founder-2026-10-25a item 3 (TASK-419, TASK-420): the
+  // provider buttons' labels and the save box's hint, reused on checkout steps 1 and 3.
+  {
+    match: "auth",
+    surface: "orderTracking",
+    paths: [...ACCOUNT_PATHS, CHECKOUT_ACCOUNT_VIEW],
+  },
   // Spec 018 §14 C.7.4 (TASK-353): the one-click stop answers the done sentence as plain text.
   {
     match: "account",
@@ -259,6 +269,7 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
       "src/modules/customers/reminder-http.ts",
       // Spec 050 §5.3 (TASK-486): the store credit card and table, on account pages only.
       "src/modules/referrals/ui/CreditViews.tsx",
+      CHECKOUT_ACCOUNT_VIEW,
     ],
   },
   // Spec 050 §5.3 (TASK-486): the share block on the paid confirmation, the account home and B1.

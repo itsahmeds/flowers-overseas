@@ -569,7 +569,11 @@
       "deliveryNote": "Hinweis für die Lieferung",
       "deliveryNoteHint": "Bis zu {max} Zeichen",
       "phoneNonLocal": "Das sieht nicht nach einer Telefonnummer in {country} aus. Unser Florist kann sie womöglich nicht anrufen.",
-      "phoneReason": "Unser Florist ruft an, wenn niemand die Tür öffnet. Wir nutzen diese Nummer nur für diese Lieferung."
+      "phoneReason": "Unser Florist ruft an, wenn niemand die Tür öffnet. Wir nutzen diese Nummer nur für diese Lieferung.",
+      "savedHeading": "Ihre gespeicherten Empfänger",
+      "use": "Verwenden",
+      "useLabel": "{name}, {city} verwenden",
+      "saveForNextTime": "Name, Telefonnummer und Adresse dieses Empfängers für das nächste Mal speichern."
     },
     "review": {
       "addons": "Extras",
@@ -638,6 +642,10 @@
       "lineLabel": "{product}, {date}",
       "or": "Oder geben Sie Ihre Daten ein",
       "walletPrivacy": "Wir verwenden Name, E-Mail-Adresse und Telefonnummer aus Ihrer Wallet nur für diese Bestellung. {privacyLink}"
+    },
+    "account": {
+      "signIn": "Haben Sie ein Konto? Anmelden",
+      "notYou": "Nicht Sie? Abmelden"
     }
   },
   "common": {

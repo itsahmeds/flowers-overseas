@@ -16,12 +16,12 @@ task actually touches.
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +157 |
-| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +24 |
+| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +25 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +27 |
-| `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
+| `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +2 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +66 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +180 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +181 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +30 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +10 |
@@ -165,6 +165,7 @@ task actually touches.
 | `[locale]/(account)/account/reminders/unsubscribe/actions.ts` | The unsubscribe page's one server action (spec… | 018 |
 | `[locale]/(account)/account/reminders/unsubscribe/page.tsx` | The occasion reminder's stop page: confirm,… | 018 |
 | `[locale]/(account)/account/sign-in/confirm/page.tsx` | The buyer sign-in link's page: one Continue… | 018 |
+| `[locale]/(checkout)/_views/AccountTouchpoints.tsx` | Accounts at checkout, drawn (spec 010 §14… | 010 |
 | `[locale]/(checkout)/_views/CheckoutHeader.tsx` | The checkout's header | 010 |
 | `[locale]/(checkout)/_views/CheckoutView.tsx` | `/{locale}/checkout`, drawn (spec 010 §2 "The… | 010 |
 | `[locale]/(checkout)/_views/ConfirmationView.tsx` | `/{locale}/checkout/done`, drawn (spec 010 §2… | 010 |
@@ -178,6 +179,7 @@ task actually touches.
 | `[locale]/(checkout)/basket/restore/[token]/route.ts` | `GET /{locale}/basket/restore/{token}`: the | 034 |
 | `[locale]/(checkout)/basket/unsubscribe/[token]/actions.ts` | The unsubscribe page's one server action: the | 034 |
 | `[locale]/(checkout)/basket/unsubscribe/[token]/page.tsx` | `/{locale}/basket/unsubscribe/{token}` (spec… | 034 |
+| `[locale]/(checkout)/checkout/account-source.ts` | The checkout's one reader of the buyer account… | 010 |
 | `[locale]/(checkout)/checkout/actions.ts` | The checkout page's one server action. Thin glue | 010 |
 | `[locale]/(checkout)/checkout/done/actions.ts` | The confirmation's one server action: the… | 018 |
 | `[locale]/(checkout)/checkout/done/buyer-cancel.ts` | The confirmation's buyer cancel, the part that… | 018 |
@@ -577,8 +579,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 618 |
-| `tests/integration/` | 159 |
+| `tests/unit/` | 619 |
+| `tests/integration/` | 160 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

@@ -18,8 +18,8 @@ import { z } from "zod";
 
 import { isLocaleCode } from "@/config/locales";
 import { REFERRALS_CONFIG } from "@/config/referrals";
-import { getBuyerContext } from "@/lib/auth/buyer";
 import {
+  checkoutAccess,
   CHECKOUT_COOKIE_NAME,
   CHECKOUT_ECHO_COOKIE_NAME,
   checkoutScreen,
@@ -32,7 +32,8 @@ import { TRANSACTIONAL_ROBOTS_META } from "@/modules/seo";
 import { CheckoutStatePage, CheckoutStepPage } from "../_views/CheckoutView";
 import { AttemptsEndedPage, UnpaidPayPage } from "../_views/PayStep";
 import { CheckoutAnalytics } from "../../page-analytics";
-import { checkoutAction } from "./actions";
+import { ensureCheckoutAccess } from "./account-source";
+import { checkoutAction, signOutFromCheckout } from "./actions";
 // Spec 013 (TASK-262): the Stripe steps, registered when the keys exist (the mode reads them).
 import { ensureStripePaymentSteps } from "@/modules/payments/wiring";
 // Spec 049 (TASK-482): the plan's placement, and its payment's reconcile handler.
@@ -69,11 +70,14 @@ export default async function CheckoutPage({
 }: CheckoutParams): Promise<ReactElement> {
   ensureStripePaymentSteps();
   ensurePlanCheckout();
+  ensureCheckoutAccess();
   const { locale } = await params;
   if (!isLocaleCode(locale)) notFound();
   setRequestLocale(locale);
   const query = CheckoutQuerySchema.parse(await searchParams);
   const jar = await cookies();
+  // Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read once for the screen.
+  const access = await checkoutAccess(locale);
   const value = jar.get(CHECKOUT_COOKIE_NAME)?.value ?? null;
   const screen = await checkoutScreen({
     locale,
@@ -83,7 +87,8 @@ export default async function CheckoutPage({
     // Spec 050 (TASK-485): the friend's offer cookie, read on this no-store page only, and the
     // signed-in buyer for store credit.
     referralCookie: jar.get(REFERRALS_CONFIG.cookies.code)?.value ?? null,
-    sessionCustomerId: (await getBuyerContext())?.customerId ?? null,
+    sessionCustomerId: access.customerId,
+    access,
   });
   if (screen.kind === "placed") redirect(`/${locale}/checkout/done`);
   if (screen.kind === "plan_paid") redirect(screen.location);
@@ -135,6 +140,7 @@ export default async function CheckoutPage({
           <CheckoutStepPage
             action={checkoutAction}
             screen={screen}
+            signOut={signOutFromCheckout}
             {...(matched === undefined ? {} : { echo: matched })}
           />
           <CheckoutAnalytics screen={screen} />

@@ -86,6 +86,11 @@ import {
   planReview,
 } from "./plan";
 import { firstIncompleteScreen } from "./steps";
+import {
+  type AccountScreen,
+  type CheckoutAccess,
+  accountScreen,
+} from "./account";
 
 /** One line as every screen lists it (the summary panel, the review, the basket notice). */
 export interface ScreenLine {
@@ -198,6 +203,12 @@ export interface StepScreen {
    * every line available and no price notice pending); `null` or absent otherwise.
    */
   readonly express?: ExpressMethods | null;
+  /**
+   * Spec 010 §14 A-founder-2026-10-22b, A-founder-2026-10-25a item 3 (TASK-419, TASK-420): the
+   * account elements of this screen; `null` or absent in `demo`, with `account` off, and on
+   * every screen that draws none.
+   */
+  readonly account?: AccountScreen | null;
 }
 
 export type CheckoutScreen =
@@ -248,6 +259,8 @@ export interface ScreenRequest {
   /** Spec 050: the `fo_ref` cookie's value, read by the no-store checkout page only. */
   readonly referralCookie?: string | null;
   readonly referralsFlag?: ReferralsFlagReader;
+  /** Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read by the route group. */
+  readonly access?: CheckoutAccess;
 }
 
 const LINE_PARAM = /^[1-9][0-9]?$/u;
@@ -737,6 +750,10 @@ export async function checkoutScreen(
       assessed.notice === null &&
       assessed.lines.every((entry) => entry.availability.status === "ok")
         ? await expressMethods(draft, locale, request.expressFlags)
+        : null,
+    account:
+      plan === null
+        ? accountScreen(request.access, draft, selected.step, current)
         : null,
   };
 }

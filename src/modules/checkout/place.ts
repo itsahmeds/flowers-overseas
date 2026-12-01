@@ -65,6 +65,12 @@ import {
   orderService,
 } from "@/modules/orders";
 
+import {
+  type CheckoutAccess,
+  isUnsaveablePlaceKind,
+  recipientsFor,
+  signedInFor,
+} from "./account";
 import { assessBasket } from "./basket";
 import {
   type AppliedDiscount,
@@ -120,6 +126,8 @@ export type PlaceOutcome =
       readonly replay: boolean;
       /** The dates this placement filled (spec 024 AC-24): purged after commit. */
       readonly filled?: readonly FilledDate[];
+      /** Spec 010 AC-84 (TASK-419): the ticked lines' orders, saved after commit. */
+      readonly saves?: readonly RecipientSave[];
     }
   | { readonly kind: "redirect"; readonly location: string }
   | { readonly kind: "expired" }
@@ -197,6 +205,16 @@ export interface PlaceContext {
   readonly analytics?: AnalyticsContext;
   /** Spec 013 X.4 (TASK-421): set by `payExpress` only. */
   readonly express?: ExpressPlacement;
+  /** Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read by the route group. */
+  readonly access?: CheckoutAccess;
+}
+
+/** One ticked line's order, whose recipient becomes a saved recipient after commit (AC-84). */
+export interface RecipientSave {
+  readonly position: number;
+  readonly orderId: string;
+  /** Why nothing may be saved for it: the session ended, or `account.recipients` is off. */
+  readonly refused?: "session" | "flag_off";
 }
 
 /** The step 3 form: the total the review displayed. */
@@ -521,13 +539,23 @@ async function placeWith(
   const express = context.express;
   // Express (X.4): every check below reads the payer as the saved buyer; nothing is written
   // until the totals match.
-  const draft: Draft =
+  const loaded: Draft =
     express === undefined
       ? lookup.draft
       : {
           ...lookup.draft,
           buyer: express.buyer ?? lookup.draft.buyer,
           buyerSaved: true,
+        };
+  // AC-81: while a session counts (`test` or `live`, `account` on), every order's buyer email is
+  // the account's and its customer is the session's; without one, the guest path below.
+  const signedIn = signedInFor(context.access, loaded.mode);
+  const draft: Draft =
+    signedIn === null || loaded.buyer === null
+      ? loaded
+      : {
+          ...loaded,
+          buyer: { ...loaded.buyer, email: signedIn.profile.email },
         };
   if (draft.purchaseId !== null) {
     return {
@@ -752,12 +780,16 @@ async function placeWith(
     ) {
       throw new PlacementRefused("draft_changed");
     }
-    const { customerId } = await upsertGuestCustomer(executor, {
-      email: buyer.email,
-      name: buyer.buyerName,
-      ...(buyer.buyerPhone === null ? {} : { phoneE164: buyer.buyerPhone }),
-      countryIso2: buyer.residenceCountry,
-    });
+    const customerId =
+      signedIn?.customerId ??
+      (
+        await upsertGuestCustomer(executor, {
+          email: buyer.email,
+          name: buyer.buyerName,
+          ...(buyer.buyerPhone === null ? {} : { phoneE164: buyer.buyerPhone }),
+          countryIso2: buyer.residenceCountry,
+        })
+      ).customerId;
     const orders: Omit<PlaceOrderInput, "purchaseId">[] = [];
     for (const line of draft.lines) {
       const totals = await lineTotals(line, locale, now);
@@ -848,12 +880,14 @@ async function placeWith(
       now,
     });
     await executor.execute(sql.raw(`RELEASE SAVEPOINT ${SAVEPOINT}`));
+    const saves = recipientSaves(draft, context.access, orderIds);
     return {
       kind: "placed",
       purchaseId,
       orderIds,
       replay: false,
       ...(filled === undefined ? {} : { filled }),
+      ...(saves.length === 0 ? {} : { saves }),
     };
   } catch (error) {
     await executor.execute(sql.raw(`ROLLBACK TO SAVEPOINT ${SAVEPOINT}`));
@@ -928,6 +962,70 @@ async function purgeFilled(
   }
 }
 
+/**
+ * The lines whose ticked box becomes a saved recipient (item 7): a place kind that may be saved,
+ * and, to be saved, a session that still counts with `account.recipients` on. Lines and orders
+ * pair by index.
+ */
+function recipientSaves(
+  draft: Draft,
+  access: CheckoutAccess | undefined,
+  orderIds: readonly string[],
+): RecipientSave[] {
+  const refused =
+    recipientsFor(access, draft.mode) !== null
+      ? undefined
+      : signedInFor(access, draft.mode) === null
+        ? ("session" as const)
+        : ("flag_off" as const);
+  return draft.lines.flatMap((line, index) => {
+    const orderId = orderIds[index];
+    const recipient = line.recipient;
+    return orderId !== undefined &&
+      recipient?.saveForNextTime === true &&
+      recipient.fromSaved !== true &&
+      !isUnsaveablePlaceKind(recipient.placeKind)
+      ? [
+          {
+            position: line.position,
+            orderId,
+            ...(refused === undefined ? {} : { refused }),
+          },
+        ]
+      : [];
+  });
+}
+
+/**
+ * After the purchase commits (item 7, AC-84): one `saveRecipient` per ticked line. A refusal or a
+ * failure writes nothing, logs `checkout.recipient_save_skipped` with its reason, and never
+ * changes the purchase, its orders or the way to the confirmation.
+ */
+async function saveTickedRecipients(
+  purchaseId: string,
+  saves: readonly RecipientSave[],
+  access: CheckoutAccess | undefined,
+): Promise<void> {
+  for (const save of saves) {
+    let reason: string;
+    try {
+      const outcome =
+        save.refused ??
+        (access?.saveRecipient === undefined
+          ? "session"
+          : await access.saveRecipient(save.orderId));
+      if (outcome === "saved") continue;
+      reason = outcome;
+    } catch {
+      reason = "error";
+    }
+    logger.info(
+      { purchase_id: purchaseId, position: save.position, reason },
+      "checkout.recipient_save_skipped",
+    );
+  }
+}
+
 /** Places the basket the cookie names (the file header). Never throws for a buyer's input. */
 export async function placeBasket(
   context: PlaceContext,
@@ -942,6 +1040,13 @@ export async function placeBasket(
   );
   if (outcome.kind === "placed" && outcome.filled !== undefined) {
     await purgeFilled(outcome.filled, context.invalidate);
+  }
+  if (outcome.kind === "placed" && outcome.saves !== undefined) {
+    await saveTickedRecipients(
+      outcome.purchaseId,
+      outcome.saves,
+      context.access,
+    );
   }
   if (
     outcome.kind === "placed" &&

@@ -569,7 +569,11 @@
       "deliveryNote": "Uwagi do dostawy",
       "deliveryNoteHint": "Do {max} znaków",
       "phoneNonLocal": "{country}: to nie wygląda na numer telefonu z tego kraju. Nasz florysta może nie móc się dodzwonić.",
-      "phoneReason": "Nasz florysta zadzwoni do odbiorcy, jeśli nikt nie otworzy drzwi. Używamy tego numeru tylko do tej dostawy."
+      "phoneReason": "Nasz florysta zadzwoni do odbiorcy, jeśli nikt nie otworzy drzwi. Używamy tego numeru tylko do tej dostawy.",
+      "savedHeading": "Twoi zapisani odbiorcy",
+      "use": "Użyj",
+      "useLabel": "Użyj: {name}, {city}",
+      "saveForNextTime": "Zapisz imię i nazwisko, telefon i adres tego odbiorcy na następny raz."
     },
     "review": {
       "addons": "Dodatki",
@@ -638,6 +642,10 @@
       "lineLabel": "{product}, {date}",
       "or": "Lub wpisz swoje dane",
       "walletPrivacy": "Imię i nazwisko, adres e-mail i numer telefonu z Twojego portfela wykorzystamy tylko do tego zamówienia. {privacyLink}"
+    },
+    "account": {
+      "signIn": "Masz konto? Zaloguj się",
+      "notYou": "To nie Ty? Wyloguj się"
     }
   },
   "common": {
