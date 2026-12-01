@@ -39,11 +39,21 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: permission, nav entry, `/admin/search`, `admin.search.*`, the audit view row,
+  `docs/runbooks/search.md` (+ index, alert index), tests. Built in PR 599 with TASK-407.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+[PR 599](https://github.com/itsahmeds/flowers-overseas/pull/599), with TASK-407. `/admin/search`
+(no artboard by plan: spec 012's admin table pattern as `/admin/feeds`): `search.insights.view`
+(admin, ops, content; finance 403, no session redirects to sign-in) before any read; windows 7, 30
+(default) and 90 UTC days as tab links that keep the filters; language and destination filters
+(GET); a totals table (searches, with no results, share through `Intl`, withheld), the top 50
+queries and the top 50 with no results, each with a caption, header cells, end-aligned numbers
+and the query in `<bdi>`; the k = 3 `HAVING`; the note under the threshold; the empty state "No
+searches in this window yet."; one `search_insights.viewed` audit row per view whose id names the
+window and filters (`7d.all.PL`). 29 `admin.search.*` keys plus the alert title, English only, no
+review fields, no dashes. RoPA row 37 and `docs/runbooks/search.md` (reading the page, the flush
+alert, the margin flag, Cloudflare bypass and rate limit, the engine switch rule, stop words).
+Tests: unit `admin-search.test.tsx` (20), `search-docs.test.ts` (5); the windows and the audit
+row against Postgres in TASK-407's integration file. `.env.example` unchanged.
