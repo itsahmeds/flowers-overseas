@@ -13,6 +13,9 @@
  *    any write.
  *  - `appendEvent(id, type, actor, payload)`: a status-preserving delivery fact.
  *
+ * Every event's `seq` is allocated under the plan's row lock, so writers on one plan queue rather
+ * than collide on `subscription_event_subscription_id_seq_key`.
+ *
  * Logs carry ids and codes only (spec 049 §8).
  */
 import { sql } from "drizzle-orm";
@@ -82,7 +85,16 @@ const STAMP: Readonly<Record<string, string>> = {
   expired: "expired_at",
 };
 
+/**
+ * The plan's next event seq, read under the plan's row lock (AC-14, TASK-525): a concurrent
+ * writer on the same plan waits for this transaction to end, then its own read, a new statement
+ * with a new snapshot, sees this seq. The lock and the read stay two statements: a locking
+ * read's subquery keeps the snapshot it took before it waited.
+ */
 async function nextSeq(executor: OrderExecutor, id: string): Promise<number> {
+  await executor.execute(
+    sql`SELECT 1 FROM subscription WHERE id = ${id} FOR UPDATE`,
+  );
   const [row] = await executor.execute(sql`
     SELECT coalesce(max(seq), 0) + 1 AS seq FROM subscription_event
     WHERE subscription_id = ${id}`);

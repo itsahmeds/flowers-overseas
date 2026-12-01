@@ -6,21 +6,19 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Binding
 
-What the spec binds this task to, in the spec's own words: the resolution notes that override
-defaults, the AC ids owned, the rulings from earlier reviews that apply here, the gates that must
-be green. One paragraph or a short list — no restatement of the spec.
+- `specs/049-gift-subscriptions.md` AC-14 (T-14): two concurrent `subscription.materialise` runs create each order once, and neither fails.
+- Bug in merged TASK-481 work (founder rule: a bug in merged work gets a new row). `subscription_event.seq` was `max(seq) + 1` with no lock, so two transactions writing an event on one plan (two runs on two due deliveries of one plan, or a run beside a cancel or an admin move) read the same max and the second hit `subscription_event_subscription_id_seq_key`.
+- No migration.
 
 ## Read
 
-- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
-- `docs/codebase-map.md` — where everything lives
-- (the two or three files the deliverable actually touches)
+- `specs/049-gift-subscriptions.md` §0 Index, AC-14
+- `src/modules/subscriptions/service.ts` (`nextSeq`, `writeEvent`), `src/modules/subscriptions/materialise.ts` (`lockDelivery`), `src/modules/subscriptions/cancel.ts` and `schedule.ts` (plan-first lock order)
+- `tests/integration/subscriptions.test.ts`
 
 ## Carry-forwards
 
-One dated bullet per `/review`, newest last.
-
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+_None._
 
 ## Escalations
 
@@ -30,15 +28,8 @@ _None recorded._
 
 ## Progress
 
-One line per coherent step, newest last, written by the agent doing the work and pushed with
-the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
-here.
-
-_Not started._
+- 2026-12-01: red test (two writers on one plan, A holds its transaction open until B is waiting on a lock) failed with the duplicate key on unfixed code; fix in `nextSeq` (plan row `FOR UPDATE` before the max read) and plan-first lock order in materialise; file green three times on one server; reverted run red.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+`nextSeq` in `src/modules/subscriptions/service.ts` now locks the plan row (`SELECT 1 FROM subscription WHERE id = $1 FOR UPDATE`) before reading `max(seq) + 1`, as two statements so the read gets a fresh snapshot after the wait. `materialiseOneWith` now locks the plan before the delivery (`lockDelivery`), matching `cancel.ts` and `schedule.ts`, so the new lock cannot deadlock against an admin move or a cancel. Integration: one new AC-14 case in `tests/integration/subscriptions.test.ts` (deterministic: B starts while A's event is uncommitted, A commits once `pg_stat_activity` shows B waiting on a lock; asserts seqs `before + 1`, `before + 2`). The file runs 28/28 green three times in a row against one Postgres 16; with the fix reverted it fails with `duplicate key value violates unique constraint "subscription_event_subscription_id_seq_key"`. The test was not order-dependent: each run uses its own scratch database, so the earlier flake was the race itself (timing), not leftover rows. No migration, no build.
