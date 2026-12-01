@@ -39,7 +39,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: baseline measured locally on 108c2c7b2's tree (origin/main bb20b360c), clean-env build, `next start` behind the Brotli origin, LHCI collect x3 per URL with the CI config (numbers in the PR body with load averages). Lantern debug traces (`LANTERN_DEBUG=1`) show where the simulated LCP goes: on HTTP/1.1 with six connections every request that finished before the observed paint shares the 1.6 Mbps link, and LCP is the end of the last one. On `/en/help` the last one was Fraunces 300 italic (17.8 KB), fetched only for the footer sign-off. Also found: `PlanBuyForm` and `InboxRefresh` shipped in the localised layout's chunk on every page through the catalog and partners indexes; `BusinessForm` ships on every `[segment]` page (help, how-it-works, corridors, for-florists) because the business page is a branch of that route. The stylesheet is 180 KB raw now (105 KB at TASK-427); restricting its sources to what the localised routes import saves only 13 KB raw / 1.2 KB Brotli, so it was not taken.
+- 2026-12-02: lever 1 (`perf(ui)`): the sign-off draws from the matched local italic faces until hydration (`data-fo-footer-face`, `FooterFaceRelease`), so its italic file leaves the first paint on every page whose only italic is the sign-off. A `content-visibility: auto` version measured the same gain but blanked the sign-off in full-page screenshots, so it was dropped. Lever 2 (`perf(web)`): `PlanPage` and `InboxRefresh` imported by path, out of the indexes. Next: rebuild and measure.
 
 ## Result
 
