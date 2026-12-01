@@ -77,8 +77,12 @@ import {
 } from "../surface";
 import { hashIdentifier, normaliseEmail } from "../tokens";
 
-import { ProviderClaimsSchema, isTrustedEmail } from "./claims";
-import { appleProvider, googleProvider } from "./config";
+import {
+  type ProviderClaims,
+  ProviderClaimsSchema,
+  isTrustedEmail,
+} from "./claims";
+import { appleName, appleProvider, googleProvider } from "./config";
 import {
   PENDING_LINK_COOKIE,
   PENDING_LINK_MAX_AGE_SECONDS,
@@ -274,20 +278,32 @@ type Decision =
   | { readonly kind: "pending"; readonly email: string; readonly cookie: string }
   | { readonly kind: "refused"; readonly code: ProviderErrorCode };
 
+/**
+ * The name this answer carries (S.2): Google's `name` claim, or Apple's `user` form field, which
+ * Apple sends on the first authorisation only. Never the stored user's name.
+ */
+function providerName(
+  provider: OAuthProviderId,
+  profile: Profile | undefined,
+  claims: ProviderClaims,
+): string | null {
+  if (provider === "apple") return appleName(profile?.["user"]);
+  return claims.name?.trim() || null;
+}
+
 /** S.3 items 1 to 6, in the callback's transaction, before Auth.js links or creates anything. */
 async function decide(
   run: AuthRunner,
   provider: OAuthProviderId,
   account: Account | null | undefined,
   profile: Profile | undefined,
-  user: { name?: string | null },
   now: Date,
 ): Promise<Decision> {
   const claims = ProviderClaimsSchema.safeParse(profile);
   if (account === null || account === undefined || !claims.success) {
     return { kind: "refused", code: "provider_unavailable" };
   }
-  const name = typeof user.name === "string" ? user.name : null;
+  const name = providerName(provider, profile, claims.data);
   const linked = await run(async (db) => {
     const [row] = await db
       .select({ userId: accounts.userId })
@@ -429,8 +445,8 @@ export async function buyerProviderCallback(
           provider: resolved.provider,
           providerId: provider,
           adapter,
-          signIn: async ({ account, profile, user }) => {
-            decision = await decide(inTx, provider, account, profile, user, now());
+          signIn: async ({ account, profile }) => {
+            decision = await decide(inTx, provider, account, profile, now());
             return decision.kind === "sign_in";
           },
         },

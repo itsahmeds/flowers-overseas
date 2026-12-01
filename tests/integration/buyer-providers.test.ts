@@ -229,17 +229,19 @@ describe.skipIf(server.url === undefined)(
     async function signInWith(
       provider: "google" | "apple",
       claims: Record<string, unknown>,
-      options: { fields?: Record<string, string>; extra?: Record<string, string> } = {},
+      options: {
+        fields?: Record<string, string>;
+        extra?: Record<string, string>;
+        cookie?: string;
+      } = {},
     ): Promise<Response> {
       const started = await start(provider, options.fields);
       nextClaims = claims;
+      const cookie = [jar(started.cookies), options.cookie]
+        .filter((part) => part !== undefined && part !== "")
+        .join("; ");
       const response = await buyerProviderCallback(
-        callbackRequest(
-          provider,
-          started.location,
-          jar(started.cookies),
-          options.extra,
-        ),
+        callbackRequest(provider, started.location, cookie, options.extra),
         provider,
         deps(),
       );
@@ -516,7 +518,7 @@ describe.skipIf(server.url === undefined)(
         },
       );
 
-      it("confirming the emailed link in the same browser links the provider and deletes the pending row; another browser links nothing", async () => {
+      it("confirming the emailed link in the same browser links the provider and deletes the pending row; another address's link confirmed there links nothing", async () => {
         const tag = randomUUID().slice(0, 8);
         const email = `eve.${tag}@corp.example`;
         const sub = `g-confirm-${tag}`;
@@ -553,7 +555,12 @@ describe.skipIf(server.url === undefined)(
             },
             body: new URLSearchParams({ t: token, locale: "en" }).toString(),
           });
-        const elsewhere = await confirmBuyerSignIn(confirmRequest(otherT), auth());
+        // The other address's link, confirmed in this browser (which holds eve's pending cookie):
+        // neither pending row matches both the cookie and the confirmed email, so nothing links.
+        const elsewhere = await confirmBuyerSignIn(
+          confirmRequest(otherT, `__Secure-fo-buyer.pending-link=${pending ?? ""}`),
+          auth(),
+        );
         expect(setCookieValue(elsewhere, "__Secure-fo-buyer.session-token")).toMatch(
           /^buyer\./u,
         );
@@ -567,6 +574,10 @@ describe.skipIf(server.url === undefined)(
           auth(),
         );
         expect(here.headers.get("location")).toBe("/en/account");
+        const owners = await scratch.sql<{ email: string }[]>`
+          SELECT u.email FROM accounts a JOIN users u ON u.id = a.user_id
+          WHERE a.provider_account_id = ${sub}`;
+        expect(owners).toEqual([{ email }]);
         expect(await counts(sub, email)).toEqual({
           accounts: 1,
           pending: 0,
@@ -640,6 +651,28 @@ describe.skipIf(server.url === undefined)(
           SELECT (SELECT count(*) FROM accounts WHERE provider_account_id = ${sub})
                + (SELECT count(*) FROM auth_pending_link WHERE provider_account_id = ${sub}) AS n`;
         expect(Number(row?.n)).toBe(0);
+      });
+
+      it("a sign-in while another buyer is signed in in this browser never links to that buyer: a fresh session for the provider's own user", async () => {
+        const tag = randomUUID().slice(0, 8);
+        const signedIn = `nia.${tag}@example.test`;
+        const theirs = `oli.${tag}@gmail.com`;
+        const id = await user(signedIn);
+        const token = `buyer.${randomUUID().replaceAll("-", "")}`;
+        await scratch.sql`INSERT INTO sessions (session_token, user_id, expires)
+                          VALUES (${token}, ${id}, now() + interval '1 day')`;
+        const response = await signInWith(
+          "google",
+          { sub: `g-fresh-${tag}`, email: theirs, email_verified: true },
+          { cookie: `__Secure-fo-buyer.session-token=${token}` },
+        );
+        expect(setCookieValue(response, "__Secure-fo-buyer.session-token")).not.toBe(
+          token,
+        );
+        const owners = await scratch.sql<{ email: string }[]>`
+          SELECT u.email FROM accounts a JOIN users u ON u.id = a.user_id
+          WHERE a.provider_account_id = ${`g-fresh-${tag}`}`;
+        expect(owners).toEqual([{ email: theirs }]);
       });
 
       it("a provider session authenticates nothing on the admin surface", async () => {
