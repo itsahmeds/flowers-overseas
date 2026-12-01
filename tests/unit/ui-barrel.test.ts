@@ -318,6 +318,11 @@ describe("src/modules/ui barrel", () => {
         "TierSelector",
         "dateChipState",
         "tierLabel",
+        // spec 050's share block (TASK-486) is the one module outside `ui` that draws a checkout
+        // button and a code slot; it reaches them through this barrel (TASK-528, plan/01 §5).
+        "checkoutButtonClass",
+        "codeSlot",
+        "withCodes",
       ].sort(),
     );
   });

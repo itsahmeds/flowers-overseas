@@ -61,6 +61,10 @@ describe("plan/01 §5 layout manifest (T-03)", () => {
         "risk",
         "discounts",
         "invoices",
+        // spec 049 (TASK-481), spec 048 (TASK-479), spec 050 (TASK-484); TASK-528.
+        "subscriptions",
+        "business",
+        "referrals",
         "seo",
         "ui",
       ].sort(),

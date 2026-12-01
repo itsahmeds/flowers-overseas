@@ -5,6 +5,8 @@
  * Importing it registers the plan-captured handler with spec 013's reconcile, so every process
  * that reconciles payments (the worker) has it; the web's checkout entries load it through
  * `ensurePlanCheckout()` (TASK-482).
+ *
+ * Owned by: spec 049.
  */
 import { registerPlanCheckout } from "@/modules/checkout";
 import { onPlanPaymentCaptured } from "@/modules/payments";

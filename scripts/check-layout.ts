@@ -67,6 +67,14 @@ export const MODULES = [
   // orders. `plan/01` §5 names no module for subscriptions (it sits on `orders` and `payments`);
   // registered here and in `docs/architecture.md` §3 in the same PR, as the rule above requires.
   "subscriptions",
+  // spec 048 §5.2 (TASK-479, TASK-480): business gifting, the enquiry form, its write, the founder
+  // alert and the admin reads. `plan/01` §5 names no module for business enquiries; registered here
+  // and in `docs/architecture.md` §3 by TASK-528.
+  "business",
+  // spec 050 §5.2 (TASK-484, TASK-485): referrals, the codes, the store credit ledger, the friend's
+  // offer and credit at checkout. `plan/01` §5 names no module for referrals (it sits beside
+  // `discounts` and `customers`); registered here and in `docs/architecture.md` §3 by TASK-528.
+  "referrals",
 ] as const;
 
 export const REQUIRED_DIRS = [

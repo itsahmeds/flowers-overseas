@@ -116,8 +116,10 @@ describe("zone generation from the module manifest", () => {
     // Eleven `plan/01` §5 modules plus `ui`, spec 004 §2 / §13 Q9's documented addition
     // (TASK-045), `checkout` (spec 010, TASK-200), `content` (spec 041 §13 Q7, TASK-182) and
     // `search` (spec 045 §5.2, TASK-400), `reviews` (spec 022a, TASK-368), `ops` (spec 025,
-    // TASK-488) and `risk` (spec 021, TASK-493).
-    expect(MODULES).toHaveLength(18);
+    // TASK-488), `risk` (spec 021, TASK-493), `discounts` (spec 047, TASK-445), `invoices`
+    // (spec 018, TASK-341), `subscriptions` (spec 049, TASK-481), `business` (spec 048, TASK-479)
+    // and `referrals` (spec 050, TASK-484).
+    expect(MODULES).toHaveLength(23);
     expect(zones).toHaveLength(MODULES.length + 1);
     expect(zones[0]).toMatchObject({
       target: "src/modules/**",

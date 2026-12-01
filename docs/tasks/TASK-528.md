@@ -19,7 +19,7 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-_None._
+- **From self-review (2026-12-02):** red on main and not in this task's scope: `tests/unit/ui-barrel.test.ts` "exports exactly the documented surface" and "exports no colour, size or duration value" (unlisted `WaitlistForm`, `WAITLIST_ERROR_BOX`, `WAITLIST_OK_BOX`), and `tests/unit/referrals-records.test.ts` "has the runbook with its four headings" (the runbook has five). Owner: the main-reds sweep (TASK-434) or a new row.
 
 ## Escalations
 
@@ -33,11 +33,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: `business` and `referrals` registered (manifest, architecture doc); the referrals zone revealed one deep import (ShareBlock -> `ui/checkout`), fixed through the `ui` barrel; PR 607.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#607](https://github.com/itsahmeds/flowers-overseas/pull/607). `MODULES` gains `business` (spec 048) and `referrals` (spec 050), with their `docs/architecture.md` §3 rows and the subscriptions barrel's `Owned by` line. The one violation the new zones revealed (`referrals/ui/ShareBlock.tsx` importing `@/modules/ui/checkout`) is fixed: `codeSlot`/`withCodes` move to `ui/checkout/codes.tsx` and the `ui` barrel exports them with `checkoutButtonClass`. Unit: module-boundaries, layout, architecture-doc (40 green), checkout-discounts, client-server-graph, referral-surfaces green; `eslint src` 0. No build: no page or client graph change.
