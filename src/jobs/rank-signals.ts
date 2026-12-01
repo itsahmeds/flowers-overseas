@@ -49,7 +49,9 @@ export interface RankSignalsCountryRun {
 }
 
 export interface RankSignalsDeps {
-  readonly transaction: <T>(fn: (db: DbTransaction) => Promise<T>) => Promise<T>;
+  readonly transaction: <T>(
+    fn: (db: DbTransaction) => Promise<T>,
+  ) => Promise<T>;
   readonly invalidate: (tags: readonly string[]) => Promise<unknown>;
   readonly raise: (name: AlertName, input: AlertInput) => Promise<unknown>;
   readonly log: Pick<Logger, "info" | "error">;
@@ -79,8 +81,7 @@ export function rankSignalChanges(
   const bandsChanged =
     upserts.filter(
       (signal) => (stored.get(signal.productId)?.band ?? 0) !== signal.band,
-    ).length +
-    deletes.filter((id) => (stored.get(id)?.band ?? 0) !== 0).length;
+    ).length + deletes.filter((id) => (stored.get(id)?.band ?? 0) !== 0).length;
   return { upserts, deletes, bandsChanged };
 }
 
@@ -160,7 +161,9 @@ export async function runRankSignalsForCountry(
   });
   if (run.bandsChanged > 0) {
     await deps.invalidate(
-      cacheTagsFor(CacheEntitySchema.parse({ kind: "catalog", countryIso: iso2 })),
+      cacheTagsFor(
+        CacheEntitySchema.parse({ kind: "catalog", countryIso: iso2 }),
+      ),
     );
   }
   deps.log.info(
@@ -215,7 +218,9 @@ export function rankSignalsRunner(deps: RankSignalsDeps): {
         }
       }
       if (failed > 0) {
-        throw new Error(`${RANK_SIGNALS_JOB}: ${String(failed)} country run(s) failed`);
+        throw new Error(
+          `${RANK_SIGNALS_JOB}: ${String(failed)} country run(s) failed`,
+        );
       }
       return done;
     },

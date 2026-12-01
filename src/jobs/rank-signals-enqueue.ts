@@ -9,7 +9,10 @@
  */
 import { logger } from "../lib/logger";
 
-import { RANK_SIGNALS_DELAY_SECONDS, RANK_SIGNALS_JOB } from "./rank-signals-config";
+import {
+  RANK_SIGNALS_DELAY_SECONDS,
+  RANK_SIGNALS_JOB,
+} from "./rank-signals-config";
 
 /** The payload and the queue options of one request. */
 export function rankSignalsRequest(

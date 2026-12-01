@@ -80,14 +80,20 @@ describe("AC-21: the results page's How we sort follows ranking.margin_preferenc
     const markup = html(await page(), true);
     expect(markup.match(/data-fo-ranking-disclosure/gu)).toHaveLength(1);
     expect(markup).not.toMatch(/<details[^>]*\sopen(=|\s|>)/u);
-    const withMargin = escaped(message("en", "search.ranking.disclosureWithMargin"));
+    const withMargin = escaped(
+      message("en", "search.ranking.disclosureWithMargin"),
+    );
     expect(markup.split(withMargin)).toHaveLength(2);
-    expect(markup).not.toContain(escaped(message("en", "search.ranking.disclosure")));
+    expect(markup).not.toContain(
+      escaped(message("en", "search.ranking.disclosure")),
+    );
   });
 
   it("off: the plain sentence, and no WithMargin value anywhere", async () => {
     const markup = html(await page(), false);
-    expect(markup.split(escaped(message("en", "search.ranking.disclosure")))).toHaveLength(2);
+    expect(
+      markup.split(escaped(message("en", "search.ranking.disclosure"))),
+    ).toHaveLength(2);
     for (const key of [
       "search.ranking.disclosureWithMargin",
       "shop.toolbar.disclosureWithMargin",
@@ -145,17 +151,31 @@ describe("the disclosure copy (§2.6, Appendix A)", () => {
 });
 
 describe("AC-19: no browser schema has a field for a band, a margin or a payout", () => {
-  it.each(["marginBand", "margin", "payoutMinor"])("refuses an extra %s", async (field) => {
-    const view = await page();
-    const card = view.result.cards[0];
-    expect(card).toBeDefined();
-    expect(ProductCardViewSchema.safeParse(card).success).toBe(true);
-    expect(ProductCardViewSchema.safeParse({ ...card, [field]: 4 }).success).toBe(false);
-    const suggest = { kind: "product", label: "Roses", href: "/en/poland/flowers" };
-    expect(SuggestItemSchema.safeParse(suggest).success).toBe(true);
-    expect(SuggestItemSchema.safeParse({ ...suggest, [field]: 4 }).success).toBe(false);
-    expect(SearchResultViewSchema.safeParse({ ...view.result, [field]: 4 }).success).toBe(false);
-  });
+  it.each(["marginBand", "margin", "payoutMinor"])(
+    "refuses an extra %s",
+    async (field) => {
+      const view = await page();
+      const card = view.result.cards[0];
+      expect(card).toBeDefined();
+      expect(ProductCardViewSchema.safeParse(card).success).toBe(true);
+      expect(
+        ProductCardViewSchema.safeParse({ ...card, [field]: 4 }).success,
+      ).toBe(false);
+      const suggest = {
+        kind: "product",
+        label: "Roses",
+        href: "/en/poland/flowers",
+      };
+      expect(SuggestItemSchema.safeParse(suggest).success).toBe(true);
+      expect(
+        SuggestItemSchema.safeParse({ ...suggest, [field]: 4 }).success,
+      ).toBe(false);
+      expect(
+        SearchResultViewSchema.safeParse({ ...view.result, [field]: 4 })
+          .success,
+      ).toBe(false);
+    },
+  );
 });
 
 describe("AC-22: florists are never offered placement", () => {
@@ -175,12 +195,17 @@ describe("AC-22: florists are never offered placement", () => {
       const all = JSON.parse(
         readFileSync(join(ROOT, `messages/${locale}.json`), "utf8"),
       ) as Record<string, unknown>;
-      const florist = ["floristInbox", "florist", "floristAuth", "forFlorists"].flatMap(
-        (namespace) => strings(all[namespace], namespace),
-      );
+      const florist = [
+        "floristInbox",
+        "florist",
+        "floristAuth",
+        "forFlorists",
+      ].flatMap((namespace) => strings(all[namespace], namespace));
       expect(florist.length, locale).toBeGreaterThan(10);
       expect(
-        florist.filter(([, text]) => WORDS.test(text)).map(([path]) => `${locale} ${path}`),
+        florist
+          .filter(([, text]) => WORDS.test(text))
+          .map(([path]) => `${locale} ${path}`),
       ).toEqual([]);
     }
   });
@@ -194,11 +219,17 @@ describe("AC-22: florists are never offered placement", () => {
     }
     const portal = [
       ...walk(join(ROOT, "src/modules/partners")),
-      ...walk(join(ROOT, "src/app/[locale]")).filter((file) => /florist/u.test(file)),
+      ...walk(join(ROOT, "src/app/[locale]")).filter((file) =>
+        /florist/u.test(file),
+      ),
     ].filter((file) => /\.(ts|tsx)$/u.test(file));
     expect(portal.length).toBeGreaterThan(5);
     expect(
-      portal.filter((file) => /marginBand|margin_band|rankBand|rank_signal/u.test(readFileSync(file, "utf8"))),
+      portal.filter((file) =>
+        /marginBand|margin_band|rankBand|rank_signal/u.test(
+          readFileSync(file, "utf8"),
+        ),
+      ),
     ).toEqual([]);
   });
 });

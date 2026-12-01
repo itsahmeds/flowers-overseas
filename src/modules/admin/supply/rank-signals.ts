@@ -54,7 +54,9 @@ type SupplyTier = SupplyProduct["tiers"][number];
 
 /** The size whose price is the product's: `is_default`, else the first by sort. */
 export function defaultTier(product: SupplyProduct): SupplyTier | undefined {
-  return product.tiers.find((tier) => tier.isDefault === true) ?? product.tiers[0];
+  return (
+    product.tiers.find((tier) => tier.isDefault === true) ?? product.tiers[0]
+  );
 }
 
 function hashOf(row: SupplyRow, thresholds: readonly number[]): string {
@@ -66,7 +68,9 @@ function hashOf(row: SupplyRow, thresholds: readonly number[]): string {
       currency: cell.mapping.currency,
       rate: cell.figures?.rate ?? null,
     }))
-    .sort((a, b) => (a.partnerId < b.partnerId ? -1 : a.partnerId > b.partnerId ? 1 : 0));
+    .sort((a, b) =>
+      a.partnerId < b.partnerId ? -1 : a.partnerId > b.partnerId ? 1 : 0,
+    );
   const inputs = {
     v: 1,
     thresholds,
@@ -93,7 +97,9 @@ export function rankSignalOf(
     .map((cell) => cell.figures?.payoutMinor ?? null);
   const known = payouts.filter((payout): payout is number => payout !== null);
   const payoutMinor =
-    known.length === 0 || known.length < payouts.length ? null : Math.max(...known);
+    known.length === 0 || known.length < payouts.length
+      ? null
+      : Math.max(...known);
   const shareBp =
     payoutMinor === null ? null : marginShareBp(netMinor, payoutMinor);
   return {

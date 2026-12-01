@@ -540,7 +540,7 @@ const REGISTRY = [
     key: "ranking.margin_preference",
     scopeKinds: ["global"],
     description:
-      "Bouquets that earn us more come first among equally relevant ones, in search and in every shop listing (spec 045). Off: every margin band reads 0 and the \"How we sort\" text drops its margin sentence. A toggle refreshes every country's shop pages.",
+      'Bouquets that earn us more come first among equally relevant ones, in search and in every shop listing (spec 045). Off: every margin band reads 0 and the "How we sort" text drops its margin sentence. A toggle refreshes every country\'s shop pages.',
     risk: "standard",
     dirties: ["catalog_all"],
   },

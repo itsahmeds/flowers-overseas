@@ -64,7 +64,9 @@ export function hasCardPhoto(sku: string, locale: LocaleCode): boolean {
 export async function marginPreferenceOn(
   provider: RankSignalProvider | undefined = rankSignalProvider(),
 ): Promise<boolean> {
-  return provider === undefined ? MARGIN_PREFERENCE_SEEDED : provider.preferenceOn();
+  return provider === undefined
+    ? MARGIN_PREFERENCE_SEEDED
+    : provider.preferenceOn();
 }
 
 /** `ranking.margin_preference`'s seeded default (`0066_product_rank_signal`): on. */

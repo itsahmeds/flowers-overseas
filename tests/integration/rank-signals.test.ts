@@ -43,9 +43,12 @@ import {
 const server = await probeLocalServer();
 
 const FORWARD = readdirSync(resolve(import.meta.dirname, "../../db/migrations"))
-  .filter((name) => /^\d{4}_.+\.sql$/u.test(name) && !name.endsWith(".down.sql"))
+  .filter(
+    (name) => /^\d{4}_.+\.sql$/u.test(name) && !name.endsWith(".down.sql"),
+  )
   .sort();
-const MINE = FORWARD.find((name) => name.endsWith("_product_rank_signal.sql")) ?? "";
+const MINE =
+  FORWARD.find((name) => name.endsWith("_product_rank_signal.sql")) ?? "";
 const BEFORE = FORWARD[FORWARD.indexOf(MINE) - 1]?.slice(0, 4) ?? "";
 const NOW = new Date("2026-12-02T10:00:00Z");
 const TODAY = "2026-12-02";
@@ -73,7 +76,11 @@ async function schemaFacts(sql: Sql): Promise<string[]> {
 }
 
 let skuCounter = 900;
-async function product(tx: Tx, plId: string, grossMinor: number | null): Promise<string> {
+async function product(
+  tx: Tx,
+  plId: string,
+  grossMinor: number | null,
+): Promise<string> {
   skuCounter += 1;
   const [row] = await tx<{ id: string }[]>`
     INSERT INTO product (sku, product_type, primary_flower, colour_primary, style,
@@ -136,10 +143,14 @@ describe.skipIf(server.url === undefined)(
       return { all, invalidate, log };
     }
 
-    async function stored(): Promise<{ id: string; band: number; at: string }[]> {
+    async function stored(): Promise<
+      { id: string; band: number; at: string }[]
+    > {
       return scratch.sql<{ id: string; band: number; at: string }[]>`
         SELECT r.product_id AS id, r.margin_band AS band, r.computed_at::text AS at
-          FROM product_rank_signal r ORDER BY r.product_id`.then((rows) => [...rows]);
+          FROM product_rank_signal r ORDER BY r.product_id`.then((rows) => [
+        ...rows,
+      ]);
     }
 
     beforeAll(async () => {
@@ -184,29 +195,42 @@ describe.skipIf(server.url === undefined)(
       const up = await schemaFacts(scratch.sql);
       expect(up).toContain("flag ranking.margin_preference true");
       expect(up).toContain("grant product_rank_signal app_build SELECT");
-      expect(up.filter((fact) => fact.startsWith("policy product_rank_signal"))).toEqual([
+      expect(
+        up.filter((fact) => fact.startsWith("policy product_rank_signal")),
+      ).toEqual([
         "policy product_rank_signal.product_rank_signal_build_read SELECT app_build",
         "policy product_rank_signal.product_rank_signal_public SELECT app_web",
         "policy product_rank_signal.product_rank_signal_system ALL app_web",
       ]);
       await runner(scratch.url, ["--down", "--to", BEFORE]);
       const before = await schemaFacts(scratch.sql);
-      expect(before.filter((fact) => fact.includes("rank_signal") || fact.includes("ranking."))).toEqual([]);
+      expect(
+        before.filter(
+          (fact) => fact.includes("rank_signal") || fact.includes("ranking."),
+        ),
+      ).toEqual([]);
       await runner(scratch.url);
       expect(await schemaFacts(scratch.sql)).toEqual(up);
       for (const band of [5, -1]) {
         const failure = await scratch.sql.begin((tx) =>
-          pgFailure(tx, (sp) => sp`
+          pgFailure(
+            tx,
+            (sp) => sp`
             INSERT INTO product_rank_signal (product_id, country_id, margin_band, inputs_hash)
-            VALUES (${p[0] ?? ""}, ${plId}, ${band}, ${"a".repeat(64)})`),
+            VALUES (${p[0] ?? ""}, ${plId}, ${band}, ${"a".repeat(64)})`,
+          ),
         );
         expect(failure.code).toBe("23514");
-        expect(failure.constraint).toBe("product_rank_signal_margin_band_check");
+        expect(failure.constraint).toBe(
+          "product_rank_signal_margin_band_check",
+        );
       }
     }, 600_000);
 
     it("T-17: computeRankSignals gives the fixture's exact integers; P is the highest saleable payout", async () => {
-      const signals = await systemTransaction()((db) => computeRankSignals(db, "PL", TODAY));
+      const signals = await systemTransaction()((db) =>
+        computeRankSignals(db, "PL", TODAY),
+      );
       expect(
         signals.map(({ productId, netMinor, payoutMinor, shareBp, band }) => [
           p.indexOf(productId) + 1,
@@ -235,11 +259,18 @@ describe.skipIf(server.url === undefined)(
       await scratch.sql`DELETE FROM product_rank_signal`;
       const first = deps();
       const run1 = await runRankSignalsForCountry("PL", first.all);
-      expect(run1).toEqual({ iso2: "PL", products: 5, rowsWritten: 5, bandsChanged: 3 });
+      expect(run1).toEqual({
+        iso2: "PL",
+        products: 5,
+        rowsWritten: 5,
+        bandsChanged: 3,
+      });
       expect(first.invalidate.mock.calls).toEqual([[["catalog:PL"]]]);
       const rows1 = await stored();
       expect(rows1).toHaveLength(5);
-      expect(JSON.stringify(first.log.info.mock.calls)).not.toMatch(/11475|4262|fl-/u);
+      expect(JSON.stringify(first.log.info.mock.calls)).not.toMatch(
+        /11475|4262|fl-/u,
+      );
 
       const second = deps();
       expect(await runRankSignalsForCountry("PL", second.all)).toEqual({
@@ -267,7 +298,9 @@ describe.skipIf(server.url === undefined)(
       expect(third.invalidate.mock.calls).toEqual([[["catalog:PL"]]]);
       const rows3 = await stored();
       expect(rows3.find((row) => row.id === p[1])?.band).toBe(3);
-      expect(rows3.filter((row) => row.id !== p[1])).toEqual(rows1.filter((row) => row.id !== p[1]));
+      expect(rows3.filter((row) => row.id !== p[1])).toEqual(
+        rows1.filter((row) => row.id !== p[1]),
+      );
     });
 
     it("two runs at once: the advisory lock serialises them; one write, one invalidate", async () => {
@@ -281,7 +314,9 @@ describe.skipIf(server.url === undefined)(
         runRankSignalsForCountry("PL", b.all),
       ]);
       expect(runs.map((run) => run.rowsWritten).sort()).toEqual([0, 1]);
-      expect(a.invalidate.mock.calls.length + b.invalidate.mock.calls.length).toBe(1);
+      expect(
+        a.invalidate.mock.calls.length + b.invalidate.mock.calls.length,
+      ).toBe(1);
       expect((await stored()).find((row) => row.id === p[4])?.band).toBe(3);
     });
 
@@ -298,7 +333,12 @@ describe.skipIf(server.url === undefined)(
         await new Promise((resolveLater) => setTimeout(resolveLater, 500));
         expect(finished).toBe(false);
       });
-      expect(await pending).toEqual({ iso2: "PL", products: 5, rowsWritten: 0, bandsChanged: 0 });
+      expect(await pending).toEqual({
+        iso2: "PL",
+        products: 5,
+        rowsWritten: 0,
+        bandsChanged: 0,
+      });
       expect(waiting.invalidate).not.toHaveBeenCalled();
     });
 
@@ -306,21 +346,30 @@ describe.skipIf(server.url === undefined)(
       await scratch.sql.begin(async (tx) => {
         await asApp(tx, { role: "partner", partnerIds: [partnerA] });
         expect(await tx`SELECT * FROM product_rank_signal`).toHaveLength(0);
-        const failure = await pgFailure(tx, (sp) => sp`
+        const failure = await pgFailure(
+          tx,
+          (sp) => sp`
           INSERT INTO product_rank_signal (product_id, country_id, margin_band, inputs_hash)
-          VALUES (${p[5] ?? ""}, ${plId}, 4, ${"b".repeat(64)})`);
+          VALUES (${p[5] ?? ""}, ${plId}, 4, ${"b".repeat(64)})`,
+        );
         expect(failure.code).toBe("42501");
       });
       for (const role of ["public", "customer", "admin"]) {
         await scratch.sql.begin(async (tx) => {
           await asApp(tx, { role });
-          const rows = await tx<{ margin_band: number }[]>`SELECT margin_band FROM product_rank_signal`;
+          const rows = await tx<
+            { margin_band: number }[]
+          >`SELECT margin_band FROM product_rank_signal`;
           expect(rows, role).toHaveLength(5);
-          const insert = await pgFailure(tx, (sp) => sp`
+          const insert = await pgFailure(
+            tx,
+            (sp) => sp`
             INSERT INTO product_rank_signal (product_id, country_id, margin_band, inputs_hash)
-            VALUES (${p[5] ?? ""}, ${plId}, 4, ${"b".repeat(64)})`);
+            VALUES (${p[5] ?? ""}, ${plId}, 4, ${"b".repeat(64)})`,
+          );
           expect(insert.code, role).toBe("42501");
-          const update = await tx`UPDATE product_rank_signal SET margin_band = 4 RETURNING 1`;
+          const update =
+            await tx`UPDATE product_rank_signal SET margin_band = 4 RETURNING 1`;
           expect(update, role).toHaveLength(0);
         });
       }
@@ -330,7 +379,9 @@ describe.skipIf(server.url === undefined)(
       expect(privileges.map((row) => row.p)).toEqual(["SELECT"]);
       await scratch.sql.begin(async (tx) => {
         await tx.unsafe("SET LOCAL ROLE app_build");
-        expect(await tx`SELECT margin_band FROM product_rank_signal`).toHaveLength(5);
+        expect(
+          await tx`SELECT margin_band FROM product_rank_signal`,
+        ).toHaveLength(5);
       });
     });
   },

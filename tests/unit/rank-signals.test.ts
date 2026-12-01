@@ -29,10 +29,7 @@ import {
 } from "../../src/jobs/rank-signals";
 import { dirtiedTags } from "../../src/lib/flags";
 import { mappingMarginRow } from "../../src/modules/admin/finance";
-import {
-  type RankSignal,
-  rankSignalsOf,
-} from "../../src/modules/admin/supply";
+import { type RankSignal, rankSignalsOf } from "../../src/modules/admin/supply";
 import type { SupplyFacts } from "../../src/modules/admin/supply";
 import {
   listProducts,
@@ -180,11 +177,41 @@ describe("rankSignalsOf on the margin fixture (AC-17)", () => {
 
   it("gives exactly the fixture's N, P, S and B, one row per priced product", () => {
     expect(figures(signals)).toEqual([
-      { sku: "FO-BQ-901", netMinor: 20_000, payoutMinor: 11_475, shareBp: 4_262, band: 3 },
-      { sku: "FO-BQ-902", netMinor: 10_000, payoutMinor: 7_000, shareBp: 3_000, band: 1 },
-      { sku: "FO-BQ-903", netMinor: 10_000, payoutMinor: null, shareBp: null, band: 0 },
-      { sku: "FO-BQ-904", netMinor: 10_000, payoutMinor: 11_000, shareBp: -1_000, band: 0 },
-      { sku: "FO-BQ-905", netMinor: 10_000, payoutMinor: 0, shareBp: 10_000, band: 4 },
+      {
+        sku: "FO-BQ-901",
+        netMinor: 20_000,
+        payoutMinor: 11_475,
+        shareBp: 4_262,
+        band: 3,
+      },
+      {
+        sku: "FO-BQ-902",
+        netMinor: 10_000,
+        payoutMinor: 7_000,
+        shareBp: 3_000,
+        band: 1,
+      },
+      {
+        sku: "FO-BQ-903",
+        netMinor: 10_000,
+        payoutMinor: null,
+        shareBp: null,
+        band: 0,
+      },
+      {
+        sku: "FO-BQ-904",
+        netMinor: 10_000,
+        payoutMinor: 11_000,
+        shareBp: -1_000,
+        band: 0,
+      },
+      {
+        sku: "FO-BQ-905",
+        netMinor: 10_000,
+        payoutMinor: 0,
+        shareBp: 10_000,
+        band: 4,
+      },
     ]);
   });
 
@@ -212,20 +239,31 @@ describe("rankSignalsOf on the margin fixture (AC-17)", () => {
 
   it("ignores demo and paused florists: C and D alone give band 0, and never lift P1", () => {
     const cheapDemo = fixture({
-      mappings: [...fixture().mappings, mapping(ID.c, 1, 99_000), mapping(ID.d, 1, 99_000)],
+      mappings: [
+        ...fixture().mappings,
+        mapping(ID.c, 1, 99_000),
+        mapping(ID.d, 1, 99_000),
+      ],
     });
-    expect(figures(rankSignalsOf(cheapDemo, "PL"))[0]).toEqual(figures(signals)[0]);
+    expect(figures(rankSignalsOf(cheapDemo, "PL"))[0]).toEqual(
+      figures(signals)[0],
+    );
   });
 
   it("reads band 0 when a saleable payout has no rate (the highest cannot be known)", () => {
-    const noRate = rankSignalsOf(fixture({ rates: { ...RATES, ratePpm: {} } }), "PL");
+    const noRate = rankSignalsOf(
+      fixture({ rates: { ...RATES, ratePpm: {} } }),
+      "PL",
+    );
     expect(noRate[0]?.payoutMinor).toBeNull();
     expect(noRate[0]?.band).toBe(0);
   });
 
   it("hashes the inputs: same facts, same hash; a moved price, a new hash", () => {
     const again = rankSignalsOf(fixture(), "PL");
-    expect(again.map((s) => s.inputsHash)).toEqual(signals.map((s) => s.inputsHash));
+    expect(again.map((s) => s.inputsHash)).toEqual(
+      signals.map((s) => s.inputsHash),
+    );
     expect(signals[0]?.inputsHash).toMatch(/^[0-9a-f]{64}$/u);
     const moved = rankSignalsOf(
       fixture({ prices: [price(1, 21_700), ...fixture().prices.slice(1)] }),
@@ -249,7 +287,11 @@ describe("rankSignalsOf on the margin fixture (AC-17)", () => {
   });
 });
 
-const signal = (id: string, band: 0 | 1 | 2 | 3 | 4, hash: string): RankSignal => ({
+const signal = (
+  id: string,
+  band: 0 | 1 | 2 | 3 | 4,
+  hash: string,
+): RankSignal => ({
   productId: id,
   sku: id,
   iso2: "PL",
@@ -282,7 +324,10 @@ describe("rankSignalChanges (AC-18)", () => {
   });
 
   it("counts a new row at band 0 as no move (an absent row reads 0), and a deleted band 3 as one", () => {
-    const changes = rankSignalChanges([signal("p2", 0, "h2"), signal("p3", 0, "h3")], stored);
+    const changes = rankSignalChanges(
+      [signal("p2", 0, "h2"), signal("p3", 0, "h3")],
+      stored,
+    );
     expect(changes.upserts.map((s) => s.productId)).toEqual(["p3"]);
     expect(changes.deletes).toEqual(["p1"]);
     expect(changes.bandsChanged).toBe(1);
@@ -311,7 +356,9 @@ describe("the runner: one invalidate per changed country, the failure alert (AC-
     const { all, raise, invalidate, log } = deps();
     const runner = rankSignalsRunner(all);
     for (let i = 0; i < 5; i += 1) {
-      await expect(runner.run(["PL"])).rejects.toThrow("1 country run(s) failed");
+      await expect(runner.run(["PL"])).rejects.toThrow(
+        "1 country run(s) failed",
+      );
     }
     expect(raise).toHaveBeenCalledTimes(1);
     expect(raise).toHaveBeenCalledWith(RANK_SIGNALS_FAILED_ALERT, {
@@ -319,7 +366,9 @@ describe("the runner: one invalidate per changed country, the failure alert (AC-
       context: { country: "PL", failed: 3 },
     });
     expect(invalidate).not.toHaveBeenCalled();
-    expect(JSON.stringify(log.error.mock.calls)).not.toMatch(/Minor|share|band/u);
+    expect(JSON.stringify(log.error.mock.calls)).not.toMatch(
+      /Minor|share|band/u,
+    );
     expect(ALERT_REGISTRY[RANK_SIGNALS_FAILED_ALERT].runbook).toContain(
       "search.md#search-rank-signals-failed",
     );
@@ -350,27 +399,43 @@ describe("the runner: one invalidate per changed country, the failure alert (AC-
       { iso2: "DE", products: 5, rowsWritten: 1, bandsChanged: 0 },
     ];
     const { all, invalidate, log } = deps({
-      transaction: (async () => results.shift()) as RankSignalsDeps["transaction"],
+      transaction: (async () =>
+        results.shift()) as RankSignalsDeps["transaction"],
     });
     await rankSignalsRunner(all).run(["PL", "DE"]);
     expect(invalidate.mock.calls).toEqual([[["catalog:PL"]]]);
     expect(log.info.mock.calls.map((call) => call[0])).toEqual([
-      expect.objectContaining({ event: "search.rank_signals", country: "PL", bands_changed: 2 }),
-      expect.objectContaining({ event: "search.rank_signals", country: "DE", bands_changed: 0 }),
+      expect.objectContaining({
+        event: "search.rank_signals",
+        country: "PL",
+        bands_changed: 2,
+      }),
+      expect.objectContaining({
+        event: "search.rank_signals",
+        country: "DE",
+        bands_changed: 0,
+      }),
     ]);
   });
 });
 
 describe("ranking.margin_preference (AC-20 flag half, §5.2)", () => {
   it("is registered global, standard risk, dirtying every destination's catalogue", () => {
-    expect(FEATURE_FLAGS.find((flag) => flag.key === "ranking.margin_preference")).toEqual(
-      expect.objectContaining({ scopeKinds: ["global"], dirties: ["catalog_all"] }),
+    expect(
+      FEATURE_FLAGS.find((flag) => flag.key === "ranking.margin_preference"),
+    ).toEqual(
+      expect.objectContaining({
+        scopeKinds: ["global"],
+        dirties: ["catalog_all"],
+      }),
     );
   });
 
   it("a toggle invalidates every catalog:{iso2} exactly once", () => {
     const tags = dirtiedTags("ranking.margin_preference");
-    const expected = activeCountries().map((country) => `catalog:${country.iso2}`);
+    const expected = activeCountries().map(
+      (country) => `catalog:${country.iso2}`,
+    );
     expect(tags).toEqual(expected);
     expect(new Set(tags).size).toBe(tags.length);
     expect(tags.length).toBeGreaterThan(1);
