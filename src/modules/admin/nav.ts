@@ -33,6 +33,7 @@ export interface AdminNavItem {
     | "coverage"
     | "blog"
     | "publish"
+    | "feeds"
     | "flags"
     | "audit"
     | "users";
@@ -186,6 +187,14 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "publish",
     href: "/admin/publish",
     permissions: ["catalogue.publish"],
+    built: true,
+  },
+  // Spec 046 §5.3 (TASK-455): the Google Merchant feeds, read only, for `feeds.view`. Its label
+  // is `admin.feeds.navLabel`, not `admin.nav.feeds`: AC-23 allows no key outside `admin.feeds`.
+  {
+    key: "feeds",
+    href: "/admin/feeds",
+    permissions: ["feeds.view"],
     built: true,
   },
   {
