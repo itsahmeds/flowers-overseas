@@ -57,7 +57,11 @@ const ProductRow = z.object({
   origin: z.uuid().nullable(),
   origin_updated_at: z.coerce.date().nullable(),
   tiers: z.array(
-    z.object({ tierKey: z.string(), sort: Int, isDefault: z.boolean() }),
+    z.object({
+      tierKey: z.string(),
+      sort: Int,
+      isDefault: z.boolean().optional(),
+    }),
   ),
 });
 const PartnerColumns = {

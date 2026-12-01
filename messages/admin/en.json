@@ -2220,7 +2220,8 @@
         },
         "search": {
           "slow": "Site search is slow",
-          "insights_flush_failed": "Search insights are not being saved"
+          "insights_flush_failed": "Search insights are not being saved",
+          "rank_signals_failed": "Margin ranking not refreshed"
         },
         "merchant": {
           "feed_check_failed": "Google feed check found a mismatch",

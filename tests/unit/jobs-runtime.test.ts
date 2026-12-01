@@ -261,6 +261,7 @@ describe("ensureQueues", () => {
       "payments.balance_fetch",
       "payouts.prepaid_ready",
       "payouts.statement_email",
+      "search.rank_signals",
     ]);
     // Spec 018's `invoice.render`: one queued or running job per invoice (TASK-342).
     expect(
