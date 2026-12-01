@@ -208,6 +208,30 @@ describe.skipIf(server.url === undefined)(
       );
     });
 
+    it("T-45: a fault at row 137 of 150 new bouquets leaves nothing written", async () => {
+      await scratch.sql.unsafe(`
+        CREATE FUNCTION test_fault_sku() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'injected fault'; END $$;
+        CREATE TRIGGER test_fault_sku BEFORE INSERT ON public.product
+          FOR EACH ROW WHEN (NEW.sku = 'FO-BQ-835') EXECUTE FUNCTION test_fault_sku();`);
+      const lines = Array.from({ length: 150 }, (_, index) =>
+        createRow(
+          `FO-BQ-${String(700 + index)}`,
+          `Hour ${String(700 + index)}`,
+        ),
+      );
+      const { id, hash, errors } = await preview(lines);
+      expect(errors).toBe(0);
+      const before = await checksums();
+      expect(
+        await applyImport(user, { importId: id, planHash: hash }, deps()),
+      ).toEqual({ ok: false, reason: "fault", line: 137, sku: "FO-BQ-835" });
+      expect(await checksums()).toEqual(before);
+      await scratch.sql.unsafe(
+        `DROP TRIGGER test_fault_sku ON public.product; DROP FUNCTION test_fault_sku();`,
+      );
+    }, 120_000);
+
     it("T-45: a product changed between preview and Apply makes Apply refuse with zero writes", async () => {
       const { id, hash } = await preview([priceRow("275.00")]);
       // Someone removes the bouquet's open price in the meantime.
