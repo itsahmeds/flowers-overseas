@@ -66,7 +66,10 @@ export function decimalTextOf(minor: number, exponent: number): string {
  * anything else: a sign, an exponent (`1e3`), too many fraction digits, or a value past
  * `Number.MAX_SAFE_INTEGER` minor units.
  */
-export function minorUnitsOfText(text: string, exponent: number): number | null {
+export function minorUnitsOfText(
+  text: string,
+  exponent: number,
+): number | null {
   const match = /^(\d+)(?:\.(\d+))?$/.exec(text);
   if (match === null) return null;
   const whole = match[1] ?? "";

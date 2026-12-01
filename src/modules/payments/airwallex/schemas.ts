@@ -7,16 +7,14 @@
 import { z } from "zod";
 
 /** `2026-10-20T09:30:00+0000` (Airwallex's offset has no colon) or any ISO-8601 instant. */
-export const AirwallexInstantSchema = z
-  .string()
-  .transform((text, context) => {
-    const date = new Date(text.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
-    if (Number.isNaN(date.getTime())) {
-      context.addIssue({ code: "custom", message: "not an instant" });
-      return z.NEVER;
-    }
-    return date;
-  });
+export const AirwallexInstantSchema = z.string().transform((text, context) => {
+  const date = new Date(text.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+  if (Number.isNaN(date.getTime())) {
+    context.addIssue({ code: "custom", message: "not an instant" });
+    return z.NEVER;
+  }
+  return date;
+});
 
 export const AirwallexLoginSchema = z.object({
   token: z.string().min(1),

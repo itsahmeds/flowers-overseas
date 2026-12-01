@@ -11,10 +11,7 @@
  * Neither the token nor the key is ever logged, thrown or returned in a failure: a failed login
  * is `unavailable` with Airwallex's error code at most.
  */
-import {
-  providerFailure,
-  type ProviderFailure,
-} from "../provider.ts";
+import { providerFailure, type ProviderFailure } from "../provider.ts";
 import { AirwallexErrorSchema, AirwallexLoginSchema } from "./schemas.ts";
 import { AIRWALLEX_API_VERSION } from "./version.ts";
 
@@ -58,16 +55,19 @@ export function createAirwallexTokenSource(options: {
   async function login(): Promise<string | ProviderFailure> {
     let response: Response;
     try {
-      response = await options.fetch(`${options.baseUrl}${AIRWALLEX_LOGIN_PATH}`, {
-        method: "POST",
-        headers: {
-          "x-client-id": options.credentials.clientId,
-          "x-api-key": options.credentials.apiKey,
-          "x-api-version": AIRWALLEX_API_VERSION,
-          "content-type": "application/json",
+      response = await options.fetch(
+        `${options.baseUrl}${AIRWALLEX_LOGIN_PATH}`,
+        {
+          method: "POST",
+          headers: {
+            "x-client-id": options.credentials.clientId,
+            "x-api-key": options.credentials.apiKey,
+            "x-api-version": AIRWALLEX_API_VERSION,
+            "content-type": "application/json",
+          },
+          body: "{}",
         },
-        body: "{}",
-      });
+      );
     } catch {
       return providerFailure("unavailable");
     }

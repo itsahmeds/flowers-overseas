@@ -281,11 +281,12 @@ function isDuplicate(result: unknown): boolean {
   return isProviderFailure(result) && result.code === "duplicate_request";
 }
 
-function byCreation<T extends { readonly created_at: Date; readonly id: string }>(
-  a: T,
-  b: T,
-): number {
-  return a.created_at.getTime() - b.created_at.getTime() || a.id.localeCompare(b.id);
+function byCreation<
+  T extends { readonly created_at: Date; readonly id: string },
+>(a: T, b: T): number {
+  return (
+    a.created_at.getTime() - b.created_at.getTime() || a.id.localeCompare(b.id)
+  );
 }
 
 export function createAirwallexProvider(
@@ -413,7 +414,8 @@ export function createAirwallexProvider(
       return result;
     }
     const current = await retrieveIntent(ref);
-    if (!isProviderFailure(current) && current.status === wanted) return current;
+    if (!isProviderFailure(current) && current.status === wanted)
+      return current;
     return isDuplicate(result)
       ? providerFailure("state_conflict", result.code)
       : result;
@@ -423,9 +425,13 @@ export function createAirwallexProvider(
     intentRef: string,
     requestId: string,
   ): Promise<ProviderRefund | ProviderFailure> {
-    const listed = await listAll(AIRWALLEX_PATHS.refunds, AirwallexRefundSchema, {
-      payment_intent_id: intentRef,
-    });
+    const listed = await listAll(
+      AIRWALLEX_PATHS.refunds,
+      AirwallexRefundSchema,
+      {
+        payment_intent_id: intentRef,
+      },
+    );
     if (isProviderFailure(listed)) return listed;
     const found = listed.find((refund) => refund.request_id === requestId);
     return found === undefined
@@ -438,15 +444,25 @@ export function createAirwallexProvider(
 
     async createIntent(input) {
       const body = airwallexCreateIntentBody(input);
-      const created = await call(AIRWALLEX_PATHS.createIntent, AirwallexIntentSchema, {
-        body,
-      });
+      const created = await call(
+        AIRWALLEX_PATHS.createIntent,
+        AirwallexIntentSchema,
+        {
+          body,
+        },
+      );
       if (!isDuplicate(created)) return intentFrom(created);
-      const listed = await listAll(AIRWALLEX_PATHS.intents, AirwallexIntentSchema, {
-        merchant_order_id: body.merchant_order_id,
-      });
+      const listed = await listAll(
+        AIRWALLEX_PATHS.intents,
+        AirwallexIntentSchema,
+        {
+          merchant_order_id: body.merchant_order_id,
+        },
+      );
       if (isProviderFailure(listed)) return listed;
-      const found = listed.find((intent) => intent.request_id === body.request_id);
+      const found = listed.find(
+        (intent) => intent.request_id === body.request_id,
+      );
       return found === undefined
         ? providerFailure("rejected", "duplicate_request")
         : toProviderIntent(found, livemode);
@@ -463,15 +479,22 @@ export function createAirwallexProvider(
     },
 
     async refund(ref, amount, idempotencyKey, metadata: RefundMetadataInput) {
-      const result = await call(AIRWALLEX_PATHS.createRefund, AirwallexRefundSchema, {
-        body: {
-          request_id: idempotencyKey,
-          payment_intent_id: ref,
-          amount: new AirwallexDecimal(toAirwallexAmount(amount)),
-          reason: metadata.reason,
-          metadata: { order_id: metadata.orderId, refund_id: metadata.refundId },
+      const result = await call(
+        AIRWALLEX_PATHS.createRefund,
+        AirwallexRefundSchema,
+        {
+          body: {
+            request_id: idempotencyKey,
+            payment_intent_id: ref,
+            amount: new AirwallexDecimal(toAirwallexAmount(amount)),
+            reason: metadata.reason,
+            metadata: {
+              order_id: metadata.orderId,
+              refund_id: metadata.refundId,
+            },
+          },
         },
-      });
+      );
       if (isDuplicate(result)) return refundByRequest(ref, idempotencyKey);
       if (isProviderFailure(result)) {
         // A refund the intent's state refuses (unpaid, already fully refunded) is a refusal.
@@ -491,9 +514,13 @@ export function createAirwallexProvider(
     },
 
     async listChargeRefunds(chargeRef) {
-      const listed = await listAll(AIRWALLEX_PATHS.refunds, AirwallexRefundSchema, {
-        payment_attempt_id: chargeRef,
-      });
+      const listed = await listAll(
+        AIRWALLEX_PATHS.refunds,
+        AirwallexRefundSchema,
+        {
+          payment_attempt_id: chargeRef,
+        },
+      );
       return isProviderFailure(listed)
         ? listed
         : listed.sort(byCreation).map(toProviderRefund);
@@ -531,9 +558,17 @@ export function createAirwallexProvider(
           since.getTime() - AIRWALLEX_EVENTS_LOOKBACK_MS,
         ).toISOString(),
       };
-      const intents = await listAll(AIRWALLEX_PATHS.intents, AirwallexIntentSchema, filters);
+      const intents = await listAll(
+        AIRWALLEX_PATHS.intents,
+        AirwallexIntentSchema,
+        filters,
+      );
       if (isProviderFailure(intents)) return intents;
-      const refunds = await listAll(AIRWALLEX_PATHS.refunds, AirwallexRefundSchema, filters);
+      const refunds = await listAll(
+        AIRWALLEX_PATHS.refunds,
+        AirwallexRefundSchema,
+        filters,
+      );
       if (isProviderFailure(refunds)) return refunds;
       const events: ProviderEvent[] = [];
       for (const intent of intents) {
@@ -556,7 +591,10 @@ export function createAirwallexProvider(
     async balanceFacts(source: BalanceSource) {
       let sourceRef = source.ref;
       if (source.kind === "intent") {
-        const intent = await call(intentPath(source.ref), AirwallexIntentSchema);
+        const intent = await call(
+          intentPath(source.ref),
+          AirwallexIntentSchema,
+        );
         if (isProviderFailure(intent)) return intent;
         const attempt = intent.latest_payment_attempt ?? undefined;
         if (attempt === undefined) return [];
@@ -577,7 +615,11 @@ export function createAirwallexProvider(
 /** One synthetic event per object and current status (spec 014 §5.2 `listEventsSince`). */
 function syncEvent(
   objectType: "payment_intent" | "refund",
-  object: { readonly id: string; readonly status: string; readonly updated_at: Date },
+  object: {
+    readonly id: string;
+    readonly status: string;
+    readonly updated_at: Date;
+  },
   livemode: boolean,
 ): ProviderEvent {
   return {
