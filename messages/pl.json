@@ -632,6 +632,12 @@
     "coverage": {
       "noCapacity": "Nie możemy dostarczyć kwiatów w dniu {date}. Wybierz inną datę.",
       "nextDate": "Najbliższy możliwy termin dostawy to {date}."
+    },
+    "express": {
+      "heading": "Szybka płatność",
+      "lineLabel": "{product}, {date}",
+      "or": "Lub wpisz swoje dane",
+      "walletPrivacy": "Imię i nazwisko, adres e-mail i numer telefonu z Twojego portfela wykorzystamy tylko do tego zamówienia. {privacyLink}"
     }
   },
   "common": {
@@ -737,10 +743,10 @@
         "purpose": "Keeps you signed in while you order. Not set yet — there is no sign-in."
       },
       "stripeMid": {
-        "purpose": "Stripe, who handles our card payments, uses it to spot fraudulent payments. Not set yet — checkout is not open."
+        "purpose": "Stripe, który obsługuje nasze płatności kartą, ustawia go w krokach 3 i 4 zamówienia, aby wykrywać oszukańcze płatności."
       },
       "stripeSid": {
-        "purpose": "Stripe's short-lived companion to the one above, for the same fraud checks. Not set yet."
+        "purpose": "Krótkotrwały odpowiednik powyższego pliku od Stripe, ustawiany w krokach 3 i 4 zamówienia na potrzeby tych samych kontroli przed oszustwami."
       },
       "referral": {
         "purpose": "Przechowuje ofertę powitalną od znajomego do momentu zakupu. Zawiera tylko kod oferty."

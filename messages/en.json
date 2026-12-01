@@ -99,10 +99,10 @@
         "purpose": "Remembers what you put in your basket. Not set yet."
       },
       "stripeMid": {
-        "purpose": "Stripe, who handles our card payments, uses it to spot fraudulent payments. Not set yet — checkout is not open."
+        "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
       },
       "stripeSid": {
-        "purpose": "Stripe's short-lived companion to the one above, for the same fraud checks. Not set yet."
+        "purpose": "Stripe's short-lived companion to the one above, set on checkout steps 3 and 4 for the same fraud checks."
       },
       "ga": {
         "purpose": "Google Analytics: tells one visit from another so a visit is not counted twice. Not set unless you accept analytics."
@@ -1276,6 +1276,12 @@
     "coverage": {
       "noCapacity": "We cannot deliver on {date}. Please choose another date.",
       "nextDate": "The next date we can deliver is {date}."
+    },
+    "express": {
+      "heading": "Express checkout",
+      "lineLabel": "{product}, {date}",
+      "or": "Or enter your details",
+      "walletPrivacy": "We use the name, email and phone from your wallet for this order only. {privacyLink}"
     }
   },
   "confirmation": {

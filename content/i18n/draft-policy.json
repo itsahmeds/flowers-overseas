@@ -298,6 +298,10 @@
         "reason": "icu-only"
       },
       {
+        "key": "checkout.express.lineLabel",
+        "reason": "icu-only"
+      },
+      {
         "key": "checkout.field.optional",
         "reason": "same-word"
       },
@@ -453,6 +457,10 @@
       },
       {
         "key": "checkout.error.summaryItem",
+        "reason": "icu-only"
+      },
+      {
+        "key": "checkout.express.lineLabel",
         "reason": "icu-only"
       },
       {

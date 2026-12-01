@@ -191,7 +191,6 @@ describe("`PENDING_DASH_KEYS` only shrinks (T-123 c)", () => {
       { key: "consent.essentialLocked", task: "TASK-251" },
       { key: "consent.cookies.session.purpose", task: "TASK-251" },
       { key: "consent.cookies.csrf.purpose", task: "TASK-251" },
-      { key: "consent.cookies.stripeMid.purpose", task: "TASK-251" },
     ]);
   });
 

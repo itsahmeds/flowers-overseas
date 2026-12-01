@@ -632,6 +632,12 @@
     "coverage": {
       "noCapacity": "Am {date} können wir nicht liefern. Bitte wählen Sie ein anderes Datum.",
       "nextDate": "Der nächste mögliche Liefertermin ist der {date}."
+    },
+    "express": {
+      "heading": "Express-Kasse",
+      "lineLabel": "{product}, {date}",
+      "or": "Oder geben Sie Ihre Daten ein",
+      "walletPrivacy": "Wir verwenden Name, E-Mail-Adresse und Telefonnummer aus Ihrer Wallet nur für diese Bestellung. {privacyLink}"
     }
   },
   "common": {
@@ -737,10 +743,10 @@
         "purpose": "Keeps you signed in while you order. Not set yet — there is no sign-in."
       },
       "stripeMid": {
-        "purpose": "Stripe, who handles our card payments, uses it to spot fraudulent payments. Not set yet — checkout is not open."
+        "purpose": "Stripe, unser Zahlungsdienstleister für Kartenzahlungen, setzt es in den Kassenschritten 3 und 4, um betrügerische Zahlungen zu erkennen."
       },
       "stripeSid": {
-        "purpose": "Stripe's short-lived companion to the one above, for the same fraud checks. Not set yet."
+        "purpose": "Die kurzlebige Ergänzung von Stripe zum Cookie oben, gesetzt in den Kassenschritten 3 und 4 für dieselben Betrugsprüfungen."
       },
       "referral": {
         "purpose": "Bewahrt das Willkommensangebot Ihres Freundes bis zur Kasse auf. Es enthält nur den Angebotscode."

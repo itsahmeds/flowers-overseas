@@ -26,6 +26,7 @@ import {
   type PanelMessageKeys,
   type PanelPreparation,
   type PayAnswer,
+  type PaymentElementOptions,
   type StripeLoader,
 } from "./controller.ts";
 import { PayButton } from "./PayButton.tsx";
@@ -55,6 +56,8 @@ export interface PaymentPanelProps {
   readonly declined: (locale: string) => Promise<DeclineAnswer>;
   /** Tests: a double of the Stripe.js loader (AC-53). */
   readonly load?: StripeLoader;
+  /** Spec 013 X.5 (AC-58): Link's billing defaults and the wallets by flag. */
+  readonly paymentElement?: PaymentElementOptions;
   /** The pre-contract block, server-rendered, directly above the button. */
   readonly children?: ReactNode;
 }
@@ -74,6 +77,7 @@ export function PaymentPanel({
   pay,
   declined,
   load = loadStripeJs,
+  paymentElement,
   children,
 }: PaymentPanelProps): ReactElement {
   const [ready, setReady] = useState(false);
@@ -89,10 +93,11 @@ export function PaymentPanel({
         origin: typeof window === "undefined" ? "" : window.location.origin,
         unavailableKey,
         load,
+        ...(paymentElement === undefined ? {} : { paymentElement }),
         pay: (form) => pay(locale, form),
         declined: () => declined(locale),
       }),
-    [preparation, locale, unavailableKey, load, pay, declined],
+    [preparation, locale, unavailableKey, load, paymentElement, pay, declined],
   );
   useEffect(() => {
     const target = element.current;
