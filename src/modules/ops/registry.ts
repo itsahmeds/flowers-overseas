@@ -464,6 +464,26 @@ export const ALERT_REGISTRY = {
     actBy: "none",
     runbook: rb("google-merchant-center", "merchant-feed-empty"),
   },
+  // Spec 024 §11, AC-25 (TASK-499, TASK-527): held first reaching 80 % and 100 % of a date's
+  // effective capacity, one alert per country, date and threshold (`{iso2}:{date}` the sub-key).
+  // P3: the A2 email is the one ops email AC-25 allows, so the log row adds no push or second
+  // email; a full date refuses placement before payment, so nothing is charged for it.
+  "capacity.threshold_80": {
+    severity: "P3",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("peak-day", "capacity-threshold-80"),
+  },
+  "capacity.threshold_100": {
+    severity: "P3",
+    scope: "component",
+    component: "site",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("peak-day", "capacity-threshold-100"),
+  },
 } as const satisfies Record<string, AlertDefinition>;
 
 export type AlertName = keyof typeof ALERT_REGISTRY;

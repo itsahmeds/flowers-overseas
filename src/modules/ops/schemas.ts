@@ -58,6 +58,9 @@ export const AlertContextSchema = z
     livemode: z.boolean(),
     rate_bp: count,
     percent: z.number().min(0).max(100),
+    // Spec 024 AC-25 (TASK-527): a delivery date's orders taking a slot and its capacity.
+    held: count,
+    effective: count,
     country: z.string().regex(/^[A-Z]{2}$/u),
     delivery_date: z.iso.date(),
     fx_as_of: z.iso.date(),

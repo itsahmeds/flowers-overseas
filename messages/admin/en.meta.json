@@ -14982,5 +14982,13 @@
   "admin.catalogue.import.photos.reason.network": {
     "source": "human",
     "sourceHash": "11a27b9c2dc363e232d60415d4da76d749065a46dbaca0cf72e40ace8b5df9bd"
+  },
+  "admin.alerts.name.capacity.threshold_80": {
+    "source": "human",
+    "sourceHash": "ae7122de8f2de35e0cef69204baf817cc3fd8de4c4cb72ea04b4f9c6ff4a621a"
+  },
+  "admin.alerts.name.capacity.threshold_100": {
+    "source": "human",
+    "sourceHash": "4fe0b11bcf11dfc6dde075fc528723f0663aea01a8a4e1a1a7f18aea41a625b6"
   }
 }

@@ -74,6 +74,8 @@ email sent, the runbook link, and Acknowledge and Resolve. Setup and the test al
 | `search.insights_flush_failed` | P3 | Search insights are not being saved | by hand in `/admin/alerts` | [search.md#search-insights-flush-failed](search.md#search-insights-flush-failed) |
 | `merchant.feed_check_failed` | P2 | Google feed check found a mismatch | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-check-failed](google-merchant-center.md#merchant-feed-check-failed) |
 | `merchant.feed_empty` | P3 | Google feed served no products twice | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-empty](google-merchant-center.md#merchant-feed-empty) |
+| `capacity.threshold_80` | P3 | A delivery date reached 80 % of capacity | by hand in `/admin/alerts` | [peak-day.md#capacity-threshold-80](peak-day.md#capacity-threshold-80) |
+| `capacity.threshold_100` | P3 | A delivery date is fully booked | by hand in `/admin/alerts` | [peak-day.md#capacity-threshold-100](peak-day.md#capacity-threshold-100) |
 
 ## Alerts from outside the app
 

@@ -5,7 +5,8 @@
  *  - `capacity.watch {}`: once a minute from the tick. A date that changed state purges its
  *    destination's `delivery:{iso2}` once; a `live` date first reaching 80 % or 100 % sends A2
  *    to the founder (the notification pipeline's key `job:capacity.watch:{iso2}:{date}:{threshold}`
- *    makes it once) and one Sentry warning.
+ *    makes it once) and raises `capacity.threshold_80` or `capacity.threshold_100` through
+ *    `raiseAlert` (TASK-527): one `/admin/alerts` row per country and date, and its Sentry event.
  *  - `peak.readiness {}`: once per UTC day from 07:00. A3 for every `live` destination's peak
  *    row exactly 14 or 3 days ahead (`job:peak.readiness:{iso2}:{date}:{lead}`, once each). A
  *    digest that could not leave (email held) fails the run, so pg-boss runs it again.
@@ -13,7 +14,8 @@
  *    in the next 48 hours at which a `live` destination's dates change (its midnights, cutoffs and
  *    peak order-bys); `{ countryIso, at }` is that job, and purges `delivery:{iso2}`.
  *
- * Log lines and the Sentry warning carry the country, the date and counts, never a person.
+ * Log lines, the alert row and its Sentry event carry the country, the date and counts, never a
+ * person.
  */
 import {
   CUTOFF_PURGE_HORIZON_HOURS,
@@ -22,10 +24,10 @@ import {
 import { invalidate } from "../lib/cache";
 import { type DbTransaction, withSystemContext } from "../lib/db";
 import { type Logger, logger as defaultLogger } from "../lib/logger";
-import { captureWarning } from "../lib/sentry";
 import { capacityFlagOn } from "../modules/geo";
 import {
   type CapacityJobTransaction,
+  type CapacityThresholdCrossed,
   type CapacityWatchResult,
   cutoffPurgeSchedules,
   peakReadinessDue,
@@ -33,6 +35,7 @@ import {
 } from "../modules/geo/db/capacity-jobs";
 import { cutoffPurgeInstants } from "../modules/geo/delivery/watch";
 import { sendOpsJobNotification } from "../modules/notifications";
+import { type AlertInput, type AlertName, raiseAlert } from "../modules/ops";
 import type { OrderExecutor } from "../modules/orders";
 
 /** A Drizzle transaction as the notification pipeline's executor. */
@@ -49,30 +52,70 @@ function systemTransaction(job: string): CapacityJobTransaction {
   return (fn) => withSystemContext(job, (db) => fn(executorOf(db)));
 }
 
-/** A2 for one crossing, once: true when this call sent it. */
-export async function sendCapacityAlert(crossed: {
-  readonly iso2: string;
-  readonly date: string;
-  readonly threshold: CapacityAlertThreshold;
-  readonly held: number;
-  readonly effective: number;
-}): Promise<boolean> {
-  const outcome = await withSystemContext("capacity.watch", (db) =>
-    sendOpsJobNotification(executorOf(db), {
-      job: "capacity.watch",
-      jobId: `${crossed.iso2}:${crossed.date}:${String(crossed.threshold)}`,
-    }),
-  );
-  if (outcome.sent === 0) return false;
-  captureWarning("capacity.threshold_crossed", {
-    iso2: crossed.iso2,
-    date: crossed.date,
-    threshold: crossed.threshold,
-    held: crossed.held,
-    effective: crossed.effective,
-  });
-  return true;
+/** Each threshold's registered alert (spec 025 registry; TASK-527). */
+export const CAPACITY_ALERT_NAMES = {
+  80: "capacity.threshold_80",
+  100: "capacity.threshold_100",
+} as const satisfies Record<CapacityAlertThreshold, AlertName>;
+
+/** The A2 key of a crossing: once per country, date and threshold. */
+export function capacityAlertKey(crossed: CapacityThresholdCrossed): string {
+  return `${crossed.iso2}:${crossed.date}:${String(crossed.threshold)}`;
 }
+
+/**
+ * What `raiseAlert` gets for a crossing: the country and date as the sub-key (so each date is its
+ * own row) and counts only, nothing about a person.
+ */
+export function capacityAlertInput(
+  crossed: CapacityThresholdCrossed,
+): AlertInput {
+  return {
+    subKey: `${crossed.iso2.toLowerCase()}:${crossed.date}`,
+    context: {
+      country: crossed.iso2,
+      delivery_date: crossed.date,
+      percent: crossed.threshold,
+      held: crossed.held,
+      effective: crossed.effective,
+    },
+  };
+}
+
+export interface CapacityAlertDeps {
+  /** A2 for one key through the notification pipeline: how many messages this call sent. */
+  readonly sendA2: (jobId: string) => Promise<number>;
+  readonly raise: (name: AlertName, input: AlertInput) => Promise<unknown>;
+}
+
+/**
+ * The watch's `alert`: A2 once per key, then the threshold's alert, so a repeat the pipeline
+ * refused raises nothing and the one email, the one row and the one Sentry event go together. A
+ * throw from A2 raises nothing and leaves the threshold unrecorded for the next run.
+ */
+export function capacityAlerter(
+  deps: CapacityAlertDeps,
+): (crossed: CapacityThresholdCrossed) => Promise<boolean> {
+  return async (crossed) => {
+    if ((await deps.sendA2(capacityAlertKey(crossed))) === 0) return false;
+    await deps.raise(
+      CAPACITY_ALERT_NAMES[crossed.threshold],
+      capacityAlertInput(crossed),
+    );
+    return true;
+  };
+}
+
+/** The production alerter: the real pipeline and `raiseAlert`. */
+export const sendCapacityAlert = capacityAlerter({
+  sendA2: async (jobId) => {
+    const outcome = await withSystemContext("capacity.watch", (db) =>
+      sendOpsJobNotification(executorOf(db), { job: "capacity.watch", jobId }),
+    );
+    return outcome.sent;
+  },
+  raise: (name, input) => raiseAlert(name, input),
+});
 
 /** One `capacity.watch` run with the production dependencies. */
 export function runCapacityWatchJob(
