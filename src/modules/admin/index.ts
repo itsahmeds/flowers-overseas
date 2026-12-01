@@ -296,3 +296,22 @@ export type {
   PriceCheck,
   ProductEditorView,
 } from "./catalogue";
+// Spec 012b §14 (TASK-319): the bulk upload's snapshot, preview row, view, reasons and export.
+export {
+  IMPORT_ACTIONS,
+  ImportReasonsSchema,
+  createImportPreview,
+  exportFloristRows,
+  importFlorists,
+  importInstructions,
+  importView,
+  readImportSnapshot,
+  recentImports,
+  saveImportReasons,
+} from "./catalogue-import";
+export type {
+  ImportReasons,
+  ImportSummary,
+  ImportUser,
+  ImportView,
+} from "./catalogue-import";
