@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,100;1,9..144,300,100&family=Alegreya+Sans:wght@400;700&family=Caveat:wght@500&family=Newsreader:opsz,wght@6..72,500&display=swap">
+  <style>
+:root{
+  --color-paper: oklch(99.8% 0.002 85);
+  --color-paper-2: oklch(98.9% 0.006 85);
+  --color-paper-3: oklch(96.6% 0.01 85);
+  --color-card: oklch(100% 0 0);
+  --color-ink: oklch(25% 0.06 285);
+  --color-ink-2: oklch(42% 0.05 285);
+  --color-ink-3: oklch(50% 0.04 285);
+  --color-rule: oklch(89% 0.02 285);
+  --color-accent: oklch(54% 0.2 30);
+  --color-accent-strong: oklch(47% 0.19 30);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-sky: oklch(48% 0.16 262);
+  --color-sky-strong: oklch(40% 0.15 262);
+  --color-sun: oklch(87% 0.15 92);
+  --color-stem: oklch(44% 0.1 155);
+  --color-blush: oklch(93.5% 0.04 30);
+  --color-butter: oklch(96.5% 0.055 95);
+  --color-sage-wash: oklch(94% 0.03 250);
+  --color-leaf-wash: oklch(94.5% 0.04 155);
+  --color-logo-ink: oklch(19% 0.01 250);
+  --color-logo-accent: oklch(42% 0.1 155);
+  --color-shade: oklch(25% 0.06 285 / 0.12);
+  --color-scrim: oklch(25% 0.06 285 / 0.45);
+  --color-field-edge: oklch(62% 0.035 285);
+  --color-success: oklch(44% 0.1 155);
+  --color-warning: oklch(48% 0.11 75);
+  --color-danger: oklch(47% 0.19 30);
+  --color-danger-strong: oklch(40% 0.17 30);
+  --color-on-success: var(--color-accent-ink);
+  --color-on-warning: var(--color-accent-ink);
+  --color-on-danger: var(--color-accent-ink);
+  --color-photo-stop-1: oklch(97% 0.012 85);
+  --color-photo-stop-2: oklch(94.5% 0.02 60);
+  --color-photo-stop-3: oklch(91.5% 0.03 40);
+  --color-photo-ink: oklch(42% 0.05 285);
+  --color-photo: linear-gradient(160deg, var(--color-photo-stop-1) 0%, var(--color-photo-stop-2) 50%, var(--color-photo-stop-3) 100%);
+  --color-surface: var(--color-paper);
+  --color-surface-raised: var(--color-paper-2);
+  --color-surface-muted: var(--color-paper-3);
+  --color-surface-card: var(--color-card);
+  --color-surface-inverse: var(--color-ink);
+  --color-ink-muted: var(--color-ink-2);
+  --color-ink-subtle: var(--color-ink-3);
+  --color-on-inverse: var(--color-paper);
+  --color-on-inverse-accent: var(--color-sun);
+  --color-brand: var(--color-accent);
+  --color-on-brand: var(--color-accent-ink);
+  --color-on-accent: var(--color-accent-ink);
+  --color-link: var(--color-sky);
+  --color-link-strong: var(--color-sky-strong);
+  --color-eyebrow: var(--color-sky);
+  --color-mark: var(--color-sky);
+  --color-selected: var(--color-sky);
+  --color-on-selected: var(--color-card);
+  --color-included: var(--color-stem);
+  --color-border: var(--color-rule);
+  --color-border-strong: var(--color-ink-3);
+  --color-border-emphasis: var(--color-ink);
+  --color-focus: var(--color-accent);
+  --airmail-edge: repeating-linear-gradient(135deg, var(--color-accent) 0 12px, var(--color-card) 12px 18px, var(--color-sky) 18px 30px, var(--color-card) 30px 36px);
+  --airmail-edge-size: 7px;
+  --airmail-edge-size-footer: 9px;
+  --letter-lines: repeating-linear-gradient(to bottom, transparent 0 47px, var(--color-rule) 47px 48px);
+  --card-lines: repeating-linear-gradient(to bottom, transparent 0 37px, var(--color-rule) 37px 38px);
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --font-logo: "Newsreader", Georgia, serif;
+  --font-weight-display-hero: 400;
+  --font-weight-display: 400;
+  --font-weight-display-em: 300;
+  --font-weight-body: 400;
+  --font-weight-medium: 400;
+  --font-weight-bold: 700;
+  --font-weight-hand: 500;
+  --font-variation-display: "SOFT" 100;
+  --font-variation-display-hero: "SOFT" 100, "opsz" 144;
+  --text-hero: 90px;
+  --text-hero-s: 50px;
+  --text-display: 84px;
+  --text-display-s: 42px;
+  --text-title: 68px;
+  --text-title-s: 44px;
+  --text-3xl: 54px;
+  --text-3xl-s: 32px;
+  --text-2xl: 44px;
+  --text-2xl-s: 30px;
+  --text-stamp: 72px;
+  --text-xl: 34px;
+  --text-lg: 27px;
+  --text-lg-s: 23px;
+  --text-hand: 31px;
+  --text-md: 23px;
+  --text-h3: 21px;
+  --text-h3-s: 18px;
+  --text-body: 18px;
+  --text-body-s: 17px;
+  --text-ui: 16px;
+  --text-sm: 15px;
+  --text-fine: 14px;
+  --text-xs: 13px;
+  --line-height-hero: 0.96;
+  --line-height-display: 0.98;
+  --line-height-heading: 1.04;
+  --line-height-title: 1.2;
+  --line-height-body: 1.55;
+  --line-height-tight: 1.4;
+  --tracking-hero: -0.03em;
+  --tracking-display: -0.015em;
+  --tracking-label: 0.14em;
+  --tracking-wordmark: 0.04em;
+  --measure: 58ch;
+  --measure-lede: 46ch;
+  --text-hero-fluid: clamp(50px, min(5.2vw, 8.6vh), 76px); /* spec 004 §14 A23 clause 9 */
+  --text-display-fluid: clamp(42px, min(5vw, 8vh), 70px); /* spec 004 §14 A23 clause 9 */
+  --text-title-fluid: clamp(44px, min(4.2vw, 6.8vh), 58px); /* spec 004 §14 A23 clause 9 */
+  --text-3xl-fluid: clamp(32px, min(3.6vw, 5.8vh), 46px); /* spec 004 §14 A23 clause 9 */
+  --text-2xl-fluid: clamp(30px, 3vw, 38px); /* spec 004 §14 A23 clause 9 */
+  --text-lede-fluid: clamp(18px, 1.5vw, 21px);
+  --section-fluid: clamp(64px, min(7vw, 11vh), 104px); /* spec 004 §14 A23 clause 9 */
+  --gutter-fluid: clamp(20px, 4vw, 56px);
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-sm2: 12px;
+  --space-md: 16px;
+  --space-md2: 20px;
+  --space-lg: 24px;
+  --space-lg2: 32px;
+  --space-xl: 40px;
+  --space-xl2: 56px;
+  --space-section-s: 64px;
+  --space-2xl: 72px;
+  --space-3xl: 128px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 40px;
+  --spacing-2xl: 72px;
+  --spacing-3xl: 128px;
+  --page-max: 1328px;
+  --gutter: 56px;
+  --gutter-s: 20px;
+  --target-min: 44px;
+  --control-md: 54px;
+  --control-sm: 44px;
+  --control-send: 60px;
+  --field-height: 46px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-letter: 6px;
+  --radius-field: 10px;
+  --radius-chip: 12px;
+  --radius-photo-s: 14px;
+  --radius-photo: 18px;
+  --radius-hero: 28px;
+  --radius-full: 9999px;
+  --radius-arch: 999px 999px 14px 14px;
+  --shadow-xs: 0 1px 2px var(--color-shade);
+  --shadow-sm: 0 1px 2px var(--color-shade), 0 2px 8px var(--color-shade);
+  --shadow-md: 0 2px 4px var(--color-shade), 0 8px 24px var(--color-shade);
+  --shadow-letter: 0 1px 1px var(--color-shade), 0 22px 44px -12px var(--color-shade);
+  --shadow-paper: 0 2px 2px var(--color-shade), 0 22px 40px -16px var(--color-shade);
+  --shadow-stamp: 0 8px 14px var(--color-shade);
+  --shadow-sticky: 0 -10px 24px -14px var(--color-shade);
+  --rule: 1px solid var(--color-rule);
+  --rule-field: 1.5px solid var(--color-field-edge);
+  --focus-ring: 2.5px solid var(--color-focus);
+  --focus-offset: 3px;
+  --tilt-letter: -0.8deg;
+  --tilt-letter-s: -0.6deg;
+  --tilt-ps: 0.8deg;
+  --tilt-card: -2.5deg;
+  --tilt-postmark: -9deg;
+  --tilt-signoff: -1.5deg;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-photo: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.13, 1);
+  --ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
+  --ease-photo: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --layer-header: 100;
+  --layer-banner: 200;
+  --layer-overlay: 300;
+}
+
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-paper-3); }
+.fo { font-family: var(--font-body); font-size: var(--text-body); line-height: var(--line-height-body); color: var(--color-ink); background: var(--color-paper); -webkit-font-smoothing: antialiased; }
+.fo.M { font-size: var(--text-body-s); }
+:where(.fo) :where(p, ul, ol, dl, dd, figure, blockquote, h1, h2, h3, h4) { margin: 0; }
+:where(.fo) :where(ul, ol) { padding: 0; list-style: none; }
+:where(.fo) a { color: inherit; }
+.fo h1, .fo h2, .fo h3 { font-family: var(--font-display); font-weight: var(--font-weight-display); font-variation-settings: var(--font-variation-display); text-wrap: balance; }
+:where(.fo) :where(button, select, input, textarea) { font: inherit; color: inherit; }
+.vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+
+/* ---------- annotation: the specification block (not page) ---------- */
+.note { margin: var(--space-lg) var(--gutter) var(--space-lg); padding: var(--space-lg); background: var(--color-paper-3); border: 1px dashed var(--color-ink-3); border-radius: var(--radius-letter); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; color: var(--color-ink-2); }
+.M .note { margin-inline: var(--space-sm2); padding: var(--space-md); font-size: var(--text-xs); }
+.note .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink); margin-block-end: var(--space-sm2); }
+.note dl { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--space-sm) var(--space-md); }
+.M .note dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.M .note dd { margin-block-end: var(--space-sm); }
+.note dt { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); padding-block-start: 2px; }
+.note dd { margin: 0; }
+.note b { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.note code, .stub code, .slot code, .page-label code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; color: var(--color-ink); background: var(--color-card); border-radius: var(--radius-md); padding-inline: 3px; }
+.note ul { display: grid; gap: 2px; }
+.note code { overflow-wrap: anywhere; }
+.note li::before { content: "· "; color: var(--color-ink-3); }
+.note .pending { display: inline-block; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); border-radius: var(--radius-full); padding: 1px 8px; }
+
+/* the band that separates the page from its drawn states */
+.state-band { margin-block-start: var(--space-xl); padding: var(--space-xl) var(--gutter) var(--space-2xl); background: var(--color-paper-3); border-block-start: 1px dashed var(--color-ink-3); }
+.M .state-band { padding: var(--space-lg) var(--gutter-s) var(--space-xl); }
+.state-band > .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); margin-block-end: var(--space-lg); }
+.states { display: grid; gap: var(--space-lg); }
+.D .states.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.D .states.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.state { background: var(--color-paper); border-radius: var(--radius-field); box-shadow: inset 0 0 0 1px var(--color-rule); padding: var(--space-lg); display: grid; gap: var(--space-md); align-content: start; min-inline-size: 0; }
+.M .state { padding: var(--space-md); }
+.state-tag { justify-self: start; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-sage-wash); border-radius: var(--radius-full); padding: 3px 12px; }
+.stub { font-size: var(--text-fine); color: var(--color-ink-2); line-height: 1.5; }
+.stub b { color: var(--color-ink); }
+.slot { display: inline; font-style: italic; color: var(--color-ink-2); background: var(--color-butter); box-shadow: inset 0 -1.5px 0 var(--color-warning); padding-inline: 3px; border-radius: var(--radius-sm); font-size: 0.86em; }
+
+/* a whole drawn screen for one state: a label, then the screen at full width */
+.page-label { margin-block-start: 72px; padding: 14px var(--gutter); background: var(--color-paper-3); border-block: 1px dashed var(--color-ink-3); font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); }
+.M .page-label { margin-block-start: 48px; padding-inline: var(--gutter-s); }
+.page-label + .scr { border-block-end: 1px dashed var(--color-ink-3); }
+
+/* first-screen markers */
+.fold { position: relative; block-size: 0; border-block-start: 2px dashed var(--color-accent); }
+.fold span { position: absolute; inset-inline-end: 8px; inset-block-start: 4px; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-strong); background: var(--color-card); padding: 2px 8px; border-radius: var(--radius-full); }
+.fold.lap { border-block-start: 1.5px dashed var(--color-sky); }
+.fold.lap span { color: var(--color-sky-strong); inset-inline-end: auto; inset-inline-start: 8px; }
+
+/* ---------- actions ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: var(--control-md); padding-inline: 28px; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-accent-ink); font-family: var(--font-body); font-weight: var(--font-weight-bold); font-size: var(--text-body-s); line-height: 1.1; text-decoration: none; border: 0; white-space: nowrap; cursor: pointer; }
+.btn.sm { min-block-size: var(--control-sm); padding-inline: 20px; font-size: var(--text-ui); }
+.btn.ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.btn.ink { background: var(--color-ink); color: var(--color-paper); }
+.btn.quiet { background: transparent; color: var(--color-link); padding-inline: 0; min-block-size: var(--target-min); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.btn.busy { background: var(--color-accent-strong); }
+.btn.focus { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.link { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.ilink { color: var(--color-link); text-decoration: underline; text-underline-offset: 4px; }
+.phbar { display: inline-block; inline-size: 2.6em; block-size: 0.75em; border-radius: var(--radius-sm); background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule); vertical-align: -0.05em; }
+.ph { background: var(--color-photo); display: flex; align-items: flex-end; padding: var(--space-md); color: var(--color-photo-ink); font-size: var(--text-xs); line-height: 1.4; letter-spacing: 0.02em; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--color-logo-ink); min-block-size: var(--target-min); }
+.wordmark { font-family: var(--font-logo); font-weight: 500; letter-spacing: var(--tracking-wordmark); white-space: nowrap; }
+
+
+/* ---------- form primitives (spec 011 §5.3; system/components.dc.html "Forms") ---------- */
+.fm { display: grid; gap: 20px; }
+.fm-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.M .fm-row { grid-template-columns: minmax(0, 1fr); }
+.fm-f { display: grid; gap: 6px; align-content: start; min-inline-size: 0; }
+.fm-f > label, .fm-f > legend, .fm-lbl { font-size: var(--text-ui); font-weight: var(--font-weight-bold); color: var(--color-ink); padding: 0; }
+.fm-f .opt { font-weight: var(--font-weight-body); color: var(--color-ink-3); }
+.fm-hint { font-size: var(--text-sm); color: var(--color-ink-2); line-height: var(--line-height-tight); }
+.fm-in { display: flex; align-items: center; inline-size: 100%; min-block-size: 50px; padding-inline: 14px; border-radius: var(--radius-field); border: var(--rule-field); background: var(--color-card); font-size: var(--text-ui); color: var(--color-ink); }
+.fm-in.blank { color: var(--color-ink-3); }
+.fm-in.focus { outline: var(--focus-ring); outline-offset: 2px; }
+.fm-in.dis { background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-ink-3); }
+.fm-in.area { min-block-size: 96px; align-items: flex-start; padding-block: 12px; }
+.fm-in.sel { justify-content: space-between; }
+.fm-in.sel::after { content: ""; inline-size: 8px; block-size: 8px; border-inline-end: 2px solid var(--color-ink-2); border-block-end: 2px solid var(--color-ink-2); transform: translateY(-3px) rotate(45deg); }
+.fm-f.bad .fm-in { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.fm-err { display: flex; gap: 8px; align-items: baseline; font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-danger); line-height: var(--line-height-tight); }
+.fm-err::before { content: "!"; flex: none; display: inline-grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--color-danger); color: var(--color-on-danger); font-size: 12px; }
+fieldset.fm-f { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.fm-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fm-opt { display: inline-flex; align-items: center; gap: 10px; min-block-size: var(--target-min); padding-inline: 14px 18px; border-radius: var(--radius-full); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-rule); font-size: var(--text-ui); }
+.fm-opt::before { content: ""; inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); background: var(--color-card); }
+.fm-opt.on { box-shadow: inset 0 0 0 2px var(--color-selected); }
+.fm-opt.on::before { box-shadow: inset 0 0 0 5px var(--color-selected); }
+.fm-opt.dis { color: var(--color-ink-3); background: var(--color-paper-2); }
+.fm-sum { padding: 18px 20px; border-radius: var(--radius-field); background: var(--color-card); box-shadow: inset 0 0 0 2px var(--color-danger); display: grid; gap: 8px; }
+.fm-sum.focus { outline: var(--focus-ring); outline-offset: 3px; }
+.fm-sum h2 { font-size: var(--text-h3); color: var(--color-ink); }
+.fm-sum ul { display: grid; gap: 4px; }
+.fm-sum a { color: var(--color-danger); font-weight: var(--font-weight-bold); text-underline-offset: 4px; }
+.fm-notice { display: grid; gap: 6px; padding: 16px 18px; border-radius: var(--radius-field); background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: var(--text-ui); line-height: var(--line-height-tight); color: var(--color-ink); }
+.fm-notice.warn { background: var(--color-blush); box-shadow: none; }
+.fm-notice.ok { background: var(--color-leaf-wash); box-shadow: none; }
+.fm-notice a { color: var(--color-link); font-weight: var(--font-weight-bold); text-underline-offset: 4px; }
+.fm-file { display: grid; justify-items: center; align-content: center; gap: 10px; min-block-size: 220px; padding: 24px; border-radius: var(--radius-photo); border: 2px dashed var(--color-field-edge); background: var(--color-card); text-align: center; }
+.fm-file svg { inline-size: 40px; block-size: 40px; color: var(--color-mark); }
+.fm-file b { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-h3); line-height: 1.25; max-inline-size: 22ch; }
+.fm-file small { font-size: var(--text-sm); color: var(--color-ink-3); }
+.fm-file.bad { border-color: var(--color-danger); }
+.fm-file.chosen { border-style: solid; border-color: var(--color-selected); }
+
+/* ---------- florist surfaces (spec 011): phone first; desktop under .fr-d ---------- */
+.fr { background: var(--color-paper); color: var(--color-ink); }
+.fr-hdr { display: flex; align-items: center; gap: 12px; min-block-size: 60px; padding-inline: var(--gutter-s); background: var(--color-paper); border-block-end: var(--rule); }
+.fr-hdr .logo svg { inline-size: 28px; block-size: 28px; flex: none; }
+.fr-hdr .wordmark { font-size: 18px; }
+.fr-menu { margin-inline-start: auto; position: relative; }
+.fr-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 10px; min-block-size: var(--target-min); padding-inline: 16px; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: var(--font-weight-bold); font-size: var(--text-ui); cursor: pointer; }
+.fr-menu summary::-webkit-details-marker { display: none; }
+.fr-menu .bars { position: relative; inline-size: 18px; block-size: 12px; border-block: 2px solid currentColor; }
+.fr-menu .bars::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 3px; border-block-start: 2px solid currentColor; }
+.fr-langs { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: var(--text-ui); }
+.fr-langs a { display: inline-flex; align-items: center; min-block-size: var(--target-min); padding-inline: 8px; color: var(--color-ink-2); text-underline-offset: 4px; }
+.fr-langs a[aria-current] { color: var(--color-ink); font-weight: var(--font-weight-bold); text-decoration: none; }
+.fr-hdr .fr-langs { margin-inline-start: auto; }
+.fr-demo { padding: 10px var(--gutter-s); background: var(--color-paper-3); border-block-end: var(--rule); font-size: var(--text-sm); line-height: var(--line-height-tight); color: var(--color-ink-2); }
+.fr-demo b { color: var(--color-ink); }
+.fr-main { display: grid; gap: 24px; align-content: start; padding: 20px var(--gutter-s) 28px; }
+.fr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.fr-h1 { font-size: 34px; line-height: 1.08; letter-spacing: var(--tracking-display); }
+.fr-sub { margin-block-start: 4px; font-size: var(--text-body); color: var(--color-ink-2); }
+.fr-eyebrow { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-eyebrow); margin-block-end: 8px; }
+.fr-group { display: grid; gap: 10px; }
+.fr-group > h2 { display: flex; align-items: center; gap: 8px; font-family: var(--font-body); font-variation-settings: normal; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); }
+.fr-group > h2 .cnt { display: inline-grid; place-items: center; min-inline-size: 22px; block-size: 22px; padding-inline: 6px; border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-paper); letter-spacing: 0; font-size: 12px; }
+.fr-list { display: grid; gap: 10px; }
+.fr-item { position: relative; display: grid; gap: 4px; padding: 16px 48px 16px 18px; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); text-decoration: none; color: inherit; min-block-size: 96px; }
+.fr-item .chev { position: absolute; inset-inline-end: 14px; inset-block-start: 50%; inline-size: 22px; block-size: 22px; margin-block-start: -11px; color: var(--color-ink-3); }
+.fr-item .t { font-family: var(--font-display); font-size: var(--text-h3); line-height: 1.2; }
+.fr-item .m { font-size: var(--text-ui); color: var(--color-ink-2); line-height: 1.35; }
+.fr-item .when { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.fr-item .when .sep::before { content: "· "; color: var(--color-ink-3); }
+.fr-d .fr-item .when { display: contents; }
+.fr-d .fr-item .when .sep::before { content: none; }
+.fr-item .pay { font-size: var(--text-ui); font-weight: var(--font-weight-bold); color: var(--color-included); }
+.fr-item.off { background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.fr-item.off .t { color: var(--color-ink-2); }
+.fr-due { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: var(--radius-full); background: var(--color-blush); color: var(--color-accent-strong); font-size: var(--text-sm); font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; }
+.fr-due svg { inline-size: 16px; block-size: 16px; }
+.fr-late { justify-self: start; font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-ink-2); }
+.fr-chip { justify-self: start; display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--radius-full); background: var(--color-sage-wash); color: var(--color-sky-strong); font-size: var(--text-sm); font-weight: var(--font-weight-bold); }
+.fr-chip.done { background: var(--color-leaf-wash); color: var(--color-stem); }
+.fr-chip.todo { background: var(--color-butter); color: var(--color-ink); }
+.fr-empty { display: grid; justify-items: center; gap: 10px; padding: 48px 24px; border-radius: var(--radius-photo); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); text-align: center; }
+.fr-empty p { max-inline-size: 30ch; color: var(--color-ink-2); }
+.fr-empty svg { inline-size: 36px; block-size: 36px; color: var(--color-mark); }
+.fr-back { display: inline-flex; align-items: center; gap: 4px; min-block-size: var(--target-min); color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: none; justify-self: start; margin-block: -8px -12px; }
+.fr-back svg { inline-size: 20px; block-size: 20px; }
+.fr-bigdue { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--radius-field); background: var(--color-blush); color: var(--color-accent-strong); font-weight: var(--font-weight-bold); font-size: var(--text-body); font-variant-numeric: lining-nums tabular-nums; }
+.fr-bigdue svg { inline-size: 20px; block-size: 20px; flex: none; }
+.fr-pay { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; border-radius: var(--radius-field); background: var(--color-leaf-wash); font-weight: var(--font-weight-bold); color: var(--color-ink); }
+.fr-pay strong { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-md); color: var(--color-ink); font-variant-numeric: lining-nums; }
+.fr-facts { display: grid; border-block-start: var(--rule); }
+.fr-facts > div { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 2px 14px; padding-block: 12px; border-block-end: var(--rule); align-items: baseline; }
+.fr-facts dt { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+.fr-facts dd { font-size: var(--text-body-s); }
+.fr-sec { display: grid; gap: 10px; }
+.fr-sec > h2 { font-size: var(--text-md); line-height: 1.2; }
+.fr-rcpt { display: grid; gap: 0; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); padding: 4px 16px; }
+.fr-rcpt > div { display: grid; gap: 2px; padding-block: 12px; border-block-end: var(--rule); }
+.fr-rcpt > div:last-child { border-block-end: 0; }
+.fr-rcpt dt { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+.fr-rcpt dd { font-size: var(--text-body-s); line-height: 1.4; }
+.fr-rcpt .name { font-family: var(--font-display); font-size: var(--text-h3); }
+.fr-tel { display: inline-flex; align-items: center; gap: 8px; min-block-size: var(--target-min); color: var(--color-link); font-weight: var(--font-weight-bold); text-underline-offset: 4px; font-variant-numeric: lining-nums tabular-nums; }
+.fr-tel svg { inline-size: 18px; block-size: 18px; }
+.fr-cardmsg { padding: 18px 20px; border-radius: var(--radius-letter); background: var(--color-card); box-shadow: var(--shadow-paper); font-family: var(--font-display); font-style: italic; font-weight: var(--font-weight-display-em); font-variation-settings: var(--font-variation-display); font-size: var(--text-h3); line-height: 1.35; }
+.fr-reasons { display: grid; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.fr-reasons label { display: flex; align-items: center; gap: 14px; min-block-size: 56px; padding-inline: 16px; border-block-end: var(--rule); font-size: var(--text-body-s); }
+.fr-reasons label:last-child { border-block-end: 0; }
+.fr-reasons label::before { content: ""; flex: none; inline-size: 22px; block-size: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); }
+.fr-reasons label.on { background: var(--color-sage-wash); font-weight: var(--font-weight-bold); }
+.fr-reasons label.on::before { box-shadow: inset 0 0 0 6px var(--color-selected); background: var(--color-card); }
+.fr-photo { aspect-ratio: 4 / 5; border-radius: var(--radius-photo-s); overflow: hidden; }
+.fr-photo .ph { block-size: 100%; }
+.fr-file-name { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-ui); color: var(--color-ink-2); }
+/* the build docks this bar: position: sticky; inset-block-end: 0. Drawn in place so every screen reads top to bottom. */
+.fr-dock { position: relative; z-index: 20; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding: 12px var(--gutter-s) 16px; background: var(--color-paper); border-block-start: var(--rule); box-shadow: var(--shadow-sticky); }
+.fr-dock.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); grid-auto-flow: row; }
+.fr-dock .btn { min-block-size: 56px; font-size: var(--text-body-s); padding-inline: 16px; }
+.fr-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; border-radius: var(--radius-field); background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
+.fr-panel { display: grid; gap: 14px; padding: 16px var(--gutter-s) 20px; background: var(--color-paper); border-block-end: var(--rule); box-shadow: var(--shadow-md); }
+.fr-panel h2 { font-family: var(--font-body); font-variation-settings: normal; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.fr-panel .fr-langs { margin-inline-start: -8px; }
+
+/* ---------- desktop: one 12-column grid inside the 1,328 px frame ---------- */
+.fr-d .fr-hdr { min-block-size: 72px; padding-inline: var(--gutter); }
+.fr-d .fr-hdr .logo svg { inline-size: 34px; block-size: 34px; }
+.fr-d .fr-hdr .wordmark { font-size: 22px; }
+.fr-d .fr-hdr .signout { display: inline-flex; align-items: center; min-block-size: var(--target-min); padding-inline: 16px; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: var(--font-weight-bold); font-size: var(--text-ui); text-decoration: none; }
+.fr-d .fr-demo { padding-inline: var(--gutter); }
+.fr-d .fr-main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; row-gap: 28px; padding: 36px var(--gutter) 64px; }
+.fr-d .fr-main > * { grid-column: 2 / span 10; }
+.fr-d .fr-h1 { font-size: 46px; }
+.fr-d .fr-list { gap: 0; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.fr-d .fr-item { grid-template-columns: 190px minmax(0, 1.7fr) minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1fr); align-items: center; column-gap: 24px; min-block-size: 76px; padding: 14px 56px 14px 22px; border-radius: 0; box-shadow: none; border-block-end: var(--rule); background: var(--color-card); }
+.fr-d .fr-list > :last-child { border-block-end: 0; }
+.fr-d .fr-item.off { background: var(--color-paper-2); }
+.fr-d .fr-item .fr-lead { grid-column: 1; }
+.fr-d .fr-item .t { font-size: var(--text-h3); }
+.fr-d .fr-order { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; align-items: start; padding: 28px var(--gutter) 72px; }
+.fr-d .fr-order > .fr-main { grid-column: 2 / span 6; display: grid; grid-template-columns: none; padding: 0; gap: 24px; }
+.fr-d .fr-order > .fr-main > * { grid-column: auto; }
+.fr-d .fr-order > .fr-act { grid-column: 9 / span 3; position: sticky; inset-block-start: 24px; display: grid; gap: 12px; padding: 22px; border-radius: var(--radius-photo); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sm); }
+.fr-d .fr-act .btn { inline-size: 100%; min-block-size: 56px; }
+.fr-d .fr-act .lbl { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.fr-d .fr-narrow { grid-column: 4 / span 6; }
+.fr-d .fr-photo { max-inline-size: 420px; }
+.fr-d .fr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+
+/* ---------- sign-in (shared core; spec 011 florist instance, spec 012 admin instance) ---------- */
+.si { background: var(--color-paper); }
+.si-body { display: grid; justify-items: center; padding: 32px var(--gutter-s) 48px; }
+.si-d .si-body { padding: 72px var(--gutter) 96px; }
+.si-card { inline-size: 100%; max-inline-size: 440px; display: grid; gap: 18px; padding: 28px 24px; border-radius: var(--radius-photo); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sm); }
+.si-d .si-card { padding: 40px 40px 36px; }
+.si-card h1 { font-size: 30px; line-height: 1.12; letter-spacing: var(--tracking-display); }
+.si-d .si-card h1 { font-size: 36px; }
+.si-card p { color: var(--color-ink-2); }
+.si-card .btn { inline-size: 100%; min-block-size: 56px; }
+.si-card .fine { font-size: var(--text-sm); color: var(--color-ink-3); }
+.si-mail { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%; background: var(--color-sage-wash); color: var(--color-mark); }
+.si-mail svg { inline-size: 26px; block-size: 26px; }
+.si-foot { margin-block-start: 18px; text-align: center; font-size: var(--text-sm); color: var(--color-ink-3); max-inline-size: 440px; }
+.mail { inline-size: 100%; max-inline-size: 640px; margin-inline: auto; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sm); overflow: hidden; }
+.mail-h { display: grid; gap: 4px; padding: 16px 20px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: var(--text-sm); }
+.mail-h div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
+.mail-h dt { color: var(--color-ink-3); }
+.mail-h dd { color: var(--color-ink); overflow-wrap: anywhere; }
+.mail-b { display: grid; gap: 14px; padding: 24px 20px 28px; font-size: var(--text-ui); }
+.mail-b .wm { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-logo); font-size: 18px; color: var(--color-logo-ink); }
+.mail-b .wm svg { inline-size: 24px; block-size: 24px; }
+.mail-b .btn { justify-self: start; }
+.mail-t { padding: 16px 20px; border-block-start: 1px dashed var(--color-rule); background: var(--color-paper-2); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.55; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  
+/* spec 030b amendment: the florist's bouquets */
+.sl { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--color-warning); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.scr { position: relative; }
+.fn-sample { position: absolute; z-index: 40; inset-block-start: 8px; inset-inline-end: 12px; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2); background: var(--color-card); border: 1px dashed var(--color-ink-3); border-radius: var(--radius-full); padding: 2px 10px; }
+.M .fn-sample { inset-block-start: 66px; }
+.fr-nav { display: flex; gap: 4px; }
+.fr-nav a { display: inline-flex; align-items: center; min-block-size: var(--target-min); padding-inline: 12px; border-radius: var(--radius-full); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-ui); }
+.fr-nav a[aria-current] { background: var(--color-paper-3); color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.fr-panel .fr-nav { flex-direction: column; gap: 2px; }
+.fr-panel .fr-nav a { padding-inline: 0; font-size: var(--text-body-s); }
+.fr-panel .fr-nav a[aria-current] { background: none; text-decoration: underline; text-underline-offset: 5px; }
+.bq-intro { color: var(--color-ink-2); max-inline-size: 52ch; }
+.bq-list { display: grid; gap: 12px; }
+.fr-d .bq-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.bq { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); }
+.fr-d .bq { grid-template-columns: 120px minmax(0, 1fr); padding: 16px; }
+.fn-sline { display: flex; justify-content: flex-end; padding: 6px 12px; background: var(--color-paper); }
+.fn-sline .fn-sample { position: static; }
+.bq-ph { display: grid; place-items: end start; aspect-ratio: 4 / 5; border-radius: 10px; background-color: var(--color-paper-3); background-image: var(--color-photo); padding: 6px; font-size: 11px; color: var(--color-photo-ink); }
+.bq-b { display: grid; gap: 4px; align-content: start; min-inline-size: 0; }
+.bq-b .t { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-h3); line-height: 1.15; }
+.bq-b .m { font-size: var(--text-sm); color: var(--color-ink-2); }
+.bq-b .pay { font-size: var(--text-ui); }
+.bq-b .pay strong { font-variant-numeric: lining-nums tabular-nums; }
+.bq-st { justify-self: start; display: inline-flex; align-items: center; min-block-size: 24px; padding-inline: 10px; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: var(--font-weight-bold); background: var(--color-paper-3); color: var(--color-ink); }
+.bq-st.on { background: var(--color-leaf-wash); color: var(--color-stem); }
+.bq-st.ps { background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.bq-st.off { background: var(--color-paper-3); color: var(--color-ink-2); }
+.bq-b .btn.quiet { justify-self: start; min-block-size: var(--target-min); font-size: var(--text-sm); }
+.bq-help { font-size: var(--text-ui); color: var(--color-ink-2); }
+.bq-help b { color: var(--color-ink); }
+
+
+/* ---------- spec 024 florist "Your days" (proposed parts: DayRow, NumberStepper; README, "Peak days") ---------- */
+.dy-usual { display: grid; gap: 8px; padding: 16px 18px; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); }
+.dy-usual .k { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.dy-usual .v { font-family: var(--font-display); font-size: var(--text-md); line-height: 1.2; }
+.dy-usual .btn { justify-self: start; }
+.dy-usual p { font-size: var(--text-sm); color: var(--color-ink-2); line-height: var(--line-height-tight); }
+.dy-list { display: grid; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.dy-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-block-size: 68px; padding: 10px 14px; border-block-end: var(--rule); }
+.dy-list > .dy-row:last-child { border-block-end: 0; }
+.dy-date { display: grid; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.dy-date .wd { font-size: var(--text-sm); color: var(--color-ink-3); }
+.dy-date .d { font-family: var(--font-display); font-size: var(--text-h3); }
+.dy-mid { display: grid; gap: 4px; justify-items: start; min-inline-size: 0; }
+.dy-cnt { font-size: var(--text-ui); font-variant-numeric: lining-nums tabular-nums; }
+.dy-busy { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-butter); color: var(--color-ink); font-size: var(--text-sm); font-weight: var(--font-weight-bold); }
+.dy-badge { font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-sky-strong); }
+.dy-muted { font-size: var(--text-sm); color: var(--color-ink-3); }
+.dy-row.off { background: var(--color-paper-2); }
+.dy-row.off .dy-cnt { font-weight: var(--font-weight-bold); }
+.dy-row.na { background: var(--color-paper-2); }
+.dy-row.na .dy-date .d, .dy-row.na .dy-cnt { color: var(--color-ink-3); }
+.dy-row .btn.sm { min-block-size: var(--target-min); padding-inline: 16px; }
+.dy-row.open { background: var(--color-sage-wash); }
+.dy-edit { grid-column: 1 / -1; display: grid; gap: 14px; margin-block-start: 8px; padding-block: 14px 6px; border-block-start: 1px dashed var(--color-field-edge); }
+.dy-step { display: flex; align-items: center; gap: 8px; }
+.dy-step button { display: inline-grid; place-items: center; inline-size: var(--target-min); block-size: var(--target-min); border: 0; border-radius: var(--radius-full); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-field-edge); font-size: 22px; line-height: 1; cursor: pointer; }
+.dy-step .fm-in { inline-size: 96px; justify-content: center; font-variant-numeric: lining-nums tabular-nums; font-size: var(--text-body); font-weight: var(--font-weight-bold); }
+.dy-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.dy-acts .btn.sm { min-block-size: var(--target-min); }
+.M .dy-acts .btn:not(.quiet) { inline-size: 100%; }
+.dy-toast { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--radius-field); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-ui); box-shadow: var(--shadow-md); }
+.dy-toast::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-leaf-wash); }
+.dy-len { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius-field); background: var(--color-paper-3); font-size: var(--text-xs); color: var(--color-ink-2); }
+.fr-d .dy-cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 32px; align-items: start; }
+.fr-d .dy-side { position: sticky; inset-block-start: 24px; display: grid; gap: 16px; }
+.fr-d .dy-row { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 10px 22px; min-block-size: 64px; }
+.fr-d .dy-mid { grid-auto-flow: column; justify-content: start; align-items: center; gap: 16px; }
+.fr-d .dy-edit { grid-template-columns: minmax(0, 1fr); max-inline-size: 560px; }
+
+  </style>
+</helmet>
+<div class="fo M" style="inline-size: 390px;">
+<section class="note"><span class="nl">Florist · Your days · mobile 390 (drawn first) · spec 024 §2, §5.3 · TASK-498 · [internal]</span><dl><dt>Status</dt><dd>Approved by the founder (delegated): drawn from the approved spec 024 text, 2026-12-01.</dd>
+<dt>Purpose</dt><dd>A signed-in florist sees the next 60 days: how many orders they have and can take each day, the busy days by occasion name, and their days off. They change one day's number, go back to their usual number, or close a day. No buyer price, no surcharge, no other shop (spec 024 §3, AC-30).</dd>
+<dt>URL</dt><dd><code>{base}/days</code>, where <code>{base}</code> is spec 026a's <code>FLORIST_BASE_PATH</code>. The header gains the link “Your days” after “My bouquets” (desktop nav, mobile menu). Edits post to the same URL; no query keys.</dd>
+<dt>Index</dt><dd>Never: <code>X-Robots-Tag: noindex</code>, <code>Cache-Control: private, no-store</code>, under the florist path's <code>Disallow</code> (spec 024 §6).</dd>
+<dt>Who</dt><dd>A member of a florist admitted by <code>signInPolicy</code> (<code>requireFloristContext</code>); reads and writes only that florist's rows under row-level security (<code>partner_capacity_day</code>, <code>partner_blackout</code>). Admin edits the same data on the florist's detail page with <code>capacity.edit</code> (not on this board).</dd>
+<dt>Reads</dt><dd><code>src/modules/partners/capacity/view.ts</code>: the florist's default <code>capacity_per_day</code>; the country's regular delivery weekdays; for each of the next 60 days in the florist's zone: override and <code>set_by_role</code>, day off, the florist's <b>committed</b> count (accepted assignments plus open offers, the number the commands protect), the active <code>peak</code> row's <code>occasion_key</code>, and closed public holidays. Effective capacity by <code>floristCapacityOn</code>. Today on the board is Mon 1 Feb 2027, so the window is 1 Feb to 1 Apr 2027.</dd>
+<dt>Rows</dt><dd>Date (weekday and day; month as the group heading, through <code>formatDate</code>) · busy-day marker “Busy day: {occasion}” · “{booked} of {capacity} booked” · “Set by you” or “Set by us” when an override exists · “Day off” · “No deliveries” on a weekday the country does not deliver and with no override (no Change button) · “Public holiday, no deliveries” (closed holiday, no Change button; designer's choice, spec 024 §5.3 names no holiday state, flagged in the PR). A Sunday busy day with no override says why no orders come and offers “Set a number”.</dd>
+<dt>Writes</dt><dd>One inline form per row (a disclosure under the row, not an overlay): number stepper with min = committed, max 500 → <code>setFloristDayCapacity</code>; “Use my usual number (12)” → <code>clearFloristDayCapacity</code>; “Make it a day off” → <code>addFloristDayOff</code> with reason <code>day_off</code> (the florist is not asked why; <code>illness</code> would be health data about a person); “Open this day again” → <code>removeFloristDayOff</code>; the usual number → <code>setFloristDefaultCapacity</code> (1 to 500). Refusals <code>CAPACITY_BELOW_COMMITTED { committed }</code> and <code>DAY_OFF_HAS_ORDERS</code> render as field error and notice. Works without JavaScript: each button is a submit in a server action form; with JavaScript the open row keeps focus and the toast is a polite status.</dd>
+<dt>States</dt><dd>first screen (60 days) · change open · saving · saved · refused below committed · refused day off with orders · day off · Sunday busy day not set · set by us · usual number error · did not save · empty (no delivery area) · paused shop · German · Polish · menu open. No loading state: server-rendered.</dd>
+<dt>Copy</dt><dd><span class="pending">[slot] copy</span> Dotted strings are proposed English for <code>florist.days.*</code> (spec 024 §7 names that namespace; the florist area's catalogue today is <code>floristInbox.*</code>, so the implementer files them as <code>floristInbox.days.*</code> unless the orchestrator says otherwise): <code>.title</code> “Your days”, <code>.intro</code>, <code>.usual.{title,value,note,label,hint,error}</code>, <code>.range</code>, <code>.booked</code> “{booked} of {capacity} booked” (ICU plural, pl one/few/many/other), <code>.busy</code> “Busy day: {occasion}”, <code>.setByYou</code>, <code>.setByUs</code>, <code>.dayOff</code>, <code>.noDelivery</code>, <code>.holiday</code>, <code>.notSet</code>, <code>.setNumber</code>, <code>.change</code> (accessible name “Change, {date}”), <code>.edit.{label,have,hint,save,saving,useUsual,dayOff,reopen,cancel,fewer,more}</code>, <code>.saved</code>, <code>.error</code>, <code>.empty</code>, <code>.refused.{belowCommitted,dayOffHasOrders}</code> with <code>{committed}</code> and <code>{support}</code> = <code>company.phoneDisplay</code>. de and pl drawn are machine drafts, <code>reviewed: false</code>. Verbatim: <code>floristInbox.orders</code>, <code>floristInbox.bouquets.title</code>, <code>floristInbox.paused.notice</code>, <code>floristAuth.{menu,language,signOut}</code>, occasion names <code>catalog.facet.occasion.{valentines,womensDay}</code>. Nothing hurries the florist: no red, no counters that tick, no “only”, no “hurry”; a full day is just “12 of 12 booked”.</dd>
+<dt>Accessibility</dt><dd>The list is a <code>ul</code> of labelled rows grouped by month headings; every Change is a real button with the date in its name and <code>aria-expanded</code>; the stepper is a number input with min and max (drawn as a spinbutton) and two labelled buttons; errors are tied by <code>aria-describedby</code>; the day off and busy states are words, never colour alone; 200 % reflow at 390 (AC-29: axe zero serious or critical in en, pl, de).</dd>
+<dt>Data drawn</dt><dd>Sample florist <code>pl-krk-01</code> (Kraków), usual 12, Monday to Saturday. Counts are synthetic. The support number is <code>company.phoneDisplay</code>.</dd>
+<dt>Components</dt><dd>Florist shell (header, menu, language links), <code>fr-group</code>, notice, field error, <code>btn</code>; proposed <code>DayRow</code> and <code>NumberStepper</code> (this board's CSS, README “Peak days”).</dd>
+<dt>AC</dt><dd>spec 024 AC-29, AC-30; T-29, T-30</dd>
+<dt>Owning spec</dt><dd>024 §5.3 (TASK-498); commands from TASK-496</dd>
+</dl></section>
+<div class="pg" style="position:relative"><div class="fold" style="position:absolute;z-index:50;inset-inline:0;inset-block-start:844px" aria-hidden="true"><span>First screen ends here · 390 × 844</span></div><p class="fn-sline"><span class="fn-sample" aria-hidden="true">Sample figures · not real orders</span></p><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1><p class="fr-sub"><span class="sl">How many orders you can take each day. We never send you more than the number shown.</span></p></div><section class="dy-usual" aria-labelledby="dy-u"><h2 class="k" id="dy-u"><span class="sl">Your usual number</span></h2><p class="v"><span class="sl">12 orders a day, Monday to Saturday</span></p><p><span class="sl">Days you set yourself keep their own number.</span></p><button class="btn ghost sm" type="button" aria-expanded="false"><span class="sl">Change</span></button></section><h2 class="vh"><span class="sl">The next 60 days</span></h2><section class="fr-group" aria-labelledby="dy-m2"><h2 id="dy-m2"><span class="sl">February 2027</span></h2><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">1</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">7 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 1 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">2</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">6 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 2 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">3</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">5 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 3 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">4</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">4 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 4 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">5</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">6 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 5 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">6</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">3 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 6 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">7</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">8</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">3 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 8 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">9</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 9 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">10</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">4 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 10 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">11</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">5 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 11 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">12</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">12 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 12 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">24 of 30 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 13 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sun 14 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row off"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Day off</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 15 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">16</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 16 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">17</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 17 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">18</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 18 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">19</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 19 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">20</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 20 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">21</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">22</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 22 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">23</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 23 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">24</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 24 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">25</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 25 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">26</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 26 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">27</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 27 Feb 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">28</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li></ul></section><section class="fr-group" aria-labelledby="dy-m3"><h2 id="dy-m3"><span class="sl">March 2027</span></h2><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">1</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 1 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">2</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 2 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">3</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 3 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">4</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 4 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">5</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 5 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">6</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">3 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 6 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">7</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">8</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Women's Day</span></span><span class="dy-cnt"><span class="sl">9 of 35 booked</span></span><span class="dy-badge"><span class="sl">Set by us</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 8 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">9</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 9 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">10</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 10 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">11</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 11 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">12</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 12 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 13 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 15 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">16</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 16 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">17</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 17 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">18</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 18 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">19</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 19 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">20</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 20 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">21</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">22</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 22 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">23</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 23 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">24</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 24 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">25</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 25 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">26</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Fri 26 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">27</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sat 27 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">28</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">No deliveries</span></span></span><span></span></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">29</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Public holiday, no deliveries</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">30</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 30 Mar 2027"><span class="sl">Change</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">31</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Wed 31 Mar 2027"><span class="sl">Change</span></button></li></ul></section><section class="fr-group" aria-labelledby="dy-m4"><h2 id="dy-m4"><span class="sl">April 2027</span></h2><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">1</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Thu 1 Apr 2027"><span class="sl">Change</span></button></li></ul></section></main></div></div>
+<section class="state-band" aria-label="States"><span class="nl">States</span><div class="states ">
+<div class="state"><span class="state-tag">Change open · Sun 14 Feb (busy day)</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Change, Sun 14 Feb 2027"><span class="sl">Change</span></button><form class="dy-edit" method="post"><div class="fm-f"><label for="dy-n"><span class="sl">Orders you can take this day</span></label><p class="fm-hint" id="dy-h"><span class="sl">Orders you already have: 12</span> · <span class="sl">From 12 to 500.</span></p><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="fm-in" id="dy-n" role="spinbutton" aria-valuenow="40" aria-valuemin="12" aria-valuemax="500" aria-describedby="dy-h">40</span><button type="button" aria-label="One more">+</button></div></div><div class="dy-acts"><button class="btn sm" type="submit"><span class="sl">Save</span></button><button class="btn quiet" type="button"><span class="sl">Use my usual number (12)</span></button><button class="btn quiet" type="button"><span class="sl">Make it a day off</span></button><button class="btn quiet" type="button"><span class="sl">Cancel</span></button></div></form></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Saving</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Change, Sun 14 Feb 2027"><span class="sl">Change</span></button><form class="dy-edit" method="post"><div class="fm-f"><label for="dy-n"><span class="sl">Orders you can take this day</span></label><p class="fm-hint" id="dy-h"><span class="sl">Orders you already have: 12</span> · <span class="sl">From 12 to 500.</span></p><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="fm-in" id="dy-n" role="spinbutton" aria-valuenow="45" aria-valuemin="12" aria-valuemax="500" aria-describedby="dy-h">45</span><button type="button" aria-label="One more">+</button></div></div><div class="dy-acts"><button class="btn sm busy" type="submit" aria-disabled="true"><span class="sl">Saving</span></button><button class="btn quiet" type="button"><span class="sl">Use my usual number (12)</span></button><button class="btn quiet" type="button"><span class="sl">Make it a day off</span></button><button class="btn quiet" type="button"><span class="sl">Cancel</span></button></div></form></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Saved</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><p class="dy-toast" role="status"><span class="sl">Saved.</span></p><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-cnt"><span class="sl">12 of 45 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Sun 14 Feb 2027"><span class="sl">Change</span></button></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Refused · below the orders you have (CAPACITY_BELOW_COMMITTED)</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Change, Sun 14 Feb 2027"><span class="sl">Change</span></button><form class="dy-edit" method="post"><div class="fm-f bad"><label for="dy-n"><span class="sl">Orders you can take this day</span></label><p class="fm-hint" id="dy-h"><span class="sl">Orders you already have: 12</span> · <span class="sl">From 12 to 500.</span></p><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="fm-in focus" id="dy-n" role="spinbutton" aria-valuenow="10" aria-valuemin="12" aria-valuemax="500" aria-describedby="dy-h dy-err">10</span><button type="button" aria-label="One more">+</button></div><p class="fm-err" id="dy-err"><span class="sl">You already have 12 orders for this day, so the number cannot be lower than 12.</span></p></div><div class="dy-acts"><button class="btn sm" type="submit"><span class="sl">Save</span></button><button class="btn quiet" type="button"><span class="sl">Use my usual number (12)</span></button><button class="btn quiet" type="button"><span class="sl">Make it a day off</span></button><button class="btn quiet" type="button"><span class="sl">Cancel</span></button></div></form></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Refused · a day off on a day with orders (DAY_OFF_HAS_ORDERS)</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">12</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">12 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Change, Fri 12 Feb 2027"><span class="sl">Change</span></button><div class="dy-edit"><p class="fm-notice warn" role="alert"><span class="sl">You already have orders for this day, so it cannot be a day off. To talk it through, call us: +1 (213) 592-5150.</span></p></div></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Day off · Mon 15 Feb, change open</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row off open"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Day off</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Change, Mon 15 Feb 2027"><span class="sl">Change</span></button><div class="dy-edit"><div class="dy-acts"><button class="btn sm" type="submit"><span class="sl">Open this day again</span></button><button class="btn quiet" type="button"><span class="sl">Cancel</span></button></div></div></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Sunday busy day with no number set</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-muted"><span class="sl">No number set for this Sunday, so no orders come that day.</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Set a number, Sun 14 Feb 2027"><span class="sl">Set a number</span></button></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Set by us · Mon 8 Mar</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">8</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Women's Day</span></span><span class="dy-cnt"><span class="sl">9 of 35 booked</span></span><span class="dy-badge"><span class="sl">Set by us</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Mon 8 Mar 2027"><span class="sl">Change</span></button></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Usual number · change open with an error</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><section class="dy-usual"><h2 class="k"><span class="sl">Your usual number</span></h2><form class="fm"><div class="fm-f bad"><label for="dy-u-n"><span class="sl">Orders you can take on a usual day</span></label><p class="fm-hint" id="dy-u-h"><span class="sl">From 1 to 500. Days you set yourself keep their own number.</span></p><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="fm-in focus" id="dy-u-n" role="spinbutton" aria-valuenow="0" aria-describedby="dy-u-h dy-u-e">0</span><button type="button" aria-label="One more">+</button></div><p class="fm-err" id="dy-u-e"><span class="sl">Enter a whole number from 1 to 500.</span></p></div><div class="dy-acts"><button class="btn sm" type="submit"><span class="sl">Save</span></button><button class="btn quiet" type="button"><span class="sl">Cancel</span></button></div></form></section><ul class="dy-list"></ul></main></div></div>
+<div class="state"><span class="state-tag">Did not save (connection or server error)</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Busy day: Valentine's Day</span></span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by you</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Change, Sun 14 Feb 2027"><span class="sl">Change</span></button><form class="dy-edit" method="post"><div class="fm-f"><label for="dy-n"><span class="sl">Orders you can take this day</span></label><p class="fm-hint" id="dy-h"><span class="sl">Orders you already have: 12</span> · <span class="sl">From 12 to 500.</span></p><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="fm-in" id="dy-n" role="spinbutton" aria-valuenow="45" aria-valuemin="12" aria-valuemax="500" aria-describedby="dy-h">45</span><button type="button" aria-label="One more">+</button></div></div><p class="fm-notice warn" role="alert"><span class="sl">That did not save. Please try again.</span></p><div class="dy-acts"><button class="btn sm" type="submit"><span class="sl">Save</span></button><button class="btn quiet" type="button"><span class="sl">Use my usual number (12)</span></button><button class="btn quiet" type="button"><span class="sl">Make it a day off</span></button><button class="btn quiet" type="button"><span class="sl">Cancel</span></button></div></form></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Empty · no delivery area yet</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1><p class="fr-sub"><span class="sl">How many orders you can take each day. We never send you more than the number shown.</span></p></div><div class="fr-empty"><p><span class="sl">Your delivery area is not set up yet. Once it is, your next 60 days appear here.</span></p></div></main></div></div>
+<div class="state"><span class="state-tag">Paused shop (notice verbatim)</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1></div><p class="fm-notice" role="note">Your shop is paused. You can finish the orders you have already accepted. New orders reach you again when your shop is active.</p><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">2</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">6 of 12 booked</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Change, Tue 2 Feb 2027"><span class="sl">Change</span></button></li></ul></main></div></div>
+<div class="state"><span class="state-tag">German (de) · the longest strings</span><div class="fr" lang="de"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menü</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Ihre Tage</span></h1></div><p class="dy-len">de runs about 30 % longer than en. Rows wrap, never truncate: the badge drops under the count, the field label takes two lines, and the four actions wrap (at 390 the Save button takes the full width).</p><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">So</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Hochbetrieb: Valentinstag</span></span><span class="dy-cnt"><span class="sl">12 von 40 gebucht</span></span><span class="dy-badge"><span class="sl">Von Ihnen festgelegt</span></span></span><button class="btn ghost sm" type="button" aria-expanded="true" aria-label="Ändern, So 14 Feb."><span class="sl">Ändern</span></button><form class="dy-edit" method="post"><div class="fm-f"><label for="dy-n"><span class="sl">Aufträge, die Sie an diesem Tag annehmen können</span></label><p class="fm-hint" id="dy-h"><span class="sl">Aufträge, die Sie schon haben: 12</span> · <span class="sl">Von 12 bis 500.</span></p><div class="dy-step"><button type="button" aria-label="Einen weniger">−</button><span class="fm-in" id="dy-n" role="spinbutton" aria-valuenow="40" aria-valuemin="12" aria-valuemax="500" aria-describedby="dy-h">40</span><button type="button" aria-label="Einen mehr">+</button></div></div><div class="dy-acts"><button class="btn sm" type="submit"><span class="sl">Speichern</span></button><button class="btn quiet" type="button"><span class="sl">Meine übliche Zahl verwenden (12)</span></button><button class="btn quiet" type="button"><span class="sl">Zum freien Tag machen</span></button><button class="btn quiet" type="button"><span class="sl">Abbrechen</span></button></div></form></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sa</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">24 von 30 gebucht</span></span><span class="dy-badge"><span class="sl">Von Ihnen festgelegt</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Ändern, Sa 13 Feb."><span class="sl">Ändern</span></button></li><li class="dy-row off"><span class="dy-date"><span class="wd"><span class="sl">Mo</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Freier Tag</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Ändern, Mo 15 Feb."><span class="sl">Ändern</span></button></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Polish (pl) · count wording</span><div class="fr" lang="pl"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu"><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Twoje dni</span></h1></div><p class="dy-len">“Zarezerwowane: 12 z 40” keeps the count out of plural agreement; the key still ships as ICU with one, few, many and other (spec 024 §7) so the reviewer can choose.</p><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">niedz.</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-busy"><span class="sl">Ruchliwy dzień: Walentynki</span></span><span class="dy-cnt"><span class="sl">Zarezerwowane: 12 z 40</span></span><span class="dy-badge"><span class="sl">Ustawione przez Ciebie</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Zmień, niedz. 14 lut"><span class="sl">Zmień</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">sob.</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Zarezerwowane: 24 z 30</span></span><span class="dy-badge"><span class="sl">Ustawione przez Ciebie</span></span></span><button class="btn ghost sm" type="button" aria-expanded="false" aria-label="Zmień, sob. 13 lut"><span class="sl">Zmień</span></button></li></ul></main></div></div>
+<div class="state"><span class="state-tag">Menu open · the link</span><div class="fr" lang="en"><header class="fr-hdr"><a class="logo" href="{base}" aria-label="Flowers Overseas, your orders"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark" aria-hidden="true">Flowers Overseas</span></a><details class="fr-menu" open><summary><span class="bars" aria-hidden="true"></span>Menu</summary></details></header><div class="fr-panel"><nav class="fr-nav" aria-label="Sections"><a href="{base}">Orders</a><a href="{base}/bouquets">My bouquets</a><a href="{base}/days" aria-current="page"><span class="sl">Your days</span></a></nav><h2>Language</h2><nav class="fr-langs" aria-label="Language"><a href="#lang-en" lang="en" aria-current="true">English</a><a href="#lang-pl" lang="pl">Polski</a><a href="#lang-de" lang="de">Deutsch</a></nav><form method="post" action="{base}/api/auth/signout"><button class="btn ghost sm" type="submit">Sign out</button></form></div><main class="fr-main"><div><h1 class="fr-h1"><span class="sl">Your days</span></h1><p class="fr-sub"><span class="sl">How many orders you can take each day. We never send you more than the number shown.</span></p></div></main></div></div>
+</div></section>
+
+</div>
+</x-dc>
+</body>
+</html>

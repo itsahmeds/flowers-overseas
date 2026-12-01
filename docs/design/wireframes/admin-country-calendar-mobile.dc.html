@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,100;1,9..144,300,100&family=Alegreya+Sans:wght@400;700&family=Caveat:wght@500&family=Newsreader:opsz,wght@6..72,500&display=swap">
+  <style>
+:root{
+  --color-paper: oklch(99.8% 0.002 85);
+  --color-paper-2: oklch(98.9% 0.006 85);
+  --color-paper-3: oklch(96.6% 0.01 85);
+  --color-card: oklch(100% 0 0);
+  --color-ink: oklch(25% 0.06 285);
+  --color-ink-2: oklch(42% 0.05 285);
+  --color-ink-3: oklch(50% 0.04 285);
+  --color-rule: oklch(89% 0.02 285);
+  --color-accent: oklch(54% 0.2 30);
+  --color-accent-strong: oklch(47% 0.19 30);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-sky: oklch(48% 0.16 262);
+  --color-sky-strong: oklch(40% 0.15 262);
+  --color-sun: oklch(87% 0.15 92);
+  --color-stem: oklch(44% 0.1 155);
+  --color-blush: oklch(93.5% 0.04 30);
+  --color-butter: oklch(96.5% 0.055 95);
+  --color-sage-wash: oklch(94% 0.03 250);
+  --color-leaf-wash: oklch(94.5% 0.04 155);
+  --color-logo-ink: oklch(19% 0.01 250);
+  --color-logo-accent: oklch(42% 0.1 155);
+  --color-shade: oklch(25% 0.06 285 / 0.12);
+  --color-scrim: oklch(25% 0.06 285 / 0.45);
+  --color-field-edge: oklch(62% 0.035 285);
+  --color-success: oklch(44% 0.1 155);
+  --color-warning: oklch(48% 0.11 75);
+  --color-danger: oklch(47% 0.19 30);
+  --color-danger-strong: oklch(40% 0.17 30);
+  --color-on-success: var(--color-accent-ink);
+  --color-on-warning: var(--color-accent-ink);
+  --color-on-danger: var(--color-accent-ink);
+  --color-photo-stop-1: oklch(97% 0.012 85);
+  --color-photo-stop-2: oklch(94.5% 0.02 60);
+  --color-photo-stop-3: oklch(91.5% 0.03 40);
+  --color-photo-ink: oklch(42% 0.05 285);
+  --color-photo: linear-gradient(160deg, var(--color-photo-stop-1) 0%, var(--color-photo-stop-2) 50%, var(--color-photo-stop-3) 100%);
+  --color-surface: var(--color-paper);
+  --color-surface-raised: var(--color-paper-2);
+  --color-surface-muted: var(--color-paper-3);
+  --color-surface-card: var(--color-card);
+  --color-surface-inverse: var(--color-ink);
+  --color-ink-muted: var(--color-ink-2);
+  --color-ink-subtle: var(--color-ink-3);
+  --color-on-inverse: var(--color-paper);
+  --color-on-inverse-accent: var(--color-sun);
+  --color-brand: var(--color-accent);
+  --color-on-brand: var(--color-accent-ink);
+  --color-on-accent: var(--color-accent-ink);
+  --color-link: var(--color-sky);
+  --color-link-strong: var(--color-sky-strong);
+  --color-eyebrow: var(--color-sky);
+  --color-mark: var(--color-sky);
+  --color-selected: var(--color-sky);
+  --color-on-selected: var(--color-card);
+  --color-included: var(--color-stem);
+  --color-border: var(--color-rule);
+  --color-border-strong: var(--color-ink-3);
+  --color-border-emphasis: var(--color-ink);
+  --color-focus: var(--color-accent);
+  --airmail-edge: repeating-linear-gradient(135deg, var(--color-accent) 0 12px, var(--color-card) 12px 18px, var(--color-sky) 18px 30px, var(--color-card) 30px 36px);
+  --airmail-edge-size: 7px;
+  --airmail-edge-size-footer: 9px;
+  --letter-lines: repeating-linear-gradient(to bottom, transparent 0 47px, var(--color-rule) 47px 48px);
+  --card-lines: repeating-linear-gradient(to bottom, transparent 0 37px, var(--color-rule) 37px 38px);
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --font-logo: "Newsreader", Georgia, serif;
+  --font-weight-display-hero: 400;
+  --font-weight-display: 400;
+  --font-weight-display-em: 300;
+  --font-weight-body: 400;
+  --font-weight-medium: 400;
+  --font-weight-bold: 700;
+  --font-weight-hand: 500;
+  --font-variation-display: "SOFT" 100;
+  --font-variation-display-hero: "SOFT" 100, "opsz" 144;
+  --text-hero: 90px;
+  --text-hero-s: 50px;
+  --text-display: 84px;
+  --text-display-s: 42px;
+  --text-title: 68px;
+  --text-title-s: 44px;
+  --text-3xl: 54px;
+  --text-3xl-s: 32px;
+  --text-2xl: 44px;
+  --text-2xl-s: 30px;
+  --text-stamp: 72px;
+  --text-xl: 34px;
+  --text-lg: 27px;
+  --text-lg-s: 23px;
+  --text-hand: 31px;
+  --text-md: 23px;
+  --text-h3: 21px;
+  --text-h3-s: 18px;
+  --text-body: 18px;
+  --text-body-s: 17px;
+  --text-ui: 16px;
+  --text-sm: 15px;
+  --text-fine: 14px;
+  --text-xs: 13px;
+  --line-height-hero: 0.96;
+  --line-height-display: 0.98;
+  --line-height-heading: 1.04;
+  --line-height-title: 1.2;
+  --line-height-body: 1.55;
+  --line-height-tight: 1.4;
+  --tracking-hero: -0.03em;
+  --tracking-display: -0.015em;
+  --tracking-label: 0.14em;
+  --tracking-wordmark: 0.04em;
+  --measure: 58ch;
+  --measure-lede: 46ch;
+  --text-hero-fluid: clamp(50px, min(5.2vw, 8.6vh), 76px); /* spec 004 §14 A23 clause 9 */
+  --text-display-fluid: clamp(42px, min(5vw, 8vh), 70px); /* spec 004 §14 A23 clause 9 */
+  --text-title-fluid: clamp(44px, min(4.2vw, 6.8vh), 58px); /* spec 004 §14 A23 clause 9 */
+  --text-3xl-fluid: clamp(32px, min(3.6vw, 5.8vh), 46px); /* spec 004 §14 A23 clause 9 */
+  --text-2xl-fluid: clamp(30px, 3vw, 38px); /* spec 004 §14 A23 clause 9 */
+  --text-lede-fluid: clamp(18px, 1.5vw, 21px);
+  --section-fluid: clamp(64px, min(7vw, 11vh), 104px); /* spec 004 §14 A23 clause 9 */
+  --gutter-fluid: clamp(20px, 4vw, 56px);
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-sm2: 12px;
+  --space-md: 16px;
+  --space-md2: 20px;
+  --space-lg: 24px;
+  --space-lg2: 32px;
+  --space-xl: 40px;
+  --space-xl2: 56px;
+  --space-section-s: 64px;
+  --space-2xl: 72px;
+  --space-3xl: 128px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 40px;
+  --spacing-2xl: 72px;
+  --spacing-3xl: 128px;
+  --page-max: 1328px;
+  --gutter: 56px;
+  --gutter-s: 20px;
+  --target-min: 44px;
+  --control-md: 54px;
+  --control-sm: 44px;
+  --control-send: 60px;
+  --field-height: 46px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-letter: 6px;
+  --radius-field: 10px;
+  --radius-chip: 12px;
+  --radius-photo-s: 14px;
+  --radius-photo: 18px;
+  --radius-hero: 28px;
+  --radius-full: 9999px;
+  --radius-arch: 999px 999px 14px 14px;
+  --shadow-xs: 0 1px 2px var(--color-shade);
+  --shadow-sm: 0 1px 2px var(--color-shade), 0 2px 8px var(--color-shade);
+  --shadow-md: 0 2px 4px var(--color-shade), 0 8px 24px var(--color-shade);
+  --shadow-letter: 0 1px 1px var(--color-shade), 0 22px 44px -12px var(--color-shade);
+  --shadow-paper: 0 2px 2px var(--color-shade), 0 22px 40px -16px var(--color-shade);
+  --shadow-stamp: 0 8px 14px var(--color-shade);
+  --shadow-sticky: 0 -10px 24px -14px var(--color-shade);
+  --rule: 1px solid var(--color-rule);
+  --rule-field: 1.5px solid var(--color-field-edge);
+  --focus-ring: 2.5px solid var(--color-focus);
+  --focus-offset: 3px;
+  --tilt-letter: -0.8deg;
+  --tilt-letter-s: -0.6deg;
+  --tilt-ps: 0.8deg;
+  --tilt-card: -2.5deg;
+  --tilt-postmark: -9deg;
+  --tilt-signoff: -1.5deg;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-photo: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.13, 1);
+  --ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
+  --ease-photo: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --layer-header: 100;
+  --layer-banner: 200;
+  --layer-overlay: 300;
+}
+
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-paper-3); }
+.fo { font-family: var(--font-body); font-size: var(--text-body); line-height: var(--line-height-body); color: var(--color-ink); background: var(--color-paper); -webkit-font-smoothing: antialiased; }
+.fo.M { font-size: var(--text-body-s); }
+:where(.fo) :where(p, ul, ol, dl, dd, figure, blockquote, h1, h2, h3, h4) { margin: 0; }
+:where(.fo) :where(ul, ol) { padding: 0; list-style: none; }
+:where(.fo) a { color: inherit; }
+.fo h1, .fo h2, .fo h3 { font-family: var(--font-display); font-weight: var(--font-weight-display); font-variation-settings: var(--font-variation-display); text-wrap: balance; }
+:where(.fo) :where(button, select, input, textarea) { font: inherit; color: inherit; }
+.vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+
+/* ---------- annotation: the specification block (not page) ---------- */
+.note { margin: var(--space-lg) var(--gutter) var(--space-lg); padding: var(--space-lg); background: var(--color-paper-3); border: 1px dashed var(--color-ink-3); border-radius: var(--radius-letter); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; color: var(--color-ink-2); }
+.M .note { margin-inline: var(--space-sm2); padding: var(--space-md); font-size: var(--text-xs); }
+.note .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink); margin-block-end: var(--space-sm2); }
+.note dl { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--space-sm) var(--space-md); }
+.M .note dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.M .note dd { margin-block-end: var(--space-sm); }
+.note dt { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); padding-block-start: 2px; }
+.note dd { margin: 0; }
+.note b { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.note code, .stub code, .slot code, .page-label code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; color: var(--color-ink); background: var(--color-card); border-radius: var(--radius-md); padding-inline: 3px; }
+.note ul { display: grid; gap: 2px; }
+.note code { overflow-wrap: anywhere; }
+.note li::before { content: "· "; color: var(--color-ink-3); }
+.note .pending { display: inline-block; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); border-radius: var(--radius-full); padding: 1px 8px; }
+
+/* the band that separates the page from its drawn states */
+.state-band { margin-block-start: var(--space-xl); padding: var(--space-xl) var(--gutter) var(--space-2xl); background: var(--color-paper-3); border-block-start: 1px dashed var(--color-ink-3); }
+.M .state-band { padding: var(--space-lg) var(--gutter-s) var(--space-xl); }
+.state-band > .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); margin-block-end: var(--space-lg); }
+.states { display: grid; gap: var(--space-lg); }
+.D .states.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.D .states.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.state { background: var(--color-paper); border-radius: var(--radius-field); box-shadow: inset 0 0 0 1px var(--color-rule); padding: var(--space-lg); display: grid; gap: var(--space-md); align-content: start; min-inline-size: 0; }
+.M .state { padding: var(--space-md); }
+.state-tag { justify-self: start; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-sage-wash); border-radius: var(--radius-full); padding: 3px 12px; }
+.stub { font-size: var(--text-fine); color: var(--color-ink-2); line-height: 1.5; }
+.stub b { color: var(--color-ink); }
+.slot { display: inline; font-style: italic; color: var(--color-ink-2); background: var(--color-butter); box-shadow: inset 0 -1.5px 0 var(--color-warning); padding-inline: 3px; border-radius: var(--radius-sm); font-size: 0.86em; }
+
+/* a whole drawn screen for one state: a label, then the screen at full width */
+.page-label { margin-block-start: 72px; padding: 14px var(--gutter); background: var(--color-paper-3); border-block: 1px dashed var(--color-ink-3); font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); }
+.M .page-label { margin-block-start: 48px; padding-inline: var(--gutter-s); }
+.page-label + .scr { border-block-end: 1px dashed var(--color-ink-3); }
+
+/* first-screen markers */
+.fold { position: relative; block-size: 0; border-block-start: 2px dashed var(--color-accent); }
+.fold span { position: absolute; inset-inline-end: 8px; inset-block-start: 4px; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-strong); background: var(--color-card); padding: 2px 8px; border-radius: var(--radius-full); }
+.fold.lap { border-block-start: 1.5px dashed var(--color-sky); }
+.fold.lap span { color: var(--color-sky-strong); inset-inline-end: auto; inset-inline-start: 8px; }
+
+/* ---------- actions ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: var(--control-md); padding-inline: 28px; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-accent-ink); font-family: var(--font-body); font-weight: var(--font-weight-bold); font-size: var(--text-body-s); line-height: 1.1; text-decoration: none; border: 0; white-space: nowrap; cursor: pointer; }
+.btn.sm { min-block-size: var(--control-sm); padding-inline: 20px; font-size: var(--text-ui); }
+.btn.ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.btn.ink { background: var(--color-ink); color: var(--color-paper); }
+.btn.quiet { background: transparent; color: var(--color-link); padding-inline: 0; min-block-size: var(--target-min); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.btn.busy { background: var(--color-accent-strong); }
+.btn.focus { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.link { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.ilink { color: var(--color-link); text-decoration: underline; text-underline-offset: 4px; }
+.phbar { display: inline-block; inline-size: 2.6em; block-size: 0.75em; border-radius: var(--radius-sm); background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule); vertical-align: -0.05em; }
+.ph { background: var(--color-photo); display: flex; align-items: flex-end; padding: var(--space-md); color: var(--color-photo-ink); font-size: var(--text-xs); line-height: 1.4; letter-spacing: 0.02em; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--color-logo-ink); min-block-size: var(--target-min); }
+.wordmark { font-family: var(--font-logo); font-weight: 500; letter-spacing: var(--tracking-wordmark); white-space: nowrap; }
+
+
+/* ---------- admin (spec 012): one shell, dense tables, the v2 tokens ---------- */
+.ad-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-block-size: 900px; background: var(--color-paper); font-size: var(--text-ui); line-height: 1.45; }
+.ad-side { display: flex; flex-direction: column; gap: 18px; padding: 18px 14px; background: var(--color-paper-2); border-inline-end: var(--rule); }
+.ad-brand { display: flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 8px; text-decoration: none; color: var(--color-logo-ink); }
+.ad-brand svg { inline-size: 26px; block-size: 26px; flex: none; }
+.ad-brand .wordmark { font-size: 17px; }
+.ad-brand small { margin-inline-start: auto; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.ad-env { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-inline: 8px; padding: 2px 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-env::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--color-warning); }
+.ad-env.prd { background: var(--color-blush); box-shadow: inset 0 0 0 1px var(--color-accent); color: var(--color-accent-strong); }
+.ad-env.prd::before { background: var(--color-accent); }
+.ad-nav ul { display: grid; gap: 2px; }
+.ad-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 38px; padding-inline: 10px; border-radius: 8px; text-decoration: none; color: var(--color-ink-2); font-size: 15px; }
+.ad-nav a[aria-current] { background: var(--color-card); color: var(--color-ink); font-weight: var(--font-weight-bold); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); }
+.ad-n { display: inline-grid; place-items: center; min-inline-size: 20px; block-size: 20px; padding-inline: 6px; border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-paper); font-size: 12px; font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.ad-me { display: grid; gap: 2px; padding: 12px 10px 0; border-block-start: var(--rule); font-size: 14px; }
+.ad-me span { font-size: 13px; color: var(--color-ink-3); }
+.ad-me button { justify-self: start; margin-block-start: 4px; min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ad-main { min-inline-size: 0; display: grid; gap: 20px; align-content: start; padding: 28px 40px 48px; }
+.ad-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.ad-h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }
+.ad-h1 .num { font-family: var(--font-display); }
+.ad-sub { margin-block-start: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--color-ink-3); font-size: 14px; }
+.ad-back { display: inline-flex; align-items: center; gap: 4px; min-block-size: 32px; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; text-decoration: none; margin-block-end: -8px; }
+.ad-back svg { inline-size: 18px; block-size: 18px; }
+.ad-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-ink-2); }
+.ad-live::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-stem); box-shadow: 0 0 0 3px var(--color-leaf-wash); }
+.ad-live.paused::before { background: var(--color-ink-3); box-shadow: 0 0 0 3px var(--color-paper-3); }
+.ad-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 12px 14px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-f { display: grid; gap: 4px; min-inline-size: 0; }
+.ad-f > label, .ad-lbl { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-in { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: 36px; min-inline-size: 140px; padding-inline: 10px; border: var(--rule-field); border-radius: 8px; background: var(--color-card); font-size: 14px; color: var(--color-ink); white-space: nowrap; }
+.ad-in.blank { color: var(--color-ink-3); }
+.ad-in.sel::after { content: ""; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--color-ink-2); border-block-end: 1.5px solid var(--color-ink-2); transform: translateY(-2px) rotate(45deg); }
+.ad-in.wide { min-inline-size: 0; inline-size: 100%; }
+.ad-in.area { min-block-size: 76px; align-items: flex-start; padding-block: 8px; white-space: normal; }
+.ad-in.focus { outline: var(--focus-ring); outline-offset: 2px; }
+.ad-f.bad .ad-in { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.ad-ferr { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-danger); }
+.ad-range { display: flex; align-items: center; gap: 6px; }
+.ad-range .ad-in { min-inline-size: 118px; }
+.ad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 36px; padding-inline: 14px; border: 0; border-radius: 8px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: var(--font-weight-bold); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.ad-btn.primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.ad-btn.ghost { background: var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-field-edge); }
+.ad-btn.danger { background: var(--color-card); color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.ad-btn.dangerfill { background: var(--color-danger); color: var(--color-on-danger); }
+.ad-a { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.ad-tw { background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.ad-t { inline-size: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-t th { text-align: start; padding: 9px 14px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); white-space: nowrap; }
+.ad-t td { padding: 10px 14px; border-block-end: var(--rule); vertical-align: middle; }
+.ad-t tbody tr:last-child td { border-block-end: 0; }
+.ad-t .r { text-align: end; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.ad-t .nw { white-space: nowrap; }
+.ad-t .num, .ad-num { font-variant-numeric: lining-nums tabular-nums; }
+.ad-t tr.new td { background: var(--color-sage-wash); }
+.ad-t tr.muted td { color: var(--color-ink-3); }
+.ad-t tfoot td { padding: 10px 14px; border-block-start: var(--rule); background: var(--color-paper-2); }
+.ad-ref { font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.02em; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 3px; }
+.ad-2 { display: block; font-size: 13px; color: var(--color-ink-3); }
+.ad-chip { display: inline-flex; align-items: center; gap: 5px; min-block-size: 22px; padding-inline: 8px; border-radius: var(--radius-full); background: var(--color-paper-3); color: var(--color-ink-2); font-size: 12px; font-weight: var(--font-weight-bold); white-space: nowrap; vertical-align: middle; }
+.ad-chip.sky { background: var(--color-sage-wash); color: var(--color-sky-strong); }
+.ad-chip.ok { background: var(--color-leaf-wash); color: var(--color-stem); }
+.ad-chip.warn { background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-chip.bad { background: var(--color-blush); color: var(--color-accent-strong); }
+.ad-chip.ink { background: var(--color-ink); color: var(--color-paper); }
+.ad-chip.demo { background: var(--color-card); color: var(--color-ink); border: 1px dashed var(--color-ink-3); }
+.ad-chip code { font-size: 12px; }
+.ad-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-block-end: var(--rule); }
+.ad-tabs a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 38px; padding-inline: 12px; color: var(--color-ink-2); text-decoration: none; font-size: 14px; border-block-end: 2px solid transparent; margin-block-end: -1px; }
+.ad-tabs a[aria-current] { color: var(--color-ink); font-weight: var(--font-weight-bold); border-block-end-color: var(--color-ink); }
+.ad-tabs .c { font-size: 12px; color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+.ad-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.ad-stack { display: grid; gap: 24px; align-content: start; min-inline-size: 0; }
+.ad-sec { display: grid; gap: 10px; min-inline-size: 0; }
+.ad-sec > h2, .ad-card > h2 { font-size: 20px; line-height: 1.2; }
+.ad-sec > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.ad-sec > header h2 { font-size: 20px; line-height: 1.2; }
+.ad-card { display: grid; gap: 12px; padding: 18px 20px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); min-inline-size: 0; }
+.ad-card.sticky { position: sticky; inset-block-start: 20px; }
+.ad-kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 16px; font-size: 14px; }
+.ad-kv dt { color: var(--color-ink-3); }
+.ad-kv dd { color: var(--color-ink); overflow-wrap: anywhere; }
+.ad-kv.tight { grid-template-columns: 110px minmax(0, 1fr); }
+.ad-note { font-size: 13px; color: var(--color-ink-3); line-height: 1.45; }
+.ad-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; border-radius: 10px; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 14px; }
+.ad-banner.warn { background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-banner.bad { background: var(--color-blush); box-shadow: none; color: var(--color-ink); }
+.ad-banner.ok { background: var(--color-leaf-wash); box-shadow: none; }
+.ad-empty { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; text-align: center; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-ink-2); }
+.ad-empty b { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-h3); color: var(--color-ink); }
+.ad-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ad-counter { display: grid; gap: 6px; align-content: start; padding: 18px 20px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); text-decoration: none; color: inherit; }
+.ad-counter .k { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-counter .v { font-family: var(--font-display); font-size: 44px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.ad-counter .s { font-size: 14px; color: var(--color-ink-2); }
+.ad-counter .go { margin-block-start: 6px; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; }
+.ad-bystatus { display: grid; gap: 4px; font-size: 14px; }
+.ad-bystatus div { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; border-block-end: var(--rule); }
+.ad-bystatus div:last-child { border-block-end: 0; }
+.ad-bystatus b { font-variant-numeric: tabular-nums; }
+.ad-switch { display: inline-flex; align-items: center; gap: 10px; min-block-size: 32px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: var(--font-weight-bold); color: var(--color-ink); cursor: pointer; }
+.ad-switch .tr { position: relative; flex: none; inline-size: 38px; block-size: 22px; border-radius: var(--radius-full); background: var(--color-paper-3); box-shadow: inset 0 0 0 1.5px var(--color-field-edge); }
+.ad-switch .tr::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--color-card); box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--color-field-edge); }
+.ad-switch.on .tr { background: var(--color-selected); box-shadow: none; }
+.ad-switch.on .tr::after { inset-inline-start: 19px; box-shadow: var(--shadow-xs); }
+.ad-stage { display: grid; place-items: center; padding: 40px 24px; border-radius: 12px; background: var(--color-scrim); }
+.ad-dialog { inline-size: 100%; max-inline-size: 480px; display: grid; gap: 14px; padding: 22px 24px; border-radius: 14px; background: var(--color-card); box-shadow: var(--shadow-md); }
+.ad-dialog h2 { font-size: 22px; line-height: 1.2; }
+.ad-dialog p { font-size: 14px; color: var(--color-ink-2); }
+.ad-dialog .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ad-toast { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; box-shadow: var(--shadow-md); }
+.ad-toast::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-leaf-wash); }
+.ad-pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.55; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ad-tl { display: grid; }
+.ad-tl > li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 10px; border-block-end: var(--rule); font-size: 14px; }
+.ad-tl > li:last-child { border-block-end: 0; }
+.ad-tl .sq { grid-row: span 2; display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 12px; font-weight: var(--font-weight-bold); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.ad-tl .ev code { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-ink); }
+.ad-tl .when { text-align: end; color: var(--color-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ad-tl .meta { grid-column: 2 / span 2; font-size: 13px; color: var(--color-ink-3); }
+.ad-tl .meta code { font-size: 12px; color: var(--color-ink-2); }
+.ad-tl .raw { grid-column: 2 / span 2; margin-block-start: 6px; }
+.ad-tl details summary { cursor: pointer; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 13px; }
+.ad-pre-list { display: grid; gap: 6px; font-size: 14px; }
+.ad-pre-list li { display: flex; gap: 10px; align-items: baseline; }
+.ad-pre-list li::before { content: "✓"; flex: none; inline-size: 18px; text-align: center; font-weight: var(--font-weight-bold); color: var(--color-stem); }
+.ad-pre-list li.no::before { content: "×"; color: var(--color-danger); }
+.ad-pre-list li.no { color: var(--color-ink); }
+.ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.ad-form .full { grid-column: 1 / -1; }
+.ad-form .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ad-diff { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
+.ad-diff th, .ad-diff td { text-align: start; padding: 6px 10px; border-block-end: var(--rule); vertical-align: top; }
+.ad-diff th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); font-weight: var(--font-weight-bold); }
+.ad-diff .b { background: var(--color-blush); }
+.ad-diff .a { background: var(--color-leaf-wash); }
+.ad-mask { font-style: italic; color: var(--color-ink-2); }
+.ad-roles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ad-x { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; margin-inline-end: -6px; border: 0; border-radius: 50%; background: none; color: var(--color-ink-2); font-size: 15px; line-height: 1; cursor: pointer; }
+.ad-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--color-ink-3); }
+
+/* ---------- admin at 390 ---------- */
+.ad-top { display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding-inline: 16px; background: var(--color-paper-2); border-block-end: var(--rule); }
+.ad-top .ad-brand { padding-inline: 0; }
+.ad-top .ad-brand .wordmark { font-size: 16px; }
+.ad-top .ad-env { margin-inline: 0; align-self: center; }
+.ad-menu { margin-inline-start: auto; }
+.ad-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-weight: var(--font-weight-bold); font-size: 14px; cursor: pointer; }
+.ad-menu summary::-webkit-details-marker { display: none; }
+.ad-mpanel { display: grid; gap: 12px; padding: 12px 16px 16px; background: var(--color-paper-2); border-block-end: var(--rule); box-shadow: var(--shadow-md); }
+.ad-mpanel .ad-nav a { min-block-size: 44px; font-size: 16px; }
+.M .ad-shell { display: block; min-block-size: 0; }
+.scr .ad-shell { min-block-size: 0; }
+.ad-top .ad-short { font-family: var(--font-display); font-size: 19px; color: var(--color-ink); }
+.M .ad-main { padding: 18px 16px 32px; gap: 16px; }
+.M .ad-h1 { font-size: 26px; }
+.M .ad-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.M .ad-counters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.M .ad-kv { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; }
+.M .ad-form { grid-template-columns: minmax(0, 1fr); }
+.M .ad-card { padding: 14px 16px; }
+.M .ad-tl > li { grid-template-columns: 30px minmax(0, 1fr); }
+.M .ad-tl .when { grid-column: 2; text-align: start; }
+.M .ad-tl .meta, .M .ad-tl .raw { grid-column: 2; }
+.ad-mfilters summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-weight: var(--font-weight-bold); font-size: 14px; }
+.ad-mfilters summary::-webkit-details-marker { display: none; }
+.ad-mfilters[open] .ad-filters { margin-block-start: 10px; display: grid; grid-template-columns: minmax(0, 1fr); }
+.ad-mfilters .ad-in { min-inline-size: 0; inline-size: 100%; }
+.ad-mfilters .ad-range .ad-in { min-inline-size: 0; }
+.ad-rows { display: grid; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.ad-row { display: grid; gap: 4px; padding: 12px 14px; border-block-end: var(--rule); text-decoration: none; color: inherit; font-size: 14px; }
+.ad-row:last-child { border-block-end: 0; }
+.ad-row.new { background: var(--color-sage-wash); }
+.ad-row .l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ad-row .l1 .tot { margin-inline-start: auto; font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; }
+.ad-row .l2 { color: var(--color-ink-2); }
+.ad-row .l3 { font-size: 13px; color: var(--color-ink-3); }
+
+/* ---------- shared with spec 020a / 021 boards ---------- */
+.sl { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--color-warning); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ad-rail { position: sticky; inset-block-start: 20px; display: grid; gap: 16px; align-content: start; min-inline-size: 0; }
+.ad-acts { gap: 14px; }
+.ad-acts .go { display: grid; gap: 8px; }
+.ad-acts .go .ad-btn { inline-size: 100%; min-block-size: 40px; }
+.ad-why { display: grid; gap: 6px; padding-block-start: 12px; border-block-start: var(--rule); }
+.ad-why ul { display: grid; gap: 6px; font-size: 13px; line-height: 1.4; color: var(--color-ink-2); }
+.ad-why li b { color: var(--color-ink); }
+.M .states { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- spec 046 feeds and spec 025 alerts: proposed parts (README, "Admin feeds and alerts") ---------- */
+/* SeverityBadge: the level as text, colour only as an extra (spec 025 §5.3, AC-37) */
+.sev { display: inline-grid; place-items: center; min-inline-size: 30px; block-size: 22px; padding-inline: 6px; border-radius: 6px; font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.04em; font-variant-numeric: lining-nums tabular-nums; background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-border-strong); white-space: nowrap; }
+.sev.p1 { background: var(--color-danger); color: var(--color-on-danger); box-shadow: none; }
+.sev.p2 { background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+/* CopyField: a read-only address and a labelled copy button with a polite status */
+.fd-url { display: flex; align-items: center; gap: 6px; min-inline-size: 0; }
+.fd-url code { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 8px; background: var(--color-paper-2); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 12.5px; }
+.fd-url .ad-btn { min-block-size: 32px; padding-inline: 10px; font-size: 13px; }
+.fd-gates { display: flex; flex-wrap: wrap; gap: 4px; }
+.fd-thumb { display: block; inline-size: 44px; block-size: 44px; border-radius: 6px; background: var(--color-photo); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-t tr.mis td { background: var(--color-blush); }
+.ad-t tr.sub td { background: var(--color-paper-2); font-size: 13px; }
+.ad-t caption { caption-side: top; text-align: start; padding: 10px 14px; font-size: 13px; color: var(--color-ink-2); border-block-end: var(--rule); }
+.fd-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-sage-wash); font-size: 14px; color: var(--color-ink); }
+/* StatusTiles: three small facts in a row (alerts channel banner, feed counts) */
+.ad-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ad-tile { display: grid; gap: 4px; align-content: start; padding: 12px 14px; background: var(--color-card); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 14px; }
+.ad-tile.warn { background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-tile.bad { background: var(--color-blush); box-shadow: none; }
+.ad-tile .k { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-tile .v { font-family: var(--font-display); font-size: 30px; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
+.M .ad-tiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.M .ad-filters { display: grid; grid-template-columns: minmax(0, 1fr); }
+.M .ad-filters .ad-in { min-inline-size: 0; inline-size: 100%; }
+.ad-skel { display: grid; gap: 10px; }
+.ad-skel span { display: block; block-size: 14px; border-radius: 4px; background: var(--color-paper-3); }
+
+
+/* ---------- spec 024 admin delivery calendar (proposed part: AdminMonthGrid; README, "Peak days") ---------- */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav .m { min-inline-size: 150px; text-align: center; font-family: var(--font-display); font-size: 22px; }
+.cal-nav .ad-btn { min-inline-size: 36px; padding-inline: 10px; }
+.cal-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-grid { inline-size: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; font-size: 13px; }
+.cal-grid caption { caption-side: top; text-align: start; padding: 0 0 8px; font-size: 13px; color: var(--color-ink-3); }
+.cal-grid th { padding: 8px 10px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); text-align: start; }
+.cal-grid td { padding: 0; vertical-align: top; border-block-end: var(--rule); border-inline-end: var(--rule); }
+.cal-grid td:last-child { border-inline-end: 0; }
+.cal-grid tr:last-child td { border-block-end: 0; }
+.cal-c { display: grid; align-content: start; gap: 3px; min-block-size: 112px; padding: 8px 10px; color: inherit; text-decoration: none; line-height: 1.3; }
+.cal-c .n { font-family: var(--font-display); font-size: 18px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.cal-c .h { color: var(--color-ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.cal-c .o { font-weight: var(--font-weight-bold); color: var(--color-ink); }
+.cal-c.na { background: var(--color-paper-2); color: var(--color-ink-3); }
+.cal-c.sel { box-shadow: inset 0 0 0 2px var(--color-selected); }
+.cal-c .ad-chip { justify-self: start; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--color-ink-3); }
+.cal-mini { inline-size: 100%; border-collapse: collapse; table-layout: fixed; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 13px; }
+.cal-mini th { padding: 6px 0; font-size: 11px; font-weight: var(--font-weight-bold); color: var(--color-ink-3); text-align: center; }
+.cal-mini td { padding: 2px; text-align: center; }
+.cal-mini a { display: grid; justify-items: center; gap: 1px; min-block-size: 44px; padding-block: 5px; border-radius: 8px; color: var(--color-ink); text-decoration: none; font-variant-numeric: lining-nums tabular-nums; }
+.cal-mini a .k { font-size: 10px; font-weight: var(--font-weight-bold); line-height: 1; color: var(--color-ink-2); }
+.cal-mini a.na { color: var(--color-ink-3); }
+.cal-mini a.sel { box-shadow: inset 0 0 0 2px var(--color-selected); font-weight: var(--font-weight-bold); }
+.cal-mini a.full { background: var(--color-blush); }
+.cal-mini a.peak { background: var(--color-butter); }
+.cal-blank { color: var(--color-ink-3); }
+.cal-preview { padding: 8px 12px; border-radius: 8px; background: var(--color-sage-wash); font-size: 13px; color: var(--color-ink); }
+.cal-check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding-block: 10px; border-block-end: var(--rule); font-size: 14px; }
+.cal-check:last-child { border-block-end: 0; }
+.cal-check .bx { inline-size: 18px; block-size: 18px; margin-block-start: 2px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); background: var(--color-card); }
+.cal-check .bx.on { background: var(--color-selected); box-shadow: none; }
+.cal-check .bx.dis { background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-radio { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-radio span { display: inline-flex; align-items: center; gap: 8px; min-block-size: 36px; padding-inline: 10px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-size: 14px; }
+.ad-radio span::before { content: ""; inline-size: 14px; block-size: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); }
+.ad-radio span.on { box-shadow: inset 0 0 0 2px var(--color-selected); font-weight: var(--font-weight-bold); }
+.ad-radio span.on::before { box-shadow: inset 0 0 0 4px var(--color-selected); }
+
+  </style>
+</helmet>
+<div class="fo M" style="inline-size: 390px;">
+<section class="note"><span class="nl">Admin · country delivery calendar · mobile 390 · spec 024 §2, §5.3 · TASK-498 · [internal]</span><dl><dt>Status</dt><dd>Approved by the founder (delegated): drawn from the approved spec 024 text, 2026-12-01.</dd>
+<dt>Purpose</dt><dd>Per country and month: which dates are peak or closed, with surcharge, order-by and cap, and how full each date is, with the florists behind the number. The founder sets next year's peak days here (“Suggest peak days for {year}”) and every country is the same screen (spec 024 §4).</dd>
+<dt>URL</dt><dd><code>/admin/countries/[iso2]/calendar</code>; query keys <code>month</code> (<code>YYYY-MM</code>, default the current month in the country's zone) and <code>date</code> (<code>YYYY-MM-DD</code>, the selected date; default the first peak row in the month, else today), registered in <code>src/config/url-keys.ts</code>. Entry: a card on the country page.</dd>
+<dt>Index</dt><dd>Never: SSR <code>no-store</code>, admin layout <code>noindex</code>, <code>Disallow: /admin/</code>.</dd>
+<dt>Permission</dt><dd>Page: any admin role that sees countries. <code>calendar.edit</code> (admin, ops): Suggest, Add a day, the editor, Retire; without it they are absent with one sentence why (AC-31). Each write: <code>requirePermission</code>, <code>withAdminContext</code>, audit row by trigger.</dd>
+<dt>Reads</dt><dd><code>dayCapacity({ countryIso, from, to, mode: 'live' })</code> for the month (one aggregate); active <code>country_calendar_day</code> rows; for the selected date, per florist: usual, override and <code>set_by_role</code>, day off, effective (<code>floristCapacityOn</code>), committed. Per date: kind, occasion, surcharge, order-by (as the instant buyers see), cap, florist sum, held, remaining, state (AC-31). Money via <code>formatMoney</code>, dates via <code>formatDate</code>, times in the country's zone named by city.</dd>
+<dt>Writes</dt><dd><code>upsertCalendarDay</code> (retire then insert; <code>CAP_BELOW_HELD</code> refused), <code>retireCalendarDay</code>, <code>suggestPeakDays</code> (no write) and <code>applyPeakSuggestions</code>. Currency is never typed: it is the country's. Every write enqueues <code>capacity.watch</code> and invalidates <code>delivery:{iso2}</code>, <code>catalog:{iso2}</code>.</dd>
+<dt>States</dt><dd>populated with a selected peak date · suggest dialog · suggest closedHoliday row · cap below held · field errors · closed-day editor · saved · retire dialog · read only · demo country (capacity blank, editable) · capacity flag off · month with no rows · entry card · error · no permission. Full (Sat 13 Feb), no florists (Mon 15 Feb, every florist off) and not a delivery day (Sundays) are on the first screen.</dd>
+<dt>Copy</dt><dd><span class="pending">[slot] copy</span> Dotted strings are proposed English for <code>admin.calendar.*</code> in <code>messages/admin/en.json</code> (English only, spec 024 §7): <code>.title</code>, <code>.sub</code>, <code>.month.{previous,next}</code>, <code>.suggest</code> “Suggest peak days for {year}” (spec text), <code>.add</code>, <code>.caption</code>, <code>.legend</code>, <code>.kind.{peak,closed,regular}</code>, <code>.state.{open,full,noFlorists,notDeliveryDay}</code>, <code>.column.*</code>, <code>.breakdown.{title,note,foot}</code>, <code>.editor.*</code>, <code>.preview</code>, <code>.refused.capBelowHeld</code>, <code>.error.*</code>, <code>.suggestDialog.*</code>, <code>.retire.*</code>, <code>.readOnly</code>, <code>.demo</code>, <code>.flagOff</code>, <code>.empty.*</code>, <code>.entry.*</code>, <code>.saved</code>. The buyer line in the preview is <code>delivery.peak.orderBy</code> verbatim. “Not for your role” is <code>admin.errors.*</code>, verbatim. No em or en dash; no person's name (florists by code).</dd>
+<dt>Accessibility</dt><dd>The grid is a table with a caption and weekday column headers; each date is a link whose accessible name carries date, kind, occasion, held of capacity and state; the selected date has <code>aria-current="date"</code>. States are words, colour is extra. The editor is a form with labelled fields; dialogs trap focus and return it. At 390 the month grid becomes a compact date picker plus the list (AC-29).</dd>
+<dt>Components</dt><dd>Admin shell, <code>DataTable</code>, <code>StatusChip</code>, <code>AdminCard</code>, <code>ad-kv</code>, form primitives, confirmation dialog, <code>Toast</code>; proposed <code>AdminMonthGrid</code> (and its compact 390 form) and a radio group in the admin style (this board's CSS, README “Peak days”).</dd>
+<dt>Data drawn</dt><dd>Synthetic. Poland, February 2027, three sample florists by code; usual 15, 10 and 12 a day Monday to Saturday; Sundays not delivery days; 14 Feb peak with PLN 25.00, order by 2 days before at 18:00, cap 120. Germany is drawn as a demo country with EUR 6.00 (plan/10 §2.3).</dd>
+<dt>Not here</dt><dd>The capacity tab on the florist detail page (spec 024 §5.3 last row; “same component as the florist screen, admin copy”) has no board yet and no task named in TASK-498's brief: flagged in the PR.</dd>
+<dt>AC</dt><dd>spec 024 AC-29, AC-31; T-29, T-31</dd>
+<dt>Owning spec</dt><dd>024 §5.3 (TASK-498)</dd>
+</dl></section>
+<div class="pg" style="position:relative"><div class="fold" style="position:absolute;z-index:50;inset-inline:0;inset-block-start:844px" aria-hidden="true"><span>First screen ends here · 390 × 844</span></div><div class="ad-shell"><header class="ad-top"><a class="ad-brand" href="/admin" aria-label="Flowers Overseas admin"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="ad-short">Admin</span></a><span class="ad-env prd">Production</span><details class="ad-menu"><summary>Menu</summary></details></header><main class="ad-main"><a class="ad-back" href="/admin/countries/pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="sl">Poland</span></a><div class="ad-head"><div><h1 class="ad-h1"><span class="sl">Delivery calendar</span></h1><p class="ad-sub"><span class="ad-chip ok"><span class="sl">Live</span></span><span>PL</span><span><span class="sl">Times in Warsaw time · amounts in PLN · capacity counted</span></span></p></div></div><div class="cal-bar"><div class="cal-nav"><a class="ad-btn ghost" href="?month=2027-01" aria-label="Previous month">‹</a><span class="m" aria-live="polite">February 2027</span><a class="ad-btn ghost" href="?month=2027-03" aria-label="Next month">›</a></div><div class="cal-acts"><button class="ad-btn ghost" type="button"><span class="sl">Suggest peak days for 2027</span></button><button class="ad-btn" type="button"><span class="sl">Add a day</span></button></div></div><table class="cal-mini"><caption class="vh">February 2027</caption><thead><tr><th scope="col"><abbr title="Mon">Mo</abbr></th><th scope="col"><abbr title="Tue">Tu</abbr></th><th scope="col"><abbr title="Wed">We</abbr></th><th scope="col"><abbr title="Thu">Th</abbr></th><th scope="col"><abbr title="Fri">Fr</abbr></th><th scope="col"><abbr title="Sat">Sa</abbr></th><th scope="col"><abbr title="Sun">Su</abbr></th></tr></thead><tbody><tr><td><a class="" href="?month=2027-02&amp;date=2027-02-01" aria-label="Mon 1 Feb 2027, Regular, Open">1<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-02" aria-label="Tue 2 Feb 2027, Regular, Open">2<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-03" aria-label="Wed 3 Feb 2027, Regular, Open">3<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-04" aria-label="Thu 4 Feb 2027, Regular, Open">4<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-05" aria-label="Fri 5 Feb 2027, Regular, Open">5<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-06" aria-label="Sat 6 Feb 2027, Regular, Open">6<span class="k"></span></a></td><td><a class="na" href="?month=2027-02&amp;date=2027-02-07" aria-label="Sun 7 Feb 2027, Regular, Not a delivery day">7<span class="k"></span></a></td></tr><tr><td><a class="" href="?month=2027-02&amp;date=2027-02-08" aria-label="Mon 8 Feb 2027, Regular, Open">8<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-09" aria-label="Tue 9 Feb 2027, Regular, Open">9<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-10" aria-label="Wed 10 Feb 2027, Regular, Open">10<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-11" aria-label="Thu 11 Feb 2027, Regular, Open">11<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-12" aria-label="Fri 12 Feb 2027, Regular, Open">12<span class="k"></span></a></td><td><a class="full" href="?month=2027-02&amp;date=2027-02-13" aria-label="Sat 13 Feb 2027, Regular, Full">13<span class="k">Full</span></a></td><td><a class="peak sel" href="?month=2027-02&amp;date=2027-02-14" aria-label="Sun 14 Feb 2027, Peak, Open">14<span class="k">Peak</span></a></td></tr><tr><td><a class="" href="?month=2027-02&amp;date=2027-02-15" aria-label="Mon 15 Feb 2027, Regular, No florists">15<span class="k">None</span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-16" aria-label="Tue 16 Feb 2027, Regular, Open">16<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-17" aria-label="Wed 17 Feb 2027, Regular, Open">17<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-18" aria-label="Thu 18 Feb 2027, Regular, Open">18<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-19" aria-label="Fri 19 Feb 2027, Regular, Open">19<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-20" aria-label="Sat 20 Feb 2027, Regular, Open">20<span class="k"></span></a></td><td><a class="na" href="?month=2027-02&amp;date=2027-02-21" aria-label="Sun 21 Feb 2027, Regular, Not a delivery day">21<span class="k"></span></a></td></tr><tr><td><a class="" href="?month=2027-02&amp;date=2027-02-22" aria-label="Mon 22 Feb 2027, Regular, Open">22<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-23" aria-label="Tue 23 Feb 2027, Regular, Open">23<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-24" aria-label="Wed 24 Feb 2027, Regular, Open">24<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-25" aria-label="Thu 25 Feb 2027, Regular, Open">25<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-26" aria-label="Fri 26 Feb 2027, Regular, Open">26<span class="k"></span></a></td><td><a class="" href="?month=2027-02&amp;date=2027-02-27" aria-label="Sat 27 Feb 2027, Regular, Open">27<span class="k"></span></a></td><td><a class="na" href="?month=2027-02&amp;date=2027-02-28" aria-label="Sun 28 Feb 2027, Regular, Not a delivery day">28<span class="k"></span></a></td></tr></tbody></table><section class="ad-card"><h2><span class="sl">Sun 14 Feb 2027</span></h2><dl class="ad-kv tight"><dt><span class="sl">Kind</span></dt><dd><span class="sl">Peak</span> · Valentine’s Day</dd><dt><span class="sl">Surcharge</span></dt><dd>PLN 25.00</dd><dt><span class="sl">Order by</span></dt><dd><span class="sl">Fri 12 Feb, 18:00 Warsaw time</span></dd><dt><span class="sl">Cap</span></dt><dd>120</dd><dt><span class="sl">Florists</span></dt><dd>110</dd><dt><span class="sl">Held</span></dt><dd>38</dd><dt><span class="sl">Remaining</span></dt><dd>72</dd><dt><span class="sl">State</span></dt><dd><span class="ad-chip ok"><span class="sl">Open</span></span></dd></dl></section><section class="ad-sec" aria-labelledby="cal-b"><header><h2 id="cal-b"><span class="sl">Florists on Sun 14 Feb 2027</span></h2></header><div class="ad-rows"><div class="ad-row"><div class="l1"><b>pl-waw-01</b><span class="ad-2">Warsaw</span><span class="tot">40</span></div><div class="l2"><span class="sl">Usual 15 · this day 40, set by florist</span></div><div class="l3"><span class="sl">Committed 14</span></div></div><div class="ad-row"><div class="l1"><b>pl-waw-02</b><span class="ad-2">Warsaw</span><span class="tot">30</span></div><div class="l2"><span class="sl">Usual 10 · this day 30, set by admin</span></div><div class="l3"><span class="sl">Committed 9</span></div></div><div class="ad-row"><div class="l1"><b>pl-krk-01</b><span class="ad-2">Kraków</span><span class="tot">40</span></div><div class="l2"><span class="sl">Usual 12 · this day 40, set by florist</span></div><div class="l3"><span class="sl">Committed 12</span></div></div></div><p class="ad-note"><span class="sl">Florists 110, cap 120, so capacity is 110. Held 38: 35 are with a florist, 3 are not routed yet.</span></p></section><section class="ad-card" aria-labelledby="cal-e"><h2 id="cal-e"><span class="sl">Edit Sun 14 Feb 2027</span></h2><form class="ad-form" method="post"><div class="ad-f full"><span class="ad-lbl"><span class="sl">Kind</span></span><div class="ad-radio" role="radiogroup"><span class="on"><span class="sl">Peak</span></span><span class=""><span class="sl">Closed</span></span></div></div><div class="ad-f full"><label><span class="sl">Occasion</span></label><span class="ad-in wide">Valentine's Day</span></div><div class="ad-f"><label><span class="sl">Surcharge (PLN)</span></label><span class="ad-in">25.00</span><span class="ad-note"><span class="sl">Every bouquet in the country. Orders already placed keep their amount.</span></span></div><div class="ad-f"><label><span class="sl">Order cap</span></label><span class="ad-in">120</span><span class="ad-note"><span class="sl">Held now: 38. Blank means no cap.</span></span></div><div class="ad-f"><label><span class="sl">Order by</span></label><span class="ad-in">2 days before</span><span class="ad-note"><span class="sl">0 to 14</span></span></div><div class="ad-f"><label><span class="sl">At (Warsaw time)</span></label><span class="ad-in">18:00</span></div><p class="cal-preview full"><span class="sl">Buyers see:</span> “Order by Fri 12 Feb, 18:00 Warsaw time”</p><div class="ad-f full"><label><span class="sl">Note (internal)</span></label><span class="ad-in wide">Cap agreed with the three florists on 28 Jan.</span></div><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Save day</span></button><button class="ad-btn danger" type="button"><span class="sl">Retire this day</span></button></div><p class="ad-note full"><span class="sl">Saving retires the current row and adds a new one. The audit log keeps both. The shop shows the change within a minute.</span></p></form></section><section class="ad-sec"><header><h2><span class="sl">Every date in February 2027</span></h2></header><div class="ad-rows"><a class="ad-row" href="?month=2027-02&amp;date=2027-02-01"><div class="l1"><b class="num">Mon 1 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">14 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-02"><div class="l1"><b class="num">Tue 2 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">12 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-03"><div class="l1"><b class="num">Wed 3 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">11 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-04"><div class="l1"><b class="num">Thu 4 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">9 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-05"><div class="l1"><b class="num">Fri 5 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">13 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-06"><div class="l1"><b class="num">Sat 6 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">8 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-07"><div class="l1"><b class="num">Sun 7 Feb</b><span class="ad-2"><span class="sl">Not a delivery day</span></span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-08"><div class="l1"><b class="num">Mon 8 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">7 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-09"><div class="l1"><b class="num">Tue 9 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">6 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-10"><div class="l1"><b class="num">Wed 10 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">9 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-11"><div class="l1"><b class="num">Thu 11 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">10 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-12"><div class="l1"><b class="num">Fri 12 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">31 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-13"><div class="l1"><b class="num">Sat 13 Feb</b><span class="ad-chip bad"><span class="sl">Full</span></span><span class="tot">70 of 70</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-14"><div class="l1"><b class="num">Sun 14 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">38 of 110</span></div><div class="l2"><span class="ad-chip warn"><span class="sl">Peak</span></span> Valentine's Day · +PLN 25.00 · <span class="sl">cap</span> 120</div><div class="l3"><span class="sl">Order by</span> Fri 12 Feb, 18:00</div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-15"><div class="l1"><b class="num">Mon 15 Feb</b><span class="ad-chip warn"><span class="sl">No florists</span></span><span class="tot">0 of 0</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-16"><div class="l1"><b class="num">Tue 16 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">3 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-17"><div class="l1"><b class="num">Wed 17 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">2 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-18"><div class="l1"><b class="num">Thu 18 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">4 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-19"><div class="l1"><b class="num">Fri 19 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">2 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-20"><div class="l1"><b class="num">Sat 20 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">5 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-21"><div class="l1"><b class="num">Sun 21 Feb</b><span class="ad-2"><span class="sl">Not a delivery day</span></span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-22"><div class="l1"><b class="num">Mon 22 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">1 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-23"><div class="l1"><b class="num">Tue 23 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">0 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-24"><div class="l1"><b class="num">Wed 24 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">1 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-25"><div class="l1"><b class="num">Thu 25 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">0 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-26"><div class="l1"><b class="num">Fri 26 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">2 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-27"><div class="l1"><b class="num">Sat 27 Feb</b><span class="ad-chip ok"><span class="sl">Open</span></span><span class="tot">1 of 37</span></div></a><a class="ad-row" href="?month=2027-02&amp;date=2027-02-28"><div class="l1"><b class="num">Sun 28 Feb</b><span class="ad-2"><span class="sl">Not a delivery day</span></span></div></a></div></section></main></div></div>
+<section class="state-band" aria-label="Calendar states"><span class="nl">Calendar states</span><div class="states ">
+<div class="state"><span class="state-tag">Suggest peak days for 2027</span><div class="ad-stage"><div class="ad-dialog" role="dialog" aria-modal="true" aria-labelledby="cal-s"><h2 id="cal-s"><span class="sl">Suggest peak days for 2027</span></h2><p><span class="sl">From the occasions marked as peak days for Poland. Nothing is saved until you add them.</span></p><ul><li class="cal-check"><span class="bx on" aria-hidden="true"></span><span><b>Women's Day</b><span class="ad-2">Mon 8 Mar 2027</span></span><span class="ad-chip sky">New</span></li><li class="cal-check"><span class="bx on" aria-hidden="true"></span><span><b>Mother's Day</b><span class="ad-2">Wed 26 May 2027</span></span><span class="ad-chip sky">New</span></li><li class="cal-check"><span class="bx dis" aria-hidden="true"></span><span><b>Valentine's Day</b><span class="ad-2">Sun 14 Feb 2027</span></span><span class="ad-chip"><span class="sl">Already in the calendar</span></span></li></ul><div class="ad-form"><div class="ad-f"><label><span class="sl">Surcharge (PLN)</span></label><span class="ad-in">25.00</span></div><div class="ad-f"><label><span class="sl">Order by</span></label><span class="ad-in">1 day before, 18:00</span></div><div class="ad-f"><label><span class="sl">Order cap</span></label><span class="ad-in"></span><span class="ad-note"><span class="sl">Blank means no cap.</span></span></div></div><div class="acts"><button class="ad-btn ghost" type="button"><span class="sl">Cancel</span></button><button class="ad-btn primary" type="submit"><span class="sl">Add 2 days</span></button></div></div></div></div>
+<div class="state"><span class="state-tag">Suggest · a closed public holiday</span><ul><li class="cal-check"><span class="bx dis" aria-hidden="true"></span><span><b><span class="sl">[occasion marked peak]</span></b><span class="ad-2"><span class="sl">[date]</span></span></span><span class="ad-chip warn"><span class="sl">Public holiday, closed</span></span></li></ul><p class="ad-note"><span class="sl">This date is a closed public holiday, so it is not proposed. Add the days before it by hand.</span></p><p class="stub">Status <code>closedHoliday</code>: shown as a warning, never offered as a checkbox (spec 024 §5.2). None of Poland’s seeded peak occasions falls on one in 2027, so the row is drawn with slots.</p></div>
+<div class="state"><span class="state-tag">Cap below held (CAP_BELOW_HELD)</span><form class="ad-form"><div class="ad-f bad"><label><span class="sl">Order cap</span></label><span class="ad-in">30</span><span class="ad-ferr"><span class="sl">The cap cannot be below 38, the orders already held for this date.</span></span></div></form></div>
+<div class="state"><span class="state-tag">Field errors</span><form class="ad-form"><div class="ad-f bad"><label><span class="sl">Surcharge (PLN)</span></label><span class="ad-in">25.5.0</span><span class="ad-ferr"><span class="sl">Enter an amount like 25.00.</span></span></div><div class="ad-f bad"><label><span class="sl">Order by</span></label><span class="ad-in">15 days before</span><span class="ad-ferr"><span class="sl">Choose 0 to 14 days before.</span></span></div></form></div>
+<div class="state"><span class="state-tag">Closed day · editor</span><section class="ad-card" aria-labelledby="cal-e"><h2 id="cal-e"><span class="sl">Add Thu 31 Dec 2026</span></h2><form class="ad-form" method="post"><div class="ad-f full"><span class="ad-lbl"><span class="sl">Kind</span></span><div class="ad-radio" role="radiogroup"><span class=""><span class="sl">Peak</span></span><span class="on"><span class="sl">Closed</span></span></div></div><div class="ad-f full"><label><span class="sl">Note (internal)</span></label><span class="ad-in wide"><span class="ad-in area wide blank">Optional, up to 500 characters</span></span></div><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Save day</span></button><button class="ad-btn danger" type="button"><span class="sl">Retire this day</span></button></div><p class="ad-note full"><span class="sl">Saving retires the current row and adds a new one. The audit log keeps both. The shop shows the change within a minute.</span></p></form></section></div>
+<div class="state"><span class="state-tag">Saved</span><span class="ad-toast" role="status"><span class="sl">Day saved. The shop shows it within a minute.</span></span></div>
+<div class="state"><span class="state-tag">Retire this day</span><div class="ad-stage"><div class="ad-dialog" role="dialog" aria-modal="true" aria-labelledby="cal-r"><h2 id="cal-r"><span class="sl">Retire Sun 14 Feb 2027?</span></h2><p><span class="sl">The date becomes a regular day: no surcharge, the usual order-by and no cap. Orders already placed keep their amount.</span></p><div class="acts"><button class="ad-btn ghost" type="button"><span class="sl">Keep</span></button><button class="ad-btn dangerfill" type="submit"><span class="sl">Retire</span></button></div></div></div></div>
+<div class="state"><span class="state-tag">Read only · without calendar.edit (content, finance)</span><p class="ad-banner"><span class="sl">You can view this calendar. Changing it needs the calendar.edit permission.</span></p><p class="stub">“Suggest peak days”, “Add a day”, the editor and Retire are absent; the grid, the list and the florist breakdown stay.</p></div>
+<div class="state"><span class="state-tag">Demo country · Germany</span><p class="ad-sub"><span class="ad-chip demo"><span class="sl">Demo</span></span><span>DE</span></p><p class="ad-banner"><span class="sl">Germany is a demo country, so capacity is not counted here. Peak and closed days can still be set and go live with the country.</span></p><div class="ad-rows"><div class="ad-row"><div class="l1"><b>Sun 14 Feb</b><span class="ad-chip warn"><span class="sl">Peak</span></span></div><div class="l2">Valentine’s Day · +EUR 6.00</div><div class="l3"><span class="sl">Florists, held and remaining: not counted</span></div></div></div><p class="stub">Editable with <code>calendar.edit</code>; Florists, Held, Remaining and State are blank (AC-31).</p></div>
+<div class="state"><span class="state-tag">Capacity flag off · live country</span><p class="ad-banner warn"><span class="sl">Capacity is off for Poland, so no date is ever fully booked and checkout does not check capacity.</span> <a class="ad-a" href="/admin/flags">Flags</a></p><p class="stub">Florists, Held, Remaining and State are blank, as for a demo country; peak and closed rows still apply (<code>nullCapacityProvider</code>).</p></div>
+<div class="state"><span class="state-tag">Month with no peak or closed days</span><div class="ad-empty"><b><span class="sl">No peak or closed days in April 2027</span></b><p class="ad-note"><span class="sl">Every date follows the regular rules. Add a day or suggest peak days.</span></p></div><p class="stub">The grid and the list still show held, capacity and state for every date.</p></div>
+<div class="state"><span class="state-tag">Entry on the country page</span><section class="ad-card"><h2><span class="sl">Delivery calendar</span></h2><p class="ad-note"><span class="sl">Peak days, closed days and capacity per date.</span></p><a class="ad-a" href="/admin/countries/pl/calendar"><span class="sl">Open the calendar</span></a></section><p class="stub">A card on <code>/admin/countries/[iso2]</code> (spec 012b), under Delivery and tax.</p></div>
+<div class="state"><span class="state-tag">Error</span><div class="ad-empty"><b><span class="sl">The calendar could not load.</span></b><p class="ad-note"><span class="sl">Reload the page. Placement still checks capacity on every order.</span></p></div></div>
+<div class="state"><span class="state-tag">No permission · page</span><div class="ad-empty"><b>Not for your role</b><p class="ad-note">Your roles do not include this page.</p><a class="ad-a" href="/admin">Back to admin home</a></div></div>
+</div></section>
+
+</div>
+</x-dc>
+</body>
+</html>

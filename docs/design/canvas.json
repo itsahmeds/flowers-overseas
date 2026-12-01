@@ -2047,6 +2047,54 @@
       "y": 1226678,
       "w": 390,
       "h": 10000
+    },
+    {
+      "file": "wireframes/florist-days-desktop.dc.html",
+      "title": "Florist · Your days: next 60 days, booked and capacity, busy days, per-date number and days off; en, de, pl (spec 024) · desktop 1440",
+      "x": 0,
+      "y": 1237078,
+      "w": 1440,
+      "h": 8000
+    },
+    {
+      "file": "wireframes/florist-days-mobile.dc.html",
+      "title": "Florist · Your days: next 60 days, booked and capacity, busy days, per-date number and days off; en, de, pl (spec 024) · mobile 390",
+      "x": 1520,
+      "y": 1237078,
+      "w": 390,
+      "h": 15000
+    },
+    {
+      "file": "wireframes/admin-country-calendar-desktop.dc.html",
+      "title": "Admin · country delivery calendar: month grid, florist breakdown, row editor, caps, Suggest peak days (spec 024) · desktop 1440",
+      "x": 0,
+      "y": 1252478,
+      "w": 1440,
+      "h": 6500
+    },
+    {
+      "file": "wireframes/admin-country-calendar-mobile.dc.html",
+      "title": "Admin · country delivery calendar: month grid, florist breakdown, row editor, caps, Suggest peak days (spec 024) · mobile 390",
+      "x": 1520,
+      "y": 1252478,
+      "w": 390,
+      "h": 11000
+    },
+    {
+      "file": "wireframes/admin-translations-desktop.dc.html",
+      "title": "Admin · translations queue: per language and kind, source beside text, Approve and Request change (spec 012b, TASK-303) · desktop 1440",
+      "x": 0,
+      "y": 1263878,
+      "w": 1440,
+      "h": 5500
+    },
+    {
+      "file": "wireframes/admin-translations-mobile.dc.html",
+      "title": "Admin · translations queue: per language and kind, source beside text, Approve and Request change (spec 012b, TASK-303) · mobile 390",
+      "x": 1520,
+      "y": 1263878,
+      "w": 390,
+      "h": 10000
     }
   ],
   "annotations": [
