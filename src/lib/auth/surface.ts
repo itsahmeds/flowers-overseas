@@ -193,6 +193,20 @@ export function cookieNames(prefix: string): {
   };
 }
 
+/** A `Secure; HttpOnly` cookie the core writes; `value` empty and `maxAge` 0 clear it. */
+export interface SetCookie {
+  readonly name: string;
+  readonly value: string;
+  readonly path: string;
+  readonly maxAge: number;
+  readonly sameSite: "None" | "Lax";
+}
+
+/** The `Set-Cookie` value of `cookie`. Every value the core writes is URL-safe already. */
+export function serialiseSetCookie(cookie: SetCookie): string {
+  return `${cookie.name}=${cookie.value}; Secure; HttpOnly; SameSite=${cookie.sameSite}; Path=${cookie.path}; Max-Age=${String(cookie.maxAge)}`;
+}
+
 /** How long Auth.js's OAuth transient cookies live: 15 minutes (spec 018 S.2). */
 export const OAUTH_TRANSIENT_MAX_AGE_SECONDS = 15 * 60;
 
@@ -308,8 +322,8 @@ export interface AuthSurface {
    * the buyer's pending provider link (spec 018 S.3 item 4: T14 through the core).
    */
   queueSignInLink(email: string, locale?: string): void;
-  /** The `Set-Cookie` storing an admitted return path, or clearing the cookie. */
-  returnPathCookie(path: string | undefined): string;
+  /** The `callback-url` cookie storing an admitted return path, or clearing it. */
+  returnPathCookie(path: string | undefined): SetCookie;
   /** The admitted return path stored in the request's `callback-url` cookie, or null. */
   readReturnPath(cookieHeader: string | null): string | null;
   /** `POST` of the email form. */
@@ -947,8 +961,16 @@ export function createAuthSurface(
     cookies: names,
     authConfig,
     queueSignInLink,
-    returnPathCookie: (path) =>
-      returnPathCookie(returnPathAdmitted(path) ? path : undefined),
+    returnPathCookie: (path) => {
+      const admitted = returnPathAdmitted(path) ? path : undefined;
+      return {
+        name: names.callbackUrl,
+        value: admitted ?? "",
+        path: config.cookiePath,
+        maxAge: admitted === undefined ? 0 : RETURN_PATH_MAX_AGE_SECONDS,
+        sameSite: callbackSameSite,
+      };
+    },
     readReturnPath: (cookieHeader) => {
       const stored = readCookie(cookieHeader, names.callbackUrl);
       return returnPathAdmitted(stored) ? stored : null;

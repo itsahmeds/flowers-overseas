@@ -64,7 +64,13 @@ import {
   createAuthSurface,
   readCookie,
   isSafeReturnPath,
+  serialiseSetCookie,
 } from "./surface";
+import {
+  CLEARED_PENDING_LINK,
+  consumePendingLink,
+  hasPendingLink,
+} from "./providers/pending-link";
 import { normaliseEmail } from "./tokens";
 
 /** 30 days, rolling (C.3). */
@@ -215,6 +221,9 @@ export const BUYER_SURFACE: AuthSurfaceConfig = {
   mailTag: "buyer_sign_in",
   allow: (email) => Promise.resolve(isBuyerAllowedAddress(email)),
   returnTo: (path) => isBuyerReturnPath(path),
+  // Spec 018 §14 A-founder-2026-10-25a S.2 (TASK-413): the core extension's OAuth cookies. Whether
+  // a button shows is the flag and the configuration's (`src/lib/auth/providers/`).
+  oauthProviders: ["google", "apple"],
 };
 
 /** The buyer instance, with injectable seams for the tests. */
@@ -230,12 +239,26 @@ export function createBuyerAuth(
       ...BUYER_SURFACE,
       afterSignIn:
         overrides.afterSignIn ??
-        (async (userId, email) => {
-          const { first } = await linkBuyerCustomer(userId, email, {
-            run,
-            ...(now === undefined ? {} : { now }),
+        // One transaction (C.4, S.3 item 4): the customer link and, in the browser that started
+        // an unconfirmed provider sign-in, that provider's link.
+        (async (userId, email, context) => {
+          const at = now ?? (() => new Date());
+          const first = await run(async (db) => {
+            const inTx: AuthRunner = (fn) => fn(db);
+            const linked = await linkBuyerCustomer(userId, email, {
+              run: inTx,
+              now: at,
+            });
+            await consumePendingLink(
+              inTx,
+              userId,
+              email,
+              context?.cookieHeader ?? null,
+              at(),
+            );
+            return linked.first;
           });
-          logger.info({ first }, "auth.buyer.signed_in");
+          logger.info({ method: "email", first }, "auth.buyer.signed_in");
         }),
     },
     {
@@ -469,19 +492,36 @@ export async function requestBuyerSignIn(
   });
 }
 
-/** `POST /api/auth/buyer/confirm`: the core spends the token and lands where C.4 says. */
+/**
+ * `POST /api/auth/buyer/confirm`: the core spends the token and lands where C.4 says. A pending
+ * provider link's cookie (S.3 item 4) is cleared once the sign-in stands.
+ */
 export async function confirmBuyerSignIn(
   request: Request,
   auth: AuthSurface = buyerAuth,
 ): Promise<Response> {
   const parsed = await readForm(request, BuyerConfirmFormSchema);
   const locale = parsed.success ? parsed.data.locale : DEFAULT_LOCALE;
-  return auth.confirm(
+  const response = await auth.confirm(
     withBody(request, { t: parsed.success ? parsed.data.t : "" }),
     {
       locale,
     },
   );
+  const signedIn = response.headers
+    .getSetCookie()
+    .some(
+      (cookie) =>
+        cookie.startsWith(`${auth.cookies.sessionToken}=`) &&
+        !cookie.startsWith(`${auth.cookies.sessionToken}=;`),
+    );
+  if (signedIn && hasPendingLink(request.headers.get("cookie"))) {
+    response.headers.append(
+      "set-cookie",
+      serialiseSetCookie(CLEARED_PENDING_LINK),
+    );
+  }
+  return response;
 }
 
 /** `POST /api/auth/buyer/sign-out`: the session row goes, so a replayed cookie is nothing. */
