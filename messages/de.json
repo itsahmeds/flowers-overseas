@@ -622,6 +622,10 @@
       "row": "Monatsblumen · {size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
       "firstDate": "{date}, dann monatlich",
       "perDelivery": "{n} Lieferungen × {amount}"
+    },
+    "coverage": {
+      "noCapacity": "Am {date} können wir nicht liefern. Bitte wählen Sie ein anderes Datum.",
+      "nextDate": "Der nächste mögliche Liefertermin ist der {date}."
     }
   },
   "common": {
@@ -871,7 +875,8 @@
     "picker": {
       "live": "Bestellen bis {time} in {city}, nach der Uhrzeit des Empfängers, nicht Ihrer",
       "preview": "So werden die Liefertermine in {country} funktionieren. Bestellungen sind bald möglich.",
-      "unavailable": "Liefertermine für {country} öffnen, sobald man bestellen kann."
+      "unavailable": "Liefertermine für {country} öffnen, sobald man bestellen kann.",
+      "allBooked": "{hasNext, select, yes {Alle angezeigten Termine sind ausgebucht. Der nächste Termin, an dem wir in {country} liefern können, ist der {date}.} other {Alle angezeigten Termine sind ausgebucht.}}"
     },
     "reason": {
       "beforeEarliest": "Dieses Datum ist vorbei",
@@ -879,9 +884,13 @@
       "notOrderable": "Noch keine Bestellungen möglich",
       "pastCutoff": "Bestellschluss war um {time} in {city}",
       "publicHoliday": "Feiertag in {country}",
-      "sundayClosed": "Sonntags liefern wir in {country} nicht"
+      "sundayClosed": "Sonntags liefern wir in {country} nicht",
+      "fullyBooked": "Ausgebucht"
     },
-    "submit": "Dieses Datum wählen"
+    "submit": "Dieses Datum wählen",
+    "peak": {
+      "orderBy": "Bestellen bis {date}, {time} Uhr in {city}"
+    }
   },
   "destination": {
     "notLive": {

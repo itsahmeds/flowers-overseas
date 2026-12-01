@@ -33,7 +33,7 @@ import {
   listTiers,
 } from "@/modules/catalog";
 
-import { type LineDateStatus, lineDateStatus } from "./dates";
+import { type LineDateStatus, checkoutFacts, lineDateStatus } from "./dates";
 import type { BasketLine, Draft } from "./draft";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
 import { planFirstDateStatus, planPriceFor } from "./plan";
@@ -132,7 +132,12 @@ export async function assessLine(
   const plan = draft.plan ?? null;
   const date =
     plan === null
-      ? lineDateStatus(line.countryIso, line.deliveryDate, options.now)
+      ? lineDateStatus(
+          line.countryIso,
+          line.deliveryDate,
+          options.now,
+          await checkoutFacts(line.countryIso, draft.mode, options.now),
+        )
       : await planFirstDateStatus(
           line.countryIso,
           line.deliveryDate,

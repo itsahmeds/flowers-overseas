@@ -8,13 +8,17 @@
  * weekday rule. Held counts the same-mode orders delivered to the destination that date whose
  * status `holds_capacity`.
  */
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import type { DbTransaction } from "@/lib/db";
 import { floristCapacityOn, regularDeliveryDay } from "@/modules/partners";
 
 import { type DayCapacity, dayCapacityFrom } from "../delivery/capacity.ts";
+
+/** Any handle that runs one statement in an open transaction (a Drizzle tx, the order engine's). */
+export interface CapacityExecutor {
+  execute(query: SQL): PromiseLike<readonly unknown[]>;
+}
 
 export const CapacityModeSchema = z.enum(["live", "test"]);
 export type CapacityMode = z.infer<typeof CapacityModeSchema>;
@@ -54,7 +58,7 @@ const DayRow = z.object({
 
 /** Each date of the range with its capacity facts, in date order. */
 export async function dayCapacity(
-  db: DbTransaction,
+  db: CapacityExecutor,
   query: DayCapacityQuery,
 ): Promise<readonly DayCapacity[]> {
   const { countryIso, from, to, mode } = DayCapacityQuerySchema.parse(query);

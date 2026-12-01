@@ -68,14 +68,20 @@ import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { PRODUCT_QUERY_KEYS } from "@/config/url-keys";
 import { writeStepSummaryStdout } from "@/lib/step-summary";
 import {
+  ALL_BOOKED_NOTICE_KEY,
+  DELIVERY_WINDOW_DAYS,
+  type CalendarFacts,
   type DeliveryWindow,
+  NEXT_AVAILABLE_HORIZON_DAYS,
   corridorPageExists,
   corridorSlug,
   corridorState,
   corridorStates,
+  deliveryFacts,
   deliveryReasonKeys,
   deliveryWindow,
   nextDeliverySlots,
+  pickerState,
   pickerStates,
 } from "@/modules/geo";
 import {
@@ -649,6 +655,11 @@ const ProductDeliveryDateSchema = z
     reasonKey: z.enum(deliveryReasonKeys).optional(),
     surcharge: IntegerMoneySchema.optional(),
     occasionKeys: z.array(NonEmpty).readonly(),
+    /** A peak day's earlier order-by, absolute, in the destination's zone (spec 024 §2). */
+    orderBy: z
+      .object({ date: IsoDateSchema, localTime: z.string().min(4) })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -659,6 +670,8 @@ const ProductDeliverySchema = z
     cutoffLocal: z.string().min(1).optional(),
     dates: z.array(ProductDeliveryDateSchema).readonly(),
     noticeKey: NonEmpty,
+    /** With the all-booked sentence: the next date that can be delivered (spec 024 §5.3). */
+    nextDate: IsoDateSchema.optional(),
   })
   .strict();
 
@@ -1559,9 +1572,57 @@ function deliveryOf(window: DeliveryWindow): ProductView["delivery"] {
             },
           }),
       occasionKeys: [...date.occasionKeys],
+      ...(date.orderBy === undefined
+        ? {}
+        : {
+            orderBy: {
+              date: date.orderBy.date,
+              localTime: date.orderBy.localTime,
+            },
+          }),
     })),
     noticeKey: window.noticeKey,
+    ...(window.nextDate === undefined ? {} : { nextDate: window.nextDate }),
   };
+}
+
+/**
+ * The calendar rows and capacity the product page's grid reads (spec 024 §5.2, §5.4): the window
+ * first, and only when every date shown is fully booked, the horizon, for the next date the
+ * all-booked sentence names. Capacity is read in `live` only (AC-18); live orders hold it.
+ */
+async function productDeliveryWindow(
+  iso2: CountryIso2,
+  now: Date,
+  surcharges?: Parameters<typeof deliveryWindow>[0]["surcharges"],
+  facts?: CalendarFacts,
+): Promise<{ readonly window: DeliveryWindow; readonly facts: CalendarFacts }> {
+  const read = (days: number): Promise<CalendarFacts> =>
+    deliveryFacts({
+      countryIso: iso2,
+      at: now,
+      days,
+      mode: pickerState(iso2) === "live" ? "live" : null,
+    });
+  const at = (with_: CalendarFacts): DeliveryWindow =>
+    deliveryWindow({
+      countryIso: iso2,
+      from: now,
+      calendarDays: with_.calendarDays,
+      capacity: with_.capacity,
+      ...(surcharges === undefined ? {} : { surcharges }),
+    });
+  const first = facts ?? (await read(DELIVERY_WINDOW_DAYS));
+  const window = at(first);
+  if (
+    facts !== undefined ||
+    window.noticeKey !== ALL_BOOKED_NOTICE_KEY ||
+    first.capacity === null
+  ) {
+    return { window, facts: first };
+  }
+  const horizon = await read(NEXT_AVAILABLE_HORIZON_DAYS);
+  return { window: at(horizon), facts: horizon };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1676,7 +1737,7 @@ export async function productView(
   // grid is priced, and the calendar is asked again with the fees injected — the same pure call
   // with one more input, which is how `deliveryWindow()` takes money (its header).
   const tiers = await listTiers(sku);
-  const bare = deliveryWindow({ countryIso: iso2, from: now });
+  const { window: bare, facts } = await productDeliveryWindow(iso2, now);
   const grid = await priceGrid(
     locale,
     query,
@@ -1695,11 +1756,12 @@ export async function productView(
     throw new Error(`\`${sku}\` has no default tier (spec 005 §13 Q6)`);
   }
 
-  const window = deliveryWindow({
-    countryIso: iso2,
-    from: now,
-    surcharges: chipFees(grid, selectedTierKey),
-  });
+  const { window } = await productDeliveryWindow(
+    iso2,
+    now,
+    chipFees(grid, selectedTierKey),
+    facts,
+  );
   if (
     JSON.stringify(window.dates.map((date) => date.date)) !==
     JSON.stringify(bare.dates.map((date) => date.date))

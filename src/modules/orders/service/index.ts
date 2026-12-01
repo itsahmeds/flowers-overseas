@@ -92,7 +92,19 @@ export {
   RecipientSnapshotSchema,
   VatSplitSchema,
 } from "./place";
-export type { PlaceOptions, PlaceOrderInput, PlaceResult } from "./place";
+export type {
+  FilledDate,
+  PlaceOptions,
+  PlaceOrderInput,
+  PlaceResult,
+} from "./place";
+// Spec 024 §5.2 (TASK-497): the capacity check `place` runs under the date's lock.
+export {
+  type CapacityGate,
+  type CapacitySlot,
+  assertDateHasCapacity,
+  capacityFlagGate,
+} from "./capacity";
 export {
   PlacePurchaseInputSchema,
   placePurchase,

@@ -28,7 +28,14 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-01), left for a finisher on this task:**
+  - AC-8, AC-9, AC-15: the plumbing is in (peak surcharge in the chip delta, the totals table, the signed quote and the charged total through spec 005's `dateSurcharges`; step 1 re-reads the calendar with the peak order-by at placement, so a passed order-by is `date_gone` before anything is written), but the integration tests T-08, T-09 and T-15 through `placeBasket` are not written.
+  - AC-10: `fromPrice` takes `unavoidableSurcharge` and `fromPriceProjection` reads it per destination and instant; the shop-card render test with a peak-only window (T-10 second half) is not written.
+  - AC-20: the race is proven at `place` (T-20); the step 1 refusal render (`checkout.coverage.noCapacity`, `checkout.coverage.nextDate`, no date selected) has no render test, and the 7-day next-date scan does not run `canServe` (spec 016's per-postcode check is not wired into checkout step 1 today).
+  - AC-24: placement that fills a date and florist capacity edits within 21 days purge `delivery:{iso2}` once; release (TASK-499's `capacity.watch`) and the scheduled cutoff purge (TASK-499's `delivery.cutoff_purge`) are TASK-499's jobs. `invalidate` spies (T-24) are not written for the capacity commands.
+  - AC-27: `PRESSURE_PATTERNS` and the message-file scan are in; the e2e crawl of rendered buyer pages (T-27) is not written. The existing `delivery.countdown.tomorrow` ("Order within ...") was approved under spec 004 and is not a pattern here.
+  - AC-34: no fingerprint test (T-34) yet; a purge changes no robots, canonical, hreflang or sitemap input by construction (capacity is not read by any of them).
+  - A plan-funded (spec 049) delivery takes no capacity check in `place`: it was paid when the plan was bought; spec 049's materialiser should decide what a full date means for a plan.
 
 ## Escalations
 
@@ -42,11 +49,16 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: grid with calendar rows, capacity and peak order-by (DST-safe, first occurrence closes); `assertDateHasCapacity` in `place` under an advisory lock; checkout step 1 facts and the full-date refusal; PDP chips, all-booked notice, disabled Continue; `Offer` price and availability; `fromPrice` unavoidable surcharge; `delivery:{iso2}` tag and purges; `PRESSURE_PATTERNS`. Tests: unit `peak-picker.test.tsx`, integration `peak-placement.test.ts`. Next: the carry-forwards above.
+- 2026-12-01: a `delivery.capacity` flag that cannot be read (in tests, `@/lib/flags` failing on env) refused every live/test placement as `unable`; now it leaves capacity unmodelled, logs `orders.capacity_flag_unread` at error and sends a Sentry warning. Tests: "no calendar rows: placement succeeds" and "an unreadable flag" (rethrow mutation red).
+
+## Copy awaiting approval
+
+New buyer keys, unreviewed until an attestation row exists (en, de and pl drafts): `delivery.reason.fullyBooked`, `delivery.peak.orderBy`, `delivery.picker.allBooked`, `checkout.coverage.noCapacity`, `checkout.coverage.nextDate`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 585](https://github.com/itsahmeds/flowers-overseas/pull/585), partial: the core of every owned AC is built (see the PR's AC list); the tests listed under carry-forwards are owed. Unit `tests/unit/peak-picker.test.tsx` (37 cases), integration `tests/integration/peak-placement.test.ts` (5 cases, scratch PG16). Clean-env build and `budget:client-js` in the build slot: see the PR.

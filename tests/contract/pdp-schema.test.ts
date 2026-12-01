@@ -16,6 +16,7 @@
  *    the **rendered** buy section, not against a literal (TASK-228: the bare page's `Offer` is the
  *    default tier's all-in price).
  */
+import { moneyDecimalString } from "../../src/modules/i18n";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -83,8 +84,11 @@ const LOCALE = "en";
 const SKU = "FO-BQ-001";
 /** Wednesday 9 September 2026, 09:00 Warsaw: inside the committed FX snapshot's window. */
 const NOW = new Date("2026-09-09T07:00:00Z");
-/** Monday 8 March 2027, 09:00 Warsaw: Women's Day, a peak day, is the first selectable date. */
-const PEAK = new Date("2027-03-08T07:00:00Z");
+/**
+ * Saturday 6 March 2027, 15:00 Warsaw: today is past its cutoff, Sunday is closed, so Women's Day
+ * (Monday 8 March, a peak day ordering by 6 March 18:00, spec 024) is the first selectable date.
+ */
+const PEAK = new Date("2027-03-06T14:00:00Z");
 
 const NAMESPACES = [
   "product",
@@ -341,7 +345,9 @@ describe("the gated builder on a live fixture (AC-18, AC-31, T-18)", () => {
     }
   });
 
-  it("emits no Product when the preselected date's total is not the buy section's price (a peak day)", async () => {
+  // Spec 024 §6, AC-11 (TASK-497) replaced spec 009's fail-closed rule: on a preselected peak
+  // date the Offer carries the visible dated total, surcharge included.
+  it("on a preselected peak day the Offer's price is the visible dated total", async () => {
     const peak = await viewAt(PEAK, { live: true, indexable: true });
     expect(productOfferGateOpen(peak)).toBe(true);
     const selected = peak.tiers.find(
@@ -351,7 +357,10 @@ describe("the gated builder on a live fixture (AC-18, AC-31, T-18)", () => {
     expect(peak.price.displayPrice.amountMinor).not.toBe(
       selected?.price.amountMinor,
     );
-    expect(productOfferNode(peak, BASE)).toBeUndefined();
+    const json = JSON.stringify(productOfferNode(peak, BASE));
+    expect(json).toContain(
+      `"price":"${moneyDecimalString(peak.price.displayPrice)}"`,
+    );
   });
 });
 

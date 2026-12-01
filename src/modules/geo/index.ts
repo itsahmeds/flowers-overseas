@@ -89,8 +89,13 @@ export {
   DELIVERY_WINDOW_DAYS,
   DELIVERY_WINDOW_MAX_DAYS,
   NEXT_AVAILABLE_HORIZON_DAYS,
+  ALL_BOOKED_NOTICE_KEY,
+  FULLY_BOOKED_REASON,
   NOT_ORDERABLE_REASON,
   PICKER_NOTICE_KEYS,
+  type DeliveryCalendarDay,
+  type DeliveryCapacityDay,
+  type OrderByLine,
   type CalendarContext,
   type CountryHoliday,
   type CountryHolidayRow,
@@ -237,10 +242,25 @@ export {
   type CalendarDayProvider,
   calendarDayProvider,
 } from "./calendar-days/provider.ts";
+// What the calendar reads besides committed data, and capacity over a transaction (spec 024
+// §5.2, §5.4; TASK-497).
+export {
+  CAPACITY_FLAG_KEY,
+  type CapacityExecutor,
+  type CapacityMode,
+  type CapacityQuery,
+  type CalendarFacts,
+  type CalendarFactsDeps,
+  capacityFlagOn,
+  dayCapacityIn,
+  deliveryFacts,
+} from "./delivery/facts.ts";
 // A destination's capacity per date (spec 024 §5.2; TASK-496).
 export {
   DayCapacitySchema,
   dayCapacityFrom,
   dayCapacityStates,
   type DayCapacity,
+  type UnavoidableSurcharge,
+  unavoidableSurcharge,
 } from "./delivery/capacity.ts";

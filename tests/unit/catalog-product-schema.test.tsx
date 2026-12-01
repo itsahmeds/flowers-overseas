@@ -383,6 +383,54 @@ describe("productOfferNode(): the Offer is the buy section's price, or nothing (
     expect(productOfferNode({ ...open, tiers }, BASE)).toBeUndefined();
   });
 
+  // Spec 024 §6, AC-11 (TASK-497): a peak date preselected puts its surcharge in the visible
+  // total, and the Offer carries that total; every date booked makes it OutOfStock.
+  it("on a preselected peak date, Offer.price is the visible total with the surcharge, InStock", async () => {
+    const open = gateOpen(await viewOf("en", "PL", "FO-BQ-001"));
+    const tier = open.tiers.find((t) => t.tierKey === open.selectedTierKey);
+    const base = tier?.price.amountMinor ?? 0;
+    const peak = "2027-02-14";
+    const total = base + 2500;
+    const view: ProductView = {
+      ...open,
+      selectedDate: peak,
+      totals: { ...open.totals, [open.selectedTierKey]: { [peak]: total } },
+      price: {
+        ...open.price,
+        displayPrice: { ...open.price.displayPrice, amountMinor: total },
+      } as ProductView["price"],
+      delivery: {
+        ...open.delivery,
+        dates: [{ date: peak, selectable: true, occasionKeys: [] }],
+      },
+    };
+    const json = JSON.stringify(productOfferNode(view, BASE));
+    expect(json).toContain(`"price":"${(total / 100).toFixed(2)}"`);
+    expect(json).toContain("https://schema.org/InStock");
+  });
+
+  it("with every date fully booked and no next date, the Offer is OutOfStock", async () => {
+    const open = gateOpen(await viewOf("en", "PL", "FO-BQ-001"));
+    const view: ProductView = {
+      ...open,
+      delivery: {
+        ...open.delivery,
+        noticeKey: "delivery.picker.allBooked",
+        dates: [
+          {
+            date: "2027-02-14",
+            selectable: false,
+            reasonKey: "delivery.reason.fullyBooked",
+            occasionKeys: [],
+          },
+        ],
+      },
+    };
+    expect(JSON.stringify(productOfferNode(view, BASE))).toContain(
+      "https://schema.org/OutOfStock",
+    );
+  });
+
   it("emits nothing for a destination with no offer (not `live` in the registry), even with the gate forced open", async () => {
     // Germany is a `demo` destination: `offerProjection()` answers `null` there.
     const open = gateOpen(await viewOf("en", "DE", "FO-BQ-001"));

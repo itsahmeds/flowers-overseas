@@ -1110,6 +1110,15 @@ describe("AC-22: no claim without backing, in every locale and picker state", ()
         expect(cutoffs, where).toBe(
           { unavailable: 0, preview: 0, live: 1 }[view.delivery.state],
         );
+        // Spec 024 §5.3 (TASK-497): an open peak date's earlier order-by, backed by its calendar
+        // row, is the picker's own line too: in the chip's name and under the row.
+        for (
+          let line = block(scanned, "data-fo-date-order-by");
+          line !== "";
+          line = block(scanned, "data-fo-date-order-by")
+        ) {
+          scanned = scanned.replace(line, "");
+        }
         expect(
           listingHonestyViolations({
             text: readable(scanned),

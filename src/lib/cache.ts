@@ -237,7 +237,13 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
     return [
       {
         path: page.path,
-        tags: [catalogTag(iso2), localeCatalogCacheTag(iso2, page.locale)],
+        // A live destination's listings print "from" figures that follow its dates (spec 024
+        // §5.4, AC-10): they carry its `delivery:{iso2}` too.
+        tags: [
+          catalogTag(iso2),
+          localeCatalogCacheTag(iso2, page.locale),
+          ...(pickerState(iso2) === "live" ? [deliveryCacheTag(iso2)] : []),
+        ],
       },
     ];
   });
@@ -283,7 +289,7 @@ async function catalogueDocuments(): Promise<TaggedDocument[]> {
  * The origin half of `invalidate()` revalidates exactly these; `urlsForTag()` is the same set made
  * absolute for the edge. The home, hub and corridor documents are asked first; a tag none of them
  * carries is looked up on the catalogue's documents (`catalog:{iso2}`, `catalog:{iso2}:{locale}`,
- * `product:{sku}`, `cutoff:{iso2}`).
+ * `product:{sku}`, `delivery:{iso2}`).
  */
 export async function pathsForTag(tag: string): Promise<string[]> {
   if (tag === SITEMAP_CACHE_TAG) return sitemapDocumentPaths();
@@ -346,7 +352,7 @@ export async function pathsForTag(tag: string): Promise<string[]> {
 /**
  * Whether `tag` is one the catalogue's documents can carry, decided by the builders themselves
  * rather than by spelling a prefix: a destination's `catalog:{iso2}`, its `catalog:{iso2}:{…}` and
- * its `cutoff:{iso2}`, or a `product:{sku}` that `cacheTagsFor()` rebuilds from its own suffix.
+ * its `delivery:{iso2}`, or a `product:{sku}` that `cacheTagsFor()` rebuilds from its own suffix.
  * Cheap, so a corridor, hub or home tag that no document carries never enumerates the catalogue.
  */
 function isCatalogueTag(tag: string): boolean {
@@ -356,7 +362,7 @@ function isCatalogueTag(tag: string): boolean {
     if (
       tag === catalog ||
       tag.startsWith(`${catalog}:`) ||
-      tag === cutoffCacheTag(code)
+      tag === deliveryCacheTag(code)
     ) {
       return true;
     }
@@ -375,7 +381,7 @@ function isCatalogueTag(tag: string): boolean {
  * Computed, never fetched. A tag no document carries resolves to `[]`, which the adapter reports
  * by name; tags are compared exactly as the builders spell them. `catalog:{iso2}` is learned here
  * (spec 012 §2.4, TASK-220), which is why this answers a promise; the product page's tags,
- * `product:{sku}`, `catalog:{iso2}:{locale}` and `cutoff:{iso2}`, with spec 009 §14 A10
+ * `product:{sku}`, `catalog:{iso2}:{locale}` and `delivery:{iso2}`, with spec 009 §14 A10
  * (TASK-128).
  */
 export async function urlsForTag(
@@ -616,13 +622,14 @@ export function localeCatalogCacheTag(
 }
 
 /**
- * `cutoff:{iso2}`: a **live** destination's product pages (spec 009 §2 "No relative day labels",
- * §5.4). A later scheduled job purges it at the destination's midnight and at its cutoff minute,
- * so a cached page never offers a date that has closed; that job, and the route's own 300 s, are
- * the task that takes the first country live (A10).
+ * `delivery:{iso2}`: a **live** destination's product pages and country listings (spec 009 §2,
+ * §5.4; spec 024 §5.4 renamed spec 009's `cutoff:{iso2}` to it, TASK-497). Purged when a date of
+ * the destination changes state (full, reopened, a calendar or capacity edit) and at its cutoff
+ * instants, never per order, so a cached page never offers a date that has closed. A purge moves
+ * no robots directive, canonical, alternate or sitemap entry (spec 024 AC-34).
  */
-export function cutoffCacheTag(iso2: CountryIso2): string {
-  return `cutoff:${iso2}`;
+export function deliveryCacheTag(iso2: CountryIso2): string {
+  return `delivery:${iso2}`;
 }
 
 /** The product page's ISR window while nothing can be bought (`plan/01` §3: "product 1 h"). */
@@ -643,7 +650,7 @@ export interface ProductCachePolicy {
  *
  *  - `unavailable` and `preview`: `revalidate` 3600 and §5.4's tags, `product:{sku}`,
  *    `catalog:{iso2}`, `catalog:{iso2}:{locale}` and `sitemap`;
- *  - `live`: `revalidate` 300 and the same tags plus `cutoff:{iso2}`.
+ *  - `live`: `revalidate` 300 and the same tags plus `delivery:{iso2}`.
  *
  * AC-24's "(300 when live)" is this policy's output. The product route itself exports the
  * literal 3600, which is this policy's answer for every Phase 0 destination (no country is live),
@@ -667,7 +674,7 @@ export function productCachePolicy(page: {
   return page.state === "live"
     ? {
         revalidate: LIVE_PRODUCT_REVALIDATE_SECONDS,
-        tags: [...tags, cutoffCacheTag(page.countryIso)],
+        tags: [...tags, deliveryCacheTag(page.countryIso)],
       }
     : { revalidate: PRODUCT_REVALIDATE_SECONDS, tags };
 }

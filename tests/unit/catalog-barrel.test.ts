@@ -572,6 +572,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/pricing/quote.ts`,
       `${moduleDir}/pricing/resolve.ts`,
       `${moduleDir}/pricing/round.ts`,
+      // The fee no selectable date avoids, for "from" figures (spec 024 AC-10; TASK-497).
+      `${moduleDir}/pricing/unavoidable.ts`,
       `${moduleDir}/pricing/vat.ts`,
       `${moduleDir}/product.ts`,
       // The PDP's JSON-LD over its view (spec 009 AC-18; TASK-130).

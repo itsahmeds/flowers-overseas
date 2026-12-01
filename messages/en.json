@@ -950,7 +950,8 @@
     "picker": {
       "live": "Order by {time} in {city}, the recipient's time, not yours",
       "preview": "This is how delivery dates will work in {country}. Ordering opens soon.",
-      "unavailable": "Delivery dates for {country} open when ordering does."
+      "unavailable": "Delivery dates for {country} open when ordering does.",
+      "allBooked": "{hasNext, select, yes {Every date shown is fully booked. The next date we can deliver in {country} is {date}.} other {Every date shown is fully booked.}}"
     },
     "reason": {
       "notOrderable": "Not taking orders yet",
@@ -958,11 +959,15 @@
       "publicHoliday": "Public holiday in {country}",
       "sundayClosed": "We do not deliver on Sundays in {country}",
       "beforeEarliest": "This date has passed",
-      "notDeliveryDay": "We do not deliver on this day in {country}"
+      "notDeliveryDay": "We do not deliver on this day in {country}",
+      "fullyBooked": "Fully booked"
     },
     "submit": "Use this date",
     "countdown": {
       "tomorrow": "Order within {duration} for delivery tomorrow"
+    },
+    "peak": {
+      "orderBy": "Order by {date}, {time} {city} time"
     }
   },
   "product": {
@@ -1261,6 +1266,10 @@
       "row": "Monthly flowers · {size} · {n, plural, one {# delivery} other {# deliveries}}",
       "firstDate": "{date}, then monthly",
       "perDelivery": "{n} deliveries × {amount}"
+    },
+    "coverage": {
+      "noCapacity": "We cannot deliver on {date}. Please choose another date.",
+      "nextDate": "The next date we can deliver is {date}."
     }
   },
   "confirmation": {

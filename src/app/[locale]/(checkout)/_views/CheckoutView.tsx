@@ -33,6 +33,7 @@ import {
 import { localeConfig, type LocaleCode } from "@/config/locales";
 import { COMPANY, controllerName } from "@/config/company";
 import {
+  type CalendarDay as CalendarDayEntry,
   type CheckoutScreen,
   type DiscountEcho,
   type ReductionsChangedEcho,
@@ -144,7 +145,17 @@ async function translators(locale: LocaleCode): Promise<{
 
 const ZONE = "UTC";
 
+/** Spec 024 §5.3: a fully booked chip says so in words, in place of its price. */
+const FULLY_BOOKED = "delivery.reason.fullyBooked";
+
 /** An ISO date at noon UTC, so no zone moves it to another day. */
+/** The calendar day seven days after `date` (spec 024 §5.3: the next-date scan's reach). */
+function weekAfter(date: string): string {
+  const next = new Date(`${date}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 7);
+  return next.toISOString().slice(0, 10);
+}
+
 function day(date: string): Date {
   return new Date(`${date}T12:00:00Z`);
 }
@@ -298,6 +309,16 @@ function CalendarTiles({
       entry.reasonKey !== null &&
       NOTED_REASONS.has(entry.reasonKey),
   );
+  // Spec 024 §5.3: an open peak date's earlier order-by, a fixed local time, never a countdown.
+  const orderByOf = (orderBy: NonNullable<CalendarDayEntry["orderBy"]>) =>
+    all("delivery.peak.orderBy", {
+      date: formatDate(day(orderBy.date), locale, "deliveryDate", ZONE),
+      time: orderBy.localTime,
+      city: orderBy.city,
+    });
+  const peaks = screen.calendar.filter(
+    (entry) => entry.selectable && entry.orderBy !== undefined,
+  );
   return (
     <fieldset
       className="m-0 grid min-w-0 border-0 p-0"
@@ -329,6 +350,7 @@ function CalendarTiles({
             entry.surcharge === null
               ? t("summary.included")
               : formatMoney(entry.surcharge, locale, { signDisplay: "always" });
+          const full = entry.reasonKey === FULLY_BOOKED;
           return (
             <label
               className={`group rounded-field text-ink-2 relative grid min-h-[76px] justify-items-center gap-[2px] px-[4px] pt-[8px] pb-[9px] text-center text-xs ${
@@ -351,6 +373,10 @@ function CalendarTiles({
               <span className="sr-only">
                 {formatDate(day(entry.date), locale, "calendarDate", ZONE)}
                 {entry.selectable ? `, ${price}` : ""}
+                {full ? `, ${all(FULLY_BOOKED)}` : ""}
+                {entry.selectable && entry.orderBy !== undefined
+                  ? `, ${orderByOf(entry.orderBy)}`
+                  : ""}
               </span>
               <span aria-hidden="true">{parts.weekday}</span>
               <b
@@ -358,27 +384,51 @@ function CalendarTiles({
                 className={`font-display text-[20px] leading-[1.15] font-(--font-weight-display) ${
                   entry.selectable
                     ? "text-ink group-has-checked:text-on-selected"
-                    : "text-ink-3 line-through"
+                    : full
+                      ? "text-ink-3"
+                      : "text-ink-3 line-through"
                 }`}
               >
                 {parts.day}
               </b>
               <i
                 aria-hidden="true"
+                data-fo-day-state={full ? "full" : undefined}
                 className={`text-[12px] not-italic ${
-                  !entry.selectable
-                    ? "invisible"
-                    : entry.surcharge === null
-                      ? "text-included group-has-checked:text-on-selected font-bold"
-                      : "text-ink-2 group-has-checked:text-on-selected font-bold"
+                  full
+                    ? "text-ink-2 font-bold"
+                    : !entry.selectable
+                      ? "invisible"
+                      : entry.surcharge === null
+                        ? "text-included group-has-checked:text-on-selected font-bold"
+                        : "text-ink-2 group-has-checked:text-on-selected font-bold"
                 }`}
               >
-                {entry.selectable ? price : t("summary.included")}
+                {full ? (
+                  all(FULLY_BOOKED)
+                ) : entry.selectable ? (
+                  <bdi>{price}</bdi>
+                ) : (
+                  t("summary.included")
+                )}
               </i>
             </label>
           );
         })}
       </div>
+      {peaks.map((entry) =>
+        entry.orderBy === undefined ? null : (
+          <p
+            className="text-ink-2 m-0 mt-[8px] text-sm leading-(--line-height-tight)"
+            data-fo-order-by=""
+            key={`peak-${entry.date}`}
+          >
+            {formatDate(day(entry.date), locale, "deliveryDate", ZONE)}
+            {": "}
+            <bdi>{orderByOf(entry.orderBy)}</bdi>
+          </p>
+        ),
+      )}
       {notes.map((entry) => (
         <p
           className="text-ink-2 m-0 mt-[8px] text-sm leading-(--line-height-tight)"
@@ -1760,6 +1810,16 @@ export async function CheckoutStepPage({
     goneDay.reasonKey !== "delivery.reason.pastCutoff"
       ? goneDay.reasonKey
       : "delivery.reason.beforeEarliest");
+  // Spec 024 §5.3 (AC-20): the date filled up before placement. Step 1 says so and names the
+  // next date within 7 days; it is shown, never selected for the buyer.
+  const fullyBooked =
+    gone !== null && goneDay?.reasonKey === FULLY_BOOKED ? gone : null;
+  const capacityNext =
+    fullyBooked?.next != null &&
+    line?.deliveryDate != null &&
+    fullyBooked.next <= weekAfter(line.deliveryDate)
+      ? fullyBooked.next
+      : null;
   const others = screen.lines.length - 1;
   const formFrame =
     "bg-card shadow-letter rounded-letter grid gap-[18px] px-[34px] pt-[30px] pb-[32px] max-md:gap-[14px] max-md:px-[18px] max-md:pt-[22px] max-md:pb-[24px]";
@@ -1861,7 +1921,43 @@ export async function CheckoutStepPage({
                   />
                 </StepForm>
               )}
-              {gone === null || line === undefined ? null : (
+              {fullyBooked === null || line?.deliveryDate == null ? null : (
+                <div
+                  className="bg-blush text-ink rounded-field px-[14px] py-[12px]"
+                  data-fo-date-full=""
+                  role="alert"
+                  tabIndex={-1}
+                >
+                  <p className="m-0">
+                    <strong>
+                      {t("coverage.noCapacity", {
+                        date: formatDate(
+                          day(line.deliveryDate),
+                          locale,
+                          "deliveryDate",
+                          ZONE,
+                        ),
+                      })}
+                    </strong>
+                    {capacityNext === null ? null : (
+                      <>
+                        {" "}
+                        {t("coverage.nextDate", {
+                          date: formatDate(
+                            day(capacityNext),
+                            locale,
+                            "deliveryDate",
+                            ZONE,
+                          ),
+                        })}
+                      </>
+                    )}
+                  </p>
+                </div>
+              )}
+              {gone === null ||
+              fullyBooked !== null ||
+              line === undefined ? null : (
                 <StepForm action={action} id={CHECKOUT_FORM_IDS.nextDate}>
                   {routing("useNextDate", screen)}
                   {hidden("line", String(line.position))}

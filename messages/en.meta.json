@@ -721,6 +721,14 @@
     "source": "human",
     "sourceHash": "e9ea567ac3c8ac2a35770d4ec49fd3adf39a334e16dc00568d4f90adb112ad07"
   },
+  "checkout.coverage.nextDate": {
+    "source": "human",
+    "sourceHash": "e86cfb3a69741a9a3224a814aa05aca2d0234344ed0c8dc06bf44c95d796858a"
+  },
+  "checkout.coverage.noCapacity": {
+    "source": "human",
+    "sourceHash": "3d12bb190dbeb280b77fc78c724c654e4d6487ef72888d2f8482703a10f3cf74"
+  },
   "checkout.demo.bannerBody": {
     "source": "human",
     "sourceHash": "88fc72090c529ad4192e5f9592ab776290223708539dd03a0b12243cf433c0e7"
@@ -1367,6 +1375,14 @@
     "source": "human",
     "sourceHash": "c2ff4508e13efc40d390e1d52f2efaec6f12dfb1ddefddb6f88bf7db15c58559"
   },
+  "delivery.peak.orderBy": {
+    "source": "human",
+    "sourceHash": "cf672b81f4419d9e4923d0bea4a07b3772b780d9b50d9d7b0d71a4f1dc6b9643"
+  },
+  "delivery.picker.allBooked": {
+    "source": "human",
+    "sourceHash": "ba78f4b4d81df89d6b713227b25a110f6e402869639e9422d977938416044547"
+  },
   "delivery.picker.live": {
     "source": "human",
     "sourceHash": "e0cc4e98f3c62bb869d4120da4c3e537a699352cf07280f656dae576d4c0ebac"
@@ -1382,6 +1398,10 @@
   "delivery.reason.beforeEarliest": {
     "source": "human",
     "sourceHash": "efed0dfec73b710b78d5cc1ee83451341d5a73bfbbe4352bdc00bfd989dd0894"
+  },
+  "delivery.reason.fullyBooked": {
+    "source": "human",
+    "sourceHash": "4815c9fac7ac070b03328b39eca71c4e7f1e40576e66f2ce3f4e18ad2c84da9f"
   },
   "delivery.reason.notDeliveryDay": {
     "source": "human",

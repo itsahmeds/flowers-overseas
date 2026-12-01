@@ -760,9 +760,15 @@ underEachProcessZone(
           .map((testCase) => reasonFor(testCase.context(), testCase.date))
           .filter((reason) => reason !== undefined),
       );
+      // Spec 024's `fullyBooked` comes from capacity, which these calendar cases do not carry
+      // (`tests/unit/peak-picker.test.tsx` reaches it).
       expect([...reached].sort(byCodePoint)).toEqual(
         [...deliveryReasonKeys]
-          .filter((key) => key !== NOT_ORDERABLE_REASON)
+          .filter(
+            (key) =>
+              key !== NOT_ORDERABLE_REASON &&
+              key !== "delivery.reason.fullyBooked",
+          )
           .sort(byCodePoint),
       );
     });

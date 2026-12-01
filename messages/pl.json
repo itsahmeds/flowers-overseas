@@ -622,6 +622,10 @@
       "row": "Kwiaty co miesiąc · {size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
       "firstDate": "{date}, potem co miesiąc",
       "perDelivery": "{n} dostaw × {amount}"
+    },
+    "coverage": {
+      "noCapacity": "Nie możemy dostarczyć kwiatów w dniu {date}. Wybierz inną datę.",
+      "nextDate": "Najbliższy możliwy termin dostawy to {date}."
     }
   },
   "common": {
@@ -871,7 +875,8 @@
     "picker": {
       "live": "Zamów do {time} ({city}), według czasu odbiorcy, nie Twojego",
       "preview": "Tak będą działać terminy dostaw, kraj: {country}. Zamówienia ruszą wkrótce.",
-      "unavailable": "{country}: terminy dostaw pojawią się, gdy ruszą zamówienia."
+      "unavailable": "{country}: terminy dostaw pojawią się, gdy ruszą zamówienia.",
+      "allBooked": "{hasNext, select, yes {Wszystkie pokazane terminy są już zajęte. {country}: najbliższy termin dostawy to {date}.} other {Wszystkie pokazane terminy są już zajęte.}}"
     },
     "reason": {
       "beforeEarliest": "Ta data już minęła",
@@ -879,9 +884,13 @@
       "notOrderable": "Jeszcze nie przyjmujemy zamówień",
       "pastCutoff": "Zamówienia przyjmowaliśmy do {time} ({city})",
       "publicHoliday": "{country}: święto państwowe",
-      "sundayClosed": "{country}: nie dostarczamy w niedziele"
+      "sundayClosed": "{country}: nie dostarczamy w niedziele",
+      "fullyBooked": "Brak wolnych terminów"
     },
-    "submit": "Wybierz tę datę"
+    "submit": "Wybierz tę datę",
+    "peak": {
+      "orderBy": "Zamów do {date}, {time} ({city})"
+    }
   },
   "destination": {
     "notLive": {
