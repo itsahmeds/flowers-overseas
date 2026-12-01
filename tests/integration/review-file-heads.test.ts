@@ -41,7 +41,7 @@ const ENTRIES: readonly LedgerEntry[] = [
   entry({}),
   // A newer decision on the same subject wins.
   entry({
-    decision: "changes_requested",
+    decision: "rejected",
     valueHash: fileTextHash("message", "Szukaj"),
     attestedAt: "2026-10-02T10:00:00.000Z",
   }),
@@ -69,6 +69,7 @@ describe.skipIf(server.url === undefined)(
 
     beforeAll(async () => {
       scratch = await scratchDatabase(server.url ?? "", "filereview");
+      await scratch.sql`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English'), ('pl', 'pl-PL', 'Polski')`;
       await runImport(scratch.sql, { entries: ENTRIES, unreviewed: [] });
     });
 
@@ -83,7 +84,7 @@ describe.skipIf(server.url === undefined)(
         ["corridor_file", "content/corridors/en/pl-guide.md", "en"],
         ["message", "nav.search.label", "pl"],
       ]);
-      expect(index.heads[1]?.[5]).toBe("changes_requested");
+      expect(index.heads[1]?.[5]).toBe("rejected");
       expect(JSON.stringify(index)).not.toContain("Native Reviewer");
     });
 
