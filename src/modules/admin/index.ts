@@ -36,6 +36,36 @@ export {
   adminHomeCounts,
 } from "./home";
 export { ADMIN_LOCALE, adminMessages, adminT } from "./messages";
+// Spec 025 §5.3 (TASK-490): the alert log, its actions and its settings.
+export {
+  ADMIN_RESOLUTIONS,
+  ALERT_ACTIONS,
+  ALERT_SEVERITIES,
+  ALERT_STATUS_FILTERS,
+  type AdminAlertDetail,
+  type AdminAlertRow,
+  AdminResolveSchema,
+  type AlertCommandActor,
+  type AlertCommandDeps,
+  type AlertCommandResult,
+  type AlertListFilter,
+  AlertListFilterSchema,
+  type AlertLogFacts,
+  type AlertNotification,
+  type AlertStatusFilter,
+  type SettingsResult,
+  acknowledgeAlertCommand,
+  alertActorLabel,
+  alertDetail,
+  alertDetailHref,
+  alertLogFacts,
+  alertsListHref,
+  isFiltered,
+  listAlerts,
+  resolveAlertCommand,
+  saveAlertSettings,
+  sendTestAlert,
+} from "./alerts";
 export { ADMIN_NAV, type AdminNavItem, adminNavFor } from "./nav";
 export {
   activeOrderFilters,

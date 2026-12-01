@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +46 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +48 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +154 |
@@ -24,7 +24,7 @@ task actually touches.
 | `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +178 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +30 |
-| `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
+| `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +9 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
@@ -34,7 +34,7 @@ task actually touches.
 | `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
 | `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +53 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
-| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +87 |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +88 |
 
 ## Config (`src/config/`)
 
@@ -289,6 +289,10 @@ task actually touches.
 | `[locale]/reviews-blocks.tsx` | Spec 022a's PDP and corridor blocks, composed… | 009 |
 | `[locale]/reviews-route.tsx` | The reviews page's head and body, once, for its… | 022 |
 | `[locale]/route-header.tsx` | The search page's language links: each launch… | 045 |
+| `admin/(signed-in)/alerts/[id]/page.tsx` | GET /admin/alerts/[id]: one alert, its context,… | 025 |
+| `admin/(signed-in)/alerts/actions.ts` | /admin/alerts actions: acknowledge, resolve,… | 025 |
+| `admin/(signed-in)/alerts/page.tsx` | GET /admin/alerts: the alert log, channel… | 025 |
+| `admin/(signed-in)/alerts/view.tsx` | The alert pages' shared pieces: severity badge,… | 025 |
 | `admin/(signed-in)/applications/[id]/page.tsx` | GET /admin/applications/[id]: one application,… | 012 |
 | `admin/(signed-in)/applications/actions.ts` | /admin/applications actions, each guarded first… | 012 |
 | `admin/(signed-in)/applications/page.tsx` | GET /admin/applications: florist applications,… | 012 |
@@ -356,7 +360,7 @@ task actually touches.
 | `admin/(signed-in)/orders/[id]/risk-panel.tsx` | The order page's Risk card: the last check, the… | 021 |
 | `admin/(signed-in)/orders/page.tsx` | GET /admin/orders: the read-only order queue… | 012 |
 | `admin/(signed-in)/orders/view.tsx` | The order queue's shared view pieces: chips,… | 012 |
-| `admin/(signed-in)/page.tsx` | GET /admin: the three counters, plus spec… | 012 |
+| `admin/(signed-in)/page.tsx` | GET /admin: the three counters, spec 012b's… | 012 |
 | `admin/(signed-in)/partners/[code]/contracts/[id]/download/route.ts` | GET /admin/partners/[code]/contracts/[id]/downlo… | 030 |
 | `admin/(signed-in)/partners/[code]/contracts/actions.ts` | The Contracts tab's edit and withdraw actions,… | 030 |
 | `admin/(signed-in)/partners/[code]/contracts/loading.tsx` | The florist Contracts tab's loading state: a… | 030 |
@@ -561,8 +565,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 607 |
-| `tests/integration/` | 152 |
+| `tests/unit/` | 609 |
+| `tests/integration/` | 153 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

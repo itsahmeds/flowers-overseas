@@ -5,18 +5,21 @@
  * `backupWarning` (spec 012b AC-29): the catalogue, photos, countries and publish pages pass
  * `await catalogueBackupWarning()`; true puts the warning above the page's own content.
  *
- * The "Business enquiries" entry carries the count of `new` enquiries (spec 048 §2 "Admin"). A
- * count that cannot be read leaves the bare label: the shell never fails for a number.
+ * The "Business enquiries" entry carries the count of `new` enquiries (spec 048 §2 "Admin"), and
+ * "Alerts" the count of open P1 and P2 alerts (spec 025 §5.3). A count that cannot be read leaves
+ * the bare label: the shell never fails for a number.
  */
 import type { ReactElement, ReactNode } from "react";
 
 import type { AdminSession } from "@/lib/auth/admin";
+import { appEnvironment } from "@/lib/env.schema";
 import { logger } from "@/lib/logger";
 import {
   type AdminNavItem,
   adminNavFor,
   adminRequestId,
   adminT,
+  alertLogFacts,
 } from "@/modules/admin";
 import { countNewBusinessEnquiries } from "@/modules/business";
 import { AdminShell } from "@/modules/ui/admin/AdminChrome";
@@ -44,6 +47,27 @@ async function newEnquiries(
   }
 }
 
+/** The open P1 and P2 alerts the Alerts entry shows, or `0` where they cannot be read. */
+async function openAlerts(
+  session: AdminSession,
+  nav: readonly AdminNavItem[],
+): Promise<number> {
+  if (!nav.some((item) => item.key === "alerts")) return 0;
+  try {
+    const facts = await alertLogFacts(
+      { userId: session.userId, requestId: await adminRequestId() },
+      { environment: appEnvironment(process.env) },
+    );
+    return facts.openUrgent;
+  } catch (error) {
+    logger.warn(
+      { error_name: error instanceof Error ? error.name : "unknown" },
+      "admin.alerts_count_failed",
+    );
+    return 0;
+  }
+}
+
 export async function AdminFrame({
   session,
   current,
@@ -57,15 +81,21 @@ export async function AdminFrame({
 }): Promise<ReactElement> {
   const env = adminEnvironment();
   const navItems = adminNavFor(session.roles);
-  const count = await newEnquiries(session, navItems);
+  const [enquiries, alerts] = await Promise.all([
+    newEnquiries(session, navItems),
+    openAlerts(session, navItems),
+  ]);
+  const counts: Partial<Record<AdminNavItem["key"], number>> = {
+    businessEnquiries: enquiries,
+    alerts,
+  };
   const navLabel = (item: AdminNavItem): string => {
     const label =
       item.key === "feeds"
         ? adminT("admin.feeds.navLabel")
         : adminT(`admin.nav.${item.key}`);
-    return item.key === "businessEnquiries" && count > 0
-      ? adminT("admin.navCount", { label, count })
-      : label;
+    const count = counts[item.key] ?? 0;
+    return count > 0 ? adminT("admin.navCount", { label, count }) : label;
   };
   const roles = session.roles.map((role) => adminT(`admin.roles.${role}`));
   return (

@@ -10,7 +10,7 @@ for 2 to 20 hours. Code: `src/modules/checkout/reminders/`, jobs `basket-reminde
 2. Resend marketing domain verified with SPF, DKIM and DMARC; open and click tracking **off**
    (spec 034 §13 Q7).
 3. Railway env: `CONTACT_HMAC_SECRET` (base64, at least 32 bytes: `openssl rand -base64 32`)
-   and `MARKETING_MAIL_FROM` (for example `Flowers Overseas <hello@mail.flowersoverseas.com>`).
+   and `MARKETING_MAIL_FROM` (the display name `Flowers Overseas` and the `hello` mailbox on the `mail.` sending subdomain).
    Without both, the box is not shown and every send skips `flag_off`.
 4. Resend DPA filed in `docs/compliance/`.
 5. Spec 041's privacy paragraph "Basket reminder" is live.

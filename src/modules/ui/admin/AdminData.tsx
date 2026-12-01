@@ -365,14 +365,18 @@ export function AdminNote({
 /** A link inside a table (`.ad-a`). */
 export function AdminTableLink({
   href,
+  label,
   children,
 }: {
   readonly href: string;
+  /** The link's accessible name where the visible text alone says too little. */
+  readonly label?: string;
   readonly children: ReactNode;
 }): ReactElement {
   return (
     <a
       href={href}
+      aria-label={label}
       className="text-link inline-flex min-h-[24px] items-center text-[14px] font-bold underline underline-offset-[3px]"
     >
       {children}
@@ -521,9 +525,12 @@ export function AdminCardRow({
   line2,
   line3,
   href,
+  label,
   highlight = false,
   children,
 }: {
+  /** The card link's accessible name where its lines alone say too little. */
+  readonly label?: string;
   readonly line1: ReactNode;
   /** A second chip line under the first (the order queue's status). */
   readonly subline?: ReactNode;
@@ -550,7 +557,7 @@ export function AdminCardRow({
   return href === undefined ? (
     <div className={className}>{body}</div>
   ) : (
-    <a href={href} className={className}>
+    <a href={href} aria-label={label} className={className}>
       {body}
     </a>
   );

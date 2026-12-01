@@ -1,15 +1,18 @@
 /**
- * @purpose GET /admin: the three counters, plus spec 012b's publish and review counters
+ * @purpose GET /admin: the three counters, spec 012b's publish and review counters, open alerts
  * @spec 012
  */
 import type { ReactElement } from "react";
 
 import { isLocaleCode, localeConfig } from "@/config/locales";
+import { appEnvironment } from "@/lib/env.schema";
 import {
   ADMIN_NAV,
   adminHomeCounts,
   adminRequestId,
   adminT,
+  alertLogFacts,
+  alertsListHref,
   can,
   publishHomeCounts,
   requireAdminPage,
@@ -54,6 +57,13 @@ export default async function AdminHomePage(): Promise<ReactElement> {
     roles: session.roles,
   });
   const canPublish = can(session.roles, "catalogue.publish");
+  // Spec 025 §5.3 (TASK-490): open P1 and P2 alerts, for the people who see the alert log.
+  const alerts = can(session.roles, "alerts.view")
+    ? await alertLogFacts(
+        { userId: session.userId, requestId: await adminRequestId() },
+        { environment: appEnvironment(process.env) },
+      )
+    : null;
   const publishHref = hrefOf("publish");
   const n = (value: number): string => formatNumber(value, "en");
   const ordersHref = hrefOf("orders");
@@ -129,6 +139,15 @@ export default async function AdminHomePage(): Promise<ReactElement> {
               ))}
             </dl>
           </AdminCounter>
+          {alerts === null ? null : (
+            <AdminCounter
+              label={adminT("admin.alerts.home.counter")}
+              value={n(alerts.openUrgent)}
+              line={adminT("admin.alerts.home.line")}
+              href={alertsListHref()}
+              linkLabel={adminT("admin.alerts.home.open")}
+            />
+          )}
           {canPublish ? (
             <AdminCounter
               label={adminT("admin.home.waitingToPublish")}

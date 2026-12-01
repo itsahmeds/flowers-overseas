@@ -92,3 +92,29 @@ export async function resolveAlert(
   }
   return rows.length > 0;
 }
+
+/**
+ * Closes this environment's acknowledged `alerts.test` before a new one (AC-31): the test's
+ * resolve mode is "manual (ack)", so an acknowledged test is done, and a new press must page again
+ * instead of folding into the old row. It is resolved as of its acknowledgement, so a test
+ * acknowledged more than 30 minutes ago keeps its row (and its time on the alert log) and the new
+ * press inserts a fresh one. In the alert module's own `system` transaction, so the admin's press
+ * stays one audited write. Returns how many it closed.
+ */
+export async function closeAcknowledgedTests(
+  deps: OpsDeps = {},
+): Promise<number> {
+  const d = resolveDeps(deps, "alerts.test");
+  const now = iso(d.now());
+  const rows = await d.transaction((executor) =>
+    executor.execute(sql`
+      UPDATE ops_alert
+         SET status = 'resolved',
+             resolved_at = coalesce(acknowledged_at, ${now}::timestamptz),
+             resolved_by = 'system:alerts.test', resolution = 'condition_cleared'
+       WHERE environment = ${d.environment} AND name = 'alerts.test'
+         AND status = 'acknowledged'
+      RETURNING id`),
+  );
+  return rows.length;
+}

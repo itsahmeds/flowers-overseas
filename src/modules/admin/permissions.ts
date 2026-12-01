@@ -78,6 +78,10 @@ export const adminPermissions = [
   "referrals.manage",
   // spec 049 §2 "Admin" (TASK-483): monthly-flowers plans, their dates and cancellations.
   "subscriptions.manage",
+  // spec 025 §5.2 (TASK-490): the alert log, acting on an alert, and its quiet-hours settings.
+  "alerts.view",
+  "alerts.act",
+  "alerts.settings",
   // spec 046 §5.2 "Permissions" (TASK-455): the two read-only Google feed pages.
   "feeds.view",
 ] as const;
@@ -153,6 +157,10 @@ export const ADMIN_PERMISSIONS: Readonly<
   "referrals.manage": ["admin"],
   // spec 049 AC-24: "requires an admin session"; cancelling refunds money, so admin only.
   "subscriptions.manage": ["admin"],
+  // spec 025 §5.2: the log and its two actions are admin and ops; the quiet hours are admin only.
+  "alerts.view": ["admin", "ops"],
+  "alerts.act": ["admin", "ops"],
+  "alerts.settings": ["admin"],
   // spec 046 §5.2 "Permissions": admin, content and ops read the feeds; finance does not.
   "feeds.view": ["admin", "ops", "content"],
 });

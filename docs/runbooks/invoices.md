@@ -39,6 +39,8 @@ Every SQL block below runs in the Neon SQL editor of the **production** branch, 
 in the Neon editor, replace it with the id in quotes. No query here prints a buyer's name, email or
 address; the log lines and alerts carry ids only.
 
+<a id="invoice-refused"></a>
+
 ## A refusal (`invoice.refused {code}`)
 
 The issue consumed no number (refusals raise before the series row is touched).
@@ -53,6 +55,9 @@ The issue consumed no number (refusals raise before the series row is touched).
 | `INVOICE_NOT_CAPTURED` | No `payment.captured_at` after 8 attempts | Check the payment in Stripe and spec 013's webhook inbox (`docs/runbooks/payment-webhook-down.md`) |
 | `INVOICE_CREDIT_NO_INVOICE` | A refund settled on an order that has no invoice | See "A refund that arrived before its invoice" |
 | `INVOICE_CREDIT_SPLIT_OPEN` | A partial refund of an order whose remainder spans two VAT rates | Waits on the accountant (TASK-341 escalation). Ask how to divide it; do not issue by hand |
+
+<a id="invoice-render-overdue"></a>
+<a id="invoice-render-dead"></a>
 
 ## A stuck render (`invoice.render_overdue`, `invoice.render_dead`)
 
@@ -151,6 +156,8 @@ whatever day it runs.
 document. Issue the invoice first (the backfill above), then set the refund's `invoices`
 delivery (`order.refunded_partial` or `order.refunded_full`) back to `pending`: the credit note
 references the invoice and nets it per rate.
+
+<a id="invoice-nbp-failed"></a>
 
 ## The PLN line (`invoice.nbp_failed`)
 

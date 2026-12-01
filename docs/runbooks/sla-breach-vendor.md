@@ -7,6 +7,10 @@
 | Owner | founder (on-call) |
 | Last tested | — (fill at Phase 1 gate) |
 
+
+A paid order that no florist has accepted yet raises `order.not_accepted`: follow
+[order-not-accepted](order-not-accepted.md). The alert index is [alerts](alerts.md).
+
 ## Symptoms
 One order stuck at a partner.
 

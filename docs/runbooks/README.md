@@ -10,8 +10,20 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [vercel-setup](vercel-setup.md) | Linking the Vercel project, region `fra1`, Deployment Protection, env vars |
 | [railway-cloudflare-setup](railway-cloudflare-setup.md) | Standing the Railway `web` service up on `staging`: config-as-code, the 24 pasted variables, the `STAGING_BASIC_AUTH` wall, the health checks, `pnpm railway:check`, and what is still to verify against the live URL (ADR-0018) |
 | [branch-protection](branch-protection.md) | Required checks, merge method and review policy on `main`, and the verifier |
-| [payment-webhook-down](payment-webhook-down.md) | Stripe/Mollie webhooks failing or delayed |
-| [alerts](alerts.md) | What each routing and notification alert means and what to do: `routing.no_partner`, `routing.sla_overdue`, `notifications.florist_bounce`, `webhook.dead` (Resend), the `webhook-signature:resend` rule |
+| [payment-webhook-down](payment-webhook-down.md) | Stripe, Mollie or Resend webhooks failing, dead or silent: `webhook.dead`, `webhook.error_rate`, `webhook.silent_24h` |
+| [alerts](alerts.md) | The alert index: every alert the app raises with its severity, meaning and runbook, plus the heartbeat and the Sentry rule |
+| [alerts-setup](alerts-setup.md) | Founder alert setup (Pushover, aliases, healthchecks.io, Sentry rule, Railway variables), the test alert and the go-live gate, a failed alert channel |
+| [contacts](contacts.md) | Vendor support routes as public URLs; florist contacts live in admin |
+| [site-down](site-down.md) | The site or a key page failing, a Sentry spike, slow search |
+| [payments](payments.md) | Payment alerts: outbox step dead, amount mismatch, refund failed, disputes, unexpected payment states |
+| [order-not-accepted](order-not-accepted.md) | A paid order with no florist yes |
+| [routing-exhausted](routing-exhausted.md) | No florist left for an order, or a paid order never routed |
+| [delivery-at-risk](delivery-at-risk.md) | Delivery day: not out by the afternoon, not delivered by evening, no photo |
+| [jobs-stuck](jobs-stuck.md) | Background jobs stuck or failing, an offer past its answer-by time, the heartbeat lost, the close backlog |
+| [database-limits](database-limits.md) | Neon usage high, backup not verified, a Neon outage |
+| [fx-stale](fx-stale.md) | Exchange rates aging or stale |
+| [email-deliverability](email-deliverability.md) | Bounces, spam complaints, a florist unreachable by email, the sign-in email cap |
+| [payouts](payouts.md) | A delivered order with no florist payout line |
 | [discount-codes](discount-codes.md) | Creating a code, the below-cost and reduction-claim warnings, announcing it, disabling it, reading its cost, what the lawyer and the accountant confirm |
 | [finance](finance.md) | Reading the finance overview and a florist's Money tab, what each reason means, backfilling fees, confirming a tax question with its evidence file, what the CSV is and is not, and the florist Relationship record |
 | [invoices](invoices.md) | An invoice refused, a stuck render, a hash mismatch, re-issuing, the year's series, the backfill |
