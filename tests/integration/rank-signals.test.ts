@@ -137,10 +137,9 @@ describe.skipIf(server.url === undefined)(
     }
 
     async function stored(): Promise<{ id: string; band: number; at: string }[]> {
-      const rows = await scratch.sql<{ id: string; band: number; at: Date }[]>`
-        SELECT r.product_id AS id, r.margin_band AS band, r.computed_at AS at
-          FROM product_rank_signal r ORDER BY r.product_id`;
-      return rows.map((row) => ({ id: row.id, band: row.band, at: row.at.toISOString() }));
+      return scratch.sql<{ id: string; band: number; at: string }[]>`
+        SELECT r.product_id AS id, r.margin_band AS band, r.computed_at::text AS at
+          FROM product_rank_signal r ORDER BY r.product_id`.then((rows) => [...rows]);
     }
 
     beforeAll(async () => {
@@ -153,6 +152,7 @@ describe.skipIf(server.url === undefined)(
           INSERT INTO city (country_id) VALUES (${plId}) RETURNING id`;
         partnerA = await make.partner(tx, plId, "active");
         const b = await make.partner(tx, plId, "active");
+        await tx`UPDATE fulfillment_partner SET payout_currency_code = 'EUR' WHERE id = ${b}`;
         const c = await make.partner(tx, plId, "demo");
         const d = await make.partner(tx, plId, "paused");
         for (const partnerId of [partnerA, b, c, d]) {
