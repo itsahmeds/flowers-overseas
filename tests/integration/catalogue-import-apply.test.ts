@@ -10,9 +10,13 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import sharp from "sharp";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { InMemoryStorage } from "../../src/lib/storage.ts";
 
 import {
+  addImportPhoto,
   applyImport,
   createImportPreview,
   importReport,
@@ -93,9 +97,10 @@ describe.skipIf(server.url === undefined)(
 
     async function preview(
       lines: readonly string[],
+      header = HEADER,
     ): Promise<{ id: string; hash: string; errors: number }> {
       const parsed = parseImportFile(
-        new TextEncoder().encode(`${[HEADER, ...lines].join("\n")}\n`),
+        new TextEncoder().encode(`${[header, ...lines].join("\n")}\n`),
         "csv",
       );
       if (!parsed.ok) throw new Error(parsed.refusal.code);
@@ -132,6 +137,8 @@ describe.skipIf(server.url === undefined)(
           { code: string }[]
         >`SELECT code FROM fulfillment_partner WHERE id = ${floristId}`;
         floristCode = florist?.code ?? "";
+        await tx`UPDATE fulfillment_partner SET terms_version = '2026-10', terms_signed_at = '2026-10-20'
+                  WHERE id = ${floristId}`;
         const [made] = await tx<{ id: string }[]>`
           INSERT INTO product (sku, product_type, primary_flower, colour_primary, style,
                                price_tier, substitution_class, freshness_days, source)
@@ -433,6 +440,122 @@ describe.skipIf(server.url === undefined)(
       expect(result.ok).toBe(true);
       expect(await checksums()).toEqual(before);
       expect(invalidated).toEqual([]);
+    });
+
+    it("T-50: the photo step matches files by name, stores the florist's pending photos, fetches nothing", async () => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      const header = `${HEADER},primary_photo,primary_alt_en`;
+      const photoRow = (sku: string, name: string, photo: string, alt = "") =>
+        `${createRow(sku, name)},${photo},${alt}`;
+      const { id, hash } = await preview(
+        [
+          photoRow(
+            "FO-BQ-860",
+            "Rose Hour",
+            "Róża.jpg",
+            "Red roses in a round bouquet",
+          ),
+          photoRow("FO-BQ-861", "Tulip Hour", "shared.jpg"),
+          photoRow("FO-BQ-862", "Lily Hour", "shared.jpg"),
+        ],
+        header,
+      );
+      const storage = new InMemoryStorage();
+      const puts: string[] = [];
+      const recording = Object.assign(
+        Object.create(storage) as InMemoryStorage,
+        {
+          put: (input: Parameters<InMemoryStorage["put"]>[0]) => {
+            puts.push(input.objectKey);
+            return storage.put(input);
+          },
+        },
+      );
+      const media = {
+        store: () => Promise.resolve({ storage: recording, bucket: "fo-test" }),
+        enqueueDerive: () => Promise.resolve(),
+        invalidate: () => Promise.resolve(),
+      };
+      const photo = (name: string, bytes: Uint8Array) =>
+        addImportPhoto(user, id, name, bytes, { ...deps(), media });
+      const jpeg = new Uint8Array(
+        await sharp({
+          create: {
+            width: 1200,
+            height: 800,
+            channels: 3,
+            background: { r: 200, g: 20, b: 60 },
+          },
+        })
+          .jpeg()
+          .toBuffer(),
+      );
+      // Before Apply the step is closed.
+      expect(await photo("Róża.jpg", jpeg)).toEqual({
+        ok: false,
+        reason: "closed",
+      });
+      expect(
+        (await applyImport(user, { importId: id, planHash: hash }, deps())).ok,
+      ).toBe(true);
+      // Another case and the decomposed form of the same name still match.
+      const matched = await photo("RO\u0301Z\u0307A.JPG", jpeg);
+      if (!matched.ok) throw new Error(matched.reason);
+      expect(matched).toMatchObject({
+        ok: true,
+        sku: "FO-BQ-860",
+        alts: ["en"],
+      });
+      const [asset] = await scratch.sql<
+        {
+          source: string;
+          licence: string;
+          state: string;
+          primary: boolean;
+          alt: string;
+          florist: string;
+        }[]
+      >`
+        SELECT a.source, a.licence, a.review_state AS state, pm.is_primary AS primary, t.alt,
+               fp.code AS florist
+          FROM media_asset a
+          JOIN product_media pm ON pm.media_asset_id = a.id
+          JOIN product_media_alt t ON t.product_media_id = pm.id
+          JOIN fulfillment_partner fp ON fp.id = a.supplier_partner_id
+         WHERE a.id = ${matched.assetId}`;
+      expect(asset).toEqual({
+        source: "partner",
+        licence: "2026-10",
+        state: "pending",
+        primary: false,
+        alt: "Red roses in a round bouquet",
+        florist: floristCode,
+      });
+      expect(await photo("IMG_2041.jpg", jpeg)).toEqual({
+        ok: false,
+        reason: "unmatched",
+      });
+      expect(await photo("SHARED.jpg", jpeg)).toEqual({
+        ok: false,
+        reason: "ambiguous",
+        skus: ["FO-BQ-861", "FO-BQ-862"],
+      });
+      const svg = new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg"/>',
+      );
+      expect(await photo("Róża.jpg", svg)).toEqual({
+        ok: false,
+        reason: "type",
+      });
+      expect(puts).toHaveLength(1);
+      // After the purge the step is closed.
+      await scratch.sql`UPDATE catalogue_import SET payload = NULL WHERE id = ${id}`;
+      expect(await photo("Róża.jpg", jpeg)).toEqual({
+        ok: false,
+        reason: "closed",
+      });
+      expect(fetchSpy).not.toHaveBeenCalled();
+      fetchSpy.mockRestore();
     });
   },
 );
