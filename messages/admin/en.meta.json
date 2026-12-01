@@ -13446,5 +13446,97 @@
   "admin.flags.description.auth.provider.apple": {
     "source": "human",
     "sourceHash": "4e83da44ef45e859133b17447ed584fee106828e99eeea5fd7a7eb16c8db0ca5"
+  },
+  "emails.ops.capacity.country": {
+    "source": "human",
+    "sourceHash": "701d021d08c54579f23343581e45b65ffb1150b2c99f94352fdac4b7036dbbd5"
+  },
+  "emails.ops.capacity.date": {
+    "source": "human",
+    "sourceHash": "fea75f4d1cbafaedad93df25360ca9feb40e42df79e793bffc15b0013f1ac7fb"
+  },
+  "emails.ops.capacity.held": {
+    "source": "human",
+    "sourceHash": "0af596c904c377d0885a02116948325ae7b540fdc597ca0fbf0b920d9b3c2734"
+  },
+  "emails.ops.capacity.effective": {
+    "source": "human",
+    "sourceHash": "ae65d096550ff4eb2a643d022dad2f3f511876d7720f2cbe7a9f5a71c3e91f77"
+  },
+  "emails.ops.capacity.open": {
+    "source": "human",
+    "sourceHash": "62c46d7fa589ee7e4a6decb4a0f532c6cb6da0abb06aaac6decdcee557984aa4"
+  },
+  "emails.ops.capacity.threshold.subject": {
+    "source": "human",
+    "sourceHash": "e2366112d881decf7b472635248a62205e394071bb377bdc264f4b9e04efa627"
+  },
+  "emails.ops.capacity.threshold.preheader": {
+    "source": "human",
+    "sourceHash": "1599148a9728fc9928b73aae4f15cbe6afc76c12f410a64b9b2aae23fb5ee63b"
+  },
+  "emails.ops.capacity.threshold.heading": {
+    "source": "human",
+    "sourceHash": "1b5c6d44b7f6f269d9ffdbb7ef0185eadce360c0f09a814f150cf1fe95490695"
+  },
+  "emails.ops.capacity.threshold.leadFilling": {
+    "source": "human",
+    "sourceHash": "a85134a8b9c5dd1f6306d53481c2a71309c1f3adb02f9bc7eecc17474cb65516"
+  },
+  "emails.ops.capacity.threshold.leadFull": {
+    "source": "human",
+    "sourceHash": "0eb382c6e45ec8ee6feba5c81c070a0ae5c7deb22b2f1af5e80546fccccce056"
+  },
+  "emails.ops.capacity.readiness.subject": {
+    "source": "human",
+    "sourceHash": "b0bec54ea0b996587f5f9159e0122fa7ca7631df4dec99af03d68ca7d1a30aa7"
+  },
+  "emails.ops.capacity.readiness.preheader": {
+    "source": "human",
+    "sourceHash": "81cc12062557b315abb812906bfd666743fcfd136c1c468ac98a0ec44dfa5b72"
+  },
+  "emails.ops.capacity.readiness.heading": {
+    "source": "human",
+    "sourceHash": "e8f12322abcce269ae968e10132aea321be75576c6ae99014caf359ebbb3302e"
+  },
+  "emails.ops.capacity.readiness.leadReady": {
+    "source": "human",
+    "sourceHash": "15f42ef0d06cfff6962c8c31ad2e200befd63cf3235ca106de9a9239918e56ca"
+  },
+  "emails.ops.capacity.readiness.leadAct": {
+    "source": "human",
+    "sourceHash": "2bd38556c18d63811cff49d52821eb3621b9ddb72bf354930f29947dfa96921b"
+  },
+  "emails.ops.capacity.readiness.flagNoCapacity": {
+    "source": "human",
+    "sourceHash": "d3fede8c3e7ab30d78d320b5485b158891555293d632323e5b57fb1130aab2b2"
+  },
+  "emails.ops.capacity.readiness.flagNoOverride": {
+    "source": "human",
+    "sourceHash": "f9243bdc0016ced79a6873ff2bbd523f2c63231bc6bd1a5b2eb03a621f914744"
+  },
+  "emails.ops.capacity.readiness.cap": {
+    "source": "human",
+    "sourceHash": "9a08c0a83d1232e9ebdfaee68daba5210ecbd39fed3f06ebd3e990a9d7840dda"
+  },
+  "emails.ops.capacity.readiness.noCap": {
+    "source": "human",
+    "sourceHash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "emails.ops.capacity.readiness.florists": {
+    "source": "human",
+    "sourceHash": "36191ae287a09a15058574e81d6342c84317d4226df019720e39409e10b69066"
+  },
+  "emails.ops.capacity.readiness.noFlorists": {
+    "source": "human",
+    "sourceHash": "1f742c2b277ee42ebd8af5fd7710663ba8dce83f9f5b6901f7626c813f1e9300"
+  },
+  "emails.ops.capacity.readiness.floristSet": {
+    "source": "human",
+    "sourceHash": "5f386d1dd6df65bcf4f2fb060a3322c6be122151fbd01c32da95da53ad1969fe"
+  },
+  "emails.ops.capacity.readiness.floristDefault": {
+    "source": "human",
+    "sourceHash": "38225d5cd780df4d62a567b8f9fc8b6d4ee79a0f6ff233dca811448e7ea98dee"
   }
 }

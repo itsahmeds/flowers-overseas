@@ -739,7 +739,13 @@ export async function sendJobNotifications(
  */
 export const OpsJobNotificationInputSchema = z
   .object({
-    job: z.enum(["payouts.close", "partners.contract_reminders"]),
+    job: z.enum([
+      "payouts.close",
+      "partners.contract_reminders",
+      // Spec 024 §5.2 (TASK-499): A2 and A3, about a destination date.
+      "capacity.watch",
+      "peak.readiness",
+    ]),
     jobId: z.string().min(1).max(128),
     /**
      * The one ops template to send when the job has several (spec 030b's `partners.contract_reminders`

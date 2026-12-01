@@ -91,6 +91,7 @@ task actually touches.
 | `payment-methods.ts` | Payment-method registry (spec 004 §2… | 004 |
 | `payments.ts` | Payment lifecycle timings: the unpaid-purchase… | 013 |
 | `payouts.ts` | Florist payout settings: prepaid default, alert… | 030 |
+| `peak-capacity.ts` | Peak capacity jobs' numbers: alert thresholds,… | 024 |
 | `plans.ts` | Monthly flowers: plan lengths, per-length… | 049 |
 | `referrals.ts` | The referral programme's fixed numbers (spec… | 050 |
 | `review-rating.ts` | The one rounding of a review average, shared by… | 022 |
@@ -565,8 +566,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 609 |
-| `tests/integration/` | 153 |
+| `tests/unit/` | 611 |
+| `tests/integration/` | 154 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |

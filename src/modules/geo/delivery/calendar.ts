@@ -285,8 +285,11 @@ export function orderByHasPassed(
 /** The DST shifts a zone may make, longest first: one hour, and Lord Howe's half hour. */
 const DST_SHIFTS_MS = [3_600_000, 1_800_000] as const;
 
-/** The epoch milliseconds of the first instant the wall clock reads `minute` on `date`. */
-function firstOccurrence(
+/**
+ * The epoch milliseconds of the first instant the wall clock reads `minute` on `date`: when a
+ * cutoff or an order-by closes (spec 024 §5.2 `delivery.cutoff_purge` purges at it too).
+ */
+export function firstOccurrence(
   date: IsoDate,
   minute: number,
   timeZone: string,

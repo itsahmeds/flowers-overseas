@@ -55,6 +55,9 @@ const LIVE_ONLY_OPS = new Set([
   // spec 030b C1 and C2 (TASK-442): the contract review emails.
   "contract-review-due",
   "contract-review-passed",
+  // spec 024 A2 and A3 (TASK-499): a live destination's capacity alert and peak digest.
+  "capacity-threshold",
+  "peak-readiness",
 ]);
 
 /** The §5.2 table for a `live` order, by hand: template keys, sorted. */

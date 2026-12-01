@@ -361,6 +361,24 @@ export const MerchantFeedVerifyPayload = z
   .strict();
 
 /**
+ * Spec 024 §5.2 "Jobs" (TASK-499). `capacity.watch {}` (every minute) and `peak.readiness {}`
+ * (once per UTC day from 07:00) take nothing; the minute tick enqueues them under a `singletonKey`.
+ * `delivery.cutoff_purge` is `{}` to plan the next 48 hours (every 15 minutes), or one planned
+ * purge, `{ countryIso, at }`, started at `at` and keyed `{iso2}:{at}` on its `short` queue, so
+ * a re-plan adds no second job for the same instant.
+ */
+export const CapacityJobPayload = z.object({}).strict();
+export const DeliveryCutoffPurgePayload = z.union([
+  z.object({}).strict(),
+  z
+    .object({
+      countryIso: z.string().regex(/^[A-Z]{2}$/u),
+      at: z.iso.datetime({ offset: true }),
+    })
+    .strict(),
+]);
+
+/**
  * `cache.invalidate` (spec 012b §2.3 F1, AC-38; TASK-295): `invalidate()` with these tags, run by
  * the tick, inside a request, where Next's `revalidatePath` works. A deployment's boot hands its
  * `dataAsOf` here, because `instrumentation.ts` runs outside any request and cannot reach the
@@ -529,6 +547,13 @@ export const REGISTERED_JOBS = {
   },
   "subscription.notify": { version: 1, payload: SubscriptionJobPayload },
   "merchant.feed.verify": { version: 1, payload: MerchantFeedVerifyPayload },
+  "capacity.watch": { version: 1, payload: CapacityJobPayload },
+  "peak.readiness": { version: 1, payload: CapacityJobPayload },
+  "delivery.cutoff_purge": {
+    version: 1,
+    payload: DeliveryCutoffPurgePayload,
+    policy: "short",
+  },
 } as const satisfies Record<string, RegisteredJob>;
 
 /** The declared-only names (spec 002 §5.2 "Declared only"; `plan/01` §8). */

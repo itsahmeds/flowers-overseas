@@ -95,6 +95,16 @@ export {
   renderPrepaidPayoutReady,
   renderWhatsappCopy,
 } from "./ops";
+// Spec 024 §5.2 (TASK-499): A2 and A3, the founder's capacity emails.
+export {
+  type CapacityCopy,
+  type CapacityThresholdFacts,
+  CapacityThresholdFactsSchema,
+  parseCapacityJobId,
+  registerCapacityEmailTemplates,
+  renderCapacityThreshold,
+  renderPeakReadiness,
+} from "./capacity";
 // Spec 018 §5.2 (TASK-339): T16, the tracking lookup's answer.
 export {
   type RenderedTrackingLinkEmail,

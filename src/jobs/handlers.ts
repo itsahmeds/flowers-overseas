@@ -37,6 +37,7 @@ import { adminT } from "../modules/admin/messages";
 import { orderDetailHref } from "../modules/admin/orders";
 import { registerAnalyticsOutbox } from "../modules/analytics";
 import { alertDetailHref, alertsListHref } from "../modules/admin/alerts";
+import { countryAdminHref } from "../modules/admin/country-links";
 import { partnerContractsHref } from "../modules/admin/partners";
 import { payoutDetailHref, payoutsListHref } from "../modules/admin/payouts";
 import {
@@ -48,6 +49,7 @@ import {
 // The email templates are not in the notifications barrel: no page may reach their copy.
 import {
   registerBuyerEmailTemplates,
+  registerCapacityEmailTemplates,
   registerFloristEmailTemplates,
   registerOpsEmailTemplates,
   payoutStatementPdf,
@@ -145,6 +147,11 @@ import {
   expireUnpaidPlans,
   materialiseDue,
 } from "../modules/subscriptions";
+import {
+  runCapacityWatchJob,
+  runCutoffPurgeJob,
+  runPeakReadinessJob,
+} from "./capacity";
 import { runRetentionSweep } from "./retention";
 import type { JobHandlers } from "./runtime";
 
@@ -373,7 +380,7 @@ async function runRatingRefreshJob(
 registerFloristEmailTemplates();
 // Spec 030a §5.2 (TASK-365): the florist's payout statement, its PDF attached.
 registerPayoutStatementTemplate();
-registerOpsEmailTemplates({
+const opsCopy = {
   t: adminT as unknown as (
     key: string,
     values?: Readonly<Record<string, string>>,
@@ -385,7 +392,10 @@ registerOpsEmailTemplates({
   payoutsHref: payoutsListHref,
   // Spec 030b §14.4: C1 and C2's link to the florist's Contracts tab (TASK-442).
   contractsHref: partnerContractsHref,
-});
+};
+registerOpsEmailTemplates(opsCopy);
+// Spec 024 §5.2 (TASK-499): A2 and A3, linking to the country's admin page.
+registerCapacityEmailTemplates({ ...opsCopy, countryHref: countryAdminHref });
 
 // Spec 016 §5.2 (TASK-333): the buyer emails B1 to B6 and B8. The refunds come through spec 013's
 // `succeededRefunds`, and B4's photo is read from the private bucket through a short signed URL and
@@ -786,6 +796,32 @@ export const JOB_HANDLERS: JobHandlers = {
   },
   // Spec 012b §2.3 F1 (TASK-295): a command's tags, or a deployment's `dataAsOf` read and its
   // rows' tags purged once, inside the tick.
+  // Spec 024 §5.2 (TASK-499): idempotent per destination date. The watch records each state and
+  // threshold under a per-destination lock, and A2 and A3 are keyed in `notification_delivery`.
+  "capacity.watch": async () => {
+    await runCapacityWatchJob();
+  },
+  "peak.readiness": async () => {
+    await runPeakReadinessJob();
+  },
+  "delivery.cutoff_purge": async (payload) => {
+    await runCutoffPurgeJob(payload, async (purge) => {
+      const { enqueue, ensureQueue, withBoss } = await import("./runtime");
+      await withBoss(async (boss) => {
+        await ensureQueue(boss, "delivery.cutoff_purge");
+        await enqueue(
+          boss,
+          "delivery.cutoff_purge",
+          { countryIso: purge.countryIso, at: purge.at.toISOString() },
+          {
+            requestId: "system:delivery.cutoff_purge",
+            singletonKey: `${purge.countryIso}:${purge.at.toISOString()}`,
+            startAfter: purge.at,
+          },
+        );
+      });
+    });
+  },
   "cache.invalidate": async (payload) => {
     if ("tags" in payload) {
       await invalidate(payload.tags);

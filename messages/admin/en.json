@@ -4541,6 +4541,35 @@
             "dpa_addendum": "The addendum is still the current one on file. Upload the renewed version, or edit its review date if the addendum runs on."
           }
         }
+      },
+      "capacity": {
+        "country": "Country",
+        "date": "Delivery date",
+        "held": "Orders taking a slot",
+        "effective": "Capacity",
+        "open": "Open the country in admin",
+        "threshold": {
+          "subject": "{country} · {date}: {percent} % of capacity booked",
+          "preheader": "{held} of {effective} orders taken for {date}.",
+          "heading": "{country} on {date} is {percent} % booked",
+          "leadFilling": "Orders for this date have reached 80 % of what the florists can make. Raise a florist's capacity or set an order cap before the date fills.",
+          "leadFull": "This date is full: buyers now see it as fully booked. Raise a florist's capacity if one can make more."
+        },
+        "readiness": {
+          "subject": "Peak readiness: {country} · {date}, {days} days to go",
+          "preheader": "{count} florists, capacity {effective}, {held} orders so far.",
+          "heading": "{country} on {date}: {days} days to go",
+          "leadReady": "Each florist below has a capacity for the date. Check the numbers against what you expect to sell.",
+          "leadAct": "This date needs a look before it sells: see the notes below.",
+          "flagNoCapacity": "No florist can take an order for this date: its capacity is 0.",
+          "flagNoOverride": "No florist has set its own capacity for this date yet.",
+          "cap": "Order cap",
+          "noCap": "None",
+          "florists": "Florists",
+          "noFlorists": "No active florist covers this country.",
+          "floristSet": "{capacity} orders, set for this date",
+          "floristDefault": "{capacity} orders, from the daily default"
+        }
       }
     }
   }

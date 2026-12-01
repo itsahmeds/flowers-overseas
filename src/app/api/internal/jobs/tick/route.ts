@@ -23,6 +23,10 @@ import {
   FEED_VERIFY_HOUR,
   FEED_VERIFY_TIME_ZONE,
 } from "@/config/merchant-feed";
+import {
+  CUTOFF_PURGE_PLAN_EVERY_MINUTES,
+  PEAK_READINESS_HOUR_UTC,
+} from "@/config/peak-capacity";
 import { RATING_REFRESH_HOUR_UTC } from "@/config/reviews";
 import { JOB_HANDLERS } from "@/jobs/handlers";
 import { tickResponse } from "@/jobs/internal";
@@ -52,16 +56,16 @@ function creditExpiryStartAfter(now: Date): Date {
   );
 }
 
+/** `hour`:00 UTC of `now`'s UTC day: the day's job waits for it when enqueued earlier. */
+function utcHourToday(now: Date, hour: number): Date {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour),
+  );
+}
+
 /** 07:00 UTC of `now`'s UTC day: the day's job waits for it when enqueued earlier. */
 function remindersDailyStartAfter(now: Date): Date {
-  return new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate(),
-      REMINDERS_HOUR_UTC,
-    ),
-  );
+  return utcHourToday(now, REMINDERS_HOUR_UTC);
 }
 
 export function POST(request: Request): Promise<Response> {
@@ -194,6 +198,37 @@ export function POST(request: Request): Promise<Response> {
             name,
             {},
             { requestId: "system:jobs.tick", singletonKey: name },
+          );
+        }
+        // Spec 024 §5.2 (TASK-499): the capacity watch, once a minute, one at a time.
+        await enqueue(
+          boss,
+          "capacity.watch",
+          {},
+          { requestId: "system:jobs.tick", singletonKey: "capacity.watch" },
+        );
+        // Spec 024 §5.2 (TASK-499): the peak readiness digests, once per UTC day from 07:00.
+        await enqueue(
+          boss,
+          "peak.readiness",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "peak.readiness",
+            singletonSeconds: DAILY_SECONDS,
+            startAfter: utcHourToday(new Date(), PEAK_READINESS_HOUR_UTC),
+          },
+        );
+        // Spec 024 §5.2 (TASK-499): plan the next 48 hours' cutoff purges, every 15 minutes.
+        if (
+          new Date().getUTCMinutes() % CUTOFF_PURGE_PLAN_EVERY_MINUTES ===
+          0
+        ) {
+          await enqueue(
+            boss,
+            "delivery.cutoff_purge",
+            {},
+            { requestId: "system:jobs.tick", singletonKey: "plan" },
           );
         }
         // Spec 034 §5.2 (TASK-450): the basket reminder scan, every 10 minutes.

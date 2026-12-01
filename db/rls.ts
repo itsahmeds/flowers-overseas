@@ -417,6 +417,9 @@ export const SYSTEM_ONLY_TABLES = [
   // spec 034 §5.1 C (migration `0040_basket_reminder`, TASK-449): an address that stopped basket
   // emails, as its keyed hash. Read and written only by the reminder's system transactions.
   "email_suppression",
+  // spec 024 §5.2 (migration `0061_capacity_watch`, TASK-499): the capacity watch's record per
+  // destination date (states and alerted thresholds), read and written only by the watch.
+  "capacity_watch",
 ] as const;
 
 /**

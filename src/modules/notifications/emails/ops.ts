@@ -105,7 +105,7 @@ const VARIABLE_SLOT = "\u0000variable\u0000";
 const REFERENCE_SLOT = "\u0000reference\u0000";
 
 /** The founder frame: "Internal", and the one "Sent to OPS_ALERT_EMAIL" line. */
-function opsFrame(copy: OpsCopy): EmailFrame {
+export function opsFrame(copy: OpsCopy): EmailFrame {
   const [before = "", after = ""] = copy
     .t("emails.ops.layout.sentTo", { variable: VARIABLE_SLOT })
     .split(VARIABLE_SLOT);
@@ -117,7 +117,7 @@ function opsFrame(copy: OpsCopy): EmailFrame {
   };
 }
 
-function opsFooterText(copy: OpsCopy): string {
+export function opsFooterText(copy: OpsCopy): string {
   return `--\n${copy.t("emails.ops.layout.sentTo", { variable: ALERT_VARIABLE })}`;
 }
 
