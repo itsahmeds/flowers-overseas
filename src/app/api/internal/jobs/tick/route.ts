@@ -138,6 +138,16 @@ export function POST(request: Request): Promise<Response> {
             singletonKey: "routing.sla_watch",
           },
         );
+        // Spec 049 §2 (TASK-483): the plan emails S1 and S2 after their events, once a minute.
+        await enqueue(
+          boss,
+          "subscription.notify",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "subscription.notify",
+          },
+        );
         // Spec 018 §11 (TASK-342): the unrendered-invoice sweep, once a minute.
         await enqueue(
           boss,

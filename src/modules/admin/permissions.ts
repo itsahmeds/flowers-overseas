@@ -76,6 +76,8 @@ export const adminPermissions = [
   // spec 050 §5.2 "Permissions" (TASK-484): the referrals page, and its settings and actions.
   "referrals.view",
   "referrals.manage",
+  // spec 049 §2 "Admin" (TASK-483): monthly-flowers plans, their dates and cancellations.
+  "subscriptions.manage",
 ] as const;
 export type AdminPermission = (typeof adminPermissions)[number];
 
@@ -147,6 +149,8 @@ export const ADMIN_PERMISSIONS: Readonly<
   // spec 050 §5.2 "Permissions" (TASK-484, AC-3): admin only.
   "referrals.view": ["admin"],
   "referrals.manage": ["admin"],
+  // spec 049 AC-24: "requires an admin session"; cancelling refunds money, so admin only.
+  "subscriptions.manage": ["admin"],
 });
 
 /** Whether any of `roles` holds `permission`. An unknown permission is refused. */

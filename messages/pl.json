@@ -1214,7 +1214,25 @@
         "heading": "Twój link do comiesięcznych kwiatów",
         "subject": "Twój link do comiesięcznych kwiatów {reference}"
       },
-      "seePlan": "Zobacz subskrypcję"
+      "seePlan": "Zobacz subskrypcję",
+      "confirmed": {
+        "subject": "Twoje comiesięczne kwiaty są potwierdzone ({reference})",
+        "hero": "Dziękujemy, {firstName}.",
+        "lede": "Comiesięczne kwiaty dotrą do miejscowości {city} od {date}.",
+        "datesHeading": "{n, plural, one {Twój # termin dostawy} few {Twoje # terminy dostaw} many {Twoje # terminów dostaw} other {Twoje # terminu dostaw}}",
+        "delivery": "Dostawa {k}",
+        "paid": "Zapłacono {amount}",
+        "paidNote": "{n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} po {perDelivery}, z VAT i dostawą. Płatność jednorazowa. Bez automatycznego odnowienia.",
+        "termsHeading": "Warunki comiesięcznych kwiatów",
+        "termsAttached": "W załączniku nasz regulamin."
+      },
+      "moved": {
+        "subject": "Nowy termin Twoich comiesięcznych kwiatów ({reference})",
+        "heading": "Nowy termin dostawy",
+        "body": "Dostawa w miesiącu {month} dotrze teraz {date}, w najbliższy dzień dostaw.",
+        "bodyAgreed": "Dostawa w miesiącu {month} dotrze teraz {date}, zgodnie z ustaleniami.",
+        "holiday": "Planowany dzień to święto państwowe w kraju: {country}."
+      }
     }
   },
   "errors": {

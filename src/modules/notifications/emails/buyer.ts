@@ -310,7 +310,7 @@ const CLOSE = "";
  * A translated sentence whose `nodes` values are markup (a `<bdi>` name, a number), escaped
  * everywhere else. The translator places each value; the marks show where.
  */
-function sentence(
+export function sentence(
   t: EmailTranslator,
   key: string,
   values: Readonly<Record<string, string | number>>,

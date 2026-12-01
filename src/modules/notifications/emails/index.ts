@@ -103,10 +103,14 @@ export {
 } from "./tracking-link";
 export {
   type PlanCancelledEmailInput,
+  type PlanConfirmedEmailInput,
   type PlanLinkEmailInput,
+  type PlanMovedEmailInput,
   type RenderedPlanEmail,
   renderPlanCancelledEmail,
+  renderPlanConfirmedEmail,
   renderPlanLinkEmail,
+  renderPlanMovedEmail,
 } from "./plan";
 // Spec 030a §5.2 (TASK-365): the florist's payout statement, email and PDF.
 export {

@@ -1,7 +1,7 @@
 /**
  * Spec 049's monthly-flowers core on a disposable PG16 and the in-memory `FakePaymentProvider`
  * (AC-9, AC-11 to AC-14, AC-16 to AC-19, AC-26, AC-27; T-09, T-11 to T-14, T-16 to T-19, T-26,
- * T-27; TASK-481).
+ * T-27; TASK-481), and the plan admin and S1, S2 (AC-23, AC-24; T-23, T-24; TASK-483).
  *
  * Every plan is placed through `subscriptionService.create`, paid through spec 013's real pay
  * path (`startPayment` with a subscription subject, then a signed webhook through the inbox or
@@ -54,10 +54,25 @@ import {
   type CancelReview,
 } from "@/modules/subscriptions";
 import { runRetentionSweep } from "../../src/jobs/retention.ts";
+import { sendDuePlanEmails } from "../../src/lib/plan-emails.ts";
+import { logAdminRead } from "../../src/modules/admin/audit.ts";
+import type {
+  MailMessage,
+  Mailer,
+} from "../../src/modules/notifications/mailer.ts";
+import {
+  adminCancelDelivery,
+  adminCancelPlan,
+  adminMoveDelivery,
+  adminSubscriptionDetail,
+  listSubscriptionsForAdmin,
+  type AdminPlanTransaction,
+} from "../../src/modules/subscriptions/index.ts";
 
 import { walkOrderTo } from "../fixtures/order-state.ts";
 import { base, country, customer, recipient } from "./support/rows.ts";
 import {
+  asApp,
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
@@ -1377,6 +1392,442 @@ describe.skipIf(server.url === undefined)(
                  WHERE table_name = 'order' AND column_name = 'funding') AS funding`;
       expect(Number(found?.plans)).toBeGreaterThan(0);
       expect(found?.funding).toBe("funding");
+    });
+
+    // -----------------------------------------------------------------------------------------
+    // AC-24: the plan admin (TASK-483)
+    // -----------------------------------------------------------------------------------------
+
+    const ADMIN_ID = randomUUID();
+    const ADMIN = { userId: ADMIN_ID, requestId: "it-plan-admin" };
+
+    /** `withAdminContext` on the scratch server: audit action, admin role, RLS on. */
+    const adminTransaction: AdminPlanTransaction = (actor, action, fn) =>
+      scratch.sql.begin(async (tx) => {
+        await tx`SELECT set_config('app.audit_action', ${action}, true)`;
+        await asApp(tx, { role: "admin", userId: actor.userId });
+        return fn(runnerOf(tx));
+      }) as never;
+
+    async function adminUser(): Promise<void> {
+      await scratch.sql`
+        INSERT INTO users (id, email) VALUES (${ADMIN_ID}, 'plans-admin@example.test')
+        ON CONFLICT (id) DO NOTHING`;
+    }
+
+    /** After the summer-time change: 00:30 on 31 March 2027 in Warsaw is 22:30 UTC the day before. */
+    const SUMMER_NIGHT = new Date("2027-03-30T22:30:00.000Z");
+
+    it("AC-24: the list is newest first with the plan columns and no buyer or recipient contact data; filters narrow it", async () => {
+      const older = await placePlan({ firstDate: "2027-05-10", deliveries: 3 });
+      const newer = await placePlan({ firstDate: "2027-05-11", deliveries: 6 });
+      await payPlan(newer.subscriptionId, new Date("2027-04-01T10:00:00.000Z"));
+      const page = await adminTransaction(
+        ADMIN,
+        "subscription.list",
+        (executor) => listSubscriptionsForAdmin(executor, { page: 1 }),
+      );
+      const ids = page.items.map((item) => item.id);
+      expect(ids.indexOf(newer.subscriptionId)).toBeLessThan(
+        ids.indexOf(older.subscriptionId),
+      );
+      const row = page.items.find((item) => item.id === newer.subscriptionId);
+      expect(row).toMatchObject({
+        reference: planReference(newer.subscriptionId),
+        status: "active",
+        mode: "test",
+        countryIso: "PL",
+        city: "Gdańsk",
+        sku: "PLAN-SEASONAL",
+        tierKey: TIER,
+        delivered: 0,
+        deliveries: 6,
+        nextDate: "2027-05-11",
+        totalMinor: 6 * PER_DELIVERY,
+        currency: "PLN",
+      });
+      const listed = JSON.stringify(page.items);
+      for (const personal of [
+        "Test Buyer",
+        "buyer@example.test",
+        "Test Recipient",
+        "+48500000000",
+        "Testowa 1",
+        "Thinking of you",
+      ]) {
+        expect(listed).not.toContain(personal);
+      }
+      const pending = await adminTransaction(
+        ADMIN,
+        "subscription.list",
+        (executor) =>
+          listSubscriptionsForAdmin(executor, {
+            page: 1,
+            status: "pending_payment",
+          }),
+      );
+      expect(pending.items.map((item) => item.status)).not.toContain("active");
+      expect(pending.items.map((item) => item.id)).toContain(
+        older.subscriptionId,
+      );
+      const later = await adminTransaction(
+        ADMIN,
+        "subscription.list",
+        (executor) =>
+          listSubscriptionsForAdmin(executor, {
+            page: 1,
+            nextFrom: "2027-05-11",
+          }),
+      );
+      expect(later.items.map((item) => item.id)).toContain(
+        newer.subscriptionId,
+      );
+      expect(later.items.map((item) => item.id)).not.toContain(
+        older.subscriptionId,
+      );
+    });
+
+    it("AC-24: opening the detail writes one subscription.viewed row; the detail reads the schedule, payment and events", async () => {
+      await adminUser();
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-12",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-04-01T10:00:00.000Z"));
+      const detail = await adminTransaction(
+        ADMIN,
+        "subscription.read",
+        (executor) => adminSubscriptionDetail(executor, subscriptionId),
+      );
+      expect(detail?.schedule.map((row) => row.seq)).toEqual([1, 2, 3]);
+      expect(detail?.payment?.capturedMinor).toBe(3 * PER_DELIVERY);
+      expect(detail?.events.map((event) => event.type)).toEqual([
+        "subscription.paid",
+      ]);
+      await logAdminRead(
+        ADMIN,
+        "subscription",
+        subscriptionId,
+        (context, fn) =>
+          scratch.sql.begin(async (tx) => {
+            await tx`SELECT set_config('app.audit_action', ${context.action}, true)`;
+            await asApp(tx, { role: "admin", userId: ADMIN_ID });
+            return fn(runnerOf(tx) as never);
+          }) as never,
+      );
+      const viewed = await scratch.sql<{ n: number }[]>`
+        SELECT count(*)::int AS n FROM audit_log
+        WHERE action = 'subscription.viewed' AND entity_table = 'subscription'
+          AND entity_id = ${subscriptionId}`;
+      expect(viewed).toEqual([{ n: 1 }]);
+    });
+
+    it("AC-24: a move takes only a standard date strictly between its neighbours and at least the lead from today in Warsaw, writes one audited change and one delivery.rescheduled", async () => {
+      await adminUser();
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-04-12",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-03-20T10:00:00.000Z"));
+      const [first, second] = await deliveries(subscriptionId);
+      const move = (deliveryId: string, date: string) =>
+        adminMoveDelivery(
+          ADMIN,
+          { deliveryId, date },
+          { transaction: adminTransaction, now: () => SUMMER_NIGHT },
+        );
+      // Today in Warsaw is 31 March (UTC still says 30 March): the lead ends on 7 April.
+      expect(await move(first?.id ?? "", "2027-04-06")).toMatchObject({
+        ok: false,
+        code: "within_lead",
+        bounds: { earliest: "2027-04-07", after: null },
+      });
+      expect(
+        await move(first?.id ?? "", second?.scheduled_date ?? ""),
+      ).toMatchObject({
+        ok: false,
+        code: "outside_neighbours",
+      });
+      expect(
+        await move(second?.id ?? "", first?.scheduled_date ?? ""),
+      ).toMatchObject({
+        ok: false,
+        code: "outside_neighbours",
+      });
+      expect(await move(first?.id ?? "", "2027-04-11")).toMatchObject({
+        ok: false,
+        code: "not_standard",
+      });
+      expect(await move(first?.id ?? "", "2027-04-07")).toEqual({
+        ok: true,
+        subscriptionId,
+        from: "2027-04-12",
+        to: "2027-04-07",
+      });
+      // A second click with the same date changes nothing.
+      expect(await move(first?.id ?? "", "2027-04-07")).toMatchObject({
+        ok: false,
+        code: "same_date",
+      });
+      const [moved] = await deliveries(subscriptionId);
+      expect(moved).toMatchObject({
+        scheduled_date: "2027-04-07",
+        original_date: "2027-04-12",
+        status: "scheduled",
+      });
+      const events = await scratch.sql<{ type: string; actor: string }[]>`
+        SELECT type, actor FROM subscription_event
+        WHERE subscription_id = ${subscriptionId} AND type = 'delivery.rescheduled'`;
+      expect(events).toEqual([
+        { type: "delivery.rescheduled", actor: `admin:${ADMIN_ID}` },
+      ]);
+      const audit = await scratch.sql<
+        { action: string; after: Record<string, unknown> }[]
+      >`
+        SELECT action, after FROM audit_log
+        WHERE entity_table = 'subscription_delivery' AND entity_id = ${first?.id ?? ""}`;
+      expect(audit).toEqual([
+        {
+          action: "subscription.delivery_moved",
+          after: { scheduled_date: "2027-04-07" },
+        },
+      ]);
+    });
+
+    it("AC-24: an admin cancels one delivery (the last one too) and the plan stays active; cancelling the plan twice refunds once and the second is refused", async () => {
+      await adminUser();
+      const { subscriptionId, paymentId, fake } = await (async () => {
+        const placed = await placePlan({
+          firstDate: "2027-06-14",
+          deliveries: 3,
+        });
+        return {
+          ...placed,
+          ...(await payPlan(
+            placed.subscriptionId,
+            new Date("2027-05-01T10:00:00.000Z"),
+          )),
+        };
+      })();
+      const refunds = { provider: fake, transaction, alert: () => undefined };
+      const commands = { transaction: adminTransaction };
+      const rows = await deliveries(subscriptionId);
+      expect(
+        await adminCancelDelivery(ADMIN, rows[2]?.id ?? "", refunds, commands),
+      ).toBe("cancelled");
+      expect(await planStatus(subscriptionId)).toBe("active");
+      const [last] = await scratch.sql<
+        { status: string; refund_id: string | null }[]
+      >`
+        SELECT status, refund_id FROM subscription_delivery WHERE id = ${rows[2]?.id ?? ""}`;
+      expect(last?.status).toBe("cancelled");
+      expect(last?.refund_id).not.toBeNull();
+
+      const notified: number[] = [];
+      const notify = (_: string, cancelled: { refundedMinor: number }) => {
+        notified.push(cancelled.refundedMinor);
+        return Promise.resolve();
+      };
+      expect(
+        await adminCancelPlan(ADMIN, subscriptionId, refunds, notify, commands),
+      ).toBe("cancelled");
+      expect(
+        await adminCancelPlan(ADMIN, subscriptionId, refunds, notify, commands),
+      ).toBe("plan_not_active");
+      expect(notified).toEqual([2 * PER_DELIVERY]);
+      expect(await planStatus(subscriptionId)).toBe("cancelled");
+      const [money] = await scratch.sql<
+        { refunded: string; refunds: string }[]
+      >`
+        SELECT (SELECT coalesce(sum(amount_minor), 0) FROM refund WHERE payment_id = ${paymentId})
+                 AS refunded,
+               (SELECT count(*) FROM refund WHERE payment_id = ${paymentId}) AS refunds`;
+      expect(money).toEqual({
+        refunded: String(3 * PER_DELIVERY),
+        refunds: "2",
+      });
+      const [cancelled] = await scratch.sql<{ actor: string }[]>`
+        SELECT actor FROM subscription_event
+        WHERE subscription_id = ${subscriptionId} AND type = 'subscription.cancelled'`;
+      expect(cancelled?.actor).toBe(`admin:${ADMIN_ID}`);
+      // The plan's own audit row masks the snapshots: no name, address or card in the log.
+      const audit = await scratch.sql<
+        { action: string; before: unknown; after: unknown }[]
+      >`
+        SELECT action, before, after FROM audit_log
+        WHERE entity_table = 'subscription' AND entity_id = ${subscriptionId}`;
+      expect(audit.map((entry) => entry.action)).toEqual([
+        "subscription.cancelled",
+      ]);
+      // 0058's mask: a plan row in the log never carries its snapshots, card or token.
+      const [masked] = await scratch.sql<{ row: Record<string, unknown> }[]>`
+        SELECT public.audit_mask('subscription', jsonb_build_object(
+          'buyer_snapshot', 'Test Buyer', 'recipient_snapshot', 'Test Recipient',
+          'card', 'Thinking of you', 'public_token', 'secret', 'status', 'active')) AS row`;
+      expect(masked?.row).toEqual({
+        buyer_snapshot: "[masked]",
+        recipient_snapshot: "[masked]",
+        card: "[masked]",
+        public_token: "[masked]",
+        status: "active",
+      });
+      expect(JSON.stringify(audit)).not.toMatch(
+        /Test Buyer|Test Recipient|Thinking of you/u,
+      );
+    });
+
+    // -----------------------------------------------------------------------------------------
+    // AC-23: S1 and S2 after their events committed (TASK-483)
+    // -----------------------------------------------------------------------------------------
+
+    function recordingMailer(): { mailer: Mailer; sent: MailMessage[] } {
+      const sent: MailMessage[] = [];
+      return {
+        sent,
+        mailer: {
+          send(message) {
+            sent.push(message);
+            return Promise.resolve({ providerRef: `rec-${randomUUID()}` });
+          },
+        },
+      };
+    }
+
+    const emailDeps = (mailer: Mailer) => ({
+      transaction,
+      mailer: () => mailer,
+      provider: () => "capture" as const,
+      sendTestPlans: true,
+      origin: "https://flowers.example.test",
+      termsPdf: () => ({
+        filename: "terms-2026-10.pdf",
+        url: "https://flowers.example.test/terms-2026-10.pdf",
+      }),
+    });
+
+    it("AC-23: S1 goes once after subscription.paid commits, with every date and the terms PDF; S2 once per move; a re-run sends nothing", async () => {
+      await adminUser();
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-04-12",
+        deliveries: 3,
+        mode: "live",
+      });
+      await payPlan(subscriptionId, new Date("2027-03-20T10:00:00.000Z"));
+      const reference = planReference(subscriptionId);
+      const mine = (sent: readonly MailMessage[]) =>
+        sent.filter((message) => message.subject.includes(reference));
+
+      const first = recordingMailer();
+      await sendDuePlanEmails(emailDeps(first.mailer));
+      const [confirmed] = mine(first.sent);
+      expect(mine(first.sent)).toHaveLength(1);
+      expect(confirmed?.tag).toBe("plan_confirmed");
+      expect(confirmed?.to).toBe("buyer@example.test");
+      expect(confirmed?.text).toContain("Thank you, Test.");
+      expect(confirmed?.text).toContain(
+        "Monthly flowers arrive in Gdańsk from",
+      );
+      const dates = (await deliveries(subscriptionId)).map(
+        (row) => row.scheduled_date,
+      );
+      for (const date of dates) {
+        const shown = new Intl.DateTimeFormat("en", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        }).formatToParts(new Date(`${date}T12:00:00Z`));
+        expect(confirmed?.text).toContain(
+          shown.find((part) => part.type === "month")?.value ?? "?",
+        );
+      }
+      expect(confirmed?.attachments?.map((file) => file.filename)).toEqual([
+        "terms-2026-10.pdf",
+      ]);
+      expect(confirmed?.text).not.toMatch(/refund/iu);
+
+      const again = recordingMailer();
+      await sendDuePlanEmails(emailDeps(again.mailer));
+      expect(mine(again.sent)).toEqual([]);
+
+      const [delivery] = await deliveries(subscriptionId);
+      const moved = await adminMoveDelivery(
+        ADMIN,
+        { deliveryId: delivery?.id ?? "", date: "2027-04-07" },
+        { transaction: adminTransaction, now: () => SUMMER_NIGHT },
+      );
+      expect(moved.ok).toBe(true);
+      const third = recordingMailer();
+      await sendDuePlanEmails(emailDeps(third.mailer));
+      expect(mine(third.sent).map((message) => message.tag)).toEqual([
+        "plan_moved",
+      ]);
+      expect(mine(third.sent)[0]?.text).toContain(
+        "Your April delivery now arrives on Wednesday, 7 April, as agreed.",
+      );
+      expect(mine(third.sent)[0]?.text).not.toMatch(/refund/iu);
+      const fourth = recordingMailer();
+      await sendDuePlanEmails(emailDeps(fourth.mailer));
+      expect(mine(fourth.sent)).toEqual([]);
+
+      const ledger = await scratch.sql<
+        { template_key: string; status: string }[]
+      >`
+        SELECT n.template_key, n.status FROM notification_delivery n
+        JOIN subscription_event e ON n.source_key = 'subscription_event:' || e.id::text
+        WHERE e.subscription_id = ${subscriptionId} ORDER BY n.created_at`;
+      expect(ledger).toEqual([
+        { template_key: "plan-confirmed", status: "sent" },
+        { template_key: "plan-delivery-moved", status: "sent" },
+      ]);
+    });
+
+    it("AC-23: two sweeps at once (a double tick) send S1 once", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-04-14",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-03-20T10:00:00.000Z"));
+      const reference = planReference(subscriptionId);
+      const left = recordingMailer();
+      const right = recordingMailer();
+      await Promise.all([
+        sendDuePlanEmails(emailDeps(left.mailer)),
+        sendDuePlanEmails(emailDeps(right.mailer)),
+      ]);
+      const sent = [...left.sent, ...right.sent].filter((message) =>
+        message.subject.includes(reference),
+      );
+      expect(sent.map((message) => message.tag)).toEqual(["plan_confirmed"]);
+    });
+
+    it("AC-23: a live plan whose terms PDF is not configured gets no S1 and no ledger row; it goes once the PDF exists", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-04-13",
+        deliveries: 3,
+        mode: "live",
+      });
+      await payPlan(subscriptionId, new Date("2027-03-20T10:00:00.000Z"));
+      const reference = planReference(subscriptionId);
+      const none = recordingMailer();
+      const counts = await sendDuePlanEmails({
+        ...emailDeps(none.mailer),
+        termsPdf: () => null,
+      });
+      expect(counts.failed).toBeGreaterThan(0);
+      expect(
+        none.sent.filter((message) => message.subject.includes(reference)),
+      ).toEqual([]);
+      const rows = await scratch.sql<{ n: number }[]>`
+        SELECT count(*)::int AS n FROM notification_delivery n
+        JOIN subscription_event e ON n.source_key = 'subscription_event:' || e.id::text
+        WHERE e.subscription_id = ${subscriptionId}`;
+      expect(rows).toEqual([{ n: 0 }]);
+      const later = recordingMailer();
+      await sendDuePlanEmails(emailDeps(later.mailer));
+      expect(
+        later.sent.filter((message) => message.subject.includes(reference)),
+      ).toHaveLength(1);
     });
   },
 );

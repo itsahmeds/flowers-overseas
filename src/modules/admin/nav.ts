@@ -18,6 +18,7 @@ export interface AdminNavItem {
     | "reviews"
     | "applications"
     | "businessEnquiries"
+    | "subscriptions"
     | "partners"
     | "supply"
     | "payouts"
@@ -74,6 +75,13 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "businessEnquiries",
     href: "/admin/business-enquiries",
     permissions: ["business.manage"],
+    built: true,
+  },
+  {
+    // Spec 049 §2 "Admin" (TASK-483): monthly flowers, after Business enquiries as drawn.
+    key: "subscriptions",
+    href: "/admin/subscriptions",
+    permissions: ["subscriptions.manage"],
     built: true,
   },
   {

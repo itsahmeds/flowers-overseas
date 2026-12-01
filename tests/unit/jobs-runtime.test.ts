@@ -229,6 +229,7 @@ describe("ensureQueues", () => {
       "subscription.complete",
       "subscription.expire_unpaid",
       "subscription.materialise",
+      "subscription.notify",
       "webhook.process",
       "webhook.resend.process",
     ]);
@@ -489,6 +490,7 @@ describe("runTick — each job settled exactly once", () => {
       "subscription.complete",
       "subscription.expire_unpaid",
       "subscription.materialise",
+      "subscription.notify",
       "webhook.resend.process",
     ]);
   });
