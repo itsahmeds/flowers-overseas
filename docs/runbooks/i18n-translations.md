@@ -141,6 +141,24 @@ but 0% reviewed, hidden, `beta`, not indexable, with 0 identical to `en`.
 4. When the unreviewed share crosses below 5%, the locale flips to indexable **with no code
    change** — that is spec 003 AC-24, and it is a data flip in the manifest.
 
+### 4.1 The translations queue (spec 012b AC-33)
+
+`/admin/translations` lists, per language and kind (UI strings, corridor guides, info and legal
+pages), everything that waits for a reviewer: unreviewed, English changed (stale), change
+requested, and imported, not re-read. The English source sits beside the draft; machine drafts
+carry their mark. The text is read-only: it is what this deployment serves, and the approval is
+bound to its hash.
+
+1. Grant the reviewer their language once: `pnpm admin:grant --email <address> --locale pl` (the founder
+   holds `en` and `en-gb`; a language not granted shows the queue without Approve).
+2. The reviewer approves, or requests a change with a note and an optional suggested text.
+   Each decision is a ledger row written by `attest()`, in the audit log.
+3. An approval reaches the public pages at the **next build** (a publish or a release): the build
+   reads the ledger into `file-review.generated.json`.
+4. `pnpm i18n:requests --target=<database url>` prints every open change request (language, key
+   or file, note, suggested text). Apply them in one PR; once merged and deployed, the subject is
+   back in the queue as unreviewed for the reviewer to approve.
+
 ## 5. What makes a locale indexable
 
 All five, or it stays out of the index:

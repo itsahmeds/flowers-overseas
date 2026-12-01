@@ -57,6 +57,9 @@ export {
   type CorridorContentView,
 } from "./content/view.ts";
 export type { CountryContentProvider } from "./content/provider.ts";
+// The committed guide files as the deployment serves them: the translations queue reads them
+// beside the review ledger (spec 012b §2.9; TASK-303).
+export { corridorCorpus, type CorridorSourceFile } from "./content/corpus.ts";
 // Occasion calendar (TASK-089).
 export {
   type DatedOccasion,

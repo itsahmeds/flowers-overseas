@@ -16,22 +16,34 @@ import {
   type Subject,
   SubjectSchema,
 } from "./attestation.ts";
+import type { RepositoryTextLookup } from "./translation-queue.ts";
 
 /**
  * A signed-in reviewer's decision on one subject (AC-10, AC-11). Refusals write nothing and come
  * back as `{ ok: false, refusal, status }`; the admin action answers with `status`.
+ *
+ * A repository subject (a UI string, a guide or page file) is hashed from the text this
+ * deployment serves, which `repositoryText` looks up (spec 012b §2.9, TASK-303); without it such
+ * a subject is refused as `unknown_subject`.
  */
-export async function attest(input: AttestInput): Promise<AttestOutcome> {
+export async function attest(
+  input: AttestInput,
+  repositoryText?: RepositoryTextLookup,
+): Promise<AttestOutcome> {
   const ledger = await import("./db/ledger.ts");
-  return ledger.attest({ channel: "admin", input });
+  return ledger.attest(
+    { channel: "admin", input },
+    repositoryText === undefined ? {} : { repositoryText },
+  );
 }
 
 /** A change request: an attestation with `changes_requested` and a note (refused without one). */
 export async function requestChange(
   input: RequestChangeInput,
+  repositoryText?: RepositoryTextLookup,
 ): Promise<AttestOutcome> {
   const parsed = RequestChangeInputSchema.parse(input);
-  return attest({ ...parsed, decision: "changes_requested" });
+  return attest({ ...parsed, decision: "changes_requested" }, repositoryText);
 }
 
 /** The review state of one subject now (reviewed, edited, stale, imported and not re-read). */

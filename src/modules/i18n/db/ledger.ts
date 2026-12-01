@@ -41,6 +41,9 @@ import { PgDialect } from "drizzle-orm/pg-core";
 
 import {
   type AttestationProvider,
+  FILE_SUBJECT_KINDS,
+  type FileSubjectKind,
+  fileTextHash,
   type AttestInput,
   AttestInputSchema,
   type AttestOutcome,
@@ -58,6 +61,7 @@ import {
   subjectLocale,
   subjectOf,
 } from "../attestation.ts";
+import type { RepositoryTextLookup } from "../translation-queue.ts";
 
 /** What the ledger runs its statements through: a Drizzle transaction, or any SQL runner. */
 export interface LedgerExecutor {
@@ -85,6 +89,12 @@ export interface AttestDeps {
   ) => boolean;
   /** One `info` line per decision: kind, ref, locale, decision; never a name (§11). */
   readonly log: (fields: Readonly<Record<string, unknown>>) => void;
+  /**
+   * The text this deployment serves for a repository subject (a UI string, a guide or page
+   * file; spec 012b §2.9, TASK-303). The database cannot hash repository text, so the hash of a
+   * repository subject comes from here; without it such a subject is `unknown_subject`.
+   */
+  readonly repositoryText?: RepositoryTextLookup;
 }
 
 /** `attest()`'s argument: a reviewer's decision, or one recorded approval to import. */
@@ -148,6 +158,60 @@ async function defaultDeps(): Promise<AttestDeps> {
 /** The hash a subject serves now, from the database (`null`: no such subject). */
 function currentHashQuery(subject: Subject, locale: string | null): SQL {
   return sql`SELECT public.review_subject_hash(${subject.kind}, ${subject.ref}, ${locale}::text) AS hash`;
+}
+
+type FileSubject = Extract<Subject, { kind: FileSubjectKind }>;
+
+function isFileSubject(subject: Subject): subject is FileSubject {
+  return (FILE_SUBJECT_KINDS as readonly string[]).includes(subject.kind);
+}
+
+/** The hash a subject serves now and, for non-English product copy, its English source's. */
+interface ServedHashes {
+  readonly hash: string;
+  readonly sourceHash: string | null;
+}
+
+/** A database subject's hashes, read in the admin transaction (`undefined`: no such subject). */
+async function databaseHashes(
+  db: LedgerExecutor,
+  subject: Exclude<Subject, FileSubject>,
+): Promise<ServedHashes | undefined> {
+  const [current] = await rows<{ hash: string | null }>(
+    db,
+    currentHashQuery(subject, subjectLocale(subject)),
+  );
+  if (current?.hash == null) return undefined;
+  if (
+    subject.kind !== "product_translation" ||
+    subject.locale === SOURCE_LOCALE
+  ) {
+    return { hash: current.hash, sourceHash: null };
+  }
+  const [source] = await rows<{ hash: string | null }>(
+    db,
+    currentHashQuery({ ...subject, locale: SOURCE_LOCALE }, SOURCE_LOCALE),
+  );
+  return { hash: current.hash, sourceHash: source?.hash ?? null };
+}
+
+/**
+ * A repository subject's hashes, from the text this deployment serves (TASK-303): its own and,
+ * for a translation, its English counterpart's (`undefined`: the deployment serves no such text).
+ */
+function repositoryHashes(
+  lookup: RepositoryTextLookup | undefined,
+  subject: FileSubject,
+): ServedHashes | undefined {
+  const entry = lookup?.(subject.kind, subject.ref, subject.locale);
+  if (entry === undefined) return undefined;
+  return {
+    hash: fileTextHash(subject.kind, entry.text),
+    sourceHash:
+      entry.sourceText === null
+        ? null
+        : fileTextHash(subject.kind, entry.sourceText),
+  };
 }
 
 /**
@@ -324,14 +388,11 @@ export async function attest(
         return refused("permission_denied");
       }
 
-      const [current] = await rows<{ hash: string | null }>(
-        db,
-        currentHashQuery(subject, locale),
-      );
-      if (current?.hash === null || current?.hash === undefined) {
-        return refused("unknown_subject");
-      }
-      if (current.hash !== input.valueHash) return refused("stale_hash");
+      const served = isFileSubject(subject)
+        ? repositoryHashes(deps.repositoryText, subject)
+        : await databaseHashes(db, subject);
+      if (served === undefined) return refused("unknown_subject");
+      if (served.hash !== input.valueHash) return refused("stale_hash");
       // Spec 012b §2.7, AC-23 (TASK-299): a florist's photo is licensed by the florist's signed
       // terms, so it is approved only once that florist has a recorded `terms_version`.
       if (subject.kind === "media_asset" && input.decision === "approved") {
@@ -346,20 +407,7 @@ export async function attest(
         if (unlicensed.length > 0) return refused("no_supplier_terms");
       }
 
-      let sourceHash: string | null = null;
-      if (
-        subject.kind === "product_translation" &&
-        subject.locale !== SOURCE_LOCALE
-      ) {
-        const [source] = await rows<{ hash: string | null }>(
-          db,
-          currentHashQuery(
-            { ...subject, locale: SOURCE_LOCALE },
-            SOURCE_LOCALE,
-          ),
-        );
-        sourceHash = source?.hash ?? null;
-      }
+      const sourceHash = served.sourceHash;
 
       const [row] = await rows<{ id: string; attested_at: string }>(
         db,
