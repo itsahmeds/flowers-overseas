@@ -65,6 +65,8 @@ here.
 - 2026-12-01: started on branch `task/TASK-302-cms-slice-b` (one feature PR for TASK-302 and TASK-303); TASK-302 first.
 - 2026-12-01: own branch `task/TASK-303-translations-queue`, PR #586. Queue (pure `src/modules/i18n/translation-queue.ts`, reads and command `src/modules/admin/translations.ts`), page and action under `src/app/admin/(signed-in)/translations/`, nav entry, admin copy, `attest()` repository path (`repositoryText` lookup), `pnpm i18n:requests`. **No migration** (0060 was offered after the renumbering; not needed).
 
+- 2026-12-01: board fixes on `task/TASK-303-board-fixes`, PR #593: text boxes are labelled keyboard stops, key once as the card's `h3`, chip tones as drawn; new test `tests/unit/admin-translations-page.test.tsx`.
+
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
@@ -82,3 +84,5 @@ prints open requests (still on the requested text) and counts applied ones. Test
 `tests/unit/translation-queue.test.ts` (26, with the admin copy formatting), integration `tests/integration/translations-queue.test.ts`
 (6, PG16) plus `review-ledger` and `review-file-heads` re-run green; 8 mutations each turned a test
 red. The i18n barrel pins the seven new functions (`tests/unit/i18n-barrel.test.ts`). The clean-env build ran in the build slot. No migration, no new dependency. Carry-forwards above.
+
+PR #593 (board fixes): `/admin/translations` matches `admin-translations-*` (differs 1, 2, 3, 6); unit `tests/unit/admin-translations-page.test.tsx` (3); differs 4 and 5 stay carry-forwards (a) and (b). No build: no client bundle change.
