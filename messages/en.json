@@ -1184,7 +1184,16 @@
     },
     "legal": {
       "cancellation": "You can cancel for free until we start preparing your order. Flowers are fresh, so the 14-day cancellation right does not apply after that.",
-      "payButton": "Pay {amount} and place order"
+      "payButton": "Pay {amount} and place order",
+      "plan": {
+        "whatYouBuy": "Monthly flowers to {city}, {size}, with a printed card, {n, plural, one {# delivery} other {# deliveries}} on the dates above",
+        "total": "{total} ({perDelivery} each), VAT and delivery included",
+        "durationTerm": "How long",
+        "duration": "{n, plural, one {# month} other {# months}}. It does not renew.",
+        "cancelling": "You can cancel at any time. We refund every delivery we have not started preparing. Flowers are fresh, so a delivery cannot be cancelled once we start preparing it.",
+        "cancelLink": "Cancel monthly flowers",
+        "payButton": "Pay {amount} and order"
+      }
     },
     "discount": {
       "open": "Add a discount code",
@@ -1245,6 +1254,13 @@
       "keep": "Keep my credit for later",
       "use": "Use my store credit",
       "otherCurrency": "Your store credit is in {currency} and can be used on orders paid in {currency}."
+    },
+    "plan": {
+      "reviewTitle": "Check your <em>monthly flowers</em>",
+      "label": "Plan",
+      "row": "Monthly flowers · {size} · {n, plural, one {# delivery} other {# deliveries}}",
+      "firstDate": "{date}, then monthly",
+      "perDelivery": "{n} deliveries × {amount}"
     }
   },
   "confirmation": {

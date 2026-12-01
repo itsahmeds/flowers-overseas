@@ -522,7 +522,16 @@
     },
     "legal": {
       "cancellation": "Możesz bezpłatnie anulować zamówienie, dopóki nie zaczniemy go przygotowywać. Potem prawo odstąpienia od umowy w ciągu 14 dni nie ma zastosowania, bo kwiaty to towar, który szybko traci przydatność.",
-      "payButton": "Zamawiam z obowiązkiem zapłaty: {amount}"
+      "payButton": "Zamawiam z obowiązkiem zapłaty: {amount}",
+      "plan": {
+        "whatYouBuy": "Kwiaty co miesiąc do {city}, {size}, z drukowaną kartką, {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} w terminach podanych wyżej",
+        "total": "{total} ({perDelivery} za dostawę), z VAT i dostawą",
+        "durationTerm": "Czas trwania",
+        "duration": "{n, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}. Nie odnawia się automatycznie.",
+        "cancelling": "Możesz zrezygnować w każdej chwili. Zwracamy pieniądze za każdą dostawę, której jeszcze nie zaczęliśmy przygotowywać. Kwiaty są świeże, więc dostawy nie można anulować, gdy zaczniemy ją przygotowywać.",
+        "cancelLink": "Zrezygnuj z kwiatów co miesiąc",
+        "payButton": "Zapłać {amount} i zamów"
+      }
     },
     "placeKind": {
       "cemetery": "Cmentarz",
@@ -606,6 +615,13 @@
       "keep": "Zachowaj środki na później",
       "use": "Użyj moich środków",
       "otherCurrency": "Twoje środki są w walucie {currency} i można je wykorzystać przy zamówieniach płatnych w tej walucie."
+    },
+    "plan": {
+      "reviewTitle": "Sprawdź <em>kwiaty co miesiąc</em>",
+      "label": "Subskrypcja",
+      "row": "Kwiaty co miesiąc · {size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
+      "firstDate": "{date}, potem co miesiąc",
+      "perDelivery": "{n} dostaw × {amount}"
     }
   },
   "common": {
