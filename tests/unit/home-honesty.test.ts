@@ -33,6 +33,7 @@ import { describe, expect, it } from "vitest";
 
 import { launchLocales } from "../../src/config/locales.ts";
 import { branchDeletions } from "./support/regex-branches.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 
@@ -366,9 +367,7 @@ describe("AC-16: this spec's message additions change no indexability answer", (
 
 describe("`common.floristCount` keeps `retained: true` because nothing renders it", () => {
   it("is present in the catalogue and flagged retained", () => {
-    const meta = JSON.parse(
-      readFileSync(resolve(repoRoot, "messages/en.meta.json"), "utf8"),
-    ) as Record<string, { retained?: boolean }>;
+    const meta = ledgerMeta("en") as Record<string, { retained?: boolean }>;
 
     expect(catalogue("en")[RETAINED_UNRENDERED]).toBeDefined();
     expect(meta[RETAINED_UNRENDERED]?.retained).toBe(true);

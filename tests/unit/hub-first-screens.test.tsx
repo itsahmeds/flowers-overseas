@@ -30,6 +30,7 @@ import { CategoryHubPage } from "../../src/modules/catalog/ui/CategoryHubPage.ts
 import { OccasionHubPage } from "../../src/modules/catalog/ui/OccasionHubPage.tsx";
 import { OccasionsIndexPage } from "../../src/modules/catalog/ui/OccasionsIndexPage.tsx";
 import { loadMessages } from "../../src/modules/i18n";
+import { ledgerMeta } from "./support/approval.ts";
 
 /**
  * The destinations hub reads spec 007's `corridorState()`; the R6 cases flip it per country here,
@@ -102,12 +103,7 @@ function hooks(html: string, name: string): readonly string[] {
 const EN = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../../messages/en.json"), "utf8"),
 ) as Record<string, unknown>;
-const EN_META = JSON.parse(
-  readFileSync(
-    resolve(import.meta.dirname, "../../messages/en.meta.json"),
-    "utf8",
-  ),
-) as Record<
+const EN_META = ledgerMeta("en") as Record<
   string,
   { reviewed: boolean; reviewedBy?: string; sourceHash: string }
 >;

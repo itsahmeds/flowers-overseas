@@ -24,6 +24,7 @@ import { resolve } from "node:path";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ledgerMeta } from "./support/approval.ts";
 
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
@@ -404,7 +405,7 @@ describe("T-38: the new English is unreviewed until the delegated record run", (
   for (const key of KEYS) {
     it(`destinationsHub.${key}: the en text byte for byte, its hash in every manifest, de/pl machine drafts`, () => {
       expect(hubValue("en", key)).toBe(NEW_EN[key]);
-      const meta = readMessages("en.meta.json")[`destinationsHub.${key}`] as {
+      const meta = ledgerMeta("en")[`destinationsHub.${key}`] as {
         reviewed: boolean;
         reviewedBy?: string;
         source: string;
@@ -416,9 +417,11 @@ describe("T-38: the new English is unreviewed until the delegated record run", (
       if (meta.reviewed) expect(meta.reviewedBy).toMatch(DELEGATED);
       else expect(meta.reviewedBy).toBeUndefined();
       for (const locale of ["de", "pl"]) {
-        const draft = readMessages(`${locale}.meta.json`)[
-          `destinationsHub.${key}`
-        ] as { reviewed: boolean; source: string; sourceHash: string };
+        const draft = ledgerMeta(locale)[`destinationsHub.${key}`] as {
+          reviewed: boolean;
+          source: string;
+          sourceHash: string;
+        };
         expect(draft, `${locale} ${key}`).toEqual({
           source: "machine",
           reviewed: false,

@@ -94,6 +94,5 @@ florists:
     note: "Das ist ein Beispiel, kein Durchschnitt. Wir vereinbaren vor Ihrem ersten Auftrag einen festen Betrag für jeden Strauß. Er ändert sich weder mit dem Wechselkurs noch mit dem, was der Käufer bezahlt hat."
 honestyAllow: []
 source: machine
-reviewed: false
 updatedAt: "2026-10-23"
 ---

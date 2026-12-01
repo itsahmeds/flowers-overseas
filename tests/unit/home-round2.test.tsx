@@ -46,6 +46,7 @@ import {
   SELECT_INK_ROOM,
   SentencePicker,
 } from "../../src/modules/ui/home/SentencePicker.tsx";
+import { ledgerMeta } from "./support/approval.ts";
 
 /** One country-less card, as `homeView()` builds them. */
 const CARD: HomeCardView = {
@@ -431,7 +432,7 @@ describe("the marker keeps the approval (AC-52; T-57)", () => {
   ];
 
   const catalogue = read("en.json");
-  const meta = read("en.meta.json") as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed?: boolean; reviewedBy?: string; reviewedAt?: string }
   >;

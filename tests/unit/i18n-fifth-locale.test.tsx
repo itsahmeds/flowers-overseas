@@ -44,7 +44,6 @@ import {
   type MessageSource,
   loadMessages,
   repoMessageSource,
-  withMessageSource,
 } from "../../src/modules/i18n/messages.ts";
 import {
   localeRegistryOf,
@@ -57,6 +56,7 @@ import {
   resetReviewCache,
   unreviewedShare,
 } from "../../src/modules/i18n/review.ts";
+import { withFixtureReview } from "./support/fixture-review.ts";
 
 vi.mock("next-intl/server", () => ({
   setRequestLocale: (): void => undefined,
@@ -318,7 +318,7 @@ describe("showing `de` again is data (AC-48)", () => {
     resetReviewCache();
     try {
       return await withLocaleRegistry(deShown(shown), () =>
-        withMessageSource(reviewedDe, body),
+        withFixtureReview(reviewedDe, body),
       );
     } finally {
       resetReviewCache();

@@ -25,6 +25,7 @@ import {
   STRIPE_LOCALE_TABLE,
   stripeLocaleFor,
 } from "../../src/modules/payments/stripe/locale.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 type Catalogue = Record<string, unknown>;
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
@@ -237,7 +238,7 @@ describe("the payments catalogue (spec 013 AC-35, T-35)", () => {
         leaves({ payments: readJson(`${locale}.json`)["payments"] }),
       );
       expect(Object.keys(values).sort()).toEqual([...ALL_KEYS].sort());
-      const meta = readJson(`${locale}.meta.json`) as Record<
+      const meta = ledgerMeta(locale) as Record<
         string,
         { source: string; reviewed: boolean }
       >;
@@ -251,10 +252,7 @@ describe("the payments catalogue (spec 013 AC-35, T-35)", () => {
   );
 
   it("en ships every key unreviewed: copy approval is the founder's (spec 003 A17 clause 5)", () => {
-    const meta = readJson("en.meta.json") as Record<
-      string,
-      { reviewed: boolean }
-    >;
+    const meta = ledgerMeta("en") as Record<string, { reviewed: boolean }>;
     for (const key of SPEC_KEYS) expect(meta[key]?.reviewed, key).toBe(false);
   });
 

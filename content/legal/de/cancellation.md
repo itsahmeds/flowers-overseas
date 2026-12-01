@@ -20,7 +20,6 @@ links:
   - to: help
     label: "Hilfe und Kontakt"
 source: machine
-reviewed: false
 updatedAt: "2026-10-25"
 ---
 

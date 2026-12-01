@@ -29,7 +29,7 @@ import {
   formatDateParts,
   loadMessages,
 } from "../../src/modules/i18n";
-import { unreviewedOrDelegated } from "./support/approval.ts";
+import { unreviewedOrDelegated, ledgerMeta } from "./support/approval.ts";
 
 const FROM = "2026-09-15";
 
@@ -357,7 +357,7 @@ describe("T-40 (A11): the approved Rule-column strings (AC-38)", () => {
     "corridor.calendar.ruleEaster": "Moves with Easter",
     "corridor.calendar.ruleWeekday": "A set weekday of the month",
   } as const;
-  const meta = readJson("en.meta.json") as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed?: boolean; reviewedBy?: string; sourceHash?: string }
   >;

@@ -190,6 +190,10 @@ export {
   unreviewedShare,
 } from "./review.ts";
 
+// The review ledger's answer for repository text (spec 012b §2.9; TASK-302): the corridor and
+// info page loaders ask it whether a file's exact text is approved.
+export { getFileReviewIndex } from "./file-review.ts";
+
 export {
   type AlternatesOptions,
   type AlternatesPageTarget,

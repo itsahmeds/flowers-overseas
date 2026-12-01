@@ -22,7 +22,6 @@ links:
   - to: imprint
     label: "Dane firmy"
 source: machine
-reviewed: false
 updatedAt: "2026-10-25"
 ---
 

@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 
@@ -92,7 +93,7 @@ function valueAt(tree: unknown, key: string): unknown {
 
 describe("the 2026-10-04 founder batch carries its attestation on its exact words only", () => {
   const catalogue = readJson("messages/en.json");
-  const meta = readJson("messages/en.meta.json") as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed?: boolean; reviewedBy?: string }
   >;
@@ -131,7 +132,7 @@ const APPROVED_179: Readonly<Record<string, string>> = {
 
 describe("the founder's present-tense attestation carries over its exact words only", () => {
   const catalogue = readJson("messages/en.json");
-  const meta = readJson("messages/en.meta.json") as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed?: boolean; reviewedBy?: string; reviewedAt?: string }
   >;

@@ -48,9 +48,6 @@ taboos: >-
   mean exactly what they mean at home: send them deliberately.
 relatedIso2: ["DE", "RO", "NL"]
 source: human
-reviewed: true
-reviewedBy: "Ahmed (founder)"
-reviewedAt: 2026-10-15
 version: 2
 updatedAt: "2026-10-14"
 ---

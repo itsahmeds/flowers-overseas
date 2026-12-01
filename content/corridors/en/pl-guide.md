@@ -47,9 +47,6 @@ taboos: >-
   exactly what they say here: send them on purpose, not by accident.
 relatedIso2: ["DE", "RO", "NL"]
 source: human
-reviewed: true
-reviewedBy: "Ahmed (founder)"
-reviewedAt: 2026-10-15
 version: 4
 updatedAt: "2026-12-01"
 ---

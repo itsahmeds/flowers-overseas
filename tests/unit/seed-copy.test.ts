@@ -56,15 +56,14 @@ import {
 } from "../../seed/copy-draft.ts";
 import { SeedCopySchema } from "../../seed/schema/copy.ts";
 import { copyFileSchema } from "../../seed/schema/files.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 
 const messages = JSON.parse(
   readFileSync(join(repoRoot, "messages/en.json"), "utf8"),
 ) as { catalog: { floristSentence: string } };
-const meta = JSON.parse(
-  readFileSync(join(repoRoot, "messages/en.meta.json"), "utf8"),
-) as Record<
+const meta = ledgerMeta("en") as Record<
   string,
   {
     retained?: boolean;

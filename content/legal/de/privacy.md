@@ -29,7 +29,6 @@ links:
   - to: imprint
     label: "Impressum"
 source: machine
-reviewed: false
 updatedAt: "2026-12-01"
 ---
 

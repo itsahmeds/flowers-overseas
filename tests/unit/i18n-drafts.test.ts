@@ -61,7 +61,16 @@ import {
   resetReviewCache,
   unreviewedShare,
 } from "../../src/modules/i18n/review.ts";
-import type { MessageMetaManifest } from "../../src/modules/i18n/schemas.ts";
+import {
+  type FileReviewIndex,
+  fileReviewIndexOf,
+  fileTextHash,
+  withFileReviewIndex,
+} from "../../src/modules/i18n/file-review.ts";
+import {
+  type MessageMetaManifest,
+  MessageMetaManifestSchema,
+} from "../../src/modules/i18n/schemas.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 const DRAFTED = ["de", "pl"] as const;
@@ -235,7 +244,7 @@ describe("T-33: no in-scope de/pl key resolves to its en value (AC-33)", () => {
 /* T-34 / AC-34                                                                */
 /* -------------------------------------------------------------------------- */
 
-/** Every machine record whose value differs from `en` that is not exactly `{ machine, false, sha256(en) }`. */
+/** Every machine record whose value differs from `en` that is not exactly `{ machine, sha256(en) }`. */
 function metaFaults(tree: Tree, meta: MessageMetaManifest): readonly string[] {
   const values = flatten(tree);
   const faults: string[] = [];
@@ -243,17 +252,12 @@ function metaFaults(tree: Tree, meta: MessageMetaManifest): readonly string[] {
     const record = meta[key];
     const source = en.get(key);
     if (source === undefined || value === source) continue;
-    if (record?.source !== "machine" && record?.reviewed !== true) continue;
-    if (record.source === "human") continue;
+    if (record?.source !== "machine") continue;
     // Field by field, so key order and the repo-only `retained` flag do not count as faults.
     const fields = Object.fromEntries(
       Object.entries(record).filter(([field]) => field !== "retained"),
     );
-    const expected = {
-      source: "machine",
-      reviewed: false,
-      sourceHash: sha256(source),
-    };
+    const expected = { source: "machine", sourceHash: sha256(source) };
     const sorted = (value: object): string =>
       JSON.stringify(Object.fromEntries(Object.entries(value).sort()));
     if (sorted(fields) !== sorted(expected)) faults.push(key);
@@ -261,7 +265,7 @@ function metaFaults(tree: Tree, meta: MessageMetaManifest): readonly string[] {
   return faults;
 }
 
-describe("T-34: every drafted record is { machine, false, sha256(en) } (AC-34)", () => {
+describe("T-34: every drafted record is { machine, sha256(en) } (AC-34)", () => {
   for (const locale of DRAFTED) {
     it(`holds for every drafted ${locale} value`, () => {
       expect(metaFaults(trees[locale], metas[locale])).toEqual([]);
@@ -276,17 +280,16 @@ describe("T-34: every drafted record is { machine, false, sha256(en) } (AC-34)",
     expect(metaFaults(trees.pl, meta)).toEqual(["home.hero.heading"]);
   });
 
-  it("goes red when a drafted record claims a review", () => {
-    const meta = structuredClone(metas.de);
-    const record = meta["home.hero.heading"];
+  it("refuses a drafted record that claims a review: review is the ledger's (spec 012b AC-31)", () => {
+    const record = metas.de["home.hero.heading"];
     if (record === undefined) throw new Error("no record");
-    meta["home.hero.heading"] = {
-      ...record,
-      reviewed: true,
-      reviewedBy: "an agent",
-      reviewedAt: "2026-10-22T00:00:00Z",
-    };
-    expect(metaFaults(trees.de, meta)).toEqual(["home.hero.heading"]);
+    const parsed = MessageMetaManifestSchema.safeParse({
+      "home.hero.heading": { ...record, reviewed: true },
+    });
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0]?.message).toBe(
+      'Unrecognized key: "reviewed"',
+    );
   });
 });
 
@@ -403,17 +406,18 @@ describe("T-36: indexing is unchanged (AC-36)", () => {
     expect(hreflangs.filter((tag) => /^(de|pl)\b/u.test(tag))).toEqual([]);
   });
 
-  it("flips de to indexable on a fixture manifest with every record reviewed (and de shown)", async () => {
-    const reviewed: MessageMetaManifest = Object.fromEntries(
-      Object.keys(metas.de).map((key) => [
+  it("flips de to indexable on a fixture ledger with every de string approved (and de shown)", async () => {
+    // Every de value the catalogue serves, approved in the review ledger (spec 012b §2.9).
+    const reviewed = fileReviewIndexOf(
+      [...flatten(trees.de)].map(([key, value]) => [
+        "message",
         key,
-        {
-          source: "human",
-          reviewed: true,
-          reviewedBy: "native reviewer",
-          reviewedAt: "2026-10-22T00:00:00Z",
-          sourceHash: "a".repeat(64),
-        },
+        "de",
+        fileTextHash("message", value),
+        null,
+        "approved",
+        "admin",
+        "2026-10-22",
       ]),
     );
     const registry = localeRegistryOf(
@@ -423,19 +427,17 @@ describe("T-36: indexing is unchanged (AC-36)", () => {
           locale.code === "de" ? { ...locale, shown: true } : locale,
         ),
     );
-    const answer = async (meta: MessageMetaManifest) => {
+    const answer = async (index: FileReviewIndex) => {
       resetReviewCache();
       try {
         return await withLocaleRegistry(registry, () =>
-          withMessageSource(sourceWith({ de: { meta } }), () =>
-            isLocaleIndexable("de"),
-          ),
+          withFileReviewIndex(index, () => isLocaleIndexable("de")),
         );
       } finally {
         resetReviewCache();
       }
     };
-    expect(await answer(metas.de)).toBe(false);
+    expect(await answer(fileReviewIndexOf([]))).toBe(false);
     expect(await answer(reviewed)).toBe(true);
   });
 });
@@ -875,7 +877,6 @@ describe("T-39: re-runs keep the drafts, and check 10's four faults (AC-39)", ()
         tree = withLeaf(tree, key, value);
         meta[key] = {
           source: "machine",
-          reviewed: false,
           sourceHash: sha256(enValues.get(key) ?? ""),
         };
       }
