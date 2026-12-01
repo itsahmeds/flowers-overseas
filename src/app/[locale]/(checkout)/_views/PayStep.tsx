@@ -15,11 +15,13 @@
  *
  * Nothing renders in `demo` or `closed`: spec 010's demo place control stays as it is (AC-3).
  */
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 
 import { COMPANY, whatsappHref } from "@/config/company";
 import type { LocaleCode } from "@/config/locales";
+import { requestCspNonce } from "@/lib/csp";
 import {
   chosenAddonNameKeys,
   type Confirmation,
@@ -56,6 +58,7 @@ import {
   PreContractBlock,
   type PreContractBlockProps,
   exactLineItems,
+  walletSlotsScript,
 } from "@/modules/ui/checkout/payment";
 
 import {
@@ -525,65 +528,78 @@ export async function ExpressArea({
       all(key),
     ]),
   );
+  // Before the panel, so it runs before the panel paints (`walletSlotsScript`, X.9, G5).
+  const nonce = requestCspNonce(await headers());
   return (
-    <ExpressCheckoutPanel
-      declined={payDeclinedAction}
-      dividerLabel={all("checkout.express.or")}
-      heading={all("checkout.express.heading")}
-      locale={locale}
-      messageKeys={EXPRESS_MESSAGE_KEYS}
-      messages={messages}
-      payExpress={payExpressStepAction}
-      price={{
-        message: t.markup("price.changed", {
-          old: OLD_SLOT,
-          new: NEW_SLOT,
-          b: (chunks) => `<b>${chunks}</b>`,
-        }),
-        confirm: t("price.confirm", { new: NEW_SLOT }),
-      }}
-      priceConfirm={confirmPrice}
-      privacy={
-        <p
-          className="text-ink-2 m-0 text-sm leading-[1.45]"
-          data-fo-express-privacy=""
-        >
-          {privacyBefore}
-          {infoPageExists("privacy", locale) ? (
-            <a
-              className="text-link underline underline-offset-[4px]"
-              href={infoPagePath("privacy", locale)}
-            >
-              {all("footer.link.privacy")}
-            </a>
-          ) : null}
-          {privacyAfter}
-        </p>
-      }
-      view={{
-        preparation: prepared.preparation,
-        methods,
-        lineItems,
-        expected: { amountMinor: total.amountMinor, currency: total.currency },
-        businessName: COMPANY.tradingName,
-      }}
-    >
-      <CompactPreContractBlock
-        cancellation={all("checkout.legal.cancellation")}
-        deliveries={compactDeliveries(all, items, locale)}
-        included={all("catalog.price.inclusive")}
-        links={legalLinks(all, locale)}
-        title={all("payments.step.preContractTitle")}
-        total={formatMoney(total, locale)}
-        trader={[
-          COMPANY.tradingName,
-          ...(COMPANY.legalName === undefined ? [] : [COMPANY.legalName]),
-        ].join(" · ")}
-        {...(screen.mode === "test"
-          ? { draftLabel: all("payments.step.draftLabel") }
-          : {})}
+    <>
+      <script
+        dangerouslySetInnerHTML={{ __html: walletSlotsScript(methods) }}
+        data-fo-wallet-probe=""
+        nonce={nonce ?? undefined}
+        suppressHydrationWarning
       />
-    </ExpressCheckoutPanel>
+      <ExpressCheckoutPanel
+        declined={payDeclinedAction}
+        dividerLabel={all("checkout.express.or")}
+        heading={all("checkout.express.heading")}
+        locale={locale}
+        messageKeys={EXPRESS_MESSAGE_KEYS}
+        messages={messages}
+        payExpress={payExpressStepAction}
+        price={{
+          message: t.markup("price.changed", {
+            old: OLD_SLOT,
+            new: NEW_SLOT,
+            b: (chunks) => `<b>${chunks}</b>`,
+          }),
+          confirm: t("price.confirm", { new: NEW_SLOT }),
+        }}
+        priceConfirm={confirmPrice}
+        privacy={
+          <p
+            className="text-ink-2 m-0 text-sm leading-[1.45]"
+            data-fo-express-privacy=""
+          >
+            {privacyBefore}
+            {infoPageExists("privacy", locale) ? (
+              <a
+                className="text-link underline underline-offset-[4px]"
+                href={infoPagePath("privacy", locale)}
+              >
+                {all("footer.link.privacy")}
+              </a>
+            ) : null}
+            {privacyAfter}
+          </p>
+        }
+        view={{
+          preparation: prepared.preparation,
+          methods,
+          lineItems,
+          expected: {
+            amountMinor: total.amountMinor,
+            currency: total.currency,
+          },
+          businessName: COMPANY.tradingName,
+        }}
+      >
+        <CompactPreContractBlock
+          cancellation={all("checkout.legal.cancellation")}
+          deliveries={compactDeliveries(all, items, locale)}
+          included={all("catalog.price.inclusive")}
+          links={legalLinks(all, locale)}
+          title={all("payments.step.preContractTitle")}
+          total={formatMoney(total, locale)}
+          trader={[
+            COMPANY.tradingName,
+            ...(COMPANY.legalName === undefined ? [] : [COMPANY.legalName]),
+          ].join(" · ")}
+          {...(screen.mode === "test"
+            ? { draftLabel: all("payments.step.draftLabel") }
+            : {})}
+        />
+      </ExpressCheckoutPanel>
+    </>
   );
 }
 

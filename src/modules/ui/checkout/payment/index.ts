@@ -37,7 +37,11 @@ export {
   NEW_SLOT,
   OLD_SLOT,
   PRIVACY_LINK_SLOT,
+  WALLET_SLOTS_ATTRIBUTE,
+  expressSlots,
   payerOf,
+  walletSlotsHint,
+  walletSlotsScript,
 } from "./express-controller.ts";
 export type {
   ExpressAnswer,
