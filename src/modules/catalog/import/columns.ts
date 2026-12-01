@@ -116,17 +116,17 @@ function list(
 }
 
 /** The copy fields of one locale, in the copy tab's order. */
-export const COPY_FIELDS = [
+export const IMPORT_COPY_FIELDS = [
   "name",
   "slug",
   "description",
   "seo_title",
   "seo_description",
 ] as const;
-export type CopyField = (typeof COPY_FIELDS)[number];
+export type ImportCopyField = (typeof IMPORT_COPY_FIELDS)[number];
 
 function copyColumns(locale: LocaleCode): ImportColumn[] {
-  return COPY_FIELDS.map((field) =>
+  return IMPORT_COPY_FIELDS.map((field) =>
     column(`${field}_${locale}`, "product", "text", {
       locale,
       requiredOnCreate:

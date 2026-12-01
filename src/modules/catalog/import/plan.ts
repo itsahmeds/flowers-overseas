@@ -36,7 +36,7 @@ import {
 } from "../validate/catalogue";
 import { type RuleId, isHardRule } from "../validate/rules";
 
-import { COPY_FIELDS, IMPORT_COLUMNS, type CopyField } from "./columns";
+import { IMPORT_COPY_FIELDS, IMPORT_COLUMNS, type ImportCopyField } from "./columns";
 import { type ParsedImport, type ParsedRow } from "./parse";
 import { asciiFoldSlug } from "./slug";
 
@@ -188,7 +188,7 @@ export const PlanChangeSchema = z
   .strict();
 export type PlanChange = z.infer<typeof PlanChangeSchema>;
 
-export const PlanPriceSchema = z
+export const ImportPriceSchema = z
   .object({
     country: z.string(),
     currency: z.string(),
@@ -201,7 +201,7 @@ export const PlanPriceSchema = z
     flagged: z.boolean(),
   })
   .strict();
-export type PlanPrice = z.infer<typeof PlanPriceSchema>;
+export type ImportPrice = z.infer<typeof ImportPriceSchema>;
 
 export const PlanRowSchema = z
   .object({
@@ -212,7 +212,7 @@ export const PlanRowSchema = z
     outcome: z.enum(OUTCOMES),
     changes: z.array(PlanChangeSchema),
     issues: z.array(PlanIssueSchema),
-    price: PlanPriceSchema.nullable(),
+    price: ImportPriceSchema.nullable(),
     /** Slugs made from the name on a create row, per locale. */
     derivedSlugs: z.array(z.object({ locale: z.string(), slug: z.string() }).strict()),
   })
@@ -265,7 +265,7 @@ const DETAIL_COLUMNS = [
   "partner_only",
 ] as const;
 
-const COPY_KEY: Readonly<Record<CopyField, keyof SnapshotCopy>> = {
+const COPY_KEY: Readonly<Record<ImportCopyField, keyof SnapshotCopy>> = {
   name: "name",
   slug: "slug",
   description: "description",
@@ -386,7 +386,7 @@ function planProduct(
   }
   // Copy, per locale.
   for (const locale of launchLocales) {
-    const filled = COPY_FIELDS.filter((field) => group.values.has(`${field}_${locale}`));
+    const filled = IMPORT_COPY_FIELDS.filter((field) => group.values.has(`${field}_${locale}`));
     const altFilled = group.values.has(`primary_alt_${locale}`);
     if (filled.length === 0 && !altFilled) continue;
     if (!actor.locales.includes(locale)) {
@@ -396,7 +396,7 @@ function planProduct(
     }
     if (filled.length === 0) continue;
     const before = existing?.copy[locale];
-    const value = (field: CopyField): string =>
+    const value = (field: ImportCopyField): string =>
       group.values.get(`${field}_${locale}`) ?? (before === undefined ? "" : String(before[COPY_KEY[field]]));
     let slug = value("slug");
     const nameColumn = `name_${locale}`;
@@ -426,7 +426,7 @@ function planProduct(
       seoTitle: value("seo_title"),
       seoDescription: value("seo_description"),
     };
-    const fieldColumn: Readonly<Record<string, CopyField>> = {
+    const fieldColumn: Readonly<Record<string, ImportCopyField>> = {
       name: "name",
       description: "description",
       seoTitle: "seo_title",
@@ -559,7 +559,7 @@ function floristPrice(context: RowContext, firstOfSize: boolean): { changes: Pla
 }
 
 /** The selling price of the row's (product, size, country). */
-function sellingPrice(context: RowContext, payout: Payout | undefined): PlanPrice | null {
+function sellingPrice(context: RowContext, payout: Payout | undefined): ImportPrice | null {
   const { row, existing, snapshot, actor, issues } = context;
   const iso2 = row.cells["country"];
   const tierKey = row.cells["size"];
@@ -693,7 +693,7 @@ export function planImport(parsed: ParsedImport, snapshot: ImportSnapshot, actor
     const sku = row.cells["sku"];
     const plan = sku === undefined ? undefined : plans.get(sku);
     const changes: PlanChange[] = [];
-    let price: PlanPrice | null = null;
+    let price: ImportPrice | null = null;
     let derivedSlugs: { locale: string; slug: string }[] = [];
     if (plan !== undefined && sku !== undefined) {
       const firstOfSku = plan.group.rows[0]?.line === row.line;
@@ -779,7 +779,7 @@ export function floristExportRows(
     for (const locale of launchLocales.filter((code) => locales.includes(code))) {
       const text = item.copy[locale];
       if (text === undefined) continue;
-      for (const field of COPY_FIELDS) {
+      for (const field of IMPORT_COPY_FIELDS) {
         const value = String(text[COPY_KEY[field]]);
         if (value !== "") copy[`${field}_${locale}`] = value;
       }
