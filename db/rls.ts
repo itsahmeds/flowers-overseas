@@ -323,6 +323,9 @@ export const STAFF_ONLY_TABLES = [
   // two risk tables an admin decides on (approve, cancel, block), audited by `audit_row_change()`.
   "risk_review",
   "risk_blocklist",
+  // spec 012b §14.9 (migration `0062_catalogue_import`, TASK-319): one bulk upload and its preview;
+  // admin reads and the import commands write, `system` for the payload sweep. Audited.
+  "catalogue_import",
   // spec 012 (migration `0014_admin_identity`, TASK-217): the admin profile and the sign-in
   // core's send log. RLS and the staff policy are in `0014` itself, not in `0011`.
   "admin_profile",

@@ -118,6 +118,8 @@
  *    card; for an unpaid plan also its buyer snapshot.
  *  - `merchant_feed_check` (90 days after the run started, delete; spec 046 §5.1, AC-24;
  *    TASK-454): the Google feed parity runs, which hold public values only.
+ *  - `catalogue_import_payload` (1 day after upload; spec 012b §14.9, AC-47; TASK-319): an upload's
+ *    cell text becomes null and a `previewed` upload `expired`; the counts stay.
  *  A key with no handler here is reported `no_handler` and nothing is written for it.
  *
  * `dryRun` writes nothing — no row, no object — and reports the same counts, because every count
@@ -1505,6 +1507,35 @@ const merchantFeedChecks: PolicyHandler = async ({ db, cutoff, dryRun }) => {
 };
 
 /**
+ * `catalogue_import_payload` (1 day after upload, pseudonymise; spec 012b §14.9, AC-47; TASK-319):
+ * an upload's cell text is set to null and a `previewed` upload becomes `expired`; the counts,
+ * plan hash and status of every upload stay.
+ */
+const catalogueImportPayload: PolicyHandler = async ({
+  db,
+  cutoff,
+  dryRun,
+}) => {
+  const due = sql`created_at <= ${ts(cutoff)} AND (payload IS NOT NULL OR status = 'previewed')`;
+  const counted = await rows<{ count: number }>(
+    db,
+    sql`SELECT count(*)::int AS count FROM public.catalogue_import WHERE ${due}`,
+  );
+  if (!dryRun) {
+    await db.execute(sql`
+      UPDATE public.catalogue_import
+         SET payload = NULL,
+             status = CASE WHEN status = 'previewed' THEN 'expired' ELSE status END
+       WHERE ${due}`);
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: { catalogue_import: counted[0]?.count ?? 0 },
+    skipped: {},
+  };
+};
+
+/**
  * `referral_chain` (spec 050 §5.1, AC-43): a referral created before the cut-off, with its credit
  * grant and that grant's movements, once no grant of the chain has credit left; a `restore` grant
  * granted before the cut-off with nothing left, with its movements. The sweep's `system` role and
@@ -1616,6 +1647,7 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   subscription_unpaid: subscriptionUnpaid,
   business_enquiry: businessEnquiries,
   merchant_feed_check: merchantFeedChecks,
+  catalogue_import_payload: catalogueImportPayload,
   referral_chain: referralChain,
   card_fingerprint_hmac: cardFingerprintHmac,
 };
