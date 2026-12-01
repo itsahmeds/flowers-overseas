@@ -13,7 +13,8 @@
  *  - With `--target`, from that database's `public.review_file_heads()` (migration `0057`),
  *    read-only. `scripts/build.ts` runs this step (`fileReviewBuildStep`) wherever the build reads
  *    the database, so an approval recorded in `/admin/translations` reaches the next build; a
- *    failed read fails the build (§2.0 item 2: no build without the database).
+ *    failed read fails the build (§2.0 item 2: no build without the database). The build
+ *    completes the database's rows with the committed file's (`withCommittedRows`).
  *
  * The target URL is never printed (it carries a password); no attester name is read (§8).
  */
@@ -28,9 +29,11 @@ import {
 } from "../src/lib/build-login.ts";
 import { AttestationsFileSchema } from "../src/modules/i18n/attestation.ts";
 import {
+  type FileReviewHead,
   type FileReviewIndexFile,
   fileReviewIndexFileOf,
   formatFileReviewIndexFile,
+  sortFileReviewHeads,
 } from "../src/modules/i18n/file-review.ts";
 import { readIndexFromDatabase } from "./attestations-import.ts";
 
@@ -56,6 +59,26 @@ export function indexFromAttestationsFile(
   return fileReviewIndexFileOf(file.rows);
 }
 
+/**
+ * The database's heads, completed by the committed ledger file's: a subject keeps the newer of
+ * the two rows (the database's on the same day). The committed rows are ledger rows `db:seed`
+ * replays into every database, so this changes nothing once they are replayed, and a build that
+ * runs before the replay cannot read every imported approval as missing.
+ */
+export function withCommittedRows(
+  database: FileReviewIndexFile,
+  committed: FileReviewIndexFile,
+): FileReviewIndexFile {
+  const key = (head: FileReviewHead): string =>
+    `${head[0]}|${head[1]}|${head[2]}`;
+  const heads = new Map(database.heads.map((head) => [key(head), head]));
+  for (const head of committed.heads) {
+    const seen = heads.get(key(head));
+    if (seen === undefined || head[7] > seen[7]) heads.set(key(head), head);
+  }
+  return { version: 1, heads: sortFileReviewHeads([...heads.values()]) };
+}
+
 /** The build's step: where the deployment reads the database, the index from its ledger. */
 export async function fileReviewBuildStep(
   environment: Readonly<Record<string, string | undefined>> = process.env,
@@ -73,7 +96,10 @@ export async function fileReviewBuildStep(
     );
     return;
   }
-  const index = await read(environment[BUILD_DATABASE_URL_KEY] ?? "");
+  const index = withCommittedRows(
+    await read(environment[BUILD_DATABASE_URL_KEY] ?? ""),
+    indexFromAttestationsFile(),
+  );
   writeFileSync(INDEX_PATH, formatFileReviewIndexFile(index));
   console.log(
     `review-index: the database, ${String(index.heads.length)} repository subjects read through the build login`,

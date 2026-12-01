@@ -21,7 +21,11 @@ Spec 012b §12 slice B task 11. Founder approval 2026-10-20, "all defaults, keep
 
 One dated bullet per `/review`, newest last.
 
-_None recorded._
+- 2026-12-01 (implementer of PR #580): not built; the session's budget went to TASK-302's cutover.
+  Start from TASK-302's brief: the ledger already holds `message`, `corridor_file` and
+  `info_page_file` subjects, `getFileReviewIndex().state()` gives reviewed, stale, edited and
+  imported-not-re-read per subject, and `attest()` needs a file-subject path that takes the hash the
+  deployment serves (the database cannot hash repository text).
 
 ## Escalations
 

@@ -23,7 +23,10 @@ import {
   formatParityDifferences,
   planFileImport,
 } from "../../scripts/attestations-files.ts";
-import { indexFromAttestationsFile } from "../../scripts/review-index.ts";
+import {
+  indexFromAttestationsFile,
+  withCommittedRows,
+} from "../../scripts/review-index.ts";
 import { parseInfoFile } from "../../src/modules/content/parse.ts";
 import { parseCorridorContentShape } from "../../src/modules/geo/content/parse.ts";
 import { countryContentProviderOf } from "../../src/modules/geo/content/provider.ts";
@@ -294,5 +297,23 @@ describe("T-32: an attested file or string is reviewed for its exact text (AC-32
     expect(
       strings.state("message", "a.b", "pl", "Cześć!", "Hello").reviewed,
     ).toBe(false);
+  });
+});
+
+describe("the build's index: the database's rows, completed by the committed ledger's", () => {
+  it("keeps a committed approval the database has not replayed, and the database's newer decision", () => {
+    const approved = head("message", "a.b", "pl", "Cześć");
+    const requested: FileReviewHead = [
+      ...approved.slice(0, 5),
+      "changes_requested",
+      "admin",
+      "2026-12-02",
+    ] as FileReviewHead;
+    const other = head("message", "c.d", "pl", "Dzień dobry");
+    const merged = withCommittedRows(
+      { version: 1, heads: [requested] },
+      { version: 1, heads: [approved, other] },
+    );
+    expect(merged.heads).toStrictEqual([requested, other]);
   });
 });
