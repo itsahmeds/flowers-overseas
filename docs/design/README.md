@@ -556,6 +556,29 @@ Two read-mostly admin pairs in the spec 012 admin system. Feeds: every eligible 
 | Alerts: the log with filters and channel tiles, quiet hours and Send test alert; empty, filtered empty, resolved, push not configured, staging push off, settings errors, saved and sent, ops without settings, polling paused, error, no permission, the Flags go-live refusal, the admin home counter | `wireframes/admin-alerts-desktop.dc.html` · `wireframes/admin-alerts-mobile.dc.html` | 025 (TASK-490) |
 | One alert: summary, context, notification timeline, Acknowledge, Resolve; acknowledged in Pushover or here, resolved by hand or by the monitor, component alert, test-mode order, the test alert, held and storm deliveries, stale action, no `orders.view`, 403, 404 | `wireframes/admin-alert-detail-desktop.dc.html` · `wireframes/admin-alert-detail-mobile.dc.html` | 025 (TASK-490) |
 
+### Peak days and the translations queue (spec 024, spec 012b)
+
+Spec 024's two capacity screens and the translations queue spec 012b slice B built without a board.
+**Your days** is the florist's own list of the next 60 days in the spec 011 florist system
+(390 first; en drawn, de and pl as states with their text-length notes): booked of capacity per
+date, busy days by occasion name, the usual number, one day's number, days off, and the two
+refusals that protect accepted orders; no buyer price or surcharge. The **country delivery
+calendar** is a month grid plus a list per country in the spec 012 admin system: kind, surcharge,
+order-by, cap, florist sum, held, remaining and state per date, the florist breakdown for the
+selected date, the peak and closed row editor, and “Suggest peak days for {year}”. The
+**translations queue** board was drawn after PR 586 shipped; its annotation lists every
+“Implementation differs” item as a fix task.
+
+Proposed parts (drawn in each board's CSS, not yet in `system/components.dc.html`): `DayRow` and
+`NumberStepper` (florist), `AdminMonthGrid` with its compact 390 form, and an admin radio group.
+They move to the system sheet when the task that ships them lands.
+
+| Page type | Wireframe artboards | Owning spec |
+|---|---|---|
+| Florist Your days: 60 days, change open, saving, saved, below committed, day off with orders, day off, Sunday busy day not set, set by us, usual number error, did not save, empty, paused, German, Polish, menu | `wireframes/florist-days-desktop.dc.html` · `wireframes/florist-days-mobile.dc.html` | 024 (TASK-498) |
+| Country delivery calendar: month grid and list, florist breakdown, editor; suggest dialog, closed holiday, cap below held, field errors, closed day, saved, retire, read only, demo country, capacity flag off, empty month, entry card, error, no permission | `wireframes/admin-country-calendar-desktop.dc.html` · `wireframes/admin-country-calendar-mobile.dc.html` | 024 (TASK-498) |
+| Translations queue and its review row: populated, request change with note error, approved, change requested, refused, language not held, English, long page text, database text, empty, filtered empty, error, no permission | `wireframes/admin-translations-desktop.dc.html` · `wireframes/admin-translations-mobile.dc.html` | 012b (TASK-303) |
+
 ### Emails (spec 016)
 
 Not pages: nothing is indexed and nothing is in `plan/05`. One React Email layout under `emails/` with an `audience` prop, one template per key of spec 016 §5.2, each with a plain-text part. The 1440 sheet draws each email at 600 px beside its plain text, its build notes (trigger, what it carries, every string marked verbatim or proposed with its key) and its states; the 390 sheet draws it at 375 px, as a phone mail client shows it.
