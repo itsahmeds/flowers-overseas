@@ -22,7 +22,7 @@ export function lastUseDay(expiresAt: Date): Date {
 }
 
 const day = (date: Date, locale: LocaleCode) =>
-  formatDate(date, locale, "dayMonthYear", "UTC");
+  formatDate(date, locale, "longDate", "UTC");
 
 const CARD =
   "bg-card rounded-field grid gap-[14px] p-[20px] shadow-[inset_0_0_0_1px_var(--color-rule)] md:p-[24px]";

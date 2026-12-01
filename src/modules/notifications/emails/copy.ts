@@ -44,6 +44,8 @@ const NAMESPACES = [
   "tracking",
   "payments",
   "checkout",
+  // Spec 050 (TASK-486): B1's referral block for a consenting buyer, in the share block's words.
+  "orderConfirmation",
 ] as const;
 
 type LooseTranslate = (key: string, values?: Values) => string;

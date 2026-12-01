@@ -15,7 +15,11 @@ import type { ReactElement } from "react";
 
 import type { LocaleCode } from "@/config/locales";
 import { formatList, formatMoney, localePath } from "@/modules/i18n";
-import { checkoutButtonClass } from "@/modules/ui/checkout";
+import {
+  checkoutButtonClass,
+  codeSlot,
+  withCodes,
+} from "@/modules/ui/checkout";
 
 import { invitePath, type OfferMoney, type ShareOffer } from "../surfaces";
 import { ShareActions } from "./ShareActions";
@@ -136,14 +140,9 @@ export async function ShareBlock({
             />
           </div>
         </div>
-        <p className="text-ink-2 m-0 text-sm">
-          {t.rich("codeLabel", {
+        <p className="text-ink-2 [&_bdi]:text-ink m-0 text-sm [&_bdi]:font-bold [&_bdi]:tracking-[0.08em]">
+          {withCodes(t("codeLabel", { code: codeSlot("code") }), {
             code: offer.code,
-            c: (chunks) => (
-              <bdi className="text-ink font-bold tracking-[0.08em]" dir="ltr">
-                {chunks}
-              </bdi>
-            ),
           })}
         </p>
         <div className="flex flex-wrap gap-[10px] max-md:grid max-md:grid-cols-2">

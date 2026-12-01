@@ -37,7 +37,7 @@ import {
 import { localePath } from "@/modules/i18n";
 import {
   invitePath,
-  orderShareOffer,
+  orderShareOffer as referrerShare,
   referralsProgrammeOn,
 } from "@/modules/referrals";
 
@@ -97,14 +97,14 @@ async function b1Referral(
     SELECT c.marketing_consent FROM "order" o JOIN customer c ON c.id = o.customer_id
      WHERE o.id = ${orderId}`);
   if (row?.["marketing_consent"] !== true) return null;
-  const offer = await orderShareOffer(executor, orderId);
-  if (offer === null) return null;
+  const share = await referrerShare(executor, orderId);
+  if (share === null) return null;
   return {
-    link: `${origin}${invitePath(locale, offer.code)}`,
-    code: offer.code,
-    reward: offer.reward,
-    minimum: offer.minimum,
-    others: [...offer.others],
+    link: `${origin}${invitePath(locale, share.code)}`,
+    code: share.code,
+    reward: share.reward,
+    minimum: share.minimum,
+    others: [...share.others],
     termsUrl: `${origin}${localePath(locale, "legal", "referral")}`,
   };
 }
