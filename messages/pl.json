@@ -1292,6 +1292,56 @@
     },
     "submit": "Dalej"
   },
+  "florist": {
+    "days": {
+      "title": "Twoje dni",
+      "intro": "Ile zamówień możesz przyjąć każdego dnia. Nigdy nie wyślemy Ci więcej, niż pokazuje ta liczba.",
+      "usual": {
+        "title": "Twoja zwykła liczba",
+        "value": "{count, plural, one {# zamówienie dziennie} few {# zamówienia dziennie} many {# zamówień dziennie} other {# zamówienia dziennie}}",
+        "note": "Dni ustawione przez Ciebie zachowują własną liczbę.",
+        "change": "Zmień",
+        "changeLabel": "Zmień swoją zwykłą liczbę",
+        "label": "Zamówienia, które możesz przyjąć w zwykły dzień",
+        "hint": "Od 1 do 500. Dni ustawione przez Ciebie zachowują własną liczbę.",
+        "error": "Wpisz liczbę całkowitą od 1 do 500.",
+        "belowCommitted": "{committed, plural, one {Masz już # zamówienie na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} few {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} many {Masz już # zamówień na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} other {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.}}"
+      },
+      "range": "Najbliższe 60 dni",
+      "booked": "{capacity, plural, one {Zarezerwowane: {booked} z #} few {Zarezerwowane: {booked} z #} many {Zarezerwowane: {booked} z #} other {Zarezerwowane: {booked} z #}}",
+      "busy": "Ruchliwy dzień: {occasion}",
+      "setByYou": "Ustawione przez Ciebie",
+      "setByUs": "Ustawione przez nas",
+      "dayOff": "Dzień wolny",
+      "noDelivery": "Bez dostaw",
+      "holiday": "Święto, bez dostaw",
+      "notSet": "Na ten dzień nie ustawiono liczby, więc tego dnia nie przyjdą zamówienia.",
+      "setNumber": "Ustaw liczbę",
+      "setNumberLabel": "Ustaw liczbę, {date}",
+      "change": "Zmień",
+      "changeLabel": "Zmień, {date}",
+      "edit": {
+        "label": "Zamówienia, które możesz przyjąć tego dnia",
+        "have": "Zamówienia, które już masz: {committed}",
+        "hint": "Od {min} do 500.",
+        "save": "Zapisz",
+        "saving": "Zapisywanie",
+        "useUsual": "Użyj mojej zwykłej liczby ({usual})",
+        "dayOff": "Ustaw jako dzień wolny",
+        "reopen": "Otwórz ten dzień ponownie",
+        "fewer": "O jedno mniej",
+        "more": "O jedno więcej",
+        "error": "Wpisz liczbę całkowitą od {min} do 500."
+      },
+      "saved": "Zapisano.",
+      "error": "Nie udało się zapisać. Spróbuj ponownie.",
+      "empty": "Twój obszar dostaw nie jest jeszcze ustawiony. Gdy będzie, pojawi się tu najbliższe 60 dni.",
+      "refused": {
+        "belowCommitted": "{committed, plural, one {Masz już # zamówienie na ten dzień, więc liczba nie może być niższa niż #.} few {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.} many {Masz już # zamówień na ten dzień, więc liczba nie może być niższa niż #.} other {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.}}",
+        "dayOffHasOrders": "Masz już zamówienia na ten dzień, więc nie może to być dzień wolny. Aby to omówić, zadzwoń do nas: {support}."
+      }
+    }
+  },
   "floristAuth": {
     "confirmSubmit": "Przejdź do zamówień",
     "demoNotice": "<b>Demo:</b> to przykładowe zamówienia. Nikt nie płaci i nic nie jest dostarczane.",

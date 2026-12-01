@@ -1292,6 +1292,56 @@
     },
     "submit": "Weiter"
   },
+  "florist": {
+    "days": {
+      "title": "Ihre Tage",
+      "intro": "Wie viele Aufträge Sie an jedem Tag annehmen können. Wir senden Ihnen nie mehr als die angezeigte Zahl.",
+      "usual": {
+        "title": "Ihre übliche Zahl",
+        "value": "{count, plural, one {# Auftrag pro Tag} other {# Aufträge pro Tag}}",
+        "note": "Tage, die Sie selbst festlegen, behalten ihre eigene Zahl.",
+        "change": "Ändern",
+        "changeLabel": "Ihre übliche Zahl ändern",
+        "label": "Aufträge, die Sie an einem üblichen Tag annehmen können",
+        "hint": "Von 1 bis 500. Tage, die Sie selbst festlegen, behalten ihre eigene Zahl.",
+        "error": "Geben Sie eine ganze Zahl von 1 bis 500 ein.",
+        "belowCommitted": "{committed, plural, one {Sie haben schon # Auftrag an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.} other {Sie haben schon # Aufträge an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.}}"
+      },
+      "range": "Die nächsten 60 Tage",
+      "booked": "{capacity, plural, one {{booked} von # gebucht} other {{booked} von # gebucht}}",
+      "busy": "Hochbetrieb: {occasion}",
+      "setByYou": "Von Ihnen festgelegt",
+      "setByUs": "Von uns festgelegt",
+      "dayOff": "Freier Tag",
+      "noDelivery": "Keine Lieferungen",
+      "holiday": "Feiertag, keine Lieferungen",
+      "notSet": "Für diesen Tag ist keine Zahl festgelegt, daher kommen an diesem Tag keine Aufträge.",
+      "setNumber": "Zahl festlegen",
+      "setNumberLabel": "Zahl festlegen, {date}",
+      "change": "Ändern",
+      "changeLabel": "Ändern, {date}",
+      "edit": {
+        "label": "Aufträge, die Sie an diesem Tag annehmen können",
+        "have": "Aufträge, die Sie schon haben: {committed}",
+        "hint": "Von {min} bis 500.",
+        "save": "Speichern",
+        "saving": "Wird gespeichert",
+        "useUsual": "Meine übliche Zahl verwenden ({usual})",
+        "dayOff": "Zum freien Tag machen",
+        "reopen": "Diesen Tag wieder öffnen",
+        "fewer": "Einen weniger",
+        "more": "Einen mehr",
+        "error": "Geben Sie eine ganze Zahl von {min} bis 500 ein."
+      },
+      "saved": "Gespeichert.",
+      "error": "Das wurde nicht gespeichert. Bitte versuchen Sie es noch einmal.",
+      "empty": "Ihr Liefergebiet ist noch nicht eingerichtet. Sobald es das ist, erscheinen hier Ihre nächsten 60 Tage.",
+      "refused": {
+        "belowCommitted": "{committed, plural, one {Sie haben für diesen Tag schon # Auftrag, daher kann die Zahl nicht unter # liegen.} other {Sie haben für diesen Tag schon # Aufträge, daher kann die Zahl nicht unter # liegen.}}",
+        "dayOffHasOrders": "Sie haben für diesen Tag schon Aufträge, daher kann er kein freier Tag sein. Um es zu besprechen, rufen Sie uns an: {support}."
+      }
+    }
+  },
   "floristAuth": {
     "confirmSubmit": "Weiter zu Ihren Aufträgen",
     "demoNotice": "<b>Demo:</b> Das sind Beispielaufträge. Niemand zahlt und nichts wird geliefert.",

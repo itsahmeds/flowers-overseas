@@ -13538,5 +13538,413 @@
   "emails.ops.capacity.readiness.floristDefault": {
     "source": "human",
     "sourceHash": "38225d5cd780df4d62a567b8f9fc8b6d4ee79a0f6ff233dca811448e7ea98dee"
+  },
+  "admin.calendar.title": {
+    "source": "human",
+    "sourceHash": "8b6baee851e157107ae172ac50bded25c86f7f3854afe6b943a088d703e342f1"
+  },
+  "admin.calendar.sub": {
+    "source": "human",
+    "sourceHash": "58eae63bbfd05477afeb1b7866b73163e7a7c726be696ab6a6754c7ab808d9b2"
+  },
+  "admin.calendar.back": {
+    "source": "human",
+    "sourceHash": "9721c3dbd3f47ae663c793ce5f3bc1bbd9157aabebf9e915d779d1286dc434db"
+  },
+  "admin.calendar.month.previous": {
+    "source": "human",
+    "sourceHash": "6a2769502a5dda78a083f84a659c0977c548508669688897a267a5ce53bd3c5e"
+  },
+  "admin.calendar.month.next": {
+    "source": "human",
+    "sourceHash": "74e53211fef4b4d4d93f0cf221d0920174e216cb7e9343ff37dafa3278c1b034"
+  },
+  "admin.calendar.month.label": {
+    "source": "human",
+    "sourceHash": "310ca503ef36f177ddbc760463fcaec1edc6eca12bfd590ad7bb244b31e59543"
+  },
+  "admin.calendar.suggest": {
+    "source": "human",
+    "sourceHash": "4bcc1a878ec27fd84bc620162a61965f0ec8d77ec99542f9406ee50d6ef955d0"
+  },
+  "admin.calendar.add.label": {
+    "source": "human",
+    "sourceHash": "5bf72fb288c3267ba2663746945f23df599078b8ac2e0f373a1a19e90423d546"
+  },
+  "admin.calendar.add.field": {
+    "source": "human",
+    "sourceHash": "99c40ab405926cb5ad1def9cff4d7ce624f8f8abfff4e85f655347fcb949d08e"
+  },
+  "admin.calendar.add.submit": {
+    "source": "human",
+    "sourceHash": "5bf72fb288c3267ba2663746945f23df599078b8ac2e0f373a1a19e90423d546"
+  },
+  "admin.calendar.caption": {
+    "source": "human",
+    "sourceHash": "6e44adb9d84793afc0ead538819f10ca1db225064d81b79ff05b499fdadc3c14"
+  },
+  "admin.calendar.legend": {
+    "source": "human",
+    "sourceHash": "c7e0564a5c208fdb5c5b56ab3174aa054b504d1056898e98d91ee68e355179bc"
+  },
+  "admin.calendar.kind.peak": {
+    "source": "human",
+    "sourceHash": "a57feec7a920808a935c29765ab0ba932c38b0dd6b5ae455be46475ce40d9d2a"
+  },
+  "admin.calendar.kind.closed": {
+    "source": "human",
+    "sourceHash": "c21ead0614e7e1b70edb3759e1d19ca1e12e6036980d10bfb73052fb1a018efa"
+  },
+  "admin.calendar.kind.regular": {
+    "source": "human",
+    "sourceHash": "b455784ab53072773e72df494aa4b12ac467976447e250c694c11b6f1268e235"
+  },
+  "admin.calendar.state.open": {
+    "source": "human",
+    "sourceHash": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942"
+  },
+  "admin.calendar.state.full": {
+    "source": "human",
+    "sourceHash": "008dacb6d1e85bd8c0ae9661c4472810ef75537f690dd75d77fc74ca62f78fec"
+  },
+  "admin.calendar.state.noFlorists": {
+    "source": "human",
+    "sourceHash": "9f1db8e9a5d504429ba642e9588b3ffe93f7e0135b8a4dd1cb0bb357b9ee949c"
+  },
+  "admin.calendar.state.notDeliveryDay": {
+    "source": "human",
+    "sourceHash": "cd4ad09be6d8df8c241d0fa72f42b4d407972fe536d00642e6eda180b10be922"
+  },
+  "admin.calendar.held": {
+    "source": "human",
+    "sourceHash": "6c578983da63622f9fb42d0a15ee2b8edb9a89d311893ef176dde31ec82c1046"
+  },
+  "admin.calendar.notCounted": {
+    "source": "human",
+    "sourceHash": "31110ef91ad7af6525ba28d272dc5788bdddd86a33564691d0011b35d142313e"
+  },
+  "admin.calendar.none": {
+    "source": "human",
+    "sourceHash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "admin.calendar.dateLink": {
+    "source": "human",
+    "sourceHash": "efb856db2f72a42e4cce8b698c7f36930f1268ceb64c809cf35fc8ddc260ce95"
+  },
+  "admin.calendar.column.date": {
+    "source": "human",
+    "sourceHash": "99c40ab405926cb5ad1def9cff4d7ce624f8f8abfff4e85f655347fcb949d08e"
+  },
+  "admin.calendar.column.kind": {
+    "source": "human",
+    "sourceHash": "f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7"
+  },
+  "admin.calendar.column.occasion": {
+    "source": "human",
+    "sourceHash": "f68e0b1ef1269baeea223f00199f2e45e5f8d4a4bddd585d7074efce4c33c435"
+  },
+  "admin.calendar.column.surcharge": {
+    "source": "human",
+    "sourceHash": "4e22536b849a07f2cab45573ab6e989b4a80211445b79cdb67b32777c8ea54a8"
+  },
+  "admin.calendar.column.orderBy": {
+    "source": "human",
+    "sourceHash": "8a37a5f07ad27256cbd1a66038b1974d3eafad1c07c96fcc81a24e9abd4550f1"
+  },
+  "admin.calendar.column.cap": {
+    "source": "human",
+    "sourceHash": "1257ac04471db97becf0cd70818dbd6e4437f11afefd321065f199a14d986cb9"
+  },
+  "admin.calendar.column.florists": {
+    "source": "human",
+    "sourceHash": "36191ae287a09a15058574e81d6342c84317d4226df019720e39409e10b69066"
+  },
+  "admin.calendar.column.held": {
+    "source": "human",
+    "sourceHash": "85cd61f8c3c8a01e655e88062f7f60a33127b6947903765e9a2a41037d24936e"
+  },
+  "admin.calendar.column.remaining": {
+    "source": "human",
+    "sourceHash": "f3e4352a5df650e5a198f98bba91af0e6d2102fe2a3d9825db4df85aebfbe39f"
+  },
+  "admin.calendar.column.state": {
+    "source": "human",
+    "sourceHash": "a3b50c476732c7409d297c3d7d0e23569fee5e08318553ae76041ab5fe60582e"
+  },
+  "admin.calendar.list": {
+    "source": "human",
+    "sourceHash": "d0b3fdb52e7b9e01cef90543550cb4e7949613dc8e87afa45af840c4850d6149"
+  },
+  "admin.calendar.orderByAt": {
+    "source": "human",
+    "sourceHash": "044843e884da372b3c507f76a5147ffa37c6d0f9d4c67259c09242215f685900"
+  },
+  "admin.calendar.monthNav": {
+    "source": "human",
+    "sourceHash": "09ca7551b3e906263974f25ca72053311851786e094889ad85e3edcfbc0c237b"
+  },
+  "admin.calendar.selected": {
+    "source": "human",
+    "sourceHash": "58dc8265a2e11142b999d8cfb97efd860e9a50b17e5eb47b5450833df81b9ead"
+  },
+  "admin.calendar.edit": {
+    "source": "human",
+    "sourceHash": "464c4ffd019e1e9691dcf0537c797353ef2b1c1d4833d3d463e5b74ae4547344"
+  },
+  "admin.calendar.orderByRule": {
+    "source": "human",
+    "sourceHash": "4006f6c3d6692fd7ca624af3afaedf10bd55340290298db8532cbae188c10bea"
+  },
+  "admin.calendar.breakdown.title": {
+    "source": "human",
+    "sourceHash": "785da1ea5e5d25afd4e6c837942237134a90cb0675a4bfb70ee5d13f5809b723"
+  },
+  "admin.calendar.breakdown.florist": {
+    "source": "human",
+    "sourceHash": "bc73228122425f9fbfab87602198c7d77b556ce31b0a87c7dd592c1f180ee3f6"
+  },
+  "admin.calendar.breakdown.city": {
+    "source": "human",
+    "sourceHash": "fc33f73246f48295702f404001e74d56f14d2f82689b2816422dc1a4c2ec4fb2"
+  },
+  "admin.calendar.breakdown.usual": {
+    "source": "human",
+    "sourceHash": "0f42435b74b4d8f86b510a1ef794231d6395218e7daa66b77cb419c4052aec79"
+  },
+  "admin.calendar.breakdown.thisDay": {
+    "source": "human",
+    "sourceHash": "16f586d3bd9050e6aac7bc440f013981705c101e0f86637b4a416c05d6ffd664"
+  },
+  "admin.calendar.breakdown.setBy": {
+    "source": "human",
+    "sourceHash": "bd6cc9a4cf4bcd646f0300f6d25c5e1e5afbd70e7cffad12d4602d758050415e"
+  },
+  "admin.calendar.breakdown.dayOff": {
+    "source": "human",
+    "sourceHash": "bbfddd1c2b86178a53395d0f34b9051a9555f288acace84aed6c4d4838f3f3bb"
+  },
+  "admin.calendar.breakdown.counts": {
+    "source": "human",
+    "sourceHash": "c3ea5bf706e433a11fad5d5d13c99621f2d29d42c2fd57bf486616330f54e12d"
+  },
+  "admin.calendar.breakdown.committed": {
+    "source": "human",
+    "sourceHash": "dd9061853d8b1498557341a82186e1d9087de502101d830b5d1bc2d560399eb0"
+  },
+  "admin.calendar.breakdown.byFlorist": {
+    "source": "human",
+    "sourceHash": "bc73228122425f9fbfab87602198c7d77b556ce31b0a87c7dd592c1f180ee3f6"
+  },
+  "admin.calendar.breakdown.byAdmin": {
+    "source": "human",
+    "sourceHash": "c1c224b03cd9bc7b6a86d77f5dace40191766c485cd55dc48caf9ac873335d6f"
+  },
+  "admin.calendar.breakdown.byUsual": {
+    "source": "human",
+    "sourceHash": "08e292c801d22b0ad5101b08607235fb2e107760ff18bd5ced794fbffa310f35"
+  },
+  "admin.calendar.breakdown.yes": {
+    "source": "human",
+    "sourceHash": "85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e"
+  },
+  "admin.calendar.breakdown.no": {
+    "source": "human",
+    "sourceHash": "1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d"
+  },
+  "admin.calendar.breakdown.foot": {
+    "source": "human",
+    "sourceHash": "2fb6e17c51f5b0c1f8bc355e067662d73e0bdf590e238b752137a8b8e6289396"
+  },
+  "admin.calendar.breakdown.note": {
+    "source": "human",
+    "sourceHash": "1abe30662023683cb0830bbcf656b4c3aa7a44928ca2c95e83a2dc962b5dbef1"
+  },
+  "admin.calendar.breakdown.empty": {
+    "source": "human",
+    "sourceHash": "9d246b4129599ccc515db853830ca708b6e79db49232fba2202aed665d5acf2c"
+  },
+  "admin.calendar.editor.titleEdit": {
+    "source": "human",
+    "sourceHash": "f44eb96bfac59d97bd2176ff0c2e5678e4ae3473195169b125c005c031f63dda"
+  },
+  "admin.calendar.editor.titleAdd": {
+    "source": "human",
+    "sourceHash": "b266266e51d6e38d645492dfdbea4dc33447cf40e9891790859d99892f4d4fbe"
+  },
+  "admin.calendar.editor.kind": {
+    "source": "human",
+    "sourceHash": "f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7"
+  },
+  "admin.calendar.editor.occasion": {
+    "source": "human",
+    "sourceHash": "f68e0b1ef1269baeea223f00199f2e45e5f8d4a4bddd585d7074efce4c33c435"
+  },
+  "admin.calendar.editor.occasionNone": {
+    "source": "human",
+    "sourceHash": "e725a167d928e9819dc9269fd28eb798a0a852a95ba47ea27b42b7dbf0043fb9"
+  },
+  "admin.calendar.editor.surcharge": {
+    "source": "human",
+    "sourceHash": "597e503971fffbd41b260c027d22f8729b01c3e69191b226a52603c217a6a3d3"
+  },
+  "admin.calendar.editor.surchargeHint": {
+    "source": "human",
+    "sourceHash": "20d706f965baef8aa103346911595de66ddda3370a9d6272fb7f4e921b66b694"
+  },
+  "admin.calendar.editor.cap": {
+    "source": "human",
+    "sourceHash": "9a08c0a83d1232e9ebdfaee68daba5210ecbd39fed3f06ebd3e990a9d7840dda"
+  },
+  "admin.calendar.editor.capHint": {
+    "source": "human",
+    "sourceHash": "9294a424eff032ecbdb317be038fc46d0b3c620a0bf07d118bf20c81a5be7e4d"
+  },
+  "admin.calendar.editor.capHeld": {
+    "source": "human",
+    "sourceHash": "6bbdbb765e20c503ce55c7aa07b84fffe1221e8ad1aec2b9b45060c1394444ce"
+  },
+  "admin.calendar.editor.orderByDays": {
+    "source": "human",
+    "sourceHash": "d451f1b456de61237ebf28287b2b24d1b62838c619068cf1f6740ff7105a8ca2"
+  },
+  "admin.calendar.editor.orderByDaysHint": {
+    "source": "human",
+    "sourceHash": "bc3efa2585dd2bdc9e670cbc2227f178e57f6eb0be258721d54bc74108658d2d"
+  },
+  "admin.calendar.editor.orderByTime": {
+    "source": "human",
+    "sourceHash": "718080b6478ff97742a8fa3b4f26f9351a1ccd5f515a1e930f390df9c6621eef"
+  },
+  "admin.calendar.editor.note": {
+    "source": "human",
+    "sourceHash": "88326069378e46b5d3c54011961703b9af779a43c9d8d09a4cbfb6e46f51b612"
+  },
+  "admin.calendar.editor.noteHint": {
+    "source": "human",
+    "sourceHash": "13a3253baf4a6a17faad6a81c404a99db174337d65d6fecaeabd952e9cd1cd92"
+  },
+  "admin.calendar.editor.closedHint": {
+    "source": "human",
+    "sourceHash": "4913c4d38d33e11fcaf5f33c1db67d7d954f71b4145e3581ae8253b77effc33d"
+  },
+  "admin.calendar.editor.save": {
+    "source": "human",
+    "sourceHash": "122a538ec4825b7c5fabecb9181e9375566f1b5005721dce72fd7a63e130b3c3"
+  },
+  "admin.calendar.editor.saveNote": {
+    "source": "human",
+    "sourceHash": "c63ee73cb1d3e1ea6b5b4440a659c34a14c57238ca7a4d2fdf7f3f4701e9a5e7"
+  },
+  "admin.calendar.refused.capBelowHeld": {
+    "source": "human",
+    "sourceHash": "03f268d5a2afbc3af61497242b9f708ff994cf992ed2d53ac952e7b7021f4540"
+  },
+  "admin.calendar.refused.invalid": {
+    "source": "human",
+    "sourceHash": "f326234d060ba0f1abb8ce207de64face5c31194e8d1befb9c40142d980a3360"
+  },
+  "admin.calendar.refused.notFound": {
+    "source": "human",
+    "sourceHash": "a228beb358eb0484775bb889490823d83c3e466edc26396e779801377a3682d7"
+  },
+  "admin.calendar.refused.forbidden": {
+    "source": "human",
+    "sourceHash": "b91ec28532cccf3524fbf7fd988400105f4989103a8f50de411846fd5f861dda"
+  },
+  "admin.calendar.retire.open": {
+    "source": "human",
+    "sourceHash": "a4e8b8786b0aaa3629ab7c1c26396723a465a472f76a6a35805985be1598e1dc"
+  },
+  "admin.calendar.retire.title": {
+    "source": "human",
+    "sourceHash": "bf077f58db3413db236227dd940be4d363f96deffa18f626115e6f67ee67ca31"
+  },
+  "admin.calendar.retire.body": {
+    "source": "human",
+    "sourceHash": "e00b3cdbf19449a8dca1de647c770e88fcb35699d521deb5ce1d9a3c8fd0a81d"
+  },
+  "admin.calendar.retire.keep": {
+    "source": "human",
+    "sourceHash": "183f00f483d3844e875d26eac74c676054383aef38ed5a8e4d1505ef21008585"
+  },
+  "admin.calendar.retire.confirm": {
+    "source": "human",
+    "sourceHash": "da8597f3f278b486ace5860548bae116411051ce01424fd6e84a2c3c8fae33fa"
+  },
+  "admin.calendar.suggestDialog.intro": {
+    "source": "human",
+    "sourceHash": "88576f0c7f859268f23814cf12c74eb19a2e5a0dc04884f6ef3abca65bba6533"
+  },
+  "admin.calendar.suggestDialog.status.new": {
+    "source": "human",
+    "sourceHash": "18fdd549b2ed367ac0c74cbec1214644728515b30edbcb78e7d322757a7c8359"
+  },
+  "admin.calendar.suggestDialog.status.exists": {
+    "source": "human",
+    "sourceHash": "32bd235b2818f42795d2cab9a0b49b77d1b532d2fa044bf2cb968b0bfb33240b"
+  },
+  "admin.calendar.suggestDialog.status.closedHoliday": {
+    "source": "human",
+    "sourceHash": "5202f9c0804ef1db32531be427f7ec13e9b5f796f54fdb7a6a05b1ce4697c22b"
+  },
+  "admin.calendar.suggestDialog.closedNote": {
+    "source": "human",
+    "sourceHash": "baeeda75f84bd3b7beadc5d729c11139f3d6c1b03d3288bfb86e6d62a9744cb6"
+  },
+  "admin.calendar.suggestDialog.none": {
+    "source": "human",
+    "sourceHash": "07933e21052086bc057f7ce08780fc24925e1f6bb9f14a4e87dcbe8a072cc278"
+  },
+  "admin.calendar.suggestDialog.submit": {
+    "source": "human",
+    "sourceHash": "43b706c64b938a043f6800e73627f497d7ea75f9e65548d28b14f454f729e017"
+  },
+  "admin.calendar.suggestDialog.cancel": {
+    "source": "human",
+    "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27"
+  },
+  "admin.calendar.saved": {
+    "source": "human",
+    "sourceHash": "f7a2918ff3b1fce15dcbe933e75d1128bb3b24f93497a852ae1e45d8965dcb25"
+  },
+  "admin.calendar.retired": {
+    "source": "human",
+    "sourceHash": "4c8055a5b4fa1058a71e5db2fed034048977f465b267cab2208c19d89aaeaf10"
+  },
+  "admin.calendar.applied": {
+    "source": "human",
+    "sourceHash": "86adb3b45cd21e401d2809768865a3f2e74f8d1808e997fe51d901f6fa0c0349"
+  },
+  "admin.calendar.readOnly": {
+    "source": "human",
+    "sourceHash": "b2adf63a1c22f51d6ee650d8731843ea05af9a2f974cff71630be82b88d5dedd"
+  },
+  "admin.calendar.demo": {
+    "source": "human",
+    "sourceHash": "0e97cc53f2bcd371c730694e491a1bf8dbd434f6e69a3beecdc13edf079e411e"
+  },
+  "admin.calendar.flagOff": {
+    "source": "human",
+    "sourceHash": "c2818c5367c7d07cb39211b839f99645bd2f843f122b1f95cd0b1e94419b4b2e"
+  },
+  "admin.calendar.empty.title": {
+    "source": "human",
+    "sourceHash": "20cacbd723bf4fa6050753b73a179a67e4f48dfa25c9baae2b55d5b9c8de4994"
+  },
+  "admin.calendar.empty.body": {
+    "source": "human",
+    "sourceHash": "ad6eb1389f3fee98faa5ea3515f0a100b3afbee56e75f8dc07c435a296969b00"
+  },
+  "admin.calendar.entry.title": {
+    "source": "human",
+    "sourceHash": "8b6baee851e157107ae172ac50bded25c86f7f3854afe6b943a088d703e342f1"
+  },
+  "admin.calendar.entry.body": {
+    "source": "human",
+    "sourceHash": "21ece5ffb9449409a261740fce06f89075e68ee21aff32af31271a782f969b5b"
+  },
+  "admin.calendar.entry.link": {
+    "source": "human",
+    "sourceHash": "70dee06c09148888cdc648e59118fd6e2eb6d16348141c2301c06ceff33bfdb7"
   }
 }

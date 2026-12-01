@@ -1397,6 +1397,56 @@
       "yourOrder": "Your order"
     }
   },
+  "florist": {
+    "days": {
+      "title": "Your days",
+      "intro": "How many orders you can take each day. We never send you more than the number shown.",
+      "usual": {
+        "title": "Your usual number",
+        "value": "{count, plural, one {# order a day} other {# orders a day}}",
+        "note": "Days you set yourself keep their own number.",
+        "change": "Change",
+        "changeLabel": "Change your usual number",
+        "label": "Orders you can take on a usual day",
+        "hint": "From 1 to 500. Days you set yourself keep their own number.",
+        "error": "Enter a whole number from 1 to 500.",
+        "belowCommitted": "{committed, plural, one {You already have # order on a coming day that uses your usual number, so it cannot be lower than #.} other {You already have # orders on a coming day that uses your usual number, so it cannot be lower than #.}}"
+      },
+      "range": "The next 60 days",
+      "booked": "{capacity, plural, one {{booked} of # booked} other {{booked} of # booked}}",
+      "busy": "Busy day: {occasion}",
+      "setByYou": "Set by you",
+      "setByUs": "Set by us",
+      "dayOff": "Day off",
+      "noDelivery": "No deliveries",
+      "holiday": "Public holiday, no deliveries",
+      "notSet": "No number set for this day, so no orders come that day.",
+      "setNumber": "Set a number",
+      "setNumberLabel": "Set a number, {date}",
+      "change": "Change",
+      "changeLabel": "Change, {date}",
+      "edit": {
+        "label": "Orders you can take this day",
+        "have": "Orders you already have: {committed}",
+        "hint": "From {min} to 500.",
+        "save": "Save",
+        "saving": "Saving",
+        "useUsual": "Use my usual number ({usual})",
+        "dayOff": "Make it a day off",
+        "reopen": "Open this day again",
+        "fewer": "One fewer",
+        "more": "One more",
+        "error": "Enter a whole number from {min} to 500."
+      },
+      "saved": "Saved.",
+      "error": "That did not save. Please try again.",
+      "empty": "Your delivery area is not set up yet. Once it is, your next 60 days appear here.",
+      "refused": {
+        "belowCommitted": "{committed, plural, one {You already have # order for this day, so the number cannot be lower than #.} other {You already have # orders for this day, so the number cannot be lower than #.}}",
+        "dayOffHasOrders": "You already have orders for this day, so it cannot be a day off. To talk it through, call us: {support}."
+      }
+    }
+  },
   "floristAuth": {
     "title": "Sign in to see your orders",
     "email": "Email",

@@ -6677,5 +6677,165 @@
   "auth.account.providerError": {
     "source": "human",
     "sourceHash": "a37b9c0f75797f6edf85f6ed8957f87a888b54891f0221a6e65359a9d745ff29"
+  },
+  "florist.days.title": {
+    "source": "human",
+    "sourceHash": "a07413ebd816cae62774019e8ba2ad076f908a2ca56a3f288cee486ed3ce2311"
+  },
+  "florist.days.intro": {
+    "source": "human",
+    "sourceHash": "0cb16cc913dd9e257760e48b2044b2d9eb2f397a26c6b7201279767415988d43"
+  },
+  "florist.days.usual.title": {
+    "source": "human",
+    "sourceHash": "a7959a9d27ce414f5a7bf695ca95bf41990002756da57cd3947cb8a3d6656376"
+  },
+  "florist.days.usual.value": {
+    "source": "human",
+    "sourceHash": "50c9a1bdae78042e2ed0f206f7b5cfa6d99af40f212b4dc6fc2f1b198cdac71f"
+  },
+  "florist.days.usual.note": {
+    "source": "human",
+    "sourceHash": "d4288a198911d8e7a7aaa54ff9c0023e176791577dc4ac34f4fca3aa6416e74c"
+  },
+  "florist.days.usual.change": {
+    "source": "human",
+    "sourceHash": "c0bf75bd78bf9572596720d596bd5a20a5b9145cde0fe50dec1e783cb184d69b"
+  },
+  "florist.days.usual.changeLabel": {
+    "source": "human",
+    "sourceHash": "fb25a507ab32c26a046a8c8404e4b78482aba61605509608710ee0972e9420a4"
+  },
+  "florist.days.usual.label": {
+    "source": "human",
+    "sourceHash": "2a34bd8c8ca862c8d71b97b7c446ebcc9780690b30789461e5f2bf7036f8cad7"
+  },
+  "florist.days.usual.hint": {
+    "source": "human",
+    "sourceHash": "02d5b35ff9681f5be65f8afc74edd1ce5dfbebc8855ef6f4aee9450d3cc76241"
+  },
+  "florist.days.usual.error": {
+    "source": "human",
+    "sourceHash": "6cce0cf5f781da093d9d463e81d2e7fae578ea589442d8c4c0cc45a2ff12202f"
+  },
+  "florist.days.usual.belowCommitted": {
+    "source": "human",
+    "sourceHash": "c0bafbd9c5dee0e937b082461628f903a1d6fa6ffcfeae228ecc19d3f4ad0767"
+  },
+  "florist.days.range": {
+    "source": "human",
+    "sourceHash": "71641d1ef3b1d48d60490ce5949b34f9581c2264c23d98a9f3be87dd93a8188c"
+  },
+  "florist.days.booked": {
+    "source": "human",
+    "sourceHash": "438005d4f1c7139c968e018c5edff0dec58b47ab45c5f8c209f7e07cc26f6f82"
+  },
+  "florist.days.busy": {
+    "source": "human",
+    "sourceHash": "40ca10a243ea10cf06926aafd8f52dd861133fcbb0606f95db303b32a43c227d"
+  },
+  "florist.days.setByYou": {
+    "source": "human",
+    "sourceHash": "34f5c49abe674ecacbfe9cb9d2cf605d3e0875a8becf3d1fa9c463acc3c0f239"
+  },
+  "florist.days.setByUs": {
+    "source": "human",
+    "sourceHash": "d23bb5f9b6d7183c15e0e2f41d227f05b933491532278bea5aee8d42ecde3397"
+  },
+  "florist.days.dayOff": {
+    "source": "human",
+    "sourceHash": "bbfddd1c2b86178a53395d0f34b9051a9555f288acace84aed6c4d4838f3f3bb"
+  },
+  "florist.days.noDelivery": {
+    "source": "human",
+    "sourceHash": "f60b0b160857bf0124adc8b40ea9d68071b961dba73f7a4775b81bc396f7df78"
+  },
+  "florist.days.holiday": {
+    "source": "human",
+    "sourceHash": "245f9b64afb49b36e1c072c20d592a32e5c00428008422f65d4ea4ee6dec8597"
+  },
+  "florist.days.notSet": {
+    "source": "human",
+    "sourceHash": "38949ba786acfb564de4c5efaceded9cdc69a972438032e4a8affde0a9f062ad"
+  },
+  "florist.days.setNumber": {
+    "source": "human",
+    "sourceHash": "b044864cc3e835b39072c5b0825a2f473339c92ab215dad10539a1157ac59f81"
+  },
+  "florist.days.setNumberLabel": {
+    "source": "human",
+    "sourceHash": "5b08a9f8e45b1ac570e3d5d15f631b76b03fb9288d496ac62cd51e478e72fb40"
+  },
+  "florist.days.change": {
+    "source": "human",
+    "sourceHash": "c0bf75bd78bf9572596720d596bd5a20a5b9145cde0fe50dec1e783cb184d69b"
+  },
+  "florist.days.changeLabel": {
+    "source": "human",
+    "sourceHash": "5982ff0f625bfdc789de8ac334259c188bdc8a45ec802bf140660bd01a3e3370"
+  },
+  "florist.days.edit.label": {
+    "source": "human",
+    "sourceHash": "41f7316a0854b4bed35b6ab3fd524d1240eaefe96f0aff35a47e390bcd14c8a0"
+  },
+  "florist.days.edit.have": {
+    "source": "human",
+    "sourceHash": "a5b986bd1dc88b7c7932d63fd80a931a1fc4108b59044ac3d29f46b7e64face4"
+  },
+  "florist.days.edit.hint": {
+    "source": "human",
+    "sourceHash": "88ebeddc529d916e52f439e8da17c8e2505441abe7cb5c9a9b1efb6b11403ed7"
+  },
+  "florist.days.edit.save": {
+    "source": "human",
+    "sourceHash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d"
+  },
+  "florist.days.edit.saving": {
+    "source": "human",
+    "sourceHash": "096b73624b092bdc6c7377ec5e6e989e2ce826b9f294de8368fb8f3ec1341f30"
+  },
+  "florist.days.edit.useUsual": {
+    "source": "human",
+    "sourceHash": "697979242cd93ca5ff9c6b1777003dd2e610c3639ff51e35ae03c538b8eb7007"
+  },
+  "florist.days.edit.dayOff": {
+    "source": "human",
+    "sourceHash": "1b7789e5bec07964d73cc0ab55e862a19822a9b59e9fe56b081b99af1e14977c"
+  },
+  "florist.days.edit.reopen": {
+    "source": "human",
+    "sourceHash": "b04e50962807dad429c3056f8be222e5e644c1a64a76a0fbcbf8af1d78782536"
+  },
+  "florist.days.edit.fewer": {
+    "source": "human",
+    "sourceHash": "49e8ab6a7b3500a6788c928ca5088abe35ea4502d82b9ef9e4c7c2756b271821"
+  },
+  "florist.days.edit.more": {
+    "source": "human",
+    "sourceHash": "08c3eb64a827631bfc10c4a131c4239516640bf4acf360c83283f3f4da341ac3"
+  },
+  "florist.days.edit.error": {
+    "source": "human",
+    "sourceHash": "e7186b59b96a2931dc362bd109f4be7bb766d3c3c7bca6b813ef32f0f544995e"
+  },
+  "florist.days.saved": {
+    "source": "human",
+    "sourceHash": "fca046ccd586c67f7fe0b3c12c29873a8abf9376f7cd514fc6272ec03b2de0b3"
+  },
+  "florist.days.error": {
+    "source": "human",
+    "sourceHash": "192d0e5f2d993d76fc396bb0a076f8a3a81930791090aa3ae021ed9ec8f31028"
+  },
+  "florist.days.empty": {
+    "source": "human",
+    "sourceHash": "38b98ab026e8754cd9736eb595e265e474f7f56fe297f3ce43d1876760c43798"
+  },
+  "florist.days.refused.belowCommitted": {
+    "source": "human",
+    "sourceHash": "2979d9feaf94a44a8ac53918076594ca9b1d6227244b32c4489fcea0295ff82e"
+  },
+  "florist.days.refused.dayOffHasOrders": {
+    "source": "human",
+    "sourceHash": "7a6144a2cdf97f1a887037069e3652508548e393b666169165e2fa0aedb6ebf1"
   }
 }

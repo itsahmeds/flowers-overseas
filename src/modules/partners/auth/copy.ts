@@ -1,7 +1,7 @@
 /**
  * The florist surface's copy (spec 011 §7; TASK-212): one translator per florist language over
- * the three namespaces the surface reads, `floristAuth` (sign-in and the chrome), `floristInbox` and
- * `emails`.
+ * the namespaces the surface reads, `floristAuth` (sign-in and the chrome), `floristInbox`,
+ * `florist` ("Your days", spec 024) and `emails`.
  *
  * The language is never `Accept-Language` and never an IP (ADR-0006): it is the member's
  * `partner_member.locale_code` once signed in, and `?hl=` (default `en`) before (§7). Strings are
@@ -19,7 +19,12 @@ import {
 } from "@/config/florists";
 import { loadMessages } from "@/modules/i18n";
 
-const NAMESPACES = ["floristAuth", "floristInbox", "emails"] as const;
+const NAMESPACES = [
+  "floristAuth",
+  "floristInbox",
+  "florist",
+  "emails",
+] as const;
 
 /** A translator over the florist namespaces in `language`. */
 export function floristTranslator(language: FloristLanguage) {

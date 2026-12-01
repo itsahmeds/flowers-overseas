@@ -4406,6 +4406,136 @@
           "body": "The check runs once a day, before Merchant Center's morning fetch, on feeds whose flag is on."
         }
       }
+    },
+    "calendar": {
+      "title": "Delivery calendar",
+      "sub": "Times in {city} time, amounts in {currency}",
+      "back": "Back to {country}",
+      "month": {
+        "previous": "Previous month",
+        "next": "Next month",
+        "label": "Month"
+      },
+      "suggest": "Suggest peak days for {year}",
+      "add": {
+        "label": "Add a day",
+        "field": "Date",
+        "submit": "Add a day"
+      },
+      "caption": "{month}. Each date shows its kind, orders held of capacity, and its state. Choose a date to see its florists and edit it.",
+      "legend": "Held of capacity, then the state: Open, Full, No florists or Not a delivery day. Capacity is the florists' sum, or the cap when it is lower.",
+      "kind": {
+        "peak": "Peak",
+        "closed": "Closed",
+        "regular": "Regular"
+      },
+      "state": {
+        "open": "Open",
+        "full": "Full",
+        "noFlorists": "No florists",
+        "notDeliveryDay": "Not a delivery day"
+      },
+      "held": "{held} of {capacity} held",
+      "notCounted": "Not counted",
+      "none": "None",
+      "dateLink": "{date}, {kind}, {state}",
+      "column": {
+        "date": "Date",
+        "kind": "Kind",
+        "occasion": "Occasion",
+        "surcharge": "Surcharge",
+        "orderBy": "Order by",
+        "cap": "Cap",
+        "florists": "Florists",
+        "held": "Held",
+        "remaining": "Remaining",
+        "state": "State"
+      },
+      "list": "Every date in {month}",
+      "orderByAt": "{date}, {time} {city} time",
+      "monthNav": "Months",
+      "selected": "Selected date",
+      "edit": "Edit",
+      "orderByRule": "{days, plural, =0 {On the day} one {# day before} other {# days before}}, {time}",
+      "breakdown": {
+        "title": "Florists on {date}",
+        "florist": "Florist",
+        "city": "City",
+        "usual": "Usual",
+        "thisDay": "This day",
+        "setBy": "Set by",
+        "dayOff": "Day off",
+        "counts": "Counts",
+        "committed": "Committed",
+        "byFlorist": "Florist",
+        "byAdmin": "Admin",
+        "byUsual": "Usual number",
+        "yes": "Yes",
+        "no": "No",
+        "foot": "Florists {florists}, cap {cap}, capacity {capacity}, held {held}, remaining {remaining}",
+        "note": "Counts is what routing uses: the number set for this day, else the usual number on a delivery weekday, else 0; a day off is 0. Held counts every order for the date in a holding status; committed counts what each florist has accepted or been offered.",
+        "empty": "No florists in {country} yet."
+      },
+      "editor": {
+        "titleEdit": "Edit {date}",
+        "titleAdd": "Add {date}",
+        "kind": "Kind",
+        "occasion": "Occasion",
+        "occasionNone": "No occasion",
+        "surcharge": "Surcharge ({currency})",
+        "surchargeHint": "Every bouquet in the country. Orders already placed keep their amount. Blank means none.",
+        "cap": "Order cap",
+        "capHint": "Blank means no cap.",
+        "capHeld": "Held now: {held}. Blank means no cap.",
+        "orderByDays": "Order by, days before",
+        "orderByDaysHint": "0 to 14. Blank keeps the usual order-by.",
+        "orderByTime": "At ({city} time)",
+        "note": "Note (internal)",
+        "noteHint": "Optional, up to 500 characters",
+        "closedHint": "A closed day takes no orders. It carries no surcharge, order-by or cap.",
+        "save": "Save day",
+        "saveNote": "Saving retires the current row and adds a new one. The audit log keeps both. The shop shows the change within a minute."
+      },
+      "refused": {
+        "capBelowHeld": "The cap cannot be below {held}, the orders already held for this date.",
+        "invalid": "Check the fields: an amount like 25.00, 0 to 14 days before with a time like 18:00, and a whole number cap.",
+        "notFound": "That day is no longer in the calendar.",
+        "forbidden": "Changing this calendar needs the calendar.edit permission."
+      },
+      "retire": {
+        "open": "Retire this day",
+        "title": "Retire {date}?",
+        "body": "The date becomes a regular day: no surcharge, the usual order-by and no cap. Orders already placed keep their amount.",
+        "keep": "Keep",
+        "confirm": "Retire"
+      },
+      "suggestDialog": {
+        "intro": "From the occasions marked as peak days for {country}. Nothing is saved until you add them.",
+        "status": {
+          "new": "New",
+          "exists": "Already in the calendar",
+          "closedHoliday": "Public holiday, closed"
+        },
+        "closedNote": "This date is a closed public holiday, so it is not proposed. Add the days before it by hand.",
+        "none": "No occasion is marked as a peak day for {country} in {year}.",
+        "submit": "Add the chosen days",
+        "cancel": "Cancel"
+      },
+      "saved": "Day saved. The shop shows it within a minute.",
+      "retired": "Day retired. The shop shows it within a minute.",
+      "applied": "{count, plural, =0 {No day added.} one {# day added.} other {# days added.}}",
+      "readOnly": "You can view this calendar. Changing it needs the calendar.edit permission.",
+      "demo": "{country} is a demo country, so capacity is not counted here. Peak and closed days can still be set and go live with the country.",
+      "flagOff": "Capacity is off for {country}, so no date is ever fully booked and checkout does not check capacity.",
+      "empty": {
+        "title": "No peak or closed days in {month}",
+        "body": "Every date follows the regular rules. Add a day or suggest peak days."
+      },
+      "entry": {
+        "title": "Delivery calendar",
+        "body": "Peak days, closed days and capacity per date.",
+        "link": "Open the calendar"
+      }
     }
   },
   "emails": {
