@@ -368,6 +368,8 @@ const UnpaidRow = z.object({
     .string()
     .regex(/^[A-Z]{2}$/u)
     .nullable(),
+  buyer_name: z.string().nullable(),
+  buyer_email: z.string().nullable(),
 });
 
 /** What step 3 needs to resume an unpaid purchase: its total and the declared buyer country. */
@@ -375,6 +377,8 @@ export interface UnpaidPurchase {
   readonly purchaseId: string;
   readonly total: { readonly amountMinor: number; readonly currency: string };
   readonly buyerCountry: string;
+  /** The buyer's email and name from the snapshot, for Link on the resumed step (X.5). */
+  readonly buyer: { readonly email: string; readonly name: string } | null;
 }
 
 /**
@@ -394,9 +398,13 @@ export async function unpaidPurchase(
   const [raw] = await withDraftConnection(context.connection, (executor) =>
     executor.execute(sql`
       SELECT p.total_minor::text AS total_minor, p.buyer_currency_code AS currency,
-             (SELECT o.buyer_snapshot ->> 'countryIso2' FROM "order" o
-               WHERE o.purchase_id = p.id ORDER BY o.created_at, o.id LIMIT 1) AS buyer_country
+             fo.buyer_snapshot ->> 'countryIso2' AS buyer_country,
+             fo.buyer_snapshot ->> 'name' AS buyer_name,
+             fo.buyer_snapshot ->> 'email' AS buyer_email
         FROM purchase p
+        LEFT JOIN LATERAL (SELECT o.buyer_snapshot FROM "order" o
+                            WHERE o.purchase_id = p.id
+                            ORDER BY o.created_at, o.id LIMIT 1) fo ON true
        WHERE p.id = ${purchaseId}
          AND NOT EXISTS (SELECT 1 FROM "order" o
                           WHERE o.purchase_id = p.id AND o.status <> 'placed')`),
@@ -408,5 +416,9 @@ export async function unpaidPurchase(
     purchaseId,
     total: { amountMinor: row.total_minor, currency: row.currency },
     buyerCountry: row.buyer_country,
+    buyer:
+      row.buyer_email === null || row.buyer_name === null
+        ? null
+        : { email: row.buyer_email, name: row.buyer_name },
   };
 }

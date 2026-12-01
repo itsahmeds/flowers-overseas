@@ -100,7 +100,7 @@ import {
   ReminderConsentCheckbox,
 } from "@/modules/ui/checkout";
 import { discountRefusalMessage } from "./discount-messages";
-import { PayArea } from "./PayStep";
+import { ExpressArea, PayArea } from "./PayStep";
 
 /** What a refused post is drawn again with. */
 export interface CheckoutEcho {
@@ -1166,9 +1166,12 @@ async function PlanReviewList({
 export async function CheckoutStepBody({
   screen,
   echo,
+  titled = true,
 }: {
   readonly screen: StepScreen;
   readonly echo?: CheckoutEcho;
+  /** `false` when the letter around the form carries the title (step 3 with express). */
+  readonly titled?: boolean;
 }): Promise<ReactElement> {
   const { t, all, rich } = await translators(screen.locale);
   const locale = screen.locale;
@@ -1232,9 +1235,11 @@ export async function CheckoutStepBody({
 
   return (
     <div className="grid gap-[18px]">
-      <h1 className={TITLE}>
-        {rich(STEP_TITLES[screen.step], { em: emphasis })}
-      </h1>
+      {titled ? (
+        <h1 className={TITLE}>
+          {rich(STEP_TITLES[screen.step], { em: emphasis })}
+        </h1>
+      ) : null}
       {routing(intent, screen)}
       {perLine ? hidden("line", String(line.position)) : null}
       {/* The form's default button, first in tree order, so Enter in a field continues rather
@@ -1796,6 +1801,24 @@ export async function CheckoutStepPage({
     );
   // Spec 013 (TASK-262): step 3 pays through the registered Stripe step in `test` and `live`.
   const paying = screen.mode === "test" || screen.mode === "live";
+  // Spec 013 §14 A-founder-2026-10-25a (TASK-422): step 3's express panel, or `null`.
+  const express =
+    screen.step === "details"
+      ? await ExpressArea({
+          screen,
+          confirmPrice: {
+            action,
+            fields: (
+              <>
+                {routing("selection", screen)}
+                {hidden("intent", "confirmPrice")}
+                {hidden("returnStep", screen.step)}
+                {hidden("line", String(screen.line))}
+              </>
+            ),
+          },
+        })
+      : null;
   const gone =
     line?.availability.status === "date_gone" ? line.availability : null;
   const goneDay =
@@ -2035,7 +2058,7 @@ export async function CheckoutStepPage({
                       pre-contract block and Pay; nothing in `demo`. */}
                   {paying ? await PayArea({ screen }) : null}
                 </div>
-              ) : (
+              ) : express === null ? (
                 <StepForm
                   action={action}
                   className={formFrame}
@@ -2046,6 +2069,23 @@ export async function CheckoutStepPage({
                     {...(echo === undefined ? {} : { echo })}
                   />
                 </StepForm>
+              ) : (
+                // Spec 013 X.2, spec 010 AC-106 (TASK-422): the letter is a `div` holding the
+                // title, the express panel and its divider, then the details form (forms cannot
+                // nest, and the panel's "Continue at" is a form of its own).
+                <div className={formFrame} data-fo-details-letter="">
+                  <h1 className={TITLE}>
+                    {rich(STEP_TITLES.details, { em: emphasis })}
+                  </h1>
+                  {express}
+                  <StepForm action={action} id={CHECKOUT_FORM_IDS.step}>
+                    <CheckoutStepBody
+                      screen={screen}
+                      titled={false}
+                      {...(echo === undefined ? {} : { echo })}
+                    />
+                  </StepForm>
+                </div>
               )}
             </div>
           </div>

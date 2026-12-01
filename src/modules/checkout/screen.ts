@@ -67,6 +67,11 @@ import {
   referralsFlagOf,
   rememberReferralCookie,
 } from "./reductions";
+import {
+  type ExpressFlagReader,
+  type ExpressMethods,
+  expressMethods,
+} from "./express";
 import { type ReminderGate, basketReminderOffered } from "./reminders/offer";
 import {
   type DraftTotals,
@@ -186,6 +191,13 @@ export interface StepScreen {
    * date or price no longer holds (step 1 then reopens).
    */
   readonly plan?: PlanReview | null;
+  /**
+   * Spec 013 §14 A-founder-2026-10-25a X.2 (TASK-422): step 3's express panel, the wallet
+   * methods whose flags are on, when every condition the server can see holds (`test` or
+   * `live`, the locale and every destination's `checkout.express_checkout` row, a method flag,
+   * every line available and no price notice pending); `null` or absent otherwise.
+   */
+  readonly express?: ExpressMethods | null;
 }
 
 export type CheckoutScreen =
@@ -229,6 +241,8 @@ export interface ScreenRequest {
   readonly discountFlag?: DiscountFlagReader;
   /** Spec 034: the box's flag and review gate (injected by the suites). */
   readonly reminderGate?: ReminderGate;
+  /** Tests: the express flags (TASK-422); production reads the flag table. */
+  readonly expressFlags?: ExpressFlagReader;
   /** Spec 050 (TASK-485): the signed-in buyer's customer id, for store credit. */
   readonly sessionCustomerId?: string | null;
   /** Spec 050: the `fo_ref` cookie's value, read by the no-store checkout page only. */
@@ -718,5 +732,11 @@ export async function checkoutScreen(
       plan === null
         ? null
         : await planReview(current, plan.deliveries, locale).catch(() => null),
+    express:
+      selected.step === "details" &&
+      assessed.notice === null &&
+      assessed.lines.every((entry) => entry.availability.status === "ok")
+        ? await expressMethods(draft, locale, request.expressFlags)
+        : null,
   };
 }

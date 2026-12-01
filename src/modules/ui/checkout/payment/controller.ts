@@ -100,6 +100,11 @@ export interface PaymentControllerDeps {
   /** The message key the panel shows when Stripe.js is not ready (the pay step's choice). */
   readonly unavailableKey: string;
   readonly load: StripeLoader;
+  /**
+   * The Payment Element's own options (spec 013 X.5, AC-58): the buyer's email and name for
+   * Link, and the Apple Pay and Google Pay `wallets` entries by flag. Absent: Stripe's defaults.
+   */
+  readonly paymentElement?: PaymentElementOptions;
   readonly pay: (form: FormData) => Promise<PayAnswer>;
   readonly declined: () => Promise<DeclineAnswer>;
 }
@@ -118,6 +123,41 @@ export function elementsOptions(
   };
 }
 
+/** What step 4's Payment Element is created with besides the deferred intent (X.5, X.6). */
+export interface PaymentElementOptions {
+  /** The draft's buyer, so Link recognises a returning Link buyer; `null` when none is known. */
+  readonly billing: { readonly email: string; readonly name: string } | null;
+  /** The `payments.method.apple_pay` and `.google_pay` flags. */
+  readonly wallets: { readonly applePay: boolean; readonly googlePay: boolean };
+}
+
+/** `'auto'` when the method's flag is on, `'never'` when off (Stripe's names). */
+export function methodSetting(on: boolean): "auto" | "never" {
+  return on ? "auto" : "never";
+}
+
+/** The Payment Element's creation options (X.5: `defaultValues.billingDetails`; X.6: `wallets`). */
+export function paymentElementOptions(
+  options: PaymentElementOptions,
+): Record<string, unknown> {
+  return {
+    ...(options.billing === null
+      ? {}
+      : {
+          defaultValues: {
+            billingDetails: {
+              email: options.billing.email,
+              name: options.billing.name,
+            },
+          },
+        }),
+    wallets: {
+      applePay: methodSetting(options.wallets.applePay),
+      googlePay: methodSetting(options.wallets.googlePay),
+    },
+  };
+}
+
 export function createPaymentController(deps: PaymentControllerDeps) {
   let stripe: StripeLike | null = null;
   let elements: StripeElementsLike | null = null;
@@ -132,7 +172,12 @@ export function createPaymentController(deps: PaymentControllerDeps) {
       );
       if (stripe === null) return false;
       elements = stripe.elements(elementsOptions(deps.preparation));
-      const element = elements.create("payment");
+      const element = elements.create(
+        "payment",
+        deps.paymentElement === undefined
+          ? undefined
+          : paymentElementOptions(deps.paymentElement),
+      );
       element.on?.("change", (change) => {
         paymentType = change.value?.type ?? paymentType;
       });
@@ -175,11 +220,18 @@ export function createPaymentController(deps: PaymentControllerDeps) {
   };
 }
 
-/** The production loader: Stripe.js from js.stripe.com, once per page (step 3 only, §5.4). */
-export const loadStripeJs: StripeLoader = (publishableKey, locale) =>
-  new Promise((resolve) => {
+/**
+ * Stripe.js from js.stripe.com, once per page, as the caller's subset of it (`StripeLike` for the
+ * Payment Element, the express panel's own for the Express Checkout Element). Only the two
+ * checkout islands call it, and each renders only on steps 3 and 4 in `test` and `live` (§5.4).
+ */
+export function loadStripeGlobal<T>(
+  publishableKey: string,
+  locale: string,
+): Promise<T | null> {
+  return new Promise((resolve) => {
     const global = window as unknown as {
-      Stripe?: (key: string, options: { locale: string }) => StripeLike;
+      Stripe?: (key: string, options: { locale: string }) => T;
     };
     const ready = (): void => {
       resolve(
@@ -201,3 +253,8 @@ export const loadStripeJs: StripeLoader = (publishableKey, locale) =>
     };
     document.head.appendChild(script);
   });
+}
+
+/** The production loader of the Payment Element's panel. */
+export const loadStripeJs: StripeLoader = (publishableKey, locale) =>
+  loadStripeGlobal<StripeLike>(publishableKey, locale);

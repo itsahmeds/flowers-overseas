@@ -116,6 +116,19 @@ export async function expressMethods(
   return methods.applePay || methods.googlePay || methods.link ? methods : null;
 }
 
+/**
+ * The Apple Pay and Google Pay flags alone (X.6; TASK-422): they also govern step 4's Payment
+ * Element, whose `wallets` entry for a method is `'never'` while its flag is off.
+ */
+export async function walletFlags(
+  flags: ExpressFlagReader = databaseFlags,
+): Promise<{ readonly applePay: boolean; readonly googlePay: boolean }> {
+  return {
+    applePay: await flags(EXPRESS_METHOD_FLAGS.applePay),
+    googlePay: await flags(EXPRESS_METHOD_FLAGS.googlePay),
+  };
+}
+
 /** X.4: a full name of 1 to 200 graphemes (the count is the same in every launch locale). */
 const PAYER_NAME_GRAPHEMES = 200;
 const GRAPHEME_LOCALE: LocaleCode = "en";
@@ -203,7 +216,7 @@ async function profileOf(
 }
 
 /** The locale's region as the country of residence (step 3's default), or `""`. */
-function residenceDefault(locale: LocaleCode): string {
+export function residenceDefault(locale: LocaleCode): string {
   return /-([A-Z]{2})$/u.exec(localeConfig(locale).bcp47)?.[1] ?? "";
 }
 

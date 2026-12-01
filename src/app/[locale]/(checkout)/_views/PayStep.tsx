@@ -16,7 +16,7 @@
  * Nothing renders in `demo` or `closed`: spec 010's demo place control stays as it is (AC-3).
  */
 import { getTranslations } from "next-intl/server";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { COMPANY, whatsappHref } from "@/config/company";
 import type { LocaleCode } from "@/config/locales";
@@ -24,10 +24,12 @@ import {
   chosenAddonNameKeys,
   type Confirmation,
   type ConfirmedDelivery,
+  expressResidenceDefault,
   paymentStepFor,
   type PlanReview,
   type StepScreen,
   type UnpaidPurchase,
+  walletFlags,
 } from "@/modules/checkout";
 import { type IntegerMoney } from "@/modules/catalog";
 import { infoPageExists, infoPagePath } from "@/modules/content";
@@ -38,15 +40,29 @@ import {
   formatNumber,
 } from "@/modules/i18n";
 import { PAGE_FRAME } from "@/modules/ui";
-import { DemoBanner, checkoutButtonClass } from "@/modules/ui/checkout";
 import {
+  type CheckoutAction,
+  DemoBanner,
+  checkoutButtonClass,
+} from "@/modules/ui/checkout";
+import {
+  CompactPreContractBlock,
+  ExpressCheckoutPanel,
+  NEW_SLOT,
+  OLD_SLOT,
+  PRIVACY_LINK_SLOT,
   PaymentErrorNotice,
   PaymentPanel,
   PreContractBlock,
   type PreContractBlockProps,
+  exactLineItems,
 } from "@/modules/ui/checkout/payment";
 
-import { payDeclinedAction, payStepAction } from "../checkout/pay-actions";
+import {
+  payDeclinedAction,
+  payExpressStepAction,
+  payStepAction,
+} from "../checkout/pay-actions";
 import { ConfirmedDeliveryCard, H1 } from "./ConfirmationView";
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -83,6 +99,34 @@ function day(date: string): Date {
   return new Date(`${date}T12:00:00Z`);
 }
 
+/** A delivery's product with its size, add-ons and card ("{name}, {details}"). */
+function itemText(all: Translate, entry: PreContractItem): string {
+  return entry.details.length === 0
+    ? entry.name
+    : all("payments.step.item", {
+        name: entry.name,
+        details: entry.details.join(", "),
+      });
+}
+
+/** The compact block's one line per delivery: product and size, then date and city (X.2). */
+export function compactDeliveries(
+  all: Translate,
+  items: readonly PreContractItem[],
+  locale: LocaleCode,
+): string[] {
+  return items.map(
+    (entry) =>
+      `${itemText(all, entry)} · ${all("payments.step.deliveryWhen", {
+        date:
+          entry.date === ""
+            ? ""
+            : formatDate(day(entry.date), locale, "weekdayDayMonth", "UTC"),
+        city: entry.city,
+      })}`,
+  );
+}
+
 /** The block's rows (AC-3, AC-77): what you buy, the total, the date, cancelling, the seller. */
 export function preContractRows(
   all: Translate,
@@ -90,13 +134,7 @@ export function preContractRows(
   total: IntegerMoney,
   locale: LocaleCode,
 ): PreContractBlockProps["rows"] {
-  const item = (entry: PreContractItem): string =>
-    entry.details.length === 0
-      ? entry.name
-      : all("payments.step.item", {
-          name: entry.name,
-          details: entry.details.join(", "),
-        });
+  const item = (entry: PreContractItem): string => itemText(all, entry);
   const when = (entry: PreContractItem): string =>
     formatDate(day(entry.date), locale, "weekdayDayMonth", "UTC");
   const [only] = items;
@@ -239,6 +277,7 @@ async function Panel({
   buyerCountry,
   items,
   plan,
+  billing,
 }: {
   readonly locale: LocaleCode;
   readonly mode: "test" | "live";
@@ -247,6 +286,8 @@ async function Panel({
   readonly items: readonly PreContractItem[];
   /** Spec 049 (AC-7): a monthly-flowers plan's block and button instead of an order's. */
   readonly plan?: PlanPreContract;
+  /** Spec 013 X.5 (AC-58): the buyer's email and name, so Link recognises a Link buyer. */
+  readonly billing: { readonly email: string; readonly name: string } | null;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const step = paymentStepFor(mode);
@@ -281,6 +322,7 @@ async function Panel({
         messageKeys={PANEL_MESSAGE_KEYS}
         messages={messages}
         pay={payStepAction}
+        paymentElement={{ billing, wallets: await walletFlags() }}
         payLabel={all(
           plan === undefined
             ? "checkout.legal.payButton"
@@ -352,20 +394,9 @@ async function Panel({
   );
 }
 
-/** Step 3's pay area in `test` and `live`, under the review list. */
-export async function PayArea({
-  screen,
-}: {
-  readonly screen: StepScreen;
-}): Promise<ReactElement | null> {
-  if (screen.mode !== "test" && screen.mode !== "live") return null;
-  const total = screen.total;
-  const buyerCountry = screen.buyer?.residenceCountry;
-  if (total === null || buyerCountry === undefined) return null;
-  const all = (await getTranslations({
-    locale: screen.locale,
-  })) as unknown as Translate;
-  const items: PreContractItem[] = screen.lines.map((line) => ({
+/** Each line of the basket as the pre-contract blocks name it. */
+function screenItems(screen: StepScreen, all: Translate): PreContractItem[] {
+  return screen.lines.map((line) => ({
     name: line.productName,
     details: [
       ...(line.tier === null
@@ -383,6 +414,22 @@ export async function PayArea({
     date: line.deliveryDate ?? "",
     city: line.recipient?.address["city"] ?? "",
   }));
+}
+
+/** Step 4's pay area in `test` and `live`, under the review list. */
+export async function PayArea({
+  screen,
+}: {
+  readonly screen: StepScreen;
+}): Promise<ReactElement | null> {
+  if (screen.mode !== "test" && screen.mode !== "live") return null;
+  const total = screen.total;
+  const buyerCountry = screen.buyer?.residenceCountry;
+  if (total === null || buyerCountry === undefined) return null;
+  const all = (await getTranslations({
+    locale: screen.locale,
+  })) as unknown as Translate;
+  const items = screenItems(screen, all);
   const [line] = screen.lines;
   return Panel({
     locale: screen.locale,
@@ -390,6 +437,10 @@ export async function PayArea({
     total,
     buyerCountry,
     items,
+    billing:
+      screen.buyer === null
+        ? null
+        : { email: screen.buyer.email, name: screen.buyer.buyerName },
     ...(screen.plan == null || line === undefined
       ? {}
       : {
@@ -400,6 +451,140 @@ export async function PayArea({
           },
         }),
   });
+}
+
+/** The messages the express panel may show after a refusal, by key (X.4: existing notices). */
+const EXPRESS_MESSAGE_KEYS = {
+  generic: "payments.error.generic",
+  unavailable: "payments.error.unavailable",
+  emailInvalid: "checkout.error.emailInvalid",
+} as const;
+
+/**
+ * Step 3's express panel (spec 013 §14 A-founder-2026-10-25a X.2, X.7, X.8; AC-54, AC-55,
+ * AC-60; TASK-422): `ExpressCheckoutPanel` with the compact pre-contract block directly above
+ * the buttons and the privacy line under them, or nothing. Nothing when any condition the server
+ * can see fails (`screen.express` is `null`), when the step has no prepared Element, or when the
+ * deliveries do not sum exactly to the total (a reduction the sheet cannot itemise yet: the
+ * wallet's total must be the charged one, X.7). `confirmPrice` is the checkout's own "Continue
+ * at" post, for a price that moved while the sheet was open.
+ */
+export async function ExpressArea({
+  screen,
+  confirmPrice,
+}: {
+  readonly screen: StepScreen;
+  readonly confirmPrice: {
+    readonly action: CheckoutAction;
+    readonly fields: ReactNode;
+  };
+}): Promise<ReactElement | null> {
+  const methods = screen.express ?? null;
+  const total = screen.total;
+  if (methods === null || total === null || screen.step !== "details") {
+    return null;
+  }
+  if (screen.mode !== "test" && screen.mode !== "live") return null;
+  const step = paymentStepFor(screen.mode);
+  if (step?.prepare === undefined) return null;
+  const locale = screen.locale;
+  const prepared = await step.prepare({
+    amountMinor: total.amountMinor,
+    currency: total.currency,
+    buyerCountryDeclared:
+      screen.buyer?.residenceCountry ?? expressResidenceDefault(locale),
+    locale,
+  });
+  if (prepared.kind !== "ready") return null;
+  const all = (await getTranslations({ locale })) as unknown as Translate;
+  const t = await getTranslations({ locale, namespace: "checkout" });
+  const when = (date: string): string =>
+    formatDate(day(date), locale, "weekdayDayMonth", "UTC");
+  const lineItems = exactLineItems(
+    screen.lines.map((line) => ({
+      name: all("checkout.express.lineLabel", {
+        product: line.productName,
+        date: line.deliveryDate === null ? "" : when(line.deliveryDate),
+      }),
+      amountMinor:
+        line.amount?.currency === total.currency
+          ? line.amount.amountMinor
+          : Number.NaN,
+    })),
+    prepared.preparation.elementOptions.amountMinor,
+  );
+  if (lineItems === null) return null;
+  const items = screenItems(screen, all);
+  const [privacyBefore = "", privacyAfter = ""] = all(
+    "checkout.express.walletPrivacy",
+    { privacyLink: PRIVACY_LINK_SLOT },
+  ).split(PRIVACY_LINK_SLOT);
+  const messages = Object.fromEntries(
+    [...MESSAGE_KEYS, EXPRESS_MESSAGE_KEYS.emailInvalid].map((key) => [
+      key,
+      all(key),
+    ]),
+  );
+  return (
+    <ExpressCheckoutPanel
+      declined={payDeclinedAction}
+      dividerLabel={all("checkout.express.or")}
+      heading={all("checkout.express.heading")}
+      locale={locale}
+      messageKeys={EXPRESS_MESSAGE_KEYS}
+      messages={messages}
+      payExpress={payExpressStepAction}
+      price={{
+        message: t.markup("price.changed", {
+          old: OLD_SLOT,
+          new: NEW_SLOT,
+          b: (chunks) => `<b>${chunks}</b>`,
+        }),
+        confirm: t("price.confirm", { new: NEW_SLOT }),
+      }}
+      priceConfirm={confirmPrice}
+      privacy={
+        <p
+          className="text-ink-2 m-0 text-sm leading-[1.45]"
+          data-fo-express-privacy=""
+        >
+          {privacyBefore}
+          {infoPageExists("privacy", locale) ? (
+            <a
+              className="text-link underline underline-offset-[4px]"
+              href={infoPagePath("privacy", locale)}
+            >
+              {all("footer.link.privacy")}
+            </a>
+          ) : null}
+          {privacyAfter}
+        </p>
+      }
+      view={{
+        preparation: prepared.preparation,
+        methods,
+        lineItems,
+        expected: { amountMinor: total.amountMinor, currency: total.currency },
+        businessName: COMPANY.tradingName,
+      }}
+    >
+      <CompactPreContractBlock
+        cancellation={all("checkout.legal.cancellation")}
+        deliveries={compactDeliveries(all, items, locale)}
+        included={all("catalog.price.inclusive")}
+        links={legalLinks(all, locale)}
+        title={all("payments.step.preContractTitle")}
+        total={formatMoney(total, locale)}
+        trader={[
+          COMPANY.tradingName,
+          ...(COMPANY.legalName === undefined ? [] : [COMPANY.legalName]),
+        ].join(" · ")}
+        {...(screen.mode === "test"
+          ? { draftLabel: all("payments.step.draftLabel") }
+          : {})}
+      />
+    </ExpressCheckoutPanel>
+  );
 }
 
 /** The pay step rebuilt for a placed, unpaid purchase (the file header; AC-5). */
@@ -504,6 +689,7 @@ export async function UnpaidPayPage({
             mode,
             total,
             buyerCountry: unpaid.buyerCountry,
+            billing: unpaid.buyer,
             items: confirmation.deliveries.map((delivery) => ({
               name: delivery.productName,
               details: details(delivery),

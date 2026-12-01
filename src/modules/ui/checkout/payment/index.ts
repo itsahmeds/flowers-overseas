@@ -6,6 +6,7 @@ export {
   createPaymentController,
   elementsOptions,
   loadStripeJs,
+  paymentElementOptions,
 } from "./controller.ts";
 export type {
   DeclineAnswer,
@@ -13,6 +14,7 @@ export type {
   PanelPreparation,
   PanelResult,
   PayAnswer,
+  PaymentElementOptions,
   StripeElementsLike,
   StripeLike,
   StripeLoader,
@@ -25,3 +27,27 @@ export { PaymentPanel } from "./PaymentPanel.tsx";
 export type { PaymentPanelProps } from "./PaymentPanel.tsx";
 export { PreContractBlock } from "./PreContractBlock.tsx";
 export type { PreContractBlockProps } from "./PreContractBlock.tsx";
+// Spec 013 §14 A-founder-2026-10-25a (TASK-422): express checkout on step 3.
+export {
+  createExpressController,
+  exactLineItems,
+  expressClickOptions,
+  expressElementOptions,
+  expressElementsOptions,
+  NEW_SLOT,
+  OLD_SLOT,
+  PRIVACY_LINK_SLOT,
+  payerOf,
+} from "./express-controller.ts";
+export type {
+  ExpressAnswer,
+  ExpressLineItem,
+  ExpressMethodFlags,
+  ExpressPayBody,
+  ExpressPreparation,
+  ExpressStripeLike,
+} from "./express-controller.ts";
+export { ExpressCheckoutPanel } from "./ExpressCheckoutPanel.tsx";
+export type { ExpressCheckoutPanelProps } from "./ExpressCheckoutPanel.tsx";
+export { CompactPreContractBlock } from "./PreContractBlock.tsx";
+export type { CompactPreContractBlockProps } from "./PreContractBlock.tsx";

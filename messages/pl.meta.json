@@ -1933,11 +1933,11 @@
   },
   "consent.cookies.stripeMid.purpose": {
     "source": "machine",
-    "sourceHash": "8afea7b378ca7c6a8a8f2ce05b956adc5892bac49d9ab76fedcd31ab3c7dcf0c"
+    "sourceHash": "089bd2e5bf3fda28c50e5a8b380a3f3545ad7e4addb211d9773497b17cb92618"
   },
   "consent.cookies.stripeSid.purpose": {
     "source": "machine",
-    "sourceHash": "0d35810ab5e7058d288eb13db254e91bf56fbb1efd7e1d226d579fcbee51860f"
+    "sourceHash": "cb1dd69432d4b71b3b99c95cf93d1c3357dde20bfb6ae81bfeaf92501d3d2126"
   },
   "consent.essentialLocked": {
     "source": "machine",
@@ -6691,5 +6691,21 @@
   "florist.days.refused.dayOffHasOrders": {
     "source": "machine",
     "sourceHash": "7a6144a2cdf97f1a887037069e3652508548e393b666169165e2fa0aedb6ebf1"
+  },
+  "checkout.express.heading": {
+    "source": "machine",
+    "sourceHash": "2b7e83db7424bf2d27a526b049412d51dbbcb54b845a1f04e4ce226c78d02965"
+  },
+  "checkout.express.lineLabel": {
+    "source": "machine",
+    "sourceHash": "de56dffe45e09e62ad943a5f55f54fb1dabeac38e4d27f5907b8f51d872bea91"
+  },
+  "checkout.express.or": {
+    "source": "machine",
+    "sourceHash": "7d3e9baeb1008f51c16a14dddc8cdef484ddc3e33648f5933fb98b152b76d6e4"
+  },
+  "checkout.express.walletPrivacy": {
+    "source": "machine",
+    "sourceHash": "2bf7e5aec6983cc9fefa17b4a5a4d53ac4b53477b268562a12a666009ca0f4ae"
   }
 }

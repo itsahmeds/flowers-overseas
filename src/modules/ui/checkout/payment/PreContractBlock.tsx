@@ -81,3 +81,86 @@ export function PreContractBlock({
     </section>
   );
 }
+
+export interface CompactPreContractBlockProps {
+  /** "Before you pay". */
+  readonly title: string;
+  /** "Draft, not in force" in `test`; absent in `live`. */
+  readonly draftLabel?: string;
+  /** Each delivery on one line: product, size, date, city. */
+  readonly deliveries: readonly string[];
+  /** The total, formatted, and "Includes VAT and delivery". */
+  readonly total: string;
+  readonly included: string;
+  /** `checkout.legal.cancellation`, exactly. */
+  readonly cancellation: string;
+  readonly trader: string;
+  readonly links: readonly { readonly label: string; readonly href: string }[];
+}
+
+/**
+ * The compact form (spec 013 §14 A-founder-2026-10-25a X.2; spec 010 §14 A-founder-2026-10-24
+ * E5; TASK-422; `.xp-pcb` on the boards): the same information as the block above, for the
+ * wallet buttons directly under it. Each delivery on one line, the total with VAT and delivery
+ * included, the cancellation sentence, the trader and the two links. A server component, so it
+ * is in the HTML before any script; the product-page wallet path is meant to reuse it.
+ */
+export function CompactPreContractBlock({
+  title,
+  draftLabel,
+  deliveries,
+  total,
+  included,
+  cancellation,
+  trader,
+  links,
+}: CompactPreContractBlockProps): ReactElement {
+  return (
+    <section
+      aria-labelledby="pre-contract-compact-title"
+      className="bg-paper-2 rounded-field text-ink grid gap-[8px] px-[16px] py-[14px] text-sm leading-[1.45] shadow-[inset_0_0_0_1px_var(--color-rule)]"
+      data-fo-pre-contract="compact"
+    >
+      <header className="flex flex-wrap items-baseline justify-between gap-x-[12px] gap-y-[4px]">
+        <h3
+          className="text-ink-3 m-0 text-xs font-bold tracking-[0.08em] uppercase"
+          id="pre-contract-compact-title"
+        >
+          {title}
+        </h3>
+        {draftLabel === undefined ? null : (
+          <span
+            className="bg-butter text-ink rounded-full px-[10px] py-[2px] text-[11px] font-bold tracking-[0.08em] uppercase shadow-[inset_0_0_0_1px_var(--color-warning)]"
+            data-fo-pre-contract-draft=""
+          >
+            {draftLabel}
+          </span>
+        )}
+      </header>
+      <ul className="m-0 grid list-none gap-[2px] p-0">
+        {deliveries.map((delivery, index) => (
+          <li key={`${String(index)}-${delivery}`}>
+            <bdi>{delivery}</bdi>
+          </li>
+        ))}
+      </ul>
+      <p className="border-rule m-0 flex flex-wrap items-baseline justify-between gap-x-[12px] gap-y-[2px] border-t border-solid pt-[8px]">
+        <strong className="display num text-(length:--text-md)">{total}</strong>
+        <span className="text-included font-bold">{included}</span>
+      </p>
+      <p className="text-ink-2 m-0">{cancellation}</p>
+      <p className="text-ink-2 m-0">{trader}</p>
+      <p className="m-0 flex flex-wrap gap-x-[18px] gap-y-[2px]">
+        {links.map((link) => (
+          <a
+            className="text-link underline underline-offset-[4px]"
+            href={link.href}
+            key={link.href}
+          >
+            {link.label}
+          </a>
+        ))}
+      </p>
+    </section>
+  );
+}
