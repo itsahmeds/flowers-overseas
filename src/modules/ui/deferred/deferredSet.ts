@@ -180,7 +180,7 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     status: "deferred",
     trigger: "paint",
     control: null,
-    what: "the saved-offer note (spec 050 §5.3 \"Public pages\", §5.4, AC-11): shown after the LCP paint while `fo_ref_n` is set, no request, fixed so it shifts nothing, at most 512 B Brotli",
+    what: 'the saved-offer note (spec 050 §5.3 "Public pages", §5.4, AC-11): shown after the LCP paint while `fo_ref_n` is set, no request, fixed so it shifts nothing, at most 512 B Brotli',
     task: "TASK-486",
     module: "src/modules/referrals/ui/SavedOfferNoteIsland.tsx",
     chunk: "src/modules/referrals/ui/SavedOfferNoteIsland.tsx",

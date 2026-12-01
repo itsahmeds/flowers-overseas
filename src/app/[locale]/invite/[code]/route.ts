@@ -33,8 +33,7 @@ export async function GET(
         landingCode(executor, text),
       ),
     cookieDays: async () =>
-      (
-        await withExecutor(undefined, "referrals.landing", loadProgramme)
-      ).cookieDays,
+      (await withExecutor(undefined, "referrals.landing", loadProgramme))
+        .cookieDays,
   });
 }

@@ -15,24 +15,24 @@ task actually touches.
 | `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +40 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
-| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +151 |
-| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +22 |
+| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +152 |
+| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +23 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +25 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +1 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +63 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +165 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +166 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +28 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +22 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
-| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-quote.test.ts`, `integration/referrals.test.ts` +1 |
+| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-quote.test.ts`, `integration/referrals.test.ts` +2 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
-| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +50 |
+| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +51 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `unit/subscriptions-payment.test.ts` |
 | `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +86 |
 
@@ -134,6 +134,7 @@ task actually touches.
 | `[locale]/(account)/account/_parts/SignInView.tsx` | `/{locale}/account` without a buyer session… | 018 |
 | `[locale]/(account)/account/_parts/account-request.ts` | The account pages' request helpers (spec 018… | 018 |
 | `[locale]/(account)/account/_parts/order-display.ts` | What the account's list and detail share | 018 |
+| `[locale]/(account)/account/credit/page.tsx` | The buyer's store credit: balances, every grant… | 050 |
 | `[locale]/(account)/account/details/DetailsForm.tsx` | The details form (`account-details-*` "the… | 018 |
 | `[locale]/(account)/account/details/DetailsView.tsx` | `account-details-*`: the | 018 |
 | `[locale]/(account)/account/details/actions.ts` | The details page's two server actions (spec 018… | 018 |
@@ -214,6 +215,7 @@ task actually touches.
 | `[locale]/@header/%5Fquery/-product/[segment]/[child]/[grandchild]/page.tsx` | The header of the product parameter route,… | 043 |
 | `[locale]/@header/%5Fquery/[segment]/[child]/[grandchild]/page.tsx` | The header of the depth-4 parameter route,… | 043 |
 | `[locale]/@header/%5Fquery/[segment]/[child]/page.tsx` | The header of the shop root's parameter route,… | 043 |
+| `[locale]/@header/(account)/account/credit/page.tsx` | Account store credit header | 050 |
 | `[locale]/@header/(account)/account/details/page.tsx` | Account details header | 018 |
 | `[locale]/@header/(account)/account/orders/[reference]/page.tsx` | Account order detail header | 018 |
 | `[locale]/@header/(account)/account/page.tsx` | Account header | 018 |
@@ -275,6 +277,7 @@ task actually touches.
 | `[locale]/fuer-floristen/bewerben/gesendet/page.tsx` | `/{locale}/fuer-floristen/bewerben/gesendet`:… | 011 |
 | `[locale]/fuer-floristen/bewerben/page.tsx` | `/{locale}/fuer-floristen/bewerben`: The… | 011 |
 | `[locale]/info-page-route.tsx` | One spec 041 info page's head and body, once,… | 041 |
+| `[locale]/invite/[code]/route.ts` | `GET /{locale}/invite/{code}`: the friend's… | 050 |
 | `[locale]/kwiaty-dla-firm/wyslano/page.tsx` | `/{locale}/kwiaty-dla-firm/wyslano`: the… | 048 |
 | `[locale]/layout.tsx` | The document layout for every localised URL… | 003 |
 | `[locale]/listing-json-ld.tsx` | The listing pages' JSON-LD, mounted once per… | 008 |
@@ -541,7 +544,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 595 |
+| `tests/unit/` | 596 |
 | `tests/integration/` | 144 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |

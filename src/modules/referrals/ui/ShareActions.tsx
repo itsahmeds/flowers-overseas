@@ -10,7 +10,9 @@
  * once through its own `aria-live` text; `share` appears only where `navigator.share` exists. It
  * sends nothing anywhere itself. At most 1 024 B Brotli.
  */
-import { type ReactElement, useEffect, useState } from "react";
+import { type ReactElement, useState, useSyncExternalStore } from "react";
+
+const unchanging = () => () => {};
 
 export interface ShareActionsProps {
   readonly kind: "copy" | "share";
@@ -27,11 +29,13 @@ export function ShareActions({
   copied,
   className,
 }: ShareActionsProps): ReactElement | null {
-  const [ready, setReady] = useState(false);
+  // False on the server and while hydrating; then whether this control can act here.
+  const ready = useSyncExternalStore(
+    unchanging,
+    () => kind === "copy" || typeof navigator.share === "function",
+    () => false,
+  );
   const [done, setDone] = useState(false);
-  useEffect(() => {
-    setReady(kind === "copy" || typeof navigator.share === "function");
-  }, [kind]);
   if (!ready) return null;
   const press = async (): Promise<void> => {
     try {

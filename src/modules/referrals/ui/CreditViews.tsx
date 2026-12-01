@@ -27,6 +27,13 @@ const day = (date: Date, locale: LocaleCode) =>
 const CARD =
   "bg-card rounded-field grid gap-[14px] p-[20px] shadow-[inset_0_0_0_1px_var(--color-rule)] md:p-[24px]";
 
+const STATE_KEY = {
+  available: "state.available",
+  used: "state.used",
+  expired: "state.expired",
+  removed: "state.removed",
+} as const satisfies Record<GrantState, string>;
+
 const STATE_CLASS: Record<GrantState, string> = {
   available: "bg-(--color-leaf-wash) text-ink",
   used: "bg-(--color-sage-wash) text-ink",
@@ -213,7 +220,7 @@ export async function CreditPageView({
                         <span
                           className={`inline-block rounded-full px-[10px] py-[3px] text-sm ${STATE_CLASS[grant.state]}`}
                         >
-                          {t(`state.${grant.state}`)}
+                          {t(STATE_KEY[grant.state])}
                         </span>
                       </td>
                     </tr>
