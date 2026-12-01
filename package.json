@@ -71,6 +71,7 @@
     "pages:index": "node scripts/pages-index.ts",
     "i18n:draft": "node scripts/i18n-draft.ts",
     "i18n:pseudo": "node scripts/i18n-pseudo.ts",
+    "i18n:requests": "node scripts/i18n-requests.ts",
     "fonts:build": "node scripts/fonts/build-fonts.ts",
     "fonts:wordmark": "node scripts/fonts/build-wordmark.ts",
     "audit": "pnpm audit --prod --audit-level=high && pnpm audit:secrets",

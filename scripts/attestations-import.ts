@@ -317,6 +317,45 @@ export async function readImportedLedger(
   });
 }
 
+/* -------------------------------------------------------------------------- */
+/* `pnpm i18n:requests`' read (TASK-303): the driver lives here, beside the other ledger reads.  */
+/* -------------------------------------------------------------------------- */
+
+export const RequestRowSchema = z.object({
+  subject_kind: z.enum(["message", "corridor_file", "info_page_file"]),
+  subject_ref: z.string().min(1),
+  locale_code: z.string().min(1),
+  value_hash: z.string(),
+  note: z.string(),
+  suggested_text: z.string().nullable(),
+});
+export type RequestRow = z.infer<typeof RequestRowSchema>;
+
+/** Each repository subject's newest ledger row where it is a change request (no name). */
+export async function readRequestRows(target: string): Promise<RequestRow[]> {
+  const sql = postgres(target, { max: 1, onnotice: () => undefined });
+  try {
+    const rows = await sql.begin(
+      "READ ONLY",
+      (tx) => tx`
+        SELECT subject_kind, subject_ref, locale_code, value_hash, note, suggested_text
+          FROM (SELECT DISTINCT ON (a.subject_kind, a.subject_ref, a.locale_code)
+                       a.subject_kind, a.subject_ref, a.locale_code, a.value_hash::text AS value_hash,
+                       a.decision, a.note, a.suggested_text
+                  FROM public.review_attestation a
+                 WHERE a.subject_kind IN ('message', 'corridor_file', 'info_page_file')
+                   AND a.locale_code IS NOT NULL
+                 ORDER BY a.subject_kind, a.subject_ref, a.locale_code, a.attested_at DESC,
+                          (a.channel = 'admin') DESC, a.id DESC) AS head
+         WHERE head.decision = 'changes_requested'
+         ORDER BY locale_code, subject_kind, subject_ref`,
+    );
+    return z.array(RequestRowSchema).parse(rows);
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
 /**
  * The repository subjects' ledger heads in a database, read-only through `review_file_heads()`
  * (migration `0057`): what `pnpm review:index --target` and the build's review step compile into

@@ -28,6 +28,7 @@ export interface AdminNavItem {
     | "basketReminders"
     | "catalogue"
     | "media"
+    | "translations"
     | "countries"
     | "coverage"
     | "blog"
@@ -147,6 +148,14 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "media",
     href: "/admin/media",
     permissions: ["media.upload", "media.review"],
+    built: true,
+  },
+  // Spec 012b §2.9 (TASK-303): the translations queue, for `translation.attest` (every role;
+  // `attest()` checks the reviewer's locale grant).
+  {
+    key: "translations",
+    href: "/admin/translations",
+    permissions: ["translation.attest"],
     built: true,
   },
   // Spec 012b §2.8 (TASK-300): every destination and its go-live check; any admin role reads

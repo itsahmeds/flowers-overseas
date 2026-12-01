@@ -45,6 +45,7 @@ export {
   type InfoParseResult,
   type InfoSourceFile,
   type ParsedInfoFile,
+  infoFilePath,
   infoPathFacts,
   parseInfoFile,
 } from "./parse.ts";
