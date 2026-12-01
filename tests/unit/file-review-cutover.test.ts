@@ -16,7 +16,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   fileReviewParity,
@@ -24,6 +24,7 @@ import {
   planFileImport,
 } from "../../scripts/attestations-files.ts";
 import {
+  fileReviewBuildStep,
   indexFromAttestationsFile,
   withCommittedRows,
 } from "../../scripts/review-index.ts";
@@ -315,5 +316,34 @@ describe("the build's index: the database's rows, completed by the committed led
       { version: 1, heads: [approved, other] },
     );
     expect(merged.heads).toStrictEqual([requested, other]);
+  });
+});
+
+describe("the build step before migration 0057 reaches the database", () => {
+  const staging = {
+    APP_ENV: "staging",
+    DATABASE_BUILD_URL: "postgres://build@db.example/neondb",
+  };
+  const failing = (code: string) => () =>
+    Promise.reject(Object.assign(new Error("read failed"), { code }));
+
+  it("keeps the committed ledger file when review_file_heads() does not exist (42883)", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      await expect(
+        fileReviewBuildStep(staging, failing("42883")),
+      ).resolves.toBeUndefined();
+      expect(log).toHaveBeenCalledWith(
+        "review-index: review_file_heads() not in this database yet, using the committed ledger file",
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("fails the build on any other read error", async () => {
+    await expect(
+      fileReviewBuildStep(staging, failing("28P01")),
+    ).rejects.toThrow("read failed");
   });
 });

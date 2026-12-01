@@ -44,7 +44,13 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   approval (the `reviewed` fields are refused) and the admin queue (TASK-303) is not built yet. Until
   it is, is a delegated approval recorded as an `import`-channel row appended to
   `seed/data/attestations.json` (then `pnpm review:index`, and `db:seed --insert-only` in each
-  database), or does this PR wait for TASK-303? `open`.
+  database), or does this PR wait for TASK-303? **Answered by the orchestrator, 2026-12-01: merge
+  now; until TASK-303 lands, a delegated approval is an import row in `seed/data/attestations.json`
+  plus `pnpm review:index`.**
+
+**Procedure until TASK-303:** to record a delegated approval, append an `import` row (subject kind,
+key or repo path, locale, `fileTextHash` of the exact text, source hash, `approved`, name, time) to
+`seed/data/attestations.json`, then run `pnpm review:index`.
 
 ## Progress
 
@@ -54,6 +60,7 @@ here.
 
 - 2026-12-01: started on branch `task/TASK-302-cms-slice-b` (one feature PR for TASK-302 and TASK-303); TASK-302 first.
 - 2026-12-01: file subjects in the ledger, `attestations:import --only=files` with its parity proof (empty on the real tree), migration 0057 `review_file_heads()`, `pnpm review:index` and the build step; the import ran on a scratch PG16 and wrote 1364 rows (1348 strings, 14 guides, 2 pages) into `seed/data/attestations.json`; 67 files lost their review fields.
+- 2026-12-01: the build step falls back to the committed ledger file when `review_file_heads()` is missing (SQLSTATE 42883: Railway migrates after the build); any other read error fails the build.
 - 2026-12-01: runtime cut over (review.ts, the corridor and info loaders, i18n:check, i18n:draft, pages:check, corridor:check); tests moved to the ledger (`tests/unit/support/approval.ts`, `fixture-review.ts`, `review-index-mock.ts`); no unit failure beyond main's own over the 112 affected files. TASK-303 not started.
 
 ## Result

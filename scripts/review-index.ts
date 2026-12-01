@@ -14,7 +14,9 @@
  *    read-only. `scripts/build.ts` runs this step (`fileReviewBuildStep`) wherever the build reads
  *    the database, so an approval recorded in `/admin/translations` reaches the next build; a
  *    failed read fails the build (§2.0 item 2: no build without the database). The build
- *    completes the database's rows with the committed file's (`withCommittedRows`).
+ *    completes the database's rows with the committed file's (`withCommittedRows`). A database
+ *    that predates migration 0057 (SQLSTATE 42883: Railway migrates after the build) leaves the
+ *    committed file in place; any other failed read fails the build.
  *
  * The target URL is never printed (it carries a password); no attester name is read (§8).
  */
@@ -79,6 +81,15 @@ export function withCommittedRows(
   return { version: 1, heads: sortFileReviewHeads([...heads.values()]) };
 }
 
+/** Postgres's `undefined_function` (SQLSTATE 42883): the database predates migration 0057. */
+function isUndefinedFunction(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: unknown }).code === "42883"
+  );
+}
+
 /** The build's step: where the deployment reads the database, the index from its ledger. */
 export async function fileReviewBuildStep(
   environment: Readonly<Record<string, string | undefined>> = process.env,
@@ -96,10 +107,20 @@ export async function fileReviewBuildStep(
     );
     return;
   }
-  const index = withCommittedRows(
-    await read(environment[BUILD_DATABASE_URL_KEY] ?? ""),
-    indexFromAttestationsFile(),
-  );
+  let database: FileReviewIndexFile;
+  try {
+    database = await read(environment[BUILD_DATABASE_URL_KEY] ?? "");
+  } catch (error) {
+    // Railway migrates after the build (preDeployCommand), so the first build after migration
+    // 0057 merges reads a database that does not have the function yet. Failing here would stop
+    // the deploy that runs the migration; the committed ledger file is that migration's state.
+    if (!isUndefinedFunction(error)) throw error;
+    console.log(
+      "review-index: review_file_heads() not in this database yet, using the committed ledger file",
+    );
+    return;
+  }
+  const index = withCommittedRows(database, indexFromAttestationsFile());
   writeFileSync(INDEX_PATH, formatFileReviewIndexFile(index));
   console.log(
     `review-index: the database, ${String(index.heads.length)} repository subjects read through the build login`,
