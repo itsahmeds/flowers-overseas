@@ -285,6 +285,23 @@ describe.skipIf(server.url === undefined)(
       expect((await stored()).find((row) => row.id === p[4])?.band).toBe(3);
     });
 
+    it("a run waits while another holds the country's lock, then finds nothing to write", async () => {
+      const waiting = deps();
+      let finished = false;
+      let pending: Promise<unknown> = Promise.resolve();
+      await scratch.sql.begin(async (tx) => {
+        await tx`SELECT pg_advisory_xact_lock(hashtext('search.rank_signals'), hashtext('PL'))`;
+        pending = runRankSignalsForCountry("PL", waiting.all).then((run) => {
+          finished = true;
+          return run;
+        });
+        await new Promise((resolveLater) => setTimeout(resolveLater, 500));
+        expect(finished).toBe(false);
+      });
+      expect(await pending).toEqual({ iso2: "PL", products: 5, rowsWritten: 0, bandsChanged: 0 });
+      expect(waiting.invalidate).not.toHaveBeenCalled();
+    });
+
     it("T-18 RLS: partner reads nothing and cannot insert; public, customer, admin read the band and cannot write; app_build SELECT only", async () => {
       await scratch.sql.begin(async (tx) => {
         await asApp(tx, { role: "partner", partnerIds: [partnerA] });
