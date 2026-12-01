@@ -47,6 +47,8 @@ import {
   completePlans,
   createWith,
   expireUnpaidPlans,
+  MATERIALISE_ACTOR,
+  appendEventWith,
   materialiseDue,
   materialiseOne,
   transitionWith,
@@ -684,6 +686,66 @@ describe.skipIf(server.url === undefined)(
                             'PLN', false)`,
       );
       expect(failure).toMatch(/^PAYMENT_FOR_PLAN_ORDER/u);
+    });
+
+    it("AC-14: two job runs writing events on one plan at once take consecutive seqs; the second waits for the first instead of colliding", async () => {
+      const { subscriptionId } = await placePlan({
+        firstDate: "2027-05-10",
+        deliveries: 3,
+      });
+      await payPlan(subscriptionId, new Date("2027-04-20T10:00:00.000Z"));
+      const [first, second] = await deliveries(subscriptionId);
+      const [last] = await scratch.sql<{ seq: number }[]>`
+        SELECT max(seq) AS seq FROM subscription_event
+        WHERE subscription_id = ${subscriptionId}`;
+      const before = last?.seq ?? 0;
+      const reschedule =
+        (delivery: DeliveryRow | undefined) => (executor: OrderExecutor) =>
+          appendEventWith(
+            executor,
+            subscriptionId,
+            "delivery.rescheduled",
+            MATERIALISE_ACTOR,
+            {
+              delivery_id: delivery?.id ?? "",
+              from_date: delivery?.scheduled_date ?? "",
+              to_date: delivery?.scheduled_date ?? "",
+            },
+          );
+
+      // Run A appends and holds its transaction open; run B starts while A's row is uncommitted.
+      let commitA = (): void => undefined;
+      const held = new Promise<void>((resolve) => {
+        commitA = resolve;
+      });
+      let appendedA = (): void => undefined;
+      const appended = new Promise<void>((resolve) => {
+        appendedA = resolve;
+      });
+      const runA = transaction(async (executor) => {
+        const seq = await reschedule(first)(executor);
+        appendedA();
+        await held;
+        return seq;
+      });
+      await appended;
+      const runB = transaction(reschedule(second));
+      // B is blocked on a lock A holds before A commits (pg_stat_activity, not a timer).
+      for (let tries = 0; tries < 200; tries += 1) {
+        const [blocked] = await scratch.sql<{ n: string }[]>`
+          SELECT count(*) AS n FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+        if (blocked?.n !== "0") break;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      commitA();
+
+      expect(await Promise.all([runA, runB])).toEqual([before + 1, before + 2]);
+      const events = await scratch.sql<{ seq: number }[]>`
+        SELECT seq FROM subscription_event
+        WHERE subscription_id = ${subscriptionId} AND type = 'delivery.rescheduled'
+        ORDER BY seq`;
+      expect(events.map((row) => row.seq)).toEqual([before + 1, before + 2]);
     });
 
     // -----------------------------------------------------------------------------------------

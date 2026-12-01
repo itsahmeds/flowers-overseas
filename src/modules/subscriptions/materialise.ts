@@ -2,8 +2,10 @@
  * Each delivery becomes an order (spec 049 §2 "Each delivery becomes an order", §5.2 "Jobs";
  * ADR-0009; AC-13, AC-14, AC-16; TASK-481).
  *
- * `materialiseOne(deliveryId, now)`, in one transaction: lock the delivery with `SKIP LOCKED` (a
- * concurrent worker skips it), check it is still `scheduled`, its plan `active` and its date
+ * `materialiseOne(deliveryId, now)`, in one transaction: lock the plan, then the delivery with
+ * `SKIP LOCKED` (a concurrent worker skips it). The plan comes first, as in every other plan
+ * writer (cancel, schedule), so two runs over one plan's deliveries queue on the plan instead of
+ * deadlocking, and its event seqs never collide (AC-14, TASK-525). Then check it is still `scheduled`, its plan `active` and its date
  * within the lead of today **in the destination's zone**; re-check that its date is still a
  * standard date and move it forward when it is not (keeping `original_date`, one
  * `delivery.rescheduled`; a move that would land within 14 days of the next delivery is not made,
@@ -100,11 +102,18 @@ const DeliveryRow = z.object({
 });
 type Delivery = z.infer<typeof DeliveryRow>;
 
-/** The delivery and its plan, locked with `SKIP LOCKED`; `null` when absent or held elsewhere. */
+/**
+ * The delivery and its plan: the plan locked first (waiting for any other writer on it), then
+ * the delivery with `SKIP LOCKED`; `null` when absent or held elsewhere.
+ */
 async function lockDelivery(
   executor: OrderExecutor,
   deliveryId: string,
 ): Promise<Delivery | null> {
+  await executor.execute(sql`
+    SELECT s.id FROM subscription s
+    WHERE s.id = (SELECT subscription_id FROM subscription_delivery WHERE id = ${deliveryId})
+    FOR UPDATE OF s`);
   const [row] = await executor.execute(sql`
     SELECT d.id, d.subscription_id, d.seq, d.scheduled_date::text AS scheduled_date, d.status,
            d.amount_minor, d.currency_code, d.vat_breakdown, s.status AS plan_status, s.mode,
