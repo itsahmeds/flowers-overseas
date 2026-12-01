@@ -6,7 +6,8 @@
  *    each reopening, none for a run that changes nothing.
  *  - T-25 (AC-25): held reaching 80 % exactly and then 100 %, with `capacity.watch` run twice and
  *    two runs at once: one A2 email per threshold, through the real notification pipeline, with
- *    the country, the date, held, effective capacity and the admin link.
+ *    the country, the date, held, effective capacity and the admin link; and, through the real
+ *    `raiseAlert` (TASK-527), one `ops_alert` row and one Sentry event per threshold, counts only.
  *  - T-26 (AC-26): an injected clock 14 and 3 days before a peak row in a `live` and a `demo`
  *    country: one A3 digest per live peak date per lead, none for the demo country, none on
  *    another day; each florist's capacity and whether it set it; the flags.
@@ -15,14 +16,13 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createLogger } from "@/lib/logger";
 import { countryAdminHref } from "@/modules/admin/country-links";
 import { adminT } from "@/modules/admin/messages";
 import { orderDetailHref } from "@/modules/admin/orders";
 import {
-  type CapacityThresholdCrossed,
   peakReadinessDue,
   runCapacityWatch,
 } from "@/modules/geo/db/capacity-jobs";
@@ -32,8 +32,9 @@ import {
   sendOpsJobNotification,
 } from "@/modules/notifications";
 import { registerCapacityEmailTemplates } from "@/modules/notifications/emails";
+import { raiseAlert } from "@/modules/ops";
 
-import { runPeakReadiness } from "../../src/jobs/capacity.ts";
+import { capacityAlerter, runPeakReadiness } from "../../src/jobs/capacity.ts";
 import { insertPlacedOrder, walkOrderTo } from "../fixtures/order-state.ts";
 import * as make from "./support/rows.ts";
 import {
@@ -180,19 +181,49 @@ describe.skipIf(server.url === undefined)(
       log,
     };
 
-    /** A2 through the real pipeline: sent once per key, whatever calls it. */
-    const sendA2 = (crossed: CapacityThresholdCrossed): Promise<boolean> =>
-      system(async (tx) => {
-        const outcome = await sendOpsJobNotification(
-          runnerOf(tx),
+    /** The Sentry events `raiseAlert` sends. */
+    const sentry = vi.fn();
+
+    /**
+     * The production alerter (TASK-527): A2 through the real pipeline, sent once per key whatever
+     * calls it, then the real `raiseAlert` on the scratch database.
+     */
+    const sendA2 = capacityAlerter({
+      sendA2: (jobId) =>
+        system(async (tx) => {
+          const outcome = await sendOpsJobNotification(
+            runnerOf(tx),
+            { job: "capacity.watch", jobId },
+            pipeline,
+          );
+          return outcome.sent;
+        }),
+      raise: (name, input) =>
+        raiseAlert(name, input, {
+          transaction: (fn) => system((tx) => fn(runnerOf(tx))),
+          sentry,
+          enqueue: () => Promise.resolve(),
+          environment: "test",
+          log,
+          strict: true,
+        }),
+    });
+
+    /** The `ops_alert` rows about one destination's date, as the admin log lists them. */
+    const alertRows = (iso2: string) =>
+      system(
+        (tx) => tx<
           {
-            job: "capacity.watch",
-            jobId: `${crossed.iso2}:${crossed.date}:${String(crossed.threshold)}`,
-          },
-          pipeline,
-        );
-        return outcome.sent > 0;
-      });
+            name: string;
+            severity: string;
+            fingerprint: string;
+            occurrences: number;
+            context: Record<string, unknown>;
+          }[]
+        >`SELECT name, severity, fingerprint, occurrences, context FROM ops_alert
+           WHERE fingerprint LIKE ${`capacity.%:${iso2.toLowerCase()}:%`}
+           ORDER BY name DESC`,
+      );
 
     function watch(at: World, purges: string[]) {
       return () =>
@@ -299,6 +330,44 @@ describe.skipIf(server.url === undefined)(
       expect(sent).toHaveLength(2);
       expect(sent[1]?.subject).toContain("100 % of capacity booked");
       expect(sent[1]?.text).toContain("Orders taking a slot: 10");
+
+      // TASK-527: one alert-log row per threshold, raised once, with counts only.
+      const key = `${at.iso2.toLowerCase()}:${DATE}`;
+      expect(await alertRows(at.iso2)).toEqual([
+        {
+          name: "capacity.threshold_80",
+          severity: "P3",
+          fingerprint: `capacity.threshold_80:site:${key}`,
+          occurrences: 1,
+          context: {
+            country: at.iso2,
+            delivery_date: DATE,
+            percent: 80,
+            held: 8,
+            effective: 10,
+          },
+        },
+        {
+          name: "capacity.threshold_100",
+          severity: "P3",
+          fingerprint: `capacity.threshold_100:site:${key}`,
+          occurrences: 1,
+          context: {
+            country: at.iso2,
+            delivery_date: DATE,
+            percent: 100,
+            held: 10,
+            effective: 10,
+          },
+        },
+      ]);
+      expect(
+        sentry.mock.calls
+          .filter(
+            ([, extra]) => (extra as { country?: string }).country === at.iso2,
+          )
+          .map(([name]) => name as string),
+      ).toEqual(["capacity.threshold_80", "capacity.threshold_100"]);
     });
 
     it("T-26: one A3 per live peak date at exactly 14 and 3 days before, none for demo", async () => {
@@ -373,6 +442,7 @@ describe.skipIf(server.url === undefined)(
       const sent = [
         ...lines,
         ...mails.map((m) => `${m.subject}\n${m.text}\n${m.html}`),
+        ...sentry.mock.calls.map((call) => JSON.stringify(call)),
       ];
       expect(sent.length).toBeGreaterThan(0);
       for (const value of PERSONAL) {

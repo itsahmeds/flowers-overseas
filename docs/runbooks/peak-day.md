@@ -46,11 +46,13 @@ admin page (`/admin/partners/{code}`, daily capacity).
 | A3 with "No florist has set its own capacity" | Nobody confirmed | Phone the florists today; a peak run on defaults is a guess. |
 | A3 with "its capacity is 0" | Nothing can be booked for the date | The date shows "We do not deliver on this day". Set florist capacity, or close the date on purpose. |
 | A3 Peak readiness, 3 days | Last check | Compare the capacity with what you expect to sell; set or lower the cap now. |
-| <a id="capacity-threshold"></a>A2 at 80 % | Orders taking a slot reached 80 % of capacity | Decide now: raise a florist's capacity (ask first), or let the date fill. |
-| A2 at 100 % | The date is full; buyers see "Fully booked" | Nothing is charged for a full date: placement refuses it before payment. Raise capacity only if a florist confirms it can make more. |
+| <a id="capacity-threshold"></a><a id="capacity-threshold-80"></a>A2 at 80 % (`capacity.threshold_80`) | Orders taking a slot reached 80 % of capacity | Decide now: raise a florist's capacity (ask first), or let the date fill. |
+| <a id="capacity-threshold-100"></a>A2 at 100 % (`capacity.threshold_100`) | The date is full; buyers see "Fully booked" | Nothing is charged for a full date: placement refuses it before payment. Raise capacity only if a florist confirms it can make more. |
 
 Each A2 is sent once per country, date and threshold; a date that empties and fills again does not
-send a second one. Sentry gets one `capacity.threshold_crossed` warning per email.
+send a second one. Each A2 also raises its alert, `capacity.threshold_80` or `capacity.threshold_100`
+(P3), once: one row in `/admin/alerts` per country and date, and one Sentry event of that name.
+P3 means no push and no second email; resolve the row by hand once the date is handled.
 
 ## Diagnosis
 
