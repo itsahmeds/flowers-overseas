@@ -1,26 +1,55 @@
-# Runbook — Payment webhook down or failing
+# Runbook: payment webhook down or failing
 
 | Field | Value |
 |---|---|
-| Severity | P1 |
-| Detect | Alert: webhook error rate >2%/10 min, or no Stripe/Mollie webhook for 24 h while orders exist |
+| Severity | P1 (Stripe, Mollie), P2 (Resend for `webhook.dead`) |
+| Detect | `webhook.dead`, `webhook.error_rate` (more than 2 % failed or dead in 10 minutes, at least 2 rows), `webhook.silent_24h` (no Stripe webhook for 24 hours while orders exist) |
 | Owner | founder (on-call) |
-| Last tested | — (fill at Phase 1 gate) |
+| Spec | 013 §11, 025 §5.7 row 2 |
+| Last tested | none yet (fill at the Phase 1 gate) |
 
-## Symptoms
-Orders stuck in `placed`/`authorised`; buyers charged with no confirmation; `webhook_inbox` empty or full of failures.
+Every alert opens `/admin/alerts/{alertId}` from its push or email. The alert page shows the
+order reference or the component, the act-by time, the context and every push and email sent.
+No alert carries a name, an address, a phone, an email or a card message: find a person through
+the order in admin.
 
-## Immediate actions (first 15 minutes)
-1. Check Stripe/Mollie dashboard → Developers → Webhooks for delivery failures and the endpoint status. 2. Check Sentry for the handler error. 3. If our endpoint is down, roll back the last deploy (`rollback.md`).
+## Symptom
 
-## Diagnosis
-Signature mismatch (rotated secret / wrong env), schema change in a payload (zod failure), DB down, timeout (processing inline instead of via job).
+- <a id="webhook-dead"></a>**`webhook.dead`** (P1 for Stripe and Mollie, P2 for Resend): a stored webhook (`webhook_inbox`) failed its last processing attempt and is `dead`. The context has `inbox_id` and `provider`. For Resend see also `email-deliverability.md`.
+- <a id="webhook-error-rate"></a>**`webhook.error_rate`** (P1): many webhooks of one provider are failing right now.
+- <a id="webhook-silent-24h"></a>**`webhook.silent_24h`** (P1): Stripe has sent nothing for 24 hours although orders exist: the endpoint, the secret or Stripe's delivery is broken.
 
-## Fix / recovery
-Fix env or code; then **replay** missed events: Stripe dashboard → resend, or `pnpm jobs:replay-webhooks --since <ISO> [--dry-run]` (posts to the deployment's `/api/internal/payments/replay-webhooks` with `INTERNAL_CRON_SECRET`; set `NEXT_PUBLIC_SITE_URL` or pass `--base-url`). A replay is idempotent: an event already in the inbox changes nothing. To re-process one stored row (for example one `dead` after 8 attempts, or one left `ignored` with `awaiting_handler`), use `pnpm jobs:replay-webhooks --inbox-id <id>`. Verify every `authorised` order progressed; capture or void manually via admin where needed.
+What a buyer sees: an order stays at "placed" after paying, and no confirmation email arrives.
 
-## Communication
-If buyers were affected >30 min: proactive email to affected buyers (template T1 resend). Florists: none unless routing was delayed past SLA.
+## Check
 
-## Post-incident
-Write a 5-line note in `docs/releases/incidents.md` (what, impact, cause, fix, prevention). Open a spec if code must change.
+1. Stripe dashboard, Developers, Webhooks, the production endpoint: recent attempts and their HTTP status.
+2. `webhook_inbox` by status for the provider, read-only in the Neon SQL editor:
+   `SELECT status, count(*) FROM webhook_inbox WHERE provider = 'stripe' GROUP BY status`.
+   Never copy `raw` anywhere: it can hold personal data.
+3. The row's `last_error` holds the error class only: `signature_invalid` means the signing secret
+   of this environment is wrong; `schema_invalid` means the provider changed a payload.
+4. Railway variables of `production`: is the provider's webhook signing secret set for this environment?
+
+## Fix
+
+1. A wrong or rotated signing secret: paste the endpoint's current secret into Railway (founder only), redeploy.
+2. A code error: fix in a task; for `schema_invalid` record a scrubbed fixture first.
+3. Replay what failed since the start: `pnpm jobs:replay-webhooks --since <ISO time>`. Processing is
+   idempotent and never moves an order backwards.
+4. Check every affected order moved on: `/admin/orders` filtered by the time window; a paid order must
+   be `paid` or later.
+5. Stripe retries failed deliveries for three days, so nothing is lost if the fix lands inside that
+   window.
+
+## Contact
+
+Stripe support from the dashboard, Mollie support (`contacts.md`).
+
+## After
+
+Write the five-line incident note in `docs/releases/incidents.md`: what happened, when it
+started and ended, who or what was affected (order ids only), the cause, and the follow-up task.
+Resolve the alert in `/admin/alerts` with the resolution that fits (Fixed, False alarm or
+Accepted risk) unless the monitor already resolved it. Fill "Last tested" above when this
+runbook was used or rehearsed.

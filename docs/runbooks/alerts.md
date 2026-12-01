@@ -1,93 +1,87 @@
-# Runbook: routing and notification alerts
+# Runbook: the alert index
 
 | Field | Value |
 |---|---|
-| Severity | P1 for `routing.no_partner`, P2 for the rest |
-| Detect | A Sentry event with the tag `alert=<name>` (spec 013 §11's convention); Sentry's alert rule forwards it to the founder |
+| Severity | P1, P2 and P3, per alert below |
+| Detect | `raiseAlert` (spec 025): every alert has a row in `/admin/alerts`, a push by severity and an email |
 | Owner | founder (on-call) |
-| Spec | 016 §11 (TASK-335); payment alerts are spec 013's (`payment-webhook-down.md`) |
+| Spec | 025 §5.2, §5.7 (TASK-490); earlier detail of the routing alerts now lives in `routing-exhausted.md`, `jobs-stuck.md` and `email-deliverability.md` |
 | Last tested | none yet (fill at the Phase 1 gate) |
 
-Every alert carries `order_id` where one exists. No alert carries an address, a name, a phone or
-a token: find the person through the order in admin (`/admin/orders/{order_id}`).
+One row per alert the app can raise (`ALERT_REGISTRY`, `src/modules/ops/registry.ts`), plus the two
+that come from outside the app. **P1** pages now (Pushover emergency, repeats until acknowledged, and
+email). **P2** tells you today (Pushover high, and email; held overnight in quiet hours unless an order
+is at risk). **P3** waits for the daily summary. A test-mode order never goes above P2.
+`tests/unit/runbooks-alerts.test.ts` fails when a registry name has no row here or a link below does
+not resolve.
 
-## `routing.no_partner`
+Open an alert from its push or email: `/admin/alerts/{alertId}` shows the context, every push and
+email sent, the runbook link, and Acknowledge and Resolve. Setup and the test alert:
+[alerts-setup](alerts-setup.md). Vendor contacts: [contacts](contacts.md).
 
-**What it means.** No florist took a paid order: every candidate declined or timed out, none
-covers the address, or the routing deadline passed. The order is `no_partner_available`. The
-`reason` field says why: `no_candidate`, `max_offers`, `deadline`, or `routing_auto_off` (the
-`routing.auto` flag is off for the country). The founder also gets the A1 email at
-`OPS_ALERT_EMAIL`, with the time the order cancels itself.
+## Alerts raised by the app
 
-**What to do (inside the grace window).**
-1. Open the order in admin. Read the offer table: who was asked and what they answered.
-2. Phone a florist who can make it. When one agrees, use **Reroute** on the order page (spec 020a):
-   the order goes back into the cascade with that florist first.
-3. If nobody can, do nothing or press **Cancel**: at the end of the grace window
-   (`order.no_partner_expire`: 2 hours for an order due today, else 10:00 destination time the next
-   morning, never past the routing deadline) the order is cancelled and refunded in full.
-4. The buyer has seen nothing yet and needs no message from you: the cancellation email (B5) goes
-   out with the cancel.
+| Alert | Severity | What it means | Resolves | Runbook |
+|---|---|---|---|---|
+| `webhook.dead` | P1 (stripe), P1 (mollie), P2 (resend) | Payment or email webhook stopped processing | by hand in `/admin/alerts` | [payment-webhook-down.md#webhook-dead](payment-webhook-down.md#webhook-dead) |
+| `webhook.error_rate` | P1 | Webhook errors above 2 % in 10 minutes | by the monitor after 2 clear runs | [payment-webhook-down.md#webhook-error-rate](payment-webhook-down.md#webhook-error-rate) |
+| `webhook.silent_24h` | P1 | No Stripe webhook for 24 hours | by the monitor after 2 clear runs | [payment-webhook-down.md#webhook-silent-24h](payment-webhook-down.md#webhook-silent-24h) |
+| `outbox.dead` | P1 | An order step failed for good | by hand in `/admin/alerts` | [payments.md#outbox-dead](payments.md#outbox-dead) |
+| `payment.amount_mismatch` | P1 | Payment amount does not match the order | by hand in `/admin/alerts` | [payments.md#payment-amount-mismatch](payments.md#payment-amount-mismatch) |
+| `payment.paid_not_routed` | P1 | Paid order not sent to a florist | when the order leaves the at-risk state | [routing-exhausted.md#payment-paid-not-routed](routing-exhausted.md#payment-paid-not-routed) |
+| `payment.refund_failed` | P2 | Refund failed | by hand in `/admin/alerts` | [payments.md#payment-refund-failed](payments.md#payment-refund-failed) |
+| `payment.dispute_opened` | P2 | Card dispute opened | by hand in `/admin/alerts` | [payments.md#payment-dispute-opened](payments.md#payment-dispute-opened) |
+| `payment.unexpected_hold` | P2 | Payment held unexpectedly | by hand in `/admin/alerts` | [payments.md#payment-unexpected-hold](payments.md#payment-unexpected-hold) |
+| `payment.unexpected_cancel` | P2 | Payment cancelled unexpectedly | by hand in `/admin/alerts` | [payments.md#payment-unexpected-cancel](payments.md#payment-unexpected-cancel) |
+| `payment.captured_after_close` | P2 | Payment captured after the order closed | by hand in `/admin/alerts` | [payments.md#payment-captured-after-close](payments.md#payment-captured-after-close) |
+| `payment.dispute_outside_machine` | P2 | Dispute on an order in an unexpected state | by hand in `/admin/alerts` | [payments.md#payment-dispute-outside-machine](payments.md#payment-dispute-outside-machine) |
+| `payment.refund_state_mismatch` | P3 | Refund state does not match Stripe | by hand in `/admin/alerts` | [payments.md#payment-refund-state-mismatch](payments.md#payment-refund-state-mismatch) |
+| `payment.refund_exceeds_captured` | P2 | Refund asked for more than was captured | by hand in `/admin/alerts` | [payments.md#payment-refund-exceeds-captured](payments.md#payment-refund-exceeds-captured) |
+| `risk.card_testing_suspected` | P1 | Many declined card payments in 10 minutes; new payments paused for 30 minutes in live | by hand in `/admin/alerts` | [fraud-review.md#risk-card-testing-suspected](fraud-review.md#risk-card-testing-suspected) |
+| `routing.no_partner` | P1 | No florist left for an order | when the order leaves the at-risk state | [routing-exhausted.md#routing-no-partner](routing-exhausted.md#routing-no-partner) |
+| `routing.sla_overdue` | P1 | Florist offer overdue | when the order leaves the at-risk state | [jobs-stuck.md#routing-sla-overdue](jobs-stuck.md#routing-sla-overdue) |
+| `notifications.florist_bounce` | P2 | Email to a florist bounced | by hand in `/admin/alerts` | [email-deliverability.md#notifications-florist-bounce](email-deliverability.md#notifications-florist-bounce) |
+| `order.not_accepted` | P2 | Order not accepted by a florist yet | when the order leaves the at-risk state | [order-not-accepted.md#order-not-accepted](order-not-accepted.md#order-not-accepted) |
+| `order.dispatch_at_risk` | P2 | Delivery today not out yet | when the order leaves the at-risk state | [delivery-at-risk.md#order-dispatch-at-risk](delivery-at-risk.md#order-dispatch-at-risk) |
+| `order.not_delivered` | P1 | Delivery today not done by evening | when the order leaves the at-risk state | [delivery-at-risk.md#order-not-delivered](delivery-at-risk.md#order-not-delivered) |
+| `order.photo_missing` | P3 | Delivered order has no photo | when the order leaves the at-risk state | [delivery-at-risk.md#order-photo-missing](delivery-at-risk.md#order-photo-missing) |
+| `jobs.backlog` | P1 | Background jobs are stuck | by the monitor after 2 clear runs | [jobs-stuck.md#jobs-backlog](jobs-stuck.md#jobs-backlog) |
+| `jobs.failed_spike` | P2 | Many background jobs failed | by the monitor after 2 clear runs | [jobs-stuck.md#jobs-failed-spike](jobs-stuck.md#jobs-failed-spike) |
+| `site.down` | P1 | Site is down | by the monitor after 2 clear runs | [site-down.md#site-down](site-down.md#site-down) |
+| `site.page_failing` | P2 | A key page is failing | by the monitor after 2 clear runs | [site-down.md#site-page-failing](site-down.md#site-page-failing) |
+| `fx.stale` | P2 | Exchange rates are stale | by the monitor after 2 clear runs | [fx-stale.md#fx-stale](fx-stale.md#fx-stale) |
+| `fx.aging` | P3 | Exchange rates will go stale soon | by the monitor after 2 clear runs | [fx-stale.md#fx-aging](fx-stale.md#fx-aging) |
+| `email.bounce_rate` | P2 | Email hard bounces above 4 % | by the monitor after 2 clear runs | [email-deliverability.md#email-bounce-rate](email-deliverability.md#email-bounce-rate) |
+| `email.complaint` | P3 | Email marked as spam | by hand in `/admin/alerts` | [email-deliverability.md#email-complaint](email-deliverability.md#email-complaint) |
+| `db.usage_high` | P3 | Database usage is high | by the monitor after 2 clear runs | [database-limits.md#db-usage-high](database-limits.md#db-usage-high) |
+| `db.backup_failed` | P2 | Database backup not verified | by the monitor after 2 clear runs | [database-limits.md#db-backup-failed](database-limits.md#db-backup-failed) |
+| `alerts.channel_failed` | P1 | An alert channel failed | by the monitor after 2 clear runs | [alerts-setup.md#alerts-channel-failed](alerts-setup.md#alerts-channel-failed) |
+| `alerts.test` | P1 | Test alert | by hand in `/admin/alerts` | [alerts-setup.md#alerts-test](alerts-setup.md#alerts-test) |
+| `analytics.value_mismatch` | P2 | Order lines do not add up to the amount charged | by hand in `/admin/alerts` | [analytics-consent.md#analytics-value-mismatch](analytics-consent.md#analytics-value-mismatch) |
+| `analytics.rejected` | P3 | Google Analytics refused a purchase or refund | by hand in `/admin/alerts` | [analytics-consent.md#analytics-rejected](analytics-consent.md#analytics-rejected) |
+| `invoice.refused` | P2 | Invoice could not be issued | by hand in `/admin/alerts` | [invoices.md#invoice-refused](invoices.md#invoice-refused) |
+| `invoice.nbp_failed` | P2 | NBP exchange rate unavailable for an invoice | by hand in `/admin/alerts` | [invoices.md#invoice-nbp-failed](invoices.md#invoice-nbp-failed) |
+| `invoice.render_overdue` | P3 | Invoice PDF overdue | by hand in `/admin/alerts` | [invoices.md#invoice-render-overdue](invoices.md#invoice-render-overdue) |
+| `invoice.render_dead` | P2 | Invoice PDF failed for good | by hand in `/admin/alerts` | [invoices.md#invoice-render-dead](invoices.md#invoice-render-dead) |
+| `payouts.line_missing` | P2 | Florist payout line missing | by hand in `/admin/alerts` | [payouts.md#payouts-line-missing](payouts.md#payouts-line-missing) |
+| `reviews.pending_overdue` | P3 | A review waiting more than 72 hours | by hand in `/admin/alerts` | [reviews.md#reviews-pending-overdue](reviews.md#reviews-pending-overdue) |
+| `referrals.self_referral_payment` | P3 | A friend's referral paid with the referrer's own card; voided, no credit | by hand in `/admin/alerts` | [referrals.md#void-a-suspicious-referral](referrals.md#void-a-suspicious-referral) |
+| `referrals.repeat_card` | P3 | A friend's referral paid with a card already used by another customer; voided, no credit | by hand in `/admin/alerts` | [referrals.md#void-a-suspicious-referral](referrals.md#void-a-suspicious-referral) |
+| `partners.rating_low` | P3 | A florist's rating under 4.2 | by hand in `/admin/alerts` | [reviews.md#partners-rating-low](reviews.md#partners-rating-low) |
+| `orders.close_backlog` | P3 | Orders waiting to close | by hand in `/admin/alerts` | [jobs-stuck.md#orders-close-backlog](jobs-stuck.md#orders-close-backlog) |
+| `auth.buyer.link_cap` | P2 | Sign-in emails near the hourly cap | by hand in `/admin/alerts` | [email-deliverability.md#auth-buyer-link-cap](email-deliverability.md#auth-buyer-link-cap) |
+| `search.slow` | P3 | Site search is slow | by hand in `/admin/alerts` | [site-down.md#search-slow](site-down.md#search-slow) |
+| `merchant.feed_check_failed` | P2 | Google feed check found a mismatch | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-check-failed](google-merchant-center.md#merchant-feed-check-failed) |
+| `merchant.feed_empty` | P3 | Google feed served no products twice | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-empty](google-merchant-center.md#merchant-feed-empty) |
 
-## `routing.sla_overdue`
+## Alerts from outside the app
 
-**What it means.** An offer is 5 minutes or more past its answer-by time and is still open
-(`routing.sla_watch`, every minute). The `assignment.timeout` job should have closed it; it did not
-run. Fields: `order_id`, `assignment_id`, `minutes_over`.
+| Source | Severity | What it means | Resolves | Runbook |
+|---|---|---|---|---|
+| healthchecks.io heartbeat lost | P1 (Pushover emergency, set in healthchecks.io) | The minute tick stopped reaching the database, or the monitor stopped: our own alerts may be down too. No alert row. | when the pings resume | [jobs-stuck.md#heartbeat-lost](jobs-stuck.md#heartbeat-lost) |
+| Sentry issue rule | P2 (email to the Pushover P2 alias) | Production errors seen more than 20 times in 5 minutes. No alert row. | in Sentry | [site-down.md#site-down](site-down.md#site-down) |
 
-**What to do.**
-1. Check that the minute tick runs: `/api/internal/db-health` shows `pending_jobs`; a growing
-   backlog means the worker or the cron is down (`host-failover.md`).
-2. Once the tick runs again, the timeout job closes the offer and the cascade moves on by itself.
-   Nothing to do on the order.
-3. If the tick is fine and the alert repeats for the same assignment, the timeout job is failing:
-   read its `job.failed` log line (error class only) and open a task.
+## Related runbooks, kept as they are
 
-## `notifications.florist_bounce`
-
-**What it means.** An order email to a florist member bounced (Resend `email.bounced` on a
-`notification_delivery` row with `audience = florist`). That florist cannot be reached by email
-for this order or any later one until the address is fixed. Fields: `order_id`, `delivery_id`,
-`template_key` (`offer`, `offer-reminder`, `order-confirmed`, `offer-withdrawn`,
-`photo-reminder`).
-
-**What to do.**
-1. Open the order in admin and find the florist the email was for.
-2. Phone the florist. For an `offer` or `offer-reminder`, tell them the order is waiting in their
-   inbox; if they use WhatsApp, the W copy already went to you, paste it.
-3. Get the right address and correct the member's sign-in email (the florist's own account, or
-   the partner record in admin). A bounced address may be on Resend's suppression list: remove it
-   there (Resend dashboard, Suppressions) once it is fixed.
-4. If the florist cannot be reached and the offer is time-critical, let it time out: the cascade
-   offers the next florist.
-
-## `webhook.dead` with `provider=resend`
-
-**What it means.** A stored Resend webhook (`webhook_inbox`, `provider = 'resend'`) failed its
-eighth processing attempt and is `dead`. Its delivery row keeps the status it had. Fields:
-`inbox_id`, `provider`. The row's `last_error` holds the error class only (`schema_invalid` means
-Resend sent a body the code does not read).
-
-**What to do.**
-1. Look up the row: `SELECT event_type, last_error, attempts FROM webhook_inbox WHERE id = '<inbox_id>'`
-   (read-only, in the Neon SQL editor). Never copy `raw` anywhere: it holds an address.
-2. `schema_invalid`: Resend changed a payload. Record a fresh fixture under
-   `tests/contract/fixtures/resend/` (addresses scrubbed), fix `ResendStatusEventSchema`, deploy.
-3. A database error class: check Neon's status and `db-health`; the next delivery of the same
-   event (Resend retries for about a day) is processed normally.
-4. To re-run the row after a fix, set it back to `received` and enqueue `webhook.resend.process`
-   for it; processing is idempotent and never moves a delivery status backwards.
-
-## `webhook-signature:resend` (Sentry rule, not an alert tag)
-
-A Resend webhook was refused with 401: a missing or bad Svix signature, or a timestamp more than 5
-minutes off. Sentry groups them under the fingerprint `webhook-signature:resend`; its rule fires at
-3 events in 15 minutes. Usual cause: `RESEND_WEBHOOK_SECRET` in Railway does not match the
-webhook's signing secret in Resend (rotated, or the staging one pasted into production). Copy the
-secret from Resend (Webhooks, the endpoint, Signing secret) into Railway and redeploy. A burst from
-an unknown sender needs nothing: refused requests store nothing.
-
-## Post-incident
-
-Write a 5-line note in `docs/releases/incidents.md` (what, impact, cause, fix, prevention). Open a
-spec if code must change.
+[peak-day](peak-day.md), [florist-declines-peak](florist-declines-peak.md), [rollback](rollback.md),
+[host-failover](host-failover.md), [data-breach](data-breach.md), [dsar](dsar.md).

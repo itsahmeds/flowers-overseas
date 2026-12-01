@@ -82,7 +82,7 @@ Find the customer (`lower()`, because the unique index is on it):
 ```sql
 SELECT id, redacted, user_id, created_at
 FROM customer
-WHERE lower(email_normalised) = lower('person@example.com');
+WHERE lower(email_normalised) = lower('<the requester''s email address>');
 ```
 
 ## Fix / recovery
@@ -207,7 +207,7 @@ Spec 002 §8 and spec 018 §5.2: pseudonymise, keep the accounting record, flag 
 A buyer may keep a recipient's delivery details in their account (`saved_recipient`). When a
 recipient asks for erasure, or objects, every saved copy holding their phone goes, across every
 customer, and nothing else. The buyer is not told who asked. Normalise the phone to E.164 first
-(`+48500000000`), then, in one transaction:
+(`+` and the digits, no spaces), then, in one transaction:
 
 <!-- dsar:saved-recipient-by-phone (tests/integration/buyer-account.test.ts runs this block) -->
 ```sql
