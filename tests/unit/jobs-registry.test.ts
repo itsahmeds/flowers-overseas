@@ -43,8 +43,11 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "basket-reminders.scan",
       "basket-reminders.send",
       "cache.invalidate",
+      // spec 024 §5.2 (TASK-499): the capacity watch, the cutoff purges, the peak digests.
+      "capacity.watch",
       "catalogue.publish",
       "db.backup_verify",
+      "delivery.cutoff_purge",
       "invoice.email",
       "invoice.render",
       "invoice.render_sweep",
@@ -72,6 +75,7 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "payouts.prepaid_ready",
       "payouts.statement_email",
       "payouts.watch",
+      "peak.readiness",
       // spec 018 §5.2 (TASK-345): the privacy requests and their deadline check.
       "privacy.erase",
       "privacy.export",
@@ -119,6 +123,8 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
       "assignment.timeout",
       // spec 034 (TASK-450): keyed by the reminder.
       "basket-reminders.send",
+      // spec 024 (TASK-499): one planned purge per destination and instant.
+      "delivery.cutoff_purge",
       "invoice.email",
       // spec 020a (TASK-360): keyed by the resend row.
       "notifications.resend",
@@ -173,8 +179,9 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
     // spec 018's four `privacy.*` jobs (TASK-345), plus spec 046's `merchant.feed.verify`
     // (TASK-454), spec 050's `referrals.credit_expiry` (TASK-484) and spec 049's
-    // `subscription.notify` (TASK-483).
-    expect(new Set(JOB_NAMES).size).toBe(54);
+    // `subscription.notify` (TASK-483), plus spec 024's `capacity.watch`, `peak.readiness` and
+    // `delivery.cutoff_purge` (TASK-499).
+    expect(new Set(JOB_NAMES).size).toBe(57);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 

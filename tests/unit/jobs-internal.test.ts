@@ -323,15 +323,24 @@ describe("the route files, as Next loads them", () => {
     const feedCheck = enqueue.mock.calls.filter(
       (call) => call[1] === "merchant.feed.verify",
     );
+    // Spec 024 (TASK-499): capacity.watch a minute, peak.readiness daily from 07:00 UTC, and the
+    // cutoff purge plan only on a quarter hour, which this real-clock test leaves out of the list.
+    const cutoffPlan = enqueue.mock.calls.filter(
+      (call) => call[1] === "delivery.cutoff_purge",
+    );
+    expect(cutoffPlan).toHaveLength(
+      new Date().getUTCMinutes() % 15 === 0 ? 1 : 0,
+    );
     expect(enqueue).toHaveBeenCalledTimes(
-      23 + nightly.length + feedCheck.length,
+      25 + nightly.length + feedCheck.length + cutoffPlan.length,
     );
     expect(
       enqueue.mock.calls
         .filter(
           (call) =>
             call[1] !== "partners.rating_refresh" &&
-            call[1] !== "merchant.feed.verify",
+            call[1] !== "merchant.feed.verify" &&
+            call[1] !== "delivery.cutoff_purge",
         )
         .map((call) => call.slice(1)),
     ).toEqual([
@@ -443,6 +452,22 @@ describe("the route files, as Next loads them", () => {
         "risk.monitor",
         {},
         { requestId: "system:jobs.tick", singletonKey: "risk.monitor" },
+      ],
+      // Spec 024 §5.2 (TASK-499): the capacity watch a minute, the peak digests daily from 07:00.
+      [
+        "capacity.watch",
+        {},
+        { requestId: "system:jobs.tick", singletonKey: "capacity.watch" },
+      ],
+      [
+        "peak.readiness",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "peak.readiness",
+          singletonSeconds: 86_400,
+          startAfter: expect.any(Date),
+        },
       ],
       // Spec 034 §5.2 (TASK-450): the basket reminder scan, every 10 minutes.
       [
