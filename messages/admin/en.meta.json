@@ -12818,5 +12818,217 @@
   "admin.finance.orders.listPrice": {
     "source": "human",
     "sourceHash": "09666784dd82b3fcd0b42de93e8cba984d9e7f4c0459bc4ec64064ba12528333"
+  },
+  "admin.nav.translations": {
+    "source": "human",
+    "sourceHash": "266a41b90d4f831ea1626e6188606e9ba4fe3f9f72bdb65cb1626d364d212162"
+  },
+  "admin.translations.approve": {
+    "source": "human",
+    "sourceHash": "6007acbe30b2cd98703e83350ea665c06009fcd51f26dd73b309294235f45f21"
+  },
+  "admin.translations.draftTitle": {
+    "source": "human",
+    "sourceHash": "5248a31bb5229de638adaeaf52691aec710b2db67c9c9bd16a2e425de15b3281"
+  },
+  "admin.translations.empty": {
+    "source": "human",
+    "sourceHash": "3aa81115ee7d7524a18d5d1877db543114061fa248b411407616f903d89c282c"
+  },
+  "admin.translations.fileAt": {
+    "source": "human",
+    "sourceHash": "aaa1a48633582e60f31b1b21ce0cf628dea52430738b03c7a4d80b97499a268b"
+  },
+  "admin.translations.filteredEmpty": {
+    "source": "human",
+    "sourceHash": "325ba588800e17b501d0280a52e1c0eec9dbaef0a56cb2fff46a01c36c503e92"
+  },
+  "admin.translations.kind.corridor_file": {
+    "source": "human",
+    "sourceHash": "60ba7e4b5fe66eaac068ba41c9437ba8748b42a2e4026302d4bd3290e6f3b6d6"
+  },
+  "admin.translations.kind.info_page_file": {
+    "source": "human",
+    "sourceHash": "f700bfdaf02adfdd13354d1ad730a194815600fe142a4afb6f19bc210cb1ed76"
+  },
+  "admin.translations.kind.message": {
+    "source": "human",
+    "sourceHash": "b83e8f4b41538ea14687aba08d764dd01be6c31910a3a70beb89d88af1d55502"
+  },
+  "admin.translations.kindsLabel": {
+    "source": "human",
+    "sourceHash": "d921748039dda047a4c1f4fb880f27d1c6fcd5cee1ee72d792ff0461bb53f635"
+  },
+  "admin.translations.locale.de": {
+    "source": "human",
+    "sourceHash": "a659b60d246dce8d4865d45673963de83d0e49a57e8559da98581c2bc5d7d97f"
+  },
+  "admin.translations.locale.en": {
+    "source": "human",
+    "sourceHash": "ba118bf7fc9c1aedc1edb28a0aa86e0b43b681f222af6616e13c43be87815b06"
+  },
+  "admin.translations.locale.en-gb": {
+    "source": "human",
+    "sourceHash": "cfe636fc6a1d74cc5ee270c242e6662b14b53fae3743b732c40d57efe833ed32"
+  },
+  "admin.translations.locale.pl": {
+    "source": "human",
+    "sourceHash": "770341d6e89e04e8bb79afe2847b082492c9750dbe8f43725bbc5ee4afbffab5"
+  },
+  "admin.translations.localeLabel": {
+    "source": "human",
+    "sourceHash": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1"
+  },
+  "admin.translations.machine": {
+    "source": "human",
+    "sourceHash": "5a61c5e16f326abbbac63afdbb8b1a02a6b1ad84ba6188424c607c362e15dbf9"
+  },
+  "admin.translations.messageAt": {
+    "source": "human",
+    "sourceHash": "c49e8bff2ebdeb057e65970647c53b8822ffe4c9125a3c836e1c815ef30eea87"
+  },
+  "admin.translations.next": {
+    "source": "human",
+    "sourceHash": "1ff57a29d7c9d11bdf61c1b80f2b289b44c1ea844824d4b94a0d52b6ba5fc858"
+  },
+  "admin.translations.nextBuild": {
+    "source": "human",
+    "sourceHash": "4ab0f9b265e12822d8e5d80a3f9c742c6864ed5330dd8a3e60790184278d704b"
+  },
+  "admin.translations.noSource": {
+    "source": "human",
+    "sourceHash": "55dec31549ac05fb2408471086516b42b774b2738f17fcecdb6a746a6e45d76d"
+  },
+  "admin.translations.notGranted": {
+    "source": "human",
+    "sourceHash": "8edeaea055c02d71bb2e50de95f4b937779c18e06ce5b4174952b340db2da00c"
+  },
+  "admin.translations.note": {
+    "source": "human",
+    "sourceHash": "77eec3cd005f62f64a460942f8eddf0199188ce083b690a651e8a19011c7bb90"
+  },
+  "admin.translations.noteHint": {
+    "source": "human",
+    "sourceHash": "70543ca82415e9d8530b4a63ab0e4a942cb4f03aa2777bf02ac9a06a4b461c9a"
+  },
+  "admin.translations.pager": {
+    "source": "human",
+    "sourceHash": "240ab6d8dc2cbb5ede8e1e708f5812d1129644348c3a28d3aaf8d5b97a4cfaef"
+  },
+  "admin.translations.pagerLabel": {
+    "source": "human",
+    "sourceHash": "9046da16aea909ba75a36cec13b56cb2144dc2ede45cde361e99a8d79802eabf"
+  },
+  "admin.translations.previous": {
+    "source": "human",
+    "sourceHash": "a57b08a480b822a0a572b993391c292ede593bf8000b406675b180bbb16260fa"
+  },
+  "admin.translations.refused.invalid": {
+    "source": "human",
+    "sourceHash": "7c7932aab79b6ee2318123907b35b49df5d958d9a363df82ff89abf2cb935c1f"
+  },
+  "admin.translations.refused.locale_not_granted": {
+    "source": "human",
+    "sourceHash": "6887ea11808aa1582f2b21e9ee55ddad7a7f10c4a58e7584a36303b9ca75ee0d"
+  },
+  "admin.translations.refused.no_display_name": {
+    "source": "human",
+    "sourceHash": "1861c01f2553d4e1cdfec29e2e15dfe545a098f1370ee4a19fd44b5729873271"
+  },
+  "admin.translations.refused.no_supplier_terms": {
+    "source": "human",
+    "sourceHash": "39283551d066f41cfec79a6c24ccf79d32ab0268ff812211324eac7ad6cafaa0"
+  },
+  "admin.translations.refused.not_a_reviewer": {
+    "source": "human",
+    "sourceHash": "76b32352b20c20a52d6a707cf2995bbeaaced9a0c3ea999de94dd42d00b2eb69"
+  },
+  "admin.translations.refused.note_required": {
+    "source": "human",
+    "sourceHash": "056bd438b7ffd22156e9dff4df35e8e2bb9d056648dde8ca601207f82cebfec7"
+  },
+  "admin.translations.refused.permission_denied": {
+    "source": "human",
+    "sourceHash": "9e2e3310035d3ec13404a84f5f894c82da5c1188408d95d6b2c2be64332bbbbd"
+  },
+  "admin.translations.refused.stale_hash": {
+    "source": "human",
+    "sourceHash": "647a2f10c8ec6feaf8d7750a69944251c85a7dc423fe900aff899d209d6e48ef"
+  },
+  "admin.translations.refused.unknown_subject": {
+    "source": "human",
+    "sourceHash": "97d6ef07c29ed42f161893239b5fd3f315f32c1985459785b5a6b4cdbac50d40"
+  },
+  "admin.translations.refusedNote": {
+    "source": "human",
+    "sourceHash": "92fdf94dd7bb7e270a1c94ce74142cc587a09ccf5ee7073ae3bdd25abf39345d"
+  },
+  "admin.translations.request": {
+    "source": "human",
+    "sourceHash": "03e8656962cbc3d889a55fdf7b45d06bb845320fee8be1c643e8682565cc5999"
+  },
+  "admin.translations.requestChange": {
+    "source": "human",
+    "sourceHash": "d900175606729654ac418c43dba2947c483485813fe91a561eae7c3958bb3a34"
+  },
+  "admin.translations.result.approved": {
+    "source": "human",
+    "sourceHash": "a94438e029b10f4c04c0e4adc3f2acc7f679f9899a2d535bf5e139a3380124b6"
+  },
+  "admin.translations.result.changes_requested": {
+    "source": "human",
+    "sourceHash": "9ef5eebb6ce67241e4614faa58d3ed7040ccf6ce41f03b258e0cbc453f331254"
+  },
+  "admin.translations.show": {
+    "source": "human",
+    "sourceHash": "0df6f1cad36c49da768a6efdcc2c4be102f5729f7381cb53e4ff8061d17eaeb6"
+  },
+  "admin.translations.sourceTitle": {
+    "source": "human",
+    "sourceHash": "b0743af92dedfb12dbd0e973736450dd411fbc6e1844e210991c376671416e93"
+  },
+  "admin.translations.status.changes_requested": {
+    "source": "human",
+    "sourceHash": "5809df2a25afc361ecebcdf102685d8327b3eda38cc4051c0cd1232afdb14f69"
+  },
+  "admin.translations.status.imported": {
+    "source": "human",
+    "sourceHash": "d9ae42e4698198a9437366a1f55b0b58c0a8c03ae870acbd0fa8bb8f4344f514"
+  },
+  "admin.translations.status.stale": {
+    "source": "human",
+    "sourceHash": "69569691647d593ce55fa57a730265dc50ddef1e3d4648335da61c1e05fc1f19"
+  },
+  "admin.translations.status.unreviewed": {
+    "source": "human",
+    "sourceHash": "f5265a26ad897e1e181521c0594c7c7aa09d1a0b73a33d50137175eea1a8d820"
+  },
+  "admin.translations.statusAny": {
+    "source": "human",
+    "sourceHash": "ac78229d6b822ce5ab1df22e38cd10c8d31d718c851f8b55a0899e82f9006b71"
+  },
+  "admin.translations.statusLabel": {
+    "source": "human",
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.translations.suggested": {
+    "source": "human",
+    "sourceHash": "2c79ac2ef2b68b8cba729ad68100bd602f759f65690071a1986776caa39f3874"
+  },
+  "admin.translations.suggestedHint": {
+    "source": "human",
+    "sourceHash": "a9aaf97cc9e9ce8a8778726775a058f6e317e5f7f5f9d30fc96078d534378b30"
+  },
+  "admin.translations.suggestedLabel": {
+    "source": "human",
+    "sourceHash": "53016cac2fce35fbd369bf00a1cb4914eac64ad3b4870f9cbe3d90d4e7048ea9"
+  },
+  "admin.translations.summary": {
+    "source": "human",
+    "sourceHash": "770c9178979f7115ca9a45a991c6bedd09d04abe88f78ce7fdf935582f6fe3c9"
+  },
+  "admin.translations.title": {
+    "source": "human",
+    "sourceHash": "266a41b90d4f831ea1626e6188606e9ba4fe3f9f72bdb65cb1626d364d212162"
   }
 }

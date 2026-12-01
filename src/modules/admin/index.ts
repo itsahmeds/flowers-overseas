@@ -89,6 +89,23 @@ export {
   savePhotoAlt,
   uploadPhoto,
 } from "./media";
+// Spec 012b §2.9 (TASK-303): the translations queue and its Approve and Request change.
+export {
+  TRANSLATION_ACTIONS,
+  TRANSLATION_LOCALES,
+  TRANSLATION_PAGE_SIZE,
+  type TranslationDecision,
+  TranslationDecisionSchema,
+  type TranslationDeps,
+  type TranslationLocale,
+  TranslationQuerySchema,
+  type TranslationQueueView,
+  type TranslationRefusal,
+  type TranslationResult,
+  repositoryTexts,
+  reviewTranslation,
+  translationQueue,
+} from "./translations";
 // Spec 012b §2.8 (TASK-300): the country list and page, the preflight, the flip, the fiscal fields.
 export {
   COUNTRY_ACTIONS,

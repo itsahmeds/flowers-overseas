@@ -42,7 +42,8 @@
       "blog": "Blog",
       "businessEnquiries": "Business enquiries",
       "referrals": "Referrals",
-      "subscriptions": "Monthly flowers"
+      "subscriptions": "Monthly flowers",
+      "translations": "Translations"
     },
     "roles": {
       "admin": "admin",
@@ -4064,6 +4065,70 @@
         "keep": "Keep it"
       },
       "result": "{result, select, moved {Date moved. The buyer gets an email.} deliveryCancelled {Delivery cancelled and refunded.} planCancelled {Plan cancelled and refunded. The buyer gets an email.} same_date {That is already its date.} outside_neighbours {Choose a date between the deliveries before and after it.} within_lead {Choose a date at least the lead time from today.} not_standard {That day is not a standard delivery day.} not_scheduled {That delivery is no longer scheduled.} plan_not_active {The plan is not active, so nothing changed.} not_cancellable {That delivery is being made or is done, so nothing changed.} not_found {That plan or delivery does not exist.} noRefunds {No payment provider is set up, so nothing changed.} other {That did not work. Nothing changed.}}"
+    },
+    "translations": {
+      "title": "Translations",
+      "summary": "Every UI string, guide and page in {language} that waits for a reviewer: {count} in all.",
+      "nextBuild": "An approval recorded here reaches the public pages at the next build (a publish or a release). The text itself lives in the repository and is read-only here.",
+      "localeLabel": "Language",
+      "statusLabel": "Status",
+      "statusAny": "Any status",
+      "show": "Show",
+      "kindsLabel": "Kinds",
+      "locale": {
+        "en": "English",
+        "en-gb": "English (UK)",
+        "de": "German",
+        "pl": "Polish"
+      },
+      "kind": {
+        "message": "UI strings",
+        "corridor_file": "Corridor guides",
+        "info_page_file": "Info and legal pages"
+      },
+      "status": {
+        "changes_requested": "Change requested",
+        "unreviewed": "Unreviewed",
+        "stale": "English changed",
+        "imported": "Imported, not re-read"
+      },
+      "machine": "Machine draft",
+      "sourceTitle": "English source",
+      "draftTitle": "{language} text",
+      "noSource": "No English counterpart.",
+      "messageAt": "Key {key} in {path}. Read-only: change it in a pull request.",
+      "fileAt": "{path}. Read-only: change it in a pull request.",
+      "request": "Change requested: {note}",
+      "suggested": "Suggested text: {text}",
+      "approve": "Approve",
+      "requestChange": "Request change",
+      "note": "What needs to change",
+      "noteHint": "Required. pnpm i18n:requests prints it for the pull request that applies it.",
+      "suggestedLabel": "Suggested text",
+      "suggestedHint": "Optional.",
+      "notGranted": "You do not review {language}, so Approve and Request change are not shown. An admin grants a language with pnpm admin:grant --locale.",
+      "empty": "Nothing in {language} waits for a reviewer.",
+      "filteredEmpty": "Nothing matches this view.",
+      "pager": "Page {page} of {pages}",
+      "pagerLabel": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "result": {
+        "approved": "Approved. It reaches the public pages at the next build.",
+        "changes_requested": "Change requested. pnpm i18n:requests lists it for a pull request."
+      },
+      "refusedNote": "Nothing was recorded.",
+      "refused": {
+        "invalid": "The form was incomplete.",
+        "not_a_reviewer": "Only a signed-in reviewer can decide.",
+        "no_display_name": "Set your display name first: every decision carries it.",
+        "locale_not_granted": "You do not review this language.",
+        "permission_denied": "Your role cannot review this.",
+        "unknown_subject": "This deployment does not serve that text any more.",
+        "stale_hash": "The text changed after you read it. Read it again.",
+        "no_supplier_terms": "This needs the florist's signed terms first.",
+        "note_required": "Write what needs to change."
+      }
     }
   },
   "emails": {
