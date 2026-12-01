@@ -44,6 +44,8 @@ import { webPage } from "./schema/webPage.ts";
 export function infoPageHreflangPaths(
   pageId: InfoPageId,
 ): Readonly<Record<string, string>> {
+  // Spec 050 §6: a page registered with `hreflang: false` is in no cluster at all.
+  if (infoPage(pageId).hreflang === false) return {};
   const paths = draftFreeAlternatePaths(pageId);
   if (infoPage(pageId).family !== "florists") return paths;
   return Object.fromEntries(

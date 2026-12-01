@@ -14958,5 +14958,635 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "b78a2ac7cbe9e6547283d085d1429a0d6cd853be14e9242678b23aee2b2b35e3"
+  },
+  "admin.nav.referrals": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "76ffc344c6ae80b58b96bbff96722d32fb251e3e73cdbf57de94d81031f8693f"
+  },
+  "admin.referrals.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "76ffc344c6ae80b58b96bbff96722d32fb251e3e73cdbf57de94d81031f8693f"
+  },
+  "admin.referrals.lead": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dec9e54629bce353d0197713dc0d720473880a998abeec1764f222f72b330c92"
+  },
+  "admin.referrals.settings.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "74a883a037bc227f91891ab654a753d3a99f31ab06ae5b5d2b6e594a692b41f8"
+  },
+  "admin.referrals.settings.lead": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cfba59a4e7cbac4da5b7094bbaff89194d071171afdfd7c59b76f362fbc05bcc"
+  },
+  "admin.referrals.settings.currency": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3ac1a9ec4fa7a9fa612a30803f3d88fa479a45431f644190ebcc18d3eaafdb3a"
+  },
+  "admin.referrals.settings.reward": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3f8c1a87d0429e80c92c01d88ca678f154abe99c1c49669b74a37c7bfbb918a1"
+  },
+  "admin.referrals.settings.minimum": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6e110db4b447277a31844b1c9dc99228443bac43d9b91d476c1dbea78f0b58b6"
+  },
+  "admin.referrals.settings.notSet": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1aef939917215ce780284dd9047f170482753bbe40a0998b3decb2f02c2606ac"
+  },
+  "admin.referrals.settings.save": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "500f644b2fe06e6a9af8456f7d8d2f6285386b631cd39cb32de3ffcb2d8ce647"
+  },
+  "admin.referrals.programme.creditValidMonths": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "caa5f03108c768b60942d8bb9ff7b29415dcedf4ee3731ceedac5a57aba3de9d"
+  },
+  "admin.referrals.programme.maxRewardsPerReferrer": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b3fb5f61b24e491977ef6ef15e4aef5aef8fadb42593724de8f903bd41fcb8a8"
+  },
+  "admin.referrals.programme.maxCreditShare": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f3b1a47b39766eec2c57e166f0e014df53be5f1537cde0ecb674a59685fe2a72"
+  },
+  "admin.referrals.programme.maxCreditShareHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e5b5cd5dfe4c87b1e3794335fccef9f9f7f2f4538de6798b48dc4aceb5b41f42"
+  },
+  "admin.referrals.programme.cookieDays": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4ec8f7ef6199e33486d784202303da57a622bdddd204f32591f9304f56070b91"
+  },
+  "admin.referrals.programme.maxFriendUsesPerCodeDay": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a34ce3a2349228e2ecd07e32b3022b46ab2a0578be611858879f0f03a942ac3f"
+  },
+  "admin.referrals.programme.velocityHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ca843807674d230e954f86d617c0e3a6ef5fc6c4c138aa36ecfe0ce8adbc0a2e"
+  },
+  "admin.referrals.programme.save": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7f3a3b142814581a71f2032f731864663fb63db33a0b1f177ac010f01e75f966"
+  },
+  "admin.referrals.switch.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "39921a740bf2b67802a2042e1f87e9dec566131c2458aba5683e2827ced0d2c3"
+  },
+  "admin.referrals.switch.on": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "130011756125313c72f2cab730db4347e2841526d236a89cb25f38789fa49229"
+  },
+  "admin.referrals.switch.off": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ca7981b46ecf2c1787b6d76d81d9fd7fa0ca95842e2fcc2a452869891a9334d1"
+  },
+  "admin.referrals.switch.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f8e4ed09ae6490916f1a815b06a6aa2f80f588ab9a821e275230bb7e4a4aed7d"
+  },
+  "admin.referrals.switch.met": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516"
+  },
+  "admin.referrals.switch.missing": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6be36ca49ee85210c5d1ad9c377d90a9859c66d889110a2a5b0dccd390d12e20"
+  },
+  "admin.referrals.switch.check.settings_currency": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "733e6764031aa92d7096d13b0c109a537a739db8b7a11568425e209214ff23de"
+  },
+  "admin.referrals.switch.check.terms_unpublished": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9205eda05a048f16a5c25516ee170d808a0ba8b1c9299a1d3e1420756060a091"
+  },
+  "admin.referrals.switch.check.tax_question_open": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f3c9d8efaf2b85233793cae86f51dae689d5aeda4eb64e57986e081ca227e0d0"
+  },
+  "admin.referrals.switch.delivered": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "87e5fc3758e9ab49d41d6f95852093b3b2cf9342891945cd0071c075404ce366"
+  },
+  "admin.referrals.switch.note": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4ac09d0c5048d0c3353a3e7e1b8c54bbc78445a0db4ac524482c878d60ef0497"
+  },
+  "admin.referrals.switch.confirmTitleOn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9f410c90bdb0e1f734cc525f8a573637c86e76a0324bf7b524eda5db85445970"
+  },
+  "admin.referrals.switch.confirmTitleOff": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "517896af7576a7f46f88a42250ab99392c36567cde249efe0d6aae8d517aac41"
+  },
+  "admin.referrals.switch.confirmBodyOn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8e248cea77c839de345238fcb59122c6d3922f8d382616ccda35d0ee16545301"
+  },
+  "admin.referrals.switch.confirmBodyOff": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "95f75704c80d73008e9e01127db6896448376bc70086336c54d1b7c83bd740b2"
+  },
+  "admin.referrals.switch.confirmField": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fd3ef3044e49d6055582f75a5319790daf41d496076260e3cedfa8e296f646d1"
+  },
+  "admin.referrals.switch.turnOn": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5a1f096a0d8d767454ccb576f4fad61a5f204e942257554bdeb95b1ef7206409"
+  },
+  "admin.referrals.switch.turnOff": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "06f0e210b27d4d6215fba1ac31899dd4e95c6281888e2f107cfd19ed1dfda23f"
+  },
+  "admin.referrals.switch.cancel": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27"
+  },
+  "admin.referrals.range.label": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5de74a81b192304c10bf7b8cf50e863a19e8ae4c38a4d5c5116359db0deed29f"
+  },
+  "admin.referrals.range.from": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "218197693424e0154cefc0af31aed96c084b987e08136e91d5528ddbb5461e24"
+  },
+  "admin.referrals.range.to": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f4b06ef6d3c81436f60a318c81c42f8f7e2d774d45a22f3b9b5f3b6980d28146"
+  },
+  "admin.referrals.range.currency": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3ac1a9ec4fa7a9fa612a30803f3d88fa479a45431f644190ebcc18d3eaafdb3a"
+  },
+  "admin.referrals.range.anyCurrency": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ad78607739219f3239e0b10cd4c8a9bc856a8c4f77e06f2afab05fcd3c9b07aa"
+  },
+  "admin.referrals.range.mode": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b7e8acdd522e6190ac9567ad16dff9873cbb78882bbf435b7e189c440a949159"
+  },
+  "admin.referrals.range.live": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b64ac05f17e64d037db81a98f51e2688216e292ae9748f979f04dfbac49fd7fc"
+  },
+  "admin.referrals.range.test": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25"
+  },
+  "admin.referrals.range.apply": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "31e392d1c0378beca611de66c0f4c71cba29159905cc54242d9bddee5b23d851"
+  },
+  "admin.referrals.range.error.from_after_to": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6dbff81335f22c0bb4ec9ead88194af107bdd1c2ad83ea4c61708743499b9b9a"
+  },
+  "admin.referrals.range.error.too_long": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4dff887e55646aa20a874880d2e2abd0f29a8a31ec1aebf4c2f59623b835dfd4"
+  },
+  "admin.referrals.range.error.not_a_date": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5a3f6a30ba5bf33de9322c0b248d4ba6aa51537c70831aab0a9793e3119f292c"
+  },
+  "admin.referrals.metrics.heading": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "10d0f6400bea8482896a57131592783aabb4b6c1098156f33299398e25d0da30"
+  },
+  "admin.referrals.metrics.purchases": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6b6346a1ab22e0ced9c10e3e9e400edc3a975c07387487f81d11bdb2dc3ea7c0"
+  },
+  "admin.referrals.metrics.purchasesLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e7c9e3d3fc83537f790edaeeee710dcda53092c9cd76c7e3ea61db7164f6b728"
+  },
+  "admin.referrals.metrics.revenueKept": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "01cbf20c2a0ecc3d56fa34e04b8af3aee076c83f9c0326fd05a7f701721aa1a6"
+  },
+  "admin.referrals.metrics.revenueKeptLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1df6b77258089aedea18367863fdb92a4ae8d0a1e8af503a36390c045ce40321"
+  },
+  "admin.referrals.metrics.friendOffers": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "76ba37625acebc94baafc011ebf4aacb713d9935ae0e2aac8db076a1030b9c16"
+  },
+  "admin.referrals.metrics.friendOffersLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b09637217b450ee88d6ae80ea505bfa87cb694c2acbe48e0f50ef24727db111b"
+  },
+  "admin.referrals.metrics.granted": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8c5d3b7719b9d58b2787f66a836836d924c12b7fdb99ceb97687570b30a7f109"
+  },
+  "admin.referrals.metrics.grantedLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "10637f4f8287c93f07cb9f76ce872606af9cfa63bc8897e03a43740147555cf7"
+  },
+  "admin.referrals.metrics.redeemed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "caa749c99fed62a31d49004e3087e253e35c12d247f09fc52c77ecc341b82cd3"
+  },
+  "admin.referrals.metrics.redeemedLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b2602d48f21147b85c9ce1af2be06ffafdfc28e21c865374ee77d6928d087ed6"
+  },
+  "admin.referrals.metrics.expired": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ced913a182bbf821852b6795e797175a266fe87959738e25ac99d967883db17a"
+  },
+  "admin.referrals.metrics.expiredLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "19c1a98ada8f5047d9f7d8d6af1a033027e9d219b2208715be612111f902da44"
+  },
+  "admin.referrals.metrics.revoked": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "49fc79da817c14ffcf896ef07843828cc4ded381a8a2fe97acb3fb9d292de8a2"
+  },
+  "admin.referrals.metrics.revokedLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fe77f237bd330ee7e461a605d171c36ffd4500133dad13d9523be2f750f82dd8"
+  },
+  "admin.referrals.metrics.outstanding": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5483e0ebc2e29384bcfab757c153b2e51fc60743ed42127359abcb5d32567fdf"
+  },
+  "admin.referrals.metrics.outstandingLine": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9fbe99dc26e667962861bd683ec94be7ce2aa85e68bf0f9353f31166883c94f7"
+  },
+  "admin.referrals.empty.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2b6f4cb9ac46438a6be02a860a4dbd675b8484e220f07dcfcde07748552bbe27"
+  },
+  "admin.referrals.empty.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "96664f6831feeee59254fe43aae1fdcbfe190ebcfd70611bdbfbf6c15c7f65ec"
+  },
+  "admin.referrals.list.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "76ffc344c6ae80b58b96bbff96722d32fb251e3e73cdbf57de94d81031f8693f"
+  },
+  "admin.referrals.list.column.code": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "340f463033e0fd5ddeabb922df4d4f1b5747494d0f5ed9894f13b6e13ca831f5"
+  },
+  "admin.referrals.list.column.status": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.referrals.list.column.endReason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "501916aad2c3c601d401a68eee58157513e7cebd7488f1e456415d482def8e00"
+  },
+  "admin.referrals.list.column.signals": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "88b01c8a4bff9a08b6b56b8de43beb07205956d64d1c58eff683de7eaf3645e5"
+  },
+  "admin.referrals.list.column.placed": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "cfa70d64a48226d4b667f0a25442e3ab81b6195268ad85acec3f6e909669394f"
+  },
+  "admin.referrals.list.column.rewarded": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2620b6a37f1adaa7ad0ff195b5615f3804f3eece96b72182c6038c2920390856"
+  },
+  "admin.referrals.list.column.actions": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ff8059dc6752afdd30d275932b1d5031a2ec854b387a8c57ecc6689915293a43"
+  },
+  "admin.referrals.list.status.pending": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "47146aff23f5695bc02c7c22994116348f0676481f45f179ce70abc218fe6c22"
+  },
+  "admin.referrals.list.status.rewarded": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "2620b6a37f1adaa7ad0ff195b5615f3804f3eece96b72182c6038c2920390856"
+  },
+  "admin.referrals.list.status.void": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4e7ba40328eee49c03ebf12bed83a10f42022b10601b9963ee299e50cbde0026"
+  },
+  "admin.referrals.list.status.revoked": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4118fb4fed0ecec996876cae9dc97177e50fb5f8702ddd8a26eff63813cfd6aa"
+  },
+  "admin.referrals.list.endReason.purchase_not_paid": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1e6a78758a9ea7ff7c2cf0e0b7c3349c8a498c606eb1b886722d7f813e0d4a67"
+  },
+  "admin.referrals.list.endReason.purchase_cancelled": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "531356c6470ca793dd499be480b922e47d8c3935b4165fe7ba4f0aa33e404d78"
+  },
+  "admin.referrals.list.endReason.below_minimum": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d44fb2595fecbccbaacc430be008f1785bbc16667fbba7a58358124dcb2fc4d0"
+  },
+  "admin.referrals.list.endReason.chargeback": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "7bb961eabcf44f0d95f800445d18e1459f3a3eb7f7a662805ac20527279e0974"
+  },
+  "admin.referrals.list.endReason.self_referral_payment": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a9fc5862b8e177a1e8d5fa9c41f389c939ee05f00b6e749ba2799e6b58181096"
+  },
+  "admin.referrals.list.endReason.repeat_card": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "dcfbe8330abef51aceedf901f8fc889be69874ea563365769e26e1a0d9c1a030"
+  },
+  "admin.referrals.list.endReason.referrer_cap": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d10860f6cfd66487b2f5fc1950ed38faa0372cf5b505121782392b3fd62f2e60"
+  },
+  "admin.referrals.list.endReason.referrer_erased": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "df907db0b467c85ff3dc307f6bfe5dcc3f2b462f9239ab6ec8a670592a96fdb5"
+  },
+  "admin.referrals.list.endReason.admin": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "9d9136a3b790ff8893960d709bc20f27caf05553fd1e5863f6672606c9045fc4"
+  },
+  "admin.referrals.list.signal.same_recipient": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "96c6915654c61d8b19d171b7e4d891b5d90429163df96a1df912e08a23004d2f"
+  },
+  "admin.referrals.list.order": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "6be090825c9971035aee21d9ac0fc9c32f279b921e956026460e4cc1eb611dd6"
+  },
+  "admin.referrals.list.codeDisabled": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f5c473c71686b81dfc337983beb8ba95a5e303c92f646e3e90c8a1fe075de636"
+  },
+  "admin.referrals.list.limit": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "fdfdd48003cb13993b76e9513ae7970c7f375b32b0e4cd909e4d8ac918b4780b"
+  },
+  "admin.referrals.list.footnote": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "3d452258b5f1854dba8ffd5acc93da7d79eeea73fef964c9306b1b37f25ab6ed"
+  },
+  "admin.referrals.void.open": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "4e7ba40328eee49c03ebf12bed83a10f42022b10601b9963ee299e50cbde0026"
+  },
+  "admin.referrals.void.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e20714ad748753e5c44448adb2a36fa55d59cbf4e280ed03d870ec29af6a34f5"
+  },
+  "admin.referrals.void.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ad85bdb2539c36bd740a8c2c900337f7bed9778084e40f67c2ddb27d179f3f99"
+  },
+  "admin.referrals.void.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f81ab834de5f84918dc040b884267c2b61cb1a52d46442de10e97f35a94d0500"
+  },
+  "admin.referrals.void.reasonHint": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1ac927ad5d8c236799918532d1abff68a3748f8ed15ddf3fd81cfbf58c5408f6"
+  },
+  "admin.referrals.void.cancel": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27"
+  },
+  "admin.referrals.void.confirm": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ad12cf60ce265088b06379e9ceaa8c51151a1ea6ca1d29e539d7eb074cb9955c"
+  },
+  "admin.referrals.disable.open": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8f1da33e628ff761695309eb711fce3485ccdc66535a756fd46b672cadd64432"
+  },
+  "admin.referrals.disable.title": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f92754e43d389702bbcd2d425a8e20ba67092dbe2e647400e75b0476896910c2"
+  },
+  "admin.referrals.disable.code": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "09430bf04a2589060d642e6c19e88a4d1435d39af3a459f0660c66a7ea6e27dd"
+  },
+  "admin.referrals.disable.body": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "e9ecaff7588c69a06b9d25873ddb3ada5b34a485450a2073fa0350436271880c"
+  },
+  "admin.referrals.disable.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "d3ae14a50bfe463f804c73c9fd16e88c36bf5a0bf4a56f98ae696a91eb2de149"
+  },
+  "admin.referrals.disable.reasonOption.admin_abuse": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8d6ae28efac1455fe1e2ededaef8ef1a20bc1d7b8a4ed8a676701164cffd3cc5"
+  },
+  "admin.referrals.disable.reasonOption.admin_other": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "21ff841a3efdd1d0f1bc2b6aecee0cc0f17c9b70714c7b57b91e74ee13effa5d"
+  },
+  "admin.referrals.disable.cancel": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27"
+  },
+  "admin.referrals.disable.confirm": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "8f1da33e628ff761695309eb711fce3485ccdc66535a756fd46b672cadd64432"
+  },
+  "admin.referrals.result.saved": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "561307f2ae4c71dea8cdf4ab828c5d784c515eabc54f504aa57193f7c29e90fb"
+  },
+  "admin.referrals.result.on": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "f04e219c0140e7d8aa9f233778996a8e96e8c5460f041d71253d46f35f87000a"
+  },
+  "admin.referrals.result.off": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "13acc58e44981bf41334a2da908cce6c26b4b9e47c477830692f0f3a3c90d6e2"
+  },
+  "admin.referrals.result.unchanged": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "874ab5c8955355725b6a71355d53af1f16a93f2d630fd1c446d4a8214c1b987f"
+  },
+  "admin.referrals.result.voided": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "743ed01901973370c93804374b98490b7279072e86aec8bc806d0978e45bb25d"
+  },
+  "admin.referrals.result.disabled": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "ab42ce3bfe2dbfe4e0a4db1b4d50ca915938d91ea48aadb901fa1a6f55676365"
+  },
+  "admin.referrals.refused.stale": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b6684d947088f9ce70d53b947897f5b460ca7f5270b1c91e4128e720bfa92bc2"
+  },
+  "admin.referrals.refused.field": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "a04d6ce5779bea694c0a12c3a4fb4cb54c6f6a4421bdbc8893f96fd44a163523"
+  },
+  "admin.referrals.refused.not_pending": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "217aa0e3b8bb745bc2cc203ca32f0debc1dd2fb72b591d5b9a9044fb674f328c"
+  },
+  "admin.referrals.refused.reason": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "90a29352765c4dddee3bea11da416c306a421564eb1e6654fa558e86546428ff"
+  },
+  "admin.referrals.refused.not_found": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "5acdcba25afb8f9ebde69344fa4b32e71cb096860ae22854201caec217a80e1f"
+  },
+  "admin.referrals.refused.not_ready": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "1df985cd3ee90157edfd36a09886368bbdb03c0c242d76ed3e79595d5005c2d7"
+  },
+  "admin.referrals.fieldError.rewardMinor": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b34f0708cd7729ff3218771feca1765bb5a830f36a4ebb530dedb2033737cf36"
+  },
+  "admin.referrals.fieldError.minOrderMinor": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "31da96476f6191e2bf45adb82692e045c42f8d5751630d4f74527c1bfcf22998"
+  },
+  "admin.referrals.fieldError.currency": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "996cb06b9e714b265f61b579ba672a3a83d062b6b871a7f182b3a6d834c5ee79"
+  },
+  "admin.referrals.fieldError.programme": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "b12d4985abf5d643001d1d4201d21cb4da396432d4665f7b023151b269796d72"
   }
 }

@@ -244,6 +244,22 @@ export const FactsLabelsSchema = z
   .strict();
 export type FactsLabels = z.infer<typeof FactsLabelsSchema>;
 
+/** The referral terms' amounts table labels (spec 050 §5.2 "Spec 041", AC-44). */
+export const AmountsLabelsSchema = z
+  .object({
+    caption: z.string().min(1),
+    currency: z.string().min(1),
+    reward: z.string().min(1),
+    minimum: z.string().min(1),
+    creditMonths: z.string().min(1),
+    rewardCap: z.string().min(1),
+    creditShare: z.string().min(1),
+    /** Printed in place of the table where the amounts could not be read (the build). */
+    unavailable: z.string().min(1),
+  })
+  .strict();
+export type AmountsLabels = z.infer<typeof AmountsLabelsSchema>;
+
 /**
  * The cookie notice's interim sections (spec 041 §2 "Cookies", AC-29): the section anchors that
  * render only while the privacy notice does not exist in the locale, and the heading of the one
@@ -291,6 +307,7 @@ export const LegalDocumentSchema = ReviewFieldsSchema.extend({
     .object({
       register: RegisterLabelsSchema.optional(),
       facts: FactsLabelsSchema.optional(),
+      amounts: AmountsLabelsSchema.optional(),
     })
     .strict()
     .optional(),

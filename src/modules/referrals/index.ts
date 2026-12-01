@@ -6,6 +6,22 @@
  * `transition`, no `appendEvent`, no order column (ADR-0009, AC-25).
  */
 export {
+  AdminDisableCodeSchema,
+  type AdminReferralResult,
+  AdminVoidReferralSchema,
+  adminDisableCode,
+  adminVoidReferral,
+  REFERRAL_LIST_LIMIT,
+  REFERRAL_STATUSES,
+  type ReferralCurrencyMetrics,
+  type ReferralListItem,
+  referralList,
+  referralMetrics,
+  type ReferralStatus,
+  type ReferralsRange,
+  ReferralsRangeSchema,
+} from "./admin";
+export {
   inviteLanding,
   type LandingDeps,
   landingCookies,
@@ -49,6 +65,10 @@ export {
   ReferralSettingsSaveSchema,
   referralSwitchReadiness,
   type SaveResult,
+  referralSettingsView,
+  type ReferralSettingsView,
+  type ReferralSettingView,
+  referralTermsPublished,
   saveReferralProgramme,
   saveReferralSettings,
   type SwitchReadiness,
@@ -97,3 +117,4 @@ export {
   type ReferralSetting,
   resolveReferralCode,
 } from "./store";
+export { type ReferralTermsFigures, referralTermsAmounts } from "./terms";

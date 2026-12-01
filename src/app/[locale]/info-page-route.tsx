@@ -7,11 +7,13 @@ import type { InfoPageId } from "@/config/info-pages";
 import {
   InfoPage,
   LegalDocumentPage,
+  type LegalDocumentView,
   infoPageAlternatePaths,
   infoPageView,
   legalDocumentView,
 } from "@/modules/content";
 import { LanguageAlternates } from "@/modules/i18n";
+import { referralTermsAmounts } from "@/modules/referrals";
 import { reviewPolicyLive } from "@/modules/reviews/display";
 import {
   type BreadcrumbLabel,
@@ -55,6 +57,17 @@ async function requireLiveReviewPolicy(pageId: InfoPageId): Promise<void> {
   if (pageId === "review-policy" && !(await reviewPolicyLive())) notFound();
 }
 
+/**
+ * Spec 050's referral terms print the amounts per currency from `referral_setting` (AC-40); the
+ * content module reads no database, so the route adds them. Every other page is unchanged.
+ */
+async function withReferralAmounts(
+  view: LegalDocumentView | undefined,
+): Promise<LegalDocumentView | undefined> {
+  if (view?.pageId !== "referral") return view;
+  return { ...view, amounts: await referralTermsAmounts() };
+}
+
 /** The breadcrumb's labels, with the route's own translator; values pass through (AC-19). */
 async function crumbLabels(locale: string): Promise<BreadcrumbLabel> {
   const t = await getTranslations({ locale });
@@ -70,7 +83,7 @@ export async function InfoPageRoute({
 }) {
   setRequestLocale(locale);
   await requireLiveReviewPolicy(pageId);
-  const legal = legalDocumentView(pageId, locale);
+  const legal = await withReferralAmounts(legalDocumentView(pageId, locale));
   const trust = legal === undefined ? infoPageView(pageId, locale) : undefined;
   if (legal === undefined && trust === undefined) notFound();
   const nodes = infoPageJsonLd(

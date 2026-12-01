@@ -47,7 +47,7 @@ import { creditExpiry, qualifies } from "./rules";
 import { loadProgramme } from "./store";
 
 /** Order statuses whose money is not kept (never paid, or given back in full). */
-const NOT_KEPT = sql`('abandoned', 'payment_failed', 'cancelled', 'cancelled_refunded', 'refunded_full')`;
+export const NOT_KEPT = sql`('abandoned', 'payment_failed', 'cancelled', 'cancelled_refunded', 'refunded_full')`;
 
 export type ReferralEndReason =
   | "purchase_not_paid"

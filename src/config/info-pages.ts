@@ -43,6 +43,8 @@ export const INFO_PAGE_IDS = [
   // Spec 048 §2 (TASK-480): the business page and its sent page.
   "business",
   "business-sent",
+  // Spec 050 §5.2 "Spec 041", AC-44 (TASK-487): the referral programme terms, a legal document.
+  "referral",
 ] as const;
 
 export const InfoPageIdSchema = z.enum(INFO_PAGE_IDS);
@@ -117,6 +119,11 @@ const InfoPageEntrySchema = z
     schemaTypes: z.array(z.enum(infoPageSchemaTypes)).min(1),
     /** `true` for imprint, terms and privacy: no page before `registered` flips (§13 Q1). */
     requiresRegistration: z.boolean(),
+    /**
+     * `false` for a page outside every hreflang set: thin text with no search demand that is
+     * `noindex` in every combination (spec 050 §6, the referral terms).
+     */
+    hreflang: z.literal(false).optional(),
   })
   .strict()
   .superRefine((entry, ctx) => {
@@ -353,6 +360,18 @@ const infoPages: readonly z.input<typeof InfoPageEntrySchema>[] = [
     prose: false,
     schemaTypes: ["BreadcrumbList"],
     requiresRegistration: false,
+  },
+  // Spec 050 §5.2 "Spec 041", §6 (TASK-487): `/{locale}/legal/referral`,
+  // `/de/rechtliches/empfehlungsprogramm`, `/pl/informacje-prawne/program-polecen`. No footer
+  // link (the share block links it), `noindex, follow` in every combination
+  // (`src/modules/seo/indexability.ts`), never in a sitemap or an hreflang set.
+  {
+    id: "referral",
+    family: "legal",
+    leafSlugs: leaves("referral", "empfehlungsprogramm", "program-polecen"),
+    schemaTypes: ["BreadcrumbList"],
+    requiresRegistration: false,
+    hreflang: false,
   },
 ];
 

@@ -40,7 +40,8 @@
       "supply": "Supply",
       "coverage": "Coverage",
       "blog": "Blog",
-      "businessEnquiries": "Business enquiries"
+      "businessEnquiries": "Business enquiries",
+      "referrals": "Referrals"
     },
     "roles": {
       "admin": "admin",
@@ -3782,6 +3783,171 @@
           "locale": "Page language",
           "notice": "Notice version"
         }
+      }
+    },
+    "referrals": {
+      "title": "Referrals",
+      "lead": "Give a fixed amount off a friend's first order; get the same as store credit once their flowers are delivered.",
+      "settings": {
+        "title": "Settings",
+        "lead": "Never a percentage. Changes apply to new offers and new credit from the moment you save.",
+        "currency": "Currency",
+        "reward": "Reward: the friend's offer and your credit",
+        "minimum": "Minimum first order",
+        "notSet": "not set",
+        "save": "Save {currency}"
+      },
+      "programme": {
+        "creditValidMonths": "Credit lasts, in calendar months",
+        "maxRewardsPerReferrer": "Rewards per referrer",
+        "maxCreditShare": "Credit may pay at most, in %",
+        "maxCreditShareHint": "of a purchase, never below the payment minimum",
+        "cookieDays": "Offer cookie lasts, in days",
+        "maxFriendUsesPerCodeDay": "Friend orders per code per day",
+        "velocityHint": "Then the offer pauses for that code and you get an alert.",
+        "save": "Save settings"
+      },
+      "switch": {
+        "title": "Switch",
+        "on": "On",
+        "off": "Off",
+        "label": "Programme on",
+        "met": "Done",
+        "missing": "Missing",
+        "check": {
+          "settings_currency": "Amounts for every sold currency",
+          "terms_unpublished": "Programme terms in force and reviewed in every language",
+          "tax_question_open": "The accountant's VAT answer recorded"
+        },
+        "delivered": "Delivered orders so far: {count}. Shown, not required.",
+        "note": "Turning it off stops new offers at once. Friends who already ordered still earn their referrer's credit, and credit already given stays usable until it ends.",
+        "confirmTitleOn": "Turn the referral programme on?",
+        "confirmTitleOff": "Turn the referral programme off?",
+        "confirmBodyOn": "New codes, invite cookies and friend offers start at once. Type the flag name to confirm.",
+        "confirmBodyOff": "New offers stop at once. Referrals already placed are still rewarded and credit already given stays usable. Type the flag name to confirm.",
+        "confirmField": "Flag name",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "cancel": "Cancel"
+      },
+      "range": {
+        "label": "Range",
+        "from": "From",
+        "to": "To",
+        "currency": "Currency",
+        "anyCurrency": "Every currency",
+        "mode": "Orders",
+        "live": "Live",
+        "test": "Test",
+        "apply": "Apply",
+        "error": {
+          "from_after_to": "The start is after the end.",
+          "too_long": "Pick at most 366 days.",
+          "not_a_date": "That is not a date."
+        }
+      },
+      "metrics": {
+        "heading": "{from} to {to} · {currency}",
+        "purchases": "Referred purchases",
+        "purchasesLine": "{rewarded} rewarded · {pending} waiting for delivery · {void} void · {revoked} removed",
+        "revenueKept": "Revenue kept",
+        "revenueKeptLine": "after the friend offers, VAT included",
+        "friendOffers": "Friend offers",
+        "friendOffersLine": "on orders kept",
+        "granted": "Credit given",
+        "grantedLine": "{count, plural, one {# reward} other {# rewards}}",
+        "redeemed": "Credit used",
+        "redeemedLine": "{count, plural, one {on # order} other {on # orders}}, net of returns",
+        "expired": "Credit ended",
+        "expiredLine": "expired unused",
+        "revoked": "Credit removed",
+        "revokedLine": "refunds below the minimum, chargebacks, self-referrals",
+        "outstanding": "Credit outstanding",
+        "outstandingLine": "a liability until used or ended, as of now"
+      },
+      "empty": {
+        "title": "No referred purchases from {from} to {to}",
+        "body": "Pick a wider range, or check the switch."
+      },
+      "list": {
+        "title": "Referrals",
+        "column": {
+          "code": "Code",
+          "status": "Status",
+          "endReason": "Why it ended",
+          "signals": "Signals",
+          "placed": "Placed",
+          "rewarded": "Rewarded",
+          "actions": "Actions"
+        },
+        "status": {
+          "pending": "Waiting for delivery",
+          "rewarded": "Rewarded",
+          "void": "Void",
+          "revoked": "Removed"
+        },
+        "endReason": {
+          "purchase_not_paid": "Not paid",
+          "purchase_cancelled": "Cancelled before delivery",
+          "below_minimum": "Refund below the minimum",
+          "chargeback": "Chargeback",
+          "self_referral_payment": "Same card as the referrer",
+          "repeat_card": "Card already used by another customer",
+          "referrer_cap": "Referrer at the reward limit",
+          "referrer_erased": "Referrer's data erased",
+          "admin": "Voided by an admin"
+        },
+        "signal": {
+          "same_recipient": "Same recipient as the referrer"
+        },
+        "order": "Order",
+        "codeDisabled": "Code disabled",
+        "limit": "Showing the newest {count}.",
+        "footnote": "A referrer sees amounts and counts only, never a friend's name, order or recipient. There is no control that adds credit."
+      },
+      "void": {
+        "open": "Void",
+        "title": "Void this referral?",
+        "body": "No credit will be given for it. The friend keeps their offer; nothing is charged to anyone.",
+        "reason": "Reason",
+        "reasonHint": "At least 10 characters. Kept in the audit log.",
+        "cancel": "Cancel",
+        "confirm": "Void referral"
+      },
+      "disable": {
+        "open": "Disable code",
+        "title": "Disable a referral code",
+        "code": "Code {code}",
+        "body": "New friends can no longer use it. Referrals already placed are still rewarded.",
+        "reason": "Why",
+        "reasonOption": {
+          "admin_abuse": "Abuse",
+          "admin_other": "Another reason"
+        },
+        "cancel": "Cancel",
+        "confirm": "Disable code"
+      },
+      "result": {
+        "saved": "Saved. New offers and new credit use these amounts.",
+        "on": "The referral programme is on.",
+        "off": "The referral programme is off.",
+        "unchanged": "Nothing changed.",
+        "voided": "The referral is void. No credit will be given for it.",
+        "disabled": "The code is disabled. New friends can no longer use it."
+      },
+      "refused": {
+        "stale": "These settings changed since the page opened. Nothing changed; the current values are shown.",
+        "field": "Nothing changed: {field}",
+        "not_pending": "Only a referral waiting for delivery can be voided. Nothing changed.",
+        "reason": "Write a reason of at least 10 characters. Nothing changed.",
+        "not_found": "That referral or code no longer exists. Nothing changed.",
+        "not_ready": "The programme cannot turn on yet. Missing: {missing}."
+      },
+      "fieldError": {
+        "rewardMinor": "the reward must be an amount above zero.",
+        "minOrderMinor": "the minimum first order must be an amount more than the reward.",
+        "currency": "that currency cannot have amounts.",
+        "programme": "each programme number must be a whole number within its limits."
       }
     }
   },
