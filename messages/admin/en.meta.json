@@ -15588,5 +15588,15 @@
     "source": "human",
     "reviewed": false,
     "sourceHash": "b12d4985abf5d643001d1d4201d21cb4da396432d4665f7b023151b269796d72"
+  },
+  "admin.flags.confirmBody.referrals.enabled.on": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "80e0f15582f527bc9b5b7e13395c9f273dac0c96906026221b607cd8060424fb"
+  },
+  "admin.flags.confirmBody.referrals.enabled.off": {
+    "source": "human",
+    "reviewed": false,
+    "sourceHash": "78d0033a19268dc831709b68e11afc620fd26cad630a077db7e2fb0facba9ec9"
   }
 }

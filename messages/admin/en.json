@@ -482,6 +482,12 @@
             "on": "Monthly-flowers deliveries will become orders 7 days before their date again, including the ones that waited. Type the flag's name to confirm.",
             "off": "Monthly-flowers deliveries already paid for will wait and not become orders until this is on again. Type the flag's name to confirm."
           }
+        },
+        "referrals": {
+          "enabled": {
+            "on": "New codes, invite cookies and friend offers start at once. Type the flag's name to confirm.",
+            "off": "New offers stop at once. Referrals already placed are still rewarded and credit already given stays usable. Type the flag's name to confirm."
+          }
         }
       },
       "confirmField": "Flag name",

@@ -11,7 +11,7 @@
  *    email, phone or recipient is selected.
  *  - `adminVoidReferral`: a `pending` referral becomes `void`, `admin`; anything else is refused.
  *  - `adminDisableCode`: an active code becomes `disabled` with its reason; the next landing sets
- *    no cookie (`resolveReferralCode` reads only active codes).
+ *    no cookie (the landing sets one only for a code `resolveReferralCode` reads as active).
  *
  * Every write runs in the caller's admin transaction (`requirePermission('referrals.manage')`
  * first), so spec 012's trigger writes the audit row; the void's typed reason travels as the
