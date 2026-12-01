@@ -322,6 +322,13 @@ describe("refused files store no row (T-43)", () => {
       },
     );
     expect(refusal(parseImportFile(external, "xlsx"))).toBe("unsafe");
+    // A DTD in a part the reader never opens refuses the file too.
+    const hidden = xlsx(HEADER_XML, {
+      "xl/externalLinks/externalLink1.xml": strToU8(
+        '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "http://example.test/">]><x/>',
+      ),
+    });
+    expect(refusal(parseImportFile(hidden, "xlsx"))).toBe("unsafe");
     const undeclared = xlsx(`<row r="1">${inline("A1", "&xxe;")}</row>`);
     expect(refusal(parseImportFile(undeclared, "xlsx"))).toBe("unsafe");
   });
