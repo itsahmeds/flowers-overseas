@@ -189,6 +189,7 @@ export {
   DiscountListFilterSchema,
   getDiscountCode,
   listDiscountCodes,
+  amountTextToMinor,
   minorToAmountText,
   percentTextToBp,
   setDiscountCodeStatus,

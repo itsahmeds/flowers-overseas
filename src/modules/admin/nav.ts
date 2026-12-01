@@ -22,6 +22,7 @@ export interface AdminNavItem {
     | "supply"
     | "payouts"
     | "discounts"
+    | "referrals"
     | "finance"
     | "basketReminders"
     | "catalogue"
@@ -100,6 +101,13 @@ export const ADMIN_NAV: readonly AdminNavItem[] = Object.freeze([
     key: "discounts",
     href: "/admin/discounts",
     permissions: ["discounts.read"],
+    built: true,
+  },
+  {
+    // Spec 050 §2.7 (TASK-487): the referral programme, for `referrals.view` (admin only).
+    key: "referrals",
+    href: "/admin/referrals",
+    permissions: ["referrals.view"],
     built: true,
   },
   {

@@ -397,7 +397,7 @@ export function bpToPercentText(bp: number): string {
 }
 
 /** An amount typed in major units to minor units; null when empty, -1 when not an amount. */
-function amountTextToMinor(
+export function amountTextToMinor(
   text: string,
   currency: CurrencyCode,
 ): number | null {

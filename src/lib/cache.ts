@@ -303,6 +303,13 @@ export async function pathsForTag(tag: string): Promise<string[]> {
       localePath(locale, "legal", reviewPolicyLeaf(locale)),
     ]);
   }
+  // Spec 050 §5.2 "Spec 041", AC-40 (TASK-487): the referral terms print the amounts per
+  // currency, so a settings save refreshes the terms in every locale where they exist.
+  if (tag === REFERRAL_SETTINGS_CACHE_TAG) {
+    return routableLocaleCodes()
+      .filter((locale) => infoPageExists("referral", locale))
+      .map((locale) => infoPagePath("referral", locale));
+  }
   const reviewsCountry = /^reviews:country:([A-Z]{2})$/u.exec(tag)?.[1];
   if (reviewsCountry !== undefined) {
     return pathsForTag(corridorCacheTag(reviewsCountry));
@@ -538,6 +545,8 @@ export async function invalidate(
 /** The reviews page's two tags (spec 022a §5.4; TASK-373). */
 export const REVIEWS_CACHE_TAG = "reviews";
 export const REVIEWS_INFO_CACHE_TAG = "info:reviews";
+/** Spec 050 §5.4: the referral terms, invalidated by every `saveReferralSettings`. */
+export const REFERRAL_SETTINGS_CACHE_TAG = "referrals:settings";
 
 export function homeCacheTag(locale: string): string {
   return `home:${locale}`;

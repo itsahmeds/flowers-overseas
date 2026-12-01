@@ -2351,7 +2351,7 @@
   "orderConfirmation": {
     "referral": {
       "title": "Schenken Sie {amount}, erhalten Sie {amount}",
-      "conditions": "Ihre Freunde erhalten {amount} Rabatt auf ihre erste Bestellung ab {minimum}. Sie erhalten {amount} Guthaben bei uns, sobald deren Blumen zugestellt sind. Das Guthaben gilt 6 Monate.",
+      "conditions": "Ihre Freunde erhalten {amount} Rabatt auf ihre erste Bestellung ab {minimum}. Sie erhalten {amount} Guthaben bei uns, sobald deren Blumen zugestellt sind. {months, plural, one {Das Guthaben gilt # Monat.} other {Das Guthaben gilt # Monate.}}",
       "otherCurrencies": "Freunde, die in anderen Währungen bezahlen, erhalten {amounts} Rabatt.",
       "linkLabel": "Ihr Link",
       "codeLabel": "Ihr Code: {code}",

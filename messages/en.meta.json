@@ -10593,7 +10593,7 @@
   "orderConfirmation.referral.conditions": {
     "source": "human",
     "reviewed": false,
-    "sourceHash": "f7b7704647adf59c7186b0cc0718f18e4bc5aa61915060f56e6496d209512c45"
+    "sourceHash": "34bd7f506c70e7715e911de4ff603bcbd721ea2b91d16c877911b47423c3a3ce"
   },
   "orderConfirmation.referral.otherCurrencies": {
     "source": "human",

@@ -29,8 +29,14 @@ import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 
 import type { CookieCategory } from "@/config/cookies";
+import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
 
-import { formatDate } from "../../i18n/index.ts";
+import {
+  formatDate,
+  formatMoney,
+  formatNumber,
+  formatPercentFromBasisPoints,
+} from "../../i18n/index.ts";
 import {
   Breadcrumbs,
   CONSENT_REOPEN_ATTRIBUTE,
@@ -149,6 +155,91 @@ function RegisterTable({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function AmountsTable({
+  view,
+}: {
+  readonly view: LegalDocumentView;
+}): ReactElement | null {
+  const labels = view.amountsLabels;
+  if (labels === undefined) return null;
+  const amounts = view.amounts;
+  if (amounts === undefined || amounts.rows.length === 0) {
+    return <p className={PROSE}>{labels.unavailable}</p>;
+  }
+  const locale = localeCode(view.locale);
+  const cell = "border-rule border-b py-[12px] pe-[16px] text-start align-top";
+  const money = (amountMinor: number, currency: CurrencyCode) =>
+    formatMoney({ amountMinor, currency }, locale);
+  const rules = [
+    {
+      key: "creditMonths",
+      term: labels.creditMonths,
+      value: formatNumber(amounts.creditValidMonths, locale),
+    },
+    {
+      key: "rewardCap",
+      term: labels.rewardCap,
+      value: formatNumber(amounts.maxRewardsPerReferrer, locale),
+    },
+    {
+      key: "creditShare",
+      term: labels.creditShare,
+      value: formatPercentFromBasisPoints(amounts.maxCreditShareBp, locale),
+    },
+  ];
+  return (
+    <div className="grid gap-[14px]" data-fo-referral-amounts>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <caption className="text-ink-2 pb-[10px] text-start">
+            {labels.caption}
+          </caption>
+          <thead>
+            <tr>
+              {[labels.currency, labels.reward, labels.minimum].map(
+                (heading) => (
+                  <th className={`${cell} ${LABEL}`} key={heading} scope="col">
+                    {heading}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {amounts.rows
+              .flatMap(({ currency, ...row }) =>
+                isCurrencyCode(currency) ? [{ ...row, currency }] : [],
+              )
+              .map((row) => (
+                <tr data-fo-referral-amount={row.currency} key={row.currency}>
+                  <th className={`${cell} font-bold`} scope="row">
+                    {row.currency}
+                  </th>
+                  <td className={`${cell} whitespace-nowrap`}>
+                    {money(row.rewardMinor, row.currency)}
+                  </td>
+                  <td className={`${cell} whitespace-nowrap`}>
+                    {money(row.minOrderMinor, row.currency)}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+      <dl className={`${PROSE} m-0 grid gap-[6px]`}>
+        {rules.map((rule) => (
+          <div className="flex flex-wrap gap-x-[8px]" key={rule.key}>
+            <dt className="font-bold">{rule.term}</dt>
+            <dd className="m-0" data-fo-referral-rule={rule.key}>
+              {rule.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -275,6 +366,8 @@ function Block({
       );
     case "facts":
       return <Facts view={view} />;
+    case "amounts":
+      return <AmountsTable view={view} />;
     case "privacyLink":
       return (
         <p className={PROSE}>

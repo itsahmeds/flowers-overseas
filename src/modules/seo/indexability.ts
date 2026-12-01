@@ -182,6 +182,9 @@ export const PAGE_TYPE_POLICY: Readonly<
   // `businessSent`; they are registered by page id, as spec 011's are.
   business: "byRule",
   "business-sent": "never",
+  // Spec 050 §6 (TASK-487): the referral programme terms are `noindex, follow` whatever their
+  // review state (thin legal text with no search demand), outside every sitemap.
+  referral: "never",
 };
 
 /**

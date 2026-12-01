@@ -2,13 +2,16 @@
 seoTitle: "Privacy notice"
 seoDescription: "Who is responsible for your personal data on this website, what we process today and once orders open, who handles it, and your rights."
 h1: "Privacy notice"
-version: "0.3.0"
+version: "0.4.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.4.0"
+    date: "2026-12-01"
+    summary: "Added the referral programme: what we keep when you share a link or use one, why, and for how long."
   - version: "0.3.0"
     date: "2026-11-28"
     summary: "Added how we check payments for fraud, the decisions our system makes alone and how to ask for a person, and what we share about a recipient if a payment is disputed."
@@ -27,7 +30,7 @@ links:
     label: "Imprint"
 source: human
 reviewed: false
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-01"
 ---
 
 ## Who is responsible {#who-is-responsible}
@@ -74,6 +77,18 @@ This part describes the future: none of it happens yet.
 - **The delivery photo**, as proof of delivery for you. Kept for two years.
 
 Before the first order, this section will name every company that handles these details.
+
+## The referral programme {#referral-programme}
+
+This part also describes the future: it starts when we switch the programme on.
+
+If you share your referral link or code, or use a friend's, we keep your code, which referral it belongs to, the amounts of the discount and of the store credit, the referral's status and why it ended, and your store credit with every change to it. We use them to run the programme, which is an agreement with each person taking part. Legal basis: the contract with you (GDPR Art. 6(1)(b)).
+
+To stop people referring themselves, we compare the email address and phone number given at checkout with the referrer's, keep a coded form of the card a friend pays with (a keyed hash, never the card itself), and note when a friend's flowers go to the same recipient as the referrer's. Legal basis: our legitimate interest in preventing abuse (GDPR Art. 6(1)(f)). We keep only the code and the note, never the recipient's details a second time.
+
+A referrer never learns a friend's name, email address, order or recipient from us: they see amounts and counts only. We never contact a friend. Two cookies, fo_ref and fo_ref_n, keep a friend's discount until checkout and are used for nothing else; the cookie notice lists them.
+
+We keep referral records for 36 months after the referral, and longer while store credit from it remains. We keep the card code for 13 months after the payment.
 
 ## How we check payments for fraud {#fraud-prevention}
 

@@ -2,13 +2,16 @@
 seoTitle: "Datenschutzerklärung"
 seoDescription: "Wer für Ihre Daten auf dieser Website verantwortlich ist, was wir heute und ab der ersten Bestellung verarbeiten, wer sie verarbeitet und Ihre Rechte."
 h1: "Datenschutzerklärung"
-version: "0.3.0"
+version: "0.4.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.4.0"
+    date: "2026-12-01"
+    summary: "Ergänzt: das Empfehlungsprogramm, was wir speichern, wenn Sie einen Link teilen oder nutzen, warum und wie lange."
   - version: "0.3.0"
     date: "2026-11-28"
     summary: "Ergänzt, wie wir Zahlungen auf Betrug prüfen, welche Entscheidungen unser System allein trifft und wie Sie eine Person verlangen, und was wir über einen Empfänger teilen, wenn eine Zahlung beanstandet wird."
@@ -27,7 +30,7 @@ links:
     label: "Impressum"
 source: machine
 reviewed: false
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-01"
 ---
 
 ## Wer verantwortlich ist {#who-is-responsible}
@@ -74,6 +77,18 @@ Dieser Teil beschreibt die Zukunft: Nichts davon geschieht bisher.
 - **Das Lieferfoto**, als Nachweis der Lieferung für Sie. Zwei Jahre aufbewahrt.
 
 Vor der ersten Bestellung wird dieser Abschnitt jedes Unternehmen nennen, das diese Daten verarbeitet.
+
+## Das Empfehlungsprogramm {#referral-programme}
+
+Dieser Teil beschreibt ebenfalls die Zukunft: Er gilt, sobald wir das Programm einschalten.
+
+Wenn Sie Ihren Empfehlungslink oder Code teilen oder den einer befreundeten Person nutzen, speichern wir Ihren Code, zu welcher Empfehlung er gehört, die Beträge des Rabatts und des Guthabens, den Stand der Empfehlung und warum sie endete, sowie Ihr Guthaben mit jeder Änderung daran. Wir nutzen diese Angaben, um das Programm zu betreiben, das eine Vereinbarung mit jeder teilnehmenden Person ist. Rechtsgrundlage: der Vertrag mit Ihnen (Art. 6 Abs. 1 lit. b DSGVO).
+
+Damit niemand sich selbst empfiehlt, vergleichen wir die an der Kasse angegebene E-Mail-Adresse und Telefonnummer mit denen der empfehlenden Person, speichern eine verschlüsselte Form der Karte, mit der eine befreundete Person bezahlt (ein Hash mit Schlüssel, nie die Karte selbst), und vermerken, wenn die Blumen einer befreundeten Person an denselben Empfänger gehen wie die der empfehlenden Person. Rechtsgrundlage: unser berechtigtes Interesse, Missbrauch zu verhindern (Art. 6 Abs. 1 lit. f DSGVO). Wir speichern nur den Code und den Vermerk, nie die Angaben zum Empfänger ein zweites Mal.
+
+Eine empfehlende Person erfährt von uns nie den Namen, die E-Mail-Adresse, die Bestellung oder den Empfänger einer befreundeten Person: Sie sieht nur Beträge und Zahlen. Wir kontaktieren befreundete Personen nie. Zwei Cookies, fo_ref und fo_ref_n, bewahren den Rabatt einer befreundeten Person bis zur Kasse auf und dienen nichts anderem; die Cookie-Hinweise führen sie auf.
+
+Wir speichern Empfehlungsdaten 36 Monate nach der Empfehlung und länger, solange daraus Guthaben übrig ist. Den Code der Karte speichern wir 13 Monate nach der Zahlung.
 
 ## Wie wir Zahlungen auf Betrug prüfen {#fraud-prevention}
 

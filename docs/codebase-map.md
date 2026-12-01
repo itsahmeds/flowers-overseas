@@ -25,10 +25,10 @@ task actually touches.
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +28 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/merchant-feed-check.test.ts` +6 |
-| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +22 |
+| `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +23 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +33 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
-| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-quote.test.ts`, `integration/referrals.test.ts` +2 |
+| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-quote.test.ts` +3 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
@@ -382,6 +382,8 @@ task actually touches.
 | `admin/(signed-in)/payouts/view.tsx` | The payout pages' shared view pieces: money,… | 030 |
 | `admin/(signed-in)/publish/actions.ts` | POST /admin/publish: the Publish button's… | 012 |
 | `admin/(signed-in)/publish/page.tsx` | GET /admin/publish: what a publish would add… | 012 |
+| `admin/(signed-in)/referrals/actions.ts` | /admin/referrals actions: amounts, programme,… | 050 |
+| `admin/(signed-in)/referrals/page.tsx` | GET /admin/referrals: switch readiness,… | 050 |
 | `admin/(signed-in)/reviews/[id]/page.tsx` | GET /admin/reviews/[id]: one review, its facts… | 022 |
 | `admin/(signed-in)/reviews/actions.ts` | /admin/reviews actions: publish, publish… | 022 |
 | `admin/(signed-in)/reviews/page.tsx` | GET /admin/reviews: the reviews queue, oldest… | 022 |
@@ -544,8 +546,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 596 |
-| `tests/integration/` | 144 |
+| `tests/unit/` | 597 |
+| `tests/integration/` | 145 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 83 |
 | `tests/a11y/` | 16 |

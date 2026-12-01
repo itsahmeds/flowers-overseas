@@ -50,6 +50,7 @@ import {
 import type { ParsedInfoFile } from "./parse.ts";
 import { staticInfoContentProvider } from "./provider.ts";
 import type {
+  AmountsLabels,
   FactsLabels,
   InfoLinkTarget,
   LegalDocument,
@@ -72,6 +73,21 @@ export interface CookieRegisterRowView {
   /** The register entry, so the component formats its lifetime as the consent panel does. */
   readonly entry: CookieRegistryEntry;
   readonly status: "set" | "declared";
+}
+
+/** One currency's referral amounts in integer minor units (spec 050 §2.1, AC-40). */
+export interface LegalAmountRow {
+  readonly currency: string;
+  readonly rewardMinor: number;
+  readonly minOrderMinor: number;
+}
+
+/** The referral programme's figures the terms print: amounts per currency and three rules. */
+export interface LegalAmounts {
+  readonly rows: readonly LegalAmountRow[];
+  readonly creditValidMonths: number;
+  readonly maxRewardsPerReferrer: number;
+  readonly maxCreditShareBp: number;
 }
 
 /** The imprint's facts (AC-11): present only under a complete trader identity. */
@@ -105,6 +121,8 @@ export type LegalBlockView =
   | { readonly kind: "reopen" }
   | { readonly kind: "controller" }
   | { readonly kind: "facts" }
+  /** The referral terms' amounts per currency; the route passes the rows (spec 050 AC-40). */
+  | { readonly kind: "amounts" }
   /** The link that replaces the interim sections once the privacy notice exists (AC-29). */
   | { readonly kind: "privacyLink"; readonly href: string };
 
@@ -152,6 +170,12 @@ export interface LegalDocumentView {
   readonly controller: ControllerView | undefined;
   readonly facts: ImprintFactsView | undefined;
   readonly factsLabels: FactsLabels | undefined;
+  readonly amountsLabels: AmountsLabels | undefined;
+  /**
+   * The referral terms' amounts: no database is read here, so the route fills them from
+   * `referral_setting` (spec 050 AC-40); `undefined` prints the labels' `unavailable` line.
+   */
+  readonly amounts?: LegalAmounts | undefined;
   readonly breadcrumb: readonly InfoCrumbView[];
 }
 
@@ -392,6 +416,7 @@ export function legalDocumentView(
       : undefined,
     facts,
     factsLabels: doc.labels?.facts,
+    amountsLabels: doc.labels?.amounts,
     breadcrumb: [
       {
         labelKey: "common.homeLink",

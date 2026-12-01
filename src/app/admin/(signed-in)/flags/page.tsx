@@ -140,6 +140,11 @@ const CONFIRM_BODY = {
     on: "admin.flags.confirmBody.delivery.capacity.on",
     off: "admin.flags.confirmBody.delivery.capacity.off",
   },
+  // Spec 050 §2.1 (TASK-487): refused until `referralSwitchReadiness()` finds nothing missing.
+  "referrals.enabled": {
+    on: "admin.flags.confirmBody.referrals.enabled.on",
+    off: "admin.flags.confirmBody.referrals.enabled.off",
+  },
 } as const satisfies Partial<
   Record<FlagKey, { readonly on: string; readonly off: string }>
 >;

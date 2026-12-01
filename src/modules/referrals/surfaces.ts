@@ -54,6 +54,8 @@ export interface ShareOffer {
   readonly others: readonly OfferMoney[];
   /** The referrer holds the programme's most rewards (AC-29): the capped text shows. */
   readonly capped: boolean;
+  /** How long credit lasts, the programme setting the conditions sentence names. */
+  readonly creditValidMonths: number;
 }
 
 /**
@@ -88,6 +90,7 @@ export async function shareOffer(
       return moneyOf(parsed.reward_minor, parsed.currency_code);
     }),
     capped: Int.parse(held?.["n"] ?? 0) >= programme.maxRewardsPerReferrer,
+    creditValidMonths: programme.creditValidMonths,
   };
 }
 

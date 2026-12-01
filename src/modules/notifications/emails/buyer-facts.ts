@@ -34,7 +34,7 @@ import {
   type PurchaseFacts,
   type RefundFacts,
 } from "./buyer";
-import { localePath } from "@/modules/i18n";
+import { infoPagePath } from "@/modules/content";
 import {
   invitePath,
   orderShareOffer as referrerShare,
@@ -105,7 +105,8 @@ async function b1Referral(
     reward: share.reward,
     minimum: share.minimum,
     others: [...share.others],
-    termsUrl: `${origin}${localePath(locale, "legal", "referral")}`,
+    creditValidMonths: share.creditValidMonths,
+    termsUrl: `${origin}${infoPagePath("referral", locale)}`,
   };
 }
 

@@ -975,6 +975,7 @@ describe("B1's referral block (spec 050 AC-8; TASK-486)", () => {
       { amountMinor: 600, currency: "EUR" },
       { amountMinor: 2500, currency: "PLN" },
     ],
+    creditValidMonths: 6,
     termsUrl: "https://flowersoverseas.com/en-gb/legal/referral",
   };
 

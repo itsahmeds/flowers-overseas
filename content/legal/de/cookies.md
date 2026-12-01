@@ -2,13 +2,16 @@
 seoTitle: "Cookies"
 seoDescription: "Die Cookies, die diese Website setzt oder setzen will, wofür jedes dient, wie lange es gespeichert wird und wie Sie Ihre Wahl ändern."
 h1: "Cookies"
-version: "0.2.0"
+version: "0.3.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.3.0"
+    date: "2026-12-01"
+    summary: "Ergänzt: fo_ref und fo_ref_n, die den Empfehlungsrabatt einer befreundeten Person bis zur Kasse aufbewahren, sobald das Empfehlungsprogramm eingeschaltet ist."
   - version: "0.2.0"
     date: "2026-10-25"
     summary: "Das Cookie fo_dest ergänzt, das sich das Land merkt, in das Sie Blumen senden möchten."
@@ -40,7 +43,7 @@ interim:
   heading: "Ihre personenbezogenen Daten"
 source: machine
 reviewed: false
-updatedAt: "2026-10-25"
+updatedAt: "2026-12-01"
 ---
 
 ## Was ein Cookie ist {#what-a-cookie-is}

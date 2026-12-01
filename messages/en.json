@@ -2351,7 +2351,7 @@
   "orderConfirmation": {
     "referral": {
       "title": "Give {amount}, get {amount}",
-      "conditions": "Your friends get {amount} off their first order of {minimum} or more. You get {amount} to spend with us once their flowers are delivered. Credit lasts 6 months.",
+      "conditions": "Your friends get {amount} off their first order of {minimum} or more. You get {amount} to spend with us once their flowers are delivered. {months, plural, one {Credit lasts # month.} other {Credit lasts # months.}}",
       "otherCurrencies": "Friends paying in other currencies get {amounts} off.",
       "linkLabel": "Your link",
       "codeLabel": "Your code: {code}",

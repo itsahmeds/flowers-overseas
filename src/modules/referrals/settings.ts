@@ -2,7 +2,8 @@
  * The programme as data, and the switch readiness (spec 050 §2.1, §5.2 "Switch readiness",
  * "Schemas"; AC-1, AC-2, AC-3; TASK-484).
  *
- *  - `saveReferralSettings` writes one currency's amounts; `saveReferralProgramme` the five
+ *  - `saveReferralSettings` writes one currency's amounts (a registry currency without a row is
+ *    added when the form posts `updatedAt: 'none'`); `saveReferralProgramme` the five
  *    programme integers. Each parses its input (`ReferralSettingsSaveSchema`,
  *    `ReferralProgrammeSaveSchema`), refuses a stale `updatedAt` and an unknown currency with a
  *    field error, and writes nothing on a refusal. They run in the caller's admin transaction
@@ -15,20 +16,23 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { CURRENCY_CODES } from "@/config/currencies";
+import { CURRENCY_CODES, isCurrencyCode } from "@/config/currencies";
 import { type LocaleCode, launchLocales } from "@/config/locales";
 import { REFERRALS_CONFIG, type ReferralsConfig } from "@/config/referrals";
 import { logger } from "@/lib/logger";
+import { legalDocumentView } from "@/modules/content";
 import type { OrderExecutor } from "@/modules/orders";
 
 const UpdatedAt = z.iso.datetime({ offset: true });
+/** What a form posts for a currency that has no amounts yet (the admin's "Set"). */
+export const NO_SETTING_ROW = "none";
 
 export const ReferralSettingsSaveSchema = z
   .object({
     currency: z.string().regex(/^[A-Z]{3}$/u),
     rewardMinor: z.number().int().positive(),
     minOrderMinor: z.number().int(),
-    updatedAt: UpdatedAt,
+    updatedAt: z.union([UpdatedAt, z.literal(NO_SETTING_ROW)]),
   })
   .strict()
   .refine((input) => input.minOrderMinor > input.rewardMinor, {
@@ -89,9 +93,27 @@ export async function saveReferralSettings(
     SELECT date_trunc('milliseconds', updated_at) AS updated_at FROM referral_setting
      WHERE currency_code = ${save.currency} FOR UPDATE`);
   if (row === undefined) {
-    return { ok: false, fieldErrors: { currency: "no such currency" } };
+    if (!isCurrencyCode(save.currency)) {
+      return { ok: false, fieldErrors: { currency: "no such currency" } };
+    }
+    if (save.updatedAt !== NO_SETTING_ROW) return STALE;
+    const inserted = await executor.execute(sql`
+      INSERT INTO referral_setting (currency_code, reward_minor, min_order_minor, updated_by)
+      VALUES (${save.currency}, ${save.rewardMinor}, ${save.minOrderMinor}, ${actorUserId})
+      ON CONFLICT (currency_code) DO NOTHING RETURNING currency_code`);
+    if (inserted.length === 0) return STALE;
+    logger.info(
+      { currency: save.currency, actor_id: actorUserId },
+      "referrals.settings_saved",
+    );
+    return { ok: true };
   }
-  if (!sameInstant(row["updated_at"], save.updatedAt)) return STALE;
+  if (
+    save.updatedAt === NO_SETTING_ROW ||
+    !sameInstant(row["updated_at"], save.updatedAt)
+  ) {
+    return STALE;
+  }
   await executor.execute(sql`
     UPDATE referral_setting
        SET reward_minor = ${save.rewardMinor}, min_order_minor = ${save.minOrderMinor},
@@ -150,19 +172,26 @@ export interface SwitchReadiness {
 export interface ReadinessSources {
   readonly currencies: readonly string[];
   readonly locales: readonly LocaleCode[];
-  /**
-   * Spec 041: the `referral` programme terms are in force and lawyer-reviewed in `locale`. No
-   * such document exists yet (TASK-487 writes it and replaces this source with the corpus
-   * reader), so until then the switch stays refused.
-   */
+  /** Spec 041: the `referral` programme terms are in force and reviewed in `locale`. */
   readonly termsPublished: (locale: LocaleCode) => boolean;
   readonly config: ReferralsConfig;
+}
+
+/**
+ * The committed `content/legal/{locale}/referral.md` is in force, its copy reviewed and its text
+ * signed by the lawyer (§13 Q19). A draft, an unreviewed translation or a missing file is not.
+ */
+export function referralTermsPublished(locale: LocaleCode): boolean {
+  const view = legalDocumentView("referral", locale);
+  return (
+    view !== undefined && view.inForce && view.reviewed && view.lawyerReviewed
+  );
 }
 
 const DEFAULT_SOURCES: ReadinessSources = {
   currencies: CURRENCY_CODES,
   locales: launchLocales,
-  termsPublished: () => false,
+  termsPublished: referralTermsPublished,
   config: REFERRALS_CONFIG,
 };
 
@@ -193,5 +222,86 @@ export async function referralSwitchReadiness(
     ready: missing.length === 0,
     missing,
     deliveredLiveOrders: Number(delivered?.["n"] ?? 0),
+  };
+}
+
+/** One currency's amounts as the admin form shows them; `null` amounts where none is set. */
+export interface ReferralSettingView {
+  readonly currency: string;
+  readonly rewardMinor: number | null;
+  readonly minOrderMinor: number | null;
+  /** The optimistic lock the form posts back; `null` where no row exists. */
+  readonly updatedAt: string | null;
+}
+
+export interface ReferralSettingsView {
+  readonly settings: readonly ReferralSettingView[];
+  readonly programme: {
+    readonly creditValidMonths: number;
+    readonly maxRewardsPerReferrer: number;
+    readonly maxCreditShareBp: number;
+    readonly cookieDays: number;
+    readonly maxFriendUsesPerCodeDay: number;
+    readonly updatedAt: string;
+  };
+}
+
+const Int = z.coerce.number().int();
+const Instant = z.coerce.date().transform((date) => date.toISOString());
+
+const SettingViewRow = z.object({
+  currency_code: z.string(),
+  reward_minor: Int,
+  min_order_minor: Int,
+  updated_at: Instant,
+});
+
+const ProgrammeViewRow = z.object({
+  credit_valid_months: Int,
+  max_rewards_per_referrer: Int,
+  max_credit_share_bp: Int,
+  cookie_days: Int,
+  max_friend_uses_per_code_day: Int,
+  updated_at: Instant,
+});
+
+/** Every registry currency's amounts (`null` where unset) and the programme integers. */
+export async function referralSettingsView(
+  executor: OrderExecutor,
+  currencies: readonly string[] = CURRENCY_CODES,
+): Promise<ReferralSettingsView> {
+  const rows = await executor.execute(sql`
+    SELECT currency_code, reward_minor, min_order_minor,
+           date_trunc('milliseconds', updated_at) AS updated_at
+      FROM referral_setting`);
+  const [programme] = await executor.execute(sql`
+    SELECT credit_valid_months, max_rewards_per_referrer, max_credit_share_bp, cookie_days,
+           max_friend_uses_per_code_day, date_trunc('milliseconds', updated_at) AS updated_at
+      FROM referral_programme WHERE id`);
+  const set = new Map(
+    rows.map((raw) => {
+      const row = SettingViewRow.parse(raw);
+      return [row.currency_code, row] as const;
+    }),
+  );
+  const p = ProgrammeViewRow.parse(programme);
+  return {
+    settings: currencies.map((currency) => {
+      const row = set.get(currency);
+      return {
+        currency,
+        rewardMinor: row?.reward_minor ?? null,
+        minOrderMinor: row?.min_order_minor ?? null,
+        updatedAt: row?.updated_at ?? null,
+      };
+    }),
+    programme: {
+      creditValidMonths: p.credit_valid_months,
+      maxRewardsPerReferrer: p.max_rewards_per_referrer,
+      maxCreditShareBp: p.max_credit_share_bp,
+      cookieDays: p.cookie_days,
+      maxFriendUsesPerCodeDay: p.max_friend_uses_per_code_day,
+      updatedAt: p.updated_at,
+    },
   };
 }
