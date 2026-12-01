@@ -164,12 +164,18 @@
   },
   "auth": {
     "account": {
+      "backToOrder": "Zurück zu Ihrer Bestellung",
+      "confirmEmail": "Schauen Sie in Ihr Postfach. Um die Anmeldung abzuschließen, öffnen Sie den Link, den wir an diese Adresse geschickt haben.",
       "confirmSubmit": "Weiter",
+      "continueApple": "Mit Apple fortfahren",
+      "continueGoogle": "Weiter mit Google",
       "email": "E-Mail",
       "emailInvalid": "Bitte geben Sie eine E-Mail-Adresse im Format name@beispiel.de ein.",
       "expired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Geben Sie Ihre E-Mail-Adresse ein, um einen neuen zu bekommen.",
       "guestNote": "Zum Bestellen brauchen Sie nie ein Konto.",
       "intro": "Geben Sie Ihre E-Mail-Adresse ein, und wir schicken Ihnen einen Link zum Anmelden. Ein Passwort brauchen Sie nicht.",
+      "or": "oder",
+      "providerError": "Wir konnten Sie auf diesem Weg nicht anmelden. Bitte versuchen Sie es noch einmal oder nutzen Sie Ihre E-Mail-Adresse.",
       "sent": "Schauen Sie in Ihr Postfach. Stimmt die Adresse, ist Ihr Link unterwegs. Er funktioniert einmal und eine Stunde lang.",
       "signedOut": "Sie sind abgemeldet.",
       "submit": "Link per E-Mail senden",

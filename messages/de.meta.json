@@ -6507,5 +6507,29 @@
   "consent.cookies.pendingLink.purpose": {
     "source": "machine",
     "sourceHash": "b96db9d891544aa5ea50dd79fd96b2ff1c5ee0ecaf2839b8aff010356ef3a833"
+  },
+  "auth.account.continueGoogle": {
+    "source": "machine",
+    "sourceHash": "cce937e891444a7417c696cdd80c0eed11deb383f3c42bdb8b591d5dfcaa398e"
+  },
+  "auth.account.continueApple": {
+    "source": "machine",
+    "sourceHash": "340ac4c3fd1f01233e46a45276a529a4fa607074b0efe745ffc11f9cf152d27c"
+  },
+  "auth.account.or": {
+    "source": "machine",
+    "sourceHash": "7175517a370b5cd2e664e3fd29c4ea9db5ce17058eb9772fe090a5485e49dad6"
+  },
+  "auth.account.confirmEmail": {
+    "source": "machine",
+    "sourceHash": "191d6cfa9967daa38b5133f24696cebbe2ee006574ae505109ddde1ccb8e9f39"
+  },
+  "auth.account.backToOrder": {
+    "source": "machine",
+    "sourceHash": "35d05e43e6b6e52a44ba1b7033741a87b1e9ef4ccc7b2779f4e9bb303f1925e1"
+  },
+  "auth.account.providerError": {
+    "source": "machine",
+    "sourceHash": "a37b9c0f75797f6edf85f6ed8957f87a888b54891f0221a6e65359a9d745ff29"
   }
 }

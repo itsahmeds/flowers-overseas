@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import type { LocaleCode } from "@/config/locales";
 import { getBuyerContext, isBuyerReturnPath } from "@/lib/auth/buyer";
+import { availableProviders } from "@/lib/auth/providers/sign-in";
 import {
   accountOrderRows,
   ownedOrderIds,
@@ -58,7 +59,14 @@ interface AccountParams {
 
 const QuerySchema = z.object({
   state: z
-    .enum(["sent", "expired", "signed-out", "invalid"])
+    .enum([
+      "sent",
+      "expired",
+      "signed-out",
+      "invalid",
+      "confirm-email",
+      "provider-error",
+    ])
     .optional()
     .catch(undefined),
   return: z
@@ -132,7 +140,12 @@ export default async function AccountRoute({
   if (context === null) {
     const query = QuerySchema.parse(await searchParams);
     return (
-      <SignInView locale={locale} returnTo={query.return} state={query.state} />
+      <SignInView
+        locale={locale}
+        providers={await availableProviders()}
+        returnTo={query.return}
+        state={query.state}
+      />
     );
   }
   const ids = await ownedOrderIds(asCustomer(context), listedModes());

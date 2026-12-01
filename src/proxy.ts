@@ -45,7 +45,7 @@ import {
 } from "@/lib/basic-auth";
 import { FloristQuerySchema, isFloristPath } from "@/config/florists";
 import { chooserAddress, chooserTargetPath } from "@/lib/chooser-routes";
-import { checkoutCspHeaders } from "@/lib/checkout-csp";
+import { accountCspHeaders, checkoutCspHeaders } from "@/lib/checkout-csp";
 import { CSP_HEADER, CSP_REPORT_ONLY_HEADER } from "@/lib/csp";
 import { applicationBodyGate } from "@/lib/application-gate";
 import { appEnvironment } from "@/lib/env.schema";
@@ -245,7 +245,11 @@ export function proxy(request: NextRequest): NextResponse {
   // Step 3's policy on the checkout steps page when both Stripe keys are set (spec 013 §5.4,
   // AC-2 as ruled 2026-11-04; `src/lib/checkout-csp.ts`). On the request as well, because Next
   // reads the nonce from there; any client-sent copy is dropped first, so the nonce is ours.
-  const checkoutCsp = checkoutCspHeaders(path, process.env);
+  // The account page's provider forms get the same treatment (spec 018 §14 A-founder-2026-10-25a
+  // S.2, AC-63): `form-action` with Google's and Apple's origins, on that `no-store` page only.
+  const checkoutCsp =
+    checkoutCspHeaders(path, process.env) ??
+    accountCspHeaders(path, process.env);
   if (checkoutCsp !== null) {
     headers.delete(CSP_HEADER);
     headers.delete(CSP_REPORT_ONLY_HEADER);

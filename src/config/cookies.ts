@@ -338,11 +338,11 @@ const REGISTER: readonly unknown[] = [
   // stored) while an address the provider did not vouch for waits for its emailed link.
   ...(
     [
-      ["__Secure-fo-buyer.state", "providerSignIn"],
-      ["__Secure-fo-buyer.pkce.code_verifier", "providerSignIn"],
-      ["__Secure-fo-buyer.nonce", "providerSignIn"],
+      "__Secure-fo-buyer.state",
+      "__Secure-fo-buyer.pkce.code_verifier",
+      "__Secure-fo-buyer.nonce",
     ] as const
-  ).map(([name, purpose]) => ({
+  ).map((name) => ({
     name,
     kind: "cookie",
     category: "essential",
@@ -352,7 +352,7 @@ const REGISTER: readonly unknown[] = [
     serverScope: "uncached",
     status: "set",
     lifetime: { kind: "maxAge", seconds: 15 * 60 },
-    purposeKey: `consent.cookies.${purpose}.purpose`,
+    purposeKey: "consent.cookies.providerSignIn.purpose",
     spec: "018",
     scope: "Path=/api/auth/buyer; SameSite=None; HttpOnly; Secure",
   })),

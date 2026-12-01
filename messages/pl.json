@@ -164,12 +164,18 @@
   },
   "auth": {
     "account": {
+      "backToOrder": "Wróć do zamówienia",
+      "confirmEmail": "Sprawdź skrzynkę. Aby dokończyć logowanie, otwórz link, który wysłaliśmy na ten adres.",
       "confirmSubmit": "Dalej",
+      "continueApple": "Kontynuuj z Apple",
+      "continueGoogle": "Kontynuuj z Google",
       "email": "E-mail",
       "emailInvalid": "Podaj adres e-mail w formacie imie@przyklad.pl.",
       "expired": "Ten link wygasł albo został już użyty. Podaj swój e-mail, aby dostać nowy.",
       "guestNote": "Do złożenia zamówienia konto nigdy nie jest potrzebne.",
       "intro": "Podaj swój e-mail, a wyślemy Ci link do logowania. Bez hasła.",
+      "or": "lub",
+      "providerError": "Nie udało się zalogować w ten sposób. Spróbuj ponownie albo użyj swojego e-maila.",
       "sent": "Sprawdź skrzynkę. Jeśli adres jest poprawny, link jest już w drodze. Działa raz, przez godzinę.",
       "signedOut": "Wylogowano Cię.",
       "submit": "Wyślij mi link",

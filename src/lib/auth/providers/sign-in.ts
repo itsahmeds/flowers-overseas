@@ -201,6 +201,25 @@ async function resolveProvider(
     : { provider: appleProvider(config, deps.now) };
 }
 
+/**
+ * Which buttons render (S.1, S.6): a provider whose flag is on and whose configuration is present.
+ * Reads the flags and the environment only; nothing contacts a provider.
+ */
+export async function availableProviders(
+  deps: ProviderSignInDeps = {},
+): Promise<Record<OAuthProviderId, boolean>> {
+  const shown = async (id: OAuthProviderId): Promise<boolean> => {
+    try {
+      return !("code" in (await resolveProvider(id, deps)));
+    } catch {
+      // A flag that cannot be read hides the button; the email form still works.
+      return false;
+    }
+  };
+  const [google, apple] = await Promise.all(oauthProviderIds.map(shown));
+  return { google: google === true, apple: apple === true };
+}
+
 const secretOf = (deps: ProviderSignInDeps): string =>
   (deps.secret ?? (() => authSecret(process.env)))();
 
@@ -495,7 +514,12 @@ export async function buyerProviderCallback(
     // T14 through the core, after the response: its limits apply, and the answer is the same
     // whether or not a link was sent.
     auth.queueSignInLink(settled.email, locale);
-    return landing(accountState(locale, "confirm-email"), [
+    const confirm = accountState(locale, "confirm-email");
+    return landing(
+      stored === `/${locale}/checkout`
+        ? `${confirm}&${new URLSearchParams({ return: stored }).toString()}`
+        : confirm,
+      [
       {
         name: PENDING_LINK_COOKIE,
         value: settled.cookie,
@@ -505,7 +529,8 @@ export async function buyerProviderCallback(
       },
       // The return path stays: the emailed link, confirmed here, lands there (S.5).
       ...cleared,
-    ]);
+      ],
+    );
   }
   return fail(settled.kind === "refused" ? settled.code : codeOf(result));
 }
