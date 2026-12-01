@@ -1757,6 +1757,7 @@
     "review_blog_revision_current_hash(p_revision_id uuid)": "security_definer=false config=search_path=pg_catalog, public md5=05820965746ce6367bb6db0380bdab00",
     "review_blog_revision_hash(p_title text, p_slug text, p_excerpt text, p_seo_title text, p_seo_description text, p_body_md text, p_cover_media_id uuid, p_cover_alt text, p_honesty_allow jsonb, p_author_id uuid)": "security_definer=false config=search_path=pg_catalog, public md5=9f4ef55d6fa28f8fe3c53310bfd5fb81",
     "review_content_immutable()": "security_definer=false config=search_path=pg_catalog, public md5=bf970ce3cb7577ab12c9ca83727fb100",
+    "review_file_heads()": "security_definer=true config=search_path=pg_catalog, public md5=9ea31ae699dce0ea8e6127a8340d4955",
     "review_hash_part(p_value text)": "security_definer=false config=search_path=pg_catalog md5=12914233ab0a889f9cd290c2e7a68471",
     "review_product_copy_hash(p_product_id uuid, p_locale_code text, p_name text, p_slug text, p_description_md text, p_seo_title text, p_seo_description text)": "security_definer=false config=search_path=pg_catalog, public md5=453fe3a0432f4b284e654b6152b9220c",
     "review_row_is_own(p_xmin xid)": "security_definer=false config=search_path=pg_catalog md5=60ea255fe379a2a56988d3e11e7cf966",
