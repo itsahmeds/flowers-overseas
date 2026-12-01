@@ -313,7 +313,7 @@ describe("the route files, as Next loads them", () => {
     // real-clock test leaves out of the ordered list (TASK-522).
     // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily; spec 049
     // (TASK-481) subscription.materialise and subscription.expire_unpaid hourly, and
-    // subscription.complete daily.
+    // subscription.complete daily; (TASK-483) subscription.notify a minute.
     const nightly = enqueue.mock.calls.filter(
       (call) => call[1] === "partners.rating_refresh",
     );
@@ -324,7 +324,7 @@ describe("the route files, as Next loads them", () => {
       (call) => call[1] === "merchant.feed.verify",
     );
     expect(enqueue).toHaveBeenCalledTimes(
-      22 + nightly.length + feedCheck.length,
+      23 + nightly.length + feedCheck.length,
     );
     expect(
       enqueue.mock.calls

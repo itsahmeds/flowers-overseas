@@ -8,8 +8,8 @@
  *
  * S1 `plan-confirmed`: the plan confirmed on a durable medium (CRD Art. 8(7)): the thanks, the city
  * and the first date, every delivery date, what was paid with the per-delivery price, the plan's
- * terms (duration and no renewal, how to cancel, the cancel page) and the terms PDF attached. No
- * refund wording (AC-23). S2 `plan-delivery-moved`: one delivery's new date, with the public
+ * terms (duration and no renewal, the cancel page) and the terms PDF attached. No refund wording
+ * (AC-23): the plan's cancellation sentence speaks of refunds, so it travels in the PDF only. S2 `plan-delivery-moved`: one delivery's new date, with the public
  * holiday that moved it when there is one. Neither names a florist, an offer or an acceptance.
  *
  * S3 `plan_cancelled`: the cancellation confirmed on a durable medium (BGB §312k, CRD Art. 11a)
@@ -180,8 +180,9 @@ export function renderPlanConfirmedEmail(
   });
   const action = t("emails.plan.seePlan");
   const termsHeading = t("emails.plan.confirmed.termsHeading");
+  // The terms block names the duration and how to cancel; the refund rules travel in the terms
+  // PDF, because AC-23 keeps every refund word out of S1 (founder rule, 2026-10-14).
   const duration = t("checkout.legal.plan.duration", { n });
-  const cancelling = t("checkout.legal.plan.cancelling");
   const cancelLabel = t("checkout.legal.plan.cancelLink");
   const attached =
     input.attachments.length === 0
@@ -214,7 +215,7 @@ export function renderPlanConfirmedEmail(
       button(action, input.link),
       termsBlock({
         heading: termsHeading,
-        lines: [duration, cancelling, ...(attached === null ? [] : [attached])],
+        lines: [duration, ...(attached === null ? [] : [attached])],
         attachments: files,
       }),
       textLink(cancelLabel, input.cancelUrl, 12),
@@ -230,7 +231,6 @@ export function renderPlanConfirmedEmail(
     [
       termsHeading,
       duration,
-      cancelling,
       `${cancelLabel}:\n${input.cancelUrl}`,
       ...(attached === null ? [] : [attached]),
     ].join("\n"),

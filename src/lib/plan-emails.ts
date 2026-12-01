@@ -151,7 +151,11 @@ export interface PlanEmailDeps {
   /** Spec 016's mode rule: test plans are mailed only outside production. */
   readonly sendTestPlans?: boolean;
   readonly origin?: string;
-  readonly termsPdf?: typeof termsPdfFor;
+  /** The terms PDF of a version for a locale (`src/config/notifications.ts` by default). */
+  readonly termsPdf?: (
+    termsVersion: string,
+    locale: LocaleCode,
+  ) => { readonly filename: string; readonly url: string } | null;
   readonly now?: () => Date;
 }
 

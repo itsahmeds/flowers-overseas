@@ -172,8 +172,9 @@ describe("registered versus declared-only (TASK-024 Binding, spec 002 §5.2)", (
     // 40, plus spec 012b's `catalogue.publish` and `cache.invalidate` (TASK-295), plus spec 018's
     // `reminders.daily` (TASK-353), plus spec 022a's `partners.rating_refresh` (TASK-372), plus
     // spec 018's four `privacy.*` jobs (TASK-345), plus spec 046's `merchant.feed.verify`
-    // (TASK-454) and spec 050's `referrals.credit_expiry` (TASK-484).
-    expect(new Set(JOB_NAMES).size).toBe(53);
+    // (TASK-454), spec 050's `referrals.credit_expiry` (TASK-484) and spec 049's
+    // `subscription.notify` (TASK-483).
+    expect(new Set(JOB_NAMES).size).toBe(54);
     expect(isRegisteredJob("toString")).toBe(false);
   });
 
