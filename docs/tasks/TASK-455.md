@@ -39,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: started on `task/TASK-455-feeds-admin`; boards `admin-feeds-*` and `admin-feed-detail-*` merged in PR 587, so the row moved from `blocked` to `in_progress`.
 
 ## Result
 
