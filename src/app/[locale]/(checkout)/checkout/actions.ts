@@ -226,7 +226,9 @@ export async function checkoutAction(form: FormData): Promise<void> {
     });
   }
 
-  // Spec 047 (TASK-447): step 4's discount control. The code comes from the form body only.
+  // Spec 047 (TASK-447): the discount control. The code comes from the form body only. It sits on
+  // step 4, and on step 3 above the express panel (§13 Q15 Option B, TASK-448): the answer comes
+  // back to the step it was posted from.
   if (intent === "discount" || intent === "discountRemove") {
     const outcome =
       intent === "discount"
@@ -234,7 +236,10 @@ export async function checkoutAction(form: FormData): Promise<void> {
         : await removeDiscountAction(locale);
     if (outcome.kind !== "notice") redirect(`/${locale}/checkout`);
     await echoTo(locale, {
-      step: "review",
+      step:
+        routing.data[CHECKOUT_FORM_FIELDS.step] === "details"
+          ? "details"
+          : "review",
       line: 1,
       values: {},
       errors: {},

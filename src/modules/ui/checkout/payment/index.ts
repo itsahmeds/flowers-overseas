@@ -29,6 +29,7 @@ export { PreContractBlock } from "./PreContractBlock.tsx";
 export type { PreContractBlockProps } from "./PreContractBlock.tsx";
 // Spec 013 §14 A-founder-2026-10-25a (TASK-422): express checkout on step 3.
 export {
+  amountAfterShares,
   createExpressController,
   exactLineItems,
   expressClickOptions,

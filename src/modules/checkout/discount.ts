@@ -469,6 +469,14 @@ export type DiscountOutcome =
 /** What the two runners are handed: a step context, plus the discount seams tests replace. */
 export interface DiscountContext extends StepContext {
   readonly discountFlag?: DiscountFlagReader;
+  /**
+   * Whether step 3's express panel may show for this draft (spec 013 X.2's server-visible
+   * conditions, `expressMethods`), so the control above it can apply or remove a code before the
+   * buyer's details are saved (spec 047 §13 Q15 Option B; TASK-448). Injected by the action layer,
+   * because `./express` reaches this file through placement; absent, the control works on step 4
+   * only.
+   */
+  readonly expressOpen?: (draft: Draft, locale: LocaleCode) => Promise<boolean>;
   /** Replaces `lookupTypedCode` (AC-13's spy: a locked field makes no lookup). */
   readonly lookup?: typeof lookupTypedCode;
 }
@@ -478,7 +486,33 @@ interface Loaded {
   readonly deliveries: readonly PricedDelivery[];
 }
 
-/** The draft under its lock, at step 4, with the flag on; or the outcome that stops here. */
+/**
+ * Step 3 with the express panel: every line has its recipient and card, nothing is unavailable,
+ * no price notice is pending, and the panel's flags hold (§13 Q15 Option B; TASK-448).
+ */
+async function stepThreeOpen(
+  assessed: Awaited<ReturnType<typeof assessBasket>>,
+  draft: Draft,
+  locale: LocaleCode,
+  context: DiscountContext,
+): Promise<boolean> {
+  const linesReady =
+    assessed.lines.length > 0 &&
+    !assessed.hasUnavailable &&
+    assessed.total !== null &&
+    assessed.notice === null &&
+    assessed.lines.every((entry) => entry.line.stepsCompleted === 2);
+  return (
+    linesReady &&
+    context.expressOpen !== undefined &&
+    (await context.expressOpen(draft, locale))
+  );
+}
+
+/**
+ * The draft under its lock, at step 4 (or at step 3 with the express panel), with the flag on; or
+ * the outcome that stops here.
+ */
 async function step4(
   executor: OrderExecutor,
   context: DiscountContext,
@@ -500,7 +534,12 @@ async function step4(
     now,
     ...(context.flags === undefined ? {} : { flags: context.flags }),
   });
-  if (!assessed.reviewReachable) return { kind: "elsewhere" };
+  if (
+    !assessed.reviewReachable &&
+    !(await stepThreeOpen(assessed, draft, locale, context))
+  ) {
+    return { kind: "elsewhere" };
+  }
   return {
     draft,
     deliveries: await pricedDeliveries(assessed.lines, locale, now),

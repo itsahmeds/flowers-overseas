@@ -18,6 +18,7 @@ import { listProducts, listTiers, priceProjection } from "@/modules/catalog";
 import {
   type CheckoutFlagReader,
   type Draft,
+  type DiscountFlagReader,
   type DraftConnection,
   type ExpressFlagReader,
   type StepOutcome,
@@ -29,8 +30,10 @@ import {
   paymentReturnLocation,
   runCardStep,
   runPay,
+  runApplyDiscount,
   runPayExpress,
   runPaymentDeclined,
+  runRemoveDiscount,
   runRecipientStep,
   startCheckout,
   unpaidPurchase,
@@ -42,6 +45,7 @@ import type { MethodSources } from "@/modules/payments/methods";
 import { registerStripePaymentSteps } from "@/modules/payments/pay-step";
 import type { CreateIntentInput } from "@/modules/payments/provider";
 import { stripeCreateIntentParams } from "@/modules/payments/stripe/params";
+import { amountAfterShares } from "@/modules/ui/checkout/payment/express-controller.ts";
 
 import { country, partner } from "./support/rows.ts";
 import {
@@ -801,6 +805,141 @@ describeDb(`express checkout, server side (${server.reason})`, () => {
         step: "details",
         express: null,
       });
+    });
+  });
+
+  /** A 10 % code, live from yesterday (fixtures only). */
+  async function tenPercent(tx: Tx, text: string): Promise<void> {
+    await tx.unsafe("RESET ROLE");
+    await tx`
+      INSERT INTO discount_code (code, code_normalised, campaign_label, kind, percent_bp,
+                                 starts_at, max_redemptions, max_per_email)
+      VALUES (${text}, ${text}, 'Fixture campaign', 'percent', 1000,
+              ${at(-DAY).toISOString()}::timestamptz, null, 1)`;
+    await asApp(tx, { role: "system" });
+  }
+
+  const CODES_ON: DiscountFlagReader = () => Promise.resolve(true);
+  const EXPRESS_OPEN = () => Promise.resolve(true);
+
+  async function stepThree(connection: DraftConnection, token: string) {
+    const screen = await checkoutScreen({
+      locale: "pl",
+      token,
+      connection,
+      flags: OPEN,
+      expressFlags: EXPRESS_ON,
+      discountFlag: CODES_ON,
+      step: "details",
+      now: () => at(2),
+    });
+    if (screen.kind !== "step") throw new Error(screen.kind);
+    return screen;
+  }
+
+  it("TASK-448 (spec 047 §13 Q15 B): a code applied on step 3 before any detail is saved is the one total of the block, the sheet, the intent and the purchase", async () => {
+    await rolledBack(sql(), async (tx) => {
+      const { connection, token, fake, total } = await basket(tx, 2);
+      await tenPercent(tx, "POLONIA10");
+      const apply = (expressOpen?: () => Promise<boolean>) =>
+        runApplyDiscount(
+          {
+            ...ctx(connection, token, 2),
+            discountFlag: CODES_ON,
+            ...(expressOpen === undefined ? {} : { expressOpen }),
+          },
+          form({ code: "POLONIA10" }),
+        );
+      // Without the express panel, step 3 is not a place for a code: step 4 only, as before.
+      expect(await apply()).toEqual({ kind: "elsewhere" });
+      expect(await apply(() => Promise.resolve(false))).toEqual({
+        kind: "elsewhere",
+      });
+      expect(await apply(EXPRESS_OPEN)).toMatchObject({
+        kind: "notice",
+        notice: { kind: "applied" },
+      });
+
+      const screen = await stepThree(connection, token);
+      expect(screen.step).toBe("details");
+      expect(screen.discountControl).toEqual({ lockedMinutes: null });
+      expect(screen.discount?.code).toBe("POLONIA10");
+      const off = screen.discount?.amount.amountMinor ?? 0;
+      expect(off).toBe(Math.round(total.amountMinor / 10));
+      const reduced = {
+        amountMinor: total.amountMinor - off,
+        currency: total.currency,
+      };
+      expect(screen.total).toEqual(reduced);
+      // One sheet line per delivery, each less its own shares, summing to the reduced total.
+      const lines = screen.lines.map((line) =>
+        amountAfterShares(
+          line.position,
+          line.amount?.amountMinor ?? Number.NaN,
+          screen.discount?.allocation ?? [],
+        ),
+      );
+      expect(lines.reduce((sum, amount) => sum + amount, 0)).toBe(
+        reduced.amountMinor,
+      );
+
+      // The full total is no longer the price: refused, nothing placed.
+      expect(
+        await runPayExpress(
+          { ...ctx(connection, token, 3), discountFlag: CODES_ON },
+          body(total),
+        ),
+      ).toMatchObject({ outcome: "refused", reason: "price_changed" });
+      expect(fake.inputs).toEqual([]);
+
+      const paid = await runPayExpress(
+        { ...ctx(connection, token, 3), discountFlag: CODES_ON },
+        body(reduced),
+      );
+      if (paid.outcome !== "pay") throw new Error(JSON.stringify(paid));
+      const purchaseId = (await draftOf(connection, token)).purchaseId ?? "";
+      const [purchase] = await tx<{ total_minor: string }[]>`
+        SELECT total_minor::text FROM purchase WHERE id = ${purchaseId}`;
+      expect(Number(purchase?.total_minor)).toBe(reduced.amountMinor);
+      expect(fake.inputs.map((input) => input.amount.amountMinor)).toEqual([
+        reduced.amountMinor,
+      ]);
+    });
+  });
+
+  it("TASK-448: removing the code on step 3 gives the full total back everywhere; with the panel's flags off, step 3 has no control", async () => {
+    await rolledBack(sql(), async (tx) => {
+      const { connection, token, total } = await basket(tx, 1);
+      await tenPercent(tx, "POLONIA10");
+      const context = {
+        ...ctx(connection, token, 2),
+        discountFlag: CODES_ON,
+        expressOpen: EXPRESS_OPEN,
+      };
+      await runApplyDiscount(context, form({ code: "POLONIA10" }));
+      expect((await stepThree(connection, token)).total?.amountMinor).toBe(
+        total.amountMinor - Math.round(total.amountMinor / 10),
+      );
+      expect(await runRemoveDiscount(context)).toMatchObject({
+        kind: "notice",
+      });
+      const screen = await stepThree(connection, token);
+      expect(screen.discount).toBeNull();
+      expect(screen.total).toEqual(total);
+
+      const closed = await checkoutScreen({
+        locale: "pl",
+        token,
+        connection,
+        flags: OPEN,
+        expressFlags: () => Promise.resolve(false),
+        discountFlag: CODES_ON,
+        step: "details",
+        now: () => at(2),
+      });
+      if (closed.kind !== "step") throw new Error(closed.kind);
+      expect(closed.express).toBeNull();
+      expect(closed.discountControl).toBeNull();
     });
   });
 

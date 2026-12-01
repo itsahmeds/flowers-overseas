@@ -9,7 +9,7 @@
  * the withdrawal page, once for the whole purchase. In `test` it carries the "Draft, not in force"
  * label. Every string arrives as a prop: this file holds no copy.
  */
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 export interface PreContractBlockProps {
   readonly title: string;
@@ -89,6 +89,15 @@ export interface CompactPreContractBlockProps {
   readonly draftLabel?: string;
   /** Each delivery on one line: product, size, date, city. */
   readonly deliveries: readonly string[];
+  /**
+   * Each applied reduction on its own line under the deliveries, its amount formatted negative
+   * (spec 013 §14 A-orchestrator-2026-10-25 item 6; spec 047 §13 Q15 Option B; TASK-448), so the
+   * block, the sheet and the charge show one total.
+   */
+  readonly reductions?: readonly {
+    readonly label: ReactNode;
+    readonly amount: string;
+  }[];
   /** The total, formatted, and "Includes VAT and delivery". */
   readonly total: string;
   readonly included: string;
@@ -109,6 +118,7 @@ export function CompactPreContractBlock({
   title,
   draftLabel,
   deliveries,
+  reductions = [],
   total,
   included,
   cancellation,
@@ -141,6 +151,16 @@ export function CompactPreContractBlock({
         {deliveries.map((delivery, index) => (
           <li key={`${String(index)}-${delivery}`}>
             <bdi>{delivery}</bdi>
+          </li>
+        ))}
+        {reductions.map((reduction, index) => (
+          <li
+            className="flex flex-wrap items-baseline justify-between gap-x-[12px]"
+            data-fo-pre-contract-reduction=""
+            key={`${String(index)}-${reduction.amount}`}
+          >
+            <span>{reduction.label}</span>
+            <span className="num">{reduction.amount}</span>
           </li>
         ))}
       </ul>
