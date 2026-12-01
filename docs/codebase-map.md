@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +51 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +53 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +157 |
@@ -24,14 +24,14 @@ task actually touches.
 | `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +180 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +30 |
-| `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +9 |
+| `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +10 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +35 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/payment-balance.test.ts`, `contract/payment-provider.test.ts` +20 |
 | `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +4 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
-| `search` | The only import path into the search module:… | 045 | `unit/existence.test.ts`, `unit/search-config.test.ts` +13 |
+| `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `unit/existence.test.ts` +15 |
 | `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +53 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
 | `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +89 |
@@ -408,6 +408,7 @@ task actually touches.
 | `admin/(signed-in)/risk/evidence/[orderId]/route.ts` | GET /admin/risk/evidence/[orderId]: the… | 021 |
 | `admin/(signed-in)/risk/page.tsx` | GET /admin/risk: open risk reviews by deadline,… | 021 |
 | `admin/(signed-in)/risk/view.tsx` | The risk pages' shared pieces: signal labels,… | 021 |
+| `admin/(signed-in)/search/page.tsx` | GET /admin/search: what buyers search for,… | 045 |
 | `admin/(signed-in)/subscriptions/[id]/page.tsx` | GET /admin/subscriptions/[id]: one plan, its… | 049 |
 | `admin/(signed-in)/subscriptions/actions.ts` | /admin/subscriptions actions: move a delivery,… | 049 |
 | `admin/(signed-in)/subscriptions/page.tsx` | GET /admin/subscriptions: monthly-flowers… | 049 |
@@ -576,8 +577,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 615 |
-| `tests/integration/` | 158 |
+| `tests/unit/` | 618 |
+| `tests/integration/` | 159 |
 | `tests/contract/` | 45 |
 | `tests/e2e/` | 84 |
 | `tests/a11y/` | 16 |
