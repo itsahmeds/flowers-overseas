@@ -127,6 +127,9 @@ const F1: FinanceOrderFacts = {
   openAdjustments: 0,
   refunds: [],
   siblings: [{ id: "o1", weight: 4590n }],
+  friendOfferMinor: 0n,
+  storeCreditMinor: 0n,
+  referred: false,
   balance: [
     {
       providerTxnRef: "txn_1",
@@ -249,5 +252,76 @@ describe("orderMargin (AC-13, AC-14)", () => {
     expect(lines[1]).toContain("0.865000,2026-10-21,ECB");
     expect(lines[2]).toContain(",-0.19,");
     expect(lines[2]).not.toContain("'-0.19");
+  });
+});
+
+describe("spec 050 referral reductions (AC-39 pure half)", () => {
+  // AC-13's first order: list 3000, friend offer 333, gross 2667.
+  const reducedFacts = (
+    friendOfferMinor: bigint,
+    storeCreditMinor: bigint,
+  ): FinanceOrderFacts => ({
+    ...F1,
+    buyerTotalMinor: 2667n,
+    siblings: [{ id: "o1", weight: 2667n }],
+    friendOfferMinor,
+    storeCreditMinor,
+    referred: true,
+  });
+
+  it("leads with list price 3000, friend offer 333 and gross 2667", () => {
+    const m = orderMargin(reducedFacts(333n, 0n), BOOK, "2026-11-08");
+    expect(m.listPriceMinor).toBe(3000n);
+    expect(m.friendOfferMinor).toBe(333n);
+    expect(m.storeCreditMinor).toBe(0n);
+    expect(m.grossMinor).toBe(2667n);
+    expect(m.referred).toBe(true);
+  });
+
+  it("changes nothing from gross down: the same figures as the order without the reduction rows", () => {
+    const withRows = orderMargin(reducedFacts(333n, 120n), BOOK, "2026-11-08");
+    const without = orderMargin(reducedFacts(0n, 0n), BOOK, "2026-11-08");
+    expect(withRows.listPriceMinor).toBe(3120n);
+    expect(withRows.reporting).toEqual(without.reporting);
+    expect(withRows.marginBp).toBe(without.marginBp);
+    expect(withRows.vatMinor).toBe(without.vatMinor);
+  });
+
+  it("an order without reductions has list price equal to gross (zero case)", () => {
+    const m = orderMargin(F1, BOOK, "2026-11-08");
+    expect(m.listPriceMinor).toBe(4590n);
+    expect(m.referred).toBe(false);
+  });
+
+  it("the orders CSV carries the two reduction columns before gross, in the buyer currency's exponent", () => {
+    const gbp = orderMargin(reducedFacts(333n, 0n), BOOK, "2026-11-08");
+    const huf = orderMargin(
+      {
+        ...reducedFacts(1n, 2n),
+        orderId: "o2",
+        reference: "FO-HUF0-0001",
+        buyerCurrency: "HUF",
+        buyerTotalMinor: 12_997n,
+        siblings: [{ id: "o2", weight: 12_997n }],
+      },
+      BOOK,
+      "2026-11-08",
+    );
+    const [header, gbpLine, hufLine] = financeCsv("orders", [gbp, huf]).split(
+      "\r\n",
+    );
+    const columns = header?.split(",") ?? [];
+    const at = (name: string) => columns.indexOf(name);
+    expect(columns.slice(at("buyer_currency"), at("gross") + 1)).toEqual([
+      "buyer_currency",
+      "friend_offer",
+      "store_credit",
+      "gross",
+    ]);
+    const cells = (line: string | undefined) => line?.split(",") ?? [];
+    const pick = (line: string | undefined) =>
+      cells(line).slice(at("buyer_currency"), at("gross") + 1);
+    expect(pick(gbpLine)).toEqual(["GBP", "3.33", "0.00", "26.67"]);
+    expect(pick(hufLine)).toEqual(["HUF", "1", "2", "12997"]);
   });
 });

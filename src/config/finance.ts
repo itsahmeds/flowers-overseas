@@ -93,6 +93,8 @@ export const FINANCE_CONFIG: FinanceConfig = FinanceConfigSchema.parse({
       "status",
       "reasons",
       "buyer_currency",
+      "friend_offer",
+      "store_credit",
       "gross",
       "sale_rate",
       "sale_rate_date",

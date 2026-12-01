@@ -41,6 +41,7 @@ export {
   FinanceExportQuerySchema,
   financeFigureFilters,
   financeModes,
+  financeReferredFilters,
   type FinanceRange,
   type FinanceRangeError,
   type FinanceRangeResult,
