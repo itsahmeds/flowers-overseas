@@ -2141,6 +2141,8 @@
         },
         "payment": {
           "amount_mismatch": "Payment amount does not match the order",
+          "provider_unavailable": "A payment processor keeps failing",
+          "ledger_mismatch": "Payments differ from the processor's records",
           "paid_not_routed": "Paid order not sent to a florist",
           "refund_failed": "Refund failed",
           "dispute_opened": "Card dispute opened",

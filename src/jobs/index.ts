@@ -92,6 +92,13 @@ export const PaymentsProductionStartPayload = z.object({}).strict();
 export const PaymentsMonitorPayload = z.object({}).strict();
 
 /**
+ * `payments.ledger_check` (spec 014 §5.2 "Jobs", AC-18; TASK-501): once a day at 03:00 UTC, each
+ * processor's reported successes against our payment and refund rows of the previous UTC day.
+ * Takes nothing; reads only.
+ */
+export const PaymentsLedgerCheckPayload = z.object({}).strict();
+
+/**
  * `webhook.process` (spec 013 §5.2, AC-22, TASK-260): process one stored webhook. The handler is
  * wired with the production provider once Stripe keys exist (TASK-266); until then its jobs wait.
  */
@@ -429,6 +436,10 @@ export const REGISTERED_JOBS = {
     payload: PaymentsProductionStartPayload,
   },
   "payments.monitor": { version: 1, payload: PaymentsMonitorPayload },
+  "payments.ledger_check": {
+    version: 1,
+    payload: PaymentsLedgerCheckPayload,
+  },
   "webhook.process": { version: 1, payload: WebhookProcessPayload },
   "webhook.resend.process": {
     version: 1,

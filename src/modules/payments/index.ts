@@ -232,6 +232,17 @@ export {
   providerFor,
   ProviderNotRegistered,
 } from "./processor.ts";
+export {
+  LEDGER_CHECK_HOUR_UTC,
+  LEDGER_CHECK_JOB,
+  ledgerWindow,
+  type LedgerCheckResult,
+  runLedgerCheck,
+} from "./ledger.ts";
+export {
+  createProviderErrorCounter,
+  PROVIDER_UNAVAILABLE_ALERT,
+} from "./availability.ts";
 // Spec 021 §12 requirement (f) (TASK-495): the risk target reads an order's disputes.
 export { type OrderDispute, disputesFor } from "./disputes.ts";
 // Spec 049 §5.2's amendments to spec 013 (TASK-481): a plan's one charge, its reconcile hook and

@@ -128,6 +128,23 @@ export const ALERT_REGISTRY = {
     runbook: rb("routing-exhausted", "payment-paid-not-routed"),
   },
   "payment.refund_failed": payment("P2", "payment-refund-failed"),
+  // Spec 014 §11 (TASK-501): the processor-level alerts, tagged `provider`, not about one order.
+  "payment.provider_unavailable": {
+    severity: "P1",
+    scope: "component",
+    component: "stripe",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("payments", "payment-provider-unavailable"),
+  },
+  "payment.ledger_mismatch": {
+    severity: "P2",
+    scope: "component",
+    component: "stripe",
+    resolve: "manual",
+    actBy: "none",
+    runbook: rb("payments", "payment-ledger-mismatch"),
+  },
   "payment.dispute_opened": payment(
     "P2",
     "payment-dispute-opened",

@@ -34,6 +34,7 @@ import { enqueue, ensureQueues, runTick, withBoss } from "@/jobs/runtime";
 import { env } from "@/lib/env";
 import { zonedClock } from "@/modules/i18n";
 import { localDate, type QueueReader, tickHeartbeat } from "@/modules/ops";
+import { LEDGER_CHECK_HOUR_UTC } from "@/modules/payments";
 
 /** Never cached, never prerendered: a write path. */
 export const dynamic = "force-dynamic";
@@ -119,6 +120,19 @@ export function POST(request: Request): Promise<Response> {
             singletonKey: "review.request",
           },
         );
+        // Spec 014 §5.2 (TASK-501): the payment ledger check, daily at 03:00 UTC.
+        if (new Date().getUTCHours() === LEDGER_CHECK_HOUR_UTC) {
+          await enqueue(
+            boss,
+            "payments.ledger_check",
+            {},
+            {
+              requestId: "system:jobs.tick",
+              singletonKey: "payments.ledger_check:daily",
+              singletonSeconds: DAILY_SECONDS,
+            },
+          );
+        }
         // Spec 022a §5.2 (TASK-372): every florist's rating, nightly at 03:00 UTC, once a day.
         if (new Date().getUTCHours() === RATING_REFRESH_HOUR_UTC) {
           await enqueue(

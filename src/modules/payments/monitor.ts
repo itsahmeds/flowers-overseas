@@ -105,7 +105,7 @@ export function paidNotRoutedDue(
 
 /** What the silence rule reads. */
 export interface WebhookSilenceFacts {
-  /** The global `payments.stripe` flag. */
+  /** The processor's kill switch: `payments.stripe`, or `payments.airwallex` (spec 014 AC-19). */
   readonly stripeOn: boolean;
   /** The newest Stripe inbox row of the environment's `livemode`, or null for none. */
   readonly lastWebhookAt: Date | null;
@@ -163,9 +163,21 @@ export interface PaymentsMonitorDeps {
 export interface PaymentsMonitorCounts {
   /** `payment.paid_not_routed` alerts raised this tick. */
   readonly paidNotRouted: number;
-  /** Whether `webhook.silent_24h` was raised this tick. */
+  /** Whether `webhook.silent_24h` was raised this tick (for any processor). */
   readonly webhookSilent: boolean;
+  /** Spec 014 AC-19: the processors `webhook.silent_24h` was raised for this tick. */
+  readonly silentProviders: readonly SilenceProvider[];
 }
+
+/**
+ * Spec 014 §5.2 "Jobs" (AC-19): the silence check runs once per processor, each under its own
+ * kill switch, with spec 013 AC-40's rules on its own inbox rows and payments.
+ */
+export const SILENCE_PROVIDERS = [
+  { provider: "stripe", flag: "payments.stripe" },
+  { provider: "airwallex", flag: "payments.airwallex" },
+] as const;
+export type SilenceProvider = (typeof SILENCE_PROVIDERS)[number]["provider"];
 
 const UnroutedRow = z.object({
   id: z.uuid(),
@@ -176,7 +188,8 @@ const UnroutedRow = z.object({
 });
 
 const SilenceRow = z.object({
-  stripe_on: z.boolean().nullable(),
+  provider: z.enum(["stripe", "airwallex"]),
+  switch_on: z.boolean().nullable(),
   last_webhook_at: z.coerce.date().nullable(),
   last_payment_at: z.coerce.date().nullable(),
 });
@@ -231,20 +244,24 @@ export async function runPaymentsMonitor(
             AND rr.deadline_at > ${now.toISOString()}::timestamptz)
       ORDER BY s.secured_at, o.id
       LIMIT ${PAYMENTS_MONITOR_BATCH}`);
-    const [silenceRow] = await executor.execute(sql`
-      SELECT
-        (SELECT coalesce(
-                  (SELECT s.enabled FROM feature_flag_scope s
-                   WHERE s.flag_key = f.key AND s.scope = 'global' AND s.scope_ref = '*'),
-                  f.enabled_default)
-         FROM feature_flag f WHERE f.key = 'payments.stripe') AS stripe_on,
-        (SELECT max(w.received_at) FROM webhook_inbox w
-         WHERE w.provider = 'stripe' AND w.livemode = ${livemode}) AS last_webhook_at,
-        (SELECT max(p.created_at) FROM payment p
-         WHERE p.provider_ref IS NOT NULL) AS last_payment_at`);
+    const silenceRows = [];
+    for (const { provider, flag } of SILENCE_PROVIDERS) {
+      const [silenceRow] = await executor.execute(sql`
+        SELECT ${provider}::text AS provider,
+          (SELECT coalesce(
+                    (SELECT s.enabled FROM feature_flag_scope s
+                     WHERE s.flag_key = f.key AND s.scope = 'global' AND s.scope_ref = '*'),
+                    f.enabled_default)
+           FROM feature_flag f WHERE f.key = ${flag}) AS switch_on,
+          (SELECT max(w.received_at) FROM webhook_inbox w
+           WHERE w.provider = ${provider} AND w.livemode = ${livemode}) AS last_webhook_at,
+          (SELECT max(p.created_at) FROM payment p
+           WHERE p.provider_ref IS NOT NULL AND p.provider = ${provider}) AS last_payment_at`);
+      silenceRows.push(SilenceRow.parse(silenceRow));
+    }
     return {
       unrouted: unroutedRows.map((row) => UnroutedRow.parse(row)),
-      silence: SilenceRow.parse(silenceRow),
+      silence: silenceRows,
     };
   });
 
@@ -274,20 +291,35 @@ export async function runPaymentsMonitor(
     );
   }
 
-  const silent = webhookSilent(
-    {
-      stripeOn: silence.stripe_on === true,
-      lastWebhookAt: silence.last_webhook_at,
-      lastPaymentAt: silence.last_payment_at,
-    },
-    now,
-  );
-  if (silent) {
-    const fields = { provider: "stripe", livemode, job: PAYMENTS_MONITOR_JOB };
+  const silentProviders: SilenceProvider[] = [];
+  for (const row of silence) {
+    const silent = webhookSilent(
+      {
+        stripeOn: row.switch_on === true,
+        lastWebhookAt: row.last_webhook_at,
+        lastPaymentAt: row.last_payment_at,
+      },
+      now,
+    );
+    if (!silent) continue;
+    silentProviders.push(row.provider);
+    const fields = {
+      provider: row.provider,
+      livemode,
+      job: PAYMENTS_MONITOR_JOB,
+    };
     log.error(fields, WEBHOOK_SILENT_ALERT);
+    // Stripe keeps spec 013's fingerprint, so its open issue stays the same one.
     alert(WEBHOOK_SILENT_ALERT, fields, {
-      fingerprint: [WEBHOOK_SILENT_ALERT],
+      fingerprint:
+        row.provider === "stripe"
+          ? [WEBHOOK_SILENT_ALERT]
+          : [WEBHOOK_SILENT_ALERT, row.provider],
     });
   }
-  return { paidNotRouted, webhookSilent: silent };
+  return {
+    paidNotRouted,
+    webhookSilent: silentProviders.length > 0,
+    silentProviders,
+  };
 }

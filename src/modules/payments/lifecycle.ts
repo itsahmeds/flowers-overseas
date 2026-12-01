@@ -65,7 +65,12 @@ import {
   type ProviderMethodType,
 } from "./provider.ts";
 import {
+  countProviderError,
+  type ProviderErrorCounter,
+} from "./availability.ts";
+import {
   boundProvider,
+  PROVIDER_NAMES,
   providerColumn,
   type ProviderName,
 } from "./processor.ts";
@@ -94,6 +99,8 @@ export interface LifecycleDeps {
    * default `provider` when the row names it, else `providerFor` (the environment's adapter).
    */
   readonly providers?: (name: ProviderName) => PaymentProvider;
+  /** Spec 014 AC-20: counts provider errors for `payment.provider_unavailable` (the process's). */
+  readonly errorCounter?: ProviderErrorCounter;
   /** Defaults to a fresh `system` transaction (`withSystemContext('payments', …)`). */
   readonly transaction?: PaymentTransaction;
   readonly now?: () => Date;
@@ -484,7 +491,7 @@ export async function startPayment(
   const destinations = [...new Set(orders.map((o) => o.destination_iso2))];
   const [firstDestination, ...otherDestinations] = destinations;
   if (firstDestination === undefined) return { kind: "payments_unavailable" };
-  const intent = await d.provider.createIntent({
+  const created = await d.provider.createIntent({
     amount: {
       amountMinor: purchase.total_minor,
       currency,
@@ -503,6 +510,12 @@ export async function startPayment(
     description: orders.map((o) => orderReference(o.id)).join(", "),
     idempotencyKey: `pi:create:${paymentId}`,
   });
+  const intent = countProviderError(
+    d.processor,
+    created,
+    d.now(),
+    deps.errorCounter,
+  );
   if (isProviderFailure(intent)) {
     logger.warn(
       {
@@ -861,9 +874,12 @@ export async function syncFromProvider(
   if (payment.provider_ref === null) {
     return { outcome: "no_payment", paymentId: payment.id, purchaseId: id };
   }
-  const intent = await d
-    .providerFor(payment.provider)
-    .retrieveIntent(payment.provider_ref);
+  const intent = countProviderError(
+    z.enum(PROVIDER_NAMES).parse(payment.provider),
+    await d.providerFor(payment.provider).retrieveIntent(payment.provider_ref),
+    d.now(),
+    deps.errorCounter,
+  );
   if (isProviderFailure(intent)) {
     logger.warn(
       { purchase_id: id, failure: intent.failure },
