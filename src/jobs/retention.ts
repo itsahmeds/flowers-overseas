@@ -75,6 +75,8 @@
  *    enough, so an injected clock ahead of real time selects nothing younger.
  *  - `auth_email_send` (7 days after the send, delete; spec 012 §2.2, §8 item 1; TASK-221): the
  *    sign-in send log of both surfaces, whose rows hold a hashed address and a time.
+ *  - `auth_pending_link` and `buyer_email_claim` (one day after `expires_at`, delete; spec 018 §14
+ *    A-founder-2026-10-25a S.7; TASK-413): the pending provider links and add-email claims.
  *  - `basket_reminder_tokens` (60 days after the send, clear), `basket_reminder` (395 days,
  *    delete) and `email_suppression` (5 years after `updated_at`, delete): spec 034 §5.1 E, AC-27;
  *    TASK-449. `checkout_draft_personal` also clears the draft's reminder consent (AC-9).
@@ -658,6 +660,33 @@ function expiredAuthRows(
     if (!dryRun) {
       await db.execute(
         sql`DELETE FROM ${target} WHERE expires <= ${ts(cutoff)}`,
+      );
+    }
+    return {
+      status: dryRun ? "dry_run" : "applied",
+      counts: { [table]: due[0]?.count ?? 0 },
+      skipped: {},
+    };
+  };
+}
+
+/**
+ * `auth_pending_link` and `buyer_email_claim` (one day after `expires_at`, delete; spec 018 §14
+ * A-founder-2026-10-25a S.7, AC-71; TASK-413): rows whose `expires_at` is at or before the
+ * cut-off, so a row is kept until a full day past its expiry.
+ */
+function expiredLinkRows(
+  table: "auth_pending_link" | "buyer_email_claim",
+): PolicyHandler {
+  const target = sql.raw(`public.${table}`);
+  return async ({ db, cutoff, dryRun }) => {
+    const due = await rows<{ count: number }>(
+      db,
+      sql`SELECT count(*)::int AS count FROM ${target} WHERE expires_at <= ${ts(cutoff)}`,
+    );
+    if (!dryRun) {
+      await db.execute(
+        sql`DELETE FROM ${target} WHERE expires_at <= ${ts(cutoff)}`,
       );
     }
     return {
@@ -1557,6 +1586,8 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   demo_order_personal: demoOrderPersonal,
   audit_log: auditLog,
   auth_email_send: authEmailSend,
+  auth_pending_link: expiredLinkRows("auth_pending_link"),
+  buyer_email_claim: expiredLinkRows("buyer_email_claim"),
   ops_alert: opsAlert,
   partner_note: partnerCrmRows("partner_note"),
   partner_contact_log: partnerCrmRows("partner_contact_log"),

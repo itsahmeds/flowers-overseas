@@ -39,6 +39,8 @@ describe("T-16 — the registry", () => {
       "account.open",
       "account.recipients",
       "account.reminders",
+      "auth.provider.google",
+      "auth.provider.apple",
       "invoice.issue",
       "payments.stripe",
       "reviews.invite",
@@ -178,6 +180,18 @@ describe("T-16 — the registry", () => {
       dirties: [],
       description: expect.stringMatching(/\S/u) as unknown as string,
     });
+  });
+
+  it("registers spec 018's auth.provider.google and auth.provider.apple as global, standard risk, dirtying nothing (S.6, AC-71)", () => {
+    for (const key of [
+      "auth.provider.google",
+      "auth.provider.apple",
+    ] as const) {
+      const definition = flagDefinition(key);
+      expect(definition.scopeKinds).toEqual(["global"]);
+      expect(definition.risk).toBe("standard");
+      expect(definition.dirties).toEqual([]);
+    }
   });
 
   it("registers spec 018's account.recipients and account.reminders as global, standard risk, dirtying nothing (C.11)", () => {

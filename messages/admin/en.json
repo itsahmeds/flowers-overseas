@@ -395,6 +395,12 @@
         },
         "referrals": {
           "enabled": "Runs the referral programme: new codes, invite links and the friend's welcome offer. Off: referrals already placed are still rewarded and credit already given stays usable. It turns on only once every currency has amounts, the programme terms are published and the VAT answer is recorded."
+        },
+        "auth": {
+          "provider": {
+            "google": "Shows Continue with Google on the account page and at checkout. Needs the Google keys on the server; turning it off keeps every linked account.",
+            "apple": "Shows Continue with Apple on the account page and at checkout. Needs the Apple keys on the server; turning it off keeps every linked account."
+          }
         }
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",

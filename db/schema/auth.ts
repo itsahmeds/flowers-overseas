@@ -13,6 +13,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  char,
   check,
   index,
   integer,
@@ -67,6 +68,10 @@ export const accounts = pgTable(
     scope: text("scope"),
     id_token: text("id_token"),
     session_state: text("session_state"),
+    /** When the provider was linked (spec 018 S.7, `0059_buyer_providers`; TASK-413). */
+    linkedAt: timestamp("linked_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     primaryKey({
@@ -144,5 +149,63 @@ export const userRole = pgTable(
       "user_role_role_check",
       sql.raw(`role in (${adminRoles.map((r) => `'${r}'`).join(", ")})`),
     ),
+  ],
+);
+
+/**
+ * A provider sign-in whose email the provider does not vouch for (spec 018 §14
+ * A-founder-2026-10-25a S.3 item 4, S.7; `0059_buyer_providers`; TASK-413): hashes only, one
+ * hour, linked when the emailed link is confirmed in the same browser. RLS: `system` only.
+ */
+export const authPendingLink = pgTable(
+  "auth_pending_link",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cookieHash: char("cookie_hash", { length: 64 }).notNull(),
+    provider: text("provider").notNull(),
+    providerAccountId: text("provider_account_id").notNull(),
+    identifierHash: char("identifier_hash", { length: 64 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    unique("auth_pending_link_cookie_hash_key").on(table.cookieHash),
+    check(
+      "auth_pending_link_provider_check",
+      sql`${table.provider} IN ('google', 'apple')`,
+    ),
+  ],
+);
+
+/**
+ * An address a signed-in buyer asked to add to the account (spec 018 S.4, S.7;
+ * `0059_buyer_providers`): the token's hash, one hour, single use. RLS: `system` only.
+ */
+export const buyerEmailClaim = pgTable(
+  "buyer_email_claim",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    emailNormalised: text("email_normalised").notNull(),
+    tokenHash: char("token_hash", { length: 64 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    unique("buyer_email_claim_token_hash_key").on(table.tokenHash),
+    index("buyer_email_claim_user_id_idx").on(table.userId),
   ],
 );

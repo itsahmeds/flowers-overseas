@@ -979,6 +979,42 @@ describe.skipIf(server.url === undefined)(
       });
     });
 
+    it("spec 018 S.7 (AC-71, TASK-413): deletes a pending link and a claim one day past expires_at and keeps the ones an hour before", async () => {
+      await rolledBack(scratch.sql, async (tx) => {
+        const hash = (n: number) => String(n).repeat(64).slice(0, 64);
+        const now = new Date();
+        const pastADay = new Date(now.getTime() - DAY_MS - 1_000);
+        const hourBefore = new Date(now.getTime() - DAY_MS + 3_600_000);
+        await tx`INSERT INTO auth_pending_link
+                   (cookie_hash, provider, provider_account_id, identifier_hash, expires_at)
+                 VALUES (${hash(1)}, 'google', 'sub-old', ${hash(3)}, ${pastADay}),
+                        (${hash(2)}, 'apple', 'sub-new', ${hash(3)}, ${hourBefore})`;
+        const [user] = await tx<{ id: string }[]>`
+          INSERT INTO users (email) VALUES (${`claim-${randomUUID()}@example.com`}) RETURNING id`;
+        await tx`INSERT INTO buyer_email_claim (user_id, email_normalised, token_hash, expires_at)
+                 VALUES (${user?.id ?? ""}, 'old@example.com', ${hash(4)}, ${pastADay}),
+                        (${user?.id ?? ""}, 'new@example.com', ${hash(5)}, ${hourBefore})`;
+        const real = await sweep(tx, { now });
+        expect(policy(real, "auth_pending_link").counts).toEqual({
+          auth_pending_link: 1,
+        });
+        expect(policy(real, "buyer_email_claim").counts).toEqual({
+          buyer_email_claim: 1,
+        });
+        const links = await tx<{ provider_account_id: string }[]>`
+          SELECT provider_account_id FROM auth_pending_link
+          WHERE cookie_hash IN ${tx([hash(1), hash(2)])}`;
+        expect(links.map((row) => row.provider_account_id)).toEqual([
+          "sub-new",
+        ]);
+        const claims = await tx<{ email_normalised: string }[]>`
+          SELECT email_normalised FROM buyer_email_claim WHERE user_id = ${user?.id ?? ""}`;
+        expect(claims.map((row) => row.email_normalised)).toEqual([
+          "new@example.com",
+        ]);
+      });
+    });
+
     it("reports every retention_policy row: the keep row kept, the spec 010 rows applied (TASK-207)", async () => {
       await rolledBack(scratch.sql, async (tx) => {
         const result = await sweep(tx, { now: new Date() });
@@ -989,6 +1025,8 @@ describe.skipIf(server.url === undefined)(
             // spec 012 §5.1 (`0033`, TASK-221).
             ["audit_log", "applied"],
             ["auth_email_send", "applied"],
+            // spec 018 §14 A-founder-2026-10-25a S.7 (`0059`, TASK-413).
+            ["auth_pending_link", "applied"],
             ["auth_session", "applied"],
             ["auth_verification_token", "applied"],
             // spec 034 §5.1 E (`0040`, TASK-449).
@@ -998,6 +1036,8 @@ describe.skipIf(server.url === undefined)(
             ["business_enquiry", "applied"],
             // spec 018 §14 C.9 (TASK-345): inactive accounts closed with erasure semantics.
             ["buyer_account_inactive", "applied"],
+            // spec 018 §14 A-founder-2026-10-25a S.7 (`0059`, TASK-413).
+            ["buyer_email_claim", "applied"],
             ["buyer_personal", "applied"],
             // spec 050 §5.1 (TASK-484): the card fingerprint HMAC after 13 months.
             ["card_fingerprint_hmac", "applied"],

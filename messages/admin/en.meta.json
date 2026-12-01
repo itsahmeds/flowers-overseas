@@ -13030,5 +13030,13 @@
   "admin.translations.title": {
     "source": "human",
     "sourceHash": "266a41b90d4f831ea1626e6188606e9ba4fe3f9f72bdb65cb1626d364d212162"
+  },
+  "admin.flags.description.auth.provider.google": {
+    "source": "human",
+    "sourceHash": "df1c4505fd766579715262980728dab11231120c7d429ab7bb2baab3986178a6"
+  },
+  "admin.flags.description.auth.provider.apple": {
+    "source": "human",
+    "sourceHash": "4e83da44ef45e859133b17447ed584fee106828e99eeea5fd7a7eb16c8db0ca5"
   }
 }
