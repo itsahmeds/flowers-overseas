@@ -18,6 +18,12 @@ export interface FormatMoneyOptions {
   readonly withIsoCode?: boolean;
   /** `always` for an explicit `+`, e.g. a refund line or an FX delta. Default: `auto`. */
   readonly signDisplay?: "auto" | "always" | "exceptZero" | "never";
+  /**
+   * `short` drops the minor digits of a whole amount (`£5`, `25 zł`) and keeps them otherwise
+   * (`€6.50`): the offer's own promotional words only (spec 050 §14 A-orchestrator-2026-10-25
+   * item 3). A transaction amount never passes it.
+   */
+  readonly wholeAmount?: "short";
 }
 
 const currencyFormats = new Map<string, Intl.NumberFormat>();
@@ -64,6 +70,9 @@ export function formatMinorMoney(
     currency,
     currencyDisplay: opts.withIsoCode === true ? "code" : "symbol",
     signDisplay: opts.signDisplay ?? "auto",
+    ...(opts.wholeAmount === "short"
+      ? { trailingZeroDisplay: "stripIfInteger" as const }
+      : {}),
   };
   const key = `${tag}|${JSON.stringify(options)}`;
   let format = currencyFormats.get(key);
