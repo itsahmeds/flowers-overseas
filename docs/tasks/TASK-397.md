@@ -21,13 +21,15 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Carry-forwards
 
-_None recorded._
+- 2026-12-02 (TASK-397): the served-HTML half (`tests/e2e/commerce-crawl-gates.spec.ts`, `tests/a11y/chooser.spec.ts`) was written for CI and not run locally (no build in this task). If its first CI run is red on a reader detail rather than a defect (an info page's banner, the 404 document's shape), fix the reader in a follow-up commit on this branch; a red on money, a link or a form is a defect and gets its own row.
+- 2026-12-02 (TASK-397): AC-91's "the build lists the same routes as prebuilt as `main`" is checked as "every cached commerce route in the sweep is in the build's prerender manifest" (the e2e reads `.next/prerender-manifest.json`; CI has no `main` manifest to diff against). A true diff against `main` needs CI to keep `main`'s manifest as an artefact.
+- 2026-12-02 (TASK-397): the sweep runs with every flag at its committed value. With `plan` pages (TASK-482) or express checkout switched on, the gates still apply (plan is a priced kind; `/api/checkout` is a purchase target), but no fixture turns them on here. Visual baselines for the chooser page need a local build in the build slot; none were taken (the chooser is `noindex`; axe covers it in `tests/a11y/chooser.spec.ts`).
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-02 (TASK-397): AC-75 says `shop.hub.noMoney` "occurs exactly once" on every country-less page, and item 2 lists the occasions index, the destinations hub, info and legal pages and the 404 among them; item 2 also places the line "beside the picker or above the first grid", which those pages do not have. Today the line is on the home and every hub (once) and on none of the others. The gate asserts exactly once where the page has a picker or a grid (home, hubs) and at most once elsewhere. To: the orchestrator, in the PR. Answer: `open` (the default binds; no defect row opened).
 
 ## Progress
 
@@ -35,11 +37,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: unit sweep (`tests/unit/commerce-crawl-gates.test.tsx`) and readers (`tests/support/commerce-crawl.ts`) green, today's data and the two-open fixture; e2e crawl and chooser axe written for CI; every gate's mutation run red; draft PR 606.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR 606. Unit: `tests/unit/commerce-crawl-gates.test.tsx`, 24 cases, renders every country-less page of the commerce structure in `en` and `en-gb` (the out-of-context header with menu, selector and search; the home's product sections; every category and occasion hub; the occasions index; the destinations hub; the chooser) from the real view models, with today's data and with spec 004's two-open fixture (the first two shop countries open, one core product with no florist in the second, one non-core product sold only in the first), and asserts AC-74 (every card in `coreRange()`, the lost product and the special absent, the special labelled on its own country's shop root), AC-75 (no money, currency, inclusive label, equivalents, slots or priced card in the header or `<main>`; the price box and action line; `shop.hub.noMoney` once; no amount in any `ItemList`; AC-53 on the home's cards), AC-76 (every chooser link `nofollow`, path-only, with a `next` of item 3's shapes; every direct link to a priced page names its country; no product page directly; hub links plain), AC-87 (no form or `formaction` to the basket, the checkout or `/api/send`; the header search a GET to the search path with `q` and no `to`; the start post refused without a country) and AC-91's source scans (no user-agent read under `src/`, no `cookies()`, `headers()` or `searchParams` in a prebuilt route under `[locale]`, no geo or language header in the country-less read path). E2E (CI): `tests/e2e/commerce-crawl-gates.spec.ts` repeats AC-75/76/87 over the served HTML of the same pages plus the info pages, country-less search and the 404, scans `<meta>`, Open Graph, the title and every sitemap for amounts, and checks AC-91's bodies across Googlebot and Chrome user agents, every site cookie, `Accept-Language` and `cf-ipcountry`, with no `Vary` on a visitor header and no `Set-Cookie` on cached routes, and the cached routes in the prerender manifest. A11y (CI): `tests/a11y/chooser.spec.ts`. Lighthouse already covers the commerce pages (`tests/fixtures/seo/lighthouse-urls.json`). No defect found with today's data; no new row. No build was run.

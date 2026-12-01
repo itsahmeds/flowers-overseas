@@ -106,6 +106,8 @@ const { CountryShopRootPage } =
   await import("../../src/modules/catalog/ui/CountryShopRootPage.tsx");
 const { itemList } = await import("../../src/modules/seo/index.ts");
 const { searchPath } = await import("../../src/modules/search/page.ts");
+const { CheckoutStartSchema } =
+  await import("../../src/modules/checkout/schemas.ts");
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const NOW = new Date("2026-10-25T09:00:00Z");
@@ -620,6 +622,29 @@ describe("AC-87: no basket, checkout or add-to-basket form without a country (T-
       }
     },
   );
+});
+
+describe("AC-87: a basket or checkout line lacking a country is refused (spec 010 §5.2, re-run)", () => {
+  it("the start post (`then=basket` adds to the basket) needs a destination of the registry", async () => {
+    const [iso2] = await catalog.shopCountries("en");
+    const [core] = await catalog.coreRange("en");
+    const line = {
+      locale: "en",
+      countryIso: iso2,
+      sku: core?.sku,
+      tierKey: "m",
+      expectedTotalMinor: "4590",
+      expectedCurrency: "EUR",
+      then: "basket",
+    };
+    expect(CheckoutStartSchema.safeParse(line).success).toBe(true);
+    expect(
+      CheckoutStartSchema.safeParse({ ...line, countryIso: undefined }).success,
+    ).toBe(false);
+    expect(
+      CheckoutStartSchema.safeParse({ ...line, countryIso: "" }).success,
+    ).toBe(false);
+  });
 });
 
 /** Every source file under `dir`, with its path relative to the repo. */
