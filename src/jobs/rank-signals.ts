@@ -32,13 +32,13 @@ import {
 import { CacheEntitySchema, cacheTagsFor } from "../modules/catalog";
 import { type AlertInput, type AlertName, raiseAlert } from "../modules/ops";
 
-export const RANK_SIGNALS_JOB = "search.rank_signals";
-/** §11: the alert after this many consecutive failures of one country. */
-export const RANK_SIGNALS_ALERT_AFTER = 3;
+import {
+  RANK_SIGNALS_ALERT_AFTER,
+  RANK_SIGNALS_JOB,
+} from "./rank-signals-config";
+
 export const RANK_SIGNALS_FAILED_ALERT =
   "search.rank_signals_failed" satisfies AlertName;
-/** §5.2: an enqueued run waits this long, so a burst of edits is one run. */
-export const RANK_SIGNALS_DELAY_SECONDS = 60;
 
 /** What one country's run did: counts only. */
 export interface RankSignalsCountryRun {

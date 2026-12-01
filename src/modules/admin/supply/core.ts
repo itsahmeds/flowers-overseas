@@ -61,7 +61,7 @@ export interface SupplyProduct {
     readonly tierKey: string;
     readonly sort: number;
     /** The product's default size (`product_tier.is_default`); a product without sizes: true. */
-    readonly isDefault?: boolean;
+    readonly isDefault?: boolean | undefined;
   }[];
 }
 
