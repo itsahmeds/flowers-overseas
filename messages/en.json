@@ -114,10 +114,10 @@
         "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
       },
       "referral": {
-        "purpose": "Keeps your friend's welcome offer until checkout. It holds only the offer code."
+        "purpose": "Keeps your friend's welcome offer until checkout. It stores only the offer code."
       },
       "referralNote": {
-        "purpose": "Shows a short note that your friend's offer is saved. It holds only the number 1."
+        "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
       }
     },
     "privacyLink": "How we use your personal data"

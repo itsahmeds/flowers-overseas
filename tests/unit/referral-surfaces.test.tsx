@@ -5,7 +5,7 @@
  * invite landing's answers, the robots line, the path redaction, the share block, the credit
  * page, the basket note, the B1 block, the cookie register and the keys.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { createTranslator, NextIntlClientProvider } from "next-intl";
@@ -200,6 +200,24 @@ describe("robots, logs and the cookie register (AC-40, AC-42, AC-12)", () => {
     expect(
       scrubUrlTokens("https://flowersoverseas.com/en-gb/invite/K7M2Q9XD?x=1"),
     ).toBe("https://flowersoverseas.com/en-gb/invite/[redacted]?x=1");
+  });
+
+  it("the code cookie is read only by the referrals module and the no-store checkout (AC-12)", () => {
+    const root = resolve(import.meta.dirname, "../../src");
+    const readers = (readdirSync(root, { recursive: true }) as string[])
+      .filter((path) => /\.tsx?$/u.test(path))
+      .filter((path) =>
+        /cookies\.code|\.get\(\s*["']fo_ref["']/u.test(
+          readFileSync(resolve(root, path), "utf8"),
+        ),
+      )
+      .sort();
+    expect(readers).toEqual([
+      "app/[locale]/(checkout)/basket/page.tsx",
+      "app/[locale]/(checkout)/checkout/page.tsx",
+      "modules/checkout/actions.ts",
+      "modules/referrals/landing.ts",
+    ]);
   });
 
   it("both cookies are set, essential and 30 days", () => {
