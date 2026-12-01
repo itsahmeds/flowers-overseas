@@ -35,7 +35,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **Step 3 only (builder, 2026-12-02): read as the 2026-11-04 CSP ruling.** The proxy cannot see the step (steps 1 to 4 share `/{locale}/checkout`) or a database flag, so the provider origins go on every `/{locale}/checkout` response once Google's or Apple's configuration is complete, as the Stripe origins follow the Stripe keys. With no provider configured, no origin is added. Open to the orchestrator if a narrower policy is wanted.
 
 ## Progress
 
@@ -43,11 +43,10 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: built in TASK-419's feature PR #601: the guest row's provider forms (`AccountTouchpoints.tsx`, `DetailsAccountRow`), `availableProviders()` through the route group's `account-source.ts`, step 3's `form-action` with the two provider origins (`src/lib/checkout-csp.ts` `providerFormsConfigured`, `payStepCspValue` `providerForms`). Unit and integration green; mutations red.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR [#601](https://github.com/itsahmeds/flowers-overseas/pull/601), with TASK-419. On step 3, for a guest in `test` or `live` with `account` on, the row under the express divider and above the details form holds "Continue with Google" and "Continue with Apple" (secondary `ProviderButton`, each a `<form method="post">` posting `startProviderSignIn` with `return=checkout` and the locale), only for providers whose flag is on and configuration present, then AC-80's link. Absent in `demo`, with a session, with `account` off. After a provider sign-in, step 3 renders R2's prefill from the same session (TASK-419's path). CSP as in the escalation above. Tests: unit `checkout-accounts.test.tsx` (presence matrix, forms, `return`, form-action with and without configuration), integration `checkout-accounts.test.ts` (screen matrix).
 
-_Pending._
+**Not built (row stays `in_review`):** T-107's e2e and the fake-issuer Google round trip (`GET /{locale}/checkout` after the callback, byte-equal draft); the untrusted-email landing is TASK-415's existing `confirm-email` state and is not re-tested here. Axe and baselines of these states are TASK-424's.
