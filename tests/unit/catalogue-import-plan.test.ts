@@ -14,6 +14,7 @@ import {
   ImportRowSchema,
   asciiFoldSlug,
   buildImportFile,
+  escapeExportCell,
   floristExportRows,
   parseImportFile,
   planImport,
@@ -288,7 +289,34 @@ describe("money cells (AC-44, T-46)", () => {
   });
 
   it("a blank price on a priced size leaves it unchanged; on an unpriced size it is suggested", () => {
-    const priced = plan(["FO-BQ-041,pl-lipa,stems_15,,,,PL,,PLN,,,"])[0];
+    // An open price that is not the suggested one: a blank cell must leave it, not suggest.
+    const products = new Map(SNAPSHOT.products);
+    products.set(
+      "FO-BQ-041",
+      product("FO-BQ-041", {
+        prices: [
+          {
+            iso2: "PL",
+            tierKey: "stems_15",
+            retailMinor: 29900,
+            activeFrom: "2026-11-01",
+            lowestMinor: 29900,
+          },
+        ],
+      }),
+    );
+    const parsed = parseImportFile(
+      new TextEncoder().encode(
+        `${HEADER}\nFO-BQ-041,pl-lipa,stems_15,,,,PL,,PLN,,,\n`,
+      ),
+      "csv",
+    );
+    if (!parsed.ok) throw new Error("refused");
+    const [priced] = planImport(
+      parsed.parsed,
+      { ...SNAPSHOT, products },
+      ADMIN,
+    ).rows;
     expect(priced?.price).toBeNull();
     expect(priced?.outcome).toBe("skip");
     const unpriced = plan([
@@ -521,5 +549,26 @@ describe("the florist export (AC-40, T-42)", () => {
     expect(
       planImport(parsed.parsed, { ...SNAPSHOT, products: moved }, ADMIN).hash,
     ).not.toBe(first.hash);
+  });
+});
+
+describe("export escaping (AC-40, T-42)", () => {
+  it.each(["=1+1", "+48", "-5", "@SUM", "\tx", "\rx"])(
+    "%j is exported with a leading '",
+    (value) => {
+      expect(escapeExportCell(value)).toBe(`'${value}`);
+    },
+  );
+
+  it("plain values are untouched, and the CSV export carries the prefix", () => {
+    expect(escapeExportCell("Red roses")).toBe("Red roses");
+    const text = new TextDecoder().decode(
+      buildImportFile({
+        format: "csv",
+        rows: [{ name_en: "=HYPERLINK(1)" }],
+        instructions: [],
+      }),
+    );
+    expect(text).toContain("'=HYPERLINK(1)");
   });
 });

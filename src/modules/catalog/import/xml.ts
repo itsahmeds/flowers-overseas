@@ -76,7 +76,6 @@ export function hasDeclaration(text: string): boolean {
 
 /** Parses one XML document into its root element. */
 export function parseXml(text: string): XmlElement {
-  if (hasDeclaration(text)) throw new XmlRefused("unsafe");
   const root: XmlElement = { name: "#document", attrs: {}, children: [] };
   const stack: XmlElement[] = [root];
   let index = 0;

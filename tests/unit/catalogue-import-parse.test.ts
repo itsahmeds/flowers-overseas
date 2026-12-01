@@ -18,6 +18,7 @@ import {
   declaredFormat,
   parseImportFile,
 } from "../../src/modules/catalog/import";
+import { XmlRefused, parseXml } from "../../src/modules/catalog/import/xml";
 
 const MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const REL =
@@ -451,5 +452,18 @@ describe("row errors name their column (T-43)", () => {
       ? Object.keys(result.parsed.rows[0]?.cells ?? {})
       : [];
     expect(keys.every((key) => IMPORT_COLUMN_IDS.includes(key))).toBe(true);
+  });
+});
+
+describe("the XML reader itself refuses declarations (defence in depth)", () => {
+  it("a DTD, an entity declaration and an unknown entity throw unsafe", () => {
+    for (const text of [
+      '<!DOCTYPE a [<!ENTITY x "y">]><a/>',
+      '<a><!ENTITY x "y"></a>',
+      "<a>&x;</a>",
+    ]) {
+      expect(() => parseXml(text)).toThrow(XmlRefused);
+    }
+    expect(parseXml("<a>&lt;&#65;&#x42;</a>").children).toEqual(["<AB"]);
   });
 });
