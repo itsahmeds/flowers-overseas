@@ -25,7 +25,7 @@ export interface ImportFileInput {
   readonly format: ImportFileFormat;
   /** Data rows keyed by column id (blank for a template). */
   readonly rows: readonly ImportRow[];
-  /** The `instructions` sheet's lines (XLSX only), from `messages/admin/en.json`. */
+  /** The `instructions` sheet's lines (XLSX only), from the admin catalogue. */
   readonly instructions: readonly (readonly string[])[];
 }
 

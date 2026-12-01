@@ -41,6 +41,8 @@ import { AdminFrame } from "../../frame";
 export const dynamic = "force-dynamic";
 
 const BASE = "/admin/catalogue/products";
+/** Spec 012b §14.10 (TASK-319): the bulk upload, reached from here. */
+const IMPORT = "/admin/catalogue/import";
 
 export default async function CatalogueProductsPage({
   searchParams,
@@ -60,9 +62,14 @@ export default async function CatalogueProductsPage({
   ]);
   const mayEdit = can(session.roles, "catalogue.edit");
   const newButton = mayEdit ? (
-    <a href={`${BASE}/new`} className={adminButtonClass("primary")}>
-      {adminT("admin.catalogue.newProduct")}
-    </a>
+    <div className="flex flex-wrap gap-[10px]">
+      <a href={IMPORT} className={adminButtonClass("ghost")}>
+        {adminT("admin.catalogue.uploadLink")}
+      </a>
+      <a href={`${BASE}/new`} className={adminButtonClass("primary")}>
+        {adminT("admin.catalogue.newProduct")}
+      </a>
+    </div>
   ) : (
     <p className="text-ink-3 text-[13px]">
       {adminT("admin.catalogue.readOnly")}

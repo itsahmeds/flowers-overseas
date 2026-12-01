@@ -13966,5 +13966,729 @@
   "admin.flags.description.payments.method.link": {
     "source": "human",
     "sourceHash": "6fdc39431542b59209fbd1ef5064afbe40caddbd7f458d887a063ad98a16c535"
+  },
+  "admin.catalogue.rule.copy.formula_lead": {
+    "source": "human",
+    "sourceHash": "35491a4363b87b81a696a1d84dbfcaeaf431fba21764d0acfbf18c17634efbf1"
+  },
+  "admin.catalogue.uploadLink": {
+    "source": "human",
+    "sourceHash": "76ca95b58c85215e3c771474dd335bd081b55c08f6335589db24f3a11289152c"
+  },
+  "admin.catalogue.import.title": {
+    "source": "human",
+    "sourceHash": "76ca95b58c85215e3c771474dd335bd081b55c08f6335589db24f3a11289152c"
+  },
+  "admin.catalogue.import.lede": {
+    "source": "human",
+    "sourceHash": "43cfe728a490646965178a1a76323d75f693ee5b588367cac525dc0a984f9bd3"
+  },
+  "admin.catalogue.import.template.title": {
+    "source": "human",
+    "sourceHash": "147cde6685f32f893532b60fa05a842bff8d4918b9542e800291f304c11cb99e"
+  },
+  "admin.catalogue.import.template.body": {
+    "source": "human",
+    "sourceHash": "b8d4fa8f9a1f97c5dcf200617bfd5191c4d9041ed748e3f86ae2540a405e4798"
+  },
+  "admin.catalogue.import.template.xlsx": {
+    "source": "human",
+    "sourceHash": "47023ac782151d81a924bc11f1f1ec6ff7ab2399e867ed9729a12b3e13be779c"
+  },
+  "admin.catalogue.import.template.csv": {
+    "source": "human",
+    "sourceHash": "6b78b3a401090f1efb28d133820435ba6f81ca21052e1d92c537ceba2bc0d3f0"
+  },
+  "admin.catalogue.import.template.fromFlorist": {
+    "source": "human",
+    "sourceHash": "6e30753abd1b595b8321cf074009b64dd1c5b5a2bb66d2e5b28b8424a6bf419a"
+  },
+  "admin.catalogue.import.template.florist": {
+    "source": "human",
+    "sourceHash": "bc73228122425f9fbfab87602198c7d77b556ce31b0a87c7dd592c1f180ee3f6"
+  },
+  "admin.catalogue.import.template.download": {
+    "source": "human",
+    "sourceHash": "d01b320e5321ab640f235921889a218e731455227e9da50e92c3000176b156a4"
+  },
+  "admin.catalogue.import.template.downloadBody": {
+    "source": "human",
+    "sourceHash": "5c4a6dc228084746f076e8063f9b8702b09f4ea5b213cdeae4cb335f1cf45536"
+  },
+  "admin.catalogue.import.upload.title": {
+    "source": "human",
+    "sourceHash": "3ff7dbb94c1af3e4eadf5edbe4b3db6a99fd92cff4106f313f7a7a4cb6c1c4ac"
+  },
+  "admin.catalogue.import.upload.label": {
+    "source": "human",
+    "sourceHash": "04af891f52731db30ded04d5425c55ec950af5cdb1b533fe711748f74bfad5c1"
+  },
+  "admin.catalogue.import.upload.limits": {
+    "source": "human",
+    "sourceHash": "daf4e8a7f4d60531b47ccc50fe3b9344b4865ea5ac5cd10ecfefcbcdd57860a4"
+  },
+  "admin.catalogue.import.upload.submit": {
+    "source": "human",
+    "sourceHash": "2ac70ddc795aef69e95463e8e73be1eafbad613c3b1f7684278e396da2e7f736"
+  },
+  "admin.catalogue.import.upload.pending": {
+    "source": "human",
+    "sourceHash": "9fd57213b23b8c9a197d72b5dc6e8c1b149af74c3a7d7b9a6ec43a69cac2c055"
+  },
+  "admin.catalogue.import.upload.note": {
+    "source": "human",
+    "sourceHash": "b4f337dc6815f7dacd2a7a4cf53d0530d23ab99ed2ce466bd4fac9a03dc94762"
+  },
+  "admin.catalogue.import.does.title": {
+    "source": "human",
+    "sourceHash": "c6be97b94fcc30daa02d7b4e01e6cc54cab49d14e396f4ad492e42aa7a71eef1"
+  },
+  "admin.catalogue.import.does.items.drafts": {
+    "source": "human",
+    "sourceHash": "9a917f630829a225cbe1c0ec5ea8091cbcfaa1f082ae7e7d1eaeaaff5bc15a25"
+  },
+  "admin.catalogue.import.does.items.all": {
+    "source": "human",
+    "sourceHash": "99f5635e9717a9214a10ac63c6480d74f9aca97a1b13d16b8c93e7675c55ff28"
+  },
+  "admin.catalogue.import.does.items.live": {
+    "source": "human",
+    "sourceHash": "5be4a4882ec6038fd5811b20534d7977f108a7c2de4d09fd9616cb402abc59dc"
+  },
+  "admin.catalogue.import.does.items.status": {
+    "source": "human",
+    "sourceHash": "8119a538ace0334a2a15c9803348085520fff5d138c5f2c6afab35906dfc6d83"
+  },
+  "admin.catalogue.import.does.items.blank": {
+    "source": "human",
+    "sourceHash": "02cc1f0ffe7b485a6a879fa55b01f01dc691aad4a44081e55ade9ee34f8c1d01"
+  },
+  "admin.catalogue.import.does.items.country": {
+    "source": "human",
+    "sourceHash": "06a55460cec37315eb2a3ec5eaaf640e8513fb05c74e88c1233938f204cfb7bd"
+  },
+  "admin.catalogue.import.does.items.seed": {
+    "source": "human",
+    "sourceHash": "d90988002e708cd9da6fd36d7efdae3bdf386fe9bf33fc931ed1c9dd74614a2a"
+  },
+  "admin.catalogue.import.does.items.locales": {
+    "source": "human",
+    "sourceHash": "0e11d1fa0046bed9d6344bb82343ececc015b5b91e28ab812738f7a98de90a49"
+  },
+  "admin.catalogue.import.does.items.photos": {
+    "source": "human",
+    "sourceHash": "8e8d9abf323f10a1f8ca5436eb023f6743bc990355fabf63fb8ff48cf31324e2"
+  },
+  "admin.catalogue.import.recent.title": {
+    "source": "human",
+    "sourceHash": "93cb3925ec471d9f341f79b9da4f9964c835f5b78b9df632ff196dbfc4176bbd"
+  },
+  "admin.catalogue.import.recent.kept": {
+    "source": "human",
+    "sourceHash": "12c76969666bf799942249472cbbc63c8a68dd8ebf50fedbc96be7afa3b7ab46"
+  },
+  "admin.catalogue.import.recent.caption": {
+    "source": "human",
+    "sourceHash": "4bb8767c14e7a66832d7e84e24a67cef19a7e3420537eb39f99fc3b97d12a604"
+  },
+  "admin.catalogue.import.recent.uploaded": {
+    "source": "human",
+    "sourceHash": "0f7a7cc87e6b443128ebe004377b97e1ca934b17efc87bfa0dcd2d493ddba434"
+  },
+  "admin.catalogue.import.recent.by": {
+    "source": "human",
+    "sourceHash": "125466b821c6448a68d22c6ddbdbbc921f6b174a620f0fcbc3d219afd7d22b47"
+  },
+  "admin.catalogue.import.recent.file": {
+    "source": "human",
+    "sourceHash": "50009ce1da4d15e1c4a04024df691eed5f0d598e2c4c67092f205366d0adf99e"
+  },
+  "admin.catalogue.import.recent.rows": {
+    "source": "human",
+    "sourceHash": "101f2ff3de22441fcab3e15ca0b09ac3428642cf628558f16fa404fc3137baea"
+  },
+  "admin.catalogue.import.recent.result": {
+    "source": "human",
+    "sourceHash": "6e7d50e84f4731ef74187cf8cfa2672184eed8866b0b0074a772f4a64e0f4ba2"
+  },
+  "admin.catalogue.import.recent.status": {
+    "source": "human",
+    "sourceHash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
+  },
+  "admin.catalogue.import.recent.open": {
+    "source": "human",
+    "sourceHash": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942"
+  },
+  "admin.catalogue.import.recent.emptyTitle": {
+    "source": "human",
+    "sourceHash": "2b5336b1097cedc648b8cc832f13ae9bcc78e3e0c5214a95bee94f5c94ff4efb"
+  },
+  "admin.catalogue.import.recent.emptyBody": {
+    "source": "human",
+    "sourceHash": "4c652c7cd46b0250d0f566afbab42c6d8bffdb14aff67f898254d045025eef31"
+  },
+  "admin.catalogue.import.format.csv": {
+    "source": "human",
+    "sourceHash": "eb6b42f54c42d2832e296319f7fdad64d46aecd1ec19b0e9c80b85b7cfc6dcae"
+  },
+  "admin.catalogue.import.format.xlsx": {
+    "source": "human",
+    "sourceHash": "48d53635551c8fd4564251d49f4e6eba58c2774469144e4346310955fbadbf4c"
+  },
+  "admin.catalogue.import.status.previewed": {
+    "source": "human",
+    "sourceHash": "5b89b7c03e39421baaee2f6add117e042a6c24e3bbbc4f8aa701e434c39510b3"
+  },
+  "admin.catalogue.import.status.applied": {
+    "source": "human",
+    "sourceHash": "0c79a9c222840ed026390ac8cecdc3c07b692aa92a6d94f0d0c6b099a7cc9b87"
+  },
+  "admin.catalogue.import.status.expired": {
+    "source": "human",
+    "sourceHash": "424a2551d356754c882d04ac16c63e6b50b80b159549d23231001f629455756e"
+  },
+  "admin.catalogue.import.result": {
+    "source": "human",
+    "sourceHash": "d25fa30caa5dc9c00a5f7231b0a8567c0d1c0477089fdaa7432745263cf3450f"
+  },
+  "admin.catalogue.import.refused.title": {
+    "source": "human",
+    "sourceHash": "46a916ab804807859b26b81ca1eb708575356d74a9ae108dd35d61eac2273a6a"
+  },
+  "admin.catalogue.import.refused.format_xls": {
+    "source": "human",
+    "sourceHash": "0b3a318ef9218f5c6ace38e11d84d79aded086c1363dc146700bd2ab97d2fc52"
+  },
+  "admin.catalogue.import.refused.format_macro": {
+    "source": "human",
+    "sourceHash": "a00c062161188de4ed86ed3864e9037c7f8b587f99f9fb6eee13e34dfdac89fa"
+  },
+  "admin.catalogue.import.refused.format_ods": {
+    "source": "human",
+    "sourceHash": "de8d232e73a30db035dbc0b9fc9f062b4e6c84d13efb82c1ed7c6edfe1ad845d"
+  },
+  "admin.catalogue.import.refused.format_mismatch": {
+    "source": "human",
+    "sourceHash": "6799ab507d798966041813898f1761c763269da671d4ae9ed5a7cea656769df5"
+  },
+  "admin.catalogue.import.refused.format_unknown": {
+    "source": "human",
+    "sourceHash": "746d9bc8e047cc2550b0709c035cf2fa6c856be708ee2d757867a9ef48cd1e21"
+  },
+  "admin.catalogue.import.refused.too_large": {
+    "source": "human",
+    "sourceHash": "501621fbfc8785c3435f9da89fb3f22cb6062d58c980536050405fa382e56f33"
+  },
+  "admin.catalogue.import.refused.too_many_rows": {
+    "source": "human",
+    "sourceHash": "59b63e9ef74a5ab4aa34a6604f55301d0b2a7e733989e7fd4a01ddc7ef915ee9"
+  },
+  "admin.catalogue.import.refused.too_many_skus": {
+    "source": "human",
+    "sourceHash": "ee88b599f3f8c7af82863e82b2a1ef85831bc34e3404b0cf1f29dbce8b79d0c7"
+  },
+  "admin.catalogue.import.refused.unsafe": {
+    "source": "human",
+    "sourceHash": "bb890ba2eaef42eb6defc8a5574b687f43cc7b5409fc3ff10303b53476cf10f8"
+  },
+  "admin.catalogue.import.refused.not_utf8": {
+    "source": "human",
+    "sourceHash": "5c7b5ebed8ecd281586df7af1f1a81c4e160dc0c539b6b16a9e875a606991f43"
+  },
+  "admin.catalogue.import.refused.unreadable": {
+    "source": "human",
+    "sourceHash": "7bdf183bd3cb3874f4e5c355c810ec40116df5736865695d882fbe4681baa70a"
+  },
+  "admin.catalogue.import.refused.no_products_sheet": {
+    "source": "human",
+    "sourceHash": "43247055d02061e943144a00f6a1fc94a45db6ecf0587d2a242c71da387def71"
+  },
+  "admin.catalogue.import.refused.empty": {
+    "source": "human",
+    "sourceHash": "947820abf3794c3964149c404734ce53f31afa2639f0e3b1458ee59923f8243f"
+  },
+  "admin.catalogue.import.refused.column_unknown": {
+    "source": "human",
+    "sourceHash": "cf7403cd47897a13830bbc3d7274e5b497e48fb1926b03acd753b66fadbfdc26"
+  },
+  "admin.catalogue.import.refused.column_duplicate": {
+    "source": "human",
+    "sourceHash": "0c9362f406a84107a4cb9bf96128b86ec213397a9272c139a6329f38ed57c580"
+  },
+  "admin.catalogue.import.refused.column_missing": {
+    "source": "human",
+    "sourceHash": "19d0fb7a8022687139f07403269cbf6cfefbf8e8c37bc56e0643fea64bbe946d"
+  },
+  "admin.catalogue.import.refused.forbidden": {
+    "source": "human",
+    "sourceHash": "40ee682929239aefe4996b3b4703812cfcdc16c29dbd05379dcaf487cea191e3"
+  },
+  "admin.catalogue.import.check.back": {
+    "source": "human",
+    "sourceHash": "d084236cbcc7f7f0cf14927ea549cb1afacfa849a8d96408bd5676f5e447994d"
+  },
+  "admin.catalogue.import.check.title": {
+    "source": "human",
+    "sourceHash": "e35ba0c818e435c214ef29feef6ede58d4aeb6221b11066579e45ccc154127d8"
+  },
+  "admin.catalogue.import.check.meta": {
+    "source": "human",
+    "sourceHash": "2f1b7cdaa3c1e335e8c88da3621f9952368b3ed00d01194ac01ac8bd0afb6659"
+  },
+  "admin.catalogue.import.check.steps.label": {
+    "source": "human",
+    "sourceHash": "9698b90a28d6d5707df6617e84e517706b724c2c697f206150e9a12acf88776e"
+  },
+  "admin.catalogue.import.check.steps.upload": {
+    "source": "human",
+    "sourceHash": "865e89de78d94c747184d6a7e6f5244b453d8062343c07e014ae698cfb0260e8"
+  },
+  "admin.catalogue.import.check.steps.check": {
+    "source": "human",
+    "sourceHash": "9d60841e0a7891df0fd55b24d5c883a5d92ae544808675c2ec84537c12589c49"
+  },
+  "admin.catalogue.import.check.steps.apply": {
+    "source": "human",
+    "sourceHash": "31e392d1c0378beca611de66c0f4c71cba29159905cc54242d9bddee5b23d851"
+  },
+  "admin.catalogue.import.check.steps.photos": {
+    "source": "human",
+    "sourceHash": "5e3147ab51e0084c3c817707f1aed1510260c13f45697bfe380dc51f6c179151"
+  },
+  "admin.catalogue.import.check.tally.rows": {
+    "source": "human",
+    "sourceHash": "101f2ff3de22441fcab3e15ca0b09ac3428642cf628558f16fa404fc3137baea"
+  },
+  "admin.catalogue.import.check.tally.create": {
+    "source": "human",
+    "sourceHash": "18fdd549b2ed367ac0c74cbec1214644728515b30edbcb78e7d322757a7c8359"
+  },
+  "admin.catalogue.import.check.tally.update": {
+    "source": "human",
+    "sourceHash": "2a6141e43be0c2125e3b5d9f74b4ff1261a0b320ff927c83d4d9b1b65585bad7"
+  },
+  "admin.catalogue.import.check.tally.skip": {
+    "source": "human",
+    "sourceHash": "88b6f7429ce74e858aaf5913d19440c3cc49af1ef44e53ac6dccaf30c01f4fd0"
+  },
+  "admin.catalogue.import.check.tally.error": {
+    "source": "human",
+    "sourceHash": "cb702378f31507efa79a2a2c6046050bc9f578f149c88e3c0a3d9532ab4b5300"
+  },
+  "admin.catalogue.import.check.tally.warning": {
+    "source": "human",
+    "sourceHash": "0e04cd10f9afd7e546e176b34b56a243d8c741198aa0bfee27d7661a370dc043"
+  },
+  "admin.catalogue.import.check.blockedErrors": {
+    "source": "human",
+    "sourceHash": "ead034f92ab7d278047146f5fff52a51be95585826bbbe08b555abdcf86cf039"
+  },
+  "admin.catalogue.import.check.blockedErrorsBody": {
+    "source": "human",
+    "sourceHash": "18d9f7602c6a8b33c582ab873ffcefee206e446b2cb8f25f76ad4fd707fe4e01"
+  },
+  "admin.catalogue.import.check.blockedReasons": {
+    "source": "human",
+    "sourceHash": "b0a51717b4ab0758e167132af59f7d20248cf5c9027944e6bbc533780a06f5f4"
+  },
+  "admin.catalogue.import.check.blockedReasonsBody": {
+    "source": "human",
+    "sourceHash": "800c984010d72df195d0032993f4dfa3228fe5a9e4ed8b02152777a936aa1adf"
+  },
+  "admin.catalogue.import.check.ready": {
+    "source": "human",
+    "sourceHash": "0b0f1e5a79757714b8d9a269ec89b5ed198b7524672bc0d56692998a6639e7d4"
+  },
+  "admin.catalogue.import.check.readyBody": {
+    "source": "human",
+    "sourceHash": "30c2273cf444dcbf7fae1f138a2a60c8335dd05ba2e23859c67f0fa97b1c0c0b"
+  },
+  "admin.catalogue.import.check.changed": {
+    "source": "human",
+    "sourceHash": "93bfb8403aaff77e65d4d48dba64b16eb191b54c68e08aa786fba4aa9018e512"
+  },
+  "admin.catalogue.import.check.uploadAgain": {
+    "source": "human",
+    "sourceHash": "616d2412f6fd02a2930a744424da51f3de9b1a3adc62c3490baf1c31f559b8ca"
+  },
+  "admin.catalogue.import.check.expiredTitle": {
+    "source": "human",
+    "sourceHash": "197e3f1b1ba4a152031297a1373d1596e5e4fcbb4f3526e7a069b397b17b8d86"
+  },
+  "admin.catalogue.import.check.expiredBody": {
+    "source": "human",
+    "sourceHash": "76c00a591885f4acccdfc7ad92ce6d48d42977d5d78d279bf09f51638049c8ca"
+  },
+  "admin.catalogue.import.check.appliedTitle": {
+    "source": "human",
+    "sourceHash": "f6427419fe588c6d178c5eb808dd409419c861caed43424a68fb4156c1c64796"
+  },
+  "admin.catalogue.import.check.notFound": {
+    "source": "human",
+    "sourceHash": "9fb8bd408fff65f8a6d3dbb5ef216fb1ac108b883c53fb612d06bd2d80687105"
+  },
+  "admin.catalogue.import.check.filters": {
+    "source": "human",
+    "sourceHash": "3645be71d78f219502002bd737f40a02115b3bd23611b4d85f6c69dd4337e9f0"
+  },
+  "admin.catalogue.import.check.all": {
+    "source": "human",
+    "sourceHash": "a52ace420f2175d08b1577a1bea5445e36801229c074ef9ed6c55a73401fd9c2"
+  },
+  "admin.catalogue.import.check.warnings": {
+    "source": "human",
+    "sourceHash": "0e04cd10f9afd7e546e176b34b56a243d8c741198aa0bfee27d7661a370dc043"
+  },
+  "admin.catalogue.import.check.caption": {
+    "source": "human",
+    "sourceHash": "de7323c40217e871801fb01dc94c26876f171983903ee515ae7d5c81368bcdfc"
+  },
+  "admin.catalogue.import.check.captionFiltered": {
+    "source": "human",
+    "sourceHash": "43858c7d84072da169129539d0d1f43b69e1970c736f6dbf1345a255a713ea85"
+  },
+  "admin.catalogue.import.check.columns.row": {
+    "source": "human",
+    "sourceHash": "95110d74c4c009126c967cac38ab0454d73e337c4fdafc280c04f67e66e5fe95"
+  },
+  "admin.catalogue.import.check.columns.sku": {
+    "source": "human",
+    "sourceHash": "f88ba99c9b342767aca28a216f553424e3c8c1c0e9266808a592e5c46835fbf6"
+  },
+  "admin.catalogue.import.check.columns.size": {
+    "source": "human",
+    "sourceHash": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b"
+  },
+  "admin.catalogue.import.check.columns.country": {
+    "source": "human",
+    "sourceHash": "701d021d08c54579f23343581e45b65ffb1150b2c99f94352fdac4b7036dbbd5"
+  },
+  "admin.catalogue.import.check.columns.outcome": {
+    "source": "human",
+    "sourceHash": "4e80abb5b14656d4eed8fd93705fd4c774d7653b05162763770bd23f1755db1a"
+  },
+  "admin.catalogue.import.check.columns.what": {
+    "source": "human",
+    "sourceHash": "49b60d22bb8fdf89c2c4ef4c85e63e23bf155e92c7a1c9112c96167f59fb09b5"
+  },
+  "admin.catalogue.import.check.outcome.create": {
+    "source": "human",
+    "sourceHash": "18fdd549b2ed367ac0c74cbec1214644728515b30edbcb78e7d322757a7c8359"
+  },
+  "admin.catalogue.import.check.outcome.update": {
+    "source": "human",
+    "sourceHash": "2a6141e43be0c2125e3b5d9f74b4ff1261a0b320ff927c83d4d9b1b65585bad7"
+  },
+  "admin.catalogue.import.check.outcome.skip": {
+    "source": "human",
+    "sourceHash": "88b6f7429ce74e858aaf5913d19440c3cc49af1ef44e53ac6dccaf30c01f4fd0"
+  },
+  "admin.catalogue.import.check.outcome.error": {
+    "source": "human",
+    "sourceHash": "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78"
+  },
+  "admin.catalogue.import.check.same": {
+    "source": "human",
+    "sourceHash": "961bb1dc8ee148852ea003e5aac52efa9a3a02e915596dc10dbbfa6f7600aaa4"
+  },
+  "admin.catalogue.import.check.newBouquet": {
+    "source": "human",
+    "sourceHash": "8114d6cf862907888fd233fe5b7fbf1efdb667c6a3a2bc894dc348e3aacbce82"
+  },
+  "admin.catalogue.import.check.derived": {
+    "source": "human",
+    "sourceHash": "b9bb2294053abfe9aa40fe2ce007c3756101020423ccbe51532ade5b54bf52d5"
+  },
+  "admin.catalogue.import.check.derivedSlug": {
+    "source": "human",
+    "sourceHash": "44ebeafad6ec962229d3eb3aea602a4c209845399561c9c14816f2c917847b9a"
+  },
+  "admin.catalogue.import.check.change": {
+    "source": "human",
+    "sourceHash": "b72b3df58bdcb41998902193714dd616fda21120814375676c297a71225aad5e"
+  },
+  "admin.catalogue.import.check.changeNew": {
+    "source": "human",
+    "sourceHash": "f2d81cc1f2973272b9a81e6e3455d5511622b1e470524948f50965b95d187f4a"
+  },
+  "admin.catalogue.import.check.noneYet": {
+    "source": "human",
+    "sourceHash": "98ca0d518997f8a451313302400a160071805ed29e8395176981edc6ac1f2ea1"
+  },
+  "admin.catalogue.import.check.price": {
+    "source": "human",
+    "sourceHash": "a0f9e0188764f651425be1db47451445487689f16f57f1cd23b79155cdd0a241"
+  },
+  "admin.catalogue.import.check.priceNew": {
+    "source": "human",
+    "sourceHash": "a094595050028eadbec8b96acc08016bd04d2a00b0e3038fca1c76e1f6ce189d"
+  },
+  "admin.catalogue.import.check.suggested": {
+    "source": "human",
+    "sourceHash": "8ad7037556d079419d067ab67761390f62a7db8ed3f4696554b320f13b18da97"
+  },
+  "admin.catalogue.import.check.lowest": {
+    "source": "human",
+    "sourceHash": "883d6b9ca7faae54bc218d84f750a3753519a056a959ff1508323a855378377d"
+  },
+  "admin.catalogue.import.check.flagged": {
+    "source": "human",
+    "sourceHash": "faf89e3c253f3e5cc7a9f8fdfe23a7ca98dd001266cf44aa7e5561d71d5da744"
+  },
+  "admin.catalogue.import.check.page": {
+    "source": "human",
+    "sourceHash": "ad00a25413e461b7ee49cbee3267e6e576c340823dfd3f4ac4cc8ef1a3b7e464"
+  },
+  "admin.catalogue.import.check.previous": {
+    "source": "human",
+    "sourceHash": "a57b08a480b822a0a572b993391c292ede593bf8000b406675b180bbb16260fa"
+  },
+  "admin.catalogue.import.check.next": {
+    "source": "human",
+    "sourceHash": "1ff57a29d7c9d11bdf61c1b80f2b289b44c1ea844824d4b94a0d52b6ba5fc858"
+  },
+  "admin.catalogue.import.check.pageSize": {
+    "source": "human",
+    "sourceHash": "9bba570beee41d4dbf0a72323ae33c1d6e985f45086f9eb23710f9b91f01be99"
+  },
+  "admin.catalogue.import.reasons.title": {
+    "source": "human",
+    "sourceHash": "d0bb07c208d9d95867ce38066a9b023f7bac6ab377958038cac60691090feb4f"
+  },
+  "admin.catalogue.import.reasons.body": {
+    "source": "human",
+    "sourceHash": "027a796b553a1796b969fe1b77877d9915092e2185d9f90ebd9831b000653b5e"
+  },
+  "admin.catalogue.import.reasons.rows": {
+    "source": "human",
+    "sourceHash": "b19852c1d2d36f1179dfd596ff07ad1c5b51038c4c5b53feefdbc3c24e77f4c7"
+  },
+  "admin.catalogue.import.reasons.label": {
+    "source": "human",
+    "sourceHash": "f81ab834de5f84918dc040b884267c2b61cb1a52d46442de10e97f35a94d0500"
+  },
+  "admin.catalogue.import.reasons.placeholder": {
+    "source": "human",
+    "sourceHash": "9bf5b06992167bbed811c08952c927e764b635507b594caff9d2ebbdfae04af1"
+  },
+  "admin.catalogue.import.reasons.save": {
+    "source": "human",
+    "sourceHash": "67c2070994c2ce5c04ea512d361befa0a8af2668c0fbf16ed86c6bc717a1b63f"
+  },
+  "admin.catalogue.import.reasons.saved": {
+    "source": "human",
+    "sourceHash": "b012eafe5fdde68f65fb2be0127f2b04d760dcd3c1f916db78a9c93b61b30524"
+  },
+  "admin.catalogue.import.reasons.refused": {
+    "source": "human",
+    "sourceHash": "f7b1b658ba71730714483cac41a8bd3dbef24bb3b3c3a4e8fb8411e568757d2b"
+  },
+  "admin.catalogue.import.rule.import.formula_cell": {
+    "source": "human",
+    "sourceHash": "4ca9fc9ad4ce9576fa52bee6aea3c7ea5d653cc0d0eab8adab6e4978cc65b37b"
+  },
+  "admin.catalogue.import.rule.import.cell_format": {
+    "source": "human",
+    "sourceHash": "2a84b997b50487f05563ae8eff87b11970bdd37bbc7184a585859dbc8fd7fbc3"
+  },
+  "admin.catalogue.import.rule.import.cell_too_long": {
+    "source": "human",
+    "sourceHash": "6764a59c79afe46385d520d5e4cc035e971d5023cff57c7d8c34c8cf414aa8e6"
+  },
+  "admin.catalogue.import.rule.import.required": {
+    "source": "human",
+    "sourceHash": "0f873e151bff06b8dddd5e72a57c1445e2cb36e411860e8f240e12ab3d35d34b"
+  },
+  "admin.catalogue.import.rule.import.level_mismatch": {
+    "source": "human",
+    "sourceHash": "c013defcd139602711a26dd75581a05d7076de9aed303b97bfe0304fc27538d7"
+  },
+  "admin.catalogue.import.rule.import.duplicate_row": {
+    "source": "human",
+    "sourceHash": "a2f06ffcd9d4bd73915a4989fe47042201d4adad970b62c74b5eb8a7c2325b92"
+  },
+  "admin.catalogue.import.rule.import.seed_sku": {
+    "source": "human",
+    "sourceHash": "06a01b841b801968ef734f835b7a67a1cba3503c4f86ac5578c2a269165ce52d"
+  },
+  "admin.catalogue.import.rule.import.unknown_florist": {
+    "source": "human",
+    "sourceHash": "3df4316d802c448c0e55d76c04910f8aaaa98a9848b49eabfc0d46a171ba039d"
+  },
+  "admin.catalogue.import.rule.import.florist_inactive": {
+    "source": "human",
+    "sourceHash": "35749bd375356cf8b2fcea282fc06278da920c59ab4b826c8eac45b6e550fda3"
+  },
+  "admin.catalogue.import.rule.import.unknown_country": {
+    "source": "human",
+    "sourceHash": "92e4e2f789b108b885069f50f60f3242b3c65411bf2991c8d74886dc71a4cdba"
+  },
+  "admin.catalogue.import.rule.import.permission": {
+    "source": "human",
+    "sourceHash": "a4b270c8e9781c483285ba726070bfb3265f57affe28dc11294a085ae98024ac"
+  },
+  "admin.catalogue.import.rule.price.number_cell": {
+    "source": "human",
+    "sourceHash": "2ef60bc362164fbfb24f829c631c54d6b6c090fdf081d09e5b69d40ab8d9227b"
+  },
+  "admin.catalogue.import.rule.price.no_vat_rate": {
+    "source": "human",
+    "sourceHash": "315452240e02aee85733bf1e1bc0d6e837746419a98bd6b39d636d6d5bbf5bab"
+  },
+  "admin.catalogue.import.rule.price.no_suggestion": {
+    "source": "human",
+    "sourceHash": "bc72e4b2463baec178694b81c45d7bf1a1dfc727d0814cde23ea9d24caab1675"
+  },
+  "admin.catalogue.import.rule.price.below_payout": {
+    "source": "human",
+    "sourceHash": "69d95612170f9a77b1cb611e57bed8bd6839aeddf35186a87a3238a9e3b80149"
+  },
+  "admin.catalogue.import.rule.price.same_day": {
+    "source": "human",
+    "sourceHash": "f3e5c1966eb80cc5efda392a1848fb6c42748e44004507378077ff1306d8189b"
+  },
+  "admin.catalogue.import.rule.price.share_over_65": {
+    "source": "human",
+    "sourceHash": "4d1a942a97d6e3d34257b7700b13063a5d6739e90c081da6eaf4a3f6bda476dd"
+  },
+  "admin.catalogue.import.rule.price.change_over_30": {
+    "source": "human",
+    "sourceHash": "86ae324f00f33662fbbb24fd8a80c7d40837c2850818d740ca43a332ed0998cd"
+  },
+  "admin.catalogue.import.rule.copy.locale_not_granted": {
+    "source": "human",
+    "sourceHash": "cab76308eec9b5a58fed8843e05061896976a08adc7108ba0743df79da7641ad"
+  },
+  "admin.catalogue.import.rule.copy.slug_locked": {
+    "source": "human",
+    "sourceHash": "cc424351f24b1697ae6697cff0726e65eb9eb79ee834588ef3842d9680226a4f"
+  },
+  "admin.catalogue.import.rule.copy.reopens_approved": {
+    "source": "human",
+    "sourceHash": "0b8448c6d4de6f6d219bf5955a11a751aec5722ae5f25f957d192855c4725bbb"
+  },
+  "admin.catalogue.import.instructions.intro": {
+    "source": "human",
+    "sourceHash": "6dc5b9d1320e626e82861d77d3f663063c48700a7b4f8cd52027434b3a44b845"
+  },
+  "admin.catalogue.import.instructions.column.sku": {
+    "source": "human",
+    "sourceHash": "de897bb5bf9e4898af213dc1aeb3cb31a98832243105c5d7608f0cf4ba0051da"
+  },
+  "admin.catalogue.import.instructions.column.florist": {
+    "source": "human",
+    "sourceHash": "5860a01625acc0d391af204992011511b1e765f47a4e9f9ae17ecf313e2eb51b"
+  },
+  "admin.catalogue.import.instructions.column.product_type": {
+    "source": "human",
+    "sourceHash": "85256333279a4a156c44d3c6fa6a0af30d05f1d8d9affd26b38da720cd0ae5d6"
+  },
+  "admin.catalogue.import.instructions.column.primary_flower": {
+    "source": "human",
+    "sourceHash": "0a97f9e1ffc964dbe7ce529578e7fe4b3960fa1241293ad74194ba18837023a4"
+  },
+  "admin.catalogue.import.instructions.column.colour_primary": {
+    "source": "human",
+    "sourceHash": "25af21bfe44f994f6f4c9b40d5f464d9cbd5f782114833a2b3f12b53b0c22622"
+  },
+  "admin.catalogue.import.instructions.column.style": {
+    "source": "human",
+    "sourceHash": "207e43525c514b4c4082f000da82f870a3f354618a5021230a990bf34ad38b7b"
+  },
+  "admin.catalogue.import.instructions.column.price_tier": {
+    "source": "human",
+    "sourceHash": "4bc964b27a0eef9f174a02b1a4ce0ce9a52373c92cdbf19595766eda67b4352c"
+  },
+  "admin.catalogue.import.instructions.column.substitution_class": {
+    "source": "human",
+    "sourceHash": "9a0da8101557b0f48727554fbb306bcbc47f32cc6a1ab970225fa6e857b80d73"
+  },
+  "admin.catalogue.import.instructions.column.stem_count": {
+    "source": "human",
+    "sourceHash": "e7ca300c3f9be6e5562e1ce0eb3461bae972c0331acbe4f125b558dec513db95"
+  },
+  "admin.catalogue.import.instructions.column.vase": {
+    "source": "human",
+    "sourceHash": "1a71c53edc42f4f88b8bdf3196c2904c1507540d0d609c696e5f96c2d7328553"
+  },
+  "admin.catalogue.import.instructions.column.freshness_days": {
+    "source": "human",
+    "sourceHash": "4f43182e16649936ba53ba279a952e7e47d7905229a2357dea35552e7f8a8183"
+  },
+  "admin.catalogue.import.instructions.column.partner_only": {
+    "source": "human",
+    "sourceHash": "21703a9957dde2b2f091eb3c504e2e77e22ed7385b94815f54f106a2f788cbc4"
+  },
+  "admin.catalogue.import.instructions.column.size": {
+    "source": "human",
+    "sourceHash": "00dbc8f26f6508f9196eee3d73e4fbc3eae16047c2553fed3534c7a6afb7b810"
+  },
+  "admin.catalogue.import.instructions.column.size_stems": {
+    "source": "human",
+    "sourceHash": "8d0ff0e898ad9dd7d4db02327b326940b28564cc7597f9a3b81ee69bcc83f94b"
+  },
+  "admin.catalogue.import.instructions.column.size_sort": {
+    "source": "human",
+    "sourceHash": "f8c65a5b1b74199adaa3569e1e68e5ff8a50d6bc133bd94858a44da4e06637c4"
+  },
+  "admin.catalogue.import.instructions.column.size_default": {
+    "source": "human",
+    "sourceHash": "578095f57f0db5ef3bb68baf573d0f9095fbb54c8104dd357b22ffb92d934ec7"
+  },
+  "admin.catalogue.import.instructions.column.florist_price": {
+    "source": "human",
+    "sourceHash": "bbe7c434b99f75789be268447dc49193433ca7253934e971e11ec54d68f7c610"
+  },
+  "admin.catalogue.import.instructions.column.florist_currency": {
+    "source": "human",
+    "sourceHash": "450e82b48f58a6cd5b6742ce9d748634dfaa5a116841285ad8354fa1d39c509c"
+  },
+  "admin.catalogue.import.instructions.column.country": {
+    "source": "human",
+    "sourceHash": "d8d5fe64b6685a7d4afdce6bc3b871723f3ff2ea26f1c1c9ac2d074e1bf867c2"
+  },
+  "admin.catalogue.import.instructions.column.price": {
+    "source": "human",
+    "sourceHash": "b214df0ead9dd0d4c4eed27847566f650ffbd3a1116b4d8bf34a384a30154001"
+  },
+  "admin.catalogue.import.instructions.column.currency": {
+    "source": "human",
+    "sourceHash": "b7679aafd3b5bdd5499ec0fb2e807b6d6af746d134a7f27962c58e3b82608c15"
+  },
+  "admin.catalogue.import.instructions.column.name": {
+    "source": "human",
+    "sourceHash": "5eae3623b59c8f2fd8fe0c946e8f5c6058b50b2cb01c7e8a2d5a5089663a9ec6"
+  },
+  "admin.catalogue.import.instructions.column.slug": {
+    "source": "human",
+    "sourceHash": "385818b83990db22379d2b159b55cb1d543840848be4366d7547a8095111b795"
+  },
+  "admin.catalogue.import.instructions.column.description": {
+    "source": "human",
+    "sourceHash": "b6b1a8ba8579e0468dd6bf4c3d64a402239b25e272aadf7bdf56e3e83d0fdbe6"
+  },
+  "admin.catalogue.import.instructions.column.seo_title": {
+    "source": "human",
+    "sourceHash": "3ab4d9a9dc4d30669fb95cd541d71726a8c6cfbd38317c98cfc3592695d99b3e"
+  },
+  "admin.catalogue.import.instructions.column.seo_description": {
+    "source": "human",
+    "sourceHash": "ab4520cc6e1e27c73bf470dcde4ac72cee6c3ffac03d44d60ad9b536f3ed3edc"
+  },
+  "admin.catalogue.import.instructions.column.primary_photo": {
+    "source": "human",
+    "sourceHash": "a8753d246de4e5a1852f36fc5c2d8be9097c798432988c8df600c40c46815260"
+  },
+  "admin.catalogue.import.instructions.column.primary_alt": {
+    "source": "human",
+    "sourceHash": "a4e8b40b28730a2b39b5b1a5d577e63df7af60270ce6efa65920d43d15528d3a"
+  },
+  "admin.catalogue.import.instructions.headerColumn": {
+    "source": "human",
+    "sourceHash": "3fdc9a587693f9e63574b30ec55c2b947a7fb4ba5fd11f0cf213072f53d91bdd"
+  },
+  "admin.catalogue.import.instructions.headerMeaning": {
+    "source": "human",
+    "sourceHash": "e0ae7a1f3f51e7e76a5177ff625cd35549fcb6b7d18a9be456764d55ce38c971"
   }
 }
