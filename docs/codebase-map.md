@@ -590,8 +590,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 634 |
-| `tests/integration/` | 166 |
+| `tests/unit/` | 635 |
+| `tests/integration/` | 167 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 86 |
 | `tests/a11y/` | 17 |
