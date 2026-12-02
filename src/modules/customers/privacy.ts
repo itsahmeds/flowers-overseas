@@ -437,6 +437,18 @@ export const PrivacyExportV1 = z
         })
         .strict(),
     ),
+    /** The account's Google and Apple links (§14 A-founder-2026-10-25a S.8, AC-72). */
+    signInMethods: z.array(
+      z
+        .object({
+          provider: z.string(),
+          providerAccountId: z.string(),
+          linkedAt: IsoDate,
+        })
+        .strict(),
+    ),
+    /** The addresses the account added (S.4, AC-72). */
+    addedEmails: z.array(z.string()),
   })
   .strict();
 export type PrivacyExportV1 = z.infer<typeof PrivacyExportV1>;
@@ -473,10 +485,15 @@ export async function buildPrivacyExport(
 ): Promise<PrivacyExportV1> {
   const id = z.uuid().parse(customerId);
   const [customer] = await db.execute(sql`
-    SELECT email_normalised, name, phone_e164, country_iso2, created_at, preferred_locale,
-           preferred_currency, marketing_consent, reminder_consent, last_signed_in_at
-    FROM public.customer WHERE id = ${id}::uuid`);
+    SELECT c.email_normalised, c.name, c.phone_e164, c.country_iso2, c.created_at,
+           c.preferred_locale, c.preferred_currency, c.marketing_consent, c.reminder_consent,
+           c.last_signed_in_at,
+           CASE WHEN lower(u.email) = lower(c.email_normalised) THEN u.id END AS account_id
+    FROM public.customer c LEFT JOIN public.users u ON u.id = c.user_id
+    WHERE c.id = ${id}::uuid`);
   if (customer === undefined) throw new RangeError("no such customer");
+  // The account's own rows belong to its primary customer only (C.4 as amended by S.4).
+  const accountId = z.uuid().nullable().parse(customer["account_id"]);
   const query = (statement: ReturnType<typeof sql>) => db.execute(statement);
   const [
     addresses,
@@ -487,6 +504,8 @@ export async function buildPrivacyExport(
     saved,
     reminders,
     requests,
+    links,
+    added,
   ] = await Promise.all([
     query(sql`SELECT lines, postal_code, city, country_iso2 FROM public.address
                 WHERE customer_id = ${id}::uuid ORDER BY created_at, id`),
@@ -521,6 +540,15 @@ export async function buildPrivacyExport(
     query(sql`SELECT kind, channel, status, received_at, due_at, completed_at
                 FROM public.privacy_request
                 WHERE customer_id = ${id}::uuid ORDER BY received_at, id`),
+    accountId === null
+      ? Promise.resolve([])
+      : query(sql`SELECT provider, provider_account_id, linked_at FROM public.accounts
+                  WHERE user_id = ${accountId}::uuid ORDER BY linked_at, provider`),
+    accountId === null
+      ? Promise.resolve([])
+      : query(sql`SELECT email_normalised FROM public.customer
+                  WHERE user_id = ${accountId}::uuid AND id <> ${id}::uuid AND NOT redacted
+                  ORDER BY email_normalised`),
   ]);
   return PrivacyExportV1.parse({
     schema: "privacy-export/v1",
@@ -597,5 +625,11 @@ export async function buildPrivacyExport(
       dueAt: iso(row["due_at"]),
       completedAt: isoOrNull(row["completed_at"]),
     })),
+    signInMethods: links.map((row: Row) => ({
+      provider: row["provider"],
+      providerAccountId: row["provider_account_id"],
+      linkedAt: iso(row["linked_at"]),
+    })),
+    addedEmails: added.map((row: Row) => row["email_normalised"]),
   });
 }

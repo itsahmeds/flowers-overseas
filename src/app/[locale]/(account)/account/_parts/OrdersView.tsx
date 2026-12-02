@@ -19,8 +19,9 @@ import {
 } from "@/modules/orders/account-orders";
 import { refundLineValues } from "@/modules/orders";
 import { buttonClass } from "@/modules/ui/checkout/styles";
+import { ProviderMark } from "@/modules/ui/primitives/ProviderButton";
 
-import { invoicePath, orderDetailPath } from "./account-request";
+import { detailsPath, invoicePath, orderDetailPath } from "./account-request";
 import {
   HEADLINE_KEY,
   REFUND_CHIP,
@@ -146,15 +147,49 @@ async function PurchaseGroup({
   );
 }
 
+/**
+ * `.hme` (`account-orders-*`; spec 018 §14 A-founder-2026-10-25a S.4; TASK-416): the Apple relay
+ * card at the top of an account that lists no order, linking to the add form on Your details.
+ */
+async function RelayCard({
+  locale,
+}: {
+  readonly locale: LocaleCode;
+}): Promise<ReactElement> {
+  const t = await getTranslations({ locale, namespace: "account" });
+  return (
+    <div
+      className="bg-sage-wash rounded-field grid grid-cols-[24px_minmax(0,1fr)] items-center gap-x-[16px] gap-y-[10px] px-[16px] py-[14px] md:grid-cols-[28px_minmax(0,1fr)_auto] md:px-[20px] md:py-[16px]"
+      data-fo-account-relay-card=""
+    >
+      <ProviderMark className="text-ink size-[22px]" provider="apple" />
+      <p className="text-ui m-0 leading-[1.45]">{t("emails.relayCard")}</p>
+      <a
+        className={buttonClass(
+          "ink",
+          "sm",
+          "col-span-full no-underline md:col-span-1",
+        )}
+        href={`${detailsPath(locale)}#emails`}
+      >
+        {t("emails.add")}
+      </a>
+    </div>
+  );
+}
+
 export async function OrdersView({
   locale,
   rows,
   referral = null,
+  relayCard = false,
 }: {
   readonly locale: LocaleCode;
   readonly rows: readonly AccountOrderRow[];
   /** Spec 050 (TASK-486): the store credit card and the share block, under the heading. */
   readonly referral?: ReactNode;
+  /** S.4 (TASK-416): the relay card, for an Apple relay account that lists no order. */
+  readonly relayCard?: boolean;
 }): Promise<ReactElement> {
   const t = await getTranslations({ locale, namespace: "account" });
   const groups = groupByPurchase(rows);
@@ -163,6 +198,7 @@ export async function OrdersView({
       <h1 className="display text-3xl-fluid m-0 leading-[1.08]">
         {t("orders.title")}
       </h1>
+      {relayCard ? <RelayCard locale={locale} /> : null}
       {referral}
       {groups.length === 0 ? (
         <div

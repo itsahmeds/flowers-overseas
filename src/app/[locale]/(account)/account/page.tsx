@@ -24,6 +24,7 @@ import { z } from "zod";
 import type { LocaleCode } from "@/config/locales";
 import { getBuyerContext, isBuyerReturnPath } from "@/lib/auth/buyer";
 import { availableProviders } from "@/lib/auth/providers/sign-in";
+import { isRelayAddress, signInAddress } from "@/modules/customers";
 import {
   accountOrderRows,
   ownedOrderIds,
@@ -42,6 +43,7 @@ import {
   accountLocale,
   accountOpen,
   asCustomer,
+  asSystemEmails,
   creditModes,
   creditPath,
   listedModes,
@@ -164,10 +166,17 @@ export default async function AccountRoute({
   }
   const ids = await ownedOrderIds(asCustomer(context), listedModes());
   const rows = await accountOrderRows(ids, { locale });
+  // S.4: the relay card, only for an Apple relay account that lists no order.
+  const relay =
+    rows.length === 0 &&
+    isRelayAddress(
+      (await asSystemEmails((db) => signInAddress(db, context.userId))) ?? "",
+    );
   return (
     <AccountShell current="orders" locale={locale}>
       <OrdersView
         locale={locale}
+        relayCard={relay}
         referral={await referralBlocks(locale, context.customerId)}
         rows={rows}
       />

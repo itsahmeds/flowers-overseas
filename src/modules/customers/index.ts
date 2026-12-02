@@ -141,3 +141,28 @@ export type {
   WaitlistLinks,
   WaitlistPlace,
 } from "./waitlist";
+
+// Spec 018 §14 A-founder-2026-10-25a S.3 item 9, S.4 (TASK-416): the account's emails and sign-in
+// methods.
+export {
+  type AccountEmails,
+  ADDED_EMAIL_LIMIT,
+  type AddEmailOutcome,
+  type AddEmailRefusal,
+  type AddedEmail,
+  confirmEmailClaim,
+  type ConfirmEmailOutcome,
+  disconnectProvider,
+  EMAIL_CLAIM_MS,
+  type EmailClaimView,
+  EmailClaimTokenSchema,
+  isRelayAddress,
+  type LinkedProvider,
+  readAccountEmails,
+  readEmailClaim,
+  removeAddedEmail,
+  requestAddEmail,
+  signInAddress,
+  type SignInProvider,
+  SignInProviderSchema,
+} from "./account-emails";

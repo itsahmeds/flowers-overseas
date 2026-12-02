@@ -26,6 +26,7 @@ import {
 
 import {
   type AccountRunner,
+  buildPrivacyExport,
   openExportLink,
   openPrivacyLink,
   PrivacyExportV1,
@@ -37,6 +38,8 @@ import {
 } from "@/modules/customers";
 import type { MailMessage } from "@/modules/notifications";
 import { InMemoryStorage } from "@/lib/storage";
+
+import { hashIdentifier } from "../../src/lib/auth/tokens.ts";
 
 import {
   closeInactiveAccounts,
@@ -167,6 +170,54 @@ async function request(
   );
 }
 
+/** A customer the account of `who` added (S.4), with its own markers. */
+async function added(tx: Tx, who: Buyer): Promise<Buyer> {
+  const email = `${unique("added")}@example.test`;
+  const name = `Qwmarker ${unique("A")}`;
+  const phone = `+4852${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+  const [row] = await tx<{ id: string }[]>`
+    INSERT INTO customer (email_normalised, user_id, name, phone_e164)
+    VALUES (${email}, ${who.userId}, ${name}, ${phone}) RETURNING id`;
+  const customerId = row!.id;
+  const [rec] = await tx<{ id: string }[]>`
+    INSERT INTO recipient (customer_id, full_name, phone_e164)
+    VALUES (${customerId}, 'Added Recipient', '+48500000002') RETURNING id`;
+  return { ...who, customerId, recipientId: rec!.id, email, name, phone };
+}
+
+/** A Google link, a claim and pending links for the account of `who` and its added addresses. */
+async function accountRows(
+  tx: Tx,
+  who: Buyer,
+  emails: readonly string[],
+): Promise<string> {
+  const sub = unique("g-sub");
+  await tx`INSERT INTO accounts (user_id, type, provider, provider_account_id)
+           VALUES (${who.userId}, 'oidc', 'google', ${sub})`;
+  await tx`INSERT INTO buyer_email_claim (user_id, email_normalised, token_hash, expires_at)
+           VALUES (${who.userId}, ${`${unique("claim")}@example.test`}, ${hashIdentifier(unique("t"))},
+                   ${new Date(NOW.getTime() + 3_600_000).toISOString()})`;
+  for (const email of emails) {
+    await tx`INSERT INTO auth_pending_link (cookie_hash, provider, provider_account_id,
+                                            identifier_hash, expires_at)
+             VALUES (${hashIdentifier(unique("c"))}, 'google', ${unique("p-sub")},
+                     ${hashIdentifier(email)}, ${new Date(NOW.getTime() + 3_600_000).toISOString()})`;
+  }
+  return sub;
+}
+
+/** The account rows erasure must remove, by user and by the address hashes. */
+async function accountTraces(tx: Tx, who: Buyer, emails: readonly string[]) {
+  const [row] = await tx<
+    { accounts: number; claims: number; pending: number }[]
+  >`
+    SELECT (SELECT count(*)::int FROM accounts WHERE user_id = ${who.userId}) AS accounts,
+           (SELECT count(*)::int FROM buyer_email_claim WHERE user_id = ${who.userId}) AS claims,
+           (SELECT count(*)::int FROM auth_pending_link
+            WHERE identifier_hash = ANY(${emails.map((e) => hashIdentifier(e))})) AS pending`;
+  return row;
+}
+
 async function status(tx: Tx, requestId: string): Promise<string | undefined> {
   const [row] = await tx<{ status: string }[]>`
     SELECT status FROM privacy_request WHERE id = ${requestId}`;
@@ -289,6 +340,180 @@ describe.skipIf(server.url === undefined)(
           const [row] = await tx<{ key: string | null }[]>`
             SELECT export_object_key AS key FROM privacy_request WHERE id = ${id}`;
           expect(row?.key).toBeNull();
+        });
+      });
+    });
+
+    describe("sign-in methods and added emails (T-72, AC-72)", () => {
+      it("the export lists the Google link and the added address; a guest's export lists neither", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await buyer(tx);
+          const extra = await added(tx, who);
+          const sub = await accountRows(tx, who, []);
+          const linkedAt = new Date("2027-03-01T10:00:00.000Z");
+          await tx`UPDATE accounts SET linked_at = ${linkedAt.toISOString()}
+                   WHERE provider_account_id = ${sub}`;
+          const export_ = await systemOf(tx)((runner) =>
+            buildPrivacyExport(runner, who.customerId, NOW),
+          );
+          expect(export_.signInMethods).toEqual([
+            {
+              provider: "google",
+              providerAccountId: sub,
+              linkedAt: linkedAt.toISOString(),
+            },
+          ]);
+          expect(export_.addedEmails).toEqual([extra.email]);
+          const ofAdded = await systemOf(tx)((runner) =>
+            buildPrivacyExport(runner, extra.customerId, NOW),
+          );
+          expect([ofAdded.signInMethods, ofAdded.addedEmails]).toEqual([
+            [],
+            [],
+          ]);
+        });
+      });
+
+      it("erasure removes the links, claims and pending links (by address hash); the added customer with orders is pseudonymised, the one without is deleted", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await buyer(tx);
+          await order(tx, who, "closed");
+          const withOrders = await added(tx, who);
+          const ordered = await order(tx, withOrders, "closed");
+          const bare = await added(tx, who);
+          const emails = [who.email, withOrders.email, bare.email];
+          await accountRows(tx, who, emails);
+          const stranger = unique("stranger") + "@example.test";
+          await tx`INSERT INTO auth_pending_link (cookie_hash, provider, provider_account_id,
+                                                  identifier_hash, expires_at)
+                   VALUES (${hashIdentifier(unique("c"))}, 'apple', 'p-other',
+                           ${hashIdentifier(stranger)}, ${new Date(NOW.getTime() + 3_600_000).toISOString()})`;
+          const { id } = await request(tx, who, "erase");
+          expect(
+            await runPrivacyErase(id, { system: systemOf(tx), now: NOW }),
+          ).toBe("completed");
+          expect(await accountTraces(tx, who, emails)).toEqual({
+            accounts: 0,
+            claims: 0,
+            pending: 0,
+          });
+          expect(await accountTraces(tx, who, [stranger])).toMatchObject({
+            pending: 1,
+          });
+          const [rows] = await tx<
+            {
+              kept: { redacted: boolean; user_id: string | null } | null;
+              bare: number;
+              orders: number;
+            }[]
+          >`
+            SELECT (SELECT json_build_object('redacted', redacted, 'user_id', user_id)
+                    FROM customer WHERE id = ${withOrders.customerId}) AS kept,
+                   (SELECT count(*)::int FROM customer WHERE id = ${bare.customerId}) AS bare,
+                   (SELECT count(*)::int FROM "order" WHERE id = ${ordered}
+                      AND customer_id = ${withOrders.customerId}) AS orders`;
+          expect(rows).toEqual({
+            kept: { redacted: true, user_id: null },
+            bare: 0,
+            orders: 1,
+          });
+          for (const one of [who, withOrders, bare]) {
+            expect(await markerHits(tx, one)).toEqual([]);
+          }
+        });
+      });
+
+      it("a sign-in user shared with staff stays, but loses the buyer's Google link and claims", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await buyer(tx);
+          await tx`INSERT INTO user_role (user_id, role) VALUES (${who.userId}, 'ops')`;
+          await accountRows(tx, who, [who.email]);
+          const { id } = await request(tx, who, "erase");
+          expect(
+            await runPrivacyErase(id, { system: systemOf(tx), now: NOW }),
+          ).toBe("completed");
+          const [row] = await tx<{ users: number }[]>`
+            SELECT count(*)::int AS users FROM users WHERE id = ${who.userId}`;
+          expect(row?.users).toBe(1);
+          expect(await accountTraces(tx, who, [who.email])).toEqual({
+            accounts: 0,
+            claims: 0,
+            pending: 0,
+          });
+        });
+      });
+
+      it("an open order on an added customer makes the erasure wait and changes nothing", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await buyer(tx);
+          const extra = await added(tx, who);
+          await order(tx, extra, "in_production");
+          await accountRows(tx, who, [extra.email]);
+          const { id } = await request(tx, who, "erase");
+          expect(
+            await runPrivacyErase(id, { system: systemOf(tx), now: NOW }),
+          ).toBe("waiting_open_orders");
+          expect(await accountTraces(tx, who, [extra.email])).toEqual({
+            accounts: 1,
+            claims: 1,
+            pending: 1,
+          });
+        });
+      });
+
+      it("a user whose primary is already redacted: the added customer, links and claims still go", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await buyer(tx);
+          await order(tx, who, "closed");
+          const extra = await added(tx, who);
+          await accountRows(tx, who, [extra.email]);
+          await tx`UPDATE customer SET redacted = true, redacted_at = now(),
+                                       email_normalised = ${`redacted-${who.customerId}@redacted.invalid`}
+                   WHERE id = ${who.customerId}`;
+          const { id } = await request(tx, who, "erase");
+          expect(
+            await runPrivacyErase(id, { system: systemOf(tx), now: NOW }),
+          ).toBe("completed");
+          expect(await accountTraces(tx, who, [extra.email])).toEqual({
+            accounts: 0,
+            claims: 0,
+            pending: 0,
+          });
+          const [row] = await tx<{ n: number }[]>`
+            SELECT count(*)::int AS n FROM customer WHERE id = ${extra.customerId}`;
+          expect(row?.n).toBe(0);
+        });
+      });
+
+      it("an added address erased on its own leaves the account; the account and its link stay", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await buyer(tx);
+          const extra = await added(tx, who);
+          await order(tx, extra, "closed");
+          await accountRows(tx, who, [extra.email]);
+          const { id } = await request(tx, extra, "erase");
+          expect(
+            await runPrivacyErase(id, { system: systemOf(tx), now: NOW }),
+          ).toBe("completed");
+          const [row] = await tx<
+            {
+              users: number;
+              accounts: number;
+              user_id: string | null;
+              redacted: boolean;
+            }[]
+          >`
+            SELECT (SELECT count(*)::int FROM users WHERE id = ${who.userId}) AS users,
+                   (SELECT count(*)::int FROM accounts WHERE user_id = ${who.userId}) AS accounts,
+                   c.user_id, c.redacted
+            FROM customer c WHERE c.id = ${extra.customerId}`;
+          expect(row).toEqual({
+            users: 1,
+            accounts: 1,
+            user_id: null,
+            redacted: true,
+          });
+          expect(await markerHits(tx, extra)).toEqual([]);
         });
       });
     });

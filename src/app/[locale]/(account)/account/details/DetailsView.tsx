@@ -1,14 +1,14 @@
 /**
  * `account-details-*` (spec 018 §14 A-founder-2026-10-22 C.7.2, C.13; AC-53; TASK-352): the
  * account frame with Your details current, the H1, the details form (`DetailsForm`, the one
- * island) and, as a separate card, "Sign out on all devices" with a ghost button, so it is never
+ * island), "Your emails" and "How you sign in" (TASK-416) and, as a separate card, "Sign out on all devices" with a ghost button, so it is never
  * pressed by accident beside Save. The country list is every country (ADR-0006: residence decides
  * invoicing and payment methods, never access), sorted by its name in the page's language; the
  * languages are the launch locales by their own names; the currencies the switcher offers, as
  * "GBP · British pound". Every word from the catalogues.
  */
 import { getTranslations } from "next-intl/server";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { launchLocales, localeConfig, type LocaleCode } from "@/config/locales";
 import { PHASE_0_DISPLAY_CURRENCIES } from "@/modules/catalog/static";
@@ -28,10 +28,13 @@ export async function DetailsView({
   locale,
   email,
   defaults,
+  emails = null,
 }: {
   readonly locale: LocaleCode;
   readonly email: string;
   readonly defaults: DetailsValues;
+  /** "Your emails" and "How you sign in" (`EmailsSections`; TASK-416), above "Sign out". */
+  readonly emails?: ReactNode;
 }): Promise<ReactElement> {
   const t = await getTranslations({ locale, namespace: "account" });
   const c = await getTranslations({ locale, namespace: "checkout" });
@@ -81,6 +84,7 @@ export async function DetailsView({
           }}
           languages={languages}
         />
+        {emails}
         <section
           aria-labelledby="details-sign-out-everywhere"
           className={CARD}

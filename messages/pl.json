@@ -160,6 +160,40 @@
         "useBy": "Wykorzystaj do",
         "state": "Stan"
       }
+    },
+    "emails": {
+      "heading": "Twoje adresy e-mail",
+      "primary": "Tym adresem logujesz się do konta.",
+      "add": "Dodaj adres, którego użyto przy zamówieniu",
+      "addHint": "Wyślemy link na ten adres. Zamówienia złożone z jego użyciem pojawią się wtedy tutaj.",
+      "send": "Wyślij link",
+      "sent": "Sprawdź tę skrzynkę. Link działa raz, przez godzinę.",
+      "limit": "Możesz dodać maksymalnie trzy adresy. Usuń jeden, aby dodać inny.",
+      "remove": "Usuń",
+      "removed": "Usunięto. Zamówienia złożone z tym adresem nie są już tutaj widoczne.",
+      "relayCard": "Logujesz się prywatnym adresem Apple? Dodaj adres, którego użyto przy zamówieniu, aby zobaczyć te zamówienia.",
+      "confirmTitle": "Dodać ten adres do Twojego konta?",
+      "confirmButton": "Dodaj adres",
+      "confirmSignIn": "Zaloguj się na tym urządzeniu, a potem otwórz link ponownie.",
+      "taken": "Ten adres należy do innego konta. Napisz do nas, jeśli to pomyłka.",
+      "added": "Dodano. Zamówienia złożone z tym adresem są teraz widoczne tutaj.",
+      "refusedPrimary": "Tym adresem już logujesz się do konta.",
+      "refusedAdded": "Ten adres jest już dodany.",
+      "expired": "Ten link został już użyty albo ma ponad godzinę. Wyślij nowy w zakładce Twoje dane.",
+      "toDetails": "Przejdź do Twoich danych",
+      "confirmAccount": "Twoje konto",
+      "confirmAdding": "Adres do dodania",
+      "signInTitle": "Zaloguj się, aby dodać ten adres",
+      "toAccount": "Przejdź do konta"
+    },
+    "signInMethods": {
+      "heading": "Jak się logujesz",
+      "email": "Link w e-mailu",
+      "disconnect": "Odłącz",
+      "provider": "{provider, select, google {Google} apple {Apple} other {Inne logowanie}}",
+      "linked": "Połączono {date}",
+      "note": "Odłączenie kończy ten sposób logowania. Link wysyłany na Twój adres działa zawsze.",
+      "disconnected": "{provider, select, google {Google} apple {Apple} other {To logowanie}} odłączono."
     }
   },
   "auth": {
@@ -1014,6 +1048,12 @@
         "paste": "Albo wklej ten link do przeglądarki:",
         "preheader": "Śledź swoje zamówienie krok po kroku, od dziś aż pod drzwi.",
         "subject": "Twój link do śledzenia zamówienia {reference}"
+      },
+      "addEmail": {
+        "subject": "Dodaj ten adres do swojego konta",
+        "body": "Osoba zalogowana do konta Flowers Overseas poprosiła o dodanie tego adresu. Jeśli to Ty, otwórz ten link na urządzeniu, na którym jesteś zalogowany. Działa raz, przez godzinę.",
+        "button": "Dodaj ten adres",
+        "why": "Otrzymujesz tę wiadomość, ponieważ ktoś poprosił o dodanie tego adresu do konta Flowers Overseas."
       }
     },
     "basketReminder": {

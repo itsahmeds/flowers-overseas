@@ -299,8 +299,10 @@ export type BuyerContext = z.infer<typeof BuyerContextSchema>;
 
 /**
  * The buyer context of a session token, read now: a live buyer session and the user's
- * non-redacted customer. Anything else (no session, an admin or florist token, a redacted or
- * missing customer) is `null`.
+ * non-redacted **primary** customer, the one whose address is the account's (spec 018 §14
+ * A-founder-2026-10-25a S.4: details, saved recipients, reminders and the checkout profile stay on
+ * it while added customers share the `user_id`; TASK-416). Anything else (no session, an admin or
+ * florist token, a redacted or missing customer) is `null`.
  */
 export async function resolveBuyerContext(
   sessionToken: string | undefined,
@@ -315,6 +317,11 @@ export async function resolveBuyerContext(
       .select({ id: customer.id })
       .from(customer)
       .where(and(eq(customer.userId, userId), eq(customer.redacted, false)))
+      .orderBy(
+        sql`(lower(${customer.emailNormalised}) = (SELECT lower(u.email) FROM public.users u
+                                                   WHERE u.id = ${userId}::uuid)) DESC NULLS LAST`,
+        customer.createdAt,
+      )
       .limit(1),
   );
   if (row === undefined) return null;

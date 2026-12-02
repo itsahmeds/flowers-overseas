@@ -16,7 +16,9 @@
  *
  * Erasure keeps only what the law requires: `order`, `payment`, `refund`, `invoice` (and its PDF),
  * `consent_log` and `privacy_request`. Saved recipients and reminders are deleted; the sign-in
- * user, its links and sessions are deleted; a customer with no order is deleted, one with orders
+ * user, its sessions, provider links (`accounts`), add-email claims and pending provider links are
+ * deleted, and every customer the account added is erased as the primary (§14
+ * A-founder-2026-10-25a S.8, AC-72; TASK-417); a customer with no order is deleted, one with orders
  * is pseudonymised with every snapshot, recipient, review text and delivery photo of theirs. No
  * order status changes here. Logs carry ids and counts only.
  */
@@ -25,6 +27,7 @@ import { z } from "zod";
 
 import type { LocaleCode } from "../config/locales";
 import { isLocaleCode } from "../config/locales";
+import { hashIdentifier } from "../lib/auth/tokens";
 import { logger } from "../lib/logger";
 import type { Storage } from "../lib/storage";
 import {
@@ -84,35 +87,137 @@ async function count(db: AccountExecutor, query: ReturnType<typeof sql>) {
   return CountSchema.parse(row).count;
 }
 
-/** Live and test orders of the buyer outside Settled: an erasure waits for them (§5.2). */
+const CustomerSchema = z.object({
+  email_normalised: z.string(),
+  user_id: z.uuid().nullable(),
+  user_email: z.string().nullable(),
+  primary: z.boolean(),
+});
+type CustomerRow = z.infer<typeof CustomerSchema>;
+
+const IdSchema = z.object({ id: z.uuid() });
+
+/**
+ * The customers an account added (spec 018 §14 A-founder-2026-10-25a S.4): every other customer
+ * whose `user_id` is the account's. An erasure of the primary treats each of them as the primary.
+ */
+async function addedCustomerIds(
+  db: AccountExecutor,
+  userId: string,
+  primaryId: string,
+): Promise<string[]> {
+  const rows = await db.execute(sql`
+    SELECT id FROM public.customer
+    WHERE user_id = ${userId}::uuid AND id <> ${primaryId}::uuid
+    ORDER BY id FOR UPDATE`);
+  return rows.map((row) => IdSchema.parse(row).id);
+}
+
+interface ErasureScope {
+  readonly customer: CustomerRow;
+  /** The customers the account added, when `customer` is the account's primary; else none. */
+  readonly added: readonly string[];
+}
+
+/**
+ * The customer an erasure names and, when it is an account's primary, the customers the account
+ * added. The primary is the customer whose address is the account's (C.4 as amended by S.4), or
+ * the account's customer already pseudonymised by an earlier pass. `null`: no such customer.
+ */
+async function erasureScope(
+  db: AccountExecutor,
+  customerId: string,
+): Promise<ErasureScope | null> {
+  const [row] = await db.execute(sql`
+    SELECT c.email_normalised, c.user_id, u.email AS user_email,
+           COALESCE(c.user_id IS NOT NULL
+                    AND (c.redacted OR lower(u.email) = lower(c.email_normalised)), false)
+             AS "primary"
+    FROM public.customer c LEFT JOIN public.users u ON u.id = c.user_id
+    WHERE c.id = ${customerId}::uuid
+    FOR UPDATE OF c`);
+  if (row === undefined) return null;
+  const customer = CustomerSchema.parse(row);
+  const added =
+    customer.primary && customer.user_id !== null
+      ? await addedCustomerIds(db, customer.user_id, customerId)
+      : [];
+  return { customer, added };
+}
+
+function uuidList(ids: readonly string[]): ReturnType<typeof sql> {
+  return sql.join(
+    ids.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  );
+}
+
+/**
+ * Live and test orders outside Settled of the buyer and of every customer their account added:
+ * an erasure waits for them (§5.2, S.8).
+ */
 export async function openOrderCount(
   db: AccountExecutor,
   customerId: string,
 ): Promise<number> {
+  const id = z.uuid().parse(customerId);
+  const scope = await erasureScope(db, id);
+  return openOrdersOf(db, [id, ...(scope?.added ?? [])]);
+}
+
+async function openOrdersOf(
+  db: AccountExecutor,
+  customerIds: readonly string[],
+): Promise<number> {
   return count(
     db,
     sql`SELECT count(*)::int AS count FROM public."order"
-        WHERE customer_id = ${customerId}::uuid AND mode <> 'demo'
+        WHERE customer_id IN (${uuidList(customerIds)}) AND mode <> 'demo'
           AND status NOT IN (${SETTLED_LIST})`,
   );
 }
 
-const CustomerSchema = z.object({
-  email_normalised: z.string(),
-  user_id: z.uuid().nullable(),
-});
-
-/** The sign-in user goes with the buyer, unless it is also staff or a florist member. */
+/**
+ * The sign-in user goes with the buyer, unless it is also staff or a florist member. Its provider
+ * links and add-email claims go in every case (S.8 "Export and erasure"): a staff `users` row
+ * keeps its own email sign-in, never a buyer's Google or Apple link.
+ */
 async function deleteBuyerUser(
   db: AccountExecutor,
   userId: string,
 ): Promise<void> {
+  await db.execute(
+    sql`DELETE FROM public.accounts WHERE user_id = ${userId}::uuid`,
+  );
+  await db.execute(
+    sql`DELETE FROM public.buyer_email_claim WHERE user_id = ${userId}::uuid`,
+  );
   await db.execute(sql`
     DELETE FROM public.users u WHERE u.id = ${userId}::uuid
       AND NOT EXISTS (SELECT 1 FROM public.user_role r WHERE r.user_id = u.id)
       AND NOT EXISTS (SELECT 1 FROM public.partner_member m WHERE m.user_id = u.id)`);
   await db.execute(sql`
     UPDATE public.customer SET user_id = NULL WHERE user_id = ${userId}::uuid`);
+}
+
+/**
+ * What only the address pointed at: unused sign-in links, checkout drafts and pending provider
+ * links (`auth_pending_link` holds only the address's SHA-256, S.7).
+ */
+async function deleteAddressTraces(
+  db: AccountExecutor,
+  email: string,
+): Promise<void> {
+  const address = email.toLowerCase();
+  await db.execute(
+    sql`DELETE FROM public.verification_tokens WHERE lower(identifier) = ${address}`,
+  );
+  await db.execute(
+    sql`DELETE FROM public.checkout_draft WHERE lower(buyer ->> 'email') = ${address}`,
+  );
+  await db.execute(
+    sql`DELETE FROM public.auth_pending_link WHERE identifier_hash = ${hashIdentifier(address)}`,
+  );
 }
 
 /** A customer no order references: the row and everything only it pointed at. */
@@ -250,40 +355,29 @@ async function pseudonymiseCustomer(
     WHERE customer_id = ${customerId}::uuid`);
 }
 
+interface Erased {
+  readonly photosKept: number;
+  readonly reviewTags: readonly string[];
+}
+
 /**
- * Spec 018 §5.2's erasure of one buyer, in the caller's `system` transaction. Waits (changing
- * nothing) while a live or test order is outside Settled.
+ * §5.2's erasure of one customer row: deleted when nothing of the accounting record points at
+ * it, else pseudonymised with every snapshot, recipient, review and delivery photo of theirs.
  */
-export async function eraseCustomer(
+async function eraseOne(
   db: AccountExecutor,
-  customerId: string,
+  id: string,
+  email: string,
   now: Date,
-  store?: PrivateStore,
-): Promise<ErasureResult> {
-  const id = z.uuid().parse(customerId);
-  const [row] = await db.execute(sql`
-    SELECT email_normalised, user_id FROM public.customer WHERE id = ${id}::uuid FOR UPDATE`);
-  if (row === undefined) {
-    return { outcome: "completed", photosKept: 0, reviewTags: [] };
-  }
-  if ((await openOrderCount(db, id)) > 0) {
-    return { outcome: "waiting_open_orders", photosKept: 0, reviewTags: [] };
-  }
-  const customer = CustomerSchema.parse(row);
-  const email = customer.email_normalised.toLowerCase();
+  store: PrivateStore | undefined,
+): Promise<Erased> {
   await db.execute(
     sql`DELETE FROM public.saved_recipient WHERE customer_id = ${id}::uuid`,
   );
   await db.execute(
     sql`DELETE FROM public.occasion_reminder WHERE customer_id = ${id}::uuid`,
   );
-  if (customer.user_id !== null) await deleteBuyerUser(db, customer.user_id);
-  await db.execute(
-    sql`DELETE FROM public.verification_tokens WHERE lower(identifier) = ${email}`,
-  );
-  await db.execute(
-    sql`DELETE FROM public.checkout_draft WHERE lower(buyer ->> 'email') = ${email}`,
-  );
+  await deleteAddressTraces(db, email);
   // A purchase always holds its orders; counted too, so a customer is deleted only when nothing
   // of the accounting record points at them.
   const referenced = await count(
@@ -293,7 +387,7 @@ export async function eraseCustomer(
   );
   if (referenced === 0) {
     await deleteCustomer(db, id);
-    return { outcome: "completed", photosKept: 0, reviewTags: [] };
+    return { photosKept: 0, reviewTags: [] };
   }
   await pseudonymiseOrders(db, id, now);
   await pseudonymiseRecipients(db, id, now);
@@ -307,10 +401,80 @@ export async function eraseCustomer(
     now,
   );
   await pseudonymiseCustomer(db, id, now);
+  return { photosKept, reviewTags: redacted.flatMap(reviewTags) };
+}
+
+const EmailRowSchema = z.object({ email_normalised: z.string() });
+
+async function emailOf(db: AccountExecutor, id: string): Promise<string> {
+  const [row] = await db.execute(sql`
+    SELECT email_normalised FROM public.customer WHERE id = ${id}::uuid`);
+  return EmailRowSchema.parse(row).email_normalised;
+}
+
+/**
+ * An added address erased on its own (its guest privacy link): the customer leaves the account
+ * and the account's claims for that address go; the account itself stays.
+ */
+async function detachFromAccount(
+  db: AccountExecutor,
+  id: string,
+  userId: string,
+  email: string,
+): Promise<void> {
+  await db.execute(
+    sql`UPDATE public.customer SET user_id = NULL WHERE id = ${id}::uuid`,
+  );
+  await db.execute(sql`
+    DELETE FROM public.buyer_email_claim
+    WHERE user_id = ${userId}::uuid AND lower(email_normalised) = ${email.toLowerCase()}`);
+}
+
+/**
+ * Spec 018 §5.2's erasure of one buyer, in the caller's `system` transaction. Waits (changing
+ * nothing) while a live or test order of theirs is outside Settled. For an account's primary
+ * customer it also erases each customer the account added, exactly as the primary, then the
+ * account: its provider links, add-email claims, pending provider links and sign-in user (S.8).
+ */
+export async function eraseCustomer(
+  db: AccountExecutor,
+  customerId: string,
+  now: Date,
+  store?: PrivateStore,
+): Promise<ErasureResult> {
+  const id = z.uuid().parse(customerId);
+  const scope = await erasureScope(db, id);
+  if (scope === null) {
+    return { outcome: "completed", photosKept: 0, reviewTags: [] };
+  }
+  const { customer, added } = scope;
+  if ((await openOrdersOf(db, [id, ...added])) > 0) {
+    return { outcome: "waiting_open_orders", photosKept: 0, reviewTags: [] };
+  }
+  const erased: Erased[] = [];
+  for (const addedId of added) {
+    erased.push(
+      await eraseOne(db, addedId, await emailOf(db, addedId), now, store),
+    );
+  }
+  if (customer.user_id !== null && customer.primary) {
+    if (customer.user_email !== null) {
+      await deleteAddressTraces(db, customer.user_email);
+    }
+    await deleteBuyerUser(db, customer.user_id);
+  } else if (customer.user_id !== null) {
+    await detachFromAccount(
+      db,
+      id,
+      customer.user_id,
+      customer.email_normalised,
+    );
+  }
+  erased.push(await eraseOne(db, id, customer.email_normalised, now, store));
   return {
     outcome: "completed",
-    photosKept,
-    reviewTags: [...new Set(redacted.flatMap(reviewTags))],
+    photosKept: erased.reduce((sum, one) => sum + one.photosKept, 0),
+    reviewTags: [...new Set(erased.flatMap((one) => one.reviewTags))],
   };
 }
 
@@ -538,8 +702,9 @@ export async function runPrivacySlaCheck(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Accounts whose last sign-in and latest order are both at or before `cutoff`, with reminder
- * consent off: each is closed with erasure semantics. An account with an open order waits.
+ * Accounts whose last sign-in and latest order (on any of its addresses) are both at or before
+ * `cutoff`, with reminder consent off: each primary is closed with erasure semantics, its added
+ * customers with it. An account with an open order waits.
  */
 export async function closeInactiveAccounts(
   db: AccountExecutor,
@@ -554,10 +719,13 @@ export async function closeInactiveAccounts(
   const candidates = (
     await db.execute(sql`
       SELECT c.id FROM public.customer c
-      WHERE c.user_id IS NOT NULL AND NOT c.redacted AND NOT c.reminder_consent
+      JOIN public.users u ON u.id = c.user_id
+                         AND lower(u.email) = lower(c.email_normalised)
+      WHERE NOT c.redacted AND NOT c.reminder_consent
         AND COALESCE(c.last_signed_in_at, c.created_at) <= ${ts(cutoff)}
         AND COALESCE((SELECT max(o.created_at) FROM public."order" o
-                      WHERE o.customer_id = c.id), c.created_at) <= ${ts(cutoff)}
+                      JOIN public.customer a ON a.id = o.customer_id
+                      WHERE a.user_id = c.user_id), c.created_at) <= ${ts(cutoff)}
       ORDER BY c.id`)
   ).map((row) => z.object({ id: z.uuid() }).parse(row).id);
   let closed = 0;

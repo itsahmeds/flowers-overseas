@@ -1679,6 +1679,12 @@
         "paste": "Or paste this link into your browser:",
         "ignore": "If you did not ask for this file, message us.",
         "why": "You receive this email because you asked for a copy of your data."
+      },
+      "addEmail": {
+        "subject": "Add this email to your account",
+        "body": "Someone signed in to a Flowers Overseas account asked to add this address. If it was you, open this link on the device where you are signed in. It works once, for one hour.",
+        "button": "Add this email",
+        "why": "You receive this email because someone asked to add this address to a Flowers Overseas account."
       }
     },
     "floristPayoutStatement": {
@@ -2263,6 +2269,40 @@
         "useBy": "Use by",
         "state": "State"
       }
+    },
+    "emails": {
+      "heading": "Your emails",
+      "primary": "You sign in with this email.",
+      "add": "Add the email you ordered with",
+      "addHint": "We send a link to that address. Orders placed with it then show here.",
+      "send": "Send link",
+      "sent": "Check that inbox. The link works once, for one hour.",
+      "limit": "You can add up to three emails. Remove one to add another.",
+      "remove": "Remove",
+      "removed": "Removed. Orders placed with that email no longer show here.",
+      "relayCard": "Signed in with a private Apple email? Add the email you ordered with to see those orders.",
+      "confirmTitle": "Add this email to your account?",
+      "confirmButton": "Add email",
+      "confirmSignIn": "Sign in on this device, then open the link again.",
+      "taken": "This email belongs to another account. Contact us if that is not right.",
+      "added": "Added. Orders placed with this email now show here.",
+      "refusedPrimary": "You already sign in with this email.",
+      "refusedAdded": "You have already added this email.",
+      "expired": "This link has been used or is more than an hour old. Send a new one from Your details.",
+      "toDetails": "Go to Your details",
+      "confirmAccount": "Your account",
+      "confirmAdding": "Email to add",
+      "signInTitle": "Sign in to add this email",
+      "toAccount": "Go to your account"
+    },
+    "signInMethods": {
+      "heading": "How you sign in",
+      "email": "Email link",
+      "disconnect": "Disconnect",
+      "provider": "{provider, select, google {Google} apple {Apple} other {Another sign-in}}",
+      "linked": "Linked {date}",
+      "note": "Disconnect stops that way of signing in. The email link to your address always stays.",
+      "disconnected": "{provider, select, google {Google} apple {Apple} other {That sign-in}} is disconnected."
     }
   },
   "reviews": {

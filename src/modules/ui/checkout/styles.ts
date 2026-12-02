@@ -30,6 +30,8 @@ export const BUTTON_SKINS = {
     "bg-transparent text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-paper-2",
   /** In progress (`useFormStatus`): the strong poppy, still focusable. */
   busy: "bg-accent-strong text-on-accent",
+  /** Ink fill: `.hme .btn`, the account's relay card (spec 018 S.4; TASK-416). */
+  ink: "bg-ink text-paper hover:bg-ink-2",
 } as const;
 
 export type ButtonSkin = keyof typeof BUTTON_SKINS;
@@ -44,6 +46,8 @@ export const BUTTON_SIZES = {
   send: "min-h-(--control-send) w-full px-[28px] py-[10px] text-[19px]",
   /** `.s10-bar .btn`: the sticky bar's action, 52 px, wraps. */
   bar: "min-h-[52px] flex-1 px-[16px] text-ui",
+  /** `.em-add .btn`: beside a 50 px field, 50 px, 16 px type (spec 018 S.4; TASK-416). */
+  field: "min-h-[50px] px-[24px] text-ui",
 } as const;
 
 export type ButtonSize = keyof typeof BUTTON_SIZES;

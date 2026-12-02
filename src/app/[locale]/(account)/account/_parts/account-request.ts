@@ -104,6 +104,19 @@ export function detailsPath(locale: LocaleCode): string {
   return `/${locale}/account/details`;
 }
 
+/**
+ * The `system` context for the account's emails and sign-in methods (spec 018 §14
+ * A-founder-2026-10-25a S.4; TASK-416): `accounts` and `buyer_email_claim` are `system` only, and
+ * every call names the user the server resolved from the session.
+ */
+export const asSystemEmails: AccountRunner =
+  systemAccountRunner("account.emails");
+
+/** `/{locale}/account/emails/confirm`: T19's link opens this (S.4). */
+export function emailConfirmPath(locale: LocaleCode): string {
+  return `/${locale}/account/emails/confirm`;
+}
+
 /** `/{locale}/account/credit` (spec 050 §5.3; TASK-486). */
 export function creditPath(locale: LocaleCode): string {
   return `/${locale}/account/credit`;

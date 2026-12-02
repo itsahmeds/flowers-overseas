@@ -47,8 +47,12 @@ import {
   type SetCookie,
   serialiseSetCookie,
 } from "../../src/lib/auth/surface.ts";
+import { eraseCustomer } from "../../src/jobs/privacy.ts";
+import type { AccountExecutor } from "../../src/modules/customers/buyer-account.ts";
 import { capturingMailer } from "../../src/modules/notifications/mailer.ts";
+import { insertPlacedOrder, walkOrderTo } from "../fixtures/order-state.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
+import { country, recipient } from "./support/rows.ts";
 import {
   asApp,
   probeLocalServer,
@@ -854,6 +858,57 @@ describe.skipIf(server.url === undefined)(
           "/en/account?state=provider-error",
         );
         expect(issuerRequests).toEqual([]);
+      });
+    });
+
+    describe("erasure and a later sign-in (T-72, AC-72)", () => {
+      it("after erasure the same Google sub signs in to a new account that lists no order", async () => {
+        const email = `er.${randomUUID().slice(0, 8)}@gmail.com`;
+        const claims = { sub: "g-erase-1", email, email_verified: true };
+        await signInWith("google", claims);
+        const [first] = await scratch.sql<
+          { customer_id: string; user_id: string }[]
+        >`
+          SELECT c.id AS customer_id, c.user_id FROM customer c
+          JOIN users u ON u.id = c.user_id WHERE u.email = ${email}`;
+        await scratch.sql.begin(async (tx) => {
+          const countryId = await country(tx);
+          const recipientId = await recipient(tx, first!.customer_id);
+          const orderId = await insertPlacedOrder(tx, {
+            customerId: first!.customer_id,
+            recipientId,
+            countryId,
+            mode: "live",
+          });
+          await walkOrderTo(tx, orderId, "closed");
+        });
+        expect(
+          (
+            await run((db) =>
+              eraseCustomer(
+                db as unknown as AccountExecutor,
+                first!.customer_id,
+                new Date(),
+              ),
+            )
+          ).outcome,
+        ).toBe("completed");
+        expect(await counts("g-erase-1", email)).toEqual({
+          accounts: 0,
+          pending: 0,
+          users: 0,
+        });
+        const again = await signInWith("google", claims);
+        expect(again.headers.get("location")).toBe("/en/account");
+        const [second] = await scratch.sql<
+          { user_id: string; orders: number }[]
+        >`
+          SELECT a.user_id,
+                 (SELECT count(*)::int FROM "order" o JOIN customer c ON c.id = o.customer_id
+                  WHERE c.user_id = a.user_id) AS orders
+          FROM accounts a WHERE a.provider_account_id = 'g-erase-1'`;
+        expect(second!.user_id).not.toBe(first!.user_id);
+        expect(second!.orders).toBe(0);
       });
     });
 

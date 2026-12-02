@@ -6751,5 +6751,141 @@
   "shop.toolbar.disclosureWithMargin": {
     "source": "machine",
     "sourceHash": "c769b88a4d7194698091167f1f0f308ff65a679e631822cc8a0369eb12df6d2d"
+  },
+  "account.emails.heading": {
+    "source": "machine",
+    "sourceHash": "16477552d9746db95f83af6f47fe3d654f7057b1f8f68a5f00a8b6b7933e4c16"
+  },
+  "account.emails.primary": {
+    "source": "machine",
+    "sourceHash": "692eb694dafe41f56fc950b5c78d30f234b728ae73b4cf3af0dec95496aa361b"
+  },
+  "account.emails.add": {
+    "source": "machine",
+    "sourceHash": "9dc5a25993fb4520077d2727b79f0312263301b763e7b2786543bbd08628cb48"
+  },
+  "account.emails.addHint": {
+    "source": "machine",
+    "sourceHash": "d467dbc3af58b7776a201b4c21efea92a88c9b80c8abe968cd89ba3b94147332"
+  },
+  "account.emails.send": {
+    "source": "machine",
+    "sourceHash": "b386634c8b4382c837083126db57b819a9ec415563057903646df6121dd026d1"
+  },
+  "account.emails.sent": {
+    "source": "machine",
+    "sourceHash": "e803a9bead3ef2923c3c2f68ddb71bae5baedabce6cc0ceac39494a1d4e34def"
+  },
+  "account.emails.limit": {
+    "source": "machine",
+    "sourceHash": "4076ef9039558e4d4958af16df18a9adfcbe2178ab1129aacb3fb0344968d3f0"
+  },
+  "account.emails.remove": {
+    "source": "machine",
+    "sourceHash": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282"
+  },
+  "account.emails.removed": {
+    "source": "machine",
+    "sourceHash": "12fee88a760b64d4e3f42879e69da8094260d264af0f3e54ffd5b58c95722f16"
+  },
+  "account.emails.relayCard": {
+    "source": "machine",
+    "sourceHash": "a7cbc16a67b4b84eeda426657706a191c434ca5d1c6c9912e2428118e220c2a6"
+  },
+  "account.emails.confirmTitle": {
+    "source": "machine",
+    "sourceHash": "b5b382c15fa06573931bd828a04a28fee71c8bf28885bd0aca339320fdc14c79"
+  },
+  "account.emails.confirmButton": {
+    "source": "machine",
+    "sourceHash": "bfe6b5725f300b5b310b2248bf229999347c10b5fb03f9ca636b0ade2d097542"
+  },
+  "account.emails.confirmSignIn": {
+    "source": "machine",
+    "sourceHash": "7f8295a2dce081c11e099fc77bdfbe6bda4cc72c73450e201946cbb06dc57a49"
+  },
+  "account.emails.taken": {
+    "source": "machine",
+    "sourceHash": "2995b921af904f3fdb387bee60c6bb86b972f3fb66c6dd476d40882efe8f0dcd"
+  },
+  "account.emails.added": {
+    "source": "machine",
+    "sourceHash": "6c3c802ce247226e438b9f6b4ba64d334402b75431b28f2a89fa90ff68ed679c"
+  },
+  "account.emails.refusedPrimary": {
+    "source": "machine",
+    "sourceHash": "edce0e5964df8002dd1938ef717a3181004f20bdb3bcfceb9afb65e331e03611"
+  },
+  "account.emails.refusedAdded": {
+    "source": "machine",
+    "sourceHash": "61df101c6d260315b59a2ac47aca56182785e20400d19413eeb57d46eac58c46"
+  },
+  "account.emails.expired": {
+    "source": "machine",
+    "sourceHash": "43abcd85579e1855857e26bada66432b0818941fbb80e7d6aa727d3d5920c65d"
+  },
+  "account.emails.toDetails": {
+    "source": "machine",
+    "sourceHash": "85bb789752511cf50fcab0cb07b624db71785947b585e4d8cb5d97e314fac23f"
+  },
+  "account.emails.confirmAccount": {
+    "source": "machine",
+    "sourceHash": "dbb5f6371b6a2a677f09c24d17fdc581132a41881a818469a92b58588e8764bc"
+  },
+  "account.emails.confirmAdding": {
+    "source": "machine",
+    "sourceHash": "24a0637d87e0ca8d728b74687e12f1cf90cf203274610fe3e15bb1960eb125c0"
+  },
+  "account.emails.signInTitle": {
+    "source": "machine",
+    "sourceHash": "345cd7641ff41242c083f0e56f9bc71008a62a18245de92219c400c07645adee"
+  },
+  "account.emails.toAccount": {
+    "source": "machine",
+    "sourceHash": "c81f18494bc04e31dadf7c7d503ceeedbfc00c4d70259a90cfad38d27b530b81"
+  },
+  "account.signInMethods.heading": {
+    "source": "machine",
+    "sourceHash": "700286d6b0a8a8c9447ecf4be31f8bafae14db1f62b2a5bda60904bc6e3fc9bb"
+  },
+  "account.signInMethods.email": {
+    "source": "machine",
+    "sourceHash": "6f0d2f54ee125df8d3beba59ce1b39d03b5252be267cf8e9e678851cbeeee4ca"
+  },
+  "account.signInMethods.disconnect": {
+    "source": "machine",
+    "sourceHash": "acfc5be785a9bb3da11c9f05adb69bd5633096f09002aa44813a1b3207e912ad"
+  },
+  "account.signInMethods.provider": {
+    "source": "machine",
+    "sourceHash": "e67d0f602d7571c6963e0d78f3b809eda2d8ac68c4aaff709844c926dc7b5ee4"
+  },
+  "account.signInMethods.linked": {
+    "source": "machine",
+    "sourceHash": "619b362c09be17b5c0520ee27cc14dcbb006c6d13a0e5d0b893276aaaff5ddbf"
+  },
+  "account.signInMethods.note": {
+    "source": "machine",
+    "sourceHash": "3cd9089644bbbaf9289adbcada720888bb9d02afcdaf9fd7b58016fe2f66092c"
+  },
+  "account.signInMethods.disconnected": {
+    "source": "machine",
+    "sourceHash": "aad7f05a5cf1d92517489a21e11f6815683b98e6ca9643d25dcd4b0254a19027"
+  },
+  "emails.account.addEmail.subject": {
+    "source": "machine",
+    "sourceHash": "0ed54aed9bb12d3c0fcb35440d2273e4040988b4e410765d9c932f117b4a8de1"
+  },
+  "emails.account.addEmail.body": {
+    "source": "machine",
+    "sourceHash": "6f89142b96364e780e400d00775d0e65852e39ceb8c7b86b37ffed73eea510f5"
+  },
+  "emails.account.addEmail.button": {
+    "source": "machine",
+    "sourceHash": "4871cebd304b24d0d35e5cc4ed43aed66584187b39a3734c662f370ccefad2b0"
+  },
+  "emails.account.addEmail.why": {
+    "source": "machine",
+    "sourceHash": "1067854caa0598b3533af10032856f88e6016bde56c4127fbcf209bb88294ac8"
   }
 }

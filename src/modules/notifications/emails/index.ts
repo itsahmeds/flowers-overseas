@@ -246,3 +246,9 @@ export {
   renderWaitlistConfirmEmail,
   type WaitlistConfirmEmailInput,
 } from "./waitlist";
+
+// Spec 018 §14 A-founder-2026-10-25a S.4's T19, the add-email link (TASK-416).
+export {
+  type AccountAddEmailInput,
+  renderAccountAddEmail,
+} from "./account-add-email";
