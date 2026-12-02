@@ -449,6 +449,8 @@ export async function startPayment(
           currency: purchase.buyer_currency_code,
         },
         sources,
+        // Spec 014 AC-11: the table of the processor this payment is created on.
+        d.processor === "airwallex" ? "airwallex" : "stripe",
       ).providerTypes;
       const [first, ...rest] = types;
       if (first === undefined) return { kind: "payments_unavailable" };

@@ -478,8 +478,17 @@ vi.mock("../../src/app/[locale]/(checkout)/checkout/pay-actions.ts", () => ({
   payDeclinedAction: vi.fn(),
 }));
 
-const { planPreContractRows, preContractRows } =
+const { payVariantPath, planPreContractRows, preContractRows } =
   await import("../../src/app/[locale]/(checkout)/_views/PayStep.tsx");
+
+describe("step 4's address per payment variant (spec 014 AC-21; TASK-502)", () => {
+  it("asks for the hosted page's policy with `pay=hosted` and for Stripe's without", () => {
+    expect(payVariantPath("pl", true)).toBe(
+      "/pl/checkout?step=review&pay=hosted",
+    );
+    expect(payVariantPath("en-gb", false)).toBe("/en-gb/checkout?step=review");
+  });
+});
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const en = createTranslator({

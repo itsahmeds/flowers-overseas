@@ -358,10 +358,11 @@ export async function payAction(
   if (
     outcome.kind === "redirect" &&
     (outcome.discountChanged !== undefined ||
-      outcome.reductionsChanged !== undefined)
+      outcome.reductionsChanged !== undefined ||
+      outcome.methodsChanged !== undefined)
   ) {
     // Spec 047 (AC-14), spec 050 (AC-20): nothing placed; step 4 names the old and new totals
-    // from the echo.
+    // from the echo. Spec 014 AC-4: nothing charged; step 4 says the payment options changed.
     const encoded = encodeCheckoutEcho({
       step: "review",
       line: 1,
@@ -374,6 +375,7 @@ export async function payAction(
       ...(outcome.reductionsChanged === undefined
         ? {}
         : { reductionsChanged: outcome.reductionsChanged }),
+      ...(outcome.methodsChanged === undefined ? {} : { methodsChanged: true }),
     });
     if (encoded !== null) {
       (await cookies()).set(
@@ -381,6 +383,10 @@ export async function payAction(
         encoded,
         checkoutEchoCookieAttributes(bound.data),
       );
+    }
+    // Spec 014 AC-4: the basket was placed before the processor answered; clear its count.
+    if (outcome.methodsChanged !== undefined) {
+      (await cookies()).delete(BASKET_COOKIE_NAME);
     }
     return { kind: "redirect", location: outcome.location };
   }

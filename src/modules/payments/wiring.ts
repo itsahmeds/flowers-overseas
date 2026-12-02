@@ -26,6 +26,8 @@ import {
   methodSourcesFromFlags,
   registerStripePaymentSteps,
 } from "./pay-step.ts";
+import { registerAirwallexPaymentSteps } from "./airwallex/steps.ts";
+import { airwallexProviderFromEnv } from "./provider-env.ts";
 import { createStripeProvider } from "./stripe/adapter.ts";
 
 let registered = false;
@@ -55,6 +57,21 @@ export function ensureStripePaymentSteps(): void {
     return;
   }
   if (secretKey === "" || publishableKey === "") return;
+  const methodSources = methodSourcesFromFlags((key) =>
+    isRegisteredFlagKey(key) ? isEnabled(key) : Promise.resolve(false),
+  );
+  const riskFlag = (key: string): Promise<boolean> =>
+    isRegisteredFlagKey(key) ? isEnabled(key) : Promise.resolve(false);
+  // Spec 014 §5.2 (TASK-502): the Airwallex steps, held for the routed steps, only when all four
+  // `AIRWALLEX_*` keys are set. `processorFor` still answers `stripe` until the founder switches
+  // the Airwallex kill switch and a destination's fallback flag on in admin.
+  const airwallex = airwallexProviderFromEnv();
+  if (airwallex !== null) {
+    registerAirwallexPaymentSteps({
+      routingReady: () => true,
+      deps: { provider: () => airwallex, methodSources, riskFlag },
+    });
+  }
   registerStripePaymentSteps({
     routingReady: () => true,
     deps: {
@@ -64,12 +81,9 @@ export function ensureStripePaymentSteps(): void {
           webhookSecret: env.STRIPE_WEBHOOK_SECRET ?? "",
         }),
       publishableKey,
-      methodSources: methodSourcesFromFlags((key) =>
-        isRegisteredFlagKey(key) ? isEnabled(key) : Promise.resolve(false),
-      ),
+      methodSources,
       // Spec 021 (TASK-493): `risk.pay_pause` for the pay-step pre-check.
-      riskFlag: (key) =>
-        isRegisteredFlagKey(key) ? isEnabled(key) : Promise.resolve(false),
+      riskFlag,
     },
   });
 }

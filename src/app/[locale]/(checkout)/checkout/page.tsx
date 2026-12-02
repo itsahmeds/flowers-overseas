@@ -30,7 +30,11 @@ import {
 } from "@/modules/checkout";
 import { TRANSACTIONAL_ROBOTS_META } from "@/modules/seo";
 import { CheckoutStatePage, CheckoutStepPage } from "../_views/CheckoutView";
-import { AttemptsEndedPage, UnpaidPayPage } from "../_views/PayStep";
+import {
+  AttemptsEndedPage,
+  METHODS_CHANGED_KEY,
+  UnpaidPayPage,
+} from "../_views/PayStep";
 import { CheckoutAnalytics } from "../../page-analytics";
 import { ensureCheckoutAccess } from "./account-source";
 import { checkoutAction, signOutFromCheckout } from "./actions";
@@ -102,6 +106,10 @@ export default async function CheckoutPage({
     if (confirmation.kind !== "placed" || unpaid === null) {
       redirect(`/${locale}/checkout/done`);
     }
+    // Spec 014 AC-4 (TASK-502): the press found the payment options changed; say so once.
+    const changed =
+      decodeCheckoutEcho(jar.get(CHECKOUT_ECHO_COOKIE_NAME)?.value)
+        ?.methodsChanged === true;
     return (
       <main id="main">
         {await UnpaidPayPage({
@@ -109,6 +117,7 @@ export default async function CheckoutPage({
           mode: screen.mode,
           confirmation,
           unpaid,
+          ...(changed ? { notice: METHODS_CHANGED_KEY } : {}),
         })}
       </main>
     );

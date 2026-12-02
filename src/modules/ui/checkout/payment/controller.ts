@@ -73,6 +73,12 @@ export interface PanelPreparation {
 
 export type PayAnswer =
   | { readonly kind: "confirm"; readonly clientSecret: string }
+  /** Spec 014 §5.2: an Airwallex intent, for the hosted panel's redirect (`hosted-controller.ts`). */
+  | {
+      readonly kind: "hosted";
+      readonly intentId: string;
+      readonly clientSecret: string;
+    }
   | { readonly kind: "error"; readonly messageKey: string }
   | { readonly kind: "redirect"; readonly location: string };
 export type DeclineAnswer =
@@ -199,6 +205,10 @@ export function createPaymentController(deps: PaymentControllerDeps) {
       }
       if (answer.kind === "error") {
         return { kind: "message", messageKey: answer.messageKey };
+      }
+      // A Stripe panel's press is tagged Stripe, so the server never answers the hosted page here.
+      if (answer.kind === "hosted") {
+        return { kind: "message", messageKey: deps.unavailableKey };
       }
       const confirmed = await stripe.confirmPayment({
         elements,

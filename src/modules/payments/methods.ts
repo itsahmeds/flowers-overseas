@@ -20,6 +20,13 @@
  * Link (§14 A-founder-2026-10-25a X.5, X.6; TASK-421) is its own Stripe type, `link`, in the
  * intent's `payment_method_types` exactly when `payments.method.link` is on. The flag keys follow
  * X.6's spelling (`payments.method.apple_pay`), seeded off by migration `0062`.
+ *
+ * **The processor dimension** (spec 014 §5.2 "Methods per buyer country", §13 Q3, AC-11;
+ * TASK-502): each processor has its own table. Airwallex's offers card, Apple Pay and Google Pay
+ * for every declared buyer country in GBP, EUR and PLN, read from the same `payment-methods.ts`
+ * rows and the same flags as Stripe's (parity, spec 013 Q5); its BLIK, Przelewy24, iDEAL,
+ * Bancontact and Klarna rows carry `offered: false`, so neither a flag nor a config row can turn
+ * one on: that is a later task with its own AC.
  */
 import { PAYMENT_METHODS, type PaymentMethod } from "@/config/payment-methods";
 
@@ -31,6 +38,10 @@ export const paymentMethodIds = [
   "google-pay",
   "link",
   "blik",
+  "p24",
+  "ideal",
+  "bancontact",
+  "klarna",
 ] as const;
 export type PaymentMethodCapabilityId = (typeof paymentMethodIds)[number];
 
@@ -43,6 +54,11 @@ export interface MethodCapability {
   readonly buyerCountries: "any" | readonly string[];
   /** The `payment-methods.ts` ids whose `available` (any of them) makes this row available. */
   readonly configIds: readonly string[];
+  /**
+   * `false`: the processor cannot offer this method yet, whatever its config row and flag say
+   * (spec 014 §13 Q3). Absent: offered when available and flagged.
+   */
+  readonly offered?: false;
 }
 
 export const METHOD_CAPABILITIES: readonly MethodCapability[] = Object.freeze([
@@ -83,6 +99,66 @@ export const METHOD_CAPABILITIES: readonly MethodCapability[] = Object.freeze([
   },
 ]);
 
+/** The two processors a new payment may be taken by (spec 014 §5.2), as this table names them. */
+export type MethodProcessor = "stripe" | "airwallex";
+
+/** Airwallex's rows (the file header; spec 014 AC-11). Every non-card row is not offered. */
+export const AIRWALLEX_METHOD_CAPABILITIES: readonly MethodCapability[] =
+  Object.freeze([
+    ...METHOD_CAPABILITIES.filter((capability) =>
+      ["card", "apple-pay", "google-pay"].includes(capability.id),
+    ),
+    {
+      id: "blik",
+      providerType: "blik",
+      currencies: ["PLN"],
+      buyerCountries: ["PL"],
+      configIds: ["blik"],
+      offered: false,
+    },
+    {
+      id: "p24",
+      providerType: "p24",
+      currencies: ["PLN", "EUR"],
+      buyerCountries: ["PL"],
+      configIds: [],
+      offered: false,
+    },
+    {
+      id: "ideal",
+      providerType: "ideal",
+      currencies: ["EUR"],
+      buyerCountries: ["NL"],
+      configIds: [],
+      offered: false,
+    },
+    {
+      id: "bancontact",
+      providerType: "bancontact",
+      currencies: ["EUR"],
+      buyerCountries: ["BE"],
+      configIds: [],
+      offered: false,
+    },
+    {
+      id: "klarna",
+      providerType: "klarna",
+      currencies: ["GBP", "EUR", "PLN"],
+      buyerCountries: "any",
+      configIds: ["klarna"],
+      offered: false,
+    },
+  ]);
+
+/** Each processor's table (the file header). */
+export function methodCapabilitiesOf(
+  processor: MethodProcessor,
+): readonly MethodCapability[] {
+  return processor === "airwallex"
+    ? AIRWALLEX_METHOD_CAPABILITIES
+    : METHOD_CAPABILITIES;
+}
+
 /** The flag that switches one method on (global, X.6's spelling: `payments.method.apple_pay`). */
 export function methodFlagKey(id: PaymentMethodCapabilityId): string {
   return `payments.method.${id.replaceAll("-", "_")}`;
@@ -118,24 +194,33 @@ function serves(
   );
 }
 
+/**
+ * A config row settled by Stripe (the primary the footer names, §13 Q5) makes the method available
+ * on either processor: Airwallex is the stand-in for the same methods, never a wider list.
+ */
 function isAvailable(
   capability: MethodCapability,
   registry: readonly PaymentMethod[],
 ): boolean {
-  return registry.some(
-    (method) =>
-      capability.configIds.includes(method.id) &&
-      method.available &&
-      method.processor === "stripe",
+  return (
+    capability.offered !== false &&
+    registry.some(
+      (method) =>
+        capability.configIds.includes(method.id) &&
+        method.available &&
+        method.processor === "stripe",
+    )
   );
 }
 
+/** The methods `processor` offers for `selection` (the file header). Stripe's by default. */
 export function paymentMethodTypesFor(
   selection: MethodSelection,
   sources: MethodSources,
+  processor: MethodProcessor = "stripe",
 ): MethodTypes {
   const registry = sources.registry ?? PAYMENT_METHODS;
-  const capabilities = sources.capabilities ?? METHOD_CAPABILITIES;
+  const capabilities = sources.capabilities ?? methodCapabilitiesOf(processor);
   const methods = capabilities.filter(
     (capability) =>
       serves(capability, selection) &&

@@ -53,6 +53,8 @@
  */
 import type { DeploymentEnvironment, HostPlatform } from "./env.schema";
 import { MEDIA_ORIGIN } from "./media-origin";
+// Spec 014 §5.4 (TASK-502): the one constant naming Airwallex's origins, TASK-500's.
+import { AIRWALLEX_CSP_ORIGINS } from "../modules/payments/airwallex/version.ts";
 import type { HeaderRule } from "./robots-headers";
 
 import { CSP_HEADER, CSP_REPORT_ONLY_HEADER } from "./csp-response.ts";
@@ -336,6 +338,12 @@ export interface PayStepCspOptions extends CspOptions {
    * `form-action` is `'self'` and the two provider origins. Absent or false: the static value.
    */
   readonly providerForms?: boolean;
+  /**
+   * Spec 014 §5.4 "CSP", AC-21 (TASK-502): the processor step 4 is rendered for. `stripe` (the
+   * default) adds Stripe's sources; `airwallex` adds exactly `AIRWALLEX_CSP_ORIGINS` and no
+   * Stripe origin.
+   */
+  readonly processor?: "stripe" | "airwallex";
 }
 
 /**
@@ -360,6 +368,9 @@ export function payStepCspValue(
   if (!isCspNonce(options.nonce)) {
     throw new Error("payStepCspValue: the nonce is not a base64 CSP nonce");
   }
+  if (options.processor === "airwallex") {
+    return hostedPayStepCspValue(environment, options);
+  }
   const directives = staticDirectives(environment, options).map(
     ([name, values]): Directive => {
       switch (name) {
@@ -383,6 +394,42 @@ export function payStepCspValue(
           ];
         case "connect-src":
           return [name, [...values, ...PAY_STEP_STRIPE_SOURCES.connect]];
+        case "form-action":
+          return options.providerForms === true
+            ? [name, ["'self'", ...PROVIDER_FORM_ACTION_SOURCES]]
+            : [name, values];
+        default:
+          return [name, values];
+      }
+    },
+  );
+  return serialise(environment, directives);
+}
+
+/**
+ * Step 4's policy when the processor is Airwallex (spec 014 §5.4, AC-21; TASK-502): the static
+ * policy with `script-src` gaining the nonce, `'strict-dynamic'` (the nonced bundle inserts
+ * Airwallex.js after the press) and `AIRWALLEX_CSP_ORIGINS.script`. The hosted page is a
+ * top-level navigation, so `frame-src` and `connect-src` stay the static ones: no Stripe origin
+ * and no other Airwallex origin. `form-action` as on the Stripe variant.
+ */
+function hostedPayStepCspValue(
+  environment: DeploymentEnvironment,
+  options: PayStepCspOptions,
+): string {
+  const directives = staticDirectives(environment, options).map(
+    ([name, values]): Directive => {
+      switch (name) {
+        case "script-src":
+          return [
+            name,
+            [
+              ...values,
+              `'nonce-${options.nonce}'`,
+              "'strict-dynamic'",
+              ...AIRWALLEX_CSP_ORIGINS.script,
+            ],
+          ];
         case "form-action":
           return options.providerForms === true
             ? [name, ["'self'", ...PROVIDER_FORM_ACTION_SOURCES]]

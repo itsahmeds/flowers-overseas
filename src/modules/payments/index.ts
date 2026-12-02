@@ -257,3 +257,5 @@ export {
   type PlanPaymentClose,
   type PlanRefundRequest,
 } from "./plan.ts";
+// Spec 014 §7 (TASK-502): the hosted payment page's language for each of our locales.
+export { airwallexLocale } from "./airwallex/locale.ts";

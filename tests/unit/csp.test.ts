@@ -436,6 +436,6 @@ describe("next.config.ts wiring", () => {
     );
     expect(proxy).not.toContain("Content-Security-Policy");
     expect(proxy).not.toMatch(/\b(cspValue|cspHeader|securityHeaderRules)\b/u);
-    expect(proxy).toContain("checkoutCspHeaders(path, process.env)");
+    expect(proxy).toContain("checkoutCspHeaders(path, process.env,");
   });
 });

@@ -2798,6 +2798,14 @@
     "source": "human",
     "sourceHash": "2bb77efbe11ebb6abbf515fd9c7102a7fadb335faedda911e6d76276e5017a32"
   },
+  "payments.step.hostedNotice": {
+    "source": "human",
+    "sourceHash": "b241442b119c450a39a2738058f4d5e29188bdc8abd28a4c5569e6b416f6a1b9"
+  },
+  "payments.step.redirecting": {
+    "source": "human",
+    "sourceHash": "ddf809d5b0ff0aaa8c4c854ea2abd63c299d74d00bae951670daf52a2a1aa4d8"
+  },
   "payments.step.testLabel": {
     "source": "human",
     "sourceHash": "174229ead7ac7aaba8dd7642a990455ad83a2cdb2922caefba501873b7668384",

@@ -31,6 +31,7 @@ import {
   providerSignInCspValue,
 } from "./csp";
 import { cspEnforced } from "./csp-response.ts";
+import { airwallexConfig } from "./env.airwallex";
 import { appleProviderConfig, googleProviderConfig } from "./env.auth";
 import { type EnvSource, appEnvironment, hostPlatform } from "./env.schema";
 import { consentSources } from "../modules/analytics/consent-sources.ts";
@@ -54,6 +55,30 @@ export function stripeKeysConfigured(source: EnvSource): boolean {
 export function isCheckoutStepsPath(pathname: string): boolean {
   const { locale, rest } = parseLocaleFromPath(pathname);
   return locale !== undefined && rest === CHECKOUT_REST;
+}
+
+/**
+ * Step 4's hosted payment page variant (spec 014 §5.4, AC-21; TASK-502). The proxy reads no
+ * database, so it cannot know which processor a basket's destinations choose; the page does. The
+ * page therefore names its variant in its own address, `?step=review&pay=hosted`, and redirects
+ * to the address that matches the processor it prepared whenever the two differ
+ * (`_views/PayStep.tsx`). The proxy reads only that parameter: with all four `AIRWALLEX_*` keys
+ * set it sends the Airwallex policy for it, and it tells the page what the address asked for in
+ * `PAY_VARIANT_HEADER` (any client-sent copy dropped first). The parameter chooses a policy and
+ * nothing else: the processor itself is `processorFor`'s, on the server, at render and at Pay.
+ */
+export const PAY_VARIANT_PARAM = "pay";
+export const HOSTED_PAY_VARIANT = "hosted";
+export const PAY_VARIANT_HEADER = "x-fo-pay-variant";
+
+/** Whether the steps page's address asks for the hosted payment page variant. */
+export function asksForHostedVariant(search: URLSearchParams): boolean {
+  return search.get(PAY_VARIANT_PARAM) === HOSTED_PAY_VARIANT;
+}
+
+/** All four Airwallex keys are present (the test `airwallexProviderFromEnv()` registers on). */
+export function airwallexKeysConfigured(source: EnvSource): boolean {
+  return airwallexConfig(source, appEnvironment(source)) !== null;
 }
 
 export interface CheckoutCspHeader {
@@ -85,6 +110,7 @@ export function checkoutCspHeaders(
   pathname: string,
   source: EnvSource,
   makeNonce: () => string = newCspNonce,
+  hosted = false,
 ): readonly CheckoutCspHeader[] | null {
   if (!isCheckoutStepsPath(pathname)) return null;
   const stripe = stripeKeysConfigured(source);
@@ -98,7 +124,13 @@ export function checkoutCspHeaders(
     platform: hostPlatform(source),
   };
   const value = stripe
-    ? payStepCspValue(appEnvironment(source), { ...options, providerForms })
+    ? payStepCspValue(appEnvironment(source), {
+        ...options,
+        providerForms,
+        // Spec 014 AC-21: the hosted page variant's policy, only where Airwallex can be used.
+        processor:
+          hosted && airwallexKeysConfigured(source) ? "airwallex" : "stripe",
+      })
     : providerSignInCspValue(appEnvironment(source), options);
   return cspEnforced(source)
     ? [

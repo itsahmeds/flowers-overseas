@@ -1962,7 +1962,9 @@
       "testLabel": "Tryb testowy. Użyj karty testowej. Żadne prawdziwe pieniądze nie są przesyłane.",
       "total": "Razem",
       "totalIncluded": "{amount}, VAT and delivery included",
-      "whatYouBuy": "Co kupujesz"
+      "whatYouBuy": "Co kupujesz",
+      "hostedNotice": "Dane płatności wpiszesz na bezpiecznej stronie płatności.",
+      "redirecting": "Przechodzimy do bezpiecznej strony płatności…"
     }
   },
   "product": {

@@ -124,6 +124,8 @@ describe("processorFor (AC-1)", () => {
       .map((file) => file.slice(root.length + 1))
       .sort();
     expect(readers).toEqual([
+      // Spec 012's flags page names both in its confirm-text table (AC-1 allows it).
+      "app/admin/(signed-in)/flags/page.tsx",
       "config/feature-flags.ts",
       "modules/payments/monitor.ts",
       "modules/payments/processor.ts",

@@ -26,6 +26,19 @@ export type { PaymentErrorNoticeProps } from "./PaymentErrorNotice.tsx";
 export { PaymentPanel } from "./PaymentPanel.tsx";
 export type { PaymentPanelProps } from "./PaymentPanel.tsx";
 export { PreContractBlock } from "./PreContractBlock.tsx";
+// Spec 014 §5.3 (TASK-502): step 4 when the processor is Airwallex (the hosted payment page).
+export { HostedPaymentPanel } from "./HostedPaymentPanel.tsx";
+export type { HostedPaymentPanelProps } from "./HostedPaymentPanel.tsx";
+export {
+  AIRWALLEX_SDK_URL,
+  createHostedController,
+  hostedMethods,
+} from "./hosted-controller.ts";
+export type {
+  HostedCheckoutOptions,
+  HostedPanelPreparation,
+  HostedRedirect,
+} from "./hosted-controller.ts";
 export type { PreContractBlockProps } from "./PreContractBlock.tsx";
 // Spec 013 §14 A-founder-2026-10-25a (TASK-422): express checkout on step 3.
 export {
