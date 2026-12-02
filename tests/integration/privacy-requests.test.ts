@@ -176,8 +176,8 @@ async function added(tx: Tx, who: Buyer): Promise<Buyer> {
   const name = `Qwmarker ${unique("A")}`;
   const phone = `+4852${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
   const [row] = await tx<{ id: string }[]>`
-    INSERT INTO customer (email_normalised, user_id, name, phone_e164)
-    VALUES (${email}, ${who.userId}, ${name}, ${phone}) RETURNING id`;
+    INSERT INTO customer (email_normalised, user_id, user_linked_at, name, phone_e164)
+    VALUES (${email}, ${who.userId}, ${NOW.toISOString()}, ${name}, ${phone}) RETURNING id`;
   const customerId = row!.id;
   const [rec] = await tx<{ id: string }[]>`
     INSERT INTO recipient (customer_id, full_name, phone_e164)
@@ -444,18 +444,23 @@ describe.skipIf(server.url === undefined)(
           });
           const [rows] = await tx<
             {
-              kept: { redacted: boolean; user_id: string | null } | null;
+              kept: {
+                redacted: boolean;
+                user_id: string | null;
+                user_linked_at: string | null;
+              } | null;
               bare: number;
               orders: number;
             }[]
           >`
-            SELECT (SELECT json_build_object('redacted', redacted, 'user_id', user_id)
+            SELECT (SELECT json_build_object('redacted', redacted, 'user_id', user_id,
+                                             'user_linked_at', user_linked_at)
                     FROM customer WHERE id = ${withOrders.customerId}) AS kept,
                    (SELECT count(*)::int FROM customer WHERE id = ${bare.customerId}) AS bare,
                    (SELECT count(*)::int FROM "order" WHERE id = ${ordered}
                       AND customer_id = ${withOrders.customerId}) AS orders`;
           expect(rows).toEqual({
-            kept: { redacted: true, user_id: null },
+            kept: { redacted: true, user_id: null, user_linked_at: null },
             bare: 0,
             orders: 1,
           });
@@ -542,17 +547,19 @@ describe.skipIf(server.url === undefined)(
               users: number;
               accounts: number;
               user_id: string | null;
+              user_linked_at: Date | null;
               redacted: boolean;
             }[]
           >`
             SELECT (SELECT count(*)::int FROM users WHERE id = ${who.userId}) AS users,
                    (SELECT count(*)::int FROM accounts WHERE user_id = ${who.userId}) AS accounts,
-                   c.user_id, c.redacted
+                   c.user_id, c.user_linked_at, c.redacted
             FROM customer c WHERE c.id = ${extra.customerId}`;
           expect(row).toEqual({
             users: 1,
             accounts: 1,
             user_id: null,
+            user_linked_at: null,
             redacted: true,
           });
           expect(await markerHits(tx, extra)).toEqual([]);

@@ -4,7 +4,8 @@
 -- "Your emails" shows "Added {date}" under each added address. `buyer_email_claim` rows are swept
 -- a day after they expire (S.7) and `customer.created_at` is the guest's first order, so neither
 -- records the link. `confirmEmailClaim` sets this column in the transaction that sets `user_id`;
--- "Remove" and erasure clear it with `user_id`.
+-- "Remove" clears it with `user_id`, and erasure clears it when it pseudonymises the row. It is
+-- read only beside a `user_id` that matches the account, and a new link overwrites it.
 --
 -- No backfill: an address linked before this migration keeps NULL and renders without a date,
 -- never a made-up one. No RLS change: the table's policies already scope the column, and only

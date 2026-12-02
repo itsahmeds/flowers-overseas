@@ -115,7 +115,8 @@ export const customer = pgTable(
     /**
      * Spec 018 §14 A-founder-2026-10-25a S.4 (migration `0067_customer_user_linked_at`,
      * TASK-416): when an added address joined the account ("Added {date}"); set with `user_id` by
-     * `confirmEmailClaim`, cleared with it by Remove and erasure; NULL for a primary.
+     * `confirmEmailClaim`, cleared by Remove and by erasure's pseudonymisation; NULL for a
+     * primary.
      */
     userLinkedAt: timestamp("user_linked_at", { withTimezone: true }),
     /**
