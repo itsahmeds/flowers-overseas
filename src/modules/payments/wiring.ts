@@ -64,7 +64,7 @@ export function ensureStripePaymentSteps(): void {
     isRegisteredFlagKey(key) ? isEnabled(key) : Promise.resolve(false);
   // Spec 014 §5.2 (TASK-502): the Airwallex steps, held for the routed steps, only when all four
   // `AIRWALLEX_*` keys are set. `processorFor` still answers `stripe` until the founder switches
-  // `payments.airwallex` and a destination's `payments.fallback` on in admin.
+  // the Airwallex kill switch and a destination's fallback flag on in admin.
   const airwallex = airwallexProviderFromEnv();
   if (airwallex !== null) {
     registerAirwallexPaymentSteps({

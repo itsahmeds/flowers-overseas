@@ -94,6 +94,9 @@ const LATER_KEYS = [
   "payments.step.whatYouBuy",
   // Spec 014 §7 (TASK-501): the processor changed between step 3 and the press (AC-4).
   "payments.error.methodsChanged",
+  // Spec 014 §7 (TASK-502): the hosted payment page's notice and redirecting state.
+  "payments.step.hostedNotice",
+  "payments.step.redirecting",
 ];
 
 /** Every `payments.*` key main's catalogues hold. */
