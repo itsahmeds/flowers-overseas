@@ -162,37 +162,37 @@
       }
     },
     "emails": {
-      "heading": "Deine E-Mail-Adressen",
-      "primary": "Mit dieser Adresse meldest du dich an.",
-      "add": "Adresse hinzufügen, mit der du bestellt hast",
+      "heading": "Ihre E-Mail-Adressen",
+      "primary": "Mit dieser Adresse melden Sie sich an.",
+      "add": "Adresse hinzufügen, mit der Sie bestellt haben",
       "addHint": "Wir senden einen Link an diese Adresse. Bestellungen mit ihr erscheinen dann hier.",
       "send": "Link senden",
-      "sent": "Schau in dieses Postfach. Der Link funktioniert einmal, eine Stunde lang.",
-      "limit": "Du kannst bis zu drei Adressen hinzufügen. Entferne eine, um eine andere hinzuzufügen.",
+      "sent": "Sehen Sie in diesem Postfach nach. Der Link funktioniert einmal, eine Stunde lang.",
+      "limit": "Sie können bis zu drei Adressen hinzufügen. Entfernen Sie eine, um eine andere hinzuzufügen.",
       "remove": "Entfernen",
       "removed": "Entfernt. Bestellungen mit dieser Adresse erscheinen hier nicht mehr.",
-      "relayCard": "Mit einer privaten Apple-E-Mail angemeldet? Füge die Adresse hinzu, mit der du bestellt hast, um diese Bestellungen zu sehen.",
-      "confirmTitle": "Diese Adresse zu deinem Konto hinzufügen?",
+      "relayCard": "Mit einer privaten Apple-E-Mail angemeldet? Fügen Sie die Adresse hinzu, mit der Sie bestellt haben, um diese Bestellungen zu sehen.",
+      "confirmTitle": "Diese Adresse zu Ihrem Konto hinzufügen?",
       "confirmButton": "Adresse hinzufügen",
-      "confirmSignIn": "Melde dich auf diesem Gerät an und öffne den Link dann erneut.",
-      "taken": "Diese Adresse gehört zu einem anderen Konto. Schreib uns, falls das nicht stimmt.",
+      "confirmSignIn": "Melden Sie sich auf diesem Gerät an und öffnen Sie den Link dann erneut.",
+      "taken": "Diese Adresse gehört zu einem anderen Konto. Schreiben Sie uns, falls das nicht stimmt.",
       "added": "Hinzugefügt. Bestellungen mit dieser Adresse erscheinen jetzt hier.",
-      "refusedPrimary": "Mit dieser Adresse meldest du dich bereits an.",
-      "refusedAdded": "Diese Adresse hast du bereits hinzugefügt.",
-      "expired": "Dieser Link wurde schon verwendet oder ist älter als eine Stunde. Sende unter Deine Daten einen neuen.",
-      "toDetails": "Zu deinen Daten",
-      "confirmAccount": "Dein Konto",
+      "refusedPrimary": "Mit dieser Adresse melden Sie sich bereits an.",
+      "refusedAdded": "Diese Adresse haben Sie bereits hinzugefügt.",
+      "expired": "Dieser Link wurde schon verwendet oder ist älter als eine Stunde. Senden Sie unter Ihre Daten einen neuen.",
+      "toDetails": "Zu Ihren Daten",
+      "confirmAccount": "Ihr Konto",
       "confirmAdding": "Neue Adresse",
       "signInTitle": "Anmelden, um diese Adresse hinzuzufügen",
-      "toAccount": "Zu deinem Konto"
+      "toAccount": "Zu Ihrem Konto"
     },
     "signInMethods": {
-      "heading": "So meldest du dich an",
+      "heading": "So melden Sie sich an",
       "email": "Link per E-Mail",
       "disconnect": "Trennen",
       "provider": "{provider, select, google {Google} apple {Apple} other {Andere Anmeldung}}",
       "linked": "Verbunden am {date}",
-      "note": "Trennen beendet diese Art der Anmeldung. Der Link per E-Mail an deine Adresse bleibt immer.",
+      "note": "Trennen beendet diese Art der Anmeldung. Der Link per E-Mail an Ihre Adresse bleibt immer.",
       "disconnected": "{provider, select, google {Google} apple {Apple} other {Diese Anmeldung}} ist getrennt."
     }
   },
@@ -1050,10 +1050,10 @@
         "subject": "Ihr Link zur Sendungsverfolgung für Bestellung {reference}"
       },
       "addEmail": {
-        "subject": "Diese Adresse zu deinem Konto hinzufügen",
-        "body": "Jemand, der bei einem Flowers Overseas Konto angemeldet ist, möchte diese Adresse hinzufügen. Wenn du das warst, öffne diesen Link auf dem Gerät, auf dem du angemeldet bist. Er funktioniert einmal, eine Stunde lang.",
+        "subject": "Diese Adresse zu Ihrem Konto hinzufügen",
+        "body": "Jemand, der bei einem Flowers Overseas Konto angemeldet ist, möchte diese Adresse hinzufügen. Wenn Sie das waren, öffnen Sie diesen Link auf dem Gerät, auf dem Sie angemeldet sind. Er funktioniert einmal, eine Stunde lang.",
         "button": "Adresse hinzufügen",
-        "why": "Du erhältst diese E-Mail, weil jemand diese Adresse zu einem Flowers Overseas Konto hinzufügen möchte."
+        "why": "Sie erhalten diese E-Mail, weil jemand diese Adresse zu einem Flowers Overseas Konto hinzufügen möchte."
       }
     },
     "basketReminder": {

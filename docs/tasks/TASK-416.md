@@ -35,6 +35,7 @@ One dated bullet per `/review`, newest last.
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
 - **Copy slots (design PR 417, 2026-10-25).** S.9 has no key for: the "Linked {date}" and "Added {date}" lines, the line under "How you sign in", the refusals for the sign-in address and for an address already added, "Disconnected", the labels of the two masked addresses, and the heading and link of the confirm page without a session. Default as drawn: `[slot]`s. Add each as a key `reviewed: false` with a proposed English line listed in the PR for the founder's copy batch. Open with the founder.
+- **"Added {date}" has no data (2026-12-02, implementer, PR #621).** No column records when an address joined the account: `buyer_email_claim` rows are swept one day after they expire (S.7), and `customer.created_at` is the guest's first order, not the link. Rendering a date needs a column (`customer.linked_at` or similar) that S.7 does not list, so the added rows show the address and Remove only. Question to the founder: add the column in a follow-up task, or drop the line from the board? `open`.
 
 ## Progress
 
@@ -42,11 +43,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: `account-emails.ts` module, details sections, confirm page and action, relay card, T19, keys (en, de, pl), primary-first buyer context; integration and unit tests green, mutations red. PR #621.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #621 (one feature PR with TASK-417, no migration: 0059 already holds `buyer_email_claim`). `src/modules/customers/account-emails.ts` holds `requestAddEmail` (refuses the sign-in address, an address already added, a fourth, one under `invalid` and a malformed one, writing nothing; else one claim of the token's SHA-256 for one hour), `readEmailClaim` (the `GET`, consumes nothing), `confirmEmailClaim` (the `POST`: requester only, single use, one hour; links an unlinked non-redacted customer, creates one with only the address and user, or `taken` when another account holds the address as a customer or as its sign-in address, changing nothing), `removeAddedEmail` (only `user_id`, never the primary), `disconnectProvider`. Pages: "Your emails" and "How you sign in" on `account/details` (`EmailsSections.tsx`, `email-actions.ts`), `/{locale}/account/emails/confirm` (page, action, header), the relay card on the account home. `resolveBuyerContext` now picks the primary customer, so details, recipients, reminders and the checkout profile stay on it. T19 (`account-add-email.ts`, tag `account_add_email`) goes through the core's send counter (scope `add_email`, 5 an hour per address) and the global ceiling; the answer is `sent` either way. Logs carry state codes and the provider only. Keys: 34 new (`account.emails.*`, `account.signInMethods.*`, `emails.account.addEmail.*`) in en, de, pl, unreviewed. Tests: integration 15 in `tests/integration/account-emails.test.ts`, unit 10 in `tests/unit/account-add-email.test.ts`. Carry-forwards: T-68's e2e half (the browser journey through the confirm page) is not written; axe and baselines are TASK-424's; the "Added {date}" line waits on the escalation above.

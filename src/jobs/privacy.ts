@@ -162,11 +162,17 @@ export async function openOrderCount(
 ): Promise<number> {
   const id = z.uuid().parse(customerId);
   const scope = await erasureScope(db, id);
-  const ids = [id, ...(scope?.added ?? [])];
+  return openOrdersOf(db, [id, ...(scope?.added ?? [])]);
+}
+
+async function openOrdersOf(
+  db: AccountExecutor,
+  customerIds: readonly string[],
+): Promise<number> {
   return count(
     db,
     sql`SELECT count(*)::int AS count FROM public."order"
-        WHERE customer_id IN (${uuidList(ids)}) AND mode <> 'demo'
+        WHERE customer_id IN (${uuidList(customerIds)}) AND mode <> 'demo'
           AND status NOT IN (${SETTLED_LIST})`,
   );
 }
@@ -441,10 +447,10 @@ export async function eraseCustomer(
   if (scope === null) {
     return { outcome: "completed", photosKept: 0, reviewTags: [] };
   }
-  if ((await openOrderCount(db, id)) > 0) {
+  const { customer, added } = scope;
+  if ((await openOrdersOf(db, [id, ...added])) > 0) {
     return { outcome: "waiting_open_orders", photosKept: 0, reviewTags: [] };
   }
-  const { customer, added } = scope;
   const erased: Erased[] = [];
   for (const addedId of added) {
     erased.push(

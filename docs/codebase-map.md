@@ -18,7 +18,7 @@ task actually touches.
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +160 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +27 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +27 |
-| `customers` | Public barrel for `customers` (customers,… | 019 | `integration/waitlist.test.ts`, `unit/account-details-form.test.ts` +2 |
+| `customers` | Public barrel for `customers` (customers,… | 019 | `integration/buyer-providers.test.ts`, `integration/waitlist.test.ts` +3 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +67 |
 | `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +185 |
@@ -139,10 +139,14 @@ task actually touches.
 | `[locale]/(account)/account/credit/page.tsx` | The buyer's store credit: balances, every grant… | 050 |
 | `[locale]/(account)/account/details/DetailsForm.tsx` | The details form (`account-details-*` "the… | 018 |
 | `[locale]/(account)/account/details/DetailsView.tsx` | `account-details-*`: the | 018 |
+| `[locale]/(account)/account/details/EmailsSections.tsx` | `account-details-*` "Your emails" and "How you… | 018 |
 | `[locale]/(account)/account/details/actions.ts` | The details page's two server actions (spec 018… | 018 |
 | `[locale]/(account)/account/details/details-fields.ts` | The details form's field names, ids and answer… | 018 |
 | `[locale]/(account)/account/details/details-form.ts` | The details form's boundary: the | 018 |
+| `[locale]/(account)/account/details/email-actions.ts` | The details page's email and sign-in method… | 018 |
 | `[locale]/(account)/account/details/page.tsx` | The buyer's details: name, phone, country,… | 018 |
+| `[locale]/(account)/account/emails/confirm/actions.ts` | The add-email confirm page's one server action… | 018 |
+| `[locale]/(account)/account/emails/confirm/page.tsx` | T19's link: add an email to the account, one… | 018 |
 | `[locale]/(account)/account/invoices/[invoiceId]/route.ts` | GET: the invoice PDF for a signed link or the… | 018 |
 | `[locale]/(account)/account/orders/[reference]/OrderDetailView.tsx` | One order for its owner (`account-order-detail-*… | 018 |
 | `[locale]/(account)/account/orders/[reference]/actions.ts` | The account order detail's one server action:… | 018 |
@@ -222,6 +226,7 @@ task actually touches.
 | `[locale]/@header/%5Fquery/[segment]/[child]/page.tsx` | The header of the shop root's parameter route,… | 043 |
 | `[locale]/@header/(account)/account/credit/page.tsx` | Account store credit header | 050 |
 | `[locale]/@header/(account)/account/details/page.tsx` | Account details header | 018 |
+| `[locale]/@header/(account)/account/emails/confirm/page.tsx` | Account add-email confirm header | 018 |
 | `[locale]/@header/(account)/account/orders/[reference]/page.tsx` | Account order detail header | 018 |
 | `[locale]/@header/(account)/account/page.tsx` | Account header | 018 |
 | `[locale]/@header/(account)/account/privacy-request/page.tsx` | Account guest privacy request header | 018 |
