@@ -7,6 +7,7 @@
  * date back to the usual number (`clearFloristDayCapacity`), `off` and `on` add and remove a day
  * off (`addFloristDayOff` with reason `day_off`: the florist is not asked why, and an illness
  * would be health data), `default` changes the usual number (`setFloristDefaultCapacity`).
+ * The admin Capacity tab posts the same form; only an admin's `off` may carry a `reason`.
  */
 import { z } from "zod";
 
@@ -15,6 +16,9 @@ import type { CapacityCommandResult } from "./commands.ts";
 const DateField = z.iso.date();
 const NumberField = z.coerce.number().int();
 
+/** The longest reason an admin may give for a day off on a date with orders. */
+export const REASON_MAX = 500;
+
 export const DayFormSchema = z.discriminatedUnion("intent", [
   z.object({
     intent: z.literal("set"),
@@ -22,7 +26,17 @@ export const DayFormSchema = z.discriminatedUnion("intent", [
     capacity: NumberField,
   }),
   z.object({ intent: z.literal("usual"), date: DateField }),
-  z.object({ intent: z.literal("off"), date: DateField }),
+  z.object({
+    intent: z.literal("off"),
+    date: DateField,
+    /** Admin only: why a day with orders becomes a day off (the audit row's reason). */
+    reason: z
+      .string()
+      .trim()
+      .max(REASON_MAX)
+      .transform((value) => (value === "" ? undefined : value))
+      .optional(),
+  }),
   z.object({ intent: z.literal("on"), date: DateField }),
   z.object({ intent: z.literal("default"), capacity: NumberField }),
 ]);
@@ -48,7 +62,9 @@ export type DayOutcome =
       readonly kind: "belowCommitted" | "usualBelowCommitted";
       readonly committed: number;
     }
-  | { readonly kind: "dayOffHasOrders" };
+  | { readonly kind: "dayOffHasOrders" }
+  /** An admin's day off on a date with orders, posted without a reason. */
+  | { readonly kind: "reasonRequired" };
 
 /** The outcome of a command's answer for the form that posted it. */
 export function dayOutcomeOf(
@@ -67,16 +83,23 @@ export function dayOutcomeOf(
       };
     case "DAY_OFF_HAS_ORDERS":
       return { kind: "dayOffHasOrders" };
-    case "forbidden":
     case "reason_required":
+      return { kind: "reasonRequired" };
+    case "forbidden":
       return { kind: "error" };
   }
 }
 
 /** The state the edit form keeps: the outcome in the florist's words, and which form it is. */
 export interface DayActionState {
-  readonly status: "idle" | "saved" | "refused" | "invalid" | "error";
+  readonly status:
+    "idle" | "saved" | "refused" | "invalid" | "reasonRequired" | "error";
   readonly message: string;
+  /** After an admin's day off: the orders still with the florist, each with its reroute link. */
+  readonly reroute?: readonly {
+    readonly reference: string;
+    readonly href: string;
+  }[];
 }
 
 /** The state's status for an outcome. */
@@ -88,6 +111,8 @@ export function dayStatusOf(outcome: DayOutcome): DayActionState["status"] {
       return "invalid";
     case "error":
       return "error";
+    case "reasonRequired":
+      return "reasonRequired";
     default:
       return "refused";
   }

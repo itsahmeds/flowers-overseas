@@ -54,6 +54,8 @@ export interface FloristDaysFacts {
   readonly closedDays: ReadonlySet<string>;
   /** Closed public holidays. */
   readonly closedHolidays: ReadonlySet<string>;
+  /** Who set each day off, where the reader knows it (the admin read, from the audit log). */
+  readonly daysOffBy?: ReadonlyMap<string, CapacitySetBy>;
 }
 
 export interface FloristDayRow {
@@ -81,6 +83,17 @@ function stateOf(
   return facts.busy.has(date) ? "notSet" : "noDelivery";
 }
 
+/** Who set the date's own number, or its day off; `null` on a day that follows the usual rule. */
+function setByOf(
+  facts: FloristDaysFacts,
+  date: string,
+  state: FloristDayState,
+): CapacitySetBy | null {
+  if (state === "open") return facts.overrides.get(date)?.setBy ?? null;
+  if (state === "dayOff") return facts.daysOffBy?.get(date) ?? null;
+  return null;
+}
+
 /** One row per date from `facts.today`, `days` long. */
 export function floristDayRows(
   facts: FloristDaysFacts,
@@ -101,7 +114,7 @@ export function floristDayRows(
         dayOff: facts.daysOff.has(date),
         regularDay,
       }),
-      setBy: state === "open" ? (override?.setBy ?? null) : null,
+      setBy: setByOf(facts, date, state),
       occasionKey: facts.busy.get(date) ?? null,
       editable: state === "open" || state === "dayOff" || state === "notSet",
     };

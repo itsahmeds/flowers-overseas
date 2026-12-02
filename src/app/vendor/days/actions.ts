@@ -18,18 +18,9 @@ import { COMPANY } from "@/config/company";
 import { FLORIST_PATHS } from "@/config/florists";
 import { logger } from "@/lib/logger";
 import { floristTranslator } from "@/modules/partners/auth/copy";
-import {
-  type CapacityActor,
-  type CapacityCommandResult,
-  addFloristDayOff,
-  clearFloristDayCapacity,
-  removeFloristDayOff,
-  setFloristDayCapacity,
-  setFloristDefaultCapacity,
-} from "@/modules/partners/capacity/commands";
+import { runDayForm } from "@/modules/partners/capacity/commands";
 import {
   type DayActionState,
-  type DayForm,
   type DayOutcome,
   dayFormOf,
   dayOutcomeOf,
@@ -37,33 +28,6 @@ import {
 } from "@/modules/partners/capacity/days-form";
 
 import { currentFloristContext } from "../request";
-
-function run(
-  actor: CapacityActor,
-  partnerId: string,
-  form: DayForm,
-): Promise<CapacityCommandResult> {
-  switch (form.intent) {
-    case "set":
-      return setFloristDayCapacity(actor, partnerId, {
-        date: form.date,
-        capacity: form.capacity,
-      });
-    case "usual":
-      return clearFloristDayCapacity(actor, partnerId, { date: form.date });
-    case "off":
-      return addFloristDayOff(actor, partnerId, {
-        date: form.date,
-        reason: "day_off",
-      });
-    case "on":
-      return removeFloristDayOff(actor, partnerId, { date: form.date });
-    case "default":
-      return setFloristDefaultCapacity(actor, partnerId, {
-        capacity: form.capacity,
-      });
-  }
-}
 
 export async function saveDayAction(
   _previous: DayActionState,
@@ -81,7 +45,7 @@ export async function saveDayAction(
     try {
       outcome = dayOutcomeOf(
         form,
-        await run(
+        await runDayForm(
           {
             kind: "florist",
             userId: context.userId,
@@ -108,6 +72,7 @@ export async function saveDayAction(
       case "saved":
         return t("florist.days.saved");
       case "error":
+      case "reasonRequired":
         return t("florist.days.error");
       case "invalid":
         return form?.intent === "default"

@@ -971,7 +971,8 @@
         "money": "Money",
         "relationship": "Relationship",
         "contracts": "Contracts",
-        "prices": "Products and prices"
+        "prices": "Products and prices",
+        "capacity": "Capacity"
       },
       "list": {
         "followUpsDue": "Follow-ups due",
@@ -1318,6 +1319,73 @@
           "after": "After"
         },
         "loading": "Loading prices…"
+      },
+      "capacity": {
+        "intro": "The next 60 days: orders booked against what this florist can take. The florist sees the same days in its own area.",
+        "range": "The next 60 days",
+        "window": "{from} to {to}, {city} time",
+        "booked": "{booked} of {capacity} booked",
+        "setByFlorist": "Set by florist",
+        "setByAdmin": "Set by admin",
+        "dayOff": "Day off",
+        "notSet": "No number for this day, so no orders come to this florist.",
+        "setNumber": "Set a number",
+        "editLabel": "Edit {date}",
+        "edit": {
+          "label": "Orders this florist can take this day",
+          "committed": "Committed now: {committed}",
+          "hint": "From {min} to 500.",
+          "fewer": "One fewer",
+          "more": "One more",
+          "useUsual": "Use the usual number ({usual})",
+          "dayOff": "Make it a day off",
+          "reopen": "Open this day again",
+          "offByFlorist": "This florist marked the day as a day off.",
+          "audit": "Saved changes go to the audit log under your account. The florist sees “Set by us” on this day.",
+          "error": "Enter a whole number from {min} to 500."
+        },
+        "usual": {
+          "title": "Usual number",
+          "value": "{count, plural, one {# order a day} other {# orders a day}}",
+          "weekdays": "{first} to {last}",
+          "note": "Days with their own number keep it. This is the same number as Orders a day on the Profile tab.",
+          "label": "Orders on a usual day",
+          "hint": "From 1 to 500. Days with their own number keep it.",
+          "error": "Enter a whole number from 1 to 500.",
+          "belowCommitted": "This florist already has {committed, plural, one {# order} other {# orders}} on a coming day that uses the usual number, so it cannot be lower than {committed}.",
+          "audit": "Saved changes go to the audit log under your account. The florist sees “Set by us” on the usual number."
+        },
+        "count": {
+          "title": "How these numbers count",
+          "body": "Booked is what this florist has accepted or been offered for the day. A number set for one day replaces the usual number; a day off is 0. Routing and the shop use the same numbers.",
+          "link": "Open the {country} delivery calendar"
+        },
+        "refused": {
+          "belowCommitted": "This florist already has {committed, plural, one {# order} other {# orders}} for this day, so the number cannot be lower than {committed}."
+        },
+        "dayOffDialog": {
+          "title": "Make {date} a day off?",
+          "body": "{count, plural, one {This florist has # order for this day. It stays with the florist until you reroute it.} other {This florist has # orders for this day. They stay with the florist until you reroute each one.}} Nothing changes for the buyers.",
+          "reason": "Reason (for the audit log)",
+          "reasonRequired": "Give a reason. It goes in the audit log.",
+          "keep": "Keep the day",
+          "confirm": "Make it a day off"
+        },
+        "reroute": {
+          "banner": "{date} is now a day off. {count, plural, one {This order is still with this florist: reroute it.} other {These # orders are still with this florist: reroute each one.}}",
+          "open": "Open to reroute"
+        },
+        "saved": "Saved. The audit log has the change.",
+        "readOnly": "You can view these days. Changing them needs the capacity.edit permission.",
+        "empty": {
+          "title": "No days to show yet",
+          "body": "This florist has no delivery zone, so it has no delivery days. Add a zone on the Profile tab."
+        },
+        "demo": "This florist delivers in a demo country, so its capacity is not counted for buyers. Numbers set here apply once the country goes live.",
+        "error": {
+          "title": "The days could not load.",
+          "body": "Reload the page. Placement still checks capacity on every order."
+        }
       }
     },
     "applications": {

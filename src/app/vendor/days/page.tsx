@@ -22,14 +22,22 @@ import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
 
 import { FLORIST_PATHS } from "@/config/florists";
-import { isPausedMember, toDbContext } from "@/lib/auth/florist";
+import {
+  type FloristContext,
+  isPausedMember,
+  toDbContext,
+} from "@/lib/auth/florist";
 import { withDbContext } from "@/lib/db";
 import { instantAt } from "@/modules/geo";
 import { formatDate, loadMessages } from "@/modules/i18n";
 import { InboxNotice } from "@/modules/partners";
 import { floristTranslator } from "@/modules/partners/auth/copy";
 import { floristDaysFacts } from "@/modules/partners/capacity/read";
-import { floristDayRows, rowsByMonth } from "@/modules/partners/capacity/view";
+import {
+  type FloristDaysFacts,
+  floristDayRows,
+  rowsByMonth,
+} from "@/modules/partners/capacity/view";
 import { DayEditForm } from "@/modules/partners/ui/portal/DayEditForm";
 import { DayList } from "@/modules/partners/ui/portal/DayList";
 import { dayRowView } from "@/modules/partners/ui/portal/day-rows";
@@ -46,6 +54,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const NOON = 12 * 60;
 
+/**
+ * The member's first florist's days, read in its own context (row-level security keeps them to
+ * its rows); `null` with no membership.
+ */
+async function firstMembershipDays(
+  context: FloristContext,
+): Promise<FloristDaysFacts | null> {
+  const first = context.memberships[0];
+  if (first === undefined) return null;
+  return withDbContext(toDbContext(context, randomUUID()), async (db) => {
+    return floristDaysFacts(db, first.partnerId, new Date());
+  });
+}
+
 export default async function FloristDaysPage(): Promise<ReactElement> {
   const context = await currentFloristContext();
   if (context === null) redirect(FLORIST_PATHS.signIn);
@@ -55,13 +77,7 @@ export default async function FloristDaysPage(): Promise<ReactElement> {
     locale: context.locale,
     messages: loadMessages(context.locale, ["catalog"]),
   }) as unknown as (key: string) => string;
-  const partnerId = context.memberships[0]?.partnerId;
-  const facts =
-    partnerId === undefined
-      ? null
-      : await withDbContext(toDbContext(context, randomUUID()), (db) =>
-          floristDaysFacts(db, partnerId, new Date()),
-        );
+  const facts = await firstMembershipDays(context);
   const notice = isPausedMember(context) ? (
     <InboxNotice tone="note">{t("floristInbox.paused.notice")}</InboxNotice>
   ) : undefined;

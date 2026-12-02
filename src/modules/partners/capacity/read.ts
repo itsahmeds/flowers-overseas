@@ -144,3 +144,103 @@ export async function floristDaysFacts(
     closedHolidays,
   };
 }
+
+/** What the admin Capacity tab reads besides the florist's own facts. */
+export interface FloristDaysAdminFacts {
+  /** The florist's days, with who set each day off. */
+  readonly facts: FloristDaysFacts;
+  readonly countryIso: string;
+  /** A `demo` country: its capacity is not counted for buyers (spec 024 §2). */
+  readonly demo: boolean;
+}
+
+const AdminCountryRow = z.object({
+  iso2: z.string().length(2),
+  status: z.enum(["live", "demo", "disabled"]),
+});
+
+const DayOffByRow = z.object({ date: z.iso.date(), by_admin: z.boolean() });
+
+/**
+ * The admin Capacity tab's read (spec 024 §5.3 last row; TASK-498), in an admin transaction: the
+ * florist's facts as its own screen reads them, the destination's status, and who set each day
+ * off. `partner_blackout` keeps no author, so a day off counts as admin's when an admin write
+ * inserted the row now standing (its audit row is at or after the row's `created_at`; only
+ * admin writes are audited); a florist's own day off, or one it added again after an admin's,
+ * reads as the florist's.
+ */
+export async function floristDaysAdminFacts(
+  db: DaysExecutor,
+  partnerId: string,
+  now: Date,
+): Promise<FloristDaysAdminFacts | null> {
+  const facts = await floristDaysFacts(db, partnerId, now);
+  if (facts === null) return null;
+  const [country] = await db.execute(sql`
+    SELECT c.iso2, c.status FROM fulfillment_partner p JOIN country c ON c.id = p.country_id
+     WHERE p.id = ${partnerId}`);
+  const { iso2, status } = AdminCountryRow.parse(country);
+  const last = addDays(facts.today, FLORIST_DAYS_WINDOW - 1);
+  const daysOff = await db.execute(sql`
+    SELECT to_char(b.date, 'YYYY-MM-DD') AS date,
+           EXISTS (SELECT 1 FROM audit_log l
+                    WHERE l.entity_table = 'partner_blackout'
+                      AND l.entity_id = b.partner_id::text || ':' || to_char(b.date, 'YYYY-MM-DD')
+                      AND l.after IS NOT NULL AND l.at >= b.created_at) AS by_admin
+      FROM partner_blackout b
+     WHERE b.partner_id = ${partnerId} AND b.date BETWEEN ${facts.today}::date AND ${last}::date`);
+  const daysOffBy = new Map<string, CapacitySetBy>(
+    daysOff.map((raw) => {
+      const row = DayOffByRow.parse(raw);
+      return [row.date, row.by_admin ? "admin" : "florist"];
+    }),
+  );
+  return {
+    facts: { ...facts, daysOffBy },
+    countryIso: iso2,
+    demo: status === "demo",
+  };
+}
+
+/** An order an admin's day off leaves with the florist, for spec 020's reroute. */
+export interface OrderToReroute {
+  readonly orderId: string;
+  readonly reference: string;
+}
+
+const OrderToRerouteRow = z.object({
+  order_id: z.uuid(),
+  reference: z.string(),
+});
+
+/** The orders behind `addFloristDayOff`'s affected assignments, by reference. */
+export async function ordersToReroute(
+  db: DaysExecutor,
+  assignmentIds: readonly string[],
+): Promise<readonly OrderToReroute[]> {
+  if (assignmentIds.length === 0) return [];
+  const ids = sql.join(
+    assignmentIds.map((id) => sql`${id}`),
+    sql`, `,
+  );
+  const rows = await db.execute(sql`
+    SELECT a.order_id, order_reference(a.order_id) AS reference
+      FROM order_assignment a
+     WHERE a.id = ANY(ARRAY[${ids}]::uuid[])
+     ORDER BY reference`);
+  return rows.map((raw) => {
+    const row = OrderToRerouteRow.parse(raw);
+    return { orderId: row.order_id, reference: row.reference };
+  });
+}
+
+/** The florist's destination zone (the clock its dates are named on). */
+export async function partnerTimeZone(
+  db: DaysExecutor,
+  partnerId: string,
+): Promise<string> {
+  const [row] = await db.execute(sql`
+    SELECT c.iana_zone FROM fulfillment_partner p JOIN country c ON c.id = p.country_id
+     WHERE p.id = ${partnerId}`);
+  return z.object({ iana_zone: z.string().min(1) }).parse(row).iana_zone;
+}

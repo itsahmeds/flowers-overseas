@@ -20,7 +20,13 @@ import { AdminBackLink, AdminRecordHead } from "@/modules/ui/admin/AdminRecord";
 import { PartnerStatusChip } from "../view";
 
 export type PartnerTabKey =
-  "profile" | "payoutTerms" | "prices" | "money" | "relationship" | "contracts";
+  | "profile"
+  | "payoutTerms"
+  | "prices"
+  | "money"
+  | "relationship"
+  | "contracts"
+  | "capacity";
 
 interface PartnerTabDefinition {
   readonly key: PartnerTabKey;
@@ -38,6 +44,8 @@ export const PARTNER_TABS: readonly PartnerTabDefinition[] = [
   { key: "money", path: "/money", anyOf: ["finance.view"] },
   { key: "relationship", path: "/relationship", anyOf: ["partner.crm.view"] },
   { key: "contracts", path: "/contracts", anyOf: ["partner.contract.view"] },
+  // Spec 024 §5.3 (TASK-498): whoever opens the florist page reads it; editing needs capacity.edit.
+  { key: "capacity", path: "/capacity", anyOf: [] },
 ];
 
 /** The tabs `roles` may open, each with its href; `current` carries `aria-current`. */
