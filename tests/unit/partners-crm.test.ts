@@ -207,10 +207,17 @@ describe("the florist tab bar (AC-1, AC-2)", () => {
       "relationship",
       // TASK-442 (AC-36): Contracts is admin only.
       "contracts",
+      // TASK-498 (spec 024 §5.3): Capacity opens for whoever opens the florist page.
+      "capacity",
     ]);
-    expect(keys(["ops"])).toEqual(["profile", "payoutTerms", "relationship"]);
-    expect(keys(["finance"])).toEqual(["profile", "payoutTerms"]);
-    expect(keys(["content"])).toEqual(["profile", "payoutTerms"]);
+    expect(keys(["ops"])).toEqual([
+      "profile",
+      "payoutTerms",
+      "relationship",
+      "capacity",
+    ]);
+    expect(keys(["finance"])).toEqual(["profile", "payoutTerms", "capacity"]);
+    expect(keys(["content"])).toEqual(["profile", "payoutTerms", "capacity"]);
   });
 
   it("links each tab by code, Payout terms to its block, and marks the current one", () => {
@@ -222,6 +229,7 @@ describe("the florist tab bar (AC-1, AC-2)", () => {
       "/admin/partners/pl-krk-pod-lipa/money",
       "/admin/partners/pl-krk-pod-lipa/relationship",
       "/admin/partners/pl-krk-pod-lipa/contracts",
+      "/admin/partners/pl-krk-pod-lipa/capacity",
     ]);
     expect(tabs.filter((tab) => tab.current).map((tab) => tab.key)).toEqual([
       "money",

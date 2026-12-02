@@ -27,6 +27,7 @@ import {
 import { can } from "@/modules/admin";
 
 import { regularDeliveryDay } from "./capacity.ts";
+import type { DayForm } from "./days-form.ts";
 
 export const FloristDayCapacityInputSchema = z
   .object({ date: z.iso.date(), capacity: z.number().int().min(0).max(500) })
@@ -471,4 +472,54 @@ export async function setFloristDefaultCapacity(
   }
   if (result.ok) await purgeAfterEdit(iso2, today, runners);
   return result;
+}
+
+/**
+ * The command a "Your days" or Capacity tab post names (`DayForm.intent`), for `partnerId`, as
+ * `actor`. A day off's stored reason is `day_off` for both; an admin's own words travel as the
+ * actor's audit reason.
+ */
+export function runDayForm(
+  actor: CapacityActor,
+  partnerId: string,
+  form: DayForm,
+  runners: CapacityRunners = defaultRunners,
+): Promise<CapacityCommandResult> {
+  switch (form.intent) {
+    case "set":
+      return setFloristDayCapacity(
+        actor,
+        partnerId,
+        { date: form.date, capacity: form.capacity },
+        runners,
+      );
+    case "usual":
+      return clearFloristDayCapacity(
+        actor,
+        partnerId,
+        { date: form.date },
+        runners,
+      );
+    case "off":
+      return addFloristDayOff(
+        actor,
+        partnerId,
+        { date: form.date, reason: "day_off" },
+        runners,
+      );
+    case "on":
+      return removeFloristDayOff(
+        actor,
+        partnerId,
+        { date: form.date },
+        runners,
+      );
+    case "default":
+      return setFloristDefaultCapacity(
+        actor,
+        partnerId,
+        { capacity: form.capacity },
+        runners,
+      );
+  }
 }

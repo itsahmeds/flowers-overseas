@@ -10,7 +10,8 @@
  * Server-rendered and presentational: every word arrives in the props; the editors are the
  * page's `DayEditForm` islands. States are words, never colour alone. Logical properties only.
  * One column on a phone; from the container's desktop width the usual number sits beside the
- * list.
+ * list. `DayMonths` and `DayRow` are the admin Capacity tab's list too (spec 024 §5.3 last row:
+ * the same component, admin words).
  */
 import type { ReactElement, ReactNode } from "react";
 
@@ -19,6 +20,8 @@ export interface DayRowView {
   readonly weekday: string;
   readonly day: string;
   readonly busy?: string;
+  /** In place of the busy pill: the admin tab's Peak chip and occasion name. */
+  readonly marker?: ReactNode;
   /** "12 of 40 booked", or the state in words. */
   readonly status: string;
   readonly badge?: string;
@@ -65,7 +68,7 @@ const TONE: Readonly<Record<DayRowView["tone"], string>> = {
 const SUMMARY =
   "text-link text-ui inline-flex min-h-(--target-min) cursor-pointer list-none items-center underline decoration-[1.5px] underline-offset-[5px] [&::-webkit-details-marker]:hidden";
 
-function DayRow({ row }: { readonly row: DayRowView }): ReactElement {
+export function DayRow({ row }: { readonly row: DayRowView }): ReactElement {
   const head = (
     <>
       <span className="grid leading-[1.1] tabular-nums">
@@ -77,11 +80,12 @@ function DayRow({ row }: { readonly row: DayRowView }): ReactElement {
         </span>
       </span>
       <span className="grid min-w-0 justify-items-start gap-[4px] @4xl:grid-flow-col @4xl:items-center @4xl:justify-start @4xl:gap-[16px]">
-        {row.busy === undefined ? null : (
-          <span className="bg-butter text-ink inline-flex items-center rounded-full px-[10px] py-[2px] text-sm font-bold">
-            {row.busy}
-          </span>
-        )}
+        {row.marker ??
+          (row.busy === undefined ? null : (
+            <span className="bg-butter text-ink inline-flex items-center rounded-full px-[10px] py-[2px] text-sm font-bold">
+              {row.busy}
+            </span>
+          ))}
         <span
           className={`text-ui tabular-nums ${row.tone === "off" ? "font-bold" : ""} ${row.tone === "na" ? "text-ink-3" : ""}`}
         >
@@ -125,6 +129,34 @@ function DayRow({ row }: { readonly row: DayRowView }): ReactElement {
   );
 }
 
+/** The days as one labelled list per month, under the month's heading. */
+export function DayMonths({
+  months,
+}: {
+  readonly months: DayListProps["months"];
+}): ReactElement {
+  return (
+    <>
+      {months.map((month) => (
+        <section
+          key={month.heading}
+          aria-label={month.heading}
+          className="grid gap-[10px]"
+        >
+          <h3 className="text-ink-2 m-0 text-xs font-bold tracking-(--tracking-label) uppercase">
+            {month.heading}
+          </h3>
+          <ul className="bg-card m-0 grid list-none overflow-hidden rounded-(--radius-photo-s) p-0 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            {month.rows.map((row) => (
+              <DayRow key={row.date} row={row} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
 export function DayList({
   title,
   intro,
@@ -156,22 +188,7 @@ export function DayList({
             >
               {range}
             </h2>
-            {months.map((month) => (
-              <section
-                key={month.heading}
-                aria-label={month.heading}
-                className="grid gap-[10px]"
-              >
-                <h3 className="text-ink-2 m-0 text-xs font-bold tracking-(--tracking-label) uppercase">
-                  {month.heading}
-                </h3>
-                <ul className="bg-card m-0 grid list-none overflow-hidden rounded-(--radius-photo-s) p-0 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-                  {month.rows.map((row) => (
-                    <DayRow key={row.date} row={row} />
-                  ))}
-                </ul>
-              </section>
-            ))}
+            <DayMonths months={months} />
           </section>
           {usual === undefined ? null : (
             <aside className="bg-card max-@4xl:order-first grid gap-[8px] rounded-(--radius-photo-s) px-[18px] py-[16px] shadow-[inset_0_0_0_1px_var(--color-rule),var(--shadow-xs)] @4xl:sticky @4xl:top-[24px] @4xl:order-last">

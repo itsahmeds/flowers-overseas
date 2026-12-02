@@ -15030,5 +15030,205 @@
   "admin.alerts.name.search.rank_signals_failed": {
     "source": "human",
     "sourceHash": "dec16135ae3856e674f8b8554dc43457cacdf886947f507199f07032a4cb813b"
+  },
+  "admin.partners.capacity.intro": {
+    "source": "human",
+    "sourceHash": "eb68bacdf69a358ea7ed69bb2ff2929a7c09737dd0520e5ffcac450b146e74d0"
+  },
+  "admin.partners.capacity.range": {
+    "source": "human",
+    "sourceHash": "71641d1ef3b1d48d60490ce5949b34f9581c2264c23d98a9f3be87dd93a8188c"
+  },
+  "admin.partners.capacity.window": {
+    "source": "human",
+    "sourceHash": "28e82716065d4b10b995c087f3af2d7e56d5d06455dc8a88b310d8aedb8cccc8"
+  },
+  "admin.partners.capacity.booked": {
+    "source": "human",
+    "sourceHash": "1de520321f646ab90ba4b866648ea2b143afeb6cd487c945662c251cf7a564c8"
+  },
+  "admin.partners.capacity.setByFlorist": {
+    "source": "human",
+    "sourceHash": "92e665d55170564dcfef91096fdf1bc5479ee1b6dd76498deef680b8560dda7d"
+  },
+  "admin.partners.capacity.setByAdmin": {
+    "source": "human",
+    "sourceHash": "78393562d2b2e09b040873d3c63ca4825c880f8d1a30c21ccc3216f7f85fdd67"
+  },
+  "admin.partners.capacity.dayOff": {
+    "source": "human",
+    "sourceHash": "bbfddd1c2b86178a53395d0f34b9051a9555f288acace84aed6c4d4838f3f3bb"
+  },
+  "admin.partners.capacity.notSet": {
+    "source": "human",
+    "sourceHash": "d2fccd80324d20f50db2a7eed527ffa9ecccf2f55ba19abb86f3669d3b36979d"
+  },
+  "admin.partners.capacity.setNumber": {
+    "source": "human",
+    "sourceHash": "b044864cc3e835b39072c5b0825a2f473339c92ab215dad10539a1157ac59f81"
+  },
+  "admin.partners.capacity.editLabel": {
+    "source": "human",
+    "sourceHash": "f44eb96bfac59d97bd2176ff0c2e5678e4ae3473195169b125c005c031f63dda"
+  },
+  "admin.partners.capacity.edit.label": {
+    "source": "human",
+    "sourceHash": "9dff8a6b47e82898dcfdaaa90ea036f9b2a2bb96bf96e8e4821c5080e2f26cc0"
+  },
+  "admin.partners.capacity.edit.committed": {
+    "source": "human",
+    "sourceHash": "7b5b622b631603530afcdc8aff2758b12c6d7fd94a417f85ced69d38d8c6fdc7"
+  },
+  "admin.partners.capacity.edit.hint": {
+    "source": "human",
+    "sourceHash": "88ebeddc529d916e52f439e8da17c8e2505441abe7cb5c9a9b1efb6b11403ed7"
+  },
+  "admin.partners.capacity.edit.fewer": {
+    "source": "human",
+    "sourceHash": "49e8ab6a7b3500a6788c928ca5088abe35ea4502d82b9ef9e4c7c2756b271821"
+  },
+  "admin.partners.capacity.edit.more": {
+    "source": "human",
+    "sourceHash": "08c3eb64a827631bfc10c4a131c4239516640bf4acf360c83283f3f4da341ac3"
+  },
+  "admin.partners.capacity.edit.useUsual": {
+    "source": "human",
+    "sourceHash": "3fa17713a80088e3c70f3b8dd8565db2716e1756c1b9a332b37aeb402052654b"
+  },
+  "admin.partners.capacity.edit.dayOff": {
+    "source": "human",
+    "sourceHash": "1b7789e5bec07964d73cc0ab55e862a19822a9b59e9fe56b081b99af1e14977c"
+  },
+  "admin.partners.capacity.edit.reopen": {
+    "source": "human",
+    "sourceHash": "b04e50962807dad429c3056f8be222e5e644c1a64a76a0fbcbf8af1d78782536"
+  },
+  "admin.partners.capacity.edit.offByFlorist": {
+    "source": "human",
+    "sourceHash": "4e9a39633b83a6319f6231f630361723c3ceef997ab380a39e61cbbc3561e5f3"
+  },
+  "admin.partners.capacity.edit.audit": {
+    "source": "human",
+    "sourceHash": "3f7b9a20b5ee6fa702dd6218456c571e880a4e608ef7948aa29143e444cecfd5"
+  },
+  "admin.partners.capacity.edit.error": {
+    "source": "human",
+    "sourceHash": "e7186b59b96a2931dc362bd109f4be7bb766d3c3c7bca6b813ef32f0f544995e"
+  },
+  "admin.partners.capacity.usual.title": {
+    "source": "human",
+    "sourceHash": "08e292c801d22b0ad5101b08607235fb2e107760ff18bd5ced794fbffa310f35"
+  },
+  "admin.partners.capacity.usual.value": {
+    "source": "human",
+    "sourceHash": "50c9a1bdae78042e2ed0f206f7b5cfa6d99af40f212b4dc6fc2f1b198cdac71f"
+  },
+  "admin.partners.capacity.usual.weekdays": {
+    "source": "human",
+    "sourceHash": "fceff56f17fae96eeae6a672670a6305aea26113a2c8a1c00ed21dc29a98bbf4"
+  },
+  "admin.partners.capacity.usual.note": {
+    "source": "human",
+    "sourceHash": "18866d9f88b81ebc8e71b8b93c310ed2b4c97701f7cda332ffe31baf24596739"
+  },
+  "admin.partners.capacity.usual.label": {
+    "source": "human",
+    "sourceHash": "2230f39d21a9122bfc299f062e9fea40f67b6b09d8988d14192214891e40d9ce"
+  },
+  "admin.partners.capacity.usual.hint": {
+    "source": "human",
+    "sourceHash": "5eedb1c3043132e49cc828734a0c6675fbac74e0f9ab113791ede06bd5d87f29"
+  },
+  "admin.partners.capacity.usual.error": {
+    "source": "human",
+    "sourceHash": "6cce0cf5f781da093d9d463e81d2e7fae578ea589442d8c4c0cc45a2ff12202f"
+  },
+  "admin.partners.capacity.usual.belowCommitted": {
+    "source": "human",
+    "sourceHash": "b4219172b8af57720b709c12f3a310a1af9962cfdd874740c2915f4d408b0e6c"
+  },
+  "admin.partners.capacity.usual.audit": {
+    "source": "human",
+    "sourceHash": "fd8a5ec5b04ca9a70571c7510284896afa5adcf6f60451e3af2406f639efe784"
+  },
+  "admin.partners.capacity.count.title": {
+    "source": "human",
+    "sourceHash": "85574ee54b6c28db8b6fdbd1226dfd4f52dfebcf5ca0de80554da874ea42dea7"
+  },
+  "admin.partners.capacity.count.body": {
+    "source": "human",
+    "sourceHash": "571b735cc6b054d288c031ca143bffbcd458f289b5fd56853da121b3f808ad91"
+  },
+  "admin.partners.capacity.count.link": {
+    "source": "human",
+    "sourceHash": "42f1d2ceefe7d730be94cb1fae082e935c6b1643baedafa0e8072bf318a181b4"
+  },
+  "admin.partners.capacity.refused.belowCommitted": {
+    "source": "human",
+    "sourceHash": "942c28345d6146018f9dcf468f4265629d51e842556c0799d3028756a65b511a"
+  },
+  "admin.partners.capacity.dayOffDialog.title": {
+    "source": "human",
+    "sourceHash": "c0a592fe51c1ce69e5b6039d85b5456779b7d32ed6f77d2b0ddee96d401bf009"
+  },
+  "admin.partners.capacity.dayOffDialog.body": {
+    "source": "human",
+    "sourceHash": "d02726178782d75a3663f97fdbc444b070ee5763abd29670538305054d4ab0b5"
+  },
+  "admin.partners.capacity.dayOffDialog.reason": {
+    "source": "human",
+    "sourceHash": "8e6ca741c5e4c96886c6b4310e9c60bb43285e5d7e07d92fa1b6aaf195413330"
+  },
+  "admin.partners.capacity.dayOffDialog.reasonRequired": {
+    "source": "human",
+    "sourceHash": "beb9b3e1b6c2ce4685e8544c8f9ea0872866531872f3261016c0f708384f830a"
+  },
+  "admin.partners.capacity.dayOffDialog.keep": {
+    "source": "human",
+    "sourceHash": "81ba1e336647abd1ed08c0796b35713638675a6dc76cc26c4f5aa4008eb39260"
+  },
+  "admin.partners.capacity.dayOffDialog.confirm": {
+    "source": "human",
+    "sourceHash": "1b7789e5bec07964d73cc0ab55e862a19822a9b59e9fe56b081b99af1e14977c"
+  },
+  "admin.partners.capacity.reroute.banner": {
+    "source": "human",
+    "sourceHash": "eb5b93a3dbc8e1385b337a76e23b9bfeec94613f5b3034a1402212fbff3a3555"
+  },
+  "admin.partners.capacity.reroute.open": {
+    "source": "human",
+    "sourceHash": "06739a5948b60e1d606e556b9140973b903542a88b69f0b0b473ac4ef915ab89"
+  },
+  "admin.partners.capacity.saved": {
+    "source": "human",
+    "sourceHash": "45969dc9b7a4b1d00a88e39c0ee4b61e6157e97b3241bfce68905f436df9105a"
+  },
+  "admin.partners.capacity.readOnly": {
+    "source": "human",
+    "sourceHash": "4a194fde0aa4cbbf4ddfa32c9c342b1dfa7c369f1f19c0302a87e4148be06b50"
+  },
+  "admin.partners.capacity.empty.title": {
+    "source": "human",
+    "sourceHash": "39ca309a41b0fd1ffdb6b88da0d26d86ea54a5f6b5d72720dbdd409984d7bdbe"
+  },
+  "admin.partners.capacity.empty.body": {
+    "source": "human",
+    "sourceHash": "2d766fb23b2b7c02c4ca8e9233575e2048e1fc7b874a5a501b357d353cbebd0c"
+  },
+  "admin.partners.capacity.demo": {
+    "source": "human",
+    "sourceHash": "08f34a2b9e9d2d5b4cdaeddd3abc79b0e6714c83d8b31e074261623a450620c8"
+  },
+  "admin.partners.capacity.error.title": {
+    "source": "human",
+    "sourceHash": "020d5487d58e66458d686daac6b02e9d48b398cd4e1688b2ed10a2fada4a8688"
+  },
+  "admin.partners.capacity.error.body": {
+    "source": "human",
+    "sourceHash": "3a0dd2f4f48e96e94992e1df3020f67232cc88af6517f0f2b7f8f499eaf29d87"
+  },
+  "admin.partners.tab.capacity": {
+    "source": "human",
+    "sourceHash": "ae65d096550ff4eb2a643d022dad2f3f511876d7720f2cbe7a9f5a71c3e91f77"
   }
 }
