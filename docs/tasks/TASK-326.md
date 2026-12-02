@@ -32,7 +32,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-02 (frontend-implementer, to the orchestrator and the founder): open.** Building this task would break the spec now in force. Spec 004 §14 A-founder-2026-10-24a item 4 and Q-24c (default binds) took the sentence picker off the home, and A-founder-2026-10-21d's listbox lapsed with it. AC-96 and T-102 require "the sentence picker is absent". Since TASK-386 (PR 425), `HomeHero` renders `CountryPicker` (buttons and a `<datalist>`, no `<select>`), and `SentencePicker` is not rendered on any route. AC-60 to AC-71 have nothing to enhance, and the "three native selects" in AC-60 no longer exist. PR 388 (branch `task/TASK-326-sentence-listbox`, kept unchanged) was closed on 2026-10-24 for the same reason. Question: (a) close TASK-326 as lapsed, or (b) bring the sentence picker back under the country picker (the Q-24c alternative, which needs a spec amendment reversing AC-96's "absent" clause) and then rebase PR 388's branch. No code was written; no chunk was measured, because there is no page to measure it on.
 
 ## Progress
 
@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: stopped before any code. The task lapsed under Q-24c (see Escalations). The row is set to `blocked`. The old implementation is still on `task/TASK-326-sentence-listbox` (11 commits on 06737fe03, worktree `../fo-wt-326`), ready to rebase if the founder picks (b).
 
 ## Result
 
