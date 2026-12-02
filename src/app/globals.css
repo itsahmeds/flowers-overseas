@@ -180,6 +180,12 @@
      without Polish text never downloads it. The named fallbacks ("Iowan Old Style", Georgia,
      serif) and the metric-matched one ride on the Latin variable (`next/font/local`). */
   --font-display: var(--font-fraunces-ext), var(--font-fraunces);
+  /* The italic stack (the heading phrase, `display-em`): the heading phrase's own small italic
+     file comes before the Latin family, so a phrase never fetches the full Latin italic unless it
+     holds a character outside the small file (TASK-429). Italic text only: that family has no
+     roman face. */
+  --font-display-em:
+    var(--font-fraunces-ext), var(--font-fraunces-em), var(--font-fraunces);
   --font-body: var(--font-alegreya-ext), var(--font-alegreya);
   /* Caveat's variables exist only inside the card preview, on the product page and checkout step 2
      (`src/modules/ui/fonts/hand.ts`); anywhere else the `var()` fallbacks name local faces. */
@@ -561,6 +567,7 @@
   text-wrap: balance;
 
   & em {
+    font-family: var(--font-display-em);
     font-style: italic;
     font-weight: var(--font-weight-display-em);
     color: var(--color-accent);
@@ -570,7 +577,7 @@
 /* Fraunces 300 italic in poppy: the emotional phrase and every note warm-c drew in Caveat (the
    sentence's choices, the P.S., the margin note, the sign-off, occasion tags). */
 @utility display-em {
-  font-family: var(--font-display);
+  font-family: var(--font-display-em);
   font-style: italic;
   font-weight: var(--font-weight-display-em);
   color: var(--color-accent);

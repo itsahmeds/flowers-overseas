@@ -1287,7 +1287,8 @@ describe("the AC-25 clauses TASK-056 added", () => {
   describe("font transfer (spec 004 §14 A21 clause 3's budgets, printed in the §11 table)", () => {
     it("reads the committed manifest and is inside every budget", () => {
       const fonts = fontTransfer(repoRoot);
-      expect(fonts.faces.length).toBe(10);
+      // Five faces in Latin and Latin-Ext, plus the italic's heading-phrase file (TASK-429).
+      expect(fonts.faces.length).toBe(11);
       expect(fonts.lines.map((line) => [line.label, line.budgetBytes])).toEqual(
         [
           ["en/en-gb/de page", 90 * 1024],
@@ -1304,7 +1305,8 @@ describe("the AC-25 clauses TASK-056 added", () => {
     it("charges every page the worst case, because /en names Polish places too", () => {
       const fonts = fontTransfer(repoRoot);
       const [latin, latinExt] = fonts.lines;
-      // Both lines count the Latin and the Latin-Ext files of the four page faces.
+      // Both lines count every file of the four page faces: Latin, Latin-Ext and the italic's
+      // heading-phrase file.
       expect(latin?.bytes).toBe(latinExt?.bytes);
       expect(latin?.bytes).toBe(
         fonts.faces

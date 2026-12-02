@@ -207,6 +207,24 @@ describe("T-02 / AC-2: the landing's blocks, in §2's order", () => {
   });
 });
 
+describe("the landing's marked phrases draw from the heading phrase's italic file (TASK-429)", () => {
+  it.each(LOCALES)(
+    "%s: every heading with a marked phrase sets its <em> in the italic stack",
+    async (locale) => {
+      const html = await landingHtml(locale);
+      const headings = [
+        ...html.matchAll(/<(h[1-3])\b[^>]*class="([^"]*)"[^>]*>(.*?)<\/\1>/gsu),
+      ].filter((match) => (match[3] ?? "").includes("<em data-fo-em"));
+      // The h1 and the section headings with a starred phrase: at least four in every locale.
+      expect(headings.length).toBeGreaterThanOrEqual(4);
+      for (const heading of headings) {
+        // The markup escapes `&`.
+        expect(heading[2], heading[3]).toContain("[&amp;_em]:font-display-em");
+      }
+    },
+  );
+});
+
 describe("T-03 / AC-3: the walkthrough's screens are the inbox's own components", () => {
   it("renders four figures, each an inert phone frame with the inbox inside and a caption", async () => {
     const html = await walkthroughHtml("en");
