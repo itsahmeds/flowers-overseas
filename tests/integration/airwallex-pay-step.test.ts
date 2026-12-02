@@ -15,6 +15,10 @@
  *  - **AC-22:** the return reads nothing but the cookie's purchase: an Airwallex intent still
  *    unpaid leaves every order `placed` whatever the buyer typed into the address; a paid one is
  *    reconciled through the payment row's provider, once, however often the buyer returns.
+ *  - **AC-26, the pay step's half:** over the journey above (place, pay twice, a processor change,
+ *    the return), every log line's keys are spec 013 §11's list plus `processor` and the
+ *    checkout's purchase ids, and no line holds the client secret, the buyer's email or name, or
+ *    the recipient's name, phone or address.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -37,6 +41,7 @@ import {
   runRecipientStep,
   startCheckout,
 } from "@/modules/checkout";
+import { logger } from "@/lib/logger";
 import type { OrderExecutor } from "@/modules/orders";
 import { airwallexPaymentStep } from "@/modules/payments/airwallex/steps";
 import { FakePaymentProvider } from "@/modules/payments/fake";
@@ -516,5 +521,105 @@ describeDb(`the Airwallex pay step (${server.reason})`, () => {
       expect(captured).toEqual([{ actor: "system:payments" }]);
       expect(fakes.stripe.calls).toEqual([]);
     });
+  });
+
+  /** Spec 013 §11's fields, plus `processor` (spec 014 §8) and the checkout's own ids. */
+  const ALLOWED_LOG_KEYS = new Set([
+    "request_id",
+    "order_id",
+    "payment_id",
+    "refund_id",
+    "dispute_id",
+    "inbox_id",
+    "outbox_id",
+    "event_id",
+    "event_type",
+    "target",
+    "provider",
+    "livemode",
+    "mode",
+    "intent_status",
+    "from_status",
+    "to_status",
+    "order_event",
+    "seq",
+    "amount_minor",
+    "currency",
+    "decline_code",
+    "reason",
+    "attempt",
+    "job",
+    "duration_ms",
+    "outcome",
+    "processor",
+    // Spec 010's and spec 014's purchase-level lines (ids and the processor a page was rendered for).
+    "purchase_id",
+    "draft_id",
+    "rendered",
+    // Spec 010's placement line and the order engine's transition line: catalogue ids, counts
+    // and closed-set words, never personal data.
+    "sku",
+    "tier_key",
+    "country_iso",
+    "order_count",
+    "event",
+    "actor_class",
+  ]);
+
+  it("AC-26: the journey logs only allowed keys and no secret or personal data", async () => {
+    const lines: unknown[][] = [];
+    let secret = "";
+    try {
+      await scenario(async (connection, fakes) => {
+        const token = await basket(connection);
+        const total = await shownTotal(connection, token);
+        // From the pay press on: steps 1 to 3 are spec 010's lines, not this spec's paths.
+        for (const level of ["info", "warn", "error", "debug"] as const) {
+          vi.spyOn(logger, level).mockImplementation((...args: unknown[]) => {
+            lines.push(args);
+            return undefined as never;
+          });
+        }
+        flags.fallback = true;
+        await runPay(ctx(connection, token, 2), payForm(total, "stripe"));
+        const outcome = await runPay(
+          ctx(connection, token, 3),
+          payForm(total, "airwallex"),
+        );
+        if (outcome.kind !== "hosted") throw new Error("not hosted");
+        secret = outcome.clientSecret;
+        await runPay(ctx(connection, token, 4), payForm(total, "airwallex"));
+        await fakes.airwallex.simulateSuccess(outcome.intentId);
+        await paymentReturnLocation(ctx(connection, token, 5));
+      });
+    } finally {
+      vi.restoreAllMocks();
+    }
+    expect(lines.length).toBeGreaterThan(0);
+    expect(secret).not.toBe("");
+    const text = JSON.stringify(lines);
+    for (const forbidden of [
+      secret,
+      SAMPLE.buyer.email,
+      SAMPLE.buyer.buyerName,
+      "Anna Przykładowa",
+      "Wszystkiego najlepszego",
+      ...Object.values(SAMPLE.recipient.fields).filter(
+        (value) => value.length > 3,
+      ),
+    ]) {
+      expect(text, forbidden).not.toContain(forbidden);
+    }
+    expect(text).not.toMatch(/client_?secret|x-signature|bearer /iu);
+    const keys = new Set(
+      lines.flatMap((args) =>
+        typeof args[0] === "object" && args[0] !== null
+          ? Object.keys(args[0])
+          : [],
+      ),
+    );
+    expect(
+      [...keys].filter((key) => !ALLOWED_LOG_KEYS.has(key)).join(","),
+    ).toBe("");
   });
 });
