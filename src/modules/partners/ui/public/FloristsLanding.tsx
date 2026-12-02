@@ -37,7 +37,7 @@ export interface FloristsLandingView {
 
 const SECTION = "py-[48px] md:py-[56px]";
 const H2 =
-  "font-display m-0 mb-[20px] text-3xl-fluid leading-(--line-height-heading) font-normal tracking-(--tracking-display) md:mb-[28px]";
+  "font-display m-0 mb-[20px] text-3xl-fluid leading-(--line-height-heading) font-normal tracking-(--tracking-display) md:mb-[28px] [&_em]:font-display-em";
 const H3 = "font-display text-h3 m-0 font-normal leading-[1.25]";
 const BOX =
   "grid content-start gap-[18px] rounded-(--radius-photo) px-[20px] py-[22px] md:px-[34px] md:py-[32px]";
@@ -229,7 +229,7 @@ export function FloristsLanding({
               <p className="text-on-inverse-accent m-0 text-xs font-bold tracking-(--tracking-label) uppercase">
                 {t("nav.forFlorists")}
               </p>
-              <h1 className="font-display text-display-fluid [&_em]:text-on-inverse-accent m-0 leading-(--line-height-display) font-normal tracking-(--tracking-hero) text-balance [&_em]:font-(--font-weight-display-em)">
+              <h1 className="font-display [&_em]:font-display-em text-display-fluid [&_em]:text-on-inverse-accent m-0 leading-(--line-height-display) font-normal tracking-(--tracking-hero) text-balance [&_em]:font-(--font-weight-display-em)">
                 <Emphasised text={page.h1Marked} />
               </h1>
               {page.untranslated ? (
@@ -396,7 +396,7 @@ export function FloristsLanding({
         <div className="mx-auto grid w-full max-w-[calc(var(--container-page)+2*var(--gutter))] grid-cols-1 items-start gap-y-[32px] px-(--gutter-s) md:grid-cols-12 md:gap-x-[clamp(24px,2.22vw,32px)] md:gap-y-[40px] md:px-(--gutter)">
           <div className="grid justify-items-start gap-[12px] md:col-span-6">
             <h2
-              className="font-display md:text-3xl-fluid m-0 text-[30px] leading-(--line-height-heading) font-normal"
+              className="font-display md:text-3xl-fluid [&_em]:font-display-em m-0 text-[30px] leading-(--line-height-heading) font-normal"
               id="ff-talk"
             >
               <Emphasised text={talk.heading} />
@@ -424,7 +424,7 @@ export function FloristsLanding({
           </div>
           <div className="grid justify-items-start gap-[12px] md:col-span-6">
             <h2
-              className="font-display md:text-3xl-fluid m-0 text-[30px] leading-(--line-height-heading) font-normal"
+              className="font-display md:text-3xl-fluid [&_em]:font-display-em m-0 text-[30px] leading-(--line-height-heading) font-normal"
               id="ff-start"
             >
               <Emphasised text={start.heading} />
