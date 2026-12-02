@@ -176,8 +176,8 @@ describe("the heading phrase's italic file (TASK-429)", () => {
 
   it("comes before the Latin family in the italic stack, which the heading phrase and display-em use", () => {
     const css = readFileSync(resolve(repoRoot, "src/app/globals.css"), "utf8");
-    expect(css).toContain(
-      "--font-display-em: var(--font-fraunces-ext), var(--font-fraunces-em), var(--font-fraunces);",
+    expect(/--font-display-em:\s*([^;]+);/u.exec(css)?.[1]).toBe(
+      "var(--font-fraunces-ext), var(--font-fraunces-em), var(--font-fraunces)",
     );
     expect(cssBlock(css, "  & em {")).toContain(
       "font-family: var(--font-display-em);",
