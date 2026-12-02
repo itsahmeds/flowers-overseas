@@ -15,6 +15,7 @@ import { dirname, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  EM_SUBSET,
   FACES,
   FONT_BUDGETS,
   FONT_DIR,
@@ -26,9 +27,9 @@ import {
   readManifest,
   repertoireOf,
   REPERTOIRE,
-  SUBSETS,
   SUBSET_RANGES,
   subsetOf,
+  subsetsOf,
   unicodeRange,
 } from "../../scripts/fonts/build-fonts.ts";
 
@@ -114,7 +115,7 @@ function reachableFrom(entry: string): string[] {
 }
 
 describe("the committed font subsets (A21 clause 3)", () => {
-  it("ships exactly A21's faces — Fraunces 400 and 300 italic, Alegreya Sans 400 and 700, Caveat 500 — each as a Latin and a Latin-Ext file", () => {
+  it("ships exactly A21's faces — Fraunces 400 and 300 italic, Alegreya Sans 400 and 700, Caveat 500 — each as a Latin and a Latin-Ext file, the italic also as the heading phrase's file", () => {
     expect(
       FACES.map(
         (face) => `${face.family} ${String(face.weight)} ${face.style}`,
@@ -127,8 +128,11 @@ describe("the committed font subsets (A21 clause 3)", () => {
       "Caveat 500 normal",
     ]);
     const expected = FACES.flatMap((face) =>
-      SUBSETS.map((subset) => fontFile(face, subset)),
+      subsetsOf(face).map((subset) => fontFile(face, subset)),
     );
+    expect(expected.filter((file) => file.endsWith("-em.woff2"))).toEqual([
+      "fraunces-300-italic-em.woff2",
+    ]);
     expect(manifest.faces.map((face) => face.file)).toEqual(expected);
     // Nothing else in the directory: no Newsreader, no IBM Plex, no stray instance.
     const woff2 = readdirSync(resolve(repoRoot, FONT_DIR))
@@ -170,8 +174,8 @@ describe("the committed font subsets (A21 clause 3)", () => {
 
   it("fits every budget", () => {
     // The en/en-gb/de line is charged the worst case too: `/en` names Wrocław and Dzień Kobiet.
-    const latin = pageFontBytes(manifest, ["latin", "latin-ext"]);
-    const ext = pageFontBytes(manifest, ["latin", "latin-ext"]);
+    const latin = pageFontBytes(manifest, ["latin", "latin-ext", EM_SUBSET]);
+    const ext = pageFontBytes(manifest, ["latin", "latin-ext", EM_SUBSET]);
     const hand = handFontBytes(manifest, ["latin", "latin-ext"]);
     const preloaded = manifest.faces
       .filter((face) =>
@@ -400,8 +404,8 @@ describe("the next/font/local declarations", () => {
   const handCalls = localFontCalls("src/modules/ui/fonts/hand.ts");
   const allCalls = [...pageCalls, ...handCalls];
 
-  it("declares one call per family and subset: four page calls, two Caveat calls", () => {
-    expect(pageCalls).toHaveLength(4);
+  it("declares one call per family and subset: five page calls (the italic's heading-phrase file is the fifth), two Caveat calls", () => {
+    expect(pageCalls).toHaveLength(5);
     expect(handCalls).toHaveLength(2);
   });
 
@@ -461,7 +465,7 @@ describe("the next/font/local declarations", () => {
     }
   });
 
-  it("publishes the four page-face variables through one string the layouts use", () => {
+  it("publishes the five page-face variables through one string the layouts use", () => {
     const code = readFileSync(
       resolve(repoRoot, "src/modules/ui/fonts/index.ts"),
       "utf8",
@@ -469,6 +473,7 @@ describe("the next/font/local declarations", () => {
     for (const variable of [
       "--font-fraunces",
       "--font-fraunces-ext",
+      "--font-fraunces-em",
       "--font-alegreya",
       "--font-alegreya-ext",
     ]) {

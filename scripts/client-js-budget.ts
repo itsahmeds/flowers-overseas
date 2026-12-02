@@ -113,6 +113,7 @@ import type { EnvSource } from "../src/lib/env.schema.ts";
 import { DEFERRED_ISLANDS } from "../src/modules/ui/deferred/deferredSet.ts";
 
 import {
+  EM_SUBSET,
   FONT_BUDGETS,
   handFontBytes,
   MAX_PRELOADS,
@@ -1329,14 +1330,15 @@ export function fontTransfer(root: string): FontTransfer {
   const lines: FontBudgetLine[] = [
     {
       // Worst case, not the Latin files alone: an `en` page names Poland's cities and dates in
-      // Polish (Wrocław, Dzień Kobiet), so its text can reach every Latin-Ext file too.
+      // Polish (Wrocław, Dzień Kobiet), so its text can reach every Latin-Ext file too, and an
+      // italic phrase with a digit reaches the Latin italic beside the heading phrase's file.
       label: "en/en-gb/de page",
-      bytes: pageFontBytes(manifest, ["latin", "latin-ext"]),
+      bytes: pageFontBytes(manifest, ["latin", "latin-ext", EM_SUBSET]),
       budgetBytes: FONT_BUDGETS.latinPageBytes,
     },
     {
       label: "pl page",
-      bytes: pageFontBytes(manifest, ["latin", "latin-ext"]),
+      bytes: pageFontBytes(manifest, ["latin", "latin-ext", EM_SUBSET]),
       budgetBytes: FONT_BUDGETS.latinExtPageBytes,
     },
     {
