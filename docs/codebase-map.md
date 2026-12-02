@@ -34,7 +34,7 @@ task actually touches.
 | `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `unit/commerce-crawl-gates.test.tsx` +17 |
 | `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +54 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
-| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +91 |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +92 |
 
 ## Config (`src/config/`)
 
@@ -582,7 +582,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 628 |
+| `tests/unit/` | 630 |
 | `tests/integration/` | 164 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 86 |

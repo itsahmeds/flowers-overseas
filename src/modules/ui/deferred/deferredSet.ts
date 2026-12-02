@@ -200,6 +200,8 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
 export const NOT_DEFERRED: Readonly<Record<string, string>> = {
   "src/modules/ui/deferred/AfterPaint.tsx":
     "the mechanism itself: it must run at hydration to start the wait",
+  "src/modules/ui/deferred/FooterFaceRelease.tsx":
+    "renders nothing and fetches nothing: its effect at hydration releases the footer sign-off's italic face, which is what keeps that face out of the first paint (TASK-429)",
   "src/app/global-error.tsx":
     "the root error boundary: the framework attaches it to every document (clause 1's runtime)",
   "src/app/[locale]/error.tsx":

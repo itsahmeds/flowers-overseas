@@ -35,9 +35,10 @@ export type {
 } from "./ui/inbox/InboxList.tsx";
 export { OrderScreen } from "./ui/inbox/OrderScreen.tsx";
 export type { OrderScreenProps } from "./ui/inbox/OrderScreen.tsx";
-// TASK-214: the inbox list's refresh island and the timer rule its fake-timer test drives.
-export { InboxRefresh } from "./ui/inbox/InboxRefresh.tsx";
-export type { InboxRefreshProps } from "./ui/inbox/InboxRefresh.tsx";
+// TASK-214: the timer rule the inbox list's refresh island runs and its fake-timer test drives.
+// The island itself (`./ui/inbox/InboxRefresh.tsx`, a client component) is not re-exported: every
+// module that imports this index would otherwise ship its chunk on every public page, the
+// localised layout's included (TASK-429). `src/app/vendor/page.tsx` imports it by path.
 export { startInboxRefresh } from "./ui/inbox/refresh-timer.ts";
 export type {
   InboxRefreshHandle,

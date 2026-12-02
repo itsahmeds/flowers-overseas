@@ -29,9 +29,10 @@ import {
   InboxList,
   type InboxListEntry,
   InboxNotice,
-  InboxRefresh,
   listGroupOf,
 } from "@/modules/partners";
+// By path, not through the index: see the note where the index leaves it out (TASK-429).
+import { InboxRefresh } from "@/modules/partners/ui/inbox/InboxRefresh";
 import { floristTranslator } from "@/modules/partners/auth/copy";
 import { Button } from "@/modules/ui";
 
