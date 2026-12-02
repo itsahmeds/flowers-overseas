@@ -100,3 +100,15 @@ list nobody showed. None of them is set by any response or any script the site l
   on one that `isRegisteredCookie()` does not know (AC-22); the post-accept half runs with the
   banner in TASK-051.
 - The cookie policy page that spec 007 ships reads this table; it is not a second list.
+
+## Airwallex (spec 014, the payment fallback)
+
+No cookie is registered for Airwallex. Step 4's hosted payment page variant (TASK-502) sets no
+cookie of ours and loads Airwallex.js (`https://static.airwallex.com`) only after the buyer
+presses Pay, immediately before the browser leaves for Airwallex's hosted page. Cookies set on
+Airwallex's own domain are Airwallex's and are named in the privacy notice (spec 041). Whether
+Airwallex.js writes anything on our origin in the moment before the redirect is recorded in the
+sandbox by the staging proof (spec 014 §8 "Cookies"; the TASK-502 brief's carry-forward): any such
+cookie is classified (essential if it is fraud prevention) and added to `src/config/cookies.ts`
+and the table above before the fallback is switched on in production.
+

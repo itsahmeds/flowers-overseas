@@ -10,6 +10,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [vercel-setup](vercel-setup.md) | Linking the Vercel project, region `fra1`, Deployment Protection, env vars |
 | [railway-cloudflare-setup](railway-cloudflare-setup.md) | Standing the Railway `web` service up on `staging`: config-as-code, the 24 pasted variables, the `STAGING_BASIC_AUTH` wall, the health checks, `pnpm railway:check`, and what is still to verify against the live URL (ADR-0018) |
 | [branch-protection](branch-protection.md) | Required checks, merge method and review policy on `main`, and the verifier |
+| [payment-fallback](payment-fallback.md) | Switching a destination to Airwallex and back, what stays on each processor, Stripe closure, Airwallex outage, the sandbox proof (spec 014) |
 | [payment-webhook-down](payment-webhook-down.md) | Stripe, Mollie or Resend webhooks failing, dead or silent: `webhook.dead`, `webhook.error_rate`, `webhook.silent_24h` |
 | [alerts](alerts.md) | The alert index: every alert the app raises with its severity, meaning and runbook, plus the heartbeat and the Sentry rule |
 | [alerts-setup](alerts-setup.md) | Founder alert setup (Pushover, aliases, healthchecks.io, Sentry rule, Railway variables), the test alert and the go-live gate, a failed alert channel |
