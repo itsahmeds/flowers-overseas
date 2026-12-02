@@ -45,7 +45,13 @@ export function airwallexPaymentStep(
     ...(confirm === undefined ? {} : { confirm }),
     ...(sync === undefined ? {} : { sync }),
     async prepare(input: PaymentPrepareInput): Promise<PrepareOutcome> {
-      if (!isCurrencyCode(input.currency)) {
+      // A total that is not a positive whole number of minor units (zero after a reduction) is no
+      // charge Airwallex can take: no hosted page (TASK-502).
+      if (
+        !isCurrencyCode(input.currency) ||
+        !Number.isSafeInteger(input.amountMinor) ||
+        input.amountMinor < 1
+      ) {
         return { kind: "payments_unavailable" };
       }
       try {
@@ -54,7 +60,7 @@ export function airwallexPaymentStep(
           currency: input.currency,
         });
       } catch (error) {
-        // A currency Airwallex is not charged in, or a total it cannot take (zero): no step 3.
+        // A currency Airwallex is not charged in, or a total it cannot take: no step 4.
         if (
           error instanceof UnsupportedCurrency ||
           error instanceof InvalidMinorUnits

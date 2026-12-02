@@ -30,6 +30,8 @@ import { consentBootstrapHash } from "../../src/lib/consent-bootstrap";
 import { CSP_REPORT_ONLY_HEADER, payStepCspValue } from "../../src/lib/csp";
 import { loadMessages } from "../../src/modules/i18n/messages.ts";
 import { airwallexLocale } from "../../src/modules/payments/airwallex/locale.ts";
+import { airwallexPaymentStep } from "../../src/modules/payments/airwallex/steps.ts";
+import { FakePaymentProvider } from "../../src/modules/payments/fake/index.ts";
 import { AIRWALLEX_CSP_ORIGINS } from "../../src/modules/payments/airwallex/version.ts";
 import {
   AIRWALLEX_METHOD_CAPABILITIES,
@@ -497,5 +499,56 @@ describe("AC-21, AC-24: the hosted panel's markup and words", () => {
     expect(LOCALES.map(airwallexLocale)).toEqual(["en", "en", "de", "pl"]);
     expect(airwallexLocale("ar-XB")).toBe("en");
     expect(airwallexLocale("constructor")).toBe("en");
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Money at step 4: the preparation echoes the total; what cannot be charged is not offered
+// ---------------------------------------------------------------------------------------------
+
+describe("the Airwallex step's preparation", () => {
+  const step = airwallexPaymentStep("test", {
+    provider: () => new FakePaymentProvider({ namespace: "unit-aw" }),
+    methodSources: () =>
+      Promise.resolve({
+        enabledFlags: EVERY_FLAG,
+        registry: EVERYTHING_AVAILABLE,
+      }),
+  });
+  const prepare = (amountMinor: number, currency: string) =>
+    step.prepare?.({
+      amountMinor,
+      currency,
+      buyerCountryDeclared: "GB",
+      locale: "en-gb",
+      destinationCountries: ["PL"],
+    });
+
+  it("echoes the shown total in integer minor units, the methods Airwallex offers and the mode", async () => {
+    expect(await prepare(4599, "GBP")).toEqual({
+      kind: "ready",
+      preparation: {
+        processor: "airwallex",
+        mode: "test",
+        amountMinor: 4599,
+        currency: "GBP",
+        methodTypes: ["card", "apple-pay", "google-pay"],
+      },
+    });
+  });
+
+  it("offers no step for a zero total, a currency Airwallex is not charged in, or an unknown 3-decimal code", async () => {
+    for (const [amount, currency] of [
+      [0, "GBP"],
+      [-1, "EUR"],
+      [1.5, "PLN"],
+      [4599, "HUF"],
+      [4599, "KWD"],
+    ] as const) {
+      expect(
+        await prepare(amount, currency),
+        `${String(amount)} ${currency}`,
+      ).toEqual({ kind: "payments_unavailable" });
+    }
   });
 });
