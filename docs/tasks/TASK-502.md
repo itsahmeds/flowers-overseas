@@ -41,7 +41,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: started on `task/TASK-502-airwallex-step`; plan: hosted panel island, processor-aware step 4 CSP in the proxy, Airwallex capability rows, wiring, keys, docs.
 
 ## Result
 
