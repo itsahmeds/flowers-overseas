@@ -566,17 +566,22 @@ refusals that protect accepted orders; no buyer price or surcharge. The **countr
 calendar** is a month grid plus a list per country in the spec 012 admin system: kind, surcharge,
 order-by, cap, florist sum, held, remaining and state per date, the florist breakdown for the
 selected date, the peak and closed row editor, and “Suggest peak days for {year}”. The
+**florist capacity tab** on the admin florist page reuses the florist's day list with admin copy:
+the same 60 days, who set each number, days off with the reroute list, and the usual number,
+read only without `capacity.edit`. The
 **translations queue** board was drawn after PR 586 shipped; its annotation lists every
 “Implementation differs” item as a fix task.
 
 Proposed parts (drawn in each board's CSS, not yet in `system/components.dc.html`): `DayRow` and
-`NumberStepper` (florist), `AdminMonthGrid` with its compact 390 form, and an admin radio group.
+`NumberStepper` (florist, reused on the admin capacity tab), `AdminMonthGrid` with its compact
+390 form, and an admin radio group.
 They move to the system sheet when the task that ships them lands.
 
 | Page type | Wireframe artboards | Owning spec |
 |---|---|---|
 | Florist Your days: 60 days, change open, saving, saved, below committed, day off with orders, day off, Sunday busy day not set, set by us, usual number error, did not save, empty, paused, German, Polish, menu | `wireframes/florist-days-desktop.dc.html` · `wireframes/florist-days-mobile.dc.html` | 024 (TASK-498) |
 | Country delivery calendar: month grid and list, florist breakdown, editor; suggest dialog, closed holiday, cap below held, field errors, closed day, saved, retire, read only, demo country, capacity flag off, empty month, entry card, error, no permission | `wireframes/admin-country-calendar-desktop.dc.html` · `wireframes/admin-country-calendar-mobile.dc.html` | 024 (TASK-498) |
+| Florist capacity tab: 60 days booked against capacity, per-date numbers and who set them, days off, usual number; edit open, saved, below committed, field error, day off with orders and its reason, reroute list, reopen, peak Sunday with no number, usual number errors, read only, empty, demo country, error, no permission | `wireframes/admin-florist-capacity-desktop.dc.html` · `wireframes/admin-florist-capacity-mobile.dc.html` | 024 (TASK-498 carry-forward) |
 | Translations queue and its review row: populated, request change with note error, approved, change requested, refused, language not held, English, long page text, database text, empty, filtered empty, error, no permission | `wireframes/admin-translations-desktop.dc.html` · `wireframes/admin-translations-mobile.dc.html` | 012b (TASK-303) |
 
 ### Emails (spec 016)
