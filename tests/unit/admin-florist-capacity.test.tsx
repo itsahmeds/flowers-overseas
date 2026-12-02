@@ -238,7 +238,7 @@ describe("runDayForm", () => {
 });
 
 describe("the tab's words", () => {
-  it("names the usual weekdays as a range, a list, or one day", () => {
+  it("names the usual weekdays as a range or a list", () => {
     expect(usualWeekdays(FACTS.rule)).toBe("Monday to Saturday");
     expect(
       usualWeekdays({
