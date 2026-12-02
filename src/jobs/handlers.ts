@@ -154,6 +154,7 @@ import {
   runCutoffPurgeJob,
   runPeakReadinessJob,
 } from "./capacity";
+import { runRankSignalsJob } from "./rank-signals";
 import { runRetentionSweep } from "./retention";
 import type { JobHandlers } from "./runtime";
 
@@ -834,6 +835,11 @@ export const JOB_HANDLERS: JobHandlers = {
         );
       });
     });
+  },
+  // Spec 045 §5.2 (TASK-405): idempotent per country. A run takes the country's advisory lock and
+  // writes only the rows whose inputs changed, so a retry or a second run at once writes nothing.
+  "search.rank_signals": async (payload) => {
+    await runRankSignalsJob(payload);
   },
   "cache.invalidate": async (payload) => {
     if ("tags" in payload) {

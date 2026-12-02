@@ -460,6 +460,23 @@ export const SYSTEM_WRITE_ADMIN_READ_TABLES = [
 ] as const;
 
 /**
+ * The system role writes; the public, a buyer and an admin read; a florist sees nothing. One
+ * `<table>_system` policy (all, `app.role = 'system'`) and one `<table>_public` policy (select,
+ * `app.role` in `public`, `customer`, `admin`), and no staff policy, so an admin cannot write one.
+ * Spec 045 §5.1 (migration `0066_product_rank_signal`, TASK-405): the margin band, written by the
+ * `search.rank_signals` job; a page reads the band, never the money it came from.
+ */
+export const SYSTEM_WRITE_PUBLIC_READ_TABLES = ["product_rank_signal"] as const;
+
+/**
+ * The build's reads beyond the public reference set: each table here has a `<table>_build_read`
+ * policy `TO app_build` reading every row and a `GRANT SELECT`, nothing more. Spec 045 §5.1 and
+ * §5.5's pointer on spec 012b §5.1 item 1 (`0066`, TASK-405): the build orders the prebuilt
+ * listings by the margin band.
+ */
+export const BUILD_ROLE_SIGNAL_TABLES = SYSTEM_WRITE_PUBLIC_READ_TABLES;
+
+/**
  * Tables without RLS, and why. `schema_migrations` is the runner's bookkeeping: created and owned
  * by the connecting login, granted to nobody, absent from `db/schema/` (`db/migrations/README.md`).
  */

@@ -158,7 +158,6 @@ import {
   ListingPageTypeSchema,
 } from "./schemas";
 import { type CoreRangeEntry, coreRange, localSpecialSkus } from "./shop";
-import { rankBandsFor } from "./search-reads";
 import { slugFor } from "./slugs";
 import type {
   Category,
@@ -1765,8 +1764,8 @@ async function inDefaultOrder(
 
 /**
  * "Our order" over a country's list (spec 008 AC-9 as amended, AC-91; spec 045's key; TASK-390):
- * photograph first, then the margin band high first (`rankBandsFor()`, all 0 until spec 045's
- * signal, TASK-405), then spec 005's curation (the position in `curated`, which is
+ * photograph first, then the margin band high first, then spec 005's curation (the position in
+ * `curated`, which is
  * `inDefaultOrder()`'s `topProductsForPrebuild()` order), then SKU. `products` may be a filtered
  * subset of `curated`; their curation positions are the whole list's.
  */
@@ -1774,19 +1773,21 @@ async function inOurOrder(
   products: readonly Product[],
   curated: readonly Product[],
   locale: LocaleCode,
-  iso2: CountryIso2,
 ): Promise<readonly Product[]> {
   const curation = new Map(
     curated.map((product, index) => [product.sku, index]),
   );
-  const bands = await rankBandsFor(iso2);
+  // The listings read no stored band yet (TASK-405/406 escalation): spec 008 AC-9 puts the
+  // photograph before the band and spec 045 §5.5 the band first, and the listing disclosure that
+  // names the margin waits for that pointer amendment. Until it lands every listing band is 0, so
+  // `shop.toolbar.disclosure` stays the true sentence; search reads the stored bands.
   const photos = await catalogPhotos();
   return ourOrder(
     products.map((product) => ({
       product,
       sku: product.sku,
       hasPhoto: photoFor(product.sku, locale, photos).photo.kind === "asset",
-      marginBand: bands.get(product.sku) ?? 0,
+      marginBand: 0,
       curationIndex: curation.get(product.sku) ?? curated.length,
     })),
   ).map(({ product }) => product);
@@ -1803,7 +1804,7 @@ export async function countryOurOrder(
 ): Promise<ReadonlyMap<string, number>> {
   const products = await listProducts({ countryIso: iso2 });
   const curated = await inDefaultOrder(products, locale, iso2);
-  const ordered = await inOurOrder(products, curated, locale, iso2);
+  const ordered = await inOurOrder(products, curated, locale);
   return new Map(ordered.map((product, index) => [product.sku, index]));
 }
 
@@ -2189,7 +2190,7 @@ export async function listingView(
    * price order, ties in curation order.
    */
   const ourOrdered =
-    iso2 === undefined ? [] : await inOurOrder(filtered, ordered, locale, iso2);
+    iso2 === undefined ? [] : await inOurOrder(filtered, ordered, locale);
   /*
    * **A hub shows only its core products, in the core range's order** (spec 008 §14
    * A-founder-2026-10-24a "Hubs", AC-7 as amended, AC-88; spec 004 item 1; TASK-388): every

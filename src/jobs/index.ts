@@ -386,6 +386,17 @@ export const DeliveryCutoffPurgePayload = z.union([
 ]);
 
 /**
+ * `search.rank_signals` (spec 045 §5.2 "`src/jobs`", AC-18; TASK-405): `{}` every country that is
+ * not disabled (hourly, from the minute tick), or `{ countryIso }` one country, enqueued 60 s
+ * after a change that can move its bands and keyed by the country on its `short` queue, so a
+ * burst of edits waits as one job.
+ */
+export const RankSignalsPayload = z.union([
+  z.object({}).strict(),
+  z.object({ countryIso: z.string().regex(/^[A-Z]{2}$/u) }).strict(),
+]);
+
+/**
  * `cache.invalidate` (spec 012b §2.3 F1, AC-38; TASK-295): `invalidate()` with these tags, run by
  * the tick, inside a request, where Next's `revalidatePath` works. A deployment's boot hands its
  * `dataAsOf` here, because `instrumentation.ts` runs outside any request and cannot reach the
@@ -563,6 +574,11 @@ export const REGISTERED_JOBS = {
   "delivery.cutoff_purge": {
     version: 1,
     payload: DeliveryCutoffPurgePayload,
+    policy: "short",
+  },
+  "search.rank_signals": {
+    version: 1,
+    payload: RankSignalsPayload,
     policy: "short",
   },
 } as const satisfies Record<string, RegisteredJob>;

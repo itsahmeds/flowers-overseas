@@ -42,6 +42,7 @@ import {
   BUILD_ROLE_BLOG_TABLES,
   BUILD_ROLE_FILTERED_TABLES,
   BUILD_ROLE_READ_TABLES,
+  BUILD_ROLE_SIGNAL_TABLES,
   PUBLIC_VIEWS,
 } from "../../db/rls.ts";
 import * as schema from "../../db/schema/index.ts";
@@ -66,6 +67,8 @@ const BUILD_SET = [
   ...Object.keys(BUILD_ROLE_FILTERED_TABLES),
   // spec 044 §5.1 item 7 (migration `0024_blog`, TASK-321).
   ...BUILD_ROLE_BLOG_TABLES,
+  // spec 045 §5.1 (migration `0066_product_rank_signal`, TASK-405): the margin band.
+  ...BUILD_ROLE_SIGNAL_TABLES,
 ].sort();
 
 const MIRROR_TABLES = Object.values(schema)

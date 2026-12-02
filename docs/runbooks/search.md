@@ -50,13 +50,28 @@ minutes are lost.
 4. A connection error: see `database-limits.md`.
 5. The alert resolves by hand in `/admin/alerts` once a `search.insights_flush` line appears again.
 
+## <a id="search-rank-signals-failed"></a>`search.rank_signals_failed` (P3)
+
+The `search.rank_signals` job failed three times in a row for one country (the alert's sub-key).
+Pages keep the bands of the last successful run, so the shop keeps its order; a price or florist
+change just does not move it yet. No buyer sees anything different.
+
+1. Railway, worker logs: filter on `search.rank_signals_failed`. Each line carries the country,
+   the failure count and the error class (never a price, payout or band).
+2. `42P01` (no such table): the deployed code is ahead of the database. Run the migrations
+   (`pnpm db:migrate` against the environment, `db/migrations/README.md`).
+3. A connection or timeout error: see `database-limits.md`; the hourly run tries again.
+4. The alert resolves by hand in `/admin/alerts` once a `search.rank_signals` line for that country
+   appears again.
+
 ## Turning the margin preference off
 
 The preference (spec 045 §2.5, "strong boost") is the global flag `ranking.margin_preference` in
 `/admin/flags`, on by default. Turning it off sets every product's band to 0, so bouquets sort by
 relevance, photo, curation and SKU only, and the "How we sort" text drops its margin sentence on
-the next revalidation; no deploy. Turn it back on the same way. The flag arrives with the margin
-preference task (TASK-405); until then every band is already 0 and there is nothing to turn off.
+the next revalidation; no deploy. Turn it back on the same way. A toggle purges every country's
+catalogue pages once (`catalog:{iso2}`). Before real florists price real bouquets every band is
+already 0, so the switch changes nothing visible yet.
 
 ## Cloudflare: cache bypass and rate limit
 

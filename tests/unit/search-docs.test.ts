@@ -71,6 +71,7 @@ describe("docs/runbooks/search.md (AC-33)", () => {
     expect(headings).toEqual([
       "## Reading the insights page",
       "## `search.insights_flush_failed` (P3)",
+      "## `search.rank_signals_failed` (P3)",
       "## Turning the margin preference off",
       "## Cloudflare: cache bypass and rate limit",
       "## When to switch the engine",

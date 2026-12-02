@@ -2120,7 +2120,8 @@
     "noResults": "Zu „{query}“ haben wir nichts gefunden. Versuchen Sie es mit einer Blume, einer Farbe oder einem Anlass.",
     "previous": "Vorherige Seite",
     "ranking": {
-      "disclosure": "Sträuße, die am besten zu Ihren Suchwörtern passen, stehen oben. Bei gleich guter Übereinstimmung kommen zuerst die, die wir in Ihr gewähltes Land schicken können, dann die mit Foto, dann unsere eigene Reihenfolge. Niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und die Reihenfolge hängt nicht davon ab, wer Sie sind oder wo Sie sind."
+      "disclosure": "Sträuße, die am besten zu Ihren Suchwörtern passen, stehen oben. Bei gleich guter Übereinstimmung kommen zuerst die, die wir in Ihr gewähltes Land schicken können, dann die mit Foto, dann unsere eigene Reihenfolge. Niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und die Reihenfolge hängt nicht davon ab, wer Sie sind oder wo Sie sind.",
+      "disclosureWithMargin": "Sträuße, die am besten zu Ihren Suchwörtern passen, stehen oben. Bei gleich guter Übereinstimmung zeigen wir zuerst die Sträuße, an denen wir mehr verdienen, dann die, die wir in Ihr gewähltes Land schicken können, dann die mit Foto, dann unsere eigene Reihenfolge. Niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und die Reihenfolge hängt nicht davon ab, wer Sie sind oder wo Sie sind."
     },
     "rateLimited": "Zu viele Suchen in kurzer Zeit. Bitte warten Sie einen Moment und versuchen Sie es dann erneut.",
     "resultsHeading": "Ergebnisse für „{query}“",
@@ -2243,7 +2244,8 @@
       "howWeSort": "So sortieren wir",
       "sortLabel": "Sortieren nach",
       "submit": "Sortieren",
-      "summary": "{count, plural, one {# Strauß} other {# Sträuße}} · Seite {page} von {pageCount}"
+      "summary": "{count, plural, one {# Strauß} other {# Sträuße}} · Seite {page} von {pageCount}",
+      "disclosureWithMargin": "Die Reihenfolge wählen wir selbst: Zuerst zeigen wir die Sträuße, an denen wir mehr verdienen, dann die mit Foto, dann unsere eigene Auswahl. Sie richtet sich nicht nach Verkäufen oder Beliebtheit, niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und sie ist für alle gleich."
     }
   },
   "trackLookup": {

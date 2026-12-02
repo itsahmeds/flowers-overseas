@@ -230,8 +230,8 @@ function LinkGroups({
  * "How we sort" (§2.6): spec 043's native `<details data-fo-ranking-disclosure>`, closed in the
  * server HTML, the sentence in the HTML open or closed. On the "Bouquets" line, at its end; open,
  * it takes the line's full width and its sentence sits under it in normal flow.
- * `search.ranking.disclosure` (the sentence without the margin clause) until TASK-406 adds the
- * `ranking.margin_preference` flag: every band is 0 today, so it is the true sentence.
+ * `search.ranking.disclosureWithMargin` while `ranking.margin_preference` is on, the sentence
+ * without the margin clause (`search.ranking.disclosure`) while it is off (TASK-406).
  */
 function HowWeSort({
   label,
@@ -485,6 +485,11 @@ export interface SearchResultsPageProps {
    * (429 or 503) and `Retry-After` are the proxy's.
    */
   readonly rateLimited?: boolean;
+  /**
+   * `ranking.margin_preference` (spec 045 §2.6, AC-21; TASK-406): on, "How we sort" holds
+   * `search.ranking.disclosureWithMargin`; off, `search.ranking.disclosure`.
+   */
+  readonly marginPreference?: boolean;
 }
 
 /** The "rate limited" state, the board's "Rate limited · HTTP 429" frame. */
@@ -536,15 +541,18 @@ function SearchAnalytics({
 export function SearchResultsPage({
   view,
   rateLimited = false,
+  marginPreference = false,
 }: SearchResultsPageProps): ReactElement {
   if (rateLimited) return <RateLimited view={view} />;
-  return <SearchResultsBody view={view} />;
+  return <SearchResultsBody marginPreference={marginPreference} view={view} />;
 }
 
 function SearchResultsBody({
   view,
+  marginPreference,
 }: {
   readonly view: SearchPageView;
+  readonly marginPreference: boolean;
 }): ReactElement {
   const t = useTranslations();
   const search = useTranslations("search");
@@ -660,7 +668,11 @@ function SearchResultsBody({
                 </span>
                 <HowWeSort
                   label={shop("toolbar.howWeSort")}
-                  sentence={search("ranking.disclosure")}
+                  sentence={search(
+                    marginPreference
+                      ? "ranking.disclosureWithMargin"
+                      : "ranking.disclosure",
+                  )}
                 />
               </div>
             </div>

@@ -14,6 +14,7 @@
 
 import { redirect } from "next/navigation";
 
+import { requestRankSignals } from "@/jobs/rank-signals-enqueue";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import {
   type PartnerCommandResult,
@@ -111,11 +112,10 @@ export async function recordTermsAction(formData: FormData): Promise<void> {
 export async function saveCoverageAction(formData: FormData): Promise<void> {
   const session = await requirePermission("partner.edit");
   const input = fields(formData);
-  outcome(
-    await saveCoverage(await actor(session.userId), input),
-    "zones",
-    input,
-  );
+  const result = await saveCoverage(await actor(session.userId), input);
+  // Spec 045 §5.2 (TASK-405): a florist's coverage or price can move margin bands anywhere.
+  if (result.ok) await requestRankSignals();
+  outcome(result, "zones", input);
 }
 
 export async function saveBlackoutAction(formData: FormData): Promise<void> {
@@ -131,11 +131,10 @@ export async function saveBlackoutAction(formData: FormData): Promise<void> {
 export async function saveMappingAction(formData: FormData): Promise<void> {
   const session = await requirePermission("partner.payout");
   const input = fields(formData);
-  outcome(
-    await saveMapping(await actor(session.userId), input),
-    "products",
-    input,
-  );
+  const result = await saveMapping(await actor(session.userId), input);
+  // Spec 045 §5.2 (TASK-405): a florist's coverage or price can move margin bands anywhere.
+  if (result.ok) await requestRankSignals();
+  outcome(result, "products", input);
 }
 
 export async function setPartnerStatusAction(
@@ -143,12 +142,13 @@ export async function setPartnerStatusAction(
 ): Promise<void> {
   const session = await requirePermission("partner.status");
   const input = fields(formData);
-  outcome(
-    await setPartnerStatus(await actor(session.userId), input),
-    "status",
-    input,
-    { result: "status", to: input["to"] ?? "" },
-  );
+  const result = await setPartnerStatus(await actor(session.userId), input);
+  // Spec 045 §5.2 (TASK-405): a florist going active, paused or demo changes who is saleable.
+  if (result.ok) await requestRankSignals();
+  outcome(result, "status", input, {
+    result: "status",
+    to: input["to"] ?? "",
+  });
 }
 
 /**

@@ -430,6 +430,10 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "hasCardPhoto",
         "listingHref",
         "rankBandsFor",
+        // spec 045 §2.5 (TASK-405): the margin share and band, pure integers.
+        "marginBand",
+        "marginPreferenceOn",
+        "marginShareBp",
         // spec 004 §14 A-founder-2026-10-24a item 3 (TASK-385): the chooser's one decision, its
         // `303` with the `fo_dest` cookie, its boundary schemas and its page.
         "ChooserPage",
@@ -534,6 +538,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // The approved uploaded photos (spec 012b §2.7; TASK-524).
       `${moduleDir}/db/media.ts`,
       `${moduleDir}/db/price.ts`,
+      // The stored margin bands (spec 045 §2.5; TASK-405).
+      `${moduleDir}/db/rank-signal.ts`,
       `${moduleDir}/db/read.ts`,
       // The `saleable_offer` view (spec 012b AC-39; TASK-294).
       `${moduleDir}/db/saleable.ts`,
@@ -551,6 +557,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // The listings' JSON-LD over their view (spec 008 AC-17, AC-18; TASK-115).
       `${moduleDir}/listingSchema.ts`,
       // The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
+      // The margin share and band, pure (spec 045 §2.5; TASK-405).
+      `${moduleDir}/margin-band.ts`,
       `${moduleDir}/mega-menu.ts`,
       `${moduleDir}/merchantFeed.ts`,
       `${moduleDir}/observability.ts`,

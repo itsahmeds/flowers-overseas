@@ -78,6 +78,10 @@
  * global, off: `payments.method.card`, `.apple_pay`, `.google_pay` and `.link`. None dirties a page
  * (checkout is `no-store`).
  *
+ * Spec 045 (TASK-405, TASK-406, migration `0066_product_rank_signal`) adds `ranking.margin_preference`,
+ * global, standard risk, on by default: the margin band in search and listing order and the
+ * disclosure that names it. A toggle dirties every destination's `catalog` entity (`catalog_all`).
+ *
  * No database here (`pnpm check:no-db` scans `src/config`): the reader is `src/lib/flags.ts`.
  */
 import { z } from "zod";
@@ -115,14 +119,22 @@ const SCOPE_REF_PATTERNS: Readonly<Record<FlagScopeKind, RegExp>> = {
  * The cache entities a toggle may dirty, each named by its `CacheEntity` kind (spec 005
  * `src/modules/catalog/cache.ts`, the only builder of tags) and keyed by the scope kind that
  * fills it: `catalog` takes the toggled country; `trust` is global, every page carrying the trust
- * points (spec 004 §14 A-founder-2026-10-24a item 11; TASK-394); `business` is global, the
+ * points (spec 004 §14 A-founder-2026-10-24a item 11; TASK-394); `catalog_all` is global, the
+ * `catalog` entity of every destination (spec 045 §5.2; TASK-406); `business` is global, the
  * business page in every locale (spec 048 §2; TASK-479). The tags themselves are built by
  * `dirtiedTags()` in `src/lib/flags.ts`, never spelled here.
  */
-export const flagDirtyKinds = ["catalog", "trust", "business"] as const;
+export const flagDirtyKinds = [
+  "catalog",
+  "catalog_all",
+  "trust",
+  "business",
+] as const;
 export type FlagDirtyKind = (typeof flagDirtyKinds)[number];
 const DIRTY_SCOPE: Readonly<Record<FlagDirtyKind, FlagScopeKind>> = {
   catalog: "country",
+  // Spec 045 §5.2 (TASK-406): a global toggle that dirties every destination's `catalog` entity.
+  catalog_all: "global",
   trust: "global",
   business: "global",
 };
@@ -520,6 +532,17 @@ const REGISTRY = [
       "The referral programme (spec 050): new codes, invite cookies and friend offers. Off: referrals already placed are still rewarded and granted credit stays usable. Turning it on needs the amounts, the programme terms and the VAT answer.",
     risk: "high",
     dirties: [],
+  },
+  // Spec 045 §2.5, §5.2, §12 (TASK-405, TASK-406; row seeded by `0066_product_rank_signal`): the
+  // margin preference, global, on by default. Off reads every band as 0 and selects the ranking
+  // disclosure without the margin sentence; a toggle purges every destination's catalogue pages.
+  {
+    key: "ranking.margin_preference",
+    scopeKinds: ["global"],
+    description:
+      'Bouquets that earn us more come first among equally relevant ones, in search and in every shop listing (spec 045). Off: every margin band reads 0 and the "How we sort" text drops its margin sentence. A toggle refreshes every country\'s shop pages.',
+    risk: "standard",
+    dirties: ["catalog_all"],
   },
 ] as const satisfies readonly FeatureFlagDefinition[];
 

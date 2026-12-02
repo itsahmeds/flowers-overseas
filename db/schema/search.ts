@@ -1,6 +1,14 @@
 /**
- * Drizzle definitions for site search's anonymised insight counts (spec 045 §2.10, §5.1;
- * migration `0064_search_insights`; TASK-407).
+ * Drizzle definitions for site search's tables (spec 045 §2.5, §2.10, §5.1).
+ *
+ * The margin band (migration `0066_product_rank_signal`; TASK-405):
+ *
+ *  - `productRankSignal`: per (product, destination country) the margin band 0 to 4 and the hash
+ *    of the inputs it came from. No money is stored: the band only. Written by the
+ *    `search.rank_signals` job in the system context; read by the public, a buyer, an admin and
+ *    the build (`db/rls.ts`), never by a florist.
+ *
+ * The anonymised insight counts (migration `0064_search_insights`; TASK-407):
  *
  *  - `searchQueryDaily`: per (day, locale, destination, normalised query, outcome) a count, for
  *    the queries `isStorableQuery` keeps (`src/modules/search/insights.ts`); the CHECK on
@@ -16,13 +24,51 @@ import {
   char,
   check,
   date,
+  index,
   integer,
   pgTable,
   primaryKey,
+  smallint,
   text,
+  timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
 
+import { product } from "./catalog.ts";
+import { country } from "./geo.ts";
 import { locale } from "./i18n.ts";
+
+export const productRankSignal = pgTable(
+  "product_rank_signal",
+  {
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => product.id, { onDelete: "cascade" }),
+    countryId: uuid("country_id")
+      .notNull()
+      .references(() => country.id, { onDelete: "restrict" }),
+    marginBand: smallint("margin_band").notNull(),
+    inputsHash: char("inputs_hash", { length: 64 }).notNull(),
+    computedAt: timestamp("computed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: "product_rank_signal_pkey",
+      columns: [table.productId, table.countryId],
+    }),
+    index("product_rank_signal_country_id_idx").on(table.countryId),
+    check(
+      "product_rank_signal_margin_band_check",
+      sql`${table.marginBand} BETWEEN 0 AND 4`,
+    ),
+    check(
+      "product_rank_signal_inputs_hash_check",
+      sql.raw(`inputs_hash ~ '^[0-9a-f]{64}$'`),
+    ),
+  ],
+);
 
 /** The outcome of a stored query: at least one result, or none. */
 export const searchOutcomes = ["results", "none"] as const;

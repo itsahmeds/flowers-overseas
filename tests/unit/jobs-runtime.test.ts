@@ -230,6 +230,7 @@ describe("ensureQueues", () => {
       "review.request",
       "risk.monitor",
       "routing.sla_watch",
+      "search.rank_signals",
       "subscription.complete",
       "subscription.expire_unpaid",
       "subscription.materialise",
@@ -260,6 +261,7 @@ describe("ensureQueues", () => {
       "payments.balance_fetch",
       "payouts.prepaid_ready",
       "payouts.statement_email",
+      "search.rank_signals",
     ]);
     // Spec 018's `invoice.render`: one queued or running job per invoice (TASK-342).
     expect(
@@ -496,6 +498,7 @@ describe("runTick — each job settled exactly once", () => {
       "review.request",
       "risk.monitor",
       "routing.sla_watch",
+      "search.rank_signals",
       "subscription.complete",
       "subscription.expire_unpaid",
       "subscription.materialise",

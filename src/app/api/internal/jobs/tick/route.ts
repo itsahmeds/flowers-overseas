@@ -11,7 +11,7 @@
  * (TASK-258), one `payments.monitor` (TASK-264, under a `singletonKey`), one `order.close_sweep` (spec 022a §5.2, TASK-369, under a `singletonKey`) and one
  * `routing.sla_watch` (spec 016 §5.2, TASK-328, likewise), which the same tick consumes; and,
  * once an hour (a `singletonKey` unique for 3600 seconds), `payouts.close` and `payouts.watch`
- * (spec 030a §5.2, TASK-364); `payments.balance_sweep` (spec 030b §5.2, TASK-439) and
+ * (spec 030a §5.2, TASK-364), `search.rank_signals` (spec 045 §5.2, TASK-405); `payments.balance_sweep` (spec 030b §5.2, TASK-439) and
  * `partners.contract_reminders` (spec 030b §14.5, TASK-442); and one
  * `alerts.monitor` and one `alerts.escalate` (spec 025 §5.2, TASK-489), and, once per UTC day
  * not before 07:00, `reminders.daily` (spec 018 §14 C.7.4, TASK-353), and once per local date in
@@ -188,6 +188,8 @@ export function POST(request: Request): Promise<Response> {
           // expire, hourly.
           "subscription.materialise",
           "subscription.expire_unpaid",
+          // Spec 045 §5.2 (TASK-405): every country's margin bands, hourly.
+          "search.rank_signals",
         ] as const) {
           await enqueue(
             boss,

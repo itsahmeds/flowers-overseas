@@ -12,6 +12,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { requestRankSignals } from "@/jobs/rank-signals-enqueue";
+
 import {
   type CatalogueActor,
   type CatalogueRefusal,
@@ -112,6 +114,8 @@ export async function saveProductAction(form: FormData): Promise<void> {
     ...(supplier === undefined ? {} : { supplier }),
   };
   const result = await saveProduct(actor, input);
+  // Spec 045 §5.2 (TASK-405): the supplier save sets a florist's price per size.
+  if (result.ok && supplier !== undefined) await requestRankSignals();
   if (!result.ok) {
     const back = productId === "" ? `${BASE}/new` : `${BASE}/${skuOf(form)}`;
     redirect(`${back}?${refusalQuery(result).toString()}`);
@@ -217,7 +221,11 @@ export async function confirmPriceAction(form: FormData): Promise<void> {
     text(form, "draft") === "yes"
       ? await replaceDraftPrice(actor, input)
       : await supersedePrice(actor, input);
-  if (result.ok) redirect(`${BASE}/${sku}?tab=prices&result=saved`);
+  if (result.ok) {
+    // Spec 045 §5.2 (TASK-405): the country's margin bands, 60 s after the price moved.
+    await requestRankSignals(input.countryIso2);
+    redirect(`${BASE}/${sku}?tab=prices&result=saved`);
+  }
   const query = refusalQuery(result);
   query.set("country", input.countryIso2);
   query.set("tier", input.tierKey);
