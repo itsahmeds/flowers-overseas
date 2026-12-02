@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,100;1,9..144,300,100&family=Alegreya+Sans:wght@400;700&family=Caveat:wght@500&family=Newsreader:opsz,wght@6..72,500&display=swap">
+  <style>
+:root{
+  --color-paper: oklch(99.8% 0.002 85);
+  --color-paper-2: oklch(98.9% 0.006 85);
+  --color-paper-3: oklch(96.6% 0.01 85);
+  --color-card: oklch(100% 0 0);
+  --color-ink: oklch(25% 0.06 285);
+  --color-ink-2: oklch(42% 0.05 285);
+  --color-ink-3: oklch(50% 0.04 285);
+  --color-rule: oklch(89% 0.02 285);
+  --color-accent: oklch(54% 0.2 30);
+  --color-accent-strong: oklch(47% 0.19 30);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-sky: oklch(48% 0.16 262);
+  --color-sky-strong: oklch(40% 0.15 262);
+  --color-sun: oklch(87% 0.15 92);
+  --color-stem: oklch(44% 0.1 155);
+  --color-blush: oklch(93.5% 0.04 30);
+  --color-butter: oklch(96.5% 0.055 95);
+  --color-sage-wash: oklch(94% 0.03 250);
+  --color-leaf-wash: oklch(94.5% 0.04 155);
+  --color-logo-ink: oklch(19% 0.01 250);
+  --color-logo-accent: oklch(42% 0.1 155);
+  --color-shade: oklch(25% 0.06 285 / 0.12);
+  --color-scrim: oklch(25% 0.06 285 / 0.45);
+  --color-field-edge: oklch(62% 0.035 285);
+  --color-success: oklch(44% 0.1 155);
+  --color-warning: oklch(48% 0.11 75);
+  --color-danger: oklch(47% 0.19 30);
+  --color-danger-strong: oklch(40% 0.17 30);
+  --color-on-success: var(--color-accent-ink);
+  --color-on-warning: var(--color-accent-ink);
+  --color-on-danger: var(--color-accent-ink);
+  --color-photo-stop-1: oklch(97% 0.012 85);
+  --color-photo-stop-2: oklch(94.5% 0.02 60);
+  --color-photo-stop-3: oklch(91.5% 0.03 40);
+  --color-photo-ink: oklch(42% 0.05 285);
+  --color-photo: linear-gradient(160deg, var(--color-photo-stop-1) 0%, var(--color-photo-stop-2) 50%, var(--color-photo-stop-3) 100%);
+  --color-surface: var(--color-paper);
+  --color-surface-raised: var(--color-paper-2);
+  --color-surface-muted: var(--color-paper-3);
+  --color-surface-card: var(--color-card);
+  --color-surface-inverse: var(--color-ink);
+  --color-ink-muted: var(--color-ink-2);
+  --color-ink-subtle: var(--color-ink-3);
+  --color-on-inverse: var(--color-paper);
+  --color-on-inverse-accent: var(--color-sun);
+  --color-brand: var(--color-accent);
+  --color-on-brand: var(--color-accent-ink);
+  --color-on-accent: var(--color-accent-ink);
+  --color-link: var(--color-sky);
+  --color-link-strong: var(--color-sky-strong);
+  --color-eyebrow: var(--color-sky);
+  --color-mark: var(--color-sky);
+  --color-selected: var(--color-sky);
+  --color-on-selected: var(--color-card);
+  --color-included: var(--color-stem);
+  --color-border: var(--color-rule);
+  --color-border-strong: var(--color-ink-3);
+  --color-border-emphasis: var(--color-ink);
+  --color-focus: var(--color-accent);
+  --airmail-edge: repeating-linear-gradient(135deg, var(--color-accent) 0 12px, var(--color-card) 12px 18px, var(--color-sky) 18px 30px, var(--color-card) 30px 36px);
+  --airmail-edge-size: 7px;
+  --airmail-edge-size-footer: 9px;
+  --letter-lines: repeating-linear-gradient(to bottom, transparent 0 47px, var(--color-rule) 47px 48px);
+  --card-lines: repeating-linear-gradient(to bottom, transparent 0 37px, var(--color-rule) 37px 38px);
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --font-logo: "Newsreader", Georgia, serif;
+  --font-weight-display-hero: 400;
+  --font-weight-display: 400;
+  --font-weight-display-em: 300;
+  --font-weight-body: 400;
+  --font-weight-medium: 400;
+  --font-weight-bold: 700;
+  --font-weight-hand: 500;
+  --font-variation-display: "SOFT" 100;
+  --font-variation-display-hero: "SOFT" 100, "opsz" 144;
+  --text-hero: 90px;
+  --text-hero-s: 50px;
+  --text-display: 84px;
+  --text-display-s: 42px;
+  --text-title: 68px;
+  --text-title-s: 44px;
+  --text-3xl: 54px;
+  --text-3xl-s: 32px;
+  --text-2xl: 44px;
+  --text-2xl-s: 30px;
+  --text-stamp: 72px;
+  --text-xl: 34px;
+  --text-lg: 27px;
+  --text-lg-s: 23px;
+  --text-hand: 31px;
+  --text-md: 23px;
+  --text-h3: 21px;
+  --text-h3-s: 18px;
+  --text-body: 18px;
+  --text-body-s: 17px;
+  --text-ui: 16px;
+  --text-sm: 15px;
+  --text-fine: 14px;
+  --text-xs: 13px;
+  --line-height-hero: 0.96;
+  --line-height-display: 0.98;
+  --line-height-heading: 1.04;
+  --line-height-title: 1.2;
+  --line-height-body: 1.55;
+  --line-height-tight: 1.4;
+  --tracking-hero: -0.03em;
+  --tracking-display: -0.015em;
+  --tracking-label: 0.14em;
+  --tracking-wordmark: 0.04em;
+  --measure: 58ch;
+  --measure-lede: 46ch;
+  --text-hero-fluid: clamp(50px, min(5.2vw, 8.6vh), 76px); /* spec 004 §14 A23 clause 9 */
+  --text-display-fluid: clamp(42px, min(5vw, 8vh), 70px); /* spec 004 §14 A23 clause 9 */
+  --text-title-fluid: clamp(44px, min(4.2vw, 6.8vh), 58px); /* spec 004 §14 A23 clause 9 */
+  --text-3xl-fluid: clamp(32px, min(3.6vw, 5.8vh), 46px); /* spec 004 §14 A23 clause 9 */
+  --text-2xl-fluid: clamp(30px, 3vw, 38px); /* spec 004 §14 A23 clause 9 */
+  --text-lede-fluid: clamp(18px, 1.5vw, 21px);
+  --section-fluid: clamp(64px, min(7vw, 11vh), 104px); /* spec 004 §14 A23 clause 9 */
+  --gutter-fluid: clamp(20px, 4vw, 56px);
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-sm2: 12px;
+  --space-md: 16px;
+  --space-md2: 20px;
+  --space-lg: 24px;
+  --space-lg2: 32px;
+  --space-xl: 40px;
+  --space-xl2: 56px;
+  --space-section-s: 64px;
+  --space-2xl: 72px;
+  --space-3xl: 128px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 40px;
+  --spacing-2xl: 72px;
+  --spacing-3xl: 128px;
+  --page-max: 1328px;
+  --gutter: 56px;
+  --gutter-s: 20px;
+  --target-min: 44px;
+  --control-md: 54px;
+  --control-sm: 44px;
+  --control-send: 60px;
+  --field-height: 46px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-letter: 6px;
+  --radius-field: 10px;
+  --radius-chip: 12px;
+  --radius-photo-s: 14px;
+  --radius-photo: 18px;
+  --radius-hero: 28px;
+  --radius-full: 9999px;
+  --radius-arch: 999px 999px 14px 14px;
+  --shadow-xs: 0 1px 2px var(--color-shade);
+  --shadow-sm: 0 1px 2px var(--color-shade), 0 2px 8px var(--color-shade);
+  --shadow-md: 0 2px 4px var(--color-shade), 0 8px 24px var(--color-shade);
+  --shadow-letter: 0 1px 1px var(--color-shade), 0 22px 44px -12px var(--color-shade);
+  --shadow-paper: 0 2px 2px var(--color-shade), 0 22px 40px -16px var(--color-shade);
+  --shadow-stamp: 0 8px 14px var(--color-shade);
+  --shadow-sticky: 0 -10px 24px -14px var(--color-shade);
+  --rule: 1px solid var(--color-rule);
+  --rule-field: 1.5px solid var(--color-field-edge);
+  --focus-ring: 2.5px solid var(--color-focus);
+  --focus-offset: 3px;
+  --tilt-letter: -0.8deg;
+  --tilt-letter-s: -0.6deg;
+  --tilt-ps: 0.8deg;
+  --tilt-card: -2.5deg;
+  --tilt-postmark: -9deg;
+  --tilt-signoff: -1.5deg;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-photo: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.13, 1);
+  --ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
+  --ease-photo: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --layer-header: 100;
+  --layer-banner: 200;
+  --layer-overlay: 300;
+}
+
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-paper-3); }
+.fo { font-family: var(--font-body); font-size: var(--text-body); line-height: var(--line-height-body); color: var(--color-ink); background: var(--color-paper); -webkit-font-smoothing: antialiased; }
+.fo.M { font-size: var(--text-body-s); }
+:where(.fo) :where(p, ul, ol, dl, dd, figure, blockquote, h1, h2, h3, h4) { margin: 0; }
+:where(.fo) :where(ul, ol) { padding: 0; list-style: none; }
+:where(.fo) a { color: inherit; }
+.fo h1, .fo h2, .fo h3 { font-family: var(--font-display); font-weight: var(--font-weight-display); font-variation-settings: var(--font-variation-display); text-wrap: balance; }
+:where(.fo) :where(button, select, input, textarea) { font: inherit; color: inherit; }
+.vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+
+/* ---------- annotation: the specification block (not page) ---------- */
+.note { margin: var(--space-lg) var(--gutter) var(--space-lg); padding: var(--space-lg); background: var(--color-paper-3); border: 1px dashed var(--color-ink-3); border-radius: var(--radius-letter); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; color: var(--color-ink-2); }
+.M .note { margin-inline: var(--space-sm2); padding: var(--space-md); font-size: var(--text-xs); }
+.note .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink); margin-block-end: var(--space-sm2); }
+.note dl { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--space-sm) var(--space-md); }
+.M .note dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.M .note dd { margin-block-end: var(--space-sm); }
+.note dt { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); padding-block-start: 2px; }
+.note dd { margin: 0; }
+.note b { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.note code, .stub code, .slot code, .page-label code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; color: var(--color-ink); background: var(--color-card); border-radius: var(--radius-md); padding-inline: 3px; }
+.note ul { display: grid; gap: 2px; }
+.note code { overflow-wrap: anywhere; }
+.note li::before { content: "· "; color: var(--color-ink-3); }
+.note .pending { display: inline-block; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); border-radius: var(--radius-full); padding: 1px 8px; }
+
+/* the band that separates the page from its drawn states */
+.state-band { margin-block-start: var(--space-xl); padding: var(--space-xl) var(--gutter) var(--space-2xl); background: var(--color-paper-3); border-block-start: 1px dashed var(--color-ink-3); }
+.M .state-band { padding: var(--space-lg) var(--gutter-s) var(--space-xl); }
+.state-band > .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); margin-block-end: var(--space-lg); }
+.states { display: grid; gap: var(--space-lg); }
+.D .states.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.D .states.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.state { background: var(--color-paper); border-radius: var(--radius-field); box-shadow: inset 0 0 0 1px var(--color-rule); padding: var(--space-lg); display: grid; gap: var(--space-md); align-content: start; min-inline-size: 0; }
+.M .state { padding: var(--space-md); }
+.state-tag { justify-self: start; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-sage-wash); border-radius: var(--radius-full); padding: 3px 12px; }
+.stub { font-size: var(--text-fine); color: var(--color-ink-2); line-height: 1.5; }
+.stub b { color: var(--color-ink); }
+.slot { display: inline; font-style: italic; color: var(--color-ink-2); background: var(--color-butter); box-shadow: inset 0 -1.5px 0 var(--color-warning); padding-inline: 3px; border-radius: var(--radius-sm); font-size: 0.86em; }
+
+/* a whole drawn screen for one state: a label, then the screen at full width */
+.page-label { margin-block-start: 72px; padding: 14px var(--gutter); background: var(--color-paper-3); border-block: 1px dashed var(--color-ink-3); font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); }
+.M .page-label { margin-block-start: 48px; padding-inline: var(--gutter-s); }
+.page-label + .scr { border-block-end: 1px dashed var(--color-ink-3); }
+
+/* first-screen markers */
+.fold { position: relative; block-size: 0; border-block-start: 2px dashed var(--color-accent); }
+.fold span { position: absolute; inset-inline-end: 8px; inset-block-start: 4px; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-strong); background: var(--color-card); padding: 2px 8px; border-radius: var(--radius-full); }
+.fold.lap { border-block-start: 1.5px dashed var(--color-sky); }
+.fold.lap span { color: var(--color-sky-strong); inset-inline-end: auto; inset-inline-start: 8px; }
+
+/* ---------- actions ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: var(--control-md); padding-inline: 28px; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-accent-ink); font-family: var(--font-body); font-weight: var(--font-weight-bold); font-size: var(--text-body-s); line-height: 1.1; text-decoration: none; border: 0; white-space: nowrap; cursor: pointer; }
+.btn.sm { min-block-size: var(--control-sm); padding-inline: 20px; font-size: var(--text-ui); }
+.btn.ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.btn.ink { background: var(--color-ink); color: var(--color-paper); }
+.btn.quiet { background: transparent; color: var(--color-link); padding-inline: 0; min-block-size: var(--target-min); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.btn.busy { background: var(--color-accent-strong); }
+.btn.focus { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.link { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.ilink { color: var(--color-link); text-decoration: underline; text-underline-offset: 4px; }
+.phbar { display: inline-block; inline-size: 2.6em; block-size: 0.75em; border-radius: var(--radius-sm); background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule); vertical-align: -0.05em; }
+.ph { background: var(--color-photo); display: flex; align-items: flex-end; padding: var(--space-md); color: var(--color-photo-ink); font-size: var(--text-xs); line-height: 1.4; letter-spacing: 0.02em; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--color-logo-ink); min-block-size: var(--target-min); }
+.wordmark { font-family: var(--font-logo); font-weight: 500; letter-spacing: var(--tracking-wordmark); white-space: nowrap; }
+
+
+/* ---------- admin (spec 012): one shell, dense tables, the v2 tokens ---------- */
+.ad-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-block-size: 900px; background: var(--color-paper); font-size: var(--text-ui); line-height: 1.45; }
+.ad-side { display: flex; flex-direction: column; gap: 18px; padding: 18px 14px; background: var(--color-paper-2); border-inline-end: var(--rule); }
+.ad-brand { display: flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 8px; text-decoration: none; color: var(--color-logo-ink); }
+.ad-brand svg { inline-size: 26px; block-size: 26px; flex: none; }
+.ad-brand .wordmark { font-size: 17px; }
+.ad-brand small { margin-inline-start: auto; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.ad-env { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-inline: 8px; padding: 2px 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-env::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--color-warning); }
+.ad-env.prd { background: var(--color-blush); box-shadow: inset 0 0 0 1px var(--color-accent); color: var(--color-accent-strong); }
+.ad-env.prd::before { background: var(--color-accent); }
+.ad-nav ul { display: grid; gap: 2px; }
+.ad-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 38px; padding-inline: 10px; border-radius: 8px; text-decoration: none; color: var(--color-ink-2); font-size: 15px; }
+.ad-nav a[aria-current] { background: var(--color-card); color: var(--color-ink); font-weight: var(--font-weight-bold); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); }
+.ad-n { display: inline-grid; place-items: center; min-inline-size: 20px; block-size: 20px; padding-inline: 6px; border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-paper); font-size: 12px; font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.ad-me { display: grid; gap: 2px; padding: 12px 10px 0; border-block-start: var(--rule); font-size: 14px; }
+.ad-me span { font-size: 13px; color: var(--color-ink-3); }
+.ad-me button { justify-self: start; margin-block-start: 4px; min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ad-main { min-inline-size: 0; display: grid; gap: 20px; align-content: start; padding: 28px 40px 48px; }
+.ad-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.ad-h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }
+.ad-h1 .num { font-family: var(--font-display); }
+.ad-sub { margin-block-start: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--color-ink-3); font-size: 14px; }
+.ad-back { display: inline-flex; align-items: center; gap: 4px; min-block-size: 32px; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; text-decoration: none; margin-block-end: -8px; }
+.ad-back svg { inline-size: 18px; block-size: 18px; }
+.ad-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-ink-2); }
+.ad-live::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-stem); box-shadow: 0 0 0 3px var(--color-leaf-wash); }
+.ad-live.paused::before { background: var(--color-ink-3); box-shadow: 0 0 0 3px var(--color-paper-3); }
+.ad-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 12px 14px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-f { display: grid; gap: 4px; min-inline-size: 0; }
+.ad-f > label, .ad-lbl { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-in { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: 36px; min-inline-size: 140px; padding-inline: 10px; border: var(--rule-field); border-radius: 8px; background: var(--color-card); font-size: 14px; color: var(--color-ink); white-space: nowrap; }
+.ad-in.blank { color: var(--color-ink-3); }
+.ad-in.sel::after { content: ""; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--color-ink-2); border-block-end: 1.5px solid var(--color-ink-2); transform: translateY(-2px) rotate(45deg); }
+.ad-in.wide { min-inline-size: 0; inline-size: 100%; }
+.ad-in.area { min-block-size: 76px; align-items: flex-start; padding-block: 8px; white-space: normal; }
+.ad-in.focus { outline: var(--focus-ring); outline-offset: 2px; }
+.ad-f.bad .ad-in { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.ad-ferr { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-danger); }
+.ad-range { display: flex; align-items: center; gap: 6px; }
+.ad-range .ad-in { min-inline-size: 118px; }
+.ad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 36px; padding-inline: 14px; border: 0; border-radius: 8px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: var(--font-weight-bold); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.ad-btn.primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.ad-btn.ghost { background: var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-field-edge); }
+.ad-btn.danger { background: var(--color-card); color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.ad-btn.dangerfill { background: var(--color-danger); color: var(--color-on-danger); }
+.ad-a { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.ad-tw { background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.ad-t { inline-size: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-t th { text-align: start; padding: 9px 14px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); white-space: nowrap; }
+.ad-t td { padding: 10px 14px; border-block-end: var(--rule); vertical-align: middle; }
+.ad-t tbody tr:last-child td { border-block-end: 0; }
+.ad-t .r { text-align: end; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.ad-t .nw { white-space: nowrap; }
+.ad-t .num, .ad-num { font-variant-numeric: lining-nums tabular-nums; }
+.ad-t tr.new td { background: var(--color-sage-wash); }
+.ad-t tr.muted td { color: var(--color-ink-3); }
+.ad-t tfoot td { padding: 10px 14px; border-block-start: var(--rule); background: var(--color-paper-2); }
+.ad-ref { font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.02em; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 3px; }
+.ad-2 { display: block; font-size: 13px; color: var(--color-ink-3); }
+.ad-chip { display: inline-flex; align-items: center; gap: 5px; min-block-size: 22px; padding-inline: 8px; border-radius: var(--radius-full); background: var(--color-paper-3); color: var(--color-ink-2); font-size: 12px; font-weight: var(--font-weight-bold); white-space: nowrap; vertical-align: middle; }
+.ad-chip.sky { background: var(--color-sage-wash); color: var(--color-sky-strong); }
+.ad-chip.ok { background: var(--color-leaf-wash); color: var(--color-stem); }
+.ad-chip.warn { background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-chip.bad { background: var(--color-blush); color: var(--color-accent-strong); }
+.ad-chip.ink { background: var(--color-ink); color: var(--color-paper); }
+.ad-chip.demo { background: var(--color-card); color: var(--color-ink); border: 1px dashed var(--color-ink-3); }
+.ad-chip code { font-size: 12px; }
+.ad-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-block-end: var(--rule); }
+.ad-tabs a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 38px; padding-inline: 12px; color: var(--color-ink-2); text-decoration: none; font-size: 14px; border-block-end: 2px solid transparent; margin-block-end: -1px; }
+.ad-tabs a[aria-current] { color: var(--color-ink); font-weight: var(--font-weight-bold); border-block-end-color: var(--color-ink); }
+.ad-tabs .c { font-size: 12px; color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+.ad-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.ad-stack { display: grid; gap: 24px; align-content: start; min-inline-size: 0; }
+.ad-sec { display: grid; gap: 10px; min-inline-size: 0; }
+.ad-sec > h2, .ad-card > h2 { font-size: 20px; line-height: 1.2; }
+.ad-sec > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.ad-sec > header h2 { font-size: 20px; line-height: 1.2; }
+.ad-card { display: grid; gap: 12px; padding: 18px 20px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); min-inline-size: 0; }
+.ad-card.sticky { position: sticky; inset-block-start: 20px; }
+.ad-kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 16px; font-size: 14px; }
+.ad-kv dt { color: var(--color-ink-3); }
+.ad-kv dd { color: var(--color-ink); overflow-wrap: anywhere; }
+.ad-kv.tight { grid-template-columns: 110px minmax(0, 1fr); }
+.ad-note { font-size: 13px; color: var(--color-ink-3); line-height: 1.45; }
+.ad-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; border-radius: 10px; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 14px; }
+.ad-banner.warn { background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-banner.bad { background: var(--color-blush); box-shadow: none; color: var(--color-ink); }
+.ad-banner.ok { background: var(--color-leaf-wash); box-shadow: none; }
+.ad-empty { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; text-align: center; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-ink-2); }
+.ad-empty b { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-h3); color: var(--color-ink); }
+.ad-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ad-counter { display: grid; gap: 6px; align-content: start; padding: 18px 20px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); text-decoration: none; color: inherit; }
+.ad-counter .k { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-counter .v { font-family: var(--font-display); font-size: 44px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.ad-counter .s { font-size: 14px; color: var(--color-ink-2); }
+.ad-counter .go { margin-block-start: 6px; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; }
+.ad-bystatus { display: grid; gap: 4px; font-size: 14px; }
+.ad-bystatus div { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; border-block-end: var(--rule); }
+.ad-bystatus div:last-child { border-block-end: 0; }
+.ad-bystatus b { font-variant-numeric: tabular-nums; }
+.ad-switch { display: inline-flex; align-items: center; gap: 10px; min-block-size: 32px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: var(--font-weight-bold); color: var(--color-ink); cursor: pointer; }
+.ad-switch .tr { position: relative; flex: none; inline-size: 38px; block-size: 22px; border-radius: var(--radius-full); background: var(--color-paper-3); box-shadow: inset 0 0 0 1.5px var(--color-field-edge); }
+.ad-switch .tr::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--color-card); box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--color-field-edge); }
+.ad-switch.on .tr { background: var(--color-selected); box-shadow: none; }
+.ad-switch.on .tr::after { inset-inline-start: 19px; box-shadow: var(--shadow-xs); }
+.ad-stage { display: grid; place-items: center; padding: 40px 24px; border-radius: 12px; background: var(--color-scrim); }
+.ad-dialog { inline-size: 100%; max-inline-size: 480px; display: grid; gap: 14px; padding: 22px 24px; border-radius: 14px; background: var(--color-card); box-shadow: var(--shadow-md); }
+.ad-dialog h2 { font-size: 22px; line-height: 1.2; }
+.ad-dialog p { font-size: 14px; color: var(--color-ink-2); }
+.ad-dialog .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ad-toast { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; box-shadow: var(--shadow-md); }
+.ad-toast::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-leaf-wash); }
+.ad-pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.55; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ad-tl { display: grid; }
+.ad-tl > li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 10px; border-block-end: var(--rule); font-size: 14px; }
+.ad-tl > li:last-child { border-block-end: 0; }
+.ad-tl .sq { grid-row: span 2; display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 12px; font-weight: var(--font-weight-bold); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.ad-tl .ev code { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-ink); }
+.ad-tl .when { text-align: end; color: var(--color-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ad-tl .meta { grid-column: 2 / span 2; font-size: 13px; color: var(--color-ink-3); }
+.ad-tl .meta code { font-size: 12px; color: var(--color-ink-2); }
+.ad-tl .raw { grid-column: 2 / span 2; margin-block-start: 6px; }
+.ad-tl details summary { cursor: pointer; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 13px; }
+.ad-pre-list { display: grid; gap: 6px; font-size: 14px; }
+.ad-pre-list li { display: flex; gap: 10px; align-items: baseline; }
+.ad-pre-list li::before { content: "✓"; flex: none; inline-size: 18px; text-align: center; font-weight: var(--font-weight-bold); color: var(--color-stem); }
+.ad-pre-list li.no::before { content: "×"; color: var(--color-danger); }
+.ad-pre-list li.no { color: var(--color-ink); }
+.ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.ad-form .full { grid-column: 1 / -1; }
+.ad-form .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ad-diff { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
+.ad-diff th, .ad-diff td { text-align: start; padding: 6px 10px; border-block-end: var(--rule); vertical-align: top; }
+.ad-diff th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); font-weight: var(--font-weight-bold); }
+.ad-diff .b { background: var(--color-blush); }
+.ad-diff .a { background: var(--color-leaf-wash); }
+.ad-mask { font-style: italic; color: var(--color-ink-2); }
+.ad-roles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ad-x { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; margin-inline-end: -6px; border: 0; border-radius: 50%; background: none; color: var(--color-ink-2); font-size: 15px; line-height: 1; cursor: pointer; }
+.ad-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--color-ink-3); }
+
+/* ---------- admin at 390 ---------- */
+.ad-top { display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding-inline: 16px; background: var(--color-paper-2); border-block-end: var(--rule); }
+.ad-top .ad-brand { padding-inline: 0; }
+.ad-top .ad-brand .wordmark { font-size: 16px; }
+.ad-top .ad-env { margin-inline: 0; align-self: center; }
+.ad-menu { margin-inline-start: auto; }
+.ad-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-weight: var(--font-weight-bold); font-size: 14px; cursor: pointer; }
+.ad-menu summary::-webkit-details-marker { display: none; }
+.ad-mpanel { display: grid; gap: 12px; padding: 12px 16px 16px; background: var(--color-paper-2); border-block-end: var(--rule); box-shadow: var(--shadow-md); }
+.ad-mpanel .ad-nav a { min-block-size: 44px; font-size: 16px; }
+.M .ad-shell { display: block; min-block-size: 0; }
+.scr .ad-shell { min-block-size: 0; }
+.ad-top .ad-short { font-family: var(--font-display); font-size: 19px; color: var(--color-ink); }
+.M .ad-main { padding: 18px 16px 32px; gap: 16px; }
+.M .ad-h1 { font-size: 26px; }
+.M .ad-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.M .ad-counters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.M .ad-kv { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; }
+.M .ad-form { grid-template-columns: minmax(0, 1fr); }
+.M .ad-card { padding: 14px 16px; }
+.M .ad-tl > li { grid-template-columns: 30px minmax(0, 1fr); }
+.M .ad-tl .when { grid-column: 2; text-align: start; }
+.M .ad-tl .meta, .M .ad-tl .raw { grid-column: 2; }
+.ad-mfilters summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-weight: var(--font-weight-bold); font-size: 14px; }
+.ad-mfilters summary::-webkit-details-marker { display: none; }
+.ad-mfilters[open] .ad-filters { margin-block-start: 10px; display: grid; grid-template-columns: minmax(0, 1fr); }
+.ad-mfilters .ad-in { min-inline-size: 0; inline-size: 100%; }
+.ad-mfilters .ad-range .ad-in { min-inline-size: 0; }
+.ad-rows { display: grid; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.ad-row { display: grid; gap: 4px; padding: 12px 14px; border-block-end: var(--rule); text-decoration: none; color: inherit; font-size: 14px; }
+.ad-row:last-child { border-block-end: 0; }
+.ad-row.new { background: var(--color-sage-wash); }
+.ad-row .l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ad-row .l1 .tot { margin-inline-start: auto; font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; }
+.ad-row .l2 { color: var(--color-ink-2); }
+.ad-row .l3 { font-size: 13px; color: var(--color-ink-3); }
+
+/* ---------- shared with spec 020a / 021 boards ---------- */
+.sl { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--color-warning); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ad-rail { position: sticky; inset-block-start: 20px; display: grid; gap: 16px; align-content: start; min-inline-size: 0; }
+.ad-acts { gap: 14px; }
+.ad-acts .go { display: grid; gap: 8px; }
+.ad-acts .go .ad-btn { inline-size: 100%; min-block-size: 40px; }
+.ad-why { display: grid; gap: 6px; padding-block-start: 12px; border-block-start: var(--rule); }
+.ad-why ul { display: grid; gap: 6px; font-size: 13px; line-height: 1.4; color: var(--color-ink-2); }
+.ad-why li b { color: var(--color-ink); }
+.M .states { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- spec 046 feeds and spec 025 alerts: proposed parts (README, "Admin feeds and alerts") ---------- */
+/* SeverityBadge: the level as text, colour only as an extra (spec 025 §5.3, AC-37) */
+.sev { display: inline-grid; place-items: center; min-inline-size: 30px; block-size: 22px; padding-inline: 6px; border-radius: 6px; font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.04em; font-variant-numeric: lining-nums tabular-nums; background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-border-strong); white-space: nowrap; }
+.sev.p1 { background: var(--color-danger); color: var(--color-on-danger); box-shadow: none; }
+.sev.p2 { background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+/* CopyField: a read-only address and a labelled copy button with a polite status */
+.fd-url { display: flex; align-items: center; gap: 6px; min-inline-size: 0; }
+.fd-url code { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 8px; background: var(--color-paper-2); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 12.5px; }
+.fd-url .ad-btn { min-block-size: 32px; padding-inline: 10px; font-size: 13px; }
+.fd-gates { display: flex; flex-wrap: wrap; gap: 4px; }
+.fd-thumb { display: block; inline-size: 44px; block-size: 44px; border-radius: 6px; background: var(--color-photo); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-t tr.mis td { background: var(--color-blush); }
+.ad-t tr.sub td { background: var(--color-paper-2); font-size: 13px; }
+.ad-t caption { caption-side: top; text-align: start; padding: 10px 14px; font-size: 13px; color: var(--color-ink-2); border-block-end: var(--rule); }
+.fd-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-sage-wash); font-size: 14px; color: var(--color-ink); }
+/* StatusTiles: three small facts in a row (alerts channel banner, feed counts) */
+.ad-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ad-tile { display: grid; gap: 4px; align-content: start; padding: 12px 14px; background: var(--color-card); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 14px; }
+.ad-tile.warn { background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-tile.bad { background: var(--color-blush); box-shadow: none; }
+.ad-tile .k { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-tile .v { font-family: var(--font-display); font-size: 30px; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
+.M .ad-tiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.M .ad-filters { display: grid; grid-template-columns: minmax(0, 1fr); }
+.M .ad-filters .ad-in { min-inline-size: 0; inline-size: 100%; }
+.ad-skel { display: grid; gap: 10px; }
+.ad-skel span { display: block; block-size: 14px; border-radius: 4px; background: var(--color-paper-3); }
+
+
+/* ---------- spec 024 admin delivery calendar (proposed part: AdminMonthGrid; README, "Peak days") ---------- */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav .m { min-inline-size: 150px; text-align: center; font-family: var(--font-display); font-size: 22px; }
+.cal-nav .ad-btn { min-inline-size: 36px; padding-inline: 10px; }
+.cal-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-grid { inline-size: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; font-size: 13px; }
+.cal-grid caption { caption-side: top; text-align: start; padding: 0 0 8px; font-size: 13px; color: var(--color-ink-3); }
+.cal-grid th { padding: 8px 10px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); text-align: start; }
+.cal-grid td { padding: 0; vertical-align: top; border-block-end: var(--rule); border-inline-end: var(--rule); }
+.cal-grid td:last-child { border-inline-end: 0; }
+.cal-grid tr:last-child td { border-block-end: 0; }
+.cal-c { display: grid; align-content: start; gap: 3px; min-block-size: 112px; padding: 8px 10px; color: inherit; text-decoration: none; line-height: 1.3; }
+.cal-c .n { font-family: var(--font-display); font-size: 18px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.cal-c .h { color: var(--color-ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.cal-c .o { font-weight: var(--font-weight-bold); color: var(--color-ink); }
+.cal-c.na { background: var(--color-paper-2); color: var(--color-ink-3); }
+.cal-c.sel { box-shadow: inset 0 0 0 2px var(--color-selected); }
+.cal-c .ad-chip { justify-self: start; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--color-ink-3); }
+.cal-mini { inline-size: 100%; border-collapse: collapse; table-layout: fixed; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 13px; }
+.cal-mini th { padding: 6px 0; font-size: 11px; font-weight: var(--font-weight-bold); color: var(--color-ink-3); text-align: center; }
+.cal-mini td { padding: 2px; text-align: center; }
+.cal-mini a { display: grid; justify-items: center; gap: 1px; min-block-size: 44px; padding-block: 5px; border-radius: 8px; color: var(--color-ink); text-decoration: none; font-variant-numeric: lining-nums tabular-nums; }
+.cal-mini a .k { font-size: 10px; font-weight: var(--font-weight-bold); line-height: 1; color: var(--color-ink-2); }
+.cal-mini a.na { color: var(--color-ink-3); }
+.cal-mini a.sel { box-shadow: inset 0 0 0 2px var(--color-selected); font-weight: var(--font-weight-bold); }
+.cal-mini a.full { background: var(--color-blush); }
+.cal-mini a.peak { background: var(--color-butter); }
+.cal-blank { color: var(--color-ink-3); }
+.cal-preview { padding: 8px 12px; border-radius: 8px; background: var(--color-sage-wash); font-size: 13px; color: var(--color-ink); }
+.cal-check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding-block: 10px; border-block-end: var(--rule); font-size: 14px; }
+.cal-check:last-child { border-block-end: 0; }
+.cal-check .bx { inline-size: 18px; block-size: 18px; margin-block-start: 2px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); background: var(--color-card); }
+.cal-check .bx.on { background: var(--color-selected); box-shadow: none; }
+.cal-check .bx.dis { background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-radio { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-radio span { display: inline-flex; align-items: center; gap: 8px; min-block-size: 36px; padding-inline: 10px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-size: 14px; }
+.ad-radio span::before { content: ""; inline-size: 14px; block-size: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); }
+.ad-radio span.on { box-shadow: inset 0 0 0 2px var(--color-selected); font-weight: var(--font-weight-bold); }
+.ad-radio span.on::before { box-shadow: inset 0 0 0 4px var(--color-selected); }
+
+.dy-usual { display: grid; gap: 8px; padding: 16px 18px; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); }
+.dy-usual .k { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.dy-usual .v { font-family: var(--font-display); font-size: var(--text-md); line-height: 1.2; }
+.dy-usual p { font-size: var(--text-sm); color: var(--color-ink-2); line-height: var(--line-height-tight); }
+.dy-list { display: grid; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.dy-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-block-size: 68px; padding: 10px 14px; border-block-end: var(--rule); }
+.dy-list > .dy-row:last-child { border-block-end: 0; }
+.dy-date { display: grid; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.dy-date .wd { font-size: var(--text-sm); color: var(--color-ink-3); }
+.dy-date .d { font-family: var(--font-display); font-size: var(--text-h3); }
+.dy-mid { display: grid; gap: 4px; justify-items: start; min-inline-size: 0; }
+.dy-cnt { font-size: var(--text-ui); font-variant-numeric: lining-nums tabular-nums; }
+.dy-busy { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-butter); color: var(--color-ink); font-size: var(--text-sm); font-weight: var(--font-weight-bold); }
+.dy-badge { font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-sky-strong); }
+.dy-muted { font-size: var(--text-sm); color: var(--color-ink-3); }
+.dy-row.off { background: var(--color-paper-2); }
+.dy-row.off .dy-cnt { font-weight: var(--font-weight-bold); }
+.dy-row.na { background: var(--color-paper-2); }
+.dy-row.na .dy-date .d, .dy-row.na .dy-cnt { color: var(--color-ink-3); }
+.dy-row.open { background: var(--color-sage-wash); }
+.dy-edit { grid-column: 1 / -1; display: grid; gap: 14px; margin-block-start: 8px; padding-block: 14px 6px; border-block-start: 1px dashed var(--color-field-edge); }
+.dy-step { display: flex; align-items: center; gap: 8px; }
+.dy-step button { display: inline-grid; place-items: center; inline-size: var(--target-min); block-size: var(--target-min); border: 0; border-radius: var(--radius-full); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-field-edge); font-size: 22px; line-height: 1; cursor: pointer; }
+.dy-step .ad-in { inline-size: 96px; justify-content: center; font-variant-numeric: lining-nums tabular-nums; font-size: var(--text-body); font-weight: var(--font-weight-bold); }
+.dy-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.D .dy-cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 32px; align-items: start; }
+.D .dy-side { position: sticky; inset-block-start: 24px; display: grid; gap: 16px; }
+.D .dy-row { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 10px 22px; min-block-size: 64px; }
+.D .dy-mid { grid-auto-flow: column; justify-content: start; align-items: center; gap: 16px; }
+.D .dy-edit { grid-template-columns: minmax(0, 1fr); max-inline-size: 560px; }
+/* admin florist capacity tab (spec 024 §5.3 last row): DayRow in the admin shell */
+.cp-intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; font-size: 14px; color: var(--color-ink-2); }
+.cp-group { display: grid; gap: 8px; }
+.cp-group > h3 { font-family: var(--font-body); font-variation-settings: normal; font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); }
+.cp-days { display: grid; gap: 20px; }
+.cp-days .dy-row { min-block-size: 56px; }
+.cp-days .dy-date .d { font-size: var(--text-ui); font-family: var(--font-body); font-weight: var(--font-weight-bold); }
+.cp-usual .v { font-family: var(--font-display); font-size: var(--text-md); line-height: 1.2; }
+.cp-edit-note { font-size: 13px; color: var(--color-ink-2); line-height: var(--line-height-tight); }
+.cp-refs { display: grid; gap: 6px; }
+.cp-refs li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; }
+.D .cp-days .dy-row { grid-template-columns: 110px minmax(0, 1fr) auto; padding: 8px 18px; }
+.M .cp-days .dy-row { grid-template-columns: 52px minmax(0, 1fr) auto; padding: 8px 12px; }
+.M .dy-mid { gap: 2px; }
+
+  </style>
+</helmet>
+<div class="fo D" style="inline-size: 1440px;">
+<section class="note"><span class="nl">Admin · florist capacity tab · desktop 1440 · spec 024 §5.3 · TASK-498 carry-forward · [internal]</span><dl><dt>Status</dt><dd>Approved by the founder (delegated): drawn from the approved spec 024 text, 2026-12-02. Carry-forward of TASK-498 (its brief, Out of scope).</dd>
+<dt>Purpose</dt><dd>One florist's next 60 days for admin and ops: orders booked against capacity per day, peak days, per-date numbers and who set them, days off, and the usual number. Admin raises a florist's number before a peak, closes a day, or reopens one, without asking the florist to sign in. Desktop: the day list on two thirds, the usual number and the counting card in the sticky rail.</dd>
+<dt>URL</dt><dd><code>/admin/partners/[code]/capacity</code>, a new tab after Contracts: one entry <code>{ key: "capacity", path: "/capacity", anyOf: [] }</code> in <code>PARTNER_TABS</code> (<code>src/app/admin/(signed-in)/partners/[code]/tabs.tsx</code>). Edits post to the same URL; no query keys.</dd>
+<dt>Index</dt><dd>Never: SSR <code>no-store</code>, admin layout <code>noindex</code>, <code>Disallow: /admin/</code>.</dd>
+<dt>Permission</dt><dd>Page and tab: whoever opens the florist page. <code>capacity.edit</code> (admin, ops; <code>src/modules/admin/permissions.ts</code>): every Edit button, the editor, the day off dialog and the usual number edit; without it they are absent and one banner says why. Spec 024 §5.3 names <code>capacity.edit</code> for this tab; <code>calendar.edit</code> is the country calendar's (flagged in the PR). Each write: <code>requirePermission</code>, <code>withAdminContext</code>, audit row by trigger.</dd>
+<dt>Reads</dt><dd><code>src/modules/partners/capacity/view.ts</code>, the same read model as the florist screen, with an admin actor: default <code>capacity_per_day</code>, the country's delivery weekdays, and for each of the next 60 days in the florist's zone: override with <code>set_by_role</code>, day off, committed (accepted assignments plus open offers), the active peak row's occasion, closed public holidays. Effective by <code>floristCapacityOn</code>. Today on the board is Mon 1 Feb 2027.</dd>
+<dt>Writes</dt><dd><code>setFloristDayCapacity</code>, <code>clearFloristDayCapacity</code>, <code>addFloristDayOff</code> (admin may pass a reason on a day with committed orders and gets the affected assignments back), <code>removeFloristDayOff</code>, <code>setFloristDefaultCapacity</code>, each with the admin actor. <code>set_by_role = 'admin'</code>, so the florist's row reads “Set by us”. Audit: the trigger writes one row per change with the before and after number; the editor says so under its buttons (the audit note). Works without JavaScript: each button is a submit.</dd>
+<dt>Rows</dt><dd>DayRow from the florist screen, admin copy: date · Peak chip and occasion name · “{booked} of {capacity} booked” · “Set by florist” or “Set by admin” · “Day off” · “Not a delivery day” and “Public holiday, closed” (calendar words, no Edit) · Edit.</dd>
+<dt>States</dt><dd>first screen (60 days) · edit open · saved · below committed · field error · day off with orders (reason dialog) · day off saved with orders to reroute · day off reopen · peak Sunday with no number · usual number edit and errors · read only · empty (no zone) · demo country · error · no permission. No loading state: server-rendered.</dd>
+<dt>Copy</dt><dd><span class="pending">[slot] copy</span> Dotted strings are proposed English for <code>admin.partners.capacity.*</code> in <code>messages/admin/en.json</code> (English only; spec 024 §7 puts admin keys there and §5.3 asks for admin copy): <code>.intro</code>, <code>.range</code>, <code>.window</code>, <code>.booked</code> (ICU plural), <code>.setByFlorist</code>, <code>.setByAdmin</code>, <code>.dayOff</code>, <code>.notSet</code>, <code>.setNumber</code>, <code>.editLabel</code> “Edit {date}”, <code>.edit.{label,committed,hint,fewer,more,useUsual,dayOff,reopen,offByFlorist,audit,error}</code>, <code>.usual.{title,value,weekdays,note,label,hint,error,belowCommitted}</code>, <code>.count.{title,body,link}</code>, <code>.refused.belowCommitted</code>, <code>.dayOffDialog.{title,body,reason,reasonRequired,keep,confirm}</code>, <code>.reroute.{banner,open}</code>, <code>.saved</code>, <code>.readOnly</code>, <code>.empty.{title,body}</code>, <code>.demo</code>, <code>.error.{title,body}</code>, and <code>admin.partners.tab.capacity</code> “Capacity”. Verbatim: <code>admin.partners.tab.*</code>, <code>admin.calendar.kind.peak</code>, <code>admin.calendar.state.notDeliveryDay</code>, <code>admin.calendar.suggestDialog.status.closedHoliday</code>, <code>admin.calendar.edit</code>, <code>admin.calendar.editor.save</code>, <code>admin.errors.*</code>, occasion names <code>catalog.facet.occasion.{valentines,womensDay}</code>. No em or en dash; no person's name (the florist by code; its trading name is a slot).</dd>
+<dt>Accessibility</dt><dd>The list is a <code>ul</code> of labelled rows under month headings; every Edit is a real button with the date in its name and <code>aria-expanded</code>; the stepper is a number input with min and max (drawn as a spinbutton) and two labelled buttons; errors tie by <code>aria-describedby</code>; the dialog traps focus and returns it; states are words, colour is extra (AC-29).</dd>
+<dt>Components</dt><dd>Admin shell, <code>AdminTabs</code>, <code>AdminBackLink</code>, <code>AdminRecordHead</code>, <code>AdminCard</code>, <code>StatusChip</code> (the calendar's Peak chip), form primitives, confirmation dialog, <code>Toast</code>, banner; from the florist screen: <code>DayRow</code> and <code>NumberStepper</code> (README “Peak days”), restyled by the admin shell only. One component, two copies of words: the implementer passes the admin keys, not a fork.</dd>
+<dt>Data drawn</dt><dd>Synthetic, and the same florist as <code>florist-days-*</code> and the calendar breakdown: <code>pl-krk-01</code>, Kraków, usual 12 Monday to Saturday, Sat 13 Feb 30 and Sun 14 Feb 40 set by the florist, Mon 15 Feb off, Mon 8 Mar 35 set by admin, Easter Monday 29 Mar a closed holiday. Order refs are samples.</dd>
+<dt>Not here</dt><dd>The other florist boards' tab bars do not show Capacity yet; the tab is added by the task that builds this page. The Profile tab's Days off section writes the same <code>partner_blackout</code> rows: keep it or replace it by a link to this tab (flagged in the PR).</dd>
+<dt>AC</dt><dd>spec 024 AC-23, AC-29; §5.3 last row; T-29, T-31</dd>
+<dt>Owning spec</dt><dd>024 §5.3 (TASK-498 carry-forward; the task that builds it is not yet in TASKS.md)</dd>
+</dl></section>
+<div class="pg" style="position:relative"><div class="fold lap" style="position:absolute;z-index:50;inset-inline:0;inset-block-start:830px" aria-hidden="true"><span>13″ MacBook Air browser</span></div><div class="ad-shell"><aside class="ad-side"><a class="ad-brand" href="/admin"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark">Flowers Overseas</span><small>Admin</small></a><span class="ad-env prd">Production</span><nav class="ad-nav" aria-label="Admin sections"><ul><li><a href="/admin"><span>Home</span></a></li><li><a href="/admin/orders"><span>Orders</span></a></li><li><a href="/admin/{florists}" aria-current="page"><span>Florists</span></a></li><li><a href="/admin/countries"><span>Countries</span></a></li><li><a href="/admin/catalogue/products"><span>Catalogue</span></a></li><li><a href="/admin/publish"><span>Publish</span></a></li><li><a href="/admin/translations"><span>Translations</span></a></li><li><a href="/admin/alerts"><span>Alerts</span></a></li><li><a href="/admin/flags"><span>Flags</span></a></li><li><a href="/admin/audit"><span>Audit log</span></a></li><li><a href="/admin/users"><span>Users</span></a></li></ul></nav><div class="ad-me"><b>Admin user</b><span>admin · times in Europe/Warsaw</span><form method="post" action="/admin/api/auth/signout"><button type="submit">Sign out</button></form></div></aside><main class="ad-main"><a class="ad-back" href="/admin/{florists}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Florists</a><div class="ad-head"><div><h1 class="ad-h1"><span class="slot">[florist trading name]</span></h1><p class="ad-sub"><code>pl-krk-01</code><span>Kraków, Poland</span><span class="ad-chip ok">Active</span></p></div></div><nav class="ad-tabs fn-tabs" aria-label="Florist pages"><a href="/admin/partners/pl-krk-01"><span class="sl">Profile</span></a><a href="/admin/partners/pl-krk-01#terms"><span class="sl">Payout terms</span></a><a href="/admin/partners/pl-krk-01/prices"><span class="sl">Products and prices</span></a><a href="/admin/partners/pl-krk-01/money"><span class="sl">Money</span></a><a href="/admin/partners/pl-krk-01/relationship"><span class="sl">Relationship</span></a><a href="/admin/partners/pl-krk-01/contracts"><span class="sl">Contracts</span></a><a href="/admin/partners/pl-krk-01/capacity" aria-current="page"><span class="sl">Capacity</span></a></nav><p class="cp-intro"><span><span class="sl">The next 60 days: orders booked against what this florist can take. The florist sees the same days in its own area.</span></span></p><div class="ad-cols"><section class="ad-sec" aria-labelledby="cp-t"><header><h2 id="cp-t"><span class="sl">The next 60 days</span></h2><span class="ad-note"><span class="sl">1 Feb to 1 Apr 2027, Kraków time</span></span></header><div class="cp-days"><section class="cp-group" aria-labelledby="cp-m2"><h3 id="cp-m2">February 2027</h3><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">1</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">7 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 1 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">2</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">6 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 2 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">3</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">5 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 3 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">4</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">4 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 4 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">5</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">6 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 5 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">6</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">3 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 6 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">7</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">8</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">3 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 8 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">9</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 9 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">10</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">4 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 10 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">11</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">5 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 11 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">12</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">12 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 12 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">24 of 30 booked</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 13 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Valentine's Day</span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sun 14 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row off"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Day off</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 15 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">16</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 16 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">17</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 17 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">18</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 18 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">19</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 19 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">20</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 20 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">21</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">22</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 22 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">23</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 23 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">24</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 24 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">25</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 25 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">26</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">1 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 26 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">27</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 27 Feb 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">28</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li></ul></section><section class="cp-group" aria-labelledby="cp-m3"><h3 id="cp-m3">March 2027</h3><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">1</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 1 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">2</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 2 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">3</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 3 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">4</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 4 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">5</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">2 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 5 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">6</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">3 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 6 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">7</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">8</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Women's Day</span><span class="dy-cnt"><span class="sl">9 of 35 booked</span></span><span class="dy-badge"><span class="sl">Set by admin</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 8 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">9</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 9 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">10</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 10 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">11</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 11 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">12</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 12 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 13 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 15 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">16</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 16 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">17</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 17 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">18</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 18 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">19</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 19 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">20</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 20 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">21</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">22</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Mon 22 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">23</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 23 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">24</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 24 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">25</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 25 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Fri</span></span><span class="d">26</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Fri 26 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">27</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 27 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">28</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Not a delivery day</span></span></span><span></span></li><li class="dy-row na"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">29</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Public holiday, closed</span></span></span><span></span></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Tue</span></span><span class="d">30</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Tue 30 Mar 2027"><span class="sl">Edit</span></button></li><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Wed</span></span><span class="d">31</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Wed 31 Mar 2027"><span class="sl">Edit</span></button></li></ul></section><section class="cp-group" aria-labelledby="cp-m4"><h3 id="cp-m4">April 2027</h3><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Thu</span></span><span class="d">1</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">0 of 12 booked</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Thu 1 Apr 2027"><span class="sl">Edit</span></button></li></ul></section></div></section><div class="ad-rail"><section class="ad-card cp-usual" aria-labelledby="cp-u"><h2 id="cp-u"><span class="sl">Usual number</span></h2><p class="v"><span class="sl">12 orders a day</span>, <span class="sl">Monday to Saturday</span></p><p class="ad-note"><span class="sl">Days with their own number keep it. This is the same number as Orders a day on the Profile tab.</span></p><button class="ad-btn ghost" type="button" aria-expanded="false"><span class="sl">Edit</span></button></section><section class="ad-card" aria-labelledby="cp-c"><h2 id="cp-c"><span class="sl">How these numbers count</span></h2><p class="ad-note"><span class="sl">Booked is what this florist has accepted or been offered for the day. A number set for one day replaces the usual number; a day off is 0. Routing and the shop use the same numbers.</span></p><a class="ad-a" href="/admin/countries/pl/calendar"><span class="sl">Open the Poland delivery calendar</span></a></section></div></div></main></div></div>
+<section class="state-band" aria-label="Capacity tab states"><span class="nl">Capacity tab states</span><div class="states c2">
+<div class="state"><span class="state-tag">Edit open · Sun 14 Feb (peak, set by florist)</span><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Valentine's Day</span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="true" aria-label="Edit Sun 14 Feb 2027"><span class="sl">Edit</span></button><form class="dy-edit" method="post"><div class="ad-f"><label for="cp-n1"><span class="sl">Orders this florist can take this day</span></label><span class="ad-note" id="cp-n1-h"><span class="sl">Committed now: 12</span> · <span class="sl">From 12 to 500.</span></span><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="ad-in" id="cp-n1" role="spinbutton" aria-valuenow="40" aria-valuemin="12" aria-valuemax="500" aria-describedby="cp-n1-h">40</span><button type="button" aria-label="One more">+</button></div></div><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Save day</span></button><button class="ad-btn ghost" type="submit"><span class="sl">Use the usual number (12)</span></button><button class="ad-btn danger" type="submit"><span class="sl">Make it a day off</span></button></div><p class="cp-edit-note"><span class="sl">Saved changes go to the audit log under your account. The florist sees “Set by us” on this day.</span></p></form></li></ul><p class="stub">One inline form under the row, as on the florist screen. Min is the committed count. Save day calls <code>setFloristDayCapacity</code>; Use the usual number calls <code>clearFloristDayCapacity</code>; Make it a day off calls <code>addFloristDayOff</code>.</p></div>
+<div class="state"><span class="state-tag">Saved</span><span class="ad-toast" role="status"><span class="sl">Saved. The audit log has the change.</span></span><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Valentine's Day</span><span class="dy-cnt"><span class="sl">12 of 45 booked</span></span><span class="dy-badge"><span class="sl">Set by admin</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sun 14 Feb 2027"><span class="sl">Edit</span></button></li></ul><p class="stub">The row now says “Set by admin”; the florist's screen says “Set by us”.</p></div>
+<div class="state"><span class="state-tag">Refused · below committed (CAPACITY_BELOW_COMMITTED)</span><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Valentine's Day</span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="true" aria-label="Edit Sun 14 Feb 2027"><span class="sl">Edit</span></button><form class="dy-edit" method="post"><div class="ad-f bad"><label for="cp-n2"><span class="sl">Orders this florist can take this day</span></label><span class="ad-note" id="cp-n2-h"><span class="sl">Committed now: 12</span> · <span class="sl">From 12 to 500.</span></span><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="ad-in" id="cp-n2" role="spinbutton" aria-valuenow="10" aria-valuemin="12" aria-valuemax="500" aria-describedby="cp-n2-h cp-n2-e">10</span><button type="button" aria-label="One more">+</button></div><span class="ad-ferr" id="cp-n2-e"><span class="sl">This florist already has 12 orders for this day, so the number cannot be lower than 12.</span></span></div><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Save day</span></button><button class="ad-btn ghost" type="submit"><span class="sl">Use the usual number (12)</span></button><button class="ad-btn danger" type="submit"><span class="sl">Make it a day off</span></button></div><p class="cp-edit-note"><span class="sl">Saved changes go to the audit log under your account. The florist sees “Set by us” on this day.</span></p></form></li></ul><p class="stub">The command refuses under the partner row lock even when the stepper's min was passed (another order landed). ICU plural on <code>{committed}</code>.</p></div>
+<div class="state"><span class="state-tag">Field error</span><ul class="dy-list"><li class="dy-row open"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">13</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">24 of 30 booked</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="true" aria-label="Edit Sat 13 Feb 2027"><span class="sl">Edit</span></button><form class="dy-edit" method="post"><div class="ad-f bad"><label for="cp-n3"><span class="sl">Orders this florist can take this day</span></label><span class="ad-note" id="cp-n3-h"><span class="sl">Committed now: 24</span> · <span class="sl">From 24 to 500.</span></span><div class="dy-step"><button type="button" aria-label="One fewer">−</button><span class="ad-in" id="cp-n3" role="spinbutton" aria-valuenow="abc" aria-valuemin="24" aria-valuemax="500" aria-describedby="cp-n3-h cp-n3-e">abc</span><button type="button" aria-label="One more">+</button></div><span class="ad-ferr" id="cp-n3-e"><span class="sl">Enter a whole number from 24 to 500.</span></span></div><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Save day</span></button><button class="ad-btn ghost" type="submit"><span class="sl">Use the usual number (12)</span></button><button class="ad-btn danger" type="submit"><span class="sl">Make it a day off</span></button></div><p class="cp-edit-note"><span class="sl">Saved changes go to the audit log under your account. The florist sees “Set by us” on this day.</span></p></form></li></ul></div>
+<div class="state"><span class="state-tag">Make it a day off · the day has orders (DAY_OFF_HAS_ORDERS)</span><div class="ad-stage"><div class="ad-dialog" role="dialog" aria-modal="true" aria-labelledby="cp-d"><h2 id="cp-d"><span class="sl">Make Sat 6 Feb 2027 a day off?</span></h2><p><span class="sl">This florist has 3 orders for this day. They stay with the florist until you reroute each one. Nothing changes for the buyers.</span></p><div class="ad-f bad"><label for="cp-why"><span class="sl">Reason (for the audit log)</span></label><span class="ad-in area wide blank" id="cp-why" aria-describedby="cp-why-e">&nbsp;</span><span class="ad-ferr" id="cp-why-e"><span class="sl">Give a reason. It goes in the audit log.</span></span></div><div class="acts"><button class="ad-btn ghost" type="button"><span class="sl">Keep the day</span></button><button class="ad-btn dangerfill" type="submit"><span class="sl">Make it a day off</span></button></div></div></div><p class="stub">A florist is refused here; an admin may go on with a reason (<code>reason_required</code> when blank). Drawn with the blank-reason error; the dialog opens without it.</p></div>
+<div class="state"><span class="state-tag">Day off saved · orders to reroute</span><p class="ad-banner warn"><span class="sl">Sat 6 Feb 2027 is now a day off. These 3 orders are still with this florist: reroute each one.</span></p><ul class="cp-refs"><li><code>FO-8RTW-2KQM</code><a class="ad-a" href="/admin/orders/{orderId}"><span class="sl">Open to reroute</span></a></li><li><code>FO-3MZD-7HPA</code><a class="ad-a" href="/admin/orders/{orderId}"><span class="sl">Open to reroute</span></a></li><li><code>FO-9KCE-4TVB</code><a class="ad-a" href="/admin/orders/{orderId}"><span class="sl">Open to reroute</span></a></li></ul><ul class="dy-list"><li class="dy-row off"><span class="dy-date"><span class="wd"><span class="sl">Sat</span></span><span class="d">6</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Day off</span></span><span class="dy-badge"><span class="sl">Set by admin</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Edit Sat 6 Feb 2027"><span class="sl">Edit</span></button></li></ul><p class="stub">The list is the command's affected assignments (spec 020 reroute). Nothing is withdrawn automatically. Order refs are samples.</p></div>
+<div class="state"><span class="state-tag">Day off · Mon 15 Feb, set by florist</span><ul class="dy-list"><li class="dy-row off open"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">15</span></span><span class="dy-mid"><span class="dy-cnt"><span class="sl">Day off</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="true" aria-label="Edit Mon 15 Feb 2027"><span class="sl">Edit</span></button><form class="dy-edit" method="post"><p class="ad-note"><span class="sl">This florist marked the day as a day off.</span></p><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Open this day again</span></button></div><p class="cp-edit-note"><span class="sl">Saved changes go to the audit log under your account. The florist sees “Set by us” on this day.</span></p></form></li></ul><p class="stub">Open this day again calls <code>removeFloristDayOff</code>. The florist gives no reason, so none is shown.</p></div>
+<div class="state"><span class="state-tag">Peak on a Sunday · no number for this day</span><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Valentine's Day</span><span class="dy-cnt"><span class="sl">No number for this day, so no orders come to this florist.</span></span></span><button class="ad-btn ghost" type="button" aria-expanded="false" aria-label="Set a number, Sun 14 Feb 2027"><span class="sl">Set a number</span></button></li></ul><p class="stub">Effective capacity is 0 on a day the country does not usually deliver until a number is set (spec 024 §2). The peak readiness email flags it too.</p></div>
+<div class="state"><span class="state-tag">Usual number · edit and errors</span><section class="ad-card cp-usual"><h2><span class="sl">Usual number</span></h2><form class="ad-form" method="post"><div class="ad-f bad"><label for="cp-u1"><span class="sl">Orders on a usual day</span></label><span class="ad-in" id="cp-u1" aria-describedby="cp-u1-h cp-u1-e">0</span><span class="ad-note" id="cp-u1-h"><span class="sl">From 1 to 500. Days with their own number keep it.</span></span><span class="ad-ferr" id="cp-u1-e"><span class="sl">Enter a whole number from 1 to 500.</span></span></div><div class="ad-f bad"><label><span class="sl">Orders on a usual day</span></label><span class="ad-in">4</span><span class="ad-ferr"><span class="sl">This florist already has 7 orders on a coming day that uses the usual number, so it cannot be lower than 7.</span></span></div><div class="acts"><button class="ad-btn primary" type="submit"><span class="sl">Save</span></button></div><p class="cp-edit-note"><span class="sl">Saved changes go to the audit log under your account. The florist sees “Set by us” on the usual number.</span></p></form></section><p class="stub"><code>setFloristDefaultCapacity</code> (1 to 500). Writes the same column as the Profile tab's Orders a day.</p></div>
+<div class="state"><span class="state-tag">Read only · without capacity.edit (content, finance)</span><p class="ad-banner"><span class="sl">You can view these days. Changing them needs the capacity.edit permission.</span></p><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Sun</span></span><span class="d">14</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Valentine's Day</span><span class="dy-cnt"><span class="sl">12 of 40 booked</span></span><span class="dy-badge"><span class="sl">Set by florist</span></span></span><span></span></li></ul><ul class="dy-list"><li class="dy-row"><span class="dy-date"><span class="wd"><span class="sl">Mon</span></span><span class="d">8</span></span><span class="dy-mid"><span class="ad-chip warn"><span class="sl">Peak</span></span><span>Women's Day</span><span class="dy-cnt"><span class="sl">9 of 35 booked</span></span><span class="dy-badge"><span class="sl">Set by admin</span></span></span><span></span></li></ul><p class="stub">No Edit buttons on rows or on the usual number; the list, badges and counts stay.</p></div>
+<div class="state"><span class="state-tag">Empty · no delivery zone</span><div class="ad-empty"><b><span class="sl">No days to show yet</span></b><p class="ad-note"><span class="sl">This florist has no delivery zone, so it has no delivery days. Add a zone on the Profile tab.</span></p><a class="ad-a" href="/admin/partners/pl-krk-01"><span class="sl">Profile</span></a></div></div>
+<div class="state"><span class="state-tag">Demo country</span><p class="ad-banner"><span class="sl">This florist delivers in a demo country, so its capacity is not counted for buyers. Numbers set here apply once the country goes live.</span></p><p class="stub">Rows and edits work as drawn; spec 024 counts capacity only in live countries.</p></div>
+<div class="state"><span class="state-tag">Error</span><div class="ad-empty"><b><span class="sl">The days could not load.</span></b><p class="ad-note"><span class="sl">Reload the page. Placement still checks capacity on every order.</span></p></div></div>
+<div class="state"><span class="state-tag">No permission · page</span><div class="ad-empty"><b>Not for your role</b><p class="ad-note">Your roles do not include this page.</p><a class="ad-a" href="/admin">Back to admin home</a></div><p class="stub">Only for a role that cannot open the florist page at all; the Capacity tab has no permission of its own to open.</p></div>
+</div></section>
+
+</div>
+</x-dc>
+</body>
+</html>
