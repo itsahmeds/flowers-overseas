@@ -26,7 +26,8 @@
  * **Step 3's policy** (spec 013 §5.4, AC-2; TASK-262): on `/{locale}/checkout`, and only there,
  * when both Stripe keys are configured, the proxy sends the pay-step content security policy with
  * a per-request nonce (`src/lib/checkout-csp.ts`). Every other path, and checkout without the
- * keys, keeps the static policy of `next.config.ts`.
+ * keys, keeps the static policy of `next.config.ts`. Spec 014 (TASK-502): `?pay=hosted` on that page
+ * asks for the Airwallex variant of the policy (`src/lib/checkout-csp.ts`, `PAY_VARIANT_PARAM`).
  *
  * **Search abuse protection** (spec 045 §2.8, §11, AC-26; TASK-403): a search address and
  * `/api/search/*` pass the process's limiter (`src/modules/search/gate.ts`, the one reader of
@@ -45,7 +46,14 @@ import {
 } from "@/lib/basic-auth";
 import { FloristQuerySchema, isFloristPath } from "@/config/florists";
 import { chooserAddress, chooserTargetPath } from "@/lib/chooser-routes";
-import { accountCspHeaders, checkoutCspHeaders } from "@/lib/checkout-csp";
+import {
+  HOSTED_PAY_VARIANT,
+  PAY_VARIANT_HEADER,
+  accountCspHeaders,
+  asksForHostedVariant,
+  checkoutCspHeaders,
+  isCheckoutStepsPath,
+} from "@/lib/checkout-csp";
 import { CSP_HEADER, CSP_REPORT_ONLY_HEADER } from "@/lib/csp";
 import { applicationBodyGate } from "@/lib/application-gate";
 import { appEnvironment } from "@/lib/env.schema";
@@ -247,8 +255,15 @@ export function proxy(request: NextRequest): NextResponse {
   // reads the nonce from there; any client-sent copy is dropped first, so the nonce is ours.
   // The account page's provider forms get the same treatment (spec 018 §14 A-founder-2026-10-25a
   // S.2, AC-63): `form-action` with Google's and Apple's origins, on that `no-store` page only.
+  // Spec 014 AC-21 (TASK-502): the steps page's address names its payment variant; the page
+  // reads what it asked for from `PAY_VARIANT_HEADER` and redirects when it prepared the other.
+  headers.delete(PAY_VARIANT_HEADER);
+  const hosted =
+    isCheckoutStepsPath(path) &&
+    asksForHostedVariant(request.nextUrl.searchParams);
+  if (hosted) headers.set(PAY_VARIANT_HEADER, HOSTED_PAY_VARIANT);
   const checkoutCsp =
-    checkoutCspHeaders(path, process.env) ??
+    checkoutCspHeaders(path, process.env, undefined, hosted) ??
     accountCspHeaders(path, process.env);
   if (checkoutCsp !== null) {
     headers.delete(CSP_HEADER);

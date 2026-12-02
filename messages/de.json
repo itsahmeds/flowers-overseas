@@ -1962,7 +1962,9 @@
       "testLabel": "Testmodus. Verwenden Sie eine Testkarte. Es fließt kein echtes Geld.",
       "total": "Gesamt",
       "totalIncluded": "{amount}, VAT and delivery included",
-      "whatYouBuy": "Was Sie kaufen"
+      "whatYouBuy": "Was Sie kaufen",
+      "hostedNotice": "Sie geben Ihre Zahlungsdaten auf einer sicheren Zahlungsseite ein.",
+      "redirecting": "Sie werden zur sicheren Zahlungsseite weitergeleitet…"
     }
   },
   "product": {

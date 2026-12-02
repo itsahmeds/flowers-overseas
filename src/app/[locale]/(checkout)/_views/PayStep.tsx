@@ -16,11 +16,17 @@
  * Nothing renders in `demo` or `closed`: spec 010's demo place control stays as it is (AC-3).
  */
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 
 import { COMPANY, whatsappHref } from "@/config/company";
 import type { LocaleCode } from "@/config/locales";
+import {
+  HOSTED_PAY_VARIANT,
+  PAY_VARIANT_HEADER,
+  PAY_VARIANT_PARAM,
+} from "@/lib/checkout-csp";
 import { requestCspNonce } from "@/lib/csp";
 import {
   chosenAddonNameKeys,
@@ -29,6 +35,7 @@ import {
   expressResidenceDefault,
   paymentStepFor,
   type PlanReview,
+  stepPath,
   type StepScreen,
   type UnpaidPurchase,
   walletFlags,
@@ -41,6 +48,7 @@ import {
   formatMoney,
   formatNumber,
 } from "@/modules/i18n";
+import { airwallexLocale } from "@/modules/payments";
 import { PAGE_FRAME } from "@/modules/ui";
 import {
   type CheckoutAction,
@@ -53,6 +61,7 @@ import {
 import {
   CompactPreContractBlock,
   ExpressCheckoutPanel,
+  HostedPaymentPanel,
   NEW_SLOT,
   OLD_SLOT,
   PRIVACY_LINK_SLOT,
@@ -82,6 +91,15 @@ export interface PreContractItem {
   readonly city: string;
 }
 
+/**
+ * Step 4's address for a payment variant (spec 014 AC-21): `?pay=hosted` asks the proxy for the
+ * hosted payment page's policy. A placed purchase renders as the unpaid step at either address.
+ */
+export function payVariantPath(locale: LocaleCode, hosted: boolean): string {
+  const path = stepPath(locale, "review");
+  return hosted ? `${path}&${PAY_VARIANT_PARAM}=${HOSTED_PAY_VARIANT}` : path;
+}
+
 /** The messages the island may show, by key: our words only (AC-5). */
 const MESSAGE_KEYS = [
   "payments.error.cardDeclined",
@@ -93,8 +111,13 @@ const MESSAGE_KEYS = [
   "payments.error.tryAnotherMethod",
   "payments.error.generic",
   "payments.error.unavailable",
+  // Spec 014 AC-4: the processor changed between step 4's render and the press.
+  "payments.error.methodsChanged",
   "checkout.error.unable",
 ] as const;
+
+/** Spec 014 AC-4 (TASK-502): the message step 4 announces after a processor change. */
+export const METHODS_CHANGED_KEY = "payments.error.methodsChanged";
 
 /** The panel's fallbacks, both in `MESSAGE_KEYS` (TASK-521: the shared panel names no key). */
 const PANEL_MESSAGE_KEYS = {
@@ -286,6 +309,7 @@ async function Panel({
   items,
   plan,
   billing,
+  notice,
 }: {
   readonly locale: LocaleCode;
   readonly mode: "test" | "live";
@@ -298,6 +322,8 @@ async function Panel({
   readonly plan?: PlanPreContract;
   /** Spec 013 X.5 (AC-58): the buyer's email and name, so Link recognises a Link buyer. */
   readonly billing: { readonly email: string; readonly name: string } | null;
+  /** Spec 014 AC-4: a message to announce on arrival (the payment options changed). */
+  readonly notice?: string;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const step = paymentStepFor(mode);
@@ -311,12 +337,17 @@ async function Panel({
           locale,
           destinationCountries: destinations,
         });
-  // Spec 014: the Airwallex variant of this step (the hosted page) is TASK-502's; until it exists
-  // no Airwallex step registers, so a Stripe preparation is the only one that renders here.
-  if (
-    prepared.kind !== "ready" ||
-    prepared.preparation.processor === "airwallex"
-  ) {
+  // Spec 014 AC-21 (TASK-502): the address chose step 4's policy; when the processor this render
+  // prepared needs the other one, go to the address that asks for it (no loop: the address
+  // decides what the proxy reports, and the redirect sets it).
+  const hostedAsked =
+    (await headers()).get(PAY_VARIANT_HEADER) === HOSTED_PAY_VARIANT;
+  const hostedPrepared =
+    prepared.kind === "ready" && prepared.preparation.processor === "airwallex";
+  if (hostedAsked !== hostedPrepared) {
+    redirect(payVariantPath(locale, hostedPrepared));
+  }
+  if (prepared.kind !== "ready") {
     return (
       <p
         className="bg-blush rounded-field text-ink m-0 px-[14px] py-[12px] text-sm"
@@ -330,8 +361,67 @@ async function Panel({
   const messages = Object.fromEntries(
     MESSAGE_KEYS.map((key) => [key, all(key)]),
   );
-  return (
-    <>
+  const preparation = prepared.preparation;
+  const payLabel = all(
+    plan === undefined
+      ? "checkout.legal.payButton"
+      : "checkout.legal.plan.payButton",
+    { amount: formatMoney(total, locale) },
+  );
+  const seenTotal = {
+    amountMinor: total.amountMinor,
+    currency: total.currency,
+  };
+  const preContract = (
+    <PreContractBlock
+      links={[
+        ...legalLinks(all, locale),
+        ...(plan === undefined
+          ? []
+          : [
+              {
+                label: all("checkout.legal.plan.cancelLink"),
+                href: `/${locale}/plan/cancel`,
+              },
+            ]),
+      ]}
+      rows={
+        plan === undefined
+          ? preContractRows(all, items, total, locale)
+          : planPreContractRows(all, plan, locale)
+      }
+      title={all("payments.step.preContractTitle")}
+      {...(mode === "test"
+        ? { draftLabel: all("payments.step.draftLabel") }
+        : {})}
+    />
+  );
+  // Spec 014 §5.3 (TASK-502): the hosted payment page variant. The same pre-contract block, the
+  // same button label and amount; no Stripe.js and no processor line.
+  const panel =
+    preparation.processor === "airwallex" ? (
+      <HostedPaymentPanel
+        hostedLocale={airwallexLocale(locale)}
+        locale={locale}
+        messageKeys={PANEL_MESSAGE_KEYS}
+        messages={messages}
+        notice={all("payments.step.hostedNotice")}
+        pay={payStepAction}
+        payLabel={payLabel}
+        pendingLabel={all("payments.step.submitting")}
+        preparation={{
+          mode: preparation.mode,
+          currency: preparation.currency,
+          methodTypes: preparation.methodTypes,
+        }}
+        redirectingLabel={all("payments.step.redirecting")}
+        seenTotal={seenTotal}
+        title={all("payments.step.payTitle")}
+        {...(notice === undefined ? {} : { initialMessageKey: notice })}
+      >
+        {preContract}
+      </HostedPaymentPanel>
+    ) : (
       <PaymentPanel
         declined={payDeclinedAction}
         locale={locale}
@@ -339,44 +429,20 @@ async function Panel({
         messages={messages}
         pay={payStepAction}
         paymentElement={{ billing, wallets: await walletFlags() }}
-        payLabel={all(
-          plan === undefined
-            ? "checkout.legal.payButton"
-            : "checkout.legal.plan.payButton",
-          { amount: formatMoney(total, locale) },
-        )}
+        payLabel={payLabel}
         pendingLabel={all("payments.step.submitting")}
-        preparation={prepared.preparation}
+        preparation={preparation}
         processedBy={all("payments.step.processedBy")}
-        seenTotal={{
-          amountMinor: total.amountMinor,
-          currency: total.currency,
-        }}
+        seenTotal={seenTotal}
         title={all("payments.step.payTitle")}
+        {...(notice === undefined ? {} : { initialMessageKey: notice })}
       >
-        <PreContractBlock
-          links={[
-            ...legalLinks(all, locale),
-            ...(plan === undefined
-              ? []
-              : [
-                  {
-                    label: all("checkout.legal.plan.cancelLink"),
-                    href: `/${locale}/plan/cancel`,
-                  },
-                ]),
-          ]}
-          rows={
-            plan === undefined
-              ? preContractRows(all, items, total, locale)
-              : planPreContractRows(all, plan, locale)
-          }
-          title={all("payments.step.preContractTitle")}
-          {...(mode === "test"
-            ? { draftLabel: all("payments.step.draftLabel") }
-            : {})}
-        />
+        {preContract}
       </PaymentPanel>
+    );
+  return (
+    <>
+      {panel}
       {/* Spec 022a §8 "Checkout notice", §13 Q3 (AC-32; TASK-373): the one line that tells the
           buyer about the review email before they pay. Information, not a choice: no tick box. */}
       <p className="text-ink-2 m-0 text-sm" data-fo-review-notice="">
@@ -656,11 +722,14 @@ export async function UnpaidPayPage({
   mode,
   confirmation,
   unpaid,
+  notice,
 }: {
   readonly locale: LocaleCode;
   readonly mode: "test" | "live";
   readonly confirmation: Extract<Confirmation, { kind: "placed" }>;
   readonly unpaid: UnpaidPurchase;
+  /** Spec 014 AC-4: the message to announce on arrival (the payment options changed). */
+  readonly notice?: string;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const c = await getTranslations({ locale, namespace: "confirmation" });
@@ -754,6 +823,7 @@ export async function UnpaidPayPage({
             buyerCountry: unpaid.buyerCountry,
             destinations: unpaid.destinationCountries,
             billing: unpaid.buyer,
+            ...(notice === undefined ? {} : { notice }),
             items: confirmation.deliveries.map((delivery) => ({
               name: delivery.productName,
               details: details(delivery),

@@ -1400,7 +1400,9 @@
       "cancelling": "Cancelling",
       "seller": "Seller",
       "processedBy": "Card payments are processed by Stripe. We never store card numbers.",
-      "notPaidYet": "Not paid yet. Nothing was charged."
+      "notPaidYet": "Not paid yet. Nothing was charged.",
+      "hostedNotice": "You will enter your payment details on a secure payment page.",
+      "redirecting": "Taking you to the secure payment page…"
     },
     "confirmation": {
       "paid": "Thank you. We have your order.",

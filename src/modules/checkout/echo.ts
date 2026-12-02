@@ -150,6 +150,8 @@ export const CheckoutEchoSchema = z
       .object({ old: EchoMoneySchema, new: EchoMoneySchema })
       .strict()
       .optional(),
+    /** Spec 014 AC-4 (TASK-502): the payment options changed between step 4 and Pay. */
+    methodsChanged: z.literal(true).optional(),
   })
   .strict();
 
@@ -171,6 +173,7 @@ export interface CheckoutEchoState {
   readonly refused?: "cap" | "unable" | undefined;
   readonly discount?: DiscountEcho | undefined;
   readonly reductionsChanged?: ReductionsChangedEcho | undefined;
+  readonly methodsChanged?: true | undefined;
 }
 
 /** What `encodeCheckoutEcho` takes: a step state's messages carry params of any type. */
@@ -191,6 +194,7 @@ export interface CheckoutEchoInput {
   readonly refused?: "cap" | "unable" | undefined;
   readonly discount?: DiscountEcho | undefined;
   readonly reductionsChanged?: ReductionsChangedEcho | undefined;
+  readonly methodsChanged?: true | undefined;
 }
 
 /** Only the params a message can format: strings and numbers. */
@@ -239,6 +243,7 @@ export function encodeCheckoutEcho(echo: CheckoutEchoInput): string | null {
     ...(echo.reductionsChanged === undefined
       ? {}
       : { reductionsChanged: echo.reductionsChanged }),
+    ...(echo.methodsChanged === undefined ? {} : { methodsChanged: true }),
   };
   for (const candidate of [full, { ...full, values: {} }]) {
     const parsed = CheckoutEchoSchema.safeParse(candidate);

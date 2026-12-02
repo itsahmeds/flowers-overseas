@@ -60,6 +60,8 @@ export interface PaymentPanelProps {
   readonly paymentElement?: PaymentElementOptions;
   /** The pre-contract block, server-rendered, directly above the button. */
   readonly children?: ReactNode;
+  /** A message to announce on arrival (spec 014 AC-4: the payment options changed). */
+  readonly initialMessageKey?: string;
 }
 
 const ELEMENT_ID = "co-payment-element";
@@ -79,10 +81,13 @@ export function PaymentPanel({
   load = loadStripeJs,
   paymentElement,
   children,
+  initialMessageKey,
 }: PaymentPanelProps): ReactElement {
   const [ready, setReady] = useState(false);
   const [pending, setPending] = useState(false);
-  const [messageKey, setMessageKey] = useState<string | null>(null);
+  const [messageKey, setMessageKey] = useState<string | null>(
+    initialMessageKey ?? null,
+  );
   const element = useRef<HTMLDivElement>(null);
   const unavailableKey = messageKeys.unavailable;
   const controller = useMemo(

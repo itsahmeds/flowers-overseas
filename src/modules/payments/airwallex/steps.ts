@@ -69,6 +69,7 @@ export function airwallexPaymentStep(
           currency: input.currency,
         },
         await deps.methodSources(),
+        "airwallex",
       ).methods;
       if (methods.length === 0) return { kind: "payments_unavailable" };
       return {

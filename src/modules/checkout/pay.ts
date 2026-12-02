@@ -41,10 +41,25 @@ import { formValues, stepPath, type StepContext } from "./steps";
 /** What the island is told after "Pay". */
 export type PayOutcome =
   | { readonly kind: "confirm"; readonly clientSecret: string }
+  /**
+   * Spec 014 §5.2 "Step 3 with Airwallex" (TASK-502): the purchase's Airwallex intent, for the
+   * island's redirect to the hosted payment page only; never logged, stored or put in our URLs.
+   */
+  | {
+      readonly kind: "hosted";
+      readonly intentId: string;
+      readonly clientSecret: string;
+    }
   | { readonly kind: "error"; readonly messageKey: string }
   | {
       readonly kind: "redirect";
       readonly location: string;
+      /**
+       * Spec 014 AC-4 (TASK-502): the processor changed between step 4's render and the press;
+       * the action writes it into the one-hop echo so step 4, rendered again for the current
+       * processor, announces `payments.error.methodsChanged`. Never sent to the island.
+       */
+      readonly methodsChanged?: true;
       /**
        * Spec 047 (AC-14, TASK-447): the applied code stopped applying at placement; the action
        * writes it into the one-hop echo so step 4 names the old and new totals. Never sent to
@@ -80,8 +95,6 @@ export type DeclineOutcome =
   | { readonly kind: "redirect"; readonly location: string };
 
 const UNAVAILABLE = "payments.error.unavailable";
-/** Spec 014 AC-4: the processor changed between step 3's render and the press. */
-const METHODS_CHANGED = "payments.error.methodsChanged";
 const GENERIC = "payments.error.generic";
 
 function donePath(locale: string): string {
@@ -305,13 +318,21 @@ export async function runPay(
       // Spec 021: the pre-check refused before any intent; spec 013's notice, nothing charged.
       return { kind: "error", messageKey: confirmed.messageKey };
     case "processor_changed":
-      // Spec 014 AC-4: nothing was created on either processor; step 3 says the options changed.
+      // Spec 014 AC-4: nothing was created on either processor. Step 4 renders again for the
+      // current processor (the purchase is placed, so as the unpaid step) and says why.
       logger.info({ purchase_id: purchaseId }, "checkout.processor_changed");
-      return { kind: "error", messageKey: METHODS_CHANGED };
+      return {
+        kind: "redirect",
+        location: stepPath(locale, "review"),
+        methodsChanged: true,
+      };
     case "hosted":
-      // Spec 014 §12 task 4 (TASK-502) sends the buyer to the hosted page from here; until its
-      // island exists no Airwallex step registers, so this answer cannot be reached.
-      return { kind: "error", messageKey: UNAVAILABLE };
+      // Spec 014 §5.2 step 3: the island sends the buyer to the hosted page for this intent.
+      return {
+        kind: "hosted",
+        intentId: confirmed.intentId,
+        clientSecret: confirmed.clientSecret,
+      };
   }
 }
 
