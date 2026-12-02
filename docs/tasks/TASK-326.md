@@ -48,3 +48,5 @@ What shipped, in one paragraph: the PR, the tests added per layer, the numbers a
 (budgets, counts), and anything handed to a later task.
 
 _Pending._
+
+**Decision (orchestrator, founder delegated, 2026-12-02):** dropped. Spec 004 Q-24c removed the sentence picker from the home and AC-96/T-102 require it absent, so AC-60 to AC-71 lapsed with it. Reopen only if a spec amendment brings the picker back.
