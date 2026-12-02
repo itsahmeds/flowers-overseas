@@ -197,7 +197,8 @@ async function deleteBuyerUser(
       AND NOT EXISTS (SELECT 1 FROM public.user_role r WHERE r.user_id = u.id)
       AND NOT EXISTS (SELECT 1 FROM public.partner_member m WHERE m.user_id = u.id)`);
   await db.execute(sql`
-    UPDATE public.customer SET user_id = NULL WHERE user_id = ${userId}::uuid`);
+    UPDATE public.customer SET user_id = NULL, user_linked_at = NULL
+    WHERE user_id = ${userId}::uuid`);
 }
 
 /**
@@ -423,7 +424,8 @@ async function detachFromAccount(
   email: string,
 ): Promise<void> {
   await db.execute(
-    sql`UPDATE public.customer SET user_id = NULL WHERE id = ${id}::uuid`,
+    sql`UPDATE public.customer SET user_id = NULL, user_linked_at = NULL
+        WHERE id = ${id}::uuid`,
   );
   await db.execute(sql`
     DELETE FROM public.buyer_email_claim

@@ -2,7 +2,7 @@
  * T-68 and T-69 against a migrated PG16 (spec 018 §14 A-founder-2026-10-25a S.3 item 9, S.4;
  * AC-68, AC-69; TASK-416): `requestAddEmail`'s four refusals and its one claim; the link's `GET`
  * with its own, another and no session; the `POST`'s three outcomes, its replay, its hour and a
- * `POST` from another user; Remove; Disconnect; and the list, RLS and profile source for a primary
+ * `POST` from another user; the link time behind "Added {date}"; Remove; Disconnect; and the list, RLS and profile source for a primary
  * with two added customers.
  *
  * Every module call runs in a savepoint under `system`, as `asSystemEmails` does; the list reads
@@ -261,7 +261,14 @@ describe.skipIf(server.url === undefined)(
             SELECT user_id FROM customer WHERE id = ${guestId}`;
           expect(linked?.user_id).toBe(who.userId);
           expect(await listed(tx, who)).toEqual([orderId]);
-          expect(await confirm(who.userId)).toBe("invalid");
+          const later = new Date(NOW.getTime() + 60_000);
+          expect(await confirm(who.userId, later)).toBe("invalid");
+          const emails = await systemOf(tx)((runner) =>
+            readAccountEmails(runner, who.userId),
+          );
+          expect(emails?.added).toEqual([
+            { customerId: guestId, email, linkedAt: NOW },
+          ]);
         });
       });
 
@@ -276,10 +283,12 @@ describe.skipIf(server.url === undefined)(
             ),
           ).toBe("added");
           const [row] = await tx<Record<string, unknown>[]>`
-            SELECT user_id, name, phone_e164, country_iso2, marketing_consent, redacted
+            SELECT user_id, user_linked_at, name, phone_e164, country_iso2, marketing_consent,
+                   redacted
             FROM customer WHERE email_normalised = ${email}`;
           expect(row).toEqual({
             user_id: who.userId,
+            user_linked_at: NOW,
             name: null,
             phone_e164: null,
             country_iso2: null,
@@ -361,7 +370,7 @@ describe.skipIf(server.url === undefined)(
     });
 
     describe("Remove and Disconnect (T-68, AC-68, S.3 item 9)", () => {
-      it("Remove sets only user_id to null and the orders leave the list; the primary is never removed", async () => {
+      it("Remove sets only user_id and its link time to null and the orders leave the list; the primary is never removed", async () => {
         await rolledBack(db!.sql, async (tx) => {
           const who = await account(tx);
           const addedId = await guest(
@@ -369,21 +378,38 @@ describe.skipIf(server.url === undefined)(
             `${unique("rm")}@example.test`,
             who.userId,
           );
+          await tx`UPDATE customer SET user_linked_at = ${NOW.toISOString()} WHERE id = ${addedId}`;
           const orderId = await liveOrder(tx, addedId, who, NOW);
           expect(await listed(tx, who)).toEqual([orderId]);
           const before = await customerRow(tx, addedId);
           const remove = (id: string) =>
             systemOf(tx)((runner) => removeAddedEmail(runner, who.userId, id));
           expect(await remove(addedId)).toBe(true);
+          expect(before?.["user_linked_at"]).not.toBeNull();
           expect(await customerRow(tx, addedId)).toEqual({
             ...before,
             user_id: null,
+            user_linked_at: null,
           });
           expect(await listed(tx, who)).toEqual([]);
           expect(await remove(who.customerId)).toBe(false);
           const [primary] = await tx<{ user_id: string }[]>`
             SELECT user_id FROM customer WHERE id = ${who.customerId}`;
           expect(primary?.user_id).toBe(who.userId);
+        });
+      });
+
+      it("an address linked before the link time existed reads no date, never a made-up one", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const who = await account(tx);
+          const email = `${unique("old")}@example.test`;
+          const addedId = await guest(tx, email, who.userId);
+          const emails = await systemOf(tx)((runner) =>
+            readAccountEmails(runner, who.userId),
+          );
+          expect(emails?.added).toEqual([
+            { customerId: addedId, email, linkedAt: null },
+          ]);
         });
       });
 

@@ -11,8 +11,10 @@
  *    the requester's session only, single use, within the hour, in the caller's one transaction.
  *    It links an unlinked non-redacted customer of the address, or creates one holding only the
  *    address and the user, or answers `taken` and changes nothing.
- *  - `removeAddedEmail` sets an added customer's `user_id` to null and nothing else; the primary
- *    is never removed. `disconnectProvider` deletes one `accounts` row; the email link remains.
+ *  - The link stamps `customer.user_linked_at` ("Added {date}"); a link made before that column
+ *    existed has none and shows no date.
+ *  - `removeAddedEmail` sets an added customer's `user_id` and its link time to null and nothing
+ *    else; the primary is never removed. `disconnectProvider` deletes one `accounts` row; the email link remains.
  *
  * Every function runs in the `system` context the caller opens, for the user the server resolved
  * from the session; `accounts` and `buyer_email_claim` are `system` only. Nothing here logs; the
@@ -67,6 +69,8 @@ function at(date: Date): ReturnType<typeof sql> {
 export interface AddedEmail {
   readonly customerId: string;
   readonly email: string;
+  /** When the address joined the account; `null` for a link older than the column. */
+  readonly linkedAt: Date | null;
 }
 
 export interface LinkedProvider {
@@ -83,8 +87,16 @@ export interface AccountEmails {
 
 const UserRow = z.object({ email: z.string() });
 const AddedRow = z
-  .object({ id: z.uuid(), email_normalised: z.string() })
-  .transform((row) => ({ customerId: row.id, email: row.email_normalised }));
+  .object({
+    id: z.uuid(),
+    email_normalised: z.string(),
+    user_linked_at: z.coerce.date().nullable(),
+  })
+  .transform((row) => ({
+    customerId: row.id,
+    email: row.email_normalised,
+    linkedAt: row.user_linked_at,
+  }));
 const ProviderRow = z
   .object({ provider: SignInProviderSchema, linked_at: z.coerce.date() })
   .transform((row) => ({ provider: row.provider, linkedAt: row.linked_at }));
@@ -107,7 +119,7 @@ async function addedEmails(
   primary: string,
 ): Promise<AddedEmail[]> {
   const rows = await db.execute(sql`
-    SELECT id, email_normalised FROM public.customer
+    SELECT id, email_normalised, user_linked_at FROM public.customer
     WHERE user_id = ${userId}::uuid AND NOT redacted
       AND lower(email_normalised) <> ${primary}
     ORDER BY created_at, id`);
@@ -269,9 +281,9 @@ export async function confirmEmailClaim(
     }
     await db.execute(
       owner === null
-        ? sql`INSERT INTO public.customer (email_normalised, user_id)
-              VALUES (${email}, ${user}::uuid)`
-        : sql`UPDATE public.customer SET user_id = ${user}::uuid
+        ? sql`INSERT INTO public.customer (email_normalised, user_id, user_linked_at)
+              VALUES (${email}, ${user}::uuid, ${at(now)})`
+        : sql`UPDATE public.customer SET user_id = ${user}::uuid, user_linked_at = ${at(now)}
               WHERE id = ${owner.id}::uuid`,
     );
   }
@@ -282,8 +294,8 @@ export async function confirmEmailClaim(
 }
 
 /**
- * "Remove" (S.4): the added customer's `user_id` becomes null and nothing else changes; its orders
- * leave the account. The primary is never removed. Answers whether a row changed.
+ * "Remove" (S.4): the added customer's `user_id` and link time become null and nothing else
+ * changes; its orders leave the account. The primary is never removed. Answers whether a row changed.
  */
 export async function removeAddedEmail(
   db: AccountExecutor,
@@ -292,7 +304,7 @@ export async function removeAddedEmail(
 ): Promise<boolean> {
   const user = z.uuid().parse(userId);
   const rows = await db.execute(sql`
-    UPDATE public.customer c SET user_id = NULL
+    UPDATE public.customer c SET user_id = NULL, user_linked_at = NULL
     FROM public.users u
     WHERE c.id = ${z.uuid().parse(customerId)}::uuid AND c.user_id = ${user}::uuid
       AND u.id = ${user}::uuid AND lower(c.email_normalised) <> lower(u.email)

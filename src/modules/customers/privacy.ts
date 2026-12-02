@@ -473,10 +473,22 @@ function day(value: unknown): string {
     : iso(value).slice(0, 10);
 }
 
+/** `uuid IN (...)` over a non-empty list of customer ids. */
+function customerIdList(ids: readonly string[]): ReturnType<typeof sql> {
+  return sql.join(
+    ids.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  );
+}
+
 /**
  * Everything we hold about `customerId`, as `PrivacyExportV1`. Runs in the `system` context. The
  * order status is the folded buyer projection read from `order_status` (spec 002 A6.4), never the
  * internal status; `with_florist` reads `confirmed`, as `buyerStep` folds it.
+ *
+ * For an account's primary the orders, invoices and refunds cover every non-redacted customer the
+ * account added (S.4), with the same fields, as the account's order list does (AC-69); the other
+ * sections stay the primary's own (C.4 as amended by S.4).
  */
 export async function buildPrivacyExport(
   db: AccountExecutor,
@@ -495,6 +507,16 @@ export async function buildPrivacyExport(
   // The account's own rows belong to its primary customer only (C.4 as amended by S.4).
   const accountId = z.uuid().nullable().parse(customer["account_id"]);
   const query = (statement: ReturnType<typeof sql>) => db.execute(statement);
+  const added =
+    accountId === null
+      ? []
+      : await query(sql`SELECT id, email_normalised FROM public.customer
+                        WHERE user_id = ${accountId}::uuid AND id <> ${id}::uuid AND NOT redacted
+                        ORDER BY email_normalised, id`);
+  const ownIds = customerIdList([
+    id,
+    ...added.map((row: Row) => z.uuid().parse(row["id"])),
+  ]);
   const [
     addresses,
     orders,
@@ -505,7 +527,6 @@ export async function buildPrivacyExport(
     reminders,
     requests,
     links,
-    added,
   ] = await Promise.all([
     query(sql`SELECT lines, postal_code, city, country_iso2 FROM public.address
                 WHERE customer_id = ${id}::uuid ORDER BY created_at, id`),
@@ -514,7 +535,7 @@ export async function buildPrivacyExport(
                             ELSE s.buyer_projection END AS status,
                        o.buyer_total_minor, o.buyer_currency_code, o.recipient_snapshot
                 FROM public."order" o JOIN public.order_status s ON s.key = o.status
-                WHERE o.customer_id = ${id}::uuid AND o.mode <> 'demo'
+                WHERE o.customer_id IN (${ownIds}) AND o.mode <> 'demo'
                 ORDER BY o.created_at, o.id`),
     query(sql`SELECT choices, policy_version, occurred_at FROM public.consent_log
                 WHERE subject_kind = 'customer' AND subject_ref = ${id}::uuid
@@ -522,14 +543,15 @@ export async function buildPrivacyExport(
     query(sql`SELECT i.kind, i.number, order_reference(i.order_id) AS reference, i.issued_at,
                        i.total_minor, i.currency_code
                 FROM public.invoice i JOIN public."order" o ON o.id = i.order_id
-                WHERE o.customer_id = ${id}::uuid ORDER BY i.issued_at, i.id`),
+                WHERE o.customer_id IN (${ownIds}) ORDER BY i.issued_at, i.id`),
     query(sql`SELECT CASE WHEN r.order_id IS NULL THEN NULL
                             ELSE order_reference(r.order_id) END AS reference,
                        r.amount_minor, r.currency_code, r.status, r.succeeded_at
                 FROM public.refund r
-                WHERE r.order_id IN (SELECT id FROM public."order" WHERE customer_id = ${id}::uuid)
+                WHERE r.order_id IN (SELECT id FROM public."order"
+                                     WHERE customer_id IN (${ownIds}))
                    OR r.purchase_id IN (SELECT id FROM public.purchase
-                                        WHERE customer_id = ${id}::uuid)
+                                        WHERE customer_id IN (${ownIds}))
                 ORDER BY r.created_at, r.id`),
     query(sql`SELECT sr.full_name, sr.phone_e164, sr.lines, sr.postal_code, sr.city,
                        c.iso2 AS country_iso2, sr.last_used_at
@@ -544,11 +566,6 @@ export async function buildPrivacyExport(
       ? Promise.resolve([])
       : query(sql`SELECT provider, provider_account_id, linked_at FROM public.accounts
                   WHERE user_id = ${accountId}::uuid ORDER BY linked_at, provider`),
-    accountId === null
-      ? Promise.resolve([])
-      : query(sql`SELECT email_normalised FROM public.customer
-                  WHERE user_id = ${accountId}::uuid AND id <> ${id}::uuid AND NOT redacted
-                  ORDER BY email_normalised`),
   ]);
   return PrivacyExportV1.parse({
     schema: "privacy-export/v1",

@@ -374,6 +374,48 @@ describe.skipIf(server.url === undefined)(
         });
       });
 
+      it("the export holds the orders of the primary and of each live added customer, with the same fields; never another user's added customer's or a redacted one's", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const reference = async (orderId: string) => {
+            const [row] = await tx<{ ref: string }[]>`
+              SELECT order_reference(${orderId}) AS ref`;
+            return row!.ref;
+          };
+          const who = await buyer(tx);
+          const extra = await added(tx, who);
+          const gone = await added(tx, who);
+          const other = await buyer(tx);
+          const othersAdded = await added(tx, other);
+          const own = await reference(await order(tx, who, "placed"));
+          const viaAdded = await reference(await order(tx, extra, "placed"));
+          await order(tx, gone, "placed");
+          await order(tx, othersAdded, "placed");
+          await tx`UPDATE customer SET redacted = true, redacted_at = now()
+                   WHERE id = ${gone.customerId}`;
+          const export_ = await systemOf(tx)((runner) =>
+            buildPrivacyExport(runner, who.customerId, NOW),
+          );
+          expect(export_.orders.map((o) => o.reference).sort()).toEqual(
+            [own, viaAdded].sort(),
+          );
+          const ofAdded = export_.orders.find((o) => o.reference === viaAdded);
+          expect(ofAdded).toEqual({
+            reference: viaAdded,
+            placedAt: expect.any(String) as string,
+            deliveryDate: expect.any(String) as string,
+            status: "placed",
+            totalMinor: expect.any(Number) as number,
+            currencyCode: expect.any(String) as string,
+            recipient: {
+              name: "Test Recipient",
+              phone: "+48500000000",
+              city: "Warszawa",
+            },
+          });
+          expect(export_.addedEmails).toEqual([extra.email]);
+        });
+      });
+
       it("erasure removes the links, claims and pending links (by address hash); the added customer with orders is pseudonymised, the one without is deleted", async () => {
         await rolledBack(db!.sql, async (tx) => {
           const who = await buyer(tx);

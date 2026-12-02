@@ -4,7 +4,7 @@
  * a native form that works with JavaScript off.
  *
  *  - "Your emails" (`#emails`): the sign-in address with "You sign in with this email.", each
- *    added address with Remove, then the add form, which gives way to the limit line at three.
+ *    added address with "Added {date}" (none for a link older than the date) and Remove, then the add form, which gives way to the limit line at three.
  *    The state of the last action arrives as a code in the query (never an address): a refusal as
  *    an alert or under the field, a success as a status.
  *  - "How you sign in": the email link with the account's address, each linked provider with its
@@ -184,6 +184,13 @@ export async function EmailsSections({
               <b className={ROW_MAIN}>
                 <Address value={entry.email} />
               </b>
+              {entry.linkedAt === null ? null : (
+                <span className={ROW_NOTE} data-fo-account-email-added="">
+                  {t("emails.addedOn", {
+                    date: formatDate(entry.linkedAt, locale, "longDate", "UTC"),
+                  })}
+                </span>
+              )}
               <form
                 action={removeEmailAction.bind(null, locale)}
                 className="contents"
