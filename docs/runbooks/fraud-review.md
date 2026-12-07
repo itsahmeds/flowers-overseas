@@ -87,12 +87,12 @@ test red.
 
 A paid order is assessed before any florist sees it (`risk.gate` on). A score of 40 or more, any
 order of EUR 300 or more, or Radar's review outcome holds it: one `pre_routing` review, alert
-`risk.review_opened`, nothing offered to a florist, nothing shown to the buyer.
+<a id="risk-review-opened"></a>`risk.review_opened` (P2), nothing offered to a florist, nothing shown to the buyer.
 
 - **Deadline:** at most 12 hours after the hold, and at least 3 hours before spec 016's routing
-  deadline; under 30 minutes left, the default applies at once. `risk.review_due_soon` fires
-  60 minutes before.
-- **Default at the deadline** (`risk.review_auto_decided`): liability shift and a score under 70
+  deadline; under 30 minutes left, the default applies at once.
+  <a id="risk-review-due-soon"></a>`risk.review_due_soon` (P2) fires 60 minutes before.
+- <a id="risk-review-auto-decided"></a>**Default at the deadline** (`risk.review_auto_decided`, P3): liability shift and a score under 70
   release the order to florists; anything else cancels and refunds in full, without a block.
 - **Approve** releases it; **Cancel and refund** refunds in full (no block); **Cancel, refund and
   block** (admins) also tells Stripe the payment was fraudulent and blocklists the email and card
@@ -107,7 +107,7 @@ warning to `handleEarlyFraudWarning`, one order at a time:
 | Order status | What happens |
 |---|---|
 | `placed`, `authorised` | nothing yet; the gate sees the warning (D2) and cancels |
-| `paid_unrouted`, `routed`, `no_partner_available`, `manual_reroute` | cancelled and refunded in full with `fraud_confirmed` (Stripe `fraudulent`), email and card blocklisted, `risk.auto_cancelled` |
+| `paid_unrouted`, `routed`, `no_partner_available`, `manual_reroute` | cancelled and refunded in full with `fraud_confirmed` (Stripe `fraudulent`), email and card blocklisted, <a id="risk-auto-cancelled"></a>`risk.auto_cancelled` (P3, nothing to do but read it) |
 | `accepted` | the inbox row fails `ORDER_IN_HANDOVER` and retries until the order is `paid` |
 | `paid` | a post-routing review, deadline 60 minutes before production starts; "Keep the order" or "Refund in full"; at the deadline a full refund (`auto_refunded`) |
 | `in_production` or later | a post-routing review with no deadline, `risk.efw_after_routing` |

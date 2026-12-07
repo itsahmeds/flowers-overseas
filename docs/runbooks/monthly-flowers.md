@@ -42,10 +42,10 @@ To close again: turn the flag off. The page answers 404 and existing plans keep 
 
 ## 3. Alerts
 
-- `subscription.reschedule_refused`: a moved delivery could not materialise at its new date.
+- <a id="subscription-reschedule-refused"></a>`subscription.reschedule_refused` (P2): a moved delivery could not materialise at its new date.
   Open the plan in the database, check the destination's cutoff and the florist's capacity, and
   contact the buyer by email with a new date.
-- `subscription.cancelled_email_failed`: the plan is cancelled and refunded; only S3 failed.
+- <a id="subscription-cancelled-email-failed"></a>`subscription.cancelled_email_failed` (P3): the plan is cancelled and refunded; only S3 failed.
   Write to the buyer by hand with the dates stopped and the refund. Never cancel again.
 - `subscriptions.flag_unread` (warning): the flag store did not answer; the plan page was served
   as closed. Check the database connection.

@@ -26,6 +26,8 @@ flag off, recorded in the audit log as `system:basket_reminders.auto_pause`, and
 The admin page shows the date. Find the cause (a list problem, a domain problem, wording), fix it,
 then turn the flag back on in `/admin/flags`.
 
+<a id="basket-reminders-send-failed"></a>`basket_reminders.send_failed` (P3): one reminder email failed to send. Nothing to do for one; several in a day point to the mail provider (`email-deliverability.md`).
+
 ## A buyer asks to stop
 
 The email's footer link and the one-click `List-Unsubscribe` header both suppress the address at

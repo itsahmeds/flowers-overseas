@@ -15766,5 +15766,73 @@
   "admin.search.empty.body": {
     "source": "human",
     "sourceHash": "ab7aacaed60e0f5a8e9bdb7f6b389e858b6100fae67e8e5540e5475478b54f01"
+  },
+  "admin.alerts.name.risk.review_opened": {
+    "source": "human",
+    "sourceHash": "6905f0ab059d62a1c9cd97cd68a8ca861dd9f3ee8d545916a58b5177a4df7eb6"
+  },
+  "admin.alerts.name.risk.review_due_soon": {
+    "source": "human",
+    "sourceHash": "50356c2a9ac210e2c1c935fc9c3448525d98325c97a2d285f1cc015ec25aab19"
+  },
+  "admin.alerts.name.risk.review_auto_decided": {
+    "source": "human",
+    "sourceHash": "3a833473168269c149c18a5ccbb44e37adc6cc8a238813534473242c816d3907"
+  },
+  "admin.alerts.name.risk.auto_cancelled": {
+    "source": "human",
+    "sourceHash": "1138aa7227d76f65d8d5590c51464471da52291442e5b43824aafbd78ebaee5a"
+  },
+  "admin.alerts.name.risk.efw_after_routing": {
+    "source": "human",
+    "sourceHash": "2c18634ba1fc70a3ca186283e9b754904f6cfdc5c6c90af60582720d22d12128"
+  },
+  "admin.alerts.name.risk.velocity_site": {
+    "source": "human",
+    "sourceHash": "30ed3ea859ca31135cf04438299ee26b09711ad2d3b4b00b1fad9f272c2b6e26"
+  },
+  "admin.alerts.name.payment.unmatched_plan": {
+    "source": "human",
+    "sourceHash": "ec2e8f82407b88a90744522e250a1a5e7afb166fc1ea7506dd485327c2c6645d"
+  },
+  "admin.alerts.name.payments.balance_fetch_dead": {
+    "source": "human",
+    "sourceHash": "ea420af9f18cdae68777747ce5e97f512bf7c4f95bfe737c3bce3857589d0e8b"
+  },
+  "admin.alerts.name.payments.balance_unknown_category": {
+    "source": "human",
+    "sourceHash": "eb83a37a95470e21608246908aecaa15ced04cb77cac9d79cadf8401aff1cdaf"
+  },
+  "admin.alerts.name.payments.fees_missing": {
+    "source": "human",
+    "sourceHash": "3530c51ba13000b34dfd50e68b9d3d2ebf4abecb98617cbaa204e0610af64c89"
+  },
+  "admin.alerts.name.partners.contract_checksum_mismatch": {
+    "source": "human",
+    "sourceHash": "8927016dc3efb664d1063f2fd8b395df7ea8e89f11db95e0ac2d60efbeac6fcf"
+  },
+  "admin.alerts.name.partners.contract_purge_failed": {
+    "source": "human",
+    "sourceHash": "833f3743c6f3c3a8c0b9e8e980df878f56db2392827f27586fdeb9b201887adc"
+  },
+  "admin.alerts.name.subscription.reschedule_refused": {
+    "source": "human",
+    "sourceHash": "22dd996311cfbfd89b99b28aed2d2ebf130749d08ce2deed7f2de33604e4ab0b"
+  },
+  "admin.alerts.name.subscription.cancelled_email_failed": {
+    "source": "human",
+    "sourceHash": "2f70baf0c229bec2c58a28c2dc2e6dc5aa9808b6206e0c3092d517963a87dfcc"
+  },
+  "admin.alerts.name.basket_reminders.send_failed": {
+    "source": "human",
+    "sourceHash": "bae3ca9d01e3d539158e19924bf7421615962ae500d1022069a74ef4256f7789"
+  },
+  "admin.alerts.name.reminders.daily_failed": {
+    "source": "human",
+    "sourceHash": "572ae95ea547b60be02b04beba2960be3abac4f67072e48a0bf474f003eb9c8a"
+  },
+  "admin.alerts.name.auth.buyer.provider_errors": {
+    "source": "human",
+    "sourceHash": "427babdd2de646bc27804c46835337a2a5eea336b1b79f6b4ec5d2cac99d11b4"
   }
 }
