@@ -600,13 +600,6 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/frozen.ts`,
       // The locale home's model, products first (spec 004 §14 A-founder-2026-10-24a item 4).
       `${moduleDir}/home.ts`,
-      `${moduleDir}/index.ts`,
-      // What a basket line shows about its bouquet (spec 010 item 6; TASK-349).
-      `${moduleDir}/line-display.ts`,
-      `${moduleDir}/listing.ts`,
-      // The listings' JSON-LD over their view (spec 008 AC-17, AC-18; TASK-115).
-      `${moduleDir}/listingSchema.ts`,
-      // The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
       // The bulk upload (spec 012b §14.10; TASK-319, TASK-320): columns, readers, plan, template.
       `${moduleDir}/import/columns.ts`,
       `${moduleDir}/import/csv.ts`,
@@ -619,6 +612,13 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/import/xlsx.ts`,
       `${moduleDir}/import/xml.ts`,
       `${moduleDir}/import/zip.ts`,
+      `${moduleDir}/index.ts`,
+      // What a basket line shows about its bouquet (spec 010 item 6; TASK-349).
+      `${moduleDir}/line-display.ts`,
+      `${moduleDir}/listing.ts`,
+      // The listings' JSON-LD over their view (spec 008 AC-17, AC-18; TASK-115).
+      `${moduleDir}/listingSchema.ts`,
+      // The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
       // The margin share and band, pure (spec 045 §2.5; TASK-405).
       `${moduleDir}/margin-band.ts`,
       `${moduleDir}/mega-menu.ts`,
@@ -627,12 +627,12 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // "Our order" (spec 008 AC-9 as amended; TASK-390).
       `${moduleDir}/our-order.ts`,
       `${moduleDir}/params.ts`,
+      // The photographs a render shows, installed as the manifest in force (TASK-524).
+      `${moduleDir}/photos.ts`,
       // Spec 049's plan page (TASK-482): its dates, existence and view.
       `${moduleDir}/plan-dates.ts`,
       `${moduleDir}/plan-page.ts`,
       `${moduleDir}/plan-view.ts`,
-      // The photographs a render shows, installed as the manifest in force (TASK-524).
-      `${moduleDir}/photos.ts`,
       // One country's price bands (spec 008 AC-90; TASK-390).
       `${moduleDir}/price-bands.ts`,
       `${moduleDir}/pricing/date-surcharge.ts`,

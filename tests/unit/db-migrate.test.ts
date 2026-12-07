@@ -237,6 +237,7 @@ describe("the committed migration set", () => {
       "0065_payments_fallback.sql",
       "0066_product_rank_signal.sql",
       "0067_customer_user_linked_at.sql",
+      "0068_cms_overlays_editors.sql",
     ]);
   });
 });

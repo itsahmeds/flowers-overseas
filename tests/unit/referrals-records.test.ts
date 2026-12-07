@@ -111,7 +111,7 @@ describe("referral records (AC-47, T-47)", () => {
     ).toEqual({ configured: true, key: KEY_32 });
   });
 
-  it("has the runbook with its four headings, indexed", () => {
+  it("has the runbook with its headings, indexed", () => {
     const headings = read("docs/runbooks/referrals.md")
       .split("\n")
       .filter((line) => line.startsWith("## "));
@@ -119,6 +119,8 @@ describe("referral records (AC-47, T-47)", () => {
       "## Switch the programme on",
       "## Void a suspicious referral",
       "## Read the referral figures",
+      // TASK-487: the edge rule for invite links.
+      "## Invite links at the edge (Cloudflare)",
       "## Monthly Search Console check for invite URLs",
     ]);
     expect(read("docs/runbooks/README.md")).toContain(
