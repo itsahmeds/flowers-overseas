@@ -332,7 +332,7 @@ describe("the route files, as Next loads them", () => {
       new Date().getUTCMinutes() % 15 === 0 ? 1 : 0,
     );
     expect(enqueue).toHaveBeenCalledTimes(
-      25 + nightly.length + feedCheck.length + cutoffPlan.length,
+      26 + nightly.length + feedCheck.length + cutoffPlan.length,
     );
     expect(
       enqueue.mock.calls
