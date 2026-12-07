@@ -158,10 +158,9 @@ describe.skipIf(server.url === undefined)(
         "corridor.nl",
         "corridor.pl",
         "corridor.ro",
-        "locale.de",
+        // `locale.de`, `locale.en-gb` and `locale.pl` are spec 012b's switches since `0068`;
+        // the x-default `en` has none.
         "locale.en",
-        "locale.en-gb",
-        "locale.pl",
         "payments.mollie",
       ]);
       expect(flags.orphans[0]).toEqual({

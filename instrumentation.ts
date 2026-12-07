@@ -38,6 +38,11 @@ export async function register(): Promise<void> {
     const { primeCountryRegistry } =
       await import("./src/modules/geo/db/runtime");
     await primeCountryRegistry();
+    // Spec 012b AC-34, AC-35 (TASK-304): the admin's locale and link switches, read before the
+    // first render wherever the registry is the database's.
+    const { primeSiteOverlay } =
+      await import("./src/modules/admin/overlay-runtime");
+    await primeSiteOverlay();
     // Spec 012b §2.3 (TASK-295): load this build's existence manifest, then verify the open
     // publish run against this deployment and purge what changed while it built. Never during the build, and never blocking the boot.
     if (!isBuildPhase()) {

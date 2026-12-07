@@ -35,6 +35,7 @@ import {
   flagDefinition,
   flagScopeKinds,
   isRegisteredFlagKey,
+  overlayFileValue,
 } from "@/config/feature-flags";
 import { invalidate } from "@/lib/cache";
 import { stripeGoLiveGaps } from "@/modules/ops";
@@ -43,6 +44,12 @@ import type { DbActor, DbTransaction } from "@/lib/db";
 import { dirtiedTags } from "@/lib/flags";
 import { type Logger, logger as processLogger } from "@/lib/logger";
 
+import {
+  isSiteOverlayKey,
+  refreshSiteOverlay,
+  siteOverlayMissing,
+  siteOverlayTags,
+} from "./overlays";
 import { type AdminRunner, adminRunner } from "./users";
 
 /** The audit actions of the flags page (spec 012 §2.3). */
@@ -194,7 +201,12 @@ export async function listFlags(
         );
         return {
           scope,
-          enabled: scoped?.enabled ?? row?.enabledDefault ?? false,
+          // A locale or link switch nobody toggled follows its file (spec 012b AC-34, AC-35).
+          enabled:
+            scoped?.enabled ??
+            overlayFileValue(flag.key) ??
+            row?.enabledDefault ??
+            false,
           version: scoped?.updatedAt.toISOString() ?? NO_SCOPE_ROW,
         };
       });
@@ -237,6 +249,8 @@ export interface FlagToggleDeps {
     db: DbTransaction,
     key: FlagKey,
   ) => Promise<readonly string[]>;
+  /** Re-install the locale and link switches before the purge (spec 012b AC-34, AC-35). */
+  readonly refreshOverlay: () => Promise<unknown>;
 }
 
 const defaultToggleDeps: FlagToggleDeps = {
@@ -247,6 +261,8 @@ const defaultToggleDeps: FlagToggleDeps = {
     if (key === "referrals.enabled") {
       return (await referralSwitchReadiness(db)).missing;
     }
+    // Spec 012b AC-35 (TASK-304): a link turns on only while its page exists.
+    if (isSiteOverlayKey(key)) return siteOverlayMissing(key);
     // Spec 025 §13 Q8 (AC-32; TASK-490): in production, real payments wait for working alerts.
     if (key === "payments.stripe") {
       return stripeGoLiveGaps({
@@ -258,6 +274,7 @@ const defaultToggleDeps: FlagToggleDeps = {
     }
     return [];
   },
+  refreshOverlay: () => refreshSiteOverlay(),
 };
 
 type WriteOutcome =
@@ -298,7 +315,7 @@ async function writeToggle(
   const current = row?.updatedAt.toISOString() ?? NO_SCOPE_ROW;
   if (current !== version) return { kind: "conflict" };
 
-  const value = row?.enabled ?? flag.enabledDefault;
+  const value = row?.enabled ?? overlayFileValue(key) ?? flag.enabledDefault;
   if (value === enabled) return { kind: "saved", changed: false };
 
   if (row === undefined) {
@@ -383,7 +400,14 @@ export async function toggleFlag(
       },
       "flag toggled",
     );
-    const tags = dirtiedTags(key, scope.kind === "global" ? undefined : scope);
+    let tags: readonly string[];
+    if (isSiteOverlayKey(key)) {
+      // The switch is read synchronously from the installed overlay: re-read it, then purge.
+      await deps.refreshOverlay();
+      tags = siteOverlayTags();
+    } else {
+      tags = dirtiedTags(key, scope.kind === "global" ? undefined : scope);
+    }
     if (tags.length > 0) await deps.invalidate(tags);
   }
   return {

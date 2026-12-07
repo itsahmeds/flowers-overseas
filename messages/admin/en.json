@@ -414,7 +414,9 @@
         },
         "ranking": {
           "margin_preference": "Bouquets that earn us more come first among equally relevant ones, in search and in every shop listing. Off: margin no longer counts, and the \"How we sort\" text drops its margin sentence. A toggle refreshes every country's shop pages."
-        }
+        },
+        "localeSwitch": "The {locale} pages are offered to visitors, indexable, in every hreflang set and in the sitemaps. Off: they still open, marked noindex.",
+        "linkSwitch": "The site may link to {link}. Off: no page draws the link. It turns on only while its page exists."
       },
       "orphanLine": "Not in the registry. It cannot be changed here.",
       "orphanOn": "On in the database",
@@ -517,6 +519,10 @@
             "on": "New codes, invite cookies and friend offers start at once. Type the flag's name to confirm.",
             "off": "New offers stop at once. Referrals already placed are still rewarded and credit already given stays usable. Type the flag's name to confirm."
           }
+        },
+        "localeSwitch": {
+          "on": "The language is offered again, and its pages become indexable and return to the sitemaps within 60 seconds. Type the flag's name to confirm.",
+          "off": "The language leaves the switcher, every hreflang set and the sitemaps within 60 seconds. Its pages still open, marked noindex. Type the flag's name to confirm."
         }
       },
       "confirmField": "Flag name",
@@ -538,7 +544,8 @@
         "conflict": "This flag changed since the page opened. Nothing changed; the current value is shown.",
         "not_seeded": "This flag is not in the database. Nothing changed.",
         "one_way": "This flag can only be turned off, never on again. Nothing changed.",
-        "not_ready": "This flag cannot turn on yet: amounts for every currency, the programme terms and the VAT answer come first. Nothing changed."
+        "not_ready": "This flag cannot turn on yet: amounts for every currency, the programme terms and the VAT answer come first. Nothing changed.",
+        "linkTargetMissing": "{flag} cannot turn on: its page does not exist yet. Nothing changed."
       },
       "oneWayOff": "Off for good. This flag is never turned on again."
     },

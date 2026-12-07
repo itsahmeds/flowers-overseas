@@ -19,7 +19,9 @@ import {
   type FlagScopeKind,
   flagDefinition,
   isRegisteredFlagKey,
+  type AuthoredFlagKey,
 } from "@/config/feature-flags";
+import { LINK_FLAG_PREFIX, LOCALE_FLAG_PREFIX } from "@/config/site-overlays";
 import {
   type FlagValueView,
   type OrphanFlagView,
@@ -204,10 +206,37 @@ const CONFIRM_BODY = {
 
 type ConfirmBody = (typeof CONFIRM_BODY)[keyof typeof CONFIRM_BODY];
 
+/** Spec 012b AC-34 (TASK-304): every `locale.{code}` switch shares one confirmation. */
+const LOCALE_SWITCH_BODY = {
+  on: "admin.flags.confirmBody.localeSwitch.on",
+  off: "admin.flags.confirmBody.localeSwitch.off",
+} as const;
+
 /** The confirmation body of a high-risk key; `undefined` for a key without one (no control). */
-function confirmBodyFor(key: FlagKey): ConfirmBody | undefined {
+function confirmBodyFor(
+  key: FlagKey,
+): ConfirmBody | typeof LOCALE_SWITCH_BODY | undefined {
+  if (key.startsWith(LOCALE_FLAG_PREFIX)) return LOCALE_SWITCH_BODY;
   const bodies: Partial<Record<FlagKey, ConfirmBody>> = CONFIRM_BODY;
   return bodies[key];
+}
+
+/**
+ * A flag's description line. The locale and link switches (spec 012b AC-34, AC-35; TASK-304) are
+ * generated from the two registries, so they share one sentence each, naming the locale or link.
+ */
+function flagDescription(key: string): string {
+  if (key.startsWith(LOCALE_FLAG_PREFIX)) {
+    return adminT("admin.flags.description.localeSwitch", {
+      locale: key.slice(LOCALE_FLAG_PREFIX.length),
+    });
+  }
+  if (key.startsWith(LINK_FLAG_PREFIX)) {
+    return adminT("admin.flags.description.linkSwitch", {
+      link: key.slice(LINK_FLAG_PREFIX.length),
+    });
+  }
+  return adminT(`admin.flags.description.${key as AuthoredFlagKey}`);
 }
 
 /** A separator no message contains, so a sentence can carry the flag key in `<code>`. */
@@ -384,6 +413,17 @@ function Message({
   ) {
     return <GoLiveRefusal missing={missing} />;
   }
+  // Spec 012b AC-35 (TASK-304): a link switch refused while its page does not exist.
+  if (
+    result === "not_ready" &&
+    keyName?.startsWith(LINK_FLAG_PREFIX) === true
+  ) {
+    return (
+      <AdminRefusal>
+        {adminT("admin.flags.refused.linkTargetMissing", { flag: keyName })}
+      </AdminRefusal>
+    );
+  }
   if (result === "on" || result === "off" || result === "unchanged") {
     if (keyName === undefined) return null;
     if (result === "unchanged") {
@@ -456,9 +496,7 @@ export default async function AdminFlagsPage({
                   <span id={domId("flag", "d", flag.key)}>
                     <AdminCode>{flag.key}</AdminCode>
                   </span>
-                  <AdminSecondLine>
-                    {adminT(`admin.flags.description.${flag.key}`)}
-                  </AdminSecondLine>
+                  <AdminSecondLine>{flagDescription(flag.key)}</AdminSecondLine>
                 </AdminCell>
                 <AdminCell top>
                   {flag.scopeKinds.map(scopeLabel).join(", ")}
@@ -508,9 +546,7 @@ export default async function AdminFlagsPage({
                 ))}
                 {flag.risk === "high" ? riskChip(flag) : null}
               </div>
-              <AdminNote>
-                {adminT(`admin.flags.description.${flag.key}`)}
-              </AdminNote>
+              <AdminNote>{flagDescription(flag.key)}</AdminNote>
               <Values flag={flag} prefix="m" />
             </section>
           ))}

@@ -223,6 +223,29 @@ export {
   systemTurnFlagOff,
   toggleFlag,
 } from "./flags";
+// Spec 012b §2.9 (TASK-304): the locale and link switches.
+export {
+  LINK_TARGET_MISSING,
+  isSiteOverlayKey,
+  linkTargetExists,
+  linkTargetPaths,
+  primeSiteOverlay,
+  refreshSiteOverlay,
+  siteOverlayMissing,
+  siteOverlayTags,
+} from "./overlays";
+// Spec 012b §2.9 (TASK-305): country operations and the guide switch.
+export {
+  COUNTRY_EDIT_ACTIONS,
+  type CountryEditActor,
+  type CountryEditDeps,
+  type CountryEditResult,
+  CorridorFlagsEditSchema,
+  CountryOperationsEditSchema,
+  defaultCountryEditDeps,
+  setCorridorFlags,
+  updateCountryOperations,
+} from "./country-edit";
 // Spec 047 §5.2 (TASK-446): the discount codes commands, reads and cost preview.
 export {
   bpToPercentText,

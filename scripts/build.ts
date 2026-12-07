@@ -40,10 +40,13 @@ import { countryRegistryBuildStep } from "./country-registry-build-step.ts";
 import { readDataAsOf, writeExistenceManifest } from "./existence-manifest.ts";
 import { fxBuildStep } from "./fx-snapshot.ts";
 import { fileReviewBuildStep } from "./review-index.ts";
+import { SITE_OVERLAY_BUILD_SNAPSHOT_ENV } from "../src/config/site-overlays.ts";
+import { siteOverlayBuildStep } from "./site-overlay-build-step.ts";
 
 const outcome = await fxBuildStep();
 // Throws when the database is required and unreachable: the build fails (spec 012b AC-4).
 const registry = await countryRegistryBuildStep();
+const overlay = await siteOverlayBuildStep();
 await fileReviewBuildStep();
 const dataAsOf = await readDataAsOf(process.env["DATABASE_BUILD_URL"]);
 const result = spawnSync("next", ["build", ...process.argv.slice(2)], {
@@ -52,6 +55,7 @@ const result = spawnSync("next", ["build", ...process.argv.slice(2)], {
     ...process.env,
     [FX_BUILD_SNAPSHOT_ENV]: outcome.bundle,
     [COUNTRY_REGISTRY_BUILD_SNAPSHOT_ENV]: registry,
+    [SITE_OVERLAY_BUILD_SNAPSHOT_ENV]: overlay,
   },
 });
 if (result.error !== undefined) {
