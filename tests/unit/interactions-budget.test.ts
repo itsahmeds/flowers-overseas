@@ -38,7 +38,8 @@
  * Idea 4, soft loading (TASK-310): JS 0 B, CSS growth at most 200 B Brotli, HTML growth at most
  * 4,096 B Brotli on the home and on the seed's largest listing (a full page of 24 cards).
  *
- *  - **CSS** is the stylesheet with and without motion 16's two lines in `@utility photo`.
+ *  - **CSS** is the stylesheet with and without motion 16's two lines in `@utility photo` and its
+ *    blur layer's section.
  *  - **HTML** is the page rendered with the switch on, less the same page with it off. The build's
  *    document also carries each `style` once more in its RSC payload; Brotli's window makes that
  *    second copy a back-reference, and the brief's `## Result` records the built pages' growth.
@@ -463,6 +464,8 @@ describe("idea 6, the route line, against §5.3.0's caps (AC-1)", () => {
 /** §5.3.0's caps for idea 4. */
 const SOFT_LOADING_CAPS = { js: 0, cssBrotli: 200, htmlBrotli: 4096 } as const;
 
+const SOFT_LOADING_END = "/* end of spec 042 idea 4 */";
+
 const MOTION_16_CSS =
   "  /* Motion 16 (spec 042 §5.3.4): a placeholder fills the box as the image's `object-cover` does. */\n  background-size: cover;\n  background-position: center;\n";
 
@@ -501,11 +504,19 @@ describe("idea 4, soft loading, against §5.3.0's caps (AC-1, AC-15)", () => {
     const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
     expect(source).toContain(MOTION_16_CSS);
     const shipped = await compileGlobalsCss(repoRoot, undefined, source);
+    const start = source.indexOf("/*\n * Spec 042 idea 4, soft loading");
+    const end = source.indexOf(SOFT_LOADING_END);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
     const before = await compileGlobalsCss(
       repoRoot,
       undefined,
-      source.replace(MOTION_16_CSS, ""),
+      source
+        .replace(MOTION_16_CSS, "")
+        .replace(source.slice(start, end + SOFT_LOADING_END.length), ""),
     );
+    expect(shipped).toContain("[data-fo-lqip]");
+    expect(before).not.toContain("data-fo-lqip");
     const growth = brotli(minify(shipped)) - brotli(minify(before));
     console.info(`idea 4 CSS growth: ${String(growth)} B Brotli`);
     expect(growth).toBeGreaterThan(0);

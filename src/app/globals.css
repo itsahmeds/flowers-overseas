@@ -1661,6 +1661,31 @@ details[data-fo-menu][data-fo-closing] [data-fo-menu-scrim],
 }
 
 /*
+ * Spec 042 idea 4, soft loading (§5.3.4, AC-15, AC-16; TASK-310;
+ * `docs/design/system/motion-interactions.dc.html` motion 16). A box that paints its photograph's
+ * placeholder (`data-fo-lqip`) blurs it as the board draws it: a layer under the `<picture>` with
+ * the box's own background, blurred and bled past the edge the box clips. The priority box paints
+ * a colour only and carries no layer. Static: nothing here moves, so motion 11's fade over it is
+ * the only motion.
+ */
+@layer components {
+  [data-fo-lqip] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-fo-lqip]::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    z-index: -1;
+    background: inherit;
+    filter: blur(14px);
+  }
+}
+/* end of spec 042 idea 4 */
+
+/*
  * Spec 042 idea 6, the route line (§5.3.6, AC-19, AC-3, AC-4; §13 Q8, every default; TASK-311;
  * `docs/design/system/motion-interactions.dc.html` motion 18). `CorridorRouteLine` draws one
  * `aria-hidden` SVG in the corridor hero; these rules place it, paint it and draw it.

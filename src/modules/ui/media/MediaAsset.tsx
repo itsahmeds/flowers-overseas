@@ -178,6 +178,10 @@ export function MediaAsset({
         "data-fo-media-asset": assetId,
         "data-fo-media-slot": resolved.slot,
         "data-fo-media-source": resolved.asset.source,
+        // The blur layer of motion 16 (`globals.css`), on a box that paints a placeholder.
+        ...(backdrop?.backgroundImage === undefined
+          ? {}
+          : { "data-fo-lqip": "" }),
       }}
     >
       <picture className="block h-full w-full">
