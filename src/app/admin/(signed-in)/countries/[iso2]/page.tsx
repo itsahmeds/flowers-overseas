@@ -7,8 +7,9 @@
  * `docs/design/wireframes/admin-country-detail-desktop.dc.html` and `-mobile` and
  * `flows/admin-go-live.dc.html`. Admin layout, English, SSR `no-store`; any admin role reads it.
  *
- * Operations and corridor flags are shown with **no edit control** (their editor is slice B's,
- * AC-24). The go-live card lists the preflight, read-only on any status. Controls that cannot act
+ * Operations and corridor flags are shown read-only here, with the link to their editor
+ * (`./edit`, slice B, AC-24; `admin-country-edit-desktop.dc.html` "the link on the country
+ * page"). The go-live card lists the preflight, read-only on any status. Controls that cannot act
  * are absent with the reason as text (spec 004 §14 A20): Go live only on a demo country whose
  * check is clear, Back to demo on a live or disabled one, both only for `country.status`; the
  * fiscal form only while the VAT rate or the supply model is null, with exactly the null inputs.
@@ -55,12 +56,12 @@ import {
   AdminRow,
   AdminSecondLine,
   AdminTable,
+  AdminTableLink,
   adminControlClass,
   adminFieldAria,
 } from "@/modules/ui/admin/AdminData";
 import {
   AdminBackLink,
-  AdminBanner,
   AdminCard,
   AdminChecklist,
   AdminKeyValues,
@@ -76,7 +77,12 @@ import { CORE_MIN_FLORISTS } from "@/config/commerce";
 import { setSortWeightAction } from "../../coverage/actions";
 import { OrderNumberCard } from "../../coverage/view";
 import { AdminFrame } from "../../frame";
-import { CountryStatusChip, countryPagePublished } from "../status";
+import {
+  CountryStatusChip,
+  countryPagePublished,
+  cutoffText,
+  daysText,
+} from "../status";
 import { flipCountryStatusAction, saveFiscalFieldsAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -123,41 +129,6 @@ const QuerySchema = z
       .transform((value) => list(value)),
   })
   .catch({ field: [] });
-
-const WEEKDAY_KEYS: Readonly<
-  Record<number, `admin.countries.weekday.${1 | 2 | 3 | 4 | 5 | 6 | 7}`>
-> = {
-  1: "admin.countries.weekday.1",
-  2: "admin.countries.weekday.2",
-  3: "admin.countries.weekday.3",
-  4: "admin.countries.weekday.4",
-  5: "admin.countries.weekday.5",
-  6: "admin.countries.weekday.6",
-  7: "admin.countries.weekday.7",
-};
-
-/** ISO weekday 1 to 7 as words; a run of three or more consecutive days reads "Monday to Saturday". */
-function daysText(days: readonly number[]): string {
-  const sorted = [...new Set(days)].sort((a, b) => a - b);
-  const name = (day: number): string => {
-    const key = WEEKDAY_KEYS[day];
-    return key === undefined ? String(day) : adminT(key);
-  };
-  const first = sorted[0];
-  const last = sorted.at(-1);
-  if (
-    first !== undefined &&
-    last !== undefined &&
-    sorted.length >= 3 &&
-    last - first === sorted.length - 1
-  ) {
-    return adminT("admin.countries.facts.dayRange", {
-      first: name(first),
-      last: name(last),
-    });
-  }
-  return formatList(sorted.map(name), "en");
-}
 
 /** The checklist's lines: §2.8's conditions, the two fiscal reasons on one line as drawn. */
 function checks(
@@ -598,13 +569,7 @@ export default async function CountryPage({
             {
               key: "cutoff",
               label: adminT("admin.countries.facts.cutoff"),
-              value:
-                country.sameDayCutoffLocal === null
-                  ? notSet
-                  : adminT("admin.countries.facts.cutoffValue", {
-                      time: country.sameDayCutoffLocal,
-                      city: zoneCity(country.ianaZone),
-                    }),
+              value: cutoffText(country.sameDayCutoffLocal, country.ianaZone),
             },
             {
               key: "days",
@@ -646,10 +611,9 @@ export default async function CountryPage({
             },
           ]}
         />
-        <AdminBanner small>
-          <AdminChip>{adminT("admin.countries.later.title")}</AdminChip>
-          {adminT("admin.countries.later.body")}
-        </AdminBanner>
+        <AdminTableLink href={`/admin/countries/${country.iso2}/edit`}>
+          {adminT("admin.countries.edit.link")}
+        </AdminTableLink>
       </AdminCard>
     </AdminSection>
   );

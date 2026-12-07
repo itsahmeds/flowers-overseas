@@ -22,7 +22,9 @@ import { z } from "zod";
 
 import {
   CountryConfigSchema,
+  type CountryIso2,
   CountryOperationsSchema,
+  type CountryStatus,
   countryConfig,
   countryStatuses,
   isCountryIso2,
@@ -162,6 +164,29 @@ export async function updateCountryOperations(
   return finish(result, deps);
 }
 
+/**
+ * Spec 007's corridor refinement for the destination as it would be: the served entry with the
+ * given status and guide switch, judged by `CountryConfigSchema`'s corridor rule only (the
+ * schema's other rules are about fields this save does not touch). Empty when the switch may
+ * stand; the edit page reads it too, to leave out a guide control the save would refuse.
+ */
+export function corridorIssues(
+  iso2: CountryIso2,
+  status: CountryStatus,
+  guidePublished: boolean,
+): z.core.$ZodIssue[] {
+  const next = CountryConfigSchema.safeParse({
+    ...countryConfig(iso2),
+    status,
+    guidePublished,
+  });
+  return next.success
+    ? []
+    : next.error.issues.filter(
+        (issue) => issue.path[0] === CORRIDOR_REFINEMENT_PATH,
+      );
+}
+
 /** Switch a destination's guide (AC-24), under spec 007's corridor refinement. */
 export async function setCorridorFlags(
   actor: CountryEditActor,
@@ -182,19 +207,7 @@ export async function setCorridorFlags(
       );
       if (raw === undefined) return { ok: false, reason: "notFound" };
       const row = RowSchema.parse(raw);
-      // The destination as it would be: the served entry with the row's status and the new
-      // switch, judged by spec 007's corridor refinement only (the schema's other rules are about
-      // fields this save does not touch).
-      const next = CountryConfigSchema.safeParse({
-        ...countryConfig(iso2),
-        status: row.status,
-        guidePublished,
-      });
-      const corridor = next.success
-        ? []
-        : next.error.issues.filter(
-            (issue) => issue.path[0] === CORRIDOR_REFINEMENT_PATH,
-          );
+      const corridor = corridorIssues(iso2, row.status, guidePublished);
       if (corridor.length > 0) return invalid(new z.ZodError(corridor));
       if (row.guide_published === guidePublished) {
         return { ok: true, iso2, changed: false };

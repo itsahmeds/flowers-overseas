@@ -455,13 +455,17 @@ export function AdminDiff({
   columnLabel,
   beforeLabel,
   afterLabel,
-  maskedLabel,
+  maskedLabel = "",
+  fieldNames = "code",
 }: {
   readonly rows: readonly AdminDiffRow[];
   readonly columnLabel: string;
   readonly beforeLabel: string;
   readonly afterLabel: string;
-  readonly maskedLabel: string;
+  /** Needed only where a row can be masked (the audit log). */
+  readonly maskedLabel?: string;
+  /** `text`: the first column names a form field in words, bold (`.ad-diff .f`), not a column. */
+  readonly fieldNames?: "code" | "text";
 }): ReactElement {
   const head =
     "border-rule text-ink-3 border-b px-[10px] py-[6px] text-start align-top text-[11px] font-bold tracking-[0.08em] uppercase";
@@ -485,7 +489,13 @@ export function AdminDiff({
         {rows.map((row) => (
           <tr key={row.column}>
             <td className={cell}>
-              <code>{row.column}</code>
+              {fieldNames === "text" ? (
+                <span className="text-ink font-bold whitespace-nowrap">
+                  {row.column}
+                </span>
+              ) : (
+                <code>{row.column}</code>
+              )}
             </td>
             <td className={`${cell} bg-blush`}>
               <DiffValue cell={row.before} maskedLabel={maskedLabel} />
@@ -648,6 +658,7 @@ export function AdminField({
   label,
   hint,
   error,
+  schemaMessage,
   full = false,
   children,
 }: {
@@ -655,6 +666,8 @@ export function AdminField({
   readonly label: string;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
+  /** The validating schema's own words under the error (`.ad-schema`, spec 012b AC-24). */
+  readonly schemaMessage?: string | undefined;
   readonly full?: boolean;
   readonly children: ReactNode;
 }): ReactElement {
@@ -666,17 +679,66 @@ export function AdminField({
         {label}
       </label>
       {children}
+      <AdminFieldNotes
+        id={id}
+        hint={hint}
+        error={error}
+        schemaMessage={schemaMessage}
+      />
+    </div>
+  );
+}
+
+/** A field's error, the schema's words under it, and its hint, in the order `.ad-f` draws them. */
+export function AdminFieldNotes({
+  id,
+  hint,
+  error,
+  schemaMessage,
+}: {
+  readonly id: string;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
+  readonly schemaMessage?: string | undefined;
+}): ReactElement {
+  return (
+    <>
       {error === undefined ? null : (
         <p id={`${id}-error`} className="text-danger text-[13px] font-bold">
           {error}
         </p>
+      )}
+      {schemaMessage === undefined ? null : (
+        <AdminSchemaMessage id={`${id}-schema`}>
+          {schemaMessage}
+        </AdminSchemaMessage>
       )}
       {hint === undefined ? null : (
         <p id={`${id}-hint`} className="text-ink-3 text-[13px] leading-[1.45]">
           {hint}
         </p>
       )}
-    </div>
+    </>
+  );
+}
+
+/** A validating schema's own message, verbatim, in code type (`.ad-schema`). */
+export function AdminSchemaMessage({
+  id,
+  children,
+}: {
+  readonly id?: string;
+  readonly children: ReactNode;
+}): ReactElement {
+  return (
+    <p
+      {...(id === undefined ? {} : { id })}
+      className="text-ink-3 text-[12.5px] [overflow-wrap:anywhere]"
+    >
+      <code className="bg-paper-2 text-ink-2 rounded-md px-[4px] text-[12px]">
+        {children}
+      </code>
+    </p>
   );
 }
 
@@ -685,9 +747,11 @@ export function adminFieldAria(
   id: string,
   hint: string | undefined,
   error: string | undefined,
+  schemaMessage?: string,
 ): { "aria-describedby"?: string; "aria-invalid"?: true } {
   const described = [
     error === undefined ? undefined : `${id}-error`,
+    schemaMessage === undefined ? undefined : `${id}-schema`,
     hint === undefined ? undefined : `${id}-hint`,
   ].filter((entry) => entry !== undefined);
   return {
