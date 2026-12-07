@@ -507,6 +507,56 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         // Spec 049 (TASK-481): a monthly-flowers plan's price, from the one projection.
         "planPriceFrom",
         "planPriceProjection",
+        // Spec 049's plan page (TASK-482): its existence set, path, language links, dates and view.
+        "PLAN_FIRST_DATE_REASONS",
+        "planAlternatePaths",
+        "planFirstDate",
+        "planPageExists",
+        "planPageModel",
+        "planPagePath",
+        "planPageView",
+        "priceCell",
+        "scheduleCell",
+        "standardDateSources",
+        // Spec 012b §14.10 (TASK-319, TASK-320): the bulk upload's columns, parser, plan and
+        // template writer (`export * from "./import/index.ts"`).
+        "CELL_RULES",
+        "CellIssueSchema",
+        "FileRefusalSchema",
+        "IMPORT_COLUMNS",
+        "IMPORT_COLUMN_IDS",
+        "IMPORT_COPY_FIELDS",
+        "IMPORT_RULES",
+        "IMPORT_SOFT_RULES",
+        "ImportPlanSchema",
+        "ImportPriceSchema",
+        "ImportRowSchema",
+        "MONEY_COLUMN_IDS",
+        "OUTCOMES",
+        "ParsedImportSchema",
+        "ParsedRowSchema",
+        "PlanChangeSchema",
+        "PlanIssueSchema",
+        "PlanRowSchema",
+        "SIZE_KEY",
+        "asciiFoldSlug",
+        "buildImportFile",
+        "declaredFormat",
+        "escapeExportCell",
+        "floristExportRows",
+        "formulaLeadViolations",
+        "importColumn",
+        "importPhotoNames",
+        "matchImportPhoto",
+        "minorText",
+        "normaliseCell",
+        "parseImportFile",
+        "photoNameKey",
+        "planImport",
+        "planImportWrites",
+        "planRuleSeverity",
+        "startsWithFormulaLead",
+        "warningsByRule",
       ].sort(),
     );
   });
@@ -557,6 +607,18 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // The listings' JSON-LD over their view (spec 008 AC-17, AC-18; TASK-115).
       `${moduleDir}/listingSchema.ts`,
       // The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383).
+      // The bulk upload (spec 012b §14.10; TASK-319, TASK-320): columns, readers, plan, template.
+      `${moduleDir}/import/columns.ts`,
+      `${moduleDir}/import/csv.ts`,
+      `${moduleDir}/import/index.ts`,
+      `${moduleDir}/import/parse.ts`,
+      `${moduleDir}/import/photos.ts`,
+      `${moduleDir}/import/plan.ts`,
+      `${moduleDir}/import/slug.ts`,
+      `${moduleDir}/import/template.ts`,
+      `${moduleDir}/import/xlsx.ts`,
+      `${moduleDir}/import/xml.ts`,
+      `${moduleDir}/import/zip.ts`,
       // The margin share and band, pure (spec 045 §2.5; TASK-405).
       `${moduleDir}/margin-band.ts`,
       `${moduleDir}/mega-menu.ts`,
@@ -565,6 +627,10 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // "Our order" (spec 008 AC-9 as amended; TASK-390).
       `${moduleDir}/our-order.ts`,
       `${moduleDir}/params.ts`,
+      // Spec 049's plan page (TASK-482): its dates, existence and view.
+      `${moduleDir}/plan-dates.ts`,
+      `${moduleDir}/plan-page.ts`,
+      `${moduleDir}/plan-view.ts`,
       // The photographs a render shows, installed as the manifest in force (TASK-524).
       `${moduleDir}/photos.ts`,
       // One country's price bands (spec 008 AC-90; TASK-390).
@@ -621,6 +687,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/ui/OccasionHubPage.tsx`,
       `${moduleDir}/ui/OccasionsIndexPage.tsx`,
       `${moduleDir}/ui/PageLocaleSwitcher.tsx`,
+      `${moduleDir}/ui/PlanBuyForm.tsx`,
+      `${moduleDir}/ui/PlanPage.tsx`,
       `${moduleDir}/ui/labels.ts`,
       // What the three country listings' head says (spec 043 item 1, §5.3 E; TASK-289).
       `${moduleDir}/ui/listingHead.ts`,
@@ -696,6 +764,19 @@ describe("the barrel exposes no provider, dataset or database symbol (AC-2, T-01
         expect(value, name).toBe("from");
         continue;
       }
+      // TASK-482: the first-date reasons are message keys, not data.
+      if (name === "PLAN_FIRST_DATE_REASONS") {
+        expect(value, name).toEqual({
+          surcharge: "plan.firstDate.standardOnly",
+          tooSoon: "plan.firstDate.tooSoon",
+        });
+        continue;
+      }
+      // TASK-319: the upload's size-key pattern is a rule, not data.
+      if (name === "SIZE_KEY") {
+        expect(value, name).toBeInstanceOf(RegExp);
+        continue;
+      }
       expect(kind, name).toMatch(/^(?:schema|value-set|function)$/);
     }
   });
@@ -720,6 +801,18 @@ describe("the barrel exposes no provider, dataset or database symbol (AC-2, T-01
         "flags",
       ]) {
         expect(Object.keys(value), `${name}.${method}`).not.toContain(method);
+      }
+      // The rule ids (TASK-297) and the upload's column definitions and ids (TASK-319) pass 20
+      // entries; they describe the editor's rules, not the catalogue dataset.
+      if (
+        [
+          "RULE_IDS",
+          "IMPORT_COLUMNS",
+          "IMPORT_COLUMN_IDS",
+          "IMPORT_RULES",
+        ].includes(name)
+      ) {
+        continue;
       }
       expect(Array.isArray(value) && value.length > 20, name).toBe(false);
     }

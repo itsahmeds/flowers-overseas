@@ -58,6 +58,7 @@ export {
   type TransactionalPageType,
   checkoutHeaderRules,
   transactionalMetadata,
+  unlistedPageMetadata,
 } from "./transactional.ts";
 
 export {

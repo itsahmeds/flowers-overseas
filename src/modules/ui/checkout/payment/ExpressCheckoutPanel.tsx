@@ -76,11 +76,11 @@ export interface ExpressPriceCopy {
 export interface ExpressCheckoutPanelProps {
   readonly locale: string;
   readonly view: ExpressPreparation;
-  /** `checkout.express.heading`. */
+  /** The express heading, resolved by the pay step. */
   readonly heading: string;
-  /** `checkout.express.or`. */
+  /** The divider's "or", resolved by the pay step. */
   readonly dividerLabel: string;
-  /** `checkout.express.walletPrivacy` with its link, server-rendered. */
+  /** The wallet privacy line with its link, server-rendered. */
   readonly privacy: ReactNode;
   /** Our messages by key for the refusals (the pay step resolves them). */
   readonly messages: Readonly<Record<string, string>>;

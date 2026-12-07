@@ -184,6 +184,12 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
     flipCountryStatusAction: "country.status",
     saveFiscalFieldsAction: "country.status",
   },
+  // Spec 024 (TASK-498): the destination's peak calendar.
+  [`${SECTION}/countries/[iso2]/calendar/actions.ts`]: {
+    saveCalendarDayAction: "calendar.edit",
+    retireCalendarDayAction: "calendar.edit",
+    applyPeakSuggestionsAction: "calendar.edit",
+  },
   [`${SECTION}/media/actions.ts`]: { reviewPhotoAction: "media.review" },
   // Spec 012b §14.10 (TASK-319): the bulk upload's warning reasons.
   [`${SECTION}/catalogue/import/actions.ts`]: {
@@ -384,7 +390,8 @@ describe("T-26 — spec 012's enumerated suites find every 012b page, action and
 
   it("puts every 012b page in T-01's redirect walk", () => {
     const pages = files012b.filter((f) => /\/page\.tsx$/u.test(f));
-    expect(pages).toHaveLength(10);
+    // TASK-498 added the peak calendar page.
+    expect(pages).toHaveLength(11);
     for (const page of pages) expect(t01Pages, page).toContain(page);
   });
 

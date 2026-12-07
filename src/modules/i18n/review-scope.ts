@@ -365,6 +365,20 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
     surface: "florist",
     paths: [...FLORIST_PATHS, "src/modules/partners/portal/**"],
   },
+  // Spec 024 (TASK-498): the florist's "Your days" page, under `FLORIST_BASE_PATH` only.
+  {
+    match: "florist.days.*",
+    surface: "florist",
+    paths: [...FLORIST_PATHS, "src/modules/partners/ui/portal/**"],
+  },
+  // Spec 049 (TASK-483): the plan emails, which render in email only.
+  { match: "emails.plan.*", surface: "email", paths: EMAIL_PATHS },
+  // TASK-365: the florist's payout statement email and its PDF, in email only.
+  {
+    match: "emails.floristPayoutStatement.*",
+    surface: "email",
+    paths: EMAIL_PATHS,
+  },
   // Spec 011 §5.2 (TASK-213): the founder's alert for each florist application, an email that
   // renders on no page at all.
   {

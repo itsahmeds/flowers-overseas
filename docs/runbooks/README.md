@@ -57,3 +57,5 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [fraud-review](fraud-review.md) | Fraud pre-checks and review (spec 021): the pay-step checks, the card-testing pause, the gate before routing and the review queue |
 | [reviews](reviews.md) | Reviews (spec 022a): moderating a review, the review alerts and takedown requests |
 | [blog](blog.md) | The blog (spec 044): authors and their own-name confirmation, writing and linking, preview, approval, publishing and publishing changes, unpublishing and takedown, withdrawing an author |
+| [business-enquiries](business-enquiries.md) | Business enquiries (spec 048): the founder steps before the form opens, reading and answering, spam, retention, rollback |
+| [google-merchant-center](google-merchant-center.md) | Google Merchant Center (spec 046): setup, go-live, the weekly check, the feed check and rollback |

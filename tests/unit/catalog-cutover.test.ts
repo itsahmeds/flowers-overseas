@@ -293,6 +293,9 @@ export const CUTOVER_ALLOWED = [
   "src/modules/geo/registry.ts",
   "src/modules/geo/db/registry.ts",
   "src/modules/ui/home/trending-provider.ts",
+  // Spec 024 (TASK-496): the calendar days' static provider reads a surcharge's currency from the
+  // committed prices dataset, as the catalogue's static providers do.
+  "src/modules/geo/calendar-days/provider.ts",
 ] as const;
 
 /** An import of `COUNTRIES` from the registry, or any import of the moved datasets. */

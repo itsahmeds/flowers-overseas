@@ -155,12 +155,23 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       // spec 012b §2.8 (TASK-300): any admin role reads both; the actions need `country.status`.
       "src/app/admin/(signed-in)/countries/[iso2]/page.tsx": null,
       "src/app/admin/(signed-in)/countries/page.tsx": null,
+      "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx": null,
+      "src/app/admin/(signed-in)/coverage/page.tsx": "catalogue.read",
       "src/app/admin/(signed-in)/basket-reminders/page.tsx": "finance.view",
+      // TASK-322: every blog page asks for `blog.edit` (admin, content).
+      "src/app/admin/(signed-in)/blog/[postId]/page.tsx": "blog.edit",
+      "src/app/admin/(signed-in)/blog/[postId]/preview/page.tsx": "blog.edit",
+      "src/app/admin/(signed-in)/blog/authors/page.tsx": "blog.edit",
+      "src/app/admin/(signed-in)/blog/new/page.tsx": "blog.edit",
+      "src/app/admin/(signed-in)/blog/page.tsx": "blog.edit",
       // Spec 048 §2 "Admin" (TASK-479): the enquiries and one enquiry, admin only.
       "src/app/admin/(signed-in)/business-enquiries/[id]/page.tsx":
         "business.manage",
       "src/app/admin/(signed-in)/business-enquiries/page.tsx":
         "business.manage",
+      "src/app/admin/(signed-in)/catalogue/import/[id]/page.tsx":
+        "catalogue.edit",
+      "src/app/admin/(signed-in)/catalogue/import/page.tsx": "catalogue.edit",
       "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx": null,
       "src/app/admin/(signed-in)/catalogue/products/new/page.tsx":
         "catalogue.edit",
@@ -170,6 +181,8 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/discounts/page.tsx": "discounts.read",
       "src/app/admin/(signed-in)/finance/orders/page.tsx": "finance.view",
       "src/app/admin/(signed-in)/finance/page.tsx": "finance.view",
+      "src/app/admin/(signed-in)/feeds/[feedKey]/page.tsx": "feeds.view",
+      "src/app/admin/(signed-in)/feeds/page.tsx": "feeds.view",
       "src/app/admin/(signed-in)/flags/page.tsx": "flags.toggle",
       // Spec 012b §5.3 (TASK-299): every role reads the photos; upload and review are checked
       // by the route and the action (`media.upload`, `media.review`).
@@ -183,6 +196,8 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/partners/[code]/money/page.tsx":
         "finance.view",
       "src/app/admin/(signed-in)/partners/[code]/page.tsx": null,
+      // TASK-498: the capacity tab, any admin role reads it.
+      "src/app/admin/(signed-in)/partners/[code]/capacity/page.tsx": null,
       // Spec 030b §14.2 B (TASK-443): Products and prices is admin only; Supply admin and ops.
       "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx":
         "finance.view",
@@ -195,16 +210,19 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
         "payouts.manage",
       "src/app/admin/(signed-in)/payouts/page.tsx": "payouts.manage",
       "src/app/admin/(signed-in)/publish/page.tsx": "catalogue.publish",
+      "src/app/admin/(signed-in)/referrals/page.tsx": "referrals.view",
       "src/app/admin/(signed-in)/reviews/[id]/page.tsx": "reviews.moderate",
       "src/app/admin/(signed-in)/reviews/page.tsx": "reviews.moderate",
       "src/app/admin/(signed-in)/risk/[reviewId]/page.tsx": "risk.review",
       "src/app/admin/(signed-in)/risk/page.tsx": "risk.review",
+      "src/app/admin/(signed-in)/search/page.tsx": "search.insights.view",
       // Spec 049 §2 "Admin" (TASK-483): the plans and one plan, admin only.
       "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx":
         "subscriptions.manage",
       "src/app/admin/(signed-in)/subscriptions/page.tsx":
         "subscriptions.manage",
       "src/app/admin/(signed-in)/supply/page.tsx": "supply.view",
+      "src/app/admin/(signed-in)/translations/page.tsx": "translation.attest",
       "src/app/admin/(signed-in)/users/page.tsx": "users.manage",
     };
     expect(pages.sort()).toEqual(Object.keys(GUARDS).sort());

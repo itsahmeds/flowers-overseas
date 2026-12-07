@@ -272,6 +272,9 @@ describe("AC-6 — admin is never discoverable (source half; the built-HTML half
     "src/lib/admin-headers.ts",
     // `robots.txt`'s `Disallow: /admin/` is the one public mention, and it is the point.
     "src/modules/seo/robots.ts",
+    // Spec 048 §2 "The founder alert" (TASK-479): the founder's email links the enquiry's admin
+    // page. Server-only: the submit action sends it, no page renders it.
+    "src/modules/business/alert.ts",
   ];
   const publicSources = walk("src").filter(
     (f) =>
@@ -361,7 +364,12 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
     const importers = sources.filter((f) =>
       /messages\/admin\/en(?:\.meta)?\.json/u.test(read(f)),
     );
-    expect(importers).toEqual(["src/modules/admin/messages.ts"]);
+    // Spec 048 §2 "The founder alert" (TASK-479): the enquiry alert reads the catalogue itself, so
+    // the public submit action that sends it does not load the admin barrel.
+    expect(importers).toEqual([
+      "src/modules/admin/messages.ts",
+      "src/modules/business/alert.ts",
+    ]);
   });
 
   it("is reached only from admin code", () => {
@@ -376,6 +384,11 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       // Spec 034 (TASK-449): the basket-reminder job turns its own flag off on an anomaly through
       // `systemTurnFlagOff`; it renders nothing and runs only in the worker.
       "src/jobs/basket-reminders.ts",
+      // TASK-405: the rank-signals job reads the supply margins `computeRankSignals` derives.
+      "src/jobs/rank-signals.ts",
+      // TASK-498: the capacity commands check the caller's permission with `can`.
+      "src/modules/geo/db/calendar-commands.ts",
+      "src/modules/partners/capacity/commands.ts",
     ];
     const importers = sources.filter(
       (f) =>

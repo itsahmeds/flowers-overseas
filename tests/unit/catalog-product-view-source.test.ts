@@ -202,11 +202,12 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     "src/modules/orders/demo/place-demo-order.ts",
   ],
   dateSurcharges: [
+    // A plan's dates avoid surcharge days (spec 049 §2 "Dates and cutoffs"; TASK-481), read in
+    // the catalogue since TASK-482.
+    "src/modules/catalog/plan-dates.ts",
     // The fee no selectable date avoids, for a "from" figure (spec 024 AC-10; TASK-497).
     "src/modules/catalog/pricing/unavoidable.ts",
     "src/modules/catalog/product.ts",
-    // A plan's dates avoid surcharge days (spec 049 §2 "Dates and cutoffs"; TASK-481).
-    "src/modules/subscriptions/calendar.ts",
   ],
   deliveryWindow: [
     // A product card's countdown slots (spec 004 item 10; TASK-393), not a PDP figure.

@@ -47,6 +47,8 @@ function rows(): unknown[] {
     same_day_cutoff_local: country.operations?.sameDayCutoffLocal ?? null,
     delivery_days: (country.operations?.deliveryDays ?? []).map(String),
     sunday_delivery: country.operations?.sundayDelivery ?? "none",
+    // `country.sort_weight` (TASK-395's `0050`).
+    sort_weight: country.sortWeight,
   }));
 }
 

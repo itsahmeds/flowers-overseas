@@ -94,6 +94,14 @@ Reds that are real defects or spec conflicts, left red (not papered over):
   named by the orchestrator, then the reds TASK-479 (PR 573) added while the PR was open
   (async `AdminFrame`, the business form's type imports, the 0054 snapshot); each pushed.
 
+- 2026-12-08: part 5 (branch `task/TASK-522-main-reds-5`, worktree `fo-wt-522e`): cheap gates 0 on
+  main 2805c9e33; unit chunks aa..ad listed (about 75 red tests), stale pins fixed in one commit,
+  not yet re-run (paused for battery). Left: chunks ae..ai, email snapshot updates (de/pl
+  translations), consent-bootstrap (PayStep `walletSlotsScript` is a second executable inline
+  script: CSP hash defect), catalog-barrel AC-3 (`PlanBuyForm.tsx` is a `"use client"` file in
+  `src/modules/catalog`), client-js-budget probes 16 to 21, codebase-map size, url-pii,
+  zod-boundaries, ops-registry, build-role.
+
 ## Result
 
 Cheap gates on head: typecheck 0, lint 0, format:check 0, check:no-db 0, i18n:check 0,

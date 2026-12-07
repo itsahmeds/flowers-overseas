@@ -71,6 +71,14 @@ export function transactionalMetadata(
   return { title, robots: TRANSACTIONAL_ROBOTS };
 }
 
+/**
+ * The metadata of a page that is never indexed but is not a transactional page type: its title
+ * and the robots meta object, as the checkout's pages carry it (spec 048's sent page; TASK-479).
+ */
+export function unlistedPageMetadata(title: string): Metadata {
+  return { title, robots: TRANSACTIONAL_ROBOTS_META };
+}
+
 export interface TransactionalHeaderRule {
   readonly source: string;
   readonly headers: { key: string; value: string }[];

@@ -131,15 +131,24 @@ describe("the eight event types (AC-31, ruling R1)", () => {
       expect(ORDER_EVENT_TYPES, type).toContain(type);
       expect(registeredEventTypes(), type).toContain(type);
       const registered = eventSchema(type);
-      expect(registered?.version, type).toBe(1);
-      const shape = (
-        registered?.schema as unknown as { shape: Record<string, unknown> }
-      ).shape;
-      expect(Object.keys(shape), type).toContain("mode");
-      for (const key of Object.keys(shape)) {
-        expect(key, `${type}.${key}`).not.toMatch(
-          /name|phone|email|address|street|postcode|postal|card|message/i,
-        );
+      // Spec 049 §5.2 (TASK-481): `order.captured` v2 is v1 or a plan delivery's capture, a
+      // union of two strict objects; every other type is still its strict v1 object.
+      expect(registered?.version, type).toBe(type === "order.captured" ? 2 : 1);
+      const schema = registered?.schema as unknown as {
+        shape?: Record<string, unknown>;
+        options?: readonly { shape: Record<string, unknown> }[];
+      };
+      const shapes =
+        schema.options?.map((option) => option.shape) ??
+        (schema.shape === undefined ? [] : [schema.shape]);
+      expect(shapes.length, type).toBe(type === "order.captured" ? 2 : 1);
+      for (const shape of shapes) {
+        expect(Object.keys(shape), type).toContain("mode");
+        for (const key of Object.keys(shape)) {
+          expect(key, `${type}.${key}`).not.toMatch(
+            /name|phone|email|address|street|postcode|postal|card|message/i,
+          );
+        }
       }
       expect(
         registered?.schema.safeParse({ mode: "demo", fullName: "x" }).success,

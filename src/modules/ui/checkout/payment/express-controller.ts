@@ -35,7 +35,7 @@ import {
  */
 export const OLD_SLOT = "{old}";
 export const NEW_SLOT = "{new}";
-/** The slot `checkout.express.walletPrivacy` leaves for its link. */
+/** The slot the wallet privacy line leaves for its link. */
 export const PRIVACY_LINK_SLOT = "{privacyLink}";
 
 /** The wallet buttons' height (G4, founder delegated 2026-12-01): our 54 px control. */

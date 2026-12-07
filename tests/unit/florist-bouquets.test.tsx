@@ -250,13 +250,15 @@ describe("T-55 (link): Ask for a change", () => {
   const EMAIL = "support@flowersoverseas.com";
 
   it("href is exactly mailto:{email}?subject= plus the encoded subject, no amount, no name", () => {
+    // The subject is in the florist's language: `pl` carries its own since the Polish catalogue.
     const [card] = cards([ROW], "pl", EMAIL);
+    const plSubject = "Prośba o zmianę: FO-BQ-001, rozmiar stems_15";
+    expect(card?.changeHref).toBe(
+      `mailto:${EMAIL}?subject=${encodeURIComponent(plSubject)}`,
+    );
+    expect(card?.changeHref).toBe(changeHref(EMAIL, plSubject));
     const subject = encodeURIComponent(
       "Change request: FO-BQ-001, size stems_15",
-    );
-    expect(card?.changeHref).toBe(`mailto:${EMAIL}?subject=${subject}`);
-    expect(card?.changeHref).toBe(
-      changeHref(EMAIL, "Change request: FO-BQ-001, size stems_15"),
     );
     const decoded = decodeURIComponent(card?.changeHref ?? "");
     expect(decoded).not.toContain("100");
