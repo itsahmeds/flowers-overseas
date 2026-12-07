@@ -2286,6 +2286,7 @@
       "confirmSignIn": "Sign in on this device, then open the link again.",
       "taken": "This email belongs to another account. Contact us if that is not right.",
       "added": "Added. Orders placed with this email now show here.",
+      "addedOn": "Added {date}",
       "refusedPrimary": "You already sign in with this email.",
       "refusedAdded": "You have already added this email.",
       "expired": "This link has been used or is more than an hour old. Send a new one from Your details.",

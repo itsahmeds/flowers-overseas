@@ -113,6 +113,13 @@ export const customer = pgTable(
      */
     lastSignedInAt: timestamp("last_signed_in_at", { withTimezone: true }),
     /**
+     * Spec 018 §14 A-founder-2026-10-25a S.4 (migration `0067_customer_user_linked_at`,
+     * TASK-416): when an added address joined the account ("Added {date}"); set with `user_id` by
+     * `confirmEmailClaim`, cleared by Remove and by erasure's pseudonymisation; NULL for a
+     * primary.
+     */
+    userLinkedAt: timestamp("user_linked_at", { withTimezone: true }),
+    /**
      * Spec 018 §14 C.7.2, C.11 (migration `0045_buyer_account`, TASK-352): the language of the
      * emails no order carries, and the buyer's currency. Neither redirects or changes a URL.
      */

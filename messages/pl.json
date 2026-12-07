@@ -177,6 +177,7 @@
       "confirmSignIn": "Zaloguj się na tym urządzeniu, a potem otwórz link ponownie.",
       "taken": "Ten adres należy do innego konta. Napisz do nas, jeśli to pomyłka.",
       "added": "Dodano. Zamówienia złożone z tym adresem są teraz widoczne tutaj.",
+      "addedOn": "Dodano {date}",
       "refusedPrimary": "Tym adresem już logujesz się do konta.",
       "refusedAdded": "Ten adres jest już dodany.",
       "expired": "Ten link został już użyty albo ma ponad godzinę. Wyślij nowy w zakładce Twoje dane.",

@@ -176,8 +176,8 @@ async function added(tx: Tx, who: Buyer): Promise<Buyer> {
   const name = `Qwmarker ${unique("A")}`;
   const phone = `+4852${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
   const [row] = await tx<{ id: string }[]>`
-    INSERT INTO customer (email_normalised, user_id, name, phone_e164)
-    VALUES (${email}, ${who.userId}, ${name}, ${phone}) RETURNING id`;
+    INSERT INTO customer (email_normalised, user_id, user_linked_at, name, phone_e164)
+    VALUES (${email}, ${who.userId}, ${NOW.toISOString()}, ${name}, ${phone}) RETURNING id`;
   const customerId = row!.id;
   const [rec] = await tx<{ id: string }[]>`
     INSERT INTO recipient (customer_id, full_name, phone_e164)
@@ -349,6 +349,8 @@ describe.skipIf(server.url === undefined)(
         await rolledBack(db!.sql, async (tx) => {
           const who = await buyer(tx);
           const extra = await added(tx, who);
+          const old = await added(tx, who);
+          await tx`UPDATE customer SET user_linked_at = NULL WHERE id = ${old.customerId}`;
           const sub = await accountRows(tx, who, []);
           const linkedAt = new Date("2027-03-01T10:00:00.000Z");
           await tx`UPDATE accounts SET linked_at = ${linkedAt.toISOString()}
@@ -363,13 +365,64 @@ describe.skipIf(server.url === undefined)(
               linkedAt: linkedAt.toISOString(),
             },
           ]);
-          expect(export_.addedEmails).toEqual([extra.email]);
+          const byEmail = (a: { email: string }, b: { email: string }) =>
+            a.email < b.email ? -1 : 1;
+          expect([...export_.addedEmails].sort(byEmail)).toEqual(
+            [
+              { email: extra.email, addedAt: NOW.toISOString() },
+              { email: old.email, addedAt: null },
+            ].sort(byEmail),
+          );
           const ofAdded = await systemOf(tx)((runner) =>
             buildPrivacyExport(runner, extra.customerId, NOW),
           );
           expect([ofAdded.signInMethods, ofAdded.addedEmails]).toEqual([
             [],
             [],
+          ]);
+        });
+      });
+
+      it("the export holds the orders of the primary and of each live added customer, with the same fields; never another user's added customer's or a redacted one's", async () => {
+        await rolledBack(db!.sql, async (tx) => {
+          const reference = async (orderId: string) => {
+            const [row] = await tx<{ ref: string }[]>`
+              SELECT order_reference(${orderId}) AS ref`;
+            return row!.ref;
+          };
+          const who = await buyer(tx);
+          const extra = await added(tx, who);
+          const gone = await added(tx, who);
+          const other = await buyer(tx);
+          const othersAdded = await added(tx, other);
+          const own = await reference(await order(tx, who, "placed"));
+          const viaAdded = await reference(await order(tx, extra, "placed"));
+          await order(tx, gone, "placed");
+          await order(tx, othersAdded, "placed");
+          await tx`UPDATE customer SET redacted = true, redacted_at = now()
+                   WHERE id = ${gone.customerId}`;
+          const export_ = await systemOf(tx)((runner) =>
+            buildPrivacyExport(runner, who.customerId, NOW),
+          );
+          expect(export_.orders.map((o) => o.reference).sort()).toEqual(
+            [own, viaAdded].sort(),
+          );
+          const ofAdded = export_.orders.find((o) => o.reference === viaAdded);
+          expect(ofAdded).toEqual({
+            reference: viaAdded,
+            placedAt: expect.any(String) as string,
+            deliveryDate: expect.any(String) as string,
+            status: "placed",
+            totalMinor: expect.any(Number) as number,
+            currencyCode: expect.any(String) as string,
+            recipient: {
+              name: "Test Recipient",
+              phone: "+48500000000",
+              city: "Warszawa",
+            },
+          });
+          expect(export_.addedEmails).toEqual([
+            { email: extra.email, addedAt: NOW.toISOString() },
           ]);
         });
       });
@@ -402,18 +455,23 @@ describe.skipIf(server.url === undefined)(
           });
           const [rows] = await tx<
             {
-              kept: { redacted: boolean; user_id: string | null } | null;
+              kept: {
+                redacted: boolean;
+                user_id: string | null;
+                user_linked_at: string | null;
+              } | null;
               bare: number;
               orders: number;
             }[]
           >`
-            SELECT (SELECT json_build_object('redacted', redacted, 'user_id', user_id)
+            SELECT (SELECT json_build_object('redacted', redacted, 'user_id', user_id,
+                                             'user_linked_at', user_linked_at)
                     FROM customer WHERE id = ${withOrders.customerId}) AS kept,
                    (SELECT count(*)::int FROM customer WHERE id = ${bare.customerId}) AS bare,
                    (SELECT count(*)::int FROM "order" WHERE id = ${ordered}
                       AND customer_id = ${withOrders.customerId}) AS orders`;
           expect(rows).toEqual({
-            kept: { redacted: true, user_id: null },
+            kept: { redacted: true, user_id: null, user_linked_at: null },
             bare: 0,
             orders: 1,
           });
@@ -500,17 +558,19 @@ describe.skipIf(server.url === undefined)(
               users: number;
               accounts: number;
               user_id: string | null;
+              user_linked_at: Date | null;
               redacted: boolean;
             }[]
           >`
             SELECT (SELECT count(*)::int FROM users WHERE id = ${who.userId}) AS users,
                    (SELECT count(*)::int FROM accounts WHERE user_id = ${who.userId}) AS accounts,
-                   c.user_id, c.redacted
+                   c.user_id, c.user_linked_at, c.redacted
             FROM customer c WHERE c.id = ${extra.customerId}`;
           expect(row).toEqual({
             users: 1,
             accounts: 1,
             user_id: null,
+            user_linked_at: null,
             redacted: true,
           });
           expect(await markerHits(tx, extra)).toEqual([]);

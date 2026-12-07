@@ -348,7 +348,7 @@ async function pseudonymiseCustomer(
     SET name = NULL, phone_e164 = NULL, email_normalised = ${redactedEmail(customerId)},
         marketing_consent = false, reminder_consent = false, reminder_unsubscribe_token = NULL,
         preferred_locale = NULL, preferred_currency = NULL, last_signed_in_at = NULL,
-        redacted = true, redacted_at = ${ts(now)}
+        user_linked_at = NULL, redacted = true, redacted_at = ${ts(now)}
     WHERE id = ${customerId}::uuid`);
   await db.execute(sql`
     UPDATE public.address SET lines = '{}'::text[], postal_code = NULL

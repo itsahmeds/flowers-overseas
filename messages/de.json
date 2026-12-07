@@ -177,6 +177,7 @@
       "confirmSignIn": "Melden Sie sich auf diesem Gerät an und öffnen Sie den Link dann erneut.",
       "taken": "Diese Adresse gehört zu einem anderen Konto. Schreiben Sie uns, falls das nicht stimmt.",
       "added": "Hinzugefügt. Bestellungen mit dieser Adresse erscheinen jetzt hier.",
+      "addedOn": "Hinzugefügt am {date}",
       "refusedPrimary": "Mit dieser Adresse melden Sie sich bereits an.",
       "refusedAdded": "Diese Adresse haben Sie bereits hinzugefügt.",
       "expired": "Dieser Link wurde schon verwendet oder ist älter als eine Stunde. Senden Sie unter Ihre Daten einen neuen.",

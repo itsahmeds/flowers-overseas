@@ -39,6 +39,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-02: export gains `signInMethods` and `addedEmails`; erasure deletes `accounts`, claims and pending links (by the SHA-256 of every address of the account) and erases each added customer as the primary; tests and mutations red/green. Shipped in PR #621 with TASK-416.
+- 2026-12-02: the carry-forward in the Result below is closed by PR #624 (TASK-416's carry-forwards): the primary's export now lists the orders, invoices and refunds of each live added customer.
 
 ## Result
 
