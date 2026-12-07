@@ -39,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 builder LQ: `scripts/media-lqip.ts` + `seed/data/media-lqip.json` (171 rows, fetched from `media.flowersoverseas.com` by object key, checksums verified), `MediaLqipFileSchema`, `seed:check` rows, `softLoadingStyle` in `MediaAsset`, `interactions.softLoading`. Unit tests green; e2e spec written; clean-env build next.
 
 ## Result
 

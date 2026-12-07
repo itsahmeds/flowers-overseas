@@ -15,7 +15,7 @@ task actually touches.
 | `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +60 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
-| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +160 |
+| `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +161 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +27 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +27 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/buyer-providers.test.ts`, `integration/waitlist.test.ts` +3 |
@@ -563,6 +563,7 @@ task actually touches.
 | `imagery-prompts-remaining.ts` | — | Generate the prompt records for every product… |
 | `jobs-replay-webhooks.ts` | `jobs:replay-webhooks` | Replay missed Stripe webhooks through the inbox |
 | `lint-fixtures.ts` | `lint:fixtures` | `pnpm lint:fixtures` |
+| `media-lqip.ts` | `media:lqip` | `pnpm media:lqip`: the soft-loading… |
 | `media-originals.ts` | — | `pnpm media:upload --originals [--backfill]… |
 | `media-upload.ts` | `media:upload` | `pnpm media:upload [--dry-run] [--only… |
 | `orders-rotate-tracking.ts` | `orders:rotate-tracking` | Rotate an order's tracking link (§5.2) |
@@ -595,7 +596,7 @@ task actually touches.
 | `tests/unit/` | 638 |
 | `tests/integration/` | 168 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 86 |
+| `tests/e2e/` | 87 |
 | `tests/a11y/` | 17 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
