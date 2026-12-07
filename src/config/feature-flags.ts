@@ -86,6 +86,10 @@
  */
 import { z } from "zod";
 
+import { LAUNCH_LOCALE_DATA, X_DEFAULT_LOCALE } from "./locales.data.ts";
+import { SITE_LINKS, type SiteLinkId } from "./site-links.ts";
+import { LINK_FLAG_PREFIX, LOCALE_FLAG_PREFIX } from "./site-overlays.ts";
+
 /** `feature_flag_scope.scope` (migration `0009`). */
 export const flagScopeKinds = [
   "global",
@@ -546,12 +550,64 @@ const REGISTRY = [
   },
 ] as const satisfies readonly FeatureFlagDefinition[];
 
+/**
+ * Spec 012b §2.9 (AC-34; TASK-304; rows seeded by `0068_cms_overlays_editors`): one switch per
+ * launch locale but the `x-default` one, over its `shown` (`site-overlays.ts`). High risk: off
+ * takes the locale out of the index. Its purge is the overlay's own (`src/modules/admin/overlays.ts`).
+ */
+export const LOCALE_OVERLAY_FLAGS: readonly FeatureFlagDefinition[] =
+  LAUNCH_LOCALE_DATA.filter(
+    (locale) => locale.isLaunch && locale.code !== X_DEFAULT_LOCALE.code,
+  ).map((locale) => ({
+    key: `${LOCALE_FLAG_PREFIX}${locale.code}`,
+    scopeKinds: ["global"],
+    description: `${locale.name} is offered to visitors, indexable, in every hreflang cluster and in the sitemaps (spec 012b). Off: its pages still answer, with noindex. Admin only.`,
+    risk: "high",
+    dirties: [],
+  }));
+
+/**
+ * Spec 012b §2.9 (AC-35; TASK-304): one switch per site link, over its `published`. Turning one
+ * on is refused while the link's target page does not exist (`linkTargetPaths()`).
+ */
+export const LINK_OVERLAY_FLAGS: readonly FeatureFlagDefinition[] =
+  SITE_LINKS.map((link) => ({
+    key: `${LINK_FLAG_PREFIX}${link.id}`,
+    scopeKinds: ["global"],
+    description: `The site may link to "${link.id}" (spec ${link.owningSpec}): off, no page draws the link (spec 012b). On only while its page exists.`,
+    risk: "standard",
+    dirties: [],
+  }));
+
+/** The file value a switch overlays: a locale's `shown`, a link's `published`. */
+export function overlayFileValue(key: string): boolean | undefined {
+  if (key.startsWith(LOCALE_FLAG_PREFIX)) {
+    const code = key.slice(LOCALE_FLAG_PREFIX.length);
+    return LAUNCH_LOCALE_DATA.find((locale) => locale.code === code)?.shown;
+  }
+  if (key.startsWith(LINK_FLAG_PREFIX)) {
+    const id = key.slice(LINK_FLAG_PREFIX.length);
+    return SITE_LINKS.find((link) => link.id === id)?.published;
+  }
+  return undefined;
+}
+
+/** The keys written out in the registry above (not generated from another registry). */
+export type AuthoredFlagKey = (typeof REGISTRY)[number]["key"];
+
 /** Every registered key. */
-export type FlagKey = (typeof REGISTRY)[number]["key"];
+export type FlagKey =
+  | AuthoredFlagKey
+  | `${typeof LOCALE_FLAG_PREFIX}${string}`
+  | `${typeof LINK_FLAG_PREFIX}${SiteLinkId}`;
 
 /** The registry, parsed once at module load: a malformed entry fails the first import. */
 export const FEATURE_FLAGS: readonly FeatureFlagDefinition[] = Object.freeze(
-  FeatureFlagRegistrySchema.parse(REGISTRY),
+  FeatureFlagRegistrySchema.parse([
+    ...REGISTRY,
+    ...LOCALE_OVERLAY_FLAGS,
+    ...LINK_OVERLAY_FLAGS,
+  ]),
 );
 
 const BY_KEY: ReadonlyMap<string, FeatureFlagDefinition> = new Map(

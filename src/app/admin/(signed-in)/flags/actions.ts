@@ -10,6 +10,8 @@
 
 import { redirect } from "next/navigation";
 
+import { LINK_FLAG_PREFIX } from "@/config/site-overlays";
+
 import {
   FlagToggleFormSchema,
   adminRequestId,
@@ -41,6 +43,15 @@ function outcome(result: FlagToggleResult, key: unknown): never {
         key,
         missing: result.missing.join(","),
       });
+      redirect(`/admin/flags?${params.toString()}`);
+    }
+    // Spec 012b AC-35 (TASK-304): a link switch's refusal names the link.
+    if (
+      result.reason === "not_ready" &&
+      typeof key === "string" &&
+      key.startsWith(LINK_FLAG_PREFIX)
+    ) {
+      const params = new URLSearchParams({ result: result.reason, key });
       redirect(`/admin/flags?${params.toString()}`);
     }
     redirect(`/admin/flags?result=${result.reason}`);

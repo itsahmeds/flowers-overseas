@@ -38,6 +38,7 @@
 import { z } from "zod";
 
 import { InfoPageIdSchema } from "./info-pages.ts";
+import { linkPublishedOverride } from "./site-overlays.ts";
 
 import { PATH_SEGMENT_KEYS } from "./locales.data.ts";
 
@@ -731,10 +732,11 @@ export function isSiteLinkId(id: string): id is SiteLinkId {
 
 /**
  * **The** predicate over `published` (spec 004 §5.1). The chrome asks this and nothing else; a
- * caller that reads `link.published` directly is what code review is for.
+ * caller that reads `link.published` directly is what code review is for. The admin's `link.{id}`
+ * switch, where one was toggled, wins over the file (spec 012b AC-35, `site-overlays.ts`).
  */
 export function isPublished(id: SiteLinkId): boolean {
-  return siteLink(id).published;
+  return linkPublishedOverride(id) ?? siteLink(id).published;
 }
 
 /**
