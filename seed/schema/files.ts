@@ -37,6 +37,7 @@ import { SeedCountryHolidayRegistrySchema } from "./holidays.ts";
 import {
   AltEntrySchema,
   MediaAssetManifestSchema,
+  MediaLqipRowSchema,
   MediaVariantManifestSchema,
 } from "./media.ts";
 import { MediaVariantPipelineSchema } from "./variants.ts";
@@ -310,6 +311,28 @@ export const MediaVariantsFileSchema = seedFileSchema("media_variant", {
   });
 });
 
+/**
+ * `seed/data/media-lqip.json` — one soft-loading placeholder per approved asset, written by
+ * `pnpm media:lqip` (spec 042 §5.1, §5.2; TASK-310). One row per asset id; the rows-to-assets
+ * match is `seed:check`'s media family, because it needs `media.json` beside this file. Never
+ * imported at render: the renderer reads the JSON typed (`src/modules/ui/media/lqip.ts`).
+ */
+export const MediaLqipFileSchema = seedFileSchema("media_lqip", {
+  rows: z.array(MediaLqipRowSchema),
+}).superRefine((file, ctx) => {
+  const seen = new Set<string>();
+  file.rows.forEach((row, index) => {
+    if (seen.has(row.assetId)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["rows", index, "assetId"],
+        message: `duplicate placeholder for \`${row.assetId}\``,
+      });
+    }
+    seen.add(row.assetId);
+  });
+});
+
 /** `seed/data/alt/{locale}.json` — per-locale alt text, keyed by asset id (spec 006 §2.1). */
 export const AltFileSchema = seedFileSchema("product_media_alt", {
   locale: z.string().min(2),
@@ -460,6 +483,14 @@ export const SEED_DATA_FILES = [
     entity: "media_variant",
     origin: "authored",
     schema: MediaVariantsFileSchema,
+  },
+  {
+    // Written by `pnpm media:lqip`, never by hand (spec 042 §5.2; TASK-310): `authored` for the
+    // reason `media-variants.json` is.
+    path: "media-lqip.json",
+    entity: "media_lqip",
+    origin: "authored",
+    schema: MediaLqipFileSchema,
   },
   ...SEED_PRICE_DATA_FILES,
 ] as const;

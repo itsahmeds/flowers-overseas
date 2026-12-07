@@ -301,6 +301,54 @@ export const MediaVariantManifestSchema = z
 export type MediaVariantManifest = z.infer<typeof MediaVariantManifestSchema>;
 
 /* -------------------------------------------------------------------------- */
+/* media-lqip.json — the soft-loading placeholders (spec 042 §5.1, idea 4).    */
+/* -------------------------------------------------------------------------- */
+
+/** The decoded size a placeholder may reach (spec 042 §5.1, AC-15, AC-17). */
+export const LQIP_MAX_DECODED_BYTES = 300;
+
+/** The one form a placeholder takes: an inline WebP, base64. */
+export const LQIP_DATA_URI_PREFIX = "data:image/webp;base64,";
+
+/** The bytes a placeholder URI decodes to, or `undefined` when it is not one. */
+export function lqipDecodedBytes(placeholder: string): number | undefined {
+  if (!placeholder.startsWith(LQIP_DATA_URI_PREFIX)) return undefined;
+  const base64 = placeholder.slice(LQIP_DATA_URI_PREFIX.length);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/u.test(base64)) return undefined;
+  return atob(base64).length;
+}
+
+const ChannelSchema = z.number().int().min(0).max(255);
+
+/**
+ * One asset's placeholder (spec 042 §5.1; spec 006 §14 A-founder-2026-10-20a clause 1): a blurred
+ * WebP of at most 300 decoded bytes for a non-priority box, and the asset's mean colour as an
+ * sRGB triplet for the priority box, which gets a colour and never an image (§13 Q10).
+ */
+export const MediaLqipRowSchema = z
+  .object({
+    assetId: AssetIdSchema,
+    placeholder: z.string().superRefine((placeholder, ctx) => {
+      const bytes = lqipDecodedBytes(placeholder);
+      if (bytes === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          message: `must be a \`${LQIP_DATA_URI_PREFIX}...\` URI (spec 042 §5.1)`,
+        });
+      } else if (bytes > LQIP_MAX_DECODED_BYTES) {
+        ctx.addIssue({
+          code: "custom",
+          message: `decodes to ${String(bytes)} B, over the ${String(LQIP_MAX_DECODED_BYTES)} B cap (spec 042 §5.1, AC-17): run \`pnpm media:lqip\``,
+        });
+      }
+    }),
+    fill: z.tuple([ChannelSchema, ChannelSchema, ChannelSchema]),
+  })
+  .strict();
+
+export type MediaLqipRow = z.infer<typeof MediaLqipRowSchema>;
+
+/* -------------------------------------------------------------------------- */
 /* alt/{locale}.json — per-locale alt text.                                   */
 /* -------------------------------------------------------------------------- */
 

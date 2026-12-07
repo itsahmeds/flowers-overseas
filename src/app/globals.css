@@ -641,6 +641,9 @@
   display: flex;
   align-items: flex-end;
   background: var(--color-photo);
+  /* Motion 16 (spec 042 §5.3.4): a placeholder fills the box as the image's `object-cover` does. */
+  background-size: cover;
+  background-position: center;
   padding: var(--spacing-md);
   color: var(--color-photo-ink);
   font-size: var(--text-xs);

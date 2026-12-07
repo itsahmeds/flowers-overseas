@@ -16,7 +16,7 @@
  *
  * States in `/dev/components`: the four named ratios, and caption / no-caption.
  */
-import type { ReactElement, ReactNode } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 /** The aspect ratios the canvas uses. Named, so a call site cannot invent a sixth. */
 export const PHOTO_RATIOS = [
@@ -105,6 +105,12 @@ export interface PhotoProps {
    * price beside it stay its accessible text.
    */
   readonly decorative?: boolean;
+  /**
+   * The paint under the photograph (spec 042 §5.3.4, motion 16; TASK-310): its asset's blurred
+   * placeholder, or the priority photograph's mean colour. Seed data, never a colour written in a
+   * component; `MediaAsset` is its one caller.
+   */
+  readonly backdrop?: Pick<CSSProperties, "background" | "backgroundImage">;
 }
 
 export function Photo({
@@ -115,6 +121,7 @@ export function Photo({
   dataset,
   lead = false,
   decorative = false,
+  backdrop,
 }: PhotoProps): ReactElement {
   return (
     <div
@@ -129,6 +136,7 @@ export function Photo({
         .filter(Boolean)
         .join(" ")}
       {...dataset}
+      {...(backdrop === undefined ? {} : { style: backdrop })}
       {...(lead ? { "data-fo-lead-photo": "" } : {})}
       {...(decorative ? { "aria-hidden": "true" as const } : {})}
     >
