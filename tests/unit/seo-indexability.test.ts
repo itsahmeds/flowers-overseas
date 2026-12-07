@@ -172,6 +172,10 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       // Spec 011 §6 (TASK-210): the application and its sent page, `noindex,follow` always.
       "florist-apply",
       "florist-apply-sent",
+      // Spec 048 §6 (TASK-480): the business enquiry's sent page.
+      "business-sent",
+      // Spec 050 §6 (TASK-487): the referral programme terms, `noindex, follow` always.
+      "referral",
     ]);
   });
 
@@ -247,6 +251,11 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       // approval still covers it ∧ `isLocaleIndexable()` ∧ `isIndexingEnvironment()`.
       blogIndex: "byRule",
       blogPost: "byRule",
+      // spec 048 §6 (TASK-480): the business page by spec 041's rule; its sent page never.
+      business: "byRule",
+      "business-sent": "never",
+      // spec 050 §6 (TASK-487): the referral terms, thin legal text with no search demand.
+      referral: "never",
     });
   });
 });

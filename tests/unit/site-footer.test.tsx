@@ -223,6 +223,8 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       localePath("en", "legal", "cancellation"),
       // Spec 011's for-florists landing (TASK-210).
       localePath("en", "forFlorists"),
+      // Spec 048's business page (TASK-479).
+      localePath("en", "business"),
     ];
     expect(
       hrefs.filter(
@@ -258,6 +260,8 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       "delivery-times",
       "guarantee",
       "how-it-works",
+      // Spec 048's business page (TASK-479).
+      "for-business",
       "help-and-contact",
       // Spec 041's five legal links (TASK-183). Published is permission: imprint, terms and
       // privacy are still drawn nowhere while their page does not exist (AC-21).

@@ -140,6 +140,8 @@ const ACCOUNT_SHARED_CHECKOUT_SUBTREES: readonly string[] = [
   "field",
 ];
 const CHECKOUT_SUBTREES = [
+  // Spec 010 (TASK-419): the sign-in line and "not you?" of the checkout's account touchpoints.
+  "account",
   "action",
   // The basket page and its date-gone notice (spec 010 §14 A-founder-2026-10-22; TASK-349): only
   // `/{locale}/basket`, a `no-store` `noindex` page under `(checkout)`, renders them. TASK-204:
@@ -150,6 +152,8 @@ const CHECKOUT_SUBTREES = [
   "buyer",
   "card",
   "closed",
+  // TASK-497: the date step's fully booked line and next free date, on `/{locale}/checkout` only.
+  "coverage",
   // Spec 050 §5.3 (TASK-486): the reduction lines, the offer's notes and the credit controls on
   // the basket and step 4 only.
   "credit",
@@ -159,8 +163,12 @@ const CHECKOUT_SUBTREES = [
   "demo",
   "error",
   "expired",
+  // TASK-422: the express checkout panel's heading, line label and wallet note, on the pay step.
+  "express",
   "field",
   "placeKind",
+  // Spec 049 (TASK-482): the monthly plan's rows on the checkout's review and pay steps.
+  "plan",
   "price",
   "privacy",
   "progress",

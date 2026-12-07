@@ -168,7 +168,8 @@ describe("check 11 on a repaired tree (AC-41)", () => {
     expect(result.status).toBe(0);
   });
 
-  it("exits 0 on the committed tree", () => {
+  // The whole repository's check: about 9 s on one core since the catalogues grew (TASK-522).
+  it("exits 0 on the committed tree", { timeout: 60_000 }, () => {
     const result = run(repoRoot);
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);

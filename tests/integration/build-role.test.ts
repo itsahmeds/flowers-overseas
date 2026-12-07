@@ -51,6 +51,7 @@ import { runSeed } from "../../seed/index.ts";
 import { buildSeedPlan } from "../../seed/plan.ts";
 import { COUNTRIES } from "../../src/config/countries.ts";
 import {
+  asApp,
   pgFailure,
   probeLocalServer,
   scratchDatabase,
@@ -154,6 +155,7 @@ describe.skipIf(server.url === undefined)(
     });
 
     it("AC-4: as app_build every SELECT on the public reference set succeeds and sees the seeded rows", async () => {
+      const blogTables: readonly string[] = BUILD_ROLE_BLOG_TABLES;
       for (const table of BUILD_SET) {
         const [mine] = await build.unsafe<{ n: number }[]>(
           `SELECT count(*)::int AS n FROM ${quoted(table)}`,
@@ -161,6 +163,21 @@ describe.skipIf(server.url === undefined)(
         const [all] = await scratch.sql.unsafe<{ n: number }[]>(
           `SELECT count(*)::int AS n FROM ${quoted(table)}`,
         );
+        if (blogTables.includes(table)) {
+          // The blog seed (TASK-322) writes a draft post next to the published one: the build
+          // sees what a public render sees, the published rows only, never the whole table.
+          const seen = await scratch.sql.begin(async (tx) => {
+            await asApp(tx, { role: "public" });
+            const [row] = await tx.unsafe<{ n: number }[]>(
+              `SELECT count(*)::int AS n FROM ${quoted(table)}`,
+            );
+            return row?.n;
+          });
+          expect(mine?.n, table).toBe(seen);
+          if (table === "blog_post")
+            expect(mine?.n, table).toBeLessThan(all?.n ?? 0);
+          continue;
+        }
         // The seed writes no media or review row (§6), so those two counts are 0 = 0.
         expect(mine?.n, table).toBe(all?.n);
       }

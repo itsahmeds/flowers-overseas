@@ -67,6 +67,13 @@ const chromeCanvas = readFileSync(
   resolve(__dirname, "../../docs/design/wireframes/chrome-desktop.dc.html"),
   "utf8",
 );
+const businessBoard = readFileSync(
+  resolve(
+    __dirname,
+    "../../docs/design/wireframes/business-page-desktop.dc.html",
+  ),
+  "utf8",
+);
 const trackBoard = readFileSync(
   resolve(
     __dirname,
@@ -214,6 +221,8 @@ describe("src/config/site-links.ts", () => {
       "delivery-times",
       "guarantee",
       "how-it-works",
+      // Spec 048's business page (TASK-479).
+      "for-business",
       "help-and-contact",
       // Spec 041's five legal links (TASK-183). Published is permission, not existence: the
       // imprint, terms and privacy are drawn nowhere until `infoPageExists()` says so (AC-21).
@@ -421,6 +430,8 @@ describe("src/config/site-links.ts", () => {
     expect(groupLinks("company").map((link) => link.id)).toEqual([
       "how-it-works",
       "for-florists",
+      // Spec 048 (TASK-479; `business-page-*`): after "For florists".
+      "for-business",
       "help-and-contact",
       // Spec 022a (TASK-373; `chrome-*`): after "Help and contact".
       "reviews",
@@ -580,6 +591,12 @@ describe("src/config/site-links.ts", () => {
       // that carries it is drawn on the tracking boards.
       if (link.id === "track-order") {
         expect(trackBoard).toContain(`>${label}<`);
+        continue;
+      }
+      // Spec 048's "For business" (TASK-479) postdates the homepage canvas: its footer row is
+      // drawn on the business page boards.
+      if (link.id === "for-business") {
+        expect(businessBoard, link.id).toContain(`>${label}<`);
         continue;
       }
       // Spec 022a's two review links (TASK-373) postdate the homepage canvas: the footer that
