@@ -17,6 +17,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NextIntlClientProvider } from "next-intl";
 
+import lqipFile from "../../seed/data/media-lqip.json" with { type: "json" };
+import { interactions } from "../../src/config/interactions.ts";
 import { loadMessages } from "../../src/modules/i18n";
 import { MEDIA_ORIGIN } from "../../src/lib/media-origin.ts";
 import { MediaAsset } from "../../src/modules/ui/media/MediaAsset.tsx";
@@ -462,4 +464,55 @@ describe("the placeholder box is wordless and `aria-hidden` in every locale (spe
       );
     });
   }
+});
+
+describe("motion 16, soft loading: the box's paint under its photograph (spec 042 AC-15)", () => {
+  const row = (
+    lqipFile.rows as { assetId: string; placeholder: string; fill: number[] }[]
+  ).find((candidate) => candidate.assetId === PRODUCT_ASSET);
+  const switches = interactions as { softLoading: boolean };
+
+  afterEach(() => {
+    switches.softLoading = true;
+  });
+
+  it("paints a non-priority box with its asset's placeholder, under the `<img>`", () => {
+    const html = withManifest(
+      <MediaAsset assetId={PRODUCT_ASSET} locale="en" />,
+    );
+    expect(html).toMatch(
+      new RegExp(
+        `^<div[^>]*style="background-image:url\\(${(row?.placeholder ?? "-").replaceAll("+", "\\+")}\\)"[^>]*><picture`,
+        "u",
+      ),
+    );
+    expect(html).not.toContain("background:rgb");
+  });
+
+  it("paints the priority box with its asset's mean colour and no image", () => {
+    const html = withManifest(
+      <MediaAsset assetId={PRODUCT_ASSET} locale="en" priority />,
+    );
+    expect(html).toContain(
+      `style="background:rgb(${(row?.fill ?? []).join(" ")})"`,
+    );
+    expect(html).not.toContain("url(data:");
+  });
+
+  it("leaves the wordless placeholder box as paper: no photograph, no soft copy of one", () => {
+    const html = withManifest(
+      <MediaAsset assetId={PRODUCT_ASSET} locale="en" />,
+      { unapproved: true },
+    );
+    expect(html).not.toContain("style=");
+  });
+
+  it("paints nothing with the switch off", () => {
+    switches.softLoading = false;
+    const html = withManifest(
+      <MediaAsset assetId={PRODUCT_ASSET} locale="en" />,
+    );
+    expect(html).toContain("<img");
+    expect(html).not.toContain("style=");
+  });
 });
