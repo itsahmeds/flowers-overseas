@@ -447,8 +447,13 @@ export const PrivacyExportV1 = z
         })
         .strict(),
     ),
-    /** The addresses the account added (S.4, AC-72). */
-    addedEmails: z.array(z.string()),
+    /**
+     * The addresses the account added (S.4, AC-72), each with when it joined the account; `null`
+     * for a link made before migration 0067 recorded it.
+     */
+    addedEmails: z.array(
+      z.object({ email: z.string(), addedAt: IsoDate.nullable() }).strict(),
+    ),
   })
   .strict();
 export type PrivacyExportV1 = z.infer<typeof PrivacyExportV1>;
@@ -510,7 +515,7 @@ export async function buildPrivacyExport(
   const added =
     accountId === null
       ? []
-      : await query(sql`SELECT id, email_normalised FROM public.customer
+      : await query(sql`SELECT id, email_normalised, user_linked_at FROM public.customer
                         WHERE user_id = ${accountId}::uuid AND id <> ${id}::uuid AND NOT redacted
                         ORDER BY email_normalised, id`);
   const ownIds = customerIdList([
@@ -647,6 +652,9 @@ export async function buildPrivacyExport(
       providerAccountId: row["provider_account_id"],
       linkedAt: iso(row["linked_at"]),
     })),
-    addedEmails: added.map((row: Row) => row["email_normalised"]),
+    addedEmails: added.map((row: Row) => ({
+      email: row["email_normalised"],
+      addedAt: isoOrNull(row["user_linked_at"]),
+    })),
   });
 }

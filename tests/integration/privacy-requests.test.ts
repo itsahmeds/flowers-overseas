@@ -349,6 +349,8 @@ describe.skipIf(server.url === undefined)(
         await rolledBack(db!.sql, async (tx) => {
           const who = await buyer(tx);
           const extra = await added(tx, who);
+          const old = await added(tx, who);
+          await tx`UPDATE customer SET user_linked_at = NULL WHERE id = ${old.customerId}`;
           const sub = await accountRows(tx, who, []);
           const linkedAt = new Date("2027-03-01T10:00:00.000Z");
           await tx`UPDATE accounts SET linked_at = ${linkedAt.toISOString()}
@@ -363,7 +365,14 @@ describe.skipIf(server.url === undefined)(
               linkedAt: linkedAt.toISOString(),
             },
           ]);
-          expect(export_.addedEmails).toEqual([extra.email]);
+          const byEmail = (a: { email: string }, b: { email: string }) =>
+            a.email < b.email ? -1 : 1;
+          expect([...export_.addedEmails].sort(byEmail)).toEqual(
+            [
+              { email: extra.email, addedAt: NOW.toISOString() },
+              { email: old.email, addedAt: null },
+            ].sort(byEmail),
+          );
           const ofAdded = await systemOf(tx)((runner) =>
             buildPrivacyExport(runner, extra.customerId, NOW),
           );
@@ -412,7 +421,9 @@ describe.skipIf(server.url === undefined)(
               city: "Warszawa",
             },
           });
-          expect(export_.addedEmails).toEqual([extra.email]);
+          expect(export_.addedEmails).toEqual([
+            { email: extra.email, addedAt: NOW.toISOString() },
+          ]);
         });
       });
 
