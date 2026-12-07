@@ -6,13 +6,14 @@
  * the newest successful `db.backup_verify` (spec 002 AC-25) is older than 48 hours, or absent.
  * Production only: staging and previews share no buyer's data and are rebuilt from the seed.
  *
- * The verification record is spec 002's (TASK-028): until that task records each successful
- * restore, no verification exists, `lastBackupVerifiedAt()` answers `null`, and production shows
- * the warning, which is the truth. Spec 025's monitor treats the same absence as
- * `skipped: source_missing` (`src/modules/ops/monitor.ts`). The environment is decided first, so
- * no other environment reads anything.
+ * The verification record is spec 002's (TASK-028): the backup workflow writes one `audit_log`
+ * row, action `db.backup_verified`, for each restore that passed (`src/jobs/backup-verify.ts`).
+ * With none, `lastBackupVerifiedAt()` answers `null` and production shows the warning, which is
+ * the truth. The environment is decided first, so no other environment reads anything.
  */
+import { BACKUP_VERIFIED_ACTION } from "@/jobs/backup-verify";
 import { appEnvironment, type DeploymentEnvironment } from "@/lib/env.schema";
+import { logger } from "@/lib/logger";
 
 /** AC-29: the warning shows while the newest verified backup is older than this. */
 export const BACKUP_WARNING_MAX_AGE_HOURS = 48;
@@ -45,12 +46,30 @@ export function backupWarningDue(input: {
 }
 
 /**
- * When the newest successful `db.backup_verify` finished, or `null` when none is recorded.
- * Spec 002's `db.backup_verify` has no handler and writes no record yet (TASK-028), so there is
- * nothing to read: `null`. TASK-028 replaces this body with the read of its record.
+ * When the newest successful `db.backup_verify` was recorded, or `null` when none is or the read
+ * fails: an unknown backup is shown as no backup, and the page still renders. Loads the database
+ * client on first use, so the pure functions above stay importable without it.
  */
-export function lastBackupVerifiedAt(): Promise<Date | null> {
-  return Promise.resolve(null);
+export async function lastBackupVerifiedAt(): Promise<Date | null> {
+  try {
+    const [{ sql }, { withSystemContext }] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/lib/db"),
+    ]);
+    const rows = await withSystemContext("db.backup_verify", (db) =>
+      db.execute(sql`
+        SELECT max(at) AS at FROM audit_log WHERE action = ${BACKUP_VERIFIED_ACTION}`),
+    );
+    const at: unknown = rows[0]?.["at"];
+    if (at === null || at === undefined) return null;
+    return at instanceof Date ? at : new Date(String(at));
+  } catch (error) {
+    logger.warn(
+      { error_name: error instanceof Error ? error.name : "unknown" },
+      "admin.backup_verified_read_failed",
+    );
+    return null;
+  }
 }
 
 export interface BackupWarningDeps {

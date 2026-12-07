@@ -332,7 +332,7 @@ describe("the route files, as Next loads them", () => {
       new Date().getUTCMinutes() % 15 === 0 ? 1 : 0,
     );
     expect(enqueue).toHaveBeenCalledTimes(
-      25 + nightly.length + feedCheck.length + cutoffPlan.length,
+      26 + nightly.length + feedCheck.length + cutoffPlan.length,
     );
     expect(
       enqueue.mock.calls
@@ -516,6 +516,16 @@ describe("the route files, as Next loads them", () => {
         {
           requestId: "system:jobs.tick",
           singletonKey: "subscription.complete",
+          singletonSeconds: 86_400,
+        },
+      ],
+      // Spec 002 §5.2, AC-24 (TASK-029): the Neon usage sample, once per UTC day.
+      [
+        "neon.usage_probe",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "neon.usage_probe",
           singletonSeconds: 86_400,
         },
       ],

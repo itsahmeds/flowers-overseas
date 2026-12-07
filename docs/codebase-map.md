@@ -539,6 +539,7 @@ task actually touches.
 | `corridor-index.ts` | `corridor:index` | `pnpm corridor:index` — regenerate the typed… |
 | `country-registry-build-step.ts` | — | `pnpm build`'s country-registry step: the… |
 | `coverage-thresholds.ts` | — | Coverage-threshold loader for… |
+| `db-backup.ts` | `db:backup` | `pnpm db:backup <manifest\|newest\|verify>` —… |
 | `db-check-live.ts` | — | `pnpm db:check`, connected half |
 | `db-check.ts` | `db:check` | `pnpm db:check` — the migration gate (spec 001… |
 | `db-migrate-bundle.ts` | — | Bundles the migration runner into one… |
@@ -593,8 +594,8 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 639 |
-| `tests/integration/` | 168 |
+| `tests/unit/` | 643 |
+| `tests/integration/` | 170 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 87 |
 | `tests/a11y/` | 17 |
