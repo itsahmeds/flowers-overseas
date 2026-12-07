@@ -151,6 +151,7 @@ const SDK_TABLE: readonly {
       "scripts/florists-demo-member.ts",
       "scripts/catalogue-parity-catalogue.ts",
       "scripts/existence-manifest.ts",
+      "scripts/db-backup.ts",
     ],
   },
   {

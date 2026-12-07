@@ -1,0 +1,246 @@
+# Nightly database backup to R2, and its restore check (spec 002 §2, §11, AC-25, T-25; TASK-028).
+#
+# One job, in this order, so a dump is never reported good before it has been restored:
+#  1. `pnpm db:backup manifest` counts AC-25's five tables in the source;
+#  2. `pg_dump -Fc` over the direct URL (`DATABASE_URL_UNPOOLED`, spec 002 §13 Q6);
+#  3. dump and manifest go to the private backups bucket under `backups/YYYY/MM/DD/`;
+#  4. the bucket's 30-day lifecycle rule is asserted, and an anonymous read of the new object is
+#     asserted refused;
+#  5. `db.backup_verify`: the newest dump in the bucket is restored into this job's own Postgres 16
+#     service (a scratch database nobody else uses) and its five counts must equal the manifest's;
+#     a pass is recorded in the source (`audit_log`, `db.backup_verified`), which admin's backup
+#     warning reads (spec 012b AC-29).
+# A failure is a red run (GitHub mails the founder), a `::warning::` line and, with `SENTRY_DSN`
+# set, one Sentry message tagged `signal=db.backup_verify`: a backup nobody can restore is the
+# failure that matters (§11).
+#
+# Manual run: Actions -> db-backup -> "Run workflow". `dry_run` writes under `backups-test/` and
+# records nothing. A dry run uses whatever is configured: without `DATABASE_URL_UNPOOLED` it dumps
+# a database migrated and seeded inside this job; without the R2 secrets it restores the local
+# file. So the whole dump, restore and count path runs before any founder step. A scheduled run
+# with a secret missing fails and names it. This is not the CI workflow; CLAUDE.md's dispatch ban
+# covers `ci.yml` only.
+#
+# Secrets (the founder sets them; see docs/runbooks/database.md "Backups"):
+#   DATABASE_URL_UNPOOLED, R2_BACKUPS_BUCKET, R2_S3_ENDPOINT, R2_BACKUPS_ACCESS_KEY_ID,
+#   R2_BACKUPS_SECRET_ACCESS_KEY, and optionally SENTRY_DSN.
+# The dump carries personal data once real orders exist (§8): the bucket is private, in the EU
+# jurisdiction, its token is scoped to it alone, and the dump never becomes a workflow artefact.
+name: db-backup
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Write under backups-test/ and record nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      PREFIX: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'backups-test' || 'backups' }}
+      PG_BIN: /usr/lib/postgresql/16/bin
+      LOCAL_SERVER: postgres://postgres:postgres@localhost:5432
+      SCRATCH_DATABASE_URL: postgres://postgres:postgres@localhost:5432/restore
+      # R2 speaks S3; these stop the AWS CLI sending checksums R2 does not accept.
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - name: Decide the source and the storage
+        id: plan
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          R2_BACKUPS_BUCKET: ${{ secrets.R2_BACKUPS_BUCKET }}
+          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
+          R2_BACKUPS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUPS_ACCESS_KEY_ID }}
+          R2_BACKUPS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUPS_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "${DATABASE_URL_UNPOOLED:-}" ] || missing+=(DATABASE_URL_UNPOOLED)
+          r2=remote
+          for name in R2_BACKUPS_BUCKET R2_S3_ENDPOINT R2_BACKUPS_ACCESS_KEY_ID R2_BACKUPS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name:-}" ]; then missing+=("$name"); r2=local; fi
+          done
+          source=remote
+          [ -n "${DATABASE_URL_UNPOOLED:-}" ] || source=local
+          if [ "${#missing[@]}" -gt 0 ] && [ "$DRY_RUN" != "true" ]; then
+            echo "::error::db-backup needs these secrets: ${missing[*]} (docs/runbooks/database.md)"
+            exit 1
+          fi
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "storage=$r2" >> "$GITHUB_OUTPUT"
+          {
+            echo "### db-backup (spec 002 AC-25)"
+            echo ""
+            echo "- dry run: $DRY_RUN, prefix \`$PREFIX/\`, source: $source, storage: $r2"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Postgres 16 client tools
+        run: |
+          set -euo pipefail
+          if [ ! -x "$PG_BIN/pg_dump" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client-16
+          fi
+          "$PG_BIN/pg_dump" --version
+
+      - name: Dry run without a source database, migrate and seed one here
+        if: steps.plan.outputs.source == 'local'
+        env:
+          DATABASE_URL_UNPOOLED: ${{ env.LOCAL_SERVER }}/source
+        run: |
+          set -euo pipefail
+          psql "$LOCAL_SERVER/postgres" -qc 'CREATE DATABASE source'
+          pnpm db:migrate | tail -n 1
+          pnpm db:seed | tail -n 1
+
+      - name: Manifest and dump
+        id: dump
+        env:
+          DATABASE_URL_UNPOOLED: ${{ steps.plan.outputs.source == 'local' && format('{0}/source', env.LOCAL_SERVER) || secrets.DATABASE_URL_UNPOOLED }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/backup"
+          pnpm --silent db:backup manifest --prefix "$PREFIX" > "$RUNNER_TEMP/backup/manifest.json"
+          key=$(jq -r .objectKey "$RUNNER_TEMP/backup/manifest.json")
+          started=$(date +%s)
+          "$PG_BIN/pg_dump" -Fc -d "$DATABASE_URL_UNPOOLED" -f "$RUNNER_TEMP/backup/db.dump"
+          bytes=$(stat -c %s "$RUNNER_TEMP/backup/db.dump")
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "- dump: \`$key\`, $bytes bytes, $(( $(date +%s) - started )) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to R2 and assert the bucket
+        if: steps.plan.outputs.storage == 'remote'
+        env:
+          BUCKET: ${{ secrets.R2_BACKUPS_BUCKET }}
+          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUPS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUPS_SECRET_ACCESS_KEY }}
+          KEY: ${{ steps.dump.outputs.key }}
+        run: |
+          set -euo pipefail
+          s3() { aws --endpoint-url "$R2_S3_ENDPOINT" "$@"; }
+          s3 s3 cp --only-show-errors "$RUNNER_TEMP/backup/db.dump" "s3://$BUCKET/$KEY"
+          s3 s3 cp --only-show-errors "$RUNNER_TEMP/backup/manifest.json" "s3://$BUCKET/${KEY%.dump}.manifest.json"
+          # AC-25: a 30-day expiry rule, enabled.
+          rules=$(s3 s3api get-bucket-lifecycle-configuration --bucket "$BUCKET")
+          if ! echo "$rules" | jq -e '[.Rules[] | select(.Status == "Enabled" and .Expiration.Days == 30)] | length > 0' > /dev/null; then
+            echo "::error::the backups bucket has no enabled 30-day expiry rule (spec 002 AC-25)"
+            exit 1
+          fi
+          # AC-25: not public. An unsigned read of the new object must be refused.
+          status=$(curl -s -o /dev/null -w '%{http_code}' "$R2_S3_ENDPOINT/$BUCKET/$KEY")
+          case "$status" in
+            400|401|403) ;;
+            *) echo "::error::an unsigned read of the dump answered $status; the bucket must be private"; exit 1 ;;
+          esac
+          echo "- uploaded; lifecycle 30 days enabled; unsigned read refused ($status)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch the newest dump
+        env:
+          BUCKET: ${{ secrets.R2_BACKUPS_BUCKET }}
+          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUPS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUPS_SECRET_ACCESS_KEY }}
+          STORAGE: ${{ steps.plan.outputs.storage }}
+          KEY: ${{ steps.dump.outputs.key }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/restore"
+          if [ "$STORAGE" = "local" ]; then
+            cp "$RUNNER_TEMP/backup/db.dump" "$RUNNER_TEMP/restore/db.dump"
+            cp "$RUNNER_TEMP/backup/manifest.json" "$RUNNER_TEMP/restore/manifest.json"
+            newest="$KEY"
+          else
+            s3() { aws --endpoint-url "$R2_S3_ENDPOINT" "$@"; }
+            newest=$(s3 s3 ls --recursive "s3://$BUCKET/$PREFIX/" | pnpm --silent db:backup newest --prefix "$PREFIX")
+            s3 s3 cp --only-show-errors "s3://$BUCKET/$newest" "$RUNNER_TEMP/restore/db.dump"
+            s3 s3 cp --only-show-errors "s3://$BUCKET/${newest%.dump}.manifest.json" "$RUNNER_TEMP/restore/manifest.json"
+          fi
+          echo "- newest dump restored: \`$newest\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Restore into a scratch database
+        run: |
+          set -euo pipefail
+          # The roles of migrations 0001 and 0018 are cluster-wide, so a dump does not carry them.
+          psql "$LOCAL_SERVER/postgres" -q <<'SQL'
+          DO $$
+          DECLARE name text;
+          BEGIN
+            FOREACH name IN ARRAY ARRAY['app_owner', 'app_web', 'app_build'] LOOP
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = name) THEN
+                EXECUTE format('CREATE ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS', name);
+              END IF;
+            END LOOP;
+          END
+          $$;
+          CREATE DATABASE restore;
+          SQL
+          started=$(date +%s)
+          "$PG_BIN/pg_restore" --no-owner --no-privileges --exit-on-error \
+            -d "$SCRATCH_DATABASE_URL" "$RUNNER_TEMP/restore/db.dump" 2> "$RUNNER_TEMP/restore/stderr.txt"
+          if [ -s "$RUNNER_TEMP/restore/stderr.txt" ]; then
+            echo "::warning::pg_restore wrote to stderr:"
+            cat "$RUNNER_TEMP/restore/stderr.txt"
+          fi
+          echo "- restored in $(( $(date +%s) - started )) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: db.backup_verify (five row counts)
+        env:
+          DATABASE_URL_UNPOOLED: ${{ steps.plan.outputs.source == 'local' && format('{0}/source', env.LOCAL_SERVER) || secrets.DATABASE_URL_UNPOOLED }}
+          # `x && '' || y` always yields y in Actions (an empty string is false), hence this order.
+          RECORD: ${{ (env.DRY_RUN == 'true' || steps.plan.outputs.source == 'local') && '--no-record' || '' }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          pnpm --silent db:backup verify --manifest "$RUNNER_TEMP/restore/manifest.json" $RECORD | tee "$RUNNER_TEMP/restore/verify.txt"
+          { echo ""; echo '```'; cat "$RUNNER_TEMP/restore/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report a failure to Sentry
+        if: failure()
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          set -uo pipefail
+          echo "::warning::db.backup_verify failed: no restorable backup tonight (docs/runbooks/database.md)"
+          [ -n "${SENTRY_DSN:-}" ] || exit 0
+          key=${SENTRY_DSN#*://}; key=${key%%@*}
+          host=${SENTRY_DSN#*@}; host=${host%%/*}
+          project=${SENTRY_DSN##*/}
+          event='{"message":"db.backup_verify","level":"warning","tags":{"signal":"db.backup_verify"},"extra":{"run_url":"'"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"'"}}'
+          curl -s -o /dev/null -w 'sentry: %{http_code}\n' \
+            -H "Content-Type: application/json" \
+            -H "X-Sentry-Auth: Sentry sentry_version=7, sentry_key=$key, sentry_client=db-backup/1" \
+            --data "$event" "https://$host/api/$project/store/"

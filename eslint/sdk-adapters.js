@@ -95,6 +95,8 @@ export const SDK_ADAPTERS = [
     // transaction over the direct URL that links or unlinks a demo florist member (TASK-214).
     // `scripts/existence-manifest.ts` reads the database's `now()` once through
     // `DATABASE_BUILD_URL` before `next build` (spec 012b §2.3 F1, TASK-295).
+    // `scripts/db-backup.ts` is spec 002's `pnpm db:backup`, the backup workflow's counts over the
+    // direct URL and the restored scratch copy, and the record of a passed check (TASK-028).
     files: [
       "src/lib/db.ts",
       "scripts/db-migrate.ts",
@@ -108,6 +110,7 @@ export const SDK_ADAPTERS = [
       "scripts/florists-demo-member.ts",
       "scripts/catalogue-parity-catalogue.ts",
       "scripts/existence-manifest.ts",
+      "scripts/db-backup.ts",
     ],
     use: "src/lib/db.ts",
   },
