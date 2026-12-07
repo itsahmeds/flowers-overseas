@@ -187,9 +187,14 @@ describe("the method flags as sources (AC-7 request half)", () => {
       "src/app/[locale]/(checkout)/checkout/return/route.ts",
     ]) {
       const text = source(path);
-      expect(text, path).not.toMatch(
-        /cf-ipcountry|headers\(\)|x-vercel-ip|geo\b/iu,
+      expect(text, path).not.toMatch(/cf-ipcountry|x-vercel-ip|geo\b/iu);
+      // The step's two header reads name what they read: the hosted variant (TASK-502) and the
+      // CSP nonce of the wallets' inline script (TASK-422). Neither is a location.
+      const reads = text.replaceAll(
+        /\(await headers\(\)\)\.get\(PAY_VARIANT_HEADER\)|requestCspNonce\(await headers\(\)\)/gu,
+        "",
       );
+      expect(reads, path).not.toMatch(/headers\(\)/u);
     }
   });
 });

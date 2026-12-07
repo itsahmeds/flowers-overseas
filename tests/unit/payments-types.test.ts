@@ -95,6 +95,8 @@ describe("no exported payments function takes a charge amount (spec 013 AC-9, T-
       "adminCancel",
       "adminRefund",
       "adminRefundDeps",
+      // TASK-502: the hosted page's locale for a site locale.
+      "airwallexLocale",
       "airwallexProviderFromEnv",
       "attemptStats",
       "balanceBackfillJobs",

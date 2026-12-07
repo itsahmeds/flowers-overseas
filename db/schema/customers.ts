@@ -88,10 +88,6 @@ export const customer = pgTable(
       onDelete: "set null",
     }),
     emailNormalised: text("email_normalised").notNull(),
-    /** Spec 050 §5.1 (`0056_referrals`): `email_match_key(email_normalised)`, generated. */
-    emailMatchKey: text("email_match_key").generatedAlwaysAs(
-      sql`email_match_key(email_normalised)`,
-    ),
     name: text("name"),
     phoneE164: text("phone_e164"),
     /** Invoicing and payment methods only, never access control (ADR-0006). */
@@ -113,13 +109,6 @@ export const customer = pgTable(
      */
     lastSignedInAt: timestamp("last_signed_in_at", { withTimezone: true }),
     /**
-     * Spec 018 §14 A-founder-2026-10-25a S.4 (migration `0067_customer_user_linked_at`,
-     * TASK-416): when an added address joined the account ("Added {date}"); set with `user_id` by
-     * `confirmEmailClaim`, cleared by Remove and by erasure's pseudonymisation; NULL for a
-     * primary.
-     */
-    userLinkedAt: timestamp("user_linked_at", { withTimezone: true }),
-    /**
      * Spec 018 §14 C.7.2, C.11 (migration `0045_buyer_account`, TASK-352): the language of the
      * emails no order carries, and the buyer's currency. Neither redirects or changes a URL.
      */
@@ -134,6 +123,18 @@ export const customer = pgTable(
     reminderConsent: boolean("reminder_consent").notNull().default(false),
     /** C.11: 16 CSPRNG bytes, base64url, set at first consent (TASK-353). */
     reminderUnsubscribeToken: text("reminder_unsubscribe_token"),
+    // In the database's column order: `0056` and `0067` add these last (TASK-522).
+    /** Spec 050 §5.1 (`0056_referrals`): `email_match_key(email_normalised)`, generated. */
+    emailMatchKey: text("email_match_key").generatedAlwaysAs(
+      sql`email_match_key(email_normalised)`,
+    ),
+    /**
+     * Spec 018 §14 A-founder-2026-10-25a S.4 (migration `0067_customer_user_linked_at`,
+     * TASK-416): when an added address joined the account ("Added {date}"); set with `user_id` by
+     * `confirmEmailClaim`, cleared by Remove and by erasure's pseudonymisation; NULL for a
+     * primary.
+     */
+    userLinkedAt: timestamp("user_linked_at", { withTimezone: true }),
   },
   (table) => [
     unique("customer_reminder_unsubscribe_token_key").on(
@@ -164,6 +165,8 @@ export const customer = pgTable(
       .on(sql`lower(${table.emailNormalised})`)
       .where(sql`redacted = false`),
     index("customer_user_id_idx").on(table.userId),
+    // `0056_referrals` (spec 050 §5.1, TASK-484): the referral self-check's lookup.
+    index("customer_email_match_key_idx").on(table.emailMatchKey),
   ],
 );
 

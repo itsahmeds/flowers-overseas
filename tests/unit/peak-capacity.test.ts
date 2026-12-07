@@ -465,7 +465,8 @@ describe("no code per country (AC-6, T-06)", () => {
   const sources = SCANNED.flatMap(files);
 
   it("scans the modules spec 024 adds", () => {
-    expect(sources).toHaveLength(10);
+    // TASK-498 added `partners/capacity/{days-form,read,view}.ts`.
+    expect(sources).toHaveLength(13);
   });
 
   it.each(sources)(

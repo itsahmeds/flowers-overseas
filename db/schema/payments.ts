@@ -140,14 +140,14 @@ export const payment = pgTable(
     lastDeclineRef: text("last_decline_ref"),
     cardBrand: text("card_brand"),
     cardLast4: char("card_last4", { length: 4 }),
-    /** Spec 050 §5.1 (`0056_referrals`): HMAC-SHA256 of the card fingerprint, never the raw value. */
-    cardFingerprintHmac: text("card_fingerprint_hmac"),
     // `0026_payment_purchase` (spec 013 §14 A-founder-2026-10-22 item 2, TASK-350): the payment
     // belongs to the purchase, in its currency; `order_id` is gone.
     purchaseId: uuid("purchase_id"),
     // `0052_subscriptions` (spec 049 §5.1, TASK-481): or the prepaid plan it pays for; a payment
     // pays for exactly one of the two.
     subscriptionId: uuid("subscription_id"),
+    /** Spec 050 §5.1 (`0056_referrals`): HMAC-SHA256 of the card fingerprint, never the raw value. */
+    cardFingerprintHmac: text("card_fingerprint_hmac"),
   },
   (table) => [
     unique("payment_provider_ref_key").on(table.providerRef),
@@ -211,6 +211,14 @@ export const payment = pgTable(
       sql`${table.amountRefundedMinor} between 0 and ${table.amountCapturedMinor}`,
     ),
     check("payment_attempts_check", sql`${table.attempts} >= 0`),
+    // `0056_referrals` (spec 050 §5.1, TASK-484): the HMAC's shape and its lookup index.
+    check(
+      "payment_card_fingerprint_hmac_check",
+      sql.raw("card_fingerprint_hmac ~ '^[0-9a-f]{64}$'"),
+    ),
+    index("payment_card_fingerprint_hmac_idx")
+      .on(table.cardFingerprintHmac)
+      .where(sql`card_fingerprint_hmac is not null`),
     index("payment_purchase_id_idx").on(table.purchaseId),
     // `0065_payments_fallback` (spec 014 §5.1 item 5): the ledger check and the silence monitor.
     index("payment_provider_created_at_idx").on(
