@@ -137,7 +137,7 @@ function Outcome({
   }
   if (query.refused === "guide" && fields.includes("corridorPagePublished")) {
     const issues = isCountryIso2(country.iso2)
-      ? corridorIssues(country.iso2, country.status, country.guidePublished)
+      ? corridorIssues(country.iso2, country.status, false)
       : [];
     return (
       <div className="grid gap-[4px]">
