@@ -4,7 +4,7 @@
 --
 -- Numbered 0068 (orchestrator, 2026-12-08): main ends at 0066, 0067 is TASK-416's.
 --
---   flag rows           one `locale.{code}` row per launch locale but `en` (the x-default, which
+--   flag rows           one `locale.{code}` row per launch locale but `en` (0009's rows, updated) (the x-default, which
 --                       must stay shown) and one `link.{id}` row per site link, each with today's
 --                       file value as its default (`shown`, `published`). `src/config/feature-flags.ts`
 --                       registers the same keys; `tests/unit/cms-overlays.test.ts` pins the two.
@@ -37,10 +37,18 @@ SET LOCAL ROLE app_owner;
  * the switch rows
  * ------------------------------------------------------------------------ */
 
-INSERT INTO public.feature_flag (key, description, enabled_default) VALUES
+-- The three locale keys exist since 0009 ("The de locale is published.", off, never read: the
+-- flags page listed them as orphans); they take the switch's description and the file's default.
+UPDATE public.feature_flag f
+   SET description = v.description, enabled_default = v.enabled_default
+  FROM (VALUES
   ('locale.en-gb', 'English (United Kingdom) is offered to visitors, indexable, in every hreflang cluster and in the sitemaps (spec 012b). Off: its pages still answer, with noindex. Admin only.', true),
   ('locale.de', 'German is offered to visitors, indexable, in every hreflang cluster and in the sitemaps (spec 012b). Off: its pages still answer, with noindex. Admin only.', false),
-  ('locale.pl', 'Polish is offered to visitors, indexable, in every hreflang cluster and in the sitemaps (spec 012b). Off: its pages still answer, with noindex. Admin only.', false),
+  ('locale.pl', 'Polish is offered to visitors, indexable, in every hreflang cluster and in the sitemaps (spec 012b). Off: its pages still answer, with noindex. Admin only.', false)
+  ) AS v(key, description, enabled_default)
+ WHERE f.key = v.key;
+
+INSERT INTO public.feature_flag (key, description, enabled_default) VALUES
   ('link.locale-home', 'The site may link to "locale-home" (spec 003): off, no page draws the link (spec 012b). On only while its page exists.', true),
   ('link.search', 'The site may link to "search" (spec 045): off, no page draws the link (spec 012b). On only while its page exists.', true),
   ('link.sign-in', 'The site may link to "sign-in" (spec 019): off, no page draws the link (spec 012b). On only while its page exists.', false),

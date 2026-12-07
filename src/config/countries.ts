@@ -58,10 +58,21 @@ import { launchLocales } from "./locales.ts";
  * the cutoff is country data, and a module that defined it would be a second place a cutoff could
  * be authored.
  */
+let ianaZones: ReadonlySet<string> | undefined;
+
+/** Whether the runtime's time-zone database names `zone` (spec 012b AC-24: a zone is checked). */
+function isIanaZone(zone: string): boolean {
+  ianaZones ??= new Set(Intl.supportedValuesOf("timeZone"));
+  return ianaZones.has(zone);
+}
+
 export const CountryOperationsSchema = z
   .object({
     /** IANA zone of the **recipient**, named on the page (`plan/03` §7, §10). */
-    ianaZone: z.string().min(3),
+    ianaZone: z
+      .string()
+      .min(3)
+      .refine(isIanaZone, "must be an IANA time zone such as Europe/Warsaw"),
     /** `HH:MM` in the recipient's local time. */
     sameDayCutoffLocal: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u),
     /** ISO-8601 weekday numbers, 1 = Monday. */

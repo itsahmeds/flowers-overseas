@@ -59,6 +59,8 @@ export const adminPermissions = [
   "price.edit",
   // spec 012b §5.2 (TASK-300): the go-live flip and the two go-live fiscal fields.
   "country.status",
+  // spec 012b §5.2 slice B (TASK-305): operations and corridor flags.
+  "country.edit",
   // spec 012b §5.2 (TASK-299): the photo upload.
   "media.upload",
   // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
@@ -138,6 +140,8 @@ export const ADMIN_PERMISSIONS: Readonly<
   "price.edit": ["admin", "finance"],
   // spec 012b §5.2: the go-live flip is admin only.
   "country.status": ["admin"],
+  // spec 012b §5.2: country operations and corridor flags (slice B), admin and ops.
+  "country.edit": ["admin", "ops"],
   // spec 012b §5.2: photos are uploaded by admin and content, like they are reviewed.
   "media.upload": ["admin", "content"],
   // spec 004 §14 A-founder-2026-10-24a item 12: the people who run the catalogue and the florists;

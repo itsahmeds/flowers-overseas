@@ -18,6 +18,7 @@
  * job runs it as `app_build` against the freshly migrated and seeded service database. The target
  * URL is never printed (it carries a password).
  */
+import { SITE_OVERLAY_QUERY } from "../src/config/site-overlays.ts";
 import { parseArgs } from "node:util";
 
 import postgres from "postgres";
@@ -123,6 +124,26 @@ export async function readCountryRows(target: string): Promise<unknown[]> {
     return await sql.begin("read only", async (tx) => [
       ...(await tx.unsafe(COUNTRY_REGISTRY_QUERY)),
     ]);
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/**
+ * The admin's locale and link switch rows (spec 012b AC-34, AC-35; TASK-304), read once through the
+ * build login by `scripts/site-overlay-build-step.ts`, with the server's own query.
+ */
+export async function readOverlayRows(target: string): Promise<unknown[]> {
+  const sql = postgres(target, {
+    max: 1,
+    prepare: false,
+    connect_timeout: 10,
+    onnotice: () => undefined,
+  });
+  try {
+    return await sql.begin("read only", async (tx) =>
+      [...(await tx.unsafe(SITE_OVERLAY_QUERY))].map((row) => ({ ...row })),
+    );
   } finally {
     await sql.end({ timeout: 5 });
   }

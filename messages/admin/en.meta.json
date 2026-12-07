@@ -15230,5 +15230,25 @@
   "admin.partners.tab.capacity": {
     "source": "human",
     "sourceHash": "ae65d096550ff4eb2a643d022dad2f3f511876d7720f2cbe7a9f5a71c3e91f77"
+  },
+  "admin.flags.description.localeSwitch": {
+    "source": "human",
+    "sourceHash": "1190c0278737235167d44d092f0c27c78738160de60a86511df146630da51362"
+  },
+  "admin.flags.description.linkSwitch": {
+    "source": "human",
+    "sourceHash": "4e617fb6fe4a30ebaae70c3587d8b30f57f78c248044fccbf32ec4aa608b3cd3"
+  },
+  "admin.flags.confirmBody.localeSwitch.on": {
+    "source": "human",
+    "sourceHash": "191c898f2a5d4e11409b3eb08bd21c1bf0f8e51873f807a0bff406120c3a394e"
+  },
+  "admin.flags.confirmBody.localeSwitch.off": {
+    "source": "human",
+    "sourceHash": "20b2b7cd47a6b98ff31e98c2422871c676bf4fa0e94a2ed12b22f7503a049b61"
+  },
+  "admin.flags.refused.linkTargetMissing": {
+    "source": "human",
+    "sourceHash": "c3d2847dcbcbf7a617e07eb0cf32e54ee4f028fad35c69b7ad4b08d8044c5174"
   }
 }

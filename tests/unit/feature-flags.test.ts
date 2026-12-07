@@ -10,6 +10,8 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { SITE_LINKS } from "../../src/config/site-links.ts";
+
 import {
   FEATURE_FLAGS,
   FeatureFlagRegistrySchema,
@@ -73,6 +75,12 @@ describe("T-16 — the registry", () => {
       "referrals.enabled",
       // spec 045 (TASK-405, TASK-406): the margin preference, global, on.
       "ranking.margin_preference",
+      // spec 012b §2.9 (TASK-304): one switch per launch locale but the x-default, then one per
+      // site link, generated from the two registries.
+      "locale.en-gb",
+      "locale.de",
+      "locale.pl",
+      ...SITE_LINKS.map((link) => `link.${link.id}`),
     ]);
   });
 
