@@ -31,6 +31,12 @@ export interface Interactions {
    */
   readonly cardPreviewMotion: boolean;
   /**
+   * Idea 4 (motion 16, §5.3.4, AC-15 to AC-17; TASK-310): each photograph box paints its asset's
+   * blurred placeholder from `seed/data/media-lqip.json` under the `<img>`, and the priority box
+   * its mean colour. Off, every box is the paper box it was.
+   */
+  readonly softLoading: boolean;
+  /**
    * Idea 6 (§5.3.6, AC-19): the dashed route from an unlabelled "you" dot to the destination,
    * drawn once beside the corridor page's H1 from `md` up (`CorridorRouteLine`).
    */
@@ -40,5 +46,6 @@ export interface Interactions {
 export const interactions: Interactions = {
   morph: true,
   cardPreviewMotion: true,
+  softLoading: true,
   routeLine: true,
 };

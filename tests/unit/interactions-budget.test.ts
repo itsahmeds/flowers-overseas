@@ -35,6 +35,17 @@
  *  - The product page's `<style data-fo-morph>` is recorded, not capped (the table has no product
  *    HTML cap for idea 1); its size goes into the brief's `## Result`.
  *
+ * Idea 4, soft loading (TASK-310): JS 0 B, CSS growth at most 200 B Brotli, HTML growth at most
+ * 4,096 B Brotli on the home and on the seed's largest listing (a full page of 24 cards).
+ *
+ *  - **CSS** is the stylesheet with and without motion 16's two lines in `@utility photo` and its
+ *    blur layer's section.
+ *  - **HTML** is the page rendered with the switch on, less the same page with it off. The build's
+ *    document also carries each `style` once more in its RSC payload; Brotli's window makes that
+ *    second copy a back-reference, and the brief's `## Result` records the built pages' growth.
+ *  - **JS**: the placeholder is server markup read from the seed file (`lqip.ts` is a server
+ *    module), so no byte reaches a client bundle.
+ *
  * Idea 6, the route line (TASK-311): JS 0 B, CSS growth at most 300 B Brotli, HTML growth at most
  * 1,024 B uncompressed on the corridor page.
  *
@@ -53,12 +64,31 @@ import { createRequire } from "node:module";
 import { join, relative, resolve } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
+import { NextIntlClientProvider } from "next-intl";
+import {
+  type ComponentProps,
+  Fragment,
+  type ReactElement,
+  createElement,
+} from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { corridorView } from "../../src/modules/geo";
 import { CorridorPage } from "../../src/modules/geo/ui/CorridorPage.tsx";
 import { morphHeroRule } from "../../src/modules/ui/motion/morph.ts";
+import { interactions } from "../../src/config/interactions.ts";
+import { listingView } from "../../src/modules/catalog";
+import { homeView } from "../../src/modules/catalog/home.ts";
+import { CountryShopRootPage } from "../../src/modules/catalog/ui/CountryShopRootPage.tsx";
+import { type MessageNamespace, loadMessages } from "../../src/modules/i18n";
+import { HomeComingUp } from "../../src/modules/ui/home/HomeComingUp.tsx";
+import { HomeHero } from "../../src/modules/ui/home/HomeHero.tsx";
+import { HomeOccasionTabs } from "../../src/modules/ui/home/HomeOccasionTabs.tsx";
+import { HomeSelection } from "../../src/modules/ui/home/HomeSelection.tsx";
+import en from "../../messages/en.json";
 
 import { renderCorridor } from "./support/corridor-render.tsx";
 import {
@@ -426,5 +456,120 @@ describe("idea 6, the route line, against §5.3.0's caps (AC-1)", () => {
   it("is still the page the rest of the suite renders", () => {
     // The static import keeps this file in the corridor page's test set for `gates:cheap`.
     expect(typeof CorridorPage).toBe("function");
+  });
+});
+
+// Idea 4, soft loading (TASK-310).
+
+/** §5.3.0's caps for idea 4. */
+const SOFT_LOADING_CAPS = { js: 0, cssBrotli: 200, htmlBrotli: 4096 } as const;
+
+const SOFT_LOADING_END = "/* end of spec 042 idea 4 */";
+
+const MOTION_16_CSS =
+  "  /* Motion 16 (spec 042 §5.3.4): a placeholder fills the box as the image's `object-cover` does. */\n  background-size: cover;\n  background-position: center;\n";
+
+function renderPage(node: ReactElement, locale: string): string {
+  return renderToStaticMarkup(
+    createElement(
+      NextIntlClientProvider,
+      // The provider's props, its `children` given as the third argument.
+      {
+        locale,
+        messages: loadMessages(locale, Object.keys(en) as MessageNamespace[]),
+        timeZone: "UTC",
+      } as ComponentProps<typeof NextIntlClientProvider>,
+      node,
+    ),
+  );
+}
+
+/** A page's Brotli growth with soft loading on, against the same render with it off. */
+function softLoadingGrowth(page: () => string): number {
+  const switches = interactions as { softLoading: boolean };
+  const on = page();
+  switches.softLoading = false;
+  try {
+    const off = page();
+    expect(off).not.toContain("url(data:image/webp");
+    expect(on).toContain("url(data:image/webp");
+    return brotli(on) - brotli(off);
+  } finally {
+    switches.softLoading = true;
+  }
+}
+
+describe("idea 4, soft loading, against §5.3.0's caps (AC-1, AC-15)", () => {
+  it(`grows the stylesheet by at most ${String(SOFT_LOADING_CAPS.cssBrotli)} B Brotli`, async () => {
+    const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+    expect(source).toContain(MOTION_16_CSS);
+    const shipped = await compileGlobalsCss(repoRoot, undefined, source);
+    const start = source.indexOf("/*\n * Spec 042 idea 4, soft loading");
+    const end = source.indexOf(SOFT_LOADING_END);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const before = await compileGlobalsCss(
+      repoRoot,
+      undefined,
+      source
+        .replace(MOTION_16_CSS, "")
+        .replace(source.slice(start, end + SOFT_LOADING_END.length), ""),
+    );
+    expect(shipped).toContain("[data-fo-lqip]");
+    expect(before).not.toContain("data-fo-lqip");
+    const growth = brotli(minify(shipped)) - brotli(minify(before));
+    console.info(`idea 4 CSS growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeGreaterThan(0);
+    expect(growth).toBeLessThanOrEqual(SOFT_LOADING_CAPS.cssBrotli);
+  });
+
+  it(`grows the home by at most ${String(SOFT_LOADING_CAPS.htmlBrotli)} B Brotli`, async () => {
+    const view = await homeView("en-gb", {
+      now: new Date("2026-10-25T09:00:00Z"),
+    });
+    const growth = softLoadingGrowth(() =>
+      renderPage(
+        createElement(
+          Fragment,
+          null,
+          createElement(HomeHero, {
+            locale: "en-gb",
+            picker: view.picker,
+            notOpen: view.notOpen,
+          }),
+          createElement(HomeSelection, { selection: view.selection }),
+          createElement(HomeOccasionTabs, { occasions: view.occasions }),
+          createElement(HomeComingUp, { comingUp: view.comingUp }),
+        ),
+        "en-gb",
+      ),
+    );
+    console.info(`idea 4 home HTML growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeLessThanOrEqual(SOFT_LOADING_CAPS.htmlBrotli);
+  });
+
+  it(`grows a full listing page by at most ${String(SOFT_LOADING_CAPS.htmlBrotli)} B Brotli`, async () => {
+    const view = await listingView(
+      { locale: "en-gb", pageType: "countryShopRoot", country: "poland" },
+      { from: "2026-10-14", page: 1, productLinks: true },
+    );
+    if (view === undefined) throw new Error("the Poland shop must exist");
+    expect(view.items).toHaveLength(24);
+    const growth = softLoadingGrowth(() =>
+      renderPage(createElement(CountryShopRootPage, { view }), "en-gb"),
+    );
+    console.info(`idea 4 listing HTML growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeLessThanOrEqual(SOFT_LOADING_CAPS.htmlBrotli);
+  });
+
+  it(`adds ${String(SOFT_LOADING_CAPS.js)} B of client script: server modules only`, () => {
+    for (const file of [
+      "src/modules/ui/media/lqip.ts",
+      "src/modules/ui/media/MediaAsset.tsx",
+    ]) {
+      const text = readFileSync(resolve(repoRoot, file), "utf8");
+      expect(text, file).not.toMatch(/^\s*["']use client["']/m);
+      expect(text, file).not.toMatch(/\buse(State|Effect|LayoutEffect|Ref)\b/);
+    }
   });
 });

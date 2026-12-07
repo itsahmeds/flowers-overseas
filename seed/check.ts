@@ -170,6 +170,7 @@ import {
   AltFileSchema,
   CategoriesFileSchema,
   MediaFileSchema,
+  MediaLqipFileSchema,
   MediaVariantsFileSchema,
   OccasionCountryFileSchema,
   OccasionsFileSchema,
@@ -187,6 +188,7 @@ import {
 } from "./schema/files.ts";
 import type {
   MediaAssetManifest,
+  MediaLqipRow,
   MediaSlot,
   MediaVariantManifest,
 } from "./schema/media.ts";
@@ -320,6 +322,7 @@ export type SeedTreeOverlay = ReadonlyMap<string, unknown>;
 
 const MEDIA_FILE = "media.json";
 const VARIANTS_FILE = "media-variants.json";
+const LQIP_FILE = "media-lqip.json";
 const ALT_DIR = "alt";
 
 function readJsonIfPresent(path: string): unknown | undefined {
@@ -462,6 +465,7 @@ interface Parsed {
   readonly addonPrices: readonly AddonCountryPriceData[];
   readonly media: readonly MediaAssetManifest[];
   readonly variants: readonly MediaVariantManifest[] | undefined;
+  readonly lqip: readonly MediaLqipRow[];
   readonly copy: ReadonlyMap<string, readonly SeedCopy[]>;
   readonly alt: ReadonlyMap<
     string,
@@ -492,6 +496,7 @@ function schemaFor(
     "addons.json": AddonsFileSchema,
     [MEDIA_FILE]: MediaFileSchema,
     [VARIANTS_FILE]: MediaVariantsFileSchema,
+    [LQIP_FILE]: MediaLqipFileSchema,
   };
   const simple = bySimplePath[path];
   if (simple !== undefined) return simple;
@@ -705,6 +710,9 @@ function parseTree(tree: SeedTree): Parsed {
     variants: tree.raw.has(VARIANTS_FILE)
       ? rowsOf<MediaVariantManifest>(VARIANTS_FILE)
       : undefined,
+    lqip: rowsOf<MediaLqipRow>(LQIP_FILE).filter(
+      (row) => typeof row.assetId === "string",
+    ),
     copy,
     alt,
   };
@@ -2224,7 +2232,55 @@ function checkMedia(tree: SeedTree, parsed: Parsed): SeedProblem[] {
     }
   }
 
+  problems.push(...lqipRowProblems(parsed));
   return problems;
+}
+
+/**
+ * Spec 042 AC-17's rows half: every approved asset has a soft-loading placeholder, and every
+ * placeholder belongs to an approved asset. The 300 B cap is `MediaLqipRowSchema`'s, reported by
+ * family 1. Placeholder rows are `pnpm media:lqip`'s output, so each message names it.
+ */
+function lqipRowProblems(
+  parsed: Pick<Parsed, "media" | "lqip">,
+): SeedProblem[] {
+  const approved = new Set(
+    parsed.media
+      .filter((asset) => asset.reviewState === "approved")
+      .map((asset) => asset.id),
+  );
+  const rows = new Set(parsed.lqip.map((row) => row.assetId));
+  const problem = (
+    key: string,
+    rule: string,
+    message: string,
+  ): SeedProblem => ({
+    family: "media",
+    file: dataFile(LQIP_FILE),
+    key,
+    rule,
+    message,
+  });
+  return [
+    ...[...approved]
+      .filter((id) => !rows.has(id))
+      .map((id) =>
+        problem(
+          id,
+          "lqip-missing",
+          "is an approved asset with no placeholder: its box would paint empty paper (spec 042 AC-17); run `pnpm media:lqip`",
+        ),
+      ),
+    ...[...rows]
+      .filter((id) => !approved.has(id))
+      .map((id) =>
+        problem(
+          id,
+          "lqip-unknown-asset",
+          "is not an approved asset in `media.json`: a placeholder for a photograph the site never shows (spec 042 AC-17); run `pnpm media:lqip`",
+        ),
+      ),
+  ];
 }
 
 /* -------------------------------------------------------------------------- */
