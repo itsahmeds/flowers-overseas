@@ -58,7 +58,8 @@ describe("docs/architecture.md (AC-30)", () => {
       "Buyer",
       "Googlebot",
       "Vercel",
-      "Supabase",
+      "Neon",
+      "R2",
       "Stripe",
       "Mollie",
       "Resend",
@@ -68,6 +69,11 @@ describe("docs/architecture.md (AC-30)", () => {
     ]) {
       expect(mermaid.toLowerCase(), node).toContain(node.toLowerCase());
     }
+  });
+
+  it("has no Supabase node (spec 002 AC-33: Neon and R2 replaced it, ADR-0015)", () => {
+    const mermaid = /```mermaid\n([\s\S]+?)```/.exec(doc)?.[1] ?? "";
+    expect(mermaid.toLowerCase()).not.toContain("supabase");
   });
 
   it("has a module table with the four documented columns", () => {

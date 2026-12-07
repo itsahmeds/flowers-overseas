@@ -22,6 +22,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [routing-exhausted](routing-exhausted.md) | No florist left for an order, or a paid order never routed |
 | [delivery-at-risk](delivery-at-risk.md) | Delivery day: not out by the afternoon, not delivered by evening, no photo |
 | [jobs-stuck](jobs-stuck.md) | Background jobs stuck or failing, an offer past its answer-by time, the heartbeat lost, the close backlog |
+| [database](database.md) | Connecting, migrating and rolling back one migration, the nightly backup and its restore check, restoring a dump, Neon branches, the compute cap, cold starts, which write invalidates which cache tag |
 | [database-limits](database-limits.md) | Neon usage high, backup not verified, a Neon outage |
 | [fx-stale](fx-stale.md) | Exchange rates aging or stale |
 | [email-deliverability](email-deliverability.md) | Bounces, spam complaints, a florist unreachable by email, the sign-in email cap |

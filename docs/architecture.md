@@ -10,8 +10,8 @@ Spec 001 §2 "Documentation and ledger" owns this file; `plan/12` §9 makes it a
 
 ## 1. System overview
 
-`plan/01` §1 as a diagram. Everything inside the Vercel box is this repository; everything outside
-it is an actor or a processor. Nothing here is deployed twice: previews, staging and production are
+`plan/01` §1 as a diagram, with the stack of ADR-0015 and ADR-0018. Everything inside the app box
+is this repository; everything outside it is an actor or a processor. Nothing here is deployed twice: previews, staging and production are
 the same code with different environment variables.
 
 ```mermaid
@@ -21,7 +21,7 @@ flowchart TB
     florist["Florist partner — Phase 1 email/WhatsApp, Phase 2 portal"]
     admin_user["Founder / admin"]
 
-    subgraph app ["Vercel — Next.js App Router, functions in fra1"]
+    subgraph app ["Railway Amsterdam behind Cloudflare — Next.js App Router (Vercel Hobby: cold fallback only)"]
         direction TB
         edge["Edge cache: HTML for indexable pages, images"]
         pages["Public pages per locale: marketing, shop, occasion, product — SSG + ISR"]
@@ -31,9 +31,11 @@ flowchart TB
         seofiles["robots.txt, sitemap index and children, feeds"]
     end
 
-    db[("Supabase Postgres EU — data, Auth, RLS, order_events")]
-    storage[("Supabase Storage EU — product images, delivery photos")]
+    db[("Neon Postgres 16, Frankfurt — data, Auth.js tables, RLS, order_event")]
+    storage[("Cloudflare R2, EU jurisdiction — product images, delivery photos")]
+    backups[("Cloudflare R2, private — nightly dumps, 30 days")]
     queue[("pg-boss on the same Postgres — jobs, cron, outbox")]
+    gha["GitHub Actions — nightly pg_dump and restore check"]
     stripe["Stripe — primary PSP"]
     mollie["Mollie — fallback PSP"]
     resend["Resend — transactional email"]
@@ -50,6 +52,8 @@ flowchart TB
     adminroutes --> db
     api --> db
     pages --> storage
+    gha --> db
+    gha --> backups
     checkout --> stripe
     checkout --> mollie
     stripe --> api
@@ -503,6 +507,13 @@ decision of whether a checkout may take money lives. `search` is a third, made b
 site search as a component but §5 gives it no module, and its index reads `catalog`, `geo` and
 `i18n` through their barrels while belonging to none of them.
 
+**The data layer is spec 002's**, and sits outside the table because every module shares it:
+`src/lib/db.ts` (the one pool, `withDbContext` and its `SET LOCAL` RLS context), `src/lib/storage.ts`
+(the object-storage interface, with `src/lib/storage-r2.ts` behind it), `db/schema/` and
+`db/migrations/`, the pg-boss registry in `src/jobs/`, `neon.usage_probe`, and the nightly backup
+with its restore check (`.github/workflows/db-backup.yml`, `scripts/db-backup.ts`). How to run it
+is `docs/runbooks/database.md`.
+
 | Module | Responsibility (`plan/01` §5) | Owned by spec | Status |
 |---|---|---|---|
 | `catalog` | products, categories, occasions, pricing, translations | spec 005 | **money vocabulary and the no-database provider seam (TASK-060)**: `types.ts` + `schemas.ts` carry `PricePoint`/`Surcharge` and `PricePointSchema` — all-in gross in integer minor units, `deliveryIncluded: true` and `netAmountMinor + vatAmountMinor === amountMinor` refined so a price without VAT or delivery cannot be constructed (spec 005 AC-8) — reusing spec 003's `MoneySchema` and `formatMoney` rather than defining a second money type or formatter. `providers.ts` declares `CatalogueProvider`/`PriceProvider`/`FxRateProvider` and the composition root, `static/` reads the authored dataset in `src/config/catalogue/` — products, tiers, categories, occasions and add-ons (TASK-061) plus the `country_price`, `addon_country_price` and `fx_rate` rows (TASK-062) — and `db/` replaces them behind the same interfaces when spec 002 unparks (TASK-070); neither is exported from the barrel, so no caller touches a provider. A provider hands over the whole price **history** (superseded rows included, which is what makes the Omnibus 30-day-lowest figure derivable) and resolves nothing: choosing the active row, the VAT split, FX and rounding are `pricing/*`'s (TASK-065…TASK-067). `pnpm catalogue:check` gates the dataset in CI. Pricing lives inside this module as `pricing/*` (`plan/01` §5 assigns pricing here; there is no `pricing` module). No database (`pnpm check:no-db`) and zero client JavaScript. The read API (`getProduct`, `resolvePrice`, `priceProjection`, `availability`, `quote`, `cacheTagsFor`) and the dataset in `src/config/catalogue/` arrive with TASK-061…TASK-069 |
@@ -628,6 +639,7 @@ tasks, not to this row.
 |---|---|---|
 | **No browser Sentry SDK on public routes** — `instrumentation-client.ts` and `sentry.client.config.ts` were deleted (TASK-043). Server and edge Sentry, `sentryOptions()` and the `beforeSend` PII scrubber are untouched, and `NEXT_PUBLIC_SENTRY_DSN` stays in the schema because `next.config.ts` reads it to decide whether to run the source-map plugin. The cost is real: a JavaScript error on a marketing page is invisible until someone reports it. The reason is measured: the browser SDK plus the zod it dragged in was ~230 KB gzipped against a 120 KB budget — ~72 KB gzipped of the 297 KB `/` used to ship (spec 004 §13 Q8, accepted 2026-09-08; the full
 measurement is spec 003 §14 A12). | spec 013 | The checkout spec re-adds a client SDK **scoped to the checkout routes**, where a client-side error costs money, and records the consent/PII position for browser events. `docs/compliance/ropa.md` row 1 is updated in the same PR. |
+| **The database runs inside Neon's Free plan**: 100 CU-hours of compute and 1 GB of storage a project a month (neon.com/pricing, read 2026-12-08). Past the compute cap the database is suspended until the month ends, past the storage cap writes stop, so either ends the shop for the month. `neon.usage_probe` writes one `db_usage_sample` row a day and warns at 70 % and 90 %; the ops monitor raises `db.usage_high` from it | ADR-0015 / spec 002 AC-24 (TASK-029) | At 90 %, the founder's choice (ADR-0015): idle preview branches, a paid Neon plan, or the move to a self-run Postgres by dump and restore (`docs/runbooks/database.md`). The row goes when the database leaves the Free plan. |
 | **Derived image bytes are committed to the repository**, now for one slot only. Accepted 2026-09-18 (TASK-080) when `public/media/` held 118 AVIF/WebP files, 3 012 746 B (47.9 % of the 6 MB cap spec 006 §13 Q4 set), because there was no object store and the demo needed pictures. Since TASK-138 every slot but the home `hero` is an object in the media bucket (`flowersoverseas-media`, uploaded by `pnpm media:upload`), and `public/media/` holds the hero's 10 files, 315 662 B (5.0 % of the cap; 2026-10-25), kept on the site origin because the hero on the bucket measured over the 2 000 ms LCP budget (`docs/runbooks/imagery.md` §2). The cap is still enforced before the bytes are served (`pnpm seed:check` family 9), and the manifest is the only source of widths, bytes and checksums (`pnpm media:variants --check`) | spec 006 §2.6 / TASK-083 | The R2 flip: `r2VariantLoader` replaces `staticVariantLoader` inside `src/modules/ui/media/`, the `media.derive_variants` job produces the full ladder once, and **`public/media/` and `staticVariantLoader` are deleted in the same PR** so there is never more than one image origin (spec 006 AC-27). |
 
 ## 5. Where the rest lives
