@@ -1935,6 +1935,22 @@
       "y": 1156692,
       "w": 390,
       "h": 10000
+    },
+    {
+      "file": "admin-country-edit-desktop.dc.html",
+      "title": "Admin · country edit: delivery operations and the guide switch, live confirm step, schema errors per field (spec 012b slice B, TASK-305) · desktop 1440",
+      "x": 0,
+      "y": 1179492,
+      "w": 1440,
+      "h": 7500
+    },
+    {
+      "file": "admin-country-edit-mobile.dc.html",
+      "title": "Admin · country edit: delivery operations and the guide switch, live confirm step, schema errors per field (spec 012b slice B, TASK-305) · mobile 390",
+      "x": 1520,
+      "y": 1179492,
+      "w": 390,
+      "h": 15000
     }
   ],
   "annotations": [
@@ -2567,6 +2583,13 @@
       "y": 1119398,
       "w": 1400,
       "text": "Founder alerts (spec 025; 2026-12-01): the admin alert log with filters, channel tiles, quiet hours and Send test alert, the go-live refusal on Flags, and one alert with its notification timeline, Acknowledge and Resolve."
+    },
+    {
+      "id": "s012b-admin-country-edit",
+      "x": 0,
+      "y": 1179398,
+      "w": 1400,
+      "text": "Spec 012b slice B · Admin · Edit one country's delivery (time zone, same-day time, delivery days, Sundays) and its guide: confirm step for a live country, the schema's message per field, saved, guide blocked (TASK-305)."
     }
   ],
   "launch": {
