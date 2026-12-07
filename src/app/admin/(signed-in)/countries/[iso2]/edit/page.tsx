@@ -79,6 +79,12 @@ const QuerySchema = z.object({
 });
 type Query = z.infer<typeof QuerySchema>;
 
+/** The raw query: each key once or repeated, strings only; the values are judged below. */
+const SearchSchema = z.record(
+  z.string(),
+  z.union([z.string(), z.array(z.string())]).optional(),
+);
+
 function paramsOf(
   record: Record<string, string | string[] | undefined>,
 ): URLSearchParams {
@@ -173,7 +179,7 @@ export default async function CountryEditPage({
 }): Promise<ReactElement> {
   const session = await requireAdminPage();
   const { iso2: raw } = await params;
-  const search = paramsOf(await searchParams);
+  const search = paramsOf(SearchSchema.parse(await searchParams));
   const query = QuerySchema.parse(Object.fromEntries(search));
   const country = await countryDetail(
     { userId: session.userId, requestId: await adminRequestId() },

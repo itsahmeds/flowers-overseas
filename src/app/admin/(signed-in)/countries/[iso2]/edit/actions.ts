@@ -36,17 +36,15 @@ function iso2Of(formData: FormData): string {
   return code.data;
 }
 
-function reasonOf(formData: FormData): string {
-  const value = formData.get("reason");
-  return typeof value === "string" ? value : "";
-}
-
-async function actorOf(): Promise<{
+/** The command's actor: the signed-in user, this request, their roles. */
+async function actorOf(session: {
+  readonly userId: string;
+  readonly roles: Awaited<ReturnType<typeof requirePermission>>["roles"];
+}): Promise<{
   userId: string;
   requestId: string;
   roles: Awaited<ReturnType<typeof requirePermission>>["roles"];
 }> {
-  const session = await requirePermission("country.edit");
   return {
     userId: session.userId,
     requestId: await adminRequestId(),
@@ -54,29 +52,39 @@ async function actorOf(): Promise<{
   };
 }
 
+function reasonOf(formData: FormData): string {
+  const value = formData.get("reason");
+  return typeof value === "string" ? value : "";
+}
+
+/** The post, checked to be a form before any field is read; each field is judged by the command. */
+const PostSchema = z.instanceof(FormData);
+
 export async function saveCountryOperationsAction(
   formData: FormData,
 ): Promise<void> {
-  const actor = await actorOf();
-  const iso2 = iso2Of(formData);
-  const draft = draftFrom(formData);
+  const session = await requirePermission("country.edit");
+  const posted = PostSchema.parse(formData);
+  const iso2 = iso2Of(posted);
+  const draft = draftFrom(posted);
   const result = await updateCountryOperations(
-    actor,
-    { iso2, operations: operationsInput(draft), reason: reasonOf(formData) },
+    await actorOf(session),
+    { iso2, operations: operationsInput(draft), reason: reasonOf(posted) },
     await defaultCountryEditDeps(),
   );
   redirect(
-    operationsRedirect(iso2, draft, result, formData.get("step") === "check"),
+    operationsRedirect(iso2, draft, result, posted.get("step") === "check"),
   );
 }
 
 export async function setCountryGuideAction(formData: FormData): Promise<void> {
-  const actor = await actorOf();
-  const iso2 = iso2Of(formData);
-  const guidePublished = guidePublishedOf(formData.get("guidePublished"));
+  const session = await requirePermission("country.edit");
+  const posted = PostSchema.parse(formData);
+  const iso2 = iso2Of(posted);
+  const guidePublished = guidePublishedOf(posted.get("guidePublished"));
   const result = await setCorridorFlags(
-    actor,
-    { iso2, guidePublished, reason: reasonOf(formData) },
+    await actorOf(session),
+    { iso2, guidePublished, reason: reasonOf(posted) },
     await defaultCountryEditDeps(),
   );
   redirect(guideRedirect(iso2, guidePublished, result));
