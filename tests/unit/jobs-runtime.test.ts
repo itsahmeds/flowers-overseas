@@ -471,6 +471,7 @@ describe("runTick — each job settled exactly once", () => {
       "invoice.render_sweep",
       "media.derive_variants",
       "merchant.feed.verify",
+      "neon.usage_probe",
       "notifications.resend",
       "order.close_sweep",
       "order.no_partner_expire",

@@ -450,6 +450,9 @@ registerBuyerEmailTemplates({
 // `payouts.accrue` is off; a prepaid payout enqueues F1.
 registerPayoutsOutbox();
 
+/** Spec 002 AC-24 (TASK-029): the Neon API call's budget; a slow answer fails the run and pg-boss retries it. */
+const NEON_API_TIMEOUT_MS = 10_000;
+
 export const JOB_HANDLERS: JobHandlers = {
   // Spec 006 §2.6, AC-25 (TASK-082): the variant ladder of one asset, written once per (asset,
   // variant, format). Loaded on first use, so `sharp` and the seed manifest load only in a tick
@@ -852,6 +855,29 @@ export const JOB_HANDLERS: JobHandlers = {
   // `storage_unavailable` and kept rather than losing their rows while the objects stay. Spec
   // 030b's contracts (TASK-442) use the private contract store when it is configured, read here at
   // run time; without it they are reported `storage_unavailable` likewise.
+  // Spec 002 §5.2, AC-24 (TASK-029): the day's Neon usage, upserted on the day's row, so a re-run
+  // on the same UTC day replaces it. Without `NEON_API_KEY` it logs one `info` line and succeeds.
+  "neon.usage_probe": async () => {
+    const { runNeonUsageProbe, writeUsageSample } =
+      await import("./neon-usage-probe");
+    const { captureWarning } = await import("../lib/sentry");
+    await runNeonUsageProbe({
+      apiKey: process.env["NEON_API_KEY"],
+      projectId: process.env["NEON_PROJECT_ID"],
+      now: new Date(),
+      fetch: (url, init) =>
+        fetch(url, {
+          ...init,
+          signal: AbortSignal.timeout(NEON_API_TIMEOUT_MS),
+        }),
+      writeSample: (sample) =>
+        withSystemContext("neon.usage_probe", (db) =>
+          writeUsageSample(db, sample),
+        ),
+      log: logger,
+      captureWarning,
+    });
+  },
   "retention.sweep": async (payload) => {
     const contractStorage = await optionalContractStorage();
     // Spec 018 §5.1 (TASK-345): the private bucket of the export files and, for an inactive

@@ -16,7 +16,8 @@
  * `alerts.monitor` and one `alerts.escalate` (spec 025 §5.2, TASK-489), and, once per UTC day
  * not before 07:00, `reminders.daily` (spec 018 §14 C.7.4, TASK-353), and once per local date in
  * Europe/Amsterdam from 04:00 there, `merchant.feed.verify` (spec 046 §5.2, TASK-454), after which
- * a tick that reached the database pings the heartbeat (AC-27).
+ * a tick that reached the database pings the heartbeat (AC-27). Once per UTC day it also enqueues
+ * `neon.usage_probe` (spec 002 §5.2, AC-24, TASK-029).
  */
 import { SCAN_EVERY_MINUTES } from "@/config/basket-reminders";
 import {
@@ -319,6 +320,17 @@ export function POST(request: Request): Promise<Response> {
             },
           );
         }
+        // Spec 002 §5.2, AC-24 (TASK-029): the Neon usage sample, once per UTC day.
+        await enqueue(
+          boss,
+          "neon.usage_probe",
+          {},
+          {
+            requestId: "system:jobs.tick",
+            singletonKey: "neon.usage_probe",
+            singletonSeconds: DAILY_SECONDS,
+          },
+        );
         // Spec 050 §5.2 "Jobs" (TASK-484): store credit past its expiry, once per UTC day from
         // 00:05 (idempotent: a second run finds nothing left to expire).
         await enqueue(

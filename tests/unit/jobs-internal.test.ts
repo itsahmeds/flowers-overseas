@@ -519,6 +519,16 @@ describe("the route files, as Next loads them", () => {
           singletonSeconds: 86_400,
         },
       ],
+      // Spec 002 §5.2, AC-24 (TASK-029): the Neon usage sample, once per UTC day.
+      [
+        "neon.usage_probe",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "neon.usage_probe",
+          singletonSeconds: 86_400,
+        },
+      ],
       // Spec 050 §5.2 (TASK-484): store credit expiry, once per UTC day from 00:05.
       [
         "referrals.credit_expiry",
