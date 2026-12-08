@@ -26,7 +26,23 @@ One dated bullet per `/review`, newest last.
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
 - **From `/review 98` (2026-10-02; carried 2026-10-03), HOLE 2 ACCEPTABLE:** the occasions-index case
   "renders … in collator order" checks the data order, not the rendered order. Make it read the
-  rendered link order from the page, and prove it red by swapping two rendered links.
+  rendered link order from the page, and prove it red by swapping two rendered links. **Done
+  (TASK-117):** red with the chips rendered reversed.
+- **Left by TASK-117 (2026-12-09), for CI or a later task:**
+  1. Visual baselines: `occasions-index-{desktop,mobile}`, `category-hub-empty-{desktop,mobile}`
+     (`tests/visual/listing-gates.spec.ts`) and `ar-XB-shop` (`tests/visual/pseudo-rtl.spec.ts`)
+     have no PNG on either platform; the `visual` and `pseudo-rtl` jobs fail on them until
+     `darwin/` is taken locally and `linux/` from the `visual:baselines` label (artifact storage
+     is full).
+  2. The new e2e and a11y files have never run (no slot, then no Actions). First CI run may need
+     selector fixes: the `/xx` unknown-locale shape, the trailing-slash 308 on every type, the
+     shop root's pagination link, the tulips hub being empty in `de`/`pl`.
+  3. AC-23's budget half: `/en/occasions`, `/en-gb/occasions`, `/en/poland/occasions/mothers-day`
+     belong in `DEFAULT_URLS` of `scripts/client-js-budget.ts` with measured baseline bytes.
+  4. AC-25: Lighthouse on `/en/occasions` (added to the set) is unmeasured.
+  5. AC-12 reads "no markup change other than the element"; since spec 004 §14
+     A-founder-2026-10-19e a linking card also carries motion 6's shadow frame, name line and
+     heading class. The DOM-diff test allows exactly those three; a spec 008 §14 pointer is owed.
 
 ## Escalations
 
@@ -41,10 +57,21 @@ _None recorded._
   joins Lighthouse and the budget list (a3726a315).
 - 2026-12-09 02:45 the `/review 98` carry-forward: the occasions index's order is read from the
   rendered links.
+- 2026-12-09 03:00 Actions refuses every job (billing); coordinator: local checks only, no build.
+  The budget-list addition is backed out (needs measured baselines); rebased on main.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR [#693](https://github.com/itsahmeds/flowers-overseas/pull/693). Tests only, no application code.
+e2e `tests/e2e/listing-gates.spec.ts`: T-01 over all 1 032 listing URLs (4 locales x 6 types) plus
+derived 404 shapes (below-floor and unobserved pairs, unknown slug and locale, cross-locale prefix,
+uppercase, trailing slash); T-13 robots on every page, no listing URL in any served sitemap,
+`robots.txt` byte for byte; T-16 one self canonical and a reciprocal cluster on every page; T-12
+served cards are links answering 200; T-23 JavaScript-off render per type per locale. Unit
+`tests/unit/listing-card-link-flip.test.tsx` (7 cases, tile vs link DOM diff, red when one allowed
+difference is not undone). `seo:validate` reads `tests/fixtures/seo/hreflang/listing-clusters.json`
+(78 listing rows; red when one page is dropped). a11y `tests/a11y/listing-gates.spec.ts`: 24
+populated cells, 6 `/ar-XB`, 5 empty hubs, keyboard reach of sort and pagination. Visual cases for
+the occasions index, the empty hub and the `/ar-XB` shop root (no baselines). Lighthouse set gains
+`/en/occasions`. No build ran: the slot was held by another agent, then Actions stopped; everything
+browser-side is CI's (Carry-forwards, "Left by TASK-117").
