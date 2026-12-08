@@ -1504,9 +1504,9 @@ Acceptance criteria (each test is watched red by mutating its subject):
     only shrink, and a match outside it fails.
 - **AC-38 — the approved strings (per id: A9, A10 TASK-187; A1–A5, A7, A8, B2 TASK-188; A11
   TASK-189; L1, L3–L6 TASK-119; B1 TASK-179; N1–N7 TASK-193).** Each `en` value or seed record in
-  clause 6 and clause 12 equals its approved text byte for byte. Each key added or changed for
+  clause 6 and clause 12 equals its approved text byte for byte, except N1 (`shop.root.demoNotice`), which TASK-536 deleted and which exists in no catalogue (§14 A-orchestrator-2026-12-08b). Each key added or changed for
   clause 6 or 12 is `reviewed: false` in the PR that changes it. L2 is never `reviewed: true`
-  without a native reviewer's record. No N1–N7 value in `en`, `de` or `pl` contains an em dash
+  without a native reviewer's record. No N2–N7 value in `en`, `de` or `pl` contains an em dash
   (U+2014), and `nav.utility.datesPending` and `datesPendingShort` exist in no catalogue.
 - **AC-39 — the popup's look (TASK-119; spec 003 §14 A16 clause 2, with spec 003 AC-28 (g) as
   A16 restates it).**
@@ -4471,3 +4471,17 @@ Written in spec 023's first task (TASK-491) as spec 023 §12 "Requirements on ot
 6. The `_ga` and `_ga_*` register rows change from 730 to 365 days (spec 023 §8, §13 Q7; `src/config/cookies.ts`, TASK-491).
 
 Items 1 to 3 are built by TASK-492; item 6 by TASK-491.
+
+### A-orchestrator-2026-12-08a: the destination picker shows up to 8 country buttons, and the hub picker card is 760 px wide (no new AC or T id here)
+
+- **Status.** Approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-08; recorded as delegated, not the founder's words. Implemented by PR #635 (TASK-533): `src/config/commerce.ts` (`PICKER_CHIPS`) and `src/modules/catalog/ui/HubProductsFirst.tsx`.
+- **Problem.** There are seven shop countries. With `PICKER_CHIPS = 6` the seventh live shop had no button and was reachable only by typing in the search field, so it read as missing (QA-24 of `docs/audits/qa-2026-12-08.md`).
+- **Ruling.** `PICKER_CHIPS = 8`: the home picker, the chooser page and the hub pickers show one button per shop country up to 8, in `sortWeight` then collation order, then the searchable field. The row wraps from `md` and scrolls sideways on a phone, so the extra buttons cost no width. On the occasion and category hubs the picker card is at most 760 px wide (the board drew 640 px), room for one row of seven buttons in every locale from `md`.
+- **Superseded.** Item 4.2's "`PICKER_CHIPS = 6`" and Q-24b's default of 6. AC-92 reads "up to `PICKER_CHIPS`" and is unchanged in text; its value is now 8. The artboards keep their six-button drawing until the designer next touches them; the code's 8 and 760 px win.
+
+### A-orchestrator-2026-12-08b: `shop.root.demoNotice` (N1) is deleted (AC-38 amended; no new AC or T id here)
+
+- **Status.** Approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-08; recorded as delegated, not the founder's words. Implemented by PR #637 (TASK-536).
+- **Problem.** N1 was the meta description of every product page, so 2,352 product pages shared one description (QA-18 of `docs/audits/qa-2026-12-08.md`); no listing renders it any more (spec 043 item 1, revised 2026-10-24).
+- **Ruling.** The product page's description is spec 009's `product.seo.description` around the product's own opening sentences (spec 009 §14 A-orchestrator-2026-12-08a). N1 had no consumer left and is deleted from `en`, `en-gb`, `de` and `pl`. Clause 12's N1 row and A23 clause 5's "The shop's notice" bullet describe a key that no longer exists.
+- **AC-38** now reads as amended in §9: N1 is excepted from the byte-for-byte rule and exists in no catalogue; the em dash rule covers N2 to N7. T-40 reads AC-38 as amended: its N1 row leaves `tests/unit/neutral-ordering-copy.test.ts` (a carry-forward of TASK-536; until it does, that file is red on main).
