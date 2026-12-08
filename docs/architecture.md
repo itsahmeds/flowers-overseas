@@ -316,6 +316,16 @@ third exists only where `ENABLE_DEV_UI` is on), and `/` is none of them:
   does not change. Sorted and filtered views are `noindex,follow` with a canonical to the bare URL.
   The `@header` and `@switcher` parallel slots mirror these paths for the header and the language
   links (spec 043, spec 003).
+- `src/app/[locale]/-product/[segment]/[child]/[grandchild]/page.tsx` and
+  `src/app/[locale]/%5Fquery/-product/[segment]/[child]/[grandchild]/page.tsx` — the **product
+  page** `/{locale}/{country}/{product}/{slug}` (spec 009; TASK-127, TASK-128). A product
+  address is rewritten to its own route by `src/lib/product-rewrites.ts`, so the depth-4 listing
+  file never imports it: the bare URL to the prebuilt route (ISR `revalidate` 3 600 s,
+  `generateStaticParams()` from `localeProductParams()` over `productPrebuildPages()`), and an address carrying `?tier=` or
+  `?date=` to the parameter route, the only product file that reads the query string
+  (`noindex,follow`, canonical to the bare URL). Both mount `src/app/[locale]/product-route.tsx`,
+  the head and body written once, which reads `productView()` and renders `ProductPage`. The
+  `@header` and `@switcher` slots mirror both paths.
 - `src/app/not-found.tsx` — the 404 document, in the **x-default** locale from the registry
   (AC-8). Every 404 renders here: an unknown first segment and any unmatched path below a real
   locale alike, always status 404 and never a fabricated locale page.
@@ -638,6 +648,35 @@ Six page types, one view model (spec 008 §2, §5.2; TASK-105 to TASK-118). Oper
   (`seed/data/copy/{locale}/{categories,occasions}.json`, checked by `pnpm seed:check`);
   products, prices and countries are the database's (above). No table and no migration belongs
   to spec 008.
+
+### The product page (spec 009)
+
+One page type, one view model, and the delivery calendar it carries (spec 009 §2, §5.2;
+TASK-121 to TASK-133). Operations are in `docs/runbooks/delivery-calendar.md`.
+
+- **`catalog`.** `product.ts`: `productPageExists()` and `listProductPages()` (the existence
+  set, read by the routes, the sitemap, the card links and the crawl), `productPrebuildPages()`,
+  `productView()` (the only input to the page, its JSON-LD and its sitemap row),
+  `productPageIndexability()`, `productSearchParams()` (the strict `?tier=` / `?date=` parser)
+  and `writeProductExistenceSummary()` (the per-locale counts in the CI step summary).
+  `productSchema.ts`: `productJsonLd()` (`BreadcrumbList`; the `Product` and `Offer` node only
+  behind `productOfferGateOpen()`). `slugs.ts` carries `kind: "product"` (spec 005 §14 A6).
+- **`geo`.** `delivery/`: `calendar.ts` (`deliveryWindow()`, `deliveryCalendar`, spec 005's
+  `CutoffEvaluator` implemented), `state.ts` (`pickerState()`, the one answer to `unavailable` /
+  `preview` / `live`), `zone.ts` (calendar arithmetic in the destination's zone),
+  `holidays.ts` (the holiday seam over `seed/data/holidays.json`), `slots.ts`
+  (`nextDeliverySlots()`, the countdown's facts), `schemas.ts` (`DeliveryDateSchema`,
+  `DeliveryWindowSchema`). `occasions/` gains the seventh rule type, `orthodox_easter_offset`.
+- **`ui`.** `product/`: `ProductPage` and its parts `Gallery`, `TierSelector`,
+  `DeliveryDatePicker`, `DateChip`, `AddonPriceList` and `PriceSummary`, and the page's one
+  island, `DateAndTierEnhancer` (no network, no timer, its bytes budgeted by spec 009 §14
+  A-founder-2026-10-18a). There is no delivery-facts block on the product page (spec 009 §14
+  A-founder-2026-10-14d).
+- **`seo`.** The product page is registered in `PAGE_TYPE_POLICY`; spec 009 writes no `noindex`
+  branch. `sitemap/products.ts` builds `products.xml` from `listProductPages()`.
+- **Data.** No table and no migration belongs to spec 009. A country's `operations` block and
+  its holiday rows are data (the country row and `country_holiday` where the database serves the
+  catalogue; `src/config/countries.ts` and `seed/data/holidays.json` otherwise).
 
 ## 4. Deferred decisions recorded here
 
