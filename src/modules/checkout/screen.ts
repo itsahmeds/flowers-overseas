@@ -38,6 +38,7 @@ import type { ReferralQuote } from "@/modules/referrals";
 
 import { type AddressFormModel, addressFormModel } from "./address";
 import { checkoutFacts, stepOneDate } from "./dates";
+import type { ClosedEcho } from "./echo";
 import {
   type AssessOptions,
   type AssessedLine,
@@ -367,31 +368,17 @@ async function productPathOf(
 export type ClosedScreen = Extract<CheckoutScreen, { kind: "closed" }>;
 
 /**
- * Where the start route sends a buyer whose destination is `closed` and who holds no open basket
- * (spec 010 AC-3; TASK-531, QA-05): the checkout's closed state, named by the country and the
- * product the buyer pressed. Nothing personal is in it (§8), and nothing is stored.
- */
-export function closedEntryPath(
-  locale: LocaleCode,
-  countryIso: CountryIso2,
-  sku: string,
-): string {
-  return `/${locale}/checkout?${new URLSearchParams({ closed: countryIso, product: sku }).toString()}`;
-}
-
-/**
- * The closed state for `closedEntryPath`'s query, or `null` when the query names no known country
- * or the country's mode is not `closed` now: the mode is read again, so a stale or crafted URL
- * never tells a buyer an open destination is closed. An unknown product only loses the link back
- * to it.
+ * The closed state for the start route's closed echo (`closedEchoCookieHeader`, spec 010 AC-3,
+ * AC-34; TASK-531, TASK-556), or `null` when there is none, it names no known country, or the
+ * country's mode is not `closed` now: the mode is read again, so a stale or crafted cookie never
+ * tells a buyer an open destination is closed. An unknown product only loses the link back to it.
  */
 export async function closedEntryScreen(request: {
   readonly locale: LocaleCode;
-  readonly closed: string | undefined;
-  readonly product: string | undefined;
+  readonly echo: ClosedEcho | null;
   readonly flags?: CheckoutFlagReader;
 }): Promise<ClosedScreen | null> {
-  const countryIso = request.closed;
+  const countryIso = request.echo?.countryIso;
   if (countryIso === undefined || !isCountryIso2(countryIso)) return null;
   const mode = await currentCheckoutMode({
     countryIso,
@@ -399,7 +386,7 @@ export async function closedEntryScreen(request: {
     ...(request.flags === undefined ? {} : { flags: request.flags }),
   });
   if (mode !== "closed") return null;
-  const sku = SkuSchema.safeParse(request.product);
+  const sku = SkuSchema.safeParse(request.echo?.sku);
   return {
     kind: "closed",
     countryIso,

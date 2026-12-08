@@ -1,8 +1,9 @@
 /**
  * `/{locale}/checkout` (spec 010 §2 "The checkout: three steps on one URL", §5.4, §6; AC-3, AC-7,
  * AC-13, AC-30; §14 A-founder-2026-10-22 item 5; TASK-204). Thin: `checkoutScreen()` decides the
- * screen from the `fo_checkout` cookie and `?step=`/`&line=` (or, from the start route, the closed
- * state from `?closed=`/`&product=`, TASK-531), `modules/ui/checkout` draws it, and
+ * screen from the `fo_checkout` cookie and `?step=`/`&line=` (or, from the start route for a buyer
+ * with no open basket, the closed state from the `fo_checkout_echo` cookie, TASK-531, TASK-556:
+ * AC-34 keeps every other query key off a checkout URL), `modules/ui/checkout` draws it, and
  * every form posts to `checkoutAction`. A refused post comes back here as a 303 with its echo in the
  * `fo_checkout_echo` cookie (`modules/checkout/echo.ts`), drawn only on the screen it names.
  *
@@ -27,6 +28,7 @@ import {
   closedEntryScreen,
   confirmationFor,
   decodeCheckoutEcho,
+  decodeClosedEcho,
   isDraftToken,
   unpaidPurchase,
 } from "@/modules/checkout";
@@ -71,9 +73,18 @@ const one = z
 const CheckoutQuerySchema = z.object({
   step: one,
   line: one,
-  closed: one,
-  product: one,
 });
+
+/**
+ * The screens of a buyer the start route found with no open basket (none, expired, or placed),
+ * the only ones its closed echo is drawn on: an echo left from an earlier press never hides a
+ * basket started since.
+ */
+const NO_OPEN_BASKET: ReadonlySet<string> = new Set([
+  "empty",
+  "expired",
+  "placed",
+]);
 
 export default async function CheckoutPage({
   params,
@@ -86,19 +97,6 @@ export default async function CheckoutPage({
   if (!isLocaleCode(locale)) notFound();
   setRequestLocale(locale);
   const query = CheckoutQuerySchema.parse(await searchParams);
-  // AC-3 (TASK-531): the start route's closed state for a buyer with no open basket.
-  const closed = await closedEntryScreen({
-    locale,
-    closed: query.closed,
-    product: query.product,
-  });
-  if (closed !== null) {
-    return (
-      <main id="main">
-        <CheckoutStatePage locale={locale} screen={closed} />
-      </main>
-    );
-  }
   const jar = await cookies();
   // Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read once for the screen.
   const access = await checkoutAccess(locale);
@@ -114,6 +112,20 @@ export default async function CheckoutPage({
     sessionCustomerId: access.customerId,
     access,
   });
+  // AC-3 (TASK-531, TASK-556): the start route's closed state, for a buyer with no open basket.
+  if (NO_OPEN_BASKET.has(screen.kind)) {
+    const closed = await closedEntryScreen({
+      locale,
+      echo: decodeClosedEcho(jar.get(CHECKOUT_ECHO_COOKIE_NAME)?.value),
+    });
+    if (closed !== null) {
+      return (
+        <main id="main">
+          <CheckoutStatePage locale={locale} screen={closed} />
+        </main>
+      );
+    }
+  }
   if (screen.kind === "placed") redirect(`/${locale}/checkout/done`);
   if (screen.kind === "plan_paid") redirect(screen.location);
   if (screen.kind === "unpaid") {

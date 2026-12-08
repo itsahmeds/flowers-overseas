@@ -398,10 +398,11 @@ describe.skipIf(server.url === undefined)(
             },
           );
           expect(response.status).toBe(303);
-          expect(response.headers.get("location")).toBe(
-            `/pl/checkout?closed=PL&product=${SKU}`,
+          // AC-34 (TASK-556): no query; the closed state rides the echo cookie, no token is set.
+          expect(response.headers.get("location")).toBe(`/pl/checkout`);
+          expect(response.headers.get("set-cookie")).toMatch(
+            /^fo_checkout_echo=[A-Za-z0-9_-]+; Path=\/pl\/checkout;/u,
           );
-          expect(response.headers.get("set-cookie")).toBeNull();
           expect(await draftCount(tx)).toBe(0);
         });
       });

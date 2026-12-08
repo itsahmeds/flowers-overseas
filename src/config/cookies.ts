@@ -300,7 +300,8 @@ const REGISTER: readonly unknown[] = [
     scope: "Path=/; SameSite=Lax; Secure",
   },
   // A refused checkout post's echo for one redirect (spec 010 §5.3, AC-7; TASK-204): what the buyer
-  // typed and the error keys, five minutes at most, scoped to the locale's checkout.
+  // typed and the error keys, five minutes at most, scoped to the locale's checkout. Also the start
+  // route's closed state, a country code and a SKU, so no checkout URL carries them (AC-34; TASK-556).
   {
     name: "fo_checkout_echo",
     kind: "cookie",

@@ -20,7 +20,8 @@
  *     it was (AC-54);
  *  5. `currentCheckoutMode()` for the destination; `closed` stores no line (AC-56): back to the
  *     basket when there is one, else **303 to the checkout's closed state**
- *     (`closedEntryPath`, AC-3; TASK-531), which says so and links back to the product;
+ *     (AC-3; TASK-531), carried by the `fo_checkout_echo` cookie and not the URL (AC-34;
+ *     TASK-556), which says so and links back to the product;
  *  6. into an existing basket, **refusals write no line and 303 to `/{locale}/basket`**, which
  *     renders the notice from `checkout_draft.pending_notice`, never a query string: a mode other
  *     than the basket's (`other_mode`), a basket already at `BASKET_MAX_LINES` (`full`, also
@@ -72,10 +73,10 @@ import {
   saveDraft,
 } from "./draft";
 import { dateRefusalReason } from "./dates";
+import { closedEchoCookieHeader } from "./echo";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
 import { planFirstDateStatus, planPriceFor } from "./plan";
 import { currentPlanCheckoutMode } from "./plan-mode";
-import { closedEntryPath } from "./screen";
 import {
   BasketCurrencyUnavailable,
   deriveLineQuote,
@@ -466,7 +467,9 @@ async function startFromFields(
       "checkout.closed",
     );
     return basket === null
-      ? seeOther(closedEntryPath(locale, countryIso, start.sku))
+      ? seeOther(`/${locale}/checkout`, [
+          closedEchoCookieHeader(locale, { countryIso, sku: start.sku }),
+        ])
       : refuseIntoBasket(basket, locale, "closed", countryIso, now, connection);
   }
   if (basket !== null && basket.mode !== mode) {

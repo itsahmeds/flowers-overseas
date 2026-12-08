@@ -256,10 +256,11 @@ export function encodeCheckoutEcho(echo: CheckoutEchoInput): string | null {
   return null;
 }
 
-/** The echo a cookie value carries, or `null` for anything else. */
-export function decodeCheckoutEcho(
+/** The base64url JSON a cookie value carries, parsed by `schema`, or `null` for anything else. */
+function decodeWith<T>(
+  schema: z.ZodType<T>,
   value: string | null | undefined,
-): CheckoutEchoState | null {
+): T | null {
   if (
     value === null ||
     value === undefined ||
@@ -272,11 +273,65 @@ export function decodeCheckoutEcho(
     const json: unknown = JSON.parse(
       Buffer.from(value, "base64url").toString("utf8"),
     );
-    const parsed = CheckoutEchoSchema.safeParse(json);
+    const parsed = schema.safeParse(json);
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
+}
+
+/** The echo a cookie value carries, or `null` for anything else. */
+export function decodeCheckoutEcho(
+  value: string | null | undefined,
+): CheckoutEchoState | null {
+  return decodeWith(CheckoutEchoSchema, value);
+}
+
+/**
+ * The start route's closed state (spec 010 AC-3, AC-34; TASK-531, TASK-556): the destination the
+ * buyer pressed for, whose checkout is closed, and the product, for the way back. Registry codes,
+ * never personal data; it rides this cookie for the one 303 because a checkout URL carries only
+ * `step` and `line` (AC-34). A step echo and a closed echo never parse as each other.
+ */
+const ClosedEchoSchema = z
+  .object({
+    closed: z
+      .object({
+        countryIso: z.string().regex(/^[A-Z]{2}$/u),
+        sku: z.string().regex(/^[A-Za-z0-9-]{1,64}$/u),
+      })
+      .strict(),
+  })
+  .strict();
+
+/** What the closed state is drawn from. */
+export interface ClosedEcho {
+  readonly countryIso: string;
+  readonly sku: string;
+}
+
+/** The closed echo a cookie value carries, or `null` for anything else (a step echo included). */
+export function decodeClosedEcho(
+  value: string | null | undefined,
+): ClosedEcho | null {
+  return decodeWith(ClosedEchoSchema, value)?.closed ?? null;
+}
+
+/**
+ * The `Set-Cookie` header the start route answers a closed destination with: the closed echo,
+ * with every echo's attributes (`HttpOnly; Secure; SameSite=Lax`, the locale's checkout path,
+ * five minutes).
+ */
+export function closedEchoCookieHeader(
+  locale: string,
+  echo: ClosedEcho,
+): string {
+  const attributes = checkoutEchoCookieAttributes(locale);
+  const value = Buffer.from(
+    JSON.stringify(ClosedEchoSchema.parse({ closed: echo })),
+    "utf8",
+  ).toString("base64url");
+  return `${CHECKOUT_ECHO_COOKIE_NAME}=${value}; Path=${attributes.path}; Max-Age=${String(attributes.maxAge)}; HttpOnly; Secure; SameSite=Lax`;
 }
 
 /** The cookie's attributes for a locale's checkout (`cookies().set()` / `.delete()`). */

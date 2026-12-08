@@ -676,10 +676,11 @@ describe.skipIf(server.url === undefined)(
           const fresh = await post(connection, await fields(), {
             flags: CLOSED,
           });
-          expect(fresh.response.headers.get("location")).toBe(
-            `/pl/checkout?closed=PL&product=${SKU}`,
-          );
-          expect(fresh.cookies).toEqual([]);
+          // AC-34 (TASK-556): no query; the closed state rides the echo cookie alone.
+          expect(fresh.response.headers.get("location")).toBe(`/pl/checkout`);
+          expect(fresh.cookies.map((cookie) => cookie.split("=")[0])).toEqual([
+            "fo_checkout_echo",
+          ]);
           expect(await lineCount(tx)).toBe(0);
           const token = tokenOf(await post(connection, await fields()));
           await tx`UPDATE checkout_draft SET pending_notice = NULL`;

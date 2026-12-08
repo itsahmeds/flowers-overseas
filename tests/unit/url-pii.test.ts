@@ -104,18 +104,6 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason:
       "the basket line a checkout screen is for (spec 010 §14 A-founder-2026-10-22: `&line=` is an integer position)",
   },
-  // Spec 010 AC-3 (TASK-531): the start route's 303 to the closed state, `?closed={iso2}` and
-  // `&product={sku}` on the `noindex`, `no-store` checkout page; registry codes, never personal data.
-  {
-    entry: "src/modules/checkout/screen.ts#closed",
-    reason:
-      "the closed state's destination (`?closed=` is an ISO country code; no personal data)",
-  },
-  {
-    entry: "src/modules/checkout/screen.ts#product",
-    reason:
-      "the closed state's way back to the product (`&product=` is a catalogue SKU)",
-  },
   // Spec 010 §2 (TASK-204): the checkout page builds the same `?step=` and `&line=` links (the
   // progress, the review's "Change", the 303 back to a refused screen).
   {
@@ -1435,8 +1423,6 @@ describe("the real tree (T-59)", () => {
         "src/modules/catalog/chooser-choice.ts#from",
         "src/modules/checkout/steps.ts#step",
         "src/modules/checkout/steps.ts#line",
-        "src/modules/checkout/screen.ts#closed",
-        "src/modules/checkout/screen.ts#product",
         "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#step",
         "src/app/[locale]/(checkout)/_views/CheckoutView.tsx#line",
         "src/app/[locale]/(checkout)/checkout/actions.ts#step",

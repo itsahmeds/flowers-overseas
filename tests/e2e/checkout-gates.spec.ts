@@ -391,8 +391,18 @@ for (const locale of JOURNEY_LOCALES) {
       await walk(page, locale, shoot);
 
       // The closed state: a destination whose checkout is not open (the CI database opens PL
-      // only), as the start route draws it.
-      const closed = await page.goto(`/${locale}/checkout?closed=DE`);
+      // only), as the start route draws it: from its echo cookie, with no query (AC-34).
+      await page.context().addCookies([
+        {
+          name: "fo_checkout_echo",
+          value: Buffer.from(
+            JSON.stringify({ closed: { countryIso: "DE", sku: "FO-BQ-001" } }),
+            "utf8",
+          ).toString("base64url"),
+          url: new URL(`/${locale}/checkout`, page.url()).toString(),
+        },
+      ]);
+      const closed = await page.goto(`/${locale}/checkout`);
       expect(closed?.status()).toBe(200);
       await expectScreen(page, "closed");
       await shoot("closed");

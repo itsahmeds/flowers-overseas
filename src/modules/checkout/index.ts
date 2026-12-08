@@ -334,7 +334,6 @@ export {
 // TASK-204: what `/{locale}/checkout` draws.
 export {
   checkoutScreen,
-  closedEntryPath,
   closedEntryScreen,
   selectScreen,
   type CalendarDay,
@@ -367,7 +366,10 @@ export {
   type CheckoutEchoInput,
   type CheckoutEchoState,
   checkoutEchoCookieAttributes,
+  closedEchoCookieHeader,
+  type ClosedEcho,
   decodeCheckoutEcho,
+  decodeClosedEcho,
   encodeCheckoutEcho,
 } from "./echo";
 // Spec 047 (TASK-447): discount codes at checkout.
