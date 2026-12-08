@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 (implementer): 110 ledger rows appended (71 en message keys, 39 product copy rows), 7 category and occasion seed flags set, `pnpm review:index` run, sitemap fixtures regenerated. Next: gates, PR ready.
 
 ## Result
 

@@ -291,7 +291,6 @@ describe("the shipped catalogues and manifests", () => {
     "account.emails.add",
     "account.emails.addHint",
     "account.emails.added",
-    "account.emails.addedOn",
     "account.emails.confirmAccount",
     "account.emails.confirmAdding",
     "account.emails.confirmButton",
@@ -465,8 +464,6 @@ describe("the shipped catalogues and manifests", () => {
     "checkout.referral.addMore",
     "checkout.referral.basketNote",
     "checkout.referral.changed",
-    "checkout.referral.firstOrderOnly",
-    "checkout.referral.oneOffer",
     "checkout.referral.remove",
     // TASK-535 and TASK-537: the cookie notice's rows and its locked note, unreviewed.
     "consent.cookies.basket.purpose",
@@ -750,10 +747,6 @@ describe("the shipped catalogues and manifests", () => {
     "planStatus.summary",
     "planStatus.summaryCity",
     "planStatus.track",
-    // TASK-534 and TASK-536: the product page's excludes line and its own title and description.
-    "product.excludes",
-    "product.seo.description",
-    "product.seo.title",
     "referral.savedNote.close",
     "referral.savedNote.text",
     "search.ranking.disclosureWithMargin",
