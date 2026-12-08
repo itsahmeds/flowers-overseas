@@ -497,10 +497,13 @@ describe.skipIf(server.url === undefined)(
 
       it("refuses a price no number holds exactly, rather than rounding it", async () => {
         await rolledBack(scratch.sql, async (tx) => {
-          // A fixture: `0044`'s guard refuses a price change on an active product.
-          await tx`SET LOCAL session_replication_role = replica`;
-          await tx`UPDATE country_price SET retail_minor = 9007199254740993
-                   WHERE id = (SELECT id FROM country_price ORDER BY id LIMIT 1)`;
+          // `0044`'s guard refuses a price change on a product that has been active, so the price
+          // arrives as a new, already closed row beside the first one: an INSERT, which it allows.
+          await tx`INSERT INTO country_price (product_id, country_id, tier_key, retail_minor,
+                     currency_code, vat_rate_bp, surcharge_kind, active_from, active_to)
+                   SELECT product_id, country_id, tier_key, 9007199254740993,
+                          currency_code, vat_rate_bp, surcharge_kind, DATE '2020-01-01', DATE '2020-01-02'
+                   FROM country_price ORDER BY id LIMIT 1`;
           const db = databaseSet(oneRequest(inTransaction(tx, scratch.sql)));
           await expect(db.price.countryPrices()).rejects.toThrow(RangeError);
         });

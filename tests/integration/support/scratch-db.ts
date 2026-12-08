@@ -270,6 +270,21 @@ export async function asApp(
 }
 
 /**
+ * Enters admin context inside `tx` for a fixture write, as the server's own superuser (no RLS):
+ * `app.role = 'admin'` and an audit action, transaction-local, as `withDbContext` sets them for
+ * an admin command. The guards that admit a write only in admin (`status_flip_guard`, …) then
+ * admit it, and the audit trigger records it, exactly as for the application's own command.
+ */
+export async function asAdminFixture(
+  tx: Tx,
+  action = "it.fixture",
+): Promise<void> {
+  await tx`SELECT set_config('app.role', 'admin', true)`;
+  await tx`SELECT set_config('app.audit_action', ${action}, true)`;
+  await tx`SELECT set_config('app.request_id', 'integration-test', true)`;
+}
+
+/**
  * Run `body` in one transaction with row triggers off (`session_replication_role = replica`, the
  * server's own superuser only). For fixtures that stand for a state the application cannot write
  * any more, such as a drifted price on a product that has been active, which `0044`'s guard

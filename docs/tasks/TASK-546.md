@@ -32,7 +32,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: scratch PG16 baseline (19 files): all green except `catalog-cms` T-19 (ICU "PLN 229.00")
+  and `seed-insert-only` AC-13 (attestation ledger), both red on main and untouched here.
+- 2026-12-08: `business-enquiry`, `catalog-db-providers`, `catalogue-cms-schema`,
+  `catalogue-import-apply` rebuilt (re-insert with `updated_at`, closed price row INSERT, admin
+  context + signed agreement, seed plan raised instead of DB drift, supersede); green on PG16.
 
 ## Result
 

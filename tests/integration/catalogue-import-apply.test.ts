@@ -6,7 +6,9 @@
  * its preview with TASK-319's `createImportPreview`, then applies it with `applyImport` through a
  * runner that opens the transaction the way `withAdminContext` does (audit action, request id,
  * an empty reason). A fault is injected by a trigger on `country_price` that raises for one
- * amount, so the last planned write fails inside the database, not in a test hook.
+ * amount, so the last planned write fails inside the database, not in a test hook; the fault
+ * triggers stay for the file's life and go with its scratch database. Every guard stays on: the
+ * live bouquet's price moves only by supersede.
  */
 import { randomUUID } from "node:crypto";
 
@@ -31,7 +33,6 @@ import {
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
-  withoutTriggers,
 } from "./support/scratch-db.ts";
 
 const server = await probeLocalServer();
@@ -115,6 +116,25 @@ describe.skipIf(server.url === undefined)(
       return { id, hash: plan.hash, errors: plan.counts.error };
     }
 
+    /**
+     * The live bouquet's open price closed on `from` and a new open row at `minor` from then: the
+     * supersede `0044`'s guard allows on a product that has been on sale.
+     */
+    async function supersedeOpenPrice(minor: number, from: string) {
+      await scratch.sql.begin(async (tx) => {
+        const [closed] = await tx<{ id: string }[]>`
+          UPDATE country_price SET active_to = ${from}::date
+           WHERE active_to IS NULL
+             AND product_id = (SELECT id FROM product WHERE sku = 'FO-BQ-850')
+          RETURNING id`;
+        await tx`INSERT INTO country_price (product_id, country_id, tier_key, retail_minor,
+                   currency_code, vat_rate_bp, active_from, source)
+                 SELECT product_id, country_id, tier_key, ${minor}, currency_code, vat_rate_bp,
+                        ${from}::date, source
+                   FROM country_price WHERE id = ${closed?.id ?? ""}`;
+      });
+    }
+
     async function openPrice(): Promise<number | undefined> {
       const [row] = await scratch.sql<{ minor: number }[]>`
         SELECT cp.retail_minor::int AS minor FROM country_price cp JOIN product p ON p.id = cp.product_id
@@ -139,12 +159,17 @@ describe.skipIf(server.url === undefined)(
         floristCode = florist?.code ?? "";
         await tx`UPDATE fulfillment_partner SET terms_version = '2026-10', terms_signed_at = '2026-10-20'
                   WHERE id = ${floristId}`;
+        // It has been on sale (a price change supersedes, AC-19) and is a draft again:
+        // `first_active_at` is kept from the insert, and the move back to draft keeps it.
         const [made] = await tx<{ id: string }[]>`
           INSERT INTO product (sku, product_type, primary_flower, colour_primary, style,
-                               price_tier, substitution_class, freshness_days, source)
-          VALUES ('FO-BQ-850', 'bouquet', 'roses', 'red', 'classic', 'classic', 'main_flower', 7, 'real')
+                               price_tier, substitution_class, freshness_days, source,
+                               status, first_active_at)
+          VALUES ('FO-BQ-850', 'bouquet', 'roses', 'red', 'classic', 'classic', 'main_flower', 7, 'real',
+                  'active', '2026-11-01T00:00:00Z')
           RETURNING id`;
         productId = made?.id ?? "";
+        await tx`UPDATE product SET status = 'draft' WHERE id = ${productId}`;
         await tx`INSERT INTO product_tier (product_id, tier_key, label_key, stems, sort, is_default)
                  VALUES (${productId}, 'stems_15', 'catalog.tier.stems', 15, 0, true)`;
         await tx`INSERT INTO product_translation (product_id, locale_code, name, slug, description_md, translation_status)
@@ -153,13 +178,9 @@ describe.skipIf(server.url === undefined)(
                    currency_code, vat_rate_bp, active_from, source)
                  VALUES (${productId}, ${plId}, 'stems_15', 26900, 'PLN', 800, '2026-11-01', 'real')`;
       });
-      await withoutTriggers(scratch.sql, async (tx) => {
-        await tx`INSERT INTO partner_catalog_mapping (partner_id, product_id, tier_key, can_fulfil,
-                   partner_payout_minor, currency_code)
+      await scratch.sql`INSERT INTO partner_catalog_mapping (partner_id, product_id, tier_key,
+                   can_fulfil, partner_payout_minor, currency_code)
                  VALUES (${floristId}, ${productId}, 'stems_15', true, 14900, 'PLN')`;
-        // It has been on sale: a price change supersedes (AC-19).
-        await tx`UPDATE product SET first_active_at = '2026-11-01T00:00:00Z' WHERE id = ${productId}`;
-      });
       run = ((context, fn) =>
         scratch.sql.begin(async (tx) => {
           await tx`SELECT set_config('app.audit_action', ${context.action}, true)`;
@@ -203,9 +224,6 @@ describe.skipIf(server.url === undefined)(
       const [row] = await scratch.sql<{ status: string }[]>`
         SELECT status FROM catalogue_import WHERE id = ${id}`;
       expect(row?.status).toBe("previewed");
-      await scratch.sql.unsafe(
-        `DROP TRIGGER test_fault ON public.country_price; DROP FUNCTION test_fault();`,
-      );
     });
 
     it("T-45: a fault at row 137 of 150 new bouquets leaves nothing written", async () => {
@@ -227,18 +245,12 @@ describe.skipIf(server.url === undefined)(
         await applyImport(user, { importId: id, planHash: hash }, deps()),
       ).toEqual({ ok: false, reason: "fault", line: 137, sku: "FO-BQ-835" });
       expect(await checksums()).toEqual(before);
-      await scratch.sql.unsafe(
-        `DROP TRIGGER test_fault_sku ON public.product; DROP FUNCTION test_fault_sku();`,
-      );
     }, 120_000);
 
     it("T-45: a product changed between preview and Apply makes Apply refuse with zero writes", async () => {
       const { id, hash } = await preview([priceRow("275.00")]);
-      // Someone removes the bouquet's open price in the meantime.
-      await withoutTriggers(scratch.sql, async (tx) => {
-        await tx`UPDATE country_price SET retail_minor = 26800 WHERE active_to IS NULL
-                   AND product_id = (SELECT id FROM product WHERE sku = 'FO-BQ-850')`;
-      });
+      // Someone supersedes the bouquet's open price in the meantime.
+      await supersedeOpenPrice(26800, "2026-11-02");
       const before = await checksums();
       const result = await applyImport(
         user,
@@ -247,10 +259,7 @@ describe.skipIf(server.url === undefined)(
       );
       expect(result).toEqual({ ok: false, reason: "stale" });
       expect(await checksums()).toEqual(before);
-      await withoutTriggers(scratch.sql, async (tx) => {
-        await tx`UPDATE country_price SET retail_minor = 26900 WHERE active_to IS NULL
-                   AND product_id = (SELECT id FROM product WHERE sku = 'FO-BQ-850')`;
-      });
+      await supersedeOpenPrice(26900, "2026-11-03");
     });
 
     it("T-45: Apply at 24 hours plus one minute is refused as expired", async () => {
@@ -319,7 +328,7 @@ describe.skipIf(server.url === undefined)(
 
     it("T-45, T-46, T-47, T-49: Apply writes through supersede and the slice A commands, once", async () => {
       // Today's change above landed on 2026-12-01: move it back a day so another is allowed.
-      await withoutTriggers(scratch.sql, async (tx) => {
+      await scratch.sql.begin(async (tx) => {
         await tx`UPDATE country_price SET active_from = active_from - 1
                   WHERE active_from = '2026-12-01'`;
         await tx`UPDATE country_price SET active_to = active_to - 1
