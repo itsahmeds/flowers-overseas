@@ -12,6 +12,8 @@
  *  - **the six component drawings are on `system/components.dc.html` and exported by
  *    `src/modules/ui`**: each component is a function on the barrel, and the copy it renders, in
  *    the shipped `en` catalogue, is the copy drawn on the sheet (here);
+ *  - **the benchmark rows** (§12 item 8): `docs/design/benchmarks/README.md` has one filled row
+ *    per listing and hub artboard pair (here);
  *  - **the shipped pages match their block order and copy**: each page type is rendered from the
  *    real view model and the real `messages/en.json`, and a list of message keys, in the order the
  *    page shows them, is found in that order in the page **and** in both of its artboards (here).
@@ -309,6 +311,36 @@ describe("T-28 / AC-27: the twelve listing artboards exist and are placed", () =
       for (const width of WIDTHS) {
         expect(row).toContain(`\`${boardFile(board, width)}\``);
       }
+    });
+  }
+});
+
+describe("spec 008 §12 item 8: one benchmark row per listing and hub page type", () => {
+  const benchmarks = read(resolve(DESIGN, "benchmarks/README.md"));
+  const start = benchmarks.indexOf(
+    "## Spec 008's five listing and hub page types, one row each",
+  );
+  const rows = benchmarks
+    .slice(start, benchmarks.indexOf("\n## ", start + 1))
+    .split("\n")
+    .filter((line) => line.startsWith("| `wireframes/"));
+
+  it("has the section", () => {
+    expect(start).toBeGreaterThan(-1);
+  });
+
+  // The occasions index shares the occasion hub's study row in the table above this section.
+  for (const { board } of PAGE_TYPES.filter(
+    (one) => one.board !== "occasions-index",
+  )) {
+    it(`${board}: one row, with what we took, what we dropped and why`, () => {
+      const mine = rows.filter((line) =>
+        line.startsWith(`| \`wireframes/${board}-*.dc.html\` |`),
+      );
+      expect(mine).toHaveLength(1);
+      const cells = (mine[0] ?? "").split(" | ");
+      expect(cells.length).toBeGreaterThanOrEqual(5);
+      for (const cell of cells.slice(2)) expect(cell.trim()).not.toBe("");
     });
   }
 });
