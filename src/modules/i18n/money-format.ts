@@ -80,5 +80,54 @@ export function formatMinorMoney(
     format = new Intl.NumberFormat(tag, options);
     currencyFormats.set(key, format);
   }
-  return format.format(decimalString(amountMinor, exponent));
+  const amount = decimalString(amountMinor, exponent);
+  return SIGN_FIRST_LANGUAGES.has(primaryLanguage(tag))
+    ? signFirst(format.formatToParts(amount))
+    : format.format(amount);
+}
+
+/**
+ * The languages whose writers put the currency sign before the amount in every region. CLDR's
+ * `en-150` (the formatting tag of `/en`, spec 003 §14 A1) keeps the euro first ("€45.00") but puts
+ * every other sign after the digits ("45.00 £", "50.96 US$"), which no English reader writes and
+ * which put "about 39.24 £, 50.96 US$ or 207.77 PLN" beside "€55.90" on every `en` product page
+ * (QA-17 of `docs/audits/qa-2026-12-08.md`; TASK-536). The digits, grouping, decimal mark and sign
+ * stay the tag's; only the sign's place moves, as `en-GB` places it ("£45.00", "PLN 45.00").
+ */
+const SIGN_FIRST_LANGUAGES: ReadonlySet<string> = new Set(["en"]);
+
+function primaryLanguage(tag: string): string {
+  return (tag.split("-")[0] ?? tag).toLowerCase();
+}
+
+const NUMBER_PARTS: ReadonlySet<string> = new Set([
+  "integer",
+  "nan",
+  "infinity",
+]);
+
+/**
+ * `parts` with the currency sign moved in front of the digits (after a plus or minus sign), and
+ * the space that separated it dropped; an alphabetic sign ("PLN") keeps a no-break space before
+ * the digits. Parts already in that order are joined unchanged.
+ */
+function signFirst(parts: readonly Intl.NumberFormatPart[]): string {
+  const at = parts.findIndex((part) => part.type === "currency");
+  const firstDigit = parts.findIndex((part) => NUMBER_PARTS.has(part.type));
+  const currency = parts[at];
+  if (currency === undefined || at < firstDigit) {
+    return parts.map((part) => part.value).join("");
+  }
+  const rest = parts.filter(
+    (part, index) =>
+      index !== at && !(part.type === "literal" && Math.abs(index - at) === 1),
+  );
+  const lead = rest.findIndex((part) => NUMBER_PARTS.has(part.type));
+  const gap = /\p{L}$/u.test(currency.value) ? "\u00a0" : "";
+  return [
+    ...rest.slice(0, lead).map((part) => part.value),
+    currency.value,
+    gap,
+    ...rest.slice(lead).map((part) => part.value),
+  ].join("");
 }

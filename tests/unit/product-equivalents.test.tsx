@@ -166,7 +166,7 @@ describe('A21 clause 6 as spec 009 §14 A12 move 2 reads it: one line, in "The p
     const html = render(view);
     const expected =
       // Item 7's order (TASK-389): GBP, EUR, USD, PLN, the displayed euro left out.
-      "about 48.79 £, 66.08 US$ or 245.68 PLN at the rate of 8 September";
+      "about £48.79, US$66.08 or PLN 245.68 at the rate of 8 September";
     expect(lines(block(html, "data-fo-pdp-price"))).toEqual([]);
     expect(lines(block(html, "data-fo-price-summary"))).toEqual([expected]);
     expect(pageLines(html)).toEqual([expected]);

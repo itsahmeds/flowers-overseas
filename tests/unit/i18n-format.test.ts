@@ -117,12 +117,37 @@ describe("formatMoney (AC-15 / T-15)", () => {
     expect(
       spaces(formatMoney({ amountMinor: 4500, currency: "EUR" }, "en")),
     ).toBe("€45.00");
+    // ICU's `en-150` writes "45.00 £"; English puts the sign first (QA-17; TASK-536).
     expect(
       spaces(formatMoney({ amountMinor: 4500, currency: "GBP" }, "en")),
-    ).toBe("45.00 £");
+    ).toBe("£45.00");
+    expect(
+      spaces(formatMoney({ amountMinor: 5096, currency: "USD" }, "en")),
+    ).toBe("US$50.96");
+    expect(
+      spaces(formatMoney({ amountMinor: 20777, currency: "PLN" }, "en")),
+    ).toBe("PLN 207.77");
+    expect(
+      spaces(
+        formatMoney({ amountMinor: -4500, currency: "GBP" }, "en", {
+          signDisplay: "always",
+        }),
+      ),
+    ).toBe("-£45.00");
+    expect(
+      spaces(
+        formatMoney({ amountMinor: 4500, currency: "GBP" }, "en", {
+          withIsoCode: true,
+        }),
+      ),
+    ).toBe("GBP 45.00");
     expect(formatMoney({ amountMinor: 4500, currency: "GBP" }, "en-gb")).toBe(
       "£45.00",
     );
+    // Other languages keep their own order.
+    expect(
+      spaces(formatMoney({ amountMinor: 4500, currency: "GBP" }, "de")),
+    ).toBe("45,00 £");
   });
 
   it("matches every row of the shared `currencies` fixture", () => {
@@ -718,9 +743,10 @@ describe("the formattingTag / bcp47 split for `en` (TASK-044)", () => {
       currency: "GBP",
     }).format("45.00");
     expect(plainGbp).toBe("£45.00");
+    // `en-150`'s grouping and decimal mark, with the sign first as English writes it (QA-17).
     expect(
-      spaces(formatMoney({ amountMinor: 4500, currency: "GBP" }, "en")),
-    ).toBe("45.00 £");
+      spaces(formatMoney({ amountMinor: 123450, currency: "GBP" }, "en")),
+    ).toBe("£1,234.50");
   });
 
   it("starts the week on Monday in every launch locale's formatting tag", () => {

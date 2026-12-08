@@ -18,7 +18,7 @@ import {
   confirmationFor,
   isDraftToken,
 } from "@/modules/checkout";
-import { TRANSACTIONAL_ROBOTS_META } from "@/modules/seo";
+import { TRANSACTIONAL_ROBOTS_META, unlistedPageMetadata } from "@/modules/seo";
 
 import { SimplePageAnalytics } from "../../../page-analytics";
 import { ConfirmationPage } from "../../_views/ConfirmationView";
@@ -43,7 +43,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocaleCode(locale)) return { robots: TRANSACTIONAL_ROBOTS_META };
   const t = await getTranslations({ locale, namespace: "checkout" });
-  return { title: t("summary.title"), robots: TRANSACTIONAL_ROBOTS_META };
+  return unlistedPageMetadata(t("summary.title"));
 }
 
 export default async function CheckoutDonePage({

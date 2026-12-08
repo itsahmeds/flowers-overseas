@@ -63,20 +63,26 @@ export type TransactionalPageType = (typeof TRANSACTIONAL_PAGE_TYPES)[number];
 /**
  * The whole metadata of a transactional page: its title and the robots meta, and nothing else.
  * No `alternates` (so no canonical and no hreflang), no description, no Open Graph.
+ *
+ * "No description" is written as `description: null`, not left out: Next merges a page's metadata
+ * over its layout's key by key, so an absent key inherits the `[locale]` layout's default, which is
+ * the 500 boundary's `meta.error.description` ("The page could not be loaded", QA-20 of
+ * `docs/audits/qa-2026-12-08.md`; TASK-536). `null` is Next's reset.
  */
 export function transactionalMetadata(
   _pageType: TransactionalPageType,
   title: string,
 ): Metadata {
-  return { title, robots: TRANSACTIONAL_ROBOTS };
+  return { title, description: null, robots: TRANSACTIONAL_ROBOTS };
 }
 
 /**
  * The metadata of a page that is never indexed but is not a transactional page type: its title
- * and the robots meta object, as the checkout's pages carry it (spec 048's sent page; TASK-479).
+ * and the robots meta object, as the checkout's pages carry it (spec 048's sent page; TASK-479),
+ * with the layout's error description reset as above.
  */
 export function unlistedPageMetadata(title: string): Metadata {
-  return { title, robots: TRANSACTIONAL_ROBOTS_META };
+  return { title, description: null, robots: TRANSACTIONAL_ROBOTS_META };
 }
 
 export interface TransactionalHeaderRule {
