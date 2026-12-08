@@ -83,7 +83,9 @@ export function HubHead({
           {shop("hub.noMoney")}
         </p>
         {picker === undefined ? null : (
-          <div className="mt-[6px] max-w-[640px]">
+          /* 760 px, not the board's 640: room for one row of seven country buttons in every
+             locale from `md` (QA-24, TASK-533), as the board's one row of six. */
+          <div className="mt-[6px] max-w-[760px]">
             <CountryPicker
               action={picker.action}
               chips={picker.chips}

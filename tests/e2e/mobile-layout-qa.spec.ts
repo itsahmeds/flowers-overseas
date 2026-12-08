@@ -159,7 +159,13 @@ for (const width of WIDTHS) {
           ),
           path,
         ).toBeVisible();
-        // The panel drops from the 64 px row's foot, over the search row: no blank band.
+        // The panel drops from the 64 px row's foot, over the search row: no blank band. Read
+        // once its entrance (a short slide) has finished.
+        await page
+          .locator("[data-fo-menu-panel]")
+          .evaluate((panel) =>
+            Promise.all(panel.getAnimations().map((motion) => motion.finished)),
+          );
         const offset = await page.evaluate(() => {
           const header = document.querySelector("[data-fo-header]");
           const panel = document.querySelector("[data-fo-menu-panel]");

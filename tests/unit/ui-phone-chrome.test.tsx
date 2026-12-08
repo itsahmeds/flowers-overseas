@@ -362,7 +362,7 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
     );
     // The covered row's field leaves the screen and the tab order while the Menu is open.
     expect(CSS).toMatch(
-      /@media \(width < 48rem\) \{\s*\[data-fo-header\]:has\(details\[data-fo-menu\]\[open\]\) \[data-fo-header-search-field\] \{\s*visibility: hidden;\s*\}\s*\}/u,
+      /@media \(width < 48rem\) \{\s*\[data-fo-header\]:has\(details\[data-fo-menu\]\[open\]\)\s+\[data-fo-header-search-field\] \{\s*visibility: hidden;\s*\}\s*\}/u,
     );
   });
 });

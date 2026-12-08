@@ -601,7 +601,7 @@ task actually touches.
 | `tests/unit/` | 646 |
 | `tests/integration/` | 170 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 87 |
+| `tests/e2e/` | 88 |
 | `tests/a11y/` | 17 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |

@@ -133,7 +133,7 @@ export function MenuSheet({
         data-fo-menu-scrim=""
       />
       <div
-        className="bg-surface border-rule absolute start-0 end-0 top-[64px] grid max-h-[calc(100dvh-64px)] gap-[16px] overflow-y-auto overscroll-contain border-b px-(--gutter-s) pt-[8px] pb-[24px] shadow-md"
+        className="bg-surface border-rule absolute start-0 end-0 top-[64px] grid max-h-[calc(100dvh-64px)] gap-[16px] overflow-y-auto overscroll-contain border-y px-(--gutter-s) pt-[8px] pb-[24px] shadow-md"
         data-fo-menu-panel
       >
         {search === undefined ? null : (
