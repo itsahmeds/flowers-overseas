@@ -298,8 +298,9 @@ describe("fo/no-adhoc-intl allowlist and repository state", () => {
    * generous on purpose: this test failing must mean the rule found an offender, not that the
    * repository grew. The repository's other "run the real toolchain" tests (`audit-secrets`,
    * `commitlint`, `i18n-format`) carry the same kind of explicit budget for the same reason.
+   * The two-core runner under coverage passed 60 s (TASK-434): 180 s.
    */
-  it("passes over the real src/ tree", { timeout: 60_000 }, async () => {
+  it("passes over the real src/ tree", { timeout: 180_000 }, async () => {
     const { ESLint } = await import("eslint");
     const eslint = new ESLint({
       cwd: repoRoot,

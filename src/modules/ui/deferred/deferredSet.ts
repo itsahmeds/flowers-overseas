@@ -266,6 +266,8 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the pay step's express wallets (TASK-422): an unindexed, no-store checkout step, on no audited URL",
   "src/modules/ui/checkout/payment/HostedPaymentPanel.tsx":
     "the pay step's hosted payment panel (TASK-502): an unindexed, no-store checkout step, on no audited URL",
+  "src/modules/ui/checkout/DateTotals.tsx":
+    "step 1's date-following summary (TASK-553, TASK-554): an unindexed, no-store checkout step, on no audited URL",
   "src/modules/business/ui/BusinessForm.tsx":
     "the business enquiry form (TASK-479): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
   "src/modules/ui/product/PlanBuyForm.tsx":

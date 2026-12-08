@@ -174,10 +174,11 @@ describe("the populated shop root (§5.3 row 1)", () => {
     expect(cards.length).toBe(en.items.length);
     expect(cards.length).toBeGreaterThan(0);
     // `en` quotes the locale's default currency (EUR), `en-gb` GBP: the symbol is data, so the
-    // assertion is "a formatted amount per card", never a typed one.
+    // assertion is "a formatted amount per card", never a typed one. English puts every sign first
+    // ("PLN 199.00", spec 003 A-orchestrator-2026-12-08a).
     const prices =
       html.match(
-        /(?:[€£]\s?[\d\u00a0,.]+|[\d\u00a0,.]+\s?(?:PLN|z\u0142))/gu,
+        /(?:(?:[€£]|PLN|z\u0142)\s?[\d\u00a0,.]+|[\d\u00a0,.]+\s?(?:PLN|z\u0142))/gu,
       ) ?? [];
     expect(prices.length).toBeGreaterThanOrEqual(cards.length);
     // Each card says "Includes VAT and delivery" beside its one price (spec 004 §14

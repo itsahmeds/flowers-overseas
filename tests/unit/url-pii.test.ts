@@ -1418,8 +1418,9 @@ const GA4_LIKE = [
 /**
  * Each case below parses the whole of `src/` with the TypeScript compiler: about 7 s on a busy
  * machine and more on a shared CI runner, past Vitest's 5 s default (TASK-348 added files to it).
+ * The two-core runner under coverage passed 60 s (TASK-434): 180 s, a timeout, never an assertion.
  */
-const REAL_TREE_MS = 60_000;
+const REAL_TREE_MS = 180_000;
 
 describe("the real tree (T-59)", () => {
   it(

@@ -82,6 +82,12 @@ here.
   `admin-orders` (en sign-first money), `seed-check` (99 unreviewed en rows after TASK-538) and
   `zod-boundaries` (ImportPhotoDrop listed with its guard test). Next: main's run 48156013059 on
   03f0059c7, job by job; then the browser chain on PR 691.
+- 2026-12-09, part 2 on main's run 48156013059: integration down to 3 (backup-restore db:check
+  on the restored copy: nested vs flat AND chains, fixed in `catalogueDrift`; backup audit payload
+  stored as a JSON string, fixed `$3::text::jsonb`; search index build 305 ms vs 300: `pricedPairs`
+  memoised per row list, about 2x faster). env-build-failure and preview were cancelled mid-build
+  (22 min build on the two-core runner): build-carrying jobs get 45 to 50 minutes. consent-active
+  red on the GA4 tag in HTML (TASK-492 removed it; the consent ruling, not ours).
 
 ## Result
 

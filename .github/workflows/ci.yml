@@ -263,11 +263,12 @@ jobs:
   # empty in 001 and raised per module by specs 005/007 — plan/12 §4).
   # The private repository's runner has two cores, where Vitest's run-mode default (cores - 1) is a
   # single worker: 652 files with coverage then outran the old 15 minutes (TASK-434). Two workers
-  # use both cores; 30 minutes is the ceiling, not the expected time.
+  # use both cores; even so 231 of 673 files had run at 30 minutes (run 48156013059), so 75 is
+  # the ceiling, not the expected time. Sharding would need spec 001 AC-61 amended (no shard).
   test-unit:
     name: test-unit
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     needs: typecheck
     steps:
       - uses: actions/checkout@v4

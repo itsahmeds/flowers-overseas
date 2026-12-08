@@ -26,8 +26,9 @@ const alias = {
 // projection) cross Vitest's 5 000 ms default and turn `test-unit` red — both finish in well under
 // a second locally. The budget is a property of the runner, not of those assertions, so it is
 // raised for the whole `unit` project in CI and left at the tight default locally, where a slow
-// test still means a hung test and should fail fast (spec 001 AC-16 / T-17).
-const CI_UNIT_TEST_TIMEOUT_MS = 30_000;
+// test still means a hung test and should fail fast (spec 001 AC-16 / T-17). The private
+// repository's two-core runner took `i18n-check`'s committed-tree case to 35 s (TASK-434): 90 s.
+const CI_UNIT_TEST_TIMEOUT_MS = 90_000;
 const unitTestTimeout = process.env.CI
   ? { testTimeout: CI_UNIT_TEST_TIMEOUT_MS }
   : {};
