@@ -194,8 +194,6 @@ describe("src/modules/ui barrel", () => {
         "HomeSelection",
         "HomeViewSchema",
         "homeItemListEntries",
-        "PROOF_FACTS",
-        "ProofRow",
         // the locale home's lower sections and the trust strip (TASK-053)
         "FAQ_ENTRIES",
         "HOW_IT_WORKS_STEPS",
@@ -211,7 +209,6 @@ describe("src/modules/ui barrel", () => {
         "REVIEWS_ANCHOR",
         "REVIEW_KINDS",
         "ReviewsSection",
-        "TRENDING_BASES",
         // spec 022a (TASK-371): the review form's star radio group and the stars it displays.
         "RatingStars",
         "StarRadioGroup",
@@ -227,15 +224,11 @@ describe("src/modules/ui barrel", () => {
         "reviewsPageHref",
         "visibleAverage",
         "destinationStatusProviderOf",
-        "emptyTrendingProvider",
         "getDestinationStatusProvider",
         "getReviewsProvider",
-        "getTrendingProvider",
         "reviewsProviderOf",
         "staticDestinationStatusProvider",
         "staticReviewsProvider",
-        "staticTrendingProvider",
-        "trendingProviderOf",
         // spec 008's listing primitives and the view models they render from (TASK-108). Seven
         // Server Components, three schemas, two enums and the one URL builder pagination needs.
         // `ProductCardViewSchema` is the surface AC-6 names: it has no field for a badge, a

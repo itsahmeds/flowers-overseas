@@ -44,7 +44,6 @@ import {
 } from "../../src/modules/i18n/messages.ts";
 import { HomeFaq } from "../../src/modules/ui/home/HomeFaq.tsx";
 import { HowItWorks } from "../../src/modules/ui/home/HowItWorks.tsx";
-import { ProofRow } from "../../src/modules/ui/home/ProofRow.tsx";
 import { SiteFooter } from "../../src/modules/ui/layout/SiteFooter.tsx";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
 import {
@@ -216,7 +215,6 @@ const SURFACES: readonly {
   { name: "SiteFooter", of: (locale) => <SiteFooter locale={locale} /> },
   { name: "HomeFaq", of: () => <HomeFaq /> },
   { name: "HowItWorks", of: () => <HowItWorks /> },
-  { name: "ProofRow", of: () => <ProofRow /> },
 ];
 
 describe("the rendered chrome promises nothing (A19, AC-6)", () => {

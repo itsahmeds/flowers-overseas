@@ -36,7 +36,6 @@ import type {
   HomeCardView,
   HomeView,
 } from "../../src/modules/ui/home/home-view.ts";
-import { ProofRow } from "../../src/modules/ui/home/ProofRow.tsx";
 import { ledgerMeta } from "./support/approval.ts";
 
 /** One country-less card, as `homeView()` builds them. */
@@ -194,17 +193,6 @@ const HEADINGS: readonly {
       de: "Keiner davon ist ein Kurier.",
       pl: "Żadna z nich nie jest kurierem.",
     },
-  },
-  {
-    name: "promise",
-    render: (locale) => render(<ProofRow />, locale),
-    id: "promise-heading",
-    words: {
-      en: "Our promise",
-      de: "Unser Versprechen",
-      pl: "Nasza obietnica",
-    },
-    em: { en: "promise", de: "Versprechen", pl: "obietnica" },
   },
   {
     name: "FAQ",

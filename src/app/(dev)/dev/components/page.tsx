@@ -62,7 +62,6 @@ import {
   type HubCardView,
   ProductCard,
   type ProductCardView,
-  ProofRow,
   Placeholder,
   ReviewsSection,
   TrustStrip,
@@ -824,7 +823,6 @@ export default function DevComponentsPage(): ReactElement {
                     notOpen
                   />,
                 ],
-                ["proof", <ProofRow headingLevel="h3" key="proof" />],
               ] as const
             ).map(([state, element]) => (
               <Stack gap="sm" key={state}>

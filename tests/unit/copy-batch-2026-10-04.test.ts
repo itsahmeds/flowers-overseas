@@ -39,9 +39,8 @@ const APPROVED: Readonly<Record<string, string>> = {
   "footer.signoff": "With love, from wherever you are.",
   // TASK-177 (PR 174): the home strings of the same batch, attested on `main`.
   // `home.destinations.body` left this batch: the founder replaced it on 2026-10-14 (TASK-226, R3).
-  "home.proof.guarantee.body":
-    "If your flowers don't arrive fresh and in good condition, send us a photo within 72 hours of delivery and we'll replace them or refund you in full.",
-  "home.proof.guarantee.title": "Fresh-flower promise",
+  // `home.proof.guarantee.body` and `.title` left this batch: the promise band left the home
+  // with its unread keys (TASK-547).
   // `home.sentence.frame`, `.heading` and `.notYet` left this batch: the sentence picker left the
   // home with its keys (TASK-543). `home.sentence.who` stays, read by the voice exception.
   "home.sentence.who":

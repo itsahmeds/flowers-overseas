@@ -1,6 +1,7 @@
 /**
- * The locale home's hero and promise band (spec 004 §14 A21, AC-10, AC-14, AC-15; TASK-177, the
- * v3 hero by TASK-386). The sentence picker and its `/api/send` route left with TASK-543.
+ * The locale home's hero (spec 004 §14 A21, AC-14, AC-15; TASK-177, the v3 hero by TASK-386).
+ * The sentence picker and its `/api/send` route left with TASK-543, the promise band with
+ * TASK-547.
  *
  * Rendered with `react-dom/server` against the **real** `messages/*.json`, so the asserted copy is
  * the shipped copy in all four locales.
@@ -21,7 +22,6 @@ import { HomePriceWords } from "../../src/modules/ui/home/HomePriceWords.tsx";
 import { HomeSelection } from "../../src/modules/ui/home/HomeSelection.tsx";
 import type { HomeView } from "../../src/modules/ui/home/home-view.ts";
 import { HowItWorks } from "../../src/modules/ui/home/HowItWorks.tsx";
-import { PROOF_FACTS, ProofRow } from "../../src/modules/ui/home/ProofRow.tsx";
 import { ReviewsSection } from "../../src/modules/ui/home/ReviewsSection.tsx";
 import { setMediaManifest } from "../../src/modules/ui/media/manifest.ts";
 
@@ -29,7 +29,7 @@ import { dayCountIn } from "../support/day-count.ts";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 
-/** The namespaces the hero, its picker and the promise band read. */
+/** The namespaces the hero and its picker read. */
 const NAMESPACES = [
   "home",
   "finder",
@@ -210,57 +210,6 @@ describe("the hero band, v3 (spec 004 §14 A-founder-2026-10-24a item 4.2; TASK-
       expect([...html.matchAll(/<h1/g)], locale).toHaveLength(1);
       expect(html, locale).not.toContain("data-fo-sentence");
     }
-  });
-});
-
-describe("the promise band (AC-10's trust strip in v2, AC-15)", () => {
-  const band = (locale: string): string => render(<ProofRow />, locale);
-
-  it('renders three facts under the reviewed "Our promise" heading, the guarantee as the founder worded it', () => {
-    const rendered = text(band("en"));
-
-    expect(PROOF_FACTS).toHaveLength(3);
-    expect(band("en")).toMatch(
-      /<h2 id="promise-heading"[^>]*>Our <em data-fo-em="">promise<\/em><\/h2>/,
-    );
-    expect(rendered).toContain("Fresh-flower promise");
-    expect(rendered).toContain(
-      "If your flowers don't arrive fresh and in good condition, send us a photo within 72 hours of delivery and we'll replace them or refund you in full.",
-    );
-  });
-
-  it("promises no day count and invents no number beyond the guarantee's 72 hours", () => {
-    const rendered = text(band("en"));
-
-    expect(rendered.replace("72 hours", "")).not.toMatch(/\d/);
-    // Every locale, with the widened matcher: spelled numbers, words between, week words (H4).
-    for (const locale of LOCALES) {
-      expect(dayCountIn(text(band(locale))), locale).toBeUndefined();
-    }
-  });
-
-  it("is round 2's three cards on paper, the guarantee first on leaf-wash, and no photo (TASK-196)", () => {
-    const html = band("en");
-
-    expect(html).not.toContain("surface-inverse");
-    expect([...html.matchAll(/<li/g)]).toHaveLength(3);
-    expect(
-      /<li class="([^"]*)"[^>]*data-fo-trust-claim="guarantee"/u.exec(
-        html,
-      )?.[1],
-    ).toContain("bg-leaf-wash");
-    expect(html).not.toContain("<img");
-  });
-
-  it("draws as many desktop columns as it has facts, so no empty cell shows the rule colour", () => {
-    // Baseline run 37171984787: with the price fact gone, a four-column grid left a blank
-    // ink-muted cell at the inline end of the band.
-    const list = /<ul class="([^"]*)"/.exec(band("en"))?.[1] ?? "";
-
-    expect(list.split(/\s+/).filter((c) => /grid-cols-\d/.test(c))).toEqual([
-      "grid-cols-1",
-      `md:grid-cols-${String(PROOF_FACTS.length)}`,
-    ]);
   });
 });
 

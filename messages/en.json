@@ -477,14 +477,6 @@
       "proposition": "Our florist in your recipient's town makes it and hands it over in person. We never ship a box."
     },
     "proof": {
-      "guarantee": {
-        "title": "Fresh-flower promise",
-        "body": "If your flowers don't arrive fresh and in good condition, send us a photo within 72 hours of delivery and we'll replace them or refund you in full."
-      },
-      "local": {
-        "title": "We make it in their own town",
-        "body": "Made by our florist, a few streets from their door."
-      },
       "photo": {
         "title": "We photograph it at the door",
         "body": "We email you the picture of what was handed over"

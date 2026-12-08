@@ -282,9 +282,8 @@ describe("T-03: the country registry composition root", () => {
 /**
  * Where the file registry and the moved datasets may be imported (AC-3: "outside the static
  * providers, the seed projections and their tests"): the registry itself, the dataset directory
- * (the seed's projections), the catalogue's static providers, the registry overlay (whose static
- * provider and database overlay both start from the file), and spec 004's static trending
- * provider, which names its five picks from the authored dataset.
+ * (the seed's projections), the catalogue's static providers and the registry overlay (whose
+ * static provider and database overlay both start from the file).
  */
 export const CUTOVER_ALLOWED = [
   "src/config/countries.ts",
@@ -292,7 +291,6 @@ export const CUTOVER_ALLOWED = [
   "src/modules/catalog/static/",
   "src/modules/geo/registry.ts",
   "src/modules/geo/db/registry.ts",
-  "src/modules/ui/home/trending-provider.ts",
   // Spec 024 (TASK-496): the calendar days' static provider reads a surcharge's currency from the
   // committed prices dataset, as the catalogue's static providers do.
   "src/modules/geo/calendar-days/provider.ts",

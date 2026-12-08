@@ -564,7 +564,6 @@ describe("A11: one guarantee value, all four checks (guaranteeTextViolations)", 
 /** The keys A11 names, and the PDP's guarantee key (TASK-179). */
 const NAMED_KEYS = [
   "nav.utility.guarantee",
-  "home.proof.guarantee.title",
   "trust.guarantee.name",
   "product.trust.freshness.title",
   "product.trust.freshness.body",

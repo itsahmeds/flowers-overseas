@@ -4783,22 +4783,6 @@
     "source": "machine",
     "sourceHash": "5133924f3c220d39ddabbe7ebb08ed1cfc78f11a9d5e765f28fa7b306e122ed7"
   },
-  "home.proof.guarantee.body": {
-    "source": "machine",
-    "sourceHash": "6bbe0a4f46e1092adfefce555fdb06464f4b20b42e0c3c13cfaf27a417ad518b"
-  },
-  "home.proof.guarantee.title": {
-    "source": "machine",
-    "sourceHash": "829f4dad5b0879d5ea569ec0bc92579518c8ac53fbe8fffadac2a4d20b982b2a"
-  },
-  "home.proof.local.body": {
-    "source": "machine",
-    "sourceHash": "80613144cb7473266133055067db744a9ec479ab98b14b6960ad7e31e287c8f0"
-  },
-  "home.proof.local.title": {
-    "source": "machine",
-    "sourceHash": "f61a51a4f56ea46eefcbb66218ce1c66d3f08289747a5cbe3aca9c080b1c85ff"
-  },
   "home.proof.photo.body": {
     "source": "machine",
     "sourceHash": "7c8aaf317e0a2891275c4ccb3e3f3c5c12e15d9e18d6b0c0811de76de46dfd7f"

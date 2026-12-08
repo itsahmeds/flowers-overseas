@@ -1725,14 +1725,6 @@
       "submit": "Pokaż kwiaty"
     },
     "proof": {
-      "guarantee": {
-        "body": "Jeśli kwiaty nie dotrą świeże i w dobrym stanie, wyślij nam zdjęcie w ciągu 72 godzin od doręczenia. Wymienimy je albo zwrócimy Ci całą kwotę.",
-        "title": "Obietnica świeżych kwiatów"
-      },
-      "local": {
-        "body": "Robi go nasz florysta, kilka ulic od ich drzwi.",
-        "title": "Bukiet powstaje w ich własnym mieście"
-      },
       "photo": {
         "body": "Wysyłamy Ci e-mailem zdjęcie tego, co zostało wręczone",
         "title": "Fotografujemy bukiet przy drzwiach"
