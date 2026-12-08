@@ -42,9 +42,55 @@ here.
 
 - 2026-10-24: orchestrator ruling: the checkout e2e runs in CI's `e2e` job against a Postgres 16 service (migrate, `db:seed --insert-only`, `checkout.open` on for PL by a CI-only SQL step), serving the same build a second time on port 3100. `tests/e2e/checkout-journey.spec.ts`: product page to confirmation in `en-gb` and `pl`, JS on and off, both e2e projects (12 cases), axe (wcag2a/aa, 21a/aa) on each step and the confirmation on desktop with JS on, the URL scan for personal values and query keys, the gone state, Enter continues. Run locally against `next dev` with a local PG: 12 passed; Enter case red with the default button removed. Not done: visual baselines per step, the four-locale axe matrix (de, ar-XB), `budget:client-js` for the checkout route, the log and Sentry PII scan, the Cloudflare staging check, the 20-run p95, and the basket additions (TASK-349).
 
+- 2026-12-09: the rest of the suites, on branch `task/TASK-208-checkout-gates-dec` (PR in the row).
+  `tests/e2e/checkout-gates.spec.ts` (axe in `en`, `en-gb`, `de`, `pl` on each step, its error state
+  and the confirmation, both projects; keyboard-only demo order; 16 px inputs and 44 px targets;
+  200 % zoom at 390 px; per-step first-load budget; no Stripe request; baselines per step, error,
+  confirmation and closed state, desktop and 390 px, `en-gb` and `pl`), `tests/e2e/basket-gates.spec.ts`
+  (AC-79: axe matrix on the basket and a two-line order, keyboard-only basket run with focus after
+  Remove and one live region, Remove and Basket-link targets, baselines),
+  `tests/e2e/checkout-edge.spec.ts` (AC-31, AC-72 staging half; skips without `STAGING_URL`),
+  `tests/integration/checkout-pii.test.ts` (logger spy and Sentry `beforeSend` fixture over a
+  two-line journey in `pl` and `en-gb`), `tests/unit/checkout-coverage-imports.test.ts` (AC-50 import
+  scan), the server-log scan in `checkout-journey.spec.ts`. All green locally against a DB-backed
+  `next start` on 3100 (scratch PG16, build slot held for the build and the Playwright runs).
+
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-Partial, on PR 400 (https://github.com/itsahmeds/flowers-overseas/pull/400): the CI e2e job with a Postgres-backed origin and `checkout-journey.spec.ts` (AC-34 URL half, T-29, T-33, T-68 single delivery, axe in `en-gb` and `pl`). Adds about a minute (service, migrate, seed) plus about two (the spec) to the `e2e` job only. Left for this task: visual baselines (AC-39), the four-locale axe matrix and keyboard-only run (AC-37), `budget:client-js` (AC-38), the log and Sentry scan (AC-34, AC-50), the Cloudflare staging check (AC-31), the p95, and the basket additions after TASK-349.
+**2026-12-09 (this branch):** the suites above; local proof only, because GitHub Actions refused
+every job from 2026-12-08 21:39 UTC (billing). Local, against a DB-backed `next start` (scratch PG16,
+build slot held for `next build` and Playwright): 45 e2e passed, 7 skipped (staging and keyboard
+cases on mobile); 4 integration and 3 unit passed. Per-step first load of the checkout: 128 737 B
+Brotli (budget 131 072), confirmation 124 164 B. No workflow file changed: the new suites live in
+`tests/e2e/` and run in the existing `e2e` shards, which already serve the DB-backed origin and write
+the 3100 server log the journey now scans.
+
+Findings (bugs in merged work, not fixed here; each wants a task row):
+- **AC-37 reflow fails:** at 195 px (200 % of 390) every step is wider than the screen, 15 px on
+  step 1 up to 76 px on the confirmation (the step form keeps `px-[34px]` and its rows' minimum
+  widths). The case is `test.fail` with the numbers; it turns red the day the layout is fixed.
+- **Untranslated copy:** `messages/pl.json` and `messages/de.json` line 497 (`…included`, the
+  basket summary note) still read "Each price includes VAT and delivery to its address."
+- **AC-34 query rule:** the start route's closed state uses `?closed=` and `&product=` on
+  `/{locale}/checkout` (TASK-531), outside the `{step, line}` set; not personal, but the AC's letter.
+
+Carry-forwards:
+- **Linux baselines (AC-39, AC-79):** 26 per platform; none committed (darwin ones are not the gate).
+  The first CI run of the `e2e` shards writes them as `-actual.png` in `test-results/` of the
+  failure artifact; look at each, copy them to `tests/e2e/__screenshots__/e2e-{desktop,mobile}/linux/`,
+  re-run. The `visual:baselines` workflow cannot make them: its build has no database.
+- **CI** has not run any of this (Actions down).
+- **Staging (AC-31, AC-72 staging half):** run `checkout-edge.spec.ts` with `STAGING_URL` when staging
+  is unstuck; the PDP `HIT` half needs `EDGE_HIT_URL` at the cutover.
+- **The 20-run p95** from the real place submit on staging: not recorded (staging stuck).
+- **AC-39 `test`/`live` step 3 at 390 px with no bar** and **AC-71's Lighthouse half**: not here;
+  TASK-265 (spec 013 gates) owns step 3's pay baselines.
+- **AC-50 log line:** `checkout.coverage_refused` is not emitted anywhere (checkout does not call
+  `canServe` yet, AC-48/49); the logger and Sentry scans carry the postcode, town and date markers.
+  The import scan notes the orders barrel reaches the shop pages through `modules/analytics/record.ts`
+  (a pass-through, no call).
+
+Earlier: partial, on PR 400 (https://github.com/itsahmeds/flowers-overseas/pull/400): the CI e2e job with a Postgres-backed origin and `checkout-journey.spec.ts` (AC-34 URL half, T-29, T-33, T-68 single delivery, axe in `en-gb` and `pl`). Adds about a minute (service, migrate, seed) plus about two (the spec) to the `e2e` job only. Left for this task: visual baselines (AC-39), the four-locale axe matrix and keyboard-only run (AC-37), `budget:client-js` (AC-38), the log and Sentry scan (AC-34, AC-50), the Cloudflare staging check (AC-31), the p95, and the basket additions after TASK-349.

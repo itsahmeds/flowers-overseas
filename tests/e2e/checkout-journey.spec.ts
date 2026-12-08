@@ -12,6 +12,11 @@
  * three-line basket walks step 1 and step 2 per line, step 3 once and step 4 once, with
  * JavaScript off (**T-105**, AC-105, AC-58 and AC-7 as amended; TASK-418).
  *
+ * **T-34, the log half.** After each journey the checkout origin's own server log (the file
+ * `serve.sh` writes for port 3100) is read whole: it must hold the journey's `checkout.step_saved`
+ * lines, so the scan is not of an empty file, and none of the personal values or the token. No
+ * request of the journey goes to Stripe (T-38's request half).
+ *
  * **Where it runs.** Every other e2e spec runs against the database-less preview origin. The
  * checkout cannot: it writes a draft and places an order. The `e2e` job of `ci.yml` starts a
  * Postgres 16 service, migrates it, seeds it insert-only, opens `checkout.open` for `PL` (a
@@ -26,6 +31,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Page, type Request, expect, test } from "@playwright/test";
 
 import { CHECKOUT_SAMPLES } from "../../src/config/checkout-samples";
+import { checkoutServerLog } from "../support/checkout-e2e";
 
 const ORIGIN = process.env.CHECKOUT_E2E_BASE_URL;
 const IN_CI = process.env.CI === "true" || process.env.CI === "1";
@@ -285,6 +291,23 @@ for (const javaScript of [true, false] as const) {
           }
           for (const value of personalValues(token)) {
             expect(decodeURIComponent(url), url).not.toContain(value);
+          }
+        }
+        expect(
+          requests.filter((url) =>
+            new URL(url).hostname.endsWith("stripe.com"),
+          ),
+        ).toEqual([]);
+
+        // AC-34, log half: what the server printed over the journey.
+        const log = checkoutServerLog();
+        if (log !== undefined) {
+          const printed = readFileSync(log, "utf8");
+          expect(printed).toContain('"msg":"checkout.step_saved"');
+          for (const value of personalValues(token)) {
+            expect(printed.includes(value), `server log holds ${value}`).toBe(
+              false,
+            );
           }
         }
       });
