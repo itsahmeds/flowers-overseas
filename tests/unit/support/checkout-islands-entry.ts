@@ -5,6 +5,10 @@
  * directory's `"use client"` files and compares).
  */
 export { BlurValidation } from "../../../src/modules/ui/checkout/BlurValidation.tsx";
+export {
+  DateTotalsScope,
+  DateTotalsView,
+} from "../../../src/modules/ui/checkout/DateTotals.tsx";
 export { CardCounter } from "../../../src/modules/ui/checkout/CardCounter.tsx";
 export { FocusOnMount } from "../../../src/modules/ui/checkout/FocusOnMount.tsx";
 export { PlaceOrderButton } from "../../../src/modules/ui/checkout/PlaceOrderButton.tsx";

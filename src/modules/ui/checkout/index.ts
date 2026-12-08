@@ -2,9 +2,9 @@
  * The checkout's design-system primitives (spec 010 §5.3, §5.4; AC-14 component half, AC-38 island
  * half, AC-39 component half; `docs/design/system/components.dc.html` "Checkout"; TASK-201).
  *
- * **Imported by path** (`@/modules/ui/checkout`), never through `@/modules/ui`. Three of these
- * files are client islands (`CardCounter`, `BlurValidation`, `FocusOnMount`) and one is a client
- * component (`PlaceOrderButton`). A client module reachable from the main barrel is bundled into
+ * **Imported by path** (`@/modules/ui/checkout`), never through `@/modules/ui`. Four of these
+ * files are client islands (`CardCounter`, `BlurValidation`, `FocusOnMount`, `DateTotals`) and one
+ * is a client component (`PlaceOrderButton`). A client module reachable from the main barrel is bundled into
  * the document JavaScript of every route that imports the barrel (the `ConsentGallery` measurement
  * in `../index.ts`), and every document layout imports it. Only the checkout route and the
  * gallery import this file.
@@ -15,7 +15,8 @@
  * strings; amounts arrive as `Money` and are formatted here by `formatMoney`.
  *
  * **The islands** (AC-38): `CardCounter` (counter and preview), `BlurValidation` (on-blur
- * messages), `FocusOnMount` (the error summary's focus) and `PlaceOrderButton`'s `useFormStatus`,
+ * messages), `FocusOnMount` (the error summary's focus), `DateTotals` (step 1's summary following
+ * the date) and `PlaceOrderButton`'s `useFormStatus`,
  * 4 096 B Brotli together at most, no network request, no inline script
  * (`tests/unit/checkout-ui-islands.test.ts`).
  */
@@ -24,6 +25,7 @@ export type { BlurValidationProps } from "./BlurValidation.tsx";
 export { ConfirmationRecap } from "./ConfirmationRecap.tsx";
 export type { ConfirmationRecapProps } from "./ConfirmationRecap.tsx";
 export { COUNT_SLOT } from "./counter-slot.ts";
+export { DateTotalsScope, DateTotalsView } from "./DateTotals.tsx";
 export { DemoBanner } from "./DemoBanner.tsx";
 export type { DemoBannerProps } from "./DemoBanner.tsx";
 export { ErrorSummary } from "./ErrorSummary.tsx";

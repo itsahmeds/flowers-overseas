@@ -258,6 +258,17 @@ export async function assessBasket(
   for (const line of draft.lines) {
     lines.push(await assessLine(draft, line, options));
   }
+  return summariseBasket(draft, lines);
+}
+
+/**
+ * The basket's total, notice and gates from its lines, each already assessed: `assessBasket`'s
+ * sums, also read by step 1 for a line priced on another date (TASK-553).
+ */
+export function summariseBasket(
+  draft: Pick<Draft, "currency" | "buyerSaved">,
+  lines: readonly AssessedLine[],
+): BasketAssessment {
   const available = lines.flatMap((entry) =>
     entry.availability.status === "ok" && entry.amount !== null
       ? [{ notice: entry.notice, amount: entry.amount }]

@@ -37,11 +37,14 @@ import { checkoutDeliveryWindow } from "@/modules/geo";
 import type { ReferralQuote } from "@/modules/referrals";
 
 import { type AddressFormModel, addressFormModel } from "./address";
-import { checkoutFacts } from "./dates";
+import { checkoutFacts, stepOneDate } from "./dates";
 import {
+  type AssessOptions,
   type AssessedLine,
   type BasketAssessment,
   assessBasket,
+  assessLine,
+  summariseBasket,
 } from "./basket";
 import {
   type BasketLine,
@@ -56,6 +59,7 @@ import {
   type AppliedDiscount,
   type DiscountFlagReader,
   type DiscountRefusal,
+  type DraftDiscount,
   discountCodesOn,
   discountFlagOf,
   discountLockMinutes,
@@ -63,6 +67,7 @@ import {
 } from "./discount";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
 import {
+  type DraftReductions,
   type ReferralsFlagReader,
   draftReductionsOf,
   referralsFlagOf,
@@ -76,7 +81,9 @@ import {
 import { type ReminderGate, basketReminderOffered } from "./reminders/offer";
 import {
   type DraftTotals,
+  type QuoteCheck,
   deriveLineQuote,
+  linePriceChange,
   lineTotals,
   selectionOf,
 } from "./pricing";
@@ -212,6 +219,28 @@ export interface StepScreen {
    * every screen that draws none.
    */
   readonly account?: AccountScreen | null;
+  /**
+   * Step 1 (spec 010 AC-16, spec 024 AC-8; TASK-553): the basket's money on each date fee the
+   * calendar offers, so the summary shows the total of the date selected before step 1 is saved;
+   * `null` or absent on every other screen.
+   */
+  readonly dateTotals?: DateTotals | null;
+}
+
+/** The basket's money with the line's date set to one date of a fee class (TASK-553). */
+export interface DateVariant {
+  /** The class: the fee its dates' chips show, in minor units; `"0"` for no fee. */
+  readonly key: string;
+  readonly lines: readonly ScreenLine[];
+  readonly total: IntegerMoney | null;
+  readonly discount: AppliedDiscount | null;
+  readonly reductions: StepScreen["reductions"];
+}
+
+/** Step 1's money by date: each selectable date's class, and each class's money. */
+export interface DateTotals {
+  readonly byDate: Readonly<Record<string, string>>;
+  readonly variants: readonly DateVariant[];
 }
 
 export type CheckoutScreen =
@@ -411,12 +440,10 @@ async function calendarFor(
   const days: CalendarDay[] = [];
   for (const day of window.dates) {
     let surcharge: IntegerMoney | null = null;
-    if (
-      day.selectable &&
-      base !== null &&
-      currency !== null &&
-      day.surcharge !== undefined
-    ) {
+    // TASK-553: every selectable date is priced, because the window here is drawn without
+    // spec 005's surcharge dates (`day.surcharge` is never set): the chip's fee is the dated
+    // quote's delta, the same quote saving step 1 signs.
+    if (day.selectable && base !== null && currency !== null) {
       const priced = await deriveLineQuote(
         { ...selection, deliveryDate: day.date },
         currency,
@@ -550,6 +577,209 @@ async function purchaseAttemptsEnded(
   return parsed.orders > 0 && parsed.ended === parsed.orders;
 }
 
+/** One line as every screen lists it, its amounts from its quote (the file header). */
+async function screenLineOf(
+  entry: AssessedLine,
+  locale: LocaleCode,
+  now: Date,
+): Promise<ScreenLine> {
+  const line = entry.line;
+  const product = await getProduct(line.sku).catch(() => null);
+  const tiers = await listTiers(line.sku).catch(() => [] as readonly Tier[]);
+  const tier = tiers.find((candidate) => candidate.tierKey === line.tierKey);
+  return {
+    position: line.position,
+    sku: line.sku,
+    productName: product?.name ?? line.sku,
+    tier:
+      tier === undefined
+        ? null
+        : { labelKey: tier.labelKey, stems: tier.stems },
+    countryIso: line.countryIso,
+    deliveryDate: line.deliveryDate,
+    addonKeys: line.addonKeys,
+    amount: entry.availability.status === "unavailable" ? null : entry.amount,
+    availability: entry.availability,
+    totals:
+      entry.availability.status === "unavailable"
+        ? null
+        : await lineTotals(
+            entry.check === null ? line : { ...line, quote: entry.check.quote },
+            locale,
+            now,
+          ),
+    recipient: line.recipient,
+    card: line.card,
+    stepsCompleted: line.stepsCompleted,
+  };
+}
+
+/** A basket's money as a screen draws it: its lines, then the code and reductions on them. */
+interface BasketMoney {
+  readonly assessed: BasketAssessment;
+  readonly lines: readonly ScreenLine[];
+  readonly applied: DraftDiscount | null;
+  readonly reduced: DraftReductions | null;
+}
+
+/** The code that applies (a friend's larger offer drops it). */
+function discountOf(money: BasketMoney): AppliedDiscount | null {
+  if (money.reduced !== null) return money.reduced.discount;
+  return money.applied?.kind === "applied" ? money.applied.discount : null;
+}
+
+/** What is charged: after the reductions, else after the code, else the lines' sum. */
+function totalOf(money: BasketMoney): IntegerMoney | null {
+  return (
+    money.reduced?.total ?? discountOf(money)?.total ?? money.assessed.total
+  );
+}
+
+function reductionsOf(money: BasketMoney): StepScreen["reductions"] {
+  const reduced = money.reduced;
+  return reduced === null ? null : { quote: reduced.quote, vat: reduced.vat };
+}
+
+/**
+ * Each selectable date of step 1's calendar, keyed by the fee its chip shows (TASK-553): dates
+ * with one fee price the basket alike, so one variant per key serves them all.
+ */
+export function dateFeeKeys(
+  calendar: readonly CalendarDay[],
+): Record<string, string> {
+  return Object.fromEntries(
+    calendar
+      .filter((day) => day.selectable)
+      .map((day) => [day.date, String(day.surcharge?.amountMinor ?? 0)]),
+  );
+}
+
+/**
+ * The line on `date` exactly as saving step 1 would store it (`pricedPatch` in `steps.ts`): the
+ * quote signed for the dated selection, and the amount last seen moved with it unless a price
+ * notice is open. `null` when the date cannot be priced.
+ */
+async function lineOnDate(
+  line: BasketLine,
+  check: QuoteCheck | null,
+  date: string,
+  currency: CurrencyCode,
+  locale: LocaleCode,
+  now: Date,
+): Promise<BasketLine | null> {
+  const quote = await deriveLineQuote(
+    { ...selectionOf(line), deliveryDate: date },
+    currency,
+    locale,
+    now,
+  ).catch(() => null);
+  if (quote === null) return null;
+  const noticeOpen =
+    check?.verdict === "changed" ||
+    linePriceChange({ quote: line.quote, lastSeen: line.lastSeen }) !== null;
+  return {
+    ...line,
+    deliveryDate: date,
+    quote,
+    lastSeen: noticeOpen
+      ? line.lastSeen
+      : { amountMinor: quote.totalMinor, currency: quote.currency },
+  };
+}
+
+/**
+ * Step 1's money for every fee its calendar offers (spec 010 AC-16, spec 024 AC-8; TASK-553):
+ * for each key of `dateFeeKeys`, the basket with the line moved to one date of that key and
+ * re-assessed through the checkout's own pricing, code and reductions, so the summary shows the
+ * selected date's total before step 1 is saved. The saved date's key is the saved basket itself.
+ * A key whose date cannot be priced has no variant. `null` while the line is unavailable.
+ */
+async function dateVariants(input: {
+  readonly draft: Draft;
+  readonly line: BasketLine;
+  readonly calendar: readonly CalendarDay[];
+  readonly saved: BasketMoney;
+  readonly currency: CurrencyCode;
+  readonly options: AssessOptions;
+  readonly moneyOf: (
+    priced: Draft,
+    assessed: BasketAssessment,
+    lines: readonly ScreenLine[],
+  ) => Promise<BasketMoney>;
+}): Promise<{
+  readonly totals: DateTotals;
+  readonly money: ReadonlyMap<string, BasketMoney>;
+} | null> {
+  const { draft, line, saved, options } = input;
+  const entry = saved.assessed.lines.find(
+    (candidate) => candidate.line.position === line.position,
+  );
+  if (entry === undefined || entry.availability.status === "unavailable") {
+    return null;
+  }
+  const byDate = dateFeeKeys(input.calendar);
+  const money = new Map<string, BasketMoney>();
+  const savedDate = line.deliveryDate;
+  // Calendar order: each key is priced on its earliest date, the saved date's key as saved.
+  for (const [date, key] of Object.entries(byDate)) {
+    if (money.has(key)) continue;
+    if (savedDate !== null && byDate[savedDate] === key) {
+      money.set(key, saved);
+      continue;
+    }
+    const moved = await lineOnDate(
+      line,
+      entry.check,
+      date,
+      input.currency,
+      options.locale,
+      options.now,
+    );
+    if (moved === null) continue;
+    const priced: Draft = {
+      ...draft,
+      lines: draft.lines.map((candidate) =>
+        candidate.position === moved.position ? moved : candidate,
+      ),
+    };
+    const assessedLine = await assessLine(priced, moved, options);
+    const assessed = summariseBasket(
+      priced,
+      saved.assessed.lines.map((candidate) =>
+        candidate.line.position === moved.position ? assessedLine : candidate,
+      ),
+    );
+    // The panel names only a saved date; the chosen one is the form's.
+    const shown = {
+      ...(await screenLineOf(assessedLine, options.locale, options.now)),
+      deliveryDate: savedDate,
+    };
+    money.set(
+      key,
+      await input.moneyOf(
+        priced,
+        assessed,
+        saved.lines.map((candidate) =>
+          candidate.position === moved.position ? shown : candidate,
+        ),
+      ),
+    );
+  }
+  return {
+    money,
+    totals: {
+      byDate,
+      variants: [...money.entries()].map(([key, priced]) => ({
+        key,
+        lines: priced.lines,
+        total: totalOf(priced),
+        discount: discountOf(priced),
+        reductions: reductionsOf(priced),
+      })),
+    },
+  };
+}
+
 /** The screen for a request (the file header). */
 export async function checkoutScreen(
   request: ScreenRequest,
@@ -644,37 +874,7 @@ export async function checkoutScreen(
   );
   const lines: ScreenLine[] = [];
   for (const entry of assessed.lines) {
-    const line = entry.line;
-    const product = await getProduct(line.sku).catch(() => null);
-    const tiers = await listTiers(line.sku).catch(() => [] as readonly Tier[]);
-    const tier = tiers.find((candidate) => candidate.tierKey === line.tierKey);
-    lines.push({
-      position: line.position,
-      sku: line.sku,
-      productName: product?.name ?? line.sku,
-      tier:
-        tier === undefined
-          ? null
-          : { labelKey: tier.labelKey, stems: tier.stems },
-      countryIso: line.countryIso,
-      deliveryDate: line.deliveryDate,
-      addonKeys: line.addonKeys,
-      amount: entry.availability.status === "unavailable" ? null : entry.amount,
-      availability: entry.availability,
-      totals:
-        entry.availability.status === "unavailable"
-          ? null
-          : await lineTotals(
-              entry.check === null
-                ? line
-                : { ...line, quote: entry.check.quote },
-              locale,
-              now,
-            ),
-      recipient: line.recipient,
-      card: line.card,
-      stepsCompleted: line.stepsCompleted,
-    });
+    lines.push(await screenLineOf(entry, locale, now));
   }
   const current =
     draft.lines.find((line) => line.position === selected.line) ??
@@ -686,13 +886,14 @@ export async function checkoutScreen(
   const address =
     selected.step === "recipient" ? addressFormModel(current.countryIso) : null;
 
-  // Spec 047 (TASK-447): the applied code on the basket as it stands (an advisory count; the
-  // binding one is at placement), and step 4's control.
-  const deliveries = lines.flatMap((entry) =>
-    entry.totals === null
+  const calendar =
+    selected.step !== "recipient"
       ? []
-      : [{ position: entry.position, totals: entry.totals }],
-  );
+      : plan === null
+        ? await calendarFor(current, draft.mode, currency, locale, now)
+        : (await planCalendar(current.countryIso, plan.deliveries, now)).map(
+            (day) => ({ ...day, surcharge: null, occasionKeys: [] }),
+          );
   // Spec 013 X.2's server-visible conditions on step 3 (TASK-422), read before the code control,
   // which follows the panel onto step 3 (spec 047 §13 Q15 Option B; TASK-448).
   const express =
@@ -712,75 +913,103 @@ export async function checkoutScreen(
       draft.lines.map((entry) => entry.countryIso),
       discountFlagOf(request),
     ));
-  const { applied, lockedMinutes, reduced } = await withDraftConnection(
+  const { lockedMinutes, money, dateTotals } = await withDraftConnection(
     request.connection,
     async (executor) => {
-      if (plan !== null) {
-        return { applied: null, lockedMinutes: null, reduced: null };
-      }
-      const found =
-        codesOn && assessed.total !== null
-          ? await draftDiscountOf(executor, draft, deliveries, now)
-          : null;
       // Spec 050 (TASK-485): `fo_ref` onto the draft once, then both reductions on the basket.
-      const remembered = await rememberReferralCookie(
-        draft,
-        request.referralCookie,
-        now,
-        { executor },
-      );
+      const remembered =
+        plan === null
+          ? await rememberReferralCookie(draft, request.referralCookie, now, {
+              executor,
+            })
+          : null;
+      // Spec 047 (TASK-447): the applied code on the basket as it stands (an advisory count; the
+      // binding one is at placement), then the friend's offer and the credit on what is left.
+      const moneyOf = async (
+        priced: Draft,
+        assessedNow: BasketAssessment,
+        linesNow: readonly ScreenLine[],
+      ): Promise<BasketMoney> => {
+        const none = { assessed: assessedNow, lines: linesNow };
+        if (plan !== null || assessedNow.total === null) {
+          return { ...none, applied: null, reduced: null };
+        }
+        const deliveries = linesNow.flatMap((entry) =>
+          entry.totals === null
+            ? []
+            : [{ position: entry.position, totals: entry.totals }],
+        );
+        const found = codesOn
+          ? await draftDiscountOf(executor, priced, deliveries, now)
+          : null;
+        return {
+          ...none,
+          applied: found,
+          reduced: await draftReductionsOf({
+            executor,
+            draft:
+              remembered === null
+                ? priced
+                : { ...priced, referralCodeId: remembered },
+            deliveries,
+            discount: found?.kind === "applied" ? found.discount : null,
+            sessionCustomerId: request.sessionCustomerId ?? null,
+            now,
+            lock: false,
+            referralsFlag: referralsFlagOf(request),
+          }),
+        };
+      };
+      const saved = await moneyOf(draft, assessed, lines);
+      const byDate =
+        selected.step === "recipient" && plan === null && currency !== null
+          ? await dateVariants({
+              draft,
+              line: current,
+              calendar,
+              saved,
+              currency,
+              options: {
+                locale,
+                now,
+                ...(request.flags === undefined
+                  ? {}
+                  : { flags: request.flags }),
+              },
+              moneyOf,
+            })
+          : null;
       return {
-        applied: found,
         lockedMinutes:
           codesOn && codeStep
             ? await discountLockMinutes(executor, draft.id, now)
             : null,
-        reduced:
-          assessed.total === null
-            ? null
-            : await draftReductionsOf({
-                executor,
-                draft:
-                  remembered === null
-                    ? draft
-                    : { ...draft, referralCodeId: remembered },
-                deliveries,
-                discount: found?.kind === "applied" ? found.discount : null,
-                sessionCustomerId: request.sessionCustomerId ?? null,
-                now,
-                lock: false,
-                referralsFlag: referralsFlagOf(request),
-              }),
+        money:
+          byDate?.money.get(
+            byDate.totals.byDate[
+              stepOneDate(calendar, current.deliveryDate) ?? ""
+            ] ?? "",
+          ) ?? saved,
+        dateTotals: byDate?.totals ?? null,
       };
     },
   );
-  const discount =
-    reduced !== null
-      ? reduced.discount
-      : applied?.kind === "applied"
-        ? applied.discount
-        : null;
+  const applied = money.applied;
+  const discount = discountOf(money);
   return {
     kind: "step",
     step: selected.step,
     line: selected.line,
     mode: draft.mode,
     locale,
-    lines,
-    total: reduced?.total ?? discount?.total ?? assessed.total,
-    notice: assessed.notice,
+    lines: money.lines,
+    total: totalOf(money),
+    notice: money.assessed.notice,
     buyer: draft.buyer,
     reachable: furthestScreen(draft, assessed.reviewReachable),
     reviewReachable: assessed.reviewReachable,
     address: address?.status === "open" ? address : null,
-    calendar:
-      selected.step !== "recipient"
-        ? []
-        : plan === null
-          ? await calendarFor(current, draft.mode, currency, locale, now)
-          : (await planCalendar(current.countryIso, plan.deliveries, now)).map(
-              (day) => ({ ...day, surcharge: null, occasionKeys: [] }),
-            ),
+    calendar,
     addons:
       selected.step === "card" && plan === null
         ? await offeredAddons(current, currency, locale, now)
@@ -792,8 +1021,7 @@ export async function checkoutScreen(
         ? { code: applied.code, refusal: applied.refusal }
         : null,
     discountControl: codesOn && codeStep ? { lockedMinutes } : null,
-    reductions:
-      reduced === null ? null : { quote: reduced.quote, vat: reduced.vat },
+    reductions: reductionsOf(money),
     basketReminder:
       selected.step === "details" &&
       plan === null &&
@@ -809,5 +1037,6 @@ export async function checkoutScreen(
       plan === null
         ? accountScreen(request.access, draft, selected.step, current)
         : null,
+    dateTotals,
   };
 }

@@ -35,6 +35,7 @@ import { COMPANY, controllerName } from "@/config/company";
 import {
   type CalendarDay as CalendarDayEntry,
   type CheckoutScreen,
+  type DateVariant,
   type DiscountEcho,
   type DraftLine,
   bouquetRows,
@@ -72,6 +73,8 @@ import {
 import {
   checkoutButtonClass,
   codeSlot,
+  DateTotalsScope,
+  DateTotalsView,
   DemoBanner,
   DiscountCodeField,
   type DiscountFieldState,
@@ -253,6 +256,22 @@ function valueOf(
   const posted = echo?.values[name];
   if (typeof posted === "string") return posted;
   return saved ?? "";
+}
+
+/**
+ * The date step 1 shows checked: a refused post's, else the line's own while it is selectable,
+ * else, with no date from the product page, the earliest deliverable one (TASK-552).
+ */
+function checkedDate(
+  screen: StepScreen,
+  line: ScreenLine,
+  echo: CheckoutEcho | undefined,
+): string {
+  return valueOf(
+    echo,
+    "deliveryDate",
+    stepOneDate(screen.calendar, line.deliveryDate) ?? undefined,
+  );
 }
 
 function errorOf(
@@ -484,12 +503,7 @@ async function RecipientFields({
   const saved = line.recipient;
   const optional = t("field.optional");
   const country = countryName(all, line.countryIso);
-  // TASK-552: with no date from the product page, the earliest deliverable one is chosen.
-  const date = valueOf(
-    echo,
-    "deliveryDate",
-    stepOneDate(screen.calendar, line.deliveryDate) ?? undefined,
-  );
+  const date = checkedDate(screen, line, echo);
   // "A home" is preselected (the artboard's state): most flowers go to a home, and the choice
   // stays one tap away.
   const placeKind = valueOf(echo, "placeKind", saved?.placeKind ?? "home");
@@ -1836,9 +1850,45 @@ export function referralPieces(
   };
 }
 
+/** The screen with step 1's money for one date fee (TASK-553). */
+function withDateVariant(screen: StepScreen, variant: DateVariant): StepScreen {
+  return {
+    ...screen,
+    lines: variant.lines,
+    total: variant.total,
+    discount: variant.discount,
+    reductions: variant.reductions,
+  };
+}
+
+/**
+ * Step 1's money for the date it shows checked (spec 010 AC-16, spec 024 AC-8; TASK-553): the
+ * screen with that date's variant, the variant's key, and whether another date's fee would
+ * change the summary, which then follows the radios.
+ */
+function checkedDateMoney(
+  screen: StepScreen,
+  echo: CheckoutEcho | undefined,
+): { screen: StepScreen; key: string | null; follows: boolean } {
+  const totals = screen.dateTotals ?? null;
+  const line =
+    screen.lines.find((candidate) => candidate.position === screen.line) ??
+    screen.lines[0];
+  if (totals === null || screen.step !== "recipient" || line === undefined) {
+    return { screen, key: null, follows: false };
+  }
+  const key = totals.byDate[checkedDate(screen, line, echo)] ?? null;
+  const variant = totals.variants.find((entry) => entry.key === key);
+  return {
+    screen: variant === undefined ? screen : withDateVariant(screen, variant),
+    key,
+    follows: totals.variants.some((entry) => entry.key !== key),
+  };
+}
+
 /** A step of the checkout: banner, progress, the step's form, the summary, the phone's bar. */
 export async function CheckoutStepPage({
-  screen,
+  screen: given,
   action,
   echo,
   signOut,
@@ -1850,6 +1900,9 @@ export async function CheckoutStepPage({
   /** Spec 010 §14 A-founder-2026-10-22b item 5 (TASK-419): "Not you? Sign out". */
   readonly signOut?: SignOutAction;
 }): Promise<ReactElement> {
+  // TASK-553: step 1's money is the checked date's, before step 1 is saved.
+  const dated = checkedDateMoney(given, echo);
+  const screen = dated.screen;
   const { t, all, rich } = await translators(screen.locale);
   const locale = screen.locale;
   const current = STEP_INDEX[screen.step];
@@ -1862,10 +1915,7 @@ export async function CheckoutStepPage({
     name: t(STEP_NAMES[id]),
     ...(index < current && index <= reachable ? { href: `?step=${id}` } : {}),
   }));
-  const summary = summaryFor(screen, all, t);
-  const total = screen.total;
   const discount = discountPieces(screen, echo, action, t, all);
-  const referral = referralPieces(screen, action, t);
   // Spec 050 (AC-20; TASK-486): the friend's offer or the credit changed between step 4 and Pay.
   const reductionsChanged =
     echo?.reductionsChanged === undefined ? null : (
@@ -1963,7 +2013,190 @@ export async function CheckoutStepPage({
     </>
   );
 
-  return (
+  // TASK-553: the summary's money, drawn for one screen; on step 1 once per date fee.
+  const moneyParts = (
+    view: StepScreen,
+  ): Record<"mini" | "panel" | "sticky", ReactNode> => {
+    const line =
+      view.lines.find((candidate) => candidate.position === view.line) ??
+      view.lines[0];
+    const total = view.total;
+    const summary = summaryFor(view, all, t);
+    const discount = discountPieces(view, echo, action, t, all);
+    const referral = referralPieces(view, action, t);
+    return {
+      mini: (
+        <>
+          {total === null || line === undefined ? null : (
+            <OrderSummaryMini
+              label={t("summary.mini", { product: line.productName })}
+              locale={locale}
+              total={total}
+            />
+          )}
+        </>
+      ),
+      panel: (
+        <>
+          {total === null || line === undefined ? null : (
+            <OrderSummaryPanel
+              id="co-summary"
+              includedLabel={t("summary.included")}
+              item={{
+                name: line.productName,
+                details: [
+                  tierText(all, line),
+                  ...(line.deliveryDate === null
+                    ? []
+                    : [
+                        [
+                          formatDate(
+                            day(line.deliveryDate),
+                            locale,
+                            "deliveryDate",
+                            ZONE,
+                          ),
+                          line.recipient?.address["city"],
+                        ]
+                          .filter((part) => part !== undefined && part !== "")
+                          .join(" · "),
+                      ]),
+                ],
+                ...(photo === null ? {} : { image: photo }),
+              }}
+              lineLabels={screen.step === "review" ? "plain" : "caps"}
+              // On a phone steps 1 and 2 show only the mini summary; step 3 continues the review
+              // card with the lines and the total, no title or photo (the mobile boards).
+              className={
+                screen.step === "review"
+                  ? "max-lg:shadow-letter max-lg:z-1 max-lg:-mt-[28px] max-lg:rounded-t-none max-lg:bg-none max-lg:px-[18px] max-lg:pt-0"
+                  : "max-lg:hidden"
+              }
+              {...(screen.step === "review"
+                ? { headClassName: "max-lg:hidden" }
+                : {})}
+              // Step 3's panel ends with the place control (the board draws no promise line).
+              {...(screen.step === "review" ? {} : { footer: promise })}
+              lines={summary.lines}
+              {...(discount.line === undefined
+                ? {}
+                : { discountLine: discount.line })}
+              {...(discount.control === undefined &&
+              referral.notes === null &&
+              reductionsChanged === null
+                ? {}
+                : {
+                    discountControl: (
+                      <>
+                        {reductionsChanged}
+                        {referral.notes}
+                        {discount.control}
+                      </>
+                    ),
+                  })}
+              reductionLines={referral.lines}
+              locale={locale}
+              title={t("summary.title")}
+              total={total}
+              totalLabel={t("summary.total")}
+              // Steps 2 and 3 echo the card (one delivery's, on step 3); step 4's review list
+              // already shows it (the boards).
+              {...((screen.step === "card" ||
+                (screen.step === "details" && screen.lines.length === 1)) &&
+              line.card !== null &&
+              line.card.cardMessage !== ""
+                ? {
+                    card: {
+                      message: line.card.cardMessage,
+                      ...(line.card.signAs === ""
+                        ? {}
+                        : { signature: line.card.signAs }),
+                    },
+                  }
+                : {})}
+              {...(screen.step === "review" && paying
+                ? {
+                    vatLines: summary.vat,
+                    currencyLine: t("price.currencyLine", {
+                      buyerCurrency: total.currency,
+                    }),
+                  }
+                : screen.step === "review"
+                  ? {
+                      vatLines: summary.vat,
+                      currencyLine: t("price.currencyLine", {
+                        buyerCurrency: total.currency,
+                      }),
+                      action: (
+                        <StepForm action={action} id={CHECKOUT_FORM_IDS.place}>
+                          <PlaceArea
+                            screen={screen}
+                            {...(echo?.refused === undefined
+                              ? {}
+                              : { refused: echo.refused })}
+                          />
+                        </StepForm>
+                      ),
+                    }
+                  : {})}
+            />
+          )}
+        </>
+      ),
+      sticky: (
+        <>
+          {total === null ? null : (
+            <StickyTotalBar
+              locale={locale}
+              total={total}
+              totalLabel={t("summary.total")}
+              // The daily cap leaves no place control, in the panel or here (AC-27); in `test` and
+              // `live` the pay button is the panel's own, under the Element (spec 013).
+              {...((screen.step === "review" && echo?.refused === "cap") ||
+              (screen.step === "review" && paying)
+                ? {}
+                : {
+                    action: (
+                      <SubmitButton
+                        form={
+                          screen.step === "review"
+                            ? CHECKOUT_FORM_IDS.place
+                            : CHECKOUT_FORM_IDS.step
+                        }
+                        size="bar"
+                      >
+                        {screen.step === "review"
+                          ? t("demo.place")
+                          : t(CONTINUE_LABELS[screen.step])}
+                      </SubmitButton>
+                    ),
+                  })}
+            />
+          )}
+        </>
+      ),
+    };
+  };
+  const own = moneyParts(screen);
+  const variants = dated.follows
+    ? (given.dateTotals?.variants ?? []).map(
+        (variant) =>
+          [variant.key, moneyParts(withDateVariant(given, variant))] as const,
+      )
+    : null;
+  const follow = (part: "mini" | "panel" | "sticky"): ReactNode =>
+    variants === null ? (
+      own[part]
+    ) : (
+      <DateTotalsView
+        fallback={own[part]}
+        views={Object.fromEntries(
+          variants.map(([key, parts]) => [key, parts[part]]),
+        )}
+      />
+    );
+
+  const page = (
     <>
       {screen.mode === "demo" || screen.mode === "test" ? (
         <DemoBanner
@@ -1996,13 +2229,7 @@ export async function CheckoutStepPage({
               locale={locale}
               steps={steps}
             />
-            {total === null || line === undefined ? null : (
-              <OrderSummaryMini
-                label={t("summary.mini", { product: line.productName })}
-                locale={locale}
-                total={total}
-              />
-            )}
+            {follow("mini")}
             <div className="grid gap-[18px]">
               {screen.step === "recipient" &&
               screen.line === 1 &&
@@ -2186,140 +2413,21 @@ export async function CheckoutStepPage({
               )}
             </div>
           </div>
-          {total === null || line === undefined ? null : (
-            <OrderSummaryPanel
-              id="co-summary"
-              includedLabel={t("summary.included")}
-              item={{
-                name: line.productName,
-                details: [
-                  tierText(all, line),
-                  ...(line.deliveryDate === null
-                    ? []
-                    : [
-                        [
-                          formatDate(
-                            day(line.deliveryDate),
-                            locale,
-                            "deliveryDate",
-                            ZONE,
-                          ),
-                          line.recipient?.address["city"],
-                        ]
-                          .filter((part) => part !== undefined && part !== "")
-                          .join(" · "),
-                      ]),
-                ],
-                ...(photo === null ? {} : { image: photo }),
-              }}
-              lineLabels={screen.step === "review" ? "plain" : "caps"}
-              // On a phone steps 1 and 2 show only the mini summary; step 3 continues the review
-              // card with the lines and the total, no title or photo (the mobile boards).
-              className={
-                screen.step === "review"
-                  ? "max-lg:shadow-letter max-lg:z-1 max-lg:-mt-[28px] max-lg:rounded-t-none max-lg:bg-none max-lg:px-[18px] max-lg:pt-0"
-                  : "max-lg:hidden"
-              }
-              {...(screen.step === "review"
-                ? { headClassName: "max-lg:hidden" }
-                : {})}
-              // Step 3's panel ends with the place control (the board draws no promise line).
-              {...(screen.step === "review" ? {} : { footer: promise })}
-              lines={summary.lines}
-              {...(discount.line === undefined
-                ? {}
-                : { discountLine: discount.line })}
-              {...(discount.control === undefined &&
-              referral.notes === null &&
-              reductionsChanged === null
-                ? {}
-                : {
-                    discountControl: (
-                      <>
-                        {reductionsChanged}
-                        {referral.notes}
-                        {discount.control}
-                      </>
-                    ),
-                  })}
-              reductionLines={referral.lines}
-              locale={locale}
-              title={t("summary.title")}
-              total={total}
-              totalLabel={t("summary.total")}
-              // Steps 2 and 3 echo the card (one delivery's, on step 3); step 4's review list
-              // already shows it (the boards).
-              {...((screen.step === "card" ||
-                (screen.step === "details" && screen.lines.length === 1)) &&
-              line.card !== null &&
-              line.card.cardMessage !== ""
-                ? {
-                    card: {
-                      message: line.card.cardMessage,
-                      ...(line.card.signAs === ""
-                        ? {}
-                        : { signature: line.card.signAs }),
-                    },
-                  }
-                : {})}
-              {...(screen.step === "review" && paying
-                ? {
-                    vatLines: summary.vat,
-                    currencyLine: t("price.currencyLine", {
-                      buyerCurrency: total.currency,
-                    }),
-                  }
-                : screen.step === "review"
-                  ? {
-                      vatLines: summary.vat,
-                      currencyLine: t("price.currencyLine", {
-                        buyerCurrency: total.currency,
-                      }),
-                      action: (
-                        <StepForm action={action} id={CHECKOUT_FORM_IDS.place}>
-                          <PlaceArea
-                            screen={screen}
-                            {...(echo?.refused === undefined
-                              ? {}
-                              : { refused: echo.refused })}
-                          />
-                        </StepForm>
-                      ),
-                    }
-                  : {})}
-            />
-          )}
+          {follow("panel")}
         </div>
       </div>
-      {total === null ? null : (
-        <StickyTotalBar
-          locale={locale}
-          total={total}
-          totalLabel={t("summary.total")}
-          // The daily cap leaves no place control, in the panel or here (AC-27); in `test` and
-          // `live` the pay button is the panel's own, under the Element (spec 013).
-          {...((screen.step === "review" && echo?.refused === "cap") ||
-          (screen.step === "review" && paying)
-            ? {}
-            : {
-                action: (
-                  <SubmitButton
-                    form={
-                      screen.step === "review"
-                        ? CHECKOUT_FORM_IDS.place
-                        : CHECKOUT_FORM_IDS.step
-                    }
-                    size="bar"
-                  >
-                    {screen.step === "review"
-                      ? t("demo.place")
-                      : t(CONTINUE_LABELS[screen.step])}
-                  </SubmitButton>
-                ),
-              })}
-        />
-      )}
+      {follow("sticky")}
     </>
+  );
+  return variants === null ? (
+    page
+  ) : (
+    <DateTotalsScope
+      byDate={given.dateTotals?.byDate ?? {}}
+      initial={dated.key}
+    >
+      {page}
+    </DateTotalsScope>
   );
 }
 
