@@ -2,7 +2,8 @@
  * Spec 024 TASK-497, unit layer: the date grid with calendar rows and capacity (T-13, T-14, T-18,
  * T-19), the chip's order-by and fully booked text (AC-13, AC-18), the all-booked notice and its
  * next date (AC-11), `unavoidableSurcharge` and `fromPrice`'s headline rule (T-10), the pressure
- * patterns over every buyer message (T-27 message half) and no capacity number in any grid value
+ * patterns over every buyer message and the rendered picker in four locales (T-27 message and
+ * render halves; TASK-497 carry-forward) and no capacity number in any grid value
  * (AC-28). Each assertion names the one value it expects.
  */
 import { NextIntlClientProvider } from "next-intl";
@@ -403,6 +404,74 @@ describe("AC-27: pressure patterns", () => {
       walk(JSON.parse(readFileSync(file, "utf8")), "", locale);
     }
     expect(found).toStrictEqual([]);
+  });
+});
+
+describe("AC-27: the rendered picker with peak, order-by, full and all-booked states", () => {
+  /** The text a buyer reads: tags dropped, attributes kept apart from it. */
+  const textOf = (html: string): string =>
+    html.replace(/<[^>]+>/gu, " ").replace(/&#x27;|&#39;/gu, "'");
+
+  const picker = (
+    locale: "en" | "en-gb" | "de" | "pl",
+    delivery: ProductView["delivery"],
+  ): string =>
+    renderToStaticMarkup(
+      <NextIntlClientProvider
+        locale={locale}
+        messages={loadMessages(locale, ["catalog", "delivery", "product"])}
+        timeZone="UTC"
+      >
+        <DeliveryDatePicker
+          country="Poland"
+          delivery={delivery}
+          locale={locale}
+          look="buy"
+          selectedDate={delivery.dates.find((d) => d.selectable)?.date ?? ""}
+        />
+      </NextIntlClientProvider>,
+    );
+
+  // Wednesday 10 February 2027, 09:00 Warsaw: Valentine's is open with its order-by and a fee,
+  // the 11th is full.
+  const at = "2027-02-10T08:00:00Z";
+  const open = grid(at, {
+    capacity: [{ date: "2027-02-11", state: "full" }],
+  });
+  const withFee = {
+    ...open,
+    dates: open.dates.map((day) =>
+      day.date === "2027-02-14"
+        ? { ...day, surcharge: { amountMinor: 2500, currency: "PLN" } }
+        : day,
+    ),
+  } as ProductView["delivery"];
+  const allFull = grid(at, {
+    capacity: Array.from({ length: 14 }, (_, offset) => ({
+      date: addDays("2027-02-10", offset),
+      state: "full" as const,
+    })),
+  }) as ProductView["delivery"];
+
+  for (const locale of ["en", "en-gb", "de", "pl"] as const) {
+    it(`${locale}: no pressure pattern in the chips, the order-by line or the notice`, () => {
+      const chips = picker(locale, withFee);
+      const booked = picker(locale, allFull);
+      // The fixture renders the states it is about: the fee, the order-by line, a full chip.
+      expect(chips).toContain('data-fo-date-fee="surcharge"');
+      expect(chips).toContain("data-fo-date-order-by-line");
+      expect(
+        withFee.dates.find((d) => d.date === "2027-02-11")?.reasonKey,
+      ).toBe("delivery.reason.fullyBooked");
+      expect(booked).toContain("data-fo-all-booked");
+      expect(pressureMatches(textOf(chips), locale)).toStrictEqual([]);
+      expect(pressureMatches(textOf(booked), locale)).toStrictEqual([]);
+    });
+  }
+
+  it("the same read catches a planted remaining count", () => {
+    const planted = `${picker("en", withFee)}<p>Only 3 left for this date</p>`;
+    expect(pressureMatches(textOf(planted), "en")).not.toStrictEqual([]);
   });
 });
 
