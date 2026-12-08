@@ -131,9 +131,9 @@ export interface PublishHomeCounts {
 }
 
 /**
- * `roles` is its own argument, not a key of `actor`: the actor goes to `withAdminContext` as it is,
- * and its strict schema refuses any key but its own (TASK-530, QA-04: a `roles` key there made
- * `/admin` a 500 for every admin).
+ * `roles` is its own argument, and only the actor's `userId` and `requestId` go to
+ * `withAdminContext`, whose strict schema refuses any other key (TASK-530, QA-04: a `roles` key
+ * there made `/admin` a 500 for every admin).
  */
 export async function publishHomeCounts(
   actor: DbActor & { readonly userId: string },
@@ -145,7 +145,12 @@ export async function publishHomeCounts(
     manifest === null
       ? undefined
       : await existenceDiff({ urls: manifest.urls });
-  return run({ ...actor, action: PUBLISH_ACTIONS.home }, async (db) => {
+  const context = {
+    userId: actor.userId,
+    requestId: actor.requestId,
+    action: PUBLISH_ACTIONS.home,
+  };
+  return run(context, async (db) => {
     const granted = await db
       .select({ locale: reviewerLocale.localeCode })
       .from(reviewerLocale)

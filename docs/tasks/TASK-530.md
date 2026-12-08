@@ -32,7 +32,9 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 05:25: QA-01..03 (sign-in pages `strict-origin`, `src/lib/auth/referrer.ts`) and QA-04 (`publishHomeCounts(actor, roles)`) with unit tests; draft PR #633.
+- 2026-12-08 05:27: QA-27 (`adminOccasionName`, the calendar reads the `catalog` namespace) with a unit test.
+- 2026-12-08 05:31: QA-28 (`-reviews` maps to the reviews page; the manifest writer drops routes prerendered as 404) with unit tests; e2e `tests/e2e/sign-in-origin.spec.ts`. Next: clean-env build in the slot, a local Chromium run of the e2e, finish.
 
 ## Result
 
