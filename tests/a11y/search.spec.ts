@@ -155,14 +155,11 @@ for (const size of SIZES) {
       );
     });
 
-    test("the opened suggestions listbox: axe clean", async ({ page }) => {
-      // Known defect, found by this gate (TASK-410 carry-forward): each `role="option"` holds an
-      // `<a>` (`src/modules/ui/search/SearchSuggest.tsx` L285 to L287, the shape AC-44 words), which
-      // axe reports as `nested-interactive` (serious) on every product and link option. Marked as
-      // an expected failure so the a11y job stays a gate for everything else; once the options
-      // are fixed this test passes, Playwright reports it as unexpectedly passing, and the marker
-      // goes.
-      test.fail(true, "nested-interactive on the suggestion options");
+    test("the opened suggestions listbox: axe clean, options are links with nothing inside", async ({
+      page,
+    }) => {
+      // TASK-410 found `nested-interactive` (serious) here: each `role="option"` held an `<a>`.
+      // TASK-551 made each suggestion the `<a role="option">` itself; this case is its gate.
       await page.goto("/en");
       await atRest(page);
       const field = page.locator(FIELD).first();
@@ -172,6 +169,23 @@ for (const size of SIZES) {
       await expect(listbox).toBeVisible();
       await expect(field).toHaveAttribute("aria-expanded", "true");
       expect(await blocking(page, HEADER)).toEqual([]);
+      const options = listbox.locator("[role=option]");
+      expect(await options.count()).toBeGreaterThan(1);
+      expect(
+        await options.evaluateAll((nodes) =>
+          nodes
+            .filter((node) =>
+              node.querySelector(
+                "a, button, input, select, textarea, [tabindex]",
+              ),
+            )
+            .map((node) => node.id),
+        ),
+      ).toEqual([]);
+      await expect(
+        listbox.locator("a[role=option][href]").first(),
+      ).toBeVisible();
+      expect(await smallTargets(page, "#header-search-lb")).toEqual([]);
     });
   });
 }

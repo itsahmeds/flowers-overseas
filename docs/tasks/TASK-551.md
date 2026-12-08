@@ -32,7 +32,10 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 (I551): each suggestion is now the `<a role="option">` itself inside a
+  `div[role=listbox]` (no nested link); TASK-410's listbox axe case loses `test.fail` and checks
+  no option holds a focusable descendant plus 44 px; an e2e case for Enter and click following the
+  href. Baseline build measured first (suggest chunk 1,836 B br). Next: gates, build, axe run.
 
 ## Result
 
