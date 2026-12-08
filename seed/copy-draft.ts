@@ -42,11 +42,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import {
+  type ClosingSentences,
   COPY_DRAFT_LOCALES,
   COPY_SOURCE_LOCALE,
   FLORIST_SENTENCE_KEY,
+  HUB_FLORIST_SENTENCE_KEY,
   SEED_COPY_ENTITIES,
   type SeedCopyFileEntity,
+  closingSentence,
+  copyRowKey,
   copySourceHash,
   endsWithFloristSentence,
   replaceTrailingSentence,
@@ -96,8 +100,11 @@ export interface CopyDraftFileReport {
 }
 
 export interface CopyDraftReport {
-  /** `draft` filled a machine-drafted locale; `sync` only re-flowed the closing sentence. */
-  readonly mode: "draft" | "sync";
+  /**
+   * `draft` filled a machine-drafted locale; `sync` only re-flowed the closing sentence;
+   * `restamp` re-flowed it and re-stamped `sourceHash` on listed rows only.
+   */
+  readonly mode: "draft" | "sync" | "restamp";
   readonly locale: string;
   readonly files: readonly CopyDraftFileReport[];
 }
@@ -108,19 +115,19 @@ export interface CopyDraftOptions {
   readonly provider?: CopyDraftProvider;
   readonly dryRun?: boolean;
   /**
-   * The target locale's `catalog.floristSentence`. Passed in rather than read here, because the
-   * message catalogues are `scripts/i18n-draft.ts`'s to load and this module must stay a pure
-   * function of its inputs plus the copy files.
+   * The target locale's `catalog.floristSentence` and `catalog.hubFloristSentence`. Passed in
+   * rather than read here, because the message catalogues are `scripts/i18n-draft.ts`'s to load
+   * and this module must stay a pure function of its inputs plus the copy files.
    */
-  readonly floristSentence: string;
+  readonly closingSentences: ClosingSentences;
   /**
-   * The **source** locale's `catalog.floristSentence`, so the drafter can strip the English
-   * closing sentence off the English description before handing the body to the provider and put
-   * the target locale's sentence back on. Without it a draft would carry two closing sentences
-   * the first time the wording is changed — the bug `tests/unit/seed-copy.test.ts`'s
+   * The **source** locale's two closing sentences, so the drafter can strip the English closing
+   * sentence off the English description before handing the body to the provider and put the
+   * target locale's sentence back on. Without it a draft would carry two closing sentences the
+   * first time the wording is changed — the bug `tests/unit/seed-copy.test.ts`'s
    * re-synchronisation case exists to prevent.
    */
-  readonly sourceFloristSentence: string;
+  readonly sourceClosingSentences: ClosingSentences;
 }
 
 /** Two-space indent and one trailing newline: what Prettier prints for a JSON file. */
@@ -170,7 +177,7 @@ function protectedRow(row: SeedCopy): boolean {
  * `dryRun` is set.
  */
 export function draftCopyLocale(options: CopyDraftOptions): CopyDraftReport {
-  const { root, locale, floristSentence, sourceFloristSentence } = options;
+  const { root, locale } = options;
   const provider = options.provider ?? echoCopyDraftProvider;
   const dryRun = options.dryRun ?? false;
 
@@ -187,6 +194,11 @@ export function draftCopyLocale(options: CopyDraftOptions): CopyDraftReport {
     if (source === undefined) continue;
     const existing = readCopyFile(root, locale, entity) ?? [];
     const byKey = new Map(existing.map((row) => [row.key, row]));
+    const floristSentence = closingSentence(entity, options.closingSentences);
+    const sourceFloristSentence = closingSentence(
+      entity,
+      options.sourceClosingSentences,
+    );
 
     const outcomes: CopyDraftOutcome[] = [];
     const rows: SeedCopy[] = [];
@@ -318,8 +330,9 @@ function writeCopyFile({
 
 /**
  * `pnpm i18n:draft --sync-copy` for one locale: rewrite the **closing sentence** of every
- * description in that locale's copy files from its `catalog.floristSentence`, and change nothing
- * else (spec 006 §7).
+ * description in that locale's copy files from its key for the row's entity
+ * (`catalog.floristSentence` for a product, `catalog.hubFloristSentence` for a category or an
+ * occasion), and change nothing else (spec 006 §7, §14 A-orchestrator-2026-12-09b).
  *
  * This is what discharges "a rewording is one catalogue edit in four locales rather than 84
  * description edits" for the *authored* locales, where there is no draft to regenerate: edit the
@@ -330,40 +343,119 @@ function writeCopyFile({
 export function syncCopyLocale(options: {
   readonly root: string;
   readonly locale: string;
-  readonly floristSentence: string;
+  readonly closingSentences: ClosingSentences;
   readonly dryRun?: boolean;
 }): CopyDraftReport {
-  const { root, locale, floristSentence } = options;
+  const { root, locale } = options;
   const dryRun = options.dryRun ?? false;
   const files: CopyDraftFileReport[] = [];
 
   for (const entity of SEED_COPY_ENTITIES) {
     const existing = readCopyFile(root, locale, entity);
     if (existing === undefined) continue;
+    const sentence = closingSentence(entity, options.closingSentences);
 
     const outcomes: CopyDraftOutcome[] = [];
     const rows = existing.map((row) => {
-      if (
-        row.descriptionMd === undefined ||
-        endsWithFloristSentence(row.descriptionMd, floristSentence)
-      ) {
-        outcomes.push({ key: row.key, action: "kept" });
-        return row;
-      }
-      outcomes.push({ key: row.key, action: "written" });
-      return {
-        ...row,
-        descriptionMd: replaceTrailingSentence(
-          row.descriptionMd,
-          floristSentence,
-        ),
-      };
+      const synced = keepFreshRow(row, sentence);
+      outcomes.push({
+        key: row.key,
+        action: synced === row ? "kept" : "written",
+      });
+      return synced;
     });
 
     files.push(writeCopyFile({ root, locale, entity, rows, outcomes, dryRun }));
   }
 
   return { mode: "sync", locale, files };
+}
+
+/**
+ * `pnpm i18n:draft --restamp-copy <entity>:<key> ...` for one drafted locale (spec 006 §14
+ * A-orchestrator-2026-12-09b, ruling 3): for each **listed** row that is a machine draft and
+ * unreviewed, re-flow its closing sentence from the locale's key for its entity and set its
+ * `sourceHash` to the current `en` row's; every other byte of the row stays. A listed row that is
+ * `human` or `reviewed: true` is left as it is and reported `stale` when its source or sentence
+ * moved, as a draft run reports it. An unlisted row is never touched, and the draft provider is
+ * never called. Refuses to run without a list, or with a listed row the locale does not have.
+ */
+export function restampCopyLocale(options: {
+  readonly root: string;
+  readonly locale: string;
+  readonly closingSentences: ClosingSentences;
+  readonly rows: readonly string[];
+  readonly dryRun?: boolean;
+}): CopyDraftReport {
+  const { root, locale } = options;
+  const dryRun = options.dryRun ?? false;
+  if (!(COPY_DRAFT_LOCALES as readonly string[]).includes(locale)) {
+    throw new Error(
+      `--restamp-copy restamps a drafted locale (${COPY_DRAFT_LOCALES.join(", ")}), not \`${locale}\``,
+    );
+  }
+  if (options.rows.length === 0) {
+    throw new Error(
+      "--restamp-copy needs an explicit list of `<entity>:<key>` rows; it never restamps a whole locale (spec 006 §14 A-orchestrator-2026-12-09b)",
+    );
+  }
+
+  const files = SEED_COPY_ENTITIES.flatMap((entity) => {
+    const source = readCopyFile(root, COPY_SOURCE_LOCALE, entity);
+    const existing = readCopyFile(root, locale, entity);
+    return source === undefined || existing === undefined
+      ? []
+      : [{ entity, source, existing }];
+  });
+  const known = new Set(
+    files.flatMap(({ existing }) =>
+      existing.map((row) => copyRowKey(row.entity, row.key)),
+    ),
+  );
+  const unknown = options.rows.filter((id) => !known.has(id));
+  if (unknown.length > 0) {
+    throw new Error(
+      `--restamp-copy: \`${locale}\` has no row ${unknown.join(", ")}`,
+    );
+  }
+
+  const listed = new Set(options.rows);
+  return {
+    mode: "restamp",
+    locale,
+    files: files.map(({ entity, source, existing }) => {
+      const hashes = new Map(
+        source.map((row) => [row.key, copySourceHash(row)]),
+      );
+      const sentence = closingSentence(entity, options.closingSentences);
+      const outcomes: CopyDraftOutcome[] = [];
+      const rows = existing.map((row) => {
+        if (!listed.has(copyRowKey(row.entity, row.key))) return row;
+        const restamped = restampRow(row, sentence, hashes.get(row.key) ?? "");
+        outcomes.push({ key: row.key, action: restamped.action });
+        return restamped.row;
+      });
+      return writeCopyFile({ root, locale, entity, rows, outcomes, dryRun });
+    }),
+  };
+}
+
+/** One listed row of `restampCopyLocale`: restamped, kept as it is, or protected and stale. */
+function restampRow(
+  row: SeedCopy,
+  sentence: string,
+  hash: string,
+): { readonly row: SeedCopy; readonly action: CopyDraftAction } {
+  if (protectedRow(row)) {
+    const fresh = row.sourceHash === hash && keepFreshRow(row, sentence) === row;
+    return { row, action: fresh ? "kept" : "stale" };
+  }
+  const restamped = { ...keepFreshRow(row, sentence), sourceHash: hash };
+  return {
+    row: restamped,
+    action:
+      JSON.stringify(restamped) === JSON.stringify(row) ? "kept" : "written",
+  };
 }
 
 function draftRow({
@@ -422,8 +514,8 @@ function draftRow({
 }
 
 /**
- * A fresh machine row as it stands, with its closing sentence re-flowed to the locale's
- * `catalog.floristSentence` when that has moved. Returns the same object when nothing changes, so
+ * A row as it stands, with its closing sentence re-flowed to `floristSentence` (the locale's key
+ * for the row's entity) when that has moved. Returns the same object when nothing changes, so
  * the caller can report "kept".
  */
 export function keepFreshRow(row: SeedCopy, floristSentence: string): SeedCopy {
@@ -451,6 +543,21 @@ export function formatCopyDraftReport(report: CopyDraftReport): string {
   if (report.files.length === 0) {
     return `i18n:draft ${report.locale}: no catalogue copy in seed/data/${seedCopyPath(COPY_SOURCE_LOCALE, "product")}`;
   }
+  const keys = `\`${FLORIST_SENTENCE_KEY}\` (products) and \`${HUB_FLORIST_SENTENCE_KEY}\` (categories and occasions)`;
+  if (report.mode === "restamp") {
+    // One line per row it changed (spec 006 §14 A-orchestrator-2026-12-09b, ruling 3).
+    return [
+      ...report.files.flatMap((file) =>
+        file.outcomes
+          .filter((outcome) => outcome.action !== "kept")
+          .map(
+            (outcome) =>
+              `${file.path}#${outcome.key}: ${outcome.action === "written" ? (file.written ? "restamped" : "would restamp") : "stale (human or reviewed, left as it is)"}`,
+          ),
+      ),
+      `${report.locale}: closing sentence from ${keys} and the \`en\` sourceHash, on the listed rows only; the draft provider was not called`,
+    ].join("\n");
+  }
   const lines = report.files.map((file) => {
     const count = (action: CopyDraftAction): number =>
       file.outcomes.filter((outcome) => outcome.action === action).length;
@@ -473,8 +580,8 @@ export function formatCopyDraftReport(report: CopyDraftReport): string {
   }
   lines.push(
     report.mode === "draft"
-      ? `every drafted row is \`translationStatus: "machine", reviewed: false\` — ${report.locale} product pages stay non-indexable until a native reviewer approves them (spec 006 AC-5); the closing sentence comes from \`${FLORIST_SENTENCE_KEY}\``
-      : `${report.locale}: closing sentence re-flowed from \`${FLORIST_SENTENCE_KEY}\`; nothing else in a description was touched (spec 006 §7)`,
+      ? `every drafted row is \`translationStatus: "machine", reviewed: false\` — ${report.locale} product pages stay non-indexable until a native reviewer approves them (spec 006 AC-5); the closing sentence comes from ${keys}`
+      : `${report.locale}: closing sentence re-flowed from ${keys}; nothing else in a description was touched (spec 006 §7)`,
   );
   return lines.join("\n");
 }
