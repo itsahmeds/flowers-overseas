@@ -317,44 +317,48 @@ describe.skipIf(server.url === undefined)(
         const code = await codeOf(partner.id);
         const before = await partnerRow(code);
         const membersBefore = await members(partner.id);
+        // The forced failure refuses only the two addresses of this case, so the trigger stays for
+        // the file's life and goes with its scratch database. SECURITY DEFINER: it reads `users`
+        // past the runtime role's RLS.
         await scratch.sql.unsafe(`
-          CREATE FUNCTION public.it_refuse_member() RETURNS trigger LANGUAGE plpgsql AS $fn$
-          BEGIN RAISE EXCEPTION 'IT_FORCED_SYNC_FAILURE'; END; $fn$;
+          CREATE FUNCTION public.it_refuse_member() RETURNS trigger LANGUAGE plpgsql
+            SECURITY DEFINER SET search_path = pg_catalog, public AS $fn$
+          BEGIN
+            IF EXISTS (SELECT 1 FROM public.users u WHERE u.id = NEW.user_id
+                       AND u.email IN ('after-failure@example.test', 'new-failure@example.test')) THEN
+              RAISE EXCEPTION 'IT_FORCED_SYNC_FAILURE';
+            END IF;
+            RETURN NEW;
+          END; $fn$;
           CREATE TRIGGER it_refuse_member BEFORE INSERT ON public.partner_member
             FOR EACH ROW EXECUTE FUNCTION public.it_refuse_member();`);
-        try {
-          expect(
-            causeOf(
-              await changeEmail(code, "after-failure@example.test").catch(
-                (error: unknown) => error,
-              ),
+        expect(
+          causeOf(
+            await changeEmail(code, "after-failure@example.test").catch(
+              (error: unknown) => error,
             ),
-          ).toMatch(/IT_FORCED_SYNC_FAILURE/u);
-          const failedCode = make.unique("pl-access-fail-");
-          expect(
-            causeOf(
-              await createPartner(
-                actor,
-                {
-                  ...PROFILE,
-                  contactEmail: "new-failure@example.test",
-                  code: failedCode,
-                },
-                run,
-              ).catch((error: unknown) => error),
-            ),
-          ).toMatch(/IT_FORCED_SYNC_FAILURE/u);
-          const created =
-            await scratch.sql`SELECT 1 FROM fulfillment_partner WHERE code = ${failedCode}`;
-          expect(created.length).toBe(0);
-          const users =
-            await scratch.sql`SELECT 1 FROM users WHERE email IN ('after-failure@example.test', 'new-failure@example.test')`;
-          expect(users.length).toBe(0);
-        } finally {
-          await scratch.sql.unsafe(`
-            DROP TRIGGER it_refuse_member ON public.partner_member;
-            DROP FUNCTION public.it_refuse_member();`);
-        }
+          ),
+        ).toMatch(/IT_FORCED_SYNC_FAILURE/u);
+        const failedCode = make.unique("pl-access-fail-");
+        expect(
+          causeOf(
+            await createPartner(
+              actor,
+              {
+                ...PROFILE,
+                contactEmail: "new-failure@example.test",
+                code: failedCode,
+              },
+              run,
+            ).catch((error: unknown) => error),
+          ),
+        ).toMatch(/IT_FORCED_SYNC_FAILURE/u);
+        const created =
+          await scratch.sql`SELECT 1 FROM fulfillment_partner WHERE code = ${failedCode}`;
+        expect(created.length).toBe(0);
+        const users =
+          await scratch.sql`SELECT 1 FROM users WHERE email IN ('after-failure@example.test', 'new-failure@example.test')`;
+        expect(users.length).toBe(0);
         expect(await partnerRow(code)).toEqual(before);
         expect(await members(partner.id)).toEqual(membersBefore);
       });

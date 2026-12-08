@@ -503,13 +503,11 @@ describe.skipIf(server.url === undefined)(
                    ON CONFLICT DO NOTHING`;
           await tx`UPDATE customer SET preferred_locale = 'de' WHERE id = ${preferred.customerId}`;
           const fromOrder = await consenting(tx);
-          const orderId = await insertPlacedOrder(tx, {
+          await insertPlacedOrder(tx, {
             ...fromOrder,
             mode: "live",
+            localeCode: "pl",
           });
-          await tx`SET LOCAL session_replication_role = replica`;
-          await tx`UPDATE "order" SET locale_code = 'pl' WHERE id = ${orderId}`;
-          await tx`SET LOCAL session_replication_role = origin`;
           const plain = await consenting(tx);
           const run = await daily(tx, at("2027-03-07"));
           const html = async (who: Buyer) =>

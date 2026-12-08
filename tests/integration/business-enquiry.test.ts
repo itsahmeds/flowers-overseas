@@ -31,6 +31,7 @@ import {
   asApp,
   pgFailure,
   probeLocalServer,
+  reinserted,
   runner,
   scratchDatabase,
   type ScratchDatabase,
@@ -226,10 +227,13 @@ describe.skipIf(server.url === undefined)(
       const recentId = await dbBusinessEnquirySink(publicRun).accept(
         enquiry({ companyName: "Recent Ltd" }),
       );
-      await scratch.sql`ALTER TABLE business_enquiry DISABLE TRIGGER USER`;
-      await scratch.sql`UPDATE business_enquiry SET updated_at = ${new Date(NOW.getTime() - 366 * DAY).toISOString()}::timestamptz WHERE id = ${oldId}`;
-      await scratch.sql`UPDATE business_enquiry SET updated_at = ${new Date(NOW.getTime() - 364 * DAY).toISOString()}::timestamptz WHERE id = ${recentId}`;
-      await scratch.sql`ALTER TABLE business_enquiry ENABLE TRIGGER USER`;
+      // `set_updated_at` stamps every UPDATE with `now()`; an INSERT keeps the value it is given.
+      await reinserted(scratch.sql, "business_enquiry", oldId, {
+        updated_at: new Date(NOW.getTime() - 366 * DAY).toISOString(),
+      });
+      await reinserted(scratch.sql, "business_enquiry", recentId, {
+        updated_at: new Date(NOW.getTime() - 364 * DAY).toISOString(),
+      });
 
       const result = await scratch.sql.begin(async (tx) => {
         await asApp(tx, { role: "system" });

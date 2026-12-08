@@ -38,6 +38,7 @@ import {
   asApp,
   pgFailure,
   probeLocalServer,
+  reinserted,
   scratchDatabase,
   type ScratchDatabase,
 } from "./support/scratch-db.ts";
@@ -126,14 +127,15 @@ describe.skipIf(server.url === undefined)(
 
     /**
      * Moves an upload into the past. The window is measured against the database's `now()` (the
-     * trigger) and the row's `uploaded_at`, so the test moves the row, not the clock; the
-     * immutability trigger is bypassed for the fixture only (`session_replication_role`).
+     * trigger) and the row's `uploaded_at`, so the test moves the row, not the clock. The guard
+     * freezes `uploaded_at` on UPDATE, so the row is withdrawn while still inside its window and
+     * inserted again with the older upload time (its `updated_at` kept).
      */
     async function backdate(contractId: string, interval: string) {
-      await scratch.sql.begin(async (tx) => {
-        await tx`SET LOCAL session_replication_role = replica`;
-        await tx`UPDATE partner_contract SET uploaded_at = now() - ${interval}::interval
-                 WHERE id = ${contractId}`;
+      const [at] = await scratch.sql<{ at: string }[]>`
+        SELECT (now() - ${interval}::interval)::text AS at`;
+      await reinserted(scratch.sql, "partner_contract", contractId, {
+        uploaded_at: at?.at ?? "",
       });
     }
 

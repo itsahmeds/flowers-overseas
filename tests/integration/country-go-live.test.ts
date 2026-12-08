@@ -12,11 +12,11 @@
  *    the reason), no other column, `invalidate()` once with the country facts set, the preflight
  *    reason gone, `FISCAL_FIELD_ALREADY_SET` on a second save, refusals that change nothing.
  *
- * Fixture writes run as the server's superuser with row triggers off (`withoutTriggers`): a
- * florist's status and an approved photo are states only their own admin commands write. Every
- * assertion runs with triggers on. Runs on a throwaway local server only, never `.env.local`.
+ * Fixture writes run as the server's superuser with every trigger on: a florist's or a country's
+ * status changes in admin context (`asAdminFixture`), and a photo is approved or un-approved under
+ * attest()'s own switch. Runs on a throwaway local server only, never `.env.local`.
  */
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -34,12 +34,12 @@ import { commandTags } from "../../src/lib/command-tags.ts";
 import * as make from "./support/rows.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
 import {
+  asAdminFixture,
   asApp,
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
   type Tx,
-  withoutTriggers,
 } from "./support/scratch-db.ts";
 
 const server = await probeLocalServer();
@@ -109,17 +109,10 @@ async function readyCountry(
       INSERT INTO country_price (product_id, country_id, retail_minor, currency_code, vat_rate_bp,
                                  active_from)
       VALUES (${productId}, ${countryId}, 19900, 'PLN', 800, DATE '2026-01-01')`;
-    const [asset] = await tx<{ id: string }[]>`
-      INSERT INTO media_asset (kind, bucket, object_key, mime, width, height, bytes,
-                               checksum_sha256, visibility, source, review_state, depicts,
-                               reviewed_by, reviewed_at)
-      VALUES ('product', 'fo-media', ${`it/${randomUUID()}.jpg`}, 'image/jpeg', 800, 800, 1000,
-              ${randomBytes(32).toString("hex")}, 'public', 'photo', 'approved', 'product',
-              'integration test', now())
-      RETURNING id`;
+    const assetId = await make.approvedProductPhoto(tx);
     await tx`
       INSERT INTO product_media (product_id, media_asset_id, is_primary)
-      VALUES (${productId}, ${asset?.id ?? ""}, true)`;
+      VALUES (${productId}, ${assetId}, true)`;
     await tx`
       INSERT INTO partner_catalog_mapping (partner_id, product_id, partner_payout_minor,
                                            currency_code)
@@ -141,7 +134,17 @@ describe.skipIf(server.url === undefined)(
     };
 
     async function fixture(body: (tx: Tx) => Promise<unknown>): Promise<void> {
-      await withoutTriggers(scratch.sql, body);
+      await scratch.sql.begin(body);
+    }
+
+    /** A fixture write of a status, which `status_flip_guard` admits in admin context only. */
+    async function adminFixture(
+      body: (tx: Tx) => Promise<unknown>,
+    ): Promise<void> {
+      await scratch.sql.begin(async (tx) => {
+        await asAdminFixture(tx);
+        await body(tx);
+      });
     }
 
     async function built(products = 6, iso2 = nextIso2()): Promise<Built> {
@@ -291,7 +294,7 @@ describe.skipIf(server.url === undefined)(
 
       it("the only florist is a demo florist: no real florist, so nothing can be bought", async () => {
         const country = await built();
-        await fixture(
+        await adminFixture(
           (tx) =>
             tx`UPDATE fulfillment_partner SET status = 'demo' WHERE id = ${country.partnerId}`,
         );
@@ -306,7 +309,7 @@ describe.skipIf(server.url === undefined)(
 
       it("the real florist is paused (a live country's read-only check)", async () => {
         const country = await built();
-        await fixture(async (tx) => {
+        await adminFixture(async (tx) => {
           await tx`UPDATE fulfillment_partner SET status = 'paused' WHERE id = ${country.partnerId}`;
           await tx`UPDATE country SET status = 'live' WHERE iso2 = ${country.iso2}`;
         });
@@ -336,7 +339,8 @@ describe.skipIf(server.url === undefined)(
         [
           "a primary photo not approved",
           (built: Built) =>
-            `UPDATE media_asset SET review_state = 'pending', reviewed_by = NULL, reviewed_at = NULL
+            `SELECT set_config('app.allow_review_write', 'on', true);
+             UPDATE media_asset SET review_state = 'pending', reviewed_by = NULL, reviewed_at = NULL
               WHERE id IN (SELECT media_asset_id FROM product_media
                             WHERE product_id = '${built.productIds[0] ?? ""}')`,
         ],

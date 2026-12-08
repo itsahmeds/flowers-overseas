@@ -7,7 +7,7 @@
  * Values are fixed and obviously fake: no real person, address or phone number appears here
  * (`CLAUDE.md`: no PII), and phone numbers are from reserved fiction ranges.
  */
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import type { Tx } from "./scratch-db.ts";
 
@@ -111,6 +111,28 @@ export async function mediaAsset(
             ${kind === "delivery_proof" ? "delivery" : "product"},
             ${options.exifStripped ?? true})
     RETURNING id`;
+  return row?.id ?? "";
+}
+
+/**
+ * A public product photo approved the way `attest()` approves one (`0023`): the attestation row
+ * first, then the review columns under the transaction-local switch, which is reset after.
+ */
+export async function approvedProductPhoto(tx: Tx): Promise<string> {
+  const checksum = randomBytes(32).toString("hex");
+  await tx`
+    INSERT INTO review_attestation (subject_kind, subject_ref, value_hash, decision,
+                                    attester_name, channel)
+    VALUES ('media_asset', ${checksum}, ${checksum}, 'approved', 'integration test', 'import')`;
+  await tx`SELECT set_config('app.allow_review_write', 'on', true)`;
+  const [row] = await tx<{ id: string }[]>`
+    INSERT INTO media_asset (kind, bucket, object_key, mime, width, height, bytes,
+                             checksum_sha256, visibility, source, review_state, depicts,
+                             reviewed_by, reviewed_at)
+    VALUES ('product', 'fo-media', ${`it/${randomUUID()}.jpg`}, 'image/jpeg', 800, 800, 1000,
+            ${checksum}, 'public', 'photo', 'approved', 'product', 'integration test', now())
+    RETURNING id`;
+  await tx`SELECT set_config('app.allow_review_write', '', true)`;
   return row?.id ?? "";
 }
 

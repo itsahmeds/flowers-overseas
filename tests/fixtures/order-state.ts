@@ -95,12 +95,14 @@ export async function applyTransition(
 
 /**
  * Walks `orderId` from its current status to `target` along the shortest path of rows, and
- * returns the events applied, in order. Throws when `target` is unreachable.
+ * returns the events applied, in order. Throws when `target` is unreachable. `occurredAt`, when
+ * given, is every step's instant (as for `applyTransition`); without it, `now()`.
  */
 export async function walkOrderTo(
   tx: Tx,
   orderId: string,
   target: string,
+  occurredAt?: Date,
 ): Promise<string[]> {
   const edges = await tx<Edge[]>`
     SELECT from_status AS "from", event, to_status AS "to" FROM order_transition
@@ -115,7 +117,7 @@ export async function walkOrderTo(
     );
   }
   for (const step of path) {
-    await applyTransition(tx, orderId, step.event, step.to);
+    await applyTransition(tx, orderId, step.event, step.to, occurredAt);
   }
   return path.map((step) => step.event);
 }
@@ -140,6 +142,8 @@ export interface PlacedOrder {
   readonly createdAt?: Date;
   /** The recipient snapshot the order keeps (default: a Warsaw address with no name). */
   readonly recipientSnapshot?: Readonly<Record<string, unknown>>;
+  /** The order's `locale_code` (default: the column's `en`), written by the insert. */
+  readonly localeCode?: string;
 }
 
 /**
@@ -174,14 +178,16 @@ export async function insertPlacedOrder(
                          delivery_date, buyer_currency_code, buyer_total_minor,
                          base_currency_code, base_total_minor, terms_version,
                          buyer_snapshot, recipient_snapshot, created_at
-                         ${purchaseId === null ? tx`` : tx`, purchase_id`})
+                         ${purchaseId === null ? tx`` : tx`, purchase_id`}
+                         ${input.localeCode === undefined ? tx`` : tx`, locale_code`})
     VALUES (${token}, ${mode}, ${input.customerId}, ${input.recipientId}, ${input.countryId},
             DATE '2027-02-14', ${currency}, ${input.totalMinor ?? 18900}, ${currency},
             ${input.totalMinor ?? 18900}, ${mode === "live" ? "2026-10" : null},
             '{"name": "Test Buyer"}'::jsonb,
             ${JSON.stringify(input.recipientSnapshot ?? { city: "Warszawa" })}::text::jsonb,
             ${input.createdAt === undefined ? tx`now()` : tx`${input.createdAt.toISOString()}::timestamptz`}
-            ${purchaseId === null ? tx`` : tx`, ${purchaseId}`})
+            ${purchaseId === null ? tx`` : tx`, ${purchaseId}`}
+            ${input.localeCode === undefined ? tx`` : tx`, ${input.localeCode}`})
     RETURNING id`;
   await tx`SELECT set_config('app.allow_status_write', '', true)`;
   const id = row?.id ?? "";

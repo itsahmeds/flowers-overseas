@@ -270,17 +270,40 @@ export async function asApp(
 }
 
 /**
- * Run `body` in one transaction with row triggers off (`session_replication_role = replica`, the
- * server's own superuser only). For fixtures that stand for a state the application cannot write
- * any more, such as a drifted price on a product that has been active, which `0044`'s guard
- * refuses (spec 012b §2.6, F2; TASK-294). Never for the statement a test asserts on.
+ * Enters admin context inside `tx` for a fixture write, as the server's own superuser (no RLS):
+ * `app.role = 'admin'` and an audit action, transaction-local, as `withDbContext` sets them for
+ * an admin command. The guards that admit a write only in admin (`status_flip_guard`, …) then
+ * admit it, and the audit trigger records it, exactly as for the application's own command.
  */
-export async function withoutTriggers(
+export async function asAdminFixture(
+  tx: Tx,
+  action = "it.fixture",
+): Promise<void> {
+  await tx`SELECT set_config('app.role', 'admin', true)`;
+  await tx`SELECT set_config('app.audit_action', ${action}, true)`;
+  await tx`SELECT set_config('app.request_id', 'integration-test', true)`;
+}
+
+/**
+ * Deletes row `id` of `table` and inserts it again with `columns` replaced, in one transaction.
+ * For a fixture value a trigger stamps or freezes on every UPDATE (`updated_at`, `uploaded_at`)
+ * but an INSERT keeps; every guard still runs on both statements, so a row the guard will not let
+ * go cannot be rewritten this way either.
+ */
+export async function reinserted(
   sql: Sql,
-  body: (tx: Tx) => Promise<unknown>,
+  table: string,
+  id: string,
+  columns: Readonly<Record<string, string>>,
 ): Promise<void> {
   await sql.begin(async (tx) => {
-    await tx`SET LOCAL session_replication_role = replica`;
-    await body(tx);
+    const [gone] = await tx<{ row: string }[]>`
+      DELETE FROM ${tx(table)} AS t WHERE t.id = ${id} RETURNING to_jsonb(t.*)::text AS row`;
+    if (gone === undefined)
+      throw new Error(`reinserted: no ${table} row ${id}`);
+    await tx`
+      INSERT INTO ${tx(table)}
+      SELECT * FROM jsonb_populate_record(
+        NULL::${tx(table)}, ${gone.row}::jsonb || ${JSON.stringify(columns)}::jsonb)`;
   });
 }

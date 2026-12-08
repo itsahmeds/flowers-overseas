@@ -37,12 +37,12 @@ import {
 import * as make from "./support/rows.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
 import {
+  asAdminFixture,
   asApp,
   pgFailure,
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
-  withoutTriggers,
 } from "./support/scratch-db.ts";
 
 const server = await probeLocalServer();
@@ -152,12 +152,8 @@ describe.skipIf(server.url === undefined)(
     }
 
     async function withPhoto(id: string): Promise<void> {
-      await withoutTriggers(scratch.sql, async (tx) => {
-        const asset = await make.mediaAsset(tx, {
-          kind: "product",
-          visibility: "public",
-        });
-        await tx`UPDATE media_asset SET review_state = 'approved', reviewed_by = 'founder', reviewed_at = now() WHERE id = ${asset}`;
+      await scratch.sql.begin(async (tx) => {
+        const asset = await make.approvedProductPhoto(tx);
         await tx`INSERT INTO product_media (product_id, media_asset_id, is_primary)
                  VALUES (${id}, ${asset}, true)`;
       });
@@ -230,8 +226,10 @@ describe.skipIf(server.url === undefined)(
                  VALUES (${ref?.id ?? ""}, ${plId}, 'stems_15', 19900, 'PLN', 800, '2026-10-01'),
                         (${ref?.id ?? ""}, ${deId}, 'stems_15', 4990, 'EUR', 700, '2026-10-01')`;
       });
-      // Poland has been live: `first_live_at` is set (the trigger's job, done directly here).
-      await withoutTriggers(scratch.sql, async (tx) => {
+      // Poland has been live since 15 October: the flip in admin context, and the trigger keeps
+      // the `first_live_at` the write gives it.
+      await scratch.sql.begin(async (tx) => {
+        await asAdminFixture(tx);
         await tx`UPDATE country SET status = 'live', first_live_at = '2026-10-15T00:00:00Z'
                   WHERE id = ${plId}`;
       });
@@ -734,10 +732,8 @@ describe.skipIf(server.url === undefined)(
 
       it("supersede closes the open row today in Warsaw, never updates retail_minor, refuses a second change today", async () => {
         const id = await activeProduct("supersede-hour");
-        // The open row as if entered on an earlier day.
-        await withoutTriggers(scratch.sql, async (tx) => {
-          await tx`UPDATE country_price SET active_from = '2026-11-01' WHERE product_id = ${id}`;
-        });
+        // The open row as if entered on an earlier day (`0044`'s guard watches the amount only).
+        await scratch.sql`UPDATE country_price SET active_from = '2026-11-01' WHERE product_id = ${id}`;
         const changed = await supersedePrice(
           admin,
           price(id, "PL", "249.00"),
@@ -792,7 +788,7 @@ describe.skipIf(server.url === undefined)(
 
       it("a price below the highest payout is refused; a high share needs a reason", async () => {
         const id = await activeProduct("margin-hour");
-        await withoutTriggers(scratch.sql, async (tx) => {
+        await scratch.sql.begin(async (tx) => {
           await tx`UPDATE country_price SET active_from = '2026-11-01' WHERE product_id = ${id}`;
           await tx`INSERT INTO partner_catalog_mapping (partner_id, product_id, tier_key, can_fulfil,
                      partner_payout_minor, currency_code)

@@ -29,7 +29,7 @@ import {
   sendStatement,
   settleAdjustment,
 } from "../../src/modules/partners/payouts/index.ts";
-import { insertPlacedOrder } from "../fixtures/order-state.ts";
+import { insertPlacedOrder, walkOrderTo } from "../fixtures/order-state.ts";
 import * as make from "./support/rows.ts";
 import { runnerOf } from "./support/sql-runner.ts";
 import {
@@ -249,9 +249,8 @@ describe.skipIf(server.url === undefined)(
         await send(tx, old);
         await tx`UPDATE payout SET export_id = ${created.exportId} WHERE id = ${old}`;
         await asAdmin(tx, (e) => markPaid(e, old, actor));
-        await tx`SET LOCAL session_replication_role = replica`;
+        // `payout_status_guard` watches `status` only: `paid_at` moves back with every guard on.
         await tx`UPDATE payout SET paid_at = now() - interval '57 days' WHERE id = ${old}`;
-        await tx`SET LOCAL session_replication_role = DEFAULT`;
 
         const view = await asAdmin(tx, payoutsOverview);
         const ids = (rows: readonly { id: string }[]) =>
@@ -316,12 +315,9 @@ describe.skipIf(server.url === undefined)(
           [late.orderId, 19],
           [recent.orderId, 1],
         ] as const) {
-          await tx`SET LOCAL session_replication_role = replica`;
-          await tx`UPDATE "order" SET status = 'delivered' WHERE id = ${order}`;
-          await tx`INSERT INTO order_event (order_id, seq, type, from_status, to_status, actor, payload_version, occurred_at)
-                   VALUES (${order}, 90, 'order.delivered', 'out_for_delivery', 'delivered', 'system:test', 1,
-                           now() - make_interval(hours => ${hours}))`;
-          await tx`SET LOCAL session_replication_role = DEFAULT`;
+          const [at] = await tx<{ at: Date }[]>`
+            SELECT now() - make_interval(hours => ${hours}) AS at`;
+          await walkOrderTo(tx, order, "delivered", at?.at);
         }
         const view = await asAdmin(tx, payoutsOverview);
         expect(view.waivers.map((w) => w.orderId)).toEqual([late.orderId]);

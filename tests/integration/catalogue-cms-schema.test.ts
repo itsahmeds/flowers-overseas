@@ -3,9 +3,9 @@
  * AC-39's database half, T-41's view and role cases; the F2 price-row guard; `first_live_at`;
  * `publish_run`'s one-open-run index; TASK-294).
  *
- * Fixture writes run as the server's own superuser with `session_replication_role = replica`
- * where a fixture must step past spec 012's status-flip guard (a florist's status changes only in
- * admin); every assertion then reads with triggers on, as the application does.
+ * Fixture writes that change a florist's or a country's status run in admin context (spec 012's
+ * status-flip guard admits them only there), and the florist carries a signed agreement (spec
+ * 030b's activation gate); every guard stays on, as in the application.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
@@ -27,14 +27,15 @@ import { createDbSaleabilityProvider } from "../../src/modules/catalog/db/saleab
 import { withSaleability } from "../../src/modules/catalog/providers.ts";
 import { readSeedTree } from "../../seed/check.ts";
 import { runSeed } from "../../seed/index.ts";
-import { buildSeedPlan } from "../../seed/plan.ts";
+import { buildSeedPlan, type SeedTablePlan } from "../../seed/plan.ts";
 import {
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
   type Sql,
-  withoutTriggers,
+  asAdminFixture,
 } from "./support/scratch-db.ts";
+import { agreement } from "./support/rows.ts";
 
 const server = await probeLocalServer();
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
@@ -62,6 +63,24 @@ async function failure(
   }
 }
 
+/** The seed plan with every `country_price` amount `by` minor units higher than its files say. */
+function pricesRaised(
+  plan: readonly SeedTablePlan[],
+  by: number,
+): readonly SeedTablePlan[] {
+  return plan.map((table) =>
+    table.table === "country_price"
+      ? {
+          ...table,
+          rows: table.rows.map((row) => ({
+            ...row,
+            retail_minor: Number(row["retail_minor"]) + by,
+          })),
+        }
+      : table,
+  );
+}
+
 interface Fixture {
   readonly partnerId: string;
   readonly productId: string;
@@ -75,12 +94,12 @@ describe.skipIf(server.url === undefined)(
     let build: Sql;
     let fixture: Fixture;
 
-    /** Run `body` with triggers off: fixture set-up only. */
+    /** Run `body` in admin context, where a status change is admitted: fixture set-up only. */
     async function asFixture(
       body: (tx: postgres.TransactionSql) => Promise<unknown>,
     ) {
       await scratch.sql.begin(async (tx) => {
-        await tx`SET LOCAL session_replication_role = replica`;
+        await asAdminFixture(tx);
         await body(tx);
       });
     }
@@ -117,6 +136,8 @@ describe.skipIf(server.url === undefined)(
       if (row === undefined)
         throw new Error("the seed has no Polish demo florist");
       fixture = row;
+      // The activation gate admits `active` only with a signed agreement on file.
+      await scratch.sql.begin((tx) => agreement(tx, row.partnerId));
     }, 600_000);
 
     afterAll(async () => {
@@ -140,27 +161,20 @@ describe.skipIf(server.url === undefined)(
         SELECT id, retail_minor::text, vat_rate_bp FROM public.country_price
         WHERE product_id = ${fixture.productId} AND active_to IS NULL ORDER BY id LIMIT 1`;
       const id = price?.id ?? "";
-      await withoutTriggers(
+      // The drift is on the seed's side: `0044`'s guard refuses a changed amount in the database,
+      // so the seed files are read with every amount 1000 higher, and the row's VAT (which the
+      // guard allows to change) is moved away from the files'.
+      await scratch.sql`UPDATE public.country_price SET vat_rate_bp = 1 WHERE id = ${id}`;
+      await runSeed(
         scratch.sql,
-        (tx) => tx`
-        UPDATE public.country_price SET retail_minor = retail_minor + 1000, vat_rate_bp = 1
-        WHERE id = ${id}`,
+        pricesRaised(buildSeedPlan(await readSeedTree(REPO_ROOT)), 1000),
       );
-      await runSeed(scratch.sql, buildSeedPlan(await readSeedTree(REPO_ROOT)));
       const [after] = await scratch.sql<
         { retail_minor: string; vat_rate_bp: number }[]
       >`
         SELECT retail_minor::text, vat_rate_bp FROM public.country_price WHERE id = ${id}`;
-      expect(after?.retail_minor).toBe(
-        String(BigInt(price?.retail_minor ?? "0") + 1000n),
-      );
+      expect(after?.retail_minor).toBe(price?.retail_minor);
       expect(after?.vat_rate_bp).toBe(price?.vat_rate_bp);
-      await withoutTriggers(
-        scratch.sql,
-        (tx) => tx`
-        UPDATE public.country_price SET retail_minor = ${price?.retail_minor ?? "0"}::bigint
-        WHERE id = ${id}`,
-      );
     }, 240_000);
 
     it("AC-39: an active florist with a fulfilling mapping and coverage lists exactly its tiers; paused, can_fulfil off or no coverage list none", async () => {
@@ -378,30 +392,31 @@ describe.skipIf(server.url === undefined)(
     });
 
     it("first_live_at is set when a country goes live and kept when it goes back to demo", async () => {
-      // Spec 012's flip guard admits a status change only in admin; the trigger under test is
-      // `country_first_live_at`, so the guard is off for this case only.
-      await scratch.sql`ALTER TABLE public.country DISABLE TRIGGER country_status_flip_guard`;
-      try {
-        const read = async () =>
-          (
-            await scratch.sql<{ first_live_at: Date | null }[]>`
-              SELECT first_live_at FROM public.country WHERE iso2 = 'NL'`
-          )[0]?.first_live_at;
-        await asFixture(
-          (tx) => tx`
+      // Spec 012's flip guard admits a status change only in admin, so each flip runs there.
+      const read = async () =>
+        (
+          await scratch.sql<{ first_live_at: Date | null }[]>`
+            SELECT first_live_at FROM public.country WHERE iso2 = 'NL'`
+        )[0]?.first_live_at;
+      await asFixture(
+        (tx) => tx`UPDATE public.country SET status = 'demo' WHERE iso2 = 'NL'`,
+      );
+      expect(await read()).toBeNull();
+      await asFixture(
+        (tx) =>
+          tx`UPDATE public.country SET status = 'disabled' WHERE iso2 = 'NL'`,
+      );
+      expect(await read()).toBeNull();
+      await asFixture(
+        (tx) => tx`UPDATE public.country SET status = 'live' WHERE iso2 = 'NL'`,
+      );
+      const live = await read();
+      expect(live).toBeInstanceOf(Date);
+      await asFixture(
+        (tx) => tx`
           UPDATE public.country SET status = 'demo', first_live_at = NULL WHERE iso2 = 'NL'`,
-        );
-        expect(await read()).toBeNull();
-        await scratch.sql`UPDATE public.country SET status = 'disabled' WHERE iso2 = 'NL'`;
-        expect(await read()).toBeNull();
-        await scratch.sql`UPDATE public.country SET status = 'live' WHERE iso2 = 'NL'`;
-        const live = await read();
-        expect(live).toBeInstanceOf(Date);
-        await scratch.sql`UPDATE public.country SET status = 'demo', first_live_at = NULL WHERE iso2 = 'NL'`;
-        expect((await read())?.getTime()).toBe(live?.getTime());
-      } finally {
-        await scratch.sql`ALTER TABLE public.country ENABLE TRIGGER country_status_flip_guard`;
-      }
+      );
+      expect((await read())?.getTime()).toBe(live?.getTime());
     });
 
     it("§2.7: a florist's bouquet photo names its florist; a partner delivery proof needs none", async () => {
