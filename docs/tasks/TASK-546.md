@@ -32,7 +32,9 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   clock (`deps.now()`), so `routeOrder` writes the exhaustion at the injected instant; or (b) test
   only: T-12 exhausts through the fixture `applyTransition(..., occurredAt)` instead of
   `routeOrder` (T-11 still proves the router's exhaustion), dropping the two `routeOrder →
-  exhausted` setup assertions inside T-12. Not changed here.
+  exhausted` setup assertions inside T-12. **Answer: orchestrator, 2026-12-08: (b).** Done: T-12
+  exhausts through `applyTransition(..., occurredAt)`; the router check in `exhaustedOrder` went
+  with the two, since it fed the moved event. T-13's router exhaustion is unchanged.
 
 ## Progress
 
@@ -49,6 +51,7 @@ here.
   `partners-contract*-030b`, `payouts-admin-read`, `risk-prepay` rebuilt; green on PG16.
 - 2026-12-08: every `withoutTriggers` caller moved (`admin-coverage`, `country-go-live`, `catalog-cms`,
   `capacity-jobs`, `catalogue-import`, `seed-insert-only`, `catalogue-*`); helper deleted. Scan 25 to 1.
+- 2026-12-08: ruling (b) applied to `routing-no-partner` T-12; scan 1 to 0, unit `order-integrity` green.
 
 ## Result
 
@@ -56,7 +59,7 @@ What shipped, in one paragraph: the PR, the tests added per layer, the numbers a
 (budgets, counts), and anything handed to a later task.
 
 PR #667, tests only (no `src/`, no migration, no build needed). `order-integrity` AC-36 scan: 25
-lines to 1 (`routing-no-partner:392`, escalated above). Legal paths: admin context
+lines to 0 (`routing-no-partner` by ruling (b), above). Legal paths: admin context
 (`asAdminFixture`) for status flips; `reinserted()` (delete and insert, every guard on) for
 `updated_at`/`uploaded_at`; INSERT with the value (`offboarded_at`, `first_active_at`, closed price
 rows, `insertPlacedOrder({ localeCode })`); supersede for live prices; the attestation switch for

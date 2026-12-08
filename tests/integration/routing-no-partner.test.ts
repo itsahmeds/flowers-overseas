@@ -5,9 +5,10 @@
  *
  * The world helpers are `routing-jobs.test.ts`'s: each test gets its own country, every order is
  * captured through the engine, every job runs in a `system` transaction of its own. Clocks are
- * injected; the instant an order entered `no_partner_available` is the event's own `occurred_at`,
- * which a case moves to its wall-clock moment with `exhaustedAt(...)` (a superuser write with
- * triggers off, test-only), so `graceEnd` is checked one second before, at and after it.
+ * injected; the instant an order entered `no_partner_available` is the event's own `occurred_at`.
+ * The engine stamps it with the database's `now()`, so T-12 exhausts its orders through the
+ * fixture's legal transition at the case's wall-clock moment (`exhaustedAt(...)`; T-11 proves the
+ * router's own exhaustion), and `graceEnd` is checked one second before, at and after it.
  */
 import { randomUUID } from "node:crypto";
 
@@ -54,7 +55,11 @@ import {
 } from "../../src/modules/orders/routing/jobs.ts";
 import { cancelOrder } from "../../src/modules/payments/index.ts";
 import { notificationsFor } from "../../src/modules/notifications/rules.ts";
-import { walkOrderTo, insertPlacedOrder } from "../fixtures/order-state.ts";
+import {
+  applyTransition,
+  insertPlacedOrder,
+  walkOrderTo,
+} from "../fixtures/order-state.ts";
 import * as make from "./support/rows.ts";
 import {
   asApp,
@@ -384,20 +389,23 @@ describe.skipIf(server.url === undefined)(
     }
 
     /**
-     * Moves the order's latest `order.no_partner_available` to `instant`: the wall-clock moment a
-     * case is about. Test-only: a superuser write with the append-only trigger off.
+     * Sends the order to `no_partner_available` at `instant`, the wall-clock moment a case is
+     * about: the legal `order.no_partner_available` row (from `paid_unrouted` or `routed`), its
+     * event at that instant (`applyTransition`).
      */
     async function exhaustedAt(orderId: string, instant: Date): Promise<void> {
-      await scratch.sql.begin(async (tx: Tx) => {
-        await tx`SET LOCAL session_replication_role = replica`;
-        await tx`UPDATE order_event SET occurred_at = ${instant}
-                 WHERE id = (SELECT id FROM order_event WHERE order_id = ${orderId}
-                               AND type = 'order.no_partner_available'
-                             ORDER BY seq DESC LIMIT 1)`;
-      });
+      await scratch.sql.begin((tx: Tx) =>
+        applyTransition(
+          tx,
+          orderId,
+          "order.no_partner_available",
+          "no_partner_available",
+          instant,
+        ),
+      );
     }
 
-    /** An order in an empty `w` (no florist), exhausted by the router, its exhaustion at `instant`. */
+    /** An order in an empty `w` (no florist), exhausted at `instant`. */
     async function exhaustedOrder(
       w: World,
       mode: "test" | "live",
@@ -405,7 +413,6 @@ describe.skipIf(server.url === undefined)(
       instant: Date,
     ): Promise<string> {
       const orderId = await securedOrder(w, mode, deliveryDate);
-      expect((await routeOrder(orderId, deps(NOW))).kind).toBe("exhausted");
       await exhaustedAt(orderId, instant);
       return orderId;
     }
@@ -645,7 +652,6 @@ describe.skipIf(server.url === undefined)(
         { response: "decline", reason: "other" },
         at(1),
       );
-      expect((await routeOrder(orderId, deps(at(2)))).kind).toBe("exhausted");
       // Exhausted at 05:00 Warsaw: it ends at 10:00 the same morning.
       await exhaustedAt(orderId, new Date("2026-11-04T04:00:00Z"));
       const end = await graceEndFor(orderId);
@@ -673,7 +679,6 @@ describe.skipIf(server.url === undefined)(
         { response: "decline", reason: "other" },
         at(4),
       );
-      expect((await routeOrder(orderId, deps(at(5)))).kind).toBe("exhausted");
       const later = new Date("2026-11-04T20:00:00Z");
       await exhaustedAt(orderId, later);
       const laterEnd = await graceEndFor(orderId);
