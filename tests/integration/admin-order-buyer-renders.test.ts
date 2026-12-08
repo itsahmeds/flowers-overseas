@@ -15,6 +15,12 @@
  * `admin.orderActions.refunds.reason.*`) or reason code, and `relayMatches` finds nothing.
  * Over the whole suite the process's log sinks and Sentry carry no person, note, token or link
  * (`support/pii-watch.ts`).
+ *
+ * The wording (spec 020a §2.6, §12 request 3, §13 Q1; AC-29 / T-30; TASK-362): an admin cancel
+ * with `buyer_cancel` reads "You cancelled this order" on the confirmation (spec 013's
+ * `paymentConfirmationRenderer` over `getPaymentConfirmations`), the tracking page and B5; with
+ * `no_partner` or `other` it reads "We could not deliver this order"; the buyer's own cancel
+ * still reads "You cancelled". Each surface is checked for its one sentence and against the other.
  */
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -25,6 +31,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { relayMatches } from "@/config/honesty";
+import type { LocaleCode } from "@/config/locales";
 import { PAYMENT_METHODS } from "@/config/payment-methods";
 import type { OrderActionTransaction } from "@/modules/admin/order-actions";
 import {
@@ -35,12 +42,13 @@ import {
   adminOrderRefund,
   type AdminOrderRefundDeps,
 } from "@/modules/admin/order-actions/refund";
-import { loadMessages } from "@/modules/i18n";
+import { formatMoney, loadMessages } from "@/modules/i18n";
 import { MESSAGE_NAMESPACES } from "@/modules/i18n/messages";
 import type { NotificationRenderInput } from "@/modules/notifications";
 import { getTrackingView, type OrderExecutor } from "@/modules/orders";
 import { buyerRefundLines } from "@/modules/orders/buyer-refund-lines";
-import { refundCancelledOrder } from "@/modules/payments";
+import { cancelOrder, refundCancelledOrder } from "@/modules/payments";
+import { getPaymentConfirmations } from "@/modules/payments/confirmation";
 import { FakePaymentProvider } from "@/modules/payments/fake";
 import {
   startPayment,
@@ -91,8 +99,15 @@ vi.mock("next-intl/server", () => ({
     ),
 }));
 
+vi.mock("next/headers", () => ({ cookies: vi.fn() }));
+
 const { TrackingPageView } =
   await import("../../src/app/[locale]/(track)/track/[token]/TrackingPageView.tsx");
+const { paymentConfirmationRenderer } =
+  await import("../../src/app/[locale]/(checkout)/_views/PaymentConfirmation.tsx");
+type ConfirmationProps = Parameters<
+  ReturnType<typeof paymentConfirmationRenderer>
+>[0];
 
 const server = await probeLocalServer();
 const watch = watchLogsAndSentry(sentry);
@@ -413,6 +428,53 @@ describe.skipIf(server.url === undefined)(
       })) as { email: string; page: string };
     }
 
+    /** Spec 013's confirmation page for the one order, in `locale`, over the database's state. */
+    async function confirmationOf(
+      orderId: string,
+      locale: LocaleCode,
+    ): Promise<string> {
+      return (await scratch.sql.begin(async (tx) => {
+        await asApp(tx, { role: "system" });
+        const executor = runnerOf(tx);
+        const { reference } = await getTrackingView(orderId, {
+          executor,
+          refundLines: buyerRefundLines,
+        });
+        const render = paymentConfirmationRenderer({
+          states: (ids) => getPaymentConfirmations(ids, { executor }),
+          block: () => Promise.reject(new Error("a cancelled order has none")),
+          share: () => Promise.resolve(null),
+          origin: () => "https://staging.example.test",
+          nudge: () => Promise.resolve(false),
+        });
+        // A cancelled delivery's page reads only its order id and reference.
+        const confirmation = {
+          kind: "placed",
+          mode: "test",
+          total: { amountMinor: 5_800, currency: "PLN" },
+          deliveries: [{ orderId, reference }],
+        } as unknown as ConfirmationProps["confirmation"];
+        const element = await render({ confirmation, locale, cancel: null });
+        return words(renderToStaticMarkup(element));
+      })) as string;
+    }
+
+    /** The sentence `key` renders in `locale`, its spaces as `words` leaves them. */
+    function sentenceOf(locale: LocaleCode, key: string): string {
+      const t = createTranslator({
+        locale,
+        messages: loadMessages(locale, MESSAGE_NAMESPACES),
+      } as Parameters<typeof createTranslator>[0]) as unknown as (
+        key: string,
+        values?: Record<string, string>,
+      ) => string;
+      return words(
+        t(key, {
+          amount: formatMoney({ amountMinor: 5_800, currency: "PLN" }, locale),
+        }),
+      ).trim();
+    }
+
     /* ---------------------------------------------------------------------- */
 
     it("T-28 (AC-27): a cancel with each reason and the note: B5 and the tracking page in en-gb and pl carry neither the note nor a reason", async () => {
@@ -438,6 +500,71 @@ describe.skipIf(server.url === undefined)(
           expect(page, `${reason} ${locale}`).toMatch(/58[.,]00/u);
           scanned(`B5 ${reason} ${locale}`, email, locale);
           scanned(`tracking ${reason} ${locale}`, page, locale);
+        }
+      }
+    }, 300_000);
+
+    it("T-30 (AC-29): an admin cancel with buyer_cancel reads 'You cancelled' on the confirmation, tracking and B5; no_partner and other read 'We could not deliver'; the buyer's own cancel is unchanged", async () => {
+      const cases = [
+        { name: "admin buyer_cancel", reason: "buyer_cancel", byBuyer: true },
+        { name: "admin no_partner", reason: "no_partner", byBuyer: false },
+        { name: "admin other", reason: "other", byBuyer: false },
+        { name: "buyer's own cancel", reason: null, byBuyer: true },
+      ] as const;
+      for (const { name, reason, byBuyer } of cases) {
+        const { orderId, fake } = await paidOrder();
+        if (reason === null) {
+          const own = await scratch.sql.begin((tx) =>
+            cancelOrder(orderId, "buyer", "buyer_cancel", {
+              executor: runnerOf(tx),
+            }),
+          );
+          expect(own, name).toMatchObject({ kind: "cancelled" });
+        } else {
+          const result = await adminOrderCancel(
+            {
+              orderId,
+              actionId: randomUUID(),
+              expectedSeq: await seqOf(orderId),
+              reason,
+              note: NOTE,
+            },
+            cancelDeps(),
+          );
+          expect(result, name).toMatchObject({ ok: true, kind: "cancel" });
+        }
+        await refundCancelledOrder(orderId, lifecycleOf(fake));
+        expect(await succeededRefunds(orderId), name).toEqual(["5800"]);
+        for (const locale of LOCALES) {
+          const { email, page } = await renders(orderId, "cancelled", locale);
+          const confirmation = await confirmationOf(orderId, locale);
+          const surfaces = [
+            [
+              "confirmation",
+              confirmation,
+              "payments.confirmation.cancelledByYouRefunded",
+              "payments.confirmation.notDeliveredRefunded",
+            ],
+            [
+              "tracking",
+              page,
+              "tracking.cancelled.byBuyer",
+              "tracking.cancelled.byUs",
+            ],
+            [
+              "B5",
+              email,
+              "emails.buyer.cancelled.byBuyer",
+              "emails.buyer.cancelled.byUs",
+            ],
+          ] as const;
+          for (const [surface, text, yours, ours] of surfaces) {
+            const label = `${name} ${surface} ${locale}`;
+            const [shown, absent] = byBuyer ? [yours, ours] : [ours, yours];
+            expect(text, label).toContain(sentenceOf(locale, shown));
+            expect(text, label).not.toContain(sentenceOf(locale, absent));
+            expect(relayMatches(text, locale), label).toEqual([]);
+          }
         }
       }
     }, 300_000);
