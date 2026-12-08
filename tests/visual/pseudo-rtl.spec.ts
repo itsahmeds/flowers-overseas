@@ -16,6 +16,8 @@ import { fileURLToPath } from "node:url";
 
 import { type BrowserContext, expect, test } from "@playwright/test";
 
+import { settleImages } from "../support/settle-images.ts";
+
 /**
  * The home's dated band ("Coming up" since TASK-387) leaves the layout in every home shot here (`./home-dates.css`
  * says why): the band prints a calendar, and a calendar edit must not move the rest of the page.
@@ -110,5 +112,31 @@ test(`${PSEUDO_RTL_PATH}/help matches the committed right-to-left baseline`, asy
   await expect(page.locator("[data-fo-untranslated]")).toHaveCount(0);
   await expect(page.locator("main")).toHaveScreenshot("ar-XB-help.png", {
     stylePath: STATIC_HEADER_STYLE,
+  });
+});
+
+/**
+ * Spec 008 AC-26, T-27 (TASK-117): the country shop root under the RTL pseudo-locale. The English
+ * catalogue inside pseudo chrome: the grid, the price lines, the sort form and the chips mirrored
+ * by logical CSS. `main` only, header unstuck, the occasion table's dated rows out of the layout
+ * (`./dated-blocks.css`), photographs settled.
+ */
+const DATED_BLOCKS_STYLE = fileURLToPath(
+  new URL("./dated-blocks.css", import.meta.url),
+);
+
+test(`${PSEUDO_RTL_PATH}/poland/flowers matches the committed right-to-left baseline`, async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await recordConsentRefusal(context, baseURL);
+  const response = await page.goto(`${PSEUDO_RTL_PATH}/poland/flowers`);
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("[data-fo-listing-grid]")).toBeVisible();
+  await settleImages(page);
+  await expect(page.locator("main")).toHaveScreenshot("ar-XB-shop.png", {
+    stylePath: [DATED_BLOCKS_STYLE, STATIC_HEADER_STYLE],
   });
 });

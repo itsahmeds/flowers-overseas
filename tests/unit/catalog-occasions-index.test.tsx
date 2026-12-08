@@ -98,6 +98,28 @@ for (const locale of listingLocales()) {
   }
 }
 
+/**
+ * The occasion keys each group of the rendered index links, in document order: the dated table,
+ * then the undated chips, then the everyday chips (`occasionsIndexGroups()`'s three groups).
+ */
+function renderedGroups(document: string): string[][] {
+  const markers = [
+    "data-fo-occasions-dated",
+    "data-fo-occasions-undated",
+    "data-fo-occasions-everyday",
+  ];
+  const starts = markers
+    .map((marker) => document.indexOf(marker))
+    .filter((at) => at >= 0);
+  return starts.map((start, index) =>
+    [
+      ...document
+        .slice(start, starts[index + 1] ?? document.length)
+        .matchAll(/data-fo-occasion="([^"]+)"/gu),
+    ].map((match) => match[1] ?? ""),
+  );
+}
+
 const en = await indexView("en");
 const html = render(<OccasionsIndexPage view={en} />, "en");
 
@@ -123,8 +145,22 @@ describe("the index lists every hub that exists, and nothing else (AC-20, AC-21)
   });
 
   it("renders the hubs in `collator(locale)` order and not in date order", () => {
-    const names = (en.occasions ?? []).map((entry) => entry.name);
-    expect(names).toEqual([...names].sort(new Intl.Collator("en").compare));
+    // Read from the **rendered** page (`/review 98` hole 2, carried to TASK-117): the links of each
+    // group in document order, each group in `collator("en")` order. Two links swapped in the
+    // markup fail here; the view model's order alone would not.
+    const nameOf = new Map(
+      (en.occasions ?? []).map((entry) => [entry.key, entry.name]),
+    );
+    const groups = renderedGroups(html).map((keys) =>
+      keys.map((key) => nameOf.get(key) ?? key),
+    );
+    expect(groups.flat()).toHaveLength((en.occasions ?? []).length);
+    expect(groups.filter((names) => names.length > 1).length).toBeGreaterThan(
+      0,
+    );
+    for (const names of groups) {
+      expect(names).toEqual([...names].sort(new Intl.Collator("en").compare));
+    }
     // Sorted by name, the dated entries are not in date order — which is the point of the
     // ruling, and an assertion that would pass vacuously if it were not checked.
     const dates = (en.occasions ?? [])

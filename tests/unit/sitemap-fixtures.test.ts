@@ -76,6 +76,8 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
       "noindex.json",
       // The hreflang validator's copy of the same clusters (AC-11's contract half).
       "corridor-clusters.json",
+      // Spec 008 AC-16 (TASK-117): the listing rows' clusters, for the same validator.
+      "listing-clusters.json",
     ]);
   });
 
