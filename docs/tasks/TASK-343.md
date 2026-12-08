@@ -26,7 +26,15 @@ Planned 2026-10-22 by `/plan-tasks` (work order `wo-1022-common.md`). Merges aft
 
 One dated bullet per `/review`, newest last.
 
-_None yet._
+- **From the builder (2026-12-09, PR 690):**
+  1. The axe and keyboard suite runs on CI's preview, which has no database: the confirmation
+     block and the five tracking states are the real views over schema-parsed fixtures
+     (`/dev/components/spec-018/...`), the lookup and not-working pages are the real routes. A pass
+     over real orders on staging is owed once staging deploys again (it is stuck on PR 596).
+  2. The keyboard cases prove each control is reached by Tab and that Enter sends its post; what
+     the server does with the post is T-28's integration suite.
+  3. AC-34's "the confirmation omits the account nudge" holds because the nudge is not built
+     (TASK-344 carry-forward 1); the case asserts its absence and stays meaningful once it is.
 
 ## Escalations
 
@@ -40,11 +48,27 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: fixture surfaces and `tests/a11y/spec-018.spec.ts` (with TASK-346 in one PR, 690).
+- 2026-12-09: the AC-32 logger spy over T-08 and T-28, the AC-34 flag cases, RoPA row 51,
+  gates green; build and the local axe run next.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 690](https://github.com/itsahmeds/flowers-overseas/pull/690), one feature PR with TASK-346.
+**AC-33 (launch):** `tests/a11y/spec-018.spec.ts` runs axe (WCAG 2.0/2.1 A and AA, zero
+violations of any impact) in `en-gb` and `pl` on the confirmation block, its cancel dialog and the
+five tracking states AC-33 names, rendered by `src/app/(dev)/dev/components/spec-018/` (the real
+views over view models parsed by the modules' own schemas), and on the real lookup and not-working
+pages; the keyboard case reaches the cancel line by Tab, posts it by Enter, and confirms in the
+dialog. **AC-32 (launch):** `tests/integration/support/logger-spy.ts` records what the logger
+receives before redaction; `tracking-lookup.test.ts` (T-08) and `post-purchase-block.test.ts`
+(T-28) end with a case that finds no token, email, name, phone, street or postcode and proves the
+spy saw the flow's own line; `tests/unit/logger-spy.test.ts` (10) feeds it each forbidden kind.
+**AC-34 (launch):** `post-purchase-block.test.ts` "AC-34 / T-33": with `account.open` off a
+`routed` order's block keeps its cancel line; with `invoice.issue` off for PL `issueInvoice`
+refuses `INVOICE_FLAG_OFF`, no invoice row, and the tile reads "We will email your invoice
+shortly." in en-gb and its pl text. RoPA row 51 (invoices and credit notes). `docs/architecture.md`
+already carried the `invoices` row (TASK-342), so it is unchanged. Codebase map regenerated.

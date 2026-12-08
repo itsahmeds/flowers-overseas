@@ -19,6 +19,7 @@ import {
   type CustomerRunner,
   customerRunner,
 } from "@/modules/orders/account-orders";
+import { referralsProgrammeOn } from "@/modules/referrals";
 
 /**
  * Whether the account is on for `locale` (AC-34): `account.open` globally, or for that locale.
@@ -60,6 +61,23 @@ export async function recipientsOpen(): Promise<boolean> {
 export async function remindersOpen(): Promise<boolean> {
   try {
     return await isEnabled("account.reminders");
+  } catch (error) {
+    logger.warn(
+      { error_name: error instanceof Error ? error.name : "unknown" },
+      "account.flag_unreadable",
+    );
+    return false;
+  }
+}
+
+/**
+ * Whether the shell lists the store credit page (spec 050 §5.3; TASK-486): the referral
+ * programme's flag. A flag that cannot be read is off, as for the two above, so the shell of every
+ * account page never fails on it (TASK-343: the AC-33 axe surfaces found it did).
+ */
+export async function creditOpen(): Promise<boolean> {
+  try {
+    return await referralsProgrammeOn();
   } catch (error) {
     logger.warn(
       { error_name: error instanceof Error ? error.name : "unknown" },

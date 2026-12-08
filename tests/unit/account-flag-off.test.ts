@@ -12,11 +12,14 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const flags = vi.hoisted(() => ({ on: false }));
+const flags = vi.hoisted(() => ({ on: false, unreadable: false }));
 
 vi.mock("@/lib/flags", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/flags")>()),
-  isEnabled: () => Promise.resolve(flags.on),
+  isEnabled: () =>
+    flags.unreadable
+      ? Promise.reject(new Error("connect ECONNREFUSED"))
+      : Promise.resolve(flags.on),
 }));
 vi.mock("next-intl/server", () => ({
   setRequestLocale: () => undefined,
@@ -97,9 +100,28 @@ async function outcome(page: Page, locale: string): Promise<string> {
 
 const NOT_FOUND = "NEXT_HTTP_ERROR_FALLBACK;404";
 
+describe("a flag that cannot be read is off: the account fails closed, never with a 500", () => {
+  beforeEach(() => {
+    flags.unreadable = true;
+  });
+
+  it("accountOpen, recipientsOpen, remindersOpen and the shell's creditOpen answer false", async () => {
+    const request =
+      await import("../../src/app/[locale]/(account)/account/_parts/account-request.ts");
+    expect(await request.accountOpen("pl")).toBe(false);
+    expect(await request.recipientsOpen()).toBe(false);
+    expect(await request.remindersOpen()).toBe(false);
+    expect(await request.creditOpen()).toBe(false);
+    flags.unreadable = false;
+    flags.on = true;
+    expect(await request.creditOpen()).toBe(true);
+  });
+});
+
 describe("account.open off: every account route is a 404 (AC-34, T-33)", () => {
   beforeEach(() => {
     flags.on = false;
+    flags.unreadable = false;
   });
 
   for (const [name, load] of PAGES) {
