@@ -11,7 +11,8 @@
  *     deleted from the scan turns this case red.
  *  2. **The message and content scan, four locales.** Every guarantee-related value (the three
  *     keys A11 names, the PDP guarantee key, any key whose path names a guarantee, a freshness
- *     claim or a promise, every `infoPages.*` value) and every `content/pages/<locale>/guarantee.md`
+ *     claim or a promise, every `infoPages.*` value), every FAQ value (`faq.*`, spec 009
+ *     A-orchestrator-2026-12-09d), and every `content/pages/<locale>/guarantee.md` and `help.md`
  *     contains no "7-day", no freshness claim and no ICU argument naming days. The same scan run
  *     over the catalogue with "7-day", `{days}` or `{freshnessDays}` restored in any of the named
  *     keys, in any locale, reports it.
@@ -322,11 +323,37 @@ const ROUND_2_MUST_FAIL = [
   "fr\u0435sh for 7 days",
 ] as const;
 
+/**
+ * T-42 (spec 009 A-orchestrator-2026-12-09d): PR 265's four phrasings outside A11's lists, the
+ * amendment's `de` and `pl` cases, and one sentence per further new term, so deleting any one of
+ * them from the lists lets a sentence through.
+ */
+const AMENDMENT_MUST_FAIL = [
+  "stays fresh for a fortnight",
+  "keeps for 7 days",
+  "7 days of vase life",
+  "blooms for 7 days",
+  "7 Tage Vasenleben",
+  "kwitnie 7 dni",
+  "bl\u00fchen 7 Tage",
+  "bl\u00fcht zwei Wochen",
+  "kwitn\u0105 dwa tygodnie",
+] as const;
+
+/** T-42: a new word alone is never a claim (A-orchestrator-2026-12-09d, ruling 2). */
+const AMENDMENT_MUST_PASS = [
+  "closed for a fortnight",
+  "the date {country} keeps for it",
+  "We answer 7 days a week",
+  "we keep them for 12 months",
+] as const;
+
 const MUST_FAIL: readonly string[] = [
   ...SPEC_MUST_FAIL,
   ...TERM_MUST_FAIL,
   ...ROUND_1_MUST_FAIL,
   ...ROUND_2_MUST_FAIL,
+  ...AMENDMENT_MUST_FAIL,
   ...EN_SPELLED.map((n) => `fresh for ${n} days`),
   ...DE_SPELLED.map((n) => `${n} Tage frisch`),
   ...PL_SPELLED.map((n) => `świeże przez ${n} dni`),
@@ -337,6 +364,18 @@ describe("A11: the freshness-claim scan's own fixture case", () => {
   it("passes A11's statutory and promise sentences", () => {
     for (const sentence of MUST_PASS) {
       expect(freshnessClaims(sentence), sentence).toEqual([]);
+    }
+  });
+
+  it("T-42: passes a fortnight, keep or bloom that no day count and freshness word meet beside", () => {
+    for (const sentence of AMENDMENT_MUST_PASS) {
+      expect(freshnessClaims(sentence), sentence).toEqual([]);
+    }
+  });
+
+  it("T-42: fails the reviewer's four phrasings and the new de and pl terms", () => {
+    for (const sentence of AMENDMENT_MUST_FAIL) {
+      expect(freshnessClaims(sentence).length, sentence).toBeGreaterThan(0);
     }
   });
 
@@ -583,13 +622,20 @@ function leaves(
   );
 }
 
-function guaranteeValues(
+/** The guarantee scope: every `infoPages.*` value and every guarantee-related key. */
+const inGuaranteeScope = (key: string): boolean =>
+  key.startsWith("infoPages.") ||
+  key.split(".").some((segment) => GUARANTEE_SEGMENT.test(segment));
+
+/** The FAQ scope (A-orchestrator-2026-12-09d, ruling 3): every `faq.*` value. */
+const inFaqScope = (key: string): boolean => key.startsWith("faq.");
+
+/** Every value the scan reads: the guarantee scope and the FAQ scope. */
+function scopeValues(
   catalogue: Record<string, unknown>,
 ): readonly (readonly [string, string])[] {
   return leaves(catalogue).filter(
-    ([key]) =>
-      key.startsWith("infoPages.") ||
-      key.split(".").some((segment) => GUARANTEE_SEGMENT.test(segment)),
+    ([key]) => inGuaranteeScope(key) || inFaqScope(key),
   );
 }
 
@@ -601,7 +647,7 @@ function violations(text: string): readonly string[] {
 function catalogueViolations(
   catalogue: Record<string, unknown>,
 ): readonly string[] {
-  return guaranteeValues(catalogue).flatMap(([key, text]) =>
+  return scopeValues(catalogue).flatMap(([key, text]) =>
     violations(text).map((reason) => `${key}: ${reason}`),
   );
 }
@@ -621,21 +667,26 @@ function withValue(
   return copy;
 }
 
-/** `content/pages/<locale>/guarantee.md` under `root`, for every locale directory that has one. */
-function guaranteeContent(
+/** The content pages the scan reads: the guarantee page and the help page's questions (spec 041). */
+const SCOPE_PAGES = ["guarantee.md", "help.md"] as const;
+
+/** `content/pages/<locale>/{guarantee,help}.md` under `root`, for every locale that has one. */
+function scopeContent(
   root: string = repoRoot,
 ): readonly (readonly [string, string])[] {
   const pages = join(root, "content/pages");
   if (!existsSync(pages)) return [];
   return readdirSync(pages, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .map((entry) => join(pages, entry.name, "guarantee.md"))
+    .flatMap((entry) =>
+      SCOPE_PAGES.map((page) => join(pages, entry.name, page)),
+    )
     .filter((file) => existsSync(file))
     .map((file) => [file, readFileSync(file, "utf8")] as const);
 }
 
 describe("A11: the readers read what they claim to (positive controls)", () => {
-  it("selects every infoPages.* value and every key with a guarantee, fresh or promise segment, and nothing else", () => {
+  it("selects every infoPages.* value, every key with a guarantee, fresh or promise segment and every faq.* value, and nothing else", () => {
     // The shipped catalogues have no `infoPages` key and no `promise` segment yet (TASK-182 adds
     // them), so the selector is proven on a catalogue built for it.
     const catalogue = {
@@ -646,27 +697,20 @@ describe("A11: the readers read what they claim to (positive controls)", () => {
       faq: { photo: { answer: "They stay fresh for 7 days." } },
       checkout: { action: { pay: "Pay" } },
     };
-    expect(guaranteeValues(catalogue).map(([key]) => key)).toStrictEqual([
+    const read = [
       "infoPages.howItWorks.body",
       "help.promise",
       "trust.guarantee.name",
       "product.trust.freshness.title",
-    ]);
+      "faq.photo.answer",
+    ];
+    expect(scopeValues(catalogue).map(([key]) => key)).toStrictEqual(read);
     expect(
       catalogueViolations(catalogue).map((line) => line.split(":")[0]),
-    ).toEqual(
-      expect.arrayContaining([
-        "infoPages.howItWorks.body",
-        "help.promise",
-        "trust.guarantee.name",
-        "product.trust.freshness.title",
-      ]),
-    );
-    // A11's scope: copy outside the guarantee keys (the FAQ) is not read (TASK-172 brief).
-    expect(catalogueViolations(catalogue).join("\n")).not.toContain("faq.");
+    ).toEqual(expect.arrayContaining(read));
   });
 
-  it("reads content/pages/<locale>/guarantee.md and nothing else under content/pages", () => {
+  it("reads content/pages/<locale>/guarantee.md and help.md and nothing else under content/pages", () => {
     const root = mkdtempSync(join(tmpdir(), "fo-freshness-"));
     try {
       mkdirSync(join(root, "content/pages/de"), { recursive: true });
@@ -675,12 +719,20 @@ describe("A11: the readers read what they claim to (positive controls)", () => {
         join(root, "content/pages/de/guarantee.md"),
         "# Garantie\n\nIhre Blumen bleiben __7__ Tage _frisch_.\n",
       );
+      // T-43: a help page that promises a number of days is read and reported.
+      writeFileSync(
+        join(root, "content/pages/en/help.md"),
+        'faq:\n  - q: "How long do they last?"\n    a: "They stay fresh for 7 days."\n',
+      );
       writeFileSync(join(root, "content/pages/en/about.md"), "# About\n");
-      const found = guaranteeContent(root);
+      const found = scopeContent(root);
       expect(found.map(([file]) => file)).toStrictEqual([
         join(root, "content/pages/de/guarantee.md"),
+        join(root, "content/pages/en/help.md"),
       ]);
-      expect(violations(found[0]?.[1] ?? "")).not.toEqual([]);
+      for (const [file, text] of found) {
+        expect(violations(text), file).not.toEqual([]);
+      }
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -689,11 +741,29 @@ describe("A11: the readers read what they claim to (positive controls)", () => {
 
 describe("A11: no guarantee value promises a number of days, in any locale", () => {
   for (const locale of LOCALES) {
-    it(`${locale}: the named keys exist, and no guarantee value says "7-day", a day argument or a freshness claim`, () => {
+    it(`${locale}: the named keys exist, and no guarantee or FAQ value says "7-day", a day argument or a freshness claim`, () => {
       const catalogue = resolveCatalogue(locale);
-      const keys = guaranteeValues(catalogue).map(([key]) => key);
+      const keys = scopeValues(catalogue).map(([key]) => key);
       for (const named of NAMED_KEYS) expect(keys, named).toContain(named);
+      expect(keys.some((key) => key.startsWith("faq."))).toBe(true);
       expect(catalogueViolations(catalogue)).toStrictEqual([]);
+    });
+
+    it(`${locale}: T-43, a freshness number appended to faq.photo.answer turns the scan red`, () => {
+      const catalogue = resolveCatalogue(locale);
+      const answer = scopeValues(catalogue).find(
+        ([key]) => key === "faq.photo.answer",
+      )?.[1];
+      expect(answer).toBeTypeOf("string");
+      const restored = withValue(
+        catalogue,
+        "faq.photo.answer",
+        `${answer ?? ""} They stay fresh for 7 days.`,
+      );
+      expect(catalogueViolations(restored)).toEqual([
+        expect.stringMatching(/^faq\.photo\.answer: /u),
+        expect.stringMatching(/^faq\.photo\.answer: /u),
+      ]);
     });
 
     it(`${locale}: restoring "7-day", {days} or {freshnessDays} in any named key turns the scan red`, () => {
@@ -761,8 +831,16 @@ describe("A11: no guarantee value promises a number of days, in any locale", () 
     ).toBe("Fresh-flower promise");
   });
 
-  it('every content/pages/<locale>/guarantee.md says no "7-day" and makes no freshness claim', () => {
-    for (const [file, text] of guaranteeContent()) {
+  it('every content/pages/<locale>/guarantee.md and help.md says no "7-day" and makes no freshness claim', () => {
+    const found = scopeContent();
+    for (const locale of LOCALES) {
+      for (const page of SCOPE_PAGES) {
+        expect(found.map(([file]) => file)).toContain(
+          join(repoRoot, "content/pages", locale, page),
+        );
+      }
+    }
+    for (const [file, text] of found) {
       expect(violations(text), file).toStrictEqual([]);
     }
     // The reader itself: a guarantee page that restores the claim is reported.

@@ -24,7 +24,8 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-09 (implementer, to the orchestrator; `open`). **The new words make TASK-374's seed-copy scan red on three live rows that the amendment puts outside the scan.** Ruling 3 says product and hub descriptions stay outside the scan, but `tests/unit/freshness-claim.test.ts` part 3 (TASK-374) reads every seed copy row, the snapshot and every message with the same `freshnessClaims()`. With the amendment's terms it reports: `seed/data/copy/en/occasions.json` row 18 (`grandparents-day`) `descriptionMd` and `seoDescription`, "Poland keeps two days in January" ("two days" beside "keeps": a calendar fact, not freshness); `seed/data/copy/de/categories.json` row 18 `seoDescription`, "Blühen wochenlang, einmal pro Woche gießen" ("Woche" beside "Blühen": a watering frequency); `seed/data/copy/de/products.json` row 54 `descriptionMd` and its snapshot twin, "mit ein wenig Wasser pro Woche blüht sie lange" (same). The third failure ("putting a withdrawn sentence back… toHaveLength(1)") follows from these. Options: (a) TASK-374's copy scan keeps A11's pre-amendment terms (an exported second term set); (b) the three rows are reworded (copy approval; the `en` row is approved copy); (c) a frequency exemption ("pro Woche", "per week", "once a week") beside "N days a week", which fixes the two `de` rows but not the `en` one. Not chosen by the implementer: copy and scan scope are not this task's. Every live FAQ value and `help.md` passes in four locales.
+- 2026-12-09 (implementer, to the orchestrator; `open`, minor). AC-38(a) and T-43 name `home.proof.guarantee.title`, which no catalogue has: the home proof strip names the promise with `nav.utility.guarantee` (`src/config/trust.ts` `TRUST_CLAIMS`). The test asserts the four named keys that exist; a spec touch-up should drop the fifth or name the key the home uses.
 
 ## Progress
 
@@ -32,11 +33,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: terms added to `src/config/freshness-claim.ts`; FAQ scope (`faq.*`, `content/pages/*/help.md`) and T-42/T-43 fixtures in `tests/unit/freshness-claim.test.ts`; all green except TASK-374's three seed-copy cases (Escalations). Blocked on the ruling; a finisher applies it and re-runs the file.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Partial, blocked (draft PR). Shipped in the PR: the amendment's terms (`fortnights?` week word; `keeps?`, `blooms?`, `vase life`, `blüht`, `blühen`, `Vasenleben`, `kwitnie`, `kwitną` freshness words), the FAQ readers (every `faq.*` value, `content/pages/*/help.md`, four locales, read by `guaranteeTextViolations` as the guarantee scope is), and unit tests: T-42 pass and fail lists (each new term killed by the existing branch-deletion case), T-43 `faq.photo.answer` fixture per locale, a `help.md` fixture in the reader's positive control, live `help.md` and `guarantee.md` presence per locale. `tests/unit/freshness-claim.test.ts`: 36 pass, 3 fail (TASK-374's seed-copy cases, Escalations). T-44 and T-45 were built by TASK-172 and are untouched.

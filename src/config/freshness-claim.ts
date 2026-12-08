@@ -177,8 +177,11 @@ const REVERSE_GAP = String.raw`[^\p{L}\p{N}{}#]*(?:\p{L}+[^\p{L}\p{N}{}#]+)?`;
  */
 const REVERSE_COUNT = String.raw`\p{Nd}+\+?|\{[^{}]*\}|#`;
 
-/** Week words: `week`, `weeks`, `Woche`, `Wochen`, `tydzień`, `tygodnie`, `tygodni`. */
-const WEEK_WORD = `weeks?|wochen?|tydzień|tygodnie?`;
+/**
+ * Week words: `week`, `weeks`, `fortnight`, `fortnights` (A-orchestrator-2026-12-09d), `Woche`,
+ * `Wochen`, `tydzień`, `tygodnie`, `tygodni`.
+ */
+const WEEK_WORD = `weeks?|fortnights?|wochen?|tydzień|tygodnie?`;
 
 /**
  * The week stems of a compound adjective ("zweiwöchige", "dwutygodniowa"): bounded on the right
@@ -187,10 +190,12 @@ const WEEK_WORD = `weeks?|wochen?|tydzień|tygodnie?`;
 const WEEK_SUFFIX = `(?:wöchig|tygodniow)${STEM}`;
 
 /**
- * Freshness words: `fresh*`, `last`, `lasts`, `lasting`, `frisch*`, `hält`, `halten`,
- * `haltbar*` (which takes `Haltbarkeit`), `śwież*`, `trwał*`, `wytrzym*`.
+ * Freshness words: `fresh*`, `last`, `lasts`, `lasting`, `keep`, `keeps`, `bloom`, `blooms`,
+ * `vase life`, `frisch*`, `hält`, `halten`, `haltbar*` (which takes `Haltbarkeit`), `blüht`,
+ * `blühen`, `Vasenleben`, `śwież*`, `trwał*`, `wytrzym*`, `kwitnie`, `kwitną`. The `keep`, `bloom`,
+ * `vase life`, `blüh*`, `Vasenleben` and `kwitn*` terms are A-orchestrator-2026-12-09d's.
  */
-const FRESHNESS_WORD = `fresh${STEM}|last(?:s|ing)?|frisch${STEM}|hält|halten|haltbar${STEM}|śwież${STEM}|trwał${STEM}|wytrzym${STEM}`;
+const FRESHNESS_WORD = String.raw`fresh${STEM}|last(?:s|ing)?|keeps?|blooms?|vase\s+life|frisch${STEM}|hält|halten|haltbar${STEM}|blüht|blühen|vasenleben|śwież${STEM}|trwał${STEM}|wytrzym${STEM}|kwitnie|kwitną`;
 
 /**
  * An ICU argument whose name contains a day word: `{days}`, `{freshnessDays}`, `{tage}`, `{dni}`,
