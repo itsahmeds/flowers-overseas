@@ -49,6 +49,9 @@ export const FormAttemptSchema = z
   .transform((state) => state.attempt)
   .catch(0);
 
+/** A body read as text and handed on whole: the library or checker it goes to reads its content. */
+export const TextBodySchema = z.string();
+
 /** A body read as text and parsed as JSON; a caller pipes the result into its own schema. */
 export const JsonTextSchema = z.string().transform((text, ctx): unknown => {
   try {

@@ -32,6 +32,7 @@ import {
   type SetCookie,
   oauthCookieNames,
 } from "./surface";
+import { TextBodySchema } from "@/lib/boundary";
 
 /** Why a provider sign-in did not produce a session (spec 018 S.10's codes, minus our own). */
 export type OAuthFailure =
@@ -197,7 +198,10 @@ export async function completeOAuth(
   if (cookie !== null) headers.set("cookie", cookie);
   const contentType = request.headers.get("content-type");
   if (contentType !== null) headers.set("content-type", contentType);
-  const body = request.method === "POST" ? await request.text() : undefined;
+  const body =
+    request.method === "POST"
+      ? TextBodySchema.parse(await request.text())
+      : undefined;
   // The provider's own refusal (`error=…`, a cancelled consent or a provider fault) creates
   // nothing, so it is answered before Auth.js runs: Auth.js's error drops the provider's code.
   const refusal = new URLSearchParams(body ?? url.search).get("error");

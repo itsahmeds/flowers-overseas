@@ -38,6 +38,7 @@ import {
   itemMismatches,
   verificationSample,
 } from "../modules/seo";
+import { TextBodySchema } from "@/lib/boundary";
 
 /** The run's final state (`merchant_feed_check.status` but `running`). */
 export type FeedRunStatus = "passed" | "failed" | "error";
@@ -80,7 +81,7 @@ async function get(
       signal: AbortSignal.timeout(FEED_VERIFY_TIMEOUT_MS),
     });
     const read = withBody && response.status === 200;
-    const body = read ? await response.text() : "";
+    const body = read ? TextBodySchema.parse(await response.text()) : "";
     if (!read) await response.body?.cancel();
     return { status: response.status, body };
   } catch {
