@@ -114,12 +114,23 @@ async function contract(
   return { id, objectKey };
 }
 
-/** Sets a florist offboarded at `at`, fixture only (triggers off for this statement). */
-async function offboard(tx: Tx, partnerId: string, at: string): Promise<void> {
-  await tx`SET LOCAL session_replication_role = replica`;
-  await tx`UPDATE fulfillment_partner SET status = 'offboarded', offboarded_at = ${at}::timestamptz
-           WHERE id = ${partnerId}`;
-  await tx`SET LOCAL session_replication_role = origin`;
+/**
+ * A florist offboarded at `at`. Inserted so: `partner_offboarded_at` stamps `now()` on an UPDATE
+ * and keeps the value an INSERT gives, so an older offboarding is never a rewrite.
+ */
+async function offboardedPartner(
+  tx: Tx,
+  countryId: string,
+  at: string,
+): Promise<string> {
+  const [row] = await tx<{ id: string }[]>`
+    INSERT INTO fulfillment_partner (code, legal_name, city_label, country_id, status,
+                                     offboarded_at, contact_email, payout_currency_code,
+                                     capacity_per_day)
+    VALUES (${make.unique("florist-")}, ${LEGAL_NAME}, 'Warszawa', ${countryId}, 'offboarded',
+            ${at}::timestamptz, 'florist@example.test', 'PLN', 15)
+    RETURNING id`;
+  return row?.id ?? "";
 }
 
 async function codeOf(sql: Sql, partnerId: string): Promise<string> {
@@ -248,10 +259,8 @@ describe.skipIf(server.url === undefined)(
         expect(mails).toHaveLength(1);
 
         // The review date moves to 15 January: the window opens on 16 December, local.
-        await scratch.sql.begin(async (tx) => {
-          await tx`SET LOCAL session_replication_role = replica`;
-          await tx`UPDATE partner_contract SET review_on = '2027-01-15' WHERE id = ${contractId}`;
-        });
+        // `review_on` is not a file fact: `partner_contract_guard` lets it change.
+        await scratch.sql`UPDATE partner_contract SET review_on = '2027-01-15' WHERE id = ${contractId}`;
         clock = new Date("2026-12-15T22:30:00.000Z");
         expect(await run()).toEqual({ sent: 0, skipped: 0, held: 0 });
         clock = new Date("2026-12-15T23:30:00.000Z");
@@ -379,12 +388,15 @@ describe.skipIf(server.url === undefined)(
       it("deletes the objects then the rows 10 years and 1 day after the offboarding, keeps them a day earlier and for a florist still working", async () => {
         const storage = new InMemoryStorage();
         const { gone, staying } = await scratch.sql.begin(async (tx) => {
-          const goneId = await make.partner(tx, countryId, "onboarding");
+          const goneId = await offboardedPartner(
+            tx,
+            countryId,
+            "2016-06-01T10:00:00Z",
+          );
           const v2 = await contract(tx, goneId, uploader, { version: 2 });
           const v1 = await contract(tx, goneId, uploader, {
             supersededBy: v2.id,
           });
-          await offboard(tx, goneId, "2016-06-01T10:00:00Z");
           const stayingId = await make.partner(tx, countryId, "onboarding");
           const kept = await contract(tx, stayingId, uploader, {
             kind: "annex",
@@ -444,9 +456,12 @@ describe.skipIf(server.url === undefined)(
         const healthy = new InMemoryStorage();
         const { partnerId, contractId, objectKey } = await scratch.sql.begin(
           async (tx) => {
-            const id = await make.partner(tx, countryId, "onboarding");
+            const id = await offboardedPartner(
+              tx,
+              countryId,
+              "2016-06-01T10:00:00Z",
+            );
             const row = await contract(tx, id, uploader);
-            await offboard(tx, id, "2016-06-01T10:00:00Z");
             return {
               partnerId: id,
               contractId: row.id,

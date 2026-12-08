@@ -31,6 +31,7 @@ import {
   asApp,
   pgFailure,
   probeLocalServer,
+  reinserted,
   runner,
   scratchDatabase,
   type ScratchDatabase,
@@ -70,24 +71,6 @@ describe.skipIf(server.url === undefined)(
     let adminRun: BusinessAdminRunner;
     const adminId = randomUUID();
     const actor = { userId: adminId, requestId: "it-business" };
-
-    /**
-     * Writes the enquiry back as last changed at `at`. `set_updated_at` stamps every UPDATE with
-     * `now()`, so the row is deleted and inserted again, the one write that keeps `updated_at`.
-     */
-    async function lastChangedAt(id: string, at: Date): Promise<void> {
-      await scratch.sql.begin(async (tx) => {
-        const [gone] = await tx<{ row: string }[]>`
-          DELETE FROM business_enquiry WHERE id = ${id}
-          RETURNING to_jsonb(business_enquiry.*)::text AS row`;
-        await tx`
-          INSERT INTO business_enquiry
-          SELECT * FROM jsonb_populate_record(
-            NULL::business_enquiry,
-            ${gone?.row ?? "{}"}::jsonb
-              || jsonb_build_object('updated_at', ${at.toISOString()}::timestamptz))`;
-      });
-    }
 
     beforeAll(async () => {
       scratch = await scratchDatabase(server.url as string, "business");
@@ -244,8 +227,13 @@ describe.skipIf(server.url === undefined)(
       const recentId = await dbBusinessEnquirySink(publicRun).accept(
         enquiry({ companyName: "Recent Ltd" }),
       );
-      await lastChangedAt(oldId, new Date(NOW.getTime() - 366 * DAY));
-      await lastChangedAt(recentId, new Date(NOW.getTime() - 364 * DAY));
+      // `set_updated_at` stamps every UPDATE with `now()`; an INSERT keeps the value it is given.
+      await reinserted(scratch.sql, "business_enquiry", oldId, {
+        updated_at: new Date(NOW.getTime() - 366 * DAY).toISOString(),
+      });
+      await reinserted(scratch.sql, "business_enquiry", recentId, {
+        updated_at: new Date(NOW.getTime() - 364 * DAY).toISOString(),
+      });
 
       const result = await scratch.sql.begin(async (tx) => {
         await asApp(tx, { role: "system" });
