@@ -44,6 +44,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [hreflang-regression](hreflang-regression.md) | Hreflang or canonical regression found in Search Console or the auditor |
 | [sitemap-or-robots-broken](sitemap-or-robots-broken.md) | Sitemap or `robots.txt` serving the wrong thing |
 | [sla-breach-vendor](sla-breach-vendor.md) | Delivery SLA breached by a fulfilment partner |
+| [admin](admin.md) | Admin (spec 012): signing in, granting a role, deactivating a user, onboarding and activating a florist, answering applications, the checkout flags, reading the audit log, a toggle that did not show |
 | [checkout](checkout.md) | Opening and closing the demo per country, production data before the first demo order, the daily cap, retention per environment, the refused-post echo cookie, what turning the guard off requires, rollback |
 | [catalogue](catalogue.md) | The catalogue in admin (spec 012b): the founder setup before the first production edit (backups, the build login, the publish target and token, parity), putting a florist's bouquets on sale, publishing and its refusals, going live and back, the backup warning, reverting the cutover |
 | [shop-pages](shop-pages.md) | The shop pages (spec 008): how a category or an occasion becomes a page, how a country's shop goes live, reading an existence-rule failure, the listing counts in the CI step summary, the checks owed before go-live |

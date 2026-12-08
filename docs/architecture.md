@@ -678,6 +678,55 @@ TASK-121 to TASK-133). Operations are in `docs/runbooks/delivery-calendar.md`.
   its holiday rows are data (the country row and `country_holiday` where the database serves the
   catalogue; `src/config/countries.ts` and `seed/data/holidays.json` otherwise).
 
+### The sign-in core and its surfaces (spec 012)
+
+One sign-in system for every surface (spec 012 §2.2, §5.2; ruling R2; TASK-217). It lives in
+`src/lib/auth/`, and it is the only place in the repository that configures Auth.js (spec 012
+AC-8's scan). Operations are in `docs/runbooks/admin.md`.
+
+- **The factory.** `surface.ts`: `createAuthSurface(AuthSurfaceSchema)` builds one instance per
+  surface from its base path, cookie prefix and path, session length, pages and allow predicate,
+  so a surface is added without editing the core. The flow is the same for every surface: the
+  email form's `POST` (`requestSignIn`) answers the same page whatever the address; the link
+  `{confirm}?t={token}` carries no address; its `GET` renders one "Continue" button and uses
+  nothing up; the `POST` consumes the token in process and resolves the address from its hash.
+- **One adapter** (`adapter.ts`): every method one `withSystemContext('auth', …)` transaction
+  over spec 002's `users`, `accounts`, `sessions` and `verification_tokens`; `src/lib/db.ts`
+  still exports no raw client. **One send limit** (`send-limit.ts`): 5 links per address per
+  hour in `auth_email_send`, keyed by a SHA-256 of the address; no IP is read. **One mailer**
+  (`src/modules/notifications/mailer.ts`): `resendMailer` where `MAILER=resend` (staging and
+  production), `capturingMailer` everywhere else. **One set of environment names**:
+  `AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `MAILER` (`.env.example`,
+  `src/lib/env.schema.ts`, and through it the Railway variable contract `pnpm railway:check`
+  compares; `config/railway.json` is Railway's own config-as-code file, which has no variables
+  block, spec 040 §14).
+- **The surfaces.** A session of one surface authenticates nothing on another; no cookie has a
+  `__Host-` name.
+
+| Surface | Instance | `basePath` | Cookies (`Secure`, `HttpOnly`, `SameSite=Lax`) | Session | Who may receive a link |
+|---|---|---|---|---|---|
+| admin (spec 012) | `admin.ts` | `/admin/api/auth` | `__Secure-fo-admin.*`, `Path=/admin` | 12 hours, never extended | an active `admin_profile` with at least one `user_role` |
+| florist (spec 011, 026a) | `florist.ts` | `{FLORIST_BASE_PATH}/api/auth` (`/vendor`) | `__Secure-fo-florist.*`, `Path=/vendor` | 30 days, rolling | a `partner_member` of a partner `signInPolicy` allows |
+| buyer (spec 018) | `buyer.ts` | `/api/auth/buyer` | `__Secure-fo-buyer.*`, `Path=/` | 30 days, rolling | any address (open sign-up), under a global hourly ceiling |
+
+  The buyer surface alone also signs in with Google and Apple, through `oauth.ts` and
+  `providers/` (spec 018 §14 A-founder-2026-10-25a); admin and florist never reach that file.
+
+**Who owns the write commands of admin v0** (`plan/01` §5: `app/` is thin; each module exposes
+its commands; an admin server action's first statement is `requirePermission(…)`, then the
+command runs inside `withAdminContext({ userId, requestId, action })`, whose action the
+database's audit trigger records on every row the command writes):
+
+| Module | Commands | Used by |
+|---|---|---|
+| `admin` | `requirePermission`, `ADMIN_PERMISSIONS`; `grantRole`, `revokeRole`, `deactivateUser` (`users.ts`, also `pnpm admin:grant`); `toggleFlag` (`flags.ts`); `logAdminRead` and the audit queries (`audit.ts`) | `/admin/users`, `/admin/flags`, `/admin/audit`, every detail page that shows personal data |
+| `partners` | `createPartner`, `updatePartner`, `recordTerms`, `saveCoverage`, `saveBlackout`, `saveMapping`, `partnerStatusPreflight`, `setPartnerStatus` (`admin/commands.ts`); `convertApplication`, `rejectApplication` (`admin/applications.ts`); spec 011's `listFloristApplications` and `setFloristApplicationStatus` (`application/admin.ts`) | `/admin/partners/**`, `/admin/applications/**` |
+| `orders` | none in v0: `listOrdersForAdmin`, `orderQueueHead`, `orderDetail` are reads (`queries.ts`); every order write is spec 010's `orderService.transition` | `/admin/orders/**` |
+
+The database enforces two of these rules itself: an admin-context write without an action raises
+`AUDIT_ACTION_MISSING`, and a change of `country.status` or `fulfillment_partner.status` outside
+admin context raises `STATUS_FLIP_OUTSIDE_ADMIN` (migration `0016_audit_trail`).
+
 ## 4. Deferred decisions recorded here
 
 Spec 001 ships the gates, not the product, and it deliberately left three things undone; spec 003
