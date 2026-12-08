@@ -592,10 +592,13 @@ jobs:
             echo "- gitleaks step: ${{ steps.secrets.outcome }} (its finding count is in the section below)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Every job that runs `next build` (build, container, env-build-failure, preview, consent-active,
+  # lighthouse) has a 45 to 50 minute ceiling: on the private repository's two-core runner one
+  # build of the whole site takes about 22 minutes, and the old 15 and 25 cancelled it (TASK-434).
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     needs: test-unit
     # Spec 012b §12 "Environments" (TASK-292): the build reads a migrated and seeded Postgres 16 as
     # production will, through the read-only `app_build` login (`DATABASE_BUILD_URL`, AC-4).
@@ -751,7 +754,7 @@ jobs:
   container:
     name: container
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     needs: test-unit
     env:
       IMAGE: fo-web:ci
@@ -1007,7 +1010,7 @@ jobs:
   env-build-failure:
     name: env-build-failure
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     needs: typecheck
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
     env:
@@ -1662,7 +1665,7 @@ jobs:
     # Pull requests only (a manual dispatch has no PR to probe), and only with the `ci:full` label.
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: read
       # Read-only, and now only so the evidence step can *look at* what Vercel deployed.
@@ -2180,7 +2183,7 @@ jobs:
     name: consent-active
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       # Read by `next build` (the CSP and the inlined tag) and by `next start` (the layout's reader
@@ -2271,7 +2274,7 @@ jobs:
     name: lighthouse
     runs-on: ubuntu-latest
     # Five URLs x three runs on a shared runner, plus a build.
-    timeout-minutes: 30
+    timeout-minutes: 45
     needs: build
     env:
       NEXT_TELEMETRY_DISABLED: "1"
