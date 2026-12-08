@@ -38,12 +38,12 @@ import { capacityAlerter, runPeakReadiness } from "../../src/jobs/capacity.ts";
 import { insertPlacedOrder, walkOrderTo } from "../fixtures/order-state.ts";
 import * as make from "./support/rows.ts";
 import {
+  asAdminFixture,
   asApp,
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
   type Tx,
-  withoutTriggers,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
 
@@ -136,7 +136,10 @@ describe.skipIf(server.url === undefined)(
           customerId: await make.customer(tx),
         };
       });
-      await withoutTriggers(db.sql, async (tx) => {
+      // A country's status flips in admin context only (`status_flip_guard`); a live one keeps
+      // the `first_live_at` the write gives it.
+      await db.sql.begin(async (tx) => {
+        await asAdminFixture(tx);
         await tx`UPDATE country SET status = ${status},
                    first_live_at = ${status === "live" ? NOW.toISOString() : null}
                  WHERE id = ${made.countryId}`;

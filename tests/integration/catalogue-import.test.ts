@@ -32,7 +32,6 @@ import {
   probeLocalServer,
   scratchDatabase,
   type ScratchDatabase,
-  withoutTriggers,
 } from "./support/scratch-db.ts";
 
 const server = await probeLocalServer();
@@ -112,11 +111,9 @@ describe.skipIf(server.url === undefined)(
                    currency_code, vat_rate_bp, active_from, source)
                  VALUES (${productId}, ${plId}, 'stems_15', 26900, 'PLN', 800, '2026-11-01', 'real')`;
       });
-      await withoutTriggers(scratch.sql, async (tx) => {
-        await tx`INSERT INTO partner_catalog_mapping (partner_id, product_id, tier_key, can_fulfil,
-                   partner_payout_minor, currency_code)
+      await scratch.sql`INSERT INTO partner_catalog_mapping (partner_id, product_id, tier_key,
+                   can_fulfil, partner_payout_minor, currency_code)
                  VALUES (${floristId}, ${productId}, 'stems_15', true, 14900, 'PLN')`;
-      });
       run = ((context, fn) =>
         scratch.sql.begin(async (tx) => {
           await tx`SELECT set_config('app.audit_action', ${context.action}, true)`;

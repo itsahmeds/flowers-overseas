@@ -10,10 +10,10 @@
  *  - `setCoreRank`: the 8 to 12 rule, a taken rank, `ops` refused, one audit row, the tags once;
  *  - `setCountrySortWeight`: one audit row, the tags once, a refused input writes nothing.
  *
- * Fixture writes run with row triggers off (`withoutTriggers`); every assertion runs with them
- * on. Runs on a throwaway local server only, never `.env.local`.
+ * Fixture writes run with every trigger on, as the server's own superuser. Runs on a throwaway
+ * local server only, never `.env.local`.
  */
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -38,7 +38,6 @@ import {
   scratchDatabase,
   type ScratchDatabase,
   type Tx,
-  withoutTriggers,
 } from "./support/scratch-db.ts";
 
 const server = await probeLocalServer();
@@ -124,17 +123,10 @@ async function saleableProducts(
       INSERT INTO country_price (product_id, country_id, retail_minor, currency_code, vat_rate_bp,
                                  active_from)
       VALUES (${productId}, ${countryId}, 19900, 'PLN', 800, DATE '2026-01-01')`;
-    const [asset] = await tx<{ id: string }[]>`
-      INSERT INTO media_asset (kind, bucket, object_key, mime, width, height, bytes,
-                               checksum_sha256, visibility, source, review_state, depicts,
-                               reviewed_by, reviewed_at)
-      VALUES ('product', 'fo-media', ${`it/${randomUUID()}.jpg`}, 'image/jpeg', 800, 800, 1000,
-              ${randomBytes(32).toString("hex")}, 'public', 'photo', 'approved', 'product',
-              'integration test', now())
-      RETURNING id`;
+    const assetId = await make.approvedProductPhoto(tx);
     await tx`
       INSERT INTO product_media (product_id, media_asset_id, is_primary)
-      VALUES (${productId}, ${asset?.id ?? ""}, true)`;
+      VALUES (${productId}, ${assetId}, true)`;
     await mapping(tx, partnerId, productId);
   }
 }
@@ -200,10 +192,11 @@ describe.skipIf(server.url === undefined)(
         }) as never;
 
       /*
-       * PL: two active florists (A, B), one demo (C), one paused (D). DE: B only. NL: E, then F
+       * PL: two active florists (A, B), one demo (C), one paused (D). DE: B2 only, mapped as B is
+       * (a florist covers its own country only: `partner_coverage_country_check`). NL: E, then F
        * (the 1 and 2 florist cases). FR: a ready country with no florist for any core product.
        */
-      await withoutTriggers(scratch.sql, async (tx) => {
+      await scratch.sql.begin(async (tx) => {
         await make.base(tx);
         const pl = await countryWithCity(tx, "PL");
         const de = await countryWithCity(tx, "DE");
@@ -215,17 +208,18 @@ describe.skipIf(server.url === undefined)(
         }
         ids.set(OTHER, await product(tx, OTHER, null));
         const a = await florist(tx, pl.countryId, "active", [pl.cityId]);
-        const b = await florist(tx, pl.countryId, "active", [
-          pl.cityId,
-          de.cityId,
-        ]);
+        const b = await florist(tx, pl.countryId, "active", [pl.cityId]);
+        const b2 = await florist(tx, de.countryId, "active", [de.cityId]);
         const c = await florist(tx, pl.countryId, "demo", [pl.cityId]);
         const d = await florist(tx, pl.countryId, "paused", [pl.cityId]);
         const first = ids.get(CORE[0] ?? "") ?? "";
         const second = ids.get(CORE[1] ?? "") ?? "";
-        for (const partner of [a, b, c, d]) await mapping(tx, partner, first);
+        for (const partner of [a, b, b2, c, d]) {
+          await mapping(tx, partner, first);
+        }
         await mapping(tx, a, second);
         await mapping(tx, b, second, false);
+        await mapping(tx, b2, second, false);
         const e = await florist(tx, nl.countryId, "active", [nl.cityId]);
         for (const sku of CORE) await mapping(tx, e, ids.get(sku) ?? "");
         const g = await florist(tx, fr.countryId, "active", [fr.cityId]);
@@ -293,7 +287,7 @@ describe.skipIf(server.url === undefined)(
         expect(
           (await goLivePreflight(admin, "NL", run, SOURCES))?.coreRange.verdict,
         ).toBe("warn");
-        await withoutTriggers(scratch.sql, async (tx) => {
+        await scratch.sql.begin(async (tx) => {
           const [nl] = await tx<{ country_id: string; id: string }[]>`
             SELECT ci.country_id, ci.id FROM city ci JOIN country c ON c.id = ci.country_id
              WHERE c.iso2 = 'NL'`;
