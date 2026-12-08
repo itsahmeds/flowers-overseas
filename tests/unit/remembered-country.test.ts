@@ -319,6 +319,10 @@ describe("the fill (AC-80)", () => {
       await fillRememberedCountry(other.d, () =>
         Promise.resolve(new Response(null, { status: 404 })),
       );
+      // A 200 that is not the prices document (TASK-545's guard) leaves the page as served.
+      await fillRememberedCountry(other.d, () =>
+        Promise.resolve(Response.json({ ...BODY, links: [] })),
+      );
       expect(hrefOf(other.root, 0)).toBe("/en/choose-country/flowers/roses");
     } finally {
       Object.defineProperty(globalThis, "location", {

@@ -66,6 +66,34 @@ interface View {
   readonly q: string;
 }
 
+const KINDS: readonly unknown[] = [
+  "product",
+  "occasion",
+  "category",
+  "destination",
+  "page",
+] satisfies readonly SearchSuggestKind[];
+
+/**
+ * One row of the route's answer, checked before it renders (`SuggestItemSchema`'s rules, by hand:
+ * ruling `docs/decisions/2026-12-08-zod-public-client.md` keeps zod out of this island). The href
+ * is a same-origin path with no query string.
+ */
+export function isSuggestItem(value: unknown): value is Item {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "kind" in value &&
+    "label" in value &&
+    "href" in value &&
+    KINDS.includes(value.kind) &&
+    typeof value.label === "string" &&
+    value.label !== "" &&
+    typeof value.href === "string" &&
+    /^\/(?!\/)[^?]*$/u.test(value.href)
+  );
+}
+
 const LIST = "header-search-lb";
 const MAX = 6;
 const CLOSED: View = { open: false, items: [], active: -1, q: "" };
@@ -138,10 +166,11 @@ export function SearchSuggest({
           response.ok ? response.json() : Promise.reject(new Error("refused")),
         )
         .then((data: unknown) => {
-          if (!Array.isArray(data)) throw new Error("shape");
+          if (!Array.isArray(data) || !data.every(isSuggestItem))
+            throw new Error("shape");
           setView({
             open: document.activeElement === input,
-            items: (data as Item[]).slice(0, MAX),
+            items: data.slice(0, MAX),
             active: -1,
             q,
           });

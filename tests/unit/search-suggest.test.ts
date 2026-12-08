@@ -25,6 +25,7 @@ import {
   suggestRoute,
   withoutDestinationWords,
 } from "../../src/modules/search/index.ts";
+import { isSuggestItem } from "../../src/modules/ui/search/SearchSuggest.tsx";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const ENDPOINT = "https://example.test/api/search/suggest";
@@ -87,6 +88,8 @@ describe("POST /api/search/suggest (AC-44, AC-45)", () => {
     const items = SuggestResponseSchema.parse(await response.json());
     expect(items.length).toBeGreaterThan(0);
     expect(items.length).toBeLessThanOrEqual(6);
+    // The island's hand-written guard (TASK-545) accepts every row the route answers with.
+    expect(items.filter((item) => !isSuggestItem(item))).toEqual([]);
   });
 
   it("answers 503 when the concurrency cap is reached, and leaves the cap as it found it", async () => {
