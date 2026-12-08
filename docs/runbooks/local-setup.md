@@ -127,7 +127,40 @@ curl -sI http://localhost:3000/api/health | grep -iE 'cache-control|x-robots-tag
 
 `/` renders an intentionally empty, `noindex` shell — no header, no copy, no fonts (spec 001 §5.3);
 spec 003 and 004 fill it. `pnpm build && pnpm start` runs the production build if you need to check
-the production-only response headers.
+the production-only response headers; it needs the secrets of §4.1 first.
+
+### 4.1 The production server on a laptop (`pnpm start`)
+
+`pnpm dev` signs with named development keys wherever a secret is blank. `pnpm start` runs with
+`NODE_ENV=production`, and every resolver refuses the development key there, even with `APP_ENV`
+blank: admin sign-in throws `EnvValidationError` naming `AUTH_SECRET`, the checkout refuses with
+`quote_signing_unavailable`, and so on. Before `pnpm start`, put your own random values for these
+keys in the worktree's `.env.local` (never the main checkout's, which holds the real environment):
+
+| Key | Value | Without it |
+|---|---|---|
+| `AUTH_SECRET` | `openssl rand -hex 32` | admin and florist sign-in fail |
+| `QUOTE_SIGNING_SECRET` | `openssl rand -hex 32` | the checkout refuses every quote |
+| `SIGNED_LINK_SECRET` | `openssl rand -hex 32` | tracking, invoice and privacy links fail |
+| `REVIEW_TOKEN_SECRET` | `openssl rand -hex 32` | review links fail |
+| `CONTACT_HMAC_SECRET` | `openssl rand -hex 32` | basket reminders are skipped |
+| `FINGERPRINT_HMAC_KEY` | `openssl rand -hex 32` | referral card checks are skipped |
+| `RISK_HASH_KEY` | `openssl rand -base64 32` (**base64**, exactly 32 bytes; a hex key fails boot) | fraud pre-checks are skipped |
+| `OPS_ALERT_EMAIL` | any address, e.g. `ops@example.test` | ops messages throw |
+| `MAILER` | `capture` | sign-in mail goes to Resend, which has no key here |
+
+```bash
+for k in AUTH_SECRET QUOTE_SIGNING_SECRET SIGNED_LINK_SECRET REVIEW_TOKEN_SECRET \
+         CONTACT_HMAC_SECRET FINGERPRINT_HMAC_KEY; do
+  echo "$k=$(openssl rand -hex 32)" >> .env.local
+done
+echo "RISK_HASH_KEY=$(openssl rand -base64 32)" >> .env.local
+printf 'OPS_ALERT_EMAIL=ops@example.test\nMAILER=capture\n' >> .env.local
+```
+
+`.env.example` lists these keys blank; appending after `cp .env.example .env.local` works because
+the last line for a key wins when the file is read. Captured mail is read from
+`GET /api/internal/mail-capture`. Run `pnpm start` inside the build slot and stop it by its PID.
 
 ## 5. Verify the gates and the task guard
 

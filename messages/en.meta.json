@@ -2558,10 +2558,6 @@
     "source": "human",
     "sourceHash": "99c40ab405926cb5ad1def9cff4d7ce624f8f8abfff4e85f655347fcb949d08e"
   },
-  "shop.root.demoNotice": {
-    "source": "human",
-    "sourceHash": "592087225e8329d8b935b6ad1798e82fbce6e93664621d52f40588ba9816d193"
-  },
   "shop.root.introBody": {
     "source": "human",
     "sourceHash": "2983a69ec520aab0efa59c7870b20acd8c4ee2ade3544d9caadbfd95c7d5fac7"
@@ -7038,5 +7034,13 @@
   "emails.account.addEmail.why": {
     "source": "human",
     "sourceHash": "1067854caa0598b3533af10032856f88e6016bde56c4127fbcf209bb88294ac8"
+  },
+  "product.seo.title": {
+    "source": "human",
+    "sourceHash": "304729992e5c86e50e71496b94a7bf9027f8f71995000085e646dcb237a48a25"
+  },
+  "product.seo.description": {
+    "source": "human",
+    "sourceHash": "fcc6924923b9270cf46bcda7b8d87b0e855a782c2e139e03aff5b6901390b219"
   }
 }

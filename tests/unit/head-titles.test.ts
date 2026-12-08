@@ -147,12 +147,15 @@ describe("spec 009 AC-36 / T-40: the product page's `<title>`", () => {
     grandchild: "amber-hour",
   };
 
-  it('is "{name}: {descriptor}" for a product with a descriptor', async () => {
+  // The destination follows "{name}: {descriptor}" (QA-19 of the 12-08 sweep; TASK-536).
+  it('is "{name}: {descriptor}, delivered in {country}" for a product with a descriptor', async () => {
     noDescriptor.clear();
     const metadata = await product.generateMetadata({
       params: Promise.resolve(AMBER),
     });
-    expect(titleOf(metadata)).toBe("Amber Hour: hand-tied rose bouquet");
+    expect(titleOf(metadata)).toBe(
+      "Amber Hour: hand-tied rose bouquet, delivered in Poland",
+    );
   });
 
   it("is the bare name for a product with no descriptor", async () => {
@@ -162,7 +165,7 @@ describe("spec 009 AC-36 / T-40: the product page's `<title>`", () => {
       const metadata = await product.generateMetadata({
         params: Promise.resolve(AMBER),
       });
-      expect(titleOf(metadata)).toBe("Amber Hour");
+      expect(titleOf(metadata)).toBe("Amber Hour, delivered in Poland");
     } finally {
       noDescriptor.clear();
     }

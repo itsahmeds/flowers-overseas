@@ -162,6 +162,7 @@ export {
   SEO_DESCRIPTION_MAX_LENGTH,
   SEO_TITLE_MAX_LENGTH,
   type PageMetadataInput,
+  descriptionWithin,
   hreflangLanguages,
   pageMetadata,
   robotsMeta,

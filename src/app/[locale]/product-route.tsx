@@ -29,6 +29,7 @@ import {
   JsonLd,
   canonicalFor,
   deploymentDescriptor,
+  descriptionWithin,
   pageMetadata,
   schemaOptions,
 } from "@/modules/seo";
@@ -118,9 +119,17 @@ async function productViewFor(
 }
 
 /**
- * The product page's `<head>`: its title, the demo description, the view's robots, the bare
- * canonical (one, self-referencing, never cross-locale: `canonicalFor()` throws on another
- * locale's path) and the bare URL's hreflang cluster (spec 009 AC-17).
+ * The product page's `<head>`: its title and description, the view's robots, the bare canonical
+ * (one, self-referencing, never cross-locale: `canonicalFor()` throws on another locale's path)
+ * and the bare URL's hreflang cluster (spec 009 AC-17).
+ *
+ * The title is "{name}: {descriptor}" (spec 009 §14 A-founder-2026-10-15a) followed by the
+ * destination, and the description is the product's name and destination around its own
+ * description's opening sentences, within 155 characters (`descriptionWithin()`). Each product
+ * page is one (product, country) pair, so neither repeats across the catalogue: before this, all
+ * seven country versions of a product shared one title and every product page one description
+ * (QA-18, QA-19 of `docs/audits/qa-2026-12-08.md`; TASK-536). The country's name is its message
+ * (`view.country.nameKey`), never a literal.
  */
 export async function productRouteMetadata(
   match: ProductMatch,
@@ -134,24 +143,27 @@ export async function productRouteMetadata(
     key: string,
     values?: Record<string, string>,
   ) => string;
-  // The description is the shop's demo sentence (N1, spec 004 §14 A23 clause 12): it is true of
-  // every product page in Phase 0, and a PDP writes no new `<head>` copy of its own while every
-  // one is `noindex`.
-  const shop = await getTranslations({
-    locale: match.locale,
-    namespace: "shop",
-  });
-  return pageMetadata({
-    title:
-      view.h1.formKey === undefined
-        ? view.h1.name
-        : label(view.h1.key, {
-            name: view.h1.name,
-            descriptor: label(view.h1.formKey, {
-              flower: label(view.h1.flowerKey),
-            }),
+  const country = label(view.country.nameKey);
+  const named =
+    view.h1.formKey === undefined
+      ? view.h1.name
+      : label(view.h1.key, {
+          name: view.h1.name,
+          descriptor: label(view.h1.formKey, {
+            flower: label(view.h1.flowerKey),
           }),
-    description: shop("root.demoNotice"),
+        });
+  return pageMetadata({
+    title: label("product.seo.title", { title: named, country }),
+    description: descriptionWithin(
+      (lead) =>
+        label("product.seo.description", {
+          name: view.product.name,
+          country,
+          lead,
+        }),
+      view.description?.text ?? "",
+    ),
     directive: view.indexability.directive,
     canonical: canonicalFor(match.locale, view.path, {
       baseUrl: deployment.siteUrl,

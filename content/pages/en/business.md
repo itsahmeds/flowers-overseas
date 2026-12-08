@@ -1,12 +1,12 @@
 ---
 seoTitle: "Corporate flowers across Europe | Flowers Overseas"
-seoDescription: "Send flowers on your company's behalf to employees, clients and teams abroad. Order online, or tell us what you need and we will come back to you."
+seoDescription: "Send flowers on your company's behalf to employees, clients and teams abroad. Tell us what you need and we will come back to you."
 h1: "Flowers for your team and clients abroad"
 intro: "Send flowers on your company's behalf to people across Europe. Made fresh and delivered by hand on the date you choose."
 sections:
   - id: how
     heading: "How it works for a company today"
-    body: "For one or two gifts, order online in a few minutes and pay by card. Planning more? Tell us where, when and roughly how many, and we will come back to you."
+    body: "For one or two gifts, the shop works for a company as it does for anyone: choose the country and the bouquet, then pay at checkout. Planning more? Tell us where, when and roughly how many, and we will come back to you."
   - id: uses
     heading: "What companies send us for"
     items:
@@ -20,7 +20,7 @@ sections:
         text: "When someone your company knew has died, flowers for the family or the funeral show that the company cares. We handle these gifts quietly and keep you informed."
   - id: deliver
     heading: "Where we deliver"
-    body: "Open a country to see our bouquets there and order straight away."
+    body: "Open a country to see our bouquets and prices there."
     block: destinations
   - id: expect
     heading: "What you can expect from us"
@@ -33,14 +33,14 @@ sections:
     body: "Call or message us and we will help you plan your gifts."
     block: contact
 faq:
-  - q: "Can we order a single gift for a colleague right now?"
-    a: "Yes. Choose the country and the bouquet, write the card in your own words and pay by card, as anyone can. You do not need to contact us first."
+  - q: "Can we order a single gift for a colleague?"
+    a: "Yes, the same way as anyone else: choose the country and the bouquet, write the card in your own words and pay at checkout. A company account is not needed."
   - q: "We need many gifts on one date. How does that work?"
-    a: "Fill in the form below with where the gifts go, roughly how many you send in a year and the first date you need. We come back to you, go through the list together and set up each order with you."
+    a: "Tell us where the gifts go, roughly how many you send in a year and the first date you need. We come back to you, go through the list together and set up each order with you."
   - q: "Can the card say the flowers are from the company?"
     a: "Yes. You write the card message and choose how it is signed, for example with the company's name, a department or a team."
   - q: "Which countries can you send flowers to?"
-    a: "The countries listed under Where we deliver on this page. If your gifts go somewhere else, choose Somewhere else in the form and tell us where; we will tell you honestly whether we can help."
+    a: "Every country we deliver to has its own shop on this site, with its bouquets and prices. If your gifts go somewhere else, tell us where; we will tell you honestly whether we can help."
   - q: "Do companies pay a different price?"
     a: "No. Everyone sees the same price, with VAT and delivery included, and pays the price they see. There are no extra fees for companies."
   - q: "Can you send flowers to a funeral on our behalf?"

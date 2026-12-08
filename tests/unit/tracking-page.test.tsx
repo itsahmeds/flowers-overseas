@@ -563,7 +563,11 @@ describe("headers and head (AC-12)", () => {
     expect(PAGE_TYPE_POLICY.trackOrder).toBe("never");
     expect(
       transactionalMetadata("trackOrder", "Track your order"),
-    ).toStrictEqual({ title: "Track your order", robots: "noindex,nofollow" });
+    ).toStrictEqual({
+      title: "Track your order",
+      description: null,
+      robots: "noindex,nofollow",
+    });
     const page = readFileSync(join(ROOT, PAGE_DIR, "page.tsx"), "utf8");
     expect(page).toContain('transactionalMetadata("trackOrder"');
     expect(page).not.toContain("alternates");

@@ -2176,7 +2176,11 @@
       "back": "{product} für {country} ansehen",
       "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten."
     },
-    "vat": "VAT {rate}"
+    "vat": "VAT {rate}",
+    "seo": {
+      "title": "{title}, Lieferung nach {country}",
+      "description": "{name}, persönlich zugestellt in {country}. {lead}"
+    }
   },
   "referral": {
     "savedNote": {
@@ -2380,7 +2384,6 @@
     },
     "root": {
       "dateColumn": "Datum",
-      "demoNotice": "Bestellen ist bald möglich. Jeder Preis hier ist der Preis, den Sie zahlen werden, mit MwSt. und Lieferung.",
       "introBody": "Sie bestellen bei uns in Ihrer Sprache und Ihrer Währung. Unser Florist am Wohnort der beschenkten Person bindet den Strauß früh am Liefertag und übergibt ihn persönlich. Nichts überquert eine Grenze, also gibt es kein Zollformular, keinen Papierkram und nichts, was bei der Ankunft zu zahlen wäre.",
       "introHeading": "So kommt der Strauß in {country} an",
       "lede": "Unser Florist am Wohnort der beschenkten Person bindet den Strauß früh am Liefertag und übergibt ihn persönlich. Jeder Preis unten ist eine einzige Zahl, MwSt. und Lieferung schon inbegriffen.",

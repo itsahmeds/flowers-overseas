@@ -72,8 +72,10 @@ describe("the basket page type (AC-72)", () => {
   });
 
   it("has a title and noindex,nofollow, and no canonical, hreflang or description", () => {
+    // `description: null` resets the layout's error-page default (QA-20; TASK-536).
     expect(transactionalMetadata("basket", "Your basket")).toStrictEqual({
       title: "Your basket",
+      description: null,
       robots: "noindex,nofollow",
     });
     expect(TRANSACTIONAL_ROBOTS).toBe("noindex,nofollow");

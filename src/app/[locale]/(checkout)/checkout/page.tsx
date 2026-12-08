@@ -30,7 +30,7 @@ import {
   isDraftToken,
   unpaidPurchase,
 } from "@/modules/checkout";
-import { TRANSACTIONAL_ROBOTS_META } from "@/modules/seo";
+import { TRANSACTIONAL_ROBOTS_META, unlistedPageMetadata } from "@/modules/seo";
 import { CheckoutStatePage, CheckoutStepPage } from "../_views/CheckoutView";
 import {
   AttemptsEndedPage,
@@ -59,7 +59,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocaleCode(locale)) return { robots: TRANSACTIONAL_ROBOTS_META };
   const t = await getTranslations({ locale, namespace: "checkout" });
-  return { title: t("summary.title"), robots: TRANSACTIONAL_ROBOTS_META };
+  return unlistedPageMetadata(t("summary.title"));
 }
 
 /** `?step=` and `&line=`, each kept only when it is one short string; `checkoutScreen` decides. */

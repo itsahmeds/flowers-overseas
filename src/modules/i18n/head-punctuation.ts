@@ -71,6 +71,9 @@ export const HEAD_MESSAGE_KEYS: readonly string[] = [
   "breadcrumb.*",
   "common.homeLink",
   "destinations.*.name",
+  // The product page's `<title>` and meta description frames (QA-18, QA-19; TASK-536).
+  "product.seo.title",
+  "product.seo.description",
 ];
 
 function patternMatches(pattern: string, key: string): boolean {
