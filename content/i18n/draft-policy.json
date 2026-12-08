@@ -189,7 +189,6 @@
   ],
   "reviewBeforeOrders": [
     "trust.guarantee.*",
-    "home.proof.guarantee.*",
     "product.trust.freshness.*",
     "faq.nobodyHome.answer",
     "product.trust.substitution.body",

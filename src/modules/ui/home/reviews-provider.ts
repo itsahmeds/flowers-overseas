@@ -4,13 +4,14 @@
  * slot", §8, **AC-15**; `plan/07` §7; `plan/09` Phase 0 AC 6; founder ruling 2026-09-08 "reviews
  * are real-only, never seeded"; TASK-054).
  *
- * Same shape as `./trending-provider.ts` and spec 003's locale registry, with one difference that
- * is the entire point of the file: **the Phase 0 provider answers with nothing, and there is no
- * configuration that could make it answer otherwise.** There is no `src/config/reviews.ts`, no
- * fixture on a page, no "demo" flag. A review can only enter the site through a provider backed
- * by completed orders (spec 016), so the placeholder rows the canvas draws
- * (`[Buyer first name] · sent to Warszawa · [date]`) cannot reach a rendered page — which is what
- * AC-15 asserts and what `tests/e2e/honesty.spec.ts` proves against the served document.
+ * Same shape as `./destination-status-provider.ts` and spec 003's locale registry, with one
+ * difference that is the entire point of the file: **the Phase 0 provider answers with nothing,
+ * and there is no configuration that could make it answer otherwise.** There is no
+ * `src/config/reviews.ts`, no fixture on a page, no "demo" flag. A review can only enter the
+ * site through a provider backed by completed orders (spec 016), so the placeholder rows the
+ * canvas draws (`[Buyer first name] · sent to Warszawa · [date]`) cannot reach a rendered page
+ * — which is what AC-15 asserts and what `tests/e2e/honesty.spec.ts` proves against the served
+ * document.
  *
  * The populated branch is still written, still typed and still covered — by
  * `reviewsProviderOf()` in the unit tests and by `/dev/components` through `ReviewsSection`'s
@@ -57,7 +58,7 @@ export function getReviewsProvider(): ReviewsProvider {
   return active;
 }
 
-/** The injection hook for the seam test. Module-internal — see `./trending-provider.ts`. */
+/** The injection hook for the seam test. Module-internal — see the note in `../index.ts`. */
 export async function withReviewsProvider<T>(
   provider: ReviewsProvider,
   body: () => T | Promise<T>,

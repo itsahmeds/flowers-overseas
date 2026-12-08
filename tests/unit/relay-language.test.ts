@@ -493,8 +493,6 @@ const APPROVED = {
   "delivery.picker.live":
     "Order by {time} in {city}, the recipient's time, not yours",
   // The second batch (founder, 2026-10-14, "R ok"; rows R2 to R24 of the brief).
-  "home.proof.local.body":
-    "Made by our florist, a few streets from their door.",
   "home.destinations.body":
     "We open one country at a time, and only when we can promise the same flowers and the same care.",
   // `destinationsHub.intro` (R-batch) left this list when TASK-431 replaced its "Seven countries in

@@ -106,7 +106,6 @@ task actually touches.
 | `search.ts` | Site search's numbers and word lists | 045 |
 | `site-links.ts` | Site-link registry | 004 |
 | `site-overlays.ts` | The locale and site-link overlays (spec 012b… | 012 |
-| `trending.ts` | The florists' picks the "Most sent this week"… | 004 |
 | `trust.ts` | The trust points' claims (spec 004 §14… | 004 |
 | `url-keys.ts` | The query keys our own URLs carry | 001 |
 | `voice.ts` | The voice register | 004 |

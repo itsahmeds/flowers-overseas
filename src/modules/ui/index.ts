@@ -394,30 +394,15 @@ export { HomePriceWords } from "./home/HomePriceWords.tsx";
 export type { HomePriceWordsProps } from "./home/HomePriceWords.tsx";
 export { HomeComingUp } from "./home/HomeComingUp.tsx";
 export type { HomeComingUpProps } from "./home/HomeComingUp.tsx";
-export { PROOF_FACTS, ProofRow } from "./home/ProofRow.tsx";
-export type { ProofRowProps } from "./home/ProofRow.tsx";
 
-// The three data-gated sections and their provider seams (§13's resolution note, AC-11, AC-14,
-// AC-15; TASK-054). Each section reads a provider inside this module and decides for itself
-// whether it renders: `TrendingRow` shows the florists' picks with the founder's verbatim label
-// until a provider ranked by real orders replaces it, `ReviewsSection` renders **nothing** until
-// a completed order produces a real review, and `DestinationsGrid` renders each destination's
+// The data-gated sections and their provider seams (§13's resolution note, AC-11, AC-15;
+// TASK-054). Each section reads a provider inside this module and decides for itself whether it
+// renders: `ReviewsSection` renders **nothing** until a completed order produces a real review,
+// and `DestinationsGrid` renders each destination's
 // status and links none of them while its corridor page is unpublished. The `with*Provider`
 // injection hooks are deliberately **not** exported (spec 003's rule: a caller that could swap a
 // provider at runtime would turn the seam into global mutable configuration); the populated
 // branch reaches the gallery through each section's optional `provider` prop.
-export {
-  TRENDING_BASES,
-  emptyTrendingProvider,
-  getTrendingProvider,
-  staticTrendingProvider,
-  trendingProviderOf,
-} from "./home/trending-provider.ts";
-export type {
-  TrendingBasis,
-  TrendingPick,
-  TrendingProvider,
-} from "./home/trending-provider.ts";
 export { REVIEWS_ANCHOR, ReviewsSection } from "./home/ReviewsSection.tsx";
 export type { ReviewsSectionProps } from "./home/ReviewsSection.tsx";
 export {

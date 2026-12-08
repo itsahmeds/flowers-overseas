@@ -3,7 +3,7 @@
  * resolution note "destinations grid with live/guide status", §5.1, **AC-11**, **AC-14**;
  * TASK-054).
  *
- * Same shape as `./trending-provider.ts` and spec 003's locale registry. The Phase 0
+ * Same shape as `./reviews-provider.ts` and spec 003's locale registry. The Phase 0
  * implementation is `src/config/countries.ts` read through its two published-flag predicates, so
  * the grid holds no `published` branch of its own; spec 002's `country` table and spec 012's
  * admin take the authority over by replacing the provider **inside this module**, with no call
@@ -164,7 +164,7 @@ export function getDestinationStatusProvider(): DestinationStatusProvider {
   return active;
 }
 
-/** The injection hook for the seam test. Module-internal — see `./trending-provider.ts`. */
+/** The injection hook for the seam test. Module-internal — see the note in `../index.ts`. */
 export async function withDestinationStatusProvider<T>(
   provider: DestinationStatusProvider,
   body: () => T | Promise<T>,

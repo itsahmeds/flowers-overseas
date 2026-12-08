@@ -348,7 +348,7 @@ export function catalogProviders(): CatalogProviders {
 /**
  * Run `body` with `providers` as the composition root's answer, then restore it (TASK-070).
  *
- * The seam's own test hook, in the precedent of `withTrendingProvider()`: it is how the
+ * The seam's own test hook, in the precedent of `withReviewsProvider()`: it is how the
  * integration suite prices through the module against the database providers before the cutover
  * selects them. Never exported from the barrel (AC-2): a caller that could swap the providers at
  * runtime would turn the seam into global mutable configuration. Not re-entrant: one swap at a

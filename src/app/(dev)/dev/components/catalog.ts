@@ -584,8 +584,6 @@ export const GATED_STATES = {
 
 export const HOME_STATES = {
   hero: "HomeHero \u00b7 v3: the products-first first screen (spec 004 \u00a714 A-founder-2026-10-24a item 4.2): the eyebrow from `md`, the `<h1>`, the promise line, the picker card with three fixture buttons, and beside it from `md` the photograph, the not-open state line and `shop.hub.noMoney`. No price anywhere.",
-  proof:
-    "ProofRow \u00b7 default \u2014 the four claims of the round-2 artboard, in the first person, 2-up on the mobile artboard and 4-up on the desktop one. The delivery-photo fact renders no photo.",
 } as const;
 
 /* -------------------------------------------------------------------------- */

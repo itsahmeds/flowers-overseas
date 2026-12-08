@@ -1725,14 +1725,6 @@
       "submit": "Blumen anzeigen"
     },
     "proof": {
-      "guarantee": {
-        "body": "Kommen Ihre Blumen nicht frisch und in gutem Zustand an, schicken Sie uns innerhalb von 72 Stunden nach der Übergabe ein Foto. Dann ersetzen wir sie oder erstatten Ihnen den vollen Betrag.",
-        "title": "Frische-Versprechen"
-      },
-      "local": {
-        "body": "Von unserem Floristen gebunden, ein paar Straßen von ihrer Tür entfernt.",
-        "title": "Wir binden den Strauß in ihrer eigenen Stadt"
-      },
       "photo": {
         "body": "Wir schicken Ihnen das Foto dessen, was übergeben wurde, per E-Mail",
         "title": "Wir fotografieren den Strauß an der Tür"

@@ -40,8 +40,8 @@ import { HOME_BLEED, HOME_SECTION } from "./HomeHero.tsx";
 
 /**
  * The five questions, in the artboards' order. Both keys are written out per question rather than
- * built from `id`, for the reason `ProofRow` records: `pnpm i18n:check`'s usage scan is a text
- * scan, and a key assembled at runtime reads to it as an unused key.
+ * built from `id`: `pnpm i18n:check`'s usage scan is a text scan (by design, see its header),
+ * and a key assembled at runtime reads to it as an unused key.
  */
 export const FAQ_ENTRIES = [
   { id: "photo", questionKey: "photo.question", answerKey: "photo.answer" },
