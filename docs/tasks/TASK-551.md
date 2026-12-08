@@ -42,4 +42,19 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 681](https://github.com/itsahmeds/flowers-overseas/pull/681). Each suggestion is the
+`<a role="option" tabindex="-1">` itself in a `div[role=listbox]`, so no option holds an
+interactive element; keys, `aria-activedescendant`, Escape, the live region, `isSuggestItem` and
+the JS-off GET form are unchanged; no new copy keys. **a11y:** `tests/a11y/search.spec.ts`
+listbox case without `test.fail`, plus no focusable descendant in any option and 44 px option
+links. **e2e:** selector `a[role=option]`; a new case for Enter and click following the href.
+**Budget** (clean-env staging build, `budget:client-js` exit 0): `/en` total 124.5 KB to 124.4 KB
+br, every URL within budget; suggest chunk 1,836 B br before. Gates: typecheck 0, lint 0,
+i18n:check 0, check:no-db 0, codebase:map --check 0, prettier on touched files 0; the four unit
+files importing `SearchSuggest`: 112 of 113, the one red a 5 s timeout of the unrelated prices
+case under load, green with `--testTimeout=60000`.
+
+**Carry-forwards.** The local axe and e2e run did not complete: the first `next start` over the
+staging build answered 500 (staging env has no database or R2 keys), and the `.env.example`
+rebuild was stopped by the coordinator (battery, load 41). The listbox axe case and the two
+e2e cases are judged by CI's `a11y` and `e2e` jobs on this PR.
