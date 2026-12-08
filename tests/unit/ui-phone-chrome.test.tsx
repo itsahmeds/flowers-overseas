@@ -315,8 +315,19 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
     expect(summary).toMatch(
       /<span aria-hidden="true" class="relative block h-\[12px\] w-\[18px\] [^"]*group-open:hidden/u,
     );
-    // `consent.close` is the reviewed "Close" in `en` (no new key, copy headroom zero).
+    // `languagePopup.close` is "Close" in `en` (no new key, copy headroom zero).
     expect(menuOf(renderHeader("en-gb"))).toContain(">Close</span></summary>");
+  });
+
+  it("reads the Menu's close label from a drafted key, so `de` and `pl` show no English (QA-11, TASK-535)", () => {
+    // `consent.*` is never machine-drafted (spec 003 §14 A15 clause 4), so the Menu, which is not
+    // consent copy, read English on `/de` and `/pl` while it borrowed `consent.close`.
+    const close = (locale: string): string =>
+      /data-fo-menu-close="">([^<]*)<\/span><\/summary>/u.exec(
+        menuOf(renderHeader(locale)),
+      )?.[1] ?? "";
+    expect(close("de")).toBe("Schließen");
+    expect(close("pl")).toBe("Zamknij");
   });
 
   it("carries a scrim below the 65 px header that is not drawn until the motion module runs", () => {
