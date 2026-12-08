@@ -18108,6 +18108,50 @@
       "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #637, TASK-536); the founder did not read this text",
       "attestedAt": "2026-12-08T02:41:05.000Z",
       "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "home.trending.heading",
+      "localeCode": "en",
+      "valueHash": "d05da35e9146c8b99e6c747fb350441e0d0e7cbfe3c31d13888bc1343a9005c6",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-548.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; copy batch 8, PR #665 (TASK-291); the founder did not read this text",
+      "attestedAt": "2026-12-08T05:38:36.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinationsHub.intro",
+      "localeCode": "en",
+      "valueHash": "5ef6a3384d3689aeb5e08af806a54d11b6e35203056ece11c6dd6dbd634f4d09",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-548.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; copy batch 8, PR #665 (TASK-291); the founder did not read this text",
+      "attestedAt": "2026-12-08T05:38:36.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "checkout.referral.firstOrderOnly",
+      "localeCode": "en",
+      "valueHash": "4e6c048e85d8a89ac2a2e2ee2dc8db6479901ab0f3af48a935d527c6e26b0c9b",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-548.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #634, TASK-531); the founder did not read this text",
+      "attestedAt": "2026-12-08T05:38:36.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "checkout.referral.oneOffer",
+      "localeCode": "en",
+      "valueHash": "399b35407f0cf645ac0321a8d59fe2cca80bd6d7acff4f0453e695e82c1a73bf",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-548.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #634, TASK-531); the founder did not read this text",
+      "attestedAt": "2026-12-08T05:38:36.000Z",
+      "channel": "import"
     }
   ]
 }

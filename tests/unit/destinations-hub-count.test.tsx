@@ -398,7 +398,7 @@ describe("T-38: the new English is unreviewed until the delegated record run", (
       "{count, plural, one {# country with a guide we wrote ourselves} other {# countries, each with a guide we wrote ourselves}}.",
   };
   const DELEGATED =
-    /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-(?:431|504)\.py /u;
+    /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-(?:431|504|548)\.py /u;
   const hash = (value: string): string =>
     createHash("sha256").update(value).digest("hex");
 
