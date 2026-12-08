@@ -373,3 +373,14 @@ describe("the actions answer 403 to ops before any command", () => {
     },
   );
 });
+
+describe("AC-24: the country page links to its editor", () => {
+  it("in place of the Later banner, the operations stay text", async () => {
+    const html = await render();
+    expect(html).toMatch(
+      /<a[^>]*href="\/admin\/countries\/PL\/edit"[^>]*>Edit delivery and guide<\/a>/u,
+    );
+    expect(html).not.toContain("Editing these comes after the first sale");
+    expect(controlNames(html)).not.toContain("ianaZone");
+  });
+});

@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +60 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +61 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +6 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +161 |
@@ -336,9 +336,13 @@ task actually touches.
 | `admin/(signed-in)/countries/[iso2]/actions.ts` | POST /admin/countries/[iso2]: the go-live flip,… | 012 |
 | `admin/(signed-in)/countries/[iso2]/calendar/actions.ts` | POST /admin/countries/[iso2]/calendar: save,… | 024 |
 | `admin/(signed-in)/countries/[iso2]/calendar/page.tsx` | GET /admin/countries/[iso2]/calendar: one… | 024 |
+| `admin/(signed-in)/countries/[iso2]/edit/actions.ts` | POST /admin/countries/[iso2]/edit: save a… | 012 |
+| `admin/(signed-in)/countries/[iso2]/edit/form.ts` | The country edit form's wiring: posted or… | 012 |
+| `admin/(signed-in)/countries/[iso2]/edit/page.tsx` | GET /admin/countries/[iso2]/edit: change a… | 012 |
+| `admin/(signed-in)/countries/[iso2]/edit/view.tsx` | The country edit page's cards: the delivery… | 012 |
 | `admin/(signed-in)/countries/[iso2]/page.tsx` | GET /admin/countries/[iso2]: one country… | 012 |
 | `admin/(signed-in)/countries/page.tsx` | GET /admin/countries: every destination, its… | 012 |
-| `admin/(signed-in)/countries/status.tsx` | The country status chip and the country-page… | 012 |
+| `admin/(signed-in)/countries/status.tsx` | The country status chip, the country-page flag… | 012 |
 | `admin/(signed-in)/coverage/actions.ts` | POST: a product's core rank (product page) and… | 004 |
 | `admin/(signed-in)/coverage/page.tsx` | GET /admin/coverage: florists per product and… | 004 |
 | `admin/(signed-in)/coverage/view.tsx` | The one-number order form of the product page… | 004 |
@@ -594,7 +598,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 643 |
+| `tests/unit/` | 644 |
 | `tests/integration/` | 170 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 87 |

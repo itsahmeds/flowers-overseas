@@ -242,6 +242,7 @@ export {
   type CountryEditResult,
   CorridorFlagsEditSchema,
   CountryOperationsEditSchema,
+  corridorIssues,
   defaultCountryEditDeps,
   setCorridorFlags,
   updateCountryOperations,

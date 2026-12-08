@@ -3969,9 +3969,57 @@
         "principal": "Principal",
         "agent": "Agent"
       },
-      "later": {
-        "title": "Later",
-        "body": "Editing these comes after the first sale. Only a missing VAT rate or supply model can be set now, in the go-live check."
+      "edit": {
+        "link": "Edit delivery and guide",
+        "title": "Edit delivery and guide",
+        "intro": "{country}’s pages show a saved change within a minute. Each save goes in the audit log with the old and new values.",
+        "operations": "Delivery",
+        "zoneHint": "The recipient’s time zone, as an IANA name such as Europe/Warsaw.",
+        "cutoffHint": "24-hour time as HH:MM, in that time zone.",
+        "daysHint": "Tick at least one.",
+        "liveNote": "{country} is live, so you see the changes before they are saved.",
+        "check": "Check the changes",
+        "reasonHint": "Why it changes. Required, and stored on the audit row.",
+        "reasonAgain": "Enter the reason again: it is not carried back after a refusal.",
+        "saving": "Saving…",
+        "refused": "{count, plural, one {Nothing was saved. Fix # field.} other {Nothing was saved. Fix # fields.}}",
+        "error": {
+          "zone": "Enter an IANA time zone, such as Europe/Warsaw.",
+          "cutoff": "Enter a time as HH:MM, from 00:00 to 23:59.",
+          "days": "Tick at least one delivery day.",
+          "sundays": "Choose one of the three Sunday rules.",
+          "reason": "Give a reason. It is stored on the audit row."
+        },
+        "saved": "Saved. {country}’s pages show it within a minute.",
+        "unchanged": "Nothing changed: these were already the values.",
+        "notSetYet": "Not set yet: {country} has no same-day time and no delivery days, so the go-live check is not met.",
+        "forbidden": "Only admin and ops can change these.",
+        "review": {
+          "title": "Save these changes to {country}?",
+          "body": "{country} is live. Its pages show the new values within a minute of saving.",
+          "field": "Field",
+          "before": "Now",
+          "after": "After saving",
+          "confirm": "Save and update the pages",
+          "back": "Change again"
+        },
+        "guide": {
+          "down": "Take the guide down",
+          "up": "Publish the guide",
+          "blocked": "The guide stays published while {country} is a demo with a country page: without it that page has no guide and no delivery. It can be taken down once {country} is live.",
+          "downTitle": "Take {country}’s guide down?",
+          "downBody": "Within a minute {country}’s pages stop showing the guide. The country page stays, because {country} is live.",
+          "upTitle": "Publish {country}’s guide?",
+          "upBody": "Within a minute {country}’s pages show the guide.",
+          "confirmDown": "Take it down",
+          "confirmUp": "Publish it",
+          "refused": "Not saved: {country}’s country page would have no guide and no delivery."
+        },
+        "fixed": {
+          "title": "Not changed here",
+          "fiscal": "VAT rate and supply model: set once in the go-live check. Changing a value already set is not built yet.",
+          "countryPage": "Country page: set in countries.ts for now. It gets a switch once the database has a column for it."
+        }
       },
       "florists": {
         "title": "Florists covering {country}",
