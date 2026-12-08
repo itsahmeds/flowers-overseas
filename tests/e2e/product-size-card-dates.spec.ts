@@ -415,9 +415,15 @@ test.describe("TASK-230: a date chip that cannot be chosen looks it", () => {
             window.innerWidth,
           );
           const found: string[] = [];
+          // The words' own extent, not their element's box: an occasion tag's box bleeds 12 px past
+          // its chip on both sides, as the boards draw it (`.day .tag`), so at the row's end that
+          // box is clipped while its centred words show whole (TASK-539: "Easter" on the fifth
+          // chip, with the clock on 2027-03-24, cut no letter but failed the box test).
           for (const word of row.querySelectorAll("label[data-fo-date] b")) {
-            const b = word.getBoundingClientRect();
-            if (b.left < edge - 0.5 && b.right > edge + 0.5) {
+            const range = document.createRange();
+            range.selectNodeContents(word);
+            const text = range.getBoundingClientRect();
+            if (text.left < edge - 0.5 && text.right > edge + 0.5) {
               found.push(word.textContent ?? "");
             }
           }
