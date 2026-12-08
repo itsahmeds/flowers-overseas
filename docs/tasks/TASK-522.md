@@ -269,4 +269,7 @@ en and en-gb: record TASK-534's copy approval or regenerate); runbooks-alerts
 (header 6,455 to 6,496 B Brotli against 6,144, AC-103); header-slot (9 routes without an
 `@header` page); consent-bootstrap (PayStep.tsx:632 second inline script); catalog-barrel
 (PlanBuyForm.tsx is client code in modules/catalog); codebase-map size (56,617 B); idea 6 CSS.
+admin-scans AC-6 (new on main 33b20c649, PR 643): `src/config/cookies.ts:444` names
+`__Secure-fo-admin` and `/admin` in a public source; the cookie register (TASK-537) and spec 012
+AC-6 (admin never discoverable) conflict: ruling needed.
 Local 5 s timeouts only: i18n-check, i18n-check-scope, seo-sitemap-listings, dev-os.
