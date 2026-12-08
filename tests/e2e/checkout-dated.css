@@ -1,0 +1,16 @@
+/*
+ * Takes what the server's clock decides out of the checkout baselines (`checkout-gates.spec.ts`,
+ * T-39; TASK-208), the way `tests/visual/dated-blocks.css` does for the shop. The calendar's days
+ * move every day: which chip is today, which are Sundays, which one is chosen. So the calendar
+ * keeps its place but is not drawn, and the notes under it ("Sunday …: we do not deliver", a peak
+ * day's order-by), whose number changes with the window, leave the layout; the date's legend and
+ * its error line stay. Dates printed in sentences and the order reference are replaced by fixed
+ * marks in the spec itself.
+ */
+[data-fo-calendar] {
+  visibility: hidden !important;
+}
+
+fieldset:has(> [data-fo-calendar]) > p:not([id]) {
+  display: none !important;
+}
