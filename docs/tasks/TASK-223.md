@@ -19,7 +19,13 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-_None recorded._
+- **2026-12-08 (implementer, self-review; no reviewer runs, wo-1208):** (1) RoPA row 41 leaves
+  the deletion period of a deactivated admin's `users`/`admin_profile` rows to the founder: spec
+  012 does not set it. (2) The Resend DPA is listed under "DPAs still to be filed" (founder, spec
+  012 §12 action 2). (3) Ruling R10: TASK-216 adds spec 011's application alert to row 42; the
+  florist sign-in use is already in it. (4) Spec 012 §12's two roadmap items go into `plan/09`
+  only on the founder's approval. (5) The exit signal's staging checks wait for staging, which is
+  stuck.
 
 ## Escalations
 
@@ -33,11 +39,21 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: runbook, RoPA rows 41 to 44, architecture section and T-23 test written, pushed,
+  draft PR 677; records closed.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 677](https://github.com/itsahmeds/flowers-overseas/pull/677). Shipped: `docs/runbooks/admin.md`
+(the eight topics of §2.7), linked from the runbook index; RoPA rows 41 to 44 (admin users, the
+sign-in email through Resend, florist and applicant contact data, the audit log), with a spec 012
+paragraph and a Resend line under "DPAs still to be filed"; and a new `docs/architecture.md` section,
+"The sign-in core and its surfaces", covering the three surfaces and who owns each admin write
+command. The admin cookie rows and the four env keys were already in place from TASK-217. One unit
+test, `tests/unit/admin-records.test.ts` (6 tests, T-23), pins all of them, including the Railway
+variable contract for production and staging. `config/railway.json` is not changed, because
+Railway's schema has no variables block (spec 040 §14 item 6, as in TASK-301). `pnpm railway:check`
+exits 2 locally because there are no credentials. No build was run: the diff has no code.
