@@ -606,10 +606,10 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 665 |
+| `tests/unit/` | 666 |
 | `tests/integration/` | 172 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 91 |
+| `tests/e2e/` | 92 |
 | `tests/a11y/` | 17 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
