@@ -31,6 +31,7 @@ _None yet._
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
 - 2026-10-24, backend implementer (feature PR 398) to the orchestrator: the wording selectors live in TASK-263 (confirmation), TASK-333 (B5) and TASK-339 (tracking), none built, and the admin cancel path needs TASK-258. Not started. `open`.
+- 2026-12-09, answered by the build: TASK-258, 261, 263, 327 to 333 and 339 are merged, and the selector already sits in one place, `cancelledByOf` (`src/modules/orders/tracking-view.ts`), read by the confirmation (`src/modules/payments/confirmation.ts`), the tracking view and B5 (`buyer-facts.ts`). Closed.
 
 ## Progress
 
@@ -38,11 +39,14 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: no source change needed (request 3 is live in `cancelledByOf`); T-30 added to `tests/integration/admin-order-buyer-renders.test.ts` (confirmation, tracking, B5; three admin reasons and the buyer's own cancel; en-gb and pl), green, two mutations red. Pushed `e2d70ef42`, draft PR 703.
+- 2026-12-09: runbook four sections + common rules, RoPA row 56, `tests/unit/admin-order-actions-records.test.ts` (T-34), map regenerated. Gates: typecheck 0, lint 0, format:check 0, i18n:check 0, check:no-db 0, codebase:map --check 0; T-30 suite 4/4, T-34 7/7. PR 703 ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 703. AC-29: no source change; spec 020a §12 request 3 was already built into `cancelledByOf` (`src/modules/orders/tracking-view.ts:129`), which the confirmation (`src/modules/payments/confirmation.ts:145`), the tracking view and B5 (`buyer-facts.ts:525`, `buyer.ts:907`) all read. Proof is T-30 in `tests/integration/admin-order-buyer-renders.test.ts:507`, one integration case that renders the real confirmation page (`paymentConfirmationRenderer` over `getPaymentConfirmations`), the tracking page and B5 after an admin cancel with `buyer_cancel`, `no_partner` and `other`, plus the buyer's own cancel, in en-gb and pl. Each surface is checked for its one sentence, checked against the other, and run through `relayMatches`. Two mutations of `cancelledByOf` turned it red. AC-33: `docs/runbooks/admin.md` has a common-rules section and the four sections, and `docs/compliance/ropa.md` has row 56 with 3 years, matching migration 0031's `retention_policy`. T-34 is `tests/unit/admin-order-actions-records.test.ts` (7 cases; renaming a heading and changing the retention both turned it red). The codebase map was regenerated. No new copy keys, no migration, no build (docs and tests only).
+
+Carry-forward (not this task's scope): main's `db/migrations/0069_account_link_switch.sql` (TASK-555) ends in `SET LOCAL ROLE app_owner` with no `RESET ROLE`, so a fresh `db:migrate` fails at `schema_migrations` ("permission denied"). That fails every integration suite on a clean database, including main's CI. I ran mine locally with `app_owner` given default privileges in the scratch cluster's `template1` only. The fix is one line, owned by TASK-555 or a new bug row.
