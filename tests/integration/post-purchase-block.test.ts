@@ -26,6 +26,12 @@
  *    still cancel a twin order; at 06:00:00 (05:00Z, CET) the tick writes `in_production`, the
  *    tracking page reads "Being made" dated 06:00 CET with the florist line, the block has no
  *    line, a confirm is refused; no "refund" or "cannot deliver" in either order content.
+ *  - **AC-32 (TASK-343):** across every flow above (T-28's cancels and refusals, the refunds on
+ *    the fake, the tracking reads), the logger received no token, email, name, phone, street or
+ *    postcode (`./support/logger-spy.ts`, which records each call before redaction).
+ *  - **AC-34 (TASK-343):** with `account.open` off, a `routed` order's confirmation still renders
+ *    the cancel line; with `invoice.issue` off for PL the tile reads "We will email your invoice
+ *    shortly." (the refusal itself is `tests/integration/invoices.test.ts`'s `INVOICE_FLAG_OFF`).
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -37,6 +43,7 @@ import { relayMatches } from "@/config/honesty";
 import { PAYMENT_METHODS } from "@/config/payment-methods";
 import type { LocaleCode } from "@/config/locales";
 import { formatDate, loadMessages } from "@/modules/i18n";
+import { InvoiceRefusal, issueInvoice } from "@/modules/invoices";
 import { MESSAGE_NAMESPACES } from "@/modules/i18n/messages";
 import { renderTrackingLinkEmail } from "@/modules/notifications/emails";
 import {
@@ -75,8 +82,13 @@ import {
   type ScratchDatabase,
   type Tx,
 } from "./support/scratch-db.ts";
+import { loggedCalls, piiFindings } from "./support/logger-spy.ts";
 import { runnerOf } from "./support/sql-runner.ts";
 
+vi.mock("@/lib/logger", async (importOriginal) => {
+  const { spiedLoggerModule } = await import("./support/logger-spy.ts");
+  return spiedLoggerModule(await importOriginal());
+});
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
     locale,
@@ -926,6 +938,113 @@ describe.skipIf(server.url === undefined)(
           expect(visible(part)).not.toMatch(REFUSAL_FREE);
         }
       }
+    });
+
+    describe("AC-34 / T-33: the launch flags", () => {
+      it("account.open off: a routed order's confirmation still has its cancel line, and no nudge", async () => {
+        const result = await rolledBack(scratch.sql, async (tx) => {
+          await tx`UPDATE feature_flag SET enabled_default = false WHERE key = 'account.open'`;
+          await tx`DELETE FROM feature_flag_scope WHERE flag_key = 'account.open'`;
+          const [flag] = await tx<{ on: boolean }[]>`
+            SELECT enabled_default OR EXISTS (
+                     SELECT 1 FROM feature_flag_scope
+                     WHERE flag_key = 'account.open' AND enabled) AS on
+            FROM feature_flag WHERE key = 'account.open'`;
+          const id = await markedOrder(tx);
+          await walkOrderTo(tx, id, "routed");
+          const block = await blockOf(runnerOf(tx), id);
+          return {
+            flagOn: flag?.on,
+            block,
+            html: {
+              "en-gb": await renderBlock(block, "en-gb"),
+              pl: await renderBlock(block, "pl"),
+            },
+          };
+        });
+        expect(result.flagOn).toBe(false);
+        expect(result.block.cancelLine).toEqual({
+          amount: { amountMinor: 18_900, currencyCode: "PLN" },
+        });
+        expect(visible(result.html["en-gb"])).toContain(LINE);
+        for (const html of Object.values(result.html)) {
+          expect(html.match(/data-fo-cancel-line/gu)).toHaveLength(1);
+          expect(html).not.toContain("data-fo-account-nudge");
+        }
+        expect(visible(result.html["en-gb"])).not.toContain(
+          "Save to my account",
+        );
+      });
+
+      it("invoice.issue off for PL: INVOICE_FLAG_OFF, and the tile reads the pending sentence in en-gb and pl", async () => {
+        const result = await rolledBack(scratch.sql, async (tx) => {
+          const id = await markedOrder(tx);
+          await walkOrderTo(tx, id, "paid_unrouted");
+          await tx`
+            INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor,
+                                 currency_code, livemode, capture_method, amount_captured_minor,
+                                 captured_at)
+            SELECT pu.id, 'stripe', ${unique("pi_")}, 'captured', 'card', pu.total_minor, 'PLN',
+                   true, 'automatic', pu.total_minor, now()
+            FROM "order" o JOIN purchase pu ON pu.id = o.purchase_id
+            WHERE o.id = ${id}`;
+          await tx`UPDATE "order"
+                   SET buyer_snapshot = buyer_snapshot || '{"countryIso2": "GB"}'::jsonb
+                   WHERE id = ${id}`;
+          await tx`UPDATE feature_flag_scope SET enabled = false
+                   WHERE flag_key = 'invoice.issue' AND scope_ref = 'PL'`;
+          const refusal = await tx.savepoint((sp) =>
+            issueInvoice(id, {
+              executor: runnerOf(sp),
+              alert: () => undefined,
+            }).then(
+              () => null,
+              (error: unknown) =>
+                error instanceof InvoiceRefusal ? error.code : String(error),
+            ),
+          );
+          const [count] = await tx<{ n: number }[]>`
+            SELECT count(*)::int AS n FROM invoice WHERE order_id = ${id}`;
+          const block = await blockOf(runnerOf(tx), id);
+          return {
+            refusal,
+            invoices: count?.n,
+            block,
+            html: {
+              "en-gb": await renderBlock(block, "en-gb"),
+              pl: await renderBlock(block, "pl"),
+            },
+          };
+        });
+        expect(result.refusal).toBe("INVOICE_FLAG_OFF");
+        expect(result.invoices).toBe(0);
+        expect(result.block.invoice).toBe("pending");
+        expect(visible(result.html["en-gb"])).toContain(
+          "We will email your invoice shortly.",
+        );
+        expect(visible(result.html.pl)).toContain(
+          "Wkrótce wyślemy Ci fakturę e-mailem.",
+        );
+      });
+    });
+
+    it("AC-32: across every flow above the logger received no token, email, name, phone, street or postcode", () => {
+      const cancels = loggedCalls().filter(
+        (call) => call.msg === "payments.cancelled",
+      );
+      expect(cancels.length).toBeGreaterThan(0);
+      expect(
+        piiFindings(loggedCalls(), {
+          values: [
+            MARKERS.partner,
+            MARKERS.name,
+            MARKERS.street,
+            "Zxqmarker",
+            // The recap's postcode as a value of its own (a bare `00-001` also occurs in UUIDs).
+            '"00-001"',
+          ],
+        }),
+      ).toEqual([]);
     });
   },
 );

@@ -10,6 +10,10 @@
  * Every call runs in a savepoint as the production context would (`customer` with the buyer's
  * user id, or `system`), so a thrown error rolls back exactly what production rolls back. No real
  * person or address: reserved fiction only.
+ *
+ * AC-32 (T-57 and T-58's flows; TASK-346): across every reminder sent, refused, unsubscribed and
+ * turned off above, the logger received no token, email, name, phone, street or postcode
+ * (`./support/logger-spy.ts`, which records each call before redaction).
  */
 import { randomUUID } from "node:crypto";
 
@@ -41,6 +45,7 @@ import type { MailMessage } from "@/modules/notifications";
 
 import { sendOccasionReminder } from "../../src/jobs/occasion-reminders.ts";
 import { insertPlacedOrder } from "../fixtures/order-state.ts";
+import { loggedCalls, piiFindings } from "./support/logger-spy.ts";
 import { orderParents, unique } from "./support/rows.ts";
 import {
   asApp,
@@ -51,6 +56,11 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+
+vi.mock("@/lib/logger", async (importOriginal) => {
+  const { spiedLoggerModule } = await import("./support/logger-spy.ts");
+  return spiedLoggerModule(await importOriginal());
+});
 
 const server = await probeLocalServer();
 const MIGRATION_MS = 180_000;
@@ -639,6 +649,18 @@ describe.skipIf(server.url === undefined)(
           expect(await consentRows(tx, who.customerId)).toHaveLength(2);
         });
       });
+    });
+
+    it("AC-32: across these flows the logger received no token, email, name, phone, street or postcode", () => {
+      const runs = loggedCalls().filter(
+        (call) => call.msg === "reminders.sent",
+      );
+      expect(runs.length).toBeGreaterThan(0);
+      expect(
+        piiFindings(loggedCalls(), {
+          values: ["Other Person", "ul. Testowa", "Kraków"],
+        }),
+      ).toEqual([]);
     });
   },
 );
