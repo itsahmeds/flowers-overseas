@@ -18,6 +18,7 @@ the order in admin.
 - <a id="jobs-backlog"></a>**`jobs.backlog`** (P1): a job is waiting more than 10 minutes past its start time, or running longer than its expiry plus 10 minutes.
 - <a id="jobs-failed-spike"></a>**`jobs.failed_spike`** (P2): five or more jobs failed in the last hour.
 - <a id="routing-sla-overdue"></a>**`routing.sla_overdue`** (P1): an offer is 5 minutes or more past its answer-by time and still open: the timeout job did not run. Context: `assignment_id`, `minutes`.
+- <a id="reminders-daily-failed"></a>**`reminders.daily_failed`** (P2): the daily occasion reminder run threw; no reminder went out that day. Read the job's error in Sentry, fix it, and let the next daily run send.
 - <a id="orders-close-backlog"></a>**`orders.close_backlog`** (P3): more than 20 orders are waiting for the close sweep.
 - <a id="heartbeat-lost"></a>**Heartbeat lost** (P1, from healthchecks.io, no alert row): the minute tick stopped reaching the database, or the monitor stopped. Our stack may be down, so this page comes from outside it.
 

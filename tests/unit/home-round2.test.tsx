@@ -485,6 +485,9 @@ describe("the marker keeps the approval (AC-52; T-57)", () => {
     ["checkout.step.details", "details"],
     ["checkout.step.review", "your order"],
     ["confirmation.demo.title", "is in."],
+    // Spec 049 (TASK-482; `checkout-plan-*`) and spec 050 (TASK-486; `account-credit-*`).
+    ["checkout.plan.reviewTitle", "monthly flowers"],
+    ["account.credit.pageTitle", "store credit"],
   ];
 
   it.each(BOARD_MARKED)(

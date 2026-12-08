@@ -66,6 +66,17 @@ const a8 = readMigration(
   ) ?? "NNNN_post_purchase.sql",
 );
 /**
+ * Every forward migration from `0040` on, in order (TASK-522): later tasks add `"order"` columns
+ * and checks (spec 049's `funding`, spec 014's `checkout_channel`, …), payment and refund
+ * columns, and recreate checks, so the mirror is compared with the database as migrated.
+ */
+const LATER_SINCE_0040 = readdirSync(MIGRATIONS_DIR)
+  .filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/u.test(name))
+  .filter((name) => !name.endsWith(".down.sql") && name >= "0040")
+  .sort()
+  .map((name) => readMigration(name))
+  .join("\n");
+/**
  * `0026` (spec 013 §14 A-founder-2026-10-22 item 2, TASK-350) moves the payment to the purchase:
  * `payment.purchase_id` and its keys, `payment.order_id` dropped, `refund.order_id` and
  * `refund.purchase_id` with their keys, `"order" UNIQUE (id, purchase_id)`. `0029` (spec 022a
@@ -73,7 +84,7 @@ const a8 = readMigration(
  * §5.1, TASK-445) adds `order_line.discount_minor` and its check. `0039` (spec 030b §5.1,
  * TASK-439) adds `payment_captured_at_idx`.
  */
-const later = `${readMigration("0013_order_engine_columns.sql")}\n${a7}\n${purchase}\n${a8}\n${readMigration("0026_payment_purchase.sql")}\n${readMigration("0029_reviews_close.sql")}\n${readMigration("0030_routing_notifications.sql")}\n${readMigration("0037_discount_codes.sql")}\n${readMigration("0039_finance_crm_030b.sql")}`;
+const later = `${readMigration("0013_order_engine_columns.sql")}\n${a7}\n${purchase}\n${a8}\n${readMigration("0026_payment_purchase.sql")}\n${readMigration("0029_reviews_close.sql")}\n${readMigration("0030_routing_notifications.sql")}\n${readMigration("0037_discount_codes.sql")}\n${readMigration("0039_finance_crm_030b.sql")}\n${LATER_SINCE_0040}`;
 
 const TABLES = [
   "order_status",

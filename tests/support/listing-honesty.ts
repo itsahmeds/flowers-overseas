@@ -57,12 +57,16 @@ export const FORBIDDEN_RANKING_TEXT: readonly HonestyPattern[] = [
  * time follows it: `corridor.facts.orderBy` prints the label `Order by` beside "— no cutoff,
  * because no florist has agreed to one", which is the honest row this whole sweep exists to make
  * possible. What is forbidden is the promise, not the noun.
+ *
+ * A monthly plan's schedule ("the same day each month", "jeden Monat am selben Tag", "co miesiąc
+ * tego samego dnia"; spec 049, TASK-482 `plan.lead`) names which day recurs, not how fast an
+ * order arrives, so those three phrasings are not a timing claim.
  */
 export const FORBIDDEN_DELIVERY_PROMISE_TEXT: readonly HonestyPattern[] = [
   {
     name: "delivery-timing claim",
     pattern:
-      /\bsame[- ]day\b|\bnext[- ]day\b|\bdeliver(?:ed|y|s)? (?:today|tomorrow|the same day)\b|\border within\b|\btaggleiche|\bam selben tag\b|\bnoch heute\b|\bheute geliefert\b|\btego samego dnia\b|\b(?:dostawa )?jeszcze dzi(?:ś|s)/iu,
+      /\bsame[- ]day\b(?! each month)|\bnext[- ]day\b|\bdeliver(?:ed|y|s)? (?:today|tomorrow|the same day)\b|\border within\b|\btaggleiche|(?<!jeden monat )\bam selben tag\b|\bnoch heute\b|\bheute geliefert\b|(?<!co miesiąc )\btego samego dnia\b|\b(?:dostawa )?jeszcze dzi(?:ś|s)/iu,
   },
   {
     name: "order-by cutoff promise",

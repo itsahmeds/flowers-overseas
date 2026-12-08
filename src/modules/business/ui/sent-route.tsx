@@ -15,7 +15,7 @@ import type { ReactElement } from "react";
 
 import { infoPageExists, infoPagePath } from "@/modules/content";
 import { routableLocaleCodes } from "@/modules/i18n";
-import { TRANSACTIONAL_ROBOTS_META } from "@/modules/seo";
+import { unlistedPageMetadata } from "@/modules/seo";
 
 import { BusinessSentPage } from "./BusinessSentPage.tsx";
 
@@ -46,10 +46,7 @@ export function businessSentRoute(
       const { locale } = await params;
       if (!owns(locale)) notFound();
       const t = await getTranslations({ locale });
-      return {
-        title: t("business.sent.h1"),
-        robots: TRANSACTIONAL_ROBOTS_META,
-      };
+      return unlistedPageMetadata(t("business.sent.h1"));
     },
     async Page({ params }) {
       const { locale } = await params;

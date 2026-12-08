@@ -70,6 +70,9 @@ describe("scripts/build.ts (AC-30, AC-31)", () => {
       '{"msg":"fx.snapshot","source":"ecb-build","fx_as_of":"2026-10-02"}',
       // TASK-294's second build step: no build database login here, so the repository file.
       "country-registry: the repository file (no build database login for this environment)",
+      // TASK-304's site overlays and TASK-302's review index, from the repository files.
+      "site-overlay: the repository files (no build database login)",
+      "review-index: the committed ledger file (no build database login for this environment)",
     ]);
     expect(spawnSync).toHaveBeenCalledTimes(1);
     const [command, args, options] = spawnSync.mock.calls[0] as unknown as [

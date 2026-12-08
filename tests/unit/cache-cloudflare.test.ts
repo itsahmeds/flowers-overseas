@@ -34,6 +34,7 @@ import {
   parseCloudflarePurgeConfig,
 } from "../../src/lib/cache-cloudflare";
 import { createLogger } from "../../src/lib/logger";
+import { BUSINESS_CACHE_TAG } from "../../src/config/business";
 import {
   corridorAlternatePaths,
   listCorridorPages,
@@ -183,6 +184,8 @@ describe("urlsForTag — hub:{locale} and the rest of the vocabulary", () => {
       "categories",
       "occasions",
       "products",
+      // Spec 044 §2.8 (the blog): the editorial child.
+      "editorial",
     ];
     expect(await urlsForTag(SITEMAP_CACHE_TAG, options)).toEqual([
       `${BASE_URL}/sitemap.xml`,
@@ -198,12 +201,14 @@ describe("urlsForTag — hub:{locale} and the rest of the vocabulary", () => {
     ]);
   });
 
-  it("resolves `country:{iso2}` to the destination's corridor pages and catalogue documents (spec 012b §5.2, TASK-296)", async () => {
+  it("resolves `country:{iso2}` to the destination's corridor pages, catalogue documents and the business page (spec 012b §5.2, TASK-296; spec 048 §5.4, TASK-480)", async () => {
     const corridor = await urlsForTag("corridor:PL", options);
     const catalogue = await urlsForTag("catalog:PL", options);
+    const business = await urlsForTag(BUSINESS_CACHE_TAG, options);
     expect(corridor.length).toBeGreaterThan(0);
+    expect(business.length).toBeGreaterThan(0);
     expect(await urlsForTag("country:PL", options)).toEqual([
-      ...new Set([...corridor, ...catalogue]),
+      ...new Set([...corridor, ...catalogue, ...business]),
     ]);
     expect(await urlsForTag("country:ZZ", options)).toEqual([]);
     expect(await urlsForTag("country:pl", options)).toEqual([]);

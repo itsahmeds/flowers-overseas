@@ -139,6 +139,10 @@ describe("src/config/locales.ts (AC-1 / T-01)", () => {
       delivery: "delivery",
       imprint: "imprint",
       search: "search",
+      // TASK-479 (business page), TASK-373 (reviews page), TASK-482 (plan page).
+      business: "corporate-flowers",
+      reviews: "reviews",
+      plan: "flower-subscription",
     });
     expect(localeConfig("de").pathSegments).toEqual({
       destinations: "blumen-verschicken",
@@ -155,6 +159,9 @@ describe("src/config/locales.ts (AC-1 / T-01)", () => {
       delivery: "lieferung-und-zahlung",
       imprint: "impressum",
       search: "suche",
+      business: "blumen-fuer-firmen",
+      reviews: "bewertungen",
+      plan: "blumen-abo",
     });
     expect(localeConfig("pl").pathSegments).toEqual({
       destinations: "wyslij-kwiaty",
@@ -171,6 +178,9 @@ describe("src/config/locales.ts (AC-1 / T-01)", () => {
       delivery: "dostawa-i-platnosc",
       imprint: "dane-firmy",
       search: "szukaj",
+      business: "kwiaty-dla-firm",
+      reviews: "opinie",
+      plan: "subskrypcja-kwiatow",
     });
     // `en-gb` is the English column of plan/02 §4.1, identical to `en`.
     expect(localeConfig("en-gb").pathSegments).toEqual(

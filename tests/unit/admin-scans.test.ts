@@ -272,6 +272,9 @@ describe("AC-6 — admin is never discoverable (source half; the built-HTML half
     "src/lib/admin-headers.ts",
     // `robots.txt`'s `Disallow: /admin/` is the one public mention, and it is the point.
     "src/modules/seo/robots.ts",
+    // Spec 048 §2 "The founder alert" (TASK-479): the founder's email links the enquiry's admin
+    // page. Server-only: the submit action sends it, no page renders it.
+    "src/modules/business/alert.ts",
   ];
   const publicSources = walk("src").filter(
     (f) =>
@@ -361,7 +364,12 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
     const importers = sources.filter((f) =>
       /messages\/admin\/en(?:\.meta)?\.json/u.test(read(f)),
     );
-    expect(importers).toEqual(["src/modules/admin/messages.ts"]);
+    // Spec 048 §2 "The founder alert" (TASK-479): the enquiry alert reads the catalogue itself, so
+    // the public submit action that sends it does not load the admin barrel.
+    expect(importers).toEqual([
+      "src/modules/admin/messages.ts",
+      "src/modules/business/alert.ts",
+    ]);
   });
 
   it("is reached only from admin code", () => {
@@ -376,6 +384,11 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       // Spec 034 (TASK-449): the basket-reminder job turns its own flag off on an anomaly through
       // `systemTurnFlagOff`; it renders nothing and runs only in the worker.
       "src/jobs/basket-reminders.ts",
+      // TASK-405: the rank-signals job reads the supply margins `computeRankSignals` derives.
+      "src/jobs/rank-signals.ts",
+      // TASK-498: the capacity commands check the caller's permission with `can`.
+      "src/modules/geo/db/calendar-commands.ts",
+      "src/modules/partners/capacity/commands.ts",
     ];
     const importers = sources.filter(
       (f) =>
@@ -586,10 +599,64 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       ref: "fo:corridor/PL",
       refusal: "conflict",
       approved: "yes",
+      // TASK-304's `admin.flags.description.localeSwitch`.
+      locale: "de",
+      // Keys merged after TASK-495 that shipped without a value here (TASK-522): capacity and the
+      // calendar (TASK-496, TASK-498), alerts (TASK-490), the bulk upload (TASK-319, TASK-320),
+      // business enquiries (TASK-479), referrals (TASK-487), plans (TASK-483), translations
+      // (TASK-303), feeds (TASK-455).
+      booked: 3,
+      capacity: 10,
+      committed: 8,
+      usual: 6,
+      held: 4,
+      remaining: 6,
+      effective: 10,
+      year: 2027,
+      month: "October 2027",
+      key: "OPS_HEARTBEAT_URL",
+      resolution: "fixed",
+      locales: "English, Polish",
+      create: 1,
+      update: 2,
+      skip: 0,
+      error: 0,
+      column: "price",
+      format: "CSV",
+      uploaded: "5 Oct, 12:02",
+      until: "12 Oct",
+      old: "1.00",
+      new: "2.00",
+      rows: "3, 4",
+      sku: "FO-BQ-001",
+      why: "price below the floor",
+      done: 2,
+      actor: "admin",
+      result: "moved",
+      company: "Acme",
+      rewarded: 1,
+      pending: 2,
+      void: 0,
+      revoked: 0,
+      field: "amount",
+      missing: "the terms page",
+      n: 3,
+      seq: 1,
+      k: 2,
+      after: "5 Oct",
+      before: "9 Oct",
+      list: "2, 3",
+      path: "messages/en.json",
+      text: "Hello",
+      inFeed: 12,
+      checked: 12,
+      mismatches: 0,
     };
     // `code` is a discount code's plain value everywhere but this one key, where it is a tag.
     const plain: Record<string, Record<string, unknown>> = {
       "admin.orders.detail.timelineNote": { code: (chunks: string) => chunks },
+      // TASK-304: `{link}` is the linked page's name here, not a tag.
+      "admin.flags.description.linkSwitch": { link: "the reviews page" },
     };
     for (const key of keys) {
       expect(meta[key]?.reviewed, key).toBe(false);

@@ -74,10 +74,28 @@ email sent, the runbook link, and Acknowledge and Resolve. Setup and the test al
 | `auth.buyer.link_cap` | P2 | Sign-in emails near the hourly cap | by hand in `/admin/alerts` | [email-deliverability.md#auth-buyer-link-cap](email-deliverability.md#auth-buyer-link-cap) |
 | `search.slow` | P3 | Site search is slow | by hand in `/admin/alerts` | [site-down.md#search-slow](site-down.md#search-slow) |
 | `search.insights_flush_failed` | P3 | Search insights are not being saved | by hand in `/admin/alerts` | [search.md#search-insights-flush-failed](search.md#search-insights-flush-failed) |
+| `search.rank_signals_failed` | P3 | Ranking signals failed three runs for a country | by hand in `/admin/alerts` | [search.md#search-rank-signals-failed](search.md#search-rank-signals-failed) |
 | `merchant.feed_check_failed` | P2 | Google feed check found a mismatch | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-check-failed](google-merchant-center.md#merchant-feed-check-failed) |
 | `merchant.feed_empty` | P3 | Google feed served no products twice | by hand in `/admin/alerts` | [google-merchant-center.md#merchant-feed-empty](google-merchant-center.md#merchant-feed-empty) |
 | `capacity.threshold_80` | P3 | A delivery date reached 80 % of capacity | by hand in `/admin/alerts` | [peak-day.md#capacity-threshold-80](peak-day.md#capacity-threshold-80) |
 | `capacity.threshold_100` | P3 | A delivery date is fully booked | by hand in `/admin/alerts` | [peak-day.md#capacity-threshold-100](peak-day.md#capacity-threshold-100) |
+| `risk.review_opened` | P2 | An order is held for a fraud review | by hand in `/admin/alerts` | [fraud-review.md#risk-review-opened](fraud-review.md#risk-review-opened) |
+| `risk.review_due_soon` | P2 | A fraud review is due within the hour | by hand in `/admin/alerts` | [fraud-review.md#risk-review-due-soon](fraud-review.md#risk-review-due-soon) |
+| `risk.review_auto_decided` | P3 | A fraud review was decided by its default | by hand in `/admin/alerts` | [fraud-review.md#risk-review-auto-decided](fraud-review.md#risk-review-auto-decided) |
+| `risk.auto_cancelled` | P3 | An order was cancelled and refunded after a fraud warning | by hand in `/admin/alerts` | [fraud-review.md#risk-auto-cancelled](fraud-review.md#risk-auto-cancelled) |
+| `risk.efw_after_routing` | P2 | Fraud warning on an order already being made | by hand in `/admin/alerts` | [fraud-review.md#risk-efw-after-routing](fraud-review.md#risk-efw-after-routing) |
+| `risk.velocity_site` | P2 | Many paid orders from new email addresses in an hour | by hand in `/admin/alerts` | [fraud-review.md#risk-velocity-site](fraud-review.md#risk-velocity-site) |
+| `payment.unmatched_plan` | P2 | A plan payment matches no plan | by hand in `/admin/alerts` | [payments.md#payment-unmatched-plan](payments.md#payment-unmatched-plan) |
+| `payments.balance_fetch_dead` | P3 | Payment fees could not be read from Stripe | by hand in `/admin/alerts` | [finance.md#payments-balance-fetch-dead](finance.md#payments-balance-fetch-dead) |
+| `payments.balance_unknown_category` | P3 | Stripe reported a fee of an unknown kind | by hand in `/admin/alerts` | [finance.md#payments-balance-unknown-category](finance.md#payments-balance-unknown-category) |
+| `payments.fees_missing` | P3 | Payment fees missing after 24 hours | by hand in `/admin/alerts` | [finance.md#payments-fees-missing](finance.md#payments-fees-missing) |
+| `partners.contract_checksum_mismatch` | P2 | A stored florist contract no longer matches its checksum | by hand in `/admin/alerts` | [finance.md#partners-contract-checksum-mismatch](finance.md#partners-contract-checksum-mismatch) |
+| `partners.contract_purge_failed` | P3 | A florist contract file could not be deleted | by hand in `/admin/alerts` | [finance.md#partners-contract-purge-failed](finance.md#partners-contract-purge-failed) |
+| `subscription.reschedule_refused` | P2 | A moved plan delivery could not be placed on its new date | by hand in `/admin/alerts` | [monthly-flowers.md#subscription-reschedule-refused](monthly-flowers.md#subscription-reschedule-refused) |
+| `subscription.cancelled_email_failed` | P3 | A plan was cancelled but its email was not sent | by hand in `/admin/alerts` | [monthly-flowers.md#subscription-cancelled-email-failed](monthly-flowers.md#subscription-cancelled-email-failed) |
+| `basket_reminders.send_failed` | P3 | A basket reminder email failed | by hand in `/admin/alerts` | [basket-reminders.md#basket-reminders-send-failed](basket-reminders.md#basket-reminders-send-failed) |
+| `reminders.daily_failed` | P2 | The daily occasion reminder run failed | by hand in `/admin/alerts` | [jobs-stuck.md#reminders-daily-failed](jobs-stuck.md#reminders-daily-failed) |
+| `auth.buyer.provider_errors` | P2 | Google or Apple sign-in errors above 10 in an hour | by hand in `/admin/alerts` | [email-deliverability.md#auth-buyer-provider-errors](email-deliverability.md#auth-buyer-provider-errors) |
 
 ## Alerts from outside the app
 

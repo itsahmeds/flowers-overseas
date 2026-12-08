@@ -260,9 +260,14 @@ describe("AC-57: each line and the one total, JavaScript off", () => {
 });
 
 describe("the document title is the heading's words, without its accent markup", () => {
-  it.each(["en", "en-gb", "de", "pl"] as const)(
+  it.each([
+    ["en", "Your basket"],
+    ["en-gb", "Your basket"],
+    ["de", "Ihr Warenkorb"],
+    ["pl", "Twój koszyk"],
+  ] as const)(
     "%s: `t.markup` drops the <em> the heading renders",
-    (locale) => {
+    (locale, expected) => {
       const t = createTranslator({
         locale,
         messages: loadMessages(locale, MESSAGE_NAMESPACES),
@@ -271,7 +276,7 @@ describe("the document title is the heading's words, without its accent markup",
       const title = t.markup("basket.title", {
         em: (chunks: string) => chunks,
       });
-      expect(title).toBe("Your basket");
+      expect(title).toBe(expected);
     },
   );
   it("the route passes that plain title to transactionalMetadata", () => {

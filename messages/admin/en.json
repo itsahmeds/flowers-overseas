@@ -2223,7 +2223,13 @@
           "dead": "An order step failed for good"
         },
         "risk": {
-          "card_testing_suspected": "Many declined card payments in 10 minutes; new payments paused for 30 minutes in live"
+          "card_testing_suspected": "Many declined card payments in 10 minutes; new payments paused for 30 minutes in live",
+          "review_opened": "An order is held for a fraud review",
+          "review_due_soon": "A fraud review is due within the hour",
+          "review_auto_decided": "A fraud review was decided by its default",
+          "auto_cancelled": "An order was cancelled and refunded after a fraud warning",
+          "efw_after_routing": "Fraud warning on an order already being made",
+          "velocity_site": "Many paid orders from new email addresses in an hour"
         },
         "payment": {
           "amount_mismatch": "Payment amount does not match the order",
@@ -2237,7 +2243,8 @@
           "captured_after_close": "Payment captured after the order closed",
           "dispute_outside_machine": "Dispute on an order in an unexpected state",
           "refund_state_mismatch": "Refund state does not match Stripe",
-          "refund_exceeds_captured": "Refund asked for more than was captured"
+          "refund_exceeds_captured": "Refund asked for more than was captured",
+          "unmatched_plan": "A plan payment matches no plan"
         },
         "routing": {
           "no_partner": "No florist left for an order",
@@ -2290,7 +2297,8 @@
         },
         "auth": {
           "buyer": {
-            "link_cap": "Sign-in emails near the hourly cap"
+            "link_cap": "Sign-in emails near the hourly cap",
+            "provider_errors": "Google or Apple sign-in errors above 10 in an hour"
           }
         },
         "search": {
@@ -2314,11 +2322,28 @@
           "pending_overdue": "A review waiting more than 72 hours"
         },
         "partners": {
-          "rating_low": "A florist's rating under 4.2"
+          "rating_low": "A florist's rating under 4.2",
+          "contract_checksum_mismatch": "A stored florist contract no longer matches its checksum",
+          "contract_purge_failed": "A florist contract file could not be deleted"
         },
         "referrals": {
           "self_referral_payment": "A friend's referral paid with the referrer's own card; voided, no credit",
           "repeat_card": "A friend's referral paid with a card already used by another customer; voided, no credit"
+        },
+        "payments": {
+          "balance_fetch_dead": "Payment fees could not be read from Stripe",
+          "balance_unknown_category": "Stripe reported a fee of an unknown kind",
+          "fees_missing": "Payment fees missing after 24 hours"
+        },
+        "subscription": {
+          "reschedule_refused": "A moved plan delivery could not be placed on its new date",
+          "cancelled_email_failed": "A plan was cancelled but its email was not sent"
+        },
+        "basket_reminders": {
+          "send_failed": "A basket reminder email failed"
+        },
+        "reminders": {
+          "daily_failed": "The daily occasion reminder run failed"
         }
       },
       "component": {
@@ -4820,7 +4845,7 @@
       "lead": "What buyers search for on the site, counted per day from the first results page of a search with a destination. A query shows only when it was searched at least {min} times in the window. Read only.",
       "window": {
         "label": "Window",
-        "option": "Last {days} days"
+        "option": "Past {days} days"
       },
       "filter": {
         "label": "Filter search insights",

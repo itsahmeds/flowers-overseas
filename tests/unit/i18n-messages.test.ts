@@ -47,6 +47,8 @@ describe("the shell catalogue", () => {
       // from TASK-067. It is deliberately in no `ROUTE_NAMESPACES` entry, so it reaches no
       // client provider and costs no client bytes (spec 005 AC-3).
       "breadcrumb",
+      // `business` is spec 048 §7's (TASK-479): the business page and its sent page.
+      "business",
       "catalog",
       // `categoryHub` and `occasionHub` are spec 008 §7's two hub namespaces (TASK-112): the
       // `h1` patterns, the destination picker's headings and its two destination states, and the
@@ -98,6 +100,8 @@ describe("the shell catalogue", () => {
       // `finder` and `home` are the locale home's own copy (TASK-052): the hero, the finder card,
       // the destination states and the four-fact proof row.
       "finder",
+      // `florist` is spec 024's florist "Your days" page (TASK-498), under `FLORIST_BASE_PATH`.
+      "florist",
       "floristAuth",
       "floristInbox",
       "footer",
@@ -128,8 +132,16 @@ describe("the shell catalogue", () => {
       "occasionsIndex",
       // `payments` is spec 013 §7's namespace (TASK-255): decline messages, pay-step labels and
       // the confirmation states' payment lines, all on `noindex` checkout routes.
+      // `orderConfirmation` and `referral` are spec 050 §7's (TASK-486): the share block and the
+      // saved-offer note.
+      "orderConfirmation",
       "payments",
+      // `plan`, `planCancel` and `planStatus` are spec 049 §7's (TASK-482, TASK-483).
+      "plan",
+      "planCancel",
+      "planStatus",
       "product",
+      "referral",
       "reviews",
       "search",
       // `shop` is spec 008 §7's namespace (TASK-108): the listing grid's accessible name, the

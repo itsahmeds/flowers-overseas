@@ -25,6 +25,7 @@ the order in admin.
 - <a id="payment-dispute-outside-machine"></a>**`payment.dispute_outside_machine`** (P2): a dispute arrived on an order in a state that does not expect one.
 - <a id="payment-refund-exceeds-captured"></a>**`payment.refund_exceeds_captured`** (P2): a refund asked for more than was captured; it was refused.
 - <a id="payment-refund-state-mismatch"></a>**`payment.refund_state_mismatch`** (P3): our refund record and Stripe's disagree.
+- <a id="payment-unmatched-plan"></a>**`payment.unmatched_plan`** (P2): a monthly-flowers payment arrived for a plan that no longer exists; nothing was applied. Check the payment in Stripe and refund it if no plan should have it (`docs/runbooks/monthly-flowers.md`).
 - <a id="payment-provider-unavailable"></a>**`payment.provider_unavailable`** (P1, tag `provider`): one payment processor answered three errors (5xx, timeout, network) within five minutes. Nothing switches by itself (spec 014).
 - <a id="payment-ledger-mismatch"></a>**`payment.ledger_mismatch`** (P2, tag `provider`): the daily ledger check found a payment or refund that the processor and our database do not agree on (`missing_local`, `missing_provider` or `amount_differs`, with the currency, count and summed amounts).
 

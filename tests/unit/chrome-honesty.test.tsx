@@ -155,6 +155,25 @@ describe("the message catalogues carry no claim we cannot make (AC-9, A19)", () 
     }
   });
 
+  it("reads a monthly plan's schedule as no timing claim, and still a same-day promise as one", () => {
+    const claims = (text: string) =>
+      offences(text, FORBIDDEN_DELIVERY_PROMISE_TEXT);
+    for (const schedule of [
+      "we deliver on the same day each month.",
+      "und wir liefern jeden Monat am selben Tag.",
+      "a my dostarczamy co miesiąc tego samego dnia.",
+    ]) {
+      expect(claims(schedule), schedule).toEqual([]);
+    }
+    for (const promise of [
+      "Same day delivery.",
+      "Wir liefern am selben Tag.",
+      "Dostarczamy tego samego dnia.",
+    ]) {
+      expect(claims(promise), promise).toEqual(["delivery-timing claim"]);
+    }
+  });
+
   it("gates them on a predicate that is false for every Phase 0 destination", () => {
     // If this ever goes true without the gated copy being re-read by the founder, the whole file
     // above becomes a statement about a page nobody has checked — so it is asserted here, once.

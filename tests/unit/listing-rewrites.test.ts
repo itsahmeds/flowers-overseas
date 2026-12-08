@@ -261,10 +261,10 @@ describe("the listing rewrite (TASK-170)", () => {
     expect(source).toMatch(
       /import \{[^}]*\blistingRewriteRules\b[^}]*\} from "\.\/src\/lib\/listing-rewrites"/u,
     );
-    // First after the two-segment search rule (spec 045, TASK-402); the product rules follow
-    // (spec 009 AC-37, `product-script-budget.test.ts`).
+    // First after the two-segment search and reviews rules (spec 045, TASK-402; spec 022a,
+    // TASK-373); the product rules follow (spec 009 AC-37, `product-script-budget.test.ts`).
     expect(source).toMatch(
-      /beforeFiles:\s*\[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),/u,
+      /beforeFiles:\s*\[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),(?:\s*\/\/[^\n]*)*\s*\.\.\.reviewsRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),/u,
     );
   });
 });

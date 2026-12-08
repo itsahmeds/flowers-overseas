@@ -10,6 +10,30 @@
     "skipToContent": "Zum Inhalt springen"
   },
   "account": {
+    "credit": {
+      "available": "<b>{amount}</b> verfügbar",
+      "column": {
+        "added": "Hinzugefügt am",
+        "amount": "Betrag",
+        "remaining": "Verbleibend",
+        "state": "Status",
+        "useBy": "Gültig bis"
+      },
+      "empty": "Noch kein Guthaben. Teilen Sie Ihren Link und erhalten Sie {amount}, wenn die Blumen eines Freundes zugestellt sind.",
+      "emptyPlain": "Noch kein Guthaben.",
+      "pageTitle": "Ihr <em>Guthaben</em>",
+      "rewardsLeft": "{count, plural, one {# Prämie übrig} other {# Prämien übrig}}",
+      "see": "Ihr Guthaben ansehen",
+      "state": {
+        "available": "Verfügbar",
+        "expired": "Abgelaufen",
+        "removed": "Entfernt",
+        "used": "Verwendet"
+      },
+      "title": "Ihr Guthaben",
+      "useBy": "Gültig bis {date}",
+      "waiting": "{count, plural, one {# Bestellung eines Freundes unterwegs} other {# Bestellungen von Freunden unterwegs}}"
+    },
     "detail": {
       "back": "Bestellungen",
       "card": "Karte",
@@ -37,14 +61,40 @@
       "signOutEverywhereNote": "Meldet Sie hier und auf jedem anderen Telefon oder Computer ab. Ihre Bestellungen bleiben erhalten.",
       "title": "Ihre Angaben"
     },
+    "emails": {
+      "add": "Adresse hinzufügen, mit der Sie bestellt haben",
+      "addHint": "Wir senden einen Link an diese Adresse. Bestellungen mit ihr erscheinen dann hier.",
+      "added": "Hinzugefügt. Bestellungen mit dieser Adresse erscheinen jetzt hier.",
+      "addedOn": "Hinzugefügt am {date}",
+      "confirmAccount": "Ihr Konto",
+      "confirmAdding": "Neue Adresse",
+      "confirmButton": "Adresse hinzufügen",
+      "confirmSignIn": "Melden Sie sich auf diesem Gerät an und öffnen Sie den Link dann erneut.",
+      "confirmTitle": "Diese Adresse zu Ihrem Konto hinzufügen?",
+      "expired": "Dieser Link wurde schon verwendet oder ist älter als eine Stunde. Senden Sie unter Ihre Daten einen neuen.",
+      "heading": "Ihre E-Mail-Adressen",
+      "limit": "Sie können bis zu drei Adressen hinzufügen. Entfernen Sie eine, um eine andere hinzuzufügen.",
+      "primary": "Mit dieser Adresse melden Sie sich an.",
+      "refusedAdded": "Diese Adresse haben Sie bereits hinzugefügt.",
+      "refusedPrimary": "Mit dieser Adresse melden Sie sich bereits an.",
+      "relayCard": "Mit einer privaten Apple-E-Mail angemeldet? Fügen Sie die Adresse hinzu, mit der Sie bestellt haben, um diese Bestellungen zu sehen.",
+      "remove": "Entfernen",
+      "removed": "Entfernt. Bestellungen mit dieser Adresse erscheinen hier nicht mehr.",
+      "send": "Link senden",
+      "sent": "Sehen Sie in diesem Postfach nach. Der Link funktioniert einmal, eine Stunde lang.",
+      "signInTitle": "Anmelden, um diese Adresse hinzuzufügen",
+      "taken": "Diese Adresse gehört zu einem anderen Konto. Schreiben Sie uns, falls das nicht stimmt.",
+      "toAccount": "Zu Ihrem Konto",
+      "toDetails": "Zu Ihren Daten"
+    },
     "nav": {
+      "credit": "Guthaben",
       "details": "Ihre Angaben",
       "orders": "Bestellungen",
       "privacy": "Datenschutz",
       "recipients": "Gespeicherte Empfänger",
       "reminders": "Erinnerungen",
-      "signOut": "Abmelden",
-      "credit": "Guthaben"
+      "signOut": "Abmelden"
     },
     "orders": {
       "choose": "Blumen aussuchen",
@@ -137,64 +187,14 @@
       "unsubscribeDoneTitle": "Die Erinnerungen sind aus.",
       "unsubscribeTitle": "Erinnerungen beenden?"
     },
-    "credit": {
-      "title": "Ihr Guthaben",
-      "pageTitle": "Ihr <em>Guthaben</em>",
-      "available": "<b>{amount}</b> verfügbar",
-      "useBy": "Gültig bis {date}",
-      "state": {
-        "available": "Verfügbar",
-        "used": "Verwendet",
-        "expired": "Abgelaufen",
-        "removed": "Entfernt"
-      },
-      "waiting": "{count, plural, one {# Bestellung eines Freundes unterwegs} other {# Bestellungen von Freunden unterwegs}}",
-      "rewardsLeft": "{count, plural, one {# Prämie übrig} other {# Prämien übrig}}",
-      "empty": "Noch kein Guthaben. Teilen Sie Ihren Link und erhalten Sie {amount}, wenn die Blumen eines Freundes zugestellt sind.",
-      "emptyPlain": "Noch kein Guthaben.",
-      "see": "Ihr Guthaben ansehen",
-      "column": {
-        "amount": "Betrag",
-        "remaining": "Verbleibend",
-        "added": "Hinzugefügt am",
-        "useBy": "Gültig bis",
-        "state": "Status"
-      }
-    },
-    "emails": {
-      "heading": "Ihre E-Mail-Adressen",
-      "primary": "Mit dieser Adresse melden Sie sich an.",
-      "add": "Adresse hinzufügen, mit der Sie bestellt haben",
-      "addHint": "Wir senden einen Link an diese Adresse. Bestellungen mit ihr erscheinen dann hier.",
-      "send": "Link senden",
-      "sent": "Sehen Sie in diesem Postfach nach. Der Link funktioniert einmal, eine Stunde lang.",
-      "limit": "Sie können bis zu drei Adressen hinzufügen. Entfernen Sie eine, um eine andere hinzuzufügen.",
-      "remove": "Entfernen",
-      "removed": "Entfernt. Bestellungen mit dieser Adresse erscheinen hier nicht mehr.",
-      "relayCard": "Mit einer privaten Apple-E-Mail angemeldet? Fügen Sie die Adresse hinzu, mit der Sie bestellt haben, um diese Bestellungen zu sehen.",
-      "confirmTitle": "Diese Adresse zu Ihrem Konto hinzufügen?",
-      "confirmButton": "Adresse hinzufügen",
-      "confirmSignIn": "Melden Sie sich auf diesem Gerät an und öffnen Sie den Link dann erneut.",
-      "taken": "Diese Adresse gehört zu einem anderen Konto. Schreiben Sie uns, falls das nicht stimmt.",
-      "added": "Hinzugefügt. Bestellungen mit dieser Adresse erscheinen jetzt hier.",
-      "addedOn": "Hinzugefügt am {date}",
-      "refusedPrimary": "Mit dieser Adresse melden Sie sich bereits an.",
-      "refusedAdded": "Diese Adresse haben Sie bereits hinzugefügt.",
-      "expired": "Dieser Link wurde schon verwendet oder ist älter als eine Stunde. Senden Sie unter Ihre Daten einen neuen.",
-      "toDetails": "Zu Ihren Daten",
-      "confirmAccount": "Ihr Konto",
-      "confirmAdding": "Neue Adresse",
-      "signInTitle": "Anmelden, um diese Adresse hinzuzufügen",
-      "toAccount": "Zu Ihrem Konto"
-    },
     "signInMethods": {
-      "heading": "So melden Sie sich an",
-      "email": "Link per E-Mail",
       "disconnect": "Trennen",
-      "provider": "{provider, select, google {Google} apple {Apple} other {Andere Anmeldung}}",
+      "disconnected": "{provider, select, google {Google} apple {Apple} other {Diese Anmeldung}} ist getrennt.",
+      "email": "Link per E-Mail",
+      "heading": "So melden Sie sich an",
       "linked": "Verbunden am {date}",
       "note": "Trennen beendet diese Art der Anmeldung. Der Link per E-Mail an Ihre Adresse bleibt immer.",
-      "disconnected": "{provider, select, google {Google} apple {Apple} other {Diese Anmeldung}} ist getrennt."
+      "provider": "{provider, select, google {Google} apple {Apple} other {Andere Anmeldung}}"
     }
   },
   "auth": {
@@ -237,6 +237,45 @@
     "entity": "{name}",
     "occasions": "Anlässe",
     "shopRoot": "Blumen"
+  },
+  "business": {
+    "failed": "Wir konnten Ihre Anfrage gerade nicht senden. Bitte rufen Sie uns an oder schreiben Sie uns.",
+    "form": {
+      "chooseCountry": "Land wählen",
+      "company": "Ihre Firma",
+      "companyCountry": "Wo ist Ihre Firma?",
+      "companyName": "Name der Firma",
+      "contactName": "Ihr Name",
+      "destinations": "Wohin gehen die Geschenke?",
+      "email": "Geschäftliche E-Mail",
+      "error": "{code, select, required {Bitte füllen Sie dieses Feld aus.} tooLong {Bitte kürzen Sie den Text.} email {Bitte geben Sie eine E-Mail-Adresse ein, zum Beispiel name@firma.de.} phone {Bitte geben Sie eine Telefonnummer mit Ziffern, Leerzeichen und Pluszeichen ein, zum Beispiel +44 20 7946 0000.} choose {Bitte wählen Sie mindestens eine Option.} other {Bitte wählen Sie heute oder ein späteres Datum.}}",
+      "errorSummary": "Bitte prüfen Sie diese Antworten",
+      "firstDate": "Erstes Datum, an dem Sie Blumen brauchen",
+      "gifts": "Ihre Geschenke",
+      "heading": "Sagen Sie uns, was Sie brauchen",
+      "honeypot": "Dieses Feld leer lassen",
+      "message": "Sollten wir noch etwas wissen?",
+      "needOption": "{need, select, employees {Mitarbeitende} clients {Kunden} team_occasions {Anlässe im Team} condolences {Beileid} other {Veranstaltungen}}",
+      "needs": "Wofür sind sie?",
+      "optional": "freiwillig",
+      "other": "Anderswohin",
+      "phone": "Ihre Telefonnummer",
+      "submit": "Anfrage senden",
+      "summaryItem": "{field}: {error}",
+      "volumeBand": "Wie viele Geschenke im Jahr?",
+      "volumeOption": "{band, select, small {1 bis 10} medium {11 bis 50} large {51 bis 200} other {Mehr als 200}}"
+    },
+    "limited": "Von dieser Seite wurden gerade zu viele Anfragen gesendet. Bitte rufen Sie uns an oder schreiben Sie uns.",
+    "notice": {
+      "details": "Rechtsgrundlage: Schritte vor einem Vertrag auf Ihre Anfrage (DSGVO Art. 6 Abs. 1 lit. b). Empfänger: die Dienstleister für unsere E-Mails und unser Hosting. Sie können jederzeit Auskunft, Berichtigung oder Löschung verlangen, indem Sie uns unter {phone} anrufen oder schreiben.",
+      "lead": "Wir nutzen diese Angaben nur, um Ihnen zu antworten und, wenn Sie bestellen, Ihre Bestellungen einzurichten. Wir bewahren sie 12 Monate nach Ihrer letzten Nachricht auf.",
+      "privacyLink": "Wie wir Ihre personenbezogenen Daten nutzen"
+    },
+    "sent": {
+      "body": "Wir melden uns per E-Mail oder Telefon bei Ihnen.",
+      "h1": "Danke, Ihre Anfrage ist bei uns",
+      "shop": "Zurück zum Shop"
+    }
   },
   "catalog": {
     "addon": {
@@ -422,6 +461,10 @@
     "productsHeading": "Unsere {entity}"
   },
   "checkout": {
+    "account": {
+      "notYou": "Nicht Sie? Abmelden",
+      "signIn": "Haben Sie ein Konto? Anmelden"
+    },
     "action": {
       "toCard": "Weiter zu Ihren Angaben",
       "toReview": "Weiter zur Prüfung",
@@ -501,6 +544,15 @@
       "opensSoon": "Bestellungen sind bald möglich.",
       "title": "Für {country} nehmen wir noch keine Bestellungen an."
     },
+    "coverage": {
+      "nextDate": "Der nächste mögliche Liefertermin ist der {date}.",
+      "noCapacity": "Am {date} können wir nicht liefern. Bitte wählen Sie ein anderes Datum."
+    },
+    "credit": {
+      "keep": "Guthaben für später aufheben",
+      "otherCurrency": "Ihr Guthaben ist in {currency} und kann für Bestellungen in {currency} verwendet werden.",
+      "use": "Mein Guthaben verwenden"
+    },
     "date": {
       "gone": "Der {date} ist in {country} nicht mehr verfügbar: {reason}. Der nächste Termin ist {next}.",
       "legend": "Liefertag",
@@ -557,6 +609,12 @@
       "link": "Blumen aussuchen",
       "title": "Diese Bestellung wurde nicht begonnen oder ist abgelaufen."
     },
+    "express": {
+      "heading": "Express-Kasse",
+      "lineLabel": "{product}, {date}",
+      "or": "Oder geben Sie Ihre Daten ein",
+      "walletPrivacy": "Wir verwenden Name, E-Mail-Adresse und Telefonnummer aus Ihrer Wallet nur für diese Bestellung. {privacyLink}"
+    },
     "field": {
       "namePlaceholder": "Vor- und Nachname",
       "optional": "optional"
@@ -565,13 +623,13 @@
       "cancellation": "Sie können kostenlos stornieren, bis wir mit dem Binden Ihrer Bestellung beginnen. Da Blumen frische Ware sind, gilt das 14-tägige Widerrufsrecht danach nicht.",
       "payButton": "Zahlungspflichtig bestellen: {amount}",
       "plan": {
-        "whatYouBuy": "Monatsblumen nach {city}, {size}, mit gedruckter Karte, {n, plural, one {# Lieferung} other {# Lieferungen}} an den oben genannten Terminen",
-        "total": "{total} ({perDelivery} pro Lieferung), inkl. MwSt. und Lieferung",
-        "durationTerm": "Laufzeit",
-        "duration": "{n, plural, one {# Monat} other {# Monate}}. Keine automatische Verlängerung.",
-        "cancelling": "Sie können jederzeit kündigen. Wir erstatten jede Lieferung, deren Zubereitung noch nicht begonnen hat. Blumen sind frisch, daher kann eine Lieferung nach Beginn der Zubereitung nicht mehr storniert werden.",
         "cancelLink": "Monatsblumen kündigen",
-        "payButton": "{amount} zahlen und bestellen"
+        "cancelling": "Sie können jederzeit kündigen. Wir erstatten jede Lieferung, deren Zubereitung noch nicht begonnen hat. Blumen sind frisch, daher kann eine Lieferung nach Beginn der Zubereitung nicht mehr storniert werden.",
+        "duration": "{n, plural, one {# Monat} other {# Monate}}. Keine automatische Verlängerung.",
+        "durationTerm": "Laufzeit",
+        "payButton": "{amount} zahlen und bestellen",
+        "total": "{total} ({perDelivery} pro Lieferung), inkl. MwSt. und Lieferung",
+        "whatYouBuy": "Monatsblumen nach {city}, {size}, mit gedruckter Karte, {n, plural, one {# Lieferung} other {# Lieferungen}} an den oben genannten Terminen"
       }
     },
     "placeKind": {
@@ -583,6 +641,13 @@
       "hotel": "Ein Hotel",
       "legend": "Wohin geht der Strauß?",
       "work": "Ein Arbeitsplatz"
+    },
+    "plan": {
+      "firstDate": "{date}, dann monatlich",
+      "label": "Abo",
+      "perDelivery": "{n} Lieferungen × {amount}",
+      "reviewTitle": "Ihre <em>Monatsblumen</em> prüfen",
+      "row": "Monatsblumen · {size} · {n, plural, one {# Lieferung} other {# Lieferungen}}"
     },
     "price": {
       "changed": "<b>Der Preis hat sich von {old} auf {new} geändert, seit Sie die Produktseite geöffnet haben.</b> Bitte prüfen Sie ihn, bevor Sie fortfahren.",
@@ -605,10 +670,22 @@
       "deliveryNoteHint": "Bis zu {max} Zeichen",
       "phoneNonLocal": "Das sieht nicht nach einer Telefonnummer in {country} aus. Unser Florist kann sie womöglich nicht anrufen.",
       "phoneReason": "Unser Florist ruft an, wenn niemand die Tür öffnet. Wir nutzen diese Nummer nur für diese Lieferung.",
+      "saveForNextTime": "Name, Telefonnummer und Adresse dieses Empfängers für das nächste Mal speichern.",
       "savedHeading": "Ihre gespeicherten Empfänger",
       "use": "Verwenden",
-      "useLabel": "{name}, {city} verwenden",
-      "saveForNextTime": "Name, Telefonnummer und Adresse dieses Empfängers für das nächste Mal speichern."
+      "useLabel": "{name}, {city} verwenden"
+    },
+    "reduction": {
+      "friendOffer": "Willkommensangebot von einem Freund",
+      "storeCredit": "Guthaben"
+    },
+    "referral": {
+      "addMore": "Fügen Sie {difference} hinzu, um den Rabatt Ihres Freundes von {amount} zu nutzen.",
+      "basketNote": "Der Rabatt Ihres Freundes von {amount} gilt an der Kasse für eine erste Bestellung ab {minimum}.",
+      "changed": "Ihr Gesamtbetrag ist jetzt {new} statt {old}, weil sich das Willkommensangebot oder Ihr Guthaben geändert hat. Prüfen Sie ihn und bezahlen Sie, wenn Sie bereit sind.",
+      "firstOrderOnly": "Das Willkommensangebot Ihres Freundes gilt für eine erste Bestellung, daher bleibt Ihr Gesamtbetrag wie angezeigt.",
+      "oneOffer": "Ein Angebot pro Bestellung. Wir haben das verwendet, mit dem Sie am meisten sparen.",
+      "remove": "Angebot entfernen"
     },
     "review": {
       "addons": "Extras",
@@ -643,44 +720,6 @@
       "total": "Sie zahlen",
       "vat": "VAT {rate}",
       "vatOf": "Of which VAT {rate}"
-    },
-    "reduction": {
-      "friendOffer": "Willkommensangebot von einem Freund",
-      "storeCredit": "Guthaben"
-    },
-    "referral": {
-      "basketNote": "Der Rabatt Ihres Freundes von {amount} gilt an der Kasse für eine erste Bestellung ab {minimum}.",
-      "addMore": "Fügen Sie {difference} hinzu, um den Rabatt Ihres Freundes von {amount} zu nutzen.",
-      "firstOrderOnly": "Das Willkommensangebot Ihres Freundes gilt für eine erste Bestellung, daher bleibt Ihr Gesamtbetrag wie angezeigt.",
-      "oneOffer": "Ein Angebot pro Bestellung. Wir haben das verwendet, mit dem Sie am meisten sparen.",
-      "remove": "Angebot entfernen",
-      "changed": "Ihr Gesamtbetrag ist jetzt {new} statt {old}, weil sich das Willkommensangebot oder Ihr Guthaben geändert hat. Prüfen Sie ihn und bezahlen Sie, wenn Sie bereit sind."
-    },
-    "credit": {
-      "keep": "Guthaben für später aufheben",
-      "use": "Mein Guthaben verwenden",
-      "otherCurrency": "Ihr Guthaben ist in {currency} und kann für Bestellungen in {currency} verwendet werden."
-    },
-    "plan": {
-      "reviewTitle": "Ihre <em>Monatsblumen</em> prüfen",
-      "label": "Abo",
-      "row": "Monatsblumen · {size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
-      "firstDate": "{date}, dann monatlich",
-      "perDelivery": "{n} Lieferungen × {amount}"
-    },
-    "coverage": {
-      "noCapacity": "Am {date} können wir nicht liefern. Bitte wählen Sie ein anderes Datum.",
-      "nextDate": "Der nächste mögliche Liefertermin ist der {date}."
-    },
-    "express": {
-      "heading": "Express-Kasse",
-      "lineLabel": "{product}, {date}",
-      "or": "Oder geben Sie Ihre Daten ein",
-      "walletPrivacy": "Wir verwenden Name, E-Mail-Adresse und Telefonnummer aus Ihrer Wallet nur für diese Bestellung. {privacyLink}"
-    },
-    "account": {
-      "signIn": "Haben Sie ein Konto? Anmelden",
-      "notYou": "Nicht Sie? Abmelden"
     }
   },
   "common": {
@@ -782,26 +821,26 @@
       "locale": {
         "purpose": "Remembers the language you chose, so we do not ask again."
       },
+      "pendingLink": {
+        "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
+      },
+      "providerSignIn": {
+        "purpose": "Protects a sign-in with Google or Apple you started. Set only after you press that button, for 15 minutes."
+      },
+      "referral": {
+        "purpose": "Keeps your friend's welcome offer until checkout. It stores only the offer code."
+      },
+      "referralNote": {
+        "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
+      },
       "session": {
         "purpose": "Keeps you signed in while you order. Not set yet — there is no sign-in."
       },
       "stripeMid": {
-        "purpose": "Stripe, unser Zahlungsdienstleister für Kartenzahlungen, setzt es in den Kassenschritten 3 und 4, um betrügerische Zahlungen zu erkennen."
+        "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
       },
       "stripeSid": {
-        "purpose": "Die kurzlebige Ergänzung von Stripe zum Cookie oben, gesetzt in den Kassenschritten 3 und 4 für dieselben Betrugsprüfungen."
-      },
-      "referral": {
-        "purpose": "Bewahrt das Willkommensangebot Ihres Freundes bis zur Kasse auf. Es enthält nur den Angebotscode."
-      },
-      "referralNote": {
-        "purpose": "Zeigt einen kurzen Hinweis, dass das Angebot Ihres Freundes gespeichert ist. Es enthält nur die Zahl 1."
-      },
-      "providerSignIn": {
-        "purpose": "Schützt eine Anmeldung mit Google oder Apple, die Sie begonnen haben. Wird erst gesetzt, wenn Sie auf diese Schaltfläche drücken, für 15 Minuten."
-      },
-      "pendingLink": {
-        "purpose": "Merkt sich eine Stunde lang die Anmeldung mit Google oder Apple, die auf den Link aus unserer E-Mail wartet, damit sie in diesem Browser abgeschlossen wird."
+        "purpose": "Stripe's short-lived companion to the one above, set on checkout steps 3 and 4 for the same fraud checks."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",
@@ -933,25 +972,25 @@
       "tomorrow": "Bestellen Sie innerhalb von {duration} für die Lieferung morgen"
     },
     "legend": "Wann soll der Strauß ankommen?",
+    "peak": {
+      "orderBy": "Bestellen bis {date}, {time} Uhr in {city}"
+    },
     "picker": {
+      "allBooked": "{hasNext, select, yes {Alle angezeigten Termine sind ausgebucht. Der nächste Termin, an dem wir in {country} liefern können, ist der {date}.} other {Alle angezeigten Termine sind ausgebucht.}}",
       "live": "Bestellen bis {time} in {city}, nach der Uhrzeit des Empfängers, nicht Ihrer",
       "preview": "So werden die Liefertermine in {country} funktionieren. Bestellungen sind bald möglich.",
-      "unavailable": "Liefertermine für {country} öffnen, sobald man bestellen kann.",
-      "allBooked": "{hasNext, select, yes {Alle angezeigten Termine sind ausgebucht. Der nächste Termin, an dem wir in {country} liefern können, ist der {date}.} other {Alle angezeigten Termine sind ausgebucht.}}"
+      "unavailable": "Liefertermine für {country} öffnen, sobald man bestellen kann."
     },
     "reason": {
       "beforeEarliest": "Dieses Datum ist vorbei",
+      "fullyBooked": "Ausgebucht",
       "notDeliveryDay": "An diesem Tag liefern wir in {country} nicht",
       "notOrderable": "Noch keine Bestellungen möglich",
       "pastCutoff": "Bestellschluss war um {time} in {city}",
       "publicHoliday": "Feiertag in {country}",
-      "sundayClosed": "Sonntags liefern wir in {country} nicht",
-      "fullyBooked": "Ausgebucht"
+      "sundayClosed": "Sonntags liefern wir in {country} nicht"
     },
-    "submit": "Dieses Datum wählen",
-    "peak": {
-      "orderBy": "Bestellen bis {date}, {time} Uhr in {city}"
-    }
+    "submit": "Dieses Datum wählen"
   },
   "destination": {
     "notLive": {
@@ -1004,6 +1043,12 @@
   },
   "emails": {
     "account": {
+      "addEmail": {
+        "body": "Jemand, der bei einem Flowers Overseas Konto angemeldet ist, möchte diese Adresse hinzufügen. Wenn Sie das waren, öffnen Sie diesen Link auf dem Gerät, auf dem Sie angemeldet sind. Er funktioniert einmal, eine Stunde lang.",
+        "button": "Adresse hinzufügen",
+        "subject": "Diese Adresse zu Ihrem Konto hinzufügen",
+        "why": "Sie erhalten diese E-Mail, weil jemand diese Adresse zu einem Flowers Overseas Konto hinzufügen möchte."
+      },
       "privacyExport": {
         "body": "Die Datei mit den Daten, die wir über Sie speichern, ist fertig. Der Link funktioniert bis {date}.",
         "button": "Meine Daten herunterladen",
@@ -1049,12 +1094,6 @@
         "paste": "Oder kopieren Sie diesen Link in Ihren Browser:",
         "preheader": "Verfolgen Sie Ihre Bestellung Schritt für Schritt, von heute bis an die Tür.",
         "subject": "Ihr Link zur Sendungsverfolgung für Bestellung {reference}"
-      },
-      "addEmail": {
-        "subject": "Diese Adresse zu Ihrem Konto hinzufügen",
-        "body": "Jemand, der bei einem Flowers Overseas Konto angemeldet ist, möchte diese Adresse hinzufügen. Wenn Sie das waren, öffnen Sie diesen Link auf dem Gerät, auf dem Sie angemeldet sind. Er funktioniert einmal, eine Stunde lang.",
-        "button": "Adresse hinzufügen",
-        "why": "Sie erhalten diese E-Mail, weil jemand diese Adresse zu einem Flowers Overseas Konto hinzufügen möchte."
       }
     },
     "basketReminder": {
@@ -1255,6 +1294,39 @@
       "floristHelp": "Rufen Sie uns an, wenn an einem Auftrag etwas unklar ist.",
       "floristWhy": "Sie erhalten diese E-Mail, weil Ihr Geschäft Aufträge von Flowers Overseas annimmt."
     },
+    "plan": {
+      "cancelled": {
+        "body": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
+        "dates": "Gekündigt: {dates}",
+        "heading": "Monatliche Blumen gekündigt",
+        "subject": "Ihre monatlichen Blumen sind gekündigt ({reference})"
+      },
+      "confirmed": {
+        "datesHeading": "{n, plural, one {Ihr # Liefertermin} other {Ihre # Liefertermine}}",
+        "delivery": "Lieferung {k}",
+        "hero": "Vielen Dank, {firstName}.",
+        "lede": "Monatliche Blumen kommen ab {date} in {city} an.",
+        "paid": "Sie haben {amount} bezahlt",
+        "paidNote": "{n, plural, one {# Lieferung} other {# Lieferungen}} zu je {perDelivery}, inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
+        "subject": "Ihre monatlichen Blumen sind bestätigt ({reference})",
+        "termsAttached": "Unsere AGB sind beigefügt.",
+        "termsHeading": "Ihre Bedingungen für monatliche Blumen"
+      },
+      "deliveryLine": "Lieferung {k} von {n} Ihrer monatlichen Blumen.",
+      "link": {
+        "body": "Wie gewünscht, hier ist der Link zu Ihrem Abo {reference} und jeder Lieferung.",
+        "heading": "Ihr Link zu den monatlichen Blumen",
+        "subject": "Ihr Link zu den monatlichen Blumen {reference}"
+      },
+      "moved": {
+        "body": "Ihre Lieferung im {month} kommt jetzt am {date}, dem nächsten Liefertag.",
+        "bodyAgreed": "Ihre Lieferung im {month} kommt jetzt wie vereinbart am {date}.",
+        "heading": "Ein neuer Liefertermin",
+        "holiday": "Der geplante Tag ist ein gesetzlicher Feiertag in {country}.",
+        "subject": "Ein neuer Termin für Ihre monatlichen Blumen ({reference})"
+      },
+      "seePlan": "Ihr Abo ansehen"
+    },
     "reviewInvite": {
       "lede": "Tippen Sie auf einen Stern und erzählen Sie uns von Ihrer Bestellung.",
       "minute": "Es dauert weniger als eine Minute.",
@@ -1275,39 +1347,6 @@
         "stop": "Abmelden",
         "subject": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
         "why": "Sie erhalten diese E-Mail, weil diese Adresse auf unserer Warteliste eingetragen wurde."
-      }
-    },
-    "plan": {
-      "cancelled": {
-        "body": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
-        "dates": "Gekündigt: {dates}",
-        "heading": "Monatliche Blumen gekündigt",
-        "subject": "Ihre monatlichen Blumen sind gekündigt ({reference})"
-      },
-      "deliveryLine": "Lieferung {k} von {n} Ihrer monatlichen Blumen.",
-      "link": {
-        "body": "Wie gewünscht, hier ist der Link zu Ihrem Abo {reference} und jeder Lieferung.",
-        "heading": "Ihr Link zu den monatlichen Blumen",
-        "subject": "Ihr Link zu den monatlichen Blumen {reference}"
-      },
-      "seePlan": "Ihr Abo ansehen",
-      "confirmed": {
-        "subject": "Ihre monatlichen Blumen sind bestätigt ({reference})",
-        "hero": "Vielen Dank, {firstName}.",
-        "lede": "Monatliche Blumen kommen ab {date} in {city} an.",
-        "datesHeading": "{n, plural, one {Ihr # Liefertermin} other {Ihre # Liefertermine}}",
-        "delivery": "Lieferung {k}",
-        "paid": "Sie haben {amount} bezahlt",
-        "paidNote": "{n, plural, one {# Lieferung} other {# Lieferungen}} zu je {perDelivery}, inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
-        "termsHeading": "Ihre Bedingungen für monatliche Blumen",
-        "termsAttached": "Unsere AGB sind beigefügt."
-      },
-      "moved": {
-        "subject": "Ein neuer Termin für Ihre monatlichen Blumen ({reference})",
-        "heading": "Ein neuer Liefertermin",
-        "body": "Ihre Lieferung im {month} kommt jetzt am {date}, dem nächsten Liefertag.",
-        "bodyAgreed": "Ihre Lieferung im {month} kommt jetzt wie vereinbart am {date}.",
-        "holiday": "Der geplante Tag ist ein gesetzlicher Feiertag in {country}."
       }
     }
   },
@@ -1349,51 +1388,51 @@
   },
   "florist": {
     "days": {
-      "title": "Ihre Tage",
-      "intro": "Wie viele Aufträge Sie an jedem Tag annehmen können. Wir senden Ihnen nie mehr als die angezeigte Zahl.",
-      "usual": {
-        "title": "Ihre übliche Zahl",
-        "value": "{count, plural, one {# Auftrag pro Tag} other {# Aufträge pro Tag}}",
-        "note": "Tage, die Sie selbst festlegen, behalten ihre eigene Zahl.",
-        "change": "Ändern",
-        "changeLabel": "Ihre übliche Zahl ändern",
-        "label": "Aufträge, die Sie an einem üblichen Tag annehmen können",
-        "hint": "Von 1 bis 500. Tage, die Sie selbst festlegen, behalten ihre eigene Zahl.",
-        "error": "Geben Sie eine ganze Zahl von 1 bis 500 ein.",
-        "belowCommitted": "{committed, plural, one {Sie haben schon # Auftrag an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.} other {Sie haben schon # Aufträge an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.}}"
-      },
-      "range": "Die nächsten 60 Tage",
       "booked": "{capacity, plural, one {{booked} von # gebucht} other {{booked} von # gebucht}}",
       "busy": "Hochbetrieb: {occasion}",
-      "setByYou": "Von Ihnen festgelegt",
-      "setByUs": "Von uns festgelegt",
-      "dayOff": "Freier Tag",
-      "noDelivery": "Keine Lieferungen",
-      "holiday": "Feiertag, keine Lieferungen",
-      "notSet": "Für diesen Tag ist keine Zahl festgelegt, daher kommen an diesem Tag keine Aufträge.",
-      "setNumber": "Zahl festlegen",
-      "setNumberLabel": "Zahl festlegen, {date}",
       "change": "Ändern",
       "changeLabel": "Ändern, {date}",
+      "dayOff": "Freier Tag",
       "edit": {
-        "label": "Aufträge, die Sie an diesem Tag annehmen können",
+        "dayOff": "Zum freien Tag machen",
+        "error": "Geben Sie eine ganze Zahl von {min} bis 500 ein.",
+        "fewer": "Einen weniger",
         "have": "Aufträge, die Sie schon haben: {committed}",
         "hint": "Von {min} bis 500.",
+        "label": "Aufträge, die Sie an diesem Tag annehmen können",
+        "more": "Einen mehr",
+        "reopen": "Diesen Tag wieder öffnen",
         "save": "Speichern",
         "saving": "Wird gespeichert",
-        "useUsual": "Meine übliche Zahl verwenden ({usual})",
-        "dayOff": "Zum freien Tag machen",
-        "reopen": "Diesen Tag wieder öffnen",
-        "fewer": "Einen weniger",
-        "more": "Einen mehr",
-        "error": "Geben Sie eine ganze Zahl von {min} bis 500 ein."
+        "useUsual": "Meine übliche Zahl verwenden ({usual})"
       },
-      "saved": "Gespeichert.",
-      "error": "Das wurde nicht gespeichert. Bitte versuchen Sie es noch einmal.",
       "empty": "Ihr Liefergebiet ist noch nicht eingerichtet. Sobald es das ist, erscheinen hier Ihre nächsten 60 Tage.",
+      "error": "Das wurde nicht gespeichert. Bitte versuchen Sie es noch einmal.",
+      "holiday": "Feiertag, keine Lieferungen",
+      "intro": "Wie viele Aufträge Sie an jedem Tag annehmen können. Wir senden Ihnen nie mehr als die angezeigte Zahl.",
+      "noDelivery": "Keine Lieferungen",
+      "notSet": "Für diesen Tag ist keine Zahl festgelegt, daher kommen an diesem Tag keine Aufträge.",
+      "range": "Die nächsten 60 Tage",
       "refused": {
         "belowCommitted": "{committed, plural, one {Sie haben für diesen Tag schon # Auftrag, daher kann die Zahl nicht unter # liegen.} other {Sie haben für diesen Tag schon # Aufträge, daher kann die Zahl nicht unter # liegen.}}",
         "dayOffHasOrders": "Sie haben für diesen Tag schon Aufträge, daher kann er kein freier Tag sein. Um es zu besprechen, rufen Sie uns an: {support}."
+      },
+      "saved": "Gespeichert.",
+      "setByUs": "Von uns festgelegt",
+      "setByYou": "Von Ihnen festgelegt",
+      "setNumber": "Zahl festlegen",
+      "setNumberLabel": "Zahl festlegen, {date}",
+      "title": "Ihre Tage",
+      "usual": {
+        "belowCommitted": "{committed, plural, one {Sie haben schon # Auftrag an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.} other {Sie haben schon # Aufträge an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.}}",
+        "change": "Ändern",
+        "changeLabel": "Ihre übliche Zahl ändern",
+        "error": "Geben Sie eine ganze Zahl von 1 bis 500 ein.",
+        "hint": "Von 1 bis 500. Tage, die Sie selbst festlegen, behalten ihre eigene Zahl.",
+        "label": "Aufträge, die Sie an einem üblichen Tag annehmen können",
+        "note": "Tage, die Sie selbst festlegen, behalten ihre eigene Zahl.",
+        "title": "Ihre übliche Zahl",
+        "value": "{count, plural, one {# Auftrag pro Tag} other {# Aufträge pro Tag}}"
       }
     }
   },
@@ -1500,6 +1539,7 @@
       "cookies": "Cookies",
       "deliveryAndPayment": "Lieferung und Zahlung",
       "destinations": "Zielländer",
+      "forBusiness": "Für Firmen",
       "guarantee": "Die Garantie",
       "helpAndContact": "Hilfe und Kontakt",
       "howItWorks": "So funktioniert es",
@@ -1508,8 +1548,7 @@
       "privacy": "Datenschutz",
       "terms": "AGB",
       "trackOrder": "Bestellung verfolgen",
-      "withdrawal": "Widerruf und Erstattung",
-      "forBusiness": "Für Firmen"
+      "withdrawal": "Widerruf und Erstattung"
     },
     "payment": {
       "heading": "Zahlung",
@@ -1961,6 +2000,23 @@
     "undatedHeading": "An einem Datum, das wir hier nicht berechnen können",
     "undatedNote": "Diese fallen auf ein Datum, aber auf keines, das wir aus dem Kalender von {country} ableiten können: Der Tag gehört zu einem anderen Land, oder die Regel nennt gar keinen Tag. Jede Seite sagt das ausführlich. Lieber drucken wir nichts als ein geratenes Datum."
   },
+  "orderConfirmation": {
+    "referral": {
+      "capped": "Sie haben die meisten Prämien gesammelt, die dieses Programm bietet. Ihre Freunde erhalten weiterhin {amount} Rabatt.",
+      "codeLabel": "Ihr Code: {code}",
+      "conditions": "Ihre Freunde erhalten {amount} Rabatt auf ihre erste Bestellung ab {minimum}. Sie erhalten {amount} Guthaben bei uns, sobald deren Blumen zugestellt sind. {months, plural, one {Das Guthaben gilt # Monat.} other {Das Guthaben gilt # Monate.}}",
+      "copied": "Link kopiert",
+      "copy": "Link kopieren",
+      "keptFor": "Ihr Guthaben wird für <b>{email}</b> aufbewahrt. Melden Sie sich mit dieser Adresse an, um es zu nutzen.",
+      "linkLabel": "Ihr Link",
+      "otherCurrencies": "Freunde, die in anderen Währungen bezahlen, erhalten {amounts} Rabatt.",
+      "share": "Teilen",
+      "terms": "Programmbedingungen",
+      "title": "Schenken Sie {amount}, erhalten Sie {amount}",
+      "whatsapp": "Ich verschicke Blumen mit Flowers Overseas. Hier sind {amount} Rabatt auf Ihre erste Bestellung: {link}",
+      "whatsappLabel": "Auf WhatsApp teilen"
+    }
+  },
   "payments": {
     "confirmation": {
       "arrival": "Ihre Blumen kommen am {date} in {city} an.",
@@ -1980,10 +2036,10 @@
       "generic": "Die Zahlung ist nicht durchgegangen. Es wurde nichts berechnet. Bitte versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart.",
       "incorrectCvc": "Der Sicherheitscode stimmt nicht. Prüfen Sie die 3 Ziffern auf der Rückseite der Karte.",
       "insufficientFunds": "Laut Ihrer Bank ist auf dieser Karte nicht genug Guthaben. Versuchen Sie eine andere Karte oder Zahlungsart.",
+      "methodsChanged": "Die Zahlungsmöglichkeiten haben sich gerade geändert. Bitte prüfen Sie die Angaben und versuchen Sie es erneut.",
       "processingError": "Bei der Verarbeitung der Zahlung ist etwas schiefgelaufen. Es wurde nichts berechnet. Bitte versuchen Sie es erneut.",
       "tryAnotherMethod": "Diese Zahlung ist nicht durchgegangen. Versuchen Sie eine andere Zahlungsart.",
-      "unavailable": "Zahlungen sind gerade nicht möglich. Es wurde nichts berechnet. Bitte versuchen Sie es in ein paar Minuten erneut.",
-      "methodsChanged": "Die Zahlungsmöglichkeiten haben sich gerade geändert. Bitte prüfen Sie die Angaben und versuchen Sie es erneut."
+      "unavailable": "Zahlungen sind gerade nicht möglich. Es wurde nichts berechnet. Bitte versuchen Sie es in ein paar Minuten erneut."
     },
     "step": {
       "cancelling": "Stornieren",
@@ -1991,6 +2047,7 @@
       "deliveryItem": "Lieferung {n} von {total}: {item} · {date}, {city}",
       "deliveryWhen": "{date}, {city}",
       "draftLabel": "Entwurf, nicht in Kraft",
+      "hostedNotice": "Sie geben Ihre Zahlungsdaten auf einer sicheren Zahlungsseite ein.",
       "item": "{name}, {details}",
       "noScript": "Zum Bezahlen wird JavaScript benötigt. Schalten Sie es ein, oder rufen Sie uns an oder schreiben Sie uns, dann helfen wir Ihnen beim Bestellen.",
       "notPaidYet": "Noch nicht bezahlt. Es wurde nichts abgebucht.",
@@ -1998,15 +2055,74 @@
       "preContractTitle": "Vor dem Bezahlen",
       "printedCard": "mit gedruckter Karte",
       "processedBy": "Kartenzahlungen wickelt Stripe ab. Kartennummern speichern wir nie.",
+      "redirecting": "Sie werden zur sicheren Zahlungsseite weitergeleitet…",
       "seller": "Verkäufer",
       "submitting": "Ihre Zahlung wird verarbeitet…",
       "testLabel": "Testmodus. Verwenden Sie eine Testkarte. Es fließt kein echtes Geld.",
       "total": "Gesamt",
       "totalIncluded": "{amount}, VAT and delivery included",
-      "whatYouBuy": "Was Sie kaufen",
-      "hostedNotice": "Sie geben Ihre Zahlungsdaten auf einer sicheren Zahlungsseite ein.",
-      "redirecting": "Sie werden zur sicheren Zahlungsseite weitergeleitet…"
+      "whatYouBuy": "Was Sie kaufen"
     }
+  },
+  "plan": {
+    "breadcrumb": "Monatliche Blumen",
+    "continue": "Weiter, {amount}",
+    "eyebrow": "Monatliche Blumen · für {country}",
+    "firstDate": {
+      "legend": "Wann soll der erste Strauß ankommen?",
+      "standardOnly": "Ein Abo beginnt an einem regulären Liefertag.",
+      "tooSoon": "Ein Abo beginnt frühestens in 2 Tagen."
+    },
+    "h1": "Monatliche Blumen nach {country}",
+    "lead": "Jeden Monat ein frischer Strauß der Saison für einen lieben Menschen. Sie zahlen einmal, und wir liefern jeden Monat am selben Tag.",
+    "length": {
+      "legend": "Wie viele Monate?",
+      "option": "{n, plural, one {# Lieferung} other {# Lieferungen}}"
+    },
+    "openSoon": "Monatliche Blumen nach {country} gibt es bald",
+    "price": {
+      "included": "Inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
+      "line": "{total} für {n, plural, one {# Lieferung} other {# Lieferungen}} ({perDelivery} pro Lieferung)."
+    },
+    "schedule": {
+      "heading": "Ihre {n} Liefertermine"
+    },
+    "seoTitle": "Monatliche Blumen nach {country}, einmal bezahlt | Flowers Overseas"
+  },
+  "planCancel": {
+    "button": "jetzt kündigen",
+    "email": "E-Mail",
+    "honeypot": "Dieses Feld leer lassen",
+    "intro": "Geben Sie die Abo-Nummer und die E-Mail-Adresse ein, mit der Sie gekauft haben. Sie müssen sich nicht anmelden, und Sie sehen immer dieselbe Antwort, egal was Sie eingeben.",
+    "limited": "Zu viele Versuche auf einmal. Rufen Sie uns an oder schreiben Sie uns, wir helfen Ihnen:",
+    "optional": "optional",
+    "reason": "Warum kündigen Sie?",
+    "receipt": "Wir haben Ihre Kündigung am {date} um {time} (UTC) erhalten. Wenn die Angaben zu einem Abo passen, bestätigen wir sie per E-Mail.",
+    "reference": "Abo-Nummer",
+    "referenceHint": "Sie beginnt mit FP, zum Beispiel FP-4A7C-2B9D, und steht in Ihrer Bestätigungs-E-Mail.",
+    "title": "Monatliche Blumen kündigen"
+  },
+  "planStatus": {
+    "cancelIntro": "Mit der Kündigung enden alle Lieferungen, die wir noch nicht vorbereiten, und wir erstatten sie vollständig.",
+    "completed": "Abgeschlossen",
+    "deliveries": "Ihre Lieferungen",
+    "done": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
+    "eyebrow": "Abo {reference}",
+    "metaTitle": "Ihre monatlichen Blumen",
+    "movedFrom": "verschoben vom {date}",
+    "paid": "{amount} bezahlt am {date}",
+    "refunded": "{amount} erstattet am {date}",
+    "review": {
+      "keep": "Monatliche Blumen behalten",
+      "nothing": "Alle übrigen Lieferungen werden schon vorbereitet, es gibt also nichts mehr zu kündigen.",
+      "refund": "Erstattung: {amount}",
+      "stillArriving": "Kommt noch an",
+      "stops": "Diese Lieferungen enden und werden erstattet"
+    },
+    "scheduled": "Geplant",
+    "summary": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
+    "summaryCity": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}} · {city}",
+    "track": "Diese Lieferung verfolgen"
   },
   "product": {
     "addons": {
@@ -2061,6 +2177,12 @@
       "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten."
     },
     "vat": "VAT {rate}"
+  },
+  "referral": {
+    "savedNote": {
+      "close": "Schließen",
+      "text": "Das Willkommensangebot Ihres Freundes ist gespeichert. Sie sehen es an der Kasse."
+    }
   },
   "reviews": {
     "block": {
@@ -2284,11 +2406,11 @@
     "toolbar": {
       "count": "{count, plural, one {# Strauß} other {# Sträuße}}",
       "disclosure": "Die Reihenfolge wählen wir selbst, nicht nach Verkäufen, Beliebtheit oder Bezahlung. Sie ist für alle gleich.",
+      "disclosureWithMargin": "Die Reihenfolge wählen wir selbst: Zuerst zeigen wir die Sträuße, an denen wir mehr verdienen, dann die mit Foto, dann unsere eigene Auswahl. Sie richtet sich nicht nach Verkäufen oder Beliebtheit, niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und sie ist für alle gleich.",
       "howWeSort": "So sortieren wir",
       "sortLabel": "Sortieren nach",
       "submit": "Sortieren",
-      "summary": "{count, plural, one {# Strauß} other {# Sträuße}} · Seite {page} von {pageCount}",
-      "disclosureWithMargin": "Die Reihenfolge wählen wir selbst: Zuerst zeigen wir die Sträuße, an denen wir mehr verdienen, dann die mit Foto, dann unsere eigene Auswahl. Sie richtet sich nicht nach Verkäufen oder Beliebtheit, niemand bezahlt uns dafür, einen Strauß weiter oben zu zeigen, und sie ist für alle gleich."
+      "summary": "{count, plural, one {# Strauß} other {# Sträuße}} · Seite {page} von {pageCount}"
     }
   },
   "trackLookup": {
@@ -2412,128 +2534,6 @@
       "stop": {
         "body": "Dieser Auftrag ist nicht mehr Ihrer. Bitte fertigen Sie ihn nicht."
       }
-    }
-  },
-  "business": {
-    "form": {
-      "heading": "Sagen Sie uns, was Sie brauchen",
-      "company": "Ihre Firma",
-      "gifts": "Ihre Geschenke",
-      "companyName": "Name der Firma",
-      "contactName": "Ihr Name",
-      "email": "Geschäftliche E-Mail",
-      "phone": "Ihre Telefonnummer",
-      "companyCountry": "Wo ist Ihre Firma?",
-      "chooseCountry": "Land wählen",
-      "destinations": "Wohin gehen die Geschenke?",
-      "other": "Anderswohin",
-      "volumeBand": "Wie viele Geschenke im Jahr?",
-      "volumeOption": "{band, select, small {1 bis 10} medium {11 bis 50} large {51 bis 200} other {Mehr als 200}}",
-      "needs": "Wofür sind sie?",
-      "needOption": "{need, select, employees {Mitarbeitende} clients {Kunden} team_occasions {Anlässe im Team} condolences {Beileid} other {Veranstaltungen}}",
-      "firstDate": "Erstes Datum, an dem Sie Blumen brauchen",
-      "message": "Sollten wir noch etwas wissen?",
-      "optional": "freiwillig",
-      "honeypot": "Dieses Feld leer lassen",
-      "submit": "Anfrage senden",
-      "errorSummary": "Bitte prüfen Sie diese Antworten",
-      "error": "{code, select, required {Bitte füllen Sie dieses Feld aus.} tooLong {Bitte kürzen Sie den Text.} email {Bitte geben Sie eine E-Mail-Adresse ein, zum Beispiel name@firma.de.} phone {Bitte geben Sie eine Telefonnummer mit Ziffern, Leerzeichen und Pluszeichen ein, zum Beispiel +44 20 7946 0000.} choose {Bitte wählen Sie mindestens eine Option.} other {Bitte wählen Sie heute oder ein späteres Datum.}}",
-      "summaryItem": "{field}: {error}"
-    },
-    "notice": {
-      "lead": "Wir nutzen diese Angaben nur, um Ihnen zu antworten und, wenn Sie bestellen, Ihre Bestellungen einzurichten. Wir bewahren sie 12 Monate nach Ihrer letzten Nachricht auf.",
-      "privacyLink": "Wie wir Ihre personenbezogenen Daten nutzen",
-      "details": "Rechtsgrundlage: Schritte vor einem Vertrag auf Ihre Anfrage (DSGVO Art. 6 Abs. 1 lit. b). Empfänger: die Dienstleister für unsere E-Mails und unser Hosting. Sie können jederzeit Auskunft, Berichtigung oder Löschung verlangen, indem Sie uns unter {phone} anrufen oder schreiben."
-    },
-    "limited": "Von dieser Seite wurden gerade zu viele Anfragen gesendet. Bitte rufen Sie uns an oder schreiben Sie uns.",
-    "failed": "Wir konnten Ihre Anfrage gerade nicht senden. Bitte rufen Sie uns an oder schreiben Sie uns.",
-    "sent": {
-      "h1": "Danke, Ihre Anfrage ist bei uns",
-      "body": "Wir melden uns per E-Mail oder Telefon bei Ihnen.",
-      "shop": "Zurück zum Shop"
-    }
-  },
-  "plan": {
-    "breadcrumb": "Monatliche Blumen",
-    "continue": "Weiter, {amount}",
-    "eyebrow": "Monatliche Blumen · für {country}",
-    "firstDate": {
-      "legend": "Wann soll der erste Strauß ankommen?",
-      "standardOnly": "Ein Abo beginnt an einem regulären Liefertag.",
-      "tooSoon": "Ein Abo beginnt frühestens in 2 Tagen."
-    },
-    "h1": "Monatliche Blumen nach {country}",
-    "lead": "Jeden Monat ein frischer Strauß der Saison für einen lieben Menschen. Sie zahlen einmal, und wir liefern jeden Monat am selben Tag.",
-    "length": {
-      "legend": "Wie viele Monate?",
-      "option": "{n, plural, one {# Lieferung} other {# Lieferungen}}"
-    },
-    "openSoon": "Monatliche Blumen nach {country} gibt es bald",
-    "price": {
-      "included": "Inklusive MwSt. und Lieferung. Einmal bezahlt. Keine automatische Verlängerung.",
-      "line": "{total} für {n, plural, one {# Lieferung} other {# Lieferungen}} ({perDelivery} pro Lieferung)."
-    },
-    "schedule": {
-      "heading": "Ihre {n} Liefertermine"
-    },
-    "seoTitle": "Monatliche Blumen nach {country}, einmal bezahlt | Flowers Overseas"
-  },
-  "planCancel": {
-    "button": "jetzt kündigen",
-    "email": "E-Mail",
-    "honeypot": "Dieses Feld leer lassen",
-    "intro": "Geben Sie die Abo-Nummer und die E-Mail-Adresse ein, mit der Sie gekauft haben. Sie müssen sich nicht anmelden, und Sie sehen immer dieselbe Antwort, egal was Sie eingeben.",
-    "limited": "Zu viele Versuche auf einmal. Rufen Sie uns an oder schreiben Sie uns, wir helfen Ihnen:",
-    "optional": "optional",
-    "reason": "Warum kündigen Sie?",
-    "receipt": "Wir haben Ihre Kündigung am {date} um {time} (UTC) erhalten. Wenn die Angaben zu einem Abo passen, bestätigen wir sie per E-Mail.",
-    "reference": "Abo-Nummer",
-    "referenceHint": "Sie beginnt mit FP, zum Beispiel FP-4A7C-2B9D, und steht in Ihrer Bestätigungs-E-Mail.",
-    "title": "Monatliche Blumen kündigen"
-  },
-  "planStatus": {
-    "cancelIntro": "Mit der Kündigung enden alle Lieferungen, die wir noch nicht vorbereiten, und wir erstatten sie vollständig.",
-    "completed": "Abgeschlossen",
-    "deliveries": "Ihre Lieferungen",
-    "done": "Sie haben Ihre monatlichen Blumen gekündigt. Wir haben {amount} erstattet.",
-    "eyebrow": "Abo {reference}",
-    "metaTitle": "Ihre monatlichen Blumen",
-    "movedFrom": "verschoben vom {date}",
-    "paid": "{amount} bezahlt am {date}",
-    "refunded": "{amount} erstattet am {date}",
-    "review": {
-      "keep": "Monatliche Blumen behalten",
-      "nothing": "Alle übrigen Lieferungen werden schon vorbereitet, es gibt also nichts mehr zu kündigen.",
-      "refund": "Erstattung: {amount}",
-      "stillArriving": "Kommt noch an",
-      "stops": "Diese Lieferungen enden und werden erstattet"
-    },
-    "scheduled": "Geplant",
-    "summary": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}}",
-    "summaryCity": "{size} · {n, plural, one {# Lieferung} other {# Lieferungen}} · {city}",
-    "track": "Diese Lieferung verfolgen"
-  },
-  "orderConfirmation": {
-    "referral": {
-      "title": "Schenken Sie {amount}, erhalten Sie {amount}",
-      "conditions": "Ihre Freunde erhalten {amount} Rabatt auf ihre erste Bestellung ab {minimum}. Sie erhalten {amount} Guthaben bei uns, sobald deren Blumen zugestellt sind. {months, plural, one {Das Guthaben gilt # Monat.} other {Das Guthaben gilt # Monate.}}",
-      "otherCurrencies": "Freunde, die in anderen Währungen bezahlen, erhalten {amounts} Rabatt.",
-      "linkLabel": "Ihr Link",
-      "codeLabel": "Ihr Code: {code}",
-      "copy": "Link kopieren",
-      "copied": "Link kopiert",
-      "whatsappLabel": "Auf WhatsApp teilen",
-      "share": "Teilen",
-      "whatsapp": "Ich verschicke Blumen mit Flowers Overseas. Hier sind {amount} Rabatt auf Ihre erste Bestellung: {link}",
-      "keptFor": "Ihr Guthaben wird für <b>{email}</b> aufbewahrt. Melden Sie sich mit dieser Adresse an, um es zu nutzen.",
-      "capped": "Sie haben die meisten Prämien gesammelt, die dieses Programm bietet. Ihre Freunde erhalten weiterhin {amount} Rabatt.",
-      "terms": "Programmbedingungen"
-    }
-  },
-  "referral": {
-    "savedNote": {
-      "text": "Das Willkommensangebot Ihres Freundes ist gespeichert. Sie sehen es an der Kasse.",
-      "close": "Schließen"
     }
   }
 }

@@ -55,6 +55,8 @@ const OUTSIDE_THE_SEAM: Readonly<Record<string, string>> = {
     "§2.6: `pnpm db:seed`, the importer, which imports `postgres` on purpose (spec 002 TASK-026)",
   "seed/plan.ts":
     "spec 002's seed plan (TASK-026): the importer's input, owned with it",
+  "seed/blog.ts":
+    "spec 044's blog fixtures (TASK-322): written by `pnpm db:seed` inside the importer's transaction, owned with it",
   "scripts/media-upload.ts":
     "§2.6: `pnpm media:upload`, which needs R2 credentials and the network by design (TASK-138)",
 };

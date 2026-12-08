@@ -18,6 +18,7 @@ the order in admin.
 - <a id="email-bounce-rate"></a>**`email.bounce_rate`** (P2): hard bounces above 4 % of at least 25 sends in 24 hours.
 - <a id="email-complaint"></a>**`email.complaint`** (P3, P2 at the second in 24 hours): someone marked one of our emails as spam.
 - <a id="notifications-florist-bounce"></a>**`notifications.florist_bounce`** (P2): an order email to a florist bounced; that florist cannot be reached by email until the address is fixed. Context: `delivery_id`, `partner_id`.
+- <a id="auth-buyer-provider-errors"></a>**`auth.buyer.provider_errors`** (P2): more than 10 Google or Apple sign-in errors other than a refused consent in an hour: a provider outage or a wrong key. Check the provider's status page and the `AUTH_GOOGLE_*` and `AUTH_APPLE_*` keys; email sign-in still works.
 - <a id="auth-buyer-link-cap"></a>**`auth.buyer.link_cap`** (P2): buyer sign-in emails are near the hourly cap: either real demand or someone requesting links in a loop.
 - `webhook.dead` with provider Resend: see `payment-webhook-down.md#webhook-dead`; a Resend delivery row keeps the status it had.
 

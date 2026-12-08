@@ -209,7 +209,8 @@ export function sqlShape(sql: string, table: string, later = ""): Shape {
   const checks = new Set(named("CHECK"));
   for (const m of later.matchAll(
     new RegExp(
-      `ALTER TABLE ${quoted(table)} (DROP CONSTRAINT|ADD CONSTRAINT) (\\w+)( CHECK)?`,
+      // `\\s+`: later files put `ADD CONSTRAINT` and `CHECK` on their own lines (TASK-522).
+      `ALTER TABLE ${quoted(table)}\\s+(DROP CONSTRAINT|ADD CONSTRAINT) (\\w+)(\\s+CHECK)?`,
       "g",
     ),
   )) {

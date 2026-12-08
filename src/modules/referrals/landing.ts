@@ -8,6 +8,7 @@
  */
 import { REFERRALS_CONFIG } from "@/config/referrals";
 import { logger } from "@/lib/logger";
+import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 
 const DAY_SECONDS = 86_400;
 
@@ -25,7 +26,7 @@ export function landingHeaders(locale: string): Headers {
   return new Headers({
     Location: `/${locale}`,
     "Cache-Control": "no-store, private",
-    "X-Robots-Tag": "noindex, nofollow",
+    ...TRANSACTIONAL_ROBOTS_HEADERS,
     "Referrer-Policy": "no-referrer",
   });
 }

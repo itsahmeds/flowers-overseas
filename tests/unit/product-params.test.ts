@@ -404,8 +404,9 @@ describe("the shared-cache header on a parameterised product response (AC-24)", 
   it("is mounted by `next.config.ts`, and the parameter rules sit before the product rule (source)", () => {
     const config = read("next.config.ts");
     expect(config).toContain("...productParameterCacheHeaderRules(),");
+    // TASK-373's reviews rule sits between the search and listing rules.
     expect(config).toMatch(
-      /beforeFiles: \[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),\s*\.\.\.productParameterRewriteRules\(\),\s*\.\.\.productRewriteRules\(\),\s*\]/u,
+      /beforeFiles: \[(?:\s*\/\/[^\n]*)*\s*\.\.\.searchRewriteRules\(\),(?:\s*\/\/[^\n]*)*\s*\.\.\.reviewsRewriteRules\(\),\s*\.\.\.listingRewriteRules\(\),\s*\.\.\.productParameterRewriteRules\(\),\s*\.\.\.productRewriteRules\(\),\s*\]/u,
     );
   });
 });

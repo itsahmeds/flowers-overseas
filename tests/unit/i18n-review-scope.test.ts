@@ -248,8 +248,12 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
     ];
     // Spec 018 §14 C.7.2 (TASK-352): the account's details form prints these subtrees verbatim.
     const accountShared = ["buyer", "error", "field"];
+    const checkoutAccountView =
+      "src/app/[locale]/(checkout)/_views/AccountTouchpoints.tsx";
     expect(NON_INDEXABLE_SCOPE).toEqual([
       ...[
+        // TASK-419: the checkout's account touchpoints.
+        "account",
         "action",
         // The basket page and its date-gone notice (spec 010 §14 A-founder-2026-10-22; TASK-349),
         // and TASK-204's checkout page subtrees.
@@ -258,6 +262,8 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
         "buyer",
         "card",
         "closed",
+        // TASK-497: the date step's fully booked line and next free date.
+        "coverage",
         // Spec 050 (TASK-486): the reduction lines, the offer's notes and the credit controls.
         "credit",
         "reduction",
@@ -266,8 +272,12 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
         "demo",
         "error",
         "expired",
+        // TASK-422: the express checkout panel on the pay step.
+        "express",
         "field",
         "placeKind",
+        // Spec 049 (TASK-482): the monthly plan's rows on the review and pay steps.
+        "plan",
         "price",
         "privacy",
         "progress",
@@ -301,7 +311,12 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
       },
       // TASK-344: the account's sign-in page, order list and order detail; TASK-353's one-click
       // reminder stop answers the done sentence as plain text.
-      { match: "auth", surface: "orderTracking", paths: account },
+      // TASK-419, TASK-420: the provider buttons and the save box, reused on checkout steps 1 and 3.
+      {
+        match: "auth",
+        surface: "orderTracking",
+        paths: [...account, checkoutAccountView],
+      },
       {
         match: "account",
         surface: "orderTracking",
@@ -309,6 +324,7 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
           ...account,
           "src/modules/customers/reminder-http.ts",
           "src/modules/referrals/ui/CreditViews.tsx",
+          checkoutAccountView,
         ],
       },
       // Spec 050 (TASK-486): the share block on the confirmation, the account and B1.
@@ -322,11 +338,12 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
           "src/modules/referrals/ui/ShareBlock.tsx",
         ],
       },
-      {
-        match: "trackLookup",
+      // TASK-339's lookup; spec 049 (TASK-483): the plan status and public cancel pages.
+      ...["trackLookup", "planStatus", "planCancel"].map((match) => ({
+        match,
         surface: "orderTracking",
         paths: ["src/app/[locale]/(track)/**"],
-      },
+      })),
       // Spec 013 §7 (TASK-255): the payments module names the decline keys; B1's preheader is
       // the confirmation's line (TASK-333), and B1 prints the pay step's cancellation sentence.
       ...(
@@ -375,13 +392,17 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
         ],
       })),
       // TASK-332, spec 016 §5.3: the email layout, the florist emails and the WhatsApp copy.
-      ...["emails.layout.*", "emails.florist.*", "emails.buyer.*"].map(
-        (match) => ({
-          match,
-          surface: "email",
-          paths: ["src/modules/notifications/emails/**"],
-        }),
-      ),
+      // TASK-395: the waitlist's confirmation email.
+      ...[
+        "emails.layout.*",
+        "emails.florist.*",
+        "emails.buyer.*",
+        "emails.waitlist.*",
+      ].map((match) => ({
+        match,
+        surface: "email",
+        paths: ["src/modules/notifications/emails/**"],
+      })),
       // TASK-339: T16, the tracking lookup's answer, rendered by the email module and sent from
       // the lookup's seams under `(track)`.
       {
@@ -444,6 +465,23 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
           "src/modules/partners/portal/**",
         ],
       },
+      // Spec 024 (TASK-498): the florist's "Your days" page.
+      {
+        match: "florist.days.*",
+        surface: "florist",
+        paths: [
+          "src/app/vendor/**",
+          "src/modules/partners/auth/**",
+          "src/lib/auth/florist.ts",
+          "src/modules/partners/ui/portal/**",
+        ],
+      },
+      // Spec 049 (TASK-483) and TASK-365: the plan emails and the florist's payout statement.
+      ...["emails.plan.*", "emails.floristPayoutStatement.*"].map((match) => ({
+        match,
+        surface: "email",
+        paths: ["src/modules/notifications/emails/**"],
+      })),
       // TASK-213: the founder's application alert, an email.
       {
         match: "emails.floristApplicationAlert.*",

@@ -119,12 +119,20 @@ describe("T-26 — spec 012b §5.2's permission rows, cell by cell (AC-26)", () 
     expect(can([role], permission as never)).toBe(allowed);
   });
 
-  it("registers no slice B row yet (country.edit is task 13's)", () => {
-    for (const row of rows.filter((r) => r.sliceB)) {
+  it("registers each slice B row with the spec's roles (country.edit since TASK-304)", () => {
+    const sliceB = rows.filter((r) => r.sliceB);
+    expect(sliceB.length).toBeGreaterThan(0);
+    for (const row of sliceB) {
       for (const permission of row.permissions) {
         expect(Object.hasOwn(ADMIN_PERMISSIONS, permission), permission).toBe(
-          false,
+          true,
         );
+        for (const role of ROLES) {
+          expect(
+            can([role], permission as never),
+            `${permission} ${role}`,
+          ).toBe(row.allowed.includes(role));
+        }
       }
     }
   });
@@ -346,7 +354,12 @@ function walk(dir: string): string[] {
 
 const SECTIONS_012B = /\/(?:catalogue|media|countries|publish)\//u;
 const adminFiles = walk("src/app/admin");
-const files012b = adminFiles.filter((f) => SECTIONS_012B.test(`${f}/`));
+// Spec 024's peak calendar (TASK-498) sits under `countries/` but is not a 012b row: its
+// `calendar.edit` binding is `tests/unit/peak-capacity.test.ts`'s and `admin-permissions`'.
+const SPEC_024_CALENDAR = /\/countries\/\[iso2\]\/calendar\//u;
+const files012b = adminFiles.filter(
+  (f) => SECTIONS_012B.test(`${f}/`) && !SPEC_024_CALENDAR.test(f),
+);
 
 /** T-01's three filters (`admin-unauthenticated.test.ts`), applied to the same walk. */
 const t01Pages = adminFiles.filter(

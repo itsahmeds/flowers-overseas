@@ -53,11 +53,14 @@ import { getFileReviewIndex } from "../../src/modules/i18n/file-review.ts";
 import { withApprovedFiles } from "./support/fixture-review.ts";
 
 /**
- * Spec 041's ten pages, the trust and legal families. Spec 011's florists' pages (TASK-210) share
- * the registry and the untranslated line, but their drafts and their cluster are that spec's.
+ * Spec 041's ten pages, the trust and legal families. Spec 011's florists' pages (TASK-210) and
+ * spec 048's business pages (TASK-480) share the registry and the untranslated line, but their
+ * drafts and their cluster are those specs'.
  */
 const SPEC_041_PAGE_IDS = INFO_PAGE_IDS.filter(
-  (pageId) => infoPage(pageId).family !== "florists",
+  (pageId) =>
+    infoPage(pageId).family !== "florists" &&
+    infoPage(pageId).family !== "business",
 );
 
 const DRAFT_LOCALES = ["de", "pl"] as const;

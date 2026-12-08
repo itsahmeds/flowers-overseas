@@ -558,7 +558,14 @@ describe("the dataset directory is server-only, database-free config (AC-2, AC-3
         seen.push(file);
         // A `"use server"` module reaches a client as action references only (TASK-522).
         if (file !== entry && isServerActionModule(sourceOf(file))) return;
-        const code = sourceOf(file).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+        // Whole-statement type imports and re-exports are erased: they ship no bytes (TASK-479's
+        // business form imports its state's types).
+        const code = sourceOf(file)
+          .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
+          .replace(
+            /\b(?:import|export)\s+type\s+[^;]*?\bfrom\s*["'][^"']+["']\s*;?/g,
+            "",
+          );
         for (const match of code.matchAll(
           /(?:from|import\s*\()\s*["']([^"']+)["']/g,
         )) {

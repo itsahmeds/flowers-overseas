@@ -46,6 +46,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { raiseLegacyAlert } from "@/modules/ops";
+import { UNLISTED_ROBOTS_HEADERS } from "@/modules/seo";
 import { logger } from "@/lib/logger";
 import {
   withExecutor,
@@ -761,12 +762,12 @@ export interface StripeEndpointConfig {
 }
 
 /** An empty answer with `status`: the provider reads the status alone, and no body echoes input. */
-function empty(status: number, noindex = false): Response {
+function empty(status: number, unlisted = false): Response {
   return new Response(null, {
     status,
     headers: {
       "cache-control": "no-store",
-      ...(noindex ? { "x-robots-tag": "noindex" } : {}),
+      ...(unlisted ? UNLISTED_ROBOTS_HEADERS : {}),
     },
   });
 }

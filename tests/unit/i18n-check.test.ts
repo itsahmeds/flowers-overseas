@@ -35,6 +35,7 @@ import {
   pathSegmentProblems,
 } from "../../scripts/i18n-check.ts";
 import { PATH_SEGMENT_KEYS } from "../../src/config/locales.ts";
+import { fileTextHash } from "../../src/modules/i18n/file-review.ts";
 import {
   NON_INDEXABLE_SCOPE,
   scopeEntryFor,
@@ -476,6 +477,9 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       imprint: "/en/imprint",
       search: "/en/search",
       reviews: "/en/reviews",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/en/flower-subscription",
+      business: "/en/corporate-flowers",
     },
     "en-gb": {
       home: "/en-gb",
@@ -494,6 +498,9 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       imprint: "/en-gb/imprint",
       search: "/en-gb/search",
       reviews: "/en-gb/reviews",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/en-gb/flower-subscription",
+      business: "/en-gb/corporate-flowers",
     },
     de: {
       home: "/de",
@@ -512,6 +519,9 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       imprint: "/de/impressum",
       search: "/de/suche",
       reviews: "/de/bewertungen",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/de/blumen-abo",
+      business: "/de/blumen-fuer-firmen",
     },
     pl: {
       home: "/pl",
@@ -530,6 +540,9 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       imprint: "/pl/dane-firmy",
       search: "/pl/szukaj",
       reviews: "/pl/opinie",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/pl/subskrypcja-kwiatow",
+      business: "/pl/kwiaty-dla-firm",
     },
   };
 
@@ -636,6 +649,7 @@ function check12Tree(options: {
   readonly messagesDir: string;
   readonly src: string;
   readonly registry: string;
+  readonly attestations: string;
 } {
   const root = mkdtempSync(join(tmpdir(), "i18n-check12-"));
   const srcDir = join(root, "src");
@@ -647,39 +661,56 @@ function check12Tree(options: {
   const english = Object.fromEntries(keys.map((key) => [key, `Value ${key}`]));
   const hash = (value: string): string =>
     createHash("sha256").update(value, "utf8").digest("hex");
-  const meta = (reviewed: (index: number) => boolean): object =>
+  // Spec 012b §2.9 (TASK-302): a string's review is the ledger's answer for its value, so the
+  // manifests carry only the source and hash, and `attestations.json` approves the reviewed keys.
+  const meta = (source: "human" | "machine"): object =>
     Object.fromEntries(
-      keys.map((key, index) => [
+      keys.map((key) => [
         `grid.${key}`,
-        reviewed(index)
-          ? {
-              source: "human",
-              reviewed: true,
-              reviewedBy: "founder",
-              reviewedAt: "2026-09-08T00:00:00Z",
-              sourceHash: hash(`Value ${key}`),
-            }
-          : {
-              source: "machine",
-              reviewed: false,
-              sourceHash: hash(`Value ${key}`),
-            },
+        { source, sourceHash: hash(`Value ${key}`) },
       ]),
+    );
+  const rows = (
+    locale: string,
+    reviewed: (index: number) => boolean,
+  ): object[] =>
+    keys.flatMap((key, index) =>
+      reviewed(index)
+        ? [
+            {
+              subjectKind: "message",
+              subjectRef: `grid.${key}`,
+              localeCode: locale,
+              valueHash: fileTextHash("message", `Value ${key}`),
+              sourceHash:
+                locale === "en"
+                  ? null
+                  : fileTextHash("message", `Value ${key}`),
+              decision: "approved",
+              attesterName: "founder",
+              attestedAt: "2026-09-08T00:00:00Z",
+              channel: "import",
+            },
+          ]
+        : [],
     );
   const write = (name: string, value: object): void =>
     writeFileSync(join(root, name), `${JSON.stringify(value, null, 2)}\n`);
   write("en.json", { grid: english });
-  write(
-    "en.meta.json",
-    meta(() => options.enReviewed),
-  );
+  write("en.meta.json", meta("human"));
   write("en-gb.json", {});
   write("en-gb.meta.json", {});
   write("de.json", { grid: english });
-  write(
-    "de.meta.json",
-    meta((index) => index >= options.deUnreviewed),
-  );
+  write("de.meta.json", meta("machine"));
+  write("attestations.json", {
+    version: 1,
+    source: "import",
+    entity: "review_attestation",
+    rows: [
+      ...rows("en", () => options.enReviewed),
+      ...rows("de", (index) => index >= options.deUnreviewed),
+    ],
+  });
   writeFileSync(
     join(srcDir, "usage.ts"),
     `declare function useTranslations(namespace: string): (key: string) => string;\nconst grid = useTranslations("grid");\nexport const rendered: readonly string[] = [\n${keys.map((key) => `  grid("${key}"),`).join("\n")}\n];\n`,
@@ -695,6 +726,7 @@ function check12Tree(options: {
     messagesDir: root,
     src: srcDir,
     registry: join(root, "registry.json"),
+    attestations: join(root, "attestations.json"),
   };
 }
 
@@ -706,6 +738,8 @@ function runCheck12Tree(tree: ReturnType<typeof check12Tree>): CliResult {
     tree.src,
     "--registry",
     tree.registry,
+    "--attestations",
+    tree.attestations,
   );
 }
 

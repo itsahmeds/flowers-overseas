@@ -267,6 +267,25 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the pay step's card panel (TASK-262): an unindexed, no-store checkout step, on no audited URL",
   "src/modules/ui/checkout/payment/PaymentErrorNotice.tsx":
     "the pay step's decline notice (TASK-262): an unindexed, no-store checkout step, on no audited URL",
+  // Listed by TASK-522 (part 5): client modules merged without a row here.
+  "src/app/admin/(signed-in)/blog/editor-form.tsx":
+    "the blog editor form (TASK-322): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/AdminRefresh.tsx":
+    "the alerts pages' refresh (TASK-490): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/CopyField.tsx":
+    "the feeds pages' copy field (TASK-455): admin only, not a public page, no LCP budget",
+  "src/modules/ui/admin/ImportPhotoDrop.tsx":
+    "the bulk upload's photo drop (TASK-320): admin only, not a public page, no LCP budget",
+  "src/modules/partners/ui/portal/DayEditForm.tsx":
+    "the florist's day edit form (TASK-498): under FLORIST_BASE_PATH, not a public page, no LCP budget",
+  "src/modules/ui/checkout/payment/ExpressCheckoutPanel.tsx":
+    "the pay step's express wallets (TASK-422): an unindexed, no-store checkout step, on no audited URL",
+  "src/modules/ui/checkout/payment/HostedPaymentPanel.tsx":
+    "the pay step's hosted payment panel (TASK-502): an unindexed, no-store checkout step, on no audited URL",
+  "src/modules/business/ui/BusinessForm.tsx":
+    "the business enquiry form (TASK-479): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
+  "src/modules/catalog/ui/PlanBuyForm.tsx":
+    "the plan page's buy form (TASK-482): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
   "src/modules/ui/product/CardMessageField.tsx":
     "the product page's card field: on no audited URL, and its buy section belongs to PR 239 (TASK-228); clause 4's new row is the orchestrator's",
 };

@@ -240,8 +240,11 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
     // plus spec 034's 11 basket reminder keys (TASK-449, 179 on main when TASK-493 started), plus
     // TASK-493's three `checkout.risk.*` (spec 021 §7), plus TASK-373's one-segment
     // `checkout.reviewNotice` (spec 022a, the review email notice), which `KEY`'s two-segment
-    // shape does not match, so the meta keys are picked by namespace, as `checkoutKeys` is.
-    expect(checkoutKeys).toHaveLength(183);
+    // shape does not match, so the meta keys are picked by namespace, as `checkoutKeys` is;
+    // plus the 35 later tasks added after TASK-373 (`checkout.recipient` 4, `checkout.legal` 7,
+    // `checkout.reduction` 2, `checkout.referral` 6, `checkout.credit` 3, `checkout.plan` 5,
+    // `checkout.coverage` 2, `checkout.express` 4, `checkout.account` 2).
+    expect(checkoutKeys).toHaveLength(218);
     const metaKeys = Object.keys(enMeta).filter((key) =>
       /^(?:checkout|confirmation)\./u.test(key),
     );

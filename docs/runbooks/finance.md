@@ -24,7 +24,7 @@ the florist Relationship tab needs `partner.crm.view` (admin and ops).
 
 | Reason | Meaning | What to do |
 |---|---|---|
-| `fees_pending` | Stripe has not reported the fee of this payment (or of a refund) yet | Wait an hour: the sweep asks again. After 24 hours `payments.fees_missing` alerts; then backfill (below) |
+| `fees_pending` | Stripe has not reported the fee of this payment (or of a refund) yet | Wait an hour: the sweep asks again. After 24 hours <a id="payments-fees-missing"></a>`payments.fees_missing` (P3) alerts; then backfill (below) |
 | `fees_unsupported_provider` | A Mollie payment: its fees are not read yet | Nothing; the figure stays provisional until the Mollie adapter supplies fees |
 | `refund_pending` | A refund is requested or pending, not settled | Wait for the refund to settle; it is then subtracted |
 | `florist_not_assigned` | No florist has accepted the order | Route it (Orders); a cancelled or refunded order does not carry this |
@@ -33,6 +33,8 @@ the florist Relationship tab needs `partner.crm.view` (admin and ops).
 | `fx_rate_missing` | No ECB rate within 7 days before the date | Check the ECB rate job; the order's EUR figures stay empty until a rate exists |
 
 ## Backfilling fees
+
+<a id="payments-balance-fetch-dead"></a>`payments.balance_fetch_dead` (P3): reading a payment's fees from Stripe failed for good; backfill it as below. <a id="payments-balance-unknown-category"></a>`payments.balance_unknown_category` (P3): Stripe reported a fee kind we do not map; it is counted as `other` until the mapping is added.
 
 When the webhook was down or the flag `payments.balance_fetch` was off, ask Stripe again for every
 payment captured since an instant:
@@ -81,7 +83,8 @@ accounting export.
 2. **Upload a document**: choose the signed PDF (up to 10 MB, no password, no scripts, forms or attached files), its kind, template version, language, signed and effective dates, and an optional review date with its reminder days. Tick "contains the data-processing clauses" when the agreement carries them.
 3. A new agreement replaces the current one; the earlier version stays, marked superseded. Its signed date and template version are copied to the profile terms.
 4. A florist can be made active only with a current signed agreement on file. Florists already active before this shipped show "No signed agreement on file" on the list until theirs is uploaded.
-5. Downloads open as an attachment through a 60-second link; each one is logged. If a download answers "conflict", the stored file no longer matches its checksum: do not re-upload over it, raise it as an incident.
+5. Downloads open as an attachment through a 60-second link; each one is logged. If a download answers "conflict", the stored file no longer matches its checksum (<a id="partners-contract-checksum-mismatch"></a>`partners.contract_checksum_mismatch`, P2): do not re-upload over it, raise it as an incident.
+6. <a id="partners-contract-purge-failed"></a>`partners.contract_purge_failed` (P3): retention could not delete a contract file three times. Check the private bucket's credentials; the next retention run tries again.
 
 ## Withdraw a wrong upload
 
