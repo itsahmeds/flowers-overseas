@@ -64,7 +64,12 @@ import {
   ListingProse,
   ListingSubsection,
 } from "./ListingChrome";
-import { chipGroups, listingCount, listingStatusParts } from "./listingHead";
+import {
+  chipGroups,
+  listingCount,
+  listingHowWeSort,
+  listingStatusParts,
+} from "./listingHead";
 import { localeCode, registryLabel } from "./labels";
 
 export interface CountryCategoryPageProps {
@@ -112,10 +117,7 @@ export function CountryCategoryPage({
           count={listingCount(shop, view)}
           emphasis={country}
           heading={shop("h1.countryCategory", { country, entity })}
-          howWeSort={{
-            label: shop("toolbar.howWeSort"),
-            sentence: shop("toolbar.disclosure"),
-          }}
+          howWeSort={listingHowWeSort(shop, view)}
           parts={listingStatusParts(t, view)}
           partsBelowMd="head"
           sort={

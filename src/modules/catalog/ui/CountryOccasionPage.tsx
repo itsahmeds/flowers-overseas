@@ -61,7 +61,11 @@ import {
   ListingSubsection,
   formatOccasionDates,
 } from "./ListingChrome";
-import { listingCount, listingStatusParts } from "./listingHead";
+import {
+  listingCount,
+  listingHowWeSort,
+  listingStatusParts,
+} from "./listingHead";
 import { localeCode, registryLabel } from "./labels";
 
 export interface CountryOccasionPageProps {
@@ -129,10 +133,7 @@ export function CountryOccasionPage({
           dateLine={{ text: datedLine, date }}
           emphasis={country}
           heading={heading}
-          howWeSort={{
-            label: shop("toolbar.howWeSort"),
-            sentence: shop("toolbar.disclosure"),
-          }}
+          howWeSort={listingHowWeSort(shop, view)}
           parts={parts}
           partsBelowMd="after-grid"
           sort={<ListingSortForm path={view.path} sort={view.sort} />}

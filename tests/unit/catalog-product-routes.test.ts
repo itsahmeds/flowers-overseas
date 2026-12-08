@@ -88,10 +88,9 @@ const { localeProductParams, resolveLocalePath } =
   await import("../../src/modules/catalog/routes.ts");
 const { ProductPageIdentitySchema, ProductParamsSchema } =
   await import("../../src/modules/catalog/schemas.ts");
-const { listingLocales, publishedCountries } =
+const { listingLocales, publishedCountries, topProductsForPrebuild } =
   await import("../../src/modules/catalog/listing.ts");
-const { listProducts, topProductsForPrebuild } =
-  await import("../../src/modules/catalog/read.ts");
+const { listProducts } = await import("../../src/modules/catalog/read.ts");
 const { resolveSlug, slugFor } =
   await import("../../src/modules/catalog/slugs.ts");
 const { corridorSlug } = await import("../../src/modules/geo/index.ts");

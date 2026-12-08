@@ -33,6 +33,26 @@ export function listingCount(shop: ShopTranslator, view: ListingView): string {
 }
 
 /**
+ * "How we sort" (spec 043 AC-40; spec 045 §2.6, AC-21 as amended by §14
+ * A-orchestrator-2026-12-09f): the summary and the sentence that describes the order in front of
+ * the visitor, `shop.toolbar.disclosureWithMargin` while the listing's order puts the margin band
+ * first, `shop.toolbar.disclosure` otherwise.
+ */
+export function listingHowWeSort(
+  shop: ShopTranslator,
+  view: ListingView,
+): { readonly label: string; readonly sentence: string } {
+  return {
+    label: shop("toolbar.howWeSort"),
+    sentence: shop(
+      view.marginInOrder === true
+        ? "toolbar.disclosureWithMargin"
+        : "toolbar.disclosure",
+    ),
+  };
+}
+
+/**
  * The quiet line's parts after the count (item 1; AC-36). Page 1 only: while ordering is not open
  * in the destination (`deliveryDatesOpen()`, carried as `country.orderingOpen`), the not-open state
  * text; then `nav.utility.pricesInclude` (Q-22d), in both states. From page 2, nothing.

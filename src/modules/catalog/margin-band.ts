@@ -9,7 +9,7 @@
  *
  * Pure integer arithmetic: no clock, no I/O, no float. `pnpm check:no-db` covers this file.
  */
-import type { MarginBand } from "./search-reads";
+import type { MarginBand } from "./rank-bands";
 
 const BASIS_POINTS = 10_000;
 

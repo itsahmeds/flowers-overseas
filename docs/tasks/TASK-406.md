@@ -44,6 +44,20 @@ One dated bullet per `/review`, newest last.
 - 2026-12-02 (self-review): AC-22's "repository's florist outreach sources": no outreach source is
   tracked in the repository (the kits live outside git), so the scan covers the four florist
   namespaces in `en`, `de` and `pl` and the florist portal sources only.
+- 2026-12-09 (self-review, PR #705): the two `en` texts (`search.ranking.disclosureWithMargin`,
+  `shop.toolbar.disclosureWithMargin`) are still `reviewed: false`; amendment item 4 has the
+  orchestrator record them with `record-approval` (`reviewedBy` "founder (delegated)") before merge.
+- 2026-12-09 (self-review): `main`'s country category and occasion pages take curation positions
+  from only the first `products.length` places of the country's collation (`inDefaultOrder`), so
+  most of a category ties and falls back to SKU order, not spec 005's collation. Kept byte for byte
+  (AC-20); fixing it is a new task row (it reorders cards, e.g. Peace Lily and Olive Sapling).
+- 2026-12-09 (self-review): hubs draw no "How we sort" at all (no board draws one), so AC-21's hub
+  clause holds as "no `WithMargin` value on a hub"; spec 043 AC-40's hub `<details>` is not built.
+- 2026-12-09 (self-review): the product page's related row (`relatedFor`) reads
+  `topProductsForPrebuild()`, now band first, then partitions photographs first; it carries no
+  "How we sort". Every band is 0 until real florists price real bouquets.
+- 2026-12-09: `tests/unit/catalog-barrel.test.ts` "exports exactly the documented surface" fails on
+  `main` already (`dateSurchargeLabelKey` exported, not listed); not this task's.
 
 ## Escalations
 
@@ -57,6 +71,8 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   the listings read **no** stored band (every listing band 0, `src/modules/catalog/listing.ts`
   `inOurOrder`), so their order is `main`'s byte for byte and `shop.toolbar.disclosure` stays the
   true sentence; search reads the stored bands and shows `search.ranking.disclosureWithMargin`.
+  **Answered 2026-12-09** by spec 045 §14 A-orchestrator-2026-12-09f (PR 698): band first on
+  country listings, `shop.toolbar.disclosureWithMargin` there with the flag on, hubs plain.
 
 ## Progress
 
@@ -67,6 +83,8 @@ here.
 - 2026-12-02: flag `ranking.margin_preference` (global, on, `catalog_all` dirty kind: one
   `catalog:{iso2}` per country), the results page's flag-selected disclosure, the two `WithMargin`
   keys with `de`/`pl` drafts, AC-19/AC-21/AC-22 unit tests green. Listing half escalated.
+- 2026-12-09: listing half built to A-orchestrator-2026-12-09f (PR #705): band first in "Our
+  order" and `topProductsForPrebuild`, the three country listings' flag-selected sentence, tests.
 
 ## Result
 
@@ -81,3 +99,18 @@ the strict-schema refusals. Unit: `tests/unit/margin-preference.test.tsx` (11). 
 unreviewed share 0.1117 before, 0.1136 after; `en-gb` 0.1128 before, 0.1147 after. Not built
 (escalated, carry-forwards above): the listings' band-first order and listing disclosure, and the
 founder's `record-approval`. Row stays `in_progress`.
+
+PR #705 (2026-12-09), the listing half. `compareOurOrder` (`src/modules/catalog/our-order.ts`) now
+compares band, photograph, curation, SKU; `listingView` reads `marginPreferenceOn()` once and, on
+a country listing, the stored bands (`rankBandsFor`, moved to `src/modules/catalog/rank-bands.ts`),
+and carries `marginInOrder` (a boolean, never a band) so `listingHowWeSort()`
+(`src/modules/catalog/ui/listingHead.ts`) picks `shop.toolbar.disclosureWithMargin` or
+`shop.toolbar.disclosure` on the shop root, country category and country occasion; hubs carry none.
+`topProductsForPrebuild` moved to `listing.ts` and is the country's "Our order";
+`curatedProducts()` (`read.ts`) is the bare collation, so price sorts never move with a band.
+`shop.toolbar.disclosureWithMargin` lost `retained: true` (it renders now). Unit: new
+`tests/unit/margin-listing-order.test.tsx` (18: AC-19, AC-20, AC-21 incl. hubs); updated
+`listing-facets` (comparator band first), `catalog-read`, `catalog-listing`,
+`catalog-product-routes`, `catalog-barrel`, `margin-preference`. No new copy key, no migration,
+no build run (no new page or budget). Owed: the orchestrator's `record-approval` of the two `en`
+texts, the e2e halves (carry-forwards above).
