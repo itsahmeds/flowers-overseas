@@ -924,9 +924,14 @@ describe.skipIf(server.url === undefined)(
       expect(BEFORE < MY_VERSION).toBe(true);
       const first = await readCatalogue(db.sql);
       await db.sql.begin((tx) => world(tx));
+      // The refusal leaves the database at this migration; the later ones are rolled back first,
+      // so "nothing changed" is measured at this version (TASK-434: the rule held only while
+      // 0056 was the last migration).
+      await locked(() => runner(db.url, ["--down", "--to", MY_VERSION]));
+      const atMine = await readCatalogue(db.sql);
 
       expect(await down()).toContain("REFERRALS_ROLLBACK_LIVE_ROWS");
-      expect(await readCatalogue(db.sql)).toEqual(first);
+      expect(await readCatalogue(db.sql)).toEqual(atMine);
 
       await db.sql`DELETE FROM referral`;
       expect(await down()).toBe("rolled back");

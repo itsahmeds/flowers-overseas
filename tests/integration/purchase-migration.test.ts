@@ -37,13 +37,26 @@ const server = await probeLocalServer();
 const MIGRATION_ROUND_TRIP_MS = 120_000;
 
 /**
- * Every column of every order except `purchase_id`, as JSON text, by id. A forward run also applies
- * the migrations after `0019`, so `0021_post_purchase`'s `tracking_token_version` (TASK-337) is left
- * out with it: it is not this migration's column.
+ * The order columns `0018` leaves, read before `0019` runs: `0019` must keep every one of them
+ * through up, down and up again. A forward run also applies every later migration, so their
+ * columns (`0021`'s `tracking_token_version`, `0052`'s `funding`, ...) are not this migration's
+ * and are left out (TASK-434: naming them one by one went stale with each new migration).
  */
-async function ordersWithout(sql: Sql): Promise<Map<string, string>> {
+async function orderColumns(sql: Sql): Promise<readonly string[]> {
+  const rows = await sql<{ column_name: string }[]>`
+    SELECT column_name FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'order' ORDER BY column_name`;
+  return rows.map((row) => row.column_name);
+}
+
+/** Those columns of every order, as JSON text, by id. */
+async function ordersWithout(
+  sql: Sql,
+  columns: readonly string[],
+): Promise<Map<string, string>> {
   const rows = await sql<{ id: string; row: string }[]>`
-    SELECT o.id, (to_jsonb(o) - 'purchase_id' - 'tracking_token_version')::text AS row
+    SELECT o.id, (SELECT jsonb_object_agg(e.key, e.value) FROM jsonb_each(to_jsonb(o)) e
+                  WHERE e.key = ANY(${columns as string[]}))::text AS row
     FROM "order" o ORDER BY o.id`;
   return new Map(rows.map((r) => [r.id, r.row]));
 }
@@ -152,7 +165,9 @@ describe.skipIf(server.url === undefined)(
                   'admin:0b8e7d6c-5a4f-4e3d-8c2b-1a0f9e8d7c6b')`;
           return { demo, test, live, customerId, countryId };
         });
-        const before = await ordersWithout(scratch.sql);
+        const columns = await orderColumns(scratch.sql);
+        expect(columns).not.toContain("purchase_id");
+        const before = await ordersWithout(scratch.sql, columns);
         expect(before.size).toBe(3);
 
         await runner(scratch.url);
@@ -194,7 +209,7 @@ describe.skipIf(server.url === undefined)(
         const [purchaseCount] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM purchase`;
         expect(purchaseCount?.n).toBe(3);
-        expect(await ordersWithout(scratch.sql)).toEqual(before);
+        expect(await ordersWithout(scratch.sql, columns)).toEqual(before);
 
         // A basket of two, committed, so the rollback runs with a multi-order purchase present.
         await scratch.sql.begin(async (tx) => {
@@ -229,7 +244,7 @@ describe.skipIf(server.url === undefined)(
             { db: runnerOf(tx) },
           );
         });
-        const withBasket = await ordersWithout(scratch.sql);
+        const withBasket = await ordersWithout(scratch.sql, columns);
         expect(withBasket.size).toBe(5);
 
         // `0026_payment_purchase` (TASK-350) sits above `0019` and refuses to roll back while a
@@ -244,7 +259,7 @@ describe.skipIf(server.url === undefined)(
           blocked = error instanceof Error ? error.message : String(error);
         }
         expect(blocked).toContain("PAYMENT_PURCHASE_ROLLBACK_BLOCKED");
-        expect(await ordersWithout(scratch.sql)).toEqual(withBasket);
+        expect(await ordersWithout(scratch.sql, columns)).toEqual(withBasket);
         await scratch.sql.begin(async (tx) => {
           await tx`DELETE FROM refund`;
           await tx`DELETE FROM payment WHERE livemode`;
@@ -258,7 +273,7 @@ describe.skipIf(server.url === undefined)(
           triggers: 0,
           key: 0,
         });
-        expect(await ordersWithout(scratch.sql)).toEqual(withBasket);
+        expect(await ordersWithout(scratch.sql, columns)).toEqual(withBasket);
         const [paid] = await scratch.sql<
           { payments: number; refunds: number }[]
         >`
@@ -279,7 +294,7 @@ describe.skipIf(server.url === undefined)(
                count(*) FILTER (WHERE p.total_minor = o.buyer_total_minor)::int AS equal
         FROM "order" o JOIN purchase p ON p.id = o.purchase_id`;
         expect(again).toEqual({ orders: 5, equal: 5 });
-        expect(await ordersWithout(scratch.sql)).toEqual(withBasket);
+        expect(await ordersWithout(scratch.sql, columns)).toEqual(withBasket);
       },
       MIGRATION_ROUND_TRIP_MS,
     );

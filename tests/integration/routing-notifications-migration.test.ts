@@ -133,6 +133,9 @@ const DELIVERY_COLUMNS = [
   "provider_message_id",
   "purchase_id",
   "recipient_ref",
+  // `0031_admin_order_actions` (TASK-359): the resend's pointer to the delivery it repeats; every
+  // migration is applied when these are read (TASK-434).
+  "resend_of",
   "source_key",
   "status",
   "status_at",
@@ -159,8 +162,9 @@ describe.skipIf(server.url === undefined)(
         invoice_link: ["created_at", "invoice_id", "notification_delivery_id"],
         assignment: ["withdrawn_at", "withdrawn_reason"],
         rls: ["notification_delivery", "notification_delivery_invoice"],
+        // `0065_payments_fallback` (TASK-501) adds `airwallex` beside 0030's `resend`.
         inbox_check:
-          "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'resend'::text])))",
+          "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'airwallex'::text, 'resend'::text])))",
         flags: [
           { key: "notifications.email", on: true },
           { key: "routing.auto", on: true },
