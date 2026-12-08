@@ -32,7 +32,9 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: `screen.ts` prices step 1 once per date fee (`dateTotals`, the quote saving step 1
+  signs, through the same code and reductions); the view draws the checked date's money and the
+  `DateTotals` island follows the radios. Unit test green. Next: integration cases on scratch PG.
 
 ## Result
 

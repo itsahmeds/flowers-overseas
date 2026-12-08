@@ -340,6 +340,8 @@ export {
   type CalendarDay,
   type CheckoutScreen,
   type ClosedScreen,
+  type DateTotals,
+  type DateVariant,
   type OfferedAddon,
   type ScreenLine,
   type ScreenRequest,
