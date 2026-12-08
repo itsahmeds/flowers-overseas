@@ -29,8 +29,8 @@ import { z } from "zod";
 import { CONTRACTS_CONFIG, type ContractDocKind } from "@/config/contracts";
 import type { AdminContextInput, DbActor, DbTransaction } from "@/lib/db";
 import { logger as defaultLogger, type Logger } from "@/lib/logger";
-import { captureAlert } from "@/lib/sentry";
 import { objectKey, type Storage } from "@/lib/storage";
+import { raiseLegacyAlert } from "@/modules/ops";
 
 import { type PartnerAdminRunner, partnerAdminRunner } from "../admin/commands";
 import { todayInZone } from "./flags";
@@ -91,7 +91,7 @@ const defaults: ContractDeps = {
   now: () => new Date(),
   log: defaultLogger,
   alert: (alert, fields) => {
-    captureAlert(alert, fields);
+    raiseLegacyAlert(alert, fields);
   },
 };
 
