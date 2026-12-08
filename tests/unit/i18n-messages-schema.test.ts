@@ -484,7 +484,6 @@ describe("the shipped catalogues and manifests", () => {
     "delivery.peak.orderBy",
     "delivery.picker.allBooked",
     "delivery.reason.fullyBooked",
-    "destinationsHub.intro",
     "emails.account.addEmail.body",
     "emails.account.addEmail.button",
     "emails.account.addEmail.subject",
@@ -634,7 +633,6 @@ describe("the shipped catalogues and manifests", () => {
     "forFlorists.sent.h1",
     "forFlorists.sent.title",
     "forFlorists.sent.walkthrough",
-    "home.trending.heading",
     // Spec 018 §7's invoice PDF wording (TASK-342), awaiting the founder's exact-text approval.
     "invoice.label.buyer",
     "invoice.label.corrects",
@@ -767,8 +765,8 @@ describe("the shipped catalogues and manifests", () => {
     // `product.unavailable.*` and three `trust.*` texts, sorted in above, until record-approval-392.py.
     // TASK-522: re-pinned to the committed manifests, where 152 later texts had shipped
     // `reviewed: false` without joining this queue; they wait for the founder's record runs.
-    // TASK-291 (spec 043 §7): `destinationsHub.intro` without its last sentence and
-    // `home.trending.heading` "Our selection", sorted in above, until the delegated record run.
+    // TASK-291's `destinationsHub.intro` and `home.trending.heading` (PR 665) left this queue
+    // under the delegation (copy batch 8, TASK-548).
   ];
 
   it("reviews the authored English and leaves the machine drafts unreviewed (§13 Q7, Q10)", () => {

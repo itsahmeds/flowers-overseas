@@ -33,7 +33,7 @@ import {
   type ShareOffer,
 } from "../../src/modules/referrals/index.ts";
 import { DISALLOWED_PATHS } from "../../src/modules/seo/robots.ts";
-import { ledgerMeta } from "./support/approval.ts";
+import { ledgerMeta, unreviewedOrDelegated } from "./support/approval.ts";
 
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
@@ -536,7 +536,7 @@ describe("the basket note (AC-14, AC-17)", () => {
 });
 
 describe("keys (AC-41)", () => {
-  it("every new buyer key exists in en, de and pl, unreviewed, with no em or en dash", () => {
+  it("every new buyer key exists in en, de and pl, unreviewed (en: or delegated), with no em or en dash", () => {
     const keys = Object.entries(
       ledgerMeta("en") as Record<string, { reviewed: boolean }>,
     )
@@ -548,10 +548,18 @@ describe("keys (AC-41)", () => {
       );
     expect(keys.length).toBe(44);
     for (const locale of ["en", "de", "pl"]) {
-      const meta = ledgerMeta(locale) as Record<string, { reviewed: boolean }>;
+      const meta = ledgerMeta(locale);
       const messages = loadMessages(locale as LocaleCode, MESSAGE_NAMESPACES);
       for (const key of keys) {
-        expect(meta[key]?.reviewed, `${locale} ${key}`).toBe(false);
+        // en: unreviewed, or approved since by the orchestrator's delegated record (TASK-548);
+        // the de and pl drafts stay unreviewed.
+        if (locale === "en") {
+          expect(unreviewedOrDelegated(meta[key]), `${locale} ${key}`).toBe(
+            true,
+          );
+        } else {
+          expect(meta[key]?.reviewed, `${locale} ${key}`).toBe(false);
+        }
         const value = key
           .split(".")
           .reduce<unknown>(
