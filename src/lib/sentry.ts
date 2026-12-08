@@ -254,26 +254,29 @@ function scrubUrl(text: string): string {
   return scrubSearchTerms(scrubUrlTokens(text));
 }
 
-/**
- * Every string at any depth with its URL tokens and search words replaced (arrays and plain
- * records walked).
- */
-function scrubTokensDeep(
+/** Every string at any depth passed through `fn` (arrays and plain records walked). */
+function mapStringsDeep(
   value: unknown,
+  fn: (text: string) => string,
   seen = new WeakSet<object>(),
 ): unknown {
-  if (typeof value === "string") return scrubUrl(value);
+  if (typeof value === "string") return fn(value);
   if (value === null || typeof value !== "object") return value;
   if (seen.has(value)) return value;
   seen.add(value);
   if (Array.isArray(value)) {
-    return value.map((item) => scrubTokensDeep(item, seen));
+    return value.map((item) => mapStringsDeep(item, fn, seen));
   }
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
-    out[key] = scrubTokensDeep(item, seen);
+    out[key] = mapStringsDeep(item, fn, seen);
   }
   return out;
+}
+
+/** Every string at any depth with its URL tokens and search words replaced. */
+function scrubTokensDeep(value: unknown): unknown {
+  return mapStringsDeep(value, scrubUrl);
 }
 
 /** Remove PII from an event before it leaves the process. Returns a scrubbed copy. */
@@ -329,6 +332,47 @@ export function beforeSend<T extends ScrubbableEvent>(event: T): T {
   if (scrubbed.message !== undefined) scrubbed.message = REDACTED;
 
   return scrubbed;
+}
+
+/** A URL's query string and fragment, wherever a URL or a path sits in a string. */
+const URL_QUERY =
+  /((?:https?:\/\/[^\s/?#"'<>]+)?\/[^\s?#"'<>]*)[?#][^\s"'<>]*/gu;
+
+/** What a breadcrumb's `data` may keep on step 3: where a request or a navigation went. */
+const STEP_THREE_CRUMB_DATA = ["url", "from", "to", "method", "status_code"];
+
+function stepThreeCrumb(crumb: unknown): unknown {
+  if (crumb === null || typeof crumb !== "object" || !("data" in crumb)) {
+    return crumb;
+  }
+  const { data } = crumb as { data: unknown };
+  if (data === null || typeof data !== "object") return crumb;
+  return {
+    ...crumb,
+    data: Object.fromEntries(
+      Object.entries(data).filter(([key]) =>
+        STEP_THREE_CRUMB_DATA.includes(key),
+      ),
+    ),
+  };
+}
+
+/**
+ * Step 3's browser `beforeSend` (spec 013 §8 "Logs and PII", AC-32; TASK-265): `beforeSend`
+ * (bodies, cookies, the query string field and the PII keys go), then every URL's query string
+ * and fragment removed wherever a string holds one (Stripe's return URL carries the client secret
+ * there), and each breadcrumb's `data` kept only where it says where a request went, so no form
+ * value travels. The browser client that installs it is not built: spec 013 names no ingest
+ * origin for step 3's policy (`docs/tasks/TASK-262.md`).
+ */
+export function checkoutBeforeSend<T extends ScrubbableEvent>(event: T): T {
+  const scrubbed = beforeSend(event);
+  const withCrumbs = Array.isArray(scrubbed.breadcrumbs)
+    ? { ...scrubbed, breadcrumbs: scrubbed.breadcrumbs.map(stepThreeCrumb) }
+    : scrubbed;
+  return mapStringsDeep(withCrumbs, (text) =>
+    text.replace(URL_QUERY, "$1"),
+  ) as T;
 }
 
 /**

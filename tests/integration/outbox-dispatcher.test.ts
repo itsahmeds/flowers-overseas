@@ -47,8 +47,10 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 /** Spec 013 §5.2: "after 8 attempts `dead`". The literal, not the constant, so changing one fails. */
 const MAX_ATTEMPTS = 8;
 // Spec 013's own schemas are registered by the import above; the rest (spec 011's

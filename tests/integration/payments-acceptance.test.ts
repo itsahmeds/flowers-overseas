@@ -80,8 +80,10 @@ import {
   type ScratchDatabase,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 
 /** Placement and acceptance, 10:00 Warsaw on 16 Oct 2026 (CEST). */
 const T0 = new Date("2026-10-16T08:00:00.000Z");

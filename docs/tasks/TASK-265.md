@@ -31,7 +31,14 @@ _None yet._
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-09 (builder, not blocking; the orchestrator decides): §11's allow-list is narrower than
+  what spec 013's own code logs. `payments.*` lines also carry `purchase_id` (§14
+  A-founder-2026-10-22's purchase), §11's own "counters in logs" (`order_count`, `closed`, `paid`,
+  `kept`, `failed_pending`, `refunds_retried`, `seen`, `inserted`, `enqueued`, `attempts`), flags
+  and codes (`fresh`, `submitted`, `dead`, `started`, `skipped`, `production_started`, `status`,
+  `failure`, `error_class`), `at` and `admin_user_id`. None is personal. The gate allows exactly
+  these (`AMENDMENT_FIELDS` in `tests/integration/support/payments-log-gate.ts`) rather than
+  rewriting other tasks' log lines; a spec amendment to §11 would make the list the spec's. `open`.
 
 ## Progress
 
@@ -39,11 +46,41 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: AC-36 records (RoPA rows 49 and 50, row 48 folded, Stripe DPA line; payments.md
+  and payment-webhook-down.md sections; `tests/unit/payments-records.test.ts`). PR 689 draft.
+- 2026-12-09: AC-32 (logger redacts `client_secret`, `Stripe-Signature` and any client secret in
+  text; `gatePaymentLogs()` in the ten spec 013 integration suites; `checkoutBeforeSend` and its
+  fixture test).
+- 2026-12-09: AC-41 rendered half (step 3 and every confirmation state in four locales, the held
+  sentence injection, the module source scan).
+- 2026-12-09: AC-34 surface `/dev/components/payments/{locale}/{state}` (PayStep's `ReadyPanel`
+  exported), a11y and visual specs. The `visual:baselines` run (48157308733) rendered all 78
+  payment shots (six cases passed) but was cancelled at its 30-minute limit by main's other
+  failing visual specs, and its artifact upload failed: GitHub's artifact storage quota is used
+  up (recalculated every 6 to 12 hours). No Linux baseline could be downloaded or looked at.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 689. AC-32: logger redacts `client_secret`/`Stripe-Signature` keys and client secrets in text;
+`gatePaymentLogs()` gates the ten spec 013 integration suites (182 cases green on a scratch PG16,
+the gate watched red); `checkoutBeforeSend` with its fixture. AC-36: RoPA rows 49, 50 (48 folded),
+Stripe DPA line, runbook sections, records test. AC-41 rendered half: 42 confirmation fixtures x 2
+modes x 4 locales and step 3 ready plus nine declines x 4 locales, held-card injection red with
+three matches, module literal scan. AC-34: `/dev/components/payments/{locale}/{state}`, a11y spec
+(52 audits) and visual spec (78 shots). Unit files added: payments-records, checkout-sentry-
+before-send, payments-log-gate, payments-relay-rendered, payment-states-fixture; extended:
+payment-confirmation. No build or Playwright run locally (CI's).
+
+**Carry-forwards.** (1) Linux baselines for `tests/visual/payment-states.spec.ts` are owed: re-add
+`visual:baselines` once GitHub's artifact quota recovers and main's other visual specs fit the
+30-minute job, look at the 78 images, commit them with the manifest. Until then the `visual` job
+fails on these missing baselines. (2) Browser Sentry on step 3 is not installed (spec 013 names no
+ingest origin); `checkoutBeforeSend` is ready for it. (3) The real-route axe run and the
+keyboard-only 4242 payment belong to TASK-266 (Stripe test keys). (4) The founder confirms the
+contracting Stripe entity for the Wyoming LLC (RoPA row 49) and files the DPA. (5) Apple Pay's
+`/.well-known/apple-developer-merchantid-domain-association` route is still unbuilt (TASK-423's
+carry-forward). (6) main: `tests/unit/zod-boundaries.test.ts` is red on
+`src/modules/ui/admin/ImportPhotoDrop.tsx:90`, not this task's.

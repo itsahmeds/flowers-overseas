@@ -69,8 +69,10 @@ import {
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
 import { readCatalogue } from "../../scripts/db-check-live.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 
 const T0 = new Date("2026-10-16T08:00:00.000Z");
 /** The cancel cases' delivery date: no production-start clock in this file reaches it. */

@@ -51,8 +51,10 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
 const MIGRATIONS = resolve(REPO_ROOT, "db/migrations");
