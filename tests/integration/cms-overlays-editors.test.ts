@@ -111,11 +111,23 @@ describe.skipIf(server.url === undefined)(
       return { result, calls };
     }
 
+    /**
+     * The scope row and its version as the admin form carries it. `drizzleOver` installs drizzle's
+     * pass-through timestamp parsers on this client, so `updated_at` arrives as Postgres text, not
+     * a `Date` (TASK-434); `Date` parsing it gives the form's millisecond ISO string either way.
+     */
     async function termsRow() {
-      const [row] = await scratch.sql<{ enabled: boolean; updated_at: Date }[]>`
+      const [row] = await scratch.sql<
+        { enabled: boolean; updated_at: Date | string }[]
+      >`
         SELECT enabled, updated_at FROM feature_flag_scope
         WHERE flag_key = 'link.terms' AND scope = 'global' AND scope_ref = '*'`;
-      return row;
+      return row === undefined
+        ? undefined
+        : {
+            enabled: row.enabled,
+            version: new Date(row.updated_at).toISOString(),
+          };
     }
 
     it("refuses link.terms on while its page does not exist, and writes nothing", async () => {
@@ -129,7 +141,7 @@ describe.skipIf(server.url === undefined)(
       const { result, calls } = await toggleTerms(
         false,
         "on",
-        before?.updated_at.toISOString() ?? "",
+        before?.version ?? "",
       );
       expect(result).toEqual({
         ok: false,
@@ -145,7 +157,7 @@ describe.skipIf(server.url === undefined)(
       const { result, calls } = await toggleTerms(
         true,
         "on",
-        before?.updated_at.toISOString() ?? "",
+        before?.version ?? "",
       );
       expect(result).toMatchObject({ ok: true, changed: true, enabled: true });
       expect(calls).toEqual(["refresh", "invalidate:sitemap"]);
@@ -155,6 +167,9 @@ describe.skipIf(server.url === undefined)(
     describe("the copy review guard", () => {
       let categoryId: string;
       beforeAll(async () => {
+        // A migrated scratch database holds no locale rows; the translation's key needs `en`.
+        await scratch.sql`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English')
+                          ON CONFLICT DO NOTHING`;
         const [category] = await scratch.sql<{ id: string }[]>`
           INSERT INTO category (key, kind) VALUES ('guard_test', 'productType') RETURNING id`;
         categoryId = category?.id ?? "";

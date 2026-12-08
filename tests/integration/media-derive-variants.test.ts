@@ -158,16 +158,33 @@ describe.skipIf(server.url === undefined)(
         body: original,
         mime: "image/jpeg",
       });
-      const approved = (options.reviewState ?? "approved") === "approved";
-      await scratch.sql`
-        INSERT INTO media_asset (id, kind, bucket, object_key, mime, width, height, bytes,
-          checksum_sha256, visibility, source, review_state, depicts, credit, licence,
-          reviewed_by, reviewed_at)
-        VALUES (${id}, ${kind}, ${PRIVATE}, ${objectKey}, 'image/jpeg', 900, 1125,
-          ${original.byteLength}, ${options.checksum ?? sha256(original)},
-          ${options.visibility ?? "public"}, 'photo', ${options.reviewState ?? "approved"},
-          ${kind === "product" ? "product" : "delivery"}, 'fixture', 'fixture-licence',
-          ${approved ? "founder" : null}, ${approved ? new Date() : null})`;
+      const state = options.reviewState ?? "approved";
+      const approved = state === "approved";
+      const checksum = options.checksum ?? sha256(original);
+      // A review state is written the way `attest()` writes it (`0023`'s guard, TASK-434): an
+      // approval needs this transaction's approved ledger row for the checksum, and any decided
+      // state the transaction-local switch.
+      await scratch.sql.begin(async (tx) => {
+        if (approved) {
+          await tx`
+            INSERT INTO review_attestation (subject_kind, subject_ref, value_hash, decision,
+                                            attester_name, channel)
+            VALUES ('media_asset', ${checksum}, ${checksum}, 'approved', 'integration test',
+                    'import')`;
+        }
+        if (state !== "pending") {
+          await tx`SELECT set_config('app.allow_review_write', 'on', true)`;
+        }
+        await tx`
+          INSERT INTO media_asset (id, kind, bucket, object_key, mime, width, height, bytes,
+            checksum_sha256, visibility, source, review_state, depicts, credit, licence,
+            reviewed_by, reviewed_at)
+          VALUES (${id}, ${kind}, ${PRIVATE}, ${objectKey}, 'image/jpeg', 900, 1125,
+            ${original.byteLength}, ${checksum},
+            ${options.visibility ?? "public"}, 'photo', ${state},
+            ${kind === "product" ? "product" : "delivery"}, 'fixture', 'fixture-licence',
+            ${approved ? "founder" : null}, ${approved ? new Date() : null})`;
+      });
       return id;
     }
 
