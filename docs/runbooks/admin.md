@@ -1,7 +1,8 @@
 # Runbook: admin (spec 012)
 
 How the founder and staff use `/admin`: signing in, people and roles, florists and their
-applications, the checkout flags and the audit log. Code: the sign-in core in `src/lib/auth/`
+applications, the checkout flags, the audit log and the order actions (spec 020a: reroute,
+cancel, refund, resend). Code: the sign-in core in `src/lib/auth/`
 (admin instance `admin.ts`), the guard and the users, audit and flags commands in
 `src/modules/admin/`, the florist commands in `src/modules/partners/admin/`, the pages in
 `src/app/admin/`. Admin is English only and is never indexed (`noindex`, `no-store`,
@@ -162,10 +163,115 @@ request id. The same request id is on the app's log line for that request.
    Still wrong after that, or Sentry shows repeated invalidation failures: record what you saw in
    the brief of the task that owns the flag.
 
+## Order actions: what every one has in common
+
+Spec 020a. On `/admin/orders/{id}` the **Actions** panel shows exactly the controls the order's
+status and your role allow; a control that cannot act is not there, and its reason is printed in
+its place ("Needs the admin role.", "The bouquet is being made or delivered. Refund instead.").
+Code: `src/modules/admin/order-actions/` (the four commands and `runOrderAction`), the panel in
+`src/app/admin/(signed-in)/orders/[id]/`.
+
+- **Who may press what** (`src/modules/admin/permissions.ts`): reroute and resend need the
+  `admin` or `ops` role; cancel and refund need `admin`. `finance` has no action.
+- **Demo orders** show "Demo order: no actions". **Test orders** show every control except a
+  resend of a buyer email (a test order sends the buyer nothing).
+- **A form acts once.** Pressing twice, or a double click, does nothing the second time. If the
+  order changed after you opened the page (a florist answered, a refund settled), the action is
+  refused with "This order changed after you opened it. Nothing was done." Reload and decide again.
+- **Every action that took effect** writes one `admin_order_action` row and one `/admin/audit`
+  row (`order.action.reroute`, `.cancel`, `.refund_full`, `.refund_partial`, `.resend`) in the
+  same transaction. A refused action writes neither. The panel's history lists them for the order.
+- **The note** is optional (required only for the reason **Other**), at most 280 characters, and
+  internal: it is kept in the audit log for 3 years and never reaches the buyer, a florist, a log
+  line or analytics. **Do not type names, addresses or phone numbers in it.**
+- **The buyer never sees your reason or note.** They hear of an action only through the usual
+  emails (the cancellation email on a cancel, the refund email on a refund, nothing on a reroute)
+  and their tracking page.
+
+## Reroute an order
+
+For an order **no florist has taken** (status `no_partner_available`), usually after the "No
+florist" alert. Admin or ops.
+
+1. Phone the florist first and make sure they can make it on the date.
+2. On the order, read the line "Cancelled automatically at {time} ({city}) unless rerouted": it
+   gives the deadline in your zone and in the delivery's own zone. After it, the order is
+   cancelled and refunded on its own.
+3. Press **Reroute**. The list shows only florists who cover the address, make the bouquet, are
+   open with room on the date and can sign in, best first, with their payout. A florist who
+   declined or did not answer this order earlier is marked so.
+4. Press **Offer this order** on the florist's row. They receive the offer email in their own
+   language with the usual time to answer; the order goes back to `routed`. The buyer is told
+   nothing, because nothing changed for them.
+
+"No florist is eligible": check that florist's coverage, capacity and blackouts on its page
+under Florists, then reload. "That florist can no longer take this order": a blackout or a full
+day arrived since you opened the dialog; choose another. "It is too late for this order to arrive
+on its date": cancel it instead.
+
+## Cancel an order
+
+Admin only. Possible from the moment the payment is secured until the florist starts making the
+bouquet (statuses `authorised`, `paid_unrouted`, `routed`, `no_partner_available`,
+`manual_reroute`, `accepted`, `paid`). Once it is being made, refund instead.
+
+1. Press **Cancel the order** and choose why:
+   - **The buyer asked**: the buyer phoned or wrote to cancel. They read "You cancelled this
+     order." on their tracking page, their confirmation page and the cancellation email.
+   - **No florist can make it** or **Other** (with a note): they read "We could not deliver this
+     order."
+   Once a florist has accepted (`accepted`, `paid`), only **The buyer asked** is offered.
+2. The dialog lists what will happen: a full refund of what is left to the card or wallet the
+   buyer paid with (there is no amount to type), the florist told to stop, a payout adjustment for
+   an accepted florist, and the buyer's cancellation email. Press **Cancel the order**.
+
+The refund then runs on its own. If it fails, the order's refunds list shows it failed and the
+panel offers **Retry in full** (see the next section).
+
+## Refund an order
+
+Admin only. Refunds always go back to the card or wallet the buyer paid with, in the currency they
+paid, and never add up to more than was charged.
+
+- **Refund in full** (from `paid` through `resolved`, while something is left): refunds exactly
+  what is left (charged minus refunds already requested, pending or done). Choose a reason. The
+  order ends `refunded_full`.
+- **Refund in part** (same statuses, while at least two minor units are left): type the amount in
+  the buyer's currency, with a dot or a comma before the cents ("12.50", "12,50"); it must be less
+  than what is left, otherwise use Refund in full. The **Suggested** amounts (an add-on's price
+  when it was missing, 30 % of the bouquet for a substitution complaint, 20 % of the order for a
+  late delivery) only fill the field; nothing is sent until you press **Refund**. The order's
+  status does not change.
+- **Retry in full** (a `cancelled` order whose automatic refund failed): refunds what is left with
+  the cancellation's own reason, once no refund is still on its way.
+- **A payment taken on an abandoned order**: only **Refund in full**, reason **Other**.
+
+Reasons: add-on missing, late delivery, substitution complaint, quality, goodwill, duplicate,
+other (with a note). The buyer receives the refund email and a credit note. The refunds list shows
+every refund (status, amount, reason, who asked, when it succeeded) and what is left. "Refunds
+from this page start once the card provider is connected": the provider keys are not set in this
+environment (`docs/runbooks/payments.md`).
+
+## Resend an email
+
+Admin or ops. The order's **Emails** list shows every email sent for it (which email, to whom,
+status, time), never an address. **Resend** appears only where it still makes sense: the order
+confirmation, delivery photo, refund and credit note at any time once sent; "Being made" and "On
+its way" while the order is at that step; the cancellation email on a cancelled order; a florist's
+offer while it is still open, "Order confirmed" until delivery, and "Offer withdrawn" until the
+delivery date. Reminders and your own alerts are never resent.
+
+A resend goes to the address on the order as it is now, in the reader's language, as a new email
+with a new sign-in link for a florist. At most **3 resends of one email to one person per order in
+24 hours** ("Already resent 3 times in 24 hours"). While the `notifications.email` flag is off the
+new row stays "Held" and nothing leaves. To send to a different address, the order must be
+corrected first (spec 020b); until then, reply from your own mailbox.
+
 ## Records
 
 The personal data admin handles is in `docs/compliance/ropa.md` (rows 41 to 44: admin users, the
-sign-in email through Resend, florist and applicant contact data, the audit log). The three admin
+sign-in email through Resend, florist and applicant contact data, the audit log; row 56: the order
+actions record). The three admin
 cookies (`__Secure-fo-admin.session-token`, `.csrf-token`, `.callback-url`, all `Path=/admin`) are
 in `docs/compliance/cookie-register.md`. The sign-in core and who owns which write command are in
 `docs/architecture.md`, "The sign-in core and its surfaces".
