@@ -170,21 +170,11 @@ describe("src/modules/ui barrel", () => {
         "staticVariantLoader",
         "uiSlotForSeedSlot",
         "variantsFor",
-        // the locale home's first band and the sentence picker (TASK-052, v2 by TASK-177)
+        // the locale home's first band (TASK-052; the sentence picker left with TASK-543)
         "DESTINATIONS_ANCHOR",
         "HEADING_EM",
         "HOME_BLEED",
         "HOME_SECTION",
-        "SENTENCE_FIELDS",
-        "SENTENCE_IDS",
-        "SentencePicker",
-        "SentenceQuerySchema",
-        "isSentenceDestination",
-        "sentenceAction",
-        "sentenceDestinations",
-        "sentenceOccasions",
-        "sentenceTarget",
-        "DATE_OCCASION_KEYS",
         // TASK-080: the hero band's asset id, the locale home's one honesty label and the list of
         // asset ids it covers, and the occasion tile's asset-id derivation. All four exist so that
         // landing a photograph is a data change with no edit under `src/app/` (spec 006 AC-20).
@@ -209,13 +199,8 @@ describe("src/modules/ui barrel", () => {
         "HOW_IT_WORKS_STEPS",
         "HomeFaq",
         "HowItWorks",
-        "OCCASIONS_ANCHOR",
-        "OccasionTiles",
-        "occasionAssetId",
         "TRUST_CLAIMS",
         "TrustStrip",
-        "occasionDateViews",
-        "occasionTiles",
         // the three data-gated sections and their provider seams (TASK-054). The `with*Provider`
         // injection hooks are deliberately absent: spec 003's rule is that a caller able to swap
         // a provider at runtime turns the seam into global mutable configuration, so the tests
@@ -387,18 +372,11 @@ describe("src/modules/ui barrel", () => {
       // and the header can be pinned to the same inline gutter by a test.
       "DESTINATIONS_ANCHOR",
       "HOME_BLEED",
-      // TASK-177: the section rhythm (a utility list, like `HOME_BLEED`), the picker's DOM ids and
-      // field names (DOM contracts) and the date → occasion-key map (data keys).
+      // TASK-177: the section rhythm (a utility list, like `HOME_BLEED`).
       "HOME_SECTION",
-      "SENTENCE_FIELDS",
-      "SENTENCE_IDS",
-      "DATE_OCCASION_KEYS",
       // TASK-080: the id of the hero band's asset in `seed/data/media.json` — a *data* key, like
       // the anchors above are DOM keys, and nothing a token could ever be.
       "HOME_HERO_ASSET",
-      // TASK-053: the id of the occasion grid — a DOM contract for the same reasons, and the
-      // anchor spec 008's occasion hub will be linked from.
-      "OCCASIONS_ANCHOR",
       // TASK-054: the ids of the two gated sections — DOM contracts, like the three above.
       "REVIEWS_ANCHOR",
       // TASK-386, TASK-387: the v3 home's section rhythm (a utility list) and its occasion radio

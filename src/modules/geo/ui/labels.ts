@@ -40,7 +40,7 @@ export function countryName(t: Translator, nameKey: string): string {
 }
 
 /**
- * The one cast in the corridor blocks, and `occasion-model.ts`'s: the locale set is
+ * The one cast in the corridor blocks: the locale set is
  * provider-backed data (spec 003 AC-31), so narrowing to the static union here would make a fifth
  * locale a code change. Every code that reaches a block has already passed the routing gate
  * (`dynamicParams = false` on the `[locale]` layout and on the route itself).

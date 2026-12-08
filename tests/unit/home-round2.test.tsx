@@ -9,12 +9,8 @@
  *    `h1 em`/`h2 em` renders exactly that phrase in `<em>`, and its words are the reviewed words,
  *    in all four locales; the cover's phrase is recoloured sunflower below `md`. Watched red by
  *    taking the `<em>` out of one `en` value.
- *  - **"Continue →" (TASK-231).** The drawn arrow icon, mirrored in RTL, no new string.
- *  - **The country select's ink room (TASK-231).** The class that widens the content box past an
- *    italic's overhang is on the country select (the geometry is the e2e's).
  *  - **The date stamps (TASK-232 item 2).** The second name is its own italic line; no arrow; a
  *    stamp with no page has no lift and is no link, a linked one keeps both; two across from `md`.
- *  - **"Occasions →" (item 3).** Drawn with the page's `indexHref` and only then (A20, AC-14).
  *  - **Popular choices (item 5A, TASK-284)** is one sideways row on the phone (AC-49), five
  *    across from `md`; the row is the tab stop only when no card is a link.
  *  - **The destination chips (item 6)** are one scrolling row below `md` (AC-49).
@@ -36,16 +32,11 @@ import { HowItWorks } from "../../src/modules/ui/home/HowItWorks.tsx";
 import { HomeComingUp } from "../../src/modules/ui/home/HomeComingUp.tsx";
 import { HomeOccasionTabs } from "../../src/modules/ui/home/HomeOccasionTabs.tsx";
 import { HomeSelection } from "../../src/modules/ui/home/HomeSelection.tsx";
-import { OccasionTiles } from "../../src/modules/ui/home/OccasionTiles.tsx";
 import type {
   HomeCardView,
   HomeView,
 } from "../../src/modules/ui/home/home-view.ts";
 import { ProofRow } from "../../src/modules/ui/home/ProofRow.tsx";
-import {
-  SELECT_INK_ROOM,
-  SentencePicker,
-} from "../../src/modules/ui/home/SentencePicker.tsx";
 import { ledgerMeta } from "./support/approval.ts";
 
 /** One country-less card, as `homeView()` builds them. */
@@ -261,58 +252,6 @@ describe("one poppy italic phrase in each drawn home heading (TASK-231; A21 clau
       "&",
     );
     expect(h1.split(" ")).toContain("max-[390px]:[&_em]:block");
-  });
-});
-
-describe('"Continue →" and the country select (TASK-231)', () => {
-  const html = render(
-    <SentencePicker locale="en" shopCountries={["PL"]} />,
-    "en",
-  );
-
-  it("draws the arrow icon after Continue, decorative and mirrored in RTL", () => {
-    const button =
-      /<button[^>]*type="submit"[^>]*>(.*?)<\/button>/u.exec(html)?.[1] ?? "";
-    expect(text(button)).toBe("Continue");
-    expect(button).toMatch(
-      /Continue<svg[^>]*class="mirror-in-rtl[^"]*"[^>]*aria-hidden="true"/u,
-    );
-    expect(button).toContain('<path d="M13 6l6 6-6 6"></path>');
-  });
-
-  it("gives the country select its ink room, and only the selects", () => {
-    expect(SELECT_INK_ROOM).toBe(
-      "[inline-size:calc-size(fit-content,_size_+_0.25em)]",
-    );
-    const country =
-      /<select[^>]*data-fo-sentence-country[^>]*>/u.exec(html)?.[0] ?? "";
-    const classes = /class="([^"]*)"/u.exec(country)?.[1]?.split(" ") ?? [];
-    expect(classes).toContain(SELECT_INK_ROOM);
-    expect(classes).toContain("[field-sizing:content]");
-    expect(classes).toContain("pe-[24px]");
-  });
-});
-
-describe('"Occasions →" (TASK-232 item 3; A20, AC-14)', () => {
-  it("links the occasions index beside the heading when the page hands it in", () => {
-    const html = render(
-      <OccasionTiles locale="en" indexHref="/en/occasions" />,
-      "en",
-    );
-    const link =
-      /<a href="\/en\/occasions"[^>]*>(.*?)<\/a>/u.exec(html)?.[1] ?? "";
-    expect(text(link)).toBe("Occasions");
-    expect(link).toContain('class="mirror-in-rtl');
-  });
-
-  it("draws nothing, as text or link, without it", () => {
-    for (const locale of LOCALES) {
-      const html = render(<OccasionTiles locale={locale} />, locale);
-      expect(html, locale).not.toMatch(
-        /href="[^"]*\/(?:occasions|anlaesse|okazje)"/u,
-      );
-      expect(html, locale).not.toContain("mirror-in-rtl");
-    }
   });
 });
 

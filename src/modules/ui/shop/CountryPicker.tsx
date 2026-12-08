@@ -230,7 +230,9 @@ export function CountryPicker({
             autoComplete="off"
             placeholder={searchLabel}
             defaultValue={typed}
-            className={`rounded-field border-field-edge bg-card text-ui text-ink placeholder:text-ink-3 block min-h-(--field-height) w-full border-[1.5px] border-solid ps-[42px] pe-[14px] ${home ? "max-md:min-h-[44px] max-md:[&::-webkit-calendar-picker-indicator]:hidden! max-md:[&::-webkit-search-cancel-button]:hidden" : ""}`}
+            // `fo-country-field` (and its phone half) live in `globals.css`: the header draws this
+            // field twice in every banner (spec 004 AC-103).
+            className={`fo-country-field placeholder:text-ink-3${home ? "fo-country-field-phone" : ""}`}
           />
         </div>
         <button

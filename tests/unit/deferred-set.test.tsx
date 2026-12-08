@@ -29,7 +29,6 @@ import { describe, expect, it } from "vitest";
 
 import { ON_INPUT_CHUNK_MARKERS } from "../../scripts/client-js-budget.ts";
 import { AfterPaint } from "../../src/modules/ui/deferred/AfterPaint.tsx";
-import { SENTENCE_IDS } from "../../src/modules/ui/home/sentence-model.ts";
 import {
   DEFERRED_ISLANDS,
   type DeferredIsland,
@@ -149,11 +148,10 @@ const deferred = DEFERRED_ISLANDS.filter(
 );
 
 describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
-  it("is exactly the motions (with the Menu's Esc), the language popup, the home sentence, the listing sort, the search suggestions and the saved-offer note", () => {
+  it("is exactly the motions (with the Menu's Esc), the language popup, the listing sort, the search suggestions and the saved-offer note", () => {
     expect(DEFERRED_ISLANDS.map((island) => island.id)).toEqual([
       "motions",
       "language-popup",
-      "home-sentence",
       "listing-sort",
       "search-suggest",
       "saved-offer-note",
@@ -225,26 +223,12 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
     });
   });
 
-  it("defers the home sentence's island to the first interaction, mounted by the sentence", () => {
-    expect(
-      DEFERRED_ISLANDS.find((island) => island.id === "home-sentence"),
-    ).toMatchObject({
-      status: "deferred",
-      trigger: "interaction",
-      control: "#send",
-      module: "src/modules/ui/home/SentenceIsland.tsx",
-      chunk: "src/modules/ui/deferred/lazyIslands.ts",
-      loader: "src/modules/ui/deferred/InteractionLoaders.tsx",
-      mountedBy: "src/modules/ui/home/SentencePicker.tsx",
-      mounts: "SentenceLoader",
-      marker: "fo:deferred:home-sentence",
-    });
-  });
-
-  it("names each interaction island's control by the id or attribute its server component writes", () => {
-    expect(
-      DEFERRED_ISLANDS.find((island) => island.id === "home-sentence")?.control,
-    ).toBe(`#${SENTENCE_IDS.form}`);
+  it("names a control for every interaction island, and the Menu's control is MenuSheet's attribute", () => {
+    for (const island of DEFERRED_ISLANDS) {
+      expect(island.control !== null, island.id).toBe(
+        island.trigger === "interaction",
+      );
+    }
     expect(code(byPath("src/modules/ui/layout/MenuSheet.tsx"))).toMatch(
       /^\s*data-fo-menu=""$/mu,
     );
@@ -409,7 +393,7 @@ describe("AfterPaint renders nothing until it is time (clause 3: the first paint
   it("renders no markup on the server on interaction, whatever its children", () => {
     expect(
       renderToStaticMarkup(
-        <AfterPaint island="home-sentence" on="interaction" control="#send">
+        <AfterPaint island="listing-sort" on="interaction" control="#sort">
           <p>island</p>
         </AfterPaint>,
       ),

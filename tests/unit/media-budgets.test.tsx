@@ -30,7 +30,7 @@ import { checkVariants } from "../../seed/media-variants.ts";
 import type { MediaSlot } from "../../seed/schema/media.ts";
 import { MEDIA_ORIGIN } from "../../src/lib/media-origin.ts";
 import { loadMessages } from "../../src/modules/i18n";
-import { OccasionTiles } from "../../src/modules/ui/home/OccasionTiles.tsx";
+import { MediaAsset } from "../../src/modules/ui/media/MediaAsset.tsx";
 import {
   committedMediaManifest,
   setMediaManifest,
@@ -169,6 +169,7 @@ describe("T-15: the imagery in the manifest is inside every byte cap (AC-15)", (
 /* T-20 — the data-flip proof (AC-20).                                        */
 /* -------------------------------------------------------------------------- */
 
+/** One `tile` slot drawing the flipped asset, as any page's `MediaAsset` does. */
 function renderTiles(locale: string): string {
   return renderToStaticMarkup(
     <NextIntlClientProvider
@@ -176,7 +177,11 @@ function renderTiles(locale: string): string {
       messages={loadMessages(locale, ["home", "media", "occasions", "a11y"])}
       timeZone="UTC"
     >
-      <OccasionTiles locale={locale} />
+      <MediaAsset
+        assetId="home-occasion-sympathy"
+        locale={locale}
+        slot="tile"
+      />
     </NextIntlClientProvider>,
   );
 }
@@ -344,7 +349,6 @@ describe("T-22: rendering a photograph costs zero client bytes (AC-22)", () => {
         join("src/modules/ui/media", name),
       ),
       "src/modules/ui/home/HomeHero.tsx",
-      "src/modules/ui/home/OccasionTiles.tsx",
       "src/modules/ui/home/HomeSelection.tsx",
       "src/modules/ui/home/HomeCardGrid.tsx",
     ];

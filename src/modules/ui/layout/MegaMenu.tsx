@@ -324,16 +324,6 @@ function PanelBody({
   );
 }
 
-/**
- * The six summaries (`.cm-sum`): 44 px, the label in ink-2 and the chevron; open, the sage wash,
- * ink and the chevron turned up.
- */
-const SUMMARY = [
-  "text-ink-muted text-ui inline-flex min-h-(--target-min) cursor-pointer list-none items-center gap-[7px] rounded-full px-[11px] whitespace-nowrap select-none [&::-webkit-details-marker]:hidden",
-  "after:size-[6px] after:-translate-y-[2px] after:rotate-45 after:border-e-[1.5px] after:border-b-[1.5px] after:border-current after:opacity-70 after:content-['']",
-  "group-open/mega:bg-sage-wash group-open/mega:text-ink group-open/mega:after:translate-y-[2px] group-open/mega:after:-rotate-[135deg]",
-].join(" ");
-
 export interface MegaMenuNavProps {
   readonly model: MegaMenuModel;
   /** The document's locale; a pseudo-locale has no menu (its model is empty). */
@@ -367,7 +357,9 @@ export function MegaMenuNav({
               data-fo-mega={panel.id}
               name={MEGA_MENU_GROUP}
             >
-              <summary className={SUMMARY} data-fo-mega-summary={panel.id}>
+              {/* `.cm-sum`: 44 px, the label in ink-2 and the chevron; open, the sage wash, ink and the
+                  chevron turned up (`fo-mega-sum` in `globals.css`, out of every banner's bytes). */}
+              <summary className="fo-mega-sum" data-fo-mega-summary={panel.id}>
                 {label(t, panel.labelKey)}
               </summary>
               <PanelBody locale={locale} panel={panel} t={t} />
@@ -410,9 +402,7 @@ export function MegaMenuAccordions({
           data-fo-menu-accordion={panel.id}
           key={panel.id}
         >
-          <summary className="display text-ink after:font-body after:text-link flex min-h-[56px] cursor-pointer list-none items-center justify-between text-[21px] select-none after:text-[22px] after:font-bold after:content-['+'] group-open/acc:after:content-['−'] [&::-webkit-details-marker]:hidden">
-            {label(t, panel.labelKey)}
-          </summary>
+          <summary className="fo-acc-sum">{label(t, panel.labelKey)}</summary>
           <div className={ACCORDION_BODY}>
             <PanelColumns locale={locale} panel={panel} t={t} />
           </div>

@@ -42,7 +42,7 @@ export const SECTIONS = [
   // label — which no Phase-0 page can reach, because no imagery is committed yet.
   "Media asset states",
   "Home hero and finder",
-  // TASK-053: the rest of the locale home — the occasion-date strip, the occasion tiles, the
+  // TASK-053: the rest of the locale home — the occasion-date strip, the
   // explainer, the FAQ and the trust strip — so a reviewer sees the five sections and their photo
   // placeholders in one screenshot and one axe run, at a heading level that does not fight the
   // gallery's own `<h2>`s.
@@ -560,8 +560,6 @@ export const MEDIA_SLOT_CAPTION = "slot · sizes · reserved ratio";
  * and `tests/a11y/home.spec.ts`).
  */
 export const HOME_SECTION_STATES = {
-  occasions:
-    "OccasionTiles \u00b7 unpublished-occasion \u2014 the six tiles as text and photo placeholders, 2-up mobile and 3-up desktop. Spec 008 flips `published` and the same loop renders links; the published branch is covered by the mocked-registry assertions in `tests/unit/ui-home.test.tsx`.",
   howItWorks:
     "HowItWorks \u00b7 default \u2014 the round-2 explainer: the cross-border paragraph, the `01/02/03` steps and the guarantee label as text, because `/{locale}/guarantee` is an unpublished `site-links.ts` target. The band's photograph is a placeholder with no `<img>`.",
   faq: "HomeFaq \u00b7 default \u2014 five native `<details>` disclosures, all closed, and the help-centre label as text. Zero client JavaScript: the disclosure is the platform's.",

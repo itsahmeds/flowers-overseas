@@ -1,28 +1,25 @@
 /**
- * The locale home's five lower sections (spec 004 §2 "Locale-home skeleton" and "Trust strip",
+ * The locale home's lower sections (spec 004 §2 "Locale-home skeleton" and "Trust strip",
  * §13's 2026-09-08 resolution note, design round 6, §14 A5, **AC-10**, AC-14, **AC-15**,
  * **AC-16**; TASK-053).
  *
  * Rendered with `react-dom/server` against the **real** `messages/*.json` through the provider the
  * document layout uses — `tests/unit/ui-home.test.tsx`'s pattern — so the asserted copy is the
  * shipped copy. What is here is every property that is a fact about the markup: the sections'
- * structure, the honesty rules that can only be checked by looking at what renders, and both
- * branches of the `published` flag spec 008 will flip. Layout at the two artboard geometries, the
+ * structure and the honesty rules that can only be checked by looking at what renders. Layout at the two artboard geometries, the
  * four locales in a browser and axe are the e2e, visual and a11y files'.
  */
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { NextIntlClientProvider } from "next-intl";
 
-import { OCCASION_TILES } from "../../src/config/occasions.ts";
 import { loadMessages } from "../../src/modules/i18n";
 import { HomeFaq, FAQ_ENTRIES } from "../../src/modules/ui/home/HomeFaq.tsx";
 import {
   HOW_IT_WORKS_STEPS,
   HowItWorks,
 } from "../../src/modules/ui/home/HowItWorks.tsx";
-import { OccasionTiles } from "../../src/modules/ui/home/OccasionTiles.tsx";
 import {
   TRUST_CLAIMS,
   TrustStrip,
@@ -32,7 +29,7 @@ import { dayCountIn } from "../support/day-count.ts";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 
-/** The namespaces these five sections read. */
+/** The namespaces these sections read. */
 const NAMESPACES = [
   "home",
   "faq",
@@ -70,132 +67,9 @@ function hrefs(html: string): string[] {
   return [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? "");
 }
 
-const tiles = (locale: string): string =>
-  render(<OccasionTiles locale={locale} />, locale);
 const explainer = (locale: string): string => render(<HowItWorks />, locale);
 const faq = (locale: string): string => render(<HomeFaq />, locale);
 const trust = (locale: string): string => render(<TrustStrip />, locale);
-
-afterEach(() => {
-  vi.resetModules();
-  vi.doUnmock("../../src/config/occasions.ts");
-});
-
-describe("the occasion tiles", () => {
-  it("renders the artboards' six tiles with their names and subtitles", () => {
-    const html = tiles("en");
-    const rendered = text(html);
-
-    expect([...html.matchAll(/<li/g)]).toHaveLength(OCCASION_TILES.length);
-    for (const fragment of [
-      "Shop by occasion",
-      "What is the occasion?",
-      "Birthday",
-      "Any day of the year",
-      "Name day",
-      // The line that explains the Polish tradition a German buyer is here for.
-      "Imieniny, the Polish tradition",
-      "Anniversary",
-      "Sympathy",
-      "Just because",
-      "New baby",
-      "Soft colours, no lilies",
-    ]) {
-      expect(rendered, fragment).toContain(fragment);
-    }
-  });
-
-  it("links none of them without the catalogue's hub set (AC-14)", () => {
-    expect(hrefs(tiles("en"))).toEqual([]);
-    for (const tile of OCCASION_TILES) {
-      expect(tiles("en")).toContain(`data-fo-occasion="${tile.id}"`);
-    }
-  });
-
-  it("renders the founder's six photographs, one per tile, lazily (TASK-080)", () => {
-    const html = tiles("en");
-
-    expect([...html.matchAll(/data-fo-media-slot="tile"/g)]).toHaveLength(
-      OCCASION_TILES.length,
-    );
-    expect([...html.matchAll(/<img/g)]).toHaveLength(OCCASION_TILES.length);
-    expect(html).toContain('sizes="(min-width: 768px) 17vw, 50vw"');
-    // Below the fold on both artboards, so every tile is lazy and none is the LCP candidate.
-    expect([...html.matchAll(/loading="lazy"/g)]).toHaveLength(
-      OCCASION_TILES.length,
-    );
-    expect(html).not.toContain('fetchPriority="high"');
-    expect(html).not.toContain("Photography to supply");
-  });
-
-  it("falls back to the captioned box and no `<img>` in a locale with no alt text", () => {
-    // `plan/07` §8 and spec 006 AC-18: a missing translation degrades to something honest, never
-    // to an English sentence read aloud on a non-English page. `ar-XB` has no alt text and never
-    // will, so it is the locale that reaches the arm without editing the dataset.
-    const html = tiles("ar-XB");
-
-    expect(html).not.toContain("<img");
-    expect([
-      ...html.matchAll(/data-fo-media-placeholder="noAlt"/g),
-    ]).toHaveLength(OCCASION_TILES.length);
-    expect(html).toContain("aspect-[4/5]");
-    expect(html).toContain("rounded-arch");
-  });
-
-  it("renders a link per tile once `published` is flipped, from the same loop", async () => {
-    vi.doMock("../../src/config/occasions.ts", async () => {
-      const actual = await vi.importActual<
-        typeof import("../../src/config/occasions.ts")
-      >("../../src/config/occasions.ts");
-      return {
-        ...actual,
-        isOccasionPagePublished: (id: string) => id === "nameDay",
-      };
-    });
-
-    const { OccasionTiles: Tiles } =
-      await import("../../src/modules/ui/home/OccasionTiles.tsx");
-
-    expect(hrefs(render(<Tiles locale="en" />, "en"))).toEqual([
-      "/en/occasions/name-day",
-    ]);
-    expect(hrefs(render(<Tiles locale="de" />, "de"))).toEqual([
-      "/de/anlaesse/namenstag",
-    ]);
-    expect(hrefs(render(<Tiles locale="pl" />, "pl"))).toEqual([
-      "/pl/okazje/imieniny",
-    ]);
-  });
-
-  it("links each tile to its occasion hub when the page hands the hub in (A20; TASK-177)", () => {
-    const html = render(
-      <OccasionTiles
-        locale="en"
-        hubHrefs={{
-          birthday: "/en/occasions/birthday",
-          new_baby: "/en/occasions/new-baby",
-        }}
-      />,
-      "en",
-    );
-
-    expect(hrefs(html)).toEqual([
-      "/en/occasions/birthday",
-      "/en/occasions/new-baby",
-    ]);
-  });
-
-  it("renders in every launch locale, with one item per tile", () => {
-    for (const locale of LOCALES) {
-      expect([...tiles(locale).matchAll(/<li/g)].length, locale).toBe(
-        OCCASION_TILES.length,
-      );
-    }
-  });
-});
-
-// "Coming up in Poland" left the home (spec 004 §14 A-founder-2026-10-24a items 4.6 and 13;
-// TASK-387): "Coming up" over every shop country is `tests/unit/home-v3.test.tsx`.
 
 describe("the how-it-works explainer", () => {
   it("renders the round-2 artboard's eyebrow, headline and cross-border paragraph", () => {

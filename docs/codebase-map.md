@@ -486,7 +486,6 @@ task actually touches.
 | `api/reminders/route.ts` | `POST /api/reminders` — the occasion-reminder… | 004 |
 | `api/reminders/unsubscribe/route.ts` | POST: the occasion reminder's one-click stop… | 018 |
 | `api/search/suggest/route.ts` | The search suggestions endpoint (POST only,… | 045 |
-| `api/send/[locale]/route.ts` | `GET /api/send/{locale}` — the home sentence… | 004 |
 | `api/waitlist/[locale]/[act]/route.ts` | The waitlist email's confirm and stop links | 004 |
 | `api/waitlist/[locale]/join/[[...rest]]/route.ts` | The waitlist form's POST: one row, one… | 004 |
 | `api/webhooks/airwallex/route.ts` | POST: Airwallex webhook endpoint, verify, store… | 014 |

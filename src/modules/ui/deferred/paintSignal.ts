@@ -13,8 +13,7 @@
  *     given a `control` selector, on that control alone (its descendants included). A visitor who reaches for a control gets its island at once, and the native
  *     element underneath (`<details>`, `<a>`, `<select>`) has already honoured the tap (clause 3).
  *
- * An island that only matters once the visitor acts on its control (the Menu's `Esc`, the
- * sentence's possessive) waits for 2 alone, on that control: a page load that nobody touches,
+ * An island that only matters once the visitor acts on its control (the Menu's `Esc`) waits for 2 alone, on that control: a page load that nobody touches,
  * which is what Lighthouse measures, never requests it, and neither does typing in another form
  * (`tests/e2e/checkout-ui.spec.ts` counts the requests a checkout field makes).
  *
@@ -34,7 +33,7 @@
  *  - `focusin`: a keyboard or a screen reader reaching the control. Every key on a control comes
  *    after its focus, so `keydown` would add nothing on a control.
  *  - `input`: what assistive technology and autofill send without a pointer or a focus (a value
- *    set on the sentence's select).
+ *    set on a select).
  *
  * Nothing more: every byte here is in every page load, inside the 131,072 B budget.
  */

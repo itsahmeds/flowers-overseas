@@ -13,7 +13,7 @@
  * **No date is typed anywhere.** Every row's date is `occasionDate(rule, year)`'s answer for the
  * destination, rendered by spec 003's `formatDate` in the page's locale, so "Sunday 1 November
  * 2026" in `en` is "Sonntag, 1. November 2026" in `de` with no second implementation and no
- * literal in a message. The instant is midday UTC, `occasion-model.ts`'s rule: a `YYYY-MM-DD` is
+ * literal in a message. The instant is midday UTC: a `YYYY-MM-DD` is
  * a calendar date rather than an instant, and midday is the hour that lands on the same date in
  * every European zone.
  *

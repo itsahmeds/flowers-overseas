@@ -18,8 +18,8 @@
  *    load by itself, and its chunk's resource-timing `startTime` must be later than the LCP's (its
  *    render time). Red with the motion module imported eagerly again (spec 004 §14
  *    A-founder-2026-10-19a, T-60 amended): its chunk then starts before the LCP.
- *  - An island with `trigger: "interaction"` (the sentence) must not be
- *    requested at all by a page load nobody touches, the popup's own focus included. After the
+ *  - An island with `trigger: "interaction"` (none today: the home sentence left with TASK-543) must
+ *    not be requested at all by a page load nobody touches, the popup's own focus included. After the
  *    first interaction with its control it loads, and its chunk starts after the LCP too.
  *
  * The URL set is `tests/fixtures/seo/lighthouse-urls.json`, the one the `lighthouse` job audits.
@@ -123,7 +123,7 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
     );
   });
 
-  test("the URL set is the lighthouse job's, and the set has islands of both kinds to check", () => {
+  test("the URL set is the lighthouse job's, and the set's islands are the ones checked", () => {
     expect(URLS).toContain("/en");
     expect(URLS).toContain("/en-gb");
     expect(URLS).toContain("/de");
@@ -133,8 +133,9 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
     ).toEqual([
       "motions:paint",
       "language-popup:paint",
-      "home-sentence:interaction",
       "listing-sort:paint",
+      "search-suggest:paint",
+      "saved-offer-note:paint",
     ]);
   });
 
@@ -188,7 +189,7 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
 
       // The interaction islands, and the popup on the committed registry: not one byte of them on
       // a load nobody touched.
-      for (const id of ["home-sentence", "language-popup"] as const) {
+      for (const id of ["language-popup"] as const) {
         expect
           .soft(
             untouched
@@ -199,8 +200,8 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
           .toEqual([]);
       }
 
-      // The first interaction with its control loads each interaction island. The sentence's was
-      // the home's; the v3 home draws no sentence (TASK-386), so no audited page has one today.
+      // The first interaction with its control loads each interaction island; the set has none
+      // today (the home sentence left with TASK-543).
       const interaction: readonly DeferredIslandId[] = [];
       await page.waitForFunction(
         (marks) =>
