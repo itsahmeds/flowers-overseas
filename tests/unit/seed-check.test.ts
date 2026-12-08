@@ -1421,9 +1421,11 @@ describe("§11: a locale or a country cannot look ready in CI while it is gated 
     // delegated record run (record-approval-428.py) recorded its changed rows: 102 rows again,
     // 84 products, 10 categories and 8 occasions unreviewed. TASK-534 (QA-09) corrected the stem
     // counts of 3 more category rows and 1 more occasion row reviewed under TASK-073: 106.
+    // TASK-538 recorded 7 of them as delegated approvals (categories romance, roses, lilies,
+    // sunflowers, gerberas, mixed; occasion romance): 99.
     const en = byLocale.get("en");
     expect(en?.ready).toBe(false);
-    expect((en?.rows ?? 0) - (en?.reviewed ?? 0)).toBe(106);
+    expect((en?.rows ?? 0) - (en?.reviewed ?? 0)).toBe(99);
     for (const locale of launchLocales) {
       expect(byLocale.has(locale), locale).toBe(true);
     }
