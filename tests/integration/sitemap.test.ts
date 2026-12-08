@@ -217,11 +217,12 @@ describe(
           (await localeSitemapDocument(locale, INDEXING)) ?? "",
         );
         // Every child but `products.xml`, which stays empty while no destination is operational
-        // (spec 009 AC-19) and is therefore absent, not listed empty.
+        // (spec 009 AC-19), and `editorial.xml`, empty while no blog post is published (spec 044
+        // AC-10): each is therefore absent, not listed empty.
         expect(children.map((child) => child.loc)).toEqual(
-          SITEMAP_CHILDREN.filter((child) => child !== "products").map(
-            (child) => `${ORIGIN}/sitemaps/${locale}/${child}.xml`,
-          ),
+          SITEMAP_CHILDREN.filter(
+            (child) => child !== "products" && child !== "editorial",
+          ).map((child) => `${ORIGIN}/sitemaps/${locale}/${child}.xml`),
         );
         listings += (await listingRows(locale, INDEXING)).length;
       }
@@ -424,13 +425,14 @@ describe(
     });
 
     it("announces no listing URL whose document says noindex: an unreviewed hub is absent", async () => {
-      // `/en/flowers/roses` exists (a category hub with products) and its copy row is unreviewed,
-      // so its own document is `noindex,follow`, and it must be in no sitemap.
-      const roses = `${ORIGIN}/en/flowers/roses`;
-      const metadata = await listingMetadata(roses);
+      // `/en/flowers/tulips` exists (a category hub with products) and its copy row is unreviewed,
+      // so its own document is `noindex,follow`, and it must be in no sitemap. (Roses was the
+      // example until its copy was reviewed; TASK-434.)
+      const tulips = `${ORIGIN}/en/flowers/tulips`;
+      const metadata = await listingMetadata(tulips);
       expect(metadata.robots).toBe("noindex,follow");
       const announced = (await crawl(INDEXING)).map((url) => url.loc);
-      expect(announced).not.toContain(roses);
+      expect(announced).not.toContain(tulips);
     });
 
     it("announces no country-scoped listing while no destination is operational (Phase 0)", async () => {
