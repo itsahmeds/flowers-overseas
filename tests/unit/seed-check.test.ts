@@ -906,7 +906,8 @@ describe("spec 008 AC-2: listing slugs and hub intros (TASK-106)", () => {
     () => {
       const sentence = tree.floristSentences.get("de");
       expect(sentence).toBeDefined();
-      const closing = sentence ?? "";
+      // The row is a category intro, so it closes with the hub sentence.
+      const closing = sentence?.hub ?? "";
       const closingWords = closing.split(/\s+/u).length;
       const intro = (words: number): string =>
         `${Array.from({ length: words - closingWords }, (_, index) => `wort${String(index)}`).join(" ")}. ${closing}`;

@@ -3613,6 +3613,16 @@
     ],
     [
       "message",
+      "catalog.hubFloristSentence",
+      "en",
+      "5a6cc247d18912681e7e0a475074208aa641984894d72ca049e9a4dddc242a8d",
+      null,
+      "approved",
+      "import",
+      "2026-10-04"
+    ],
+    [
+      "message",
       "catalog.price.equivalents",
       "en",
       "eb93eb3463c61fd81feeb9921dd48a7aaef987149c089c3f768313d1389c854f",

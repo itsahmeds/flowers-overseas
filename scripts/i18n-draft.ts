@@ -464,7 +464,9 @@ export function restampCatalogueCopy(options: {
 /** The `<entity>:<key>` arguments after `--restamp-copy`, up to the next flag. */
 export function restampArgs(argv: readonly string[]): readonly string[] {
   const start = argv.indexOf("--restamp-copy") + 1;
-  const end = argv.findIndex((arg, index) => index >= start && arg.startsWith("--"));
+  const end = argv.findIndex(
+    (arg, index) => index >= start && arg.startsWith("--"),
+  );
   return argv.slice(start, end === -1 ? argv.length : end);
 }
 

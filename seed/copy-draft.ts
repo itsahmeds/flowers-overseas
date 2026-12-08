@@ -452,7 +452,8 @@ function restampRow(
   hash: string,
 ): { readonly row: SeedCopy; readonly action: CopyDraftAction } {
   if (protectedRow(row)) {
-    const fresh = row.sourceHash === hash && keepFreshRow(row, sentence) === row;
+    const fresh =
+      row.sourceHash === hash && keepFreshRow(row, sentence) === row;
     return { row, action: fresh ? "kept" : "stale" };
   }
   const restamped = { ...keepFreshRow(row, sentence), sourceHash: hash };

@@ -26,8 +26,9 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { closingSentencesFor } from "../../scripts/i18n-draft.ts";
 import {
   BANNED_SUPERLATIVES,
   COPY_DRAFT_LOCALES,
@@ -35,6 +36,7 @@ import {
   COPY_WORD_MAX,
   COPY_WORD_MIN,
   FLORIST_SENTENCE_KEY,
+  HUB_FLORIST_SENTENCE_KEY,
   SEED_COPY_ENTITIES,
   type SeedCopyFileEntity,
   asciiFoldSlug,
@@ -46,23 +48,27 @@ import {
   copySourceHash,
   duplicateDescriptions,
   seedCopyPath,
+  stripFloristSentence,
   wordCount,
   withFloristSentence,
 } from "../../seed/copy.ts";
 import {
   draftCopyLocale,
+  echoCopyDraftProvider,
+  formatCopyDraftReport,
   readCopyFile,
+  restampCopyLocale,
   syncCopyLocale,
 } from "../../seed/copy-draft.ts";
 import { SeedCopySchema } from "../../seed/schema/copy.ts";
 import { copyFileSchema } from "../../seed/schema/files.ts";
-import { ledgerMeta } from "./support/approval.ts";
+import { ledgerMeta, messageApproval } from "./support/approval.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 
 const messages = JSON.parse(
   readFileSync(join(repoRoot, "messages/en.json"), "utf8"),
-) as { catalog: { floristSentence: string } };
+) as { catalog: { floristSentence: string; hubFloristSentence: string } };
 const meta = ledgerMeta("en") as Record<
   string,
   {
@@ -75,11 +81,20 @@ const meta = ledgerMeta("en") as Record<
 >;
 const SENTENCE = messages.catalog.floristSentence;
 /** `de`'s own closing sentence, authored by TASK-106 (human, unreviewed) so German intros close in German. */
-const DE_SENTENCE = (
+const DE_CATALOG = (
   JSON.parse(readFileSync(join(repoRoot, "messages/de.json"), "utf8")) as {
-    catalog: { floristSentence: string };
+    catalog: { floristSentence: string; hubFloristSentence: string };
   }
-).catalog.floristSentence;
+).catalog;
+const DE_SENTENCE = DE_CATALOG.floristSentence;
+/** The hub intros' closing sentence (spec 006 §14 A-orchestrator-2026-12-09b). */
+const HUB_SENTENCE = messages.catalog.hubFloristSentence;
+/** `en`'s two closing sentences, and `de`'s. */
+const EN_CLOSING = { product: SENTENCE, hub: HUB_SENTENCE } as const;
+const DE_CLOSING = {
+  product: DE_SENTENCE,
+  hub: DE_CATALOG.hubFloristSentence,
+} as const;
 
 const products = JSON.parse(
   readFileSync(join(repoRoot, "seed/data/products.json"), "utf8"),
@@ -157,7 +172,7 @@ function ofWords(words: number) {
 }
 
 const context = {
-  floristSentence: SENTENCE,
+  closingSentences: EN_CLOSING,
   file: "copy/en/products.json",
   source: true,
 };
@@ -461,7 +476,7 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
     for (const entity of SEED_COPY_ENTITIES) {
       expect(
         copyProblems(rowsOf("en", entity), {
-          floristSentence: SENTENCE,
+          closingSentences: EN_CLOSING,
           file: seedCopyPath("en", entity),
           source: true,
         }),
@@ -593,9 +608,14 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
     }
   });
 
-  it("ends every description with the one message key's sentence", () => {
+  it("ends every description with its entity's message key sentence", () => {
     for (const row of allRows("en")) {
-      expect(row.descriptionMd?.endsWith(SENTENCE)).toBe(true);
+      expect(
+        row.descriptionMd?.endsWith(
+          row.entity === "product" ? SENTENCE : HUB_SENTENCE,
+        ),
+        `${row.entity}:${row.key}`,
+      ).toBe(true);
     }
     // The sentence is authored once, in the catalogue, and is not a literal in any component. Its
     // present-tense wording is the exact string the founder attested on 2026-10-04 (TASK-192).
@@ -700,8 +720,8 @@ describe("AC-5: the drafter is deterministic, protective and refuses the source 
     const report = draftCopyLocale({
       root: repoRoot,
       locale: "de",
-      floristSentence: DE_SENTENCE,
-      sourceFloristSentence: SENTENCE,
+      closingSentences: DE_CLOSING,
+      sourceClosingSentences: EN_CLOSING,
       dryRun: true,
     });
     expect(report.files).toHaveLength(SEED_COPY_ENTITIES.length);
@@ -728,8 +748,8 @@ describe("AC-5: the drafter is deterministic, protective and refuses the source 
     draftCopyLocale({
       root,
       locale: "pl",
-      floristSentence: SENTENCE,
-      sourceFloristSentence: SENTENCE,
+      closingSentences: EN_CLOSING,
+      sourceClosingSentences: EN_CLOSING,
       dryRun: true,
     });
     expect(
@@ -760,8 +780,8 @@ describe("AC-5: the drafter is deterministic, protective and refuses the source 
     const report = draftCopyLocale({
       root,
       locale: "de",
-      floristSentence: SENTENCE,
-      sourceFloristSentence: SENTENCE,
+      closingSentences: EN_CLOSING,
+      sourceClosingSentences: EN_CLOSING,
     });
     const productFile = report.files.find((entry) =>
       entry.path.endsWith("products.json"),
@@ -782,7 +802,11 @@ describe("AC-5: the drafter is deterministic, protective and refuses the source 
     const reworded =
       "Kwiaty przygotowuje nasza kwiaciarnia w miescie odbiorcy.";
     for (const locale of ["en", "en-gb", "pl"]) {
-      syncCopyLocale({ root, locale, floristSentence: reworded });
+      syncCopyLocale({
+        root,
+        locale,
+        closingSentences: { product: reworded, hub: reworded },
+      });
     }
     for (const locale of ["en", "en-gb", "pl"]) {
       for (const entity of SEED_COPY_ENTITIES) {
@@ -796,7 +820,7 @@ describe("AC-5: the drafter is deterministic, protective and refuses the source 
     const second = syncCopyLocale({
       root,
       locale: "pl",
-      floristSentence: reworded,
+      closingSentences: { product: reworded, hub: reworded },
     });
     expect(second.files.every((file) => !file.changed)).toBe(true);
     const first = readCopyFile(root, "en", "product")?.[0];
@@ -816,8 +840,8 @@ describe("AC-5: the drafter is deterministic, protective and refuses the source 
       draftCopyLocale({
         root: repoRoot,
         locale: COPY_SOURCE_LOCALE,
-        floristSentence: SENTENCE,
-        sourceFloristSentence: SENTENCE,
+        closingSentences: EN_CLOSING,
+        sourceClosingSentences: EN_CLOSING,
         dryRun: true,
       }),
     ).toThrow(/authored, never drafted/u);
@@ -998,5 +1022,287 @@ describe("spec 006 §7: the `media.*` and catalogue message keys exist and are f
     ]) {
       expect(catalogue[`catalog.descriptor.form.${form}`]).toBeDefined();
     }
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Spec 006 §14 A-orchestrator-2026-12-09b (TASK-269): T-34 and T-35.          */
+/* -------------------------------------------------------------------------- */
+
+/** B2, approved verbatim by the founder on 2026-10-04 (spec 004 §14 A23 clause 6). */
+const B2 =
+  "Our florist in the recipient's town makes every one by hand and hands it over in person.";
+
+/** A temporary tree: the copy files and the message catalogues. */
+function copyTree(): string {
+  const root = mkdtempSync(join(tmpdir(), "fo-copy-269-"));
+  for (const dir of ["seed/data/copy", "messages"]) {
+    cpSync(join(repoRoot, dir), join(root, dir), { recursive: true });
+  }
+  return root;
+}
+
+function copyBytes(root: string, locale: string, entity: SeedCopyFileEntity) {
+  return readFileSync(
+    join(root, "seed/data", seedCopyPath(locale, entity)),
+    "utf8",
+  );
+}
+
+/** Rewrite one row of a copy file in `root`. */
+function editCopyRow(
+  root: string,
+  locale: string,
+  entity: SeedCopyFileEntity,
+  key: string,
+  edit: (row: Record<string, unknown>) => Record<string, unknown>,
+): void {
+  const path = join(root, "seed/data", seedCopyPath(locale, entity));
+  const file = JSON.parse(readFileSync(path, "utf8")) as {
+    rows: Record<string, unknown>[];
+  };
+  file.rows = file.rows.map((row) => (row.key === key ? edit(row) : row));
+  writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`, "utf8");
+}
+
+describe("T-34: hub intros close with `catalog.hubFloristSentence`, products with `catalog.floristSentence`", () => {
+  const hubRow = (descriptionMd: string) =>
+    fixture({
+      entity: "category",
+      key: "bouquet",
+      name: "Hand-tied bouquets",
+      slug: "hand-tied-bouquets",
+      descriptionMd,
+    });
+
+  it("fails a hub row that ends with the product sentence, naming the file, key, locale and expected key", () => {
+    const problems = copyProblems(
+      [hubRow(withFloristSentence("stem ".repeat(60).trim() + ".", SENTENCE))],
+      { ...context, file: "copy/en/categories.json" },
+    ).filter((problem) => problem.rule === "floristSentence");
+    expect(problems).toHaveLength(1);
+    expect(problems[0]?.file).toBe("copy/en/categories.json");
+    expect(problems[0]?.key).toBe("bouquet");
+    expect(problems[0]?.message).toContain("`en`");
+    expect(problems[0]?.message).toContain(`\`${HUB_FLORIST_SENTENCE_KEY}\``);
+  });
+
+  it("fails a product row that ends with the hub sentence, naming the product key", () => {
+    const problems = copyProblems(
+      [
+        fixture({
+          descriptionMd: withFloristSentence(
+            "stem ".repeat(55).trim() + ".",
+            HUB_SENTENCE,
+          ),
+        }),
+      ],
+      context,
+    ).filter((problem) => problem.rule === "floristSentence");
+    expect(problems).toHaveLength(1);
+    expect(problems[0]?.key).toBe("FO-BQ-001");
+    expect(problems[0]?.message).toContain(`\`${FLORIST_SENTENCE_KEY}\``);
+  });
+
+  it("passes every committed row of every locale against its own locale's two sentences", () => {
+    for (const locale of ["en", "en-gb", "de", "pl"]) {
+      const sentences = closingSentencesFor(repoRoot, locale);
+      for (const entity of SEED_COPY_ENTITIES) {
+        const rows = readCopyFile(repoRoot, locale, entity) ?? [];
+        expect(
+          copyProblems(rows, {
+            closingSentences: sentences,
+            file: seedCopyPath(locale, entity),
+            source: false,
+          }).filter((problem) => problem.rule === "floristSentence"),
+          `${locale} ${entity}`,
+        ).toEqual([]);
+      }
+      expect(sentences.hub, locale).not.toBe(sentences.product);
+    }
+  });
+
+  it("pins B2 and A7 in `en`, and carries the founder's 2026-10-04 record of B2", () => {
+    expect(HUB_SENTENCE).toBe(B2);
+    const bouquet = rowsOf("en", "category").find(
+      (row) => row.key === "bouquet",
+    );
+    expect(bouquet?.descriptionMd).toContain(
+      "The size you choose is the size that is made.",
+    );
+    expect(bouquet?.descriptionMd).not.toContain(
+      "Prices on this page include delivery and local tax",
+    );
+    const approval = messageApproval("en", HUB_FLORIST_SENTENCE_KEY);
+    expect(approval.reviewed).toBe(true);
+    expect(approval.reviewedBy).toMatch(
+      /^founder, 2026-10-04: approved B2 verbatim/u,
+    );
+  });
+
+  it("`--sync-copy` after an `en` hub-key edit changes exactly the `en` and `en-gb` hub rows and no product row", () => {
+    const root = copyTree();
+    const moved = "Our florist makes it by hand.";
+    const before = new Map(
+      ["en", "en-gb"].flatMap((locale) =>
+        SEED_COPY_ENTITIES.map((entity) => [
+          `${locale}/${entity}`,
+          readCopyFile(root, locale, entity) ?? [],
+        ]),
+      ),
+    );
+    for (const locale of ["en", "en-gb"]) {
+      syncCopyLocale({
+        root,
+        locale,
+        closingSentences: { product: SENTENCE, hub: moved },
+      });
+    }
+    for (const [id, rows] of before) {
+      const [locale = "", entity = "product"] = id.split("/") as [
+        string,
+        SeedCopyFileEntity,
+      ];
+      const after = readCopyFile(root, locale, entity) ?? [];
+      after.forEach((row, index) => {
+        const was = rows[index];
+        if (entity === "product") {
+          expect(row, `${id} ${row.key}`).toEqual(was);
+        } else {
+          expect(row.descriptionMd, `${id} ${row.key}`).toBe(
+            replaceTrailingSentence(was?.descriptionMd ?? "", moved),
+          );
+          expect(row.descriptionMd).not.toBe(was?.descriptionMd);
+        }
+      });
+    }
+  });
+});
+
+describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing else", () => {
+  /** A tree whose `en` bouquet intro moved and whose `de` bouquet intro is an unreviewed machine draft ending with the old sentence. */
+  function movedTree(): string {
+    const root = copyTree();
+    editCopyRow(root, "en", "category", "bouquet", (row) => ({
+      ...row,
+      descriptionMd: `Moved. ${String(row.descriptionMd)}`,
+    }));
+    editCopyRow(root, "de", "category", "bouquet", (row) => ({
+      ...row,
+      descriptionMd: replaceTrailingSentence(
+        String(row.descriptionMd),
+        DE_SENTENCE,
+      ),
+      translationStatus: "machine",
+    }));
+    editCopyRow(root, "de", "category", "roses", (row) => ({
+      ...row,
+      sourceHash: "2".repeat(64),
+    }));
+    editCopyRow(root, "de", "category", "plant", (row) => ({
+      ...row,
+      translationStatus: "machine",
+      sourceHash: "3".repeat(64),
+    }));
+    return root;
+  }
+
+  it("refuses to run without a list and writes nothing, in the function and on the command line", () => {
+    const root = movedTree();
+    const before = copyBytes(root, "de", "category");
+    expect(() =>
+      restampCopyLocale({
+        root,
+        locale: "de",
+        closingSentences: DE_CLOSING,
+        rows: [],
+      }),
+    ).toThrow(/explicit list/u);
+    expect(() =>
+      execFileSync(
+        process.execPath,
+        [join(repoRoot, "scripts/i18n-draft.ts"), "--restamp-copy"],
+        {
+          cwd: root,
+          encoding: "utf8",
+          stdio: "pipe",
+        },
+      ),
+    ).toThrow();
+    expect(copyBytes(root, "de", "category")).toBe(before);
+  });
+
+  it("restamps a listed machine row, keeps a listed human row and every unlisted row byte for byte, and never calls the provider", () => {
+    const root = movedTree();
+    const input = new Map(
+      (readCopyFile(root, "de", "category") ?? []).map((row) => [row.key, row]),
+    );
+    const provider = vi.spyOn(echoCopyDraftProvider, "draft");
+    const report = restampCopyLocale({
+      root,
+      locale: "de",
+      closingSentences: DE_CLOSING,
+      rows: ["category:bouquet", "category:roses"],
+    });
+    expect(provider).not.toHaveBeenCalled();
+    provider.mockRestore();
+
+    const output = new Map(
+      (readCopyFile(root, "de", "category") ?? []).map((row) => [row.key, row]),
+    );
+    const enBouquet = (readCopyFile(root, "en", "category") ?? []).find(
+      (row) => row.key === "bouquet",
+    );
+    const bouquetIn = input.get("bouquet");
+    const bouquet = output.get("bouquet");
+    expect(bouquet?.sourceHash).toBe(
+      enBouquet === undefined ? "" : copySourceHash(enBouquet),
+    );
+    expect(bouquet?.descriptionMd).toBe(
+      replaceTrailingSentence(bouquetIn?.descriptionMd ?? "", DE_CLOSING.hub),
+    );
+    expect(
+      bouquet?.descriptionMd?.startsWith(
+        stripFloristSentence(bouquetIn?.descriptionMd ?? "", DE_SENTENCE),
+      ),
+    ).toBe(true);
+    expect(bouquet?.translationStatus).toBe("machine");
+    expect(bouquet?.reviewed).toBe(false);
+    expect(output.get("roses")).toEqual(input.get("roses"));
+    // `plant` is an unreviewed machine row with a stale hash, but unlisted: untouched.
+    expect(output.get("plant")).toEqual(input.get("plant"));
+    for (const [key, row] of output) {
+      if (key !== "bouquet") expect(row, key).toEqual(input.get(key));
+    }
+    expect(copyBytes(root, "de", "occasion")).toBe(
+      copyBytes(repoRoot, "de", "occasion"),
+    );
+
+    const file = report.files.find((entry) =>
+      entry.path.endsWith("categories.json"),
+    );
+    expect(file?.outcomes).toEqual([
+      { key: "bouquet", action: "written" },
+      { key: "roses", action: "stale" },
+    ]);
+    expect(formatCopyDraftReport(report).split("\n")).toEqual([
+      "copy/de/categories.json#bouquet: restamped",
+      "copy/de/categories.json#roses: stale (human or reviewed, left as it is)",
+      expect.stringContaining("the draft provider was not called"),
+    ]);
+  });
+
+  it("refuses a listed row the locale does not have, before writing", () => {
+    const root = movedTree();
+    const before = copyBytes(root, "de", "category");
+    expect(() =>
+      restampCopyLocale({
+        root,
+        locale: "de",
+        closingSentences: DE_CLOSING,
+        rows: ["category:bouquet", "category:nope"],
+      }),
+    ).toThrow(/category:nope/u);
+    expect(copyBytes(root, "de", "category")).toBe(before);
   });
 });
