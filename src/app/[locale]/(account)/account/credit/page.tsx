@@ -4,7 +4,7 @@
  *
  * `/{locale}/account/credit` (spec 050 §5.3, §5.4; AC-7, AC-41, AC-45; TASK-486;
  * `account-credit-*`). Signed in only (`requireBuyerContext`), SSR per request; `next.config.ts`'s
- * account rules add `noindex, nofollow`, `private, no-store` and `no-referrer`, and `robots.txt`
+ * account rules add `noindex, nofollow`, `private, no-store` and `strict-origin`, and `robots.txt`
  * disallows `/*\/account/`. Reads the buyer's own grants and counts only: never a friend's name,
  * email, phone, order or recipient. Credit already granted stays visible with the programme off.
  */

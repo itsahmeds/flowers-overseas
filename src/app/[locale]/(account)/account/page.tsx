@@ -11,7 +11,7 @@
  *
  * SSR per request (`force-dynamic`, it reads the buyer cookie, C.10 / AC-36's allowed read
  * paths); `next.config.ts` adds `X-Robots-Tag: noindex, nofollow`, `private, no-store` and
- * `no-referrer` (`accountHeaderRules()`); the metadata is the title and the robots meta, no
+ * `strict-origin` (`accountHeaderRules()`); the metadata is the title and the robots meta, no
  * canonical and no alternate (C.14). `robots.txt` allows this one URL so a crawler reads its
  * `noindex`, and disallows everything below it.
  */

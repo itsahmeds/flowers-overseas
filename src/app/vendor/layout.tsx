@@ -6,11 +6,13 @@
  * member's `partner_member.locale_code`, or `?hl=` before sign-in; `noindex,nofollow` on every
  * document (the header half is `floristHeaderRules()` in `next.config.ts`); rendered per request.
  * No analytics, no consent island, no client script of the public site (§8 "Consent and
- * cookies"). In `production` the proxy answers 404 before this renders (§13 Q4).
+ * cookies"). In `production` the proxy answers 404 before this renders (§13 Q4). Referrer policy
+ * `strict-origin` (`SIGN_IN_REFERRER_POLICY`), so every form `POST` here carries its origin (QA-01).
  */
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { SIGN_IN_REFERRER_POLICY } from "@/lib/auth/referrer";
 import { fontVariables } from "@/modules/ui";
 
 import { currentFloristLanguage } from "./request";
@@ -21,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   robots: "noindex,nofollow",
-  referrer: "no-referrer",
+  referrer: SIGN_IN_REFERRER_POLICY,
 };
 
 export default async function FloristLayout({

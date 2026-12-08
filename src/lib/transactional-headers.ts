@@ -13,6 +13,7 @@ import {
   TRANSACTIONAL_ROBOTS_HEADER,
   type TransactionalHeaderRule,
 } from "../modules/seo/transactional.ts";
+import { SIGN_IN_REFERRER_POLICY } from "./auth/referrer.ts";
 
 export const BASKET_ROBOTS_HEADER = {
   key: "X-Robots-Tag",
@@ -93,16 +94,18 @@ export function planHeaderRules(): TransactionalHeaderRule[] {
 /**
  * The headers of the buyer account (spec 018 §5.4, §14 A-founder-2026-10-22 C.13, C.14, AC-51;
  * TASK-344): `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store` and
- * `Referrer-Policy: no-referrer` on `/{locale}/account` and every page below it. The bare
+ * `Referrer-Policy: strict-origin` on `/{locale}/account` and every page below it. The bare
  * `/{locale}/account` stays allowed in `robots.txt` so a crawler reads this `noindex` (C.5); the
- * confirm page carries the emailed `t`, so no `Referer` leaves any account page. After
- * `securityHeaderRules()` in `next.config.ts`, so this referrer policy wins.
+ * confirm page carries the emailed `t`, so a `Referer` from any account page names the origin
+ * only, and the sign-in form's `POST` still carries its origin for the CSRF check (TASK-530,
+ * QA-03: `no-referrer` made it `Origin: null`). After `securityHeaderRules()` in
+ * `next.config.ts`, so this referrer policy wins.
  */
 export function accountHeaderRules(): TransactionalHeaderRule[] {
   const headers = [
     { ...BASKET_ROBOTS_HEADER },
     { ...TRACK_CACHE_HEADER },
-    { ...TRACK_REFERRER_HEADER },
+    { key: "Referrer-Policy", value: SIGN_IN_REFERRER_POLICY },
   ];
   return [
     { source: "/:locale/account", headers },

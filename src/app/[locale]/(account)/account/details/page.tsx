@@ -11,7 +11,7 @@
  * own card with a ghost button. With `account.open` off: 404.
  *
  * SSR per request (`force-dynamic`); `next.config.ts` adds `noindex, nofollow`, `private,
- * no-store` and `no-referrer` below `/{locale}/account` (`accountHeaderRules()`); the metadata is
+ * no-store` and `strict-origin` below `/{locale}/account` (`accountHeaderRules()`); the metadata is
  * the title and the robots meta, no canonical and no alternate (C.14).
  */
 import type { Metadata } from "next";

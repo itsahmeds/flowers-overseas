@@ -6,7 +6,7 @@
  * AC-50; TASK-344), spec 011's design: the emailed link opens this, and a mail scanner's or a chat
  * app's preview fetches it and burns nothing. The token is spent only by the button's `POST` to
  * `/api/auth/buyer/confirm`, which lands on the stored return path or the account. A malformed `t`
- * shows the expired state with the form. `no-referrer` (`accountHeaderRules()`), so the token never
+ * shows the expired state with the form. `strict-origin` (`accountHeaderRules()`), so the token never
  * leaves in a `Referer`. With `account.open` off for the locale: 404.
  */
 import type { Metadata } from "next";
