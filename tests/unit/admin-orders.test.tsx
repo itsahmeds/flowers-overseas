@@ -523,7 +523,7 @@ describe("/admin/orders (AC-18, AC-19)", () => {
     expect(html).toContain(">routed</code>");
     expect(html).toContain("buyer sees: confirmed");
     expect(html).toContain("pl-waw-demo-1");
-    expect(html).toContain("199.00\u00a0PLN");
+    expect(html).toContain("PLN\u00a0199.00");
     expect(html).toContain("1 to 3 of 3 · newest first · 50 a page");
     expect(html).toContain('aria-label="Filter orders"');
     expect(html).toContain("Checking for new orders every 3 seconds");
@@ -628,14 +628,14 @@ describe("/admin/orders/[id] (AC-13, AC-19)", () => {
     expect(html).toContain("FO-3HNP-A4TV");
     expect(html).toContain("Placed 5 Oct 2026, 11:05 (Tallinn)");
     expect(html).toContain("Amber Hour · stems_18");
-    expect(html).toContain("229.00\u00a0PLN");
+    expect(html).toContain("PLN\u00a0229.00");
     expect(html).toContain("23%");
     expect(html).toContain("included");
     expect(html).toContain("Total, VAT and delivery included");
-    expect(html).toContain("264.00\u00a0PLN");
+    expect(html).toContain("PLN\u00a0264.00");
     expect(html).toContain("of which VAT 8%");
-    expect(html).toContain("16.96\u00a0PLN");
-    expect(html).toContain("6.54\u00a0PLN");
+    expect(html).toContain("PLN\u00a016.96");
+    expect(html).toContain("PLN\u00a06.54");
     expect(html).toContain("Poland · Europe/Warsaw");
     expect(html).toContain("Wed, 7 Oct (local)");
     expect(html).toContain(">order.placed</code>");

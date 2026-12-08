@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { ReactElement } from "react";
+import { z } from "zod";
 
 import { isLocaleCode, type LocaleCode } from "@/config/locales";
 import { devUiEnabled } from "@/lib/env.schema";
@@ -70,10 +71,15 @@ const confirmation = paymentConfirmationRenderer({
   origin: () => "https://flowersoverseas.com",
 });
 
+/** The fixture's one query key: `?erase=confirm` shows the privacy page's confirm step. */
+const FixtureQuerySchema = z.object({
+  erase: z.enum(["confirm"]).optional().catch(undefined),
+});
+
 async function surfaceOf(
   surface: Spec018Surface,
   locale: LocaleCode,
-  query: Record<string, string | string[] | undefined>,
+  query: z.infer<typeof FixtureQuerySchema>,
 ): Promise<ReactElement> {
   const base = `/${locale}/track/fixture-token`;
   switch (surface) {
@@ -141,7 +147,7 @@ async function surfaceOf(
         locale,
         rows: PRIVACY_ROWS_FIXTURE,
         state: null,
-        confirming: query["erase"] === "confirm",
+        confirming: query.erase === "confirm",
       });
     case "privacy-request":
       return GuestPrivacyView({
@@ -164,5 +170,9 @@ export default async function Spec018FixturePage({
     notFound();
   }
   setRequestLocale(locale);
-  return surfaceOf(surface, locale, await searchParams);
+  return surfaceOf(
+    surface,
+    locale,
+    FixtureQuerySchema.parse(await searchParams),
+  );
 }

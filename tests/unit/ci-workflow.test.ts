@@ -685,8 +685,8 @@ describe("the unit project's test budget (TASK-134)", () => {
     }
   };
 
-  it("raises the unit timeout to 30 s when CI is set", async () => {
-    await expect(unitTimeoutFor("true")).resolves.toBe(30_000);
+  it("raises the unit timeout to 90 s when CI is set (the two-core runner, TASK-434)", async () => {
+    await expect(unitTimeoutFor("true")).resolves.toBe(90_000);
   });
 
   it("leaves the tight Vitest default in place locally, where slow means hung", async () => {

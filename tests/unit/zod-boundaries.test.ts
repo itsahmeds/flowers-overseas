@@ -265,6 +265,13 @@ const PUBLIC_CLIENT: readonly Entry[] = [
     reason:
       "`isPricesDocument` before the prices document is applied (tests/unit/public-client-guards.test.ts)",
   },
+  // An admin island: `client-message-graph` keeps zod out of every client graph, admin ones
+  // included (spec 004 §13 Q13), so the same ruling's guard-and-test pattern applies (TASK-549).
+  {
+    entry: "src/modules/ui/admin/ImportPhotoDrop.tsx",
+    reason:
+      "`isPhotoAnswer` before a photo answer is read (tests/unit/import-photo-drop-answer.test.ts)",
+  },
 ];
 
 const BODY_METHODS = new Set([
@@ -1149,7 +1156,7 @@ describe("T-57: the real tree", () => {
     expect(problems(result)).toEqual([]);
   });
 
-  it("the lists are today's: one reader, thirty-four parsers, three public client files (adding one changes this file)", () => {
+  it("the lists are today's: one reader, thirty-four parsers, four client files (adding one changes this file)", () => {
     expect(READERS.map((e) => e.entry)).toEqual([
       "src/lib/consent.ts#readBoundedBody",
     ]);
@@ -1157,6 +1164,7 @@ describe("T-57: the real tree", () => {
       "src/modules/analytics/location.ts",
       "src/modules/ui/search/SearchSuggest.tsx",
       "src/modules/ui/shop/remembered-country.ts",
+      "src/modules/ui/admin/ImportPhotoDrop.tsx",
     ]);
     expect(PARSERS.map((e) => e.entry)).toEqual([
       "src/modules/payments/webhooks.ts#ingestWebhook",

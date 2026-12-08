@@ -263,11 +263,12 @@ jobs:
   # empty in 001 and raised per module by specs 005/007 — plan/12 §4).
   # The private repository's runner has two cores, where Vitest's run-mode default (cores - 1) is a
   # single worker: 652 files with coverage then outran the old 15 minutes (TASK-434). Two workers
-  # use both cores; 30 minutes is the ceiling, not the expected time.
+  # use both cores; even so 231 of 673 files had run at 30 minutes (run 48156013059), so 75 is
+  # the ceiling, not the expected time. Sharding would need spec 001 AC-61 amended (no shard).
   test-unit:
     name: test-unit
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     needs: typecheck
     steps:
       - uses: actions/checkout@v4
@@ -592,10 +593,13 @@ jobs:
             echo "- gitleaks step: ${{ steps.secrets.outcome }} (its finding count is in the section below)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Every job that runs `next build` (build, container, env-build-failure, preview, consent-active,
+  # lighthouse) has a 45 to 50 minute ceiling: on the private repository's two-core runner one
+  # build of the whole site takes about 22 minutes, and the old 15 and 25 cancelled it (TASK-434).
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     needs: test-unit
     # Spec 012b §12 "Environments" (TASK-292): the build reads a migrated and seeded Postgres 16 as
     # production will, through the read-only `app_build` login (`DATABASE_BUILD_URL`, AC-4).
@@ -751,7 +755,7 @@ jobs:
   container:
     name: container
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     needs: test-unit
     env:
       IMAGE: fo-web:ci
@@ -1007,7 +1011,7 @@ jobs:
   env-build-failure:
     name: env-build-failure
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     needs: typecheck
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
     env:
@@ -1662,7 +1666,7 @@ jobs:
     # Pull requests only (a manual dispatch has no PR to probe), and only with the `ci:full` label.
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: read
       # Read-only, and now only so the evidence step can *look at* what Vercel deployed.
@@ -1673,6 +1677,13 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
+      # The two-core runner ran out of disk while packaging the build (65 MB left, run
+      # 48161203656, TASK-434): the runner image's Android SDK, .NET, GHC and CodeQL are not used
+      # by any step here, and removing them leaves room for `.next` and its tarball.
+      - name: Free the runner's disk for the build and its package
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h "$GITHUB_WORKSPACE" | tail -n 1
       - uses: ./.github/actions/setup
 
       # The same clean-clone build the `build` job makes (spec 001 §13 Q10, AC-1), and the same
@@ -2180,7 +2191,7 @@ jobs:
     name: consent-active
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       # Read by `next build` (the CSP and the inlined tag) and by `next start` (the layout's reader
@@ -2271,7 +2282,7 @@ jobs:
     name: lighthouse
     runs-on: ubuntu-latest
     # Five URLs x three runs on a shared runner, plus a build.
-    timeout-minutes: 30
+    timeout-minutes: 45
     needs: build
     env:
       NEXT_TELEMETRY_DISABLED: "1"

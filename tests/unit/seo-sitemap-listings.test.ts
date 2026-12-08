@@ -178,9 +178,10 @@ describe("membership on the indexing deployment: the page's own verdict (AC-19, 
       const rows = locs(await categorySitemapEntries(locale, INDEXING));
       expect(rows).toEqual(await expectedHubs(locale, "categoryHub"));
       // One reviewed hub present and one unreviewed hub absent, by name, so the comparison above
-      // cannot pass on two equally wrong lists.
+      // cannot pass on two equally wrong lists. `tulips` is unreviewed; `roses` was recorded
+      // reviewed by TASK-538.
       expect(rows).toContain(`${ORIGIN}/${locale}/flowers/birthday-flowers`);
-      expect(rows).not.toContain(`${ORIGIN}/${locale}/flowers/roses`);
+      expect(rows).not.toContain(`${ORIGIN}/${locale}/flowers/tulips`);
     }
   });
 
@@ -293,7 +294,7 @@ describe("<lastmod>: dated data, never the clock (AC-19, §6)", () => {
       await listingDatedSources({
         pageType: "categoryHub",
         locale: "en",
-        entityKey: "roses",
+        entityKey: "tulips",
       }),
     ).toEqual({});
   });
@@ -398,7 +399,7 @@ describe("a destination going live is a data flip (AC-19, AC-5's sitemap half)",
     expect(added).toEqual(expected);
     expect(added).toContain(`${ORIGIN}/en/${poland}/flowers`);
     expect(added).toContain(`${ORIGIN}/en/${poland}/flowers/birthday-flowers`);
-    expect(added).not.toContain(`${ORIGIN}/en/${poland}/flowers/roses`);
+    expect(added).not.toContain(`${ORIGIN}/en/${poland}/flowers/tulips`);
     // Only Poland moved: every other destination stays out.
     for (const loc of added) expect(loc).toContain(`/en/${poland}/`);
     expect(after.filter((loc) => before.includes(loc))).toEqual(before);

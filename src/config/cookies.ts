@@ -24,8 +24,8 @@
  * ## `set` means the code writes it
  *
  * A row is `set` when code in `src/` writes it, even where a flag that is off keeps the route
- * dark (`checkout.open`, `account.open`, `payments.stripe`); `docs/compliance/cookie-register.md`
- * names the flag beside each. `tests/unit/cookie-register-coverage.test.ts` fails when a cookie
+ * dark (the checkout, account and Stripe flags); `docs/compliance/cookie-register.md` names the
+ * flag beside each (only `checkout/mode.ts` names the checkout flag in code, spec 010 AC-1). `tests/unit/cookie-register-coverage.test.ts` fails when a cookie
  * name in `src/`, or one the sign-in surfaces derive from their prefix, has no `set` row here.
  *
  * ## Names, and the one wildcard
@@ -270,7 +270,7 @@ const REGISTER: readonly unknown[] = [
   // The basket (spec 010 §14 A-founder-2026-10-22 D7, D10, AC-6, AC-62). `fo_checkout` carries the
   // 256-bit token whose SHA-256 alone is stored; `fo_basket` carries only the number of unplaced
   // lines, for the header's count. Both are written only by the start route and the checkout's
-  // `no-store` answers, while a destination's `checkout.open` is on.
+  // `no-store` answers, while a destination's checkout flag is on.
   {
     name: "fo_checkout",
     kind: "cookie",

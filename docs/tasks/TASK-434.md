@@ -44,7 +44,14 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-09 (part 2), to the orchestrator: on the private repository's two-core runner the unit
+  job needs about an hour and one `next build` about 22 minutes. Ceilings were raised (75 and 45
+  to 50 minutes). Faster options are the founder's or a spec change: a larger runner (money),
+  the repository public again, or `test-unit` sharded with merged coverage, which spec 001 AC-61
+  forbids today ("no shard"). `open`.
+- 2026-12-09 (part 2), to the founder through the orchestrator: GitHub Actions stopped starting
+  jobs on the private repository at 21:39 UTC 2026-12-08 (payment failed or spending limit
+  reached; run 48167649820). No CI evidence is possible until billing is fixed. `open`.
 
 ## Progress
 
@@ -78,10 +85,40 @@ here.
   admin-scans AC-6, de/pl legal text. The integration job's new pg 16 install step is unproven on
   ubuntu-26.04 (falls back to the PGDG repo). Integration fixes were verified on a C-collation
   cluster; CI's service is en_US, so a collation-order failure may remain elsewhere.
+- 2026-12-09, part 2 (branch `task/TASK-434-ci-green-dec-2`, PR 691): unit fixes for
+  `admin-orders` (en sign-first money), `seed-check` (99 unreviewed en rows after TASK-538) and
+  `zod-boundaries` (ImportPhotoDrop listed with its guard test). Next: main's run 48156013059 on
+  03f0059c7, job by job; then the browser chain on PR 691.
+- 2026-12-09, part 2 on main's run 48156013059: integration down to 3 (backup-restore db:check
+  on the restored copy: nested vs flat AND chains, fixed in `catalogueDrift`; backup audit payload
+  stored as a JSON string, fixed `$3::text::jsonb`; search index build 305 ms vs 300: `pricedPairs`
+  memoised per row list, about 2x faster). env-build-failure and preview were cancelled mid-build
+  (22 min build on the two-core runner): build-carrying jobs get 45 to 50 minutes. consent-active
+  red on the GA4 tag in HTML (TASK-492 removed it; the consent ruling, not ours).
+- 2026-12-09: test-integration green on the runner (PR 691 run 48161203656, head c43f71e23).
+  Main's unit job was cancelled at 30 min with 231 of 673 files run; its reds fixed here
+  (money form, TASK-538 reviewed rows, TASK-539 PlanBuyForm, DateTotals, cookies.ts comments)
+  or timeouts (ceilings raised, no assertion). Unit job ceiling 75 min; sharding would need
+  spec 001 AC-61 amended (escalation).
+- 2026-12-09, part 2 close: after head 4461a4de6 every job refused to start ("recent account
+  payments have failed or your spending limit needs to be increased", run 48167649820), so the
+  last fixes (preview disk, two unit pins, spec 018 fixture query) are verified locally only.
+  Next agent: once billing is fixed, toggle `ci:full` on PR 691 and read unit, build, preview,
+  e2e, visual, a11y and lighthouse, none of which has completed on the runner yet.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Part 2, PR 691 (closes nothing until main is green). Integration went green on the runner
+(run 48161203656): `db:check` reads nested and flat AND chains as one CHECK (new unit test
+`tests/unit/db-check-drift.test.ts`, 4 cases, the six CI drift pairs all equal), the backup audit
+payload is stored as an object (`$3::text::jsonb`), and `pricedPairs` is built once per row list
+(search index build about 2x faster; budget 300 ms unchanged). Unit: 24 failures on run
+48161203656 reduced to the known not-ours set (admin-scans AC-6 x2, florist-surface (same cookie
+register question), catalog-barrel, merchant-feed term 6, pages-check x4 (de/pl legal),
+consent-bootstrap, codebase-map size) after pins that followed merged specs (sign-first money,
+TASK-538 reviewed rows, TASK-539, TASK-540, TASK-553/554) and ceilings for the two-core runner.
+No local `next build`, Playwright or Lighthouse was run. Build-chain jobs never completed on the
+runner (disk, then billing).

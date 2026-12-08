@@ -122,7 +122,8 @@ describe("the populated country category (§5.3 row 2)", () => {
     expect(cards.length).toBe(roses.items.length);
     expect(cards.length).toBeGreaterThan(0);
     const prices =
-      html.match(/(?:[€£]\s?[\d ,.]+|[\d ,.]+\s?(?:PLN|zł))/gu) ?? [];
+      html.match(/(?:(?:[€£]|PLN|zł)\s?[\d ,.]+|[\d ,.]+\s?(?:PLN|zł))/gu) ??
+      [];
     expect(prices.length).toBeGreaterThanOrEqual(cards.length);
     // Each card says "Includes VAT and delivery" beside its one price (spec 004 §14
     // A-founder-2026-10-19b clause 1; TASK-285); "all in" is retired.

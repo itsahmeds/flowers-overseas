@@ -135,10 +135,10 @@ describe("T-20: the price-change confirmation (AC-20)", () => {
       preview.rows
         .find((row) => row.locale === "en")
         ?.old?.replaceAll(/\s/gu, " "),
-    ).toBe("229.00 PLN");
+    ).toBe("PLN 229.00");
     expect(preview.changeBp).toBe(873);
     expect(preview.warn).toBe(false);
-    expect(preview.lowest?.replaceAll(/\s/gu, " ")).toBe("199.00 PLN");
+    expect(preview.lowest?.replaceAll(/\s/gu, " ")).toBe("PLN 199.00");
     expect(preview.lowestAfterMinor).toBe(19900);
   });
 
