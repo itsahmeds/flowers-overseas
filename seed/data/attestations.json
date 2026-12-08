@@ -18867,6 +18867,28 @@
       "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
       "attestedAt": "2026-12-08T02:26:16.000Z",
       "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "shop.toolbar.disclosureWithMargin",
+      "localeCode": "en",
+      "valueHash": "6ace46b20efaf6104dc6ea7235b4810657dd157f147300cd5cfb626f58abed0b",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-406.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text (PR #705, TASK-406); the founder did not read this text",
+      "attestedAt": "2026-12-08T22:37:22.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "search.ranking.disclosureWithMargin",
+      "localeCode": "en",
+      "valueHash": "e8a2ea106c523d1987d4c40ee625e7f8128e4f0c1e6fcc05406c73487e2402fc",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-406.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text (PR #705, TASK-406); the founder did not read this text",
+      "attestedAt": "2026-12-08T22:37:22.000Z",
+      "channel": "import"
     }
   ]
 }

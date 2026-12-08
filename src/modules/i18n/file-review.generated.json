@@ -12793,6 +12793,16 @@
     ],
     [
       "message",
+      "search.ranking.disclosureWithMargin",
+      "en",
+      "e8a2ea106c523d1987d4c40ee625e7f8128e4f0c1e6fcc05406c73487e2402fc",
+      null,
+      "approved",
+      "import",
+      "2026-12-08"
+    ],
+    [
+      "message",
       "search.ranking.disclosure",
       "en",
       "59fadd884269e99110da20db0f2456fd1d2288344d2616d21a749dd0ff3ca25e",
@@ -13560,6 +13570,16 @@
       "approved",
       "import",
       "2026-09-16"
+    ],
+    [
+      "message",
+      "shop.toolbar.disclosureWithMargin",
+      "en",
+      "6ace46b20efaf6104dc6ea7235b4810657dd157f147300cd5cfb626f58abed0b",
+      null,
+      "approved",
+      "import",
+      "2026-12-08"
     ],
     [
       "message",
