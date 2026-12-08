@@ -598,14 +598,14 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 656 |
+| `tests/unit/` | 658 |
 | `tests/integration/` | 170 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 89 |
+| `tests/e2e/` | 90 |
 | `tests/a11y/` | 17 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
-| `tests/fixtures/` | 383 |
+| `tests/fixtures/` | 385 |
 | `tests/msw/` | 4 |
 
 ## Where does X live?
