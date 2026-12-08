@@ -10,6 +10,8 @@
  *  - T-23: a florist's capacity below its committed orders is refused with the count; a day off
  *    on such a date is refused for the florist and allowed for an admin with a reason, which gets
  *    the affected assignment back; a florist cannot act for another florist.
+ *  - T-24 (capacity half, AC-24; TASK-497): a saved day capacity or day off for a date in the next
+ *    21 days purges `delivery:{iso2}` once; day 22 and a refused edit purge nothing.
  *
  * Local disposable server only (`support/scratch-db.ts`).
  */
@@ -306,6 +308,68 @@ describe.skipIf(server.url === undefined)(
         affectedAssignmentIds: [assignment?.id],
       });
       expect(blackouts?.n).toBe(1);
+    });
+
+    describe("T-24: a capacity edit purges delivery:{iso2} once, only for a date in the next 21 days", () => {
+      // Sunday 10 January 2027: day 21 is 31 January, day 22 is 1 February.
+      const NOW = new Date("2027-01-10T09:00:00Z");
+      const otherFlorist = () =>
+        ({
+          kind: "florist",
+          userId: floristUser,
+          partnerIds: [other],
+        }) as const;
+      const spied = () => {
+        const calls: (readonly string[])[] = [];
+        const spy: CapacityRunners = {
+          ...runners,
+          now: () => NOW,
+          invalidate: (tags) => {
+            calls.push(tags);
+            return Promise.resolve();
+          },
+        };
+        return { calls, spy };
+      };
+
+      it.each([
+        ["2027-01-31", [["delivery:XK"]]],
+        ["2027-02-01", []],
+      ] as const)("a day capacity for %s", async (date, purges) => {
+        const { calls, spy } = spied();
+        const result = await setFloristDayCapacity(
+          otherFlorist(),
+          other,
+          { date, capacity: 12 },
+          spy,
+        );
+        expect(result.ok).toBe(true);
+        expect(calls).toStrictEqual(purges);
+      });
+
+      it("a day off three days ahead purges once", async () => {
+        const { calls, spy } = spied();
+        const result = await addFloristDayOff(
+          otherFlorist(),
+          other,
+          { date: "2027-01-13", reason: "illness" },
+          spy,
+        );
+        expect(result.ok).toBe(true);
+        expect(calls).toStrictEqual([["delivery:XK"]]);
+      });
+
+      it("a refused edit purges nothing", async () => {
+        const { calls, spy } = spied();
+        const refused = await setFloristDayCapacity(
+          { kind: "florist", userId: floristUser, partnerIds: [florist] },
+          florist,
+          { date: DATE, capacity: 0 },
+          { ...spy, now: () => new Date("2027-02-01T09:00:00Z") },
+        );
+        expect(refused.ok).toBe(false);
+        expect(calls).toStrictEqual([]);
+      });
     });
   },
 );
