@@ -24,6 +24,7 @@ Spec 043 §5.3 C and the home state line (§13 Q8 answered yes), §7, and §12 t
 One dated bullet per `/review`, newest last.
 
 - **From `/plan-tasks` (orchestrator, 2026-10-20):** the design review (PR 295) noted `home-mobile`'s note still says "escalated in the PR"; AC-8 is amended since, and the amended AC binds.
+- **Left by TASK-291 (implementer, 2026-12-08):** the orchestrator records `home.trending.heading` ("Our <em>selection</em>") and `destinationsHub.intro` (spec 043 §7) in the review ledger under the delegation; both are queued in `tests/unit/i18n-messages-schema.test.ts`. `all-destinations-*` still draw the round-2 hub with a state on every row; the build follows PR 295's drawing (caption under the H1), and PR 295 is still open, unmerged. The served T-09 check (`tests/e2e/state-once.spec.ts`) and AC-10's crawl half have not run in CI (no CI wait, wo-1208).
 
 ## Escalations
 
@@ -37,11 +38,17 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 (implementer): AC-8 found met (hero line, e2e first-viewport box in `home-v3-products.spec.ts`); value assertion added. AC-9 built (`sharedStateKey`, `StateLine`, home grid and hub), AC-10 and AC-19 copy changed, home boards follow. Gates and the clean-env staging build green. Next: PR ready.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR #665. AC-8 was already met on `main` (the v3 hero's `data-fo-home-state` line, inside the first
+viewport at both sizes per `tests/e2e/home-v3-products.spec.ts`); a unit assertion now pins its one
+value in `en` and `en-gb`. AC-9 built: `sharedStateKey()` (`src/modules/geo/corridor.ts`) and a shared
+`StateLine` primitive; the home's Destinations block and the destinations hub say the shared state once,
+as the caption, and per row only when states differ. AC-10 and AC-19: `home.trending.heading` is
+"Our <em>selection</em>" and `destinationsHub.intro` lost its last sentence; no key added; both ship
+unreviewed and queued (en-gb unreviewed share 40/819 = 4.88 %, inside 5 %). Tests: unit (ui-home,
+ui-home-gated, hub-first-screens, home-round2, site-clarity-home-copy, destinations-hub-count,
+i18n-messages-schema, ui-barrel), one e2e file (`state-once.spec.ts`, CI). The clean-env staging
+build ran in the build slot because the hub and home are prerendered pages (exit 0).

@@ -8,7 +8,9 @@
  *
  * Two states per destination, and nothing between them:
  *
- *  - **with a page** — a link to its corridor, its state chip, the guide's own authored teaser
+ *  - **with a page** — a link to its corridor, its state chip (only while the states differ:
+ *    when every destination shares one, it is said once, as the caption under the `<h1>`; spec
+ *    043 §5.3 C, AC-9, TASK-291), the guide's own authored teaser
  *    (`seoDescription`, so the hub never describes a country in words nobody reviewed) and the
  *    read-the-guide line;
  *  - **without a page in this locale** — plain text with one state line. No `<a>`, no `href`, no
@@ -32,8 +34,10 @@ import {
   Display,
   Eyebrow,
   Icon,
+  StateLine,
   Text,
 } from "../../ui/index.ts";
+import { sharedStateKey } from "../corridor.ts";
 import { type HubDestinationView, hubView } from "../hub.ts";
 
 import { CorridorBreadcrumb } from "./CorridorBreadcrumb.tsx";
@@ -58,7 +62,8 @@ function Destination({
   /** The one state line a destination without a page carries — same words on every row. */
   readonly noGuide: string;
   readonly readGuide: string;
-  readonly state: string;
+  /** The row's own state, or `undefined` while the page's caption says the shared one. */
+  readonly state: string | undefined;
 }): ReactElement {
   // v2 `.dest` (the all-destinations artboards): one ruled row per destination — the country in
   // the display face on the start side (220 px from `md` up), the state chip and the teaser in
@@ -98,9 +103,11 @@ function Destination({
           {country}
         </Display>
         <span className="gap-sm grid">
-          <Chip className="self-start justify-self-start" tone="muted">
-            {state}
-          </Chip>
+          {state === undefined ? null : (
+            <Chip className="self-start justify-self-start" tone="muted">
+              {state}
+            </Chip>
+          )}
           {destination.teaser === undefined ? null : (
             <Text as="span" size="md" tone="muted">
               {destination.teaser}
@@ -156,30 +163,6 @@ function DestinationPill({
   );
 }
 
-/** The state as one quiet text line (R6; the round-2 `.state-q`): a dot and the words. */
-function StateLine({
-  text,
-  live,
-  hook,
-}: {
-  readonly text: string;
-  readonly live: boolean;
-  readonly hook?: Readonly<Record<`data-${string}`, string>>;
-}): ReactElement {
-  return (
-    <span
-      className="text-ink-muted inline-flex items-center gap-[8px] text-sm"
-      {...(hook ?? {})}
-    >
-      <span
-        aria-hidden="true"
-        className={`size-[8px] flex-none rounded-full ${live ? "bg-success" : "bg-ink-subtle"}`}
-      />
-      {text}
-    </span>
-  );
-}
-
 export function DestinationsHubPage({
   locale,
 }: DestinationsHubPageProps): ReactElement {
@@ -193,11 +176,13 @@ export function DestinationsHubPage({
   const count = view.destinations.length;
   const named = (destination: HubDestinationView): string =>
     countryName(t, destination.nameKey);
-  // R6: while any destination is a guide, the first screen says so in real text; when none is,
-  // no guide-state line renders (and a live one never reads as a guide, or the reverse).
-  const anyGuide = view.destinations.some(
-    (destination) => destination.stateKey === GUIDE_STATE_KEY,
-  );
+  // Spec 043 §5.3 C, AC-9 (TASK-291): while every destination shares one state, the first screen
+  // says it once, as the caption, and no row carries it; when states differ, every row carries its
+  // own and there is no caption (spec 007 AC-33). A live state never reads as a guide, or the
+  // reverse (R6).
+  const shared = sharedStateKey(view.destinations);
+  const rowState = (destination: HubDestinationView): string | undefined =>
+    shared === undefined ? registryLabel(t, destination.stateKey) : undefined;
   const regionOf = (destination: HubDestinationView): string | undefined => {
     const region = view.regions.find((entry) =>
       entry.destinations.some((member) => member.iso2 === destination.iso2),
@@ -233,11 +218,6 @@ export function DestinationsHubPage({
                     the marker renders as plain words here. */}
                 {hub.rich("h1", { em: (chunks) => chunks })}
               </Display>
-              {anyGuide ? (
-                <span className="max-md:hidden" data-fo-hub-guide-state>
-                  <StateLine live={false} text={t(GUIDE_STATE_KEY)} />
-                </span>
-              ) : null}
               <Text
                 as="p"
                 size="sm"
@@ -247,6 +227,15 @@ export function DestinationsHubPage({
               >
                 {hub("phoneIntro", { count })}
               </Text>
+              {/* The caption: under the `<h1>` from `md`, under the phone intro below it. */}
+              {shared === undefined ? null : (
+                <StateLine
+                  as="p"
+                  hook={{ "data-fo-hub-state-caption": "" }}
+                  live={shared !== GUIDE_STATE_KEY}
+                  text={registryLabel(t, shared)}
+                />
+              )}
             </div>
             {view.empty ? null : (
               <ul
@@ -260,9 +249,10 @@ export function DestinationsHubPage({
                       country={named(destination)}
                       destination={destination}
                       detail={
-                        destination.stateKey === GUIDE_STATE_KEY
-                          ? regionOf(destination)
-                          : registryLabel(t, destination.stateKey)
+                        shared === undefined &&
+                        destination.stateKey !== GUIDE_STATE_KEY
+                          ? registryLabel(t, destination.stateKey)
+                          : regionOf(destination)
                       }
                     />
                   </li>
@@ -277,14 +267,18 @@ export function DestinationsHubPage({
               data-fo-hub-phone-rows
             >
               {view.destinations.map((destination) => {
-                const state = registryLabel(t, destination.stateKey);
-                const live = destination.stateKey !== GUIDE_STATE_KEY;
+                const state = rowState(destination);
                 const row = (
                   <>
                     <Display as="span" size="xl" className="text-[21px]">
                       {named(destination)}
                     </Display>
-                    <StateLine live={live} text={state} />
+                    {state === undefined ? null : (
+                      <StateLine
+                        live={destination.stateKey !== GUIDE_STATE_KEY}
+                        text={state}
+                      />
+                    )}
                   </>
                 );
                 return (
@@ -340,7 +334,7 @@ export function DestinationsHubPage({
                   key={destination.iso2}
                   noGuide={hub("noGuide", { country: named(destination) })}
                   readGuide={hub("readGuide")}
-                  state={registryLabel(t, destination.stateKey)}
+                  state={rowState(destination)}
                 />
               ))}
             </ul>
@@ -375,7 +369,7 @@ export function DestinationsHubPage({
                   key={destination.iso2}
                   noGuide={hub("noGuide", { country: named(destination) })}
                   readGuide={hub("readGuide")}
-                  state={registryLabel(t, destination.stateKey)}
+                  state={rowState(destination)}
                 />
               ))}
             </ul>

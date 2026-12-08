@@ -114,6 +114,21 @@ export function corridorStateKey(state: CorridorState): string {
 }
 
 /**
+ * The one state a list of destinations shares, or `undefined` when they differ or there are none
+ * (spec 043 §5.3 C, AC-9; TASK-291). The home's Destinations block and the destinations hub print
+ * this key once, as the block's caption, and no row carries it; when it is `undefined` every row
+ * carries its own (spec 007 AC-33). Data, so the caption leaves the day one destination opens.
+ */
+export function sharedStateKey(
+  destinations: readonly { readonly stateKey: string }[],
+): string | undefined {
+  const first = destinations[0]?.stateKey;
+  return destinations.every((destination) => destination.stateKey === first)
+    ? first
+    : undefined;
+}
+
+/**
  * The all-destinations hub's link id in `site-links.ts` — `destinationsHub` in spec 007 AC-20 and
  * in `SeoPageType`; the id itself is hyphen-case because `SiteLinkSchema` requires it. TASK-092
  * published it, which is what turns the breadcrumb's middle crumb into a link.

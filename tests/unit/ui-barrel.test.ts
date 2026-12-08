@@ -80,6 +80,8 @@ describe("src/modules/ui barrel", () => {
         "Fact",
         "FactsList",
         "NoticeBar",
+        // a destination's state as one quiet line (spec 043 §5.3 C; TASK-291)
+        "StateLine",
         "PRICE_VARIANTS",
         "Price",
         // controls and content

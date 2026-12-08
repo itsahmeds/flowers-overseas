@@ -2889,7 +2889,7 @@
   },
   "destinationsHub.intro": {
     "source": "machine",
-    "sourceHash": "ae1efd0615455dfd7065de8fe0be2278f2ca149a60130cb58200014cb6d7e5b4"
+    "sourceHash": "72d7061ed5902787280a8c7a675a986afc323a3bdcd90ddf2d90c1818fe4d131"
   },
   "destinationsHub.noGuide": {
     "source": "machine",
@@ -4844,8 +4844,8 @@
     "sourceHash": "526e571518eec8e7b51a3fabcc07471446b472c3139fa043643ca2f4adaa2c28"
   },
   "home.trending.heading": {
-    "source": "human",
-    "sourceHash": "64a1a51b423b82d186f4a71ee4d26ab0f1ee011c4b9739cd6588f2b1246d4bea"
+    "source": "machine",
+    "sourceHash": "cbb0c1a7c13b774d1392713213f9287d7201d8c6695674a1516073e75cbcd483"
   },
   "infoPages.company.detailsToFollow": {
     "source": "machine",

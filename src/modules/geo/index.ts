@@ -172,6 +172,7 @@ export {
   corridorView,
   destinationsHubHref,
   listCorridorPages,
+  sharedStateKey,
 } from "./corridor.ts";
 export {
   type MarkdownBlock,

@@ -144,20 +144,38 @@ describe("the destinations grid", () => {
   const grid = (locale: string): string =>
     render(<DestinationsGrid locale={locale} />, locale);
 
-  it("names all seven destinations with their state word (AC-14, spec 007 AC-20)", () => {
-    const html = grid("en");
-    const rendered = text(html);
+  /** One chip's markup, from its `<li>` to its close. */
+  const chip = (html: string, iso2: string): string => {
+    const start = html.indexOf(`data-fo-destination="${iso2}"`);
+    return html.slice(start, html.indexOf("</li>", start));
+  };
+  /** The block caption's text, or `undefined` when the block has none. */
+  const caption = (html: string): string | undefined => {
+    const match =
+      /<p [^>]*data-fo-destinations-state=""[^>]*>([\s\S]*?)<\/p>/u.exec(html);
+    return match === null ? undefined : text(match[1] ?? "").trim();
+  };
 
-    for (const country of COUNTRIES) {
-      expect(html, country.iso2).toContain(
-        `data-fo-destination="${country.iso2}"`,
-      );
+  it("names all seven destinations and says the shared state once, as the caption (AC-14; spec 043 AC-9)", () => {
+    for (const locale of ["en", "en-gb"]) {
+      const html = grid(locale);
+      const rendered = text(html);
+
+      for (const country of COUNTRIES) {
+        expect(html, country.iso2).toContain(
+          `data-fo-destination="${country.iso2}"`,
+        );
+        // No chip carries the state while every destination shares it.
+        expect(text(chip(html, country.iso2)), country.iso2).not.toContain(
+          "Ordering opens soon",
+        );
+      }
+      // PR 174 item 6: nobody can order yet (no florist signed), so no chip claims delivery.
+      expect(rendered, locale).not.toContain("Delivering now");
+      expect(caption(html), locale).toBe("Ordering opens soon");
+      expect(rendered.split("Ordering opens soon"), locale).toHaveLength(2);
     }
-    // PR 174 item 6: nobody can order yet (no florist signed), so no chip claims delivery.
-    expect(rendered).not.toContain("Delivering now");
-    expect(rendered.split("Ordering opens soon")).toHaveLength(
-      COUNTRIES.length + 1,
-    );
+    const html = grid("en");
     // TASK-092 published the seven corridor targets: every destination whose guide exists in
     // this locale is a link, from the same loop and with no markup change (spec 007 AC-20).
     expect(hrefs(html).length).toBe(COUNTRIES.length);
@@ -241,10 +259,7 @@ describe("the destinations grid", () => {
       { hasActivePartners: (iso2) => iso2 === "PL" },
       () => grid("en"),
     );
-    const item = (iso2: string): string => {
-      const start = html.indexOf(`data-fo-destination="${iso2}"`);
-      return html.slice(start, html.indexOf("</li>", start));
-    };
+    const item = (iso2: string): string => chip(html, iso2);
 
     expect(item("PL")).toMatch(/<a class="[^"]*\bbg-accent\b[^"]*"/u);
     expect(item("PL")).toMatch(/class="[^"]*\btext-on-accent\b[^"]*"/u);
@@ -258,6 +273,9 @@ describe("the destinations grid", () => {
       );
       expect(item(country.iso2), country.iso2).not.toContain("bg-accent");
     }
+    // Spec 043 AC-9's mixed half: every chip says its own state and the block has no caption.
+    expect(caption(html)).toBeUndefined();
+    expect(text(html).split("Ordering opens soon")).toHaveLength(7);
   });
 
   it('keeps the `destinations` id, the home\'s anchor for every "where" question', () => {

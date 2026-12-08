@@ -140,7 +140,16 @@ describe("the hero band, v3 (spec 004 §14 A-founder-2026-10-24a item 4.2; TASK-
     expect(text(html)).toContain(
       "We show no price on this page, because the price depends on where the flowers are going.",
     );
-    expect(html).toContain("data-fo-home-state");
+    // Spec 043 AC-8: the not-open key's value, once, in `en` and `en-gb` (its first-viewport box
+    // is `tests/e2e/home-v3-products.spec.ts`).
+    for (const locale of ["en", "en-gb"]) {
+      const lines = [
+        ...hero(locale).matchAll(
+          /<p [^>]*data-fo-home-state=""[^>]*>([^<]*)<\/p>/gu,
+        ),
+      ].map((match) => match[1]);
+      expect(lines, locale).toEqual(["Ordering opens soon"]);
+    }
     // With a destination open, the state line is data and leaves.
     expect(hero("en", false)).not.toContain("data-fo-home-state");
   });
