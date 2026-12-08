@@ -176,7 +176,7 @@ test.describe("suggestions (AC-44, AC-45)", () => {
     await expect(listbox).toBeVisible({ timeout: 1000 });
     await expect(field).toHaveAttribute("role", "combobox");
     await expect(field).toHaveAttribute("aria-expanded", "true");
-    const options = listbox.locator("[role=option] a");
+    const options = listbox.locator("a[role=option]");
     expect(await options.count()).toBeLessThanOrEqual(6);
     await expect(listbox).not.toContainText(/€|£|zł|EUR|PLN|GBP/u);
     await field.press("ArrowDown");
@@ -195,6 +195,27 @@ test.describe("suggestions (AC-44, AC-45)", () => {
       if (url.includes("/en/search?q=ros")) continue;
       expect(url).not.toContain("ros");
     }
+  });
+
+  test("Enter on the active option and a click on an option each follow its href", async ({
+    page,
+  }) => {
+    const open = async () => {
+      await page.goto("/en");
+      const field = page.locator(FIELD).first();
+      await field.click();
+      await field.pressSequentially("ros");
+      const option = page.locator("#header-search-lb a[role=option]").first();
+      await expect(option).toBeVisible({ timeout: 1000 });
+      return { field, option, href: await option.getAttribute("href") };
+    };
+    const byKey = await open();
+    await byKey.field.press("ArrowDown");
+    await byKey.field.press("Enter");
+    await page.waitForURL(`**${byKey.href ?? "missing"}`);
+    const byClick = await open();
+    await byClick.option.click();
+    await page.waitForURL(`**${byClick.href ?? "missing"}`);
   });
 
   test("GET /api/search/suggest answers 405", async ({ request }) => {

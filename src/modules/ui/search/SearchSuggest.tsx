@@ -14,8 +14,10 @@
  * **The words never go into a URL.** It asks `POST {endpoint}` with the JSON body
  * `{ locale, q, to? }` after 2 letters and 150 ms without typing; it logs, reports and measures
  * nothing. Any failure (429, 503, a lost connection) closes the list and the form still works.
- * At most 6 suggestions, each a link with its kind word and never a price; the last row submits
- * the form ("See all results for …").
+ * At most 6 suggestions, each an `<a role="option">` with its kind word and never a price; the
+ * last row submits the form ("See all results for …"). An option is the link itself, never a row
+ * holding one, so no option has an interactive descendant (axe `nested-interactive`, TASK-551);
+ * a click follows its `href` natively, and the listbox's `mousedown` keeps focus in the field.
  *
  * Loaded after the LCP paint by `SearchSuggestLoader` inside `<AfterPaint island="search-suggest"
  * on="paint">` (`../deferred/deferredSet.ts`), so it is never on the first screen's paint path. It
@@ -263,9 +265,9 @@ export function SearchSuggest({
       <div aria-live="polite" className="sr-only" role="status">
         {view.open ? labels.counts[Math.min(view.items.length, MAX)] : ""}
       </div>
-      <ul
+      <div
         aria-label={labels.list}
-        className="bg-card rounded-field text-ui text-ink absolute start-0 top-[calc(100%+6px)] z-30 m-0 w-full list-none py-[6px] shadow-[inset_0_0_0_1px_var(--color-rule),var(--shadow-md)] md:w-[max(100%,420px)]"
+        className="bg-card rounded-field text-ui text-ink absolute start-0 top-[calc(100%+6px)] z-30 w-full py-[6px] shadow-[inset_0_0_0_1px_var(--color-rule),var(--shadow-md)] md:w-[max(100%,420px)]"
         data-fo-search-suggest=""
         hidden={!view.open}
         id={LIST}
@@ -275,30 +277,26 @@ export function SearchSuggest({
         role="listbox"
       >
         {view.items.map((item, index) => (
-          <li
+          <a
             aria-selected={index === view.active}
-            className={ROW}
+            className={`${ROW} text-ink no-underline`}
             data-fo-suggest-kind={item.kind}
+            href={item.href}
             id={`${LIST}-${index}`}
             key={`${item.kind}${item.href}`}
             onMouseEnter={pick(index)}
             role="option"
+            tabIndex={-1}
           >
-            <a
-              className="text-ink flex min-w-0 flex-1 items-center gap-[12px] no-underline"
-              href={item.href}
-              tabIndex={-1}
-            >
-              <span className="min-w-0 flex-1 truncate">
-                <bdi>{bold(item.label, view.q)}</bdi>
-              </span>
-              <span className="text-ink-3 flex-none text-xs">
-                {labels.kinds[item.kind]}
-              </span>
-            </a>
-          </li>
+            <span className="min-w-0 flex-1 truncate">
+              <bdi>{bold(item.label, view.q)}</bdi>
+            </span>
+            <span className="text-ink-3 flex-none text-xs">
+              {labels.kinds[item.kind]}
+            </span>
+          </a>
         ))}
-        <li
+        <div
           aria-selected={view.active === view.items.length}
           className={`${ROW} border-rule text-link mt-[6px] border-t font-bold`}
           id={`${LIST}-${view.items.length}`}
@@ -313,8 +311,8 @@ export function SearchSuggest({
             <bdi>{view.q}</bdi>
             {after}
           </span>
-        </li>
-      </ul>
+        </div>
+      </div>
     </>
   );
 }
