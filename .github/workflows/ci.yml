@@ -1677,6 +1677,13 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
+      # The two-core runner ran out of disk while packaging the build (65 MB left, run
+      # 48161203656, TASK-434): the runner image's Android SDK, .NET, GHC and CodeQL are not used
+      # by any step here, and removing them leaves room for `.next` and its tarball.
+      - name: Free the runner's disk for the build and its package
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h "$GITHUB_WORKSPACE" | tail -n 1
       - uses: ./.github/actions/setup
 
       # The same clean-clone build the `build` job makes (spec 001 §13 Q10, AC-1), and the same
