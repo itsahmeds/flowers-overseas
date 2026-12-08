@@ -37,12 +37,12 @@
       "locale": "pl",
       "name": "Miłość i romantyzm",
       "slug": "milosc-i-romantyzm",
-      "descriptionMd": "Czerwone róże to to, co wysyła większość ludzi, a listę trzymamy krótką, bo to nie jest okazja na losowanie. Dwanaście, osiemnaście lub dwadzieścia cztery łodygi albo piwonie w ich kilku tygodniach. Walentynki mają własny termin zamówień i własną dopłatę, obie pokazane przed zapłatą, a nie po niej. Każde zamówienie jest wykonywane ręcznie i doręczane osobiście przez naszego florystę w mieście odbiorcy.",
+      "descriptionMd": "Czerwone róże to to, co wysyła większość ludzi, a listę trzymamy krótką, bo to nie jest okazja na losowanie. Jedenaście, piętnaście lub dwadzieścia jeden łodyg albo piwonie w ich kilku tygodniach. Walentynki mają własny termin zamówień i własną dopłatę, obie pokazane przed zapłatą, a nie po niej. Każde zamówienie jest wykonywane ręcznie i doręczane osobiście przez naszego florystę w mieście odbiorcy.",
       "seoTitle": "Miłość i romantyzm: wysyłka kwiatów w Europie",
-      "seoDescription": "Czerwone róże po dwanaście, osiemnaście lub dwadzieścia cztery łodygi i piwonie w sezonie. Termin i dopłata walentynkowa przed zapłatą.",
+      "seoDescription": "Czerwone róże po jedenaście, piętnaście lub dwadzieścia jeden łodyg i piwonie w sezonie. Termin i dopłata walentynkowa przed zapłatą.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "502db66c17918df302e5687c02a6fa026f31327266b739748990b499e884faa5"
+      "sourceHash": "fa69619dbe4924c036b07879a7374b4423fc355070ad625281b8b22e001f7353"
     },
     {
       "entity": "occasion",

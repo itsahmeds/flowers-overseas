@@ -2144,7 +2144,7 @@
       "addToBasket": "In den Warenkorb",
       "demo": "Probebestellung ausprobieren"
     },
-    "excludes": "Was der Preis nicht enthält: eine Vase. Auf dem Foto steht der Strauß in einer Vase, geliefert wird er eingewickelt. Deshalb sagen wir es hier, statt es das Bild andeuten zu lassen.",
+    "excludes": "Was der Preis nicht enthält: eine Vase.",
     "eyebrow": "{descriptor} · für {country}",
     "eyebrowPhone": "{category} · {country}",
     "included": "inbegriffen",

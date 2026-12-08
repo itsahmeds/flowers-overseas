@@ -2144,7 +2144,7 @@
       "addToBasket": "Dodaj do koszyka",
       "demo": "Wypróbuj zamówienie demonstracyjne"
     },
-    "excludes": "Czego cena nie obejmuje: wazonu. Na zdjęciu bukiet stoi w wazonie, a dostarczamy go w papierze, więc mówimy o tym tutaj, zamiast zostawiać to domysłom.",
+    "excludes": "Czego cena nie obejmuje: wazonu.",
     "eyebrow": "{descriptor} · dostawa: {country}",
     "eyebrowPhone": "{category} · {country}",
     "included": "w cenie",

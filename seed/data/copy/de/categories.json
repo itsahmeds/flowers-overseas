@@ -102,12 +102,12 @@
       "locale": "de",
       "name": "Romantische Blumen",
       "slug": "romantische-blumen",
-      "descriptionMd": "Rote Rosen, tiefrosa Pfingstrosen und ein Rosengesteck in der Vase: eine bewusst kurze Auswahl, denn bei diesem Anlass ist Raten schlechter als Wählen. Die Größen reichen von zwölf bis vierundzwanzig Stielen, und eine Karte mit Ihren eigenen Worten ist kostenlos. Für den Valentinstag gilt ein eigener Bestellschluss, der auf der Seite des Ziellandes steht. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Rote Rosen, tiefrosa Pfingstrosen und ein Rosengesteck in der Vase: eine bewusst kurze Auswahl, denn bei diesem Anlass ist Raten schlechter als Wählen. Die Größen reichen von neun bis einundzwanzig Stielen, und eine Karte mit Ihren eigenen Worten ist kostenlos. Für den Valentinstag gilt ein eigener Bestellschluss, der auf der Seite des Ziellandes steht. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Romantische Blumen: rote Rosen und Pfingstrosen",
-      "seoDescription": "Rote Rosen, tiefrosa Pfingstrosen und Rosengestecke in der Vase, zwölf bis vierundzwanzig Stiele. Eine Karte mit eigenen Worten ist kostenlos.",
+      "seoDescription": "Rote Rosen, tiefrosa Pfingstrosen und Rosengestecke in der Vase, neun bis einundzwanzig Stiele. Eine Karte mit eigenen Worten ist kostenlos.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "9ffcd4023563271de49243cc2503983d7b831741f1c03983f61b796887612042"
+      "sourceHash": "4a78c61c2acdd42e4560b306a434d6f3df9bd459a8f3b34c4d66b52826a1c8e1"
     },
     {
       "entity": "category",
@@ -206,12 +206,12 @@
       "locale": "de",
       "name": "Rosen",
       "slug": "rosen",
-      "descriptionMd": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit zwölf, achtzehn oder vierundzwanzig Stielen, dazu Rosengestecke in der Vase und zwei weiße Trauergestecke aus Rosen. Rote Rosen für die Liebe, weiße für Hochzeiten und Beileid, rosa und orange für Geburtstage und Dank. Die Rose selbst steht bei jedem Strauß fest; nur das Grün wechselt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit fünf bis einundzwanzig Stielen, dazu Rosengestecke in der Vase und zwei weiße Trauergestecke aus Rosen. Rote Rosen für die Liebe, weiße für Hochzeiten und Beileid, rosa und orange für Geburtstage und Dank. Die Rose selbst steht bei jedem Strauß fest; nur das Grün wechselt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Rosen europaweit geliefert: rot, rosa und weiß",
-      "seoDescription": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit zwölf bis vierundzwanzig Stielen, dazu Vasengestecke.",
+      "seoDescription": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit fünf bis einundzwanzig Stielen, dazu Vasengestecke.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "37e95c006993302709ea017acfc78e4738579ef805b4bafcae1a4280e31bc395"
+      "sourceHash": "10d3c3aab5d319a37443fc286656f485e9ef55933c8160383ac98d6ba994dd41"
     },
     {
       "entity": "category",
@@ -232,12 +232,12 @@
       "locale": "de",
       "name": "Lilien",
       "slug": "lilien",
-      "descriptionMd": "Orientalische Lilien in Weiß und Rosa, als Bund mit fünf, acht oder zwölf Stielen und als Gesteck in einer Glasvase. Drei oder vier Blüten an einem Stiel und kräftiger Duft, sodass schon ein kleiner Strauß einen Raum füllt. Verschickt zum Beileid, zur Hochzeit und zum Jahrestag. Die Stiele kommen halb geschlossen an und öffnen sich in den ersten Tagen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Orientalische Lilien in Weiß und Rosa, als Bund mit fünf, neun oder fünfzehn Stielen und als Gesteck in einer Glasvase. Drei oder vier Blüten an einem Stiel und kräftiger Duft, sodass schon ein kleiner Strauß einen Raum füllt. Verschickt zum Beileid, zur Hochzeit und zum Jahrestag. Die Stiele kommen halb geschlossen an und öffnen sich in den ersten Tagen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Lilien europaweit geliefert: weiß und rosa",
-      "seoDescription": "Orientalische Lilien in Weiß und Rosa, fünf bis zwölf Stiele oder in der Glasvase. Kräftiger Duft; die Knospen öffnen sich über Tage.",
+      "seoDescription": "Orientalische Lilien in Weiß und Rosa, fünf bis fünfzehn Stiele oder in der Glasvase. Kräftiger Duft; die Knospen öffnen sich über Tage.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e080258f21375bf1821e044032943a1bd6d13a7834d6e2148d22445a8382cd97"
+      "sourceHash": "05e14f887f4b8fa30790a691136ee9490d9f6858708f03c6f3ec85fa2ba83bbb"
     },
     {
       "entity": "category",
@@ -258,12 +258,12 @@
       "locale": "de",
       "name": "Sonnenblumen",
       "slug": "sonnenblumen",
-      "descriptionMd": "Sonnenblumen mit fünf, neun oder dreizehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder orangefarbenen Sprayrosen, je nach Strauß. Eine Blume für Sommer und Frühherbst, robust in einem warmen Raum und kaum förmlich zu bekommen. Verschickt zum Geburtstag, als Dank, zum Einzug und mit Genesungswünschen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sonnenblumen mit fünf, neun oder fünfzehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder orangefarbenen Sprayrosen, je nach Strauß. Eine Blume für Sommer und Frühherbst, robust in einem warmen Raum und kaum förmlich zu bekommen. Verschickt zum Geburtstag, als Dank, zum Einzug und mit Genesungswünschen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Sonnenblumen europaweit geliefert",
-      "seoDescription": "Sonnenblumen mit fünf, neun oder dreizehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder Sprayrosen. Sommer und Frühherbst.",
+      "seoDescription": "Sonnenblumen mit fünf, neun oder fünfzehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder Sprayrosen. Sommer und Frühherbst.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "0d9e758256f55e87fdc49451c341ac18ccefaecc5d49b44efafb40ad29b84bb1"
+      "sourceHash": "c1d9c98d4ad9b32f1589e58c5adb8e526861ca102ae0a4a44c6ca649296fc2a1"
     },
     {
       "entity": "category",
@@ -284,12 +284,12 @@
       "locale": "de",
       "name": "Gerbera",
       "slug": "gerbera",
-      "descriptionMd": "Gerbera in kräftigen und gemischten Farben, mit zehn, fünfzehn oder einundzwanzig Stielen, dazu ein niedriges Topfgesteck für den Schreibtisch. Eine klare Blüte pro Stiel, kein Duft, und sie halten gut in einem warmen Büro. Verschickt mit Genesungswünschen, zum Geburtstag, zum Abschluss und zur Gratulation, allein oder mit einem Ballon. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Gerbera in kräftigen und gemischten Farben, mit elf, fünfzehn oder einundzwanzig Stielen, dazu ein niedriges Topfgesteck für den Schreibtisch. Eine klare Blüte pro Stiel, kein Duft, und sie halten gut in einem warmen Büro. Verschickt mit Genesungswünschen, zum Geburtstag, zum Abschluss und zur Gratulation, allein oder mit einem Ballon. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Gerbera europaweit geliefert",
-      "seoDescription": "Gerbera in kräftigen und gemischten Farben, zehn bis einundzwanzig Stiele oder im niedrigen Topf. Kein Duft, lange haltbar im warmen Raum.",
+      "seoDescription": "Gerbera in kräftigen und gemischten Farben, elf bis einundzwanzig Stiele oder im niedrigen Topf. Kein Duft, lange haltbar im warmen Raum.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e5d01e33da337a74c64691f9a7c466413f8e6c6068e04c34df2fcccd05ca621c"
+      "sourceHash": "3e217d098ae51dcefb01ac958151c659212c74bba494eb8aa8d42824f650b713"
     },
     {
       "entity": "category",
@@ -297,12 +297,12 @@
       "locale": "de",
       "name": "Gemischte Blumen",
       "slug": "gemischte-blumen",
-      "descriptionMd": "Sträuße ohne festes Rezept: Unser Florist bindet sie aus dem, was der Großmarkt an diesem Morgen hatte, innerhalb der Farbe und Größe, die Sie wählen. Pastell, kräftig, Orange, Weiß oder ganz bunt, zwölf bis vierundzwanzig Stiele. Dieser Teil des Sortiments sieht am wenigsten nach Katalog aus, und Floristen würden selbst am ehesten so etwas verschicken. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sträuße ohne festes Rezept: Unser Florist bindet sie aus dem, was der Großmarkt an diesem Morgen hatte, innerhalb der Farbe und Größe, die Sie wählen. Pastell, kräftig, Orange, Weiß oder ganz bunt, elf bis einundzwanzig Stiele. Dieser Teil des Sortiments sieht am wenigsten nach Katalog aus, und Floristen würden selbst am ehesten so etwas verschicken. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
       "seoTitle": "Gemischte Blumensträuße: europaweit geliefert",
-      "seoDescription": "Sträuße ohne festes Rezept, gebunden aus dem Angebot des Morgens, in der Farbe und Größe Ihrer Wahl. Zwölf bis vierundzwanzig Stiele.",
+      "seoDescription": "Sträuße ohne festes Rezept, gebunden aus dem Angebot des Morgens, in der Farbe und Größe Ihrer Wahl. Elf bis einundzwanzig Stiele.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "55c89729f5cb00aa1ea1c369c9b267227a474a76ff573cd4fdbff424b8d8befd"
+      "sourceHash": "db12298de5b64e7a738a3cbeca75ddd3764b2430d0acd821d08cb4fabe86b0fc"
     }
   ]
 }

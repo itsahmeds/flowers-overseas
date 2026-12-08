@@ -212,6 +212,17 @@ const AWAITING_430: ReadonlySet<string> = new Set([
   "occasion:retirement",
 ]);
 
+/**
+ * TASK-534 (QA-09): rows that named a stem count no longer on sale and were reviewed under
+ * TASK-073. They ship `reviewed: false` with the true counts until an approval run records them.
+ */
+const AWAITING_534: ReadonlySet<string> = new Set([
+  "category:gerberas",
+  "category:mixed",
+  "category:sunflowers",
+  "occasion:romance",
+]);
+
 const RECORD_428 =
   /^founder \(delegated\), \d{4}-\d{2}-\d{2}: .*record-approval-428\.py/u;
 
@@ -488,6 +499,7 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
     const awaiting: string[] = [];
     const awaitingHead: string[] = [];
     const awaitingBody: string[] = [];
+    const awaitingStems: string[] = [];
     for (const row of allRows("en")) {
       expect(row.translationStatus).toBe("human");
       expect(row.sourceHash).toBe(copySourceHash(row));
@@ -522,6 +534,11 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
         }
         continue;
       }
+      if (AWAITING_534.has(`${row.entity}:${row.key}`)) {
+        awaitingStems.push(`${row.entity}:${row.key}`);
+        if (!row.reviewed) expect(row.reviewedBy, row.key).toBeUndefined();
+        continue;
+      }
       const attestedHash = FOUNDER_179_ROWS.get(`${row.entity}:${row.key}`);
       if (attestedHash !== undefined) {
         // Reworded, then attested by the founder over exactly the text this hash names.
@@ -543,6 +560,7 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
     );
     expect(awaitingHead).toHaveLength(84 + 10 + 8);
     expect(awaitingBody.sort()).toEqual([...AWAITING_430].sort());
+    expect(awaitingStems.sort()).toEqual([...AWAITING_534].sort());
   });
 
   it("stays inside the SEO field limits", () => {
