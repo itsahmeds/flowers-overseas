@@ -139,9 +139,9 @@ describe("a missing feature_flag row reads as the flag's safe value (TASK-504)",
     });
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(
-      "/en/checkout?closed=PL&product=FO-BQ-001",
-    );
+    // AC-34 (TASK-556): no query; the closed state rides the echo cookie.
+    expect(response.headers.get("location")).toBe("/en/checkout");
+    expect(response.headers.get("set-cookie")).toMatch(/^fo_checkout_echo=/u);
     expect(info).toHaveBeenCalledWith(
       { reason: "mode_closed", country_iso: "PL" },
       "checkout.closed",

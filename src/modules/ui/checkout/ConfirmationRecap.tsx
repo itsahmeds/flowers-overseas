@@ -14,7 +14,7 @@ import type { LocaleCode } from "@/config/locales";
 import { type Money, formatMoney } from "@/modules/i18n";
 
 import { discountAmountText } from "./DiscountCodeField.tsx";
-import { MONEY_FIGURE } from "./styles.ts";
+import { TOTAL_FIGURE, TOTAL_ROW } from "./styles.ts";
 
 export interface ConfirmationRecapProps {
   readonly locale: LocaleCode;
@@ -66,9 +66,12 @@ export function ConfirmationRecap({
   note,
 }: ConfirmationRecapProps): ReactElement {
   const titleId = `${id}-title`;
-  const row = "text-ui grid grid-cols-[70px_minmax(0,1fr)] gap-[12px]";
+  // AC-37: the term and its value side by side while the value keeps 8 rem, the value under the
+  // term below that (a 390 px screen at 200 % zoom); a long word in it breaks, never the page.
+  const row = "text-ui flex flex-wrap gap-x-[12px] gap-y-[2px]";
   const term =
-    "text-ink-3 pt-[3px] text-xs font-bold tracking-[0.1em] uppercase";
+    "text-ink-3 w-[70px] flex-none pt-[3px] text-xs font-bold tracking-[0.1em] uppercase";
+  const value = "m-0 min-w-[min(8rem,100%)] flex-1 [overflow-wrap:anywhere]";
   return (
     <aside
       aria-labelledby={titleId}
@@ -79,11 +82,12 @@ export function ConfirmationRecap({
       <h2 className="display text-ink m-0 text-xl" id={titleId}>
         {title}
       </h2>
-      <div className="mt-[18px] grid grid-cols-[84px_minmax(0,1fr)] items-start gap-[16px]">
-        <div className="bg-photo aspect-[4/5] w-[84px] overflow-hidden rounded-[12px]">
+      <div className="mt-[18px] flex flex-wrap items-start gap-[16px]">
+        <div className="bg-photo aspect-[4/5] w-[84px] flex-none overflow-hidden rounded-[12px]">
           {item.image}
         </div>
-        <div>
+        {/* AC-37: beside the picture while it keeps 8 rem, under it below that. */}
+        <div className="min-w-[min(8rem,100%)] flex-1 [overflow-wrap:anywhere]">
           <b className="font-display text-md block font-(--font-weight-display)">
             <bdi>{item.name}</bdi>
           </b>
@@ -97,7 +101,7 @@ export function ConfirmationRecap({
       <dl className="mt-[16px] mb-0 grid gap-[8px]">
         <div className={row}>
           <dt className={term}>{labels.recipient}</dt>
-          <dd className="m-0">
+          <dd className={value}>
             <bdi>{recipient.name}</bdi>
             <br />
             <bdi>{recipient.address}</bdi>
@@ -105,12 +109,12 @@ export function ConfirmationRecap({
         </div>
         <div className={row}>
           <dt className={term}>{labels.date}</dt>
-          <dd className="m-0">{date}</dd>
+          <dd className={value}>{date}</dd>
         </div>
         {card === undefined || card.message === "" ? null : (
           <div className={row}>
             <dt className={term}>{labels.card}</dt>
-            <dd className="m-0">
+            <dd className={value}>
               <bdi>{card.message}</bdi>
               {card.signature === undefined || card.signature === "" ? null : (
                 <>
@@ -144,11 +148,11 @@ export function ConfirmationRecap({
           </span>
         </p>
       )}
-      <div className="border-rule mt-[16px] flex items-baseline justify-between gap-[16px] border-t border-solid pt-[14px]">
+      <div
+        className={`${TOTAL_ROW} border-rule mt-[16px] border-t border-solid pt-[14px]`}
+      >
         <span className="font-bold">{totalLabel}</span>
-        <strong className={`${MONEY_FIGURE} text-[32px]`}>
-          {formatMoney(total, locale)}
-        </strong>
+        <strong className={TOTAL_FIGURE}>{formatMoney(total, locale)}</strong>
       </div>
       {note === undefined ? null : (
         <p className="text-ink-2 mt-[6px] mb-0 text-sm">{note}</p>

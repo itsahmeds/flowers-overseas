@@ -18,6 +18,7 @@ import {
   confirmationFor,
   isDraftToken,
 } from "@/modules/checkout";
+import { CHECKOUT_MAIN } from "@/modules/ui/checkout";
 import { TRANSACTIONAL_ROBOTS_META, unlistedPageMetadata } from "@/modules/seo";
 
 import { SimplePageAnalytics } from "../../../page-analytics";
@@ -63,7 +64,7 @@ export default async function CheckoutDonePage({
   );
   const query = (await searchParams) ?? {};
   return (
-    <main id="main">
+    <main className={CHECKOUT_MAIN} id="main">
       <ConfirmationPage
         cancel={cancelUiStateFrom(query)}
         confirmation={confirmation}

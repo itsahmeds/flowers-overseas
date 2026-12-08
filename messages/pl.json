@@ -494,7 +494,7 @@
       "empty": "Twój koszyk jest pusty.",
       "emptyLink": "Wybierz kwiaty",
       "full": "W koszyku zmieści się najwyżej {max} bukietów. Najpierw dokończ to zamówienie, a potem zacznij nowy koszyk.",
-      "included": "Each price includes VAT and delivery to its address.",
+      "included": "Każda cena zawiera VAT i dostawę pod adres danego bukietu.",
       "otherCurrency": "Twój koszyk jest w walucie {currency}, a tego bukietu nie możemy dziś wycenić w {currency}. Najpierw dokończ zamówienie z koszyka.",
       "otherMode": "Tego bukietu nie można dodać do tego koszyka. Najpierw dokończ zamówienie albo opróżnij koszyk.",
       "remove": "Usuń",

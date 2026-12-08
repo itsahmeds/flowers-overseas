@@ -556,8 +556,8 @@ describe("no cached page reads a code, and no URL carries one (AC-21, AC-25 scan
       "utf8",
     );
     expect(page).toMatch(
-      // TASK-531: `closed` (an ISO code) and `product` (a SKU), the closed state's echo.
-      /CheckoutQuerySchema = z\.object\(\{\s*step: one,\s*line: one,\s*closed: one,\s*product: one,\s*\}\)/u,
+      // AC-34 (TASK-556): `step` and `line` only; the closed state rides the echo cookie.
+      /CheckoutQuerySchema = z\.object\(\{\s*step: one,\s*line: one,\s*\}\)/u,
     );
   });
 });

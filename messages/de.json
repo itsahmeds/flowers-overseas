@@ -494,7 +494,7 @@
       "empty": "Ihr Warenkorb ist leer.",
       "emptyLink": "Blumen aussuchen",
       "full": "In Ihren Warenkorb passen bis zu {max} Sträuße. Bitte schließen Sie zuerst diese Bestellung ab und beginnen Sie dann einen neuen Warenkorb.",
-      "included": "Each price includes VAT and delivery to its address.",
+      "included": "Jeder Preis enthält MwSt. und Lieferung an die jeweilige Adresse.",
       "otherCurrency": "Ihr Warenkorb ist in {currency}, und diesen Strauß können wir heute nicht in {currency} anbieten. Bitte schließen Sie zuerst die Bestellung in Ihrem Warenkorb ab.",
       "otherMode": "Dieser Strauß passt nicht in diesen Warenkorb. Bitte schließen Sie zuerst Ihre Bestellung ab oder leeren Sie den Warenkorb.",
       "remove": "Entfernen",
