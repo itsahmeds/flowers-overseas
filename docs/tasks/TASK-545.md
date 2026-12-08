@@ -24,7 +24,21 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-08, `catalog-barrel` (orchestrator, open):** red because TASK-540 (PR #650) added
+  `dateSurchargeLabelKey` to `src/modules/catalog/index.ts`, read through the barrel by
+  `src/modules/checkout/confirmation.ts` and `src/modules/notifications/emails/buyer-facts.ts`;
+  the test's pinned "documented surface" list was not extended. Spec 005 AC-1 names no list (the
+  list is the test's own). No code fix exists without breaking those two callers; the fix is one
+  line, `"dateSurchargeLabelKey"` after `"dateSurcharges"` in the test's list. Not edited: the
+  order says fix code, not the check. Ruling needed.
+- **2026-12-08, `referral-surfaces` AC-41 (orchestrator, open):** red because TASK-538 (PR #645)
+  recorded delegated approvals for en `checkout.referral.firstOrderOnly` and
+  `checkout.referral.oneOffer`; the test pins `reviewed === false`. Spec 050 AC-41: "Every new
+  buyer key exists in en, en-gb, de and pl with `reviewed: false`". The sibling tests use
+  `unreviewedOrDelegated` (`tests/unit/support/approval.ts`), but its `DELEGATED` pattern wants
+  "with record-approval-NNN.py", which TASK-538's 71 rows do not carry. Options: switch the test
+  to `unreviewedOrDelegated` and accept TASK-538's wording in `DELEGATED`, or re-record the two
+  rows in the script wording. Both change the check or the approval record. Ruling needed.
 
 ## Progress
 
@@ -32,11 +46,26 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: guards and `PUBLIC_CLIENT` scan list done; AC-20 test amended and green on scratch
+  PG16; map regenerated; staging build 0. `catalog-barrel` and `referral-surfaces` escalated.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#666](https://github.com/itsahmeds/flowers-overseas/pull/666). Three hand-written guards, no
+zod, no `as`: `isSuggestItem` (`SearchSuggest.tsx`, every row before it renders; kind, non-empty
+label, same-origin path href with no query), `isPricesDocument` (`remembered-country.ts`, the
+whole prices document before `applyPrices`), `isAllowedQueryKey` (`analytics/location.ts`). The
+AC-53 scan gains a third list, `PUBLIC_CLIENT`, naming exactly those three files with the ruling's
+path; it fails on a listed file that is gone or has no raw input left (two fixture cases).
+`zod-boundaries` 1 red to green (3 raw to 3 exempt). New `tests/unit/public-client-guards.test.ts`
+(41 cases, each bad input one fault at a time, plus the live prices route through the guard);
+`search-suggest` asserts every route row passes the guard; `remembered-country` asserts a
+malformed 200 leaves the page as served. `checkout-referrals` AC-20 now asserts
+`{ kind: "render", state: { status: "reductions_changed", old, new } }` with 144.00 and 149.00 PLN
+derived from the seen total (4/4 green on a scratch PG16). Bundle (esbuild + Brotli, per file):
+SearchSuggest +127 B, remembered-country +180 B, location +23 B; `budget:client-js` 0 after the
+clean-env staging build (0, in the build slot). `catalog-barrel` and `referral-surfaces`
+escalated above, not changed. `codebase-map` size case red as on main.
