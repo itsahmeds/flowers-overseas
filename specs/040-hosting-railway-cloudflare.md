@@ -373,7 +373,7 @@ credential the same way they sent `VERCEL_AUTOMATION_BYPASS_SECRET`. §13 Q6 off
   loudly (never skips) when none appears. Its verification step keeps the same three assertions in
   their new form: the unauthenticated request is refused (basic-auth 401 instead of the Vercel SSO
   302), the response proves the Amsterdam origin (a `x-fo-region` header the health route emits from
-  `RAILWAY_REGION`, because there is no `x-vercel-id` any more), and `X-Robots-Tag: noindex` is
+  `RAILWAY_REPLICA_REGION`, because there is no `x-vercel-id` any more), and `X-Robots-Tag: noindex` is
   present. The preview URL handed to the downstream jobs is the **Cloudflare-proxied** hostname, so
   e2e, visual, a11y and Lighthouse all measure what a visitor gets.
 - **`lighthouse`**: `lighthouserc.json` switches `aggregationMethod` from `optimistic` to `median`
@@ -1390,6 +1390,9 @@ The two buyer sign-in provider callbacks, `GET /api/auth/buyer/callback/google` 
 
 **A-orchestrator-2026-11-08c (pointer; spec 002 §14 A-orchestrator-2026-11-08c, recorded as delegated; §5.3; no new AC or T id here).**
 `config/railway.json` gains `deploy.preDeployCommand` `["node scripts/db-migrate.mjs"]`: every deploy of `web`, staging and production, applies pending migrations before the release takes traffic, and a failed migration fails the deploy. §5.3's runtime stage carries, beside the standalone output, the one-file migration runner the new `migrate` stage builds and `db/migrations/`. AC-56 and T-56 are spec 002's; the runbook `docs/runbooks/railway-cloudflare-setup.md` covers reading the step's log and rolling back.
+
+**A-orchestrator-2026-12-08a (wording fix; §5.5 "`preview` job", L376; no new AC or T id).**
+The health route's `x-fo-region` header reads `RAILWAY_REPLICA_REGION`, the variable Railway injects (`europe-west4` for Amsterdam), not `RAILWAY_REGION`; `RAILWAY_REGION` in `src/lib/railway.ts` is a constant, not an env variable. The spec wording now matches the variable Railway injects (`src/app/api/health/route.ts`, `src/lib/env.schema.ts`). No behaviour change.
 
 ## 15. Task estimate (input to `/plan-tasks`)
 
