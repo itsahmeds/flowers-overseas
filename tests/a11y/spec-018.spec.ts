@@ -11,7 +11,9 @@
  *    read no order and no flag, so their real routes are audited, scoped to `<main>` (the site
  *    chrome has its own suites).
  *  - **Keyboard alone**: the cancel line is reached by Tab and Enter posts its form; in the dialog
- *    focus starts on "Keep my order" and Shift+Tab then Enter posts the confirm. Sign-in: Tab to the
+ *    focus starts on "Keep my order" and Shift+Tab then Enter posts the confirm. The account
+ *    nudge (AC-52, TASK-555; its sent state is in the axe list): Tab to "Save to my account",
+ *    Enter posts a body whose only fields are the action's own, with no address in it. Sign-in: Tab to the
  *    email field, type, Enter posts it. Privacy: Tab to download, Enter posts it; Tab to delete,
  *    Enter posts it; in the delete dialog Shift+Tab then Enter posts the confirm. Each post is
  *    observed leaving the browser; what the server does with it is the integration suites' (T-28,
@@ -83,6 +85,7 @@ for (const locale of LOCALES) {
         spec018FixturePath(locale, surface),
       ),
       `${spec018FixturePath(locale, "confirmation")}?cancel=review&line=1`,
+      `${spec018FixturePath(locale, "confirmation")}?account=sent`,
       ...SPEC_018_ACCOUNT_SURFACES.map((surface) =>
         spec018FixturePath(locale, surface),
       ),
@@ -141,6 +144,21 @@ for (const locale of LOCALES) {
       await page.keyboard.press("Shift+Tab");
       await expect(dialog.locator('button[value="confirm"]')).toBeFocused();
       expect(await postOn(page, "Enter")).toContain("confirm");
+    });
+
+    test("account nudge: the button by Tab, Enter posts only the action", async ({
+      page,
+    }) => {
+      await served(page, spec018FixturePath(locale, "confirmation"));
+      const button = page.locator("[data-fo-account-nudge] button");
+      expect(await tabTo(page, button)).toBe(true);
+      const body = await postOn(page, "Enter");
+      const fields = [...body.matchAll(/name="([^"]+)"/gu)].map(
+        (match) => match[1] ?? "",
+      );
+      expect(fields.length).toBeGreaterThan(0);
+      expect(fields.filter((name) => !name.startsWith("$ACTION"))).toEqual([]);
+      expect(body).not.toContain("@");
     });
 
     test("sign-in: the email field by Tab, typed, posted by Enter", async ({

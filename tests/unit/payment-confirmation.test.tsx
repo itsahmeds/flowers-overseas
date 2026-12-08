@@ -317,7 +317,14 @@ registerPaymentConfirmationStates({
   },
   share: () => Promise.resolve(null),
   origin: () => "https://flowersoverseas.com",
+  // Spec 018 C.6 (TASK-555): the nudge is offered for the references in `fixtureNudge`.
+  nudge: (reference) => {
+    nudgeAsked.push(reference);
+    return Promise.resolve(fixtureNudge.has(reference));
+  },
 });
+let fixtureNudge = new Set<string>();
+let nudgeAsked: string[] = [];
 
 async function render(
   inputs: readonly ConfirmationInput[],
@@ -325,8 +332,13 @@ async function render(
     readonly locale?: LocaleCode;
     readonly mode?: "test" | "live";
     readonly deliveries?: readonly ConfirmedDelivery[];
+    /** The references the nudge is offered for (none by default). */
+    readonly nudge?: readonly string[];
+    readonly nudgeSent?: boolean;
   } = {},
 ): Promise<string> {
+  fixtureNudge = new Set(options.nudge ?? []);
+  nudgeAsked = [];
   const deliveries =
     options.deliveries ??
     inputs.map((_, index) => delivery(index === 0 ? ID_1 : ID_2));
@@ -347,6 +359,7 @@ async function render(
     confirmation,
     locale: options.locale ?? "en-gb",
     cancel: null,
+    nudgeSent: options.nudgeSent ?? false,
   });
   return renderToStaticMarkup(<main id="main">{element}</main>).replace(
     /<script>[\s\S]*?<\/script>$/u,
@@ -665,5 +678,92 @@ describe("relay language in every rendered state (spec 013 AC-41 rendered half, 
     } finally {
       catalogueEdits.clear();
     }
+  });
+});
+
+describe("the account nudge (spec 018 AC-34, AC-52; TASK-555)", () => {
+  const NUDGE_LINE = "Keep this order and your details for next time.";
+  const NUDGE_BUTTON = "Save to my account";
+  const NUDGE_SENT = "We have emailed you a link to open your account.";
+  /** An address with its local part unmasked: an ASCII character right before the `@`. */
+  const UNMASKED_EMAIL = /[a-z0-9._+-]@[a-z0-9-]+\.[a-z]/iu;
+
+  it("live, offered: the nudge's line and one button, above the cancel line, which stays last", async () => {
+    const html = await render([input("routed")], { nudge: ["FO-7K2M-9QXA"] });
+    expect(nudgeAsked).toEqual(["FO-7K2M-9QXA"]);
+    const nudge =
+      /<form[^>]*data-fo-account-nudge=""[^>]*>([\s\S]*?)<\/form>/u.exec(html);
+    expect(nudge?.[1]).toMatch(
+      new RegExp(
+        `^<p class="text-ui text-ink m-0">${NUDGE_LINE}</p><button class="[^"]*" type="submit">${NUDGE_BUTTON}</button>$`,
+        "u",
+      ),
+    );
+    // No field of its own: the post carries the action alone (AC-52).
+    expect(nudge?.[1]).not.toMatch(/<(?:input|select|textarea)\b/u);
+    expect(html.indexOf("data-fo-account-nudge")).toBeLessThan(
+      html.indexOf("data-fo-cancel-line"),
+    );
+    const last = html.slice(html.lastIndexOf("data-fo-cancel-line"));
+    expect(last).toMatch(
+      /^data-fo-cancel-line=""[^]*<\/form><\/div><\/main>$/u,
+    );
+    // AC-9's scan still passes with the nudge present.
+    expect(text(html)).not.toMatch(NEGATIVE);
+  });
+
+  it("pressed (?account=sent): the sent line as a status in the same place, no button, no address", async () => {
+    const html = await render([input("routed")], {
+      nudge: ["FO-7K2M-9QXA"],
+      nudgeSent: true,
+    });
+    expect(html).toMatch(
+      new RegExp(
+        `<div class="[^"]*" data-fo-account-nudge="sent" role="status"><svg[^>]*><path[^>]*></path></svg><p class="text-ui text-ink m-0">${NUDGE_SENT}</p></div>`,
+        "u",
+      ),
+    );
+    expect(text(html)).not.toContain(NUDGE_BUTTON);
+    expect(html).not.toMatch(UNMASKED_EMAIL);
+    expect(html.indexOf('data-fo-account-nudge="sent"')).toBeLessThan(
+      html.indexOf("data-fo-cancel-line"),
+    );
+  });
+
+  it("not offered (account off, or an owning session): no nudge, the cancel line unchanged", async () => {
+    const offered = await render([input("routed")], {
+      nudge: ["FO-7K2M-9QXA"],
+    });
+    const html = await render([input("routed")]);
+    expect(nudgeAsked).toEqual(["FO-7K2M-9QXA"]);
+    expect(html).not.toContain("data-fo-account-nudge");
+    expect(text(html)).not.toContain(NUDGE_BUTTON);
+    const line = (page: string) =>
+      page.slice(page.lastIndexOf("data-fo-cancel-line"));
+    expect(line(html)).toBe(line(offered));
+  });
+
+  it("a test purchase and an unpaid one ask nothing and draw no nudge", async () => {
+    const test = await render([input("routed")], {
+      mode: "test",
+      nudge: ["FO-7K2M-9QXA"],
+    });
+    expect(nudgeAsked).toEqual([]);
+    expect(test).not.toContain("data-fo-account-nudge");
+    const unpaid = await render([input("placed")], { nudge: ["FO-7K2M-9QXA"] });
+    expect(nudgeAsked).toEqual([]);
+    expect(unpaid).not.toContain("data-fo-account-nudge");
+  });
+
+  it("two deliveries: one nudge, for the first paid one, before the total's share and after the blocks", async () => {
+    const html = await render([input("placed"), input("paid")], {
+      deliveries: [delivery(ID_1), delivery(ID_2)],
+      nudge: ["FO-3PRT-H8WD"],
+    });
+    expect(nudgeAsked).toEqual(["FO-3PRT-H8WD"]);
+    expect(html.match(/data-fo-account-nudge=""/gu)).toHaveLength(1);
+    expect(html.indexOf("data-fo-account-nudge")).toBeGreaterThan(
+      html.indexOf("data-fo-purchase-total"),
+    );
   });
 });

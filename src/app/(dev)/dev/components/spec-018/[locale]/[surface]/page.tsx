@@ -18,6 +18,7 @@ import { PrivacyView } from "../../../../../../[locale]/(account)/account/privac
 import { RecipientsView } from "../../../../../../[locale]/(account)/account/recipients/RecipientsView";
 import { RemindersView } from "../../../../../../[locale]/(account)/account/reminders/RemindersView";
 import { paymentConfirmationRenderer } from "../../../../../../[locale]/(checkout)/_views/PaymentConfirmation";
+import { accountNudgeSentFrom } from "../../../../../../[locale]/(checkout)/checkout/done/account-nudge";
 import { cancelUiStateFrom } from "../../../../../../[locale]/(checkout)/checkout/done/buyer-cancel";
 import { TrackingPageView } from "../../../../../../[locale]/(track)/track/[token]/TrackingPageView";
 import {
@@ -69,6 +70,8 @@ const confirmation = paymentConfirmationRenderer({
     Promise.resolve(confirmationBlockFixture(locale)),
   share: () => Promise.resolve(null),
   origin: () => "https://flowersoverseas.com",
+  // A guest with the account on (TASK-555): the nudge, and its sent line with `?account=sent`.
+  nudge: () => Promise.resolve(true),
 });
 
 /** The fixture's one query key: `?erase=confirm` shows the privacy page's confirm step. */
@@ -90,6 +93,7 @@ async function surfaceOf(
             confirmation: confirmationFixture(),
             locale,
             cancel: cancelUiStateFrom(query),
+            nudgeSent: accountNudgeSentFrom(query),
           })}
         </main>
       );

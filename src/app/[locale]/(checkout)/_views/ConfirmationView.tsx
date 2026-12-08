@@ -39,11 +39,13 @@ type Placed = Extract<Confirmation, { kind: "placed" }>;
  * A confirmation state's renderer (spec 013 registers `test` and `live`). `cancel` is spec 018's
  * cancel step read from the query (TASK-340): the confirm dialog or the refusal for one delivery,
  * which the renderer hands to `CancelLine` and `CancelDialog` (`./PostPurchaseBlock.tsx`).
+ * `nudgeSent` is spec 018's `?account=sent` (TASK-555): the account nudge in its sent state.
  */
 export type ConfirmationRenderer = (props: {
   readonly confirmation: Placed;
   readonly locale: LocaleCode;
   readonly cancel: CancelUiState;
+  readonly nudgeSent?: boolean;
 }) => Promise<ReactElement> | ReactElement;
 
 const renderers = new Map<Placed["mode"], ConfirmationRenderer>();
@@ -407,13 +409,15 @@ export async function ConfirmationPage({
   confirmation,
   locale,
   cancel = null,
+  nudgeSent = false,
 }: {
   readonly confirmation: Confirmation;
   readonly locale: LocaleCode;
   readonly cancel?: CancelUiState;
+  readonly nudgeSent?: boolean;
 }): Promise<ReactElement> {
   if (confirmation.kind === "gone") return <ConfirmationGone locale={locale} />;
   const render = confirmationStateFor(confirmation.mode);
   if (render === undefined) return <ConfirmationGone locale={locale} />;
-  return render({ confirmation, locale, cancel });
+  return render({ confirmation, locale, cancel, nudgeSent });
 }

@@ -177,6 +177,7 @@ export {
   ConfirmationBlockSchema,
   getConfirmationBlock,
   isCancellable,
+  liveOrderEmail,
   maskEmail,
   POST_PURCHASE_STEPS,
   PostPurchaseStepKeySchema,

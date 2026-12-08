@@ -212,3 +212,24 @@ export async function getConfirmationBlock(
     },
   );
 }
+
+const EmailRow = z.object({ email: z.string().min(1).nullable() });
+
+/**
+ * The buyer's own address of one `live` order (spec 018 §14 C.6, AC-52; TASK-555): where the
+ * confirmation's account nudge sends T14, read on the server so the buyer types nothing. `null`
+ * for an order that is not `live`, does not exist, or carries no address. Never logged.
+ */
+export async function liveOrderEmail(
+  orderId: string,
+  connection?: EngineConnection,
+): Promise<string | null> {
+  const id = z.uuid().parse(orderId);
+  return withExecutor(connection, "orders.account_nudge", async (executor) => {
+    const [raw] = await executor.execute(sql`
+      SELECT o.buyer_snapshot ->> 'email' AS email
+      FROM "order" o
+      WHERE o.id = ${id} AND o.mode = 'live'`);
+    return raw === undefined ? null : EmailRow.parse(raw).email;
+  });
+}
