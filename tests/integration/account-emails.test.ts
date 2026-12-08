@@ -130,10 +130,8 @@ async function liveOrder(tx: Tx, customerId: string, who: Account, at: Date) {
     recipientId,
     countryId: who.countryId,
     mode: "live",
+    createdAt: at,
   });
-  await tx`SET LOCAL session_replication_role = replica`;
-  await tx`UPDATE "order" SET created_at = ${at.toISOString()} WHERE id = ${id}`;
-  await tx`SET LOCAL session_replication_role = origin`;
   return id;
 }
 

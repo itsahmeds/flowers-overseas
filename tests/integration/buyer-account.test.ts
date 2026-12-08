@@ -95,11 +95,11 @@ async function order(
   who: Buyer,
   snapshot: Record<string, unknown> = SNAPSHOT,
 ): Promise<string> {
-  const orderId = await insertPlacedOrder(tx, { ...who, mode: "live" });
-  await tx`SET LOCAL session_replication_role = replica`;
-  await tx`UPDATE "order" SET recipient_snapshot = ${JSON.stringify(snapshot)}::jsonb WHERE id = ${orderId}`;
-  await tx`SET LOCAL session_replication_role = origin`;
-  return orderId;
+  return insertPlacedOrder(tx, {
+    ...who,
+    mode: "live",
+    recipientSnapshot: snapshot,
+  });
 }
 
 /** Back to the server's own role, as the `system` context. */

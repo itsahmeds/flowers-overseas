@@ -133,6 +133,13 @@ export interface PlacedOrder {
    * it the order gets a purchase of its own.
    */
   readonly purchaseId?: string;
+  /**
+   * When the order was placed (default: the database's `now()`). Written by the insert, so a
+   * suite that needs an older order never rewrites `created_at` with triggers off (spec 002 AC-36).
+   */
+  readonly createdAt?: Date;
+  /** The recipient snapshot the order keeps (default: a Warsaw address with no name). */
+  readonly recipientSnapshot?: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -166,12 +173,14 @@ export async function insertPlacedOrder(
     INSERT INTO "order" (public_token, mode, customer_id, recipient_id, destination_country_id,
                          delivery_date, buyer_currency_code, buyer_total_minor,
                          base_currency_code, base_total_minor, terms_version,
-                         buyer_snapshot, recipient_snapshot
+                         buyer_snapshot, recipient_snapshot, created_at
                          ${purchaseId === null ? tx`` : tx`, purchase_id`})
     VALUES (${token}, ${mode}, ${input.customerId}, ${input.recipientId}, ${input.countryId},
             DATE '2027-02-14', ${currency}, ${input.totalMinor ?? 18900}, ${currency},
             ${input.totalMinor ?? 18900}, ${mode === "live" ? "2026-10" : null},
-            '{"name": "Test Buyer"}'::jsonb, '{"city": "Warszawa"}'::jsonb
+            '{"name": "Test Buyer"}'::jsonb,
+            ${JSON.stringify(input.recipientSnapshot ?? { city: "Warszawa" })}::text::jsonb,
+            ${input.createdAt === undefined ? tx`now()` : tx`${input.createdAt.toISOString()}::timestamptz`}
             ${purchaseId === null ? tx`` : tx`, ${purchaseId}`})
     RETURNING id`;
   await tx`SELECT set_config('app.allow_status_write', '', true)`;
