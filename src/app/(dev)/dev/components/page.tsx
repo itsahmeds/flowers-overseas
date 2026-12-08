@@ -44,7 +44,6 @@ import {
   HomeFaq,
   HomeHero,
   HowItWorks,
-  OccasionTiles,
   Label,
   ListingEmpty,
   GridProvenance,
@@ -842,14 +841,6 @@ export default function DevComponentsPage(): ReactElement {
           <Stack gap="lg">
             {(
               [
-                [
-                  "occasions",
-                  <OccasionTiles
-                    headingLevel="h3"
-                    key="occasions"
-                    locale={galleryLocale}
-                  />,
-                ],
                 [
                   "howItWorks",
                   <HowItWorks headingLevel="h3" key="howItWorks" />,

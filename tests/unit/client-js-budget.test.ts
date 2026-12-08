@@ -897,18 +897,18 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     // The layout's loader chunk, as CI's 16.4.2 build wrote it: one stub per lazy import.
     writeFileSync(
       join(dist, "static/chunks/loaders.js"),
-      `${stub("static/chunks/popup.js")},${stub("static/chunks/sentence.js")},${stub("static/chunks/consent.js")}`,
+      `${stub("static/chunks/popup.js")},${stub("static/chunks/on-input.js")},${stub("static/chunks/consent.js")}`,
     );
     writeFileSync(
       join(dist, "static/chunks/popup.js"),
       'q("data-fo-language-popup");',
     );
-    // An interaction island of the deferred set, by its marker: fetched only on input.
+    // An on-input chunk, by its marker: the GA4 chunk, fetched only after a grant.
     writeFileSync(
-      join(dist, "static/chunks/sentence.js"),
-      `performance.mark("fo:deferred:home-sentence");${stub("static/chunks/under-sentence.js")}`,
+      join(dist, "static/chunks/on-input.js"),
+      `performance.mark("fo:analytics:deferred");${stub("static/chunks/under-on-input.js")}`,
     );
-    writeFileSync(join(dist, "static/chunks/under-sentence.js"), "x();");
+    writeFileSync(join(dist, "static/chunks/under-on-input.js"), "x();");
     // The consent island names the settings panel, which is fetched only when "Settings" is pressed.
     // It carries its mark, so while nothing needs consent it is on-input itself (TASK-279).
     writeFileSync(
@@ -946,9 +946,8 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     ).toEqual([]);
   });
 
-  it("marks the deferred set's interaction islands and the consent settings panel as on-input", () => {
+  it("marks the consent settings panel and the GA4 chunk as on-input (no interaction island today)", () => {
     expect(ON_INPUT_CHUNK_MARKERS).toEqual([
-      "fo:deferred:home-sentence",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
     ]);
@@ -957,7 +956,6 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
   it("adds the consent island's mark exactly while nothing needs consent (TASK-279)", () => {
     expect(CONSENT_ISLAND_MARKER).toBe("fo:consent:island");
     expect(onInputChunkMarkers({})).toEqual([
-      "fo:deferred:home-sentence",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
       "fo:consent:island",
@@ -969,11 +967,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     // The consent-active build: the sheet asks on load, so its chunk is page-load again.
     expect(
       onInputChunkMarkers({ NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE }),
-    ).toEqual([
-      "fo:deferred:home-sentence",
-      "data-fo-consent-panel",
-      "fo:analytics:deferred",
-    ]);
+    ).toEqual(["data-fo-consent-panel", "fo:analytics:deferred"]);
   });
 
   it("charges the listing sort island only to a document that mounts SortLoader (TASK-289)", () => {
@@ -995,7 +989,6 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     // Committed registry: `en` and `en-gb` are one language, so no page offers another.
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       expect(onInputChunkMarkers(active, locale), locale).toEqual([
-        "fo:deferred:home-sentence",
         "data-fo-consent-panel",
         "fo:analytics:deferred",
         "data-fo-language-popup",
@@ -1003,7 +996,6 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     }
     // No locale to judge by: the popup stays charged (an over-count, never an under-count).
     expect(onInputChunkMarkers(active)).toEqual([
-      "fo:deferred:home-sentence",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
     ]);
@@ -1011,7 +1003,6 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     await withLocaleRegistry(deShown, () => {
       for (const locale of ["en", "de"]) {
         expect(onInputChunkMarkers(active, locale), locale).toEqual([
-          "fo:deferred:home-sentence",
           "data-fo-consent-panel",
           "fo:analytics:deferred",
         ]);
@@ -1044,7 +1035,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
   });
 
   it("offers every stub-named chunk but the on-input ones as a candidate", async () => {
-    // `under-sentence.js` is a candidate (nothing marks it), but only an on-input chunk names it,
+    // `under-on-input.js` is a candidate (nothing marks it), but only an on-input chunk names it,
     // so no page reaches it: the next case. `de` shown, so `/en` mounts the popup's loader.
     await withLocaleRegistry(deShown, () => {
       expect(
@@ -1054,16 +1045,16 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
       ).toEqual([
         "static/chunks/consent.js",
         "static/chunks/popup.js",
-        "static/chunks/under-sentence.js",
+        "static/chunks/under-on-input.js",
       ]);
       // Nothing needs consent: the island is fetched only on a press, so it is no candidate.
       expect(
         lazyCandidatesFor(dist, "/en", {}).map((tag) => tag.asset),
-      ).toEqual(["static/chunks/popup.js", "static/chunks/under-sentence.js"]);
+      ).toEqual(["static/chunks/popup.js", "static/chunks/under-on-input.js"]);
     });
     // Committed registry: `/en` offers no language, so the popup is no candidate either.
     expect(lazyCandidatesFor(dist, "/en", {}).map((tag) => tag.asset)).toEqual([
-      "static/chunks/under-sentence.js",
+      "static/chunks/under-on-input.js",
     ]);
   });
 

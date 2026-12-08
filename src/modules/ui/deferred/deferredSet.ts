@@ -21,8 +21,8 @@
  *    a first interaction, so the `Esc` has loaded before it can follow (spec 004 §14
  *    A-founder-2026-10-19a clause 3 brings the module under this rule).
  *  - `trigger: "interaction"`: at the first pointer press, focus or input on the island's
- *    own control only. For an island that matters only once the visitor acts: the home
- *    sentence's possessive, in one chunk (`./lazyIslands.ts`) through `React.lazy`.
+ *    own control only. For an island that matters only once the visitor acts; none today (the
+ *    home sentence, the one such island, left with the old home: TASK-543).
  *
  * **Why the second kind exists: the budget.** Lighthouse counts each request's headers (about
  * 380 B) on top of its Brotli body against the 131,072 B script budget (spec 004 §14 A1), so a
@@ -34,7 +34,7 @@
  * every loader is `React.lazy`, and `next/dynamic`'s runtime is off every page).
  *
  * Every control keeps a native fallback for a tap before its island (clause 3): the Menu is a
- * `<details>`, the language links are `<a>`, the home's sentence is a plain form.
+ * `<details>`, the language links are `<a>`.
  *
  * **What is not here, and why.** See `NOT_DEFERRED` below: the consent banner (clause 2: escalate,
  * never delay, if it is ever found in the race), the framework's error boundaries (clause 1's
@@ -53,7 +53,6 @@
 export type DeferredIslandId =
   | "motions"
   | "language-popup"
-  | "home-sentence"
   | "listing-sort"
   | "search-suggest"
   | "saved-offer-note";
@@ -82,8 +81,7 @@ export interface DeferredIsland {
   /** The island's module, repo-relative: its chunk is the one that waits. `null` while reserved. */
   readonly module: string | null;
   /**
-   * The module the loader `import()`s: the entry of the lazy chunk that carries `module`. The
-   * module itself, or `./lazyIslands.ts`, the design system's one lazy chunk.
+   * The module the loader `import()`s: the entry of the lazy chunk that carries `module`.
    */
   readonly chunk: string | null;
   /** The `"use client"` file holding the `import()` of `chunk`. */
@@ -132,20 +130,6 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     mountedBy: "src/app/[locale]/layout.tsx",
     mounts: "LanguagePopup",
     marker: "data-fo-language-popup",
-  },
-  {
-    id: "home-sentence",
-    status: "deferred",
-    trigger: "interaction",
-    control: "#send",
-    what: "the home sentence's possessive (spec 004 §14 A21 clause 4): off the first screen's paint path",
-    task: "TASK-177",
-    module: "src/modules/ui/home/SentenceIsland.tsx",
-    chunk: "src/modules/ui/deferred/lazyIslands.ts",
-    loader: "src/modules/ui/deferred/InteractionLoaders.tsx",
-    mountedBy: "src/modules/ui/home/SentencePicker.tsx",
-    mounts: "SentenceLoader",
-    marker: "fo:deferred:home-sentence",
   },
   {
     id: "listing-sort",

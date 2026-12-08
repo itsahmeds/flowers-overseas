@@ -3891,10 +3891,6 @@
     "source": "machine",
     "sourceHash": "c201400b592a908bed76f65dc3f307b26454bf6674fdc92f1c603b6e64629d2b"
   },
-  "finder.country.label": {
-    "source": "machine",
-    "sourceHash": "701d021d08c54579f23343581e45b65ffb1150b2c99f94352fdac4b7036dbbd5"
-  },
   "finder.submit": {
     "source": "machine",
     "sourceHash": "31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8"
@@ -4842,22 +4838,6 @@
   "home.reviews.verified.order": {
     "source": "machine",
     "sourceHash": "0b18b4e5da28f63c02361fcb1fee3f1a80478a190445cfe27e09abf1c1dd8641"
-  },
-  "home.sentence.frame": {
-    "source": "human",
-    "sourceHash": "1b271dcd9a0ab236b82d19012f7be81c23421fada9cc4327920d9639eea12ba6"
-  },
-  "home.sentence.heading": {
-    "source": "human",
-    "sourceHash": "a2c59c8497626547689e48d772b644fd11ec870943b82daf6c4306ec6365aab6"
-  },
-  "home.sentence.notYet": {
-    "source": "machine",
-    "sourceHash": "5c2509052b7380caea5338f54a20cde12d3eec84fc2616dcbca52df28a8f6622"
-  },
-  "home.sentence.occasion": {
-    "source": "human",
-    "sourceHash": "e967f7b81145e520e1f6f0a2eec50164054de8f806cf9c899152cd3e2c12a94b"
   },
   "home.sentence.who": {
     "source": "human",

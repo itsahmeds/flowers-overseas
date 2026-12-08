@@ -1393,9 +1393,6 @@
     }
   },
   "finder": {
-    "country": {
-      "label": "Land"
-    },
     "submit": "Weiter"
   },
   "florist": {
@@ -1754,10 +1751,6 @@
       }
     },
     "sentence": {
-      "frame": "Einen Strauß an <who></who> in <country></country> <occasion></occasion> schicken.",
-      "heading": "Für wen ist der Strauß?",
-      "notYet": "{country} (noch nicht)",
-      "occasion": "{occasion, select, birthday {{pronoun, select, other {zum Geburtstag}}} nameDay {zum Namenstag} anniversary {zum Jahrestag} sympathy {zum Trost} justBecause {einfach so} newBaby {zur Geburt} other {zu einem Anlass}}",
       "who": "{who, select, mum {meine Mama} dad {meinen Papa} grandma {meine Oma} grandad {meinen Opa} friend {jemanden aus dem Freundeskreis} someoneILove {einen lieben Menschen} other {meinen Schatz}}"
     },
     "trending": {

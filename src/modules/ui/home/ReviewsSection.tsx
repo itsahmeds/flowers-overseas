@@ -124,8 +124,7 @@ export function ReviewsSection({
                 place: review.place,
                 // A `YYYY-MM-DD` is a calendar date, not an instant: midday UTC is the one
                 // hour that lands on the same calendar date in every European zone, so the
-                // card cannot print the day before for a reader elsewhere. The
-                // `./occasion-model.ts` precedent, for the same reason.
+                // card cannot print the day before for a reader elsewhere.
                 date: formatDate(
                   new Date(`${review.date}T12:00:00Z`),
                   localeCode(locale),

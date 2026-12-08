@@ -95,7 +95,6 @@ describe("the localised layout's client modules (TASK-429)", () => {
       "src/modules/ui/consent/ConsentBannerLoader.tsx",
       "src/modules/ui/deferred/AfterPaint.tsx",
       "src/modules/ui/deferred/FooterFaceRelease.tsx",
-      "src/modules/ui/deferred/InteractionLoaders.tsx",
       "src/modules/ui/deferred/MotionLoader.tsx",
       "src/modules/ui/search/SearchSuggestLoader.tsx",
       "src/modules/ui/shop/SortLoader.tsx",

@@ -311,8 +311,6 @@ describe("no country in the home's code (AC-73's home half)", () => {
 
   it("names no destination code or country in the home's files", () => {
     for (const path of files) {
-      // The sentence picker's files are retired with their own clean-up (TASK-386 carry-forward).
-      if (/Sentence|sentence-model|trending-provider/u.test(path)) continue;
       const source = readFileSync(path, "utf8");
       const code = source.replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu, "");
       expect(code, path).not.toMatch(/["'](?:PL|DE|FR|IT|NL|RO|ES)["']/u);
