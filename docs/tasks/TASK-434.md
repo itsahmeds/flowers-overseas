@@ -44,7 +44,11 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-09 (part 2), to the orchestrator: on the private repository's two-core runner the unit
+  job needs about an hour and one `next build` about 22 minutes. Ceilings were raised (75 and 45
+  to 50 minutes). Faster options are the founder's or a spec change: a larger runner (money),
+  the repository public again, or `test-unit` sharded with merged coverage, which spec 001 AC-61
+  forbids today ("no shard"). `open`.
 
 ## Progress
 
@@ -88,6 +92,11 @@ here.
   memoised per row list, about 2x faster). env-build-failure and preview were cancelled mid-build
   (22 min build on the two-core runner): build-carrying jobs get 45 to 50 minutes. consent-active
   red on the GA4 tag in HTML (TASK-492 removed it; the consent ruling, not ours).
+- 2026-12-09: test-integration green on the runner (PR 691 run 48161203656, head c43f71e23).
+  Main's unit job was cancelled at 30 min with 231 of 673 files run; its reds fixed here
+  (money form, TASK-538 reviewed rows, TASK-539 PlanBuyForm, DateTotals, cookies.ts comments)
+  or timeouts (ceilings raised, no assertion). Unit job ceiling 75 min; sharding would need
+  spec 001 AC-61 amended (escalation).
 
 ## Result
 
