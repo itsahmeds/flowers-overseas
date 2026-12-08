@@ -75,6 +75,9 @@ const SOURCES: BuyerFactSources = {
         }
       : null,
   siteOrigin: () => ORIGIN,
+  // `referrals.enabled` as `0056` seeds it, off; the default source would read the flag table
+  // through the app's own connection, outside this scratch database (TASK-434).
+  referralsOn: () => Promise.resolve(false),
 };
 
 /** `Intl`'s no-break and narrow no-break spaces read as plain spaces. */

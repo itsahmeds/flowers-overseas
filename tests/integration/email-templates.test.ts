@@ -209,7 +209,7 @@ describe.skipIf(server.url === undefined)(
         const text = offer.text.replaceAll(/[  ]/gu, " ");
         expect(text).toContain("Bouquet: Amber Hour · 18 stems");
         expect(text).toContain("Town: 00-001 Warszawa");
-        expect(text).toContain("You receive: 149.00 PLN");
+        expect(text).toContain("You receive: PLN 149.00");
         expect(text).toContain("Answer by 15:40");
         expect(offer.subject).toBe(
           "New order for Thu, 8 Oct · answer by 15:40",

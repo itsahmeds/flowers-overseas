@@ -488,7 +488,8 @@ describe.skipIf(server.url === undefined)(
           cancelled.orderId,
           "order.cancelled",
           "system:demo",
-          { mode: "demo" },
+          // Spec 013's `order.cancelled` v1 carries the reason (TASK-434).
+          { mode: "demo", reason: "buyer_cancel" },
           { executor },
         );
         const cancelledView = await asFlorist(tx, w.partnerA, (e) =>

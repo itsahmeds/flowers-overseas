@@ -28,8 +28,9 @@ import {
 /**
  * The artboard's data: Amber Hour, 18 stems and a vase, Thursday 8 October 2026, 00-001 Warszawa,
  * a 149 zł payout, answer by 15:40 Warsaw time. The artboard prints "Thu 8 Oct" and "149 zł"; the
- * built strings are `Intl`'s for each locale ("Thu, 8 Oct" and "149.00 PLN" in `en`, "149,00 zł"
- * in `pl`), the same formatter the florist inbox uses, so the email and the inbox agree.
+ * built strings are `Intl`'s for each locale ("Thu, 8 Oct" and "PLN 149.00" in `en`, code first
+ * since TASK-536's QA-17, "149,00 zł" in `pl`), the same formatter the florist inbox uses, so the
+ * email and the inbox agree.
  */
 const FACTS: FloristMessageFacts = {
   assignmentId: "6f1c2e0a-0c1d-4a7e-9a55-1d2c3b4a5f60",
@@ -113,7 +114,7 @@ describe("T-21: every florist template in every florist language", () => {
     const { subject, html, text } = render("offer", "en");
     expect(subject).toBe("New order for Thu, 8 Oct · answer by 15:40");
     expect(visible(html)).toContain(
-      "A new order for you Answer by 15:40 Bouquet Amber Hour · 18 stems Add-ons Glass vase Delivery date Thu, 8 Oct Town 00-001 Warszawa You receive 149.00 PLN Open the order The button signs you in and opens this order. It works once, for one hour. The recipient's name, address and phone appear in the order once you accept it.",
+      "A new order for you Answer by 15:40 Bouquet Amber Hour · 18 stems Add-ons Glass vase Delivery date Thu, 8 Oct Town 00-001 Warszawa You receive PLN 149.00 Open the order The button signs you in and opens this order. It works once, for one hour. The recipient's name, address and phone appear in the order once you accept it.",
     );
     expect(html).toContain(`href="${LINK}"`);
     expect(spaces(text)).toBe(
@@ -126,7 +127,7 @@ describe("T-21: every florist template in every florist language", () => {
         "Add-ons: Glass vase",
         "Delivery date: Thu, 8 Oct",
         "Town: 00-001 Warszawa",
-        "You receive: 149.00 PLN",
+        "You receive: PLN 149.00",
         "",
         "Open the order:",
         LINK,
@@ -179,7 +180,7 @@ describe("T-21: every florist template in every florist language", () => {
     const zero = render("offer", "en", {
       facts: { ...FACTS, payout: { amountMinor: 0, currency: "PLN" } },
     });
-    expect(visible(zero.html)).toContain("You receive 0.00 PLN");
+    expect(visible(zero.html)).toContain("You receive PLN 0.00");
     const none = render("offer", "en", { facts: { ...FACTS, payout: null } });
     // "You receive this email because ..." stays: the footer is not the payout row.
     expect(visible(none.html)).not.toMatch(/You receive (?!this email)/u);
@@ -314,7 +315,7 @@ describe("T-22: no person in a florist email or a W copy", () => {
         "Add-ons: Glass vase",
         "Delivery date: Thu, 8 Oct",
         "00-001 Warszawa",
-        "You receive 149.00 PLN",
+        "You receive PLN 149.00",
         "",
         "Answer by 15:40",
         "",
