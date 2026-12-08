@@ -1,7 +1,8 @@
 /**
  * `/{locale}/checkout` (spec 010 §2 "The checkout: three steps on one URL", §5.4, §6; AC-3, AC-7,
  * AC-13, AC-30; §14 A-founder-2026-10-22 item 5; TASK-204). Thin: `checkoutScreen()` decides the
- * screen from the `fo_checkout` cookie and `?step=`/`&line=`, `modules/ui/checkout` draws it, and
+ * screen from the `fo_checkout` cookie and `?step=`/`&line=` (or, from the start route, the closed
+ * state from `?closed=`/`&product=`, TASK-531), `modules/ui/checkout` draws it, and
  * every form posts to `checkoutAction`. A refused post comes back here as a 303 with its echo in the
  * `fo_checkout_echo` cookie (`modules/checkout/echo.ts`), drawn only on the screen it names.
  *
@@ -23,6 +24,7 @@ import {
   CHECKOUT_COOKIE_NAME,
   CHECKOUT_ECHO_COOKIE_NAME,
   checkoutScreen,
+  closedEntryScreen,
   confirmationFor,
   decodeCheckoutEcho,
   isDraftToken,
@@ -66,7 +68,12 @@ const one = z
   .optional()
   .transform((value) => (typeof value === "string" ? value : undefined))
   .catch(undefined);
-const CheckoutQuerySchema = z.object({ step: one, line: one });
+const CheckoutQuerySchema = z.object({
+  step: one,
+  line: one,
+  closed: one,
+  product: one,
+});
 
 export default async function CheckoutPage({
   params,
@@ -79,6 +86,19 @@ export default async function CheckoutPage({
   if (!isLocaleCode(locale)) notFound();
   setRequestLocale(locale);
   const query = CheckoutQuerySchema.parse(await searchParams);
+  // AC-3 (TASK-531): the start route's closed state for a buyer with no open basket.
+  const closed = await closedEntryScreen({
+    locale,
+    closed: query.closed,
+    product: query.product,
+  });
+  if (closed !== null) {
+    return (
+      <main id="main">
+        <CheckoutStatePage locale={locale} screen={closed} />
+      </main>
+    );
+  }
   const jar = await cookies();
   // Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read once for the screen.
   const access = await checkoutAccess(locale);

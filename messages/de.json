@@ -683,8 +683,8 @@
       "addMore": "Fügen Sie {difference} hinzu, um den Rabatt Ihres Freundes von {amount} zu nutzen.",
       "basketNote": "Der Rabatt Ihres Freundes von {amount} gilt an der Kasse für eine erste Bestellung ab {minimum}.",
       "changed": "Ihr Gesamtbetrag ist jetzt {new} statt {old}, weil sich das Willkommensangebot oder Ihr Guthaben geändert hat. Prüfen Sie ihn und bezahlen Sie, wenn Sie bereit sind.",
-      "firstOrderOnly": "Das Willkommensangebot Ihres Freundes gilt für eine erste Bestellung, daher bleibt Ihr Gesamtbetrag wie angezeigt.",
-      "oneOffer": "Ein Angebot pro Bestellung. Wir haben das verwendet, mit dem Sie am meisten sparen.",
+      "firstOrderOnly": "Der Willkommensrabatt Ihres Freundes gilt für eine erste Bestellung, daher bleibt Ihr Gesamtbetrag wie angezeigt.",
+      "oneOffer": "Ein Rabatt pro Bestellung. Wir haben den verwendet, mit dem Sie am meisten sparen.",
       "remove": "Angebot entfernen"
     },
     "review": {

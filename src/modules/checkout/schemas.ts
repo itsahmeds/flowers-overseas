@@ -376,10 +376,25 @@ export function recipientStepSchemaFor(
   model: AddressFormModel,
   locale: LocaleCode,
 ) {
+  const fixed = {
+    fullName: textField({
+      required: true,
+      max: CHECKOUT_LIMITS.fullName,
+      locale,
+    }),
+    phone: recipientPhoneField(model.countryIso),
+  };
+  // Zod reports issues in shape order and the error summary lists them in that order, so the
+  // shape follows the form (TASK-531, QA-26): the format's fields in its order, the name and the
+  // phone where the format puts them, then the place, the note and the calendar.
   const addressShape: Record<string, z.ZodType<string, unknown>> = {};
+  const formShape: Record<string, z.ZodType> = {};
   for (const field of model.fields) {
-    if (field.field === "fullName" || field.field === "phone") continue;
-    addressShape[field.field] =
+    if (field.field === "fullName" || field.field === "phone") {
+      formShape[field.field] = fixed[field.field];
+      continue;
+    }
+    const schema =
       field.field === "postcode"
         ? postcodeField(model, field.required)
         : textField({
@@ -387,18 +402,14 @@ export function recipientStepSchemaFor(
             max: field.maxGraphemes ?? CHECKOUT_LIMITS.addressLine,
             locale,
           });
+    addressShape[field.field] = schema;
+    formShape[field.field] = schema;
   }
 
   return z
     .object({
-      ...addressShape,
-      deliveryDate: IsoDateInputSchema,
-      fullName: textField({
-        required: true,
-        max: CHECKOUT_LIMITS.fullName,
-        locale,
-      }),
-      phone: recipientPhoneField(model.countryIso),
+      ...formShape,
+      ...fixed,
       placeKind: z.enum(PLACE_KINDS, {
         error: CHECKOUT_ERROR_KEYS.placeKindInvalid,
       }),
@@ -408,6 +419,7 @@ export function recipientStepSchemaFor(
         locale,
         multiline: true,
       }),
+      deliveryDate: IsoDateInputSchema,
     })
     .strict()
     .transform((values): RecipientStep => {

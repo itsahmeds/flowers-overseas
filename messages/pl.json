@@ -683,8 +683,8 @@
       "addMore": "Dodaj jeszcze {difference}, aby skorzystać ze zniżki {amount} od znajomego.",
       "basketNote": "Zniżka {amount} od Twojego znajomego zostanie naliczona przy kasie dla pierwszego zamówienia za co najmniej {minimum}.",
       "changed": "Twoja suma wynosi teraz {new} zamiast {old}, ponieważ zmieniła się oferta powitalna lub Twoje środki. Sprawdź ją i zapłać, gdy będziesz gotowy.",
-      "firstOrderOnly": "Oferta powitalna od znajomego dotyczy pierwszego zamówienia, więc Twoja suma pozostaje bez zmian.",
-      "oneOffer": "Jedna oferta na zamówienie. Zastosowaliśmy tę, dzięki której oszczędzasz najwięcej.",
+      "firstOrderOnly": "Zniżka powitalna od znajomego dotyczy pierwszego zamówienia, więc Twoja suma pozostaje bez zmian.",
+      "oneOffer": "Jedna zniżka na zamówienie. Zastosowaliśmy tę, dzięki której oszczędzasz najwięcej.",
       "remove": "Usuń ofertę"
     },
     "review": {

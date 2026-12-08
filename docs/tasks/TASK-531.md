@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 (FIX531): QA-05: a closed start with no open basket now answers 303 to `/{locale}/checkout?closed={ISO}&product={SKU}` (`closedEntryPath`), and the page draws the existing closed state ("We are not taking orders for {country} yet.", "Ordering opens soon.", "Back to the flowers") after re-reading the mode (`closedEntryScreen`), so a stale URL for an open country draws nothing. No new key. QA-26: step 1's schema shape now follows the form (format fields with name and phone where the format puts them, then place, note, date), so the summary lists errors in form order. Referral notes reworded to "discount" (en, de/pl drafts). Next: gates, build in the slot, PR ready.
 
 ## Result
 

@@ -183,6 +183,59 @@ describe("step 1 normalises then matches the postcode (AC-8, T-08)", () => {
   });
 });
 
+describe("step 1's errors come in the form's order (TASK-531, QA-26)", () => {
+  /** What an empty step 1 posts: every text field blank, no place kind, no date chosen. */
+  function emptyStep(country: string): Record<string, string> {
+    const blank = Object.fromEntries(
+      addressFormModel(country).fields.map((field) => [field.field, ""]),
+    );
+    return { ...blank, placeKind: "", deliveryNote: "" };
+  }
+  /** The fields the error summary names, in its order (one entry per field, first issue wins). */
+  function summaryOrder(country: string, locale: "en" | "de"): string[] {
+    const result = RecipientStepSchema(country, locale).safeParse(
+      emptyStep(country),
+    );
+    return [
+      ...new Set(result.error?.issues.map((issue) => String(issue.path[0]))),
+    ];
+  }
+
+  it("PL: name, street, postcode, town, phone, then the place and the date", () => {
+    expect(summaryOrder("PL", "en")).toEqual([
+      "fullName",
+      "street",
+      "postcode",
+      "city",
+      "phone",
+      "placeKind",
+      "deliveryDate",
+    ]);
+  });
+
+  it("DE and GB follow their own formats' order", () => {
+    expect(summaryOrder("DE", "de")).toEqual([
+      "fullName",
+      "street",
+      "houseNumber",
+      "postcode",
+      "city",
+      "phone",
+      "placeKind",
+      "deliveryDate",
+    ]);
+    expect(summaryOrder("GB", "en")).toEqual([
+      "fullName",
+      "addressLine1",
+      "city",
+      "postcode",
+      "phone",
+      "placeKind",
+      "deliveryDate",
+    ]);
+  });
+});
+
 describe("step 1's other fields (AC-8)", () => {
   it("requires every field the format marks required", () => {
     const step = validStep("DE");
