@@ -10,6 +10,7 @@
  * nothing about the token. Any other body answers 400 and writes nothing; `GET` answers 405 (the
  * confirm page is `/{locale}/account/reminders/unsubscribe`). The token is never logged.
  */
+import { UrlEncodedSchema, UrlQuerySchema } from "@/lib/boundary";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 import { createTranslator } from "next-intl";
 import { z } from "zod";
@@ -54,18 +55,20 @@ export async function reminderOneClickResponse(
     "content-type": "text/plain; charset=utf-8",
   };
   const type = request.headers.get("content-type") ?? "";
-  const text = await request.text().catch(() => "");
-  const body = OneClickBodySchema.safeParse(
-    Object.fromEntries(new URLSearchParams(text)),
-  );
+  const body = z
+    .string()
+    .max(ONE_CLICK_MAX_BYTES)
+    .pipe(UrlEncodedSchema)
+    .pipe(OneClickBodySchema)
+    .safeParse(await request.text());
   if (
     !type.toLowerCase().startsWith("application/x-www-form-urlencoded") ||
-    text.length > ONE_CLICK_MAX_BYTES ||
     !body.success
   ) {
     return new Response("Bad Request", { status: 400, headers });
   }
-  const token = new URL(request.url).searchParams.get("t") ?? "";
+  const token =
+    UrlQuerySchema.parse(new URL(request.url).searchParams).get("t") ?? "";
   if (token !== "" && token.length <= TOKEN_MAX_LENGTH) {
     await unsubscribeReminders(
       input.system ?? systemAccountRunner("reminders.unsubscribe"),

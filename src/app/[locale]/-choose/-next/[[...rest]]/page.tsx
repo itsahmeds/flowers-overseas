@@ -31,6 +31,7 @@ import { PICKER_CHIPS } from "@/config/commerce";
 import { DEST_COOKIE_NAME } from "@/config/cookies";
 import { isLocaleCode } from "@/config/locales";
 import { SEARCH_PARAM } from "@/config/search";
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   CHOOSER_FROM_KEY,
   ChooserPage,
@@ -86,7 +87,7 @@ export default async function ChooserRoute({
   const { locale: requested, rest = [] } = await params;
   const locale = chooserLocale(requested);
   setRequestLocale(locale);
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const to = ChooserSearchParamsSchema.parse(query);
   const decision = await decideChooser(locale, rest, to);
   // The search words, for `next=search` only, cleaned as the choice route cleans them.

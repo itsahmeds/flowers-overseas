@@ -14,6 +14,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   applyImport,
@@ -25,10 +26,11 @@ const PREFIX = "reason.";
 
 export async function saveReasonsAction(formData: FormData): Promise<never> {
   const session = await requirePermission("catalogue.edit");
-  const id = String(formData.get("importId") ?? "");
+  const fields = FormFieldsSchema.parse(formData);
+  const id = fields["importId"] ?? "";
   const reasons: Record<string, string> = {};
-  for (const [key, value] of formData.entries()) {
-    if (!key.startsWith(PREFIX) || typeof value !== "string") continue;
+  for (const [key, value] of Object.entries(fields)) {
+    if (!key.startsWith(PREFIX)) continue;
     if (value.trim() !== "") reasons[key.slice(PREFIX.length)] = value;
   }
   const saved = await saveImportReasons(
@@ -47,14 +49,15 @@ export async function saveReasonsAction(formData: FormData): Promise<never> {
 
 export async function applyImportAction(formData: FormData): Promise<never> {
   const session = await requirePermission("catalogue.edit");
-  const id = String(formData.get("importId") ?? "");
+  const fields = FormFieldsSchema.parse(formData);
+  const id = fields["importId"] ?? "";
   const result = await applyImport(
     {
       userId: session.userId,
       requestId: await adminRequestId(),
       roles: session.roles,
     },
-    { importId: id, planHash: String(formData.get("planHash") ?? "") },
+    { importId: id, planHash: fields["planHash"] ?? "" },
   );
   const query = new URLSearchParams({
     apply: result.ok ? "done" : result.reason,

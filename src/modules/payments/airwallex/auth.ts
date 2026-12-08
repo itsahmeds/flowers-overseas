@@ -14,6 +14,7 @@
 import { providerFailure, type ProviderFailure } from "../provider.ts";
 import { AirwallexErrorSchema, AirwallexLoginSchema } from "./schemas.ts";
 import { AIRWALLEX_API_VERSION } from "./version.ts";
+import { JsonTextSchema } from "@/lib/boundary";
 
 /** How long before `expires_at` a token stops being reused. */
 export const AIRWALLEX_TOKEN_REFRESH_MARGIN_MS = 60_000;
@@ -71,28 +72,22 @@ export function createAirwallexTokenSource(options: {
     } catch {
       return providerFailure("unavailable");
     }
-    let text: string;
+    let body: ReturnType<typeof JsonTextSchema.safeParse>;
     try {
-      text = await response.text();
+      body = JsonTextSchema.safeParse(await response.text());
     } catch {
       return providerFailure("unavailable");
     }
+    const json = body.success ? body.data : undefined;
     if (!response.ok) {
-      let code: string | undefined;
-      try {
-        const error = AirwallexErrorSchema.safeParse(JSON.parse(text));
-        code = error.success ? error.data.code : undefined;
-      } catch {
-        code = undefined;
-      }
-      return providerFailure("unavailable", code ?? "authentication_failed");
+      const error = AirwallexErrorSchema.safeParse(json);
+      return providerFailure(
+        "unavailable",
+        (error.success ? error.data.code : undefined) ??
+          "authentication_failed",
+      );
     }
-    let parsed: ReturnType<typeof AirwallexLoginSchema.safeParse>;
-    try {
-      parsed = AirwallexLoginSchema.safeParse(JSON.parse(text));
-    } catch {
-      throw new AirwallexLoginInvalid();
-    }
+    const parsed = AirwallexLoginSchema.safeParse(json);
     if (!parsed.success) throw new AirwallexLoginInvalid();
     cached = {
       token: parsed.data.token,

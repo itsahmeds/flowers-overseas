@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import type { AdminSession } from "@/lib/auth/admin";
+import { FormFieldsSchema } from "@/lib/boundary";
 import { appEnvironment } from "@/lib/env.schema";
 import {
   type AlertCommandActor,
@@ -36,7 +37,7 @@ async function actorOf(session: AdminSession): Promise<AlertCommandActor> {
 }
 
 function field(formData: FormData, key: string): string {
-  const value = formData.get(key);
+  const value = FormFieldsSchema.parse(formData)[key];
   return typeof value === "string" ? value : "";
 }
 

@@ -8,6 +8,7 @@
  * context, so another customer's session is a 404), while `account.open` is on for the locale. A
  * bare 404 for anything else. The work is `invoiceDownloadResponse()` in `@/modules/invoices`.
  */
+import { UrlQuerySchema } from "@/lib/boundary";
 import { getBuyerContext } from "@/lib/auth/buyer";
 import {
   INVOICE_LINK_QUERY_KEY,
@@ -41,7 +42,9 @@ export async function GET(
   { params }: { params: Promise<{ locale: string; invoiceId: string }> },
 ): Promise<Response> {
   const { locale, invoiceId } = await params;
-  const token = new URL(request.url).searchParams.get(INVOICE_LINK_QUERY_KEY);
+  const token = UrlQuerySchema.parse(new URL(request.url).searchParams).get(
+    INVOICE_LINK_QUERY_KEY,
+  );
   return invoiceDownloadResponse({ locale, invoiceId }, token, {
     ownerAllows: (id) => ownerAllows(locale, id),
   });

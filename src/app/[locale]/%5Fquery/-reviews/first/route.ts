@@ -1,3 +1,4 @@
+import { SearchParamsSchema } from "@/lib/boundary";
 import { localePath, routableLocaleCodes } from "@/modules/i18n";
 import { reviewsPageQuery } from "@/modules/reviews/display";
 
@@ -16,7 +17,9 @@ export function GET(
       return new Response(null, { status: 404 });
     }
     const url = new URL(request.url);
-    const query = reviewsPageQuery(Object.fromEntries(url.searchParams));
+    const query = reviewsPageQuery(
+      SearchParamsSchema.parse(Object.fromEntries(url.searchParams)),
+    );
     if (query.kind !== "firstPage") return new Response(null, { status: 404 });
     const target = new URL(localePath(locale, "reviews"), url);
     if (query.stars !== undefined) {

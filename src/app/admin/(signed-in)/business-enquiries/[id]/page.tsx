@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -197,7 +198,9 @@ export default async function AdminBusinessEnquiryPage({
   const row = await getBusinessEnquiry(actor, id);
   if (row === undefined) notFound();
   await logAdminRead(actor, "business_enquiry", row.id);
-  const result = ResultSchema.parse((await searchParams)["result"]);
+  const result = ResultSchema.parse(
+    SearchParamsSchema.parse(await searchParams)["result"],
+  );
   const zone = session.timeZone;
   return (
     <AdminFrame session={session} current="businessEnquiries">

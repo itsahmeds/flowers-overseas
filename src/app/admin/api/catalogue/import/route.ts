@@ -11,6 +11,7 @@
  */
 import { CATALOGUE_IMPORT_LIMITS } from "@/config/catalogue-import";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import { readCapped } from "@/lib/read-capped";
 import {
   adminRequestId,
@@ -55,20 +56,22 @@ export async function POST(request: Request): Promise<Response> {
     CATALOGUE_IMPORT_LIMITS.maxBytes + ENVELOPE_BYTES,
   );
   if (body === undefined) return refused({ code: "too_large" });
-  let form: FormData;
+  let upload: UploadForm;
   try {
-    form = await new Response(body, {
-      headers: { "content-type": request.headers.get("content-type") ?? "" },
-    }).formData();
+    upload = UploadFormSchema.parse(
+      await new Response(body, {
+        headers: { "content-type": request.headers.get("content-type") ?? "" },
+      }).formData(),
+    );
   } catch {
     return refused({ code: "empty" });
   }
-  const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) {
+  const file = upload.files["file"];
+  if (file === undefined || file.size === 0) {
     return refused({ code: "empty" });
   }
   const result = parseImportFile(
-    new Uint8Array(await file.arrayBuffer()),
+    BytesSchema.parse(await file.arrayBuffer()),
     declaredFormat(file.name),
   );
   if (!result.ok) return refused(result.refusal);

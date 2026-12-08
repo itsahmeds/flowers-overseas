@@ -11,6 +11,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema, FormListsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   requirePermission,
@@ -18,7 +19,7 @@ import {
 } from "@/modules/admin";
 
 function text(form: FormData, name: string): string {
-  const value = form.get(name);
+  const value = FormFieldsSchema.parse(form)[name];
   return typeof value === "string" ? value.trim() : "";
 }
 
@@ -38,9 +39,7 @@ export async function reviewPhotoAction(form: FormData): Promise<void> {
       checksum: text(form, "checksum"),
       decision: text(form, "decision"),
       ...(note === "" ? {} : { note }),
-      checks: form
-        .getAll("check")
-        .filter((value): value is string => typeof value === "string"),
+      checks: FormListsSchema.parse(form)["check"] ?? [],
     },
   );
   const query = new URLSearchParams(

@@ -14,6 +14,7 @@
  */
 import { z } from "zod";
 
+import { UrlQuerySchema } from "@/lib/boundary";
 import { isCountryIso2 } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
 import { logger } from "@/lib/logger";
@@ -56,7 +57,9 @@ export async function GET(
   }
   const home = parseChooserNext(locale, "");
   const id = openWaitlistLink(
-    TokenSchema.parse(new URL(request.url).searchParams.get("t")),
+    TokenSchema.parse(
+      UrlQuerySchema.parse(new URL(request.url).searchParams).get("t"),
+    ),
     act.data,
   );
   const place =

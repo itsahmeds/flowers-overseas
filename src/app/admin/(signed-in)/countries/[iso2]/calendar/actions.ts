@@ -14,6 +14,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema, FormListsSchema } from "@/lib/boundary";
 import { withAdminContext } from "@/lib/db";
 import { requirePermission } from "@/modules/admin";
 import { MonthSchema } from "@/modules/admin/calendar";
@@ -29,7 +30,7 @@ const Iso2Schema = z.string().regex(/^[A-Z]{2}$/u);
 const DateSchema = z.iso.date();
 
 function text(formData: FormData, name: string): string {
-  const value = formData.get(name);
+  const value = FormFieldsSchema.parse(formData)[name];
   return typeof value === "string" ? value.trim() : "";
 }
 
@@ -38,12 +39,13 @@ function back(
   formData: FormData,
   outcome: Readonly<Record<string, string>>,
 ): never {
-  const iso2 = Iso2Schema.safeParse(text(formData, "iso2"));
+  const fields = FormFieldsSchema.parse(formData);
+  const iso2 = Iso2Schema.safeParse(fields["iso2"]?.trim());
   if (!iso2.success) redirect("/admin/countries");
   const params = new URLSearchParams();
-  const month = MonthSchema.safeParse(text(formData, "month"));
+  const month = MonthSchema.safeParse(fields["month"]?.trim());
   if (month.success) params.set("month", month.data);
-  const date = DateSchema.safeParse(text(formData, "date"));
+  const date = DateSchema.safeParse(fields["date"]?.trim());
   if (date.success) params.set("date", date.data);
   for (const [key, value] of Object.entries(outcome)) params.set(key, value);
   redirect(`/admin/countries/${iso2.data}/calendar?${params.toString()}`);
@@ -91,9 +93,7 @@ export async function applyPeakSuggestionsAction(
     {
       iso2: text(formData, "iso2"),
       year: Number(text(formData, "year")),
-      dates: formData
-        .getAll("dates")
-        .filter((value): value is string => typeof value === "string"),
+      dates: FormListsSchema.parse(formData)["dates"] ?? [],
       defaults: {
         ...("surcharge" in input ? { surcharge: input["surcharge"] } : {}),
         ...("orderBy" in input ? { orderBy: input["orderBy"] } : {}),

@@ -27,6 +27,7 @@ import type { ReactElement } from "react";
 
 import { FLORIST_PATHS } from "@/config/florists";
 import { isPausedMember, toDbContext } from "@/lib/auth/florist";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { floristOrderView } from "@/modules/orders";
 import { floristActions } from "@/modules/orders/florist-actions";
 import {
@@ -66,7 +67,10 @@ export default async function FloristOrderPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const { assignmentId } = await params;
-  const notice = oneOf(ORDER_NOTICES, (await searchParams)["notice"]);
+  const notice = oneOf(
+    ORDER_NOTICES,
+    SearchParamsSchema.parse(await searchParams)["notice"],
+  );
   const context = await currentFloristContext();
   if (context === null) redirect(FLORIST_PATHS.signIn);
   setRequestLocale(context.locale);

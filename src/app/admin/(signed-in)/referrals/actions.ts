@@ -12,6 +12,7 @@
 import { redirect } from "next/navigation";
 
 import { isCurrencyCode } from "@/config/currencies";
+import { FormFieldsSchema } from "@/lib/boundary";
 import { invalidate, REFERRAL_SETTINGS_CACHE_TAG } from "@/lib/cache";
 import {
   adminRequestId,
@@ -36,7 +37,7 @@ const PATH = "/admin/referrals";
 const FLAG = "referrals.enabled";
 
 function text(formData: FormData, key: string): string {
-  const value = formData.get(key);
+  const value = FormFieldsSchema.parse(formData)[key];
   return typeof value === "string" ? value.trim() : "";
 }
 
@@ -61,12 +62,15 @@ async function afterSave(result: SaveResult, field?: string): Promise<never> {
 /** A money field as minor units, or `NaN` (refused by the schema) where it is not an amount. */
 function minor(formData: FormData, key: string, currency: string): number {
   if (!isCurrencyCode(currency)) return Number.NaN;
-  const amountMinor = amountTextToMinor(text(formData, key), currency);
+  const amountMinor = amountTextToMinor(
+    (FormFieldsSchema.parse(formData)[key] ?? "").trim(),
+    currency,
+  );
   return amountMinor === null || amountMinor < 0 ? Number.NaN : amountMinor;
 }
 
 function whole(formData: FormData, key: string): number {
-  const value = text(formData, key);
+  const value = (FormFieldsSchema.parse(formData)[key] ?? "").trim();
   return /^\d{1,6}$/u.test(value) ? Number(value) : Number.NaN;
 }
 

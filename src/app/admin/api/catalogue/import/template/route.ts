@@ -9,6 +9,7 @@
  */
 import { z } from "zod";
 
+import { UrlQuerySchema } from "@/lib/boundary";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
 import {
   adminRequestId,
@@ -42,7 +43,7 @@ const CONTENT_TYPE = {
 
 export async function GET(request: Request): Promise<Response> {
   const session = await requirePermission("catalogue.edit");
-  const params = new URL(request.url).searchParams;
+  const params = UrlQuerySchema.parse(new URL(request.url).searchParams);
   const query = QuerySchema.safeParse({
     format: params.get("format") ?? undefined,
     ...(params.get("florist") === null

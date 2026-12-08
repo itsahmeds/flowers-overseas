@@ -12,6 +12,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import { adminRequestId, adminT, requireAdminPage } from "@/modules/admin";
 import {
   BASKET_REMINDERS_VIEW_ACTION,
@@ -149,7 +150,7 @@ export default async function AdminBasketRemindersPage({
 }): Promise<ReactElement> {
   const session = await requireAdminPage("finance.view");
   const parsedRange = MetricsRangeSchema.safeParse(
-    (await searchParams)["range"],
+    SearchParamsSchema.parse(await searchParams)["range"],
   );
   const range = parsedRange.success ? parsedRange.data : "30d";
   const now = new Date();

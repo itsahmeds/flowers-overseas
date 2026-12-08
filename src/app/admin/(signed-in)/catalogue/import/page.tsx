@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 import { z } from "zod";
 
 import { launchLocales } from "@/config/locales";
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -68,7 +69,7 @@ export default async function CatalogueImportPage({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("catalogue.edit");
-  const params = await searchParams;
+  const params = SearchParamsSchema.parse(await searchParams);
   const refusal =
     params["refused"] === undefined
       ? undefined

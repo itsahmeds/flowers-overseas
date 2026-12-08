@@ -13,6 +13,7 @@
 import type { ReactElement } from "react";
 
 import { FINANCE_CONFIG } from "@/config/finance";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { adminRequestId, adminT, can, requireAdminPage } from "@/modules/admin";
 import {
   addDays,
@@ -191,7 +192,7 @@ export default async function AdminFinanceOrdersPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("finance.view");
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const parsed = parseFinanceRange(query, session.timeZone, new Date());
   const figures = figureFilterOf(query["figures"]);
   const referred = referredFilterOf(query["referred"]);

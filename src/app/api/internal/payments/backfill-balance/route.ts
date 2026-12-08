@@ -10,6 +10,7 @@
  */
 import { hasInternalSecret, INTERNAL_HEADERS } from "@/jobs/internal";
 import { enqueue, ensureQueue, withBoss } from "@/jobs/runtime";
+import { JsonTextSchema } from "@/lib/boundary";
 import { env } from "@/lib/env";
 import { balanceFetchKey, runBalanceBackfill } from "@/modules/payments";
 
@@ -28,15 +29,13 @@ export async function POST(request: Request): Promise<Response> {
   if (!hasInternalSecret(request, env.INTERNAL_CRON_SECRET)) {
     return answer(401, { ok: false, error: "unauthorized" });
   }
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const body = JsonTextSchema.safeParse(await request.text());
+  if (!body.success) {
     return answer(400, { ok: false, error: "invalid_request" });
   }
   const result = await withBoss(async (boss) => {
     await ensureQueue(boss, "payments.balance_fetch");
-    return runBalanceBackfill(body, {
+    return runBalanceBackfill(body.data, {
       enqueue: async (job) => {
         await enqueue(boss, "payments.balance_fetch", job, {
           requestId: "system:payments.backfill_balance",

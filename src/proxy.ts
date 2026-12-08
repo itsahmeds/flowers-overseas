@@ -39,6 +39,7 @@
  */
 import { type NextRequest, NextResponse } from "next/server";
 
+import { UrlQuerySchema } from "@/lib/boundary";
 import {
   BASIC_AUTH_CHALLENGE_HEADERS,
   STAGING_BASIC_AUTH_KEY,
@@ -260,7 +261,7 @@ export function proxy(request: NextRequest): NextResponse {
   headers.delete(PAY_VARIANT_HEADER);
   const hosted =
     isCheckoutStepsPath(path) &&
-    asksForHostedVariant(request.nextUrl.searchParams);
+    asksForHostedVariant(UrlQuerySchema.parse(request.nextUrl.searchParams));
   if (hosted) headers.set(PAY_VARIANT_HEADER, HOSTED_PAY_VARIANT);
   const checkoutCsp =
     checkoutCspHeaders(path, process.env, undefined, hosted) ??

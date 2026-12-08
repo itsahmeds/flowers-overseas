@@ -18,6 +18,7 @@ import type { ReactElement } from "react";
 
 import { FLORIST_PATHS } from "@/config/florists";
 import { toDbContext } from "@/lib/auth/florist";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { floristOrderView } from "@/modules/orders";
 import { floristActions } from "@/modules/orders/florist-actions";
 import { InboxDock, PhotoStep } from "@/modules/partners";
@@ -50,7 +51,10 @@ export default async function FloristPhotoPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const { assignmentId } = await params;
-  const error = oneOf(PHOTO_ERRORS, (await searchParams)["error"]);
+  const error = oneOf(
+    PHOTO_ERRORS,
+    SearchParamsSchema.parse(await searchParams)["error"],
+  );
   const context = await currentFloristContext();
   if (context === null) redirect(FLORIST_PATHS.signIn);
   setRequestLocale(context.locale);

@@ -27,6 +27,7 @@ import { z } from "zod";
 
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { REFERRALS_CONFIG } from "@/config/referrals";
+import { FormFieldsSchema } from "@/lib/boundary";
 import { consentSources, readAnalyticsContext } from "@/modules/analytics";
 
 import { checkoutAccess } from "./account";
@@ -319,7 +320,7 @@ export async function keepCreditAction(
   const bound = BoundLocaleSchema.safeParse(locale);
   if (!bound.success) redirect("/");
   await runReferralChoice(await context(bound.data), {
-    keepCredit: form.get("keep") === "on",
+    keepCredit: FormFieldsSchema.parse(form)["keep"] === "on",
   });
   redirect(stepPath(bound.data, "review"));
 }

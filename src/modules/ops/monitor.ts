@@ -40,6 +40,7 @@ import { z } from "zod";
 
 import { MONITOR } from "@/config/alerts";
 import { fxRateStaleAfter } from "@/config/catalogue/fx.data";
+import { JsonTextSchema } from "@/lib/boundary";
 import { zonedClock } from "@/modules/i18n";
 
 import { type OpsDeps, type OpsExecutor, iso, resolveDeps } from "./context.ts";
@@ -191,14 +192,14 @@ export async function probeUrl(
     });
     if (!response.ok) return { ok: false, status: response.status };
     if (url.endsWith("/api/health")) {
-      const body = z
-        .object({
+      const body = JsonTextSchema.pipe(
+        z.object({
           fxAsOf: z
             .string()
             .regex(/^\d{4}-\d{2}-\d{2}$/u)
             .optional(),
-        })
-        .safeParse(await response.json().catch(() => ({})));
+        }),
+      ).safeParse(await response.text());
       return {
         ok: true,
         status: response.status,

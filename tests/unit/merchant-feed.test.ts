@@ -178,8 +178,12 @@ const SKU = "FO-BQ-001";
 const IDENTITY = { locale: "pl", countryIso: "PL", sku: SKU } as const;
 /** Wednesday 9 September 2026, 09:00 Warsaw: inside the committed FX snapshot's window. */
 const NOW = new Date("2026-09-09T07:00:00Z");
-/** Monday 8 March 2027, 09:00 Warsaw: Women's Day, a peak day, is the first selectable date. */
-const PEAK = new Date("2027-03-08T07:00:00Z");
+/**
+ * Saturday 6 March 2027, 15:00 Warsaw: past the day's own cutoff, Sunday closed, and before Women's
+ * Day's order-by (6 March, 18:00), so Monday 8 March, a peak day, is the first selectable date.
+ */
+const PEAK = new Date("2027-03-06T14:00:00Z");
+const PEAK_DAY = "2027-03-08";
 
 const OPEN: Options = {
   deployment: INDEXING,
@@ -409,6 +413,19 @@ describe(
     });
 
     it("term 6: a preselected peak day whose total is not the visible price is `no_offer`", async () => {
+      operational();
+      const view = await withActivePartnersProvider(partnered, () =>
+        productView(IDENTITY, {
+          parameterised: false,
+          deployment: INDEXING,
+          now: PEAK,
+        }),
+      );
+      // The arrangement itself: the peak day is preselected and carries a surcharge.
+      expect(view?.selectedDate).toBe(PEAK_DAY);
+      expect(
+        view?.delivery.dates.find((date) => date.date === PEAK_DAY)?.surcharge,
+      ).toBeDefined();
       expect(await reasonWhen(() => undefined, { now: PEAK })).toEqual([
         { sku: SKU, reason: "no_offer" },
       ]);

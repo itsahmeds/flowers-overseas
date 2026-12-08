@@ -17,6 +17,7 @@
 import { redirect } from "next/navigation";
 
 import { floristsConfig } from "@/config/florists";
+import { BoundLocaleSchema, FormAttemptSchema } from "@/lib/boundary";
 import {
   APPLICATION_RATE_LIMIT,
   APPLICATION_WINDOW_MS,
@@ -25,7 +26,10 @@ import {
 import { applicationAlertFor } from "@/modules/partners/application/alert";
 import { applicationNoticeVersion } from "@/modules/partners/application/notice";
 import { dbApplicationSink } from "@/modules/partners/application/sink";
-import type { ApplyFormState } from "@/modules/partners/application/state";
+import {
+  type ApplyFormState,
+  INITIAL_APPLY_STATE,
+} from "@/modules/partners/application/state";
 import { createRateLimiter } from "@/lib/csp-report";
 import { logger } from "@/lib/logger";
 import { captureWarning } from "@/lib/sentry";
@@ -39,18 +43,23 @@ const limiter = createRateLimiter(
 );
 
 export async function submitFloristApplicationAction(
-  locale: string,
+  boundLocale: string,
   previous: ApplyFormState,
   form: FormData,
 ): Promise<ApplyFormState> {
+  const locale = BoundLocaleSchema.parse(boundLocale);
+  const prior: ApplyFormState = {
+    ...INITIAL_APPLY_STATE,
+    attempt: FormAttemptSchema.parse(previous),
+  };
   if (
     floristsConfig.applicationForm !== "on" ||
     routableLocale(locale) === undefined ||
     !infoPageExists("florist-apply", locale)
   ) {
-    return previous;
+    return prior;
   }
-  const outcome = await applicationPost(form, previous, {
+  const outcome = await applicationPost(form, prior, {
     sink: dbApplicationSink(),
     alert: applicationAlertFor(process.env),
     logger,

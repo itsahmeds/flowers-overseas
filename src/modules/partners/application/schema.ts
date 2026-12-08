@@ -10,7 +10,7 @@
  * `forFlorists.apply.error.*` key of the field it concerns (§5.2), and an issue with no field (a
  * key the schema does not know) maps to none, so the form re-renders without inventing a message.
  *
- * `formEntries()` turns the posted `FormData` into the plain record the schema reads. React's
+ * `ApplicationPostSchema` turns the posted `FormData` into the plain record the schema reads. React's
  * own `$ACTION_*` bookkeeping fields are dropped first (they are the framework's, not the
  * applicant's); a key posted twice and a file part are both refused, because the form posts
  * neither and a crafted body should not be half-read.
@@ -148,25 +148,24 @@ export function applicationFieldErrors(
   return errors;
 }
 
-/** What `formEntries()` makes of a post. */
-export type FormEntries =
-  | { readonly ok: true; readonly entries: Readonly<Record<string, string>> }
-  | { readonly ok: false };
-
 /**
  * The posted fields as a record of strings, with React's `$ACTION_*` fields dropped. A repeated
- * key or a file part answers `{ ok: false }`.
+ * key or a file part is refused.
  */
-export function formEntries(form: FormData): FormEntries {
-  const entries: Record<string, string> = {};
-  for (const [key, value] of form.entries()) {
-    if (key.startsWith("$ACTION")) continue;
-    if (typeof value !== "string") return { ok: false };
-    if (Object.hasOwn(entries, key)) return { ok: false };
-    entries[key] = value;
-  }
-  return { ok: true, entries };
-}
+export const ApplicationPostSchema = z
+  .instanceof(FormData)
+  .transform((form, ctx) => {
+    const entries: Record<string, string> = {};
+    for (const [key, value] of form.entries()) {
+      if (key.startsWith("$ACTION")) continue;
+      if (typeof value !== "string" || Object.hasOwn(entries, key)) {
+        ctx.addIssue({ code: "custom", message: "one text value per field" });
+        return z.NEVER;
+      }
+      entries[key] = value;
+    }
+    return entries;
+  });
 
 /**
  * The answers to show again after a refused post: only the form's own fields, each cut to the

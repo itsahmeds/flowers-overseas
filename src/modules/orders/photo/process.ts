@@ -22,6 +22,7 @@ import sharp, { type OutputInfo } from "sharp";
 import { z } from "zod";
 
 import { floristsConfig } from "@/config/florists";
+import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import { sniffImageMime } from "@/lib/storage-r2";
 
 /** The three types a delivery photo may arrive as (§2). */
@@ -144,22 +145,24 @@ export async function readPhotoUpload(
   if (request.body === null) throw new DeliveryPhotoRefused("missing");
   const raw = await readBounded(request.body, bound);
   if (raw === null) throw new DeliveryPhotoRefused("too_large");
-  let form: FormData;
+  let upload: UploadForm;
   try {
-    form = await new Request("http://upload.invalid/", {
-      method: "POST",
-      headers: { "content-type": contentType },
-      body: raw,
-    }).formData();
+    upload = UploadFormSchema.parse(
+      await new Request("http://upload.invalid/", {
+        method: "POST",
+        headers: { "content-type": contentType },
+        body: raw,
+      }).formData(),
+    );
   } catch {
     throw new DeliveryPhotoRefused("missing");
   }
-  const file = form.get(PHOTO_FIELD);
-  if (!(file instanceof Blob) || file.size === 0) {
+  const file = upload.files[PHOTO_FIELD];
+  if (file === undefined || file.size === 0) {
     throw new DeliveryPhotoRefused("missing");
   }
   if (file.size > limits.maxBytes) throw new DeliveryPhotoRefused("too_large");
-  return new Uint8Array(await file.arrayBuffer());
+  return BytesSchema.parse(await file.arrayBuffer());
 }
 
 /** What `processDeliveryPhoto` returns: the JPEG we store and its facts. */

@@ -31,6 +31,7 @@ import { z } from "zod";
 
 import { isLocaleCode, launchLocales } from "@/config/locales";
 import { isFileNameAlt } from "@/config/media-upload";
+import { BytesSchema } from "@/lib/boundary";
 import { invalidate as invalidateCache } from "@/lib/cache";
 import { startsWithFormulaLead } from "@/modules/catalog";
 import { type AdminCommand, commandTags } from "@/lib/command-tags";
@@ -896,7 +897,7 @@ export async function mediaOriginal(
   const response = await (overrides.fetch ?? fetch)(url);
   if (response.status !== 200) return undefined;
   return {
-    body: new Uint8Array(await response.arrayBuffer()),
+    body: BytesSchema.parse(await response.arrayBuffer()),
     mime: row.mime,
   };
 }

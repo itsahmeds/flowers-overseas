@@ -16,6 +16,7 @@ import type { ReactElement } from "react";
 import { z } from "zod";
 
 import { PLAN_LEAD_DAYS } from "@/config/plans";
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -405,7 +406,7 @@ export default async function AdminSubscriptionPage({
   const session = await requireAdminPage("subscriptions.manage");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const raw = await searchParams;
+  const raw = SearchParamsSchema.parse(await searchParams);
   const query = QuerySchema.parse({
     result: first(raw["result"]),
     confirm: first(raw["confirm"]),

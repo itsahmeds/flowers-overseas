@@ -12,6 +12,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { sendPlanCancelled } from "@/lib/plan-emails";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import { adminRefundDeps } from "@/modules/payments";
@@ -24,10 +25,8 @@ import {
 import { PLANS_BASE } from "./view";
 
 function fieldsOf(formData: FormData) {
-  return (key: string): string => {
-    const value = formData.get(key);
-    return typeof value === "string" ? value : "";
-  };
+  const fields = FormFieldsSchema.parse(formData);
+  return (key: string): string => fields[key] ?? "";
 }
 
 async function actorOf(

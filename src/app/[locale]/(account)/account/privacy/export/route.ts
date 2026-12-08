@@ -7,6 +7,7 @@
  * a bare 404 for anything else (forged, expired, swept). No session needed: T17 reaches guests too.
  * `no-store`, `noindex`, `no-referrer`.
  */
+import { UrlQuerySchema } from "@/lib/boundary";
 import { openExport } from "@/modules/customers";
 
 import { asSystemPrivacy } from "../../_parts/account-request";
@@ -27,7 +28,9 @@ function notFound(): Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const token = new URL(request.url).searchParams.get("t");
+  const token = UrlQuerySchema.parse(new URL(request.url).searchParams).get(
+    "t",
+  );
   const objectKey = await asSystemPrivacy((db) =>
     openExport(db, token, new Date()),
   );

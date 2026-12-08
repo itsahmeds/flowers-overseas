@@ -218,6 +218,27 @@ const PARSERS: readonly Entry[] = [
     reason:
       "the pay form, parsed by a same-file schema before the payment step reads it",
   },
+  // TASK-544: form readers that hand-read `FormData` now parse it with Zod first.
+  {
+    entry: "src/app/admin/(signed-in)/blog/form.ts#blogFormInput",
+    reason:
+      "the blog editor's form: `FormFieldsSchema.parse` (same-file `text`) before a field is read",
+  },
+  {
+    entry: "src/modules/admin/calendar-form.ts#calendarDayInputOf",
+    reason:
+      "the calendar day editor's form: `FormFieldsSchema.parse` (same-file `text`), then `CalendarDayInputSchema` in the command",
+  },
+  {
+    entry: "src/modules/business/schemas.ts#businessEntries",
+    reason:
+      "the business enquiry post: `BusinessPostSchema.safeParse` (one text value per field, lists for the checkbox groups)",
+  },
+  {
+    entry: "src/modules/partners/application/form.ts#applicationPost",
+    reason:
+      "the florist application post: `ApplicationPostSchema.safeParse` before any field is read",
+  },
 ];
 
 const BODY_METHODS = new Set([
@@ -1073,7 +1094,7 @@ describe("T-57: the real tree", () => {
     expect(problems(result)).toEqual([]);
   });
 
-  it("the lists are today's: one reader, thirty parsers (adding one changes this file)", () => {
+  it("the lists are today's: one reader, thirty-four parsers (adding one changes this file)", () => {
     expect(READERS.map((e) => e.entry)).toEqual([
       "src/lib/consent.ts#readBoundedBody",
     ]);
@@ -1108,6 +1129,10 @@ describe("T-57: the real tree", () => {
       "src/modules/checkout/discount.ts#runApplyDiscount",
       "src/modules/checkout/express.ts#runPayExpress",
       "src/modules/checkout/pay.ts#runPay",
+      "src/app/admin/(signed-in)/blog/form.ts#blogFormInput",
+      "src/modules/admin/calendar-form.ts#calendarDayInputOf",
+      "src/modules/business/schemas.ts#businessEntries",
+      "src/modules/partners/application/form.ts#applicationPost",
     ]);
   });
 

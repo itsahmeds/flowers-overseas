@@ -14,6 +14,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema, FormListsSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import {
   AdjustmentSettleSchema,
@@ -39,13 +40,7 @@ import { type PayoutsDialog, PAYOUTS_PATH, outcomeHref } from "./outcome";
 
 /** The form's own text fields; Next's `$ACTION_…` keys are dropped. */
 function fields(formData: FormData): Record<string, string> {
-  const entries: [string, string][] = [];
-  for (const [key, value] of formData.entries()) {
-    if (!key.startsWith("$") && typeof value === "string") {
-      entries.push([key, value]);
-    }
-  }
-  return Object.fromEntries(entries);
+  return FormFieldsSchema.parse(formData);
 }
 
 const Id = z.uuid();
@@ -142,9 +137,7 @@ export async function sendStatementAction(formData: FormData): Promise<void> {
 
 export async function createExportAction(formData: FormData): Promise<void> {
   const session = await requirePermission("payouts.manage");
-  const payoutIds = formData
-    .getAll("payoutIds")
-    .filter((value): value is string => typeof value === "string");
+  const payoutIds = FormListsSchema.parse(formData)["payoutIds"] ?? [];
   const parsed = WiseExportCreateSchema.safeParse({ payoutIds });
   if (!parsed.success) {
     redirect(outcomeHref(PAYOUTS_PATH, { refused: "invalid" }));

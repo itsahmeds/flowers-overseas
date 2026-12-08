@@ -15,6 +15,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
 import { isLocaleCode } from "@/config/locales";
+import { BoundTokenSchema } from "@/lib/boundary";
 import {
   CHECKOUT_COOKIE_NAME,
   confirmationFor,
@@ -40,7 +41,11 @@ export async function cancelOrderAsBuyerAction(
   const data = PostedFormSchema.parse(form);
   const value = (await cookies()).get(CHECKOUT_COOKIE_NAME)?.value ?? null;
   const answer = await runBuyerCancel(
-    { locale: code, reference, step: data?.get("step") ?? null },
+    {
+      locale: code,
+      reference: BoundTokenSchema.parse(reference),
+      step: data?.get("step") ?? null,
+    },
     {
       confirmation: () => confirmationFor(isDraftToken(value) ? value : null),
       cancel: (input) => cancelOrderAsBuyer(input),

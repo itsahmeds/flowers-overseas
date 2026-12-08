@@ -14,6 +14,7 @@ import type { ReactElement } from "react";
 
 import { countryConfig, isCountryIso2 } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { listTiers } from "@/modules/catalog";
 import { localePath, routableLocale } from "@/modules/i18n";
 import { tracking } from "@/modules/orders";
@@ -57,7 +58,7 @@ export default async function PlanStatusRoute({
   const view = await planStatusView(subscriptionId);
   if (view === null || view.status === "expired") notFound();
   const state = CancelStateSchema.catch(undefined).parse(
-    (await searchParams)["cancel"],
+    SearchParamsSchema.parse(await searchParams)["cancel"],
   );
   const review =
     state === "review" && view.status === "active"

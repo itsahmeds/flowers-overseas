@@ -7,6 +7,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { isLocaleCode } from "@/config/locales";
+import { BoundLocaleSchema, BoundTokenSchema } from "@/lib/boundary";
 import { localePath } from "@/modules/i18n";
 
 import { confirmCancel } from "./plan-status";
@@ -15,7 +16,9 @@ export async function confirmPlanCancel(
   locale: string,
   token: string,
 ): Promise<void> {
-  if (!isLocaleCode(locale)) notFound();
-  if (!(await confirmCancel(token))) notFound();
-  redirect(`${localePath(locale, "home", "plan", token)}?cancel=done`);
+  const code = BoundLocaleSchema.parse(locale);
+  const link = BoundTokenSchema.parse(token);
+  if (!isLocaleCode(code)) notFound();
+  if (!(await confirmCancel(link))) notFound();
+  redirect(`${localePath(code, "home", "plan", link)}?cancel=done`);
 }
