@@ -1,0 +1,526 @@
+/**
+ * Spec 024 TASK-497 carry-forwards, integration layer: a peak date from the product page to the
+ * placed order through the real checkout (`startCheckout`, the step runners, `placeBasket`).
+ *
+ *  - T-08 (AC-8): the chip's fee is the delta of two projections before selection; after
+ *    selection the summary total, the selected tier option, `Offer.price`, the signed quote and the
+ *    placed order's total are one integer.
+ *  - T-09 (AC-9, placement half): a peak row superseded at a new amount after the quote stops the
+ *    placement at either amount until the buyer confirms the new total.
+ *  - T-15 (AC-15): a clock crossing the peak order-by between step 1 and placement refuses it at
+ *    the order-by minute exactly, step 1 names the reason and the next date (the same day: Warsaw
+ *    is still before its 14:00 same-day cutoff), and nothing is written.
+ *  - T-24 (AC-24, placement half): a placement that fills the date purges `delivery:{iso2}` once
+ *    after commit; one that leaves a slot purges nothing.
+ *
+ * The basket is a `test` basket (a registered test payment step that records nothing, the Stripe
+ * flag on through `OPEN`, a test key), so capacity is counted at placement. The calendar is the
+ * fixture `rows` behind `withCalendarDayProvider`; every case runs in a rolled-back transaction on
+ * a scratch database of a disposable local Postgres 16.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
+import { CHECKOUT_SAMPLES } from "../../src/config/checkout-samples.ts";
+import { withCalendarDayProvider } from "../../src/modules/geo/calendar-days/provider.ts";
+import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
+import {
+  listProducts,
+  listTiers,
+  offerProjection,
+  priceProjection,
+  productView,
+  verifyQuote,
+} from "@/modules/catalog";
+import {
+  type CheckoutFlagReader,
+  type DraftConnection,
+  type StepOutcome,
+  assessBasket,
+  checkoutScreen,
+  draftTokenFromCookieHeader,
+  loadDraft,
+  placeBasket,
+  registerPaymentStep,
+  runBuyerStep,
+  runCardStep,
+  runRecipientStep,
+  runUpdateSelection,
+  startCheckout,
+} from "@/modules/checkout";
+import type { CountryCalendarDay } from "@/modules/geo";
+
+import { country, partner } from "./support/rows.ts";
+import {
+  asApp,
+  probeLocalServer,
+  rolledBack,
+  scratchDatabase,
+  type ScratchDatabase,
+  type Sql,
+  type Tx,
+} from "./support/scratch-db.ts";
+import { runnerOf } from "./support/sql-runner.ts";
+
+const server = await probeLocalServer();
+
+/** Tuesday 8 September 2026, 11:00 in Warsaw: the FX snapshot's day, so GBP is fresh. */
+const T0 = new Date(`${FX_SNAPSHOT_AS_OF}T09:00:00.000Z`);
+const at = (minutes: number): Date => new Date(T0.getTime() + minutes * 60_000);
+/** Thursday: a regular delivery weekday two days out. */
+const PEAK = "2026-09-10";
+/** Its order-by, one day before at 12:00 Warsaw (CEST): 2026-09-09T10:00:00Z. */
+const ORDER_BY = new Date("2026-09-09T10:00:00.000Z");
+const FEE = 2500;
+
+const [PRODUCT] = await listProducts({ countryIso: "PL" });
+if (PRODUCT === undefined)
+  throw new Error("the dataset prices a product for PL");
+const [TIER] = await listTiers(PRODUCT.sku);
+if (TIER === undefined) throw new Error("the product needs a tier");
+const SKU = PRODUCT.sku;
+const TIER_KEY = TIER.tierKey;
+
+const OPEN: CheckoutFlagReader = () => Promise.resolve(true);
+const ON = (): Promise<boolean> => Promise.resolve(true);
+const SAMPLE = CHECKOUT_SAMPLES.PL;
+const LIVE_PL = { hasActivePartners: (iso2: string) => iso2 === "PL" };
+
+// The checkout's `test` mode (as `checkout-referrals.test.ts`): the step records nothing, so no
+// provider is called and the orders stay `placed`.
+registerPaymentStep({ mode: "test", authorise: async () => undefined });
+process.env["STRIPE_SECRET_KEY"] = "sk_test_peak_checkout_fixture";
+
+/** The country calendar the fixture serves; each case sets it. */
+let calendar: CountryCalendarDay[] = [];
+
+function peakRow(
+  fee: number,
+  orderBy: CountryCalendarDay["orderBy"] = null,
+): CountryCalendarDay {
+  return {
+    id: `fixture:${PEAK}:${String(fee)}`,
+    countryIso2: "PL",
+    date: PEAK,
+    kind: "peak",
+    occasionKey: null,
+    surchargeMinor: fee,
+    currency: "PLN",
+    orderBy,
+    orderCap: null,
+  };
+}
+
+const withCalendar = <T>(body: () => Promise<T>): Promise<T> =>
+  withCalendarDayProvider(
+    { activeDays: () => Promise.resolve(calendar) },
+    body,
+  );
+
+let db: ScratchDatabase | undefined;
+
+beforeAll(async () => {
+  if (server.url !== undefined) {
+    db = await scratchDatabase(server.url, "peak_checkout");
+  }
+}, 180_000);
+
+afterAll(async () => {
+  await db?.drop();
+});
+
+/** PL with one demo florist (the `test` mode's) making `capacity` a day, then the system role. */
+async function seeded(tx: Tx, capacity = 15): Promise<DraftConnection> {
+  const plId = await country(tx, "PL");
+  await tx`UPDATE country SET delivery_days = '{1,2,3,4,5,6}' WHERE id = ${plId}`;
+  await tx`INSERT INTO locale (code, bcp47, name) VALUES ('en-gb', 'en-GB', 'English (UK)')
+           ON CONFLICT DO NOTHING`;
+  await tx`
+    INSERT INTO product (sku, product_type, primary_flower, colour_primary, style, price_tier,
+                         substitution_class, freshness_days)
+    VALUES (${SKU}, 'bouquet', 'roses', 'red', 'classic', 'classic', 'main_flower', 5)
+    ON CONFLICT DO NOTHING`;
+  const [city] = await tx<{ id: string }[]>`
+    INSERT INTO city (country_id) VALUES (${plId}) RETURNING id`;
+  const florist = await partner(tx, plId, "demo");
+  await tx`UPDATE fulfillment_partner SET capacity_per_day = ${capacity} WHERE id = ${florist}`;
+  await tx`INSERT INTO partner_coverage (partner_id, city_id) VALUES (${florist}, ${city?.id ?? ""})`;
+  await asApp(tx, { role: "system" });
+  return { executor: runnerOf(tx) };
+}
+
+function form(values: Record<string, string>): FormData {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(values)) data.append(key, value);
+  return data;
+}
+
+function location(outcome: StepOutcome): string {
+  if (outcome.kind !== "redirect") {
+    throw new Error(`expected a redirect, got ${JSON.stringify(outcome)}`);
+  }
+  return outcome.location;
+}
+
+const projected = async (
+  locale: "pl" | "en-gb",
+  deliveryDate?: string,
+): Promise<{ amountMinor: number; currency: string }> =>
+  (
+    await priceProjection(locale, {
+      productId: SKU,
+      tierKey: TIER_KEY,
+      countryIso: "PL",
+      ...(deliveryDate === undefined ? {} : { deliveryDate }),
+      now: T0,
+    })
+  ).displayPrice;
+
+const ctx = (
+  connection: DraftConnection,
+  token: string,
+  locale: string,
+  now: Date,
+) => ({ locale, token, connection, flags: OPEN, now: () => now });
+
+/** "Add to basket", then steps 1 to 3 with the peak date, all at T0; returns the token. */
+async function basketOnPeak(
+  connection: DraftConnection,
+  locale: "pl" | "en-gb",
+): Promise<string> {
+  const shown = await projected(locale);
+  const response = await startCheckout(
+    new Request("http://flowersoverseas.test/api/checkout/start", {
+      method: "POST",
+      headers: {
+        host: "flowersoverseas.test",
+        origin: "http://flowersoverseas.test",
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        locale,
+        countryIso: "PL",
+        sku: SKU,
+        tierKey: TIER_KEY,
+        expectedTotalMinor: String(shown.amountMinor),
+        expectedCurrency: shown.currency,
+        then: "checkout",
+      }).toString(),
+    }),
+    { now: () => T0, connection, flags: OPEN },
+  );
+  const token = draftTokenFromCookieHeader(
+    response.headers.getSetCookie().find((c) => c.startsWith("fo_checkout=")),
+  );
+  if (token === null) throw new Error(`no basket: ${String(response.status)}`);
+  const step = ctx(connection, token, locale, T0);
+  location(
+    await runRecipientStep(
+      step,
+      form({
+        line: "1",
+        ...SAMPLE.recipient.fields,
+        fullName: "Anna Przykładowa",
+        placeKind: SAMPLE.recipient.placeKind,
+        deliveryNote: "",
+        deliveryDate: PEAK,
+      }),
+    ),
+  );
+  location(
+    await runCardStep(
+      step,
+      form({ line: "1", cardMessage: "Sto lat", signAs: "Sam" }),
+    ),
+  );
+  location(
+    await runBuyerStep(
+      step,
+      form({
+        email: SAMPLE.buyer.email,
+        buyerName: SAMPLE.buyer.buyerName,
+        buyerPhone: "",
+        residenceCountry: SAMPLE.buyer.residenceCountry,
+      }),
+    ),
+  );
+  return token;
+}
+
+/** The total step 4 displays at `now`. */
+async function reviewTotal(
+  connection: DraftConnection,
+  token: string,
+  locale: "pl" | "en-gb",
+  now: Date,
+): Promise<{ amountMinor: number; currency: string }> {
+  const lookup = await loadDraft(token, now, connection);
+  if (lookup.status !== "active") throw new Error(`draft ${lookup.status}`);
+  const assessed = await assessBasket(lookup.draft, {
+    locale,
+    now,
+    flags: OPEN,
+  });
+  if (assessed.total === null) throw new Error("no total");
+  return assessed.total;
+}
+
+/** Rows placement writes, as the superuser sees them. */
+async function written(tx: Tx): Promise<Record<string, number>> {
+  await tx.unsafe("RESET ROLE");
+  const [row] = await tx<Record<string, number>[]>`
+    SELECT (SELECT count(*)::int FROM purchase) AS purchase,
+           (SELECT count(*)::int FROM "order") AS orders,
+           (SELECT count(*)::int FROM order_line) AS order_lines,
+           (SELECT count(*)::int FROM order_event) AS events,
+           (SELECT count(*)::int FROM outbox) AS outbox,
+           (SELECT count(*)::int FROM payment) AS payments`;
+  await asApp(tx, { role: "system" });
+  return row ?? {};
+}
+
+const NOTHING = {
+  purchase: 0,
+  orders: 0,
+  order_lines: 0,
+  events: 0,
+  outbox: 0,
+  payments: 0,
+};
+
+/** The `Offer.price` text of an integer amount in a two-decimal currency. */
+const decimal = (minor: number): string =>
+  `${String(Math.trunc(minor / 100))}.${String(minor % 100).padStart(2, "0")}`;
+
+const describeDb = server.url === undefined ? describe.skip : describe;
+
+describeDb(`a peak date through checkout (${server.reason})`, () => {
+  const sql = (): Sql => {
+    if (db === undefined) throw new Error("no scratch database");
+    return db.sql;
+  };
+
+  it("T-08: the chip's delta, then one integer through view, Offer, quote and order (en-gb)", async () => {
+    calendar = [peakRow(FEE)];
+    await withCalendar(async () => {
+      const undated = await projected("en-gb");
+      const dated = await projected("en-gb", PEAK);
+      expect(dated.currency).toBe("GBP");
+
+      const [before, after] = await withActivePartnersProvider(LIVE_PL, () =>
+        Promise.all([
+          productView(
+            { locale: "en-gb", countryIso: "PL", sku: SKU },
+            { parameterised: false, now: T0, selection: { tierKey: TIER_KEY } },
+          ),
+          productView(
+            { locale: "en-gb", countryIso: "PL", sku: SKU },
+            {
+              parameterised: true,
+              now: T0,
+              selection: { tierKey: TIER_KEY, date: PEAK },
+            },
+          ),
+        ]),
+      );
+      // Before selection: the chip prints the delta of the two projected totals.
+      const chip = before?.delivery.dates.find((day) => day.date === PEAK);
+      expect(chip?.surcharge).toStrictEqual({
+        amountMinor: dated.amountMinor - undated.amountMinor,
+        currency: "GBP",
+      });
+      // After selection: summary total, the selected tier option and the Offer.
+      expect(after?.selectedDate).toBe(PEAK);
+      expect(after?.price.displayPrice).toStrictEqual(dated);
+      // The selected size's total on the date (its `total-<date>` carrier); the option's own
+      // label stays the undated size price (spec 009 §2).
+      expect(after?.totals[after.selectedTierKey]?.[PEAK]).toBe(
+        dated.amountMinor,
+      );
+      expect(
+        after === undefined
+          ? undefined
+          : offerProjection(after.price, { inStock: true })?.price,
+      ).toBe(decimal(dated.amountMinor));
+
+      await rolledBack(sql(), async (tx) => {
+        const connection = await seeded(tx);
+        const token = await basketOnPeak(connection, "en-gb");
+        const seen = await reviewTotal(connection, token, "en-gb", at(2));
+        expect(seen).toStrictEqual(dated);
+        const lookup = await loadDraft(token, at(2), connection);
+        const signed =
+          lookup.status === "active" ? lookup.draft.lines[0]?.quote : null;
+        expect(signed?.totalMinor).toBe(dated.amountMinor);
+        await expect(verifyQuote(signed, at(2))).resolves.toBe("ok");
+
+        const outcome = await placeBasket(
+          { ...ctx(connection, token, "en-gb", at(3)), capacityGate: ON },
+          seen,
+        );
+        if (outcome.kind !== "placed") throw new Error(outcome.kind);
+        await tx.unsafe("RESET ROLE");
+        const [order] = await tx<
+          { total: string; currency: string; lines: string }[]
+        >`SELECT o.buyer_total_minor::text AS total, o.buyer_currency_code AS currency,
+                 (SELECT sum(unit_retail_minor * qty) FROM order_line l
+                   WHERE l.order_id = o.id)::text AS lines
+            FROM "order" o WHERE o.id = ${outcome.orderIds[0] ?? ""}`;
+        expect(order).toStrictEqual({
+          total: String(dated.amountMinor),
+          currency: "GBP",
+          lines: String(dated.amountMinor),
+        });
+      });
+    });
+  });
+
+  it("T-09: the peak row superseded after the quote: no order at either amount until confirmed", async () => {
+    calendar = [peakRow(FEE)];
+    await withCalendar(() =>
+      rolledBack(sql(), async (tx) => {
+        const connection = await seeded(tx);
+        const token = await basketOnPeak(connection, "pl");
+        const old = await reviewTotal(connection, token, "pl", at(2));
+        expect(old).toStrictEqual(await projected("pl", PEAK));
+        const lookup = await loadDraft(token, at(2), connection);
+        const signed =
+          lookup.status === "active" ? lookup.draft.lines[0]?.quote : null;
+
+        // Admin supersedes the row at a new amount.
+        calendar = [peakRow(FEE + 500)];
+        await expect(verifyQuote(signed, at(3))).resolves.toBe("expired");
+        const renewed = {
+          amountMinor: old.amountMinor + 500,
+          currency: "PLN",
+        };
+        for (const seen of [old, renewed]) {
+          const refused = await placeBasket(
+            { ...ctx(connection, token, "pl", at(3)), capacityGate: ON },
+            seen,
+          );
+          expect(refused).toStrictEqual({
+            kind: "redirect",
+            location: "/pl/checkout",
+          });
+        }
+        expect(await written(tx)).toStrictEqual(NOTHING);
+
+        // The buyer confirms the new total; then, and only at it, the order is placed.
+        location(
+          await runUpdateSelection(
+            ctx(connection, token, "pl", at(4)),
+            form({
+              intent: "confirmPrice",
+              seenTotalMinor: String(renewed.amountMinor),
+              seenCurrency: "PLN",
+              returnStep: "review",
+            }),
+          ),
+        );
+        const placed = await placeBasket(
+          { ...ctx(connection, token, "pl", at(5)), capacityGate: ON },
+          renewed,
+        );
+        if (placed.kind !== "placed") throw new Error(placed.kind);
+        await tx.unsafe("RESET ROLE");
+        const [order] = await tx<{ total: string }[]>`
+          SELECT buyer_total_minor::text AS total FROM "order"
+           WHERE id = ${placed.orderIds[0] ?? ""}`;
+        expect(order?.total).toBe(String(renewed.amountMinor));
+      }),
+    );
+  });
+
+  describe("T-15: the clock crosses the peak order-by between step 1 and placement", () => {
+    const orderBy = { daysBefore: 1, localTime: "12:00" };
+
+    it("one minute before the order-by the order is placed", async () => {
+      calendar = [peakRow(FEE, orderBy)];
+      await withCalendar(() =>
+        rolledBack(sql(), async (tx) => {
+          const connection = await seeded(tx);
+          const token = await basketOnPeak(connection, "pl");
+          const now = new Date(ORDER_BY.getTime() - 60_000);
+          const seen = await reviewTotal(connection, token, "pl", now);
+          const outcome = await placeBasket(
+            { ...ctx(connection, token, "pl", now), capacityGate: ON },
+            seen,
+          );
+          expect(outcome.kind).toBe("placed");
+        }),
+      );
+    });
+
+    it("at the order-by minute: refused, step 1 names the reason and the next date, nothing written", async () => {
+      calendar = [peakRow(FEE, orderBy)];
+      await withCalendar(() =>
+        rolledBack(sql(), async (tx) => {
+          const connection = await seeded(tx);
+          const token = await basketOnPeak(connection, "pl");
+          const seen = await reviewTotal(connection, token, "pl", at(2));
+          const outcome = await placeBasket(
+            { ...ctx(connection, token, "pl", ORDER_BY), capacityGate: ON },
+            seen,
+          );
+          expect(outcome).toStrictEqual({
+            kind: "redirect",
+            location: "/pl/checkout",
+          });
+          expect(await written(tx)).toStrictEqual(NOTHING);
+
+          const screen = await checkoutScreen({
+            locale: "pl",
+            token,
+            step: "recipient",
+            connection,
+            flags: OPEN,
+            now: () => ORDER_BY,
+          });
+          if (screen.kind !== "step") throw new Error(screen.kind);
+          expect(screen.lines[0]?.availability).toStrictEqual({
+            status: "date_gone",
+            next: "2026-09-09",
+          });
+          const chip = screen.calendar.find((day) => day.date === PEAK);
+          expect([chip?.selectable, chip?.reasonKey]).toStrictEqual([
+            false,
+            "delivery.reason.pastCutoff",
+          ]);
+        }),
+      );
+    });
+  });
+
+  describe("T-24: a placement purges delivery:{iso2} only when it fills the date", () => {
+    for (const [capacity, purges] of [
+      [1, [["delivery:PL"]]],
+      [2, []],
+    ] as const) {
+      it(`a florist making ${String(capacity)} a day: ${String(purges.length)} purge(s)`, async () => {
+        calendar = [];
+        await withCalendar(() =>
+          rolledBack(sql(), async (tx) => {
+            const connection = await seeded(tx, capacity);
+            const token = await basketOnPeak(connection, "pl");
+            const seen = await reviewTotal(connection, token, "pl", at(2));
+            const calls: (readonly string[])[] = [];
+            const outcome = await placeBasket(
+              {
+                ...ctx(connection, token, "pl", at(3)),
+                capacityGate: ON,
+                invalidate: (tags) => {
+                  calls.push(tags);
+                  return Promise.resolve();
+                },
+              },
+              seen,
+            );
+            expect(outcome.kind).toBe("placed");
+            expect(calls).toStrictEqual(purges);
+          }),
+        );
+      });
+    }
+  });
+});

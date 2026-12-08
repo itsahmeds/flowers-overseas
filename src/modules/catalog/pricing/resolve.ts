@@ -74,7 +74,11 @@ import type {
   TierPrice,
 } from "../types";
 
-import { calendarDayOn, dateSurchargeOn } from "./date-surcharge";
+import {
+  calendarDayOn,
+  dateSurchargeOn,
+  peakSurcharge,
+} from "./date-surcharge";
 import { sumMoney, toMinor } from "./money";
 import { netFromGross } from "./vat";
 
@@ -658,10 +662,22 @@ export async function resolveByPriceVersion(
   );
   if (retail === undefined) return null;
 
+  // A peak fee lives in the country calendar (spec 024 §5.1), not in `country_price`: its token
+  // resolves against today's active calendar row, so a superseded amount no longer matches.
+  const calendarDays =
+    applied.length === 0 ? [] : await calendarDayProvider().activeDays();
   const surcharges: Surcharge[] = [];
   for (const token of applied) {
     const [kind, date] = token.split("@");
     if (kind === undefined || date === undefined) return null;
+    if (kind === ("peak_day" satisfies Surcharge["kind"])) {
+      const calendarDay = calendarDayOn(calendarDays, countryIso, date);
+      const peak =
+        calendarDay === undefined ? undefined : peakSurcharge(calendarDay);
+      if (peak === undefined) return null;
+      surcharges.push(peak);
+      continue;
+    }
     const row = rows.find(
       (candidate) =>
         candidate.sku === sku &&

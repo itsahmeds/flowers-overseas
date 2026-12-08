@@ -37,6 +37,11 @@ One dated bullet per `/review`, newest last.
   - AC-34: no fingerprint test (T-34) yet; a purge changes no robots, canonical, hreflang or sitemap input by construction (capacity is not read by any of them).
   - A plan-funded (spec 049) delivery takes no capacity check in `place`: it was paid when the plan was bought; spec 049's materialiser should decide what a full date means for a plan.
 
+- **From the finisher (2026-12-08, PR 644):**
+  - AC-8, defect left open: checkout writes the date surcharge inside the product line (`src/modules/checkout/place.ts:388` pushes one `product` line at `entry.amount`, which already includes the fee), so a peak order has **no** `surcharge` order line, while AC-8 asks for exactly one and spec 010 AC-16 lists "date surcharge where present" as its own line. The integer identity holds (T-08 green); splitting the line touches converted (FX) amounts, discount and referral shares per line and routing, so it is not a small fix. Needs a task: split at the chip's own delta (dated minus undated projection in the basket currency), so the two lines sum to the quote exactly.
+  - AC-20: the step 1 refusal render (`checkout.coverage.noCapacity`, the next date, not preselected) still has no render test, and the 7-day next-date scan still does not run `canServe`.
+  - AC-27: the picker's peak, order-by, full and all-booked states are scanned rendered (unit); the e2e crawl scans the 22 buyer documents (relay-scan) but a built server has no calendar fixture, so the crawl does not see a full or peak chip; checkout, confirmation, tracking and emails are not in the crawl.
+
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
@@ -52,6 +57,8 @@ here.
 - 2026-12-01: grid with calendar rows, capacity and peak order-by (DST-safe, first occurrence closes); `assertDateHasCapacity` in `place` under an advisory lock; checkout step 1 facts and the full-date refusal; PDP chips, all-booked notice, disabled Continue; `Offer` price and availability; `fromPrice` unavoidable surcharge; `delivery:{iso2}` tag and purges; `PRESSURE_PATTERNS`. Tests: unit `peak-picker.test.tsx`, integration `peak-placement.test.ts`. Next: the carry-forwards above.
 - 2026-12-01: a `delivery.capacity` flag that cannot be read (in tests, `@/lib/flags` failing on env) refused every live/test placement as `unable`; now it leaves capacity unmodelled, logs `orders.capacity_flag_unread` at error and sends a Sentry warning. Tests: "no calendar rows: placement succeeds" and "an unreadable flag" (rethrow mutation red).
 
+- 2026-12-08: carry-forward tests on PR 644, run on a scratch PG16: T-08, T-09, T-15, T-24 (placement and capacity edits), T-10 card, T-27 (render and crawl), T-34. T-09 found a defect, fixed: `resolveByPriceVersion` read `peak_day` tokens from `country_price` (empty since 0053), so every peak-date quote verified `expired`; it now resolves them against the active calendar row. The AC-8 surcharge line is left as a carry-forward (above).
+
 ## Copy awaiting approval
 
 New buyer keys, unreviewed until an attestation row exists (en, de and pl drafts): `delivery.reason.fullyBooked`, `delivery.peak.orderBy`, `delivery.picker.allBooked`, `checkout.coverage.noCapacity`, `checkout.coverage.nextDate`.
@@ -60,5 +67,7 @@ New buyer keys, unreviewed until an attestation row exists (en, de and pl drafts
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
+
+[PR 644](https://github.com/itsahmeds/flowers-overseas/pull/644) (finisher, 2026-12-08): the owed tests, and one fix in `src/modules/catalog/pricing/resolve.ts` (`resolveByPriceVersion` resolves a `peak_day` token against the country calendar, so an unchanged peak quote verifies `ok` and a superseded or retired row `expired`). Tests: unit `tests/unit/peak-price-identity.test.tsx` (6: T-10 card x3, T-09 quote x3), `tests/unit/peak-picker.test.tsx` (+5: T-27 render in four locales and a planted count); integration `tests/integration/peak-checkout.test.ts` (6: T-08, T-09, T-15 x2, T-24 placement x2), `tests/integration/calendar-capacity-commands.test.ts` (+4: T-24 capacity edits), `tests/integration/peak-seo-fingerprint.test.ts` (1: T-34); e2e `tests/e2e/relay-scan.spec.ts` (pressure scan on 22 documents, +1 planted case; left for CI). Each AC-bearing assertion was reverted once locally and went red. No build: no page or app code changed. Left open: the AC-8 surcharge order line, the AC-20 step 1 render and `canServe`, and the AC-27 crawl's fixture and checkout pages (carry-forwards).
 
 [PR 585](https://github.com/itsahmeds/flowers-overseas/pull/585), partial: the core of every owned AC is built (see the PR's AC list); the tests listed under carry-forwards are owed. Unit `tests/unit/peak-picker.test.tsx` (37 cases), integration `tests/integration/peak-placement.test.ts` (5 cases, scratch PG16). Clean-env build and `budget:client-js` in the build slot: see the PR.

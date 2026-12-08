@@ -21,11 +21,18 @@
  * decisions-log 2026-10-04) is cut out only where it renders as the whole text of an `<option>`,
  * so the same words anywhere else still fail. The last cases plant a phrase into one page and
  * require the same read to catch it.
+ *
+ * The same read runs spec 024's `pressureMatches` (AC-27, T-27 crawl half; TASK-497): no remaining
+ * count, "only N left", "selling fast", countdown or viewer count on any of the 22 documents, and
+ * a planted count is caught. The picker's peak, order-by, full and all-booked states are rendered
+ * and scanned in four locales by `tests/unit/peak-picker.test.tsx` (a built server has no
+ * calendar fixture to put them on a page).
  */
 import { type Page, expect, test } from "@playwright/test";
 
 import {
   decidedRenderedStrings,
+  pressureMatches,
   relayMatches,
 } from "../../src/config/honesty.ts";
 
@@ -168,6 +175,13 @@ async function servedText(
   );
 }
 
+/** `pattern: match` for every pressure match (spec 024 AC-27). */
+function pressure(text: string, locale: string): readonly string[] {
+  return pressureMatches(text, locale).map(
+    (match) => `${match.id}: ${match.match}`,
+  );
+}
+
 /** `pattern: sentence` for every match, so a failure names what tripped and where. */
 function findings(text: string, locale: string): readonly string[] {
   return relayMatches(text, locale).map(
@@ -190,8 +204,19 @@ test.describe("AC-30: no buyer page relays, in en, en-gb, de or pl (T-32)", () =
       // A read of nothing passes; the floor makes an empty read red.
       expect(text.length, path).toBeGreaterThan(500);
       expect(findings(text, locale)).toEqual([]);
+      expect(pressure(text, locale)).toEqual([]);
     });
   }
+
+  test("the read catches a planted remaining count (spec 024 AC-27)", async ({
+    page,
+  }) => {
+    await page.goto("/pl/polska/produkt/amber-hour");
+    const text = await servedText(page, "pl", {
+      text: "Zostało tylko 3 wolnych terminów.",
+    });
+    expect(pressure(text, "pl")).not.toEqual([]);
+  });
 
   test("the read catches a phrase planted into one page's text, and into an alt", async ({
     page,
