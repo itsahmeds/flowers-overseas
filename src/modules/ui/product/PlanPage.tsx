@@ -12,12 +12,15 @@ import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 
 import type { PlanLength } from "@/config/plans";
+import { type PlanPageView, priceCell } from "@/modules/catalog";
 import { formatDate, formatMoney } from "@/modules/i18n";
-import { Display, Eyebrow, Gallery, PAGE_FRAME, tierLabel } from "@/modules/ui";
 
-import { type PlanPageView, priceCell } from "../plan-view";
+import { PAGE_FRAME } from "../primitives/layout.tsx";
+import { Display, Eyebrow } from "../primitives/typography.tsx";
 
-import { type PlanBuyCell, PlanBuyForm } from "./PlanBuyForm";
+import { Gallery } from "./Gallery.tsx";
+import { type PlanBuyCell, PlanBuyForm } from "./PlanBuyForm.tsx";
+import { tierLabel } from "./TierSelector.tsx";
 
 export interface PlanPageProps {
   readonly view: PlanPageView;

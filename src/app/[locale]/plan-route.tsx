@@ -25,7 +25,7 @@ import {
   productChooserHref,
 } from "@/modules/catalog";
 // By path, not through the index: see the note where the index leaves it out (TASK-429).
-import { PlanPage } from "@/modules/catalog/ui/PlanPage";
+import { PlanPage } from "@/modules/ui/product/PlanPage";
 import { LanguageAlternates } from "@/modules/i18n";
 import {
   canonicalFor,

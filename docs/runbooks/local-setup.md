@@ -146,7 +146,7 @@ keys in the worktree's `.env.local` (never the main checkout's, which holds the 
 | `CONTACT_HMAC_SECRET` | `openssl rand -hex 32` | basket reminders are skipped |
 | `FINGERPRINT_HMAC_KEY` | `openssl rand -hex 32` | referral card checks are skipped |
 | `RISK_HASH_KEY` | `openssl rand -base64 32` (**base64**, exactly 32 bytes; a hex key fails boot) | fraud pre-checks are skipped |
-| `OPS_ALERT_EMAIL` | any address, e.g. `ops@example.test` | ops messages throw |
+| `OPS_ALERT_EMAIL` | an address you read (the script below asks for it) | ops messages throw |
 | `MAILER` | `capture` | sign-in mail goes to Resend, which has no key here |
 
 ```bash
@@ -155,7 +155,8 @@ for k in AUTH_SECRET QUOTE_SIGNING_SECRET SIGNED_LINK_SECRET REVIEW_TOKEN_SECRET
   echo "$k=$(openssl rand -hex 32)" >> .env.local
 done
 echo "RISK_HASH_KEY=$(openssl rand -base64 32)" >> .env.local
-printf 'OPS_ALERT_EMAIL=ops@example.test\nMAILER=capture\n' >> .env.local
+printf 'Ops alert address: '; read -r ops_alert_email
+printf 'OPS_ALERT_EMAIL=%s\nMAILER=capture\n' "$ops_alert_email" >> .env.local
 ```
 
 `.env.example` lists these keys blank; appending after `cp .env.example .env.local` works because

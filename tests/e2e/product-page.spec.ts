@@ -18,8 +18,13 @@ import { expect, test } from "@playwright/test";
 import { skipsOnCaseInsensitiveHost } from "../support/case-insensitive-host.ts";
 import { expectSundaysSayWhy } from "../support/closed-sundays.ts";
 
-/** The locale's own `product.included` (`en-gb` inherits `en`'s; de/pl are drafted, TASK-185). */
-function includedIn(url: string): string {
+interface ProductMessages {
+  readonly included: string;
+  readonly trust: { readonly freshness: { readonly title: string } };
+}
+
+/** The URL's locale's own `product` messages (`en-gb` inherits `en`'s; de/pl are drafted, TASK-185). */
+function productMessagesIn(url: string): ProductMessages {
   const locale = url.split("/")[1] === "en-gb" ? "en" : url.split("/")[1];
   return (
     JSON.parse(
@@ -27,8 +32,13 @@ function includedIn(url: string): string {
         resolve(import.meta.dirname, `../../messages/${locale ?? "en"}.json`),
         "utf8",
       ),
-    ) as { product: { included: string } }
-  ).product.included;
+    ) as { product: ProductMessages }
+  ).product;
+}
+
+/** The locale's own `product.included`. */
+function includedIn(url: string): string {
+  return productMessagesIn(url).included;
 }
 
 /** Amber Hour to Poland, in every launch locale: one authored slug shared by all four (§13 Q1). */
@@ -501,7 +511,10 @@ test.describe("the fresh-flower promise links to the guarantee page where it exi
       await expect(links).toHaveCount(1);
       const link = page.locator("[data-fo-pdp-trust] h3 a");
       await expect(link).toHaveAttribute("href", href);
-      await expect(link).toHaveText("Fresh-flower promise");
+      // The locale's own words (de "Frische-Versprechen", TASK-535), never the English.
+      await expect(link).toHaveText(
+        productMessagesIn(url).trust.freshness.title,
+      );
       const response = await page.request.get(href);
       expect(response.status(), href).toBe(200);
     });

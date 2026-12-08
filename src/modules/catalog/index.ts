@@ -613,9 +613,10 @@ export {
   type PlanPageView,
   type PlanTierPrices,
 } from "./plan-view";
-// `PlanPage` is not re-exported here: it renders `PlanBuyForm`, a client component, and every
-// module that imports this index (the localised layout among them) would otherwise ship that
-// form's chunk on every page (TASK-429). `src/app/[locale]/plan-route.tsx` imports it by path.
+// `PlanPage` and its client `PlanBuyForm` live in the design system (`src/modules/ui/product/`),
+// as the product page does: this module ships no client code (spec 005 AC-3), and
+// `src/app/[locale]/plan-route.tsx` imports the page by path, so no index carries the form's
+// chunk onto every page (TASK-429, TASK-539).
 export { PageLocaleSwitcher } from "./ui/PageLocaleSwitcher";
 
 // The product page's existence set and its prebuild list (spec 009 §2, §5.2, §11, **AC-3**,

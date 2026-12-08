@@ -9,6 +9,8 @@
  * JavaScript the island only swaps text the server printed: every price and every date string
  * comes in `cells` and `schedules`, formatted on the server from `planPriceProjection()` and
  * `planSchedule()`, so nothing is computed in the browser. The total sits in a polite live region.
+ * It lives in the design system with `PlanPage`, which renders it, as the product page's islands
+ * do: the catalogue module ships no client JavaScript (spec 005 AC-3).
  */
 import { type ReactElement, useState } from "react";
 
