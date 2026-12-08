@@ -124,6 +124,9 @@ task actually touches.
 | `(dev)/dev/components/gated.ts` | The fake providers `/dev/components` renders… | 004 |
 | `(dev)/dev/components/page.tsx` | `/dev/components` — the component gallery (spec… | 004 |
 | `(dev)/dev/components/product.ts` | The gallery's fixtures for spec 009's six… | 009 |
+| `(dev)/dev/components/spec-018/[locale]/[surface]/page.tsx` | `/dev/components/spec-018/{locale}/{surface}`:… | 018 |
+| `(dev)/dev/components/spec-018/fixtures.ts` | The spec 018 fixture data: the view models the… | 018 |
+| `(dev)/dev/components/spec-018/surfaces.ts` | The spec 018 fixture surfaces, by name | 018 |
 | `(dev)/dev/components/trader-identity/[segment]/page.tsx` | `/dev/components/trader-identity/{imprint\|terms… | 041 |
 | `(dev)/layout.tsx` | Document layout for the `(dev)` route group —… | 004 |
 | `[locale]/%5Fquery/-product/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/_query/-product/{segment}/{child}/{gr… | 009 |
@@ -605,11 +608,11 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 672 |
-| `tests/integration/` | 173 |
+| `tests/unit/` | 675 |
+| `tests/integration/` | 174 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 92 |
-| `tests/a11y/` | 18 |
+| `tests/a11y/` | 19 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
 | `tests/fixtures/` | 386 |
