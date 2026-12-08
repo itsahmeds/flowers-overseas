@@ -201,7 +201,30 @@ describe("tests/fixtures/seo/lighthouse-urls.json (AC-23)", () => {
       "/en-gb/poland/product/amber-hour",
       "/de/polen/produkt/amber-hour",
       "/pl/polska/produkt/amber-hour",
+      // …and spec 045's results page (AC-28, AC-46; TASK-410): one search with a destination, its
+      // priced cards from Poland's listing set, and the same words with none, its country-less
+      // cards. Server-rendered per request (no prerendered document, so `budget:client-js` cannot
+      // measure it); the non-product matrix entry holds both to 131 072 B of script.
+      "/en/search?q=roses&to=pl",
+      "/en/search?q=roses",
     ]);
+  });
+
+  it("holds the two search URLs to the 131 072 B script budget, not the product page's", () => {
+    // AC-28: "script at most 131 072 B" on the results page. The matrix picks a script budget by
+    // URL pattern, so the search address must fall in the general entry and outside the product one.
+    const scriptBudgetFor = (url: string): unknown =>
+      rc.ci.assert.assertMatrix.find(
+        (entry) =>
+          entry.matchingUrlPattern !== undefined &&
+          new RegExp(entry.matchingUrlPattern, "u").test(url),
+      )?.assertions["resource-summary:script:size"];
+    for (const path of ["/en/search?q=roses&to=pl", "/en/search?q=roses"]) {
+      expect(scriptBudgetFor(`http://127.0.0.1:3001${path}`), path).toEqual([
+        "error",
+        { maxNumericValue: 131072 },
+      ]);
+    }
   });
 
   it("rejects an empty list and an absolute URL", () => {
