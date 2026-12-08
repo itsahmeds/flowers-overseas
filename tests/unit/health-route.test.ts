@@ -8,7 +8,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { HealthResponse, healthResponse } from "../../src/lib/health";
+import {
+  HEALTH_REGION_HEADER,
+  HealthResponse,
+  healthResponse,
+} from "../../src/lib/health";
 
 const UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -71,6 +75,21 @@ describe("GET /api/health", () => {
     );
     expect(id).not.toBe("../../etc/passwd");
     expect(id).toMatch(UUID_V4);
+  });
+
+  // Spec 040 §5.5, AC-26 (TASK-270): the header the `preview` job reads to prove the Amsterdam
+  // origin, carrying the region string and nothing else; absent where no platform names one.
+  it("emits x-fo-region with the replica's region", () => {
+    expect(HEALTH_REGION_HEADER).toBe("x-fo-region");
+    expect(get().headers.get("x-fo-region")).toBe("europe-west4");
+  });
+
+  it("emits no x-fo-region when no platform names a region", () => {
+    const response = healthResponse(
+      new Request("https://example.test/api/health"),
+      { ...input, region: undefined },
+    );
+    expect(response.headers.get("x-fo-region")).toBeNull();
   });
 
   it("sets no cookie (spec 001 §8: nothing in 001 needs consent)", () => {

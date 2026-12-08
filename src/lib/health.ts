@@ -85,6 +85,15 @@ export const HEALTH_HEADERS: Readonly<Record<string, string>> = Object.freeze({
   "x-robots-tag": "noindex",
 });
 
+/**
+ * The response header that names the replica's region (spec 040 §5.5, AC-26; TASK-270): the
+ * `preview` job's proof of the Amsterdam origin now that there is no `x-vercel-id`. It carries
+ * the same region string as the body's `region` (`deploymentRegion`, i.e. Railway's
+ * `RAILWAY_REPLICA_REGION`) and nothing else, and is absent where no platform names a region,
+ * so a laptop or CI build never claims `local` as an origin.
+ */
+export const HEALTH_REGION_HEADER = "x-fo-region" as const;
+
 export interface HealthInput {
   /** Deployment environment from `@/lib/env` (`environment`). */
   readonly environment: DeploymentEnvironment;
@@ -147,8 +156,8 @@ export function buildHealthResponse(input: HealthInput): HealthResponse {
 }
 
 /**
- * The whole handler, minus the env read: 200 JSON with the headers above and the request's
- * `x-request-id` echoed back. `src/lib/request-id.ts` owns that contract and `src/proxy.ts` has
+ * The whole handler, minus the env read: 200 JSON with the headers above, `x-fo-region` where a
+ * region is known, and the request's `x-request-id` echoed back. `src/lib/request-id.ts` owns that contract and `src/proxy.ts` has
  * already put a validated UUID v4 on the request, so those helpers are imported rather than
  * re-declared here; `resolveRequestId` also covers a direct call that bypassed the proxy.
  */
@@ -156,7 +165,13 @@ export function healthResponse(request: Request, input: HealthInput): Response {
   const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
   return new Response(JSON.stringify(buildHealthResponse(input)), {
     status: 200,
-    headers: { ...HEALTH_HEADERS, [REQUEST_ID_HEADER]: requestId },
+    headers: {
+      ...HEALTH_HEADERS,
+      [REQUEST_ID_HEADER]: requestId,
+      ...(input.region === undefined
+        ? {}
+        : { [HEALTH_REGION_HEADER]: input.region }),
+    },
   });
 }
 
