@@ -48,7 +48,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-08: `country.edit` permission, `updateCountryOperations` and `setCorridorFlags` (server side, unit tested), the IANA zone check in `CountryOperationsSchema`, migration 0068 (copy review guard, hash, audit triggers). No admin page: the country detail board draws operations read-only with "Later" and there is no board for the editable state.
-- 2026-12-08 (page half, PR #630): `/admin/countries/{iso2}/edit` built from the boards of PR #628: the delivery form (one-step save for demo or disabled, GET confirm step with the diff for live), the guide card with its confirm steps and its absent control, read only without `country.edit`, "Not changed here"; the country page's "Later" banner gives way to the link. `AdminCheckboxGroup`, `AdminRadioGroup`, `AdminSchemaMessage` and `AdminDiff fieldNames="text"` added with their system doc; 42 `admin.countries.edit.*` keys. Unit tests green; build in the slot next.
+- 2026-12-08 (page half, PR #630): `/admin/countries/{iso2}/edit` built from the boards of PR #628: the delivery form (one-step save for demo or disabled, GET confirm step with the diff for live), the guide card with its confirm steps and its absent control, read only without `country.edit`, "Not changed here"; the country page's "Later" banner gives way to the link. `AdminCheckboxGroup`, `AdminRadioGroup`, `AdminSchemaMessage` and `AdminDiff fieldNames="text"` added with their system doc; 42 `admin.countries.edit.*` keys. Unit tests green; clean-env build exit 0 in the slot.
 
 ## Result
 
