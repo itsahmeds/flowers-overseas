@@ -57,7 +57,13 @@ here.
   helper and the assertion is in the orchestrator's scratchpad,
   `/private/tmp/claude-501/-Users-ahmed-dev-flowers-overseas/ec0074d2-7713-4d02-8ba5-da1ef28554c3/scratchpad/W-432/delivery-sundays.ts`. Next: once the guard opens, write it, mutate
   `reasonFor()`'s Sunday branch for the red run in CI, revert, self-review, ready, `ci:full`.
-
+- 2026-12-08 (builder SUN): **written.** No clock seam exists in the app or the e2e suite (no
+  env, header or helper pins the server's clock; `page.clock` cannot reach an ISR page), so the
+  fix is the brief's second route: `tests/support/closed-sundays.ts` reads the rendered row, takes
+  its first date as the page's today, and expects every later Sunday to be a disabled radio named
+  by its one sentence: "Public holiday in Poland" for a closing PL row of `holidays.json`, else
+  the Sunday rule; a peak Sunday whose order-by has come is left out. The Sunday rule must name
+  only Sundays. Both specs call it; it never skips. Next: the pinned-clock runs.
 ### Other e2e that read the real clock against a date rule
 
 - `tests/e2e/product-v3.spec.ts` ~L575 (chip heights, at least 7 chips, no reason inside a chip):
