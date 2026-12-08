@@ -47,9 +47,16 @@ export interface DeclineReasonOption {
 export function DeclineReasons({
   legend,
   options,
+  pageHeading = false,
 }: {
   readonly legend: string;
   readonly options: readonly DeclineReasonOption[];
+  /**
+   * The legend is the page's `<h1>` (the decline page has no other heading; QA-29 of
+   * `docs/audits/qa-2026-12-08.md`, TASK-536). HTML lets a legend hold a heading, so the fieldset
+   * keeps its accessible name and the page gains its one `<h1>`, with no second copy of the text.
+   */
+  readonly pageHeading?: boolean;
 }): ReactElement {
   return (
     <fieldset
@@ -57,7 +64,12 @@ export function DeclineReasons({
       data-fo-decline-reasons
     >
       <legend className="font-display mb-[8px] p-0 text-[30px] leading-[1.1] font-normal">
-        {legend}
+        {pageHeading ? (
+          // Tailwind's preflight gives a heading the legend's size and weight and no margin.
+          <h1>{legend}</h1>
+        ) : (
+          legend
+        )}
       </legend>
       <div className="bg-card overflow-hidden rounded-(--radius-photo-s) shadow-[inset_0_0_0_1px_var(--color-rule)]">
         {options.map((option, index) => (
@@ -102,7 +114,7 @@ export function DeclineStep({
         <ChevronIcon back />
         {backLabel}
       </a>
-      <DeclineReasons legend={legend} options={options} />
+      <DeclineReasons legend={legend} options={options} pageHeading />
     </div>
   );
 }
