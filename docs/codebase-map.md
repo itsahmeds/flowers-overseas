@@ -610,7 +610,7 @@ task actually touches.
 | `tests/unit/` | 662 |
 | `tests/integration/` | 172 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 90 |
+| `tests/e2e/` | 91 |
 | `tests/a11y/` | 17 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
