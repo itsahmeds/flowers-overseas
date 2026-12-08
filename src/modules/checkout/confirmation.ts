@@ -20,7 +20,7 @@ import { type CountryIso2 } from "@/config/countries";
 import {
   type IntegerMoney,
   IntegerMoneySchema,
-  dateSurcharges,
+  dateSurchargeLabelKey,
   getProduct,
   listTiers,
 } from "@/modules/catalog";
@@ -84,24 +84,6 @@ export type Confirmation =
     };
 
 const AddonRow = z.object({ order_id: z.uuid(), key: z.string() });
-
-/**
- * The fee's name when the destination's calendar no longer names the date's surcharge (a row
- * retired after the order): the invoice's own word for a `surcharge` line.
- */
-export const SURCHARGE_FALLBACK_LABEL_KEY = "invoice.line.surcharge";
-
-/** The key naming the date's surcharge: the calendar's, as the date picker showed it. */
-async function surchargeLabelKey(
-  countryIso: CountryIso2,
-  date: string,
-): Promise<string> {
-  const [surcharge] = await dateSurcharges(countryIso, {
-    from: date,
-    to: date,
-  }).catch(() => []);
-  return surcharge?.labelKey ?? SURCHARGE_FALLBACK_LABEL_KEY;
-}
 
 const OrderRow = z.object({
   id: z.uuid(),
@@ -225,7 +207,7 @@ export async function confirmationFor(
                 amountMinor: order.surcharge_minor,
                 currency: order.buyer_currency_code,
               }),
-              labelKey: await surchargeLabelKey(
+              labelKey: await dateSurchargeLabelKey(
                 order.iso2 as CountryIso2,
                 order.delivery_date,
               ),

@@ -517,6 +517,28 @@ export async function dateSurcharges(
   return dated;
 }
 
+/**
+ * The name of a placed order's date surcharge line when the destination's calendar no longer
+ * names one (a row retired after the order): the invoice's own word for a `surcharge` line.
+ */
+const DATE_SURCHARGE_FALLBACK_LABEL_KEY = "invoice.line.surcharge";
+
+/**
+ * The message key naming the surcharge of `date` in `countryIso` (TASK-540): the one the date
+ * chip showed (`catalog.surcharge.peakDay`, `catalog.surcharge.sunday`), else the fallback. A
+ * read that fails names the line by the fallback rather than failing the page or the email.
+ */
+export async function dateSurchargeLabelKey(
+  countryIso: CountryIso2,
+  date: IsoDate,
+): Promise<string> {
+  const [surcharge] = await dateSurcharges(countryIso, {
+    from: date,
+    to: date,
+  }).catch(() => []);
+  return surcharge?.labelKey ?? DATE_SURCHARGE_FALLBACK_LABEL_KEY;
+}
+
 /** The destination's one Sunday amount on `date`, or a throw when two products disagree. */
 function destinationSunday(
   rows: readonly CountryPriceRecord[],

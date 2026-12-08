@@ -14,6 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { IntegerMoneySchema } from "../../src/modules/catalog";
+import { pressureMatches, relayMatches } from "../../src/config/honesty.ts";
 import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
 import { priceProjection } from "../../src/modules/catalog/pricing/project.ts";
 import { listProducts, listTiers } from "../../src/modules/catalog/read.ts";
@@ -27,6 +28,11 @@ import {
 import type { CountryCalendarDay } from "../../src/modules/geo/index.ts";
 import { withCalendarDayProvider } from "../../src/modules/geo/calendar-days/provider.ts";
 import { loadMessages } from "../../src/modules/i18n";
+import {
+  type BuyerOrderFacts,
+  type PurchaseFacts,
+  renderOrderReceived,
+} from "../../src/modules/notifications/emails";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 import { ConfirmationRecap } from "../../src/modules/ui/checkout/ConfirmationRecap.tsx";
 
@@ -244,7 +250,7 @@ describe("the fee drawn as its own row", () => {
 
   it("the confirmation recap prints the fee line by the calendar's key", () => {
     const delivery = {
-      amount: { amountMinor: 500, currency: "GBP" },
+      amount: { amountMinor: 500, currency: "GBP" as const },
       labelKey: "catalog.surcharge.peakDay",
     } as const;
     const html = renderToStaticMarkup(
@@ -266,5 +272,68 @@ describe("the fee drawn as its own row", () => {
     expect(html).toContain(
       '<p class="text-ui mt-[12px] mb-0 flex justify-between gap-[16px]" data-fo-surcharge-line=""><span class="text-ink-2">Peak day delivery</span><span class="font-bold [font-variant-numeric:tabular-nums]"><bdi>£5.00</bdi></span></p>',
     );
+  });
+});
+
+describe("B1, the order email: the fee as its own fact row", () => {
+  const order: BuyerOrderFacts = {
+    orderId: "0b9d6c3e-1f2a-4b5c-8d7e-9f0a1b2c3d4e",
+    reference: "FO-7K2M-9QXA",
+    deliveryDate: "2026-09-10",
+    timeZone: "Europe/Warsaw",
+    city: "Kraków",
+    recipientName: "Anna Kowalska",
+    products: [
+      { name: "Amber Hour", tierLabelKey: "catalog.tier.stems", tierStems: 18 },
+    ],
+    amount: { amountMinor: 5090, currency: "GBP" },
+    trackingUrl:
+      "https://flowersoverseas.com/en-gb/track/Tok3nOne_aaaaaaaaaaaaaa",
+  };
+  const purchase = (facts: BuyerOrderFacts): PurchaseFacts => ({
+    buyerName: "Sam Taylor",
+    total: facts.amount,
+    orders: [facts],
+    accountUrl: "https://flowersoverseas.com/en-gb/account",
+    terms: [
+      {
+        filename: "flowers-overseas-terms-2026-10.pdf",
+        path: "https://media.flowersoverseas.com/legal/terms-2026-10.pdf",
+        contentType: "application/pdf",
+      },
+    ],
+    invoices: [],
+    complaintKey: null,
+  });
+  const fee = (labelKey: string) => ({
+    amount: { amountMinor: 500, currency: "GBP" as const },
+    labelKey,
+  });
+
+  it("prints the row under 'Your order', by the calendar's key, in the text part", () => {
+    const b1 = renderOrderReceived(
+      purchase({ ...order, dateSurcharge: fee("catalog.surcharge.peakDay") }),
+      "en-gb",
+    );
+    expect(b1.text).toContain(
+      "Your order: Amber Hour · 18 stems\nPeak day delivery: £5.00\n",
+    );
+    expect(b1.html).toContain("Peak day delivery");
+    // AC-27: a peak order's email says no count and no pressure word.
+    expect(pressureMatches(b1.text, "en-gb")).toStrictEqual([]);
+    expect(relayMatches(b1.text, "en-gb")).toStrictEqual([]);
+  });
+
+  it("names a retired row's fee by the invoice's word", () => {
+    const b1 = renderOrderReceived(
+      purchase({ ...order, dateSurcharge: fee("invoice.line.surcharge") }),
+      "en-gb",
+    );
+    expect(b1.text).toContain("\nDelivery surcharge: £5.00\n");
+  });
+
+  it("no fee: no row", () => {
+    const b1 = renderOrderReceived(purchase(order), "en-gb");
+    expect(b1.text).not.toMatch(/delivery: £|surcharge/u);
   });
 });
