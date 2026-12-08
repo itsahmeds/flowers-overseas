@@ -6,15 +6,18 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Binding
 
-What the spec binds this task to, in the spec's own words: the resolution notes that override
-defaults, the AC ids owned, the rulings from earlier reviews that apply here, the gates that must
-be green. One paragraph or a short list — no restatement of the spec.
+Spec 008 §9 AC-12, AC-13, AC-16, AC-23, AC-25, AC-26 (and AC-1 through T-01); §10 T-01, T-12, T-13,
+T-16, T-23, T-25, T-26, T-27; §2 L89 ("per indexable locale" for the Lighthouse set); §14 A7
+(trailing slash redirects), A-orchestrator-2026-11-04a (AC-16 as amended: a rule-2 hub prints no
+cluster; the empty hub), spec 004 §14 A-founder-2026-10-19e (motion 6 on a linking card). Test what
+ships now (TASK-539/543/547, PR 641, 659/661/671 moved the code since the row was written).
 
 ## Read
 
-- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
-- `docs/codebase-map.md` — where everything lives
-- (the two or three files the deliverable actually touches)
+- `specs/008-country-shop-category-occasion-pages.md` §0, §9, §10, §14 A7, A-orchestrator-2026-11-04a
+- `docs/codebase-map.md`
+- `tests/fixtures/shop/listing-urls.json`, `tests/e2e/shop-reachability.spec.ts`,
+  `scripts/seo/generate-sitemap-fixtures.ts`, `scripts/client-js-budget.ts`, `lighthouserc.json`
 
 ## Carry-forwards
 
@@ -30,6 +33,14 @@ One dated bullet per `/review`, newest last.
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
 _None recorded._
+
+## Progress
+
+- 2026-12-09 02:25 e2e gate over the whole existence set and the tile-to-link DOM diff (a8b79dd7e).
+- 2026-12-09 02:33 listing clusters for `seo:validate`, axe and visual matrices, `/en/occasions`
+  joins Lighthouse and the budget list (a3726a315).
+- 2026-12-09 02:45 the `/review 98` carry-forward: the occasions index's order is read from the
+  rendered links.
 
 ## Result
 
