@@ -1,0 +1,762 @@
+{
+  "en": [
+    {
+      "q": "roses",
+      "to": "pl"
+    },
+    {
+      "q": "red roses",
+      "to": "pl"
+    },
+    {
+      "q": "white roses",
+      "to": "de"
+    },
+    {
+      "q": "pink roses"
+    },
+    {
+      "q": "yellow roses",
+      "to": "pl"
+    },
+    {
+      "q": "rose",
+      "to": "pl"
+    },
+    {
+      "q": "tulips",
+      "to": "de"
+    },
+    {
+      "q": "tulpis"
+    },
+    {
+      "q": "tolaps",
+      "to": "pl"
+    },
+    {
+      "q": "sunflowers",
+      "to": "pl"
+    },
+    {
+      "q": "sunfl",
+      "to": "de"
+    },
+    {
+      "q": "sunflwers"
+    },
+    {
+      "q": "yellow sunfl",
+      "to": "pl"
+    },
+    {
+      "q": "orchids",
+      "to": "pl"
+    },
+    {
+      "q": "orchds",
+      "to": "de"
+    },
+    {
+      "q": "lilies"
+    },
+    {
+      "q": "white lilies",
+      "to": "pl"
+    },
+    {
+      "q": "peonies",
+      "to": "pl"
+    },
+    {
+      "q": "carnations",
+      "to": "de"
+    },
+    {
+      "q": "gerbera"
+    },
+    {
+      "q": "mixed bouquet",
+      "to": "pl"
+    },
+    {
+      "q": "hand tied bouquet",
+      "to": "pl"
+    },
+    {
+      "q": "spring flowers",
+      "to": "de"
+    },
+    {
+      "q": "seasonal"
+    },
+    {
+      "q": "pastel",
+      "to": "pl"
+    },
+    {
+      "q": "birthday",
+      "to": "pl"
+    },
+    {
+      "q": "birthday flowers",
+      "to": "de"
+    },
+    {
+      "q": "anniversary"
+    },
+    {
+      "q": "mothers day",
+      "to": "pl"
+    },
+    {
+      "q": "sympathy",
+      "to": "pl"
+    },
+    {
+      "q": "get well soon",
+      "to": "de"
+    },
+    {
+      "q": "thank you"
+    },
+    {
+      "q": "congratulations",
+      "to": "pl"
+    },
+    {
+      "q": "new baby",
+      "to": "pl"
+    },
+    {
+      "q": "wedding",
+      "to": "de"
+    },
+    {
+      "q": "valentines day"
+    },
+    {
+      "q": "love",
+      "to": "pl"
+    },
+    {
+      "q": "flowers to poland",
+      "to": "pl"
+    },
+    {
+      "q": "roses poland",
+      "to": "de"
+    },
+    {
+      "q": "flowers to germany"
+    },
+    {
+      "q": "krakow",
+      "to": "pl"
+    },
+    {
+      "q": "Kraków",
+      "to": "pl"
+    },
+    {
+      "q": "FO-BQ-001",
+      "to": "de"
+    },
+    {
+      "q": "róże"
+    },
+    {
+      "q": "Rosen",
+      "to": "pl"
+    },
+    {
+      "q": "tulipany",
+      "to": "pl"
+    },
+    {
+      "q": "delivery",
+      "to": "de"
+    },
+    {
+      "q": "how it works"
+    },
+    {
+      "q": "qqqqqq",
+      "to": "pl"
+    },
+    {
+      "q": "a",
+      "to": "pl"
+    }
+  ],
+  "en-gb": [
+    {
+      "q": "roses",
+      "to": "pl"
+    },
+    {
+      "q": "red roses",
+      "to": "pl"
+    },
+    {
+      "q": "white roses",
+      "to": "de"
+    },
+    {
+      "q": "pink roses"
+    },
+    {
+      "q": "yellow roses",
+      "to": "pl"
+    },
+    {
+      "q": "rose",
+      "to": "pl"
+    },
+    {
+      "q": "tulips",
+      "to": "de"
+    },
+    {
+      "q": "tulpis"
+    },
+    {
+      "q": "tolaps",
+      "to": "pl"
+    },
+    {
+      "q": "sunflowers",
+      "to": "pl"
+    },
+    {
+      "q": "sunfl",
+      "to": "de"
+    },
+    {
+      "q": "sunflwers"
+    },
+    {
+      "q": "yellow sunfl",
+      "to": "pl"
+    },
+    {
+      "q": "orchids",
+      "to": "pl"
+    },
+    {
+      "q": "orchds",
+      "to": "de"
+    },
+    {
+      "q": "lilies"
+    },
+    {
+      "q": "white lilies",
+      "to": "pl"
+    },
+    {
+      "q": "peonies",
+      "to": "pl"
+    },
+    {
+      "q": "carnations",
+      "to": "de"
+    },
+    {
+      "q": "gerbera"
+    },
+    {
+      "q": "mixed bouquet",
+      "to": "pl"
+    },
+    {
+      "q": "hand tied bouquet",
+      "to": "pl"
+    },
+    {
+      "q": "spring flowers",
+      "to": "de"
+    },
+    {
+      "q": "seasonal"
+    },
+    {
+      "q": "colourful",
+      "to": "pl"
+    },
+    {
+      "q": "birthday",
+      "to": "pl"
+    },
+    {
+      "q": "birthday flowers",
+      "to": "de"
+    },
+    {
+      "q": "anniversary"
+    },
+    {
+      "q": "mothering sunday",
+      "to": "pl"
+    },
+    {
+      "q": "sympathy",
+      "to": "pl"
+    },
+    {
+      "q": "get well soon",
+      "to": "de"
+    },
+    {
+      "q": "thank you"
+    },
+    {
+      "q": "congratulations",
+      "to": "pl"
+    },
+    {
+      "q": "flowers for mum",
+      "to": "pl"
+    },
+    {
+      "q": "wedding",
+      "to": "de"
+    },
+    {
+      "q": "valentines day"
+    },
+    {
+      "q": "love",
+      "to": "pl"
+    },
+    {
+      "q": "flowers to poland",
+      "to": "pl"
+    },
+    {
+      "q": "roses poland",
+      "to": "de"
+    },
+    {
+      "q": "flowers to germany"
+    },
+    {
+      "q": "krakow",
+      "to": "pl"
+    },
+    {
+      "q": "Kraków",
+      "to": "pl"
+    },
+    {
+      "q": "FO-BQ-001",
+      "to": "de"
+    },
+    {
+      "q": "róże"
+    },
+    {
+      "q": "Rosen",
+      "to": "pl"
+    },
+    {
+      "q": "tulipany",
+      "to": "pl"
+    },
+    {
+      "q": "delivery",
+      "to": "de"
+    },
+    {
+      "q": "how it works"
+    },
+    {
+      "q": "qqqqqq",
+      "to": "pl"
+    },
+    {
+      "q": "a",
+      "to": "pl"
+    }
+  ],
+  "de": [
+    {
+      "q": "Rosen",
+      "to": "pl"
+    },
+    {
+      "q": "rote Rosen",
+      "to": "pl"
+    },
+    {
+      "q": "weiße Rosen",
+      "to": "de"
+    },
+    {
+      "q": "Rose"
+    },
+    {
+      "q": "rosa Rosen",
+      "to": "pl"
+    },
+    {
+      "q": "Tulpen",
+      "to": "pl"
+    },
+    {
+      "q": "Tulpe",
+      "to": "de"
+    },
+    {
+      "q": "Tulpn"
+    },
+    {
+      "q": "Sonnenblumen",
+      "to": "pl"
+    },
+    {
+      "q": "Sonnenbl",
+      "to": "pl"
+    },
+    {
+      "q": "Sonneblumen",
+      "to": "de"
+    },
+    {
+      "q": "Orchideen"
+    },
+    {
+      "q": "Lilien",
+      "to": "pl"
+    },
+    {
+      "q": "weiße Lilien",
+      "to": "pl"
+    },
+    {
+      "q": "Pfingstrosen",
+      "to": "de"
+    },
+    {
+      "q": "Nelken"
+    },
+    {
+      "q": "Gerbera",
+      "to": "pl"
+    },
+    {
+      "q": "bunter Strauß",
+      "to": "pl"
+    },
+    {
+      "q": "Strauss",
+      "to": "de"
+    },
+    {
+      "q": "Frühlingsblumen"
+    },
+    {
+      "q": "saisonal",
+      "to": "pl"
+    },
+    {
+      "q": "gelb",
+      "to": "pl"
+    },
+    {
+      "q": "Geburtstag",
+      "to": "de"
+    },
+    {
+      "q": "Geburtstagsblumen"
+    },
+    {
+      "q": "Jahrestag",
+      "to": "pl"
+    },
+    {
+      "q": "Muttertag",
+      "to": "pl"
+    },
+    {
+      "q": "Trauer",
+      "to": "de"
+    },
+    {
+      "q": "Beileid"
+    },
+    {
+      "q": "Gute Besserung",
+      "to": "pl"
+    },
+    {
+      "q": "Danke",
+      "to": "pl"
+    },
+    {
+      "q": "Glückwunsch",
+      "to": "de"
+    },
+    {
+      "q": "Hochzeit"
+    },
+    {
+      "q": "Valentinstag",
+      "to": "pl"
+    },
+    {
+      "q": "Liebe",
+      "to": "pl"
+    },
+    {
+      "q": "Blumen für Mama",
+      "to": "de"
+    },
+    {
+      "q": "Blumen nach Polen"
+    },
+    {
+      "q": "Rosen Polen",
+      "to": "pl"
+    },
+    {
+      "q": "Polen",
+      "to": "pl"
+    },
+    {
+      "q": "Krakau",
+      "to": "de"
+    },
+    {
+      "q": "Maiglöckchen"
+    },
+    {
+      "q": "Maigloeckchen",
+      "to": "pl"
+    },
+    {
+      "q": "FO-BQ-001",
+      "to": "pl"
+    },
+    {
+      "q": "roses",
+      "to": "de"
+    },
+    {
+      "q": "róże"
+    },
+    {
+      "q": "tulips",
+      "to": "pl"
+    },
+    {
+      "q": "Lieferung",
+      "to": "pl"
+    },
+    {
+      "q": "Hilfe",
+      "to": "de"
+    },
+    {
+      "q": "so funktioniert es"
+    },
+    {
+      "q": "qqqqqq",
+      "to": "pl"
+    },
+    {
+      "q": "a",
+      "to": "pl"
+    }
+  ],
+  "pl": [
+    {
+      "q": "róże",
+      "to": "pl"
+    },
+    {
+      "q": "roze",
+      "to": "pl"
+    },
+    {
+      "q": "róża",
+      "to": "de"
+    },
+    {
+      "q": "ROZE"
+    },
+    {
+      "q": "czerwone róże",
+      "to": "pl"
+    },
+    {
+      "q": "białe róże",
+      "to": "pl"
+    },
+    {
+      "q": "różowe róże",
+      "to": "de"
+    },
+    {
+      "q": "tulipany"
+    },
+    {
+      "q": "tulipan",
+      "to": "pl"
+    },
+    {
+      "q": "tulipanów",
+      "to": "pl"
+    },
+    {
+      "q": "tulipny",
+      "to": "de"
+    },
+    {
+      "q": "słoneczniki"
+    },
+    {
+      "q": "słonecz",
+      "to": "pl"
+    },
+    {
+      "q": "słonczniki",
+      "to": "pl"
+    },
+    {
+      "q": "storczyki",
+      "to": "de"
+    },
+    {
+      "q": "lilie"
+    },
+    {
+      "q": "białe lilie",
+      "to": "pl"
+    },
+    {
+      "q": "piwonie",
+      "to": "pl"
+    },
+    {
+      "q": "goździki",
+      "to": "de"
+    },
+    {
+      "q": "gerbery"
+    },
+    {
+      "q": "bukiet",
+      "to": "pl"
+    },
+    {
+      "q": "wiązanka",
+      "to": "pl"
+    },
+    {
+      "q": "kolorowy bukiet",
+      "to": "de"
+    },
+    {
+      "q": "wiosenne kwiaty"
+    },
+    {
+      "q": "sezonowe",
+      "to": "pl"
+    },
+    {
+      "q": "żółte",
+      "to": "pl"
+    },
+    {
+      "q": "urodziny",
+      "to": "de"
+    },
+    {
+      "q": "kwiaty na urodziny"
+    },
+    {
+      "q": "rocznica",
+      "to": "pl"
+    },
+    {
+      "q": "dzień matki",
+      "to": "pl"
+    },
+    {
+      "q": "kondolencje",
+      "to": "de"
+    },
+    {
+      "q": "współczucie"
+    },
+    {
+      "q": "powrotu do zdrowia",
+      "to": "pl"
+    },
+    {
+      "q": "dziękuję",
+      "to": "pl"
+    },
+    {
+      "q": "gratulacje",
+      "to": "de"
+    },
+    {
+      "q": "ślub"
+    },
+    {
+      "q": "walentynki",
+      "to": "pl"
+    },
+    {
+      "q": "miłość",
+      "to": "pl"
+    },
+    {
+      "q": "kwiaty dla mamy",
+      "to": "de"
+    },
+    {
+      "q": "kwiaty do niemiec"
+    },
+    {
+      "q": "Polska",
+      "to": "pl"
+    },
+    {
+      "q": "Kraków",
+      "to": "pl"
+    },
+    {
+      "q": "Niemcy",
+      "to": "de"
+    },
+    {
+      "q": "FO-BQ-001"
+    },
+    {
+      "q": "roses",
+      "to": "pl"
+    },
+    {
+      "q": "Rosen",
+      "to": "pl"
+    },
+    {
+      "q": "dostawa",
+      "to": "de"
+    },
+    {
+      "q": "pomoc"
+    },
+    {
+      "q": "qqqqqq",
+      "to": "pl"
+    },
+    {
+      "q": "a",
+      "to": "pl"
+    }
+  ]
+}

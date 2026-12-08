@@ -1,0 +1,132 @@
+/**
+ * Spec 045 AC-28's timing half (T-28; TASK-410): the committed fixture query set
+ * (`tests/fixtures/search/timing-queries.json`, 50 queries in each of the four launch locales,
+ * rotating Poland, Germany and no destination) through `search()` on a warm index, p95 at most
+ * 50 ms; and the index built from the committed catalogue in at most 300 ms (§2.11).
+ *
+ * In the `integration` project because AC-28 is a number of CI's runner: the `test-integration`
+ * job is the gate of record, and the line this file prints carries the runner's load average
+ * beside the numbers (a timing without the load is not evidence, CLAUDE.md DoD item 3). It reads
+ * no database: the engine runs on the static catalogue providers (AC-31).
+ *
+ * The p95 is over three measured passes after one untimed pass (the index warm, the JIT warm), so
+ * one scheduler hiccup cannot decide it; the build is timed on a fresh source (an empty memo) after
+ * one untimed build, and the median of three builds is the number asserted.
+ */
+import { readFileSync } from "node:fs";
+import { availableParallelism, loadavg } from "node:os";
+import { resolve } from "node:path";
+import { performance } from "node:perf_hooks";
+
+import { beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+
+import { launchLocales } from "../../src/config/locales.ts";
+import {
+  type MemoryEngine,
+  buildIndex,
+  catalogSearchSource,
+  memoryEngine,
+} from "../../src/modules/search/index.ts";
+
+/** §2.11: search's own server time, p95, warm index. */
+const SEARCH_P95_BUDGET_MS = 50;
+/** §2.11: one index build for the committed catalogue in four locales. */
+const INDEX_BUILD_BUDGET_MS = 300;
+const QUERIES_PER_LOCALE = 50;
+const MEASURED_PASSES = 3;
+const BUILDS = 3;
+
+const QuerySetSchema = z.record(
+  z.string(),
+  z
+    .array(
+      z.strictObject({
+        q: z.string().min(1),
+        to: z.enum(["pl", "de"]).optional(),
+      }),
+    )
+    .length(QUERIES_PER_LOCALE),
+);
+
+const querySet = QuerySetSchema.parse(
+  JSON.parse(
+    readFileSync(
+      resolve(import.meta.dirname, "../fixtures/search/timing-queries.json"),
+      "utf8",
+    ),
+  ),
+);
+
+/** The p-th percentile (nearest rank) of `samples`. */
+function percentile(samples: readonly number[], p: number): number {
+  const sorted = [...samples].sort((left, right) => left - right);
+  const rank = Math.ceil((p / 100) * sorted.length);
+  return sorted[Math.max(0, rank - 1)] ?? Number.NaN;
+}
+
+function median(samples: readonly number[]): number {
+  return percentile(samples, 50);
+}
+
+function loadLine(): string {
+  const [one = 0, five = 0, fifteen = 0] = loadavg();
+  return `load average ${one.toFixed(2)} ${five.toFixed(2)} ${fifteen.toFixed(2)} (${availableParallelism()} cores)`;
+}
+
+const requests = launchLocales.flatMap((locale) =>
+  (querySet[locale] ?? []).map((entry) => ({
+    locale,
+    query: entry.q,
+    ...(entry.to === undefined ? {} : { to: entry.to }),
+  })),
+);
+
+let engine: MemoryEngine;
+
+beforeAll(async () => {
+  engine = memoryEngine({ source: catalogSearchSource });
+  // Builds the index (the "warm index" of AC-28) and warms every code path once.
+  for (const request of requests) await engine.search(request);
+}, 120_000);
+
+describe("search timing on the committed fixture set (AC-28, T-28)", () => {
+  it("holds 50 queries in each of the four launch locales", () => {
+    expect(Object.keys(querySet).sort()).toEqual([...launchLocales].sort());
+    expect(requests).toHaveLength(4 * QUERIES_PER_LOCALE);
+  });
+
+  it("answers at p95 within 50 ms with the index warm, printed with the load average", async () => {
+    const generation = engine.stats().generation;
+    const samples: number[] = [];
+    for (let pass = 0; pass < MEASURED_PASSES; pass += 1) {
+      for (const request of requests) {
+        const started = performance.now();
+        await engine.search(request);
+        samples.push(performance.now() - started);
+      }
+    }
+    const p95 = percentile(samples, 95);
+    console.info(
+      `search p95 ${p95.toFixed(2)} ms over ${samples.length} searches (budget ${SEARCH_P95_BUDGET_MS} ms); ${loadLine()}`,
+    );
+    // Warm means warm: no measured search rebuilt the index.
+    expect(engine.stats().generation).toBe(generation);
+    expect(p95).toBeLessThanOrEqual(SEARCH_P95_BUDGET_MS);
+  });
+
+  it("builds the index in at most 300 ms, printed with the load average", async () => {
+    await buildIndex(catalogSearchSource());
+    const builds: number[] = [];
+    for (let run = 0; run < BUILDS; run += 1) {
+      const started = performance.now();
+      await buildIndex(catalogSearchSource());
+      builds.push(performance.now() - started);
+    }
+    const built = median(builds);
+    console.info(
+      `search index build median ${built.toFixed(2)} ms of [${builds.map((ms) => ms.toFixed(2)).join(", ")}] (budget ${INDEX_BUILD_BUDGET_MS} ms); ${loadLine()}`,
+    );
+    expect(built).toBeLessThanOrEqual(INDEX_BUILD_BUDGET_MS);
+  });
+});
