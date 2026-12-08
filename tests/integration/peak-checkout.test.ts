@@ -18,9 +18,12 @@
  * fixture `rows` behind `withCalendarDayProvider`; every case runs in a rolled-back transaction on
  * a scratch database of a disposable local Postgres 16.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTranslator } from "next-intl";
+import { prerender } from "react-dom/static";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
+import { pressureMatches, relayMatches } from "../../src/config/honesty.ts";
 import { CHECKOUT_SAMPLES } from "../../src/config/checkout-samples.ts";
 import { withCalendarDayProvider } from "../../src/modules/geo/calendar-days/provider.ts";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
@@ -38,6 +41,7 @@ import {
   type StepOutcome,
   assessBasket,
   checkoutScreen,
+  confirmationFor,
   draftTokenFromCookieHeader,
   loadDraft,
   placeBasket,
@@ -49,6 +53,8 @@ import {
   startCheckout,
 } from "@/modules/checkout";
 import type { CountryCalendarDay } from "@/modules/geo";
+import { loadMessages } from "@/modules/i18n";
+import { MESSAGE_NAMESPACES } from "@/modules/i18n/messages";
 
 import { country, partner } from "./support/rows.ts";
 import {
@@ -61,6 +67,46 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+
+// Step 1's refusal is rendered through the page's own view (AC-20): its translator, read from
+// the message files, and its server-only imports, inert here.
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({
+  headers: () => Promise.resolve(new Headers()),
+  cookies: () => Promise.resolve({ get: () => undefined }),
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: ({
+    locale,
+    namespace,
+  }: {
+    locale: string;
+    namespace?: string;
+  }) =>
+    Promise.resolve(
+      createTranslator({
+        locale,
+        messages: loadMessages(locale, MESSAGE_NAMESPACES),
+        ...(namespace === undefined ? {} : { namespace }),
+      } as Parameters<typeof createTranslator>[0]),
+    ),
+}));
+vi.mock("../../src/app/[locale]/(account)/account/provider-actions", () => ({
+  startProviderSignIn: vi.fn(),
+}));
+// Step 1's capacity read goes through the app's own pool, which cannot see a rolled-back
+// transaction: the AC-20 case serves it the state its placement produced; every other case
+// reads none, as before.
+const capacityRead = vi.hoisted(() => ({
+  days: null as readonly { date: string; state: "open" | "full" }[] | null,
+}));
+vi.mock("../../src/modules/geo/db/delivery-facts.ts", () => ({
+  runningCapacity: () => Promise.resolve(capacityRead.days),
+}));
+
+// The view's import chain reads the public env at load (as the plan checkout suite sets it).
+process.env["NEXT_PUBLIC_SITE_URL"] ??= "https://flowersoverseas.test";
+process.env["NEXT_PUBLIC_APP_ENV"] ??= "development";
 
 const server = await probeLocalServer();
 
@@ -288,6 +334,40 @@ const NOTHING = {
   payments: 0,
 };
 
+/** Step `step` of the basket `token`, rendered through the page's own view. */
+async function renderedStep(
+  connection: DraftConnection,
+  token: string,
+  step: "recipient" | "review",
+  now: Date,
+): Promise<string> {
+  const { CheckoutStepPage } =
+    await import("../../src/app/[locale]/(checkout)/_views/CheckoutView.tsx");
+  const screen = await checkoutScreen({
+    locale: "en-gb",
+    token,
+    step,
+    connection,
+    flags: OPEN,
+    now: () => now,
+  });
+  if (screen.kind !== "step") throw new Error(screen.kind);
+  // Async children (step 3's express area, the account row) need Fizz's async render.
+  const { prelude } = await prerender(
+    await CheckoutStepPage({ screen, action: () => Promise.resolve() }),
+  );
+  return new Response(prelude).text();
+}
+
+/** Visible text of rendered HTML, for the honesty scans (AC-27). */
+const visible = (html: string): string =>
+  html
+    .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gu, " ")
+    .replace(/<[^>]+>/gu, " ")
+    .replace(/&#x27;/gu, "'")
+    .replace(/&amp;/gu, "&")
+    .replace(/\s+/gu, " ");
+
 /** The `Offer.price` text of an integer amount in a two-decimal currency. */
 const decimal = (minor: number): string =>
   `${String(Math.trunc(minor / 100))}.${String(minor % 100).padStart(2, "0")}`;
@@ -348,6 +428,20 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
         const token = await basketOnPeak(connection, "en-gb");
         const seen = await reviewTotal(connection, token, "en-gb", at(2));
         expect(seen).toStrictEqual(dated);
+        // TASK-540: the summary draws the bouquet at its undated price and the fee as its own
+        // row, named by the calendar's key; AC-27: a peak date on the checkout page says no count
+        // and no pressure word.
+        const review = await renderedStep(connection, token, "review", at(2));
+        const fee = dated.amountMinor - undated.amountMinor;
+        expect(
+          /data-fo-line="l0-surcharge"[^>]*>([\s\S]*?)<\/div>/u
+            .exec(review)?.[1]
+            ?.replace(/<[^>]+>/gu, " ")
+            .replace(/\s+/gu, " ")
+            .trim(),
+        ).toBe(`Peak day delivery £${decimal(fee)}`);
+        expect(pressureMatches(visible(review), "en-gb")).toStrictEqual([]);
+        expect(relayMatches(visible(review), "en-gb")).toStrictEqual([]);
         const lookup = await loadDraft(token, at(2), connection);
         const signed =
           lookup.status === "active" ? lookup.draft.lines[0]?.quote : null;
@@ -370,6 +464,42 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
           total: String(dated.amountMinor),
           currency: "GBP",
           lines: String(dated.amountMinor),
+        });
+        // TASK-540: exactly one `surcharge` line, at the chip's delta, beside the bouquet at its
+        // undated price, both at the bouquet's VAT rate.
+        const lines = await tx<
+          { kind: string; retail: string; vat: number; discount: string }[]
+        >`SELECT kind, unit_retail_minor::text AS retail, vat_rate_bp AS vat,
+                 discount_minor::text AS discount
+            FROM order_line WHERE order_id = ${outcome.orderIds[0] ?? ""}
+           ORDER BY kind`;
+        const rate = lines[0]?.vat ?? -1;
+        expect(lines.map((row) => ({ ...row }))).toStrictEqual([
+          {
+            kind: "product",
+            retail: String(undated.amountMinor),
+            vat: rate,
+            discount: "0",
+          },
+          {
+            kind: "surcharge",
+            retail: String(dated.amountMinor - undated.amountMinor),
+            vat: rate,
+            discount: "0",
+          },
+        ]);
+        // The confirmation recaps the same line, named by the calendar's key.
+        const confirmed = await confirmationFor(token, at(3), connection);
+        expect(
+          confirmed.kind === "placed"
+            ? confirmed.deliveries[0]?.dateSurcharge
+            : confirmed.kind,
+        ).toStrictEqual({
+          amount: {
+            amountMinor: dated.amountMinor - undated.amountMinor,
+            currency: "GBP",
+          },
+          labelKey: "catalog.surcharge.peakDay",
         });
       });
     });
@@ -490,6 +620,54 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
         }),
       );
     });
+  });
+
+  it("AC-20: a date filled before placement: step 1 renders the refusal and the next date, none selected", async () => {
+    calendar = [peakRow(FEE)];
+    await withCalendar(() =>
+      rolledBack(sql(), async (tx) => {
+        // One florist making one a day: the first basket takes the last slot.
+        const connection = await seeded(tx, 1);
+        const first = await basketOnPeak(connection, "en-gb");
+        const second = await basketOnPeak(connection, "en-gb");
+        const taken = await placeBasket(
+          { ...ctx(connection, first, "en-gb", at(3)), capacityGate: ON },
+          await reviewTotal(connection, first, "en-gb", at(3)),
+        );
+        expect(taken.kind).toBe("placed");
+        const refused = await placeBasket(
+          { ...ctx(connection, second, "en-gb", at(4)), capacityGate: ON },
+          await reviewTotal(connection, second, "en-gb", at(3)),
+        );
+        expect(refused).toStrictEqual({
+          kind: "redirect",
+          location: "/en-gb/checkout",
+        });
+
+        capacityRead.days = [{ date: PEAK, state: "full" }];
+        const html = await renderedStep(connection, second, "recipient", at(4));
+        capacityRead.days = null;
+        const alert =
+          /<div[^>]*data-fo-date-full=""[^>]*>([\s\S]*?)<\/div>/u.exec(
+            html,
+          )?.[1];
+        expect(alert?.replace(/<[^>]+>/gu, "")).toBe(
+          "We cannot deliver on Thu 10 Sept. Please choose another date. The next date we can deliver is Tue 8 Sept.",
+        );
+        // The refused date reads "Fully booked"; no date is selected for the buyer.
+        const dateInputs =
+          html.match(/<input[^>]*name="deliveryDate"[^>]*>/gu) ?? [];
+        expect(
+          dateInputs.filter((input) => input.includes('checked=""')),
+        ).toStrictEqual([]);
+        expect(
+          dateInputs.find((input) => input.includes(`value="${PEAK}"`)),
+        ).toMatch(/disabled=""/u);
+        // AC-27: a full peak date on the checkout page says no count and no pressure word.
+        expect(pressureMatches(visible(html), "en-gb")).toStrictEqual([]);
+        expect(relayMatches(visible(html), "en-gb")).toStrictEqual([]);
+      }),
+    );
   });
 
   describe("T-24: a placement purges delivery:{iso2} only when it fills the date", () => {

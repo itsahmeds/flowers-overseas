@@ -131,6 +131,17 @@ export const BuyerOrderFactsSchema = z
     products: z.array(ProductFactSchema).min(1),
     /** `order.buyer_total_minor` in `order.buyer_currency_code`: the amount charged. */
     amount: MoneySchema,
+    /**
+     * TASK-540 (spec 024 AC-8): the order's date surcharge line, inside `amount`, and the key
+     * that names it ("Peak day delivery"). Absent when the date added nothing.
+     */
+    dateSurcharge: z
+      .object({
+        amount: MoneySchema,
+        labelKey: z.string().regex(/^catalog\.surcharge\./u),
+      })
+      .strict()
+      .optional(),
     /** `tracking.linkFor(orderId, locale)`. */
     trackingUrl: z.url(),
     /**
@@ -344,6 +355,8 @@ interface OrderWords {
   readonly productsText: string;
   readonly recipient: SafeHtml;
   readonly recipientText: string;
+  /** The date's fee as a fact row ("Peak day delivery", "£5.00"), or none. */
+  readonly fee: readonly { readonly label: string; readonly value: string }[];
 }
 
 function orderWords(
@@ -396,6 +409,15 @@ function orderWords(
       name: order.recipientName,
       city: order.city,
     }),
+    fee:
+      order.dateSurcharge === undefined
+        ? []
+        : [
+            {
+              label: t(order.dateSurcharge.labelKey),
+              value: formatMoney(order.dateSurcharge.amount, locale),
+            },
+          ],
   };
 }
 
@@ -564,6 +586,7 @@ export function renderOrderReceived(
       factList([
         { label: label.order, value: numeric(first.words.reference) },
         { label: label.yourOrder, value: first.words.products },
+        ...first.words.fee,
         { label: label.recipient, value: first.words.recipient },
         { label: label.date, value: first.words.date },
       ]),
@@ -580,6 +603,7 @@ export function renderOrderReceived(
       textFacts([
         [label.order, first.words.reference],
         [label.yourOrder, first.words.productsText],
+        ...first.words.fee.map((fee) => [fee.label, fee.value] as const),
         [label.recipient, first.words.recipientText],
         [label.date, first.words.date],
       ]),
@@ -600,6 +624,7 @@ export function renderOrderReceived(
             facts: [
               { label: label.order, value: numeric(words.reference) },
               { label: label.yourOrder, value: words.products },
+              ...words.fee,
               { label: label.recipient, value: words.recipient },
             ],
             amount: words.amount,
@@ -615,6 +640,7 @@ export function renderOrderReceived(
           textFacts([
             [label.order, words.reference],
             [label.yourOrder, words.productsText],
+            ...words.fee.map((fee) => [fee.label, fee.value] as const),
             [label.recipient, words.recipientText],
           ]),
           `${words.amount} (${inclusive})`,

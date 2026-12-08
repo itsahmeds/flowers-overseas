@@ -517,6 +517,26 @@ export async function dateSurcharges(
   return dated;
 }
 
+/**
+ * The message key naming the surcharge of `date` in `countryIso` (TASK-540): the one the date
+ * chip showed (`catalog.surcharge.peakDay`, `catalog.surcharge.sunday`). When the destination no
+ * longer names one (a peak row retired after the order, or a read that fails), the date's own
+ * kind names it: a Sunday's fee is a Sunday delivery, any other day's was a peak day's.
+ */
+export async function dateSurchargeLabelKey(
+  countryIso: CountryIso2,
+  date: IsoDate,
+): Promise<string> {
+  const [surcharge] = await dateSurcharges(countryIso, {
+    from: date,
+    to: date,
+  }).catch(() => []);
+  if (surcharge !== undefined) return surcharge.labelKey;
+  return SURCHARGE_LABEL_KEYS[
+    new Date(`${date}T12:00:00Z`).getUTCDay() === 0 ? "sunday" : "peak_day"
+  ];
+}
+
 /** The destination's one Sunday amount on `date`, or a throw when two products disagree. */
 function destinationSunday(
   rows: readonly CountryPriceRecord[],

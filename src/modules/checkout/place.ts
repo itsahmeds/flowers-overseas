@@ -104,6 +104,7 @@ import {
   referralsFlagOf,
 } from "./reductions";
 import { type DraftTotals, lineTotals } from "./pricing";
+import { splitDateSurcharge } from "./surcharge-line";
 import {
   type StepOutcome,
   basketPath,
@@ -382,20 +383,37 @@ async function orderInput(
     reductions === null
       ? { friendMinor: 0, creditMinor: 0 }
       : orderTotals(reductions.value.quote, line.position);
-  const share = (index: number) =>
-    (shares[index] ?? 0) > 0 ? { discountMinor: shares[index] ?? 0 } : {};
+  const shareOf = (minor: number) =>
+    minor > 0 ? { discountMinor: minor } : {};
+  const share = (index: number) => shareOf(shares[index] ?? 0);
   const orderLines: PlaceOrderInput["lines"] = [];
   for (const [index, entry] of totals.lines.entries()) {
     if (entry.kind === "product") {
+      // Spec 024 AC-8 (TASK-540): the date's fee is its own line, cut from the signed amount.
+      const bouquet = splitDateSurcharge({
+        grossMinor: entry.amount.amountMinor,
+        surchargeMinor: entry.dateSurcharge?.amount.amountMinor ?? 0,
+        shareMinor: shares[index] ?? 0,
+        currency: entry.amount.currency,
+      });
       orderLines.push({
         kind: "product",
         productId,
         tierKey: entry.tierKey,
         qty: 1,
-        unitRetailMinor: entry.amount.amountMinor,
+        unitRetailMinor: bouquet.product.retailMinor,
         vatRateBp: entry.vatRateBp,
-        ...share(index),
+        ...shareOf(bouquet.product.shareMinor),
       });
+      if (bouquet.surcharge !== null) {
+        orderLines.push({
+          kind: "surcharge",
+          qty: 1,
+          unitRetailMinor: bouquet.surcharge.retailMinor,
+          vatRateBp: entry.vatRateBp,
+          ...shareOf(bouquet.surcharge.shareMinor),
+        });
+      }
     } else {
       const addonId = await idOf(
         executor,

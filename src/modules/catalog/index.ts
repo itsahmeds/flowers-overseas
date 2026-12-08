@@ -144,6 +144,7 @@ export {
 } from "./schemas";
 export { addMoney, assertSameCurrency, sumMoney } from "./pricing/money";
 export {
+  dateSurchargeLabelKey,
   dateSurcharges,
   fromPrice,
   resolvePrice,

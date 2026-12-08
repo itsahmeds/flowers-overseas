@@ -42,6 +42,17 @@ One dated bullet per `/review`, newest last.
   - AC-20: the step 1 refusal render (`checkout.coverage.noCapacity`, the next date, not preselected) still has no render test, and the 7-day next-date scan still does not run `canServe`.
   - AC-27: the picker's peak, order-by, full and all-booked states are scanned rendered (unit); the e2e crawl scans the 22 buyer documents (relay-scan) but a built server has no calendar fixture, so the crawl does not see a full or peak chip; checkout, confirmation, tracking and emails are not in the crawl.
 
+- **From TASK-540 (2026-12-08, PR 650):**
+  - AC-8: done. A peak order has exactly one `surcharge` line at the chip's delta; the bouquet line
+    is the undated price; every order total unchanged (T-08 extended, a discount case in
+    `checkout-discounts.test.ts`).
+  - AC-20: the step 1 refusal render is tested (`peak-checkout.test.ts` "AC-20"). Still open and
+    escalated in `docs/tasks/TASK-540.md`: the next-date scan does not run `canServe`; spec 010's
+    coverage seam (A3.2, AC-48, AC-49) does not exist.
+  - AC-27: checkout with a full and with a peak date, and B1 of a peak order, are rendered and
+    scanned. Still open and escalated: a built-server calendar and capacity fixture for the e2e
+    crawl.
+
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.

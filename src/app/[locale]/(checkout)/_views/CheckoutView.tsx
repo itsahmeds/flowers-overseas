@@ -36,6 +36,8 @@ import {
   type CalendarDay as CalendarDayEntry,
   type CheckoutScreen,
   type DiscountEcho,
+  type DraftLine,
+  bouquetRows,
   type ReductionsChangedEcho,
   type DiscountRefusal,
   type PlanReview,
@@ -1468,14 +1470,22 @@ function summaryFor(
         : formatPercentFromBasisPoints(product.vatRateBp, locale);
     return {
       lines: [
-        ...(line?.totals?.lines ?? []).map((entry, index): SummaryLine => ({
-          id: `l${String(index)}`,
-          label:
-            entry.kind === "product"
-              ? tierText(all, line as ScreenLine)
-              : all(`catalog.addon.${entry.addonKey}.name`),
-          amount: { kind: "money", money: entry.amount },
-        })),
+        ...(line?.totals?.lines ?? []).flatMap((entry, index): SummaryLine[] =>
+          entry.kind === "product"
+            ? bouquetSummaryLines(
+                entry,
+                index,
+                tierText(all, line as ScreenLine),
+                all,
+              )
+            : [
+                {
+                  id: `l${String(index)}`,
+                  label: all(`catalog.addon.${entry.addonKey}.name`),
+                  amount: { kind: "money", money: entry.amount },
+                },
+              ],
+        ),
         {
           id: "delivery",
           label: t("summary.delivery"),
@@ -1515,6 +1525,32 @@ function summaryFor(
     ],
     vat: vatLines(screen, t),
   };
+}
+
+/**
+ * The bouquet row, and the date's fee as its own row when the date adds one (spec 024 AC-8, spec
+ * 010 AC-16; TASK-540): the two amounts sum to the signed bouquet amount exactly.
+ */
+function bouquetSummaryLines(
+  entry: Extract<DraftLine, { kind: "product" }>,
+  index: number,
+  label: string,
+  all: Translate,
+): SummaryLine[] {
+  const { bouquet, fee } = bouquetRows(entry);
+  const id = `l${String(index)}`;
+  return [
+    { id, label, amount: { kind: "money", money: bouquet } },
+    ...(fee === null
+      ? []
+      : [
+          {
+            id: `${id}-surcharge`,
+            label: all(fee.labelKey),
+            amount: { kind: "money", money: fee.amount } as const,
+          },
+        ]),
+  ];
 }
 
 /** The VAT inside the total, by rate, summed over every delivery (§14 A-founder-2026-10-22 item 5). */

@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
 import { CHECKOUT_SAMPLES } from "../../src/config/checkout-samples.ts";
+import { withCalendarDayProvider } from "../../src/modules/geo/calendar-days/provider.ts";
 import {
   listProducts,
   listTiers,
@@ -441,6 +442,82 @@ describeDb(`discount codes at checkout (${server.reason})`, () => {
         SELECT payload FROM order_event WHERE type = 'order.placed' LIMIT 1`;
       expect(JSON.stringify(event?.payload)).not.toContain("POLONIA10");
     });
+  });
+
+  it("TASK-540: a peak date's fee line takes its share of an uneven 10 % code; every order's total unchanged", async () => {
+    // An odd fee on both deliveries' date, so the code's shares cannot split evenly.
+    const peak = {
+      id: `fixture:${DELIVERY_DATE}`,
+      countryIso2: "PL",
+      date: DELIVERY_DATE,
+      kind: "peak" as const,
+      occasionKey: null,
+      surchargeMinor: 2501,
+      currency: "PLN",
+      orderBy: null,
+      orderCap: null,
+    };
+    await withCalendarDayProvider(
+      { activeDays: () => Promise.resolve([peak]) },
+      () =>
+        rolledBack(sql(), async (tx) => {
+          const connection = await seeded(tx);
+          const token = await basket(connection, 2);
+          await makeCode(tx, { text: "POLONIA10", percentBp: 1000 });
+          await runApplyDiscount(
+            ctx(connection, token, 2),
+            form({ code: "POLONIA10" }),
+          );
+          const screen = await screenOf(connection, token);
+          // What each delivery pays, from the summary's own allocation (fee inside the bouquet).
+          const expected = screen.lines.map((line) => {
+            const share = (screen.discount?.allocation ?? [])
+              .filter((entry) => entry.position === line.position)
+              .reduce((sum, entry) => sum + entry.shareMinor, 0);
+            return {
+              total: (line.totals?.total.amountMinor ?? 0) - share,
+              share,
+              fee:
+                line.totals?.lines[0]?.kind === "product"
+                  ? (line.totals.lines[0].dateSurcharge?.amount.amountMinor ??
+                    0)
+                  : 0,
+            };
+          });
+          expect(expected.every((line) => line.fee > 0)).toBe(true);
+          const outcome = await runPlaceOrder(
+            ctx(connection, token, 3),
+            form({
+              seenTotalMinor: String(screen.total?.amountMinor ?? 0),
+              seenCurrency: screen.total?.currency ?? "",
+            }),
+          );
+          expect(location(outcome)).toBe("/pl/checkout/done");
+
+          await tx.unsafe("RESET ROLE");
+          const placed = await tx<
+            { total: string; share: string; fee: string; feeShare: string }[]
+          >`
+            SELECT o.buyer_total_minor::text AS total,
+                   (SELECT sum(discount_minor) FROM order_line WHERE order_id = o.id)::text AS share,
+                   (SELECT sum(unit_retail_minor) FROM order_line
+                     WHERE order_id = o.id AND kind = 'surcharge')::text AS fee,
+                   (SELECT sum(discount_minor) FROM order_line
+                     WHERE order_id = o.id AND kind = 'surcharge')::text AS "feeShare"
+              FROM "order" o
+              JOIN checkout_draft_line l ON l.order_id = o.id
+             ORDER BY l.position`;
+          expect(
+            placed.map((row) => ({
+              total: Number(row.total),
+              share: Number(row.share),
+              fee: Number(row.fee),
+            })),
+          ).toStrictEqual(expected);
+          // The fee line carries its own part of the code: never zero on a 10 % code.
+          expect(placed.every((row) => Number(row.feeShare) > 0)).toBe(true);
+        }),
+    );
   });
 
   it("AC-9, T-09: a fixed code with GBP and EUR amounts refuses a PLN basket with wrongCurrency", async () => {

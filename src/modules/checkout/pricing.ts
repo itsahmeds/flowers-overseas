@@ -66,14 +66,30 @@ export interface QuoteSelection {
   readonly addonKeys: readonly string[];
 }
 
+/**
+ * The date's surcharge inside a bouquet line (spec 024 AC-8, spec 010 AC-16; TASK-540): the
+ * chip's own fee, **the projection with the date minus the projection without it**, in the
+ * basket's currency, and the message key that names it (`catalog.surcharge.peakDay`).
+ */
+export interface DateSurchargePart {
+  readonly amount: IntegerMoney;
+  readonly labelKey: string;
+}
+
 /** One line of a delivery's summary, every amount from its quote. */
 export type DraftLine =
   | {
       readonly kind: "product";
       readonly sku: string;
       readonly tierKey: string;
+      /**
+       * The signed amount, the date's surcharge **inside** it: discounts, referral shares and
+       * VAT are spread over this one figure, exactly as before the fee had a line of its own.
+       */
       readonly amount: IntegerMoney;
       readonly vatRateBp: number;
+      /** The fee shown and written as its own line; `null` when the date adds nothing. */
+      readonly dateSurcharge: DateSurchargePart | null;
     }
   | {
       readonly kind: "addon";
@@ -105,6 +121,8 @@ interface Derived {
   readonly freeAddons: ReadonlySet<string>;
   /** The bouquet and every add-on in the destination's currency, summed. */
   readonly base: IntegerMoney;
+  /** The date's fee in the quote's currency, or `null` when the date adds nothing. */
+  readonly dateSurcharge: DateSurchargePart | null;
 }
 
 /**
@@ -145,6 +163,40 @@ function addonQuotable(
   };
 }
 
+/**
+ * The date's fee as the chip shows it (spec 009 §13 Q3, spec 024 AC-8): the dated projection
+ * minus the undated one, both through the same locale at the same clock, so the bouquet line and
+ * the fee line sum to the signed amount exactly. A fee that rounds to nothing is no line.
+ */
+async function dateSurchargeOf(
+  selection: QuoteSelection,
+  dated: PriceProjection,
+  now: Date,
+): Promise<DateSurchargePart | null> {
+  const surcharge = dated.surcharges[0];
+  if (selection.deliveryDate === null || surcharge === undefined) return null;
+  const undated = await priceProjection(selection.locale, {
+    productId: selection.sku,
+    tierKey: selection.tierKey,
+    countryIso: selection.countryIso,
+    now,
+  });
+  if (undated.displayPrice.currency !== dated.displayPrice.currency) {
+    return null;
+  }
+  const feeMinor =
+    dated.displayPrice.amountMinor - undated.displayPrice.amountMinor;
+  return feeMinor <= 0
+    ? null
+    : {
+        amount: IntegerMoneySchema.parse({
+          amountMinor: feeMinor,
+          currency: dated.displayPrice.currency,
+        }),
+        labelKey: surcharge.labelKey,
+      };
+}
+
 /** Projects every line of `selection` at `now` and signs them. Throws when a price is missing. */
 async function derive(selection: QuoteSelection, now: Date): Promise<Derived> {
   const bouquet = await priceProjection(selection.locale, {
@@ -156,6 +208,7 @@ async function derive(selection: QuoteSelection, now: Date): Promise<Derived> {
       : { deliveryDate: selection.deliveryDate }),
     now,
   });
+  const dateSurcharge = await dateSurchargeOf(selection, bouquet, now);
   const lines: QuoteLineInput[] = [
     {
       productId: selection.sku,
@@ -196,6 +249,7 @@ async function derive(selection: QuoteSelection, now: Date): Promise<Derived> {
       amountMinor: baseMinor,
       currency: bouquet.destinationCurrencyPrice.currency,
     }),
+    dateSurcharge,
   };
 }
 
@@ -421,6 +475,7 @@ export async function lineTotals(
   };
   const product = amountOf(line.tierKey);
   if (product === null) return null;
+  const fee = rates.dateSurcharge;
   const lines: DraftLine[] = [
     {
       kind: "product",
@@ -428,6 +483,13 @@ export async function lineTotals(
       tierKey: line.tierKey,
       amount: product,
       vatRateBp: rates.productVatRateBp,
+      // The fee is the signed amount's part only while it leaves the bouquet a price of its own.
+      dateSurcharge:
+        fee !== null &&
+        fee.amount.currency === product.currency &&
+        fee.amount.amountMinor < product.amountMinor
+          ? fee
+          : null,
     },
   ];
   for (const addonKey of line.addonKeys) {

@@ -40,6 +40,11 @@ export interface ConfirmationRecapProps {
    * taken off, drawn negative above the total; no editing control (spec 010 A-founder-2026-10-14b).
    */
   readonly discountLine?: { readonly label: ReactNode; readonly amount: Money };
+  /**
+   * Spec 024 AC-8 (TASK-540): the date's fee as its own line ("Peak day delivery", the amount
+   * charged for it), drawn above the discount; part of the total, never added to it.
+   */
+  readonly surchargeLine?: { readonly label: string; readonly amount: Money };
   readonly total: Money;
   /** "Nothing was charged." in demo. */
   readonly note?: string;
@@ -56,6 +61,7 @@ export function ConfirmationRecap({
   date,
   card,
   discountLine,
+  surchargeLine,
   total,
   note,
 }: ConfirmationRecapProps): ReactElement {
@@ -116,6 +122,17 @@ export function ConfirmationRecap({
           </div>
         )}
       </dl>
+      {surchargeLine === undefined ? null : (
+        <p
+          className="text-ui mt-[12px] mb-0 flex justify-between gap-[16px]"
+          data-fo-surcharge-line=""
+        >
+          <span className="text-ink-2">{surchargeLine.label}</span>
+          <span className="font-bold [font-variant-numeric:tabular-nums]">
+            <bdi>{formatMoney(surchargeLine.amount, locale)}</bdi>
+          </span>
+        </p>
+      )}
       {discountLine === undefined ? null : (
         <p
           className="text-ui mt-[12px] mb-0 flex justify-between gap-[16px]"

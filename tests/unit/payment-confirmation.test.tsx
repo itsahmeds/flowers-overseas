@@ -240,6 +240,7 @@ function delivery(
     deliveryDate: "2025-10-17",
     card: null,
     addonNameKeys: [],
+    dateSurcharge: null,
     amount: IntegerMoneySchema.parse(GBP(4590)),
     discount: null,
     ...overrides,

@@ -14,6 +14,7 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
+import type { CountryIso2 } from "@/config/countries";
 import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
 import { B1_COMPLAINT_PATH_KEY, termsPdfFor } from "@/config/notifications";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
@@ -34,6 +35,7 @@ import {
   type PurchaseFacts,
   type RefundFacts,
 } from "./buyer";
+import { dateSurchargeLabelKey } from "@/modules/catalog";
 import { infoPagePath } from "@/modules/content";
 import {
   invitePath,
@@ -167,6 +169,8 @@ const OrderRow = z.object({
   projection: z.string().min(1),
   plan_seq: z.coerce.number().int().positive().nullable(),
   plan_of: z.coerce.number().int().positive().nullable(),
+  iso2: z.string().regex(/^[A-Z]{2}$/u),
+  surcharge_minor: z.coerce.number().int().nonnegative().nullable(),
 });
 type OrderRow = z.infer<typeof OrderRow>;
 
@@ -199,7 +203,9 @@ async function orderRows(
            o.terms_version,
            nullif(btrim(o.buyer_snapshot ->> 'name'), '') AS buyer_name,
            s.buyer_projection AS projection,
-           d.seq AS plan_seq, p.deliveries_total AS plan_of
+           d.seq AS plan_seq, p.deliveries_total AS plan_of, c.iso2,
+           (SELECT sum(l.unit_retail_minor * l.qty) FROM order_line l
+             WHERE l.order_id = o.id AND l.kind = 'surcharge') AS surcharge_minor
     FROM "order" o
     JOIN order_status s ON s.key = o.status
     LEFT JOIN subscription_delivery d ON d.order_id = o.id
@@ -279,6 +285,21 @@ async function buyerOrders(
         recipientName: row.recipient_name,
         products: products.get(row.id) ?? [],
         amount: { amountMinor: row.amount_minor, currency: row.currency_code },
+        // TASK-540: the order's `surcharge` line, named as the date chip named it.
+        ...(row.surcharge_minor === null || row.surcharge_minor === 0
+          ? {}
+          : {
+              dateSurcharge: {
+                amount: {
+                  amountMinor: row.surcharge_minor,
+                  currency: row.currency_code,
+                },
+                labelKey: await dateSurchargeLabelKey(
+                  row.iso2 as CountryIso2,
+                  row.delivery_date,
+                ),
+              },
+            }),
         trackingUrl: await link(row.id, locale, executor),
         ...(row.plan_seq === null || row.plan_of === null
           ? {}

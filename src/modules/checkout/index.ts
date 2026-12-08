@@ -152,7 +152,9 @@ export {
   type PriceNotice,
   type QuoteCheck,
   type QuoteSelection,
+  type DateSurchargePart,
 } from "./pricing";
+export { bouquetRows, splitDateSurcharge } from "./surcharge-line";
 export {
   assessBasket,
   assessLine,
