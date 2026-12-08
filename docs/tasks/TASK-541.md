@@ -33,11 +33,31 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-08: e2e `tests/e2e/product-gallery-unloaded.spec.ts` written; red on main in the slot (752 px at 390, every locale, images blocked), green with images allowed.
-- 2026-12-08: fix in `Gallery.tsx` (`max-lg:contain-inline-size` on the photos root); probe on main's build: 752 -> 390 in all eight pages. Next: rebuilt green run, clean-env build, gates.
+- 2026-12-08: fix in `Gallery.tsx` (`max-lg:contain-inline-size` on the photos root); probe on main's build: 752 -> 390 in all eight pages. 
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR [#653](https://github.com/itsahmeds/flowers-overseas/pull/653). Cause: below `md` the product
+page grid has one implicit `auto` column, and a grid item's automatic minimum is its min-content.
+An unloaded `<img>` lays out its alt text, the phone strip's items cannot wrap, so the strip's
+min-content (the photographs side by side, 752 px) grew that column. Fix in
+`src/modules/ui/product/Gallery.tsx`: the photos root carries `max-lg:contain-inline-size`, so the
+gallery has no intrinsic width and takes its column's; from `lg` it stays the subgrid it was. The
+shared component fixes the plan page's gallery slot too (same implicit column, below `lg`). Alt
+text, the soft-loading backdrop and the LCP hero are untouched; no `overflow-x` anywhere.
 
-_Pending._
+New e2e `tests/e2e/product-gallery-unloaded.spec.ts` (desktop project, viewport 390 x 844), eight
+product pages (amber-hour and small-kindness in en, en-gb, de, pl), each asserted to hold more
+than one photograph: (1) every image request aborted, no photograph loaded,
+`document.documentElement.scrollWidth <= 390`; (2) images allowed and settled, same bound. In the
+build slot against `next start`: main's build red at 752 on (1), green on (2); this branch green
+on both, and `product-gallery-containment.spec.ts` (768 to 1600) and `product-v3.spec.ts` (desktop
+and mobile projects, 31 passed, 31 skipped by project) green.
+
+Gates one by one: typecheck 0, lint 0, format:check 0, i18n:check 0, check:no-db 0,
+codebase:map --check 0, `tests/unit/product-page.test.tsx` 73/73. Clean-env staging `pnpm build` 0
+in the slot. Builds in the slot: one staging build of main (its runtime needs secrets, so it could
+not be served), one plain build of main for the red run, one of the fix for the green run, the
+clean-env staging build last.
+
+Carry-forwards: none.
