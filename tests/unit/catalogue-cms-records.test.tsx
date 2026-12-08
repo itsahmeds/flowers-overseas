@@ -245,8 +245,9 @@ describe("T-29 — the backup warning (AC-29)", () => {
 
   it("is asked for by every page of the four sections and coverage, and by no other admin page", () => {
     const inSections = pages.filter((f) => SECTIONS.test(f));
-    // TASK-319/320 added the two import pages, TASK-498 the peak calendar page.
-    expect(inSections).toHaveLength(12);
+    // TASK-319/320 added the two import pages, TASK-498 the peak calendar page, TASK-305 the
+    // country edit page.
+    expect(inSections).toHaveLength(13);
     for (const page of inSections) expect(read(page), page).toContain(PASSES);
     for (const page of pages.filter((f) => !SECTIONS.test(f))) {
       expect(read(page), page).not.toContain("catalogueBackupWarning");

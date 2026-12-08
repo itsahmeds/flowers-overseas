@@ -69,6 +69,8 @@ describe("AC-2: no database import in the spec 003 file set (T-02)", () => {
       // tooling. `pnpm seed:check` runs on every pull request with `DATABASE_URL` unset.
       "seed/check.ts",
       "seed/check-cases.ts",
+      // TASK-534: the stem-count rule `seed:check` runs.
+      "seed/stem-counts.ts",
       "seed/budgets.ts",
       // spec 006 AC-1 (TASK-076): `pnpm seed:diff` and its `SeedTarget` implementations. The
       // snapshot target is the offline half of "one differ, two targets"; `dbTarget` arrives with

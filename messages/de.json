@@ -2166,6 +2166,10 @@
       "label": "Mehr, was wir für {country} binden"
     },
     "selected": "ausgewählt",
+    "seo": {
+      "description": "{name}, persönlich zugestellt in {country}. {lead}",
+      "title": "{title}, Lieferung nach {country}"
+    },
     "summary": {
       "delivery": "Lieferung",
       "total": "Sie zahlen"
@@ -2188,11 +2192,7 @@
       "back": "{product} für {country} ansehen",
       "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten."
     },
-    "vat": "VAT {rate}",
-    "seo": {
-      "title": "{title}, Lieferung nach {country}",
-      "description": "{name}, persönlich zugestellt in {country}. {lead}"
-    }
+    "vat": "VAT {rate}"
   },
   "referral": {
     "savedNote": {

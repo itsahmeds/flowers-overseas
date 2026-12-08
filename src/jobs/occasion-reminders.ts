@@ -14,7 +14,6 @@
 import type { LocaleCode } from "../config/locales";
 import { isEnabled } from "../lib/flags";
 import { logger } from "../lib/logger";
-import { captureAlert } from "../lib/sentry";
 import { listingHref } from "../modules/catalog";
 import {
   type DueReminder,
@@ -26,6 +25,7 @@ import {
 } from "../modules/customers";
 import { getMailer, type Mailer } from "../modules/notifications";
 import { renderOccasionReminderEmail } from "../modules/notifications/emails";
+import { raiseLegacyAlert } from "../modules/ops";
 
 /** The flag that gates the page and the email (C.7.4; `0045`). */
 export const REMINDERS_FLAG = "account.reminders";
@@ -153,7 +153,7 @@ export async function runRemindersDaily(
       send: (reminder) => sendOccasionReminder(reminder, { mailer, origin }),
     });
   } catch (error) {
-    captureAlert("reminders.daily_failed");
+    raiseLegacyAlert("reminders.daily_failed");
     throw error;
   }
 }

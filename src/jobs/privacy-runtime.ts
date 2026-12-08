@@ -4,9 +4,9 @@
  * alert and the review cache tags. Read at call time; nothing reads the environment at import.
  */
 import { logger } from "../lib/logger";
-import { captureAlert } from "../lib/sentry";
 import { systemAccountRunner } from "../modules/customers";
 import { getMailer } from "../modules/notifications";
+import { raiseLegacyAlert } from "../modules/ops";
 import {
   type PrivacyJobDeps,
   type PrivateStore,
@@ -44,7 +44,7 @@ async function productionDeps(job: string): Promise<PrivacyJobDeps> {
     mailer: getMailer(),
     origin: (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").replace(/\/+$/u, ""),
     alert: (alert, fields) => {
-      captureAlert(alert, fields);
+      raiseLegacyAlert(alert, fields);
     },
   };
 }

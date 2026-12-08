@@ -156,6 +156,8 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/countries/[iso2]/page.tsx": null,
       "src/app/admin/(signed-in)/countries/page.tsx": null,
       "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx": null,
+      // TASK-305: the edit form, any admin role reads it; saving asks `can(..., "country.edit")`.
+      "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx": null,
       "src/app/admin/(signed-in)/coverage/page.tsx": "catalogue.read",
       "src/app/admin/(signed-in)/basket-reminders/page.tsx": "finance.view",
       // TASK-322: every blog page asks for `blog.edit` (admin, content).

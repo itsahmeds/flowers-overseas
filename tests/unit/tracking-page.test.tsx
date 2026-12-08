@@ -718,13 +718,13 @@ describe("refund lines and the cancelled state (AC-10, AC-42; TASK-339)", () => 
       await html(view({ projection: "being_made", refundLines: [line] }), "pl"),
     );
     expect(pl).toEqual([
-      `Refunded ${money(4590, "EUR", "pl-PL")} on 9 października`,
+      `Zwrócono ${money(4590, "EUR", "pl-PL")} dnia 9 października`,
     ]);
     const de = refundsOf(
       await html(view({ projection: "being_made", refundLines: [line] }), "de"),
     );
     expect(de).toEqual([
-      `Refunded ${money(4590, "EUR", "de-DE")} on 9. Oktober`,
+      `${money(4590, "EUR", "de-DE")} erstattet am 9. Oktober`,
     ]);
 
     // One minor unit and a large amount, in złoty and pounds, in Polish.
@@ -749,8 +749,8 @@ describe("refund lines and the cancelled state (AC-10, AC-42; TASK-339)", () => 
       ),
     );
     expect(extremes).toEqual([
-      `Refunded ${money(1, "PLN", "pl-PL")} on 9 października`,
-      `Refunded ${money(123_456_789, "GBP", "pl-PL")} on 9 października`,
+      `Zwrócono ${money(1, "PLN", "pl-PL")} dnia 9 października`,
+      `Zwrócono ${money(123_456_789, "GBP", "pl-PL")} dnia 9 października`,
     ]);
   });
 

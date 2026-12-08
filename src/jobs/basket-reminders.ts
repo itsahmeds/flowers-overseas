@@ -17,7 +17,7 @@ import { countryConfig } from "../config/countries";
 import type { LocaleCode } from "../config/locales";
 import { withSystemContext, type DbTransaction } from "../lib/db";
 import { logger } from "../lib/logger";
-import { captureAlert, captureWarning } from "../lib/sentry";
+import { captureWarning } from "../lib/sentry";
 import { systemTurnFlagOff } from "../modules/admin";
 import { lineDisplay } from "../modules/catalog";
 import {
@@ -34,6 +34,7 @@ import { checkoutDeliveryWindow } from "../modules/geo";
 import { loadMessages } from "../modules/i18n";
 import { getMailer } from "../modules/notifications";
 import { renderBasketReminderEmail } from "../modules/notifications/emails";
+import { raiseLegacyAlert } from "../modules/ops";
 import type { OrderExecutor, RawRow } from "../modules/orders";
 import {
   assetById,
@@ -141,7 +142,7 @@ export async function runBasketReminderScan(
         await systemTurnFlagOff(BASKET_REMINDER_FLAG, AUTO_PAUSE_ACTOR);
       },
       raiseAlert: (tags) =>
-        captureAlert(tags["alert"] ?? "basket_reminders.paused"),
+        raiseLegacyAlert(tags["alert"] ?? "basket_reminders.paused"),
     }),
   );
 }
@@ -182,7 +183,9 @@ export async function runBasketReminderSend(
         },
         "basket_reminder.failed",
       );
-      captureAlert("basket_reminders.send_failed", { reminder_id: reminderId });
+      raiseLegacyAlert("basket_reminders.send_failed", {
+        reminder_id: reminderId,
+      });
     }
   }
 }
