@@ -219,6 +219,13 @@ Each must be watched red with its subject removed, then green (CLAUDE.md DoD §4
 - **From the site test (2026-10-18, QA-1 and QA-2 on `c8d3b334`; screenshots in `.claude/state/qa-2026-10-18/`):**
   - Q1-02, Q1-03, Q1-13 and Q1-16 (QA-1 and QA-2 re-test, still on `c8d3b334`): de and pl still show English nav, home hero, product body copy, home title and descriptions, every product `<title>`, "(not yet)", "Geburtstag, country by country", the hub's "We have not written a guide in this language yet...", and country names left in the nominative in templates ("Flowers we make for Polen", "Polska", "Sending Rosen"). Polish and German need the country in the case the sentence asks for: restructure the sentence or add per-locale case forms, never inflect the brand (spec 003 glossary). de and pl are hidden by TASK-237 until reviewed, so this reaches no buyer yet.
 
+### Carry-forwards
+
+- **TASK-426 must merge first.** `tests/unit/search-engine.test.ts` has 14 cases that assert exact result lists built on English echoes; real German and Polish text turns them red (the same block PR 328 hit). TASK-426 restates them as ranking properties.
+- **Visual baselines** of `/de` and `/pl` (home, header, footer) change with the drafts; CI regenerates them on the `ci:full` run.
+- **Pre-existing local reds, not from this diff:** `catalog-category-data-flip`, `catalog-product-view-source`, `client-js-budget` (segment probes), `listing-rewrites`, `product-params`, `locales-config`, `seed-check.test.ts` §11 (expects 110 unreviewed `en` rows, main now has 102; this diff touches no `en` row), and the 5 s timeouts of the CLI-spawning cases in `i18n-check.test.ts` on this machine (the check takes about 6 s here on main too).
+- **Country names in templates** (QA-1/QA-2 carry-forward): the drafts avoid inflecting `{country}` by restructuring ("Lieferung nach: {country}", "kraj: {country}"), but some salvaged lines still place it after a preposition ("w {country}"). A native reviewer, or per-locale case forms, finishes this.
+
 ## Escalations
 
 - **A15 open items (2026-10-04).** Ruled by the founder the same day, in chat: "all defaults,
@@ -253,10 +260,3 @@ Each must be watched red with its subject removed, then green (CLAUDE.md DoD §4
 - **Held.** `home.howItWorks.choose.body` ("Every price is final ...") stays English in both locales: it states a price on the home, which the 2026-10-04 home rule bars from `de`/`pl`. Its `held` entry names TASK-185 because no task fixes the English yet: the orchestrator rules on the English.
 - **Tests.** New `tests/unit/i18n-drafts.test.ts` (T-33 to T-39, 43 cases). Tests that pinned English on `/de` or `/pl` now read the drafted copy (app shell, hub, home, header, honesty, provenance, email-buyer with 22 de/pl email snapshots updated, two e2e specs). `pnpm typecheck` 0, `pnpm i18n:check` 0, `pnpm seed:check` 0.
 - **Build.** No build run: the diff touches copy, data constants and tests, no rendering code.
-
-### Carry-forwards
-
-- **TASK-426 must merge first.** `tests/unit/search-engine.test.ts` has 14 cases that assert exact result lists built on English echoes; real German and Polish text turns them red (the same block PR 328 hit). TASK-426 restates them as ranking properties.
-- **Visual baselines** of `/de` and `/pl` (home, header, footer) change with the drafts; CI regenerates them on the `ci:full` run.
-- **Pre-existing local reds, not from this diff:** `catalog-category-data-flip`, `catalog-product-view-source`, `client-js-budget` (segment probes), `listing-rewrites`, `product-params`, `locales-config`, `seed-check.test.ts` §11 (expects 110 unreviewed `en` rows, main now has 102; this diff touches no `en` row), and the 5 s timeouts of the CLI-spawning cases in `i18n-check.test.ts` on this machine (the check takes about 6 s here on main too).
-- **Country names in templates** (QA-1/QA-2 carry-forward): the drafts avoid inflecting `{country}` by restructuring ("Lieferung nach: {country}", "kraj: {country}"), but some salvaged lines still place it after a preposition ("w {country}"). A native reviewer, or per-locale case forms, finishes this.
