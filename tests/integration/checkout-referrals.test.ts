@@ -446,9 +446,14 @@ describeDb(`referral reductions at checkout (${server.reason})`, () => {
       if (seen === null) throw new Error("no total");
       const before = await counts(tx);
       programmeOn = false;
+      // Spec 050 AC-20: the price-changed notice renders with both totals (TASK-486's state).
       expect(await place(connection, token, seen)).toEqual({
-        kind: "redirect",
-        location: "/pl/checkout?step=review",
+        kind: "render",
+        state: {
+          status: "reductions_changed",
+          old: { amountMinor: seen.amountMinor, currency: "PLN" },
+          new: { amountMinor: seen.amountMinor + 500, currency: "PLN" },
+        },
       });
       expect(await counts(tx)).toEqual(before);
       const now = (await reviewScreen(connection, token)).total;
