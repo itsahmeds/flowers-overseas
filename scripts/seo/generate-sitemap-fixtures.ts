@@ -67,6 +67,10 @@ import {
 } from "../../src/modules/seo/environment.ts";
 import { pageIndexability } from "../../src/modules/seo/indexability.ts";
 import { corridorSitemapEntries } from "../../src/modules/seo/sitemap/corridors.ts";
+import {
+  type ListingSitemapPageType,
+  listingSitemapEntries,
+} from "../../src/modules/seo/sitemap/listings.ts";
 import type { SitemapAlternate } from "../../src/modules/seo/sitemap/xml.ts";
 import {
   SITEMAP_CHILDREN,
@@ -201,6 +205,40 @@ export async function corridorClusters(
   );
 }
 
+/** Spec 008's six listing page types, in the order `listingPages()` lists them. */
+const LISTING_PAGE_TYPES: readonly ListingSitemapPageType[] = [
+  "countryShopRoot",
+  "countryCategory",
+  "countryOccasion",
+  "categoryHub",
+  "occasionHub",
+  "occasionsIndex",
+];
+
+/**
+ * Every announced listing URL with its cluster, in `validate-hreflang`'s fixture shape (spec 008
+ * AC-16, T-16: "`pnpm seo:validate` (hreflang) passes over the real built URL set"; TASK-117).
+ * Taken from the **sitemap rows**, which `tests/integration/sitemap.test.ts` holds equal to each
+ * page's `<head>` cluster, so the validator reads the clusters the pages print.
+ */
+export async function listingClusters(
+  deployment: DeploymentDescriptor = FIXTURE_DEPLOYMENT,
+): Promise<
+  readonly { url: string; alternates: readonly SitemapAlternate[] }[]
+> {
+  const pages: { url: string; alternates: readonly SitemapAlternate[] }[] = [];
+  for (const locale of await sitemapLocales(deployment)) {
+    for (const entry of await listingSitemapEntries(
+      locale,
+      deployment,
+      LISTING_PAGE_TYPES,
+    )) {
+      pages.push({ url: entry.loc, alternates: entry.alternates });
+    }
+  }
+  return pages;
+}
+
 /** The fixture set: the index, then each announced locale's index and children. */
 export async function generateSitemapFixtures(
   deployment: DeploymentDescriptor = FIXTURE_DEPLOYMENT,
@@ -243,6 +281,12 @@ export async function generateSitemapFixtures(
     dir: HREFLANG_FIXTURE_DIR,
     file: "corridor-clusters.json",
     contents: json({ pages: await corridorClusters(deployment) }),
+  });
+
+  fixtures.push({
+    dir: HREFLANG_FIXTURE_DIR,
+    file: "listing-clusters.json",
+    contents: json({ pages: await listingClusters(deployment) }),
   });
 
   return fixtures;

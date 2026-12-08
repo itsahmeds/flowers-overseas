@@ -2,8 +2,9 @@
  * Takes the rows and lines computed from today's date out of the photographed layout, for the
  * reason `product-blocks.css` takes the product date grid out: every block below one takes its
  * offset from the build date. Applied through `toHaveScreenshot`'s `stylePath` by
- * `country-shop.spec.ts`, `country-occasion.spec.ts`, `hubs.spec.ts`, `listing.spec.ts` and the
- * gallery's full-page shot in `notices.spec.ts`.
+ * `country-shop.spec.ts`, `country-occasion.spec.ts`, `hubs.spec.ts`, `listing.spec.ts`,
+ * `listing-gates.spec.ts` (the occasions index: its "next six" cards and its dated table's rows),
+ * `pseudo-rtl.spec.ts`'s shop root and the gallery's full-page shot in `notices.spec.ts`.
  *
  * Each target is rendered on the server from the next occurrence of an occasion after today
  * (`occasionDate(rule, year)`, spec 008 §14 A6; `occasionDates()` for the home band), formatted by
@@ -38,6 +39,8 @@
 [data-fo-hub-dates] tbody,
 [data-fo-shop-occasions] tbody,
 [data-fo-date-face],
-[data-fo-corridor-first-dates] {
+[data-fo-corridor-first-dates],
+[data-fo-occasions-next] > :first-child,
+[data-fo-occasions-dated] tbody {
   display: none !important;
 }
