@@ -33,6 +33,14 @@ function privatePath(segments: string[]): boolean {
   return hit;
 }
 
+/**
+ * The boundary guard on the query string (ruling `docs/decisions/2026-12-08-zod-public-client.md`:
+ * no zod in this browser chunk): a key GA4 may see.
+ */
+export function isAllowedQueryKey(key: unknown): key is string {
+  return typeof key === "string" && ALLOWED_QUERY_KEYS.includes(key);
+}
+
 /** Whether a URL is on a private route (its title is then replaced by the `page_type`). */
 export function isPrivateLocation(url: string): boolean {
   return privatePath(new URL(url).pathname.split("/"));
@@ -45,7 +53,7 @@ export function sanitisePageLocation(url: string): string {
   privatePath(segments);
   const kept = new URLSearchParams();
   parsed.searchParams.forEach((value, key) => {
-    if (ALLOWED_QUERY_KEYS.includes(key)) kept.append(key, value);
+    if (isAllowedQueryKey(key)) kept.append(key, value);
   });
   const query = kept.toString();
   return `${parsed.origin}${segments.join("/")}${query === "" ? "" : `?${query}`}`;

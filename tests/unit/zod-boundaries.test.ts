@@ -25,11 +25,14 @@
  * passing it to a function defined in the same file counts when that function's matching
  * parameter is parsed under the same rule, one level deep. Anything else is red, `as` included.
  *
- * **The exemptions are the two lists below and nothing else** (AC-53). No comment can mark a
+ * **The exemptions are the three lists below and nothing else** (AC-53). No comment can mark a
  * function exempt: a comment is exactly the one-line switch-off AC-50 removes. Adding an entry
  * means changing this file, and the reviewer names that change. The test fails when an entry's
  * function no longer exists, or when a `PARSERS` function calls none of the four methods in its own
- * body or in a same-file function its body calls (one call, as the input rule).
+ * body or in a same-file function its body calls (one call, as the input rule). The third list,
+ * `PUBLIC_CLIENT`, names whole files: browser code on public routes, where spec 004 AC-25 keeps zod
+ * out of the bundle, so a hand-written guard with its own unit test checks the read instead. It
+ * fails when a listed file no longer exists or no longer has a raw input.
  *
  * Not covered, said plainly (AC-53): route `params`; headers and cookies (`consentCookie.ts`
  * hand-parses `fo_consent` to keep Zod out of the browser bundle, spec 004 AC-25); webhooks and
@@ -241,6 +244,29 @@ const PARSERS: readonly Entry[] = [
   },
 ];
 
+/**
+ * Public-route browser files whose raw reads a hand-written type guard checks instead of zod
+ * (spec 004 AC-25 wins over AC-53 there): ruling `docs/decisions/2026-12-08-zod-public-client.md`
+ * (TASK-545). Each guard has a unit test that feeds it bad input; the reason names the guard.
+ */
+const PUBLIC_CLIENT: readonly Entry[] = [
+  {
+    entry: "src/modules/analytics/location.ts",
+    reason:
+      "`isAllowedQueryKey` keeps only `ALLOWED_QUERY_KEYS` (tests/unit/public-client-guards.test.ts)",
+  },
+  {
+    entry: "src/modules/ui/search/SearchSuggest.tsx",
+    reason:
+      "`isSuggestItem` on every suggestion before one renders (tests/unit/public-client-guards.test.ts)",
+  },
+  {
+    entry: "src/modules/ui/shop/remembered-country.ts",
+    reason:
+      "`isPricesDocument` before the prices document is applied (tests/unit/public-client-guards.test.ts)",
+  },
+];
+
 const BODY_METHODS = new Set([
   "json",
   "formData",
@@ -276,6 +302,7 @@ interface Scan {
 interface ScanOptions {
   readonly readers?: readonly Entry[];
   readonly parsers?: readonly Entry[];
+  readonly publicClient?: readonly Entry[];
   /** The one-call follow (same-file functions). Off only to prove the green cases need it. */
   readonly follow?: boolean;
 }
@@ -385,6 +412,7 @@ class Scanner {
   private readonly files = new Map<string, FileInfo>();
   private readonly readers: ReadonlySet<string>;
   private readonly parsers: ReadonlySet<string>;
+  private readonly publicClient: ReadonlyMap<string, string>;
   private readonly follow: boolean;
   private readonly root: string;
 
@@ -398,6 +426,9 @@ class Scanner {
     }
     this.readers = new Set(options.readers.map((e) => e.entry));
     this.parsers = new Set(options.parsers.map((e) => e.entry));
+    this.publicClient = new Map(
+      options.publicClient.map((e) => [e.entry, e.reason]),
+    );
     this.follow = options.follow;
   }
 
@@ -637,14 +668,18 @@ class Scanner {
   }
 
   private verdictOf(
-    at: ts.Node,
+    node: ts.Node,
     kind: Kind,
     file: FileInfo,
     check: (ctx: Ctx) => Verdict,
   ): Finding {
+    const at = `${file.rel}:${String(lineOf(node))}`;
+    const guard = this.publicClient.get(file.rel);
+    if (guard !== undefined)
+      return { at, kind, verdict: "exempt", detail: `PUBLIC_CLIENT ${guard}` };
     const verdict = check({ file, followsLeft: 1, bindingsLeft: 1 });
     return {
-      at: `${file.rel}:${String(lineOf(at))}`,
+      at,
       kind,
       verdict: verdict.ok ? "parsed" : "raw",
       detail: verdict.ok
@@ -1044,11 +1079,28 @@ class Scanner {
     return problems;
   }
 
+  /** A `PUBLIC_CLIENT` file that is gone, or has no raw input left, is a stale exemption. */
+  private checkPublicClient(findings: readonly Finding[]): string[] {
+    return [...this.publicClient.keys()].flatMap((path) => {
+      if (!this.files.has(path))
+        return [`PUBLIC_CLIENT ${path}: the file no longer exists`];
+      return findings.some((f) => f.at.startsWith(`${path}:`))
+        ? []
+        : [`PUBLIC_CLIENT ${path}: no raw input left to exempt`];
+    });
+  }
+
   run(readers: readonly Entry[], parsers: readonly Entry[]): Scan {
     const findings = [...this.files.values()].flatMap((file) =>
       this.scanFile(file),
     );
-    return { findings, listProblems: this.checkLists(readers, parsers) };
+    return {
+      findings,
+      listProblems: [
+        ...this.checkLists(readers, parsers),
+        ...this.checkPublicClient(findings),
+      ],
+    };
   }
 }
 
@@ -1056,6 +1108,9 @@ function scan(root: string, options: ScanOptions = {}): Scan {
   const full = {
     readers: options.readers ?? READERS,
     parsers: options.parsers ?? PARSERS,
+    // The listed files exist only in the real tree; a fixture tree names its own.
+    publicClient:
+      options.publicClient ?? (root === repoRoot ? PUBLIC_CLIENT : none),
     follow: options.follow ?? true,
   };
   return new Scanner(root, full).run(full.readers, full.parsers);
@@ -1094,9 +1149,14 @@ describe("T-57: the real tree", () => {
     expect(problems(result)).toEqual([]);
   });
 
-  it("the lists are today's: one reader, thirty-four parsers (adding one changes this file)", () => {
+  it("the lists are today's: one reader, thirty-four parsers, three public client files (adding one changes this file)", () => {
     expect(READERS.map((e) => e.entry)).toEqual([
       "src/lib/consent.ts#readBoundedBody",
+    ]);
+    expect(PUBLIC_CLIENT.map((e) => e.entry)).toEqual([
+      "src/modules/analytics/location.ts",
+      "src/modules/ui/search/SearchSuggest.tsx",
+      "src/modules/ui/shop/remembered-country.ts",
     ]);
     expect(PARSERS.map((e) => e.entry)).toEqual([
       "src/modules/payments/webhooks.ts#ingestWebhook",
@@ -1161,6 +1221,34 @@ describe("T-57: red, naming the file and line", () => {
     expect(problems(result)).toEqual([]);
     expect(result.findings.map((f) => `${f.at} ${f.verdict}`)).toEqual([
       "src/app/api/x/route.ts:3 exempt",
+    ]);
+  });
+
+  it("the plant flips green when its file is in PUBLIC_CLIENT", () => {
+    const result = scan(fixture("cast-plant"), {
+      readers: none,
+      parsers: none,
+      publicClient: [entry("src/app/api/x/route.ts")],
+    });
+    expect(problems(result)).toEqual([]);
+    expect(result.findings.map((f) => `${f.at} ${f.verdict}`)).toEqual([
+      "src/app/api/x/route.ts:3 exempt",
+    ]);
+  });
+
+  it("a PUBLIC_CLIENT entry naming a deleted file, or a file with no raw input", () => {
+    const result = scan(fixture("thin-route"), {
+      readers: none,
+      parsers: none,
+      publicClient: [
+        entry("src/gone.ts"),
+        entry("src/app/api/x/route.ts"),
+        entry("src/lib/handler.ts"),
+      ],
+    });
+    expect(problems(result)).toEqual([
+      "PUBLIC_CLIENT src/gone.ts: the file no longer exists",
+      "PUBLIC_CLIENT src/app/api/x/route.ts: no raw input left to exempt",
     ]);
   });
 

@@ -63,6 +63,56 @@ export interface PricesDocumentBody {
   readonly links: Readonly<Record<string, string>>;
 }
 
+/** A plain JSON object (not `null`, not an array). */
+function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Every value of `record` passes `check`. */
+function allValues(
+  record: unknown,
+  check: (value: unknown) => boolean,
+): boolean {
+  return isObject(record) && Object.values(record).every(check);
+}
+
+function isCard(value: unknown): boolean {
+  return (
+    isObject(value) &&
+    "price" in value &&
+    "inclusive" in value &&
+    "equivalents" in value &&
+    typeof value.price === "string" &&
+    typeof value.inclusive === "string" &&
+    (value.equivalents === null || typeof value.equivalents === "string")
+  );
+}
+
+/**
+ * The fetched document, checked before a field is read (ruling
+ * `docs/decisions/2026-12-08-zod-public-client.md`: no zod in this browser code, spec 004 AC-25).
+ */
+export function isPricesDocument(value: unknown): value is PricesDocumentBody {
+  return (
+    isObject(value) &&
+    "iso2" in value &&
+    "chooser" in value &&
+    "line" in value &&
+    "sendingTo" in value &&
+    "change" in value &&
+    "cards" in value &&
+    "links" in value &&
+    typeof value.iso2 === "string" &&
+    /^[a-z]{2}$/.test(value.iso2) &&
+    typeof value.chooser === "string" &&
+    typeof value.line === "string" &&
+    typeof value.sendingTo === "string" &&
+    typeof value.change === "string" &&
+    allValues(value.cards, isCard) &&
+    allValues(value.links, (link) => typeof link === "string")
+  );
+}
+
 /** The route's country, or `""` on a country-less page; `null` when the header is absent. */
 function urlCountry(d: Document): string | null {
   return (
@@ -149,8 +199,9 @@ export async function fillRememberedCountry(
   const locale = location.pathname.split("/")[1];
   try {
     const response = await load(`${PRICES_ROUTE_PREFIX}/${locale}/${iso2}`);
-    if (response.ok)
-      applyPrices(d, (await response.json()) as PricesDocumentBody);
+    if (!response.ok) return;
+    const body: unknown = await response.json();
+    if (isPricesDocument(body)) applyPrices(d, body);
   } catch {
     // Offline or a failed document: the page stays exactly as served.
   }
