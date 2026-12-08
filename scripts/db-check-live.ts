@@ -320,6 +320,116 @@ const SINGULAR: Readonly<Record<string, string>> = {
   rls: "rls",
 };
 
+/** A quoted literal or identifier, kept whole: nothing inside it is read. */
+interface Quoted {
+  readonly quoted: string;
+}
+
+/** A definition read as text, quoted pieces and parenthesised groups (nested lists). */
+type Part = string | Quoted | Part[];
+
+/** Splits `text` at its parentheses and its quoted pieces. */
+function groupsOf(text: string): Part[] {
+  const root: Part[] = [];
+  const stack: Part[][] = [root];
+  let open: Part[] = root;
+  let quote = "";
+  let buffer = "";
+  const flush = (): void => {
+    if (buffer !== "") open.push(buffer);
+    buffer = "";
+  };
+  for (const char of text) {
+    if (quote !== "") {
+      buffer += char;
+      if (char === quote) {
+        open.push({ quoted: buffer });
+        buffer = "";
+        quote = "";
+      }
+    } else if (char === "'" || char === '"') {
+      flush();
+      quote = char;
+      buffer = char;
+    } else if (char === "(") {
+      flush();
+      const group: Part[] = [];
+      open.push(group);
+      stack.push(group);
+      open = group;
+    } else if (char === ")" && stack.length > 1) {
+      flush();
+      stack.pop();
+      open = stack[stack.length - 1] ?? root;
+    } else {
+      buffer += char;
+    }
+  }
+  flush();
+  return root;
+}
+
+/** The operands of a group's top-level `AND` chain (one operand when it has none). */
+function andOperands(parts: readonly Part[]): Part[][] {
+  let operand: Part[] = [];
+  const operands: Part[][] = [operand];
+  for (const part of parts) {
+    if (typeof part !== "string") {
+      operand.push(part);
+      continue;
+    }
+    part.split(" AND ").forEach((piece, index) => {
+      if (index > 0) {
+        operand = [];
+        operands.push(operand);
+      }
+      if (piece !== "") operand.push(piece);
+    });
+  }
+  return operands;
+}
+
+const hasTopLevelOr = (parts: readonly Part[]): boolean =>
+  parts.some((part) => typeof part === "string" && part.includes(" OR "));
+
+/** A group with every operand that is itself a bracketed `AND` chain spliced into its own chain. */
+function flattenGroup(parts: readonly Part[]): Part[] {
+  const kids = parts.map((part) =>
+    Array.isArray(part) ? flattenGroup(part) : part,
+  );
+  if (hasTopLevelOr(kids)) return kids;
+  const operands = andOperands(kids).flatMap((operand) => {
+    const [only] = operand;
+    if (operand.length !== 1 || !Array.isArray(only)) return [operand];
+    const inner = andOperands(only);
+    return inner.length > 1 && !hasTopLevelOr(only) ? inner : [operand];
+  });
+  return operands.flatMap((operand, index) =>
+    index === 0 ? operand : [" AND ", ...operand],
+  );
+}
+
+const textOf = (parts: readonly Part[]): string =>
+  parts
+    .map((part) =>
+      typeof part === "string"
+        ? part
+        : Array.isArray(part)
+          ? `(${textOf(part)})`
+          : part.quoted,
+    )
+    .join("");
+
+/**
+ * A definition with its `AND` chains flattened: `((a AND b) AND c)` reads `a AND b AND c`. A CHECK
+ * written with `BETWEEN` is stored as nested `AND`s, and the same CHECK restored from a dump is
+ * parsed again into one flat chain; the two mean the same, so neither is drift (spec 002 AC-31:
+ * `db:check` passes against a restored copy). Flattening an `AND` chain never changes a meaning.
+ */
+export function flattenAndChains(definition: string): string {
+  return textOf(flattenGroup(groupsOf(definition)));
+}
+
 /** Differences between the committed snapshot and the live catalogue, one line per object. */
 export function catalogueDrift(
   committed: CatalogueSnapshot,
@@ -338,7 +448,13 @@ export function catalogueDrift(
     for (const name of names) {
       const a = want[name];
       const b = have[name];
-      if (a === b) continue;
+      if (
+        a === b ||
+        (a !== undefined &&
+          b !== undefined &&
+          flattenAndChains(a) === flattenAndChains(b))
+      )
+        continue;
       const where =
         a === undefined
           ? "is in the database but not in the snapshot"

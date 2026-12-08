@@ -53,6 +53,7 @@ import { isFlagEnabled } from "./flags";
 import { startCatalogRead } from "./observability";
 import {
   catalogProviders,
+  type CountryPriceRecord,
   type ProductRecord,
   type ProductTierRecord,
 } from "./providers";
@@ -189,14 +190,29 @@ export async function hasActivePrice(
   return (await pricedPairs()).has(`${key}|${destination}`);
 }
 
+/**
+ * The pair set of each row list the provider handed over. The rows are deep-frozen and a provider
+ * hands the same list to every read of one request (or of the bundled catalogue), so the set is
+ * built once per list rather than once per product: the search index asks for every (product,
+ * destination) pair in one build (spec 045 §2.11's 300 ms, TASK-434). A new list (a superseded
+ * price, the next request) is a new key, so no set outlives its rows.
+ */
+const pairsByRows = new WeakMap<
+  readonly CountryPriceRecord[],
+  ReadonlySet<string>
+>();
+
 async function pricedPairs(): Promise<ReadonlySet<string>> {
   const rows = await catalogProviders().price.countryPrices();
+  const known = pairsByRows.get(rows);
+  if (known !== undefined) return known;
   const pairs = new Set<string>();
   for (const row of rows) {
     if (row.surchargeKind === null && row.activeTo === null) {
       pairs.add(`${row.sku}|${row.countryIso2}`);
     }
   }
+  pairsByRows.set(rows, pairs);
   return pairs;
 }
 

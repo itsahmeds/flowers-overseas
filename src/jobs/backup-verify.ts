@@ -138,7 +138,7 @@ export async function recordVerified(
   await sql.unsafe(
     `INSERT INTO audit_log
        (actor_label, action, entity_table, entity_id, after, request_id, channel)
-     VALUES ('db-backup workflow', $1, 'backup', $2, $3::jsonb, 'system:db.backup_verify', 'system')`,
+     VALUES ('db-backup workflow', $1, 'backup', $2, $3::text::jsonb, 'system:db.backup_verify', 'system')`,
     [
       BACKUP_VERIFIED_ACTION,
       input.manifest.objectKey,

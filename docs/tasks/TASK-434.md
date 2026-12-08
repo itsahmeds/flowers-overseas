@@ -78,6 +78,10 @@ here.
   admin-scans AC-6, de/pl legal text. The integration job's new pg 16 install step is unproven on
   ubuntu-26.04 (falls back to the PGDG repo). Integration fixes were verified on a C-collation
   cluster; CI's service is en_US, so a collation-order failure may remain elsewhere.
+- 2026-12-09, part 2 (branch `task/TASK-434-ci-green-dec-2`, PR 691): unit fixes for
+  `admin-orders` (en sign-first money), `seed-check` (99 unreviewed en rows after TASK-538) and
+  `zod-boundaries` (ImportPhotoDrop listed with its guard test). Next: main's run 48156013059 on
+  03f0059c7, job by job; then the browser chain on PR 691.
 
 ## Result
 
