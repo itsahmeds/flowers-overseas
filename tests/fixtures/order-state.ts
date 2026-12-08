@@ -95,12 +95,14 @@ export async function applyTransition(
 
 /**
  * Walks `orderId` from its current status to `target` along the shortest path of rows, and
- * returns the events applied, in order. Throws when `target` is unreachable.
+ * returns the events applied, in order. Throws when `target` is unreachable. `occurredAt`, when
+ * given, is every step's instant (as for `applyTransition`); without it, `now()`.
  */
 export async function walkOrderTo(
   tx: Tx,
   orderId: string,
   target: string,
+  occurredAt?: Date,
 ): Promise<string[]> {
   const edges = await tx<Edge[]>`
     SELECT from_status AS "from", event, to_status AS "to" FROM order_transition
@@ -115,7 +117,7 @@ export async function walkOrderTo(
     );
   }
   for (const step of path) {
-    await applyTransition(tx, orderId, step.event, step.to);
+    await applyTransition(tx, orderId, step.event, step.to, occurredAt);
   }
   return path.map((step) => step.event);
 }

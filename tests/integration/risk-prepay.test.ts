@@ -6,6 +6,8 @@
  * The checkout runs in `test` mode (a stubbed `sk_test_` key). The pre-check runs on the test's
  * own transaction, with an injected clock, flag reader and the fixed test hash key.
  */
+import { randomUUID } from "node:crypto";
+
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
@@ -41,7 +43,8 @@ import { registerStripePaymentSteps } from "@/modules/payments/pay-step";
 import type { CreateIntentInput } from "@/modules/payments/provider";
 import { detectCardTesting, emailHash, prePayCheck } from "@/modules/risk";
 
-import { country, partner } from "./support/rows.ts";
+import { insertPlacedOrder } from "../fixtures/order-state.ts";
+import { country, customer, partner, recipient } from "./support/rows.ts";
 import {
   asApp,
   pgFailure,
@@ -860,10 +863,30 @@ describeDb(`spec 021 pay-step checks (${server.reason})`, () => {
     "T-35 (AC-35): down refuses with A11_ROLLBACK_REASON_IN_USE while a risk refund exists; without one it runs down and up",
     async () => {
       const s = sql();
+      // A risk refund of a real order and its captured payment, every foreign key and the
+      // refund ceiling checked.
       await s.begin(async (t) => {
-        await t.unsafe("SET LOCAL session_replication_role = replica");
+        const buyer = await customer(t);
+        const orderId = await insertPlacedOrder(t, {
+          customerId: buyer,
+          recipientId: await recipient(t, buyer),
+          countryId: await country(t, "PL"),
+          mode: "test",
+          currencyCode: "EUR",
+          totalMinor: 1000,
+        });
+        const [order] = await t<{ purchase_id: string }[]>`
+          SELECT purchase_id FROM "order" WHERE id = ${orderId}`;
+        const purchaseId = order?.purchase_id ?? "";
+        const [payment] = await t<{ id: string }[]>`
+          INSERT INTO payment (provider, provider_ref, status, method, amount_minor, currency_code,
+                               captured_at, livemode, capture_method, amount_captured_minor,
+                               purchase_id)
+          VALUES ('stripe', ${`pi_risk_${randomUUID()}`}, 'captured', 'card', 1000, 'EUR', now(),
+                  false, 'automatic', 1000, ${purchaseId})
+          RETURNING id`;
         await t`INSERT INTO refund (payment_id, order_id, purchase_id, amount_minor, currency_code, reason, status, requested_by)
-                VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'EUR', 'risk_cancel', 'requested', 'system:payments')`;
+                VALUES (${payment?.id ?? ""}, ${orderId}, ${purchaseId}, 1, 'EUR', 'risk_cancel', 'requested', 'system:payments')`;
       });
       await expect(runner(db!.url, ["--down", "--to", "0042"])).rejects.toThrow(
         /A11_ROLLBACK_REASON_IN_USE/u,
@@ -875,10 +898,7 @@ describeDb(`spec 021 pay-step checks (${server.reason})`, () => {
         )[0]?.n;
       expect(await tables()).toBe(5);
 
-      await s.begin(async (t) => {
-        await t.unsafe("SET LOCAL session_replication_role = replica");
-        await t`DELETE FROM refund WHERE reason = 'risk_cancel'`;
-      });
+      await s`DELETE FROM refund WHERE reason = 'risk_cancel'`;
       await runner(db!.url, ["--down", "--to", "0042"]);
       expect(await tables()).toBe(0);
       const [gone] = await s<{ flags: number; policies: number }[]>`
