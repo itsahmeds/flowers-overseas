@@ -24,9 +24,11 @@ export const CORE_MIN_FLORISTS = 2;
 /**
  * The picker's and the chooser's country buttons: the first this many shop countries by
  * `sortWeight`, then by name in the reader's collation; every other country is in the searchable
- * field (item 3, item 4.2, Q-24b).
+ * field (item 3, item 4.2, Q-24b). Eight, not the spec's six (QA-24, TASK-533): with Spain live
+ * there are seven shop countries, and a live shop reachable only by typing reads as missing; the
+ * row wraps from `md` and scrolls sideways on a phone, so the extra buttons cost no width.
  */
-export const PICKER_CHIPS = 6;
+export const PICKER_CHIPS = 8;
 
 /**
  * The three price bands' keys (spec 008 §14 A-founder-2026-10-24a "Price bands"): the chooser's

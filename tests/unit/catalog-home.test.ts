@@ -190,10 +190,10 @@ describe("the sections' model (AC-96's unit half)", () => {
   it("fills the picker from the shop set: the chooser's form with an empty next", async () => {
     const view = await homeView("en", { now: NOW });
     expect(view.picker.action).toBe("/api/choose/en");
-    expect(view.picker.chips.length).toBeGreaterThan(0);
-    expect(view.picker.chips.length).toBeLessThanOrEqual(6);
-    for (const chip of view.picker.chips)
-      expect(chip.code).toMatch(/^[a-z]{2}$/u);
+    // One button per shop country today, Spain included (QA-24, TASK-533: `PICKER_CHIPS` is 8).
+    expect(view.picker.chips.map((chip) => chip.code)).toStrictEqual(
+      SHOP_COUNTRIES_TODAY.map((code) => code.toLowerCase()),
+    );
   });
 
   it("states that ordering is not open while no destination takes orders", async () => {

@@ -55,7 +55,10 @@ export function HubHead({
   return (
     <div data-fo-hub-head="">
       {breadcrumb}
-      <div className="grid max-w-[820px] gap-[10px] pt-[14px] pb-[24px]">
+      {/* One `minmax(0, 1fr)` column, not the implicit `auto` one: an `auto` track grows to its
+          items' min-content, and the picker's phone chip row (one sideways-scrolling line) would
+          widen the whole head, and the page, past a 390 px screen (QA-07, TASK-533). */}
+      <div className="grid max-w-[820px] grid-cols-[minmax(0,1fr)] gap-[10px] pt-[14px] pb-[24px]">
         <Eyebrow>{eyebrow}</Eyebrow>
         <Display
           as="h1"
@@ -80,7 +83,9 @@ export function HubHead({
           {shop("hub.noMoney")}
         </p>
         {picker === undefined ? null : (
-          <div className="mt-[6px] max-w-[640px]">
+          /* 760 px, not the board's 640: room for one row of seven country buttons in every
+             locale from `md` (QA-24, TASK-533), as the board's one row of six. */
+          <div className="mt-[6px] max-w-[760px]">
             <CountryPicker
               action={picker.action}
               chips={picker.chips}

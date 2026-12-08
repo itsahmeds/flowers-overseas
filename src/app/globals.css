@@ -822,6 +822,19 @@ html[data-fo-motion] details[data-fo-menu][open] [data-fo-menu-scrim] {
 }
 
 /*
+ * The open Menu stands in for the phone's search row (QA-30, TASK-533): its panel drops from the
+ * 64 px row's foot over that row, so the Menu's own form (spec 045 "the Menu keeps its form") is
+ * the one field on screen, not a second one stacked under the first. The covered row keeps its box
+ * (no shift) and leaves the tab order while the Menu is open.
+ */
+@media (width < 48rem) {
+  [data-fo-header]:has(details[data-fo-menu][open])
+    [data-fo-header-search-field] {
+    visibility: hidden;
+  }
+}
+
+/*
  * Short screens (spec 004 §14 A-founder-2026-10-19c clause 5, AC-47, AC-48; TASK-282): under
  * 500 CSS px tall, at any width — a laptop at 200 % zoom (640 × 400), a phone on its side
  * (844 × 390) — the header scrolls away with the page, the docked action bar is not drawn (every
