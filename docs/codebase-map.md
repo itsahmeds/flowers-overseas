@@ -605,8 +605,13 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
+<<<<<<< HEAD
 | `tests/unit/` | 669 |
 | `tests/integration/` | 173 |
+=======
+| `tests/unit/` | 668 |
+| `tests/integration/` | 172 |
+>>>>>>> b8dfc5671 (docs(compliance): sign-in provider and express pay ropa rows, slots and runbooks)
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 92 |
 | `tests/a11y/` | 18 |
