@@ -118,15 +118,20 @@ describe("AC-35: link.{id} over `published`", () => {
   });
 });
 
-describe("migration 0068 seeds the switch keys", () => {
+describe("migrations 0068 and 0069 seed the switch keys", () => {
   it("has one row per registered switch, with its file default", () => {
-    const text = readFileSync(
-      resolve(
-        import.meta.dirname,
-        "../../db/migrations/0068_cms_overlays_editors.sql",
-      ),
-      "utf8",
-    );
+    // 0068 seeds the switches of its day; 0069 (TASK-555) the `account` link spec 018 adds.
+    const text = [
+      "0068_cms_overlays_editors.sql",
+      "0069_account_link_switch.sql",
+    ]
+      .map((file) =>
+        readFileSync(
+          resolve(import.meta.dirname, "../../db/migrations", file),
+          "utf8",
+        ),
+      )
+      .join("\n");
     const seeded = new Map(
       [
         ...text.matchAll(

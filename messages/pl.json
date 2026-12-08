@@ -750,6 +750,9 @@
       "promise": "Nasza obietnica świeżych kwiatów obejmuje kwiaty w chwili, gdy docierają."
     },
     "postPurchase": {
+      "accountNudge": "Zachowaj to zamówienie i swoje dane na następny raz.",
+      "accountNudgeButton": "Zapisz na moim koncie",
+      "accountNudgeSent": "Wysłaliśmy Ci e-mailem link do Twojego konta.",
       "cancelConfirmBody": "Zwrócimy {amount} w całości.",
       "cancelConfirmNo": "Zostaw zamówienie",
       "cancelConfirmTitle": "Anulować to zamówienie?",
@@ -1544,6 +1547,7 @@
       "sending": "Wysyłka"
     },
     "link": {
+      "account": "Twoje konto",
       "blog": "Blog",
       "cookies": "Pliki cookie",
       "deliveryAndPayment": "Dostawa i płatność",
@@ -1857,6 +1861,7 @@
   },
   "nav": {
     "account": {
+      "link": "Konto",
       "orders": "Moje zamówienia",
       "signIn": "Zaloguj się"
     },

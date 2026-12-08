@@ -93,8 +93,8 @@ describe.skipIf(server.url === undefined)(
         "risk.strict",
         "subscriptions.open",
       ];
-      // `0068_cms_overlays_editors` (TASK-304) seeds each locale and link switch with its file
-      // value, so the switch changes nothing until an admin turns it.
+      // `0068_cms_overlays_editors` (TASK-304) and `0069_account_link_switch` (TASK-555) seed
+      // each locale and link switch with its file value, so it changes nothing until turned.
       const overlays = [...LOCALE_OVERLAY_FLAGS, ...LINK_OVERLAY_FLAGS].map(
         (flag) => ({
           key: flag.key,

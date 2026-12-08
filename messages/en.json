@@ -158,7 +158,8 @@
     },
     "account": {
       "signIn": "Sign in",
-      "orders": "My orders"
+      "orders": "My orders",
+      "link": "Account"
     },
     "basket": "Basket",
     "forFlorists": "For florists",
@@ -221,6 +222,7 @@
       "withdrawal": "Withdrawal and refunds",
       "deliveryAndPayment": "Delivery and payment",
       "trackOrder": "Track an order",
+      "account": "Your account",
       "blog": "Blog",
       "forBusiness": "For business"
     },
@@ -1331,7 +1333,10 @@
       "cancelConfirmBody": "We refund {amount} in full.",
       "cancelConfirmYes": "Yes, cancel it",
       "cancelConfirmNo": "Keep my order",
-      "cancelRefused": "We have started preparing your order, so it can no longer be cancelled. Message us on WhatsApp if something is wrong."
+      "cancelRefused": "We have started preparing your order, so it can no longer be cancelled. Message us on WhatsApp if something is wrong.",
+      "accountNudge": "Keep this order and your details for next time.",
+      "accountNudgeButton": "Save to my account",
+      "accountNudgeSent": "We have emailed you a link to open your account."
     }
   },
   "infoPages": {

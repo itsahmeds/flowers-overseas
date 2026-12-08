@@ -2243,6 +2243,18 @@
     "source": "machine",
     "sourceHash": "bb665a52536e859f75b586c994d4acb332cd37ecfd6cd69e559a0cf78cbdf869"
   },
+  "confirmation.postPurchase.accountNudge": {
+    "source": "machine",
+    "sourceHash": "93b14c64d06d115cdcd4951ba62cd05b1ef1d5f34460757ad6b9f67e10e59fed"
+  },
+  "confirmation.postPurchase.accountNudgeButton": {
+    "source": "machine",
+    "sourceHash": "fafdd5721f161fa9e7af78af2129ff449cb310ba8cb6d02e0b07bdccb59a2b82"
+  },
+  "confirmation.postPurchase.accountNudgeSent": {
+    "source": "machine",
+    "sourceHash": "f1708458aec7a793395b7a715c75479a04f65ea8676df6161db968bfce069375"
+  },
   "confirmation.postPurchase.cancelConfirmBody": {
     "source": "machine",
     "sourceHash": "ffe389d4901125bf598756d38abbef27e4185f0a57839dcbce4f1c1fe88de08e"
@@ -4347,6 +4359,10 @@
     "source": "human",
     "sourceHash": "e595f17fac1d8384c7287aa20ab48ec05476a9a557a524091c03727732582e76"
   },
+  "footer.link.account": {
+    "source": "machine",
+    "sourceHash": "dbb5f6371b6a2a677f09c24d17fdc581132a41881a818469a92b58588e8764bc"
+  },
   "footer.link.blog": {
     "source": "machine",
     "sourceHash": "8c6bc099534a0251b576f6b88bd2db124ae9497c64bd9242e92a6aec23e6a73a"
@@ -5094,6 +5110,10 @@
   "meta.notFound.title": {
     "source": "machine",
     "sourceHash": "238130dcfec391f52524b2d1be86048cecd2111b77646e0453feb534c82c3efb"
+  },
+  "nav.account.link": {
+    "source": "machine",
+    "sourceHash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7"
   },
   "nav.account.orders": {
     "source": "machine",

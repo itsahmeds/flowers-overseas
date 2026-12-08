@@ -180,8 +180,11 @@ describe("src/config/site-links.ts", () => {
       }
       if (link.target.kind === "transactional") {
         // Spec 010's transactional pages (TASK-349): the English word under every locale prefix
-        // (spec 010 §13 Q10), owned by spec 010; spec 018's lookup `/{locale}/track` (TASK-339).
-        const owner = { basket: "010", track: "018" }[link.target.page];
+        // (spec 010 §13 Q10), owned by spec 010; spec 018's lookup `/{locale}/track` (TASK-339)
+        // and its buyer account `/{locale}/account` (TASK-555).
+        const owner = { basket: "010", track: "018", account: "018" }[
+          link.target.page
+        ];
         expect(link.owningSpec, link.id).toBe(owner);
         for (const locale of launchLocales) {
           expect(localePath(locale, "home", link.target.page)).toBe(
@@ -216,6 +219,9 @@ describe("src/config/site-links.ts", () => {
       "occasions",
       // Spec 018 §5.3 "Chrome" (TASK-339): "Track an order", the lookup `/{locale}/track`.
       "track-order",
+      // Spec 018 §14 C.13 (TASK-555): permission, not existence; drawn only while `account.open`
+      // is on for the locale (AC-34).
+      "account",
       // Spec 041's four trust links (TASK-182).
       "delivery-times",
       "guarantee",
@@ -423,6 +429,8 @@ describe("src/config/site-links.ts", () => {
       "occasions",
       // Spec 018 (TASK-339): after "Occasions", as `track-order-*.dc.html` draws the footer.
       "track-order",
+      // Spec 018 §14 C.13 (TASK-555): "Your account" after "Track an order" (`chrome-*`).
+      "account",
       "delivery-times",
       "guarantee",
     ]);
@@ -588,6 +596,12 @@ describe("src/config/site-links.ts", () => {
       // that carries it is drawn on the tracking boards.
       if (link.id === "track-order") {
         expect(trackBoard).toContain(`>${label}<`);
+        continue;
+      }
+      // Spec 018's "Your account" (TASK-555) postdates the homepage canvas: the chrome boards
+      // name it as the Sending group's flag-gated row.
+      if (link.id === "account") {
+        expect(chromeCanvas).toContain(`>${label}<`);
         continue;
       }
       // Spec 048's "For business" (TASK-479) postdates the homepage canvas: its footer row is

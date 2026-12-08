@@ -38,6 +38,7 @@ import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 import {
   HEADER_BAND_HEIGHTS,
   HEADER_STICKY_HEIGHTS,
+  headerAccountHref,
   headerAccountItems,
   headerCurrencyCode,
   headerEndClusterItems,
@@ -875,5 +876,75 @@ describe("every registry label the header renders resolves in the catalogue", ()
         expect(typeof value, `${locale} ${key}`).toBe("string");
       }
     }
+  });
+});
+
+describe("the Account link (spec 018 §14 C.13, AC-34, AC-51; TASK-555)", () => {
+  const NAMES: Readonly<Record<string, string>> = {
+    en: "Account",
+    "en-gb": "Account",
+    de: "Konto",
+    pl: "Konto",
+  };
+
+  function renderAccount(locale: string, accountOn: boolean): string {
+    return renderToStaticMarkup(
+      <NextIntlClientProvider
+        locale={locale}
+        messages={loadMessages(locale, [...HEADER_NAMESPACES])}
+        timeZone="UTC"
+      >
+        <SiteHeader
+          accountOn={accountOn}
+          locale={locale}
+          {...(MENUS[locale] === undefined ? {} : { megaMenu: MENUS[locale] })}
+        />
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("headerAccountHref: /{locale}/account only while the account is on", () => {
+    expect(headerAccountHref("pl", true)).toBe("/pl/account");
+    expect(headerAccountHref("pl", false)).toBeUndefined();
+  });
+
+  it("account on: one 44 px icon link before the Basket, named in the locale, and the Menu's first link", () => {
+    for (const locale of LOCALES) {
+      const html = renderAccount(locale, true);
+      const links = [
+        ...html.matchAll(
+          /<a class="([^"]*)" data-fo-header-item="account" href="([^"]*)">([\s\S]*?)<\/a>/gu,
+        ),
+      ];
+      expect(links, locale).toHaveLength(1);
+      const [, classes = "", href, inner = ""] = links[0] ?? [];
+      expect(href, locale).toBe(`/${locale}/account`);
+      expect(classes, locale).toContain("size-(--target-min)");
+      expect(inner, locale).toMatch(
+        new RegExp(`<span class="sr-only">${NAMES[locale]}</span>$`, "u"),
+      );
+      expect(
+        html.indexOf('data-fo-header-item="account"'),
+        locale,
+      ).toBeLessThan(html.indexOf('data-fo-header-item="basket"'));
+      const menu = [...html.matchAll(/data-fo-menu-item="([^"]*)"/gu)].map(
+        (match) => match[1],
+      );
+      expect(menu[0], locale).toBe("account");
+      expect(html, locale).toContain(
+        `data-fo-menu-item="account" href="/${locale}/account">${NAMES[locale]}</a>`,
+      );
+    }
+  });
+
+  it("account off: no Account link anywhere in the header", () => {
+    for (const locale of LOCALES) {
+      const html = renderAccount(locale, false);
+      expect(html, locale).not.toContain(`href="/${locale}/account"`);
+      expect(html, locale).not.toContain('data-fo-header-item="account"');
+      expect(html, locale).not.toContain('data-fo-menu-item="account"');
+    }
+    // The default, a header with no route behind it, is the same as off.
+    expect(render("en")).not.toContain('href="/en/account"');
   });
 });

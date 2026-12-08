@@ -7,6 +7,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { isLocaleCode } from "@/config/locales";
+import { ACCOUNT_LINK_ID } from "@/config/site-links";
 import { setLocaleTag } from "@/lib/sentry";
 import {
   AnalyticsScripts,
@@ -35,6 +37,8 @@ import {
   SiteFooter,
   SkipLink,
 } from "@/modules/ui";
+
+import { accountLinkShown } from "./account-flag";
 
 /**
  * The document layout for every localised URL (spec 003 §2, §5.3, §5.4, AC-6, AC-8, AC-9;
@@ -225,6 +229,11 @@ export default async function LocaleLayout({
               ...(await missingReviewLinkIds()),
               // Spec 044's blog index (TASK-322): no post in this locale, no Blog link.
               ...((await blogIndexExists(locale.code)) ? [] : ["blog"]),
+              // Spec 018 AC-34 (TASK-555): "Your account" only while the account is on here.
+              ...(isLocaleCode(locale.code) &&
+              (await accountLinkShown(locale.code))
+                ? []
+                : [ACCOUNT_LINK_ID]),
             ],
           })}
         />
