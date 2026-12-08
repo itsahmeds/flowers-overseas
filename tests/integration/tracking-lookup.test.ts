@@ -13,10 +13,12 @@
  *  - Schema introspection: `order_reference(uuid)` and `order_reference_idx` exist (their
  *    behaviour is spec 010's T-45).
  *  - T16 as sent: the order's address only, no relay language, no marker of the recipient.
+ *  - AC-32 (TASK-343): across every lookup above, the logger received no token, email, name,
+ *    phone, street or postcode (`./support/logger-spy.ts`, which records calls before redaction).
  */
 import { randomUUID } from "node:crypto";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { relayMatches } from "@/config/honesty";
 import type { AuthRunner } from "@/lib/auth/adapter";
@@ -42,7 +44,13 @@ import {
   type ScratchDatabase,
   type Tx,
 } from "./support/scratch-db.ts";
+import { loggedCalls, piiFindings } from "./support/logger-spy.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+
+vi.mock("@/lib/logger", async (importOriginal) => {
+  const { spiedLoggerModule } = await import("./support/logger-spy.ts");
+  return spiedLoggerModule(await importOriginal());
+});
 
 const server = await probeLocalServer();
 
@@ -286,6 +294,18 @@ describe.skipIf(server.url === undefined)(
         expect(mail.text).toContain(link);
         expect(mail.subject).toContain("FO-7K2M-9QXA");
       }
+    });
+
+    it("AC-32: across these lookups the logger received no token, email, name, phone, street or postcode", () => {
+      const lookups = loggedCalls().filter(
+        (call) => call.msg === "tracking.lookup",
+      );
+      expect(lookups.length).toBeGreaterThan(0);
+      expect(
+        piiFindings(loggedCalls(), {
+          values: ["Zxqmarker", "+48555019283"],
+        }),
+      ).toEqual([]);
     });
   },
 );

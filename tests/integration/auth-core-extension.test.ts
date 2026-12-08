@@ -14,6 +14,10 @@
  *
  * Each unit of work is one transaction as `app_web` with the system role's session variables
  * (what `withSystemContext` sets), on a scratch database; the mailer is the capturing one.
+ *
+ * AC-32 (T-25 and T-48's flows; TASK-346): across every sign-in above, in the buyer's locales, the
+ * logger received no token, email, name, phone, street or postcode (`./support/logger-spy.ts`,
+ * which records each call before redaction).
  */
 import { randomUUID } from "node:crypto";
 
@@ -40,6 +44,7 @@ import type { AuthSurfaceConfig } from "../../src/lib/auth/schema.ts";
 import { createAuthSurface } from "../../src/lib/auth/surface.ts";
 import { capturingMailer } from "../../src/modules/notifications/mailer.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
+import { loggedCalls, piiFindings } from "./support/logger-spy.ts";
 import * as make from "./support/rows.ts";
 import {
   asApp,
@@ -47,6 +52,11 @@ import {
   scratchDatabase,
   type ScratchDatabase,
 } from "./support/scratch-db.ts";
+
+vi.mock("@/lib/logger", async (importOriginal) => {
+  const { spiedLoggerModule } = await import("./support/logger-spy.ts");
+  return spiedLoggerModule(await importOriginal());
+});
 
 const server = await probeLocalServer();
 
@@ -577,6 +587,18 @@ describe.skipIf(server.url === undefined)(
       } finally {
         spy.mockRestore();
       }
+    });
+
+    it("AC-32: across these sign-ins the logger received no token, email, name, phone, street or postcode", () => {
+      const sent = loggedCalls().filter(
+        (call) => call.msg === "buyer.sign_in.sent",
+      );
+      expect(sent.length).toBeGreaterThan(0);
+      expect(
+        piiFindings(loggedCalls(), {
+          values: [BUYER_EMAIL, OTHER, "anna+gifts", "boom"],
+        }),
+      ).toEqual([]);
     });
   },
 );

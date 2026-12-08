@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | approved (founder, 2026-10-14) |
+| Status | approved (founder, 2026-10-14) · §12 tasks 1 to 6 built: TASK-337 to TASK-346 and TASK-351 to TASK-353, closed by the gates passes TASK-343 and TASK-346 (2026-12-09); open: the confirmation's account nudge, the header and footer account links and the accessibility statement line (TASK-346 carry-forwards) · §14 A-founder-2026-10-25a (Google and Apple sign-in) in progress: TASK-413 to TASK-425 |
 | Phase | 1 |
 | Plan refs | plan/09 Phase 1 window 9–29 Nov (`018` tracking + confirmation + invoice PDF, `019` customer account minimal) and "Core-touching risk (b)" · plan/04 §9 post-pay, §12 trust columns "Confirmation" and "Tracking", §13, §14, §16 · plan/05 rows 20–22, 55–56 · plan/06 §2.2 "Receipts and invoices", §2.3, §4, §5.4 · plan/07 §1.2, §1.3, §1.5, §2.1, §2.3, §4 "Invoices", §5, §6, §8 · plan/11 §1, §2, §3, §5.2 T1/T11/T14/T15 · plan/01 §3, §4.1, §5, §6, §8, §9 · plan/02 §4.1, §7 · plan/03 §7, §8 |
 | ADRs | ADR-0004 (Estonian OÜ, the invoice issuer) · ADR-0009 (orders change only through `orderService.transition`; the timeline is `order_event`) · ADR-0013 (Resend) · ADR-0015 (Neon, R2, Auth.js) · ADR-0016 (CSP nonces on `no-store` routes) · ADR-0006 (no IP redirects) · ADR-0018 (single Railway replica). Proposes no ADR |

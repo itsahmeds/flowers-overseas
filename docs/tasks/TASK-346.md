@@ -26,6 +26,29 @@ One dated bullet per `/review`, newest last.
 
 - **From `/plan-tasks` (b) (2026-10-22):** launch slice: AC-32 and AC-33 as amended (new pages, the spy over T-48, T-52, T-54, T-57, T-58), cookie register rows `__Secure-fo-buyer.*` replacing `fo_session`, RoPA rows for accounts, saved recipients and reminders, and a check that `docs/compliance/lia-saved-recipients.md` exists before `account.recipients` is on.
 
+- **From the builder (2026-12-09, PR 690, one feature PR with TASK-343):**
+  1. **T-52 and the confirmation nudge (AC-52):** not built (TASK-344 carry-forward 1), so its
+     spy and its axe state are owed with it; AC-34's "no nudge" holds by absence.
+  2. **Header "Account" and footer "Your account" links (AC-34, AC-51, §13 Q23):** not built
+     (TASK-344 carry-forward 2); AC-34's link clauses hold by absence until they are.
+  3. **Accessibility statement:** no such page exists yet (`docs/advice/2026-10-22-plan-gaps.md`
+     row 9, spec 045's small pages). Its spec 018 lines (the tagged invoice PDF with the HTML
+     equivalent in the order detail; the account pages at WCAG 2.1 AA) go in when it is written.
+  4. **Axe on real data:** CI's preview has no database or flag, so the account pages are audited
+     as the real views over fixtures (`/dev/components/spec-018/...`); the unsubscribe page is the
+     real route. A pass on staging with a real session is owed once staging deploys again.
+  5. **Keyboard:** each case proves the control is reached by Tab and Enter sends its post; the
+     server's answer is T-30's and T-48's integration suites.
+  6. RoPA row 47 still says "as the buyer account (row 45)"; the account row is now 52. Row 47 is
+     TASK-423's, so it is left for its owner.
+  7. The cookie register already lists the three `__Secure-fo-buyer.*` rows and says `fo_session`
+     is gone (TASK-344, TASK-413), so it is unchanged here.
+  8. Found by the gate and fixed here: the account shell read the referral flag through
+     `referralsProgrammeOn()`, which rethrows a database error, so an unreadable flag made every
+     account page a 500. `creditOpen()` now fails closed like its siblings. The account page's own
+     `referralsProgrammeOn()` call (the credit card above the list) still rethrows; spec 050's
+     owner may want the same rule there.
+
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
@@ -38,11 +61,26 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: built with TASK-343 in PR 690: the account fixture surfaces and their axe and
+  keyboard cases, the spy over T-25/T-48, T-54, T-57 and T-58, the `account.open`-off unit test,
+  the LIA check, RoPA rows 52 to 55, spec 018 status. Gates green.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 690](https://github.com/itsahmeds/flowers-overseas/pull/690), with TASK-343. **AC-33
+(account and privacy):** `tests/a11y/spec-018.spec.ts` runs axe with zero violations in `en-gb`
+and `pl` on sign-in (form and sent), the order list, order detail, details, saved recipients,
+reminders, privacy (and its delete dialog) and the guest privacy request (the real views over
+fixtures), and on the real reminders unsubscribe page; keyboard alone: sign-in, export, erase with
+its confirm. **AC-32 (T-25, T-48, T-54, T-57, T-58):** the spy of
+`tests/integration/support/logger-spy.ts` closes `auth-core-extension.test.ts`,
+`buyer-account.test.ts` and `occasion-reminders.test.ts`, each also proving it saw the flow's own
+line. **AC-34 (account):** `tests/unit/account-flag-off.test.ts` (19): nine account pages in
+`en-gb` and `pl` throw Next's 404 with `account.open` off and get past the gate with it on; the
+owner-session invoice link answers 404. `tests/unit/account-recipients-lia.test.ts` (3): the LIA
+exists and states its status, no migration turns `account.recipients` on while it is unsigned, and
+the registry points at it. RoPA rows 52 to 55 (account, saved recipients, reminders, preferences);
+spec 018's status line. Integration run on a local PG16: 77 passed over the five spied files.

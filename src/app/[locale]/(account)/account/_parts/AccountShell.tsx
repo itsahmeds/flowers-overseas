@@ -12,9 +12,8 @@ import type { LocaleCode } from "@/config/locales";
 import { accountPath, BUYER_AUTH_PATHS } from "@/lib/auth/buyer";
 import { PAGE_FRAME } from "@/modules/ui/primitives/layout";
 
-import { referralsProgrammeOn } from "@/modules/referrals";
-
 import {
+  creditOpen,
   creditPath,
   detailsPath,
   privacyPath,
@@ -59,7 +58,7 @@ export async function AccountShell({
   const links: { page: AccountPage; href: string }[] = [
     { page: "orders", href: accountPath(locale) },
     // Spec 050 §5.3 (TASK-486): the store credit page, while the programme is on.
-    ...((await referralsProgrammeOn())
+    ...((await creditOpen())
       ? [{ page: "credit" as const, href: creditPath(locale) }]
       : []),
     { page: "details", href: detailsPath(locale) },

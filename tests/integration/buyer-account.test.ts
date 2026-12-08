@@ -9,12 +9,15 @@
  *
  * Its own scratch database, because the last block rolls the migration back. No real person,
  * address or phone number: reserved fiction ranges only.
+ *
+ * AC-32 (T-54's flow; TASK-346): across every save, remove, use and details write above, the
+ * logger received no token, email, name, phone, street or postcode (`./support/logger-spy.ts`).
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createBuyerAuth, resolveBuyerContext } from "@/lib/auth/buyer";
 import {
@@ -32,6 +35,7 @@ import { buyerCheckoutProfile } from "@/modules/customers/checkout-profile";
 import { runRetentionSweep } from "../../src/jobs/retention.ts";
 import { insertPlacedOrder } from "../fixtures/order-state.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
+import { loggedCalls, piiFindings } from "./support/logger-spy.ts";
 import { orderParents, unique } from "./support/rows.ts";
 import {
   asApp,
@@ -44,6 +48,11 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+
+vi.mock("@/lib/logger", async (importOriginal) => {
+  const { spiedLoggerModule } = await import("./support/logger-spy.ts");
+  return spiedLoggerModule(await importOriginal());
+});
 
 const server = await probeLocalServer();
 const MIGRATION_MS = 180_000;
@@ -608,6 +617,18 @@ describe.skipIf(server.url === undefined)(
           expect(left.map((r) => r.id)).toEqual([kept]);
         });
       });
+    });
+
+    it("AC-32: across these flows the logger received no token, email, name, phone, street or postcode", () => {
+      const saved = loggedCalls().filter(
+        (call) => call.msg === "account.recipient.saved",
+      );
+      expect(saved.length).toBeGreaterThan(0);
+      expect(
+        piiFindings(loggedCalls(), {
+          values: ["Ola Testowa", "ul. Testowa", '"00-001"', "Kraków"],
+        }),
+      ).toEqual([]);
     });
 
     describe("the rollback (C.11)", () => {
