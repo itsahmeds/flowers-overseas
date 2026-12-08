@@ -261,10 +261,13 @@ jobs:
   # AC-16 / T-17 (TASK-008): the unit suite is the gate the other jobs stand on, so it runs before
   # `build`. Coverage is collected on every run (thresholds come from `vitest.coverage.json`,
   # empty in 001 and raised per module by specs 005/007 — plan/12 §4).
+  # The private repository's runner has two cores, where Vitest's run-mode default (cores - 1) is a
+  # single worker: 652 files with coverage then outran the old 15 minutes (TASK-434). Two workers
+  # use both cores; 30 minutes is the ceiling, not the expected time.
   test-unit:
     name: test-unit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     needs: typecheck
     steps:
       - uses: actions/checkout@v4
@@ -276,6 +279,7 @@ jobs:
       - name: Run the unit suite with coverage
         run: >
           pnpm test:coverage
+          --maxWorkers=2
           --reporter=default
           --reporter=json
           --outputFile=vitest-unit.json
@@ -321,10 +325,12 @@ jobs:
   # database throws instead of skipping, `tests/integration/support/scratch-db.ts`). After the
   # suite, the service's own database is migrated and `pnpm db:seed` runs twice: the second run
   # must report 0 inserted and 0 updated (AC-29's idempotency, proven on every run).
+  # Two workers and a 30-minute ceiling for the same two-core reason as `test-unit` (TASK-434);
+  # each file migrates its own scratch database, so two at once share nothing.
   test-integration:
     name: test-integration
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     needs: typecheck
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
     services:
@@ -361,6 +367,7 @@ jobs:
       - name: Run the integration suite (spec 002 AC-28)
         run: >
           pnpm test:integration
+          --maxWorkers=2
           --reporter=default
           --reporter=json
           --outputFile=vitest-integration.json
