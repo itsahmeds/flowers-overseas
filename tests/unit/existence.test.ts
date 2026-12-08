@@ -109,22 +109,34 @@ describe("publicPathOf", () => {
 });
 
 describe("emittedRoutePaths (QA-28)", () => {
+  /** The statuses a build stored in its `.meta` files: none for a page, 404 for `notFound()`. */
+  const STATUS: Record<string, number> = {
+    "/en/blumen-fuer-firmen/gesendet": 404,
+    "/de/blumen-fuer-firmen/gesendet": 404,
+    "/en/poland/flower-subscription": 404,
+  };
+  const statusOf = (path: string): number | undefined => STATUS[path];
+
   it("keeps the routes prerendered as pages and drops the ones prerendered as a 404", () => {
     expect(
-      emittedRoutePaths({
-        routes: {
-          "/en/corporate-flowers/sent": { initialStatus: undefined },
-          "/en/blumen-fuer-firmen/gesendet": { initialStatus: 404 },
-          "/de/blumen-fuer-firmen/gesendet": { initialStatus: 404 },
-          "/en": {},
+      emittedRoutePaths(
+        {
+          routes: {
+            "/en/corporate-flowers/sent": {},
+            "/en/blumen-fuer-firmen/gesendet": {},
+            "/de/blumen-fuer-firmen/gesendet": {},
+            "/en/poland/flower-subscription": {},
+            "/en": {},
+          },
         },
-      }),
+        statusOf,
+      ),
     ).toEqual(["/en/corporate-flowers/sent", "/en"]);
   });
 
   it("reads a manifest with no routes as none, and refuses one that is not a manifest", () => {
-    expect(emittedRoutePaths({})).toEqual([]);
-    expect(() => emittedRoutePaths({ routes: [] })).toThrow();
+    expect(emittedRoutePaths({}, statusOf)).toEqual([]);
+    expect(() => emittedRoutePaths({ routes: [] }, statusOf)).toThrow();
   });
 });
 

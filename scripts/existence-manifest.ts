@@ -33,22 +33,40 @@ export async function readDataAsOf(
 
 /** The part of Next's `prerender-manifest.json` the manifest reads (a file is a boundary). */
 const PrerenderManifestSchema = z.object({
-  routes: z
-    .record(z.string(), z.object({ initialStatus: z.number().optional() }))
-    .default({}),
+  routes: z.record(z.string(), z.unknown()).default({}),
 });
+
+/** The part of a prerendered route's `.meta` file read here: its status, absent for a 200. */
+const RouteMetaSchema = z.object({ status: z.number().int().optional() });
 
 /**
  * The route paths the build emitted as pages. A route prerendered as a 404 is no page: a leaf
  * whose `generateStaticParams` owns no locale gets its parent's locales from Next and renders
- * `notFound()` in each (spec 048's sent pages in `de` and `pl`), and a flag that is off at the
- * build answers 404 (TASK-530, QA-28).
+ * `notFound()` in each (spec 048's sent pages in `de` and `pl`), and a page whose flag is off at
+ * the build renders `notFound()` (TASK-530, QA-28). Next records that status in the route's
+ * `.meta` file only, so `statusOf` reads it.
  */
-export function emittedRoutePaths(prerenderManifest: unknown): string[] {
+export function emittedRoutePaths(
+  prerenderManifest: unknown,
+  statusOf: (routePath: string) => number | undefined,
+): string[] {
   const { routes } = PrerenderManifestSchema.parse(prerenderManifest);
-  return Object.entries(routes)
-    .filter(([, route]) => route.initialStatus !== 404)
-    .map(([path]) => path);
+  return Object.keys(routes).filter((path) => statusOf(path) !== 404);
+}
+
+/** The status Next stored for a prerendered route of `distDir`, or `undefined` for a 200. */
+function prerenderedStatus(
+  distDir: string,
+  routePath: string,
+): number | undefined {
+  const file = join(
+    distDir,
+    "server",
+    "app",
+    `${routePath === "/" ? "/index" : routePath}.meta`,
+  );
+  if (!existsSync(file)) return undefined;
+  return RouteMetaSchema.parse(JSON.parse(readFileSync(file, "utf8"))).status;
 }
 
 /** Write the manifest of the build in `distDir` (and its standalone copy). */
@@ -59,7 +77,10 @@ export function writeExistenceManifest(
   const prerender: unknown = JSON.parse(
     readFileSync(join(distDir, "prerender-manifest.json"), "utf8"),
   );
-  const manifest = existenceManifestOf(emittedRoutePaths(prerender), dataAsOf);
+  const manifest = existenceManifestOf(
+    emittedRoutePaths(prerender, (path) => prerenderedStatus(distDir, path)),
+    dataAsOf,
+  );
   const body = `${JSON.stringify(manifest)}\n`;
   writeFileSync(join(distDir, EXISTENCE_MANIFEST_FILE), body);
   const standalone = join(distDir, "standalone", ".next");
