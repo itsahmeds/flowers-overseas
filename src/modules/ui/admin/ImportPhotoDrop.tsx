@@ -12,16 +12,30 @@
  * browser: they are shown here, never put in a URL. Words arrive as props.
  */
 import { type FormEvent, type ReactElement, useState } from "react";
-import { z } from "zod";
 
 import { adminButtonClass } from "./AdminControls";
 
 /** The photo route's JSON answer; a body of another shape is listed as not added. */
-const PhotoAnswerSchema = z.object({
-  ok: z.boolean().optional(),
-  sku: z.string().optional(),
-  reason: z.string().optional(),
-});
+interface PhotoAnswer {
+  readonly ok?: boolean;
+  readonly sku?: string;
+  readonly reason?: string;
+}
+
+/**
+ * Whether a parsed body is a photo answer. A plain guard rather than zod: zod may not reach a
+ * client graph (spec 004 §13 Q13, `tests/unit/client-message-graph.test.ts`).
+ */
+export function isPhotoAnswer(value: unknown): value is PhotoAnswer {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false;
+  const { ok, sku, reason } = value as Record<string, unknown>;
+  return (
+    (ok === undefined || typeof ok === "boolean") &&
+    (sku === undefined || typeof sku === "string") &&
+    (reason === undefined || typeof reason === "string")
+  );
+}
 
 interface Outcome {
   readonly name: string;
@@ -73,7 +87,8 @@ export function ImportPhotoDrop({
           body,
           headers: { Accept: "application/json" },
         });
-        const answer = PhotoAnswerSchema.parse(await response.json());
+        const answer: unknown = await response.json();
+        if (!isPhotoAnswer(answer)) throw new Error("shape");
         outcome =
           answer.ok === true
             ? { name: file.name, ok: true, detail: answer.sku ?? "" }
