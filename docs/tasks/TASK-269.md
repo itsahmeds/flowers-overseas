@@ -6,6 +6,8 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Binding
 
+**2026-12-09:** the open question that blocked this task is settled by the delegated ruling A-orchestrator-2026-12-09b (PR 698). Read that amendment first; where it and anything below disagree, the amendment wins.
+
 - From TASK-188's brief, Escalations (2026-10-18): B2 replaces the hub intros' closing sentence, but spec 006 §7 and `seed/copy.ts` decision 1 end every description with the one `catalog.floristSentence` (`seed:check`'s `floristSentence` rule). A7 and B2 also change `en` rows the `de`/`pl` drafts hash (`sourceHash`), and open item (v) keeps the `de`/`pl` hub intros byte-identical.
 - Needs, in order: a spec 006 amendment (a hub-only sentence key and an entity-aware rule; a restamp-only draft mode) approved by the founder; then this row is re-planned for the build with AC-38's A7 and B2 cases.
 - Copy headroom is zero; the new sentence is founder-approved copy before it ships.

@@ -6,6 +6,8 @@ file, not the row.
 
 ## Binding
 
+**2026-12-09:** the open question that blocked this task is settled by the delegated ruling A-orchestrator-2026-12-09a (PR 698). Read that amendment first; where it and anything below disagree, the amendment wins.
+
 **Blocked: no approved clause covers this band.** Spec 004 §13 Q18 ("Does text fit between 768
 and 1279 px?") is open: "No AC checks this band". Its default is "a gate in the AC-41 page set at
 768 and 1024 that fails when any text node's box overflows its container or the page scrolls

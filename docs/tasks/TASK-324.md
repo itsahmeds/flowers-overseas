@@ -6,6 +6,8 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Binding
 
+**2026-12-09:** the open question that blocked this task is settled by the delegated ruling A-orchestrator-2026-12-09e (PR 698). Read that amendment first; where it and anything below disagree, the amendment wins.
+
 Spec 044 §12 slice A task 4. Founder approval 2026-10-21: "044 defaults" (every §13 default) and "blog ok" (Appendix A's ten labels); advisor fixes 1 to 5 of `docs/advice/2026-10-21-044-blog.md` applied. The spec is PR 312 and the design PR 319 (`docs/design-044-blog`); dispatch only after both are merged.
 - **ACs owned:** AC-18; test T-18 and T-22's cover variants (`blog-post` and `blog-index` with a cover at 1440 and 390).
 - Depends on TASK-322, TASK-323 and TASK-299 (the photo upload route, provenance and attach).
