@@ -24,7 +24,15 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-08, `routing-no-partner:392` needs an event clock (orchestrator, open):** T-12 moves
+  the router's `order.no_partner_available` event to a wall-clock instant (DST nights, 11:00 and
+  14:00 Warsaw), and `readExhaustion` reads `max(occurred_at)`. `order_event` is append-only and
+  `writeEvent` stamps the database's `now()`, so no test-only write can move it. Choose:
+  (a) production: `transitionWith`/`writeEvent` take an optional `occurredAt` from the routing deps
+  clock (`deps.now()`), so `routeOrder` writes the exhaustion at the injected instant; or (b) test
+  only: T-12 exhausts through the fixture `applyTransition(..., occurredAt)` instead of
+  `routeOrder` (T-11 still proves the router's exhaustion), dropping the two `routeOrder →
+  exhausted` setup assertions inside T-12. Not changed here.
 
 ## Progress
 
@@ -37,10 +45,25 @@ here.
 - 2026-12-08: `business-enquiry`, `catalog-db-providers`, `catalogue-cms-schema`,
   `catalogue-import-apply` rebuilt (re-insert with `updated_at`, closed price row INSERT, admin
   context + signed agreement, seed plan raised instead of DB drift, supersede); green on PG16.
+- 2026-12-08: `finance-balance-030b`, `florist-access`, `occasion-reminders`, both
+  `partners-contract*-030b`, `payouts-admin-read`, `risk-prepay` rebuilt; green on PG16.
+- 2026-12-08: every `withoutTriggers` caller moved (`admin-coverage`, `country-go-live`, `catalog-cms`,
+  `capacity-jobs`, `catalogue-import`, `seed-insert-only`, `catalogue-*`); helper deleted. Scan 25 to 1.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #667, tests only (no `src/`, no migration, no build needed). `order-integrity` AC-36 scan: 25
+lines to 1 (`routing-no-partner:392`, escalated above). Legal paths: admin context
+(`asAdminFixture`) for status flips; `reinserted()` (delete and insert, every guard on) for
+`updated_at`/`uploaded_at`; INSERT with the value (`offboarded_at`, `first_active_at`, closed price
+rows, `insertPlacedOrder({ localeCode })`); supersede for live prices; the attestation switch for
+approved photos (`approvedProductPhoto`); `walkOrderTo(..., occurredAt)` for delivered orders; real
+payment/order rows for a refund; reordering so an immutable row is never deleted. `withoutTriggers`
+is deleted. One fixture change of shape: `admin-coverage`'s florist covering PL and DE (a state
+`partner_coverage_country_check` refuses) is two florists, one per country, with the same mappings.
+Scratch PG16, 18 touched integration files: 247 pass, 2 fail, both red on main before the change
+(`catalog-cms` T-19 ICU "PLN 229.00", `seed-insert-only` AC-13 attestation ledger). Gates: typecheck
+0, lint 0, format:check 0, i18n:check 0, check:no-db 0, codebase:map --check 0.
