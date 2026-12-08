@@ -17,24 +17,24 @@ task actually touches.
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +172 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +32 |
-| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +27 |
+| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +28 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/buyer-providers.test.ts`, `integration/waitlist.test.ts` +3 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +75 |
-| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +199 |
+| `i18n` | The only import path for the i18n module | 003 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +201 |
 | `invoices` | Public barrel for `invoices` (invoice and… | 018 | — |
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +31 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +12 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +24 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +38 |
-| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/airwallex-adapter.test.ts`, `contract/payment-balance.test.ts` +28 |
+| `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/airwallex-adapter.test.ts`, `contract/payment-balance.test.ts` +30 |
 | `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +4 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `integration/search-timing.test.ts` +18 |
 | `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +57 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
-| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +101 |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +102 |
 
 ## Config (`src/config/`)
 
@@ -123,6 +123,9 @@ task actually touches.
 | `(dev)/dev/components/corridor-state-b/page.tsx` | `/dev/components/corridor-state-b` — the… | 007 |
 | `(dev)/dev/components/gated.ts` | The fake providers `/dev/components` renders… | 004 |
 | `(dev)/dev/components/page.tsx` | `/dev/components` — the component gallery (spec… | 004 |
+| `(dev)/dev/components/payment-state-names.ts` | The locales and states `/dev/components/payments… | 013 |
+| `(dev)/dev/components/payment-states.ts` | Fixtures for `/dev/components/payments/{locale}/… | 013 |
+| `(dev)/dev/components/payments/[locale]/[segment]/page.tsx` | `/dev/components/payments/{locale}/{state}`:… | 013 |
 | `(dev)/dev/components/product.ts` | The gallery's fixtures for spec 009's six… | 009 |
 | `(dev)/dev/components/spec-018/[locale]/[surface]/page.tsx` | `/dev/components/spec-018/{locale}/{surface}`:… | 018 |
 | `(dev)/dev/components/spec-018/fixtures.ts` | The spec 018 fixture data: the view models the… | 018 |
@@ -608,12 +611,12 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 675 |
-| `tests/integration/` | 174 |
+| `tests/unit/` | 680 |
+| `tests/integration/` | 175 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 92 |
-| `tests/a11y/` | 19 |
-| `tests/visual/` | 23 |
+| `tests/a11y/` | 20 |
+| `tests/visual/` | 24 |
 | `tests/dev-os/` | 1 |
 | `tests/fixtures/` | 386 |
 | `tests/msw/` | 4 |

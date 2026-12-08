@@ -33,6 +33,7 @@ import {
   type Confirmation,
   type ConfirmedDelivery,
   expressResidenceDefault,
+  type PaymentPreparation,
   paymentStepFor,
   type PlanReview,
   stepPath,
@@ -358,10 +359,55 @@ async function Panel({
       </p>
     );
   }
+  const preparation = prepared.preparation;
+  return ReadyPanel({
+    locale,
+    mode,
+    total,
+    items,
+    billing,
+    preparation,
+    wallets:
+      preparation.processor === "airwallex"
+        ? { applePay: false, googlePay: false }
+        : await walletFlags(),
+    ...(plan === undefined ? {} : { plan }),
+    ...(notice === undefined ? {} : { notice }),
+  });
+}
+
+/**
+ * The panel once the step is prepared: the pre-contract block, the processor's panel (Stripe's
+ * island or the hosted page's), the review notice and the no-script line. Exported for
+ * `/dev/components/payments/{locale}/{state}`, which renders it over a fixture preparation for
+ * spec 013 AC-34's axe and visual runs (TASK-265); the page reaches it only through `Panel`.
+ */
+export async function ReadyPanel({
+  locale,
+  mode,
+  total,
+  items,
+  plan,
+  billing,
+  notice,
+  preparation,
+  wallets,
+}: {
+  readonly locale: LocaleCode;
+  readonly mode: "test" | "live";
+  readonly total: IntegerMoney;
+  readonly items: readonly PreContractItem[];
+  readonly plan?: PlanPreContract;
+  readonly billing: { readonly email: string; readonly name: string } | null;
+  readonly notice?: string;
+  readonly preparation: PaymentPreparation;
+  /** The wallets the Payment Element may offer (spec 013 X.2); `walletFlags()` on the page. */
+  readonly wallets: { readonly applePay: boolean; readonly googlePay: boolean };
+}): Promise<ReactElement> {
+  const all = (await getTranslations({ locale })) as unknown as Translate;
   const messages = Object.fromEntries(
     MESSAGE_KEYS.map((key) => [key, all(key)]),
   );
-  const preparation = prepared.preparation;
   const payLabel = all(
     plan === undefined
       ? "checkout.legal.payButton"
@@ -428,7 +474,7 @@ async function Panel({
         messageKeys={PANEL_MESSAGE_KEYS}
         messages={messages}
         pay={payStepAction}
-        paymentElement={{ billing, wallets: await walletFlags() }}
+        paymentElement={{ billing, wallets }}
         payLabel={payLabel}
         pendingLabel={all("payments.step.submitting")}
         preparation={preparation}
