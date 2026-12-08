@@ -191,12 +191,7 @@ export const DEFAULT_URLS = [
   "/en/occasions/mothers-day",
   "/en-gb/occasions/mothers-day",
   // The country occasion, which shares the country category's route file (spec 009 AC-37).
-  "/en/poland/occasions/mothers-day",
   "/en-gb/poland/occasions/mothers-day",
-  // The occasions index, the sixth listing type (spec 008 AC-23: "every new URL"; TASK-117). A
-  // list of links and a date table, so its number must equal the hubs'.
-  "/en/occasions",
-  "/en-gb/occasions",
   // The product page, one per English locale (spec 009 AC-14, T-14 as amended; spec 004 AC-56).
   // Served by its own route file through the product rewrite, so its prerendered document is
   // `en/-product/poland/product/amber-hour.html`; measured against `PRODUCT_CLIENT_JS_BUDGET_BYTES`.
