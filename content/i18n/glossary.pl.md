@@ -73,3 +73,17 @@ pages use `Ty`; the five legal documents use `Państwo` from first line to last 
 
 The help page's funeral answer stays in English in the draft: sympathy and funeral vocabulary is
 decided by the first review pass (§3) and is not machine-drafted (spec 003 §14 A15 clause 4).
+
+## 6. Shop pages (spec 008)
+
+The words the shop pages use today. `en` §9 states the rule for each.
+
+| `en`                              | `pl`                                               | Note                                                                |
+| --------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| Our order                         | **Nasza kolejność**                                | never "bestsellery", "najpopularniejsze", "polecane"                |
+| Includes VAT and delivery         | **w tym VAT i dostawa**                            | beside every price in a country                                     |
+| from {price}                      | **od {price}**                                     | only before the smallest size's exact price                         |
+| Choose a country to see the price | **Wybierz kraj, aby zobaczyć cenę**                | on a card with no country                                           |
+| Small / Medium / Large            | **Mały / Średni / Duży**                           | the three sizes; the stem count takes the `few`/`many` plural forms |
+| Ordering opens soon               | **Zamówienia wkrótce**                             | the state line of a country not live yet                            |
+| Roses, Mother's Day               | **Róże** (`roze`), **Dzień Matki** (`dzien-matki`) | the segments are `kwiaty` and `okazje`                              |

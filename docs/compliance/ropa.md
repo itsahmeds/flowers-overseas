@@ -95,6 +95,8 @@ media bucket, which is product imagery and not personal data. Row 8 above is the
 row spec 006 §8 requires: it is written now and becomes active the moment the founder supplies a
 photograph of an identifiable person or a named florist's shopfront.
 
+**Spec 008 (country shop, category and occasion pages, the two hubs, the occasions index): no new processing.** The six listing page types render public catalogue content only (spec 008 §8). Their one input is a `GET` sort form carrying a sort key and a page number: no free text, no identifier, nothing that could be personal data in a URL or a log. The server HTML sets and reads no cookie, and no processor is added. Two things later specs put on or beside these pages are recorded under those specs, not here: the `fo_dest` country cookie and the price fill after paint on the country-less hubs (spec 004 §14 A-founder-2026-10-24a; `cookie-register.md`), and the waitlist for a country not live yet, which is on the chooser page (row 31). Spec 008 adds no row.
+
 **Spec 041 (trust, help and legal pages): no new processing.** The ten pages read committed content and config only: no form, no input, no cookie and no processor is added (spec 041 §8). The public cookie notice and, once the company identity is complete, the privacy notice are written from this file, and `tests/unit/legal-pages.test.tsx` fails if a processor named here is missing from them (AC-25). TASK-183 corrected row 2 to the Railway-behind-Cloudflare hosting ADR-0018 chose, and row 3's transfers to follow row 2's.
 
 ## DPAs still to be filed

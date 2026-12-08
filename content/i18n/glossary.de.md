@@ -60,3 +60,17 @@ words. They are the drafts' choices for the native reviewer to confirm, not deci
 
 The drafts use `Sie` throughout (spec 003 §14 A15, "all defaults"). The help page's funeral
 answer stays in English in the draft: Trauerfloristik vocabulary is not machine-drafted (§2).
+
+## 5. Shop pages (spec 008)
+
+The words the shop pages use today. `en` §9 states the rule for each.
+
+| `en`                              | `de`                                             | Note                                        |
+| --------------------------------- | ------------------------------------------------ | ------------------------------------------- |
+| Our order                         | **Unsere Reihenfolge**                           | never "Bestseller", "Beliebt", "Empfohlen"  |
+| Includes VAT and delivery         | **inkl. MwSt. und Versand**                      | beside every price in a country             |
+| from {price}                      | **ab {price}**                                   | only before the smallest size's exact price |
+| Choose a country to see the price | **Wählen Sie ein Land, um den Preis zu sehen**   | on a card with no country                   |
+| Small / Medium / Large            | **Klein / Mittel / Groß**                        | the three sizes                             |
+| Ordering opens soon               | **Bald bestellbar**                              | the state line of a country not live yet    |
+| Roses, Mother's Day               | **Rosen** (`rosen`), **Muttertag** (`muttertag`) | the segments are `blumen` and `anlaesse`    |
