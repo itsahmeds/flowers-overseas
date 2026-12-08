@@ -18097,6 +18097,17 @@
       "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
       "attestedAt": "2026-12-08T02:26:16.000Z",
       "channel": "import"
+    },
+    {
+      "subjectKind": "info_page_file",
+      "subjectRef": "content/pages/en/business.md",
+      "localeCode": "en",
+      "valueHash": "7826bf13eb7ebe0c8f4de380eee62876d630d9017dbe923bb0b6b5fe6a81b213",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #637, TASK-536); the founder did not read this text",
+      "attestedAt": "2026-12-08T02:41:05.000Z",
+      "channel": "import"
     }
   ]
 }
