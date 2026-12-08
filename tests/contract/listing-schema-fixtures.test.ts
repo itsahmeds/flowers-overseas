@@ -11,9 +11,9 @@
  * the page's own document.
  *
  * Eight fixtures: page 1 of each of the six types, plus T-17's **paginated** (page 2 of a country
- * category over twelve products) and **sorted** (the shop root by price, ascending) documents. The
- * window start and the clock are fixed, so the occasions index's dated group and the price order
- * of the sorted fixture do not move with the day.
+ * category over twenty-four products, `LISTING_PAGE_SIZE`) and **sorted** (the shop root by price,
+ * ascending) documents. The window start and the clock are fixed, so the occasions index's dated
+ * group and the price order of the sorted fixture do not move with the day.
  */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -104,18 +104,19 @@ const FIXTURES: Readonly<Record<string, Record<string, unknown>>> = {
     { locale: "en", pageType: "countryShopRoot", country: "poland" },
     { sort: "price-asc" },
   ),
+  // Hand-tied bouquets: a category that fills two pages; roses no longer has a page 2 (TASK-434).
   "listing-country-category.json": await documentFor({
     locale: "en-gb",
     pageType: "countryCategory",
     country: "poland",
-    entity: "roses",
+    entity: "hand-tied-bouquets",
   }),
   "listing-country-category-page-2.json": await documentFor(
     {
       locale: "en-gb",
       pageType: "countryCategory",
       country: "poland",
-      entity: "roses",
+      entity: "hand-tied-bouquets",
     },
     { page: 2 },
   ),

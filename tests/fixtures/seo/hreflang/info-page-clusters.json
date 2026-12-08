@@ -176,6 +176,81 @@
       ]
     },
     {
+      "url": "https://flowersoverseas.com/en/for-florists/how-orders-work",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        }
+      ]
+    },
+    {
+      "url": "https://flowersoverseas.com/en/legal/reviews",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/legal/reviews"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        }
+      ]
+    },
+    {
+      "url": "https://flowersoverseas.com/en/corporate-flowers",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/corporate-flowers"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        }
+      ]
+    },
+    {
       "url": "https://flowersoverseas.com/en-gb/how-it-works",
       "alternates": [
         {
@@ -347,6 +422,81 @@
         {
           "hreflang": "x-default",
           "href": "https://flowersoverseas.com/en/legal/cancellation"
+        }
+      ]
+    },
+    {
+      "url": "https://flowersoverseas.com/en-gb/for-florists/how-orders-work",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/for-florists/how-orders-work"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/for-florists/how-orders-work"
+        }
+      ]
+    },
+    {
+      "url": "https://flowersoverseas.com/en-gb/legal/reviews",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/legal/reviews"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/legal/reviews"
+        }
+      ]
+    },
+    {
+      "url": "https://flowersoverseas.com/en-gb/corporate-flowers",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/corporate-flowers"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/corporate-flowers"
         }
       ]
     }

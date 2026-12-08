@@ -7,7 +7,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": "Strona główna",
           "item": "https://flowersoverseas.com/pl"
         },
         {
@@ -24,7 +24,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": "Strona główna",
           "item": "https://flowersoverseas.com/pl"
         },
         {
@@ -43,7 +43,7 @@
             {
               "@type": "ListItem",
               "position": 1,
-              "name": "Home",
+              "name": "Strona główna",
               "item": "https://flowersoverseas.com/pl"
             },
             {
@@ -165,7 +165,7 @@
             {
               "@type": "ListItem",
               "position": 1,
-              "name": "Home",
+              "name": "Strona główna",
               "item": "https://flowersoverseas.com/pl"
             },
             {
@@ -190,7 +190,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": "Strona główna",
           "item": "https://flowersoverseas.com/pl"
         },
         {
@@ -207,7 +207,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": "Strona główna",
           "item": "https://flowersoverseas.com/pl"
         },
         {
@@ -224,13 +224,175 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": "Strona główna",
           "item": "https://flowersoverseas.com/pl"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Odstąpienie od umowy i zwroty"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Strona główna",
+              "item": "https://flowersoverseas.com/pl"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Dla florystów"
+            }
+          ]
+        },
+        {
+          "@type": "WebPage",
+          "name": "Zlecenia dla kwiaciarni w Europie | Flowers Overseas",
+          "description": "Zamówienia od osób za granicą, które wysyłają kwiaty bliskim w kraju. Ty robisz bukiet i dostarczasz go na miejscu za stałą, ustaloną z góry kwotę.",
+          "url": "https://flowersoverseas.com/pl/dla-kwiaciarni",
+          "inLanguage": "pl"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Czy muszę pracować tylko z Wami?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. Zachowujesz swoją kwiaciarnię, swoich klientów i każdą inną pracę."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy jest jakaś opłata?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. Nie ma opłaty za dołączenie ani opłaty miesięcznej."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Co, jeśli danego dnia mam za dużo pracy?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Odrzuć zamówienie. Nic Cię to nie kosztuje."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kto jest klientem?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "My. Kupujący płaci nam, a każde pytanie czy reklamacja trafia do nas. Nigdy nie musisz upominać się o zapłatę."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy widzę dane kupującego?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. Po przyjęciu widzisz to, czego wymaga dostawa: imię i nazwisko, telefon i adres odbiorcy, treść bileciku i datę."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Co dzieje się z danymi odbiorcy po dostawie?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Używasz ich tylko do dostarczenia tego zamówienia i nie przechowujesz ich potem. Mówi o tym nasza umowa z Tobą."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "W jakim języku przychodzą zamówienia?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Po polsku, niemiecku albo angielsku, jak wolisz."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy potrzebuję zarejestrowanej działalności?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tak. Współpracujemy z zarejestrowanymi kwiaciarniami i florystami i w rozmowie prosimy o numer rejestrowy."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Jak zacząć?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Zgłoś się tutaj albo najpierw zadzwoń lub napisz. Porozmawiamy, ustalimy, ile otrzymujesz za każdy bukiet, i wyślemy Ci zamówienie testowe przed prawdziwym."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Strona główna",
+          "item": "https://flowersoverseas.com/pl"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Dla florystów",
+          "item": "https://flowersoverseas.com/pl/dla-kwiaciarni"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Jak przychodzi do Ciebie zamówienie"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Strona główna",
+          "item": "https://flowersoverseas.com/pl"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Jak sprawdzamy opinie"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Strona główna",
+          "item": "https://flowersoverseas.com/pl"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Regulamin programu poleceń"
         }
       ]
     }
