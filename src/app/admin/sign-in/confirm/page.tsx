@@ -4,11 +4,13 @@
  *
  * A mail scanner's or a chat app's preview fetches this page and burns nothing: the token is
  * consumed only by the button's `POST` to `/admin/api/auth/confirm`. A malformed `t` shows the
- * expired state. `no-referrer`, so the token never leaves in a `Referer`.
+ * expired state. `strict-origin` (`SIGN_IN_REFERRER_POLICY`): the token never leaves in a `Referer`,
+ * and the Continue `POST` carries the page's origin, which the CSRF check needs (QA-02).
  */
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
+import { SIGN_IN_REFERRER_POLICY } from "@/lib/auth/referrer";
 import { ConfirmSignInSchema } from "@/lib/auth/schema";
 import { adminT } from "@/modules/admin";
 import {
@@ -20,7 +22,7 @@ import { Button } from "@/modules/ui";
 
 import { adminEnvironment } from "../../environment";
 
-export const metadata: Metadata = { referrer: "no-referrer" };
+export const metadata: Metadata = { referrer: SIGN_IN_REFERRER_POLICY };
 
 export default async function AdminConfirmPage({
   searchParams,

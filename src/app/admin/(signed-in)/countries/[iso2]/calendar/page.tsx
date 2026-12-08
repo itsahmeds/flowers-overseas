@@ -18,6 +18,7 @@ import { z } from "zod";
 import { OCCASIONS } from "@/config/catalogue/occasions.data";
 import { isCurrencyCode } from "@/config/currencies";
 import {
+  adminOccasionName,
   adminRequestId,
   adminT,
   can,
@@ -110,13 +111,6 @@ function dateWords(date: string, zone: string) {
     short: formatDate(instant, "en", "deliveryDate", zone),
     long: formatDate(instant, "en", "dayMonthYear", zone),
   };
-}
-
-function occasionName(key: string | null): string | undefined {
-  const occasion = OCCASIONS.find((candidate) => candidate.key === key);
-  return occasion === undefined
-    ? undefined
-    : adminT(occasion.labelKey as Parameters<typeof adminT>[0]);
 }
 
 function surchargeText(
@@ -257,7 +251,7 @@ function GridCell({
   readonly selected: boolean;
 }): ReactElement {
   const words = dateWords(day.date, view.timeZone);
-  const occasion = occasionName(day.row?.occasionKey ?? null);
+  const occasion = adminOccasionName(day.row?.occasionKey ?? null);
   const surcharge = surchargeText(day, view.currency);
   const held =
     day.capacity === null || !day.deliveryDay
@@ -389,7 +383,7 @@ function MonthList({
                   {adminT(`admin.calendar.kind.${day.kind}`)}
                 </AdminCell>
                 <AdminCell>
-                  {occasionName(day.row?.occasionKey ?? null) ?? ""}
+                  {adminOccasionName(day.row?.occasionKey ?? null) ?? ""}
                 </AdminCell>
                 <AdminCell align="end">
                   {surchargeText(day, view.currency) ?? ""}
@@ -443,7 +437,7 @@ function SelectedDay({
       ? adminT("admin.calendar.kind.regular")
       : [
           adminT(`admin.calendar.kind.${day.row.kind}`),
-          occasionName(day.row.occasionKey),
+          adminOccasionName(day.row.occasionKey),
         ]
           .filter((part) => part !== undefined)
           .join(" · ");
@@ -566,7 +560,7 @@ function SelectedDay({
               </option>
               {OCCASIONS.map((occasion) => (
                 <option key={occasion.key} value={occasion.key}>
-                  {occasionName(occasion.key)}
+                  {adminOccasionName(occasion.key)}
                 </option>
               ))}
             </select>
@@ -840,7 +834,7 @@ async function SuggestDialog({
           <input type="hidden" name="currency" value={view.currency} />
           <ul className="grid gap-[6px]">
             {suggestions.map((suggestion) => {
-              const label = `${occasionName(suggestion.occasionKey) ?? suggestion.occasionKey}, ${dateWords(suggestion.date, view.timeZone).long}`;
+              const label = `${adminOccasionName(suggestion.occasionKey) ?? suggestion.occasionKey}, ${dateWords(suggestion.date, view.timeZone).long}`;
               const status = adminT(
                 `admin.calendar.suggestDialog.status.${suggestion.status}`,
               );

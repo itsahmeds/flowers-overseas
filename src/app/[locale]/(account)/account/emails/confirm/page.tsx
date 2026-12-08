@@ -8,7 +8,7 @@
  * your account?", both addresses masked, and one button whose `POST` (`./actions.ts`) adds it.
  * With no session or another user's: `account.emails.confirmSignIn` and a link to the account; the
  * token stays valid. A used, expired or malformed token: the line that says so and a link to Your
- * details. `no-referrer` below `/{locale}/account` (`accountHeaderRules()`), so the token never
+ * details. `strict-origin` below `/{locale}/account` (`accountHeaderRules()`), so the token never
  * leaves in a `Referer`. With `account.open` off for the locale: 404.
  */
 import type { Metadata } from "next";

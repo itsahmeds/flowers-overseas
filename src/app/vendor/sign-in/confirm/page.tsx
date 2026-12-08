@@ -4,7 +4,7 @@
  *
  * The emailed link opens this. A mail scanner's or a chat app's preview fetches it and burns
  * nothing: the token is consumed only by the button's `POST` to `{base}/api/auth/confirm`. A
- * malformed `t` shows the expired state. `no-referrer` (the layout), so the token never leaves in
+ * malformed `t` shows the expired state. `strict-origin` (the layout), so the token never leaves in
  * a `Referer`. The language links keep the token on the page they lead to.
  *
  * A one-tap order link (spec 016 §5.2, AC-23; TASK-331): a member who is already signed in, as

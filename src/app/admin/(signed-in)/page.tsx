@@ -51,11 +51,10 @@ export default async function AdminHomePage(): Promise<ReactElement> {
   );
   // Spec 012b §5.3 (TASK-295): changes waiting to publish, and items awaiting this user's review
   // in each locale granted to them. Zero counts are the empty state.
-  const publishing = await publishHomeCounts({
-    userId: session.userId,
-    requestId: await adminRequestId(),
-    roles: session.roles,
-  });
+  const publishing = await publishHomeCounts(
+    { userId: session.userId, requestId: await adminRequestId() },
+    session.roles,
+  );
   const canPublish = can(session.roles, "catalogue.publish");
   // Spec 025 §5.3 (TASK-490): open P1 and P2 alerts, for the people who see the alert log.
   const alerts = can(session.roles, "alerts.view")

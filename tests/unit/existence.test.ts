@@ -11,6 +11,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { emittedRoutePaths } from "../../scripts/existence-manifest";
 import { loadExistenceManifest } from "../../src/lib/existence-load";
 
 import {
@@ -90,12 +91,52 @@ describe("publicPathOf", () => {
     ).toBeUndefined();
   });
 
+  it("QA-28: maps the internal reviews route back to each locale's reviews page", () => {
+    expect(publicPathOf("/en/-reviews")).toBe("/en/reviews");
+    expect(publicPathOf("/en-gb/-reviews")).toBe("/en-gb/reviews");
+    expect(publicPathOf("/de/-reviews")).toBe("/de/bewertungen");
+    expect(publicPathOf("/pl/-reviews")).toBe("/pl/opinie");
+    expect(publicPathOf("/en/-reviews/first")).toBeUndefined();
+  });
+
   it("drops a path outside the [locale] tree and a rewrite target", () => {
     expect(publicPathOf("/api/health")).toBeUndefined();
     expect(publicPathOf("/xx/destinations")).toBeUndefined();
     expect(publicPathOf("/")).toBeUndefined();
     expect(publicPathOf("/en/_tier/amber")).toBeUndefined();
     expect(publicPathOf("/en/poland/%5Fdate")).toBeUndefined();
+  });
+});
+
+describe("emittedRoutePaths (QA-28)", () => {
+  /** The statuses a build stored in its `.meta` files: none for a page, 404 for `notFound()`. */
+  const STATUS: Record<string, number> = {
+    "/en/blumen-fuer-firmen/gesendet": 404,
+    "/de/blumen-fuer-firmen/gesendet": 404,
+    "/en/poland/flower-subscription": 404,
+  };
+  const statusOf = (path: string): number | undefined => STATUS[path];
+
+  it("keeps the routes prerendered as pages and drops the ones prerendered as a 404", () => {
+    expect(
+      emittedRoutePaths(
+        {
+          routes: {
+            "/en/corporate-flowers/sent": {},
+            "/en/blumen-fuer-firmen/gesendet": {},
+            "/de/blumen-fuer-firmen/gesendet": {},
+            "/en/poland/flower-subscription": {},
+            "/en": {},
+          },
+        },
+        statusOf,
+      ),
+    ).toEqual(["/en/corporate-flowers/sent", "/en"]);
+  });
+
+  it("reads a manifest with no routes as none, and refuses one that is not a manifest", () => {
+    expect(emittedRoutePaths({}, statusOf)).toEqual([]);
+    expect(() => emittedRoutePaths({ routes: [] }, statusOf)).toThrow();
   });
 });
 

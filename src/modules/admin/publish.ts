@@ -130,11 +130,14 @@ export interface PublishHomeCounts {
   readonly photosAwaitingReview: number | undefined;
 }
 
+/**
+ * `roles` is its own argument, and only the actor's `userId` and `requestId` go to
+ * `withAdminContext`, whose strict schema refuses any other key (TASK-530, QA-04: a `roles` key
+ * there made `/admin` a 500 for every admin).
+ */
 export async function publishHomeCounts(
-  actor: DbActor & {
-    readonly userId: string;
-    readonly roles: readonly AdminRole[];
-  },
+  actor: DbActor & { readonly userId: string },
+  roles: readonly AdminRole[],
   run: AdminRunner = adminRunner,
 ): Promise<PublishHomeCounts> {
   const manifest = runningManifest();
@@ -142,7 +145,12 @@ export async function publishHomeCounts(
     manifest === null
       ? undefined
       : await existenceDiff({ urls: manifest.urls });
-  return run({ ...actor, action: PUBLISH_ACTIONS.home }, async (db) => {
+  const context = {
+    userId: actor.userId,
+    requestId: actor.requestId,
+    action: PUBLISH_ACTIONS.home,
+  };
+  return run(context, async (db) => {
     const granted = await db
       .select({ locale: reviewerLocale.localeCode })
       .from(reviewerLocale)
@@ -164,7 +172,7 @@ export async function publishHomeCounts(
               ),
             )
             .groupBy(productTranslation.localeCode);
-    const photos = can(actor.roles, "media.review")
+    const photos = can(roles, "media.review")
       ? ((
           await db
             .select({ count: sql<number>`count(*)::int` })

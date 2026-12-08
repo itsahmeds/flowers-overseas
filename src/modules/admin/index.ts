@@ -36,6 +36,7 @@ export {
   adminHomeCounts,
 } from "./home";
 export { ADMIN_LOCALE, adminMessages, adminT } from "./messages";
+export { adminOccasionName } from "./occasion-name";
 // Spec 025 §5.3 (TASK-490): the alert log, its actions and its settings.
 export {
   ADMIN_RESOLUTIONS,

@@ -598,10 +598,10 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 646 |
+| `tests/unit/` | 649 |
 | `tests/integration/` | 170 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 88 |
+| `tests/e2e/` | 89 |
 | `tests/a11y/` | 17 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
