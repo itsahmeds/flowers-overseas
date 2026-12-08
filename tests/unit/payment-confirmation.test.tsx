@@ -14,7 +14,10 @@
  *    `manual_reroute` byte-equal to `routed`; no reason string anywhere;
  *  - AC-47 over the 26 statuses: no "Change" or "Edit", no checkout-step link, no form but the
  *    cancel action; the state file calls no checkout draft action (source scan);
- *  - AC-52: the two-delivery purchase, one `<h1>`, a block per delivery, the masked email once.
+ *  - AC-52: the two-delivery purchase, one `<h1>`, a block per delivery, the masked email once;
+ *  - AC-41's rendered half (T-41; TASK-265): zero `relayMatches` over every state, in `test` and
+ *    `live`, in `en-gb`, `en`, `de` and `pl`; the held-card sentence in `payments.confirmation.paid`
+ *    turns it red.
  */
 import { readFileSync } from "node:fs";
 
@@ -22,6 +25,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { createTranslator } from "next-intl";
+
+import { relayMatches } from "../../src/config/honesty.ts";
 
 import type { LocaleCode } from "../../src/config/locales.ts";
 import type {
@@ -46,6 +51,12 @@ import {
 } from "../../src/modules/payments/confirmation.ts";
 import { STATES } from "../fixtures/order-machine.ts";
 
+/**
+ * Catalogue edits for one case (spec 013 AC-41's injection, TASK-265): dotted key → the text the
+ * renderer reads instead of the catalogue's. Empty outside that case.
+ */
+const catalogueEdits = vi.hoisted(() => new Map<string, string>());
+
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
     locale,
@@ -53,14 +64,25 @@ vi.mock("next-intl/server", () => ({
   }: {
     locale: string;
     namespace?: string;
-  }) =>
-    Promise.resolve(
+  }) => {
+    const messages = structuredClone(
+      loadMessages(locale, MESSAGE_NAMESPACES),
+    ) as Record<string, unknown>;
+    for (const [key, value] of catalogueEdits) {
+      const parts = key.split(".");
+      const leaf = parts.pop() ?? "";
+      let node = messages;
+      for (const part of parts) node = node[part] as Record<string, unknown>;
+      node[leaf] = value;
+    }
+    return Promise.resolve(
       createTranslator({
         locale,
-        messages: loadMessages(locale, MESSAGE_NAMESPACES),
+        messages,
         ...(namespace === undefined ? {} : { namespace }),
       } as Parameters<typeof createTranslator>[0]),
-    ),
+    );
+  },
 }));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
@@ -568,5 +590,80 @@ describe("two deliveries (AC-52)", () => {
       { deliveries: two },
     );
     expect(/<h1[^>]*>([^<]*)<\/h1>/u.exec(html)?.[1]).toBe("Your order");
+  });
+});
+
+describe("relay language in every rendered state (spec 013 AC-41 rendered half, T-41)", () => {
+  const ADMIN = "admin:4c0a7f4e-1d2b-4e5f-8a9b-0c1d2e3f4a5b";
+  const REFUNDED = [
+    { amountMinor: 4590, succeededAt: new Date("2026-10-06T10:00:00Z") },
+  ];
+  const cases: readonly (readonly [string, ConfirmationInput])[] = [
+    ...STATES.map((state) => [state.key, input(state.key)] as const),
+    ...(["cancelled", "cancelled_refunded"] as const).flatMap((status) =>
+      (
+        [
+          ["buyer", "buyer_cancel"],
+          [ADMIN, "buyer_cancel"],
+          [ADMIN, "goodwill"],
+          ["system:routing.no_partner_expiry", "no_partner"],
+        ] as const
+      ).flatMap(([actor, reason]) =>
+        [[], REFUNDED].map(
+          (succeeded) =>
+            [
+              `${status} ${actor} ${String(succeeded.length)}`,
+              input(status, {
+                cancelActor: actor,
+                cancelReason: reason,
+                succeeded,
+              }),
+            ] as const,
+        ),
+      ),
+    ),
+  ];
+
+  async function relayFindings(
+    locale: LocaleCode,
+    mode: "test" | "live",
+  ): Promise<string[]> {
+    const out: string[] = [];
+    for (const [name, source] of cases) {
+      const body = text(await render([source], { locale, mode }));
+      for (const match of relayMatches(body, locale)) {
+        out.push(`${mode} ${name} › ${match.id} › ${match.sentence}`);
+      }
+    }
+    return out;
+  }
+
+  it.each(["en-gb", "en", "de", "pl"] as const)(
+    "%s: zero matches over every state, test and live",
+    async (locale) => {
+      expect(cases.length).toBe(26 + 16);
+      expect([
+        ...(await relayFindings(locale, "test")),
+        ...(await relayFindings(locale, "live")),
+      ]).toEqual([]);
+    },
+  );
+
+  it("the held-card sentence in payments.confirmation.paid turns the case red", async () => {
+    const held = "Your card is held, not charged, until a florist accepts it.";
+    catalogueEdits.set("payments.confirmation.paid", held);
+    try {
+      const body = text(await render([input("paid")]));
+      expect(body).toContain(held);
+      expect(
+        relayMatches(body, "en-gb").map((match) => [match.id, match.match]),
+      ).toEqual([
+        ["until-a-florist", "until a florist"],
+        ["held", "held"],
+        ["accept", "accepts"],
+      ]);
+    } finally {
+      catalogueEdits.clear();
+    }
   });
 });
