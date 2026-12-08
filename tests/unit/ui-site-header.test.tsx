@@ -80,7 +80,7 @@ const MENUS: Record<string, MegaMenuModel> = Object.fromEntries(
 /** The namespaces the header and its menu read. */
 const HEADER_NAMESPACES = [
   "nav",
-  "consent",
+  "languagePopup",
   "company",
   "a11y",
   "common",

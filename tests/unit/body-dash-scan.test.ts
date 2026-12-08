@@ -179,19 +179,8 @@ describe("`PENDING_DASH_KEYS` only shrinks (T-123 c)", () => {
     flat: new Map(Object.entries(values)),
   });
 
-  it("lists only TASK-251's four consent keys, each a key `en` carries", () => {
-    const en = JSON.parse(
-      readFileSync(resolve(repoRoot, "messages/en.json"), "utf8"),
-    ) as unknown;
-    const keys = new Set(stringLeaves(en).map(([key]) => key));
-    for (const entry of PENDING_DASH_KEYS) {
-      expect(keys.has(entry.key), entry.key).toBe(true);
-    }
-    expect(PENDING_DASH_KEYS).toEqual([
-      { key: "consent.essentialLocked", task: "TASK-251" },
-      { key: "consent.cookies.session.purpose", task: "TASK-251" },
-      { key: "consent.cookies.csrf.purpose", task: "TASK-251" },
-    ]);
+  it("is empty: the consent texts it held carry no dash in any locale (QA-13, TASK-535)", () => {
+    expect(PENDING_DASH_KEYS).toEqual([]);
   });
 
   it("skips a listed key while it holds a dash, and names it once it does not", () => {

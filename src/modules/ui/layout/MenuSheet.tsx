@@ -22,8 +22,8 @@
  *
  * **The open Menu (spec 004 §14 A-founder-2026-10-19c clause 3, AC-47; TASK-282;
  * `chrome-mobile.dc.html` item 3A).** While it is open the summary shows a close mark and reads the
- * reviewed "Close" (`consent.close`, reused as A-founder-2026-10-18a reused `nav.categories.label`;
- * no new key), so its accessible name is the close label: CSS (`group-open:`), the same with or
+ * "Close" (`languagePopup.close`, reused as A-founder-2026-10-18a reused `nav.categories.label`;
+ * no new key; not `consent.close`, which stays English on `de` and `pl`, QA-11), so its accessible name is the close label: CSS (`group-open:`), the same with or
  * without JavaScript. With JavaScript on (`html[data-fo-motion]`, `globals.css`) a scrim
  * (`--color-scrim`) dims the page below the header, and the motion module closes the Menu on a tap
  * on it and keeps focus inside the Menu and its summary; on the home, Send flowers closes it, scrolls
@@ -53,7 +53,7 @@ export interface MenuSheetLink {
 export interface MenuSheetProps {
   /** The summary's text, `nav.menu.label`. */
   readonly label: string;
-  /** The open summary's text and accessible name: the reviewed "Close" (`consent.close`). */
+  /** The open summary's text and accessible name: the "Close" of `languagePopup.close`. */
   readonly closeLabel: string;
   /** The links list's accessible name, the category row's (`nav.categories.label`). */
   readonly navLabel: string;
