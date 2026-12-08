@@ -48,8 +48,11 @@ export interface VatLine {
 export interface OrderSummaryItem {
   /** The product's name. */
   readonly name: string;
-  /** "18 stems", "Thu 8 Oct · Warszawa": already formatted. */
-  readonly details: readonly string[];
+  /**
+   * "18 stems", "Thu 8 Oct · Warszawa": already formatted; a line may be an island that follows
+   * the form (step 1's date line, TASK-554).
+   */
+  readonly details: readonly ReactNode[];
   /** The product photograph (`MediaAsset`), when the page has one. */
   readonly image?: ReactNode;
 }
@@ -167,8 +170,9 @@ export function OrderSummaryPanel({
           <b className="font-display text-md block font-(--font-weight-display)">
             <bdi>{item.name}</bdi>
           </b>
-          {item.details.map((detail) => (
-            <span className="text-ink-2 block text-sm" key={detail}>
+          {item.details.map((detail, index) => (
+            // A fixed list in a fixed order, never reordered.
+            <span className="text-ink-2 block text-sm" key={index}>
               {detail}
             </span>
           ))}

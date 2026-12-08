@@ -7,6 +7,7 @@
 export { BlurValidation } from "../../../src/modules/ui/checkout/BlurValidation.tsx";
 export {
   DateTotalsScope,
+  DateTotalsText,
   DateTotalsView,
 } from "../../../src/modules/ui/checkout/DateTotals.tsx";
 export { CardCounter } from "../../../src/modules/ui/checkout/CardCounter.tsx";
