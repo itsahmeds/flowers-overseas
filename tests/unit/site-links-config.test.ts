@@ -35,7 +35,6 @@ import { occasionByKey } from "../../src/config/catalogue/occasions.data.ts";
 import {
   CATEGORY_ROW_LINK_IDS,
   CORRIDOR_LINKS,
-  DEMO_DESTINATION_ISO2,
   BASKET_LINK_ID,
   MASTHEAD_LINK_IDS,
   SEARCH_LINK_ID,
@@ -489,8 +488,6 @@ describe("src/config/site-links.ts", () => {
           link.target.kind === "listingPage",
       ).map((link) => link.id),
     ).toEqual([]);
-    // The home's trending row and shop link still read the demo destination (TASK-386 retires it).
-    expect(DEMO_DESTINATION_ISO2).toBe("PL");
   });
 
   it("restates the catalogue's listing page types for a single listing page", () => {

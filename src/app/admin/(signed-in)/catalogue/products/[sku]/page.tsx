@@ -1320,7 +1320,9 @@ export default async function ProductEditorPage({
       <MarginTab
         view={view}
         actor={actor}
-        country={query.country ?? view.prices[0]?.iso2 ?? "PL"}
+        country={
+          query.country ?? view.prices[0]?.iso2 ?? view.countries[0]?.iso2 ?? ""
+        }
       />
     );
 

@@ -22,6 +22,8 @@ import type { LocaleCode } from "@/config/locales";
 import { getProduct, listAddons, listTiers } from "@/modules/catalog";
 import { formatAddressBlock } from "@/modules/i18n";
 
+import { payoutExampleCountry } from "../../public/payout.ts";
+
 import {
   type FloristOrderView,
   FloristOrderViewSchema,
@@ -45,7 +47,10 @@ function exampleRecipient(): FloristRecipient {
   return {
     fullName,
     phoneE164: e164(phone),
-    addressLines: formatAddressBlock({ street, postcode, city }, "PL"),
+    addressLines: formatAddressBlock(
+      { street, postcode, city },
+      payoutExampleCountry(),
+    ),
     deliveryNote: floristsConfig.example.deliveryNote,
     cardMessage: floristsConfig.example.cardMessage,
   };
@@ -61,11 +66,8 @@ export async function exampleFloristOrderView(
   stage: ExampleStage = "offer",
 ): Promise<FloristOrderView> {
   void locale;
-  const {
-    productId,
-    tier: tierKey,
-    countryIso2,
-  } = floristsConfig.payoutExample;
+  const { productId, tier: tierKey } = floristsConfig.payoutExample;
+  const countryIso2 = payoutExampleCountry();
   const product = await getProduct(productId);
   if (product === null) {
     throw new Error(

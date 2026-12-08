@@ -13,6 +13,7 @@
  * is not a positive integer below the buyer's price, or in another currency, throws, and the page
  * fails to build rather than print a payout above the price.
  */
+import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import {
   floristsConfig,
   type MinorMoney,
@@ -35,13 +36,27 @@ export interface PayoutExampleView {
 export type RetailResolver = (query: {
   readonly productId: string;
   readonly tierKey: string;
-  readonly countryIso: "PL";
+  readonly countryIso: CountryIso2;
 }) => Promise<MinorMoney>;
 
 const catalogueRetail: RetailResolver = async (query) => {
   const price = await resolvePrice(query);
   return { amountMinor: price.amountMinor, currency: price.currency };
 };
+
+/**
+ * The payout example's destination (`floristsConfig.payoutExample.countryIso2`): data, checked
+ * against the country registry here, so no code names it (spec 004 AC-73).
+ */
+export function payoutExampleCountry(): CountryIso2 {
+  const iso2 = floristsConfig.payoutExample.countryIso2;
+  if (!isCountryIso2(iso2)) {
+    throw new Error(
+      `florists payout example: ${iso2} is not a destination of the country registry`,
+    );
+  }
+  return iso2;
+}
 
 export async function payoutExampleView(
   locale: string,
@@ -51,7 +66,7 @@ export async function payoutExampleView(
   const retail = await resolveRetail({
     productId: example.productId,
     tierKey: example.tier,
-    countryIso: example.countryIso2,
+    countryIso: payoutExampleCountry(),
   });
   const config = floristsConfigSchemaFor(retail).parse(floristsConfig);
   const payout = {
