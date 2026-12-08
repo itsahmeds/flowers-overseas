@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 05:30: tests (`tests/e2e/mobile-layout-qa.spec.ts`, three unit files) and the four fixes committed and pushed (draft PR 635). Next: red run on a build of `main`'s `src`, green run on the fix, clean-env build.
 
 ## Result
 
