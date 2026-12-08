@@ -36,6 +36,7 @@ import {
   PAYMENT_METHODS,
 } from "../../src/config/payment-methods.ts";
 import {
+  ACCOUNT_LINK_ID,
   SITE_LINKS,
   SITE_LINK_GROUPS,
   type SiteLinkId,
@@ -96,9 +97,14 @@ function render(node: React.ReactElement, locale = "en"): string {
  * The footer as the locale layout composes it: every info page that does not exist in the locale
  * is `unavailable` (spec 041 AC-21; the imprint, terms and privacy wait for the company), and so
  * are spec 022a's two review links while no review is published and `reviews.invite` is off, the
- * seed's state (`missingReviewLinkIds()` with no database; TASK-373).
+ * seed's state (`missingReviewLinkIds()` with no database; TASK-373), and "Your account" while
+ * `account.open` is off for the locale (`accountLinkShown()`; spec 018 AC-34, TASK-555).
  */
-function layoutView(locale: string, blogIndexExists = false) {
+function layoutView(
+  locale: string,
+  blogIndexExists = false,
+  accountOn = false,
+) {
   return footerView(locale, {
     unavailable: [
       ...missingInfoPageLinkIds(locale),
@@ -106,6 +112,7 @@ function layoutView(locale: string, blogIndexExists = false) {
       REVIEW_POLICY_LINK_ID,
       // Spec 044 §2.8 (TASK-322): no published post in the locale, no Blog link.
       ...(blogIndexExists ? [] : ["blog"]),
+      ...(accountOn ? [] : [ACCOUNT_LINK_ID]),
     ],
   });
 }
@@ -256,6 +263,8 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       "occasions",
       // Spec 018 §5.3 "Chrome" (TASK-339): the lookup.
       "track-order",
+      // Spec 018 §14 C.13 (TASK-555): permission; drawn only while `account.open` is on (AC-34).
+      "account",
       // Spec 041's four trust links (TASK-182).
       "delivery-times",
       "guarantee",
@@ -287,6 +296,30 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
     expect(phase0).not.toMatch(/>Blog</u);
   });
 
+  it("draws 'Your account' after 'Track an order' exactly while the account is on (spec 018 AC-34; TASK-555)", () => {
+    const names = { en: "Your account", de: "Ihr Konto", pl: "Twoje konto" };
+    for (const [locale, name] of Object.entries(names)) {
+      const on = render(
+        <SiteFooter locale={locale} view={layoutView(locale, false, true)} />,
+        locale,
+      );
+      expect(on, locale).toMatch(
+        new RegExp(
+          `href="/${locale}/track"[^>]*>[^<]*</a></li><li><a href="/${locale}/account"[^>]*>${name}</a>`,
+          "u",
+        ),
+      );
+      const off = render(
+        <SiteFooter locale={locale} view={layoutView(locale)} />,
+        locale,
+      );
+      expect(off, locale).not.toContain(`href="/${locale}/account"`);
+      expect(off, locale).not.toContain(`>${name}<`);
+      // "Track an order" stays with the account off (AC-34).
+      expect(off, locale).toContain(`href="/${locale}/track"`);
+    }
+  });
+
   it("draws nothing for a published row whose page does not exist in this locale", () => {
     // **Permission is not existence** (spec 008 AC-20, spec 004 AC-14; TASK-113). `occasions` is
     // published, but a locale with no occasion hub has no occasions index, so the layout marks
@@ -310,6 +343,7 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
             "occasions",
             "destinations",
             "track-order",
+            ACCOUNT_LINK_ID,
             "delivery-times",
             "guarantee",
           ],

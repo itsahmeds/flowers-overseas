@@ -23,6 +23,9 @@
  *     order", which reloads the page without the dialog (a `GET` of the page: with JavaScript off a
  *     `method="dialog"` close would leave the page behind it `inert`). While `cancelDialogOpen` is
  *     true the line is `inert`, and the state marks every other part of `<main>` `inert` too.
+ *  4. `AccountNudge` (TASK-555), on a `live` purchase for a buyer without an owning session while
+ *     `account.open` is on: above the cancel line (and above spec 050's share block), which stays
+ *     the last element of `<main>`.
  *
  * **No refund or failure wording before the press** (AC-9, AC-46): the only refund sentence is
  * the dialog's, and no part names a florist, an acceptance or a hold (AC-39, AC-43). Both steps
@@ -39,7 +42,10 @@ import { checkoutButtonClass, FocusOnMount } from "@/modules/ui/checkout";
 import { PAGE_FRAME } from "@/modules/ui/primitives/layout";
 
 import { ShareTile } from "../../(track)/track/[token]/ShareTile";
-import { cancelOrderAsBuyerAction } from "../checkout/done/actions";
+import {
+  cancelOrderAsBuyerAction,
+  sendAccountLinkAction,
+} from "../checkout/done/actions";
 import type { CancelUiState } from "../checkout/done/buyer-cancel";
 
 /** The four steps' message keys (spec 018 §7 `postPurchase.steps`). */
@@ -208,6 +214,68 @@ export async function PostPurchaseBlock({
         <span>{t("help.hours")}</span>
       </p>
     </div>
+  );
+}
+
+/** `.nudge`: the cornflower-wash row, the line and one button; one column on a phone. */
+const NUDGE =
+  "rounded-field grid items-center gap-x-[24px] gap-y-[12px] px-[20px] py-[18px]";
+
+/**
+ * The account nudge (part 4 of the file header; spec 018 §14 C.6, AC-52; TASK-555;
+ * `confirmation-*.dc.html` "the account nudge"): one line, "Keep this order and your details for
+ * next time.", and "Save to my account", a `<form method="post">` with no field
+ * (`sendAccountLinkAction`, bound to the locale and the reference). After the press, `sent`: the
+ * same place as a leaf-wash status line, "We have emailed you a link to open your account.", with
+ * no address. It says nothing about refunds or about who prepares the order.
+ */
+export async function AccountNudge({
+  locale,
+  reference,
+  sent,
+}: {
+  readonly locale: LocaleCode;
+  readonly reference: string;
+  readonly sent: boolean;
+}): Promise<ReactElement> {
+  const c = await getTranslations({ locale, namespace: "confirmation" });
+  if (sent) {
+    return (
+      <div
+        className={`${NUDGE} bg-leaf-wash grid-cols-[28px_minmax(0,1fr)]`}
+        data-fo-account-nudge="sent"
+        role="status"
+      >
+        <svg
+          aria-hidden="true"
+          className="text-included size-[22px]"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={3}
+          viewBox="0 0 24 24"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+        <p className="text-ui text-ink m-0">
+          {c("postPurchase.accountNudgeSent")}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <form
+      action={sendAccountLinkAction.bind(null, locale, reference)}
+      className={`${NUDGE} bg-sage-wash grid-cols-[minmax(0,1fr)_auto] max-md:grid-cols-1`}
+      data-fo-account-nudge=""
+    >
+      <p className="text-ui text-ink m-0">{c("postPurchase.accountNudge")}</p>
+      <button className={checkoutButtonClass("primary", "sm")} type="submit">
+        {c("postPurchase.accountNudgeButton")}
+      </button>
+    </form>
   );
 }
 

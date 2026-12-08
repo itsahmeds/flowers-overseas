@@ -83,6 +83,7 @@ import {
   SendingToSelector,
 } from "./SendingToSelector.tsx";
 import {
+  headerAccountHref,
   headerAccountItems,
   headerBasketHref,
   headerCurrencyCode,
@@ -193,6 +194,13 @@ export interface SiteHeaderProps {
    */
   readonly basketCurrent?: boolean;
   /**
+   * The buyer account is on for this locale (spec 018 §14 C.13, AC-34; TASK-555): the route
+   * header reads the `account.open` flag and the header then draws the Account icon link before
+   * the Basket from `md`, and as the Menu's first link below it. Off (the default, and wherever
+   * there is no database) the link is absent. The same for every visitor: no session is read.
+   */
+  readonly accountOn?: boolean;
+  /**
    * The results page's words and destination (spec 045 AC-43): its header field holds the query
    * as `value` and the resolved `to`. Decided by the route; absent on every prebuilt page, whose
    * field has no `value` and whose `to` is the URL's destination.
@@ -253,6 +261,7 @@ export function SiteHeader({
   priceClaim = <NoticePriceClaim />,
   switcher = <LocaleSwitcher locale={locale} />,
   basketCurrent = false,
+  accountOn = false,
   searchValue,
 }: SiteHeaderProps): ReactElement {
   const t = useTranslations();
@@ -271,6 +280,10 @@ export function SiteHeader({
   // between the logo and the Menu; from `md` after "Send flowers".
   const basketHref = headerBasketHref(locale);
   const basket = basketHref !== undefined;
+  // The Account link (spec 018 §14 C.13; TASK-555): from `md` an icon at the row's end, before the
+  // Basket; below `md` the Menu's first link (`chrome-*.dc.html`, "Basket and Account").
+  const accountHref = headerAccountHref(locale, accountOn);
+  const accountLabel = t("nav.account.link");
   // The search (spec 045 §14 A-founder-2026-11-08a items 1 and 2; TASK-520): always the search
   // path; the destination is the mega menu's context, the URL's country with a shop (spec 043 §2
   // A's rule), or on the results page the `to` it searched. Never a cookie or a header.
@@ -482,7 +495,7 @@ export function SiteHeader({
 
           {/* The row's end: account and the rest once their pages are published (A20: an entry
               with no page is absent). */}
-          {endItems.length === 0 ? null : (
+          {endItems.length === 0 && accountHref === undefined ? null : (
             <ul
               className="row-start-1 m-0 flex list-none items-center gap-[18px] p-0 max-md:hidden md:col-start-4"
               data-fo-header-end=""
@@ -498,6 +511,20 @@ export function SiteHeader({
                   </a>
                 </li>
               ))}
+              {/* The Account icon (spec 018 §14 C.13, Q23): a plain link, crawlable and `noindex`
+                  at its target, so no `rel`; 44 px, named by `nav.account.link`. */}
+              {accountHref === undefined ? null : (
+                <li>
+                  <a
+                    className={BASKET_LINK}
+                    data-fo-header-item="account"
+                    href={accountHref}
+                  >
+                    <Icon name="user" size={24} strokeWidth={1.8} />
+                    <span className="sr-only">{accountLabel}</span>
+                  </a>
+                </li>
+              )}
             </ul>
           )}
 
@@ -543,11 +570,16 @@ export function SiteHeader({
             // "Close", reused (spec 004 §14 A-founder-2026-10-19c clause 3; no new key). Not `consent.close`:
             // consent copy stays English on `de` and `pl` until a person writes it (QA-11).
             closeLabel={t("languagePopup.close")}
-            links={endItems.map((item) => ({
-              id: item.id,
-              href: item.href,
-              label: registryLabel(t, item.labelKey),
-            }))}
+            links={[
+              ...(accountHref === undefined
+                ? []
+                : [{ id: "account", href: accountHref, label: accountLabel }]),
+              ...endItems.map((item) => ({
+                id: item.id,
+                href: item.href,
+                label: registryLabel(t, item.labelKey),
+              })),
+            ]}
             menu={<MegaMenuAccordions locale={locale} model={megaMenu} />}
             {...(selector === undefined || selectorLabels === undefined
               ? {}

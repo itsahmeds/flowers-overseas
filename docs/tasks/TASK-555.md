@@ -32,7 +32,23 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- Done (PR #695): AC-52 nudge on the live confirmation (form posts only the bound action, T14 to
+  `liveOrderEmail` with return path `/{locale}/account/orders/{ref}`, `?account=sent` status line);
+  AC-34/AC-51 header Account icon and footer "Your account" behind `account.open`
+  (`src/app/[locale]/account-flag.ts`, outside `(account)` so i18n:check passes); RoPA row 47 now
+  points at row 52; TASK-343's AC-34 integration case flipped (nudge in en-gb only once its locale
+  row is on). Deviation: migration `0069_account_link_switch` (data row `link.account`, with down),
+  because every site link needs its seeded switch (`tests/unit/cms-overlays.test.ts`).
+- Local, exit 0: typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check,
+  db:check; 7 touched unit files 159/159; post-purchase-block integration 20/20 on scratch PG16;
+  mutations (nudge removed, flag check removed) turn unit and integration red.
+- Left: the clean-env staging build and `tests/a11y/spec-018.spec.ts` in the build slot (not run);
+  a re-run of the related unit set after the rebase on main; CI (Actions blocked by billing);
+  `## Self-review` in the PR; TASKS row to in_review.
+- Carry-forwards: a flag toggle purges no page (links follow within the 1 h revalidate);
+  the `user` icon differs slightly from the board's; the menu's Account link has no icon; on a
+  basket, one nudge for the first paid delivery (spec silent); the ownership RLS read is unit-only;
+  spec 019's unpublished `sign-in`/`my-orders` links overlap this `account` link.
 
 ## Result
 

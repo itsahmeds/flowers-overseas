@@ -17,6 +17,8 @@ import {
 import { searchPath } from "@/modules/search";
 import { NoticePriceClaim, SiteHeader } from "@/modules/ui";
 
+import { accountLinkShown } from "./account-flag";
+
 /**
  * The search page's language links (spec 045 §6; TASK-402): each launch locale's bare search page,
  * never with the query (no `<a href>` we render carries `q=`).
@@ -96,8 +98,11 @@ export async function RouteHeader({
     segments,
     megaMenu.context,
   );
+  // The Account link (spec 018 §14 C.13, AC-34; TASK-555): only while the account is on here.
+  const accountOn = isLocaleCode(locale) && (await accountLinkShown(locale));
   return (
     <SiteHeader
+      accountOn={accountOn}
       locale={locale}
       megaMenu={megaMenu}
       selector={selector}

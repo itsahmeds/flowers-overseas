@@ -21,22 +21,8 @@ import {
 } from "@/modules/orders/account-orders";
 import { referralsProgrammeOn } from "@/modules/referrals";
 
-/**
- * Whether the account is on for `locale` (AC-34): `account.open` globally, or for that locale.
- * A flag that cannot be read is off (fail closed: the routes answer 404).
- */
-export async function accountOpen(locale: LocaleCode): Promise<boolean> {
-  try {
-    if (await isEnabled("account.open")) return true;
-    return await isEnabled("account.open", { kind: "locale", ref: locale });
-  } catch (error) {
-    logger.warn(
-      { error_name: error instanceof Error ? error.name : "unknown" },
-      "account.flag_unreadable",
-    );
-    return false;
-  }
-}
+// The flag lives in `src/app/[locale]/account-flag.ts` (TASK-555); the site chrome reads it too.
+export { accountOpen } from "../../../account-flag";
 
 /**
  * Whether saved recipients are on (spec 018 §14 C.7.3, C.11; TASK-352): `account.recipients`,

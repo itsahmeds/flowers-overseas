@@ -750,6 +750,9 @@
       "promise": "Unser Frische-Versprechen gilt für die Blumen, wenn sie ankommen."
     },
     "postPurchase": {
+      "accountNudge": "Behalten Sie diese Bestellung und Ihre Angaben für das nächste Mal.",
+      "accountNudgeButton": "In meinem Konto speichern",
+      "accountNudgeSent": "Wir haben Ihnen einen Link zu Ihrem Konto gemailt.",
       "cancelConfirmBody": "Wir erstatten {amount} vollständig.",
       "cancelConfirmNo": "Bestellung behalten",
       "cancelConfirmTitle": "Diese Bestellung stornieren?",
@@ -1544,6 +1547,7 @@
       "sending": "Versand"
     },
     "link": {
+      "account": "Ihr Konto",
       "blog": "Blog",
       "cookies": "Cookies",
       "deliveryAndPayment": "Lieferung und Zahlung",
@@ -1857,6 +1861,7 @@
   },
   "nav": {
     "account": {
+      "link": "Konto",
       "orders": "Meine Bestellungen",
       "signIn": "Anmelden"
     },

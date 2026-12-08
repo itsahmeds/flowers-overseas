@@ -91,9 +91,10 @@ export type ListingPageLinkType = (typeof listingPageLinkTypes)[number];
 /**
  * The transactional pages a chrome entry may name (spec 010 §14 A-founder-2026-10-22; TASK-349):
  * pages whose URL segment is the same English word in every locale (spec 010 §13 Q10). Spec 018's
- * tracking lookup, `/{locale}/track`, joined with TASK-339 (the footer's "Track an order").
+ * tracking lookup, `/{locale}/track`, joined with TASK-339 (the footer's "Track an order"), and
+ * the buyer account, `/{locale}/account`, with TASK-555 (the header's Account, "Your account").
  */
-export const transactionalPages = ["basket", "track"] as const;
+export const transactionalPages = ["basket", "track", "account"] as const;
 export type TransactionalPage = (typeof transactionalPages)[number];
 
 /** A dotted message key (`nav.search.label`, `footer.link.terms`, `common.homeLink`). */
@@ -461,6 +462,19 @@ const siteLinks = [
     published: true,
     owningSpec: "018",
     surfaces: ["footer"],
+  },
+  {
+    // Spec 018 §5.3 "Chrome", §14 C.13 (TASK-555): the buyer account, `/{locale}/account`
+    // (`noindex`, crawlable, no `nofollow`, C.14). Published means "may be linked"; whether the
+    // account is on in a locale is the `account.open` flag's answer, which the layout and the
+    // route header hand in, so with the flag off neither the header's Account icon nor the
+    // footer's "Your account" (after "Track an order") is drawn (AC-34).
+    id: "account",
+    labelKey: "footer.link.account",
+    target: { kind: "transactional", page: "account" },
+    published: true,
+    owningSpec: "018",
+    surfaces: ["header", "footer"],
   },
   {
     id: "delivery-times",
@@ -836,6 +850,7 @@ const siteLinkGroups = [
       "destinations",
       "occasions",
       "track-order",
+      "account",
       "delivery-times",
       "guarantee",
     ],
@@ -887,6 +902,9 @@ export const MASTHEAD_LINK_IDS = [
 
 /** The header's basket link (spec 010 D10): an icon, the `nav.basket` name and the badge slot. */
 export const BASKET_LINK_ID = "basket" satisfies SiteLinkId;
+
+/** The header's Account link (spec 018 §14 C.13, Q23; TASK-555): an icon and `nav.account.link`. */
+export const ACCOUNT_LINK_ID = "account" satisfies SiteLinkId;
 
 /**
  * The basket link's `rel` (spec 010 §14 A-founder-2026-10-22 item 12, AC-70): the page is

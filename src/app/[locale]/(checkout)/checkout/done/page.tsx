@@ -24,6 +24,7 @@ import { SimplePageAnalytics } from "../../../page-analytics";
 import { ConfirmationPage } from "../../_views/ConfirmationView";
 // Spec 013 §5.3 (TASK-263): registers the `test` and `live` states with spec 010's seam.
 import "../../_views/PaymentConfirmation";
+import { accountNudgeSentFrom } from "./account-nudge";
 import { cancelUiStateFrom } from "./buyer-cancel";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,10 @@ export const revalidate = 0;
 
 interface DoneParams {
   readonly params: Promise<{ locale: string }>;
-  /** Spec 018's cancel step (`?cancel=review|refused&line=N`, TASK-340); nothing else is read. */
+  /**
+   * Spec 018's cancel step (`?cancel=review|refused&line=N`, TASK-340) and the account nudge's
+   * sent state (`?account=sent`, TASK-555); nothing else is read.
+   */
   readonly searchParams?: Promise<
     Record<string, string | string[] | undefined>
   >;
@@ -57,13 +61,14 @@ export default async function CheckoutDonePage({
   const confirmation = await confirmationFor(
     isDraftToken(value) ? value : null,
   );
-  const cancel = cancelUiStateFrom((await searchParams) ?? {});
+  const query = (await searchParams) ?? {};
   return (
     <main id="main">
       <ConfirmationPage
-        cancel={cancel}
+        cancel={cancelUiStateFrom(query)}
         confirmation={confirmation}
         locale={locale}
+        nudgeSent={accountNudgeSentFrom(query)}
       />
       <SimplePageAnalytics locale={locale} pageType="checkout_done" />
     </main>

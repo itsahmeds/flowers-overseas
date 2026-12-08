@@ -29,8 +29,11 @@
  *  - **AC-32 (TASK-343):** across every flow above (T-28's cancels and refusals, the refunds on
  *    the fake, the tracking reads), the logger received no token, email, name, phone, street or
  *    postcode (`./support/logger-spy.ts`, which records each call before redaction).
- *  - **AC-34 (TASK-343):** with `account.open` off, a `routed` order's confirmation still renders
- *    the cancel line; with `invoice.issue` off for PL the tile reads "We will email your invoice
+ *  - **AC-34 (TASK-343, TASK-555):** with `account.open` off, a `routed` order's confirmation
+ *    still renders the cancel line and no account nudge; with the flag on for `en-gb` only (read
+ *    through the real flag reader over the test's rows), the `en-gb` confirmation offers "Save to
+ *    my account" above the cancel line and `pl` does not; T14's address is the live order's own
+ *    (`liveOrderEmail`), null for a `test` purchase; with `invoice.issue` off for PL the tile reads "We will email your invoice
  *    shortly." (the refusal itself is `tests/integration/invoices.test.ts`'s `INVOICE_FLAG_OFF`).
  */
 import { createElement } from "react";
@@ -42,6 +45,8 @@ import { createTranslator } from "next-intl";
 import { relayMatches } from "@/config/honesty";
 import { PAYMENT_METHODS } from "@/config/payment-methods";
 import type { LocaleCode } from "@/config/locales";
+import { createFlagReader } from "@/lib/flags";
+import type { Confirmation } from "@/modules/checkout";
 import { formatDate, loadMessages } from "@/modules/i18n";
 import { InvoiceRefusal, issueInvoice } from "@/modules/invoices";
 import { MESSAGE_NAMESPACES } from "@/modules/i18n/messages";
@@ -50,6 +55,7 @@ import {
   dispatchOutbox,
   getConfirmationBlock,
   getTrackingView,
+  liveOrderEmail,
   tracking,
   type ConfirmationBlock,
   type HandlerRegistry,
@@ -106,9 +112,31 @@ vi.mock("next-intl/server", () => ({
     ),
 }));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
+// AC-34 (TASK-555): `account.open` read through the real flag reader over the test's transaction;
+// every other read keeps the module's own reader.
+const flagReader = vi.hoisted(() => ({
+  current: null as null | {
+    isEnabled: (key: never, scope?: never) => Promise<boolean>;
+  },
+}));
+vi.mock("@/lib/flags", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/flags")>();
+  return {
+    ...actual,
+    isEnabled: (...args: Parameters<typeof actual.isEnabled>) =>
+      flagReader.current === null
+        ? actual.isEnabled(...args)
+        : flagReader.current.isEnabled(...(args as [never, never])),
+  };
+});
 
 const { CancelDialog, CancelLine, PostPurchaseBlock } =
   await import("../../src/app/[locale]/(checkout)/_views/PostPurchaseBlock.tsx");
+const { paymentConfirmationRenderer } =
+  await import("../../src/app/[locale]/(checkout)/_views/PaymentConfirmation.tsx");
+const { accountNudgeOffered } =
+  await import("../../src/app/[locale]/(checkout)/checkout/done/account-nudge.ts");
+const { accountOpen } = await import("../../src/app/[locale]/account-flag.ts");
 const { runBuyerCancel } =
   await import("../../src/app/[locale]/(checkout)/checkout/done/buyer-cancel.ts");
 const { NotWorkingView, TrackingPageView } =
@@ -195,6 +223,86 @@ async function renderBlock(
   return renderToStaticMarkup(
     createElement("main", { id: "main" }, ...parts),
   ).replace(/<script>[\s\S]*?<\/script>/gu, "");
+}
+
+/**
+ * AC-34 (TASK-555): the paid `live` confirmation as the done page draws it, with `account.open`
+ * read from `tx`'s flag rows and no owning session (spec 018 §14 C.6).
+ */
+async function renderConfirmation(
+  tx: Tx,
+  orderId: string,
+  locale: LocaleCode,
+): Promise<string> {
+  // The production loader's two reads, as plain SQL on `tx` (a drizzle client over `tx` would
+  // rewrite the shared pool's serializers).
+  flagReader.current = createFlagReader({
+    load: async () => ({
+      flags: (
+        await tx<{ key: string; enabled_default: boolean }[]>`
+          SELECT key, enabled_default FROM feature_flag`
+      ).map((row) => ({ key: row.key, enabledDefault: row.enabled_default })),
+      scopes: (
+        await tx<
+          {
+            flag_key: string;
+            scope: string;
+            scope_ref: string;
+            enabled: boolean;
+          }[]
+        >`SELECT flag_key, scope, scope_ref, enabled FROM feature_flag_scope`
+      ).map((row) => ({
+        flagKey: row.flag_key,
+        scope: row.scope,
+        scopeRef: row.scope_ref,
+        enabled: row.enabled,
+      })),
+    }),
+  });
+  try {
+    const block = await blockOf(runnerOf(tx), orderId, locale);
+    const render = paymentConfirmationRenderer({
+      states: () => Promise.resolve(new Map([[orderId, { kind: "paid" }]])),
+      block: () => Promise.resolve(block),
+      share: () => Promise.resolve(null),
+      origin: () => ORIGIN,
+      nudge: (reference, at) =>
+        accountNudgeOffered(reference, at, {
+          open: accountOpen,
+          ownsOrder: () => Promise.resolve(false),
+        }),
+    });
+    const confirmation = {
+      kind: "placed",
+      mode: "live",
+      total: { amountMinor: 18_900, currency: "PLN" },
+      deliveries: [
+        {
+          orderId,
+          reference: block.reference,
+          sku: null,
+          productName: "Amber Hour",
+          tier: null,
+          countryIso: "PL",
+          recipientName: "Maria",
+          address: "Warszawa",
+          city: "Warszawa",
+          deliveryDate: "2026-10-25",
+          card: null,
+          addonNameKeys: [],
+          dateSurcharge: null,
+          amount: { amountMinor: 18_900, currency: "PLN" },
+          discount: null,
+        },
+      ],
+    } as unknown as Extract<Confirmation, { kind: "placed" }>;
+    const page = await render({ confirmation, locale, cancel: null });
+    return renderToStaticMarkup(
+      createElement("main", { id: "main" }, page),
+    ).replace(/<script>[\s\S]*?<\/script>/gu, "");
+  } finally {
+    flagReader.current = null;
+  }
 }
 
 async function poland(tx: Tx): Promise<string> {
@@ -974,6 +1082,50 @@ describe.skipIf(server.url === undefined)(
         expect(visible(result.html["en-gb"])).not.toContain(
           "Save to my account",
         );
+      });
+
+      it("account.open on for en-gb only: the en-gb confirmation offers the nudge above the cancel line, pl does not", async () => {
+        const result = await rolledBack(scratch.sql, async (tx) => {
+          await tx`UPDATE feature_flag SET enabled_default = false WHERE key = 'account.open'`;
+          await tx`DELETE FROM feature_flag_scope WHERE flag_key = 'account.open'`;
+          const id = await markedOrder(tx);
+          await walkOrderTo(tx, id, "routed");
+          const off = {
+            "en-gb": await renderConfirmation(tx, id, "en-gb"),
+            pl: await renderConfirmation(tx, id, "pl"),
+          };
+          await tx`
+            INSERT INTO feature_flag_scope (flag_key, scope, scope_ref, enabled)
+            VALUES ('account.open', 'locale', 'en-gb', true)`;
+          const on = {
+            "en-gb": await renderConfirmation(tx, id, "en-gb"),
+            pl: await renderConfirmation(tx, id, "pl"),
+          };
+          const test = await markedOrder(tx, "test");
+          return {
+            off,
+            on,
+            email: await liveOrderEmail(id, { executor: runnerOf(tx) }),
+            testEmail: await liveOrderEmail(test, {
+              executor: runnerOf(tx),
+            }),
+          };
+        });
+        for (const html of [...Object.values(result.off), result.on.pl]) {
+          expect(html.match(/data-fo-cancel-line/gu)).toHaveLength(1);
+          expect(html).not.toContain("data-fo-account-nudge=");
+        }
+        const html = result.on["en-gb"];
+        expect(html.match(/data-fo-account-nudge=""/gu)).toHaveLength(1);
+        expect(visible(html)).toContain("Save to my account");
+        expect(html.indexOf("data-fo-account-nudge=")).toBeLessThan(
+          html.indexOf("data-fo-cancel-line"),
+        );
+        expect(html).not.toContain(MARKERS.email);
+        expect(visible(html)).not.toMatch(REFUSAL_FREE);
+        // The address T14 goes to: the live order's own, never a test purchase's.
+        expect(result.email).toBe(MARKERS.email);
+        expect(result.testEmail).toBeNull();
       });
 
       it("invoice.issue off for PL: INVOICE_FLAG_OFF, and the tile reads the pending sentence in en-gb and pl", async () => {

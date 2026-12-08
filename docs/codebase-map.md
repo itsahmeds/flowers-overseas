@@ -16,7 +16,7 @@ task actually touches.
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +7 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +172 |
-| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +32 |
+| `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +33 |
 | `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +28 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/buyer-providers.test.ts`, `integration/waitlist.test.ts` +3 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
@@ -191,7 +191,9 @@ task actually touches.
 | `[locale]/(checkout)/basket/unsubscribe/[token]/page.tsx` | `/{locale}/basket/unsubscribe/{token}` (spec… | 034 |
 | `[locale]/(checkout)/checkout/account-source.ts` | The checkout's one reader of the buyer account… | 010 |
 | `[locale]/(checkout)/checkout/actions.ts` | The checkout page's one server action. Thin glue | 010 |
-| `[locale]/(checkout)/checkout/done/actions.ts` | The confirmation's one server action: the… | 018 |
+| `[locale]/(checkout)/checkout/done/account-nudge-sources.ts` | The account nudge's production reads and its… | 018 |
+| `[locale]/(checkout)/checkout/done/account-nudge.ts` | The confirmation's account nudge, the parts… | 018 |
+| `[locale]/(checkout)/checkout/done/actions.ts` | The confirmation's two server actions | 018 |
 | `[locale]/(checkout)/checkout/done/buyer-cancel.ts` | The confirmation's buyer cancel, the part that… | 018 |
 | `[locale]/(checkout)/checkout/done/page.tsx` | `/{locale}/checkout/done` (spec 010 §2… | 010 |
 | `[locale]/(checkout)/checkout/page.tsx` | `/{locale}/checkout` (spec 010 §2 "The… | 010 |
@@ -285,6 +287,7 @@ task actually touches.
 | `[locale]/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/{segment}/{child}/{grandchild}` —… | 008 |
 | `[locale]/[segment]/[child]/page.tsx` | `/{locale}/{segment}/{child}` — one route file… | 008 |
 | `[locale]/[segment]/page.tsx` | `/{locale}/{segment}` — one route file for one… | 008 |
+| `[locale]/account-flag.ts` | Whether the buyer account is on (spec 018… | 018 |
 | `[locale]/blog-route.tsx` | Spec 044's two public blog pages, head and… | — |
 | `[locale]/blumen-fuer-firmen/gesendet/page.tsx` | `/{locale}/blumen-fuer-firmen/gesendet`: the… | 048 |
 | `[locale]/boom/BoomIsland.tsx` | The throw that reaches `src/app/[locale]/error.t… | 004 |
@@ -611,7 +614,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 683 |
+| `tests/unit/` | 685 |
 | `tests/integration/` | 176 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 97 |

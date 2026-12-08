@@ -17,6 +17,7 @@
  * No database, no `Intl` call, no clock (`pnpm check:no-db`, `fo/no-adhoc-intl`).
  */
 import {
+  ACCOUNT_LINK_ID,
   BASKET_LINK_ID,
   CATEGORY_ROW_LINK_IDS,
   MASTHEAD_LINK_IDS,
@@ -188,6 +189,19 @@ export function headerAccountItems(locale: string): readonly HeaderItem[] {
  */
 export function headerBasketHref(locale: string): string | undefined {
   return siteLinkHref(locale, BASKET_LINK_ID);
+}
+
+/**
+ * The header's Account link (spec 018 §14 C.13, Q23, AC-34, AC-51; TASK-555): `/{locale}/account`
+ * while the account is on for the locale (`accountOn`, the `account.open` flag the route header
+ * reads) and the registry publishes it, else `undefined` (not drawn). The same URL for every
+ * visitor: no session is read, so a cached page stays one document.
+ */
+export function headerAccountHref(
+  locale: string,
+  accountOn: boolean,
+): string | undefined {
+  return accountOn ? siteLinkHref(locale, ACCOUNT_LINK_ID) : undefined;
 }
 
 /** The category row's end cluster (`For florists`, spec 011's), only once its page exists. */

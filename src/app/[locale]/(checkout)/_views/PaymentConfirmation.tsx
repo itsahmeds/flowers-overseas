@@ -21,8 +21,12 @@
  *    delivery in basket order ("Delivery n of m", its own projection line, its recap, spec 018's
  *    block for that order with its cancel line last); then one total.
  *
+ * **The account nudge** (spec 018 §14 C.6, AC-52; TASK-555): on a `live` purchase, for the first
+ * delivery showing the block, while `sources.nudge` offers it (the flag on, no owning session),
+ * above spec 050's share block and the cancel line; `?account=sent` draws its sent line.
+ *
  * **No edits** (AC-47): no "Change" or "Edit", no link to a checkout step, no `<form>` but spec
- * 018's cancel action, and no call to a checkout draft action anywhere in this file. **No refund
+ * 018's cancel action and account nudge, and no call to a checkout draft action anywhere here. **No refund
  * or failure wording on a paid state** (AC-46): the paid heading and arrival line are the only
  * sentences this file adds there; a refund notice renders only in a cancelled delivery's own
  * place. No reason string is ever read for display.
@@ -68,7 +72,10 @@ import {
   registerConfirmationState,
   type Translate,
 } from "./ConfirmationView";
+import { accountNudgeOffered } from "../checkout/done/account-nudge";
+import { ACCOUNT_NUDGE_OFFER } from "../checkout/done/account-nudge-sources";
 import {
+  AccountNudge,
   CancelDialog,
   CancelLine,
   cancelDialogOpen,
@@ -90,6 +97,11 @@ export interface PaymentConfirmationSources {
   readonly share: (orderId: string) => Promise<ShareOffer | null>;
   /** The site origin the invite link is built on. */
   readonly origin: () => string;
+  /**
+   * Spec 018 §14 C.6 (AC-34, AC-52; TASK-555): whether the account nudge shows for the paid
+   * `live` delivery `reference` names (`accountNudgeOffered`: the flag, and no owning session).
+   */
+  readonly nudge: (reference: string, locale: LocaleCode) => Promise<boolean>;
 }
 
 const DATABASE: PaymentConfirmationSources = {
@@ -102,7 +114,25 @@ const DATABASE: PaymentConfirmationSources = {
         )
       : null,
   origin: () => process.env["NEXT_PUBLIC_SITE_URL"] ?? "http://localhost:3000",
+  nudge: (reference, locale) =>
+    accountNudgeOffered(reference, locale, ACCOUNT_NUDGE_OFFER),
 };
+
+/**
+ * Spec 018 §14 C.6 (AC-52; TASK-555): the account nudge of a paid `live` purchase, for the first
+ * delivery that shows spec 018's block, or null (a `test` purchase, none paid, or not offered).
+ */
+async function nudgeSection(
+  sources: PaymentConfirmationSources,
+  confirmation: Placed,
+  reference: string | undefined,
+  locale: LocaleCode,
+  sent: boolean,
+): Promise<ReactElement | null> {
+  if (confirmation.mode !== "live" || reference === undefined) return null;
+  if (!(await sources.nudge(reference, locale))) return null;
+  return AccountNudge({ locale, reference, sent });
+}
 
 /**
  * Spec 050 §5.3 (AC-5): the share block of a paid purchase, after spec 018's block and before the
@@ -246,6 +276,7 @@ async function SingleDelivery({
   locale,
   cancel,
   share,
+  nudge,
 }: {
   readonly confirmation: Placed;
   readonly delivery: ConfirmedDelivery;
@@ -254,6 +285,7 @@ async function SingleDelivery({
   readonly locale: LocaleCode;
   readonly cancel: CancelUiState;
   readonly share: ReactElement | null;
+  readonly nudge: ReactElement | null;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const p = (await getTranslations({
@@ -365,6 +397,16 @@ async function SingleDelivery({
               })}
         />
       </div>
+      {/* Spec 018 C.6 (TASK-555): the account nudge, above the share block and the cancel line. */}
+      {nudge === null ? null : (
+        <div
+          className={`${PAGE_FRAME} pt-[24px]`}
+          data-fo-account-nudge-row=""
+          inert={open}
+        >
+          {nudge}
+        </div>
+      )}
       {share === null ? null : (
         <div className={PAGE_FRAME} inert={open}>
           {share}
@@ -384,6 +426,7 @@ async function ManyDeliveries({
   locale,
   cancel,
   share,
+  nudge,
 }: {
   readonly confirmation: Placed;
   readonly states: readonly ConfirmationState[];
@@ -391,6 +434,7 @@ async function ManyDeliveries({
   readonly locale: LocaleCode;
   readonly cancel: CancelUiState;
   readonly share: ReactElement | null;
+  readonly nudge: ReactElement | null;
 }): Promise<ReactElement> {
   const all = (await getTranslations({ locale })) as unknown as Translate;
   const p = (await getTranslations({
@@ -535,6 +579,15 @@ async function ManyDeliveries({
               {formatMoney(confirmation.total, locale)}
             </bdi>
           </p>
+          {nudge === null ? null : (
+            <div
+              className="w-full"
+              data-fo-account-nudge-row=""
+              inert={anyOpen}
+            >
+              {nudge}
+            </div>
+          )}
           {share === null ? null : (
             <div className="w-full" inert={anyOpen}>
               {share}
@@ -562,10 +615,12 @@ export function paymentConfirmationRenderer(
     confirmation,
     locale,
     cancel,
+    nudgeSent = false,
   }: {
     readonly confirmation: Placed;
     readonly locale: LocaleCode;
     readonly cancel: CancelUiState;
+    readonly nudgeSent?: boolean;
   }): Promise<ReactElement> {
     const ids = confirmation.deliveries.map((delivery) => delivery.orderId);
     const map = await sources.states(ids);
@@ -592,6 +647,15 @@ export function paymentConfirmationRenderer(
       locale,
       blocks.find((entry) => entry?.maskedEmail != null)?.maskedEmail ?? null,
     );
+    const nudge = await nudgeSection(
+      sources,
+      confirmation,
+      paidIndex === -1
+        ? undefined
+        : confirmation.deliveries[paidIndex]?.reference,
+      locale,
+      nudgeSent,
+    );
     // Each part is awaited here, not nested as an async element, so the page is one tree of
     // plain elements whichever renderer draws it (Next, or a test's static renderer).
     const [strip, body] = await Promise.all([
@@ -603,6 +667,7 @@ export function paymentConfirmationRenderer(
             block: block ?? null,
             cancel,
             share,
+            nudge,
             confirmation,
             delivery,
             locale,
@@ -612,6 +677,7 @@ export function paymentConfirmationRenderer(
             blocks,
             cancel,
             share,
+            nudge,
             confirmation,
             locale,
             states: known,

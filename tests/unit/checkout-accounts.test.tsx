@@ -574,7 +574,7 @@ describe("the seams (AC-85)", () => {
     }
   });
 
-  it("under (checkout), only the account source and the sign-out touch the buyer surface", async () => {
+  it("under (checkout), only the account source, the sign-out and the confirmation's nudge touch the buyer surface", async () => {
     const touching = files(new URL("src/app/[locale]/(checkout)/", ROOT))
       .filter((file) =>
         /@\/lib\/auth|checkout-profile|saveRecipientFromOrder/u.test(
@@ -585,6 +585,8 @@ describe("the seams (AC-85)", () => {
     expect(touching.sort()).toEqual([
       "(checkout)/checkout/account-source.ts",
       "(checkout)/checkout/actions.ts",
+      // Spec 018 AC-36's "the confirmation's nudge" read path (§14 C.6; TASK-555).
+      "(checkout)/checkout/done/account-nudge-sources.ts",
     ]);
     const actions = readFileSync(
       new URL("src/app/[locale]/(checkout)/checkout/actions.ts", ROOT),

@@ -238,6 +238,7 @@ describe("the committed migration set", () => {
       "0066_product_rank_signal.sql",
       "0067_customer_user_linked_at.sql",
       "0068_cms_overlays_editors.sql",
+      "0069_account_link_switch.sql",
     ]);
   });
 });
