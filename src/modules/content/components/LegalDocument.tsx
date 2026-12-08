@@ -495,7 +495,14 @@ export function LegalDocumentPage({
             </p>
           )}
           <header className="grid max-w-[980px] gap-[20px]">
-            <Display as="h1" size="display">
+            {/* QA-08: a long German compound ("Empfehlungsprogramms") at the phone size is wider
+                than the card; it hyphenates where the browser can, and breaks rather than
+                widening the page where it cannot. */}
+            <Display
+              as="h1"
+              size="display"
+              className="[overflow-wrap:anywhere] hyphens-auto"
+            >
               {view.h1}
             </Display>
             {document ? <VersionHeader t={t} view={view} /> : null}

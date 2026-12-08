@@ -618,6 +618,88 @@ describe("T-21 / AC-21: the legal links in the footer", () => {
   });
 });
 
+describe("QA-06 (TASK-532): the three gated pages go live in every locale by data alone", () => {
+  const PATHS: Readonly<
+    Record<(typeof LOCALES)[number], Readonly<Record<string, string>>>
+  > = {
+    en: {
+      imprint: "/en/imprint",
+      terms: "/en/legal/terms",
+      privacy: "/en/legal/privacy",
+    },
+    "en-gb": {
+      imprint: "/en-gb/imprint",
+      terms: "/en-gb/legal/terms",
+      privacy: "/en-gb/legal/privacy",
+    },
+    de: {
+      imprint: "/de/impressum",
+      terms: "/de/rechtliches/agb",
+      privacy: "/de/rechtliches/datenschutz",
+    },
+    pl: {
+      imprint: "/pl/dane-firmy",
+      terms: "/pl/informacje-prawne/regulamin",
+      privacy: "/pl/informacje-prawne/polityka-prywatnosci",
+    },
+  };
+
+  function footerHrefs(
+    locale: string,
+    options: Parameters<typeof missingInfoPageLinkIds>[1],
+  ): ReadonlyMap<string, string | undefined> {
+    const view = footerView(locale, {
+      unavailable: missingInfoPageLinkIds(locale, options),
+    });
+    return new Map(
+      [...view.columns, view.legal]
+        .flatMap((group) => group.links)
+        .map((link) => [link.id, link.href]),
+    );
+  }
+
+  it("a complete identity links each page from the footer at the locale's own path, and the page renders", () => {
+    for (const locale of LOCALES) {
+      const hrefs = footerHrefs(locale, WITH_COMPANY);
+      for (const pageId of GATED) {
+        expect(hrefs.get(pageId), `${locale} ${pageId}`).toBe(
+          PATHS[locale][pageId],
+        );
+        const html = render(
+          <LegalDocumentPage view={view(pageId, locale, WITH_COMPANY)} />,
+          locale,
+        );
+        expect(html, `${locale} ${pageId}`).toContain(
+          `data-fo-legal-document="${pageId}"`,
+        );
+      }
+    }
+  });
+
+  it("the committed identity keeps all three out of every footer (the switch is the data)", () => {
+    for (const locale of LOCALES) {
+      const hrefs = footerHrefs(locale, {});
+      for (const pageId of GATED) {
+        expect(hrefs.get(pageId), `${locale} ${pageId}`).toBeUndefined();
+      }
+    }
+  });
+});
+
+describe("QA-08 (TASK-532): a long German compound in the title does not widen the page", () => {
+  it("the legal document's h1 may break inside a word, so its min-content cannot exceed a phone", () => {
+    const referral = legalDocumentView("referral", "de");
+    expect(referral?.h1).toBe("Bedingungen des Empfehlungsprogramms");
+    if (referral === undefined) return;
+    const html = render(<LegalDocumentPage view={referral} />, "de");
+    const h1 =
+      /<h1 class="([^"]*)"[^>]*>Bedingungen des Empfehlungsprogramms</u.exec(
+        html,
+      );
+    expect(h1?.[1]?.split(" ")).toContain("[overflow-wrap:anywhere]");
+  });
+});
+
 describe("T-25 / AC-25: the notices name every processor the RoPA names", () => {
   const ropa = readFileSync(resolve(ROOT, "docs/compliance/ropa.md"), "utf8");
   /** The processor names this project uses, and the RoPA's numbered rows' Recipients cells. */
