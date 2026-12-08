@@ -298,6 +298,14 @@ describe("T-21: every buyer template in every buyer locale", () => {
     );
     expect(visible(eur.html)).toContain("45,90 €");
   });
+
+  // Spec 003 A-orchestrator-2026-12-08a (TASK-542): `en` emails print the sign first, as pages do.
+  it("prints English money sign first in `en`: £45.90, never 45.90 £", () => {
+    const en = renderOrderReceived(PURCHASE, "en");
+    expect(visible(en.html)).toContain("You paid £45.90 ");
+    expect(en.text).toContain("£45.90");
+    expect(`${visible(en.html)}\n${en.text}`).not.toContain("45.90 £");
+  });
 });
 
 /* -------------------------------------------------------------------------- */

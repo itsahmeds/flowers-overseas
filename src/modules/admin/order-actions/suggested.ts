@@ -5,7 +5,10 @@
  * Prefill only: choosing a suggestion fills the amount field and the reason, and never submits.
  * Our prices include delivery, so there is no delivery-fee line to read (§13 Q3's answer):
  *  - `addon_missing`: one suggestion per add-on line, `qty × unit_retail_minor`;
- *  - `substitution_complaint`: 30 % of the product lines' total;
+ *  - `substitution_complaint`: 30 % of the bouquet lines' total: the `product` lines and their
+ *    date `surcharge` lines, because a peak or Sunday fee is part of the bouquet's price on that
+ *    date (spec 024; checkout signs the bouquet with the fee inside and cuts it in two only when
+ *    the order lines are written, TASK-540), so the base is the bouquet amount the buyer paid;
  *  - `late_delivery`: 20 % of the order total.
  * Percentages are integer arithmetic on minor units, rounded half to even. A suggestion that a
  * partial refund could not take (zero, or at or above the remaining balance) is not offered.
@@ -53,6 +56,12 @@ export function percentHalfEven(valueMinor: bigint, percent: bigint): bigint {
   return quotient;
 }
 
+/** The line kinds that make up the bouquet's price: the bouquet and its date fee (TASK-542). */
+const BOUQUET_LINE_KINDS: ReadonlySet<string> = new Set([
+  "product",
+  "surcharge",
+]);
+
 function lineTotalMinor(line: SuggestionLine): bigint {
   return BigInt(line.qty) * line.unitRetailMinor;
 }
@@ -67,15 +76,15 @@ export function suggestedRefunds(
       amountMinor: lineTotalMinor(line),
       lineId: line.id,
     }));
-  const productLinesMinor = order.lines
-    .filter((line) => line.kind === "product")
+  const bouquetLinesMinor = order.lines
+    .filter((line) => BOUQUET_LINE_KINDS.has(line.kind))
     .reduce((sum, line) => sum + lineTotalMinor(line), 0n);
   const all: readonly SuggestedRefund[] = [
     ...addonSuggestions,
     {
       reason: "substitution_complaint",
       amountMinor: percentHalfEven(
-        productLinesMinor,
+        bouquetLinesMinor,
         SUGGESTED_REFUND_PERCENT.substitution_complaint,
       ),
     },
