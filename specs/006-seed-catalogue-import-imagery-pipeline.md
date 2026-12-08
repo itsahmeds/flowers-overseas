@@ -563,3 +563,8 @@ Status: approved with spec 042 by the founder's answer of 2026-10-20, verbatim: 
 **SEO.** No URL, alt or schema change; image transfer on first load is unchanged. **i18n.** No key. **Compliance.** Same approved assets, metadata stripped (AC-12); RoPA unchanged.
 **Owner.** Spec 042's task 042-V (backend-implementer, keeps the breaker: seed data). Tasks 042-3 and 042-5 wait for it.
 
+
+**A12 — `seed:check` gains spec 008's copy rules for slugs and hub intros (§2.3; spec 008 §5.1 amendment request 2, AC-2; TASK-106; recorded by TASK-118).**
+Original: §2.3's copy rules check names, descriptions and alt text, and say nothing about URL slugs or the intros of the destination-less hubs that spec 008 makes into pages.
+Corrected (requested by spec 008 §5.1, approved with spec 008 by the founder on 2026-09-16; built by TASK-106): `pnpm seed:check` refuses a category or occasion with no routed slug in a launch locale (`slug-missing`), a slug that breaks the slug rules, a hub intro outside 40 to 120 words (`intro-word-range`), a hub intro too close to another in the same locale (`intro-distinct`), and a hub intro with a banned word or a written price (`intro-banned-word`, `intro-price-literal`). A delivery-timing claim in an intro is the existing `delivery-timing` rule (A4), extended to German and Polish. Additive to an existing gate; rollback is reverting the rules.
+Raised by: spec 008 §5.1, 2026-09-16; recorded here by TASK-118, 2026-12-08.

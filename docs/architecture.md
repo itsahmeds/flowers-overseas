@@ -283,8 +283,9 @@ third exists only where `ENABLE_DEV_UI` is on), and `/` is none of them:
   the same Brotli total as the locale home. Title, description, robots and canonical come from
   `modules/seo` (`pageIndexability` → `pageMetadata`, `canonicalFor`) and the hreflang cluster from one
   `alternatesFor()` call; the page computes none of them itself.
-- `src/app/[locale]/[segment]/page.tsx` — the depth-2 shared file, today the **all-destinations
-  hub** (spec 007, TASK-092; the occasions index joins it with TASK-113): the parent of every
+- `src/app/[locale]/[segment]/page.tsx` — the depth-2 shared file: the **all-destinations
+  hub** (spec 007, TASK-092) and the **occasions index** (`OccasionsIndexPage`, spec 008 §2 row 14,
+  TASK-113), told apart by `resolveLocalePath()` as at depth 3. The hub is the parent of every
   corridor page and the reason crawl depth from a locale home to a destination is two. Same
   rendering contract as the depth-3 file — ISR `revalidate` 3 600 s, the
   tags of `hubCacheTags()` in `src/lib/cache.ts`, `generateStaticParams()` over the routable locales
@@ -293,6 +294,28 @@ third exists only where `ENABLE_DEV_UI` is on), and `/` is none of them:
   are links is `src/modules/geo`'s `corridorLinkHref()`: the country registry's flag, the
   `site-links.ts` corridor id and the per-locale existence rule, which is the one predicate the
   finder, the destinations grid, the footer column and the corridor breadcrumb also ask.
+- `src/app/[locale]/[segment]/[child]/[grandchild]/page.tsx` — the depth-4 shared file (spec 008
+  §14 A5 one level down; TASK-110, TASK-111): the **country category**
+  `/{locale}/{country}/{shopCategory}/{category}` and the **country occasion**
+  `/{locale}/{country}/{occasions}/{occasion}` (`CountryCategoryPage`, `CountryOccasionPage`).
+  Same contract as depth 3: one `resolveLocalePath()` call, `generateStaticParams()` over
+  `listingPages()` (`localeGrandchildParams()`), ISR 3 600 s; its own `dynamicParams = true` is
+  inert under the `[locale]` layout's `dynamicParams = false`, so an unlisted path is still the
+  router's 404. The product page has the same depth and is rewritten to its own route
+  (`src/lib/product-rewrites.ts`), so this file never imports it. The three country listings
+  mount their head and body through `src/app/[locale]/country-shop-root.tsx` and
+  `src/app/[locale]/country-listing.tsx`, written once for the prebuilt route and the parameter
+  route, and their JSON-LD through `listing-json-ld.tsx` (`BreadcrumbList` and `ItemList` from the
+  same `listingView()` the page renders; no `Product` or `Offer` on a listing).
+- `src/app/[locale]/%5Fquery/[segment]/[child]/page.tsx` and
+  `%5Fquery/[segment]/[child]/[grandchild]/page.tsx` — the **parameter routes** (spec 008 §14 A13,
+  A15 (a); TASK-170, TASK-187): the only route files that read the query string. A listing request
+  carrying `?page=`, `?sort=` or a facet name is rewritten here by `src/lib/listing-rewrites.ts`
+  (a `beforeFiles` rewrite keyed on parameter names only), so the prebuilt routes stay static and
+  keep the router's 404 for every unknown path. Nobody links to `/_query/`; the visitor's address
+  does not change. Sorted and filtered views are `noindex,follow` with a canonical to the bare URL.
+  The `@header` and `@switcher` parallel slots mirror these paths for the header and the language
+  links (spec 043, spec 003).
 - `src/app/not-found.tsx` — the 404 document, in the **x-default** locale from the registry
   (AC-8). Every 404 renders here: an unknown first segment and any unmatched path below a real
   locale alike, always status 404 and never a fabricated locale page.
@@ -584,6 +607,37 @@ the next free numbers once the founder accepts them (spec 012b §12 founder acti
   backup warning while no backup has been verified in 48 hours (`src/modules/admin/backup.ts`).
 - **Operations** are in `docs/runbooks/catalogue.md`; the two personal-data flows are rows 25
   and 26 of `docs/compliance/ropa.md`.
+
+### The listing pages (spec 008)
+
+Six page types, one view model (spec 008 §2, §5.2; TASK-105 to TASK-118). Operations are in
+`docs/runbooks/shop-pages.md`.
+
+- **`catalog`.** `listing.ts`: `listingExists()` and `listingPages()` (the existence set, read by
+  `generateStaticParams`, the sitemaps, every link renderer and the crawl), `listingView()` (the
+  only input to the page, its JSON-LD and its sitemap row), `PRODUCT_COUNT_FLOOR` (6, applied to
+  existence) and `LISTING_PAGE_SIZE` (24), and `writeExistenceSummary()` (the per-locale counts
+  the depth-3 route's `generateStaticParams` prints to the CI step summary). `slugs.ts`:
+  `slugFor()`, `resolveSlug()`, `hasSlug()` over category, occasion and product slugs (the spec
+  005 §14 A8 amendment). `routes.ts`: `resolveLocalePath()`, the one resolver the shared route
+  files call, and their static params. `params.ts`: `listingRequest()`, the parameter policy
+  (redirect, canonical, robots term) for `?page=`, `?sort=` and facet names. `listingSchema.ts`:
+  `listingJsonLd()` (`BreadcrumbList` and `ItemList`, nothing priced). `ui/`: the six page
+  components (`CountryShopRootPage`, `CountryCategoryPage`, `CountryOccasionPage`,
+  `CategoryHubPage`, `OccasionHubPage`, `OccasionsIndexPage`) and their shared parts
+  (`ListingBreadcrumb`, `ListingChrome`, `HubProductsFirst`).
+- **`ui`.** `shop/`: `ProductCard`, `ListingGrid`, `ListingToolbar`, `Pagination`,
+  `ListingEmpty`, `FromPriceChip`, `CategoryChipRow`, and `viewModel.ts`'s
+  `ProductCardViewSchema`, which has no field for a rating, a badge, an old price or a basket.
+  A hub card is `HubCardViewSchema`, which has no price field at all.
+- **`seo`.** The six page types are registered in `PAGE_TYPE_POLICY` and decided by
+  `pageIndexability()`; spec 008 writes no `noindex` branch. `sitemap/categories.ts`,
+  `sitemap/occasions.ts` and `sitemap/listings.ts` build the listing sitemap children from
+  `listingPages()`.
+- **Data.** Category and occasion slugs and hub intros are committed copy
+  (`seed/data/copy/{locale}/{categories,occasions}.json`, checked by `pnpm seed:check`);
+  products, prices and countries are the database's (above). No table and no migration belongs
+  to spec 008.
 
 ## 4. Deferred decisions recorded here
 
