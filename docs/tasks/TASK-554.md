@@ -32,11 +32,28 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: date line through the `DateTotals` island (`followDate`, `DateTotalsText`), view
+  names the checked date; unit tests green, mutations red. Next: CI on PR 688.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 688](https://github.com/itsahmeds/flowers-overseas/pull/688). Step 1's summary date line names
+the checked date (`checkedDate`: a refused post's, the carried date while selectable, else the
+earliest) in the server HTML, JavaScript off too, and follows the radios through TASK-553's island:
+the scope now holds the checked date beside its fee key (`followDate`, pure) and `DateTotalsText`
+shows the server's text for it, each selectable date's text formatted once on the server by the
+shared `formatDate` (`deliveryDate` format, the view's `ZONE`, as every date on the page). The
+scope now wraps step 1 whenever a date is checked, so a calendar of one fee follows as well (it
+wrapped only when fees differed). `OrderSummaryPanel`'s `details` is `ReactNode[]`, keyed by
+position. Other steps still name the saved date. Tests: unit
+`tests/unit/step-one-date-total.test.tsx` +8 (17 in all): `followDate`, `DateTotalsText`, and the
+page's HTML for the preselected date, a peak preselected, a refused post's date, a carried date
+then a change, a change on a one-fee calendar, a change to a peak date (date line and total).
+A change is the island's own `followDate` applied to the server's checked date in a test wrapper
+of the scope (no DOM environment in the unit layer). Mutations: date line back to the saved date,
+6 of 6 page cases red; scope wrap back to fee-only, the one-fee case red. No copy key, migration
+or dependency. No local build (CI's `build`, `budget:client-js`); island weight green in
+`checkout-ui-islands.test.ts`.
