@@ -433,3 +433,21 @@ test.describe("T-13 / AC-13: the cookie page's own button changes the answer", (
     await expect.poll(() => consentCookie(context)).toMatchObject({ a: true });
   });
 });
+
+test.describe("QA-08 (TASK-532): no legal document scrolls sideways on a phone", () => {
+  for (const path of [
+    "/en/legal/referral",
+    "/de/rechtliches/empfehlungsprogramm",
+    "/pl/informacje-prawne/program-polecen",
+  ]) {
+    test(`${path} is no wider than a 390 px viewport`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      const width = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      expect(width).toBe(390);
+    });
+  }
+});
