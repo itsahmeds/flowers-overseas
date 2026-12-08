@@ -63,6 +63,8 @@ export const SCANNED_PATHS = [
   // that needs a database is a gate that stops running.
   "seed/check.ts",
   "seed/check-cases.ts",
+  // TASK-534: the stem-count rule `seed:check` runs, a pure function of the copy records.
+  "seed/stem-counts.ts",
   "seed/budgets.ts",
   // spec 006 AC-1 (TASK-076): the differ and its targets. `pnpm seed:diff` must keep running with
   // no database for as long as spec 002's provisioning is parked — and afterwards, because the
