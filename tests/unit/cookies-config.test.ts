@@ -66,9 +66,8 @@ describe("the register itself (AC-22)", () => {
       "fo_locale",
       "fo_consent",
       "fo_dest",
-      "fo_session",
-      "fo_csrf",
       "fo_currency",
+      "fo_checkout",
       "fo_basket",
       "_ga",
       "_ga_*",
@@ -101,31 +100,46 @@ describe("the register itself (AC-22)", () => {
     );
   });
 
-  it("sets nothing non-essential in Phase 0: every `set` row is essential, browser-written or server-written on uncached responses only", () => {
+  it("sets nothing non-essential: every `set` row is essential, and written by the browser, by the server on uncached responses only, or by Stripe.js", () => {
     for (const entry of COOKIE_REGISTRY.filter(
       (candidate) => candidate.status === "set",
     )) {
       expect(entry.category, entry.name).toBe("essential");
       if (entry.writer === "server") {
         expect(entry.serverScope, entry.name).toBe("uncached");
+      } else if (entry.writer === "third-party-script") {
+        expect(entry.name).toMatch(/^__stripe_(mid|sid)$/u);
       } else {
         expect(entry.writer, entry.name).toBe("browser");
       }
     }
-    // The one server-written row set today is the chooser's (spec 004 §14 A-founder-2026-10-24a).
+    // The server-written rows set today, in register order (TASK-537 lists them all).
     expect(
       COOKIE_REGISTRY.filter(
         (entry) => entry.status === "set" && entry.writer === "server",
       ).map((entry) => entry.name),
     ).toEqual([
       "fo_dest",
+      "fo_currency",
+      "fo_checkout",
+      "fo_basket",
+      "fo_checkout_echo",
       "fo_ref",
       "fo_ref_n",
+      "__Secure-fo-buyer.session-token",
+      "__Secure-fo-buyer.csrf-token",
+      "__Secure-fo-buyer.callback-url",
       // Spec 018 S.8 (TASK-413): the provider sign-in's cookies, after the button is pressed.
       "__Secure-fo-buyer.state",
       "__Secure-fo-buyer.pkce.code_verifier",
       "__Secure-fo-buyer.nonce",
       "__Secure-fo-buyer.pending-link",
+      "__Secure-fo-admin.session-token",
+      "__Secure-fo-admin.csrf-token",
+      "__Secure-fo-admin.callback-url",
+      "__Secure-fo-florist.session-token",
+      "__Secure-fo-florist.csrf-token",
+      "__Secure-fo-florist.callback-url",
     ]);
     // The analytics and marketing rows exist so the disclosure is complete before the tag does
     // (spec 004 §2); none of them is set today.

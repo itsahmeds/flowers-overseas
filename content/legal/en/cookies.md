@@ -2,13 +2,16 @@
 seoTitle: "Cookies"
 seoDescription: "The cookies this website sets or plans to set, what each one is for, how long it is kept, and how to change your choice."
 h1: "Cookies"
-version: "0.3.0"
+version: "0.4.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.4.0"
+    date: "2026-12-08"
+    summary: "Listed every cookie the website sets today: the basket and checkout cookies, the currency you save in your account, the sign-in cookies, the staff sign-in cookies, and Stripe's two payment cookies."
   - version: "0.3.0"
     date: "2026-12-01"
     summary: "Added fo_ref and fo_ref_n, which keep a friend's referral discount until checkout once the referral programme is on."
@@ -42,7 +45,7 @@ interim:
     - what-else-this-website-records
   heading: "Your personal data"
 source: human
-updatedAt: "2026-12-01"
+updatedAt: "2026-12-08"
 ---
 
 ## What a cookie is {#what-a-cookie-is}
