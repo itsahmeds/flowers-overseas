@@ -112,7 +112,9 @@
       "seoTitle": "Romantic flowers: red roses and peonies delivered",
       "seoDescription": "Red roses, deep pink peonies and rose arrangements in a vase, nine to twenty-one stems. A card in your own words is free.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
+      "reviewedAt": "2026-12-08T02:26:16Z",
       "sourceHash": "4a78c61c2acdd42e4560b306a434d6f3df9bd459a8f3b34c4d66b52826a1c8e1"
     },
     {
@@ -228,7 +230,9 @@
       "seoTitle": "Roses delivered across Europe: red, pink and white",
       "seoDescription": "Roses in red, pink, white, orange and pastel, hand-tied in five to twenty-one stems, plus vase arrangements and tributes.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
+      "reviewedAt": "2026-12-08T02:26:16Z",
       "sourceHash": "10d3c3aab5d319a37443fc286656f485e9ef55933c8160383ac98d6ba994dd41"
     },
     {
@@ -254,7 +258,9 @@
       "seoTitle": "Lilies delivered across Europe: white and pink",
       "seoDescription": "Oriental lilies in white and pink, in sheaves of five to fifteen stems or a glass vase. Strongly scented; buds open over days.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
+      "reviewedAt": "2026-12-08T02:26:16Z",
       "sourceHash": "05e14f887f4b8fa30790a691136ee9490d9f6858708f03c6f3ec85fa2ba83bbb"
     },
     {
@@ -282,7 +288,9 @@
       "seoTitle": "Sunflowers delivered across Europe",
       "seoDescription": "Sunflowers in five, nine or fifteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses. Summer and early autumn.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
+      "reviewedAt": "2026-12-08T02:26:16Z",
       "sourceHash": "c1d9c98d4ad9b32f1589e58c5adb8e526861ca102ae0a4a44c6ca649296fc2a1"
     },
     {
@@ -308,7 +316,9 @@
       "seoTitle": "Gerberas delivered across Europe",
       "seoDescription": "Gerberas in vibrant and mixed colour, eleven to twenty-one stems, or a low pot for a desk. No scent, long-lasting in a warm room.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
+      "reviewedAt": "2026-12-08T02:26:16Z",
       "sourceHash": "3e217d098ae51dcefb01ac958151c659212c74bba494eb8aa8d42824f650b713"
     },
     {
@@ -321,7 +331,9 @@
       "seoTitle": "Mixed flower bouquets delivered across Europe",
       "seoDescription": "Bouquets with no fixed recipe, built from that morning's market inside the colour and size you choose. Eleven to twenty-one stems.",
       "translationStatus": "human",
-      "reviewed": false,
+      "reviewed": true,
+      "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; TASK-538 recorded it (PR #638, TASK-534); the founder did not read this text",
+      "reviewedAt": "2026-12-08T02:26:16Z",
       "sourceHash": "db12298de5b64e7a738a3cbeca75ddd3764b2430d0acd821d08cb4fabe86b0fc"
     }
   ]
