@@ -64,7 +64,7 @@ One dated bullet per `/review`, newest last.
 
 ## Progress
 
-_Not started._
+- 2026-12-09: the measure (`tests/support/text-fit.ts`), its fixture cases and the 144-load gate with the four named cases pushed red-first (PR 701, draft).
 
 ## Result
 
