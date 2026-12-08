@@ -31,7 +31,7 @@ task actually touches.
 | `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +4 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
-| `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `unit/commerce-crawl-gates.test.tsx` +17 |
+| `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `integration/search-timing.test.ts` +18 |
 | `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +57 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
 | `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +100 |
@@ -606,13 +606,13 @@ task actually touches.
 | Layer | Files |
 |---|---|
 | `tests/unit/` | 668 |
-| `tests/integration/` | 172 |
+| `tests/integration/` | 173 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 92 |
-| `tests/a11y/` | 17 |
+| `tests/a11y/` | 18 |
 | `tests/visual/` | 23 |
 | `tests/dev-os/` | 1 |
-| `tests/fixtures/` | 385 |
+| `tests/fixtures/` | 386 |
 | `tests/msw/` | 4 |
 
 ## Where does X live?
