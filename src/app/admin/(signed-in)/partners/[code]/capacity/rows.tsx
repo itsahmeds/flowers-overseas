@@ -11,18 +11,11 @@
  * and "This florist marked the day as a day off." English only (spec 012 §13 Q9); dates on the
  * destination's clock at noon, so no DST change moves one.
  */
-import { createTranslator } from "next-intl";
 import type { ReactElement } from "react";
 
-import { OCCASIONS } from "@/config/catalogue/occasions.data";
-import { ADMIN_LOCALE, adminT } from "@/modules/admin";
+import { ADMIN_LOCALE, adminOccasionName, adminT } from "@/modules/admin";
 import { addDays, instantAt } from "@/modules/geo";
-import {
-  formatDate,
-  formatDateParts,
-  formatList,
-  loadMessages,
-} from "@/modules/i18n";
+import { formatDate, formatDateParts, formatList } from "@/modules/i18n";
 import {
   type WeekdayRule,
   regularDeliveryDay,
@@ -50,17 +43,6 @@ export function adminDayLabel(date: string, zone: string): string {
     "deliveryDate",
   );
   return `${weekday} ${formatDate(instant, ADMIN_LOCALE, "dayMonthYear", zone)}`;
-}
-
-/** The occasion's English name from the public catalogue, or none for an unknown key. */
-function occasionName(key: string | null): string | undefined {
-  const occasion = OCCASIONS.find((candidate) => candidate.key === key);
-  if (occasion === undefined) return undefined;
-  const catalog = createTranslator({
-    locale: ADMIN_LOCALE,
-    messages: loadMessages(ADMIN_LOCALE, ["catalog"]),
-  }) as unknown as (key: string) => string;
-  return catalog(occasion.labelKey);
 }
 
 /** The country's usual delivery weekdays in words: "Monday to Saturday", or a list. */
@@ -186,7 +168,7 @@ export function adminDayRowView(
     input.zone,
     "deliveryDate",
   );
-  const occasion = occasionName(row.occasionKey);
+  const occasion = adminOccasionName(row.occasionKey);
   const status = {
     open: adminT("admin.partners.capacity.booked", {
       booked: row.booked,
