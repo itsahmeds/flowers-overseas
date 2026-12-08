@@ -252,7 +252,8 @@ export function ProductPage({
           flower: messageFor(t, view.h1.flowerKey),
         });
   // "What the price does not include" names the vase, so it renders only where the vase is not in
-  // the price, and only beside a photograph (TASK-126 E-5).
+  // the price, and only beside a photograph (TASK-126 E-5). It says nothing about the photograph,
+  // which may or may not show a vase (QA-10, TASK-534).
   const excludes = !view.product.vaseIncluded && view.gallery.kind === "photos";
   const freshness = view.trust.includes("freshnessGuarantee");
 

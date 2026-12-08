@@ -815,8 +815,8 @@ describe("AC-21: one all-in price with its formula, VAT and delivery rows, and t
     expect(render(fresh)).not.toContain("data-fo-fx-notice");
   });
 
-  // The vase sentence ("…The photograph is styled with one…") is about a photograph, so it renders
-  // only beside one (TASK-126 E-5, ruled 2026-10-03); the vase itself stays a priced add-on row.
+  // The vase sentence renders only beside a photograph (TASK-126 E-5, ruled 2026-10-03), where a
+  // picture could otherwise suggest one; the vase itself stays a priced add-on row.
   // Each case below differs from the rendering branch by exactly one input.
   const EXCLUDES = (
     loadMessages("en", ["product"]) as { product: { excludes: string } }
@@ -828,6 +828,21 @@ describe("AC-21: one all-in price with its formula, VAT and delivery rows, and t
     expect(view.product.vaseIncluded).toBe(false);
     const excludes = block(render(view), "data-fo-price-excludes");
     expect(readable(excludes)).toBe(EXCLUDES);
+  });
+
+  // QA-10 (`docs/audits/qa-2026-12-08.md`; TASK-534): the sentence used to say "The photograph is
+  // styled with one", and the bouquet photographs show no vase. It now names only what the price
+  // leaves out, which is true whatever the photograph shows.
+  it("QA-10: the vase sentence claims nothing about the photograph, in every locale", async () => {
+    const view = await viewOf("en", "PL", AMBER, { now: IN_WINDOW });
+    expect(readable(block(render(view), "data-fo-price-excludes"))).toBe(
+      "What the price does not include: a vase.",
+    );
+    const excludesIn = (locale: string): string =>
+      (loadMessages(locale, ["product"]) as { product: { excludes: string } })
+        .product.excludes;
+    expect(excludesIn("de")).toBe("Was der Preis nicht enthält: eine Vase.");
+    expect(excludesIn("pl")).toBe("Czego cena nie obejmuje: wazonu.");
   });
 
   it("omits the vase sentence on the no-photo placeholder, and keeps the vase in the add-on list", async () => {
