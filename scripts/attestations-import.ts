@@ -277,7 +277,14 @@ async function importContext(tx: Tx): Promise<void> {
   await tx`SELECT set_config('app.audit_action', 'review.import', true)`;
 }
 
-/** Every import row of the ledger, in the file's form and a stable order. */
+/**
+ * Every import row of the ledger, in the file's form and a stable order.
+ *
+ * The order is byte order (`COLLATE "C"`), so the file is the same whatever collation the
+ * database was created with (CI's `postgres:16` defaults to `en_US.utf8`). A blog
+ * revision is left out: it is referenced by a database id, so it cannot be replayed into another
+ * database, and `db:seed` approves its own fixture (spec 044 §5.1, `seed/blog.ts`).
+ */
 export async function readImportedLedger(
   sql: Sql | Tx,
 ): Promise<AttestationsFile> {
@@ -297,8 +304,10 @@ export async function readImportedLedger(
            attester_name,
            to_char(attested_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS attested_at
     FROM review_attestation
-    WHERE channel = 'import'
-    ORDER BY subject_kind, subject_ref, locale_code NULLS FIRST, attested_at, value_hash, decision`;
+    WHERE channel = 'import' AND subject_kind <> 'blog_post_revision'
+    ORDER BY subject_kind COLLATE "C", subject_ref COLLATE "C",
+             locale_code COLLATE "C" NULLS FIRST, attested_at, value_hash COLLATE "C",
+             decision COLLATE "C"`;
   return AttestationsFileSchema.parse({
     version: 1,
     source: "import",
