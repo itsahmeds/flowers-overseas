@@ -36,7 +36,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 06:36: AC-73 scan (`tests/support/country-literal-scan.ts`, `tests/unit/no-country-in-code.test.ts`) red on main (12 literals), green after: corridor links derived from the registry, `DEMO_DESTINATION_ISO2` deleted, payout example and margin tab read their country from data. PR 641 draft.
+- 2026-12-08 07:00: new-country fixture (`tests/fixtures/shop/new-country/`: Austria as registry rows, prices, names, a guide) built in the slot; AC-108 e2e (`tests/e2e/activation-counts.spec.ts`) and AC-112 unit (`tests/unit/commerce-copy-keys.test.ts`) written. Next: fixture `check`/`serve`, clean build, the counts against a scratch-database origin.
 
 ## Result
 

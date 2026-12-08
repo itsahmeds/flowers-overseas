@@ -19,6 +19,8 @@ import { join, relative } from "node:path";
 
 import { COUNTRIES } from "../../src/config/countries.ts";
 
+import { REGISTRY_DATA } from "./registry-data.ts";
+
 const ROOT = join(import.meta.dirname, "../..");
 
 /** One literal the scan found: where, what kind, and the source line. */
@@ -30,15 +32,7 @@ export interface CountryLiteral {
   readonly text: string;
 }
 
-/**
- * The spec's exclusions (item 13): the registry data and generated files. Tests live outside
- * `src/`, and `messages/` is outside it too.
- */
-export const REGISTRY_DATA: readonly RegExp[] = [
-  /^src\/config\/catalogue\/[^/]+\.data\.ts$/u,
-  /^src\/config\/countries[^/]*\.ts$/u,
-  /\.generated\.tsx?$|(?:^|\/)generated\//u,
-];
+export { REGISTRY_DATA };
 
 /**
  * Reviewed uses that are not a destination in code, each with the reason. A file here may name a
