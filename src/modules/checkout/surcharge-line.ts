@@ -9,7 +9,10 @@
  * line's reduction share spread over the two by spec 047's largest remainder (ties to the
  * bouquet). Integers only; the two lines sum to the signed amount, the two shares to the share.
  */
+import { type IntegerMoney, IntegerMoneySchema } from "@/modules/catalog";
 import { allocateDiscount } from "@/modules/discounts";
+
+import type { DateSurchargePart, DraftLine } from "./pricing";
 
 /** One order line's money: its price and its share of the reductions, in minor units. */
 export interface LineMoney {
@@ -67,5 +70,26 @@ export function splitDateSurcharge(input: {
       retailMinor: surcharge.grossMinor,
       shareMinor: surcharge.shareMinor,
     },
+  };
+}
+
+/**
+ * A bouquet summary line as the pages draw it: the bouquet at the signed amount less the fee,
+ * then the fee, so the two rows sum to the signed amount; one row when the date adds nothing.
+ */
+export function bouquetRows(entry: Extract<DraftLine, { kind: "product" }>): {
+  readonly bouquet: IntegerMoney;
+  readonly fee: DateSurchargePart | null;
+} {
+  const fee = entry.dateSurcharge;
+  return {
+    bouquet:
+      fee === null
+        ? entry.amount
+        : IntegerMoneySchema.parse({
+            amountMinor: entry.amount.amountMinor - fee.amount.amountMinor,
+            currency: entry.amount.currency,
+          }),
+    fee,
   };
 }

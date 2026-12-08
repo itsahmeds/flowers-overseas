@@ -20,6 +20,7 @@ import { type CountryIso2 } from "@/config/countries";
 import {
   type IntegerMoney,
   IntegerMoneySchema,
+  dateSurcharges,
   getProduct,
   listTiers,
 } from "@/modules/catalog";
@@ -53,6 +54,14 @@ export interface ConfirmedDelivery {
   } | null;
   /** The add-ons' name keys, in the catalogue's order. */
   readonly addonNameKeys: readonly string[];
+  /**
+   * Spec 024 AC-8, spec 010 AC-16 (TASK-540): the order's `surcharge` line (the date's fee as
+   * charged) and the key that names it; `null` when the date added nothing.
+   */
+  readonly dateSurcharge: {
+    readonly amount: IntegerMoney;
+    readonly labelKey: string;
+  } | null;
   /** What was charged for this delivery: the order's `buyer_total_minor`. */
   readonly amount: IntegerMoney;
   /**
@@ -76,6 +85,24 @@ export type Confirmation =
 
 const AddonRow = z.object({ order_id: z.uuid(), key: z.string() });
 
+/**
+ * The fee's name when the destination's calendar no longer names the date's surcharge (a row
+ * retired after the order): the invoice's own word for a `surcharge` line.
+ */
+export const SURCHARGE_FALLBACK_LABEL_KEY = "invoice.line.surcharge";
+
+/** The key naming the date's surcharge: the calendar's, as the date picker showed it. */
+async function surchargeLabelKey(
+  countryIso: CountryIso2,
+  date: string,
+): Promise<string> {
+  const [surcharge] = await dateSurcharges(countryIso, {
+    from: date,
+    to: date,
+  }).catch(() => []);
+  return surcharge?.labelKey ?? SURCHARGE_FALLBACK_LABEL_KEY;
+}
+
 const OrderRow = z.object({
   id: z.uuid(),
   mode: z.enum(["demo", "test", "live"]),
@@ -95,6 +122,7 @@ const OrderRow = z.object({
   tier_key: z.string().nullable(),
   code_snapshot: z.string().nullable(),
   discount_minor: z.coerce.number().int().positive().nullable(),
+  surcharge_minor: z.coerce.number().int().nonnegative().nullable(),
 });
 
 /**
@@ -124,7 +152,9 @@ export async function confirmationFor(
       SELECT o.id, o.mode, c.iso2, o.delivery_date::text AS delivery_date,
              o.buyer_total_minor::text AS buyer_total_minor, o.buyer_currency_code,
              o.recipient_snapshot, p.sku, ol.tier_key,
-             od.code_snapshot, od.amount_minor::text AS discount_minor
+             od.code_snapshot, od.amount_minor::text AS discount_minor,
+             (SELECT sum(s.unit_retail_minor * s.qty) FROM order_line s
+               WHERE s.order_id = o.id AND s.kind = 'surcharge')::text AS surcharge_minor
         FROM "order" o
         JOIN country c ON c.id = o.destination_country_id
         JOIN checkout_draft_line l ON l.order_id = o.id
@@ -187,6 +217,19 @@ export async function confirmationFor(
       addonNameKeys: chosenAddonNameKeys(
         addonKeysByOrder.get(order.id) ?? new Set<string>(),
       ),
+      dateSurcharge:
+        order.surcharge_minor === null || order.surcharge_minor === 0
+          ? null
+          : {
+              amount: IntegerMoneySchema.parse({
+                amountMinor: order.surcharge_minor,
+                currency: order.buyer_currency_code,
+              }),
+              labelKey: await surchargeLabelKey(
+                order.iso2 as CountryIso2,
+                order.delivery_date,
+              ),
+            },
       amount: IntegerMoneySchema.parse({
         amountMinor: order.buyer_total_minor,
         currency: order.buyer_currency_code,

@@ -140,6 +140,7 @@ function placed(
         deliveryDate: "2026-10-08",
         card: null,
         addonNameKeys: [],
+        dateSurcharge: null,
         amount: { amountMinor: 4590, currency: "GBP" },
         // Spec 047 (TASK-447): no discount on this delivery.
         discount: null,

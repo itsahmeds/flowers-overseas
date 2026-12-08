@@ -38,6 +38,7 @@ import {
   type StepOutcome,
   assessBasket,
   checkoutScreen,
+  confirmationFor,
   draftTokenFromCookieHeader,
   loadDraft,
   placeBasket,
@@ -394,6 +395,19 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
             discount: "0",
           },
         ]);
+        // The confirmation recaps the same line, named by the calendar's key.
+        const confirmed = await confirmationFor(token, at(3), connection);
+        expect(
+          confirmed.kind === "placed"
+            ? confirmed.deliveries[0]?.dateSurcharge
+            : confirmed.kind,
+        ).toStrictEqual({
+          amount: {
+            amountMinor: dated.amountMinor - undated.amountMinor,
+            currency: "GBP",
+          },
+          labelKey: "catalog.surcharge.peakDay",
+        });
       });
     });
   });

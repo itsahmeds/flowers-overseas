@@ -37,6 +37,7 @@ import {
   type CheckoutScreen,
   type DiscountEcho,
   type DraftLine,
+  bouquetRows,
   type ReductionsChangedEcho,
   type DiscountRefusal,
   type PlanReview,
@@ -1536,31 +1537,20 @@ function bouquetSummaryLines(
   label: string,
   all: Translate,
 ): SummaryLine[] {
-  const fee = entry.dateSurcharge;
-  const bouquet: SummaryLine = {
-    id: `l${String(index)}`,
-    label,
-    amount: {
-      kind: "money",
-      money:
-        fee === null
-          ? entry.amount
-          : {
-              amountMinor: entry.amount.amountMinor - fee.amount.amountMinor,
-              currency: entry.amount.currency,
-            },
-    },
-  };
-  return fee === null
-    ? [bouquet]
-    : [
-        bouquet,
-        {
-          id: `l${String(index)}-surcharge`,
-          label: all(fee.labelKey),
-          amount: { kind: "money", money: fee.amount },
-        },
-      ];
+  const { bouquet, fee } = bouquetRows(entry);
+  const id = `l${String(index)}`;
+  return [
+    { id, label, amount: { kind: "money", money: bouquet } },
+    ...(fee === null
+      ? []
+      : [
+          {
+            id: `${id}-surcharge`,
+            label: all(fee.labelKey),
+            amount: { kind: "money", money: fee.amount } as const,
+          },
+        ]),
+  ];
 }
 
 /** The VAT inside the total, by rate, summed over every delivery (§14 A-founder-2026-10-22 item 5). */

@@ -112,6 +112,21 @@ export type Translate = (
 ) => string;
 
 /** "18 stems", then each add-on the buyer chose, by name. */
+/** The recap's fee line (spec 024 AC-8, TASK-540): the order's `surcharge` line, named. */
+export function surchargeLineOf(
+  delivery: ConfirmedDelivery,
+  all: Translate,
+): { surchargeLine?: { label: string; amount: ConfirmedDelivery["amount"] } } {
+  return delivery.dateSurcharge === null
+    ? {}
+    : {
+        surchargeLine: {
+          label: all(delivery.dateSurcharge.labelKey),
+          amount: delivery.dateSurcharge.amount,
+        },
+      };
+}
+
 export function itemDetails(
   delivery: ConfirmedDelivery,
   all: Translate,
@@ -241,6 +256,7 @@ export async function DemoConfirmation({
             title={t("summary.title")}
             total={only.amount}
             totalLabel={t("summary.total")}
+            {...surchargeLineOf(only, all)}
             {...(only.discount === null
               ? {}
               : {

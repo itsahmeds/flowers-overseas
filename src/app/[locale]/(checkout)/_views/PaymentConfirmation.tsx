@@ -64,6 +64,7 @@ import {
   H1,
   itemDetails,
   photo,
+  surchargeLineOf,
   registerConfirmationState,
   type Translate,
 } from "./ConfirmationView";
@@ -340,6 +341,7 @@ async function SingleDelivery({
           title={t("summary.title")}
           total={delivery.amount}
           totalLabel={t("summary.total")}
+          {...surchargeLineOf(delivery, all)}
           {...(delivery.discount === null
             ? {}
             : {
