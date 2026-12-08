@@ -102,6 +102,11 @@ Reds that are real defects or spec conflicts, left red (not papered over):
   `src/modules/catalog`), client-js-budget probes 16 to 21, codebase-map size, url-pii,
   zod-boundaries, ops-registry, build-role.
 
+- 2026-12-08: part 5 resumed after the rebase on fa4701949: registry rows, schema mirrors, review
+  scope checkout subtrees, footer and sitemap pins, i18n pins and fixtures, check 12 on the ledger,
+  jobs and outbox lists fixed and re-run green. Stopped at the turn limit before chunks ag..ai,
+  the email snapshots, url-pii, zod-boundaries and the build; left reds in the PR description.
+
 ## Result
 
 Cheap gates on head: typecheck 0, lint 0, format:check 0, check:no-db 0, i18n:check 0,
