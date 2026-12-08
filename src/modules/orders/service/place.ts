@@ -37,8 +37,14 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { logger } from "@/lib/logger";
+import { captureWarning } from "@/lib/sentry";
 
 import { ActorSchema, BUYER_ACTOR } from "./actor";
+import {
+  type CapacityGate,
+  assertDateHasCapacity,
+  capacityFlagGate,
+} from "./capacity";
 import { OrderEngineError } from "./errors";
 import { writeEvent } from "./event-writer";
 import { OrderModeSchema, OrderPlacedV1 } from "./events";
@@ -103,6 +109,17 @@ function withinFxTolerance(
   return difference * 10n <= buyerScaled;
 }
 const Minor = z.number().int().nonnegative();
+
+/** An order's discount plus its referral reductions, in minor units. */
+function reducedMinor(input: {
+  readonly discount?: { readonly amountMinor: number } | undefined;
+  readonly reductions?: readonly { readonly amountMinor: number }[] | undefined;
+}): number {
+  return (
+    (input.discount?.amountMinor ?? 0) +
+    (input.reductions ?? []).reduce((sum, row) => sum + row.amountMinor, 0)
+  );
+}
 const Positive = z.number().int().positive();
 
 /** One rate's integer split (spec 005's `vatBreakdown()` output; `netMinor + vatMinor = gross`). */
@@ -130,8 +147,18 @@ export const OrderLineInputSchema = z
     vatRateBp: z.number().int().min(0).max(10_000),
     partnerPayoutMinor: Minor.optional(),
     payoutCurrency: CurrencyCode.optional(),
+    /**
+     * Spec 047 §5.1 (TASK-447): this line's share of the order's discount; the paid amount is
+     * `unitRetailMinor * qty - discountMinor`. Absent means 0, so every order without a code is
+     * unchanged.
+     */
+    discountMinor: Minor.optional(),
   })
   .strict()
+  .refine(
+    (line) => (line.discountMinor ?? 0) <= line.unitRetailMinor * line.qty,
+    { error: "a line's discount share never exceeds its price" },
+  )
   .refine(
     (line) =>
       line.kind === "product"
@@ -184,6 +211,32 @@ export const RecipientSnapshotSchema = z
   })
   .strict();
 
+/** The order's `order_discount` row (spec 047 §5.1; TASK-447). The code string is a snapshot. */
+export const DiscountInputSchema = z
+  .object({
+    discountCodeId: z.uuid(),
+    codeSnapshot: z.string().regex(/^[A-Z0-9]{6,32}$/u),
+    kind: z.enum(["percent", "fixed"]),
+    percentBp: z.number().int().min(100).max(5_000).nullable(),
+    amountMinor: Positive,
+    baseAmountMinor: Positive,
+    emailKeySha256: z.string().regex(/^[0-9a-f]{64}$/u),
+  })
+  .strict();
+
+/**
+ * Spec 050 §5.2 item 1 (TASK-485): an order's share of a referral reduction, written as its
+ * `order_reduction` row: the friend's offer (source: the referral) or store credit (source: the
+ * customer whose credit it is). At most one of each kind per order.
+ */
+export const ReductionInputSchema = z
+  .object({
+    kind: z.enum(["referral_friend", "store_credit"]),
+    sourceId: z.uuid(),
+    amountMinor: Positive,
+  })
+  .strict();
+
 export const PlaceOrderInputSchema = z
   .object({
     mode: OrderModeSchema,
@@ -219,8 +272,46 @@ export const PlaceOrderInputSchema = z
      * 011's demo control) is still a purchase of one and a refusal still writes nothing.
      */
     purchaseId: z.uuid().optional(),
+    /**
+     * Spec 047 §5.1, §14 A-orchestrator-2026-10-25 item 2 (TASK-447): this order's share of the
+     * purchase's discount, written as its `order_discount` row. The lines' `discountMinor` add up to
+     * `amountMinor`; the buyer total is the lines' prices minus it.
+     */
+    discount: DiscountInputSchema.optional(),
+    /** Spec 050 (TASK-485): the order's referral reductions; the lines' shares include them. */
+    reductions: z
+      .array(ReductionInputSchema)
+      .max(2)
+      .refine(
+        (rows) => new Set(rows.map((row) => row.kind)).size === rows.length,
+        { error: "at most one reduction of each kind" },
+      )
+      .optional(),
+    /**
+     * Spec 049 §5.1, §5.2 (TASK-481): `subscription` for a monthly-flowers delivery paid with its
+     * plan. Such an order names the `scheduled` delivery it materialises, which `place` locks
+     * and checks in the same transaction; it never has a payment of its own.
+     */
+    funding: z.enum(["payment", "subscription"]).default("payment"),
+    subscriptionDeliveryId: z.uuid().optional(),
+    /**
+     * Spec 013 §14 A-founder-2026-10-25a X.10 (TASK-421): `checkout_express` for an order paid
+     * with a wallet on step 3 (`payExpress`), `checkout` otherwise.
+     */
+    checkoutChannel: z
+      .enum(["checkout", "checkout_express"])
+      .default("checkout"),
   })
   .strict()
+  .refine(
+    (input) =>
+      (input.funding === "subscription") ===
+      (input.subscriptionDeliveryId !== undefined),
+    {
+      error: "a plan-funded order names its delivery, and only it does",
+      path: ["subscriptionDeliveryId"],
+    },
+  )
   .refine(
     (input) => (input.mode === "live") === (input.termsVersion !== undefined),
     {
@@ -260,29 +351,126 @@ export const PlaceOrderInputSchema = z
       input.lines.reduce(
         (sum, line) => sum + line.unitRetailMinor * line.qty,
         0,
-      ) === input.buyerTotalMinor,
+      ) -
+        reducedMinor(input) ===
+      input.buyerTotalMinor,
     {
       error:
-        "the lines add up to the buyer total (price shown = price charged)",
+        "the lines, less the discount, add up to the buyer total (price shown = price charged)",
       path: ["buyerTotalMinor"],
+    },
+  )
+  .refine(
+    (input) =>
+      input.lines.reduce((sum, line) => sum + (line.discountMinor ?? 0), 0) ===
+      reducedMinor(input),
+    {
+      error:
+        "the lines' discount shares add up to the order's discount and reductions",
+      path: ["discount"],
     },
   );
 
 export type PlaceOrderInput = z.input<typeof PlaceOrderInputSchema>;
 
+/** A destination's date this placement took the last slot of (spec 024 AC-24). */
+export interface FilledDate {
+  readonly countryIso: string;
+  readonly date: string;
+}
+
 export interface PlaceResult {
   readonly orderId: string;
+  /** Present when this order took the date's last slot: the caller purges after commit. */
+  readonly filled?: FilledDate;
 }
 
 export interface PlaceOptions extends EngineOptions {
   /** Replaces `crypto.randomUUID()` as the id generator (tests: a forced reference clash). */
   readonly newId?: () => string;
+  /** Replaces the `delivery.capacity` flag read (spec 024; tests). */
+  readonly capacityGate?: CapacityGate;
 }
 
 const CountryRow = z.object({
   supply_model: z.enum(["principal", "agent"]).nullable(),
 });
 const IdRow = z.object({ id: z.uuid() });
+const IsoRow = z.object({ iso2: z.string().regex(/^[A-Z]{2}$/u) });
+
+/**
+ * Whether capacity is modelled for the destination: the `delivery.capacity` flag. A flag that
+ * cannot be read leaves capacity unmodelled (spec 024 §5.2: unmodelled is "skip", never "full"),
+ * so a broken flag read never refuses an order; it is logged at error level and sent to Sentry,
+ * never swallowed.
+ */
+async function capacityModelled(
+  gate: CapacityGate,
+  countryIso: string,
+): Promise<boolean> {
+  try {
+    return await gate(countryIso);
+  } catch (error) {
+    logger.error(
+      {
+        iso2: countryIso,
+        error_class: error instanceof Error ? error.name : "unknown",
+      },
+      "orders.capacity_flag_unread",
+    );
+    captureWarning("orders.capacity_flag_unread", { iso2: countryIso });
+    return false;
+  }
+}
+
+/**
+ * Spec 024 §5.2 (AC-20): a paid `live` or `test` order takes a slot of its destination's date,
+ * checked under the date's lock before anything is written; a `demo` order and a plan-funded
+ * delivery (paid when the plan was bought, spec 049) take none, and neither does a destination
+ * whose `delivery.capacity` flag is off. Returns the date when this order fills it.
+ */
+async function takeCapacity(
+  executor: OrderExecutor,
+  input: z.output<typeof PlaceOrderInputSchema>,
+  gate: CapacityGate,
+): Promise<FilledDate | undefined> {
+  if (input.mode === "demo" || input.funding !== "payment") return undefined;
+  const [row] = await executor.execute(sql`
+    SELECT iso2 FROM country WHERE id = ${input.destinationCountryId}`);
+  const parsed = IsoRow.safeParse(row);
+  if (!parsed.success) {
+    throw new OrderEngineError("ORDER_INPUT_INVALID", {
+      event: "order.placed",
+    });
+  }
+  const countryIso = parsed.data.iso2;
+  if (!(await capacityModelled(gate, countryIso))) return undefined;
+  const day = await assertDateHasCapacity(executor, {
+    countryIso,
+    date: input.deliveryDate,
+    mode: input.mode,
+  });
+  return day.remaining === 1
+    ? { countryIso, date: input.deliveryDate }
+    : undefined;
+}
+
+/**
+ * Spec 049 §5.2: a plan-funded order is placed only for a delivery still `scheduled`, locked for
+ * the rest of the transaction, so two workers can never both materialise it.
+ */
+async function assertDeliveryScheduled(
+  executor: OrderExecutor,
+  deliveryId: string,
+): Promise<void> {
+  const [row] = await executor.execute(sql`
+    SELECT status FROM subscription_delivery WHERE id = ${deliveryId} FOR UPDATE`);
+  if (row?.["status"] !== "scheduled") {
+    throw new OrderEngineError("ORDER_INPUT_INVALID", {
+      event: "order.placed",
+    });
+  }
+}
 
 /** The purchase of a lone order: its mode, currency, total, locale and customer (`0019`). */
 async function insertOwnPurchase(
@@ -302,6 +490,7 @@ export async function placeWith(
   raw: unknown,
   resolver?: OutboxTargetResolver,
   newId: () => string = randomUUID,
+  capacityGate: CapacityGate = capacityFlagGate,
 ): Promise<PlaceResult> {
   const parsedInput = PlaceOrderInputSchema.safeParse(raw);
   if (!parsedInput.success) {
@@ -316,6 +505,12 @@ export async function placeWith(
     buyerTotalMinor: input.buyerTotalMinor,
     deliveryDate: input.deliveryDate,
     lineCount: input.lines.length,
+    ...(input.discount === undefined
+      ? {}
+      : {
+          discount_code_id: input.discount.discountCodeId,
+          discount_minor: input.discount.amountMinor,
+        }),
   });
 
   const [country] = await executor.execute(sql`
@@ -326,6 +521,10 @@ export async function placeWith(
     });
   }
   const supplyModel = CountryRow.parse(country).supply_model;
+  if (input.subscriptionDeliveryId !== undefined) {
+    await assertDeliveryScheduled(executor, input.subscriptionDeliveryId);
+  }
+  const filled = await takeCapacity(executor, input, capacityGate);
 
   let orderId: string | undefined;
   for (let attempt = 1; attempt <= ORDER_REFERENCE_ATTEMPTS; attempt += 1) {
@@ -343,7 +542,8 @@ export async function placeWith(
                              delivery_date, delivery_window, status, buyer_currency_code,
                              buyer_total_minor, fx_rate_ppm, base_currency_code, base_total_minor,
                              vat_breakdown, supply_model, terms_version, buyer_snapshot,
-                             recipient_snapshot, locale_code, purchase_id)
+                             recipient_snapshot, locale_code, purchase_id, funding,
+                             checkout_channel)
         VALUES (${candidate}, ${input.mode}, ${input.customerId},
                 ${input.recipientId}, ${input.destinationCountryId},
                 ${input.destinationCityId ?? null}, ${input.destinationPostcode ?? null},
@@ -351,7 +551,8 @@ export async function placeWith(
                 ${input.buyerCurrency}, ${input.buyerTotalMinor}, ${input.fxRatePpm ?? null},
                 ${input.baseCurrency}, ${input.baseTotalMinor}, ${jsonb(input.vatBreakdown)},
                 ${supplyModel}, ${input.termsVersion ?? null}, ${jsonb(input.buyerSnapshot)},
-                ${jsonb(input.recipientSnapshot)}, ${input.localeCode}, ${purchaseId})
+                ${jsonb(input.recipientSnapshot)}, ${input.localeCode}, ${purchaseId},
+                ${input.funding}, ${input.checkoutChannel})
         RETURNING id`),
       );
       IdRow.parse(inserted);
@@ -376,11 +577,31 @@ export async function placeWith(
     await executor.execute(sql`
       INSERT INTO order_line (order_id, kind, product_id, addon_id, tier_key, qty,
                               unit_retail_minor, currency_code, partner_payout_minor,
-                              payout_currency_code, vat_rate_bp)
+                              payout_currency_code, vat_rate_bp, discount_minor)
       VALUES (${orderId}, ${line.kind}, ${line.productId ?? null}, ${line.addonId ?? null},
               ${line.tierKey ?? null}, ${line.qty}, ${line.unitRetailMinor},
               ${input.buyerCurrency}, ${line.partnerPayoutMinor ?? null},
-              ${line.payoutCurrency ?? null}, ${line.vatRateBp})`);
+              ${line.payoutCurrency ?? null}, ${line.vatRateBp}, ${line.discountMinor ?? 0})`);
+  }
+  if (input.discount !== undefined) {
+    // Spec 047 §5.1 (TASK-447): one row per order holding its share; same transaction.
+    await executor.execute(sql`
+      INSERT INTO order_discount (order_id, discount_code_id, code_snapshot, kind, percent_bp,
+                                  amount_minor, currency_code, base_amount_minor,
+                                  base_currency_code, email_key_sha256, mode)
+      VALUES (${orderId}, ${input.discount.discountCodeId}, ${input.discount.codeSnapshot},
+              ${input.discount.kind}, ${input.discount.percentBp},
+              ${input.discount.amountMinor}, ${input.buyerCurrency},
+              ${input.discount.baseAmountMinor}, ${input.baseCurrency},
+              ${input.discount.emailKeySha256}, ${input.mode})`);
+  }
+
+  for (const reduction of input.reductions ?? []) {
+    // Spec 050 §5.2 item 1 (TASK-485): beside the lines that carry it; same transaction.
+    await executor.execute(sql`
+      INSERT INTO order_reduction (order_id, kind, source_id, amount_minor, currency_code)
+      VALUES (${orderId}, ${reduction.kind}, ${reduction.sourceId}, ${reduction.amountMinor},
+              ${input.buyerCurrency})`);
   }
 
   await writeEvent(
@@ -396,7 +617,7 @@ export async function placeWith(
     },
     resolver,
   );
-  return { orderId };
+  return filled === undefined ? { orderId } : { orderId, filled };
 }
 
 /** `orderService.place(input)` (§5.2). */
@@ -405,6 +626,12 @@ export async function place(
   options: PlaceOptions = {},
 ): Promise<PlaceResult> {
   return withExecutor(options, "orders.place", (executor) =>
-    placeWith(executor, input, options.outboxTargets, options.newId),
+    placeWith(
+      executor,
+      input,
+      options.outboxTargets,
+      options.newId,
+      options.capacityGate,
+    ),
   );
 }

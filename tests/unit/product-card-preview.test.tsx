@@ -35,6 +35,7 @@ const repoRoot = resolve(import.meta.dirname, "../..");
 const ISLAND = "src/modules/ui/product/CardMessageField.tsx";
 const PREVIEW = "src/modules/ui/product/PrintedCardPreview.tsx";
 const GRAPHEMES = "src/modules/ui/checkout/graphemes.ts";
+const ENHANCER = "src/modules/ui/product/DateAndTierEnhancer.ts";
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 const NAMESPACES = [
   "product",
@@ -84,7 +85,7 @@ function sources(dir: string): string[] {
   return files;
 }
 
-/** Network, storage and code-loading APIs the island may not touch (spec 009 AC-14). */
+/** Network, storage, timer and code-loading APIs the island may not touch (spec 009 §2, AC-14). */
 const FORBIDDEN = [
   /\bfetch\s*\(/u,
   /\bXMLHttpRequest\b/u,
@@ -92,6 +93,7 @@ const FORBIDDEN = [
   /\bEventSource\b/u,
   /\bsendBeacon\b/u,
   /\bimport\s*\(/u,
+  /\bset(?:Timeout|Interval)\b/u,
   /\blocalStorage\b/u,
   /\bsessionStorage\b/u,
   /\bdocument\.cookie\b/u,
@@ -105,11 +107,12 @@ describe("spec 009 AC-14 / T-14: the island makes no network access and adds no 
     const source = readFileSync(join(repoRoot, ISLAND), "utf8");
     expect(source.trimStart().startsWith('"use client";')).toBe(true);
     const closure = importClosure(join(repoRoot, ISLAND));
-    // React is the only package it imports: no `next-intl`, no zod, no barrel. Its one local
-    // import is checkout's dependency-free grapheme count (spec 004 AC-51: one way to count).
+    // React is the only package it imports: no `next-intl`, no zod, no barrel. Its local imports
+    // are checkout's dependency-free grapheme count (spec 004 AC-51: one way to count) and the
+    // size and date half, `DateAndTierEnhancer` (TASK-129).
     expect([...closure.packages]).toEqual(["react"]);
     expect([...closure.files].sort()).toEqual(
-      [join(repoRoot, ISLAND), join(repoRoot, GRAPHEMES)].sort(),
+      [ISLAND, GRAPHEMES, ENHANCER].map((file) => join(repoRoot, file)).sort(),
     );
     for (const file of closure.files) {
       const code = readFileSync(file, "utf8")

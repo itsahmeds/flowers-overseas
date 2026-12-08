@@ -24,13 +24,29 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Carry-forwards
 
+- **From the build (2026-11-28):** T-89's e2e (the switch by chooser and by selector, status, robots, the
+  line, the 3 matches and their prices, the back link) is not written here: no browser ran (founder's
+  no-CI-wait rule); the unit and render halves are. TASK-397 (the commerce gates task) or a finisher owes it.
+
 - **From `/plan-tasks` (orchestrator, 2026-10-24), keyless strings:** the boards mark several strings `[slot]` with no message key. Do not invent a key or text: list each one this PR needs, with a proposed key and text, in the PR and here as an escalation for the founder's copy batch.
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-11-28, to the orchestrator (in PR 556): **where the "previous country" comes from.** The spec's back
+  link ("back to the previous country's page") and the original's band ("its band in the country it came
+  from") need the source country, but the chooser's URL (`/{locale}/{chooseSegment}/{iso2}/{next}`) does not
+  carry it, the choice's cookie already names the new country, and no header may be read. Built: a
+  chooser-only `?from={iso2}` (a registry code, never personal data) that the product page's "change
+  destination" link sends, the chooser's form carries as a hidden field and the choice route hands back on
+  the not-available 303 (`CHOOSER_FROM_KEY`, `src/modules/catalog/chooser-choice.ts`; registered in
+  `tests/unit/url-pii.test.ts`'s `EXTERNAL_QUERY_KEYS`). Without it (a shared link) the page shows no back
+  link and ranks by colour family then "Our order". The header selector (TASK-384) can send the same key.
+  `open` for confirmation.
+- 2026-11-28, keyless string (board `[slot]`): the boards label the matches' `<ul>` "Closest matches in
+  {country}" with no key. Not invented: the grid keeps `shop.grid.label` ("{count} bouquets"). Proposed
+  for the copy batch: `product.unavailable.gridLabel` = "Closest matches in {country}". `open`.
 
 ## Progress
 
@@ -38,11 +54,23 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28: built with TASK-394 in one feature PR (556): `closestMatches()` and `rankClosestMatches()`
+  (`src/modules/catalog/closest-matches.ts`), `coreSaleableIn()`, `countryOurOrder()`, the not-available view
+  (`unavailable.ts`) and state (`ChooserPage`'s `UnavailableMain`), the carried `from`, and the product page's
+  "change destination" through the chooser. Tests green; ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/556 (with TASK-394). A product the chosen country does not sell renders the chooser's not-available
+state (200, `noindex`, no form): the chosen country as the eyebrow, `product.unavailable.line` as the `<h1>`,
+`product.unavailable.back` to the product in the `from` country where it is sold there, the count, the grid's
+one example label and up to 3 `closestMatches()` cards at that country's exact prices (TASK-389's card). The
+product page's "change destination" is a `rel="nofollow"` link to the chooser with `next=product/{slug}` and
+`?from={iso2}` (the board draws a link). Unit tests: `tests/unit/closest-matches.test.ts` (7, T-90),
+`tests/unit/chooser-unavailable.test.ts` (+4), `tests/unit/chooser-page.test.tsx` (+3). T-89's e2e is left to
+TASK-397 (the commerce gates task) as a carry-forward; the clean-env build ran in the slot (exit 0). Copy:
+`product.unavailable.line` and `.back` added `reviewed: false`, recorded by `record-approval-392.py`
+(`--check` passes); en-gb share 0.3 % before, 0.9 % after (0.3 % once recorded).

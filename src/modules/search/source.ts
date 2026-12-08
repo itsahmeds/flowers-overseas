@@ -20,35 +20,52 @@ import {
   productTypes,
 } from "@/config/catalogue/schemas";
 import {
-  COUNTRIES,
+  activeCountries,
   type CountryIso2,
   countrySlug,
+  deliveryDatesOpen,
   isCountryIso2,
 } from "@/config/countries";
+import { INFO_PAGE_IDS, infoPage } from "@/config/info-pages";
 import type { LocaleCode } from "@/config/locales";
 import { isPublished } from "@/config/site-links";
 import {
   type Product,
   availability,
+  chooserPath,
+  coreRange,
   entityCopy,
   getCategory,
   getOccasion,
   getProduct,
   hasCardPhoto,
+  hubCardView,
   listProducts,
   listingHref,
   productCardView,
+  productPageAdmitted,
   rankBandsFor,
   topProductsForPrebuild,
 } from "@/modules/catalog";
-import { corridorLinkHref } from "@/modules/geo";
+import {
+  infoPageExists,
+  infoPageHeadView,
+  legalDocumentView,
+  trustContent,
+} from "@/modules/content";
+import { corridorLinkHref, deliveryCalendar } from "@/modules/geo";
 import { launchLocaleCodes, loadMessages } from "@/modules/i18n";
-import type { ProductCardView } from "@/modules/ui";
+import {
+  type CountryLessCardView,
+  CountryLessCardViewSchema,
+  type ProductCardView,
+} from "@/modules/ui";
 
 import { searchLanguage } from "./text";
 import type {
   SearchDestination,
   SearchHub,
+  SearchInfoPage,
   SearchLabel,
   SearchProduct,
   SearchSource,
@@ -214,6 +231,41 @@ async function hubsFor(locale: LocaleCode): Promise<SearchHub[]> {
   return hubs;
 }
 
+/** Spec 041's buyer-facing pages (the trust and legal families) that exist in `locale`. */
+function infoPagesFor(locale: LocaleCode): SearchInfoPage[] {
+  const pages: SearchInfoPage[] = [];
+  INFO_PAGE_IDS.forEach((id, order) => {
+    const family = infoPage(id).family;
+    if (family === "florists") return;
+    if (!infoPageExists(id, locale)) return;
+    const head = infoPageHeadView(id, locale);
+    if (head === undefined) return;
+    let title: string | undefined;
+    const headings: string[] = [];
+    if (family === "legal") {
+      const legal = legalDocumentView(id, locale);
+      title = legal?.h1;
+      for (const section of legal?.sections ?? [])
+        headings.push(section.heading);
+    } else {
+      const content = trustContent(id, locale);
+      title = content?.h1;
+      for (const section of content?.sections ?? []) {
+        headings.push(section.heading);
+      }
+    }
+    if (title === undefined) return;
+    pages.push({
+      id,
+      title,
+      href: head.path,
+      texts: [head.seoDescription, ...headings],
+      order,
+    });
+  });
+  return pages;
+}
+
 /**
  * The catalogue-backed source. Each call returns a fresh source with an empty memo; the engine
  * takes the factory and asks for one per build, so a rebuild after `invalidate()` reads the
@@ -235,17 +287,24 @@ export function catalogSearchSource(): SearchSource {
 
     destinations(locale) {
       return Promise.all(
-        COUNTRIES.map(async (country): Promise<SearchDestination> => {
+        activeCountries().map(async (country): Promise<SearchDestination> => {
           const iso2 = country.iso2;
           const words = new Set<string>();
+          const names: SearchLabel[] = [];
           for (const other of launchCodes()) {
             const name = messageAt(memo, other, country.nameKey);
-            if (name !== undefined) words.add(name);
+            if (name !== undefined) {
+              words.add(name);
+              names.push({ locale: other, text: name });
+            }
             words.add(countrySlug(iso2, other));
           }
+          const name = messageAt(memo, locale, country.nameKey);
           return {
             iso2,
             words: [...words],
+            ...(name === undefined ? {} : { name }),
+            names,
             shopHref: await listingHref({
               pageType: "countryShopRoot",
               locale,
@@ -259,7 +318,11 @@ export function catalogSearchSource(): SearchSource {
 
     async products(locale, iso2) {
       const countryIso = destinationIso2(iso2);
-      const products = await listed(countryIso);
+      // The database AND the running manifest (spec 012b AC-5; TASK-296): a bouquet made active
+      // after the build is no search result until a publish.
+      const products = (await listed(countryIso)).filter((product) =>
+        productPageAdmitted(product.sku, countryIso, locale),
+      );
       const order = await topProductsForPrebuild(
         countryIso,
         locale,
@@ -305,6 +368,69 @@ export function catalogSearchSource(): SearchSource {
 
     rankBands(iso2) {
       return rankBandsFor(destinationIso2(iso2));
+    },
+
+    // The country-less set (§2.7 "No destination"; TASK-402): `coreRange(locale)` in its rank
+    // order, nothing else (spec 004 §14 A-founder-2026-10-24a item 1: no non-core product before
+    // a choice). Saleable by construction (saleable in every shop country); bands are per
+    // country, so none applies.
+    async coreProducts(locale) {
+      const range = await coreRange(locale);
+      const products: SearchProduct[] = [];
+      for (const [rank, entry] of range.entries()) {
+        const product = await getProduct(entry.sku);
+        if (product === null) continue;
+        const copy = entityCopy("product", product.sku, locale);
+        products.push({
+          sku: product.sku,
+          name: copy?.name ?? product.name,
+          facetLabels: facetLabels(memo, product, locale),
+          altLabels: altLabels(memo, product, locale),
+          description: copy?.description ?? "",
+          hasPhoto: hasCardPhoto(product.sku, locale),
+          curationIndex: rank,
+          saleable: true,
+        });
+      }
+      return products;
+    },
+
+    // Spec 008 AC-6's first form, as the hubs draw it (TASK-388): the photograph and the name,
+    // one link through the chooser with `next=product/{slug}`, no field for money.
+    async countryLessCards(locale, skus) {
+      const cards: CountryLessCardView[] = [];
+      for (const sku of skus) {
+        const product = await getProduct(sku);
+        if (product === null) continue;
+        const card = await hubCardView(product, locale);
+        cards.push(
+          CountryLessCardViewSchema.parse({
+            ...card,
+            href: chooserPath(locale, { locale, kind: "product", sku }),
+          }),
+        );
+      }
+      return cards;
+    },
+
+    async dateOpen(iso2, date) {
+      if (!isCountryIso2(iso2) || !deliveryDatesOpen(iso2)) return false;
+      return deliveryCalendar().isDateAvailable({ countryIso: iso2, date });
+    },
+
+    async deliverableOn(iso2, sku, date) {
+      const verdict = await availability({
+        productId: sku,
+        countryIso: destinationIso2(iso2),
+        date,
+      });
+      return verdict.saleable;
+    },
+
+    // The Help group (§14 A-founder-2026-11-08a item 1): spec 041's ten pages where they exist in
+    // the locale, in its registry order, by their `<h1>`, meta description and headings there.
+    async infoPages(locale) {
+      return infoPagesFor(locale);
     },
 
     async cards(locale, iso2, skus) {

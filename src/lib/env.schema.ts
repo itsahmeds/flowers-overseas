@@ -17,6 +17,12 @@
  */
 import { z } from "zod";
 
+// `.ts` extension: `pnpm railway:check` loads this module under plain `node` through
+// `src/lib/railway.ts`, whose ESM resolver does not guess extensions.
+import { BUILD_DATABASE_URL_KEY } from "./build-login.ts";
+import { airwallexEnvIssues } from "./env.airwallex.ts";
+import { providerEnvIssues } from "./env.providers.ts";
+
 /**
  * Deployment environment (spec 040 §5.2, AC-1; TASK-097). `APP_ENV` is the single signal, set by
  * whichever platform runs the app; `VERCEL_ENV` survives only as a compatibility fallback while
@@ -117,6 +123,48 @@ const httpsUrl = z.url().refine((value) => value.startsWith("https://"), {
   message: "must use https",
 });
 
+/** Base64 (standard or url-safe, padded or not) of at least 32 bytes (spec 034 AC-28). */
+const base64Secret = z
+  .string()
+  .regex(/^[A-Za-z0-9+/_-]+={0,2}$/u, "must be base64")
+  .refine(
+    (value) =>
+      Buffer.from(value.replace(/-/gu, "+").replace(/_/gu, "/"), "base64")
+        .length >= 32,
+    { message: "must decode to at least 32 bytes (`openssl rand -base64 32`)" },
+  );
+
+/** Base64 (standard or url-safe, padded or not) of exactly 32 bytes (spec 021 AC-31). */
+const base64Key32 = z
+  .string()
+  .regex(/^[A-Za-z0-9+/_-]+={0,2}$/u, "must be base64")
+  .refine(
+    (value) =>
+      Buffer.from(value.replace(/-/gu, "+").replace(/_/gu, "/"), "base64")
+        .length === 32,
+    { message: "must decode to exactly 32 bytes (`openssl rand -base64 32`)" },
+  );
+
+/** An RFC 5322 mailbox: `Name <address>` or a bare address (spec 034 §5.2, AC-28). */
+const mailbox = z
+  .string()
+  .max(320)
+  .refine(
+    (value) => {
+      const match = /^(?:[^<>\r\n]*<([^<>\s]+)>|([^<>\s]+))$/u.exec(
+        value.trim(),
+      );
+      const address = match?.[1] ?? match?.[2];
+      return address !== undefined && z.email().safeParse(address).success;
+    },
+    { message: "must be a mailbox: Name <address> or address" },
+  );
+
+/** A Pushover application token or user key: 30 characters, letters and digits (spec 025 AC-35). */
+const pushoverToken = z
+  .string()
+  .regex(/^[A-Za-z0-9]{30}$/u, "must be a 30-character Pushover token");
+
 /** An S3/R2 bucket name: lowercase letters, digits and dashes, 3–63 characters. */
 const bucketName = z
   .string()
@@ -184,6 +232,9 @@ export const clientEnvSchema = z.object({
    */
   NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA: optionalText,
 });
+
+/** `PUBLISH_TARGET`'s values (spec 012b §5.2 "env"); `src/lib/publish.ts` parses the same set. */
+export const PUBLISH_TARGET_KINDS = ["railway", "fake", "none"] as const;
 
 export const serverEnvSchema = z.object({
   /**
@@ -303,6 +354,58 @@ export const serverEnvSchema = z.object({
    */
   RESEND_API_KEY: optionalText,
   /**
+   * "Continue with Google" (spec 018 §14 A-founder-2026-10-25a S.2; TASK-413): this environment's
+   * OAuth client id and secret (SECRET). Both or neither; a button renders only with both, and
+   * PR environments carry neither. Checked as a group by `providerEnvIssues()`.
+   */
+  AUTH_GOOGLE_ID: optionalText,
+  AUTH_GOOGLE_SECRET: optionalText,
+  /**
+   * "Continue with Apple" (S.2): the Services ID, the team id, the key id and the `.p8` PEM
+   * (SECRET, newlines as `\n`). All four or none; the key must be a PKCS#8 P-256 private key.
+   */
+  AUTH_APPLE_ID: optionalText,
+  AUTH_APPLE_TEAM_ID: optionalText,
+  AUTH_APPLE_KEY_ID: optionalText,
+  AUTH_APPLE_PRIVATE_KEY: optionalText,
+  /**
+   * Stripe secret key (test `sk_test_` or production's restricted `rk_live_`; spec 013 §5.2
+   * "Keys and environments"; TASK-260). SECRET. Optional until the founder opens the Stripe
+   * account (spec 013 §12 action 1); required at use: without it the webhook endpoint answers 503
+   * and stores nothing. A live prefix outside production is refused (AC-10).
+   */
+  STRIPE_SECRET_KEY: optionalText,
+  /**
+   * The signing secret of the environment's one Stripe webhook endpoint (`whsec_…`; spec 013
+   * §5.2 "Webhook inbox"; TASK-260). SECRET: never logged, never in an error. Required at use, as
+   * `STRIPE_SECRET_KEY`.
+   */
+  STRIPE_WEBHOOK_SECRET: optionalText,
+  /**
+   * Stripe publishable key (`pk_test_` outside production, `pk_live_` there; spec 013 §5.2
+   * "Payment step"; TASK-262). Not secret: step 3 hands it to the Payment Element. Optional until
+   * the Stripe account exists; without it no Stripe payment step registers, so the checkout stays
+   * `demo` or `closed`. A live prefix outside production is refused (AC-10).
+   */
+  STRIPE_PUBLISHABLE_KEY: optionalText,
+  /**
+   * The Airwallex fallback processor (spec 014 §5.2 "Environment variables", AC-10; TASK-500):
+   * `AIRWALLEX_ENV` (`demo` | `prod`), the client id, the API key (SECRET) and the webhook secret
+   * (SECRET). All four or none, checked as a group by `airwallexEnvIssues()`; `prod` only in
+   * production, `demo` never there. With none set no Airwallex step registers.
+   */
+  AIRWALLEX_ENV: optionalText,
+  AIRWALLEX_CLIENT_ID: optionalText,
+  AIRWALLEX_API_KEY: optionalText,
+  AIRWALLEX_WEBHOOK_SECRET: optionalText,
+  /**
+   * The signing secret of the environment's Resend webhook (`whsec_…`, Svix's scheme; spec 016
+   * §5.2 "Resend webhooks", §12 "Env contract"; TASK-335). SECRET: never logged, never in an
+   * error. Optional at boot, required at use: without it `POST /api/webhooks/resend` answers 503
+   * and stores nothing.
+   */
+  RESEND_WEBHOOK_SECRET: optionalText,
+  /**
    * The sender of the sign-in mail, `Name <address>` or a bare address on the domain verified in
    * Resend (spec 012 §2.2; TASK-217). Not secret. Required at use where the mailer is `resend`.
    */
@@ -314,6 +417,178 @@ export const serverEnvSchema = z.object({
    * configuration mistake cannot swallow every sign-in link there.
    */
   MAILER: z.preprocess(emptyToUndefined, z.enum(mailerKinds).optional()),
+  /**
+   * The HMAC key of the review link (spec 022a §5.2 "The review link", AC-33; TASK-368): the
+   * token is `HMAC-SHA256(REVIEW_TOKEN_SECRET, inviteId)`, base64url, and only its SHA-256 is
+   * stored. SECRET: never logged, never in an error message. At least 32 characters
+   * (`openssl rand -hex 32`).
+   *
+   * **Optional at server start, required at use**, for `AUTH_SECRET`'s reason: absent in
+   * `development` and `test`, a clearly-named development key is used; absent in a deployed
+   * environment, the first review link throws naming this key (`reviewTokenSecret()`); the
+   * development key itself is refused at boot in a deployed environment. A boot requirement would
+   * fail every deployment's healthcheck before the invitation (TASK-370) has a reader.
+   */
+  REVIEW_TOKEN_SECRET: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .min(32, "must be at least 32 characters (`openssl rand -hex 32`)")
+      .optional(),
+  ),
+  /**
+   * Trustpilot's automatic feedback (AFS) address for this business (spec 022a §13 Q2, AC-10,
+   * AC-33; TASK-368): with the `reviews.trustpilot` flag on, B9 is BCC'd to it. Optional: unset,
+   * no B9 carries a BCC. Not secret, but configuration only, never a literal in code.
+   */
+  TRUSTPILOT_AFS_ADDRESS: z.preprocess(emptyToUndefined, z.email().optional()),
+  /**
+   * The founder's address for order alerts and WhatsApp-ready copies (spec 016 §5.2 A1 and W, §12
+   * "Env contract"; TASK-331). Not secret, but configuration only, never a literal in code.
+   * **Optional at server start, required at use**: absent in `development` and `test`, a
+   * `.invalid` placeholder is used (the capturing mailer never sends); absent in a deployed
+   * environment, the first ops message throws naming this key (`opsAlertEmail()`), and the
+   * dispatcher retries it.
+   */
+  OPS_ALERT_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
+  /**
+   * The founder alert push channel (spec 025 §2 "Env", §5.6, AC-12, AC-35; TASK-488): the
+   * Pushover application token and the founder's user key, both 30-character Pushover tokens.
+   * SECRET: sent only in the POST body to `api.pushover.net`, never logged, never in Sentry, never
+   * in an error message. **Optional**: with either unset every push is recorded `skipped`
+   * (`not_configured`), one `warn` per process says so, and the alert email is still sent. The
+   * founder sets them in Railway (§12 step 8); no agent handles them.
+   */
+  PUSHOVER_APP_TOKEN: z.preprocess(emptyToUndefined, pushoverToken.optional()),
+  PUSHOVER_USER_KEY: z.preprocess(emptyToUndefined, pushoverToken.optional()),
+  /** Spec 025 §5.5 "Escalation": a second person's Pushover key, paged 15 minutes into an unacknowledged P1. Optional (§13 Q3). SECRET. */
+  PUSHOVER_BACKUP_USER_KEY: z.preprocess(
+    emptyToUndefined,
+    pushoverToken.optional(),
+  ),
+  /**
+   * Spec 025 §2 "Dead man's switch", AC-27: the healthchecks.io ping URL the minute tick GETs
+   * after a tick that reached the database with `alerts.monitor` fresh. An `https` URL. SECRET in
+   * effect (anyone with it can ping), so never logged. Optional: unset, no heartbeat is sent and
+   * one `info` line per process says so.
+   */
+  ALERT_HEARTBEAT_URL: z.preprocess(emptyToUndefined, httpsUrl.optional()),
+  /** Spec 025 AC-28: pinged once after each daily summary is sent. Optional; `https`; never logged. */
+  ALERT_SUMMARY_HEARTBEAT_URL: z.preprocess(
+    emptyToUndefined,
+    httpsUrl.optional(),
+  ),
+  /**
+   * The key of `contactHmac` (spec 034 §5.2 "Env", AC-28; TASK-449): base64 of at least 32
+   * random bytes (`openssl rand -base64 32`). The basket reminder's consent proof, suppression and
+   * per-address gap know an email only as HMAC-SHA256 under this key. SECRET: never logged. Never
+   * rotated except on compromise (`docs/runbooks/basket-reminders.md`). **Optional at boot, read
+   * at use**: absent in `development` and `test`, a fixed test secret is used; absent in a
+   * deployed environment, the box is not shown and the scan refuses (`basket_reminder.scan_refused
+   * {reason: 'env'}`).
+   */
+  CONTACT_HMAC_SECRET: z.preprocess(emptyToUndefined, base64Secret.optional()),
+  /**
+   * The key of the fraud pre-checks' identity hashes (spec 021 §5.2 "Normalisation and hashing",
+   * AC-31; TASK-493): base64 of exactly 32 random bytes (`openssl rand -base64 32`), different per
+   * environment. An email, card fingerprint or address reaches the risk tables only as
+   * HMAC-SHA-256 under this key. SECRET: never logged. Rotating it forgets every hash
+   * (`docs/runbooks/fraud-review.md`). **Optional at boot, read at use** (`riskHashKey()`): absent
+   * in `development` and `test`, a fixed test key is used; absent in a deployed environment, the
+   * identity checks are skipped and logged (`risk.hash_key_missing`) while the pause still applies.
+   */
+  RISK_HASH_KEY: z.preprocess(emptyToUndefined, base64Key32.optional()),
+  /**
+   * The key of the card fingerprint HMAC (spec 050 §5.1 `payment.card_fingerprint_hmac`, AC-47;
+   * TASK-484): at least 32 bytes (`openssl rand -hex 32`), different per environment. The
+   * provider's card fingerprint reaches the database only as HMAC-SHA-256 under this key, for the
+   * referral self-referral and repeat-card checks. SECRET: never logged. **Optional at boot, read
+   * at use** (`fingerprintHmacKey()`): absent in `development` and `test`, a fixed test key is
+   * used; absent in a deployed environment, no fingerprint is stored and the card checks are
+   * skipped (the email and phone checks still apply).
+   */
+  FINGERPRINT_HMAC_KEY: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine(
+        (value) => Buffer.byteLength(value, "utf8") >= 32,
+        "must be at least 32 bytes (`openssl rand -hex 32`)",
+      )
+      .optional(),
+  ),
+  /**
+   * The sender of the basket reminder (spec 034 §5.2 "Mailer", §13 Q7, AC-14; TASK-450): a
+   * mailbox (`Name <address>` or a bare address) on the marketing subdomain verified in Resend.
+   * Not secret. Optional at boot, read at use, with `CONTACT_HMAC_SECRET`'s rule.
+   */
+  MARKETING_MAIL_FROM: z.preprocess(emptyToUndefined, mailbox.optional()),
+  /**
+   * Where each stored florist application is emailed (spec 011 §2 "The founder alert", §12, §13
+   * Q8; TASK-213). Not secret. Optional at boot, resolved at use by
+   * `floristApplicationsNotifyEmail()`: unset in `production` with the form on, the alert fails
+   * as a Sentry warning and the application is still stored; unset elsewhere, no alert is sent.
+   */
+  FLORIST_APPLICATIONS_NOTIFY_EMAIL: z.preprocess(
+    emptyToUndefined,
+    z.email().max(254).optional(),
+  ),
+  /**
+   * Where each stored business enquiry is emailed (spec 048 §2 "The founder alert", §13 Q7;
+   * TASK-479). Not secret. Optional at boot and resolved at use by
+   * `businessEnquiriesNotifyEmail()`, the florist alert's rule: a malformed value is refused
+   * everywhere; unset in `production` the alert fails as a Sentry warning and the enquiry is still
+   * stored; unset elsewhere, no alert is sent.
+   */
+  BUSINESS_ENQUIRIES_NOTIFY_EMAIL: z.preprocess(
+    emptyToUndefined,
+    z.email().max(254).optional(),
+  ),
+  /**
+   * GA4 Measurement Protocol API secret (spec 023 §5.2 "Environment", AC-27; TASK-491). SECRET:
+   * server only, never logged, never in a URL that leaves the process unscrubbed (the logger and
+   * Sentry redact `api_secret`). **Optional**, and accepted only beside
+   * `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (`validateRuntimeEnv` below); unset, the `analytics.ga4`
+   * handler records every delivery as skipped `not_configured`. Created and pasted into Railway
+   * by the founder (§12 step 9); no agent handles it. Read at use by `src/lib/env.analytics.ts`.
+   */
+  GA4_API_SECRET: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{8,128}$/u, "must be a GA4 API secret")
+      .optional(),
+  ),
+  /**
+   * Validate each Measurement Protocol body at `/debug/mp/collect` before sending it (spec 023
+   * §5.2 "Validation on staging", AC-26; TASK-491). Optional; only `"true"` turns it on, and
+   * `validateRuntimeEnv` refuses `"true"` in production.
+   */
+  GA4_MP_VALIDATE: z.preprocess(
+    emptyToUndefined,
+    z.enum(["true", "false"]).optional(),
+  ),
+  /**
+   * The environment's publish target (spec 012b §2.3, §5.2 "env", AC-29; TASK-295 reads it,
+   * TASK-301 declares it): `railway` in `staging` and `production` once the founder has created
+   * the environment's project token (§12 founder action 5), `none` on every PR environment and
+   * wherever Publish must be absent, `fake` in tests only (refused in `production` and `staging`
+   * below). **Optional, absent means `none`**: Publish is then absent with the reason shown, and
+   * structural catalogue changes wait for the next release. Not secret.
+   */
+  PUBLISH_TARGET: z.preprocess(
+    emptyToUndefined,
+    z.enum(PUBLISH_TARGET_KINDS).optional(),
+  ),
+  /**
+   * Railway's environment-scoped **project token** (spec 012b §2.3, §8 "Security", AC-29): sent
+   * in the `Project-Access-Token` header to deploy the environment's tracked branch head, and able
+   * to deploy only its own environment. SECRET: kept in the Railway variable store, never logged,
+   * never in the client bundle, never a build argument. **Optional**; accepted as configured only
+   * beside `PUBLISH_TARGET=railway` (`publishTargetIssues` below refuses `railway` without it in a
+   * deployed environment). Read at use by `selectPublishTarget()` in `src/lib/publish.ts`.
+   */
+  RAILWAY_PUBLISH_TOKEN: optionalText,
   /** Logger threshold (`src/lib/logger.ts`). */
   LOG_LEVEL: z.enum(logLevels).default("info"),
   /**
@@ -384,6 +659,22 @@ export const serverEnvSchema = z.object({
   ),
 });
 
+/**
+ * The build's one credential (spec 012b §2.0 item 2, §5.2 "env", AC-4, AC-29): `next build` reads
+ * the database through `DATABASE_BUILD_URL`, a login of the read-only `app_build` role. It is a
+ * Railway **build** variable of `web` in `staging` and `production` (§12 founder action 4) and the
+ * `Dockerfile`'s one credential `ARG`, so it is neither a public build key (`BUILD_ENV_KEYS`: it
+ * must never be inlined) nor a runtime key (`RUNTIME_ENV_KEYS`: the server never connects with
+ * it; `src/lib/db.ts` is the only module that does, and only while the build runs). Optional:
+ * unset, a deployment builds and serves the repository files (TASK-294's fallback). SECRET.
+ */
+export const buildCredentialEnvSchema = z.object({
+  [BUILD_DATABASE_URL_KEY]: z.preprocess(
+    emptyToUndefined,
+    postgresUrl.optional(),
+  ),
+});
+
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
@@ -391,7 +682,17 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export const ENV_KEYS: readonly string[] = [
   ...Object.keys(clientEnvSchema.shape),
   ...Object.keys(serverEnvSchema.shape),
+  ...Object.keys(buildCredentialEnvSchema.shape),
 ].sort();
+
+/**
+ * The build's credential keys (above): graded by `validateBuildEnv()` for shape, declared in the
+ * `Dockerfile`'s build stage as an `ARG` (never an `ENV`), and in neither `BUILD_ENV_KEYS` nor
+ * `RUNTIME_ENV_KEYS` (`tests/unit/container.test.ts` pins the three-way partition).
+ */
+export const BUILD_CREDENTIAL_ENV_KEYS: readonly string[] = Object.keys(
+  buildCredentialEnvSchema.shape,
+).sort();
 
 /**
  * The keys a **build** consumes, and therefore the only keys `next build` may demand (spec 001
@@ -688,6 +989,12 @@ export function validateBuildEnv(source: EnvSource): {
   if (!clientResult.success)
     issues.push(...collect(clientResult.error, source));
 
+  // Spec 012b AC-4, AC-29: the build's database login, shape only (a `postgres://` string). The
+  // connection itself is `src/lib/db.ts`'s, which also refuses a malformed value at first read.
+  const credentialResult = buildCredentialEnvSchema.safeParse(source);
+  if (!credentialResult.success)
+    issues.push(...collect(credentialResult.error, source));
+
   if (DEPLOYED_ENVIRONMENTS.includes(environment)) {
     // The origin is inlined into every canonical and every absolute URL in the bundle, so a
     // placeholder or an http origin is baked in at build time and must fail *the build*.
@@ -820,7 +1127,29 @@ export function validateRuntimeEnv(source: EnvSource): {
     });
   }
 
+  // Spec 022a AC-33 (TASK-368): the committed development review key is refused as a configured
+  // value wherever `reviewTokenSecret()` would refuse it. An absent key stays a use-time error.
+  if (
+    source[REVIEW_TOKEN_SECRET_KEY] === DEVELOPMENT_REVIEW_TOKEN_SECRET &&
+    (DEPLOYED_ENVIRONMENTS.includes(environment) ||
+      source["NODE_ENV"] === "production")
+  ) {
+    issues.push({
+      key: REVIEW_TOKEN_SECRET_KEY,
+      message: `must not be the committed development key in ${environment}; generate one with \`openssl rand -hex 32\``,
+    });
+  }
+
+  // Spec 018 S.2, AC-67 (TASK-413): a partial Google or Apple group, or an Apple key that is not
+  // a PKCS#8 P-256 private key, fails where real buyers sign in. No group at all passes.
+  if (PRODUCTION_LIKE_ENVIRONMENTS.includes(environment)) {
+    issues.push(...providerEnvIssues(source));
+  }
+
   issues.push(...liveStripeKeyIssues(source, environment));
+  issues.push(...airwallexEnvIssues(source, environment));
+  issues.push(...ga4ServerKeyIssues(source, environment));
+  issues.push(...publishTargetIssues(source, environment));
 
   if (DEPLOYED_ENVIRONMENTS.includes(environment)) {
     // Spec 002 AC-2: there is no escape hatch any more. The opt-out spec 001 carried existed only
@@ -842,6 +1171,96 @@ export function validateRuntimeEnv(source: EnvSource): {
     issues,
     server: serverResult.success ? serverResult.data : undefined,
   };
+}
+
+/** The publish target (spec 012b §5.2 "env"). */
+export const PUBLISH_TARGET_KEY = "PUBLISH_TARGET" as const;
+
+/** The environment-scoped Railway project token (spec 012b §5.2 "env"). Server only. */
+export const RAILWAY_PUBLISH_TOKEN_KEY = "RAILWAY_PUBLISH_TOKEN" as const;
+
+/**
+ * Spec 012b §2.3, §8 "Security", AC-29 (TASK-301): `fake` never builds, so a Publish against it
+ * would wait out its 30 minutes and time out; it is a test target and is refused where florists
+ * and buyers are (`production`, `staging`). `railway` without its project token could only fail,
+ * so a deployed environment carrying it is refused at boot (the old deployment keeps serving).
+ * Every issue names the key, never the value.
+ */
+function publishTargetIssues(
+  source: EnvSource,
+  environment: DeploymentEnvironment,
+): EnvIssue[] {
+  const issues: EnvIssue[] = [];
+  const target = source[PUBLISH_TARGET_KEY]?.trim();
+  if (target === "fake" && PRODUCTION_LIKE_ENVIRONMENTS.includes(environment)) {
+    issues.push({
+      key: PUBLISH_TARGET_KEY,
+      message: `must not be \`fake\` in ${environment}: the fake target builds nothing (spec 012b §2.3). Set \`railway\` with its project token, or \`none\`.`,
+    });
+  }
+  const token = source[RAILWAY_PUBLISH_TOKEN_KEY];
+  if (
+    target === "railway" &&
+    DEPLOYED_ENVIRONMENTS.includes(environment) &&
+    (token === undefined || token.trim() === "")
+  ) {
+    issues.push({
+      key: RAILWAY_PUBLISH_TOKEN_KEY,
+      message: `is required in ${environment} while ${PUBLISH_TARGET_KEY} is \`railway\`: create the environment's project token in Railway (spec 012b §12 founder action 5), or set ${PUBLISH_TARGET_KEY} to \`none\`.`,
+    });
+  }
+  return issues;
+}
+
+/** The GA4 Measurement Protocol secret (spec 023 AC-27). Server only. */
+export const GA4_API_SECRET_KEY = "GA4_API_SECRET" as const;
+
+/** The staging validation switch (spec 023 AC-26). */
+export const GA4_MP_VALIDATE_KEY = "GA4_MP_VALIDATE" as const;
+
+/** A browser-inlined copy of the secret: refused whatever its value (spec 023 AC-27). */
+export const GA4_PUBLIC_SECRET_KEY = "NEXT_PUBLIC_GA4_API_SECRET" as const;
+
+/**
+ * Spec 023 §5.2 "Environment", AC-26, AC-27 (TASK-491): the secret only with a measurement id; no
+ * `NEXT_PUBLIC_` copy of it (Next would inline it into the browser bundle); no validation calls
+ * in production. Every issue names the key, never the value.
+ */
+function ga4ServerKeyIssues(
+  source: EnvSource,
+  environment: DeploymentEnvironment,
+): EnvIssue[] {
+  const issues: EnvIssue[] = [];
+  const present = (key: string): boolean => {
+    const value = source[key];
+    return typeof value === "string" && value.trim() !== "";
+  };
+  if (present(GA4_API_SECRET_KEY) && ga4MeasurementId(source) === undefined) {
+    issues.push({
+      key: GA4_API_SECRET_KEY,
+      message: `is accepted only with ${GA4_MEASUREMENT_ID_KEY} set (spec 023 §5.2); set the measurement id beside it or unset the secret`,
+    });
+  }
+  if (
+    GA4_PUBLIC_SECRET_KEY in source &&
+    source[GA4_PUBLIC_SECRET_KEY] !== undefined
+  ) {
+    issues.push({
+      key: GA4_PUBLIC_SECRET_KEY,
+      message: `must not exist: a NEXT_PUBLIC_ variable is inlined into the browser bundle; the secret is ${GA4_API_SECRET_KEY}, server only (spec 023 AC-27)`,
+    });
+  }
+  if (
+    environment === "production" &&
+    source[GA4_MP_VALIDATE_KEY]?.trim() === "true"
+  ) {
+    issues.push({
+      key: GA4_MP_VALIDATE_KEY,
+      message:
+        "must not be `true` in production: validation calls are for staging (spec 023 AC-26). Unset it.",
+    });
+  }
+  return issues;
 }
 
 /**
@@ -1039,6 +1458,22 @@ export const DEVELOPMENT_SIGNED_LINK_SECRET =
   "phase-0-development-signed-link-secret-not-a-production-key";
 /** The mailer switch's name (spec 012 §2.2; TASK-217). */
 export const MAILER_KEY = "MAILER" as const;
+/** The founder's alert address's name (spec 016 §12; TASK-331). */
+export const OPS_ALERT_EMAIL_KEY = "OPS_ALERT_EMAIL" as const;
+
+/** Where ops messages go in `development` and `test` when `OPS_ALERT_EMAIL` is unset. */
+export const DEVELOPMENT_OPS_ALERT_EMAIL = "ops-alerts@localhost.invalid";
+
+/** The review link's key's name (spec 022a §5.2, AC-33; TASK-368). */
+export const REVIEW_TOKEN_SECRET_KEY = "REVIEW_TOKEN_SECRET" as const;
+
+/**
+ * The key review links are signed with where no real one is configured: `development` and `test`
+ * only. **Not a secret**, named so it cannot be mistaken for one; `reviewTokenSecret()` refuses it
+ * everywhere else, and so does the boot check in a deployed environment.
+ */
+export const DEVELOPMENT_REVIEW_TOKEN_SECRET =
+  "phase-1-development-review-token-key-not-for-production";
 
 /**
  * The secret sign-in tokens are hashed with where no real one is configured: `development` and

@@ -41,14 +41,12 @@
       "locale": "en",
       "name": "Love and romance",
       "slug": "love-and-romance",
-      "descriptionMd": "Red roses are what most people send, and we keep the list short because this is not an occasion for a lucky dip. Twelve, eighteen or twenty-four stems, or peonies in their few weeks. Valentine's Day has its own cutoff and its own surcharge, both shown before you pay rather than after. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Red roses are what most people send, and we keep the list short because this is not an occasion for a lucky dip. Eleven, fifteen or twenty-one stems, or peonies in their few weeks. Valentine's Day has its own cutoff and its own surcharge, both shown before you pay rather than after. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Romantic flower delivery across Europe",
-      "seoDescription": "Red roses in twelve, eighteen or twenty-four stems, and peonies in season. Valentine's cutoffs and surcharges shown before you pay.",
+      "seoDescription": "Red roses in eleven, fifteen or twenty-one stems, and peonies in season. Valentine's cutoffs and surcharges shown before you pay.",
       "translationStatus": "human",
-      "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "502db66c17918df302e5687c02a6fa026f31327266b739748990b499e884faa5"
+      "reviewed": false,
+      "sourceHash": "fa69619dbe4924c036b07879a7374b4423fc355070ad625281b8b22e001f7353"
     },
     {
       "entity": "occasion",
@@ -131,14 +129,14 @@
       "locale": "en",
       "name": "I am sorry",
       "slug": "i-am-sorry",
-      "descriptionMd": "When you are apologizing, quiet beats grand and early beats late. Pale roses, white tulips and freesias are the right register, and the card matters more than the flowers — write it yourself and we will print it on our card. Order by the cutoff shown for the destination and it arrives on the date you pick. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "When you are apologizing, quiet beats grand and early beats late. Pale roses, white tulips and freesias are the right register, and the card matters more than the flowers. Write it yourself and we will print it on our card. Order by the cutoff shown for the destination and it arrives on the date you pick. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Apology flower delivery across Europe",
       "seoDescription": "Pale roses, white tulips and freesias with your own words on a printed card. Quiet rather than grand, and it arrives on the date you pick.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "f3fd54ab230cdb93ff2c70c68bdd79a09d42f3962bd497714786e504b635dbc4"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "7004b9ee601110d05289abe6ef383f993907def480a90a09e9d04e7e05933b63"
     },
     {
       "entity": "occasion",
@@ -204,14 +202,14 @@
       "locale": "en",
       "name": "Retirement",
       "slug": "retirement",
-      "descriptionMd": "Retirement flowers are usually a group present sent to an office on the last day, then carried home on a train. Something that survives that trip is the point: a plant, a basket, or a bouquet tied rather than arranged. One card can carry many names — send us the text and we print it on our card. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Retirement flowers are usually a group present sent to an office on the last day, then carried home on a train. Something that survives that trip is the point: a plant, a basket, or a bouquet tied rather than arranged. One card can carry many names: send us the text and we print it on our card. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Retirement flower delivery across Europe",
       "seoDescription": "Plants, baskets and tied bouquets that survive the journey home from an office. One printed card can carry many names.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "303b4abb7b559e93a55c9e59f9b6d58d8f760f83e9c249d568f198cd3d0b7b4e"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "953452b9e5c3ebc5b0108f2668bb71e2dffb36cfeccbcba106fa760bd8e60af2"
     },
     {
       "entity": "occasion",
@@ -277,14 +275,14 @@
       "locale": "en",
       "name": "Grandparents' Day",
       "slug": "grandparents-day",
-      "descriptionMd": "Several countries mark a grandparents' day, on different dates and sometimes separately for grandmothers and grandfathers. Poland keeps two days in January. Long-lasting flowers matter here — carnations, chrysanthemums, an azalea or an orchid — because the visit that follows may be a week later. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Several countries mark a grandparents' day, on different dates and sometimes separately for grandmothers and grandfathers. Poland keeps two days in January. Long-lasting flowers matter here, because the visit that follows may be a week later: carnations, chrysanthemums, an azalea or an orchid. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Grandparents' Day flower delivery across Europe",
       "seoDescription": "Carnations, chrysanthemums, azaleas and orchids for Grandparents' Day. Dates differ by country and Poland keeps two days in January.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "8bef238a1e9d12ed369f39ad88165467a7bfdb3fcaa923520694b91756f42a50"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "a47e8964289d1272cdfd633fadf74f01b68962439563ac6f373c766d8c4f40ca"
     },
     {
       "entity": "occasion",
@@ -292,14 +290,14 @@
       "locale": "en",
       "name": "Easter",
       "slug": "easter",
-      "descriptionMd": "Easter moves every year and takes the whole week with it: cutoffs shift, markets close on Good Friday and Easter Monday, and Saturday fills first. Spring flowers are the point — mixed and yellow tulips, narcissi, a garden crate. The destination page shows this year's date and the cutoff to order by. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Easter moves every year and takes the whole week with it: cutoffs shift, markets close on Good Friday and Easter Monday, and Saturday fills first. Spring flowers are the point: mixed and yellow tulips, narcissi, a garden crate. The destination page shows this year's date and the cutoff to order by. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Easter flower delivery across Europe",
       "seoDescription": "Mixed and yellow tulips, narcissi and garden crates for Easter. Dates move each year; the destination page shows the date and its cutoff.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "362884002463d20ae2ac61481fed9f662c0b13bed13b4e6aadc71e483dfc6d14"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "aefc90d4cd0ef089fa6b2e9771229c022b593747b4988b83aa5f6b51ed124335"
     },
     {
       "entity": "occasion",
@@ -350,14 +348,14 @@
       "locale": "en",
       "name": "Name day",
       "slug": "name-day",
-      "descriptionMd": "A name day matters as much as a birthday in Poland and much of central Europe, and is unknown elsewhere. Carnations, a mixed bunch or a modest bouquet is the register — this is a small, frequent gift, not a grand one. Calendars differ by country, so the destination page carries the local one. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "A name day matters as much as a birthday in Poland and much of central Europe, and is unknown elsewhere. Carnations, a mixed bunch or a modest bouquet is the register. This is a small, frequent gift, not a grand one. Calendars differ by country, so the destination page carries the local one. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Name day flower delivery across Europe",
       "seoDescription": "Carnations, mixed bunches and modest bouquets for a name day, a frequent gift in Poland and central Europe. Local calendars shown.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "bd273cc4e0a12a03e414f5f86e140ecb32135cc48c63a7c2a0f9f5c53464798b"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "78ccc35549ab720583520e2b5e751c85ea30e639de36947ee354884be724b711"
     },
     {
       "entity": "occasion",

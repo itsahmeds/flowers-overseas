@@ -501,7 +501,7 @@ test.describe("spec 003 AC-51 / T-51: no dash in any head string of the built si
     ).toEqual([]);
     expect(products.flatMap((entry) => entry.faults)).toEqual([]);
     expect(byPath.get("/en/poland/product/amber-hour")?.title).toBe(
-      "Amber Hour: hand-tied rose bouquet",
+      "Amber Hour: hand-tied rose bouquet, delivered in Poland",
     );
   });
 

@@ -66,6 +66,15 @@ export const PATH_SEGMENT_KEYS = [
   // sitemap. Routed by spec 045's own route (TASK-402); until then the segment builds a URL and
   // nothing answers it, exactly like a reserved site-link target.
   "search",
+  // Spec 022a §6 "URLs" (TASK-373): the reviews page, which exists with at least one published
+  // review. Routed by its own route (`src/lib/reviews-routes.ts`), never by the depth files.
+  "reviews",
+  // Spec 049 §6 "URL pattern and localised slugs" (TASK-482): the monthly-flowers plan page,
+  // `/{locale}/{countrySlug}/{plan}`, the destination first as in every shop URL.
+  "plan",
+  // Spec 048 §2 "The page" (TASK-480): the business gifting page, an info page served by the
+  // depth-2 route; its sent page is a leaf under it.
+  "business",
 ] as const;
 export type PathSegmentKey = (typeof PATH_SEGMENT_KEYS)[number];
 
@@ -144,6 +153,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -152,6 +162,8 @@ export const LAUNCH_LOCALE_DATA = [
       delivery: "delivery",
       imprint: "imprint",
       search: "search",
+      reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
   {
@@ -176,6 +188,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -184,6 +197,8 @@ export const LAUNCH_LOCALE_DATA = [
       delivery: "delivery",
       imprint: "imprint",
       search: "search",
+      reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
   {
@@ -209,6 +224,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "produkt",
       blog: "blog",
       forFlorists: "fuer-floristen",
+      business: "blumen-fuer-firmen",
       legal: "rechtliches",
       howItWorks: "so-funktioniert-es",
       guarantee: "garantie",
@@ -217,6 +233,8 @@ export const LAUNCH_LOCALE_DATA = [
       delivery: "lieferung-und-zahlung",
       imprint: "impressum",
       search: "suche",
+      reviews: "bewertungen",
+      plan: "blumen-abo",
     },
   },
   {
@@ -242,6 +260,7 @@ export const LAUNCH_LOCALE_DATA = [
       product: "produkt",
       blog: "blog",
       forFlorists: "dla-kwiaciarni",
+      business: "kwiaty-dla-firm",
       legal: "informacje-prawne",
       howItWorks: "jak-to-dziala",
       guarantee: "gwarancja",
@@ -250,6 +269,8 @@ export const LAUNCH_LOCALE_DATA = [
       delivery: "dostawa-i-platnosc",
       imprint: "dane-firmy",
       search: "szukaj",
+      reviews: "opinie",
+      plan: "subskrypcja-kwiatow",
     },
   },
 ] as const satisfies readonly LocaleData[];
@@ -295,6 +316,7 @@ export const PSEUDO_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -303,6 +325,8 @@ export const PSEUDO_LOCALE_DATA = [
       delivery: "delivery",
       imprint: "imprint",
       search: "search",
+      reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
   {
@@ -329,6 +353,7 @@ export const PSEUDO_LOCALE_DATA = [
       product: "product",
       blog: "blog",
       forFlorists: "for-florists",
+      business: "corporate-flowers",
       legal: "legal",
       howItWorks: "how-it-works",
       guarantee: "guarantee",
@@ -337,6 +362,8 @@ export const PSEUDO_LOCALE_DATA = [
       delivery: "delivery",
       imprint: "imprint",
       search: "search",
+      reviews: "reviews",
+      plan: "flower-subscription",
     },
   },
 ] as const satisfies readonly LocaleData[];

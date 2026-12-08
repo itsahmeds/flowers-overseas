@@ -49,9 +49,6 @@ taboos: >-
   fine. Over-wrapping and excessive size read as trying too hard.
 relatedIso2: ["PL", "DE", "FR"]
 source: human
-reviewed: true
-reviewedBy: "Ahmed (founder)"
-reviewedAt: 2026-10-15
 version: 2
 updatedAt: "2026-10-14"
 ---

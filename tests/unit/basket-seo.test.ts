@@ -49,7 +49,16 @@ function blocks(pattern: string, url: string): boolean {
 describe("the basket page type (AC-72)", () => {
   it("is registered, transactional and never indexable", () => {
     expect(PAGE_TYPE_POLICY.basket).toBe("never");
-    expect([...TRANSACTIONAL_PAGE_TYPES]).toEqual(["basket"]);
+    // TASK-204 adds the checkout and its confirmation beside it; TASK-338 the tracking page;
+    // TASK-482 (spec 049) the plan status and cancel pages.
+    expect([...TRANSACTIONAL_PAGE_TYPES]).toEqual([
+      "basket",
+      "checkout",
+      "checkoutDone",
+      "trackOrder",
+      "planStatus",
+      "planCancel",
+    ]);
   });
 
   it("answers noindex even with every data term true, in the indexing environment", () => {
@@ -63,8 +72,10 @@ describe("the basket page type (AC-72)", () => {
   });
 
   it("has a title and noindex,nofollow, and no canonical, hreflang or description", () => {
+    // `description: null` resets the layout's error-page default (QA-20; TASK-536).
     expect(transactionalMetadata("basket", "Your basket")).toStrictEqual({
       title: "Your basket",
+      description: null,
       robots: "noindex,nofollow",
     });
     expect(TRANSACTIONAL_ROBOTS).toBe("noindex,nofollow");

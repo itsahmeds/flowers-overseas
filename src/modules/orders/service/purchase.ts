@@ -29,11 +29,17 @@ import { z } from "zod";
 import { BASKET_MAX_LINES } from "@/config/basket";
 import { logger } from "@/lib/logger";
 
+import type { CapacityGate } from "./capacity";
 import { OrderEngineError } from "./errors";
 import { OrderModeSchema } from "./events";
 import { withExecutor, type OrderExecutor } from "./executor";
 import type { OutboxTargetResolver } from "./outbox";
-import { placeWith, PlaceOrderInputSchema, type PlaceOptions } from "./place";
+import {
+  type FilledDate,
+  placeWith,
+  PlaceOrderInputSchema,
+  type PlaceOptions,
+} from "./place";
 
 const CurrencyCode = z.string().regex(/^[A-Z]{3}$/);
 const LocaleCode = z.string().regex(/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/);
@@ -99,6 +105,8 @@ export interface PlacePurchaseResult {
   readonly purchaseId: string;
   /** In the input's order. */
   readonly orderIds: readonly string[];
+  /** The dates an order of this purchase filled (spec 024 AC-24); absent when none. */
+  readonly filled?: readonly FilledDate[];
 }
 
 export interface PlacePurchaseOptions extends PlaceOptions {
@@ -112,6 +120,7 @@ export async function placePurchaseWith(
   resolver?: OutboxTargetResolver,
   newOrderId?: () => string,
   newPurchaseId: () => string = randomUUID,
+  capacityGate?: CapacityGate,
 ): Promise<PlacePurchaseResult> {
   const parsed = PlacePurchaseInputSchema.safeParse(raw);
   if (!parsed.success) {
@@ -136,14 +145,17 @@ export async function placePurchaseWith(
             ${input.localeCode}, ${input.customerId})`);
 
   const orderIds: string[] = [];
+  const filled: FilledDate[] = [];
   for (const order of input.orders) {
-    const { orderId } = await placeWith(
+    const placed = await placeWith(
       executor,
       { ...order, purchaseId },
       resolver,
       newOrderId,
+      capacityGate,
     );
-    orderIds.push(orderId);
+    orderIds.push(placed.orderId);
+    if (placed.filled !== undefined) filled.push(placed.filled);
   }
   // §8: ids and counts only.
   logger.info(
@@ -154,7 +166,9 @@ export async function placePurchaseWith(
     },
     "orders.purchase_placed",
   );
-  return { purchaseId, orderIds };
+  return filled.length === 0
+    ? { purchaseId, orderIds }
+    : { purchaseId, orderIds, filled };
 }
 
 /** `orderService.placePurchase(input)` (§14 A-founder-2026-10-22 item 3). */
@@ -169,6 +183,7 @@ export async function placePurchase(
       options.outboxTargets,
       options.newId,
       options.newPurchaseId,
+      options.capacityGate,
     ),
   );
 }

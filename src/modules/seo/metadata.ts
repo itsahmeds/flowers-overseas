@@ -91,3 +91,28 @@ export function pageMetadata({
     },
   };
 }
+
+/** A sentence's end: `.`, `!` or `?` (and a closing quote or bracket), then white space. */
+const SENTENCE_END = /(?<=[.!?]["'”’)]?)\s+/u;
+
+/**
+ * A meta description composed around an authored text, within `max` code points (spec 007's 155),
+ * **without truncating anything** (the header's rule): `compose(lead)` with the longest run of
+ * `text`'s leading whole sentences that fits, or `compose("")` when not even the first one does.
+ *
+ * The product page's description (QA-18 of `docs/audits/qa-2026-12-08.md`; TASK-536) is the
+ * product's name and destination around its own description's opening sentences, so no two
+ * products and no two countries share one, and the cut is always at a full stop.
+ */
+export function descriptionWithin(
+  compose: (lead: string) => string,
+  text: string,
+  max: number = SEO_DESCRIPTION_MAX_LENGTH,
+): string {
+  const sentences = text.trim().split(SENTENCE_END).filter(Boolean);
+  for (let count = sentences.length; count > 0; count -= 1) {
+    const candidate = compose(sentences.slice(0, count).join(" ")).trim();
+    if ([...candidate].length <= max) return candidate;
+  }
+  return compose("").trim();
+}

@@ -65,21 +65,26 @@ export type { WordmarkProps } from "./icons/Wordmark";
 // locale is set and adds no client JavaScript (§14 A1).
 export { NoticePriceClaim, SiteHeader } from "./layout/SiteHeader.tsx";
 export type { SiteHeaderProps } from "./layout/SiteHeader.tsx";
-// The listing pages the header's category row may link to (spec 008 §14 A14; TASK-173): the
-// document layout asks the catalogue which of them exist in its locale and hands the URLs back as
-// `SiteHeader`'s `listingHrefs`, because this module may not read the catalogue (`plan/01` §5).
-// On a page in a destination's context the `@header` slot moves the shop items' hrefs to that
-// destination's own pages through `inContextListingHrefs()` (spec 043 §5.3 A; TASK-288).
+// The mega menu's model (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383): the shape
+// `megaMenuModel()` in the catalogue builds and parses, and `SiteHeader` draws.
 export {
-  headerListingTargets,
-  inContextListingHrefs,
-} from "./layout/header-model.ts";
+  MegaColumnSchema,
+  MegaEntrySchema,
+  MegaFeaturedSchema,
+  MegaMenuModelSchema,
+  MegaPanelSchema,
+  panelEntries,
+} from "./layout/mega-model.ts";
 export type {
-  HeaderListingHrefs,
-  HeaderListingTarget,
-  HeaderShopLinks,
-} from "./layout/header-model.ts";
-
+  MegaColumn,
+  MegaEntry,
+  MegaFeatured,
+  MegaMenuModel,
+  MegaPanel,
+} from "./layout/mega-model.ts";
+// The header's "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384): the
+// shape the catalogue's `headerSelectorModel()` builds and `SiteHeader` draws.
+export type { HeaderSelectorModel } from "./layout/SendingToSelector.tsx";
 // Layout primitives.
 export {
   Cluster,
@@ -353,26 +358,42 @@ export {
 } from "./media/loader.ts";
 export type { VariantLoader, VariantRef } from "./media/loader.ts";
 
-// The locale home's first band and the sentence picker (spec 004 §14 A21 clause 4, AC-10,
-// AC-11; TASK-177, superseding TASK-052's finder card and its island). All are Server Components:
-// the home ships no island of its own, and the picker is a `GET` form to `/api/send/{locale}`,
-// whose landing rule (`sentenceTarget`) and option rule (`sentenceDestinations`) are exported
-// because the route and AC-11's tests read them from here.
+// The locale home, products first (spec 004 §14 A-founder-2026-10-24a item 4; TASK-386,
+// TASK-387): the first screen with the inline picker, "Our selection", the occasion tabs (a native
+// radio group, no script), the price words and "Coming up". All are Server Components fed by the
+// catalogue's `homeView()`, whose shape is `HomeViewSchema`: no field for money exists in it.
 export {
   HOME_BLEED,
   HOME_HERO_ASSET,
   HOME_SECTION,
+  HOME_V3_SECTION,
   HomeHero,
 } from "./home/HomeHero.tsx";
 export type { HomeHeroProps } from "./home/HomeHero.tsx";
-// The locale home's one honesty label (spec 006 AC-17; TASK-080): the page mounts it, the
-// component collects the asset ids the page displays, and `MediaProvenanceNote` decides whether
-// anything is owed. No prop can suppress it at either level.
 export {
-  HomeProvenanceNote,
-  homeMediaAssetIds,
-} from "./home/HomeProvenanceNote.tsx";
-export type { HomeProvenanceNoteProps } from "./home/HomeProvenanceNote.tsx";
+  HomeCardViewSchema,
+  HomePickerViewSchema,
+  HomeViewSchema,
+  homeItemListEntries,
+} from "./home/home-view.ts";
+export type {
+  HomeCardView,
+  HomeItemListEntry,
+  HomeView,
+} from "./home/home-view.ts";
+export { HomeSelection } from "./home/HomeSelection.tsx";
+export type { HomeSelectionProps } from "./home/HomeSelection.tsx";
+export {
+  HOME_OCCASION_GROUP,
+  HomeOccasionTabs,
+} from "./home/HomeOccasionTabs.tsx";
+export type { HomeOccasionTabsProps } from "./home/HomeOccasionTabs.tsx";
+export { HomePriceWords } from "./home/HomePriceWords.tsx";
+export type { HomePriceWordsProps } from "./home/HomePriceWords.tsx";
+export { HomeComingUp } from "./home/HomeComingUp.tsx";
+export type { HomeComingUpProps } from "./home/HomeComingUp.tsx";
+// The sentence picker left the home with the commerce structure (Q-24c); its form, island and
+// `/api/send` route stay until their own clean-up (`docs/tasks/TASK-386.md`, carry-forwards).
 export { SentencePicker } from "./home/SentencePicker.tsx";
 export type { SentencePickerProps } from "./home/SentencePicker.tsx";
 export {
@@ -403,11 +424,6 @@ export type { ProofRowProps } from "./home/ProofRow.tsx";
 // injection hooks are deliberately **not** exported (spec 003's rule: a caller that could swap a
 // provider at runtime would turn the seam into global mutable configuration); the populated
 // branch reaches the gallery through each section's optional `provider` prop.
-export { TRENDING_ANCHOR, TrendingRow } from "./home/TrendingRow.tsx";
-export type {
-  TrendingProductPage,
-  TrendingRowProps,
-} from "./home/TrendingRow.tsx";
 export {
   TRENDING_BASES,
   emptyTrendingProvider,
@@ -457,8 +473,6 @@ export type {
 export { OccasionTiles } from "./home/OccasionTiles.tsx";
 export { occasionAssetId } from "./home/occasion-model.ts";
 export type { OccasionTilesProps } from "./home/OccasionTiles.tsx";
-export { OccasionDates } from "./home/OccasionDates.tsx";
-export type { OccasionDatesProps } from "./home/OccasionDates.tsx";
 export { HOW_IT_WORKS_STEPS, HowItWorks } from "./home/HowItWorks.tsx";
 export type { HowItWorksProps } from "./home/HowItWorks.tsx";
 export { FAQ_ENTRIES, HomeFaq } from "./home/HomeFaq.tsx";
@@ -485,6 +499,20 @@ export type { TrustStripProps } from "./trust/TrustStrip.tsx";
 // whole set adds **zero** bytes of client JavaScript (§5.4). `ProductCardViewSchema` is the place
 // the honesty rules of §8 are enforced: it has no field for a badge, a rating, a review count, an
 // old price or an add-to-basket, so a projection cannot carry one to a renderer.
+// The chooser's form (spec 004 §14 A-founder-2026-10-24a item 3; TASK-385): server-rendered,
+// native GET, zero client JavaScript of its own.
+export { CountryPicker } from "./shop/CountryPicker.tsx";
+// The not-live page's waitlist form (spec 004 §14 A-founder-2026-10-24a item 3, AC-86; TASK-395).
+export {
+  WAITLIST_ERROR_BOX,
+  WAITLIST_OK_BOX,
+  WaitlistForm,
+  type WaitlistFormProps,
+} from "./shop/WaitlistForm.tsx";
+export type {
+  CountryPickerChoice,
+  CountryPickerProps,
+} from "./shop/CountryPicker.tsx";
 export { ProductCard } from "./shop/ProductCard.tsx";
 export type { ProductCardProps } from "./shop/ProductCard.tsx";
 export { ListingGrid } from "./shop/ListingGrid.tsx";
@@ -501,6 +529,7 @@ export { GridProvenance } from "./shop/GridProvenance.tsx";
 export { photoFirst } from "./shop/photoFirst.ts";
 export type { GridProvenanceProps } from "./shop/GridProvenance.tsx";
 export {
+  ChevronDown,
   ListingSortForm,
   ListingToolbar,
   SORT_LABEL_KEYS,
@@ -589,3 +618,37 @@ export { AddonPriceList } from "./product/AddonPriceList.tsx";
 export type { AddonPriceListProps } from "./product/AddonPriceList.tsx";
 export { PriceSummary } from "./product/PriceSummary.tsx";
 export type { PriceSummaryProps } from "./product/PriceSummary.tsx";
+// Spec 022a §5.3 (TASK-371, TASK-373): the review components, server-rendered, inline SVG stars.
+export { RatingStars } from "./reviews/RatingStars.tsx";
+export type { RatingStarsProps } from "./reviews/RatingStars.tsx";
+export { StarRadioGroup } from "./reviews/StarRadioGroup.tsx";
+export type { StarRadioGroupProps } from "./reviews/StarRadioGroup.tsx";
+export {
+  RatingSummary,
+  ReviewCard,
+  ReviewList,
+  ReviewsBlock,
+  ReviewsTitleLine,
+  reportHref,
+  visibleAverage,
+} from "./reviews/ReviewDisplay.tsx";
+export type {
+  RatingSummaryData,
+  RatingSummaryProps,
+  ReviewCardData,
+  ReviewCardProps,
+  ReviewsBlockProps,
+  WithheldReason,
+} from "./reviews/ReviewDisplay.tsx";
+export {
+  ReviewsPageView,
+  reviewsPageHref,
+} from "./reviews/ReviewsPageView.tsx";
+export type { ReviewsPageViewProps } from "./reviews/ReviewsPageView.tsx";
+
+// Spec 050 §5.3 (TASK-486): the checkout button's class and the code slots, for the referral share
+// block. Pure and server-safe (`styles.ts` imports nothing, `codes.tsx` only React), so a client
+// island importing this barrel reaches no server code; the checkout's form layer stays behind
+// `./checkout` (TASK-528, plan/01 §5).
+export { buttonClass as checkoutButtonClass } from "./checkout/styles.ts";
+export { codeSlot, withCodes } from "./checkout/codes.tsx";

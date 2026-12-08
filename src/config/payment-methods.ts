@@ -43,8 +43,11 @@ export const paymentMethodKinds = [
 ] as const;
 export type PaymentMethodKind = (typeof paymentMethodKinds)[number];
 
-/** The processors of ADR-0008: Stripe primary, Mollie fallback. */
-export const paymentProcessors = ["stripe", "mollie"] as const;
+/**
+ * The processors: Stripe primary (ADR-0008), Airwallex the fallback (spec 014 §5.2, §13 Q1),
+ * Mollie dormant (§13 Q8). The footer names the primary only (§13 Q5).
+ */
+export const paymentProcessors = ["stripe", "mollie", "airwallex"] as const;
 export type PaymentProcessor = (typeof paymentProcessors)[number];
 
 /** The spec that makes a method available, as its three-digit id (`013`, `014`). */
@@ -160,6 +163,18 @@ const paymentMethods = [
   {
     id: "apple-pay",
     displayName: "Apple Pay",
+    kind: "wallet",
+    markets: [],
+    available: false,
+    owningSpec: "013",
+  },
+  // Spec 013 §14 A-founder-2026-10-25a X.6 (TASK-421): Link, EUR, GBP and PLN (its currencies
+  // are `METHOD_CAPABILITIES`' in `src/modules/payments/methods.ts`). `available` flips with card
+  // and Apple Pay when the Stripe account exists (TASK-266), as every row here: the footer prints
+  // the available names, and none can take a payment before then (spec 004 §8).
+  {
+    id: "link",
+    displayName: "Link",
     kind: "wallet",
     markets: [],
     available: false,

@@ -3,11 +3,15 @@
  *
  * Fills a target catalogue from `messages/en.json` and records what it did in
  * `messages/{locale}.meta.json`. The Phase 0 provider is `echoDraftProvider`, which copies the
- * English value verbatim: no LLM, no API key, **no network**, no clock, no randomness — so `de`
- * and `pl` ship as honest unreviewed echoes that `isLocaleIndexable()` (TASK-039) keeps out of
- * the index, and CI can assert byte-identical output (§13 Q7, Q10). Replacing the provider is
- * the only change a real translation backend needs; it is a separate task with a `plan/07`
- * processor note, per §3.
+ * English value verbatim: no LLM, no API key, **no network**, no clock, no randomness, so CI can
+ * assert byte-identical output (§13 Q7). The German and Polish values themselves are
+ * **agent-written drafts committed by a task** (spec 003 §14 A15; TASK-185), not echoes: the
+ * echo only fills a key no agent has drafted yet, and rule 2 below keeps every fresh draft on a
+ * re-run. `i18n:check` check 10 then refuses a `de`/`pl` key left identical to English, so an
+ * echo cannot merge. Every draft is `source: "machine"` and unreviewed in the ledger, so
+ * `isLocaleIndexable()` keeps both locales out of the index until a native reviewer attests them.
+ * Replacing the provider is the only change a real translation backend needs; it is a separate
+ * task with a `plan/07` processor note, per §3.
  *
  * Four rules make the output deterministic and safe to re-run (AC-23):
  *
@@ -17,7 +21,7 @@
  *  2. **`sourceHash` is the drift record.** Every written key stores sha256 of the `en` value it
  *     was drafted from. A key whose stored hash still matches is left exactly as it is; a key
  *     whose hash differs is *stale* (§7) and only re-drafted if rule 3 allows.
- *  3. **Human and reviewed copy is never overwritten.** `reviewed: true` is untouched by
+ *  3. **Human and reviewed copy is never overwritten.** A value the review ledger approved is untouched by
  *     definition (AC-23), and so is `source: "human"`: the German plural forms and the founder's
  *     `en-gb` wording are reviewer work (`plan/13` B12), not something a stub may replace. Stale
  *     protected keys are reported, which is what feeds `i18n:check`'s stale queue (TASK-040).
@@ -62,6 +66,7 @@ import {
 } from "../seed/copy-draft.ts";
 import { FLORIST_SENTENCE_KEY } from "../seed/copy.ts";
 import { LOCALES, isPseudoLocaleCode } from "../src/config/locales.ts";
+import { getFileReviewIndex } from "../src/modules/i18n/file-review.ts";
 import { fallbackChain } from "../src/modules/i18n/messages.ts";
 import {
   MessageMetaManifestSchema,
@@ -189,9 +194,6 @@ function readJson(path: string): Record<string, unknown> {
 
 interface StoredMeta {
   source?: unknown;
-  reviewed?: unknown;
-  reviewedBy?: unknown;
-  reviewedAt?: unknown;
   sourceHash?: unknown;
   retained?: unknown;
 }
@@ -262,7 +264,8 @@ export function draftLocale(options: DraftOptions): DraftReport {
     const current = existing[key];
     const currentMeta = storedMeta(existingMeta, key);
     const protectedKey =
-      currentMeta?.reviewed === true || currentMeta?.source === "human";
+      currentMeta?.source === "human" ||
+      getFileReviewIndex().reviewed("message", key, locale, current);
     const fresh = currentMeta?.sourceHash === hash;
 
     if (
@@ -277,7 +280,7 @@ export function draftLocale(options: DraftOptions): DraftReport {
     }
 
     values[key] = provider.draft({ key, sourceValue, locale });
-    meta[key] = { source: "machine", reviewed: false, sourceHash: hash };
+    meta[key] = { source: "machine", sourceHash: hash };
     outcomes.push({ key, action: "written" });
   }
 

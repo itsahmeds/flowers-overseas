@@ -11,20 +11,63 @@
  * (the Warsaw DST night included) without waiting for one.
  */
 import type { CountryIso2 } from "@/config/countries";
-import { checkoutDeliveryWindow } from "@/modules/geo";
+import {
+  DELIVERY_WINDOW_DAYS,
+  type CalendarFacts,
+  checkoutDeliveryWindow,
+  deliveryFacts,
+} from "@/modules/geo";
+
+/**
+ * The destination's calendar rows and, for a `test` or `live` basket, each date's capacity state
+ * (spec 024 §5.3: step 1 computes the chips fresh, `no-store`). A `demo` basket models none.
+ */
+export async function checkoutFacts(
+  countryIso: CountryIso2,
+  mode: "demo" | "test" | "live",
+  now: Date,
+): Promise<CalendarFacts> {
+  return deliveryFacts({
+    countryIso,
+    at: now,
+    days: DELIVERY_WINDOW_DAYS,
+    mode: mode === "demo" ? null : mode,
+  });
+}
+
+/** The checkout calendar at `now`, with the facts when the caller read them. */
+function windowAt(
+  countryIso: CountryIso2,
+  now: Date,
+  facts: CalendarFacts | undefined,
+): ReturnType<typeof checkoutDeliveryWindow> {
+  return checkoutDeliveryWindow({
+    countryIso,
+    from: now,
+    ...(facts === undefined
+      ? {}
+      : { calendarDays: facts.calendarDays, capacity: facts.capacity }),
+  });
+}
 
 /** What a line's date is at `now`. */
 export type LineDateStatus =
   | { readonly status: "none" }
   | { readonly status: "ok" }
-  | { readonly status: "gone"; readonly next: string | null };
+  | {
+      readonly status: "gone";
+      readonly next: string | null;
+      /** A plan's first date (spec 049 AC-6): why it no longer starts a plan. */
+      readonly reasonKey?: string;
+    };
 
 /** The first selectable date of the destination's checkout calendar at `now`, or `null`. */
 export function nextDeliveryDate(
   countryIso: CountryIso2,
   now: Date,
+  facts?: CalendarFacts,
 ): string | null {
-  const window = checkoutDeliveryWindow({ countryIso, from: now });
+  const window = windowAt(countryIso, now, facts);
   return window.dates.find((date) => date.selectable)?.date ?? null;
 }
 
@@ -37,13 +80,34 @@ export function lineDateStatus(
   countryIso: CountryIso2,
   deliveryDate: string | null,
   now: Date,
+  facts?: CalendarFacts,
 ): LineDateStatus {
   if (deliveryDate === null) return { status: "none" };
-  const window = checkoutDeliveryWindow({ countryIso, from: now });
+  const window = windowAt(countryIso, now, facts);
   const chip = window.dates.find((date) => date.date === deliveryDate);
   if (chip?.selectable === true) return { status: "ok" };
   return {
     status: "gone",
     next: window.dates.find((date) => date.selectable)?.date ?? null,
   };
+}
+
+/**
+ * Why a posted date cannot be delivered at `now` (TASK-504), or `null` when it can: the chip's own
+ * `delivery.reason.*` key (a past cutoff, a closed weekday, a holiday), or `outside_window` for a
+ * date the calendar does not list at all (a day already past, or beyond the horizon). The start
+ * route refuses such a date rather than carrying it into a line, and logs this code, never the
+ * date (spec 010 §8 `checkout.date_refused {reason_key}`).
+ */
+export function dateRefusalReason(
+  countryIso: CountryIso2,
+  date: string,
+  now: Date,
+  facts?: CalendarFacts,
+): string | null {
+  const window = windowAt(countryIso, now, facts);
+  const chip = window.dates.find((candidate) => candidate.date === date);
+  if (chip === undefined) return "outside_window";
+  if (chip.selectable) return null;
+  return chip.reasonKey ?? "outside_window";
 }

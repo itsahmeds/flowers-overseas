@@ -2,7 +2,8 @@
  * Drizzle definitions for the `geo` tables — `currency`, `country`, `country_translation`,
  * `country_locale_content`, `region`, `city`, `city_translation`, `postcode_zone`,
  * `country_holiday`, `occasion`, `occasion_translation`, `occasion_country` and `fx_rate`
- * (spec 002 §5.1 "`geo`", §6, §7; `plan/03` §9; migration `0002_i18n_geo.sql`; TASK-015).
+ * (spec 002 §5.1 "`geo`", §6, §7; `plan/03` §9; migration `0002_i18n_geo.sql`; TASK-015), and
+ * `waitlist_signup` (spec 004 §14 A-founder-2026-10-24a item 3; migration `0050`; TASK-395).
  *
  * The typed mirror of the migration, as in `i18n.ts`: the applied SQL is hand-written and
  * `pnpm db:check` compares the two sides (AC-26). Three properties are worth reading off this
@@ -39,9 +40,11 @@ import {
   time,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { users } from "./auth.ts";
 import { locale, timestamps } from "./i18n.ts";
 
 /* -------------------------------------------------------------------------- */
@@ -137,6 +140,10 @@ export const country = pgTable(
     guidePublished: boolean("guide_published").notNull().default(false),
     supplyModel: text("supply_model"),
     source: text("source").notNull().default("seed"),
+    /** Set once by a trigger when `status` becomes `live`, never cleared (`0044`, spec 012b §2.5). */
+    firstLiveAt: timestamp("first_live_at", { withTimezone: true }),
+    /** The picker's and menus' order, heaviest first (`0050`, spec 004 §14 A-founder-2026-10-24a). */
+    sortWeight: integer("sort_weight").notNull().default(0),
     ...timestamps,
   },
   (table) => [
@@ -449,6 +456,8 @@ export const occasionCountry = pgTable(
       .notNull()
       .default(0),
     ...timestamps,
+    /** A peak in this country: used only to suggest next year's peak days (`0053`, spec 024). */
+    peak: boolean("peak").notNull().default(false),
   },
   (table) => [
     primaryKey({
@@ -462,6 +471,141 @@ export const occasionCountry = pgTable(
     check(
       "occasion_country_promo_offset_check",
       sql`${table.promoStartOffsetDays} >= 0`,
+    ),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
+/* country_calendar_day (`0053`, spec 024 §5.1)                               */
+/* -------------------------------------------------------------------------- */
+
+/** `country_calendar_day.kind`: a peak day, or a day the destination is shut. */
+export const calendarDayKinds = ["peak", "closed"] as const;
+
+/**
+ * A peak or closed day of one destination. Superseded, never edited: the migration's guard lets an
+ * `UPDATE` set only `retired_at` and `retired_by`, and keeps the surcharge in the country's
+ * currency. One active row per (country, date).
+ */
+export const countryCalendarDay = pgTable(
+  "country_calendar_day",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    countryId: uuid("country_id")
+      .notNull()
+      .references(() => country.id, { onDelete: "restrict" }),
+    date: date("date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    occasionKey: text("occasion_key").references(() => occasion.key, {
+      onDelete: "restrict",
+    }),
+    surchargeMinor: bigint("surcharge_minor", { mode: "number" }),
+    currencyCode: text("currency_code").references(() => currency.code, {
+      onDelete: "restrict",
+    }),
+    orderByDaysBefore: smallint("order_by_days_before"),
+    orderByLocal: time("order_by_local"),
+    orderCap: integer("order_cap"),
+    note: text("note"),
+    source: text("source").notNull().default("seed"),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "restrict",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    retiredAt: timestamp("retired_at", { withTimezone: true }),
+    retiredBy: uuid("retired_by").references(() => users.id, {
+      onDelete: "restrict",
+    }),
+  },
+  (table) => [
+    uniqueIndex("country_calendar_day_active_key")
+      .on(table.countryId, table.date)
+      .where(sql`retired_at IS NULL`),
+    check(
+      "country_calendar_day_kind_check",
+      sql.raw(`kind in ${valueList(calendarDayKinds)}`),
+    ),
+    check(
+      "country_calendar_day_surcharge_minor_check",
+      sql`${table.surchargeMinor} >= 0`,
+    ),
+    check(
+      "country_calendar_day_order_by_days_before_check",
+      sql`${table.orderByDaysBefore} between 0 and 14`,
+    ),
+    check("country_calendar_day_order_cap_check", sql`${table.orderCap} >= 0`),
+    check(
+      "country_calendar_day_note_check",
+      sql`char_length(${table.note}) <= 500`,
+    ),
+    check(
+      "country_calendar_day_source_check",
+      sql.raw(`source in ${valueList(rowSources)}`),
+    ),
+    check(
+      "country_calendar_day_surcharge_currency_check",
+      sql`(${table.surchargeMinor} is null) = (${table.currencyCode} is null)`,
+    ),
+    check(
+      "country_calendar_day_order_by_check",
+      sql`(${table.orderByDaysBefore} is null) = (${table.orderByLocal} is null)`,
+    ),
+    check(
+      "country_calendar_day_closed_check",
+      sql`${table.kind} <> 'closed' or (${table.surchargeMinor} is null and ${table.orderByDaysBefore} is null and ${table.orderCap} is null)`,
+    ),
+    check(
+      "country_calendar_day_retired_check",
+      sql`${table.retiredAt} is null or ${table.retiredAt} >= ${table.createdAt}`,
+    ),
+  ],
+);
+
+/** The capacity states `capacity.watch` records (spec 024 §5.2 `DayCapacity.state`). */
+export const capacityWatchStates = ["open", "full", "noFlorists"] as const;
+/** The order modes capacity is counted in (`live`, and `test` for demo florists). */
+export const capacityWatchModes = ["live", "test"] as const;
+
+/**
+ * What `capacity.watch` last recorded for one destination date (spec 024 §5.2, `0061`; TASK-499):
+ * its capacity state (a change purges `delivery:{iso2}`) and the thresholds already alerted (each
+ * once). Counts and states only. Written by the watch's system transactions alone.
+ */
+export const capacityWatch = pgTable(
+  "capacity_watch",
+  {
+    countryId: uuid("country_id")
+      .notNull()
+      .references(() => country.id, { onDelete: "restrict" }),
+    date: date("date", { mode: "string" }).notNull(),
+    mode: text("mode").notNull(),
+    state: text("state").notNull(),
+    alerted: smallint("alerted")
+      .array()
+      .notNull()
+      .default(sql`'{}'::smallint[]`),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: "capacity_watch_pkey",
+      columns: [table.countryId, table.date, table.mode],
+    }),
+    check(
+      "capacity_watch_mode_check",
+      sql.raw(`mode in ${valueList(capacityWatchModes)}`),
+    ),
+    check(
+      "capacity_watch_state_check",
+      sql.raw(`state in ${valueList(capacityWatchStates)}`),
+    ),
+    check(
+      "capacity_watch_alerted_check",
+      sql`${table.alerted} <@ array[80, 100]::smallint[]`,
     ),
   ],
 );
@@ -491,5 +635,56 @@ export const fxRate = pgTable(
       "fx_rate_distinct_currencies_check",
       sql`${table.baseCode} <> ${table.quoteCode}`,
     ),
+  ],
+);
+
+/**
+ * `waitlist_signup` (migration `0050_commerce_structure`, spec 004 §14 A-founder-2026-10-24a item
+ * 3): one consented, double opt-in request to be emailed once when a country opens. Written by the
+ * system role, read by an admin session (`db/rls.ts`).
+ */
+export const waitlistSignup = pgTable(
+  "waitlist_signup",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    countryIso2: text("country_iso2").notNull(),
+    locale: text("locale").notNull(),
+    /** SHA-256 hex of the consent sentence the visitor ticked, in their locale. */
+    consentTextHash: text("consent_text_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: "waitlist_signup_country_iso2_country_iso2_fk",
+      columns: [table.countryIso2],
+      foreignColumns: [country.iso2],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "waitlist_signup_locale_locale_code_fk",
+      columns: [table.locale],
+      foreignColumns: [locale.code],
+    }).onDelete("restrict"),
+    check(
+      "waitlist_signup_email_check",
+      sql`char_length(${table.email}) between 3 and 320 and ${table.email} ~ '^[^@\s]+@[^@\s]+$'`,
+    ),
+    check(
+      "waitlist_signup_consent_text_hash_check",
+      sql`${table.consentTextHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "waitlist_signup_notified_check",
+      sql`${table.notifiedAt} is null or ${table.confirmedAt} is not null`,
+    ),
+    uniqueIndex("waitlist_signup_email_country_key")
+      .on(sql`lower(${table.email})`, table.countryIso2)
+      .where(sql`${table.unsubscribedAt} is null`),
+    index("waitlist_signup_country_iso2_idx").on(table.countryIso2),
   ],
 );

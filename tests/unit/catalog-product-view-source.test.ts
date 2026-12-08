@@ -193,11 +193,29 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   // prices a draft, never a PDP figure.
   priceProjection: [
     "src/modules/catalog/listing.ts",
+    // A monthly-flowers plan prices its bouquet through the same projection (spec 049; TASK-481).
+    "src/modules/catalog/pricing/plan.ts",
     "src/modules/catalog/product.ts",
     "src/modules/checkout/pricing.ts",
+    // The florist inbox's demo order (TASK-214) prices its bouquet through the same provider;
+    // listed by TASK-522.
+    "src/modules/orders/demo/place-demo-order.ts",
   ],
-  dateSurcharges: ["src/modules/catalog/product.ts"],
-  deliveryWindow: ["src/modules/catalog/product.ts"],
+  dateSurcharges: [
+    // A plan's dates avoid surcharge days (spec 049 §2 "Dates and cutoffs"; TASK-481), read in
+    // the catalogue since TASK-482.
+    "src/modules/catalog/plan-dates.ts",
+    // The fee no selectable date avoids, for a "from" figure (spec 024 AC-10; TASK-497).
+    "src/modules/catalog/pricing/unavoidable.ts",
+    "src/modules/catalog/product.ts",
+  ],
+  deliveryWindow: [
+    // A product card's countdown slots (spec 004 item 10; TASK-393), not a PDP figure.
+    "src/modules/catalog/listing.ts",
+    // The dates a "from" figure is priced over (spec 024 AC-10; TASK-497).
+    "src/modules/catalog/pricing/unavoidable.ts",
+    "src/modules/catalog/product.ts",
+  ],
   productPageIndexability: ["src/modules/catalog/product.ts"],
   productDescriptor: ["src/modules/catalog/product.ts"],
   dateTotals: [],

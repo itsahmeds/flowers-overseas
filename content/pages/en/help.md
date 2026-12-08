@@ -37,11 +37,12 @@ links:
     label: "Delivery and payment"
   - to: about
     label: "About us"
+  - to: business
+    label: "Flowers for companies"
 honestyAllow:
   - sentence: "If your flowers don't arrive fresh and in good condition, send us a photo within 72 hours of delivery and we'll replace them or refund you in full."
     rule: "delivery timing"
     reason: "The guarantee's claim window, counted from delivery (spec 041 §13 Q4)."
 source: human
-reviewed: false
 updatedAt: "2026-10-19"
 ---

@@ -54,7 +54,9 @@ const customersDown = read("0006_customers.down.sql");
 const both = `${partners}\n${customers}`;
 /**
  * Every forward migration after `0006`, for the columns and checks a later file adds to these
- * tables (spec 018's `fulfillment_partner.display_first_name`, `NNNN_post_purchase`, TASK-337).
+ * tables (spec 018's `fulfillment_partner.display_first_name`, `NNNN_post_purchase`, TASK-337;
+ * spec 011's `partner_member` and `partner_application` columns, `SET NOT NULL`s and CHECKs,
+ * `NNNN_florists_v0`, TASK-211), so the mirror is compared with the database as migrated.
  */
 const LATER = readdirSync(MIGRATIONS_DIR)
   .filter((file) => /^\d{4}_[a-z0-9_]+\.sql$/.test(file))
@@ -63,12 +65,26 @@ const LATER = readdirSync(MIGRATIONS_DIR)
   .map(read)
   .join("\n");
 
+/** The columns a later `ALTER TABLE … ALTER COLUMN … SET NOT NULL` tightens (TASK-211). */
+function tightenedColumns(table: string): Set<string> {
+  return new Set(
+    [
+      ...LATER.matchAll(
+        new RegExp(
+          `ALTER TABLE public\\.${table} ALTER COLUMN (\\w+) SET NOT NULL;`,
+          "g",
+        ),
+      ),
+    ].map((m) => m[1] ?? ""),
+  );
+}
+
 /** `[name, type, the rest of the line]` per column a later `ALTER TABLE … ADD COLUMN` adds. */
 function addedColumns(table: string): [string, string, string][] {
   return [
     ...LATER.matchAll(
       new RegExp(
-        `ALTER TABLE public\\.${table} ADD COLUMN (\\w+) ([a-z[\\]0-9]+)([^;]*);`,
+        `ALTER TABLE public\\.${table}\\s+ADD COLUMN (\\w+) ([a-z[\\]0-9]+)([^;]*);`,
         "g",
       ),
     ),
@@ -122,10 +138,11 @@ function columnsOf(table: string): [string, string][] {
 }
 
 function checkList(constraint: string): readonly string[] | undefined {
-  const match = new RegExp(
-    `CONSTRAINT\\s+${constraint}\\s+CHECK\\s*\\(\\s*\\w+\\s+IN\\s*\\(([^)]*)\\)`,
-    "i",
-  ).exec(both);
+  const pattern = `CONSTRAINT\\s+${constraint}\\s+CHECK\\s*\\(\\s*\\w+\\s+IN\\s*\\(([^)]*)\\)`;
+  // A later migration may drop and re-add the check with a longer list (0040's `contact`
+  // subject, TASK-449); the last definition is the database's (TASK-522).
+  const later = [...LATER.matchAll(new RegExp(pattern, "gi"))].at(-1);
+  const match = later ?? new RegExp(pattern, "i").exec(both);
   if (match?.[1] === undefined) return undefined;
   return [...match[1].matchAll(/'([^']*)'/g)].map((value) => value[1] ?? "");
 }
@@ -172,6 +189,7 @@ describe("migrations 0005 and 0006 — shape", () => {
         config.columns.map((column) => column.name),
       );
       const body = tableBody(table);
+      const tightened = tightenedColumns(table);
       for (const column of config.columns) {
         const added = addedColumns(table).find(
           ([name]) => name === column.name,
@@ -182,7 +200,7 @@ describe("migrations 0005 and 0006 — shape", () => {
               "")
             : added[2];
         expect(
-          /NOT NULL|PRIMARY KEY/.test(line),
+          /NOT NULL|PRIMARY KEY/.test(line) || tightened.has(column.name),
           `${table}.${column.name}`,
         ).toBe(column.notNull);
       }
@@ -512,27 +530,58 @@ describe("mirror parity beyond names and nullability (breaker hole 4)", () => {
   const SQL_TYPE: Record<string, string> = {
     timestamptz: "timestamp with time zone",
   };
-  const sqlNames = (table: string, kind: string): string[] =>
-    [
-      ...tableBody(table).matchAll(
-        new RegExp(`CONSTRAINT (\\w+) ${kind}`, "g"),
-      ),
-      ...LATER.matchAll(
-        new RegExp(
-          `ALTER TABLE public\\.${table} ADD CONSTRAINT (\\w+) ${kind}`,
-          "g",
+  // What a later migration drops (spec 030a's `0035` drops `payout_partner_period_key`).
+  const droppedConstraints = (table: string): Set<string> =>
+    new Set(
+      [
+        ...LATER.matchAll(
+          new RegExp(
+            `ALTER TABLE public\\.${table}\\s+DROP CONSTRAINT (?:IF EXISTS )?(\\w+)`,
+            "g",
+          ),
         ),
+      ].map((m) => m[1] ?? ""),
+    );
+  const droppedIndexes = new Set(
+    [...LATER.matchAll(/DROP INDEX (?:IF EXISTS )?(?:public\.)?(\w+)/g)].map(
+      (m) => m[1] ?? "",
+    ),
+  );
+  // In migration order: a constraint a later file drops and then adds again (0040 re-adds
+  // `consent_log_subject_kind_check` and `consent_log_subject_check`, TASK-449) exists.
+  const sqlNames = (table: string, kind: string): string[] => {
+    const names = new Set(
+      [
+        ...tableBody(table).matchAll(
+          new RegExp(`CONSTRAINT (\\w+) ${kind}`, "g"),
+        ),
+      ]
+        .map((m) => m[1] ?? "")
+        .filter((name) => !droppedConstraints(table).has(name)),
+    );
+    for (const m of LATER.matchAll(
+      new RegExp(
+        `ALTER TABLE public\\.${table}\\s+(DROP|ADD) CONSTRAINT (?:IF EXISTS )?(\\w+)(\\s+${kind})?`,
+        "g",
       ),
-    ].map((m) => m[1] ?? "");
+    )) {
+      const name = m[2] ?? "";
+      if (m[1] === "DROP") names.delete(name);
+      else if (m[3] !== undefined) names.add(name);
+    }
+    return [...names];
+  };
   const indexNames = (table: string, unique: boolean): string[] =>
     [
-      ...both.matchAll(
+      ...`${both}\n${LATER}`.matchAll(
         new RegExp(
           `CREATE ${unique ? "UNIQUE " : ""}INDEX (\\w+)\\s+ON public\\.${table} `,
           "g",
         ),
       ),
-    ].map((m) => m[1] ?? "");
+    ]
+      .map((m) => m[1] ?? "")
+      .filter((name) => !droppedIndexes.has(name));
 
   for (const table of [...PARTNER_TABLES, ...CUSTOMER_TABLES]) {
     it(`${table}: column types, CHECK names, unique keys and indexes agree`, () => {

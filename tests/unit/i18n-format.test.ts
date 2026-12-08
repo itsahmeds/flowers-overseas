@@ -52,6 +52,7 @@ import {
   formatNumber,
   formatPercentFromBasisPoints,
   formatRange,
+  formatRangeEnds,
   formatRelativeTime,
   formatTimeInZone,
   moneyDecimalString,
@@ -116,12 +117,37 @@ describe("formatMoney (AC-15 / T-15)", () => {
     expect(
       spaces(formatMoney({ amountMinor: 4500, currency: "EUR" }, "en")),
     ).toBe("€45.00");
+    // ICU's `en-150` writes "45.00 £"; English puts the sign first (QA-17; TASK-536).
     expect(
       spaces(formatMoney({ amountMinor: 4500, currency: "GBP" }, "en")),
-    ).toBe("45.00 £");
+    ).toBe("£45.00");
+    expect(
+      spaces(formatMoney({ amountMinor: 5096, currency: "USD" }, "en")),
+    ).toBe("US$50.96");
+    expect(
+      spaces(formatMoney({ amountMinor: 20777, currency: "PLN" }, "en")),
+    ).toBe("PLN 207.77");
+    expect(
+      spaces(
+        formatMoney({ amountMinor: -4500, currency: "GBP" }, "en", {
+          signDisplay: "always",
+        }),
+      ),
+    ).toBe("-£45.00");
+    expect(
+      spaces(
+        formatMoney({ amountMinor: 4500, currency: "GBP" }, "en", {
+          withIsoCode: true,
+        }),
+      ),
+    ).toBe("GBP 45.00");
     expect(formatMoney({ amountMinor: 4500, currency: "GBP" }, "en-gb")).toBe(
       "£45.00",
     );
+    // Other languages keep their own order.
+    expect(
+      spaces(formatMoney({ amountMinor: 4500, currency: "GBP" }, "de")),
+    ).toBe("45,00 £");
   });
 
   it("matches every row of the shared `currencies` fixture", () => {
@@ -239,28 +265,33 @@ describe("formatMoney (AC-15 / T-15)", () => {
   });
 
   it("does no float arithmetic on the money path (source scan)", () => {
-    const source = readFileSync(
-      resolve(__dirname, "../../src/modules/i18n/format.ts"),
-      "utf8",
-    );
-    const bodyOf = (name: string): string => {
+    // The digit shift and the `Intl` call live in `money-format.ts`, the import-free core that
+    // `format.ts`'s `formatMoney` and the client entry's both end in (TASK-522).
+    const sourceOf = (file: string): string =>
+      readFileSync(
+        resolve(__dirname, `../../src/modules/i18n/${file}`),
+        "utf8",
+      );
+    const bodyOf = (file: string, name: string): string => {
+      const source = sourceOf(file);
       const start = source.indexOf(`function ${name}(`);
-      expect(start, name).toBeGreaterThan(-1);
+      expect(start, `${file} ${name}`).toBeGreaterThan(-1);
       const end = source.indexOf("\n}", start);
       return source.slice(start, end);
     };
-    for (const name of [
-      "decimalString",
-      "formatMoney",
-      "formatPercentFromBasisPoints",
-    ]) {
-      const body = bodyOf(name);
+    for (const [file, name] of [
+      ["money-format.ts", "decimalString"],
+      ["money-format.ts", "formatMinorMoney"],
+      ["format.ts", "formatMoney"],
+      ["format.ts", "formatPercentFromBasisPoints"],
+    ] as const) {
+      const body = bodyOf(file, name);
       expect(body, name).not.toMatch(/parseFloat|toFixed|Math\.pow|Number\(/);
       // No arithmetic on the digits at all: the shift is `padStart` + `slice`.
       expect(body.replace(/\/\/.*$/gm, ""), name).not.toMatch(/[^*/]\/[^*/]/);
       expect(body.replace(/\/\/.*$/gm, ""), name).not.toMatch(/\*\*/);
     }
-    expect(bodyOf("decimalString")).toContain("padStart");
+    expect(bodyOf("money-format.ts", "decimalString")).toContain("padStart");
   });
 });
 
@@ -534,6 +565,49 @@ describe("formatDate, formatRange and formatList (AC-16 / T-16)", () => {
     );
   });
 
+  it("splits a range into its two ends, the shared fields left to the end (TASK-437)", () => {
+    const day = (iso: string): Date => new Date(`${iso}T12:00:00Z`);
+    const ends = (a: string, b: string) =>
+      formatRangeEnds(day(a), day(b), "en", "dayMonthYear", "UTC");
+    // One month: the start is the day alone, the end carries month and year once.
+    expect(ends("2026-10-19", "2026-10-25")).toEqual({
+      start: "19",
+      end: "25 Oct 2026",
+    });
+    // Across a month: the start keeps its month; the year is said once.
+    expect(ends("2026-10-26", "2026-11-01")).toEqual({
+      start: "26 Oct",
+      end: "1 Nov 2026",
+    });
+    // Across a year: both ends in full.
+    expect(ends("2026-12-28", "2027-01-03")).toEqual({
+      start: "28 Dec 2026",
+      end: "3 Jan 2027",
+    });
+    // One day (or two instants of it): the one value, twice; no dash anywhere.
+    expect(ends("2026-10-19", "2026-10-19")).toEqual({
+      start: "19 Oct 2026",
+      end: "19 Oct 2026",
+    });
+    for (const [a, b] of [
+      ["2026-10-19", "2026-10-25"],
+      ["2026-10-26", "2026-11-01"],
+      ["2026-12-28", "2027-01-03"],
+    ] as const) {
+      const { start, end } = ends(a, b);
+      expect(`${start}${end}`).not.toMatch(/[–—-]/u);
+    }
+    expect(() =>
+      formatRangeEnds(
+        day("2026-10-19"),
+        day("2026-10-25"),
+        "en",
+        "dayMonthYear",
+        "Europe/Warschau",
+      ),
+    ).toThrow();
+  });
+
   it("joins lists with each locale's conjunction (plan/03 §7)", () => {
     const items = ["a", "b", "c"];
     expect(formatList(items, "en")).toBe("a, b and c");
@@ -669,9 +743,10 @@ describe("the formattingTag / bcp47 split for `en` (TASK-044)", () => {
       currency: "GBP",
     }).format("45.00");
     expect(plainGbp).toBe("£45.00");
+    // `en-150`'s grouping and decimal mark, with the sign first as English writes it (QA-17).
     expect(
-      spaces(formatMoney({ amountMinor: 4500, currency: "GBP" }, "en")),
-    ).toBe("45.00 £");
+      spaces(formatMoney({ amountMinor: 123450, currency: "GBP" }, "en")),
+    ).toBe("£1,234.50");
   });
 
   it("starts the week on Monday in every launch locale's formatting tag", () => {

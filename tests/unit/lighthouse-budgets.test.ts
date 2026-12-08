@@ -138,7 +138,7 @@ describe("tests/fixtures/seo/lighthouse-urls.json (AC-23)", () => {
     }
   });
 
-  it("measures four homes, both hubs, one corridor, one shop root and one occasion hub per English locale, and not `/`", () => {
+  it("measures four homes, both hubs, one corridor, one shop root and one occasion hub per English locale, spec 041's three templates, one PDP per locale, and not `/`", () => {
     // AC-27 words the budget as "`/` and `/en`"; `/de` is measured too because it is the locale
     // whose catalogue is an unreviewed echo — the one whose document could differ from `/en` by
     // accident rather than by design. Spec 004 §2 extends the list to all four launch locales,
@@ -183,6 +183,24 @@ describe("tests/fixtures/seo/lighthouse-urls.json (AC-23)", () => {
       // locale each: the template is the same in `en`, and the occasion hub already measures both.
       "/en-gb/flowers/roses",
       "/en-gb/occasions",
+      // Spec 011 AC-35 (TASK-210): the florists' landing in English and in its Polish draft.
+      "/en/for-florists",
+      "/pl/dla-kwiaciarni",
+      // …and spec 041's three templates (AC-27, T-29; TASK-184): a trust page, the help page
+      // (twelve questions, the longest text-only document) and a legal document (the cookie
+      // register's table and the contents). Text only, no image dependency (§6 "CWV"): their LCP
+      // is a heading or a paragraph, so a regression here is a font or a script, not a photograph.
+      "/en/how-it-works",
+      "/en/help",
+      "/en/legal/cookies",
+      // …and spec 009 AC-26's **one product page per locale** (TASK-132): Poland, the
+      // `preview` picker, with the hero photograph that is the page's LCP. All four locales,
+      // because the PDP is `noindex` everywhere in Phase 0 and the `de`/`pl` documents carry
+      // their own date and plural formatting.
+      "/en/poland/product/amber-hour",
+      "/en-gb/poland/product/amber-hour",
+      "/de/polen/produkt/amber-hour",
+      "/pl/polska/produkt/amber-hour",
     ]);
   });
 

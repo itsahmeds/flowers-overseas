@@ -237,13 +237,15 @@ describe("spec 006 AC-10: the merged tree passes every rule family", () => {
     expect(SEED_CHECK_FAMILIES).toHaveLength(10);
   });
 
-  it("declares its cases from a table of 45 fixtures, and spec 009 AC-2's and spec 008 AC-2's rules have theirs (T-02)", () => {
+  it("declares its cases from a table of 49 fixtures, and spec 009 AC-2's and spec 008 AC-2's rules have theirs (T-02)", () => {
     // The `describe.each` below declares its cases from this directory; an emptied or thinned
     // directory would otherwise just declare fewer cases and stay green. Spec 006 AC-33 added four
     // (`copy/bad-dash-in-head-*`, `copy/bad-product-seo-title-shape`; TASK-242). Spec 008 AC-75
     // added five (`schema/bad-also-*`: the `fixed` rule's `also` dates; TASK-317). Spec 004 AC-72
     // added two (`counts/bad-core-range-7`, `-13`: the core list outside 8 to 12; TASK-381).
-    expect(cases).toHaveLength(47);
+    // Spec 008 AC-77 added one (`copy/bad-dash-in-body-occasion`; TASK-318, TASK-430).
+    // Spec 024 §5.1 added one (`calendar/bad-closed-on-holiday`; TASK-496).
+    expect(cases).toHaveLength(49);
     expect(
       cases
         .filter((testCase) => testCase.name.startsWith("bad-also-"))
@@ -1414,9 +1416,14 @@ describe("§11: a locale or a country cannot look ready in CI while it is gated 
     // "{name}: {descriptor}" and 10 category and 8 occasion rows lost their em dash (spec 006
     // §14 A-founder-2026-10-15a), and each changed row ships `reviewed: false` until the
     // founder's own record run, which turns this back to ready (84 + 10 + 8 = 102 rows).
+    // TASK-430 and TASK-318 took the em dash out of 3 more category and 5 more occasion
+    // descriptions (spec 004 §14 A-orchestrator-2026-11-01a, spec 008 AC-77), and TASK-428's
+    // delegated record run (record-approval-428.py) recorded its changed rows: 102 rows again,
+    // 84 products, 10 categories and 8 occasions unreviewed. TASK-534 (QA-09) corrected the stem
+    // counts of 3 more category rows and 1 more occasion row reviewed under TASK-073: 106.
     const en = byLocale.get("en");
     expect(en?.ready).toBe(false);
-    expect((en?.rows ?? 0) - (en?.reviewed ?? 0)).toBe(102);
+    expect((en?.rows ?? 0) - (en?.reviewed ?? 0)).toBe(106);
     for (const locale of launchLocales) {
       expect(byLocale.has(locale), locale).toBe(true);
     }
@@ -2354,4 +2361,23 @@ describe("spec 006 AC-33: `copy/dash-in-head` and `copy/product-seo-title-shape`
     },
     TREE_TIMEOUT,
   );
+});
+
+/* -------------------------------------------------------------------------- */
+/* Spec 008 AC-77 / T-77 and spec 004 AC-117: no dash in a description.       */
+/* -------------------------------------------------------------------------- */
+
+describe("spec 008 AC-77: `copy/dash-in-body` (T-77)", () => {
+  it("refuses the name day row with its em dash back, naming the file, the key and the locale", () => {
+    const testCase = cases.find(
+      (candidate) => candidate.name === "bad-dash-in-body-occasion.json",
+    );
+    if (testCase === undefined) throw new Error("no dash-in-body case");
+    const problems = runCase(testCase).filter(
+      (problem) => problem.rule === "dash-in-body",
+    );
+    expect(formatSeedProblems(problems)).toBe(
+      "seed/data/copy/en/occasions.json: [copy/dash-in-body] `occasion:name_day (en)` `descriptionMd` carries an em dash (U+2014): use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)",
+    );
+  });
 });

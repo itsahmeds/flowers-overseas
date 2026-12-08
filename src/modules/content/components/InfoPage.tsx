@@ -159,7 +159,7 @@ function CompanyBlock({
         registrationNumber: company.registrationNumber,
       })
     : // No address, registry, VAT or legal-form field before registration (AC-11).
-      label(t, "infoPages.company.notRegistered");
+      label(t, "infoPages.company.detailsToFollow");
   return (
     <div
       className="bg-card rounded-photo max-w-(--measure) p-[26px] shadow-[inset_0_0_0_1px_var(--color-rule)]"
@@ -537,6 +537,15 @@ function Head({
           role="note"
         >
           {label(t, "infoPages.status.notYetOpen")}
+        </p>
+      ) : null}
+      {view.untranslated ? (
+        <p
+          className="border-sky text-ink-2 m-0 border-s-2 py-[4px] ps-[12px] text-sm"
+          data-fo-untranslated
+          role="note"
+        >
+          {label(t, "infoPages.status.untranslated")}
         </p>
       ) : null}
       {children}

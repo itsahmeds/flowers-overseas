@@ -65,9 +65,9 @@ describe("the register itself (AC-22)", () => {
     for (const name of [
       "fo_locale",
       "fo_consent",
-      "fo_session",
-      "fo_csrf",
+      "fo_dest",
       "fo_currency",
+      "fo_checkout",
       "fo_basket",
       "_ga",
       "_ga_*",
@@ -100,13 +100,47 @@ describe("the register itself (AC-22)", () => {
     );
   });
 
-  it("sets nothing non-essential in Phase 0: every `set` row is essential and browser-written", () => {
+  it("sets nothing non-essential: every `set` row is essential, and written by the browser, by the server on uncached responses only, or by Stripe.js", () => {
     for (const entry of COOKIE_REGISTRY.filter(
       (candidate) => candidate.status === "set",
     )) {
       expect(entry.category, entry.name).toBe("essential");
-      expect(entry.writer, entry.name).toBe("browser");
+      if (entry.writer === "server") {
+        expect(entry.serverScope, entry.name).toBe("uncached");
+      } else if (entry.writer === "third-party-script") {
+        expect(entry.name).toMatch(/^__stripe_(mid|sid)$/u);
+      } else {
+        expect(entry.writer, entry.name).toBe("browser");
+      }
     }
+    // The server-written rows set today, in register order (TASK-537 lists them all).
+    expect(
+      COOKIE_REGISTRY.filter(
+        (entry) => entry.status === "set" && entry.writer === "server",
+      ).map((entry) => entry.name),
+    ).toEqual([
+      "fo_dest",
+      "fo_currency",
+      "fo_checkout",
+      "fo_basket",
+      "fo_checkout_echo",
+      "fo_ref",
+      "fo_ref_n",
+      "__Secure-fo-buyer.session-token",
+      "__Secure-fo-buyer.csrf-token",
+      "__Secure-fo-buyer.callback-url",
+      // Spec 018 S.8 (TASK-413): the provider sign-in's cookies, after the button is pressed.
+      "__Secure-fo-buyer.state",
+      "__Secure-fo-buyer.pkce.code_verifier",
+      "__Secure-fo-buyer.nonce",
+      "__Secure-fo-buyer.pending-link",
+      "__Secure-fo-admin.session-token",
+      "__Secure-fo-admin.csrf-token",
+      "__Secure-fo-admin.callback-url",
+      "__Secure-fo-florist.session-token",
+      "__Secure-fo-florist.csrf-token",
+      "__Secure-fo-florist.callback-url",
+    ]);
     // The analytics and marketing rows exist so the disclosure is complete before the tag does
     // (spec 004 §2); none of them is set today.
     for (const entry of cookiesRequiringConsent()) {
@@ -187,12 +221,37 @@ describe("what the schema refuses (AC-22)", () => {
     ).toBe(false);
   });
 
-  it("refuses a row the *server* sets while it is already set", () => {
+  it("refuses a row the *server* sets today unless only uncached responses set it", () => {
     expect(
       CookieRegistryEntrySchema.safeParse({
         ...validEntry,
         status: "set",
         writer: "server",
+      }).success,
+    ).toBe(false);
+    expect(
+      CookieRegistryEntrySchema.safeParse({
+        ...validEntry,
+        status: "set",
+        writer: "server",
+        serverScope: "uncached",
+      }).success,
+    ).toBe(true);
+    expect(
+      CookieRegistryEntrySchema.safeParse({
+        ...validEntry,
+        status: "set",
+        writer: "server",
+        serverScope: "cached",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("refuses a server scope on a row the server does not write", () => {
+    expect(
+      CookieRegistryEntrySchema.safeParse({
+        ...validEntry,
+        serverScope: "uncached",
       }).success,
     ).toBe(false);
   });
@@ -305,6 +364,31 @@ describe("the compliance records this task is responsible for (spec 004 §8)", (
     // The runbook must put the paperwork before the variable, not after it.
     expect(runbook.indexOf("## 1. Before the variable is set")).toBeLessThan(
       runbook.indexOf("## 2. Setting it"),
+    );
+  });
+});
+
+describe("the remembered country's row (spec 004 §14 A-founder-2026-10-24a, AC-90; TASK-385)", () => {
+  it("is essential, first party, 180 days, set by the chooser's uncached choice response", () => {
+    expect(cookieRegistryEntry("fo_dest")).toEqual({
+      name: "fo_dest",
+      kind: "cookie",
+      category: "essential",
+      consentRequired: false,
+      party: "first",
+      writer: "server",
+      serverScope: "uncached",
+      status: "set",
+      lifetime: { kind: "maxAge", seconds: 15552000 },
+      purposeKey: "consent.cookies.dest.purpose",
+      spec: "004",
+      scope: "Path=/; SameSite=Lax; Secure",
+    });
+  });
+
+  it("asks no consent: it is not among the rows a visitor must opt into", () => {
+    expect(cookiesRequiringConsent().map((entry) => entry.name)).not.toContain(
+      "fo_dest",
     );
   });
 });

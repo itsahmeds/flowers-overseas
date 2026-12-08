@@ -34,8 +34,10 @@ import { HolidayDateSchema } from "../../../../seed/schema/holidays.ts";
 import { MoneySchema } from "../../i18n/index.ts";
 
 import {
+  ALL_BOOKED_NOTICE_KEY,
   type DeliveryDate,
   type DeliveryWindow,
+  FULLY_BOOKED_REASON,
   NOT_ORDERABLE_REASON,
   deliveryReasonKeys,
   pickerStates,
@@ -56,6 +58,13 @@ export const DeliveryDateSchema = z
     reasonKey: z.enum(deliveryReasonKeys).optional(),
     surcharge: MoneySchema.optional(),
     occasionKeys: z.array(z.string().min(1)),
+    orderBy: z
+      .object({
+        date: IsoDateSchema,
+        localTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -64,6 +73,17 @@ export const DeliveryDateSchema = z
         code: "custom",
         path: ["reasonKey"],
         message: `${value.date} is unselectable with no reason: a closed date states why in words beside it (spec 009 AC-7, WCAG 1.4.1)`,
+      });
+    }
+    if (
+      value.orderBy !== undefined &&
+      !value.selectable &&
+      value.reasonKey !== "delivery.reason.pastCutoff"
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["orderBy"],
+        message: `${value.date} is closed for another reason and still names an order-by: the line shows while the date is open, or names the time it closed (spec 024 §2)`,
       });
     }
     if (value.selectable && value.reasonKey !== undefined) {
@@ -86,6 +106,7 @@ export const DeliveryWindowSchema = z
       .optional(),
     dates: z.array(DeliveryDateSchema),
     noticeKey: z.string().min(1),
+    nextDate: IsoDateSchema.optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -118,7 +139,25 @@ export const DeliveryWindowSchema = z
         message: `a \`${value.state}\` picker has no zone: the grid was computed in some zone and the page must name it (plan/03 §10)`,
       });
     }
+    if (
+      value.nextDate !== undefined &&
+      value.noticeKey !== ALL_BOOKED_NOTICE_KEY
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["nextDate"],
+        message:
+          "a next date is named only by the all-booked sentence (spec 024 §5.3)",
+      });
+    }
     value.dates.forEach((date, index) => {
+      if (date.reasonKey === FULLY_BOOKED_REASON && value.state !== "live") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["dates", index, "reasonKey"],
+          message: `${date.date} is fully booked in a \`${value.state}\` picker: capacity is read only in \`live\` (spec 024 AC-18)`,
+        });
+      }
       if (value.state !== "live" && date.selectable) {
         ctx.addIssue({
           code: "custom",

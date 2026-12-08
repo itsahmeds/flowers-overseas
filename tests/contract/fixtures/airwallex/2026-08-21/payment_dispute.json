@@ -1,0 +1,22 @@
+{
+  "id": "dsp_hkdmr7v9rg1j58ky8re_2q9xk1",
+  "payment_intent_id": "int_hkdmr7v9rg1j58ky8re",
+  "payment_attempt_id": "att_hkdmr7v9rg1j58ky8re_5m8hbb",
+  "merchant_order_id": "6f1c1a52-2f7e-4a3f-9d55-0c6f3e1b7a01",
+  "amount": 45.9,
+  "currency": "GBP",
+  "status": "REQUIRES_RESPONSE",
+  "stage": "CHARGEBACK",
+  "mode": "TEST",
+  "payment_method_type": "card",
+  "card_brand": "visa",
+  "reason": {
+    "type": "FRAUDULENT",
+    "original_code": "10.4",
+    "description": "Other fraud, card-absent environment"
+  },
+  "due_at": "2026-10-30T09:30:00+0000",
+  "transaction_type": "PAYMENT",
+  "created_at": "2026-10-21T09:30:00+0000",
+  "updated_at": "2026-10-21T09:30:00+0000"
+}

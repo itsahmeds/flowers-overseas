@@ -33,7 +33,10 @@
       "about": "about",
       "delivery": "delivery",
       "imprint": "imprint",
-      "search": "search"
+      "search": "search",
+      "reviews": "reviews",
+      "plan": "flower-subscription",
+      "business": "corporate-flowers"
     }
   },
   {
@@ -65,7 +68,10 @@
       "about": "about",
       "delivery": "delivery",
       "imprint": "imprint",
-      "search": "search"
+      "search": "search",
+      "reviews": "reviews",
+      "plan": "flower-subscription",
+      "business": "corporate-flowers"
     },
     "formattingTag": "en-GB"
   },
@@ -100,7 +106,10 @@
       "about": "ueber-uns",
       "delivery": "lieferung-und-zahlung",
       "imprint": "impressum",
-      "search": "suche"
+      "search": "suche",
+      "reviews": "bewertungen",
+      "plan": "blumen-abo",
+      "business": "blumen-fuer-firmen"
     },
     "formattingTag": "de"
   },
@@ -134,7 +143,10 @@
       "about": "o-nas",
       "delivery": "dostawa-i-platnosc",
       "imprint": "dane-firmy",
-      "search": "szukaj"
+      "search": "szukaj",
+      "reviews": "opinie",
+      "plan": "subskrypcja-kwiatow",
+      "business": "kwiaty-dla-firm"
     },
     "formattingTag": "pl"
   }

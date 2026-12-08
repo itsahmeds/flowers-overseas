@@ -34,15 +34,19 @@ import {
   parseCloudflarePurgeConfig,
 } from "../../src/lib/cache-cloudflare";
 import { createLogger } from "../../src/lib/logger";
+import { BUSINESS_CACHE_TAG } from "../../src/config/business";
 import {
   corridorAlternatePaths,
   listCorridorPages,
 } from "../../src/modules/geo";
+import { infoPagePath, listInfoPages } from "../../src/modules/content";
 import { localePath, routableLocaleCodes } from "../../src/modules/i18n";
+import { eligibleFeedKeys } from "../../src/modules/catalog";
 import {
   absoluteUrl,
   corridorSitemapEntries,
   deploymentDescriptor,
+  googleFeedPath,
   staticSitemapEntries,
 } from "../../src/modules/seo";
 
@@ -159,14 +163,55 @@ describe("urlsForTag — hub:{locale} and the rest of the vocabulary", () => {
       expect(urls).toEqual([
         absoluteUrl(localePath(locale, "destinations"), options),
       ]);
+      // The info pages share static.xml but no hub tag: their content changes only on deploy
+      // (spec 041 §2; spec 011 §5.4, whose florists pages join the file with TASK-210).
+      const infoPages = new Set(
+        listInfoPages().map((page) =>
+          absoluteUrl(infoPagePath(page.pageId, page.locale), options),
+        ),
+      );
       for (const entry of staticSitemapEntries(locale, indexing)) {
+        if (infoPages.has(entry.loc)) continue;
         expect(urls).toContain(entry.loc);
       }
     },
   );
 
-  it("leaves `sitemap` unresolved until the escalation in the brief is answered", async () => {
-    expect(await urlsForTag(SITEMAP_CACHE_TAG, options)).toEqual([]);
+  it("resolves `sitemap` to the sitemap index, every locale's index and children and every eligible Google feed, and nothing else (spec 012b §5.2, TASK-296; spec 046 §5.4)", async () => {
+    const children = [
+      "static",
+      "corridors",
+      "categories",
+      "occasions",
+      "products",
+      // Spec 044 §2.8 (the blog): the editorial child.
+      "editorial",
+    ];
+    expect(await urlsForTag(SITEMAP_CACHE_TAG, options)).toEqual([
+      `${BASE_URL}/sitemap.xml`,
+      ...routableLocaleCodes().flatMap((locale) => [
+        `${BASE_URL}/sitemaps/${locale}/index.xml`,
+        ...children.map(
+          (child) => `${BASE_URL}/sitemaps/${locale}/${child}.xml`,
+        ),
+      ]),
+      ...(await eligibleFeedKeys()).map(
+        (key) => `${BASE_URL}${googleFeedPath(key)}`,
+      ),
+    ]);
+  });
+
+  it("resolves `country:{iso2}` to the destination's corridor pages, catalogue documents and the business page (spec 012b §5.2, TASK-296; spec 048 §5.4, TASK-480)", async () => {
+    const corridor = await urlsForTag("corridor:PL", options);
+    const catalogue = await urlsForTag("catalog:PL", options);
+    const business = await urlsForTag(BUSINESS_CACHE_TAG, options);
+    expect(corridor.length).toBeGreaterThan(0);
+    expect(business.length).toBeGreaterThan(0);
+    expect(await urlsForTag("country:PL", options)).toEqual([
+      ...new Set([...corridor, ...catalogue, ...business]),
+    ]);
+    expect(await urlsForTag("country:ZZ", options)).toEqual([]);
+    expect(await urlsForTag("country:pl", options)).toEqual([]);
   });
 
   it("resolves a tag nobody declares to nothing (never a guess)", async () => {

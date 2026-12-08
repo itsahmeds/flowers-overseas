@@ -20,13 +20,19 @@ import {
   UnsupportedCurrency,
   minorUnitsForProvider,
   providerFailure,
+  providerRefundReason,
+  type BalanceSource,
   type CreateIntentInput,
   type PaymentProvider,
+  type ProviderBalanceFact,
+  type ProviderDispute,
+  type ProviderEarlyFraudWarning,
   type ProviderEvent,
   type ProviderFailure,
   type ProviderIntent,
   type ProviderIntentStatus,
   type ProviderRefund,
+  type ProviderRefundStatus,
   type RefundMetadataInput,
   type SignatureInvalid,
   type SignedWebhook,
@@ -53,7 +59,30 @@ interface FakeIntentState {
   declineCount: number;
   lastDecline?: { code: string; ref: string };
   refundedMinor: number;
+  chargeRef?: string;
+  /** Spec 021 (TASK-494): Radar's facts on the charge, planted by `simulateRiskFacts`. */
+  risk?: FakeRiskFacts;
   input: CreateIntentInput;
+}
+
+/** The fraud facts the fake reports on a paid intent (spec 021 §12 (c)). */
+export interface FakeRiskFacts {
+  readonly riskLevel?: string;
+  readonly riskScore?: number;
+  readonly outcomeType?: string;
+  readonly threeDsOutcome?: string;
+  readonly cardCountry?: string;
+  readonly cardFingerprint?: string;
+  readonly wallet?: string;
+}
+
+interface FakeDisputeState {
+  ref: string;
+  intentRef: string;
+  status: ProviderDispute["status"];
+  amount: Money;
+  reason: string;
+  openedAt: Date;
 }
 
 interface StoredEvent {
@@ -65,15 +94,66 @@ export interface FakePaymentProviderOptions {
   readonly now?: () => Date;
   readonly webhookSecret?: string;
   readonly livemode?: boolean;
+  /**
+   * Prefixed to every reference (`{namespace}_pi_0001`), so several fakes can write payment rows
+   * into one database without two of them claiming the same unique `provider_ref` (TASK-257's
+   * integration suite). Defaults to `fake`.
+   */
+  readonly namespace?: string;
+  /**
+   * `sync` (the default): a refund succeeds in its create response. `async`: it is `pending`
+   * until `simulateRefundOutcome` settles it, as a bank refund does, so the webhook settlement
+   * path can be driven (TASK-261).
+   */
+  readonly refunds?: "sync" | "async";
 }
 
 function pad(value: number): string {
   return String(value).padStart(4, "0");
 }
 
+/** The object a fake reference names, by its prefix. */
+function objectTypeOf(ref: string, namespace: string): string {
+  if (ref.startsWith(`${namespace}_re`)) return "refund";
+  if (ref.startsWith(`${namespace}_dp`)) return "dispute";
+  if (ref.startsWith(`${namespace}_ch`)) return "charge";
+  if (ref.startsWith(`${namespace}_issfr`)) return "radar.early_fraud_warning";
+  return "payment_intent";
+}
+
 function minorOf(money: Money): number {
   return minorUnitsForProvider(money.amountMinor);
 }
+
+/**
+ * The fake's settlement: every balance fact is in EUR, at these fixed rates (ppm of 1 unit of the
+ * charge currency in EUR), so a GBP 45.90 charge settles at EUR 53.02 exactly as spec 030b's
+ * fixture does. Integer arithmetic, half up on positive values.
+ */
+export const FAKE_SETTLEMENT_RATE_PPM: Readonly<Record<string, number>> = {
+  EUR: 1_000_000,
+  GBP: 1_155_120,
+  PLN: 235_290,
+};
+const FAKE_RATE_TEXT: Readonly<Record<string, string | null>> = {
+  EUR: null,
+  GBP: "1.15512",
+  PLN: "0.23529",
+};
+
+function settle(amountMinor: number, currency: string): number {
+  const ppm = FAKE_SETTLEMENT_RATE_PPM[currency] ?? 1_000_000;
+  return Math.floor((amountMinor * ppm + 500_000) / 1_000_000);
+}
+
+/** The fake's fee: 1.5 % + 25 for a EUR charge, 2.5 % + 25 otherwise, on the settled amount. */
+export function fakeChargeFee(settledMinor: number, currency: string): number {
+  const permille = currency === "EUR" ? 15 : 25;
+  return Math.floor((settledMinor * permille + 500) / 1000) + 25;
+}
+
+/** The fee the fake charges for a dispute (in EUR minor units), returned on a win. */
+export const FAKE_DISPUTE_FEE_MINOR = 1500;
 
 export class FakePaymentProvider implements PaymentProvider {
   readonly name = "fake" as const;
@@ -87,14 +167,31 @@ export class FakePaymentProvider implements PaymentProvider {
     ProviderIntent | ProviderRefund
   >();
   private readonly events: StoredEvent[] = [];
+  private readonly refunds = new Map<string, ProviderRefund>();
+  private readonly disputes = new Map<string, FakeDisputeState>();
+  /** Spec 021 (TASK-495): early fraud warnings, by reference (`simulateEarlyFraudWarning`). */
+  private readonly warnings = new Map<string, ProviderEarlyFraudWarning>();
   private counter = 0;
-  /** Every call, in order, for tests that assert what the lifecycle asked for. */
-  readonly calls: { method: string; ref?: string; key?: string }[] = [];
+  private readonly namespace: string;
+  private readonly refundMode: "sync" | "async";
+  /** Sources whose balance transactions are not available yet (`simulateBalancePending`). */
+  private readonly balancePending = new Set<string>();
+  /** Facts planted on a source beside the generated ones (`simulateBalanceFact`). */
+  private readonly extraFacts = new Map<string, ProviderBalanceFact[]>();
+  /** Every call, in order; a refund also records the provider-level reason it would send. */
+  readonly calls: {
+    method: string;
+    ref?: string;
+    key?: string;
+    reason?: string;
+  }[] = [];
 
   constructor(options: FakePaymentProviderOptions = {}) {
     this.clock = options.now ?? (() => new Date());
     this.webhookSecret = options.webhookSecret ?? "fake_whsec_contract";
     this.livemode = options.livemode ?? false;
+    this.namespace = options.namespace ?? "fake";
+    this.refundMode = options.refunds ?? "sync";
   }
 
   private next(prefix: string): string {
@@ -111,6 +208,7 @@ export class FakePaymentProvider implements PaymentProvider {
       methodType: state.methodType,
       livemode: this.livemode,
       ...(state.lastDecline ? { lastDecline: { ...state.lastDecline } } : {}),
+      ...(state.risk ?? {}),
       clientSecret: `${state.ref}_secret_fake`,
     };
   }
@@ -127,7 +225,7 @@ export class FakePaymentProvider implements PaymentProvider {
       const state = this.intents.get(existing);
       if (state !== undefined) return Promise.resolve(this.view(state));
     }
-    const ref = this.next("fake_pi");
+    const ref = this.next(`${this.namespace}_pi`);
     const state: FakeIntentState = {
       ref,
       status: "requires_payment_method",
@@ -211,8 +309,13 @@ export class FakePaymentProvider implements PaymentProvider {
     idempotencyKey: string,
     metadata: RefundMetadataInput,
   ): Promise<ProviderRefund | ProviderFailure> {
-    void metadata;
-    this.calls.push({ method: "refund", ref, key: idempotencyKey });
+    const providerReason = providerRefundReason(metadata.reason);
+    this.calls.push({
+      method: "refund",
+      ref,
+      key: idempotencyKey,
+      ...(providerReason === null ? {} : { reason: providerReason }),
+    });
     const replayed = this.replay(idempotencyKey);
     if (replayed !== undefined)
       return Promise.resolve(replayed as ProviderRefund);
@@ -236,13 +339,77 @@ export class FakePaymentProvider implements PaymentProvider {
     }
     state.refundedMinor += requested;
     const refund: ProviderRefund = {
-      ref: this.next("fake_re"),
+      ref: this.next(`${this.namespace}_re`),
       intentRef: ref,
-      status: "succeeded",
+      status: this.refundMode === "sync" ? "succeeded" : "pending",
       amount: { amountMinor: requested, currency: state.amount.currency },
+      refundId: metadata.refundId,
     };
+    this.refunds.set(refund.ref, refund);
     this.writeKeys.set(idempotencyKey, refund);
     return Promise.resolve(refund);
+  }
+
+  retrieveRefund(ref: string): Promise<ProviderRefund | ProviderFailure> {
+    this.calls.push({ method: "retrieveRefund", ref });
+    const refund = this.refunds.get(ref);
+    return Promise.resolve(
+      refund === undefined ? providerFailure("not_found") : { ...refund },
+    );
+  }
+
+  listChargeRefunds(
+    chargeRef: string,
+  ): Promise<readonly ProviderRefund[] | ProviderFailure> {
+    this.calls.push({ method: "listChargeRefunds", ref: chargeRef });
+    const intent = [...this.intents.values()].find(
+      (state) => state.chargeRef === chargeRef,
+    );
+    if (intent === undefined) {
+      return Promise.resolve(providerFailure("not_found"));
+    }
+    return Promise.resolve(
+      [...this.refunds.values()]
+        .filter((refund) => refund.intentRef === intent.ref)
+        .map((refund) => ({ ...refund })),
+    );
+  }
+
+  retrieveDispute(ref: string): Promise<ProviderDispute | ProviderFailure> {
+    this.calls.push({ method: "retrieveDispute", ref });
+    const dispute = this.disputes.get(ref);
+    if (dispute === undefined) {
+      return Promise.resolve(providerFailure("not_found"));
+    }
+    return Promise.resolve({
+      ref: dispute.ref,
+      intentRef: dispute.intentRef,
+      status: dispute.status,
+      amount: { ...dispute.amount },
+      reason: dispute.reason,
+      openedAt: dispute.openedAt,
+    });
+  }
+
+  retrieveEarlyFraudWarning(
+    ref: string,
+  ): Promise<ProviderEarlyFraudWarning | ProviderFailure> {
+    this.calls.push({ method: "retrieveEarlyFraudWarning", ref });
+    const warning = this.warnings.get(ref);
+    return Promise.resolve(
+      warning === undefined ? providerFailure("not_found") : { ...warning },
+    );
+  }
+
+  listEarlyFraudWarnings(
+    intentRef: string,
+  ): Promise<readonly ProviderEarlyFraudWarning[] | ProviderFailure> {
+    this.calls.push({ method: "listEarlyFraudWarnings", ref: intentRef });
+    return Promise.resolve(
+      [...this.warnings.values()]
+        .filter((warning) => warning.intentRef === intentRef)
+        .map((warning) => ({ ...warning })),
+    );
   }
 
   verifyAndParseWebhook(
@@ -302,7 +469,150 @@ export class FakePaymentProvider implements PaymentProvider {
     );
   }
 
+  balanceFacts(
+    source: BalanceSource,
+  ): Promise<readonly ProviderBalanceFact[] | ProviderFailure> {
+    this.calls.push({ method: "balanceFacts", ref: source.ref });
+    const at = this.clock();
+    const fact = (
+      sourceRef: string,
+      suffix: string,
+      category: string,
+      presentment: ProviderBalanceFact["presentment"],
+      amountMinor: number,
+      feeMinor: number,
+      currency: string,
+    ): ProviderBalanceFact => ({
+      providerTxnRef: `${this.namespace}_txn_${sourceRef}${suffix}`,
+      sourceRef,
+      providerType: category === "charge" ? "charge" : category,
+      reportingCategory: category,
+      presentment,
+      amountMinor,
+      feeMinor,
+      netMinor: amountMinor - feeMinor,
+      settlementCurrency: "EUR",
+      exchangeRate: FAKE_RATE_TEXT[currency] ?? null,
+      createdAt: at,
+      availableOn: null,
+      livemode: this.livemode,
+    });
+    let generated: ProviderBalanceFact[] = [];
+    let sourceRef = source.ref;
+    if (source.kind === "intent") {
+      const state = this.intents.get(source.ref);
+      if (state === undefined)
+        return Promise.resolve(providerFailure("not_found"));
+      if (state.chargeRef === undefined) return Promise.resolve([]);
+      sourceRef = state.chargeRef;
+      const settled = settle(minorOf(state.amount), state.amount.currency);
+      generated = [
+        fact(
+          sourceRef,
+          "",
+          "charge",
+          {
+            amountMinor: minorOf(state.amount),
+            currency: state.amount.currency,
+          },
+          settled,
+          fakeChargeFee(settled, state.amount.currency),
+          state.amount.currency,
+        ),
+      ];
+    } else if (source.kind === "refund") {
+      const refund = this.refunds.get(source.ref);
+      if (refund === undefined)
+        return Promise.resolve(providerFailure("not_found"));
+      if (refund.status === "succeeded") {
+        generated = [
+          fact(
+            source.ref,
+            "",
+            "refund",
+            null,
+            -settle(minorOf(refund.amount), refund.amount.currency),
+            0,
+            refund.amount.currency,
+          ),
+        ];
+      }
+    } else {
+      const dispute = this.disputes.get(source.ref);
+      if (dispute === undefined)
+        return Promise.resolve(providerFailure("not_found"));
+      const settled = settle(minorOf(dispute.amount), dispute.amount.currency);
+      generated = [
+        fact(
+          source.ref,
+          "",
+          "dispute",
+          null,
+          -settled,
+          FAKE_DISPUTE_FEE_MINOR,
+          dispute.amount.currency,
+        ),
+      ];
+      if (dispute.status === "won") {
+        generated.push(
+          fact(
+            source.ref,
+            "_reversal",
+            "dispute_reversal",
+            null,
+            settled,
+            -FAKE_DISPUTE_FEE_MINOR,
+            dispute.amount.currency,
+          ),
+        );
+      }
+    }
+    if (this.balancePending.has(sourceRef)) return Promise.resolve([]);
+    return Promise.resolve([
+      ...generated,
+      ...(this.extraFacts.get(sourceRef) ?? []).map((extra) => ({ ...extra })),
+    ]);
+  }
+
   // --- simulation hooks -------------------------------------------------------------------
+
+  /** The provider has not settled `sourceRef` yet: `balanceFacts` lists nothing until released. */
+  simulateBalancePending(sourceRef: string, pending: boolean): Promise<void> {
+    if (pending) this.balancePending.add(sourceRef);
+    else this.balancePending.delete(sourceRef);
+    return Promise.resolve();
+  }
+
+  /**
+   * Plants one more fact on `sourceRef` (a `platform_fee`, say), settled in EUR with no fee unless
+   * given. Its reference is `{namespace}_txn_{sourceRef}_{suffix}`.
+   */
+  simulateBalanceFact(
+    sourceRef: string,
+    suffix: string,
+    reportingCategory: string,
+    amountMinor: number,
+    feeMinor = 0,
+  ): Promise<void> {
+    const list = this.extraFacts.get(sourceRef) ?? [];
+    list.push({
+      providerTxnRef: `${this.namespace}_txn_${sourceRef}_${suffix}`,
+      sourceRef,
+      providerType: reportingCategory,
+      reportingCategory,
+      presentment: null,
+      amountMinor,
+      feeMinor,
+      netMinor: amountMinor - feeMinor,
+      settlementCurrency: "EUR",
+      exchangeRate: null,
+      createdAt: this.clock(),
+      availableOn: null,
+      livemode: this.livemode,
+    });
+    this.extraFacts.set(sourceRef, list);
+    return Promise.resolve();
+  }
 
   private state(ref: string): FakeIntentState {
     const state = this.intents.get(ref);
@@ -314,6 +624,92 @@ export class FakePaymentProvider implements PaymentProvider {
     const state = this.state(ref);
     state.status = "succeeded";
     state.methodType = "card";
+    state.chargeRef ??= this.next(`${this.namespace}_ch`);
+    return Promise.resolve();
+  }
+
+  /**
+   * Plants Radar's facts on an intent's charge (spec 021 §12 (c)): what `retrieveIntent` then
+   * reports, as Stripe's `latest_charge.outcome` and `payment_method_details.card` would.
+   */
+  simulateRiskFacts(ref: string, facts: FakeRiskFacts): Promise<void> {
+    this.state(ref).risk = { ...facts };
+    return Promise.resolve();
+  }
+
+  chargeRefOf(intentRef: string): Promise<string> {
+    const charge = this.state(intentRef).chargeRef;
+    if (charge === undefined)
+      throw new Error(`fake intent ${intentRef} is unpaid`);
+    return Promise.resolve(charge);
+  }
+
+  /** The bank settles a pending refund (`refunds: 'async'`); a failure gives the money back. */
+  simulateRefundOutcome(
+    ref: string,
+    status: Extract<ProviderRefundStatus, "succeeded" | "failed" | "canceled">,
+    failureCode?: string,
+  ): Promise<void> {
+    const refund = this.refunds.get(ref);
+    if (refund === undefined) throw new Error(`no fake refund ${ref}`);
+    const gaveBack = refund.status === "failed" || refund.status === "canceled";
+    if (status !== "succeeded" && !gaveBack) {
+      const intent = this.state(refund.intentRef);
+      intent.refundedMinor -= minorOf(refund.amount);
+    }
+    this.refunds.set(ref, {
+      ...refund,
+      status,
+      ...(failureCode === undefined ? {} : { failureCode }),
+    });
+    return Promise.resolve();
+  }
+
+  simulateDispute(intentRef: string, reason: string): Promise<string> {
+    const state = this.state(intentRef);
+    if (state.status !== "succeeded") {
+      throw new Error(`fake intent ${intentRef} is unpaid`);
+    }
+    const ref = this.next(`${this.namespace}_dp`);
+    this.disputes.set(ref, {
+      ref,
+      intentRef,
+      status: "open",
+      amount: { ...state.amount },
+      reason,
+      openedAt: this.clock(),
+    });
+    return Promise.resolve(ref);
+  }
+
+  simulateEarlyFraudWarning(
+    intentRef: string,
+    fraudType: string,
+  ): Promise<string> {
+    const state = this.state(intentRef);
+    if (state.status !== "succeeded" || state.chargeRef === undefined) {
+      throw new Error(`fake intent ${intentRef} is unpaid`);
+    }
+    const ref = this.next(`${this.namespace}_issfr`);
+    this.warnings.set(ref, {
+      ref,
+      chargeRef: state.chargeRef,
+      intentRef,
+      fraudType,
+      actionable: true,
+      livemode: this.livemode,
+      createdAt: this.clock(),
+    });
+    return Promise.resolve(ref);
+  }
+
+  simulateDisputeOutcome(
+    ref: string,
+    outcome: ProviderDispute["status"],
+  ): Promise<void> {
+    const dispute = this.disputes.get(ref);
+    if (dispute === undefined) throw new Error(`no fake dispute ${ref}`);
+    dispute.status = outcome;
     return Promise.resolve();
   }
 
@@ -342,12 +738,12 @@ export class FakePaymentProvider implements PaymentProvider {
     createdAt: Date,
   ): Promise<ProviderEvent> {
     const event: ProviderEvent = {
-      id: this.next("fake_evt"),
+      id: this.next(`${this.namespace}_evt`),
       type,
       livemode: this.livemode,
       createdAt,
       objectRef,
-      objectType: objectRef.startsWith("fake_re") ? "refund" : "payment_intent",
+      objectType: objectTypeOf(objectRef, this.namespace),
     };
     const rawBody = JSON.stringify({
       id: event.id,

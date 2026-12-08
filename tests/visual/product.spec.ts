@@ -90,11 +90,6 @@ const BLOCKS = [
   },
 ] as const;
 
-/** The date-row shots' one rule: the dated home band out of the layout (see the file). */
-const PICKER_ROW_STYLE = fileURLToPath(
-  new URL("./picker-row.css", import.meta.url),
-);
-
 /** Hides the docked bar and takes the date grid out (see the file). */
 const BLOCK_STYLE = fileURLToPath(
   new URL("./product-blocks.css", import.meta.url),
@@ -202,8 +197,33 @@ for (const { width, viewport } of WIDTHS) {
       );
       await expect(picker).toHaveScreenshot(
         `product-${width}-picker-${state}.png`,
-        { stylePath: [PICKER_ROW_STYLE, HEADER_STYLE] },
+        { stylePath: [HEADER_STYLE] },
       );
     }
+  });
+}
+
+/**
+ * The `/ar-XB` product page (spec 009 AC-27, T-28; TASK-132): the right-to-left pseudo-locale's
+ * first screen at both artboard widths, with the date row taken out for the reason above. The
+ * gallery, the size cards and the summary mirror; a physical property would show here first.
+ */
+for (const { width, viewport } of WIDTHS) {
+  test(`the /ar-XB product page at ${String(viewport.width)}px matches product-${width}-ar-XB`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await recordConsentRefusal(context, baseURL);
+    await withoutLanguageHint(page);
+    await page.setViewportSize(viewport);
+    const url = "/ar-XB/poland/product/amber-hour";
+    const response = await page.goto(url);
+    expect(response?.status(), url).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("[data-fo-pdp-buy] h1")).toBeVisible();
+    await expect(page).toHaveScreenshot(`product-${width}-ar-XB.png`, {
+      stylePath: [BLOCK_STYLE],
+    });
   });
 }

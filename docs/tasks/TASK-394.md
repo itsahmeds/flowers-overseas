@@ -25,6 +25,11 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Carry-forwards
 
+- **From the build (2026-11-28):** the browser halves are not run here (no CI wait): T-120's 1440/390 geometry
+  (24 px gap), the crawl-set scan for trust lists in header, notice bar and footer, Lighthouse CLS/LCP against
+  `main`, T-121's first-viewport check with AC-92/AC-94 re-run, and T-122 (d)'s cookie and header permutations
+  with the request log. The unit and render halves are written. TASK-397 or a finisher owes them.
+
 - **From `/plan-tasks` (orchestrator, 2026-10-24), AC-114 at 390:** the phone's fixed action bar cannot have the list as "Continue"'s next sibling within 24 px. **Orchestrator's design call (delegated):** on the phone the three points close the buy sheet (directly after its "Continue"), and the fixed bar carries no trust text. Prove AC-114's other clauses as written.
 - **From `/plan-tasks` (orchestrator, 2026-10-24), keyless strings:** the boards mark several strings `[slot]` with no message key. Do not invent a key or text: list each one this PR needs, with a proposed key and text, in the PR and here as an escalation for the founder's copy batch.
 
@@ -32,7 +37,11 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-11-28, spec 011 pointer: TASK-215 (the florist's photo step) is `done`, and the committed table
+  (`src/config/order-machine.ts`) has no `delivered ▶ closed` arrow, so `deliveryPhotoRequired()` is true and
+  the photo item renders. No escalation needed.
+- 2026-11-28, keyless string (board `[slot]`): the boards label the list "What we promise"; the build reuses
+  the reviewed `product.trust.label` (the same text) on both lists rather than inventing a key. `closed`.
 
 ## Progress
 
@@ -40,11 +49,27 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-11-28: built with TASK-392 in PR 556: the order machine moved from `tests/fixtures` to
+  `src/config/order-machine.ts` (the fixture re-exports it) so a page reads the committed table;
+  `src/config/trust.ts` (`TRUST_CLAIMS`, `deliveryPhotoRequired()`, `TRUST_CACHE_TAG`);
+  `src/lib/trust-facts.ts` (live payments); `payments.stripe` dirties `trust`, which `pathsForTag()` resolves
+  to every home and product page; `TrustPoints`/`TrustRow` with the `camera` and `lock` icons. Tests green; ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/556 (with TASK-392). Option 2's points: on the product page one `<ul>` as the last child of the action
+block, the next sibling of "Continue" (live) or of the state line (not open), on the phone inside the buy sheet
+right after its in-flow action (the orchestrator's call); on the home one names-only row inside the hero card's
+form after the remember line. Each predicate is evaluated at render: the promise always (linked only where
+`infoPageExists("guarantee")`), the photo by `deliveryPhotoRequired(TRANSITIONS)`, payment only with
+`payments.stripe` on **and** a live Stripe key in production (the flag is read only then; a failed read is
+off). Toggling the flag purges the `trust` tag (every home and product page). AC-15's exemption is pinned in
+`tests/unit/home-honesty.test.ts`; spec 009 T-22's delivery-photo marker is dropped in
+`tests/unit/product-page.test.tsx`. Unit tests: `trust-claims.test.ts` (16), `trust-points.test.tsx` (10),
+`feature-flags.test.ts` and `ui-icons.test.tsx` updated. Clean-env build in the slot: exit 0, and the built
+`/en` HTML carries the row with the promise and the photo and no "Secure payment". T-120/T-121's e2e and
+Lighthouse halves and T-122 (d)'s permutation run are owed to TASK-397 (carry-forward). Copy: the three
+`trust.*` texts added `reviewed: false`, recorded by `record-approval-392.py`.

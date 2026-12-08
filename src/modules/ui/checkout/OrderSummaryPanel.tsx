@@ -23,6 +23,7 @@ import type { ReactElement, ReactNode } from "react";
 import type { LocaleCode } from "@/config/locales";
 import { type Money, formatMoney } from "@/modules/i18n";
 
+import { discountAmountText } from "./DiscountCodeField.tsx";
 import { MONEY_FIGURE } from "./styles.ts";
 
 /** A line's amount: a figure, or "included" in the bouquet's price. */
@@ -76,6 +77,31 @@ export interface OrderSummaryPanelProps {
   readonly action?: ReactNode;
   /** The fresh-flower promise line and its link. */
   readonly footer?: ReactNode;
+  /**
+   * Steps 1 and 2 label the lines in small capitals (`.recap .rsum`); step 3 in sentence case
+   * beside the VAT lines (`.s10-lines`). Default `plain`.
+   */
+  readonly lineLabels?: "caps" | "plain";
+  /**
+   * Spec 047 (TASK-447): the applied code's line, after the other lines: "Discount ({code})" (the
+   * code in `<bdi dir="ltr">`) and the amount taken off, drawn negative. Never struck through.
+   */
+  readonly discountLine?: { readonly label: ReactNode; readonly amount: Money };
+  /** Spec 047: step 4's code control, between the lines and "You pay" (the boards). */
+  readonly discountControl?: ReactNode;
+  /**
+   * Spec 050 (TASK-486): the friend's offer and store credit, after the code's line, each drawn
+   * negative like it; `id` names the line (`friend`, `credit`).
+   */
+  readonly reductionLines?: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly amount: Money;
+  }[];
+  /** Extra classes on the panel (the page hides or flattens it on a phone, per the boards). */
+  readonly className?: string;
+  /** Extra classes on the title and the bouquet row (step 3 on a phone draws neither). */
+  readonly headClassName?: string;
 }
 
 function amountText(
@@ -102,19 +128,38 @@ export function OrderSummaryPanel({
   currencyLine,
   action,
   footer,
+  lineLabels = "plain",
+  discountLine,
+  discountControl,
+  reductionLines = [],
+  className,
+  headClassName,
 }: OrderSummaryPanelProps): ReactElement {
   const titleId = `${id}-title`;
+  const join = (...parts: (string | undefined)[]): string =>
+    parts.filter(Boolean).join(" ");
   return (
     <aside
       aria-labelledby={titleId}
-      className="bg-card rounded-field relative bg-[repeating-linear-gradient(to_bottom,transparent_0_39px,var(--color-paper-2)_39px_40px)] px-[26px] pt-[34px] pb-[26px] shadow-md"
+      className={join(
+        "bg-card rounded-field relative bg-[repeating-linear-gradient(to_bottom,transparent_0_39px,var(--color-paper-2)_39px_40px)] px-[26px] pt-[34px] pb-[26px] shadow-md",
+        className,
+      )}
       data-fo-order-summary=""
       id={id}
     >
-      <h2 className="text-ink m-0 text-xl" id={titleId}>
+      <h2
+        className={join("display text-ink m-0 text-xl", headClassName)}
+        id={titleId}
+      >
         {title}
       </h2>
-      <div className="mt-[18px] grid grid-cols-[84px_minmax(0,1fr)] items-start gap-[16px]">
+      <div
+        className={join(
+          "mt-[18px] grid grid-cols-[84px_minmax(0,1fr)] items-start gap-[16px]",
+          headClassName,
+        )}
+      >
         <div className="bg-photo aspect-[4/5] w-[84px] overflow-hidden rounded-[12px]">
           {item.image}
         </div>
@@ -147,7 +192,15 @@ export function OrderSummaryPanel({
             data-fo-line={line.id}
             key={line.id}
           >
-            <dt className="text-ink-2">{line.label}</dt>
+            <dt
+              className={
+                lineLabels === "caps"
+                  ? "text-ink-2 pt-[4px] text-xs font-bold tracking-[0.12em] uppercase"
+                  : "text-ink-2"
+              }
+            >
+              {line.label}
+            </dt>
             <dd
               className={
                 line.amount.kind === "included"
@@ -159,7 +212,31 @@ export function OrderSummaryPanel({
             </dd>
           </div>
         ))}
+        {discountLine === undefined ? null : (
+          <div
+            className="text-ui flex justify-between gap-[16px]"
+            data-fo-discount-line=""
+          >
+            <dt className="text-ink-2">{discountLine.label}</dt>
+            <dd className="text-included m-0 font-bold [font-variant-numeric:tabular-nums]">
+              {discountAmountText(discountLine.amount, locale)}
+            </dd>
+          </div>
+        )}
+        {reductionLines.map((line) => (
+          <div
+            className="text-ui flex justify-between gap-[16px]"
+            data-fo-reduction-line={line.id}
+            key={line.id}
+          >
+            <dt className="text-ink-2">{line.label}</dt>
+            <dd className="text-included m-0 font-bold [font-variant-numeric:tabular-nums]">
+              {discountAmountText(line.amount, locale)}
+            </dd>
+          </div>
+        ))}
       </dl>
+      {discountControl}
       <div
         aria-atomic="true"
         aria-live="polite"

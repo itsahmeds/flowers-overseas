@@ -54,6 +54,7 @@ import {
   defaultTierForSku,
   tiersForSku,
 } from "../../src/config/catalogue/tiers.data.ts";
+import { isServerActionModule } from "./support/import-closure.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 const datasetDir = "src/config/catalogue";
@@ -555,7 +556,16 @@ describe("the dataset directory is server-only, database-free config (AC-2, AC-3
       const walk = (file: string): void => {
         if (seen.includes(file)) return;
         seen.push(file);
-        const code = sourceOf(file).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+        // A `"use server"` module reaches a client as action references only (TASK-522).
+        if (file !== entry && isServerActionModule(sourceOf(file))) return;
+        // Whole-statement type imports and re-exports are erased: they ship no bytes (TASK-479's
+        // business form imports its state's types).
+        const code = sourceOf(file)
+          .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
+          .replace(
+            /\b(?:import|export)\s+type\s+[^;]*?\bfrom\s*["'][^"']+["']\s*;?/g,
+            "",
+          );
         for (const match of code.matchAll(
           /(?:from|import\s*\()\s*["']([^"']+)["']/g,
         )) {

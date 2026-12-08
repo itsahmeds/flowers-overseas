@@ -41,6 +41,7 @@ import {
   integer,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -97,8 +98,11 @@ export const addonKinds = [
   "stationery",
 ] as const;
 
-/** `country_price.surcharge_kind`: a surcharge is its own dated row, never a multiplier. */
-export const surchargeKinds = ["sunday", "peak_day"] as const;
+/**
+ * `country_price.surcharge_kind`: a surcharge is its own dated row, never a multiplier. Only the
+ * Sunday one since `0053` (spec 024 §5.1): a peak day's surcharge is a `country_calendar_day`.
+ */
+export const surchargeKinds = ["sunday"] as const;
 
 /** `('a', 'b')` for a `CHECK … IN` list, from the tuples above. */
 function valueList(values: readonly string[]): string {
@@ -201,10 +205,48 @@ export const product = pgTable(
     status: text("status").notNull().default("draft"),
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     source: text("source").notNull().default("seed"),
+    /**
+     * Set once by a trigger at the first `draft → active`, never cleared (migration
+     * `0044_catalogue_cms`, spec 012b §2.6 F2): from then on a price is only superseded.
+     */
+    firstActiveAt: timestamp("first_active_at", { withTimezone: true }),
+    /**
+     * The flower types and colours **after** the primary one, in authored order, and the allergen
+     * attribute (`plan/10` §1.1; migration `0025_product_facets`, TASK-070). The primary stays in
+     * its own column above, and a check refuses it here, so `[primary, ...others]` is the facet.
+     */
+    otherFlowers: text("other_flowers")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    otherColours: text("other_colours")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    allergenNote: boolean("allergen_note").notNull().default(false),
+    /**
+     * The curated core range's rank, 1 to 20, unique where set; null is "not core" (`0050`, spec
+     * 004 §14 A-founder-2026-10-24a item 1).
+     */
+    coreRank: smallint("core_rank"),
+    /** Spec 049 §2 (`0052`, TASK-481): the product a destination's monthly-flowers plan sells. */
+    planEligible: boolean("plan_eligible").notNull().default(false),
     ...timestamps,
   },
   (table) => [
     unique("product_sku_key").on(table.sku),
+    check("product_core_rank_check", sql`${table.coreRank} between 1 and 20`),
+    uniqueIndex("product_core_rank_key")
+      .on(table.coreRank)
+      .where(sql`${table.coreRank} is not null`),
+    check(
+      "product_other_flowers_check",
+      sql`not (${table.primaryFlower} = any (${table.otherFlowers}))`,
+    ),
+    check(
+      "product_other_colours_check",
+      sql`not (${table.colourPrimary} = any (${table.otherColours}))`,
+    ),
     check(
       "product_product_type_check",
       sql.raw(`product_type in ${valueList(productTypes)}`),
@@ -347,6 +389,8 @@ export const productOccasion = pgTable(
     occasionId: uuid("occasion_id")
       .notNull()
       .references(() => occasion.id, { onDelete: "restrict" }),
+    /** The authored order of the product's occasions (`0025_product_facets`, TASK-070). */
+    sort: integer("sort").notNull().default(0),
     ...timestamps,
   },
   (table) => [
@@ -354,6 +398,7 @@ export const productOccasion = pgTable(
       name: "product_occasion_pkey",
       columns: [table.productId, table.occasionId],
     }),
+    check("product_occasion_sort_check", sql`${table.sort} >= 0`),
     index("product_occasion_occasion_idx").on(table.occasionId),
   ],
 );

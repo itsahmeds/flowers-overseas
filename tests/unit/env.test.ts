@@ -27,6 +27,7 @@ import {
   PSEUDO_LOCALES_KEY,
   pseudoLocalesEnabled,
   serverEnvSchema,
+  BUILD_CREDENTIAL_ENV_KEYS,
   BUILD_ENV_KEYS,
   RUNTIME_ENV_KEYS,
   assertRuntimeEnv,
@@ -597,15 +598,31 @@ const repoFile = (relative: string): string =>
  * here is what `validateEnv()` does with the answer.
  */
 describe("the APP_ENV contract (spec 040 AC-3, T-03)", () => {
-  it("carries APP_ENV and NEXT_PUBLIC_APP_ENV, and 34 keys in total", () => {
+  it("carries APP_ENV and NEXT_PUBLIC_APP_ENV, and 63 keys in total", () => {
     expect(ENV_KEYS).toContain(APP_ENV_KEY);
     expect(ENV_KEYS).toContain(NEXT_PUBLIC_APP_ENV_KEY);
     // PR #62's 26-key contract plus the two spec 040 adds. The number is spelled out because
     // AC-3 is about the count agreeing from both sides, and `.env.example` is checked against
     // this same list above (T-03). Spec 012 (TASK-217) adds the sign-in core's four:
     // `AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `MAILER`. Spec 018 (TASK-337) adds
-    // `SIGNED_LINK_SECRET`.
-    expect(ENV_KEYS).toHaveLength(34);
+    // `SIGNED_LINK_SECRET`; spec 013 (TASK-260) adds `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`;
+    // spec 022a (TASK-368) the two review keys: `REVIEW_TOKEN_SECRET`, `TRUSTPILOT_AFS_ADDRESS`;
+    // spec 016 (TASK-331) `OPS_ALERT_EMAIL`; spec 011 (TASK-213) the application alert's
+    // `FLORIST_APPLICATIONS_NOTIFY_EMAIL`; spec 016 (TASK-335) `RESEND_WEBHOOK_SECRET`; spec 013
+    // (TASK-262) the Payment Element's `STRIPE_PUBLISHABLE_KEY`; spec 025 (TASK-488) the alert
+    // channel's five: `PUSHOVER_APP_TOKEN`, `PUSHOVER_USER_KEY`, `PUSHOVER_BACKUP_USER_KEY`,
+    // `ALERT_HEARTBEAT_URL`, `ALERT_SUMMARY_HEARTBEAT_URL`; spec 023 (TASK-491) `GA4_API_SECRET`
+    // and `GA4_MP_VALIDATE`;
+    // spec 034 (TASK-449) the basket
+    // reminder's two: `CONTACT_HMAC_SECRET`, `MARKETING_MAIL_FROM`; spec 021 (TASK-493) the risk
+    // hash key `RISK_HASH_KEY`; spec 012b (TASK-301, AC-29) the build login `DATABASE_BUILD_URL`,
+    // `PUBLISH_TARGET` and `RAILWAY_PUBLISH_TOKEN`; spec 048 (TASK-479) the business enquiry
+    // alert's `BUSINESS_ENQUIRIES_NOTIFY_EMAIL`; spec 018 §14 A-founder-2026-10-25a (TASK-413) the
+    // six sign-in provider keys `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_APPLE_ID`,
+    // `AUTH_APPLE_TEAM_ID`, `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY` (main counted 57 before); spec
+    // 014 (TASK-500) the Airwallex group `AIRWALLEX_ENV`, `AIRWALLEX_CLIENT_ID`, `AIRWALLEX_API_KEY`,
+    // `AIRWALLEX_WEBHOOK_SECRET`.
+    expect(ENV_KEYS).toHaveLength(67);
     expect(new Set(ENV_KEYS).size).toBe(ENV_KEYS.length);
   });
 
@@ -820,9 +837,15 @@ describe("the build/runtime split (spec 001 §14 A17, TASK-135)", () => {
   });
 
   it("grades every other key at server start, losing none of them", () => {
-    expect([...BUILD_ENV_KEYS, ...RUNTIME_ENV_KEYS].sort()).toEqual([
-      ...ENV_KEYS,
-    ]);
+    // The build's one credential (spec 012b AC-4, AC-29) is graded by neither: it is a build-stage
+    // `ARG`, never inlined and never read at runtime.
+    expect(
+      [
+        ...BUILD_ENV_KEYS,
+        ...RUNTIME_ENV_KEYS,
+        ...BUILD_CREDENTIAL_ENV_KEYS,
+      ].sort(),
+    ).toEqual([...ENV_KEYS]);
     for (const key of RUNTIME_ENV_KEYS) {
       expect(BUILD_ENV_KEYS, key).not.toContain(key);
     }

@@ -38,11 +38,12 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: export gains `signInMethods` and `addedEmails`; erasure deletes `accounts`, claims and pending links (by the SHA-256 of every address of the account) and erases each added customer as the primary; tests and mutations red/green. Shipped in PR #621 with TASK-416.
+- 2026-12-02: the carry-forward in the Result below is closed by PR #624 (TASK-416's carry-forwards): the primary's export now lists the orders, invoices and refunds of each live added customer.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #621 (one feature PR with TASK-416, no migration). `PrivacyExportV1` gains `signInMethods` (`provider`, `providerAccountId`, `linkedAt`) and `addedEmails`, filled only for an account's primary customer (`src/modules/customers/privacy.ts`). `eraseCustomer` (`src/jobs/privacy.ts`) now resolves the erasure's scope: for an account's primary (its address is `users.email`, or it is already redacted) every added customer is erased exactly as the primary (deleted without orders or purchases, else pseudonymised), the wait covers open orders on every one of them, and the account goes with its `accounts` rows (also when the `users` row stays because it is staff), `buyer_email_claim` rows and `auth_pending_link` rows matching the SHA-256 of any of its addresses. The inactive-account sweep now picks primaries only and counts the latest order across the account. Tests: integration 7 new in `tests/integration/privacy-requests.test.ts` (export keys; erasure with and without orders on two added customers and an unrelated pending link kept; an open order on an added customer waits; a staff-shared user loses its links; an already redacted primary; an added address erased alone) and 1 in `tests/integration/buyer-providers.test.ts` (a later Google sign-in with the same `sub` makes a new user that lists no order); TASK-345's suite stays green (15/15). Decision recorded: a guest privacy request through an added address erases that customer only and detaches it; the account stays. Carry-forward: the primary's export lists added addresses but not the orders placed under them (the spec names only the two keys); RoPA wording is TASK-423's.

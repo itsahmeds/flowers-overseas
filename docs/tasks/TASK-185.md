@@ -243,8 +243,20 @@ Each must be watched red with its subject removed, then green (CLAUDE.md DoD §4
 
 ## Progress
 
-_Not started._
+- 2026-12-01: restarted on current main as branch `task/TASK-185-de-pl-drafts-2` (PR 571, supersedes PR 328). Ported PR 328's tooling (check 10, `draft-policy.json`, de/pl banned forms, keep-fresh seed drafts), carried over its 472 per-locale drafts whose English had not moved, then drafted the rest by namespace (nav/shop/search/payments/auth, checkout/confirmation/tracking, account, emails), the 66 product rows per locale, the docs, and the tests.
 
 ## Result
 
-_Pending._
+- **Messages.** 963 `de` and 964 `pl` values drafted (`source: "machine"`, `reviewed: false`, `sourceHash` = sha256 of `en`; no `human` or reviewed record touched). Left identical to `en` on purpose: 38 `de` / 34 `pl` keys on the `identical` list (names, same words such as PDF/Status/WhatsApp, ICU-only values) plus the 25 `excluded` entries. `pnpm i18n:check` exits 0 with check 10 as an error.
+- **Seed.** 66 product rows per locale drafted (`descriptionMd`, `seoTitle`, `seoDescription`); the 18 sympathy, funeral and All Saints' rows stay English (`excludedSeedRows`). Snapshot regenerated; `pnpm seed:check` exits 0. Category and occasion copy was already drafted on main.
+- **Policy additions beyond the brief's list** (for the orchestrator to confirm): excluded `waitlist.consent` and `account.reminders.consent` (consent twins of `footer.reminders.consent`), `checkout.basket.included` and `payments.step.totalIncluded` (price-display twins of `catalog.price.inclusive`); `reviewBeforeOrders` gained the checkout cancellation line and order button, the post-purchase cancel lines, the refund-timing lines and `trust.promise.line`; `home.dates.orderBy` (no longer a key) left it. `Verkäufer` left the German banned forms (it is the seller on our invoice, like the Polish `Sprzedawca`).
+- **Held.** `home.howItWorks.choose.body` ("Every price is final ...") stays English in both locales: it states a price on the home, which the 2026-10-04 home rule bars from `de`/`pl`. Its `held` entry names TASK-185 because no task fixes the English yet: the orchestrator rules on the English.
+- **Tests.** New `tests/unit/i18n-drafts.test.ts` (T-33 to T-39, 43 cases). Tests that pinned English on `/de` or `/pl` now read the drafted copy (app shell, hub, home, header, honesty, provenance, email-buyer with 22 de/pl email snapshots updated, two e2e specs). `pnpm typecheck` 0, `pnpm i18n:check` 0, `pnpm seed:check` 0.
+- **Build.** No build run: the diff touches copy, data constants and tests, no rendering code.
+
+### Carry-forwards
+
+- **TASK-426 must merge first.** `tests/unit/search-engine.test.ts` has 14 cases that assert exact result lists built on English echoes; real German and Polish text turns them red (the same block PR 328 hit). TASK-426 restates them as ranking properties.
+- **Visual baselines** of `/de` and `/pl` (home, header, footer) change with the drafts; CI regenerates them on the `ci:full` run.
+- **Pre-existing local reds, not from this diff:** `catalog-category-data-flip`, `catalog-product-view-source`, `client-js-budget` (segment probes), `listing-rewrites`, `product-params`, `locales-config`, `seed-check.test.ts` §11 (expects 110 unreviewed `en` rows, main now has 102; this diff touches no `en` row), and the 5 s timeouts of the CLI-spawning cases in `i18n-check.test.ts` on this machine (the check takes about 6 s here on main too).
+- **Country names in templates** (QA-1/QA-2 carry-forward): the drafts avoid inflecting `{country}` by restructuring ("Lieferung nach: {country}", "kraj: {country}"), but some salvaged lines still place it after a preposition ("w {country}"). A native reviewer, or per-locale case forms, finishes this.

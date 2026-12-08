@@ -44,6 +44,7 @@ import {
   type PriorityAt,
   preloadArgsFor,
 } from "./preload.ts";
+import { softLoadingStyle } from "./lqip.ts";
 import { type ResolvedImage, resolveMedia } from "./resolve.ts";
 import { type MediaSlot, mediaSlot } from "./slots.ts";
 
@@ -95,6 +96,8 @@ export interface MediaAssetProps {
    * so the two still come from one lookup (AC-19).
    */
   readonly sizes?: string;
+  /** The widest variant the box may load (`resolveMedia`'s `maxWidth`): a panel image's cap. */
+  readonly maxWidth?: number;
 }
 
 export function MediaAsset({
@@ -108,10 +111,12 @@ export function MediaAsset({
   className,
   displayedAt,
   sizes,
+  maxWidth,
 }: MediaAssetProps): ReactElement {
   const lookedUp = resolveMedia({
     assetId,
     locale,
+    ...(maxWidth === undefined ? {} : { maxWidth }),
     ...(slot === undefined ? {} : { slot }),
     ...(productName === undefined ? {} : { productName }),
     ...(manifest === undefined ? {} : { manifest }),
@@ -157,6 +162,9 @@ export function MediaAsset({
 
   // AC-19: the LCP candidate's preload, hoisted into `<head>` by React (see `preloadLcpCandidate`).
   if (priority) preloadLcpCandidate(resolved, displayedAt);
+  // Motion 16 (spec 042 §5.3.4; TASK-310): the blurred placeholder under every other image, and
+  // only the mean colour under the priority one, so the LCP entry stays the photograph.
+  const backdrop = softLoadingStyle(assetId, priority);
 
   return (
     <Photo
@@ -164,11 +172,16 @@ export function MediaAsset({
       // photograph that should be there. `@utility photo`'s `:has(> picture)` branch drops the
       // padding that insets the caption, so the image fills the reserved box edge to edge.
       {...(className === undefined ? {} : { className })}
+      {...(backdrop === undefined ? {} : { backdrop })}
       ratio={ratio ?? resolved.ratio}
       dataset={{
         "data-fo-media-asset": assetId,
         "data-fo-media-slot": resolved.slot,
         "data-fo-media-source": resolved.asset.source,
+        // The blur layer of motion 16 (`globals.css`), on a box that paints a placeholder.
+        ...(backdrop?.backgroundImage === undefined
+          ? {}
+          : { "data-fo-lqip": "" }),
       }}
     >
       <picture className="block h-full w-full">

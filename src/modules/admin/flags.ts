@@ -23,7 +23,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { featureFlag, featureFlagScope } from "../../../db/schema/ops";
-import { COUNTRIES, isCountryIso2 } from "@/config/countries";
+import { COUNTRY_CODES, isCountryIso2 } from "@/config/countries";
 import {
   FEATURE_FLAGS,
   type FeatureFlagDefinition,
@@ -35,12 +35,21 @@ import {
   flagDefinition,
   flagScopeKinds,
   isRegisteredFlagKey,
+  overlayFileValue,
 } from "@/config/feature-flags";
 import { invalidate } from "@/lib/cache";
+import { stripeGoLiveGaps } from "@/modules/ops";
+import { referralSwitchReadiness } from "@/modules/referrals";
 import type { DbActor, DbTransaction } from "@/lib/db";
 import { dirtiedTags } from "@/lib/flags";
 import { type Logger, logger as processLogger } from "@/lib/logger";
 
+import {
+  isSiteOverlayKey,
+  refreshSiteOverlay,
+  siteOverlayMissing,
+  siteOverlayTags,
+} from "./overlays";
 import { type AdminRunner, adminRunner } from "./users";
 
 /** The audit actions of the flags page (spec 012 §2.3). */
@@ -83,7 +92,9 @@ export type FlagToggleRefusal =
   | "forbidden"
   | "mismatch"
   | "conflict"
-  | "not_seeded";
+  | "not_seeded"
+  | "one_way"
+  | "not_ready";
 
 export type FlagToggleResult =
   | {
@@ -93,7 +104,12 @@ export type FlagToggleResult =
       readonly enabled: boolean;
       readonly changed: boolean;
     }
-  | { readonly ok: false; readonly reason: FlagToggleRefusal };
+  | {
+      readonly ok: false;
+      readonly reason: FlagToggleRefusal;
+      /** `not_ready` (spec 050 `REFERRALS_NOT_READY`): what is missing before it may turn on. */
+      readonly missing?: readonly string[];
+    };
 
 /** One value of a registered key: a scope, what `isEnabled` answers for it, and its version. */
 export interface FlagValueView {
@@ -141,7 +157,7 @@ function scopesFor(
   return flag.scopeKinds.flatMap((kind): FlagScope[] => {
     switch (kind) {
       case "country":
-        return COUNTRIES.map((country) => ({ kind, ref: country.iso2 }));
+        return COUNTRY_CODES.map((iso2) => ({ kind, ref: iso2 }));
       case "global":
         return [{ kind, ref: "*" }];
       default:
@@ -185,7 +201,12 @@ export async function listFlags(
         );
         return {
           scope,
-          enabled: scoped?.enabled ?? row?.enabledDefault ?? false,
+          // A locale or link switch nobody toggled follows its file (spec 012b AC-34, AC-35).
+          enabled:
+            scoped?.enabled ??
+            overlayFileValue(flag.key) ??
+            row?.enabledDefault ??
+            false,
           version: scoped?.updatedAt.toISOString() ?? NO_SCOPE_ROW,
         };
       });
@@ -220,16 +241,45 @@ export interface FlagToggleDeps {
   readonly run: AdminRunner;
   readonly invalidate: (tags: readonly string[]) => Promise<unknown>;
   readonly log: Logger;
+  /**
+   * What is missing before `key` may turn on; empty when nothing is. Spec 050 §5.2 "Switch
+   * readiness": `referrals.enabled` turns on only when `referralSwitchReadiness()` is ready.
+   */
+  readonly readiness: (
+    db: DbTransaction,
+    key: FlagKey,
+  ) => Promise<readonly string[]>;
+  /** Re-install the locale and link switches before the purge (spec 012b AC-34, AC-35). */
+  readonly refreshOverlay: () => Promise<unknown>;
 }
 
 const defaultToggleDeps: FlagToggleDeps = {
   run: adminRunner,
   invalidate: (tags) => invalidate(tags),
   log: processLogger,
+  readiness: async (db, key) => {
+    if (key === "referrals.enabled") {
+      return (await referralSwitchReadiness(db)).missing;
+    }
+    // Spec 012b AC-35 (TASK-304): a link turns on only while its page exists.
+    if (isSiteOverlayKey(key)) return siteOverlayMissing(key);
+    // Spec 025 §13 Q8 (AC-32; TASK-490): in production, real payments wait for working alerts.
+    if (key === "payments.stripe") {
+      return stripeGoLiveGaps({
+        async execute(query) {
+          const rows: unknown = await db.execute(query);
+          return rows as readonly Record<string, unknown>[];
+        },
+      });
+    }
+    return [];
+  },
+  refreshOverlay: () => refreshSiteOverlay(),
 };
 
 type WriteOutcome =
   | { readonly kind: "saved"; readonly changed: boolean }
+  | { readonly kind: "not_ready"; readonly missing: readonly string[] }
   | { readonly kind: "conflict" }
   | { readonly kind: "not_seeded" };
 
@@ -265,7 +315,7 @@ async function writeToggle(
   const current = row?.updatedAt.toISOString() ?? NO_SCOPE_ROW;
   if (current !== version) return { kind: "conflict" };
 
-  const value = row?.enabled ?? flag.enabledDefault;
+  const value = row?.enabled ?? overlayFileValue(key) ?? flag.enabledDefault;
   if (value === enabled) return { kind: "saved", changed: false };
 
   if (row === undefined) {
@@ -313,6 +363,10 @@ export async function toggleFlag(
       return { ok: false, reason: "forbidden" };
     if (confirmKey !== key) return { ok: false, reason: "mismatch" };
   }
+  // Spec 012b §2.5 (AC-16; TASK-297): a one-way flag is turned off once and never on again.
+  if (flag.oneWay === "off" && toggle.data.enabled) {
+    return { ok: false, reason: "one_way" };
+  }
 
   const outcome = await deps.run(
     {
@@ -320,8 +374,17 @@ export async function toggleFlag(
       ...(actor.requestId === undefined ? {} : { requestId: actor.requestId }),
       action: FLAG_ACTIONS.toggle,
     },
-    (db) => writeToggle(db, key, scope, toggle.data.enabled, version),
+    async (db): Promise<WriteOutcome> => {
+      if (toggle.data.enabled) {
+        const missing = await deps.readiness(db, key);
+        if (missing.length > 0) return { kind: "not_ready", missing };
+      }
+      return writeToggle(db, key, scope, toggle.data.enabled, version);
+    },
   );
+  if (outcome.kind === "not_ready") {
+    return { ok: false, reason: "not_ready", missing: outcome.missing };
+  }
   if (outcome.kind === "conflict") return { ok: false, reason: "conflict" };
   if (outcome.kind === "not_seeded") return { ok: false, reason: "not_seeded" };
 
@@ -337,7 +400,14 @@ export async function toggleFlag(
       },
       "flag toggled",
     );
-    const tags = dirtiedTags(key, scope.kind === "global" ? undefined : scope);
+    let tags: readonly string[];
+    if (isSiteOverlayKey(key)) {
+      // The switch is read synchronously from the installed overlay: re-read it, then purge.
+      await deps.refreshOverlay();
+      tags = siteOverlayTags();
+    } else {
+      tags = dirtiedTags(key, scope.kind === "global" ? undefined : scope);
+    }
     if (tags.length > 0) await deps.invalidate(tags);
   }
   return {
@@ -347,4 +417,42 @@ export async function toggleFlag(
     enabled: toggle.data.enabled,
     changed: outcome.changed,
   };
+}
+
+/**
+ * A system pause of a global flag (spec 034 §5.2 `autoPauseCheck`, AC-25; TASK-450): the flag's
+ * global row is set off in an admin-context transaction with no signed-in person, so the audit
+ * trail records it with `actorLabel` as the actor (`system:basket_reminders.auto_pause`) and the
+ * flags page's history shows who turned it off. It only ever turns a flag **off**. `false` when it
+ * was already off.
+ */
+export async function systemTurnFlagOff(
+  key: FlagKey,
+  actorLabel: string,
+  run: AdminRunner = adminRunner,
+): Promise<boolean> {
+  const outcome = await run(
+    { requestId: actorLabel, action: FLAG_ACTIONS.toggle },
+    async (db) => {
+      const [row] = await db
+        .select({ updatedAt: featureFlagScope.updatedAt })
+        .from(featureFlagScope)
+        .where(
+          and(
+            eq(featureFlagScope.flagKey, key),
+            eq(featureFlagScope.scope, "global"),
+            eq(featureFlagScope.scopeRef, "*"),
+          ),
+        )
+        .for("update");
+      return writeToggle(
+        db,
+        key,
+        { kind: "global", ref: "*" },
+        false,
+        row?.updatedAt.toISOString() ?? NO_SCOPE_ROW,
+      );
+    },
+  );
+  return outcome.kind === "saved" && outcome.changed;
 }

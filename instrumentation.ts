@@ -32,6 +32,30 @@ export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     if (!isBuildPhase()) assertRuntimeEnv(process.env);
     await import("./sentry.server.config");
+    // Spec 012b AC-3 (TASK-294): in `production`, `staging` and `preview` the destination registry
+    // is the database's, read here before the first render and before the build prerenders. A
+    // failed read throws; with nothing installed every `countryConfig()` read throws as well.
+    const { primeCountryRegistry } =
+      await import("./src/modules/geo/db/runtime");
+    await primeCountryRegistry();
+    // Spec 012b AC-34, AC-35 (TASK-304): the admin's locale and link switches, read before the
+    // first render wherever the registry is the database's.
+    const { primeSiteOverlay } =
+      await import("./src/modules/admin/overlay-runtime");
+    await primeSiteOverlay();
+    // Spec 012b §2.3 (TASK-295): load this build's existence manifest, then verify the open
+    // publish run against this deployment and purge what changed while it built. Never during the build, and never blocking the boot.
+    if (!isBuildPhase()) {
+      const { loadExistenceManifest } =
+        await import("./src/lib/existence-load");
+      loadExistenceManifest();
+      const { bootPublish } = await import("./src/lib/publish-boot");
+      void bootPublish();
+      // Spec 045 §2.10 (TASK-407): the search insights recorder, its 60 s flush and the flush on
+      // SIGTERM; nothing without a database.
+      const { startSearchInsights } = await import("./src/lib/search-insights");
+      startSearchInsights();
+    }
   }
   if (process.env.NEXT_RUNTIME === "edge") {
     await import("./sentry.edge.config");

@@ -29,14 +29,20 @@ describe.skipIf(server.url === undefined)(
       await scratch.drop();
     });
 
-    it("§12: only checkout.demo_guard is on; checkout.open has its PL scope row, off", async () => {
+    it("§12: checkout.demo_guard and spec 016's two rollback switches are on; checkout.open has its PL scope row, off", async () => {
       const on = await scratch.sql<{ key: string }[]>`
         SELECT key FROM feature_flag WHERE enabled_default ORDER BY key`;
-      expect(on.map((row) => row.key)).toEqual(["checkout.demo_guard"]);
+      // Spec 016 §5.1 (`0030`, TASK-327): `notifications.email` and `routing.auto`, default on.
+      expect(on.map((row) => row.key)).toEqual([
+        "checkout.demo_guard",
+        "notifications.email",
+        "routing.auto",
+      ]);
       const [count] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM feature_flag`;
-      // 0009's sixteen, plus spec 018's two (`NNNN_post_purchase`, TASK-337), both off.
-      expect(count?.n).toBe(18);
+      // 0009's sixteen, spec 018's two (`NNNN_post_purchase`, TASK-337), both off, and spec 022a's
+      // `reviews.invite` and `reviews.trustpilot` (`0029`), and spec 016's two (`0030`).
+      expect(count?.n).toBe(22);
       const scopes = await scratch.sql`
         SELECT flag_key, scope, scope_ref, enabled FROM feature_flag_scope ORDER BY flag_key`;
       expect([...scopes]).toEqual([
@@ -55,13 +61,17 @@ describe.skipIf(server.url === undefined)(
       ]);
     });
 
-    it("§8: retention_policy carries the nine rows, each with a basis and a legal note (spec 010 §14 A-founder-2026-10-22 item 2 C: 30 days and checkout_draft_personal)", async () => {
+    it("§8: retention_policy carries the fourteen rows, each with a basis and a legal note (spec 010 §14 A-founder-2026-10-22 item 2 C: 30 days and checkout_draft_personal; spec 011 §8's three in 0022; spec 012b's review_attestation in 0023; spec 020a's admin_order_action in 0031)", async () => {
       const rows = await scratch.sql<
         { key: string; retention_days: number | null; action: string }[]
       >`SELECT key, retention_days, action FROM retention_policy ORDER BY key`;
       expect(
         rows.map((r) => `${r.key}:${String(r.retention_days)}:${r.action}`),
       ).toEqual([
+        // spec 020a §5.1 (TASK-359; migration `0031`): 3 years, spec 012's audit_log period.
+        "admin_order_action:1095:delete",
+        "auth_session:1:delete",
+        "auth_verification_token:1:delete",
         "buyer_personal:1095:pseudonymise",
         "checkout_draft:30:delete",
         "checkout_draft_personal:1:pseudonymise",
@@ -70,7 +80,10 @@ describe.skipIf(server.url === undefined)(
         "demo_order_personal:1:pseudonymise",
         "fraud_signals:365:delete",
         "invoice_archive:3650:keep",
+        "partner_application:365:delete",
         "recipient_contact:90:pseudonymise",
+        // spec 012b §8, AC-28 (TASK-293; migration `0023`).
+        "review_attestation:1095:pseudonymise",
       ]);
     });
 

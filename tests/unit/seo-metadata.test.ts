@@ -13,6 +13,7 @@ import {
   NOINDEX_FOLLOW,
   SEO_DESCRIPTION_MAX_LENGTH,
   SEO_TITLE_MAX_LENGTH,
+  descriptionWithin,
   hreflangLanguages,
   pageMetadata,
   robotsMeta,
@@ -109,5 +110,35 @@ describe("pageMetadata() (AC-10)", () => {
     });
     expect(metadata.title).toBe(long);
     expect(metadata.description).toBe(longer);
+  });
+});
+
+describe("descriptionWithin (QA-18; TASK-536)", () => {
+  const compose = (lead: string): string => `Rose, in Poland. ${lead}`;
+  const text = "One two three. Four five six! Seven eight nine?";
+
+  it("keeps the longest run of whole leading sentences that fits", () => {
+    expect(descriptionWithin(compose, text, 200)).toBe(
+      "Rose, in Poland. One two three. Four five six! Seven eight nine?",
+    );
+    expect(descriptionWithin(compose, text, 46)).toBe(
+      "Rose, in Poland. One two three. Four five six!",
+    );
+    expect(descriptionWithin(compose, text, 45)).toBe(
+      "Rose, in Poland. One two three.",
+    );
+  });
+
+  it("never cuts a sentence: with none that fits, the frame alone", () => {
+    expect(descriptionWithin(compose, text, 30)).toBe("Rose, in Poland.");
+    expect(descriptionWithin(compose, "", 155)).toBe("Rose, in Poland.");
+  });
+
+  it("defaults to the 155-character limit, counted in code points", () => {
+    const long = `${"ż".repeat(133)}. Next.`;
+    expect(descriptionWithin(compose, long)).toBe(
+      `Rose, in Poland. ${"ż".repeat(133)}.`,
+    );
+    expect(SEO_DESCRIPTION_MAX_LENGTH).toBe(155);
   });
 });

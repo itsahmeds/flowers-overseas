@@ -27,6 +27,5 @@ honestyAllow:
     rule: "delivery date"
     reason: "Describes how delivery will work once a country opens; the not-open line sits above it (spec 041 Appendix A.6)."
 source: human
-reviewed: false
 updatedAt: "2026-10-19"
 ---

@@ -8,18 +8,20 @@
  *  - `payment_method_types` exactly as `paymentMethodTypesFor()` gave them, never
  *    `automatic_payment_methods`, so the list is ours;
  *  - `payment_method_options.card.request_three_d_secure: 'any'` (§13 Q1);
- *  - `metadata`: exactly the six non-personal keys, for Radar rules;
- *  - `description`: the order reference. No `receipt_email` (spec 016 sends our confirmation) and
+ *  - `metadata`: exactly the seven non-personal keys of §14 A-founder-2026-10-22 item 3, for
+ *    Radar rules (`order_count` a decimal string, `destination_countries` joined by ",");
+ *  - `description`: the orders' references in basket order. No `receipt_email` (spec 016 sends our confirmation) and
  *    no `shipping` (recipient data never reaches Stripe, §8, §13 Q4).
  */
 import type { CreateIntentInput } from "../provider.ts";
 import { toStripeAmount } from "./amount.ts";
 
-/** The six metadata keys, in Stripe's snake case. Nothing else may be added (AC-1). */
+/** The seven metadata keys, in Stripe's snake case. Nothing else may be added (AC-1). */
 export const INTENT_METADATA_KEYS = [
-  "order_id",
+  "purchase_id",
   "payment_id",
-  "destination_country",
+  "order_count",
+  "destination_countries",
   "buyer_country_declared",
   "is_first_order",
   "order_mode",
@@ -29,22 +31,49 @@ export type IntentMetadata = Readonly<
   Record<(typeof INTENT_METADATA_KEYS)[number], string>
 >;
 
-export function stripeCreateIntentParams(input: CreateIntentInput) {
+/** The metadata sent: an order intent's seven keys, or a plan's (spec 049 §5.2). */
+export type SubjectMetadata = Omit<IntentMetadata, "purchase_id"> & {
+  readonly purchase_id?: string;
+  readonly subject?: "subscription";
+  readonly subscription_id?: string;
+};
+
+/**
+ * The intent metadata sent, shared by every adapter (spec 014 §5.2 sends spec 013's keys to
+ * Airwallex unchanged): an order intent's seven keys, or a plan's (spec 049 §5.2).
+ */
+export function intentMetadataFor(
+  input: CreateIntentInput["metadata"],
+): SubjectMetadata {
   const metadata: IntentMetadata = {
-    order_id: input.metadata.orderId,
-    payment_id: input.metadata.paymentId,
-    destination_country: input.metadata.destinationCountry,
-    buyer_country_declared: input.metadata.buyerCountryDeclared,
-    is_first_order: input.metadata.isFirstOrder ? "true" : "false",
-    order_mode: input.metadata.orderMode,
+    purchase_id: input.purchaseId,
+    payment_id: input.paymentId,
+    order_count: String(input.orderCount),
+    destination_countries: input.destinationCountries.join(","),
+    buyer_country_declared: input.buyerCountryDeclared,
+    is_first_order: input.isFirstOrder ? "true" : "false",
+    order_mode: input.orderMode,
   };
+  // Spec 049 §5.2 (TASK-481): a plan's intent names its subject and its plan, never a purchase.
+  const { purchase_id: purchaseId, ...common } = metadata;
+  return input.subject === "subscription"
+    ? {
+        ...common,
+        subject: "subscription" as const,
+        subscription_id: input.subscriptionId ?? "",
+      }
+    : { purchase_id: purchaseId, ...common };
+}
+
+export function stripeCreateIntentParams(input: CreateIntentInput) {
+  const keyed = intentMetadataFor(input.metadata);
   return {
     amount: toStripeAmount(input.amount),
     currency: input.amount.currency.toLowerCase(),
     capture_method: "automatic",
     payment_method_types: [...input.methodTypes],
     payment_method_options: { card: { request_three_d_secure: "any" } },
-    metadata,
+    metadata: keyed,
     description: input.description,
   } as const;
 }

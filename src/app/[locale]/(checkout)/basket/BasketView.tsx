@@ -42,6 +42,7 @@ type DataKeyTranslator = (
 ) => string;
 
 import type { BasketPage, BasketPageLine } from "@/modules/checkout";
+import type { BasketOffer } from "@/modules/referrals";
 
 /** The page's `<h1>`: focus lands here after a Remove (AC-79). */
 export const BASKET_HEADING_ID = "basket-title";
@@ -56,7 +57,11 @@ export interface BasketViewProps {
     readonly remove: BasketFormAction;
     readonly useNextDate: BasketFormAction;
     readonly confirmPrice: BasketFormAction;
+    /** Spec 050 (TASK-486): "Remove offer". */
+    readonly removeOffer: BasketFormAction;
   };
+  /** Spec 050 §5.3 "Basket": the friend's offer, or null (off, inactive, removed, none). */
+  readonly offer?: BasketOffer | null;
   readonly hrefs: {
     readonly home: string;
     readonly checkout: string;
@@ -85,11 +90,45 @@ const HEADING =
 const LETTER =
   "bg-card m-0 list-none rounded-(--radius-letter) px-[16px] py-[2px] shadow-(--shadow-letter) lg:px-[30px] lg:py-[4px]";
 
+/**
+ * Spec 050 §5.3 "Basket" (AC-13, AC-14, AC-17; `basket-*` `.gr-calm`): the offer waits for
+ * checkout, or names how much more it needs; "Remove offer" under it.
+ */
+function BasketOfferNote({
+  kind,
+  text,
+  removeLabel,
+  removeOffer,
+}: {
+  readonly kind: BasketOffer["kind"];
+  readonly text: string;
+  readonly removeLabel: string;
+  readonly removeOffer: BasketFormAction;
+}): ReactElement {
+  return (
+    <div
+      className="rounded-field bg-paper-2 text-ink mt-[14px] px-[14px] py-[12px] text-sm leading-(--line-height-tight) shadow-[inset_0_0_0_1px_var(--color-rule)]"
+      data-fo-basket-offer={kind}
+    >
+      <p className="m-0">{text}</p>
+      <form action={removeOffer} className="contents">
+        <button
+          className="text-link mt-[6px] inline-flex min-h-(--target-min) cursor-pointer items-center border-0 bg-transparent p-0 text-sm underline underline-offset-[4px] [font:inherit]"
+          type="submit"
+        >
+          {removeLabel}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 export async function BasketView({
   locale,
   page,
   actions,
   hrefs,
+  offer = null,
 }: BasketViewProps): Promise<ReactElement> {
   const t = await getTranslations({ locale, namespace: "checkout" });
   const tAll = (await getTranslations({
@@ -266,6 +305,19 @@ export async function BasketView({
                 <p className="m-0">{t("basket.added")}</p>
               </div>
             ) : null}
+            {notice === "restored" || notice === "restored_details" ? (
+              <div
+                className={NOTICE_CALM}
+                data-fo-basket-notice={notice}
+                role="status"
+              >
+                <p className="m-0">
+                  {notice === "restored"
+                    ? t("basket.restored")
+                    : t("basket.restoredDetails")}
+                </p>
+              </div>
+            ) : null}
             {notice === "full" ||
             notice === "other_mode" ||
             notice === "other_currency" ? (
@@ -351,6 +403,29 @@ export async function BasketView({
               }}
               included={t("basket.included")}
               locale={locale}
+              {...(offer === null
+                ? {}
+                : {
+                    // Basket amounts keep their minor digits (§14 item 3).
+                    note: (
+                      <BasketOfferNote
+                        kind={offer.kind}
+                        removeLabel={t("referral.remove")}
+                        removeOffer={actions.removeOffer}
+                        text={
+                          offer.kind === "saved"
+                            ? t("referral.basketNote", {
+                                amount: formatMoney(offer.reward, locale),
+                                minimum: formatMoney(offer.minimum, locale),
+                              })
+                            : t("referral.addMore", {
+                                difference: formatMoney(offer.short, locale),
+                                amount: formatMoney(offer.reward, locale),
+                              })
+                        }
+                      />
+                    ),
+                  })}
               promise={
                 <>
                   {tAll("nav.utility.guarantee")}

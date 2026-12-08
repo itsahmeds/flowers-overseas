@@ -20,6 +20,8 @@ import { describe, expect, it } from "vitest";
 import {
   BOOKKEEPING_TABLE,
   DEFAULT_ROLLBACK_TARGET,
+  describeFailure,
+  formatApplied,
   formatPlan,
   type Migration,
   parseArgs,
@@ -161,7 +163,11 @@ describe("the committed migration set", () => {
   // TASK-016 added 0003,
   // TASK-017 added 0004, TASK-018 added 0005 and 0006, the TASK-019…023 feature 0007–0011,
   // TASK-024 0012, TASK-245 0013, TASK-217 0014, TASK-203 0015, TASK-218 0016, TASK-254 0017,
-  // TASK-292 0018, TASK-347 0019, TASK-348 0020, TASK-337 0021).
+  // TASK-292 0018, TASK-347 0019, TASK-348 0020, TASK-337 0021, TASK-211 0022, TASK-293 0023, TASK-321 0024,
+  // TASK-070 0025, TASK-350 0026, TASK-258 0027,
+  // TASK-261 0028, TASK-368 0029, TASK-327 0030, TASK-359 0031, TASK-331 0032, TASK-221 0033,
+  // TASK-355 0034, TASK-363 0035, TASK-344 0036, TASK-445 0037, TASK-488 0038, TASK-439 0039,
+  // TASK-449 0040, TASK-442 0041, TASK-491 0042, TASK-493 0043, TASK-294 0044, TASK-352 0045, TASK-295 0046).
   it("reads each committed migration and its rollback from db/migrations", () => {
     expect(readMigrations(migrationsDir).map((m) => m.file)).toEqual([
       "0001_roles_grants_updated_at.sql",
@@ -185,6 +191,53 @@ describe("the committed migration set", () => {
       "0019_purchase.sql",
       "0020_checkout_draft_lines.sql",
       "0021_post_purchase.sql",
+      "0022_florists_v0.sql",
+      "0023_review_attestation.sql",
+      "0024_blog.sql",
+      "0025_product_facets.sql",
+      "0026_payment_purchase.sql",
+      "0027_cancel_window_a10.sql",
+      "0028_set_c_a9.sql",
+      "0029_reviews_close.sql",
+      "0030_routing_notifications.sql",
+      "0031_admin_order_actions.sql",
+      "0032_sign_in_callback.sql",
+      "0033_partner_terms_and_retention.sql",
+      "0034_florist_access.sql",
+      "0035_payouts_030a.sql",
+      "0036_buyer_sign_in.sql",
+      "0037_discount_codes.sql",
+      "0038_ops_alerts.sql",
+      "0039_finance_crm_030b.sql",
+      "0040_basket_reminder.sql",
+      "0041_partner_contracts.sql",
+      "0042_analytics_ga4.sql",
+      "0043_risk_021.sql",
+      "0044_catalogue_cms.sql",
+      "0045_buyer_account.sql",
+      "0046_placeholder_window.sql",
+      "0047_public_review_display.sql",
+      "0048_product_origin.sql",
+      "0049_privacy_requests.sql",
+      "0050_commerce_structure.sql",
+      "0051_core_rank_backfill.sql",
+      "0052_subscriptions.sql",
+      "0053_calendar_capacity.sql",
+      "0054_business_enquiry.sql",
+      "0055_merchant_feed_check.sql",
+      "0056_referrals.sql",
+      "0057_review_file_heads.sql",
+      "0058_subscription_audit.sql",
+      "0059_buyer_providers.sql",
+      "0060_ops_alert_audit.sql",
+      "0061_capacity_watch.sql",
+      "0062_checkout_express_channel.sql",
+      "0063_catalogue_import.sql",
+      "0064_search_insights.sql",
+      "0065_payments_fallback.sql",
+      "0066_product_rank_signal.sql",
+      "0067_customer_user_linked_at.sql",
+      "0068_cms_overlays_editors.sql",
     ]);
   });
 });
@@ -270,6 +323,33 @@ describe('migration 0001 (spec 002 §2 "RLS and roles", §5.1)', () => {
   it("drops each role only if it exists, so the rollback is re-runnable", () => {
     expect(rollback.match(/IF EXISTS \(SELECT 1 FROM pg_roles/g)).toHaveLength(
       4,
+    );
+  });
+});
+
+describe("the deploy log lines (spec 002 §14 A-orchestrator-2026-11-08c; TASK-505)", () => {
+  it("closes a run with the version the database is at and the count, sorted by version", () => {
+    expect(formatApplied("migrate", ["0002", "0036", "0001"])).toBe(
+      "db:migrate: database at 0036 (3 applied)",
+    );
+    expect(formatApplied("rollback", ["0001"])).toBe(
+      "db:rollback: database at 0001 (1 applied)",
+    );
+  });
+
+  it("says so when nothing is recorded, rather than naming a version", () => {
+    expect(formatApplied("migrate", [])).toBe(
+      "db:migrate: no migration applied",
+    );
+  });
+
+  it("names the failed file and that its transaction was rolled back", () => {
+    expect(
+      describeFailure("0037_x.sql", new Error('relation "t" does not exist'))
+        .message,
+    ).toBe('0037_x.sql failed, rolled back: relation "t" does not exist');
+    expect(describeFailure("0037_x.sql", "boom").message).toBe(
+      "0037_x.sql failed, rolled back: boom",
     );
   });
 });

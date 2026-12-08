@@ -8,6 +8,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import chargeFixture from "./fixtures/stripe/2026-09-30.endive/charge.json" with { type: "json" };
+import disputeFixture from "./fixtures/stripe/2026-09-30.endive/dispute.json" with { type: "json" };
+import warningFixture from "./fixtures/stripe/2026-09-30.endive/radar.early_fraud_warning.json" with { type: "json" };
 import eventFixture from "./fixtures/stripe/2026-09-30.endive/event.json" with { type: "json" };
 import intentFixture from "./fixtures/stripe/2026-09-30.endive/payment_intent.json" with { type: "json" };
 import refundFixture from "./fixtures/stripe/2026-09-30.endive/refund.json" with { type: "json" };
@@ -27,6 +29,8 @@ import { SUBSCRIBED_STRIPE_EVENT_TYPES } from "../../src/modules/payments/stripe
 import { INTENT_METADATA_KEYS } from "../../src/modules/payments/stripe/params.ts";
 import {
   StripeChargeSchema,
+  StripeDisputeSchema,
+  StripeEarlyFraudWarningSchema,
   StripeEventSchema,
   StripePaymentIntentSchema,
   StripeRefundSchema,
@@ -53,9 +57,10 @@ function input(overrides: Partial<CreateIntentInput> = {}): CreateIntentInput {
     captureMethod: "automatic",
     methodTypes: ["card"],
     metadata: {
-      orderId: ORDER_ID,
+      purchaseId: ORDER_ID,
       paymentId: PAYMENT_ID,
-      destinationCountry: "PL",
+      orderCount: 2,
+      destinationCountries: ["PL", "DE"],
       buyerCountryDeclared: "GB",
       isFirstOrder: false,
       orderMode: "test",
@@ -128,16 +133,17 @@ describe("createIntent: the wire parameters (AC-7, AC-1 metadata, T-07)", () => 
     expect(params).not.toHaveProperty("automatic_payment_methods");
   });
 
-  it("sends the order's amount and currency, the order reference, and exactly the six metadata keys", async () => {
+  it("sends the purchase's amount and currency, the references, and exactly the seven metadata keys", async () => {
     await provider().createIntent(input());
     const { params } = createRequest();
     expect(params["amount"]).toBe("5490");
     expect(params["currency"]).toBe("gbp");
     expect(params["description"]).toBe("FO-3H7Q-K2ZD");
     expect(params["metadata"]).toEqual({
-      order_id: ORDER_ID,
+      purchase_id: ORDER_ID,
       payment_id: PAYMENT_ID,
-      destination_country: "PL",
+      order_count: "2",
+      destination_countries: "PL,DE",
       buyer_country_declared: "GB",
       is_first_order: "false",
       order_mode: "test",
@@ -359,6 +365,93 @@ describe("refund: the wire parameters", () => {
   });
 });
 
+describe("refund and dispute lookups: what the adapter reads (TASK-261)", () => {
+  it("reads our refund id back from the refund's metadata, and lists a charge's refunds by the charge", async () => {
+    const stripe = provider();
+    const intent = (await stripe.createIntent(input())) as ProviderIntent;
+    await emulator.simulateSuccess(intent.ref);
+    const refundId = "4f2e1d0c-9b8a-4776-a5b4-c3d2e1f0a9b8";
+    const made = await stripe.refund(
+      intent.ref,
+      { amountMinor: 1500, currency: "GBP" },
+      refundId,
+      { orderId: ORDER_ID, refundId, reason: "goodwill" },
+    );
+    expect(isProviderFailure(made)).toBe(false);
+    const ref = (made as { ref: string }).ref;
+    const read = await stripe.retrieveRefund(ref);
+    expect(read).toMatchObject({ ref, intentRef: intent.ref, refundId });
+    const charge = await emulator.chargeRefOf(intent.ref);
+    await stripe.listChargeRefunds(charge);
+    const list = emulator.requests.find(
+      (request) => request.method === "GET" && request.path === "/refunds",
+    );
+    expect(list?.params).toEqual({ charge, limit: "100" });
+  });
+
+  it("finds a dispute's intent through its charge when the dispute names none, and maps Stripe's states to four", async () => {
+    const stripe = provider();
+    const intent = (await stripe.createIntent(input())) as ProviderIntent;
+    await emulator.simulateSuccess(intent.ref);
+    const ref = await emulator.simulateDispute(intent.ref, "fraudulent");
+    const open = await stripe.retrieveDispute(ref);
+    expect(open).toMatchObject({
+      ref,
+      intentRef: intent.ref,
+      status: "open",
+      amount: { amountMinor: 5490, currency: "GBP" },
+      reason: "fraudulent",
+      evidenceDueBy: new Date(disputeFixture.evidence_details.due_by * 1000),
+    });
+    expect(
+      emulator.requests
+        .filter((request) => request.method === "GET")
+        .map((request) => request.path),
+    ).toEqual([
+      `/disputes/${ref}`,
+      `/charges/${await emulator.chargeRefOf(intent.ref)}`,
+    ]);
+    await emulator.simulateDisputeOutcome(ref, "lost");
+    expect(await stripe.retrieveDispute(ref)).toMatchObject({ status: "lost" });
+  });
+});
+
+describe("early fraud warnings: what the adapter reads (spec 021 T-26 contract half, TASK-495)", () => {
+  it("finds a warning's intent through its charge, reads the fraud type, and lists by intent", async () => {
+    const stripe = provider();
+    const intent = (await stripe.createIntent(input())) as ProviderIntent;
+    await emulator.simulateSuccess(intent.ref);
+    const ref = await emulator.simulateEarlyFraudWarning(
+      intent.ref,
+      "unauthorized_use_of_card",
+    );
+    const read = await stripe.retrieveEarlyFraudWarning(ref);
+    const charge = await emulator.chargeRefOf(intent.ref);
+    expect(read).toEqual({
+      ref,
+      chargeRef: charge,
+      intentRef: intent.ref,
+      fraudType: "unauthorized_use_of_card",
+      actionable: true,
+      livemode: false,
+      createdAt: new Date(Math.floor(NOW.getTime() / 1000) * 1000),
+    });
+    expect(
+      emulator.requests
+        .filter((request) => request.method === "GET")
+        .map((request) => request.path),
+    ).toEqual([`/radar/early_fraud_warnings/${ref}`, `/charges/${charge}`]);
+    const listed = await stripe.listEarlyFraudWarnings(intent.ref);
+    expect(isProviderFailure(listed)).toBe(false);
+    expect((listed as readonly { ref: string }[]).map((w) => w.ref)).toEqual([
+      ref,
+    ]);
+    expect(SUBSCRIBED_STRIPE_EVENT_TYPES).toContain(
+      "radar.early_fraud_warning.created",
+    );
+  });
+});
+
 describe("listEventsSince: the subscribed types, every page, oldest first", () => {
   it("asks for exactly the subscribed types from the instant, and follows has_more", async () => {
     const stripe = provider();
@@ -402,6 +495,12 @@ describe("Stripe's published fixtures parse with the schemas the adapter reads t
     ["payment_intent", StripePaymentIntentSchema, intentFixture],
     ["charge", StripeChargeSchema, chargeFixture],
     ["refund", StripeRefundSchema, refundFixture],
+    ["dispute", StripeDisputeSchema, disputeFixture],
+    [
+      "radar.early_fraud_warning",
+      StripeEarlyFraudWarningSchema,
+      warningFixture,
+    ],
     ["event", StripeEventSchema, eventFixture],
   ] as const)("%s", (_name, schema, fixture) => {
     expect(schema.safeParse(fixture).success).toBe(true);

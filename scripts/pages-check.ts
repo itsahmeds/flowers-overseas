@@ -14,7 +14,7 @@
  * |---|---|
  * | `parses` | the name, the frontmatter or its shape does not parse (AC-3) |
  * | `seo-title` / `seo-description` | the title is over 60, the description over 155 characters |
- * | `reviewed-meta` | `reviewed: true` without `reviewedBy` and `reviewedAt` |
+ * | `review-field` | a `reviewed`, `reviewedBy` or `reviewedAt` field: review is the ledger's (spec 012b AC-31) |
  * | `source-human` | `source: machine` in an `en` or `en-gb` file |
  * | `faq-count` | the help page's questions are outside 10–14 |
  * | `banned-words` | one of the nine words of `src/config/voice.ts`, in any prose |
@@ -23,6 +23,16 @@
  * | `trust-claims` | a trust page claims delivery timing, a cutoff, a delivery date, a florist count, a rating, a review or a delivery photo outside a sentence its `honestyAllow` lists |
  * | `honesty-allow-unused` | an `honestyAllow` entry matches no sentence, or a sentence that trips no claim pattern |
  * | `freshness-days` | a sentence states a number of days of freshness, or "7-day" (AC-16) |
+ * | `florist-faq-count` | the florists' landing has questions outside 8–10 (spec 011 §2) |
+ * | `florist-landing-blocks` | the florists' landing's sections are not §2's blocks in §2's order (spec 011 AC-2) |
+ * | `walkthrough-words` | the walkthrough carries under 350 words of prose beyond its screens (spec 011 §6, AC-7) |
+ * | `business-faq-count` | the business page has questions outside 6 to 10 (spec 048 §2, AC-7) |
+ * | `business-words` | the business page's `en` file carries under 400 words of prose (spec 048 §6, AC-7) |
+ *
+ * Spec 011's florists family (TASK-210) keeps every rule above but `relay-language`: its pages
+ * address florists, whose own work is accepting and declining orders, and its routes are listed in
+ * `RELAY_EXEMPT` as non-buyer routes. The nine banned words, "partner" among them, still fail
+ * (spec 011 §13 Q11).
  *
  * The claim, scale and price-literal patterns are `src/config/honesty.ts`'s, the list
  * `corridor:check` reads too (spec 041 §2 "One list, two readers"). Legal documents are exempt
@@ -41,12 +51,19 @@ import {
   CLAIM_PATTERNS,
   PRICE_LITERAL_PATTERN,
   SCALE_CLAIM_PATTERN,
+  relayExemptRoute,
   relayMatches,
   sentencesOf,
 } from "../src/config/honesty.ts";
+import { infoPage } from "../src/config/info-pages.ts";
+import {
+  LAUNCH_LOCALE_DATA,
+  PSEUDO_LOCALE_DATA,
+} from "../src/config/locales.data.ts";
 import { guaranteeTextViolations } from "../src/config/freshness-claim.ts";
 import { bannedVoiceWordsIn } from "../src/config/voice.ts";
 import { readInfoContent } from "../src/modules/content/corpus-files.ts";
+import { getFileReviewIndex } from "../src/modules/i18n/file-review.ts";
 import {
   type InfoSourceFile,
   type ParsedInfoFile,
@@ -65,7 +82,7 @@ export const PAGES_CHECK_RULES = [
   "parses",
   "seo-title",
   "seo-description",
-  "reviewed-meta",
+  "review-field",
   "source-human",
   "faq-count",
   "banned-words",
@@ -75,8 +92,80 @@ export const PAGES_CHECK_RULES = [
   "trust-claims",
   "honesty-allow-unused",
   "freshness-days",
+  "florist-faq-count",
+  "florist-landing-blocks",
+  "walkthrough-words",
+  "business-faq-count",
+  "business-words",
 ] as const;
 export type PagesCheckRule = (typeof PAGES_CHECK_RULES)[number];
+
+/** The florists' landing's question band (spec 011 §2: 8–10 visible questions). */
+export const FLORIST_FAQ_MIN = 8;
+export const FLORIST_FAQ_MAX = 10;
+
+/** Spec 011 §6 "Thin-content risk": the walkthrough's prose beyond its screens. */
+export const WALKTHROUGH_MIN_WORDS = 350;
+
+/** Spec 048 §2: the business page's visible questions. */
+export const BUSINESS_FAQ_MIN = 6;
+export const BUSINESS_FAQ_MAX = 10;
+
+/** Spec 048 §6 "Thin-content risk": the business page's prose in `en`. */
+export const BUSINESS_MIN_WORDS = 400;
+
+/** The words of a page's prose: the intro, every section's body and items, and the FAQ. */
+function proseWords(content: {
+  readonly intro?: string | undefined;
+  readonly sections: readonly {
+    readonly body?: string | undefined;
+    readonly items?:
+      readonly { readonly title: string; readonly text: string }[] | undefined;
+  }[];
+  readonly faq?:
+    readonly { readonly q: string; readonly a: string }[] | undefined;
+}): number {
+  return wordCount(
+    [
+      content.intro ?? "",
+      ...content.sections.flatMap((section) => [
+        section.body ?? "",
+        ...(section.items ?? []).map((item) => `${item.title} ${item.text}`),
+      ]),
+      ...(content.faq ?? []).map((item) => `${item.q} ${item.a}`),
+    ].join(" "),
+  );
+}
+
+/**
+ * The landing's sections, in §2's order (AC-2): what we do, what you do, what you receive (the
+ * payout example), when you are paid, what we never ask for, how an order reaches you, the
+ * questions, talk to us first, where we start. The heading, intro, calls to action and status line
+ * come before them and the closing call to action after; neither is a section.
+ */
+export const FLORIST_LANDING_SECTION_IDS = [
+  "what-we-do",
+  "what-you-do",
+  "receive",
+  "paid",
+  "never",
+  "steps",
+  "questions",
+  "talk",
+  "start",
+] as const;
+
+/** Words of prose: whitespace-separated tokens. */
+export function wordCount(text: string): number {
+  return text.split(/\s+/u).filter((word) => word !== "").length;
+}
+
+/** The `forFlorists` segment of a locale, the route `RELAY_EXEMPT` names. */
+function floristSegment(locale: string): string | undefined {
+  return [...LAUNCH_LOCALE_DATA, ...PSEUDO_LOCALE_DATA].find(
+    (entry) => entry.code === locale,
+  )?.pathSegments.forFlorists;
+}
 
 export interface PagesCheckProblem {
   readonly file: string;
@@ -85,11 +174,14 @@ export interface PagesCheckProblem {
   readonly message: string;
 }
 
-/** The schema field a parse issue names, mapped to the rule it breaks. */
-function ruleForField(field: string): PagesCheckRule {
+/** A strict schema's refusal of a review field (spec 012b §2.9, AC-31). */
+const REVIEW_FIELD = /^Unrecognized keys?: .*"reviewed(?:By|At)?"/u;
+
+/** The parse issue, mapped to the rule it breaks. */
+function ruleForIssue(field: string, message: string): PagesCheckRule {
   if (field === "seoTitle") return "seo-title";
   if (field === "seoDescription") return "seo-description";
-  if (field === "reviewedBy" || field === "reviewedAt") return "reviewed-meta";
+  if (REVIEW_FIELD.test(message)) return "review-field";
   return "parses";
 }
 
@@ -133,7 +225,25 @@ function proseOf(file: ParsedInfoFile): readonly (readonly [string, string])[] {
         `${item.title} ${item.text}`,
       ]);
     });
+    (section.bullets ?? []).forEach((bullet, bulletIndex) => {
+      fields.push([`${at}.bullets.${String(bulletIndex)}`, bullet]);
+    });
+    if (section.caption !== undefined) {
+      fields.push([`${at}.caption`, section.caption]);
+    }
   });
+  const labels = trust.florists;
+  if (labels !== undefined) {
+    const flat = (prefix: string, value: unknown): void => {
+      if (typeof value === "string") fields.push([prefix, value]);
+      else if (typeof value === "object" && value !== null) {
+        for (const [key, inner] of Object.entries(value)) {
+          flat(`${prefix}.${key}`, inner);
+        }
+      }
+    };
+    flat("florists", labels);
+  }
   (trust.faq ?? []).forEach((item, index) => {
     fields.push([`faq.${String(index)}.q`, item.q]);
     fields.push([`faq.${String(index)}.a`, item.a]);
@@ -166,6 +276,58 @@ function checkFile(file: ParsedInfoFile, path: string): PagesCheckProblem[] {
       "an `en` or `en-gb` file is written by a person, never machine-drafted (plan/02 §12)",
     );
   }
+  if (file.kind === "trust" && file.pageId === "for-florists") {
+    const count = file.content.faq?.length ?? 0;
+    if (count < FLORIST_FAQ_MIN || count > FLORIST_FAQ_MAX) {
+      push(
+        "faq",
+        "florist-faq-count",
+        `the florists' landing has ${String(count)} questions; spec 011 §2 asks for ${String(FLORIST_FAQ_MIN)}–${String(FLORIST_FAQ_MAX)}`,
+      );
+    }
+    const ids = file.content.sections.map((section) => section.id);
+    if (ids.join(",") !== FLORIST_LANDING_SECTION_IDS.join(",")) {
+      push(
+        "sections",
+        "florist-landing-blocks",
+        `the landing's sections are [${ids.join(", ")}]; spec 011 §2 asks for [${FLORIST_LANDING_SECTION_IDS.join(", ")}] in that order (AC-2)`,
+      );
+    }
+  }
+  if (file.kind === "trust" && file.pageId === "how-orders-work") {
+    const content = file.content;
+    const words =
+      wordCount(content.intro ?? "") +
+      content.sections.reduce(
+        (sum, section) => sum + wordCount(section.body ?? ""),
+        0,
+      );
+    if (words < WALKTHROUGH_MIN_WORDS) {
+      push(
+        "sections",
+        "walkthrough-words",
+        `the walkthrough carries ${String(words)} words of prose beyond its screens; spec 011 §6 asks for at least ${String(WALKTHROUGH_MIN_WORDS)}, or the page is thin`,
+      );
+    }
+  }
+  if (file.kind === "trust" && file.pageId === "business") {
+    const count = file.content.faq?.length ?? 0;
+    if (count < BUSINESS_FAQ_MIN || count > BUSINESS_FAQ_MAX) {
+      push(
+        "faq",
+        "business-faq-count",
+        `the business page has ${String(count)} questions; spec 048 §2 asks for ${String(BUSINESS_FAQ_MIN)} to ${String(BUSINESS_FAQ_MAX)}`,
+      );
+    }
+    const words = proseWords(file.content);
+    if (file.locale === "en" && words < BUSINESS_MIN_WORDS) {
+      push(
+        "sections",
+        "business-words",
+        `the business page carries ${String(words)} words of prose; spec 048 §6 asks for at least ${String(BUSINESS_MIN_WORDS)} in \`en\`, or the page is thin`,
+      );
+    }
+  }
   if (file.kind === "trust" && file.pageId === "help") {
     const count = file.content.faq?.length ?? 0;
     if (count < INFO_FAQ_MIN || count > INFO_FAQ_MAX) {
@@ -192,7 +354,10 @@ function checkFile(file: ParsedInfoFile, path: string): PagesCheckProblem[] {
         `uses the banned word \`${word}\` (spec 004 §14 A5, src/config/voice.ts)`,
       );
     }
-    for (const match of relayMatches(text, file.locale)) {
+    const floristRoute =
+      infoPage(file.pageId).family === "florists" &&
+      relayExemptRoute(floristSegment(file.locale) ?? "");
+    for (const match of floristRoute ? [] : relayMatches(text, file.locale)) {
       push(
         field,
         "relay-language",
@@ -263,13 +428,18 @@ export function checkInfoCorpus(
   const problems: PagesCheckProblem[] = [];
   for (const source of files) {
     const path = infoFilePath(source.path);
-    const result = parseInfoFile(source.path, source.source);
+    const result = parseInfoFile(
+      source.path,
+      source.source,
+      (file, locale, text) =>
+        getFileReviewIndex().reviewed("info_page_file", file, locale, text),
+    );
     if (!result.ok) {
       for (const issue of result.issues) {
         problems.push({
           file: issue.file,
           field: issue.field,
-          rule: ruleForField(issue.field),
+          rule: ruleForIssue(issue.field, issue.message),
           message: issue.message,
         });
       }
@@ -287,7 +457,12 @@ export function summaryTable(files: readonly InfoSourceFile[]): string {
     "|---|---|---|---|---|",
   ];
   for (const source of files) {
-    const result = parseInfoFile(source.path, source.source);
+    const result = parseInfoFile(
+      source.path,
+      source.source,
+      (file, locale, text) =>
+        getFileReviewIndex().reviewed("info_page_file", file, locale, text),
+    );
     if (!result.ok) continue;
     const file = result.file;
     if (file.kind === "extends") {

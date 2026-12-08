@@ -61,6 +61,9 @@ export type {
   OrderMode,
   TransitionEventType,
 } from "./events";
+// Spec 018 (TASK-341): the invoices module runs in the engine's transaction seam; spec 013
+// (TASK-350): the payments read helpers run in the caller's transaction or their own.
+export { jsonb, withExecutor } from "./executor";
 export type {
   EngineConnection,
   OrderExecutor,
@@ -89,7 +92,19 @@ export {
   RecipientSnapshotSchema,
   VatSplitSchema,
 } from "./place";
-export type { PlaceOptions, PlaceOrderInput, PlaceResult } from "./place";
+export type {
+  FilledDate,
+  PlaceOptions,
+  PlaceOrderInput,
+  PlaceResult,
+} from "./place";
+// Spec 024 §5.2 (TASK-497): the capacity check `place` runs under the date's lock.
+export {
+  type CapacityGate,
+  type CapacitySlot,
+  assertDateHasCapacity,
+  capacityFlagGate,
+} from "./capacity";
 export {
   PlacePurchaseInputSchema,
   placePurchase,

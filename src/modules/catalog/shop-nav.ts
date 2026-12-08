@@ -1,36 +1,23 @@
 /**
- * The header in a destination's context (spec 043 §2 A, §5.2, §5.3 A, AC-1, AC-2; TASK-288).
+ * Which destination a page is in the context of (spec 043 §5.3 A "Country context", AC-1; TASK-288,
+ * TASK-383).
  *
- * On a page whose URL names a destination with a shop, the header's shop items (Our selection,
- * Bouquets, Roses, Plants, Birthday, Sympathy) link to that destination's own priced pages, so a
- * buyer on `/en/poland/flowers` who clicks Roses stays in Poland. Two functions, both pure reads of
- * the committed catalogue, no request, no clock:
- *
- *  - `pageDestination()` — which destination a page is in the context of, from its URL segments
- *    and nothing else (`resolveLocalePath()`, the router's own resolver): the shop root, a country
- *    category, a country occasion, a product page and the destination's guide. Every other page
- *    (home, hubs, the occasions index, the destinations hub, info pages) has none.
- *  - `destinationShopLinks()` — for each header shop item, its href in that destination. The rule
- *    is one source of truth with the hubs: a header item whose out-of-context target is a category
- *    or occasion hub (`src/config/site-links.ts`) links where **that hub's own destination list**
- *    links this destination (`hubDestinationHref()`), and the destination's shop root where the
- *    hub has no such link (AC-2). Our selection is the shop root. Occasions and Destinations are
- *    not in the result: they link the same page everywhere.
- *
- * `undefined` when the destination has no shop root in the locale: the header then keeps its
- * out-of-context hrefs (§5.3 A "Out of context, or no shop root").
+ * The header's mega menu reads it: on a page whose URL names a destination with a shop, the menu's
+ * shop entries go to that destination's own pages (`megaMenuModel(locale, iso2)`). A pure read of
+ * the page's URL segments through `resolveLocalePath()`, the router's own resolver: the shop root,
+ * a country category, a country occasion, a product page and the destination's guide. Every other
+ * page (home, hubs, the occasions index, the destinations hub, info pages) has none. No request,
+ * no clock.
  */
-import { CATEGORIES, type CategoryId } from "@/config/categories";
-import { isCountryIso2 } from "@/config/countries";
+import { countryConfig, isCountryIso2 } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
-import { categoryRowLinkId, siteLink } from "@/config/site-links";
+import type { HeaderSelectorModel } from "@/modules/ui";
 
-import { hubDestinationHref } from "./listing";
-import { resolveLocalePath } from "./routes";
-import { corridorShopEntry } from "./shop-entry";
-
-/** For each header shop item, by its `src/config/categories.ts` row id, the href in one destination. */
-export type ShopNavLinks = Readonly<Partial<Record<CategoryId, string>>>;
+import type { ChooserNext } from "./chooser";
+import { CHOOSER_FROM_KEY, chooserPicker } from "./chooser-choice";
+import { countryDisplayName } from "./country-order";
+import { type LocalePathResolution, resolveLocalePath } from "./routes";
+import { resolveSlug } from "./slugs";
 
 /**
  * The destination a page is in the context of, or `undefined` (spec 043 §5.3 A "Country context").
@@ -48,6 +35,7 @@ export async function pageDestination(
     case "countryCategory":
     case "countryOccasion":
     case "product":
+    case "plan":
       return match.iso2;
     case "notFound":
     case "destinationsHub":
@@ -55,41 +43,78 @@ export async function pageDestination(
     case "categoryHub":
     case "occasionHub":
     case "infoPage":
+    // Spec 044 (TASK-322): a post is about a country but sells nothing (§2.7), so the header
+    // keeps its out-of-context links rather than pointing them into one destination's shop.
+    case "blogIndex":
+    case "blogPost":
       return undefined;
   }
 }
 
-export async function destinationShopLinks(
-  locale: string,
-  iso2: string,
-): Promise<ShopNavLinks | undefined> {
-  if (!isLocaleCode(locale) || !isCountryIso2(iso2)) return undefined;
-  const { shopEntryHref: shopRoot } = await corridorShopEntry(locale, iso2);
-  if (shopRoot === undefined) return undefined;
-  const links: Partial<Record<CategoryId, string>> = {};
-  for (const category of CATEGORIES) {
-    const { target } = siteLink(categoryRowLinkId(category.id));
-    if (target.kind !== "listingPage") continue;
-    if (target.pageType === "countryShopRoot") {
-      links[category.id] = shopRoot;
-      continue;
+/**
+ * The country-less `next` of the page a route draws (spec 004 §14 A-founder-2026-10-24a item 3,
+ * "Changing country from the header selector re-prices the page"; AC-88; TASK-384): a product page
+ * its product, a country category or category hub its category, a country occasion or occasion hub
+ * its occasion, and every other page (a shop root, a guide, the home, an index) the empty `next`,
+ * whose country version is the shop root. Static per route: the match is the router's own.
+ */
+export function routeChooserNext(
+  match: LocalePathResolution,
+): ChooserNext | undefined {
+  switch (match.kind) {
+    case "notFound":
+      return undefined;
+    case "product":
+      return { locale: match.locale, kind: "product", sku: match.sku };
+    case "countryOccasion":
+      return { locale: match.locale, kind: "occasion", key: match.occasionKey };
+    case "countryCategory":
+    case "categoryHub":
+    case "occasionHub": {
+      const kind = match.kind === "occasionHub" ? "occasion" : "category";
+      const slug =
+        match.kind === "countryCategory" ? match.categorySlug : match.slug;
+      const key = resolveSlug(match.locale, kind, slug);
+      return key === undefined
+        ? { locale: match.locale, kind: "home" }
+        : { locale: match.locale, kind, key };
     }
-    if (
-      (target.pageType !== "categoryHub" &&
-        target.pageType !== "occasionHub") ||
-      target.entityKey === undefined
-    ) {
-      continue;
-    }
-    const href = await hubDestinationHref(
-      locale,
-      {
-        kind: target.pageType === "categoryHub" ? "category" : "occasion",
-        entityKey: target.entityKey,
-      },
-      iso2,
-    );
-    links[category.id] = href ?? shopRoot;
+    default:
+      return { locale: match.locale, kind: "home" };
   }
-  return links;
+}
+
+/**
+ * The header's "Sending to" selector for one route (spec 004 §14 A-founder-2026-10-24a item 5,
+ * AC-88, AC-93; TASK-384): the chooser's form for the route's `next` and, in context, the URL's
+ * country, which the product page also carries as `from` (TASK-392's not-available page reads it).
+ * `context` is the mega menu's (`megaMenuModel()`: the URL's country with a shop, else `null`).
+ * A route the router does not know (the chooser, search, checkout, account) asks with the empty
+ * `next`. No request, cookie or header is read.
+ */
+export async function headerSelectorModel(
+  locale: string,
+  segments: readonly string[],
+  context: string | null,
+): Promise<HeaderSelectorModel | undefined> {
+  if (!isLocaleCode(locale)) return undefined;
+  const next = routeChooserNext(await resolveLocalePath(locale, segments)) ?? {
+    locale,
+    kind: "home",
+  };
+  const iso2 = context?.toUpperCase() ?? "";
+  const country = isCountryIso2(iso2)
+    ? {
+        code: iso2.toLowerCase(),
+        name: countryDisplayName(countryConfig(iso2), locale),
+      }
+    : null;
+  return {
+    ...(await chooserPicker(locale, next)),
+    country,
+    hidden:
+      country !== null && next.kind === "product"
+        ? [{ name: CHOOSER_FROM_KEY, value: country.code }]
+        : [],
+  };
 }

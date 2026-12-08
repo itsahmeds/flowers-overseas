@@ -77,7 +77,7 @@
  * first *buyer* market, ADR-0002, and is not a place we deliver to) — the seven are the authority,
  * because a price row for a country that cannot be chosen as a destination would price nothing.
  */
-import { COUNTRIES, countryConfig, isCountryIso2 } from "../countries.ts";
+import { COUNTRIES } from "../countries.ts";
 
 import { ADDONS } from "./addons.data.ts";
 import { PRODUCTS } from "./products.data.ts";
@@ -101,20 +101,6 @@ import { PRODUCT_TIER_GROUPS } from "./tiers.data.ts";
  * `activeTo` on the old one), which is what TASK-068's 30-day-lowest figure reads.
  */
 export const PRICE_ACTIVE_FROM = "2026-09-01";
-
-/**
- * The named peak days of `plan/10` §2.3, as **closed windows**: the surcharge row is active for
- * the delivery day it names and is not open-ended, so `dateSurcharges()` (TASK-065) returns it
- * only for that date and the one open-ended row per key stays the Sunday one.
- *
- * The dates are spec 002 §2's own 2027 occasion dates (Valentine's 14 Feb 2027, Women's Day
- * 8 Mar 2027). Adding next year's rows is a `docs/runbooks/pricing.md` task and a data change
- * (spec 005 §13 Q7's accepted cost), never a code change.
- */
-export const PEAK_DAYS = [
-  { occasionKey: "valentines", date: "2027-02-14", endsBefore: "2027-02-15" },
-  { occasionKey: "womens_day", date: "2027-03-08", endsBefore: "2027-03-09" },
-] as const;
 
 /** Message keys for the two surcharge kinds (spec 005 §7; the date chip of `plan/07` §4). */
 export const SURCHARGE_LABEL_KEYS = {
@@ -568,8 +554,9 @@ export function expandRetailRows(
  * with no edit here the day a florist's operations land.
  */
 function emitsSundaySurcharge(iso2: string): boolean {
-  if (!isCountryIso2(iso2)) return true;
-  const country = countryConfig(iso2);
+  // The file registry, not the served one: this is the seed's dataset (spec 012b AC-3).
+  const country = COUNTRIES.find((candidate) => candidate.iso2 === iso2);
+  if (country === undefined) return true;
   if (country.status !== "live") return true;
   return (
     country.operations !== undefined &&
@@ -596,19 +583,6 @@ function surchargeRows(): CountryPriceData[] {
           surchargeKind: "sunday",
           activeFrom: PRICE_ACTIVE_FROM,
           activeTo: null,
-        });
-      }
-      for (const peakDay of PEAK_DAYS) {
-        rows.push({
-          sku: group.sku,
-          countryIso2: destination.countryIso2,
-          tierKey: null,
-          retailMinor: destination.peakDaySurchargeMinor,
-          currency: destination.currency,
-          vatRateBp: destination.flowersVatRateBp,
-          surchargeKind: "peak_day",
-          activeFrom: peakDay.date,
-          activeTo: peakDay.endsBefore,
         });
       }
     }

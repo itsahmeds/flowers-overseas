@@ -17,7 +17,17 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { paymentOutboxTargets } from "../outbox/routes";
+import {
+  analyticsOutboxTargets,
+  invoiceOutboxTargets,
+  notificationOutboxTargets,
+  paymentOutboxTargets,
+  payoutOutboxTargets,
+  reviewOutboxTargets,
+  referralOutboxTargets,
+  riskOutboxTargets,
+  routingOutboxTargets,
+} from "../outbox/routes";
 
 import type { OrderEventType, OrderMode } from "./events";
 import { jsonb, textArray, type OrderExecutor } from "./executor";
@@ -34,7 +44,8 @@ export const OUTBOX_AUDIENCES = [
 export const OutboxTargetSchema = z
   .object({
     /** The consumer's name, stored in `outbox.targets` (`notify.buyer_email`, `crm.sync`, …). */
-    name: z.string().regex(/^[a-z][a-z_]*(\.[a-z][a-z_]*)*$/),
+    // Segments after the first may hold digits (spec 023's `analytics.ga4`).
+    name: z.string().regex(/^[a-z][a-z_]*(\.[a-z][a-z0-9_]*)*$/),
     audience: z.enum(OUTBOX_AUDIENCES),
   })
   .strict();
@@ -73,8 +84,8 @@ export function resolveOutboxTargets(
 }
 
 /**
- * `outboxTargets(event, mode)` of §5.2: this spec's (empty) routes plus spec 013's rows
- * (`../outbox/routes.ts`), each target name once (the `AFTER INSERT ON outbox` trigger of `0017`
+ * `outboxTargets(event, mode)` of §5.2: this spec's (empty) routes plus spec 013's, spec
+ * 016's, spec 018's, spec 021's, spec 022a's and spec 030a's rows (`../outbox/routes.ts`), each target name once (the `AFTER INSERT ON outbox` trigger of `0017`
  * makes one delivery per element, and refuses a name twice), people filtered for `demo`/`test`.
  */
 export function outboxTargets(
@@ -86,6 +97,14 @@ export function outboxTargets(
   for (const target of [
     ...resolveOutboxTargets(OUTBOX_ROUTES, event, mode),
     ...withoutPeopleUnlessLive(paymentOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(invoiceOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(notificationOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(routingOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(payoutOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(analyticsOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(riskOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(reviewOutboxTargets(event, mode), mode),
+    ...withoutPeopleUnlessLive(referralOutboxTargets(event, mode), mode),
   ]) {
     if (seen.has(target.name)) continue;
     seen.add(target.name);

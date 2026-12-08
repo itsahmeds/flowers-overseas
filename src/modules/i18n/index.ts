@@ -152,18 +152,30 @@ export {
   type ListType,
   type Money,
   MoneySchema,
+  type RangeEnds,
   type ZoneNameStyle,
   type ZonedClock,
   countGraphemes,
   formatDate,
   formatDateParts,
+  formatDuration,
   formatList,
   formatMoney,
   formatNumber,
+  formatPercentBp,
   formatPercentFromBasisPoints,
+  formatMinorNumber,
+  formatRatePpm,
+  formatRatingBp,
+  formatCurrencyName,
+  formatLanguageName,
+  formatRegionName,
   formatRange,
+  formatRangeEnds,
   formatRelativeTime,
   formatTimeInZone,
+  instantToWallClock,
+  wallClockToInstant,
   moneyDecimalString,
   zonedClock,
 } from "./format.ts";
@@ -174,8 +186,14 @@ export {
   catalogueUpdatedAt,
   isLocaleIndexable,
   localeBetaTag,
+  messageSourceHash,
+  messagesReviewedFor,
   unreviewedShare,
 } from "./review.ts";
+
+// The review ledger's answer for repository text (spec 012b §2.9; TASK-302): the corridor and
+// info page loaders ask it whether a file's exact text is approved.
+export { getFileReviewIndex } from "./file-review.ts";
 
 export {
   type AlternatesOptions,
@@ -196,3 +214,48 @@ export {
   normalisePostcode,
   postcodeRegex,
 } from "./address.ts";
+
+// The review ledger for catalogue text and photos (spec 012b §2.4, §5.2; TASK-293): the one
+// writer `attest` (and `requestChange`, an attestation with a note), the review state of a
+// subject, and the subject hash. Functions and two input schemas only: the database provider and
+// the snapshot provider stay inside the module, like every other provider here, and the writer
+// is loaded on first call (`review-ledger.ts`), so nothing here reaches a database at import.
+export {
+  type AttestationProvider,
+  type AttestInput,
+  AttestInputSchema,
+  type AttestOutcome,
+  type AttestRefusal,
+  type BlogRevisionContent,
+  blogRevisionHash,
+  type LedgerHead,
+  type ProductCopyContent,
+  type RequestChangeInput,
+  RequestChangeInputSchema,
+  type ReviewDecision,
+  type ReviewState,
+  type Subject,
+  type SubjectContent,
+  subjectHash,
+} from "./attestation.ts";
+
+export { attest, requestChange, reviewState } from "./review-ledger.ts";
+
+// The translations queue (spec 012b §2.9, AC-33; TASK-303): the deployed repository text per
+// locale and each subject's place in the queue. Pure; the admin module reads the ledger.
+export { type FileSubjectKind, fileTextHash } from "./attestation.ts";
+export {
+  type QueueCounts,
+  type QueueHead,
+  type QueueItem,
+  type QueueStatus,
+  type RepositoryFile,
+  type RepositoryText,
+  type RepositoryTextLookup,
+  fileTexts,
+  messageTexts,
+  queueCounts,
+  queueKey,
+  queueOf,
+  repositoryTextLookupOf,
+} from "./translation-queue.ts";

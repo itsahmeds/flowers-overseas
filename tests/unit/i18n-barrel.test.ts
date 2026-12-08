@@ -74,17 +74,40 @@ const PINNED_EXPORTS = [
   "launchLocaleCodes",
   "launchLocales",
   "countGraphemes",
+  // TASK-447 (spec 019): a currency's name in the locale, for the discount summary.
+  "formatCurrencyName",
+  // TASK-455 (spec 046 §5.3): a language's name in the locale, for the admin feed names.
+  "formatLanguageName",
   "formatDate",
   // Added by TASK-187 (spec 008 A15, the country occasion's date): the parts of one
   // `formatDate` value, so the artboard's day, month, weekday and year come from one formatter.
   "formatDateParts",
+  // TASK-393 (spec 009): the delivery countdown's time left, in the locale.
+  "formatDuration",
+  // TASK-302 (spec 012b §2.9): the ledger's answer for repository text, read by the loaders.
+  "getFileReviewIndex",
   "formatList",
+  "formatMinorNumber",
   "formatMoney",
   "formatNumber",
+  // TASK-440 (spec 030b §5.2): the admin finance formatters, exact decimals into `Intl`.
+  "formatPercentBp",
   "formatPercentFromBasisPoints",
   "formatRange",
+  // TASK-437: a range's two ends, for a key that joins them in words (no dash).
+  "formatRangeEnds",
+  "formatRatePpm",
+  "formatRatingBp",
+  // TASK-204 (spec 010 AC-12): a country's name in the locale, for the residence select.
+  "formatRegionName",
   "formatRelativeTime",
   "formatTimeInZone",
+  // TASK-445 (spec 019): an admin wall-clock date-time to and from an instant in a zone.
+  "instantToWallClock",
+  "wallClockToInstant",
+  // TASK-449: the reminder email's source hash and per-locale reviewed check.
+  "messageSourceHash",
+  "messagesReviewedFor",
   "loadMessages",
   // TASK-119: the language popup's gate attribute, rendered on `<html>` by the layout.
   "localeGateDocumentAttributes",
@@ -127,6 +150,26 @@ const PINNED_EXPORTS = [
   // or CEST at this instant". **No date is computed there**: every piece of arithmetic that
   // turns these integers into a delivery grid is in `src/modules/geo/delivery` (plan/03 §9/§10).
   "zonedClock",
+  // Added by TASK-293 (spec 012b §5.2): the review ledger's entry points — the one writer
+  // (`attest`, and `requestChange`, an attestation with a note), the review state of a subject
+  // and its hash. Functions over the ledger; the database and snapshot providers stay inside.
+  "attest",
+  "requestChange",
+  "reviewState",
+  "subjectHash",
+  // Added by TASK-321 (spec 044 §2.4): the blog revision's hash, `subjectHash`'s third kind.
+  "blogRevisionHash",
+  "AttestInputSchema",
+  "RequestChangeInputSchema",
+  // Added by TASK-303 (spec 012b §2.9, AC-33): the translations queue's pure half: the deployed
+  // repository text per locale, its hash, and each subject's place in the queue.
+  "fileTextHash",
+  "fileTexts",
+  "messageTexts",
+  "queueCounts",
+  "queueKey",
+  "queueOf",
+  "repositoryTextLookupOf",
 ].sort();
 
 /**
@@ -143,6 +186,9 @@ const PINNED_SCHEMA_EXPORTS = [
   "MessageMetaSchema",
   "MessagesSchema",
   "MoneySchema",
+  // TASK-293: what an admin action parses a review decision with (spec 012b §5.2).
+  "AttestInputSchema",
+  "RequestChangeInputSchema",
 ];
 
 /** Names that must never appear in the barrel, with the reason each is a seam and not an API. */
@@ -168,6 +214,9 @@ const FORBIDDEN_EXPORTS = [
   "localeRegistryOf",
   "getMessageSource",
   "resolveCatalogue",
+  // TASK-293: the ledger's providers are seams, not an API.
+  "dbAttestationProvider",
+  "snapshotAttestationProvider",
 ];
 
 describe("the i18n barrel (AC-3)", () => {

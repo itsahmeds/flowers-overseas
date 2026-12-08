@@ -25,9 +25,17 @@ export {
   type ParsedQuery,
   destinationPhrase,
   parseQuery,
+  withoutDestinationWords,
 } from "./query";
 export { buildIndex } from "./build";
-export { type Match, matchDocuments, matchHubs } from "./match";
+export {
+  type LinkMatch,
+  type Match,
+  matchCountries,
+  matchDocuments,
+  matchHubs,
+  matchInfoPages,
+} from "./match";
 export { type RankInput, compareRankInputs, rankSearchResults } from "./rank";
 export { didYouMean } from "./did-you-mean";
 export {
@@ -38,14 +46,27 @@ export {
   type SearchIndexStats,
   type SearchOutcome,
   SEARCH_STALE_TAG_PREFIXES,
+  SUGGEST_PRODUCTS_MAX,
   cleanQuery,
   memoryEngine,
 } from "./engine";
 export { searchEngine, searchIndexStats } from "./default-engine";
 export { catalogSearchSource } from "./source";
 export {
+  NO_GROUPS,
   type PageLink,
   PageLinkSchema,
+  type SearchGroupKind,
+  type SearchGroups,
+  SearchGroupsSchema,
+  type SuggestItem,
+  SuggestItemSchema,
+  type SuggestKind,
+  type SuggestRequest,
+  SuggestRequestSchema,
+  SuggestResponseSchema,
+  searchGroupKinds,
+  suggestKinds,
   type SearchRequest,
   SearchRequestSchema,
   type SearchResultView,
@@ -58,7 +79,85 @@ export type {
   SearchDestination,
   SearchHub,
   SearchIndex,
+  SearchInfoPage,
   SearchLabel,
   SearchProduct,
   SearchSource,
 } from "./types";
+// The results page (spec 045 §2.2, §2.7, §5.3; TASK-402): the URL's parameters at the boundary,
+// the page's view around one search, and its Server Components.
+export {
+  type SearchParams,
+  type SearchParamsContext,
+  cleanSearchQuery,
+  searchParamsSchema,
+} from "./params";
+export {
+  type SearchCountryOption,
+  type SearchOccasionLink,
+  type SearchPageDeps,
+  type SearchPageOutcome,
+  type SearchPageView,
+  type SearchRouteOptions,
+  SLOW_SEARCH_COUNT,
+  SLOW_SEARCH_MS,
+  SLOW_SEARCH_WINDOW_MS,
+  headerSearchValue,
+  rateLimitedSearchPage,
+  searchPage,
+  searchPath,
+  searchRoutePage,
+  slowSearchMonitor,
+} from "./page";
+// Abuse protection (spec 045 §2.8, AC-26; TASK-403). The proxy imports `./gate` directly, not
+// through this barrel, so its bundle carries none of the page's components.
+export {
+  type Admission,
+  CLIENT_ADDRESS_HEADER,
+  CONCURRENCY_RETRY_AFTER_SECONDS,
+  RATE_WINDOW_MS,
+  type RateLimiter,
+  type RefusalReason,
+  type SearchRouteKind,
+  addressLimiter,
+  clientAddress,
+  installSearchGate,
+  rateLimiter,
+  searchGate,
+} from "./gate";
+// Search insights (spec 045 §2.10, AC-24; TASK-407): anonymised counts, flushed by the process's
+// writer (`src/lib/search-insights.ts`); no database here.
+export {
+  type CountedSearch,
+  type DayTotalRow,
+  INSIGHTS_FLUSH_ALERT_AFTER,
+  INSIGHTS_FLUSH_FAILED_ALERT,
+  INSIGHTS_FLUSH_MS,
+  INSIGHTS_MAX_PENDING_QUERIES,
+  type InsightOutcome,
+  type InsightsBatch,
+  type InsightsRecorder,
+  type InsightsRecorderDeps,
+  type QueryCountRow,
+  STORABLE_QUERY,
+  type SearchVocabulary,
+  errorClass,
+  foundAnything,
+  insightOutcomes,
+  insightsRecorder,
+  installInsightsAlert,
+  installSearchInsights,
+  isStorableQuery,
+  recordSearch,
+  searchInsightsRecorder,
+} from "./insights";
+export {
+  SUGGEST_HEADERS,
+  type SuggestRouteDeps,
+  suggestMethodNotAllowed,
+  suggestRoute,
+} from "./suggest";
+export {
+  SearchResultsPage,
+  type SearchResultsPageProps,
+} from "./ui/SearchResultsPage";

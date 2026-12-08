@@ -64,7 +64,7 @@ describe.skipIf(server.url === undefined)(
       expect(rows).toHaveLength(26);
     });
 
-    it("AC-14: order_transition equals A6.3 plus A8.1 (75 rows), both ways, actors included", async () => {
+    it("AC-14: order_transition equals A6.3 (73 rows) plus A8.1's rows 37 and 38, A10's rows 39 and 40 and A9.7's three row-34 rows, both ways, actors included", async () => {
       const rows = await scratch.sql<
         {
           from_status: string;
@@ -73,7 +73,7 @@ describe.skipIf(server.url === undefined)(
           allowed_actors: string[];
         }[]
       >`SELECT from_status, event, to_status, allowed_actors FROM order_transition`;
-      expect(rows).toHaveLength(75);
+      expect(rows).toHaveLength(80);
       expect(
         new Set(
           rows.map(
@@ -194,20 +194,21 @@ describe.skipIf(server.url === undefined)(
              VALUES (${orderId}, 2, 'order.placed', 'florist:x', 1)`,
         );
         const [payment] = await tx<{ id: string }[]>`
-          INSERT INTO payment (order_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
-          VALUES (${orderId}, 'stripe', 'pi_test_1', 'authorised', 'card', 18900, 'PLN', false) RETURNING id`;
-        // `failed`, so A7's one-live-payment-per-order index (0017) cannot be what refuses it.
+          INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
+          VALUES ((SELECT purchase_id FROM "order" WHERE id = ${orderId}), 'stripe', 'pi_test_1', 'authorised', 'card', 18900, 'PLN', false) RETURNING id`;
+        // `failed`, so the one-live-payment-per-purchase index (0026) cannot be what refuses it.
         await by(
           "payment in another currency",
           () =>
-            tx`INSERT INTO payment (order_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
-             VALUES (${orderId}, 'stripe', 'pi_test_2', 'failed', 'card', 100, 'EUR', false)`,
+            tx`INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor, currency_code, livemode)
+             VALUES ((SELECT purchase_id FROM "order" WHERE id = ${orderId}), 'stripe', 'pi_test_2', 'failed', 'card', 100, 'EUR', false)`,
         );
         await by(
           "refund in another currency",
           () =>
-            tx`INSERT INTO refund (payment_id, provider_ref, amount_minor, currency_code, reason, status, requested_by)
-             VALUES (${payment?.id ?? ""}, 're_test_1', 100, 'EUR', 'addon_missing', 'pending', 'system:payments')`,
+            tx`INSERT INTO refund (payment_id, order_id, purchase_id, provider_ref, amount_minor, currency_code, reason, status, requested_by)
+             VALUES (${payment?.id ?? ""}, ${orderId}, (SELECT purchase_id FROM "order" WHERE id = ${orderId}),
+                     're_test_1', 100, 'EUR', 'addon_missing', 'pending', 'system:payments')`,
         );
         await by(
           "captured without captured_at",
@@ -222,14 +223,17 @@ describe.skipIf(server.url === undefined)(
             tx`INSERT INTO webhook_inbox (provider, event_id, signature_verified, raw, livemode, event_type)
              VALUES ('stripe', 'evt_1', true, '{}', false, 'payment_intent.succeeded')`,
         );
+        // `trustpilot`, so spec 022a's `review_internal_verified_check` (`0029`: an `internal`
+        // review is a verified order's) is not the constraint that answers first.
         await by(
           "review rating 6",
-          () => tx`INSERT INTO review (source, rating) VALUES ('internal', 6)`,
+          () =>
+            tx`INSERT INTO review (source, rating) VALUES ('trustpilot', 6)`,
         );
         await by(
           "verified review without order",
           () =>
-            tx`INSERT INTO review (source, rating, verified_order) VALUES ('internal', 5, true)`,
+            tx`INSERT INTO review (source, rating, verified_order) VALUES ('trustpilot', 5, true)`,
         );
         return out;
       });
@@ -241,7 +245,7 @@ describe.skipIf(server.url === undefined)(
         "product line without product": "order_line_subject_check",
         "duplicate seq": "order_event_order_id_seq_key",
         "hyphen-free actor class": "order_event_actor_check",
-        "payment in another currency": "payment_order_fkey",
+        "payment in another currency": "payment_purchase_fkey",
         "refund in another currency": "refund_payment_fkey",
         "captured without captured_at": "payment_captured_check",
         "webhook retry": "webhook_inbox_provider_event_id_key",

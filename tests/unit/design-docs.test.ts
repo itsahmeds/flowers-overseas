@@ -360,7 +360,7 @@ describe("docs/design/README.md states the rules an agent needs", () => {
  * vocabulary, so it may survive inside an artboard's annotation block — the `<section class="note">`
  * whose label ends `· [internal]` — and nowhere else, not in a state stub and not in a designer's
  * note. Identifiers inside `<code>` are exempt for every word, because a route or a table name is
- * not copy: `/demo/vendor-inbox`, `partner_application` and `corridorPagePublished` are the names
+ * not copy: `/vendor`, `partner_application` and `corridorPagePublished` are the names
  * the code actually uses and renaming them in a drawing would make the drawing wrong.
  *
  * The list itself lives in `src/config/voice.ts` since TASK-087, because `pnpm corridor:check`
@@ -568,13 +568,15 @@ function flattenMessages(
  * every JSX text node and every quoted literal that contains whitespace — see the exemptions above
  * for why whitespace is the identifier test.
  */
-export function proseStrings(source: string): string[] {
+export function proseStrings(source: string, jsx = true): string[] {
   const code = source
     .replaceAll(/\/\*[\s\S]*?\*\//g, " ")
     .replaceAll(/^[^\n"'`]*\/\/.*$/gm, " ");
-  const jsxText = [...code.matchAll(/>([^<>{}][^<>{}]*)</g)].map(
-    (match) => match[1] ?? "",
-  );
+  // JSX text exists only in a `.tsx` file; in a `.ts` file `>…<` spans two generics
+  // (`ReadonlySet<string> = new Set([…]); … ReadonlySet<`, TASK-522), never a text node.
+  const jsxText = jsx
+    ? [...code.matchAll(/>([^<>{}][^<>{}]*)</g)].map((match) => match[1] ?? "")
+    : [];
   const literals = [...code.matchAll(/"([^"\\\n]*)"|'([^'\\\n]*)'/g)].map(
     (match) => match[1] ?? match[2] ?? "",
   );
@@ -617,6 +619,7 @@ describe("the shipped copy speaks in the first person too (spec 004 §14 A5; TAS
     const found = sourceFiles.flatMap((file) => {
       const strings = proseStrings(
         readFileSync(resolve(repoRoot, file), "utf8"),
+        file.endsWith(".tsx"),
       );
       return strings.flatMap((value) => {
         const words = bannedWordsIn(value);

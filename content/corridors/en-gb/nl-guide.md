@@ -48,9 +48,6 @@ taboos: >-
   and sheer size are the British habits worth leaving at home.
 relatedIso2: ["PL", "DE", "FR"]
 source: human
-reviewed: true
-reviewedBy: "Ahmed (founder)"
-reviewedAt: 2026-10-15
 version: 2
 updatedAt: "2026-10-14"
 ---

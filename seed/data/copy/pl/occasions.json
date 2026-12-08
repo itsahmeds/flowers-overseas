@@ -37,12 +37,12 @@
       "locale": "pl",
       "name": "Miłość i romantyzm",
       "slug": "milosc-i-romantyzm",
-      "descriptionMd": "Czerwone róże to to, co wysyła większość ludzi, a listę trzymamy krótką, bo to nie jest okazja na losowanie. Dwanaście, osiemnaście lub dwadzieścia cztery łodygi albo piwonie w ich kilku tygodniach. Walentynki mają własny termin zamówień i własną dopłatę, obie pokazane przed zapłatą, a nie po niej. Każde zamówienie jest wykonywane ręcznie i doręczane osobiście przez naszego florystę w mieście odbiorcy.",
+      "descriptionMd": "Czerwone róże to to, co wysyła większość ludzi, a listę trzymamy krótką, bo to nie jest okazja na losowanie. Jedenaście, piętnaście lub dwadzieścia jeden łodyg albo piwonie w ich kilku tygodniach. Walentynki mają własny termin zamówień i własną dopłatę, obie pokazane przed zapłatą, a nie po niej. Każde zamówienie jest wykonywane ręcznie i doręczane osobiście przez naszego florystę w mieście odbiorcy.",
       "seoTitle": "Miłość i romantyzm: wysyłka kwiatów w Europie",
-      "seoDescription": "Czerwone róże po dwanaście, osiemnaście lub dwadzieścia cztery łodygi i piwonie w sezonie. Termin i dopłata walentynkowa przed zapłatą.",
+      "seoDescription": "Czerwone róże po jedenaście, piętnaście lub dwadzieścia jeden łodyg i piwonie w sezonie. Termin i dopłata walentynkowa przed zapłatą.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "502db66c17918df302e5687c02a6fa026f31327266b739748990b499e884faa5"
+      "sourceHash": "fa69619dbe4924c036b07879a7374b4423fc355070ad625281b8b22e001f7353"
     },
     {
       "entity": "occasion",
@@ -120,7 +120,7 @@
       "seoDescription": "Jasne róże, białe tulipany i frezje z Twoimi słowami na drukowanym bileciku. Ciche, nie okazałe, dostarczone w wybranym dniu.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "f3fd54ab230cdb93ff2c70c68bdd79a09d42f3962bd497714786e504b635dbc4"
+      "sourceHash": "7004b9ee601110d05289abe6ef383f993907def480a90a09e9d04e7e05933b63"
     },
     {
       "entity": "occasion",
@@ -185,7 +185,7 @@
       "seoDescription": "Rośliny, kosze i wiązane bukiety, które przetrwają drogę z biura do domu. Jeden drukowany bilecik z wieloma podpisami.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "303b4abb7b559e93a55c9e59f9b6d58d8f760f83e9c249d568f198cd3d0b7b4e"
+      "sourceHash": "953452b9e5c3ebc5b0108f2668bb71e2dffb36cfeccbcba106fa760bd8e60af2"
     },
     {
       "entity": "occasion",
@@ -250,7 +250,7 @@
       "seoDescription": "Goździki, chryzantemy, azalie i storczyki na Dzień Babci i Dziadka. Daty się różnią, a Polska obchodzi dwa dni w styczniu.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "8bef238a1e9d12ed369f39ad88165467a7bfdb3fcaa923520694b91756f42a50"
+      "sourceHash": "a47e8964289d1272cdfd633fadf74f01b68962439563ac6f373c766d8c4f40ca"
     },
     {
       "entity": "occasion",
@@ -263,7 +263,7 @@
       "seoDescription": "Kolorowe i żółte tulipany, narcyzy i ogrodowe skrzynki na Wielkanoc. Data się zmienia; strona kraju docelowego pokazuje datę i termin.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "362884002463d20ae2ac61481fed9f662c0b13bed13b4e6aadc71e483dfc6d14"
+      "sourceHash": "aefc90d4cd0ef089fa6b2e9771229c022b593747b4988b83aa5f6b51ed124335"
     },
     {
       "entity": "occasion",
@@ -315,7 +315,7 @@
       "seoDescription": "Goździki, kolorowe pęczki i skromne bukiety na imieniny, częsty prezent w Polsce i Europie Środkowej. Lokalne kalendarze.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "bd273cc4e0a12a03e414f5f86e140ecb32135cc48c63a7c2a0f9f5c53464798b"
+      "sourceHash": "78ccc35549ab720583520e2b5e751c85ea30e639de36947ee354884be724b711"
     },
     {
       "entity": "occasion",

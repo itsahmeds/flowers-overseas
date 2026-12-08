@@ -20,6 +20,7 @@ import {
 } from "@/modules/seo";
 
 import { ListingJsonLd } from "./listing-json-ld";
+import { ListingAnalytics } from "./page-analytics";
 
 /**
  * The country category's and the country occasion's head and body, **once**, for the two route
@@ -91,6 +92,7 @@ export async function countryListingMetadata(
         page: request.page,
         sort: request.sort,
         parameterised: request.parameterised,
+        facets: request.facets,
       },
     ),
   );
@@ -184,6 +186,7 @@ export async function CountryListing({
         page: request.page,
         sort: request.sort,
         parameterised: request.parameterised,
+        facets: request.facets,
         // Spec 009 publishes the `product` link id, so each card becomes a link (AC-20).
         productLinks: isPublished("product"),
       },
@@ -205,12 +208,14 @@ export async function CountryListing({
     <>
       <CountryCategoryPage view={view} />
       <ListingJsonLd view={view} />
+      <ListingAnalytics view={view} />
       {alternates}
     </>
   ) : (
     <>
       <CountryOccasionPage view={view} />
       <ListingJsonLd view={view} />
+      <ListingAnalytics view={view} />
       {alternates}
     </>
   );

@@ -28,6 +28,9 @@ export const MODULES = [
   // are rendered by every route group. Registered here and in `docs/architecture.md` §3 in the
   // same PR, as the rule above requires.
   "ui",
+  // spec 047 §5.2 (TASK-445): admin-made discount codes. `plan/01` §5 names no module for
+  // promotions; registered in `docs/architecture.md` §3 by TASK-445 and here by TASK-522.
+  "discounts",
   // spec 010 §5.2 (TASK-200): the checkout. It orchestrates `catalog`, `geo`, `customers` and
   // `orders` through their barrels and owns the one decision of whether a checkout is closed, a
   // demo, a test or live (`checkoutMode()`); registered here and in `docs/architecture.md` §3 in
@@ -42,6 +45,36 @@ export const MODULES = [
   // and i18n through their barrels); registered here and in `docs/architecture.md` §3 in the same
   // PR, as the rule above requires.
   "search",
+  // spec 022a §2, §5.2 (TASK-368): reviews. Invitations, the form's commands, moderation and the
+  // florist rating belong to no listed module (`plan/01` §5 names none for reviews); registered
+  // here and in `docs/architecture.md` §3 in the same PR, as the rule above requires.
+  "reviews",
+  // spec 025 §2, §5.2 (TASK-488, TASK-489): founder alerts. The registry, `raiseAlert`, dispatch,
+  // escalation, the monitors and the daily summary belong to no listed module (`plan/01` §5 names
+  // none for operations); registered here and in `docs/architecture.md` §3 in the same PR, as the
+  // rule above requires.
+  "ops",
+  // spec 021 §5.2 (TASK-493): fraud pre-checks, the risk score, the review queue and the
+  // chargeback evidence pack. `plan/01` §5 names no module for fraud (it sits between `payments`
+  // and `orders`); registered here and in `docs/architecture.md` §3 in the same PR, as the rule
+  // above requires.
+  "risk",
+  // spec 018 §5.2 (TASK-341, TASK-342): invoice and credit-note issuing, numbering, VAT per rate
+  // and the PDF. `plan/01` §5 names no module for invoicing; registered here and in
+  // `docs/architecture.md` §3 by TASK-522.
+  "invoices",
+  // spec 049 §5.2 (TASK-481): monthly flowers, prepaid plans whose deliveries become ordinary
+  // orders. `plan/01` §5 names no module for subscriptions (it sits on `orders` and `payments`);
+  // registered here and in `docs/architecture.md` §3 in the same PR, as the rule above requires.
+  "subscriptions",
+  // spec 048 §5.2 (TASK-479, TASK-480): business gifting, the enquiry form, its write, the founder
+  // alert and the admin reads. `plan/01` §5 names no module for business enquiries; registered here
+  // and in `docs/architecture.md` §3 by TASK-528.
+  "business",
+  // spec 050 §5.2 (TASK-484, TASK-485): referrals, the codes, the store credit ledger, the friend's
+  // offer and credit at checkout. `plan/01` §5 names no module for referrals (it sits beside
+  // `discounts` and `customers`); registered here and in `docs/architecture.md` §3 by TASK-528.
+  "referrals",
 ] as const;
 
 export const REQUIRED_DIRS = [
@@ -95,8 +128,8 @@ export const CONFIG_FILES = [
   // — TASK-050.
   "src/config/cookies.ts",
   // The Phase 0 data registries of spec 004 §2/§5.1 (TASK-047): the destination list with its
-  // `toCountryRow()` projection, the header/footer link registry behind `isPublished()`, the
-  // category row, and the company identity behind `registered`.
+  // `toCountryRow()` projection, the header/footer link registry behind `isPublished()`, and the
+  // company identity behind `registered`.
   "src/config/countries.ts",
   "src/config/site-links.ts",
   // The occasion registry of spec 004 §13's resolution note (TASK-053): the six homepage tiles
@@ -104,7 +137,9 @@ export const CONFIG_FILES = [
   // destination's dated occasions with the order-by cutoffs the "Coming up in Poland" strip
   // prints.
   "src/config/occasions.ts",
-  "src/config/categories.ts",
+  // The mega menu's shape (spec 004 §14 A-founder-2026-10-24a item 5; TASK-383): which taxonomy
+  // keys each panel reads, in which order, and its label keys. It replaced the category row.
+  "src/config/mega-menu.ts",
   // The five SKUs the "Most sent this week" row shows until real orders rank it (TASK-054). It
   // holds references and no product knowledge: spec 004 §3 ships nothing that knows what a
   // product is, so the names are read from the committed catalogue and emptying the array hides

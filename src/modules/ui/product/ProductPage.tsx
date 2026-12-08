@@ -55,16 +55,19 @@ import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 
 import { CARD_MESSAGE_MAX } from "@/config/card-message";
-import { isPublished } from "@/config/site-links";
+import type { TrustClaim } from "@/config/trust";
 import type { ProductView } from "@/modules/catalog";
-import { formatMoney, formatNumber, localePath } from "@/modules/i18n";
+import { formatMoney, formatNumber } from "@/modules/i18n";
+import { CHOOSER_LINK_REL } from "@/modules/seo";
 
 import { Icon } from "../icons/Icon.tsx";
 import { PAGE_FRAME } from "../primitives/layout.tsx";
 import { StickyActionBar } from "../primitives/StickyActionBar.tsx";
 import { Display, Eyebrow } from "../primitives/typography.tsx";
+import { DeliveryCountdown } from "../shop/DeliveryCountdown.tsx";
 import { equivalentsMessageValues } from "../shop/equivalents.ts";
 import { ProductCard } from "../shop/ProductCard.tsx";
+import { TrustPoints } from "../trust/TrustPoints.tsx";
 
 import { AddonPriceList } from "./AddonPriceList.tsx";
 import { CardMessageField } from "./CardMessageField.tsx";
@@ -87,6 +90,38 @@ export interface ProductPageProps {
    * fresh-flower promise's title links to it. Absent: the title is plain text, as before.
    */
   readonly guaranteeHref?: string | undefined;
+  /**
+   * The checkout entry the route decided with `checkoutEntryFor()` (spec 010 §5.3, the spec 009
+   * amendment; AC-5; TASK-206): `demo` draws "Try a demo order", `continue` the live label with
+   * the total, both beside "Add to basket"; `none` (or absent) keeps the status pill. Both are
+   * submits of the buy section's form posting to `action`, so no JavaScript, no new island, no
+   * link and nothing that varies by visitor.
+   */
+  readonly checkout?: {
+    readonly entry: "none" | "demo" | "continue";
+    readonly action: string;
+  };
+  /**
+   * Spec 022a's line by the title and its block (§5.3, AC-26; TASK-373): the route renders both
+   * only with three or more published reviews of this product, and hands them in because this
+   * module may not read the reviews. The line sits between the `<h1>` and the price; the block
+   * below the price, before the related row.
+   */
+  readonly reviewsLine?: ReactNode;
+  readonly reviews?: ReactNode;
+  /**
+   * The trust points whose predicate holds today (spec 004 §14 A-founder-2026-10-24a item 11,
+   * option 2, AC-114; TASK-394): the route evaluates `trueTrustClaims()` at render. They follow
+   * the primary action (or, not open, the state line) as one list; none renders nothing.
+   */
+  readonly trustClaims?: readonly TrustClaim[];
+  /**
+   * "change destination" (spec 009 §14 A-founder-2026-10-24a pointer; TASK-392): the chooser with
+   * `next=product/{slug}` and this page's country as `from`, built by the route because this
+   * module may not import the catalogue at run time. A country that sells the product lands on
+   * it there; one that does not lands on the not-available page, never a 404.
+   */
+  readonly changeDestinationHref?: string | undefined;
 }
 
 /** The related row's full length, which the approved heading names in words ("Six more"). */
@@ -98,27 +133,66 @@ const H2 = STEP_HEADING;
 /** The related row's heading voice. */
 const H2S = "display text-2xl-s md:text-2xl leading-[1.08] m-0";
 
-/** The 12-column grid's gutter on the product artboard (`.g12`). */
-const G12 = "lg:grid-cols-12 lg:gap-x-[clamp(24px,2.22vw,32px)]";
+/**
+ * The 12-column grid's gutter on the product artboard (`.g12`). Exported for motion 14, whose card
+ * box takes the hero's width from the same frame and gap (`tests/unit/interactions-css.test.ts`).
+ */
+export const G12 = "lg:grid-cols-12 lg:gap-x-[clamp(24px,2.22vw,32px)]";
 
 /** A section's place below the action on desktop: the wide column 1–7 or the narrow 9–12. */
 const LEFT = "lg:col-[1/8]";
 const RIGHT = "lg:col-[9/13]";
 
+/** The checkout entry's two submits (spec 010 AC-5): 56 px tall, full width, the pill's shape. */
+const ENTRY_BUTTON =
+  "inline-grid min-h-[56px] w-full cursor-pointer place-items-center rounded-full px-[20px] text-center font-bold";
+const ENTRY_GHOST =
+  "bg-card text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-surface-muted";
+const ENTRY_PRIMARY = "bg-accent text-on-accent hover:bg-accent-strong";
+
 /** The id of the primary action in the flow, which the docked bar links to (AC-48's twin). */
 export const BUY_ACTION_ID = "buy";
+
+/** The buy section's form, which the docked bar's twins of the checkout entry submit (AC-5). */
+export const BUY_FORM_ID = "buy-form";
+
+/**
+ * One size's `total-<date>` strings, each selectable date's total formatted by `money`: the radio
+ * carries them as `data-fo-say-total-<date>`, which the island's `sayFor()` reads.
+ */
+function datedTotals(
+  totals: Readonly<Record<string, number>>,
+  money: (amountMinor: number) => string,
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    Object.entries(totals).map(([date, amountMinor]) => [
+      `total-${date}`,
+      money(amountMinor),
+    ]),
+  );
+}
 
 export function ProductPage({
   view,
   breadcrumb,
   guaranteeHref,
+  checkout,
+  reviewsLine,
+  reviews,
+  trustClaims = [],
+  changeDestinationHref,
 }: ProductPageProps): ReactElement {
   const t = useTranslations();
   const product = useTranslations("product");
   const catalog = useTranslations("catalog");
   const code = localeOf(view.locale);
   const country = messageFor(t, view.country.nameKey);
+  const entryOpen = checkout !== undefined && checkout.entry !== "none";
   const live = view.delivery.state === "live";
+  // Spec 024 §5.3 (drawn choice 2): every date shown is fully booked, so nothing can be ordered
+  // from this page now and both checkout submits are disabled.
+  const allBooked =
+    live && !view.delivery.dates.some((date) => date.selectable);
   const selectedTier = view.tiers.find(
     (tier) => tier.tierKey === view.selectedTierKey,
   );
@@ -128,27 +202,36 @@ export function ProductPage({
     selectedTier === undefined
       ? undefined
       : formatMoney(selectedTier.price, code);
-  // What each size's radio carries for the island (AC-31): the total of that size on the selected
-  // date (the totals table's entry, or the size's own price when no date is chosen) and its own
-  // equivalents line. Strings formatted here, from the view model's amounts; never summed.
+  // The checkout entry's first submit, in the flow and in the docked bar alike: "Continue" and the
+  // selected size's total live, "Try a demo order" in preview. The founder-approved
+  // `finder.submit` until a reviewed "Continue, {total}" key exists: a new unreviewed key here
+  // would push the counted share past 5 %.
+  const entryLabel =
+    checkout?.entry === "continue" ? (
+      <>
+        {t("finder.submit")}
+        {selectedPrice === undefined ? null : (
+          <bdi className="num ms-[8px]">{selectedPrice}</bdi>
+        )}
+      </>
+    ) : (
+      product("entry.demo")
+    );
+  // What each size's carrier holds for the island (AC-31, AC-13): with a date chosen, the size's
+  // total on every selectable date (`total-<date>`, the totals table's entries); with none, its
+  // own price as `total`; and its own equivalents line. Strings formatted here, from the view
+  // model's amounts; never summed.
   const say = new Map(
     view.tiers.map((tier) => {
-      const total =
-        view.selectedDate === undefined
-          ? tier.price.amountMinor
-          : view.totals[tier.tierKey]?.[view.selectedDate];
+      const money = (amountMinor: number): string =>
+        formatMoney({ amountMinor, currency: tier.price.currency }, code);
       const line = view.equivalents.tiers?.[tier.tierKey];
       return [
         tier.tierKey,
         {
-          ...(total === undefined
-            ? {}
-            : {
-                total: formatMoney(
-                  { amountMinor: total, currency: tier.price.currency },
-                  code,
-                ),
-              }),
+          ...(view.selectedDate === undefined
+            ? { total: money(tier.price.amountMinor) }
+            : datedTotals(view.totals[tier.tierKey] ?? {}, money)),
           ...(line === undefined
             ? {}
             : {
@@ -168,11 +251,9 @@ export function ProductPage({
       : messageFor(t, view.h1.formKey, {
           flower: messageFor(t, view.h1.flowerKey),
         });
-  const destinations = isPublished("destinations")
-    ? localePath(view.locale, "destinations")
-    : undefined;
   // "What the price does not include" names the vase, so it renders only where the vase is not in
-  // the price, and only beside a photograph (TASK-126 E-5).
+  // the price, and only beside a photograph (TASK-126 E-5). It says nothing about the photograph,
+  // which may or may not show a vase (QA-10, TASK-534).
   const excludes = !view.product.vaseIncluded && view.gallery.kind === "photos";
   const freshness = view.trust.includes("freshnessGuarantee");
 
@@ -238,6 +319,9 @@ export function ProductPage({
                 <bdi>{view.h1.name}</bdi>
               </Display>
             </div>
+            {reviewsLine === undefined ? null : (
+              <div className="col-span-full">{reviewsLine}</div>
+            )}
             {/* The all-in price of the selected size and its inclusive text, and nothing else: no
                 equivalents here (A12 move 2, AC-31). Price shown = price charged. */}
             {selectedPrice === undefined ? null : (
@@ -253,55 +337,140 @@ export function ProductPage({
                 </span>
               </p>
             )}
-
-            <div className="col-span-full">
-              <TierSelector
-                locale={code}
-                look="buy"
-                say={say}
-                selectedTierKey={view.selectedTierKey}
-                tiers={view.tiers}
+            {/* The delivery countdown beside the price (spec 004 §14 A-founder-2026-10-24a item
+                10, AC-109; TASK-393): the slots and the hidden line; the motion module shows it
+                only while it is true for the visitor. Nothing while the country takes no orders. */}
+            {view.slots === null ? null : (
+              <DeliveryCountdown
+                className="col-span-full -mt-[12px] text-sm"
+                slots={view.slots}
               />
-            </div>
+            )}
 
-            <div className="col-span-full">
-              <DeliveryDatePicker
-                country={country}
-                delivery={view.delivery}
-                locale={code}
-                look="buy"
-                {...(view.selectedDate === undefined
-                  ? {}
-                  : { selectedDate: view.selectedDate })}
-                {...(view.country.corridorPath === undefined
-                  ? {}
-                  : { corridorPath: view.country.corridorPath })}
-              />
-            </div>
-
-            {/* The primary action. Phase 0: the round-2 status pill, never a button, with the demo
-                sentence (N2) under it at every width (A24 clause 1). */}
-            <div
-              className="col-span-full grid gap-[10px]"
-              data-fo-pdp-action
-              id={BUY_ACTION_ID}
+            {/* The page's one `GET` form (spec 009 §2, §5.2, §14 A10; TASK-128), which is also the
+                checkout entry's form (spec 010 AC-5; TASK-206). Its own submit ("Use this date",
+                rendered only in `live`, with a date to choose) reloads to `?tier=…&date=…`, which
+                `next.config.ts` rewrites to the parameter route; the entry's two buttons post the
+                same size and date to the start route (`formAction`, `formMethod="post"`) with the
+                selection's keys and what the page displayed for each size, so the start route can
+                open step 1 with the price-changed notice when its total differs (AC-6). The
+                parameter route parses `tier` and `date` alone and drops any other key.
+                `display: contents` keeps the buy section's grid: the form draws nothing. */}
+            <form
+              action={view.path}
+              className="contents"
+              data-fo-pdp-form=""
+              id={BUY_FORM_ID}
+              method="get"
             >
-              <p
-                className="bg-surface-muted text-ink-muted m-0 grid min-h-[56px] place-items-center rounded-full px-[20px] text-center font-bold shadow-[inset_0_0_0_1px_var(--color-rule)]"
-                data-fo-pdp-status
-                role="status"
+              {entryOpen ? (
+                <>
+                  <input name="locale" type="hidden" value={view.locale} />
+                  <input
+                    name="countryIso"
+                    type="hidden"
+                    value={view.country.iso2}
+                  />
+                  <input name="sku" type="hidden" value={view.product.sku} />
+                  <input
+                    name="expectedCurrency"
+                    type="hidden"
+                    value={view.price.displayPrice.currency}
+                  />
+                  {view.tiers.map((tier) => (
+                    <input
+                      key={tier.tierKey}
+                      name={`expect-${tier.tierKey}`}
+                      type="hidden"
+                      value={String(tier.price.amountMinor)}
+                    />
+                  ))}
+                </>
+              ) : null}
+              <div className="col-span-full">
+                <TierSelector
+                  locale={code}
+                  look="buy"
+                  say={say}
+                  selectedTierKey={view.selectedTierKey}
+                  tiers={view.tiers}
+                />
+              </div>
+
+              <div className="col-span-full">
+                <DeliveryDatePicker
+                  country={country}
+                  delivery={view.delivery}
+                  locale={code}
+                  look="buy"
+                  {...(view.selectedDate === undefined
+                    ? {}
+                    : { selectedDate: view.selectedDate })}
+                  {...(view.country.corridorPath === undefined
+                    ? {}
+                    : { corridorPath: view.country.corridorPath })}
+                />
+              </div>
+
+              {/* The primary action. Phase 0: the round-2 status pill, never a button, with the demo
+                sentence (N2) under it at every width (A24 clause 1). */}
+              <div
+                className="col-span-full grid gap-[10px]"
+                data-fo-pdp-action
+                id={BUY_ACTION_ID}
               >
-                {product("demo.heading")}
-              </p>
-              {live ? null : (
-                <p
-                  className="text-ink-muted text-ui m-0 leading-[1.4]"
-                  data-fo-pdp-demo
-                >
-                  {product("demo.body")}
-                </p>
-              )}
-            </div>
+                {entryOpen ? (
+                  <div
+                    className={`grid gap-[10px] ${checkout?.entry === "demo" ? "sm:grid-cols-2" : ""}`}
+                    data-fo-pdp-entry={checkout?.entry}
+                  >
+                    <button
+                      className={`${ENTRY_BUTTON} ${checkout?.entry === "continue" ? ENTRY_PRIMARY : ENTRY_GHOST}`}
+                      disabled={allBooked}
+                      formAction={checkout?.action}
+                      formMethod="post"
+                      name="then"
+                      type="submit"
+                      value="checkout"
+                    >
+                      {entryLabel}
+                    </button>
+                    <button
+                      className={`${ENTRY_BUTTON} ${ENTRY_GHOST}`}
+                      disabled={allBooked}
+                      formAction={checkout?.action}
+                      formMethod="post"
+                      name="then"
+                      type="submit"
+                      value="basket"
+                    >
+                      {product("entry.addToBasket")}
+                    </button>
+                  </div>
+                ) : (
+                  <p
+                    className="bg-surface-muted text-ink-muted m-0 grid min-h-[56px] place-items-center rounded-full px-[20px] text-center font-bold shadow-[inset_0_0_0_1px_var(--color-rule)]"
+                    data-fo-pdp-status
+                    role="status"
+                  >
+                    {product("demo.heading")}
+                  </p>
+                )}
+                {live ? null : (
+                  <p
+                    className="text-ink-muted text-ui m-0 leading-[1.4]"
+                    data-fo-pdp-demo
+                  >
+                    {product("demo.body")}
+                  </p>
+                )}
+                {/* Option 2's points, the action's (or the state line's) next sibling (AC-114). */}
+                <TrustPoints
+                  claims={trustClaims}
+                  guaranteeHref={guaranteeHref}
+                />
+              </div>
+            </form>
 
             <p
               className="text-ink-muted border-rule col-span-full m-0 border-t pt-[16px] text-sm"
@@ -309,12 +478,14 @@ export function ProductPage({
             >
               {product("destination.label")}{" "}
               <b className="text-ink">{country}</b>
-              {destinations === undefined ? null : (
+              {changeDestinationHref === undefined ? null : (
                 <>
                   {" · "}
                   <a
                     className="text-link hover:text-link-strong inline-flex min-h-[24px] items-center font-bold underline underline-offset-4"
-                    href={destinations}
+                    href={changeDestinationHref}
+                    rel={CHOOSER_LINK_REL}
+                    data-fo-change-destination=""
                   >
                     {product("destination.change")}
                   </a>
@@ -447,6 +618,8 @@ export function ProductPage({
           </div>
         </div>
 
+        {reviews}
+
         {view.related.length === 0 ? null : (
           <section
             aria-labelledby="pdp-related"
@@ -488,9 +661,34 @@ export function ProductPage({
       </main>
       {/* The phone's docked bar (AC-48): the selected size and its price, the same strings the
           sheet prints and the same slots the island fills, and an in-page link to the status in
-          the flow. On the first screen from load (spec 004 §14 A-founder-2026-10-14h). */}
+          the flow. On the first screen from load (spec 004 §14 A-founder-2026-10-14h). With the
+          checkout entry open it holds the entry's two submits instead, "Add to basket" first
+          and narrower, as `product-mobile.dc.html` draws it (spec 010 AC-5). */}
       <StickyActionBar
         action={{ href: `#${BUY_ACTION_ID}`, label: product("demo.heading") }}
+        submits={
+          entryOpen && checkout !== undefined && !allBooked
+            ? [
+                {
+                  form: BUY_FORM_ID,
+                  formAction: checkout.action,
+                  name: "then",
+                  value: "basket",
+                  label: product("entry.addToBasket"),
+                  look: "ghost",
+                  narrow: true,
+                },
+                {
+                  form: BUY_FORM_ID,
+                  formAction: checkout.action,
+                  name: "then",
+                  value: "checkout",
+                  label: entryLabel,
+                  look: checkout.entry === "continue" ? "accent" : "ghost",
+                },
+              ]
+            : undefined
+        }
         className="[&_a]:bg-surface-muted [&_a]:text-ink-muted [&_a:hover]:bg-surface-muted [&_a]:text-sm [&_a]:shadow-[inset_0_0_0_1px_var(--color-rule)]"
         price={
           selectedTier === undefined || selectedPrice === undefined

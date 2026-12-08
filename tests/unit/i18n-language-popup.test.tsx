@@ -48,6 +48,7 @@ import {
   languagePopupCopy,
 } from "../../src/modules/i18n/ui/languagePopupCopy.ts";
 import type { LanguagePopupCopy } from "../../src/modules/i18n/ui/languagePopupTypes.ts";
+import { messageApproval } from "./support/approval.ts";
 
 /** The shipped catalogue through the real formatter: what the Server Component does. */
 function copyFor(locale: string): LanguagePopupCopy {
@@ -105,14 +106,9 @@ describe("the popup's copy (spec 004 T-40 for L1, L3–L6)", () => {
     );
     expect(keys).toHaveLength(7);
     for (const key of keys) {
-      const record = (
-        enMeta as Record<
-          string,
-          { reviewed: boolean; reviewedBy?: string; sourceHash: string }
-        >
-      )[key];
-      expect(record?.reviewed, key).toBe(true);
-      expect(record?.reviewedBy, key).toMatch(
+      const record = messageApproval("en", key);
+      expect(record.reviewed, key).toBe(true);
+      expect(record.reviewedBy, key).toMatch(
         /^founder, 2026-10-05: ran record-approval-119\.py/u,
       );
     }
@@ -122,17 +118,14 @@ describe("the popup's copy (spec 004 T-40 for L1, L3–L6)", () => {
     ["de", deMeta],
     ["pl", plMeta],
   ] as const)(
-    "every `languagePopup.*` draft is `reviewed: false` in %s (no native review yet)",
-    (_locale, meta) => {
+    "every `languagePopup.*` draft is unreviewed in %s (no native review yet)",
+    (locale, meta) => {
       const keys = Object.keys(meta).filter((key) =>
         key.startsWith("languagePopup."),
       );
       expect(keys).toHaveLength(7);
       for (const key of keys) {
-        expect(
-          (meta as Record<string, { reviewed: boolean }>)[key]?.reviewed,
-          key,
-        ).toBe(false);
+        expect(messageApproval(locale, key).reviewed, key).toBe(false);
       }
     },
   );

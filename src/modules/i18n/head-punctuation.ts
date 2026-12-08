@@ -30,6 +30,11 @@
  * The middle dot of `shop.pagination.titleSuffix` and `plan/02` §5.3's "·" and "|" separators
  * are not dashes.
  *
+ * Body copy reads the same marks through `bodyDashesIn` (spec 004 §14 A-orchestrator-2026-11-01a;
+ * TASK-430): `pnpm i18n:check` over every catalogue key, and `tests/unit/body-dash-scan.test.ts`
+ * over seed copy, `content/` and `error-copy.data.ts`. One definition, so the head rule and the
+ * body rule cannot drift.
+ *
  * Import-free on purpose: the three gates run under plain `node`, outside the Next graph.
  */
 
@@ -57,11 +62,18 @@ export const HEAD_MESSAGE_KEYS: readonly string[] = [
   // The occasions index reuses these as its `<title>` and description.
   "occasionsIndex.h1",
   "occasionsIndex.intro",
+  // Spec 044's blog index `<title>` and meta description (Appendix A; TASK-322). A post's own SEO
+  // title and description are post data, not catalogue keys.
+  "blog.index.seoTitle",
+  "blog.index.seoDescription",
   // The `BreadcrumbList` item names (breaker r1 on PR 266, hole 7): the trail's labels, the home
   // crumb and the country names, which also fill `{country}` in the shop titles.
   "breadcrumb.*",
   "common.homeLink",
   "destinations.*.name",
+  // The product page's `<title>` and meta description frames (QA-18, QA-19; TASK-536).
+  "product.seo.title",
+  "product.seo.description",
 ];
 
 function patternMatches(pattern: string, key: string): boolean {
@@ -166,3 +178,42 @@ export function headDashesIn(value: string): readonly HeadDash[] {
 export function describeHeadDashes(found: readonly HeadDash[]): string {
   return found.map((dash) => dash.mark).join(", ");
 }
+
+/** A line that is markdown or YAML structure, not words: a front-matter fence or a table rule. */
+const STRUCTURE_LINE = /^\s*(?:-{3,}|\|?(?:\s*:?-+:?\s*\|)+\s*:?-*:?)\s*$/u;
+
+/** A list marker opening a line ("- ", "* ", "+ "): markdown, not a dash. */
+const LIST_MARKER = /^(\s*)[-*+]\s+/u;
+
+/** A YAML block-scalar indicator closing a line ("intro: >-"): front matter, not a dash. */
+const BLOCK_INDICATOR = /:\s*[>|][-+]?\d?\s*$/u;
+
+/**
+ * The dashes body copy carries (spec 004 §14 A-orchestrator-2026-11-01a clause 1): the marks of
+ * `headDashesIn`, read line by line, where a list marker, a YAML block indicator, a front-matter
+ * fence and a table rule are structure rather than dashes. Hyphenated words and unspaced ranges
+ * pass, as in head copy.
+ */
+export function bodyDashesIn(value: string): readonly HeadDash[] {
+  const marks = new Map<string, HeadDash>();
+  for (const line of value.split(/\r?\n/u)) {
+    if (STRUCTURE_LINE.test(line)) continue;
+    const words = line.replace(LIST_MARKER, "$1").replace(BLOCK_INDICATOR, ":");
+    for (const dash of headDashesIn(words)) marks.set(dash.mark, dash);
+  }
+  return [...marks.values()];
+}
+
+/** A catalogue key whose dash another task still owns (clause 5): the key and that task's id. */
+export interface PendingDashKey {
+  readonly key: string;
+  readonly task: string;
+}
+
+/**
+ * The closed list of catalogue keys the body check skips because another open task owns their
+ * copy (spec 004 §14 A-orchestrator-2026-11-01a clause 5). `i18n:check` fails on an entry whose
+ * value no longer holds a dash in any locale, so the list only shrinks. Empty since TASK-535
+ * rewrote the three consent texts TASK-251 held here (QA-13).
+ */
+export const PENDING_DASH_KEYS: readonly PendingDashKey[] = [];

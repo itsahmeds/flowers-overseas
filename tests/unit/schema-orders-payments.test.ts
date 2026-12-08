@@ -20,13 +20,16 @@ import {
 } from "../../db/schema/orders.ts";
 import {
   paymentProviders,
+  webhookInboxProviders,
   paymentStatuses,
   refundStatuses,
 } from "../../db/schema/payments.ts";
 import {
+  A6_STATES,
   STATES,
   STATUS_PRESERVING_EVENTS,
-  TRANSITIONS,
+  A6_TRANSITIONS,
+  A8_TRANSITIONS,
   TRANSITION_EVENTS,
   derivedTerminal,
 } from "../fixtures/order-machine.ts";
@@ -49,6 +52,8 @@ const down = readMigration("0007_orders_payments.down.sql");
  * `public_token` check.
  */
 const a7 = readMigration("0017_payments_a7.sql");
+/** Spec 014 (TASK-501) recreates both provider checks with `airwallex`. */
+const fallback = readMigration("0065_payments_fallback.sql");
 /** `0019` (spec 010 §14 A-founder-2026-10-22, TASK-347) adds `"order".purchase_id`, its key and index. */
 const purchase = readMigration("0019_purchase.sql");
 /**
@@ -60,7 +65,26 @@ const a8 = readMigration(
     /^\d{4}_post_purchase\.sql$/.test(name),
   ) ?? "NNNN_post_purchase.sql",
 );
-const later = `${readMigration("0013_order_engine_columns.sql")}\n${a7}\n${purchase}\n${a8}`;
+/**
+ * Every forward migration from `0040` on, in order (TASK-522): later tasks add `"order"` columns
+ * and checks (spec 049's `funding`, spec 014's `checkout_channel`, …), payment and refund
+ * columns, and recreate checks, so the mirror is compared with the database as migrated.
+ */
+const LATER_SINCE_0040 = readdirSync(MIGRATIONS_DIR)
+  .filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/u.test(name))
+  .filter((name) => !name.endsWith(".down.sql") && name >= "0040")
+  .sort()
+  .map((name) => readMigration(name))
+  .join("\n");
+/**
+ * `0026` (spec 013 §14 A-founder-2026-10-22 item 2, TASK-350) moves the payment to the purchase:
+ * `payment.purchase_id` and its keys, `payment.order_id` dropped, `refund.order_id` and
+ * `refund.purchase_id` with their keys, `"order" UNIQUE (id, purchase_id)`. `0029` (spec 022a
+ * §5.1, TASK-368) adds `review`'s moderation, display and routing columns. `0037` (spec 047
+ * §5.1, TASK-445) adds `order_line.discount_minor` and its check. `0039` (spec 030b §5.1,
+ * TASK-439) adds `payment_captured_at_idx`.
+ */
+const later = `${readMigration("0013_order_engine_columns.sql")}\n${a7}\n${purchase}\n${a8}\n${readMigration("0026_payment_purchase.sql")}\n${readMigration("0029_reviews_close.sql")}\n${readMigration("0030_routing_notifications.sql")}\n${readMigration("0037_discount_codes.sql")}\n${readMigration("0039_finance_crm_030b.sql")}\n${LATER_SINCE_0040}`;
 
 const TABLES = [
   "order_status",
@@ -139,14 +163,16 @@ describe("migration 0007 — the CHECK lists are the mirror's tuples (AC-7)", ()
     ["payment_provider_check", paymentProviders],
     ["payment_status_check", paymentStatuses],
     ["refund_status_check", refundStatuses],
-    ["webhook_inbox_provider_check", paymentProviders],
+    ["webhook_inbox_provider_check", webhookInboxProviders],
   ];
   for (const [constraint, values] of LISTS) {
     it(constraint, () => {
       // A7 (`0017`) drops and re-adds the two status lists; the latest definition is the one.
-      expect(checkList(a7, constraint) ?? checkList(up, constraint)).toEqual([
-        ...values,
-      ]);
+      expect(
+        checkList(fallback, constraint) ??
+          checkList(a7, constraint) ??
+          checkList(up, constraint),
+      ).toEqual([...values]);
     });
   }
 
@@ -199,7 +225,9 @@ describe("AC-14 / T-14 (unit) — the seed is A6, both ways", () => {
     expect(statusRows).toHaveLength(26);
     expect(new Set(statusRows)).toEqual(
       new Set(
-        STATES.map((s) => [s.key, s.isTerminal, s.buyerProjection].join("|")),
+        A6_STATES.map((s) =>
+          [s.key, s.isTerminal, s.buyerProjection].join("|"),
+        ),
       ),
     );
   });
@@ -208,7 +236,7 @@ describe("AC-14 / T-14 (unit) — the seed is A6, both ways", () => {
     expect(transitionRows).toHaveLength(75);
     expect(new Set(transitionRows)).toEqual(
       new Set(
-        TRANSITIONS.map((t) =>
+        [...A6_TRANSITIONS, ...A8_TRANSITIONS].map((t) =>
           [t.from, t.event, t.to, t.allowedActors.join(",")].join("|"),
         ),
       ),
@@ -216,7 +244,10 @@ describe("AC-14 / T-14 (unit) — the seed is A6, both ways", () => {
   });
 
   it("is_terminal is true exactly for the states with no row to a different state (A6.1)", () => {
-    const derived = derivedTerminal(STATES, TRANSITIONS);
+    const derived = derivedTerminal(STATES, [
+      ...A6_TRANSITIONS,
+      ...A8_TRANSITIONS,
+    ]);
     for (const state of STATES) {
       expect(state.isTerminal, state.key).toBe(derived.get(state.key));
     }

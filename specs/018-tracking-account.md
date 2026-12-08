@@ -311,7 +311,7 @@ Every route is SSR with `Cache-Control: private, no-store` (`plan/01` §3 rows "
 - **AC-11** `track/{token}/calendar.ics` returns `text/calendar` that parses as RFC 5545, with one all-day `VEVENT` on `delivery_date` whose summary contains the city and not the recipient's name.
 
 **SEO and privacy headers**
-- **AC-12** Every route in §5.3 that this spec adds responds with `X-Robots-Tag: noindex, nofollow` and a `Cache-Control` containing `no-store` (photo: `private`). HTML routes carry `<meta name="robots" content="noindex,nofollow">` and no `rel="canonical"` or `rel="alternate"`. Token routes and the invoice route send `Referrer-Policy: no-referrer`.
+- **AC-12** Every route in §5.3 that this spec adds responds with `X-Robots-Tag: noindex, nofollow` and a `Cache-Control` containing `no-store` (photo: `private`). HTML routes carry `<meta name="robots" content="noindex,nofollow">` and no `rel="canonical"` or `rel="alternate"`. The `track/[token]` routes (page, photo, calendar file) and the invoice route send `Referrer-Policy: no-referrer`; `/{locale}/account` and every page below it, the sign-in confirm page with its emailed `t` included, send `Referrer-Policy: strict-origin` (§14 A-orchestrator-2026-12-08a).
 - **AC-13** `robots.txt` in the indexing environment contains `Disallow: /*/track/` and `Disallow: /*/account/` beside spec 010's `/*/checkout`. A robots.txt matcher that follows Google's rules (longest match, `*` wildcard) reports `/en-gb/track/abc` and `/pl/account/orders/FO-AB12-CD34` as blocked, and reports `/en-gb/track` and `/pl/account` as **allowed**. Those two pages answer a crawler-agent `GET` with `X-Robots-Tag: noindex, nofollow` and the robots meta: the account page through its 303 to the sign-in page, which carries both. No URL from §5.3 appears in any sitemap child. At launch the `/en-gb/track` cases and the two disallow lines are checked; the `/pl/account` cases join with task 4.
 - **AC-14** A GA4 `page_view` on a token route carries `page_location` with the token replaced by `:token`. A Sentry event raised on a token route or an invoice link has the token removed from `request.url`, the query string and the breadcrumbs.
 
@@ -955,3 +955,14 @@ T19 reuses `emails.account.signIn.ignore`.
 **Open question Q19** is answered by this entry: Google and Apple at launch, behind their flags, with the email link kept. `## 0. Index` is regenerated (`pnpm specs:index`).
 
 Raised by: the founder's words of 2026-10-25 above; written by the spec writer on the orchestrator's work order of 2026-10-25. Cites C.2 to C.6, C.8, C.9, C.13, C.16, C.17, C.19, AC-47, AC-49, AC-50; spec 012 §2.2; spec 010 §14 A-founder-2026-10-22b; `plan/07` §1.2, §1.5; ADR-0006, ADR-0015, ADR-0016.
+
+
+**A-orchestrator-2026-11-08 (pointer; spec 023 §12, approved 2026-10-24; no new AC or T id here).** Written in spec 023's first task (TASK-491) as spec 023 §12 asks. §8's `page_location` rewrite is implemented by spec 023's `sanitisePageLocation` (TASK-492); `view_tracking` stays declared, not emitted.
+
+**A-orchestrator-2026-12-08a: the account pages send `Referrer-Policy: strict-origin`, so sign-in works in a browser (AC-12 amended; no new AC or T id here).**
+Status: approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-08; recorded as delegated, not the founder's words. Implemented by PR #633 (TASK-530), `src/lib/auth/referrer.ts` (`SIGN_IN_REFERRER_POLICY`), applied in `src/lib/transactional-headers.ts` `accountHeaderRules()`.
+
+- **Problem.** AC-12 put `Referrer-Policy: no-referrer` on every token route, the account sign-in confirm page among them. Under `no-referrer` a browser sends `Origin: null` on a same-origin form `POST`, and the CSRF check (`sameOrigin()`, spec 012's sign-in core) refused every sign-in from a browser (QA-01 to QA-03 of `docs/audits/qa-2026-12-08.md`).
+- **Ruling.** `/{locale}/account` and every page below it send `Referrer-Policy: strict-origin`. A `Referer` then names the origin only, so the emailed `t` in the confirm page's address never leaves in one, and the browser sends the page's real `Origin` on the sign-in `POST`, which the CSRF check needs. The same policy covers the admin confirm page and the florist surface (specs 011 and 012, same file).
+- **Unchanged.** The tracking routes (`track/[token]`, its photo and its calendar file) and the invoice route keep `no-referrer`, and so do the review pages (spec 022a), the monthly-plan pages (spec 049) and the basket-reminder routes (spec 034). Robots, cache and canonical rules of AC-12 are unchanged.
+- **Superseded.** AC-12's last sentence (now as above) and, for the account pages only, §8 "Security"'s "`Referrer-Policy: no-referrer` on token routes". T-12 reads AC-12 as amended.

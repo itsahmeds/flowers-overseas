@@ -13,7 +13,11 @@ import {
   consentPrompt,
   consentSources,
 } from "@/modules/analytics";
-import { missingInfoPageLinkIds } from "@/modules/content";
+import { blogIndexExists, missingInfoPageLinkIds } from "@/modules/content";
+import { SavedOfferNote } from "@/modules/referrals/ui/SavedOfferNote";
+import { FooterFaceRelease } from "@/modules/ui/deferred/FooterFaceRelease";
+import { footerFaceDocumentAttributes } from "@/modules/ui/deferred/footerFace";
+import { missingReviewLinkIds } from "@/modules/reviews/display";
 import {
   LanguagePopup,
   languageOffer,
@@ -143,6 +147,8 @@ export default async function LocaleLayout({
       lang={locale.bcp47}
       dir={locale.dir}
       className={fontVariables}
+      // The footer sign-off's italic waits for hydration (TASK-429; `footerFace.ts`).
+      {...footerFaceDocumentAttributes()}
       {...(languageOffer(locale.code).length > 0
         ? localeGateDocumentAttributes()
         : {})}
@@ -213,6 +219,12 @@ export default async function LocaleLayout({
               // Spec 041's info pages that do not exist here (TASK-182): no content file in this
               // locale, or the company is not registered yet (imprint, terms, privacy).
               ...missingInfoPageLinkIds(locale.code),
+              // Spec 022a §5.3 "Footer" (TASK-373): "Reviews" while a review is published,
+              // "Review policy" once `reviews.invite` is on or a review is published. Where there
+              // is no database (a laptop, CI's seed, the clean build) both are absent.
+              ...(await missingReviewLinkIds()),
+              // Spec 044's blog index (TASK-322): no post in this locale, no Blog link.
+              ...((await blogIndexExists(locale.code)) ? [] : ["blog"]),
             ],
           })}
         />
@@ -227,6 +239,10 @@ export default async function LocaleLayout({
             for the language popup: the popup is asked first and the two are never on screen
             together (spec 003 §14 A14 as amended by A16; `localeGate.ts`). */}
         <ConsentBanner prompt={consentPrompt(consent)} />
+        {/* Releases the footer sign-off's face after hydration (TASK-429): with the attribute on
+            `<html>` above, the 17.8 KB italic is no longer fetched before the first paint of a
+            page whose only italic is the sign-off. Renders nothing. */}
+        <FooterFaceRelease />
         {/* Last in the document: the language popup, the site's only language chooser (spec 003
             §14 A14 as amended by A16). A Server Component projects the registry and the resolved
             copy and hands both to a client loader, which imports the island after hydration
@@ -237,6 +253,11 @@ export default async function LocaleLayout({
             idle or at the first interaction, and the consent sheet keeps waiting on the gate. */}
         <AfterPaint island="language-popup" on="paint">
           <LanguagePopup locale={locale.code} pageLang={locale.bcp47} />
+        </AfterPaint>
+        {/* Spec 050 §5.4 (TASK-486): the saved-offer note, after the paint, the same props for
+            every visitor; the island reads `fo_ref_n` in the browser, so the HTML never varies. */}
+        <AfterPaint island="saved-offer-note" on="paint">
+          <SavedOfferNote />
         </AfterPaint>
       </body>
     </html>

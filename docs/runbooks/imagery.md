@@ -93,9 +93,20 @@ from the asset id.
 
 | Outcome | Count | Notes |
 |---|---|---|
-| Accepted by the founder against the §2.4 checklist | **31** | `reviewState: "approved"`, `reviewedBy: founder`, 2026-09-18 07:30Z / 07:45Z |
-| Rejected and regenerated from the same prompt with a new seed | **not recorded** | the founder ran the generate/review loop outside this repository and did not record the rejected generations; the number is honestly unknown rather than zero, and ADR-0014's risk measure is therefore unmeasured for this run |
+| Delivered for review, first batch | **27** of 31 | the zip export of 06:03 UTC; four assets were not in it (`fo-ar-001-hero`, `home-occasion-sympathy`, `home-occasion-just-because`, `home-occasion-new-baby`) |
+| Rejected at review against the §2.4 checklist | **1** | `fo-fn-001-hero`: the wreath stood on a black metal easel, not on neutral stone. The rejected file is kept, git-ignored, as `.local/imagery/rejected/fo-fn-001-hero.easel.2026-09-18.png` |
+| Regenerated from the same prompt record | **5** | the rejected wreath hero (second take: lying on neutral stone, no easel) and the four undelivered assets. ChatGPT takes no seed (spec 006 §14 A6), so "regenerate" here is the same prompt record run again |
+| Accepted by the founder against the §2.4 checklist | **31** | `reviewState: "approved"`, `reviewedBy: founder`, 2026-09-18 07:30Z (26) / 07:45Z (5) |
 | Retouched | **0** | forbidden: a checklist failure is a regeneration, never a repair |
+| Discarded inside the generator before delivery | **not recorded** | the founder's ChatGPT session is outside this repository; this count is unknown, not zero |
+
+**The loop as executed, end to end, for one product (spec 006 T-28).** FO-FN-001's hero went
+through every step of §1: prompt record → generated → reviewed and **rejected** (easel) →
+regenerated from the same record → reviewed and accepted → original landed → row approved →
+variants derived by `pnpm media:variants` (TASK-080) → `pnpm seed:check` budgets clean →
+`pnpm media:variants --check` clean → uploaded (TASK-138). Of the 32 files reviewed for the demo
+set, 1 was rejected (3 %), which is ADR-0014's named risk measured once: the generator's misses
+were caught by the checklist, not by a buyer.
 
 **Intake finding, recorded rather than papered over.** `plan/01` §6 asks for originals of ≥ 2000 px
 on the long edge. The approved set is **1024–1672 px** (`home-hero` 1672 × 941, the occasion tiles
@@ -157,7 +168,15 @@ pays.
 - **Withdrawing an image.** Set `reviewState` to `rejected` (or delete the row and its variants).
   The slot returns to the captioned placeholder with no `<img>`; no template changes.
 
-## 6. Five standing notes
+## 6. Six standing notes
+
+- **Watch the bucket's storage beside the database's usage.** Spec 002's daily Neon usage probe
+  (TASK-029, not built yet) is where the R2 storage and operations probe belongs, as one more
+  sample in the same job (`plan/13` D1: the pricing pages change quarterly, so the probe reads
+  the bill rather than trusting a remembered allowance). R2 bills stored bytes and operations,
+  not egress. The derived set is 21 474 748 B across 862 variants
+  (`pnpm media:variants --check`, 2026-10-25); every new batch adds to it, and nothing is ever
+  deleted by the upload.
 
 - **The image origins must stay crawlable.** When spec 007 lifts `Disallow: /`, neither media
   host may be blocked, or Google cannot fetch the images it evaluates for Core Web Vitals. Since
@@ -193,3 +212,39 @@ pays.
 - **Image sitemaps are Phase 4** (`plan/02` §10). The data that makes one a query (asset ↔ entity ↔
   locale ↔ variant) exists now; when it arrives it must obey "nothing `noindex` ever appears in a
   sitemap".
+
+## 7. Originals and the derive worker (Phase 1, TASK-082)
+
+The Phase 0 path above (derive locally, `pnpm media:upload`) is unchanged. Phase 1 adds the path
+spec 006 §2.6 describes, for imagery whose variants are produced once by a job rather than on
+this machine:
+
+1. **The private bucket comes first.** Originals are the pre-strip files (EXIF, GPS, a C2PA
+   manifest), so they live in a private bucket and nowhere else. The founder creates it in the
+   Cloudflare dashboard (R2, EU jurisdiction, **no** public access, **no** custom domain, **no**
+   lifecycle rule; suggested name `flowersoverseas-private`), extends the scoped API token to it,
+   and sets `R2_PRIVATE_BUCKET` in `.env.local` and on Railway `production`. Until then every
+   write that needs a private bucket is refused, never redirected to the public one.
+2. **`pnpm media:upload --originals`** puts every **approved** original found under
+   `.local/imagery/originals/` into the private bucket at `originals/{kind}/{assetId}`, after
+   checking that each file hashes to its `originalSha256` in `seed/data/media.json` (one that does
+   not stops the run before anything is sent). It is idempotent by checksum: an unchanged original
+   is neither sent nor enqueued again. Each changed original gets one `media.derive_variants` job,
+   by the `media_asset` row that names its key; an original with no row yet is listed and skipped.
+   `--dry-run`, `--only <assetId>` and `--force` work as in the variant half. **`--backfill`**
+   enqueues the unchanged originals too, without re-sending them: run it after the importer
+   (TASK-083) has created the rows for originals uploaded before it. It needs
+   `DATABASE_URL_UNPOOLED`, because the jobs are enqueued in the database.
+3. **The worker** (`src/jobs/media-derive-variants.ts`) runs in the minute tick. It derives with
+   the CLI's own function and the committed pipeline header, so the checksums equal
+   `pnpm media:variants`'s for the same original. It puts each variant at
+   `media/{kind}/{assetId}/{width}.{format}`, then writes one `media_variant` row per (asset,
+   variant, format). Only an `approved` public asset is published; anything else derives into the
+   private bucket or is refused. A second run of a derived asset reads, encodes and writes
+   nothing. A refusal is logged as `media.derive_variants.refused` with its reason
+   (`asset_missing`, `not_approved`, `slot_unknown`, `original_checksum_mismatch`,
+   `private_bucket_unconfigured`, …), never with the asset id.
+4. **Which slot.** The ladder depends on the asset's slot, which lives in `seed/data/media.json`,
+   not in the database. The worker reads it by the id in the original's key, so seeded imagery
+   derives and anything the manifest does not know is refused `slot_unknown` until its own task
+   (the admin photo upload, the florist's delivery photo) says how it names a slot.

@@ -56,6 +56,5 @@ honestyAllow:
     rule: "delivery photo"
     reason: 'The same promise the home page makes ("We photograph it at the door"); no money-back remedy is attached until the photo workflow exists (spec 041 §13 Q4, Appendix A.3).'
 source: human
-reviewed: false
 updatedAt: "2026-10-19"
 ---

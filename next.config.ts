@@ -5,7 +5,22 @@ import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import { adminHeaderRules } from "./src/lib/admin-headers";
-import { basketHeaderRules } from "./src/lib/transactional-headers";
+import {
+  accountHeaderRules,
+  basketHeaderRules,
+  basketReminderHeaderRules,
+  reviewHeaderRules,
+  trackHeaderRules,
+  planHeaderRules,
+} from "./src/lib/transactional-headers";
+import { floristHeaderRules } from "./src/lib/florist-headers";
+import { chooserHeaderRules } from "./src/lib/chooser-routes";
+import { searchHeaderRules, searchRewriteRules } from "./src/lib/search-routes";
+import {
+  reviewsHeaderRules,
+  reviewsRewriteRules,
+} from "./src/lib/reviews-routes";
+import { checkoutHeaderRules } from "./src/modules/seo/transactional";
 import { consentBootstrapHash } from "./src/lib/consent-bootstrap";
 import { securityHeaderRules } from "./src/lib/csp";
 import { assertBuildEnv } from "./src/lib/env.assert";
@@ -25,6 +40,8 @@ import {
   mediaHeaderRules,
 } from "./src/lib/media-headers";
 import {
+  productParameterCacheHeaderRules,
+  productParameterRewriteRules,
   productRewriteRules,
   productRouteHeaderRules,
 } from "./src/lib/product-rewrites";
@@ -100,6 +117,11 @@ const headerRules = [
   // name each locale's own shop segment, so no other page type's caching changes
   // (`src/lib/listing-cache-headers.ts` carries the reasoning; TASK-114).
   ...listingCacheHeaderRules(),
+  // The same shared-cache header on a product address that carries `?tier=` or `?date=`: the
+  // rewrite below sends exactly those to the product parameter route, which renders per request;
+  // the bare product URL keeps its ISR header (spec 009 AC-24, §14 A10; TASK-128;
+  // `src/lib/product-rewrites.ts`).
+  ...productParameterCacheHeaderRules(),
   // `X-Robots-Tag: noindex, nofollow` on a **direct** request to the internal parameter route
   // (`/{locale}/_query/…`); a request rewritten there keeps the address it was asked for, which
   // this source does not match. After `noindexHeaderRules()`, so its value is the one served on a
@@ -119,11 +141,41 @@ const headerRules = [
   // Every basket response: `noindex, nofollow` and `no-store, private` (spec 010 §14
   // A-founder-2026-10-22 item 12, AC-72; TASK-349). After the environment-wide rule, as above.
   ...basketHeaderRules(),
+  // Every florist response: `noindex, nofollow` and `private, no-store` (spec 011 §5.4, AC-22;
+  // TASK-212), after the environment-wide rule like admin's.
+  ...floristHeaderRules(),
+  // `X-Robots-Tag: noindex, nofollow` and `Cache-Control: private, no-store` on every country
+  // chooser address, its internal page route and its choice route (spec 004 §14
+  // A-founder-2026-10-24a item 3; `src/lib/chooser-routes.ts`; TASK-385). After the listing rules,
+  // whose sources a chooser address also matches, so these values are the ones served.
+  ...chooserHeaderRules(),
+  // Every checkout address under every locale: `noindex, nofollow` and `no-store` (spec 010 §6,
+  // AC-30; TASK-204). After the environment-wide rule, so its value wins.
+  ...checkoutHeaderRules(),
   ...securityHeaderRules(environment, {
     inlineHashes: [consentBootstrapHash()],
     ga4: ga4MeasurementId(process.env) !== undefined,
     platform,
   }),
+  // The tracking routes (spec 018 §6, AC-12; TASK-338): `noindex, nofollow`, `private, no-store`
+  // and `Referrer-Policy: no-referrer` on the token routes. **After** the security rules, because
+  // the last rule to set a key wins and the site-wide referrer policy must lose on a token URL.
+  ...trackHeaderRules(),
+  // Spec 049 (TASK-483): the plan status page and the cancel receipt, the tracking page's rules.
+  ...planHeaderRules(),
+  // Spec 034 (TASK-451): the basket reminder's token routes, no referrer.
+  ...basketReminderHeaderRules(),
+  // Spec 022a (TASK-371): the review form and its opt-out page, no referrer, no store, noindex.
+  ...reviewHeaderRules(),
+  // Spec 022a (TASK-373): the reviews page's internal routes, requested directly, say `noindex`.
+  ...reviewsHeaderRules(),
+  // The buyer account (spec 018 §14 C.13, AC-51; TASK-344): `noindex, nofollow`, `private,
+  // no-store`, `strict-origin` on `/{locale}/account` and below (`src/lib/transactional-headers.ts`).
+  ...accountHeaderRules(),
+  // The search results page (spec 045 §5.4, AC-3; TASK-402): `noindex, follow`, `private,
+  // no-store` and `Referrer-Policy: strict-origin`. After the security rules, whose site-wide
+  // referrer policy must lose on a search address (`src/lib/search-routes.ts`).
+  ...searchHeaderRules(),
 ];
 
 const nextConfig: NextConfig = {
@@ -133,7 +185,16 @@ const nextConfig: NextConfig = {
   // reads it from the environment and none fetches a rate. Empty — the committed snapshot — for
   // `next dev`, a bare `next build`, and every build whose fetch failed. Public data only: a date
   // and ten integer rates.
-  env: { FX_BUILD_SNAPSHOT: process.env.FX_BUILD_SNAPSHOT ?? "" },
+  //
+  // The GA4 measurement id is inlined the same way, empty when unset (spec 023 AC-5; TASK-492): a
+  // build without an id then compiles the GA4 loader's body away (`src/modules/analytics/client/
+  // loader.ts`), so it ships no loader, no `import()` and no deferred chunk, exactly as its CSP
+  // names no Google source.
+  env: {
+    FX_BUILD_SNAPSHOT: process.env.FX_BUILD_SNAPSHOT ?? "",
+    NEXT_PUBLIC_GA4_MEASUREMENT_ID:
+      process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ?? "",
+  },
   // The container of spec 040 §5.3 (AC-8, TASK-098) runs `node server.js` from `.next/standalone`:
   // Next traces the server's dependencies and writes a self-contained tree, so the runtime image
   // carries no development `node_modules`.
@@ -147,6 +208,13 @@ const nextConfig: NextConfig = {
   // build-output shape rather than application behaviour, so branching on it here is inside that
   // build-output shape, recorded as spec 040 §14 A2. Pinned by `tests/unit/container.test.ts`.
   ...(platform === "vercel" ? {} : { output: "standalone" as const }),
+  // Spec 018 §5.2 (TASK-342): the invoice PDF embeds Noto Sans, read from
+  // `src/modules/invoices/pdf/fonts` relative to the working directory. The renderer runs in the
+  // minute tick's job handlers, so that route's trace carries the two faces into the standalone
+  // tree (a `readFileSync` of a computed path is invisible to the tracer).
+  outputFileTracingIncludes: {
+    "/api/internal/jobs/tick": ["./src/modules/invoices/pdf/fonts/*.ttf"],
+  },
   headers: () => Promise.resolve(headerRules),
   // `unauthorized()` and `forbidden()` (spec 012 AC-1, AC-4; TASK-217): the admin guard answers a
   // server action or route handler without a session with a 401, and one without the permission
@@ -185,7 +253,22 @@ const nextConfig: NextConfig = {
       // its depth loads the product island (spec 009 §14 A-founder-2026-10-18a, AC-37; TASK-228;
       // `src/lib/product-rewrites.ts`). Unconditional, and disjoint from the listing rules: its
       // third segment is the locale's `product` segment.
-      beforeFiles: [...listingRewriteRules(), ...productRewriteRules()],
+      // A product address carrying `?tier=` or `?date=` goes first to the product parameter route
+      // (spec 009 §14 A10; TASK-128): Next stops at the first rewrite whose destination resolves,
+      // and the product rule below matches every query.
+      beforeFiles: [
+        // `/{locale}/{searchSegment}` to the results page's own route, which renders per request
+        // (spec 045 §5.2; TASK-402; `src/lib/search-routes.ts`). Disjoint from every rule below:
+        // no listing or product address has two segments.
+        ...searchRewriteRules(),
+        // `/{locale}/{reviews}` to the reviews page's own routes (spec 022a §6; TASK-373;
+        // `src/lib/reviews-routes.ts`): `?page=1` a 301, `?page`/`?stars` per request, else ISR.
+        // Disjoint from every rule below: no listing or product address has two segments.
+        ...reviewsRewriteRules(),
+        ...listingRewriteRules(),
+        ...productParameterRewriteRules(),
+        ...productRewriteRules(),
+      ],
       afterFiles: [],
       fallback: [],
     }),
@@ -200,6 +283,10 @@ const nextConfig: NextConfig = {
 nextConfig.experimental = {
   ...nextConfig.experimental,
   turbopackSharedRuntime: false,
+  // Spec 011 §2 (TASK-215): the proxy (`src/proxy.ts`, every path) buffers a request body and
+  // truncates it past 10 MB by default, which would corrupt a delivery photo between 10 and
+  // 15 MiB. The photo route bounds its own read at 15 MiB plus the form's framing.
+  proxyClientMaxBodySize: "16mb",
 };
 
 // next-intl's *rendering* layer only: the plugin points the library at the request config in

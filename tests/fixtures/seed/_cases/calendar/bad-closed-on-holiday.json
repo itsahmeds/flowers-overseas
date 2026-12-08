@@ -1,0 +1,22 @@
+{
+  "family": "calendar",
+  "rule": "closed-on-holiday",
+  "replaces": "calendar-days.json",
+  "expect": "PL/2027-12-25 is a closed calendar day on a closed public holiday",
+  "why": "spec 024 §5.1's seed rule: Christmas Day is already shut by Poland's holiday row, so a `closed` calendar day on it is redundant data that would keep the date shut after either row is removed.",
+  "asOf": "2026-09-23T10:00:00Z",
+  "ops": [
+    {
+      "op": "addRow",
+      "row": {
+        "countryIso2": "PL",
+        "date": "2027-12-25",
+        "kind": "closed",
+        "occasionKey": null,
+        "surchargeMinor": null,
+        "orderBy": null,
+        "orderCap": null
+      }
+    }
+  ]
+}

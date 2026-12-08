@@ -25,14 +25,17 @@ import {
   FIXTURE_DIR,
   fixturePath,
   generateSitemapFixtures,
+  noindexInfoPageUrls,
   noindexUrlSet,
   writeSitemapFixtures,
 } from "../../scripts/seo/generate-sitemap-fixtures.ts";
 
-const fixtures = generateSitemapFixtures();
+const fixtures = await generateSitemapFixtures();
+/** The declined set once, at load: each call walks every listing page (seconds, not ms). */
+const declinedUrls = await noindexUrlSet();
 
-beforeAll(() => {
-  if (process.env["UPDATE_SEO_FIXTURES"] === "1") writeSitemapFixtures();
+beforeAll(async () => {
+  if (process.env["UPDATE_SEO_FIXTURES"] === "1") await writeSitemapFixtures();
 });
 
 describe(`${FIXTURE_DIR} is generated, not written`, () => {
@@ -56,23 +59,28 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
     for (const name of found) expect(expected.has(name), name).toBe(true);
   });
 
-  it("announces the two English locales and their two children each", () => {
+  it("announces the two English locales and their four children each", () => {
     expect(fixtures.map((fixture) => fixture.file)).toEqual([
       "sitemap.xml",
       "en-index.xml",
       "en-static.xml",
       "en-corridors.xml",
+      // Spec 008 AC-19 (TASK-116): the reviewed hubs on the indexing deployment.
+      "en-categories.xml",
+      "en-occasions.xml",
       "en-gb-index.xml",
       "en-gb-static.xml",
       "en-gb-corridors.xml",
+      "en-gb-categories.xml",
+      "en-gb-occasions.xml",
       "noindex.json",
       // The hreflang validator's copy of the same clusters (AC-11's contract half).
       "corridor-clusters.json",
     ]);
   });
 
-  it("lists the unannounced hubs as noindex, and none of them as a <loc>", () => {
-    const noindex = noindexUrlSet();
+  it("lists the unannounced hubs as noindex, and none of them as a <loc>", async () => {
+    const noindex = declinedUrls;
     expect(noindex).toContain(
       "https://flowersoverseas.com/de/blumen-verschicken",
     );
@@ -88,10 +96,33 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
     for (const url of noindex) expect(locs).not.toContain(url);
   });
 
-  it("lists the bare origin in no sitemap and as no noindex page (spec 003 §14 A16 clause 3)", () => {
+  it("lists every info page the engine serves noindex: the 18 de/pl drafts among them (spec 041 AC-23; TASK-184)", async () => {
+    const info = noindexInfoPageUrls();
+    const declined = declinedUrls;
+    // Seven spec 041 pages exist per locale before registration, none reviewed yet, plus spec 011's
+    // florists' pages (TASK-210): the landing in every locale and the `de`/`pl` walkthrough drafts.
+    // Spec 022a's review policy (TASK-373), a legal document `noindex` until a lawyer signs it,
+    // adds one per launch locale: never in a sitemap, whether or not its data condition holds.
+    // Spec 050 §6 (TASK-487): the referral programme terms, `noindex` always, one per locale.
+    expect(info).toHaveLength(42);
+    expect(info).toContain("https://flowersoverseas.com/en/legal/referral");
+    for (const url of [
+      "https://flowersoverseas.com/de/hilfe",
+      "https://flowersoverseas.com/de/rechtliches/widerruf",
+      "https://flowersoverseas.com/pl/pomoc",
+      "https://flowersoverseas.com/pl/informacje-prawne/cookies",
+      "https://flowersoverseas.com/en/help",
+    ]) {
+      expect(info, url).toContain(url);
+      // The committed file `validate-sitemap` reads carries it too.
+      expect(declined, url).toContain(url);
+    }
+  });
+
+  it("lists the bare origin in no sitemap and as no noindex page (spec 003 §14 A16 clause 3)", async () => {
     // `/` is a 308 to `/en`: neither a `<loc>` nor a document with a robots answer.
     const origin = "https://flowersoverseas.com/";
-    expect(noindexUrlSet()).not.toContain(origin);
+    expect(declinedUrls).not.toContain(origin);
     for (const fixture of fixtures) {
       expect(fixture.contents, fixture.file).not.toContain(
         `<loc>${origin}</loc>`,

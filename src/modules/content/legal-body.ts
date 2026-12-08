@@ -13,7 +13,8 @@
  *  - `### Heading` is a subheading inside the current section.
  *  - A chunk whose every line starts with `- ` is a bulleted list.
  *  - `[[name]]` alone on its chunk is a **data block** the view model fills: the cookie register,
- *    the re-open button, the controller sentence, the imprint's facts. The set is closed.
+ *    the re-open button, the controller sentence, the imprint's facts, the referral programme's
+ *    amounts. The set is closed.
  *  - `**bold**` inside a paragraph or a list item, and `{token}` data slots (the phone number,
  *    the company's registry facts). The set is closed, and a registry token is refused in a
  *    document that exists before the company is registered, so no page can print an empty slot.
@@ -28,6 +29,7 @@ export const LEGAL_DIRECTIVES = [
   "reopen",
   "controller",
   "facts",
+  "amounts",
 ] as const;
 export type LegalDirective = (typeof LEGAL_DIRECTIVES)[number];
 
@@ -37,6 +39,8 @@ export const DIRECTIVES_BY_PAGE: Readonly<
 > = {
   cookies: ["register", "reopen", "controller"],
   imprint: ["facts"],
+  // Spec 050 §5.2 "Spec 041" (TASK-487): the amounts per currency, read from `referral_setting`.
+  referral: ["amounts"],
 };
 
 /** The data slots a legal body may carry. Registry slots exist only once the company does. */

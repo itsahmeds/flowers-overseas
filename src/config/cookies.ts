@@ -17,9 +17,16 @@
  * A register that listed only what is set today would be complete and useless: the disclosure a
  * visitor is owed is about what the site does, and the settings panel has to name the analytics
  * and marketing cookies *before* the tag exists, or the first accept is consent to a list nobody
- * showed. So `status: "declared"` rows carry the GA4 and Stripe names, and the schema refuses to
- * let one of them be marked `set` while it is written by anything but the browser (Phase 0
- * invariant: no `Set-Cookie` on a cached response — spec 001 AC-15, spec 003 AC-12).
+ * showed. So `status: "declared"` rows carry the GA4 names, and the schema refuses to let a
+ * server-written row be marked `set` unless it is set only on uncached responses (the invariant: no
+ * `Set-Cookie` on a cached response, spec 001 AC-15, spec 003 AC-12).
+ *
+ * ## `set` means the code writes it
+ *
+ * A row is `set` when code in `src/` writes it, even where a flag that is off keeps the route
+ * dark (`checkout.open`, `account.open`, `payments.stripe`); `docs/compliance/cookie-register.md`
+ * names the flag beside each. `tests/unit/cookie-register-coverage.test.ts` fails when a cookie
+ * name in `src/`, or one the sign-in surfaces derive from their prefix, has no `set` row here.
  *
  * ## Names, and the one wildcard
  *
@@ -52,8 +59,11 @@ export type CookieParty = (typeof cookieParties)[number];
 
 /**
  * Who writes it. `browser` means our own client code on an explicit user action;
- * `third-party-script` means a vendor tag we embed; `server` means a `Set-Cookie` header, which
- * nothing in Phase 0 does and which the schema refuses to combine with `status: "set"`.
+ * `third-party-script` means a vendor tag we embed; `server` means a `Set-Cookie` header. A row
+ * the server sets **today** must also say `serverScope: "uncached"`: the header is written only on
+ * an uncached response to the visitor's own action, never on a cached document (spec 004 §14
+ * A-founder-2026-10-24a item 3 and "Rendering": "no `Set-Cookie` on any cached response (only the
+ * chooser's choice response sets the cookie)"). The schema refuses a set server row without it.
  */
 export const cookieWriters = [
   "browser",
@@ -61,6 +71,14 @@ export const cookieWriters = [
   "third-party-script",
 ] as const;
 export type CookieWriter = (typeof cookieWriters)[number];
+
+/**
+ * Where a server-written cookie may be set: `uncached`, only on a response that is never stored by
+ * a cache (`Cache-Control: private, no-store`) and answers the visitor's own action. The one
+ * value; a cached response sets nothing (spec 001 AC-15, spec 003 AC-12, spec 004 AC-91).
+ */
+export const serverScopes = ["uncached"] as const;
+export type ServerScope = (typeof serverScopes)[number];
 
 /** `set` — written by the app today. `declared` — disclosed now, written by a later spec. */
 export const cookieStatuses = ["set", "declared"] as const;
@@ -83,8 +101,11 @@ export const CookieLifetimeSchema = z.discriminatedUnion("kind", [
 ]);
 export type CookieLifetime = z.infer<typeof CookieLifetimeSchema>;
 
-/** Cookie-name token per RFC 6265, plus one optional trailing `*` for a per-container family. */
-const NAME_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_-]*\*?$/;
+/**
+ * Cookie-name token per RFC 6265 (letters, digits, `_`, `-` and `.`, as in Auth.js's
+ * `__Secure-fo-buyer.state`), plus one optional trailing `*` for a per-container family.
+ */
+const NAME_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_.-]*\*?$/;
 
 /** The message key the settings panel and the cookie policy read the purpose from (§7). */
 const PURPOSE_KEY_PATTERN = /^consent\.cookies\.[a-z][A-Za-z0-9]*\.purpose$/;
@@ -101,6 +122,8 @@ export const CookieRegistryEntrySchema = z
     consentRequired: z.boolean(),
     party: z.enum(cookieParties),
     writer: z.enum(cookieWriters),
+    /** `writer: "server"` only: the responses that may carry its `Set-Cookie` (see above). */
+    serverScope: z.enum(serverScopes).optional(),
     status: z.enum(cookieStatuses),
     lifetime: CookieLifetimeSchema,
     /** `consent.cookies.<id>.purpose`; the catalogue entry itself is TASK-051's. */
@@ -124,11 +147,22 @@ export const CookieRegistryEntrySchema = z
         message: `\`${entry.name}\`: consentRequired must be ${String(entry.category !== "essential")} for category \`${entry.category}\``,
       });
     }
-    if (entry.status === "set" && entry.writer === "server") {
+    if (
+      entry.status === "set" &&
+      entry.writer === "server" &&
+      entry.serverScope !== "uncached"
+    ) {
       ctx.addIssue({
         code: "custom",
-        path: ["writer"],
-        message: `\`${entry.name}\`: nothing is set by the server in Phase 0 — a cached response must carry no \`Set-Cookie\` (spec 001 AC-15, spec 003 AC-12)`,
+        path: ["serverScope"],
+        message: `\`${entry.name}\`: a cookie the server sets today must be set only on uncached responses (\`serverScope: "uncached"\`): a cached response carries no \`Set-Cookie\` (spec 001 AC-15, spec 003 AC-12, spec 004 AC-91)`,
+      });
+    }
+    if (entry.serverScope !== undefined && entry.writer !== "server") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["serverScope"],
+        message: `\`${entry.name}\`: \`serverScope\` describes a \`Set-Cookie\`, so it belongs only on a \`writer: "server"\` row`,
       });
     }
     if (entry.kind !== "cookie" && entry.party !== "first") {
@@ -196,44 +230,60 @@ const REGISTER: readonly unknown[] = [
     spec: "004",
     scope: "Path=/; SameSite=Lax; Secure outside development",
   },
+  // The remembered country (spec 004 §14 A-founder-2026-10-24a item 3, "Compliance", AC-90;
+  // TASK-385). Set by the chooser's choice response, the one uncached `303` that answers the
+  // visitor's click on a country, and by nothing else on the server; the island's URL rule
+  // (TASK-391) only rewrites an existing one. Essential: storage strictly necessary for the service
+  // the visitor asked for, prices for the country they chose (ePrivacy Art. 5(3) second
+  // subparagraph; PECR reg. 6(4)(b)). Not `HttpOnly`, because the island reads it.
   {
-    name: "fo_session",
+    name: "fo_dest",
     kind: "cookie",
     category: "essential",
     consentRequired: false,
     party: "first",
     writer: "server",
-    status: "declared",
-    lifetime: { kind: "session" },
-    purposeKey: "consent.cookies.session.purpose",
-    spec: "019",
-    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
-  },
-  {
-    name: "fo_csrf",
-    kind: "cookie",
-    category: "essential",
-    consentRequired: false,
-    party: "first",
-    writer: "server",
-    status: "declared",
-    lifetime: { kind: "session" },
-    purposeKey: "consent.cookies.csrf.purpose",
-    spec: "010",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 180 * DAY },
+    purposeKey: "consent.cookies.dest.purpose",
+    spec: "004",
     scope: "Path=/; SameSite=Lax; Secure",
   },
+  // The currency the buyer saved on the account's details page (spec 018 C.7.2, AC-53). Written
+  // only by that form's `no-store` answer, never on a public page; spec 008 reads it. The account
+  // pages show only while `account.open` is on.
   {
     name: "fo_currency",
     kind: "cookie",
     category: "essential",
     consentRequired: false,
     party: "first",
-    writer: "browser",
-    status: "declared",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
     lifetime: { kind: "maxAge", seconds: 365 * DAY },
     purposeKey: "consent.cookies.currency.purpose",
-    spec: "008",
+    spec: "018",
     scope: "Path=/; SameSite=Lax; Secure outside development",
+  },
+  // The basket (spec 010 §14 A-founder-2026-10-22 D7, D10, AC-6, AC-62). `fo_checkout` carries the
+  // 256-bit token whose SHA-256 alone is stored; `fo_basket` carries only the number of unplaced
+  // lines, for the header's count. Both are written only by the start route and the checkout's
+  // `no-store` answers, while a destination's `checkout.open` is on.
+  {
+    name: "fo_checkout",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 30 * DAY },
+    purposeKey: "consent.cookies.basket.purpose",
+    spec: "010",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
   },
   {
     name: "fo_basket",
@@ -241,17 +291,192 @@ const REGISTER: readonly unknown[] = [
     category: "essential",
     consentRequired: false,
     party: "first",
-    writer: "browser",
-    status: "declared",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
     lifetime: { kind: "maxAge", seconds: 30 * DAY },
-    purposeKey: "consent.cookies.basket.purpose",
+    purposeKey: "consent.cookies.basketCount.purpose",
     spec: "010",
-    scope: "Path=/; SameSite=Lax; Secure outside development",
+    scope: "Path=/; SameSite=Lax; Secure",
   },
-  // The two Stripe rows are classified `essential` / `consentRequired: false` on the Art. 5(3)
-  // fraud-prevention exemption, which is the right reading for a payment the visitor asked for —
-  // to be **confirmed in spec 013**, where the payment element and the cookies it actually sets
-  // are specified (`/review 28` item 7).
+  // A refused checkout post's echo for one redirect (spec 010 §5.3, AC-7; TASK-204): what the buyer
+  // typed and the error keys, five minutes at most, scoped to the locale's checkout.
+  {
+    name: "fo_checkout_echo",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 5 * 60 },
+    purposeKey: "consent.cookies.checkoutEcho.purpose",
+    spec: "010",
+    scope: "Path=/{locale}/checkout; SameSite=Lax; HttpOnly; Secure",
+  },
+  // The friend's welcome offer (spec 050 §2 "Landing", §8 "Our position", AC-12, AC-47;
+  // TASK-484 declares them, TASK-486's invite route sets them). Written only by
+  // `GET /{locale}/invite/{code}`, a `no-store` response to the visitor's own click on a link.
+  // Essential: the visitor asked for the offer the link names, and keeping it until checkout is that
+  // service; never read by analytics, never an identifier of the friend. `fo_ref` holds the code and
+  // is `HttpOnly`; `fo_ref_n` is the digit `1` the saved-offer note reads, so it is not `HttpOnly`.
+  {
+    name: "fo_ref",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 30 * DAY },
+    purposeKey: "consent.cookies.referral.purpose",
+    spec: "050",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
+  },
+  {
+    name: "fo_ref_n",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 30 * DAY },
+    purposeKey: "consent.cookies.referralNote.purpose",
+    spec: "050",
+    scope: "Path=/; SameSite=Lax; Secure",
+  },
+  // The buyer's sign-in (spec 018 §14 C.3, C.4; `src/lib/auth/buyer.ts`): Auth.js's database
+  // session, 30 days and rolling; its CSRF cookie, which Auth.js writes without a `Max-Age`; and
+  // the return path the core keeps for one hour (`SameSite=None` because the surface has OAuth
+  // providers). Set only on the sign-in routes' `no-store` answers, while `account.open` is on.
+  {
+    name: "__Secure-fo-buyer.session-token",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 30 * DAY },
+    purposeKey: "consent.cookies.session.purpose",
+    spec: "018",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
+  },
+  {
+    name: "__Secure-fo-buyer.csrf-token",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "session" },
+    purposeKey: "consent.cookies.csrf.purpose",
+    spec: "018",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
+  },
+  {
+    name: "__Secure-fo-buyer.callback-url",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 60 * 60 },
+    purposeKey: "consent.cookies.signInReturn.purpose",
+    spec: "018",
+    scope: "Path=/; SameSite=None; HttpOnly; Secure",
+  },
+  // Spec 018 §14 A-founder-2026-10-25a S.2, S.3, S.8 (TASK-413): the buyer's provider sign-in.
+  // Set only after the buyer presses "Continue with Google" or "Continue with Apple", on the
+  // `no-store` answers of the start action and the callbacks. The three transient cookies carry
+  // Auth.js's `state`, PKCE verifier and `nonce` for 15 minutes, `SameSite=None` because Apple's
+  // callback is a cross-site `POST`; `pending-link` holds 32 random bytes (only their SHA-256 is
+  // stored) while an address the provider did not vouch for waits for its emailed link.
+  ...(
+    [
+      "__Secure-fo-buyer.state",
+      "__Secure-fo-buyer.pkce.code_verifier",
+      "__Secure-fo-buyer.nonce",
+    ] as const
+  ).map((name) => ({
+    name,
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 15 * 60 },
+    purposeKey: "consent.cookies.providerSignIn.purpose",
+    spec: "018",
+    scope: "Path=/api/auth/buyer; SameSite=None; HttpOnly; Secure",
+  })),
+  {
+    name: "__Secure-fo-buyer.pending-link",
+    kind: "cookie",
+    category: "essential",
+    consentRequired: false,
+    party: "first",
+    writer: "server",
+    serverScope: "uncached",
+    status: "set",
+    lifetime: { kind: "maxAge", seconds: 60 * 60 },
+    purposeKey: "consent.cookies.pendingLink.purpose",
+    spec: "018",
+    scope: "Path=/; SameSite=Lax; HttpOnly; Secure",
+  },
+  // Staff sign-in: admin (spec 012 §2.2, 12 hours, never extended, `Path=/admin`) and the florist
+  // pages (spec 011 §2, 30 days, rolling, `Path=/vendor`). Each surface has Auth.js's session and
+  // CSRF cookies and its return-path cookie, which Auth.js writes without a `Max-Age`. A path the
+  // shop never serves, so no buyer receives them.
+  ...(
+    [
+      ["__Secure-fo-admin", "/admin", 12 * 60 * 60, "012"],
+      ["__Secure-fo-florist", "/vendor", 30 * DAY, "011"],
+    ] as const
+  ).flatMap(([prefix, path, sessionSeconds, spec]) =>
+    (
+      [
+        [
+          "session-token",
+          "consent.cookies.staffSession.purpose",
+          sessionSeconds,
+        ],
+        ["csrf-token", "consent.cookies.csrf.purpose", undefined],
+        ["callback-url", "consent.cookies.signInReturn.purpose", undefined],
+      ] as const
+    ).map(([suffix, purposeKey, seconds]) => ({
+      name: `${prefix}.${suffix}`,
+      kind: "cookie",
+      category: "essential",
+      consentRequired: false,
+      party: "first",
+      writer: "server",
+      serverScope: "uncached",
+      status: "set",
+      lifetime:
+        seconds === undefined
+          ? { kind: "session" }
+          : { kind: "maxAge", seconds },
+      purposeKey,
+      spec,
+      scope: `Path=${path}; SameSite=Lax; HttpOnly; Secure`,
+    })),
+  ),
+  // Stripe.js sets these on checkout steps 3 and 4 while `payments.stripe` is on (spec 013 §8
+  // "Cookies", AC-36; X.8). Essential on the Art. 5(3) fraud-prevention exemption: they protect the
+  // payment the visitor asked for. The express panel on the product page loads Stripe.js with
+  // advanced fraud signals off, so it sets neither (spec 010 AC-97).
   {
     name: "__stripe_mid",
     kind: "cookie",
@@ -259,7 +484,7 @@ const REGISTER: readonly unknown[] = [
     consentRequired: false,
     party: "third",
     writer: "third-party-script",
-    status: "declared",
+    status: "set",
     lifetime: { kind: "maxAge", seconds: 395 * DAY },
     purposeKey: "consent.cookies.stripeMid.purpose",
     spec: "013",
@@ -272,7 +497,7 @@ const REGISTER: readonly unknown[] = [
     consentRequired: false,
     party: "third",
     writer: "third-party-script",
-    status: "declared",
+    status: "set",
     lifetime: { kind: "maxAge", seconds: 1800 },
     purposeKey: "consent.cookies.stripeSid.purpose",
     spec: "013",
@@ -286,7 +511,8 @@ const REGISTER: readonly unknown[] = [
     party: "third",
     writer: "third-party-script",
     status: "declared",
-    lifetime: { kind: "maxAge", seconds: 730 * DAY },
+    // Spec 023 §8, §13 Q7 (TASK-491): 12 months, not renewed (`cookie_update: false`).
+    lifetime: { kind: "maxAge", seconds: 365 * DAY },
     purposeKey: "consent.cookies.ga.purpose",
     spec: "004",
     scope: "Path=/; SameSite=Lax; Secure",
@@ -299,7 +525,8 @@ const REGISTER: readonly unknown[] = [
     party: "third",
     writer: "third-party-script",
     status: "declared",
-    lifetime: { kind: "maxAge", seconds: 730 * DAY },
+    // Spec 023 §8, §13 Q7 (TASK-491): 12 months, not renewed (`cookie_update: false`).
+    lifetime: { kind: "maxAge", seconds: 365 * DAY },
     purposeKey: "consent.cookies.gaContainer.purpose",
     spec: "004",
     scope: "Path=/; SameSite=Lax; Secure",
@@ -334,6 +561,20 @@ function consentLifetime(): { seconds: number; secondsOnReject: number } {
 export const CONSENT_ACCEPT_MAX_AGE_SECONDS = consentLifetime().seconds;
 /** 6 months on reject: shorter, so a refusal is revisited sooner than an acceptance (§8). */
 export const CONSENT_REJECT_MAX_AGE_SECONDS = consentLifetime().secondsOnReject;
+
+/** The remembered country's cookie (spec 004 §14 A-founder-2026-10-24a item 3; TASK-385). */
+export const DEST_COOKIE_NAME = "fo_dest";
+
+/** 180 days, read from the register row so the header and the disclosure cannot disagree. */
+export const DEST_COOKIE_MAX_AGE_SECONDS = ((): number => {
+  const entry = COOKIE_REGISTRY.find((row) => row.name === DEST_COOKIE_NAME);
+  if (entry?.lifetime.kind !== "maxAge") {
+    throw new Error(
+      "`fo_dest` must declare a `maxAge` lifetime (spec 004 §14 A-founder-2026-10-24a item 3)",
+    );
+  }
+  return entry.lifetime.seconds;
+})();
 
 /** Every declared name, wildcards included, in register order. */
 export function registeredCookieNames(): readonly string[] {

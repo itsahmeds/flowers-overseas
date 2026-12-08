@@ -35,29 +35,53 @@ export const providerIntentStatuses = [
 ] as const;
 export type ProviderIntentStatus = (typeof providerIntentStatuses)[number];
 
-/** The method types an intent may offer (spec 013 §13 Q5; BLIK is a row that is never available). */
-export const providerMethodTypes = ["card", "blik"] as const;
+/**
+ * The method types an intent may offer (spec 013 §13 Q5; BLIK is a row that is never available;
+ * `link` is §14 A-founder-2026-10-25a X.5's, offered exactly when `payments.method.link` is on).
+ */
+export const providerMethodTypes = [
+  "card",
+  "link",
+  "blik",
+  // Spec 014 §13 Q3 (TASK-502): rows that exist and are never offered at launch.
+  "p24",
+  "ideal",
+  "bancontact",
+  "klarna",
+] as const;
 export type ProviderMethodType = (typeof providerMethodTypes)[number];
 
 /** The modes that create an intent (spec 010 `checkoutMode()`); `demo` never reaches a provider. */
 export type PaymentOrderMode = "test" | "live";
 
 /**
- * The six non-personal facts an intent carries for Radar rules (spec 013 §5.2 "metadata", §13 Q4).
- * Nothing else: no name, no email, no address, no card message.
+ * The seven non-personal facts an intent carries for Radar rules (spec 013 §5.2 "metadata", §13
+ * Q4, as §14 A-founder-2026-10-22 item 3 amends them: one intent pays a purchase of one to five
+ * orders). Nothing else: no name, no email, no address, no card message.
  */
 export interface IntentMetadataInput {
-  readonly orderId: string;
+  /**
+   * Spec 049 §5.2 (TASK-481): what the intent pays for. Absent or `order`: a purchase, named by
+   * `purchaseId`; `subscription`: a prepaid plan, named by `subscriptionId` (`purchaseId` is then
+   * not sent).
+   */
+  readonly subject?: "order" | "subscription";
+  readonly subscriptionId?: string;
+  readonly purchaseId: string;
   readonly paymentId: string;
-  readonly destinationCountry: string;
+  /** The number of orders the intent pays for (1 to 5). */
+  readonly orderCount: number;
+  /** The distinct ISO 3166-1 alpha-2 destinations, in basket order. */
+  readonly destinationCountries: readonly [string, ...string[]];
   readonly buyerCountryDeclared: string;
   readonly isFirstOrder: boolean;
   readonly orderMode: PaymentOrderMode;
 }
 
 /**
- * What a lifecycle hands a provider to create an intent. Read from the **order**, never from a
- * request (AC-1, AC-9): `amount` is the order's `buyer_total_minor` and `buyer_currency_code`.
+ * What a lifecycle hands a provider to create an intent. Read from the **purchase**, never from a
+ * request (AC-1, AC-9; §14 A-founder-2026-10-22 item 3): `amount` is `purchase.total_minor` and
+ * `purchase.buyer_currency_code`.
  */
 export interface CreateIntentInput {
   readonly amount: Money;
@@ -66,7 +90,7 @@ export interface CreateIntentInput {
   /** `paymentMethodTypesFor()` (`methods.ts`); never empty. */
   readonly methodTypes: readonly [ProviderMethodType, ...ProviderMethodType[]];
   readonly metadata: IntentMetadataInput;
-  /** The order reference, `orderReference(orderId)` (spec 010 §14 A2.1). */
+  /** The orders' references in basket order, joined by ", " (spec 010 §14 A2.1; item 3). */
   readonly description: string;
   /** `pi:create:{paymentId}` (spec 013 §5.2, step 3). */
   readonly idempotencyKey: string;
@@ -90,6 +114,16 @@ export interface ProviderIntent {
   readonly cardLast4?: string;
   readonly threeDsOutcome?: string;
   readonly riskScore?: number;
+  /**
+   * Spec 021 §12 (c) (TASK-494): the provider's own fraud facts on the latest charge, read by
+   * `riskFactsFor`. Each is absent when the provider reports none. Never logged or stored raw:
+   * the card fingerprint reaches the risk module only to be hashed.
+   */
+  readonly riskLevel?: string;
+  readonly outcomeType?: string;
+  readonly cardCountry?: string;
+  readonly cardFingerprint?: string;
+  readonly wallet?: string;
   readonly livemode: boolean;
   readonly captureBefore?: Date;
   readonly lastDecline?: ProviderDecline;
@@ -112,6 +146,55 @@ export interface ProviderRefund {
   readonly status: ProviderRefundStatus;
   readonly amount: Money;
   readonly failureCode?: string;
+  /**
+   * Our `refund` row's id, read back from the refund's own metadata (`refund_id`), so a refund
+   * whose create response was lost is still matched to its row (spec 013 §5.2 "Refunds").
+   */
+  readonly refundId?: string;
+}
+
+/**
+ * The four dispute states this spec keeps (`payment_dispute.status`, spec 002 §14 A7.5): every
+ * provider state that still waits on a decision is `open`; a decision is `won` or `lost`; an
+ * inquiry closed without a chargeback is `closed`.
+ */
+export const providerDisputeStatuses = [
+  "open",
+  "won",
+  "lost",
+  "closed",
+] as const;
+export type ProviderDisputeStatus = (typeof providerDisputeStatuses)[number];
+
+/** A bank dispute on a charge, reduced to the fields spec 013 §5.2 "Disputes" reads. */
+export interface ProviderDispute {
+  readonly ref: string;
+  /** The intent the disputed charge paid: how the dispute finds its payment. */
+  readonly intentRef: string;
+  readonly status: ProviderDisputeStatus;
+  readonly amount: Money;
+  /** The provider's reason code (`fraudulent`, `general`), never free text. */
+  readonly reason: string;
+  readonly evidenceDueBy?: Date;
+  readonly openedAt: Date;
+}
+
+/**
+ * An early fraud warning from the card network (spec 021 §5.2 "After routing: early fraud
+ * warnings", §12 requirement (e) on spec 013; TASK-495), reduced to `EarlyFraudWarningV1`'s
+ * fields plus the intent its charge paid. No personal field exists on the object.
+ */
+export interface ProviderEarlyFraudWarning {
+  readonly ref: string;
+  /** The charge the warning is about (`ch_…`). */
+  readonly chargeRef: string;
+  /** The intent the charge paid: how the warning finds its payment. */
+  readonly intentRef: string;
+  /** The network's fraud type code (`misc`, `unauthorized_use_of_card`), never free text. */
+  readonly fraudType: string;
+  readonly actionable: boolean;
+  readonly livemode: boolean;
+  readonly createdAt: Date;
 }
 
 /** Refund metadata: ids and a reason, never personal data (spec 013 §5.2 "Refunds"). */
@@ -119,6 +202,15 @@ export interface RefundMetadataInput {
   readonly orderId: string;
   readonly refundId: string;
   readonly reason: string;
+}
+
+/**
+ * The provider-level refund reason for one of ours (spec 021 §5.1 A11 (b)): `fraud_confirmed` is
+ * `fraudulent`, which Stripe documents adds the card and email to Radar's block lists; every other
+ * reason sends none. Shared by the adapter and the fake, so the suites see what Stripe would.
+ */
+export function providerRefundReason(reason: string): "fraudulent" | null {
+  return reason === "fraud_confirmed" ? "fraudulent" : null;
 }
 
 /** A verified provider event, reduced to the fields this spec reads. */
@@ -229,11 +321,52 @@ export function minorUnitsForProvider(units: number | bigint): number {
   return units;
 }
 
+/**
+ * What `balanceFacts` is asked about (spec 030b §5.2 `BalanceSourceSchema`): the intent a payment
+ * was made with (the adapter reads the charge id from it), a refund, or a dispute.
+ */
+export const balanceSourceKinds = ["intent", "refund", "dispute"] as const;
+export type BalanceSourceKind = (typeof balanceSourceKinds)[number];
+
+export interface BalanceSource {
+  readonly kind: BalanceSourceKind;
+  readonly ref: string;
+}
+
+/**
+ * One balance transaction as the provider reports it (spec 030b §2.2, §5.1): the settled amount,
+ * the fee and the net in the settlement currency, signed (a refund is negative), with the
+ * presentment amount where the provider gives it and its exchange rate as received text. Ids,
+ * amounts, currencies, rates and dates only: no billing detail, because no charge object is read.
+ */
+export interface ProviderBalanceFact {
+  readonly providerTxnRef: string;
+  /** The charge, refund or dispute the transaction belongs to (`ch_…`, `re_…`, `dp_…`). */
+  readonly sourceRef: string;
+  readonly providerType: string;
+  readonly reportingCategory: string;
+  /** What the buyer paid in their currency; `null` where the provider does not report it. */
+  readonly presentment: {
+    readonly amountMinor: number;
+    readonly currency: CurrencyCode;
+  } | null;
+  readonly amountMinor: number;
+  readonly feeMinor: number;
+  readonly netMinor: number;
+  readonly settlementCurrency: CurrencyCode;
+  /** The provider's exchange rate exactly as a decimal string (`1.15512`), or `null`. */
+  readonly exchangeRate: string | null;
+  readonly createdAt: Date;
+  /** `YYYY-MM-DD` (UTC) when the funds become available, or `null`. */
+  readonly availableOn: string | null;
+  readonly livemode: boolean;
+}
+
 /** Header names are matched case-insensitively, as HTTP does. */
 export type WebhookHeaders = Readonly<Record<string, string | undefined>>;
 
 export interface PaymentProvider {
-  readonly name: "stripe" | "mollie" | "fake";
+  readonly name: "stripe" | "mollie" | "airwallex" | "fake";
   createIntent(
     input: CreateIntentInput,
   ): Promise<ProviderIntent | ProviderFailure>;
@@ -252,6 +385,25 @@ export interface PaymentProvider {
     idempotencyKey: string,
     metadata: RefundMetadataInput,
   ): Promise<ProviderRefund | ProviderFailure>;
+  /** One refund as the provider holds it now (`refund.*` webhooks; spec 013 §5.2). */
+  retrieveRefund(ref: string): Promise<ProviderRefund | ProviderFailure>;
+  /** Every refund of one charge (`charge.refunded`), oldest first. */
+  listChargeRefunds(
+    chargeRef: string,
+  ): Promise<readonly ProviderRefund[] | ProviderFailure>;
+  /** One dispute as the provider holds it now (`charge.dispute.*`; spec 013 §5.2). */
+  retrieveDispute(ref: string): Promise<ProviderDispute | ProviderFailure>;
+  /** One early fraud warning (`radar.early_fraud_warning.created`; spec 021 §5.2, TASK-495). */
+  retrieveEarlyFraudWarning(
+    ref: string,
+  ): Promise<ProviderEarlyFraudWarning | ProviderFailure>;
+  /**
+   * The early fraud warnings on the charges of one intent, oldest first (spec 021's D2: the gate
+   * reads `efwReceived` from it through `riskFactsFor`).
+   */
+  listEarlyFraudWarnings(
+    intentRef: string,
+  ): Promise<readonly ProviderEarlyFraudWarning[] | ProviderFailure>;
   verifyAndParseWebhook(
     rawBody: string,
     headers: WebhookHeaders,
@@ -260,6 +412,13 @@ export interface PaymentProvider {
   listEventsSince(
     since: Date,
   ): Promise<readonly ProviderEvent[] | ProviderFailure>;
+  /**
+   * The balance transactions of one source (spec 030b §5.2), oldest first. An empty list means
+   * the provider has not settled it yet: the caller retries. Never reads a charge object.
+   */
+  balanceFacts(
+    source: BalanceSource,
+  ): Promise<readonly ProviderBalanceFact[] | ProviderFailure>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -286,6 +445,17 @@ export interface PaymentProviderHarness {
   simulateHold(ref: string): Promise<void>;
   /** The bank declines with `code`; the intent returns to `requires_payment_method`. */
   simulateDecline(ref: string, code: string): Promise<void>;
+  /** The charge the provider made when `intentRef` was paid (what `charge.*` events name). */
+  chargeRefOf(intentRef: string): Promise<string>;
+  /** The bank opens a dispute on the paid intent's charge; returns the dispute's reference. */
+  simulateDispute(intentRef: string, reason: string): Promise<string>;
+  /** The bank decides an open dispute. */
+  simulateDisputeOutcome(ref: string, outcome: "won" | "lost"): Promise<void>;
+  /** The card network reports the paid intent's charge as fraud; returns the warning's reference. */
+  simulateEarlyFraudWarning(
+    intentRef: string,
+    fraudType: string,
+  ): Promise<string>;
   /** The provider emits an event of `type` about `objectRef` at `createdAt`. */
   simulateEvent(
     type: string,
@@ -357,9 +527,10 @@ function contractInput(
     captureMethod: "automatic",
     methodTypes: ["card"],
     metadata: {
-      orderId: CONTRACT_ORDER_ID,
+      purchaseId: CONTRACT_ORDER_ID,
       paymentId: CONTRACT_PAYMENT_ID,
-      destinationCountry: "PL",
+      orderCount: 1,
+      destinationCountries: ["PL"],
       buyerCountryDeclared: "GB",
       isFirstOrder: true,
       orderMode: "test",
@@ -671,6 +842,135 @@ export const PAYMENT_PROVIDER_CONTRACT: readonly PaymentProviderContractCase[] =
       },
     },
     {
+      name: "refund lookup: a refund reads back by its reference and by its charge, with our refund id; an unknown one is not_found",
+      async run(harness) {
+        const paid = await createdIntent(harness, {
+          amount: { amountMinor: 5000, currency: "PLN" },
+          idempotencyKey: freshKey("pi:create"),
+        });
+        await harness.simulateSuccess(paid.ref);
+        const refundId = "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+        const made = await harness.provider.refund(
+          paid.ref,
+          { amountMinor: 1200, currency: "PLN" },
+          freshKey("refund"),
+          { orderId: CONTRACT_ORDER_ID, refundId, reason: "goodwill" },
+        );
+        check(!isProviderFailure(made), "refund: not a failure");
+        const read = await harness.provider.retrieveRefund(made.ref);
+        check(!isProviderFailure(read), "retrieveRefund: not a failure");
+        same(read.ref, made.ref, "retrieveRefund: ref");
+        same(read.intentRef, paid.ref, "retrieveRefund: intent");
+        same(read.refundId, refundId, "retrieveRefund: our refund id");
+        same(
+          read.amount,
+          { amountMinor: 1200, currency: "PLN" },
+          "retrieveRefund: amount",
+        );
+        const listed = await harness.provider.listChargeRefunds(
+          await harness.chargeRefOf(paid.ref),
+        );
+        check(!isProviderFailure(listed), "listChargeRefunds: not a failure");
+        same(
+          listed.map((refund) => [refund.ref, refund.refundId]),
+          [[made.ref, refundId]],
+          "listChargeRefunds: the one refund",
+        );
+        failureOf(
+          await harness.provider.retrieveRefund(`${made.ref}_missing`),
+          "not_found",
+          "retrieveRefund unknown",
+        );
+      },
+    },
+    {
+      name: "dispute lookup: a dispute reads back open with its intent, amount and reason, then won or lost; an unknown one is not_found",
+      async run(harness) {
+        for (const outcome of ["won", "lost"] as const) {
+          const paid = await createdIntent(harness, {
+            amount: { amountMinor: 8800, currency: "EUR" },
+            idempotencyKey: freshKey("pi:create"),
+          });
+          await harness.simulateSuccess(paid.ref);
+          const ref = await harness.simulateDispute(paid.ref, "fraudulent");
+          const open = await harness.provider.retrieveDispute(ref);
+          check(!isProviderFailure(open), "retrieveDispute: not a failure");
+          same(open.ref, ref, "retrieveDispute: ref");
+          same(open.intentRef, paid.ref, "retrieveDispute: intent");
+          same(open.status, "open", "retrieveDispute: open");
+          same(
+            open.amount,
+            { amountMinor: 8800, currency: "EUR" },
+            "retrieveDispute: amount",
+          );
+          same(open.reason, "fraudulent", "retrieveDispute: reason");
+          await harness.simulateDisputeOutcome(ref, outcome);
+          const decided = await harness.provider.retrieveDispute(ref);
+          check(!isProviderFailure(decided), "decided: not a failure");
+          same(decided.status, outcome, `retrieveDispute: ${outcome}`);
+          failureOf(
+            await harness.provider.retrieveDispute(`${ref}_missing`),
+            "not_found",
+            "retrieveDispute unknown",
+          );
+        }
+      },
+    },
+    {
+      name: "early fraud warning lookup: a warning reads back with its charge, intent and fraud type, and is listed by its intent; an unknown one is not_found (spec 021, TASK-495)",
+      async run(harness) {
+        const paid = await createdIntent(harness, {
+          amount: { amountMinor: 6100, currency: "EUR" },
+          idempotencyKey: freshKey("pi:create"),
+        });
+        await harness.simulateSuccess(paid.ref);
+        const none = await harness.provider.listEarlyFraudWarnings(paid.ref);
+        check(
+          !isProviderFailure(none),
+          "listEarlyFraudWarnings: not a failure",
+        );
+        same(none.length, 0, "listEarlyFraudWarnings: none before");
+        const ref = await harness.simulateEarlyFraudWarning(
+          paid.ref,
+          "unauthorized_use_of_card",
+        );
+        const read = await harness.provider.retrieveEarlyFraudWarning(ref);
+        check(
+          !isProviderFailure(read),
+          "retrieveEarlyFraudWarning: not a failure",
+        );
+        same(read.ref, ref, "retrieveEarlyFraudWarning: ref");
+        same(read.intentRef, paid.ref, "retrieveEarlyFraudWarning: intent");
+        same(
+          read.chargeRef,
+          await harness.chargeRefOf(paid.ref),
+          "retrieveEarlyFraudWarning: charge",
+        );
+        same(
+          read.fraudType,
+          "unauthorized_use_of_card",
+          "retrieveEarlyFraudWarning: fraud type",
+        );
+        same(
+          read.livemode,
+          harness.livemode,
+          "retrieveEarlyFraudWarning: livemode",
+        );
+        const listed = await harness.provider.listEarlyFraudWarnings(paid.ref);
+        check(!isProviderFailure(listed), "listed: not a failure");
+        same(
+          listed.map((warning) => warning.ref),
+          [ref],
+          "listEarlyFraudWarnings: the one warning",
+        );
+        failureOf(
+          await harness.provider.retrieveEarlyFraudWarning(`${ref}_missing`),
+          "not_found",
+          "retrieveEarlyFraudWarning unknown",
+        );
+      },
+    },
+    {
       name: "webhook: a signed event parses; a tampered body, a missing or malformed header and a stale signature do not",
       async run(harness) {
         const created = await createdIntent(harness, {
@@ -717,6 +1017,69 @@ export const PAYMENT_PROVIDER_CONTRACT: readonly PaymentProviderContractCase[] =
         );
         check(isSignatureInvalid(staleResult), "stale signature: refused");
         same(staleResult.reason, "stale_timestamp", "stale signature: reason");
+      },
+    },
+    {
+      name: "balance: a paid intent has one charge fact whose net is amount minus fee, settled in EUR; a refund has a negative one; an unknown intent is not_found",
+      async run(harness) {
+        const paid = await createdIntent(harness, {
+          amount: { amountMinor: 6000, currency: "EUR" },
+          idempotencyKey: freshKey("pi:create"),
+        });
+        await harness.simulateSuccess(paid.ref);
+        const charge = await harness.chargeRefOf(paid.ref);
+        const facts = await harness.provider.balanceFacts({
+          kind: "intent",
+          ref: paid.ref,
+        });
+        check(!isProviderFailure(facts), "balanceFacts: not a failure");
+        same(facts.length, 1, "balanceFacts: one fact");
+        const [fact] = facts;
+        check(fact !== undefined, "balanceFacts: the fact");
+        same(fact.sourceRef, charge, "balance: source is the charge");
+        same(fact.reportingCategory, "charge", "balance: category");
+        same(fact.amountMinor, 6000, "balance: settled amount");
+        same(fact.settlementCurrency, "EUR", "balance: settlement currency");
+        check(fact.feeMinor > 0, "balance: a fee");
+        same(fact.netMinor, fact.amountMinor - fact.feeMinor, "balance: net");
+        same(fact.livemode, harness.livemode, "balance: livemode");
+        check(fact.providerTxnRef.length > 0, "balance: a reference");
+
+        const refund = await harness.provider.refund(
+          paid.ref,
+          { amountMinor: 1000, currency: "EUR" },
+          freshKey("refund"),
+          {
+            orderId: CONTRACT_ORDER_ID,
+            refundId: "5c8d7e6f-1a2b-4c3d-9e8f-0a1b2c3d4e5f",
+            reason: "goodwill",
+          },
+        );
+        check(!isProviderFailure(refund), "refund: not a failure");
+        const refundFacts = await harness.provider.balanceFacts({
+          kind: "refund",
+          ref: refund.ref,
+        });
+        check(!isProviderFailure(refundFacts), "refund facts: not a failure");
+        same(
+          refundFacts.map((item) => [
+            item.sourceRef,
+            item.reportingCategory,
+            item.amountMinor,
+            item.netMinor - item.amountMinor + item.feeMinor,
+          ]),
+          [[refund.ref, "refund", -1000, 0]],
+          "refund facts: one negative refund fact",
+        );
+
+        failureOf(
+          await harness.provider.balanceFacts({
+            kind: "intent",
+            ref: "pi_contract_unknown",
+          }),
+          "not_found",
+          "balanceFacts unknown",
+        );
       },
     },
     {

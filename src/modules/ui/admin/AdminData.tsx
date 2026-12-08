@@ -212,14 +212,20 @@ export function AdminTable({
   columns,
   children,
   foot,
+  caption,
 }: {
   readonly columns: readonly AdminColumn[];
   readonly children: ReactNode;
   readonly foot?: ReactNode;
+  /** The table's `<caption>`, read by assistive technology (spec 030b AC-34: money tables). */
+  readonly caption?: string;
 }): ReactElement {
   return (
     <div className="bg-card overflow-hidden rounded-[12px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
       <table className="w-full border-collapse text-[14px]">
+        {caption === undefined ? null : (
+          <caption className="sr-only">{caption}</caption>
+        )}
         <thead>
           <tr>
             {columns.map((column) => (
@@ -259,20 +265,24 @@ export function AdminTable({
 
 /**
  * A table row; `highlight` is the expanded or new row (`tr.new`, sage wash); `muted` is a row
- * that cannot act, in the quiet ink (`tr.muted`: the flags page's orphaned key).
+ * that cannot act, in the quiet ink (`tr.muted`: the flags page's orphaned key); `danger` is a
+ * row that names a fault in its text (`tr.mis`, blush: the feeds page's mismatch rows).
  */
 export function AdminRow({
   highlight = false,
   muted = false,
+  danger = false,
   children,
 }: {
   readonly highlight?: boolean;
   readonly muted?: boolean;
+  readonly danger?: boolean;
   readonly children: ReactNode;
 }): ReactElement {
   const classes = [
     highlight ? "[&>td]:bg-sage-wash" : "",
     muted ? "[&>td]:text-ink-3" : "",
+    danger ? "[&>td]:bg-blush" : "",
   ]
     .filter((name) => name !== "")
     .join(" ");
@@ -355,14 +365,18 @@ export function AdminNote({
 /** A link inside a table (`.ad-a`). */
 export function AdminTableLink({
   href,
+  label,
   children,
 }: {
   readonly href: string;
+  /** The link's accessible name where the visible text alone says too little. */
+  readonly label?: string;
   readonly children: ReactNode;
 }): ReactElement {
   return (
     <a
       href={href}
+      aria-label={label}
       className="text-link inline-flex min-h-[24px] items-center text-[14px] font-bold underline underline-offset-[3px]"
     >
       {children}
@@ -441,13 +455,17 @@ export function AdminDiff({
   columnLabel,
   beforeLabel,
   afterLabel,
-  maskedLabel,
+  maskedLabel = "",
+  fieldNames = "code",
 }: {
   readonly rows: readonly AdminDiffRow[];
   readonly columnLabel: string;
   readonly beforeLabel: string;
   readonly afterLabel: string;
-  readonly maskedLabel: string;
+  /** Needed only where a row can be masked (the audit log). */
+  readonly maskedLabel?: string;
+  /** `text`: the first column names a form field in words, bold (`.ad-diff .f`), not a column. */
+  readonly fieldNames?: "code" | "text";
 }): ReactElement {
   const head =
     "border-rule text-ink-3 border-b px-[10px] py-[6px] text-start align-top text-[11px] font-bold tracking-[0.08em] uppercase";
@@ -471,7 +489,13 @@ export function AdminDiff({
         {rows.map((row) => (
           <tr key={row.column}>
             <td className={cell}>
-              <code>{row.column}</code>
+              {fieldNames === "text" ? (
+                <span className="text-ink font-bold whitespace-nowrap">
+                  {row.column}
+                </span>
+              ) : (
+                <code>{row.column}</code>
+              )}
             </td>
             <td className={`${cell} bg-blush`}>
               <DiffValue cell={row.before} maskedLabel={maskedLabel} />
@@ -511,9 +535,12 @@ export function AdminCardRow({
   line2,
   line3,
   href,
+  label,
   highlight = false,
   children,
 }: {
+  /** The card link's accessible name where its lines alone say too little. */
+  readonly label?: string;
   readonly line1: ReactNode;
   /** A second chip line under the first (the order queue's status). */
   readonly subline?: ReactNode;
@@ -540,7 +567,7 @@ export function AdminCardRow({
   return href === undefined ? (
     <div className={className}>{body}</div>
   ) : (
-    <a href={href} className={className}>
+    <a href={href} aria-label={label} className={className}>
       {body}
     </a>
   );
@@ -560,4 +587,177 @@ export function AdminEmpty({
       {children}
     </div>
   );
+}
+
+/* ---------------------------------------------------------------- status tabs */
+
+/** One tab of the status tabs: a link to a filtered view, with its count. */
+export interface AdminTab {
+  readonly key: string;
+  readonly label: string;
+  /** The count beside the label; a tab bar of pages (spec 030b's florist tabs) has none. */
+  readonly count?: string;
+  readonly href: string;
+  readonly current: boolean;
+}
+
+/**
+ * The status tabs (`.ad-tabs`, TASK-221): links, never buttons, so each tab is a URL; the
+ * current one carries `aria-current="page"` and the ink underline. One line that scrolls
+ * sideways at 390.
+ */
+export function AdminTabs({
+  label,
+  tabs,
+}: {
+  readonly label: string;
+  readonly tabs: readonly AdminTab[];
+}): ReactElement {
+  return (
+    <nav
+      aria-label={label}
+      className="border-rule flex gap-[2px] overflow-x-auto border-b md:flex-wrap"
+    >
+      {tabs.map((tab) => (
+        <a
+          key={tab.key}
+          href={tab.href}
+          {...(tab.current ? { "aria-current": "page" as const } : {})}
+          className={`-mb-px inline-flex min-h-[38px] flex-none items-center gap-[6px] border-b-2 px-[12px] text-[14px] no-underline ${
+            tab.current
+              ? "border-ink text-ink font-bold"
+              : "text-ink-2 border-transparent"
+          }`}
+        >
+          {tab.label}
+          {tab.count === undefined ? null : (
+            <span className="text-ink-3 text-[12px] font-normal tabular-nums">
+              {tab.count}
+            </span>
+          )}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/* ---------------------------------------------------------------- form fields */
+
+/** The control classes of a 36 px admin field (`.ad-in`); `bad` adds the danger edge. */
+export function adminControlClass(bad: boolean): string {
+  return `${FIELD_CONTROL} w-full min-w-0 ${bad ? "border-danger shadow-[inset_0_0_0_1px_var(--color-danger)]" : ""}`;
+}
+
+/**
+ * One labelled form field (`.ad-f`): the uppercase label, the control, a quiet hint and the
+ * field error (`.ad-ferr`), each tied to the control by `aria-describedby` and, for the error,
+ * `aria-invalid`. `full` spans the form's two columns (`.ad-f.full`).
+ */
+export function AdminField({
+  id,
+  label,
+  hint,
+  error,
+  schemaMessage,
+  full = false,
+  children,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
+  /** The validating schema's own words under the error (`.ad-schema`, spec 012b AC-24). */
+  readonly schemaMessage?: string | undefined;
+  readonly full?: boolean;
+  readonly children: ReactNode;
+}): ReactElement {
+  return (
+    <div
+      className={`grid min-w-0 content-start gap-[4px] ${full ? "col-span-full" : ""}`}
+    >
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label}
+      </label>
+      {children}
+      <AdminFieldNotes
+        id={id}
+        hint={hint}
+        error={error}
+        schemaMessage={schemaMessage}
+      />
+    </div>
+  );
+}
+
+/** A field's error, the schema's words under it, and its hint, in the order `.ad-f` draws them. */
+export function AdminFieldNotes({
+  id,
+  hint,
+  error,
+  schemaMessage,
+}: {
+  readonly id: string;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
+  readonly schemaMessage?: string | undefined;
+}): ReactElement {
+  return (
+    <>
+      {error === undefined ? null : (
+        <p id={`${id}-error`} className="text-danger text-[13px] font-bold">
+          {error}
+        </p>
+      )}
+      {schemaMessage === undefined ? null : (
+        <AdminSchemaMessage id={`${id}-schema`}>
+          {schemaMessage}
+        </AdminSchemaMessage>
+      )}
+      {hint === undefined ? null : (
+        <p id={`${id}-hint`} className="text-ink-3 text-[13px] leading-[1.45]">
+          {hint}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** A validating schema's own message, verbatim, in code type (`.ad-schema`). */
+export function AdminSchemaMessage({
+  id,
+  children,
+}: {
+  readonly id?: string;
+  readonly children: ReactNode;
+}): ReactElement {
+  return (
+    <p
+      {...(id === undefined ? {} : { id })}
+      className="text-ink-3 text-[12.5px] [overflow-wrap:anywhere]"
+    >
+      <code className="bg-paper-2 text-ink-2 rounded-md px-[4px] text-[12px]">
+        {children}
+      </code>
+    </p>
+  );
+}
+
+/** The `aria-describedby` and `aria-invalid` a control inside `AdminField` carries. */
+export function adminFieldAria(
+  id: string,
+  hint: string | undefined,
+  error: string | undefined,
+  schemaMessage?: string,
+): { "aria-describedby"?: string; "aria-invalid"?: true } {
+  const described = [
+    error === undefined ? undefined : `${id}-error`,
+    schemaMessage === undefined ? undefined : `${id}-schema`,
+    hint === undefined ? undefined : `${id}-hint`,
+  ].filter((entry) => entry !== undefined);
+  return {
+    ...(described.length === 0
+      ? {}
+      : { "aria-describedby": described.join(" ") }),
+    ...(error === undefined ? {} : { "aria-invalid": true as const }),
+  };
 }

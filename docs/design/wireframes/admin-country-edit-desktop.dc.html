@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,100;1,9..144,300,100&family=Alegreya+Sans:wght@400;700&family=Caveat:wght@500&family=Newsreader:opsz,wght@6..72,500&display=swap">
+  <style>
+:root{
+  --color-paper: oklch(99.8% 0.002 85);
+  --color-paper-2: oklch(98.9% 0.006 85);
+  --color-paper-3: oklch(96.6% 0.01 85);
+  --color-card: oklch(100% 0 0);
+  --color-ink: oklch(25% 0.06 285);
+  --color-ink-2: oklch(42% 0.05 285);
+  --color-ink-3: oklch(50% 0.04 285);
+  --color-rule: oklch(89% 0.02 285);
+  --color-accent: oklch(54% 0.2 30);
+  --color-accent-strong: oklch(47% 0.19 30);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-sky: oklch(48% 0.16 262);
+  --color-sky-strong: oklch(40% 0.15 262);
+  --color-sun: oklch(87% 0.15 92);
+  --color-stem: oklch(44% 0.1 155);
+  --color-blush: oklch(93.5% 0.04 30);
+  --color-butter: oklch(96.5% 0.055 95);
+  --color-sage-wash: oklch(94% 0.03 250);
+  --color-leaf-wash: oklch(94.5% 0.04 155);
+  --color-logo-ink: oklch(19% 0.01 250);
+  --color-logo-accent: oklch(42% 0.1 155);
+  --color-shade: oklch(25% 0.06 285 / 0.12);
+  --color-scrim: oklch(25% 0.06 285 / 0.45);
+  --color-field-edge: oklch(62% 0.035 285);
+  --color-success: oklch(44% 0.1 155);
+  --color-warning: oklch(48% 0.11 75);
+  --color-danger: oklch(47% 0.19 30);
+  --color-danger-strong: oklch(40% 0.17 30);
+  --color-on-success: var(--color-accent-ink);
+  --color-on-warning: var(--color-accent-ink);
+  --color-on-danger: var(--color-accent-ink);
+  --color-photo-stop-1: oklch(97% 0.012 85);
+  --color-photo-stop-2: oklch(94.5% 0.02 60);
+  --color-photo-stop-3: oklch(91.5% 0.03 40);
+  --color-photo-ink: oklch(42% 0.05 285);
+  --color-photo: linear-gradient(160deg, var(--color-photo-stop-1) 0%, var(--color-photo-stop-2) 50%, var(--color-photo-stop-3) 100%);
+  --color-surface: var(--color-paper);
+  --color-surface-raised: var(--color-paper-2);
+  --color-surface-muted: var(--color-paper-3);
+  --color-surface-card: var(--color-card);
+  --color-surface-inverse: var(--color-ink);
+  --color-ink-muted: var(--color-ink-2);
+  --color-ink-subtle: var(--color-ink-3);
+  --color-on-inverse: var(--color-paper);
+  --color-on-inverse-accent: var(--color-sun);
+  --color-brand: var(--color-accent);
+  --color-on-brand: var(--color-accent-ink);
+  --color-on-accent: var(--color-accent-ink);
+  --color-link: var(--color-sky);
+  --color-link-strong: var(--color-sky-strong);
+  --color-eyebrow: var(--color-sky);
+  --color-mark: var(--color-sky);
+  --color-selected: var(--color-sky);
+  --color-on-selected: var(--color-card);
+  --color-included: var(--color-stem);
+  --color-border: var(--color-rule);
+  --color-border-strong: var(--color-ink-3);
+  --color-border-emphasis: var(--color-ink);
+  --color-focus: var(--color-accent);
+  --airmail-edge: repeating-linear-gradient(135deg, var(--color-accent) 0 12px, var(--color-card) 12px 18px, var(--color-sky) 18px 30px, var(--color-card) 30px 36px);
+  --airmail-edge-size: 7px;
+  --airmail-edge-size-footer: 9px;
+  --letter-lines: repeating-linear-gradient(to bottom, transparent 0 47px, var(--color-rule) 47px 48px);
+  --card-lines: repeating-linear-gradient(to bottom, transparent 0 37px, var(--color-rule) 37px 38px);
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --font-logo: "Newsreader", Georgia, serif;
+  --font-weight-display-hero: 400;
+  --font-weight-display: 400;
+  --font-weight-display-em: 300;
+  --font-weight-body: 400;
+  --font-weight-medium: 400;
+  --font-weight-bold: 700;
+  --font-weight-hand: 500;
+  --font-variation-display: "SOFT" 100;
+  --font-variation-display-hero: "SOFT" 100, "opsz" 144;
+  --text-hero: 90px;
+  --text-hero-s: 50px;
+  --text-display: 84px;
+  --text-display-s: 42px;
+  --text-title: 68px;
+  --text-title-s: 44px;
+  --text-3xl: 54px;
+  --text-3xl-s: 32px;
+  --text-2xl: 44px;
+  --text-2xl-s: 30px;
+  --text-stamp: 72px;
+  --text-xl: 34px;
+  --text-lg: 27px;
+  --text-lg-s: 23px;
+  --text-hand: 31px;
+  --text-md: 23px;
+  --text-h3: 21px;
+  --text-h3-s: 18px;
+  --text-body: 18px;
+  --text-body-s: 17px;
+  --text-ui: 16px;
+  --text-sm: 15px;
+  --text-fine: 14px;
+  --text-xs: 13px;
+  --line-height-hero: 0.96;
+  --line-height-display: 0.98;
+  --line-height-heading: 1.04;
+  --line-height-title: 1.2;
+  --line-height-body: 1.55;
+  --line-height-tight: 1.4;
+  --tracking-hero: -0.03em;
+  --tracking-display: -0.015em;
+  --tracking-label: 0.14em;
+  --tracking-wordmark: 0.04em;
+  --measure: 58ch;
+  --measure-lede: 46ch;
+  --text-hero-fluid: clamp(50px, min(5.2vw, 8.6vh), 76px); /* spec 004 §14 A23 clause 9 */
+  --text-display-fluid: clamp(42px, min(5vw, 8vh), 70px); /* spec 004 §14 A23 clause 9 */
+  --text-title-fluid: clamp(44px, min(4.2vw, 6.8vh), 58px); /* spec 004 §14 A23 clause 9 */
+  --text-3xl-fluid: clamp(32px, min(3.6vw, 5.8vh), 46px); /* spec 004 §14 A23 clause 9 */
+  --text-2xl-fluid: clamp(30px, 3vw, 38px); /* spec 004 §14 A23 clause 9 */
+  --text-lede-fluid: clamp(18px, 1.5vw, 21px);
+  --section-fluid: clamp(64px, min(7vw, 11vh), 104px); /* spec 004 §14 A23 clause 9 */
+  --gutter-fluid: clamp(20px, 4vw, 56px);
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-sm2: 12px;
+  --space-md: 16px;
+  --space-md2: 20px;
+  --space-lg: 24px;
+  --space-lg2: 32px;
+  --space-xl: 40px;
+  --space-xl2: 56px;
+  --space-section-s: 64px;
+  --space-2xl: 72px;
+  --space-3xl: 128px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 40px;
+  --spacing-2xl: 72px;
+  --spacing-3xl: 128px;
+  --page-max: 1328px;
+  --gutter: 56px;
+  --gutter-s: 20px;
+  --target-min: 44px;
+  --control-md: 54px;
+  --control-sm: 44px;
+  --control-send: 60px;
+  --field-height: 46px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-letter: 6px;
+  --radius-field: 10px;
+  --radius-chip: 12px;
+  --radius-photo-s: 14px;
+  --radius-photo: 18px;
+  --radius-hero: 28px;
+  --radius-full: 9999px;
+  --radius-arch: 999px 999px 14px 14px;
+  --shadow-xs: 0 1px 2px var(--color-shade);
+  --shadow-sm: 0 1px 2px var(--color-shade), 0 2px 8px var(--color-shade);
+  --shadow-md: 0 2px 4px var(--color-shade), 0 8px 24px var(--color-shade);
+  --shadow-letter: 0 1px 1px var(--color-shade), 0 22px 44px -12px var(--color-shade);
+  --shadow-paper: 0 2px 2px var(--color-shade), 0 22px 40px -16px var(--color-shade);
+  --shadow-stamp: 0 8px 14px var(--color-shade);
+  --shadow-sticky: 0 -10px 24px -14px var(--color-shade);
+  --rule: 1px solid var(--color-rule);
+  --rule-field: 1.5px solid var(--color-field-edge);
+  --focus-ring: 2.5px solid var(--color-focus);
+  --focus-offset: 3px;
+  --tilt-letter: -0.8deg;
+  --tilt-letter-s: -0.6deg;
+  --tilt-ps: 0.8deg;
+  --tilt-card: -2.5deg;
+  --tilt-postmark: -9deg;
+  --tilt-signoff: -1.5deg;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-photo: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.13, 1);
+  --ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
+  --ease-photo: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --layer-header: 100;
+  --layer-banner: 200;
+  --layer-overlay: 300;
+}
+
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-paper-3); }
+.fo { font-family: var(--font-body); font-size: var(--text-body); line-height: var(--line-height-body); color: var(--color-ink); background: var(--color-paper); -webkit-font-smoothing: antialiased; }
+.fo.M { font-size: var(--text-body-s); }
+:where(.fo) :where(p, ul, ol, dl, dd, figure, blockquote, h1, h2, h3, h4) { margin: 0; }
+:where(.fo) :where(ul, ol) { padding: 0; list-style: none; }
+:where(.fo) a { color: inherit; }
+.fo h1, .fo h2, .fo h3 { font-family: var(--font-display); font-weight: var(--font-weight-display); font-variation-settings: var(--font-variation-display); text-wrap: balance; }
+:where(.fo) :where(button, select, input, textarea) { font: inherit; color: inherit; }
+.vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+
+/* ---------- annotation: the specification block (not page) ---------- */
+.note { margin: var(--space-lg) var(--gutter) var(--space-lg); padding: var(--space-lg); background: var(--color-paper-3); border: 1px dashed var(--color-ink-3); border-radius: var(--radius-letter); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; color: var(--color-ink-2); }
+.M .note { margin-inline: var(--space-sm2); padding: var(--space-md); font-size: var(--text-xs); }
+.note .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink); margin-block-end: var(--space-sm2); }
+.note dl { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--space-sm) var(--space-md); }
+.M .note dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.M .note dd { margin-block-end: var(--space-sm); }
+.note dt { font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); padding-block-start: 2px; }
+.note dd { margin: 0; }
+.note b { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.note code, .stub code, .slot code, .page-label code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; color: var(--color-ink); background: var(--color-card); border-radius: var(--radius-md); padding-inline: 3px; }
+.note ul { display: grid; gap: 2px; }
+.note code { overflow-wrap: anywhere; }
+.note li::before { content: "· "; color: var(--color-ink-3); }
+.note .pending { display: inline-block; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); border-radius: var(--radius-full); padding: 1px 8px; }
+
+/* the band that separates the page from its drawn states */
+.state-band { margin-block-start: var(--space-xl); padding: var(--space-xl) var(--gutter) var(--space-2xl); background: var(--color-paper-3); border-block-start: 1px dashed var(--color-ink-3); }
+.M .state-band { padding: var(--space-lg) var(--gutter-s) var(--space-xl); }
+.state-band > .nl { display: block; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); margin-block-end: var(--space-lg); }
+.states { display: grid; gap: var(--space-lg); }
+.D .states.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.D .states.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.state { background: var(--color-paper); border-radius: var(--radius-field); box-shadow: inset 0 0 0 1px var(--color-rule); padding: var(--space-lg); display: grid; gap: var(--space-md); align-content: start; min-inline-size: 0; }
+.M .state { padding: var(--space-md); }
+.state-tag { justify-self: start; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink); background: var(--color-sage-wash); border-radius: var(--radius-full); padding: 3px 12px; }
+.stub { font-size: var(--text-fine); color: var(--color-ink-2); line-height: 1.5; }
+.stub b { color: var(--color-ink); }
+.slot { display: inline; font-style: italic; color: var(--color-ink-2); background: var(--color-butter); box-shadow: inset 0 -1.5px 0 var(--color-warning); padding-inline: 3px; border-radius: var(--radius-sm); font-size: 0.86em; }
+
+/* a whole drawn screen for one state: a label, then the screen at full width */
+.page-label { margin-block-start: 72px; padding: 14px var(--gutter); background: var(--color-paper-3); border-block: 1px dashed var(--color-ink-3); font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-2); }
+.M .page-label { margin-block-start: 48px; padding-inline: var(--gutter-s); }
+.page-label + .scr { border-block-end: 1px dashed var(--color-ink-3); }
+
+/* first-screen markers */
+.fold { position: relative; block-size: 0; border-block-start: 2px dashed var(--color-accent); }
+.fold span { position: absolute; inset-inline-end: 8px; inset-block-start: 4px; font-size: var(--text-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-strong); background: var(--color-card); padding: 2px 8px; border-radius: var(--radius-full); }
+.fold.lap { border-block-start: 1.5px dashed var(--color-sky); }
+.fold.lap span { color: var(--color-sky-strong); inset-inline-end: auto; inset-inline-start: 8px; }
+
+/* ---------- actions ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: var(--control-md); padding-inline: 28px; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-accent-ink); font-family: var(--font-body); font-weight: var(--font-weight-bold); font-size: var(--text-body-s); line-height: 1.1; text-decoration: none; border: 0; white-space: nowrap; cursor: pointer; }
+.btn.sm { min-block-size: var(--control-sm); padding-inline: 20px; font-size: var(--text-ui); }
+.btn.ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.btn.ink { background: var(--color-ink); color: var(--color-paper); }
+.btn.quiet { background: transparent; color: var(--color-link); padding-inline: 0; min-block-size: var(--target-min); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.btn.busy { background: var(--color-accent-strong); }
+.btn.focus { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.link { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.ilink { color: var(--color-link); text-decoration: underline; text-underline-offset: 4px; }
+.phbar { display: inline-block; inline-size: 2.6em; block-size: 0.75em; border-radius: var(--radius-sm); background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule); vertical-align: -0.05em; }
+.ph { background: var(--color-photo); display: flex; align-items: flex-end; padding: var(--space-md); color: var(--color-photo-ink); font-size: var(--text-xs); line-height: 1.4; letter-spacing: 0.02em; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--color-logo-ink); min-block-size: var(--target-min); }
+.wordmark { font-family: var(--font-logo); font-weight: 500; letter-spacing: var(--tracking-wordmark); white-space: nowrap; }
+
+
+/* ---------- admin (spec 012): one shell, dense tables, the v2 tokens ---------- */
+.ad-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-block-size: 900px; background: var(--color-paper); font-size: var(--text-ui); line-height: 1.45; }
+.ad-side { display: flex; flex-direction: column; gap: 18px; padding: 18px 14px; background: var(--color-paper-2); border-inline-end: var(--rule); }
+.ad-brand { display: flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 8px; text-decoration: none; color: var(--color-logo-ink); }
+.ad-brand svg { inline-size: 26px; block-size: 26px; flex: none; }
+.ad-brand .wordmark { font-size: 17px; }
+.ad-brand small { margin-inline-start: auto; font-size: 11px; font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-3); }
+.ad-env { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-inline: 8px; padding: 2px 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-env::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--color-warning); }
+.ad-env.prd { background: var(--color-blush); box-shadow: inset 0 0 0 1px var(--color-accent); color: var(--color-accent-strong); }
+.ad-env.prd::before { background: var(--color-accent); }
+.ad-nav ul { display: grid; gap: 2px; }
+.ad-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 38px; padding-inline: 10px; border-radius: 8px; text-decoration: none; color: var(--color-ink-2); font-size: 15px; }
+.ad-nav a[aria-current] { background: var(--color-card); color: var(--color-ink); font-weight: var(--font-weight-bold); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-xs); }
+.ad-n { display: inline-grid; place-items: center; min-inline-size: 20px; block-size: 20px; padding-inline: 6px; border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-paper); font-size: 12px; font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.ad-me { display: grid; gap: 2px; padding: 12px 10px 0; border-block-start: var(--rule); font-size: 14px; }
+.ad-me span { font-size: 13px; color: var(--color-ink-3); }
+.ad-me button { justify-self: start; margin-block-start: 4px; min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ad-main { min-inline-size: 0; display: grid; gap: 20px; align-content: start; padding: 28px 40px 48px; }
+.ad-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.ad-h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }
+.ad-h1 .num { font-family: var(--font-display); }
+.ad-sub { margin-block-start: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--color-ink-3); font-size: 14px; }
+.ad-back { display: inline-flex; align-items: center; gap: 4px; min-block-size: 32px; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; text-decoration: none; margin-block-end: -8px; }
+.ad-back svg { inline-size: 18px; block-size: 18px; }
+.ad-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-ink-2); }
+.ad-live::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-stem); box-shadow: 0 0 0 3px var(--color-leaf-wash); }
+.ad-live.paused::before { background: var(--color-ink-3); box-shadow: 0 0 0 3px var(--color-paper-3); }
+.ad-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 12px 14px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-f { display: grid; gap: 4px; min-inline-size: 0; }
+.ad-f > label, .ad-lbl { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-in { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: 36px; min-inline-size: 140px; padding-inline: 10px; border: var(--rule-field); border-radius: 8px; background: var(--color-card); font-size: 14px; color: var(--color-ink); white-space: nowrap; }
+.ad-in.blank { color: var(--color-ink-3); }
+.ad-in.sel::after { content: ""; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--color-ink-2); border-block-end: 1.5px solid var(--color-ink-2); transform: translateY(-2px) rotate(45deg); }
+.ad-in.wide { min-inline-size: 0; inline-size: 100%; }
+.ad-in.area { min-block-size: 76px; align-items: flex-start; padding-block: 8px; white-space: normal; }
+.ad-in.focus { outline: var(--focus-ring); outline-offset: 2px; }
+.ad-f.bad .ad-in { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.ad-ferr { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-danger); }
+.ad-range { display: flex; align-items: center; gap: 6px; }
+.ad-range .ad-in { min-inline-size: 118px; }
+.ad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 36px; padding-inline: 14px; border: 0; border-radius: 8px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: var(--font-weight-bold); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.ad-btn.primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.ad-btn.ghost { background: var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-field-edge); }
+.ad-btn.danger { background: var(--color-card); color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.ad-btn.dangerfill { background: var(--color-danger); color: var(--color-on-danger); }
+.ad-a { color: var(--color-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.ad-tw { background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.ad-t { inline-size: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-t th { text-align: start; padding: 9px 14px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); white-space: nowrap; }
+.ad-t td { padding: 10px 14px; border-block-end: var(--rule); vertical-align: middle; }
+.ad-t tbody tr:last-child td { border-block-end: 0; }
+.ad-t .r { text-align: end; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.ad-t .nw { white-space: nowrap; }
+.ad-t .num, .ad-num { font-variant-numeric: lining-nums tabular-nums; }
+.ad-t tr.new td { background: var(--color-sage-wash); }
+.ad-t tr.muted td { color: var(--color-ink-3); }
+.ad-t tfoot td { padding: 10px 14px; border-block-start: var(--rule); background: var(--color-paper-2); }
+.ad-ref { font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.02em; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 3px; }
+.ad-2 { display: block; font-size: 13px; color: var(--color-ink-3); }
+.ad-chip { display: inline-flex; align-items: center; gap: 5px; min-block-size: 22px; padding-inline: 8px; border-radius: var(--radius-full); background: var(--color-paper-3); color: var(--color-ink-2); font-size: 12px; font-weight: var(--font-weight-bold); white-space: nowrap; vertical-align: middle; }
+.ad-chip.sky { background: var(--color-sage-wash); color: var(--color-sky-strong); }
+.ad-chip.ok { background: var(--color-leaf-wash); color: var(--color-stem); }
+.ad-chip.warn { background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-chip.bad { background: var(--color-blush); color: var(--color-accent-strong); }
+.ad-chip.ink { background: var(--color-ink); color: var(--color-paper); }
+.ad-chip.demo { background: var(--color-card); color: var(--color-ink); border: 1px dashed var(--color-ink-3); }
+.ad-chip code { font-size: 12px; }
+.ad-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-block-end: var(--rule); }
+.ad-tabs a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 38px; padding-inline: 12px; color: var(--color-ink-2); text-decoration: none; font-size: 14px; border-block-end: 2px solid transparent; margin-block-end: -1px; }
+.ad-tabs a[aria-current] { color: var(--color-ink); font-weight: var(--font-weight-bold); border-block-end-color: var(--color-ink); }
+.ad-tabs .c { font-size: 12px; color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+.ad-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.ad-stack { display: grid; gap: 24px; align-content: start; min-inline-size: 0; }
+.ad-sec { display: grid; gap: 10px; min-inline-size: 0; }
+.ad-sec > h2, .ad-card > h2 { font-size: 20px; line-height: 1.2; }
+.ad-sec > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.ad-sec > header h2 { font-size: 20px; line-height: 1.2; }
+.ad-card { display: grid; gap: 12px; padding: 18px 20px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); min-inline-size: 0; }
+.ad-card.sticky { position: sticky; inset-block-start: 20px; }
+.ad-kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 16px; font-size: 14px; }
+.ad-kv dt { color: var(--color-ink-3); }
+.ad-kv dd { color: var(--color-ink); overflow-wrap: anywhere; }
+.ad-kv.tight { grid-template-columns: 110px minmax(0, 1fr); }
+.ad-note { font-size: 13px; color: var(--color-ink-3); line-height: 1.45; }
+.ad-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; border-radius: 10px; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 14px; }
+.ad-banner.warn { background: var(--color-butter); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-banner.bad { background: var(--color-blush); box-shadow: none; color: var(--color-ink); }
+.ad-banner.ok { background: var(--color-leaf-wash); box-shadow: none; }
+.ad-empty { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; text-align: center; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-ink-2); }
+.ad-empty b { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-h3); color: var(--color-ink); }
+.ad-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ad-counter { display: grid; gap: 6px; align-content: start; padding: 18px 20px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); text-decoration: none; color: inherit; }
+.ad-counter .k { font-size: 12px; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
+.ad-counter .v { font-family: var(--font-display); font-size: 44px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.ad-counter .s { font-size: 14px; color: var(--color-ink-2); }
+.ad-counter .go { margin-block-start: 6px; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 14px; }
+.ad-bystatus { display: grid; gap: 4px; font-size: 14px; }
+.ad-bystatus div { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; border-block-end: var(--rule); }
+.ad-bystatus div:last-child { border-block-end: 0; }
+.ad-bystatus b { font-variant-numeric: tabular-nums; }
+.ad-switch { display: inline-flex; align-items: center; gap: 10px; min-block-size: 32px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: var(--font-weight-bold); color: var(--color-ink); cursor: pointer; }
+.ad-switch .tr { position: relative; flex: none; inline-size: 38px; block-size: 22px; border-radius: var(--radius-full); background: var(--color-paper-3); box-shadow: inset 0 0 0 1.5px var(--color-field-edge); }
+.ad-switch .tr::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--color-card); box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--color-field-edge); }
+.ad-switch.on .tr { background: var(--color-selected); box-shadow: none; }
+.ad-switch.on .tr::after { inset-inline-start: 19px; box-shadow: var(--shadow-xs); }
+.ad-stage { display: grid; place-items: center; padding: 40px 24px; border-radius: 12px; background: var(--color-scrim); }
+.ad-dialog { inline-size: 100%; max-inline-size: 480px; display: grid; gap: 14px; padding: 22px 24px; border-radius: 14px; background: var(--color-card); box-shadow: var(--shadow-md); }
+.ad-dialog h2 { font-size: 22px; line-height: 1.2; }
+.ad-dialog p { font-size: 14px; color: var(--color-ink-2); }
+.ad-dialog .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ad-toast { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; box-shadow: var(--shadow-md); }
+.ad-toast::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-leaf-wash); }
+.ad-pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.55; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ad-tl { display: grid; }
+.ad-tl > li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 10px; border-block-end: var(--rule); font-size: 14px; }
+.ad-tl > li:last-child { border-block-end: 0; }
+.ad-tl .sq { grid-row: span 2; display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: 12px; font-weight: var(--font-weight-bold); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.ad-tl .ev code { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-ink); }
+.ad-tl .when { text-align: end; color: var(--color-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ad-tl .meta { grid-column: 2 / span 2; font-size: 13px; color: var(--color-ink-3); }
+.ad-tl .meta code { font-size: 12px; color: var(--color-ink-2); }
+.ad-tl .raw { grid-column: 2 / span 2; margin-block-start: 6px; }
+.ad-tl details summary { cursor: pointer; color: var(--color-link); font-weight: var(--font-weight-bold); font-size: 13px; }
+.ad-pre-list { display: grid; gap: 6px; font-size: 14px; }
+.ad-pre-list li { display: flex; gap: 10px; align-items: baseline; }
+.ad-pre-list li::before { content: "✓"; flex: none; inline-size: 18px; text-align: center; font-weight: var(--font-weight-bold); color: var(--color-stem); }
+.ad-pre-list li.no::before { content: "×"; color: var(--color-danger); }
+.ad-pre-list li.no { color: var(--color-ink); }
+.ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.ad-form .full { grid-column: 1 / -1; }
+.ad-form .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ad-diff { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
+.ad-diff th, .ad-diff td { text-align: start; padding: 6px 10px; border-block-end: var(--rule); vertical-align: top; }
+.ad-diff th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); font-weight: var(--font-weight-bold); }
+.ad-diff .b { background: var(--color-blush); }
+.ad-diff .a { background: var(--color-leaf-wash); }
+.ad-mask { font-style: italic; color: var(--color-ink-2); }
+.ad-roles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ad-x { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; margin-inline-end: -6px; border: 0; border-radius: 50%; background: none; color: var(--color-ink-2); font-size: 15px; line-height: 1; cursor: pointer; }
+.ad-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--color-ink-3); }
+
+/* ---------- admin at 390 ---------- */
+.ad-top { display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding-inline: 16px; background: var(--color-paper-2); border-block-end: var(--rule); }
+.ad-top .ad-brand { padding-inline: 0; }
+.ad-top .ad-brand .wordmark { font-size: 16px; }
+.ad-top .ad-env { margin-inline: 0; align-self: center; }
+.ad-menu { margin-inline-start: auto; }
+.ad-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-weight: var(--font-weight-bold); font-size: 14px; cursor: pointer; }
+.ad-menu summary::-webkit-details-marker { display: none; }
+.ad-mpanel { display: grid; gap: 12px; padding: 12px 16px 16px; background: var(--color-paper-2); border-block-end: var(--rule); box-shadow: var(--shadow-md); }
+.ad-mpanel .ad-nav a { min-block-size: 44px; font-size: 16px; }
+.M .ad-shell { display: block; min-block-size: 0; }
+.scr .ad-shell { min-block-size: 0; }
+.ad-top .ad-short { font-family: var(--font-display); font-size: 19px; color: var(--color-ink); }
+.M .ad-main { padding: 18px 16px 32px; gap: 16px; }
+.M .ad-h1 { font-size: 26px; }
+.M .ad-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.M .ad-counters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.M .ad-kv { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; }
+.M .ad-form { grid-template-columns: minmax(0, 1fr); }
+.M .ad-card { padding: 14px 16px; }
+.M .ad-tl > li { grid-template-columns: 30px minmax(0, 1fr); }
+.M .ad-tl .when { grid-column: 2; text-align: start; }
+.M .ad-tl .meta, .M .ad-tl .raw { grid-column: 2; }
+.ad-mfilters summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-block-size: 40px; padding-inline: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-field-edge); background: var(--color-card); font-weight: var(--font-weight-bold); font-size: 14px; }
+.ad-mfilters summary::-webkit-details-marker { display: none; }
+.ad-mfilters[open] .ad-filters { margin-block-start: 10px; display: grid; grid-template-columns: minmax(0, 1fr); }
+.ad-mfilters .ad-in { min-inline-size: 0; inline-size: 100%; }
+.ad-mfilters .ad-range .ad-in { min-inline-size: 0; }
+.ad-rows { display: grid; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); overflow: hidden; }
+.ad-row { display: grid; gap: 4px; padding: 12px 14px; border-block-end: var(--rule); text-decoration: none; color: inherit; font-size: 14px; }
+.ad-row:last-child { border-block-end: 0; }
+.ad-row.new { background: var(--color-sage-wash); }
+.ad-row .l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ad-row .l1 .tot { margin-inline-start: auto; font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; }
+.ad-row .l2 { color: var(--color-ink-2); }
+.ad-row .l3 { font-size: 13px; color: var(--color-ink-3); }
+
+/* ---------- form primitives (spec 011 §5.3; system/components.dc.html "Forms") ---------- */
+.fm { display: grid; gap: 20px; }
+.fm-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.M .fm-row { grid-template-columns: minmax(0, 1fr); }
+.fm-f { display: grid; gap: 6px; align-content: start; min-inline-size: 0; }
+.fm-f > label, .fm-f > legend, .fm-lbl { font-size: var(--text-ui); font-weight: var(--font-weight-bold); color: var(--color-ink); padding: 0; }
+.fm-f .opt { font-weight: var(--font-weight-body); color: var(--color-ink-3); }
+.fm-hint { font-size: var(--text-sm); color: var(--color-ink-2); line-height: var(--line-height-tight); }
+.fm-in { display: flex; align-items: center; inline-size: 100%; min-block-size: 50px; padding-inline: 14px; border-radius: var(--radius-field); border: var(--rule-field); background: var(--color-card); font-size: var(--text-ui); color: var(--color-ink); }
+.fm-in.blank { color: var(--color-ink-3); }
+.fm-in.focus { outline: var(--focus-ring); outline-offset: 2px; }
+.fm-in.dis { background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-ink-3); }
+.fm-in.area { min-block-size: 96px; align-items: flex-start; padding-block: 12px; }
+.fm-in.sel { justify-content: space-between; }
+.fm-in.sel::after { content: ""; inline-size: 8px; block-size: 8px; border-inline-end: 2px solid var(--color-ink-2); border-block-end: 2px solid var(--color-ink-2); transform: translateY(-3px) rotate(45deg); }
+.fm-f.bad .fm-in { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+.fm-err { display: flex; gap: 8px; align-items: baseline; font-size: var(--text-sm); font-weight: var(--font-weight-bold); color: var(--color-danger); line-height: var(--line-height-tight); }
+.fm-err::before { content: "!"; flex: none; display: inline-grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--color-danger); color: var(--color-on-danger); font-size: 12px; }
+fieldset.fm-f { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.fm-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fm-opt { display: inline-flex; align-items: center; gap: 10px; min-block-size: var(--target-min); padding-inline: 14px 18px; border-radius: var(--radius-full); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-rule); font-size: var(--text-ui); }
+.fm-opt::before { content: ""; inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); background: var(--color-card); }
+.fm-opt.on { box-shadow: inset 0 0 0 2px var(--color-selected); }
+.fm-opt.on::before { box-shadow: inset 0 0 0 5px var(--color-selected); }
+.fm-opt.dis { color: var(--color-ink-3); background: var(--color-paper-2); }
+.fm-sum { padding: 18px 20px; border-radius: var(--radius-field); background: var(--color-card); box-shadow: inset 0 0 0 2px var(--color-danger); display: grid; gap: 8px; }
+.fm-sum.focus { outline: var(--focus-ring); outline-offset: 3px; }
+.fm-sum h2 { font-size: var(--text-h3); color: var(--color-ink); }
+.fm-sum ul { display: grid; gap: 4px; }
+.fm-sum a { color: var(--color-danger); font-weight: var(--font-weight-bold); text-underline-offset: 4px; }
+.fm-notice { display: grid; gap: 6px; padding: 16px 18px; border-radius: var(--radius-field); background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: var(--text-ui); line-height: var(--line-height-tight); color: var(--color-ink); }
+.fm-notice.warn { background: var(--color-blush); box-shadow: none; }
+.fm-notice.ok { background: var(--color-leaf-wash); box-shadow: none; }
+.fm-notice a { color: var(--color-link); font-weight: var(--font-weight-bold); text-underline-offset: 4px; }
+.fm-file { display: grid; justify-items: center; align-content: center; gap: 10px; min-block-size: 220px; padding: 24px; border-radius: var(--radius-photo); border: 2px dashed var(--color-field-edge); background: var(--color-card); text-align: center; }
+.fm-file svg { inline-size: 40px; block-size: 40px; color: var(--color-mark); }
+.fm-file b { font-family: var(--font-display); font-weight: var(--font-weight-display); font-size: var(--text-h3); line-height: 1.25; max-inline-size: 22ch; }
+.fm-file small { font-size: var(--text-sm); color: var(--color-ink-3); }
+.fm-file.bad { border-color: var(--color-danger); }
+.fm-file.chosen { border-style: solid; border-color: var(--color-selected); }
+
+/* ---------- sign-in (shared core; spec 011 florist instance, spec 012 admin instance) ---------- */
+.si { background: var(--color-paper); }
+.si-body { display: grid; justify-items: center; padding: 32px var(--gutter-s) 48px; }
+.si-d .si-body { padding: 72px var(--gutter) 96px; }
+.si-card { inline-size: 100%; max-inline-size: 440px; display: grid; gap: 18px; padding: 28px 24px; border-radius: var(--radius-photo); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sm); }
+.si-d .si-card { padding: 40px 40px 36px; }
+.si-card h1 { font-size: 30px; line-height: 1.12; letter-spacing: var(--tracking-display); }
+.si-d .si-card h1 { font-size: 36px; }
+.si-card p { color: var(--color-ink-2); }
+.si-card .btn { inline-size: 100%; min-block-size: 56px; }
+.si-card .fine { font-size: var(--text-sm); color: var(--color-ink-3); }
+.si-mail { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%; background: var(--color-sage-wash); color: var(--color-mark); }
+.si-mail svg { inline-size: 26px; block-size: 26px; }
+.si-foot { margin-block-start: 18px; text-align: center; font-size: var(--text-sm); color: var(--color-ink-3); max-inline-size: 440px; }
+.mail { inline-size: 100%; max-inline-size: 640px; margin-inline: auto; border-radius: var(--radius-photo-s); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sm); overflow: hidden; }
+.mail-h { display: grid; gap: 4px; padding: 16px 20px; background: var(--color-paper-2); border-block-end: var(--rule); font-size: var(--text-sm); }
+.mail-h div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
+.mail-h dt { color: var(--color-ink-3); }
+.mail-h dd { color: var(--color-ink); overflow-wrap: anywhere; }
+.mail-b { display: grid; gap: 14px; padding: 24px 20px 28px; font-size: var(--text-ui); }
+.mail-b .wm { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-logo); font-size: 18px; color: var(--color-logo-ink); }
+.mail-b .wm svg { inline-size: 24px; block-size: 24px; }
+.mail-b .btn { justify-self: start; }
+.mail-t { padding: 16px 20px; border-block-start: 1px dashed var(--color-rule); background: var(--color-paper-2); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.55; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+
+/* ---------- admin catalogue (spec 012b): parts proposed for system/components "Admin" ---------- */
+.sl { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--color-warning); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ad-prod { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.ad-thumb { flex: none; display: block; inline-size: 40px; block-size: 50px; border-radius: 6px; background-color: var(--color-paper-3); background-image: var(--color-photo); background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px var(--color-rule); }
+.ad-locs { display: flex; flex-wrap: wrap; gap: 4px; }
+.ad-loc { display: inline-flex; align-items: center; gap: 4px; min-block-size: 22px; padding-inline: 7px; border-radius: var(--radius-full); font-size: 12px; font-weight: var(--font-weight-bold); background: var(--color-paper-3); color: var(--color-ink-2); white-space: nowrap; }
+.ad-loc.ok { background: var(--color-leaf-wash); color: var(--color-stem); }
+.ad-loc.ok::before { content: "\2713"; }
+.ad-loc.no { background: var(--color-card); color: var(--color-ink-3); box-shadow: inset 0 0 0 1px var(--color-rule); font-weight: var(--font-weight-body); }
+.ad-loc.warn { background: var(--color-butter); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-warning); }
+.ad-run { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.M .ad-run { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.ad-run li { display: grid; gap: 2px; padding-block: 12px 0; border-block-start: 3px solid var(--color-rule); font-size: 14px; color: var(--color-ink-3); }
+.M .ad-run li { padding-block: 8px; border-block-start: 0; border-inline-start: 3px solid var(--color-rule); padding-inline-start: 12px; }
+.ad-run li.done { border-color: var(--color-stem); color: var(--color-ink); }
+.ad-run li.now { border-color: var(--color-sky); color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.ad-run li.bad { border-color: var(--color-danger); color: var(--color-danger); font-weight: var(--font-weight-bold); }
+.ad-run small { font-size: 13px; font-weight: var(--font-weight-body); color: var(--color-ink-3); }
+.ad-bar { block-size: 6px; border-radius: var(--radius-full); background: var(--color-paper-3); overflow: hidden; }
+.ad-bar i { display: block; block-size: 100%; background: var(--color-sky); border-radius: inherit; }
+.ad-photos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.M .ad-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ad-pc { display: grid; gap: 6px; align-content: start; padding: 10px; background: var(--color-card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); text-decoration: none; color: inherit; font-size: 13px; min-inline-size: 0; }
+.ad-pc .im { aspect-ratio: 4 / 5; border-radius: 8px; background-color: var(--color-paper-3); background-image: var(--color-photo); background-size: cover; background-position: center; }
+.ad-pc .ph { aspect-ratio: 4 / 5; border-radius: 8px; }
+.ad-pc .l1 { display: flex; flex-wrap: wrap; gap: 4px; }
+.ad-hero { aspect-ratio: 4 / 5; border-radius: 14px; background-color: var(--color-paper-3); background-image: var(--color-photo); background-size: cover; background-position: center; }
+.ad-hero.ph { border-radius: 14px; }
+.ad-big { font-family: var(--font-display); font-size: 26px; line-height: 1.15; font-variant-numeric: lining-nums tabular-nums; }
+.ad-urls { display: grid; gap: 4px; font-size: 13px; }
+.ad-urls li { display: flex; gap: 8px; align-items: baseline; }
+.ad-urls .pm { flex: none; inline-size: 14px; font-weight: var(--font-weight-bold); color: var(--color-stem); }
+.ad-urls .pm.rm { color: var(--color-danger); }
+.ad-dialog.wide { max-inline-size: 620px; }
+.ad-in.big { min-block-size: 48px; font-size: 22px; font-variant-numeric: lining-nums tabular-nums; }
+.ad-in .pfx { color: var(--color-ink-3); font-size: 14px; font-weight: var(--font-weight-bold); }
+.ad-lrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ad-lrow .c { font-size: 12px; color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+.ad-lrow .c.bad { color: var(--color-danger); font-weight: var(--font-weight-bold); }
+.ad-checks { display: grid; gap: 6px; font-size: 14px; }
+.ad-checks li { display: flex; gap: 10px; align-items: center; min-block-size: 32px; }
+.ad-checks li::before { content: ""; flex: none; inline-size: 18px; block-size: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); background: var(--color-card); }
+.ad-checks li.on::before { content: "\2713"; display: inline-grid; place-items: center; font-size: 12px; font-weight: var(--font-weight-bold); background: var(--color-selected); color: var(--color-on-selected); box-shadow: none; }
+.ad-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ad-hint { font-size: 13px; color: var(--color-ink-3); }
+.ad-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.M .ad-split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ad-scroll { overflow-x: auto; }
+.M .ad-tabs { flex-wrap: nowrap; overflow-x: auto; }
+.M .ad-tabs a { flex: none; }
+.M .ad-stage { padding: 24px 0 0; border-radius: 0; place-items: end stretch; min-block-size: 760px; }
+.M .ad-dialog { max-inline-size: none; border-radius: 16px 16px 0 0; padding: 20px 16px 24px; }
+.M .ad-dialog .acts .ad-btn { flex: 1; min-block-size: 44px; }
+.M .ad-btn { min-block-size: 40px; }
+.M .ad-photos .ad-pc { padding: 8px; }
+.ad-form .ad-f { align-content: start; }
+.ad-in.wide, .M .ad-in { white-space: normal; overflow-wrap: anywhere; }
+.ad-in.dis { background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-ink-3); }
+.ad-diff td { overflow-wrap: anywhere; }
+
+
+/* ---------- country edit (spec 012b slice B, TASK-305): proposed admin parts ---------- */
+.ad-days { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.M .ad-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.ad-radios { display: grid; gap: 2px; font-size: 14px; }
+.ad-radios li { display: flex; gap: 10px; align-items: center; min-block-size: 32px; }
+.ad-radios li::before { content: ""; flex: none; inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-field-edge); background: var(--color-card); }
+.ad-radios li.on::before { box-shadow: inset 0 0 0 5px var(--color-selected); }
+.M .ad-checks li, .M .ad-radios li { min-block-size: 44px; }
+.ad-schema { font-size: 12.5px; color: var(--color-ink-3); overflow-wrap: anywhere; }
+.ad-schema code { font-size: 12px; color: var(--color-ink-2); background: var(--color-paper-2); border-radius: var(--radius-md); padding-inline: 4px; }
+fieldset.ad-f { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+fieldset.ad-f > legend { padding: 0; margin-block-end: 6px; }
+.ad-f.bad .ad-days, .ad-f.bad .ad-radios { padding: 6px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--color-danger); }
+.ad-diff .f { font-weight: var(--font-weight-bold); color: var(--color-ink); white-space: nowrap; }
+.ad-hidden { font-size: 12px; color: var(--color-ink-3); }
+
+  </style>
+</helmet>
+
+
+<div class="fo D" style="inline-size: 1440px;">
+<section class="note"><span class="nl">Admin · country edit (delivery and guide) · desktop 1440 · spec 012b slice B · TASK-305 · [internal]</span><dl>
+<dt>Purpose</dt><dd>Change one country’s delivery operations (time zone, same-day order-by time, delivery days, Sunday rule) and switch its guide, under <code>country.edit</code> (admin, ops). Spec 012b §2.9 “Country operations and corridor flags”, AC-24. The server side is merged (PR 626): <code>updateCountryOperations</code> and <code>setCorridorFlags</code> in <code>src/modules/admin/country-edit.ts</code>. Desktop: the Delivery form on two thirds; Guide and Not changed here stacked on the last third.</dd>
+<dt>URL</dt><dd><code>/admin/countries/{iso2}/edit</code>, a child of the country page like <code>/admin/countries/{iso2}/calendar</code>, so the go-live page keeps its two columns. Query states (GET, non-personal values only): <code>?step=check&amp;ianaZone=…&amp;sameDayCutoffLocal=…&amp;deliveryDays=1…&amp;sundayDelivery=…</code> (live confirm step), <code>?guide=off|on</code> (guide confirm step), <code>?saved=operations|guide</code>, <code>?unchanged=1</code>, <code>?refused=…&amp;field=…</code> with the four values echoed. The reason never travels in a URL.</dd>
+<dt>Index</dt><dd>Never: <code>X-Robots-Tag: noindex, nofollow</code>, <code>Cache-Control: no-store, private</code>, robots meta, <code>Disallow: /admin/</code>, no sitemap, no public link (spec 012 AC-5, AC-6; spec 012b AC-26). English only.</dd>
+<dt>Reads</dt><dd><code>public.country</code> for <code>{iso2}</code>: <code>status</code>, <code>iana_zone</code>, <code>same_day_cutoff_local</code> (HH24:MI), <code>delivery_days</code>, <code>sunday_delivery</code>, <code>guide_published</code>, <code>vat_rate_bp</code>, <code>supply_model</code>; <code>corridorPagePublished</code> from <code>countries.ts</code> (no column). The viewer’s roles, for <code>country.edit</code>.</dd>
+<dt>Writes</dt><dd><b>Operations</b>: <code>updateCountryOperations(actor, { iso2, operations: { ianaZone, sameDayCutoffLocal, deliveryDays, sundayDelivery }, reason })</code>, parsed by <code>CountryOperationsEditSchema</code> (<code>CountryOperationsSchema</code>, the seed’s own). Audit action <code>country.operations.set</code>, before and after by the trigger. <b>Guide</b>: <code>setCorridorFlags(actor, { iso2, guidePublished, reason })</code>, judged by spec 007’s refinement in <code>CountryConfigSchema</code>; audit <code>country.corridor.set</code>. Each: one row inside <code>withAdminContext</code>, reason 1 to 500 characters, one <code>invalidate()</code> of <code>country:{iso2}</code>, <code>corridor:{iso2}</code>, <code>catalog:{iso2}</code>; <code>changed: false</code> writes nothing and invalidates nothing (the “Nothing changed” state).</dd>
+<dt>Fields, in order</dt><dd>1 Time zone: text input, <code>name="ianaZone"</code>, <code>autocomplete="off"</code>. 2 Same-day order by: text input <code>name="sameDayCutoffLocal"</code>, <code>inputmode="numeric"</code>, HH:MM. 3 Delivery days: seven checkboxes <code>name="deliveryDays"</code>, values 1 to 7 (ISO, 1 = Monday). 4 Sundays: three radios <code>name="sundayDelivery"</code>: <code>none</code>, <code>peak</code>, <code>always</code>. 5 Reason: textarea <code>name="reason"</code>, on the form for a demo or disabled country, on the confirm step for a live one. The browser does not validate (<code>novalidate</code>): the schema is the only judge, so its message is the one shown.</dd>
+<dt>Errors</dt><dd>Per field, from the schema’s issues by path (<code>operations.ianaZone</code> and so on): the plain line (a <code>[slot]</code> key below) and, under it, <b>the schema’s own message verbatim</b> in <code>AdminCode</code>, as AC-24 asks. The refusal redirects with the field names and the four echoed values; the page parses the echoed values with <code>CountryOperationsSchema</code> again to get the same messages, so no message travels in the URL. Drawn messages are zod 4.6.7’s exact text for these inputs. A reason refused on the confirm step keeps the review open with the reason error.</dd>
+<dt>Confirm step</dt><dd>A <b>live</b> country’s pages are public and indexable, so its operations save in two steps: “Check the changes” (GET, the page validates and shows the before and after of the changed fields only), then the reason and “Save and update the pages” (POST, hidden inputs carrying all four values, not only the changed ones). A demo or disabled country saves in one step. The guide always confirms (its pages are public in any status), with its reason on the confirm step. Server-rendered cards, not dialogs, so the whole flow works without JavaScript.</dd>
+<dt>Guide control</dt><dd>Absent with its reason when the change would break spec 007’s refinement as the page reads it (a demo with a country page and the guide on: Germany). The server judges again at save; its refusal shows the refinement’s message verbatim.</dd>
+<dt>States</dt><dd>Poland live, editing · confirm step with the diff · Germany demo, three fields refused · saved · nothing changed · saving · reason missing on confirm · Germany before its first save · guide take down and publish confirm steps · guide control absent · guide refused by the server · Sunday rule tampered · zone too short · no <code>country.edit</code> (read only) · the link on the country page · without JavaScript.</dd>
+<dt>Data drawn</dt><dd>Poland: <code>countries.ts</code> (status live, Europe/Warsaw, 14:00, Monday to Saturday, no Sundays, guide and country page published) and <code>vat_rate_bp</code> 800; supply model not set, as on <code>admin-country-detail</code>. Germany: the seed (<code>seed/plan.ts</code> <code>DEMO_COUNTRY_ZONES</code>): Europe/Berlin, no cutoff, no days, Sundays <code>none</code>, demo, guide and country page published. The change from 14:00 to 12:00 and to peak Sundays, and the typed “Berlin”, “2pm” and “PL”, are drawn inputs, not decisions.</dd>
+<dt>Components</dt><dd><code>src/modules/ui/admin</code>: <code>AdminShell</code> (side bar at 1440; <code>AdminTopBar</code> with Menu at 390), <code>AdminBackLink</code>, <code>AdminPageTitle</code>, <code>AdminChip</code> (status, Published), <code>AdminQuiet</code> (notes), <code>AdminRecordColumns</code>, <code>AdminCard</code>, <code>AdminField</code> with <code>adminControlClass</code> and <code>adminFieldAria</code> (zone, time, reason), <code>AdminCode</code> (the schema message), <code>AdminRefusal</code> (the count line, the guide refusal), <code>AdminBanner</code> (live note, not set yet, guide reason), <code>AdminDiff</code> (Field, Now, After saving; no masked cells here), <code>AdminKeyValues</code> (Not changed here, read only), <code>AdminButton</code> (primary, danger, ghost; <code>dangerfill</code> for Take it down), <code>AdminPendingSubmit</code> (Saving…), <code>AdminToast</code> (saved, nothing changed), <code>AdminTableLink</code> style for links. <b>Proposed</b> (not in <code>system/components.dc.html</code> yet): <code>AdminCheckboxGroup</code> (the seven days, <code>.ad-days</code>) and <code>AdminRadioGroup</code> (the Sunday rule, <code>.ad-radios</code>), lifting the fiscal form’s page-local radio fieldset in <code>countries/[iso2]/page.tsx</code>.</dd>
+<dt>Copy, new</dt><dd><span class="pending">[slot] copy</span> Every <span class="sl">dotted underline</span> is a proposed key under <code>messages/admin/en.json</code> → <code>admin.countries.edit</code>, owned by spec 012b §7, shipped <code>reviewed: false</code> (TASK-305 brief). No public key (AC-27). No em or en dash in any of them.<ul><li><code>admin.countries.edit.link</code>: Edit delivery and guide</li><li><code>admin.countries.edit.title</code>: Edit delivery and guide</li><li><code>admin.countries.edit.intro</code>: {country}’s pages show a saved change within a minute. Each save goes in the audit log with the old and new values.</li><li><code>admin.countries.edit.operations</code>: Delivery</li><li><code>admin.countries.edit.zoneHint</code>: The recipient’s time zone, as an IANA name such as Europe/Warsaw.</li><li><code>admin.countries.edit.cutoffHint</code>: 24-hour time as HH:MM, in that time zone.</li><li><code>admin.countries.edit.daysHint</code>: Tick at least one.</li><li><code>admin.countries.edit.liveNote</code>: {country} is live, so you see the changes before they are saved.</li><li><code>admin.countries.edit.check</code>: Check the changes</li><li><code>admin.countries.edit.reasonHint</code>: Why it changes. Required, and stored on the audit row.</li><li><code>admin.countries.edit.reasonAgain</code>: Enter the reason again: it is not carried back after a refusal.</li><li><code>admin.countries.edit.saving</code>: Saving…</li><li><code>admin.countries.edit.refused</code>: {count, plural, one {Nothing was saved. Fix # field.} other {Nothing was saved. Fix # fields.}}</li><li><code>admin.countries.edit.error.zone</code>: Enter an IANA time zone, such as Europe/Warsaw.</li><li><code>admin.countries.edit.error.cutoff</code>: Enter a time as HH:MM, from 00:00 to 23:59.</li><li><code>admin.countries.edit.error.days</code>: Tick at least one delivery day.</li><li><code>admin.countries.edit.error.sundays</code>: Choose one of the three Sunday rules.</li><li><code>admin.countries.edit.error.reason</code>: Give a reason. It is stored on the audit row.</li><li><code>admin.countries.edit.saved</code>: Saved. {country}’s pages show it within a minute.</li><li><code>admin.countries.edit.unchanged</code>: Nothing changed: these were already the values.</li><li><code>admin.countries.edit.notSetYet</code>: Not set yet: {country} has no same-day time and no delivery days, so the go-live check is not met.</li><li><code>admin.countries.edit.forbidden</code>: Only admin and ops can change these.</li><li><code>admin.countries.edit.review.title</code>: Save these changes to {country}?</li><li><code>admin.countries.edit.review.body</code>: {country} is live. Its pages show the new values within a minute of saving.</li><li><code>admin.countries.edit.review.field</code>: Field</li><li><code>admin.countries.edit.review.before</code>: Now</li><li><code>admin.countries.edit.review.after</code>: After saving</li><li><code>admin.countries.edit.review.confirm</code>: Save and update the pages</li><li><code>admin.countries.edit.review.back</code>: Change again</li><li><code>admin.countries.edit.guide.down</code>: Take the guide down</li><li><code>admin.countries.edit.guide.up</code>: Publish the guide</li><li><code>admin.countries.edit.guide.blocked</code>: The guide stays published while {country} is a demo with a country page: without it that page has no guide and no delivery. It can be taken down once {country} is live.</li><li><code>admin.countries.edit.guide.downTitle</code>: Take {country}’s guide down?</li><li><code>admin.countries.edit.guide.downBody</code>: Within a minute {country}’s pages stop showing the guide. The country page stays, because {country} is live.</li><li><code>admin.countries.edit.guide.upTitle</code>: Publish {country}’s guide?</li><li><code>admin.countries.edit.guide.upBody</code>: Within a minute {country}’s pages show the guide.</li><li><code>admin.countries.edit.guide.confirmDown</code>: Take it down</li><li><code>admin.countries.edit.guide.confirmUp</code>: Publish it</li><li><code>admin.countries.edit.guide.refused</code>: Not saved: {country}’s country page would have no guide and no delivery.</li><li><code>admin.countries.edit.fixed.title</code>: Not changed here</li><li><code>admin.countries.edit.fixed.fiscal</code>: VAT rate and supply model: set once in the go-live check. Changing a value already set is not built yet.</li><li><code>admin.countries.edit.fixed.countryPage</code>: Country page: set in countries.ts for now. It gets a switch once the database has a column for it.</li></ul></dd>
+<dt>Copy, verbatim</dt><dd>Text without the underline is an existing key of <code>messages/admin/en.json</code>:<ul><li><code>admin.nav.countries</code>: Countries</li><li><code>admin.nav.audit</code>: Audit log</li><li><code>admin.countries.status.live</code>: Live</li><li><code>admin.countries.status.demo</code>: Demo</li><li><code>admin.countries.facts.zone</code>: Time zone</li><li><code>admin.countries.facts.cutoff</code>: Same-day order by</li><li><code>admin.countries.facts.cutoffValue</code>: {time}, {city} time</li><li><code>admin.countries.facts.deliveryDays</code>: Delivery days</li><li><code>admin.countries.facts.dayRange</code>: {first} to {last}</li><li><code>admin.countries.facts.sundays</code>: Sundays</li><li><code>admin.countries.weekday.1 … .7</code>: Monday … Sunday</li><li><code>admin.countries.sunday.none / .peak / .always</code>: No delivery / Peak days only / Every Sunday</li><li><code>admin.countries.facts.guide</code>: Guide</li><li><code>admin.countries.facts.countryPage</code>: Country page</li><li><code>admin.countries.published / .notPublished</code>: Published / Not published</li><li><code>admin.countries.facts.vatRate</code>: VAT rate</li><li><code>admin.countries.facts.vatRateCode</code>: vat_rate_bp {value}</li><li><code>admin.countries.facts.supplyModel</code>: Supply model</li><li><code>admin.countries.facts.supplyNote</code>: the accountant’s answer, plan/06 §4</li><li><code>admin.countries.facts.notSet</code>: Not set</li><li><code>admin.countries.facts.title</code>: Delivery and tax</li><li><code>admin.countries.fiscal.reason</code>: Reason</li><li><code>admin.countries.fiscal.save</code>: Save</li><li><code>admin.countries.goLive.cancel</code>: Cancel</li></ul> Shell strings are <code>admin.shell.*</code> and <code>admin.nav.*</code>. The schema messages are the code’s, not catalogue keys.</dd>
+<dt>Not here</dt><dd>Changing a <code>vat_rate_bp</code> or <code>supply_model</code> already set (spec 012b §2.9 lists them; <code>updateCountryOperations</code> does not take them), the country page switch (<code>corridorPagePublished</code> has no column; TASK-305 escalation), holidays and occasion rules (AC-36, escalated; the delivery calendar is <code>admin-country-calendar</code>).</dd>
+<dt>AC</dt><dd>spec 012b AC-24 (T-24); AC-26 (admin never indexed); AC-27 (no public key). AC-37 has no screen here: its copy edit commands wait for the copy cutover (TASK-305 escalation).</dd>
+<dt>Owning spec</dt><dd>012b slice B, task 13 (TASK-305). Drawn, awaiting delegated approval.</dd>
+</dl></section>
+<div class="pg" style="position:relative"><div class="fold lap" style="position:absolute;z-index:50;inset-inline:0;inset-block-start:830px" aria-hidden="true"><span>13″ MacBook Air browser ≈ 1470 × 830 ends about here</span></div><div class="fold" style="position:absolute;z-index:50;inset-inline:0;inset-block-start:900px" aria-hidden="true"><span>First screen ends here · 1440 × 900</span></div>
+<div class="ad-shell"><aside class="ad-side"><a class="ad-brand" href="/admin"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark">Flowers Overseas</span><small>Admin</small></a><span class="ad-env prd">Production</span><nav class="ad-nav" aria-label="Admin sections"><ul><li><a href="/admin"><span>Home</span></a></li><li><a href="/admin/orders"><span>Orders</span></a></li><li><a href="/admin/{florists}"><span>Florists</span></a></li><li><a href="/admin/countries" aria-current="page"><span>Countries</span></a></li><li><a href="/admin/catalogue/products"><span>Catalogue</span></a></li><li><a href="/admin/publish"><span>Publish</span></a></li><li><a href="/admin/translations"><span>Translations</span></a></li><li><a href="/admin/alerts"><span>Alerts</span></a></li><li><a href="/admin/flags"><span>Flags</span></a></li><li><a href="/admin/audit"><span>Audit log</span></a></li><li><a href="/admin/users"><span>Users</span></a></li></ul></nav><div class="ad-me"><b>Admin user</b><span>admin · times in Europe/Warsaw</span><form method="post" action="/admin/api/auth/signout"><button type="submit">Sign out</button></form></div></aside><main class="ad-main"><a class="ad-back" href="/admin/countries/PL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Poland</span></a><div class="ad-head"><div><h1 class="ad-h1"><span class="sl">Edit delivery and guide</span></h1><p class="ad-sub"><span class="ad-chip ok">Live</span><span>Poland</span><span>PL</span></p></div></div><p class="ad-note" style="max-inline-size:76ch"><span class="sl">Poland’s pages show a saved change within a minute. Each save goes in the audit log with the old and new values.</span> <a class="ad-a" href="/admin/audit">Audit log</a></p><div class="ad-cols"><form class="ad-card" method="get" action="/admin/countries/PL/edit" novalidate><h2><span class="sl">Delivery</span></h2><div class="ad-form"><div class="ad-f"><label for="f-zone">Time zone</label><div class="ad-in wide" id="f-zone">Europe/Warsaw</div><span class="ad-hint" id="f-zone-hint"><span class="sl">The recipient’s time zone, as an IANA name such as Europe/Warsaw.</span></span></div><div class="ad-f"><label for="f-cut">Same-day order by</label><div class="ad-in wide" id="f-cut">14:00</div><span class="ad-hint" id="f-cut-hint"><span class="sl">24-hour time as HH:MM, in that time zone.</span></span></div><fieldset class="ad-f full"><legend class="ad-lbl">Delivery days</legend><ul class="ad-checks ad-days"><li class="on">Monday</li><li class="on">Tuesday</li><li class="on">Wednesday</li><li class="on">Thursday</li><li class="on">Friday</li><li class="on">Saturday</li><li class="">Sunday</li></ul><span class="ad-hint"><span class="sl">Tick at least one.</span></span></fieldset><fieldset class="ad-f full"><legend class="ad-lbl">Sundays</legend><ul class="ad-radios"><li class="on">No delivery</li><li class="">Peak days only</li><li class="">Every Sunday</li></ul></fieldset><p class="ad-banner full"><span class="sl">Poland is live, so you see the changes before they are saved.</span></p><div class="acts"><button class="ad-btn primary" type="submit" name="step" value="check"><span class="sl">Check the changes</span></button></div></div></form><aside class="ad-stack" style="gap:16px"><section class="ad-card"><h2>Guide</h2><p><span class="ad-chip ok">Published</span></p><form method="get" action="/admin/countries/PL/edit"><input type="hidden" name="guide" value="off"><button class="ad-btn danger" type="submit"><span class="sl">Take the guide down</span></button></form></section><section class="ad-card"><h2><span class="sl">Not changed here</span></h2><dl class="ad-kv tight"><dt>VAT rate</dt><dd><span class="num">8 %</span> <code>vat_rate_bp 800</code></dd><dt>Supply model</dt><dd><span class="ad-chip bad">Not set</span> <span class="ad-2">the accountant’s answer, plan/06 §4</span></dd><dt>Country page</dt><dd>Published</dd></dl><p class="ad-note"><span class="sl">VAT rate and supply model: set once in the go-live check. Changing a value already set is not built yet.</span></p><p class="ad-note"><span class="sl">Country page: set in countries.ts for now. It gets a switch once the database has a column for it.</span></p><a class="ad-a" href="/admin/countries/PL">Poland</a></section></aside></div></main></div>
+</div>
+<p class="page-label" aria-hidden="true">Poland is live: “Check the changes” opens the confirm step</p>
+<div class="scr"><div class="ad-shell"><aside class="ad-side"><a class="ad-brand" href="/admin"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark">Flowers Overseas</span><small>Admin</small></a><span class="ad-env prd">Production</span><nav class="ad-nav" aria-label="Admin sections"><ul><li><a href="/admin"><span>Home</span></a></li><li><a href="/admin/orders"><span>Orders</span></a></li><li><a href="/admin/{florists}"><span>Florists</span></a></li><li><a href="/admin/countries" aria-current="page"><span>Countries</span></a></li><li><a href="/admin/catalogue/products"><span>Catalogue</span></a></li><li><a href="/admin/publish"><span>Publish</span></a></li><li><a href="/admin/translations"><span>Translations</span></a></li><li><a href="/admin/alerts"><span>Alerts</span></a></li><li><a href="/admin/flags"><span>Flags</span></a></li><li><a href="/admin/audit"><span>Audit log</span></a></li><li><a href="/admin/users"><span>Users</span></a></li></ul></nav><div class="ad-me"><b>Admin user</b><span>admin · times in Europe/Warsaw</span><form method="post" action="/admin/api/auth/signout"><button type="submit">Sign out</button></form></div></aside><main class="ad-main"><a class="ad-back" href="/admin/countries/PL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Poland</span></a><div class="ad-head"><div><h1 class="ad-h1"><span class="sl">Edit delivery and guide</span></h1><p class="ad-sub"><span class="ad-chip ok">Live</span><span>Poland</span><span>PL</span></p></div></div><p class="ad-note" style="max-inline-size:76ch"><span class="sl">Poland’s pages show a saved change within a minute. Each save goes in the audit log with the old and new values.</span> <a class="ad-a" href="/admin/audit">Audit log</a></p><form class="ad-card" method="post" action="/admin/countries/PL/edit" style="max-inline-size:720px"><h2><span class="sl">Save these changes to Poland?</span></h2><p class="ad-note"><span class="sl">Poland is live. Its pages show the new values within a minute of saving.</span></p><table class="ad-diff"><thead><tr><th><span class="sl">Field</span></th><th><span class="sl">Now</span></th><th><span class="sl">After saving</span></th></tr></thead><tbody><tr><td class="f">Same-day order by</td><td class="b">14:00, Warsaw time</td><td class="a">12:00, Warsaw time</td></tr><tr><td class="f">Sundays</td><td class="b">No delivery</td><td class="a">Peak days only</td></tr></tbody></table><div class="ad-f"><label for="r-reason">Reason</label><div class="ad-in wide area" id="r-reason"><span class="slot">[the founder’s reason]</span></div><span class="ad-hint"><span class="sl">Why it changes. Required, and stored on the audit row.</span></span></div><div class="ad-inline"><button class="ad-btn primary" type="submit"><span class="sl">Save and update the pages</span></button><a class="ad-a" href="/admin/countries/PL/edit?ianaZone=Europe%2FWarsaw&amp;sameDayCutoffLocal=12%3A00&amp;deliveryDays=1&amp;deliveryDays=2&amp;deliveryDays=3&amp;deliveryDays=4&amp;deliveryDays=5&amp;deliveryDays=6&amp;sundayDelivery=peak"><span class="sl">Change again</span></a></div></form></main></div></div>
+<p class="page-label" aria-hidden="true">Germany, demo: Save refused, each field with its schema message</p>
+<div class="scr"><div class="ad-shell"><aside class="ad-side"><a class="ad-brand" href="/admin"><svg viewBox="0 0 48 48" fill="none" focusable="false" aria-hidden="true"><circle cx="8" cy="40" r="3" style="fill:var(--color-logo-accent)"/><path d="M8 40 C 20 40, 26 34, 30 22" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(31 16)" style="stroke:var(--color-logo-ink);fill:none" stroke-width="2.2"><circle cx="0" cy="-6" r="4"/><circle cx="5.7" cy="-1.9" r="4"/><circle cx="3.5" cy="4.9" r="4"/><circle cx="-3.5" cy="4.9" r="4"/><circle cx="-5.7" cy="-1.9" r="4"/><circle cx="0" cy="0" r="2" style="fill:var(--color-logo-accent);stroke:none"/></g></svg><span class="wordmark">Flowers Overseas</span><small>Admin</small></a><span class="ad-env prd">Production</span><nav class="ad-nav" aria-label="Admin sections"><ul><li><a href="/admin"><span>Home</span></a></li><li><a href="/admin/orders"><span>Orders</span></a></li><li><a href="/admin/{florists}"><span>Florists</span></a></li><li><a href="/admin/countries" aria-current="page"><span>Countries</span></a></li><li><a href="/admin/catalogue/products"><span>Catalogue</span></a></li><li><a href="/admin/publish"><span>Publish</span></a></li><li><a href="/admin/translations"><span>Translations</span></a></li><li><a href="/admin/alerts"><span>Alerts</span></a></li><li><a href="/admin/flags"><span>Flags</span></a></li><li><a href="/admin/audit"><span>Audit log</span></a></li><li><a href="/admin/users"><span>Users</span></a></li></ul></nav><div class="ad-me"><b>Admin user</b><span>admin · times in Europe/Warsaw</span><form method="post" action="/admin/api/auth/signout"><button type="submit">Sign out</button></form></div></aside><main class="ad-main"><a class="ad-back" href="/admin/countries/DE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Germany</span></a><div class="ad-head"><div><h1 class="ad-h1"><span class="sl">Edit delivery and guide</span></h1><p class="ad-sub"><span class="ad-chip demo">Demo</span><span>Germany</span><span>DE</span></p></div></div><p class="ad-note" style="max-inline-size:76ch"><span class="sl">Germany’s pages show a saved change within a minute. Each save goes in the audit log with the old and new values.</span> <a class="ad-a" href="/admin/audit">Audit log</a></p><div class="ad-cols"><form class="ad-card" method="post" action="/admin/countries/DE/edit" novalidate><h2><span class="sl">Delivery</span></h2><p class="ad-ferr" role="alert" style="font-size:14px"><span class="sl">Nothing was saved. Fix 3 fields.</span></p><div class="ad-form"><div class="ad-f bad"><label for="f-zone">Time zone</label><div class="ad-in wide" id="f-zone">Berlin</div><span class="ad-ferr" id="f-zone-error"><span class="sl">Enter an IANA time zone, such as Europe/Warsaw.</span></span><span class="ad-schema"><code>must be an IANA time zone such as Europe/Warsaw</code></span><span class="ad-hint" id="f-zone-hint"><span class="sl">The recipient’s time zone, as an IANA name such as Europe/Warsaw.</span></span></div><div class="ad-f bad"><label for="f-cut">Same-day order by</label><div class="ad-in wide" id="f-cut">2pm</div><span class="ad-ferr" id="f-cut-error"><span class="sl">Enter a time as HH:MM, from 00:00 to 23:59.</span></span><span class="ad-schema"><code>Invalid string: must match pattern /^(?:[01]\d|2[0-3]):[0-5]\d$/u</code></span><span class="ad-hint" id="f-cut-hint"><span class="sl">24-hour time as HH:MM, in that time zone.</span></span></div><fieldset class="ad-f full bad"><legend class="ad-lbl">Delivery days</legend><ul class="ad-checks ad-days"><li class="">Monday</li><li class="">Tuesday</li><li class="">Wednesday</li><li class="">Thursday</li><li class="">Friday</li><li class="">Saturday</li><li class="">Sunday</li></ul><span class="ad-ferr"><span class="sl">Tick at least one delivery day.</span></span><span class="ad-schema"><code>Too small: expected array to have &gt;=1 items</code></span><span class="ad-hint"><span class="sl">Tick at least one.</span></span></fieldset><fieldset class="ad-f full"><legend class="ad-lbl">Sundays</legend><ul class="ad-radios"><li class="on">No delivery</li><li class="">Peak days only</li><li class="">Every Sunday</li></ul></fieldset><div class="ad-f full"><label for="f-reason">Reason</label><div class="ad-in wide area blank" id="f-reason"></div><span class="ad-hint"><span class="sl">Enter the reason again: it is not carried back after a refusal.</span></span></div><div class="acts"><button class="ad-btn primary" type="submit">Save</button></div></div></form><aside class="ad-stack" style="gap:16px"><section class="ad-card"><h2>Guide</h2><p><span class="ad-chip ok">Published</span></p><p class="ad-banner"><span class="sl">The guide stays published while Germany is a demo with a country page: without it that page has no guide and no delivery. It can be taken down once Germany is live.</span></p></section><section class="ad-card"><h2><span class="sl">Not changed here</span></h2><dl class="ad-kv tight"><dt>VAT rate</dt><dd><span class="slot">[the stored rate, or Not set]</span></dd><dt>Supply model</dt><dd><span class="slot">[the stored model, or Not set]</span></dd><dt>Country page</dt><dd>Published</dd></dl><p class="ad-note"><span class="sl">VAT rate and supply model: set once in the go-live check. Changing a value already set is not built yet.</span></p><p class="ad-note"><span class="sl">Country page: set in countries.ts for now. It gets a switch once the database has a column for it.</span></p><a class="ad-a" href="/admin/countries/DE">Germany</a></section></aside></div></main></div></div>
+<section class="state-band"><span class="nl">Smaller states</span><div class="states c2"><div class="state"><span class="state-tag">Saved (redirect to the edit page, <code>?saved=operations</code>)</span><p class="ad-toast" role="status"><span class="sl">Saved. Poland’s pages show it within a minute.</span></p></div><div class="state"><span class="state-tag">Nothing changed (the values were already these; no audit row, no invalidation)</span><p class="ad-toast" role="status"><span class="sl">Nothing changed: these were already the values.</span></p></div><div class="state"><span class="state-tag">Saving (JavaScript only: the button while the form posts)</span><div class="ad-inline"><button class="ad-btn primary busy" type="submit" disabled><span class="sl">Saving…</span></button></div></div><div class="state"><span class="state-tag">Confirm step: reason missing (Poland, live)</span><form class="ad-card" method="post" action="/admin/countries/PL/edit" style="max-inline-size:720px"><h2><span class="sl">Save these changes to Poland?</span></h2><p class="ad-note"><span class="sl">Poland is live. Its pages show the new values within a minute of saving.</span></p><table class="ad-diff"><thead><tr><th><span class="sl">Field</span></th><th><span class="sl">Now</span></th><th><span class="sl">After saving</span></th></tr></thead><tbody><tr><td class="f">Same-day order by</td><td class="b">14:00, Warsaw time</td><td class="a">12:00, Warsaw time</td></tr><tr><td class="f">Sundays</td><td class="b">No delivery</td><td class="a">Peak days only</td></tr></tbody></table><div class="ad-f bad"><label for="r-reason">Reason</label><div class="ad-in wide area" id="r-reason"></div><span class="ad-ferr"><span class="sl">Give a reason. It is stored on the audit row.</span></span><span class="ad-hint"><span class="sl">Why it changes. Required, and stored on the audit row.</span></span></div><div class="ad-inline"><button class="ad-btn primary" type="submit"><span class="sl">Save and update the pages</span></button><a class="ad-a" href="/admin/countries/PL/edit?ianaZone=Europe%2FWarsaw&amp;sameDayCutoffLocal=12%3A00&amp;deliveryDays=1&amp;deliveryDays=2&amp;deliveryDays=3&amp;deliveryDays=4&amp;deliveryDays=5&amp;deliveryDays=6&amp;sundayDelivery=peak"><span class="sl">Change again</span></a></div></form></div><div class="state"><span class="state-tag">Germany before its first save: the seed’s zone, no same-day time, no days</span><p class="ad-banner warn"><span class="sl">Not set yet: Germany has no same-day time and no delivery days, so the go-live check is not met.</span></p><form class="ad-card" method="post" action="/admin/countries/DE/edit" novalidate><h2><span class="sl">Delivery</span></h2><div class="ad-form"><div class="ad-f"><label for="f-zone">Time zone</label><div class="ad-in wide" id="f-zone">Europe/Berlin</div><span class="ad-hint" id="f-zone-hint"><span class="sl">The recipient’s time zone, as an IANA name such as Europe/Warsaw.</span></span></div><div class="ad-f"><label for="f-cut">Same-day order by</label><div class="ad-in wide blank" id="f-cut"></div><span class="ad-hint" id="f-cut-hint"><span class="sl">24-hour time as HH:MM, in that time zone.</span></span></div><fieldset class="ad-f full"><legend class="ad-lbl">Delivery days</legend><ul class="ad-checks ad-days"><li class="">Monday</li><li class="">Tuesday</li><li class="">Wednesday</li><li class="">Thursday</li><li class="">Friday</li><li class="">Saturday</li><li class="">Sunday</li></ul><span class="ad-hint"><span class="sl">Tick at least one.</span></span></fieldset><fieldset class="ad-f full"><legend class="ad-lbl">Sundays</legend><ul class="ad-radios"><li class="on">No delivery</li><li class="">Peak days only</li><li class="">Every Sunday</li></ul></fieldset><div class="ad-f full"><label for="f-reason">Reason</label><div class="ad-in wide area blank" id="f-reason"></div><span class="ad-hint"><span class="sl">Why it changes. Required, and stored on the audit row.</span></span></div><div class="acts"><button class="ad-btn primary" type="submit">Save</button></div></div></form></div><div class="state"><span class="state-tag">Guide: take it down, the confirm step (Poland, live; <code>?guide=off</code>)</span><form class="ad-card" method="post" action="/admin/countries/PL/edit"><h2><span class="sl">Take Poland’s guide down?</span></h2><p class="ad-note"><span class="sl">Within a minute Poland’s pages stop showing the guide. The country page stays, because Poland is live.</span></p><input type="hidden" name="guidePublished" value="false"><div class="ad-f"><label for="g-reason">Reason</label><div class="ad-in wide area blank" id="g-reason"></div><span class="ad-hint"><span class="sl">Why it changes. Required, and stored on the audit row.</span></span></div><div class="ad-inline"><button class="ad-btn dangerfill" type="submit"><span class="sl">Take it down</span></button><a class="ad-a" href="/admin/countries/PL/edit">Cancel</a></div></form></div><div class="state"><span class="state-tag">Guide: publish it, the confirm step (a country whose guide is down; <code>?guide=on</code>)</span><section class="ad-card"><h2>Guide</h2><p><span class="ad-chip">Not published</span></p><form method="get" action="/admin/countries/PL/edit"><input type="hidden" name="guide" value="on"><button class="ad-btn ghost" type="submit"><span class="sl">Publish the guide</span></button></form></section><form class="ad-card" method="post" action="/admin/countries/PL/edit"><h2><span class="sl">Publish Poland’s guide?</span></h2><p class="ad-note"><span class="sl">Within a minute Poland’s pages show the guide.</span></p><input type="hidden" name="guidePublished" value="true"><div class="ad-f"><label for="g-reason">Reason</label><div class="ad-in wide area blank" id="g-reason"></div><span class="ad-hint"><span class="sl">Why it changes. Required, and stored on the audit row.</span></span></div><div class="ad-inline"><button class="ad-btn primary" type="submit"><span class="sl">Publish it</span></button><a class="ad-a" href="/admin/countries/PL/edit">Cancel</a></div></form></div><div class="state"><span class="state-tag">Guide: no control (Germany, demo, with a country page)</span><section class="ad-card"><h2>Guide</h2><p><span class="ad-chip ok">Published</span></p><p class="ad-banner"><span class="sl">The guide stays published while Germany is a demo with a country page: without it that page has no guide and no delivery. It can be taken down once Germany is live.</span></p></section></div><div class="state"><span class="state-tag">Guide: refused by the server (the status changed after the page loaded)</span><p class="ad-ferr" role="alert" style="font-size:14px"><span class="sl">Not saved: Germany’s country page would have no guide and no delivery.</span></p><span class="ad-schema"><code>`DE` publishes a corridor page while it is neither `live` nor `guidePublished`: a page with no guide and no delivery is thin content (plan/02 §5.1)</code></span></div><div class="state"><span class="state-tag">Sunday rule not one of the three (a tampered post)</span><fieldset class="ad-f full bad"><legend class="ad-lbl">Sundays</legend><ul class="ad-radios"><li class="">No delivery</li><li class="">Peak days only</li><li class="">Every Sunday</li></ul><span class="ad-ferr"><span class="sl">Choose one of the three Sunday rules.</span></span><span class="ad-schema"><code>Invalid option: expected one of "none"|"peak"|"always"</code></span></fieldset></div><div class="state"><span class="state-tag">Time zone too short (<code>PL</code> typed)</span><div class="ad-f bad"><label for="f-zone2">Time zone</label><div class="ad-in wide" id="f-zone2">PL</div><span class="ad-ferr" id="f-zone2-error"><span class="sl">Enter an IANA time zone, such as Europe/Warsaw.</span></span><span class="ad-schema"><code>Too small: expected string to have &gt;=3 characters · must be an IANA time zone such as Europe/Warsaw</code></span><span class="ad-hint" id="f-zone2-hint"><span class="sl">The recipient’s time zone, as an IANA name such as Europe/Warsaw.</span></span></div></div><div class="state"><span class="state-tag">No <code>country.edit</code> (finance, content): read only</span><dl class="ad-kv tight"><dt>Time zone</dt><dd>Europe/Warsaw</dd><dt>Same-day order by</dt><dd>14:00, Warsaw time</dd><dt>Delivery days</dt><dd>Monday to Saturday</dd><dt>Sundays</dt><dd>No delivery</dd><dt>Guide</dt><dd>Published</dd></dl><p class="ad-note"><span class="sl">Only admin and ops can change these.</span></p></div><div class="state"><span class="state-tag">On the country page (<code>admin-country-detail</code>): the “Later” banner gives way to the link</span><section class="ad-card"><h2>Delivery and tax</h2><dl class="ad-kv tight"><dt>Time zone</dt><dd>Europe/Warsaw</dd><dt>Same-day order by</dt><dd>14:00, Warsaw time</dd><dt>Delivery days</dt><dd>Monday to Saturday</dd><dt>Sundays</dt><dd>No delivery</dd></dl><a class="ad-a" href="/admin/countries/PL/edit"><span class="sl">Edit delivery and guide</span></a></section></div><div class="state"><span class="state-tag">Without JavaScript</span><p class="stub"><b>The same page.</b> Every control is a plain form: “Check the changes” and the guide buttons are GET forms to this URL; Save, “Save and update the pages”, “Take it down” and “Publish it” post to the server action, which redirects back with the outcome. Nothing here is a client island; only “Saving…” needs JavaScript (<code>AdminPendingSubmit</code>), and without it the button stays “Save”.</p></div></div></section>
+
+</div>
+</x-dc>
+</body>
+</html>

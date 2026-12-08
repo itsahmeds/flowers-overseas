@@ -30,7 +30,13 @@ import {
   AUDITED_TABLES,
   logAdminRead,
 } from "../../src/modules/admin/audit.ts";
-import { country as insertCountry, partner, unique } from "./support/rows.ts";
+import { BLOG_TABLES } from "../../src/modules/content/blog/schemas.ts";
+import {
+  agreement,
+  country as insertCountry,
+  partner,
+  unique,
+} from "./support/rows.ts";
 import {
   asApp,
   pgFailure,
@@ -54,6 +60,22 @@ vi.mock("@/lib/sentry", () => ({
     reported.push(signal);
   },
 }));
+
+/** The tables `0044_catalogue_cms` puts under `audit_row_change()` (spec 012b §5.1 item 3). */
+const CATALOGUE_CMS_AUDITED_TABLES = [
+  "country_price",
+  "media_asset",
+  "product",
+  "product_category",
+  "product_media",
+  "product_media_alt",
+  "product_occasion",
+  "product_tier",
+  "product_translation",
+  "publish_run",
+  "review_attestation",
+  "reviewer_locale",
+] as const;
 
 const server = await probeLocalServer();
 
@@ -237,14 +259,15 @@ const CASES: readonly TableCase[] = [
   },
   {
     table: "partner_application",
-    parents: async (tx) => {
-      await insertCountry(tx);
-      return {};
-    },
-    insert: (tx) =>
+    parents: async (tx) => ({ countryId: await insertCountry(tx) }),
+    // `0022_florists_v0` (TASK-211): country, contact and notice version are required.
+    insert: (tx, p) =>
       one(tx<{ id: string }[]>`
-        INSERT INTO partner_application (business_name, city, language_code)
-        VALUES ('Test Florist', 'Warszawa', 'en') RETURNING id`),
+        INSERT INTO partner_application (business_name, city, language_code, country_id,
+                                         contact_name, contact_email, contact_phone,
+                                         privacy_notice_version)
+        VALUES ('Test Florist', 'Warszawa', 'en', ${p["countryId"] ?? ""}, 'Test Applicant',
+                'applicant@example.test', '+48 500 000 000', '2026-10-04') RETURNING id`),
     update: (tx, id) =>
       tx`UPDATE partner_application SET status = 'contacted' WHERE id = ${id}`,
     remove: (tx, id) => tx`DELETE FROM partner_application WHERE id = ${id}`,
@@ -311,6 +334,27 @@ const CASES: readonly TableCase[] = [
     changed: "display_name",
     source: false,
   },
+  {
+    // Spec 026a AC-8 (`0034_florist_access`, TASK-355): the row id is `{user_id}:{partner_id}`.
+    table: "partner_member",
+    parents: async (tx) => ({
+      userId: await user(tx),
+      partnerId: await partner(tx, await insertCountry(tx)),
+    }),
+    insert: async (tx, p) => {
+      await tx`INSERT INTO partner_member (user_id, partner_id, role, locale_code)
+               VALUES (${p["userId"] ?? ""}, ${p["partnerId"] ?? ""}, 'owner', 'en')`;
+      return `${p["userId"] ?? ""}:${p["partnerId"] ?? ""}`;
+    },
+    update: (tx, _id, p) =>
+      tx`UPDATE partner_member SET locale_code = 'pl'
+         WHERE user_id = ${p["userId"] ?? ""} AND partner_id = ${p["partnerId"] ?? ""}`,
+    remove: (tx, _id, p) =>
+      tx`DELETE FROM partner_member
+         WHERE user_id = ${p["userId"] ?? ""} AND partner_id = ${p["partnerId"] ?? ""}`,
+    changed: "locale_code",
+    source: false,
+  },
 ];
 
 describe.skipIf(server.url === undefined)(
@@ -331,7 +375,7 @@ describe.skipIf(server.url === undefined)(
       await scratch?.drop();
     });
 
-    it("covers exactly the ten tables of §5.1", async () => {
+    it("covers exactly the tables of spec 012 §5.1 and spec 026a §5.1", async () => {
       expect(CASES.map((c) => c.table)).toEqual([...AUDITED_TABLES]);
       const triggers = await scratch.sql<{ table: string }[]>`
         SELECT c.relname AS table FROM pg_trigger t
@@ -339,8 +383,42 @@ describe.skipIf(server.url === undefined)(
         JOIN pg_proc p ON p.oid = t.tgfoid
         WHERE p.proname = 'audit_row_change' AND NOT t.tgisinternal
         ORDER BY 1`;
+      // Spec 044 §5.1 item 7 (migration `0024_blog`, TASK-321) attaches the same trigger to the five
+      // blog tables; their audit rows are asserted by `tests/integration/blog.test.ts`.
+      // Spec 022a's `0029_reviews_close` (`review`) and spec 020a's `0031_admin_order_actions`
+      // (`admin_order_action`) attach it too; their audit rows are asserted by their own suites.
+      // Spec 012b §5.1 item 3 (migration `0044_catalogue_cms`, TASK-294) attaches it to the
+      // catalogue, the ledger, the reviewer grants and the publish runs.
       expect(triggers.map((row) => row.table)).toEqual(
-        [...AUDITED_TABLES].sort(),
+        [
+          ...AUDITED_TABLES,
+          ...BLOG_TABLES,
+          "review",
+          "admin_order_action",
+          // Spec 030b's `0039_finance_crm_030b` (TASK-439): the florist notes and contact log.
+          "partner_note",
+          "partner_contact_log",
+          // Spec 030b's `0041_partner_contracts` (TASK-442): the florist contract register.
+          "partner_contract",
+          // Spec 047's `0037_discount_codes` (TASK-445): the codes and their three scopes.
+          "discount_code",
+          "discount_code_country",
+          "discount_code_currency",
+          "discount_code_product",
+          // Spec 021's `0043_risk_021` (TASK-493): the blocklist and the review queue.
+          "risk_blocklist",
+          "risk_review",
+          // Spec 024's `0053_calendar_capacity` (TASK-496): the country calendar and florist
+          // capacity; their audit rows are asserted by `calendar-capacity-commands.test.ts`.
+          "country_calendar_day",
+          "partner_capacity_day",
+          // Spec 048's `0054_business_enquiry` (TASK-479): an enquiry's status moves, asserted by
+          // `tests/integration/business-enquiry.test.ts`.
+          "business_enquiry",
+          // Spec 030b's `0048_product_origin` (TASK-443): a product's supply origin.
+          "product_origin",
+          ...CATALOGUE_CMS_AUDITED_TABLES,
+        ].sort(),
       );
     });
 
@@ -564,9 +642,11 @@ describe.skipIf(server.url === undefined)(
             RETURNING id`;
           const [application] = await tx<{ id: string }[]>`
             INSERT INTO partner_application (business_name, city, language_code, contact_email,
-                                             contact_phone, registration_number, website_url)
+                                             contact_phone, registration_number, website_url,
+                                             country_id, contact_name, privacy_notice_version)
             VALUES ('Kwiaty Anny Nowak', 'Krakow', 'en', 'anna.nowak@example.test', '+48500000002',
-                    '5250000000', 'https://florist.example.test')
+                    '5250000000', 'https://florist.example.test', ${countryId}, 'Anna Nowak',
+                    '2026-10-04')
             RETURNING id`;
           return tx<
             {
@@ -592,6 +672,7 @@ describe.skipIf(server.url === undefined)(
         expect(partnerRow?.after["code"]).toBe("audit-mask");
         for (const column of [
           "business_name",
+          "contact_name",
           "contact_email",
           "contact_phone",
           "registration_number",
@@ -648,6 +729,8 @@ describe.skipIf(server.url === undefined)(
       async function ids(tx: Tx) {
         const countryId = await insertCountry(tx);
         const partnerId = await partner(tx, countryId, "onboarding");
+        // Spec 030b AC-40 (TASK-442): a florist goes active only with a signed agreement on file.
+        await agreement(tx, partnerId);
         return { country: countryId, fulfillment_partner: partnerId };
       }
 

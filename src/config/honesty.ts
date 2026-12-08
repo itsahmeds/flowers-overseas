@@ -333,6 +333,40 @@ export const RELAY_PATTERNS: Readonly<
   pl: PL,
 };
 
+/**
+ * The prose refinement of the relay check, for blog posts only (spec 044 §2.3 rule 5 (b), advisor
+ * fix 1; TASK-321). Four context-free `en` patterns are also everyday words in editorial prose
+ * ("flowers for your partner", "hold the stems under running water"), so in a post they fail only
+ * when the same sentence carries a florist or order word: the existing `floristOrOrder` context.
+ * Read by the blog rule alone (`proseRelayPatterns`); `RELAY_PATTERNS` and spec 041's scans are
+ * unchanged, and no exemption of any kind applies.
+ */
+export const PROSE_RELAY_CONTEXT: Readonly<Record<string, RelayContext>> = {
+  partner: "floristOrOrder",
+  held: "floristOrOrder",
+  hold: "floristOrOrder",
+  authorise: "floristOrOrder",
+};
+
+/**
+ * `RELAY_PATTERNS` with `context` taken from `PROSE_RELAY_CONTEXT` where it names the pattern.
+ * `refinement` exists for the unit test's mutations; the blog rule passes the default.
+ */
+export function proseRelayPatterns(
+  refinement: Readonly<Record<string, RelayContext>> = PROSE_RELAY_CONTEXT,
+): Readonly<Record<RelayLocale, readonly RelayPattern[]>> {
+  const refine = (patterns: readonly RelayPattern[]): readonly RelayPattern[] =>
+    patterns.map((pattern) => {
+      const context = refinement[pattern.id];
+      return context === undefined ? pattern : { ...pattern, context };
+    });
+  return {
+    en: refine(RELAY_PATTERNS.en),
+    de: RELAY_PATTERNS.de,
+    pl: RELAY_PATTERNS.pl,
+  };
+}
+
 /** The words an in-context pattern needs beside it, per locale. */
 const CONTEXT_WORDS: Readonly<
   Record<RelayLocale, Readonly<Record<"florist" | "order", RegExp>>>
@@ -495,11 +529,37 @@ export const RELAY_EXEMPT: readonly RelayExemption[] = [
     reason:
       "Founder and ops screens show assignment, offers and acceptance (spec 012).",
   },
+  // Spec 016 §5.2 (TASK-332): the florist emails V1 to V5 and the florist's WhatsApp message are
+  // addressed to florists, who accept and decline offers by design. `emails.layout.*` stays
+  // scanned: the layout's frames reach buyers too (AC-38).
+  {
+    kind: "non-buyer-namespace",
+    namespace: "emails.florist.",
+    reason:
+      "Florist emails (spec 016 V1 to V5): offers, acceptance and withdrawal, sent only to florists.",
+  },
+  {
+    kind: "non-buyer-namespace",
+    namespace: "whatsapp.florist.",
+    reason:
+      "The florist's WhatsApp message (spec 016 W), pasted by the founder into a florist's chat.",
+  },
   {
     kind: "non-buyer-route",
     route: "admin",
     reason: "Founder and ops routes; never reachable by a buyer.",
   },
+  // Spec 011's florists pages (TASK-210): recruitment copy addressed to florists, in the `en`, `de`
+  // and `pl` spelling of the `forFlorists` segment. A florist accepts and declines orders by design;
+  // the ban on "partner" stays, as one of the nine banned words (spec 011 §13 Q11).
+  ...(["for-florists", "fuer-floristen", "dla-kwiaciarni"] as const).map(
+    (route): RelayExemption => ({
+      kind: "non-buyer-route",
+      route,
+      reason:
+        "The for-florists landing, walkthrough and application address florists, never a buyer (spec 011).",
+    }),
+  ),
   {
     kind: "quoted-record",
     path: "specs/",
@@ -531,6 +591,16 @@ export function relayExemptKey(
     (rule) =>
       rule.kind === "non-buyer-namespace" &&
       messageKey.startsWith(rule.namespace),
+  );
+}
+
+/** Whether a route segment after the locale (`admin`, `for-florists`) is a non-buyer route. */
+export function relayExemptRoute(
+  segment: string,
+  exempt: readonly RelayExemption[] = RELAY_EXEMPT,
+): boolean {
+  return exempt.some(
+    (rule) => rule.kind === "non-buyer-route" && rule.route === segment,
   );
 }
 
@@ -604,7 +674,14 @@ export const CLAIM_PATTERNS: readonly ClaimPattern[] = [
     pattern:
       /\b(?:\d[\d,.]*\+?|dozens|hundreds|thousands|a network of)\s+(?:of\s+)?florists?\b/iu,
   },
-  { label: "rating", pattern: /\b(?:ratings?|stars?|star[- ]rated)\b/iu },
+  // `star[- ]rated` first: after `stars?` it could never be the branch that matched, because
+  // "star" already ends on the hyphen's word boundary (TASK-184, `/break 270` HOLE 10).
+  // "rate us" (spec 022a AC-11, TASK-370): a request to rate is a rating claim's twin, and no
+  // florist template or trust page may make it.
+  {
+    label: "rating",
+    pattern: /\b(?:star[- ]rated|ratings?|rate (?:us|our|your)|stars?)\b/iu,
+  },
   { label: "review", pattern: /\b(?:reviews?|testimonials?|trustpilot)\b/iu },
   {
     label: "delivery photo",
@@ -628,3 +705,136 @@ export const SCALE_CLAIM_PATTERN =
  */
 export const PRICE_LITERAL_PATTERN =
   /(?:[£€$]\s?\d|\b\d[\d,.]*\s?(?:zł|złotych|pln|eur|gbp|euros?|pounds?|lei|ron)(?![\p{L}\p{N}]))/iu;
+
+/* -------------------------------------------------------------------------- */
+/* Pressure language (spec 024 §8 "No fake urgency or scarcity", AC-27).      */
+/* -------------------------------------------------------------------------- */
+
+/** One pressure phrase, with the sentence it must catch and one it must leave alone. */
+export interface PressurePattern {
+  readonly id: string;
+  readonly pattern: RegExp;
+  readonly mustMatch: string;
+  readonly mustNotMatch: string;
+}
+
+/**
+ * **`PRESSURE_PATTERNS`** (spec 024 §8, AC-27; TASK-497): remaining counts, "only N left",
+ * "selling fast", "almost gone", "hurry", viewer counts and their `de` and `pl` forms. A buyer
+ * page shows a date's state ("Fully booked") and never a count or a push (Directive 2005/29/EC
+ * Annex I point 7; `plan/07` §4). `en-gb` reads `en`; `de` and `pl` read `en` too, as the relay
+ * check does, because their drafts may echo English.
+ */
+export const PRESSURE_PATTERNS: Readonly<
+  Record<RelayLocale, readonly PressurePattern[]>
+> = {
+  en: [
+    {
+      id: "en-only-n-left",
+      pattern: /\b(?:only|just)\s+\d+\s+(?:\w+\s+)?(?:left|remaining)\b/iu,
+      mustMatch: "Only 3 left for Sunday.",
+      mustNotMatch: "Fully booked",
+    },
+    {
+      id: "en-n-slots-left",
+      pattern:
+        /\b\d+\s+(?:slots?|bouquets?|deliveries|places?|spots?|orders?)\s+(?:left|remaining|available)\b/iu,
+      mustMatch: "12 slots left on 14 Feb.",
+      mustNotMatch: "Order by Fri 12 Feb, 18:00 Warsaw time",
+    },
+    {
+      id: "en-selling-fast",
+      pattern: /\bselling\s+(?:fast|out)\b/iu,
+      mustMatch: "These are selling fast.",
+      mustNotMatch: "Every date shown is fully booked.",
+    },
+    {
+      id: "en-almost-gone",
+      pattern: /\b(?:almost|nearly)\s+(?:gone|sold\s+out|full|booked)\b/iu,
+      mustMatch: "Valentine's Day is almost gone.",
+      mustNotMatch: "Fully booked",
+    },
+    {
+      id: "en-hurry",
+      pattern: /\bhurry\b|\bdon['’]t\s+miss\s+out\b/iu,
+      mustMatch: "Hurry, Sunday is filling up.",
+      mustNotMatch:
+        "We cannot deliver on Sun 14 Feb. Please choose another date.",
+    },
+    {
+      id: "en-viewers",
+      pattern:
+        /\b\d+\s+(?:people|others|buyers|visitors)\s+(?:are\s+)?(?:viewing|looking|watching)\b/iu,
+      mustMatch: "5 people are viewing this bouquet.",
+      mustNotMatch: "The next date we can deliver is Mon 15 Feb.",
+    },
+  ],
+  de: [
+    {
+      id: "de-nur-noch",
+      pattern: /\bnur\s+noch\s+\d+\b/iu,
+      mustMatch: "Nur noch 3 Termine frei.",
+      mustNotMatch: "Ausgebucht",
+    },
+    {
+      id: "de-fast-ausverkauft",
+      pattern: /\b(?:fast|beinahe)\s+(?:ausverkauft|ausgebucht|weg)\b/iu,
+      mustMatch: "Der Valentinstag ist fast ausgebucht.",
+      mustNotMatch: "Alle angezeigten Termine sind ausgebucht.",
+    },
+    {
+      id: "de-schnell",
+      pattern: /\bschnell\s+(?:zugreifen|sein|vergriffen)\b|\bbeeil/iu,
+      mustMatch: "Schnell zugreifen!",
+      mustNotMatch: "Bitte wählen Sie ein anderes Datum.",
+    },
+    {
+      id: "de-viewers",
+      pattern: /\b\d+\s+(?:Personen|Kunden|Besucher)\s+(?:sehen|schauen)\b/iu,
+      mustMatch: "5 Personen sehen sich diesen Strauß an.",
+      mustNotMatch: "Der nächste mögliche Liefertermin ist der 15. Februar.",
+    },
+  ],
+  pl: [
+    {
+      id: "pl-zostalo-tylko",
+      pattern:
+        /\b(?:zostało|zostały|zostal\w*)\s+(?:już\s+)?tylko\b|\btylko\s+\d+\s+\w*\s*(?:wolne|wolnych|sztuk)/iu,
+      mustMatch: "Zostało tylko 3 wolnych terminów.",
+      mustNotMatch: "Brak wolnych terminów",
+    },
+    {
+      id: "pl-prawie-wyprzedane",
+      pattern: /\bprawie\s+(?:wyprzedan\w*|zajęt\w*|pełn\w*)/iu,
+      mustMatch: "Walentynki są prawie wyprzedane.",
+      mustNotMatch: "Wszystkie pokazane terminy są już zajęte.",
+    },
+    {
+      id: "pl-pospiesz",
+      pattern: /\bpospiesz\w*|\bszybko\s+się\s+(?:sprzeda|kończ)\w*/iu,
+      mustMatch: "Pospiesz się z zamówieniem!",
+      mustNotMatch: "Wybierz inną datę.",
+    },
+    {
+      id: "pl-viewers",
+      pattern: /\b\d+\s+(?:osób|osoby|klientów)\s+(?:ogląda|przegląda)\w*/iu,
+      mustMatch: "5 osób ogląda ten bukiet.",
+      mustNotMatch: "Najbliższy możliwy termin dostawy to 15 lutego.",
+    },
+  ],
+};
+
+/** Every pressure match in `text`, with `locale`'s list and the `en` list. Empty means clean. */
+export function pressureMatches(
+  text: string,
+  locale: string,
+): readonly { readonly id: string; readonly match: string }[] {
+  const key = relayLocale(locale);
+  const lists: readonly RelayLocale[] = key === "en" ? ["en"] : [key, "en"];
+  return lists.flatMap((list) =>
+    PRESSURE_PATTERNS[list].flatMap((pattern) => {
+      const found = pattern.pattern.exec(text);
+      return found === null ? [] : [{ id: pattern.id, match: found[0] }];
+    }),
+  );
+}

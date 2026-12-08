@@ -19,16 +19,81 @@
  *    checkout islands (`checkout-ui-islands.test.ts`).
  *  - **HTML on listings**: the preview is imported by the product page and checkout's primitive
  *    only, so no listing renders a byte of it.
+ *
+ * Idea 1, the photo morph (motion 14; TASK-307): JS at most 400 B Brotli in the deferred motion
+ * module, CSS at most 400 B Brotli, 60 B of HTML per card.
+ *
+ *  - **JS, 400 B Brotli** in the deferred motion module: the motion chunk's code with the switch
+ *    on, less the same code with it off, each minified (terser) and Brotli-compressed as the
+ *    chunk is. Measured inside the chunk, so the bytes the module already carries (event names,
+ *    `querySelector`) are not charged twice. Red with the cap at the measured size less one.
+ *  - **CSS, 400 B Brotli**: the growth of the shipped stylesheet (`compileScannedCss`, whitespace
+ *    collapsed as the build's minifier does): the whole sheet, less the sheet without motion 14's
+ *    block.
+ *  - **HTML, 60 B per card**: a card gains none, because the name is the asset id its photograph
+ *    box already carries and is set by the click (`tests/unit/interactions-morph.test.tsx`).
+ *  - The product page's `<style data-fo-morph>` is recorded, not capped (the table has no product
+ *    HTML cap for idea 1); its size goes into the brief's `## Result`.
+ *
+ * Idea 4, soft loading (TASK-310): JS 0 B, CSS growth at most 200 B Brotli, HTML growth at most
+ * 4,096 B Brotli on the home and on the seed's largest listing (a full page of 24 cards).
+ *
+ *  - **CSS** is the stylesheet with and without motion 16's two lines in `@utility photo` and its
+ *    blur layer's section.
+ *  - **HTML** is the page rendered with the switch on, less the same page with it off. The build's
+ *    document also carries each `style` once more in its RSC payload; Brotli's window makes that
+ *    second copy a back-reference, and the brief's `## Result` records the built pages' growth.
+ *  - **JS**: the placeholder is server markup read from the seed file (`lqip.ts` is a server
+ *    module), so no byte reaches a client bundle.
+ *
+ * Idea 6, the route line (TASK-311): JS 0 B, CSS growth at most 300 B Brotli, HTML growth at most
+ * 1,024 B uncompressed on the corridor page.
+ *
+ *  - **CSS** is the growth of the stylesheet: Tailwind compiles `globals.css` with and without the
+ *    idea's section (the same candidates both times), and the two outputs are Brotli'd at the
+ *    build's quality after a whitespace minify (comments, runs of spaces); the build's minifier
+ *    also shortens values, so this can only over-state what ships.
+ *  - **HTML** is the corridor document's growth: the page rendered as shipped against the page
+ *    rendered with the switch off and the first screen's one addition (its `relative`
+ *    class) taken back out, which is the document before the diff.
+ *  - **JS**: the route line and its switch are server modules (no `"use client"`, no hook), so no
+ *    byte reaches a client bundle; `pnpm budget:client-js` holds the route budgets in CI.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
-import { describe, expect, it } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import {
+  type ComponentProps,
+  Fragment,
+  type ReactElement,
+  createElement,
+} from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
+import ts from "typescript";
+import { describe, expect, it, vi } from "vitest";
+
+import { corridorView } from "../../src/modules/geo";
+import { CorridorPage } from "../../src/modules/geo/ui/CorridorPage.tsx";
+import { morphHeroRule } from "../../src/modules/ui/motion/morph.ts";
+import { interactions } from "../../src/config/interactions.ts";
+import { listingView } from "../../src/modules/catalog";
+import { homeView } from "../../src/modules/catalog/home.ts";
+import { CountryShopRootPage } from "../../src/modules/catalog/ui/CountryShopRootPage.tsx";
+import { type MessageNamespace, loadMessages } from "../../src/modules/i18n";
+import { HomeComingUp } from "../../src/modules/ui/home/HomeComingUp.tsx";
+import { HomeHero } from "../../src/modules/ui/home/HomeHero.tsx";
+import { HomeOccasionTabs } from "../../src/modules/ui/home/HomeOccasionTabs.tsx";
+import { HomeSelection } from "../../src/modules/ui/home/HomeSelection.tsx";
+import en from "../../messages/en.json";
+
+import { renderCorridor } from "./support/corridor-render.tsx";
 import {
   compileGlobalsCss,
+  compileScannedCss,
   GLOBALS_CSS,
   globalsSources,
 } from "./support/tailwind.ts";
@@ -42,6 +107,9 @@ const CARD_PREVIEW_CAPS = {
   cssBrotli: 300,
   listingHtml: 0,
 } as const;
+
+/** §5.3.0's caps for idea 6. */
+const ROUTE_CAPS = { js: 0, cssBrotli: 300, html: 1024 } as const;
 
 /** The product island's Brotli bytes in this harness before idea 2 (main `e590959f`). */
 const PRODUCT_ISLAND_BEFORE_BROTLI = 1231;
@@ -213,5 +281,295 @@ describe("idea 2, the card preview, against §5.3.0's caps (AC-1)", () => {
       "src/modules/ui/checkout/TextAreaWithCounter.tsx",
       "src/modules/ui/product/ProductPage.tsx",
     ]);
+  });
+});
+
+// Idea 1, the photo morph (TASK-307).
+
+const require = createRequire(import.meta.url);
+
+/** §5.3.0's caps for idea 1, in Brotli bytes. */
+export const MORPH_CAPS = { js: 400, css: 400, htmlPerCard: 60 } as const;
+
+/** A module's TypeScript as the browser runs it: types and imports gone. */
+function transpiled(path: string): string {
+  return ts
+    .transpileModule(readFileSync(resolve(repoRoot, path), "utf8"), {
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        jsx: ts.JsxEmit.ReactJSX,
+      },
+    })
+    .outputText.replaceAll(/^import [\s\S]*?;$/gm, "");
+}
+
+interface Terser {
+  minify(
+    code: string,
+    options: object,
+  ): Promise<{ readonly code?: string | undefined }>;
+}
+
+/** The motion chunk's code, minified, with the morph's switch at `on`. */
+async function motionChunk(on: boolean): Promise<string> {
+  const terser = require("next/dist/compiled/terser/bundle.min.js") as Terser;
+  const morph = transpiled("src/modules/ui/motion/morph.ts").replaceAll(
+    /^export /gm,
+    "",
+  );
+  const island = transpiled(
+    "src/modules/ui/motion/MotionIsland.tsx",
+  ).replaceAll("interactions.morph", String(on));
+  const result = await terser.minify(`${morph}\n${island}`, {
+    module: true,
+    compress: { passes: 2 },
+  });
+  return result.code ?? "";
+}
+
+/** A stylesheet with its comments gone and its whitespace collapsed, as the build ships it. */
+function minified(css: string): string {
+  return css
+    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(/\s*([{};:,>])\s*/g, "$1")
+    .replaceAll(";}", "}")
+    .trim();
+}
+
+/** Motion 14's block in the shipped stylesheet: its keyframes and its one `@media` block. */
+function morphCss(css: string): string {
+  const start = css.indexOf("@keyframes fo-morph-in");
+  const media = css.indexOf(
+    "@media (prefers-reduced-motion: no-preference) and (min-width: 64rem)",
+    start,
+  );
+  let depth = 0;
+  let cursor = css.indexOf("{", media);
+  do {
+    if (css[cursor] === "{") depth += 1;
+    else if (css[cursor] === "}") depth -= 1;
+    cursor += 1;
+  } while (depth > 0 && cursor < css.length);
+  expect(start).toBeGreaterThan(-1);
+  expect(media).toBeGreaterThan(start);
+  return css.slice(start, cursor);
+}
+
+describe("spec 042 AC-1, idea 1 (the morph): the bytes it adds", () => {
+  it("adds at most 400 B Brotli to the motion module", async () => {
+    const on = await motionChunk(true);
+    const off = await motionChunk(false);
+    expect(off).not.toContain("pageswap");
+    expect(on).toContain("pageswap");
+    const added = brotli(on) - brotli(off);
+    console.info(`idea 1 JS: ${String(added)} B Brotli in the motion module`);
+    expect(added).toBeGreaterThan(0);
+    expect(added).toBeLessThanOrEqual(MORPH_CAPS.js);
+  });
+
+  it("adds at most 400 B Brotli to the shipped stylesheet", async () => {
+    const sheet = await compileScannedCss(repoRoot);
+    const block = morphCss(sheet);
+    expect(block).toContain("::view-transition-group(*)");
+    const added =
+      brotli(minified(sheet)) - brotli(minified(sheet.replace(block, "")));
+    console.info(`idea 1 CSS: ${String(added)} B Brotli`);
+    expect(added).toBeLessThanOrEqual(MORPH_CAPS.css);
+  });
+
+  it("records the product page's opt-in", () => {
+    const rule = morphHeroRule("fo-bq-001-hero") ?? "";
+    const element = `<style data-fo-morph="">${rule}</style>`;
+    console.info(
+      `idea 1 product HTML: ${String(element.length)} B, ${String(brotli(element))} B Brotli alone`,
+    );
+    expect(rule).not.toBe("");
+  });
+});
+
+/** `globals.css` with idea 6's section cut out: from its header comment to the end of the file. */
+function withoutRouteSection(source: string): string {
+  const start = source.indexOf("/*\n * Spec 042 idea 6, the route line");
+  if (start === -1) throw new Error("idea 6's section header is missing");
+  return source.slice(0, start);
+}
+
+async function corridorHtml(): Promise<string> {
+  const view = corridorView("PL", "en-gb", { from: "2026-09-15" });
+  if (view === undefined) throw new Error("the en-gb Poland guide must exist");
+  return renderCorridor(view, "en-gb");
+}
+
+describe("idea 6, the route line, against §5.3.0's caps (AC-1)", () => {
+  const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+
+  it(`grows the stylesheet by at most ${String(ROUTE_CAPS.cssBrotli)} B Brotli`, async () => {
+    const withRoute = await compileGlobalsCss(repoRoot, undefined, source);
+    const without = await compileGlobalsCss(
+      repoRoot,
+      undefined,
+      withoutRouteSection(source),
+    );
+    expect(withRoute).toContain("@keyframes fo-route-draw");
+    // Not `"fo-route"` alone: since TASK-283 the motion 13 section carries its own
+    // `fo-route-unroll` keyframes, which are not this idea's bytes and stay in `without`.
+    expect(without).not.toContain("fo-route-draw");
+    expect(without).not.toContain("fo-route-dot");
+    expect(without).not.toContain("data-fo-route-line");
+    const growth = brotli(minify(withRoute)) - brotli(minify(without));
+    // The number the brief's `## Result` records.
+    console.info(`idea 6 CSS growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeGreaterThan(0);
+    expect(growth).toBeLessThanOrEqual(ROUTE_CAPS.cssBrotli);
+  });
+
+  it(`grows the corridor document by at most ${String(ROUTE_CAPS.html)} B`, async () => {
+    const on = await corridorHtml();
+    vi.resetModules();
+    vi.doMock("../../src/config/interactions.ts", () => ({
+      interactions: { routeLine: false },
+    }));
+    const off = await corridorHtml();
+    vi.doUnmock("../../src/config/interactions.ts");
+    const before = off.replace('class="relative grid ', 'class="grid ');
+    expect(before).not.toBe(off);
+    const growth =
+      Buffer.byteLength(on, "utf8") - Buffer.byteLength(before, "utf8");
+    console.info(`idea 6 HTML growth: ${String(growth)} B uncompressed`);
+    expect(growth).toBeGreaterThan(0);
+    expect(growth).toBeLessThanOrEqual(ROUTE_CAPS.html);
+  });
+
+  it(`adds ${String(ROUTE_CAPS.js)} B of client script: server modules only`, () => {
+    for (const file of [
+      "src/modules/geo/ui/CorridorRouteLine.tsx",
+      "src/config/interactions.ts",
+    ]) {
+      const text = readFileSync(resolve(repoRoot, file), "utf8");
+      expect(text, file).not.toMatch(/^\s*["']use client["']/m);
+      expect(text, file).not.toMatch(/\buse(State|Effect|LayoutEffect|Ref)\b/);
+    }
+  });
+
+  it("is still the page the rest of the suite renders", () => {
+    // The static import keeps this file in the corridor page's test set for `gates:cheap`.
+    expect(typeof CorridorPage).toBe("function");
+  });
+});
+
+// Idea 4, soft loading (TASK-310).
+
+/** §5.3.0's caps for idea 4. */
+const SOFT_LOADING_CAPS = { js: 0, cssBrotli: 200, htmlBrotli: 4096 } as const;
+
+const SOFT_LOADING_END = "/* end of spec 042 idea 4 */";
+
+const MOTION_16_CSS =
+  "  /* Motion 16 (spec 042 §5.3.4): a placeholder fills the box as the image's `object-cover` does. */\n  background-size: cover;\n  background-position: center;\n";
+
+function renderPage(node: ReactElement, locale: string): string {
+  return renderToStaticMarkup(
+    createElement(
+      NextIntlClientProvider,
+      // The provider's props, its `children` given as the third argument.
+      {
+        locale,
+        messages: loadMessages(locale, Object.keys(en) as MessageNamespace[]),
+        timeZone: "UTC",
+      } as ComponentProps<typeof NextIntlClientProvider>,
+      node,
+    ),
+  );
+}
+
+/** A page's Brotli growth with soft loading on, against the same render with it off. */
+function softLoadingGrowth(page: () => string): number {
+  const switches = interactions as { softLoading: boolean };
+  const on = page();
+  switches.softLoading = false;
+  try {
+    const off = page();
+    expect(off).not.toContain("url(data:image/webp");
+    expect(on).toContain("url(data:image/webp");
+    return brotli(on) - brotli(off);
+  } finally {
+    switches.softLoading = true;
+  }
+}
+
+describe("idea 4, soft loading, against §5.3.0's caps (AC-1, AC-15)", () => {
+  it(`grows the stylesheet by at most ${String(SOFT_LOADING_CAPS.cssBrotli)} B Brotli`, async () => {
+    const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+    expect(source).toContain(MOTION_16_CSS);
+    const shipped = await compileGlobalsCss(repoRoot, undefined, source);
+    const start = source.indexOf("/*\n * Spec 042 idea 4, soft loading");
+    const end = source.indexOf(SOFT_LOADING_END);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const before = await compileGlobalsCss(
+      repoRoot,
+      undefined,
+      source
+        .replace(MOTION_16_CSS, "")
+        .replace(source.slice(start, end + SOFT_LOADING_END.length), ""),
+    );
+    expect(shipped).toContain("[data-fo-lqip]");
+    expect(before).not.toContain("data-fo-lqip");
+    const growth = brotli(minify(shipped)) - brotli(minify(before));
+    console.info(`idea 4 CSS growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeGreaterThan(0);
+    expect(growth).toBeLessThanOrEqual(SOFT_LOADING_CAPS.cssBrotli);
+  });
+
+  it(`grows the home by at most ${String(SOFT_LOADING_CAPS.htmlBrotli)} B Brotli`, async () => {
+    const view = await homeView("en-gb", {
+      now: new Date("2026-10-25T09:00:00Z"),
+    });
+    const growth = softLoadingGrowth(() =>
+      renderPage(
+        createElement(
+          Fragment,
+          null,
+          createElement(HomeHero, {
+            locale: "en-gb",
+            picker: view.picker,
+            notOpen: view.notOpen,
+          }),
+          createElement(HomeSelection, { selection: view.selection }),
+          createElement(HomeOccasionTabs, { occasions: view.occasions }),
+          createElement(HomeComingUp, { comingUp: view.comingUp }),
+        ),
+        "en-gb",
+      ),
+    );
+    console.info(`idea 4 home HTML growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeLessThanOrEqual(SOFT_LOADING_CAPS.htmlBrotli);
+  });
+
+  it(`grows a full listing page by at most ${String(SOFT_LOADING_CAPS.htmlBrotli)} B Brotli`, async () => {
+    const view = await listingView(
+      { locale: "en-gb", pageType: "countryShopRoot", country: "poland" },
+      { from: "2026-10-14", page: 1, productLinks: true },
+    );
+    if (view === undefined) throw new Error("the Poland shop must exist");
+    expect(view.items).toHaveLength(24);
+    const growth = softLoadingGrowth(() =>
+      renderPage(createElement(CountryShopRootPage, { view }), "en-gb"),
+    );
+    console.info(`idea 4 listing HTML growth: ${String(growth)} B Brotli`);
+    expect(growth).toBeLessThanOrEqual(SOFT_LOADING_CAPS.htmlBrotli);
+  });
+
+  it(`adds ${String(SOFT_LOADING_CAPS.js)} B of client script: server modules only`, () => {
+    for (const file of [
+      "src/modules/ui/media/lqip.ts",
+      "src/modules/ui/media/MediaAsset.tsx",
+    ]) {
+      const text = readFileSync(resolve(repoRoot, file), "utf8");
+      expect(text, file).not.toMatch(/^\s*["']use client["']/m);
+      expect(text, file).not.toMatch(/\buse(State|Effect|LayoutEffect|Ref)\b/);
+    }
   });
 });

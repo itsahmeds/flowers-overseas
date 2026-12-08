@@ -33,6 +33,7 @@ import { describe, expect, it } from "vitest";
 
 import { launchLocales } from "../../src/config/locales.ts";
 import { branchDeletions } from "./support/regex-branches.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 
@@ -62,7 +63,14 @@ const FORBIDDEN: readonly {
   },
   {
     name: "partner name",
-    pattern: /\b(kwiaciarnia|blumen|fleurs|interflora|euroflorist|fleurop)\b/iu,
+    pattern: /\b(kwiaciarnia|fleurs|interflora|euroflorist|fleurop)\b/iu,
+  },
+  // "Blumen" is the German word for flowers, and `de` is drafted German (spec 003 §14 A15), so a
+  // German shop name is "Blumen" or "Blumenhaus" followed by a capitalised name ("Blumen
+  // Schmidt"). Case-sensitive on purpose: "Blumen der Saison" and "Blumen senden" are copy.
+  {
+    name: "German shop name",
+    pattern: /\bBlumen(?:haus)?\s+\p{Lu}\p{Ll}+/u,
   },
   // A photograph shown, as opposed to the promise that one is taken and sent: "see the photo
   // below", "photo gallery", "photos of our deliveries".
@@ -112,6 +120,23 @@ const LEGAL_REVIEW_VERB: Readonly<Record<string, string>> = {
     "Draft, not in force. We are not taking orders yet, so these terms do not apply to anyone. A lawyer will review them before our first order, and the reviewed version will be published here with its date.",
 };
 
+/**
+ * **The fourth exception: spec 022a's own review words** (TASK-370 to TASK-373). Once reviews are
+ * real (a buyer's, from a delivered order), the review email, the review form, the reviews page,
+ * the PDP and corridor blocks and the review policy must say "review". Their keys live under these
+ * prefixes only, and what keeps AC-15 true is that **only data can make them render**: B9 needs
+ * `reviews.invite` on and a delivered `live` order; the form needs a token minted for one; the
+ * reviews page answers 404 with zero published reviews, a block needs three, the policy and the
+ * footer links exist only while the flag is on or a review is published. The DOM half is spec 022a
+ * AC-28's gate (`[data-fo-reviews]`, `tests/unit/reviews-display-gate.test.tsx`): a review word
+ * outside that region, or the region with zero published reviews, fails.
+ */
+const REVIEWS_022A_PREFIXES: readonly string[] = [
+  "emails.reviewInvite.",
+  "reviews.",
+  "footer.reviewLinks.",
+];
+
 function flat(
   tree: unknown,
   prefix = "",
@@ -142,6 +167,9 @@ describe("AC-15: the message catalogues carry no claim we cannot support", () =>
         if (key === RETAINED_UNRENDERED) continue;
         if (GATED_UNRENDERED.includes(key)) continue;
         if (LEGAL_REVIEW_VERB[key] === value) continue;
+        if (REVIEWS_022A_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+          continue;
+        }
         for (const { name, pattern } of FORBIDDEN) {
           if (pattern.test(value)) offences.push(`${key}: ${name} — ${value}`);
         }
@@ -209,13 +237,13 @@ describe("AC-15: the message catalogues carry no claim we cannot support", () =>
         "partner name",
         [
           "Kwiaciarnia Rosa",
-          "Blumen Schmidt",
           "Fleurs de Paris",
           "Interflora",
           "Euroflorist",
           "Fleurop",
         ],
       ],
+      ["German shop name", ["Blumen Schmidt", "Blumenhaus Meyer"]],
       [
         "delivery-photo gallery claim",
         [
@@ -246,7 +274,7 @@ describe("AC-15: the message catalogues carry no claim we cannot support", () =>
     }
     // Stated per pattern (`/review 99` round 1), so a generator that found no alternation cannot
     // pass as zero-vs-zero, and one claim losing a branch cannot hide behind another gaining one.
-    // They sum to 28; a single-branch pattern yields none.
+    // They sum to 27; a single-branch pattern yields none.
     expect(mutants).toStrictEqual({
       review: 0,
       rating: 2,
@@ -257,7 +285,8 @@ describe("AC-15: the message catalogues carry no claim we cannot support", () =>
       "Trustpilot mark": 3,
       "florist count": 0,
       "customer count": 3,
-      "partner name": 6,
+      "partner name": 5,
+      "German shop name": 0,
       "delivery-photo gallery claim": 7,
     });
     expect(survivors).toStrictEqual([]);
@@ -269,9 +298,16 @@ describe("AC-15: the message catalogues carry no claim we cannot support", () =>
       "That page does not exist. Start again from the home page.",
       // The promise that a photograph is taken — true, and not a photograph shown.
       "We photograph it at the door",
+      // Spec 004 §14 A-founder-2026-10-24a item 11 (TASK-394): AC-15 exempts exactly these three
+      // keys' texts (`home.proof.photo.title`, `.body`, `trust.photo.short`) while
+      // `deliveryPhotoRequired()` holds, and keeps every other shape.
+      "We email you the picture of what was handed over",
+      "Photo at the door",
       "A picture arrives when the flowers do, so you know it happened.",
       "Our florist in the recipient's town makes it and hands it over in person.",
       "7-day freshness guarantee",
+      // German copy: the common noun, never a shop name.
+      "Blumen der Saison, Blumen senden, Blumen für jemanden, der weit weg ist.",
     ]) {
       expect(
         FORBIDDEN.filter(({ pattern }) => pattern.test(allowed)).map(
@@ -331,9 +367,7 @@ describe("AC-16: this spec's message additions change no indexability answer", (
 
 describe("`common.floristCount` keeps `retained: true` because nothing renders it", () => {
   it("is present in the catalogue and flagged retained", () => {
-    const meta = JSON.parse(
-      readFileSync(resolve(repoRoot, "messages/en.meta.json"), "utf8"),
-    ) as Record<string, { retained?: boolean }>;
+    const meta = ledgerMeta("en") as Record<string, { retained?: boolean }>;
 
     expect(catalogue("en")[RETAINED_UNRENDERED]).toBeDefined();
     expect(meta[RETAINED_UNRENDERED]?.retained).toBe(true);
@@ -397,10 +431,18 @@ describe("the verified-reviews copy is unreachable, which is why the grep excuse
       await import("../../src/modules/ui/home/reviews-provider.ts");
     expect(staticReviewsProvider.list()).toEqual([]);
 
-    // There is no `src/config/reviews.*`: a review can only arrive through spec 016's provider,
-    // which is what the founder's 2026-09-08 "real-only, never seeded" ruling requires.
+    // No review **data** lives in `src/config`: a review can only arrive from a buyer, which is
+    // what the founder's 2026-09-08 "real-only, never seeded" ruling requires. The one
+    // `src/config/reviews.*` is spec 022a's constants file (TASK-368), and every export of it is a
+    // number (a delay, a cap, a threshold, an hour), never a review.
     const { readdir } = await import("node:fs/promises");
     const config = await readdir(resolve(repoRoot, "src/config"));
-    expect(config.filter((entry) => entry.startsWith("reviews"))).toEqual([]);
+    expect(config.filter((entry) => entry.startsWith("reviews"))).toEqual([
+      "reviews.ts",
+    ]);
+    const constants = await import("../../src/config/reviews.ts");
+    for (const [name, value] of Object.entries(constants)) {
+      expect(typeof value, name).toBe("number");
+    }
   });
 });

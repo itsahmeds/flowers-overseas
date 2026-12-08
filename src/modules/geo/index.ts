@@ -57,6 +57,9 @@ export {
   type CorridorContentView,
 } from "./content/view.ts";
 export type { CountryContentProvider } from "./content/provider.ts";
+// The committed guide files as the deployment serves them: the translations queue reads them
+// beside the review ledger (spec 012b §2.9; TASK-303).
+export { corridorCorpus, type CorridorSourceFile } from "./content/corpus.ts";
 // Occasion calendar (TASK-089).
 export {
   type DatedOccasion,
@@ -86,8 +89,13 @@ export {
   DELIVERY_WINDOW_DAYS,
   DELIVERY_WINDOW_MAX_DAYS,
   NEXT_AVAILABLE_HORIZON_DAYS,
+  ALL_BOOKED_NOTICE_KEY,
+  FULLY_BOOKED_REASON,
   NOT_ORDERABLE_REASON,
   PICKER_NOTICE_KEYS,
+  type DeliveryCalendarDay,
+  type DeliveryCapacityDay,
+  type OrderByLine,
   type CalendarContext,
   type CountryHoliday,
   type CountryHolidayRow,
@@ -102,6 +110,10 @@ export {
   type PickerState,
   type PickerStateTerms,
   checkoutDeliveryWindow,
+  checkoutEntries,
+  checkoutEntryFor,
+  type CheckoutDeployment,
+  type CheckoutEntry,
   cutoffAt,
   deliveryCalendar,
   deliveryReasonKeys,
@@ -111,6 +123,28 @@ export {
   pickerStates,
   reasonFor,
   toCountryHolidayRow,
+  // The delivery countdown's facts (spec 004 §14 A-founder-2026-10-24a item 10; TASK-393).
+  DELIVERY_SLOT_COUNT,
+  type DeliverySlot,
+  type DeliverySlots,
+  nextDeliverySlots,
+  // Zone arithmetic (spec 016 §5.2 routing windows; TASK-327).
+  addDays,
+  instantAt,
+  minuteOfDay,
+  zonedDate,
+  zonedMinuteOfDay,
+  // Monthly flowers' dates (spec 049 §5.2; TASK-481).
+  type PlanScheduleInput,
+  type PlanScheduleResult,
+  type StandardDateSources,
+  daysBetween,
+  holidayCoverageUntil,
+  isClosedHoliday,
+  isStandardDate,
+  monthlyTarget,
+  nextStandardDate,
+  planSchedule,
 } from "./delivery/index.ts";
 // The corridor page: existence rule, states, view model and blocks (spec 007 §5.2; TASK-091).
 export {
@@ -165,3 +199,74 @@ export {
   DestinationsHubPage,
   type DestinationsHubPageProps,
 } from "./ui/DestinationsHubPage.tsx";
+// Country go-live's rules (spec 012b §2.8, AC-25; TASK-300): the three boundaries of §5.2, the
+// preflight's reasons, the status graph and the fiscal inputs. The database half (the facts, the
+// two commands) is `src/modules/admin/countries.ts`.
+export {
+  CountryStatusFlipSchema,
+  GoLiveFiscalFieldsSchema,
+  PreflightResultSchema,
+  VatRateBpSchema,
+  confirmsCode,
+  coreRangeOverride,
+  coreRangeVerdict,
+  evaluatePreflight,
+  fiscalInputsFor,
+  flipRefusal,
+  preflightReasons,
+  supplyModels,
+  type CoreFlorists,
+  type CoreRangeVerdict,
+  type CountryStatusFlip,
+  type FlipRefusal,
+  type GoLiveFiscalFields,
+  type PreflightFacts,
+  type PreflightReason,
+  type PreflightResult,
+  type SupplyModel,
+} from "./go-live.ts";
+// The country calendar (spec 024 §5.2; TASK-496): peak and closed days as data, and the
+// provider spec 005's `dateSurcharges()` reads peak surcharges through.
+export {
+  CalendarDayInputSchema,
+  CountryCalendarDaySchema,
+  PeakSuggestionSchema,
+  calendarDayKinds,
+  type CalendarDayInput,
+  type CalendarDayKind,
+  type CountryCalendarDay,
+  type OrderBy,
+  type PeakSuggestion,
+} from "./calendar-days/schemas.ts";
+export {
+  type CalendarDayProvider,
+  calendarDayProvider,
+} from "./calendar-days/provider.ts";
+// What the calendar reads besides committed data, and capacity over a transaction (spec 024
+// §5.2, §5.4; TASK-497).
+export {
+  CAPACITY_FLAG_KEY,
+  type CapacityExecutor,
+  type CapacityMode,
+  type CapacityQuery,
+  type CalendarFacts,
+  type CalendarFactsDeps,
+  capacityFlagOn,
+  dayCapacityIn,
+  deliveryFacts,
+  peakReadinessFactsIn,
+} from "./delivery/facts.ts";
+// Spec 024 §5.2 (TASK-499): the peak readiness digest's facts (A3).
+export type {
+  PeakReadinessFacts,
+  ReadinessFlorist,
+} from "./db/capacity-jobs.ts";
+// A destination's capacity per date (spec 024 §5.2; TASK-496).
+export {
+  DayCapacitySchema,
+  dayCapacityFrom,
+  dayCapacityStates,
+  type DayCapacity,
+  type UnavoidableSurcharge,
+  unavoidableSurcharge,
+} from "./delivery/capacity.ts";

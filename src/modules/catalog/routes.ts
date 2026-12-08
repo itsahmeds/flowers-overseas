@@ -63,12 +63,17 @@ import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import {
   corridorIso2ForSlug,
   corridorPageExists,
+  corridorSlug,
   listCorridorPages,
 } from "@/modules/geo";
-import type { InfoPageId } from "@/config/info-pages";
+import { type InfoPageId, infoPageHasProse } from "@/config/info-pages";
 import {
+  blogIndexExists,
+  blogPostExists,
+  blogSource,
   infoPageExists,
   infoPageForLeaf,
+  infoPageForPath,
   infoPageForSegment,
   infoPagePath,
   listInfoPages,
@@ -76,6 +81,7 @@ import {
 import { localePath, routableLocale } from "@/modules/i18n";
 
 import { listingExists, listingLocales, listingPages } from "./listing";
+import { planPageExists, planPages } from "./plan-page";
 import { productPageExists, productPrebuildPages } from "./product";
 import { ProductParamsSchema } from "./schemas";
 import { resolveSlug } from "./slugs";
@@ -107,6 +113,16 @@ export type LocalePathResolution =
     }
   | {
       readonly kind: "countryShopRoot";
+      readonly locale: LocaleCode;
+      readonly iso2: CountryIso2;
+      readonly countrySlug: string;
+    }
+  /**
+   * Spec 049's monthly-flowers plan page, `/{locale}/{countrySlug}/{plan}` (§6; TASK-482): the
+   * plan product's product page, existing where `planPageExists()` says it does.
+   */
+  | {
+      readonly kind: "plan";
       readonly locale: LocaleCode;
       readonly iso2: CountryIso2;
       readonly countrySlug: string;
@@ -181,6 +197,22 @@ export type LocalePathResolution =
       readonly kind: "infoPage";
       readonly locale: LocaleCode;
       readonly pageId: InfoPageId;
+    }
+  /**
+   * Spec 044's blog index `/{locale}/blog` (§2.7, AC-8; TASK-322): disjoint from every other
+   * depth-2 page by its segment, and existing only where `blogIndexExists()` says a post exists
+   * in that locale now (database AND the running build's manifest).
+   */
+  | { readonly kind: "blogIndex"; readonly locale: LocaleCode }
+  /**
+   * Spec 044's blog post `/{locale}/blog/{slug}` (§2.7, AC-8; TASK-322). It carries the slug the
+   * URL spells; the route asks the blog for the view model. A draft, an unpublished post, a
+   * reserved or unknown slug and any casing variant are misses here.
+   */
+  | {
+      readonly kind: "blogPost";
+      readonly locale: LocaleCode;
+      readonly slug: string;
     };
 
 const NOT_FOUND: LocalePathResolution = { kind: "notFound" };
@@ -188,7 +220,8 @@ const NOT_FOUND: LocalePathResolution = { kind: "notFound" };
 /** Whether `segment` is **this** locale's own segment for a page type (`plan/02` §4). */
 function isOwnSegment(
   locale: LocaleCode,
-  pageType: "destinations" | "shopCategory" | "occasions" | "product",
+  pageType:
+    "destinations" | "shopCategory" | "occasions" | "product" | "blog" | "plan",
   segment: string,
 ): boolean {
   return localePath(locale, pageType) === `/${locale}/${segment}`;
@@ -238,6 +271,13 @@ export async function resolveLocalePath(
     if (pageId !== undefined && infoPageExists(pageId, code)) {
       return { kind: "infoPage", locale: code, pageId };
     }
+    // `/{locale}/blog` — spec 044's index (TASK-322): a hard 404 while no post exists in this
+    // locale, which is every locale but `en` and `en-gb` in slice A. `blogIndexExists()`'s rule.
+    if (isOwnSegment(code, "blog", segment)) {
+      return (await blogIndexExists(code))
+        ? { kind: "blogIndex", locale: code }
+        : NOT_FOUND;
+    }
     // `/{locale}/{shopCategory}` is a 404 by §13 Q4: no country-less categories index ships.
     return NOT_FOUND;
   }
@@ -253,6 +293,15 @@ export async function resolveLocalePath(
         return NOT_FOUND;
       }
       return { kind: "corridor", locale: code, iso2, countrySlug: child };
+    }
+
+    // `/{locale}/blog/{slug}` — spec 044's post (TASK-322). `blogPostExists()` is the one answer:
+    // a draft, an unpublished post, a slug never published in this locale (a reserved one
+    // included) and an upper-case variant are all misses, and never a redirect.
+    if (isOwnSegment(code, "blog", segment)) {
+      return (await blogPostExists(code, child))
+        ? { kind: "blogPost", locale: code, slug: child }
+        : NOT_FOUND;
     }
 
     // `/{locale}/{legal}/{leaf}` — spec 041's four legal documents (TASK-183): leaves under the
@@ -286,6 +335,16 @@ export async function resolveLocalePath(
       };
     }
 
+    // `/{locale}/{countrySlug}/{plan}` — spec 049's plan page (TASK-482), country-first like the
+    // shop root and disjoint from it by its second segment.
+    if (isOwnSegment(code, "plan", child)) {
+      const iso2 = corridorIso2ForSlug(code, segment);
+      if (iso2 === undefined || !(await planPageExists(code, iso2))) {
+        return NOT_FOUND;
+      }
+      return { kind: "plan", locale: code, iso2, countrySlug: segment };
+    }
+
     // `/{locale}/{shopCategory}/{categorySlug}` — the destination-less category hub (§2 row 10).
     // The bare `/{locale}/{shopCategory}` stays a 404: no country-less categories index ships
     // (§13 Q4), which is the depth-2 branch above refusing this segment.
@@ -297,6 +356,21 @@ export async function resolveLocalePath(
     // `/{locale}/{occasions}` is the occasions index, TASK-113's, and 404s until it exists.
     if (isOwnSegment(code, "occasions", segment)) {
       return hubResolution(code, "occasionHub", "occasion", child);
+    }
+
+    // `/{locale}/{forFlorists}/{leaf}` — spec 011's walkthrough (TASK-210), disjoint from the
+    // shapes above by its first segment (the locale's own `forFlorists` segment, which no country,
+    // category or occasion slug may equal: spec 008 AC-4's collision matrix). Its existence is
+    // `infoPageExists()`'s, asked once. The application and its sent page are not answered here:
+    // they have route files of their own, so their keys never reach an indexable page's import
+    // graph (spec 003 §14 A17 check 11).
+    const nested = infoPageForPath(code, [segment, child]);
+    if (
+      nested !== undefined &&
+      infoPageHasProse(nested) &&
+      infoPageExists(nested, code)
+    ) {
+      return { kind: "infoPage", locale: code, pageId: nested };
     }
   }
 
@@ -473,6 +547,15 @@ export async function localeSegmentParams(): Promise<
     if (segments.length !== 1) continue;
     params.push({ locale: page.locale, segment: segments[0] ?? "" });
   }
+  // Spec 044's blog index (TASK-322): exactly where `blogIndexExists()` says a post exists.
+  for (const locale of listingLocales()) {
+    if (await blogIndexExists(locale)) {
+      params.push({
+        locale,
+        segment: localePath(locale, "blog").split("/")[2] ?? "",
+      });
+    }
+  }
   return params;
 }
 
@@ -518,11 +601,22 @@ export async function localeChildParams(): Promise<
     }
   }
 
-  // Spec 041's legal documents (TASK-183): exactly `listInfoPages()`'s set at this depth, so a
-  // document whose file is missing, or that waits for the company, has no URL (spec 041 AC-2).
+  // Spec 049's plan pages (TASK-482): exactly `planPages()`'s set.
+  for (const { locale, countryIso } of await planPages()) {
+    params.push({
+      locale,
+      segment: corridorSlug(countryIso, locale),
+      child: localePath(locale, "plan").split("/")[2] ?? "",
+    });
+  }
+
+  // Spec 041's legal documents (TASK-183) and spec 011's walkthrough (TASK-210): exactly
+  // `listInfoPages()`'s two-segment pages with prose, so a document whose file is missing, or that
+  // waits for the company, has no URL (spec 041 AC-2). The florists' apply and sent pages have
+  // their own routes.
   const listed = new Set(listingLocales() as readonly string[]);
   for (const page of listInfoPages()) {
-    if (!listed.has(page.locale)) continue;
+    if (!listed.has(page.locale) || !infoPageHasProse(page.pageId)) continue;
     const [segment, child, ...rest] = infoPageSegments(
       page.pageId,
       page.locale,
@@ -531,6 +625,17 @@ export async function localeChildParams(): Promise<
       continue;
     }
     params.push({ locale: page.locale, segment, child });
+  }
+
+  // Spec 044's posts (TASK-322): `blogStaticParams()`, the published posts in every route locale
+  // that serves their content locale (`en` at `/en` and `/en-gb`, §2.2).
+  for (const { locale, slug } of await blogSource().blogStaticParams()) {
+    if (!listed.has(locale)) continue;
+    params.push({
+      locale,
+      segment: localePath(locale, "blog").split("/")[2] ?? "",
+      child: slug,
+    });
   }
 
   return params;

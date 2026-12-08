@@ -23,19 +23,36 @@ vi.mock(
         file.path === "pages/en/help.md"
           ? {
               ...file,
-              source: file.source
-                .replace(
-                  "reviewed: false",
-                  'reviewed: true\nreviewedBy: "founder"\nreviewedAt: "2026-10-11"',
-                )
-                .replace(
-                  /^updatedAt: .*$/mu,
-                  `updatedAt: "${REVIEWED_UPDATED_AT}"`,
-                ),
+              source: file.source.replace(
+                /^updatedAt: .*$/mu,
+                `updatedAt: "${REVIEWED_UPDATED_AT}"`,
+              ),
             }
           : file,
       ),
     };
+  },
+);
+
+// The fixture help page, approved for its exact text in the review ledger (spec 012b §2.9).
+vi.mock(
+  "../../src/modules/i18n/file-review.generated.json",
+  async (importOriginal) => {
+    const { INFO_CONTENT_FILES } =
+      await import("../../src/modules/content/corpus.generated.ts");
+    const { indexWithApprovals } =
+      await import("./support/review-index-mock.ts");
+    const help = INFO_CONTENT_FILES.find(
+      (file) => file.path === "pages/en/help.md",
+    );
+    return indexWithApprovals(await importOriginal(), [
+      {
+        kind: "info_page_file",
+        path: "content/pages/en/help.md",
+        locale: "en",
+        text: help?.source ?? "",
+      },
+    ]);
   },
 );
 
@@ -76,7 +93,13 @@ describe("T-20 / AC-20: a reviewed trust page is announced", () => {
     const locs = ["en", "en-gb"].flatMap((locale) =>
       staticSitemapEntries(locale, INDEXING).map((row) => row.loc),
     );
-    expect(locs.filter((loc) => !loc.includes("send-flowers-to"))).toEqual([
+    // The florists family (spec 011, TASK-210) follows its own rule in `florists-seo.test.ts`.
+    expect(
+      locs.filter(
+        (loc) =>
+          !loc.includes("send-flowers-to") && !loc.includes("/for-florists"),
+      ),
+    ).toEqual([
       "https://flowersoverseas.com/en/help",
       "https://flowersoverseas.com/en-gb/help",
     ]);

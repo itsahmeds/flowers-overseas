@@ -29,12 +29,22 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the feature PR #601 (2026-12-02): not built here.** The Playwright halves of T-80 to T-86 (the sign-in round trip with the capturing mailer, the keyboard-only run, axe in four locales, the 44 px measurement, the computed-style hiding of the box, the 390 px input counts of nine and eight, visual baselines in `en-gb`, `pl` and `/ar-XB`), and T-85's signed-in two-locale journey under the capture logger and the scrubbed `beforeSend` fixture. TASK-424 owns the axe and baselines of these states. AC-85's source scan covers auth imports and `saved_recipient`; `express.ts` (TASK-421) still reads the `customer` table for the express payer's profile and should take `CheckoutAccess.profile` instead.
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **Dependency gap (builder, 2026-12-02): closed in this PR.** TASK-344's account page accepted only a path as `?return=`, not item 3's symbol `checkout`. The page now reads `return=checkout` as `/{locale}/checkout` (a C.4 target the surface already admits); any other value is dropped as before.
+- **"Use" writes through the echo (builder, 2026-12-02): deviation, open to the orchestrator.** Item 6 says "Use" copies into the line's `recipient`, but the stored recipient requires a place kind and item 6 leaves it empty, so a partial row would break placement's types. "Use" sets `last_used_at` through the seam and draws step 1 filled (the echo of a refused post, every field editable); the line's `recipient` is written, with `fromSaved: true`, when the buyer saves step 1. Nothing else differs from AC-83.
+
+## Copy awaiting approval
+
+New `en` text (de and pl machine drafts, no review fields; the orchestrator records approval), spec 010 §14 A-founder-2026-10-22b item 10 verbatim:
+
+- `checkout.account.signIn` "Have an account? Sign in"; `checkout.account.notYou` "Not you? Sign out".
+- `checkout.recipient.savedHeading` "Your saved recipients"; `checkout.recipient.use` "Use"; `checkout.recipient.useLabel` "Use {name}, {city}"; `checkout.recipient.saveForNextTime` "Save this recipient's name, phone and address for next time.".
+- Reused: `account.recipients.saveHint`, `auth.account.continueGoogle`, `auth.account.continueApple`, `checkout.buyer.email` (review scope widened to `AccountTouchpoints.tsx`).
 
 ## Progress
 
@@ -42,11 +52,10 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-02: module seam `src/modules/checkout/account.ts` (registered `CheckoutAccess`, `signedInFor`, `accountScreen`, `savedRecipientValues`), runners (`runUseSavedRecipient`, `runSignOutFromCheckout`, email override, save marks), placement on the session's customer and post-commit saves, `clearDraftDetails`, route group source `account-source.ts`, `signOutFromCheckout`, views `AccountTouchpoints.tsx`, keys. Integration 8 + unit 24 green, mutations red. Next: clean-env build in the slot, PR ready.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR [#601](https://github.com/itsahmeds/flowers-overseas/pull/601), with TASK-420. Accounts at checkout through one registered seam: the route group's `account-source.ts` reads the flags, the providers on offer, the buyer session and spec 018's `buyerCheckoutProfile`, and hands the checkout module a `CheckoutAccess` (`src/modules/checkout/account.ts`); nothing under `src/modules/checkout` imports the sign-in surface any more. Step 3: the guest row (AC-80's link, TASK-420's provider forms) or the signed-in email with "Not you? Sign out" and the prefill; the account's email stored and snapshotted whatever was posted; placement on the session's customer without `upsertGuestCustomer`; a session gone by placement takes the guest path. Step 1: saved recipients of the line's country, "Use" (id in the POST body), the unticked save box hidden for the three place kinds; ticked lines saved after commit, refusals logged as `checkout.recipient_save_skipped`. Sign-out clears the buyer, recipients, cards and reminder consent and keeps the bouquets. `demo` ignores any session. Tests: unit `checkout-accounts.test.tsx` 24, integration `checkout-accounts.test.ts` 8; ten mutations each watched red. Clean-env build green; `budget:client-js` within budget (no new client code: every new element is server-rendered HTML).
 
-_Pending._
+**Not built (row stays `in_review`):** the browser halves listed in Carry-forwards.

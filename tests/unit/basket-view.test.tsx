@@ -26,6 +26,7 @@ import {
 import type { BasketPage, BasketPageLine } from "../../src/modules/checkout";
 import { formatDate, formatMoney, loadMessages } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
+import { unreviewedOrDelegated, ledgerMeta } from "./support/approval.ts";
 
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
@@ -48,7 +49,12 @@ const { BasketView } =
   await import("../../src/app/[locale]/(checkout)/basket/BasketView.tsx");
 
 const noop = (): Promise<void> => Promise.resolve();
-const ACTIONS = { remove: noop, useNextDate: noop, confirmPrice: noop };
+const ACTIONS = {
+  remove: noop,
+  useNextDate: noop,
+  confirmPrice: noop,
+  removeOffer: noop,
+};
 const HREFS = {
   home: "/en-gb",
   checkout: "/en-gb/checkout",
@@ -254,9 +260,14 @@ describe("AC-57: each line and the one total, JavaScript off", () => {
 });
 
 describe("the document title is the heading's words, without its accent markup", () => {
-  it.each(["en", "en-gb", "de", "pl"] as const)(
+  it.each([
+    ["en", "Your basket"],
+    ["en-gb", "Your basket"],
+    ["de", "Ihr Warenkorb"],
+    ["pl", "Twój koszyk"],
+  ] as const)(
     "%s: `t.markup` drops the <em> the heading renders",
-    (locale) => {
+    (locale, expected) => {
       const t = createTranslator({
         locale,
         messages: loadMessages(locale, MESSAGE_NAMESPACES),
@@ -265,7 +276,7 @@ describe("the document title is the heading's words, without its accent markup",
       const title = t.markup("basket.title", {
         em: (chunks: string) => chunks,
       });
-      expect(title).toBe("Your basket");
+      expect(title).toBe(expected);
     },
   );
   it("the route passes that plain title to transactionalMetadata", () => {
@@ -443,23 +454,36 @@ describe("AC-74 basket half: no relay language", () => {
   it("no new basket key is marked reviewed (the founder's act)", () => {
     const meta = loadMeta();
     for (const [key, record] of Object.entries(meta)) {
+      // TASK-204's `checkout.basket.alsoInBasket` (the checkout's notice, not the basket page's)
+      // is recorded by `record-approval-204.py` under the founder's delegation (spec 003
+      // A-founder-2026-10-31a), and by nothing else.
+      if (
+        key === "checkout.basket.alsoInBasket" &&
+        /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-204\.py /u.test(
+          record.reviewedBy ?? "",
+        )
+      ) {
+        continue;
+      }
       if (
         key.startsWith("checkout.basket.") ||
         key === "checkout.date.gone" ||
         key === "nav.basketCount" ||
         key === "nav.basket"
       ) {
-        expect(record.reviewed, key).toBe(false);
+        // Unreviewed, or approved since by the orchestrator's delegated record (TASK-522).
+        expect(unreviewedOrDelegated(record), key).toBe(true);
       }
     }
   });
 });
 
-function loadMeta(): Record<string, { reviewed: boolean }> {
-  return JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, "../../messages/en.meta.json"),
-      "utf8",
-    ),
-  ) as Record<string, { reviewed: boolean }>;
+function loadMeta(): Record<
+  string,
+  { reviewed: boolean; reviewedBy?: string }
+> {
+  return ledgerMeta("en") as Record<
+    string,
+    { reviewed: boolean; reviewedBy?: string }
+  >;
 }

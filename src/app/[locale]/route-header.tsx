@@ -1,21 +1,37 @@
 import type { ReactElement } from "react";
 import { setRequestLocale } from "next-intl/server";
 
-import { isLocaleCode } from "@/config/locales";
 import {
   PageLocaleSwitcher,
-  destinationShopLinks,
-  listingAlternatePaths,
+  headerSelectorModel,
+  megaMenuModel,
   pageDestination,
 } from "@/modules/catalog";
-import { documentFallbackLocale, routableLocale } from "@/modules/i18n";
+import { isLocaleCode } from "@/config/locales";
 import {
-  type HeaderListingHrefs,
-  NoticePriceClaim,
-  SiteHeader,
-  headerListingTargets,
-  inContextListingHrefs,
-} from "@/modules/ui";
+  LocaleSwitcher,
+  documentFallbackLocale,
+  launchLocaleCodes,
+  routableLocale,
+} from "@/modules/i18n";
+import { searchPath } from "@/modules/search";
+import { NoticePriceClaim, SiteHeader } from "@/modules/ui";
+
+/**
+ * The search page's language links (spec 045 §6; TASK-402): each launch locale's bare search page,
+ * never with the query (no `<a href>` we render carries `q=`).
+ */
+export function SearchLocaleSwitcher({
+  locale,
+}: {
+  readonly locale: string;
+}): ReactElement {
+  const paths: Record<string, string> = {};
+  for (const code of launchLocaleCodes()) {
+    if (isLocaleCode(code)) paths[code] = searchPath(code);
+  }
+  return <LocaleSwitcher locale={locale} paths={paths} />;
+}
 
 /**
  * The commerce header **as one route draws it** (spec 043 §2 A, §5.3 A, §5.4, AC-1 to AC-4;
@@ -49,6 +65,8 @@ export async function RouteHeader({
   switcherSegments,
   home = false,
   basketCurrent = false,
+  search = false,
+  searchValue,
 }: {
   readonly locale: string;
   readonly segments: readonly string[];
@@ -57,49 +75,42 @@ export async function RouteHeader({
   readonly home?: boolean;
   /** The basket page: its header link is the current page (spec 010 D10). */
   readonly basketCurrent?: boolean;
+  /** The search results page: its language links go to each locale's bare search page. */
+  readonly search?: boolean;
+  /** The results page's words and destination, for its header field (spec 045 AC-43). */
+  readonly searchValue?: {
+    readonly q: string;
+    readonly to: string | undefined;
+  };
 }): Promise<ReactElement> {
   const locale = (routableLocale(requested) ?? documentFallbackLocale()).code;
   setRequestLocale(locale);
-  const outOfContext = await headerListingHrefs(locale);
+  // The mega menu in this route's context (spec 004 §14 A-founder-2026-10-24a item 5; spec 043
+  // AC-50; TASK-383): the URL's country with a shop, or none. `megaMenuModel()` treats a country
+  // with no shop root here as out of context, as TASK-288's row did.
   const destination = await pageDestination(locale, segments);
-  const shopLinks =
-    destination === undefined
-      ? undefined
-      : await destinationShopLinks(locale, destination);
+  const megaMenu = await megaMenuModel(locale, destination ?? null);
+  // The "Sending to" selector (item 5; TASK-384): the chooser's form for this route's `next`.
+  const selector = await headerSelectorModel(
+    locale,
+    segments,
+    megaMenu.context,
+  );
   return (
     <SiteHeader
       locale={locale}
-      listingHrefs={
-        shopLinks === undefined
-          ? outOfContext
-          : inContextListingHrefs(outOfContext, shopLinks)
-      }
+      megaMenu={megaMenu}
+      selector={selector}
       priceClaim={home ? null : <NoticePriceClaim />}
       basketCurrent={basketCurrent}
+      {...(searchValue === undefined ? {} : { searchValue })}
       switcher={
-        <PageLocaleSwitcher locale={locale} segments={switcherSegments} />
+        search ? (
+          <SearchLocaleSwitcher locale={locale} />
+        ) : (
+          <PageLocaleSwitcher locale={locale} segments={switcherSegments} />
+        )
       }
     />
   );
-}
-
-/**
- * The header's listing-page links that **exist** in this locale (spec 008 §14 A14, spec 004 §14
- * A20; TASK-173): each identity the header names, asked of the catalogue's one existence rule
- * through `listingAlternatePaths()`, and kept only where it answers with a path here. Composed in
- * `app/` because `src/modules/ui` may not read the catalogue. A pseudo-locale has no listing page,
- * so it gets none. Moved here from the `[locale]` layout by TASK-288, unchanged.
- */
-async function headerListingHrefs(locale: string): Promise<HeaderListingHrefs> {
-  if (!isLocaleCode(locale)) return {};
-  const resolved = await Promise.all(
-    headerListingTargets().map(
-      async ({ id, identity }) =>
-        [
-          id,
-          (await listingAlternatePaths({ ...identity, locale }))[locale],
-        ] as const,
-    ),
-  );
-  return Object.fromEntries(resolved.filter(([, path]) => path !== undefined));
 }

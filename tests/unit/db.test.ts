@@ -440,7 +440,23 @@ describe("the build-phase client (spec 012b AC-4)", () => {
     },
   );
 
-  it("leaves db.ts the only module under src/ that reads DATABASE_BUILD_URL (railway.ts only allows the name)", () => {
+  it("answers whether the build login is configured, as a boolean, without connecting", async () => {
+    await freshDb({});
+    const { buildDatabaseConfigured } =
+      await import("../../src/lib/build-login");
+    expect(buildDatabaseConfigured({ DATABASE_BUILD_URL: BUILD_URL })).toBe(
+      true,
+    );
+    expect(buildDatabaseConfigured({})).toBe(false);
+    expect(
+      buildDatabaseConfigured({
+        DATABASE_BUILD_URL: "https://db.example.test",
+      }),
+    ).toBe(false);
+    expect(poolUrls).toEqual([]);
+  });
+
+  it("leaves db.ts the only module under src/ that connects with DATABASE_BUILD_URL (build-login.ts answers whether it is set, railway.ts only allows the name)", () => {
     const srcDir = resolve(__dirname, "../../src");
     const files = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -453,8 +469,24 @@ describe("the build-phase client (spec 012b AC-4)", () => {
         readFileSync(path, "utf8").includes("DATABASE_BUILD_URL"),
       )
       .map((path) => relative(srcDir, path));
-    expect(readers).toEqual([join("lib", "db.ts"), join("lib", "railway.ts")]);
-    // railway.ts names the key once, as an optional Railway variable, and reads no environment.
+    expect(readers).toEqual([
+      join("lib", "build-login.ts"),
+      join("lib", "db.ts"),
+      join("lib", "env.schema.ts"),
+      join("lib", "railway.ts"),
+    ]);
+    // env.schema.ts declares the key's shape (spec 012b AC-29) through build-login.ts's constant;
+    // it names it only in prose and reads no environment of its own.
+    const schema = readFileSync(join(srcDir, "lib", "env.schema.ts"), "utf8");
+    expect(schema).not.toMatch(/"DATABASE_BUILD_URL"/u);
+    expect(schema).toContain("[BUILD_DATABASE_URL_KEY]:");
+    // build-login.ts names the key once and answers a boolean (TASK-294's staging fallback); it
+    // imports nothing, so it can open no connection.
+    const login = readFileSync(join(srcDir, "lib", "build-login.ts"), "utf8");
+    expect(login.match(/"DATABASE_BUILD_URL"/gu)).toHaveLength(1);
+    expect(login).not.toMatch(/^import /mu);
+    // railway.ts names the key once, as a contract key a PR environment need not carry, and reads
+    // no environment.
     const railway = readFileSync(join(srcDir, "lib", "railway.ts"), "utf8");
     expect(railway.match(/"DATABASE_BUILD_URL"/gu)).toHaveLength(1);
     expect(railway).not.toMatch(/env[^\n]*DATABASE_BUILD_URL/u);

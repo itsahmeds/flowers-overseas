@@ -10,6 +10,8 @@
 
 import { redirect } from "next/navigation";
 
+import { LINK_FLAG_PREFIX } from "@/config/site-overlays";
+
 import {
   FlagToggleFormSchema,
   adminRequestId,
@@ -28,8 +30,32 @@ function toggleForm(input: unknown): unknown {
   return parsed.success ? parsed.data : undefined;
 }
 
-function outcome(result: FlagToggleResult): never {
-  if (!result.ok) redirect(`/admin/flags?result=${result.reason}`);
+function outcome(result: FlagToggleResult, key: unknown): never {
+  if (!result.ok) {
+    // Spec 025 AC-32 (TASK-490): the go-live refusal names each missing item, by code.
+    if (
+      result.reason === "not_ready" &&
+      key === "payments.stripe" &&
+      result.missing !== undefined
+    ) {
+      const params = new URLSearchParams({
+        result: result.reason,
+        key,
+        missing: result.missing.join(","),
+      });
+      redirect(`/admin/flags?${params.toString()}`);
+    }
+    // Spec 012b AC-35 (TASK-304): a link switch's refusal names the link.
+    if (
+      result.reason === "not_ready" &&
+      typeof key === "string" &&
+      key.startsWith(LINK_FLAG_PREFIX)
+    ) {
+      const params = new URLSearchParams({ result: result.reason, key });
+      redirect(`/admin/flags?${params.toString()}`);
+    }
+    redirect(`/admin/flags?result=${result.reason}`);
+  }
   const params = new URLSearchParams({
     result: result.changed ? (result.enabled ? "on" : "off") : "unchanged",
     key: result.key,
@@ -49,5 +75,6 @@ export async function toggleFlagAction(formData: FormData): Promise<void> {
       },
       toggleForm(Object.fromEntries(formData)),
     ),
+    formData.get("key"),
   );
 }

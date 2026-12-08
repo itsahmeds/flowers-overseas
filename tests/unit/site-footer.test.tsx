@@ -21,6 +21,10 @@
  * The parts that need a browser — the control re-opening the banner after TASK-051 wires it, the
  * form posting, the four locales — are `tests/e2e/footer.spec.ts`.
  */
+import {
+  REVIEW_POLICY_LINK_ID,
+  REVIEWS_LINK_ID,
+} from "../../src/modules/reviews/display.ts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -90,10 +94,20 @@ function render(node: React.ReactElement, locale = "en"): string {
 
 /**
  * The footer as the locale layout composes it: every info page that does not exist in the locale
- * is `unavailable` (spec 041 AC-21; the imprint, terms and privacy wait for the company).
+ * is `unavailable` (spec 041 AC-21; the imprint, terms and privacy wait for the company), and so
+ * are spec 022a's two review links while no review is published and `reviews.invite` is off, the
+ * seed's state (`missingReviewLinkIds()` with no database; TASK-373).
  */
-function layoutView(locale: string) {
-  return footerView(locale, { unavailable: missingInfoPageLinkIds(locale) });
+function layoutView(locale: string, blogIndexExists = false) {
+  return footerView(locale, {
+    unavailable: [
+      ...missingInfoPageLinkIds(locale),
+      REVIEWS_LINK_ID,
+      REVIEW_POLICY_LINK_ID,
+      // Spec 044 §2.8 (TASK-322): no published post in the locale, no Blog link.
+      ...(blogIndexExists ? [] : ["blog"]),
+    ],
+  });
 }
 
 const phase0 = render(<SiteFooter locale="en" view={layoutView("en")} />);
@@ -136,11 +150,13 @@ describe("SiteFooter: the Phase-0 colophon", () => {
             (id) => !isPublished(id as SiteLinkId) || missing.has(id),
           ),
       );
-      // The set is not vacuous: the for-florists entry and the three pages that wait for the
-      // company (spec 041 §13 Q1) are in it in every locale.
+      // The set is not vacuous: the three pages that wait for the company (spec 041 §13 Q1) are
+      // in it in every locale. The for-florists entry left it when spec 011 published its
+      // landing (TASK-210).
       expect(unpublished.map((link) => link.id)).toEqual(
-        expect.arrayContaining(["for-florists", "imprint", "terms", "privacy"]),
+        expect.arrayContaining(["imprint", "terms", "privacy"]),
       );
+      expect(unpublished.map((link) => link.id)).not.toContain("for-florists");
       const html = render(
         <SiteFooter locale={locale} view={layoutView(locale)} />,
         locale,
@@ -195,6 +211,8 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
     const published = [
       localePath("en", "destinations"),
       localePath("en", "occasions"),
+      // Spec 018's lookup, "Track an order" (TASK-339).
+      localePath("en", "home", "track"),
       // Spec 041's trust pages (TASK-182).
       localePath("en", "delivery"),
       localePath("en", "guarantee"),
@@ -203,6 +221,10 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       // Spec 041's two legal pages that exist before registration (TASK-183).
       localePath("en", "legal", "cookies"),
       localePath("en", "legal", "cancellation"),
+      // Spec 011's for-florists landing (TASK-210).
+      localePath("en", "forFlorists"),
+      // Spec 048's business page (TASK-479).
+      localePath("en", "business"),
     ];
     expect(
       hrefs.filter(
@@ -228,21 +250,41 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
     expect(
       footerLinks.filter((link) => link.published).map((l) => l.id),
     ).toEqual([
+      // Spec 011's for-florists landing (TASK-210).
+      "for-florists",
       "destinations",
       "occasions",
+      // Spec 018 §5.3 "Chrome" (TASK-339): the lookup.
+      "track-order",
       // Spec 041's four trust links (TASK-182).
       "delivery-times",
       "guarantee",
       "how-it-works",
+      // Spec 048's business page (TASK-479).
+      "for-business",
       "help-and-contact",
       // Spec 041's five legal links (TASK-183). Published is permission: imprint, terms and
       // privacy are still drawn nowhere while their page does not exist (AC-21).
       "imprint",
+      // Spec 044 §2.8 (TASK-322): permission, not existence; drawn only where a post exists.
+      "blog",
       "terms",
       "privacy",
       "cookies",
       "withdrawal-and-refunds",
+      // Spec 022a §5.3 "Footer" (TASK-373): drawn only while the page exists (data).
+      "reviews",
+      "review-policy",
     ]);
+  });
+
+  it("draws the Blog link exactly where the index exists (spec 044 AC-13)", () => {
+    const withPost = render(
+      <SiteFooter locale="en" view={layoutView("en", true)} />,
+    );
+    expect(withPost).toMatch(/<a [^>]*href="\/en\/blog"[^>]*>Blog<\/a>/u);
+    expect(phase0).not.toContain('href="/en/blog"');
+    expect(phase0).not.toMatch(/>Blog</u);
   });
 
   it("draws nothing for a published row whose page does not exist in this locale", () => {
@@ -267,6 +309,7 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
           unavailable: [
             "occasions",
             "destinations",
+            "track-order",
             "delivery-times",
             "guarantee",
           ],
@@ -313,9 +356,10 @@ describe("AC-9: the company block tells the truth about a company that does not 
     expect(phase0).not.toContain("tel:");
     expect(phase0).not.toContain("wa.me/12135925150?");
     expect(phase0).toContain("+1 (213) 592-5150");
-    // Founder copy batch, 2026-10-04: the support line replaces "Mon–Sat 8–20 CET".
+    // Founder copy batch, 2026-10-04: the support line replaces "Mon–Sat 8–20 CET"; spec 004
+    // §14 round 2 P6 then takes out its em dash (TASK-428).
     expect(phase0).toContain(
-      "Message us any time, 24/7 — we reply within a few hours.",
+      "Message us any time, 24/7. We reply within a few hours.",
     );
     expect(phase0).not.toContain("Mon–Sat");
   });

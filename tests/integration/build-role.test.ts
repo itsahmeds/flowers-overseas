@@ -39,8 +39,11 @@ import {
 } from "vitest";
 
 import {
+  BUILD_ROLE_BLOG_TABLES,
   BUILD_ROLE_FILTERED_TABLES,
   BUILD_ROLE_READ_TABLES,
+  BUILD_ROLE_SIGNAL_TABLES,
+  PUBLIC_VIEWS,
 } from "../../db/rls.ts";
 import * as schema from "../../db/schema/index.ts";
 import { readSeedTree } from "../../seed/check.ts";
@@ -48,6 +51,7 @@ import { runSeed } from "../../seed/index.ts";
 import { buildSeedPlan } from "../../seed/plan.ts";
 import { COUNTRIES } from "../../src/config/countries.ts";
 import {
+  asApp,
   pgFailure,
   probeLocalServer,
   scratchDatabase,
@@ -62,6 +66,10 @@ const run = promisify(execFile);
 const BUILD_SET = [
   ...BUILD_ROLE_READ_TABLES,
   ...Object.keys(BUILD_ROLE_FILTERED_TABLES),
+  // spec 044 §5.1 item 7 (migration `0024_blog`, TASK-321).
+  ...BUILD_ROLE_BLOG_TABLES,
+  // spec 045 §5.1 (migration `0066_product_rank_signal`, TASK-405): the margin band.
+  ...BUILD_ROLE_SIGNAL_TABLES,
 ].sort();
 
 const MIRROR_TABLES = Object.values(schema)
@@ -147,6 +155,7 @@ describe.skipIf(server.url === undefined)(
     });
 
     it("AC-4: as app_build every SELECT on the public reference set succeeds and sees the seeded rows", async () => {
+      const blogTables: readonly string[] = BUILD_ROLE_BLOG_TABLES;
       for (const table of BUILD_SET) {
         const [mine] = await build.unsafe<{ n: number }[]>(
           `SELECT count(*)::int AS n FROM ${quoted(table)}`,
@@ -154,6 +163,21 @@ describe.skipIf(server.url === undefined)(
         const [all] = await scratch.sql.unsafe<{ n: number }[]>(
           `SELECT count(*)::int AS n FROM ${quoted(table)}`,
         );
+        if (blogTables.includes(table)) {
+          // The blog seed (TASK-322) writes a draft post next to the published one: the build
+          // sees what a public render sees, the published rows only, never the whole table.
+          const seen = await scratch.sql.begin(async (tx) => {
+            await asApp(tx, { role: "public" });
+            const [row] = await tx.unsafe<{ n: number }[]>(
+              `SELECT count(*)::int AS n FROM ${quoted(table)}`,
+            );
+            return row?.n;
+          });
+          expect(mine?.n, table).toBe(seen);
+          if (table === "blog_post")
+            expect(mine?.n, table).toBeLessThan(all?.n ?? 0);
+          continue;
+        }
         // The seed writes no media or review row (§6), so those two counts are 0 = 0.
         expect(mine?.n, table).toBe(all?.n);
       }
@@ -203,9 +227,13 @@ describe.skipIf(server.url === undefined)(
         WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm')
           AND relname <> 'schema_migrations'
         ORDER BY 1`;
+      // The column-limited public views the build also reads (spec 044 §5.1 item 7, `0024_blog`).
+      const readableViews: readonly string[] = Object.keys(PUBLIC_VIEWS);
       const outside = relations
         .map((r) => r.name)
-        .filter((name) => !BUILD_SET.includes(name));
+        .filter(
+          (name) => !BUILD_SET.includes(name) && !readableViews.includes(name),
+        );
       for (const table of NAMED_PRIVATE) expect(outside).toContain(table);
       expect(outside).toContain("partner_catalog_mapping");
       expect(outside).toContain("partner_coverage");

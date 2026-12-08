@@ -32,6 +32,9 @@ import {
   UnregisteredFlagError,
   isRegisteredFlagKey,
 } from "@/config/feature-flags";
+import { BUSINESS_CACHE_TAG } from "@/config/business";
+import { activeCountries } from "@/config/countries";
+import { TRUST_CACHE_TAG } from "@/config/trust";
 
 import { CacheEntitySchema, cacheTagsFor } from "@/modules/catalog";
 
@@ -219,7 +222,8 @@ export function isEnabled(key: FlagKey, scope?: FlagScope): Promise<boolean> {
 /**
  * The cache tags a toggle of `key` at `scope` dirties (spec 012 §2.4, §5.4): each registered dirty
  * kind built by spec 005's `cacheTagsFor`, the one builder of tags. A country-scoped toggle on PL gives
- * exactly that country's catalog tag; a flag that dirties nothing gives none. TASK-220 hands these to
+ * exactly that country's catalog tag; `catalog_all` gives every destination's catalog tag once
+ * (spec 045's `ranking.margin_preference`); a flag that dirties nothing gives none. TASK-220 hands these to
  * `invalidate()`.
  */
 export function dirtiedTags(key: FlagKey, scope?: FlagScope): string[] {
@@ -235,6 +239,19 @@ export function dirtiedTags(key: FlagKey, scope?: FlagScope): string[] {
             }),
           ),
         ];
+      case "catalog_all":
+        return activeCountries().flatMap((country) =>
+          cacheTagsFor(
+            CacheEntitySchema.parse({
+              kind: "catalog",
+              countryIso: country.iso2,
+            }),
+          ),
+        );
+      case "trust":
+        return [TRUST_CACHE_TAG];
+      case "business":
+        return [BUSINESS_CACHE_TAG];
     }
   });
 }

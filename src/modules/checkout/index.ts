@@ -8,7 +8,7 @@
  * and the three steps, the recipient form model, phone parsing and the checkout's one currency.
  * TASK-203 adds drafts (`draft.ts`), the `fo_checkout` cookie, pricing over the quote
  * (`pricing.ts`), the start route's contract (`start.ts`) and the step actions (`steps.ts`,
- * `actions.ts`); placement and the payment-step seam arrive with TASK-205, behind this same barrel.
+ * `actions.ts`); TASK-205 adds placement (`place.ts`) and the payment-step seam (`payment-step.ts`).
  *
  * `CHECKOUT_FLAG_KEYS` and `stripeKeyKind()` are deliberately **not** exported (spec 010 AC-1,
  * `/break 201` hole 1): they are the inputs of the mode decision, and a file that could import
@@ -43,14 +43,15 @@ export {
   type StripeKeyKind,
 } from "./mode";
 export {
+  BuyerStepSchema,
   CHECKOUT_ERROR_KEYS,
-  CardAndBuyerStepSchema,
   CardStepSchema,
   CheckoutStartSchema,
   LinePositionSchema,
   PHONE_NON_LOCAL_KEY,
   RecipientStepSchema,
   ReviewStepSchema,
+  type BuyerStep,
   type CheckoutStart,
   type RecipientStep,
   type ReviewStep,
@@ -65,6 +66,9 @@ export {
 export {
   parseBuyerPhone,
   parseRecipientPhone,
+  callingCodeOf,
+  internationalPhone,
+  residenceCountryCodes,
   phoneRejections,
   type ParsedPhone,
   type PhoneRejection,
@@ -107,6 +111,8 @@ export {
   draftModes,
   expireDrafts,
   loadDraft,
+  loadDraftForUpdate,
+  markDraftPlaced,
   pendingNotices,
   removeLine,
   saveDraft,
@@ -116,6 +122,7 @@ export {
   type BasketLine,
   type CreateDraftInput,
   type Draft,
+  type DraftPlan,
   type DraftBuyer,
   type DraftCard,
   type DraftConnection,
@@ -158,6 +165,8 @@ export {
 } from "./basket";
 export { lineDateStatus, nextDeliveryDate, type LineDateStatus } from "./dates";
 export {
+  CHECKOUT_START_PATH,
+  startFields,
   isSameOrigin,
   methodNotAllowed as checkoutMethodNotAllowed,
   startCheckout,
@@ -170,8 +179,11 @@ export {
   basketPath,
   firstIncompleteScreen,
   formValues,
-  runCardAndBuyerStep,
+  runBuyerStep,
+  runCardStep,
   runRecipientStep,
+  runSignOutFromCheckout,
+  runUseSavedRecipient,
   runRemoveLine,
   runUpdateLine,
   runUpdateSelection,
@@ -184,13 +196,41 @@ export {
   type StepState,
 } from "./steps";
 export {
+  applyDiscountAction,
+  keepCreditAction,
+  removeBasketOfferAction,
+  payAction,
+  payExpressAction,
+  paymentDeclinedAction,
+  removeDiscountAction,
+  placeOrderAction,
   removeLineAction,
-  saveCardAndBuyerStep,
+  saveBuyerStep,
+  saveCardStep,
   saveRecipientStep,
   updateLineAction,
   updateSelection,
   useNextDateAction,
+  applySavedRecipientAction,
+  clearCheckoutDetailsAction,
 } from "./actions";
+// Spec 010 §14 A-founder-2026-10-22b, A-founder-2026-10-25a item 3 (TASK-419, TASK-420): accounts
+// at checkout. The route group registers the buyer session's reader; the module reads no cookie.
+export {
+  type AccountScreen,
+  type CheckoutAccess,
+  type CheckoutProfile,
+  type CheckoutProvider,
+  type DetailsAccount,
+  type SavedRecipientChoice,
+  CHECKOUT_PROVIDERS,
+  NO_CHECKOUT_ACCESS,
+  accountScreen,
+  checkoutAccess,
+  registerCheckoutAccess,
+  savedRecipientValues,
+  signedInFor,
+} from "./account";
 // The basket page's view model (spec 010 §14 A-founder-2026-10-22 item 6; TASK-349).
 export {
   type BasketPage,
@@ -200,3 +240,143 @@ export {
   goneReason,
   loadBasketPage,
 } from "./basket-page";
+
+// TASK-205: placement and the payment seam.
+export {
+  PLACE_WARN_MS,
+  PlaceOrderFormSchema,
+  placeBasket,
+  placementRefusals,
+  runPlaceOrder,
+  optionalText,
+  recipientAddressLines,
+  type PlaceContext,
+  type PlaceOutcome,
+  type PlacementRefusal,
+} from "./place";
+// Spec 013 (TASK-262): step 3's pay and decline runners and the return route's target.
+export {
+  PAYMENT_RETURN_HEADERS,
+  paymentReturnLocation,
+  runPay,
+  runPaymentDeclined,
+  unpaidPurchase,
+  type DeclineOutcome,
+  type PayOutcome,
+  type UnpaidPurchase,
+} from "./pay";
+// Spec 013 §14 A-founder-2026-10-25a (TASK-421): express checkout on step 3, server side.
+export {
+  EXPRESS_FLAG_KEY,
+  EXPRESS_METHOD_FLAGS,
+  ExpressPayInputSchema,
+  expressBuyer,
+  expressMethods,
+  expressRefusals,
+  residenceDefault as expressResidenceDefault,
+  runPayExpress,
+  walletFlags,
+  type ExpressContext,
+  type ExpressFlagReader,
+  type ExpressMethods,
+  type ExpressPayInput,
+  type ExpressPayOutcome,
+  type ExpressRefusal,
+} from "./express";
+export {
+  demoPaymentStep,
+  paymentStepFor,
+  registerPaymentStep,
+  type CheckoutPaymentStep,
+  type ConfirmOptions,
+  type ConfirmOutcome,
+  type HostedPreparation,
+  PaymentProcessorSchema,
+  type PaymentProcessor,
+  processorOfPreparation,
+  type StripePreparation,
+  type PaymentPreparation,
+  type PaymentPrepareInput,
+  type PaymentStepContext,
+  type PrepareOutcome,
+  type SyncOutcome,
+} from "./payment-step";
+
+// Spec 049 (TASK-482): a monthly-flowers draft on this checkout, and when a plan may be sold.
+export {
+  planCalendar,
+  planCheckoutHandler,
+  planFirstDateStatus,
+  planPriceFor,
+  planReview,
+  registerPlanCheckout,
+  type PlanCalendarDay,
+  type PlanCheckout,
+  type PlanPlaceOutcome,
+  type PlanReview,
+} from "./plan";
+export {
+  PHASE_0_PLAN_SOURCES,
+  currentPlanCheckoutMode,
+  planCheckoutMode,
+  planReadiness,
+  planReadinessReport,
+  type PlanReadinessSources,
+} from "./plan-mode";
+
+// TASK-204: what `/{locale}/checkout` draws.
+export {
+  checkoutScreen,
+  closedEntryPath,
+  closedEntryScreen,
+  selectScreen,
+  type CalendarDay,
+  type CheckoutScreen,
+  type ClosedScreen,
+  type OfferedAddon,
+  type ScreenLine,
+  type ScreenRequest,
+  type StepScreen,
+} from "./screen";
+
+// TASK-206: the confirmation the cookie leads to.
+export {
+  chosenAddonNameKeys,
+  confirmationFor,
+  type Confirmation,
+  type ConfirmedDelivery,
+} from "./confirmation";
+
+// TASK-204: a refused post's one-hop echo (the JavaScript-off path).
+export {
+  CHECKOUT_ECHO_COOKIE_NAME,
+  CHECKOUT_ECHO_MAX_AGE_SECONDS,
+  CheckoutEchoSchema,
+  DiscountEchoSchema,
+  type DiscountEcho,
+  type ReductionsChangedEcho,
+  type CheckoutEchoInput,
+  type CheckoutEchoState,
+  checkoutEchoCookieAttributes,
+  decodeCheckoutEcho,
+  encodeCheckoutEcho,
+} from "./echo";
+// Spec 047 (TASK-447): discount codes at checkout.
+export {
+  DISCOUNT_FLAG_KEY,
+  discountCodesOn,
+  runApplyDiscount,
+  runRemoveDiscount,
+  type AppliedDiscount,
+  type DiscountContext,
+  type DiscountFlagReader,
+  type DiscountNotice,
+  type DiscountOutcome,
+  type DiscountRefusal,
+  type DraftDiscount,
+} from "./discount";
+export { saveDraftDiscount } from "./draft";
+
+// Spec 034's basket reminder (TASK-449..452): eligibility, the step 3 box's gate, the scan, the
+// send and the link tokens.
+export * from "./reminders";

@@ -56,15 +56,14 @@ import {
 } from "../../seed/copy-draft.ts";
 import { SeedCopySchema } from "../../seed/schema/copy.ts";
 import { copyFileSchema } from "../../seed/schema/files.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 
 const messages = JSON.parse(
   readFileSync(join(repoRoot, "messages/en.json"), "utf8"),
 ) as { catalog: { floristSentence: string } };
-const meta = JSON.parse(
-  readFileSync(join(repoRoot, "messages/en.meta.json"), "utf8"),
-) as Record<
+const meta = ledgerMeta("en") as Record<
   string,
   {
     retained?: boolean;
@@ -196,6 +195,36 @@ const AWAITING_243_ROWS: ReadonlySet<string> = new Set([
 ]);
 const awaiting243 = (id: string): boolean =>
   id.startsWith("product:") || AWAITING_243_ROWS.has(id);
+
+/**
+ * TASK-430 and TASK-318 (spec 004 §14 A-orchestrator-2026-11-01a, spec 008 AC-77): the category
+ * and occasion rows whose description lost an em dash. Unreviewed and unattributed until the
+ * record run of record-approval-428.py attests the exact text.
+ */
+const AWAITING_430: ReadonlySet<string> = new Set([
+  "category:anniversary",
+  "category:congratulations",
+  "category:sympathy",
+  "occasion:apology",
+  "occasion:easter",
+  "occasion:grandparents_day",
+  "occasion:name_day",
+  "occasion:retirement",
+]);
+
+/**
+ * TASK-534 (QA-09): rows that named a stem count no longer on sale and were reviewed under
+ * TASK-073. They ship `reviewed: false` with the true counts until an approval run records them.
+ */
+const AWAITING_534: ReadonlySet<string> = new Set([
+  "category:gerberas",
+  "category:mixed",
+  "category:sunflowers",
+  "occasion:romance",
+]);
+
+const RECORD_428 =
+  /^founder \(delegated\), \d{4}-\d{2}-\d{2}: .*record-approval-428\.py/u;
 
 /** TASK-226: the rows reworded to the founder's relay-copy batches of 2026-10-14 and 2026-10-15. */
 const AWAITING_226: ReadonlySet<string> = new Set([
@@ -469,6 +498,8 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
     const attested: string[] = [];
     const awaiting: string[] = [];
     const awaitingHead: string[] = [];
+    const awaitingBody: string[] = [];
+    const awaitingStems: string[] = [];
     for (const row of allRows("en")) {
       expect(row.translationStatus).toBe("human");
       expect(row.sourceHash).toBe(copySourceHash(row));
@@ -494,6 +525,20 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
         }
         continue;
       }
+      if (AWAITING_430.has(`${row.entity}:${row.key}`)) {
+        awaitingBody.push(`${row.entity}:${row.key}`);
+        if (row.reviewed) {
+          expect(row.reviewedBy, row.key).toMatch(RECORD_428);
+        } else {
+          expect(row.reviewedBy, row.key).toBeUndefined();
+        }
+        continue;
+      }
+      if (AWAITING_534.has(`${row.entity}:${row.key}`)) {
+        awaitingStems.push(`${row.entity}:${row.key}`);
+        if (!row.reviewed) expect(row.reviewedBy, row.key).toBeUndefined();
+        continue;
+      }
       const attestedHash = FOUNDER_179_ROWS.get(`${row.entity}:${row.key}`);
       if (attestedHash !== undefined) {
         // Reworded, then attested by the founder over exactly the text this hash names.
@@ -514,6 +559,8 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
       [...AWAITING_226].filter((id) => !awaiting243(id)).sort(),
     );
     expect(awaitingHead).toHaveLength(84 + 10 + 8);
+    expect(awaitingBody.sort()).toEqual([...AWAITING_430].sort());
+    expect(awaitingStems.sort()).toEqual([...AWAITING_534].sort());
   });
 
   it("stays inside the SEO field limits", () => {

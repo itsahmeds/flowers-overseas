@@ -37,7 +37,9 @@
  */
 import { z } from "zod";
 
+import { COUNTRIES, type CountryIso2 } from "./countries.ts";
 import { InfoPageIdSchema } from "./info-pages.ts";
+import { linkPublishedOverride } from "./site-overlays.ts";
 
 import { PATH_SEGMENT_KEYS } from "./locales.data.ts";
 
@@ -74,9 +76,8 @@ export const listingLinkPageTypes = [
 export type ListingLinkPageType = (typeof listingLinkPageTypes)[number];
 
 /**
- * The listing page types a **single** chrome entry may name (spec 008 §14 A14; TASK-173): the
- * header's category row points at one hub, one destination's shop root or the occasions index,
- * not at a family. Restated from `ListingPageType` for `linkPageTypes`' reason, and asserted to be
+ * The listing page types a **single** chrome entry may name (spec 008 §14 A14; TASK-173): one
+ * hub, one destination's shop root or the occasions index, not a family. Restated from `ListingPageType` for `linkPageTypes`' reason, and asserted to be
  * a subset of it by `tests/unit/site-links-config.test.ts`.
  */
 export const listingPageLinkTypes = [
@@ -89,17 +90,11 @@ export type ListingPageLinkType = (typeof listingPageLinkTypes)[number];
 
 /**
  * The transactional pages a chrome entry may name (spec 010 §14 A-founder-2026-10-22; TASK-349):
- * pages whose URL segment is the same English word in every locale (spec 010 §13 Q10).
+ * pages whose URL segment is the same English word in every locale (spec 010 §13 Q10). Spec 018's
+ * tracking lookup, `/{locale}/track`, joined with TASK-339 (the footer's "Track an order").
  */
-export const transactionalPages = ["basket"] as const;
+export const transactionalPages = ["basket", "track"] as const;
 export type TransactionalPage = (typeof transactionalPages)[number];
-
-/**
- * The one demo destination the chrome sends a buyer into (spec 008 §14 A14 (d), (e)): "Our
- * selection" is its shop root and the home's trending cards are its product pages. One constant,
- * so the category row and the trending row cannot name two different countries.
- */
-export const DEMO_DESTINATION_ISO2 = "PL";
 
 /** A dotted message key (`nav.search.label`, `footer.link.terms`, `common.homeLink`). */
 const MessageKeySchema = z
@@ -115,16 +110,17 @@ const OwningSpecSchema = z
   .regex(/^0\d{2}$/, "must be a three-digit spec id such as `007`");
 
 /**
- * A destination's ISO 3166-1 alpha-2 code, restated as a shape rather than imported from
- * `countries.ts`: this registry says *which* corridor a link points at, and the registry that
- * owns the country says whether that country exists, what its slug is in each locale and whether
- * its guide is published. `tests/unit/site-links-config.test.ts` pins that the seven corridor ids
- * here and the seven destinations there are the same set, so the two cannot drift apart without a
- * failing test — the `linkPageTypes` pattern above, applied to the country registry.
+ * A destination's ISO 3166-1 alpha-2 code, as a shape: this registry says *which* corridor a link
+ * points at, and the registry that owns the country says whether that country exists, what its
+ * slug is in each locale and whether its guide is published. The corridor rows themselves are
+ * derived from that registry (`corridorLinks` below), so the two are the same set by construction.
  */
 const CorridorIso2Schema = z
   .string()
-  .regex(/^[A-Z]{2}$/, "must be an ISO 3166-1 alpha-2 code such as `PL`");
+  .regex(
+    /^[A-Z]{2}$/,
+    "must be an ISO 3166-1 alpha-2 code: two uppercase letters",
+  );
 
 /** A catalogue key (`roses`, `mothers_day`): the entity a hub is about, never its slug. */
 const EntityKeySchema = z
@@ -200,6 +196,14 @@ export const SiteLinkTargetSchema = z.discriminatedUnion("kind", [
       page: z.enum(transactionalPages),
     })
     .strict(),
+  /**
+   * **The blog index** of spec 044 (§2.8; TASK-322), `/{locale}/blog`. Its own kind because its
+   * existence per locale is `blogIndexExists()`'s answer (a published post in that locale, in this
+   * build), which only the content module can give: permission here, existence there, the
+   * `infoPage` kind's rule. The document layout asks and hands a missing index to the footer, so
+   * a locale with no post has no Blog link (spec 004 AC-14).
+   */
+  z.object({ kind: z.literal("blogIndex") }).strict(),
   z.object({ kind: z.literal("pending") }).strict(),
 ]);
 
@@ -333,6 +337,27 @@ export const SiteLinkRegistrySchema = z
     });
   });
 
+/** A corridor link id: `corridor-{iso2 lowercased}`, one per destination. */
+type CorridorLinkId = `corridor-${Lowercase<CountryIso2>}`;
+
+/**
+ * The corridor country pages (spec 007 §2 "Internal links", AC-17, AC-20; TASK-092), one per
+ * destination of `src/config/countries.ts`, in that registry's own order. Derived rather than
+ * authored, so a new destination is a registry row and never an edit here (spec 004 §14
+ * A-founder-2026-10-24a item 13, AC-73; TASK-398). Published means "this destination may be
+ * linked"; whether a link is actually rendered in a given locale is `src/modules/geo`'s existence
+ * rule (`/de` and `/pl` have no authored guide, so their destinations stay text on every surface).
+ * The label is the country's own `destinations.*.name` key, so no surface invents a name.
+ */
+const corridorLinks = COUNTRIES.map((country) => ({
+  id: `corridor-${country.iso2.toLowerCase()}` as CorridorLinkId,
+  labelKey: country.nameKey,
+  target: { kind: "corridor" as const, iso2: country.iso2 },
+  published: true,
+  owningSpec: "007",
+  surfaces: ["home", "hub"] as const,
+}));
+
 /**
  * Every target the approved chrome draws, in the canvas's own order: masthead first, then the
  * category row's end cluster, then the footer columns and the legal row.
@@ -354,10 +379,12 @@ const siteLinks = [
   {
     id: "search",
     labelKey: "nav.search.label",
-    descriptionKey: "nav.search.help",
-    target: { kind: "pending" },
-    published: false,
-    owningSpec: "008",
+    // No `descriptionKey`: spec 045 §7 deletes `nav.search.help` ("Search opens when the shop
+    // does."), which the page it describes now contradicts (TASK-402). Published by spec 045
+    // (TASK-404): `/{locale}/{searchSegment}` answers 200 in every launch locale (TASK-402).
+    target: { kind: "route", pageType: "search" },
+    published: true,
+    owningSpec: "045",
     surfaces: ["header"],
   },
   {
@@ -386,125 +413,13 @@ const siteLinks = [
     owningSpec: "010",
     surfaces: ["header"],
   },
-  // The header's category row (spec 008 §14 A14 (a)–(c); spec 004 §14 A20; TASK-173), one row per
-  // `src/config/categories.ts` entry, named `category-row-{category id}` so the header asks
-  // `categoryRowLinkId()` and never composes a string. `categories.ts` keeps the row's *drawing*
-  // (order, mobile subset, accent, short label); whether and where an entry links is this
-  // registry's, like every other chrome target. The founder found the row dead on 2026-10-03 while
-  // every page below answered 200; Birthday and Sympathy go to their **occasion** hubs (the row's
-  // own "Occasions" is their parent, and the occasion hub carries the dates), the three product
-  // types to their category hubs, "Our selection" to the demo destination's shop root. Add-ons and
-  // Same-day delivery have no page, so they are not rendered at all.
-  {
-    id: "category-row-our-selection",
-    labelKey: "nav.category.ourSelection",
-    target: {
-      kind: "listingPage",
-      pageType: "countryShopRoot",
-      countryIso: DEMO_DESTINATION_ISO2,
-    },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-birthday",
-    labelKey: "nav.category.birthday",
-    target: {
-      kind: "listingPage",
-      pageType: "occasionHub",
-      entityKey: "birthday",
-    },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-sympathy",
-    labelKey: "nav.category.sympathy",
-    target: {
-      kind: "listingPage",
-      pageType: "occasionHub",
-      entityKey: "sympathy",
-    },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-occasions",
-    labelKey: "nav.category.occasions",
-    target: { kind: "listingPage", pageType: "occasionsIndex" },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-bouquets",
-    labelKey: "nav.category.bouquets",
-    target: {
-      kind: "listingPage",
-      pageType: "categoryHub",
-      entityKey: "bouquet",
-    },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-roses",
-    labelKey: "nav.category.roses",
-    target: {
-      kind: "listingPage",
-      pageType: "categoryHub",
-      entityKey: "roses",
-    },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-plants",
-    labelKey: "nav.category.plants",
-    target: {
-      kind: "listingPage",
-      pageType: "categoryHub",
-      entityKey: "plant",
-    },
-    published: true,
-    owningSpec: "008",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-add-ons",
-    labelKey: "nav.category.addOns",
-    target: { kind: "pending" },
-    published: false,
-    owningSpec: "005",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-same-day-delivery",
-    labelKey: "nav.category.sameDayDelivery",
-    target: { kind: "pending" },
-    published: false,
-    requiresDeliveryDates: true,
-    owningSpec: "009",
-    surfaces: ["header"],
-  },
-  {
-    id: "category-row-destinations",
-    labelKey: "nav.category.destinations",
-    target: { kind: "route", pageType: "destinations" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["header"],
-  },
   {
     id: "for-florists",
     labelKey: "nav.forFlorists",
     target: { kind: "route", pageType: "forFlorists" },
-    published: false,
+    // Spec 011 §12 (TASK-210): the landing exists in all four locales. Where its content file is
+    // missing, `missingInfoPageLinkIds()` hands the id to the chrome and the entry is not drawn.
+    published: true,
     owningSpec: "011",
     surfaces: ["header", "footer"],
   },
@@ -537,6 +452,17 @@ const siteLinks = [
     surfaces: ["footer", "listing"],
   },
   {
+    // Spec 018 §5.3 "Chrome" (TASK-339): "Track an order", at launch and not flag-gated, to the
+    // lookup page `/{locale}/track` (`noindex`, crawlable). Drawn after "Occasions" in the Sending
+    // column, as the `basket-*` and `track-order-*` boards draw the footer.
+    id: "track-order",
+    labelKey: "footer.link.trackOrder",
+    target: { kind: "transactional", page: "track" },
+    published: true,
+    owningSpec: "018",
+    surfaces: ["footer"],
+  },
+  {
     id: "delivery-times",
     labelKey: "footer.link.deliveryAndPayment",
     target: { kind: "infoPage", page: "delivery" },
@@ -561,6 +487,17 @@ const siteLinks = [
     surfaces: ["footer"],
   },
   {
+    // Spec 048 §6 "Internal links", §13 Q8 (TASK-480): the business page, in the footer only.
+    // Where its content file is missing, `missingInfoPageLinkIds()` hands the id to the chrome
+    // and the entry is not drawn.
+    id: "for-business",
+    labelKey: "footer.link.forBusiness",
+    target: { kind: "infoPage", page: "business" },
+    published: true,
+    owningSpec: "048",
+    surfaces: ["footer"],
+  },
+  {
     id: "help-and-contact",
     labelKey: "footer.link.helpAndContact",
     target: { kind: "infoPage", page: "help" },
@@ -574,6 +511,15 @@ const siteLinks = [
     target: { kind: "infoPage", page: "imprint" },
     published: true,
     owningSpec: "041",
+    surfaces: ["footer"],
+  },
+  {
+    // Spec 044 §2.8 (TASK-322): last in Company, drawn only where the index exists.
+    id: "blog",
+    labelKey: "footer.link.blog",
+    target: { kind: "blogIndex" },
+    published: true,
+    owningSpec: "044",
     surfaces: ["footer"],
   },
   {
@@ -608,67 +554,29 @@ const siteLinks = [
     owningSpec: "041",
     surfaces: ["footer"],
   },
-  // The seven corridor country pages (spec 007 §2 "Internal links", AC-17, AC-20; TASK-092), in
-  // the registry's own order. Published means "this destination may be linked"; whether a link is
-  // actually rendered in a given locale is `src/modules/geo`'s existence rule — `/de` and `/pl`
-  // have no authored guide, so their destinations stay text on every surface. The label is the
-  // country's `destinations.*.name` key, so no surface invents a name for a country.
+  // Spec 022a §5.3 "Footer" (TASK-373; artboard `chrome-*`): published, and drawn only while the
+  // page exists, which is data the layout hands in as `unavailable` (`missingReviewLinkIds()`):
+  // the reviews page with one published review, the policy once `reviews.invite` is on or a review
+  // is published. Their labels sit under `footer.reviewLinks.*`, the one footer prefix the honesty
+  // gates admit review words in (AC-28).
   {
-    id: "corridor-pl",
-    labelKey: "destinations.pl.name",
-    target: { kind: "corridor", iso2: "PL" },
+    id: "reviews",
+    labelKey: "footer.reviewLinks.reviews",
+    target: { kind: "route", pageType: "reviews" },
     published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
+    owningSpec: "022",
+    surfaces: ["footer"],
   },
   {
-    id: "corridor-de",
-    labelKey: "destinations.de.name",
-    target: { kind: "corridor", iso2: "DE" },
+    id: "review-policy",
+    labelKey: "footer.reviewLinks.policy",
+    target: { kind: "infoPage", page: "review-policy" },
     published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
+    owningSpec: "022",
+    surfaces: ["footer"],
   },
-  {
-    id: "corridor-fr",
-    labelKey: "destinations.fr.name",
-    target: { kind: "corridor", iso2: "FR" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-es",
-    labelKey: "destinations.es.name",
-    target: { kind: "corridor", iso2: "ES" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-it",
-    labelKey: "destinations.it.name",
-    target: { kind: "corridor", iso2: "IT" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-ro",
-    labelKey: "destinations.ro.name",
-    target: { kind: "corridor", iso2: "RO" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-nl",
-    labelKey: "destinations.nl.name",
-    target: { kind: "corridor", iso2: "NL" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
+  // The corridor country pages, one per destination of the country registry (below).
+  ...corridorLinks,
   // The four listing **families** spec 007 §2 "Internal links" reserved and left unpublished —
   // "the country shop root, up to 6 country categories, the indexable country occasions, the
   // occasion hubs" — and spec 008 AC-20 publishes. With the occasions index row above they are
@@ -780,10 +688,11 @@ export function isSiteLinkId(id: string): id is SiteLinkId {
 
 /**
  * **The** predicate over `published` (spec 004 §5.1). The chrome asks this and nothing else; a
- * caller that reads `link.published` directly is what code review is for.
+ * caller that reads `link.published` directly is what code review is for. The admin's `link.{id}`
+ * switch, where one was toggled, wins over the file (spec 012b AC-35, `site-overlays.ts`).
  */
 export function isPublished(id: SiteLinkId): boolean {
-  return siteLink(id).published;
+  return linkPublishedOverride(id) ?? siteLink(id).published;
 }
 
 /**
@@ -791,9 +700,8 @@ export function isPublished(id: SiteLinkId): boolean {
  *
  * The naming rule — `corridor-{iso2 lowercased}` — is a fact of this registry, so a caller asks
  * for a country and gets the id rather than composing the string itself; `isPublished()` stays
- * the one predicate over the flag. Throws for a country with no row, which is the same answer
- * `siteLink()` gives and the reason an eighth destination cannot be linked before it is published
- * here.
+ * the one predicate over the flag. Throws for a code the country registry does not hold, which is
+ * the same answer `siteLink()` gives.
  */
 export function corridorLinkId(iso2: string): SiteLinkId {
   const id = `corridor-${iso2.toLowerCase()}`;
@@ -924,19 +832,39 @@ const siteLinkGroups = [
     id: "sending",
     headingKey: "footer.group.sending",
     surface: "footer",
-    linkIds: ["destinations", "occasions", "delivery-times", "guarantee"],
+    linkIds: [
+      "destinations",
+      "occasions",
+      "track-order",
+      "delivery-times",
+      "guarantee",
+    ],
   },
   {
     id: "company",
     headingKey: "footer.group.company",
     surface: "footer",
-    linkIds: ["how-it-works", "for-florists", "help-and-contact", "imprint"],
+    linkIds: [
+      "how-it-works",
+      "for-florists",
+      "for-business",
+      "help-and-contact",
+      "reviews",
+      "imprint",
+      "blog",
+    ],
   },
   {
     id: "legal",
     headingKey: "footer.group.legal",
     surface: "footer",
-    linkIds: ["terms", "privacy", "cookies", "withdrawal-and-refunds"],
+    linkIds: [
+      "terms",
+      "privacy",
+      "cookies",
+      "withdrawal-and-refunds",
+      "review-policy",
+    ],
   },
 ] as const;
 
@@ -973,30 +901,11 @@ export const CATEGORY_ROW_LINK_IDS = [
   "for-florists",
 ] as const satisfies readonly SiteLinkId[];
 
-/** The search form's target (spec 008 wires the backend; until then the header draws no search). */
+/** The header search's target (spec 045 §2.1; TASK-404): the results page, published. */
 export const SEARCH_LINK_ID = "search" satisfies SiteLinkId;
 
 /** The product page link id: the trending cards' permission (spec 008 §14 A14 (e)). */
 export const PRODUCT_LINK_ID = "product" satisfies SiteLinkId;
-
-/**
- * The link id of one header category-row entry (spec 008 §14 A14; TASK-173): `category-row-{id}`
- * for a `src/config/categories.ts` id. A caller asks for a category and gets the id, as
- * `corridorLinkId()` does for a country. Throws for a category with no row, which
- * `tests/unit/site-links-config.test.ts` makes unreachable by pinning the two sets equal.
- */
-export function categoryRowLinkId(categoryId: string): SiteLinkId {
-  const id = `category-row-${categoryId}`;
-  if (!isSiteLinkId(id)) {
-    throw new Error(`no category-row link id for category: ${categoryId}`);
-  }
-  return id;
-}
-
-/** Every category-row entry link in registry order — the set the config test pins to `CATEGORIES`. */
-export const CATEGORY_ROW_ENTRY_LINKS: readonly SiteLink[] = SITE_LINKS.filter(
-  (link) => link.id.startsWith("category-row-"),
-);
 
 /** The links of a group, in the canvas's order. Filtering by `isPublished()` is the caller's. */
 export function groupLinks(id: SiteLinkGroupId): readonly SiteLink[] {

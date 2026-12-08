@@ -49,28 +49,6 @@
       "surchargeKind": "sunday",
       "activeFrom": "2026-09-01",
       "activeTo": null
-    },
-    {
-      "sku": "FO-BQ-001",
-      "countryIso2": "PL",
-      "tierKey": null,
-      "retailMinor": 2500,
-      "currency": "PLN",
-      "vatRateBp": 800,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-02-14",
-      "activeTo": "2027-02-15"
-    },
-    {
-      "sku": "FO-BQ-001",
-      "countryIso2": "PL",
-      "tierKey": null,
-      "retailMinor": 2500,
-      "currency": "PLN",
-      "vatRateBp": 800,
-      "surchargeKind": "peak_day",
-      "activeFrom": "2027-03-08",
-      "activeTo": "2027-03-09"
     }
   ]
 }

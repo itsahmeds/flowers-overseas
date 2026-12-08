@@ -1,4 +1,4 @@
-/** Public barrel for `admin` (admin queries and actions). Owned by: spec 012. */
+/** Public barrel for `admin` (admin queries and actions). Owned by: spec 012, spec 030b (finance). */
 export {
   ADMIN_PERMISSIONS,
   type AdminPermission,
@@ -7,6 +7,14 @@ export {
   can,
 } from "./permissions";
 export { type GuardDeps, requireAdminPage, requirePermission } from "./guard";
+export {
+  BACKUP_WARNING_MAX_AGE_HOURS,
+  BACKUP_WARNING_SECTIONS,
+  type BackupWarningDeps,
+  backupWarningDue,
+  catalogueBackupWarning,
+  lastBackupVerifiedAt,
+} from "./backup";
 export {
   type AdminGrant,
   AdminDeactivateSchema,
@@ -28,6 +36,37 @@ export {
   adminHomeCounts,
 } from "./home";
 export { ADMIN_LOCALE, adminMessages, adminT } from "./messages";
+export { adminOccasionName } from "./occasion-name";
+// Spec 025 §5.3 (TASK-490): the alert log, its actions and its settings.
+export {
+  ADMIN_RESOLUTIONS,
+  ALERT_ACTIONS,
+  ALERT_SEVERITIES,
+  ALERT_STATUS_FILTERS,
+  type AdminAlertDetail,
+  type AdminAlertRow,
+  AdminResolveSchema,
+  type AlertCommandActor,
+  type AlertCommandDeps,
+  type AlertCommandResult,
+  type AlertListFilter,
+  AlertListFilterSchema,
+  type AlertLogFacts,
+  type AlertNotification,
+  type AlertStatusFilter,
+  type SettingsResult,
+  acknowledgeAlertCommand,
+  alertActorLabel,
+  alertDetail,
+  alertDetailHref,
+  alertLogFacts,
+  alertsListHref,
+  isFiltered,
+  listAlerts,
+  resolveAlertCommand,
+  saveAlertSettings,
+  sendTestAlert,
+} from "./alerts";
 export { ADMIN_NAV, type AdminNavItem, adminNavFor } from "./nav";
 export {
   activeOrderFilters,
@@ -44,7 +83,107 @@ export {
   parseOrderQueueQuery,
   QUEUE_EPOCH,
 } from "./orders";
+export * from "./order-actions";
 export { adminRequestId } from "./request";
+// Spec 012b §2.3 (TASK-295): the publish page's reads and the home's two counters.
+export {
+  PUBLISH_ACTIONS,
+  type PublishHomeCounts,
+  type PublishPageView,
+  publishHomeCounts,
+  publishPageView,
+} from "./publish";
+// Spec 012b §2.7 (TASK-299): photos, their upload, review, attachment and alt text.
+export {
+  MEDIA_ACTIONS,
+  MEDIA_SOURCES,
+  MEDIA_STATES,
+  type MediaActor,
+  type MediaDetailView,
+  type MediaListFilter,
+  MediaListFilterSchema,
+  type MediaListRow,
+  type MediaListView,
+  type MediaRefusalReason,
+  type ProductPhoto,
+  type ProductPhotosView,
+  UPLOAD_DEPICTS,
+  type UploadRefusalReason,
+  type UploadResult,
+  attachPhoto,
+  mediaDetail,
+  mediaList,
+  mediaOriginal,
+  photoRendersIn,
+  productPhotos,
+  reviewPhoto,
+  savePhotoAlt,
+  uploadPhoto,
+} from "./media";
+// Spec 012b §2.9 (TASK-303): the translations queue and its Approve and Request change.
+export {
+  TRANSLATION_ACTIONS,
+  TRANSLATION_KINDS,
+  TRANSLATION_LOCALES,
+  TRANSLATION_PAGE_SIZE,
+  TRANSLATION_STATUSES,
+  type TranslationDecision,
+  TranslationDecisionSchema,
+  type TranslationDeps,
+  type TranslationLocale,
+  TranslationQuerySchema,
+  type TranslationQueueView,
+  type TranslationRefusal,
+  type TranslationResult,
+  repositoryTexts,
+  reviewTranslation,
+  translationQueue,
+} from "./translations";
+// Spec 012b §2.8 (TASK-300): the country list and page, the preflight, the flip, the fiscal fields.
+export {
+  COUNTRY_ACTIONS,
+  type CountryCommandActor,
+  type CountryDetailView,
+  type CountryFlorist,
+  type CountryListRow,
+  type CountryStatusDeps,
+  type CountryStatusResult,
+  type FiscalField,
+  type FiscalFieldsDeps,
+  type FiscalFieldsResult,
+  type FlipPublish,
+  type PreflightSources,
+  corridorReviewedInEnglish,
+  countryDetail,
+  defaultCountryStatusDeps,
+  defaultFiscalFieldsDeps,
+  defaultPreflightSources,
+  goLivePreflight,
+  listCountries,
+  setCountryStatus,
+  setGoLiveFiscalFields,
+} from "./countries";
+// Spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix and the two orders.
+export {
+  type CoverageCell,
+  type CoverageColumn,
+  type CoverageMatrix,
+  type CoverageRow,
+  type CoverageView,
+  CoverageViewSchema,
+  type CoverageWarning,
+  coverageView,
+  coverageViewOf,
+  coverageViews,
+} from "./coverage";
+export {
+  type CoreRankResult,
+  type SortWeightResult,
+  defaultCommerceOrderDeps,
+  orderNumberOf,
+  setCoreRank,
+  setCountrySortWeight,
+} from "./commerce-order";
 export {
   AUDIT_ENTITIES,
   AUDIT_MASK,
@@ -82,5 +221,130 @@ export {
   type OrphanFlagView,
   type RegisteredFlagView,
   listFlags,
+  systemTurnFlagOff,
   toggleFlag,
 } from "./flags";
+// Spec 012b §2.9 (TASK-304): the locale and link switches.
+export {
+  LINK_TARGET_MISSING,
+  isSiteOverlayKey,
+  linkTargetExists,
+  linkTargetPaths,
+  primeSiteOverlay,
+  refreshSiteOverlay,
+  siteOverlayMissing,
+  siteOverlayTags,
+} from "./overlays";
+// Spec 012b §2.9 (TASK-305): country operations and the guide switch.
+export {
+  COUNTRY_EDIT_ACTIONS,
+  type CountryEditActor,
+  type CountryEditDeps,
+  type CountryEditResult,
+  CorridorFlagsEditSchema,
+  CountryOperationsEditSchema,
+  corridorIssues,
+  defaultCountryEditDeps,
+  setCorridorFlags,
+  updateCountryOperations,
+} from "./country-edit";
+// Spec 047 §5.2 (TASK-446): the discount codes commands, reads and cost preview.
+export {
+  bpToPercentText,
+  computedDiscountStatus,
+  createDiscountCode,
+  DISCOUNT_ACTIONS,
+  DISCOUNT_COMPUTED_STATUSES,
+  DISCOUNT_PREVIEW_MAX_ROWS,
+  disableDiscountCode,
+  discountCostPreview,
+  discountFormOptions,
+  discountInputFromForm,
+  DiscountListFilterSchema,
+  getDiscountCode,
+  listDiscountCodes,
+  amountTextToMinor,
+  minorToAmountText,
+  percentTextToBp,
+  setDiscountCodeStatus,
+  updateDiscountCode,
+} from "./discounts";
+export type {
+  DiscountCommandResult,
+  DiscountComputedStatus,
+  DiscountCostPreview,
+  DiscountDetail,
+  DiscountFormFields,
+  DiscountFormOptions,
+  DiscountListFilter,
+  DiscountListRow,
+  DiscountPreviewRow,
+  ReductionClaimWarning,
+} from "./discounts";
+// Spec 012b §2.5, §2.6 (TASK-297, TASK-298): the product editor's commands and reads.
+export {
+  CATALOGUE_ACTIONS,
+  CatalogueListFilterSchema,
+  ProductCopyEditSchema,
+  ProductEditSchema,
+  ProductOriginSetSchema,
+  ProductStatusChangeSchema,
+  TierEditSchema,
+  activationUnmet,
+  catalogueList,
+  catalogueSuppliers,
+  marginTab,
+  previewPriceChange,
+  productEditorView,
+  removeFromCountry,
+  replaceDraftPrice,
+  saveCopy,
+  saveProduct,
+  saveTiers,
+  setProductOrigin,
+  setProductStatus,
+  supersedePrice,
+} from "./catalogue";
+export type {
+  ActivationCondition,
+  CatalogueActor,
+  CatalogueDeps,
+  CatalogueListFilter,
+  CatalogueListRow,
+  CatalogueRefusal,
+  CatalogueRefusalReason,
+  CatalogueResult,
+  EditorCopy,
+  EditorMapping,
+  EditorPrice,
+  EditorTier,
+  PriceCheck,
+  ProductEditorView,
+} from "./catalogue";
+// Spec 012b §14 (TASK-319): the bulk upload's snapshot, preview row, view, reasons and export.
+export {
+  IMPORT_ACTIONS,
+  ImportApplySchema,
+  ImportReasonsSchema,
+  addImportPhoto,
+  applyImport,
+  createImportPreview,
+  exportFloristRows,
+  importFlorists,
+  importInstructions,
+  importPhotoStep,
+  importReport,
+  importView,
+  readImportSnapshot,
+  recentImports,
+  saveImportReasons,
+} from "./catalogue-import";
+export type {
+  ImportApplyResult,
+  ImportPhotoResult,
+  ImportReasons,
+  ImportReport,
+  ImportSummary,
+  ImportUser,
+  ImportView,
+} from "./catalogue-import";

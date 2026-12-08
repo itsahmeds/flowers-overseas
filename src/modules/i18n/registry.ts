@@ -23,6 +23,7 @@ import {
   defaultLocale,
   xDefaultLocale,
 } from "../../config/locales.ts";
+import { type SiteOverlay, siteOverlay } from "../../config/site-overlays.ts";
 
 /**
  * The locale set as the application sees it. `list()` is ordered as the source orders it (config
@@ -52,9 +53,47 @@ export const staticLocaleRegistry: LocaleRegistryProvider = (() => {
 
 let active: LocaleRegistryProvider = staticLocaleRegistry;
 
+/**
+ * `provider` with the admin's `locale.{code}` switches over `shown` (spec 012b §2.9, AC-34;
+ * `src/config/site-overlays.ts`): only a launch locale that is not the `x-default` one, which
+ * `LocaleRegistrySchema` requires shown, and never a pseudo-locale.
+ */
+export function overlaidLocaleRegistry(
+  provider: LocaleRegistryProvider,
+  overlay: SiteOverlay,
+): LocaleRegistryProvider {
+  const locales = provider.list().map((locale) => {
+    const shown = overlay.locales[locale.code];
+    if (
+      shown === undefined ||
+      !locale.isLaunch ||
+      locale.isPseudo ||
+      locale.code === xDefaultLocale
+    ) {
+      return locale;
+    }
+    return shown === locale.shown ? locale : { ...locale, shown };
+  });
+  return localeRegistryOf(locales);
+}
+
+const overlaid = new WeakMap<
+  SiteOverlay,
+  {
+    readonly base: LocaleRegistryProvider;
+    readonly provider: LocaleRegistryProvider;
+  }
+>();
+
 /** The provider every function in this module reads. Callers outside never see the object. */
 export function getLocaleRegistry(): LocaleRegistryProvider {
-  return active;
+  const overlay = siteOverlay();
+  if (overlay === undefined) return active;
+  const cached = overlaid.get(overlay);
+  if (cached !== undefined && cached.base === active) return cached.provider;
+  const provider = overlaidLocaleRegistry(active, overlay);
+  overlaid.set(overlay, { base: active, provider });
+  return provider;
 }
 
 /**

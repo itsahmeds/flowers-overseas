@@ -63,10 +63,15 @@ import {
   getHolidayProvider,
 } from "./holidays.ts";
 import {
+  ALL_BOOKED_NOTICE_KEY,
+  type DeliveryCalendarDay,
+  type DeliveryCapacityDay,
   type DeliveryDate,
   type DeliveryReasonKey,
   type DeliveryWindow,
+  FULLY_BOOKED_REASON,
   NOT_ORDERABLE_REASON,
+  type OrderByLine,
   PICKER_NOTICE_KEYS,
   type PickerState,
 } from "./types.ts";
@@ -74,6 +79,7 @@ import { NEXT_AVAILABLE_HORIZON_DAYS, pickerState } from "./state.ts";
 import {
   addDays,
   assertDayCount,
+  instantAt,
   isoWeekday,
   minuteOfDay,
   parseIsoDate,
@@ -184,6 +190,19 @@ export interface CalendarContext {
    * Sunday nobody has agreed to work.
    */
   readonly peakDates: ReadonlySet<IsoDate>;
+  /** Dates a `closed` calendar row shuts (spec 024 §5.1); absent means none. */
+  readonly closedDays?: ReadonlySet<IsoDate>;
+  /**
+   * Each date a peak row gives an earlier order-by, and whether that order-by has passed at the
+   * instant of the reading (spec 024 §5.2 "Order-by for a date D"). Such a date follows this
+   * verdict instead of the regular same-day cutoff.
+   */
+  readonly orderByPassed?: ReadonlyMap<IsoDate, boolean>;
+  /**
+   * Each date's capacity state, `live` only; absent or `null` is unmodelled, and an unmodelled
+   * date is never full (spec 024 §5.2: `null` is not `0`).
+   */
+  readonly capacity?: ReadonlyMap<IsoDate, DeliveryCapacityDay["state"]> | null;
 }
 
 /**
@@ -193,7 +212,10 @@ export interface CalendarContext {
  * `CountryOperationsSchema`: `none` never, `always` whenever Sunday is a delivery weekday, and
  * `peak` only on a peak date. §13 Q3's authored Poland is "no Sunday delivery", i.e. `none`.
  */
-function sundayDeliverable(context: CalendarContext, date: IsoDate): boolean {
+function sundayDeliverable(
+  context: Omit<CalendarContext, "reading">,
+  date: IsoDate,
+): boolean {
   const rule = context.operations.sundayDelivery;
   if (rule === "none") return false;
   if (rule === "always") return true;
@@ -220,8 +242,95 @@ export function reasonFor(
 ): DeliveryReasonKey | undefined {
   parseIsoDate(date);
   if (date < context.reading.localDate) return "delivery.reason.beforeEarliest";
-  if (date < context.reading.earliestDate) return "delivery.reason.pastCutoff";
+  const peakPassed = context.orderByPassed?.get(date);
+  if (peakPassed ?? date < context.reading.earliestDate) {
+    return "delivery.reason.pastCutoff";
+  }
+  return closedReasonFor(context, date) ?? capacityReasonFor(context, date);
+}
+
+/**
+ * Spec 024's capacity reasons, after every calendar reason (AC-19): a date no florist works is
+ * `notDeliveryDay`, a full one `fullyBooked`. Only a state is read, never a count (AC-28).
+ */
+function capacityReasonFor(
+  context: CalendarContext,
+  date: IsoDate,
+): DeliveryReasonKey | undefined {
+  const state = context.capacity?.get(date);
+  if (state === "noFlorists") return "delivery.reason.notDeliveryDay";
+  if (state === "full") return FULLY_BOOKED_REASON;
+  return undefined;
+}
+
+/**
+ * Whether a peak order-by has passed at `at` (spec 024 §5.2, AC-13, AC-14): the destination's
+ * wall clock against `localTime` on `cutoffDate`, as `cutoffAt()` compares, so DST never moves
+ * the authored time. On the autumn night a wall time occurs twice, and its **first** occurrence
+ * closes the date: when the clock falls back to 02:00 the order-by stays passed.
+ */
+export function orderByHasPassed(
+  at: Date,
+  cutoffDate: IsoDate,
+  localTime: string,
+  timeZone: string,
+): boolean {
+  const minute = minuteOfDay(localTime);
+  const localDate = zonedDate(at, timeZone);
+  if (localDate !== cutoffDate) return localDate > cutoffDate;
+  if (zonedMinuteOfDay(at, timeZone) >= minute) return true;
+  return at.getTime() >= firstOccurrence(cutoffDate, minute, timeZone);
+}
+
+/** The DST shifts a zone may make, longest first: one hour, and Lord Howe's half hour. */
+const DST_SHIFTS_MS = [3_600_000, 1_800_000] as const;
+
+/**
+ * The epoch milliseconds of the first instant the wall clock reads `minute` on `date`: when a
+ * cutoff or an order-by closes (spec 024 §5.2 `delivery.cutoff_purge` purges at it too).
+ */
+export function firstOccurrence(
+  date: IsoDate,
+  minute: number,
+  timeZone: string,
+): number {
+  // `instantAt` takes the second, standard-time occurrence of a repeated wall time.
+  const second = instantAt(date, minute, timeZone).getTime();
+  for (const shift of DST_SHIFTS_MS) {
+    const earlier = new Date(second - shift);
+    if (
+      zonedDate(earlier, timeZone) === date &&
+      zonedMinuteOfDay(earlier, timeZone) === minute
+    ) {
+      return earlier.getTime();
+    }
+  }
+  return second;
+}
+
+/** The calendar day a peak order-by falls on: `daysBefore` days ahead of the date it closes. */
+function orderByLineOf(day: DeliveryCalendarDay): OrderByLine | undefined {
+  if (day.kind !== "peak" || day.orderBy === null) return undefined;
+  return {
+    date: addDays(day.date, -day.orderBy.daysBefore),
+    localTime: day.orderBy.localTime,
+  };
+}
+
+/**
+ * The reason the destination itself is shut on this date, whatever today is: a closing holiday,
+ * a Sunday without Sunday delivery, or a non-delivery weekday; `undefined` when it delivers.
+ * `reasonFor` adds the clock's two reasons in front of it; spec 049's `isStandardDate` reads it
+ * alone, because a plan's later dates are judged months before they come.
+ */
+export function closedReasonFor(
+  context: Omit<CalendarContext, "reading">,
+  date: IsoDate,
+): DeliveryReasonKey | undefined {
   if (context.closedHolidays.has(date)) return "delivery.reason.publicHoliday";
+  if (context.closedDays?.has(date) === true) {
+    return "delivery.reason.notDeliveryDay";
+  }
   const weekday = isoWeekday(date);
   if (weekday === SUNDAY && !sundayDeliverable(context, date)) {
     return "delivery.reason.sundayClosed";
@@ -264,6 +373,16 @@ export interface DeliveryPlanInput {
   readonly peakDates?: readonly IsoDate[];
   /** The holiday rows to read; the committed provider unless a test or spec 002 supplies one. */
   readonly holidayProvider?: HolidayProvider;
+  /**
+   * The destination's active `country_calendar_day` rows (spec 024 §5.1): peak days open a
+   * `peak` Sunday and may set an earlier order-by; closed days shut their date.
+   */
+  readonly calendarDays?: readonly DeliveryCalendarDay[];
+  /**
+   * Each date's capacity state over the range asked (spec 024 §5.2 `dayCapacity`), read only in
+   * `live`; absent or `null` is unmodelled and closes nothing.
+   */
+  readonly capacity?: readonly DeliveryCapacityDay[] | null;
 }
 
 /** Build the per-date context for a closed, inclusive range. One holiday read per call. */
@@ -272,6 +391,7 @@ function contextFor(
   first: IsoDate,
   last: IsoDate,
 ): CalendarContext {
+  const calendarDays = input.calendarDays ?? [];
   return {
     operations: input.operations,
     reading: cutoffAt(input.operations, input.at),
@@ -283,7 +403,40 @@ function contextFor(
         input.holidayProvider ?? getHolidayProvider(),
       ).keys(),
     ),
-    peakDates: new Set(input.peakDates ?? []),
+    peakDates: new Set([
+      ...(input.peakDates ?? []),
+      ...calendarDays
+        .filter((day) => day.kind === "peak")
+        .map((day) => day.date),
+    ]),
+    closedDays: new Set(
+      calendarDays
+        .filter((day) => day.kind === "closed")
+        .map((day) => day.date),
+    ),
+    orderByPassed: new Map(
+      calendarDays.flatMap((day) => {
+        const line = orderByLineOf(day);
+        return line === undefined
+          ? []
+          : [
+              [
+                day.date,
+                orderByHasPassed(
+                  input.at,
+                  line.date,
+                  line.localTime,
+                  input.operations.ianaZone,
+                ),
+              ] as const,
+            ];
+      }),
+    ),
+    // Capacity is consulted only in `live` (spec 024 §5.2): a preview grid reads none.
+    capacity:
+      input.state === "live" && input.capacity != null
+        ? new Map(input.capacity.map((day) => [day.date, day.state] as const))
+        : null,
   };
 }
 
@@ -322,6 +475,12 @@ export function deliveryGrid(input: DeliveryGridInput): DeliveryWindow {
     input.occasionCalendar ?? committedOccasionCalendar,
   );
   const surcharges = input.surcharges ?? {};
+  const orderByLines = new Map(
+    (input.calendarDays ?? []).flatMap((day) => {
+      const line = orderByLineOf(day);
+      return line === undefined ? [] : [[day.date, line] as const];
+    }),
+  );
 
   const dates: DeliveryDate[] = [];
   for (let offset = 0; offset < days; offset += 1) {
@@ -333,21 +492,38 @@ export function deliveryGrid(input: DeliveryGridInput): DeliveryWindow {
       calendarReason ??
       (input.state === "live" ? undefined : NOT_ORDERABLE_REASON);
     const surcharge = surcharges[date];
+    // The order-by shows while the date is open, and names the time on the date it closed.
+    const orderBy =
+      reasonKey === undefined || reasonKey === "delivery.reason.pastCutoff"
+        ? orderByLines.get(date)
+        : undefined;
     dates.push({
       date,
       selectable: reasonKey === undefined,
       ...(reasonKey === undefined ? {} : { reasonKey }),
       ...(surcharge === undefined ? {} : { surcharge }),
       occasionKeys: occasionsByDate.get(date) ?? [],
+      ...(orderBy === undefined ? {} : { orderBy }),
     });
   }
+
+  // Every date shown is fully booked (spec 024 §5.3 "PDP picker notice"): no date can be chosen
+  // and capacity is why. The next date is searched past the grid, as far as capacity was read.
+  const allBooked =
+    input.state === "live" &&
+    dates.every((date) => !date.selectable) &&
+    dates.some((date) => date.reasonKey === FULLY_BOOKED_REASON);
+  const nextDate = allBooked ? nextOpenDate(input, addDays(last, 1)) : null;
 
   return {
     state: input.state,
     timeZone: input.operations.ianaZone,
     cutoffLocal: input.operations.sameDayCutoffLocal,
     dates,
-    noticeKey: PICKER_NOTICE_KEYS[input.state],
+    noticeKey: allBooked
+      ? ALL_BOOKED_NOTICE_KEY
+      : PICKER_NOTICE_KEYS[input.state],
+    ...(nextDate === null ? {} : { nextDate }),
   };
 }
 
@@ -378,8 +554,18 @@ export function nextOpenDate(
 ): IsoDate | null {
   if (input.state !== "live") return null;
   const reading = cutoffAt(input.operations, input.at);
+  // With capacity read, a date past the read is unknown rather than open: the search stops there,
+  // so "the next date we can deliver" is never a date nobody checked (spec 024 §5.3).
+  const readThrough =
+    input.capacity == null
+      ? null
+      : input.capacity.reduce<IsoDate>(
+          (last, day) => (day.date > last ? day.date : last),
+          "",
+        );
   let date = from < reading.earliestDate ? reading.earliestDate : from;
   for (let step = 0; step < NEXT_AVAILABLE_HORIZON_DAYS; step += 1) {
+    if (readThrough !== null && date > readThrough) return null;
     if (isOpenOn(input, date)) return date;
     date = addDays(date, 1);
   }
@@ -432,6 +618,9 @@ export interface DeliveryWindowInput {
   readonly peakDates?: readonly IsoDate[];
   readonly holidayProvider?: HolidayProvider;
   readonly occasionCalendar?: readonly OccasionCalendarRow[];
+  /** The destination's calendar rows and capacity (spec 024; `DeliveryPlanInput`). */
+  readonly calendarDays?: readonly DeliveryCalendarDay[];
+  readonly capacity?: readonly DeliveryCapacityDay[] | null;
 }
 
 /**
@@ -468,6 +657,10 @@ export function deliveryWindow(input: DeliveryWindowInput): DeliveryWindow {
     ...(input.occasionCalendar === undefined
       ? {}
       : { occasionCalendar: input.occasionCalendar }),
+    ...(input.calendarDays === undefined
+      ? {}
+      : { calendarDays: input.calendarDays }),
+    ...(input.capacity === undefined ? {} : { capacity: input.capacity }),
   });
 }
 
@@ -505,6 +698,10 @@ export function checkoutDeliveryWindow(
     ...(input.occasionCalendar === undefined
       ? {}
       : { occasionCalendar: input.occasionCalendar }),
+    ...(input.calendarDays === undefined
+      ? {}
+      : { calendarDays: input.calendarDays }),
+    ...(input.capacity === undefined ? {} : { capacity: input.capacity }),
   });
 }
 

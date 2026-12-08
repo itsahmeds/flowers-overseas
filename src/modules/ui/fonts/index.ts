@@ -99,6 +99,36 @@ export const displayFontExt = localFont({
   ],
 });
 
+/**
+ * Fraunces 300 italic, the heading phrase's file (spec 004 AC-24's margin; TASK-429). Only the
+ * alphabet, the German and Polish letters and a phrase's punctuation (`EM_REPERTOIRE` in
+ * `scripts/fonts/build-fonts.ts`): 11.2 KB against the Latin italic's 17.5 KB. Its family holds no
+ * roman face, so it is named only by the italic stack (`--font-display-em`, between the Latin-Ext
+ * and the Latin families), never by `--font-display`: there roman text would match its italic face.
+ * A character outside its range falls through to the Latin italic, unchanged. Never preloaded
+ * (A21 clause 3: "never preload the italic"). `--font-fraunces-em`.
+ */
+export const displayEmFont = localFont({
+  src: [
+    {
+      path: "./fraunces-300-italic-em.woff2",
+      weight: "300",
+      style: "italic",
+    },
+  ],
+  variable: "--font-fraunces-em",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0020-0021, U+0027, U+002C-002E, U+003F, U+0041-005A, U+0061-007A, U+00C4, U+00D3, U+00D6, U+00DC, U+00DF, U+00E4, U+00F3, U+00F6, U+00FC, U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C, U+2013, U+2019, U+2026",
+    },
+  ],
+});
+
 /** Alegreya Sans, Latin: 400 and 700. The one preloaded call. `--font-alegreya`. */
 export const bodyFont = localFont({
   src: [
@@ -153,13 +183,25 @@ export const bodyFontExt = localFont({
 });
 
 /**
- * The `className` every document's `<html>` carries: the four page-face variables in scope.
+ * The `className` every document's `<html>` carries: the page-face variables in scope.
  *
  * A single string so no layout has to remember the set, and so adding a face is one edit here.
+ *
+ * Each face is read as possibly absent. `next/font` is compiled only in the page graph; a route
+ * handler that reaches this file through the `ui` barrel (via `catalog` or `geo`: `/api/health`,
+ * `POST /api/checkout/start`) evaluates `localFont()` as a plain call, which under `next dev`
+ * returns `undefined`, and reading `.variable` from it failed every such request at load. A route
+ * handler renders no document, so the string it gets is never used; a page always gets all four.
+ * `tests/unit/fonts-outside-pages.test.ts` loads this file with `localFont()` returning nothing.
  */
-export const fontVariables = [
-  displayFont.variable,
-  displayFontExt.variable,
-  bodyFont.variable,
-  bodyFontExt.variable,
-].join(" ");
+const faces: readonly (typeof displayFont | undefined)[] = [
+  displayFont,
+  displayFontExt,
+  displayEmFont,
+  bodyFont,
+  bodyFontExt,
+];
+export const fontVariables = faces
+  .map((face) => face?.variable)
+  .filter((variable): variable is string => variable !== undefined)
+  .join(" ");

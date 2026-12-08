@@ -27,9 +27,13 @@
  * are wrapped in `<bdi>` so a Latin product name inside an RTL run — `/ar-XB`, and Arabic when it
  * ships — cannot reorder the digits of the price beside it (T-30).
  *
- * **No approximate equivalents** (spec 004 §14 A-founder-2026-10-19b clause 2): the other
- * currencies are the product page's alone. The view model has no field for them, so there is
- * nothing here to print a second price line from. The `ItemList` builder reads the same `price`.
+ * **"From" and the equivalents line** (spec 004 §14 A-founder-2026-10-24a items 7 and 8, which
+ * reverse A-founder-2026-10-19b clause 2; spec 008 AC-6 as amended; TASK-389): a country card
+ * prints `catalog.price.from` around the smallest size's exact all-in price, the inclusive
+ * wording, and under it, smaller, the view model's `equivalents` through
+ * `catalog.price.equivalents` (absent where it is `null`), then item 10's countdown box
+ * (`DeliveryCountdown`, its line hidden as served; TASK-393) and, on a local special,
+ * `shop.card.localSpecial`. The `ItemList` builder reads no price at all.
  *
  * **Or no price at all** (spec 008 §14 **A3**, **AC-7**; TASK-112). A destination-less hub shows
  * the same card with the money removed: it takes a `HubCardView`, which is this schema without
@@ -51,6 +55,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { type LocaleCode } from "@/config/locales";
 import { formatMoney } from "@/modules/i18n";
+import { CHOOSER_LINK_REL } from "@/modules/seo";
 
 import { MediaAsset } from "../media/MediaAsset.tsx";
 import type { MediaManifest } from "../media/manifest.ts";
@@ -66,6 +71,8 @@ import { Price } from "../primitives/Price.tsx";
 import { Stack } from "../primitives/layout.tsx";
 import { Display } from "../primitives/typography.tsx";
 
+import { DeliveryCountdown } from "./DeliveryCountdown.tsx";
+import { equivalentsMessageValues } from "./equivalents.ts";
 import { type ListingCardView, hasCardPrice } from "./viewModel.ts";
 
 export interface ProductCardProps {
@@ -113,6 +120,21 @@ export interface ProductCardProps {
    * related row at `lg`).
    */
   readonly qualifierBelow?: boolean;
+  /**
+   * The country-less card's purchase entry (spec 004 §14 A-founder-2026-10-24a items 2 and 8; spec
+   * 008 AC-6's first form; TASK-386): a priceless card that links through the chooser prints, in
+   * the price's reserved box, `shop.price.choose` ("Choose a country to see the price") and, as its
+   * action line, `shop.cta.chooseCountry` ("Choose where to send"), and its link carries
+   * `rel="nofollow"` (AC-76: every link to the chooser does). No amount, currency, equivalents or
+   * slot: the card has no field one could come from. Ignored on a priced card. The home builds it;
+   * the hubs (TASK-388) and the menu's featured card reuse it.
+   */
+  readonly chooser?: boolean;
+  /**
+   * The listing's country name, resolved, for `shop.card.localSpecial` ("Only in {country}") on a
+   * card whose `localSpecial` is true (spec 008 AC-6; TASK-389). Without it no label prints.
+   */
+  readonly country?: string;
 }
 
 /** Where a card's own example label is displayed (`ProductCardProps.provenance`). */
@@ -139,8 +161,13 @@ export function ProductCard({
   lead = false,
   priorityAt,
   qualifierBelow = false,
+  chooser = false,
+  country,
 }: ProductCardProps): ReactElement {
   const catalog = useTranslations("catalog");
+  const shop = useTranslations("shop");
+  // The chooser form applies to a priceless card only: a priced card is already in a country.
+  const asks = chooser && !hasCardPrice(card);
   // Motion 6 moves a card that links to its page and is not the priority card (AC-44): the LCP
   // photograph and its ancestors carry no transition, no shadow layer and no line.
   const moving = card.href !== undefined && !priority;
@@ -231,11 +258,11 @@ export function ProductCard({
       <Display
         as={headingLevel}
         size="lg"
-        className={
+        className={`${asks ? "mt-[9px] md:mt-[12px]" : "mt-[10px] md:mt-[14px]"} ${
           moving
-            ? `mt-[10px] md:mt-[14px] ${CARD_MOTION_HEADING}`
-            : "mt-[10px] decoration-1 underline-offset-[5px] group-hover:underline md:mt-[14px]"
-        }
+            ? CARD_MOTION_HEADING
+            : "decoration-1 underline-offset-[5px] group-hover:underline"
+        }`}
       >
         <bdi>{card.name}</bdi>
         {moving ? <CardMotionLine /> : null}
@@ -244,12 +271,44 @@ export function ProductCard({
           spec 003's price-display text). A hub card prints nothing here: the page says once why
           there is no price (spec 004 §14 A-founder-2026-10-19b clauses 1 and 4). */}
       {hasCardPrice(card) ? (
-        <Price
-          className="mt-[2px] md:mt-[6px]"
-          amount={formatMoney(card.price, locale)}
-          qualifier={catalog("price.inclusive")}
-          {...(qualifierBelow ? { qualifierBelow: true } : {})}
-        />
+        <>
+          {/* The country form (spec 008 AC-6 as amended; spec 004 §14 A-founder-2026-10-24a
+              items 7 and 8; TASK-389): "from" the smallest size's exact all-in price, the
+              inclusive wording, and under it, smaller, the equivalents line in item 7's order
+              (absent when the rate is past its display bound or the price is the fallback). */}
+          <Price
+            className="mt-[2px] md:mt-[6px]"
+            amount={catalog("price.from", {
+              price: formatMoney(card.price, locale),
+            })}
+            qualifier={catalog("price.inclusive")}
+            {...(qualifierBelow ? { qualifierBelow: true } : {})}
+            equivalents={
+              card.equivalents === null
+                ? undefined
+                : catalog(
+                    "price.equivalents",
+                    equivalentsMessageValues(card.equivalents, locale),
+                  )
+            }
+          />
+        </>
+      ) : asks ? (
+        <>
+          {/* The reserved price box, with no price in it (the founder's "b", 2026-10-24). */}
+          <p
+            className="text-ink-muted m-0 mt-[5px] text-sm leading-[1.35]"
+            data-fo-card-ask=""
+          >
+            {shop("price.choose")}
+          </p>
+          <p
+            className="text-link m-0 mt-[6px] inline-flex items-center gap-[6px] self-start text-sm font-bold underline decoration-[1.5px] underline-offset-4 after:inline-block after:no-underline after:content-['→']"
+            data-fo-card-cta=""
+          >
+            {shop("cta.chooseCountry")}
+          </p>
+        </>
       ) : null}
     </>
   );
@@ -290,6 +349,8 @@ export function ProductCard({
         <a
           className="group flex flex-col"
           href={card.href}
+          // The chooser is `noindex` and robots-disallowed; every link to it says so (AC-76).
+          {...(asks ? { rel: CHOOSER_LINK_REL } : {})}
           // Motion 6 (spec 004 §14 A-founder-2026-10-19e; TASK-277): the card lifts 4 px and its
           // photograph zooms 6 % inside its clipped box on a fine pointer's hover (`globals.css`).
           {...(moving ? CARD_MOTION_ATTRIBUTE : {})}
@@ -297,6 +358,33 @@ export function ProductCard({
           {body}
         </a>
       )}
+      {hasCardPrice(card) ? (
+        <>
+          {/* Item 10's delivery line (TASK-393): with the country's slots, the countdown's box,
+              its line hidden until the motion module finds it true; without them (no orders
+              taken), the empty reserved box (`.cm-cd.hold`). */}
+          {card.slots === null ? (
+            <p
+              aria-hidden="true"
+              className="text-included invisible m-0 mt-[6px] flex min-h-[18px] items-center gap-[6px] text-xs font-bold"
+              data-fo-card-countdown=""
+            />
+          ) : (
+            <DeliveryCountdown
+              className="mt-[6px] text-xs"
+              slots={card.slots}
+            />
+          )}
+          {card.localSpecial && country !== undefined ? (
+            <span
+              className="bg-leaf-wash text-ink mt-[6px] inline-flex min-h-[22px] items-center self-start rounded-full px-[9px] text-xs font-bold"
+              data-fo-card-local=""
+            >
+              {shop("card.localSpecial", { country })}
+            </span>
+          ) : null}
+        </>
+      ) : null}
       {lead ? null : note}
     </Stack>
   );

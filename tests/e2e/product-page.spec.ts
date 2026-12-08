@@ -10,9 +10,25 @@
  * in `<head>`. The `live` state needs a florist, which no served build has — it is asserted in
  * `tests/unit/product-page.test.tsx` through spec 007's provider seam, on the same template.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { expect, test } from "@playwright/test";
 
 import { skipsOnCaseInsensitiveHost } from "../support/case-insensitive-host.ts";
+
+/** The locale's own `product.included` (`en-gb` inherits `en`'s; de/pl are drafted, TASK-185). */
+function includedIn(url: string): string {
+  const locale = url.split("/")[1] === "en-gb" ? "en" : url.split("/")[1];
+  return (
+    JSON.parse(
+      readFileSync(
+        resolve(import.meta.dirname, `../../messages/${locale ?? "en"}.json`),
+        "utf8",
+      ),
+    ) as { product: { included: string } }
+  ).product.included;
+}
 
 /** Amber Hour to Poland, in every launch locale: one authored slug shared by all four (§13 Q1). */
 const POLAND_PDPS = [
@@ -240,7 +256,20 @@ test.describe("one price, read-only add-ons, nothing unbacked (AC-9, AC-10, AC-2
       expect(main).not.toMatch(
         /\b(tomorrow|morgen|jutro)\b|order within|countdown/u,
       );
-      expect(main).not.toMatch(/basket|warenkorb|koszyk|trustpilot|★/u);
+      expect(main).not.toMatch(/trustpilot|★/u);
+      // The basket is named once, by the checkout entry's own submit (spec 010 AC-5), which
+      // posts to the start route; nothing else on the page promises a basket.
+      const outsideEntry = await page.locator("main").evaluate((node) => {
+        const copy = node.cloneNode(true) as HTMLElement;
+        for (const entry of copy.querySelectorAll("[data-fo-pdp-entry]")) {
+          entry.remove();
+        }
+        return (copy.textContent ?? "").toLowerCase();
+      });
+      expect(outsideEntry).not.toMatch(/basket|warenkorb|koszyk/u);
+      await expect(
+        page.locator('[data-fo-pdp-entry] button[value="basket"]'),
+      ).toHaveCount(1);
       await expect(page.locator('main input[type="checkbox"]')).toHaveCount(0);
     });
   }
@@ -287,8 +316,11 @@ test.describe("one price, read-only add-ons, nothing unbacked (AC-9, AC-10, AC-2
       await expect(card).not.toHaveText(/\d|[€£]|zł|PLN/u);
       await expect(card).not.toHaveText("");
       if (symbol !== "zł") {
-        // The approved "included", its first letter set upright: it reads "Included".
-        await expect(card).toHaveText(/^included$/iu);
+        // The approved "included" (the locale's own word), its first letter set upright: it reads
+        // "Included".
+        const included = includedIn(url);
+        if (url.startsWith("/en")) expect(included).toBe("included");
+        await expect(card).toHaveText(included);
         expect(
           await card.evaluate(
             (node) => getComputedStyle(node, "::first-letter").textTransform,
@@ -461,12 +493,16 @@ test.describe("the fresh-flower promise names no number of days (spec 009 §14 A
 });
 
 // Spec 009 §14 A11 bullet 1, spec 041 §6 (TASK-287): where `infoPageExists("guarantee", locale)`
-// holds, the fresh-flower promise's title links to the guarantee page, and that page answers;
-// in a locale without the page the trust block carries no link at all.
+// holds, the fresh-flower promise's title links to the guarantee page, and that page answers.
+// Every launch locale has the page since TASK-184's de and pl drafts, so each links to its own
+// locale's path; the locale without the page is pinned by `tests/unit/product-page.test.tsx`.
+// `product.trust.freshness.title` is still the English title in de and pl's message files.
 test.describe("the fresh-flower promise links to the guarantee page where it exists (TASK-287)", () => {
   for (const [url, href] of [
     ["/en/poland/product/amber-hour", "/en/guarantee"],
     ["/en-gb/poland/product/amber-hour", "/en-gb/guarantee"],
+    ["/de/polen/produkt/amber-hour", "/de/garantie"],
+    ["/pl/polska/produkt/amber-hour", "/pl/gwarancja"],
   ] as const) {
     test(`${url}: the promise links to ${href}`, async ({ page }) => {
       await page.goto(url);
@@ -477,21 +513,6 @@ test.describe("the fresh-flower promise links to the guarantee page where it exi
       await expect(link).toHaveText("Fresh-flower promise");
       const response = await page.request.get(href);
       expect(response.status(), href).toBe(200);
-    });
-  }
-
-  for (const url of [
-    "/de/polen/produkt/amber-hour",
-    "/pl/polska/produkt/amber-hour",
-  ] as const) {
-    test(`${url}: no guarantee page in the locale, so the promise is plain text`, async ({
-      page,
-    }) => {
-      await page.goto(url);
-      const trust = page.locator("[data-fo-pdp-trust]");
-      await expect(trust).toHaveCount(1);
-      await expect(trust).toContainText("72");
-      await expect(trust.locator("a")).toHaveCount(0);
     });
   }
 });

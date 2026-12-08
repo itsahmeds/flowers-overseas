@@ -27,14 +27,12 @@ import { describe, expect, it } from "vitest";
 import { NextIntlClientProvider } from "next-intl";
 
 import { COMPANY } from "../../src/config/company.ts";
-import { listingAlternatePaths } from "../../src/modules/catalog";
+import { megaMenuModel } from "../../src/modules/catalog";
 import { loadMessages, localePath } from "../../src/modules/i18n";
 import {
-  type HeaderListingHrefs,
-  headerCategoryItems,
-  headerListingTargets,
-  headerSendHref,
-} from "../../src/modules/ui/layout/header-model.ts";
+  type MegaMenuModel,
+  panelEntries,
+} from "../../src/modules/ui/layout/mega-model.ts";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
 import {
   Breadcrumbs,
@@ -52,25 +50,17 @@ const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 /** The locales the Menu offers: `de` and `pl` are hidden (spec 003 §14 A-founder-2026-10-14c). */
 const SHOWN: readonly string[] = ["en", "en-gb"];
 
-async function listingHrefsFor(
-  locale: (typeof LOCALES)[number],
-): Promise<HeaderListingHrefs> {
-  const entries = await Promise.all(
-    headerListingTargets().map(
-      async ({ id, identity }) =>
-        [
-          id,
-          (await listingAlternatePaths({ ...identity, locale }))[locale],
-        ] as const,
-    ),
-  );
-  return Object.fromEntries(entries.filter(([, path]) => path !== undefined));
-}
-
-const HREFS: Record<string, HeaderListingHrefs> = Object.fromEntries(
+/** The mega menu each locale's header draws out of context, built once with a fixed clock. */
+const MENUS: Record<string, MegaMenuModel> = Object.fromEntries(
   await Promise.all(
     LOCALES.map(
-      async (locale) => [locale, await listingHrefsFor(locale)] as const,
+      async (locale) =>
+        [
+          locale,
+          await megaMenuModel(locale, null, {
+            now: new Date("2026-10-25T09:00:00Z"),
+          }),
+        ] as const,
     ),
   ),
 );
@@ -84,20 +74,34 @@ function renderHeader(locale: string): string {
         "company",
         "a11y",
         "common",
-        "consent",
+        "languagePopup",
+        "catalog",
+        "shop",
+        "destinations",
+        "media",
       ])}
       timeZone="UTC"
     >
-      <SiteHeader locale={locale} listingHrefs={HREFS[locale] ?? {}} />
+      <SiteHeader
+        locale={locale}
+        megaMenu={MENUS[locale] ?? { context: null, panels: [] }}
+      />
     </NextIntlClientProvider>,
   );
 }
 
-/** The `<details data-fo-menu>` element, whole. */
+/** The `<details data-fo-menu>` element, whole (it nests the six accordions, so by depth). */
 function menuOf(html: string): string {
-  const match = /<details[^>]*\sdata-fo-menu=""[\s\S]*?<\/details>/u.exec(html);
-  if (match === null) throw new Error("no Menu in the header");
-  return match[0];
+  const start = html.search(/<details[^>]*\sdata-fo-menu=""/u);
+  if (start === -1) throw new Error("no Menu in the header");
+  const tags = /<details\b|<\/details>/gu;
+  tags.lastIndex = start;
+  let depth = 0;
+  for (let match = tags.exec(html); match !== null; match = tags.exec(html)) {
+    depth += match[0] === "</details>" ? -1 : 1;
+    if (depth === 0) return html.slice(start, match.index + match[0].length);
+  }
+  throw new Error("the Menu's <details> never closes");
 }
 
 /** The opening tag that contains `marker`. */
@@ -135,13 +139,12 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
     );
   });
 
-  it("leaves the logo and the summary as the only controls below `md`: the strip, the row and the pill are `max-md:hidden`", () => {
+  it("leaves the logo and the summary as the only controls below `md`: the strip and the item row are `max-md:hidden`", () => {
     for (const locale of LOCALES) {
       const html = renderHeader(locale);
       for (const marker of [
         "data-fo-utility",
         'data-fo-header-band="categories"',
-        `href="${headerSendHref(locale)}"`,
       ]) {
         expect(
           classOf(tagWith(html, marker)).split(" "),
@@ -155,31 +158,52 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
     }
   });
 
-  it("holds the header's published links, in the row's order, each 52 px", () => {
+  it("holds the six items as accordions with the desktop panels' entries, in order, and no image (AC-104)", () => {
     for (const locale of LOCALES) {
-      const menu = menuOf(renderHeader(locale));
-      const items = [
-        ...menu.matchAll(/<a\s[^>]*data-fo-menu-item="([^"]*)"[^>]*>/g),
-      ];
-      expect(
-        items.map((match) => match[1]),
-        locale,
-      ).toEqual(
-        headerCategoryItems(locale, HREFS[locale] ?? {}).map(({ id }) => id),
+      const html = renderHeader(locale);
+      const menu = menuOf(html);
+      const model = MENUS[locale];
+      expect(model?.panels.length, locale).toBe(6);
+      const accordions = [
+        ...menu.matchAll(/<details[^>]*data-fo-menu-accordion="([^"]*)"/g),
+      ].map((match) => match[1]);
+      expect(accordions, locale).toEqual(
+        model?.panels.map((panel) => panel.id),
       );
-      for (const match of items) {
-        expect(match[0], `${locale} ${match[1] ?? ""}`).toContain(
-          "min-h-[52px]",
+      // Every accordion closed on the server; each opens with JavaScript off.
+      expect(menu, locale).not.toMatch(/<details[^>]*\sopen[\s=>]/u);
+      // The entries equal the desktop panels' on the same page, in the same order.
+      const entries = (markup: string): string[] =>
+        [...markup.matchAll(/data-fo-mega-entry="([^"]*)"/g)].map(
+          (match) => match[1] ?? "",
         );
-      }
+      const desktop = html.slice(
+        html.search(/<nav[^>]*data-fo-mega-context=/u),
+        html.search(/<details[^>]*\sdata-fo-menu=""/u),
+      );
+      expect(entries(menu), locale).toEqual(entries(desktop));
+      expect(entries(menu), locale).toEqual(
+        (model?.panels ?? []).flatMap((panel) =>
+          panelEntries(panel).map((entry) => entry.id),
+        ),
+      );
+      // No image in the Menu: no `<img>`, no `<picture>`, no featured card.
+      expect(menu, locale).not.toMatch(
+        /<img\b|<picture\b|data-fo-mega-featured/u,
+      );
+      // The accordions follow the summary and lead the panel, before the switcher.
+      expect(menu.indexOf("data-fo-mega-accordions"), locale).toBeLessThan(
+        menu.indexOf("data-fo-menu-switcher"),
+      );
     }
   });
 
-  it("holds Send flowers, the shown locales' switcher as spec 003 renders it, the currency chip and the help line", () => {
+  it("holds the shown locales' switcher as spec 003 renders it, the currency chip and the help line", () => {
     for (const locale of LOCALES) {
       const menu = menuOf(renderHeader(locale));
       const hrefs = hrefsOf(menu);
-      expect(hrefs, locale).toContain(headerSendHref(locale));
+      // Spec 004 §14 A-founder-2026-10-24a item 5 (Q-24d): no Send flowers in the Menu.
+      expect(hrefs, locale).not.toContain(`${localePath(locale, "home")}#send`);
       // Spec 041 §14 A-founder-2026-10-14d (AC-34): the help line opens WhatsApp, never `tel:`.
       expect(hrefs, locale).toContain(
         `https://wa.me/${COMPANY.contact.phoneE164.slice(1)}`,
@@ -229,8 +253,16 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
         /<(?:a\s[^>]*|[a-z]+\s[^>]*aria-current="[^"]*"[^>]*)>/gu,
       ),
     ].map((match) => ({ tag: match[0], at: match.index }));
-    // Eight links, Send, one sibling shown locale, the current locale, the help line.
-    expect(elements).toHaveLength(8 + 1 + 1 + 1 + 1);
+    // Every menu entry (all links out of context), `For florists` (spec 011 AC-9; TASK-210), one
+    // sibling shown locale, the current locale, the help line.
+    const entries = (MENUS.en?.panels ?? []).flatMap((item) =>
+      panelEntries(item),
+    );
+    expect(entries.every((entry) => entry.kind !== "facet")).toBe(true);
+    expect(elements).toHaveLength(entries.length + 1 + 1 + 1 + 1);
+    expect(
+      elements.filter(({ tag }) => tag.includes('href="/en/for-florists"')),
+    ).toHaveLength(1);
     expect(
       elements.filter(({ tag }) => tag.includes('href="https://wa.me/')),
     ).toHaveLength(1);
@@ -243,12 +275,22 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
           classOf(tag),
         );
       const inSwitcher = at > switcherAt && at < switcherEnd;
+      // Inside an accordion the rows share the desktop panel's markup (AC-103) and take the 44 px
+      // target from the accordion body's rule.
+      const body = panel.lastIndexOf("data-fo-menu-accordion=", at);
+      const inAccordion =
+        body !== -1 &&
+        at < panel.indexOf("</details>", body) &&
+        /\[&amp;_li&gt;a\]:min-h-\(--target-min\)/u.test(panel.slice(body, at));
       // Inside the switcher the size comes from the wrapper's rule for that element kind.
       // (`&` arrives HTML-escaped in the class attribute.)
       const rule = tag.includes("aria-current")
         ? "[&amp;_[aria-current]]:min-h-(--target-min)"
         : "[&amp;_a]:min-h-(--target-min)";
-      expect(own || (inSwitcher && wrapper.includes(rule)), tag).toBe(true);
+      expect(
+        own || inAccordion || (inSwitcher && wrapper.includes(rule)),
+        tag,
+      ).toBe(true);
     }
   });
 
@@ -273,8 +315,19 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
     expect(summary).toMatch(
       /<span aria-hidden="true" class="relative block h-\[12px\] w-\[18px\] [^"]*group-open:hidden/u,
     );
-    // `consent.close` is the reviewed "Close" in `en` (no new key, copy headroom zero).
+    // `languagePopup.close` is "Close" in `en` (no new key, copy headroom zero).
     expect(menuOf(renderHeader("en-gb"))).toContain(">Close</span></summary>");
+  });
+
+  it("reads the Menu's close label from a drafted key, so `de` and `pl` show no English (QA-11, TASK-535)", () => {
+    // `consent.*` is never machine-drafted (spec 003 §14 A15 clause 4), so the Menu, which is not
+    // consent copy, read English on `/de` and `/pl` while it borrowed `consent.close`.
+    const close = (locale: string): string =>
+      /data-fo-menu-close="">([^<]*)<\/span><\/summary>/u.exec(
+        menuOf(renderHeader(locale)),
+      )?.[1] ?? "";
+    expect(close("de")).toBe("Schließen");
+    expect(close("pl")).toBe("Zamknij");
   });
 
   it("carries a scrim below the 65 px header that is not drawn until the motion module runs", () => {
@@ -290,27 +343,38 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
         "fixed",
         "hidden",
         "start-0",
-        "top-[65px]",
+        // TASK-520 put the search field's row under the 65 px header: 122 px in all.
+        "top-[122px]",
       ].sort(),
     );
     // Before the panel, so the panel paints over it.
     expect(menu.indexOf("data-fo-menu-scrim")).toBeLessThan(
       menu.indexOf("data-fo-menu-panel"),
     );
-    // Drawn only with the module's mark on `<html>`, and the header lifted over the docked bar.
+    // Drawn only with the module's mark on `<html>`. The header is lifted over the docked bar
+    // whenever the Menu is open, module or not (TASK-383): with JavaScript off the accordions run
+    // to the sheet's foot, under the bar.
     expect(CSS).toMatch(
       /html\[data-fo-motion\] details\[data-fo-menu\]\[open\] \[data-fo-menu-scrim\] \{\s*display: block;\s*\}/u,
     );
     expect(CSS).toMatch(
-      /html\[data-fo-motion\] \[data-fo-header\]:has\(details\[data-fo-menu\]\[open\]\) \{\s*z-index: var\(--layer-overlay\);\s*\}/u,
+      /(?:^|\n)\[data-fo-header\]:has\(details\[data-fo-menu\]\[open\]\) \{\s*z-index: var\(--layer-overlay\);\s*\}/u,
     );
   });
 
-  it("is a panel that scrolls inside itself under the 65 px header", () => {
-    const panel = classOf(tagWith(renderHeader("en"), "data-fo-menu-panel"));
-    expect(panel).toContain("max-h-[calc(100dvh-65px)]");
-    expect(panel).toContain("overflow-y-auto");
-    expect(panel).toContain("top-full");
+  it("is a panel that scrolls inside itself from the 64 px row's foot, over the search row (QA-30)", () => {
+    const panel = classOf(tagWith(renderHeader("en"), "data-fo-menu-panel"))
+      .split(" ")
+      .filter((name) => /^(?:top-|max-h-|overflow-y-)/u.test(name))
+      .sort();
+    // TASK-533: over the header's search row, so the Menu's own form is the one field on screen.
+    expect(panel).toEqual(
+      ["max-h-[calc(100dvh-64px)]", "overflow-y-auto", "top-[64px]"].sort(),
+    );
+    // The covered row's field leaves the screen and the tab order while the Menu is open.
+    expect(CSS).toMatch(
+      /@media \(width < 48rem\) \{\s*\[data-fo-header\]:has\(details\[data-fo-menu\]\[open\]\)\s+\[data-fo-header-search-field\] \{\s*visibility: hidden;\s*\}\s*\}/u,
+    );
   });
 });
 
@@ -448,15 +512,6 @@ describe("short screens (A-founder-2026-10-19c clause 5, AC-47, AC-48; T-52, T-5
     );
   });
 
-  it("caps the home cover at the viewport less the header, and drops the desktop hero's floor", () => {
-    expect(short).toMatch(
-      /\[data-fo-hero-photo\] \{\s*block-size: calc\(100svh - 65px\);\s*min-block-size: 0;\s*\}/u,
-    );
-    expect(short).toMatch(
-      /@media \(width >= 48rem\) \{\s*\[data-fo-hero\] \{\s*block-size: auto;/u,
-    );
-  });
-
   it("comes after the bar's phone rules, so it wins them, and is the only height query", () => {
     expect(CSS.indexOf("@media (max-height: 500px)")).toBeGreaterThan(
       CSS.indexOf("@media (width < 48rem) {\n  body:has([data-fo-action-bar])"),
@@ -557,6 +612,72 @@ describe("the sticky action bar (AC-48, T-53's stylesheet half)", () => {
       "utf8",
     );
     expect(source).not.toMatch(/readonly children/u);
+  });
+
+  it("with submits, draws twins of the page form's submits by its id, and no price or link (spec 010 AC-5)", () => {
+    const submit = {
+      form: "buy-form",
+      formAction: "/api/checkout/start",
+      name: "then",
+    } as const;
+    const html = renderToStaticMarkup(
+      <StickyActionBar
+        action={{ href: "#buy", label: "Ordering is not open yet" }}
+        price={{ amount: "£44.90", caption: "15 stems" }}
+        submits={[
+          {
+            ...submit,
+            value: "basket",
+            label: "Add to basket",
+            look: "ghost",
+            narrow: true,
+          },
+          {
+            ...submit,
+            value: "checkout",
+            label: "Try a demo order",
+            look: "ghost",
+          },
+        ]}
+      />,
+    );
+    const buttons = [...html.matchAll(/<button\s[^>]*>/gu)].map((m) => m[0]);
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expect(button).toContain('form="buy-form"');
+      expect(button).toContain('formAction="/api/checkout/start"');
+      expect(button).toContain('type="submit"');
+    }
+    expect(buttons[0]).toContain('value="basket"');
+    expect(buttons[0]).toContain("flex-none");
+    expect(buttons[1]).toContain('value="checkout"');
+    expect(html).not.toContain("<a ");
+    expect(html).not.toContain("data-fo-action-bar-price");
+    expect(html).not.toContain("Ordering is not open yet");
+  });
+
+  it("refuses a submit that names no form of the page", () => {
+    for (const form of ["", "#buy-form", "buy form"]) {
+      expect(
+        () =>
+          renderToStaticMarkup(
+            <StickyActionBar
+              action={{ href: "#buy", label: "Continue" }}
+              submits={[
+                {
+                  form,
+                  formAction: "/api/checkout/start",
+                  name: "then",
+                  value: "checkout",
+                  label: "Continue",
+                  look: "accent",
+                },
+              ]}
+            />,
+          ),
+        form,
+      ).toThrow(/page form/u);
+    }
   });
 });
 

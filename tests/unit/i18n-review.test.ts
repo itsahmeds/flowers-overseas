@@ -24,10 +24,7 @@ import type {
   MessageCatalogue,
   MessageSource,
 } from "../../src/modules/i18n/messages.ts";
-import {
-  repoMessageSource,
-  withMessageSource,
-} from "../../src/modules/i18n/messages.ts";
+import { repoMessageSource } from "../../src/modules/i18n/messages.ts";
 import {
   localeRegistryOf,
   staticLocaleRegistry,
@@ -43,6 +40,8 @@ import {
 } from "../../src/modules/i18n/review.ts";
 import { scopeEntryFor } from "../../src/modules/i18n/review-scope.ts";
 import type { MessageMetaManifest } from "../../src/modules/i18n/schemas.ts";
+import { messageApproval } from "./support/approval.ts";
+import { withFixtureReview } from "./support/fixture-review.ts";
 
 /** Run `body` with a provider pair injected and the memoised shares cleared on both sides. */
 async function withInjected<T>(
@@ -58,7 +57,7 @@ async function withInjected<T>(
   resetReviewCache();
   try {
     const run = async (): Promise<T> =>
-      source === undefined ? body() : withMessageSource(source, body);
+      source === undefined ? body() : withFixtureReview(source, body);
     return locales === undefined
       ? await run()
       : await withLocaleRegistry(localeRegistryOf(locales), run);
@@ -151,6 +150,9 @@ function testLocale(code: string, bcp47: string): LocaleConfig {
       delivery: "delivery",
       imprint: "imprint",
       search: "search",
+      reviews: "reviews",
+      plan: "flower-subscription",
+      business: "corporate-flowers",
     },
   };
 }
@@ -227,7 +229,8 @@ describe("the shipped answers (AC-24)", () => {
     const { counted, unreviewedCounted } = reviewBreakdown("en");
     const limit = Math.floor(counted * UNREVIEWED_SHARE_THRESHOLD);
     const reviewedCounted = leafKeys(catalogue).filter(
-      (key) => scopeEntryFor(key) === undefined && meta[key]?.reviewed === true,
+      (key) =>
+        scopeEntryFor(key) === undefined && messageApproval("en", key).reviewed,
     );
     const answerWith = (queue: number) => {
       const flipped = new Set(

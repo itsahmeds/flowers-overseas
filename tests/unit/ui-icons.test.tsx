@@ -37,7 +37,7 @@ const repoRoot = resolve(__dirname, "../..");
 describe("the icon set (AC-5)", () => {
   it("draws every icon on its grid (24, or v2's 34) with a 1.6 stroke and currentColor", () => {
     // TASK-232: design system v2's icons keep the sheet's 34 unit grid; only `leaf` ships.
-    expect([...V2_GRID_ICONS]).toEqual(["leaf"]);
+    expect([...V2_GRID_ICONS]).toEqual(["leaf", "camera", "lock"]);
     for (const name of ICON_NAMES) {
       const html = renderToStaticMarkup(<Icon name={name} />);
       expect(html, name).toContain(
@@ -87,9 +87,16 @@ describe("the icon set (AC-5)", () => {
       "utf8",
     );
     // The header's basket icon traces to the chrome boards' "Header icons" (spec 010 §14
-    // A-founder-2026-10-22 D10; TASK-349), which redrew it for the Basket link.
+    // A-founder-2026-10-22 D10; TASK-349), which redrew it for the Basket link, and the selector's
+    // pin to the same board's `.cm-sel` (TASK-384).
     const chromeSheet = readFileSync(
       resolve(repoRoot, "docs/design/wireframes/chrome-desktop.dc.html"),
+      "utf8",
+    );
+    // The countdown's clock traces to the product board's countdown state (spec 004 §14
+    // A-founder-2026-10-24a item 10; TASK-393).
+    const productSheet = readFileSync(
+      resolve(repoRoot, "docs/design/wireframes/product-desktop.dc.html"),
       "utf8",
     );
     const unapproved: string[] = [];
@@ -105,9 +112,11 @@ describe("the icon set (AC-5)", () => {
       expect(geometry.length, name).toBeGreaterThan(0);
       const source = V2_GRID_ICONS.has(name)
         ? v2Sheet
-        : name === "basket"
+        : name === "basket" || name === "pin"
           ? chromeSheet
-          : canvas;
+          : name === "clock"
+            ? productSheet
+            : canvas;
       if (geometry.some((attribute) => !source.includes(attribute))) {
         unapproved.push(name);
       }

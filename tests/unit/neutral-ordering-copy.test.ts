@@ -22,7 +22,6 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { MessageMetaManifestSchema } from "../../src/modules/i18n/schemas.ts";
 import {
   PHRASE_EXCEPTIONS,
   catalogueCopy,
@@ -32,6 +31,7 @@ import {
   phraseMatches,
   seedCopy,
 } from "../support/forbidden-phrases.ts";
+import { messageApproval, ledgerMeta } from "./support/approval.ts";
 
 /** Spec 004 §14 A23 clause 12's table, verbatim. */
 const APPROVED = {
@@ -55,10 +55,9 @@ const APPROVED = {
     "corridor.coverage.bodyNone",
     "We are not delivering in {country} yet, so this page lists no towns.",
   ],
-  N6: [
-    "categoryHub.destinationPending",
-    "No page yet. This becomes a link the day we start delivering here.",
-  ],
+  // N6 (`categoryHub.destinationPending`) left with its renderer: the products-first category hub
+  // lists only the countries whose page exists, each a direct link (spec 008 §14
+  // A-founder-2026-10-24a "Hubs"; TASK-388).
   N7: [
     "catalog.availability.noPartner",
     "We do not deliver to this destination yet.",
@@ -86,17 +85,18 @@ function at(catalogue: unknown, key: string): unknown {
 
 describe("T-40: the neutral copy batch N1–N7 (AC-38)", () => {
   const en = readMessages("en.json");
-  const enMeta = MessageMetaManifestSchema.parse(readMessages("en.meta.json"));
+  const enMeta = ledgerMeta("en");
 
   for (const [id, [key, text]] of Object.entries(APPROVED)) {
     it(`${id} \`${key}\` is the approved English, byte for byte, attested by the founder's run`, () => {
       expect(at(en, key)).toBe(text);
       // The founder's record-approval run is the only attestation, and it is of this value.
-      expect(enMeta[key]?.reviewed).toBe(true);
-      expect(enMeta[key]?.reviewedBy).toMatch(
+      const approval = messageApproval("en", key);
+      expect(approval.reviewed).toBe(true);
+      expect(approval.reviewedBy).toMatch(
         /^founder, 2026-10-05: ran record-approval-193\.py /u,
       );
-      expect(enMeta[key]?.reviewedAt).toBe("2026-10-05T06:22:50Z");
+      expect(approval.reviewedAt).toBe("2026-10-05T06:22:50Z");
       expect(enMeta[key]?.sourceHash).toBe(
         createHash("sha256").update(text).digest("hex"),
       );
@@ -119,13 +119,17 @@ describe("T-40: the neutral copy batch N1–N7 (AC-38)", () => {
   for (const locale of ["de", "pl"] as const) {
     it(`\`${locale}\` drafts N1–N7 from the new English, unreviewed`, () => {
       const catalogue = readMessages(`${locale}.json`);
-      const meta = MessageMetaManifestSchema.parse(
-        readMessages(`${locale}.meta.json`),
-      );
+      const meta = ledgerMeta(locale);
       for (const [id, [key, text]] of Object.entries(APPROVED)) {
-        // The Phase 0 provider echoes the English (spec 003 §14 A15); its hash records the source.
-        expect(at(catalogue, key), `${locale} ${id}`).toBe(text);
-        expect(meta[key]?.reviewed, `${locale} ${id}`).toBe(false);
+        // An agent-written draft of the new English (spec 003 §14 A15; TASK-185), not an echo;
+        // its hash records the English it translates, and nobody has reviewed it.
+        const value = at(catalogue, key);
+        expect(typeof value, `${locale} ${id}`).toBe("string");
+        expect(value, `${locale} ${id}`).not.toBe(text);
+        expect(meta[key]?.source, `${locale} ${id}`).toBe("machine");
+        expect(messageApproval(locale, key).reviewed, `${locale} ${id}`).toBe(
+          false,
+        );
         expect(meta[key]?.sourceHash, `${locale} ${id}`).toBe(
           createHash("sha256").update(text).digest("hex"),
         );
@@ -136,10 +140,7 @@ describe("T-40: the neutral copy batch N1–N7 (AC-38)", () => {
   it("`nav.utility.datesPending` and `datesPendingShort` are in no catalogue and no sidecar", () => {
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       const catalogue = readMessages(`${locale}.json`);
-      const meta = readMessages(`${locale}.meta.json`) as Record<
-        string,
-        unknown
-      >;
+      const meta = ledgerMeta(locale) as Record<string, unknown>;
       for (const key of REMOVED) {
         expect(at(catalogue, key), `${locale} ${key}`).toBeUndefined();
         expect(Object.keys(meta), `${locale}.meta ${key}`).not.toContain(key);

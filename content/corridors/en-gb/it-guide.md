@@ -49,9 +49,6 @@ taboos: >-
   declaration. All-white arrangements can read as funereal to older recipients.
 relatedIso2: ["FR", "ES", "RO"]
 source: human
-reviewed: true
-reviewedBy: "Ahmed (founder)"
-reviewedAt: 2026-10-15
 version: 2
 updatedAt: "2026-10-14"
 ---

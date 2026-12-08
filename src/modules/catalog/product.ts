@@ -55,6 +55,7 @@
  * here that reads a clock and the environment, and both are parameters with defaults (`now`,
  * `deployment`), so a test pins them. Its section header states the money rules.
  */
+import { manifestAdmits } from "@/lib/existence";
 import { z } from "zod";
 
 import {
@@ -64,28 +65,44 @@ import {
   isGuidePublished,
 } from "@/config/countries";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
+import { PRODUCT_QUERY_KEYS } from "@/config/url-keys";
 import { writeStepSummaryStdout } from "@/lib/step-summary";
 import {
+  ALL_BOOKED_NOTICE_KEY,
+  DELIVERY_WINDOW_DAYS,
+  type CalendarFacts,
   type DeliveryWindow,
+  NEXT_AVAILABLE_HORIZON_DAYS,
   corridorPageExists,
   corridorSlug,
   corridorState,
   corridorStates,
+  deliveryFacts,
   deliveryReasonKeys,
   deliveryWindow,
+  nextDeliverySlots,
+  pickerState,
   pickerStates,
 } from "@/modules/geo";
-import { localePath, productPath } from "@/modules/i18n";
+import {
+  type HreflangAlternate,
+  alternatesFor,
+  localePath,
+  productPath,
+} from "@/modules/i18n";
 import {
   type DeploymentDescriptor,
   type IndexabilityVerdict,
   type PageDescriptor,
   INDEX_FOLLOW,
   NOINDEX_FOLLOW,
+  absoluteUrl,
   deploymentDescriptor,
   pageIndexability,
 } from "@/modules/seo";
 import {
+  DeliverySlotsViewSchema,
+  type MediaManifest,
   type PriceEquivalentsView,
   PriceEquivalentsViewSchema,
   ProductCardViewSchema,
@@ -96,19 +113,22 @@ import {
 } from "@/modules/ui";
 
 import { copyRow } from "./copy";
+import { catalogPhotos } from "./photos";
 import {
+  type ListingDatedSources,
   photoFor,
   ListingCrumbSchema,
   isPublishedCountry,
   listingLocales,
   listingView,
+  newestDay,
   productCardView,
   publishedCountries,
 } from "./listing";
 import { priceEquivalents } from "./pricing/equivalents";
 import { toMinor } from "./pricing/money";
 import { addonPriceProjection, priceProjection } from "./pricing/project";
-import { dateSurcharges } from "./pricing/resolve";
+import { dateSurcharges, resolvePrice } from "./pricing/resolve";
 import {
   getProduct,
   hasActivePrice,
@@ -126,6 +146,8 @@ import {
   MinorUnitsSchema,
   PriceProjectionSchema,
   ProductPageIdentitySchema,
+  ProductSearchParamsSchema,
+  type ProductSearchParams,
   TierKeySchema,
 } from "./schemas";
 import { hasSlug, slugFor } from "./slugs";
@@ -209,7 +231,12 @@ async function pageExists(
   const product = await productIn(memo, sku);
   if (product === null || product.status !== "active") return false;
   if (!(await pricedIn(memo, sku, iso2))) return false;
-  return hasSlug("product", sku, locale);
+  if (!hasSlug("product", sku, locale)) return false;
+  // Spec 012b §2.3, AC-5 (TASK-295): the database says so AND the running build emitted it, so a
+  // product made active after the build is in no list, link, sitemap or hreflang cluster, and
+  // 404s, until a publish.
+  const record = recordFor(sku, iso2, locale);
+  return record !== undefined && manifestAdmits(record.path);
 }
 
 /**
@@ -228,7 +255,7 @@ export async function productPageExists(identity: unknown): Promise<boolean> {
  * The product page's own path in every locale that has it, for the language popup's options
  * (`LanguageAlternates`, spec 003 §14 A14 as A16 amends it; TASK-197, owed from TASK-179's
  * review). Each path passes `pageExists()` first, so the popup never links a page the router
- * refuses. It feeds no hreflang: the product page is `noindex` and its head is unchanged.
+ * refuses. The hreflang cluster narrows it to the indexable locales (`productHreflang()`).
  */
 export async function productAlternatePaths(identity: {
   readonly sku: string;
@@ -628,6 +655,11 @@ const ProductDeliveryDateSchema = z
     reasonKey: z.enum(deliveryReasonKeys).optional(),
     surcharge: IntegerMoneySchema.optional(),
     occasionKeys: z.array(NonEmpty).readonly(),
+    /** A peak day's earlier order-by, absolute, in the destination's zone (spec 024 §2). */
+    orderBy: z
+      .object({ date: IsoDateSchema, localTime: z.string().min(4) })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -638,6 +670,8 @@ const ProductDeliverySchema = z
     cutoffLocal: z.string().min(1).optional(),
     dates: z.array(ProductDeliveryDateSchema).readonly(),
     noticeKey: NonEmpty,
+    /** With the all-booked sentence: the next date that can be delivered (spec 024 §5.3). */
+    nextDate: IsoDateSchema.optional(),
   })
   .strict();
 
@@ -727,6 +761,12 @@ export const ProductViewSchema = z
       .strict(),
     addons: z.array(AddonLineSchema).readonly(),
     delivery: ProductDeliverySchema,
+    /**
+     * The delivery countdown's facts beside the price block (spec 004 §14 A-founder-2026-10-24a
+     * item 10, AC-109; TASK-393): `nextDeliverySlots()` of `delivery`'s window, `null` unless it
+     * is `live`. Written as `data-fo-slots`; the line is judged in the browser.
+     */
+    slots: DeliverySlotsViewSchema.nullable(),
     totals: DateTotalsSchema,
     breadcrumb: z.array(ListingCrumbSchema).min(1).readonly(),
     related: z
@@ -1039,6 +1079,114 @@ export function productPageIndexability(
   return pageIndexability(productDescriptor(locale, terms), deployment);
 }
 
+/**
+ * §6's terms for one PDP of the existence set, gathered once for the page's `<head>` and its
+ * sitemap row (AC-16, AC-19), so the two cannot reach different verdicts.
+ *
+ * The product predicate is asked only of a live destination: without it the conjunction is false
+ * whatever the product says, and on Phase 0's every destination the read is skipped.
+ */
+async function existingPageTerms(
+  page: ProductPageIdentity,
+  unparameterised: boolean,
+): Promise<ProductIndexabilityTerms> {
+  const countryLive = corridorState(page.countryIso, page.locale) === "live";
+  return {
+    exists: true,
+    countryLive,
+    productIndexable:
+      countryLive &&
+      (await isProductIndexable(page.sku, page.locale, page.countryIso)),
+    unparameterised,
+  };
+}
+
+/** The verdict for the bare URL of a PDP in the existence set: the sitemap's membership answer. */
+export async function bareProductPageIndexability(
+  page: ProductPageIdentity,
+  deployment: DeploymentDescriptor,
+): Promise<IndexabilityVerdict> {
+  return productPageIndexability(
+    page.locale,
+    await existingPageTerms(page, true),
+    deployment,
+  );
+}
+
+/**
+ * The product page in every locale whose bare URL is indexable: its hreflang cluster, so neither
+ * the `<head>` nor a sitemap row names a `noindex` alternate (spec 007 AC-14, `plan/02` §8).
+ */
+async function productClusterPaths(
+  page: ProductPageIdentity,
+  deployment: DeploymentDescriptor,
+): Promise<Readonly<Record<string, string>>> {
+  const cluster: Record<string, string> = {};
+  const paths = await productAlternatePaths(page);
+  for (const [locale, path] of Object.entries(paths)) {
+    if (!isLocaleCode(locale)) continue;
+    const verdict = await bareProductPageIndexability(
+      { ...page, locale },
+      deployment,
+    );
+    if (verdict.indexable) cluster[locale] = path;
+  }
+  return cluster;
+}
+
+/**
+ * The hreflang alternates of one PDP's bare URL: the set its `<head>` prints and its sitemap row's
+ * `xhtml:link` set prints (spec 009 **AC-17**, AC-19), one function so the two cannot disagree.
+ * Built from `productClusterPaths()` by `alternatesFor()`, so it is reciprocal, carries
+ * `x-default → /en` and no numeric region (`en-150`). Empty while the page itself is not in its
+ * cluster (every PDP in Phase 0): a `noindex` page announces no alternates.
+ */
+export async function productHreflang(
+  page: ProductPageIdentity,
+  deployment: DeploymentDescriptor,
+): Promise<readonly HreflangAlternate[]> {
+  const pathByLocale = await productClusterPaths(page, deployment);
+  const own = pathByLocale[page.locale];
+  if (own === undefined) return [];
+  const baseUrl = deployment.siteUrl;
+  const url = absoluteUrl(own, { baseUrl });
+  return (
+    alternatesFor({ pathByLocale }, { baseUrl }).find(
+      (candidate) => candidate.url === url,
+    )?.alternates ?? []
+  );
+}
+
+/**
+ * The dated data a PDP prints, for its sitemap `<lastmod>` (AC-19; `plan/02` §10): the product
+ * copy row's sign-off, and for every tier the retail row in force and the FX snapshot its amount
+ * was converted at. `listingDatedSources()`'s rule, one page type down; never the clock.
+ */
+export async function productDatedSources(
+  page: ProductPageIdentity,
+  options: { readonly now?: Date } = {},
+): Promise<ListingDatedSources> {
+  const now = options.now ?? new Date();
+  const content = newestDay([
+    copyRow("product", page.sku, page.locale)?.reviewedAt,
+  ]);
+  const days: (string | undefined)[] = [];
+  for (const tier of await listTiers(page.sku)) {
+    const query = {
+      productId: page.sku,
+      tierKey: tier.tierKey,
+      countryIso: page.countryIso,
+    };
+    days.push((await resolvePrice(query)).activeFrom);
+    days.push((await priceProjection(page.locale, { ...query, now })).fxAsOf);
+  }
+  const prices = newestDay(days);
+  return {
+    ...(content === undefined ? {} : { content }),
+    ...(prices === undefined ? {} : { prices }),
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Money: the tier ladder, the price grid, the totals and the chip fees.       */
 /* -------------------------------------------------------------------------- */
@@ -1269,15 +1417,20 @@ async function addonLines(
 }
 
 /**
- * The gallery: every approved asset of the product with alt text **in this locale**, hero first
- * (spec 006 §2.5's manifest order), or the placeholder. An asset with no alt here is skipped
- * rather than shown with borrowed alt (006 AC-18) — the rule `productCardView()` applies.
+ * The gallery: every approved asset of the product in this render's photographs
+ * (`catalogPhotos()`) with alt text **in this locale**, hero first (spec 006 §2.5's manifest
+ * order), or the placeholder. An asset with no alt here is skipped rather than shown with borrowed
+ * alt (006 AC-18) — the rule `productCardView()` applies.
  */
-function galleryFor(sku: string, locale: LocaleCode): ProductGallery {
+function galleryFor(
+  sku: string,
+  locale: LocaleCode,
+  photos: MediaManifest,
+): ProductGallery {
   const images: { assetId: string; alt: string }[] = [];
-  for (const asset of assetsForProduct(sku)) {
-    const alt = altFor(asset.id, locale);
-    if (alt === undefined || !isDisplayable(asset.id, locale)) continue;
+  for (const asset of assetsForProduct(sku, photos)) {
+    const alt = altFor(asset.id, locale, photos);
+    if (alt === undefined || !isDisplayable(asset.id, locale, photos)) continue;
     images.push({ assetId: asset.id, alt });
   }
   const [hero, ...rest] = images;
@@ -1377,10 +1530,11 @@ async function relatedFor(
   );
   // Photographed products first (spec 043 §5.3 F, AC-13; TASK-290), before the six are picked, so
   // the row fills with photographs while there are any; each group keeps spec 005's order.
+  const photos = await catalogPhotos();
   const photographedFirst = photoFirst(
     ordered.map((product) => ({
       product,
-      photo: photoFor(product.sku, locale).photo,
+      photo: photoFor(product.sku, locale, photos).photo,
     })),
   ).map(({ product }) => product);
   const picked: Product[] = [];
@@ -1418,9 +1572,57 @@ function deliveryOf(window: DeliveryWindow): ProductView["delivery"] {
             },
           }),
       occasionKeys: [...date.occasionKeys],
+      ...(date.orderBy === undefined
+        ? {}
+        : {
+            orderBy: {
+              date: date.orderBy.date,
+              localTime: date.orderBy.localTime,
+            },
+          }),
     })),
     noticeKey: window.noticeKey,
+    ...(window.nextDate === undefined ? {} : { nextDate: window.nextDate }),
   };
+}
+
+/**
+ * The calendar rows and capacity the product page's grid reads (spec 024 §5.2, §5.4): the window
+ * first, and only when every date shown is fully booked, the horizon, for the next date the
+ * all-booked sentence names. Capacity is read in `live` only (AC-18); live orders hold it.
+ */
+async function productDeliveryWindow(
+  iso2: CountryIso2,
+  now: Date,
+  surcharges?: Parameters<typeof deliveryWindow>[0]["surcharges"],
+  facts?: CalendarFacts,
+): Promise<{ readonly window: DeliveryWindow; readonly facts: CalendarFacts }> {
+  const read = (days: number): Promise<CalendarFacts> =>
+    deliveryFacts({
+      countryIso: iso2,
+      at: now,
+      days,
+      mode: pickerState(iso2) === "live" ? "live" : null,
+    });
+  const at = (with_: CalendarFacts): DeliveryWindow =>
+    deliveryWindow({
+      countryIso: iso2,
+      from: now,
+      calendarDays: with_.calendarDays,
+      capacity: with_.capacity,
+      ...(surcharges === undefined ? {} : { surcharges }),
+    });
+  const first = facts ?? (await read(DELIVERY_WINDOW_DAYS));
+  const window = at(first);
+  if (
+    facts !== undefined ||
+    window.noticeKey !== ALL_BOOKED_NOTICE_KEY ||
+    first.capacity === null
+  ) {
+    return { window, facts: first };
+  }
+  const horizon = await read(NEXT_AVAILABLE_HORIZON_DAYS);
+  return { window: at(horizon), facts: horizon };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1448,6 +1650,57 @@ export interface ProductViewOptions {
   /** Spec 009's `product` link id: related cards are tiles until it is published (008 §13 Q8). */
   readonly productLinks?: boolean;
   readonly deployment?: DeploymentDescriptor;
+}
+
+/** A request's query, as Next hands a page its `searchParams`. */
+export type ProductQuery = Readonly<
+  Record<string, string | readonly string[] | undefined>
+>;
+
+/** What `productSearchParams()` read from one request's query. */
+export interface ProductSearchRequest {
+  /** Every parameter name the request carried with a value, honoured or not, sorted. */
+  readonly keys: readonly string[];
+  /** The well-formed `tier` and `date`, ready for `ProductViewOptions.selection`. */
+  readonly selection: { readonly tierKey?: string; readonly date?: string };
+}
+
+/**
+ * The product page's query, parsed by **`ProductSearchParamsSchema`** (spec 009 §5.2, §14 A10,
+ * AC-15; TASK-128). It cannot fail: a stale link from a chat message must still show the product.
+ *
+ *  - Each of `tier` and `date` is parsed **on its own**, so a malformed date does not take a valid
+ *    tier with it; a malformed value reads as absent (the default rendering).
+ *  - Every other parameter is **dropped**: the strict schema is handed the two keys alone.
+ *  - A repeated key reads its first value, as the listing's does.
+ *
+ * Whether the tier is one of this product's and the date one the buyer can choose is the data's
+ * question, answered by `productView()` with the same fallback, never a 404 and never an error.
+ * `keys` is what the parameter route's guard reads: a request with neither key did not come
+ * through the rewrite (`src/lib/product-rewrites.ts`).
+ */
+export function productSearchParams(query: ProductQuery): ProductSearchRequest {
+  const keys = Object.entries(query)
+    .filter(([, value]) => value !== undefined)
+    .map(([name]) => name)
+    .sort();
+  const picked: Record<string, string> = {};
+  for (const key of PRODUCT_QUERY_KEYS) {
+    const raw = query[key];
+    const value = typeof raw === "string" ? raw : raw?.[0];
+    if (value === undefined) continue;
+    if (ProductSearchParamsSchema.safeParse({ [key]: value }).success) {
+      picked[key] = value;
+    }
+  }
+  const parsed: ProductSearchParams = ProductSearchParamsSchema.parse(picked);
+  return {
+    keys,
+    selection: {
+      ...(parsed.tier === undefined ? {} : { tierKey: parsed.tier }),
+      ...(parsed.date === undefined ? {} : { date: parsed.date }),
+    },
+  };
 }
 
 /**
@@ -1484,7 +1737,7 @@ export async function productView(
   // grid is priced, and the calendar is asked again with the fees injected — the same pure call
   // with one more input, which is how `deliveryWindow()` takes money (its header).
   const tiers = await listTiers(sku);
-  const bare = deliveryWindow({ countryIso: iso2, from: now });
+  const { window: bare, facts } = await productDeliveryWindow(iso2, now);
   const grid = await priceGrid(
     locale,
     query,
@@ -1503,11 +1756,12 @@ export async function productView(
     throw new Error(`\`${sku}\` has no default tier (spec 005 §13 Q6)`);
   }
 
-  const window = deliveryWindow({
-    countryIso: iso2,
-    from: now,
-    surcharges: chipFees(grid, selectedTierKey),
-  });
+  const { window } = await productDeliveryWindow(
+    iso2,
+    now,
+    chipFees(grid, selectedTierKey),
+    facts,
+  );
   if (
     JSON.stringify(window.dates.map((date) => date.date)) !==
     JSON.stringify(bare.dates.map((date) => date.date))
@@ -1539,15 +1793,15 @@ export async function productView(
   if (selectedBase === undefined) {
     throw new Error(`\`${selectedTierKey}\` unpriced`);
   }
-  const priceLine = await priceEquivalents(selectedBase, now);
-  const totalLine = await priceEquivalents(price, now);
+  const priceLine = await priceEquivalents(selectedBase, now, { locale });
+  const totalLine = await priceEquivalents(price, now, { locale });
   // Every tier's own line, so the size the buyer picks shows its own (AC-31; TASK-228). One clock:
   // a stale leg drops every tier's line together, because the legs are the rates, not the amount.
   const tierLines: Record<string, PriceEquivalentsView> = {};
   for (const tier of tiers) {
     const undated = grid.base.get(tier.tierKey);
     if (undated === undefined) throw new Error(`\`${tier.tierKey}\` unpriced`);
-    const line = await priceEquivalents(undated, now);
+    const line = await priceEquivalents(undated, now, { locale });
     if (line !== null) {
       tierLines[tier.tierKey] = { asOf: line.asOf, amounts: [...line.amounts] };
     }
@@ -1557,13 +1811,11 @@ export async function productView(
 
   const verdict = productPageIndexability(
     locale,
-    {
-      exists: true,
-      countryLive: state === "live",
-      productIndexable: await isProductIndexable(sku, locale, iso2),
+    await existingPageTerms(
+      { locale, countryIso: iso2, sku },
       // Only an explicit `false` is a bare URL: an omitted option fails closed (`/break 101` F2).
-      unparameterised: options.parameterised === false,
-    },
+      options.parameterised === false,
+    ),
     options.deployment ?? deploymentDescriptor(process.env),
   );
 
@@ -1604,7 +1856,7 @@ export async function productView(
     ...(copy === undefined || copy.descriptionMd.trim() === ""
       ? {}
       : { description: { text: copy.descriptionMd, reviewed: copy.reviewed } }),
-    gallery: galleryFor(sku, locale),
+    gallery: galleryFor(sku, locale, await catalogPhotos()),
     tiers: tiers.map((tier) => {
       const undated = grid.base.get(tier.tierKey);
       if (undated === undefined)
@@ -1629,6 +1881,7 @@ export async function productView(
     },
     addons: await addonLines(locale, iso2, now),
     delivery: deliveryOf(window),
+    slots: nextDeliverySlots(window),
     totals: totalsOf(grid, window),
     breadcrumb: await breadcrumbFor(
       locale,

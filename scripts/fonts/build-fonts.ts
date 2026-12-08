@@ -87,9 +87,41 @@ export const REPERTOIRE = [
 export const SUBSETS = ["latin", "latin-ext"] as const;
 export type SubsetName = (typeof SUBSETS)[number];
 
+/**
+ * The heading phrase's italic (spec 004 AC-24's margin; TASK-429). The one italic phrase a heading
+ * carries is Fraunces 300 italic, and on every page whose heading has one the 17.5 KB Latin italic
+ * file landed before the first paint. This third italic file holds only what such a phrase is
+ * written in: the alphabet, the German and Polish letters and the punctuation a phrase ends on.
+ * It comes before the Latin family in the italic stack (`--font-display-em` in
+ * `src/app/globals.css`), so a phrase draws from it alone; a character it lacks (a digit, a
+ * French accent) falls through to the Latin italic file, which is unchanged. Its glyphs are cut
+ * from the same instance as the Latin file's, so the phrase looks the same.
+ * `tests/unit/fonts-heading-em.test.ts` checks that every phrase the launch catalogues and content
+ * pages mark is covered.
+ */
+export const EM_SUBSET = "em";
+export type FileSubset = SubsetName | typeof EM_SUBSET;
+
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+export const EM_REPERTOIRE = `${ALPHABET}${ALPHABET.toUpperCase()}${BLOCKS.german}${BLOCKS.polish} .,!?'’-–…`;
+
+/** Inclusive code-point ranges covering exactly the characters of `text`. */
+function rangesOf(text: string): (readonly [number, number])[] {
+  const codePoints = [
+    ...new Set([...text].map((c) => c.codePointAt(0) ?? 0)),
+  ].sort((a, b) => a - b);
+  const ranges: [number, number][] = [];
+  for (const codePoint of codePoints) {
+    const last = ranges.at(-1);
+    if (last !== undefined && last[1] === codePoint - 1) last[1] = codePoint;
+    else ranges.push([codePoint, codePoint]);
+  }
+  return ranges;
+}
+
 /** Inclusive code-point ranges, in the order the CSS `unicode-range` descriptor lists them. */
 export const SUBSET_RANGES: Readonly<
-  Record<SubsetName, readonly (readonly [number, number])[]>
+  Record<FileSubset, readonly (readonly [number, number])[]>
 > = {
   // Basic Latin, Latin-1, the Polish letters (Ą ą Ć ć, Ę ę, Ł ł Ń ń, Ś ś, Ź ź Ż ż; spec 004 §14
   // A-orchestrator-2026-10-23 clause 2), the dotless i and the œ ligature, general punctuation
@@ -124,13 +156,14 @@ export const SUBSET_RANGES: Readonly<
     [0x2c60, 0x2c7f],
     [0xa720, 0xa7ff],
   ],
+  em: rangesOf(EM_REPERTOIRE),
 };
 
 const hex = (codePoint: number): string =>
   codePoint.toString(16).toUpperCase().padStart(4, "0");
 
 /** The CSS `unicode-range` value of a subset. */
-export function unicodeRange(subset: SubsetName): string {
+export function unicodeRange(subset: FileSubset): string {
   return SUBSET_RANGES[subset]
     .map(([start, end]) =>
       start === end ? `U+${hex(start)}` : `U+${hex(start)}-${hex(end)}`,
@@ -244,10 +277,22 @@ export const FACES: readonly FaceSpec[] = [
   },
 ] as const;
 
+/** The files a face is cut into: Latin and Latin-Ext, and the italic's heading-phrase file. */
+export function subsetsOf(face: {
+  readonly style: "normal" | "italic";
+}): readonly FileSubset[] {
+  return face.style === "italic" ? [...SUBSETS, EM_SUBSET] : SUBSETS;
+}
+
+/** The characters one file of a face carries. */
+function textOf(subset: FileSubset): string {
+  return subset === EM_SUBSET ? EM_REPERTOIRE : repertoireOf(subset);
+}
+
 /** The file name of one face in one subset. */
 export function fontFile(
   face: { readonly stem: string },
-  subset: SubsetName,
+  subset: FileSubset,
 ): string {
   return `${face.stem}-${subset}.woff2`;
 }
@@ -294,7 +339,7 @@ export interface FontManifestEntry {
   readonly family: string;
   readonly weight: number;
   readonly style: "normal" | "italic";
-  readonly subset: SubsetName;
+  readonly subset: FileSubset;
   readonly unicodeRange: string;
   readonly role: FaceRole;
   readonly use: string;
@@ -333,7 +378,7 @@ export const PAGE_ROLES: readonly FaceRole[] = [
  */
 export function pageFontBytes(
   manifest: Pick<FontManifest, "faces">,
-  subsets: readonly SubsetName[],
+  subsets: readonly FileSubset[],
 ): number {
   return manifest.faces
     .filter(
@@ -345,7 +390,7 @@ export function pageFontBytes(
 /** The Caveat bytes a product page adds on top of its page faces. */
 export function handFontBytes(
   manifest: Pick<FontManifest, "faces">,
-  subsets: readonly SubsetName[],
+  subsets: readonly FileSubset[],
 ): number {
   return manifest.faces
     .filter((face) => face.role === "hand" && subsets.includes(face.subset))
@@ -372,8 +417,8 @@ async function main(root: string, sourcesDir: string | undefined) {
       sourcesDir === undefined
         ? await download(upstreamUrl(face.directory, face.upstream))
         : readFileSync(resolve(sourcesDir, face.upstream));
-    for (const subset of SUBSETS) {
-      const output = await subsetFont(source, repertoireOf(subset), {
+    for (const subset of subsetsOf(face)) {
+      const output = await subsetFont(source, textOf(subset), {
         targetFormat: "woff2",
         ...(Object.keys(face.axes).length > 0
           ? { variationAxes: face.axes }
@@ -423,8 +468,8 @@ async function main(root: string, sourcesDir: string | undefined) {
   for (const face of faces) {
     process.stdout.write(`${face.file}  ${String(face.bytes)} B\n`);
   }
-  // Both lines are charged the worst case, Latin plus Latin-Ext, whatever the page renders.
-  const latin = pageFontBytes(manifest, ["latin", "latin-ext"]);
+  // Both lines are charged the worst case, every file of every page face, whatever the page renders.
+  const latin = pageFontBytes(manifest, ["latin", "latin-ext", EM_SUBSET]);
   const ext = latin;
   const hand = handFontBytes(manifest, ["latin", "latin-ext"]);
   process.stdout.write(
@@ -458,7 +503,7 @@ if (isMain) {
   await main(root, sourcesDir);
   // Touch `statSync` so a partial write is caught here rather than in the unit test.
   for (const face of FACES) {
-    for (const subset of SUBSETS) {
+    for (const subset of subsetsOf(face)) {
       statSync(resolve(root, FONT_DIR, fontFile(face, subset)));
     }
   }

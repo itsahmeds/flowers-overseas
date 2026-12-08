@@ -35,10 +35,12 @@
  * (`/en-gb/checkout/*`), and their localised segments do not exist yet (specs 008/010/013 own
  * them, `src/config/locales.data.ts` has no `checkout`/`search`/`track` key today). The unprefixed
  * forms of spec 007 §2 are what ships here; the locale-prefixed forms are added by the spec that
- * creates the segment, to this array. `/account/`, `/admin/`, `/vendor/` and `/api/` carry no
+ * creates the segment, to this array (spec 010 added the locale-prefixed checkout, TASK-204). `/account/`, `/admin/`, `/vendor/` and `/api/` carry no
  * locale prefix (`plan/02` §4.1) and are complete as written.
  */
 import type { MetadataRoute } from "next";
+
+import { LOCALES } from "@/config/locales";
 
 import { absoluteUrl } from "./canonical.ts";
 import {
@@ -57,6 +59,10 @@ export const SITEMAP_PATH = "/sitemap.xml";
 export const DISALLOWED_PATHS: readonly string[] = [
   "/api/",
   "/admin/",
+  // Spec 011 §6 (TASK-212): `/demo/` held the Phase 0 florist inbox, whose paths now answer 404
+  // (spec 026a AC-2); `/vendor/` is the florist inbox's mount point (spec 026a §6, AC-12). The bare
+  // `/vendor` stays crawlable on purpose: a `noindex` redirect to the disallowed sign-in page.
+  "/demo/",
   "/vendor/",
   "/account/",
   "/checkout/",
@@ -66,16 +72,35 @@ export const DISALLOWED_PATHS: readonly string[] = [
   // catalogue slug does, and a new one that did would be blocked (`tests/unit/basket-seo.test.ts`
   // pins the slug set).
   "/*/basket",
+  // Spec 010 §6, AC-30 (TASK-204): the checkout and its confirmation under every locale prefix.
+  "/*/checkout",
   "/track/",
   // Spec 018 §2 "Cross-cutting", AC-13 (TASK-337): the locale-prefixed token and account pages.
   // The trailing slash is the point: `/{locale}/track` (the lookup) and `/{locale}/account` (its
   // 303 to sign-in) stay fetchable, so a crawler sees their `noindex`.
   "/*/track/",
   "/*/account/",
+  // Spec 022a §6, AC-12 (TASK-371): the review form and its opt-out page under every locale. The
+  // trailing slash is the point: `/{locale}/reviews` (the public reviews page) stays crawlable.
+  "/*/review/",
+  // Spec 049 §6 (TASK-483): the plan status token pages and the cancel page. The plan page itself
+  // lives under the country segment (`/{locale}/{country}/{plan}`) and stays crawlable.
+  "/*/plan/",
+  // Spec 050 §6, AC-40 (TASK-486): the friend's offer link, a no-store 302 home with `noindex`.
+  "/*/invite/",
   "/search",
   "/dev/",
   "/*?*sort=",
+  // The country chooser in every locale (spec 004 §14 A-founder-2026-10-24a item 3, "SEO";
+  // TASK-385): `noindex`, uncached, linked only with `rel="nofollow"`, so a crawler has nothing to
+  // learn there, and its path-form links would otherwise be choices made by a bot. From the locale
+  // registry, so a new locale's segment is disallowed with no edit here.
+  ...LOCALES.filter((locale) => locale.isLaunch).map(
+    (locale) => `/${locale.code}/${locale.chooseSegment}`,
+  ),
 ];
+
+export { CHOOSER_LINK_REL } from "./link-rel.ts";
 
 /** A `robots.txt` policy, before it is printed or handed to Next's metadata route. */
 export interface RobotsPolicy {

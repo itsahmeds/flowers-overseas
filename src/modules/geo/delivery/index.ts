@@ -42,8 +42,13 @@ export {
 } from "./calendar.ts";
 export {
   CALENDAR_REASON_KEYS,
+  ALL_BOOKED_NOTICE_KEY,
+  FULLY_BOOKED_REASON,
   NOT_ORDERABLE_REASON,
   PICKER_NOTICE_KEYS,
+  type DeliveryCalendarDay,
+  type DeliveryCapacityDay,
+  type OrderByLine,
   type CountryHoliday,
   type DeliveryDate,
   type DeliveryReasonKey,
@@ -59,3 +64,39 @@ export {
   toCountryHolidayRow,
 } from "./projections.ts";
 export type { HolidayProvider } from "./holidays.ts";
+// The delivery countdown's facts (spec 004 §14 A-founder-2026-10-24a item 10; TASK-393).
+export {
+  DELIVERY_SLOT_COUNT,
+  type DeliverySlot,
+  type DeliverySlots,
+  nextDeliverySlots,
+} from "./slots.ts";
+// Zone arithmetic for spec 016's routing windows (`offerWindow`, `graceEnd`; TASK-327): the
+// destination's calendar day and wall clock at an instant, and the instant of a wall-clock time.
+export {
+  addDays,
+  instantAt,
+  minuteOfDay,
+  zonedDate,
+  zonedMinuteOfDay,
+} from "./zone.ts";
+// The product page's entry into checkout (spec 010 §5.3; TASK-206).
+export {
+  type CheckoutDeployment,
+  type CheckoutEntry,
+  checkoutEntries,
+  checkoutEntryFor,
+} from "./checkout-entry.ts";
+// Monthly flowers' dates (spec 049 §5.2, requested amendment to spec 009; TASK-481).
+export {
+  type PlanScheduleInput,
+  type PlanScheduleResult,
+  type StandardDateSources,
+  daysBetween,
+  holidayCoverageUntil,
+  isClosedHoliday,
+  isStandardDate,
+  monthlyTarget,
+  nextStandardDate,
+  planSchedule,
+} from "./plan-schedule.ts";

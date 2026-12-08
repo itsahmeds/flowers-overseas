@@ -78,6 +78,31 @@ default currency (never a cookie, never a header — that is what keeps cached H
 everyone) and stamps `fxAsOf` and `ratePpm` on the result. `offerProjection()` reads that same
 projection, which is why the JSON-LD and the HTML cannot disagree.
 
+### 3.1 Where the rows come from: the repository or the database
+
+The pricing code reads rows through three providers and never knows which implementation it got
+(spec 005 AC-27). The static ones read `src/config/catalogue/`; the database ones
+(`src/modules/catalog/db/`, TASK-070) read `product`, `product_tier`, `country_price`,
+`addon_country_price` and `fx_rate`. Category, occasion and add-on definitions stay in the
+repository either way (spec 012b §2.2). Until spec 012b's cutover (TASK-294) changes the
+composition root in `src/modules/catalog/providers.ts`, every page reads the static ones.
+
+What to know once the database is the source:
+
+- **A price edit shows on the next render, not the next request.** Each read is one query over its
+  table, kept for the rest of that server request only, so a cached ISR page costs no query and a
+  re-render reads the current rows. There is no process-wide cache to clear after an admin edit;
+  purge the page's tags (§6) as for any price change.
+- **A row the dataset's schema refuses stops the read.** A product with no `en` name, a facet value
+  outside the taxonomy, a `retail_minor` beyond what a number holds exactly: the whole read throws
+  and the page fails rather than showing part of a catalogue. Fix the row.
+- **`fx_rate` is empty until `fx.refresh` (TASK-071) writes it.** With no fresh rate every page
+  quotes in the destination's own currency (§4). Do not select the database FX provider before the
+  job runs.
+- **The facets live in `product.other_flowers`, `product.other_colours`, `product.allergen_note`
+  and `product_occasion.sort`** (migration `0025_product_facets`), beside `primary_flower` and
+  `colour_primary`. The migration filled them once on seeded rows; the seed writes them from then on.
+
 ## 4. What happens when FX is stale
 
 - The committed snapshot in `src/config/catalogue/fx.data.ts` is dated, euro-base and integer
@@ -226,7 +251,7 @@ make a ladder fit is the failure mode this checklist exists to prevent.
 
 | When                       | What                                                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| By **1 Dec 2026**          | Add the **2027/28 peak-day rows**. `PEAK_DAYS` in `prices.data.ts` carries 2027 only (Valentine's 14 Feb, Women's Day 8 Mar); a peak day with no row is charged as an ordinary day and the date chip shows no surcharge (spec 005 §13 Q7's accepted cost). Add Mother's Days per country as their dates are confirmed. |
+| By **1 Dec 2026**          | Add the **2027/28 peak-day rows**. Since migration `0053` (spec 024) a peak day is a `country_calendar_day` row, not a `country_price` row: `PEAK_DAYS` is gone from `prices.data.ts`, and `seed/data/calendar-days.json` carries 2027 only (Valentine's 14 Feb, Women's Day 8 Mar everywhere; Poland's and Germany's Mother's Day and Poland's All Saints days). A peak day with no row is charged as an ordinary day and the date chip shows no surcharge. Add next year's rows in admin (the country calendar's "Suggest peak days"), never in code. |
 | Before the first live sale | Confirm the six provisional destination VAT rates with the accountant (`docs/compliance/vat-rates.md`) — PL is the only rate in use today. |
 | When spec 010 ships        | `QUOTE_SIGNING_SECRET` moves from the development constant to the env store; a quote signed with the development secret must stop verifying. |
 | When spec 002 unparks      | The dataset stops being the source: the projections in `src/config/catalogue/projections.ts` seed the tables, and this runbook's edits become admin actions with an audit-log row. |

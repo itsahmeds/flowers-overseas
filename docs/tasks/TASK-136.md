@@ -59,9 +59,42 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 
 _None recorded._
 
+## Progress
+
+- **2026-12-02, designer (design half).** Re-measured today's chrome from the code on `main`
+  (`fc322f410`), not from a server: the band heights are fixed CSS, not content, and the e2e
+  header suite pins the same numbers. No server was started.
+
+| Band | Desktop 1440 x 900 (from `xl`) | Phone 390 x 844 (below `md`) | Source |
+|---|---|---|---|
+| Utility strip (`data-fo-header-band="utility"`) | **62 px**: 9 + 44 + 9, the 44 px link targets set it; the price claim and the promise, the help line, the four locale links, the currency | **0**: `max-md:hidden`, its contents are in the Menu | `SiteHeader.tsx` L324-404, `NoticeBar.tsx` (`md:py-[9px]`, links `min-h-(--target-min)`) |
+| Masthead row | **64 px**: logo, search field (240 to 480 px, already inline, no row of its own), Sending to, end items, Basket | **64 px**: logo, Basket, Menu | `grid-rows-[64px_auto]` L423 |
+| Search row | none on desktop | **57 px**: 1 px rule + 6 + 44 px field + 6 | L449 `min-h-[57px]`, `HeaderSearch.tsx` L72 `h-[44px]` |
+| Rule + category row (six mega menu items) | **1 + 48 px** | none (in the Menu) | L464 `min-h-[48px] border-t` |
+| Header rule (`border-b`) | **1 px** | **1 px** | L408 |
+| **`main` begins at** | **176 px** (sticky header 114) | **122 px** | `HEADER_STICKY_HEIGHTS` in `header-model.ts`; `tests/e2e/header.spec.ts` L78-90 pins 62, 114, 122 |
+
+  Against the dispatch's bar (`main` at 200 px or less on desktop, 150 px or less on a phone), the
+  chrome already passes: 176 and 122, down from September's 377. The three drawn changes are
+  mostly done or moot: the `datesPending` line is gone (spec 004 §14 A23 clause 12, TASK-193; the
+  honesty now sits on the pages as N1 to N7), desktop search already sits in the masthead row, and
+  the separate locale row is gone, with the four locales and the currency now in the one 62 px strip.
+  **No boards drawn**, per the dispatch's stop rule. Possible further savings, not drawn and not
+  proposed: folding the strip's four locales and currency into one control inside the masthead
+  would remove the 62 px strip (desktop 114), and a phone search icon would save 57 px (phone 65);
+  neither is needed to meet the target.
+
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+**Design half closed with no boards (2026-12-02).** Today's chrome already meets the target: `main`
+begins at **176 px** on desktop 1440 x 900 (utility strip 62 + sticky header 114: masthead 64,
+rule 1, category row 48, rule 1) and at **122 px** on a phone 390 x 844 (masthead 64, search row 57,
+rule 1; no strip, no category row), against September's 377 px. Band table and sources in
+`## Progress`. Every "What may not be lost" fact still stands in today's code: the four locales and
+the currency are server-rendered in the strip (desktop) and the Menu (phone), `our-selection` is
+untouched, and the dates-pending line was removed by spec 004 §14 A23 clause 12, not by this task.
+No component change follows from this task unless the founder asks for the optional savings named
+in `## Progress`.

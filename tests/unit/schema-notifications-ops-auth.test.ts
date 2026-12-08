@@ -43,6 +43,16 @@ const a8 = readMigration(
   ) ?? "NNNN_post_purchase.sql",
 );
 
+// Spec 016 §12 (TASK-331): `verification_tokens.callback_path` and its check.
+const callback = readMigration(
+  readdirSync(MIGRATIONS_DIR).find((name) =>
+    /^\d{4}_sign_in_callback\.sql$/.test(name),
+  ) ?? "NNNN_sign_in_callback.sql",
+);
+
+// Spec 018 §14 S.10 (TASK-415): `accounts.linked_at`, when a sign-in provider was linked.
+const providers = readMigration("0059_buyer_providers.sql");
+
 const OPS_TABLES = [
   "outbox",
   "outbox_attempt",
@@ -186,7 +196,9 @@ describe("migrations 0009 and 0010 — shape", () => {
   });
   for (const table of AUTH_TABLES) {
     it(`${table} equals its mirror`, () => {
-      expect(mirrorShape(table)).toEqual(sqlShape(auth, table, a8));
+      expect(mirrorShape(table)).toEqual(
+        sqlShape(auth, table, `${a8}\n${callback}\n${providers}`),
+      );
     });
   }
 
@@ -325,14 +337,17 @@ describe("§13 Q1 — the Auth.js adapter's names", () => {
         "scope",
         "id_token",
         "session_state",
+        // `0059` (TASK-415): has a default, so the adapter never names it.
+        "linkedAt",
       ].sort(),
     );
     // `createdAt` is spec 002 §14 A8.2's: it has a default, so the adapter never names it.
     expect(props(schema.sessions).sort()).toEqual(
       ["sessionToken", "userId", "expires", "createdAt"].sort(),
     );
+    // `callbackPath` is spec 016's (TASK-331, `0032`): nullable, so the adapter never names it.
     expect(props(schema.verificationTokens).sort()).toEqual(
-      ["identifier", "token", "expires"].sort(),
+      ["identifier", "token", "expires", "callbackPath"].sort(),
     );
   });
 });

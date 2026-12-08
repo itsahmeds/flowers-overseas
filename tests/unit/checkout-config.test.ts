@@ -38,10 +38,11 @@ import { QUOTE_TTL_MINUTES } from "../../src/modules/catalog/schemas.ts";
 import { quote, verifyQuote } from "../../src/modules/catalog/index.ts";
 import {
   CHECKOUT_ERROR_KEYS,
-  CardAndBuyerStepSchema,
+  BuyerStepSchema,
   PHONE_NON_LOCAL_KEY,
   RecipientStepSchema,
 } from "../../src/modules/checkout/index.ts";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 const readJson = (path: string): Record<string, unknown> =>
@@ -67,7 +68,7 @@ function flatten(
 }
 
 const en = flatten(readJson("messages/en.json"));
-const enMeta = readJson("messages/en.meta.json") as Record<
+const enMeta = ledgerMeta("en") as Record<
   string,
   { reviewed: boolean; reviewedBy?: string; source: string }
 >;
@@ -76,8 +77,13 @@ const checkoutKeys = Object.keys(en).filter((key) =>
 );
 
 describe("src/config/checkout.ts states spec 010's numbers once", () => {
-  it("has the three steps, in order", () => {
-    expect([...CHECKOUT_STEPS]).toEqual(["recipient", "card", "review"]);
+  it("has the four steps, in order (§14 A-founder-2026-10-25a item 1)", () => {
+    expect([...CHECKOUT_STEPS]).toEqual([
+      "recipient",
+      "card",
+      "details",
+      "review",
+    ]);
   });
 
   it("limits the card to 200, 'sign as' to 40 and the note and names to 120 graphemes (§13 Q9)", () => {
@@ -174,10 +180,7 @@ describe("the demo's sample details (§13 Q12, AC-33's data)", () => {
         true,
       );
       expect(recipient.data?.phone.nonLocal).toBe(false);
-      const buyer = CardAndBuyerStepSchema({
-        locale: "en",
-        offeredAddonKeys: [],
-      }).safeParse(sample.buyer);
+      const buyer = BuyerStepSchema({ locale: "en" }).safeParse(sample.buyer);
       expect(buyer.success, JSON.stringify(buyer.error?.issues)).toBe(true);
     },
   );
@@ -228,9 +231,23 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
   });
 
   it("ships the checkout and confirmation strings unreviewed, but the five approved address labels", () => {
-    // 66, plus the basket page's 19 `checkout.basket.*` and `checkout.date.gone` (TASK-349).
-    expect(checkoutKeys).toHaveLength(86);
-    const metaKeys = Object.keys(enMeta).filter((key) => KEY.test(key));
+    // 66, plus the basket page's 19 `checkout.basket.*` and `checkout.date.gone` (TASK-349), plus
+    // TASK-204's 43 for the page, its states and the confirmation (`checkout.date.gone` shared),
+    // plus spec 010's lawyer-gated `checkout.legal.cancellation`, which B1 prints (TASK-333),
+    // plus the 18 later checkout tasks added before TASK-418 (147 on main when it started), plus
+    // TASK-418's three for the four steps (`checkout.step.details`, `checkout.progress.details`,
+    // `checkout.action.toYourCard`), plus TASK-447's 18 `checkout.discount.*` (spec 047 §7),
+    // plus spec 034's 11 basket reminder keys (TASK-449, 179 on main when TASK-493 started), plus
+    // TASK-493's three `checkout.risk.*` (spec 021 §7), plus TASK-373's one-segment
+    // `checkout.reviewNotice` (spec 022a, the review email notice), which `KEY`'s two-segment
+    // shape does not match, so the meta keys are picked by namespace, as `checkoutKeys` is;
+    // plus the 35 later tasks added after TASK-373 (`checkout.recipient` 4, `checkout.legal` 7,
+    // `checkout.reduction` 2, `checkout.referral` 6, `checkout.credit` 3, `checkout.plan` 5,
+    // `checkout.coverage` 2, `checkout.express` 4, `checkout.account` 2).
+    expect(checkoutKeys).toHaveLength(218);
+    const metaKeys = Object.keys(enMeta).filter((key) =>
+      /^(?:checkout|confirmation)\./u.test(key),
+    );
     expect(metaKeys.toSorted()).toEqual(checkoutKeys.toSorted());
     const reviewed = metaKeys.filter((key) => enMeta[key]?.reviewed === true);
     // TASK-226: two checkout keys of the founder's relay-copy batches are recorded by his own
@@ -318,6 +335,96 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
         enMeta[key]?.reviewedBy ?? "",
       ),
     );
+    // PR 400 (TASK-204..206): its 42 checkout and confirmation keys are recorded by
+    // `record-approval-204.py`, run by the orchestrator under the founder's delegation
+    // (spec 003 A-founder-2026-10-31a), and by nothing else.
+    const recorded204 = [
+      "checkout.addons.add",
+      "checkout.addons.addLabel",
+      "checkout.addons.legend",
+      "checkout.addons.remove",
+      "checkout.addons.removeLabel",
+      "checkout.basket.alsoInBasket",
+      "checkout.buyer.legend",
+      "checkout.closed.back",
+      "checkout.closed.opensSoon",
+      "checkout.closed.title",
+      "checkout.date.legend",
+      "checkout.date.offNote",
+      "checkout.date.useNext",
+      "checkout.demo.cap",
+      "checkout.demo.dateHeading",
+      "checkout.error.unable",
+      "checkout.expired.link",
+      "checkout.expired.title",
+      "checkout.field.namePlaceholder",
+      "checkout.recipient.deliveryNote",
+      "checkout.recipient.deliveryNoteHint",
+      "checkout.review.addons",
+      "checkout.review.amount",
+      "checkout.review.bouquet",
+      "checkout.review.card",
+      "checkout.review.change",
+      "checkout.review.date",
+      "checkout.review.noCard",
+      "checkout.review.none",
+      "checkout.review.recipient",
+      "checkout.step.card",
+      "checkout.step.deliveryOf",
+      "checkout.step.recipient",
+      "checkout.step.review",
+      "checkout.summary.guaranteeLink",
+      "confirmation.demo.body",
+      "confirmation.demo.next",
+      "confirmation.demo.reference",
+      "confirmation.demo.referenceSentence",
+      "confirmation.demo.title",
+      "confirmation.page.gone",
+      "confirmation.page.promise",
+    ].filter((key) =>
+      /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-204\.py /u.test(
+        enMeta[key]?.reviewedBy ?? "",
+      ),
+    );
+    // TASK-340's post-purchase block on the confirmation, recorded with `record-approval-340.py`.
+    const recorded340 = metaKeys.filter(
+      (key) =>
+        key.startsWith("confirmation.postPurchase.") &&
+        /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-340\.py /u.test(
+          enMeta[key]?.reviewedBy ?? "",
+        ),
+    );
+    // TASK-418's four-step keys, once recorded with `record-approval-418.py`.
+    const recorded418 = [
+      "checkout.action.toYourCard",
+      "checkout.progress.card",
+      "checkout.progress.details",
+      "checkout.step.card",
+      "checkout.step.details",
+    ].filter((key) =>
+      /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-418\.py /u.test(
+        enMeta[key]?.reviewedBy ?? "",
+      ),
+    );
+    // TASK-447's `checkout.discount.*`, TASK-449's basket reminder keys, TASK-493's
+    // `checkout.risk.*` and TASK-373's `checkout.reviewNotice`, each recorded by the orchestrator
+    // with its own script (TASK-522).
+    const recordedLater = metaKeys.filter((key) =>
+      [
+        ["checkout.discount.", "447"],
+        ["checkout.basketReminder.", "449"],
+        ["checkout.basket.restored", "449"],
+        ["checkout.risk.", "493"],
+        ["checkout.reviewNotice", "373"],
+      ].some(
+        ([prefix, task]) =>
+          key.startsWith(prefix ?? "") &&
+          new RegExp(
+            `^founder \\(delegated\\), \\d{4}-\\d{2}-\\d{2}: recorded by the orchestrator with record-approval-${task ?? ""}\\.py `,
+            "u",
+          ).test(enMeta[key]?.reviewedBy ?? ""),
+      ),
+    );
     expect(reviewed.toSorted()).toEqual(
       [
         "checkout.address.city",
@@ -328,6 +435,10 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
         ...recorded226,
         ...recordedBatch4,
         ...recordedBatch5,
+        ...recorded204,
+        ...recorded340,
+        ...recorded418,
+        ...recordedLater,
       ].toSorted(),
     );
     for (const key of reviewed) {

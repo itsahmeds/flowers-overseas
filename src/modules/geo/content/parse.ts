@@ -2,7 +2,9 @@
  * The corridor content loader (spec 007 §2 "The content model", §5.2, AC-1; TASK-087).
  *
  * Pure, synchronous, network-free and clock-free: a path and a string in, a parsed record or a
- * named failure out. All the I/O is `corpus.ts`'s, which is what lets every rule of
+ * named failure out. The record's `reviewed` is the answer of `isReviewed`, which the caller passes:
+ * the review ledger's answer for the file's exact text (spec 012b §2.9), given by `./provider.ts`
+ * and the gate; a caller that passes none reads every file as unreviewed. All the I/O is `corpus.ts`'s, which is what lets every rule of
  * `pnpm corridor:check` and every test drive the parser from a literal.
  *
  * **A malformed file fails the build, naming the file and the field** (AC-1). That is the whole
@@ -22,6 +24,7 @@ import {
   CountryLocaleContentSchema,
   type CountryLocaleContent,
   type CountryLocaleContentBase,
+  type LedgerReview,
   corridorStates,
 } from "./schemas.ts";
 
@@ -157,11 +160,21 @@ export function splitCorridorFile(
   return { ok: true, frontmatter, body };
 }
 
+/** Whether a human approved this file's exact text: `file` is repo-relative. */
+export type FileReviewed = (
+  file: string,
+  locale: string,
+  source: string,
+) => boolean;
+
+const NOT_REVIEWED: FileReviewed = () => false;
+
 function parseWith<T>(
   safeParse: (value: unknown) => z.ZodSafeParseResult<T>,
   relativePath: string,
   source: string,
-): ContentParseResult<T> {
+  isReviewed: FileReviewed,
+): ContentParseResult<T & LedgerReview> {
   const file = `${CORRIDOR_CONTENT_DIR}/${relativePath}`;
   const split = splitCorridorFile(relativePath, source);
   if (!split.ok) return split;
@@ -174,7 +187,15 @@ function parseWith<T>(
     ...facts,
     body: split.body,
   });
-  if (result.success) return { ok: true, content: result.data };
+  if (result.success) {
+    return {
+      ok: true,
+      content: {
+        ...result.data,
+        reviewed: isReviewed(file, facts.locale, source),
+      },
+    };
+  }
   return {
     ok: false,
     issues: result.error.issues.map((issue) => ({
@@ -189,11 +210,13 @@ function parseWith<T>(
 export function parseCorridorContent(
   relativePath: string,
   source: string,
+  isReviewed: FileReviewed = NOT_REVIEWED,
 ): ContentParseResult<CountryLocaleContent> {
-  return parseWith<CountryLocaleContent>(
+  return parseWith(
     (value) => CountryLocaleContentSchema.safeParse(value),
     relativePath,
     source,
+    isReviewed,
   );
 }
 
@@ -205,11 +228,13 @@ export function parseCorridorContent(
 export function parseCorridorContentShape(
   relativePath: string,
   source: string,
+  isReviewed: FileReviewed = NOT_REVIEWED,
 ): ContentParseResult<CountryLocaleContentBase> {
-  return parseWith<CountryLocaleContentBase>(
+  return parseWith(
     (value) => CountryLocaleContentBaseSchema.safeParse(value),
     relativePath,
     source,
+    isReviewed,
   );
 }
 
@@ -229,8 +254,9 @@ export function formatContentIssues(
 export function parseCorridorContentOrThrow(
   relativePath: string,
   source: string,
+  isReviewed: FileReviewed = NOT_REVIEWED,
 ): CountryLocaleContent {
-  const result = parseCorridorContent(relativePath, source);
+  const result = parseCorridorContent(relativePath, source, isReviewed);
   if (result.ok) return result.content;
   throw new Error(
     `corridor content is invalid:\n${formatContentIssues(result.issues)}`,

@@ -50,7 +50,7 @@ const ROW_COUNTS: CatalogProviderRowCounts = {
   "catalogue.categories": 23,
   "catalogue.occasions": 32,
   "catalogue.addons": 6,
-  "price.countryPrices": 3332,
+  "price.countryPrices": 2156,
   "price.addonCountryPrices": 42,
   // The same ten rows as the committed snapshot: the build serves every currency or none.
   "fx.fxRates": 10,

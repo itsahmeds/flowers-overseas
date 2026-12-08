@@ -17,17 +17,22 @@ import { isCountryIso2 } from "@/config/countries";
 import {
   type FlagKey,
   type FlagScopeKind,
+  flagDefinition,
   isRegisteredFlagKey,
+  type AuthoredFlagKey,
 } from "@/config/feature-flags";
+import { LINK_FLAG_PREFIX, LOCALE_FLAG_PREFIX } from "@/config/site-overlays";
 import {
   type FlagValueView,
   type OrphanFlagView,
   type RegisteredFlagView,
   adminRequestId,
   adminT,
+  alertsListHref,
   listFlags,
   requireAdminPage,
 } from "@/modules/admin";
+import { GO_LIVE_GAPS, type GoLiveGap } from "@/modules/ops";
 import { AdminPageTitle } from "@/modules/ui/admin/AdminChrome";
 import { AdminConfirmSwitch } from "@/modules/ui/admin/AdminConfirmSwitch";
 import {
@@ -56,6 +61,8 @@ const REFUSED = [
   "mismatch",
   "conflict",
   "not_seeded",
+  "one_way",
+  "not_ready",
 ] as const;
 
 const ResultSchema = z.object({
@@ -73,7 +80,49 @@ const ResultSchema = z.object({
     .regex(/^(?:\*|[A-Z]{2})$/u)
     .optional()
     .catch(undefined),
+  // Spec 025 AC-32 (TASK-490): the go-live gate's missing items, closed-set codes only.
+  missing: z
+    .string()
+    .transform((list) => list.split(","))
+    .pipe(z.array(z.enum(GO_LIVE_GAPS)))
+    .optional()
+    .catch(undefined),
 });
+
+/** Spec 025 AC-32: `payments.stripe` refused in production, each missing item named. */
+function GoLiveRefusal({
+  missing,
+}: {
+  readonly missing: readonly GoLiveGap[];
+}): ReactElement {
+  return (
+    <div role="alert" className="grid gap-[8px]" data-go-live-refusal="">
+      <p className="text-danger text-[14px] font-bold">
+        {adminT("admin.alerts.goLive.refused")}
+      </p>
+      <ul className="text-ink-2 grid list-disc gap-[4px] ps-[20px] text-[14px]">
+        {missing.map((gap) => (
+          <li key={gap}>
+            {gap === "test_acknowledged" ? (
+              adminT("admin.alerts.goLive.missing.test")
+            ) : (
+              <>
+                <code>{gap}</code>{" "}
+                {adminT("admin.alerts.goLive.missing.variable")}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <a
+        href={alertsListHref()}
+        className="text-link justify-self-start text-[14px] font-bold underline underline-offset-[3px]"
+      >
+        {adminT("admin.alerts.goLive.open")}
+      </a>
+    </div>
+  );
+}
 
 /** The confirmation body of each high-risk key, by the value asked for (`tests/unit/admin-flags`). */
 const CONFIRM_BODY = {
@@ -81,16 +130,113 @@ const CONFIRM_BODY = {
     on: "admin.flags.confirmBody.checkout.demo_guard.on",
     off: "admin.flags.confirmBody.checkout.demo_guard.off",
   },
+  // Spec 013 §12 (TASK-257): high-risk, flipped by the founder in admin, never in code.
+  "payments.stripe": {
+    on: "admin.flags.confirmBody.payments.stripe.on",
+    off: "admin.flags.confirmBody.payments.stripe.off",
+  },
+  // Spec 014 §12 (TASK-501): the fallback processor's kill switch and its per-destination switch.
+  "payments.airwallex": {
+    on: "admin.flags.confirmBody.payments.airwallex.on",
+    off: "admin.flags.confirmBody.payments.airwallex.off",
+  },
+  "payments.fallback": {
+    on: "admin.flags.confirmBody.payments.fallback.on",
+    off: "admin.flags.confirmBody.payments.fallback.off",
+  },
+  // Spec 022a §12 (TASK-368): the two review switches.
+  "reviews.invite": {
+    on: "admin.flags.confirmBody.reviews.invite.on",
+    off: "admin.flags.confirmBody.reviews.invite.off",
+  },
+  "reviews.trustpilot": {
+    on: "admin.flags.confirmBody.reviews.trustpilot.on",
+    off: "admin.flags.confirmBody.reviews.trustpilot.off",
+  },
+  // Spec 016 §12 (TASK-327): the two rollback switches.
+  "routing.auto": {
+    on: "admin.flags.confirmBody.routing.auto.on",
+    off: "admin.flags.confirmBody.routing.auto.off",
+  },
+  "notifications.email": {
+    on: "admin.flags.confirmBody.notifications.email.on",
+    off: "admin.flags.confirmBody.notifications.email.off",
+  },
+  // Spec 030a §12 (TASK-363): payout accrual, held while off.
+  "payouts.accrue": {
+    on: "admin.flags.confirmBody.payouts.accrue.on",
+    off: "admin.flags.confirmBody.payouts.accrue.off",
+  },
+  // Spec 021 §12 (TASK-494): the risk gate (off is shadow mode) and the payment pause.
+  "risk.gate": {
+    on: "admin.flags.confirmBody.risk.gate.on",
+    off: "admin.flags.confirmBody.risk.gate.off",
+  },
+  "risk.pay_pause": {
+    on: "admin.flags.confirmBody.risk.pay_pause.on",
+    off: "admin.flags.confirmBody.risk.pay_pause.off",
+  },
+  // Spec 012b §2.5 (TASK-297): one way; the page offers no Turn on once it is off.
+  "catalogue.placeholder_window": {
+    on: "admin.flags.confirmBody.catalogue.placeholder_window.on",
+    off: "admin.flags.confirmBody.catalogue.placeholder_window.off",
+  },
+  // Spec 049 §12 (TASK-481): monthly flowers sold per destination, and deliveries turned into orders.
+  "subscriptions.open": {
+    on: "admin.flags.confirmBody.subscriptions.open.on",
+    off: "admin.flags.confirmBody.subscriptions.open.off",
+  },
+  "subscriptions.materialise": {
+    on: "admin.flags.confirmBody.subscriptions.materialise.on",
+    off: "admin.flags.confirmBody.subscriptions.materialise.off",
+  },
+  // Spec 024 §12 (TASK-496): capacity per destination, flipped by the founder per country.
+  "delivery.capacity": {
+    on: "admin.flags.confirmBody.delivery.capacity.on",
+    off: "admin.flags.confirmBody.delivery.capacity.off",
+  },
+  // Spec 050 §2.1 (TASK-487): refused until `referralSwitchReadiness()` finds nothing missing.
+  "referrals.enabled": {
+    on: "admin.flags.confirmBody.referrals.enabled.on",
+    off: "admin.flags.confirmBody.referrals.enabled.off",
+  },
 } as const satisfies Partial<
   Record<FlagKey, { readonly on: string; readonly off: string }>
 >;
 
 type ConfirmBody = (typeof CONFIRM_BODY)[keyof typeof CONFIRM_BODY];
 
+/** Spec 012b AC-34 (TASK-304): every `locale.{code}` switch shares one confirmation. */
+const LOCALE_SWITCH_BODY = {
+  on: "admin.flags.confirmBody.localeSwitch.on",
+  off: "admin.flags.confirmBody.localeSwitch.off",
+} as const;
+
 /** The confirmation body of a high-risk key; `undefined` for a key without one (no control). */
-function confirmBodyFor(key: FlagKey): ConfirmBody | undefined {
+function confirmBodyFor(
+  key: FlagKey,
+): ConfirmBody | typeof LOCALE_SWITCH_BODY | undefined {
+  if (key.startsWith(LOCALE_FLAG_PREFIX)) return LOCALE_SWITCH_BODY;
   const bodies: Partial<Record<FlagKey, ConfirmBody>> = CONFIRM_BODY;
   return bodies[key];
+}
+
+/**
+ * A flag's description line. The locale and link switches (spec 012b AC-34, AC-35; TASK-304) are
+ * generated from the two registries, so they share one sentence each, naming the locale or link.
+ */
+function flagDescription(key: string): string {
+  if (key.startsWith(LOCALE_FLAG_PREFIX)) {
+    return adminT("admin.flags.description.localeSwitch", {
+      locale: key.slice(LOCALE_FLAG_PREFIX.length),
+    });
+  }
+  if (key.startsWith(LINK_FLAG_PREFIX)) {
+    return adminT("admin.flags.description.linkSwitch", {
+      link: key.slice(LINK_FLAG_PREFIX.length),
+    });
+  }
+  return adminT(`admin.flags.description.${key as AuthoredFlagKey}`);
 }
 
 /** A separator no message contains, so a sentence can carry the flag key in `<code>`. */
@@ -146,6 +292,10 @@ function Toggle({
     onLabel: adminT("admin.flags.on"),
     offLabel: adminT("admin.flags.off"),
   };
+  // Spec 012b §2.5 (TASK-297): a one-way flag that is off has no control, only the reason.
+  if (flagDefinition(flag.key).oneWay === "off" && !value.enabled) {
+    return <AdminNote>{adminT("admin.flags.oneWayOff")}</AdminNote>;
+  }
   if (flag.risk === "high") {
     const body = confirmBodyFor(flag.key);
     if (body === undefined) return <AdminNote>{flag.key}</AdminNote>;
@@ -247,12 +397,33 @@ function Message({
   result,
   keyName,
   scopeRef,
+  missing,
 }: {
   readonly result: z.infer<typeof ResultSchema>["result"];
   readonly keyName: string | undefined;
   readonly scopeRef: string | undefined;
+  readonly missing: readonly GoLiveGap[] | undefined;
 }): ReactElement | null {
   if (result === undefined) return null;
+  if (
+    result === "not_ready" &&
+    keyName === "payments.stripe" &&
+    missing !== undefined &&
+    missing.length > 0
+  ) {
+    return <GoLiveRefusal missing={missing} />;
+  }
+  // Spec 012b AC-35 (TASK-304): a link switch refused while its page does not exist.
+  if (
+    result === "not_ready" &&
+    keyName?.startsWith(LINK_FLAG_PREFIX) === true
+  ) {
+    return (
+      <AdminRefusal>
+        {adminT("admin.flags.refused.linkTargetMissing", { flag: keyName })}
+      </AdminRefusal>
+    );
+  }
   if (result === "on" || result === "off" || result === "unchanged") {
     if (keyName === undefined) return null;
     if (result === "unchanged") {
@@ -293,7 +464,7 @@ export default async function AdminFlagsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("flags.toggle");
-  const { result, key, ref } = ResultSchema.parse(await searchParams);
+  const { result, key, ref, missing } = ResultSchema.parse(await searchParams);
   const { registered, orphans } = await listFlags({
     userId: session.userId,
     requestId: await adminRequestId(),
@@ -311,7 +482,12 @@ export default async function AdminFlagsPage({
           <AdminPageTitle>{adminT("admin.flags.title")}</AdminPageTitle>
           <p className="text-ink-3 text-[14px]">{adminT("admin.flags.lead")}</p>
         </header>
-        <Message result={result} keyName={key} scopeRef={ref} />
+        <Message
+          result={result}
+          keyName={key}
+          scopeRef={ref}
+          missing={missing}
+        />
         <div className="hidden md:block">
           <AdminTable columns={columns}>
             {registered.map((flag) => (
@@ -320,9 +496,7 @@ export default async function AdminFlagsPage({
                   <span id={domId("flag", "d", flag.key)}>
                     <AdminCode>{flag.key}</AdminCode>
                   </span>
-                  <AdminSecondLine>
-                    {adminT(`admin.flags.description.${flag.key}`)}
-                  </AdminSecondLine>
+                  <AdminSecondLine>{flagDescription(flag.key)}</AdminSecondLine>
                 </AdminCell>
                 <AdminCell top>
                   {flag.scopeKinds.map(scopeLabel).join(", ")}
@@ -372,9 +546,7 @@ export default async function AdminFlagsPage({
                 ))}
                 {flag.risk === "high" ? riskChip(flag) : null}
               </div>
-              <AdminNote>
-                {adminT(`admin.flags.description.${flag.key}`)}
-              </AdminNote>
+              <AdminNote>{flagDescription(flag.key)}</AdminNote>
               <Values flag={flag} prefix="m" />
             </section>
           ))}

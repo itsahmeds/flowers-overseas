@@ -93,14 +93,14 @@
       "locale": "en",
       "name": "Anniversary flowers",
       "slug": "anniversary-flowers",
-      "descriptionMd": "Red and white roses, peonies in season, lilies and vase arrangements — the flowers sent for an anniversary rather than for a birthday. Several are arranged in a vase, which matters when the delivery is a surprise and nobody is expecting to find one. Prices include delivery and local tax, and the size shown is the size made. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Red and white roses, peonies in season, lilies and vase arrangements: the flowers sent for an anniversary rather than for a birthday. Several are arranged in a vase, which matters when the delivery is a surprise and nobody is expecting to find one. Prices include delivery and local tax, and the size shown is the size made. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Anniversary flowers delivered across Europe",
       "seoDescription": "Red and white roses, seasonal peonies, lilies and vase arrangements for an anniversary. Delivery and local tax included in every price.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "0126ab24d5231576f3833766653985f50d889c730a93a78c528980e3778cf5f0"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "d90e19c416f7f0ff63a8eb60dc52766f6c543ef0444893f0251711990bb9e574"
     },
     {
       "entity": "category",
@@ -108,12 +108,12 @@
       "locale": "en",
       "name": "Romantic flowers",
       "slug": "romantic-flowers",
-      "descriptionMd": "Red roses, deep pink peonies and a rose arrangement in a vase: a short list on purpose, because this is the one occasion where guessing is worse than choosing. Sizes run from twelve stems to twenty-four, and a card in your own words is free. Valentine's Day has its own cutoff, shown on the page for the destination country. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Red roses, deep pink peonies and a rose arrangement in a vase: a short list on purpose, because this is the one occasion where guessing is worse than choosing. Sizes run from nine stems to twenty-one, and a card in your own words is free. Valentine's Day has its own cutoff, shown on the page for the destination country. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Romantic flowers: red roses and peonies delivered",
-      "seoDescription": "Red roses, deep pink peonies and rose arrangements in a vase, twelve to twenty-four stems. A card in your own words is free.",
+      "seoDescription": "Red roses, deep pink peonies and rose arrangements in a vase, nine to twenty-one stems. A card in your own words is free.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "9ffcd4023563271de49243cc2503983d7b831741f1c03983f61b796887612042"
+      "sourceHash": "4a78c61c2acdd42e4560b306a434d6f3df9bd459a8f3b34c4d66b52826a1c8e1"
     },
     {
       "entity": "category",
@@ -121,14 +121,14 @@
       "locale": "en",
       "name": "Congratulations flowers",
       "slug": "congratulations-flowers",
-      "descriptionMd": "Bright bouquets, a desk arrangement, a white cube of roses and an orchid — flowers for a new job, an exam passed, a first flat or a business opened. Several are made to sit on a desk without a vase, which is usually where they end up. Three sizes on most, and delivery and local tax are in the price. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bright bouquets, a desk arrangement, a white cube of roses and an orchid: flowers for a new job, an exam passed, a first flat or a business opened. Several are made to sit on a desk without a vase, which is usually where they end up. Three sizes on most, and delivery and local tax are in the price. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Congratulations flowers delivered across Europe",
       "seoDescription": "Bright bouquets, desk arrangements, white rose cubes and orchids for a new job, an exam or a first flat. Delivery and tax included.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "5808434598a5f4e0ee9d4e873c35a37d79eba4d7a5f4dc1dbbf71540cbd3cf64"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "7fb0f8c4a5b8a95f9daad7e55b71f389390eebb5f1bb12d8329df099aef2b7c1"
     },
     {
       "entity": "category",
@@ -166,14 +166,14 @@
       "locale": "en",
       "name": "Sympathy flowers",
       "slug": "sympathy-flowers",
-      "descriptionMd": "White lilies, white roses, a peace lily and low white arrangements — flowers sent to a home or an office after a death, rather than to a service. Formal funeral tributes are on the funeral page. If the timing matters, tell us the date and we will not deliver early. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "White lilies, white roses, a peace lily and low white arrangements: flowers sent to a home or an office after a death, rather than to a service. Formal funeral tributes are on the funeral page. If the timing matters, tell us the date and we will not deliver early. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Sympathy flowers delivered across Europe",
       "seoDescription": "White lilies, white roses, peace lilies and low white arrangements sent to a home or office after a death. Funeral tributes shown separately.",
       "translationStatus": "human",
       "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "1df8d21cfecfaf3189cf2bc14dc813e42abc9bec15c31766985e611f969ed56d"
+      "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
+      "reviewedAt": "2026-11-30T22:24:29Z",
+      "sourceHash": "012070e7459b32d49e66d2de67a883ec6c037f18bf4da90847532f71fa784f51"
     },
     {
       "entity": "category",
@@ -196,12 +196,12 @@
       "locale": "en",
       "name": "Sorry flowers",
       "slug": "sorry-flowers",
-      "descriptionMd": "Pale roses, white tulips, freesias and a small box of pastel flowers — quiet rather than grand, which is usually the right register when you are apologizing. A printed card is free and worth using here. Order by the cutoff shown for the destination and it arrives on the date you pick. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Pale roses, white tulips, freesias and a small box of pastel flowers: quiet rather than grand, which is usually the right register when you are apologizing. A printed card is free and worth using here. Order by the cutoff shown for the destination and it arrives on the date you pick. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Sorry flowers: apology flowers delivered across Europe",
       "seoDescription": "Pale roses, white tulips, freesias and small pastel boxes: quiet rather than grand. A free printed card, and it arrives on the date you pick.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "f110c4c15353e1ec86b620e4db5d069b167b9c2d660463d081d1416c9c5bac37"
+      "sourceHash": "27a06cafe6349116ceb63d89c4e9ede9f2a3d1c7e2f73a1b9419e8c0efbafd04"
     },
     {
       "entity": "category",
@@ -224,12 +224,12 @@
       "locale": "en",
       "name": "Roses",
       "slug": "roses",
-      "descriptionMd": "Roses in red, pink, white, orange and pastel, hand-tied in twelve, eighteen or twenty-four stems, plus rose arrangements in a vase and two white rose tributes. Red roses for romance, white for weddings and sympathy, pink and orange for birthdays and thank yous. The rose itself is fixed on every one of these; only the greenery moves. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Roses in red, pink, white, orange and pastel, hand-tied in sizes from five to twenty-one stems, plus rose arrangements in a vase and two white rose tributes. Red roses for romance, white for weddings and sympathy, pink and orange for birthdays and thank yous. The rose itself is fixed on every one of these; only the greenery moves. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Roses delivered across Europe: red, pink and white",
-      "seoDescription": "Roses in red, pink, white, orange and pastel, hand-tied in twelve to twenty-four stems, plus vase arrangements and tributes.",
+      "seoDescription": "Roses in red, pink, white, orange and pastel, hand-tied in five to twenty-one stems, plus vase arrangements and tributes.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "37e95c006993302709ea017acfc78e4738579ef805b4bafcae1a4280e31bc395"
+      "sourceHash": "10d3c3aab5d319a37443fc286656f485e9ef55933c8160383ac98d6ba994dd41"
     },
     {
       "entity": "category",
@@ -250,12 +250,12 @@
       "locale": "en",
       "name": "Lilies",
       "slug": "lilies",
-      "descriptionMd": "Oriental lilies in white and pink, in sheaves of five, eight or twelve stems, and in a glass vase arrangement. Three or four heads to a stem and strongly scented, so a small bouquet fills a room. Sent for sympathy, weddings and anniversaries. Stems arrive part-closed and open over the first few days. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Oriental lilies in white and pink, in sheaves of five, nine or fifteen stems, and in a glass vase arrangement. Three or four heads to a stem and strongly scented, so a small bouquet fills a room. Sent for sympathy, weddings and anniversaries. Stems arrive part-closed and open over the first few days. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Lilies delivered across Europe: white and pink",
-      "seoDescription": "Oriental lilies in white and pink, in sheaves of five to twelve stems or a glass vase. Strongly scented; buds open over days.",
+      "seoDescription": "Oriental lilies in white and pink, in sheaves of five to fifteen stems or a glass vase. Strongly scented; buds open over days.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e080258f21375bf1821e044032943a1bd6d13a7834d6e2148d22445a8382cd97"
+      "sourceHash": "05e14f887f4b8fa30790a691136ee9490d9f6858708f03c6f3ec85fa2ba83bbb"
     },
     {
       "entity": "category",
@@ -278,14 +278,12 @@
       "locale": "en",
       "name": "Sunflowers",
       "slug": "sunflowers",
-      "descriptionMd": "Sunflowers in five, nine or thirteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses depending on the bunch. A summer and early autumn flower, robust in a warm room and hard to make look formal. Sent for birthdays, thank yous, housewarmings and get-well messages. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Sunflowers in five, nine or fifteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses depending on the bunch. A summer and early autumn flower, robust in a warm room and hard to make look formal. Sent for birthdays, thank yous, housewarmings and get-well messages. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Sunflowers delivered across Europe",
-      "seoDescription": "Sunflowers in five, nine or thirteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses. Summer and early autumn.",
+      "seoDescription": "Sunflowers in five, nine or fifteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses. Summer and early autumn.",
       "translationStatus": "human",
-      "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "0d9e758256f55e87fdc49451c341ac18ccefaecc5d49b44efafb40ad29b84bb1"
+      "reviewed": false,
+      "sourceHash": "c1d9c98d4ad9b32f1589e58c5adb8e526861ca102ae0a4a44c6ca649296fc2a1"
     },
     {
       "entity": "category",
@@ -306,14 +304,12 @@
       "locale": "en",
       "name": "Gerberas",
       "slug": "gerberas",
-      "descriptionMd": "Gerberas in vibrant and mixed colour, in ten, fifteen or twenty-one stems, plus a low pot arrangement for a desk. One clean head to a stem, no scent, and they last well in a warm office. Sent for get-well messages, birthdays, graduations and congratulations, on their own or with a balloon. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Gerberas in vibrant and mixed colour, in eleven, fifteen or twenty-one stems, plus a low pot arrangement for a desk. One clean head to a stem, no scent, and they last well in a warm office. Sent for get-well messages, birthdays, graduations and congratulations, on their own or with a balloon. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Gerberas delivered across Europe",
-      "seoDescription": "Gerberas in vibrant and mixed colour, ten to twenty-one stems, or a low pot for a desk. No scent, long-lasting in a warm room.",
+      "seoDescription": "Gerberas in vibrant and mixed colour, eleven to twenty-one stems, or a low pot for a desk. No scent, long-lasting in a warm room.",
       "translationStatus": "human",
-      "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "e5d01e33da337a74c64691f9a7c466413f8e6c6068e04c34df2fcccd05ca621c"
+      "reviewed": false,
+      "sourceHash": "3e217d098ae51dcefb01ac958151c659212c74bba494eb8aa8d42824f650b713"
     },
     {
       "entity": "category",
@@ -321,14 +317,12 @@
       "locale": "en",
       "name": "Mixed flowers",
       "slug": "mixed-flowers",
-      "descriptionMd": "Bouquets with no fixed recipe: our florist builds them from what the market had that morning, inside the colour and the size you choose. Pastel, vibrant, orange, white or full mixed, twelve to twenty-four stems. This is the part of the range that looks least like a catalogue, and it is what most people in the trade would send themselves. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bouquets with no fixed recipe: our florist builds them from what the market had that morning, inside the colour and the size you choose. Pastel, vibrant, orange, white or full mixed, eleven to twenty-one stems. This is the part of the range that looks least like a catalogue, and it is what most people in the trade would send themselves. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Mixed flower bouquets delivered across Europe",
-      "seoDescription": "Bouquets with no fixed recipe, built from that morning's market inside the colour and size you choose. Twelve to twenty-four stems.",
+      "seoDescription": "Bouquets with no fixed recipe, built from that morning's market inside the colour and size you choose. Eleven to twenty-one stems.",
       "translationStatus": "human",
-      "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "55c89729f5cb00aa1ea1c369c9b267227a474a76ff573cd4fdbff424b8d8befd"
+      "reviewed": false,
+      "sourceHash": "db12298de5b64e7a738a3cbeca75ddd3764b2430d0acd821d08cb4fabe86b0fc"
     }
   ]
 }

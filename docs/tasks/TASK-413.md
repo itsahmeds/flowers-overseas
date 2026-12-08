@@ -31,7 +31,9 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **Self-found (2026-12-01):** the cookie register now allows `.` in a cookie name (RFC 6265 token) so the Auth.js names fit. The auth session, CSRF and `callback-url` cookies of all three surfaces were never in the register; only the four new cookies are added here, and `callback-url`'s `SameSite=None` is described in the prose row. A full auth-cookie register pass is left for spec 041's cookie list.
+- **Self-found (2026-12-01):** `tests/integration/auth-adapter.test.ts` (FK list, currency seed) and `tests/unit/admin-scans.test.ts` (business alert, calendar commands) are red on main already; not touched here.
+- **Not here:** a runbook for replacing a leaked Apple `.p8` key (S.2 says "runbook"); RoPA rows are TASK-423's.
 
 ## Escalations
 
@@ -45,11 +47,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-01: migration `0059_buyer_providers` + down, Drizzle tables, retention handlers, flags; env groups and `appleClientSecret()`; core extension (`oauthProviders`, transient cookies, `callback-url` `SameSite=None`), token-free `linkAccount`, redaction keys, cookie register rows. All pushed on PR 588 (feature PR with TASK-414, TASK-415).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Shipped in https://github.com/itsahmeds/flowers-overseas/pull/588 (feature PR TASK-413 to TASK-415). Migration `0059_buyer_providers` (+ down) as S.7; `src/lib/env.providers.ts` (pure group and PKCS#8 P-256 check, run by `validateRuntimeEnv` in staging and production), resolvers in `src/lib/env.auth.ts`, `src/lib/auth/providers/apple-secret.ts` (node:crypto ES256, cached, renewed five minutes before `exp`). Core extension in `src/lib/auth/schema.ts` and `surface.ts`; adapter `linkAccount` writes no token. Tests: unit `auth-providers-env.test.ts` (13), `auth-providers.test.ts` (20), updated `env.test.ts`, `feature-flags.test.ts`, `cookies-config.test.ts`, `buyer-surface.test.ts`; integration `buyer-providers-migration.test.ts` (4: flags, RLS, check, up/down/up) and the sweep case in `retention-sweep.test.ts`. `scripts/db-check.snapshot.json` regenerated on a scratch PG16 migrated to 0059 (main's 0057 and 0058 included). New dependency: `@auth/core` 0.41.3 pinned direct (the version `next-auth` already resolves; for `Auth`, `raw`, `skipCSRFCheck`).

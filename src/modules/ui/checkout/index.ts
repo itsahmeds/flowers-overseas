@@ -27,7 +27,12 @@ export { COUNT_SLOT } from "./counter-slot.ts";
 export { DemoBanner } from "./DemoBanner.tsx";
 export type { DemoBannerProps } from "./DemoBanner.tsx";
 export { ErrorSummary } from "./ErrorSummary.tsx";
+export { ReminderConsentCheckbox } from "./ReminderConsentCheckbox.tsx";
+export type { ReminderConsentCheckboxProps } from "./ReminderConsentCheckbox.tsx";
 export type { ErrorSummaryItem, ErrorSummaryProps } from "./ErrorSummary.tsx";
+// Spec 018 (TASK-340): the confirmation's refused-cancel sentence takes focus the same way.
+export { FocusOnMount } from "./FocusOnMount.tsx";
+export type { FocusOnMountProps } from "./FocusOnMount.tsx";
 export { describedBy, fieldMessageIds } from "./FieldMessages.tsx";
 export type { FieldMessageContent } from "./FieldMessages.tsx";
 export {
@@ -85,3 +90,23 @@ export {
   NOTICE_CALM,
   buttonClass,
 } from "./styles.ts";
+
+// TASK-204: the checkout forms and the routing fields the page's action reads. The page itself
+// (it resolves checkout keys) lives under the checkout route, `src/app/[locale]/(checkout)/_views/`.
+export {
+  CHECKOUT_FORM_FIELDS,
+  CHECKOUT_FORM_IDS,
+  CHECKOUT_FORM_INTENTS,
+  type CheckoutAction,
+  type CheckoutFormIntent,
+} from "./form-fields.ts";
+export { StepForm, type StepFormProps } from "./StepForm.tsx";
+export { buttonClass as checkoutButtonClass } from "./styles.ts";
+// Spec 047 (TASK-447): step 4's discount code control and the discount line's amount.
+export {
+  DiscountCodeField,
+  discountAmountText,
+  type DiscountCodeFieldProps,
+  type DiscountFieldState,
+} from "./DiscountCodeField.tsx";
+export { codeSlot, withCodes } from "./codes.tsx";

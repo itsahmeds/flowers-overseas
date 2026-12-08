@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { ledgerMeta } from "./support/approval.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 
@@ -33,8 +34,8 @@ const APPROVED: Readonly<Record<string, string>> = {
   // `catalog.price.allIn` ("all in") left this batch: spec 004 §14 A-founder-2026-10-19b clause 1
   // retired it from every card and deleted the key (TASK-285).
   "catalog.price.equivalents": "about {amounts} at the rate of {date}",
-  "company.support.hours":
-    "Message us any time, 24/7 — we reply within a few hours.",
+  // `company.support.hours` left this batch: spec 004 §14 round 2 P6 replaced its em dash with a
+  // full stop, and the new line waits for its own record (TASK-428, record-approval-428.py).
   "footer.signoff": "With love, from wherever you are.",
   // TASK-177 (PR 174): the home strings of the same batch, attested on `main`.
   // `home.destinations.body` left this batch: the founder replaced it on 2026-10-14 (TASK-226, R3).
@@ -47,7 +48,8 @@ const APPROVED: Readonly<Record<string, string>> = {
   "home.sentence.notYet": "{country} (not yet)",
   "home.sentence.who":
     "{who, select, mum {my mum} dad {my dad} grandma {my grandma} grandad {my grandad} partner {my partner} friend {a friend} other {someone I love}}",
-  "nav.send": "Send flowers",
+  // `nav.send` left this batch: the header's "Send flowers" link went with the mega menu
+  // (TASK-383), and TASK-521 deleted the unread key.
   "nav.utility.guarantee": "Fresh-flower promise",
   "product.card.legend": "What should the card say?",
   "product.card.printed": "Printed on our card · included",
@@ -55,9 +57,10 @@ const APPROVED: Readonly<Record<string, string>> = {
     "If your flowers don't arrive fresh and in good condition, send us a photo within 72 hours of delivery and we'll replace them or refund you in full.",
   "product.trust.freshness.title": "Fresh-flower promise",
   "shop.cardNote.heading": "Every one of these comes with a card, at no cost.",
-  "shop.listing.eyebrow": "Sending to {country}",
-  "shop.note.label": "A note before you choose",
-  "shop.note.mark": "P.S.",
+  // `shop.listing.eyebrow` left this batch: spec 043 §14 A-founder-2026-10-22 item 1 (revised
+  // 2026-10-24) removed the country occasion's eyebrow and its key (TASK-289).
+  // `shop.note.label` and `shop.note.mark` left this batch: the products-first hubs print
+  // `shop.hub.noMoney` as one plain line, so the P.S. note has no renderer (TASK-388).
   "shop.root.tilesSubheading": "Narrow it down",
 };
 
@@ -90,7 +93,7 @@ function valueAt(tree: unknown, key: string): unknown {
 
 describe("the 2026-10-04 founder batch carries its attestation on its exact words only", () => {
   const catalogue = readJson("messages/en.json");
-  const meta = readJson("messages/en.meta.json") as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed?: boolean; reviewedBy?: string }
   >;
@@ -129,7 +132,7 @@ const APPROVED_179: Readonly<Record<string, string>> = {
 
 describe("the founder's present-tense attestation carries over its exact words only", () => {
   const catalogue = readJson("messages/en.json");
-  const meta = readJson("messages/en.meta.json") as Record<
+  const meta = ledgerMeta("en") as Record<
     string,
     { reviewed?: boolean; reviewedBy?: string; reviewedAt?: string }
   >;

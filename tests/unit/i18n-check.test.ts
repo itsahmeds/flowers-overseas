@@ -35,6 +35,7 @@ import {
   pathSegmentProblems,
 } from "../../scripts/i18n-check.ts";
 import { PATH_SEGMENT_KEYS } from "../../src/config/locales.ts";
+import { fileTextHash } from "../../src/modules/i18n/file-review.ts";
 import {
   NON_INDEXABLE_SCOPE,
   scopeEntryFor,
@@ -475,6 +476,10 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       delivery: "/en/delivery",
       imprint: "/en/imprint",
       search: "/en/search",
+      reviews: "/en/reviews",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/en/flower-subscription",
+      business: "/en/corporate-flowers",
     },
     "en-gb": {
       home: "/en-gb",
@@ -492,6 +497,10 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       delivery: "/en-gb/delivery",
       imprint: "/en-gb/imprint",
       search: "/en-gb/search",
+      reviews: "/en-gb/reviews",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/en-gb/flower-subscription",
+      business: "/en-gb/corporate-flowers",
     },
     de: {
       home: "/de",
@@ -509,6 +518,10 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       delivery: "/de/lieferung-und-zahlung",
       imprint: "/de/impressum",
       search: "/de/suche",
+      reviews: "/de/bewertungen",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/de/blumen-abo",
+      business: "/de/blumen-fuer-firmen",
     },
     pl: {
       home: "/pl",
@@ -526,6 +539,10 @@ describe("localePath per locale for every plan/02 §4.1 page type (AC-13 / T-13)
       delivery: "/pl/dostawa-i-platnosc",
       imprint: "/pl/dane-firmy",
       search: "/pl/szukaj",
+      reviews: "/pl/opinie",
+      // Spec 049 (TASK-482) and spec 048 (TASK-479).
+      plan: "/pl/subskrypcja-kwiatow",
+      business: "/pl/kwiaty-dla-firm",
     },
   };
 
@@ -632,6 +649,7 @@ function check12Tree(options: {
   readonly messagesDir: string;
   readonly src: string;
   readonly registry: string;
+  readonly attestations: string;
 } {
   const root = mkdtempSync(join(tmpdir(), "i18n-check12-"));
   const srcDir = join(root, "src");
@@ -643,39 +661,56 @@ function check12Tree(options: {
   const english = Object.fromEntries(keys.map((key) => [key, `Value ${key}`]));
   const hash = (value: string): string =>
     createHash("sha256").update(value, "utf8").digest("hex");
-  const meta = (reviewed: (index: number) => boolean): object =>
+  // Spec 012b §2.9 (TASK-302): a string's review is the ledger's answer for its value, so the
+  // manifests carry only the source and hash, and `attestations.json` approves the reviewed keys.
+  const meta = (source: "human" | "machine"): object =>
     Object.fromEntries(
-      keys.map((key, index) => [
+      keys.map((key) => [
         `grid.${key}`,
-        reviewed(index)
-          ? {
-              source: "human",
-              reviewed: true,
-              reviewedBy: "founder",
-              reviewedAt: "2026-09-08T00:00:00Z",
-              sourceHash: hash(`Value ${key}`),
-            }
-          : {
-              source: "machine",
-              reviewed: false,
-              sourceHash: hash(`Value ${key}`),
-            },
+        { source, sourceHash: hash(`Value ${key}`) },
       ]),
+    );
+  const rows = (
+    locale: string,
+    reviewed: (index: number) => boolean,
+  ): object[] =>
+    keys.flatMap((key, index) =>
+      reviewed(index)
+        ? [
+            {
+              subjectKind: "message",
+              subjectRef: `grid.${key}`,
+              localeCode: locale,
+              valueHash: fileTextHash("message", `Value ${key}`),
+              sourceHash:
+                locale === "en"
+                  ? null
+                  : fileTextHash("message", `Value ${key}`),
+              decision: "approved",
+              attesterName: "founder",
+              attestedAt: "2026-09-08T00:00:00Z",
+              channel: "import",
+            },
+          ]
+        : [],
     );
   const write = (name: string, value: object): void =>
     writeFileSync(join(root, name), `${JSON.stringify(value, null, 2)}\n`);
   write("en.json", { grid: english });
-  write(
-    "en.meta.json",
-    meta(() => options.enReviewed),
-  );
+  write("en.meta.json", meta("human"));
   write("en-gb.json", {});
   write("en-gb.meta.json", {});
   write("de.json", { grid: english });
-  write(
-    "de.meta.json",
-    meta((index) => index >= options.deUnreviewed),
-  );
+  write("de.meta.json", meta("machine"));
+  write("attestations.json", {
+    version: 1,
+    source: "import",
+    entity: "review_attestation",
+    rows: [
+      ...rows("en", () => options.enReviewed),
+      ...rows("de", (index) => index >= options.deUnreviewed),
+    ],
+  });
   writeFileSync(
     join(srcDir, "usage.ts"),
     `declare function useTranslations(namespace: string): (key: string) => string;\nconst grid = useTranslations("grid");\nexport const rendered: readonly string[] = [\n${keys.map((key) => `  grid("${key}"),`).join("\n")}\n];\n`,
@@ -691,6 +726,7 @@ function check12Tree(options: {
     messagesDir: root,
     src: srcDir,
     registry: join(root, "registry.json"),
+    attestations: join(root, "attestations.json"),
   };
 }
 
@@ -702,6 +738,8 @@ function runCheck12Tree(tree: ReturnType<typeof check12Tree>): CliResult {
     tree.src,
     "--registry",
     tree.registry,
+    "--attestations",
+    tree.attestations,
   );
 }
 
@@ -1036,6 +1074,9 @@ describe("check 13: no dash in head copy (spec 003 AC-50 / T-50)", () => {
       ).not.toEqual([]);
     }
     expect(keys.filter((key) => isHeadMessageKey(key)).sort()).toEqual([
+      "blog.index.seoDescription",
+      "blog.index.seoTitle",
+      "breadcrumb.blog",
       "breadcrumb.destinations",
       "breadcrumb.entity",
       "breadcrumb.occasions",
@@ -1061,6 +1102,8 @@ describe("check 13: no dash in head copy (spec 003 AC-50 / T-50)", () => {
       "occasionHub.h1",
       "occasionsIndex.h1",
       "occasionsIndex.intro",
+      "product.seo.description",
+      "product.seo.title",
       "shop.category.seoDescription",
       "shop.category.seoTitle",
       "shop.occasion.seoDescription",
@@ -1083,5 +1126,48 @@ describe("check 13: no dash in head copy (spec 003 AC-50 / T-50)", () => {
     expect(X_DEFAULT_ERROR_COPY.title).toBe(
       "Something went wrong. Flowers Overseas",
     );
+  });
+});
+
+/** The check-15 lines of a run, so another check's fault cannot pass a case. */
+function bodyLines(result: CliResult): string[] {
+  return result.stderr
+    .split("\n")
+    .filter((line) => line.includes("A-orchestrator-2026-11-01a"));
+}
+
+describe("check 15: no dash in body copy (spec 004 AC-117 / T-123)", () => {
+  it("refuses `corridor.facts.orderBy.value` with its old em dashes, naming `en` and the key", () => {
+    const result = headFixture([
+      {
+        locale: "en",
+        key: "corridor.facts.orderBy.value",
+        value:
+          "{time} in {zone} \u2014 the recipient's own time, not yours \u2014 for delivery the same day",
+      },
+    ]);
+    expect(result.status).toBe(1);
+    expect(bodyLines(result)).toEqual([
+      "  - messages/en.json [corridor.facts.orderBy.value]: in locale `en` carries an em dash (U+2014): use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)",
+    ]);
+  });
+
+  it("refuses a spaced en dash in a `pl` body key, naming `pl`", () => {
+    const result = headFixture([
+      {
+        locale: "pl",
+        key: "company.support.hours",
+        value:
+          "Napisz do nas o każdej porze, 24/7 \u2013 odpowiadamy w ciągu kilku godzin.",
+      },
+    ]);
+    expect(result.status).toBe(1);
+    expect(bodyLines(result).map((line) => line.split(" carries ")[0])).toEqual(
+      ["  - messages/pl.json [company.support.hours]: in locale `pl`"],
+    );
+  });
+
+  it("the committed tree carries no dash in any body key outside `PENDING_DASH_KEYS`", () => {
+    expect(bodyLines(runCli())).toEqual([]);
   });
 });

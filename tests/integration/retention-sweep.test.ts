@@ -160,9 +160,9 @@ async function deliveredOrder(
     INSERT INTO order_line (order_id, kind, qty, unit_retail_minor, currency_code, vat_rate_bp)
     VALUES (${orderId}, 'surcharge', 1, 18900, 'PLN', 800)`;
   const [payment] = await tx<{ id: string }[]>`
-    INSERT INTO payment (order_id, provider, provider_ref, status, method, amount_minor,
+    INSERT INTO payment (purchase_id, provider, provider_ref, status, method, amount_minor,
                          currency_code, captured_at, livemode)
-    VALUES (${orderId}, 'stripe', ${make.unique("pi_")}, 'captured', 'card', 18900, 'PLN', now(),
+    VALUES ((SELECT purchase_id FROM "order" WHERE id = ${orderId}), 'stripe', ${make.unique("pi_")}, 'captured', 'card', 18900, 'PLN', now(),
             false)
     RETURNING id`;
   if (options.exactDelivery === true) {
@@ -630,6 +630,10 @@ describe.skipIf(server.url === undefined)(
         const holder = await make.customer(tx, user?.id);
         const before = await untouchable(tx, guest);
         const clock = daysFromNow(1096);
+        // An account in use: signed in the day before the clock, so spec 018 C.9's inactive
+        // sweep (TASK-345) leaves it to the account's own erasure.
+        await tx`UPDATE customer SET last_signed_in_at = ${daysFromNow(1095).toISOString()}
+                 WHERE id = ${holder}`;
 
         const result = await sweep(tx, { now: clock });
 
@@ -795,21 +799,302 @@ describe.skipIf(server.url === undefined)(
       });
     });
 
-    it("reports every retention_policy row: the keep row kept, the spec 010 rows without a handler yet", async () => {
+    it("T-17 / spec 011 AC-17: deletes an application changed 366 days ago, keeps one changed 364 days ago and a converted one changed 366 days ago; --dry-run deletes none and reports 1", async () => {
+      await rolledBack(scratch.sql, async (tx) => {
+        const countryId = await make.country(tx);
+        const partnerId = await make.partner(tx, countryId);
+        const due = await make.application(tx, {
+          countryId,
+          changedDaysAgo: 366,
+        });
+        const young = await make.application(tx, {
+          countryId,
+          changedDaysAgo: 364,
+        });
+        const converted = await make.application(tx, {
+          countryId,
+          status: "converted",
+          convertedPartnerId: partnerId,
+          changedDaysAgo: 366,
+        });
+        const ids = [due, young, converted];
+        const left = async (): Promise<string[]> =>
+          (
+            await tx<{ id: string }[]>`
+              SELECT id FROM partner_application WHERE id IN ${tx(ids)} ORDER BY id`
+          ).map((row) => row.id);
+        const clock = new Date();
+
+        const dry = await sweep(tx, { now: clock, dryRun: true });
+        expect(policy(dry, "partner_application")).toEqual({
+          key: "partner_application",
+          status: "dry_run",
+          counts: { partner_application: 1 },
+          skipped: { converted: 1 },
+        });
+        expect(await left()).toEqual([...ids].sort());
+
+        const real = await sweep(tx, { now: clock });
+        expect(policy(real, "partner_application")).toEqual({
+          key: "partner_application",
+          status: "applied",
+          counts: { partner_application: 1 },
+          skipped: { converted: 1 },
+        });
+        expect(await left()).toEqual([young, converted].sort());
+      });
+    });
+
+    it("spec 011 §5.1: deletes sessions and sign-in tokens one day after they expire, and never a live one", async () => {
+      await rolledBack(scratch.sql, async (tx) => {
+        const [user] = await tx<{ id: string }[]>`
+          INSERT INTO users (email) VALUES (${`${make.unique("florist")}@example.test`})
+          RETURNING id`;
+        const userId = user?.id ?? "";
+        const sessions = {
+          stale: make.unique("s-stale-"),
+          justExpired: make.unique("s-just-"),
+          live: make.unique("s-live-"),
+        };
+        await tx`INSERT INTO sessions (session_token, user_id, expires) VALUES
+                   (${sessions.stale}, ${userId}, now() - interval '25 hours'),
+                   (${sessions.justExpired}, ${userId}, now() - interval '23 hours'),
+                   (${sessions.live}, ${userId}, now() + interval '29 days')`;
+        await tx`INSERT INTO verification_tokens (identifier, token, expires) VALUES
+                   ('florist@example.test', 'stale-hash', now() - interval '25 hours'),
+                   ('florist@example.test', 'just-hash', now() - interval '23 hours'),
+                   ('florist@example.test', 'live-hash', now() + interval '1 hour')`;
+
+        const result = await sweep(tx, { now: new Date() });
+
+        expect(policy(result, "auth_session").counts).toEqual({ sessions: 1 });
+        expect(policy(result, "auth_verification_token").counts).toEqual({
+          verification_tokens: 1,
+        });
+        const keptSessions = await tx<{ session_token: string }[]>`
+          SELECT session_token FROM sessions WHERE user_id = ${userId} ORDER BY session_token`;
+        expect(keptSessions.map((row) => row.session_token).sort()).toEqual(
+          [sessions.justExpired, sessions.live].sort(),
+        );
+        const keptTokens = await tx<{ token: string }[]>`
+          SELECT token FROM verification_tokens WHERE identifier = 'florist@example.test'
+          ORDER BY token`;
+        expect(keptTokens.map((row) => row.token)).toEqual([
+          "just-hash",
+          "live-hash",
+        ]);
+      });
+    });
+
+    it("spec 012 §5.1 (TASK-221): deletes audit rows older than 3 years by the database's clock, keeps a younger one, and refuses every other delete", async () => {
+      await rolledBack(scratch.sql, async (tx) => {
+        const insert = async (daysAgo: number): Promise<string> => {
+          const [row] = await tx<{ id: string }[]>`
+            INSERT INTO audit_log (actor_label, action, entity_table, entity_id, after,
+                                   request_id, at)
+            VALUES ('it', 'partner.update', 'fulfillment_partner', ${randomUUID()},
+                    '{"city_label": "Krakow"}'::jsonb, 'it',
+                    now() - make_interval(days => ${daysAgo}))
+            RETURNING id`;
+          return row?.id ?? "";
+        };
+        const old = await insert(1096);
+        const young = await insert(1094);
+        const left = async (): Promise<string[]> =>
+          (
+            await tx<{ id: string }[]>`
+              SELECT id FROM audit_log WHERE id IN ${tx([old, young])} ORDER BY id`
+          ).map((row) => row.id);
+
+        const dry = await sweep(tx, { now: new Date(), dryRun: true });
+        expect(policy(dry, "audit_log")).toEqual({
+          key: "audit_log",
+          status: "dry_run",
+          counts: { audit_log: 1 },
+          skipped: {},
+        });
+        expect(await left()).toEqual([old, young].sort());
+
+        // A clock ten years ahead selects only what the database itself finds old enough, so
+        // the sweep never asks the trigger for a delete it refuses.
+        const real = await sweep(tx, { now: daysFromNow(3650) });
+        expect(policy(real, "audit_log").status).toBe("applied");
+        expect(policy(real, "audit_log").counts).toEqual({ audit_log: 1 });
+        expect(await left()).toEqual([young]);
+
+        // Outside the sweep's session the log stays append-only, the old row included.
+        const second = await insert(2000);
+        await asApp(tx, { role: "system" });
+        const noPolicy = await pgFailure(
+          tx,
+          (sp) => sp`DELETE FROM audit_log WHERE id = ${second}`,
+        );
+        expect(noPolicy.raised).toBe("AUDIT_LOG_APPEND_ONLY");
+        await tx`SELECT set_config('app.retention_policy', 'audit_log', true)`;
+        const tooYoung = await pgFailure(
+          tx,
+          (sp) => sp`DELETE FROM audit_log WHERE id = ${young}`,
+        );
+        expect(tooYoung.raised).toBe("AUDIT_LOG_APPEND_ONLY");
+        const update = await pgFailure(
+          tx,
+          (sp) =>
+            sp`UPDATE audit_log SET action = 'partner.renamed' WHERE id = ${second}`,
+        );
+        expect(update.raised).toBe("AUDIT_LOG_APPEND_ONLY");
+        await tx`SELECT set_config('app.retention_policy', '', true)`;
+        await tx.unsafe("RESET ROLE");
+        await asApp(tx, { role: "admin" });
+        await tx`SELECT set_config('app.retention_policy', 'audit_log', true)`;
+        const asAdmin = await pgFailure(
+          tx,
+          (sp) => sp`DELETE FROM audit_log WHERE id = ${second}`,
+        );
+        expect(asAdmin.raised).toBe("AUDIT_LOG_APPEND_ONLY");
+        await tx.unsafe("RESET ROLE");
+      });
+    });
+
+    it("spec 012 §2.2 (TASK-221): deletes sign-in send rows older than 7 days and keeps a newer one", async () => {
+      await rolledBack(scratch.sql, async (tx) => {
+        const hash = (n: number) => String(n).repeat(64).slice(0, 64);
+        await tx`INSERT INTO auth_email_send (identifier_hash, sent_at) VALUES
+                   (${hash(1)}, now() - interval '7 days 1 hour'),
+                   (${hash(2)}, now() - interval '6 days 23 hours')`;
+        const dry = await sweep(tx, { now: new Date(), dryRun: true });
+        expect(policy(dry, "auth_email_send")).toEqual({
+          key: "auth_email_send",
+          status: "dry_run",
+          counts: { auth_email_send: 1 },
+          skipped: {},
+        });
+        const real = await sweep(tx, { now: new Date() });
+        expect(policy(real, "auth_email_send").counts).toEqual({
+          auth_email_send: 1,
+        });
+        const kept = await tx<{ identifier_hash: string }[]>`
+          SELECT identifier_hash FROM auth_email_send
+          WHERE identifier_hash IN ${tx([hash(1), hash(2)])}`;
+        expect(kept.map((row) => row.identifier_hash)).toEqual([hash(2)]);
+      });
+    });
+
+    it("spec 018 S.7 (AC-71, TASK-413): deletes a pending link and a claim one day past expires_at and keeps the ones an hour before", async () => {
+      await rolledBack(scratch.sql, async (tx) => {
+        const hash = (n: number) => String(n).repeat(64).slice(0, 64);
+        const now = new Date();
+        const pastADay = new Date(now.getTime() - DAY_MS - 1_000);
+        const hourBefore = new Date(now.getTime() - DAY_MS + 3_600_000);
+        await tx`INSERT INTO auth_pending_link
+                   (cookie_hash, provider, provider_account_id, identifier_hash, expires_at)
+                 VALUES (${hash(1)}, 'google', 'sub-old', ${hash(3)}, ${pastADay}),
+                        (${hash(2)}, 'apple', 'sub-new', ${hash(3)}, ${hourBefore})`;
+        const [user] = await tx<{ id: string }[]>`
+          INSERT INTO users (email) VALUES (${`claim-${randomUUID()}@example.com`}) RETURNING id`;
+        await tx`INSERT INTO buyer_email_claim (user_id, email_normalised, token_hash, expires_at)
+                 VALUES (${user?.id ?? ""}, 'old@example.com', ${hash(4)}, ${pastADay}),
+                        (${user?.id ?? ""}, 'new@example.com', ${hash(5)}, ${hourBefore})`;
+        const real = await sweep(tx, { now });
+        expect(policy(real, "auth_pending_link").counts).toEqual({
+          auth_pending_link: 1,
+        });
+        expect(policy(real, "buyer_email_claim").counts).toEqual({
+          buyer_email_claim: 1,
+        });
+        const links = await tx<{ provider_account_id: string }[]>`
+          SELECT provider_account_id FROM auth_pending_link
+          WHERE cookie_hash IN ${tx([hash(1), hash(2)])}`;
+        expect(links.map((row) => row.provider_account_id)).toEqual([
+          "sub-new",
+        ]);
+        const claims = await tx<{ email_normalised: string }[]>`
+          SELECT email_normalised FROM buyer_email_claim WHERE user_id = ${user?.id ?? ""}`;
+        expect(claims.map((row) => row.email_normalised)).toEqual([
+          "new@example.com",
+        ]);
+      });
+    });
+
+    it("reports every retention_policy row: the keep row kept, the spec 010 rows applied (TASK-207)", async () => {
       await rolledBack(scratch.sql, async (tx) => {
         const result = await sweep(tx, { now: new Date() });
         expect(result.policies.map(({ key, status }) => [key, status])).toEqual(
           [
+            // spec 020a (`0031`): no handler is built yet, and the sweep says so.
+            ["admin_order_action", "no_handler"],
+            // spec 012 §5.1 (`0033`, TASK-221).
+            ["audit_log", "applied"],
+            ["auth_email_send", "applied"],
+            // spec 018 §14 A-founder-2026-10-25a S.7 (`0059`, TASK-413).
+            ["auth_pending_link", "applied"],
+            ["auth_session", "applied"],
+            ["auth_verification_token", "applied"],
+            // spec 034 §5.1 E (`0040`, TASK-449).
+            ["basket_reminder", "applied"],
+            ["basket_reminder_tokens", "applied"],
+            // spec 048 §2 "Retention" (`0054`, TASK-479): an enquiry 12 months after its last change.
+            ["business_enquiry", "applied"],
+            // spec 018 §14 C.9 (TASK-345): inactive accounts closed with erasure semantics.
+            ["buyer_account_inactive", "applied"],
+            // spec 018 §14 A-founder-2026-10-25a S.7 (`0059`, TASK-413).
+            ["buyer_email_claim", "applied"],
             ["buyer_personal", "applied"],
-            ["checkout_draft", "no_handler"],
-            // spec 010 §14 A-founder-2026-10-22 item 2 C (`0020`); its handler is TASK-207's.
-            ["checkout_draft_personal", "no_handler"],
+            // spec 050 §5.1 (TASK-484): the card fingerprint HMAC after 13 months.
+            ["card_fingerprint_hmac", "applied"],
+            // spec 012b §14.9 (`0063`, TASK-319): an upload's cell text after one day.
+            ["catalogue_import_payload", "applied"],
+            ["checkout_draft", "applied"],
+            // spec 010 §14 A-founder-2026-10-22 item 2 C (`0020`); TASK-207's handler.
+            ["checkout_draft_personal", "applied"],
             ["consent_records", "applied"],
             ["delivery_photo", "storage_unavailable"],
-            ["demo_order_personal", "no_handler"],
+            ["demo_order_personal", "applied"],
+            ["email_suppression", "applied"],
             ["fraud_signals", "applied"],
             ["invoice_archive", "kept"],
+            // spec 046 §5.1 (`0055`, TASK-454): the feed parity runs, 90 days.
+            ["merchant_feed_check", "applied"],
+            // spec 018 §14 C.11 (TASK-352): kept until withdrawal, removal or erasure.
+            ["occasion_reminder", "kept"],
+            // spec 025 §5.1 (TASK-488).
+            ["ops_alert", "applied"],
+            // spec 023 §5.1 (TASK-491): the GA ids of an order, cleared after 60 days.
+            ["order_analytics_ga_ids", "applied"],
+            ["partner_application", "applied"],
+            // spec 030b §13 Q11 (TASK-439): the CRM rows of an offboarded florist; balance facts
+            // are kept with the payment records.
+            ["partner_contact_log", "applied"],
+            // spec 030b §14.3 (TASK-442): no contract store is passed here, so nothing is deleted.
+            ["partner_contract", "storage_unavailable"],
+            ["partner_note", "applied"],
+            ["payment_balance_txn", "kept"],
+            // spec 018 §5.1 (TASK-345): no private store is passed here, so no file is deleted.
+            ["privacy_export", "storage_unavailable"],
+            ["privacy_request", "applied"],
             ["recipient_contact", "applied"],
+            // spec 050 §5.1 (TASK-484): a referral chain with no credit left after 36 months.
+            ["referral_chain", "applied"],
+            // spec 012b AC-28 (TASK-293): the review ledger's attester names.
+            ["review_attestation", "applied"],
+            // spec 021 §5.1 A11 (c) (TASK-493).
+            ["risk_assessment", "applied"],
+            ["risk_blocklist", "applied"],
+            ["risk_identity_email_card", "applied"],
+            ["risk_identity_recipient_address", "applied"],
+            ["risk_pause", "applied"],
+            ["risk_review", "applied"],
+            // spec 018 §14 C.11 (TASK-352).
+            ["saved_recipient", "applied"],
+            // spec 045 §2.10 (`0064`, TASK-407): site search's anonymised counts.
+            ["search_day_total", "applied"],
+            ["search_query_daily", "applied"],
+            // spec 049 §5.1 (TASK-481): a plan's recipient and card; an unpaid plan's fields.
+            ["subscription_recipient", "applied"],
+            ["subscription_unpaid", "applied"],
+            // spec 004 §14 A-founder-2026-10-24a item 3 (TASK-395).
+            ["waitlist_confirmed", "applied"],
+            ["waitlist_notified", "applied"],
+            ["waitlist_unconfirmed", "applied"],
           ],
         );
       });

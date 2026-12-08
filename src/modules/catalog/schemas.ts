@@ -17,17 +17,20 @@
 import { z } from "zod";
 
 import {
+  FACET_PARAMETERS,
   type FacetName,
   FxRateDataSchema,
   SkuSchema,
   SlugSchema,
   addonKeys,
   addonKinds,
+  colours,
   facetNames,
   facetValues,
   productStatuses,
   scopedFlagKey,
 } from "@/config/catalogue/schemas";
+import { PRICE_BAND_KEYS } from "@/config/commerce";
 import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { QUERY_KEY, type QueryKey } from "@/config/url-keys";
@@ -376,6 +379,24 @@ export const TierPricesQuerySchema = ResolvePriceQuerySchema.omit({
 export const FromPriceQuerySchema = ResolvePriceQuerySchema.omit({
   tierKey: true,
   deliveryDate: true,
+}).extend({
+  /**
+   * Spec 024 §5.2 (AC-10): the surcharge no selectable date avoids, with the date carrying it.
+   * Given, the figure is the cheapest tier **on that date**: never below what can be bought.
+   */
+  unavoidableSurcharge: z
+    .object({
+      date: IsoDateSchema,
+      amount: z
+        .object({
+          amountMinor: z.number().int().nonnegative(),
+          currency: z.string().regex(/^[A-Z]{3}$/u),
+        })
+        .strict(),
+    })
+    .strict()
+    .nullable()
+    .optional(),
 });
 
 /**
@@ -587,6 +608,8 @@ export const PriceProjectionQuerySchema = z
 export const FromPriceProjectionQuerySchema = PriceProjectionQuerySchema.omit({
   tierKey: true,
   deliveryDate: true,
+}).extend({
+  unavoidableSurcharge: FromPriceQuerySchema.shape.unavoidableSurcharge,
 });
 
 /** `priceTable()`'s query: a product and a destination; every display currency is enumerated. */
@@ -1057,7 +1080,9 @@ export const ListingSearchParamsSchema = FacetSearchParamsSchema.transform(
 
     // The keys come from `QUERY_KEYS` (spec 001 §14 A20, AC-55 (d)), so the list is this
     // schema's own and `tests/unit/url-pii.test.ts` can hold the two to each other.
-    const honoured: Extract<QueryKey, "page" | "sort">[] = [];
+    const honoured: (
+      Extract<QueryKey, "page" | "sort" | "price"> | "colour"
+    )[] = [];
 
     const rawPage = first(raw[QUERY_KEY.page]);
     const pageValid =
@@ -1068,12 +1093,26 @@ export const ListingSearchParamsSchema = FacetSearchParamsSchema.transform(
     const sort = ListingSortSchema.safeParse(rawSort);
     if (sort.success) honoured.push(QUERY_KEY.sort);
 
+    // The two facets of a country page (spec 008 §14 A-founder-2026-10-24a "Facets"; TASK-390):
+    // a band key and a catalogue colour, each by its registry's own list. Which page types act on
+    // them is `listingView()`'s answer; here they are only parsed.
+    const price = z
+      .enum(PRICE_BAND_KEYS)
+      .safeParse(first(raw[QUERY_KEY.price]));
+    if (price.success) honoured.push(QUERY_KEY.price);
+    const colour = z
+      .enum(colours)
+      .safeParse(first(raw[FACET_PARAMETERS.colour]));
+    if (colour.success) honoured.push("colour");
+
     const ignored = Object.entries(raw)
       .filter(
         ([name, value]) =>
           value !== undefined &&
           !(name === QUERY_KEY.page && pageValid) &&
-          !(name === QUERY_KEY.sort && sort.success),
+          !(name === QUERY_KEY.sort && sort.success) &&
+          !(name === QUERY_KEY.price && price.success) &&
+          !(name === FACET_PARAMETERS.colour && colour.success),
       )
       .map(([name]) => name)
       .sort();
@@ -1082,7 +1121,38 @@ export const ListingSearchParamsSchema = FacetSearchParamsSchema.transform(
       page: pageValid ? Number(rawPage) : 1,
       sort: sort.success ? sort.data : "default",
       honoured,
+      facets: {
+        ...(price.success ? { price: price.data } : {}),
+        ...(colour.success ? { colour: colour.data } : {}),
+      },
       ignored,
     };
   },
 );
+
+/**
+ * A tier key as a query value: lowercase letters, digits and `_`, at most 32 characters. The
+ * shape only; whether it names one of this product's tiers is the data's answer, in
+ * `productView()` (an old `?tier=stems_18` after the odd-count ladder, TASK-240, is well formed
+ * and falls back to the default tier there).
+ */
+export const TIER_PARAMETER_PATTERN = /^[a-z0-9_]{1,32}$/u;
+
+/**
+ * The product page's query string (spec 009 §5.2 **`ProductSearchParamsSchema`**, §14 A10, AC-15;
+ * TASK-128): `{ tier?, date? }`, **strict**. Only the internal parameter route parses it
+ * (`src/app/[locale]/%5Fquery/-product/…`); the product route reads no query string.
+ *
+ * `.strict()`: an unknown key is a parse failure, so nothing but the two keys can reach the view.
+ * `productSearchParams()` (`product.ts`) is the one caller: it hands this schema the two keys
+ * alone, one at a time, so an unknown parameter beside them is dropped and a malformed value of
+ * one key does not take the other with it. Membership is not decided here: an unknown tier, a
+ * date outside the window and a date that is not selectable all parse, and `productView()` falls
+ * back to the default rendering for each (§5.2: "never a 404, never an error page").
+ */
+export const ProductSearchParamsSchema = z.strictObject({
+  tier: z.string().regex(TIER_PARAMETER_PATTERN).optional(),
+  date: IsoDateSchema.optional(),
+});
+
+export type ProductSearchParams = z.output<typeof ProductSearchParamsSchema>;

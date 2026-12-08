@@ -264,11 +264,19 @@ describe("fo/no-adhoc-intl: hand-built currency and percent strings", () => {
 });
 
 describe("fo/no-adhoc-intl allowlist and repository state", () => {
-  it("allows exactly the two formatter files, by path suffix", () => {
+  it("allows exactly the four formatter files, by path suffix", () => {
     expect(FORMATTER_MODULE_FILES).toEqual([
       "src/modules/i18n/format.ts",
       "src/modules/i18n/collate.ts",
+      // TASK-522: `formatMoney`'s import-free core. `format.ts` delegates to it and the client
+      // entry (`client.ts`) reaches it without zod, so money is still formatted in one place.
+      "src/modules/i18n/money-format.ts",
+      // TASK-393: the countdown's duration and zoned day, import-free for the motion module.
+      "src/modules/i18n/time-format.ts",
     ]);
+    expect(isFormatterModule("/repo/src/modules/i18n/money-format.ts")).toBe(
+      true,
+    );
     expect(isFormatterModule("/repo/src/modules/i18n/format.ts")).toBe(true);
     expect(isFormatterModule("C:\\repo\\src\\modules\\i18n\\collate.ts")).toBe(
       true,

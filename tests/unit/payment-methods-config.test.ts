@@ -15,7 +15,7 @@ import {
 } from "../../src/config/payment-methods.ts";
 
 describe("the Phase-0 registry", () => {
-  it("carries the six methods the approved canvas draws, in its order", () => {
+  it("carries the six methods the approved canvas draws, in its order, then Link (spec 013 X.6)", () => {
     expect(PAYMENT_METHODS.map((method) => method.displayName)).toEqual([
       "BLIK",
       "Klarna",
@@ -23,6 +23,7 @@ describe("the Phase-0 registry", () => {
       "Visa",
       "Mastercard",
       "Apple Pay",
+      "Link",
     ]);
   });
 

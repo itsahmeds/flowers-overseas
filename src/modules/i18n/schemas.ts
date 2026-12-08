@@ -7,11 +7,12 @@
  *    strings. Shape only. ICU *parsing*, placeholder-set agreement between a key and its
  *    translations, missing and unused keys and redundant `en-gb` overrides are `pnpm i18n:check`
  *    (TASK-040): they are cross-file properties and a per-file schema cannot see them.
- *  - `MessageMetaSchema` — `messages/{locale}.meta.json`: the per-key review record of
- *    `plan/03` §5, keyed by the flattened dot path of the message it describes.
+ *  - `MessageMetaSchema` — `messages/{locale}.meta.json`: the per-key record of `plan/03` §5
+ *    (who wrote it, the English hash it was drafted from), keyed by the flattened dot path of the
+ *    message it describes. Its review lives in the ledger (spec 012b §2.9).
  *
  * **`MessageMetaSchema` is pinned to spec 002 §5.1's `message_catalog` review columns**
- * (`source`, `reviewed`, `reviewed_by`, `reviewed_at`, `source_hash`) through
+ * (`source`, `source_hash`; the review columns left with spec 012b slice B) through
  * `MESSAGE_META_COLUMNS`, which is the whole point of AC-4's third clause: spec 012 mirrors this
  * manifest into the table rather than translating field names, so the two cannot drift and a
  * rename on either side fails `tests/unit/i18n-messages-schema.test.ts`.
@@ -73,28 +74,18 @@ const SourceHashSchema = z
   );
 
 /**
- * One key's review record. `.strict()` on purpose: an unknown field here is either a typo or a
- * field somebody added without giving spec 012 a column to mirror it into.
+ * One key's record. `.strict()` on purpose: an unknown field here is either a typo or a field
+ * somebody added without giving spec 012 a column to mirror it into. `reviewed`, `reviewedBy` and
+ * `reviewedAt` are refused by name: since spec 012b slice B (§2.9, AC-31; TASK-302) a string's
+ * review is the review ledger's answer for its text (`./file-review.ts`), never the file's.
  */
 export const MessageMetaSchema = z
   .object({
     source: z.enum(MESSAGE_SOURCES),
-    reviewed: z.boolean(),
-    reviewedBy: z.string().min(1).optional(),
-    reviewedAt: z.iso.datetime().optional(),
     sourceHash: SourceHashSchema,
     retained: z.boolean().optional(),
   })
-  .strict()
-  .refine(
-    (meta) =>
-      !meta.reviewed ||
-      (meta.reviewedBy !== undefined && meta.reviewedAt !== undefined),
-    {
-      error:
-        "`reviewed: true` needs `reviewedBy` and `reviewedAt`: a review with no reviewer and no date is not an audit trail (plan/03 §5)",
-    },
-  );
+  .strict();
 
 export type MessageMeta = z.infer<typeof MessageMetaSchema>;
 
@@ -117,9 +108,6 @@ export type MessageMetaManifest = z.infer<typeof MessageMetaManifestSchema>;
  */
 export const MESSAGE_META_COLUMNS = {
   source: "source",
-  reviewed: "reviewed",
-  reviewedBy: "reviewed_by",
-  reviewedAt: "reviewed_at",
   sourceHash: "source_hash",
 } as const;
 

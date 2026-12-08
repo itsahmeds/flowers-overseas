@@ -91,3 +91,46 @@ test.describe("canonical, observed (AC-10, T-11)", () => {
     });
   }
 });
+
+/**
+ * Spec 009 AC-17, T-17's e2e half (TASK-132): the product page in every launch locale and a second
+ * destination. One self-referencing canonical, the bare URL also on its `?tier=` / `?date=`
+ * variants, and no `hreflang` alternate while every PDP is `noindex` (the cluster is the sitemap
+ * row's, and `products.xml` is empty in Phase 0).
+ */
+const PRODUCT_URLS = [
+  "/en/poland/product/amber-hour",
+  "/en-gb/poland/product/amber-hour",
+  "/de/polen/produkt/amber-hour",
+  "/pl/polska/produkt/amber-hour",
+  "/en/germany/product/amber-hour",
+] as const;
+
+const hreflangLinks = (html: string): string[] =>
+  [...html.matchAll(/<link[^>]+hreflang=["']([^"']+)["'][^>]*>/gi)].map(
+    (match) => match[1] ?? "",
+  );
+
+test.describe("product page canonical and hreflang, observed (spec 009 AC-17, T-17)", () => {
+  for (const url of PRODUCT_URLS) {
+    test(`${url} emits one self-canonical, also on its parameterised forms`, async ({
+      request,
+      baseURL,
+    }) => {
+      const expected = new URL(url, baseURL).toString();
+      for (const variant of [
+        url,
+        `${url}?tier=stems_15`,
+        `${url}?date=2026-12-10`,
+        `${url}?utm_source=newsletter`,
+      ]) {
+        const response = await request.get(variant, { maxRedirects: 0 });
+        expect(response.status(), variant).toBe(200);
+        const html = await response.text();
+        expect(canonicals(html), variant).toEqual([expected]);
+        expect(html, variant).toContain("noindex,follow");
+        expect(hreflangLinks(html), variant).toEqual([]);
+      }
+    });
+  }
+});

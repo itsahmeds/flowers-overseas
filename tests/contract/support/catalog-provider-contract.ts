@@ -204,13 +204,28 @@ function nestedFieldsOf(row: Record<string, unknown>): string[] {
 }
 
 /**
- * Empty one nested value in place: an array to length 0, an object to no keys. Each delete is its
+ * Empty one nested value in place: an array to length 0, an object to no keys. Each write is its
  * own `attempt()`, so a refused one cannot hide a later one that would have landed.
+ *
+ * An array is first written element-wise, because `length = 0` alone is refused by an array whose
+ * `length` is the only thing locked: a **sealed** nested array (H4a) and one with a non-writable
+ * `length` (H4b) both throw on the truncation and still take an element overwrite and an in-place
+ * `reverse()` (`/break 132`). So: overwrite the first element, then reverse (skipped where the
+ * first element equals the last, which a reverse could not change), then truncate.
  */
 function emptyInPlace(value: object): void {
   if (Array.isArray(value)) {
+    const items = value as unknown[];
     attempt(() => {
-      value.length = 0;
+      items[0] = changed(items[0]);
+    });
+    if (!isDeepStrictEqual(items[0], items.at(-1))) {
+      attempt(() => {
+        items.reverse();
+      });
+    }
+    attempt(() => {
+      items.length = 0;
     });
     return;
   }
@@ -312,10 +327,10 @@ export function describeCatalogProviderContract(
       const providers = providersFor();
       const prices = await providers.price.countryPrices();
 
-      // Both kinds are present, which is the whole point of "a provider hands over history":
-      // the active rows a page prices from, and the closed ones Art. 6a is derived from.
+      // The active rows a page prices from. The dataset has no closed row since migration `0053`
+      // moved the peak windows to the calendar (spec 024 §5.1), so "every row, superseded ones
+      // included" is pinned by the exact row count of each suite, which a narrowed set misses.
       expect(prices.some((row) => row.activeTo === null)).toBe(true);
-      expect(prices.some((row) => row.activeTo !== null)).toBe(true);
       // ...and the surcharge rows, which a provider that pre-resolved would have folded in.
       expect(prices.some((row) => row.surchargeKind !== null)).toBe(true);
     });

@@ -114,9 +114,10 @@ export {
  *
  * `locale` is the canonical BCP 47 tag the formatter is *given* — a locale's `formattingTag` in
  * `src/config/locales.ts`, which is why the `en` rows read `en-150`: `/en` is pan-European
- * English and formats with European conventions, so ICU renders a foreign currency as
- * `45.00 £` / `45.00 PLN` rather than US English's `£45.00` / `PLN 45.00` (TASK-044,
- * `docs/decisions-log.md` 2026-09-08). The document language of `/en` is still `en`; no row here
+ * English and formats with European conventions (TASK-044, `docs/decisions-log.md` 2026-09-08).
+ * ICU's `en-150` puts a foreign currency's sign after the digits (`45.00 £`); `formatMoney`
+ * moves it in front for English, as English readers write it (`£45.00`, `PLN 45.00`; QA-17,
+ * TASK-536). The document language of `/en` is still `en`; no row here
  * describes a `<html lang>`. Spec 002's AC-34 extends this array (more currencies, payment
  * amounts) — it must not redefine the shape (spec 003 §12).
  */
@@ -173,7 +174,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "GBP",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 £",
+    formatted: "£45.00",
   },
   {
     code: "GBP",
@@ -221,7 +222,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "PLN",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 PLN",
+    formatted: "PLN 45.00",
   },
   {
     code: "PLN",
@@ -287,7 +288,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "HUF",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "4,500 HUF",
+    formatted: "HUF 4,500",
   },
   // Spec 002 AC-34 (TASK-026): the other seeded currencies (`src/config/currencies.ts`, the
   // `currency` rows `pnpm db:seed` writes), 45.00 in each launch locale's formatting tag, exactly
@@ -296,7 +297,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "RON",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 RON",
+    formatted: "RON 45.00",
   },
   {
     code: "RON",
@@ -320,7 +321,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "CZK",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 CZK",
+    formatted: "CZK 45.00",
   },
   {
     code: "CZK",
@@ -344,7 +345,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "SEK",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 SEK",
+    formatted: "SEK 45.00",
   },
   {
     code: "SEK",
@@ -368,7 +369,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "NOK",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 NOK",
+    formatted: "NOK 45.00",
   },
   {
     code: "NOK",
@@ -392,7 +393,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "DKK",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 DKK",
+    formatted: "DKK 45.00",
   },
   {
     code: "DKK",
@@ -416,7 +417,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "CHF",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 CHF",
+    formatted: "CHF 45.00",
   },
   {
     code: "CHF",
@@ -440,7 +441,7 @@ export const currencies: readonly CurrencyFixture[] = [
     code: "USD",
     amount_minor: 4500,
     locale: "en-150",
-    formatted: "45.00 US$",
+    formatted: "US$45.00",
   },
   {
     code: "USD",

@@ -20,12 +20,12 @@
  *    through unchanged rather than deciding again, so the honesty rule (`plan/10` §3) lives in
  *    one place.
  *
- * Ordering is the artboard's: the featured (`live`) destination first, then the guide destinations in
- * `collator(locale)` order over their **translated** names, which is why `nameOf` is a parameter
- * — this module reads no catalogue, exactly like `./finder-model.ts`.
+ * Ordering is the one country order (TASK-387): the registry's `sortWeight`, then
+ * `collator(locale)` order over the **translated** names, which is why `nameOf` is a parameter —
+ * this module reads no catalogue, exactly like `./finder-model.ts`.
  */
 import {
-  COUNTRIES,
+  activeCountries,
   type CountryConfig,
   type CountryIso2,
   deliveryDatesOpen,
@@ -125,28 +125,37 @@ function project(
  * data" proof needs to be observable.
  */
 export function destinationStatusProviderOf(
-  countries: readonly CountryConfig[],
+  countries: readonly CountryConfig[] | (() => readonly CountryConfig[]),
   hrefOf: CorridorHrefResolver = defaultCorridorHref,
 ): DestinationStatusProvider {
+  // A function is read on every call: the served registry changes without a restart (spec 012b
+  // AC-3), so the real provider never captures one snapshot of it.
+  const current = typeof countries === "function" ? countries : () => countries;
   return {
     list: (locale, nameOf) => {
-      const named = countries.map((country) => ({
+      const named = current().map((country) => ({
         country,
         name: nameOf(country.nameKey),
-        featured: country.status === "live",
       }));
+      // The one country order (spec 004 §14 A-founder-2026-10-24a items 1 and 13; TASK-387): the
+      // registry's `sortWeight`, then the name in the reader's collation. No destination is
+      // special-cased: "Poland first" left the code with the commerce structure (AC-73).
       const collated = sortBy(named, localeCode(locale), (entry) => entry.name);
-      return [
-        ...collated.filter((entry) => entry.featured),
-        ...collated.filter((entry) => !entry.featured),
-      ].map(({ country }) => project(country, locale, hrefOf));
+      return [...collated]
+        .sort(
+          (left, right) => left.country.sortWeight - right.country.sortWeight,
+        )
+        .map(({ country }) => project(country, locale, hrefOf));
     },
   };
 }
 
-/** The Phase 0 provider: `src/config/countries.ts`, zod-parsed at its own module load. */
+/**
+ * The real provider: the registry this deployment serves (`activeCountries()`: the database's in
+ * `production`, `staging` and `preview`, `src/config/countries.ts` elsewhere; spec 012b AC-3).
+ */
 export const staticDestinationStatusProvider: DestinationStatusProvider =
-  destinationStatusProviderOf(COUNTRIES);
+  destinationStatusProviderOf(activeCountries);
 
 let active: DestinationStatusProvider = staticDestinationStatusProvider;
 

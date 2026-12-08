@@ -115,8 +115,11 @@ describe("zone generation from the module manifest", () => {
   it("covers the app rule plus one zone per module", () => {
     // Eleven `plan/01` §5 modules plus `ui`, spec 004 §2 / §13 Q9's documented addition
     // (TASK-045), `checkout` (spec 010, TASK-200), `content` (spec 041 §13 Q7, TASK-182) and
-    // `search` (spec 045 §5.2, TASK-400).
-    expect(MODULES).toHaveLength(15);
+    // `search` (spec 045 §5.2, TASK-400), `reviews` (spec 022a, TASK-368), `ops` (spec 025,
+    // TASK-488), `risk` (spec 021, TASK-493), `discounts` (spec 047, TASK-445), `invoices`
+    // (spec 018, TASK-341), `subscriptions` (spec 049, TASK-481), `business` (spec 048, TASK-479)
+    // and `referrals` (spec 050, TASK-484).
+    expect(MODULES).toHaveLength(23);
     expect(zones).toHaveLength(MODULES.length + 1);
     expect(zones[0]).toMatchObject({
       target: "src/modules/**",
@@ -132,11 +135,15 @@ describe("zone generation from the module manifest", () => {
       const except = zone?.except ?? [];
       expect(from).toHaveLength(MODULES.length - 1);
       expect(from).not.toContain(`src/modules/${name}/**`);
-      expect(except).toHaveLength(MODULES.length - 1);
+      expect(except).toHaveLength(2 * (MODULES.length - 1));
       for (const other of MODULES.filter((m) => m !== name)) {
         expect(from).toContain(`src/modules/${other}/**`);
         expect(except).toContain(
           `**/src/modules/${other}/index.{ts,tsx,js,jsx}`,
+        );
+        // The client-safe second entry (TASK-503); kept client-safe by client-server-graph.test.ts.
+        expect(except).toContain(
+          `**/src/modules/${other}/client.{ts,tsx,js,jsx}`,
         );
       }
     }

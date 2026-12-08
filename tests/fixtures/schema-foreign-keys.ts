@@ -259,4 +259,47 @@ export const DEFERRED_FOREIGN_KEYS: readonly (readonly [
     "SET NULL",
     "0010_auth.sql",
   ],
+  // spec 018 §14 C.11 (`0045_buyer_account`, TASK-352): the buyer's email language and currency.
+  [
+    "customer_preferred_locale_locale_code_fk",
+    "preferred_locale",
+    "locale",
+    "code",
+    "RESTRICT",
+    "0045_buyer_account.sql",
+  ],
+  [
+    "customer_preferred_currency_currency_code_fk",
+    "preferred_currency",
+    "currency",
+    "code",
+    "RESTRICT",
+    "0045_buyer_account.sql",
+  ],
+  // spec 011 §5.1 (`0022_florists_v0`, TASK-211): the florist's language.
+  [
+    "partner_member_locale_code_locale_code_fk",
+    "locale_code",
+    "locale",
+    "code",
+    "RESTRICT",
+    "0022_florists_v0.sql",
+  ],
+  // spec 030a §5.1 (`0035_payouts_030a`, TASK-363): a payout's Wise export, a line's reviewer.
+  [
+    "payout_export_id_payout_export_id_fk",
+    "export_id",
+    "payout_export",
+    "id",
+    "RESTRICT",
+    "0035_payouts_030a.sql",
+  ],
+  [
+    "payout_line_reviewed_by_users_id_fk",
+    "reviewed_by",
+    "users",
+    "id",
+    "RESTRICT",
+    "0035_payouts_030a.sql",
+  ],
 ];

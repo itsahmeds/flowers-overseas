@@ -14,12 +14,16 @@ Branch `task/TASK-030-portability-and-runbook`. AC-31 is ADR-0015's dump-and-res
 
 ## Carry-forwards
 
-_None recorded._
+- **AC-30 is not complete: the restore drill has not been executed.** This Mac has no Postgres and the bucket does not exist. Whoever has both runs the runbook's restore section once and fills the "Restore drill record" row (dump key, duration, five counts).
 
 ## Escalations
 
 _None recorded._
 
+## Progress
+
+- 03:45 `docs/runbooks/database.md`, runbook index; T-31 portability test in `tests/integration/backup-restore.test.ts`.
+
 ## Result
 
-_Pending._
+PR #629. AC-31: `tests/integration/backup-restore.test.ts` dumps the migrated and seeded scratch database, restores it into a fresh database on the CI `postgres:16`, asserts empty `pg_restore` stderr, equal counts and `db:check` passing on the copy (CI only). AC-30: `docs/runbooks/database.md` (connect, generate/migrate/roll back one, rollback order, backups and founder setup, restore, drill record, Neon branches, compute cap, cold start, mutation to cache-tag list), indexed in `docs/runbooks/README.md`; `tests/unit/database-records.test.ts`.

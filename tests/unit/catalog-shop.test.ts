@@ -102,7 +102,8 @@ describe("the seed: coreRank on the founder's ten, sortWeight on every country",
       true,
       false,
     ]);
-    expect(PICKER_CHIPS).toBe(6);
+    // QA-24 (TASK-533): room for every shop country today (seven), Spain included.
+    expect(PICKER_CHIPS).toBe(8);
   });
 });
 

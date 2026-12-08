@@ -100,14 +100,13 @@ import {
   catalogueCheckInput,
   checkCatalogue,
 } from "../scripts/catalogue-check.ts";
-import {
-  PRICE_LITERAL_PATTERN,
-  shingleDistinctness,
-} from "../scripts/corridor-check.ts";
+import { shingleDistinctness } from "../scripts/corridor-check.ts";
 import { floristSentenceFor } from "../scripts/i18n-draft.ts";
 import { CORE_RANGE_SIZE } from "../src/config/commerce.ts";
+import { COMPETITOR_MARKS } from "../src/config/competitors.ts";
 import { COUNTRIES, COUNTRY_CODES } from "../src/config/countries.ts";
 import {
+  bodyDashesIn,
   describeHeadDashes,
   headDashesIn,
 } from "../src/modules/i18n/head-punctuation.ts";
@@ -131,6 +130,12 @@ import type {
 import { LAUNCH_LOCALE_DATA } from "../src/config/locales.data.ts";
 import { launchLocales } from "../src/config/locales.ts";
 import { bannedVoiceWordsIn } from "../src/config/voice.ts";
+import {
+  copyViolations,
+  hardViolations,
+  priceLiteralsIn,
+  slugViolations,
+} from "../src/modules/catalog/validate/index.ts";
 import {
   isLocaleIndexable,
   unreviewedShare,
@@ -157,6 +162,7 @@ import {
   wordCount,
 } from "./copy.ts";
 import { staleProjections } from "./project.ts";
+import { offeredStemCounts, stemCountProblems } from "./stem-counts.ts";
 import { seedProductTierRecords } from "./schema/catalogue.ts";
 import type { SeedCopy } from "./schema/copy.ts";
 import {
@@ -165,6 +171,7 @@ import {
   AltFileSchema,
   CategoriesFileSchema,
   MediaFileSchema,
+  MediaLqipFileSchema,
   MediaVariantsFileSchema,
   OccasionCountryFileSchema,
   OccasionsFileSchema,
@@ -173,6 +180,7 @@ import {
   ProductsFileSchema,
   SEED_COPY_FILES,
   SEED_DATA_DIR,
+  CalendarDaysFileSchema,
   HolidaysFileSchema,
   SEED_DATA_FILES,
   TaxonomyFileSchema,
@@ -181,6 +189,7 @@ import {
 } from "./schema/files.ts";
 import type {
   MediaAssetManifest,
+  MediaLqipRow,
   MediaSlot,
   MediaVariantManifest,
 } from "./schema/media.ts";
@@ -314,6 +323,7 @@ export type SeedTreeOverlay = ReadonlyMap<string, unknown>;
 
 const MEDIA_FILE = "media.json";
 const VARIANTS_FILE = "media-variants.json";
+const LQIP_FILE = "media-lqip.json";
 const ALT_DIR = "alt";
 
 function readJsonIfPresent(path: string): unknown | undefined {
@@ -456,6 +466,7 @@ interface Parsed {
   readonly addonPrices: readonly AddonCountryPriceData[];
   readonly media: readonly MediaAssetManifest[];
   readonly variants: readonly MediaVariantManifest[] | undefined;
+  readonly lqip: readonly MediaLqipRow[];
   readonly copy: ReadonlyMap<string, readonly SeedCopy[]>;
   readonly alt: ReadonlyMap<
     string,
@@ -480,11 +491,13 @@ function schemaFor(
     "occasions.json": OccasionsFileSchema,
     "occasion-country.json": OccasionCountryFileSchema,
     "holidays.json": HolidaysFileSchema,
+    "calendar-days.json": CalendarDaysFileSchema,
     "products.json": ProductsFileSchema,
     "product-tiers.json": ProductTiersFileSchema,
     "addons.json": AddonsFileSchema,
     [MEDIA_FILE]: MediaFileSchema,
     [VARIANTS_FILE]: MediaVariantsFileSchema,
+    [LQIP_FILE]: MediaLqipFileSchema,
   };
   const simple = bySimplePath[path];
   if (simple !== undefined) return simple;
@@ -698,6 +711,9 @@ function parseTree(tree: SeedTree): Parsed {
     variants: tree.raw.has(VARIANTS_FILE)
       ? rowsOf<MediaVariantManifest>(VARIANTS_FILE)
       : undefined,
+    lqip: rowsOf<MediaLqipRow>(LQIP_FILE).filter(
+      (row) => typeof row.assetId === "string",
+    ),
     copy,
     alt,
   };
@@ -1662,36 +1678,10 @@ export function nativeDeliveryTimingPhrasesIn(text: string): readonly string[] {
 }
 
 /**
- * A price written number-first, the way German and Polish write it: `49 €`, `49,90 €`, `49,– €`,
- * `149 zł`, `99 lei`. The number may end in a dash for "no cents" (`49,–`), and the currency may
- * be a symbol, an ISO code or the local word (`/break 150` hole 5).
+ * The price literals a piece of copy contains: moved to the shared catalogue rules (spec 012b
+ * §2.5, AC-15; TASK-297) so the product editor refuses the same forms.
  */
-const TRAILING_CURRENCY_PRICE_PATTERN =
-  /\d[\d.,]*(?:[.,]?[-–—]+)?\s?(?:[£€$]|(?:zł|zl|złotych|pln|eur|euro|euros|gbp|ron|lei)(?![\p{L}\p{N}]))/iu;
-
-/**
- * A price written currency-first with an ISO code or a currency word: `EUR 49`, `PLN 149`,
- * `RON 99`, `zł 149` (`/break 150` hole 5). The symbol-first form (`€49`) is the corridor gate's.
- */
-const LEADING_CODE_PRICE_PATTERN =
-  /(?<![\p{L}\p{N}])(?:eur|euro|gbp|pln|ron|lei|zł|zl)\s?\d[\d.,]*/iu;
-
-/**
- * The price literals a piece of copy contains: the corridor gate's pattern, plus the number-first
- * and code-first forms German and Polish copy use.
- */
-export function priceLiteralsIn(text: string): readonly string[] {
-  return [
-    PRICE_LITERAL_PATTERN,
-    TRAILING_CURRENCY_PRICE_PATTERN,
-    LEADING_CODE_PRICE_PATTERN,
-  ]
-    .map((pattern) => pattern.exec(text)?.[0].trim())
-    .filter(
-      (match, index, all): match is string =>
-        match !== undefined && all.indexOf(match) === index,
-    );
-}
+export { priceLiteralsIn };
 
 /** The intros of one locale's hub pages: `human` category and occasion rows with a description. */
 function hubIntroRows(
@@ -1813,6 +1803,32 @@ function checkHubIntros(tree: SeedTree, parsed: Parsed): SeedProblem[] {
 }
 
 /**
+ * `copy/dash-in-body` (spec 004 §14 A-orchestrator-2026-11-01a clause 1, AC-117; spec 008 AC-77;
+ * TASK-430, TASK-318). A row's `descriptionMd` is body copy on every catalogue page, so it carries
+ * no em dash, spaced en dash or spaced hyphen either (`bodyDashesIn`, the head rule read line by
+ * line), in any locale and any entity. One line per row, naming the file, the key and the locale.
+ */
+function bodyCopyProblems(
+  path: string,
+  locale: string,
+  rows: readonly SeedCopy[],
+): SeedProblem[] {
+  return rows.flatMap((row) => {
+    const found = bodyDashesIn(row.descriptionMd ?? "");
+    if (found.length === 0) return [];
+    return [
+      {
+        family: "copy" as const,
+        file: dataFile(path),
+        key: `${row.entity}:${row.key} (${locale})`,
+        rule: "dash-in-body",
+        message: `\`descriptionMd\` carries ${describeHeadDashes(found)}: use a colon or a full stop for one dash, commas or brackets for a pair (spec 004 §14 A-orchestrator-2026-11-01a)`,
+      },
+    ];
+  });
+}
+
+/**
  * `copy/dash-in-head` and `copy/product-seo-title-shape` (spec 006 §14 A-founder-2026-10-15a
  * clause 4, AC-33; TASK-242). A row's `name`, `seoTitle` and `seoDescription` reach a `<title>`, a
  * meta description or a JSON-LD name, so none may carry an em dash, a spaced hyphen or a spaced en
@@ -1845,6 +1861,33 @@ function headCopyProblems(
         message: `\`${field}\` ${JSON.stringify(value)} carries ${describeHeadDashes(found)}: head copy takes a colon or a full stop (spec 006 §14 A-founder-2026-10-15a)`,
       });
     }
+    if (row.entity === "product") {
+      // Spec 012b §2.5 (AC-15; TASK-297): the product editor's hard copy and slug rules, with the
+      // same rule ids the admin save refuses with.
+      const shared = [
+        ...slugViolations(row.slug ?? ""),
+        ...hardViolations(
+          copyViolations(
+            {
+              name: row.name,
+              description: row.descriptionMd ?? "",
+              seoTitle: row.seoTitle ?? "",
+              seoDescription: row.seoDescription ?? "",
+            },
+            { floristTerms: [] },
+          ),
+        ),
+      ];
+      for (const item of shared) {
+        problems.push({
+          family: "copy",
+          file: dataFile(path),
+          key,
+          rule: item.rule,
+          message: `\`${item.field}\` breaks the catalogue rule \`${item.rule}\` the product editor refuses too (spec 012b §2.5, AC-15)`,
+        });
+      }
+    }
     if (row.entity !== "product" || typeof row.seoTitle !== "string") continue;
     if (row.seoTitle === row.name || row.seoTitle.startsWith(`${row.name}: `)) {
       continue;
@@ -1858,6 +1901,30 @@ function headCopyProblems(
     });
   }
   return problems;
+}
+
+/**
+ * `copy/stem-count-offered` (TASK-534, QA-09): a product's copy names only the stem counts its
+ * tiers are sold in, and a hub's only counts some product in it is sold in, in every locale
+ * (`seed/stem-counts.ts`). One line per field and count, naming the file, key, locale and field.
+ */
+function stemCountCopyProblems(parsed: Parsed): SeedProblem[] {
+  const offered = offeredStemCounts({
+    products: parsed.products,
+    tierGroups: parsed.tierGroups,
+    categories: parsed.categories,
+    productsInCategory,
+  });
+  return [...parsed.copy].flatMap(([path, rows]) => {
+    const locale = path.split("/")[1] ?? "";
+    return stemCountProblems(rows, offered).map((problem) => ({
+      family: "copy" as const,
+      file: dataFile(path),
+      key: `${problem.key} (${locale})`,
+      rule: "stem-count-offered",
+      message: `\`${problem.field}\` names ${String(problem.named)} stems, but it is sold in ${problem.offered.join(", ")}: the sizes on sale are the source of truth (spec 005 §14 A-founder-2026-10-14c; TASK-534)`,
+    }));
+  });
 }
 
 function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
@@ -1910,6 +1977,9 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
     // `seoTitle` is "{name}: {descriptor}" or its bare name.
     problems.push(...headCopyProblems(path, locale, rows));
 
+    // spec 004 §14 A-orchestrator-2026-11-01a and spec 008 AC-77: no dash in a description either.
+    problems.push(...bodyCopyProblems(path, locale, rows));
+
     // spec 006 §14 A4: no copy states a lead time, a "next day"/"same day" claim or a punctuality
     // promise. There is no such data (`src/config/countries.ts` carries no `delivery_days`) and the
     // cutoff sentence is spec 009's server-rendered per-country block.
@@ -1935,6 +2005,7 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
   }
 
   problems.push(...checkHubIntros(tree, parsed));
+  problems.push(...stemCountCopyProblems(parsed));
 
   // The thin-content guard of §6, across the whole locale: two products sharing a description is
   // the failure `plan/02` §4.2 names as the real ranking risk of a programmatic catalogue.
@@ -2187,7 +2258,55 @@ function checkMedia(tree: SeedTree, parsed: Parsed): SeedProblem[] {
     }
   }
 
+  problems.push(...lqipRowProblems(parsed));
   return problems;
+}
+
+/**
+ * Spec 042 AC-17's rows half: every approved asset has a soft-loading placeholder, and every
+ * placeholder belongs to an approved asset. The 300 B cap is `MediaLqipRowSchema`'s, reported by
+ * family 1. Placeholder rows are `pnpm media:lqip`'s output, so each message names it.
+ */
+function lqipRowProblems(
+  parsed: Pick<Parsed, "media" | "lqip">,
+): SeedProblem[] {
+  const approved = new Set(
+    parsed.media
+      .filter((asset) => asset.reviewState === "approved")
+      .map((asset) => asset.id),
+  );
+  const rows = new Set(parsed.lqip.map((row) => row.assetId));
+  const problem = (
+    key: string,
+    rule: string,
+    message: string,
+  ): SeedProblem => ({
+    family: "media",
+    file: dataFile(LQIP_FILE),
+    key,
+    rule,
+    message,
+  });
+  return [
+    ...[...approved]
+      .filter((id) => !rows.has(id))
+      .map((id) =>
+        problem(
+          id,
+          "lqip-missing",
+          "is an approved asset with no placeholder: its box would paint empty paper (spec 042 AC-17); run `pnpm media:lqip`",
+        ),
+      ),
+    ...[...rows]
+      .filter((id) => !approved.has(id))
+      .map((id) =>
+        problem(
+          id,
+          "lqip-unknown-asset",
+          "is not an approved asset in `media.json`: a placeholder for a photograph the site never shows (spec 042 AC-17); run `pnpm media:lqip`",
+        ),
+      ),
+  ];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2257,37 +2376,10 @@ export const ALLOWED_PERSON_REFERENCES: readonly string[] = [
 ];
 
 /**
- * Competitor and third-party marks, every one of them traceable to `docs/research/competitors-*.md`
- * (spec 006 §2.3 rule 8) and asserted so by `tests/unit/seed-check.test.ts`.
- *
- * Common nouns the studies happen to contain — `Blumen`, `kwiaty`, `blumenversand` — are
- * deliberately **not** here: they are German and Polish for "flowers" and banning them would ban
- * the `de` and `pl` copy. What is banned is a *brand*: naming one in our own catalogue is the
- * competitor wording `plan/10` §2.2 forbids and, on a page, a third-party mark we have no right
- * to use.
+ * Competitor and third-party marks: the one list lives in `src/config/competitors.ts`, read here and
+ * by the blog's `blog/competitor` rule (spec 044 §2.3 rule 5; TASK-321).
  */
-export const COMPETITOR_MARKS: readonly string[] = [
-  "interflora",
-  "floraqueen",
-  "euroflorist",
-  "fleurop",
-  "bloom & wild",
-  "bloomandwild",
-  "internetflorist",
-  "1800flowers",
-  "1-800-flowers",
-  "netflorist",
-  "floristsonline",
-  "giftbasketsoverseas",
-  "colvin",
-  "bergamotte",
-  "blume2000",
-  "bonita blomster",
-  "flora nordica",
-  "delejos",
-  "aquarelle",
-  "universal flower",
-];
+export { COMPETITOR_MARKS };
 
 /** Every string in a JSON value, with the JSON path that reaches it (AC-9's "and JSON path"). */
 export function stringsWithPaths(
@@ -2443,6 +2535,7 @@ function checkBudgets(tree: SeedTree, parsed: Parsed): SeedProblem[] {
 /* -------------------------------------------------------------------------- */
 
 const HOLIDAYS_FILE = "holidays.json";
+const CALENDAR_DAYS_FILE = "calendar-days.json";
 const OCCASION_COUNTRY_FILE = "occasion-country.json";
 const MS_PER_DAY = 86_400_000;
 
@@ -2659,6 +2752,31 @@ function checkCalendar(tree: SeedTree): SeedProblem[] {
   const problems: SeedProblem[] = [];
   const holidays = rawHolidayRows(tree);
   const horizons = calendarHorizons(tree);
+
+  // Spec 024 §5.1: a `closed` calendar day on a date that is already a closed public holiday is
+  // redundant data, and redundant data hides edits (retiring one leaves the date shut).
+  const closedHolidays = new Set(
+    holidays
+      .filter((row) => row["closed"] === true)
+      .map((row) => `${String(row["iso2"])}/${String(row["date"])}`),
+  );
+  const calendarDays = (
+    tree.raw.get(CALENDAR_DAYS_FILE) as { rows?: unknown } | undefined
+  )?.rows;
+  for (const row of Array.isArray(calendarDays) ? calendarDays : []) {
+    if (typeof row !== "object" || row === null) continue;
+    const day = row as Record<string, unknown>;
+    const key = `${String(day["countryIso2"])}/${String(day["date"])}`;
+    if (day["kind"] !== "closed" || !closedHolidays.has(key)) continue;
+    problems.push({
+      family: "calendar",
+      file: dataFile(CALENDAR_DAYS_FILE),
+      key,
+      rule: "closed-on-holiday",
+      message:
+        "is a closed calendar day on a closed public holiday: the holiday already shuts the date, and a second row would keep it shut after either is removed (spec 024 §5.1)",
+    });
+  }
 
   for (const row of holidays) {
     const nameKey = row["nameKey"];

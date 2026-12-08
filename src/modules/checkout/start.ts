@@ -19,8 +19,8 @@
  *     or one for a placed basket, a new basket is started instead and the placed one is left as
  *     it was (AC-54);
  *  5. `currentCheckoutMode()` for the destination; `closed` stores no line (AC-56): back to the
- *     basket when there is one, else to the product page (TASK-203's escalation: the closed
- *     state's URL is TASK-204's);
+ *     basket when there is one, else **303 to the checkout's closed state**
+ *     (`closedEntryPath`, AC-3; TASK-531), which says so and links back to the product;
  *  6. into an existing basket, **refusals write no line and 303 to `/{locale}/basket`**, which
  *     renders the notice from `checkout_draft.pending_notice`, never a query string: a mode other
  *     than the basket's (`other_mode`), a basket already at `BASKET_MAX_LINES` (`full`, also
@@ -43,14 +43,17 @@
 import { z } from "zod";
 
 import { BASKET_MAX_LINES } from "@/config/checkout";
-import { isCountryIso2 } from "@/config/countries";
+import { PLAN_PRODUCT_SKU } from "@/config/plans";
+import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import type { CurrencyCode } from "@/config/currencies";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
+import { EnvValidationError } from "@/lib/env.schema";
 import { logger } from "@/lib/logger";
 import {
   type Quote,
   getProduct,
   listTiers,
+  planPagePath,
   productAlternatePaths,
 } from "@/modules/catalog";
 
@@ -68,13 +71,17 @@ import {
   loadDraft,
   saveDraft,
 } from "./draft";
+import { dateRefusalReason } from "./dates";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
+import { planFirstDateStatus, planPriceFor } from "./plan";
+import { currentPlanCheckoutMode } from "./plan-mode";
+import { closedEntryPath } from "./screen";
 import {
   BasketCurrencyUnavailable,
   deriveLineQuote,
   deriveQuote,
 } from "./pricing";
-import { CheckoutStartSchema } from "./schemas";
+import { CheckoutStartSchema, PlanStartSchema } from "./schemas";
 
 /** What a test injects; production passes nothing. */
 export interface StartDependencies {
@@ -119,6 +126,36 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
+/** Where the product page's two submits post (`formaction`, AC-5): `config/checkout-entry.ts`. */
+export { CHECKOUT_START_PATH } from "@/config/checkout-entry";
+
+/**
+ * The product page's form as `CheckoutStartSchema` reads it (AC-5, TASK-206): the size radio is
+ * named `tier` (the page's `GET` form shares it with the size island), and the page carries what
+ * it displayed for **each** size as `expect-{tierKey}`, because the size can change after the
+ * page was served; the one matching the posted size is `expectedTotalMinor`. A body already in the
+ * schema's own shape passes unchanged.
+ */
+export function startFields(
+  fields: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (key === "tier" || key.startsWith("expect-")) continue;
+    out[key] = value;
+  }
+  const tier = fields["tier"];
+  if (out["tierKey"] === undefined && tier !== undefined) out["tierKey"] = tier;
+  const shown =
+    out["tierKey"] === undefined
+      ? undefined
+      : fields[`expect-${out["tierKey"]}`];
+  if (out["expectedTotalMinor"] === undefined && shown !== undefined) {
+    out["expectedTotalMinor"] = shown;
+  }
+  return out;
+}
+
 /** The posted form: string fields only (a file part is refused), each key once. */
 const StartBodySchema = z.record(z.string().max(256), z.string().max(256));
 
@@ -133,7 +170,7 @@ async function formFields(
     const parsed = StartBodySchema.safeParse(
       Object.fromEntries((await request.formData()).entries()),
     );
-    return parsed.success ? parsed.data : null;
+    return parsed.success ? startFields(parsed.data) : null;
   } catch {
     return null;
   }
@@ -167,6 +204,14 @@ function refused(code: string): void {
   logger.info({ code }, "checkout.refused");
 }
 
+/**
+ * The product page offered the product but the runtime database holds no row for it: a database
+ * migrated but not seeded (`pnpm db:seed --insert-only`), an operator's fault, so it is loud.
+ */
+function notInDatabase(): void {
+  logger.error({ code: "product_not_in_database" }, "checkout.refused");
+}
+
 /** A refusal into an existing basket (item 4): the notice is stored, no line is (AC-78 keys). */
 async function refuseIntoBasket(
   draft: Draft,
@@ -191,7 +236,38 @@ async function refuseIntoBasket(
   return seeOther(`/${locale}/basket`);
 }
 
-/** `POST /api/checkout/start`. */
+/**
+ * The name and Postgres `SQLSTATE` of an unexpected failure, for the log line: never its message,
+ * which can quote a row (`Key (…)=(…)`), a query's parameters or a connection string. Drizzle
+ * wraps the driver's error, so the `SQLSTATE` is looked for along the `cause` chain: `42P01` (a
+ * table missing: the runtime database is not migrated), `42501` (a role or grant), `28P01` (the
+ * login), `3D000` (no such database).
+ */
+export function failureFields(error: unknown): Record<string, string> {
+  const fields: Record<string, string> = {
+    error_name: error instanceof Error ? error.name : typeof error,
+  };
+  for (
+    let current: unknown = error, depth = 0;
+    typeof current === "object" && current !== null && depth < 5;
+    current = (current as { cause?: unknown }).cause, depth += 1
+  ) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/u.test(code)) {
+      fields["sql_state"] = code;
+      break;
+    }
+  }
+  return fields;
+}
+
+/**
+ * `POST /api/checkout/start`. Never a 500 (TASK-504): whatever the steps below throw (a database
+ * that is unreachable or not migrated, a role without a grant, an environment that fails
+ * validation) is logged once at error level with the code `start_failed`, the error's name and
+ * its `SQLSTATE`, and the buyer is sent back to the product page, which shows the destination's
+ * state, exactly like any other refusal. Nothing is written by a start that failed.
+ */
 export async function startCheckout(
   request: Request,
   dependencies: StartDependencies = {},
@@ -203,6 +279,148 @@ export async function startCheckout(
   }
 
   const fields = await formFields(request);
+  try {
+    return await startFromFields(request, fields, dependencies);
+  } catch (error) {
+    logger.error(
+      { code: "start_failed", ...failureFields(error) },
+      "checkout.refused",
+    );
+    return seeOther(await backTo(fields).catch(() => "/"));
+  }
+}
+
+/** A refused plan start: nothing is written and the buyer goes back to the plan page. */
+function planRefused(code: string, fields: Record<string, string>): Response {
+  refused(code);
+  const locale = fields["locale"];
+  const countryIso = fields["countryIso"];
+  return seeOther(
+    locale !== undefined &&
+      isLocaleCode(locale) &&
+      countryIso !== undefined &&
+      isCountryIso2(countryIso)
+      ? planPagePath(locale, countryIso)
+      : "/",
+  );
+}
+
+/**
+ * A plan page's Continue (spec 049 §2 "Buying a plan", §15 A-orchestrator-2026-10-25; AC-6;
+ * TASK-482): always a new subscription draft (a plan is checked out on its own, never in a
+ * basket), with one line, the plan product in the posted size on the first date, and the plan's
+ * number of deliveries. Refused back to the plan page, writing nothing, for a malformed post, a
+ * product other than the plan product, a size it does not have, a plan `closed` for the
+ * destination (`currentPlanCheckoutMode`: the flag off, a `demo` checkout, or `live` without
+ * `planReadiness()`), or a plan the checkout cannot price as `planPriceProjection()` does. A
+ * first date that no longer starts a plan at `now` is not carried: step 1 asks for one.
+ *
+ * The line's last-seen amount is one delivery's share of the total the page displayed (the
+ * page's totals are whole multiples), so the price-changed notice opens on step 1 exactly when
+ * the plan's total moved since the page was served.
+ */
+async function startPlan(
+  fields: Record<string, string>,
+  dependencies: StartDependencies,
+): Promise<Response> {
+  const parsed = PlanStartSchema.safeParse(fields);
+  if (!parsed.success || !isCountryIso2(parsed.data.countryIso)) {
+    return planRefused("invalid_selection", fields);
+  }
+  const start = parsed.data;
+  const countryIso = start.countryIso as CountryIso2;
+  const tiers =
+    start.sku === PLAN_PRODUCT_SKU
+      ? await listTiers(start.sku).catch(() => [])
+      : [];
+  if (!tiers.some((tier) => tier.tierKey === start.tierKey)) {
+    return planRefused("unknown_tier", fields);
+  }
+  const mode = await currentPlanCheckoutMode({
+    countryIso,
+    locale: start.locale,
+    ...(dependencies.flags === undefined ? {} : { flags: dependencies.flags }),
+  });
+  if (mode === "closed") return planRefused("plan_checkout_closed", fields);
+
+  const now = (dependencies.now ?? (() => new Date()))();
+  const posted = start.date ?? null;
+  const firstDate =
+    posted !== null &&
+    (await planFirstDateStatus(countryIso, posted, start.deliveries, now))
+      .status === "ok"
+      ? posted
+      : null;
+  const selection = {
+    countryIso,
+    sku: start.sku,
+    tierKey: start.tierKey,
+    deliveryDate: firstDate,
+    addonKeys: [] as string[],
+  };
+  let quote: Quote;
+  try {
+    quote = await deriveQuote({ locale: start.locale, ...selection }, now);
+  } catch {
+    return planRefused("no_price", fields);
+  }
+  const line = {
+    countryIso,
+    sku: start.sku,
+    tierKey: start.tierKey,
+    deliveryDate: firstDate,
+    quote,
+    lastSeen: {
+      amountMinor: Math.floor(start.expectedTotalMinor / start.deliveries),
+      currency: start.expectedCurrency,
+    },
+  };
+  const price = await planPriceFor(line, start.deliveries, start.locale).catch(
+    () => null,
+  );
+  if (price === null) return planRefused("no_price", fields);
+
+  const created = await createDraft(
+    {
+      locale: start.locale,
+      mode,
+      line,
+      expected: {
+        amountMinor: start.expectedTotalMinor,
+        currency: start.expectedCurrency,
+      },
+      planDeliveries: start.deliveries,
+      now,
+    },
+    dependencies.connection,
+  );
+  if (created === null) {
+    notInDatabase();
+    return planRefused("product_not_in_database", fields);
+  }
+  logger.info(
+    {
+      draft_id: created.draftId,
+      country_iso: countryIso,
+      mode,
+      deliveries: start.deliveries,
+    },
+    "checkout.plan_started",
+  );
+  return seeOther(`/${start.locale}/checkout`, [
+    checkoutCookieHeader(created.token),
+    basketCookieHeader(1),
+  ]);
+}
+
+async function startFromFields(
+  request: Request,
+  fields: Record<string, string> | null,
+  dependencies: StartDependencies,
+): Promise<Response> {
+  if (fields?.["kind"] === "subscription") {
+    return startPlan(fields, dependencies);
+  }
   const parsed = CheckoutStartSchema.safeParse(fields ?? undefined);
   if (!parsed.success) {
     refused("invalid_selection");
@@ -248,7 +466,7 @@ export async function startCheckout(
       "checkout.closed",
     );
     return basket === null
-      ? seeOther(await backTo(fields))
+      ? seeOther(closedEntryPath(locale, countryIso, start.sku))
       : refuseIntoBasket(basket, locale, "closed", countryIso, now, connection);
   }
   if (basket !== null && basket.mode !== mode) {
@@ -273,8 +491,20 @@ export async function startCheckout(
   }
 
   // The product page offers a date only when the destination is live (spec 009 AC-8); in `demo`
-  // and `test` step 1 shows the demo calendar, so a posted date is not carried over.
-  const deliveryDate = mode === "live" ? (start.date ?? null) : null;
+  // and `test` step 1 shows the demo calendar, so a posted date is not carried over. A live date
+  // the destination cannot deliver at `now` (a day already past, a closed Sunday, a holiday, a
+  // passed cutoff: a cached page can still show one) is refused here, never stored: the line
+  // starts with no date and step 1 asks for one (TASK-504).
+  const postedDate = mode === "live" ? (start.date ?? null) : null;
+  const dateRefusal =
+    postedDate === null ? null : dateRefusalReason(countryIso, postedDate, now);
+  if (dateRefusal !== null) {
+    logger.info(
+      { reason_key: dateRefusal, country_iso: countryIso, mode },
+      "checkout.date_refused",
+    );
+  }
+  const deliveryDate = dateRefusal === null ? postedDate : null;
   const selection = {
     countryIso,
     sku: start.sku,
@@ -300,7 +530,12 @@ export async function startCheckout(
         connection,
       );
     }
-    refused("no_price");
+    if (error instanceof EnvValidationError) {
+      // A deployment without `QUOTE_SIGNING_SECRET` cannot sign a price, so every start is sent
+      // back to the product page: an operator's fault, not the buyer's, and loud (TASK-504). The
+      // code is the one field, so nothing of the secret can reach a log.
+      logger.error({ code: "quote_signing_unavailable" }, "checkout.refused");
+    } else refused("no_price");
     return seeOther(await backTo(fields));
   }
 
@@ -364,7 +599,7 @@ export async function startCheckout(
       return seeOther(destination, [basketCookieHeader(appended.position)]);
     }
     if (appended.status === "missing") {
-      refused("product_not_in_database");
+      notInDatabase();
       return seeOther(await backTo(fields));
     }
     // `placed`: placed between the read and the lock; a new basket below.
@@ -375,7 +610,7 @@ export async function startCheckout(
     connection,
   );
   if (created === null) {
-    refused("product_not_in_database");
+    notInDatabase();
     return seeOther(await backTo(fields));
   }
   logger.info(

@@ -44,7 +44,6 @@ import {
 } from "../../src/modules/i18n/messages.ts";
 import { HomeFaq } from "../../src/modules/ui/home/HomeFaq.tsx";
 import { HowItWorks } from "../../src/modules/ui/home/HowItWorks.tsx";
-import { OccasionDates } from "../../src/modules/ui/home/OccasionDates.tsx";
 import { ProofRow } from "../../src/modules/ui/home/ProofRow.tsx";
 import { SiteFooter } from "../../src/modules/ui/layout/SiteFooter.tsx";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
@@ -99,13 +98,8 @@ const GATED_PROMISE_KEYS: readonly string[] = [
   // carried `finder.cutoff` was retired by TASK-177).
   "nav.utility.cutoff",
   "nav.utility.cutoffShort",
-  // Header category row — `requiresDeliveryDates` in `headerCategoryItems()`.
-  "nav.category.sameDayDelivery",
-  "nav.category.sameDayShort",
   // Home FAQ's appended second sentence — `anyDeliveryDatesOpen()` in `HomeFaq`.
   "faq.whoDelivers.answerCutoff",
-  // Home occasion strip's third line — `anyDeliveryDatesOpen()` in `OccasionDates`.
-  "home.dates.orderBy",
   // Corridor guide, **live** state only: `corridor:check`'s `live-operations` rule refuses a
   // `live` content file for a destination with no `operations`; Poland has one since TASK-124, but
   // no `live` file exists (TASK-142) and no florist is signed, so no corridor is `live`.
@@ -116,6 +110,14 @@ const GATED_PROMISE_KEYS: readonly string[] = [
   // `pickerState()` allows only behind an active partner. The `preview` grid states no cutoff
   // time at all (spec 009 §14 A8), so it has no key here.
   "delivery.picker.live",
+  // The delivery countdown (spec 004 §14 A-founder-2026-10-24a item 10, AC-109; TASK-393):
+  // `DeliveryCountdown` renders only with slots, `nextDeliverySlots()` answers `null` unless the
+  // window is `live` (the picker's predicate above), and the line ships `hidden` until the
+  // browser finds it true for the visitor.
+  "delivery.countdown.tomorrow",
+  // A peak date's earlier order-by (spec 024 §5.3; TASK-497): the chip prints it only on a
+  // selectable date of a `live` grid, from the destination's own calendar row.
+  "delivery.peak.orderBy",
 ];
 
 describe("the message catalogues carry no claim we cannot make (AC-9, A19)", () => {
@@ -150,6 +152,25 @@ describe("the message catalogues carry no claim we cannot make (AC-9, A19)", () 
       for (const key of promisingIn(locale)) {
         expect(GATED_PROMISE_KEYS, `${locale} ${key}`).toContain(key);
       }
+    }
+  });
+
+  it("reads a monthly plan's schedule as no timing claim, and still a same-day promise as one", () => {
+    const claims = (text: string) =>
+      offences(text, FORBIDDEN_DELIVERY_PROMISE_TEXT);
+    for (const schedule of [
+      "we deliver on the same day each month.",
+      "und wir liefern jeden Monat am selben Tag.",
+      "a my dostarczamy co miesiąc tego samego dnia.",
+    ]) {
+      expect(claims(schedule), schedule).toEqual([]);
+    }
+    for (const promise of [
+      "Same day delivery.",
+      "Wir liefern am selben Tag.",
+      "Dostarczamy tego samego dnia.",
+    ]) {
+      expect(claims(promise), promise).toEqual(["delivery-timing claim"]);
     }
   });
 
@@ -196,7 +217,6 @@ const SURFACES: readonly {
   { name: "HomeFaq", of: () => <HomeFaq /> },
   { name: "HowItWorks", of: () => <HowItWorks /> },
   { name: "ProofRow", of: () => <ProofRow /> },
-  { name: "OccasionDates", of: (locale) => <OccasionDates locale={locale} /> },
 ];
 
 describe("the rendered chrome promises nothing (A19, AC-6)", () => {

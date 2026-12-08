@@ -91,7 +91,7 @@ const plLadder = pl.ladders.classic ?? [];
  * Poland is the one `live` destination and, since spec 004 §14 A19, a `live` destination with no
  * agreed `country.sunday_delivery` carries no `sunday` row at all — a surcharge for a day nobody
  * has agreed to work is the cutoff fabrication in money. What these cases exercise is the
- * *mechanism* (a dated row, never a multiplier; both rows when a peak day falls on a Sunday; the
+ * *mechanism* (a dated row, never a multiplier; one surcharge when a peak day falls on a Sunday; the
  * VAT re-split; the `+sunday@` price version), so they move to a destination that still carries
  * the row. `resolvePrice` reads the destination off the row set, so nothing else in them changes.
  */
@@ -486,15 +486,17 @@ describe("dateSurcharges: the amount on the date chip before selection (AC-16, T
     }
   });
 
-  it("reports both surcharges when a peak day falls on a Sunday", async () => {
-    // 14 Feb 2027 is a Sunday: a buyer choosing it pays both authored rows, and the chip has to
-    // show both amounts *before* the date is picked (`plan/07` §4).
+  it("reports one surcharge, the peak's, when a peak day falls on a Sunday (spec 024 AC-7)", async () => {
+    // 14 Feb 2027 is a Sunday: the peak surcharge replaces the Sunday one (spec 024 §13 Q3), so
+    // the chip shows one amount before the date is picked (`plan/07` §4).
     const found = await dateSurcharges(SURCHARGED, {
       from: VALENTINES,
       to: VALENTINES,
     });
 
-    expect(found.map((entry) => entry.kind)).toEqual(["peak_day", "sunday"]);
+    expect(found.map((entry) => [entry.kind, entry.amountMinor])).toEqual([
+      ["peak_day", de.peakDaySurchargeMinor],
+    ]);
   });
 
   it("enumerates a range one entry per (date, surcharge), in date order", async () => {
@@ -584,10 +586,10 @@ describe("resolvePrice includes the date's surcharges in the amount (AC-16)", ()
     expect(price.priceVersion).toContain("+sunday@");
   });
 
-  it("adds both rows when a peak day falls on a Sunday, and neither on a plain Monday", async () => {
+  it("adds the peak surcharge alone when a peak day falls on a Sunday, and none on a plain Monday (spec 024 AC-7)", async () => {
     const step = deLadder[0];
     if (step === undefined) throw new Error("no authored DE ladder");
-    const both = await resolvePrice({
+    const peak = await resolvePrice({
       productId: SKU,
       tierKey: "stems_11",
       countryIso: SURCHARGED,
@@ -600,19 +602,18 @@ describe("resolvePrice includes the date's surcharges in the amount (AC-16)", ()
       deliveryDate: MONDAY,
     });
 
-    expect(both.amountMinor).toBe(
+    expect(peak.amountMinor).toBe(
       sumMoney([
         { amountMinor: toMinor(step), currency: de.currency },
-        {
-          amountMinor: toMinor(de.sundaySurchargeMinor),
-          currency: de.currency,
-        },
         {
           amountMinor: toMinor(de.peakDaySurchargeMinor),
           currency: de.currency,
         },
       ]).amountMinor,
     );
+    expect(peak.surcharges.map((surcharge) => surcharge.kind)).toEqual([
+      "peak_day",
+    ]);
     expect(plain.amountMinor).toBe(step);
     expect(plain.surcharges).toEqual([]);
   });

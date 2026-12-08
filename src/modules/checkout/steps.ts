@@ -36,20 +36,32 @@
  */
 import { z } from "zod";
 
+import { CONSENT_WORDING_VERSION } from "@/config/basket-reminders";
 import { CHECKOUT_STEPS, type CheckoutStep } from "@/config/checkout";
 import type { CurrencyCode } from "@/config/currencies";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { logger } from "@/lib/logger";
+import type { AnalyticsContext } from "@/modules/analytics";
 import {
   IntegerMoneySchema,
   type Quote,
   listAddons,
   listTiers,
 } from "@/modules/catalog";
+import { recordBasketReminderConsent } from "@/modules/customers";
 import { MoneySchema } from "@/modules/i18n";
+import { isDisposableEmail } from "@/modules/risk";
 
+import {
+  type CheckoutAccess,
+  isUnsaveablePlaceKind,
+  recipientsFor,
+  savedRecipientValues,
+  signedInFor,
+} from "./account";
+import { addressFormModel } from "./address";
 import { assessBasket } from "./basket";
-import { lineDateStatus } from "./dates";
+import { checkoutFacts, lineDateStatus } from "./dates";
 import {
   type BasketLine,
   type Draft,
@@ -57,12 +69,17 @@ import {
   type DraftPatch,
   type LinePatch,
   LinePatchSchema,
+  clearDraftDetails,
   loadDraft,
   removeLine,
   saveDraft,
   saveLine,
+  withDraftConnection,
 } from "./draft";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
+import { planFirstDateStatus } from "./plan";
+import { currentPlanCheckoutMode } from "./plan-mode";
+import { type ReminderGate, basketReminderOffered } from "./reminders/offer";
 import {
   type QuoteCheck,
   deriveLineQuote,
@@ -71,11 +88,14 @@ import {
   verifyLineQuote,
 } from "./pricing";
 import {
-  CardAndBuyerStepSchema,
+  BuyerStepSchema,
   CardStepSchema,
   LinePositionSchema,
   RecipientStepSchema,
 } from "./schemas";
+
+/** Spec 021 §7: the step 3 email field's message for a disposable address. */
+export const CHECKOUT_RISK_EMAIL_KEY = "checkout.risk.emailLasting";
 
 /* -------------------------------------------------------------------------- */
 /* Outcomes                                                                    */
@@ -92,6 +112,21 @@ export type StepState =
   | { readonly status: "idle" }
   | { readonly status: "expired" }
   | { readonly status: "closed" }
+  /** Placement refused where the buyer stands (TASK-205): the daily cap, or unable to place. */
+  | { readonly status: "refused"; readonly reason: "cap" | "unable" }
+  /** Spec 047 (AC-14, TASK-447): the applied code stopped applying at placement. */
+  | {
+      readonly status: "discount_changed";
+      readonly code: string;
+      readonly old: { readonly amountMinor: number; readonly currency: string };
+      readonly new: { readonly amountMinor: number; readonly currency: string };
+    }
+  /** Spec 050 (AC-20; TASK-486): the friend's offer or the credit changed since step 4. */
+  | {
+      readonly status: "reductions_changed";
+      readonly old: { readonly amountMinor: number; readonly currency: string };
+      readonly new: { readonly amountMinor: number; readonly currency: string };
+    }
   | {
       readonly status: "invalid";
       readonly step: CheckoutStep;
@@ -122,6 +157,19 @@ export interface StepContext {
   readonly now?: () => Date;
   readonly connection?: DraftConnection;
   readonly flags?: CheckoutFlagReader;
+  /** Spec 047 (TASK-447): replaces the `checkout.discount_codes` reader (tests). */
+  readonly discountFlag?: (scope: {
+    readonly kind: "country";
+    readonly ref: string;
+  }) => Promise<boolean>;
+  /** Spec 023 (TASK-491): the request's analytics context, for placement only. */
+  readonly analytics?: AnalyticsContext;
+  /** Spec 034: the box's flag and review gate (injected by the suites). */
+  readonly reminderGate?: ReminderGate;
+  /** Spec 050 (TASK-485): the signed-in buyer's customer id, for store credit at placement. */
+  readonly sessionCustomerId?: string | null;
+  /** Spec 010 §14 A-founder-2026-10-22b (TASK-419): the buyer account, read by the route group. */
+  readonly access?: CheckoutAccess;
 }
 
 /** The posted form as plain values: repeated keys become arrays, Next's own keys are dropped. */
@@ -163,7 +211,10 @@ export function basketPath(locale: LocaleCode): string {
   return `/${locale}/basket`;
 }
 
-/** The first screen not yet saved: step 1 of every line, then step 2 of every line, then 3. */
+/**
+ * The first screen not yet saved (§14 A-founder-2026-10-25a item 1): step 1 of every line, then
+ * step 2 of every line, then step 3 "Your details" once (line 1), then step 4.
+ */
 export function firstIncompleteScreen(draft: {
   readonly lines: readonly Pick<BasketLine, "position" | "stepsCompleted">[];
   readonly buyerSaved: boolean;
@@ -174,10 +225,7 @@ export function firstIncompleteScreen(draft: {
   }
   const card = draft.lines.find((line) => line.stepsCompleted < 2);
   if (card !== undefined) return { step: "card", line: card.position };
-  const last = draft.lines.at(-1);
-  if (!draft.buyerSaved && last !== undefined) {
-    return { step: "card", line: last.position };
-  }
+  if (!draft.buyerSaved) return { step: "details", line: 1 };
   return { step: "review", line: 1 };
 }
 
@@ -244,6 +292,10 @@ async function prelude(context: StepContext): Promise<Prelude> {
   if (draft.purchaseId !== null) {
     return { done: redirect(`/${locale}/checkout/done`, 0) };
   }
+  // Spec 049: a placed plan holds its own snapshot; step 4 resumes its payment, nothing changes.
+  if (draft.plan?.subscriptionId != null) {
+    return { done: redirect(stepPath(locale, "review"), draft.lines.length) };
+  }
   return { draft, locale, now };
 }
 
@@ -275,14 +327,17 @@ async function linePrelude(
       ),
     };
   }
-  const mode = await currentCheckoutMode({
+  const modeRequest = {
     countryIso: line.countryIso,
     locale,
     ...(draft.buyer === null
       ? {}
       : { buyerCountry: draft.buyer.residenceCountry }),
     ...(context.flags === undefined ? {} : { flags: context.flags }),
-  });
+  };
+  const mode = await ((draft.plan ?? null) === null
+    ? currentCheckoutMode(modeRequest)
+    : currentPlanCheckoutMode(modeRequest));
   if (mode === "closed") {
     logger.info(
       { draft_id: draft.id, position: line.position, code: "mode_closed" },
@@ -457,6 +512,32 @@ async function saveLineAndGo(
 /* Step 1: saveRecipientStep                                                   */
 /* -------------------------------------------------------------------------- */
 
+/** Step 1's account fields (item 6, item 7), read beside the recipient schema, never inside it. */
+const ACCOUNT_RECIPIENT_FIELDS = ["fromSaved", "saveForNextTime"] as const;
+
+/**
+ * The recipient as stored, with the two account marks (items 6 and 7): `fromSaved` when the form
+ * was filled by "Use", `saveForNextTime` only for a ticked box of a signed-in buyer whose recipient
+ * is not a saved one and whose place kind may be saved. A tick from anyone else is ignored.
+ */
+function withAccountMarks<T extends { readonly placeKind: string }>(
+  recipient: T,
+  values: Readonly<Record<string, string | string[]>>,
+  saving: boolean,
+): T & { fromSaved?: true; saveForNextTime?: true } {
+  if (!saving) return recipient;
+  const fromSaved = values["fromSaved"] === "on";
+  const save =
+    !fromSaved &&
+    values["saveForNextTime"] === "on" &&
+    !isUnsaveablePlaceKind(recipient.placeKind);
+  return {
+    ...recipient,
+    ...(fromSaved ? { fromSaved: true as const } : {}),
+    ...(save ? { saveForNextTime: true as const } : {}),
+  };
+}
+
 /** Step 1 of one line, "Who are the flowers for?" (§2, AC-8, AC-9, AC-13; item 5). */
 export async function runRecipientStep(
   context: StepContext,
@@ -470,7 +551,7 @@ export async function runRecipientStep(
   if ("done" in found) return found.done;
   const { line, currency } = found;
   const parsed = RecipientStepSchema(line.countryIso, locale).safeParse(
-    withoutKeys(values, ["line"]),
+    withoutKeys(values, ["line", ...ACCOUNT_RECIPIENT_FIELDS]),
   );
   if (!parsed.success) {
     return render({
@@ -481,7 +562,22 @@ export async function runRecipientStep(
       values,
     });
   }
-  const { deliveryDate, ...recipient } = parsed.data;
+  const { deliveryDate, ...step } = parsed.data;
+  const recipient = withAccountMarks(
+    step,
+    values,
+    recipientsFor(context.access, draft.mode) !== null,
+  );
+  const planDate = await planDateRefusal(draft, line, deliveryDate, now);
+  if (planDate !== null) {
+    return render({
+      status: "invalid",
+      step: "recipient",
+      line: line.position,
+      errors: { deliveryDate: [{ key: planDate }] },
+      values,
+    });
+  }
   const next: BasketLine = { ...line, deliveryDate };
   const priced = await pricedPatch(
     line,
@@ -509,12 +605,40 @@ export async function runRecipientStep(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Step 2: saveCardAndBuyerStep                                                */
+/* Step 2: saveCardStep                                                        */
 /* -------------------------------------------------------------------------- */
 
-/** The add-ons on offer for the line's destination (AC-11): only those with an active price. */
-async function offeredAddonKeys(line: BasketLine): Promise<string[]> {
+/**
+ * The add-ons on offer for the line's destination (AC-11): only those with an active price. A plan
+ * has none (spec 049 §2 "No add-ons in a plan", AC-7).
+ */
+async function offeredAddonKeys(
+  draft: Draft,
+  line: BasketLine,
+): Promise<string[]> {
+  if ((draft.plan ?? null) !== null) return [];
   return (await listAddons(line.countryIso)).map((addon) => addon.key);
+}
+
+/**
+ * Why `date` cannot start the draft's plan at `now` (spec 049 AC-6), as a message key, or `null`
+ * (always for an order basket, whose date rules are the calendar's own).
+ */
+async function planDateRefusal(
+  draft: Draft,
+  line: BasketLine,
+  date: string,
+  now: Date,
+): Promise<string | null> {
+  const plan = draft.plan ?? null;
+  if (plan === null) return null;
+  const status = await planFirstDateStatus(
+    line.countryIso,
+    date,
+    plan.deliveries,
+    now,
+  );
+  return status.status === "gone" ? (status.reasonKey ?? null) : null;
 }
 
 function sameKeys(left: readonly string[], right: readonly string[]): boolean {
@@ -525,10 +649,11 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
 }
 
 /**
- * Step 2 of one line, "Your card and your details" (§2, AC-10, AC-11, AC-12; item 5): the card
- * and the line's add-ons, and on the **last** line's screen the buyer's fields too.
+ * Step 2 of one line, "Your card" (§2, AC-10, AC-11; §14 A-founder-2026-10-25a item 1): the card
+ * and the line's add-ons, on every line alike. The buyer's fields are step 3's; a saved buyer is
+ * never touched here, so a card changed after step 3 keeps them (AC-105).
  */
-export async function runCardAndBuyerStep(
+export async function runCardStep(
   context: StepContext,
   form: FormData,
 ): Promise<StepOutcome> {
@@ -545,52 +670,20 @@ export async function runCardAndBuyerStep(
       draft.lines.length,
     );
   }
-  const isLast = line.position === draft.lines.length;
-  const schemaContext = {
+  const parsed = CardStepSchema({
     locale,
-    offeredAddonKeys: await offeredAddonKeys(line),
-  };
-  const posted = withoutKeys(values, ["line"]);
-  let step: {
-    readonly cardMessage: string;
-    readonly signAs: string;
-    readonly addonKeys: readonly string[];
-  };
-  let draftPatch: DraftPatch = {};
-  if (isLast) {
-    const parsed = CardAndBuyerStepSchema(schemaContext).safeParse(posted);
-    if (!parsed.success) {
-      return render({
-        status: "invalid",
-        step: "card",
-        line: line.position,
-        errors: issuesOf(parsed.error),
-        values,
-      });
-    }
-    step = parsed.data;
-    draftPatch = {
-      buyer: {
-        email: parsed.data.email,
-        buyerName: parsed.data.buyerName,
-        buyerPhone: parsed.data.buyerPhone,
-        residenceCountry: parsed.data.residenceCountry,
-      },
-      buyerSaved: true,
-    };
-  } else {
-    const parsed = CardStepSchema(schemaContext).safeParse(posted);
-    if (!parsed.success) {
-      return render({
-        status: "invalid",
-        step: "card",
-        line: line.position,
-        errors: issuesOf(parsed.error),
-        values,
-      });
-    }
-    step = parsed.data;
+    offeredAddonKeys: await offeredAddonKeys(draft, line),
+  }).safeParse(withoutKeys(values, ["line"]));
+  if (!parsed.success) {
+    return render({
+      status: "invalid",
+      step: "card",
+      line: line.position,
+      errors: issuesOf(parsed.error),
+      values,
+    });
   }
+  const step = parsed.data;
   const addonKeys = [...step.addonKeys];
   const next: BasketLine = { ...line, addonKeys };
   const priced = await pricedPatch(
@@ -618,8 +711,111 @@ export async function runCardAndBuyerStep(
     },
     priced,
     2,
-    draftPatch,
   );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Step 3: saveBuyerStep                                                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Step 3, "Your details", once per order (§2, AC-12; §14 A-founder-2026-10-25a item 1): the
+ * buyer's email, name, optional phone and country of residence, saved on the basket.
+ *
+ * Not reachable before every line's steps 1 and 2: a post that arrives earlier (a crafted one, or
+ * a stale tab) writes nothing and goes to the first incomplete screen. Every line's destination
+ * is re-checked for its mode first, as a line runner checks its own. A refused post re-renders
+ * step 3 with its values and messages, writing nothing.
+ */
+export async function runBuyerStep(
+  context: StepContext,
+  form: FormData,
+): Promise<StepOutcome> {
+  const start = await prelude(context);
+  if ("done" in start) return start.done;
+  const { draft, locale, now } = start;
+  const count = draft.lines.length;
+  if (count === 0) return redirect(basketPath(locale), 0);
+  const first = firstIncompleteScreen({ lines: draft.lines, buyerSaved: true });
+  if (first.step !== "review") {
+    return redirect(stepPath(locale, first.step, first.line), count);
+  }
+  for (const line of draft.lines) {
+    const found = await linePrelude(context, draft, locale, line.position);
+    if ("done" in found) return found.done;
+  }
+  const values = formValues(form);
+  // AC-81: while a session counts, the email is the account's, whatever the form posted.
+  const signedIn = signedInFor(context.access, draft.mode);
+  if (signedIn !== null) values["email"] = signedIn.profile.email;
+  const parsed = BuyerStepSchema({ locale }).safeParse(
+    withoutKeys(values, ["line"]),
+  );
+  if (!parsed.success) {
+    return render({
+      status: "invalid",
+      step: "details",
+      line: 1,
+      errors: issuesOf(parsed.error),
+      values,
+    });
+  }
+  // Spec 021 §5.2 "Disposable email" (AC-2; TASK-493): in `test` and `live` only, a disposable
+  // address is refused on the field, every value kept and nothing written; a relay passes.
+  if (
+    (draft.mode === "test" || draft.mode === "live") &&
+    isDisposableEmail(parsed.data.email)
+  ) {
+    return render({
+      status: "invalid",
+      step: "details",
+      line: 1,
+      errors: { email: [{ key: CHECKOUT_RISK_EMAIL_KEY }] },
+      values,
+    });
+  }
+  // Spec 034 (AC-8): the box's state is recorded only where the box was offered, before the buyer
+  // is saved (so a changed email still finds the old one), in the same transaction.
+  const offered = await basketReminderOffered(locale, context.reminderGate);
+  const given = values["basketReminder"] === "on";
+  const saved = await withDraftConnection(
+    context.connection,
+    async (executor) => {
+      if (offered) {
+        await recordBasketReminderConsent(executor, {
+          draftId: draft.id,
+          given,
+          email: parsed.data.email,
+          locale,
+          wordingVersion: CONSENT_WORDING_VERSION,
+          now,
+        });
+      }
+      return saveDraft(
+        draft.id,
+        { buyer: parsed.data, buyerSaved: true, locale },
+        now,
+        { executor },
+      );
+    },
+  );
+  if (!saved) return redirect(stepPath(locale, "details"), count);
+  logger.info(
+    { draft_id: draft.id, step: "details", mode: draft.mode },
+    "checkout.step_saved",
+  );
+  if (offered) {
+    logger.info({ given }, "basket_reminder.consent");
+  }
+  // A line whose price notice is open is where the buyer confirms first (§2 "Money").
+  const noticeLine = draft.lines.find(
+    (line) =>
+      linePriceChange({ quote: line.quote, lastSeen: line.lastSeen }) !== null,
+  );
+  if (noticeLine !== undefined) {
+    return redirect(stepPath(locale, "recipient", noticeLine.position), count);
+  }
+  return redirect(stepPath(locale, "review"), count);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -848,7 +1044,7 @@ export async function runUpdateSelection(
     }
     case "addAddon":
     case "removeAddon": {
-      const offered = await offeredAddonKeys(line);
+      const offered = await offeredAddonKeys(draft, line);
       if (update.intent === "addAddon" && !offered.includes(update.addonKey)) {
         return invalid("addonKeys", "checkout.error.addonUnavailable");
       }
@@ -864,6 +1060,13 @@ export async function runUpdateSelection(
       break;
     }
     case "date": {
+      const planDate = await planDateRefusal(
+        draft,
+        line,
+        update.deliveryDate,
+        now,
+      );
+      if (planDate !== null) return invalid("deliveryDate", planDate);
       patch = { deliveryDate: update.deliveryDate };
       next = { ...line, deliveryDate: update.deliveryDate };
       break;
@@ -920,7 +1123,7 @@ export async function runUpdateLine(
   const { line, currency } = found;
   const parsed = UpdateLineSchema.safeParse(withoutKeys(values, ["line"]));
   const tiers = parsed.success ? await listTiers(line.sku) : [];
-  const offered = parsed.success ? await offeredAddonKeys(line) : [];
+  const offered = parsed.success ? await offeredAddonKeys(draft, line) : [];
   if (
     !parsed.success ||
     !tiers.some((tier) => tier.tierKey === parsed.data.tierKey) ||
@@ -997,8 +1200,13 @@ export async function runUseNextDate(
       : basketPath(locale);
   if (
     !parsed.success ||
-    lineDateStatus(line.countryIso, parsed.data.deliveryDate, now).status !==
-      "ok"
+    lineDateStatus(
+      line.countryIso,
+      parsed.data.deliveryDate,
+      now,
+      await checkoutFacts(line.countryIso, draft.mode, now),
+    ).status !== "ok" ||
+    (await planDateRefusal(draft, line, parsed.data.deliveryDate, now)) !== null
   ) {
     return redirect(back, draft.lines.length);
   }
@@ -1068,4 +1276,102 @@ export async function runRemoveLine(
     "checkout.basket_line_removed",
   );
   return redirect(basketPath(locale), left);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Accounts at checkout (spec 010 §14 A-founder-2026-10-22b, TASK-419)         */
+/* -------------------------------------------------------------------------- */
+
+/** "Use" on a line's step 1: the saved recipient's id, from the POST body only (item 6). */
+export const UseSavedRecipientSchema = z
+  .object({ line: LinePositionSchema, savedRecipientId: z.uuid() })
+  .strict();
+
+/**
+ * "Use {name}, {city}" (item 6, AC-83). The id must be one of the session's saved recipients with
+ * the line's destination country; anything else writes nothing and goes back to that step 1. A
+ * use sets that recipient's `last_used_at` through spec 018's seam and draws step 1 again filled
+ * with exactly the name, phone, address lines, postcode and city (the echo of a refused post, so
+ * every field stays editable and the buyer still chooses the place kind). The draft's recipient is
+ * written when the buyer saves step 1, with `fromSaved` set.
+ */
+export async function runUseSavedRecipient(
+  context: StepContext,
+  form: FormData,
+): Promise<StepOutcome> {
+  const start = await prelude(context);
+  if ("done" in start) return start.done;
+  const { draft, locale } = start;
+  const values = formValues(form);
+  const found = await linePrelude(context, draft, locale, values["line"]);
+  if ("done" in found) return found.done;
+  const { line } = found;
+  const back = redirect(
+    stepPath(locale, "recipient", line.position),
+    draft.lines.length,
+  );
+  const recipients = recipientsFor(context.access, draft.mode);
+  const parsed = UseSavedRecipientSchema.safeParse({
+    line: values["line"],
+    savedRecipientId: values["savedRecipientId"],
+  });
+  const listed =
+    recipients === null || !parsed.success
+      ? undefined
+      : recipients.profile.savedRecipients.find(
+          (entry) =>
+            entry.id === parsed.data.savedRecipientId &&
+            entry.countryIso2 === line.countryIso,
+        );
+  const taken =
+    listed === undefined || context.access?.takeSavedRecipient === undefined
+      ? null
+      : await context.access.takeSavedRecipient(listed.id);
+  const model = addressFormModel(line.countryIso);
+  if (
+    taken === null ||
+    taken.countryIso2 !== line.countryIso ||
+    model.status !== "open"
+  ) {
+    logger.info(
+      { draft_id: draft.id, position: line.position, code: "refused" },
+      "checkout.saved_recipient_refused",
+    );
+    return back;
+  }
+  logger.info(
+    { draft_id: draft.id, position: line.position, mode: draft.mode },
+    "checkout.saved_recipient_used",
+  );
+  return render({
+    status: "invalid",
+    step: "recipient",
+    line: line.position,
+    errors: {},
+    values: {
+      ...(line.deliveryDate === null
+        ? {}
+        : { deliveryDate: line.deliveryDate }),
+      ...savedRecipientValues(
+        taken,
+        model.fields.map((field) => field.field),
+      ),
+      fromSaved: "on",
+    },
+  });
+}
+
+/**
+ * "Not you? Sign out" after the session is gone (item 5, AC-82): the draft forgets the buyer and
+ * every line's recipient and card, keeps the bouquets, and the checkout renders as for a guest.
+ */
+export async function runSignOutFromCheckout(
+  context: StepContext,
+): Promise<StepOutcome> {
+  const start = await prelude(context);
+  if ("done" in start) return start.done;
+  const { draft, locale, now } = start;
+  await clearDraftDetails(draft.id, now, context.connection);
+  logger.info({ draft_id: draft.id, mode: draft.mode }, "checkout.signed_out");
+  return redirect(`/${locale}/checkout`, draft.lines.length);
 }
