@@ -107,6 +107,10 @@ Reds that are real defects or spec conflicts, left red (not papered over):
   jobs and outbox lists fixed and re-run green. Stopped at the turn limit before chunks ag..ai,
   the email snapshots, url-pii, zod-boundaries and the build; left reds in the PR description.
 
+- 2026-12-08: part 6 (PR 639, branch `task/TASK-522-main-reds-6`, worktree `fo-wt-522f`) on main
+  65dae3bb2: row 523's ninth cell, four briefs' Result last, six `captureAlert` calls through ops,
+  url-pii keys, zod parsers, email snapshots, admin pins; chunks re-run one by one.
+
 ## Result
 
 Cheap gates on head: typecheck 0, lint 0, format:check 0, check:no-db 0, i18n:check 0,

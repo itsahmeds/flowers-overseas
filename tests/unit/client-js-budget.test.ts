@@ -1238,7 +1238,8 @@ describe("segmentLeaks: no client chunk carries the locale rows (spec 003 AC-52 
   });
 
   it("reads its probes from locales.data.ts: German and Polish segments English does not share", () => {
-    expect(probes).toHaveLength(16);
+    // 21 since the reviews (TASK-373), business (TASK-479) and plan (TASK-482) segments.
+    expect(probes).toHaveLength(21);
     expect(probes).toContainEqual({
       locale: "de",
       key: "howItWorks",
