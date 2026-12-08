@@ -1,0 +1,1 @@
+| 2026-12-08 | none | Founder: "preselect the earliest date". When checkout step 1 opens with no date carried from the product page, the earliest date the line can be delivered is selected (still editable), so a phone purchase takes 7 taps as spec 004 AC-108 requires ("loads checkout step 1 with a date selected"). | Morning report question: 8 taps against 7 |
