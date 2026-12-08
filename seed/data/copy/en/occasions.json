@@ -41,14 +41,12 @@
       "locale": "en",
       "name": "Love and romance",
       "slug": "love-and-romance",
-      "descriptionMd": "Red roses are what most people send, and we keep the list short because this is not an occasion for a lucky dip. Twelve, eighteen or twenty-four stems, or peonies in their few weeks. Valentine's Day has its own cutoff and its own surcharge, both shown before you pay rather than after. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Red roses are what most people send, and we keep the list short because this is not an occasion for a lucky dip. Eleven, fifteen or twenty-one stems, or peonies in their few weeks. Valentine's Day has its own cutoff and its own surcharge, both shown before you pay rather than after. Every order is made by hand and delivered in person by our florist in the recipient's city.",
       "seoTitle": "Romantic flower delivery across Europe",
-      "seoDescription": "Red roses in twelve, eighteen or twenty-four stems, and peonies in season. Valentine's cutoffs and surcharges shown before you pay.",
+      "seoDescription": "Red roses in eleven, fifteen or twenty-one stems, and peonies in season. Valentine's cutoffs and surcharges shown before you pay.",
       "translationStatus": "human",
-      "reviewed": true,
-      "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
-      "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "502db66c17918df302e5687c02a6fa026f31327266b739748990b499e884faa5"
+      "reviewed": false,
+      "sourceHash": "fa69619dbe4924c036b07879a7374b4423fc355070ad625281b8b22e001f7353"
     },
     {
       "entity": "occasion",
