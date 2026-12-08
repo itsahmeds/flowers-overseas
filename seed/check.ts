@@ -162,6 +162,7 @@ import {
   wordCount,
 } from "./copy.ts";
 import { staleProjections } from "./project.ts";
+import { offeredStemCounts, stemCountProblems } from "./stem-counts.ts";
 import { seedProductTierRecords } from "./schema/catalogue.ts";
 import type { SeedCopy } from "./schema/copy.ts";
 import {
@@ -1902,6 +1903,30 @@ function headCopyProblems(
   return problems;
 }
 
+/**
+ * `copy/stem-count-offered` (TASK-534, QA-09): a product's copy names only the stem counts its
+ * tiers are sold in, and a hub's only counts some product in it is sold in, in every locale
+ * (`seed/stem-counts.ts`). One line per field and count, naming the file, key, locale and field.
+ */
+function stemCountCopyProblems(parsed: Parsed): SeedProblem[] {
+  const offered = offeredStemCounts({
+    products: parsed.products,
+    tierGroups: parsed.tierGroups,
+    categories: parsed.categories,
+    productsInCategory,
+  });
+  return [...parsed.copy].flatMap(([path, rows]) => {
+    const locale = path.split("/")[1] ?? "";
+    return stemCountProblems(rows, offered).map((problem) => ({
+      family: "copy" as const,
+      file: dataFile(path),
+      key: `${problem.key} (${locale})`,
+      rule: "stem-count-offered",
+      message: `\`${problem.field}\` names ${String(problem.named)} stems, but it is sold in ${problem.offered.join(", ")}: the sizes on sale are the source of truth (spec 005 §14 A-founder-2026-10-14c; TASK-534)`,
+    }));
+  });
+}
+
 function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
   const problems: SeedProblem[] = [];
 
@@ -1980,6 +2005,7 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
   }
 
   problems.push(...checkHubIntros(tree, parsed));
+  problems.push(...stemCountCopyProblems(parsed));
 
   // The thin-content guard of §6, across the whole locale: two products sharing a description is
   // the failure `plan/02` §4.2 names as the real ranking risk of a programmatic catalogue.
