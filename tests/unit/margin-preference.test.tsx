@@ -144,10 +144,6 @@ describe("the disclosure copy (§2.6, Appendix A)", () => {
         expect(meta[key], `${locale} ${key}`).toEqual({
           source,
           sourceHash: expect.stringMatching(/^[0-9a-f]{64}$/u) as unknown,
-          // TASK-405 kept the listing toolbar's line `retained` in `en` until its page reads it.
-          ...(locale === "en" && key === "shop.toolbar.disclosureWithMargin"
-            ? { retained: true }
-            : {}),
         });
       }
     }
