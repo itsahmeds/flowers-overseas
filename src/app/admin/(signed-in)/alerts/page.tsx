@@ -12,6 +12,7 @@
 import type { ReactElement } from "react";
 
 import { ALERT_LOG_REFRESH_MS } from "@/config/alerts";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { alertHeartbeatUrl, ALERT_HEARTBEAT_URL_KEY } from "@/lib/env.alerts";
 import { appEnvironment } from "@/lib/env.schema";
 import {
@@ -217,7 +218,7 @@ export default async function AdminAlertsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("alerts.view");
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const filter = AlertListFilterSchema.parse({
     status: first(query["status"]),
     severity: first(query["severity"]),

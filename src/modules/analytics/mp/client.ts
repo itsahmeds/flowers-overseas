@@ -35,8 +35,10 @@ export interface PostMpOptions {
 
 function mpUrl(path: string, target: MpTarget): string {
   const url = new URL(path, MP_ORIGIN);
-  url.searchParams.set("measurement_id", target.measurementId);
-  url.searchParams.set("api_secret", target.apiSecret);
+  url.search = new URLSearchParams({
+    measurement_id: target.measurementId,
+    api_secret: target.apiSecret,
+  }).toString();
   return url.toString();
 }
 

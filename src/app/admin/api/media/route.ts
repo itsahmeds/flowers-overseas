@@ -13,6 +13,7 @@
  */
 import { MEDIA_UPLOAD_CONFIG } from "@/config/media-upload";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import {
   type UploadResult,
   adminRequestId,
@@ -98,24 +99,22 @@ export async function POST(request: Request): Promise<Response> {
   if (body === undefined) {
     return answer(request, { ok: false, reason: "too_large" });
   }
-  let form: FormData;
+  let upload: UploadForm;
   try {
-    form = await new Response(body, {
-      headers: { "content-type": request.headers.get("content-type") ?? "" },
-    }).formData();
+    upload = UploadFormSchema.parse(
+      await new Response(body, {
+        headers: { "content-type": request.headers.get("content-type") ?? "" },
+      }).formData(),
+    );
   } catch {
     return answer(request, { ok: false, reason: "empty" });
   }
-  const file = form.get("file");
-  if (!(file instanceof Blob) || file.size === 0) {
+  const file = upload.files["file"];
+  if (file === undefined || file.size === 0) {
     return answer(request, { ok: false, reason: "empty" });
   }
   if (file.size > MEDIA_UPLOAD_CONFIG.maxBytes) {
     return answer(request, { ok: false, reason: "too_large" });
-  }
-  const fields: Record<string, string> = {};
-  for (const [key, value] of form.entries()) {
-    if (typeof value === "string" && !key.startsWith("$")) fields[key] = value;
   }
   const result = await uploadPhoto(
     {
@@ -123,8 +122,8 @@ export async function POST(request: Request): Promise<Response> {
       requestId: await adminRequestId(),
       roles: session.roles,
     },
-    fields,
-    new Uint8Array(await file.arrayBuffer()),
+    upload.fields,
+    BytesSchema.parse(await file.arrayBuffer()),
   );
   return answer(request, result);
 }

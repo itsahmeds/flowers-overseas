@@ -36,6 +36,7 @@ import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { BytesSchema } from "@/lib/boundary";
 import { logger as defaultLogger, type Logger } from "@/lib/logger";
 import { raiseLegacyAlert } from "@/modules/ops";
 import type { Storage } from "@/lib/storage";
@@ -415,7 +416,7 @@ async function readObject(
       `invoice read: the private bucket answered ${String(response.status)}`,
     );
   }
-  return new Uint8Array(await response.arrayBuffer());
+  return BytesSchema.parse(await response.arrayBuffer());
 }
 
 /**

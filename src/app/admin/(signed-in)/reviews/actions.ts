@@ -15,6 +15,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { invalidate } from "@/lib/cache";
 import { logger } from "@/lib/logger";
 import { adminRequestId, requirePermission } from "@/modules/admin";
@@ -50,14 +51,13 @@ async function enqueueRatingRefresh(partnerId: string): Promise<void> {
 
 export async function moderateReviewAction(formData: FormData): Promise<void> {
   const session = await requirePermission("reviews.moderate");
-  const id = z.uuid().safeParse(formData.get("reviewId"));
+  const posted = FormFieldsSchema.parse(formData);
+  const id = z.uuid().safeParse(posted["reviewId"]);
   if (!id.success) redirect("/admin/reviews");
   const fields = Object.fromEntries(
-    [...formData.entries()].filter(
+    Object.entries(posted).filter(
       ([key, value]) =>
-        ["action", "reason", "note", "text"].includes(key) &&
-        typeof value === "string" &&
-        value !== "",
+        ["action", "reason", "note", "text"].includes(key) && value !== "",
     ),
   );
   const parsed = ModerationActionSchema.safeParse(fields);

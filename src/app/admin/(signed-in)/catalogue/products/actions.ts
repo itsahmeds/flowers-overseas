@@ -14,6 +14,7 @@ import { z } from "zod";
 
 import { requestRankSignals } from "@/jobs/rank-signals-enqueue";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import {
   type CatalogueActor,
   type CatalogueRefusal,
@@ -36,7 +37,7 @@ import {
 const BASE = "/admin/catalogue/products";
 
 function text(form: FormData, name: string): string {
-  const value = form.get(name);
+  const value = FormFieldsSchema.parse(form)[name];
   return typeof value === "string" ? value.trim() : "";
 }
 
@@ -44,7 +45,7 @@ const Count = z.coerce.number().int().min(0).max(999);
 const SkuParam = z.string().regex(/^FO-(?:BQ|AR|PT|FN|GS)-\d{3}$/u);
 
 function skuOf(form: FormData): string {
-  const sku = SkuParam.safeParse(text(form, "sku"));
+  const sku = SkuParam.safeParse(FormFieldsSchema.parse(form)["sku"]?.trim());
   return sku.success ? sku.data : "";
 }
 
@@ -73,7 +74,7 @@ function supplierFrom(
   actor: CatalogueActor,
   payouts: { tierKey: string | null; payoutText: string }[],
 ): { partnerId: string; payouts: typeof payouts } | undefined {
-  const partnerId = text(form, "supplierId");
+  const partnerId = (FormFieldsSchema.parse(form)["supplierId"] ?? "").trim();
   if (
     partnerId === "" ||
     !can(actor.roles, "catalogue.supplier") ||

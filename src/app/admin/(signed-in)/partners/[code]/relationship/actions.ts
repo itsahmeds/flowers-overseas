@@ -12,6 +12,7 @@
 
 import { redirect } from "next/navigation";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import { wallClockToInstant } from "@/modules/i18n";
 import {
@@ -29,13 +30,7 @@ import { PartnerCodeSchema } from "../../view";
 import { type CrmForm, crmErrorsParam } from "./view";
 
 function fields(formData: FormData): Record<string, string> {
-  const entries: [string, string][] = [];
-  for (const [key, value] of formData.entries()) {
-    if (!key.startsWith("$") && typeof value === "string") {
-      entries.push([key, value]);
-    }
-  }
-  return Object.fromEntries(entries);
+  return FormFieldsSchema.parse(formData);
 }
 
 function tabOf(code: unknown): string {

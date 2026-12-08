@@ -14,6 +14,7 @@ import type { ReactElement, ReactNode } from "react";
 import { z } from "zod";
 
 import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -732,7 +733,7 @@ export default async function AdminReferralsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("referrals.view");
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const now = new Date();
   const zone = session.timeZone;
   const parsedDays = parseFinanceRange(query, zone, now);

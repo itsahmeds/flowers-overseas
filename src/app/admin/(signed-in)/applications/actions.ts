@@ -12,6 +12,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import {
   type ApplicationCommandResult,
@@ -21,13 +22,7 @@ import {
 } from "@/modules/partners";
 
 function fields(formData: FormData): Record<string, string> {
-  const entries: [string, string][] = [];
-  for (const [key, value] of formData.entries()) {
-    if (!key.startsWith("$") && typeof value === "string") {
-      entries.push([key, value]);
-    }
-  }
-  return Object.fromEntries(entries);
+  return FormFieldsSchema.parse(formData);
 }
 
 function pageOf(id: unknown): string {

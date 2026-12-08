@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import { adminRequestId, adminT, can, requireAdminPage } from "@/modules/admin";
 import { formatDate } from "@/modules/i18n";
 import { orderReference } from "@/modules/orders";
@@ -57,7 +58,7 @@ export default async function AdminReviewPage({
     (executor) => reviewDetail(executor, id.data),
   );
   if (review === null) notFound();
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const result = RESULTS.find((code) => code === query["result"]);
   const reference =
     review.order_id === null ? "" : orderReference(review.order_id);

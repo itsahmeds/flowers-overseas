@@ -9,6 +9,7 @@
  * and answered as an attachment with `Cache-Control: no-store, private` and
  * `X-Robots-Tag: noindex, nofollow`. Nothing is written to disk or R2 and nothing is logged.
  */
+import { UrlQuerySchema } from "@/lib/boundary";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import { todayIn } from "@/modules/admin/finance";
@@ -32,7 +33,7 @@ const refused = (): Response =>
 
 export async function GET(request: Request): Promise<Response> {
   const session = await requirePermission("finance.export");
-  const params = new URL(request.url).searchParams;
+  const params = UrlQuerySchema.parse(new URL(request.url).searchParams);
   const parsed = SupplyExportQuerySchema.safeParse({
     country: params.get("country") ?? undefined,
     partner: params.get("partner") ?? undefined,

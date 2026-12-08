@@ -7,6 +7,11 @@
  */
 import { redirect } from "next/navigation";
 
+import {
+  BoundLocaleSchema,
+  BoundTokenSchema,
+  FormFieldsSchema,
+} from "@/lib/boundary";
 import { logger } from "@/lib/logger";
 import { routableLocale } from "@/modules/i18n";
 import { withExecutor } from "@/modules/orders";
@@ -48,21 +53,23 @@ export async function submitReviewAction(
   token: string,
   form: FormData,
 ): Promise<void> {
-  const routable = routableLocale(locale);
+  const routable = routableLocale(BoundLocaleSchema.parse(locale));
   if (routable === undefined) return;
+  const link = BoundTokenSchema.parse(token);
   const base = `/${routable.code}/review`;
-  const text = form.get("text");
+  const posted = FormFieldsSchema.parse(form);
+  const text = posted["text"];
   const parsed = ReviewSubmissionSchema.safeParse({
-    rating: form.get("rating") ?? undefined,
-    text: typeof text === "string" ? text : undefined,
-    showFirstName: form.get("showFirstName") === "on",
+    rating: posted["rating"],
+    text,
+    showFirstName: posted["showFirstName"] === "on",
   });
   if (!parsed.success) {
     const fields = new Set(parsed.error.issues.map((issue) => issue.path[0]));
     const params = new URLSearchParams({
       error: fields.has("rating") ? "rating" : "long",
     });
-    const rating = Number.parseInt(String(form.get("rating") ?? ""), 10);
+    const rating = Number.parseInt(posted["rating"] ?? "", 10);
     if (!fields.has("rating") && rating >= 1 && rating <= 5) {
       // The chosen star comes back preselected: a digit, never the text.
       params.set("r", String(rating));
@@ -70,13 +77,13 @@ export async function submitReviewAction(
     if (fields.has("text")) {
       params.set(
         "count",
-        String(typeof text === "string" ? graphemeCount(text.trim()) : 0),
+        String(text === undefined ? 0 : graphemeCount(text.trim())),
       );
     }
-    redirect(`${base}/${token}?${params.toString()}`);
+    redirect(`${base}/${link}?${params.toString()}`);
   }
   const outcome = await withExecutor(undefined, "review.submit", (executor) =>
-    submitReview(executor, token, parsed.data, new Date()),
+    submitReview(executor, link, parsed.data, new Date()),
   );
   if (outcome.kind === "thanks") {
     logger.info(
@@ -88,14 +95,14 @@ export async function submitReviewAction(
     redirect(`${base}/${THANKS}`);
   }
   // Used or gone: the same GET shows the matching page, and nothing was written.
-  redirect(`${base}/${token}`);
+  redirect(`${base}/${link}`);
 }
 
 export async function optOutAction(
   locale: string,
   token: string,
 ): Promise<void> {
-  const routable = routableLocale(locale);
+  const routable = routableLocale(BoundLocaleSchema.parse(locale));
   if (routable === undefined) return;
   await withExecutor(undefined, "review.opt_out", (executor) =>
     optOutOfReviewInvites(executor, token, new Date()),

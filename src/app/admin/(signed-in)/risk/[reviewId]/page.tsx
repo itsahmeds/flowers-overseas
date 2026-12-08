@@ -19,6 +19,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -201,7 +202,9 @@ export default async function AdminRiskReviewPage({
 }): Promise<ReactElement> {
   const session = await requireAdminPage("risk.review");
   const { reviewId } = await params;
-  const result = ResultSchema.parse((await searchParams)["result"]);
+  const result = ResultSchema.parse(
+    SearchParamsSchema.parse(await searchParams)["result"],
+  );
   const actor = { userId: session.userId, requestId: await adminRequestId() };
   const run = adminRiskTransaction({ ...actor, action: "risk.read" });
   const review = await run((executor) => reviewDetail(executor, reviewId));

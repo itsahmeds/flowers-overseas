@@ -11,6 +11,7 @@
 import type { ReactElement } from "react";
 
 import { activeCountries } from "@/config/countries";
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -73,7 +74,7 @@ export default async function AdminBusinessEnquiriesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("business.manage");
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const filter = BusinessEnquiryFilterSchema.parse({
     status: first(query["status"]),
     destination: first(query["destination"]),

@@ -24,6 +24,7 @@
 import type { z } from "zod";
 
 import { currencyConfig, isCurrencyCode } from "@/config/currencies";
+import { JsonTextSchema } from "@/lib/boundary";
 
 import { intentMetadataFor } from "../stripe/params.ts";
 import {
@@ -268,13 +269,9 @@ function failureFor(status: number, code: string | undefined): ProviderFailure {
   return providerFailure("rejected", code);
 }
 
-function errorCodeOf(text: string): string | undefined {
-  try {
-    const error = AirwallexErrorSchema.safeParse(JSON.parse(text));
-    return error.success ? error.data.code : undefined;
-  } catch {
-    return undefined;
-  }
+function errorCodeOf(json: unknown): string | undefined {
+  const error = AirwallexErrorSchema.safeParse(json);
+  return error.success ? error.data.code : undefined;
 }
 
 function isDuplicate(result: unknown): boolean {
@@ -329,10 +326,10 @@ export function createAirwallexProvider(
         init.body = airwallexJson(options.body);
       }
       let response: Response;
-      let text: string;
+      let body: ReturnType<typeof JsonTextSchema.safeParse>;
       try {
         response = await fetchImpl(url, init);
-        text = await response.text();
+        body = JsonTextSchema.safeParse(await response.text());
       } catch {
         return providerFailure("unavailable");
       }
@@ -340,14 +337,14 @@ export function createAirwallexProvider(
         tokens.invalidate(token);
         continue;
       }
-      if (!response.ok) return failureFor(response.status, errorCodeOf(text));
-      let json: unknown;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        throw new AirwallexResponseInvalid(path);
+      if (!response.ok) {
+        return failureFor(
+          response.status,
+          body.success ? errorCodeOf(body.data) : undefined,
+        );
       }
-      const parsed = schema.safeParse(json);
+      if (!body.success) throw new AirwallexResponseInvalid(path);
+      const parsed = schema.safeParse(body.data);
       if (!parsed.success) throw new AirwallexResponseInvalid(path);
       return parsed.data;
     }

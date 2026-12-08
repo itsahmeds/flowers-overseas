@@ -11,6 +11,7 @@
  */
 import { CONTRACTS_CONFIG } from "@/config/contracts";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import { partnerHead } from "@/modules/partners";
 import { uploadContract } from "@/modules/partners/contracts";
@@ -86,19 +87,18 @@ export async function POST(
   );
   if (body === undefined)
     return back(head.code, { result: "rule", rule: "too_large" });
-  let form: FormData;
+  let upload: UploadForm;
   try {
-    form = await new Response(body, {
-      headers: { "content-type": request.headers.get("content-type") ?? "" },
-    }).formData();
+    upload = UploadFormSchema.parse(
+      await new Response(body, {
+        headers: { "content-type": request.headers.get("content-type") ?? "" },
+      }).formData(),
+    );
   } catch {
     return back(head.code, { result: "rule", rule: "not_pdf" });
   }
-  const file = form.get("file");
-  const fields: Record<string, string> = {};
-  for (const [key, value] of form.entries()) {
-    if (typeof value === "string" && !key.startsWith("$")) fields[key] = value;
-  }
+  const file = upload.files["file"];
+  const fields: Record<string, string> = { ...upload.fields };
   // The page carries the current row of each superseding kind it showed; the chosen kind's one
   // is the upload's `expectedCurrentId` (a newer upload meanwhile is `version_conflict`).
   const expectedField =
@@ -109,10 +109,10 @@ export async function POST(
         : undefined;
   fields["expectedCurrentId"] =
     expectedField === undefined ? "" : (fields[expectedField] ?? "");
-  if (!(file instanceof Blob) || file.size === 0) {
+  if (file === undefined || file.size === 0) {
     return back(head.code, { result: "invalid", err: "file:required" });
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const bytes = BytesSchema.parse(await file.arrayBuffer());
   const result = await uploadContract(actor, head.id, fields, bytes);
   if (result.ok) {
     return back(head.code, { result: "uploaded", entry: result.contractId });

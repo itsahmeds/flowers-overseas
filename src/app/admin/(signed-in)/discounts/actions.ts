@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { CURRENCY_CODES, isCurrencyCode } from "@/config/currencies";
+import { FormFieldsSchema, FormListsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -30,16 +31,13 @@ import { previewView } from "./view";
 
 /** The form's own fields; Next's `$ACTION_…` keys are dropped, multi-selects kept as arrays. */
 function fields(formData: FormData): DiscountFormFields {
-  const out: Record<string, string | string[]> = {};
-  for (const key of new Set(formData.keys())) {
-    if (key.startsWith("$")) continue;
-    const values = formData
-      .getAll(key)
-      .filter((value): value is string => typeof value === "string");
-    out[key] =
-      key === "countryIds" || key === "productIds" ? values : (values[0] ?? "");
-  }
-  return out;
+  const lists = FormListsSchema.parse(formData);
+  return Object.fromEntries(
+    Object.entries(lists).map(([key, values]) => [
+      key,
+      key === "countryIds" || key === "productIds" ? values : (values[0] ?? ""),
+    ]),
+  );
 }
 
 async function actor(
@@ -92,7 +90,7 @@ export async function updateDiscountCodeAction(
 ): Promise<DiscountFormState> {
   const session = await requirePermission("discounts.write");
   const typed = fields(formData);
-  const id = IdSchema.safeParse(formData.get("id"));
+  const id = IdSchema.safeParse(FormFieldsSchema.parse(formData)["id"]);
   if (!id.success) return { result: "not_found", errors: {} };
   const result = await updateDiscountCode(
     await actor(session.userId),
@@ -110,7 +108,7 @@ async function afterStatus(
   formData: FormData,
   status: "active" | "disabled",
 ): Promise<never> {
-  const id = IdSchema.safeParse(formData.get("id"));
+  const id = IdSchema.safeParse(FormFieldsSchema.parse(formData)["id"]);
   if (!id.success) redirect("/admin/discounts");
   const result = await setDiscountCodeStatus(
     await actor(userId),

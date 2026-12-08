@@ -12,6 +12,7 @@ import { redirect } from "next/navigation";
 
 import { LINK_FLAG_PREFIX } from "@/config/site-overlays";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import {
   FlagToggleFormSchema,
   adminRequestId,
@@ -75,6 +76,6 @@ export async function toggleFlagAction(formData: FormData): Promise<void> {
       },
       toggleForm(Object.fromEntries(formData)),
     ),
-    formData.get("key"),
+    FormFieldsSchema.parse(formData)["key"],
   );
 }

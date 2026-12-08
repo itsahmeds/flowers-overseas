@@ -12,8 +12,16 @@
  * browser: they are shown here, never put in a URL. Words arrive as props.
  */
 import { type FormEvent, type ReactElement, useState } from "react";
+import { z } from "zod";
 
 import { adminButtonClass } from "./AdminControls";
+
+/** The photo route's JSON answer; a body of another shape is listed as not added. */
+const PhotoAnswerSchema = z.object({
+  ok: z.boolean().optional(),
+  sku: z.string().optional(),
+  reason: z.string().optional(),
+});
 
 interface Outcome {
   readonly name: string;
@@ -65,11 +73,7 @@ export function ImportPhotoDrop({
           body,
           headers: { Accept: "application/json" },
         });
-        const answer = (await response.json()) as {
-          ok?: boolean;
-          sku?: string;
-          reason?: string;
-        };
+        const answer = PhotoAnswerSchema.parse(await response.json());
         outcome =
           answer.ok === true
             ? { name: file.name, ok: true, detail: answer.sku ?? "" }

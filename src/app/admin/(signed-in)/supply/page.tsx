@@ -11,6 +11,7 @@
  */
 import type { ReactElement } from "react";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import { adminRequestId, adminT, can, requireAdminPage } from "@/modules/admin";
 import { todayIn } from "@/modules/admin/finance";
 import {
@@ -283,7 +284,7 @@ export default async function AdminSupplyPage({
   const session = await requireAdminPage("supply.view");
   const money = can(session.roles, "finance.view");
   const mayExport = can(session.roles, "finance.export");
-  const raw = await searchParams;
+  const raw = SearchParamsSchema.parse(await searchParams);
   const parsed = parseSupplyQuery(raw, money);
   const actor = { userId: session.userId, requestId: await adminRequestId() };
   const view = parsed.ok

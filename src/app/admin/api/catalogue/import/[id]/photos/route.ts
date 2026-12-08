@@ -13,6 +13,7 @@
  */
 import { MEDIA_UPLOAD_CONFIG } from "@/config/media-upload";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import { readCapped } from "@/lib/read-capped";
 import {
   type ImportPhotoResult,
@@ -80,16 +81,18 @@ export async function POST(
   if (body === undefined) {
     return answer(request, id, { ok: false, reason: "too_large" });
   }
-  let form: FormData;
+  let upload: UploadForm;
   try {
-    form = await new Response(body, {
-      headers: { "content-type": request.headers.get("content-type") ?? "" },
-    }).formData();
+    upload = UploadFormSchema.parse(
+      await new Response(body, {
+        headers: { "content-type": request.headers.get("content-type") ?? "" },
+      }).formData(),
+    );
   } catch {
     return answer(request, id, { ok: false, reason: "empty" });
   }
-  const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) {
+  const file = upload.files["file"];
+  if (file === undefined || file.size === 0) {
     return answer(request, id, { ok: false, reason: "empty" });
   }
   const result = await addImportPhoto(
@@ -100,7 +103,7 @@ export async function POST(
     },
     id,
     file.name,
-    new Uint8Array(await file.arrayBuffer()),
+    BytesSchema.parse(await file.arrayBuffer()),
   );
   return answer(request, id, result);
 }

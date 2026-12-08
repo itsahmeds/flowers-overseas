@@ -21,6 +21,7 @@ import { z } from "zod";
 import { WAITLIST } from "@/config/commerce";
 import { countryConfig } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
+import { PostedFormSchema } from "@/lib/boundary";
 import { logger } from "@/lib/logger";
 import {
   countryDisplayName,
@@ -70,7 +71,7 @@ function linkFor(
 
 async function postedForm(request: Request): Promise<FormData | null> {
   try {
-    return await request.formData();
+    return PostedFormSchema.parse(await request.formData());
   } catch {
     return null;
   }

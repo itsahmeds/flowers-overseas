@@ -11,6 +11,7 @@
 
 import { redirect } from "next/navigation";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import {
   TranslationQuerySchema,
   adminRequestId,
@@ -19,7 +20,7 @@ import {
 } from "@/modules/admin";
 
 function text(form: FormData, name: string): string {
-  const value = form.get(name);
+  const value = FormFieldsSchema.parse(form)[name];
   return typeof value === "string" ? value : "";
 }
 

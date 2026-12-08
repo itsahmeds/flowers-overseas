@@ -80,7 +80,9 @@ export const STAR_VALUES: readonly number[] = Array.from(
 /** The link of star `n`: the review URL with `?r=n`. */
 export function starUrl(reviewUrl: string, rating: number): string {
   const url = new URL(reviewUrl);
-  url.searchParams.set("r", String(rating));
+  const query = new URLSearchParams(url.search);
+  query.set("r", String(rating));
+  url.search = query.toString();
   return url.toString();
 }
 

@@ -11,6 +11,7 @@
  */
 import type { ReactElement } from "react";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -66,7 +67,7 @@ export default async function AdminApplicationsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("application.manage");
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const status = FloristApplicationStatusSchema.optional()
     .catch(undefined)
     .parse(query["status"]);

@@ -6,6 +6,7 @@
  * `saveRevision` and `setTags` parse (spec 044 §5.2; the commands' Zod schemas are the boundary);
  * `publishRunNeeded` is AC-15's "a run only when the existence diff is not empty" for one post.
  */
+import { FormFieldsSchema } from "@/lib/boundary";
 import { manifestAdmits, manifestInForce } from "@/lib/existence";
 import type {
   BlogRevisionFields,
@@ -24,8 +25,7 @@ const ALLOW_RULE = "blog/claim";
 export const ALLOW_SEPARATOR = " | ";
 
 function text(form: FormData, name: string): string {
-  const value = form.get(name);
-  return typeof value === "string" ? value.trim() : "";
+  return (FormFieldsSchema.parse(form)[name] ?? "").trim();
 }
 
 /** "PL, de" → ["PL", "DE"]; "name_day, mothers_day" → as typed, in order, no blanks. */
@@ -85,10 +85,7 @@ export function blogFormInput(form: FormData): BlogFormInput {
       excerpt: text(form, "excerpt"),
       seoTitle: text(form, "seoTitle"),
       seoDescription: text(form, "seoDescription"),
-      bodyMd:
-        typeof form.get("bodyMd") === "string"
-          ? String(form.get("bodyMd"))
-          : "",
+      bodyMd: FormFieldsSchema.parse(form)["bodyMd"] ?? "",
       coverMediaId: cover === "" ? null : cover,
       coverAlt: cover === "" ? null : text(form, "coverAlt"),
       honestyAllow: allowEntries(text(form, "honestyAllow")),

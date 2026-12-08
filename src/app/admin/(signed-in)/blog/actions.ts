@@ -15,6 +15,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { invalidate } from "@/lib/cache";
 import { PublishError } from "@/lib/publish";
 import {
@@ -47,12 +48,12 @@ const BASE = "/admin/blog";
 const IdSchema = z.uuid();
 
 function text(form: FormData, name: string): string {
-  const value = form.get(name);
+  const value = FormFieldsSchema.parse(form)[name];
   return typeof value === "string" ? value.trim() : "";
 }
 
 function idOf(form: FormData, name: string): string {
-  const parsed = IdSchema.safeParse(text(form, name));
+  const parsed = IdSchema.safeParse(FormFieldsSchema.parse(form)[name]?.trim());
   return parsed.success ? parsed.data : "";
 }
 

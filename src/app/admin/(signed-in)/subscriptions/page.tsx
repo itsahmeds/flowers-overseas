@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 
 import { activeCountries } from "@/config/countries";
 import { PLAN_LEAD_DAYS } from "@/config/plans";
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   adminT,
@@ -76,7 +77,7 @@ export default async function AdminSubscriptionsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("subscriptions.manage");
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const filter = AdminSubscriptionFilterSchema.parse({
     status: first(query["status"]),
     destination: first(query["destination"]),

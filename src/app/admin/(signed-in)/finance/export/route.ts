@@ -11,6 +11,7 @@
  * `X-Robots-Tag: noindex, nofollow`. Nothing is written to disk or R2 and nothing of the file is
  * logged.
  */
+import { UrlQuerySchema } from "@/lib/boundary";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import {
@@ -28,7 +29,7 @@ const HEADERS = {
 
 export async function GET(request: Request): Promise<Response> {
   const session = await requirePermission("finance.export");
-  const params = new URL(request.url).searchParams;
+  const params = UrlQuerySchema.parse(new URL(request.url).searchParams);
   const query = Object.fromEntries(params.entries());
   const kind = financeExportKinds.find(
     (candidate) => candidate === params.get("kind"),

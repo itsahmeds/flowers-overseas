@@ -10,6 +10,7 @@
 
 import { redirect } from "next/navigation";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import {
   type ContractCommandResult,
@@ -21,13 +22,7 @@ import { PartnerCodeSchema } from "../../view";
 import { type ContractForm, contractErrorsParam } from "./view";
 
 function fields(formData: FormData): Record<string, string> {
-  const entries: [string, string][] = [];
-  for (const [key, value] of formData.entries()) {
-    if (!key.startsWith("$") && typeof value === "string") {
-      entries.push([key, value]);
-    }
-  }
-  return Object.fromEntries(entries);
+  return FormFieldsSchema.parse(formData);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;

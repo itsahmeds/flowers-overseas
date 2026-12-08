@@ -11,6 +11,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import {
   type StatusMoveResult,
@@ -36,10 +37,8 @@ export async function moveBusinessEnquiryAction(
   formData: FormData,
 ): Promise<void> {
   const session = await requirePermission("business.manage");
-  const text = (key: string): string => {
-    const value = formData.get(key);
-    return typeof value === "string" ? value : "";
-  };
+  const fields = FormFieldsSchema.parse(formData);
+  const text = (key: string): string => fields[key] ?? "";
   const id = z.uuid().safeParse(text("id"));
   if (!id.success) redirect("/admin/business-enquiries");
   const result = await setBusinessEnquiryStatus(

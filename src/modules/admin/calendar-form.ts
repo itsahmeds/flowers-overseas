@@ -6,12 +6,12 @@
  * major units of the country's currency and becomes integer minor units here.
  */
 import { isCurrencyCode } from "@/config/currencies";
+import { FormFieldsSchema } from "@/lib/boundary";
 
 import { amountTextToMinor } from "./discounts";
 
 function text(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value.trim() : "";
+  return (FormFieldsSchema.parse(formData)[name] ?? "").trim();
 }
 
 /** A whole number typed in a field; absent when blank, `NaN` (refused by the schema) when not. */

@@ -15,6 +15,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { FormFieldsSchema } from "@/lib/boundary";
 import { logger } from "@/lib/logger";
 import { adminRequestId, adminT, requirePermission } from "@/modules/admin";
 import {
@@ -82,7 +83,7 @@ export async function saveCapacityDayAction(
   const requestId = await adminRequestId();
   const head = await partnerHead({ userId: session.userId, requestId }, code);
   const form = dayFormOf(formData);
-  const min = MinSchema.parse(formData.get("min"));
+  const min = MinSchema.parse(FormFieldsSchema.parse(formData)["min"]);
   let outcome: DayOutcome;
   let result: CapacityCommandResult | null = null;
   if (head === undefined || form === null) {

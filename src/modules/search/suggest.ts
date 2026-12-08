@@ -53,13 +53,12 @@ export async function suggestRoute(
 ): Promise<Response> {
   if (request.method !== "POST") return suggestMethodNotAllowed();
   if (!(deps.config ?? SEARCH_CONFIG).suggestions) return answer(404, null);
-  let body: unknown;
+  let parsed: ReturnType<typeof SuggestRequestSchema.safeParse>;
   try {
-    body = await request.json();
+    parsed = SuggestRequestSchema.safeParse(await request.json());
   } catch {
     return answer(400, null);
   }
-  const parsed = SuggestRequestSchema.safeParse(body);
   if (!parsed.success) return answer(400, null);
 
   const gate = deps.gate ?? searchGate();

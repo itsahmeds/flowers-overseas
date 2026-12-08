@@ -5,6 +5,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { BoundLocaleSchema, BoundTokenSchema } from "@/lib/boundary";
 import { logger } from "@/lib/logger";
 import {
   defaultReminderTransaction,
@@ -16,11 +17,11 @@ export async function unsubscribeAction(
   locale: string,
   token: string,
 ): Promise<void> {
-  const routable = routableLocale(locale);
+  const routable = routableLocale(BoundLocaleSchema.parse(locale));
   if (routable === undefined) return;
   await defaultReminderTransaction("basket-reminders.unsubscribe", (executor) =>
     unsubscribeBasketReminders({
-      token,
+      token: BoundTokenSchema.parse(token),
       channel: "page",
       now: new Date(),
       executor,

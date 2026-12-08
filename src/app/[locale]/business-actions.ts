@@ -18,6 +18,7 @@ import { redirect } from "next/navigation";
 
 import { BUSINESS_ENQUIRY } from "@/config/business";
 import { activeCountries } from "@/config/countries";
+import { BoundLocaleSchema, FormAttemptSchema } from "@/lib/boundary";
 import { createRateLimiter } from "@/lib/csp-report";
 import { logger } from "@/lib/logger";
 import { captureWarning } from "@/lib/sentry";
@@ -29,6 +30,7 @@ import {
   businessNoticeVersion,
   companyCountryCodes,
   dbBusinessEnquirySink,
+  INITIAL_BUSINESS_STATE,
   keptAnswers,
   refusedState,
   submitBusinessEnquiry,
@@ -43,15 +45,20 @@ const limiter = createRateLimiter(
 );
 
 export async function submitBusinessEnquiryAction(
-  locale: string,
+  boundLocale: string,
   previous: BusinessFormState,
   form: FormData,
 ): Promise<BusinessFormState> {
+  const locale = BoundLocaleSchema.parse(boundLocale);
+  const prior: BusinessFormState = {
+    ...INITIAL_BUSINESS_STATE,
+    attempt: FormAttemptSchema.parse(previous),
+  };
   if (
     routableLocale(locale) === undefined ||
     !infoPageExists("business", locale)
   ) {
-    return previous;
+    return prior;
   }
   const entries = businessEntries(form);
   const outcome = await submitBusinessEnquiry(entries, {
@@ -70,5 +77,5 @@ export async function submitBusinessEnquiryAction(
     now: new Date(),
   });
   if (outcome.kind === "sent") redirect(infoPagePath("business-sent", locale));
-  return refusedState(previous, outcome, keptAnswers(entries ?? {}));
+  return refusedState(prior, outcome, keptAnswers(entries ?? {}));
 }

@@ -24,6 +24,7 @@ import {
   REVIEW_TEXT_MAX_CHARACTERS,
   REVIEW_TEXT_MAX_GRAPHEMES,
 } from "@/config/reviews";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { lineDisplay } from "@/modules/catalog";
 import { formatDate, localePath, routableLocale } from "@/modules/i18n";
 import { withExecutor } from "@/modules/orders";
@@ -140,7 +141,7 @@ export default async function ReviewFormPage({
   searchParams,
 }: Params): Promise<ReactElement> {
   const { locale: requested, token } = await params;
-  const query = await searchParams;
+  const query = SearchParamsSchema.parse(await searchParams);
   const routable = routableLocale(requested);
   if (routable === undefined || !isLocaleCode(routable.code)) notFound();
   const locale = routable.code;

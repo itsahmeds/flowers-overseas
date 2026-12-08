@@ -173,25 +173,30 @@ export type BusinessEntries = Readonly<
   Record<string, string | readonly string[]>
 >;
 
+const BusinessPostSchema = z.instanceof(FormData).transform((form, ctx) => {
+  const entries: Record<string, string | string[]> = {};
+  for (const [key, value] of form.entries()) {
+    if (key.startsWith("$ACTION")) continue;
+    const current = entries[key];
+    const list = (BUSINESS_LIST_FIELDS as readonly string[]).includes(key);
+    if (typeof value !== "string" || (!list && current !== undefined)) {
+      ctx.addIssue({ code: "custom", message: "one text value per field" });
+      return z.NEVER;
+    }
+    entries[key] = list
+      ? [...(Array.isArray(current) ? current : []), value]
+      : value;
+  }
+  return entries;
+});
+
 /**
  * The posted fields, with React's `$ACTION_*` fields dropped: a list for `destinations` and
  * `needs`, one string for every other field. A file part or a repeated single field is `null`.
  */
 export function businessEntries(form: FormData): BusinessEntries | null {
-  const entries: Record<string, string | string[]> = {};
-  for (const [key, value] of form.entries()) {
-    if (key.startsWith("$ACTION")) continue;
-    if (typeof value !== "string") return null;
-    const current = entries[key];
-    if ((BUSINESS_LIST_FIELDS as readonly string[]).includes(key)) {
-      entries[key] = [...(Array.isArray(current) ? current : []), value];
-    } else if (current !== undefined) {
-      return null;
-    } else {
-      entries[key] = value;
-    }
-  }
-  return entries;
+  const parsed = BusinessPostSchema.safeParse(form);
+  return parsed.success ? parsed.data : null;
 }
 
 /** The UTF-16 length of every posted value: the body bound's measure. */

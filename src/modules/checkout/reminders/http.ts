@@ -11,6 +11,7 @@
  *    cookie, session, CSRF token or Origin check: the mail provider posts it). The same 200 body
  *    for a known and an unknown token; any other body answers 400 and writes nothing.
  */
+import { UrlEncodedSchema } from "@/lib/boundary";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 import { z } from "zod";
 
@@ -115,12 +116,14 @@ export async function oneClickUnsubscribeResponse(
 ): Promise<Response> {
   const headers = { ...REMINDER_LINK_HEADERS, "content-type": "text/plain" };
   const type = request.headers.get("content-type") ?? "";
-  const text = await request.text().catch(() => "");
-  const fields = Object.fromEntries(new URLSearchParams(text));
-  const body = OneClickUnsubscribeBodySchema.safeParse(fields);
+  const body = z
+    .string()
+    .max(ONE_CLICK_MAX_BYTES)
+    .pipe(UrlEncodedSchema)
+    .pipe(OneClickUnsubscribeBodySchema)
+    .safeParse(await request.text());
   if (
     !type.toLowerCase().startsWith("application/x-www-form-urlencoded") ||
-    text.length > ONE_CLICK_MAX_BYTES ||
     !body.success
   ) {
     return new Response("Bad Request", { status: 400, headers });

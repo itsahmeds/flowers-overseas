@@ -18,6 +18,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { BytesSchema } from "@/lib/boundary";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 
 import { withDbContext } from "@/lib/db";
@@ -100,7 +101,7 @@ export async function floristDeliveryPhotoResponse(
   if (url === null) return notFound();
   const object = await (deps.fetchObject ?? ((target) => fetch(target)))(url);
   if (!object.ok) return notFound();
-  return new Response(new Uint8Array(await object.arrayBuffer()), {
+  return new Response(BytesSchema.parse(await object.arrayBuffer()), {
     status: 200,
     headers: PHOTO_HEADERS,
   });

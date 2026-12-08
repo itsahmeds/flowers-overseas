@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { SkuSchema } from "@/config/catalogue/schemas";
+import { FormFieldsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
   defaultCommerceOrderDeps,
@@ -25,7 +26,7 @@ import {
 const Iso2Schema = z.string().regex(/^[A-Z]{2}$/u);
 
 function text(formData: FormData, name: string): string | undefined {
-  const value = formData.get(name);
+  const value = FormFieldsSchema.parse(formData)[name];
   return typeof value === "string" ? value : undefined;
 }
 

@@ -21,6 +21,7 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { buyerAuth, getBuyerContext, signInHref } from "@/lib/auth/buyer";
+import { FormAttemptSchema } from "@/lib/boundary";
 import { saveDetails } from "@/modules/customers";
 
 import {
@@ -63,7 +64,7 @@ export async function saveDetailsAction(
   if (locale === null || !(await accountOpen(locale))) notFound();
   const context = await getBuyerContext();
   if (context === null) redirect(signInHref(locale, detailsPath(locale)));
-  const attempt = previous.attempt + 1;
+  const attempt = FormAttemptSchema.parse(previous) + 1;
   const parsed = parseDetailsForm(PostedFormSchema.parse(form));
   if (!parsed.ok) {
     const t = await getTranslations({ locale, namespace: "checkout" });

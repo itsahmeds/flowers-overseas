@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 
 import { RUNBOOK_BASE_URL } from "@/config/alerts";
+import { SearchParamsSchema } from "@/lib/boundary";
 import { appEnvironment } from "@/lib/env.schema";
 import {
   ADMIN_RESOLUTIONS,
@@ -198,7 +199,9 @@ export default async function AdminAlertPage({
 }): Promise<ReactElement> {
   const session = await requireAdminPage("alerts.view");
   const { id } = await params;
-  const resultParam = first((await searchParams)["result"]);
+  const resultParam = first(
+    SearchParamsSchema.parse(await searchParams)["result"],
+  );
   const result = RESULTS.find((value) => value === resultParam);
   const alert = await alertDetail(
     { userId: session.userId, requestId: await adminRequestId() },

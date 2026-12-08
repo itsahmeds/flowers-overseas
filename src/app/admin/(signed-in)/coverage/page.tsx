@@ -10,6 +10,7 @@
  */
 import type { ReactElement } from "react";
 
+import { SearchParamsSchema } from "@/lib/boundary";
 import {
   type CoverageCell,
   type CoverageMatrix,
@@ -148,7 +149,7 @@ export default async function CoveragePage({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage("catalogue.read");
-  const view = CoverageViewSchema.parse((await searchParams)["show"]);
+  const view = CoverageViewSchema.parse(SearchParamsSchema.parse(await searchParams)["show"]);
   const full = await coverageView({
     userId: session.userId,
     requestId: await adminRequestId(),

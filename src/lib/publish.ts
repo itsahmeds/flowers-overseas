@@ -248,10 +248,11 @@ export function railwayTarget(
 ): PublishTarget {
   const { token, projectId, environmentId, serviceId } =
     RailwayConfigSchema.parse(config);
-  async function call(
+  async function call<T>(
+    schema: z.ZodType<T>,
     query: string,
     variables: Record<string, unknown>,
-  ): Promise<unknown> {
+  ): Promise<T> {
     const response = await fetchImpl(RAILWAY_API_URL, {
       method: "POST",
       headers: {
@@ -266,24 +267,24 @@ export function railwayTarget(
         `Railway answered ${String(response.status)}`,
       );
     }
-    return response.json();
+    return schema.parse(await response.json());
   }
   return {
     kind: "railway",
     async trigger() {
       await call(
+        z.unknown(),
         `mutation environmentTriggersDeploy($input: EnvironmentTriggersDeployInput!) {
           environmentTriggersDeploy(input: $input)
         }`,
         { input: { projectId, environmentId, serviceId } },
       );
-      const latest = RailwayLatestSchema.parse(
-        await call(
-          `query latest($input: DeploymentListInput!) {
-            deployments(first: 1, input: $input) { edges { node { id status meta } } }
-          }`,
-          { input: { projectId, environmentId, serviceId } },
-        ),
+      const latest = await call(
+        RailwayLatestSchema,
+        `query latest($input: DeploymentListInput!) {
+          deployments(first: 1, input: $input) { edges { node { id status meta } } }
+        }`,
+        { input: { projectId, environmentId, serviceId } },
       );
       const node = latest.data.deployments.edges[0]?.node;
       const headSha = node?.meta?.commitHash;
@@ -296,11 +297,10 @@ export function railwayTarget(
       return { deploymentId: node.id, headSha };
     },
     async status(deploymentId) {
-      const one = RailwayOneSchema.parse(
-        await call(
-          `query deployment($id: String!) { deployment(id: $id) { id status meta } }`,
-          { id: deploymentId },
-        ),
+      const one = await call(
+        RailwayOneSchema,
+        `query deployment($id: String!) { deployment(id: $id) { id status meta } }`,
+        { id: deploymentId },
       );
       return railwayState(one.data.deployment.status);
     },
