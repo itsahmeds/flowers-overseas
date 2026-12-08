@@ -440,12 +440,10 @@ async function calendarFor(
   const days: CalendarDay[] = [];
   for (const day of window.dates) {
     let surcharge: IntegerMoney | null = null;
-    if (
-      day.selectable &&
-      base !== null &&
-      currency !== null &&
-      day.surcharge !== undefined
-    ) {
+    // TASK-553: every selectable date is priced, because the window here is drawn without
+    // spec 005's surcharge dates (`day.surcharge` is never set): the chip's fee is the dated
+    // quote's delta, the same quote saving step 1 signs.
+    if (day.selectable && base !== null && currency !== null) {
       const priced = await deriveLineQuote(
         { ...selection, deliveryDate: day.date },
         currency,

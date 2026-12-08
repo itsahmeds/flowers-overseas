@@ -53,7 +53,7 @@ import {
   startCheckout,
 } from "@/modules/checkout";
 import type { CountryCalendarDay } from "@/modules/geo";
-import { loadMessages } from "@/modules/i18n";
+import { MoneySchema, formatMoney, loadMessages } from "@/modules/i18n";
 import { MESSAGE_NAMESPACES } from "@/modules/i18n/messages";
 
 import { country, partner } from "./support/rows.ts";
@@ -229,8 +229,8 @@ const ctx = (
   now: Date,
 ) => ({ locale, token, connection, flags: OPEN, now: () => now });
 
-/** "Add to basket", then steps 1 to 3 with the peak date, all at T0; returns the token. */
-async function basketOnPeak(
+/** "Add to basket" with no date, at T0; returns the token. */
+async function started(
   connection: DraftConnection,
   locale: "pl" | "en-gb",
 ): Promise<string> {
@@ -259,20 +259,40 @@ async function basketOnPeak(
     response.headers.getSetCookie().find((c) => c.startsWith("fo_checkout=")),
   );
   if (token === null) throw new Error(`no basket: ${String(response.status)}`);
-  const step = ctx(connection, token, locale, T0);
+  return token;
+}
+
+/** Step 1 saved with `deliveryDate` at `now`. */
+async function savedStepOne(
+  connection: DraftConnection,
+  token: string,
+  locale: "pl" | "en-gb",
+  deliveryDate: string,
+  now: Date = T0,
+): Promise<void> {
   location(
     await runRecipientStep(
-      step,
+      ctx(connection, token, locale, now),
       form({
         line: "1",
         ...SAMPLE.recipient.fields,
         fullName: "Anna Przykładowa",
         placeKind: SAMPLE.recipient.placeKind,
         deliveryNote: "",
-        deliveryDate: PEAK,
+        deliveryDate,
       }),
     ),
   );
+}
+
+/** "Add to basket", then steps 1 to 3 with the peak date, all at T0; returns the token. */
+async function basketOnPeak(
+  connection: DraftConnection,
+  locale: "pl" | "en-gb",
+): Promise<string> {
+  const token = await started(connection, locale);
+  const step = ctx(connection, token, locale, T0);
+  await savedStepOne(connection, token, locale, PEAK);
   location(
     await runCardStep(
       step,
@@ -668,6 +688,134 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
         expect(relayMatches(visible(html), "en-gb")).toStrictEqual([]);
       }),
     );
+  });
+
+  describe("TASK-553: step 1's total carries the checked date's fee before step 1 is saved", () => {
+    /** T0's own day, before Warsaw's 14:00 cutoff: the date step 1 preselects. */
+    const TODAY = "2026-09-08";
+    /** Wednesday, a normal delivery day. */
+    const NEXT = "2026-09-09";
+    const todayPeak = (fee: number): CountryCalendarDay => ({
+      ...peakRow(fee),
+      id: `fixture:${TODAY}:${String(fee)}`,
+      date: TODAY,
+    });
+
+    const stepOne = async (
+      connection: DraftConnection,
+      token: string,
+      locale: "pl" | "en-gb",
+    ) => {
+      const screen = await checkoutScreen({
+        locale,
+        token,
+        step: "recipient",
+        connection,
+        flags: OPEN,
+        now: () => T0,
+      });
+      if (screen.kind !== "step") throw new Error(screen.kind);
+      return screen;
+    };
+
+    /** What the basket charges once step 1 is saved with `date`. */
+    const savedTotal = async (
+      connection: DraftConnection,
+      token: string,
+      locale: "pl" | "en-gb",
+      date: string,
+    ) => {
+      await savedStepOne(connection, token, locale, date);
+      return reviewTotal(connection, token, locale, T0);
+    };
+
+    /** The summary panel's total in rendered HTML. */
+    const panelTotal = (html: string): string | undefined =>
+      /data-fo-total=""[^>]*>[\s\S]*?<strong[^>]*>([^<]*)<\/strong>/u.exec(
+        html,
+      )?.[1];
+
+    it("a peak date preselected, converted to GBP: the total is the one saving it charges, in the server HTML too", async () => {
+      calendar = [todayPeak(FEE)];
+      await withCalendar(() =>
+        rolledBack(sql(), async (tx) => {
+          const connection = await seeded(tx);
+          const token = await started(connection, "en-gb");
+          const screen = await stepOne(connection, token, "en-gb");
+          const html = await renderedStep(connection, token, "recipient", T0);
+          const undated = await projected("en-gb");
+          const fee = screen.calendar.find((day) => day.date === TODAY);
+          const saved = await savedTotal(connection, token, "en-gb", TODAY);
+          expect(saved.currency).toBe("GBP");
+          expect(screen.total).toStrictEqual(saved);
+          // One conversion of the dated price, rounded once: the chip's fee on the undated total.
+          expect(saved.amountMinor).toBe(
+            undated.amountMinor + (fee?.surcharge?.amountMinor ?? Number.NaN),
+          );
+          expect(panelTotal(html)).toBe(
+            formatMoney(MoneySchema.parse(saved), "en-gb"),
+          );
+        }),
+      );
+    });
+
+    it("peak, then normal, then peak again: each date's total is the one saving it charges", async () => {
+      calendar = [todayPeak(FEE)];
+      await withCalendar(() =>
+        rolledBack(sql(), async (tx) => {
+          const connection = await seeded(tx);
+          const token = await started(connection, "pl");
+          const unsaved = await stepOne(connection, token, "pl");
+          const totalOn = (
+            screen: Awaited<ReturnType<typeof stepOne>>,
+            date: string,
+          ) =>
+            screen.dateTotals?.variants.find(
+              (variant) => variant.key === screen.dateTotals?.byDate[date],
+            )?.total;
+          const peak = totalOn(unsaved, TODAY);
+          const normal = totalOn(unsaved, NEXT);
+          expect(peak).toStrictEqual(
+            await savedTotal(connection, token, "pl", TODAY),
+          );
+          // Saved on the peak date, step 1 again: the normal date's total drops the fee.
+          const onPeak = await stepOne(connection, token, "pl");
+          expect(onPeak.total).toStrictEqual(peak);
+          expect(totalOn(onPeak, NEXT)).toStrictEqual(normal);
+          expect(normal).toStrictEqual(
+            await savedTotal(connection, token, "pl", NEXT),
+          );
+          const onNormal = await stepOne(connection, token, "pl");
+          expect(totalOn(onNormal, TODAY)).toStrictEqual(peak);
+          expect(peak).toStrictEqual(
+            await savedTotal(connection, token, "pl", TODAY),
+          );
+          expect((peak?.amountMinor ?? 0) - (normal?.amountMinor ?? 0)).toBe(
+            FEE,
+          );
+        }),
+      );
+    });
+
+    it("a peak row with a zero fee: one total, the undated one, and no fee row", async () => {
+      calendar = [todayPeak(0)];
+      await withCalendar(() =>
+        rolledBack(sql(), async (tx) => {
+          const connection = await seeded(tx);
+          const token = await started(connection, "pl");
+          const screen = await stepOne(connection, token, "pl");
+          const html = await renderedStep(connection, token, "recipient", T0);
+          expect(screen.dateTotals?.variants.map((v) => v.key)).toStrictEqual([
+            "0",
+          ]);
+          expect(screen.total).toStrictEqual(await projected("pl"));
+          expect(html).not.toContain('data-fo-line="l0-surcharge"');
+          expect(screen.total).toStrictEqual(
+            await savedTotal(connection, token, "pl", TODAY),
+          );
+        }),
+      );
+    });
   });
 
   describe("T-24: a placement purges delivery:{iso2} only when it fills the date", () => {
