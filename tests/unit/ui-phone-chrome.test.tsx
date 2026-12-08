@@ -45,6 +45,7 @@ import {
 } from "../../src/modules/ui/primitives/HorizontalScroller.tsx";
 import { SegmentedControl } from "../../src/modules/ui/primitives/SegmentedControl.tsx";
 import { StickyActionBar } from "../../src/modules/ui/primitives/StickyActionBar.tsx";
+import { withAppliedUtilities } from "./support/applied-utilities.ts";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 /** The locales the Menu offers: `de` and `pl` are hidden (spec 003 §14 A-founder-2026-10-14c). */
@@ -242,7 +243,7 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
   });
 
   it("gives every interactive element in the panel at least 44 px, the switcher's current entry included", () => {
-    const menu = menuOf(renderHeader("en"));
+    const menu = menuOf(withAppliedUtilities(renderHeader("en")));
     const panel = menu.slice(menu.indexOf("data-fo-menu-panel"));
     const switcherAt = panel.indexOf("data-fo-menu-switcher");
     const switcherEnd = panel.indexOf("</nav>", switcherAt);
@@ -295,7 +296,7 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
   });
 
   it("names the open summary with the reviewed close label and draws a close mark, by CSS alone (A-founder-2026-10-19c clause 3)", () => {
-    const menu = menuOf(renderHeader("en"));
+    const menu = menuOf(withAppliedUtilities(renderHeader("en")));
     const summary = /<summary[\s\S]*?<\/summary>/u.exec(menu)?.[0] ?? "";
     // Closed: the bars and "Menu" show; the mark and "Close" are `display: none`, so they are out
     // of the accessibility tree and the name is "Menu". Open (`group-open:`): the reverse.

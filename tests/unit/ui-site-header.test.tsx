@@ -49,6 +49,7 @@ import {
 } from "../../src/modules/ui/layout/mega-model.ts";
 import { SiteFooter } from "../../src/modules/ui/layout/SiteFooter.tsx";
 import { dayCountIn } from "../support/day-count.ts";
+import { withAppliedUtilities } from "./support/applied-utilities.ts";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
@@ -736,7 +737,7 @@ describe("the rendered header (AC-7, AC-14)", () => {
   });
 
   it("gives the logo and every menu summary the 44 px target", () => {
-    const html = withoutMenu(render("en"));
+    const html = withAppliedUtilities(withoutMenu(render("en")));
     const banner = html.slice(html.indexOf("data-fo-header="));
     const logo = tagAt(banner, banner.indexOf("data-fo-header-logo"));
     expect(logo).toMatch(/min-h-\(--target-min\)/u);

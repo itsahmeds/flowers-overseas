@@ -78,9 +78,11 @@ export interface MenuSheetProps {
   readonly className?: string;
 }
 
-/** The switcher's row, styled from the wrapper so `src/modules/i18n` stays untouched (AC-3). */
-const SWITCHER =
-  "[&_ul]:m-0 [&_ul]:flex [&_ul]:list-none [&_ul]:flex-wrap [&_ul]:items-center [&_ul]:gap-x-[10px] [&_ul]:p-0 [&_li]:inline-flex [&_li]:items-center [&_li]:gap-[4px] [&_a]:inline-flex [&_a]:min-h-(--target-min) [&_a]:items-center [&_[aria-current]]:inline-flex [&_[aria-current]]:min-h-(--target-min) [&_[aria-current]]:items-center [&_[aria-current]]:font-bold [&_[data-beta]]:ms-0 [&_[data-beta]]:text-xs [&_[data-beta]]:tracking-[0.08em] [&_[data-beta]]:uppercase [&_[data-beta]]:opacity-80";
+/**
+ * The switcher's row, styled from the wrapper so `src/modules/i18n` stays untouched (AC-3); the
+ * list is `fo-menu-langs` in `globals.css`, out of every banner's bytes (AC-103).
+ */
+const SWITCHER = "fo-menu-langs";
 
 export function MenuSheet({
   label,
@@ -107,14 +109,11 @@ export function MenuSheet({
         data-fo-menu-summary
       >
         {/* The artboard's `.bars`: three 2 px strokes in an 18 × 12 box, drawn, not a glyph. */}
-        <span
-          aria-hidden="true"
-          className="relative block h-[12px] w-[18px] border-y-2 border-current group-open:hidden after:absolute after:start-0 after:end-0 after:top-[3px] after:border-t-2 after:border-current after:content-['']"
-        />
+        <span aria-hidden="true" className="fo-menu-bars" />
         {/* Open: the artboard's `.aa-x`, two 2 px strokes crossed in a 14 × 14 box. */}
         <span
           aria-hidden="true"
-          className="relative hidden h-[14px] w-[14px] group-open:block before:absolute before:start-[6px] before:top-0 before:bottom-0 before:rotate-45 before:border-s-2 before:border-current before:content-[''] after:absolute after:start-[6px] after:top-0 after:bottom-0 after:-rotate-45 after:border-s-2 after:border-current after:content-['']"
+          className="fo-menu-x"
           data-fo-menu-close-mark=""
         />
         {/* One of the two labels is `display: none`, so the summary's accessible name is the

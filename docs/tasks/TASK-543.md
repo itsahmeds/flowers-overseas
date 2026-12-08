@@ -34,6 +34,8 @@ here.
 
 - 2026-12-08: dead home code out (sentence picker, island chunk, `/api/send`, `OccasionTiles`,
   `occasion-model`), five unused keys deleted, tests repointed. Next: header bytes, then the map.
+- 2026-12-08: header bytes 6,496 -> 6,101 B (worst of four paths): six long header class lists
+  moved to `fo-*` utilities in `globals.css`. Idea 6 CSS is 293 B on main already. Next: the map.
 
 ## Result
 
