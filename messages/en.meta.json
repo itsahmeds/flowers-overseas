@@ -7042,5 +7042,21 @@
   "product.seo.description": {
     "source": "human",
     "sourceHash": "fcc6924923b9270cf46bcda7b8d87b0e855a782c2e139e03aff5b6901390b219"
+  },
+  "consent.cookies.basketCount.purpose": {
+    "source": "human",
+    "sourceHash": "b052b616bf346a3aa4f60d71e3680ed7d29063a890e558e4b9b07225d279956d"
+  },
+  "consent.cookies.checkoutEcho.purpose": {
+    "source": "human",
+    "sourceHash": "2ef2faec24048df7823f78bde64225c1203c7664e00d4b1e7bdd45077fa588c9"
+  },
+  "consent.cookies.signInReturn.purpose": {
+    "source": "human",
+    "sourceHash": "dfd0783285d53ebb5089f415ca8293c187753b4dc3fe47976c42484517cd62b0"
+  },
+  "consent.cookies.staffSession.purpose": {
+    "source": "human",
+    "sourceHash": "b81234e092dce1802ec2f186de7c6d76e1e57e9b5c854cdee202adf6254afcc5"
   }
 }

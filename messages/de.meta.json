@@ -2371,6 +2371,14 @@
     "source": "machine",
     "sourceHash": "627f74b6d568576b7048031f6c073bdc376f1907de6190ea1677bc151f801f5f"
   },
+  "consent.cookies.basketCount.purpose": {
+    "source": "machine",
+    "sourceHash": "b052b616bf346a3aa4f60d71e3680ed7d29063a890e558e4b9b07225d279956d"
+  },
+  "consent.cookies.checkoutEcho.purpose": {
+    "source": "machine",
+    "sourceHash": "2ef2faec24048df7823f78bde64225c1203c7664e00d4b1e7bdd45077fa588c9"
+  },
   "consent.cookies.consent.purpose": {
     "source": "machine",
     "sourceHash": "f5d9f6831a8543a65f0a116a2bca0d1eaa0508f09ff6921831568c9b739e797e"
@@ -2418,6 +2426,14 @@
   "consent.cookies.session.purpose": {
     "source": "machine",
     "sourceHash": "3ca818be0f0ecddf280573a0c0b7506b8d7c51cfa714edf6abe4abcc18b079e0"
+  },
+  "consent.cookies.signInReturn.purpose": {
+    "source": "machine",
+    "sourceHash": "dfd0783285d53ebb5089f415ca8293c187753b4dc3fe47976c42484517cd62b0"
+  },
+  "consent.cookies.staffSession.purpose": {
+    "source": "machine",
+    "sourceHash": "b81234e092dce1802ec2f186de7c6d76e1e57e9b5c854cdee202adf6254afcc5"
   },
   "consent.cookies.stripeMid.purpose": {
     "source": "machine",

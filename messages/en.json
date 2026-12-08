@@ -124,6 +124,18 @@
       },
       "pendingLink": {
         "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
+      },
+      "basketCount": {
+        "purpose": "Shows how many items are in your basket. It stores only that number."
+      },
+      "checkoutEcho": {
+        "purpose": "Keeps what you typed at checkout for a few minutes, so a form we could not accept comes back filled in."
+      },
+      "signInReturn": {
+        "purpose": "Remembers the page to take you back to after you sign in."
+      },
+      "staffSession": {
+        "purpose": "Keeps the people who work with us signed in to their own pages, which are not part of the shop."
       }
     },
     "privacyLink": "How we use your personal data"

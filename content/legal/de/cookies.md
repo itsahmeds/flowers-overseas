@@ -2,13 +2,16 @@
 seoTitle: "Cookies"
 seoDescription: "Die Cookies, die diese Website setzt oder setzen will, wofür jedes dient, wie lange es gespeichert wird und wie Sie Ihre Wahl ändern."
 h1: "Cookies"
-version: "0.3.0"
+version: "0.4.0"
 effectiveFrom: "2026-10-24"
 inForce: true
 lawyerReviewed: false
 lawyerReviewedAt: null
 regime: eu
 changeLog:
+  - version: "0.4.0"
+    date: "2026-12-08"
+    summary: "Alle Cookies aufgeführt, die die Website heute setzt: die Cookies für Warenkorb und Kasse, die in Ihrem Konto gespeicherte Währung, die Anmelde-Cookies, die Anmelde-Cookies für Mitarbeitende und die zwei Zahlungs-Cookies von Stripe."
   - version: "0.3.0"
     date: "2026-12-01"
     summary: "Ergänzt: fo_ref und fo_ref_n, die den Empfehlungsrabatt einer befreundeten Person bis zur Kasse aufbewahren, sobald das Empfehlungsprogramm eingeschaltet ist."
@@ -42,7 +45,7 @@ interim:
     - what-else-this-website-records
   heading: "Ihre personenbezogenen Daten"
 source: machine
-updatedAt: "2026-12-01"
+updatedAt: "2026-12-08"
 ---
 
 ## Was ein Cookie ist {#what-a-cookie-is}

@@ -800,6 +800,12 @@
       "basket": {
         "purpose": "Remembers what you put in your basket."
       },
+      "basketCount": {
+        "purpose": "Shows how many items are in your basket. It stores only that number."
+      },
+      "checkoutEcho": {
+        "purpose": "Keeps what you typed at checkout for a few minutes, so a form we could not accept comes back filled in."
+      },
       "consent": {
         "purpose": "Remembers these cookie choices and when you made them: 12 months if you accept anything, 6 months if you refuse everything."
       },
@@ -835,6 +841,12 @@
       },
       "session": {
         "purpose": "Keeps you signed in to your account while you order."
+      },
+      "signInReturn": {
+        "purpose": "Remembers the page to take you back to after you sign in."
+      },
+      "staffSession": {
+        "purpose": "Keeps the people who work with us signed in to their own pages, which are not part of the shop."
       },
       "stripeMid": {
         "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
