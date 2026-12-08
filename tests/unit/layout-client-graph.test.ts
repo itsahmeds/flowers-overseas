@@ -84,7 +84,7 @@ function reachableClientModules(entry: string): string[] {
 describe("the localised layout's client modules (TASK-429)", () => {
   it("are the shell's own islands and loaders, and no route-only form", () => {
     const clients = reachableClientModules(LAYOUT);
-    expect(clients).not.toContain("src/modules/catalog/ui/PlanBuyForm.tsx");
+    expect(clients).not.toContain("src/modules/ui/product/PlanBuyForm.tsx");
     expect(clients).not.toContain(
       "src/modules/partners/ui/inbox/InboxRefresh.tsx",
     );

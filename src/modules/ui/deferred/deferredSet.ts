@@ -284,7 +284,7 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the pay step's hosted payment panel (TASK-502): an unindexed, no-store checkout step, on no audited URL",
   "src/modules/business/ui/BusinessForm.tsx":
     "the business enquiry form (TASK-479): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
-  "src/modules/catalog/ui/PlanBuyForm.tsx":
+  "src/modules/ui/product/PlanBuyForm.tsx":
     "the plan page's buy form (TASK-482): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
   "src/modules/ui/product/CardMessageField.tsx":
     "the product page's card field: on no audited URL, and its buy section belongs to PR 239 (TASK-228); clause 4's new row is the orchestrator's",
