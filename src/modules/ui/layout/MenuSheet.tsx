@@ -31,9 +31,12 @@
  * the home's `#send`). The scrim is `display: none` until the module has loaded, so with JavaScript off,
  * or before the deferred module arrives, the native `<details>` is all there is.
  *
- * The panel scrolls inside itself (`max-block-size` of the viewport under the 122 px header with its search row,
- * `overscroll-contain`): the header is sticky, so a panel taller than the screen would otherwise
- * leave its foot where no scroll can reach it (WCAG 1.4.10, 360 × 640).
+ * The panel drops from the 64 px row's foot, **over** the header's search row (QA-30, TASK-533):
+ * its own form, first in it, is then the one search field on screen, and `globals.css` hides the
+ * covered row's field while the Menu is open. It scrolls inside itself (`max-block-size` of the
+ * viewport under the 64 px row, `overscroll-contain`): the header is sticky, so a panel taller
+ * than the screen would otherwise leave its foot where no scroll can reach it (WCAG 1.4.10,
+ * 360 × 640).
  *
  * The entries carry `data-fo-menu-item`, not `data-fo-header-item`, and the switcher and the
  * currency `data-fo-menu-switcher`/`data-fo-menu-currency`: the `md`-up row and the strip keep
@@ -130,7 +133,7 @@ export function MenuSheet({
         data-fo-menu-scrim=""
       />
       <div
-        className="bg-surface border-rule absolute start-0 end-0 top-full grid max-h-[calc(100dvh-122px)] gap-[16px] overflow-y-auto overscroll-contain border-b px-(--gutter-s) pt-[8px] pb-[24px] shadow-md"
+        className="bg-surface border-rule absolute start-0 end-0 top-[64px] grid max-h-[calc(100dvh-64px)] gap-[16px] overflow-y-auto overscroll-contain border-b px-(--gutter-s) pt-[8px] pb-[24px] shadow-md"
         data-fo-menu-panel
       >
         {search === undefined ? null : (

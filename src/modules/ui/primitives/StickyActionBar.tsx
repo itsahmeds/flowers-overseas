@@ -109,10 +109,11 @@ export function StickyActionBar({
         <div className="flex min-w-0 flex-1 gap-[10px]">
           {submits.map((submit) => (
             <button
-              className={`inline-grid min-h-[52px] cursor-pointer place-items-center rounded-full text-center leading-[1.15] font-bold ${
-                submit.narrow === true
-                  ? "flex-none px-[16px]"
-                  : "min-w-0 flex-1 px-[20px]"
+              // `text-sm` and 14 px padding, as the board's `.pv-closed`: the bar's content box is
+              // 52 px, so a label may take two lines and never a third, which would spill out of
+              // its pill (QA-16, TASK-533: "Wypróbuj zamówienie demonstracyjne" at 390 px).
+              className={`inline-grid min-h-[52px] cursor-pointer place-items-center rounded-full px-[14px] text-center text-sm leading-[1.15] font-bold ${
+                submit.narrow === true ? "flex-none" : "min-w-0 flex-1"
               } ${SUBMIT_LOOK[submit.look]}`}
               form={submit.form}
               formAction={submit.formAction}
