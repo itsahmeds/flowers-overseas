@@ -35,10 +35,8 @@ import { messageApproval, ledgerMeta } from "./support/approval.ts";
 
 /** Spec 004 §14 A23 clause 12's table, verbatim. */
 const APPROVED = {
-  N1: [
-    "shop.root.demoNotice",
-    "Ordering opens soon. Every price here is the price you will pay, with VAT and delivery included.",
-  ],
+  // N1 (`shop.root.demoNotice`) is deleted and exists in no catalogue (AC-38 as amended, spec 004
+  // §14 A-orchestrator-2026-12-08b; TASK-536): it is in `REMOVED` below.
   N2: [
     "product.demo.body",
     "When ordering opens, this is the price you will pay. Nothing is added at a later step.",
@@ -64,7 +62,11 @@ const APPROVED = {
   ],
 } as const;
 
-const REMOVED = ["nav.utility.datesPending", "nav.utility.datesPendingShort"];
+const REMOVED = [
+  "nav.utility.datesPending",
+  "nav.utility.datesPendingShort",
+  "shop.root.demoNotice",
+];
 const EM_DASH = "—";
 
 function readMessages(file: string): unknown {
@@ -137,7 +139,7 @@ describe("T-40: the neutral copy batch N1–N7 (AC-38)", () => {
     });
   }
 
-  it("`nav.utility.datesPending` and `datesPendingShort` are in no catalogue and no sidecar", () => {
+  it("`nav.utility.datesPending`, `datesPendingShort` and N1 `shop.root.demoNotice` are in no catalogue and no sidecar", () => {
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       const catalogue = readMessages(`${locale}.json`);
       const meta = ledgerMeta(locale) as Record<string, unknown>;
