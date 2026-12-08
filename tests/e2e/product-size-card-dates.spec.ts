@@ -26,6 +26,8 @@
  */
 import { type Page, expect, test } from "@playwright/test";
 
+import { expectSundaysSayWhy } from "../support/closed-sundays.ts";
+
 const PDP = "/en-gb/poland/product/amber-hour";
 const PHONE = { width: 390, height: 844 } as const;
 const DESKTOP = { width: 1440, height: 900 } as const;
@@ -390,13 +392,8 @@ test.describe("TASK-230: a date chip that cannot be chosen looks it", () => {
       expect(look.border).toBe("dashed");
       expect(look.strike).not.toContain("line-through");
     }
-    // The words stay: the Sunday rule is in a closed radio's name (AC-7, the existing case in
-    // `product-page.spec.ts` asserts the rest).
-    expect(
-      await page
-        .getByRole("radio", { name: /Sundays/u, disabled: true })
-        .count(),
-    ).toBeGreaterThan(0);
+    // The words stay: each Sunday after today names its one reason (AC-7, TASK-432).
+    await expectSundaysSayWhy(page);
   });
 
   // The desktop widths from the 2026-10-18 site test (Q1-09: the sixth chip cut at every desktop

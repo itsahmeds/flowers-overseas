@@ -16,6 +16,7 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 import { skipsOnCaseInsensitiveHost } from "../support/case-insensitive-host.ts";
+import { expectSundaysSayWhy } from "../support/closed-sundays.ts";
 
 /** The locale's own `product.included` (`en-gb` inherits `en`'s; de/pl are drafted, TASK-185). */
 function includedIn(url: string): string {
@@ -214,18 +215,8 @@ test.describe("a closed date says why, in its accessible name (AC-7, T-07)", () 
     page,
   }) => {
     await page.goto(POLAND_PDPS[0]);
-    const sundays = page.getByRole("radio", {
-      name: /We do not deliver on Sundays in Poland/u,
-    });
-    expect(await sundays.count()).toBeGreaterThan(0);
-    await expect(sundays.first()).toBeDisabled();
-    await expect(
-      page
-        .locator("[data-fo-date-why]", {
-          hasText: "We do not deliver on Sundays in Poland",
-        })
-        .first(),
-    ).toBeVisible();
+    // Each Sunday after the page's today, by date, from the row it rendered (TASK-432).
+    await expectSundaysSayWhy(page);
     const shared = page.getByRole("radio", {
       name: /This is how delivery dates will work in Poland/u,
     });
