@@ -39,3 +39,28 @@ paths = [
   '''(^|/)\.vercel/''',
   '''(^|/)out/''',
 ]
+
+# 3. Test fixtures and one runbook sentence, each listed by its exact value (TASK-434). Every
+#    value below is a constant written to look like the thing a test parses, and each is provably
+#    not a credential: the base64 keys decode to `test-only-risk-hash-key-32-bytes` and
+#    `test-only-contact-hmac-secret-32-bytes!!`; `azGDORePK8gMaC0QOYAMyEEuzJnyUi` is the sample
+#    application token printed in Pushover's own API documentation; `sk_test_placeholder`,
+#    `fixtureSecret_*` and `sentinelGa4Secret_9f3a` name themselves; the dotted tokens decode to
+#    `{"x":1}`, `{"i":1}` and `{"p":"AbCdEfGhIjKlMnOpQrStUv","v":1}` with filler signatures; and
+#    `AIRWALLEX_ENV=prod` is a runbook naming an environment switch. Matched on the whole secret,
+#    anchored, so any other value in the same files is still caught.
+[[allowlists]]
+description = "exact fixture values that are not credentials (TASK-434)"
+regexTarget = "secret"
+regexes = [
+  '''^dGVzdC1vbmx5LXJpc2staGFzaC1rZXktMzItYnl0ZXM=$''',
+  '''^dGVzdC1vbmx5LWNvbnRhY3QtaG1hYy1zZWNyZXQtMzItYnl0ZXMhIQ==$''',
+  '''^azGDORePK8gMaC0QOYAMyEEuzJnyUi$''',
+  '''^sk_test_placeholder$''',
+  '''^fixtureSecret_(123|ga4_9f3a)$''',
+  '''^sentinelGa4Secret_9f3a$''',
+  '''^eyJ4IjoxfQ\.c2hvcnQ$''',
+  '''^eyJpIjoxfQ\.cXV4cXV4cXV4$''',
+  '''^eyJwIjoiQWJDZEVmR2hJaktsTW5PcFFyU3RVdiIsInYiOjF9\.Zm9vYmFyYmF6cXV4$''',
+  '''^AIRWALLEX_ENV=prod$''',
+]
