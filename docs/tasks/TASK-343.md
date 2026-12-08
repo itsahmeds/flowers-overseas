@@ -51,6 +51,10 @@ here.
 - 2026-12-09: fixture surfaces and `tests/a11y/spec-018.spec.ts` (with TASK-346 in one PR, 690).
 - 2026-12-09: the AC-32 logger spy over T-08 and T-28, the AC-34 flag cases, RoPA row 51,
   gates green; build and the local axe run next.
+- 2026-12-09: clean-env staging build 0. In the build slot, a preview-shaped build (`.env.example`
+  as CI's preview job does) served locally: `tests/a11y/spec-018.spec.ts` 46 passed (load average
+  about 8). Taken because the fixture surfaces are new and CI's result would come after this
+  report; it found the account shell's 500 on an unreadable flag (TASK-346 carry-forward 8).
 
 ## Result
 
