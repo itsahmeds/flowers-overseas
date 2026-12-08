@@ -349,14 +349,8 @@ test("en-gb: every step reflows at 200 % zoom on a 390 px screen, no horizontal 
     testInfo.project.name !== "e2e-desktop",
     "a viewport resize: the desktop project, where no device emulation fixes the width",
   );
-  // Found by this gate (TASK-208, 2026-12-09): at 195 px every step's form keeps its 34 px
-  // padding and its rows' minimum widths, so the page is 15 px (step 1) to 76 px (the
-  // confirmation) wider than the screen. Expected to fail until the layout is fixed; Playwright
-  // reports this case red the day it passes, so whoever fixes the layout removes this line.
-  test.fail(
-    true,
-    "AC-37 reflow: the checkout overflows at 195 px (TASK-208 finding)",
-  );
+  // TASK-208 found the page 15 px (step 1) to 76 px (the confirmation) wider than 195 px; TASK-556
+  // fixed the causes (the footer wordmark, the add-on rows, the recap's rows and total, long words).
   const found: string[] = [];
   await walk(page, "en-gb", async (screen) => {
     const viewport = page.viewportSize() ?? { width: 1280, height: 720 };

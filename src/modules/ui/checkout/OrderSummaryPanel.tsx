@@ -24,7 +24,7 @@ import type { LocaleCode } from "@/config/locales";
 import { type Money, formatMoney } from "@/modules/i18n";
 
 import { discountAmountText } from "./DiscountCodeField.tsx";
-import { MONEY_FIGURE } from "./styles.ts";
+import { TOTAL_FIGURE, TOTAL_ROW } from "./styles.ts";
 
 /** A line's amount: a figure, or "included" in the bouquet's price. */
 export type SummaryAmount =
@@ -159,14 +159,15 @@ export function OrderSummaryPanel({
       </h2>
       <div
         className={join(
-          "mt-[18px] grid grid-cols-[84px_minmax(0,1fr)] items-start gap-[16px]",
+          "mt-[18px] flex flex-wrap items-start gap-[16px]",
           headClassName,
         )}
       >
-        <div className="bg-photo aspect-[4/5] w-[84px] overflow-hidden rounded-[12px]">
+        <div className="bg-photo aspect-[4/5] w-[84px] flex-none overflow-hidden rounded-[12px]">
           {item.image}
         </div>
-        <div>
+        {/* AC-37: beside the picture while it keeps 8 rem, under it below that. */}
+        <div className="min-w-[min(8rem,100%)] flex-1 [overflow-wrap:anywhere]">
           <b className="font-display text-md block font-(--font-weight-display)">
             <bdi>{item.name}</bdi>
           </b>
@@ -244,13 +245,11 @@ export function OrderSummaryPanel({
       <div
         aria-atomic="true"
         aria-live="polite"
-        className="border-rule mt-[14px] flex items-baseline justify-between gap-[16px] border-t border-solid pt-[14px]"
+        className={`${TOTAL_ROW} border-rule mt-[14px] border-t border-solid pt-[14px]`}
         data-fo-total=""
       >
         <span className="font-bold">{totalLabel}</span>
-        <strong className={`${MONEY_FIGURE} text-[32px]`}>
-          {formatMoney(total, locale)}
-        </strong>
+        <strong className={TOTAL_FIGURE}>{formatMoney(total, locale)}</strong>
       </div>
       {vatLines.length === 0 ? null : (
         <dl className="mt-[12px] mb-0 grid gap-[8px]">

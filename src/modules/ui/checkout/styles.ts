@@ -114,3 +114,25 @@ export const NOTICE_CALM =
 /** The money figure in the recap and the sticky bar: lining, tabular numerals. */
 export const MONEY_FIGURE =
   "font-display font-(--font-weight-display) [font-variant-numeric:lining-nums_tabular-nums]";
+
+/**
+ * The checkout's `<main>` (AC-37): a word longer than its column ("Beispieldaten", "zamówienie" in
+ * a 195 px viewport, a 390 px screen at 200 % zoom) breaks inside it instead of widening the page.
+ * Only a word that cannot fit a line of its own breaks, so a layout that fits today is unchanged.
+ */
+export const CHECKOUT_MAIN = "[overflow-wrap:anywhere]";
+
+/**
+ * The recap's "You pay" row (AC-37): the label and the figure share a line while they fit, and the
+ * figure drops under the label when they do not, so a 390 px screen at 200 % zoom (a 195 px
+ * viewport) never scrolls sideways.
+ */
+export const TOTAL_ROW =
+  "flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[4px]";
+
+/**
+ * The recap's total figure: 32 px from a 388 px viewport, as the boards draw it, and no smaller
+ * than 20 px below it, so the figure fits the recap's column at a 195 px viewport; a figure
+ * longer than the column still breaks rather than widen the page.
+ */
+export const TOTAL_FIGURE = `${MONEY_FIGURE} min-w-0 text-[clamp(20px,8.25vw,32px)] [overflow-wrap:anywhere]`;

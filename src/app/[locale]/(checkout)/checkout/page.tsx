@@ -32,6 +32,7 @@ import {
   isDraftToken,
   unpaidPurchase,
 } from "@/modules/checkout";
+import { CHECKOUT_MAIN } from "@/modules/ui/checkout";
 import { TRANSACTIONAL_ROBOTS_META, unlistedPageMetadata } from "@/modules/seo";
 import { CheckoutStatePage, CheckoutStepPage } from "../_views/CheckoutView";
 import {
@@ -120,7 +121,7 @@ export default async function CheckoutPage({
     });
     if (closed !== null) {
       return (
-        <main id="main">
+        <main className={CHECKOUT_MAIN} id="main">
           <CheckoutStatePage locale={locale} screen={closed} />
         </main>
       );
@@ -143,7 +144,7 @@ export default async function CheckoutPage({
       decodeCheckoutEcho(jar.get(CHECKOUT_ECHO_COOKIE_NAME)?.value)
         ?.methodsChanged === true;
     return (
-      <main id="main">
+      <main className={CHECKOUT_MAIN} id="main">
         {await UnpaidPayPage({
           locale,
           mode: screen.mode,
@@ -157,7 +158,7 @@ export default async function CheckoutPage({
   if (screen.kind === "ended") {
     // Spec 021 (TASK-493, AC-4): the 5th decline closed the purchase unpaid; no retry.
     return (
-      <main id="main">
+      <main className={CHECKOUT_MAIN} id="main">
         {await AttemptsEndedPage({
           locale,
           mode: screen.mode,
@@ -175,7 +176,7 @@ export default async function CheckoutPage({
       ? echo
       : undefined;
   return (
-    <main id="main">
+    <main className={CHECKOUT_MAIN} id="main">
       {screen.kind === "step" ? (
         <>
           <CheckoutStepPage

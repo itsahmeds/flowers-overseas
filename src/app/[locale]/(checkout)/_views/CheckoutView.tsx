@@ -694,11 +694,13 @@ async function CardFields({
               const chosen = line.addonKeys.includes(addon.key);
               return (
                 <li
-                  className="border-rule text-ui grid min-h-[60px] grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[16px] border-b py-[8px]"
+                  className="border-rule text-ui flex min-h-[60px] flex-wrap items-center gap-x-[16px] gap-y-[8px] border-b py-[8px]"
                   data-fo-addon={addon.key}
                   key={addon.key}
                 >
-                  <span>
+                  {/* AC-37: one row while the name keeps 8 rem; at a 195 px viewport the price and
+                      the button wrap under it instead of widening the page. */}
+                  <span className="min-w-[min(8rem,100%)] flex-1">
                     {name}
                     <small className="text-ink-3 block text-xs">
                       {addon.allergenNoteRequired

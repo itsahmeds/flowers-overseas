@@ -200,12 +200,14 @@ export function SiteFooter({
               second home link on the home is a link to the page you are on. */}
           <div>
             <div
-              className="text-logo-ink inline-flex min-h-(--target-min) items-center gap-[10px]"
+              className="text-logo-ink inline-flex min-h-(--target-min) max-w-full items-center gap-[10px]"
               data-fo-footer-logo
             >
-              <Mark className="h-[28px] w-[28px] md:h-[38px] md:w-[38px]" />
+              <Mark className="h-[28px] w-[28px] flex-none md:h-[38px] md:w-[38px]" />
+              {/* `min-w-0`: narrower than the lockup (a phone at 200 % zoom), the wordmark scales
+                  down inside the column, as the header's does, rather than widen the page. */}
               <Wordmark
-                className="h-[19px] md:h-[25px]"
+                className="h-[19px] min-w-0 shrink md:h-[25px]"
                 label={company.tradingName}
               />
             </div>

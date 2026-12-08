@@ -89,8 +89,10 @@ export type {
 } from "./TextAreaWithCounter.tsx";
 export { TextField } from "./TextField.tsx";
 export type { ClientFieldMessages, TextFieldProps } from "./TextField.tsx";
-// The notice and button classes, for the basket page's own notices and forms (TASK-349).
+// The notice and button classes, for the basket page's own notices and forms (TASK-349), and the
+// checkout's `<main>` class (AC-37; TASK-556).
 export {
+  CHECKOUT_MAIN,
   MONEY_FIGURE,
   NOTICE_BLOCKING,
   NOTICE_CALM,
