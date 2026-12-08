@@ -518,15 +518,10 @@ export async function dateSurcharges(
 }
 
 /**
- * The name of a placed order's date surcharge line when the destination's calendar no longer
- * names one (a row retired after the order): the invoice's own word for a `surcharge` line.
- */
-const DATE_SURCHARGE_FALLBACK_LABEL_KEY = "invoice.line.surcharge";
-
-/**
  * The message key naming the surcharge of `date` in `countryIso` (TASK-540): the one the date
- * chip showed (`catalog.surcharge.peakDay`, `catalog.surcharge.sunday`), else the fallback. A
- * read that fails names the line by the fallback rather than failing the page or the email.
+ * chip showed (`catalog.surcharge.peakDay`, `catalog.surcharge.sunday`). When the destination no
+ * longer names one (a peak row retired after the order, or a read that fails), the date's own
+ * kind names it: a Sunday's fee is a Sunday delivery, any other day's was a peak day's.
  */
 export async function dateSurchargeLabelKey(
   countryIso: CountryIso2,
@@ -536,7 +531,10 @@ export async function dateSurchargeLabelKey(
     from: date,
     to: date,
   }).catch(() => []);
-  return surcharge?.labelKey ?? DATE_SURCHARGE_FALLBACK_LABEL_KEY;
+  if (surcharge !== undefined) return surcharge.labelKey;
+  return SURCHARGE_LABEL_KEYS[
+    new Date(`${date}T12:00:00Z`).getUTCDay() === 0 ? "sunday" : "peak_day"
+  ];
 }
 
 /** The destination's one Sunday amount on `date`, or a throw when two products disagree. */

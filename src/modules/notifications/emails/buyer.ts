@@ -138,7 +138,7 @@ export const BuyerOrderFactsSchema = z
     dateSurcharge: z
       .object({
         amount: MoneySchema,
-        labelKey: z.string().regex(/^(catalog\.surcharge|invoice\.line)\./u),
+        labelKey: z.string().regex(/^catalog\.surcharge\./u),
       })
       .strict()
       .optional(),

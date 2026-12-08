@@ -46,9 +46,6 @@ const NAMESPACES = [
   "checkout",
   // Spec 050 (TASK-486): B1's referral block for a consenting buyer, in the share block's words.
   "orderConfirmation",
-  // TASK-540: B1's date surcharge row falls back to the invoice's word for a `surcharge` line
-  // (`invoice.line.surcharge`) when the calendar no longer names the date's surcharge.
-  "invoice",
 ] as const;
 
 type LooseTranslate = (key: string, values?: Values) => string;

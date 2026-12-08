@@ -13,7 +13,10 @@ import { createTranslator } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { IntegerMoneySchema } from "../../src/modules/catalog";
+import {
+  IntegerMoneySchema,
+  dateSurchargeLabelKey,
+} from "../../src/modules/catalog";
 import { pressureMatches, relayMatches } from "../../src/config/honesty.ts";
 import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
 import { priceProjection } from "../../src/modules/catalog/pricing/project.ts";
@@ -213,6 +216,26 @@ describe("lineTotals: the fee is the chip's delta in the basket's currency", () 
 const gbp = (amountMinor: number) =>
   IntegerMoneySchema.parse({ amountMinor, currency: "GBP" });
 
+describe("dateSurchargeLabelKey: the key the date chip showed", () => {
+  it("a peak row: Peak day delivery", async () => {
+    await expect(
+      withPeak(2500, () => dateSurchargeLabelKey("PL", PEAK)),
+    ).resolves.toBe("catalog.surcharge.peakDay");
+  });
+
+  it("the row retired since: a weekday's fee was a peak day's, a Sunday's a Sunday's", async () => {
+    const none = { activeDays: () => Promise.resolve([]) };
+    await expect(
+      withCalendarDayProvider(none, () => dateSurchargeLabelKey("PL", PEAK)),
+    ).resolves.toBe("catalog.surcharge.peakDay");
+    await expect(
+      withCalendarDayProvider(none, () =>
+        dateSurchargeLabelKey("PL", "2026-09-13"),
+      ),
+    ).resolves.toBe("catalog.surcharge.sunday");
+  });
+});
+
 describe("the fee drawn as its own row", () => {
   it("the checkout summary: the bouquet at its undated price, then the fee, named", () => {
     const rows = bouquetRows({
@@ -322,14 +345,6 @@ describe("B1, the order email: the fee as its own fact row", () => {
     // AC-27: a peak order's email says no count and no pressure word.
     expect(pressureMatches(b1.text, "en-gb")).toStrictEqual([]);
     expect(relayMatches(b1.text, "en-gb")).toStrictEqual([]);
-  });
-
-  it("names a retired row's fee by the invoice's word", () => {
-    const b1 = renderOrderReceived(
-      purchase({ ...order, dateSurcharge: fee("invoice.line.surcharge") }),
-      "en-gb",
-    );
-    expect(b1.text).toContain("\nDelivery surcharge: £5.00\n");
   });
 
   it("no fee: no row", () => {
