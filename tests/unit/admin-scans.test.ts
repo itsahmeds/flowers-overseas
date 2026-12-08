@@ -24,7 +24,7 @@ import { adminHeaderRules } from "../../src/lib/admin-headers.ts";
 import { AUTH_RESPONSE_HEADERS } from "../../src/lib/auth/surface.ts";
 import { adminMessages, adminT } from "../../src/modules/admin/messages.ts";
 import { DISALLOWED_PATHS } from "../../src/modules/seo/robots.ts";
-import { ledgerMeta } from "./support/approval.ts";
+import { ledgerMeta, unreviewedOrDelegated } from "./support/approval.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 
@@ -434,12 +434,9 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
     }
   });
 
-  it("formats every key and ships every key unreviewed", () => {
+  it("formats every key and ships every key unreviewed or with the delegated record", () => {
     const keys = keysOf(adminMessages);
-    const meta = ledgerMeta("en", { admin: true }) as Record<
-      string,
-      { reviewed: boolean }
-    >;
+    const meta = ledgerMeta("en", { admin: true });
     expect(Object.keys(meta).sort()).toEqual([...keys].sort());
     const params = {
       roles: "admin",
@@ -663,7 +660,9 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
       "admin.flags.description.linkSwitch": { link: "the reviews page" },
     };
     for (const key of keys) {
-      expect(meta[key]?.reviewed, key).toBe(false);
+      // A builder ships admin copy unreviewed; only the orchestrator's delegated record (spec 003
+      // A-founder-2026-10-31a) may mark it reviewed.
+      expect(unreviewedOrDelegated(meta[key]), key).toBe(true);
       const values = { ...params, ...plain[key] };
       expect(adminT(key as never, values as never), key).not.toBe(key);
     }

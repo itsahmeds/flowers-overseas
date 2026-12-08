@@ -779,9 +779,10 @@ describe.skipIf(server.url === undefined)(
           value: { amountMinor: 19900 },
         });
         if (!preview.ok) return;
-        // The 30-day lowest includes the superseded 229.00.
+        // The 30-day lowest includes the superseded 229.00, its code first (spec 003
+        // A-orchestrator-2026-12-08a: "PLN 207.77").
         expect(preview.value.preview.lowest?.replaceAll(/\s/gu, " ")).toBe(
-          "229.00 PLN",
+          "PLN 229.00",
         );
         expect(preview.value.preview.lowestAfterMinor).toBe(19900);
       });

@@ -165,13 +165,17 @@ const context = {
 const FOUNDER_226 =
   /^founder, \d{4}-\d{2}-\d{2}: ran record-approval-226\.py after reading the exact text it printed$/u;
 
-const FOUNDER_242 =
-  /^founder, \d{4}-\d{2}-\d{2}: ran record-approval-242\.py after reading the exact text it printed$/u;
+/**
+ * Spec 003 A-founder-2026-10-31a clause 2: the orchestrator records the approval under the
+ * founder's delegation, with the builder's script, and never claims the founder read the text.
+ */
+const DELEGATED_31A =
+  /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-\d+\.py under the founder's blanket approval of 2026-10-31 .*; the founder did not read this text$/u;
 
 /**
  * TASK-243 (spec 006 §14 A-founder-2026-10-15a): every product row (its `seoTitle` became
  * "{name}: {descriptor}") and the category and occasion rows whose head copy lost an em dash.
- * Unreviewed and unattributed until the founder's own record run attests the exact text.
+ * Unreviewed and unattributed until the orchestrator's delegated record attests the exact text.
  */
 const AWAITING_243_ROWS: ReadonlySet<string> = new Set([
   "category:bouquet",
@@ -504,10 +508,10 @@ describe("AC-5: the committed `en` copy passes every rule", () => {
       expect(row.translationStatus).toBe("human");
       expect(row.sourceHash).toBe(copySourceHash(row));
       if (awaiting243(`${row.entity}:${row.key}`)) {
-        // TASK-243's head copy: only the founder's own record-approval-242 run may attest it.
+        // TASK-243's head copy: attested only by the orchestrator's delegated record.
         awaitingHead.push(`${row.entity}:${row.key}`);
         if (row.reviewed) {
-          expect(row.reviewedBy, row.key).toMatch(FOUNDER_242);
+          expect(row.reviewedBy, row.key).toMatch(DELEGATED_31A);
         } else {
           expect(row.reviewedBy, row.key).toBeUndefined();
         }
