@@ -223,6 +223,7 @@ task actually touches.
 | `[locale]/-search/page.tsx` | The search results page (SSR, noindex) | 045 |
 | `[locale]/-search/search-locale.ts` | The search routes' locale or 404 | 045 |
 | `[locale]/@header/%5Fquery/-product/[segment]/[child]/[grandchild]/page.tsx` | The header of the product parameter route,… | 043 |
+| `[locale]/@header/%5Fquery/-reviews/page.tsx` | The header of the reviews page's parameter… | 043 |
 | `[locale]/@header/%5Fquery/[segment]/[child]/[grandchild]/page.tsx` | The header of the depth-4 parameter route,… | 043 |
 | `[locale]/@header/%5Fquery/[segment]/[child]/page.tsx` | The header of the shop root's parameter route,… | 043 |
 | `[locale]/@header/(account)/account/credit/page.tsx` | Account store credit header | 050 |
@@ -243,16 +244,23 @@ task actually touches.
 | `[locale]/@header/(checkout)/checkout/page.tsx` | The checkout's header | 010 |
 | `[locale]/@header/(review)/review/[token]/page.tsx` | The header of spec 022a's review form (artboard… | 022 |
 | `[locale]/@header/(review)/review/[token]/stop/page.tsx` | The header of spec 022a's review form (artboard… | 022 |
+| `[locale]/@header/(track)/plan/[token]/page.tsx` | Monthly flowers plan header | 049 |
+| `[locale]/@header/(track)/plan/cancel/done/page.tsx` | Monthly flowers plan header | 049 |
+| `[locale]/@header/(track)/plan/cancel/limited/page.tsx` | Monthly flowers plan header | 049 |
+| `[locale]/@header/(track)/plan/cancel/page.tsx` | Monthly flowers plan header | 049 |
 | `[locale]/@header/(track)/track/[token]/page.tsx` | Tracking page header | 018 |
 | `[locale]/@header/(track)/track/page.tsx` | Tracking lookup header | 018 |
 | `[locale]/@header/-choose/-next/[[...rest]]/page.tsx` | The chooser page's header, out of context | 004 |
 | `[locale]/@header/-product/[segment]/[child]/[grandchild]/page.tsx` | The product page's header. Next fills a slot… | 043 |
+| `[locale]/@header/-reviews/page.tsx` | The header of the reviews page,… | 043 |
 | `[locale]/@header/-search/limited/page.tsx` | The rate-limited search page's header (the… | 045 |
 | `[locale]/@header/-search/page.tsx` | The search page's header, holding the searched… | 045 |
 | `[locale]/@header/[segment]/[child]/[grandchild]/page.tsx` | The header at depth 4, `/{locale}/{segment}/{chi… | 043 |
 | `[locale]/@header/[segment]/[child]/page.tsx` | The header at depth 3, `/{locale}/{segment}/{chi… | 043 |
 | `[locale]/@header/[segment]/page.tsx` | The header at depth 2, `/{locale}/{segment}`:… | 043 |
+| `[locale]/@header/blumen-fuer-firmen/gesendet/page.tsx` | The header of `/{locale}/blumen-fuer-firmen/gese… | 043 |
 | `[locale]/@header/boom/page.tsx` | The header of the `boom` test route: out of… | 043 |
+| `[locale]/@header/corporate-flowers/sent/page.tsx` | The header of `/{locale}/corporate-flowers/sent`… | 043 |
 | `[locale]/@header/default.tsx` | The `@header` slot's fallback: the… | 043 |
 | `[locale]/@header/dla-kwiaciarni/zglos-sie/page.tsx` | The header of `/{locale}/dla-kwiaciarni/zglos-si… | 043 |
 | `[locale]/@header/dla-kwiaciarni/zglos-sie/wyslano/page.tsx` | The header of `/{locale}/dla-kwiaciarni/zglos-si… | 043 |
@@ -260,6 +268,7 @@ task actually touches.
 | `[locale]/@header/for-florists/apply/sent/page.tsx` | The header of `/{locale}/for-florists/apply/sent… | 043 |
 | `[locale]/@header/fuer-floristen/bewerben/gesendet/page.tsx` | The header of `/{locale}/fuer-floristen/bewerben… | 043 |
 | `[locale]/@header/fuer-floristen/bewerben/page.tsx` | The header of `/{locale}/fuer-floristen/bewerben… | 043 |
+| `[locale]/@header/kwiaty-dla-firm/wyslano/page.tsx` | The header of `/{locale}/kwiaty-dla-firm/wyslano… | 043 |
 | `[locale]/@header/page.tsx` | The locale home's header: out of context, and… | 043 |
 | `[locale]/@switcher/-product/[segment]/[child]/[grandchild]/page.tsx` | Product page language links | 003 |
 | `[locale]/@switcher/-search/limited/page.tsx` | The rate-limited search page's language links… | 045 |
