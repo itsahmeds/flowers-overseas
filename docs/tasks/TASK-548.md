@@ -32,11 +32,15 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08 (implementer): 4 ledger rows appended with `record-approval-548.py`, review index regenerated, referral-surfaces on the helper, two pins extended to the 548 record; gates green; PR #673 ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#673](https://github.com/itsahmeds/flowers-overseas/pull/673). Four `import` rows appended to `seed/data/attestations.json` by `.claude/state/record-approval-548.py` (`founder (delegated)`, "the founder did not read this text", hash of main's exact text, which matched PR 665's merge): `home.trending.heading` ("Our <em>selection</em>"), `destinationsHub.intro`, and a superseding record of `checkout.referral.firstOrderOnly` and `checkout.referral.oneOffer` in the helper's form (same hashes as TASK-538's rows, which stay untouched). `pnpm review:index` regenerated; the sitemap fixtures did not move (18/18 without regeneration). Tests: `referral-surfaces` reads en through `unreviewedOrDelegated` and keeps de/pl strictly unreviewed (red on main, green here); `i18n-messages-schema` drops the two keys from the pinned queue; `checkout-config` (red on main for the same two referral keys) and `destinations-hub-count` accept the 548 record. No build was run: no fixture needed built output.
+
+Carry-forwards (red on main before this task, outside its scope):
+- `admin-scans.test.ts`: `src/config/cookies.ts` names `/admin` and `fo-admin` (2 cases), and `admin.flags.*` are pinned unreviewed though TASK-538 recorded them.
+- `seed-copy.test.ts` "records a reviewer and a date on every authored row": TASK-538's category seed flags do not match the test's `record-approval-242` pattern.
