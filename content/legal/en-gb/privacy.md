@@ -30,6 +30,17 @@ links:
     label: "Imprint"
 source: human
 updatedAt: "2026-12-01"
+# Founder slots, not yet written (spec 018 §14 A-founder-2026-10-25a S.8; spec 013 §14
+# A-founder-2026-10-25a X.9; TASK-423). Each is the founder's own text, added to the body as a
+# new section with a version bump. Nothing here is drafted, and no flag named below turns on in
+# production before its slot is written (TASK-425 checks).
+# [slot] privacy.signIn.providers: what Google and Apple send us when a buyer signs in with them,
+#   that we store no token, and how to disconnect (flags auth.provider.google, auth.provider.apple).
+# [slot] privacy.signIn.addedEmails: the emails a buyer adds to their account and how to remove
+#   them (flags auth.provider.google, auth.provider.apple).
+# [slot] privacy.payments.wallets: Apple Pay, Google Pay and Link fill the buyer's details, and what
+#   we keep (flags checkout.express_checkout, payments.method.apple_pay, payments.method.google_pay,
+#   payments.method.link).
 ---
 
 ## Who is responsible {#who-is-responsible}

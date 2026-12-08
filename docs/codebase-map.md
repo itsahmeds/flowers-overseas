@@ -605,7 +605,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 669 |
+| `tests/unit/` | 670 |
 | `tests/integration/` | 173 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 92 |

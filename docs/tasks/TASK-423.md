@@ -27,7 +27,15 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-08 (implementer, self-review; no reviewer runs, wo-1208):** (1) The
+  `config/cloudflare/edge.json` rate rule still covers the two callback paths: spec 040
+  A-orchestrator-2026-10-25's expression needs a task that changes the file, and the founder makes
+  the same change in the dashboard (runbook "Cloudflare and the two callbacks"). (2) The Apple Pay
+  domain file route (spec 010 E9, `/.well-known/apple-developer-merchantid-domain-association`) is
+  not on main. (3) Spec 013 §8 item 1's Stripe row is TASK-265's; RoPA row 48 joins it then. (4)
+  The privacy slots are YAML comments in the frontmatter, not body text, because the legal parser
+  prints any unknown line as a visible paragraph. The founder's text goes in as a new body section
+  with a version bump. (5) Real-device and real-account checks wait for staging (TASK-425).
 
 ## Escalations
 
@@ -41,11 +49,18 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: RoPA rows 45 to 48, the privacy slots, both runbooks and the records test written,
+  pushed, PR 678 (based on main, rows numbered after PR 677's 41 to 44).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+[PR 678](https://github.com/itsahmeds/flowers-overseas/pull/678). Shipped: RoPA rows 45 to 48 (Google
+and Apple, each an independent controller; added emails; express checkout and Link), plus a
+paragraph saying Resend now delivers to Apple relay addresses; the three privacy slots marked in
+the frontmatter of the en and en-gb notices (corpus regenerated, the rendered page unchanged);
+`docs/runbooks/buyer-sign-in.md` and `docs/runbooks/express-checkout.md`, both linked from the
+runbook index. One unit test file, `tests/unit/signin-express-records.test.ts` (10 tests). No build
+was run: there is no code change. Carry-forwards are listed above.
