@@ -884,7 +884,6 @@ export const JOB_HANDLERS: JobHandlers = {
     // account's closure, its delivery photos; without it they are reported and kept.
     const { optionalPrivateStore } = await import("./privacy-runtime");
     const privateStore = await optionalPrivateStore();
-    const { captureAlert } = await import("../lib/sentry");
     // Spec 022a AC-30 (TASK-373): the reviews the buyer redaction touched, invalidated after the
     // sweep's transaction commits.
     const reviewTagsRedacted = new Set<string>();
@@ -896,7 +895,7 @@ export const JOB_HANDLERS: JobHandlers = {
         ...(contractStorage === undefined ? {} : { contractStorage }),
         ...(privateStore === undefined ? {} : { privateStore }),
         alert: (alert, fields) => {
-          captureAlert(alert, fields);
+          raiseLegacyAlert(alert, fields);
         },
         onReviewsRedacted: (tags) => {
           for (const tag of tags) reviewTagsRedacted.add(tag);

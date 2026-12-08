@@ -30,7 +30,7 @@ import {
 } from "@/config/payments";
 import { FINANCE_CONFIG } from "@/config/finance";
 import { logger as defaultLogger, type Logger } from "@/lib/logger";
-import { captureAlert } from "@/lib/sentry";
+import { raiseLegacyAlert } from "@/modules/ops";
 import { withExecutor, type OrderExecutor } from "@/modules/orders";
 
 import type { PaymentTransaction } from "./context.ts";
@@ -166,7 +166,7 @@ export type BalanceAlert = (
 ) => void;
 
 const defaultAlert: BalanceAlert = (alert, fields) => {
-  captureAlert(alert, fields);
+  raiseLegacyAlert(alert, fields);
 };
 
 export interface RecordBalanceResult {

@@ -134,6 +134,90 @@ const PARSERS: readonly Entry[] = [
     reason:
       "LinePositionSchema (through linePrelude) and UseNextDateSchema.safeParse(formValues(form))",
   },
+  // TASK-522 part 6: helpers the routes, pages and actions hand their raw input to, each parsing it
+  // with its own schema (the scan proves the parse call; the reason names the schema).
+  {
+    entry: "src/modules/admin/finance/range.ts#parseFinanceRange",
+    reason:
+      "the finance pages' query: `rangeSchema(config).safeParse` before any value is used",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/payouts/outcome.ts#parsePayoutOutcome",
+    reason: "the payout pages' outcome query: `PayoutOutcomeSchema.safeParse`",
+  },
+  {
+    entry: "src/modules/checkout/actions.ts#payAction",
+    reason:
+      "the locale through `BoundLocaleSchema`, the form through `runPay`'s schema",
+  },
+  {
+    entry: "src/modules/checkout/actions.ts#payExpressAction",
+    reason:
+      "the locale through `BoundLocaleSchema`, the input through `ExpressPayInputSchema`",
+  },
+  {
+    entry: "src/modules/checkout/actions.ts#paymentDeclinedAction",
+    reason: "the locale through `BoundLocaleSchema` before anything reads it",
+  },
+  {
+    entry: "src/modules/search/page.ts#searchRoutePage",
+    reason:
+      "the results page's `searchParams`: a zod object `.parse` in `searchPage` and `rateLimitedSearchPage`",
+  },
+  {
+    entry: "src/modules/search/page.ts#headerSearchValue",
+    reason:
+      "the header field's `searchParams`: a zod object `.parse` before the value is echoed",
+  },
+  {
+    entry: "src/modules/partners/capacity/days-form.ts#dayFormOf",
+    reason: "the capacity day form: `DayFormSchema.safeParse`",
+  },
+  {
+    entry: "src/lib/auth/providers/sign-in.ts#startBuyerProviderSignIn",
+    reason: "the provider sign-in form: `StartProviderSignInSchema.safeParse`",
+  },
+  {
+    entry:
+      "src/app/[locale]/(checkout)/checkout/done/buyer-cancel.ts#cancelUiStateFrom",
+    reason:
+      "the confirmation page's cancel query: `CancelQuerySchema.safeParse`",
+  },
+  {
+    entry: "src/modules/reviews/submit.ts#optOutOfReviewInvites",
+    reason:
+      "the invite token is parsed by the same-file token reader before the database is asked",
+  },
+  {
+    entry: "src/modules/partners/admin/queries.ts#partnerHead",
+    reason:
+      "the partner code: a slug schema `.safeParse` before the database is asked",
+  },
+  {
+    entry: "src/modules/admin/search-insights.ts#parseSearchInsightsQuery",
+    reason: "the search report's query: `SearchInsightsQuerySchema.safeParse`",
+  },
+  {
+    entry: "src/modules/admin/supply/service.ts#parseSupplyQuery",
+    reason: "the Supply matrix's query: `SupplyQuerySchema.safeParse`",
+  },
+  {
+    entry: "src/modules/checkout/steps.ts#runUseSavedRecipient",
+    reason: "the saved recipient form: `UseSavedRecipientSchema.safeParse`",
+  },
+  {
+    entry: "src/modules/checkout/discount.ts#runApplyDiscount",
+    reason: "the discount form: `ApplyDiscountSchema.safeParse`",
+  },
+  {
+    entry: "src/modules/checkout/express.ts#runPayExpress",
+    reason: "the express wallet input: `ExpressPayInputSchema.safeParse`",
+  },
+  {
+    entry: "src/modules/checkout/pay.ts#runPay",
+    reason:
+      "the pay form, parsed by a same-file schema before the payment step reads it",
+  },
 ];
 
 const BODY_METHODS = new Set([
@@ -989,7 +1073,7 @@ describe("T-57: the real tree", () => {
     expect(problems(result)).toEqual([]);
   });
 
-  it("the lists are today's: one reader, eight parsers (adding one changes this file)", () => {
+  it("the lists are today's: one reader, thirty parsers (adding one changes this file)", () => {
     expect(READERS.map((e) => e.entry)).toEqual([
       "src/lib/consent.ts#readBoundedBody",
     ]);
@@ -1006,6 +1090,24 @@ describe("T-57: the real tree", () => {
       "src/modules/checkout/steps.ts#runUpdateLine",
       "src/modules/checkout/place.ts#runPlaceOrder",
       "src/modules/checkout/steps.ts#runUseNextDate",
+      "src/modules/admin/finance/range.ts#parseFinanceRange",
+      "src/app/admin/(signed-in)/payouts/outcome.ts#parsePayoutOutcome",
+      "src/modules/checkout/actions.ts#payAction",
+      "src/modules/checkout/actions.ts#payExpressAction",
+      "src/modules/checkout/actions.ts#paymentDeclinedAction",
+      "src/modules/search/page.ts#searchRoutePage",
+      "src/modules/search/page.ts#headerSearchValue",
+      "src/modules/partners/capacity/days-form.ts#dayFormOf",
+      "src/lib/auth/providers/sign-in.ts#startBuyerProviderSignIn",
+      "src/app/[locale]/(checkout)/checkout/done/buyer-cancel.ts#cancelUiStateFrom",
+      "src/modules/reviews/submit.ts#optOutOfReviewInvites",
+      "src/modules/partners/admin/queries.ts#partnerHead",
+      "src/modules/admin/search-insights.ts#parseSearchInsightsQuery",
+      "src/modules/admin/supply/service.ts#parseSupplyQuery",
+      "src/modules/checkout/steps.ts#runUseSavedRecipient",
+      "src/modules/checkout/discount.ts#runApplyDiscount",
+      "src/modules/checkout/express.ts#runPayExpress",
+      "src/modules/checkout/pay.ts#runPay",
     ]);
   });
 

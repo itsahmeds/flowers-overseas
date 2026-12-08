@@ -172,6 +172,13 @@ function faultsFor(
   );
 }
 
+/**
+ * The two cases that spawn `scripts/i18n-check.ts` run the whole-catalogue check in a child
+ * process: about 6 s on the shared build machine, past Vitest's local 5 s default (CI already
+ * gives every unit test 30 s, `vitest.config.ts`). Only these two get the CI budget locally.
+ */
+const I18N_CHECK_CLI_MS = 30_000;
+
 function runCli(
   script: string,
   ...args: readonly string[]
@@ -202,19 +209,26 @@ function runCli(
 /* -------------------------------------------------------------------------- */
 
 describe("T-33: no in-scope de/pl key resolves to its en value (AC-33)", () => {
-  it("holds on the committed catalogues, with 0 in the summary's identical column", async () => {
-    const result = await check10(repoMessageSource);
-    expect(faultsFor(result)).toEqual([]);
-    expect(Object.fromEntries(result.identicalCount)).toEqual({ de: 0, pl: 0 });
+  it(
+    "holds on the committed catalogues, with 0 in the summary's identical column",
+    async () => {
+      const result = await check10(repoMessageSource);
+      expect(faultsFor(result)).toEqual([]);
+      expect(Object.fromEntries(result.identicalCount)).toEqual({
+        de: 0,
+        pl: 0,
+      });
 
-    const summary = runCli("scripts/i18n-check.ts", "--summary");
-    expect(summary.status).toBe(0);
-    for (const locale of DRAFTED) {
-      expect(summary.stdout).toMatch(
-        new RegExp(`\\| \`${locale}\` \\|(?: [^|]+ \\|){8} 0 \\|`),
-      );
-    }
-  });
+      const summary = runCli("scripts/i18n-check.ts", "--summary");
+      expect(summary.status).toBe(0);
+      for (const locale of DRAFTED) {
+        expect(summary.stdout).toMatch(
+          new RegExp(`\\| \`${locale}\` \\|(?: [^|]+ \\|){8} 0 \\|`),
+        );
+      }
+    },
+    I18N_CHECK_CLI_MS,
+  );
 
   it("goes red when one drafted value is restored to its English text", async () => {
     const key = "home.hero.heading";
@@ -447,11 +461,15 @@ describe("T-36: indexing is unchanged (AC-36)", () => {
 /* -------------------------------------------------------------------------- */
 
 describe("T-37: i18n:check exits 0 and every drafted value passes the six rules (AC-37)", () => {
-  it("exits 0 on the committed tree", () => {
-    const result = runCli("scripts/i18n-check.ts");
-    expect(result.stderr).toBe("");
-    expect(result.status).toBe(0);
-  });
+  it(
+    "exits 0 on the committed tree",
+    () => {
+      const result = runCli("scripts/i18n-check.ts");
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+    },
+    I18N_CHECK_CLI_MS,
+  );
 
   it("finds no fault in any drafted de/pl value", () => {
     const faults: string[] = [];

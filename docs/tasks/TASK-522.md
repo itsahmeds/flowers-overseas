@@ -107,6 +107,10 @@ Reds that are real defects or spec conflicts, left red (not papered over):
   jobs and outbox lists fixed and re-run green. Stopped at the turn limit before chunks ag..ai,
   the email snapshots, url-pii, zod-boundaries and the build; left reds in the PR description.
 
+- 2026-12-08: part 6 (PR 639, branch `task/TASK-522-main-reds-6`, worktree `fo-wt-522f`) on main
+  65dae3bb2: row 523's ninth cell, four briefs' Result last, six `captureAlert` calls through ops,
+  url-pii keys, zod parsers, email snapshots, admin pins; chunks re-run one by one.
+
 ## Result
 
 Cheap gates on head: typecheck 0, lint 0, format:check 0, check:no-db 0, i18n:check 0,
@@ -230,3 +234,42 @@ rendering code changed (the flags page gains two entries in its confirmation map
 | discounts rollback | later migrations roll back first | refused step compared at 0037 |
 
 Not checked here: other unit files TASK-479 may have turned red outside this list.
+
+### Part 6 (PR 639)
+
+On main 65dae3bb2, rebased on b0746b739. Cheap gates one by one: typecheck 0, eslint on the
+touched files 0, prettier on the touched files 0, i18n:check 0, check:no-db 0,
+codebase:map --check 0. Unit tree in 9 alphabetical chunks of 71 files (`--maxWorkers=2`).
+build-role (integration) 7/7 on a scratch PG16 (`~/dev/.tools/pg16-embedded`, port 55522, stopped).
+
+| Red | Cause | Fix |
+|---|---|---|
+| tasks-brief, tasks-open-decisions | row 523 had 8 cells; briefs 185, 239, 482, 483 had sections below Result | Depends cell; sections moved above Result |
+| ops-registry | six `captureAlert` calls outside ops | `raiseLegacyAlert` (spec 025 AC-1: the alert row is now recorded too) |
+| url-pii | 127 own query keys and 6 dynamic segments unregistered | `EXTERNAL_QUERY_KEYS` rows with reasons; segment list |
+| zod-boundaries (part) | 18 helpers that parse their input unlisted | `PARSERS` rows |
+| ui-barrel, tracking-page, email snapshots | TASK-395 waitlist exports; TASK-535 de/pl copy | pins, snapshots (copy only) |
+| i18n-drafts | two i18n-check CLI cases take ~6 s locally | 30 s on those two only |
+| admin-permission-binding, admin-permissions, admin-scans, catalogue-cms-*, checkout-discounts, client-js-budget | TASK-305 edit page, TASK-531 closed state, segments; a comment read as an import | pins; the scan reads imports |
+| i18n-messages-schema, i18n-draft | 8 new unreviewed `en` keys; de/pl `product.seo` key order | pin; `i18n:draft` output (reorder only) |
+| neutral-ordering-copy | N1 deleted (AC-38 as amended, PR 642) | N1 checked absent |
+| seed-no-db-seam, no-db-imports | `seed/stem-counts.ts` (TASK-534) unscanned | scanned |
+
+Left red (reported, not fixed): pages-check (de/pl legal drafts use banned voice words:
+`Anbieter` in content/legal/de/{cancellation:44,cookies:115,privacy:141}.md; `dostawc`, `sieci`,
+`pośrednic` in content/legal/pl/{cancellation:44,cookies:88,112,115,privacy:45,74,106,125,141}.md;
+legal text, lawyer-gated); order-integrity (29 integration lines switch triggers off);
+zod-boundaries (156 raw inputs: 105 in admin actions, mostly `fields()`/`text()` helpers);
+merchant-feed term 6 (a peak day's order-by is now two days ahead, and when the peak day is
+preselected the visible price includes the surcharge and equals the offer, so the feed emits a
+peak-day price: spec ruling needed); sitemap-fixtures (TASK-534's copy changed the product hashes,
+so /flowers/sunflowers, gerberas, mixed-flowers and /occasions/love-and-romance went noindex in
+en and en-gb: record TASK-534's copy approval or regenerate); runbooks-alerts
+(`docs/runbooks/local-setup.md:149,158` carries `ops@example.test`, TASK-536); ui-mega-menu-bytes
+(header 6,455 to 6,496 B Brotli against 6,144, AC-103); header-slot (9 routes without an
+`@header` page); consent-bootstrap (PayStep.tsx:632 second inline script); catalog-barrel
+(PlanBuyForm.tsx is client code in modules/catalog); codebase-map size (56,617 B); idea 6 CSS.
+admin-scans AC-6 (new on main 33b20c649, PR 643): `src/config/cookies.ts:444` names
+`__Secure-fo-admin` and `/admin` in a public source; the cookie register (TASK-537) and spec 012
+AC-6 (admin never discoverable) conflict: ruling needed.
+Local 5 s timeouts only: i18n-check, i18n-check-scope, seo-sitemap-listings, dev-os.

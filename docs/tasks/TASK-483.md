@@ -29,6 +29,15 @@ One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
 
+### Carry-forwards (TASK-483)
+
+- AC-24: built in PR 584 (see "Second PR" below).
+- AC-23: S1 and S2 built in PR 584. Still open: **the invoice PDF in S1**. No plan invoice exists (spec 049 §5.2's requested amendment to spec 018: one invoice per plan at `subscription.paid`, then S1 waits for it as B1 does); that needs its own task on spec 018's invoice module and schema. S1 attaches the terms PDF only.
+- AC-23 / board conflict: the board's S1 "Your plan terms" block quotes `checkout.legal.plan.cancelling` ("We refund every delivery..."), but AC-23 says no S1 text mentions a refund. AC wins: S1's terms block carries the duration, the cancel page link and the attached terms; the refund rules travel in the terms PDF. Founder or lawyer to confirm.
+- The footer link "Cancel monthly flowers" (de "Verträge hier kündigen") is not added: a site-links registry row at the flip.
+- The cancel page's 429 status, its 64 KB body bound and a server-side invalid state are not done (fields bounded by Zod and HTML validation; the limit renders the `limited` page).
+- The lookup page copy for plan references, the full no-PII log suite (AC-30, partly covered by the status view test), axe and visual baselines for the status and cancel pages.
+
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
@@ -51,16 +60,6 @@ What shipped, in one paragraph: the PR, the tests added per layer, the numbers a
 (budgets, counts), and anything handed to a later task.
 
 PR https://github.com/itsahmeds/flowers-overseas/pull/575 (one feature PR with TASK-482). `/{locale}/plan/{token}` (spec 018's token scheme, `plan` purpose; expires at the earlier of last delivery + 91 days local midnight and cancellation + 90 days; `src/modules/subscriptions/token.ts:123`) shows reference `FP-XXXX-XXXX`, status, paid, refunds and every delivery with tracking links, and cancels with a review step (`refundableNow`) then S3 after commit (`src/lib/plan-emails.ts:37`; failure raises `subscription.cancelled_email_failed`). `/{locale}/plan/cancel` takes reference and email, answers the same receipt every time via `after()`, 5 per address per hour (`src/modules/subscriptions/public-cancel.ts:31`). The tracking lookup sends the plan link for an FP reference (`lookup.ts:106`). Both pages noindex/nofollow, header rules, robots `Disallow: /*/plan/`. Tests: integration subscriptions +4 (AC-20, AC-21 x2, AC-22; 20/20 on scratch PG16), email-buyer 4/4, unit plan-buyer-line, plan-copy S3, seo-robots. No migration.
-
-### Carry-forwards (TASK-483)
-
-- AC-24: built in PR 584 (see "Second PR" below).
-- AC-23: S1 and S2 built in PR 584. Still open: **the invoice PDF in S1**. No plan invoice exists (spec 049 §5.2's requested amendment to spec 018: one invoice per plan at `subscription.paid`, then S1 waits for it as B1 does); that needs its own task on spec 018's invoice module and schema. S1 attaches the terms PDF only.
-- AC-23 / board conflict: the board's S1 "Your plan terms" block quotes `checkout.legal.plan.cancelling` ("We refund every delivery..."), but AC-23 says no S1 text mentions a refund. AC wins: S1's terms block carries the duration, the cancel page link and the attached terms; the refund rules travel in the terms PDF. Founder or lawyer to confirm.
-- The footer link "Cancel monthly flowers" (de "Verträge hier kündigen") is not added: a site-links registry row at the flip.
-- The cancel page's 429 status, its 64 KB body bound and a server-side invalid state are not done (fields bounded by Zod and HTML validation; the limit renders the `limited` page).
-- The lookup page copy for plan references, the full no-PII log suite (AC-30, partly covered by the status view test), axe and visual baselines for the status and cancel pages.
-
 
 ### Second PR (TASK-483 finish, PR 584)
 
