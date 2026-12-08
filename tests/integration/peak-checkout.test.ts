@@ -23,6 +23,7 @@ import { prerender } from "react-dom/static";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FX_SNAPSHOT_AS_OF } from "../../src/config/catalogue/fx.data.ts";
+import { pressureMatches, relayMatches } from "../../src/config/honesty.ts";
 import { CHECKOUT_SAMPLES } from "../../src/config/checkout-samples.ts";
 import { withCalendarDayProvider } from "../../src/modules/geo/calendar-days/provider.ts";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
@@ -70,6 +71,10 @@ import { runnerOf } from "./support/sql-runner.ts";
 // Step 1's refusal is rendered through the page's own view (AC-20): its translator, read from
 // the message files, and its server-only imports, inert here.
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({
+  headers: () => Promise.resolve(new Headers()),
+  cookies: () => Promise.resolve({ get: () => undefined }),
+}));
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
     locale,
@@ -329,6 +334,40 @@ const NOTHING = {
   payments: 0,
 };
 
+/** Step `step` of the basket `token`, rendered through the page's own view. */
+async function renderedStep(
+  connection: DraftConnection,
+  token: string,
+  step: "recipient" | "review",
+  now: Date,
+): Promise<string> {
+  const { CheckoutStepPage } =
+    await import("../../src/app/[locale]/(checkout)/_views/CheckoutView.tsx");
+  const screen = await checkoutScreen({
+    locale: "en-gb",
+    token,
+    step,
+    connection,
+    flags: OPEN,
+    now: () => now,
+  });
+  if (screen.kind !== "step") throw new Error(screen.kind);
+  // Async children (step 3's express area, the account row) need Fizz's async render.
+  const { prelude } = await prerender(
+    await CheckoutStepPage({ screen, action: () => Promise.resolve() }),
+  );
+  return new Response(prelude).text();
+}
+
+/** Visible text of rendered HTML, for the honesty scans (AC-27). */
+const visible = (html: string): string =>
+  html
+    .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gu, " ")
+    .replace(/<[^>]+>/gu, " ")
+    .replace(/&#x27;/gu, "'")
+    .replace(/&amp;/gu, "&")
+    .replace(/\s+/gu, " ");
+
 /** The `Offer.price` text of an integer amount in a two-decimal currency. */
 const decimal = (minor: number): string =>
   `${String(Math.trunc(minor / 100))}.${String(minor % 100).padStart(2, "0")}`;
@@ -389,6 +428,20 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
         const token = await basketOnPeak(connection, "en-gb");
         const seen = await reviewTotal(connection, token, "en-gb", at(2));
         expect(seen).toStrictEqual(dated);
+        // TASK-540: the summary draws the bouquet at its undated price and the fee as its own
+        // row, named by the calendar's key; AC-27: a peak date on the checkout page says no count
+        // and no pressure word.
+        const review = await renderedStep(connection, token, "review", at(2));
+        const fee = dated.amountMinor - undated.amountMinor;
+        expect(
+          /data-fo-line="l0-surcharge"[^>]*>([\s\S]*?)<\/div>/u
+            .exec(review)?.[1]
+            ?.replace(/<[^>]+>/gu, " ")
+            .replace(/\s+/gu, " ")
+            .trim(),
+        ).toBe(`Peak day delivery £${decimal(fee)}`);
+        expect(pressureMatches(visible(review), "en-gb")).toStrictEqual([]);
+        expect(relayMatches(visible(review), "en-gb")).toStrictEqual([]);
         const lookup = await loadDraft(token, at(2), connection);
         const signed =
           lookup.status === "active" ? lookup.draft.lines[0]?.quote : null;
@@ -571,8 +624,6 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
 
   it("AC-20: a date filled before placement: step 1 renders the refusal and the next date, none selected", async () => {
     calendar = [peakRow(FEE)];
-    const { CheckoutStepPage } =
-      await import("../../src/app/[locale]/(checkout)/_views/CheckoutView.tsx");
     await withCalendar(() =>
       rolledBack(sql(), async (tx) => {
         // One florist making one a day: the first basket takes the last slot.
@@ -594,20 +645,7 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
         });
 
         capacityRead.days = [{ date: PEAK, state: "full" }];
-        const screen = await checkoutScreen({
-          locale: "en-gb",
-          token: second,
-          step: "recipient",
-          connection,
-          flags: OPEN,
-          now: () => at(4),
-        });
-        if (screen.kind !== "step") throw new Error(screen.kind);
-        // Async children (step 3's express area, the account row) need Fizz's async render.
-        const { prelude } = await prerender(
-          await CheckoutStepPage({ screen, action: () => Promise.resolve() }),
-        );
-        const html = await new Response(prelude).text();
+        const html = await renderedStep(connection, second, "recipient", at(4));
         capacityRead.days = null;
         const alert =
           /<div[^>]*data-fo-date-full=""[^>]*>([\s\S]*?)<\/div>/u.exec(
@@ -625,6 +663,9 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
         expect(
           dateInputs.find((input) => input.includes(`value="${PEAK}"`)),
         ).toMatch(/disabled=""/u);
+        // AC-27: a full peak date on the checkout page says no count and no pressure word.
+        expect(pressureMatches(visible(html), "en-gb")).toStrictEqual([]);
+        expect(relayMatches(visible(html), "en-gb")).toStrictEqual([]);
       }),
     );
   });
