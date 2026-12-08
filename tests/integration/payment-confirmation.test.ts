@@ -44,8 +44,10 @@ import {
   type ScratchDatabase,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 const T0 = new Date("2026-10-16T08:00:00.000Z");
 const ADMIN = "admin:4c0a7f4e-1d2b-4e5f-8a9b-0c1d2e3f4a5b";
 

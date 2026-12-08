@@ -127,6 +127,11 @@ export const REDACTED_CREDENTIAL_KEYS: readonly string[] = [
   "accesstoken",
   "codeverifier",
   "provideraccountid",
+  // Spec 013 §8 "Logs and PII" (TASK-265): a PaymentIntent's client secret (`client_secret`,
+  // `clientSecret`, Stripe's return parameter `payment_intent_client_secret`) and the webhook's
+  // `Stripe-Signature` header.
+  "clientsecret",
+  "stripesignature",
 ];
 
 /** What `redact()` and Sentry's scrub treat as a key whose value never leaves the process. */
@@ -227,9 +232,23 @@ export const REDACTED_TOKEN = "[REDACTED:token]" as const;
 export const TOKEN_IN_URL_PATTERN =
   /((?:[?&]|%3F|%26)(?:t|token)(?:=|%3D))(?!\[REDACTED)[^&\s#"'<>%]+/giu;
 
-/** `text` with every email, phone and sign-in token match replaced by its marker (AC-54). */
+export const REDACTED_CLIENT_SECRET = "[REDACTED:client_secret]" as const;
+
+/**
+ * A Stripe client secret inside any text (spec 013 §8 "Logs and PII", AC-32; TASK-265): the
+ * PaymentIntent's or SetupIntent's id followed by `_secret_` and its secret, as Stripe's return URL
+ * and the Payment Element carry it.
+ */
+export const CLIENT_SECRET_PATTERN =
+  /\b(?:pi|seti)_[A-Za-z0-9]+_secret_[A-Za-z0-9]+/gu;
+
+/**
+ * `text` with every email, phone, sign-in token and client secret match replaced by its marker
+ * (AC-54; spec 013 AC-32).
+ */
 export function scrubText(text: string): string {
   return text
+    .replace(CLIENT_SECRET_PATTERN, REDACTED_CLIENT_SECRET)
     .replace(EMAIL_PATTERN, REDACTED_EMAIL)
     .replace(PHONE_PATTERN, REDACTED_PHONE)
     .replace(TOKEN_IN_URL_PATTERN, `$1${REDACTED_TOKEN}`);

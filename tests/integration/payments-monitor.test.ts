@@ -38,8 +38,10 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;

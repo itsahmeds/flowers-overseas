@@ -64,8 +64,10 @@ import {
   type Tx,
 } from "./support/scratch-db.ts";
 import { runnerOf } from "./support/sql-runner.ts";
+import { gatePaymentLogs } from "./support/payments-log-gate.ts";
 
 const server = await probeLocalServer();
+gatePaymentLogs();
 
 const T0 = new Date(`${FX_SNAPSHOT_AS_OF}T09:00:00.000Z`);
 const at = (minutes: number): Date => new Date(T0.getTime() + minutes * 60_000);
