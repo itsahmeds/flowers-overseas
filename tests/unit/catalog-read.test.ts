@@ -30,9 +30,11 @@ import { PRODUCTS } from "../../src/config/catalogue/products.data.ts";
 import { facetNames } from "../../src/config/catalogue/schemas.ts";
 import { COUNTRIES } from "../../src/config/countries.ts";
 import { collator } from "../../src/modules/i18n/collate.ts";
+import { topProductsForPrebuild } from "../../src/modules/catalog/listing.ts";
 import {
   countProductsFor,
   countProductsIn,
+  curatedProducts,
   getCategory,
   getOccasion,
   getProduct,
@@ -41,7 +43,6 @@ import {
   listProducts,
   productIndexability,
   resolveFacets,
-  topProductsForPrebuild,
 } from "../../src/modules/catalog/read.ts";
 
 const LIVE = "PL" as const;
@@ -470,8 +471,9 @@ describe("topProductsForPrebuild (plan/01 §3; spec 005 §5.4)", () => {
     );
   });
 
-  it("orders by the locale's collation of the product name, then by SKU", async () => {
-    const products = await topProductsForPrebuild(LIVE, "en", 84);
+  it("curatedProducts(): the locale's collation of the product name, then SKU", async () => {
+    // Spec 005's curation order, the third step of "Our order" (spec 045 §2.5; TASK-406).
+    const products = await curatedProducts(LIVE, "en");
     const names = products.map((product) => product.name);
 
     // Asserted against spec 003's collator — the module's own, and the only place in the

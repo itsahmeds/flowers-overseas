@@ -17,8 +17,8 @@
  *  4. **`de` and `pl` have no category or occasion slugs yet** (§13 Q10, TASK-106): their shop
  *     roots exist (§13 Q1 — the shop is independent of the corridor) and every entity-scoped page
  *     type is empty until the founder authors the slugs, with no edit to this module.
- *  5. **The default order is deterministic** and is spec 005's `topProductsForPrebuild()` ordering
- *     — the interim rule spec 008 §14 (design round, Q1) sets until the curation index lands.
+ *  5. **The default order is deterministic** and is `topProductsForPrebuild()`'s "Our order"
+ *     (spec 045 §5.2), over spec 008 §14's interim curation rule (design round, Q1).
  *  6. **Every descriptor resolves through spec 007's engine** (AC-14), driven as a table over
  *     exists × operational × reviewed × locale-indexable × indexing-environment, and under the
  *     Phase 0 providers all six page types answer `noindex,follow` (AC-13's unit half).
@@ -58,13 +58,14 @@ const {
   listingPages,
   listingView,
   publishedCountries,
+  topProductsForPrebuild,
   writeExistenceSummary,
 } = await import("../../src/modules/catalog/listing.ts");
 
 const { listingPageTypes } = await import("../../src/modules/catalog/types.ts");
 const { INDEX_FOLLOW, NOINDEX_FOLLOW, deploymentDescriptor, indexability } =
   await import("../../src/modules/seo/index.ts");
-const { getCategory, listProducts, topProductsForPrebuild } =
+const { getCategory, listProducts } =
   await import("../../src/modules/catalog/read.ts");
 const { countryConfig } = await import("../../src/config/countries.ts");
 const { corridorSlug } = await import("../../src/modules/geo/index.ts");

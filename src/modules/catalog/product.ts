@@ -124,6 +124,7 @@ import {
   newestDay,
   productCardView,
   publishedCountries,
+  topProductsForPrebuild,
 } from "./listing";
 import { priceEquivalents } from "./pricing/equivalents";
 import { toMinor } from "./pricing/money";
@@ -136,7 +137,6 @@ import {
   listAddons,
   listProducts,
   listTiers,
-  topProductsForPrebuild,
 } from "./read";
 import {
   BasisPointsSchema,

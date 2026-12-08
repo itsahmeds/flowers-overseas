@@ -42,11 +42,11 @@
  * - A **destination-less hub carries no money at all** (§2, §8, 005 §13 Q10). That is enforced by
  *   the type: hub items are `HubCardView`, which is `ProductCardView` without `price` and
  *   `priceLabelKey`, so a projection cannot hand a renderer a price the page may not show.
- * - The **default order** is spec 005's deterministic `topProductsForPrebuild()` ordering — the
- *   locale's collation of the product name, tie-broken by SKU — which spec 008 §14 (design round,
- *   Q1) keeps as the shipped order "until the curation index is authored by the founder in task 2
- *   alongside the slugs" (TASK-106). It is labelled for what it is and never called a
- *   bestseller list (§8, §13 Q3).
+ * - The **default order** of a country listing is "Our order" (spec 045 §2.5 and §14
+ *   A-orchestrator-2026-12-09f): the margin band high first, then an approved photograph, then
+ *   spec 005's curation (`curatedProducts()`, the locale's collation of the product name), then
+ *   SKU. A hub reads no band. Each page's "How we sort" names the criteria its order uses
+ *   (`marginInOrder`), and nothing calls the order a bestseller list (§8, §13 Q3).
  * - Nothing here can express a rating, a badge, a delivery-timing claim or an add-to-basket:
  *   `ProductCardViewSchema` has no field for one (TASK-108), and this module adds none.
  *
@@ -143,19 +143,23 @@ import { type PriceBands, bandOf, priceBands } from "./price-bands";
 import { priceEquivalents } from "./pricing/equivalents";
 import { fromPriceProjection, priceProjection } from "./pricing/project";
 import { resolvePrice } from "./pricing/resolve";
+import { marginPreferenceOn, rankBandsFor } from "./rank-bands";
 import {
   countProductsFor,
   countProductsIn,
+  curatedProducts,
   defaultTier,
   getCategory,
   getOccasion,
   listProducts,
-  topProductsForPrebuild,
 } from "./read";
 import {
+  DestinationIsoSchema,
   IsoDateSchema,
   ListingParamsSchema,
   ListingPageTypeSchema,
+  LocaleCodeSchema,
+  PrebuildCountSchema,
 } from "./schemas";
 import { type CoreRangeEntry, coreRange, localSpecialSkus } from "./shop";
 import { slugFor } from "./slugs";
@@ -554,6 +558,14 @@ export const ListingViewSchema = z
       })
       .strict()
       .optional(),
+    /**
+     * A country listing only: whether its "Our order" puts the margin band first
+     * (`ranking.margin_preference`, spec 045 §2.5 and §14 A-orchestrator-2026-12-09f), so "How we
+     * sort" holds `shop.toolbar.disclosureWithMargin` when true and `shop.toolbar.disclosure` when
+     * false. Absent on a hub, whose order reads no band. Never a band: no band leaves the server
+     * (AC-19).
+     */
+    marginInOrder: z.boolean().optional(),
     resultCount: z.int().nonnegative(),
     page: z.int().min(1),
     pageCount: z.int().nonnegative(),
@@ -1734,11 +1746,12 @@ export async function categoryTileView(
 /* -------------------------------------------------------------------------- */
 
 /**
- * The default order: spec 005's deterministic `topProductsForPrebuild()` — the locale's collation
- * of the product name, tie-broken by SKU. Spec 008 §2 calls it "a founder-set `sortIndex`, tie-
- * broken by SKU" and §14's design round rules that until that index is authored (TASK-106) "the
- * default sort keeps the plain label over the shipped `collator` order". So this is the interim
- * rule, it is stable across processes and machines, and it is never called a bestseller list.
+ * The curation order: spec 005's deterministic `curatedProducts()` — the locale's collation of the
+ * product name, tie-broken by SKU. Spec 008 §2 calls it "a founder-set `sortIndex`, tie-broken by
+ * SKU" and §14's design round rules that until that index is authored (TASK-106) "the default sort
+ * keeps the plain label over the shipped `collator` order". A hub's order, a price sort's ties and
+ * "Our order"'s third step all read it; it carries no margin band, so a price order never moves
+ * with one.
  */
 async function inDefaultOrder(
   products: readonly Product[],
@@ -1753,7 +1766,7 @@ async function inDefaultOrder(
         copyRow("product", product.sku, locale)?.name ?? product.name,
     );
   }
-  const order = await topProductsForPrebuild(iso2, locale, products.length);
+  const order = await curatedProducts(iso2, locale);
   const rank = new Map(order.map((product, index) => [product.sku, index]));
   return [...products].sort(
     (left, right) =>
@@ -1763,34 +1776,40 @@ async function inDefaultOrder(
 }
 
 /**
- * "Our order" over a country's list (spec 008 AC-9 as amended, AC-91; spec 045's key; TASK-390):
- * photograph first, then the margin band high first, then spec 005's curation (the position in
- * `curated`, which is
- * `inDefaultOrder()`'s `topProductsForPrebuild()` order), then SKU. `products` may be a filtered
- * subset of `curated`; their curation positions are the whole list's.
+ * "Our order" over a country's list (spec 045 §2.5 "Listings too", §14 A-orchestrator-2026-12-09f;
+ * spec 008 AC-9, AC-91; TASK-390, TASK-406): the margin band high first (`bands`, the country's
+ * `rankBandsFor()`: 0 everywhere while `ranking.margin_preference` is off), then an approved
+ * photograph first, then spec 005's curation (the position in `curated`), then SKU. `products` may
+ * be a filtered subset of `curated`; their curation positions are the whole list's.
  */
 async function inOurOrder(
   products: readonly Product[],
   curated: readonly Product[],
   locale: LocaleCode,
+  bands: ReadonlyMap<string, number>,
 ): Promise<readonly Product[]> {
   const curation = new Map(
     curated.map((product, index) => [product.sku, index]),
   );
-  // The listings read no stored band yet (TASK-405/406 escalation): spec 008 AC-9 puts the
-  // photograph before the band and spec 045 §5.5 the band first, and the listing disclosure that
-  // names the margin waits for that pointer amendment. Until it lands every listing band is 0, so
-  // `shop.toolbar.disclosure` stays the true sentence; search reads the stored bands.
   const photos = await catalogPhotos();
   return ourOrder(
     products.map((product) => ({
       product,
       sku: product.sku,
       hasPhoto: photoFor(product.sku, locale, photos).photo.kind === "asset",
-      marginBand: 0,
+      marginBand: bands.get(product.sku) ?? 0,
       curationIndex: curation.get(product.sku) ?? curated.length,
     })),
   ).map(({ product }) => product);
+}
+
+/** "Our order" of one country's whole shop list. */
+async function countryInOurOrder(
+  locale: LocaleCode,
+  iso2: CountryIso2,
+): Promise<readonly Product[]> {
+  const curated = await curatedProducts(iso2, locale);
+  return inOurOrder(curated, curated, locale, await rankBandsFor(iso2));
 }
 
 /**
@@ -1802,10 +1821,29 @@ export async function countryOurOrder(
   locale: LocaleCode,
   iso2: CountryIso2,
 ): Promise<ReadonlyMap<string, number>> {
-  const products = await listProducts({ countryIso: iso2 });
-  const curated = await inDefaultOrder(products, locale, iso2);
-  const ordered = await inOurOrder(products, curated, locale);
+  const ordered = await countryInOurOrder(locale, iso2);
   return new Map(ordered.map((product, index) => [product.sku, index]));
+}
+
+/**
+ * The first `n` products a locale's `generateStaticParams` should prebuild for a destination
+ * (`plan/01` §3: "the live country corridors and the top 50 products per live locale"), in the
+ * country's "Our order" (spec 045 §5.2: "`defaultOrder` … used by `topProductsForPrebuild`";
+ * A-orchestrator-2026-12-09f), so the pages built first are the ones its shop root lists first.
+ *
+ * The destination filters — a product is prebuilt where it is priced — but its `status` does not:
+ * a `demo` country's shop pages exist and are `noindex,follow` (`plan/02` §7, ADR-0007), so they
+ * are still worth prebuilding. Which destinations to iterate is the caller's decision.
+ */
+export async function topProductsForPrebuild(
+  countryIso: CountryIso2,
+  locale: LocaleCode,
+  n: number,
+): Promise<readonly Product[]> {
+  const destination = DestinationIsoSchema.parse(countryIso);
+  const localeCode = LocaleCodeSchema.parse(locale);
+  const count = PrebuildCountSchema.parse(n);
+  return (await countryInOurOrder(localeCode, destination)).slice(0, count);
 }
 
 /**
@@ -2184,13 +2222,23 @@ export async function listingView(
     };
   }
   /*
-   * **"Our order"** (spec 008 AC-9 as amended, AC-91; TASK-390): photograph first, margin band,
-   * curation, SKU, over the **whole** (filtered) set before paging, so page 1 holds the
-   * photographs. The price sorts below read the unpartitioned `filtered`: a price order is the
-   * price order, ties in curation order.
+   * **"Our order"** (spec 045 §2.5, A-orchestrator-2026-12-09f; spec 008 AC-9, AC-91; TASK-390,
+   * TASK-406): margin band, photograph, curation, SKU, over the **whole** (filtered) set before
+   * paging. The price sorts below read the unpartitioned `filtered`: a price order is the price
+   * order, ties in curation order, never in band order. `marginInOrder` is read once here, so the
+   * order and the "How we sort" sentence the page renders answer from the same flag.
    */
+  const marginInOrder =
+    iso2 === undefined ? undefined : await marginPreferenceOn();
   const ourOrdered =
-    iso2 === undefined ? [] : await inOurOrder(filtered, ordered, locale);
+    iso2 === undefined
+      ? []
+      : await inOurOrder(
+          filtered,
+          ordered,
+          locale,
+          marginInOrder === true ? await rankBandsFor(iso2) : new Map(),
+        );
   /*
    * **A hub shows only its core products, in the core range's order** (spec 008 §14
    * A-founder-2026-10-24a "Hubs", AC-7 as amended, AC-88; spec 004 item 1; TASK-388): every
@@ -2459,6 +2507,7 @@ export async function listingView(
           },
         }
       : {}),
+    ...(marginInOrder === undefined ? {} : { marginInOrder }),
     resultCount: total,
     page,
     pageCount,

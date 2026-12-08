@@ -22,7 +22,8 @@
  *  - **Deterministic order, no relevance model.** Search, ranking and "sorted by bestsellers" are
  *    spec 008's (spec 005 §3), and the Omnibus/DMCC ranking-transparency position of §8 depends on
  *    this module exposing a *default* order rather than a scored one. `listProducts()` is ascending
- *    SKU; `topProductsForPrebuild()` is the locale's collation of the product name.
+ *    SKU; `curatedProducts()` is the locale's collation of the product name (spec 005's curation
+ *    order, which "Our order" and `topProductsForPrebuild()` in `listing.ts` build on).
  *  - **Nothing can be preselected or offered by accident.** Which tier a PDP preselects is the
  *    authored `product_tier.is_default` row (`plan/04` §16's A/B test #2 is "12 vs 18 stems"), and
  *    an add-on has no field that could pre-tick it at all (CRD Art. 22, AC-19). A flagged add-on
@@ -64,7 +65,6 @@ import {
   FacetSelectionSchema,
   ListProductsQuerySchema,
   LocaleCodeSchema,
-  PrebuildCountSchema,
   ProductSkuSchema,
   ProductTierSchema,
 } from "./schemas";
@@ -648,41 +648,36 @@ export async function hasIndexableProducts(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Prebuild ordering (plan/01 §3, spec 005 §5.4).                             */
+/* Curation order (plan/01 §3, spec 005 §5.4).                                */
 /* -------------------------------------------------------------------------- */
 
 /**
- * The first `n` products a locale's `generateStaticParams` should prebuild for a destination
- * (`plan/01` §3: "the live country corridors and the top 50 products per live locale", so builds
- * stay under three minutes as the catalogue grows).
+ * Spec 005's curation order of every product a destination's shop lists: the locale's own
+ * collation of the product name (spec 003's `sortBy`, the only collator in the repository),
+ * tie-broken by SKU. Stable across processes and machines and honest about what it is.
  *
- * **Deterministic, and deliberately not a ranking.** There is no popularity signal in Phase 0 —
- * no orders exist — and spec 005 §3 keeps relevance and search in spec 008, so inventing a score
- * here would be a ranking nobody could disclose under the Omnibus/DMCC transparency rules (§8).
- * The order is the locale's own collation of the product name (spec 003's `sortBy`, the only
- * collator in the repository), tie-broken by SKU: stable across processes and machines, honest
- * about what it is, and replaceable behind this signature the day real demand data exists.
+ * **Deterministic, and deliberately not a ranking.** There is no popularity signal — no orders
+ * exist — so a score here would be a ranking nobody could disclose under the Omnibus/DMCC
+ * transparency rules (§8). "Our order" (`listing.ts`, spec 045 §2.5) puts the margin band and the
+ * photograph in front of it; a price sort breaks its ties by it alone, so a price order never
+ * moves with a band.
  *
- * The destination filters — a product is prebuilt where it is priced — but its `status` does not:
- * a `demo` country's shop pages exist and are `noindex,follow` (`plan/02` §7, ADR-0007), so they
- * are still worth prebuilding. Which destinations to iterate is the caller's decision.
+ * The destination filters — a product is listed where it is priced — but its `status` does not:
+ * a `demo` country's shop pages exist and are `noindex,follow` (`plan/02` §7, ADR-0007).
+ * Module-internal: the barrel's `topProductsForPrebuild()` is the public order.
  */
-export async function topProductsForPrebuild(
+export async function curatedProducts(
   countryIso: CountryIso2,
   locale: LocaleCode,
-  n: number,
 ): Promise<readonly Product[]> {
   const destination = DestinationIsoSchema.parse(countryIso);
   const localeCode = LocaleCodeSchema.parse(locale);
-  const count = PrebuildCountSchema.parse(n);
-
   const available = await listProducts({ countryIso: destination });
-  const ordered = sortBy(
+  return sortBy(
     [...available].sort((left, right) => (left.sku < right.sku ? -1 : 1)),
     localeCode,
     (product) => product.name,
   );
-  return ordered.slice(0, count);
 }
 
 /* -------------------------------------------------------------------------- */

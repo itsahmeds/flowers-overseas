@@ -142,7 +142,7 @@ describe("priceBands (T-91, AC-90)", () => {
   });
 });
 
-describe("Our order (T-92, AC-9, AC-91)", () => {
+describe("Our order (T-92, AC-9, AC-91; spec 045 AC-20, A-orchestrator-2026-12-09f)", () => {
   const row = (
     sku: string,
     hasPhoto: boolean,
@@ -150,9 +150,13 @@ describe("Our order (T-92, AC-9, AC-91)", () => {
     curationIndex: number,
   ) => ({ sku, hasPhoto, marginBand, curationIndex });
 
-  it("compares photograph, then band high first, then curation, then SKU", () => {
+  it("compares band high first, then photograph, then curation, then SKU", () => {
+    // The band outranks the photograph (red with the band step placed after the photo step).
     expect(
-      compareOurOrder(row("B", true, 0, 9), row("A", false, 4, 0)),
+      compareOurOrder(row("A", false, 4, 0), row("B", true, 0, 9)),
+    ).toBeLessThan(0);
+    expect(
+      compareOurOrder(row("B", true, 0, 0), row("A", false, 0, 0)),
     ).toBeLessThan(0);
     expect(
       compareOurOrder(row("B", true, 3, 9), row("A", true, 1, 0)),

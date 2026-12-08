@@ -598,7 +598,7 @@ export function ListingStatusAfterGrid({
 
 /**
  * "How we sort" (item 2): one native `<details>`, closed in the server HTML, whose panel holds the
- * ranking sentence (`shop.toolbar.disclosure`) word for word, in normal flow under the toolbar row,
+ * ranking sentence (`listingHowWeSort()`'s) word for word, in normal flow under the toolbar row,
  * so it pushes the grid down: no overlay, no script, no focus trap.
  *
  * From `md` up its `<summary>` is a small text link directly before the sort pill on the toolbar

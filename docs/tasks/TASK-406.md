@@ -57,6 +57,8 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   the listings read **no** stored band (every listing band 0, `src/modules/catalog/listing.ts`
   `inOurOrder`), so their order is `main`'s byte for byte and `shop.toolbar.disclosure` stays the
   true sentence; search reads the stored bands and shows `search.ranking.disclosureWithMargin`.
+  **Answered 2026-12-09** by spec 045 §14 A-orchestrator-2026-12-09f (PR 698): band first on
+  country listings, `shop.toolbar.disclosureWithMargin` there with the flag on, hubs plain.
 
 ## Progress
 

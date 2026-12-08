@@ -1,12 +1,14 @@
 /**
- * "Our order": a country listing's default order (spec 008 AC-9 as amended by §14
- * A-founder-2026-10-24a, AC-91, T-92; spec 045's key; TASK-390).
+ * "Our order": a country listing's default order (spec 045 §2.5 "Listings too" and §14
+ * A-orchestrator-2026-12-09f; spec 008 AC-9, AC-91, T-92; TASK-390, TASK-406).
  *
- * Compared left to right: (1) an approved photograph, yes first; (2) the margin band, high first
- * (`rankBandsFor()`, every band 0 until spec 045's signal exists, TASK-405); (3) spec 005's
- * curation order (`topProductsForPrebuild()`'s position); (4) SKU. Nothing about the visitor,
- * their device or their country of access is an input, so the order can be described truthfully
- * by `shop.toolbar.disclosure` and is the same for everyone.
+ * Compared left to right: (1) the margin band, high first (`rankBandsFor()`: the stored band
+ * while `ranking.margin_preference` is on, 0 otherwise); (2) an approved photograph, yes first;
+ * (3) spec 005's curation order (the position in the collation `curatedProducts()` returns);
+ * (4) SKU. With every band 0 this is the photograph-first order the listings had before the
+ * band step existed. Nothing about the visitor, their device or their country of access is an
+ * input, so the order is the same for everyone and "How we sort" can describe it truthfully:
+ * `shop.toolbar.disclosureWithMargin` while the flag is on, `shop.toolbar.disclosure` while off.
  *
  * Pure: no clock, no I/O. The input is not mutated; a new array comes back.
  */
@@ -26,8 +28,8 @@ export function compareOurOrder(
   right: OurOrderInput,
 ): number {
   return (
-    yesFirst(left.hasPhoto, right.hasPhoto) ||
     right.marginBand - left.marginBand ||
+    yesFirst(left.hasPhoto, right.hasPhoto) ||
     left.curationIndex - right.curationIndex ||
     (left.sku < right.sku ? -1 : left.sku > right.sku ? 1 : 0)
   );

@@ -92,7 +92,6 @@ export {
   isAuthoredFacetPath,
   listProducts,
   resolveFacets,
-  topProductsForPrebuild,
 } from "./read";
 
 // The tier and add-on read API (spec 005 §2 "Tiers and add-ons", §12, AC-19; TASK-064). `Addon`
@@ -430,6 +429,9 @@ export {
   // design system's partition, re-exported here as §5.2 names it.
   photoFirst,
   publishedCountries,
+  // Spec 005's prebuild order, now "Our order" with the stored margin bands (spec 045 §5.2;
+  // A-orchestrator-2026-12-09f; TASK-406).
+  topProductsForPrebuild,
   writeExistenceSummary,
   // The occasions index's URL in one locale, or `undefined` where it may not be linked or does
   // not exist (TASK-113). The footer reads it through the layout, for `corridorShopEntry()`'s
@@ -557,17 +559,15 @@ export {
   routeChooserNext,
 } from "./shop-nav";
 
-// Site search's catalogue reads (spec 045 §5.2; TASK-401): the copy a locale shows for an entity,
-// the card's photograph test and the margin band per product (all 0 on the static catalogue;
-// TASK-405 adds the database read). `src/modules/search` composes its source from these and the
+// Site search's catalogue reads (spec 045 §5.2; TASK-401): the copy a locale shows for an entity
+// and the card's photograph test. `src/modules/search` composes its source from these and the
 // listing functions above, never from the dataset.
-export type { EntityCopy, MarginBand } from "./search-reads";
-export {
-  entityCopy,
-  hasCardPhoto,
-  marginPreferenceOn,
-  rankBandsFor,
-} from "./search-reads";
+export type { EntityCopy } from "./search-reads";
+export { entityCopy, hasCardPhoto } from "./search-reads";
+// The margin band per product and the flag that reads it (spec 045 §2.5, A-orchestrator-2026-12-09f;
+// TASK-405, TASK-406): all 0 on the static catalogue; search and the country listings share both.
+export type { MarginBand } from "./rank-bands";
+export { marginPreferenceOn, rankBandsFor } from "./rank-bands";
 // The margin band itself (spec 045 §2.5, §5.2; TASK-405): pure integer arithmetic, shared by the
 // `search.rank_signals` job (through spec 030b's `mappingMarginRow`) and its tests.
 export { marginBand, marginShareBp } from "./margin-band";
