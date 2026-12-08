@@ -24,7 +24,16 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-08, TASK-538's records do not match clause 2 (to the orchestrator): open.** With the
+  tests following the spec, `seed-copy` and `admin-scans` AC-7 stay red for one reason: TASK-538's
+  records (7 seed copy rows: categories romance, roses, lilies, sunflowers, gerberas, mixed, and
+  occasion romance; 65 admin keys in `seed/data/attestations.json`) read "recorded by the
+  orchestrator under the founder's blanket approval ..." without "with record-approval-<task>.py",
+  which spec 003 A-founder-2026-10-31a clause 2 requires and `unreviewedOrDelegated` checks. A
+  probe that made the script name optional in both regexes turned both tests green, so nothing
+  else is wrong. The fix is a superseding re-record by the orchestrator, as TASK-548 did for two
+  referral keys (`record-approval-548.py`). **Answer (orchestrator, 2026-12-08):** re-record them
+  in this PR with `.claude/state/record-approval-550.py`, the same approvals in clause 2's form.
 
 ## Progress
 
@@ -32,11 +41,22 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: three assertions changed to follow their specs (commit 393402b6c); PR #680 opened;
+  catalog-cms green on scratch PG16; seed-copy and admin-scans AC-7 wait on the re-record above.
+- 2026-12-08: re-record run (65 ledger rows appended, 7 copy `reviewedBy` rewritten); both green.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR [#680](https://github.com/itsahmeds/flowers-overseas/pull/680). Integration: `catalog-cms`
+T-19 expects `PLN 229.00` (16/16 green on scratch Postgres 16). Unit: `seed-copy` pins TASK-243's
+reviewed rows to clause 2 (`DELEGATED_31A`); `admin-scans` AC-7 uses `unreviewedOrDelegated`.
+Each assertion was run red with its subject removed. The orchestrator authorized the re-record on
+2026-12-08: `.claude/state/record-approval-550.py` appended 65 `import` rows to
+`seed/data/attestations.json` for the en admin keys TASK-538 recorded (hash of the text on main;
+no old row edited) and rewrote `reviewedBy` on the 7 en seed copy rows (categories romance, roses,
+lilies, sunflowers, gerberas, mixed; occasion romance) in clause 2's form, `reviewedAt` and
+`sourceHash` unchanged. de/pl stay unreviewed. `pnpm review:index` regenerated nothing new;
+`--check` 0. `seed-copy` 80/80, `i18n-messages-schema` 27/27, `admin-scans` 57/59 (AC-6 only).
+Carry-forward: the `AWAITING_534` branch of `seed-copy` does not check a reviewed row's
+`reviewedBy`. `admin-scans` AC-6 is out of scope (founder and lawyer). Gates: typecheck, lint,
+format:check, check:no-db and codebase:map --check all exit 0. No build was needed.
