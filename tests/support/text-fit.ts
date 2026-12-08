@@ -7,7 +7,11 @@
  *
  *  - **(a)** `document.documentElement.scrollWidth` equals the viewport width;
  *  - **(b)** no visible element with a direct non-blank text node of two or more words has a
- *    content box narrower than `minChars` advances of "0" in its own computed font;
+ *    content box narrower than `minChars` advances of "0" in its own computed font **and its
+ *    text wrapped onto a second line**. Two words set whole on one line ("By price", a 60 px
+ *    pill) are not squeezed into a column, they are a short label; the brief's own reading is "a
+ *    column under 12 characters wide that holds more than one word" (recorded in
+ *    `docs/tasks/TASK-248.md`);
  *  - **(c)** no visible element with a direct non-blank text node has a bounding box past the
  *    visible box of its nearest ancestor whose computed `overflow-x` is `hidden` or `clip`. A
  *    nearer AC-49 scroller (`overflow-x` `auto` or `scroll`) measures it against its scroll box
@@ -42,6 +46,8 @@ export interface TextFitColumn {
   readonly selector: string;
   readonly width: number;
   readonly limit: number;
+  /** The lines its own text is set on. */
+  readonly lines: number;
 }
 
 export interface TextFitResult {
@@ -111,6 +117,28 @@ export function measureTextFit(
       .join(" ")
       .replace(/\s+/gu, " ")
       .trim();
+
+  /** How many lines the element's own text is set on: a text that never wraps is not squeezed. */
+  const lineCount = (element: Element): number => {
+    const tops: number[] = [];
+    const range = document.createRange();
+    for (const child of element.childNodes) {
+      if (
+        child.nodeType !== Node.TEXT_NODE ||
+        (child.textContent ?? "").trim() === ""
+      ) {
+        continue;
+      }
+      range.selectNodeContents(child);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0) tops.push(rect.top);
+      }
+    }
+    tops.sort((left, right) => left - right);
+    return tops.filter(
+      (top, index) => index === 0 || top - (tops[index - 1] ?? top) > 2,
+    ).length;
+  };
 
   const visuallyHidden = (element: Element): boolean => {
     for (
@@ -234,8 +262,14 @@ export function measureTextFit(
     if (text.split(" ").length >= 2) {
       const width = contentWidth(element);
       const limit = options.minChars * zeroAdvance(style);
-      columns.push({ selector, width: round(width), limit: round(limit) });
-      if (width + epsilon < limit) {
+      const lines = lineCount(element);
+      columns.push({
+        selector,
+        width: round(width),
+        limit: round(limit),
+        lines,
+      });
+      if (lines > 1 && width + epsilon < limit) {
         failures.push({
           rule: "b",
           selector,

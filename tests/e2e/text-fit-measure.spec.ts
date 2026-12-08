@@ -96,6 +96,16 @@ test("an ellipsis field, a visually hidden span and a one-word 40 px label pass"
   expect(failures).toEqual([]);
 });
 
+test("two words whole on one line in a box under 12 advances pass", async ({
+  page,
+}) => {
+  const failures = await measure(
+    page,
+    `<div style="display: flex"><span style="white-space: nowrap">By price</span></div>`,
+  );
+  expect(failures).toEqual([]);
+});
+
 test("a closed details' content is not measured, its summary is", async ({
   page,
 }) => {
@@ -111,7 +121,7 @@ test("a closed details' content is not measured, its summary is", async ({
 test("a page wider than its viewport fails (a)", async ({ page }) => {
   const failures = await measure(
     page,
-    `<div style="inline-size: 2000px"></div>`,
+    `<div style="inline-size: 2000px; block-size: 10px"></div>`,
   );
   expect(failures).toEqual([
     {

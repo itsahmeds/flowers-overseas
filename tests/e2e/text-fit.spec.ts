@@ -19,6 +19,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { countrySlug } from "../../src/config/countries.ts";
+import { slugFor } from "../../src/modules/catalog/slugs.ts";
 import { localePath } from "../../src/modules/i18n/routing.ts";
 import { atRest } from "../support/at-rest.ts";
 import { SHOP_COUNTRIES_TODAY } from "../support/home-today.ts";
@@ -43,24 +44,41 @@ type Viewport = (typeof VIEWPORTS)[number];
 
 const FIRST_SHOP_COUNTRY = SHOP_COUNTRIES_TODAY[0];
 
+/** The locale's authored slug for a catalogue key (`de` and `pl` author their own). */
+function slug(
+  kind: "category" | "occasion",
+  key: string,
+  locale: Locale,
+): string {
+  const value = slugFor(kind, key, locale);
+  if (value === undefined)
+    throw new Error(`no ${kind} slug for ${key} in ${locale}`);
+  return value;
+}
+
 /** AC-41's nine pages, in its order, for one locale. */
 function pageSet(locale: Locale) {
   const country = countrySlug(FIRST_SHOP_COUNTRY, locale);
+  const roses = slug("category", "roses", locale);
   return {
     home: localePath(locale, "home"),
     countryShop: localePath(locale, { pageType: "shopCategory", country }),
     countryCategory: localePath(locale, {
       pageType: "shopCategory",
       country,
-      segments: ["roses"],
+      segments: [roses],
     }),
     countryOccasion: localePath(locale, {
       pageType: "occasions",
       country,
-      segments: ["mothers-day"],
+      segments: [slug("occasion", "mothers_day", locale)],
     }),
-    occasionHub: localePath(locale, "occasions", "birthday"),
-    categoryHub: localePath(locale, "shopCategory", "roses"),
+    occasionHub: localePath(
+      locale,
+      "occasions",
+      slug("occasion", "birthday", locale),
+    ),
+    categoryHub: localePath(locale, "shopCategory", roses),
     occasionsIndex: localePath(locale, "occasions"),
     destinationsHub: localePath(locale, "destinations"),
     guide: localePath(locale, "destinations", country),
@@ -164,12 +182,23 @@ test.describe("T-125: the four bugs of 2026-10-18, each at its width", () => {
     page,
   }) => {
     await open(page, enGb.categoryHub, VIEWPORTS[2]);
-    const { columns } = await measure(page, "main [data-fo-hub-head]");
-    expect(columns.length).toBeGreaterThan(0);
-    for (const column of columns) {
-      expect(column.width, column.selector).toBeGreaterThanOrEqual(
-        column.limit,
+    // The head's sentences: the H1, the lede and the no-money line (the picker's controls are
+    // labels, held by AC-118).
+    const sentences = await page
+      .locator("main [data-fo-hub-head] :is(h1, p)")
+      .all();
+    expect(sentences.length).toBeGreaterThanOrEqual(2);
+    for (const sentence of sentences) {
+      const { columns } = await sentence.evaluate(
+        measureTextFit,
+        AC_118_OPTIONS,
       );
+      expect(columns.length).toBeGreaterThan(0);
+      for (const column of columns) {
+        expect(column.width, column.selector).toBeGreaterThanOrEqual(
+          column.limit,
+        );
+      }
     }
   });
 

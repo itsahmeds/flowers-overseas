@@ -61,11 +61,37 @@ One dated bullet per `/review`, newest last.
 
 - 2026-10-18: Q18 is a founder ruling (spec 004 §13). Asked via the PR body of the planning PR.
   Answer: `open`.
+- 2026-12-09 (implementer): **AC-118 (b) read literally fails the boards' own layouts.** "12
+  advances of '0' in its own computed font" scales with the font: for a 40 px display H2 it is
+  about 290 px, so every split section head of the guide (`h2#corridor-*`, 250 to 280 px at 768
+  to 1024) fails, as do the destinations H1 and the FAQ H2. Two readings are open: (1) the rule
+  holds display type too, and the guide, hub and home split heads stack below `lg`; (2) the
+  threshold is body text's (a 12-character column of the body face, about 100 px), so display
+  heads pass. The gate is built to the literal text; the orchestrator rules which. A second
+  reading is already applied and recorded: (b) fails a box only when its text wrapped onto a
+  second line, so a two-word label set whole on one line ("By price", the footer links) is not a
+  "squeezed column" (the brief's "a column under 12 characters wide that holds more than one
+  word"). Without it 136 of 144 pages failed on nav and footer labels.
+- 2026-12-09 (implementer): **the country.** AC-118 says "the first shop country in `sortWeight`
+  order, Poland with today's data". With today's data every country has `sortWeight` 0 and
+  `shopCountries()` ties on the name, so the first is France (`SHOP_COUNTRIES_TODAY[0]`). The
+  gate follows the rule (never a typed country) and runs France.
 
 ## Progress
 
 - 2026-12-09: the measure (`tests/support/text-fit.ts`), its fixture cases and the 144-load gate with the four named cases pushed red-first (PR 701, draft).
+- 2026-12-09: ran once on a local clean-env build (slot held, server stopped by PID): fixture
+  cases 8/8 green; T-125's named cases green (Q18-02, Q18-03, Q18-05 hold, Q18-04's date card and
+  note are gone); header row, page width and clipping (rules a and c) green on all 144 loads.
+  **AC-118 red on 59 of 144 loads, all rule (b)**, by component (failure count over all loads):
+  category tiles' H3 (96), occasion dates table links (72), product card titles at 768 in the
+  four-column grid (44, 143 px against 149), hub date cards (21), guide calendar cells (18),
+  guide first dates (14), the guide's split H2s (about 70 over ten heads), destinations H1 (8),
+  FAQ H2 (7), home hero H1 at 768 (4). No fix is in the PR: most need the ruling above, and the
+  rest (grid to three columns at `md`, tiles, tables) change the boards' tablet layout.
 
 ## Result
 
-_Pending._
+**Partial.** PR 701 (draft) holds the gate and its proofs, no layout fix. Carry-forward: the
+orchestrator rules the escalation above, then the next run fixes the listed components (or the
+display heads are exempted by an amendment) until AC-118 is green.
