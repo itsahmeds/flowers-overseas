@@ -1060,18 +1060,6 @@ describe.skipIf(server.url === undefined)(
       await refuses();
       await used.sql`DELETE FROM partner_contact_log`;
 
-      await fact(true, "txn_rb_live");
-      await refuses();
-      // A live fact cannot be deleted (immutable): this database keeps it, so the clean case
-      // below runs on the next row kinds with the trigger lifted for the test only.
-      await used.sql.unsafe(
-        "ALTER TABLE public.payment_balance_txn DISABLE TRIGGER payment_balance_txn_immutable",
-      );
-      await used.sql`DELETE FROM payment_balance_txn`;
-      await used.sql.unsafe(
-        "ALTER TABLE public.payment_balance_txn ENABLE TRIGGER payment_balance_txn_immutable",
-      );
-
       await used.sql`UPDATE fulfillment_partner SET contact_name = 'Ola Testowa' WHERE id = ${ids.partnerId}`;
       await refuses();
       await used.sql`UPDATE fulfillment_partner SET contact_name = NULL WHERE id = ${ids.partnerId}`;
@@ -1080,6 +1068,12 @@ describe.skipIf(server.url === undefined)(
       await fact(false, "txn_rb_test");
       expect(await down(used)).toBe("rolled back");
       await locked(() => runner(used.url));
+
+      // A live fact is immutable and never deleted, so it comes last: the rollback above emptied
+      // the table, and the database keeps this one. Back to 030b as the head first, as above.
+      await locked(() => runner(used.url, ["--down", "--to", MY_VERSION]));
+      await fact(true, "txn_rb_live");
+      await refuses();
     }, 600_000);
   },
 );
