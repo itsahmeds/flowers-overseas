@@ -327,10 +327,16 @@ describe("the invoices outbox routes (§5.2 Outbox subscriptions, AC-15)", () =>
   });
 
   it("a live order.captured reaches routing and invoices, each once", () => {
-    // Spec 016 (TASK-331) adds `notifications` after them (B1).
+    // Spec 016 (TASK-331) adds `notifications` after them (B1); spec 050 (TASK-484) `referrals`.
     expect(
       outboxTargets("order.captured", "live").map((target) => target.name),
-    ).toEqual(["routing", "invoices", "notifications", "analytics.ga4"]);
+    ).toEqual([
+      "routing",
+      "invoices",
+      "notifications",
+      "analytics.ga4",
+      "referrals",
+    ]);
     expect(outboxTargets("order.chargeback_lost", "live")).toEqual([]);
   });
 });

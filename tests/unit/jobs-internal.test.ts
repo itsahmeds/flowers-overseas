@@ -313,7 +313,8 @@ describe("the route files, as Next loads them", () => {
     // real-clock test leaves out of the ordered list (TASK-522).
     // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily; spec 049
     // (TASK-481) subscription.materialise and subscription.expire_unpaid hourly, and
-    // subscription.complete daily; (TASK-483) subscription.notify a minute.
+    // subscription.complete daily; (TASK-483) subscription.notify a minute; spec 045 (TASK-405)
+    // search.rank_signals hourly.
     const nightly = enqueue.mock.calls.filter(
       (call) => call[1] === "partners.rating_refresh",
     );
@@ -332,7 +333,7 @@ describe("the route files, as Next loads them", () => {
       new Date().getUTCMinutes() % 15 === 0 ? 1 : 0,
     );
     expect(enqueue).toHaveBeenCalledTimes(
-      26 + nightly.length + feedCheck.length + cutoffPlan.length,
+      27 + nightly.length + feedCheck.length + cutoffPlan.length,
     );
     expect(
       enqueue.mock.calls
@@ -433,6 +434,16 @@ describe("the route files, as Next loads them", () => {
         {
           requestId: "system:jobs.tick",
           singletonKey: "subscription.expire_unpaid",
+          singletonSeconds: 3600,
+        },
+      ],
+      // Spec 045 §5.2 (TASK-405): every country's margin bands, hourly.
+      [
+        "search.rank_signals",
+        {},
+        {
+          requestId: "system:jobs.tick",
+          singletonKey: "search.rank_signals",
           singletonSeconds: 3600,
         },
       ],

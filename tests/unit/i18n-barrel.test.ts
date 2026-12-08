@@ -82,6 +82,10 @@ const PINNED_EXPORTS = [
   // Added by TASK-187 (spec 008 A15, the country occasion's date): the parts of one
   // `formatDate` value, so the artboard's day, month, weekday and year come from one formatter.
   "formatDateParts",
+  // TASK-393 (spec 009): the delivery countdown's time left, in the locale.
+  "formatDuration",
+  // TASK-302 (spec 012b §2.9): the ledger's answer for repository text, read by the loaders.
+  "getFileReviewIndex",
   "formatList",
   "formatMinorNumber",
   "formatMoney",

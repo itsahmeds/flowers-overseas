@@ -10,6 +10,30 @@
     "skipToContent": "Przejdź do treści"
   },
   "account": {
+    "credit": {
+      "available": "<b>{amount}</b> do wykorzystania",
+      "column": {
+        "added": "Dodano",
+        "amount": "Kwota",
+        "remaining": "Pozostało",
+        "state": "Stan",
+        "useBy": "Wykorzystaj do"
+      },
+      "empty": "Nie masz jeszcze środków. Udostępnij swój link i otrzymaj {amount}, gdy kwiaty znajomego zostaną doręczone.",
+      "emptyPlain": "Nie masz jeszcze środków.",
+      "pageTitle": "Twoje <em>środki w sklepie</em>",
+      "rewardsLeft": "{count, plural, one {Pozostała # nagroda} few {Pozostały # nagrody} many {Pozostało # nagród} other {Pozostało # nagrody}}",
+      "see": "Zobacz swoje środki",
+      "state": {
+        "available": "Dostępne",
+        "expired": "Wygasłe",
+        "removed": "Usunięte",
+        "used": "Wykorzystane"
+      },
+      "title": "Twoje środki w sklepie",
+      "useBy": "Wykorzystaj do {date}",
+      "waiting": "{count, plural, one {# zamówienie znajomego w drodze} few {# zamówienia znajomych w drodze} many {# zamówień znajomych w drodze} other {# zamówienia znajomych w drodze}}"
+    },
     "detail": {
       "back": "Zamówienia",
       "card": "Bilecik",
@@ -37,14 +61,40 @@
       "signOutEverywhereNote": "Wylogowuje Cię tutaj i na każdym innym telefonie lub komputerze. Twoje zamówienia zostają.",
       "title": "Twoje dane"
     },
+    "emails": {
+      "add": "Dodaj adres, którego użyto przy zamówieniu",
+      "addHint": "Wyślemy link na ten adres. Zamówienia złożone z jego użyciem pojawią się wtedy tutaj.",
+      "added": "Dodano. Zamówienia złożone z tym adresem są teraz widoczne tutaj.",
+      "addedOn": "Dodano {date}",
+      "confirmAccount": "Twoje konto",
+      "confirmAdding": "Adres do dodania",
+      "confirmButton": "Dodaj adres",
+      "confirmSignIn": "Zaloguj się na tym urządzeniu, a potem otwórz link ponownie.",
+      "confirmTitle": "Dodać ten adres do Twojego konta?",
+      "expired": "Ten link został już użyty albo ma ponad godzinę. Wyślij nowy w zakładce Twoje dane.",
+      "heading": "Twoje adresy e-mail",
+      "limit": "Możesz dodać maksymalnie trzy adresy. Usuń jeden, aby dodać inny.",
+      "primary": "Tym adresem logujesz się do konta.",
+      "refusedAdded": "Ten adres jest już dodany.",
+      "refusedPrimary": "Tym adresem już logujesz się do konta.",
+      "relayCard": "Logujesz się prywatnym adresem Apple? Dodaj adres, którego użyto przy zamówieniu, aby zobaczyć te zamówienia.",
+      "remove": "Usuń",
+      "removed": "Usunięto. Zamówienia złożone z tym adresem nie są już tutaj widoczne.",
+      "send": "Wyślij link",
+      "sent": "Sprawdź tę skrzynkę. Link działa raz, przez godzinę.",
+      "signInTitle": "Zaloguj się, aby dodać ten adres",
+      "taken": "Ten adres należy do innego konta. Napisz do nas, jeśli to pomyłka.",
+      "toAccount": "Przejdź do konta",
+      "toDetails": "Przejdź do Twoich danych"
+    },
     "nav": {
+      "credit": "Środki w sklepie",
       "details": "Twoje dane",
       "orders": "Zamówienia",
       "privacy": "Prywatność",
       "recipients": "Zapisani odbiorcy",
       "reminders": "Przypomnienia",
-      "signOut": "Wyloguj się",
-      "credit": "Środki w sklepie"
+      "signOut": "Wyloguj się"
     },
     "orders": {
       "choose": "Wybierz kwiaty",
@@ -137,64 +187,14 @@
       "unsubscribeDoneTitle": "Przypomnienia są wyłączone.",
       "unsubscribeTitle": "Zatrzymać przypomnienia?"
     },
-    "credit": {
-      "title": "Twoje środki w sklepie",
-      "pageTitle": "Twoje <em>środki w sklepie</em>",
-      "available": "<b>{amount}</b> do wykorzystania",
-      "useBy": "Wykorzystaj do {date}",
-      "state": {
-        "available": "Dostępne",
-        "used": "Wykorzystane",
-        "expired": "Wygasłe",
-        "removed": "Usunięte"
-      },
-      "waiting": "{count, plural, one {# zamówienie znajomego w drodze} few {# zamówienia znajomych w drodze} many {# zamówień znajomych w drodze} other {# zamówienia znajomych w drodze}}",
-      "rewardsLeft": "{count, plural, one {Pozostała # nagroda} few {Pozostały # nagrody} many {Pozostało # nagród} other {Pozostało # nagrody}}",
-      "empty": "Nie masz jeszcze środków. Udostępnij swój link i otrzymaj {amount}, gdy kwiaty znajomego zostaną doręczone.",
-      "emptyPlain": "Nie masz jeszcze środków.",
-      "see": "Zobacz swoje środki",
-      "column": {
-        "amount": "Kwota",
-        "remaining": "Pozostało",
-        "added": "Dodano",
-        "useBy": "Wykorzystaj do",
-        "state": "Stan"
-      }
-    },
-    "emails": {
-      "heading": "Twoje adresy e-mail",
-      "primary": "Tym adresem logujesz się do konta.",
-      "add": "Dodaj adres, którego użyto przy zamówieniu",
-      "addHint": "Wyślemy link na ten adres. Zamówienia złożone z jego użyciem pojawią się wtedy tutaj.",
-      "send": "Wyślij link",
-      "sent": "Sprawdź tę skrzynkę. Link działa raz, przez godzinę.",
-      "limit": "Możesz dodać maksymalnie trzy adresy. Usuń jeden, aby dodać inny.",
-      "remove": "Usuń",
-      "removed": "Usunięto. Zamówienia złożone z tym adresem nie są już tutaj widoczne.",
-      "relayCard": "Logujesz się prywatnym adresem Apple? Dodaj adres, którego użyto przy zamówieniu, aby zobaczyć te zamówienia.",
-      "confirmTitle": "Dodać ten adres do Twojego konta?",
-      "confirmButton": "Dodaj adres",
-      "confirmSignIn": "Zaloguj się na tym urządzeniu, a potem otwórz link ponownie.",
-      "taken": "Ten adres należy do innego konta. Napisz do nas, jeśli to pomyłka.",
-      "added": "Dodano. Zamówienia złożone z tym adresem są teraz widoczne tutaj.",
-      "addedOn": "Dodano {date}",
-      "refusedPrimary": "Tym adresem już logujesz się do konta.",
-      "refusedAdded": "Ten adres jest już dodany.",
-      "expired": "Ten link został już użyty albo ma ponad godzinę. Wyślij nowy w zakładce Twoje dane.",
-      "toDetails": "Przejdź do Twoich danych",
-      "confirmAccount": "Twoje konto",
-      "confirmAdding": "Adres do dodania",
-      "signInTitle": "Zaloguj się, aby dodać ten adres",
-      "toAccount": "Przejdź do konta"
-    },
     "signInMethods": {
-      "heading": "Jak się logujesz",
-      "email": "Link w e-mailu",
       "disconnect": "Odłącz",
-      "provider": "{provider, select, google {Google} apple {Apple} other {Inne logowanie}}",
+      "disconnected": "{provider, select, google {Google} apple {Apple} other {To logowanie}} odłączono.",
+      "email": "Link w e-mailu",
+      "heading": "Jak się logujesz",
       "linked": "Połączono {date}",
       "note": "Odłączenie kończy ten sposób logowania. Link wysyłany na Twój adres działa zawsze.",
-      "disconnected": "{provider, select, google {Google} apple {Apple} other {To logowanie}} odłączono."
+      "provider": "{provider, select, google {Google} apple {Apple} other {Inne logowanie}}"
     }
   },
   "auth": {
@@ -237,6 +237,45 @@
     "entity": "{name}",
     "occasions": "Okazje",
     "shopRoot": "Kwiaty"
+  },
+  "business": {
+    "failed": "Nie udało się teraz wysłać zapytania. Zadzwoń lub napisz do nas.",
+    "form": {
+      "chooseCountry": "Wybierz kraj",
+      "company": "Twoja firma",
+      "companyCountry": "Gdzie jest Twoja firma?",
+      "companyName": "Nazwa firmy",
+      "contactName": "Imię i nazwisko",
+      "destinations": "Dokąd trafią prezenty?",
+      "email": "Służbowy e-mail",
+      "error": "{code, select, required {Uzupełnij to pole.} tooLong {Skróć ten tekst.} email {Podaj adres e-mail, na przykład imie@firma.pl.} phone {Podaj numer telefonu z cyframi, spacjami i znakiem plus, na przykład +44 20 7946 0000.} choose {Wybierz co najmniej jedną opcję.} other {Wybierz dzisiejszą lub późniejszą datę.}}",
+      "errorSummary": "Sprawdź te odpowiedzi",
+      "firstDate": "Pierwsza data, na którą potrzebujesz kwiatów",
+      "gifts": "Twoje prezenty",
+      "heading": "Napisz, czego potrzebujesz",
+      "honeypot": "Zostaw to pole puste",
+      "message": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
+      "needOption": "{need, select, employees {Pracownicy} clients {Klienci} team_occasions {Okazje w zespole} condolences {Kondolencje} other {Wydarzenia}}",
+      "needs": "Dla kogo są?",
+      "optional": "opcjonalnie",
+      "other": "Gdzie indziej",
+      "phone": "Twój telefon",
+      "submit": "Wyślij zapytanie",
+      "summaryItem": "{field}: {error}",
+      "volumeBand": "Ile prezentów rocznie?",
+      "volumeOption": "{band, select, small {od 1 do 10} medium {od 11 do 50} large {od 51 do 200} other {Ponad 200}}"
+    },
+    "limited": "Z tej strony wysłano przed chwilą zbyt wiele zapytań. Zadzwoń lub napisz do nas.",
+    "notice": {
+      "details": "Podstawa prawna: działania przed zawarciem umowy na Twoje żądanie (RODO art. 6 ust. 1 lit. b). Odbiorcy: firmy obsługujące naszą pocztę e-mail i hosting. W każdej chwili możesz poprosić o wgląd, poprawienie lub usunięcie danych, dzwoniąc lub pisząc do nas pod numer {phone}.",
+      "lead": "Używamy tych danych tylko po to, by Ci odpowiedzieć i, jeśli zamówisz, przygotować Twoje zamówienia. Przechowujemy je przez 12 miesięcy od ostatniego kontaktu.",
+      "privacyLink": "Jak wykorzystujemy Twoje dane osobowe"
+    },
+    "sent": {
+      "body": "Skontaktujemy się z Tobą e-mailem lub telefonicznie.",
+      "h1": "Dziękujemy, mamy Twoje zapytanie",
+      "shop": "Wróć do sklepu"
+    }
   },
   "catalog": {
     "addon": {
@@ -422,6 +461,10 @@
     "productsHeading": "{entity}: nasz wybór"
   },
   "checkout": {
+    "account": {
+      "notYou": "To nie Ty? Wyloguj się",
+      "signIn": "Masz konto? Zaloguj się"
+    },
     "action": {
       "toCard": "Przejdź do swoich danych",
       "toReview": "Przejdź do sprawdzenia",
@@ -501,6 +544,15 @@
       "opensSoon": "Zamówienia ruszą wkrótce.",
       "title": "Jeszcze nie przyjmujemy zamówień do kraju {country}."
     },
+    "coverage": {
+      "nextDate": "Najbliższy możliwy termin dostawy to {date}.",
+      "noCapacity": "Nie możemy dostarczyć kwiatów w dniu {date}. Wybierz inną datę."
+    },
+    "credit": {
+      "keep": "Zachowaj środki na później",
+      "otherCurrency": "Twoje środki są w walucie {currency} i można je wykorzystać przy zamówieniach płatnych w tej walucie.",
+      "use": "Użyj moich środków"
+    },
     "date": {
       "gone": "Dzień {date} nie jest już dostępny, kraj: {country}. Powód: {reason}. Najbliższy termin to {next}.",
       "legend": "Dzień dostawy",
@@ -557,6 +609,12 @@
       "link": "Wybierz kwiaty",
       "title": "To zamówienie nie zostało rozpoczęte albo wygasło."
     },
+    "express": {
+      "heading": "Szybka płatność",
+      "lineLabel": "{product}, {date}",
+      "or": "Lub wpisz swoje dane",
+      "walletPrivacy": "Imię i nazwisko, adres e-mail i numer telefonu z Twojego portfela wykorzystamy tylko do tego zamówienia. {privacyLink}"
+    },
     "field": {
       "namePlaceholder": "Imię i nazwisko",
       "optional": "opcjonalnie"
@@ -565,13 +623,13 @@
       "cancellation": "Możesz bezpłatnie anulować zamówienie, dopóki nie zaczniemy go przygotowywać. Potem prawo odstąpienia od umowy w ciągu 14 dni nie ma zastosowania, bo kwiaty to towar, który szybko traci przydatność.",
       "payButton": "Zamawiam z obowiązkiem zapłaty: {amount}",
       "plan": {
-        "whatYouBuy": "Kwiaty co miesiąc do {city}, {size}, z drukowaną kartką, {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} w terminach podanych wyżej",
-        "total": "{total} ({perDelivery} za dostawę), z VAT i dostawą",
-        "durationTerm": "Czas trwania",
-        "duration": "{n, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}. Nie odnawia się automatycznie.",
-        "cancelling": "Możesz zrezygnować w każdej chwili. Zwracamy pieniądze za każdą dostawę, której jeszcze nie zaczęliśmy przygotowywać. Kwiaty są świeże, więc dostawy nie można anulować, gdy zaczniemy ją przygotowywać.",
         "cancelLink": "Zrezygnuj z kwiatów co miesiąc",
-        "payButton": "Zapłać {amount} i zamów"
+        "cancelling": "Możesz zrezygnować w każdej chwili. Zwracamy pieniądze za każdą dostawę, której jeszcze nie zaczęliśmy przygotowywać. Kwiaty są świeże, więc dostawy nie można anulować, gdy zaczniemy ją przygotowywać.",
+        "duration": "{n, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}. Nie odnawia się automatycznie.",
+        "durationTerm": "Czas trwania",
+        "payButton": "Zapłać {amount} i zamów",
+        "total": "{total} ({perDelivery} za dostawę), z VAT i dostawą",
+        "whatYouBuy": "Kwiaty co miesiąc do {city}, {size}, z drukowaną kartką, {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} w terminach podanych wyżej"
       }
     },
     "placeKind": {
@@ -583,6 +641,13 @@
       "hotel": "Hotel",
       "legend": "Dokąd mają trafić kwiaty?",
       "work": "Miejsce pracy"
+    },
+    "plan": {
+      "firstDate": "{date}, potem co miesiąc",
+      "label": "Subskrypcja",
+      "perDelivery": "{n} dostaw × {amount}",
+      "reviewTitle": "Sprawdź <em>kwiaty co miesiąc</em>",
+      "row": "Kwiaty co miesiąc · {size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}"
     },
     "price": {
       "changed": "<b>Cena zmieniła się z {old} na {new} od chwili otwarcia strony produktu.</b> Sprawdź ją, zanim przejdziesz dalej.",
@@ -605,10 +670,22 @@
       "deliveryNoteHint": "Do {max} znaków",
       "phoneNonLocal": "{country}: to nie wygląda na numer telefonu z tego kraju. Nasz florysta może nie móc się dodzwonić.",
       "phoneReason": "Nasz florysta zadzwoni do odbiorcy, jeśli nikt nie otworzy drzwi. Używamy tego numeru tylko do tej dostawy.",
+      "saveForNextTime": "Zapisz imię i nazwisko, telefon i adres tego odbiorcy na następny raz.",
       "savedHeading": "Twoi zapisani odbiorcy",
       "use": "Użyj",
-      "useLabel": "Użyj: {name}, {city}",
-      "saveForNextTime": "Zapisz imię i nazwisko, telefon i adres tego odbiorcy na następny raz."
+      "useLabel": "Użyj: {name}, {city}"
+    },
+    "reduction": {
+      "friendOffer": "Oferta powitalna od znajomego",
+      "storeCredit": "Środki w sklepie"
+    },
+    "referral": {
+      "addMore": "Dodaj jeszcze {difference}, aby skorzystać ze zniżki {amount} od znajomego.",
+      "basketNote": "Zniżka {amount} od Twojego znajomego zostanie naliczona przy kasie dla pierwszego zamówienia za co najmniej {minimum}.",
+      "changed": "Twoja suma wynosi teraz {new} zamiast {old}, ponieważ zmieniła się oferta powitalna lub Twoje środki. Sprawdź ją i zapłać, gdy będziesz gotowy.",
+      "firstOrderOnly": "Oferta powitalna od znajomego dotyczy pierwszego zamówienia, więc Twoja suma pozostaje bez zmian.",
+      "oneOffer": "Jedna oferta na zamówienie. Zastosowaliśmy tę, dzięki której oszczędzasz najwięcej.",
+      "remove": "Usuń ofertę"
     },
     "review": {
       "addons": "Dodatki",
@@ -643,44 +720,6 @@
       "total": "Płacisz",
       "vat": "VAT {rate}",
       "vatOf": "Of which VAT {rate}"
-    },
-    "reduction": {
-      "friendOffer": "Oferta powitalna od znajomego",
-      "storeCredit": "Środki w sklepie"
-    },
-    "referral": {
-      "basketNote": "Zniżka {amount} od Twojego znajomego zostanie naliczona przy kasie dla pierwszego zamówienia za co najmniej {minimum}.",
-      "addMore": "Dodaj jeszcze {difference}, aby skorzystać ze zniżki {amount} od znajomego.",
-      "firstOrderOnly": "Oferta powitalna od znajomego dotyczy pierwszego zamówienia, więc Twoja suma pozostaje bez zmian.",
-      "oneOffer": "Jedna oferta na zamówienie. Zastosowaliśmy tę, dzięki której oszczędzasz najwięcej.",
-      "remove": "Usuń ofertę",
-      "changed": "Twoja suma wynosi teraz {new} zamiast {old}, ponieważ zmieniła się oferta powitalna lub Twoje środki. Sprawdź ją i zapłać, gdy będziesz gotowy."
-    },
-    "credit": {
-      "keep": "Zachowaj środki na później",
-      "use": "Użyj moich środków",
-      "otherCurrency": "Twoje środki są w walucie {currency} i można je wykorzystać przy zamówieniach płatnych w tej walucie."
-    },
-    "plan": {
-      "reviewTitle": "Sprawdź <em>kwiaty co miesiąc</em>",
-      "label": "Subskrypcja",
-      "row": "Kwiaty co miesiąc · {size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
-      "firstDate": "{date}, potem co miesiąc",
-      "perDelivery": "{n} dostaw × {amount}"
-    },
-    "coverage": {
-      "noCapacity": "Nie możemy dostarczyć kwiatów w dniu {date}. Wybierz inną datę.",
-      "nextDate": "Najbliższy możliwy termin dostawy to {date}."
-    },
-    "express": {
-      "heading": "Szybka płatność",
-      "lineLabel": "{product}, {date}",
-      "or": "Lub wpisz swoje dane",
-      "walletPrivacy": "Imię i nazwisko, adres e-mail i numer telefonu z Twojego portfela wykorzystamy tylko do tego zamówienia. {privacyLink}"
-    },
-    "account": {
-      "signIn": "Masz konto? Zaloguj się",
-      "notYou": "To nie Ty? Wyloguj się"
     }
   },
   "common": {
@@ -782,26 +821,26 @@
       "locale": {
         "purpose": "Remembers the language you chose, so we do not ask again."
       },
+      "pendingLink": {
+        "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
+      },
+      "providerSignIn": {
+        "purpose": "Protects a sign-in with Google or Apple you started. Set only after you press that button, for 15 minutes."
+      },
+      "referral": {
+        "purpose": "Keeps your friend's welcome offer until checkout. It stores only the offer code."
+      },
+      "referralNote": {
+        "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
+      },
       "session": {
         "purpose": "Keeps you signed in while you order. Not set yet — there is no sign-in."
       },
       "stripeMid": {
-        "purpose": "Stripe, który obsługuje nasze płatności kartą, ustawia go w krokach 3 i 4 zamówienia, aby wykrywać oszukańcze płatności."
+        "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
       },
       "stripeSid": {
-        "purpose": "Krótkotrwały odpowiednik powyższego pliku od Stripe, ustawiany w krokach 3 i 4 zamówienia na potrzeby tych samych kontroli przed oszustwami."
-      },
-      "referral": {
-        "purpose": "Przechowuje ofertę powitalną od znajomego do momentu zakupu. Zawiera tylko kod oferty."
-      },
-      "referralNote": {
-        "purpose": "Wyświetla krótką informację, że oferta znajomego jest zapisana. Zawiera tylko cyfrę 1."
-      },
-      "providerSignIn": {
-        "purpose": "Chroni rozpoczęte logowanie przez Google lub Apple. Zapisywany dopiero po naciśnięciu tego przycisku, na 15 minut."
-      },
-      "pendingLink": {
-        "purpose": "Przez godzinę pamięta logowanie przez Google lub Apple, które czeka na link z naszego e-maila, aby zakończyło się w tej przeglądarce."
+        "purpose": "Stripe's short-lived companion to the one above, set on checkout steps 3 and 4 for the same fraud checks."
       }
     },
     "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",
@@ -933,25 +972,25 @@
       "tomorrow": "Zamów w ciągu {duration}, a dostarczymy jutro"
     },
     "legend": "Kiedy kwiaty mają dotrzeć?",
+    "peak": {
+      "orderBy": "Zamów do {date}, {time} ({city})"
+    },
     "picker": {
+      "allBooked": "{hasNext, select, yes {Wszystkie pokazane terminy są już zajęte. {country}: najbliższy termin dostawy to {date}.} other {Wszystkie pokazane terminy są już zajęte.}}",
       "live": "Zamów do {time} ({city}), według czasu odbiorcy, nie Twojego",
       "preview": "Tak będą działać terminy dostaw, kraj: {country}. Zamówienia ruszą wkrótce.",
-      "unavailable": "{country}: terminy dostaw pojawią się, gdy ruszą zamówienia.",
-      "allBooked": "{hasNext, select, yes {Wszystkie pokazane terminy są już zajęte. {country}: najbliższy termin dostawy to {date}.} other {Wszystkie pokazane terminy są już zajęte.}}"
+      "unavailable": "{country}: terminy dostaw pojawią się, gdy ruszą zamówienia."
     },
     "reason": {
       "beforeEarliest": "Ta data już minęła",
+      "fullyBooked": "Brak wolnych terminów",
       "notDeliveryDay": "{country}: w ten dzień nie dostarczamy",
       "notOrderable": "Jeszcze nie przyjmujemy zamówień",
       "pastCutoff": "Zamówienia przyjmowaliśmy do {time} ({city})",
       "publicHoliday": "{country}: święto państwowe",
-      "sundayClosed": "{country}: nie dostarczamy w niedziele",
-      "fullyBooked": "Brak wolnych terminów"
+      "sundayClosed": "{country}: nie dostarczamy w niedziele"
     },
-    "submit": "Wybierz tę datę",
-    "peak": {
-      "orderBy": "Zamów do {date}, {time} ({city})"
-    }
+    "submit": "Wybierz tę datę"
   },
   "destination": {
     "notLive": {
@@ -1004,6 +1043,12 @@
   },
   "emails": {
     "account": {
+      "addEmail": {
+        "body": "Osoba zalogowana do konta Flowers Overseas poprosiła o dodanie tego adresu. Jeśli to Ty, otwórz ten link na urządzeniu, na którym jesteś zalogowany. Działa raz, przez godzinę.",
+        "button": "Dodaj ten adres",
+        "subject": "Dodaj ten adres do swojego konta",
+        "why": "Otrzymujesz tę wiadomość, ponieważ ktoś poprosił o dodanie tego adresu do konta Flowers Overseas."
+      },
       "privacyExport": {
         "body": "Plik z danymi, które o Tobie przechowujemy, jest gotowy. Link działa do {date}.",
         "button": "Pobierz moje dane",
@@ -1049,12 +1094,6 @@
         "paste": "Albo wklej ten link do przeglądarki:",
         "preheader": "Śledź swoje zamówienie krok po kroku, od dziś aż pod drzwi.",
         "subject": "Twój link do śledzenia zamówienia {reference}"
-      },
-      "addEmail": {
-        "subject": "Dodaj ten adres do swojego konta",
-        "body": "Osoba zalogowana do konta Flowers Overseas poprosiła o dodanie tego adresu. Jeśli to Ty, otwórz ten link na urządzeniu, na którym jesteś zalogowany. Działa raz, przez godzinę.",
-        "button": "Dodaj ten adres",
-        "why": "Otrzymujesz tę wiadomość, ponieważ ktoś poprosił o dodanie tego adresu do konta Flowers Overseas."
       }
     },
     "basketReminder": {
@@ -1255,6 +1294,39 @@
       "floristHelp": "Zadzwoń do nas, jeśli coś w zamówieniu jest niejasne.",
       "floristWhy": "Otrzymujesz tę wiadomość, ponieważ Twój sklep przyjmuje zamówienia od Flowers Overseas."
     },
+    "plan": {
+      "cancelled": {
+        "body": "Anulowano Twoje comiesięczne kwiaty. Zwróciliśmy {amount}.",
+        "dates": "Anulowane: {dates}",
+        "heading": "Comiesięczne kwiaty anulowane",
+        "subject": "Twoje comiesięczne kwiaty są anulowane ({reference})"
+      },
+      "confirmed": {
+        "datesHeading": "{n, plural, one {Twój # termin dostawy} few {Twoje # terminy dostaw} many {Twoje # terminów dostaw} other {Twoje # terminu dostaw}}",
+        "delivery": "Dostawa {k}",
+        "hero": "Dziękujemy, {firstName}.",
+        "lede": "Comiesięczne kwiaty dotrą do miejscowości {city} od {date}.",
+        "paid": "Zapłacono {amount}",
+        "paidNote": "{n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} po {perDelivery}, z VAT i dostawą. Płatność jednorazowa. Bez automatycznego odnowienia.",
+        "subject": "Twoje comiesięczne kwiaty są potwierdzone ({reference})",
+        "termsAttached": "W załączniku nasz regulamin.",
+        "termsHeading": "Warunki comiesięcznych kwiatów"
+      },
+      "deliveryLine": "Dostawa {k} z {n} Twoich comiesięcznych kwiatów.",
+      "link": {
+        "body": "Zgodnie z prośbą przesyłamy link do subskrypcji {reference} i wszystkich dostaw.",
+        "heading": "Twój link do comiesięcznych kwiatów",
+        "subject": "Twój link do comiesięcznych kwiatów {reference}"
+      },
+      "moved": {
+        "body": "Dostawa w miesiącu {month} dotrze teraz {date}, w najbliższy dzień dostaw.",
+        "bodyAgreed": "Dostawa w miesiącu {month} dotrze teraz {date}, zgodnie z ustaleniami.",
+        "heading": "Nowy termin dostawy",
+        "holiday": "Planowany dzień to święto państwowe w kraju: {country}.",
+        "subject": "Nowy termin Twoich comiesięcznych kwiatów ({reference})"
+      },
+      "seePlan": "Zobacz subskrypcję"
+    },
     "reviewInvite": {
       "lede": "Stuknij gwiazdkę i opowiedz nam o swoim zamówieniu.",
       "minute": "To zajmie mniej niż minutę.",
@@ -1275,39 +1347,6 @@
         "stop": "Wypisz się",
         "subject": "Potwierdź swój adres e-mail",
         "why": "Dostajesz ten e-mail, bo ten adres został wpisany na naszą listę oczekujących."
-      }
-    },
-    "plan": {
-      "cancelled": {
-        "body": "Anulowano Twoje comiesięczne kwiaty. Zwróciliśmy {amount}.",
-        "dates": "Anulowane: {dates}",
-        "heading": "Comiesięczne kwiaty anulowane",
-        "subject": "Twoje comiesięczne kwiaty są anulowane ({reference})"
-      },
-      "deliveryLine": "Dostawa {k} z {n} Twoich comiesięcznych kwiatów.",
-      "link": {
-        "body": "Zgodnie z prośbą przesyłamy link do subskrypcji {reference} i wszystkich dostaw.",
-        "heading": "Twój link do comiesięcznych kwiatów",
-        "subject": "Twój link do comiesięcznych kwiatów {reference}"
-      },
-      "seePlan": "Zobacz subskrypcję",
-      "confirmed": {
-        "subject": "Twoje comiesięczne kwiaty są potwierdzone ({reference})",
-        "hero": "Dziękujemy, {firstName}.",
-        "lede": "Comiesięczne kwiaty dotrą do miejscowości {city} od {date}.",
-        "datesHeading": "{n, plural, one {Twój # termin dostawy} few {Twoje # terminy dostaw} many {Twoje # terminów dostaw} other {Twoje # terminu dostaw}}",
-        "delivery": "Dostawa {k}",
-        "paid": "Zapłacono {amount}",
-        "paidNote": "{n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} po {perDelivery}, z VAT i dostawą. Płatność jednorazowa. Bez automatycznego odnowienia.",
-        "termsHeading": "Warunki comiesięcznych kwiatów",
-        "termsAttached": "W załączniku nasz regulamin."
-      },
-      "moved": {
-        "subject": "Nowy termin Twoich comiesięcznych kwiatów ({reference})",
-        "heading": "Nowy termin dostawy",
-        "body": "Dostawa w miesiącu {month} dotrze teraz {date}, w najbliższy dzień dostaw.",
-        "bodyAgreed": "Dostawa w miesiącu {month} dotrze teraz {date}, zgodnie z ustaleniami.",
-        "holiday": "Planowany dzień to święto państwowe w kraju: {country}."
       }
     }
   },
@@ -1349,51 +1388,51 @@
   },
   "florist": {
     "days": {
-      "title": "Twoje dni",
-      "intro": "Ile zamówień możesz przyjąć każdego dnia. Nigdy nie wyślemy Ci więcej, niż pokazuje ta liczba.",
-      "usual": {
-        "title": "Twoja zwykła liczba",
-        "value": "{count, plural, one {# zamówienie dziennie} few {# zamówienia dziennie} many {# zamówień dziennie} other {# zamówienia dziennie}}",
-        "note": "Dni ustawione przez Ciebie zachowują własną liczbę.",
-        "change": "Zmień",
-        "changeLabel": "Zmień swoją zwykłą liczbę",
-        "label": "Zamówienia, które możesz przyjąć w zwykły dzień",
-        "hint": "Od 1 do 500. Dni ustawione przez Ciebie zachowują własną liczbę.",
-        "error": "Wpisz liczbę całkowitą od 1 do 500.",
-        "belowCommitted": "{committed, plural, one {Masz już # zamówienie na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} few {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} many {Masz już # zamówień na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} other {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.}}"
-      },
-      "range": "Najbliższe 60 dni",
       "booked": "{capacity, plural, one {Zarezerwowane: {booked} z #} few {Zarezerwowane: {booked} z #} many {Zarezerwowane: {booked} z #} other {Zarezerwowane: {booked} z #}}",
       "busy": "Ruchliwy dzień: {occasion}",
-      "setByYou": "Ustawione przez Ciebie",
-      "setByUs": "Ustawione przez nas",
-      "dayOff": "Dzień wolny",
-      "noDelivery": "Bez dostaw",
-      "holiday": "Święto, bez dostaw",
-      "notSet": "Na ten dzień nie ustawiono liczby, więc tego dnia nie przyjdą zamówienia.",
-      "setNumber": "Ustaw liczbę",
-      "setNumberLabel": "Ustaw liczbę, {date}",
       "change": "Zmień",
       "changeLabel": "Zmień, {date}",
+      "dayOff": "Dzień wolny",
       "edit": {
-        "label": "Zamówienia, które możesz przyjąć tego dnia",
+        "dayOff": "Ustaw jako dzień wolny",
+        "error": "Wpisz liczbę całkowitą od {min} do 500.",
+        "fewer": "O jedno mniej",
         "have": "Zamówienia, które już masz: {committed}",
         "hint": "Od {min} do 500.",
+        "label": "Zamówienia, które możesz przyjąć tego dnia",
+        "more": "O jedno więcej",
+        "reopen": "Otwórz ten dzień ponownie",
         "save": "Zapisz",
         "saving": "Zapisywanie",
-        "useUsual": "Użyj mojej zwykłej liczby ({usual})",
-        "dayOff": "Ustaw jako dzień wolny",
-        "reopen": "Otwórz ten dzień ponownie",
-        "fewer": "O jedno mniej",
-        "more": "O jedno więcej",
-        "error": "Wpisz liczbę całkowitą od {min} do 500."
+        "useUsual": "Użyj mojej zwykłej liczby ({usual})"
       },
-      "saved": "Zapisano.",
-      "error": "Nie udało się zapisać. Spróbuj ponownie.",
       "empty": "Twój obszar dostaw nie jest jeszcze ustawiony. Gdy będzie, pojawi się tu najbliższe 60 dni.",
+      "error": "Nie udało się zapisać. Spróbuj ponownie.",
+      "holiday": "Święto, bez dostaw",
+      "intro": "Ile zamówień możesz przyjąć każdego dnia. Nigdy nie wyślemy Ci więcej, niż pokazuje ta liczba.",
+      "noDelivery": "Bez dostaw",
+      "notSet": "Na ten dzień nie ustawiono liczby, więc tego dnia nie przyjdą zamówienia.",
+      "range": "Najbliższe 60 dni",
       "refused": {
         "belowCommitted": "{committed, plural, one {Masz już # zamówienie na ten dzień, więc liczba nie może być niższa niż #.} few {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.} many {Masz już # zamówień na ten dzień, więc liczba nie może być niższa niż #.} other {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.}}",
         "dayOffHasOrders": "Masz już zamówienia na ten dzień, więc nie może to być dzień wolny. Aby to omówić, zadzwoń do nas: {support}."
+      },
+      "saved": "Zapisano.",
+      "setByUs": "Ustawione przez nas",
+      "setByYou": "Ustawione przez Ciebie",
+      "setNumber": "Ustaw liczbę",
+      "setNumberLabel": "Ustaw liczbę, {date}",
+      "title": "Twoje dni",
+      "usual": {
+        "belowCommitted": "{committed, plural, one {Masz już # zamówienie na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} few {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} many {Masz już # zamówień na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} other {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.}}",
+        "change": "Zmień",
+        "changeLabel": "Zmień swoją zwykłą liczbę",
+        "error": "Wpisz liczbę całkowitą od 1 do 500.",
+        "hint": "Od 1 do 500. Dni ustawione przez Ciebie zachowują własną liczbę.",
+        "label": "Zamówienia, które możesz przyjąć w zwykły dzień",
+        "note": "Dni ustawione przez Ciebie zachowują własną liczbę.",
+        "title": "Twoja zwykła liczba",
+        "value": "{count, plural, one {# zamówienie dziennie} few {# zamówienia dziennie} many {# zamówień dziennie} other {# zamówienia dziennie}}"
       }
     }
   },
@@ -1500,6 +1539,7 @@
       "cookies": "Pliki cookie",
       "deliveryAndPayment": "Dostawa i płatność",
       "destinations": "Kierunki",
+      "forBusiness": "Dla firm",
       "guarantee": "Gwarancja",
       "helpAndContact": "Pomoc i kontakt",
       "howItWorks": "Jak to działa",
@@ -1508,8 +1548,7 @@
       "privacy": "Prywatność",
       "terms": "Regulamin",
       "trackOrder": "Śledź zamówienie",
-      "withdrawal": "Odstąpienie i zwroty",
-      "forBusiness": "Dla firm"
+      "withdrawal": "Odstąpienie i zwroty"
     },
     "payment": {
       "heading": "Płatność",
@@ -1961,6 +2000,23 @@
     "undatedHeading": "Obchodzone w dniu, którego nie umiemy tu wyliczyć",
     "undatedNote": "Te wypadają w konkretny dzień, ale nie taki, który da się wyliczyć z kalendarza tego kraju ({country}): albo ten dzień należy do innego kraju, albo reguła w ogóle nie wskazuje dnia. Każda strona mówi o tym dokładnie. Wolimy nie podać nic niż datę zgadniętą."
   },
+  "orderConfirmation": {
+    "referral": {
+      "capped": "Masz już najwięcej nagród, jakie oferuje ten program. Twoi znajomi nadal otrzymają {amount} zniżki.",
+      "codeLabel": "Twój kod: {code}",
+      "conditions": "Twoi znajomi otrzymają {amount} zniżki na pierwsze zamówienie za co najmniej {minimum}. Ty otrzymasz {amount} do wykorzystania u nas, gdy ich kwiaty zostaną doręczone. {months, plural, one {Środki są ważne # miesiąc.} few {Środki są ważne # miesiące.} many {Środki są ważne # miesięcy.} other {Środki są ważne # miesiąca.}}",
+      "copied": "Link skopiowany",
+      "copy": "Kopiuj link",
+      "keptFor": "Twoje środki czekają na adres <b>{email}</b>. Zaloguj się nim, aby z nich skorzystać.",
+      "linkLabel": "Twój link",
+      "otherCurrencies": "Znajomi płacący w innych walutach otrzymają {amounts} zniżki.",
+      "share": "Udostępnij",
+      "terms": "Regulamin programu",
+      "title": "Podaruj {amount}, otrzymaj {amount}",
+      "whatsapp": "Wysyłam kwiaty z Flowers Overseas. Oto {amount} zniżki na Twoje pierwsze zamówienie: {link}",
+      "whatsappLabel": "Udostępnij na WhatsApp"
+    }
+  },
   "payments": {
     "confirmation": {
       "arrival": "Twoje kwiaty dotrą do odbiorcy ({city}) w dniu: {date}.",
@@ -1980,10 +2036,10 @@
       "generic": "Płatność nie przeszła. Nic nie zostało pobrane. Spróbuj ponownie albo użyj innej metody.",
       "incorrectCvc": "Kod bezpieczeństwa się nie zgadza. Sprawdź 3 cyfry na odwrocie karty.",
       "insufficientFunds": "Twój bank informuje, że na tej karcie brakuje środków. Spróbuj innej karty albo metody.",
+      "methodsChanged": "Opcje płatności właśnie się zmieniły. Sprawdź dane i spróbuj ponownie.",
       "processingError": "Coś poszło nie tak podczas przetwarzania płatności. Nic nie zostało pobrane. Spróbuj ponownie.",
       "tryAnotherMethod": "Ta płatność nie przeszła. Spróbuj innej metody płatności.",
-      "unavailable": "Płatności są teraz niedostępne. Nic nie zostało pobrane. Spróbuj ponownie za kilka minut.",
-      "methodsChanged": "Opcje płatności właśnie się zmieniły. Sprawdź dane i spróbuj ponownie."
+      "unavailable": "Płatności są teraz niedostępne. Nic nie zostało pobrane. Spróbuj ponownie za kilka minut."
     },
     "step": {
       "cancelling": "Anulowanie",
@@ -1991,6 +2047,7 @@
       "deliveryItem": "Dostawa {n} z {total}: {item} · {date}, {city}",
       "deliveryWhen": "{date}, {city}",
       "draftLabel": "Wersja robocza, nieobowiązująca",
+      "hostedNotice": "Dane płatności wpiszesz na bezpiecznej stronie płatności.",
       "item": "{name}, {details}",
       "noScript": "Do płatności potrzebny jest JavaScript. Włącz go albo zadzwoń lub napisz do nas, a pomożemy Ci złożyć zamówienie.",
       "notPaidYet": "Jeszcze nie zapłacono. Nic nie zostało pobrane.",
@@ -1998,15 +2055,74 @@
       "preContractTitle": "Zanim zapłacisz",
       "printedCard": "z drukowanym bilecikiem",
       "processedBy": "Płatności kartą obsługuje Stripe. Nigdy nie przechowujemy numerów kart.",
+      "redirecting": "Przechodzimy do bezpiecznej strony płatności…",
       "seller": "Sprzedawca",
       "submitting": "Przetwarzamy Twoją płatność…",
       "testLabel": "Tryb testowy. Użyj karty testowej. Żadne prawdziwe pieniądze nie są przesyłane.",
       "total": "Razem",
       "totalIncluded": "{amount}, VAT and delivery included",
-      "whatYouBuy": "Co kupujesz",
-      "hostedNotice": "Dane płatności wpiszesz na bezpiecznej stronie płatności.",
-      "redirecting": "Przechodzimy do bezpiecznej strony płatności…"
+      "whatYouBuy": "Co kupujesz"
     }
+  },
+  "plan": {
+    "breadcrumb": "Comiesięczne kwiaty",
+    "continue": "Dalej, {amount}",
+    "eyebrow": "Comiesięczne kwiaty · dostawa: {country}",
+    "firstDate": {
+      "legend": "Kiedy ma dotrzeć pierwszy bukiet?",
+      "standardOnly": "Subskrypcja zaczyna się w zwykły dzień dostaw.",
+      "tooSoon": "Subskrypcja zaczyna się najwcześniej za 2 dni."
+    },
+    "h1": "Comiesięczne kwiaty, dostawa: {country}",
+    "lead": "Co miesiąc świeży, sezonowy bukiet dla bliskiej osoby. Płacisz raz, a my dostarczamy co miesiąc tego samego dnia.",
+    "length": {
+      "legend": "Ile miesięcy?",
+      "option": "{n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}"
+    },
+    "openSoon": "{country}: comiesięczne kwiaty już wkrótce",
+    "price": {
+      "included": "Z VAT i dostawą. Płatność jednorazowa. Bez automatycznego odnowienia.",
+      "line": "{total} za {n, plural, one {# dostawę} few {# dostawy} many {# dostaw} other {# dostawy}} ({perDelivery} za dostawę)."
+    },
+    "schedule": {
+      "heading": "Daty dostaw ({n})"
+    },
+    "seoTitle": "Comiesięczne kwiaty, {country}, płatność jednorazowa | Flowers Overseas"
+  },
+  "planCancel": {
+    "button": "Anuluj teraz",
+    "email": "Adres e-mail",
+    "honeypot": "Zostaw to pole puste",
+    "intro": "Wpisz numer subskrypcji i adres e-mail użyty przy zakupie. Nie musisz się logować, a odpowiedź jest zawsze taka sama, niezależnie od tego, co wpiszesz.",
+    "limited": "Zbyt wiele prób naraz. Zadzwoń lub napisz do nas, pomożemy:",
+    "optional": "opcjonalnie",
+    "reason": "Dlaczego anulujesz?",
+    "receipt": "Otrzymaliśmy Twoje anulowanie {date} o {time} (UTC). Jeśli dane pasują do subskrypcji, potwierdzimy to e-mailem.",
+    "reference": "Numer subskrypcji",
+    "referenceHint": "Zaczyna się od FP, na przykład FP-4A7C-2B9D. Znajdziesz go w e-mailu z potwierdzeniem.",
+    "title": "Anuluj comiesięczne kwiaty"
+  },
+  "planStatus": {
+    "cancelIntro": "Anulowanie zatrzymuje wszystkie dostawy, których jeszcze nie przygotowujemy, i zwracamy za nie całą kwotę.",
+    "completed": "Zakończona",
+    "deliveries": "Twoje dostawy",
+    "done": "Anulowano Twoje comiesięczne kwiaty. Zwróciliśmy {amount}.",
+    "eyebrow": "Subskrypcja {reference}",
+    "metaTitle": "Twoje comiesięczne kwiaty",
+    "movedFrom": "przeniesiona z {date}",
+    "paid": "Zapłacono {amount}, {date}",
+    "refunded": "Zwrócono {amount}, {date}",
+    "review": {
+      "keep": "Zachowaj comiesięczne kwiaty",
+      "nothing": "Wszystkie pozostałe dostawy są już przygotowywane, więc nie ma nic do anulowania.",
+      "refund": "Zwrot: {amount}",
+      "stillArriving": "Nadal dotrą",
+      "stops": "Te dostawy zostaną zatrzymane, a kwota zwrócona"
+    },
+    "scheduled": "Zaplanowana",
+    "summary": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
+    "summaryCity": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} · {city}",
+    "track": "Śledź tę dostawę"
   },
   "product": {
     "addons": {
@@ -2061,6 +2177,12 @@
       "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy."
     },
     "vat": "VAT {rate}"
+  },
+  "referral": {
+    "savedNote": {
+      "close": "Zamknij",
+      "text": "Oferta powitalna od Twojego znajomego jest zapisana. Zobaczysz ją przy kasie."
+    }
   },
   "reviews": {
     "block": {
@@ -2284,11 +2406,11 @@
     "toolbar": {
       "count": "{count, plural, one {# bukiet} few {# bukiety} many {# bukietów} other {# bukietu}}",
       "disclosure": "Kolejność wybraliśmy sami. To nie jest ranking według sprzedaży, popularności ani tego, kto nam zapłacił, i nie zmienia się w zależności od tego, kim jesteś.",
+      "disclosureWithMargin": "Kolejność wybraliśmy sami: najpierw pokazujemy bukiety, na których zarabiamy więcej, potem te ze zdjęciem, a potem nasz własny wybór. To nie jest ranking według sprzedaży ani popularności, nikt nam nie płaci za wyższe miejsce bukietu i kolejność nie zmienia się w zależności od tego, kim jesteś.",
       "howWeSort": "Jak sortujemy",
       "sortLabel": "Sortuj według",
       "submit": "Sortuj",
-      "summary": "{count, plural, one {# bukiet} few {# bukiety} many {# bukietów} other {# bukietu}} · strona {page} z {pageCount}",
-      "disclosureWithMargin": "Kolejność wybraliśmy sami: najpierw pokazujemy bukiety, na których zarabiamy więcej, potem te ze zdjęciem, a potem nasz własny wybór. To nie jest ranking według sprzedaży ani popularności, nikt nam nie płaci za wyższe miejsce bukietu i kolejność nie zmienia się w zależności od tego, kim jesteś."
+      "summary": "{count, plural, one {# bukiet} few {# bukiety} many {# bukietów} other {# bukietu}} · strona {page} z {pageCount}"
     }
   },
   "trackLookup": {
@@ -2412,128 +2534,6 @@
       "stop": {
         "body": "To zamówienie nie jest już Twoje. Prosimy go nie przygotowywać."
       }
-    }
-  },
-  "business": {
-    "form": {
-      "heading": "Napisz, czego potrzebujesz",
-      "company": "Twoja firma",
-      "gifts": "Twoje prezenty",
-      "companyName": "Nazwa firmy",
-      "contactName": "Imię i nazwisko",
-      "email": "Służbowy e-mail",
-      "phone": "Twój telefon",
-      "companyCountry": "Gdzie jest Twoja firma?",
-      "chooseCountry": "Wybierz kraj",
-      "destinations": "Dokąd trafią prezenty?",
-      "other": "Gdzie indziej",
-      "volumeBand": "Ile prezentów rocznie?",
-      "volumeOption": "{band, select, small {od 1 do 10} medium {od 11 do 50} large {od 51 do 200} other {Ponad 200}}",
-      "needs": "Dla kogo są?",
-      "needOption": "{need, select, employees {Pracownicy} clients {Klienci} team_occasions {Okazje w zespole} condolences {Kondolencje} other {Wydarzenia}}",
-      "firstDate": "Pierwsza data, na którą potrzebujesz kwiatów",
-      "message": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
-      "optional": "opcjonalnie",
-      "honeypot": "Zostaw to pole puste",
-      "submit": "Wyślij zapytanie",
-      "errorSummary": "Sprawdź te odpowiedzi",
-      "error": "{code, select, required {Uzupełnij to pole.} tooLong {Skróć ten tekst.} email {Podaj adres e-mail, na przykład imie@firma.pl.} phone {Podaj numer telefonu z cyframi, spacjami i znakiem plus, na przykład +44 20 7946 0000.} choose {Wybierz co najmniej jedną opcję.} other {Wybierz dzisiejszą lub późniejszą datę.}}",
-      "summaryItem": "{field}: {error}"
-    },
-    "notice": {
-      "lead": "Używamy tych danych tylko po to, by Ci odpowiedzieć i, jeśli zamówisz, przygotować Twoje zamówienia. Przechowujemy je przez 12 miesięcy od ostatniego kontaktu.",
-      "privacyLink": "Jak wykorzystujemy Twoje dane osobowe",
-      "details": "Podstawa prawna: działania przed zawarciem umowy na Twoje żądanie (RODO art. 6 ust. 1 lit. b). Odbiorcy: firmy obsługujące naszą pocztę e-mail i hosting. W każdej chwili możesz poprosić o wgląd, poprawienie lub usunięcie danych, dzwoniąc lub pisząc do nas pod numer {phone}."
-    },
-    "limited": "Z tej strony wysłano przed chwilą zbyt wiele zapytań. Zadzwoń lub napisz do nas.",
-    "failed": "Nie udało się teraz wysłać zapytania. Zadzwoń lub napisz do nas.",
-    "sent": {
-      "h1": "Dziękujemy, mamy Twoje zapytanie",
-      "body": "Skontaktujemy się z Tobą e-mailem lub telefonicznie.",
-      "shop": "Wróć do sklepu"
-    }
-  },
-  "plan": {
-    "breadcrumb": "Comiesięczne kwiaty",
-    "continue": "Dalej, {amount}",
-    "eyebrow": "Comiesięczne kwiaty · dostawa: {country}",
-    "firstDate": {
-      "legend": "Kiedy ma dotrzeć pierwszy bukiet?",
-      "standardOnly": "Subskrypcja zaczyna się w zwykły dzień dostaw.",
-      "tooSoon": "Subskrypcja zaczyna się najwcześniej za 2 dni."
-    },
-    "h1": "Comiesięczne kwiaty, dostawa: {country}",
-    "lead": "Co miesiąc świeży, sezonowy bukiet dla bliskiej osoby. Płacisz raz, a my dostarczamy co miesiąc tego samego dnia.",
-    "length": {
-      "legend": "Ile miesięcy?",
-      "option": "{n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}"
-    },
-    "openSoon": "{country}: comiesięczne kwiaty już wkrótce",
-    "price": {
-      "included": "Z VAT i dostawą. Płatność jednorazowa. Bez automatycznego odnowienia.",
-      "line": "{total} za {n, plural, one {# dostawę} few {# dostawy} many {# dostaw} other {# dostawy}} ({perDelivery} za dostawę)."
-    },
-    "schedule": {
-      "heading": "Daty dostaw ({n})"
-    },
-    "seoTitle": "Comiesięczne kwiaty, {country}, płatność jednorazowa | Flowers Overseas"
-  },
-  "planCancel": {
-    "button": "Anuluj teraz",
-    "email": "Adres e-mail",
-    "honeypot": "Zostaw to pole puste",
-    "intro": "Wpisz numer subskrypcji i adres e-mail użyty przy zakupie. Nie musisz się logować, a odpowiedź jest zawsze taka sama, niezależnie od tego, co wpiszesz.",
-    "limited": "Zbyt wiele prób naraz. Zadzwoń lub napisz do nas, pomożemy:",
-    "optional": "opcjonalnie",
-    "reason": "Dlaczego anulujesz?",
-    "receipt": "Otrzymaliśmy Twoje anulowanie {date} o {time} (UTC). Jeśli dane pasują do subskrypcji, potwierdzimy to e-mailem.",
-    "reference": "Numer subskrypcji",
-    "referenceHint": "Zaczyna się od FP, na przykład FP-4A7C-2B9D. Znajdziesz go w e-mailu z potwierdzeniem.",
-    "title": "Anuluj comiesięczne kwiaty"
-  },
-  "planStatus": {
-    "cancelIntro": "Anulowanie zatrzymuje wszystkie dostawy, których jeszcze nie przygotowujemy, i zwracamy za nie całą kwotę.",
-    "completed": "Zakończona",
-    "deliveries": "Twoje dostawy",
-    "done": "Anulowano Twoje comiesięczne kwiaty. Zwróciliśmy {amount}.",
-    "eyebrow": "Subskrypcja {reference}",
-    "metaTitle": "Twoje comiesięczne kwiaty",
-    "movedFrom": "przeniesiona z {date}",
-    "paid": "Zapłacono {amount}, {date}",
-    "refunded": "Zwrócono {amount}, {date}",
-    "review": {
-      "keep": "Zachowaj comiesięczne kwiaty",
-      "nothing": "Wszystkie pozostałe dostawy są już przygotowywane, więc nie ma nic do anulowania.",
-      "refund": "Zwrot: {amount}",
-      "stillArriving": "Nadal dotrą",
-      "stops": "Te dostawy zostaną zatrzymane, a kwota zwrócona"
-    },
-    "scheduled": "Zaplanowana",
-    "summary": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}}",
-    "summaryCity": "{size} · {n, plural, one {# dostawa} few {# dostawy} many {# dostaw} other {# dostawy}} · {city}",
-    "track": "Śledź tę dostawę"
-  },
-  "orderConfirmation": {
-    "referral": {
-      "title": "Podaruj {amount}, otrzymaj {amount}",
-      "conditions": "Twoi znajomi otrzymają {amount} zniżki na pierwsze zamówienie za co najmniej {minimum}. Ty otrzymasz {amount} do wykorzystania u nas, gdy ich kwiaty zostaną doręczone. {months, plural, one {Środki są ważne # miesiąc.} few {Środki są ważne # miesiące.} many {Środki są ważne # miesięcy.} other {Środki są ważne # miesiąca.}}",
-      "otherCurrencies": "Znajomi płacący w innych walutach otrzymają {amounts} zniżki.",
-      "linkLabel": "Twój link",
-      "codeLabel": "Twój kod: {code}",
-      "copy": "Kopiuj link",
-      "copied": "Link skopiowany",
-      "whatsappLabel": "Udostępnij na WhatsApp",
-      "share": "Udostępnij",
-      "whatsapp": "Wysyłam kwiaty z Flowers Overseas. Oto {amount} zniżki na Twoje pierwsze zamówienie: {link}",
-      "keptFor": "Twoje środki czekają na adres <b>{email}</b>. Zaloguj się nim, aby z nich skorzystać.",
-      "capped": "Masz już najwięcej nagród, jakie oferuje ten program. Twoi znajomi nadal otrzymają {amount} zniżki.",
-      "terms": "Regulamin programu"
-    }
-  },
-  "referral": {
-    "savedNote": {
-      "text": "Oferta powitalna od Twojego znajomego jest zapisana. Zobaczysz ją przy kasie.",
-      "close": "Zamknij"
     }
   }
 }

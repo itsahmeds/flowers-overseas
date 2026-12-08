@@ -4845,7 +4845,7 @@
       "lead": "What buyers search for on the site, counted per day from the first results page of a search with a destination. A query shows only when it was searched at least {min} times in the window. Read only.",
       "window": {
         "label": "Window",
-        "option": "Last {days} days"
+        "option": "Past {days} days"
       },
       "filter": {
         "label": "Filter search insights",
