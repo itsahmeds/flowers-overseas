@@ -32,7 +32,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: e2e `tests/e2e/product-gallery-unloaded.spec.ts` written; red on main in the slot (752 px at 390, every locale, images blocked), green with images allowed.
+- 2026-12-08: fix in `Gallery.tsx` (`max-lg:contain-inline-size` on the photos root); probe on main's build: 752 -> 390 in all eight pages. Next: rebuilt green run, clean-env build, gates.
 
 ## Result
 

@@ -107,9 +107,14 @@ export function Gallery({
     : undefined;
   const anchor = (index: number): `#${string}` =>
     `#pdp-photo-${String(index + 1)}`;
+  // Below `lg` the gallery takes its width from its column, never from its photographs
+  // (TASK-541): an unloaded `<img>` lays out its alt text, the strip's items cannot wrap, and the
+  // strip's min-content (752 px at 390) grew the page grid's implicit `auto` column until the page
+  // scrolled sideways. `contain: inline-size` gives the gallery no intrinsic width; from `lg` it
+  // is a subgrid of a definite column and needs none.
   return (
     <div
-      className="relative lg:col-span-full lg:grid lg:grid-cols-subgrid"
+      className="relative max-lg:contain-inline-size lg:col-span-full lg:grid lg:grid-cols-subgrid"
       data-fo-gallery="photos"
     >
       {morph === undefined ? null : <style data-fo-morph="">{morph}</style>}

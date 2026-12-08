@@ -64,9 +64,9 @@ test("no product page scrolls sideways at 390 with its images blocked, in every 
             .length,
       );
     expect(loaded, `${path} loaded photographs`).toBe(0);
-    expect(await scrollWidth(page), `${path} scrollWidth`).toBeLessThanOrEqual(
-      390,
-    );
+    expect
+      .soft(await scrollWidth(page), `${path} scrollWidth`)
+      .toBeLessThanOrEqual(390);
   }
 });
 
@@ -76,8 +76,8 @@ test("no product page scrolls sideways at 390 once its images load, in every loc
   for (const path of PRODUCTS) {
     await open(page, path);
     await settleImages(page, "[data-fo-pdp-gallery]");
-    expect(await scrollWidth(page), `${path} scrollWidth`).toBeLessThanOrEqual(
-      390,
-    );
+    expect
+      .soft(await scrollWidth(page), `${path} scrollWidth`)
+      .toBeLessThanOrEqual(390);
   }
 });
