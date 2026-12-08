@@ -361,8 +361,12 @@ describe("AC-7 — admin copy lives only in messages/admin/en.json", () => {
   const sources = walk("src").concat(walk("emails"), walk("scripts"));
 
   it("is imported by src/modules/admin/messages.ts and nothing else", () => {
+    // An import (static or dynamic), not a comment naming the file (`occasion-name.ts` explains why it
+    // reads the public catalogue instead).
     const importers = sources.filter((f) =>
-      /messages\/admin\/en(?:\.meta)?\.json/u.test(read(f)),
+      /(?:from\s+|import\(\s*)["'][^"']*messages\/admin\/en(?:\.meta)?\.json["']/u.test(
+        read(f),
+      ),
     );
     // Spec 048 §2 "The founder alert" (TASK-479): the enquiry alert reads the catalogue itself, so
     // the public submit action that sends it does not load the admin barrel.

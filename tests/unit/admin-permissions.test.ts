@@ -66,6 +66,8 @@ const MATRIX: Record<string, readonly string[]> = {
   "price.edit": ["admin", "finance"],
   // spec 012b §5.2 "Permission rows" (TASK-300): the go-live flip and fiscal fields, admin only.
   "country.status": ["admin"],
+  // spec 012b (TASK-305): the country edit form's save, admin and ops.
+  "country.edit": ["admin", "ops"],
   // spec 012b §5.2 "Permission rows" (TASK-299): the photo upload.
   "media.upload": ["admin", "content"],
   // spec 004 §14 A-founder-2026-10-24a item 12 (TASK-396): the coverage matrix.
