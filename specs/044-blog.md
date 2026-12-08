@@ -281,7 +281,7 @@ Public templates are server components with **zero client islands**; logical pro
 - **AC-17** `withdrawAuthor` unpublishes, in one transaction, every published post of that author not reassigned first, each with the reason "author withdrawn"; `reassignAuthor` opens a new draft whose approval is required before it can be published.
 
 **Slice A: cover image (its own task)**
-- **AC-18** Only a `media_asset` with `review_state = 'approved'` and `depicts` in (`context`, `brand`) can be attached; a cover requires alt text that is non-empty and not a file name; an AI-sourced cover renders spec 006's visible note; on the post page the cover is the only `priority` image with a preload and the above-the-fold image bytes on the mobile profile are at most 200 KB; on the index covers are `loading="lazy"`.
+- **AC-18** Only a `media_asset` with `review_state = 'approved'` and `depicts` in (`context`, `brand`) can be attached; a cover requires alt text that is non-empty and not a file name; an AI-sourced cover renders spec 006's visible note (amended by §14 A-orchestrator-2026-12-09e: the note is `media.provenance.aiIllustration`); on the post page the cover is the only `priority` image with a preload and the above-the-fold image bytes on the mobile profile are at most 200 KB; on the index covers are `loading="lazy"`.
 
 **Slice A: admin and records**
 - **AC-19** For every permission row of §5.2 the guard allows exactly the marked cells; every new `/admin/blog` page, action and preview is found by spec 012's enumerated unauthenticated and `noindex` suites with no hand-edited list, and passes them; the preview renders a draft with the public template and `noindex`, `no-store`.
@@ -362,6 +362,35 @@ The spec stays `draft` until the founder answers. Each question carries the defa
 - **Q11. Links to other websites.** **Recommended: none in slice A**; only links to our own pages, chosen from a list. Citing outside sources can be added later with its own rules.
 - **Q12. Order of work.** **Recommended: slice A right after the CMS publishing tasks (TASK-293, TASK-295, TASK-296) merge; slice B when a Polish reviewer is engaged**, since Polish posts (name days) need one.
 - **Q13. Copy.** Appendix A lists the ten English labels the blog pages need. **Approving them is your own act**; change any wording you like.
+
+## 14. Amendments (post-approval corrections)
+
+### A-orchestrator-2026-12-09e: an AI cover carries its own note, "Picture made with AI, not a photograph." (§2.9, §5.3, AC-18 amended; new AC-23, T-24)
+
+- **Status.** Approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-09; recorded as delegated, not the founder's words. The founder can take it back in one word. The note's English text below is orchestrator-approved under the same delegation (spec 003 §14 A-founder-2026-10-31a). Built by TASK-324.
+- **Problem.** §2.9 and AC-18 say an AI cover "renders spec 006's visible note". That note, `media.provenance.aiExample` ("Example arrangement · our florist hand-makes each one"), describes a bouquet. A cover depicts `context` or `brand` (a street, a table, a market), never a product, so the note would say something false about the picture (TASK-324's brief, Binding).
+- **Ruling.**
+  1. **A new note for AI pictures that are not products.** Key `media.provenance.aiIllustration`. `en` text, orchestrator-approved under delegation: **"Picture made with AI, not a photograph."** `en-gb` inherits it. `de` and `pl` are faithful drafts, `reviewed: false`. The builder writes `.claude/state/record-approval-324.py`; the orchestrator reads its `--check` output and records the `en` value (spec 003 §14 A-founder-2026-10-31a), so the indexable share does not rise.
+  2. **Where it shows.** Every cover whose `media_asset.source` is `ai`, on the post page and on the index, carries the note as visible text in the cover's `<figure>`, as its `<figcaption>`, directly under the picture and in the server HTML. It is never only in `alt`, never behind a tooltip or a click, and it cannot be switched off. A cover from a photograph or a licensed image carries no note.
+  3. **Which note is chosen by data.** The cover's `source` decides whether a note renders; for a cover, the note is always `aiIllustration` (a cover can only depict `context` or `brand`). Spec 006's `aiExample` keeps its meaning for product pictures and is never used on a blog cover. Other pages are unchanged: any later use of `aiIllustration` outside the blog is a non-goal here and needs its own amendment.
+  4. **Alt text** still describes what the picture shows (AC-18) and never calls it a photograph.
+  5. **The design.** The post's "AI cover with note" state is drawn (§5.3, design PR 319). The index thumbnail with its note is one new state of the existing card; the designer adds it to `blog-index` before TASK-324 merges, with no new layout (`CLAUDE.md`: no page is built from a description alone).
+- **Why not forbid AI covers.** §13 Q10's approved default allows them, "labelled as they are elsewhere", and a post with a large cover image is eligible for richer results in Google; most context pictures we hold today are AI-made. A true label keeps both.
+- **SEO.** The caption is crawlable text beside the image, which is what Google reads as image context. `BlogPosting.image` stays the visible cover (AC-11's schema-equals-visible rule). No URL, canonical, robots or sitemap change. The caption is text under the LCP image, so it neither becomes the LCP element nor shifts layout (the figure's box is reserved).
+- **i18n.** One new key in four catalogues, no ICU argument; `de` and `pl` drafts unreviewed; logical properties only.
+- **Compliance.** EU AI Act Art. 50(4): a deployer that publishes AI-generated image content resembling real places must disclose that it was artificially generated; the note does so in plain words at the first sight of the picture, on every page that shows it. UCPD Art. 6 and DMCC Act 2024 s.226: a picture of a place is not presented as a real photograph. ADR-0014's condition (honest labelling) holds. The wording joins spec 006 §13 Q8's lawyer list with the product label; this does not block the build, as it did not for the product label. No personal data (covers show no people, §2.9).
+- **Effect on TASK-324.** Unblocked on the copy: the note's text is recorded here; the brief's "founder copy slot" is met by this delegated approval. TASK-324 still waits for TASK-322, TASK-323 and TASK-299 to merge.
+- **AC-18** now reads, in its note clause: "an AI-sourced cover renders `media.provenance.aiIllustration` as its visible `<figcaption>` (§14 A-orchestrator-2026-12-09e), never spec 006's `aiExample`". The rest of AC-18 is unchanged.
+
+#### Acceptance criteria
+
+- **AC-23 (the AI cover note).** On the built site with JavaScript off, for a fixture post whose cover has `source: ai` and `depicts: context`: the post page holds exactly one `<figure>` containing the cover `<img>` and a `<figcaption>` whose text equals the resolved `media.provenance.aiIllustration` (`en`: "Picture made with AI, not a photograph."), with a non-zero box inside the viewport's width at 390 and 1440; the index card for the same post holds the same caption once; no blog document contains the resolved `media.provenance.aiExample`. For a fixture post whose cover has `source` other than `ai`, neither page holds a `<figcaption>` with that text. The `en` value of `media.provenance.aiIllustration` is recorded in `messages/en.meta.json` with `reviewedBy` starting `founder (delegated)`, `de` and `pl` are `reviewed: false`, and `pnpm i18n:check` passes.
+
+#### Test cases
+
+| ID | Layer | Given / When / Then | Covers |
+|---|---|---|---|
+| T-24 | unit (cover view model) + e2e (built site, JavaScript off) + visual | The AI and non-AI fixture covers on the post and the index: caption present once with the exact text, absent for non-AI; no `aiExample` text in any blog document; the `en` meta record; `blog-post` and `blog-index` baselines with an AI cover at 1440 and 390. Red with the caption chosen by `depicts` instead of `source` (the AI fixture loses it), red with `aiExample` rendered, red with the caption moved into `alt` | AC-23, AC-18 |
 
 ## Appendix A. Proposed public strings (`en`; `en-gb` identical)
 

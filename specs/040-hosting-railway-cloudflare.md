@@ -623,7 +623,8 @@ no account permissions, and non-root container execution.
   `e2e`, `visual`, `a11y` and `lighthouse` all run against that URL.
 - **AC-27** `lighthouserc.json` uses `aggregationMethod: "median"`, the Brotli origin proxy of spec
   004 §14 A12 is deleted from the repository, and a Lighthouse run against the Cloudflare-fronted
-  preview reports HTTP/2 with every `plan/01` §7 assertion evaluated.
+  preview reports HTTP/2 with every `plan/01` §7 assertion evaluated. (amended by §14
+  A-orchestrator-2026-12-09c: the proxy stays for every run with no PR environment; read AC-27 there)
 - **AC-28** The `env-build-failure` job builds with `APP_ENV=production`, exits non-zero, names the
   offending key and echoes no other variable's value.
 - **AC-29** A `cloudflare-check` job runs `pnpm cloudflare:check` on PRs touching
@@ -1393,6 +1394,21 @@ The two buyer sign-in provider callbacks, `GET /api/auth/buyer/callback/google` 
 
 **A-orchestrator-2026-12-08a (wording fix; §5.5 "`preview` job", L376; no new AC or T id).**
 The health route's `x-fo-region` header reads `RAILWAY_REPLICA_REGION`, the variable Railway injects (`europe-west4` for Amsterdam), not `RAILWAY_REGION`; `RAILWAY_REGION` in `src/lib/railway.ts` is a constant, not an env variable. The spec wording now matches the variable Railway injects (`src/app/api/health/route.ts`, `src/lib/env.schema.ts`). No behaviour change.
+
+**A-orchestrator-2026-12-09c: the Brotli origin proxy stays for every Lighthouse run that has no PR environment; a pull request with one measures it (option (a); §5.5 "`lighthouse`"; §9 AC-27; §10 T-28 amended; no new AC or T id).**
+Status: approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-09; recorded as delegated, not the founder's words. The founder can take it back in one word. Recorded by TASK-271; built by TASK-103.
+- **Original.** §5.5 and AC-27: the Brotli origin proxy of spec 004 §14 A12 (`scripts/seo/brotli-origin.ts`) is deleted, and Lighthouse runs against the Cloudflare-fronted preview over HTTP/2.
+- **Problem.** PR 263 (TASK-099, E-1): a push to `main` and the nightly run have no PR environment, and staging deploys only after CI is green (A3), so they have no deployed origin to measure. Deleting the proxy leaves those runs nothing to measure, and the `lighthouse` job would skip or fail on every push, which halts every release at A3's gate 1 (AC-37 requires `lighthouse` = `success` on the released SHA; T-39). Today the `preview` job serves the build from the runner, and no Railway PR environment is wired into CI yet.
+- **Ruling (option (a)).** Ranking needs Core Web Vitals measured on every commit that can be released, and measured as close as possible to what a visitor gets. So:
+  1. **One budget, two origins.** `lighthouserc.json` uses `aggregationMethod: "median"` and the same assertions on both origins.
+  2. **The proxy stays** and is the measured origin on a push to `main`, on the nightly schedule, on a manual dispatch, and on a pull request whose `preview` job did not run (no `ci:full` label). On a push the `lighthouse` job runs and is never skipped (no `if:` that a push can fail; T-39 holds).
+  3. **A pull request with a Railway PR environment measures it.** When the `preview` job has resolved the PR environment's Cloudflare-proxied URL (AC-26), the `lighthouse` job measures that URL, the document is served over HTTP/2 or HTTP/3, and every `plan/01` §7 assertion is evaluated. The staging wall's credential (AC-25) is sent as a request header from a repository secret, never in a URL, and no uploaded report or log line contains it.
+  4. **Until AC-26's Railway `preview` is on `main`** (TASK-099), every run measures through the proxy, as today.
+- **Superseded.** §5.5 "`lighthouse`": "and the Brotli origin proxy of spec 004 §14 A12 is **deleted**" now reads "and the Brotli origin proxy of spec 004 §14 A12 stays for every run with no PR environment (A-orchestrator-2026-12-09c)". **AC-27** now reads: "`lighthouserc.json` uses `aggregationMethod: "median"`. The Brotli origin proxy of spec 004 §14 A12 stays in the repository and is the origin Lighthouse measures on a push to `main`, on the nightly schedule, on a manual dispatch and on a pull request whose `preview` job did not run; on a push the `lighthouse` job is never skipped. On a pull request whose `preview` job resolved the Railway PR environment's Cloudflare-proxied URL, Lighthouse measures that URL, the document is served over HTTP/2 or HTTP/3, every `plan/01` §7 assertion is evaluated, and no file under `.lighthouseci/` and no log line contains the staging credential." **T-28** now reads: "| T-28 | unit (`tests/unit/ci-workflow.test.ts`) + integration (recorded PR run) | LHCI config asserts `median`; the workflow pins the proxy origin for `push`, `schedule`, `workflow_dispatch` and an unlabelled pull request, and the PR-environment origin only when `preview` resolved a URL; `lighthouse` carries no condition a push can fail; a recorded pull-request run over the Cloudflare-fronted URL reports `h2` or `h3` for the document with every assertion evaluated; a grep of `.lighthouseci/` for the credential finds nothing. Red with the proxy script deleted (the push case has no origin), red with the PR step pointed at the runner origin when a URL was resolved, red with the credential written into a report | AC-27 |".
+- **SEO.** Measurement only: budgets, URLs and pages are unchanged. Pushes and releases keep a blocking CWV gate; pull requests gain a measurement through the real edge when one exists.
+- **i18n.** None: no key, no locale change; the URL set stays `tests/fixtures/seo/lighthouse-urls.json`.
+- **Compliance.** No personal data in any report (the fixture URLs carry none); the staging credential is a secret kept out of reports and logs (`CLAUDE.md`: secrets only in env). No RoPA change.
+- **Effect.** TASK-271 is closed by this amendment (docs only). TASK-103 builds AC-27 and T-28 as amended: it keeps `scripts/seo/brotli-origin.ts`, switches to `median`, and adds the PR-environment branch once TASK-099's `preview` resolves Railway URLs.
 
 ## 15. Task estimate (input to `/plan-tasks`)
 
