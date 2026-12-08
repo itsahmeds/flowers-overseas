@@ -580,7 +580,8 @@
   },
   "catalog.hubFloristSentence": {
     "source": "human",
-    "sourceHash": "5557aa5f208d076f71183f29b0504a701326307033bc2b56afb4e20b805ce6b1"
+    "sourceHash": "5557aa5f208d076f71183f29b0504a701326307033bc2b56afb4e20b805ce6b1",
+    "retained": true
   },
   "catalog.price.equivalents": {
     "source": "human",
