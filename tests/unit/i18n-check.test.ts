@@ -1102,6 +1102,8 @@ describe("check 13: no dash in head copy (spec 003 AC-50 / T-50)", () => {
       "occasionHub.h1",
       "occasionsIndex.h1",
       "occasionsIndex.intro",
+      "product.seo.description",
+      "product.seo.title",
       "shop.category.seoDescription",
       "shop.category.seoTitle",
       "shop.occasion.seoDescription",

@@ -2176,7 +2176,11 @@
       "back": "Zobacz {product}, kraj: {country}",
       "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy."
     },
-    "vat": "VAT {rate}"
+    "vat": "VAT {rate}",
+    "seo": {
+      "title": "{title}, dostawa do kraju: {country}",
+      "description": "{name}, doręczany osobiście, kraj: {country}. {lead}"
+    }
   },
   "referral": {
     "savedNote": {
@@ -2380,7 +2384,6 @@
     },
     "root": {
       "dateColumn": "Data",
-      "demoNotice": "Zamawianie ruszy wkrótce. Każda cena tutaj to cena, którą zapłacisz, z VAT i dostawą.",
       "introBody": "Zamawiasz u nas w swoim języku i swojej walucie. Nasz florysta w miejscowości odbiorcy układa bukiet rano w dniu dostawy i wręcza go osobiście. Nic nie przekracza granicy, więc nie ma formularza celnego, papierów ani żadnych opłat przy odbiorze.",
       "introHeading": "{country}: jak docierają tam kwiaty",
       "lede": "Nasz florysta w miejscowości odbiorcy układa bukiet rano w dniu dostawy i wręcza go osobiście. Każda cena poniżej to jedna kwota, z VAT i dostawą już w środku.",

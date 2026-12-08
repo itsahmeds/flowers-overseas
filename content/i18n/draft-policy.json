@@ -209,7 +209,7 @@
     "trust.price.claim",
     "product.demo.body",
     "product.excludes",
-    "shop.root.demoNotice",
+    "product.seo.*",
     "shop.root.lede",
     "shop.category.lede",
     "payments.confirmation.cancelled",

@@ -789,7 +789,6 @@
     },
     "root": {
       "lede": "Our florist in the recipient's town makes the bouquet the morning it is delivered and hands it over in person. Every price below is one number with VAT and delivery already inside it.",
-      "demoNotice": "Ordering opens soon. Every price here is the price you will pay, with VAT and delivery included.",
       "listingHeading": "Everything we can make for {country}",
       "tilesHeading": "By what it is",
       "tileCount": "{noun, select, plant {{count, plural, one {# plant we can make for {country}} other {# plants we can make for {country}}}} arrangement {{count, plural, one {# arrangement we can make for {country}} other {# arrangements we can make for {country}}}} other {{count, plural, one {# bouquet we can make for {country}} other {# bouquets we can make for {country}}}}}",
@@ -1030,6 +1029,10 @@
     "unavailable": {
       "line": "{product} is not available for delivery to {country}. These are the closest we send there.",
       "back": "See {product} for {country}"
+    },
+    "seo": {
+      "title": "{title}, delivered in {country}",
+      "description": "{name}, delivered by hand in {country}. {lead}"
     }
   },
   "checkout": {

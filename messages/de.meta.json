@@ -5919,6 +5919,14 @@
     "source": "machine",
     "sourceHash": "d7cbbb688b2e506c022e95cef8c4f629a29b9b36a6e50324e70dff466dbb95af"
   },
+  "product.seo.description": {
+    "source": "machine",
+    "sourceHash": "fcc6924923b9270cf46bcda7b8d87b0e855a782c2e139e03aff5b6901390b219"
+  },
+  "product.seo.title": {
+    "source": "machine",
+    "sourceHash": "304729992e5c86e50e71496b94a7bf9027f8f71995000085e646dcb237a48a25"
+  },
   "product.summary.delivery": {
     "source": "machine",
     "sourceHash": "52bfe584a5fc450539e2aa651b990fa2415060492a243816ab2994292089c6fd"
@@ -6491,10 +6499,6 @@
   "shop.root.dateColumn": {
     "source": "machine",
     "sourceHash": "99c40ab405926cb5ad1def9cff4d7ce624f8f8abfff4e85f655347fcb949d08e"
-  },
-  "shop.root.demoNotice": {
-    "source": "machine",
-    "sourceHash": "592087225e8329d8b935b6ad1798e82fbce6e93664621d52f40588ba9816d193"
   },
   "shop.root.introBody": {
     "source": "machine",
