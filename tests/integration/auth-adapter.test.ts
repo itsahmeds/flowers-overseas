@@ -180,6 +180,29 @@ describe.skipIf(server.url === undefined)(
         // account, so neither key lets a user row go.
         { fk: "blog_author_user_id_users_id_fk", rule: "r" },
         { fk: "blog_post_revision_created_by_users_id_fk", rule: "r" },
+        // Every later key names a staff actor that keeps its account (TASK-434 caught the list
+        // up): `0029_reviews_close`, `0031_admin_order_actions`, `0035_payouts_030a`,
+        // `0037_discount_codes`, `0039_finance_crm_030b`, `0041_partner_contracts`,
+        // `0044_catalogue_cms`, `0048_product_origin`, `0053_calendar_capacity`,
+        // `0056_referrals` and `0063_catalogue_import`.
+        { fk: "review_moderated_by_users_id_fk", rule: "r" },
+        { fk: "admin_order_action_actor_user_id_users_id_fk", rule: "r" },
+        { fk: "payout_export_created_by_users_id_fk", rule: "r" },
+        { fk: "discount_code_created_by_users_id_fk", rule: "r" },
+        { fk: "partner_note_author_user_id_users_id_fk", rule: "r" },
+        { fk: "partner_contact_log_author_user_id_users_id_fk", rule: "r" },
+        { fk: "partner_contract_uploaded_by_users_id_fk", rule: "r" },
+        { fk: "publish_run_requested_by_users_id_fk", rule: "r" },
+        { fk: "product_origin_set_by_fkey", rule: "r" },
+        { fk: "country_calendar_day_created_by_users_id_fk", rule: "r" },
+        { fk: "country_calendar_day_retired_by_users_id_fk", rule: "r" },
+        { fk: "partner_capacity_day_set_by_users_id_fk", rule: "r" },
+        { fk: "referral_programme_updated_by_users_id_fk", rule: "r" },
+        { fk: "referral_setting_updated_by_users_id_fk", rule: "r" },
+        { fk: "catalogue_import_created_by_users_id_fk", rule: "r" },
+        { fk: "catalogue_import_applied_by_users_id_fk", rule: "r" },
+        // `0059_buyer_providers` (TASK-413): a pending e-mail claim goes with its account.
+        { fk: "buyer_email_claim_user_id_fkey", rule: "c" },
       ].sort((a, b) => (a.fk < b.fk ? -1 : 1));
       const rows = await scratch.sql<{ fk: string; rule: string }[]>`
         SELECT conname AS fk, confdeltype::text AS rule FROM pg_constraint
@@ -195,7 +218,9 @@ describe.skipIf(server.url === undefined)(
         const [user] = await tx<{ id: string }[]>`
           INSERT INTO users (email) VALUES ('buyer@example.test') RETURNING id`;
         const userId = user?.id ?? "";
-        await tx`INSERT INTO currency (code, minor_unit_exponent) VALUES ('PLN', 2)`;
+        // The currencies are reference data a migration may already carry.
+        await tx`INSERT INTO currency (code, minor_unit_exponent) VALUES ('PLN', 2)
+                 ON CONFLICT DO NOTHING`;
         // `partner_member.locale_code` defaults to `en` and is keyed to `locale` (`0022_florists_v0`,
         // TASK-211), so the member's language must exist.
         await tx`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English')

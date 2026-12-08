@@ -150,6 +150,10 @@ const FUNCTIONS = [
   // 0029 (TASK-368): a review's stars and words never change (spec 022a §5.1). In `name` (C)
   // order, as the catalogue returns it.
   "review_content_immutable",
+  // 0068 (TASK-304): the copy review hash and its write guard on the catalogue's
+  // translation tables.
+  "review_copy_hash",
+  "review_copy_write_guard",
   // 0057 (TASK-302): the build's read of the ledger for repository text (spec 012b §2.9).
   "review_file_heads",
   "review_hash_part",
