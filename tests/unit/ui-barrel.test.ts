@@ -323,6 +323,10 @@ describe("src/modules/ui barrel", () => {
         "checkoutButtonClass",
         "codeSlot",
         "withCodes",
+        // TASK-395: the waitlist form and its two boxes; the chooser draws the done box.
+        "WaitlistForm",
+        "WAITLIST_ERROR_BOX",
+        "WAITLIST_OK_BOX",
       ].sort(),
     );
   });
@@ -404,6 +408,9 @@ describe("src/modules/ui barrel", () => {
       // TASK-186: the page frame, a utility list like `HOME_BLEED`, shared by the header and every
       // page's `Container` so the two cannot drift (spec 004 §14 A23 clause 2).
       "PAGE_FRAME",
+      // TASK-395: the waitlist's error and done boxes, utility lists like `HOME_BLEED`.
+      "WAITLIST_ERROR_BOX",
+      "WAITLIST_OK_BOX",
       "fontVariables",
     ];
     for (const [name, value] of Object.entries(ui)) {

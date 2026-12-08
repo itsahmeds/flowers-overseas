@@ -477,6 +477,547 @@ const EXTERNAL_QUERY_KEYS: readonly {
     entry: "src/app/admin/(signed-in)/catalogue/products/made-by.tsx#country",
     reason: "the Supply matrix link's ISO country code",
   },
+  // TASK-522 part 6: the query keys of our own `noindex` account, review, plan and admin pages,
+  // their actions' 303s, and three provider APIs. Each value is a fixed word, a code, a number,
+  // a date or an opaque token; none is a name, an email, a phone or an address. Not listing keys,
+  // so `QUERY_KEYS` (which the listing rewrites read) does not learn them.
+  {
+    entry: "src/app/[locale]/(account)/account/details/actions.ts#state",
+    reason:
+      "the page's state after an action (a fixed word such as `sent` or `done`)",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/details/email-actions.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry:
+      "src/app/[locale]/(account)/account/emails/confirm/actions.ts#emails",
+    reason: "the email change's outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/emails/confirm/actions.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry:
+      "src/app/[locale]/(account)/account/orders/[reference]/actions.ts#save",
+    reason: "the order page's save outcome (`limit`)",
+  },
+  {
+    entry:
+      "src/app/[locale]/(account)/account/privacy-request/actions.ts#erase",
+    reason: "the erasure flow's confirm step (`confirm`)",
+  },
+  {
+    entry:
+      "src/app/[locale]/(account)/account/privacy-request/actions.ts#state",
+    reason:
+      "the page's state after an action (a fixed word such as `sent` or `done`)",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/privacy-request/actions.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/privacy/actions.ts#erase",
+    reason: "the erasure flow's confirm step (`confirm`)",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/privacy/actions.ts#state",
+    reason:
+      "the page's state after an action (a fixed word such as `sent` or `done`)",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/privacy/export/route.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/privacy/page.tsx#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/recipients/actions.ts#remove",
+    reason:
+      "the saved recipient's row uuid for the confirm step; no name or address",
+  },
+  {
+    entry: "src/app/[locale]/(account)/account/recipients/actions.ts#state",
+    reason:
+      "the page's state after an action (a fixed word such as `sent` or `done`)",
+  },
+  {
+    entry:
+      "src/app/[locale]/(account)/account/reminders/unsubscribe/actions.ts#state",
+    reason:
+      "the page's state after an action (a fixed word such as `sent` or `done`)",
+  },
+  {
+    entry: "src/app/[locale]/(checkout)/_views/AccountTouchpoints.tsx#return",
+    reason: "where to land after sign-in (`checkout` or a site path)",
+  },
+  {
+    entry: "src/app/[locale]/(review)/review/[token]/actions.ts#count",
+    reason: "the review text's length in graphemes, never the text",
+  },
+  {
+    entry: "src/app/[locale]/(review)/review/[token]/actions.ts#error",
+    reason: "the review form's refused field (`rating` or `long`)",
+  },
+  {
+    entry: "src/app/[locale]/(review)/review/[token]/actions.ts#r",
+    reason: "the star (1 to 5) the review invite's link preselects",
+  },
+  {
+    entry: "src/app/[locale]/(track)/plan/[token]/actions.ts#cancel",
+    reason: "the plan page's cancel step (`review` or `done`)",
+  },
+  {
+    entry: "src/app/[locale]/(track)/plan/[token]/page.tsx#cancel",
+    reason: "the plan page's cancel step (`review` or `done`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/alerts/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/alerts/actions.ts#settings",
+    reason: "the alert settings' save outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/alerts/actions.ts#test",
+    reason: "the test alert's outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/alerts/page.tsx#alert",
+    reason: "the alert list's alert-name filter (a registry name)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/alerts/page.tsx#severity",
+    reason: "the alert list's severity filter (`P1` to `P3`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/alerts/page.tsx#status",
+    reason: "an admin list's status filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/blog/actions.ts#refusal",
+    reason: "a refusal code (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/blog/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/business-enquiries/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/business-enquiries/page.tsx#destination",
+    reason: "a destination country filter (an ISO code)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/business-enquiries/page.tsx#status",
+    reason: "an admin list's status filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/[id]/applied.tsx#locale",
+    reason: "a locale code (`en`, `de`, `pl`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/[id]/applied.tsx#tab",
+    reason: "the admin product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/[id]/page.tsx#outcome",
+    reason: "the import rows' outcome filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/actions.ts#apply",
+    reason: "the import apply outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/actions.ts#line",
+    reason: "the refused import line's number",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/actions.ts#outcome",
+    reason: "the import rows' outcome filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/actions.ts#reasons",
+    reason: "the import warning's save outcome (`saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/actions.ts#sku",
+    reason: "a catalogue SKU",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/actions.ts#why",
+    reason: "the import refusal's reason code",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/import/page.tsx#format",
+    reason: "the import template's file format (`xlsx` or `csv`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx#locale",
+    reason: "a locale code (`en`, `de`, `pl`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx#tab",
+    reason: "the admin product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx#upload",
+    reason: "the media page's upload panel switch (`1`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#amount",
+    reason: "the price form's echoed amount text",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#country",
+    reason: "an ISO country code",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#locale",
+    reason: "a locale code (`en`, `de`, `pl`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#rule",
+    reason: "a refused rule and field pair (`rule:field`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#tab",
+    reason: "the admin product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#tier",
+    reason: "a catalogue size key",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/catalogue/products/actions.ts#unmet",
+    reason: "a go-live condition code the product does not meet",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#code",
+    reason: "a refusal or publish code (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#field",
+    reason: "the name of a refused form field",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#fiscal",
+    reason: "the fiscal settings' save outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#publish",
+    reason: "the country publish outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#reason",
+    reason: "a refusal reason code (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/countries/[iso2]/calendar/actions.ts#date",
+    reason: "a calendar date (`YYYY-MM-DD`)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/countries/[iso2]/calendar/actions.ts#month",
+    reason: "the calendar's month (`YYYY-MM`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx#date",
+    reason: "a calendar date (`YYYY-MM-DD`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx#month",
+    reason: "the calendar's month (`YYYY-MM`)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#deliveryDays",
+    reason: "the country form's echoed delivery weekdays",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#field",
+    reason: "the name of a refused form field",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#guide",
+    reason: "the country form's echoed guide switch (`on` or `off`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#ianaZone",
+    reason: "the country form's echoed IANA time zone",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#refused",
+    reason: "a refusal code (a fixed word)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#sameDayCutoffLocal",
+    reason: "the country form's echoed cutoff time (`HH:MM`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#saved",
+    reason: "the country form's save outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#step",
+    reason: "the country form's check step (`check`)",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#sundayDelivery",
+    reason: "the country form's echoed Sunday setting (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#unchanged",
+    reason: "the country form's nothing-changed note (`1`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#field",
+    reason: "the name of a refused form field",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#ianaZone",
+    reason: "the country form's echoed IANA time zone",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/coverage/actions.ts#core",
+    reason: "the coverage core's save outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/coverage/actions.ts#coreSize",
+    reason: "the coverage core's product count",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/coverage/actions.ts#order",
+    reason: "the country's order save outcome (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/coverage/actions.ts#tab",
+    reason: "the admin product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/coverage/page.tsx#show",
+    reason: "the coverage page's filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/flags/actions.ts#missing",
+    reason: "the go-live refusal's missing item codes",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/media/[id]/page.tsx#tab",
+    reason: "the admin product editor's fixed tab word",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/media/page.tsx#reason",
+    reason: "a refusal reason code (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/media/page.tsx#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/media/page.tsx#upload",
+    reason: "the media page's upload panel switch (`1`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/publish/actions.ts#code",
+    reason: "a refusal or publish code (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/publish/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/publish/actions.ts#url",
+    reason: "the page URL an admin asked to publish (a public site path)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/reviews/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/reviews/page.tsx#status",
+    reason: "an admin list's status filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/risk/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/search/page.tsx#days",
+    reason: "the search report's window in days",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/search/page.tsx#locale",
+    reason: "a locale code (`en`, `de`, `pl`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx#confirm",
+    reason: "the plan page's confirm panel (`delivery`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx#delivery",
+    reason: "the plan delivery row's uuid for the confirm step",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/subscriptions/actions.ts#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/subscriptions/page.tsx#destination",
+    reason: "a destination country filter (an ISO code)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/subscriptions/page.tsx#next",
+    reason: "the plan list's next-delivery date filter (`YYYY-MM-DD`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/subscriptions/page.tsx#status",
+    reason: "an admin list's status filter (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/translations/page.tsx#locale",
+    reason: "a locale code (`en`, `de`, `pl`)",
+  },
+  {
+    entry: "src/app/admin/api/catalogue/import/route.ts#column",
+    reason: "the refused import column's name",
+  },
+  {
+    entry: "src/app/admin/api/catalogue/import/route.ts#count",
+    reason: "the number of refused rows",
+  },
+  {
+    entry: "src/app/admin/api/catalogue/import/route.ts#refused",
+    reason: "a refusal code (a fixed word)",
+  },
+  {
+    entry: "src/app/admin/api/catalogue/import/template/route.ts#florist",
+    reason: "the import template's florist variant switch",
+  },
+  {
+    entry: "src/app/admin/api/catalogue/import/template/route.ts#format",
+    reason: "the import template's file format (`xlsx` or `csv`)",
+  },
+  {
+    entry: "src/app/admin/api/media/route.ts#upload",
+    reason: "the media page's upload panel switch (`1`)",
+  },
+  {
+    entry: "src/app/api/waitlist/[locale]/[act]/route.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/app/api/waitlist/[locale]/join/[[...rest]]/route.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/jobs/occasion-reminders.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/jobs/privacy.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/lib/auth/oauth.ts#callbackUrl",
+    reason: "the OAuth sign-in's landing page (`/admin` or the account home)",
+  },
+  {
+    entry: "src/lib/auth/oauth.ts#error",
+    reason: "the OAuth provider's error code on its redirect back",
+  },
+  {
+    entry: "src/lib/auth/providers/sign-in.ts#return",
+    reason: "where to land after sign-in (`checkout` or a site path)",
+  },
+  {
+    entry: "src/lib/auth/providers/sign-in.ts#state",
+    reason:
+      "the page's state after an action (a fixed word such as `sent` or `done`)",
+  },
+  {
+    entry: "src/lib/checkout-csp.ts#pay",
+    reason: "the hosted pay variant switch (`hosted`)",
+  },
+  {
+    entry: "src/modules/catalog/chooser-choice.ts#waitlist",
+    reason: "the chooser's waitlist state (a fixed word)",
+  },
+  {
+    entry: "src/modules/customers/reminder-http.ts#t",
+    reason: "an emailed link's opaque signed token; it names no person",
+  },
+  {
+    entry: "src/modules/notifications/emails/review-invite.ts#r",
+    reason: "the star (1 to 5) the review invite's link preselects",
+  },
+  {
+    entry: "src/modules/payments/airwallex/adapter.ts#page_num",
+    reason: "Airwallex's list API page number; not a URL we route",
+  },
+  {
+    entry: "src/modules/payments/airwallex/adapter.ts#page_size",
+    reason: "Airwallex's list API page size; not a URL we route",
+  },
+  {
+    entry: "src/modules/payments/stripe/adapter.ts#payment_intent",
+    reason: "Stripe's API query for one intent's charges; not a URL we route",
+  },
+  {
+    entry: "src/modules/referrals/ui/ShareBlock.tsx#text",
+    reason:
+      "WhatsApp's share URL (`wa.me/?text=`), the invite message and link; not a URL we route",
+  },
+  {
+    entry: "src/modules/ui/admin/MediaUploadForm.tsx#reason",
+    reason: "a refusal reason code (a fixed word)",
+  },
+  {
+    entry: "src/modules/ui/admin/MediaUploadForm.tsx#result",
+    reason:
+      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+  },
+  {
+    entry: "src/modules/ui/admin/MediaUploadForm.tsx#upload",
+    reason: "the media page's upload panel switch (`1`)",
+  },
+  {
+    entry: "src/modules/ui/reviews/ReviewDisplay.tsx#stars",
+    reason: "the reviews page's star filter (1 to 5)",
+  },
+  {
+    entry: "src/modules/ui/reviews/ReviewDisplay.tsx#text",
+    reason: "WhatsApp's chat URL with the report message; not a URL we route",
+  },
 ];
 const EXTERNAL = EXTERNAL_QUERY_KEYS.map(({ entry }) => entry);
 
@@ -975,6 +1516,133 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#country",
         "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx#partner",
         "src/app/admin/(signed-in)/catalogue/products/made-by.tsx#country",
+        "src/app/[locale]/(account)/account/details/actions.ts#state",
+        "src/app/[locale]/(account)/account/details/email-actions.ts#t",
+        "src/app/[locale]/(account)/account/emails/confirm/actions.ts#emails",
+        "src/app/[locale]/(account)/account/emails/confirm/actions.ts#t",
+        "src/app/[locale]/(account)/account/orders/[reference]/actions.ts#save",
+        "src/app/[locale]/(account)/account/privacy-request/actions.ts#erase",
+        "src/app/[locale]/(account)/account/privacy-request/actions.ts#state",
+        "src/app/[locale]/(account)/account/privacy-request/actions.ts#t",
+        "src/app/[locale]/(account)/account/privacy/actions.ts#erase",
+        "src/app/[locale]/(account)/account/privacy/actions.ts#state",
+        "src/app/[locale]/(account)/account/privacy/export/route.ts#t",
+        "src/app/[locale]/(account)/account/privacy/page.tsx#t",
+        "src/app/[locale]/(account)/account/recipients/actions.ts#remove",
+        "src/app/[locale]/(account)/account/recipients/actions.ts#state",
+        "src/app/[locale]/(account)/account/reminders/unsubscribe/actions.ts#state",
+        "src/app/[locale]/(checkout)/_views/AccountTouchpoints.tsx#return",
+        "src/app/[locale]/(review)/review/[token]/actions.ts#count",
+        "src/app/[locale]/(review)/review/[token]/actions.ts#error",
+        "src/app/[locale]/(review)/review/[token]/actions.ts#r",
+        "src/app/[locale]/(track)/plan/[token]/actions.ts#cancel",
+        "src/app/[locale]/(track)/plan/[token]/page.tsx#cancel",
+        "src/app/admin/(signed-in)/alerts/actions.ts#result",
+        "src/app/admin/(signed-in)/alerts/actions.ts#settings",
+        "src/app/admin/(signed-in)/alerts/actions.ts#test",
+        "src/app/admin/(signed-in)/alerts/page.tsx#alert",
+        "src/app/admin/(signed-in)/alerts/page.tsx#severity",
+        "src/app/admin/(signed-in)/alerts/page.tsx#status",
+        "src/app/admin/(signed-in)/blog/actions.ts#refusal",
+        "src/app/admin/(signed-in)/blog/actions.ts#result",
+        "src/app/admin/(signed-in)/business-enquiries/actions.ts#result",
+        "src/app/admin/(signed-in)/business-enquiries/page.tsx#destination",
+        "src/app/admin/(signed-in)/business-enquiries/page.tsx#status",
+        "src/app/admin/(signed-in)/catalogue/import/[id]/applied.tsx#locale",
+        "src/app/admin/(signed-in)/catalogue/import/[id]/applied.tsx#tab",
+        "src/app/admin/(signed-in)/catalogue/import/[id]/page.tsx#outcome",
+        "src/app/admin/(signed-in)/catalogue/import/actions.ts#apply",
+        "src/app/admin/(signed-in)/catalogue/import/actions.ts#line",
+        "src/app/admin/(signed-in)/catalogue/import/actions.ts#outcome",
+        "src/app/admin/(signed-in)/catalogue/import/actions.ts#reasons",
+        "src/app/admin/(signed-in)/catalogue/import/actions.ts#sku",
+        "src/app/admin/(signed-in)/catalogue/import/actions.ts#why",
+        "src/app/admin/(signed-in)/catalogue/import/page.tsx#format",
+        "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx#locale",
+        "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx#tab",
+        "src/app/admin/(signed-in)/catalogue/products/[sku]/page.tsx#upload",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#amount",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#country",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#locale",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#result",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#rule",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#tab",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#tier",
+        "src/app/admin/(signed-in)/catalogue/products/actions.ts#unmet",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#code",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#field",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#fiscal",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#publish",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#reason",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#result",
+        "src/app/admin/(signed-in)/countries/[iso2]/calendar/actions.ts#date",
+        "src/app/admin/(signed-in)/countries/[iso2]/calendar/actions.ts#month",
+        "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx#date",
+        "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx#month",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#deliveryDays",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#field",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#guide",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#ianaZone",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#refused",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#sameDayCutoffLocal",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#saved",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#step",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#sundayDelivery",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#unchanged",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#field",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#ianaZone",
+        "src/app/admin/(signed-in)/coverage/actions.ts#core",
+        "src/app/admin/(signed-in)/coverage/actions.ts#coreSize",
+        "src/app/admin/(signed-in)/coverage/actions.ts#order",
+        "src/app/admin/(signed-in)/coverage/actions.ts#tab",
+        "src/app/admin/(signed-in)/coverage/page.tsx#show",
+        "src/app/admin/(signed-in)/flags/actions.ts#missing",
+        "src/app/admin/(signed-in)/media/[id]/page.tsx#tab",
+        "src/app/admin/(signed-in)/media/page.tsx#reason",
+        "src/app/admin/(signed-in)/media/page.tsx#result",
+        "src/app/admin/(signed-in)/media/page.tsx#upload",
+        "src/app/admin/(signed-in)/publish/actions.ts#code",
+        "src/app/admin/(signed-in)/publish/actions.ts#result",
+        "src/app/admin/(signed-in)/publish/actions.ts#url",
+        "src/app/admin/(signed-in)/reviews/actions.ts#result",
+        "src/app/admin/(signed-in)/reviews/page.tsx#status",
+        "src/app/admin/(signed-in)/risk/actions.ts#result",
+        "src/app/admin/(signed-in)/search/page.tsx#days",
+        "src/app/admin/(signed-in)/search/page.tsx#locale",
+        "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx#confirm",
+        "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx#delivery",
+        "src/app/admin/(signed-in)/subscriptions/actions.ts#result",
+        "src/app/admin/(signed-in)/subscriptions/page.tsx#destination",
+        "src/app/admin/(signed-in)/subscriptions/page.tsx#next",
+        "src/app/admin/(signed-in)/subscriptions/page.tsx#status",
+        "src/app/admin/(signed-in)/translations/page.tsx#locale",
+        "src/app/admin/api/catalogue/import/route.ts#column",
+        "src/app/admin/api/catalogue/import/route.ts#count",
+        "src/app/admin/api/catalogue/import/route.ts#refused",
+        "src/app/admin/api/catalogue/import/template/route.ts#florist",
+        "src/app/admin/api/catalogue/import/template/route.ts#format",
+        "src/app/admin/api/media/route.ts#upload",
+        "src/app/api/waitlist/[locale]/[act]/route.ts#t",
+        "src/app/api/waitlist/[locale]/join/[[...rest]]/route.ts#t",
+        "src/jobs/occasion-reminders.ts#t",
+        "src/jobs/privacy.ts#t",
+        "src/lib/auth/oauth.ts#callbackUrl",
+        "src/lib/auth/oauth.ts#error",
+        "src/lib/auth/providers/sign-in.ts#return",
+        "src/lib/auth/providers/sign-in.ts#state",
+        "src/lib/checkout-csp.ts#pay",
+        "src/modules/catalog/chooser-choice.ts#waitlist",
+        "src/modules/customers/reminder-http.ts#t",
+        "src/modules/notifications/emails/review-invite.ts#r",
+        "src/modules/payments/airwallex/adapter.ts#page_num",
+        "src/modules/payments/airwallex/adapter.ts#page_size",
+        "src/modules/payments/stripe/adapter.ts#payment_intent",
+        "src/modules/referrals/ui/ShareBlock.tsx#text",
+        "src/modules/ui/admin/MediaUploadForm.tsx#reason",
+        "src/modules/ui/admin/MediaUploadForm.tsx#result",
+        "src/modules/ui/admin/MediaUploadForm.tsx#upload",
+        "src/modules/ui/reviews/ReviewDisplay.tsx#stars",
+        "src/modules/ui/reviews/ReviewDisplay.tsx#text",
       ]);
       expect(urlPiiViolations(repoRoot)).toEqual([]);
     },
@@ -996,7 +1664,7 @@ describe("the real tree (T-59)", () => {
   );
 
   it(
-    "keeps today's fifteen dynamic segments, none a PII key",
+    "keeps today's twenty-one dynamic segments, none a PII key",
     () => {
       const names = dirsUnder(join(repoRoot, "src/app")).flatMap((dir) => {
         const name = SEGMENT.exec(dir.slice(dir.lastIndexOf(sep) + 1))?.[1];
@@ -1005,6 +1673,8 @@ describe("the real tree (T-59)", () => {
       expect([...new Set(names)].sort()).toEqual([
         // `{FLORIST_BASE_PATH}/orders/[assignmentId]` (spec 011; TASK-214): an assignment's uuid,
         // never an order reference, a name or an address.
+        // `/api/waitlist/[locale]/[act]` (TASK-395): the waitlist link's fixed verb.
+        "act",
         "assignmentId",
         "child",
         // `/admin/partners/[code]` (TASK-442): a partner's admin-chosen business slug
@@ -1012,6 +1682,8 @@ describe("the real tree (T-59)", () => {
         "code",
         // `/admin/api/payouts/exports/[exportId]`: a payout export's uuid.
         "exportId",
+        // `/feeds/google/[feedKey]` and `/admin/feeds/[feedKey]` (TASK-453): a feed's registry key.
+        "feedKey",
         "grandchild",
         // `/admin/orders/[id]` (TASK-222): an order's uuid.
         "id",
@@ -1022,15 +1694,23 @@ describe("the real tree (T-59)", () => {
         "iso2",
         "locale",
         "nextauth",
+        // `/admin/risk/evidence/[orderId]` (spec 041): an order's uuid, admin only.
+        "orderId",
         // `/admin/api/payouts/[payoutId]`: a payout's uuid.
         "payoutId",
+        // `/admin/blog/[postId]` (TASK-322): a post's uuid, admin only.
+        "postId",
         // `/{locale}/account/orders/[reference]` (spec 018): the random `FO-XXXX-XXXX` order
         // code, behind the buyer's sign-in and shown only to the order's owner.
         "reference",
         // `/api/choose/[locale]/[[...rest]]` and `/[locale]/-choose/-next/[[...rest]]` (TASK-385):
         // the chooser's country code and `next` path, slugs and fixed words only.
         "rest",
+        // `/admin/risk/[reviewId]` (spec 041): a risk review's uuid, admin only.
+        "reviewId",
         "segment",
+        // `/admin/catalogue/products/[sku]` (spec 030): a catalogue SKU, admin only.
+        "sku",
         // `/{locale}/track/[token]` (spec 018 AC-2; TASK-338): a signed `{ publicToken, version }`,
         // no order id, reference, date or personal value. `/{locale}/basket/restore/[token]`,
         // `/{locale}/basket/unsubscribe/[token]` and `/api/basket-reminders/unsubscribe/[token]`
