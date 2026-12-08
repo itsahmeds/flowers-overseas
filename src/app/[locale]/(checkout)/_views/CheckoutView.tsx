@@ -46,6 +46,7 @@ import {
   callingCodeOf,
   internationalPhone,
   residenceCountryCodes,
+  stepOneDate,
 } from "@/modules/checkout";
 import { infoPageExists, infoPagePath } from "@/modules/content";
 import {
@@ -483,13 +484,12 @@ async function RecipientFields({
   const saved = line.recipient;
   const optional = t("field.optional");
   const country = countryName(all, line.countryIso);
-  const selectable = screen.calendar.filter((entry) => entry.selectable);
-  const savedDate =
-    line.deliveryDate !== null &&
-    selectable.some((entry) => entry.date === line.deliveryDate)
-      ? line.deliveryDate
-      : undefined;
-  const date = valueOf(echo, "deliveryDate", savedDate);
+  // TASK-552: with no date from the product page, the earliest deliverable one is chosen.
+  const date = valueOf(
+    echo,
+    "deliveryDate",
+    stepOneDate(screen.calendar, line.deliveryDate) ?? undefined,
+  );
   // "A home" is preselected (the artboard's state): most flowers go to a home, and the choice
   // stays one tap away.
   const placeKind = valueOf(echo, "placeKind", saved?.placeKind ?? "home");

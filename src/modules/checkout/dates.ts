@@ -61,14 +61,41 @@ export type LineDateStatus =
       readonly reasonKey?: string;
     };
 
+/** One chip of a checkout calendar, as far as the date scan reads it. */
+interface Chip {
+  readonly date: string;
+  readonly selectable: boolean;
+}
+
+/** The first selectable chip of a calendar: the next-date scan every reader here shares. */
+function firstSelectable(chips: readonly Chip[]): string | null {
+  return chips.find((chip) => chip.selectable)?.date ?? null;
+}
+
 /** The first selectable date of the destination's checkout calendar at `now`, or `null`. */
 export function nextDeliveryDate(
   countryIso: CountryIso2,
   now: Date,
   facts?: CalendarFacts,
 ): string | null {
-  const window = windowAt(countryIso, now, facts);
-  return window.dates.find((date) => date.selectable)?.date ?? null;
+  return firstSelectable(windowAt(countryIso, now, facts).dates);
+}
+
+/**
+ * The date step 1 opens with (spec 004 AC-108, spec 010 AC-19; founder 2026-12-08; TASK-552):
+ * the line's own date while it is a selectable chip; with no date carried from the product page,
+ * the first selectable chip, so the buyer may continue without a press and change it; a carried
+ * date that is gone selects nothing (spec 024 AC-20: the next date is named, never chosen for the
+ * buyer).
+ */
+export function stepOneDate(
+  calendar: readonly Chip[],
+  carried: string | null,
+): string | null {
+  if (carried === null) return firstSelectable(calendar);
+  return calendar.some((chip) => chip.selectable && chip.date === carried)
+    ? carried
+    : null;
 }
 
 /**
@@ -86,10 +113,7 @@ export function lineDateStatus(
   const window = windowAt(countryIso, now, facts);
   const chip = window.dates.find((date) => date.date === deliveryDate);
   if (chip?.selectable === true) return { status: "ok" };
-  return {
-    status: "gone",
-    next: window.dates.find((date) => date.selectable)?.date ?? null,
-  };
+  return { status: "gone", next: firstSelectable(window.dates) };
 }
 
 /**
