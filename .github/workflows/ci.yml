@@ -364,6 +364,27 @@ jobs:
             echo ""
             echo "- postgres service: healthy, server_version $server_version"
           } >> "$GITHUB_STEP_SUMMARY"
+      # `backup-restore.test.ts` (T-25, T-31) runs `pg_dump` and `pg_restore` against this
+      # Postgres 16 service. The runner image's own client is newer, and its dumps open with
+      # `SET transaction_timeout`, which a 16 server refuses (TASK-434). The 16 client goes first
+      # on PATH, installed the way `db-backup.yml` installs it.
+      - name: Put the Postgres 16 client first on PATH
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ]; then
+            sudo apt-get update -qq
+            if ! sudo apt-get install -y -qq postgresql-client-16; then
+              sudo install -d /usr/share/postgresql-common/pgdg
+              sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+                https://www.postgresql.org/media/keys/ACCC4CF8.asc
+              echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+                | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq postgresql-client-16
+            fi
+          fi
+          /usr/lib/postgresql/16/bin/pg_dump --version
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - name: Run the integration suite (spec 002 AC-28)
         run: >
           pnpm test:integration
