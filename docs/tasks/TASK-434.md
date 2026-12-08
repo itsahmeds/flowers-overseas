@@ -58,6 +58,26 @@ here.
   `--extendedDiagnostics`: 5,488 files, 1.09M types). Fix: workflow-level
   `NODE_OPTIONS=--max-old-space-size=4096` in `ci.yml` and `visual-baselines.yml`. Next: read the
   full `ci:full` run job by job.
+- 2026-12-09, fixed on PR 686 (each a commit): typecheck heap (`NODE_OPTIONS`); unit and
+  integration jobs `--maxWorkers=2` and 30-minute ceilings (two-core runner, unit suite was
+  cancelled at 15 min); gitleaks exact-value allowlist (audit job); contract: railway key count
+  (67/63) and fixtures, info-page and listing schema fixtures regenerated after reading them;
+  db:check snapshot for 0068; integration (26 files red on run 48146918543, all fixed locally on a
+  scratch PG16 except none known): pins for 0029..0068 (functions, audit tables, users keys,
+  flags, retention), rollback tests measured at their own version, 0019 column check, guards
+  (media review ledger, statement job system context), drizzle text timestamps, referralsOn
+  injected, en money order `PLN 149.00` (TASK-536) in florist email tests and snapshot, cancel
+  payload reason, invoices `COLLATE "C"`, admin pages via `prerender`, Postgres 16 client on PATH
+  for backup-restore, attestations.json re-sorted canonically, sitemap (tulips, editorial).
+- Still red or unread, for the next agent: unit layer not yet read on a full run (run 48146918543
+  cancelled it; its partial log showed `admin-orders.test.tsx` 2, `seed-check` 1,
+  `zod-boundaries` 1, an i18n "de and pl not ready" case, `catalog-barrel` 1 = known/not ours);
+  pages-check red = de/pl legal banned words (lawyer/translator, not ours); build, container,
+  lighthouse, e2e, visual, a11y never reached yet; `consent-active` and `preview` were still
+  running. Known not-ours: consent-bootstrap, merchant-feed term 6, catalog-barrel, map size,
+  admin-scans AC-6, de/pl legal text. The integration job's new pg 16 install step is unproven on
+  ubuntu-26.04 (falls back to the PGDG repo). Integration fixes were verified on a C-collation
+  cluster; CI's service is en_US, so a collation-order failure may remain elsewhere.
 
 ## Result
 
