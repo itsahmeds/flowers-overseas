@@ -195,6 +195,8 @@ export type {
   HorizontalScrollerProps,
 } from "./primitives/HorizontalScroller";
 export { NoticeBar } from "./primitives/NoticeBar";
+export { StateLine } from "./primitives/StateLine";
+export type { StateLineProps } from "./primitives/StateLine";
 export type { NoticeBarProps } from "./primitives/NoticeBar";
 
 // Chrome (AC-9, AC-14; TASK-049). `SiteFooter` is a synchronous Server Component and adds no

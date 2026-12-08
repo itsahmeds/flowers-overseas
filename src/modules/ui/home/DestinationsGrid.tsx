@@ -9,12 +9,19 @@
  * (`deliveryDatesOpen()`) is poppy and says "Delivering now"; a destination with no page is a
  * chip-shaped label with no link (never a dead control, A20).
  *
+ * **The state, said once** (spec 043 §5.3 C, AC-9; TASK-291): while every destination shares one
+ * state, it is the block's caption under the line and no chip carries it; when states differ,
+ * every chip carries its own and there is no caption (`sharedStateKey()`).
+ *
  * The id is `DESTINATIONS_ANCHOR`, the target older links into the home name.
  */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 
+import { sharedStateKey } from "../../geo";
+
 import { Chip } from "../primitives/Chip.tsx";
+import { StateLine } from "../primitives/StateLine.tsx";
 import { Display, Eyebrow, HEADING_EM } from "../primitives/typography.tsx";
 
 import {
@@ -47,6 +54,7 @@ export function DestinationsGrid({
   const source = provider ?? getDestinationStatusProvider();
   // The provider owns the order (the one country order); the grid does not re-sort.
   const destinations = source.list(locale, (nameKey) => t(nameKey));
+  const shared = sharedStateKey(destinations);
 
   return (
     <section
@@ -64,6 +72,15 @@ export function DestinationsGrid({
       <p className="text-ink-muted m-0 mt-[6px] max-w-[70ch] text-sm">
         {home("destinations.body")}
       </p>
+      {shared === undefined ? null : (
+        <StateLine
+          as="p"
+          className="mt-[12px]"
+          hook={{ "data-fo-destinations-state": "" }}
+          live={destinations.some((destination) => destination.delivering)}
+          text={t(shared)}
+        />
+      )}
       {/* The phone draws one row that scrolls (`.M .dest-chips`, spec 004 AC-49; TASK-232, QA-3
           D-12), named by the heading; from `md` the chips wrap. With no chip a link, the row
           takes the focus itself so the keyboard can scroll it. */}
@@ -88,14 +105,18 @@ export function DestinationsGrid({
                 : { href: destination.href })}
             >
               {t(destination.nameKey)}
-              <small
-                className={[
-                  "text-fine font-normal",
-                  destination.delivering ? "text-on-accent" : "text-ink-subtle",
-                ].join(" ")}
-              >
-                {t(destination.stateKey)}
-              </small>
+              {shared === undefined ? (
+                <small
+                  className={[
+                    "text-fine font-normal",
+                    destination.delivering
+                      ? "text-on-accent"
+                      : "text-ink-subtle",
+                  ].join(" ")}
+                >
+                  {t(destination.stateKey)}
+                </small>
+              ) : null}
             </Chip>
           </li>
         ))}

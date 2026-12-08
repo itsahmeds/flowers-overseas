@@ -315,31 +315,67 @@ describe("R5 (T-37): the occasions index's next six, in date order", () => {
   });
 });
 
-describe("R6 (T-37, T-39): the destinations hub's state line", () => {
+describe("R6 (T-37, T-39) and spec 043 AC-9: the destinations hub's state, said once", () => {
   const GUIDE = "Ordering opens soon";
   const LIVE = "Delivering now";
+  const ALL = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"];
 
-  function renderHub(): string {
-    return render(<DestinationsHubPage locale="en-gb" />);
+  function renderHub(locale = "en-gb"): string {
+    return render(<DestinationsHubPage locale={locale} />, locale);
   }
+  /** The caption's text, or `undefined` when the page has none. */
+  const caption = (html: string): string | undefined => {
+    const line = /data-fo-hub-state-caption[^>]*>([\s\S]*?)<\/p>/u.exec(
+      html,
+    )?.[1];
+    return line?.replace(/<[^>]+>/gu, "");
+  };
+  /** Every row's markup: the desktop region rows and the phone rows. */
+  const rows = (html: string): string[] => [
+    ...[
+      ...html.matchAll(
+        /<li [^>]*data-fo-hub-destination="[A-Z]{2}"[^>]*>([\s\S]*?)<\/li>/gu,
+      ),
+    ].map((match) => match[1] ?? ""),
+    ...[
+      ...html.matchAll(/data-fo-hub-row="[A-Z]{2}"[^>]*>([\s\S]*?)<\/a>/gu),
+    ].map((match) => match[1] ?? ""),
+  ];
 
-  it("prints the guide state as real text in the first screen while any destination is a guide", () => {
+  it("says the shared guide state once, as the caption, and on no row (en, en-gb)", () => {
     state.live.clear();
-    const html = renderHub();
-    const line =
-      /data-fo-hub-guide-state[^>]*>([\s\S]*?)<\/span><\/span>/u.exec(
-        html,
-      )?.[1];
-    expect(line?.replace(/<[^>]+>/gu, "")).toBe(GUIDE);
-    expect(html).not.toContain(LIVE);
-    expect(html).not.toMatch(/<img/u);
+    for (const locale of ["en", "en-gb"]) {
+      const html = renderHub(locale);
+      expect(caption(html), locale).toBe(GUIDE);
+      expect(html.split(GUIDE), locale).toHaveLength(2);
+      expect(rows(html), locale).toHaveLength(14);
+      for (const row of rows(html)) expect(row).not.toContain(GUIDE);
+      expect(html, locale).not.toContain(LIVE);
+      expect(html, locale).not.toMatch(/<img/u);
+    }
   });
 
-  it("prints no guide-state line when no destination is a guide", () => {
-    state.live = new Set(["PL", "DE", "FR", "ES", "IT", "RO", "NL"]);
+  it("says the shared live state once too, when every destination is live", () => {
+    state.live = new Set(ALL);
     const html = renderHub();
     state.live.clear();
-    expect(html).not.toContain("data-fo-hub-guide-state");
+    expect(caption(html)).toBe(LIVE);
+    expect(html.split(LIVE)).toHaveLength(2);
+    expect(html).not.toContain(GUIDE);
+  });
+
+  it("gives every row its own state and drops the caption when the states differ", () => {
+    state.live = new Set(["PL"]);
+    const html = renderHub();
+    state.live.clear();
+    expect(caption(html)).toBeUndefined();
+    const all = rows(html);
+    expect(all).toHaveLength(14);
+    for (const row of all) {
+      expect(row.includes(LIVE) !== row.includes(GUIDE)).toBe(true);
+    }
+    // Poland's two rows (region and phone) and its pill say it is live.
+    expect(html.split(LIVE)).toHaveLength(4);
   });
 
   it("gives a live destination its live state, and a guide never reads as live", () => {

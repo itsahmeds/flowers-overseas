@@ -112,7 +112,8 @@ const HEADINGS: readonly {
     em: { en: "far away.", de: "weit weg.", pl: "w innym kraju." },
   },
   {
-    name: "Popular choices",
+    // Spec 043 AC-10 (§7's approved value; TASK-291): "Our selection", no basis line.
+    name: "Our selection",
     render: (locale) =>
       render(
         <HomeSelection
@@ -122,11 +123,11 @@ const HEADINGS: readonly {
       ),
     id: "selection-heading",
     words: {
-      en: "Popular choices",
-      de: "Beliebte Auswahl",
-      pl: "Popularne wybory",
+      en: "Our selection",
+      de: "Unsere Auswahl",
+      pl: "Nasz wybór",
     },
-    em: { en: "choices", de: "Auswahl", pl: "wybory" },
+    em: { en: "selection", de: "Auswahl", pl: "wybór" },
   },
   {
     name: "dates",
@@ -309,12 +310,6 @@ describe("the marker keeps the approval (AC-52; T-57)", () => {
       "2026-09-09T00:00:00Z",
     ],
     [
-      "home.trending.heading",
-      "Popular choices",
-      'founder (2026-10-03 chat, "ok go with popular choices"; docs/decisions-log.md "The trending row reads Popular choices"; transcribed by TASK-140)',
-      "2026-10-03T00:00:00Z",
-    ],
-    [
       "home.dates.heading",
       "Dates worth sending for",
       "founder (docs/design/homepage-v1 artboards, round 2 and round 6; TASK-053)",
@@ -358,6 +353,7 @@ describe("the marker keeps the approval (AC-52; T-57)", () => {
    * exactly one pair in every locale and no other `<em>`.
    */
   const MARKED_AT_BIRTH: readonly (readonly [string, string, string])[] = [
+    ["home.trending.heading", "selection", "spec 043 §7 (TASK-291)"],
     [
       "checkout.basket.title",
       "basket",
