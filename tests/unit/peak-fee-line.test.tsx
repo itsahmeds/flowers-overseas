@@ -347,6 +347,30 @@ describe("B1, the order email: the fee as its own fact row", () => {
     expect(relayMatches(b1.text, "en-gb")).toStrictEqual([]);
   });
 
+  it("en (TASK-542): the fee row and the total print the sign first, to the minor unit", () => {
+    const b1 = renderOrderReceived(
+      purchase({ ...order, dateSurcharge: fee("catalog.surcharge.peakDay") }),
+      "en",
+    );
+    expect(b1.text).toContain("Peak day delivery: £5.00\n");
+    expect(b1.text).toContain("£50.90");
+    expect(b1.text).not.toMatch(/5\.00 £|50\.90 £/u);
+  });
+
+  it("a one-penny fee prints £0.01 in en", () => {
+    const b1 = renderOrderReceived(
+      purchase({
+        ...order,
+        dateSurcharge: {
+          amount: { amountMinor: 1, currency: "GBP" },
+          labelKey: "catalog.surcharge.peakDay",
+        },
+      }),
+      "en",
+    );
+    expect(b1.text).toContain("Peak day delivery: £0.01\n");
+  });
+
   it("no fee: no row", () => {
     const b1 = renderOrderReceived(purchase(order), "en-gb");
     expect(b1.text).not.toMatch(/delivery: £|surcharge/u);

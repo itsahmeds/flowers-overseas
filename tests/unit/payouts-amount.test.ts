@@ -59,6 +59,28 @@ describe("payoutForOrder (spec 030a §5.2)", () => {
     expect(payoutForOrder([product(1, 100n), surcharge]).unpriced).toBe(true);
   });
 
+  /*
+   * TASK-542: a peak order's date fee is its own `surcharge` line since TASK-540. Spec 030a §2.4,
+   * §13 Q3 and AC-10: the florist is paid its mapping price for the bouquet, the fee adds no
+   * amount (spec 024 §1: a florist never sees our surcharge; a peak uplift is not in the data),
+   * and the order waits for the founder's review. The amount is the bouquet's, whatever the fee.
+   */
+  it("a peak order pays the bouquet's 14900 PLN, the fee adds nothing, and is flagged", () => {
+    expect(payoutForOrder([product(1, 14900n), surcharge])).toEqual({
+      amountMinor: 14900n,
+      currency: "PLN",
+      unpriced: true,
+    });
+  });
+
+  it("a peak order on a day with no fee has no surcharge line: 14900 PLN, not flagged", () => {
+    expect(payoutForOrder([product(1, 14900n)])).toEqual({
+      amountMinor: 14900n,
+      currency: "PLN",
+      unpriced: false,
+    });
+  });
+
   it("zero: a florist's zero price pays exactly 0, in its currency", () => {
     expect(payoutForOrder([product(4, 0n, "EUR")])).toEqual({
       amountMinor: 0n,

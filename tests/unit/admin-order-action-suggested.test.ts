@@ -47,7 +47,7 @@ describe("T-23 suggestedRefunds (spec 020a AC-22)", () => {
     ).toEqual(["addon_missing", "substitution_complaint", "late_delivery"]);
   });
 
-  it("offers one add-on suggestion per add-on line, none for a surcharge, none at zero", () => {
+  it("offers one add-on suggestion per add-on line, none for a surcharge, none at zero; the bouquet base keeps its date fee", () => {
     const order = {
       lines: [
         { id: "p", kind: "product", qty: 2, unitRetailMinor: 1000n },
@@ -62,10 +62,57 @@ describe("T-23 suggestedRefunds (spec 020a AC-22)", () => {
     expect(suggestedRefunds(order)).toEqual([
       { reason: "addon_missing", amountMinor: 300n, lineId: "a1" },
       { reason: "addon_missing", amountMinor: 375n, lineId: "a2" },
-      { reason: "substitution_complaint", amountMinor: 600n },
+      // 30 % of the bouquet, 2 × 1 000 plus its 500 date fee (TASK-542)
+      { reason: "substitution_complaint", amountMinor: 750n },
       // 20 % of 3 175 = 635 exactly
       { reason: "late_delivery", amountMinor: 635n },
     ]);
+  });
+});
+
+/**
+ * TASK-542: since TASK-540 a peak order's bouquet is two order lines, the bouquet and its date
+ * fee. The suggestions read the two as the one bouquet amount the buyer paid, so a peak order
+ * gets the same suggestions as before the cut.
+ */
+describe("suggestedRefunds on a peak order (TASK-542)", () => {
+  const peak = {
+    lines: [
+      { id: "bouquet", kind: "product", qty: 1, unitRetailMinor: 4090n },
+      { id: "fee", kind: "surcharge", qty: 1, unitRetailMinor: 500n },
+    ],
+    buyerTotalMinor: 4590n,
+    remainingMinor: 4590n,
+  };
+
+  it("30 % and 20 % of the 4 590 the buyer paid, fee included", () => {
+    expect(suggestedRefunds(peak)).toEqual([
+      { reason: "substitution_complaint", amountMinor: 1377n },
+      { reason: "late_delivery", amountMinor: 918n },
+    ]);
+  });
+
+  it("equals the suggestions for the same order written as one bouquet line", () => {
+    const whole = {
+      ...peak,
+      lines: [
+        { id: "bouquet", kind: "product", qty: 1, unitRetailMinor: 4590n },
+      ],
+    };
+    expect(suggestedRefunds(peak)).toEqual(suggestedRefunds(whole));
+  });
+
+  it("rounds the bouquet with its fee: 30 % of 1 004 + 1 = 301.5 → 302, not 301", () => {
+    expect(
+      suggestedRefunds({
+        lines: [
+          { id: "bouquet", kind: "product", qty: 1, unitRetailMinor: 1004n },
+          { id: "fee", kind: "surcharge", qty: 1, unitRetailMinor: 1n },
+        ],
+        buyerTotalMinor: 1005n,
+        remainingMinor: 1005n,
+      })[0],
+    ).toEqual({ reason: "substitution_complaint", amountMinor: 302n });
   });
 });
 
