@@ -19,7 +19,6 @@ import {
   listProducts,
   listTiers,
   priceProjection,
-  productAlternatePaths,
   quote,
 } from "@/modules/catalog";
 import {
@@ -81,8 +80,6 @@ const PL_SELECTION = {
   deliveryDate: null,
   addonKeys: [] as string[],
 };
-const PDP_PATH =
-  (await productAlternatePaths({ sku: SKU, countryIso: "PL" }))["pl"] ?? "";
 
 const OPEN: CheckoutFlagReader = () => Promise.resolve(true);
 const CLOSED: CheckoutFlagReader = (key) =>
@@ -673,13 +670,15 @@ describe.skipIf(server.url === undefined)(
         });
       });
 
-      it("a closed destination is never stored: into a basket (back to it) and with no basket (back to the product page)", async () => {
+      it("a closed destination is never stored: into a basket (back to it) and with no basket (to the closed state, TASK-531)", async () => {
         await run(async (tx) => {
           const connection = await seeded(tx);
           const fresh = await post(connection, await fields(), {
             flags: CLOSED,
           });
-          expect(fresh.response.headers.get("location")).toBe(PDP_PATH);
+          expect(fresh.response.headers.get("location")).toBe(
+            `/pl/checkout?closed=PL&product=${SKU}`,
+          );
           expect(fresh.cookies).toEqual([]);
           expect(await lineCount(tx)).toBe(0);
           const token = tokenOf(await post(connection, await fields()));

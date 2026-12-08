@@ -130,7 +130,7 @@ describe("a missing feature_flag row reads as the flag's safe value (TASK-504)",
     await expect(read("checkout.demo_guard")).rejects.toThrow("Failed query");
   });
 
-  it("a start with checkout.open's row missing goes back to the product page (closed)", async () => {
+  it("a start with checkout.open's row missing goes to the closed state (TASK-531)", async () => {
     vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const info = vi.spyOn(logger, "info").mockImplementation(() => undefined);
 
@@ -139,7 +139,9 @@ describe("a missing feature_flag row reads as the flag's safe value (TASK-504)",
     });
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(PRODUCT_PAGE);
+    expect(response.headers.get("location")).toBe(
+      "/en/checkout?closed=PL&product=FO-BQ-001",
+    );
     expect(info).toHaveBeenCalledWith(
       { reason: "mode_closed", country_iso: "PL" },
       "checkout.closed",

@@ -18,8 +18,9 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { CHECKOUT_STEPS, type CheckoutStep } from "@/config/checkout";
-import { type CountryIso2 } from "@/config/countries";
+import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import type { CurrencyCode } from "@/config/currencies";
+import { SkuSchema } from "@/config/catalogue/schemas";
 import { type LocaleCode } from "@/config/locales";
 import {
   type IntegerMoney,
@@ -331,6 +332,52 @@ async function productPathOf(
     () => ({}) as Readonly<Record<string, string>>,
   );
   return paths[locale] ?? null;
+}
+
+/** The closed state: what the checkout draws for a destination that takes no orders (AC-3). */
+export type ClosedScreen = Extract<CheckoutScreen, { kind: "closed" }>;
+
+/**
+ * Where the start route sends a buyer whose destination is `closed` and who holds no open basket
+ * (spec 010 AC-3; TASK-531, QA-05): the checkout's closed state, named by the country and the
+ * product the buyer pressed. Nothing personal is in it (§8), and nothing is stored.
+ */
+export function closedEntryPath(
+  locale: LocaleCode,
+  countryIso: CountryIso2,
+  sku: string,
+): string {
+  return `/${locale}/checkout?${new URLSearchParams({ closed: countryIso, product: sku }).toString()}`;
+}
+
+/**
+ * The closed state for `closedEntryPath`'s query, or `null` when the query names no known country
+ * or the country's mode is not `closed` now: the mode is read again, so a stale or crafted URL
+ * never tells a buyer an open destination is closed. An unknown product only loses the link back
+ * to it.
+ */
+export async function closedEntryScreen(request: {
+  readonly locale: LocaleCode;
+  readonly closed: string | undefined;
+  readonly product: string | undefined;
+  readonly flags?: CheckoutFlagReader;
+}): Promise<ClosedScreen | null> {
+  const countryIso = request.closed;
+  if (countryIso === undefined || !isCountryIso2(countryIso)) return null;
+  const mode = await currentCheckoutMode({
+    countryIso,
+    locale: request.locale,
+    ...(request.flags === undefined ? {} : { flags: request.flags }),
+  });
+  if (mode !== "closed") return null;
+  const sku = SkuSchema.safeParse(request.product);
+  return {
+    kind: "closed",
+    countryIso,
+    productPath: sku.success
+      ? await productPathOf(request.locale, sku.data, countryIso)
+      : null,
+  };
 }
 
 /** The step 1 calendar for a line, with each day's surcharge in the basket's currency. */

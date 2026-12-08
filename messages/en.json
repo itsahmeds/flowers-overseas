@@ -1262,8 +1262,8 @@
     "referral": {
       "basketNote": "Your friend's {amount} off applies at checkout to a first order of {minimum} or more.",
       "addMore": "Add {difference} more to use your friend's {amount} off.",
-      "firstOrderOnly": "Your friend's welcome offer is for a first order, so your total stays as shown.",
-      "oneOffer": "One offer per order. We have used the one that saves you most.",
+      "firstOrderOnly": "Your friend's welcome discount is for a first order, so your total stays as shown.",
+      "oneOffer": "One discount per order. We have used the one that saves you most.",
       "remove": "Remove offer",
       "changed": "Your total is now {new} instead of {old}, because the welcome offer or your store credit has changed. Check it and pay when you are ready."
     },

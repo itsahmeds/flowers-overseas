@@ -19,8 +19,8 @@
  *     or one for a placed basket, a new basket is started instead and the placed one is left as
  *     it was (AC-54);
  *  5. `currentCheckoutMode()` for the destination; `closed` stores no line (AC-56): back to the
- *     basket when there is one, else to the product page (TASK-203's escalation: the closed
- *     state's URL is TASK-204's);
+ *     basket when there is one, else **303 to the checkout's closed state**
+ *     (`closedEntryPath`, AC-3; TASK-531), which says so and links back to the product;
  *  6. into an existing basket, **refusals write no line and 303 to `/{locale}/basket`**, which
  *     renders the notice from `checkout_draft.pending_notice`, never a query string: a mode other
  *     than the basket's (`other_mode`), a basket already at `BASKET_MAX_LINES` (`full`, also
@@ -75,6 +75,7 @@ import { dateRefusalReason } from "./dates";
 import { type CheckoutFlagReader, currentCheckoutMode } from "./mode";
 import { planFirstDateStatus, planPriceFor } from "./plan";
 import { currentPlanCheckoutMode } from "./plan-mode";
+import { closedEntryPath } from "./screen";
 import {
   BasketCurrencyUnavailable,
   deriveLineQuote,
@@ -465,7 +466,7 @@ async function startFromFields(
       "checkout.closed",
     );
     return basket === null
-      ? seeOther(await backTo(fields))
+      ? seeOther(closedEntryPath(locale, countryIso, start.sku))
       : refuseIntoBasket(basket, locale, "closed", countryIso, now, connection);
   }
   if (basket !== null && basket.mode !== mode) {

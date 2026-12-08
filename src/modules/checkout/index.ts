@@ -327,9 +327,12 @@ export {
 // TASK-204: what `/{locale}/checkout` draws.
 export {
   checkoutScreen,
+  closedEntryPath,
+  closedEntryScreen,
   selectScreen,
   type CalendarDay,
   type CheckoutScreen,
+  type ClosedScreen,
   type OfferedAddon,
   type ScreenLine,
   type ScreenRequest,
