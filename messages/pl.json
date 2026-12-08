@@ -423,6 +423,7 @@
       }
     },
     "floristSentence": "Każde zamówienie jest wykonywane ręcznie i doręczane osobiście przez naszego florystę w mieście odbiorcy.",
+    "hubFloristSentence": "Nasz florysta w miejscowości odbiorcy wykonuje każde zamówienie ręcznie i osobiście je przekazuje.",
     "price": {
       "equivalents": "ok. {amounts} po kursie z {date}",
       "from": "od {price}",

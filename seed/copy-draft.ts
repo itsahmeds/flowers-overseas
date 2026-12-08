@@ -29,7 +29,8 @@
  *    name and the English slug, and the hreflang cluster stays one product with one stable URL
  *    per locale;
  *  - the closing local-florist sentence of a drafted row comes from the target locale's
- *    `catalog.floristSentence`, and `syncCopyLocale()` (`pnpm i18n:draft --sync-copy`) rewrites
+ *    `catalog.floristSentence` (products) or `catalog.hubFloristSentence` (categories and
+ *    occasions), and `syncCopyLocale()` (`pnpm i18n:draft --sync-copy`) rewrites
  *    it in the authored locales too. That is what makes "one catalogue edit in four locales
  *    rather than 84 description edits" (spec 006 §7) a mechanical fact rather than an aspiration;
  *  - the output is byte-deterministic: no clock, no randomness, no network, row order taken from
@@ -362,7 +363,11 @@ export function syncCopyLocale(options: {
         key: row.key,
         action: synced === row ? "kept" : "written",
       });
-      return synced;
+      // An `en` row's `sourceHash` is the hash of its own text (decision 4 of `seed/copy.ts`), so
+      // it moves with the sentence; every other locale's keeps the hash it was written against.
+      return synced !== row && locale === COPY_SOURCE_LOCALE
+        ? { ...synced, sourceHash: copySourceHash(synced) }
+        : synced;
     });
 
     files.push(writeCopyFile({ root, locale, entity, rows, outcomes, dryRun }));

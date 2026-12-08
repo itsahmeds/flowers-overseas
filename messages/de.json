@@ -423,6 +423,7 @@
       }
     },
     "floristSentence": "Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+    "hubFloristSentence": "Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
     "price": {
       "equivalents": "etwa {amounts} zum Kurs vom {date}",
       "from": "ab {price}",

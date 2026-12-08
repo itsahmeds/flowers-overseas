@@ -425,6 +425,7 @@
       }
     },
     "floristSentence": "Every order is made by hand and delivered in person by our florist in the recipient's city.",
+    "hubFloristSentence": "Our florist in the recipient's town makes every one by hand and hands it over in person.",
     "descriptor": {
       "name": "{name}: {descriptor}",
       "form": {

@@ -11,12 +11,12 @@
       "locale": "en",
       "name": "Hand-tied bouquets",
       "slug": "hand-tied-bouquets",
-      "descriptionMd": "Flowers tied by hand and delivered wrapped, ready to be cut and put into water. Most of our range sits here: roses, tulips, lilies, peonies, sunflowers, gerberas and seasonal mixes, in three stem sizes each. Prices on this page include delivery and local tax, and the size you choose is the size that is made. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Flowers tied by hand and delivered wrapped, ready to be cut and put into water. Most of our range sits here: roses, tulips, lilies, peonies, sunflowers, gerberas and seasonal mixes, in three stem sizes each. The size you choose is the size that is made. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Hand-tied bouquets: flowers delivered across Europe",
       "seoDescription": "Roses, tulips, lilies, peonies, sunflowers and seasonal mixes, tied by hand in three stem sizes. Delivery and local tax included.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "38ef5a457c017ae8c04017fe2c9cea4731437d32f8b1dba91a65e90f5134bff8"
+      "sourceHash": "3d9755c819239c38d9315e94aa0b569407c2983a9c4283dd750326d0ff01e8ee"
     },
     {
       "entity": "category",
@@ -24,12 +24,12 @@
       "locale": "en",
       "name": "Arrangements",
       "slug": "arrangements",
-      "descriptionMd": "Flowers arranged in a box, basket, pot or vase, so nothing has to be trimmed or found on arrival. Useful when the recipient is in hospital, in an office, or unlikely to have a vase to hand. Three sizes on every piece, and where a vase or vessel is part of it the page says so and the price includes it. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Flowers arranged in a box, basket, pot or vase, so nothing has to be trimmed or found on arrival. Useful when the recipient is in hospital, in an office, or unlikely to have a vase to hand. Three sizes on every piece, and where a vase or vessel is part of it the page says so and the price includes it. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Flower arrangements: delivered ready to display",
       "seoDescription": "Flowers arranged in a box, basket, pot or vase, ready to display with no trimming. Three sizes; any vessel is included in the price.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "37331ac2fc815f9c78df681828867e300aa22ab20be9578ece3944d4a3c08eb2"
+      "sourceHash": "7771c7b15557b8074c8573d9856705ce12af418114d615087ac792bb7f866fb1"
     },
     {
       "entity": "category",
@@ -37,12 +37,12 @@
       "locale": "en",
       "name": "Plants",
       "slug": "plants",
-      "descriptionMd": "Living plants rather than cut flowers: orchids, a peace lily, an anthurium, jasmine, azalea and a small olive. They last months or years instead of days, which is why they are so often sent after a funeral, to a new home or to an office. One size each, potted, with care notes from the person who chose the plant. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Living plants rather than cut flowers: orchids, a peace lily, an anthurium, jasmine, azalea and a small olive. They last months or years instead of days, which is why they are so often sent after a funeral, to a new home or to an office. One size each, potted, with care notes from the person who chose the plant. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Flowering plants: orchids, peace lilies and more",
       "seoDescription": "Orchids, peace lilies, anthurium, jasmine, azalea and olive, potted and delivered with care notes. Living plants that last months.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "626a1883a6c7c670f5c610806b4e649193ba0fa5a85632a030dce0395fafeceb"
+      "sourceHash": "7c4e42784819ce7ab8e8339edb351b8f7164304ba866a7189f3dc78aa4d43769"
     },
     {
       "entity": "category",
@@ -50,14 +50,14 @@
       "locale": "en",
       "name": "Funeral and sympathy flowers",
       "slug": "funeral-and-sympathy-flowers",
-      "descriptionMd": "Wreaths, sprays, a cross, a heart, grave bouquets and low memorial arrangements, in the forms each country expects. Tell us the funeral home or cemetery and we time the delivery to the service. Sympathy flowers to a home are here too, for when a framed tribute would be too formal. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Wreaths, sprays, a cross, a heart, grave bouquets and low memorial arrangements, in the forms each country expects. Tell us the funeral home or cemetery and we time the delivery to the service. Sympathy flowers to a home are here too, for when a framed tribute would be too formal. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Funeral and sympathy flowers delivered across Europe",
       "seoDescription": "Wreaths, sprays, crosses, hearts, grave bouquets and memorial arrangements in the forms each country expects, timed to the service.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder, 2026-10-15: ran record-approval-226.py after reading the exact text it printed",
       "reviewedAt": "2026-10-15T05:41:33Z",
-      "sourceHash": "67e5e2fcacb91c07ac7803776370e01c376f72d5d3fd769541ccfeb08d7e74cc"
+      "sourceHash": "fa3bcc333f760d7b812f34e225a7b341a9e3bafb163dbff2813d1d3916e27e87"
     },
     {
       "entity": "category",
@@ -65,12 +65,12 @@
       "locale": "en",
       "name": "Flowers and gift sets",
       "slug": "flowers-and-gift-sets",
-      "descriptionMd": "A bouquet with one thing added: chocolates, a glass vase, a balloon or a small soft toy, chosen to go with the flowers and delivered together. Nothing is shipped separately, so the whole gift arrives at once and in one condition. Sets that contain food carry allergen information at checkout, and every price includes delivery and local tax. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "A bouquet with one thing added: chocolates, a glass vase, a balloon or a small soft toy, chosen to go with the flowers and delivered together. Nothing is shipped separately, so the whole gift arrives at once and in one condition. Sets that contain food carry allergen information at checkout, and every price includes delivery and local tax. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Flowers and gift sets: bouquets with chocolates, a vase or more",
       "seoDescription": "A bouquet with chocolates, a vase, a balloon or a soft toy, chosen to go with the flowers and delivered together. One delivery, one price, allergen details shown.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "fa133766d183c74e857939ff5e16158e8a925af0e78612be8c6a36f8268d1777"
+      "sourceHash": "1686a488568130d947343abf26f577dcefc983d49cb70d1f06c873be6cafc4df"
     },
     {
       "entity": "category",
@@ -78,14 +78,14 @@
       "locale": "en",
       "name": "Birthday flowers",
       "slug": "birthday-flowers",
-      "descriptionMd": "Bouquets, arrangements and plants people actually send for a birthday: bright tulips and gerberas, pink and orange roses, a mixed bunch chosen on the day, or an orchid for someone who keeps plants. Three sizes on most, and a printed card can be added. Order by the cutoff shown for the destination and it arrives on the date you pick. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bouquets, arrangements and plants people actually send for a birthday: bright tulips and gerberas, pink and orange roses, a mixed bunch chosen on the day, or an orchid for someone who keeps plants. Three sizes on most, and a printed card can be added. Order by the cutoff shown for the destination and it arrives on the date you pick. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Birthday flowers delivered across Europe",
       "seoDescription": "Bright tulips, gerberas, roses, mixed bunches and orchids for a birthday, in three sizes. Pick the date; a printed card can be added.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
       "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "d0dfe7ebc1d4361215cc8624a7b8847af9c74b11fdfb22a1ff874a19a54daaab"
+      "sourceHash": "9ce6f7cc2cfa1f309345520864463ef907222584de61888165dbc0cefd8cfc2a"
     },
     {
       "entity": "category",
@@ -93,14 +93,14 @@
       "locale": "en",
       "name": "Anniversary flowers",
       "slug": "anniversary-flowers",
-      "descriptionMd": "Red and white roses, peonies in season, lilies and vase arrangements: the flowers sent for an anniversary rather than for a birthday. Several are arranged in a vase, which matters when the delivery is a surprise and nobody is expecting to find one. Prices include delivery and local tax, and the size shown is the size made. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Red and white roses, peonies in season, lilies and vase arrangements: the flowers sent for an anniversary rather than for a birthday. Several are arranged in a vase, which matters when the delivery is a surprise and nobody is expecting to find one. Prices include delivery and local tax, and the size shown is the size made. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Anniversary flowers delivered across Europe",
       "seoDescription": "Red and white roses, seasonal peonies, lilies and vase arrangements for an anniversary. Delivery and local tax included in every price.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
       "reviewedAt": "2026-11-30T22:24:29Z",
-      "sourceHash": "d90e19c416f7f0ff63a8eb60dc52766f6c543ef0444893f0251711990bb9e574"
+      "sourceHash": "5818484a070fa16ae8a0640b8f5ac32af3c82ffa27c8130250197d3c5e954ba2"
     },
     {
       "entity": "category",
@@ -108,14 +108,14 @@
       "locale": "en",
       "name": "Romantic flowers",
       "slug": "romantic-flowers",
-      "descriptionMd": "Red roses, deep pink peonies and a rose arrangement in a vase: a short list on purpose, because this is the one occasion where guessing is worse than choosing. Sizes run from nine stems to twenty-one, and a card in your own words is free. Valentine's Day has its own cutoff, shown on the page for the destination country. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Red roses, deep pink peonies and a rose arrangement in a vase: a short list on purpose, because this is the one occasion where guessing is worse than choosing. Sizes run from nine stems to twenty-one, and a card in your own words is free. Valentine's Day has its own cutoff, shown on the page for the destination country. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Romantic flowers: red roses and peonies delivered",
       "seoDescription": "Red roses, deep pink peonies and rose arrangements in a vase, nine to twenty-one stems. A card in your own words is free.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-550.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #638, TASK-534); the founder did not read this text",
       "reviewedAt": "2026-12-08T02:26:16Z",
-      "sourceHash": "4a78c61c2acdd42e4560b306a434d6f3df9bd459a8f3b34c4d66b52826a1c8e1"
+      "sourceHash": "70bfc99da47f38d511606705b9834f11ebed5deae8cd8f4b24419b51e1fb3325"
     },
     {
       "entity": "category",
@@ -123,14 +123,14 @@
       "locale": "en",
       "name": "Congratulations flowers",
       "slug": "congratulations-flowers",
-      "descriptionMd": "Bright bouquets, a desk arrangement, a white cube of roses and an orchid: flowers for a new job, an exam passed, a first flat or a business opened. Several are made to sit on a desk without a vase, which is usually where they end up. Three sizes on most, and delivery and local tax are in the price. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bright bouquets, a desk arrangement, a white cube of roses and an orchid: flowers for a new job, an exam passed, a first flat or a business opened. Several are made to sit on a desk without a vase, which is usually where they end up. Three sizes on most, and delivery and local tax are in the price. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Congratulations flowers delivered across Europe",
       "seoDescription": "Bright bouquets, desk arrangements, white rose cubes and orchids for a new job, an exam or a first flat. Delivery and tax included.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
       "reviewedAt": "2026-11-30T22:24:29Z",
-      "sourceHash": "7fb0f8c4a5b8a95f9daad7e55b71f389390eebb5f1bb12d8329df099aef2b7c1"
+      "sourceHash": "dfddcf528a105bc787f404aadd514936668cc995d3e54c3d43cc6d26edf81601"
     },
     {
       "entity": "category",
@@ -138,14 +138,14 @@
       "locale": "en",
       "name": "New baby flowers",
       "slug": "new-baby-flowers",
-      "descriptionMd": "Pastel bouquets, a small basket of alstroemeria and two gift sets with a soft toy, all tied or arranged light enough to carry with a baby in the other arm. Nothing here is heavily scented. Toys are new and tagged, and if the delivery is to a maternity ward we ask for the ward name at checkout. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Pastel bouquets, a small basket of alstroemeria and two gift sets with a soft toy, all tied or arranged light enough to carry with a baby in the other arm. Nothing here is heavily scented. Toys are new and tagged, and if the delivery is to a maternity ward we ask for the ward name at checkout. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "New baby flowers delivered across Europe",
       "seoDescription": "Pastel bouquets, alstroemeria baskets and gift sets with a new, tagged soft toy. Light to carry and never heavily scented.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
       "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "61d41ad16c2aa935cdc4aae50fcdd87e1473c38745e75ef822b49af78bd5e74c"
+      "sourceHash": "63c337ccef2a9b3ce4246affd62931b1bccb0305b5106e32383f251056382c97"
     },
     {
       "entity": "category",
@@ -153,14 +153,14 @@
       "locale": "en",
       "name": "Get well flowers",
       "slug": "get-well-flowers",
-      "descriptionMd": "Bouquets and arrangements chosen for a hospital room or a sofa: light to carry, low in scent, and several in a box or pot so no vase is needed. Freesias, gerberas, pastel mixes and a peace lily are all here. Some wards do not allow flowers, so check before ordering; we can deliver to a home address instead. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bouquets and arrangements chosen for a hospital room or a sofa: light to carry, low in scent, and several in a box or pot so no vase is needed. Freesias, gerberas, pastel mixes and a peace lily are all here. Some wards do not allow flowers, so check before ordering; we can deliver to a home address instead. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Get well flowers delivered across Europe",
       "seoDescription": "Bouquets and box arrangements for a hospital room or a sofa: light, low in scent, no vase needed. Freesias, gerberas and pastel mixes.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder, 2026-10-15: ran record-approval-226.py after reading the exact text it printed",
       "reviewedAt": "2026-10-15T05:41:33Z",
-      "sourceHash": "0f8aaa7d39cb2088e36703c1d62edd110f31f53a486d773d90aafa73149e21d7"
+      "sourceHash": "9e58fa96633ce85cab399a8b00f7d5e85ef49ba35411673dac4da7d38327b7b8"
     },
     {
       "entity": "category",
@@ -168,14 +168,14 @@
       "locale": "en",
       "name": "Sympathy flowers",
       "slug": "sympathy-flowers",
-      "descriptionMd": "White lilies, white roses, a peace lily and low white arrangements: flowers sent to a home or an office after a death, rather than to a service. Formal funeral tributes are on the funeral page. If the timing matters, tell us the date and we will not deliver early. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "White lilies, white roses, a peace lily and low white arrangements: flowers sent to a home or an office after a death, rather than to a service. Formal funeral tributes are on the funeral page. If the timing matters, tell us the date and we will not deliver early. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Sympathy flowers delivered across Europe",
       "seoDescription": "White lilies, white roses, peace lilies and low white arrangements sent to a home or office after a death. Funeral tributes shown separately.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-11-30: recorded by the orchestrator with record-approval-428.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 004 section 14 round 2 P6 and A-orchestrator-2026-11-01a, spec 008 AC-77 (TASK-428, TASK-430, TASK-318); the founder did not read this text",
       "reviewedAt": "2026-11-30T22:24:29Z",
-      "sourceHash": "012070e7459b32d49e66d2de67a883ec6c037f18bf4da90847532f71fa784f51"
+      "sourceHash": "fec6b2fbbdbe14ac43ee604f7e5f4a4b0689f34efc13cd2d9c311df2455f4ce7"
     },
     {
       "entity": "category",
@@ -183,14 +183,14 @@
       "locale": "en",
       "name": "Thank you flowers",
       "slug": "thank-you-flowers",
-      "descriptionMd": "Bouquets that read as thank you rather than as anything else: sunflowers, yellow tulips, freesias, orange mixes and a seasonal bunch chosen on the day. Most are in the middle of our price range, and a printed card is included at no cost so the reason arrives with the flowers. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bouquets that read as thank you rather than as anything else: sunflowers, yellow tulips, freesias, orange mixes and a seasonal bunch chosen on the day. Most are in the middle of our price range, and a printed card is included at no cost so the reason arrives with the flowers. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Thank you flowers delivered across Europe",
       "seoDescription": "Sunflowers, yellow tulips, freesias and seasonal bunches that read as thank you. A printed card is included at no cost.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
       "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "1bdb1fde8efcafa7476b8f259d42713e72a2c191e5bc7300cc043fd8b4cf9fa8"
+      "sourceHash": "9ccc336b1239bfe029413d69f85a1ad0ccbbf55cd17012483940cafe47d8fb79"
     },
     {
       "entity": "category",
@@ -198,12 +198,12 @@
       "locale": "en",
       "name": "Sorry flowers",
       "slug": "sorry-flowers",
-      "descriptionMd": "Pale roses, white tulips, freesias and a small box of pastel flowers: quiet rather than grand, which is usually the right register when you are apologizing. A printed card is free and worth using here. Order by the cutoff shown for the destination and it arrives on the date you pick. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Pale roses, white tulips, freesias and a small box of pastel flowers: quiet rather than grand, which is usually the right register when you are apologizing. A printed card is free and worth using here. Order by the cutoff shown for the destination and it arrives on the date you pick. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Sorry flowers: apology flowers delivered across Europe",
       "seoDescription": "Pale roses, white tulips, freesias and small pastel boxes: quiet rather than grand. A free printed card, and it arrives on the date you pick.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "27a06cafe6349116ceb63d89c4e9ede9f2a3d1c7e2f73a1b9419e8c0efbafd04"
+      "sourceHash": "7349885bbdc5aa1b9d2b3e8b9626f0ccf88fddcd281c07e00c5faee2ecd140b2"
     },
     {
       "entity": "category",
@@ -211,14 +211,14 @@
       "locale": "en",
       "name": "Just because flowers",
       "slug": "just-because-flowers",
-      "descriptionMd": "No occasion at all: a seasonal bunch, a loose mixed bouquet, a small posy or a scented jasmine, mostly at the lower end of our prices so it can be a habit rather than an event. Several are chosen by our florist on the day, which is what makes them look picked rather than ordered. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "No occasion at all: a seasonal bunch, a loose mixed bouquet, a small posy or a scented jasmine, mostly at the lower end of our prices so it can be a habit rather than an event. Several are chosen by our florist on the day, which is what makes them look picked rather than ordered. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Just because flowers delivered across Europe",
       "seoDescription": "Seasonal bunches, loose mixed bouquets, small posies and scented plants, mostly at the lower end of our prices. No occasion needed.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "backend-implementer (spec 006 §2.2 copy rules, `plan/10` §2.2; TASK-073)",
       "reviewedAt": "2026-09-09T00:00:00Z",
-      "sourceHash": "e819158310b59070d9f7b094562201b2bfea8e807e0bf3ddf8b173e80def0665"
+      "sourceHash": "841e5787853df84b0c9112108144efee13893a48fac22e023d5d70f9f442fefc"
     },
     {
       "entity": "category",
@@ -226,14 +226,14 @@
       "locale": "en",
       "name": "Roses",
       "slug": "roses",
-      "descriptionMd": "Roses in red, pink, white, orange and pastel, hand-tied in sizes from five to twenty-one stems, plus rose arrangements in a vase and two white rose tributes. Red roses for romance, white for weddings and sympathy, pink and orange for birthdays and thank yous. The rose itself is fixed on every one of these; only the greenery moves. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Roses in red, pink, white, orange and pastel, hand-tied in sizes from five to twenty-one stems, plus rose arrangements in a vase and two white rose tributes. Red roses for romance, white for weddings and sympathy, pink and orange for birthdays and thank yous. The rose itself is fixed on every one of these; only the greenery moves. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Roses delivered across Europe: red, pink and white",
       "seoDescription": "Roses in red, pink, white, orange and pastel, hand-tied in five to twenty-one stems, plus vase arrangements and tributes.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-550.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #638, TASK-534); the founder did not read this text",
       "reviewedAt": "2026-12-08T02:26:16Z",
-      "sourceHash": "10d3c3aab5d319a37443fc286656f485e9ef55933c8160383ac98d6ba994dd41"
+      "sourceHash": "d5f0e0acd70a8ed7854180e39fb4946c25a974b0fb6be96efea48236ce833ded"
     },
     {
       "entity": "category",
@@ -241,12 +241,12 @@
       "locale": "en",
       "name": "Tulips",
       "slug": "tulips",
-      "descriptionMd": "Tulips in mixed, yellow, white, pink and purple, bunched in fifteen, twenty-five or thirty-five stems, with their own leaves and no filler. A spring flower: growers change varieties weekly, so we keep the colour and let our florist choose the variety. A spring flower, sold by the bunch rather than by the stem. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Tulips in mixed, yellow, white, pink and purple, bunched in fifteen, twenty-five or thirty-five stems, with their own leaves and no filler. A spring flower: growers change varieties weekly, so we keep the colour and let our florist choose the variety. A spring flower, sold by the bunch rather than by the stem. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Tulips delivered across Europe: mixed, yellow and pink",
       "seoDescription": "Tulips in mixed, yellow, white, pink and purple, in fifteen to thirty-five stems with their own leaves. Colour fixed; variety by week.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "c8746d778ef591e577fc59afec758eb7de8f2cb528672dc6f30777e6f6e30b9f"
+      "sourceHash": "086047aa23dc5217c83728d33196204a7ebb53ac39a8bdac901315aabe871219"
     },
     {
       "entity": "category",
@@ -254,14 +254,14 @@
       "locale": "en",
       "name": "Lilies",
       "slug": "lilies",
-      "descriptionMd": "Oriental lilies in white and pink, in sheaves of five, nine or fifteen stems, and in a glass vase arrangement. Three or four heads to a stem and strongly scented, so a small bouquet fills a room. Sent for sympathy, weddings and anniversaries. Stems arrive part-closed and open over the first few days. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Oriental lilies in white and pink, in sheaves of five, nine or fifteen stems, and in a glass vase arrangement. Three or four heads to a stem and strongly scented, so a small bouquet fills a room. Sent for sympathy, weddings and anniversaries. Stems arrive part-closed and open over the first few days. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Lilies delivered across Europe: white and pink",
       "seoDescription": "Oriental lilies in white and pink, in sheaves of five to fifteen stems or a glass vase. Strongly scented; buds open over days.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-550.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #638, TASK-534); the founder did not read this text",
       "reviewedAt": "2026-12-08T02:26:16Z",
-      "sourceHash": "05e14f887f4b8fa30790a691136ee9490d9f6858708f03c6f3ec85fa2ba83bbb"
+      "sourceHash": "30a475f16a7ef11ea664615ebf49d91a87d585b351ad17cf82aabf83e78eb8fd"
     },
     {
       "entity": "category",
@@ -269,14 +269,14 @@
       "locale": "en",
       "name": "Orchids",
       "slug": "orchids",
-      "descriptionMd": "Moth orchids in white and pink, single or two-stem, potted and staked, in bud and flower on the day they are delivered. They flower for weeks and need water once a week, which makes them the plant to send when nobody will be home to trim stems. One size each, with care notes. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Moth orchids in white and pink, single or two-stem, potted and staked, in bud and flower on the day they are delivered. They flower for weeks and need water once a week, which makes them the plant to send when nobody will be home to trim stems. One size each, with care notes. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Orchid plants delivered across Europe",
       "seoDescription": "Moth orchids in white and pink, single or two-stem, potted and staked, in bud and flower. Flowering for weeks, watered once a week.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder, 2026-10-15: ran record-approval-226.py after reading the exact text it printed",
       "reviewedAt": "2026-10-15T05:41:33Z",
-      "sourceHash": "88d1d180e10c114b5460756939392d0c9a53e4fa4323808e1537d354f50e24c3"
+      "sourceHash": "3cdb15a2f3f9e18e38517f51e0e31f779158ee75b7c4e171be3931c793440106"
     },
     {
       "entity": "category",
@@ -284,14 +284,14 @@
       "locale": "en",
       "name": "Sunflowers",
       "slug": "sunflowers",
-      "descriptionMd": "Sunflowers in five, nine or fifteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses depending on the bunch. A summer and early autumn flower, robust in a warm room and hard to make look formal. Sent for birthdays, thank yous, housewarmings and get-well messages. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Sunflowers in five, nine or fifteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses depending on the bunch. A summer and early autumn flower, robust in a warm room and hard to make look formal. Sent for birthdays, thank yous, housewarmings and get-well messages. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Sunflowers delivered across Europe",
       "seoDescription": "Sunflowers in five, nine or fifteen stems, tied rustic with ruscus, wheat, grasses or orange spray roses. Summer and early autumn.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-550.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #638, TASK-534); the founder did not read this text",
       "reviewedAt": "2026-12-08T02:26:16Z",
-      "sourceHash": "c1d9c98d4ad9b32f1589e58c5adb8e526861ca102ae0a4a44c6ca649296fc2a1"
+      "sourceHash": "d5421b41c0532170e53f4008156351288d13cd06d178012ed0bbc740faed30da"
     },
     {
       "entity": "category",
@@ -299,12 +299,12 @@
       "locale": "en",
       "name": "Peonies",
       "slug": "peonies",
-      "descriptionMd": "Peonies in pink, pale pink and white, in nine, fifteen or twenty-one stems, and in a heavy studio vase. The season is short, a few weeks in late spring, so peony bouquets are only available while it lasts. Priced at the top of our range because the flower is. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Peonies in pink, pale pink and white, in nine, fifteen or twenty-one stems, and in a heavy studio vase. The season is short, a few weeks in late spring, so peony bouquets are only available while it lasts. Priced at the top of our range because the flower is. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Peonies delivered across Europe: pink and white",
       "seoDescription": "Peonies in pink, pale pink and white, in nine to twenty-one stems or a heavy studio vase. Short late-spring season, no silent swaps.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "2f5562d30b36313d09814deefe6652ba07cc1c62d4b095ba003efc63dc50679f"
+      "sourceHash": "7b328b66da1cd0dfbc070fcb6c970c908c103c3075b47b7ca9c099b32c50e27c"
     },
     {
       "entity": "category",
@@ -312,14 +312,14 @@
       "locale": "en",
       "name": "Gerberas",
       "slug": "gerberas",
-      "descriptionMd": "Gerberas in vibrant and mixed colour, in eleven, fifteen or twenty-one stems, plus a low pot arrangement for a desk. One clean head to a stem, no scent, and they last well in a warm office. Sent for get-well messages, birthdays, graduations and congratulations, on their own or with a balloon. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Gerberas in vibrant and mixed colour, in eleven, fifteen or twenty-one stems, plus a low pot arrangement for a desk. One clean head to a stem, no scent, and they last well in a warm office. Sent for get-well messages, birthdays, graduations and congratulations, on their own or with a balloon. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Gerberas delivered across Europe",
       "seoDescription": "Gerberas in vibrant and mixed colour, eleven to twenty-one stems, or a low pot for a desk. No scent, long-lasting in a warm room.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-550.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #638, TASK-534); the founder did not read this text",
       "reviewedAt": "2026-12-08T02:26:16Z",
-      "sourceHash": "3e217d098ae51dcefb01ac958151c659212c74bba494eb8aa8d42824f650b713"
+      "sourceHash": "8f07c0c1ce1e83a166ca0718c048f85a6b473b028e0d089ed70f5c1f0fd48ce6"
     },
     {
       "entity": "category",
@@ -327,14 +327,14 @@
       "locale": "en",
       "name": "Mixed flowers",
       "slug": "mixed-flowers",
-      "descriptionMd": "Bouquets with no fixed recipe: our florist builds them from what the market had that morning, inside the colour and the size you choose. Pastel, vibrant, orange, white or full mixed, eleven to twenty-one stems. This is the part of the range that looks least like a catalogue, and it is what most people in the trade would send themselves. Every order is made by hand and delivered in person by our florist in the recipient's city.",
+      "descriptionMd": "Bouquets with no fixed recipe: our florist builds them from what the market had that morning, inside the colour and the size you choose. Pastel, vibrant, orange, white or full mixed, eleven to twenty-one stems. This is the part of the range that looks least like a catalogue, and it is what most people in the trade would send themselves. Our florist in the recipient's town makes every one by hand and hands it over in person.",
       "seoTitle": "Mixed flower bouquets delivered across Europe",
       "seoDescription": "Bouquets with no fixed recipe, built from that morning's market inside the colour and size you choose. Eleven to twenty-one stems.",
       "translationStatus": "human",
       "reviewed": true,
       "reviewedBy": "founder (delegated), 2026-12-08: recorded by the orchestrator with record-approval-550.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text; supersedes TASK-538's record of 2026-12-08 (PR #638, TASK-534); the founder did not read this text",
       "reviewedAt": "2026-12-08T02:26:16Z",
-      "sourceHash": "db12298de5b64e7a738a3cbeca75ddd3764b2430d0acd821d08cb4fabe86b0fc"
+      "sourceHash": "1a5a5608f8824b98aa7df37f3b6ed95421f3870c4b055422b5009f1a40841b31"
     }
   ]
 }
