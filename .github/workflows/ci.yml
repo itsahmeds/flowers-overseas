@@ -122,6 +122,12 @@ permissions:
 # Railway builds always fetch because the `Dockerfile` declares no `ARG` for this switch (TASK-181).
 env:
   FX_SNAPSHOT_FETCH: "off"
+  # Node's default heap is sized from the runner's memory. A private repository runs on the small
+  # runner, whose default heap is below the 3.1 GB `tsc --noEmit` uses on this tree (5,488 files,
+  # `--extendedDiagnostics`), so `typecheck` died in `node::OOMErrorHandler` and every later job
+  # skipped (TASK-434). 4 GB is the ceiling the clean-env local build uses; a ceiling, not a
+  # reservation, so the light jobs are unaffected.
+  NODE_OPTIONS: "--max-old-space-size=4096"
 
 defaults:
   run:
@@ -255,10 +261,13 @@ jobs:
   # AC-16 / T-17 (TASK-008): the unit suite is the gate the other jobs stand on, so it runs before
   # `build`. Coverage is collected on every run (thresholds come from `vitest.coverage.json`,
   # empty in 001 and raised per module by specs 005/007 — plan/12 §4).
+  # The private repository's runner has two cores, where Vitest's run-mode default (cores - 1) is a
+  # single worker: 652 files with coverage then outran the old 15 minutes (TASK-434). Two workers
+  # use both cores; 30 minutes is the ceiling, not the expected time.
   test-unit:
     name: test-unit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     needs: typecheck
     steps:
       - uses: actions/checkout@v4
@@ -270,6 +279,7 @@ jobs:
       - name: Run the unit suite with coverage
         run: >
           pnpm test:coverage
+          --maxWorkers=2
           --reporter=default
           --reporter=json
           --outputFile=vitest-unit.json
@@ -315,10 +325,12 @@ jobs:
   # database throws instead of skipping, `tests/integration/support/scratch-db.ts`). After the
   # suite, the service's own database is migrated and `pnpm db:seed` runs twice: the second run
   # must report 0 inserted and 0 updated (AC-29's idempotency, proven on every run).
+  # Two workers and a 30-minute ceiling for the same two-core reason as `test-unit` (TASK-434);
+  # each file migrates its own scratch database, so two at once share nothing.
   test-integration:
     name: test-integration
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     needs: typecheck
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
     services:
@@ -352,9 +364,31 @@ jobs:
             echo ""
             echo "- postgres service: healthy, server_version $server_version"
           } >> "$GITHUB_STEP_SUMMARY"
+      # `backup-restore.test.ts` (T-25, T-31) runs `pg_dump` and `pg_restore` against this
+      # Postgres 16 service. The runner image's own client is newer, and its dumps open with
+      # `SET transaction_timeout`, which a 16 server refuses (TASK-434). The 16 client goes first
+      # on PATH, installed the way `db-backup.yml` installs it.
+      - name: Put the Postgres 16 client first on PATH
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ]; then
+            sudo apt-get update -qq
+            if ! sudo apt-get install -y -qq postgresql-client-16; then
+              sudo install -d /usr/share/postgresql-common/pgdg
+              sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+                https://www.postgresql.org/media/keys/ACCC4CF8.asc
+              echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+                | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq postgresql-client-16
+            fi
+          fi
+          /usr/lib/postgresql/16/bin/pg_dump --version
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - name: Run the integration suite (spec 002 AC-28)
         run: >
           pnpm test:integration
+          --maxWorkers=2
           --reporter=default
           --reporter=json
           --outputFile=vitest-integration.json

@@ -28,9 +28,10 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_DIR as SCHEMA_DIR } from "../../scripts/seo/validate-schema.ts";
 import { DEFAULT_DIR as HREFLANG_DIR } from "../../scripts/seo/validate-hreflang.ts";
-import { INFO_PAGE_IDS } from "../../src/config/info-pages.ts";
+import { INFO_PAGE_IDS, infoPage } from "../../src/config/info-pages.ts";
 import { listInfoPages } from "../../src/modules/content/index.ts";
 import { loadMessages } from "../../src/modules/i18n/index.ts";
+import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 import {
   type BreadcrumbLabel,
   type DeploymentDescriptor,
@@ -51,15 +52,23 @@ const INDEXING: DeploymentDescriptor = {
 function labelFor(locale: string): BreadcrumbLabel {
   const t = createTranslator({
     locale,
-    messages: loadMessages(locale, ["common", "breadcrumb"]),
+    // Every namespace, as `getTranslations({ locale })` hands the route: a family's crumb can sit
+    // anywhere (`nav.forFlorists`, `footer.link.forBusiness`).
+    messages: loadMessages(locale, MESSAGE_NAMESPACES),
   }) as unknown as BreadcrumbLabel;
   return (key, values) => t(key, values);
 }
 
-/** The pages that exist in a locale, in registry order. */
+/**
+ * The pages the shared info route serves in a locale, in registry order. A `prose: false` page
+ * (spec 011's apply and sent, spec 048's sent) has a route file of its own that builds its own
+ * JSON-LD; `./florists-schema-fixtures.test.ts` holds the apply page's (TASK-434).
+ */
 function pagesIn(locale: string): readonly (typeof INFO_PAGE_IDS)[number][] {
   return listInfoPages()
-    .filter((page) => page.locale === locale)
+    .filter(
+      (page) => page.locale === locale && infoPage(page.pageId).prose !== false,
+    )
     .map((page) => page.pageId);
 }
 
@@ -137,10 +146,13 @@ describe("the info pages' schema fixtures are their own documents (AC-19, T-19)"
     });
   }
 
-  it("covers the seven pages that exist in every launch locale, de and pl drafts included", () => {
+  it("covers every page the shared route serves in each launch locale, de and pl drafts included", () => {
+    // Spec 041's seven, spec 011's landing and walkthrough, spec 022a's review policy, the
+    // referral terms, and spec 048's business page, which has no de or pl file yet (TASK-434).
+    const expected = { en: 12, "en-gb": 12, de: 11, pl: 11 } as const;
     for (const locale of LOCALES) {
       expect(SCHEMA_FIXTURES[`info-pages-${locale}.json`], locale).toHaveLength(
-        7,
+        expected[locale],
       );
     }
     // The de help page's FAQPage is the German draft's questions, not the English ones.
@@ -164,8 +176,10 @@ describe("the info pages' hreflang fixture (AC-18)", () => {
     ).toStrictEqual(HREFLANG_FIXTURE);
   });
 
-  it("holds the fourteen English pages and no de or pl URL anywhere", () => {
-    expect(HREFLANG_FIXTURE.pages).toHaveLength(14);
+  it("holds the twenty English pages and no de or pl URL anywhere", () => {
+    // Ten per English locale: `infoPageMetadata()` gives the florists' landing no cluster (its
+    // route draws its alternates itself) and the referral terms are `hreflang: false` (TASK-434).
+    expect(HREFLANG_FIXTURE.pages).toHaveLength(20);
     const text = JSON.stringify(HREFLANG_FIXTURE);
     expect(text).not.toMatch(/flowersoverseas\.com\/(?:de|pl)\//u);
   });

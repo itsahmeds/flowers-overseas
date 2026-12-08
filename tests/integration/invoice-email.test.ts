@@ -159,6 +159,9 @@ function sources(store: InvoiceStore, waitMs?: number): BuyerFactSources {
       url: `https://media.example.test/legal/terms-${version}.pdf`,
     }),
     siteOrigin: () => ORIGIN,
+    // `referrals.enabled` as `0056` seeds it, off; the default source would read the flag table
+    // through the app's own connection, outside this scratch database (TASK-434).
+    referralsOn: () => Promise.resolve(false),
     invoices: {
       read: (invoiceId, executor) =>
         getPdfByInvoiceId(invoiceId, { executor, store }),

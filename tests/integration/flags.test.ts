@@ -14,6 +14,11 @@ import {
   createFlagReader,
   loadFlagSnapshot,
 } from "../../src/lib/flags.ts";
+import {
+  LINK_OVERLAY_FLAGS,
+  LOCALE_OVERLAY_FLAGS,
+  overlayFileValue,
+} from "../../src/config/feature-flags.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
 import {
   asApp,
@@ -43,25 +48,68 @@ describe.skipIf(server.url === undefined)(
       });
     }
 
-    it("reads the nine registered flags as migrations 0009, 0021, 0029 and 0030 seed them, and nothing else", async () => {
+    it("reads every registered flag as the migrations seed it, and nothing else", async () => {
       const snapshot = await snapshotAs("system");
+      // The authored registry's seeds (TASK-434 caught the list up from the nine of 0009, 0021,
+      // 0029 and 0030 to every migration through 0068). Off unless named in the first list.
+      const ON = [
+        "catalogue.placeholder_window",
+        "checkout.demo_guard",
+        "notifications.email",
+        "payments.balance_fetch",
+        "payouts.accrue",
+        "ranking.margin_preference",
+        "risk.gate",
+        "routing.auto",
+        "subscriptions.materialise",
+      ];
+      const OFF = [
+        "account.open",
+        "account.recipients",
+        "account.reminders",
+        "alerts.push",
+        "analytics.mp_send",
+        "auth.provider.apple",
+        "auth.provider.google",
+        "business.enquiry_form",
+        "checkout.discount_codes",
+        "checkout.express_checkout",
+        "checkout.open",
+        "delivery.capacity",
+        "invoice.issue",
+        "marketing.basket_reminder",
+        "merchant.google_feed",
+        "payments.airwallex",
+        "payments.fallback",
+        "payments.method.apple_pay",
+        "payments.method.card",
+        "payments.method.google_pay",
+        "payments.method.link",
+        "payments.stripe",
+        "referrals.enabled",
+        "reviews.invite",
+        "reviews.trustpilot",
+        "risk.pay_pause",
+        "risk.strict",
+        "subscriptions.open",
+      ];
+      // `0068_cms_overlays_editors` (TASK-304) seeds each locale and link switch with its file
+      // value, so the switch changes nothing until an admin turns it.
+      const overlays = [...LOCALE_OVERLAY_FLAGS, ...LINK_OVERLAY_FLAGS].map(
+        (flag) => ({
+          key: flag.key,
+          enabledDefault: overlayFileValue(flag.key),
+        }),
+      );
       expect(
         [...snapshot.flags].sort((a, b) => a.key.localeCompare(b.key)),
-      ).toEqual([
-        // spec 018 (`NNNN_post_purchase`, TASK-337): both off.
-        { key: "account.open", enabledDefault: false },
-        { key: "checkout.demo_guard", enabledDefault: true },
-        { key: "checkout.open", enabledDefault: false },
-        { key: "invoice.issue", enabledDefault: false },
-        // Spec 016 (`0030`, TASK-327): the two rollback switches, on.
-        { key: "notifications.email", enabledDefault: true },
-        // Spec 013 (TASK-257) registers it; 0009 seeded it off.
-        { key: "payments.stripe", enabledDefault: false },
-        // Spec 022a (`0029`, TASK-368): the two review switches, off.
-        { key: "reviews.invite", enabledDefault: false },
-        { key: "reviews.trustpilot", enabledDefault: false },
-        { key: "routing.auto", enabledDefault: true },
-      ]);
+      ).toEqual(
+        [
+          ...ON.map((key) => ({ key, enabledDefault: true })),
+          ...OFF.map((key) => ({ key, enabledDefault: false })),
+          ...overlays,
+        ].sort((a, b) => a.key.localeCompare(b.key)),
+      );
       expect(
         [...snapshot.scopes].sort((a, b) => a.flagKey.localeCompare(b.flagKey)),
       ).toEqual([

@@ -884,7 +884,10 @@ describe.skipIf(server.url === undefined)(
     });
 
     describe("AC-27 / T-36 schema half: no address book", () => {
-      it("recipient has no saving column and retention_policy no saved_recipient row", async () => {
+      // AC-27 as amended by §14 A-founder-2026-10-22: the recipient table gains no saving column;
+      // saved recipients are their own table (`0045_buyer_account`, AC-54), deleted 730 days
+      // after last use (C.11), so the retention row exists (TASK-434).
+      it("recipient has no saving column and retention_policy's saved_recipient row deletes after 730 days", async () => {
         const columns = await scratch.sql<{ column_name: string }[]>`
           SELECT column_name FROM information_schema.columns
           WHERE table_schema = 'public' AND table_name = 'recipient'`;
@@ -897,11 +900,10 @@ describe.skipIf(server.url === undefined)(
         ]) {
           expect(names).not.toContain(forbidden);
         }
-        const [row] = await scratch.sql<{ n: number; total: number }[]>`
-          SELECT count(*) FILTER (WHERE key = 'saved_recipient')::int AS n, count(*)::int AS total
-          FROM retention_policy`;
-        expect(row?.total).toBeGreaterThan(0);
-        expect(row?.n).toBe(0);
+        const saved = await scratch.sql<
+          { retention_days: number | null; action: string }[]
+        >`SELECT retention_days, action FROM retention_policy WHERE key = 'saved_recipient'`;
+        expect([...saved]).toEqual([{ retention_days: 730, action: "delete" }]);
       });
     });
 

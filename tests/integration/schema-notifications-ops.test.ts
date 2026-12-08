@@ -6,6 +6,11 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import {
+  LINK_OVERLAY_FLAGS,
+  LOCALE_OVERLAY_FLAGS,
+  overlayFileValue,
+} from "../../src/config/feature-flags.ts";
 import { insertPlacedOrder } from "../fixtures/order-state.ts";
 import { orderParents } from "./support/rows.ts";
 import {
@@ -33,16 +38,31 @@ describe.skipIf(server.url === undefined)(
       const on = await scratch.sql<{ key: string }[]>`
         SELECT key FROM feature_flag WHERE enabled_default ORDER BY key`;
       // Spec 016 §5.1 (`0030`, TASK-327): `notifications.email` and `routing.auto`, default on.
-      expect(on.map((row) => row.key)).toEqual([
-        "checkout.demo_guard",
-        "notifications.email",
-        "routing.auto",
-      ]);
+      // Every registered flag's seed is held one by one in `flags.test.ts`; here, the on set:
+      // the authored switches later migrations seed on, and `0068`'s locale and link switches
+      // that mirror a file value of true (TASK-434 caught the list up).
+      const overlaysOn = [...LOCALE_OVERLAY_FLAGS, ...LINK_OVERLAY_FLAGS]
+        .map((flag) => flag.key)
+        .filter((key) => overlayFileValue(key) === true);
+      expect(on.map((row) => row.key)).toEqual(
+        [
+          "catalogue.placeholder_window",
+          "checkout.demo_guard",
+          "notifications.email",
+          "payments.balance_fetch",
+          "payouts.accrue",
+          "ranking.margin_preference",
+          "risk.gate",
+          "routing.auto",
+          "subscriptions.materialise",
+          ...overlaysOn,
+        ].sort(),
+      );
       const [count] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM feature_flag`;
-      // 0009's sixteen, spec 018's two (`NNNN_post_purchase`, TASK-337), both off, and spec 022a's
-      // `reviews.invite` and `reviews.trustpilot` (`0029`), and spec 016's two (`0030`).
-      expect(count?.n).toBe(22);
+      // The 74 registered flags and ten rows no reader asks for: 0009's eight `corridor.*`, its
+      // `payments.mollie`, and `0068`'s `locale.en`, the x-default locale's row.
+      expect(count?.n).toBe(84);
       const scopes = await scratch.sql`
         SELECT flag_key, scope, scope_ref, enabled FROM feature_flag_scope ORDER BY flag_key`;
       expect([...scopes]).toEqual([
@@ -61,29 +81,65 @@ describe.skipIf(server.url === undefined)(
       ]);
     });
 
-    it("§8: retention_policy carries the fourteen rows, each with a basis and a legal note (spec 010 §14 A-founder-2026-10-22 item 2 C: 30 days and checkout_draft_personal; spec 011 §8's three in 0022; spec 012b's review_attestation in 0023; spec 020a's admin_order_action in 0031)", async () => {
+    it("§8: retention_policy carries every row the migrations seed, each with a basis and a legal note (spec 010 §14 A-founder-2026-10-22 item 2 C: 30 days and checkout_draft_personal; spec 011 §8's three in 0022; spec 012b's review_attestation in 0023; spec 020a's admin_order_action in 0031)", async () => {
       const rows = await scratch.sql<
         { key: string; retention_days: number | null; action: string }[]
       >`SELECT key, retention_days, action FROM retention_policy ORDER BY key`;
+      // Fourteen through 0031; the later rows are each set by their own migration and listed in
+      // the RoPA (TASK-434 caught the list up through 0068). `occasion_reminder` has no period.
       expect(
         rows.map((r) => `${r.key}:${String(r.retention_days)}:${r.action}`),
       ).toEqual([
-        // spec 020a §5.1 (TASK-359; migration `0031`): 3 years, spec 012's audit_log period.
         "admin_order_action:1095:delete",
+        "audit_log:1095:delete",
+        "auth_email_send:7:delete",
+        "auth_pending_link:1:delete",
         "auth_session:1:delete",
         "auth_verification_token:1:delete",
+        "basket_reminder:395:delete",
+        "basket_reminder_tokens:60:pseudonymise",
+        "business_enquiry:365:delete",
+        "buyer_account_inactive:730:pseudonymise",
+        "buyer_email_claim:1:delete",
         "buyer_personal:1095:pseudonymise",
+        "card_fingerprint_hmac:395:pseudonymise",
+        "catalogue_import_payload:1:pseudonymise",
         "checkout_draft:30:delete",
         "checkout_draft_personal:1:pseudonymise",
         "consent_records:1825:delete",
         "delivery_photo:730:delete",
         "demo_order_personal:1:pseudonymise",
+        "email_suppression:1825:delete",
         "fraud_signals:365:delete",
         "invoice_archive:3650:keep",
+        "merchant_feed_check:90:delete",
+        "occasion_reminder:null:keep",
+        "ops_alert:365:delete",
+        "order_analytics_ga_ids:60:pseudonymise",
         "partner_application:365:delete",
+        "partner_contact_log:730:delete",
+        "partner_contract:3650:delete",
+        "partner_note:730:delete",
+        "payment_balance_txn:3650:keep",
+        "privacy_export:7:delete",
+        "privacy_request:1095:delete",
         "recipient_contact:90:pseudonymise",
-        // spec 012b §8, AC-28 (TASK-293; migration `0023`).
+        "referral_chain:1095:delete",
         "review_attestation:1095:pseudonymise",
+        "risk_assessment:365:delete",
+        "risk_blocklist:365:delete",
+        "risk_identity_email_card:365:delete",
+        "risk_identity_recipient_address:90:delete",
+        "risk_pause:30:delete",
+        "risk_review:365:delete",
+        "saved_recipient:730:delete",
+        "search_day_total:400:delete",
+        "search_query_daily:90:delete",
+        "subscription_recipient:90:pseudonymise",
+        "subscription_unpaid:7:pseudonymise",
+        "waitlist_confirmed:730:delete",
+        "waitlist_notified:30:delete",
+        "waitlist_unconfirmed:7:delete",
       ]);
     });
 

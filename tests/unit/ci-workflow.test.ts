@@ -1629,8 +1629,11 @@ interface PackageScripts {
 
 /** The whole unit suite: the `unit` project, no file filter, no `--changed`, no shard. */
 const WHOLE_UNIT_SUITE = /^vitest run --project unit(?: --coverage)?$/;
-/** Flags the `test-unit` step may add; anything else could narrow the run. */
-const REPORTING_FLAG = /^--(?:reporter|outputFile)=\S+$/;
+/**
+ * Flags the `test-unit` step may add; anything else could narrow the run. `--maxWorkers` sets how
+ * many files run at once, never which (TASK-434: the two-core runner's default is one worker).
+ */
+const REPORTING_FLAG = /^--(?:(?:reporter|outputFile)=\S+|maxWorkers=\d+)$/;
 /**
  * Every script `pnpm lint` runs, pinned exactly (/break 113 hole 3): a `|| true`, a `;` or a
  * `--rule … off` in any one of them would switch its check off without touching `lint` itself.
@@ -1783,6 +1786,18 @@ describe("every A20 check runs on every PR (spec 001 AC-61, T-65)", () => {
     expect(ac61Violations(workflow, pkg)).toEqual([
       "lint: the pnpm lint step has an if: github.event_name == 'push'",
       "test-unit: the unit-suite step has an if: github.event_name == 'push'",
+    ]);
+  });
+
+  it("goes red when the unit-suite step adds a filter beside its worker count", () => {
+    const workflow = parse(ciText) as Workflow;
+    const unitStep = workflow.jobs["test-unit"]?.steps.find((step) =>
+      (step.run ?? "").trim().startsWith("pnpm test:coverage"),
+    );
+    expect(unitStep?.run).toContain("--maxWorkers=2");
+    if (unitStep) unitStep.run = `${unitStep.run ?? ""} --shard=1/2`;
+    expect(ac61Violations(workflow, pkg)).toEqual([
+      "test-unit: pnpm test:coverage is narrowed by --shard=1/2",
     ]);
   });
 

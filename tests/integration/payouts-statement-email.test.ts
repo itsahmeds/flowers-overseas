@@ -226,11 +226,30 @@ describe.skipIf(server.url === undefined)(
       return (result as { statementNumber: string }).statementNumber;
     }
 
-    function job(
+    /**
+     * The job as pg-boss runs it: under the system context `withExecutor` opens, not the admin
+     * context `send()` left in this transaction's settings. In admin context the audit trigger
+     * `0044` put on `media_asset` asks for an audit action the job never sets (TASK-434).
+     */
+    async function job(
       tx: Tx,
       payoutId: string,
       storage: InMemoryStorage,
       enabled = true,
+    ) {
+      await asApp(tx, { role: "system" });
+      try {
+        return await runJob(tx, payoutId, storage, enabled);
+      } finally {
+        await tx.unsafe("RESET ROLE");
+      }
+    }
+
+    function runJob(
+      tx: Tx,
+      payoutId: string,
+      storage: InMemoryStorage,
+      enabled: boolean,
     ) {
       return runStatementEmailJob(payoutId, {
         executor: runnerOf(tx),

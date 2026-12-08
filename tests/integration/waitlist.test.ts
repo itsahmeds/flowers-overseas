@@ -64,7 +64,9 @@ describe.skipIf(server.url === undefined)(
     beforeAll(async () => {
       scratch = await scratchDatabase(server.url ?? "", "waitlist");
       await scratch.sql`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English')`;
-      await scratch.sql`INSERT INTO currency (code, minor_unit_exponent) VALUES ('EUR', 2)`;
+      // `0056_referrals` seeds the currencies (TASK-434).
+      await scratch.sql`INSERT INTO currency (code, minor_unit_exponent) VALUES ('EUR', 2)
+                        ON CONFLICT DO NOTHING`;
       await scratch.sql`INSERT INTO country (iso2, currency_code, vat_rate_bp, iana_zone)
                         VALUES ('PT', 'EUR', 2300, 'Europe/Lisbon')`;
     }, 120_000);

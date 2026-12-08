@@ -18,7 +18,7 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderServerMarkup } from "../unit/support/render-server.ts";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -238,7 +238,8 @@ async function user(scratch: ScratchDatabase, name: string): Promise<string> {
 async function renderList(params: Record<string, string>): Promise<string> {
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/orders/page.tsx");
-  return renderToStaticMarkup(
+  // `AdminFrame` is an async Server Component since TASK-479 (TASK-434).
+  return renderServerMarkup(
     await Page({ searchParams: Promise.resolve(params) }),
   );
 }
@@ -246,7 +247,7 @@ async function renderList(params: Record<string, string>): Promise<string> {
 async function renderDetail(id: string): Promise<string> {
   const { default: Page } =
     await import("../../src/app/admin/(signed-in)/orders/[id]/page.tsx");
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     await Page({
       params: Promise.resolve({ id }),
       searchParams: Promise.resolve({}),

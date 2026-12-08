@@ -32,7 +32,7 @@
       },
       {
         "@type": "ItemList",
-        "numberOfItems": 12,
+        "numberOfItems": 24,
         "itemListElement": [
           {
             "@type": "ListItem",
@@ -105,6 +105,78 @@
             "position": 12,
             "name": "Carousel",
             "url": "https://flowersoverseas.com/en/poland/product/carousel"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Casket Spray",
+            "url": "https://flowersoverseas.com/en/poland/product/casket-spray"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "Condolence Bouquet",
+            "url": "https://flowersoverseas.com/en/poland/product/condolence-bouquet"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Copper Bowl",
+            "url": "https://flowersoverseas.com/en/poland/product/copper-bowl"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Desk Bloom",
+            "url": "https://flowersoverseas.com/en/poland/product/desk-bloom"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Evening Chapel",
+            "url": "https://flowersoverseas.com/en/poland/product/evening-chapel"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Farewell Wreath",
+            "url": "https://flowersoverseas.com/en/poland/product/farewell-wreath"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Field of Gold",
+            "url": "https://flowersoverseas.com/en/poland/product/field-of-gold"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Field of Gold + Chocolates",
+            "url": "https://flowersoverseas.com/en/poland/product/field-of-gold-chocolates"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "First Thaw",
+            "url": "https://flowersoverseas.com/en/poland/product/first-thaw"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Garden Crate",
+            "url": "https://flowersoverseas.com/en/poland/product/garden-crate"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "Garden Letter",
+            "url": "https://flowersoverseas.com/en/poland/product/garden-letter"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Garden Letter + Plush",
+            "url": "https://flowersoverseas.com/en/poland/product/garden-letter-plush"
           }
         ]
       }

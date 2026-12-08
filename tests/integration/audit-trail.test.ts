@@ -418,6 +418,28 @@ describe.skipIf(server.url === undefined)(
           // Spec 030b's `0048_product_origin` (TASK-443): a product's supply origin.
           "product_origin",
           ...CATALOGUE_CMS_AUDITED_TABLES,
+          // Spec 050's `0056_referrals` (TASK-484): the programme, its settings, codes and referrals.
+          "referral",
+          "referral_code",
+          "referral_programme",
+          "referral_setting",
+          // `0058_subscription_audit` (TASK-483): a plan and its deliveries.
+          "subscription",
+          "subscription_delivery",
+          // `0060_ops_alert_audit` (TASK-490): an alert and its settings.
+          "ops_alert",
+          "ops_alert_setting",
+          // `0063_catalogue_import` (TASK-319): an import run.
+          "catalogue_import",
+          // `0068_cms_overlays_editors` (TASK-304): the add-ons, the catalogue's translations, the
+          // holidays and the occasion's countries the CMS editors write.
+          "addon",
+          "addon_country_price",
+          "addon_translation",
+          "category_translation",
+          "country_holiday",
+          "occasion_country",
+          "occasion_translation",
         ].sort(),
       );
     });

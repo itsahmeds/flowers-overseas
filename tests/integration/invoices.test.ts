@@ -334,10 +334,14 @@ interface DocRow {
   id: string;
 }
 
+/**
+ * Byte order (`COLLATE "C"`), so `FO-PL/…` sorts before `FOK-PL/…` on every server: the CI
+ * service's `en_US.utf8` skips the hyphen and put the credit notes first (TASK-434).
+ */
 async function documents(tx: Tx, orderId: string): Promise<DocRow[]> {
   return tx<DocRow[]>`
     SELECT id, kind, number, series_key, total_minor::text, refund_id, corrects_invoice_id, snapshot
-    FROM invoice WHERE order_id = ${orderId} ORDER BY number`;
+    FROM invoice WHERE order_id = ${orderId} ORDER BY number COLLATE "C"`;
 }
 
 /** Runs `fn` in a savepoint that is always rolled back, and returns its result. */

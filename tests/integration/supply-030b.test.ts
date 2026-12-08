@@ -593,7 +593,10 @@ describe.skipIf(server.url === undefined)(
       await locked(() => runner(fresh.url));
       expect(await readCatalogue(fresh.sql)).toEqual(withMine);
 
-      // A chosen origin is not: the guard raises and nothing changes.
+      // A chosen origin is not: the guard raises and nothing changes. The later migrations roll
+      // back first, so "nothing" is measured at this version (TASK-434).
+      await locked(() => runner(fresh.url, ["--down", "--to", MY_VERSION]));
+      const atMine = await readCatalogue(fresh.sql);
       const userId = randomUUID();
       await fresh.sql`INSERT INTO users (id, email) VALUES (${userId}, 'rb-origin@example.test')`;
       await fresh.sql`UPDATE product_origin SET source = 'admin', set_by = ${userId}
@@ -603,7 +606,7 @@ describe.skipIf(server.url === undefined)(
       expect(await down(fresh)).toContain(
         "PRODUCT_ORIGIN_ROLLBACK_ROWS_IN_USE",
       );
-      expect(await readCatalogue(fresh.sql)).toEqual(withMine);
+      expect(await readCatalogue(fresh.sql)).toEqual(atMine);
       const [rowsAfter] = await fresh.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM product_origin`;
       expect(rowsAfter?.n).toBe(rowsBefore?.n);
