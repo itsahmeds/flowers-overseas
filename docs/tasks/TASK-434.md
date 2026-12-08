@@ -52,7 +52,12 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09, December pass (branch `task/TASK-434-ci-green-dec`, supersedes the November PR 464):
+  main's `ci` run 48083440786 died in `typecheck` with a Node heap OOM. Cause: the repo is private
+  again, so jobs run on the small runner whose default heap is below the 3.1 GB `tsc` needs (local
+  `--extendedDiagnostics`: 5,488 files, 1.09M types). Fix: workflow-level
+  `NODE_OPTIONS=--max-old-space-size=4096` in `ci.yml` and `visual-baselines.yml`. Next: read the
+  full `ci:full` run job by job.
 
 ## Result
 

@@ -122,6 +122,12 @@ permissions:
 # Railway builds always fetch because the `Dockerfile` declares no `ARG` for this switch (TASK-181).
 env:
   FX_SNAPSHOT_FETCH: "off"
+  # Node's default heap is sized from the runner's memory. A private repository runs on the small
+  # runner, whose default heap is below the 3.1 GB `tsc --noEmit` uses on this tree (5,488 files,
+  # `--extendedDiagnostics`), so `typecheck` died in `node::OOMErrorHandler` and every later job
+  # skipped (TASK-434). 4 GB is the ceiling the clean-env local build uses; a ceiling, not a
+  # reservation, so the light jobs are unaffected.
+  NODE_OPTIONS: "--max-old-space-size=4096"
 
 defaults:
   run:

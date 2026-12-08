@@ -48,6 +48,9 @@ permissions:
 # Railway builds always fetch because the `Dockerfile` declares no `ARG` for this switch (TASK-181).
 env:
   FX_SNAPSHOT_FETCH: "off"
+  # Same heap ceiling as `ci.yml` (TASK-434): the small runner's default heap is below what the
+  # build's type check needs.
+  NODE_OPTIONS: "--max-old-space-size=4096"
 
 jobs:
   refresh:
