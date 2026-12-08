@@ -32,11 +32,24 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-08: `stepOneDate` in `src/modules/checkout/dates.ts` (the shared `firstSelectable` scan),
+  step 1's view uses it, unit tests and T-114's marks off; PR open, CI to run the build and e2e.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Step 1 opens with the first selectable chip of the calendar it already draws (the same
+`checkoutDeliveryWindow` scan, through one `firstSelectable` that `nextDeliveryDate` and
+`lineDateStatus` now share) when no date comes from the product page; a carried date still wins,
+a carried date that is gone selects nothing (spec 024 AC-20), and a refused post's date wins over
+both. The radio is `checked` in the server HTML. Unit: 13 cases in
+`tests/unit/checkout-preselect-date.test.tsx` (cutoff minute, DST night, full first date, peak
+first date with its `+€25.00` chip, carried, gone, echo, demo); with the preselection removed 7
+go red. E2e: T-114's three `test.fail()` marks removed and the date press replaced by an
+assertion of exactly one checked date; not run locally (battery, no browser), CI's e2e job is
+the proof of the 7 and 6 counts. No build run locally (battery). No new copy key. Carry-forward:
+before the buyer continues, the summary panel's total does not yet include a preselected peak
+date's fee (the chip shows it; the total takes it after step 1 is saved), the same as for a
+date the buyer presses today.

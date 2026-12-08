@@ -165,7 +165,12 @@ export {
   type LineAvailability,
   type UnavailableReason,
 } from "./basket";
-export { lineDateStatus, nextDeliveryDate, type LineDateStatus } from "./dates";
+export {
+  lineDateStatus,
+  nextDeliveryDate,
+  stepOneDate,
+  type LineDateStatus,
+} from "./dates";
 export {
   CHECKOUT_START_PATH,
   startFields,

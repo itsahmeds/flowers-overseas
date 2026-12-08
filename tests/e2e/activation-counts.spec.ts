@@ -10,9 +10,9 @@
  *
  *  - **First visit** (no `fo_dest`), at 1440 × 900 and 390 × 844: the home's first card, then one
  *    country in the chooser, is the product page with its price (2); its primary action is
- *    checkout step 1 (3); at 390, the demo purchase completes in at most 7. Step 1 opens with no
- *    date chosen today, so "with a date selected" is its own test, marked as the known failure
- *    and escalated (item 9: the founder decides), and the purchase counts the date press.
+ *    checkout step 1 (3) with a date selected; at 390, the demo purchase completes in at most 7.
+ *    Step 1 opens with the earliest deliverable date chosen (founder 2026-12-08, TASK-552), so the
+ *    purchase presses no date.
  *  - **With `fo_dest`** and JavaScript on: the island points the card straight at the remembered
  *    country's product page, so each count is one lower (1, 2, at most 6).
  *
@@ -160,21 +160,16 @@ async function toCheckout(page: Page, presses: Presses): Promise<void> {
   );
 }
 
-/** Step 1's chosen date: none today, so the buyer presses one (AC-108's open clause). */
-async function pickDate(page: Page, presses: Presses): Promise<void> {
-  if ((await page.locator('input[name="deliveryDate"]:checked').count()) > 0) {
-    return;
-  }
-  presses.count += 1;
-  await page
-    .locator('input[name="deliveryDate"]:not([disabled])')
-    .first()
-    .check({ force: true });
+/** Step 1's chosen date: exactly one, preselected, so no press (TASK-552). */
+async function dateSelected(page: Page): Promise<void> {
+  await expect(page.locator('input[name="deliveryDate"]:checked')).toHaveCount(
+    1,
+  );
 }
 
 /** Steps 1 to 4 of the demo checkout, typing the sample, to the confirmation. */
 async function toConfirmation(page: Page, presses: Presses): Promise<void> {
-  await pickDate(page, presses);
+  await dateSelected(page);
   const fields = SAMPLE.recipient.fields;
   await page.locator("#co-fullName").fill(fields.fullName);
   await page.locator("#co-street").fill(fields.street);
@@ -272,23 +267,14 @@ test.describe("AC-108 on the checkout origin (the open fixture, payment mocked)"
   }
 
   test("step 1 opens with a date selected", async ({ page }) => {
-    // Escalated to the founder (item 9; docs/tasks/TASK-398.md, Escalations): today step 1 opens
-    // with no date chosen ("Pick any date"), so the buyer's date press is one more activation.
-    // Marked as the known failure: when the date arrives selected this test passes, Playwright
-    // reports it red, and the mark comes off.
-    test.fail();
     const presses = await toProduct(page, false);
     await toCheckout(page, presses);
-    await expect(
-      page.locator('input[name="deliveryDate"]:checked'),
-    ).toHaveCount(1, { timeout: 2_000 });
+    await dateSelected(page);
   });
 
   test("390, first visit: the demo purchase from /en in at most 7", async ({
     page,
   }) => {
-    // Today 8 and 7: the step 1 date press is the one over (escalated with the test above).
-    test.fail();
     await page.setViewportSize({ width: 390, height: 844 });
     const presses = await toProduct(page, false);
     await toCheckout(page, presses);
@@ -304,8 +290,6 @@ test.describe("AC-108 on the checkout origin (the open fixture, payment mocked)"
     page,
     context,
   }) => {
-    // Today 8 and 7: the step 1 date press is the one over (escalated with the test above).
-    test.fail();
     await page.setViewportSize({ width: 390, height: 844 });
     await remember(context, CHECKOUT_ORIGIN ?? "");
     const presses = await toProduct(page, true);
