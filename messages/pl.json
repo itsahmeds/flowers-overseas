@@ -2166,6 +2166,10 @@
       "label": "{country}: więcej z tego, co robimy"
     },
     "selected": "wybrane",
+    "seo": {
+      "description": "{name}, doręczany osobiście, kraj: {country}. {lead}",
+      "title": "{title}, dostawa do kraju: {country}"
+    },
     "summary": {
       "delivery": "Dostawa",
       "total": "Płacisz"
@@ -2188,11 +2192,7 @@
       "back": "Zobacz {product}, kraj: {country}",
       "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy."
     },
-    "vat": "VAT {rate}",
-    "seo": {
-      "title": "{title}, dostawa do kraju: {country}",
-      "description": "{name}, doręczany osobiście, kraj: {country}. {lead}"
-    }
+    "vat": "VAT {rate}"
   },
   "referral": {
     "savedNote": {
