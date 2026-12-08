@@ -1,21 +1,16 @@
 /**
- * The consent and cookie copy a visitor reads (QA-12, QA-13 of `docs/audits/qa-2026-12-08.md`;
- * TASK-535), checked over the resolved catalogues of the four launch locales.
+ * The cookie copy a visitor reads (QA-12 of `docs/audits/qa-2026-12-08.md`; TASK-535).
  *
- * 1. **No em or en dash** in any message (founder rule, 2026-10-05 and 2026-10-14). The consent
- *    sheet carried three, and `de`/`pl` repeat them because `consent.*` stays byte-identical to
- *    English until a person writes it (spec 003 §14 A15 clause 4).
- * 2. **A cookie's purpose states its purpose, not its status.** Whether a cookie is set today is
- *    the register's `status` (`src/config/cookies.ts`), which the cookie page prints as "Set
- *    today" or "Planned". A purpose that also said "Not set yet, there is no sign-in" drifted
- *    from the site the day sign-in shipped; with the status in one place it cannot.
+ * **A cookie's purpose states its purpose, not its status.** Whether a cookie is set today is the
+ * register's `status` (`src/config/cookies.ts`), which the cookie page prints as "Set today" or
+ * "Planned". A purpose that also said "Not set yet, there is no sign-in" drifted from the site the
+ * day buyer sign-in shipped; with the status in one place it cannot. The dashes of QA-13 are
+ * `i18n:check`'s body scan, whose pending list (`PENDING_DASH_KEYS`) is now empty.
  */
 import { describe, expect, it } from "vitest";
 
 import { COOKIE_REGISTRY } from "../../src/config/cookies";
 import { resolveCatalogue } from "../../src/modules/i18n/messages";
-
-const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 
 /** Every leaf of a nested catalogue as `[dotted key, value]`. */
 function leaves(node: unknown, prefix = ""): [string, string][] {
@@ -26,29 +21,34 @@ function leaves(node: unknown, prefix = ""): [string, string][] {
   );
 }
 
-function valueOf(locale: string, key: string): string | undefined {
-  return leaves(resolveCatalogue(locale)).find(([k]) => k === key)?.[1];
-}
+const EN = new Map(leaves(resolveCatalogue("en")));
 
-describe("consent copy (QA-12, QA-13)", () => {
-  for (const locale of LOCALES) {
-    it(`${locale}: no message carries an em or en dash`, () => {
-      const dashed = leaves(resolveCatalogue(locale))
-        .filter(([, value]) => /[–—]/u.test(value))
-        .map(([key]) => key);
-      expect(dashed).toEqual([]);
-    });
-  }
-
+describe("cookie copy (QA-12)", () => {
   it("no cookie purpose states whether the cookie is set: the register's status owns that", () => {
     const stated = COOKIE_REGISTRY.map((entry) => entry.purposeKey).filter(
-      (key) => /not set yet|there is no/iu.test(valueOf("en", key) ?? ""),
+      (key) => /not set yet|there is no/iu.test(EN.get(key) ?? ""),
     );
     expect(stated).toEqual([]);
   });
 
-  it("the essential category names sign-in, which the register's essential rows now include", () => {
-    expect(valueOf("en", "consent.essentialLocked")).toBe(
+  it("the purposes of the four rows that said so read as their purpose alone", () => {
+    expect(
+      [
+        "consent.cookies.session.purpose",
+        "consent.cookies.csrf.purpose",
+        "consent.cookies.currency.purpose",
+        "consent.cookies.basket.purpose",
+      ].map((key) => EN.get(key)),
+    ).toEqual([
+      "Keeps you signed in to your account while you order.",
+      "Stops a form you send us being forged by someone else.",
+      "Remembers the currency you chose to pay in.",
+      "Remembers what you put in your basket.",
+    ]);
+  });
+
+  it("the essential group names sign-in, which the register's essential rows include", () => {
+    expect(EN.get("consent.essentialLocked")).toBe(
       "These keep the site working: your language, your basket, your sign-in and the security of your order. They cannot be switched off, and we use them whether or not you accept anything else.",
     );
   });

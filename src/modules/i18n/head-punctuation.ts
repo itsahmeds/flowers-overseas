@@ -209,12 +209,8 @@ export interface PendingDashKey {
 
 /**
  * The closed list of catalogue keys the body check skips because another open task owns their
- * copy (spec 004 §14 A-orchestrator-2026-11-01a clause 5): TASK-251's consent texts, whose rewrite
- * waits on what the cookie register can truthfully say. `i18n:check` fails on an entry whose value
- * no longer holds a dash in any locale, so the list only shrinks; TASK-251 deletes these entries.
+ * copy (spec 004 §14 A-orchestrator-2026-11-01a clause 5). `i18n:check` fails on an entry whose
+ * value no longer holds a dash in any locale, so the list only shrinks. Empty since TASK-535
+ * rewrote the three consent texts TASK-251 held here (QA-13).
  */
-export const PENDING_DASH_KEYS: readonly PendingDashKey[] = [
-  { key: "consent.essentialLocked", task: "TASK-251" },
-  { key: "consent.cookies.session.purpose", task: "TASK-251" },
-  { key: "consent.cookies.csrf.purpose", task: "TASK-251" },
-];
+export const PENDING_DASH_KEYS: readonly PendingDashKey[] = [];

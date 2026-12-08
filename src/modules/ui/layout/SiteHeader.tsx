@@ -540,8 +540,9 @@ export function SiteHeader({
               label: `${t("company.support.label")} ${contact.phoneDisplay}`,
             }}
             label={t("nav.menu.label")}
-            // The reviewed "Close", reused (spec 004 §14 A-founder-2026-10-19c clause 3; no new key).
-            closeLabel={t("consent.close")}
+            // "Close", reused (spec 004 §14 A-founder-2026-10-19c clause 3; no new key). Not `consent.close`:
+            // consent copy stays English on `de` and `pl` until a person writes it (QA-11).
+            closeLabel={t("languagePopup.close")}
             links={endItems.map((item) => ({
               id: item.id,
               href: item.href,

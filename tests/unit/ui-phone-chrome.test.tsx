@@ -74,7 +74,7 @@ function renderHeader(locale: string): string {
         "company",
         "a11y",
         "common",
-        "consent",
+        "languagePopup",
         "catalog",
         "shop",
         "destinations",

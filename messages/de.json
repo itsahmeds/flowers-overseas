@@ -798,16 +798,16 @@
     "close": "Close",
     "cookies": {
       "basket": {
-        "purpose": "Remembers what you put in your basket. Not set yet."
+        "purpose": "Remembers what you put in your basket."
       },
       "consent": {
         "purpose": "Remembers these cookie choices and when you made them: 12 months if you accept anything, 6 months if you refuse everything."
       },
       "csrf": {
-        "purpose": "Stops a form you send us being forged by someone else. Not set yet — there is no form."
+        "purpose": "Stops a form you send us being forged by someone else."
       },
       "currency": {
-        "purpose": "Remembers the currency you chose to pay in. Not set yet."
+        "purpose": "Remembers the currency you chose to pay in."
       },
       "dest": {
         "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
@@ -834,7 +834,7 @@
         "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
       },
       "session": {
-        "purpose": "Keeps you signed in while you order. Not set yet — there is no sign-in."
+        "purpose": "Keeps you signed in to your account while you order."
       },
       "stripeMid": {
         "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
@@ -843,7 +843,7 @@
         "purpose": "Stripe's short-lived companion to the one above, set on checkout steps 3 and 4 for the same fraud checks."
       }
     },
-    "essentialLocked": "These keep the site working — your language, your basket and the security of your order — so they cannot be switched off. We use them whether or not you accept anything else.",
+    "essentialLocked": "These keep the site working: your language, your basket, your sign-in and the security of your order. They cannot be switched off, and we use them whether or not you accept anything else.",
     "headline": "Cookies, and what we set them for",
     "lifetime": {
       "days": "{count, plural, one {# day} other {# days}}",
