@@ -371,6 +371,29 @@ describeDb(`a peak date through checkout (${server.reason})`, () => {
           currency: "GBP",
           lines: String(dated.amountMinor),
         });
+        // TASK-540: exactly one `surcharge` line, at the chip's delta, beside the bouquet at its
+        // undated price, both at the bouquet's VAT rate.
+        const lines = await tx<
+          { kind: string; retail: string; vat: number; discount: string }[]
+        >`SELECT kind, unit_retail_minor::text AS retail, vat_rate_bp AS vat,
+                 discount_minor::text AS discount
+            FROM order_line WHERE order_id = ${outcome.orderIds[0] ?? ""}
+           ORDER BY kind`;
+        const rate = lines[0]?.vat ?? -1;
+        expect(lines.map((row) => ({ ...row }))).toStrictEqual([
+          {
+            kind: "product",
+            retail: String(undated.amountMinor),
+            vat: rate,
+            discount: "0",
+          },
+          {
+            kind: "surcharge",
+            retail: String(dated.amountMinor - undated.amountMinor),
+            vat: rate,
+            discount: "0",
+          },
+        ]);
       });
     });
   });
