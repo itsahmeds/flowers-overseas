@@ -52,6 +52,8 @@ function rendererFor(state: ConfirmationFixture) {
     block: (_orderId, locale) => Promise.resolve(harnessBlock(fixture, locale)),
     share: () => Promise.resolve(null),
     origin: () => "https://flowersoverseas.com",
+    // Spec 018 AC-52 (TASK-555): the payment-state fixtures show no account nudge.
+    nudge: () => Promise.resolve(false),
   });
 }
 
