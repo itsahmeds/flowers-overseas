@@ -25,7 +25,11 @@ export type { BlurValidationProps } from "./BlurValidation.tsx";
 export { ConfirmationRecap } from "./ConfirmationRecap.tsx";
 export type { ConfirmationRecapProps } from "./ConfirmationRecap.tsx";
 export { COUNT_SLOT } from "./counter-slot.ts";
-export { DateTotalsScope, DateTotalsView } from "./DateTotals.tsx";
+export {
+  DateTotalsScope,
+  DateTotalsText,
+  DateTotalsView,
+} from "./DateTotals.tsx";
 export { DemoBanner } from "./DemoBanner.tsx";
 export type { DemoBannerProps } from "./DemoBanner.tsx";
 export { ErrorSummary } from "./ErrorSummary.tsx";

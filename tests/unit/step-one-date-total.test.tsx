@@ -8,6 +8,10 @@
  * names, the island's choice of view, and step 1 drawn through the page's own view and read as
  * server HTML, which is what a buyer with JavaScript off receives. Each render case asserts the
  * one total in the panel, the phone's line and the sticky bar.
+ *
+ * TASK-554: the panel's date line names the checked date the same way, and follows a change
+ * through the same island. A change is the island's own `followDate` applied to the server's
+ * checked date (`changeTo` below), so the HTML is what the scope draws after the radio's event.
  */
 import { createTranslator } from "next-intl";
 import { prerender } from "react-dom/static";
@@ -25,10 +29,39 @@ import { loadMessages } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 import {
   DateTotalsScope,
+  DateTotalsText,
   DateTotalsView,
   dateKeyOf,
+  followDate,
 } from "../../src/modules/ui/checkout/DateTotals.tsx";
 
+/** The date radio the buyer checks after the page loads; `null` leaves the server's choice. */
+let changeTo: string | null = null;
+vi.mock(
+  import("../../src/modules/ui/checkout/DateTotals.tsx"),
+  async (importOriginal) => {
+    const island = await importOriginal();
+    return {
+      ...island,
+      DateTotalsScope: (
+        props: Parameters<typeof island.DateTotalsScope>[0],
+      ) => {
+        const next = island.followDate(
+          props.byDate,
+          { date: props.initialDate, key: props.initial },
+          { name: "deliveryDate", value: changeTo, checked: true },
+        );
+        return (
+          <island.DateTotalsScope
+            {...props}
+            initial={next.key}
+            initialDate={next.date}
+          />
+        );
+      },
+    };
+  },
+);
 vi.mock("server-only", () => ({}));
 vi.mock("next-intl/server", () => ({
   getTranslations: ({
@@ -57,6 +90,13 @@ const { CheckoutStepPage } =
 
 const eur = (amountMinor: number) =>
   IntegerMoneySchema.parse({ amountMinor, currency: "EUR" });
+
+/** A day as the summary's date line names it (`deliveryDate` format, `en`). */
+const NAMED = {
+  "2026-11-10": "Tue, 10 Nov",
+  "2026-11-11": "Wed, 11 Nov",
+  "2026-11-13": "Fri, 13 Nov",
+} as const;
 
 /** A normal day, then a peak day (+€25.00), a closed day, and a second normal day. */
 const NORMAL = "2026-11-10";
@@ -149,8 +189,11 @@ function variant(fee: number): DateVariant {
  * Step 1 as `checkoutScreen` builds it, with the saved (undated) basket's money at the top level
  * so a view that ignores `dateTotals` draws €150.00 whatever is checked.
  */
-function stepOne(calendar: readonly CalendarDay[]): StepScreen {
-  const saved = line(0);
+function stepOne(
+  calendar: readonly CalendarDay[],
+  carried: string | null = null,
+): StepScreen {
+  const saved = { ...line(0), deliveryDate: carried };
   const byDate = dateFeeKeys(calendar);
   return {
     kind: "step",
@@ -175,9 +218,14 @@ function stepOne(calendar: readonly CalendarDay[]): StepScreen {
     account: null,
     dateTotals: {
       byDate,
-      variants: [...new Set(Object.values(byDate))].map((key) =>
-        variant(Number(key)),
-      ),
+      // As `screen.ts` builds them: each variant's line keeps the saved date.
+      variants: [...new Set(Object.values(byDate))].map((key) => {
+        const priced = variant(Number(key));
+        return {
+          ...priced,
+          lines: priced.lines.map((own) => ({ ...own, deliveryDate: carried })),
+        };
+      }),
     },
   } as unknown as StepScreen;
 }
@@ -229,6 +277,27 @@ function totals(markup: string): { panel: string; mini: string; bar: string } {
   };
 }
 
+/** The panel's date line: the item's last detail, tags stripped. */
+function dateLine(markup: string): string {
+  const panel = markup.slice(markup.indexOf('id="co-summary"'));
+  const details = [
+    ...panel.matchAll(
+      /<span class="text-ink-2 block text-sm">([\s\S]*?)<\/span>/gu,
+    ),
+  ];
+  return (details.at(-1)?.[1] ?? "").replace(/<[^>]+>/gu, "");
+}
+
+/** Step 1's HTML after the buyer checks `date`, with JavaScript on. */
+async function changed(screen: StepScreen, date: string): Promise<string> {
+  changeTo = date;
+  try {
+    return await html(screen);
+  } finally {
+    changeTo = null;
+  }
+}
+
 const PEAK_TOTAL = { panel: "€175.00", mini: "€175.00", bar: "€175.00" };
 const NORMAL_TOTAL = { panel: "€150.00", mini: "€150.00", bar: "€150.00" };
 
@@ -270,7 +339,11 @@ describe("DateTotalsView shows the server's view for the scope's key", () => {
   const views = { "0": <b>€150.00</b>, "2500": <b>€175.00</b> };
   const drawn = async (initial: string | null): Promise<string> => {
     const { prelude } = await prerender(
-      <DateTotalsScope byDate={dateFeeKeys(NORMAL_FIRST)} initial={initial}>
+      <DateTotalsScope
+        byDate={dateFeeKeys(NORMAL_FIRST)}
+        initial={initial}
+        initialDate={null}
+      >
         <DateTotalsView fallback={<b>saved</b>} views={views} />
       </DateTotalsScope>,
     );
@@ -314,5 +387,91 @@ describe("step 1's HTML with JavaScript off", () => {
     const calendar = [day(NORMAL, null), day(LATER, null)];
     const markup = await html(stepOne(calendar));
     expect(totals(markup)).toStrictEqual(NORMAL_TOTAL);
+  });
+});
+
+describe("followDate: what the scope holds after a change", () => {
+  const byDate = dateFeeKeys(NORMAL_FIRST);
+  const start = { date: NORMAL, key: "0" };
+  const radio = (value: string, checked = true) => ({
+    name: "deliveryDate",
+    value,
+    checked,
+  });
+
+  it("a checked date radio: its date and its fee key", () => {
+    expect(followDate(byDate, start, radio(PEAK))).toStrictEqual({
+      date: PEAK,
+      key: "2500",
+    });
+  });
+
+  it("another field or an unchecked radio leaves the checked date as it is", () => {
+    expect(
+      followDate(byDate, start, {
+        name: "placeKind",
+        value: "home",
+        checked: true,
+      }),
+    ).toBe(start);
+    expect(followDate(byDate, start, radio(PEAK, false))).toBe(start);
+  });
+});
+
+describe("DateTotalsText names the scope's date", () => {
+  const texts = { [NORMAL]: NAMED[NORMAL], [PEAK]: NAMED[PEAK] };
+  const drawn = async (date: string | null): Promise<string> => {
+    const { prelude } = await prerender(
+      <DateTotalsScope byDate={{}} initial={null} initialDate={date}>
+        <i>
+          <DateTotalsText fallback="saved" texts={texts} />
+        </i>
+      </DateTotalsScope>,
+    );
+    return new Response(prelude).text();
+  };
+
+  it("the checked date's text, and the server's own with no date", async () => {
+    expect(await drawn(PEAK)).toBe(`<i>${NAMED[PEAK]}</i>`);
+    expect(await drawn(null)).toBe("<i>saved</i>");
+  });
+});
+
+describe("step 1's summary names the selected date (TASK-554)", () => {
+  it("the preselected earliest date, with JavaScript off", async () => {
+    expect(dateLine(await html(stepOne(NORMAL_FIRST)))).toBe(NAMED[NORMAL]);
+  });
+
+  it("a preselected peak date, with JavaScript off", async () => {
+    expect(dateLine(await html(stepOne(PEAK_FIRST)))).toBe(NAMED[PEAK]);
+  });
+
+  it("a refused post's date, with JavaScript off", async () => {
+    const markup = await html(stepOne(NORMAL_FIRST, LATER), {
+      step: "recipient",
+      line: 1,
+      attempt: 1,
+      values: { deliveryDate: NORMAL },
+      errors: {},
+    } as unknown as Parameters<typeof CheckoutStepPage>[0]["echo"]);
+    expect(dateLine(markup)).toBe(NAMED[NORMAL]);
+  });
+
+  it("a carried product-page date, then a change to another date", async () => {
+    const screen = stepOne(NORMAL_FIRST, LATER);
+    expect(dateLine(await html(screen))).toBe(NAMED[LATER]);
+    expect(dateLine(await changed(screen, NORMAL))).toBe(NAMED[NORMAL]);
+  });
+
+  it("a change on a calendar whose dates all cost the same", async () => {
+    const calendar = [day(NORMAL, null), day(LATER, null)];
+    const markup = await changed(stepOne(calendar), LATER);
+    expect(dateLine(markup)).toBe(NAMED[LATER]);
+  });
+
+  it("a change to a peak date: the line names it and the total carries its fee", async () => {
+    const markup = await changed(stepOne(NORMAL_FIRST), PEAK);
+    expect(dateLine(markup)).toBe(NAMED[PEAK]);
+    expect(totals(markup)).toStrictEqual(PEAK_TOTAL);
   });
 });

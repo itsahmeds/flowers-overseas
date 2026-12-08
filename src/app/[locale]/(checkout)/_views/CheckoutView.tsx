@@ -74,6 +74,7 @@ import {
   checkoutButtonClass,
   codeSlot,
   DateTotalsScope,
+  DateTotalsText,
   DateTotalsView,
   DemoBanner,
   DiscountCodeField,
@@ -1864,25 +1865,35 @@ function withDateVariant(screen: StepScreen, variant: DateVariant): StepScreen {
 /**
  * Step 1's money for the date it shows checked (spec 010 AC-16, spec 024 AC-8; TASK-553): the
  * screen with that date's variant, the variant's key, and whether another date's fee would
- * change the summary, which then follows the radios.
+ * change the summary, which then follows the radios; and the checked date itself, which the
+ * summary's date line names (TASK-554), `null` off step 1 or with no date checked.
  */
 function checkedDateMoney(
   screen: StepScreen,
   echo: CheckoutEcho | undefined,
-): { screen: StepScreen; key: string | null; follows: boolean } {
+): {
+  screen: StepScreen;
+  key: string | null;
+  follows: boolean;
+  date: string | null;
+} {
   const totals = screen.dateTotals ?? null;
   const line =
     screen.lines.find((candidate) => candidate.position === screen.line) ??
     screen.lines[0];
-  if (totals === null || screen.step !== "recipient" || line === undefined) {
-    return { screen, key: null, follows: false };
+  if (screen.step !== "recipient" || line === undefined) {
+    return { screen, key: null, follows: false, date: null };
   }
-  const key = totals.byDate[checkedDate(screen, line, echo)] ?? null;
+  const checked = checkedDate(screen, line, echo);
+  const date = checked === "" ? null : checked;
+  if (totals === null) return { screen, key: null, follows: false, date };
+  const key = totals.byDate[checked] ?? null;
   const variant = totals.variants.find((entry) => entry.key === key);
   return {
     screen: variant === undefined ? screen : withDateVariant(screen, variant),
     key,
     follows: totals.variants.some((entry) => entry.key !== key),
+    date,
   };
 }
 
@@ -2024,6 +2035,16 @@ export async function CheckoutStepPage({
     const summary = summaryFor(view, all, t);
     const discount = discountPieces(view, echo, action, t, all);
     const referral = referralPieces(view, action, t);
+    // "Thu 8 Oct · Warszawa": the date the summary names, and the place.
+    const dateLine = (date: string): string =>
+      [
+        formatDate(day(date), locale, "deliveryDate", ZONE),
+        line?.recipient?.address["city"],
+      ]
+        .filter((part) => part !== undefined && part !== "")
+        .join(" · ");
+    // TASK-554: step 1 names the checked date, and follows the radios; other steps the saved one.
+    const shownDate = dated.date ?? line?.deliveryDate ?? null;
     return {
       mini: (
         <>
@@ -2046,21 +2067,24 @@ export async function CheckoutStepPage({
                 name: line.productName,
                 details: [
                   tierText(all, line),
-                  ...(line.deliveryDate === null
+                  ...(shownDate === null
                     ? []
-                    : [
-                        [
-                          formatDate(
-                            day(line.deliveryDate),
-                            locale,
-                            "deliveryDate",
-                            ZONE,
-                          ),
-                          line.recipient?.address["city"],
+                    : screen.step === "recipient"
+                      ? [
+                          <DateTotalsText
+                            fallback={dateLine(shownDate)}
+                            key="date"
+                            texts={Object.fromEntries(
+                              view.calendar
+                                .filter((entry) => entry.selectable)
+                                .map((entry) => [
+                                  entry.date,
+                                  dateLine(entry.date),
+                                ]),
+                            )}
+                          />,
                         ]
-                          .filter((part) => part !== undefined && part !== "")
-                          .join(" · "),
-                      ]),
+                      : [dateLine(shownDate)]),
                 ],
                 ...(photo === null ? {} : { image: photo }),
               }}
@@ -2419,12 +2443,13 @@ export async function CheckoutStepPage({
       {follow("sticky")}
     </>
   );
-  return variants === null ? (
+  return variants === null && dated.date === null ? (
     page
   ) : (
     <DateTotalsScope
       byDate={given.dateTotals?.byDate ?? {}}
       initial={dated.key}
+      initialDate={dated.date}
     >
       {page}
     </DateTotalsScope>
