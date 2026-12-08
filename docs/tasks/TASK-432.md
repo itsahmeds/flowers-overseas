@@ -57,7 +57,17 @@ here.
   helper and the assertion is in the orchestrator's scratchpad,
   `/private/tmp/claude-501/-Users-ahmed-dev-flowers-overseas/ec0074d2-7713-4d02-8ba5-da1ef28554c3/scratchpad/W-432/delivery-sundays.ts`. Next: once the guard opens, write it, mutate
   `reasonFor()`'s Sunday branch for the red run in CI, revert, self-review, ready, `ci:full`.
-
+- 2026-12-08 (builder SUN): **written.** No clock seam exists in the app or the e2e suite (no
+  env, header or helper pins the server's clock; `page.clock` cannot reach an ISR page), so the
+  fix is the brief's second route: `tests/support/closed-sundays.ts` reads the rendered row, takes
+  its first date as the page's today, and expects every later Sunday to be a disabled radio named
+  by its one sentence: "Public holiday in Poland" for a closing PL row of `holidays.json`, else
+  the Sunday rule; a peak Sunday whose order-by has come is left out. The Sunday rule must name
+  only Sundays. Both specs call it; it never skips. Next: the pinned-clock runs.
+- 2026-12-08 (builder SUN): **proved.** Server clock pinned by a scratch `--import` preload (not
+  committed) on `pnpm build` and `next start`, both specs plus main's copies run in e2e-desktop.
+  Sunday 2027-03-21 15:00 Warsaw (row: 21st pastCutoff, 28th Easter holiday): both cases green
+  here, both red on main's copies. Wednesday 2027-03-24 10:00: green here and on main.
 ### Other e2e that read the real clock against a date rule
 
 - `tests/e2e/product-v3.spec.ts` ~L575 (chip heights, at least 7 chips, no reason inside a chip):
@@ -73,7 +83,18 @@ here.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR #444. Tests only: `tests/support/closed-sundays.ts` (new) and the two AC-7 (T-07) cases in
+`tests/e2e/product-page.spec.ts` and `tests/e2e/product-size-card-dates.spec.ts` now take the
+page's today from the first chip of the rendered row and assert, per Sunday after it, a disabled
+radio whose accessible name carries its one sentence (Sunday rule, or "Public holiday in Poland"
+for a closing PL holiday), the sentence visible under the row, and the Sunday rule on Sundays
+only. They never skip. No app clock seam exists, so none was used or added. Proof runs (build and
+start under a pinned clock, inside the build slot): Sunday 2027-03-21 15:00 Warsaw green, main red;
+Wednesday 2027-03-24 10:00 green, main green.
 
-_Pending._
+Carry-forwards (seen on main's copies too, outside this fence): `product-page.spec.ts`
+"the fresh-flower promise links to the guarantee page" fails for de and pl (expects
+"Fresh-flower promise", gets "Frische-Versprechen", after TASK-535's copy); and
+`product-size-card-dates.spec.ts` "the date row's visible end never cuts a chip's words" fails
+at 390/1024/1280/1440 with the clock on 2027-03-24 (passes at the real date), so the row's
+width depends on the dates shown.
