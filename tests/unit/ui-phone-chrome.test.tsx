@@ -351,12 +351,19 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
     );
   });
 
-  it("is a panel that scrolls inside itself under the 65 px header", () => {
-    const panel = classOf(tagWith(renderHeader("en"), "data-fo-menu-panel"));
-    // Under the header and the search row TASK-520 added (122 px in all).
-    expect(panel).toContain("max-h-[calc(100dvh-122px)]");
-    expect(panel).toContain("overflow-y-auto");
-    expect(panel).toContain("top-full");
+  it("is a panel that scrolls inside itself from the 64 px row's foot, over the search row (QA-30)", () => {
+    const panel = classOf(tagWith(renderHeader("en"), "data-fo-menu-panel"))
+      .split(" ")
+      .filter((name) => /^(?:top-|max-h-|overflow-y-)/u.test(name))
+      .sort();
+    // TASK-533: over the header's search row, so the Menu's own form is the one field on screen.
+    expect(panel).toEqual(
+      ["max-h-[calc(100dvh-64px)]", "overflow-y-auto", "top-[64px]"].sort(),
+    );
+    // The covered row's field leaves the screen and the tab order while the Menu is open.
+    expect(CSS).toMatch(
+      /@media \(width < 48rem\) \{\s*\[data-fo-header\]:has\(details\[data-fo-menu\]\[open\]\) \[data-fo-header-search-field\] \{\s*visibility: hidden;\s*\}\s*\}/u,
+    );
   });
 });
 
