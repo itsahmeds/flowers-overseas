@@ -25,6 +25,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 import { LOCALES } from "../config/locales.ts";
+import { REVIEWS_ROUTE_SEGMENT } from "./reviews-routes.ts";
 
 /** The internal product route's segment (`src/lib/product-rewrites.ts`). */
 const PRODUCT_ROUTE_SEGMENT = "-product";
@@ -61,11 +62,18 @@ export function existenceHashOf(urls: Iterable<string>): string {
 
 const LOCALE_CODES = new Set(LOCALES.map((locale) => locale.code));
 
+/** Each locale's public reviews segment (`/en/reviews`, `/de/bewertungen`). */
+const REVIEWS_SEGMENT = new Map(
+  LOCALES.map((locale) => [locale.code, locale.pathSegments.reviews]),
+);
+
 /**
  * The public path a prerendered route path stands for, or `undefined` when it is no public page:
  * a path outside the `[locale]` tree, a rewrite target such as the query-string variants, or the
  * internal product route, which maps back to the product's public address
- * (`/{locale}/-product/{country}/{segment}/{slug}` → `/{locale}/{country}/{segment}/{slug}`).
+ * (`/{locale}/-product/{country}/{segment}/{slug}` → `/{locale}/{country}/{segment}/{slug}`), and
+ * the internal reviews route, which maps back to the reviews page (`/{locale}/-reviews` →
+ * `/en/reviews`, `/de/bewertungen`; `./reviews-routes.ts`; TASK-530, QA-28).
  */
 export function publicPathOf(routePath: string): string | undefined {
   const parts = routePath.split("/").filter(Boolean);
@@ -73,6 +81,11 @@ export function publicPathOf(routePath: string): string | undefined {
   if (locale === undefined || !LOCALE_CODES.has(locale)) return undefined;
   if (rest.some((part) => part.startsWith("%5F") || part.startsWith("_"))) {
     return undefined;
+  }
+  if (rest[0] === REVIEWS_ROUTE_SEGMENT) {
+    return rest.length === 1
+      ? `/${locale}/${REVIEWS_SEGMENT.get(locale)}`
+      : undefined;
   }
   if (rest[0] === PRODUCT_ROUTE_SEGMENT) {
     return rest.length === 4

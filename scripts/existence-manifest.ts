@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import postgres from "postgres";
+import { z } from "zod";
 
 import {
   EXISTENCE_MANIFEST_FILE,
@@ -30,18 +31,35 @@ export async function readDataAsOf(
   }
 }
 
+/** The part of Next's `prerender-manifest.json` the manifest reads (a file is a boundary). */
+const PrerenderManifestSchema = z.object({
+  routes: z
+    .record(z.string(), z.object({ initialStatus: z.number().optional() }))
+    .default({}),
+});
+
+/**
+ * The route paths the build emitted as pages. A route prerendered as a 404 is no page: a leaf
+ * whose `generateStaticParams` owns no locale gets its parent's locales from Next and renders
+ * `notFound()` in each (spec 048's sent pages in `de` and `pl`), and a flag that is off at the
+ * build answers 404 (TASK-530, QA-28).
+ */
+export function emittedRoutePaths(prerenderManifest: unknown): string[] {
+  const { routes } = PrerenderManifestSchema.parse(prerenderManifest);
+  return Object.entries(routes)
+    .filter(([, route]) => route.initialStatus !== 404)
+    .map(([path]) => path);
+}
+
 /** Write the manifest of the build in `distDir` (and its standalone copy). */
 export function writeExistenceManifest(
   distDir: string,
   dataAsOf: string | null,
 ): { count: number; existenceHash: string } {
-  const prerender = JSON.parse(
+  const prerender: unknown = JSON.parse(
     readFileSync(join(distDir, "prerender-manifest.json"), "utf8"),
-  ) as { routes?: Record<string, unknown> };
-  const manifest = existenceManifestOf(
-    Object.keys(prerender.routes ?? {}),
-    dataAsOf,
   );
+  const manifest = existenceManifestOf(emittedRoutePaths(prerender), dataAsOf);
   const body = `${JSON.stringify(manifest)}\n`;
   writeFileSync(join(distDir, EXISTENCE_MANIFEST_FILE), body);
   const standalone = join(distDir, "standalone", ".next");
