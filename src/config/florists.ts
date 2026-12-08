@@ -82,8 +82,11 @@ const PayoutExampleSchema = z
   .object({
     /** A catalogue `product.sku`. */
     productId: z.string().regex(/^FO-[A-Z]{2}-\d{3}$/u),
-    /** The destination of the example: Poland, the first country (§13 Q7). */
-    countryIso2: z.literal("PL"),
+    /**
+     * The destination of the example (§13 Q7): a code of the country registry, held as data
+     * (spec 004 AC-73); `payoutExampleView()` refuses one the registry does not hold.
+     */
+    countryIso2: z.string().regex(/^[A-Z]{2}$/u),
     /** A tier key of that product (`stems_15`). */
     tier: z.string().min(1),
     /** What the florist receives, in minor units: the authored figure of §13 Q7. */

@@ -37,6 +37,7 @@
  */
 import { z } from "zod";
 
+import { COUNTRIES, type CountryIso2 } from "./countries.ts";
 import { InfoPageIdSchema } from "./info-pages.ts";
 import { linkPublishedOverride } from "./site-overlays.ts";
 
@@ -95,14 +96,6 @@ export type ListingPageLinkType = (typeof listingPageLinkTypes)[number];
 export const transactionalPages = ["basket", "track"] as const;
 export type TransactionalPage = (typeof transactionalPages)[number];
 
-/**
- * The one demo destination the home sends a buyer into (spec 008 §14 A14 (e)): the home's
- * trending cards are its product pages. The header's "Our selection" entry that also named it went
- * with the category row (TASK-383); the mega menu is out of context on the home and links no
- * country. Retired by TASK-386.
- */
-export const DEMO_DESTINATION_ISO2 = "PL";
-
 /** A dotted message key (`nav.search.label`, `footer.link.terms`, `common.homeLink`). */
 const MessageKeySchema = z
   .string()
@@ -117,16 +110,17 @@ const OwningSpecSchema = z
   .regex(/^0\d{2}$/, "must be a three-digit spec id such as `007`");
 
 /**
- * A destination's ISO 3166-1 alpha-2 code, restated as a shape rather than imported from
- * `countries.ts`: this registry says *which* corridor a link points at, and the registry that
- * owns the country says whether that country exists, what its slug is in each locale and whether
- * its guide is published. `tests/unit/site-links-config.test.ts` pins that the seven corridor ids
- * here and the seven destinations there are the same set, so the two cannot drift apart without a
- * failing test — the `linkPageTypes` pattern above, applied to the country registry.
+ * A destination's ISO 3166-1 alpha-2 code, as a shape: this registry says *which* corridor a link
+ * points at, and the registry that owns the country says whether that country exists, what its
+ * slug is in each locale and whether its guide is published. The corridor rows themselves are
+ * derived from that registry (`corridorLinks` below), so the two are the same set by construction.
  */
 const CorridorIso2Schema = z
   .string()
-  .regex(/^[A-Z]{2}$/, "must be an ISO 3166-1 alpha-2 code such as `PL`");
+  .regex(
+    /^[A-Z]{2}$/,
+    "must be an ISO 3166-1 alpha-2 code: two uppercase letters",
+  );
 
 /** A catalogue key (`roses`, `mothers_day`): the entity a hub is about, never its slug. */
 const EntityKeySchema = z
@@ -342,6 +336,27 @@ export const SiteLinkRegistrySchema = z
       seen.add(link.id);
     });
   });
+
+/** A corridor link id: `corridor-{iso2 lowercased}`, one per destination. */
+type CorridorLinkId = `corridor-${Lowercase<CountryIso2>}`;
+
+/**
+ * The corridor country pages (spec 007 §2 "Internal links", AC-17, AC-20; TASK-092), one per
+ * destination of `src/config/countries.ts`, in that registry's own order. Derived rather than
+ * authored, so a new destination is a registry row and never an edit here (spec 004 §14
+ * A-founder-2026-10-24a item 13, AC-73; TASK-398). Published means "this destination may be
+ * linked"; whether a link is actually rendered in a given locale is `src/modules/geo`'s existence
+ * rule (`/de` and `/pl` have no authored guide, so their destinations stay text on every surface).
+ * The label is the country's own `destinations.*.name` key, so no surface invents a name.
+ */
+const corridorLinks = COUNTRIES.map((country) => ({
+  id: `corridor-${country.iso2.toLowerCase()}` as CorridorLinkId,
+  labelKey: country.nameKey,
+  target: { kind: "corridor" as const, iso2: country.iso2 },
+  published: true,
+  owningSpec: "007",
+  surfaces: ["home", "hub"] as const,
+}));
 
 /**
  * Every target the approved chrome draws, in the canvas's own order: masthead first, then the
@@ -560,67 +575,8 @@ const siteLinks = [
     owningSpec: "022",
     surfaces: ["footer"],
   },
-  // The seven corridor country pages (spec 007 §2 "Internal links", AC-17, AC-20; TASK-092), in
-  // the registry's own order. Published means "this destination may be linked"; whether a link is
-  // actually rendered in a given locale is `src/modules/geo`'s existence rule — `/de` and `/pl`
-  // have no authored guide, so their destinations stay text on every surface. The label is the
-  // country's `destinations.*.name` key, so no surface invents a name for a country.
-  {
-    id: "corridor-pl",
-    labelKey: "destinations.pl.name",
-    target: { kind: "corridor", iso2: "PL" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-de",
-    labelKey: "destinations.de.name",
-    target: { kind: "corridor", iso2: "DE" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-fr",
-    labelKey: "destinations.fr.name",
-    target: { kind: "corridor", iso2: "FR" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-es",
-    labelKey: "destinations.es.name",
-    target: { kind: "corridor", iso2: "ES" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-it",
-    labelKey: "destinations.it.name",
-    target: { kind: "corridor", iso2: "IT" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-ro",
-    labelKey: "destinations.ro.name",
-    target: { kind: "corridor", iso2: "RO" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
-  {
-    id: "corridor-nl",
-    labelKey: "destinations.nl.name",
-    target: { kind: "corridor", iso2: "NL" },
-    published: true,
-    owningSpec: "007",
-    surfaces: ["home", "hub"],
-  },
+  // The corridor country pages, one per destination of the country registry (below).
+  ...corridorLinks,
   // The four listing **families** spec 007 §2 "Internal links" reserved and left unpublished —
   // "the country shop root, up to 6 country categories, the indexable country occasions, the
   // occasion hubs" — and spec 008 AC-20 publishes. With the occasions index row above they are
@@ -744,9 +700,8 @@ export function isPublished(id: SiteLinkId): boolean {
  *
  * The naming rule — `corridor-{iso2 lowercased}` — is a fact of this registry, so a caller asks
  * for a country and gets the id rather than composing the string itself; `isPublished()` stays
- * the one predicate over the flag. Throws for a country with no row, which is the same answer
- * `siteLink()` gives and the reason an eighth destination cannot be linked before it is published
- * here.
+ * the one predicate over the flag. Throws for a code the country registry does not hold, which is
+ * the same answer `siteLink()` gives.
  */
 export function corridorLinkId(iso2: string): SiteLinkId {
   const id = `corridor-${iso2.toLowerCase()}`;
