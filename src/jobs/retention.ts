@@ -267,7 +267,7 @@ export interface RetentionSweepOptions {
   /** The injected clock. */
   readonly now: Date;
   readonly dryRun: boolean;
-  /** The R2 seam; absent until spec 006's adapter exists, and then photos are not deleted. */
+  /** The delivery photos' store (the private bucket); absent, photos are reported and kept. */
   readonly storage?: Storage;
   /** Spec 030b's contract store (the private bucket); absent, contracts are not deleted. */
   readonly contractStorage?: Storage;

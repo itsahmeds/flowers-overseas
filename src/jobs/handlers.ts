@@ -851,10 +851,6 @@ export const JOB_HANDLERS: JobHandlers = {
     }
     await invalidateChangedSinceJob(payload.changedSince);
   },
-  // No storage yet: the R2 adapter is spec 006's (TASK-082), so delivery photos are reported
-  // `storage_unavailable` and kept rather than losing their rows while the objects stay. Spec
-  // 030b's contracts (TASK-442) use the private contract store when it is configured, read here at
-  // run time; without it they are reported `storage_unavailable` likewise.
   // Spec 002 §5.2, AC-24 (TASK-029): the day's Neon usage, upserted on the day's row, so a re-run
   // on the same UTC day replaces it. Without `NEON_API_KEY` it logs one `info` line and succeeds.
   "neon.usage_probe": async () => {
@@ -881,7 +877,10 @@ export const JOB_HANDLERS: JobHandlers = {
   "retention.sweep": async (payload) => {
     const contractStorage = await optionalContractStorage();
     // Spec 018 §5.1 (TASK-345): the private bucket of the export files and, for an inactive
-    // account's closure, its delivery photos; without it they are reported and kept.
+    // account's closure, its delivery photos. It is also `storage` for the `delivery_photo`
+    // policy (two years after upload; TASK-584, ORD-3), since every delivery photo is written
+    // there. Without it photos, exports and spec 030b's contracts (TASK-442, read at run time)
+    // are reported `storage_unavailable` and kept, rows and objects alike.
     const { optionalPrivateStore } = await import("./privacy-runtime");
     const privateStore = await optionalPrivateStore();
     // Spec 022a AC-30 (TASK-373): the reviews the buyer redaction touched, invalidated after the
@@ -893,7 +892,9 @@ export const JOB_HANDLERS: JobHandlers = {
         dryRun: payload.dryRun,
         log: logger,
         ...(contractStorage === undefined ? {} : { contractStorage }),
-        ...(privateStore === undefined ? {} : { privateStore }),
+        ...(privateStore === undefined
+          ? {}
+          : { privateStore, storage: privateStore.storage }),
         alert: (alert, fields) => {
           raiseLegacyAlert(alert, fields);
         },
