@@ -29,7 +29,14 @@ Planned 2026-10-22 by `/plan-tasks` (work order `wo-1022-common.md`). Merges aft
 
 One dated bullet per `/review`, newest last.
 
-_None yet._
+- 2026-12-09 (implementer, ruling (b)): the browser half of T-34 (a served app, the one-tap link
+  in a real browser, Stripe test mode) moves to **TASK-266**. It needs Stripe test keys and a PR
+  environment (TASK-256).
+- 2026-12-09 (implementer): **the brief's mutation is unsound for a same-day order.** With the
+  clock pinned to 05:00 the journey stays green. Spec 016 §5.2 rule 1 holds a night order's first
+  offer until 07:30, so on a forward-moving clock every acceptance of a same-day order comes after
+  the 06:00 production start. Two mutations on the same subject go red instead (see Result). T-34's
+  mutation text in spec 016 §10 should be amended to one of them.
 
 ## Escalations
 
@@ -66,8 +73,11 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   as an in-process journey (Vitest on a scratch PG16: `FakePaymentProvider` spy, injected clock at
   10:00 and 05:00, capturing mailer, `demoRoute` spy, the real outbox dispatcher and job handlers,
   florist two's one-tap token verified through the sign-in core), keeping the browser run for
-  TASK-266 on Stripe test keys. (c) Wait for TASK-256's keys and a PR environment. Nothing was
-  built; the row is `blocked` until one is chosen.
+  TASK-266 on Stripe test keys. (c) Wait for TASK-256's keys and a PR environment.
+  **Answer (orchestrator, under the founder's delegation, 2026-12-09): option (b).** T-34's layer
+  moves from e2e to integration by this ruling: the journey runs in process on a scratch PG16
+  with the fake provider and an injected clock in the test only, and no test seam is added to the
+  served app. The browser run is carried forward to TASK-266 (Stripe test keys).
 
 ## Progress
 
@@ -78,11 +88,46 @@ here.
 - 2026-12-09: read the brief, spec 016 AC-34/T-34/§12, the e2e harness (`playwright.config.ts`,
   `ci.yml` e2e job, `serve.sh`, `tests/support/checkout-e2e.ts`) and the payment wiring; the
   stop clause fired (see Escalations). No code written; row `blocked`. Next: the option chosen.
+- 2026-12-09: ruling (b). `tests/integration/order-to-florist-journey.test.ts` written and green
+  on a scratch PG16 (two cases); mutations run; row `in_review`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-Nothing shipped: escalated on 2026-12-09 before any code (see Escalations). The draft PR carries
-the question only. No build slot taken, no server or Postgres started.
+PR 725. One integration file, `tests/integration/order-to-florist-journey.test.ts`, with two
+cases on a scratch PG16 (embedded Postgres 16 in the agent's scratchpad, stopped by PID).
+T-34's layer is integration by the 2026-12-09 ruling, and the browser run is carried forward to
+TASK-266.
+
+- **T-34 (AC-34).** The clock is pinned to 10:00 Warsaw on 2026-10-16, the delivery date, and
+  only moves forward. Each routing job fires at its due instant.
+  - The real services run end to end: `orderService.placePurchase`, spec 013's lifecycle on
+    `FakePaymentProvider`, the outbox dispatcher with the production `routing` handler (behind
+    spec 021's gate), `payments` and `notifications` handlers, and the routing jobs. The worker's
+    florist templates are rendered.
+  - Florist one times out. Florist two signs in through the one-tap link via the sign-in core, then
+    accepts, dispatches, and delivers with a photo.
+  - What it asserts:
+    - the event log equals the 12-entry fixture by type and actor;
+    - rows 14 and 16 share one transaction;
+    - one `createIntent` was made, no `capture` ever, and no provider call from acceptance on;
+    - the payment is `captured`;
+    - `demoRoute` (a spy) and the demo effect were never called;
+    - no buyer message was captured;
+    - every florist email is `lang="pl"`;
+    - florist one got V1, V2, V4 and florist two got V1, V3;
+    - the link opened twice lands on the expired page;
+    - no routing alert was raised.
+- **Early dispatch (TASK-259).** Accepted the day before, dispatched at 05:30 on the day:
+  `order.in_production` is written by `system:payments.production_start` in the transaction of
+  `order.out_for_delivery`.
+- **Mutations.** Pin at 05:00 (the brief's mutation): green, see Carry-forwards. Pin one day
+  earlier (10:00 on 10-15): red, `ORDER_STATE_CHANGED` at dispatch because acceptance wrote no
+  row 16. Forcing `due` false in `src/modules/payments/acceptance.ts` (row 16 never written at
+  acceptance): red on the sequence, where `order.in_production` became
+  `system:payments.production_start`. Both mutations were reverted.
+- **Gates.** `typecheck` 0, `eslint` on the file 0, `format:check` 0, `i18n:check` 0,
+  `check:no-db` 0, `codebase:map --check` 0 after regenerating. The file's own run: 2 passed.
+  No build slot was taken; this layer needs no build.
