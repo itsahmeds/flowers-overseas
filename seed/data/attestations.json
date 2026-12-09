@@ -14096,6 +14096,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "infoPages.company.register",
+      "localeCode": "en",
+      "valueHash": "775d0802e0cbaf4107fa7f67d864b73c30fbf92f575a253a6d654649c7f7138b",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-572.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 041 AC-36 and AC-39 (TASK-559, PR #710); the founder did not read this text",
+      "attestedAt": "2026-12-09T12:50:38.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "infoPages.contact.body",
       "localeCode": "en",
       "valueHash": "400dd6b5cd1eca6d55c102c0a22e94c2f83b12259b7b4ea0c11bd79df21db773",
@@ -14246,6 +14257,28 @@
       "decision": "approved",
       "attesterName": "founder (delegated), 2026-11-03: recorded by the orchestrator with record-approval-436.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; the founder did not read this text",
       "attestedAt": "2026-11-03T23:22:40.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "infoPages.legal.representativeEu",
+      "localeCode": "en",
+      "valueHash": "b5af366c4e7a3fa22125a6f18efe09fd294a2787976dfdc6082d9d132685382f",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-572.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 041 AC-36 and AC-39 (TASK-559, PR #710); the founder did not read this text",
+      "attestedAt": "2026-12-09T12:50:38.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "infoPages.legal.representativeUk",
+      "localeCode": "en",
+      "valueHash": "b4cd80c72821ab3596ab57fff23c7dfa4ea33d2a31989937e980b18ef11c0dcf",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-572.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text it printed; spec 041 AC-36 and AC-39 (TASK-559, PR #710); the founder did not read this text",
+      "attestedAt": "2026-12-09T12:50:38.000Z",
       "channel": "import"
     },
     {
