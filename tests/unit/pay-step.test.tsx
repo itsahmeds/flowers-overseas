@@ -592,8 +592,10 @@ describe("the pre-contract block (AC-3, spec 010 AC-77)", () => {
       />,
     );
     const body = text(html);
+    // The seller row names the trading name, then the registered legal name (TASK-559): two
+    // `<span>` lines, which `text()` joins without a space.
     expect(body).toBe(
-      `Before you pay Draft, not in force What you buy Amber Hour, 18 stems, with a printed card Total £45.90, VAT and delivery included Delivery Thursday 8 October, Warszawa Cancelling ${CANCELLATION} Seller Flowers Overseas Terms`,
+      `Before you pay Draft, not in force What you buy Amber Hour, 18 stems, with a printed card Total £45.90, VAT and delivery included Delivery Thursday 8 October, Warszawa Cancelling ${CANCELLATION} Seller Flowers OverseasFlowers Overseas LLC Terms`,
     );
     expect(en("checkout.legal.cancellation")).toBe(CANCELLATION);
     expect(relayMatches(body, "en-gb")).toEqual([]);
