@@ -1525,6 +1525,7 @@
     "photo": {
       "alt": "Twoje zdjęcie dostarczonego bukietu",
       "choose": "Zrób lub wybierz zdjęcie dostarczonego bukietu",
+      "missing": "Najpierw zrób lub wybierz zdjęcie.",
       "send": "Wyślij zdjęcie",
       "tooLarge": "To zdjęcie jest za duże. Wyślij plik mniejszy niż 15 MB.",
       "wrongType": "Tego pliku nie możemy użyć. Wyślij zdjęcie w formacie JPEG, PNG lub WebP."

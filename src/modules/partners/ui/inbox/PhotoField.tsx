@@ -7,7 +7,9 @@
  * input is visually hidden, never `display: none`, so it keeps its place in the tab order and its
  * label. `name` is `photo`, the field TASK-215's route handler reads. The hidden input's own ring
  * cannot be seen, so the label draws the system focus ring while the input has keyboard focus
- * (WCAG 2.4.7; found by spec 011's keyboard run, TASK-216).
+ * (WCAG 2.4.7; found by spec 011's keyboard run, TASK-216). The input is `required`, so the
+ * browser stops an empty send before it posts; the route's `missing` message covers the rest
+ * (TASK-584, ORD-5).
  */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
@@ -17,7 +19,7 @@ import { CameraIcon } from "./parts.tsx";
 export interface PhotoFieldProps {
   /** The input's id, unique on the page. */
   readonly id: string;
-  /** A message under the label: the wrong-type or too-large error (TASK-215). */
+  /** A message under the label: the wrong-type, too-large or missing error (TASK-215, TASK-584). */
   readonly error?: string;
 }
 
@@ -41,6 +43,7 @@ export function PhotoField({ id, error }: PhotoFieldProps): ReactElement {
           name="photo"
           accept="image/*"
           capture="environment"
+          required
           {...(error === undefined
             ? {}
             : { "aria-invalid": true, "aria-describedby": errorId })}

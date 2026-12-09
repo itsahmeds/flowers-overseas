@@ -1525,6 +1525,7 @@
     "photo": {
       "alt": "Ihr Foto des zugestellten Straußes",
       "choose": "Foto des zugestellten Straußes aufnehmen oder auswählen",
+      "missing": "Bitte nehmen Sie zuerst ein Foto auf oder wählen Sie eines aus.",
       "send": "Foto senden",
       "tooLarge": "Dieses Foto ist zu groß. Bitte senden Sie eines unter 15 MB.",
       "wrongType": "Diese Datei können wir nicht verwenden. Bitte senden Sie ein JPEG-, PNG- oder WebP-Bild."

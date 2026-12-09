@@ -58,17 +58,38 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 
 _None recorded._
 
+## Copy approval
+
+- 2026-12-10: `floristInbox.photo.missing` = "Choose or take a photo first." (ORD-5). The orchestrator approved it for `en` and `en-gb` under the founder's delegation of 2026-10-31; this is recorded as delegated, not as the founder's own words. `en-gb` inherits from `en`, because a matching override would fail `i18n:check` as redundant. The `de` and `pl` values are machine drafts (`source: machine`).
+
 ## Progress
 
 One line per coherent step, newest last, written by the agent doing the work and pushed with
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10 (paused, battery): read and confirmed all three findings on main, no code changed yet. Next: ORD-2 add `trackingPhotoStorage()` in `tracking-routes.ts` (`privatePhotoStoreFrom().storage`, `StoragePlacementError` gives `undefined` so the route answers 404) and use it in `photo/route.ts`; ORD-3 pass `storage: privateStore?.storage` in the `retention.sweep` handler (`src/jobs/handlers.ts`), drop the stale comment, and test it in `tests/unit/retention-handler.test.ts` by mocking `optionalPrivateStore`; ORD-5 add `required` to `PhotoField`, a `missing` code in `PHOTO_ERRORS` (`PhotoView.tsx`) and the vendor route, plus the en message key "Choose or take a photo first".
+
+- 2026-12-10: resumed and rebased on origin/main (TASKS.md conflict on rows 583/584, both kept). ORD-2, ORD-3 and ORD-5 are committed, one commit each, with their tests. Each test went red when its fix was removed. Cheap gates were run one at a time.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #763. I re-checked all three findings on current main and each one was real.
+- **ORD-2.** `trackingPhotoStorage()` in `tracking-routes.ts` gives the R2 store over `R2_PRIVATE_BUCKET`. It returns `undefined` when R2 or the private bucket is not configured, so the photo route answers its bare 404 and does not crash.
+- **ORD-3.** The `retention.sweep` handler now passes `storage: privateStore.storage`, so a delivery photo is deleted 730 days after upload. An order under dispute keeps its photo. With no private bucket, nothing is deleted.
+- **ORD-5.** The photo input is `required`. A refusal now keeps its own reason (`wrong_type`, `too_large` or `missing`). The new `missing` message reads "Choose or take a photo first."
+
+Tests are all unit tests, 12 new:
+- `tests/unit/tracking-photo-route.test.ts`: 4.
+- `tests/unit/retention-handler.test.ts`: 5 new, and the 2 existing ones still pass.
+- `tests/unit/vendor-photo-missing.test.tsx`: 3.
+
+The fix lines were each removed or reverted once, and the matching test went red; the runs are listed in the PR's ## Self-review. I added no migration and no DB integration test, and ran no build or Playwright (on battery, per the work order).
+
+Carry-forwards (not fixed, outside the three findings):
+1. **Vendor photo POST.** With no `R2_PRIVATE_BUCKET`, `privatePhotoStoreFrom()` throws `StoragePlacementError` after a real photo is read, so the florist gets a 500. The 404 fallback is in GET only. This needs a row: show a "try again later" notice, or keep the bucket configured everywhere the portal runs.
+2. **Sweep and a stray bucket.** A `delivery_proof` row whose `bucket` is not one the R2 store declares makes `storage.delete` throw `StoragePlacementError`, which aborts the whole sweep transaction (every policy). Every writer puts photos in the private bucket today, so this is not reachable now. The tracking route's `getSignedUrl` would answer 500 for such a row in the same way.
+3. **The 730-day boundary at the database.** The boundary is checked on the rendered SQL (`uploaded_at <= $n`, bound to exactly now minus 730 days). `tests/integration/retention-sweep.test.ts` covers 731 and 700 days, dispute, and no storage, but not the exact second.
