@@ -66,6 +66,7 @@ import {
 import { logger } from "@/lib/logger";
 import { REQUEST_ID_HEADER, resolveRequestId } from "@/lib/request-id";
 import { NOINDEX_HEADER_NAME } from "@/lib/robots-headers";
+import { redactPath } from "@/lib/url-tokens";
 import {
   SEARCH_CACHE_CONTROL,
   SEARCH_LIMITED_SEGMENT,
@@ -145,7 +146,9 @@ export function proxy(request: NextRequest): NextResponse {
     ...(locale === undefined ? {} : { locale }),
   });
 
-  log.info({ method, path }, "request start");
+  // A bearer link's token is a path segment, so the logged path has it replaced (spec 018 C.10).
+  const loggedPath = redactPath(path);
+  log.info({ method, path: loggedPath }, "request start");
 
   // The non-production access gate (AC-25): 401 before anything renders, `/api/health` exempt.
   if (
@@ -164,7 +167,7 @@ export function proxy(request: NextRequest): NextResponse {
     log.info(
       {
         method,
-        path,
+        path: loggedPath,
         status: challenge.status,
         duration_ms: Date.now() - started,
       },
@@ -191,7 +194,7 @@ export function proxy(request: NextRequest): NextResponse {
     log.info(
       {
         method,
-        path,
+        path: loggedPath,
         status: refused.status,
         duration_ms: Date.now() - started,
       },
@@ -231,7 +234,7 @@ export function proxy(request: NextRequest): NextResponse {
       log.info(
         {
           method,
-          path,
+          path: loggedPath,
           status: refused.status,
           duration_ms: Date.now() - started,
         },
@@ -302,7 +305,7 @@ export function proxy(request: NextRequest): NextResponse {
   log.info(
     {
       method,
-      path,
+      path: loggedPath,
       duration_ms: Date.now() - started,
     },
     "request end",

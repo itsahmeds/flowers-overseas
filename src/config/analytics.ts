@@ -38,13 +38,19 @@ export type PageType = (typeof PAGE_TYPES)[number];
 
 /**
  * One private route: its literal segments and `:name` parameters, matched anywhere after the
- * locale segment. Every parameter segment is replaced by `:name`.
+ * locale segment. Every parameter segment is replaced by `:name`. Every bearer link route of
+ * `TOKEN_PATH_ROUTES` (`src/lib/url-tokens.ts`) is here, written out rather than imported (see
+ * above) and pinned by `tests/unit/url-tokens.test.ts` (spec 018 AC-32; TASK-589).
  */
 export const PRIVATE_ROUTES: readonly (readonly string[])[] = [
   ["track", ":token"],
+  ["plan", ":token"],
+  ["review", ":token"],
   ["r", ":code"],
+  ["invite", ":code"],
   ["basket", "restore", ":token"],
   ["basket", "unsubscribe", ":token"],
+  ["api", "basket-reminders", "unsubscribe", ":token"],
   ["account", "orders", ":reference"],
   ["account", "invoices", ":invoice"],
 ];

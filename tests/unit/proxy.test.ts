@@ -220,3 +220,36 @@ describe("the Next 16 proxy file convention (AC-11)", () => {
     ]);
   });
 });
+
+describe("no bearer link token in a request line (TASK-589, SEC-1; spec 018 C.10)", () => {
+  const SECRET = "Zx9yW8vU7tS6rQ5pO4nM3lK2jI1hG0fE_-AbCd";
+
+  it.each([
+    [`/en/track/${SECRET}`, "/en/track/:token"],
+    [`/en-gb/track/${SECRET}/photo`, "/en-gb/track/:token/photo"],
+    [`/de/plan/${SECRET}`, "/de/plan/:token"],
+    [`/pl/review/${SECRET}/stop`, "/pl/review/:token/stop"],
+    [`/en/basket/restore/${SECRET}`, "/en/basket/restore/:token"],
+    [`/en/basket/unsubscribe/${SECRET}/`, "/en/basket/unsubscribe/:token/"],
+    [
+      `/api/basket-reminders/unsubscribe/${SECRET}`,
+      "/api/basket-reminders/unsubscribe/:token",
+    ],
+    [`/en/invite/${SECRET}`, "/en/invite/[redacted]"],
+    [`/en/review%2F${SECRET}`, "/en/review/:token"],
+    ["/en/plan/cancel", "/en/plan/cancel"],
+  ])("logs %s as %s on both lines", (path, logged) => {
+    const capture = captureLogs();
+    proxy(request(`https://example.com${path}?t=${SECRET}`));
+    capture.restore();
+
+    const lines = capture.lines.map(
+      (line) => JSON.parse(line) as Record<string, unknown>,
+    );
+    expect(lines.map((line) => [line["msg"], line["path"]])).toEqual([
+      ["request start", logged],
+      ["request end", logged],
+    ]);
+    expect(capture.lines.join("")).not.toContain(SECRET);
+  });
+});
