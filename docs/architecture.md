@@ -223,6 +223,14 @@ seed/check.ts             `pnpm seed:check` — the dataset gate: the nine rule 
 messages/                 next-intl catalogues + review manifests (spec 003)
 content/i18n/             glossary and style guide per locale, the authority a native reviewer
                           reads (`plan/03` §6.6, spec 003); prose, never imported by code
+content/corridors/        the corridor guides (spec 007 §2, TASK-087/088): one human-authored
+                          markdown file per {locale}/{iso2}-{state}.md, YAML frontmatter (seo
+                          title and description, H1, intro, 8-12 FAQ items, flowers, taboos,
+                          relatedIso2, reviewed) over a >= 600-word body. Parsed by
+                          `CountryLocaleContentSchema`, gated by `pnpm corridor:check`, read at
+                          render only through `src/modules/geo/content/corpus.generated.ts`
+                          (`pnpm corridor:index`), so no page bundle carries `node:fs`.
+                          `docs/runbooks/corridor-content.md`
 content/imagery/          the locked imagery style guide and its review checklist
                           (style-guide.md), one prompt record per asset (prompts/{SKU}.json,
                           hashed into `seed/data/media.json`'s promptHash), and the intake
@@ -294,6 +302,11 @@ third exists only where `ENABLE_DEV_UI` is on), and `/` is none of them:
   are links is `src/modules/geo`'s `corridorLinkHref()`: the country registry's flag, the
   `site-links.ts` corridor id and the per-locale existence rule, which is the one predicate the
   finder, the destinations grid, the footer column and the corridor breadcrumb also ask.
+- `src/app/robots.ts`, `src/app/sitemap.xml/` and `src/app/sitemaps/` — `robots.txt`, the sitemap
+  index and its per-locale indexes and children (spec 007 §2, TASK-094). Each is one call into
+  `modules/seo` (`robotsMetadataRoute()`, `sitemapChildDocument()` and its siblings) and computes
+  nothing itself: outside an indexing environment `robots.txt` is `Disallow: /` and the index is a
+  valid empty `<sitemapindex>`, so the indexing flip (TASK-096) is configuration, not a deploy.
 - `src/app/[locale]/[segment]/[child]/[grandchild]/page.tsx` — the depth-4 shared file (spec 008
   §14 A5 one level down; TASK-110, TASK-111): the **country category**
   `/{locale}/{country}/{shopCategory}/{category}` and the **country occasion**
@@ -556,7 +569,7 @@ is `docs/runbooks/database.md`.
 | `partners` | fulfilment partners, coverage, payouts | spec 011 (application), spec 026/027 (portal), spec 030b (CRM) | **florist relationship record (TASK-441)**: `partners/crm` holds the notes, contact log, follow-ups and contact person (`partner_note`, `partner_contact_log`, `fulfillment_partner.contact_name`), staff-only RLS, text masked in `audit_log`, free text refusing emails and phone numbers (`textHasContactDetails`). Not re-exported by the `partners` barrel; imported only by `src/app/admin` |
 | `customers` | customers, recipients, consent | spec 019 | empty barrel |
 | `notifications` | email + WhatsApp senders, templates, outbox consumer | spec 017 | empty barrel |
-| `seo` | hreflang, canonical, JSON-LD builders, sitemap generators, robots | spec 007 | empty barrel |
+| `seo` | hreflang, canonical, JSON-LD builders, sitemap generators, robots | spec 007 | **the one indexability rule (TASK-090)**: `environment.ts` is `isIndexingEnvironment()` (production on the canonical host only), `indexability.ts` is `pageIndexability()` over a `PageDescriptor`, the one decision the robots meta, the header, the sitemap membership and the alternates all read (spec 007 AC-9; specs 008 to 011 register page types in `PAGE_TYPE_POLICY` instead of writing a `noindex` branch); `canonical.ts` (`canonicalFor`, `absoluteUrl`), `metadata.ts` and `transactional.ts` build the head. **Robots and sitemaps (TASK-094)**: `robots.ts` (`robotsTxt`, the `plan/02` §7 disallow list, one `Sitemap:` line) and `sitemap/` (the index, the per-locale index and the `static`, `corridors`, listing, product and editorial children, each ≤ 10 000 URLs, with real `<lastmod>`), whose `xhtml:link` set is byte-identical to the `<head>` cluster. **JSON-LD (TASK-093)**: `schema/` builds `BreadcrumbList`, `FAQPage`, `Organization`, `WebSite` (no `SearchAction`) and the later page types' nodes, rendered by `JsonLd.tsx`; no `LocalBusiness`, `FloristShop` or rating node on a corridor or hub (AC-16). DB-free, covered by `pnpm check:no-db`; the merchant feed (`merchant/`) is spec 046's |
 | `i18n` | locale config, message loading, formatters, address formatting, the locale switcher | spec 003 | **complete for spec 003**: `registry`/`routing`/`messages`/`request` (four launch locales, authored path segments, fallback-chain merge, per-route namespace subsets), `format`/`collate`/`address` (all `Intl`; `fo/no-adhoc-intl` allows nowhere else), `schemas`, `review`/`alternates` (the 5 %-unreviewed indexability gate and the hreflang set), `pseudo` (`en-XA`/`ar-XB`), `hints`, `ui/LocaleSwitcher` and `ui/LocaleSuggestionBanner*` (restyled from the tokens and wrapped in the `LiveRegion` pattern by spec 004's TASK-055 — behaviour, ARIA and the AC-28 matrix unchanged), and the import-free `error-copy.data`/`error-document` seam the two 500 boundaries read their copy, their wordmark and their way home through. Gated by `pnpm i18n:check`; no database (`pnpm check:no-db`) — the provider seam is what spec 002/012 hydrate |
 | `analytics` | Consent Mode v2 + the gated GA4 tag; GA4 event schema, consent state, server-side events | spec 004 (loader), spec 023 (events) | `AnalyticsScripts` (the inline default-denied bootstrap and the env-gated tag) |
 | `admin` | admin queries and actions | spec 012, spec 030b (finance) | **finance read model (spec 030b, TASK-439 to TASK-441)**: the **balance-fact flow** is webhook inbox, then `payments.balance_fetch` asking Stripe for the balance transactions of a charge, refund or dispute, then immutable `payment_balance_txn` rows (fee, settled amount, FX), swept hourly. `admin/finance` reads them with the order facts (`finance_order_facts`) and the owed position (`finance_partner_position`) and computes every figure in tested TypeScript (`orderMargin`, `rollUp`, `partnerMoney`); nothing is stored. Admin only (`finance.view`) |
