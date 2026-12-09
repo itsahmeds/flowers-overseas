@@ -157,9 +157,12 @@ interface PageType {
   readonly copy: readonly string[];
 }
 
-/** The sort form: the same five strings on every country-scoped listing. */
+/**
+ * The sort form: the same five strings on every country-scoped listing. The disclosure is the
+ * margin one: `ranking.margin_preference` is on by default (spec 045 §2.5; TASK-406).
+ */
 const SORT_FORM = [
-  "shop.toolbar.disclosure",
+  "shop.toolbar.disclosureWithMargin",
   "shop.sort.default",
   "shop.sort.priceAsc",
   "shop.sort.priceDesc",
