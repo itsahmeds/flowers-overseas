@@ -37,7 +37,7 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **Left open by the implementer (2026-12-10):** a reduction above about 94 % of the order (store credit at an admin-set `max_credit_share_bp` of 10 000, or a large friend offer on a small basket) makes checkout's base total negative: `src/modules/checkout/place.ts` takes `toBaseMinor(share)` (no buffer, no rounding) off the base gross, which is smaller than the buyer gross by the buffer and the rounding. `baseTotalMinor: Positive` then refuses the order (`checkout.error.unable`). Proof: GBP from PLN, 149 zl bouquet + balloon + chocolates (40.70 GBP), credit at 10 000 bp leaves 0.30 GBP; base 19 200 - toBaseMinor(4 040, 198 574) = 19 200 - 20 345 < 0. The default share (5 000 bp) with a 50 % code reaches 75 %, so it needs an admin-raised share or a friend offer near the basket's price. What the base total should be then (floor at 1, at the buyer total in base, or a share-based base reduction) is a spec 047/050 decision, so it needs its own row.
 
 ## Escalations
 
@@ -51,11 +51,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: finding re-proved on main (6 new unit cases red); band now 10 % of the lines' prices before reductions; 121/121 in `tests/unit/order-engine.test.ts`; cheap gates green. Next: PR ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+MONEY-1 is real on main and fixed. `withinFxTolerance` in `src/modules/orders/service/place.ts` keeps the same difference (`baseTotalMinor x fxRatePpm` against `buyerTotalMinor x 10^6`) but measures it against 10 % of the buyer total plus the order's discount and referral reductions, i.e. the lines' prices before reductions. This is the band on the gross totals with the base reductions taken at the rate, which is how checkout computes them, so checkout (`src/modules/checkout/place.ts`) needed no change. Tests: 12 unit cases in `tests/unit/order-engine.test.ts` (describe "TASK-579"), four built from the real `convert`, `roundToStyle`, `discountAmount`, `creditApplicable`, `allocateDiscount` and `toBaseMinor` (the finding's 50 % code, 30 % code + credit, default-max credit, PLN display to a EUR country at 40 %), plus band edges on a half-off order, a one-minor-unit order and a same-currency order; 6 were red before the fix. No integration run (no checkout change; no build, per the work order). Carry-forward: negative base total when reductions exceed about 94 % (see Carry-forwards).
