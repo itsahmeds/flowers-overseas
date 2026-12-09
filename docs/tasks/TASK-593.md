@@ -50,7 +50,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: paused (battery) after reading; ADM-2 confirmed on main (`surface.ts` `sendLink` calls `claimSend(email, { run, now })` with no `scope`, one counter for admin, buyer, florist). Next: pass `scope: \`sign_in:${config.name}\`` in `surface.ts` (no change needed in `buyer.ts`/`florist.ts`), add an integration test (buyer and florist surfaces flood the owner's address incl. case/space variants, admin still sends; admin six-send-five still holds) on a scratch PG16 from `@embedded-postgres/darwin-arm64`, then the `docs/runbooks/admin.md` recovery path. No code written yet.
 
 ## Result
 
