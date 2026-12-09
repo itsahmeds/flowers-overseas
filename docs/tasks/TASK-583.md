@@ -44,11 +44,25 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10 02:50: ORD-1 re-proved on main (next 16.4.6 `action-handler.js:426,441`, no `serverActions` in `next.config.ts`; the four rules sent `no-referrer`). Unit test red (4 of 7), fix in `transactional-headers.ts`, green.
+- 2026-12-10 02:55: e2e `tests/e2e/token-form-origin.spec.ts` (5 cases); cheap gates green; draft PR. Finished.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #765. ORD-1 is real on main and fixed: `TOKEN_FORM_REFERRER_HEADER` (`strict-origin`, the
+TASK-530 `SIGN_IN_REFERRER_POLICY`) on `/:locale/review/:token`, `/:locale/review/:token/stop`,
+`/:locale/plan/:token` and `/:locale/basket/unsubscribe/:token`; a `Referer` from those pages names
+the origin only, so the token never leaves, and the form `POST` carries the real `Origin`. Found on
+the way: `/:locale/plan/:token` also matches the public `/{locale}/plan/cancel` page (spec 049
+AC-20), whose form was broken the same way; this fixes it too. The plan receipt, basket restore,
+link-ended and the one-click unsubscribe `POST` keep `no-referrer` (no form). Tests: unit
+`token-form-referrer` (7: one per route, red on main with `no-referrer`; the form-less routes keep
+`no-referrer`), `reviews-form` T-12 updated to `strict-origin`; e2e `token-form-origin` (5), not run
+locally (CI's). No build, no Playwright locally. Deviation: spec 022a AC-12 (and its §5.4) says
+`no-referrer` on the review form; the brief's fix (strict-origin) supersedes that, as TASK-530 did
+for 018 AC-12. Spec 034 AC-16's `no-referrer` is the restore route, unchanged. Carry-forward: the review form and plan status e2e cases post from the document, not the
+form, because no e2e target carries a live signed invite or plan token; a seeded-token e2e that
+submits the real form and lands on its done page is owed.

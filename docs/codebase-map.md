@@ -26,10 +26,10 @@ with its purpose and owning spec, so you can open the two or three files the tas
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 697 |
+| `tests/unit/` | 698 |
 | `tests/integration/` | 179 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 99 |
+| `tests/e2e/` | 100 |
 | `tests/a11y/` | 23 |
 | `tests/visual/` | 28 |
 | `tests/dev-os/` | 1 |
