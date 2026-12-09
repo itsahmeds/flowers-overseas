@@ -4855,6 +4855,10 @@
     "source": "machine",
     "sourceHash": "e09f110fb9b813c271ecfcec47ed62ecb498435b8c4ca19c256178b379798500"
   },
+  "infoPages.company.register": {
+    "source": "machine",
+    "sourceHash": "6000f14997b7dafd996f0d4c01208ba11597fb3075cd4fab7dc439d589e89d9b"
+  },
   "infoPages.contact.body": {
     "source": "machine",
     "sourceHash": "8382f721141b299037f002dab96f94fa875e4e82d808f928e0ddff0d2d02acf0"

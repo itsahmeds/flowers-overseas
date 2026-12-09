@@ -9,8 +9,10 @@
  * The four assertions that matter, each of which is a compliance statement rather than a
  * styling one:
  *
- *  1. while `company.registered` is false the document contains **no** registry code, VAT id or
- *     address — and no bracketed placeholder from the design canvas either (AC-9, `plan/07` §6);
+ *  1. while `company.registered` is false (a fixture since spec 041 A-founder-2026-10-23) the
+ *     document contains **no** registry code, VAT id or address, and no bracketed placeholder
+ *     from the design canvas either (AC-9, `plan/07` §6); the committed identity prints the
+ *     colophon of spec 041 AC-36 (a) exactly, in four locales (T-38);
  *  2. `CompanySchema` refuses `registered: true` with a missing field, so the flag cannot be set
  *     without the data (AC-9's schema half; the fixture is rendered too, to prove the *other*
  *     direction: with all five fields the clauses appear);
@@ -59,27 +61,34 @@ import {
   footerView,
 } from "../../src/modules/ui/layout/footerView.ts";
 
-/** A registered OÜ, as `company.ts` will read the day the founder fills all five fields. */
+/** Another registered company (fixture): one with a VAT id issued, which ours has not. */
 const REGISTERED = {
   tradingName: "Flowers Overseas",
   registered: true,
-  legalName: "Flowers Overseas OÜ",
-  registryName: "Estonian Business Register",
-  registrationNumber: "16123456",
-  vatId: "EE102345678",
+  legalName: "Example Kwiaty sp. z o.o.",
+  registryName: "Krajowy Rejestr Sądowy",
+  registrationNumber: "0000123456",
+  vatId: "PL1234567890",
   address: {
-    lines: ["Sepapaja 6"],
-    postalCode: "15551",
-    city: "Tallinn",
-    countryIso2: "EE",
+    lines: ["ul. Przykładowa 1"],
+    postalCode: "00-001",
+    city: "Warszawa",
+    countryIso2: "PL",
   },
   contact: COMPANY.contact,
-  // Spec 041 §5.1 (TASK-182): the person and the mailbox the registered identity needs.
-  representative: COMPANY.representative,
-  supportEmail: "help@flowersoverseas.com",
+  supportEmail: "help@example.com",
   descriptionKey: COMPANY.descriptionKey,
   operatedByKey: COMPANY.operatedByKey,
 } as const;
+
+/** The pre-registration state, now a fixture only (spec 041 §14 A-founder-2026-10-23). */
+const UNREGISTERED = CompanySchema.parse({
+  tradingName: COMPANY.tradingName,
+  registered: false,
+  contact: COMPANY.contact,
+  descriptionKey: COMPANY.descriptionKey,
+  operatedByKey: COMPANY.operatedByKey,
+});
 
 function render(node: React.ReactElement, locale = "en"): string {
   return renderToStaticMarkup(
@@ -118,6 +127,12 @@ function layoutView(
 }
 
 const phase0 = render(<SiteFooter locale="en" view={layoutView("en")} />);
+const unregistered = render(
+  <SiteFooter
+    locale="en"
+    view={footerView("en", { company: UNREGISTERED, registered: false })}
+  />,
+);
 
 describe("SiteFooter: the Phase-0 colophon", () => {
   it("is one `contentinfo` landmark and nothing nested inside another", () => {
@@ -409,16 +424,16 @@ describe("AC-9: the company block tells the truth about a company that does not 
     expect(signoff).toContain(">With love, from wherever you are.</p>");
   });
 
-  it("prints no registry code, VAT id or registered address while unregistered", () => {
+  it("prints no registry code, VAT id or registered address while unregistered (fixture)", () => {
     for (const forbidden of [
       "Operated by",
-      "OÜ",
-      "Business Register",
-      "EE1",
-      "Sepapaja",
-      "Tallinn",
+      "LLC",
+      "Secretary of State",
+      "2026-002113883",
+      "Gould",
+      "82801",
     ]) {
-      expect(phase0, forbidden).not.toContain(forbidden);
+      expect(unregistered, forbidden).not.toContain(forbidden);
     }
   });
 
@@ -451,14 +466,15 @@ describe("AC-9: the company block tells the truth about a company that does not 
     expect(result.success).toBe(false);
   });
 
-  it("prints the clauses once all five exist (the `company-registered` state)", () => {
+  it("prints the clauses for another registered company, and never its VAT id (fixture)", () => {
     const company = CompanySchema.parse(REGISTERED);
     const view = footerView("en", { company, registered: true });
     const markup = render(<SiteFooter locale="en" view={view} />);
-    expect(markup).toContain("Flowers Overseas OÜ");
-    expect(markup).toContain("Sepapaja 6, 15551, Tallinn");
-    expect(markup).toContain("16123456");
-    expect(companyIdentity(company, true)?.vatId).toBe("EE102345678");
+    expect(markup).toContain(
+      "Operated by Example Kwiaty sp. z o.o., ul. Przykładowa 1, 00-001 Warszawa, Poland, 0000123456.",
+    );
+    expect(companyIdentity("en", company, true)?.vatId).toBe("PL1234567890");
+    expect(markup).not.toContain("PL1234567890");
   });
 
   it("keeps the message keys the component renders and the registry names in step", () => {
@@ -658,5 +674,68 @@ describe("spec 004 §14 A22 clause 1: our florist in the present tense (en)", ()
     expect(sentence).toMatch(/\bmakes\b/u);
     expect(sentence).toMatch(/\bhands\b/u);
     expect(sentence).not.toMatch(/\bwill\b|\bgoing to\b|'ll\b/iu);
+  });
+});
+
+describe("T-38 / spec 041 AC-36 (a), (e): the committed identity's colophon", () => {
+  const colophon = (locale: string, view = layoutView(locale)): string => {
+    const markup = render(<SiteFooter locale={locale} view={view} />, locale);
+    const match = /Operated by [^<]*\./u.exec(markup);
+    return match?.[0] ?? "";
+  };
+  const country: Record<string, string> = {
+    en: "United States",
+    "en-gb": "United States",
+    de: "Vereinigte Staaten",
+    pl: "Stany Zjednoczone",
+  };
+
+  it.each(Object.entries(country))(
+    "%s: the colophon is the LLC, its one-line address and its number, with no VAT clause",
+    (locale, name) => {
+      expect(colophon(locale)).toBe(
+        `Operated by Flowers Overseas LLC, 30 N Gould St Ste R, Sheridan, WY 82801, ${name}, 2026-002113883.`,
+      );
+      expect(
+        render(
+          <SiteFooter locale={locale} view={layoutView(locale)} />,
+          locale,
+        ),
+      ).not.toMatch(/VAT|USt|NIP/u);
+    },
+  );
+
+  it("takes the country name from Intl.DisplayNames, not from copy", () => {
+    for (const [locale, name] of Object.entries(country)) {
+      const tag = locale === "en-gb" ? "en-GB" : locale;
+      expect(
+        new Intl.DisplayNames([tag], { type: "region" }).of("US"),
+        locale,
+      ).toBe(name);
+    }
+  });
+
+  it("prints the colophon although no VAT id is issued (the removed `vatId` guard)", () => {
+    expect(COMPANY.vatId).toBeUndefined();
+    expect(companyIdentity("en")).toEqual({
+      legalName: "Flowers Overseas LLC",
+      address: "30 N Gould St Ste R, Sheridan, WY 82801, United States",
+      registrationNumber: "2026-002113883",
+      registryName: "Wyoming Secretary of State",
+    });
+  });
+
+  it("follows a `legalName` fixture, and a `vatId` fixture leaves the colophon unchanged", () => {
+    const renamed = CompanySchema.parse({
+      ...COMPANY,
+      legalName: "Renamed Flowers LLC",
+    });
+    expect(colophon("en", footerView("en", { company: renamed }))).toBe(
+      "Operated by Renamed Flowers LLC, 30 N Gould St Ste R, Sheridan, WY 82801, United States, 2026-002113883.",
+    );
+    const withVat = CompanySchema.parse({ ...COMPANY, vatId: "PL1234567890" });
+    expect(colophon("en", footerView("en", { company: withVat }))).toBe(
+      colophon("en"),
+    );
   });
 });

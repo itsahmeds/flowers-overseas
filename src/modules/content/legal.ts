@@ -25,10 +25,11 @@ import {
   type CookieRegistryEntry,
 } from "@/config/cookies";
 import { type InfoPageId, infoPage } from "@/config/info-pages";
+import type { LocaleCode } from "@/config/locales";
 import { CONSENT_POLICY_VERSION } from "@/lib/consent";
 
 import { destinationsHubHref } from "../geo/index.ts";
-import { localePath } from "../i18n/index.ts";
+import { formatAddressLine, localePath } from "../i18n/index.ts";
 
 import {
   type LegalBlock,
@@ -196,11 +197,18 @@ function legalFile(
   return undefined;
 }
 
-/** The company's printed address on one line, as the footer colophon prints it (spec 004 AC-9). */
-function addressLine(company: Company): string | undefined {
+/** The company's printed address on one line, as the footer colophon prints it (spec 041 AC-36). */
+function addressLine(company: Company, locale: string): string | undefined {
   const address = company.address;
   if (address === undefined) return undefined;
-  return [...address.lines, address.postalCode, address.city].join(", ");
+  return formatAddressLine(address, locale as LocaleCode);
+}
+
+/** What a data slot is filled from: the company, the reader's locale, and the file for errors. */
+interface SlotSource {
+  readonly company: Company;
+  readonly locale: string;
+  readonly where: string;
 }
 
 /**
@@ -208,7 +216,10 @@ function addressLine(company: Company): string | undefined {
  * mailbox; the parser already refuses one in a document that exists before that, so reaching
  * `undefined` here is a corpus error, thrown rather than printed as an empty slot.
  */
-function tokenValue(token: LegalToken, company: Company): string | undefined {
+function tokenValue(
+  token: LegalToken,
+  { company, locale }: SlotSource,
+): string | undefined {
   switch (token) {
     case "phone":
       return company.contact.phoneDisplay;
@@ -221,7 +232,7 @@ function tokenValue(token: LegalToken, company: Company): string | undefined {
     case "registrationNumber":
       return company.registrationNumber;
     case "address":
-      return addressLine(company);
+      return addressLine(company, locale);
     case "supportEmail":
       return company.supportEmail;
   }
@@ -229,16 +240,15 @@ function tokenValue(token: LegalToken, company: Company): string | undefined {
 
 function fillSpans(
   spans: readonly LegalSpan[],
-  company: Company,
-  where: string,
+  source: SlotSource,
 ): readonly LegalSpan[] {
   return spans.map((span) => ({
     bold: span.bold,
     text: span.text.replaceAll(/\{([A-Za-z]+)\}/gu, (_match, name: string) => {
-      const value = tokenValue(name as LegalToken, company);
+      const value = tokenValue(name as LegalToken, source);
       if (value === undefined) {
         throw new Error(
-          `${where}: the data slot \`{${name}}\` has no value in company.ts; no page may print an empty slot (spec 041 AC-11)`,
+          `${source.where}: the data slot \`{${name}}\` has no value in company.ts; no page may print an empty slot (spec 041 AC-11)`,
         );
       }
       return value;
@@ -246,23 +256,19 @@ function fillSpans(
   }));
 }
 
-function blockView(
-  block: LegalBlock,
-  company: Company,
-  where: string,
-): LegalBlockView {
+function blockView(block: LegalBlock, source: SlotSource): LegalBlockView {
   switch (block.kind) {
     case "paragraph":
       return {
         kind: "paragraph",
-        spans: fillSpans(block.spans, company, where),
+        spans: fillSpans(block.spans, source),
       };
     case "subheading":
       return { kind: "subheading", text: block.text };
     case "list":
       return {
         kind: "list",
-        items: block.items.map((item) => fillSpans(item, company, where)),
+        items: block.items.map((item) => fillSpans(item, source)),
       };
     case "directive":
       return { kind: block.name };
@@ -326,7 +332,9 @@ export function legalDocumentView(
     sections.push({
       id: section.id,
       heading: section.heading,
-      blocks: section.blocks.map((block) => blockView(block, company, where)),
+      blocks: section.blocks.map((block) =>
+        blockView(block, { company, locale, where }),
+      ),
     });
   }
   const has = (kind: LegalBlockView["kind"]) =>
@@ -342,7 +350,7 @@ export function legalDocumentView(
   }
 
   const { legalName, registryName, registrationNumber, supportEmail } = company;
-  const address = addressLine(company);
+  const address = addressLine(company, locale);
   const facts =
     has("facts") &&
     legalName !== undefined &&

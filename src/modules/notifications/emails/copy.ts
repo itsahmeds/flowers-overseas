@@ -17,7 +17,7 @@ import { createTranslator } from "next-intl";
 import { COMPANY, isCompanyRegistered } from "@/config/company";
 import { TRADING_NAME } from "@/config/company.data";
 import type { LocaleCode } from "@/config/locales";
-import { loadMessages } from "@/modules/i18n";
+import { formatAddressLine, loadMessages } from "@/modules/i18n";
 
 import { fragment, type SafeHtml, text } from "./html";
 import type { EmailFrame } from "./layout";
@@ -28,6 +28,8 @@ type Values = Readonly<Record<string, string | number>>;
 /** A translator over the email namespaces that takes a key held as data. */
 export interface EmailTranslator {
   (key: string, values?: Values): string;
+  /** The reader's locale: the trader identity line names the company's country in it. */
+  readonly locale: LocaleCode;
   /** A message with tags, each tag's chunks returned as they are (plain text). */
   plain(key: string, values?: Values): string;
 }
@@ -75,6 +77,7 @@ export function emailTranslator(locale: LocaleCode): EmailTranslator {
     {
       plain: (key: string, values?: Values) =>
         markup(key, { ...values, strong: untag, b: untag }),
+      locale,
     },
   );
 }
@@ -128,7 +131,7 @@ export function floristFooterText(t: EmailTranslator): string {
 
 /**
  * The trader identity line, or null while the company is not registered (the colophon's rule,
- * `src/modules/ui/layout/footerView.ts`: the address printed inline, joined with ", ").
+ * `src/modules/ui/layout/footerView.ts`: the address on one line through `formatAddressLine()`).
  */
 function operatedBy(t: EmailTranslator): string | null {
   if (!isCompanyRegistered()) return null;
@@ -142,7 +145,7 @@ function operatedBy(t: EmailTranslator): string | null {
   }
   return t(COMPANY.operatedByKey, {
     legalName,
-    address: [...address.lines, address.postalCode, address.city].join(", "),
+    address: formatAddressLine(address, t.locale),
     registrationNumber,
   });
 }

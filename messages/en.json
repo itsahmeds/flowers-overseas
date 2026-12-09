@@ -1347,7 +1347,8 @@
       "untranslated": "This translation has not been checked yet. If it differs from the English version, the English version applies."
     },
     "company": {
-      "detailsToFollow": "Flowers Overseas LLC is registered in Wyoming, USA. We will publish its full company details on this page before our first order."
+      "detailsToFollow": "Flowers Overseas LLC is registered in Wyoming, USA. We will publish its full company details on this page before our first order.",
+      "register": "Register: {registryName}"
     },
     "contact": {
       "heading": "Talk to us",
