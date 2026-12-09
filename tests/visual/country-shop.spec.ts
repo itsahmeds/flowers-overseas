@@ -80,8 +80,9 @@ for (const { name, viewport } of CASES) {
     expect(response?.status(), SHOP_URL).toBe(200);
     await expect(page.locator("[data-fo-listing-grid]")).toBeVisible();
     // The photographs come from the media bucket since TASK-138, so they have to be waited for
-    // rather than assumed painted.
-    await settleImages(page);
+    // rather than assumed painted. All of `main`'s, not only the started ones: at 390 px the
+    // lower cards are lazy and would be photographed as their blurred placeholders (TASK-574).
+    await settleImages(page, "main");
     // The occasion table's body rows come from today's date; out of the layout, the intro below
     // it sits at the same offset on every day (`./dated-blocks.css`). The header stays put so the
     // breadcrumb is in the picture (`./static-header.css`).

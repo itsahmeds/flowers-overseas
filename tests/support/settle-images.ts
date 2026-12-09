@@ -40,6 +40,9 @@
  * rule is narrower on purpose: it waits only for images that have **started** (`currentSrc` set)
  * and ignores lazy ones nobody triggered. Waiting for those would mean deciding to load images
  * the committed baselines were recorded without, which is a pixel change dressed as a test fix.
+ * A spec that photographs a tall `main` passes `"main"` as the selector instead, so every image
+ * in the picture is loaded (TASK-574: `country-shop-mobile` and the payment states were shot with
+ * blurred or empty boxes while page mode left their lower images unrequested).
  *
  * ## The three states, and only one of them is this helper's to report
  *
@@ -104,6 +107,13 @@ export async function settleImages(
         images = [...document.images].filter(
           (image) => image.currentSrc !== "",
         );
+        // A started image can still be a deferred lazy one: the browser picked its source during
+        // the scroll above, and the intersection that would fetch it is judged only back at the
+        // top, where it is far away. Run 48222679681 waited 20 s on 14 such `384.avif` cards on
+        // `/en-gb` whose objects answer 200 in 0.2 s (TASK-574). `eager` fetches them; an image
+        // already loaded or in flight is unchanged by it, so the only pixels this can move are
+        // those of a page the helper would otherwise have thrown on.
+        for (const image of images) image.loading = "eager";
       } else {
         const element = document.querySelector(target);
         if (element === null) {

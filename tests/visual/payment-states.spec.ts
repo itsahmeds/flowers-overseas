@@ -15,6 +15,7 @@ import {
   PAYMENT_HARNESS_STATES,
   STEP_THREE_STATES,
 } from "../../src/app/(dev)/dev/components/payment-state-names";
+import { settleImages } from "../support/settle-images.ts";
 import { routeStripeJsDouble } from "../support/stripe-js-double";
 
 const LOCALES = ["en-gb", "pl", "ar-XB"] as const;
@@ -31,6 +32,8 @@ for (const locale of LOCALES) {
     test(`payment states in ${locale} at ${String(viewport.width)}px match payment-${locale}-*-${name}`, async ({
       page,
     }) => {
+      // Seven pages, each now waiting for its photograph, in one test.
+      test.slow();
       await routeStripeJsDouble(page, { wallets: {}, delayMs: 0 });
       await page.setViewportSize(viewport);
       for (const state of PAYMENT_HARNESS_STATES) {
@@ -43,6 +46,9 @@ for (const locale of LOCALES) {
         if ((STEP_THREE_STATES as readonly string[]).includes(state)) {
           await expect(page.locator("[data-fo-pay-button]")).toBeVisible();
         }
+        // The "Your order" card's photograph is a lazy media-origin image: without this it was
+        // photographed as an empty box (TASK-574).
+        await settleImages(page, "main");
         await expect(page.locator("main")).toHaveScreenshot(
           `payment-${locale}-${state}-${name}.png`,
         );

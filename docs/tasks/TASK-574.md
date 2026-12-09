@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: specs fixed (`country-shop` and `payment-states` settle every image in `main`; page mode promotes started lazy images to eager for the laptop shots). Next: `visual:baselines` run on the PR, look, commit.
 
 ## Result
 
