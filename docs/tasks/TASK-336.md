@@ -35,7 +35,39 @@ _None yet._
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-09, to the orchestrator (founder decision if it changes T-34's layer), **open**. The
+  brief's own stop clause fired: the local, database-backed `next start` the 2026-12-09 ruling
+  names cannot use the fake provider for the pay step, and it has no harness clock. Evidence on
+  `origin/main` (befdf18d1):
+  1. **No fake pay step in a served app.** `ensureStripePaymentSteps()`
+     (`src/modules/payments/wiring.ts:79`) registers the `test` step over `createStripeProvider`
+     only, and only when both Stripe keys are set; `FakePaymentProvider`
+     (`src/modules/payments/fake/index.ts`) is imported by tests alone, never by `src/app` or the
+     jobs. The adapter's host is the constant `STRIPE_API_BASE = "https://api.stripe.com/v1"`
+     (`src/modules/payments/stripe/version.ts:14`), so a placeholder `sk_test_` key sends the
+     intent to Stripe and fails. A `test` order cannot be placed on the served app without Stripe
+     test keys (TASK-256, founder action).
+  2. **No app clock the harness can pin.** Every `now` seam defaults to `new Date()` (e.g.
+     `src/modules/orders/routing/route.ts:122`, `src/modules/payments/production.ts:187`,
+     `src/modules/orders/florist-actions/commands.ts:351`); no env key or internal route sets it,
+     and pg-boss and SQL `now()` read the database clock. With the wall clock at 2026-12-09, the
+     checkout refuses 2026-10-16 as a delivery date, the 10:00 vs 05:00 mutation cannot be shown,
+     and offer one's timeout needs the clock to move 60 minutes inside the run.
+  3. The capturing mailer is per-process memory (`src/modules/notifications/mailer.ts:10`); this is
+     workable (the outbox and jobs run in the web process through `POST /api/internal/jobs/tick`),
+     so it is not a blocker on its own.
+
+  **Options.** (a) A new task (spec amendment to 013 §12 "Environments" and 016 AC-34) adds two
+  test-only seams, each refused in `staging` and `production` by `env.schema.ts`: `PAYMENT_PROVIDER=fake`
+  (the `test` step over a provider whose state survives across requests, a card path with no
+  Stripe.js, and a secret-gated read of its call log for the capture spy), and a harness clock
+  (`APP_CLOCK` plus a secret-gated route to set and advance it, threaded through every `now` the
+  journey touches, the job scheduler included); TASK-336 then runs on them. (b) Re-layer T-34 now
+  as an in-process journey (Vitest on a scratch PG16: `FakePaymentProvider` spy, injected clock at
+  10:00 and 05:00, capturing mailer, `demoRoute` spy, the real outbox dispatcher and job handlers,
+  florist two's one-tap token verified through the sign-in core), keeping the browser run for
+  TASK-266 on Stripe test keys. (c) Wait for TASK-256's keys and a PR environment. Nothing was
+  built; the row is `blocked` until one is chosen.
 
 ## Progress
 
@@ -43,11 +75,14 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: read the brief, spec 016 AC-34/T-34/§12, the e2e harness (`playwright.config.ts`,
+  `ci.yml` e2e job, `serve.sh`, `tests/support/checkout-e2e.ts`) and the payment wiring; the
+  stop clause fired (see Escalations). No code written; row `blocked`. Next: the option chosen.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Nothing shipped: escalated on 2026-12-09 before any code (see Escalations). The draft PR carries
+the question only. No build slot taken, no server or Postgres started.
