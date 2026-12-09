@@ -412,7 +412,8 @@ describe(
       expect(feed?.exclusions).toEqual([{ sku: SKU, reason: "no_offer" }]);
     });
 
-    it("term 6: a preselected peak day whose total is not the visible price is `no_offer`", async () => {
+    // Spec 046 §14 A-orchestrator-2026-12-09l: spec 024 AC-11 wins, the item is the visible total.
+    it("term 6: a preselected peak day yields the item at the visible total, surcharge included", async () => {
       operational();
       const view = await withActivePartnersProvider(partnered, () =>
         productView(IDENTITY, {
@@ -421,13 +422,32 @@ describe(
           now: PEAK,
         }),
       );
-      // The arrangement itself: the peak day is preselected and carries a surcharge.
-      expect(view?.selectedDate).toBe(PEAK_DAY);
-      expect(
-        view?.delivery.dates.find((date) => date.date === PEAK_DAY)?.surcharge,
-      ).toBeDefined();
-      expect(await reasonWhen(() => undefined, { now: PEAK })).toEqual([
-        { sku: SKU, reason: "no_offer" },
+      if (view === undefined) throw new Error(`${SKU} to PL must be a page`);
+      const surcharge = view.delivery.dates.find(
+        (date) => date.date === PEAK_DAY,
+      )?.surcharge;
+      const tier = view.tiers.find(
+        (candidate) => candidate.tierKey === view.selectedTierKey,
+      );
+      if (surcharge === undefined || tier === undefined) {
+        throw new Error("the peak day must be surcharged on the selected size");
+      }
+      const node = productOfferNode(view, { baseUrl: ORIGIN }) as {
+        offers: { price: string; priceCurrency: string };
+      };
+      // The arrangement itself: the peak day is preselected and its Offer is the surcharged total.
+      expect(view.selectedDate).toBe(PEAK_DAY);
+      expect(node.offers.price).toBe(
+        moneyDecimalString({
+          amountMinor: tier.price.amountMinor + surcharge.amountMinor,
+          currency: tier.price.currency,
+        }),
+      );
+
+      const feed = await build({ now: PEAK });
+      expect(feed.exclusions).toEqual([]);
+      expect(feed.items.map((item) => item.price)).toEqual([
+        { value: node.offers.price, currency: node.offers.priceCurrency },
       ]);
     });
 

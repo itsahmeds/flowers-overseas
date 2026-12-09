@@ -26,6 +26,15 @@ Do not touch `catalog-barrel`, `admin-scans`, the codebase-map size limit or the
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-09 (implementer, left open):** (1) `docs/decisions-log.md` is not collected in this PR:
+  `docs/decisions/README.md` says only the bot on `main` runs `pnpm decisions:log` and a pull
+  request never edits the log (`--lint` passes; `--check` was already behind on main before this
+  branch). (2) Spec 046 §13 Q8 (standard price instead of peak price in the feed) stays the
+  founder's, with spec 009, by 1 February 2027. (3) No local CLS measurement: the probe sits where
+  it did, with the same logic and stylesheet, so step 3's first paint cannot move; CI's `visual`
+  and Lighthouse runs on the head are the measurement of record. (4) `PUBLIC_CLIENT` also holds
+  TASK-549's admin island `ImportPhotoDrop.tsx` under the same pattern; the 001 amendment records
+  it and leaves it.
 
 ## Escalations
 
@@ -39,11 +48,26 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: ruling 1 test (merchant-feed term 6) and ruling 4 code (`WalletProbe`, constant
+  `WALLET_PROBE_SCRIPT`, flags on `data-fo-wallet-flags`) with tests, red then green; spec
+  amendments 046 -09l, 050 -09m, 001 -09n, 004 -09o; decision file; specs index and map
+  regenerated; rulings 2 and 3 were already built by TASK-545 (#666), proved by mutation here.
+  Next: gates, PR ready.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#742](https://github.com/itsahmeds/flowers-overseas/pull/742) applies the four rulings of
+2026-12-09. **1** (spec 046 §14 A-orchestrator-2026-12-09l, §8 and T-10 amended): the merchant-feed
+term 6 test now asserts the peak-day item at the visible total, equal to `productOfferNode(view)`'s
+price (264.00 PLN on the fixture); code unchanged. **2** (spec 050 -09m) and **3** (spec 001
+AC-53 amended, -09n): the code and tests were already on main from TASK-545; this PR adds the
+amendments and proves the tests by mutation on a scratch Postgres 16 (AC-20 4/4) and in unit.
+**4** (spec 004 A2 amended, -09o): the probe moved into `WalletProbe.tsx` with a constant body that
+reads its flags from its own `data-fo-wallet-flags`; `consent-bootstrap.test.tsx` names it, refuses
+a third writer or `next/script`, a second renderer, and capability probing anywhere else. Tests:
+unit, merchant-feed 32, consent-bootstrap 21 (+3), express-checkout-panel 55 (+1); integration,
+checkout-referrals 4. No build slot taken: DOM order, CSS and probe logic are unchanged, so CLS
+cannot move; CI's browser jobs on the head measure it. No new copy keys, no migration.

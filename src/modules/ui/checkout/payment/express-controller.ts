@@ -44,11 +44,14 @@ export const EXPRESS_BUTTON_HEIGHT = 54;
 export const EXPRESS_BUTTON_RADIUS = `${String(EXPRESS_BUTTON_HEIGHT / 2)}px`;
 
 /**
- * The attribute the pre-paint script (`walletSlotsScript`) writes on itself: how many wallet
+ * The attribute the pre-paint probe (`WALLET_PROBE_SCRIPT`) writes on itself: how many wallet
  * buttons this browser could show, `0`, `1` or `2`. The stylesheet (`globals.css`, "Express
  * panel") sizes or removes the panel from it before the first paint, and the island reads it.
  */
 export const WALLET_SLOTS_ATTRIBUTE = "data-fo-wallet-slots";
+
+/** The attribute the probe reads its flags from (`walletFlagsValue`), on its own element. */
+export const WALLET_FLAGS_ATTRIBUTE = "data-fo-wallet-flags";
 
 /** The three wallet flags (`payments.method.apple_pay`, `.google_pay`, `.link`). */
 export interface ExpressMethodFlags {
@@ -308,21 +311,29 @@ export function expressSlots(methods: ExpressMethodFlags): 1 | 2 {
 }
 
 /**
- * The inline script step 3 runs before the panel is parsed, so before the first paint: from what
- * this browser offers (`ApplePaySession`, the Payment Request API, which Link and Google Pay need)
- * and the flags, how many buttons it could show, written on the script as
- * `WALLET_SLOTS_ATTRIBUTE`. It errs towards showing: a browser it cannot rule out keeps the
- * space reserved, and Stripe's own answer decides after load. It reads and stores nothing about
- * the buyer and sends nothing.
+ * `WALLET_FLAGS_ATTRIBUTE`'s value: one word per wallet that is on (`apple-pay`, `google-pay`,
+ * `link`), space separated, so the probe's body never changes with the flags.
  */
-export function walletSlotsScript(methods: ExpressMethodFlags): string {
-  const flags = JSON.stringify({
-    applePay: methods.applePay,
-    googlePay: methods.googlePay,
-    link: methods.link,
-  });
-  return `(function(s,m){var w=window,n;try{var a=w.ApplePaySession,p=typeof w.PaymentRequest==="function",ap=false;if(m.applePay&&typeof a==="function"){try{ap=a.canMakePayments()===true}catch(e){}}var gp=m.googlePay&&p&&typeof a!=="function";n=(m.link&&p?1:0)+(ap||gp?1:0)}catch(e){return}if(s)s.setAttribute(${JSON.stringify(WALLET_SLOTS_ATTRIBUTE)},String(n))})(document.currentScript,${flags})`;
+export function walletFlagsValue(methods: ExpressMethodFlags): string {
+  return [
+    methods.applePay ? "apple-pay" : null,
+    methods.googlePay ? "google-pay" : null,
+    methods.link ? "link" : null,
+  ]
+    .filter((word) => word !== null)
+    .join(" ");
 }
+
+/**
+ * The inline script step 3 runs before the panel is parsed, so before the first paint (spec 004
+ * §14 A-orchestrator-2026-12-09o): from what this browser offers (`ApplePaySession`, the Payment
+ * Request API, which Link and Google Pay need) and the flags on its own `WALLET_FLAGS_ATTRIBUTE`,
+ * how many buttons it could show, written on the script as `WALLET_SLOTS_ATTRIBUTE`. The body is
+ * constant: only the attribute varies. It errs towards showing: with no flags attribute, or a
+ * browser it cannot rule out, the space stays reserved and Stripe's own answer decides after load.
+ * It reads and stores nothing about the buyer and sends nothing.
+ */
+export const WALLET_PROBE_SCRIPT = `(function(s){var w=window,f,n;if(!s)return;f=s.getAttribute(${JSON.stringify(WALLET_FLAGS_ATTRIBUTE)});if(f===null)return;f=" "+f+" ";function on(k){return f.indexOf(" "+k+" ")>=0}try{var a=w.ApplePaySession,p=typeof w.PaymentRequest==="function",ap=false;if(on("apple-pay")&&typeof a==="function"){try{ap=a.canMakePayments()===true}catch(e){}}var gp=on("google-pay")&&p&&typeof a!=="function";n=(on("link")&&p?1:0)+(ap||gp?1:0)}catch(e){return}s.setAttribute(${JSON.stringify(WALLET_SLOTS_ATTRIBUTE)},String(n))})(document.currentScript)`;
 
 /** The pre-paint answer on `script`, or `null` when the script did not run (no JavaScript, CSP). */
 export function walletSlotsHint(script: Element | null): number | null {

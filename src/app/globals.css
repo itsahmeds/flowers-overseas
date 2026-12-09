@@ -1833,7 +1833,7 @@ details[data-fo-menu][data-fo-closing] [data-fo-menu-scrim],
   }
 }
 
-/* Step 3's express panel, from the pre-paint answer of `walletSlotsScript` (spec 013 X.9, G5;
+/* Step 3's express panel, from the pre-paint answer of `WALLET_PROBE_SCRIPT` (spec 013 X.9, G5;
    TASK-422). The script sits directly before the panel's area and says how many wallet buttons
    this browser could show: none removes the panel and its divider before the first paint, one
    reserves one button's space. With no answer (no JavaScript, a blocked script) the island's own

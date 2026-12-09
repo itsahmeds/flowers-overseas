@@ -41,6 +41,11 @@ import {
 } from "../../src/lib/env.schema";
 import { MEDIA_ORIGIN } from "../../src/lib/media-origin";
 import { AnalyticsScripts, ga4TagUrl } from "../../src/modules/analytics";
+import {
+  WALLET_FLAGS_ATTRIBUTE,
+  WALLET_PROBE_SCRIPT,
+} from "../../src/modules/ui/checkout/payment/express-controller";
+import { WalletProbe } from "../../src/modules/ui/checkout/payment/WalletProbe";
 
 const repoRoot = resolve(__dirname, "../..");
 
@@ -261,11 +266,15 @@ describe("where it is mounted", () => {
     );
   });
 
-  it("is the only place in `src/` that emits an executable inline script", () => {
+  it("is the only application inline script in `src/`, beside step 3's wallet probe", () => {
     // Asserted by walking `src/`, not by reading the one file we hope is the only one: the claim
     // in §5.2, in the CSP comment and in the register is that the application has exactly one
     // inline script, and a second `dangerouslySetInnerHTML` anywhere would silently invalidate
     // the hash-based `script-src` (`/review 28` item 2).
+    //
+    // Spec 004 §14 A-orchestrator-2026-12-09o allows one more, by name: checkout step 3's nonced
+    // pre-paint wallet probe, `WalletProbe.tsx`, whose body is constant (asserted below). Any
+    // third writer fails here, and so does a `next/script` import, the other way to inline one.
     //
     // `src/modules/seo/schema/JsonLd.tsx` is the second — and only other — writer of inline
     // markup, and it is **not** a script (spec 007 AC-15, TASK-093): its element carries
@@ -283,12 +292,59 @@ describe("where it is mounted", () => {
     ).toStrictEqual([
       "src/modules/analytics/ui/AnalyticsScripts.tsx",
       "src/modules/seo/schema/JsonLd.tsx",
+      "src/modules/ui/checkout/payment/WalletProbe.tsx",
     ]);
+    expect(
+      sourceFilesUnder(resolve(repoRoot, "src"))
+        .filter((file) => readFileSync(file, "utf8").includes("next/script"))
+        .map((file) => relative(repoRoot, file)),
+    ).toStrictEqual([]);
 
     const jsonLd = readFileSync(
       resolve(repoRoot, "src/modules/seo/schema/JsonLd.tsx"),
       "utf8",
     );
     expect(jsonLd).toContain('type="application/ld+json"');
+  });
+});
+
+describe("step 3's wallet probe, the one other inline script (spec 004 §14 A-orchestrator-2026-12-09o)", () => {
+  const sources = sourceFilesUnder(resolve(repoRoot, "src"));
+  const probe = (methods: Parameters<typeof WalletProbe>[0]["methods"]) =>
+    renderToStaticMarkup(<WalletProbe methods={methods} nonce="bm9uY2U=" />);
+  const body = (html: string) =>
+    /<script[^>]*>([\s\S]*?)<\/script>/u.exec(html)?.[1];
+
+  it("is one nonced script whose body is constant; the flags ride on its own data- attribute", () => {
+    const allOn = probe({ applePay: true, googlePay: true, link: true });
+    const linkOnly = probe({ applePay: false, googlePay: false, link: true });
+    for (const html of [allOn, linkOnly]) {
+      expect(html.match(/<script/gu)).toHaveLength(1);
+      expect(html).toContain(' nonce="bm9uY2U="');
+      expect(body(html)).toBe(WALLET_PROBE_SCRIPT);
+    }
+    expect(allOn).toContain(
+      `${WALLET_FLAGS_ATTRIBUTE}="apple-pay google-pay link"`,
+    );
+    expect(linkOnly).toContain(`${WALLET_FLAGS_ATTRIBUTE}="link"`);
+  });
+
+  it("is rendered by checkout step 3's express area alone", () => {
+    expect(
+      sources
+        .filter((file) => readFileSync(file, "utf8").includes("<WalletProbe"))
+        .map((file) => relative(repoRoot, file)),
+    ).toStrictEqual(["src/app/[locale]/(checkout)/_views/PayStep.tsx"]);
+  });
+
+  it("is the only payment-capability probe: never in the consent bootstrap, nowhere else in `src/`", () => {
+    const probing = /ApplePaySession|PaymentRequest|canMakePayment/u;
+    expect(CONSENT_BOOTSTRAP_SCRIPT).not.toMatch(probing);
+    expect(WALLET_PROBE_SCRIPT).toMatch(probing);
+    expect(
+      sources
+        .filter((file) => probing.test(readFileSync(file, "utf8")))
+        .map((file) => relative(repoRoot, file)),
+    ).toStrictEqual(["src/modules/ui/checkout/payment/express-controller.ts"]);
   });
 });
