@@ -377,13 +377,15 @@ export function syncCopyLocale(options: {
 }
 
 /**
- * `pnpm i18n:draft --restamp-copy <entity>:<key> ...` for one drafted locale (spec 006 §14
- * A-orchestrator-2026-12-09b, ruling 3): for each **listed** row that is a machine draft and
- * unreviewed, re-flow its closing sentence from the locale's key for its entity and set its
- * `sourceHash` to the current `en` row's; every other byte of the row stays. A listed row that is
- * `human` or `reviewed: true` is left as it is and reported `stale` when its source or sentence
- * moved, as a draft run reports it. An unlisted row is never touched, and the draft provider is
- * never called. Refuses to run without a list, or with a listed row the locale does not have.
+ * `pnpm i18n:draft --restamp-copy <entity>:<key> ...` for one locale other than `en` (spec 006
+ * §14 A-orchestrator-2026-12-09b, ruling 3, as the orchestrator extended it on 2026-12-09 for
+ * TASK-269): for each **listed** row that is unreviewed, `machine` or `human`, re-flow its closing
+ * sentence from the locale's key for its entity and set its `sourceHash` to the current `en` row's;
+ * every other byte of the row stays, `translationStatus` and `reviewed` included. A listed row
+ * with `reviewed: true` is left as it is and reported `stale` when its source or sentence moved,
+ * as a draft run reports it. An unlisted row is never touched, and the draft provider is never
+ * called. Refuses to run without a list, or with a listed row `en` does not have; a listed row
+ * this locale does not carry (an `en-gb` override set is thin) is skipped.
  */
 export function restampCopyLocale(options: {
   readonly root: string;
@@ -394,9 +396,9 @@ export function restampCopyLocale(options: {
 }): CopyDraftReport {
   const { root, locale } = options;
   const dryRun = options.dryRun ?? false;
-  if (!(COPY_DRAFT_LOCALES as readonly string[]).includes(locale)) {
+  if (locale === COPY_SOURCE_LOCALE) {
     throw new Error(
-      `--restamp-copy restamps a drafted locale (${COPY_DRAFT_LOCALES.join(", ")}), not \`${locale}\``,
+      `--restamp-copy never restamps \`${COPY_SOURCE_LOCALE}\`: its rows are the source every hash is taken over`,
     );
   }
   if (options.rows.length === 0) {
@@ -413,14 +415,14 @@ export function restampCopyLocale(options: {
       : [{ entity, source, existing }];
   });
   const known = new Set(
-    files.flatMap(({ existing }) =>
-      existing.map((row) => copyRowKey(row.entity, row.key)),
+    files.flatMap(({ source }) =>
+      source.map((row) => copyRowKey(row.entity, row.key)),
     ),
   );
   const unknown = options.rows.filter((id) => !known.has(id));
   if (unknown.length > 0) {
     throw new Error(
-      `--restamp-copy: \`${locale}\` has no row ${unknown.join(", ")}`,
+      `--restamp-copy: \`${COPY_SOURCE_LOCALE}\` has no row ${unknown.join(", ")}`,
     );
   }
 
@@ -445,13 +447,13 @@ export function restampCopyLocale(options: {
   };
 }
 
-/** One listed row of `restampCopyLocale`: restamped, kept as it is, or protected and stale. */
+/** One listed row of `restampCopyLocale`: restamped, kept as it is, or reviewed and stale. */
 function restampRow(
   row: SeedCopy,
   sentence: string,
   hash: string,
 ): { readonly row: SeedCopy; readonly action: CopyDraftAction } {
-  if (protectedRow(row)) {
+  if (row.reviewed) {
     const fresh =
       row.sourceHash === hash && keepFreshRow(row, sentence) === row;
     return { row, action: fresh ? "kept" : "stale" };
@@ -558,7 +560,7 @@ export function formatCopyDraftReport(report: CopyDraftReport): string {
           .filter((outcome) => outcome.action !== "kept")
           .map(
             (outcome) =>
-              `${file.path}#${outcome.key}: ${outcome.action === "written" ? (file.written ? "restamped" : "would restamp") : "stale (human or reviewed, left as it is)"}`,
+              `${file.path}#${outcome.key}: ${outcome.action === "written" ? (file.written ? "restamped" : "would restamp") : "stale (reviewed, left as it is)"}`,
           ),
       ),
       `${report.locale}: closing sentence from ${keys} and the \`en\` sourceHash, on the listed rows only; the draft provider was not called`,

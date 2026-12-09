@@ -91,6 +91,11 @@ const DE_SENTENCE = DE_CATALOG.floristSentence;
 const HUB_SENTENCE = messages.catalog.hubFloristSentence;
 /** `en`'s two closing sentences, and `de`'s. */
 const EN_CLOSING = { product: SENTENCE, hub: HUB_SENTENCE } as const;
+/**
+ * `en-gb` overrides that are `reviewed: true` and whose English B2 moved: never restamped, so they
+ * keep their old `sourceHash` until the orchestrator re-records them (TASK-269 carry-forward).
+ */
+const REREVIEW_269: ReadonlySet<string> = new Set(["occasion:apology"]);
 const DE_CLOSING = {
   product: DE_SENTENCE,
   hub: DE_CATALOG.hubFloristSentence,
@@ -648,8 +653,17 @@ describe("AC-5: `en-gb` ships only as differing overrides", () => {
           row.seoTitle !== en?.seoTitle,
           row.seoDescription !== en?.seoDescription,
         ]).toContain(true);
-        // It is the *English* row it is drifting from, so it stores the English hash.
-        expect(row.sourceHash).toBe(en === undefined ? "" : copySourceHash(en));
+        // It is the *English* row it is drifting from, so it stores the English hash, except a
+        // reviewed override whose English B2 moved: the restamp never touches a reviewed row
+        // (ruling of 2026-12-09, TASK-269), so it carries its old hash until it is re-recorded.
+        const hash = en === undefined ? "" : copySourceHash(en);
+        if (REREVIEW_269.has(`${entity}:${row.key}`)) {
+          expect(row.reviewed).toBe(true);
+          expect(row.sourceHash).not.toBe(hash);
+          expect(row.descriptionMd?.endsWith(HUB_SENTENCE)).toBe(true);
+        } else {
+          expect(row.sourceHash, `${entity}:${row.key}`).toBe(hash);
+        }
       }
     }
   });
@@ -1179,8 +1193,12 @@ describe("T-34: hub intros close with `catalog.hubFloristSentence`, products wit
   });
 });
 
-describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing else", () => {
-  /** A tree whose `en` bouquet intro moved and whose `de` bouquet intro is an unreviewed machine draft ending with the old sentence. */
+describe("T-35: `--restamp-copy` restamps the listed unreviewed rows and nothing else", () => {
+  /**
+   * A tree whose `en` bouquet intro moved; in `de`, the bouquet intro is an unreviewed machine
+   * draft and the tulips intro an unreviewed human one, both ending with the old sentence, the
+   * roses intro is reviewed, and the unlisted plant intro is stale.
+   */
   function movedTree(): string {
     const root = copyTree();
     editCopyRow(root, "en", "category", "bouquet", (row) => ({
@@ -1195,8 +1213,19 @@ describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing el
       ),
       translationStatus: "machine",
     }));
+    editCopyRow(root, "de", "category", "tulips", (row) => ({
+      ...row,
+      descriptionMd: replaceTrailingSentence(
+        String(row.descriptionMd),
+        DE_SENTENCE,
+      ),
+      sourceHash: "4".repeat(64),
+    }));
     editCopyRow(root, "de", "category", "roses", (row) => ({
       ...row,
+      reviewed: true,
+      reviewedBy: "native reviewer",
+      reviewedAt: "2026-12-01T00:00:00Z",
       sourceHash: "2".repeat(64),
     }));
     editCopyRow(root, "de", "category", "plant", (row) => ({
@@ -1232,7 +1261,7 @@ describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing el
     expect(copyBytes(root, "de", "category")).toBe(before);
   });
 
-  it("restamps a listed machine row, keeps a listed human row and every unlisted row byte for byte, and never calls the provider", () => {
+  it("restamps listed unreviewed machine and human rows, keeps a listed reviewed row and every unlisted row byte for byte, and never calls the provider", () => {
     const root = movedTree();
     const input = new Map(
       (readCopyFile(root, "de", "category") ?? []).map((row) => [row.key, row]),
@@ -1242,7 +1271,7 @@ describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing el
       root,
       locale: "de",
       closingSentences: DE_CLOSING,
-      rows: ["category:bouquet", "category:roses"],
+      rows: ["category:bouquet", "category:roses", "category:tulips"],
     });
     expect(provider).not.toHaveBeenCalled();
     provider.mockRestore();
@@ -1268,11 +1297,27 @@ describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing el
     ).toBe(true);
     expect(bouquet?.translationStatus).toBe("machine");
     expect(bouquet?.reviewed).toBe(false);
+    // An unreviewed human row is restamped the same way and stays human (ruling of 2026-12-09).
+    const enTulips = (readCopyFile(root, "en", "category") ?? []).find(
+      (row) => row.key === "tulips",
+    );
+    expect(output.get("tulips")).toEqual({
+      ...input.get("tulips"),
+      descriptionMd: replaceTrailingSentence(
+        input.get("tulips")?.descriptionMd ?? "",
+        DE_CLOSING.hub,
+      ),
+      sourceHash: enTulips === undefined ? "" : copySourceHash(enTulips),
+    });
+    expect(output.get("tulips")?.translationStatus).toBe("human");
+    // A reviewed row is never touched.
     expect(output.get("roses")).toEqual(input.get("roses"));
     // `plant` is an unreviewed machine row with a stale hash, but unlisted: untouched.
     expect(output.get("plant")).toEqual(input.get("plant"));
     for (const [key, row] of output) {
-      if (key !== "bouquet") expect(row, key).toEqual(input.get(key));
+      if (key !== "bouquet" && key !== "tulips") {
+        expect(row, key).toEqual(input.get(key));
+      }
     }
     expect(copyBytes(root, "de", "occasion")).toBe(
       copyBytes(repoRoot, "de", "occasion"),
@@ -1284,15 +1329,38 @@ describe("T-35: `--restamp-copy` restamps the listed machine rows and nothing el
     expect(file?.outcomes).toEqual([
       { key: "bouquet", action: "written" },
       { key: "roses", action: "stale" },
+      { key: "tulips", action: "written" },
     ]);
     expect(formatCopyDraftReport(report).split("\n")).toEqual([
       "copy/de/categories.json#bouquet: restamped",
-      "copy/de/categories.json#roses: stale (human or reviewed, left as it is)",
+      "copy/de/categories.json#roses: stale (reviewed, left as it is)",
+      "copy/de/categories.json#tulips: restamped",
       expect.stringContaining("the draft provider was not called"),
     ]);
   });
 
-  it("refuses a listed row the locale does not have, before writing", () => {
+  it("refuses the source locale, and skips a listed row a thin override set does not carry", () => {
+    const root = movedTree();
+    expect(() =>
+      restampCopyLocale({
+        root,
+        locale: "en",
+        closingSentences: EN_CLOSING,
+        rows: ["category:bouquet"],
+      }),
+    ).toThrow(/never restamps `en`/u);
+    const before = copyBytes(root, "en-gb", "category");
+    const report = restampCopyLocale({
+      root,
+      locale: "en-gb",
+      closingSentences: EN_CLOSING,
+      rows: ["category:bouquet"],
+    });
+    expect(report.files.flatMap((file) => file.outcomes)).toEqual([]);
+    expect(copyBytes(root, "en-gb", "category")).toBe(before);
+  });
+
+  it("refuses a listed row `en` does not have, before writing", () => {
     const root = movedTree();
     const before = copyBytes(root, "de", "category");
     expect(() =>

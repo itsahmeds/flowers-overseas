@@ -442,15 +442,16 @@ export function syncCatalogueCopy(options: {
 
 /**
  * `pnpm i18n:draft --restamp-copy <entity>:<key> ...` — re-flow the closing sentence and
- * re-stamp `sourceHash` on the listed rows of each drafted locale (`de`, `pl`), and nothing else
- * (spec 006 §14 A-orchestrator-2026-12-09b, ruling 3).
+ * re-stamp `sourceHash` on the listed unreviewed rows of each locale other than `en`, and nothing
+ * else (spec 006 §14 A-orchestrator-2026-12-09b, ruling 3, extended 2026-12-09).
  */
 export function restampCatalogueCopy(options: {
   readonly root: string;
+  readonly locales: readonly string[];
   readonly rows: readonly string[];
   readonly dryRun?: boolean;
 }): readonly CopyDraftReport[] {
-  return COPY_DRAFT_LOCALES.map((locale) =>
+  return options.locales.map((locale) =>
     restampCopyLocale({
       root: options.root,
       locale,
@@ -515,6 +516,9 @@ if (isMain) {
     if (argv.includes("--restamp-copy")) {
       const reports = restampCatalogueCopy({
         root: process.cwd(),
+        locales: LOCALES.map((locale) => locale.code).filter(
+          (code) => !isPseudoLocaleCode(code) && code !== SOURCE_LOCALE,
+        ),
         rows: restampArgs(argv),
         dryRun: argv.includes("--dry-run"),
       });
