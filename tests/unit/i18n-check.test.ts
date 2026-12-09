@@ -20,7 +20,7 @@
  * their rules — particularly "plural categories are not part of a message's signature" — are the
  * ones a future edit is most likely to get wrong.
  */
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,6 +33,7 @@ import {
   formatShare,
   formatSummary,
   pathSegmentProblems,
+  sourceHeadroom,
 } from "../../scripts/i18n-check.ts";
 import { PATH_SEGMENT_KEYS } from "../../src/config/locales.ts";
 import { fileTextHash } from "../../src/modules/i18n/file-review.ts";
@@ -74,26 +75,14 @@ interface CliResult {
   readonly stderr: string;
 }
 
+/** Runs the CLI; stderr is kept on exit 0 too, where check 16 prints its warnings. */
 function runCli(...args: readonly string[]): CliResult {
-  try {
-    const stdout = execFileSync(
-      process.execPath,
-      ["scripts/i18n-check.ts", ...args],
-      { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-    );
-    return { status: 0, stdout, stderr: "" };
-  } catch (error) {
-    const failure = error as {
-      status?: number;
-      stdout?: string;
-      stderr?: string;
-    };
-    return {
-      status: failure.status ?? 1,
-      stdout: failure.stdout ?? "",
-      stderr: failure.stderr ?? "",
-    };
-  }
+  const run = spawnSync(process.execPath, ["scripts/i18n-check.ts", ...args], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  return { status: run.status ?? 1, stdout: run.stdout, stderr: run.stderr };
 }
 
 /** A fault case: its own catalogues and its own consumer tree. */
@@ -639,11 +628,12 @@ describe("check 12: a shown locale in another language is reviewed (spec 003 AC-
  * A throwaway tree for check 12's edges (breaker r1 H1, H2): `total` English keys, `en` and
  * `en-gb` (an empty catalogue that falls back to `en`) and `de`, each `shown` as given. The
  * registry is the committed one's `en`, `en-gb` and `de` rows (fallbacks intact); `de` carries
- * `deUnreviewed` machine drafts and the rest reviewed; `en` is `enReviewed` or not at all.
+ * `deUnreviewed` machine drafts and the rest reviewed; `en` has its first `enUnreviewed` keys
+ * unapproved and the rest approved (check 16 reads the same tree).
  */
 function check12Tree(options: {
   readonly total: number;
-  readonly enReviewed: boolean;
+  readonly enUnreviewed: number;
   readonly deUnreviewed: number;
 }): {
   readonly messagesDir: string;
@@ -707,7 +697,7 @@ function check12Tree(options: {
     source: "import",
     entity: "review_attestation",
     rows: [
-      ...rows("en", () => options.enReviewed),
+      ...rows("en", (index) => index >= options.enUnreviewed),
       ...rows("de", (index) => index >= options.deUnreviewed),
     ],
   });
@@ -744,22 +734,25 @@ function runCheck12Tree(tree: ReturnType<typeof check12Tree>): CliResult {
 }
 
 describe("check 12's two edges (spec 003 AC-48, breaker r1 H1 and H2)", () => {
-  it("never judges the source language: `en` and `en-gb` shown and 100% unreviewed exit 0 (H1)", () => {
-    const tree = check12Tree({ total: 20, enReviewed: false, deUnreviewed: 0 });
+  it("never judges the source language: `en` and `en-gb` shown and 100% unreviewed get no check-12 line (H1; check 16 fails them)", () => {
+    const tree = check12Tree({ total: 20, enUnreviewed: 20, deUnreviewed: 0 });
     const result = runCheck12Tree(tree);
-    expect(result.stderr).toBe("");
-    expect(result.status).toBe(0);
+    expect(
+      result.stderr
+        .split("\n")
+        .filter((line) => line.includes("`shown: true`")),
+    ).toEqual([]);
   });
 
   it("passes a shown locale at exactly 5.00% unreviewed (1 of 20) and fails at 2 of 20 (H2)", () => {
     const at = runCheck12Tree(
-      check12Tree({ total: 20, enReviewed: true, deUnreviewed: 1 }),
+      check12Tree({ total: 20, enUnreviewed: 0, deUnreviewed: 1 }),
     );
     expect(at.stderr).toBe("");
     expect(at.status).toBe(0);
 
     const over = runCheck12Tree(
-      check12Tree({ total: 20, enReviewed: true, deUnreviewed: 2 }),
+      check12Tree({ total: 20, enUnreviewed: 0, deUnreviewed: 2 }),
     );
     expect(over.status).toBe(1);
     expect(
@@ -770,12 +763,83 @@ describe("check 12's two edges (spec 003 AC-48, breaker r1 H1 and H2)", () => {
 
   it("the control: the same tree with `de` at 3 of 20 unreviewed names `de` and only `de`", () => {
     const result = runCheck12Tree(
-      check12Tree({ total: 20, enReviewed: false, deUnreviewed: 3 }),
+      check12Tree({ total: 20, enUnreviewed: 20, deUnreviewed: 3 }),
     );
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("locale `de` is `shown: true` with 15.0%");
-    expect(result.stderr).not.toContain("locale `en`");
-    expect(result.stderr).not.toContain("locale `en-gb`");
+    expect(
+      result.stderr
+        .split("\n")
+        .filter((line) => line.includes("`shown: true`"))
+        .map((line) => /locale `([^`]+)`/u.exec(line)?.[1]),
+    ).toEqual(["de"]);
+  });
+});
+
+describe("check 16: the source language keeps its headroom (audit C2; TASK-576)", () => {
+  const lines = (stderr: string, marker: string): string[] =>
+    stderr.split("\n").filter((line) => line.includes(marker));
+
+  it("is silent below 4% (1 of 26, 3.8%)", () => {
+    const result = runCheck12Tree(
+      check12Tree({ total: 26, enUnreviewed: 1, deUnreviewed: 0 }),
+    );
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+  });
+
+  it("warns, and exits 0, at exactly 4% (2 of 50), naming en and en-gb and the one key left", () => {
+    const tree = check12Tree({ total: 50, enUnreviewed: 2, deUnreviewed: 0 });
+    const result = runCheck12Tree(tree);
+    expect(result.status).toBe(0);
+    expect(lines(result.stderr, "i18n:check warning:")).toEqual(
+      ["en", "en-gb"].map(
+        (code) =>
+          `i18n:check warning: ${join(tree.messagesDir, `${code}.json`)}: locale \`${code}\` has 2 of 50 counted keys (4.0%) unreviewed, at or above the 4.0% warning line: 1 more would turn every \`${code}\` page \`noindex\``,
+      ),
+    );
+  });
+
+  it("still only warns at exactly 5% (1 of 20) and fails at 2 of 20, above the noindex line", () => {
+    const at = runCheck12Tree(
+      check12Tree({ total: 20, enUnreviewed: 1, deUnreviewed: 0 }),
+    );
+    expect(at.status).toBe(0);
+    expect(lines(at.stderr, "warning line")).toHaveLength(2);
+
+    const over = runCheck12Tree(
+      check12Tree({ total: 20, enUnreviewed: 2, deUnreviewed: 0 }),
+    );
+    expect(over.status).toBe(1);
+    expect(lines(over.stderr, "warning line")).toEqual([]);
+    expect(
+      lines(over.stderr, "above the 5.0% threshold: every").map(
+        (line) =>
+          /locale `([^`]+)` has 2 of 20 counted keys \(10\.0%\)/u.exec(
+            line,
+          )?.[1],
+      ),
+    ).toEqual(["en", "en-gb"]);
+  });
+
+  it("judges only launch, shown locales in en's language", () => {
+    const row = (locale: string, unreviewed: number) => ({
+      locale,
+      keys: 100,
+      counted: 100,
+      notCounted: 0,
+      missing: 0,
+      unreviewed,
+      share: unreviewed / 100,
+      stale: 0,
+      indexable: false,
+    });
+    const result = sourceHeadroom(
+      [row("en", 4), row("en-gb", 6), row("de", 100)],
+      (code) => code !== "en-gb",
+      (code) => `${code}.json`,
+    );
+    expect(result.problems).toEqual([]);
+    expect(result.warnings.map((warning) => warning.file)).toEqual(["en.json"]);
   });
 });
 

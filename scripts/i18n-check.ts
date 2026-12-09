@@ -89,9 +89,8 @@
  *    primary language is not `en`'s (the set check 10 covers) may be `shown: true` only while its
  *    unreviewed share is at or below 5 %: offering a machine-drafted language to every visitor is
  *    the fault the 2026-10-14 site test found. The share is `unreviewedShare()` itself, under the
- *    registry and the tree being checked. `en` and `en-gb` stay outside it: an English share above
- *    5 % turns English `noindex` (A17) but never breaks the build. It reads the registry the run
- *    reads, so `--registry` exercises it on a fixture.
+ *    registry and the tree being checked. `en` and `en-gb` stay outside it (check 16 judges them).
+ *    It reads the registry the run reads, so `--registry` exercises it on a fixture.
  * 13. **Head punctuation** (spec 003 §14 A-founder-2026-10-15a clause 4, AC-50; TASK-242) — no
  *    value of a key in `HEAD_MESSAGE_KEYS` (`src/modules/i18n/head-punctuation.ts`), the closed
  *    list of keys that reach a `<title>`, a meta description or a JSON-LD name, carries an em dash
@@ -107,6 +106,13 @@
  *    TASK-430) — no value of any other key carries a dash either (`bodyDashesIn`, the head rule
  *    read line by line), in any authored catalogue. A key in `PENDING_DASH_KEYS` is skipped while
  *    its value still holds a dash, and is itself a problem once it does not.
+ * 16. **Source-language headroom** (pre-launch SEO audit 2026-12-10 C2; TASK-576) — a launch,
+ *    shown locale in `en`'s language (`en`, `en-gb`) fails when its unreviewed share is above the
+ *    5 % `noindex` threshold, because every one of its pages would turn `noindex` and, `en` being
+ *    x-default, every hreflang cluster would empty. At or above `SOURCE_SHARE_WARNING` (4 %) it
+ *    prints a warning naming how many more unreviewed keys would cross, and still exits 0. It
+ *    judges the committed tree, or a fixture tree run with its own `--attestations`; a fixture
+ *    read against the committed ledger has no meaningful English share and is not judged.
  *
  * ## The usage heuristic (check 2) and its limits
  *
@@ -248,6 +254,8 @@ export interface LocaleSummaryRow {
 
 export interface CheckResult {
   readonly problems: readonly Problem[];
+  /** Printed and never failing: check 16's 4 % line. */
+  readonly warnings: readonly Problem[];
   readonly rows: readonly LocaleSummaryRow[];
   /**
    * `en` keys under a buyer-facing scope entry that are still `reviewed: false` (A17 clause 5,
@@ -760,6 +768,8 @@ interface CatalogueCheckInput {
   /** Check 10: the draft policy in force, or `undefined` for a run without one. */
   readonly policy:
     { readonly policy: DraftPolicy; readonly file: string } | undefined;
+  /** Check 16 runs only where the review ledger in force describes this tree (`checkTree`). */
+  readonly judgeSourceHeadroom: boolean;
 }
 
 function catalogueChecks(input: CatalogueCheckInput): CheckResult {
@@ -773,7 +783,7 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
       file: source?.cataloguePath ?? `${SOURCE_LOCALE}.json`,
       reason: `the source catalogue \`${SOURCE_LOCALE}\` is missing: every other locale is a translation of it (spec 003 §2)`,
     });
-    return { problems, rows, unapproved: [] };
+    return { problems, warnings: [], rows, unapproved: [] };
   }
   const sourceFlat = source.flat;
 
@@ -1015,6 +1025,19 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
   // 15: no dash in body copy (spec 004 §14 A-orchestrator-2026-11-01a, AC-117).
   problems.push(...bodyPunctuationProblems(input.locales));
 
+  // 16: the source language keeps its headroom under the noindex line (audit C2, TASK-576).
+  const headroom = input.judgeSourceHeadroom
+    ? sourceHeadroom(
+        rows,
+        (code) => {
+          const config = getLocaleRegistry().get(code);
+          return config?.isLaunch === true && config.shown;
+        },
+        (code) => byCode.get(code)?.cataloguePath ?? `${code}.json`,
+      )
+    : { problems: [], warnings: [] };
+  problems.push(...headroom.problems);
+
   const unapproved = [...sourceFlat.keys()].filter((key) => {
     const entry = scopeEntryFor(key);
     return (
@@ -1029,7 +1052,48 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
     );
   });
 
-  return { problems, rows, unapproved };
+  return { problems, warnings: headroom.warnings, rows, unapproved };
+}
+
+/** Check 16's warning line: at or above this unreviewed share a source-language locale is named. */
+export const SOURCE_SHARE_WARNING = 0.04;
+
+/**
+ * Check 16 over the summary rows (the counts `isLocaleIndexable()` reads): each launch, shown
+ * locale in `en`'s language above the threshold is a problem, and one at or above
+ * `SOURCE_SHARE_WARNING` is a warning naming how many more unreviewed keys would cross it.
+ */
+export function sourceHeadroom(
+  rows: readonly LocaleSummaryRow[],
+  launchedAndShown: (code: string) => boolean,
+  fileOf: (code: string) => string,
+): { readonly problems: Problem[]; readonly warnings: Problem[] } {
+  const problems: Problem[] = [];
+  const warnings: Problem[] = [];
+  const sourceLanguage = primaryLanguage(SOURCE_LOCALE);
+  for (const row of rows) {
+    if (primaryLanguage(row.locale) !== sourceLanguage) continue;
+    if (!launchedAndShown(row.locale)) continue;
+    const counts = `${String(row.unreviewed)} of ${String(row.counted)} counted keys (${formatShare(row.share)})`;
+    if (row.share > UNREVIEWED_SHARE_THRESHOLD) {
+      problems.push({
+        file: fileOf(row.locale),
+        reason: `locale \`${row.locale}\` has ${counts} unreviewed, above the ${formatShare(UNREVIEWED_SHARE_THRESHOLD)} threshold: every \`${row.locale}\` page turns \`noindex\` and drops out of hreflang. Record the founder's approvals of the new texts first`,
+      });
+    } else if (row.share >= SOURCE_SHARE_WARNING) {
+      let more = 1;
+      while (
+        (row.unreviewed + more) / row.counted <=
+        UNREVIEWED_SHARE_THRESHOLD
+      )
+        more += 1;
+      warnings.push({
+        file: fileOf(row.locale),
+        reason: `locale \`${row.locale}\` has ${counts} unreviewed, at or above the ${formatShare(SOURCE_SHARE_WARNING)} warning line: ${String(more)} more would turn every \`${row.locale}\` page \`noindex\``,
+      });
+    }
+  }
+  return { problems, warnings };
 }
 
 /**
@@ -1235,19 +1299,34 @@ function readScope(
  * `isLocaleIndexable()` uses": there is no second copy of the rule here to drift from it.
  */
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
-  if (options.attestationsFile !== undefined) {
-    const { attestationsFile, ...rest } = options;
-    const ledger = AttestationsFileSchema.parse(
-      JSON.parse(readFileSync(resolve(options.root, attestationsFile), "utf8")),
-    );
-    return withFileReviewIndex(
-      fileReviewIndexOf(fileReviewIndexFileOf(ledger.rows).heads),
-      () => runCheck(rest),
-    );
+  if (options.attestationsFile === undefined) {
+    return checkTree(options, options.messagesDir === undefined);
   }
+  const ledger = AttestationsFileSchema.parse(
+    JSON.parse(
+      readFileSync(resolve(options.root, options.attestationsFile), "utf8"),
+    ),
+  );
+  return withFileReviewIndex(
+    fileReviewIndexOf(fileReviewIndexFileOf(ledger.rows).heads),
+    () => checkTree(options, true),
+  );
+}
+
+/**
+ * `runCheck` under the review ledger in force. `ledgerOfTree` says whether that ledger describes
+ * this tree's catalogues (the committed tree, or a fixture with its own `--attestations`): only
+ * then is check 16's source-language share a fact about the tree rather than about a fixture read
+ * against the committed approvals.
+ */
+async function checkTree(
+  options: CheckOptions,
+  ledgerOfTree: boolean,
+): Promise<CheckResult> {
   const problems: Problem[] = [];
   const registry = checkRegistry(options, problems);
-  if (registry === undefined) return { problems, rows: [], unapproved: [] };
+  if (registry === undefined)
+    return { problems, warnings: [], rows: [], unapproved: [] };
 
   const messagesDir = resolve(
     options.root,
@@ -1262,7 +1341,8 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
   const codes = authored.map((locale) => locale.code);
   const loaded = loadLocales(messagesDir, codes, options.root);
   problems.push(...loaded.problems);
-  if (!loaded.usable) return { problems, rows: [], unapproved: [] };
+  if (!loaded.usable)
+    return { problems, warnings: [], rows: [], unapproved: [] };
 
   // Check 9: the generated pseudo catalogues, when present, are current (§2, AC-29).
   if (existsSync(join(messagesDir, `${PSEUDO_SOURCE_LOCALE}.json`))) {
@@ -1305,6 +1385,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
                     resolve(options.root, options.registryFile),
                     options.root,
                   ),
+            judgeSourceHeadroom: ledgerOfTree,
           });
         } finally {
           resetReviewCache();
@@ -1315,6 +1396,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
 
   return {
     problems: [...problems, ...result.problems],
+    warnings: result.warnings,
     rows: result.rows,
     unapproved: result.unapproved,
   };
@@ -1414,12 +1496,18 @@ export async function main(
     ...(attestationsFile === undefined ? {} : { attestationsFile }),
   };
 
-  const { problems, rows, unapproved } = await runCheck(options);
+  const { problems, warnings, rows, unapproved } = await runCheck(options);
 
   if (argv.includes("--summary") && rows.length > 0) {
     const summary = formatSummary(rows, unapproved);
     streams.out.write(`${summary}\n`);
     streams.appendSummary?.(summary);
+  }
+
+  for (const warning of warnings) {
+    streams.err.write(
+      `${CLI_NAME} warning: ${warning.file}: ${warning.reason}\n`,
+    );
   }
 
   if (problems.length > 0) {
