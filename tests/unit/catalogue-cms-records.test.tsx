@@ -349,9 +349,13 @@ describe("T-29 — runbook, RoPA, env and Railway (AC-29)", () => {
     ]);
     expect(
       compareVariableKeys(
-        REQUIRED_VARIABLE_KEYS.filter(
-          (key) => !KEYS_012B.includes(key as never),
-        ),
+        [
+          ...REQUIRED_VARIABLE_KEYS.filter(
+            (key) => !KEYS_012B.includes(key as never),
+          ),
+          // Required where the florist inbox is on (TASK-567).
+          "R2_PRIVATE_BUCKET",
+        ],
         "production",
       ).missing,
     ).toEqual([...KEYS_012B]);

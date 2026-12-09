@@ -48,6 +48,7 @@ import { createHash, createHmac } from "node:crypto";
 
 import { z } from "zod";
 
+import { R2_PRIVATE_BUCKET_KEY } from "./env.private-bucket.ts";
 import { MEDIA_CACHE_CONTROL } from "./media-headers.ts";
 import {
   BucketSchema,
@@ -709,12 +710,12 @@ export class R2Storage implements Storage {
 
 /**
  * The private media bucket (EU jurisdiction, no public access, no lifecycle rule): originals and
- * every private kind's objects. **Absent means off**, like `CLOUDFLARE_API_TOKEN`: it is not one of
- * the contract's keys, because no environment may be made to require it before the founder
- * creates the bucket; with it unset, a write that needs a private bucket is refused, never
- * redirected to the public one.
+ * every private kind's objects. Not one of the schema's keys: it is required where the florist
+ * inbox is on (`staging`, `production`; `src/lib/env.private-bucket.ts`, TASK-567) and optional,
+ * absent meaning off, elsewhere. With it unset, a write that needs a private bucket is refused,
+ * never redirected to the public one.
  */
-export const R2_PRIVATE_BUCKET_KEY = "R2_PRIVATE_BUCKET";
+export { R2_PRIVATE_BUCKET_KEY };
 
 type EnvSource = Readonly<Record<string, string | undefined>>;
 

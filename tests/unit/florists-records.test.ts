@@ -7,9 +7,10 @@
  *  - The cookie registry lists the florist instance's three cookies, scoped to the florist base
  *    path, so a move of `FLORIST_BASE_PATH` without the cookies fails here.
  *  - `FLORIST_APPLICATIONS_NOTIFY_EMAIL` is in `.env.example`, the env schema and Railway's
- *    variable contract; `R2_PRIVATE_BUCKET` is the absent-means-off switch that `.env.example`
- *    documents, `src/lib/storage-r2.ts` reads and the Railway contract allows on `staging` and
- *    `production` (`config/railway.json` holds no variables: its contract is `src/lib/railway.ts`).
+ *    variable contract; `R2_PRIVATE_BUCKET` is the commented switch that `.env.example` documents,
+ *    `src/lib/storage-r2.ts` reads and the Railway contract requires on `staging` and `production`,
+ *    where the florist inbox is on (TASK-567; `tests/unit/env-private-bucket.test.ts` holds the
+ *    rest; `config/railway.json` holds no variables: its contract is `src/lib/railway.ts`).
  *    The live `pnpm railway:check` needs Railway credentials; the comparison is asserted on the
  *    declared contract, as spec 012's T-23 does.
  */
@@ -24,7 +25,6 @@ import { FLORIST_BASE_PATH } from "../../src/config/florists";
 import { ENV_KEYS } from "../../src/lib/env.schema.ts";
 import {
   compareVariableKeys,
-  OPTIONAL_VARIABLE_KEYS,
   REQUIRED_VARIABLE_KEYS,
 } from "../../src/lib/railway.ts";
 import { R2_PRIVATE_BUCKET_KEY } from "../../src/lib/storage-r2.ts";
@@ -108,15 +108,12 @@ describe("T-36: spec 011 records (AC-36)", () => {
   });
 
   it.each(["production", "staging"] as const)(
-    `asks Railway %s for ${NOTIFY} and allows ${R2_PRIVATE_BUCKET_KEY} (railway:check)`,
+    `asks Railway %s for ${NOTIFY} and ${R2_PRIVATE_BUCKET_KEY} (railway:check)`,
     (environment) => {
       expect(REQUIRED_VARIABLE_KEYS).toContain(NOTIFY);
       const without = REQUIRED_VARIABLE_KEYS.filter((key) => key !== NOTIFY);
-      expect(compareVariableKeys(without, environment).missing).toEqual([
-        NOTIFY,
-      ]);
-      expect(OPTIONAL_VARIABLE_KEYS[environment]).toContain(
-        R2_PRIVATE_BUCKET_KEY,
+      expect(compareVariableKeys(without, environment).missing).toEqual(
+        [NOTIFY, R2_PRIVATE_BUCKET_KEY].sort(),
       );
       expect(
         compareVariableKeys(
@@ -127,7 +124,7 @@ describe("T-36: spec 011 records (AC-36)", () => {
     },
   );
 
-  it(`documents ${R2_PRIVATE_BUCKET_KEY} in .env.example as an absent-means-off switch`, () => {
+  it(`documents ${R2_PRIVATE_BUCKET_KEY} in .env.example as a commented switch`, () => {
     expect(read(".env.example")).toMatch(
       new RegExp(`^# ${R2_PRIVATE_BUCKET_KEY}=`, "mu"),
     );

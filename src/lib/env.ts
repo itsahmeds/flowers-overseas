@@ -55,6 +55,11 @@ export {
   floristApplicationsNotifyEmail,
 } from "./env.florists";
 export {
+  FLORIST_INBOX_ENVIRONMENTS,
+  R2_PRIVATE_BUCKET_KEY,
+  floristInboxOn,
+} from "./env.private-bucket";
+export {
   APP_ENV_KEY,
   BUILD_ENV_KEYS,
   ENV_KEYS,
