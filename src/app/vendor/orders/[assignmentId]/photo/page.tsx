@@ -2,12 +2,12 @@
  * @purpose GET {base}/orders/{assignmentId}/photo: the delivery photo step (AC-30)
  * @spec 011
  *
- * The photo step of the artboard (`florist-inbox-*`, "Photo step"): back to the order, the order
- * in one line, the camera field (TASK-210's `PhotoStep`), and "Send the photo", posted as
- * `multipart/form-data` with no JavaScript to the photo route (TASK-215). After a refused file
- * the step shows its message (`?error=wrong_type|too_large`). Offered only while the order is on
- * its way ("Delivered, add the photo") or delivered without a photo ("Add the photo"); otherwise
- * back to the order. Another florist's assignment is a 404.
+ * The photo step of the artboard (`florist-inbox-*`, "Photo step"), drawn by `./PhotoView.tsx`:
+ * back to the order, the order in one line, the camera field (TASK-210's `PhotoStep`), and "Send
+ * the photo", posted as `multipart/form-data` with no JavaScript to the photo route (TASK-215).
+ * After a refused file the step shows its message (`?error=wrong_type|too_large`). Offered only
+ * while the order is on its way ("Delivered, add the photo") or delivered without a photo ("Add
+ * the photo"); otherwise back to the order. Another florist's assignment is a 404.
  */
 import { randomUUID } from "node:crypto";
 
@@ -21,21 +21,11 @@ import { toDbContext } from "@/lib/auth/florist";
 import { SearchParamsSchema } from "@/lib/boundary";
 import { floristOrderView } from "@/modules/orders";
 import { floristActions } from "@/modules/orders/florist-actions";
-import { InboxDock, PhotoStep } from "@/modules/partners";
 import { floristTranslator } from "@/modules/partners/auth/copy";
-import { Button } from "@/modules/ui";
 
 import { commandContextOf, oneOf } from "../../../actions";
-import { SignedInFrame } from "../../../chrome";
 import { currentFloristContext } from "../../../request";
-
-const PHOTO_ERRORS = ["wrong_type", "too_large"] as const;
-
-/** Appendix A's two photo messages. */
-const ERROR_KEYS = {
-  wrong_type: "floristInbox.photo.wrongType",
-  too_large: "floristInbox.photo.tooLarge",
-} as const;
+import { PHOTO_ERRORS, PhotoView } from "./PhotoView";
 
 export async function generateMetadata(): Promise<Metadata> {
   const context = await currentFloristContext();
@@ -58,7 +48,6 @@ export default async function FloristPhotoPage({
   const context = await currentFloristContext();
   if (context === null) redirect(FLORIST_PATHS.signIn);
   setRequestLocale(context.locale);
-  const t = floristTranslator(context.locale);
   const view = await floristOrderView(
     { ...toDbContext(context, randomUUID()), role: "partner" },
     assignmentId,
@@ -73,31 +62,11 @@ export default async function FloristPhotoPage({
     redirect(FLORIST_PATHS.order(view.assignmentId));
   }
   return (
-    <SignedInFrame
-      t={t}
+    <PhotoView
+      t={floristTranslator(context.locale)}
       context={context}
-      back={FLORIST_PATHS.photo(view.assignmentId)}
-    >
-      <form
-        method="post"
-        action={FLORIST_PATHS.photoFile(view.assignmentId)}
-        encType="multipart/form-data"
-      >
-        <main className="@container grid content-start gap-[24px] px-[20px] pt-[20px] pb-[28px] md:mx-auto md:w-full md:max-w-[720px] md:px-[56px] md:pt-[36px] md:pb-[64px]">
-          <PhotoStep
-            view={view}
-            locale={context.locale}
-            backHref={FLORIST_PATHS.order(view.assignmentId)}
-            fieldId="delivery-photo"
-            {...(error === undefined ? {} : { error: t(ERROR_KEYS[error]) })}
-          />
-        </main>
-        <InboxDock>
-          <Button type="submit" className="min-h-[56px] px-[16px]">
-            {t("floristInbox.photo.send")}
-          </Button>
-        </InboxDock>
-      </form>
-    </SignedInFrame>
+      view={view}
+      error={error}
+    />
   );
 }
