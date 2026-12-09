@@ -8,6 +8,10 @@
  * after `delayMs` it sizes the frame to its ready buttons (54 px each, G4; stacked with a 10 px
  * gap under 768 px, one row from there, as the boards draw) and fires `ready` with
  * `availablePaymentMethods`. No ready wallet leaves the frame empty and reports none.
+ *
+ * `confirmWithWallet(page)` plays a buyer approving the wallet's sheet: it fires the element's
+ * `confirm` with a wallet's billing details, so the panel posts to the express action and shows
+ * what it answers (TASK-424's refused state).
  */
 import type { BrowserContext, Page } from "@playwright/test";
 
@@ -28,7 +32,21 @@ const SCRIPT = `(() => {
           create(type) {
             const handlers = {};
             return {
-              on(name, handler) { handlers[name] = handler; },
+              on(name, handler) {
+                handlers[name] = handler;
+                if (name === "confirm") {
+                  window.__foStripeDoubleConfirm = () => handler({
+                    expressPaymentType: "google_pay",
+                    billingDetails: {
+                      name: "Anna Example",
+                      email: "anna@example.test",
+                      phone: "+447700900123",
+                      address: { country: "GB" },
+                    },
+                    paymentFailed() {},
+                  });
+                }
+              },
               mount(target) {
                 const host = typeof target === "string" ? document.querySelector(target) : target;
                 const frame = document.createElement("div");
@@ -84,4 +102,13 @@ export async function routeStripeJsDouble(
       body: SCRIPT,
     }),
   );
+}
+
+/** Fires the mounted express element's `confirm`, as when the buyer approves the wallet sheet. */
+export async function confirmWithWallet(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (
+      window as unknown as { __foStripeDoubleConfirm: () => void }
+    ).__foStripeDoubleConfirm();
+  });
 }

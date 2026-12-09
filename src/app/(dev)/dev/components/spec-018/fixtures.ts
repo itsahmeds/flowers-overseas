@@ -8,7 +8,12 @@
  */
 import { IntegerMoneySchema } from "@/modules/catalog";
 import type { Confirmation } from "@/modules/checkout";
-import type { OccasionReminder, SavedRecipient } from "@/modules/customers";
+import type {
+  AccountEmails,
+  EmailClaimView,
+  OccasionReminder,
+  SavedRecipient,
+} from "@/modules/customers";
 import {
   type ConfirmationBlock,
   ConfirmationBlockSchema,
@@ -241,6 +246,32 @@ export const DETAILS_FIXTURE = {
     preferredCurrency: "GBP",
   },
 } as const;
+
+/**
+ * "Your emails" and "How you sign in" (spec 018 S.3, S.4; TASK-424): a Google account with one
+ * added address, as the second details artboard draws it.
+ */
+export const ACCOUNT_EMAILS_FIXTURE: AccountEmails = {
+  primary: DETAILS_FIXTURE.email,
+  added: [
+    {
+      customerId: "c4d5e6f7-a8b9-4cad-8ebf-0a1b2c3d4e77",
+      email: "tom.orders@example.test",
+      linkedAt: PLACED,
+    },
+  ],
+  providers: [{ provider: "google", linkedAt: PLACED }],
+};
+
+/** The add-email confirm page with the session that asked (S.4, AC-68). */
+export const EMAIL_CLAIM_FIXTURE: EmailClaimView = {
+  state: "confirm",
+  primary: DETAILS_FIXTURE.email,
+  email: "tom.orders@example.test",
+};
+
+/** A token of the claim's shape (43 URL-safe characters), posted back by the confirm button. */
+export const EMAIL_CLAIM_TOKEN = "fixture_token_for_the_confirm_page_00000000";
 
 export const SAVED_RECIPIENTS_FIXTURE: readonly SavedRecipient[] = [
   {
