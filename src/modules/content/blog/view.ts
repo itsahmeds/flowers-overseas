@@ -15,6 +15,8 @@
  *    (lowest `sort`), where that guide exists in this locale; absent otherwise.
  *  - **The not-open line** (AC-12): spec 041's `infoPages.status.notYetOpen`, while no
  *    destination takes a delivery date.
+ *  - **The cover** (§2.9, AC-18, AC-23; TASK-324): `blogCoverView()`, present only when it
+ *    renders, so the figure, the thumbnail and `BlogPosting.image` read one answer.
  *
  * Server-only: it reads the blog source and the site's link predicates. Imported by the route
  * files directly, not through the content barrel, because the link predicates read the catalogue

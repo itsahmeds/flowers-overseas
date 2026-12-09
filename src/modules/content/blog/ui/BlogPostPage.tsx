@@ -6,8 +6,9 @@
  * 12-column grid (one column on the phone): the breadcrumb (home, blog, the post), the `<h1>`,
  * the byline and the dates ("Published" always, "Updated" only when it differs, each in a
  * `<time datetime>`), spec 041's not-open line while no destination takes a date, the cover when
- * one renders (`BlogCoverFigure`, TASK-324: the page's one `priority` image), the excerpt, the body blocks, and one end-of-post link to the
- * first country tag's corridor guide where that guide exists. No price, no product card, no buy
+ * one renders (`BlogCoverFigure`, TASK-324: the page's one `priority` image), the excerpt, the
+ * body blocks, and one end-of-post link to the first country tag's corridor guide where that
+ * guide exists. No price, no product card, no buy
  * control (§2.7). Every visible string is a message key (Appendix A, spec 041's reused key) or
  * post data; the dates arrive formatted.
  */
