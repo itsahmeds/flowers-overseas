@@ -239,6 +239,27 @@ describe("AC-20: the country listings put the margin band first", () => {
     expect(await allCards(ROOT)).toStrictEqual(mains);
   });
 
+  it.each([CATEGORY, OCCASION])(
+    "$pageType: every card holds its curation position in the whole country's order, not only the first N (TASK-561)",
+    async (params) => {
+      const cards = await allCards(params);
+      const whole = (await curatedProducts("PL", "en")).map(
+        (product) => product.sku,
+      );
+      const curated = whole.filter((sku) => cards.includes(sku));
+      // The case the bug hid: the country lists more products than this page (N), and some of
+      // this page's products sit at or beyond place N of the country's curation order.
+      expect(whole.length).toBeGreaterThan(cards.length);
+      expect(
+        cards.filter((sku) => whole.indexOf(sku) >= cards.length).length,
+      ).toBeGreaterThan(1);
+      expect(cards).toStrictEqual([
+        ...curated.filter((sku) => hasCardPhoto(sku, "en")),
+        ...curated.filter((sku) => !hasCardPhoto(sku, "en")),
+      ]);
+    },
+  );
+
   it("with the flag off the stored bands are ignored: the all-zero order", async () => {
     const zero = await allCards(ROOT);
     const last = zero.at(-1) ?? "";

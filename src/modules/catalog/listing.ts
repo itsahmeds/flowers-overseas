@@ -1766,10 +1766,9 @@ async function inDefaultOrder(
         copyRow("product", product.sku, locale)?.name ?? product.name,
     );
   }
-  // `main`'s positions, kept exactly (spec 045 AC-20: with every band 0 the order is `main`'s byte
-  // for byte): only the country's first `products.length` curation places count, and every other
-  // product ties at the end in `products`' own order. Carried forward in `docs/tasks/TASK-406.md`.
-  const order = (await curatedProducts(iso2, locale)).slice(0, products.length);
+  // Every product's position in the country's whole curation order (TASK-561): a category or an
+  // occasion lists a subset of the country, so its products sit anywhere in that order.
+  const order = await curatedProducts(iso2, locale);
   const rank = new Map(order.map((product, index) => [product.sku, index]));
   return [...products].sort(
     (left, right) =>
