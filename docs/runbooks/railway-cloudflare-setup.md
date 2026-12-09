@@ -1,10 +1,34 @@
 # Runbook — Railway + Cloudflare setup (spec 040, ADR-0018)
 
-> **Status: part 1 of 2.** TASK-098 (this task) writes the **staging `web` service** half: the
-> container, `config/railway.json`, the variable set, the health endpoint and the access wall.
-> The Cloudflare half (zone settings, DNS, cache rules, rate limit) is TASK-100/TASK-101, and the
-> production cutover plus the supersession of `docs/runbooks/vercel-setup.md` is TASK-104.
-> Until then `vercel-setup.md` stays in place as the cold fallback's runbook (ADR-0018).
+> **This is the hosting runbook.** It supersedes `docs/runbooks/vercel-setup.md` (spec 040 §12,
+> TASK-104). Steps 1 to 8 set up the **staging `web` service** (TASK-098); "Release branch" makes
+> production deploy only from `release`; "Cloudflare zone settings" and "Founder steps in the
+> Cloudflare and Railway dashboards" are the edge (TASK-100, TASK-101). TASK-104 adds what is
+> live today, production, the R2 buckets, the health endpoint, the cutover checklist, the exit
+> signal and the rollback, at the end of this file.
+
+## What is live today (read from outside on 2026-12-10)
+
+Read with `curl` and `dig` from a laptop, no credential. What only a dashboard shows is marked
+"founder confirms".
+
+| Thing | What was seen | How to read it again |
+|---|---|---|
+| Name servers | `flowersoverseas.com` is on Cloudflare | `dig +short NS flowersoverseas.com` |
+| Apex | served through Cloudflare (`server: cloudflare`, a `cf-ray` header) by Railway **production**: `/api/health` answers 200 with `"appEnv":"production"` and a `europe-west4` region | `curl -s https://flowersoverseas.com/api/health` |
+| `www` | `301` to the same path on the apex, at the edge (founder step C2) | `curl -sI https://www.flowersoverseas.com/api/health` |
+| Production commit | `/api/health` `commit` equals the tip of `release`; `main` is far ahead of it, because only `release:promote` moves production | `pnpm release:status` |
+| `noindex` | production answers `x-robots-tag: noindex`, `robots.txt` is `Disallow: /`, pages carry `<meta name="robots" content="noindex,nofollow">` | the "Cutover checklist" verify block below |
+| Staging | `staging.flowersoverseas.com` resolves to Cloudflare; its deploys have been stuck since PR 596 (orchestrator's record), which is the founder's to look at in Railway | `curl -s https://staging.flowersoverseas.com/api/health` |
+| DPAs | **Not filed** for Railway or Cloudflare (`docs/compliance/dpa-railway.md`, `dpa-cloudflare.md`) | those two files' Status line |
+| Production `worker`, staging `worker` | founder confirms; TASK-103 creates staging's | `pnpm railway:check` |
+| `fo: cache documents` (C1) | founder confirms: a document answered `cf-cache-status: DYNAMIC` on the probe | `curl -sI https://flowersoverseas.com/en \| grep -i cf-cache-status`, twice |
+
+So the DNS half of the cutover (spec 040 §12 step 6) has happened, and two of its preconditions
+have not: the DPAs were not filed first, and `pnpm railway:check` exiting 0 is not yet recorded.
+The "Cutover checklist" below lists what is still owed, in order.
+
+## Staging: before you start (TASK-098)
 
 **Owner:** founder — every step below is a click or a paste in a dashboard the agents have no
 credential for, by ruling (2026-09-16): variable values and `STAGING_BASIC_AUTH` are pasted by the
@@ -291,8 +315,8 @@ run has happened.
 
 ## 8. What must not be done here
 
-- **No production deploy** until the Cloudflare half and the cutover task (§12 steps 4–6). ADR-0018
-  states it as a rule.
+- **No production deploy from here.** Production deploys only from `release`, which only
+  `pnpm release:promote` moves ("Production" below).
 - **No second `web` replica** without the shared ISR cache handler (§13 Q4).
 - **No lifting of `noindex`.** The indexing flip is spec 007 §12 / TASK-096, on the founder's word,
   and must not be bundled with a hosting change.
@@ -739,9 +763,233 @@ E2. Keep the `_dmarc` TXT record. TASK-104 then sets `cutover.state` to `done` i
 `config/cloudflare/edge.json`, and from then on `pnpm cloudflare:check` fails on any
 GoDaddy record left at either name.
 
+## Production (the `web` service on `release`)
+
+**Why.** Production is the same image as staging with a different variable set, and it deploys only
+from the `release` branch, so a merge to `main` never reaches the public site.
+
+Production `web` exists and serves the apex ("What is live today"). If it ever has to be made
+again, do step 1 with three differences, then steps 2 and 4:
+
+1. Environment **production**, not staging. **Source** branch `release` from the start, never
+   `main` (F1). Config as code `config/railway.json`, as on staging.
+2. Variables: the step 2 block with these values changed, and nothing else:
+
+   ```dotenv
+   APP_ENV=production
+   NEXT_PUBLIC_APP_ENV=production
+   NEXT_PUBLIC_SITE_URL=https://flowersoverseas.com
+   DATABASE_URL=<Neon → branch `production` → pooled connection string, a login that is a member of `app_web` only>
+   DATABASE_URL_UNPOOLED=<Neon → branch `production` → direct connection string, the owner login>
+   NEON_BRANCH=production
+   ```
+
+   plus `R2_PRIVATE_BUCKET` ("R2 buckets" below). **No `STAGING_BASIC_AUTH`**: the public site has
+   no wall, and `railway:check --env production` reports the key as unexpected (AC-25).
+3. **The runtime login is `app_web` only.** The `DATABASE_URL` login must not be a member of
+   `app_owner`. Migration `0001` grants the migration login both roles; a runtime login holding
+   both could `SET ROLE app_owner`, so one SQL injection would become an owner session. In Neon,
+   make a separate login for `DATABASE_URL`, grant it `app_web` alone, and keep the owner login for
+   `DATABASE_URL_UNPOOLED`, which only the pre-deploy migration uses. Founder confirms which login
+   production's `DATABASE_URL` uses today.
+
+**How a release reaches production.** Only through `/launch production` (`.claude/agents/launch.md`):
+the launch agent gates one named commit on staging and reports `RELEASE: READY <sha> (release at
+<old-sha>)`; the orchestrator then runs
+
+```bash
+pnpm release:promote --sha <sha> --expect <old-sha>
+```
+
+which fast-forwards `release` to exactly that commit, with a lease, and Railway builds production
+from it. `pnpm release:status` prints `invariant: ok` when production's `/api/health` `commit`
+equals `release`. The shell guard refuses `release:promote`, `release:rollback` and any `git push`
+to `release` inside an agent's subagent (spec 040 AC-40).
+
+## R2 buckets (ADR-0015, spec 006 §2.6)
+
+Three buckets in Cloudflare R2, all in the **EU jurisdiction**, one scoped token
+(`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) that reaches all three:
+
+| Variable | Bucket | Access | Holds |
+|---|---|---|---|
+| `R2_BUCKET` | `flowersoverseas-media` | public, through `R2_PUBLIC_BASE_URL` | product and editorial imagery |
+| `R2_BACKUPS_BUCKET` | `flowersoverseas-backups` | private, 30-day lifecycle rule | nightly `pg_dump` artefacts |
+| `R2_PRIVATE_BUCKET` | `flowersoverseas-private` | private: no public access, no custom domain, no lifecycle rule | uploaded originals, delivery photographs, florist files and invoices (`src/lib/storage-r2.ts`) |
+
+`R2_PRIVATE_BUCKET` is not in the step 2 paste block because `.env.example` lists it as optional:
+absent or blank, every private write is refused, never sent to the public bucket. **Set it before
+PR 730 (TASK-567) merges**, which makes it required at server start on `staging` and `production`:
+without it, the next deploy never passes its healthcheck.
+
+Founder steps, about 10 minutes:
+
+1. Cloudflare → **R2** → **Overview**. If `flowersoverseas-private` is not in the list: **Create
+   bucket**, name `flowersoverseas-private`, location **Specify jurisdiction** → **European
+   Union**. Leave public access off; add no custom domain and no lifecycle rule.
+2. R2 → **Manage API tokens** → the token whose id is `R2_ACCESS_KEY_ID`: its bucket list must
+   include `flowersoverseas-private` (or the token covers all buckets of the account). Edit it if
+   not; the secret does not change.
+3. Railway → **staging** → `web` → **Variables** → add `R2_PRIVATE_BUCKET=flowersoverseas-private`.
+   Then the same on **production**. Each redeploys the service once.
+4. Tell the orchestrator "bucket is set", which releases PR 730.
+
+## Health endpoint and uptime monitor (spec 040 AC-31, §11)
+
+`GET /api/health` is open on every environment (the one path outside the staging wall), makes no
+database call, and answers 200 with `status`, `commit`, `appEnv` and `region`, plus the build's
+version, FX date and CSP mode. It carries no personal data and no secret value. It is the Railway
+healthcheck (`config/railway.json`), the CI preview probe, the `release:status` read and the
+uptime monitor's target.
+
+The uptime monitor is the founder's to create; nothing in this repository proves it exists:
+
+1. A free monitor (UptimeRobot or Better Stack, spec 040 §11), 1-minute interval, **EU** probe
+   location.
+2. Two HTTP checks: `https://flowersoverseas.com/api/health` (expect 200 and the keyword
+   `"status":"ok"`) and `https://flowersoverseas.com/en` (expect 200).
+3. Alerts to the founder's email and WhatsApp (`plan/08` §7).
+4. Record the provider and the two check URLs as one dated line in `docs/tasks/TASK-104.md`.
+
+## Cutover checklist (spec 040 §12 step 6)
+
+The cutover points `flowersoverseas.com` and `www` at Railway **production**, through Cloudflare.
+The DNS part has happened ("What is live today"). Each line below is what is still owed, in the
+order the spec puts it; tick it in `docs/tasks/TASK-104.md` as it is done. Nothing here lifts
+`noindex`.
+
+1. **DPAs (founder).** File both, as `docs/compliance/dpa-railway.md` and
+   `docs/compliance/dpa-cloudflare.md` say: Railway's by DocuSign once the lawyer has said who
+   the customer is (Grovant's workspace), Cloudflare's in its dashboard or by its DPA page. Save
+   the executed copies as `dpa-railway.pdf` and `dpa-cloudflare.pdf` and flip both Status lines.
+   Spec 040 §8 wanted this before the DNS change; it is overdue.
+2. **Production `web` triggers on `release` (founder, a shell).** With the token from F5:
+   `pnpm railway:check; echo "exit $?"`. The check passes when `pnpm railway:check` exits 0. While
+   staging has no `worker` (TASK-103), the run exits 1 with the TASK-103 `EXPECTED RED` line only;
+   any `production ·` line is a real failure. Paste the output into `docs/tasks/TASK-104.md`
+   `## Result` (spec 040 T-44, AC-43).
+3. **Runtime login (founder, Neon).** Production's `DATABASE_URL` login is a member of `app_web`
+   only ("Production" step 3).
+4. **`R2_PRIVATE_BUCKET` (founder, Railway).** Set on staging and production ("R2 buckets").
+5. **DNS.** Apex and `www` point at Railway production, proxied: founder steps C1, C2 and C3
+   above. Routing is seen working. Two things only the founder can confirm: the `fo: cache
+   documents` rule (C1) exists, and no GoDaddy A, AAAA or CNAME record is left at either name.
+   Then run `pnpm cloudflare:check; echo "exit $?"` with the token from Z1 and send the output to
+   the orchestrator, who sets `cutover.state` to `done` in `config/cloudflare/edge.json` (a new
+   task row: from then on the check fails on any leftover GoDaddy record).
+6. **Verify (anyone, no credential):**
+
+   ```bash
+   curl -s https://flowersoverseas.com/api/health                  # "appEnv":"production", region europe-west4…
+   curl -sI https://www.flowersoverseas.com/en | grep -i -E '^HTTP|^location'   # 301, location https://flowersoverseas.com/en
+   curl -sI https://flowersoverseas.com/en | grep -i x-robots-tag   # noindex
+   curl -s https://flowersoverseas.com/robots.txt                   # User-Agent: * / Disallow: /
+   pnpm release:status                                              # invariant: ok
+   ```
+
+7. **`noindex` stays. Lifting it is TASK-096, on a different day**, on the founder's word, after
+   `/seo-audit` passes against `NEXT_PUBLIC_SITE_URL=https://flowersoverseas.com` (spec 007 §12).
+   It is never bundled with a DNS or hosting change: both touch the same records, and a mistake in
+   one must not be read as the other.
+8. **Rollback rehearsal (founder, T-43).** Once, on a quiet day: "Rollback" R1 on a known-good
+   previous deployment, then R2 from your own terminal; `release:status` clean; production
+   `commit` equals `release`. Record the time to the first 200 and the date in `TASKS.md`, and
+   fill `Last tested` in `docs/runbooks/rollback.md`.
+
+## Exit signal and the Vercel unlink (spec 040 §12 step 7, §13 Q5)
+
+Vercel stays linked as a cold fallback until **all** of these hold. Record each as a dated line
+in `docs/tasks/TASK-104.md`.
+
+| # | Condition | Who | Today |
+|---|---|---|---|
+| X1 | staging and one PR environment green on the full suite through Cloudflare | CI, `ci:full` | open: staging deploys stuck since PR 596 |
+| X2 | `cloudflare:check` and `railway:check` clean on three consecutive nightly runs | the `cloudflare-check` CI job nightly; `railway:check` from the founder's shell on three nights, as no CI job holds a Railway token | open |
+| X3 | TTFB on a cache HIT under 150 ms from four of the five `plan/01` §7 PoPs | founder, the weekly synthetic curl set | open: needs C1 confirmed |
+| X4 | both DPAs filed and RoPA row 2 updated | founder; row 2 is updated (TASK-104) | DPAs open |
+| X5 | one rollback rehearsal recorded in `TASKS.md` | founder (checklist item 8) | open |
+
+Then, the unlink:
+
+1. Vercel → the `flowers-overseas` project → **Settings** → **Git** → **Disconnect**. The `Vercel`
+   check stops appearing on pull requests. A permanently red deployment check is not left in
+   place for anyone to learn to ignore.
+2. Vercel → **Settings** → **Domains**: remove `flowersoverseas.com` and `www` if listed.
+3. A new task row (code, not dashboard): delete `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` and their two
+   `NEXT_PUBLIC_` mirrors from the Railway contract (`src/lib/railway.ts`, `.env.example`), so the
+   declared key set equals the required one; drop Vercel from RoPA row 2, the cookie and privacy
+   notices and `tests/unit/legal-pages.test.tsx`'s processor list in the same pull request; retire
+   `vercel.json` and this file's pointer in `docs/runbooks/vercel-setup.md`.
+
 ## Rollback
 
-Deleting the `staging` service or environment has no user impact (§12's per-step rollback). A bad
-deploy inside Railway is a **redeploy of the previous image** from Deployments → the previous
-deploy → **Redeploy**: no rebuild, under five minutes (AC-13, rehearsed and documented by
-TASK-103 in `docs/runbooks/rollback.md`).
+Pick the route by what is wrong. Each is exact; none needs a code change.
+
+| What is wrong | Route | Time |
+|---|---|---|
+| a deploy broke production | R1, then R2 | under five minutes for R1 |
+| Cloudflare is breaking pages (526/525 errors, a rule gone wrong) | R3 | a few minutes |
+| Railway itself is down for hours | R4, last resort | under an hour |
+| a migration broke the database | "Rolling a migration back" in step 4 above | depends on the migration |
+
+Deleting the `staging` service or environment has no user impact (§12's per-step rollback).
+
+### R1. A bad deploy: redeploy the previous image
+
+1. Railway → project `flowers-overseas` → environment switcher → **production** → `web` →
+   **Deployments**.
+2. The previous deployment that was **Active** is the one below the bad one; the release note of
+   the bad promotion (`docs/releases/`, `## Rollback plan`) names its id and commit.
+3. Its **⋮** menu → **Rollback** → confirm. Railway restores that image and its variables, with no
+   build.
+4. Wait for **Active**, then `curl -s https://flowersoverseas.com/api/health`: `commit` is the
+   previous release.
+5. Until R2 has run, change no production variable and redeploy nothing on production: either
+   would rebuild from `release`, which still names the bad commit.
+
+`docs/runbooks/rollback.md` is the long form, with how to find the deployment from the release
+note.
+
+### R2. Move `release` back
+
+From your own terminal (an agent's subagent is refused by the shell guard):
+
+```bash
+cd ~/dev/flowers-overseas && git fetch origin
+pnpm release:rollback --to <previous-release-sha> --expect <bad-sha>
+pnpm release:status        # invariant: ok
+```
+
+It refuses and pushes nothing when `release` is not `<bad-sha>` or `--to` is not a previous
+release. Then write a new note under `docs/releases/` recording the rollback, and open a fix task.
+
+### R3. Cloudflare in the way: take the proxy out
+
+1. Cloudflare → **flowersoverseas.com** → **DNS** → **Records**.
+2. The `flowersoverseas.com` record → **Edit** → Proxy status **off** (grey cloud, "DNS only") →
+   **Save**. The same for `www`.
+3. Within about five minutes, visitors reach Railway directly with Railway's own certificate.
+   While grey, the edge rules do not run: no cache, no rate limit, and `www` is served by Railway
+   instead of redirected. `noindex` is the app's, so it stays.
+4. If a browser shows a certificate error, switch both records back to orange at once and tell
+   the orchestrator: Railway's certificate for the name is not valid.
+5. Fix the cause (switch the feature off, delete the rule; `pnpm cloudflare:check` names what
+   differs from the repository), then switch both records back to **orange** and run
+   `pnpm cloudflare:check`.
+
+### R4. Back to Vercel (spec 040 §12 step 6's rollback; last resort)
+
+Only while Vercel is still linked (until the exit signal), and only when Railway cannot serve at
+all. Know first what it gives you: the Vercel project has an empty variable store (its
+`/api/health` answered 500 when last checked, `docs/runbooks/vercel-setup.md`), so pages that read
+the database or a secret fail there. Tell the orchestrator before you start.
+
+1. Vercel → the `flowers-overseas` project → **Settings** → **Domains** → add
+   `flowersoverseas.com` and `www.flowersoverseas.com`. Vercel shows the record each needs.
+2. Cloudflare → **DNS** → **Records**: edit the `flowersoverseas.com` and `www` records to the
+   values Vercel shows, Proxy status **off** (grey). Save.
+3. Wait for Vercel's Domains screen to show both as valid, then `curl -sI https://flowersoverseas.com`.
+
+To come back: Railway → **production** → `web` → **Settings** → **Public Networking** shows the
+CNAME targets for both names. Put them back in Cloudflare DNS, grey, wait for Railway's green
+check, then orange, as in E2 and C3.

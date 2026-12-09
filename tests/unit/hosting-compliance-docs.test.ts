@@ -177,7 +177,7 @@ describe("the runbooks (spec 040 §12 steps 6 and 7)", () => {
   });
 
   it("names the private R2 bucket next to the two others", () => {
-    const r2 = section(setup, "R2 buckets");
+    const r2 = section(setup, "R2 buckets (ADR-0015, spec 006 §2.6)");
     for (const key of ["R2_BUCKET", "R2_BACKUPS_BUCKET", "R2_PRIVATE_BUCKET"]) {
       expect(r2, key).toContain(`\`${key}\``);
     }
