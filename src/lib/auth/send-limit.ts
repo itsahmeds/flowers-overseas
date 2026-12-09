@@ -1,7 +1,11 @@
 /**
  * The send limit of the sign-in core (spec 012 §2.2, AC-2; TASK-217): at most **5 links per
- * address per hour**, for both surfaces, counted in `auth_email_send` and keyed by the SHA-256 of
- * the normalised address. No IP is read or stored.
+ * address per hour on each surface**, counted in `auth_email_send` and keyed by the SHA-256 of
+ * `sign_in:{surface}:{normalised address}` (`signInScope`). No IP is read or stored.
+ *
+ * **Per surface (TASK-593).** Each surface (admin, buyer, florist) counts its own sends, so the
+ * public buyer form, flooded with the owner's address, cannot use up the admin allowance and
+ * lock the owner out of `/admin` for the hour.
  *
  * `claimSend()` counts the sends of the last hour and records one more only when the count is
  * under the limit, in one transaction; it answers whether the caller may send. The caller sends
@@ -27,6 +31,14 @@ export const SEND_LIMIT = 5;
 /** The window, in milliseconds: one hour. */
 export const SEND_WINDOW_MS = 60 * 60 * 1000;
 
+/**
+ * The sign-in counter of one surface. Prefixed, so a surface's name can never share a counter
+ * with another purpose's scope (`track`, `privacy`, `add_email`).
+ */
+export function signInScope(surface: string): string {
+  return `sign_in:${surface}`;
+}
+
 export async function claimSend(
   email: string,
   options: {
@@ -34,7 +46,7 @@ export async function claimSend(
     now?: () => Date;
     /** Sends per window for this purpose; the sign-in limit by default. */
     limit?: number;
-    /** A counter of its own (`hashScopedIdentifier`); the sign-in counter by default. */
+    /** A counter of its own (`hashScopedIdentifier`); sign-in passes `signInScope(surface)`. */
     scope?: string;
   } = {},
 ): Promise<boolean> {

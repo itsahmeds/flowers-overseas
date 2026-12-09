@@ -20,8 +20,29 @@ front of `/admin` as well.
 3. Press "Continue". You land on `/admin`. The session lasts 12 hours and is never extended; after
    that, sign in again.
 
-- **At most 5 links per address per hour.** A sixth request in the hour sends nothing and the page
-  still says a link was sent. Wait for the hour to pass.
+- **At most 5 links per address per hour, counted per surface.** A sixth request in the hour sends
+  nothing and the page still says a link was sent. Wait for the hour to pass. Admin, the buyer
+  account and the florist portal each keep their own count (`sign_in:admin`, `sign_in:buyer`,
+  `sign_in:florist` in `auth_email_send`), so requests on the public account sign-in, yours or a
+  stranger's, never use up your admin links.
+- **Locked out of admin** (someone keeps asking for links with your address at `/admin/sign-in`,
+  so none arrives): clear the admin count for your address and ask for a link again. With
+  `DATABASE_URL_UNPOOLED` of the target database in your shell:
+
+  ```sh
+  read -r "ADMIN_EMAIL?Your admin address: "   # zsh; in bash: read -r -p "..." ADMIN_EMAIL
+  psql "$DATABASE_URL_UNPOOLED" -v addr="$ADMIN_EMAIL" <<'SQL'
+  DELETE FROM public.auth_email_send
+  WHERE identifier_hash =
+    encode(sha256(convert_to('sign_in:admin:' || lower(btrim(:'addr')), 'UTF8')), 'hex');
+  SQL
+  unset ADMIN_EMAIL
+  ```
+
+  It prints `DELETE <n>` and nothing else; the address is read, not typed into the command, so it
+  stays out of your shell history. The table holds only hashes. If the flood goes on, five more
+  requests lock the hour again, so run it just before you ask for your link. No script prints a
+  sign-in link: links go only to your mailbox.
 - **"This link has expired"** means the link was used already or is older than one hour. Ask for a
   new one.
 - **No email at all**: the address has no active profile or no role (see the next section), the
