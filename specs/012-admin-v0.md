@@ -378,6 +378,11 @@ Each has a recommended default; the spec stays `draft` until the founder answers
 - **Core extension (additive, built in spec 018's provider task).** `AuthSurfaceSchema` gains `oauthProviders?: ('google'|'apple')[]`, admitted only when `name` is `buyer`. That surface's OAuth transient cookies are `__Secure-fo-buyer.state`, `__Secure-fo-buyer.pkce.code_verifier` and `__Secure-fo-buyer.nonce`, each `Secure`, `HttpOnly`, `SameSite=None`, `Path=/api/auth/buyer`, `Max-Age=900`, and the buyer's `callback-url` becomes `SameSite=None`. The adapter's `linkAccount` writes only `userId`, `type`, `provider`, `providerAccountId` and `linked_at`, never a token. The `afterSignIn` hook runs for provider sign-ins as for the email link. The admin and florist rows, their cookies, and AC-2, AC-3, AC-8 and AC-9 are unchanged, as spec 018 S.2 requires.
 - **Admin navigation** gains "Basket emails" (`/admin/basket-reminders`, `admin` role only, label key `admin.nav.basketReminders`) when spec 034's admin page is built.
 
+**Pointer: spec 026a §12 "Requests on other specs" (approved 2026-10-22; built by TASK-355, recorded by TASK-356; no new AC or T id here).**
+- `partner_member` joins the audited tables: `0034_florist_access` attaches `audit_row_change('user_id', 'partner_id')`, one `audit_log` row per membership insert and delete with `entity_id = '{userId}:{partnerId}'` (spec 026a AC-8).
+- `createPartner`, `updatePartner` and `convertApplication` call `syncPartnerOwnerMember` in their audited admin transaction: the partner's contact email is the one address with an `owner` membership, so the founder grants and moves florist access in admin (spec 026a AC-7, AC-9).
+- The partner detail page gains the "Florist sign-in" block under Profile: the address, and "Not signed in yet" or "First signed in on {date}" (spec 026a AC-10).
+
 ## 15. Deferred to spec 012b (re-advised before go-live)
 
 This section keeps the deferred half of the pre-split draft so that nothing is lost. **None of it is approved with 012 v0.** Its criteria (`D-n`) and tests (`DT-n`) are not part of §9 or §10. `/plan-tasks` plans none of it from this spec. Spec 012b is written from this text, gets its own `/advise` before the first go-live (Phase 1, before 18 Dec), and proposes ADR-0019 and ADR-0020 then, if at all. Pre-split numbers are given as "pre-split n" for traceability.
