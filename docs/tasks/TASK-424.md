@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: fixtures and suites pushed (PR 713, draft). Account states on `/dev/components/spec-018/{locale}/{surface}` (six new surfaces, `SPEC_018_SIGN_IN_SURFACES`); steps 2 and 3 on the new `/dev/components/checkout-steps/{locale}/{state}` (`CheckoutStepPage` over fixture screens; `ExpressArea` takes a fixture `prepare` and an express post that answers X.4's price refusal). Suites: `tests/a11y/sign-in-express.spec.ts`, `tests/visual/sign-in-express.spec.ts`. Next: local run in the build slot, then the Linux baselines through the `visual:baselines` label.
 
 ## Result
 
