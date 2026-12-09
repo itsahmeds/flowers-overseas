@@ -70,7 +70,7 @@ here.
 
 - 2026-12-10 (paused, battery): read and confirmed all three findings on main, no code changed yet. Next: ORD-2 add `trackingPhotoStorage()` in `tracking-routes.ts` (`privatePhotoStoreFrom().storage`, `StoragePlacementError` gives `undefined` so the route answers 404) and use it in `photo/route.ts`; ORD-3 pass `storage: privateStore?.storage` in the `retention.sweep` handler (`src/jobs/handlers.ts`), drop the stale comment, and test it in `tests/unit/retention-handler.test.ts` by mocking `optionalPrivateStore`; ORD-5 add `required` to `PhotoField`, a `missing` code in `PHOTO_ERRORS` (`PhotoView.tsx`) and the vendor route, plus the en message key "Choose or take a photo first".
 
-- 2026-12-10: resumed and rebased on origin/main (TASKS.md conflict on rows 583/584, both kept). ORD-2 (b7648e7e7), ORD-3 (3f56b392d) and ORD-5 (a6a9d4b05) are committed with their tests. Each test went red when its fix was removed. Cheap gates were run one at a time.
+- 2026-12-10: resumed and rebased on origin/main (TASKS.md conflict on rows 583/584, both kept). ORD-2, ORD-3 and ORD-5 are committed, one commit each, with their tests. Each test went red when its fix was removed. Cheap gates were run one at a time.
 
 ## Result
 
