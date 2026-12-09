@@ -20,9 +20,11 @@ import {
   ListingBreadcrumb,
   type LocalePathResolution,
   type PlanPageView,
+  localeChildParams,
   planPageView,
   planAlternatePaths,
   productChooserHref,
+  resolveLocalePath,
 } from "@/modules/catalog";
 // By path, not through the index: see the note where the index leaves it out (TASK-429).
 import { PlanPage } from "@/modules/ui/product/PlanPage";
@@ -34,6 +36,8 @@ import {
   pageMetadata,
 } from "@/modules/seo";
 import { planOpen } from "@/lib/plan-open";
+
+import { planChildOf } from "./plan-path";
 
 export type PlanMatch = Extract<LocalePathResolution, { kind: "plan" }>;
 
@@ -101,4 +105,47 @@ export async function PlanRoute({
       <LanguageAlternates paths={await planAlternatePaths(match.iso2)} />
     </>
   );
+}
+
+interface PlanParams {
+  readonly params: Promise<{ locale: string; segment: string }>;
+}
+
+export interface PlanSegmentRoute {
+  readonly generateStaticParams: () => Promise<
+    { locale: string; segment: string }[]
+  >;
+  readonly generateMetadata: (props: PlanParams) => Promise<Metadata>;
+  readonly Page: (props: PlanParams) => Promise<ReactElement>;
+}
+
+/**
+ * The plan page on a route of its own, one folder per locale's plan segment under `[segment]`
+ * (TASK-566). Served by `[segment]/[child]` until then, which put the buy form's chunk in the
+ * script set of every corridor and country page that route serves. 404 for any path whose
+ * resolver answer is not a plan page.
+ */
+export function planSegmentRoute(child: string): PlanSegmentRoute {
+  const matchOf = async (params: PlanParams["params"]): Promise<PlanMatch> => {
+    const { locale, segment } = await params;
+    const match = await resolveLocalePath(locale, [segment, child]);
+    if (match.kind !== "plan") notFound();
+    return match;
+  };
+  return {
+    async generateStaticParams() {
+      return (await localeChildParams())
+        .filter(
+          (param) =>
+            param.child === child && planChildOf(param.locale) === child,
+        )
+        .map(({ locale, segment }) => ({ locale, segment }));
+    },
+    async generateMetadata({ params }) {
+      return planRouteMetadata(await matchOf(params));
+    },
+    async Page({ params }) {
+      return <PlanRoute match={await matchOf(params)} />;
+    },
+  };
 }

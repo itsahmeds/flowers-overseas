@@ -104,9 +104,8 @@ import {
   ON_INPUT_CHUNK_MARKERS,
   CONSENT_ISLAND_MARKER,
   LANGUAGE_POPUP_MARKER,
-  LISTING_SORT_MARKER,
   onInputChunkMarkers,
-  unmountedIslandMarkers,
+  SAVED_OFFER_NOTE_MARKER,
   pageLocaleOf,
   measurePages,
   messagesPayloadSizes,
@@ -125,6 +124,7 @@ import {
   readBaseline,
   regressions,
 } from "../../scripts/client-js-budget.ts";
+import { forwardedHeaders } from "../../scripts/seo/brotli-origin.ts";
 import { LOCALES } from "../../src/config/locales.ts";
 import {
   localeRegistryOf,
@@ -958,29 +958,35 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(onInputChunkMarkers({})).toEqual([
       "data-fo-consent-panel",
       "fo:analytics:deferred",
+      "data-fo-saved-offer-note",
       "fo:consent:island",
     ]);
     // A malformed id loads no tag (`ga4MeasurementId`), so nothing needs consent.
     expect(
       onInputChunkMarkers({ NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-" }),
-    ).toEqual([...ON_INPUT_CHUNK_MARKERS, "fo:consent:island"]);
+    ).toEqual([
+      ...ON_INPUT_CHUNK_MARKERS,
+      "data-fo-saved-offer-note",
+      "fo:consent:island",
+    ]);
     // The consent-active build: the sheet asks on load, so its chunk is page-load again.
     expect(
       onInputChunkMarkers({ NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE }),
-    ).toEqual(["data-fo-consent-panel", "fo:analytics:deferred"]);
+    ).toEqual([
+      "data-fo-consent-panel",
+      "fo:analytics:deferred",
+      "data-fo-saved-offer-note",
+    ]);
   });
 
-  it("charges the listing sort island only to a document that mounts SortLoader (TASK-289)", () => {
-    expect(LISTING_SORT_MARKER).toBe("fo:deferred:listing-sort");
-    const motion = { id: "1", name: "MotionLoader", chunks: [] };
-    const sort = { id: "2", name: "SortLoader", chunks: [] };
-    // A home, a guide or a product page: no SortLoader, so its chunk is never fetched there.
-    expect(unmountedIslandMarkers([motion])).toEqual([
-      "fo:deferred:listing-sort",
-    ]);
-    expect(unmountedIslandMarkers([])).toEqual(["fo:deferred:listing-sort"]);
-    // A country listing mounts it after paint, so its chunk is page-load there.
-    expect(unmountedIslandMarkers([motion, sort])).toEqual([]);
+  it("never charges the saved-offer note's chunk: it waits for `fo_ref_n`, which no measured load carries (TASK-566)", () => {
+    expect(SAVED_OFFER_NOTE_MARKER).toBe("data-fo-saved-offer-note");
+    for (const env of [{}, { NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE }]) {
+      expect(onInputChunkMarkers(env, "en")).toContain(SAVED_OFFER_NOTE_MARKER);
+      expect(onInputChunkMarkers(env)).toContain(SAVED_OFFER_NOTE_MARKER);
+    }
+    // A paint island, not an on-input one: the deferred set's rule for `ON_INPUT_CHUNK_MARKERS`.
+    expect(ON_INPUT_CHUNK_MARKERS).not.toContain(SAVED_OFFER_NOTE_MARKER);
   });
 
   it("adds the language popup's marker exactly on a page with nothing to offer (TASK-280)", async () => {
@@ -991,6 +997,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
       expect(onInputChunkMarkers(active, locale), locale).toEqual([
         "data-fo-consent-panel",
         "fo:analytics:deferred",
+        "data-fo-saved-offer-note",
         "data-fo-language-popup",
       ]);
     }
@@ -998,6 +1005,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(onInputChunkMarkers(active)).toEqual([
       "data-fo-consent-panel",
       "fo:analytics:deferred",
+      "data-fo-saved-offer-note",
     ]);
     // `de` shown: every page offers a language, so the popup's loader mounts and it is page-load.
     await withLocaleRegistry(deShown, () => {
@@ -1005,6 +1013,7 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
         expect(onInputChunkMarkers(active, locale), locale).toEqual([
           "data-fo-consent-panel",
           "fo:analytics:deferred",
+          "data-fo-saved-offer-note",
         ]);
       }
     });
@@ -1448,5 +1457,78 @@ describe("the AC-25 clauses TASK-056 added", () => {
       ).toBeNull();
       expect(regressions(null, []).unknown).toEqual([]);
     });
+  });
+});
+
+/**
+ * The header gap (TASK-566): why `budget:client-js` and Lighthouse print different numbers for the
+ * same build, and by how much.
+ *
+ * `budget:client-js` sums the Brotli **bodies** of the chunks a page load fetches. Lighthouse's
+ * `resource-summary:script:size` is `transferSize`, which also counts each response's **head**,
+ * and CI measures over `scripts/seo/brotli-origin.ts`, an HTTP/1.1 proxy that repeats the head in
+ * full on every chunk (an HTTP/2 edge indexes it away after the first response). So:
+ *
+ *     Lighthouse script transfer = budget:client-js total + (requests × one chunk's head)
+ *
+ * Measured on 2026-12-09 over the Brotli origin, `/en/send-flowers-to`: 10 chunks whose bodies sum
+ * to 126 879 B, Lighthouse 130 700 B; every chunk's head was 381 to 384 B. Both gates assert the
+ * same 131 072 B, so a page has about 3.8 KB less headroom in Lighthouse than `budget:client-js`
+ * prints, one head per request; the Lighthouse number is the gate of record (spec 004 AC-24).
+ */
+describe("the header gap between budget:client-js and Lighthouse (TASK-566)", () => {
+  /** The head `next start` sends for a static chunk (read off the running server, 2026-12-09). */
+  const NEXT_START_CHUNK_HEADERS: readonly (readonly [string, string])[] = [
+    ["x-robots-tag", "noindex"],
+    ["link", "<https://media.flowersoverseas.com>; rel=preconnect"],
+    ["reporting-endpoints", 'csp-endpoint="/api/csp-report"'],
+    ["x-content-type-options", "nosniff"],
+    ["referrer-policy", "strict-origin-when-cross-origin"],
+    ["x-frame-options", "DENY"],
+    ["cross-origin-opener-policy", "same-origin"],
+    ["cache-control", "public, max-age=31536000, immutable"],
+    ["accept-ranges", "bytes"],
+    ["last-modified", "Wed, 09 Dec 2026 01:39:20 GMT"],
+    ["etag", 'W/"1059-1a258748445"'],
+    ["content-type", "application/javascript; charset=UTF-8"],
+    ["content-length", "4185"],
+    ["vary", "Accept-Encoding"],
+  ];
+
+  /** The head the Brotli origin writes for that chunk, byte for byte as Node's HTTP/1.1 does. */
+  function originChunkHead(encodedLength: number): number {
+    const contentType = "application/javascript; charset=UTF-8";
+    const lines = [
+      "HTTP/1.1 200 OK",
+      ...NEXT_START_CHUNK_HEADERS.filter(
+        ([name]) =>
+          name !== "content-length" && forwardedHeaders(contentType, name),
+      ).map(([name, value]) => `${name}: ${value}`),
+      "content-encoding: br",
+      `content-length: ${String(encodedLength)}`,
+      "Date: Wed, 09 Dec 2026 01:45:45 GMT",
+      "Connection: keep-alive",
+      "Keep-Alive: timeout=5",
+    ];
+    return Buffer.byteLength(`${lines.join("\r\n")}\r\n\r\n`);
+  }
+
+  it("is one chunk head per request: 382 B for a four-digit body, as Lighthouse and curl read it", () => {
+    // `0yq48c6vhknnf.js`, 1 881 B Brotli: Lighthouse's `transferSize` was 2 263 B.
+    expect(originChunkHead(1_881)).toBe(382);
+    // One byte per extra digit of `content-length`: the 380 to 384 B spread.
+    expect(originChunkHead(62_680) - originChunkHead(1_881)).toBe(1);
+  });
+
+  it("reconciles the hub's two readings: the bodies plus ten heads are Lighthouse's number", () => {
+    // PR 731's final build, 2026-12-09: ten chunks, Brotli bodies 126 879 B, Lighthouse 130 700 B.
+    const bodies = 126_879;
+    const requests = 10;
+    const lighthouse = 130_700;
+    const head = originChunkHead(1_881);
+    // Each head is 380 to 384 B: `content-length` and the `etag` grow a byte with the body.
+    expect(lighthouse - bodies).toBeGreaterThanOrEqual(requests * (head - 2));
+    expect(lighthouse - bodies).toBeLessThanOrEqual(requests * (head + 2));
+    expect(lighthouse).toBeLessThanOrEqual(CLIENT_JS_BUDGET_BYTES);
   });
 });

@@ -619,8 +619,18 @@ export const LANGUAGE_POPUP_MARKER: string =
   "missing:language-popup";
 
 /**
+ * The saved-offer note's chunk, by its deferred-set marker. A paint-triggered island whose loader
+ * requests the chunk only while `fo_ref_n=1` is set (spec 050 §5.4; TASK-566), so a cookieless
+ * page load, Lighthouse's and the e2e's, never fetches it.
+ */
+export const SAVED_OFFER_NOTE_MARKER: string =
+  DEFERRED_ISLANDS.find((island) => island.id === "saved-offer-note")?.marker ??
+  "missing:saved-offer-note";
+
+/**
  * The chunk markers a page load never fetches: `ON_INPUT_CHUNK_MARKERS`, plus
  *
+ *  - the saved-offer note's, which waits for a cookie no measured load carries (TASK-566);
  *  - the consent island's while nothing needs consent, read from the same environment the build
  *    saw (`consentSources()`, the reader the locale layout uses), so a consent-active build is
  *    charged the island (TASK-279);
@@ -636,37 +646,12 @@ export function onInputChunkMarkers(
 ): readonly string[] {
   return [
     ...ON_INPUT_CHUNK_MARKERS,
+    SAVED_OFFER_NOTE_MARKER,
     ...(consentPrompt(consentSources(env)) ? [] : [CONSENT_ISLAND_MARKER]),
     ...(pageLocale !== undefined && languageOffer(pageLocale).length === 0
       ? [LANGUAGE_POPUP_MARKER]
       : []),
   ];
-}
-
-/**
- * The listing sort island (TASK-289), by its deferred-set marker and the loader that mounts it. A
- * paint-triggered island, so a page load fetches it wherever `SortLoader` mounts: the country
- * listings' toolbar. Its loader stub shares the layout's loader chunk, so without this rule every
- * other page would be charged a chunk no page load of it fetches (the over-count
- * `tests/e2e/client-js-budget.spec.ts` reports as "charged … and not fetched").
- */
-const LISTING_SORT = DEFERRED_ISLANDS.find(
-  (island) => island.id === "listing-sort",
-);
-export const LISTING_SORT_MARKER: string =
-  LISTING_SORT?.marker ?? "missing:listing-sort";
-const LISTING_SORT_LOADER: string = LISTING_SORT?.mounts ?? "SortLoader";
-
-/**
- * The markers of paint islands this document does not mount, read from its own client
- * references: today the listing sort island on every page without a `SortLoader` reference.
- */
-export function unmountedIslandMarkers(
-  references: readonly ClientReference[],
-): readonly string[] {
-  return references.some((reference) => reference.name === LISTING_SORT_LOADER)
-    ? []
-    : [LISTING_SORT_MARKER];
 }
 
 /** The locale segment of a URL (`/en-gb/poland/flowers` → `en-gb`), or `undefined` for `/`. */
@@ -953,10 +938,9 @@ export function measurePages(
     // Every URL must have a route entry ("cannot tell" is not "none"); the candidate list is read
     // once per marker set per call (the popup's marker depends on the page's locale, TASK-280).
     assertRouteEntry(dist, served);
-    const markers = [
-      ...onInputChunkMarkers(process.env, pageLocaleOf(url)),
-      ...unmountedIslandMarkers(references),
-    ];
+    // The listing sort island had a rule here until TASK-566 put it in the after-paint chunk every
+    // page fetches (`src/modules/ui/deferred/paintChunk.ts`), so no page leaves it out.
+    const markers = onInputChunkMarkers(process.env, pageLocaleOf(url));
     const key = markers.join("\n");
     let candidates = candidatesBy.get(key);
     if (candidates === undefined) {

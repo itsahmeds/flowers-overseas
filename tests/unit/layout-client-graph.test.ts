@@ -101,3 +101,47 @@ describe("the localised layout's client modules (TASK-429)", () => {
     ]);
   });
 });
+
+/**
+ * TASK-566: a client module a route imports is in the script set of **every** page that route
+ * serves. `[segment]` served the business page beside the destinations hub, and
+ * `[segment]/[child]` the plan page beside every corridor, so both pages moved to route files of
+ * their own and the shared routes reach neither form.
+ */
+describe("the shared routes' client modules (TASK-566)", () => {
+  const FORMS = [
+    "src/modules/business/ui/BusinessForm.tsx",
+    "src/modules/ui/product/PlanBuyForm.tsx",
+  ];
+
+  it("`[segment]` and `[segment]/[child]` reach neither the business form nor the plan buy form", () => {
+    for (const route of [
+      "src/app/[locale]/[segment]/page.tsx",
+      "src/app/[locale]/[segment]/[child]/page.tsx",
+    ]) {
+      const clients = reachableClientModules(route);
+      for (const form of FORMS) expect(clients, route).not.toContain(form);
+    }
+  });
+
+  it("each form is reached from its own route files", () => {
+    for (const segment of [
+      "corporate-flowers",
+      "blumen-fuer-firmen",
+      "kwiaty-dla-firm",
+    ]) {
+      expect(
+        reachableClientModules(`src/app/[locale]/${segment}/page.tsx`),
+      ).toContain(FORMS[0]);
+    }
+    for (const child of [
+      "flower-subscription",
+      "blumen-abo",
+      "subskrypcja-kwiatow",
+    ]) {
+      expect(
+        reachableClientModules(`src/app/[locale]/[segment]/${child}/page.tsx`),
+      ).toContain(FORMS[1]);
+    }
+  });
+});

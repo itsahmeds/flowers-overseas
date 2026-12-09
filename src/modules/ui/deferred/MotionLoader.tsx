@@ -23,7 +23,7 @@
 import { lazy } from "react";
 
 const Motion = lazy(async () =>
-  import("../motion/MotionIsland.tsx").then((module) => {
+  import("./paintChunk.ts").then((module) => {
     try {
       performance.mark("fo:deferred:motions");
     } catch {
