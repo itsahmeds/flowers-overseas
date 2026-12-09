@@ -24,7 +24,8 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-09, TASK-560's escalation, answered:** option (a), English in de and pl until a person
+  writes the price text (orchestrator, under the founder's delegation).
 
 ## Progress
 
