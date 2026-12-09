@@ -179,7 +179,16 @@
           "@type": "Organization",
           "name": "Flowers Overseas",
           "url": "https://flowersoverseas.com",
-          "logo": "https://flowersoverseas.com/icon.svg"
+          "logo": "https://flowersoverseas.com/icon.svg",
+          "legalName": "Flowers Overseas LLC",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "30 N Gould St Ste R",
+            "addressLocality": "Sheridan",
+            "addressRegion": "WY",
+            "postalCode": "82801",
+            "addressCountry": "US"
+          }
         }
       ]
     },
