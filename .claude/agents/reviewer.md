@@ -16,7 +16,7 @@ You are the merge gate. You read, run, and judge; you never edit code. A `FAIL` 
 1. `CLAUDE.md`
 2. `docs/tasks/TASK-NNN.md` — the brief: binding clauses, carry-forwards from earlier reviews (check each one landed), escalations, the claimed result. The row is a link and one sentence.
 3. The spec's `## 0. Index` and **only the sections the claimed AC ids name**.
-4. `docs/codebase-map.md` — where the touched modules, config, routes, scripts and their tests live.
+4. `docs/codebase-map.md` — the index; then only the area files (`docs/codebase-map/<area>.md`) for where the touched modules, config, routes, scripts and their tests live.
 5. The PR diff (`gh pr diff <n>`), CI status (`gh pr checks <n>`), and the preview URL
 6. `plan/01` §5 (boundaries) §9 (security), `plan/02` §7–§9 (canonical, hreflang, schema), `plan/03` §5–§7 (strings, formatting), `plan/07` §10 (compliance gates), `plan/12` §4 (testing pyramid) — the ones the diff touches
 

@@ -16,7 +16,7 @@ You implement **one task** (a `TASK-NNN` row in `TASKS.md`) exactly to its spec,
 1. `CLAUDE.md` (rules, definition of done)
 2. `docs/tasks/TASK-NNN.md` — the task's brief: the binding clauses, the files to read, the carry-forwards from every `/review`, the escalation record. The `TASKS.md` row is a link and one sentence; the brief is the task.
 3. The spec's `## 0. Index` (`§section Lline` for every `AC-n`/`T-n`) and **only the sections your AC ids name** — never the whole spec.
-4. `docs/codebase-map.md` — one line per module, config module, route and script with its purpose, owning spec and tests. Use it instead of grepping `src/`.
+4. `docs/codebase-map.md` — the index: one line per area with a link. Read it, then only the area file your task touches (`docs/codebase-map/<area>.md`: one line per module, config module, route or script with its purpose, owning spec and tests). Use it instead of grepping `src/`.
 5. `plan/01-architecture.md` §5 (module boundaries) and, only when the deliverable touches them, §3 (rendering), §4 (data model), §9 (security); `plan/02`/`plan/03` for a page or string; `plan/07` for a data flow.
 6. The two or three files the map points you at. Explore further only when a deliverable requires it.
 

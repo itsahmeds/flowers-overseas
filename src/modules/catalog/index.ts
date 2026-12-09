@@ -116,7 +116,9 @@ export { lineDisplay, type LineDisplay } from "./line-display";
 // which is `plan/07` §4's drip-pricing prohibition made unexpressible. None of them accepts a
 // buyer country, an IP, a header or a locale: the destination is the only geography (EU 2018/302,
 // ADR-0006). `dateSurcharges` hands spec 009 the exact amount and label key per delivery date so
-// the figure is on the date chip **before** selection (AC-16), and `vatBreakdown` / `netFromGross`
+// the figure is on the date chip **before** selection (AC-16); `dateSurchargeLabelKey` names that
+// date's fee for a placed line, which checkout's confirmation and the buyer emails read
+// (TASK-540, documented by TASK-577); and `vatBreakdown` / `netFromGross`
 // produce the per-rate integer split spec 015's `order.vat_breakdown` and spec 018's invoice read
 // (AC-13). `addMoney`, `sumMoney` and `assertSameCurrency` are the integer money arithmetic those
 // four are built from; conversion, rounding, history, projections and quotes are TASK-066…069's.

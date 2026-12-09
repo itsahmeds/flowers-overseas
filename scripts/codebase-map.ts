@@ -10,14 +10,26 @@
  * purpose line) and the test files that import it, resolved statically from the relative import
  * specifiers under `tests/`.
  *
+ * Since TASK-577 the map is an index plus one file per area: `docs/codebase-map.md` lists the
+ * areas (one line each, with a link), the test layers and the hand-maintained table, and each
+ * `docs/codebase-map/<area>.md` holds the entries of one area (`AREAS`). Every file, the index and
+ * each area, is held under `FILE_CAP_BYTES`; an area that outgrows it is split in `AREAS`.
+ *
  * A file with no doc comment renders as `TODO purpose` and `pnpm codebase:map --check` fails, so
- * the map cannot rot into a list of paths. The tail of the document — the hand-maintained
+ * the map cannot rot into a list of paths. The tail of the index — the hand-maintained
  * "Where does X live?" table — is copied through verbatim; the generator never rewrites it.
  *
- * Run `pnpm codebase:map` to rewrite the file and `pnpm codebase:map --check` to fail when the
- * committed copy is stale. `tests/unit/codebase-map.test.ts` drives the pure functions.
+ * Run `pnpm codebase:map` to rewrite every file and `pnpm codebase:map --check` to fail when any
+ * committed file is stale or over the cap. `tests/unit/codebase-map.test.ts` drives the functions.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -365,61 +377,214 @@ function table(
   ].join("\n");
 }
 
-/** The generated half of the map, ending with a blank line before the hand-maintained tail. */
-export function renderGenerated(map: CodebaseMap): string {
-  const sections: string[] = [
+/** The hard cap on every file the generator writes, the index and each area (spec 001 §14 A21). */
+export const FILE_CAP_BYTES = 20 * 1024;
+
+/** True when `text` fits the cap, counted in UTF-8 bytes rather than characters. */
+export function withinCap(text: string, cap = FILE_CAP_BYTES): boolean {
+  return Buffer.byteLength(text, "utf8") <= cap;
+}
+
+/** Which of the four collected lists an area draws its entries from. */
+export type AreaKind = "modules" | "config" | "routes" | "scripts";
+
+/**
+ * One area file (TASK-577): the entries of one kind whose label `owns` accepts. Within a kind the
+ * first area that owns a label takes it, and the last area of every kind owns everything, so each
+ * entry lands in exactly one file and a new route can never fall through the index.
+ */
+export interface Area {
+  readonly slug: string;
+  readonly title: string;
+  readonly purpose: string;
+  readonly kind: AreaKind;
+  readonly owns: (label: string) => boolean;
+}
+
+const everything = (): boolean => true;
+
+/** The admin sections that edit what the site shows, as opposed to running orders and money. */
+const ADMIN_CONTENT =
+  /^admin\/\(signed-in\)\/(?:blog|catalogue|countries|feeds|flags|media|publish|search|translations)\//;
+/** The locale route groups a buyer reaches after choosing a bouquet. */
+const BUYER_GROUPS = /^\[locale\]\/\((?:account|checkout|review|track)\)\//;
+
+/** The areas in index order. A route area splits off when its file nears `FILE_CAP_BYTES`. */
+export const AREAS: readonly Area[] = [
+  {
+    slug: "modules",
+    title: "Modules",
+    purpose:
+      "Module barrels (`src/modules/*/index.ts`) with the tests that import them",
+    kind: "modules",
+    owns: everything,
+  },
+  {
+    slug: "config",
+    title: "Config",
+    purpose: "Config and datasets (`src/config/`)",
+    kind: "config",
+    owns: everything,
+  },
+  {
+    slug: "routes-shop",
+    title: "Routes: shop",
+    purpose:
+      "Public pages under `src/app/[locale]/`: shop, product, info, header slots",
+    kind: "routes",
+    owns: (label) => label.startsWith("[locale]/") && !BUYER_GROUPS.test(label),
+  },
+  {
+    slug: "routes-buyer",
+    title: "Routes: buyer",
+    purpose:
+      "Checkout, account, tracking and review routes under `src/app/[locale]/`",
+    kind: "routes",
+    owns: (label) => BUYER_GROUPS.test(label),
+  },
+  {
+    slug: "routes-admin-content",
+    title: "Routes: admin content",
+    purpose:
+      "Admin CMS sections: blog, catalogue, countries, media, feeds, translations",
+    kind: "routes",
+    owns: (label) => ADMIN_CONTENT.test(label),
+  },
+  {
+    slug: "routes-admin",
+    title: "Routes: admin operations",
+    purpose:
+      "Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in",
+    kind: "routes",
+    owns: (label) => label.startsWith("admin/"),
+  },
+  {
+    slug: "routes-platform",
+    title: "Routes: platform",
+    purpose:
+      "API, vendor portal, dev pages, sitemaps, feeds and the root layout files",
+    kind: "routes",
+    owns: everything,
+  },
+  {
+    slug: "scripts",
+    title: "Scripts",
+    purpose: "`scripts/*.ts` with the `pnpm` script that runs each",
+    kind: "scripts",
+    owns: everything,
+  },
+];
+
+/** Where the area files live, relative to the repository root. */
+export const AREA_DIR = "docs/codebase-map";
+
+export function areaPath(area: Area): string {
+  return `${AREA_DIR}/${area.slug}.md`;
+}
+
+/** Every entry of `map`, each assigned to the first area of its kind that owns its label. */
+export function assignAreas(
+  map: CodebaseMap,
+  areas: readonly Area[] = AREAS,
+): { readonly area: Area; readonly entries: MapEntry[] }[] {
+  const assigned = areas.map((area) => ({ area, entries: [] as MapEntry[] }));
+  for (const kind of ["modules", "config", "routes", "scripts"] as const) {
+    for (const entry of map[kind]) {
+      const home = assigned.find(
+        ({ area }) => area.kind === kind && area.owns(entry.label),
+      );
+      if (home === undefined) {
+        throw new Error(`${entry.path}: no ${kind} area owns it`);
+      }
+      home.entries.push(entry);
+    }
+  }
+  return assigned;
+}
+
+/** The table an area prints, by the kind of entry it holds. */
+function areaTable(kind: AreaKind, entries: readonly MapEntry[]): string {
+  const name = (entry: MapEntry): string => `\`${entry.label}\``;
+  switch (kind) {
+    case "modules":
+      return table(
+        ["Module", "Purpose", "Spec", "Tests"],
+        entries.map((entry) => [
+          name(entry),
+          entry.purpose,
+          specCell(entry.spec),
+          testCell(entry.tests),
+        ]),
+      );
+    case "scripts":
+      return table(
+        ["Script", "`pnpm`", "Purpose"],
+        entries.map((entry) => [
+          name(entry),
+          entry.script === undefined ? "—" : `\`${entry.script}\``,
+          entry.purpose,
+        ]),
+      );
+    case "config":
+    case "routes":
+      return table(
+        ["File", "Purpose", "Spec"],
+        entries.map((entry) => [
+          name(entry),
+          entry.purpose,
+          specCell(entry.spec),
+        ]),
+      );
+  }
+}
+
+const ROOT_OF: Record<AreaKind, string> = {
+  modules: "src/modules/",
+  config: "src/config/",
+  routes: "src/app/",
+  scripts: "scripts/",
+};
+
+/** One area file: a link back to the index, what the area holds, and its table. */
+export function renderArea(area: Area, entries: readonly MapEntry[]): string {
+  return [
+    `# Codebase map: ${area.title}`,
+    "",
+    "Generated by `pnpm codebase:map`; do not edit. Change the file's doc comment and re-run the",
+    "generator. The index is [`docs/codebase-map.md`](../codebase-map.md).",
+    "",
+    `${area.purpose}. Paths are relative to \`${ROOT_OF[area.kind]}\`.`,
+    "",
+    areaTable(area.kind, entries),
+    "",
+  ].join("\n");
+}
+
+/** The generated half of the index, ending with a blank line before the hand-maintained tail. */
+export function renderIndex(
+  map: CodebaseMap,
+  assigned: readonly { readonly area: Area; readonly entries: MapEntry[] }[],
+): string {
+  return [
     "# Codebase map",
     "",
     "Generated by `pnpm codebase:map` from the module barrels, `src/config/`, `src/app/**`,",
     '`scripts/*.ts` and `tests/<layer>/`. **Do not edit above the "Where does X live?" heading** —',
     "edit the doc comment of the file instead and re-run the generator. `pnpm codebase:map --check`",
-    "fails when this file is stale or when a file has no purpose (spec 001 §14 A15, AC-33).",
+    "fails when this index or an area file is stale, over 20 KB, or when a file has no purpose",
+    "(spec 001 §14 A15, AC-33).",
     "",
-    "Read this before exploring: it is the index an agent needs to open the two or three files a",
-    "task actually touches.",
+    "Read this index first, then only the area file your task touches: each lists one line per file",
+    "with its purpose and owning spec, so you can open the two or three files the task needs.",
     "",
-    "## Modules (`src/modules/*/index.ts`)",
-    "",
-    table(
-      ["Module", "Purpose", "Spec", "Tests"],
-      map.modules.map((entry) => [
-        `\`${entry.label}\``,
-        entry.purpose,
-        specCell(entry.spec),
-        testCell(entry.tests),
-      ]),
-    ),
-    "",
-    "## Config (`src/config/`)",
+    "## Areas",
     "",
     table(
-      ["File", "Purpose", "Spec"],
-      map.config.map((entry) => [
-        `\`${entry.label}\``,
-        entry.purpose,
-        specCell(entry.spec),
-      ]),
-    ),
-    "",
-    "## Routes (`src/app/`)",
-    "",
-    table(
-      ["File", "Purpose", "Spec"],
-      map.routes.map((entry) => [
-        `\`${entry.label}\``,
-        entry.purpose,
-        specCell(entry.spec),
-      ]),
-    ),
-    "",
-    "## Scripts (`scripts/`)",
-    "",
-    table(
-      ["Script", "`pnpm`", "Purpose"],
-      map.scripts.map((entry) => [
-        `\`${entry.label}\``,
-        entry.script === undefined ? "—" : `\`${entry.script}\``,
-        entry.purpose,
+      ["Area", "What it holds", "Entries"],
+      assigned.map(({ area, entries }) => [
+        `[${area.title}](codebase-map/${area.slug}.md)`,
+        area.purpose,
+        String(entries.length),
       ]),
     ),
     "",
@@ -433,30 +598,53 @@ export function renderGenerated(map: CodebaseMap): string {
       ]),
     ),
     "",
-  ];
-  return sections.join("\n");
+  ].join("\n");
 }
 
-/** The whole file: the generated half plus the hand-maintained tail, taken from `committed`. */
-export function renderMap(map: CodebaseMap, committed: string): string {
+/**
+ * Every file the generator owns, path → contents: the index (its hand-maintained tail taken from
+ * `committed`) and one file per area.
+ */
+export function renderFiles(
+  map: CodebaseMap,
+  committed: string,
+): Map<string, string> {
+  const assigned = assignAreas(map);
   const index = committed.indexOf(HAND_MAINTAINED_HEADING);
   const tail =
     index === -1
       ? `${HAND_MAINTAINED_HEADING}\n\n${table(["Question", "Where"], [["TODO", "TODO"]])}\n`
       : committed.slice(index);
-  return `${renderGenerated(map)}\n${tail.replace(/\n*$/, "\n")}`;
+  const files = new Map<string, string>([
+    [MAP_PATH, `${renderIndex(map, assigned)}\n${tail.replace(/\n*$/, "\n")}`],
+  ]);
+  for (const { area, entries } of assigned) {
+    files.set(areaPath(area), renderArea(area, entries));
+  }
+  return files;
 }
 
-export function readCommitted(root: string): string {
+function readOrEmpty(root: string, path: string): string {
   try {
-    return readFileSync(join(root, MAP_PATH), "utf8");
+    return readFileSync(join(root, path), "utf8");
   } catch {
     return "";
   }
 }
 
-/** Everything wrong with the committed map (empty = healthy). */
-export function checkMap(root: string): string[] {
+export function readCommitted(root: string): string {
+  return readOrEmpty(root, MAP_PATH);
+}
+
+/** The `.md` files under `AREA_DIR` the generator did not write. */
+function strayAreaFiles(root: string, expected: Map<string, string>): string[] {
+  return filesUnder(root, AREA_DIR, [".md"]).filter(
+    (path) => !expected.has(path),
+  );
+}
+
+/** Everything wrong with the committed index and area files (empty = healthy). */
+export function checkMap(root: string, cap = FILE_CAP_BYTES): string[] {
   const problems: string[] = [];
   const committed = readCommitted(root);
   if (committed === "") {
@@ -481,20 +669,40 @@ export function checkMap(root: string): string[] {
       );
     }
   }
-  const generated = renderMap(map, committed);
-  if (generated !== committed) {
-    problems.push(
-      `${MAP_PATH} is stale — run \`pnpm codebase:map\` and commit the result`,
-    );
+  const expected = renderFiles(map, committed);
+  for (const [path, contents] of expected) {
+    const onDisk = readOrEmpty(root, path);
+    if (onDisk !== contents) {
+      problems.push(
+        `${path} is stale — run \`pnpm codebase:map\` and commit the result`,
+      );
+    }
+    if (!withinCap(contents, cap)) {
+      problems.push(
+        `${path} is ${String(Buffer.byteLength(contents, "utf8"))} bytes, over the ${String(cap)}-byte cap — split its area in \`AREAS\``,
+      );
+    }
+  }
+  for (const path of strayAreaFiles(root, expected)) {
+    problems.push(`${path} is not an area — run \`pnpm codebase:map\``);
   }
   return problems;
 }
 
-/** Rewrites the map, preserving the hand-maintained tail. Returns the bytes written. */
-export function writeMap(root: string): number {
-  const contents = renderMap(collect(root), readCommitted(root));
-  writeFileSync(join(root, MAP_PATH), contents, "utf8");
-  return Buffer.byteLength(contents, "utf8");
+/**
+ * Rewrites the index and every area file, preserving the index's hand-maintained tail, and
+ * removes `.md` files under `AREA_DIR` that are no longer an area. Returns bytes per file.
+ */
+export function writeMap(root: string): Map<string, number> {
+  const files = renderFiles(collect(root), readCommitted(root));
+  mkdirSync(join(root, AREA_DIR), { recursive: true });
+  for (const path of strayAreaFiles(root, files)) rmSync(join(root, path));
+  const sizes = new Map<string, number>();
+  for (const [path, contents] of files) {
+    writeFileSync(join(root, path), contents, "utf8");
+    sizes.set(path, Buffer.byteLength(contents, "utf8"));
+  }
+  return sizes;
 }
 
 const isMain =
@@ -513,17 +721,19 @@ if (isMain) {
         process.stderr.write(`codebase map: ${problem}\n`);
       process.exit(1);
     }
-    const bytes = Buffer.byteLength(readCommitted(root), "utf8");
+    const files = renderFiles(collect(root), readCommitted(root));
+    const largest = Math.max(
+      ...[...files.values()].map((text) => Buffer.byteLength(text, "utf8")),
+    );
     process.stdout.write(
-      `codebase map ok: ${MAP_PATH} is current (${String(bytes)} bytes)\n`,
+      `codebase map ok: ${MAP_PATH} and ${String(files.size - 1)} area file(s) are current ` +
+        `(index ${String(Buffer.byteLength(files.get(MAP_PATH) ?? "", "utf8"))} bytes, ` +
+        `largest file ${String(largest)} bytes)\n`,
     );
   } else {
-    const bytes = writeMap(root);
-    const map = collect(root);
-    process.stdout.write(
-      `wrote ${MAP_PATH}: ${String(map.modules.length)} module(s), ` +
-        `${String(map.config.length)} config file(s), ${String(map.routes.length)} route file(s), ` +
-        `${String(map.scripts.length)} script(s), ${String(bytes)} bytes\n`,
-    );
+    const sizes = writeMap(root);
+    for (const [path, bytes] of sizes) {
+      process.stdout.write(`wrote ${path}: ${String(bytes)} bytes\n`);
+    }
   }
 }
