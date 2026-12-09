@@ -680,10 +680,10 @@ describe("T-17 / AC-17: the ten page types are byRule", () => {
     // legal view exists yet, so no case here can exercise it (carry-forward in TASK-183's brief).
   });
 
-  it("every trust page is noindex in Phase 0 by data: its copy is not reviewed yet", () => {
-    for (const pageId of TRUST_PAGE_IDS) {
-      expect(infoPageView(pageId, "en")?.reviewed).toBe(false);
-    }
+  it("a trust page is reviewed by data: the ledger holds how it works and the guarantee (TASK-576) and nothing else", () => {
+    expect(
+      TRUST_PAGE_IDS.filter((pageId) => infoPageView(pageId, "en")?.reviewed),
+    ).toEqual(["how-it-works", "guarantee"]);
   });
 });
 

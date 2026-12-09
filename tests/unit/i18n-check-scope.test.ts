@@ -401,7 +401,11 @@ describe("the summary prints the counted columns and the unapproved list (AC-43)
     const result = summary(
       fixtureTree({ unreviewedCounted: 6, checkoutReviewed: true }),
     );
-    expect(result.status).toBe(0);
+    // Check 16 (TASK-576): English above the noindex line fails the run; the table still prints.
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "locale `en` has 6 of 100 counted keys (6.0%) unreviewed, above the 5.0% threshold",
+    );
     expect(result.stdout).toContain(
       "| `en` | 150 | 100 | 50 | 0 | 6 | 6.0% | 0 | no |",
     );

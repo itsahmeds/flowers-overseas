@@ -106,8 +106,18 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
     // Spec 022a's review policy (TASK-373), a legal document `noindex` until a lawyer signs it,
     // adds one per launch locale: never in a sitemap, whether or not its data condition holds.
     // Spec 050 §6 (TASK-487): the referral programme terms, `noindex` always, one per locale.
-    expect(info).toHaveLength(42);
+    // TASK-576 recorded how it works, guarantee and the florists' landing in `en` (en-gb extends
+    // them): those six English URLs left the list for the sitemaps.
+    expect(info).toHaveLength(36);
     expect(info).toContain("https://flowersoverseas.com/en/legal/referral");
+    for (const url of [
+      "https://flowersoverseas.com/en/how-it-works",
+      "https://flowersoverseas.com/en-gb/guarantee",
+      "https://flowersoverseas.com/en/for-florists",
+    ]) {
+      expect(info, url).not.toContain(url);
+      expect(declined, url).not.toContain(url);
+    }
     for (const url of [
       "https://flowersoverseas.com/de/hilfe",
       "https://flowersoverseas.com/de/rechtliches/widerruf",

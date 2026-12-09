@@ -176,6 +176,31 @@
       ]
     },
     {
+      "url": "https://flowersoverseas.com/en/for-florists",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/for-florists"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        }
+      ]
+    },
+    {
       "url": "https://flowersoverseas.com/en/for-florists/how-orders-work",
       "alternates": [
         {
@@ -422,6 +447,31 @@
         {
           "hreflang": "x-default",
           "href": "https://flowersoverseas.com/en/legal/cancellation"
+        }
+      ]
+    },
+    {
+      "url": "https://flowersoverseas.com/en-gb/for-florists",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        },
+        {
+          "hreflang": "en-IE",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        },
+        {
+          "hreflang": "en-NL",
+          "href": "https://flowersoverseas.com/en/for-florists"
+        },
+        {
+          "hreflang": "en-GB",
+          "href": "https://flowersoverseas.com/en-gb/for-florists"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://flowersoverseas.com/en/for-florists"
         }
       ]
     },
