@@ -18,7 +18,7 @@ Make the three integration tests and the info-pages contract fixtures in the row
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From TASK-571 (2026-12-09):** the orchestrator's `record-approval-*.py` scripts append rows to the end of `seed/data/attestations.json`; three merges did (TASK-406 #705, TASK-269 #707, TASK-324 #709) and broke spec 012b AC-13's integration test. The scripts should write the file through the ledger's order (`formatAttestationsFile` over rows sorted as `readImportedLedger` sorts), or a cheap unit check should hold the file's order, so the next approval does not go red only in the integration job. Not done here: the scripts are outside this task's scope and `tests/unit` is TASK-570's.
 
 ## Escalations
 
@@ -32,11 +32,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: info-pages fixtures regenerated (TASK-559's registered company in `Organization`); invoices AC-20, flag count and attestations order fixed; the three integration files green on a scratch Postgres 16.16 (23/23), the contract file 9/9. Next: gates, PR ready.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR #737 fixes four reds of run 48226293873 on main; no application code changed, each cause is a merged change the tests or data had not followed. (1) `tests/integration/invoices.test.ts` AC-20: the `INVOICE_ISSUER_INCOMPLETE` case passed the committed `COMPANY`, which TASK-559 (#710) registered, so issuing succeeded as spec 018 §8 allows once `registered = true`; the case now passes a schema-parsed company with `registered: false` (expectation fixture, not code). (2) `tests/integration/schema-notifications-ops.test.ts` §12: `0069_account_link_switch` (TASK-555, #695) seeds `link.account`, a registered flag (registry now 75), so the table holds 85 rows; the literal and its comment moved. (3) `tests/integration/seed-insert-only.test.ts` AC-13: four rows appended out of order by #705, #707, #709; the file is put back in the ledger's canonical order (same 1,719 rows, multiset unchanged). (4) `tests/contract/info-pages-seo-fixtures.test.ts`: the four fixtures regenerated with `WRITE_SEO_FIXTURES=1`; the only change is `Organization.legalName` and `address`, TASK-559's intended change (#710). Red before and green after for each, on a scratch Postgres 16.16. Carry-forward above.
