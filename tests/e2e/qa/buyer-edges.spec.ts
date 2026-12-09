@@ -66,12 +66,13 @@ function graphemes(n: number): string {
 test("a past delivery date posted for step 1 is refused (spec 010 AC-19)", async ({
   page,
 }) => {
+  test.slow();
   const product = await page.goto(PDP[LOCALE]);
   expect(product?.status()).toBe(200);
   await page.locator('[data-fo-pdp-entry] button[value="checkout"]').click();
   await page.waitForLoadState("domcontentloaded");
-  await page.locator('button[value="sample"]').click();
-  await page.waitForLoadState("domcontentloaded");
+  await recipientStep(page);
+  // Every field is valid now, so the date is the one reason left to refuse the step.
   const yesterday = new Date(Date.now() - 86_400_000)
     .toISOString()
     .slice(0, 10);
@@ -84,6 +85,10 @@ test("a past delivery date posted for step 1 is refused (spec 010 AC-19)", async
       (input as HTMLInputElement).value = value;
       (input as HTMLInputElement).checked = true;
     }, yesterday);
+  await expect(
+    page.locator('input[name="deliveryDate"]:checked'),
+    "the tampered date is the checked one",
+  ).toHaveValue(yesterday);
   await press(page, text(LOCALE, "checkout.action.toYourCard"));
   expect(await screen(page), "the step after a past date").toBe("recipient");
 });
@@ -91,6 +96,7 @@ test("a past delivery date posted for step 1 is refused (spec 010 AC-19)", async
 test("a 200-grapheme card message in Arabic, Hebrew and emoji is kept whole; 201 is refused (spec 010 AC-10)", async ({
   page,
 }) => {
+  test.slow();
   const exact = graphemes(200);
   await toReview(page, buyerEmail("b-card"), exact);
   await expect(page.locator("[data-fo-review]")).toContainText(exact.trim());

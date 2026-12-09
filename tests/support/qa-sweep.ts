@@ -188,6 +188,10 @@ export function buyerEmail(journey: string): string {
 export async function recipientStep(page: Page): Promise<void> {
   await page.locator('button[value="sample"]').click();
   await page.waitForLoadState("domcontentloaded");
+  // The sample is a post and a fresh render: wait for it before reading the dates.
+  await expect(page.locator("#co-fullName")).toHaveValue(
+    SAMPLE.recipient.fields.fullName,
+  );
   if (
     (await page.locator('input[name="deliveryDate"]:checked').count()) === 0
   ) {

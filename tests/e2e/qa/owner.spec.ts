@@ -23,9 +23,12 @@ const ROOT = "/en/germany/flowers";
 const ENTRY = '[data-fo-pdp-entry] button[value="checkout"]';
 
 function switchFor(page: Page) {
-  return page.locator(
-    'form:has(input[name="key"][value="checkout.open"]):has(input[name="scopeRef"][value="DE"]) button[role="switch"]',
-  );
+  // The page draws the table for wide screens and the cards for narrow ones; one is visible.
+  return page
+    .locator(
+      'form:has(input[name="key"][value="checkout.open"]):has(input[name="scopeRef"][value="DE"]) button[role="switch"]',
+    )
+    .filter({ visible: true });
 }
 
 /** Flip Germany's `checkout.open` to `on` on `/admin/flags` and read the switch back. */
