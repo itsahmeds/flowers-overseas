@@ -5,3 +5,5 @@ SET LOCAL ROLE app_owner;
 
 DELETE FROM public.feature_flag_scope WHERE flag_key = 'link.account';
 DELETE FROM public.feature_flag WHERE key = 'link.account';
+
+RESET ROLE;

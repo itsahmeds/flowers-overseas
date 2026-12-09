@@ -12,6 +12,8 @@
  * scratch database owns objects through `app_owner` (`support/scratch-db.ts`). Local disposable
  * server only — CI's service container, or a throwaway Postgres 16.
  */
+import { resolve } from "node:path";
+
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -22,6 +24,8 @@ import {
   STAFF_VIEWS,
 } from "../../db/rls.ts";
 import * as schema from "../../db/schema/index.ts";
+import { readMigrations } from "../../scripts/db-migrate.ts";
+import { MIGRATIONS_DIR } from "../../scripts/db-migration-set.ts";
 import {
   probeLocalServer,
   runner,
@@ -30,6 +34,9 @@ import {
 } from "./support/scratch-db.ts";
 
 const server = await probeLocalServer();
+
+/** The committed migration set, read as the runner reads it. */
+const MIGRATIONS_PATH = resolve(import.meta.dirname, "../..", MIGRATIONS_DIR);
 
 const MIRROR_TABLES = Object.values(schema)
   .filter(
@@ -343,6 +350,13 @@ describe.skipIf(server.url === undefined)(
       await runner(scratch.url);
       expect((await census()).tables).toHaveLength(
         MIRROR_TABLES.length + VIEWS.length + 1,
+      );
+      // End to end (TASK-558): every committed migration is recorded, the newest included. A
+      // file that sets `app_owner` and never resets it fails the runner's own bookkeeping insert.
+      const recorded = await scratch.sql<{ version: string }[]>`
+        SELECT version FROM public.schema_migrations ORDER BY version`;
+      expect(recorded.map((row) => row.version)).toEqual(
+        readMigrations(MIGRATIONS_PATH).map((migration) => migration.version),
       );
       // AC-7, the extension half, on the catalogue of a fully migrated database: none created.
       const extensions = await scratch.sql<{ name: string }[]>`

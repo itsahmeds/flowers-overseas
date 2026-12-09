@@ -32,11 +32,20 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: reproduced on a scratch PG16 (round trip red at `0069 ... permission denied for table schema_migrations`); `RESET ROLE;` added to 0069 and its down file; round trip extended; green.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+Edited 0069 in place rather than adding 0070: the repo has no checksum or immutability rule for
+applied migrations (`scripts/db-migrate.ts` records a version only; `pnpm db:check` checks names,
+pairing, the opening preamble and drift, not content hashes), and a database already at 0069 never
+re-runs it, so the edit changes nothing there. Both `0069_account_link_switch.sql` and its
+`.down.sql` lacked the closing `RESET ROLE;` (the down file failed the same way on rollback);
+both now end with it, as 0068 does. Integration: `tests/integration/migrations-round-trip.test.ts`
+now also asserts `schema_migrations` lists every committed version after the final forward run.
+Proof on a scratch PG16: unchanged main red; fixed green; `RESET ROLE` removed from the forward
+file red (`0069_account_link_switch.sql failed ... permission denied`), removed from the down
+file red (`0069_account_link_switch.down.sql failed ...`). `tests/integration/flags.test.ts`
+(reads 0069's row) green on a fresh database. Carry-forward, not built: an offline `db:check`
+rule (a file that sets `app_owner` must reset it) would catch this without a database; it would
+change many `db-check.test.ts` fixtures, so it is left for a task of its own.

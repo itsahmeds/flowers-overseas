@@ -12,3 +12,5 @@ SET LOCAL ROLE app_owner;
 
 INSERT INTO public.feature_flag (key, description, enabled_default) VALUES
   ('link.account', 'The site may link to "account" (spec 018): off, no page draws the link (spec 012b). On only while its page exists.', true);
+
+RESET ROLE;
