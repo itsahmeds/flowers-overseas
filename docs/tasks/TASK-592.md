@@ -67,11 +67,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: all three findings re-proved on main (new test file 14 red); fixes in, 24/24 green; cheap gates 0; draft PR #769.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #769. All three findings were real on main (re-proved by `tests/unit/admin-role-visibility.test.tsx`: 14 of 24 red before the fix). ADM-1: the product editor lists the Margin tab and opens `?tab=margin` only with `finance.view` (admin), a 403 for ops, finance and content before the product is read; `marginTab` returns `[]` without `finance.view` and opens no transaction. Finance loses the tab too, per 030b §13 Q1 (money is admin only); if the founder wants finance to keep it, the check becomes `price.edit`. ADM-6: the Capacity tab answers 403 unless `partner.edit` or `partner.payout`, before reading the florist. ADM-11: the home counters for orders, applications, partners and publish take their link from `adminNavFor(roles)` and are not shown without one. Tests: 1 new unit file, 24 cases (page guards, tab list, data function, exact counter list per role); 1 comment line updated in `admin-permission-binding.test.ts`. No copy keys, no migration. Not run locally: build, Playwright (Mac on battery; CI's). Carry-forward: `productEditorView` still returns `mappings[].payoutMinor` to every role (rendered only with `catalogue.supplier`); not in this task's scope.
