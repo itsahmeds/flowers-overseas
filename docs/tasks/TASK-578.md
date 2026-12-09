@@ -39,7 +39,9 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: workflow, six journey files, `tests/support/qa-sweep.ts` and the runbook pushed on
+  PR 758 (draft). Dispatch is refused until the file is on `main` (HTTP 404), so the sweep runs on
+  the `qa:sweep` label. Next: read run 1, fix test-side failures, up to four runs.
 
 ## Result
 
