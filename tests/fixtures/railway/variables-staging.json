@@ -1,5 +1,5 @@
 {
-  "_fixture": "Railway GraphQL `variables(projectId, environmentId)` answer for a correctly configured `staging` environment (spec 040 AC-11, T-11; TASK-098): every contract key Railway must carry (the env contract minus the four Vercel-injected keys; spec 012b AC-29 added `DATABASE_BUILD_URL`, `PUBLISH_TARGET` and `RAILWAY_PUBLISH_TOKEN`) plus the `STAGING_BASIC_AUTH` switch of §12, and the `RAILWAY_*` names the platform injects. Every value is the literal sentinel `SENTINEL-VALUE`, so a test can assert that no run of `railway:check` prints one.",
+  "_fixture": "Railway GraphQL `variables(projectId, environmentId)` answer for a correctly configured `staging` environment (spec 040 AC-11, T-11; TASK-098): every contract key Railway must carry (the env contract minus the four Vercel-injected keys; spec 012b AC-29 added `DATABASE_BUILD_URL`, `PUBLISH_TARGET` and `RAILWAY_PUBLISH_TOKEN`) plus the `STAGING_BASIC_AUTH` switch of §12, `R2_PRIVATE_BUCKET` (required where the florist inbox is on; TASK-567), and the `RAILWAY_*` names the platform injects. Every value is the literal sentinel `SENTINEL-VALUE`, so a test can assert that no run of `railway:check` prints one.",
   "data": {
     "variables": {
       "AIRWALLEX_API_KEY": "SENTINEL-VALUE",
@@ -51,6 +51,7 @@
       "R2_ACCOUNT_ID": "SENTINEL-VALUE",
       "R2_BACKUPS_BUCKET": "SENTINEL-VALUE",
       "R2_BUCKET": "SENTINEL-VALUE",
+      "R2_PRIVATE_BUCKET": "SENTINEL-VALUE",
       "R2_PUBLIC_BASE_URL": "SENTINEL-VALUE",
       "R2_S3_ENDPOINT": "SENTINEL-VALUE",
       "R2_SECRET_ACCESS_KEY": "SENTINEL-VALUE",

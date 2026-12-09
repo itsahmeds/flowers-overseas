@@ -892,6 +892,8 @@ export const JOB_HANDLERS: JobHandlers = {
         now: new Date(),
         dryRun: payload.dryRun,
         log: logger,
+        // Spec 011 §5.1 (TASK-567): `demo_order` deletes demo assets outside production only.
+        environment: appEnvironment(process.env),
         ...(contractStorage === undefined ? {} : { contractStorage }),
         ...(privateStore === undefined ? {} : { privateStore }),
         alert: (alert, fields) => {

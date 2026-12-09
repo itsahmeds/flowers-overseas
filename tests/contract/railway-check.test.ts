@@ -33,6 +33,7 @@ import {
   CONTRACT_VARIABLE_KEYS,
   PLATFORM_INJECTED_CONTRACT_KEYS,
   FX_REFRESH_AT_KEY,
+  REQUIRED_SWITCH_KEYS,
   REQUIRED_VARIABLE_KEYS,
   compareDeployTriggers,
   compareVariableKeys,
@@ -169,23 +170,26 @@ describe("the declared key set (AC-11)", () => {
       expect(REQUIRED_VARIABLE_KEYS, key).toContain(key);
     }
     for (const environmentName of ["staging", "production"] as const) {
+      // The contract plus the florist inbox's private bucket (TASK-567).
+      const carried = [
+        ...REQUIRED_VARIABLE_KEYS,
+        ...REQUIRED_SWITCH_KEYS[environmentName],
+      ];
       expect(
         compareVariableKeys(
-          REQUIRED_VARIABLE_KEYS.filter((key) => key !== "PUBLISH_TARGET"),
+          carried.filter((key) => key !== "PUBLISH_TARGET"),
           environmentName,
         ).missing,
       ).toEqual(["PUBLISH_TARGET"]);
       expect(
         compareVariableKeys(
-          REQUIRED_VARIABLE_KEYS.filter(
-            (key) => key !== "RAILWAY_PUBLISH_TOKEN",
-          ),
+          carried.filter((key) => key !== "RAILWAY_PUBLISH_TOKEN"),
           environmentName,
         ).missing,
       ).toEqual(["RAILWAY_PUBLISH_TOKEN"]);
       expect(
         compareVariableKeys(
-          REQUIRED_VARIABLE_KEYS.filter((key) => key !== "DATABASE_BUILD_URL"),
+          carried.filter((key) => key !== "DATABASE_BUILD_URL"),
           environmentName,
         ).missing,
       ).toEqual(["DATABASE_BUILD_URL"]);
@@ -269,6 +273,7 @@ describe("variable key sets (AC-11, T-11)", () => {
       expect(FX_REFRESH_AT_KEY).toBe("FX_REFRESH_AT");
       const live = [
         ...REQUIRED_VARIABLE_KEYS,
+        ...REQUIRED_SWITCH_KEYS[environmentName],
         ...(environmentName === "staging" ? ["STAGING_BASIC_AUTH"] : []),
         FX_REFRESH_AT_KEY,
       ];

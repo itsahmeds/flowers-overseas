@@ -15,6 +15,7 @@ import { checkEnvFile } from "../../scripts/env-check.ts";
 import { COOKIE_REGISTRY } from "../../src/config/cookies";
 import { ENV_KEYS } from "../../src/lib/env.schema.ts";
 import {
+  REQUIRED_SWITCH_KEYS,
   REQUIRED_VARIABLE_KEYS,
   compareVariableKeys,
 } from "../../src/lib/railway.ts";
@@ -104,20 +105,21 @@ describe("T-23: spec 012 records (AC-20)", () => {
     }
   });
 
-  it.each(["production", "staging"])(
+  it.each(["production", "staging"] as const)(
     "asks Railway %s for the four keys (railway:check's variable contract)",
     (environment) => {
       for (const key of KEYS_012)
         expect(REQUIRED_VARIABLE_KEYS, key).toContain(key);
-      const without = REQUIRED_VARIABLE_KEYS.filter(
-        (key) => !KEYS_012.includes(key),
-      );
+      // The contract plus the florist inbox's private bucket (TASK-567).
+      const carried = [
+        ...REQUIRED_VARIABLE_KEYS,
+        ...REQUIRED_SWITCH_KEYS[environment],
+      ];
+      const without = carried.filter((key) => !KEYS_012.includes(key));
       expect(compareVariableKeys(without, environment).missing).toEqual(
         KEYS_012,
       );
-      expect(compareVariableKeys(REQUIRED_VARIABLE_KEYS, environment).ok).toBe(
-        true,
-      );
+      expect(compareVariableKeys(carried, environment).ok).toBe(true);
     },
   );
 });

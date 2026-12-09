@@ -89,6 +89,8 @@ const realValues: Record<string, string> = {
   R2_ACCESS_KEY_ID: "real-access-key-id",
   R2_SECRET_ACCESS_KEY: "real-secret-access-key",
   R2_PUBLIC_BASE_URL: "https://media.flowersoverseas.com",
+  // Required where the florist inbox is on, staging and production (TASK-567).
+  R2_PRIVATE_BUCKET: "flowersoverseas-private",
 };
 
 // Spec 040 §5.2 (TASK-097): the deployed fixture is keyed on `APP_ENV` now, not `VERCEL_ENV`.
@@ -872,6 +874,8 @@ describe("the build/runtime split (spec 001 §14 A17, TASK-135)", () => {
       "R2_SECRET_ACCESS_KEY",
       "R2_PUBLIC_BASE_URL",
       "INTERNAL_CRON_SECRET",
+      // Required where the florist inbox is on, staging included (TASK-567).
+      "R2_PRIVATE_BUCKET",
     ]);
     let thrown: unknown;
     try {

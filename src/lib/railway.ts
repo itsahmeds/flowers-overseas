@@ -24,7 +24,7 @@ import { z } from "zod";
 // resolver does not guess extensions (spec 040 AC-34; TASK-155 found the CLI could not start).
 import { ENV_KEYS } from "./env.schema.ts";
 import { STAGING_BASIC_AUTH_KEY } from "./basic-auth.ts";
-import { R2_PRIVATE_BUCKET_KEY } from "./storage-r2.ts";
+import { R2_PRIVATE_BUCKET_KEY, floristInboxOn } from "./env.private-bucket.ts";
 
 /** Path of the declaration, relative to the repository root. */
 export const RAILWAY_CONFIG_PATH = "config/railway.json";
@@ -209,21 +209,46 @@ export const FX_REFRESH_AT_KEY = "FX_REFRESH_AT";
  */
 export const DATABASE_BUILD_URL_KEY = "DATABASE_BUILD_URL";
 
+/** The florist inbox's keys (`R2_PRIVATE_BUCKET`) in `kind` when its inbox is `on`, else none. */
+function floristInboxKeys(
+  kind: "production" | "staging" | "preview",
+  on: boolean,
+): readonly string[] {
+  return floristInboxOn(kind) === on ? [R2_PRIVATE_BUCKET_KEY] : [];
+}
+
 /**
  * Keys an environment **may** carry beyond the contract. `STAGING_BASIC_AUTH` is spec 040 §12's
  * absent-means-off access switch: it is deliberately not one of the 29 (it is not read by the env
  * schemas and `pnpm env:check` therefore never asks for it), and it is expected on `staging` and
  * on every PR environment, where AC-25 requires the 401 wall. `FX_REFRESH_AT` (above) appears on
  * `staging` and `production` after the first weekday FX rebuild; no PR environment is rebuilt.
- * `R2_PRIVATE_BUCKET` (`src/lib/storage-r2.ts`, TASK-082) is absent-means-off: the private media
- * bucket, set once the founder has created it; no PR environment writes to a bucket.
+ * `R2_PRIVATE_BUCKET` is optional where the florist inbox is off (`floristInboxKeys`).
  */
 export const OPTIONAL_VARIABLE_KEYS: Readonly<
   Record<"production" | "staging" | "preview", readonly string[]>
 > = Object.freeze({
-  production: [FX_REFRESH_AT_KEY, R2_PRIVATE_BUCKET_KEY],
-  staging: [STAGING_BASIC_AUTH_KEY, FX_REFRESH_AT_KEY, R2_PRIVATE_BUCKET_KEY],
-  preview: [STAGING_BASIC_AUTH_KEY],
+  production: [FX_REFRESH_AT_KEY, ...floristInboxKeys("production", false)],
+  staging: [
+    STAGING_BASIC_AUTH_KEY,
+    FX_REFRESH_AT_KEY,
+    ...floristInboxKeys("staging", false),
+  ],
+  preview: [STAGING_BASIC_AUTH_KEY, ...floristInboxKeys("preview", false)],
+});
+
+/**
+ * Keys outside the contract an environment **must** carry (spec 011 §12; TASK-567, the ruling on
+ * TASK-216's escalation): `R2_PRIVATE_BUCKET` where the florist inbox is on (`staging`,
+ * `production`; `src/lib/env.private-bucket.ts`), because every delivery photo goes to the private
+ * bucket. The same rule is the boot check of `validateRuntimeEnv()`.
+ */
+export const REQUIRED_SWITCH_KEYS: Readonly<
+  Record<"production" | "staging" | "preview", readonly string[]>
+> = Object.freeze({
+  production: floristInboxKeys("production", true),
+  staging: floristInboxKeys("staging", true),
+  preview: floristInboxKeys("preview", true),
 });
 
 /** The environment-scoped publish token (spec 012b §5.2 "env", AC-29). */
@@ -298,15 +323,17 @@ export function compareVariableKeys(
   const kind = environmentKind(environmentName);
   const optional = OPTIONAL_VARIABLE_KEYS[kind];
   const notRequired = CONTRACT_KEYS_NOT_REQUIRED[kind];
+  const switches = REQUIRED_SWITCH_KEYS[kind];
   const live = new Set(liveKeys);
-  const missing = REQUIRED_VARIABLE_KEYS.filter(
-    (key) => !live.has(key) && !notRequired.includes(key),
-  ).sort();
+  const missing = [...REQUIRED_VARIABLE_KEYS, ...switches]
+    .filter((key) => !live.has(key) && !notRequired.includes(key))
+    .sort();
   const unexpected = [...live]
     .filter(
       (key) =>
         !CONTRACT_VARIABLE_KEYS.includes(key) &&
         !optional.includes(key) &&
+        !switches.includes(key) &&
         !isInjected(key),
     )
     .sort();

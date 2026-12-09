@@ -21,6 +21,7 @@ import { z } from "zod";
 // `src/lib/railway.ts`, whose ESM resolver does not guess extensions.
 import { BUILD_DATABASE_URL_KEY } from "./build-login.ts";
 import { airwallexEnvIssues } from "./env.airwallex.ts";
+import { privateBucketEnvIssues } from "./env.private-bucket.ts";
 import { providerEnvIssues } from "./env.providers.ts";
 
 /**
@@ -1163,6 +1164,8 @@ export function validateRuntimeEnv(source: EnvSource): {
   issues.push(...airwallexEnvIssues(source, environment));
   issues.push(...ga4ServerKeyIssues(source, environment));
   issues.push(...publishTargetIssues(source, environment));
+  // Spec 011 §12 (TASK-567): where the florist inbox is on, its photos need the private bucket.
+  issues.push(...privateBucketEnvIssues(source, environment));
 
   if (DEPLOYED_ENVIRONMENTS.includes(environment)) {
     // Spec 002 AC-2: there is no escape hatch any more. The opt-out spec 001 carried existed only

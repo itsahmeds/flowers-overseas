@@ -31,6 +31,8 @@ const base: Record<string, string> = {
   R2_ACCESS_KEY_ID: "real-access-key-id",
   R2_SECRET_ACCESS_KEY: "real-secret-access-key",
   R2_PUBLIC_BASE_URL: "https://media.flowersoverseas.com",
+  // Required where the florist inbox is on, staging and production (TASK-567).
+  R2_PRIVATE_BUCKET: "flowersoverseas-private",
 };
 
 const NON_PRODUCTION = ["development", "test", "preview", "staging"] as const;

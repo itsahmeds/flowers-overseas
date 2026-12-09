@@ -67,6 +67,13 @@
  *    order is such an order, as `recipient_contact` leaves one; a `customer` with no account
  *    whose every order is such an order, as `buyer_personal` leaves one. The order, its lines,
  *    its events and its purchase are kept; a `live` order, and anyone with one, is never touched.
+ *  - `demo_order` (30 days after placement, delete; spec 011 §5.1; TASK-567, the ruling on
+ *    TASK-211's escalation): the photos and other assets of demo and test orders, objects first
+ *    through the private store's storage seam, then their `delivery_proof` and `media_asset` rows
+ *    (a substitution note keeps its text). The orders and their append-only events stay. Run only
+ *    in a non-production environment (`options.environment`); in `production`, or with no
+ *    environment given, it is `environment_refused` and reads nothing. With no private store it
+ *    deletes nothing (`storage_unavailable`).
  *  - `audit_log` (3 years after the row was written, delete; spec 012 §5.1, §8 item 4, §13 Q5;
  *    TASK-221): `audit_log` rows whose `at` is at or before the cut-off **and** older than the
  *    period by the database's own clock. The table is append-only; its trigger (`0033`) admits
@@ -134,6 +141,7 @@
  */
 import { sql, type SQL } from "drizzle-orm";
 
+import type { DeploymentEnvironment } from "../lib/env.schema";
 import type { Logger } from "../lib/logger";
 import type { RawRow } from "../modules/orders";
 import { redactForCustomer, reviewTags } from "../modules/reviews";
@@ -245,7 +253,12 @@ export interface RetentionPolicyRow {
 }
 
 export type PolicyStatus =
-  "applied" | "dry_run" | "kept" | "no_handler" | "storage_unavailable";
+  | "applied"
+  | "dry_run"
+  | "environment_refused"
+  | "kept"
+  | "no_handler"
+  | "storage_unavailable";
 
 /** What one policy did (or, on a dry run, would do). Counts only. */
 export interface PolicyOutcome {
@@ -287,6 +300,11 @@ export interface RetentionSweepOptions {
    * transaction has committed, so a public page never shows a redacted name for its hour.
    */
   readonly onReviewsRedacted?: (tags: readonly string[]) => void;
+  /**
+   * The deployment environment the sweep runs in (`appEnvironment()`). `demo_order` runs only in
+   * a non-production one; absent, it is refused (TASK-567).
+   */
+  readonly environment?: DeploymentEnvironment;
   readonly log?: Logger;
 }
 
@@ -311,6 +329,7 @@ interface PolicyContext {
   readonly privateStore?: RetentionSweepOptions["privateStore"];
   readonly alert?: RetentionSweepOptions["alert"];
   readonly onReviewsRedacted?: RetentionSweepOptions["onReviewsRedacted"];
+  readonly environment?: DeploymentEnvironment | undefined;
 }
 
 type PolicyHandler = (
@@ -926,6 +945,116 @@ const demoOrderPersonal: PolicyHandler = async ({
       order_snapshots: orders.length,
       recipients: recipients.length,
       customers: customers.length,
+    },
+    skipped: {},
+  };
+};
+
+/**
+ * The environments `demo_order` runs in: every one but `production` (spec 011 §5.1, "in
+ * non-production databases"). Any other value, and an absent one, is refused (fail closed).
+ */
+export const DEMO_ORDER_ASSET_ENVIRONMENTS: readonly DeploymentEnvironment[] = [
+  "development",
+  "test",
+  "preview",
+  "staging",
+];
+
+/** `a` belongs to a demo or test order placed at or before `cutoff` (its photo or its note's). */
+function demoOrderAsset(cutoff: Date): SQL {
+  return sql`a.id IN (
+      SELECT p.media_asset_id FROM public.delivery_proof p
+        JOIN public."order" o ON o.id = p.order_id
+       WHERE ${demoPlacedBy(cutoff)}
+      UNION
+      SELECT s.media_asset_id FROM public.substitution_note s
+        JOIN public."order" o ON o.id = s.order_id
+       WHERE s.media_asset_id IS NOT NULL AND ${demoPlacedBy(cutoff)})
+    AND NOT EXISTS (
+      SELECT 1 FROM public.delivery_proof p
+        JOIN public."order" o ON o.id = p.order_id
+       WHERE p.media_asset_id = a.id AND NOT (${demoPlacedBy(cutoff)}))
+    AND NOT EXISTS (
+      SELECT 1 FROM public.substitution_note s
+        JOIN public."order" o ON o.id = s.order_id
+       WHERE s.media_asset_id = a.id AND NOT (${demoPlacedBy(cutoff)}))`;
+}
+
+/**
+ * `demo_order` (30 days after placement, delete; spec 011 §5.1; TASK-567 ruling): the assets of
+ * demo and test orders. Every variant's object, then the original, through the storage seam;
+ * then the `delivery_proof` row, the substitution note's photo reference and the `media_asset`
+ * (variants cascade). The order, its lines and its `order_event` rows stay (the event log refuses
+ * `DELETE`, `0008`). Refused outside `DEMO_ORDER_ASSET_ENVIRONMENTS`; an asset a newer or live
+ * order also points at is never selected.
+ */
+const demoOrderAssets: PolicyHandler = async ({
+  db,
+  cutoff,
+  dryRun,
+  environment,
+  privateStore,
+}) => {
+  if (
+    environment === undefined ||
+    !DEMO_ORDER_ASSET_ENVIRONMENTS.includes(environment)
+  ) {
+    return {
+      status: "environment_refused",
+      counts: { assets: 0, objects: 0 },
+      skipped: {},
+    };
+  }
+  const assets = await rows<{
+    id: string;
+    bucket: string;
+    object_key: string;
+    variant_keys: string[] | null;
+  }>(
+    db,
+    sql`SELECT a.id, a.bucket, a.object_key,
+               (SELECT array_agg(v.object_key ORDER BY v.object_key)
+                  FROM public.media_variant v WHERE v.media_asset_id = a.id) AS variant_keys
+          FROM public.media_asset a
+         WHERE ${demoOrderAsset(cutoff)}
+         ORDER BY a.id`,
+  );
+  if (privateStore === undefined) {
+    return {
+      status: "storage_unavailable",
+      counts: { assets: 0, objects: 0 },
+      skipped: { storage_unavailable: assets.length },
+    };
+  }
+  if (!dryRun) {
+    for (const asset of assets) {
+      for (const key of [...(asset.variant_keys ?? []), asset.object_key]) {
+        await privateStore.storage.delete({
+          bucket: asset.bucket,
+          objectKey: key,
+        });
+      }
+      await db.execute(
+        sql`DELETE FROM public.delivery_proof WHERE media_asset_id = ${asset.id}::uuid`,
+      );
+      await db.execute(
+        sql`UPDATE public.substitution_note SET media_asset_id = NULL
+             WHERE media_asset_id = ${asset.id}::uuid`,
+      );
+      await db.execute(
+        sql`DELETE FROM public.media_asset WHERE id = ${asset.id}::uuid`,
+      );
+    }
+  }
+  return {
+    status: dryRun ? "dry_run" : "applied",
+    counts: {
+      assets: assets.length,
+      objects: assets.reduce(
+        (total, asset) => total + 1 + (asset.variant_keys?.length ?? 0),
+        0,
+      ),
     },
     skipped: {},
   };
@@ -1645,6 +1774,7 @@ export const RETENTION_HANDLERS: Readonly<Record<string, PolicyHandler>> = {
   checkout_draft_personal: checkoutDraftPersonal,
   checkout_draft: checkoutDraft,
   demo_order_personal: demoOrderPersonal,
+  demo_order: demoOrderAssets,
   audit_log: auditLog,
   auth_email_send: authEmailSend,
   auth_pending_link: expiredLinkRows("auth_pending_link"),
@@ -1730,6 +1860,7 @@ export async function runRetentionSweep(
           privateStore: options.privateStore,
           alert: options.alert,
           onReviewsRedacted: options.onReviewsRedacted,
+          environment: options.environment,
         })),
       };
     }

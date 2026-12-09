@@ -18,7 +18,19 @@ Rulings (orchestrator, delegated, 2026-12-09): (1) TASK-211's `demo_order` row i
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **2026-12-09, from the implementer:** (a) "the florist inbox flag" is not a flag in code: spec
+  026a made the florist surface answer in every environment. The rule reads it as the
+  environments where florists actually store photos, `staging` and `production`
+  (`FLORIST_INBOX_ENVIRONMENTS`, `src/lib/env.private-bucket.ts`); development, test and PR
+  previews keep the key optional (a preview may now carry it without `railway:check` calling it
+  unexpected). A real switch, if one is ever wanted, replaces that list. (b) **Release
+  precondition:** production must carry `R2_PRIVATE_BUCKET` before this reaches `release`, or its
+  health check fails and the deploy never takes traffic (founder-requests 10-24 says staging has it
+  and production was to get it with the next release). (c) The environment guard is the sweep's
+  `APP_ENV` (`appEnvironment()`); the database has no marker of its own environment, so a
+  non-production process pointed at the production database would run the rule there. (d)
+  Invoice PDFs of demo orders are not "assets" here (they live on `invoice`, an accounting record),
+  and are untouched.
 
 ## Escalations
 
@@ -32,11 +44,29 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: migration `0070_demo_order_assets` (+ down) and the `demo_order` handler in
+  `src/jobs/retention.ts`, wired with `appEnvironment()` in `src/jobs/handlers.ts`; integration
+  suite `tests/integration/demo-order-assets.test.ts` green on a scratch PG16.
+- 2026-12-09: `R2_PRIVATE_BUCKET` required at boot and in `railway:check` on staging and
+  production; RoPA rows 10 and 60, `docs/runbooks/florists.md`, `.env.example` updated.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR 730. (1) Migration `0070_demo_order_assets` adds the `demo_order` retention row (30 days,
+`delete`, entity `media_asset`); `retention.sweep`'s new handler deletes, for demo and test orders
+placed at or before the cut-off, every variant object and the original through the private
+store's storage seam, then the `delivery_proof` row, the substitution note's photo reference and
+the `media_asset` row. Orders, lines and `order_event` rows stay; the append-only trigger is
+untouched. It returns `environment_refused` (reads nothing) in `production` or with no
+environment, and `storage_unavailable` with no private store. (2) `R2_PRIVATE_BUCKET` is required
+where the florist inbox is on (`staging`, `production`): `validateRuntimeEnv()` refuses to start
+without it, and `compareVariableKeys()` reports it missing (`REQUIRED_SWITCH_KEYS`); it is optional
+in development, test and PR environments. Tests: integration `demo-order-assets.test.ts` (9: the
+row, staging applied with the exact cut-off boundary, development/test/preview, production refused,
+no environment refused, dry run and no store, idempotence plus the event log's guard still
+refusing DELETE), `retention-sweep.test.ts` (+1 row in the policy list); unit
+`env-private-bucket.test.ts` (9), `retention-handler.test.ts` (+2: production reads no asset,
+staging selects them); fixtures updated in `env.test.ts`, `payments-env.test.ts`,
+`container.test.ts`, `catalogue-cms-records.test.tsx`, `admin-records.test.ts`,
+`florists-records.test.ts`, contract `railway-check.test.ts` and its staging fixture. No local
+build: the change touches no page, and CI's build is the gate.

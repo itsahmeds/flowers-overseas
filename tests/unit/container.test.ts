@@ -352,6 +352,8 @@ describe("build-time env contract (AC-8; spec 001 §14 A17, TASK-135)", () => {
       "R2_SECRET_ACCESS_KEY",
       "R2_PUBLIC_BASE_URL",
       "INTERNAL_CRON_SECRET",
+      // Required where the florist inbox is on, staging included (TASK-567).
+      "R2_PRIVATE_BUCKET",
     ]);
     const report = JSON.stringify(validateRuntimeEnv(stagingBuildEnv).issues);
     expect(report).not.toContain(stagingBuildEnv["NEXT_PUBLIC_SITE_URL"]);

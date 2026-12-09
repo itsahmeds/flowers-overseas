@@ -36,12 +36,12 @@ on staging and PR environments only; the script refuses on production.
 4. They open it, tap **Accept**, then **Out for delivery**, then **Delivered, add the photo**, take
    a photo with the phone's camera and tap **Send the photo**.
 5. **Say this on the call:** "The photo you take here is a test. Please photograph something that
-   is not a real door or a person." Spec 011 §8 asks the founder to tell the florist that demo
-   photos are deleted with the demo order after 30 days. **That rule is not in force yet**: the
-   `demo_order` retention row is TASK-211's open escalation (`order_event` is append-only, so a demo
-   order cannot be deleted), and today a demo photo is deleted by the 2-year `delivery_photo` rule
-   (RoPA row 60). Do not promise 30 days until that row lands; ask for a photo of the bouquet on a
-   table instead.
+   is not a real door or a person. Test photos are deleted 30 days after the test order." That
+   holds on staging, where demo calls run: the `demo_order` retention row (TASK-567) deletes the
+   photos and other files of demo and test orders 30 days after the order was placed, the stored
+   objects and their records. The test order itself and its history stay, without the photo
+   (the order history is append-only). The rule never runs on production, so hold demo calls on
+   staging only; a photo taken on production keeps the 2-year `delivery_photo` rule.
 6. After the call, remove the member (§1).
 
 ## 3. Applications
@@ -68,10 +68,13 @@ stores one application per submission.
 | A demo member | until you remove them | `pnpm florists:demo-member remove` |
 | A delivery photo | 2 years after upload (a disputed order keeps its photo) | `retention.sweep`, `delivery_photo` |
 | A demo order's personal data | 24 hours on production, 7 days on staging, then pseudonymised | `retention.sweep`, `demo_order_personal` |
+| A demo or test order's photos and other files | 30 days after the order was placed, outside production only (the order and its history stay) | `retention.sweep`, `demo_order` |
 
-The photos sit in the private R2 bucket named by `R2_PRIVATE_BUCKET`. Without it, no photo can be
-stored and the inbox refuses the upload, so set it on every environment where florists send photos
-(spec 011 §12, founder prerequisite 4).
+The photos sit in the private R2 bucket named by `R2_PRIVATE_BUCKET`. It is **required on staging
+and production**, where the florist inbox is on: without it the server refuses to start (its
+health check fails, so the deploy never takes traffic) and `pnpm railway:check` reports it missing
+(spec 011 §12, founder prerequisite 4; TASK-567). Elsewhere it is optional, and without it the
+inbox refuses the upload.
 
 ## 5. Founder action: a Cloudflare rate limit on the application form
 
