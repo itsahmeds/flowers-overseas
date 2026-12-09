@@ -620,7 +620,7 @@ task actually touches.
 | Layer | Files |
 |---|---|
 | `tests/unit/` | 692 |
-| `tests/integration/` | 177 |
+| `tests/integration/` | 178 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |
 | `tests/a11y/` | 22 |
