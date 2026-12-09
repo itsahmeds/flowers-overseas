@@ -89,10 +89,25 @@ here.
 - 2026-12-09: RoPA rows 57 to 60 and row 42's alert half, `docs/runbooks/florists.md` indexed,
   `tests/unit/florists-records.test.ts` (T-36). Next: the slot build and a local a11y run, then
   ready and `ci:full`, and the `visual:baselines` label.
+- 2026-12-09: slot build (clean env, staging) green; the local axe run found no `<main>` on the
+  four public florist pages, so the site chrome's skip link pointed nowhere (the boards draw
+  `<main id="main">`). Fixed in `FloristsLanding`, `FloristsWalkthrough`, `ApplyPage`, `SentPage`;
+  the a11y suite now asserts it (red on the old build, green on the new).
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+[PR 719](https://github.com/itsahmeds/flowers-overseas/pull/719). **AC-34:** the inbox list, order
+and photo pages' bodies became views (`src/app/vendor/InboxView.tsx`,
+`orders/[assignmentId]/OrderView.tsx`, `photo/PhotoView.tsx`) shared with a fixture route,
+`/dev/components/spec-011/{surface}` (six surfaces, `ENABLE_DEV_UI` only), because the preview has
+no database; `tests/a11y/spec-011.spec.ts` (24 tests: axe zero serious or critical on 11 templates
+at 390 and 1440 px, the main landmark on the four site pages, the two keyboard runs) and
+`tests/visual/spec-011.spec.ts` (24 baselines, Linux set from the `visual:baselines` label). Two
+defects found and fixed: the photo field's invisible focus ring, and the missing main landmark on
+the four public pages. **AC-36:** RoPA rows 57 to 60 and row 42's application alert;
+`docs/runbooks/florists.md`, indexed; `tests/unit/florists-records.test.ts` (8 tests);
+`cookies:check`, `env:check`, `codebase:map --check` green; `tests/unit/florist-surface.test.ts`'s
+cookie-reader list gained `src/config/cookies.ts` (red on main). Local slot run: the clean-env
+staging build, then `next start` with `.env.example`: a11y 24/24 passed, visual 24/24 rendered
+(darwin, not committed). **AC-37** and the live `railway:check` are carry-forwards above; two
+escalations are open above. No new copy keys.
