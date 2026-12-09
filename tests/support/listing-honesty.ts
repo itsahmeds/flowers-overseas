@@ -18,6 +18,10 @@
  * The text patterns are word-bounded for the reason `tests/e2e/honesty.spec.ts` documents: "Start
  * again from the home page" contains `star`, and a substring scan would fail an honest page.
  */
+import {
+  CLAIM_PATTERNS,
+  PRICE_LITERAL_PATTERN,
+} from "../../src/config/honesty.ts";
 
 export interface HonestyPattern {
   readonly name: string;
@@ -96,6 +100,64 @@ export const FORBIDDEN_REVIEW_SHAPES: readonly HonestyPattern[] = [
   { name: "Trustpilot mark", pattern: /trustpilot|feefo|reviews\.io/iu },
   { name: "florist count", pattern: /\d[\d\s,.]*\s*florists?\b/iu },
 ];
+
+/** The source grep's pattern for `label` (`src/config/honesty.ts`), so the two layers share it. */
+function claimPattern(label: string): RegExp {
+  const found = CLAIM_PATTERNS.find((claim) => claim.label === label);
+  if (found === undefined) throw new Error(`no claim pattern "${label}"`);
+  return found.pattern;
+}
+
+/**
+ * **Spec 007 AC-19, every corridor and hub page in either state** (T-20; TASK-095): the
+ * review-shaped claims, a partner or competitor mark, and a delivery-photo claim. The delivery
+ * photo is `corridor:check`'s own pattern, so the served page and the authored file are held to
+ * one definition. Spec 022a AC-26 later lets a corridor show real reviews once three are
+ * published; no review exists in any build the suites run against, so the absence still holds.
+ */
+export const FORBIDDEN_CORRIDOR_TEXT: readonly HonestyPattern[] = [
+  ...FORBIDDEN_REVIEW_SHAPES,
+  // The competitor brands of `HEAD_PARTNER_NAMES`; its `kwiaciarnia` is the ordinary Polish
+  // word for a florist's shop, which the `pl` hub's chrome may print.
+  {
+    name: "partner name",
+    pattern: /\b(?:interflora|euroflorist|fleurop)\b/iu,
+  },
+  { name: "delivery-photo claim", pattern: claimPattern("delivery photo") },
+];
+
+/**
+ * **AC-19's guide-state half**: no price, cutoff, delivery date or same-day claim. The promise
+ * patterns are the chrome sweep's; the price literal and the delivery date are the source grep's
+ * (`PRICE_LITERAL_PATTERN`, `CLAIM_PATTERNS`); a clock time is the cutoff a guide page may not
+ * print, since the facts row's label `Order by` is allowed beside "None yet.".
+ */
+export const FORBIDDEN_GUIDE_STATE_TEXT: readonly HonestyPattern[] = [
+  ...FORBIDDEN_DELIVERY_PROMISE_TEXT,
+  { name: "price", pattern: PRICE_LITERAL_PATTERN },
+  {
+    name: "clock time",
+    pattern: /\b\d{1,2}:\d{2}\b|\b\d{1,2}\.\d{2}\s*(?:am|pm|uhr|h)\b/iu,
+  },
+  { name: "delivery date", pattern: claimPattern("delivery date") },
+];
+
+/**
+ * Every AC-19 offence in one served corridor or hub text, by name. `guide` adds the guide-state
+ * list; a `live` page may print its price, its cutoff and its same-day row.
+ */
+export function corridorHonestyOffences(
+  text: string,
+  state: "guide" | "live",
+): readonly string[] {
+  const patterns =
+    state === "guide"
+      ? [...FORBIDDEN_CORRIDOR_TEXT, ...FORBIDDEN_GUIDE_STATE_TEXT]
+      : FORBIDDEN_CORRIDOR_TEXT;
+  return patterns
+    .filter(({ pattern }) => pattern.test(text))
+    .map(({ name }) => name);
+}
 
 /** Claims in words. Run against rendered **text**, per locale. */
 export const FORBIDDEN_LISTING_TEXT: readonly HonestyPattern[] = [

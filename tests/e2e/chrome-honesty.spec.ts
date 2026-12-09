@@ -22,6 +22,13 @@
  * second `describe` reads `<title>`, the meta description, the `og:`/`twitter:` copy if emitted and
  * every JSON-LD prose string of the same pages with the same patterns, and plants a claim into
  * each of three places to prove the read sees them.
+ *
+ * **Spec 007 AC-19, served** (T-20; TASK-095): the third `describe` sweeps every hub in the four
+ * launch locales and every corridor page each hub links, in the state the page declares, plus
+ * the live state's fixture, over the body, the head and every JSON-LD string, with
+ * `corridorHonestyOffences()`: no review, rating, star, testimonial, count, partner mark or
+ * delivery-photo claim anywhere, and in the guide state no price, clock time, delivery date or
+ * same-day claim either. `tests/unit/corridor-honesty.test.ts` is its unit half.
  */
 import { type Page, expect, test } from "@playwright/test";
 
@@ -36,7 +43,12 @@ import {
 import {
   FORBIDDEN_DELIVERY_PROMISE_TEXT,
   FORBIDDEN_RANKING_TEXT,
+  corridorHonestyOffences,
 } from "../support/listing-honesty.ts";
+
+// By path and not through the barrel: the i18n barrel re-exports a `next/dynamic` loader
+// Playwright's ESM loader cannot resolve outside the build (`tests/e2e/links.spec.ts`).
+import { localePath } from "@/modules/i18n/routing";
 
 const PATTERNS = [
   ...FORBIDDEN_RANKING_TEXT,
@@ -410,5 +422,126 @@ test.describe("A19 and AC-19: the head makes no promise or review-shaped claim e
       return text;
     });
     expect(offences(body.replaceAll(/\s+/g, " "))).toEqual([]);
+  });
+});
+
+/** The launch locales, each of whose hubs is swept; the corridors are read off the hubs. */
+const HUB_LOCALES = ["en", "en-gb", "de", "pl"] as const;
+
+/**
+ * State B renders on no real page in Phase 0, so its fixture is the page under test: the first
+ * published guide in its live state with the real shop entry (`corridor-state-b/page.tsx`).
+ */
+const LIVE_FIXTURE = "/dev/components/corridor-state-b";
+
+/** Every AC-19 offence in a served page: the whole body, then the head and every JSON-LD string. */
+async function corridorPageOffences(
+  page: Page,
+  state: "guide" | "live",
+): Promise<readonly string[]> {
+  const { text } = await sweptText(page, { lift: null });
+  const head = await readHead(page);
+  const headNamed = headStrings(head).flatMap(({ source, text: string }) =>
+    corridorHonestyOffences(string, state).map((name) => `${source}: ${name}`),
+  );
+  return [
+    ...corridorHonestyOffences(text, state).map((name) => `body: ${name}`),
+    ...new Set([...headOffences(head), ...headNamed]),
+  ];
+}
+
+/** The state a served corridor page declares, read off its root, never assumed. */
+async function servedState(page: Page): Promise<"guide" | "live"> {
+  const state = await page
+    .locator("[data-fo-corridor-state]")
+    .getAttribute("data-fo-corridor-state");
+  expect(["guide", "live"]).toContain(state);
+  return state === "live" ? "live" : "guide";
+}
+
+test.describe("AC-19 (T-20): every hub and corridor page, both states, body, head and JSON-LD", () => {
+  for (const locale of HUB_LOCALES) {
+    const hub = localePath(locale, "destinations");
+    test(`${hub} and every corridor it links`, async ({ page }) => {
+      expect((await page.goto(hub))?.status()).toBe(200);
+      expect(await corridorPageOffences(page, "guide"), hub).toEqual([]);
+
+      // The corridor set is the one the hub serves, so a destination flipped to published is
+      // swept the day it links, with no list here to update.
+      const corridors = [
+        ...new Set(
+          await page
+            .locator("[data-fo-hub-linked=true] a[href]")
+            .evaluateAll((nodes) =>
+              nodes.map((node) => node.getAttribute("href") ?? ""),
+            ),
+        ),
+      ];
+      for (const path of corridors) {
+        expect((await page.goto(path))?.status(), path).toBe(200);
+        const state = await servedState(page);
+        expect(await corridorPageOffences(page, state), path).toEqual([]);
+      }
+    });
+  }
+
+  test("the English hubs link corridor pages, so the sweep above has a subject", async ({
+    page,
+  }) => {
+    for (const locale of ["en", "en-gb"]) {
+      await page.goto(localePath(locale, "destinations"));
+      expect(
+        await page.locator("[data-fo-hub-linked=true] a[href]").count(),
+        locale,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  test("the live state (the state-B fixture) makes no review, partner or photo claim", async ({
+    page,
+  }) => {
+    const response = await page.goto(LIVE_FIXTURE);
+    expect(
+      response?.status(),
+      `${LIVE_FIXTURE} must be served; is ENABLE_DEV_UI=true on the target?`,
+    ).toBe(200);
+    expect(await servedState(page)).toBe("live");
+    expect(await corridorPageOffences(page, "live")).toEqual([]);
+  });
+
+  test("the guide-state scan catches a price, a cutoff, a date promise and a review planted into a corridor", async ({
+    page,
+  }) => {
+    await page.goto(localePath("en", "destinations"));
+    const first = await page
+      .locator("[data-fo-hub-linked=true] a[href]")
+      .first()
+      .getAttribute("href");
+    await page.goto(first ?? "/");
+    const { text } = await sweptText(page, {
+      lift: null,
+      plant: [
+        {
+          into: "main",
+          text: "From €39 · order by 14:00 · delivery dates from Friday · 4.9 out of 5 from 120 reviews",
+          marked: false,
+        },
+      ],
+    });
+    expect(corridorHonestyOffences(text, "guide").toSorted()).toEqual(
+      [
+        "clock time",
+        "delivery date",
+        "order-by cutoff promise",
+        "out-of-five score",
+        "price",
+        "review",
+        "review count",
+      ].toSorted(),
+    );
+    // The same text is honest in the live state except for the review-shaped claims.
+    expect(corridorHonestyOffences(text, "live").toSorted()).toEqual(
+      ["out-of-five score", "review", "review count"].toSorted(),
+    );
   });
 });
