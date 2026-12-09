@@ -94,9 +94,25 @@ One dated bullet per `/review`, newest last.
   guide first dates (14), the guide's split H2s (about 70 over ten heads), destinations H1 (8),
   FAQ H2 (7), home hero H1 at 768 (4). No fix is in the PR: most need the ruling above, and the
   rest (grid to three columns at `md`, tiles, tables) change the boards' tablet layout.
+- 2026-12-09: rulings in; layouts fixed (below). Second local run on a clean-env build: 193 of
+  193 green (8 fixture cases, the 144-load case count, 144 loads, 40 named cases).
 
 ## Result
 
-**Partial.** PR 701 (draft) holds the gate and its proofs, no layout fix. Carry-forward: the
-orchestrator rules the escalation above, then the next run fixes the listed components (or the
-display heads are exempted by an amendment) until AC-118 is green.
+PR 701. **The gate:** `tests/support/text-fit.ts` (the in-page measure: rules a, b and c),
+`tests/e2e/text-fit-measure.spec.ts` (8 fixture cases, T-124 unit), `tests/e2e/text-fit.spec.ts`
+(144 loads of AC-118 with a case-count test, and T-125's named cases for Q18-02/N-02, Q18-03,
+Q18-04 and Q18-05). **The fixes**, all tokens and logical properties, the boards' layout kept
+from `xl` (1280) up: the card grid (`Grid` `2-4`, the home's `four`) and the category tiles three
+across from `md`, four from `lg`; the listing split (`ListingSubsection`) and the guide sections
+(`CorridorSection`) stacked below `lg`, the guide's 5fr to 7fr at `lg` and the board's 4fr to 7fr
+at `xl`; the guide's first dates and the occasions index date cards one per line from `md`, two
+from `lg` on the index, three from `xl`; the destinations head stacked below `lg`; the home hero
+copy eight columns to `lg`; the home FAQ stacked below `xl` (new `Grid` variant `1-3-xl`). No new
+copy. **Interpretation recorded:** de and pl have no authored guide (`content/corridors/` holds
+`en` and `en-gb`), so the guide's URL there answers 404 and the gate measures the localised
+not-found document served at it, keeping 144 loads; the header case skips those two URLs.
+**Carry-forwards:** the `ar-XB` visual baselines and any tablet screenshots re-run in CI; T-124's
+"red with the threshold at 0, red with `de` dropped" mutation runs were not made (work order: no
+mutation proofs); `docs/design/` boards draw 1280 and up and phone, not the 768 to 1279 band, so
+the tablet stacking is the implementer's choice the amendment allows, for the designer to draw.

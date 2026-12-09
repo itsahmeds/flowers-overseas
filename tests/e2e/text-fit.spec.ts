@@ -16,6 +16,9 @@
  *
  * Viewport-explicit geometry: it runs once, in `e2e-desktop`.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { countrySlug } from "../../src/config/countries.ts";
@@ -28,6 +31,7 @@ import {
   AC_118_OPTIONS,
   describeTextFit,
   measureTextFit,
+  type TextFitColumn,
   type TextFitResult,
 } from "../support/text-fit.ts";
 
@@ -43,6 +47,8 @@ const VIEWPORTS = [
 type Viewport = (typeof VIEWPORTS)[number];
 
 const FIRST_SHOP_COUNTRY = SHOP_COUNTRIES_TODAY[0];
+
+const ROOT = join(import.meta.dirname, "..", "..");
 
 /** The locale's authored slug for a catalogue key (`de` and `pl` author their own). */
 function slug(
@@ -86,9 +92,34 @@ function pageSet(locale: Locale) {
 }
 type PageName = keyof ReturnType<typeof pageSet>;
 
+/**
+ * The status a page answers. Every page of the set is a page in every locale but the guide: a
+ * corridor guide exists only where its copy is authored (`content/corridors/{locale}/`; today
+ * `en` and `en-gb`, `countries.ts` "the per-locale existence rule"). Where it is not, the URL
+ * serves the localised not-found document, and that document is what the gate measures there.
+ */
+function expectedStatus(locale: Locale, name: PageName): 200 | 404 {
+  if (name !== "guide") return 200;
+  const guide = join(
+    ROOT,
+    "content",
+    "corridors",
+    locale,
+    `${FIRST_SHOP_COUNTRY.toLowerCase()}-guide.md`,
+  );
+  return existsSync(guide) ? 200 : 404;
+}
+
 const CASES = LOCALES.flatMap((locale) =>
-  Object.entries(pageSet(locale)).flatMap(([name, url]) =>
-    VIEWPORTS.map((viewport) => ({ locale, name, url, viewport })),
+  (Object.entries(pageSet(locale)) as [PageName, string][]).flatMap(
+    ([name, url]) =>
+      VIEWPORTS.map((viewport) => ({
+        locale,
+        name,
+        url,
+        viewport,
+        status: expectedStatus(locale, name),
+      })),
   ),
 );
 
@@ -105,10 +136,11 @@ async function open(
   page: Page,
   url: string,
   viewport: Viewport,
+  status: 200 | 404 = 200,
 ): Promise<void> {
   await page.setViewportSize(viewport);
   const response = await page.goto(url);
-  expect(response?.status(), url).toBe(200);
+  expect(response?.status(), url).toBe(status);
   await page.evaluate(() => document.fonts.ready);
   await atRest(page);
 }
@@ -128,11 +160,11 @@ test.describe("T-124: the 144 page loads of AC-118", () => {
     );
   });
 
-  for (const { locale, name, url, viewport } of CASES) {
+  for (const { locale, name, url, viewport, status } of CASES) {
     test(`${name} in ${locale} at ${String(viewport.width)} px: ${url}`, async ({
       page,
     }) => {
-      await open(page, url, viewport);
+      await open(page, url, viewport, status);
       const { failures } = await measure(page, "body");
       expect(
         describeTextFit({ url, width: viewport.width, locale }, failures),
@@ -187,27 +219,25 @@ test.describe("T-125: the four bugs of 2026-10-18, each at its width", () => {
     const sentences = await page
       .locator("main [data-fo-hub-head] :is(h1, p)")
       .all();
-    expect(sentences.length).toBeGreaterThanOrEqual(2);
+    const columns: TextFitColumn[] = [];
     for (const sentence of sentences) {
-      const { columns } = await sentence.evaluate(
-        measureTextFit,
-        AC_118_OPTIONS,
+      const measured = await sentence.evaluate(measureTextFit, AC_118_OPTIONS);
+      columns.push(...measured.columns);
+    }
+    // The H1 and the no-money line at least, each two words or more (the eyebrow is one word).
+    expect(columns.length).toBeGreaterThanOrEqual(2);
+    for (const column of columns) {
+      expect(column.width, column.selector).toBeGreaterThanOrEqual(
+        column.limit,
       );
-      expect(columns.length).toBeGreaterThan(0);
-      for (const column of columns) {
-        expect(column.width, column.selector).toBeGreaterThanOrEqual(
-          column.limit,
-        );
-      }
     }
   });
 
   for (const locale of ["en-gb", "de"] as const) {
     for (const viewport of [VIEWPORTS[0], VIEWPORTS[1]]) {
-      for (const [name, url] of Object.entries(pageSet(locale)) as [
-        PageName,
-        string,
-      ][]) {
+      for (const [name, url] of (
+        Object.entries(pageSet(locale)) as [PageName, string][]
+      ).filter(([name]) => expectedStatus(locale, name) === 200)) {
         test(`Q18-05: the header's items are whole on ${name} in ${locale} at ${String(viewport.width)}`, async ({
           page,
         }) => {
