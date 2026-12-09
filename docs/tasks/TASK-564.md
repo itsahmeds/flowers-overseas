@@ -32,11 +32,21 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: PDF address test red (en, pl, de), then `parties()` through `formatAddressLine()`;
+  the two count tests updated to the keys and sections their causing tasks added. PR 721.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/721. The florist payout statement PDF's
+sender block prints the registered address through `formatAddressLine()` in the florist's
+language ("30 N Gould St Ste R, Sheridan, WY 82801, United States"; pl "Stany Zjednoczone", de
+"Vereinigte Staaten"), where it printed "30 N Gould St Ste R, 82801, Sheridan"; three unit cases
+in `tests/unit/payouts-statement-document.test.ts` (red before the fix). The two main reds were
+not caused by PRs 697, 710 or 716: the checkout-config count (218 -> 221) is TASK-555's three
+`confirmation.postPurchase.accountNudge*` keys (PR 695, spec 018 AC-52), and the admin-records
+heading list gains TASK-362's five order-action sections (PR 703, spec 020a AC-33); both stay
+exact-value assertions. No copy, key or dependency change; no build run (unit-only change).
+Carry-forward: none.

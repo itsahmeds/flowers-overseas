@@ -242,6 +242,23 @@ describe("AC-21: every field, as the formatters render it", () => {
     }
   });
 
+  // Spec 041 AC-36 (TASK-564): the sender block prints the registered address as every other
+  // surface does, through `formatAddressLine()`: postal order, then the country in the florist's
+  // language.
+  it.each([
+    ["en", "30 N Gould St Ste R, Sheridan, WY 82801, United States"],
+    ["pl", "30 N Gould St Ste R, Sheridan, WY 82801, Stany Zjednoczone"],
+    ["de", "30 N Gould St Ste R, Sheridan, WY 82801, Vereinigte Staaten"],
+  ] as const)(
+    "%s: the PDF names Flowers Overseas LLC at its address line",
+    async (language, address) => {
+      const pdf = collapse(
+        pdfText(await renderPayoutStatementPdf({ ...VIEW, language })),
+      );
+      expect(pdf).toContain(`Flowers Overseas LLC ${address}`);
+    },
+  );
+
   it("a prepaid payout prints the single date, not a period", () => {
     const words = payoutStatementWords({
       ...VIEW,

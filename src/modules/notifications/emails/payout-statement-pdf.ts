@@ -21,7 +21,7 @@ import PDFDocument from "pdfkit";
 
 import { COMPANY, isCompanyRegistered } from "@/config/company";
 import { TRADING_NAME } from "@/config/company.data";
-import { formatNumber } from "@/modules/i18n";
+import { formatAddressLine, formatNumber } from "@/modules/i18n";
 import { type InvoiceFonts, invoiceFonts } from "@/modules/invoices";
 
 import type { EmailTranslator } from "./copy";
@@ -201,7 +201,12 @@ function meta(ctx: Context): void {
   ctx.y += 6;
 }
 
-/** Our identity (the legal name and address once the company is registered), then the florist. */
+/**
+ * Our identity (the legal name and address once the company is registered), then the florist.
+ * The address is one line through `formatAddressLine()`, as every other surface prints it
+ * (spec 041 §14 A-founder-2026-10-23 clause 3): postal order, then the country in the florist's
+ * language.
+ */
 function parties(ctx: Context): void {
   const { words } = ctx;
   const section = ctx.doc.struct("Sect");
@@ -210,13 +215,7 @@ function parties(ctx: Context): void {
   if (isCompanyRegistered() && COMPANY.legalName !== undefined) {
     ours.push(COMPANY.legalName);
     if (COMPANY.address !== undefined) {
-      ours.push(
-        [
-          ...COMPANY.address.lines,
-          COMPANY.address.postalCode,
-          COMPANY.address.city,
-        ].join(", "),
-      );
+      ours.push(formatAddressLine(COMPANY.address, words.language));
     }
   }
   labelled(ctx, section, words.fromLabel, ours);
