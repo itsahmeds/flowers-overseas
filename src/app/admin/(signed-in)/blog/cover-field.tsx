@@ -11,6 +11,7 @@
  * (`blogCoverField` in `./view.tsx`); nothing here reaches the database.
  */
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactElement } from "react";
 
 import {
@@ -18,7 +19,6 @@ import {
   type AdminChipTone,
   AdminField,
   AdminFieldNotes,
-  AdminTableLink,
   adminControlClass,
   adminFieldAria,
 } from "@/modules/ui/admin/AdminData";
@@ -56,6 +56,9 @@ export interface BlogCoverCopy {
 /** The field label of the sheet (`.ad-f label`), as a legend: the field holds no single control. */
 const LEGEND =
   "text-ink-3 mb-[4px] p-0 text-[12px] font-bold tracking-[0.08em] uppercase";
+/** `.ad-a`, as `AdminTableLink` draws it. */
+const PICK_LINK =
+  "text-link inline-flex min-h-[24px] items-center text-[14px] font-bold underline underline-offset-[3px]";
 /** `.ad-a` on a button. */
 const LINK_BUTTON =
   "text-link inline-flex min-h-[24px] cursor-pointer items-center border-0 bg-transparent p-0 text-[14px] font-bold underline underline-offset-[3px]";
@@ -97,6 +100,7 @@ export function BlogCoverField({
   cover,
   alt,
   attachHref,
+  onPick,
   copy,
   error,
   altError,
@@ -106,11 +110,23 @@ export function BlogCoverField({
   readonly alt: string;
   /** Where "Attach a photo" and "Choose another photo" go: the picker. */
   readonly attachHref: string;
+  /** Called as either link leaves for the picker: the editor stashes its unsaved text. */
+  readonly onPick?: () => void;
   readonly copy: BlogCoverCopy;
   readonly error: string | undefined;
   readonly altError: string | undefined;
 }): ReactElement {
   const hint = cover === null ? copy.hint : undefined;
+  // A client-side navigation (`Link`), so the stash in page memory survives the round trip.
+  const pick = (text: string): ReactElement => (
+    <Link
+      href={attachHref}
+      {...(onPick === undefined ? {} : { onClick: onPick })}
+      className={PICK_LINK}
+    >
+      {text}
+    </Link>
+  );
   return (
     <>
       <input type="hidden" name="coverMediaId" value={cover?.mediaId ?? ""} />
@@ -124,9 +140,7 @@ export function BlogCoverField({
           <>
             <p className={EMPTY}>{copy.none}</p>
             <AdminFieldNotes id={ID} hint={hint} />
-            <span>
-              <AdminTableLink href={attachHref}>{copy.attach}</AdminTableLink>
-            </span>
+            <span>{pick(copy.attach)}</span>
           </>
         ) : (
           <>
@@ -153,9 +167,7 @@ export function BlogCoverField({
                   <span className="text-ink-3 text-[13px]">{copy.aiNote}</span>
                 ) : null}
                 <span className="flex flex-wrap gap-x-[16px] gap-y-[4px]">
-                  <AdminTableLink href={attachHref}>
-                    {copy.choose}
-                  </AdminTableLink>
+                  {pick(copy.choose)}
                   <button
                     type="submit"
                     name={COVER_REMOVE_FIELD}

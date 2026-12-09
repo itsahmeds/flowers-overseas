@@ -9,7 +9,7 @@
  * each refused rule beside its field with its rule id; a saved one redirects. Without JavaScript
  * it posts normally. Every word arrives in `copy`; nothing here reaches the database.
  */
-import { type ReactElement, useActionState } from "react";
+import { type ReactElement, useActionState, useEffect, useRef } from "react";
 
 import {
   AdminField,
@@ -19,6 +19,12 @@ import {
 import { adminButtonClass } from "@/modules/ui/admin/AdminControls";
 
 import { saveBlogPostAction } from "./actions";
+import {
+  coverDraftFields,
+  restoreCoverDraft,
+  stashCoverDraft,
+  takeCoverDraft,
+} from "./cover-draft";
 import {
   BlogCoverField,
   type BlogCoverCopy,
@@ -84,6 +90,19 @@ function errorText(
     : own.map((error) => `${error.text} (${error.rule})`).join(" ");
 }
 
+/** The text control named `name` in `form`, if there is one. */
+function controlOf(
+  form: HTMLFormElement,
+  name: string,
+): { value: string } | undefined {
+  const item = form.elements.namedItem(name);
+  return item instanceof HTMLInputElement ||
+    item instanceof HTMLTextAreaElement ||
+    item instanceof HTMLSelectElement
+    ? item
+    : undefined;
+}
+
 export function BlogEditorForm({
   values,
   copy,
@@ -99,6 +118,25 @@ export function BlogEditorForm({
     null,
   );
   const errors = state?.errors ?? [];
+  // Back from the cover picker: the text typed before leaving (`./cover-draft.ts`, TASK-568).
+  const formRef = useRef<HTMLFormElement>(null);
+  const { postId, expectedUpdatedAt } = values;
+  useEffect(() => {
+    const form = formRef.current;
+    const draft = takeCoverDraft(postId, expectedUpdatedAt);
+    if (form !== null && draft !== undefined) {
+      restoreCoverDraft(draft, (name) => controlOf(form, name));
+    }
+  }, [postId, expectedUpdatedAt]);
+  const stashForPicker = (): void => {
+    const form = formRef.current;
+    if (form === null) return;
+    stashCoverDraft(
+      postId,
+      expectedUpdatedAt,
+      coverDraftFields(new FormData(form).entries()),
+    );
+  };
   const field = (
     name: keyof BlogEditorCopy["fields"],
     control: (aria: ReturnType<typeof adminFieldAria>) => ReactElement,
@@ -147,7 +185,7 @@ export function BlogEditorForm({
     ));
 
   return (
-    <form action={action} className="grid gap-[16px]">
+    <form ref={formRef} action={action} className="grid gap-[16px]">
       {values.postId === null ? null : (
         <input type="hidden" name="postId" value={values.postId} />
       )}
@@ -194,6 +232,7 @@ export function BlogEditorForm({
         cover={values.cover}
         alt={values.coverAlt}
         attachHref={values.coverAttachHref}
+        onPick={stashForPicker}
         copy={copy.cover}
         error={errorText(errors, "coverMediaId")}
         altError={errorText(errors, "coverAlt")}
