@@ -7,7 +7,7 @@ Module barrels (`src/modules/*/index.ts`) with the tests that import them. Paths
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +63 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +64 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +7 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +174 |
@@ -21,7 +21,7 @@ Module barrels (`src/modules/*/index.ts`) with the tests that import them. Paths
 | `notifications` | Public barrel for `notifications` (email +… | 017 | `contract/resend-mailer.test.ts`, `integration/admin-order-buyer-renders.test.ts` +33 |
 | `ops` | Public barrel for `ops`: founder alerts, their… | 025 | `contract/ops-pushover.test.ts`, `integration/alerts-admin.test.ts` +12 |
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +26 |
-| `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +39 |
+| `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +40 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/airwallex-adapter.test.ts`, `contract/payment-balance.test.ts` +31 |
 | `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +5 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
@@ -29,4 +29,4 @@ Module barrels (`src/modules/*/index.ts`) with the tests that import them. Paths
 | `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `integration/search-timing.test.ts` +18 |
 | `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +59 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
-| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +106 |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +107 |
