@@ -13,7 +13,7 @@
  * line), then the text divider. While the element loads its space is reserved, so the form below
  * does not move when the buttons appear (X.9, G5): the space is the buttons' own
  * (`expressSlots`), and an inline script before the panel lowers it, or removes the panel, before
- * the first paint where the browser can show fewer or none (`walletSlotsScript`). When Stripe
+ * the first paint where the browser can show fewer or none (`WALLET_PROBE_SCRIPT`). When Stripe
  * still answers no ready wallet after load, the panel and the divider are removed (G5, the
  * founder's delegated answer of 2026-12-01; the move is measured in
  * `tests/e2e/express-layout-shift.spec.ts`). With JavaScript off

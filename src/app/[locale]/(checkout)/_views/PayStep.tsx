@@ -74,7 +74,7 @@ import {
   type PreContractBlockProps,
   amountAfterShares,
   exactLineItems,
-  walletSlotsScript,
+  WalletProbe,
 } from "@/modules/ui/checkout/payment";
 
 import {
@@ -684,16 +684,11 @@ export async function ExpressArea({
       all(key),
     ]),
   );
-  // Before the panel, so it runs before the panel paints (`walletSlotsScript`, X.9, G5).
+  // Before the panel, so it runs before the panel paints (`WalletProbe`, X.9, G5).
   const nonce = requestCspNonce(await headers());
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{ __html: walletSlotsScript(methods) }}
-        data-fo-wallet-probe=""
-        nonce={nonce ?? undefined}
-        suppressHydrationWarning
-      />
+      <WalletProbe methods={methods} nonce={nonce} />
       <ExpressCheckoutPanel
         code={codeControl}
         declined={payDeclinedAction}

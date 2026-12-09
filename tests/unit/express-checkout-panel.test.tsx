@@ -53,9 +53,11 @@ import {
   type ExpressPreparation,
   type ExpressState,
   type ExpressStripeLike,
+  WALLET_FLAGS_ATTRIBUTE,
+  WALLET_PROBE_SCRIPT,
   WALLET_SLOTS_ATTRIBUTE,
+  walletFlagsValue,
   walletSlotsHint,
-  walletSlotsScript,
 } from "../../src/modules/ui/checkout/payment/express-controller.ts";
 
 vi.mock("next-intl/server", () => ({
@@ -996,19 +998,30 @@ describe("the space reserved is the buttons' space (X.9, AC-62, G5)", () => {
     ).toBe(1);
   });
 
-  /** Runs the pre-paint script against a browser's globals; answers what it wrote, or null. */
+  /**
+   * Runs the constant pre-paint probe against a browser's globals, its flags on its own
+   * `WALLET_FLAGS_ATTRIBUTE` (`null`: the attribute is missing); answers what it wrote, or null.
+   */
+  function probeWith(
+    browser: Record<string, unknown>,
+    flags: string | null,
+  ): string | null {
+    const written = new Map<string, string>();
+    const script = {
+      getAttribute: (name: string) =>
+        name === WALLET_FLAGS_ATTRIBUTE ? flags : null,
+      setAttribute: (name: string, value: string) => written.set(name, value),
+    };
+    new Function("window", "document", WALLET_PROBE_SCRIPT)(browser, {
+      currentScript: script,
+    });
+    return written.get(WALLET_SLOTS_ATTRIBUTE) ?? null;
+  }
   function slotsIn(
     browser: Record<string, unknown>,
     methods: ExpressPreparation["methods"] = ALL_ON,
   ): string | null {
-    const written = new Map<string, string>();
-    const script = {
-      setAttribute: (name: string, value: string) => written.set(name, value),
-    };
-    new Function("window", "document", walletSlotsScript(methods))(browser, {
-      currentScript: script,
-    });
-    return written.get(WALLET_SLOTS_ATTRIBUTE) ?? null;
+    return probeWith(browser, walletFlagsValue(methods));
   }
   const paymentRequest = function PaymentRequest() {};
   const applePay = (ready: boolean | "throws") => ({
@@ -1058,10 +1071,29 @@ describe("the space reserved is the buttons' space (X.9, AC-62, G5)", () => {
     ).toBe("0");
   });
 
-  it("the script carries the flags as booleans and nothing else", () => {
+  it("the flags ride on the attribute, one word per wallet on, nothing else", () => {
+    expect(walletFlagsValue(ALL_ON)).toBe("apple-pay google-pay link");
     expect(
-      walletSlotsScript({ applePay: false, googlePay: true, link: true }),
-    ).toMatch(/,\{"applePay":false,"googlePay":true,"link":true\}\)$/u);
+      walletFlagsValue({ applePay: false, googlePay: true, link: true }),
+    ).toBe("google-pay link");
+    expect(
+      walletFlagsValue({ applePay: false, googlePay: false, link: false }),
+    ).toBe("");
+  });
+
+  it("missing data- flags: the probe writes nothing, so the space stays reserved", () => {
+    const chrome = { PaymentRequest: paymentRequest };
+    expect(probeWith(chrome, null)).toBeNull();
+    // Present but empty is every wallet off: no button can show.
+    expect(probeWith(chrome, "")).toBe("0");
+    // An unknown word is no wallet.
+    expect(probeWith(chrome, "linked apple")).toBe("0");
+    // No script element to read (`document.currentScript` null): nothing written, no throw.
+    expect(() =>
+      new Function("window", "document", WALLET_PROBE_SCRIPT)(chrome, {
+        currentScript: null,
+      }),
+    ).not.toThrow();
   });
 
   it("walletSlotsHint reads 0, 1 or 2 from the script, and nothing else", () => {
@@ -1105,10 +1137,10 @@ describe("the space reserved is the buttons' space (X.9, AC-62, G5)", () => {
 
   it("ExpressArea: the nonced pre-paint script directly before the panel's area", async () => {
     const html = await area();
-    const script = `<script data-fo-wallet-probe="" nonce="${NONCE}">`;
+    const script = `<script data-fo-wallet-flags="apple-pay google-pay link" data-fo-wallet-probe="" nonce="${NONCE}">`;
     expect(html.startsWith(script)).toBe(true);
     expect(html).toContain(
-      `${walletSlotsScript(ALL_ON)}</script><div class="contents noscript:hidden" data-fo-express-area="">`,
+      `${script}${WALLET_PROBE_SCRIPT}</script><div class="contents noscript:hidden" data-fo-express-area="">`,
     );
   });
 });

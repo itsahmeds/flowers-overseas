@@ -55,8 +55,9 @@ export {
   expressSlots,
   payerOf,
   walletSlotsHint,
-  walletSlotsScript,
 } from "./express-controller.ts";
+// Spec 004 §14 A-orchestrator-2026-12-09o (TASK-573): step 3's one nonced pre-paint probe.
+export { WalletProbe } from "./WalletProbe.tsx";
 export type {
   ExpressAnswer,
   ExpressLineItem,
