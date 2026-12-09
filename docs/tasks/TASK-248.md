@@ -76,6 +76,11 @@ One dated bullet per `/review`, newest last.
   order, Poland with today's data". With today's data every country has `sortWeight` 0 and
   `shopCountries()` ties on the name, so the first is France (`SHOP_COUNTRIES_TODAY[0]`). The
   gate follows the rule (never a typed country) and runs France.
+- **Answered 2026-12-09** by the orchestrator under the founder's delegation (recorded as
+  delegated, not the founder's words): (1) the twelve-advance minimum is measured in each
+  element's own font, display type included; fix the layouts, stacking a split layout below a
+  named breakpoint is allowed; (2) the one-line reading is accepted: a box fails only when its
+  text wraps; (3) the country comes from data (France today), never a typed Poland.
 
 ## Progress
 

@@ -408,7 +408,9 @@ export function HubDateCards({
       ? "md:grid-cols-7"
       : columns === 4
         ? "md:grid-cols-4"
-        : "md:grid-cols-3";
+        : // One card per line to `lg`, two to `xl`: three across the five-column aside set each
+          // occasion's name in a column under twelve characters (spec 004 AC-118; TASK-248).
+          "md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3";
   const card = (entry: HubDateCard, hooked = true): ReactElement => {
     const hook = hooked ? (entry.hook ?? {}) : {};
     const body = (

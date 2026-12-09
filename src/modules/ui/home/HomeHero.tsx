@@ -123,7 +123,9 @@ export function HomeHero({
     >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-y-[6px] md:grid-cols-12 md:gap-x-[clamp(24px,2.22vw,32px)]">
         <div
-          className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[6px] md:col-span-7 md:gap-[14px]"
+          // Eight columns to `lg`, the board's seven from it: seven of 768 px set the 56 px H1
+          // under twelve of its own characters (spec 004 AC-118; TASK-248).
+          className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[6px] md:col-span-8 md:gap-[14px] lg:col-span-7"
           data-fo-hero-copy=""
         >
           <Eyebrow className="m-0 max-md:hidden">
@@ -160,7 +162,7 @@ export function HomeHero({
             />
           </div>
         </div>
-        <div className="grid content-start gap-[16px] md:col-span-5">
+        <div className="grid content-start gap-[16px] md:col-span-4 lg:col-span-5">
           <div
             className="rounded-hero bg-paper-2 h-[370px] overflow-hidden max-md:hidden [&_img]:object-[60%_50%] [&>[data-fo-media-asset]]:h-full [&>[data-fo-media-asset]]:rounded-none"
             data-fo-home-photo=""

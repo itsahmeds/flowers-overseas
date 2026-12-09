@@ -223,7 +223,8 @@ describe("ListingGrid: a named list, 2-up to 4-up", () => {
     // Each `<li>` carries its `view_item_list` position since spec 023 (TASK-492).
     expect([...html.matchAll(/<li data-fo-item="\d+">/gu)]).toHaveLength(4);
     expect(html).toContain('aria-label="4 bouquets on this page"');
-    expect(html).toContain("grid-cols-2 md:grid-cols-4");
+    // Three across from `md`, four from `lg` (spec 004 AC-118; TASK-248).
+    expect(html).toContain("grid-cols-2 md:grid-cols-3 lg:grid-cols-4");
   });
 
   it("renders nothing at all when there are no cards — never an empty grid (AC-8)", () => {
