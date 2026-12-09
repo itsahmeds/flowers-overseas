@@ -37,7 +37,7 @@ Next.js App Router (TS strict) · Postgres on Neon EU (Drizzle; Auth.js for iden
 |---|---|
 | Tasks (single source of truth) | `TASKS.md` — nine columns; the "Blockers / notes" cell is a brief link plus one sentence, ≤ 400 characters |
 | Task briefs (binding clauses, files to read, carry-forwards, escalations, result) | `docs/tasks/TASK-NNN.md` (template `docs/tasks/_template.md`; `pnpm tasks:brief TASK-NNN`) |
-| Codebase map (what lives where, with purpose, owning spec and tests) | `docs/codebase-map.md` (generated: `pnpm codebase:map`, checked by `pnpm codebase:map --check`) |
+| Codebase map (what lives where, with purpose, owning spec and tests) | `docs/codebase-map.md`, an index of the area files in `docs/codebase-map/` (generated: `pnpm codebase:map`, checked by `pnpm codebase:map --check`) |
 | Specs | `specs/NNN-<slug>.md` (template `specs/_template.md`); each opens with `## 0. Index` — `§section Lline` per `AC-n`/`T-n`, from `pnpm specs:index` |
 | Decisions | `docs/adr/ADR-NNNN-*.md` (immutable; supersede, never edit) + one file per decision in `docs/decisions/`, collected into `docs/decisions-log.md` by `pnpm decisions:log` |
 | Why each rule exists | `docs/framework/why.md` |
@@ -86,7 +86,7 @@ Agents never write code except the implementers; the designer writes only under 
 - **Push the branch as soon as it has one coherent commit, and open the draft PR then** — it costs nothing and makes the work visible. Commit after every coherent step. A worktree is not a backup. (why: W-8)
 - **Opening a PR:** `gh pr create --draft` → before going ready, `git fetch origin && git rebase origin/main` and push, because no run fires while the PR conflicts → `gh pr ready` → `gh pr edit <n> --add-label ci:full`. Without the label the browser jobs (`preview`, `e2e`, `visual`, `a11y`) skip and a green tick means only the spine. (why: W-2, W-3, W-5)
 - **Re-running CI after a fix:** a push to a ready, labelled PR fires nothing. Toggle the label: `gh pr edit <n> --remove-label ci:full`, then `--add-label ci:full`. Never `gh workflow run` — on a dispatch the browser chain skips. (why: W-4)
-- **`docs/codebase-map.md` conflicts are regenerated** with `pnpm codebase:map`, never hand-merged. (why: W-5)
+- **`docs/codebase-map.md` and `docs/codebase-map/*.md` conflicts are regenerated** with `pnpm codebase:map`, never hand-merged. (why: W-5)
 - **Merging.** The orchestrator merges a PR when **both** hold: the PR description carries the implementer's `## Self-review` (DoD item 4), and CI is green on its current head SHA (check the SHA — `gh pr view --json statusCheckRollup` reports the latest run, not necessarily one on the head). After any rebase or force-push, re-fire CI and wait. Before merging, the orchestrator reads the diff's file list against the brief's "Only touch" and the self-review against the AC list, and sends the PR back on a missing AC or an unproven money, order, payment or migration claim. Merge with `--match-head-commit`, in dependency order, and say what was merged and why. Never merge with a red gate or without the self-review. (why: W-6, W-7, W-25)
 - Module boundaries per `plan/01-architecture.md` §5; `app/` is thin.
 - Tests live in `tests/<layer>/`; fixtures for occasion dates, currencies, addresses are shared.
@@ -102,4 +102,4 @@ One Mac (8 cores, 16 GB) runs every agent. Anything left running slows every oth
 - **The shell guard refuses these on the Bash tool:** `pkill`, `killall`, a `kill` of a PID found by `pgrep` or `lsof`, `git stash`, `pgrep`/`sleep` wait loops, a dispatch of `ci.yml`, and a shell write into application code with no task. The header of `.claude/hooks/bash_guard.py` lists what it does not catch.
 
 ## How to start a session
-Run `/status` (its **Guard** line reports a stale active-task pointer with the command to clear it), then read `docs/codebase-map.md` — it is the index to everything under `src/`, `scripts/` and `tests/`, and it replaces grepping the tree. For a task, read its brief `docs/tasks/TASK-NNN.md` and the spec's `## 0. Index`, then only the spec sections your AC ids name. If `docs/topics/index.md` exists, `/session-search <topic>` before touching an unfamiliar area. End with `/session-summary`.
+Run `/status` (its **Guard** line reports a stale active-task pointer with the command to clear it), then read `docs/codebase-map.md`: it is the index to everything under `src/`, `scripts/` and `tests/`; then read only the area file your task touches. It replaces grepping the tree. For a task, read its brief `docs/tasks/TASK-NNN.md` and the spec's `## 0. Index`, then only the spec sections your AC ids name. If `docs/topics/index.md` exists, `/session-search <topic>` before touching an unfamiliar area. End with `/session-summary`.
