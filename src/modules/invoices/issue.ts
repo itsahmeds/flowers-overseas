@@ -15,7 +15,11 @@
  *  6. `INVOICE_NO_PROFILE` when no active profile matches `(supply_model, destination)`;
  *  7. `INVOICE_ISSUER_INCOMPLETE` when `company.registered` is false or no `tax_registration` of
  *     the profile's country is valid on the issue date;
- *  8. `INVOICE_TOTAL_MISMATCH` when the lines, `vat_breakdown` and `buyer_total_minor` disagree;
+ *  8. `INVOICE_TOTAL_MISMATCH` when the lines' paid amounts, `vat_breakdown` and `buyer_total_minor`
+ *     disagree, or the lines' `discount_minor` shares differ from the order's discount and
+ *     reductions (TASK-580: the lines print at their prices, the code and each referral reduction
+ *     print below them as negative lines, and VAT is on what was paid, spec 047 §2 and §12, spec
+ *     050 §5.2 item 5);
  *  9. the second-VAT-currency rate, if the profile asks for one (before any lock on the series);
  * 10. `SELECT … FOR UPDATE` on the series row, the number, the `invoice` row with its snapshot.
  *
@@ -55,6 +59,7 @@ import {
 import {
   InvoiceSnapshotV1,
   SNAPSHOT_VERSION,
+  type InvoiceReduction,
   type InvoiceSnapshot,
   type VatRateSnapshot,
 } from "./snapshot";
@@ -104,9 +109,33 @@ const LineRow = z.object({
   kind: z.enum(["product", "addon", "surcharge"]),
   qty: z.coerce.number().int().positive(),
   unit_retail_minor: Minor,
+  discount_minor: Minor,
   vat_rate_bp: z.coerce.number().int(),
   names: z.record(z.string(), z.string()),
 });
+
+const ReductionRow = z.union([
+  z
+    .object({
+      kind: z.literal("discount_code"),
+      code: z.string(),
+      amount_minor: Minor.positive(),
+    })
+    .transform((row): InvoiceReduction => ({
+      kind: row.kind,
+      code: row.code,
+      grossMinor: -row.amount_minor,
+    })),
+  z
+    .object({
+      kind: z.enum(["referral_friend", "store_credit"]),
+      amount_minor: Minor.positive(),
+    })
+    .transform((row): InvoiceReduction => ({
+      kind: row.kind,
+      grossMinor: -row.amount_minor,
+    })),
+]);
 
 const IdRow = z.object({ id: z.uuid() });
 
@@ -178,7 +207,7 @@ async function readLines(
     sql`, `,
   );
   const rows = await executor.execute(sql`
-    SELECT l.kind, l.qty, l.unit_retail_minor, l.vat_rate_bp,
+    SELECT l.kind, l.qty, l.unit_retail_minor, l.discount_minor, l.vat_rate_bp,
            coalesce(
              (SELECT jsonb_object_agg(t.locale_code, t.name) FROM product_translation t
               WHERE t.product_id = l.product_id AND t.locale_code IN (${list})),
@@ -190,6 +219,25 @@ async function readLines(
     ORDER BY l.created_at, array_position(ARRAY['product', 'addon', 'surcharge'], l.kind),
              l.vat_rate_bp, l.id`);
   return rows.map((row) => LineRow.parse(row));
+}
+
+/**
+ * The order's discount code and referral reductions as the invoice prints them: the code first,
+ * then the friend offer, then store credit (the engine's order: one offer, then credit).
+ */
+async function readReductions(
+  executor: OrderExecutor,
+  orderId: string,
+): Promise<InvoiceReduction[]> {
+  const rows = await executor.execute(sql`
+    SELECT kind, code, amount_minor FROM (
+      SELECT 'discount_code' AS kind, d.code_snapshot AS code, d.amount_minor
+      FROM order_discount d WHERE d.order_id = ${orderId}
+      UNION ALL
+      SELECT r.kind, NULL, r.amount_minor
+      FROM order_reduction r WHERE r.order_id = ${orderId}) AS reduction
+    ORDER BY array_position(ARRAY['discount_code', 'referral_friend', 'store_credit'], kind)`);
+  return rows.map((row) => ReductionRow.parse(row));
 }
 
 async function issueIn(
@@ -242,6 +290,7 @@ async function issueIn(
     ),
   ];
   const lines = await readLines(executor, orderId, labelLocales);
+  const reductions = await readReductions(executor, orderId);
   const arithmetic = invoiceByRate({
     orderId,
     buyerTotalMinor: order.buyer_total_minor,
@@ -250,7 +299,12 @@ async function issueIn(
       qty: line.qty,
       unitRetailMinor: line.unit_retail_minor,
       vatRateBp: line.vat_rate_bp,
+      discountMinor: line.discount_minor,
     })),
+    reducedMinor: reductions.reduce(
+      (total, reduction) => total - reduction.grossMinor,
+      0,
+    ),
     breakdown: order.vat_breakdown,
     vatBearingKinds: profile.vat_bearing_line_kinds,
   });
@@ -285,6 +339,7 @@ async function issueIn(
       vatBearing: profile.vat_bearing_line_kinds.includes(line.kind),
       names: line.names,
     })),
+    ...(reductions.length === 0 ? {} : { reductions }),
     byRate: arithmetic.byRate,
     outsideVatMinor: arithmetic.outsideVatMinor,
     totals: arithmetic.totals,

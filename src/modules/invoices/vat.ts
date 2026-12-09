@@ -6,9 +6,12 @@
  * `round_half_even(gross × rate / (10 000 + rate))` on the group total; net is gross minus VAT").
  * No float touches a figure.
  *
- *  - `invoiceByRate` groups the order's lines by `vat_rate_bp`, checks the gross per rate against
- *    `order.vat_breakdown` and the sum against `order.buyer_total_minor` (else
- *    `INVOICE_TOTAL_MISMATCH`), and splits the gross of the VAT-bearing lines per rate. A line
+ *  - `invoiceByRate` groups the order's lines by `vat_rate_bp` **on what the buyer paid** for each
+ *    (`unit_retail_minor × qty − discount_minor`: a code's, a friend offer's and store credit's
+ *    shares are in `discount_minor`, spec 047 §2 "Money", spec 050 §5.2 item 1), checks the paid
+ *    gross per rate against `order.vat_breakdown`, the sum against `order.buyer_total_minor` and
+ *    the lines' shares against the order's discount and reductions (else
+ *    `INVOICE_TOTAL_MISMATCH`), and splits the paid gross of the VAT-bearing lines per rate. A line
  *    whose kind the profile does not list in `vat_bearing_line_kinds` is printed outside VAT
  *    (AC-18's agent profile); under `principal/PL` every kind bears VAT.
  *  - `creditByRate` is the credit note: negative per-rate amounts summing to the refund. A refund
@@ -75,6 +78,13 @@ export interface PricedLine {
   readonly qty: number;
   readonly unitRetailMinor: number;
   readonly vatRateBp: number;
+  /** `order_line.discount_minor`: the line's share of the order's discount and reductions. */
+  readonly discountMinor: number;
+}
+
+/** What the buyer paid for a line: its price less its share of every reduction. */
+function linePaidMinor(line: PricedLine): number {
+  return line.unitRetailMinor * line.qty - line.discountMinor;
 }
 
 /** `order.vat_breakdown`, one entry per rate. */
@@ -121,19 +131,23 @@ function sameGrossPerRate(
 
 /**
  * The invoice's per-rate figures from the order (§5.2). Throws `INVOICE_TOTAL_MISMATCH` when the
- * lines' gross per rate differs from `vat_breakdown`'s, or either sum differs from
- * `buyer_total_minor`: the invoice never prints a number the buyer was not charged.
+ * lines' paid gross per rate differs from `vat_breakdown`'s, either sum differs from
+ * `buyer_total_minor`, or the lines' shares differ from `reducedMinor` (the order's discount plus
+ * its reductions, the lines the document prints below the order lines): the invoice never prints
+ * a number the buyer was not charged, and its printed lines always add up to its total.
  */
 export function invoiceByRate(input: {
   readonly orderId: string;
   readonly buyerTotalMinor: number;
   readonly lines: readonly PricedLine[];
+  /** `order_discount.amount_minor` plus every `order_reduction.amount_minor`; 0 for none. */
+  readonly reducedMinor: number;
   readonly breakdown: readonly BreakdownEntry[];
   readonly vatBearingKinds: readonly string[];
 }): InvoiceArithmetic {
   const lineGross = input.lines.map((line) => ({
     rateBp: line.vatRateBp,
-    grossMinor: line.unitRetailMinor * line.qty,
+    grossMinor: linePaidMinor(line),
     bearing: input.vatBearingKinds.includes(line.kind),
   }));
   const fromLines = groupByRate(lineGross);
@@ -144,7 +158,8 @@ export function invoiceByRate(input: {
     input.lines.length === 0 ||
     !sameGrossPerRate(fromLines, fromOrder) ||
     sum(fromLines.values()) !== input.buyerTotalMinor ||
-    sum(fromOrder.values()) !== input.buyerTotalMinor
+    sum(fromOrder.values()) !== input.buyerTotalMinor ||
+    sum(input.lines.map((line) => line.discountMinor)) !== input.reducedMinor
   ) {
     throw new InvoiceRefusal("INVOICE_TOTAL_MISMATCH", {
       orderId: input.orderId,

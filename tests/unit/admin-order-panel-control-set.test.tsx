@@ -57,6 +57,7 @@ function data(
     failedAutomatic: null,
     requestedRefundMinor: null,
     refundReady: true,
+    paidLines: [],
     candidates: [],
     grace: null,
     outcome: null,

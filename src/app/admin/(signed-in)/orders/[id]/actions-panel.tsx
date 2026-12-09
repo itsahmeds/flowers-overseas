@@ -43,6 +43,7 @@ import {
   graceEndDisplay,
   isOrderActionStatus,
   minorUnitsText,
+  type SuggestionLine,
   suggestedRefunds,
 } from "@/modules/admin";
 import { formatMoney } from "@/modules/i18n";
@@ -99,6 +100,8 @@ export interface OrderActionsData {
   readonly requestedRefundMinor: bigint | null;
   /** The card provider has keys, so the refund dialogs can act (payments' `adminRefundDeps`). */
   readonly refundReady: boolean;
+  /** Each line's paid amount (`linePaidAmounts`): the suggestions' base (TASK-580). */
+  readonly paidLines: readonly SuggestionLine[];
   readonly candidates: readonly RerouteCandidate[];
   readonly grace: NoPartnerGrace | null;
   /** `?action=…&result=…` of the last submission. */
@@ -754,12 +757,7 @@ export function OrderActionsPanel({
   ) {
     const lines = new Map(order.lines.map((line) => [line.lineId, line]));
     const suggestions = suggestedRefunds({
-      lines: order.lines.map((line) => ({
-        id: line.lineId,
-        kind: line.kind,
-        qty: line.qty,
-        unitRetailMinor: BigInt(line.unitRetailMinor),
-      })),
+      lines: data.paidLines,
       buyerTotalMinor: BigInt(order.totalMinor),
       remainingMinor: data.remainingMinor,
     }).map((suggestion) => {

@@ -8,9 +8,11 @@
  * resolved to the order's locale at issue), so a buyer in `pl` gets one language. Values (dates,
  * money, rates) are formatted once, in the **last** label locale: the buyer's.
  *
- * The words live in the `invoice` message namespace and nowhere else, so the relay-language scan
- * (`scripts/check-relay-language.ts`, AC-38) and the review ledger see them. A key that does not
- * resolve throws: a document never prints a key path (the email translator's rule).
+ * The words live in the `invoice` message namespace, plus the `checkout` keys that name a discount
+ * or a referral reduction (spec 050 §5.2 item 5: one buyer label per reduction, the basket's, on
+ * the invoice too; TASK-580), so the relay-language scan (`scripts/check-relay-language.ts`,
+ * AC-38) and the review ledger see them. A key that does not resolve throws: a document never
+ * prints a key path (the email translator's rule).
  */
 import { createTranslator } from "next-intl";
 
@@ -25,11 +27,11 @@ export type InvoiceTranslate = (key: string, values?: Values) => string;
 /** Builds the translator of `locale`. Injectable so a test can add a test-only statement key. */
 export type InvoiceTranslatorFactory = (locale: LocaleCode) => InvoiceTranslate;
 
-/** The production factory: `messages/{locale}.json`'s `invoice` namespace, through next-intl. */
+/** The production factory: `messages/{locale}.json`'s `invoice` and `checkout` namespaces. */
 export const invoiceTranslator: InvoiceTranslatorFactory = (locale) => {
   const t = createTranslator({
     locale,
-    messages: loadMessages(locale, ["invoice"]),
+    messages: loadMessages(locale, ["invoice", "checkout"]),
     onError: (error) => {
       throw error;
     },

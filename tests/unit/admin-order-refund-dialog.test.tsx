@@ -144,6 +144,19 @@ function data(
     failedAutomatic: null,
     requestedRefundMinor: null,
     refundReady: true,
+    // The fixture's lines as `linePaidAmounts` reads them: no code, so paid = price (TASK-580).
+    paidLines: [
+      {
+        id: "a1a1a1a1-1111-4111-8111-111111111111",
+        kind: "product",
+        paidMinor: 4_500n,
+      },
+      {
+        id: "b2b2b2b2-2222-4222-8222-222222222222",
+        kind: "addon",
+        paidMinor: 1_300n,
+      },
+    ],
     candidates: [],
     grace: null,
     outcome: null,
@@ -306,6 +319,45 @@ describe("Refund in part (spec 020a AC-16, AC-18, AC-20, AC-22)", () => {
     expect(text(html)).toContain(
       "Fills the amount and the reason. Nothing is sent until you press Refund.",
     );
+  });
+
+  it("on a 50 % code order the chips offer what was paid: Chocolates × 2 at 6.50, not their 13.00 price (TASK-580)", () => {
+    const html = dialog(
+      render(
+        data(
+          "paid",
+          {
+            capturedMinor: 2_900n,
+            remainingMinor: 2_900n,
+            paidLines: [
+              {
+                id: "a1a1a1a1-1111-4111-8111-111111111111",
+                kind: "product",
+                paidMinor: 2_250n,
+              },
+              {
+                id: "b2b2b2b2-2222-4222-8222-222222222222",
+                kind: "addon",
+                paidMinor: 650n,
+              },
+            ],
+          },
+          { totalMinor: 2_900 },
+        ),
+      ),
+      "refund-partial",
+    );
+    const chips = [
+      ...html.matchAll(
+        /<button type="button" aria-pressed="false"[^>]*>(.*?)<\/button>/gu,
+      ),
+    ].map((match) => text(match[1] ?? "").trim());
+    expect(chips).toEqual([
+      `Add-on missing · Chocolates × 2 ${eur(650)}`,
+      // 30 % of the paid 22.50 = 6.75; 20 % of 29.00 = 5.80
+      `Substitution complaint ${eur(675)}`,
+      `Late delivery ${eur(580)}`,
+    ]);
   });
 
   it("omits a suggestion at or above the remaining balance", () => {

@@ -14,7 +14,12 @@
  *  - `lines`: kind, quantity, gross unit and line amounts, rate, and the product or add-on name in
  *    each of the profile's label locales (`{buyer}` resolved to the order's locale) where a
  *    translation exists; the renderer names a surcharge line from its kind.
- *  - `byRate`, `outsideVatMinor`, `totals`: `./vat.ts`'s figures, integer minor units.
+ *  - `reductions` (spec 047 §12, spec 050 §5.2 item 5; TASK-580): the order's discount code and its
+ *    referral reductions, each a negative gross below the lines, so the lines at their prices plus
+ *    the reductions add up to the total. Absent when the order had none, so an undiscounted
+ *    order's snapshot is what it was before the field existed.
+ *  - `byRate`, `outsideVatMinor`, `totals`: `./vat.ts`'s figures on the paid amounts, integer
+ *    minor units.
  *  - `vatCurrency` / `vatRate`: the profile's second VAT currency and, when it differs from the
  *    invoice currency, the rate the `VatRateProvider` returned, with its source and date (AC-19).
  *
@@ -62,6 +67,31 @@ export const InvoiceLineSchema = z
     names: z.record(z.string(), z.string().min(1)),
   })
   .strict();
+
+const NegativeMinor = Minor.negative();
+
+/**
+ * One reduction line (TASK-580). The renderer names it from its kind with the buyer label keys the
+ * basket and the confirmation use (`checkout.discount.line`, `checkout.reduction.*`; spec 050
+ * §5.2 item 5); a code prints as the buyer typed it, from `order_discount.code_snapshot`.
+ */
+export const InvoiceReductionSchema = z.union([
+  z
+    .object({
+      kind: z.literal("discount_code"),
+      code: z.string().regex(/^[A-Z0-9]{6,32}$/),
+      grossMinor: NegativeMinor,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.enum(["referral_friend", "store_credit"]),
+      grossMinor: NegativeMinor,
+    })
+    .strict(),
+]);
+
+export type InvoiceReduction = z.infer<typeof InvoiceReductionSchema>;
 
 export const RateSplitSchema = z
   .object({
@@ -117,6 +147,7 @@ export const InvoiceSnapshotV1 = z
     ...DocumentFields,
     kind: z.literal("invoice"),
     lines: z.array(InvoiceLineSchema).min(1),
+    reductions: z.array(InvoiceReductionSchema).min(1).optional(),
   })
   .strict();
 
