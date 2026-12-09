@@ -387,13 +387,11 @@ describe("AC-7: a fixture flip of `guidePublished` moves the sitemap row", () =>
         expect(xml).not.toContain(countrySlug(OFF, locale));
 
         // `static.xml` is unmoved: the hub is still announced, so this is a row leaving a
-        // sitemap and not a sitemap collapsing. The reviewed florists walkthrough (spec 011,
-        // TASK-210) is the file's other English row and does not depend on the flag.
-        expect(
-          flipped
-            .staticSitemapEntries(locale, INDEXING)
-            .filter((row) => !row.loc.includes("/for-florists/")),
-        ).toHaveLength(1);
+        // sitemap and not a sitemap collapsing. The reviewed info pages (the florists' pages,
+        // how it works and the guarantee since TASK-576) do not depend on the flag.
+        const statics = locs(flipped.staticSitemapEntries(locale, INDEXING));
+        expect(statics).toEqual(locs(staticSitemapEntries(locale, INDEXING)));
+        expect(statics).toContain(`${ORIGIN}/${locale}/send-flowers-to`);
       }
     } finally {
       vi.doUnmock("../../src/config/countries.ts");

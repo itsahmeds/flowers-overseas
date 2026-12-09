@@ -181,6 +181,39 @@
     },
     {
       "subjectKind": "info_page_file",
+      "subjectRef": "content/pages/en/for-florists.md",
+      "localeCode": "en",
+      "valueHash": "b621bb5348a2275afc817042e9ce97f327901bc06ab63c6a212002de7567f0f1",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 44); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "info_page_file",
+      "subjectRef": "content/pages/en/guarantee.md",
+      "localeCode": "en",
+      "valueHash": "42490cacbfa6be2ef05ced02eec7ae320341c8a7b5a8ec7369c746874f9e1c63",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 41); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "info_page_file",
+      "subjectRef": "content/pages/en/how-it-works.md",
+      "localeCode": "en",
+      "valueHash": "57c5a2bf55bc33b11a8fe2d77537ed58e1b2f88c16f607c08361c818d22239df",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 40); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "info_page_file",
       "subjectRef": "content/pages/en/how-orders-work.md",
       "localeCode": "en",
       "valueHash": "ce6007b70a2b2e76f7fbc280f6fc5b0a009d089d99c0a9674d4b34216429db16",
@@ -6946,6 +6979,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "checkout.address.postcode",
+      "localeCode": "en-gb",
+      "valueHash": "81c708441834e50d4248d8e8ad02f57590f625a05281567820b73b22f5738177",
+      "sourceHash": "e80f567835a97293a2b554ccf414a5786c2697853966d61c3880208144ea2a09",
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 38); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "checkout.address.street",
       "localeCode": "en",
       "valueHash": "4bb865e29d9e00c1a8a61931beeaf374741c50a644dee24b5034a2a6df9cf81f",
@@ -8849,6 +8893,39 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "consent.cookies.basket.purpose",
+      "localeCode": "en",
+      "valueHash": "7cfd820ef5dffcb47fa6b5559aa8624d148f3fe0dde9b770a394cdc29b9912e1",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 5); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.basketCount.purpose",
+      "localeCode": "en",
+      "valueHash": "886919bbe79afe7ed982c7121243dbc06fe01982d5aeaae7fa2df22a60a0f672",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 12); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.checkoutEcho.purpose",
+      "localeCode": "en",
+      "valueHash": "00ca115abb878f38c5324aaf687b2fbec5399ad832b2859a52c45bb58946a53f",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 13); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "consent.cookies.consent.purpose",
       "localeCode": "en",
       "valueHash": "5780b76a2fbd32cea5d5a857dad34dbab3851b50942637f4ef50e733fef0f233",
@@ -8871,6 +8948,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "consent.cookies.csrf.purpose",
+      "localeCode": "en",
+      "valueHash": "1c15052459db872cbcc90402e4958d986cb6fc55b4e810da1b9cdfb607aa5217",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 3); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "consent.cookies.currency.purpose",
       "localeCode": "en",
       "valueHash": "ea1fdf0d951de7f211bc3c91cdaa8bb3586b45cf2ad12a00c5681ad1e0d18ab1",
@@ -8878,6 +8966,17 @@
       "decision": "approved",
       "attesterName": "founder",
       "attestedAt": "2026-09-09T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.currency.purpose",
+      "localeCode": "en",
+      "valueHash": "1dbdb6a29e6f1ef696ea9acad0ad633b597af23071a0473b3e97342c65cd5213",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 4); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
       "channel": "import"
     },
     {
@@ -8926,6 +9025,50 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "consent.cookies.pendingLink.purpose",
+      "localeCode": "en",
+      "valueHash": "b6ea7040d63c4dbea81fd064d1d05e362cc4bb554794e4798623d322fb50a704",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 11); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.providerSignIn.purpose",
+      "localeCode": "en",
+      "valueHash": "b36c13344dd411ecccacd527228bf58567b48a58f2af736a159c88ffc16bcc5f",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 10); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.referral.purpose",
+      "localeCode": "en",
+      "valueHash": "658b265142f449e19382ba2c23968758f37eeea076b917e9273d4135073d39a2",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 8); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.referralNote.purpose",
+      "localeCode": "en",
+      "valueHash": "514fd20bcc16b40c3c1fe7a28f96e03689d39d5d48f35f7528cb0e2891553f2c",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 9); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "consent.cookies.session.purpose",
       "localeCode": "en",
       "valueHash": "2b4bb73f692de5a021a9851bb6ab4231bd54379b5dbccafd9982fd70217d1f93",
@@ -8933,6 +9076,28 @@
       "decision": "approved",
       "attesterName": "founder",
       "attestedAt": "2026-09-09T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.session.purpose",
+      "localeCode": "en",
+      "valueHash": "4d47097444a36bfe8fa499ada62fc3c49a7b935c52f77a787363f34e456abe5a",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 2); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.cookies.signInReturn.purpose",
+      "localeCode": "en",
+      "valueHash": "d5974a2fd045b12a23557b3a1a0720d935452da8175f39bc39e1c8eb1d1817f0",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 14); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
       "channel": "import"
     },
     {
@@ -8948,6 +9113,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "consent.cookies.stripeMid.purpose",
+      "localeCode": "en",
+      "valueHash": "82d98f419fc490159c63dda32aabeea07819872a4d4fa7723137690633e77e45",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 6); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "consent.cookies.stripeSid.purpose",
       "localeCode": "en",
       "valueHash": "a811bc5ad1dff5ccfd3793c7730c6a1aae31608dca03e24bf8af03485fb8e534",
@@ -8959,6 +9135,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "consent.cookies.stripeSid.purpose",
+      "localeCode": "en",
+      "valueHash": "15375ed6330b4ed0a016302cd4bbb7de94736ca7b9268ff538d45d8eeabca5e9",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 7); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "consent.essentialLocked",
       "localeCode": "en",
       "valueHash": "97a8156da774b5feedd2ee4e01e5ab8dfd4b765d5edf756da465abace9615c04",
@@ -8966,6 +9153,17 @@
       "decision": "approved",
       "attesterName": "founder",
       "attestedAt": "2026-09-09T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "consent.essentialLocked",
+      "localeCode": "en",
+      "valueHash": "8d52693dd3757cb1d7cf13c3a3f8304ff6938278c0be47d956c62560d7c49adc",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 1); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
       "channel": "import"
     },
     {
@@ -9894,6 +10092,28 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "delivery.peak.orderBy",
+      "localeCode": "en",
+      "valueHash": "2446580de7a9ba236a00626764e2153628985809b5af998bdd9cde1ae78a6a06",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 20); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "delivery.picker.allBooked",
+      "localeCode": "en",
+      "valueHash": "71dd6a69f9d3e1540c7d1fbf0b948fe688288260e63bb56c387fc5e48a636520",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 18); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "delivery.picker.live",
       "localeCode": "en",
       "valueHash": "d30fa62ba60b7137adc1d332209a47f5c680827d4fa660766fdbf5728b7d2d4a",
@@ -9934,6 +10154,17 @@
       "decision": "approved",
       "attesterName": "founder (chat, 2026-10-03; PDP keys 29–31)",
       "attestedAt": "2026-10-03T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "delivery.reason.fullyBooked",
+      "localeCode": "en",
+      "valueHash": "a3e04bc16727475f71bcadf425c84a9c25211db0aca8a01848c7697778c3cadd",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 19); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
       "channel": "import"
     },
     {
@@ -13293,6 +13524,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "footer.link.account",
+      "localeCode": "en",
+      "valueHash": "5ef44073e2afa31589b2bbad5350ec859908f885fa2ffbb38acf55924b46448d",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 17); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "footer.link.blog",
       "localeCode": "en",
       "valueHash": "795b75512201f8ccf0c128104eb69c1a09714eeb000a9c58ed2e36856bda0d99",
@@ -14503,6 +14745,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "nav.account.link",
+      "localeCode": "en",
+      "valueHash": "e98f0e0e18b468e9a11c3a02b9c1b2a81a443bfb9686de690e7bc04113913f89",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 16); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "nav.account.orders",
       "localeCode": "en",
       "valueHash": "c7a76457d8e8f4dad44918290b444108a3071128c68712416c31ff3f9abf3a89",
@@ -15647,6 +15900,171 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "plan.breadcrumb",
+      "localeCode": "en",
+      "valueHash": "d7c4a714b7dc2e0d25e7c9fade5673ae8f030fb3262f79f9f8ff7cd4f71bb3bd",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 21); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.continue",
+      "localeCode": "en",
+      "valueHash": "5c5cf8345f8fe5463b58d85e9e80286110250fbdc0eaf9ecc037b0b1bc01682a",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 33); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.eyebrow",
+      "localeCode": "en",
+      "valueHash": "9efeedda680c75754d9e4a7ea9161831bfc017d4be32e33a9f41c0cf2c2da65c",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 22); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.firstDate.legend",
+      "localeCode": "en",
+      "valueHash": "34fedaa8517149a98fd3dc2d8f015dafd2042db581a7be5ade8f6af0ab68a639",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 28); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.firstDate.standardOnly",
+      "localeCode": "en",
+      "valueHash": "ac01a805c9ef11cb2f08325b7dc53125593e2f20d3ea4ff2d35a4e1dc7516572",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 29); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.firstDate.tooSoon",
+      "localeCode": "en",
+      "valueHash": "99a4744a7d0b89b2638d05e825d87b69136320af667bd7bda65fdff183535a8a",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 30); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.h1",
+      "localeCode": "en",
+      "valueHash": "c62c728b2c0ac4a8c7f5f0ba8ffaa3ade242e9042c8173709062c3267dd34419",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 23); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.lead",
+      "localeCode": "en",
+      "valueHash": "e4e6bc02e7cdad2be05a668420b1ec45dac73a6bdcc54dfb2dab207333e5cb03",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 24); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.length.legend",
+      "localeCode": "en",
+      "valueHash": "ef5a77217ebec7f10a3fcfb8f9baff8bbc1f8fdfb670a2fbda322bde48bb1b06",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 26); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.length.option",
+      "localeCode": "en",
+      "valueHash": "aa66e6ec2e135deb7287ea07152d64f1ad0bc64bcee0d301ec6c69f917a6dddc",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 27); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.openSoon",
+      "localeCode": "en",
+      "valueHash": "c6108478fa944a0e77850977ee66ec592d1970f0e391185917b77fdd8c00bc1d",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 34); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.price.included",
+      "localeCode": "en",
+      "valueHash": "45173f253ac5a60f47ae70d8846a3b57334a3d0ee588973a0c737e4b008affde",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 32); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.price.line",
+      "localeCode": "en",
+      "valueHash": "e8d019021c83bc893225ff0bf2affd8ea60831205d4eef25ec2db7d9494e5671",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 31); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.schedule.heading",
+      "localeCode": "en",
+      "valueHash": "ccae9538f8c2e60ca90816f3d318c654a003696784caf4ac610e48555ec3c4c3",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 35); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "plan.seoTitle",
+      "localeCode": "en",
+      "valueHash": "1f3e4197e41ac66c90644520729cc987dca869be96264a93469a84c5f82c9c85",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 25); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "product.addons.label",
       "localeCode": "en",
       "valueHash": "4af3b952705bd8cea26084a82109a5fc34c0db0a6efecb5936c38eb142748a5f",
@@ -15984,6 +16402,28 @@
       "decision": "approved",
       "attesterName": "founder (chat, 2026-10-03; PDP batch of 28)",
       "attestedAt": "2026-10-03T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "referral.savedNote.close",
+      "localeCode": "en",
+      "valueHash": "1397e472e0ce4cb52ad896a6574631afc32c0e58219c409da20c9d935bc9300f",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 37); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "referral.savedNote.text",
+      "localeCode": "en",
+      "valueHash": "c4ce08e1f4dc393ebe83c8ec3d87f716d5c8b0e9ae9237d2f437e60841db4b4a",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-576.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in .claude/state/review-576.md (entry 36); pre-launch SEO audit C2 and H3 (TASK-576); the founder did not read this text",
+      "attestedAt": "2026-12-09T20:22:03.000Z",
       "channel": "import"
     },
     {

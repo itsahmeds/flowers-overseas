@@ -469,25 +469,9 @@ describe("the shipped catalogues and manifests", () => {
     "confirmation.postPurchase.accountNudge",
     "confirmation.postPurchase.accountNudgeButton",
     "confirmation.postPurchase.accountNudgeSent",
-    // TASK-535 and TASK-537: the cookie notice's rows and its locked note, unreviewed.
-    "consent.cookies.basket.purpose",
-    "consent.cookies.basketCount.purpose",
-    "consent.cookies.checkoutEcho.purpose",
-    "consent.cookies.csrf.purpose",
-    "consent.cookies.currency.purpose",
-    "consent.cookies.pendingLink.purpose",
-    "consent.cookies.providerSignIn.purpose",
-    "consent.cookies.referral.purpose",
-    "consent.cookies.referralNote.purpose",
-    "consent.cookies.session.purpose",
-    "consent.cookies.signInReturn.purpose",
+    // TASK-535 and TASK-537: the staff-session cookie row, held by the orchestrator for the
+    // founder's lawyer when TASK-576 recorded the rest of the notice.
     "consent.cookies.staffSession.purpose",
-    "consent.cookies.stripeMid.purpose",
-    "consent.cookies.stripeSid.purpose",
-    "consent.essentialLocked",
-    "delivery.peak.orderBy",
-    "delivery.picker.allBooked",
-    "delivery.reason.fullyBooked",
     "emails.account.addEmail.body",
     "emails.account.addEmail.button",
     "emails.account.addEmail.subject",
@@ -574,8 +558,6 @@ describe("the shipped catalogues and manifests", () => {
     "floristAuth.signOut",
     "floristAuth.submit",
     "floristAuth.title",
-    // TASK-555 (PR 695): the footer account link, unreviewed.
-    "footer.link.account",
     // TASK-322 (spec 044 Appendix A), with the blog keys above.
     // TASK-214's 11 inbox page keys and TASK-215's 13 florist action keys left this queue under
     // the delegation (spec 003 A-founder-2026-10-31a, TASK-433), 2026-11-02.
@@ -674,8 +656,6 @@ describe("the shipped catalogues and manifests", () => {
     "invoice.title.creditNote",
     "invoice.title.receiptOnBehalf",
     "invoice.title.vatInvoice",
-    // TASK-555 (PR 695): the header account link, unreviewed.
-    "nav.account.link",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
     "orderConfirmation.referral.capped",
     "orderConfirmation.referral.codeLabel",
@@ -713,21 +693,6 @@ describe("the shipped catalogues and manifests", () => {
     "payments.step.redirecting",
     "payments.step.submitting",
     "payments.step.testLabel",
-    "plan.breadcrumb",
-    "plan.continue",
-    "plan.eyebrow",
-    "plan.firstDate.legend",
-    "plan.firstDate.standardOnly",
-    "plan.firstDate.tooSoon",
-    "plan.h1",
-    "plan.lead",
-    "plan.length.legend",
-    "plan.length.option",
-    "plan.openSoon",
-    "plan.price.included",
-    "plan.price.line",
-    "plan.schedule.heading",
-    "plan.seoTitle",
     "planCancel.button",
     "planCancel.email",
     "planCancel.honeypot",
@@ -757,8 +722,8 @@ describe("the shipped catalogues and manifests", () => {
     "planStatus.summary",
     "planStatus.summaryCity",
     "planStatus.track",
-    "referral.savedNote.close",
-    "referral.savedNote.text",
+    // TASK-576 recorded the cookie notice's rows, the account links, the date-picker lines, the
+    // plan page and the saved-offer note (record-approval-576.py, audit C2).
     // TASK-406's two `*.disclosureWithMargin` texts left this queue under the delegation
     // (record-approval-406.py, PR 705).
     // TASK-390's three `shop.price.band.*` texts and TASK-391's `shop.chosen.line` left this queue under the delegation.

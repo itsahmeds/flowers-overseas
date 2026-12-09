@@ -176,10 +176,14 @@ describe("the info pages' hreflang fixture (AC-18)", () => {
     ).toStrictEqual(HREFLANG_FIXTURE);
   });
 
-  it("holds the twenty English pages and no de or pl URL anywhere", () => {
-    // Ten per English locale: `infoPageMetadata()` gives the florists' landing no cluster (its
-    // route draws its alternates itself) and the referral terms are `hreflang: false` (TASK-434).
-    expect(HREFLANG_FIXTURE.pages).toHaveLength(20);
+  it("holds the twenty-two English pages and no de or pl URL anywhere", () => {
+    // Eleven per English locale: the referral terms are `hreflang: false` (TASK-434), and the
+    // florists' landing clusters only once its file is reviewed (spec 011 §6), which TASK-576
+    // recorded for `en` (en-gb extends it).
+    expect(HREFLANG_FIXTURE.pages).toHaveLength(22);
+    expect(HREFLANG_FIXTURE.pages.map((page) => page.url)).toContain(
+      "https://flowersoverseas.com/en-gb/for-florists",
+    );
     const text = JSON.stringify(HREFLANG_FIXTURE);
     expect(text).not.toMatch(/flowersoverseas\.com\/(?:de|pl)\//u);
   });

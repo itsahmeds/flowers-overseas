@@ -99,17 +99,21 @@ describe("T-20 / AC-20: a reviewed trust page is announced", () => {
         (loc) =>
           !loc.includes("send-flowers-to") && !loc.includes("/for-florists"),
       ),
-    ).toEqual([
-      "https://flowersoverseas.com/en/help",
-      "https://flowersoverseas.com/en-gb/help",
-    ]);
+    ).toEqual(
+      // How it works and the guarantee carry the committed approval (TASK-576); help this mock's.
+      ["en", "en-gb"].flatMap((locale) =>
+        ["how-it-works", "guarantee", "help"].map(
+          (segment) => `https://flowersoverseas.com/${locale}/${segment}`,
+        ),
+      ),
+    );
   });
 
   it("serves the reviewed page index,follow and its unreviewed neighbour noindex (AC-17, AC-18)", () => {
     expect(infoPageMetadata("help", "en", INDEXING)?.robots).toEqual(
       INDEX_FOLLOW,
     );
-    expect(infoPageMetadata("guarantee", "en", INDEXING)?.robots).toEqual(
+    expect(infoPageMetadata("about", "en", INDEXING)?.robots).toEqual(
       NOINDEX_FOLLOW,
     );
   });

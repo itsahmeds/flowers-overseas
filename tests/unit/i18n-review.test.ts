@@ -201,16 +201,16 @@ describe("the shipped answers (AC-24)", () => {
     expect(localeBetaTag("en")).toBe(false);
   });
 
-  it("indexes `en-gb`: the `en` queue plus its own unreviewed `Postcode` override", () => {
+  it("indexes `en-gb`: exactly the `en` queue, its `Postcode` override reviewed in `en-gb`", () => {
     // §13 Q5's thin override: its own keys plus the `en` chain. Inheriting *within* a language is
     // reviewed copy; inheriting across one is not (the next describe block) — so `en-gb` reads
-    // `en`'s founder-review queue, plus the one override it ships unreviewed:
-    // `checkout.address.postcode` ("Postcode", TASK-201), which replaces a reviewed `en` key.
+    // `en`'s founder-review queue and nothing more: its one override, `checkout.address.postcode`
+    // ("Postcode", TASK-201), was recorded in `en-gb` by record-approval-576.py (TASK-576).
     const en = reviewBreakdown("en");
     const enGb = reviewBreakdown("en-gb");
     expect(enGb.counted).toBe(en.counted);
     expect(enGb.notCounted).toBe(en.notCounted);
-    expect(enGb.unreviewedCounted).toBe(en.unreviewedCounted + 1);
+    expect(enGb.unreviewedCounted).toBe(en.unreviewedCounted);
     expect(unreviewedShare("en-gb")).toBeLessThanOrEqual(
       UNREVIEWED_SHARE_THRESHOLD,
     );

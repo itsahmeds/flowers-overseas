@@ -9,11 +9,15 @@ import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { TRUST_PAGE_IDS } from "../../src/config/info-pages.ts";
+import {
+  type InfoPageId,
+  TRUST_PAGE_IDS,
+} from "../../src/config/info-pages.ts";
 import { InfoPage, infoPageView } from "../../src/modules/content/index.ts";
 import { loadMessages } from "../../src/modules/i18n/index.ts";
 import {
   type DeploymentDescriptor,
+  INDEX_FOLLOW,
   NOINDEX_FOLLOW,
   infoPageJsonLd,
   infoPageMetadata,
@@ -35,6 +39,17 @@ const SEGMENT: Readonly<Record<string, string>> = {
   about: "about",
   delivery: "delivery",
 };
+
+/**
+ * The info pages whose `en` file carries an approval (TASK-576, record-approval-576.py; audit H3).
+ * Help, about and delivery are held for the launch rewrite of their "not open" lines (audit M4).
+ */
+const APPROVED_PAGES: readonly InfoPageId[] = [
+  "how-it-works",
+  "guarantee",
+  "for-florists",
+];
+const HELD_PAGES: readonly InfoPageId[] = ["help", "about", "delivery"];
 
 const label = (
   key: string,
@@ -60,6 +75,25 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#x27;");
 }
 
+describe("audit H3 (TASK-576): the approved info pages are indexable, the held ones are not", () => {
+  for (const locale of ["en", "en-gb"] as const) {
+    for (const pageId of APPROVED_PAGES) {
+      it(`${locale}/${pageId} is index,follow on the indexing deployment`, () => {
+        expect(infoPageMetadata(pageId, locale, INDEXING)?.robots).toEqual(
+          INDEX_FOLLOW,
+        );
+      });
+    }
+    for (const pageId of HELD_PAGES) {
+      it(`${locale}/${pageId} stays noindex,follow until its launch rewrite is approved`, () => {
+        expect(infoPageMetadata(pageId, locale, INDEXING)?.robots).toEqual(
+          NOINDEX_FOLLOW,
+        );
+      });
+    }
+  }
+});
+
 describe("T-18 / AC-18: the info page's <head>", () => {
   for (const locale of ["en", "en-gb"] as const) {
     for (const pageId of TRUST_PAGE_IDS) {
@@ -71,7 +105,9 @@ describe("T-18 / AC-18: the info page's <head>", () => {
         const metadata = infoPageMetadata(pageId, locale, INDEXING);
         expect(metadata?.title).toBe(view?.seoTitle);
         expect(metadata?.description).toBe(view?.seoDescription);
-        expect(metadata?.robots).toEqual(NOINDEX_FOLLOW);
+        expect(metadata?.robots).toEqual(
+          APPROVED_PAGES.includes(pageId) ? INDEX_FOLLOW : NOINDEX_FOLLOW,
+        );
         expect(metadata?.alternates?.canonical).toBe(`${ORIGIN}${path}`);
         const en = `${ORIGIN}/en/${segment}`;
         expect(metadata?.alternates?.languages).toEqual({
