@@ -16,6 +16,8 @@
  *    netting the invoice to zero per rate; a refund after `cancelled` (row 32) nets it to zero; a
  *    refund on an order with no invoice: `INVOICE_CREDIT_NO_INVOICE` and an alert;
  *    `order.chargeback_lost`: no credit note; a replayed delivery: nothing new.
+ *  - **TASK-580 (MONEY-2):** a live order with a 10 % code and store credit: its invoice is on the
+ *    paid amounts, prints both reduction lines, and a full refund nets it to zero per rate.
  *  - **The 0026 payment model (TASK-435):** a payment pays for a purchase and each refund names its
  *    order. One purchase of two orders and one payment: an invoice per order, and a refund naming
  *    the second order credits the second invoice only; another purchase's captured payment leaves
@@ -190,6 +192,8 @@ interface Line {
   readonly kind: "product" | "addon" | "surcharge";
   readonly gross: number;
   readonly rateBp: number;
+  /** `order_line.discount_minor`: the line's share of the code and the reductions (TASK-580). */
+  readonly discount?: number;
 }
 
 /** AC-17's fixture: one 8 % bouquet and one 23 % add-on, paid in GBP. */
@@ -211,10 +215,15 @@ async function order(
     supplyModel?: "principal" | null;
     /** A purchase to join (its total is the caller's to raise); else the order's own. */
     purchaseId?: string;
+    /** An `order_discount` row (its code's amount); the lines' `discount` carry its shares. */
+    code?: { readonly code: string; readonly amount: number };
+    /** A `store_credit` `order_reduction` of this amount; the lines carry its shares too. */
+    credit?: number;
   } = {},
 ): Promise<string> {
   const lines = options.lines ?? MIXED;
-  const total = lines.reduce((sum, line) => sum + line.gross, 0);
+  const paid = (line: Line) => line.gross - (line.discount ?? 0);
+  const total = lines.reduce((sum, line) => sum + paid(line), 0);
   const countryId = await country(tx, options.iso2 ?? "PL");
   const customerId = await customer(tx);
   const id = await insertPlacedOrder(tx, {
@@ -230,7 +239,7 @@ async function order(
   });
   const byRate = new Map<number, number>();
   for (const line of lines)
-    byRate.set(line.rateBp, (byRate.get(line.rateBp) ?? 0) + line.gross);
+    byRate.set(line.rateBp, (byRate.get(line.rateBp) ?? 0) + paid(line));
   const breakdown = [...byRate].map(([rateBp, grossMinor]) => ({
     rateBp,
     grossMinor,
@@ -263,9 +272,26 @@ async function order(
                VALUES (${addonId}, 'pl', 'Czekoladki'), (${addonId}, 'en', 'Chocolates')`;
     }
     await tx`INSERT INTO order_line (order_id, kind, product_id, addon_id, qty, unit_retail_minor,
-                                     currency_code, vat_rate_bp)
+                                     currency_code, vat_rate_bp, discount_minor)
              VALUES (${id}, ${line.kind}, ${productId}, ${addonId}, 1, ${line.gross}, 'GBP',
-                     ${line.rateBp})`;
+                     ${line.rateBp}, ${line.discount ?? 0})`;
+  }
+  if (options.code !== undefined) {
+    const [code] = await tx<{ id: string }[]>`
+      INSERT INTO discount_code (code, code_normalised, campaign_label, kind, percent_bp, starts_at)
+      VALUES (${options.code.code}, ${options.code.code}, 'Fixture campaign', 'percent', 1000,
+              now() - interval '1 day')
+      RETURNING id`;
+    await tx`INSERT INTO order_discount (order_id, discount_code_id, code_snapshot, kind, percent_bp,
+                                         amount_minor, currency_code, base_amount_minor,
+                                         base_currency_code, email_key_sha256, mode)
+             VALUES (${id}, ${code?.id ?? null}, ${options.code.code}, 'percent', 1000,
+                     ${options.code.amount}, 'GBP', ${options.code.amount}, 'GBP',
+                     ${"0".repeat(64)}, ${options.mode ?? "live"})`;
+  }
+  if (options.credit !== undefined) {
+    await tx`INSERT INTO order_reduction (order_id, kind, source_id, amount_minor, currency_code)
+             VALUES (${id}, 'store_credit', ${randomUUID()}, ${options.credit}, 'GBP')`;
   }
   return id;
 }
@@ -746,6 +772,55 @@ describe.skipIf(server.url === undefined)(
         number: "FOK-PL/2026/000001",
       });
       expect(result.after["fok-pl-2026"]).toBe(3);
+    });
+
+    it("TASK-580: a code plus store credit: the invoice is on the paid amounts with both reduction lines; a full refund nets it to zero", async () => {
+      const result = await rolledBack(scratch.sql, async (tx) => {
+        await invoicing(tx);
+        // 10 % of 8 098 = 810 (680 + 130), then 500 of credit (420 + 80): 6 788 paid.
+        const id = await order(tx, {
+          lines: [
+            { kind: "product", gross: 6_799, rateBp: 800, discount: 1_100 },
+            { kind: "addon", gross: 1_299, rateBp: 2300, discount: 210 },
+          ],
+          code: { code: "SPRING10", amount: 810 },
+          credit: 500,
+        });
+        await capturePayment(tx, id);
+        await engine(tx, id, "order.captured", { mode: "live" });
+        await dispatch(tx, id);
+        await walkOrderTo(tx, id, "delivered");
+        await refund(tx, id, 6_788, "order.refunded_full");
+        await dispatch(tx, id);
+        return documents(tx, id);
+      });
+      const [invoice, credit] = result;
+      expect(result.map((doc) => [doc.kind, doc.total_minor])).toEqual([
+        ["invoice", "6788"],
+        ["credit_note", "-6788"],
+      ]);
+      const snapshot = InvoiceSnapshotV1.parse(invoice?.snapshot);
+      expect(snapshot.lines.map((line) => line.grossMinor)).toEqual([
+        6_799, 1_299,
+      ]);
+      expect(snapshot.reductions).toEqual([
+        { kind: "discount_code", code: "SPRING10", grossMinor: -810 },
+        { kind: "store_credit", grossMinor: -500 },
+      ]);
+      expect(snapshot.byRate).toEqual([
+        { rateBp: 800, netMinor: 5_277, vatMinor: 422, grossMinor: 5_699 },
+        { rateBp: 2300, netMinor: 885, vatMinor: 204, grossMinor: 1_089 },
+      ]);
+      expect(snapshot.totals).toEqual({
+        netMinor: 6_162,
+        vatMinor: 626,
+        grossMinor: 6_788,
+      });
+      const note = CreditNoteSnapshotV1.parse(credit?.snapshot);
+      expect(note.byRate).toEqual([
+        { rateBp: 800, netMinor: -5_277, vatMinor: -422, grossMinor: -5_699 },
+        { rateBp: 2300, netMinor: -885, vatMinor: -204, grossMinor: -1_089 },
+      ]);
     });
 
     it("AC-15 and AC-21 on one purchase of two orders and its one payment (0026): each order gets its own invoice; a refund naming the second order credits the second invoice only", async () => {
