@@ -114,6 +114,32 @@ for (const locale of LOCALES) {
       );
     });
 
+    test("prints the company's colophon with the country in the locale's language (spec 041 T-38)", async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}`);
+      const country = new Intl.DisplayNames([locale], { type: "region" }).of(
+        "US",
+      );
+      await expect(page.getByRole("contentinfo")).toContainText(
+        `Flowers Overseas LLC, 30 N Gould St Ste R, Sheridan, WY 82801, ${country}, 2026-002113883.`,
+      );
+      const text = await page.getByRole("contentinfo").innerText();
+      expect(text).not.toMatch(/VAT|USt-IdNr|NIP/u);
+      // T-38 / T-39: "82801" only in the colophon and the JSON-LD; no person's name anywhere.
+      const html = await page.content();
+      expect(html).not.toMatch(/Hameed|Tahoor|Sheikh Ahmad/u);
+      const outside = await page.evaluate(() => {
+        const copy = document.documentElement.cloneNode(true) as HTMLElement;
+        for (const node of copy.querySelectorAll(
+          'footer, script[type="application/ld+json"]',
+        ))
+          node.remove();
+        return copy.outerHTML;
+      });
+      expect(outside).not.toContain("82801");
+    });
+
     test("carries the cookie-settings control, keyboard reachable (AC-9)", async ({
       page,
     }) => {

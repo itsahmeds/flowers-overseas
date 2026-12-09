@@ -341,9 +341,11 @@ describe("T-29 — runbook, RoPA, env and Railway (AC-29)", () => {
     );
     for (const key of KEYS_012B)
       expect(REQUIRED_VARIABLE_KEYS, key).toContain(key);
+    // Plus spec 041's COMPANY_US_EIN, which no environment carries until it is issued (TASK-559).
     expect(CONTRACT_KEYS_NOT_REQUIRED.preview).toEqual([
       "DATABASE_BUILD_URL",
       "RAILWAY_PUBLISH_TOKEN",
+      "COMPANY_US_EIN",
     ]);
     expect(
       compareVariableKeys(
