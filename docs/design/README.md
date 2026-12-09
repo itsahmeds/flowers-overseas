@@ -159,7 +159,11 @@ The format is Claude Design's **Design Component** (`.dc.html`), and the convent
 4. **Two widths, and only two.** Desktop artboards are **1440** wide with 56 px inline padding;
    mobile artboards are **390** wide with 20 px (v2; v1 artboards used 16). Those are the two ends of the shipped `clamp()` type
    scale, which is why there is no tablet artboard: the type between the two widths is interpolated,
-   not designed.
+   not designed. **One exception (2026-12-09):** layout is not interpolated, so where a grid changes
+   its column count or a split stacks between 768 and 1279 px (spec 004 §14
+   A-orchestrator-2026-12-09a, AC-118), the switch is drawn on a `<page-slug>-tablet-768` and a
+   `<page-slug>-tablet-1024` artboard. They record those switches only; the type on them is the
+   fluid scale resolved at that viewport.
 5. **`canvas.json` places it**: `{ file, title, x, y, w, h }`, ≥80 px between artboards in a row and
    ≥120 px between rows, plus `annotations` for the row labels and `launch.view: "canvas"`.
 6. **Every flow and wireframe artboard opens with an annotation block** — purpose, URL, index status,
@@ -393,10 +397,10 @@ Every row of `plan/05` §1 and §2 whose Phase column is 0. Rows outside §1–�
 | plan/05 # | Page type | Wireframe artboards | Owning spec |
 |---|---|---|---|
 | 1 | Locale chooser — retired by spec 003 §14 A16 (founder ruling 2026-10-04): `/` answers one fixed 308 to `/en`, and the choice is the first-visit language popup | `wireframes/locale-popup-desktop.dc.html` · `wireframes/locale-popup-mobile.dc.html` (the popup) · `wireframes/locale-chooser-desktop.dc.html` · `wireframes/locale-chooser-mobile.dc.html` (the retired chooser, kept as the record) | 003 §14 A16 |
-| 2 | Locale home | `wireframes/home-desktop.dc.html` · `wireframes/home-mobile.dc.html` (v2; v1 record: `homepage-v1/homepage-desktop.dc.html` · `homepage-v1/homepage-mobile.dc.html`) · chrome: `wireframes/chrome-desktop.dc.html` · `wireframes/chrome-mobile.dc.html` · the sentence listbox on a mouse, and native on a phone (§14 A-founder-2026-10-21d): `wireframes/home-sentence-listbox-desktop.dc.html` · `wireframes/home-sentence-listbox-mobile.dc.html` | 004 |
+| 2 | Locale home | `wireframes/home-desktop.dc.html` · `wireframes/home-mobile.dc.html` (v2; v1 record: `homepage-v1/homepage-desktop.dc.html` · `homepage-v1/homepage-mobile.dc.html`) · chrome: `wireframes/chrome-desktop.dc.html` · `wireframes/chrome-mobile.dc.html` · the sentence listbox on a mouse, and native on a phone (§14 A-founder-2026-10-21d): `wireframes/home-sentence-listbox-desktop.dc.html` · `wireframes/home-sentence-listbox-mobile.dc.html` · the 768 to 1279 band (§14 A-orchestrator-2026-12-09a, PR 701): `wireframes/home-tablet-768.dc.html` · `wireframes/home-tablet-1024.dc.html` | 004 |
 | 3 | All destinations | `wireframes/all-destinations-desktop.dc.html` · `wireframes/all-destinations-mobile.dc.html` | 007 |
 | 4 | Corridor: country (guide and live states) | `wireframes/corridor-country-desktop.dc.html` · `wireframes/corridor-country-mobile.dc.html` | 007 |
-| 6 | Country shop root | `wireframes/country-shop-desktop.dc.html` · `wireframes/country-shop-mobile.dc.html` — priced row, category tiles with `from` prices, the dated occasion table, toolbar (default and sorted), pagination, empty, no-photo, stale FX, card as tile and as link | 008 |
+| 6 | Country shop root | `wireframes/country-shop-desktop.dc.html` · `wireframes/country-shop-mobile.dc.html` — priced row, category tiles with `from` prices, the dated occasion table, toolbar (default and sorted), pagination, empty, no-photo, stale FX, card as tile and as link · the 768 to 1279 band for every country listing (spec 004 §14 A-orchestrator-2026-12-09a, PR 701): `wireframes/country-shop-tablet-768.dc.html` · `wireframes/country-shop-tablet-1024.dc.html` | 008 |
 | 7 | Country category | `wireframes/country-category-desktop.dc.html` · `wireframes/country-category-mobile.dc.html` — sibling-category chip row, breadcrumb, toolbar (default and sorted), the last page, why empty is unreachable | 008 |
 | 8 | Country occasion | `wireframes/country-occasion-desktop.dc.html` · `wireframes/country-occasion-mobile.dc.html` — the destination's own dated line, single-page listing (no pagination), the observed-but-below-the-floor state | 008 |
 | 9 | Product (country-scoped) | `wireframes/product-desktop.dc.html` · `wireframes/product-mobile.dc.html` — the three picker states `unavailable` / `preview` / `live`, past-cutoff, surcharge date, holiday date with its reason, occasion-marked date, unavailable-for-every-date, no-photo (the common case), stale FX, single tier, the demo summary with spec 010's “Try a demo order” submit (and the pill where demo entry is closed), the live “Continue, {total}”, the sticky mobile summary | 009 · 010 §5.3 |
@@ -410,7 +414,7 @@ Every row of `plan/05` §1 and §2 whose Phase column is 0. Rows outside §1–�
 | 32 | FAQ / help (as “Help and contact”) | `wireframes/help-and-contact-desktop.dc.html` · `wireframes/help-and-contact-mobile.dc.html` — contact first, twelve questions as visible headings; email, WhatsApp-off and privacy-link states | 041 |
 | 33 | About | `wireframes/about-desktop.dc.html` · `wireframes/about-mobile.dc.html` — the founder's name, the company block before and after registration | 041 |
 | 34 | Contact (the first block of Help and contact; `/en/contact` 404s) | `wireframes/help-and-contact-desktop.dc.html` · `wireframes/help-and-contact-mobile.dc.html` | 041 |
-| 35 | Blog index | `wireframes/blog-index-desktop.dc.html` · `wireframes/blog-index-mobile.dc.html` — the ruled list newest first, a row without a cover, one post, no post (404, no footer link), `de`/`pl` 404, not indexable, the footer link | 044 |
+| 35 | Blog index | `wireframes/blog-index-desktop.dc.html` · `wireframes/blog-index-mobile.dc.html` — the ruled list newest first, an AI-made cover with its note (§14 A-orchestrator-2026-12-09e, AC-23), a row without a cover, one post, no post (404, no footer link), `de`/`pl` 404, not indexable, the footer link | 044 |
 | 36 | Blog post | `wireframes/blog-post-desktop.dc.html` · `wireframes/blog-post-mobile.dc.html` — byline, Published and Updated, the not-open line, cover and AI note, excerpt, the body subset, the end-of-post guide link; without cover, Updated absent, open, a vanished link as text, first-tag guide absent, literal text, long title at 390, 404 and 308 | 044 |
 
 One pair covers two page types — our guarantee with delivery and payment — because the two pages share
@@ -467,11 +471,11 @@ Slice A of the catalogue CMS, in the spec 012 admin system: the same shell, 14 p
 
 ### Admin blog (spec 044)
 
-Slice A of the blog in the CMS, in the spec 012 admin system and spec 012b's review and publish parts. Every admin string not yet in `messages/admin/en.json` is a `[slot]` drawn as proposed wording with a dotted underline, owned by spec 044 §7 (`admin.blog`). The ten public labels are spec 044 Appendix A, approved 2026-10-21 (“blog ok”), and appear verbatim on the public pair above. New parts proposed for `system/components.dc.html` “Admin”: the markdown field with its toolbar, the link picker list and the own-name confirmation card. The preview is a state of the editor. The AI note under a blog cover is a copy slot: the label for a cover of a place is founder copy.
+Slice A of the blog in the CMS, in the spec 012 admin system and spec 012b's review and publish parts. Every admin string not yet in `messages/admin/en.json` is a `[slot]` drawn as proposed wording with a dotted underline, owned by spec 044 §7 (`admin.blog`). The ten public labels are spec 044 Appendix A, approved 2026-10-21 (“blog ok”), and appear verbatim on the public pair above. New parts proposed for `system/components.dc.html` “Admin”: the markdown field with its toolbar, the link picker list and the own-name confirmation card. The preview is a state of the editor. The AI note under a blog cover is `media.provenance.aiIllustration`, “Picture made with AI, not a photograph.” (spec 044 §14 A-orchestrator-2026-12-09e, approved under the founder's delegation); the cover field, filled and refused, is the editor board's last band (AC-18).
 
 | Page type | Wireframe artboards | Owning spec |
 |---|---|---|
-| One post: write, link, preview, approve, publish, publish changes, unpublish | `wireframes/admin-blog-edit-desktop.dc.html` · `wireframes/admin-blog-edit-mobile.dc.html` | 044 task 3 |
+| One post: write, link, preview, approve, publish, publish changes, unpublish; the cover field filled and its two rules refused | `wireframes/admin-blog-edit-desktop.dc.html` · `wireframes/admin-blog-edit-mobile.dc.html` | 044 task 3 |
 | Posts: status chips, filters, empty | `wireframes/admin-blog-list-desktop.dc.html` · `wireframes/admin-blog-list-mobile.dc.html` | 044 task 3 |
 | Authors: add, own-name confirmation, name change, withdraw | `wireframes/admin-blog-authors-desktop.dc.html` · `wireframes/admin-blog-authors-mobile.dc.html` | 044 task 3 |
 | Flow: a blog post, write to unpublish, with a failed run | `flows/admin-blog-publish.dc.html` | 044 |
