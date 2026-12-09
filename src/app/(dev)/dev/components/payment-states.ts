@@ -8,6 +8,7 @@
 import type { LocaleCode } from "@/config/locales";
 import type { Confirmation, PaymentPreparation } from "@/modules/checkout";
 import { type IntegerMoney, IntegerMoneySchema } from "@/modules/catalog";
+import { orderReference } from "@/modules/orders";
 import {
   type ConfirmationBlock,
   ConfirmationBlockSchema,
@@ -38,8 +39,9 @@ const CONFIRMATION_STATES = {
   "not-delivered-refunded": refund("us", true),
 } as const satisfies Readonly<Record<ConfirmationFixture, ConfirmationState>>;
 
-const ORDER_ID = "0b6a3f0e-8d1c-4c55-9a51-1c2f3e4d5a6b";
-const REFERENCE = "FO-7K2M-9QXA";
+/** Its first 40 bits spell the board's reference (7K2M 9QXA) through the one builder (AC-45). */
+const ORDER_ID = "3cc544df-aa1c-4c55-9a51-1c2f3e4d5a6b";
+const REFERENCE = orderReference(ORDER_ID);
 const DELIVERY_DATE = "2026-10-16";
 const CITY = "Kraków";
 
