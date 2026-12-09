@@ -54,7 +54,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10 (paused, battery): MONEY-2 server side written, untested: `vat.ts` `invoiceByRate` groups VAT on paid amounts (`discountMinor` per line, new `reducedMinor` input, mismatch when line shares differ from it); `snapshot.ts` optional `reductions` (discount_code with code, referral_friend, store_credit; negative gross); `issue.ts` reads `discount_minor` and `order_discount`/`order_reduction`. Next: red/green unit tests in `tests/unit/invoices-vat.test.ts` (199 zl 10 % proof, one line of several, remainder 680/130, code plus credit, line shares mismatch), renderer rows in `pdf/render.ts` labelled with the existing keys `checkout.discount.line` and `checkout.reduction.*` (spec 050 §5.2 item 5; load the `checkout` namespace in `pdf/labels.ts`, so no new copy), a discounted case in `tests/integration/invoices.test.ts` (no local Postgres here: CI only), then MONEY-3: `SuggestionLine` takes `paidMinor`, `actions-data.ts` reads `linePaidAmounts`, update `tests/unit/admin-order-action-suggested.test.ts` and the three `OrderActionsData` test helpers. No typecheck or test run yet.
 
 ## Result
 

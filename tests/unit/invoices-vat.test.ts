@@ -115,9 +115,22 @@ describe("round half to even (§5.2 VAT arithmetic)", () => {
 const FIXTURE = {
   orderId: ORDER_ID,
   buyerTotalMinor: 6_799 + 1_299,
+  reducedMinor: 0,
   lines: [
-    { kind: "product", qty: 1, unitRetailMinor: 6_799, vatRateBp: 800 },
-    { kind: "addon", qty: 1, unitRetailMinor: 1_299, vatRateBp: 2300 },
+    {
+      kind: "product",
+      qty: 1,
+      unitRetailMinor: 6_799,
+      vatRateBp: 800,
+      discountMinor: 0,
+    },
+    {
+      kind: "addon",
+      qty: 1,
+      unitRetailMinor: 1_299,
+      vatRateBp: 2300,
+      discountMinor: 0,
+    },
   ],
   breakdown: [
     { rateBp: 800, grossMinor: 6_799 },
@@ -147,8 +160,20 @@ describe("invoiceByRate (AC-17 figures, AC-20 INVOICE_TOTAL_MISMATCH)", () => {
       ...FIXTURE,
       buyerTotalMinor: 27,
       lines: [
-        { kind: "product", qty: 1, unitRetailMinor: 13, vatRateBp: 800 },
-        { kind: "surcharge", qty: 1, unitRetailMinor: 14, vatRateBp: 800 },
+        {
+          kind: "product",
+          qty: 1,
+          unitRetailMinor: 13,
+          vatRateBp: 800,
+          discountMinor: 0,
+        },
+        {
+          kind: "surcharge",
+          qty: 1,
+          unitRetailMinor: 14,
+          vatRateBp: 800,
+          discountMinor: 0,
+        },
       ],
       breakdown: [{ rateBp: 800, grossMinor: 27 }],
     });
