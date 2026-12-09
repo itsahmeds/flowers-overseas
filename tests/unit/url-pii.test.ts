@@ -599,6 +599,18 @@ const EXTERNAL_QUERY_KEYS: readonly {
       "an action's outcome code (a fixed word such as `saved` or `refused`)",
   },
   {
+    entry: "src/app/admin/(signed-in)/blog/cover-picker.tsx#upload",
+    reason: "the media page's upload panel switch (`1`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/blog/view.tsx#attach",
+    reason: "the blog cover picker's switch on /admin/media (`blog`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/blog/view.tsx#cover",
+    reason: "the cover the picker chose: a media asset id",
+  },
+  {
     entry: "src/app/admin/(signed-in)/business-enquiries/actions.ts#result",
     reason:
       "an action's outcome code (a fixed word such as `saved` or `refused`)",
@@ -1532,6 +1544,9 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/alerts/page.tsx#status",
         "src/app/admin/(signed-in)/blog/actions.ts#refusal",
         "src/app/admin/(signed-in)/blog/actions.ts#result",
+        "src/app/admin/(signed-in)/blog/cover-picker.tsx#upload",
+        "src/app/admin/(signed-in)/blog/view.tsx#attach",
+        "src/app/admin/(signed-in)/blog/view.tsx#cover",
         "src/app/admin/(signed-in)/business-enquiries/actions.ts#result",
         "src/app/admin/(signed-in)/business-enquiries/page.tsx#destination",
         "src/app/admin/(signed-in)/business-enquiries/page.tsx#status",
