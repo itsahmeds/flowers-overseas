@@ -265,7 +265,7 @@ export async function ApplyPage({
     </section>
   );
   return (
-    <div data-fo-florist-apply={form}>
+    <main id="main" data-fo-florist-apply={form}>
       <PageHeadBand
         crumbs={crumbs}
         h1={t("forFlorists.apply.h1")}
@@ -322,6 +322,6 @@ export async function ApplyPage({
           {notice}
         </aside>
       </div>
-    </div>
+    </main>
   );
 }

@@ -204,7 +204,7 @@ export function FloristsLanding({
   );
 
   return (
-    <div data-fo-florists-landing>
+    <main id="main" data-fo-florists-landing>
       {/* 1. The ink band: heading, intro, calls to action, the status line, the docket. */}
       <section
         className="bg-surface-inverse text-on-inverse pb-[52px] md:pb-[48px]"
@@ -461,6 +461,6 @@ export function FloristsLanding({
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

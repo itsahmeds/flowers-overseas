@@ -7,7 +7,8 @@
  *    empty and with offers, the order as an offer and accepted, and the photo step on the fixture
  *    surfaces (`/dev/components/spec-011/{surface}`, `ENABLE_DEV_UI=true`), which render the
  *    routes' own views over the walkthrough's example order, because the preview has no database
- *    and so no florist session.
+ *    and so no florist session. The four site pages also carry one `<main id="main">`, the target
+ *    of the chrome's skip link (the boards' `<main id="main">`; missing until TASK-216).
  *  - **Keyboard alone, the application:** Tab to each field, type or choose with keys, Tab to
  *    "Send", Enter. The post is observed leaving the browser carrying every answer; what the server
  *    stores is the integration suite's (spec 011 T-11), since the preview has no database.
@@ -91,6 +92,11 @@ for (const { name, viewport } of VIEWPORTS) {
       }) => {
         await served(page, path);
         expect(await blocking(page), path).toEqual([]);
+        // The site chrome's "Skip to content" targets `#main`: one main landmark, with that id.
+        if (path !== FLORIST_PATHS.signIn) {
+          await expect(page.locator("main"), path).toHaveCount(1);
+          await expect(page.locator("main#main"), path).toHaveCount(1);
+        }
       });
     }
 
@@ -225,6 +231,13 @@ test.describe("spec 011 keyboard runs", () => {
       mimeType: "image/jpeg",
       buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]),
     });
+    expect(
+      await page
+        .locator("#delivery-photo")
+        .evaluate((el) =>
+          el instanceof HTMLInputElement ? el.files?.[0]?.name : undefined,
+        ),
+    ).toBe("delivery.jpg");
     const upload = await page
       .locator("form[enctype='multipart/form-data']")
       .getAttribute("action");
@@ -238,8 +251,10 @@ test.describe("spec 011 keyboard runs", () => {
       "form[enctype='multipart/form-data'] button[type=submit]",
     );
     await page.keyboard.press("Enter");
-    expect((await sent).postDataBuffer()?.toString("latin1")).toContain(
-      'filename="delivery.jpg"',
+    // Chromium does not hand a navigation's file body to Playwright; the chosen file is asserted
+    // above, and the post is the multipart one the photo route reads.
+    expect((await sent).headers()["content-type"]).toMatch(
+      /^multipart\/form-data; boundary=/u,
     );
   });
 });
