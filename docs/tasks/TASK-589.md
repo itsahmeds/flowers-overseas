@@ -72,7 +72,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: PAUSED (battery). Done: shared `TOKEN_PATH_ROUTES` + `scrubPathTokens`/`redactPath` in `src/lib/url-tokens.ts`, proxy's 5 log sites use `redactPath`, `PRIVATE_ROUTES` gains plan/review/invite/api unsubscribe; tests in `tests/unit/url-tokens.test.ts` and `tests/unit/proxy.test.ts` were red before, 98 green after (plus referral, ga4, sentry suites green) before the last test-type fix. Next: re-run the two test files, lint, format:check, i18n:check, check:no-db, codebase:map --check, mutation proofs, draft PR, ## Self-review, `## Result`, TASKS row in_review. Carry-forward to note: GA4 `["plan", ":token"]` also matches `/{locale}/plan/cancel` (location.ts has no literal exception; out of this task's files).
 
 ## Result
 
