@@ -6,28 +6,45 @@
  * committed file that no longer matches the tree, and a source file with no doc comment (which
  * renders as `TODO purpose`) — both against a throwaway repository built in a temp directory, so
  * the assertions do not depend on the real tree staying broken.
+ *
+ * Since TASK-577 the map is an index plus one file per area, each under the 20 KB cap; the
+ * committed-map block proves every entry lands in exactly one area file and the `--check` block
+ * proves a stale, missing, stray or oversized area file is caught.
  */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import {
+  AREA_DIR,
+  AREAS,
+  areaPath,
+  assignAreas,
   checkMap,
   collect,
   concisePurpose,
+  FILE_CAP_BYTES,
   HAND_MAINTAINED_HEADING,
   MAP_PATH,
   MISSING_PURPOSE,
   PURPOSE_LIMIT,
   purposeOf,
-  renderMap,
+  renderFiles,
   specCell,
   specOf,
   TESTS_LISTED,
   testCell,
   truncate,
+  withinCap,
+  writeMap,
 } from "../../scripts/codebase-map.ts";
 
 const repoRoot = resolve(__dirname, "../..");
@@ -63,25 +80,25 @@ function fixtureRepo(barrel: string): string {
     `${HAND_MAINTAINED_HEADING}\n\n| Question | Where |\n|---|---|\n| Demo | \`src/modules/demo/\` |\n`,
     "utf8",
   );
-  // The first write seeds the hand-maintained tail; generate once so the file is current.
-  writeFileSync(
-    join(root, MAP_PATH),
-    renderMap(collect(root), readFileSync(join(root, MAP_PATH), "utf8")),
-    "utf8",
-  );
+  // The first write seeds the hand-maintained tail; generate once so every file is current.
+  writeMap(root);
   return root;
 }
 
 /**
- * The hard cap on the map, in bytes. Spec 001 §14 A21 (founder, "map 20"): 20 × 1024. It is a guard
- * against an unbounded map, not a budget the growth must fit under; the ≤ 12 KB *target* (A16) and
- * TASK-095's compression stand, and compression may lower this again.
+ * The hard cap on each file the generator writes, in bytes. Spec 001 §14 A21 (founder, "map 20"):
+ * 20 × 1024. Since TASK-577 (founder, "Yes, fix both") it holds for the index and for every area
+ * file, so the map grows by adding areas rather than by raising the cap.
  */
 const MAP_HARD_CAP_BYTES = 20 * 1024;
 
-/** The predicate the committed-map assertion and the boundary fixtures share. */
-const withinHardCap = (text: string): boolean =>
-  Buffer.byteLength(text, "utf8") <= MAP_HARD_CAP_BYTES;
+/** The committed area files, path → contents, for every area `AREAS` names. */
+const committedAreas = new Map(
+  AREAS.map((area) => [
+    areaPath(area),
+    readFileSync(join(repoRoot, areaPath(area)), "utf8"),
+  ]),
+);
 
 describe("the committed docs/codebase-map.md (AC-33)", () => {
   it("is current — `pnpm codebase:map --check` finds nothing", () => {
@@ -104,24 +121,32 @@ describe("the committed docs/codebase-map.md (AC-33)", () => {
    * Spec 001 §14 A21 raised it to 20 KB: PRs 180, 224 and 225 each need 50 to 300 bytes the 17 KB
    * cap no longer had.
    */
-  it("stays inside the size budget the spec sets", () => {
-    expect(withinHardCap(committed)).toBe(true);
+  it("keeps the index inside the size budget the spec sets", () => {
+    expect(withinCap(committed)).toBe(true);
   });
+
+  it.each([...committedAreas])(
+    "keeps %s inside the same cap",
+    (_path, text) => {
+      expect(withinCap(text)).toBe(true);
+    },
+  );
 
   it("holds the hard cap at exactly 20 480 bytes", () => {
     expect(MAP_HARD_CAP_BYTES).toBe(20480);
+    expect(FILE_CAP_BYTES).toBe(MAP_HARD_CAP_BYTES);
   });
 
   it("passes a 20 480-byte map and fails a 20 481-byte one (boundary fixtures)", () => {
-    expect(withinHardCap("a".repeat(20480))).toBe(true);
-    expect(withinHardCap("a".repeat(20481))).toBe(false);
+    expect(withinCap("a".repeat(20480))).toBe(true);
+    expect(withinCap("a".repeat(20481))).toBe(false);
   });
 
   it("counts bytes, not characters: 20 480 characters of 2 bytes each is over the cap", () => {
     // 20 479 ASCII characters plus one “é” (2 bytes) is 20 480 characters but 20 481 bytes.
     const fixture = `${"a".repeat(20479)}é`;
     expect(fixture.length).toBe(20480);
-    expect(withinHardCap(fixture)).toBe(false);
+    expect(withinCap(fixture)).toBe(false);
   });
 
   it("keeps the hand-maintained “Where does X live?” table with every named row", () => {
@@ -142,17 +167,40 @@ describe("the committed docs/codebase-map.md (AC-33)", () => {
     }
   });
 
-  it("lists every module barrel, config module, route file and script", () => {
+  it("assigns every module barrel, config module, route file and script to exactly one area", () => {
     const map = collect(repoRoot);
     expect(map.modules.length).toBeGreaterThanOrEqual(12);
-    for (const entry of [
-      ...map.modules,
-      ...map.config,
-      ...map.routes,
-      ...map.scripts,
-    ]) {
-      expect(committed, entry.path).toContain(`\`${entry.label}\``);
+    const all = [...map.modules, ...map.config, ...map.routes, ...map.scripts];
+    const assigned = assignAreas(map).flatMap(({ entries }) =>
+      entries.map((entry) => entry.path),
+    );
+    expect(assigned.sort()).toEqual(all.map((entry) => entry.path).sort());
+    for (const entry of all) {
       expect(entry.purpose, entry.path).not.toBe(MISSING_PURPOSE);
+    }
+  });
+
+  it("prints each entry's row in its own area file and nowhere else in the area files", () => {
+    const assigned = assignAreas(collect(repoRoot));
+    const rows = (text: string): string[] =>
+      text.split("\n").filter((line) => line.startsWith("| `"));
+    let total = 0;
+    for (const { area, entries } of assigned) {
+      const text = committedAreas.get(areaPath(area)) ?? "";
+      const firstCells = rows(text).map((line) => line.split(" | ")[0]);
+      expect(firstCells, area.slug).toEqual(
+        entries.map((entry) => `| \`${entry.label}\``),
+      );
+      total += entries.length;
+    }
+    const printed = [...committedAreas.values()].flatMap(rows).length;
+    expect(printed).toBe(total);
+  });
+
+  it("links every area from the index, one line each", () => {
+    for (const area of AREAS) {
+      const link = `](codebase-map/${area.slug}.md)`;
+      expect(committed.split(link).length - 1, area.slug).toBe(1);
     }
   });
 
@@ -334,11 +382,83 @@ describe("`--check` bites (T-34)", () => {
       `${readFileSync(join(root, MAP_PATH), "utf8").split(HAND_MAINTAINED_HEADING)[0] ?? ""}${tail}`,
       "utf8",
     );
-    const regenerated = renderMap(
+    const regenerated = renderFiles(
+      collect(root),
+      readFileSync(join(root, MAP_PATH), "utf8"),
+    ).get(MAP_PATH);
+    expect(regenerated).toContain("somewhere hand-written");
+    expect(checkMap(root)).toEqual([]);
+  });
+
+  it("writes one area file per area and links it from the index", () => {
+    const root = fixtureRepo(
+      "/** Public barrel for `demo`. Owned by: spec 001. */\n",
+    );
+    for (const area of AREAS) {
+      expect(existsSync(join(root, areaPath(area))), area.slug).toBe(true);
+    }
+    expect(
+      readFileSync(join(root, `${AREA_DIR}/modules.md`), "utf8"),
+    ).toContain("| `demo` |");
+    expect(readFileSync(join(root, MAP_PATH), "utf8")).not.toContain(
+      "| `demo` |",
+    );
+  });
+
+  it("reports a stale area file by its path", () => {
+    const root = fixtureRepo(
+      "/** Public barrel for `demo`. Owned by: spec 001. */\n",
+    );
+    const scripts = `${AREA_DIR}/scripts.md`;
+    writeFileSync(
+      join(root, scripts),
+      readFileSync(join(root, scripts), "utf8").replace(
+        "`demo.ts`",
+        "`gone.ts`",
+      ),
+      "utf8",
+    );
+    expect(checkMap(root)).toEqual([
+      `${scripts} is stale — run \`pnpm codebase:map\` and commit the result`,
+    ]);
+  });
+
+  it("reports a deleted area file and a stray one", () => {
+    const root = fixtureRepo(
+      "/** Public barrel for `demo`. Owned by: spec 001. */\n",
+    );
+    const modules = `${AREA_DIR}/modules.md`;
+    writeFileSync(join(root, modules), "", "utf8");
+    writeFileSync(join(root, `${AREA_DIR}/old-area.md`), "# old\n", "utf8");
+    expect(checkMap(root)).toEqual([
+      `${modules} is stale — run \`pnpm codebase:map\` and commit the result`,
+      `${AREA_DIR}/old-area.md is not an area — run \`pnpm codebase:map\``,
+    ]);
+    writeMap(root);
+    expect(existsSync(join(root, `${AREA_DIR}/old-area.md`))).toBe(false);
+    expect(checkMap(root)).toEqual([]);
+  });
+
+  it("reports every file over the cap, the index and each area alike", () => {
+    const root = fixtureRepo(
+      "/** Public barrel for `demo`. Owned by: spec 001. */\n",
+    );
+    const files = renderFiles(
       collect(root),
       readFileSync(join(root, MAP_PATH), "utf8"),
     );
-    expect(regenerated).toContain("somewhere hand-written");
-    expect(checkMap(root)).toEqual([]);
+    const sizes = [...files].map(
+      ([path, text]) => [path, Buffer.byteLength(text, "utf8")] as const,
+    );
+    const largest = Math.max(...sizes.map(([, bytes]) => bytes));
+    expect(checkMap(root, largest)).toEqual([]);
+    const over = checkMap(root, largest - 1);
+    const biggest = sizes.filter(([, bytes]) => bytes === largest);
+    expect(over).toEqual(
+      biggest.map(
+        ([path]) =>
+          `${path} is ${String(largest)} bytes, over the ${String(largest - 1)}-byte cap — split its area in \`AREAS\``,
+      ),
+    );
   });
 });
