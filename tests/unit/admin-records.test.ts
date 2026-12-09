@@ -31,6 +31,8 @@ describe("T-23: spec 012 records (AC-20)", () => {
     const headings = runbook
       .split("\n")
       .filter((line) => line.startsWith("## "));
+    // §2.7's eight topics, then spec 020a AC-33's order-action sections (TASK-362; their bodies are
+    // checked in `admin-order-actions-records.test.ts`), then the records.
     expect(headings).toEqual([
       "## Sign in",
       "## Grant a role",
@@ -40,6 +42,11 @@ describe("T-23: spec 012 records (AC-20)", () => {
       "## Toggle the checkout flags",
       "## Read the audit log",
       "## What to do when a toggle did not show",
+      "## Order actions: what every one has in common",
+      "## Reroute an order",
+      "## Cancel an order",
+      "## Refund an order",
+      "## Resend an email",
       "## Records",
     ]);
     expect(runbook).toContain("pnpm admin:grant");

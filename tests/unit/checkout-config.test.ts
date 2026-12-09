@@ -247,8 +247,9 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
     // shape does not match, so the meta keys are picked by namespace, as `checkoutKeys` is;
     // plus the 35 later tasks added after TASK-373 (`checkout.recipient` 4, `checkout.legal` 7,
     // `checkout.reduction` 2, `checkout.referral` 6, `checkout.credit` 3, `checkout.plan` 5,
-    // `checkout.coverage` 2, `checkout.express` 4, `checkout.account` 2).
-    expect(checkoutKeys).toHaveLength(218);
+    // `checkout.coverage` 2, `checkout.express` 4, `checkout.account` 2), plus TASK-555's three
+    // `confirmation.postPurchase.accountNudge*` keys (spec 018 AC-52, the account nudge).
+    expect(checkoutKeys).toHaveLength(221);
     const metaKeys = Object.keys(enMeta).filter((key) =>
       /^(?:checkout|confirmation)\./u.test(key),
     );
