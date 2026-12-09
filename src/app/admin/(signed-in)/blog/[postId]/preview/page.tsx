@@ -51,6 +51,7 @@ export default async function AdminBlogPreviewPage({
       bodyMd: post.revision.bodyMd,
       coverMediaId: post.revision.coverMediaId,
       coverAlt: post.revision.coverAlt,
+      coverAsset: post.revision.coverAsset,
       authorId: post.authorId,
       authorName: post.authorName,
       countries: post.countries,

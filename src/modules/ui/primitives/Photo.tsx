@@ -26,6 +26,7 @@ export const PHOTO_RATIOS = [
   "card",
   "square",
   "arch",
+  "wide",
 ] as const;
 export type PhotoRatio = (typeof PHOTO_RATIOS)[number];
 
@@ -43,6 +44,9 @@ const RATIO_CLASS: Readonly<Record<PhotoRatio, string>> = {
   square: "aspect-square",
   // v2's occasion arch: the card box with a round top (`--radius-arch`).
   arch: "aspect-[4/5]",
+  // The lead slot of the system sheets (`.leadslot`, 16∶9): a blog post's cover (spec 044 §2.9,
+  // `blog-post-*.dc.html`'s `.bp-cover`; TASK-324).
+  wide: "aspect-[16/9]",
 };
 
 /**
@@ -57,6 +61,7 @@ const RADIUS_CLASS: Readonly<Record<PhotoRatio, string>> = {
   card: "rounded-photo-s md:rounded-photo",
   square: "rounded-photo-s md:rounded-photo",
   arch: "rounded-arch",
+  wide: "rounded-photo-s md:rounded-photo",
 };
 
 /**
@@ -73,6 +78,7 @@ const LEAD_CAP_CLASS: Readonly<Record<PhotoRatio, string>> = {
   card: "max-w-[calc(var(--hero-photo-max)*4/5)]",
   square: "max-w-(--hero-photo-max)",
   arch: "max-w-[calc(var(--hero-photo-max)*4/5)]",
+  wide: "max-w-[calc(var(--hero-photo-max)*16/9)]",
 };
 
 export interface PhotoProps {

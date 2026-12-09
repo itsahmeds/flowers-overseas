@@ -5087,6 +5087,10 @@
     "source": "machine",
     "sourceHash": "0eb5c2453ed429ac693e151f79ce30f03ae5abf40bf826ace4fedab2c27a54ae"
   },
+  "media.provenance.aiIllustration": {
+    "source": "machine",
+    "sourceHash": "7c8b77c2381c7ba9673040b6193d20989d554a9b6c33f964697d129b533917ee"
+  },
   "media.watermark.demoSample": {
     "source": "machine",
     "sourceHash": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"

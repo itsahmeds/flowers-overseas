@@ -18900,6 +18900,17 @@
       "attesterName": "founder, 2026-10-04: approved B2 verbatim in the copy batch (spec 004 section 14 A23 clause 6); recorded 2026-12-09 by TASK-269 on the orchestrator's instruction under spec 006 A-orchestrator-2026-12-09b; no new English was written",
       "attestedAt": "2026-10-04T00:00:00.000Z",
       "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "media.provenance.aiIllustration",
+      "localeCode": "en",
+      "valueHash": "34fa932af7c5e5b13ce759f5740f5149f6193f6807c7473c450739695b02f861",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-324.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text (spec 044 §14 A-orchestrator-2026-12-09e, TASK-324); the founder did not read this text",
+      "attestedAt": "2026-12-09T00:39:34.000Z",
+      "channel": "import"
     }
   ]
 }

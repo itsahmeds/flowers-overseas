@@ -11,9 +11,12 @@ import { type SQL, sql } from "drizzle-orm";
 
 import { type DbActor, withAdminContext } from "@/lib/db";
 
+import type { BlogCoverAsset } from "../cover.ts";
 import { blogRouteLocales } from "../provider.ts";
 import { blogPostPath } from "../source.ts";
 import type { BlogRevisionFields } from "../schemas.ts";
+
+import { COVER_ASSET_SQL, parseCoverAsset } from "./provider.ts";
 
 /** The audit action of every read here (spec 012's admin-context rule). */
 const READ_ACTION = "blog.read";
@@ -128,6 +131,8 @@ export interface BlogAdminPost {
     readonly frozenAt: string | null;
     /** 1 for the first revision of the post. */
     readonly number: number;
+    /** The cover's public facts, as the public page would read them (the preview renders it). */
+    readonly coverAsset: BlogCoverAsset | null;
   };
   /** The approval of the newest revision's current hash, when there is one. */
   readonly approval: { readonly by: string; readonly at: string } | null;
@@ -174,6 +179,7 @@ export function blogPostForEdit(
       body_md: string;
       cover_media_id: string | null;
       cover_alt: string | null;
+      cover_asset: unknown;
       honesty_allow: BlogRevisionFields["honestyAllow"];
       value_hash: string;
       updated_at: string;
@@ -182,7 +188,8 @@ export function blogPostForEdit(
     }>(
       db,
       sql`SELECT r.id, r.title, r.excerpt, r.seo_title, r.seo_description, r.body_md,
-                 r.cover_media_id, r.cover_alt, r.honesty_allow, r.value_hash,
+                 r.cover_media_id, r.cover_alt, ${COVER_ASSET_SQL} AS cover_asset,
+                 r.honesty_allow, r.value_hash,
                  to_char(r.updated_at AT TIME ZONE 'UTC', ${ISO}) AS updated_at,
                  to_char(r.frozen_at AT TIME ZONE 'UTC', ${ISO}) AS frozen_at,
                  (SELECT count(*)::int FROM public.blog_post_revision o
@@ -231,6 +238,7 @@ export function blogPostForEdit(
         bodyMd: revision.body_md,
         coverMediaId: revision.cover_media_id,
         coverAlt: revision.cover_alt,
+        coverAsset: parseCoverAsset(revision.cover_asset),
         honestyAllow: revision.honesty_allow,
         valueHash: revision.value_hash,
         updatedAt: revision.updated_at,

@@ -31,6 +31,7 @@ import { formatDate, localePath } from "@/modules/i18n";
 
 import type { InfoCrumbView as BreadcrumbCrumbView } from "../pages.ts";
 
+import { type BlogCoverView, blogCoverView } from "./cover.ts";
 import { siteBlogLinkTargets } from "./links.ts";
 import {
   type BlogBlock,
@@ -77,12 +78,6 @@ export type BlogBlockView =
       readonly items: readonly (readonly BlogInlineView[])[];
     };
 
-/** The post's cover, when its revision has one (TASK-324 renders it). */
-export interface BlogCoverRef {
-  readonly mediaId: string;
-  readonly alt: string;
-}
-
 /** The end-of-post link to the first country tag's corridor guide (AC-22). */
 export interface BlogNextCorridorView {
   readonly iso2: string;
@@ -109,7 +104,10 @@ export interface BlogPostPageView {
   readonly updated: BlogDateView | undefined;
   /** `infoPages.status.notYetOpen` renders under the `<h1>` while true (AC-12). */
   readonly notYetOpen: boolean;
-  readonly cover: BlogCoverRef | undefined;
+  /** The cover, only when one renders (§2.9, AC-18). */
+  readonly cover: BlogCoverView | undefined;
+  /** `BlogPosting.image`: the rendered cover's URL, exactly when a cover renders (AC-11). */
+  readonly coverUrl: string | undefined;
   readonly blocks: readonly BlogBlockView[];
   readonly nextCorridor: BlogNextCorridorView | undefined;
   /** Home, blog, the post (the visible trail and `BreadcrumbList`). */
@@ -127,7 +125,8 @@ export interface BlogIndexEntryView {
   readonly title: string;
   readonly excerpt: string;
   readonly published: BlogDateView;
-  readonly cover: BlogCoverRef | undefined;
+  /** The lazy thumbnail, only when a cover renders (§2.9, AC-18). */
+  readonly cover: BlogCoverView | undefined;
 }
 
 export interface BlogIndexPageView {
@@ -158,13 +157,6 @@ export function blogDate(instant: string, locale: string): BlogDateView {
       "UTC",
     ),
   };
-}
-
-function coverOf(
-  mediaId: string | null,
-  alt: string | null,
-): BlogCoverRef | undefined {
-  return mediaId === null || alt === null ? undefined : { mediaId, alt };
 }
 
 async function inlineView(
@@ -305,6 +297,12 @@ export async function postPageView(
   const published = blogDate(record.firstPublishedAt, locale);
   const modified = blogDate(record.revisionPublishedAt, locale);
   const path = blogPostPath(locale, record.slug);
+  const cover = blogCoverView(
+    record.coverMediaId,
+    record.coverAlt,
+    record.coverAsset,
+    locale,
+  );
   return {
     locale,
     postId: record.postId,
@@ -318,7 +316,8 @@ export async function postPageView(
     published,
     updated: modified.iso === published.iso ? undefined : modified,
     notYetOpen: !deps.datesOpen,
-    cover: coverOf(record.coverMediaId, record.coverAlt),
+    cover,
+    coverUrl: cover?.url,
     blocks: await blogBodyView(
       blogMarkdownBlocks(record.bodyMd),
       locale,
@@ -354,7 +353,12 @@ function entryView(entry: BlogIndexEntry, locale: string): BlogIndexEntryView {
     title: entry.title,
     excerpt: entry.excerpt,
     published: blogDate(entry.firstPublishedAt, locale),
-    cover: coverOf(entry.coverMediaId, entry.coverAlt),
+    cover: blogCoverView(
+      entry.coverMediaId,
+      entry.coverAlt,
+      entry.coverAsset,
+      locale,
+    ),
   };
 }
 

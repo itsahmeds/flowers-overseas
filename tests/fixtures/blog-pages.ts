@@ -42,6 +42,7 @@ export function postRecord(
     bodyMd: BODY,
     coverMediaId: null,
     coverAlt: null,
+    coverAsset: null,
     authorId: "55555555-5555-4555-8555-555555555555",
     authorName: "Sample Author",
     countries: ["PL", "DE"],

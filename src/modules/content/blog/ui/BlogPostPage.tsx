@@ -6,7 +6,7 @@
  * 12-column grid (one column on the phone): the breadcrumb (home, blog, the post), the `<h1>`,
  * the byline and the dates ("Published" always, "Updated" only when it differs, each in a
  * `<time datetime>`), spec 041's not-open line while no destination takes a date, the cover when
- * the revision has one (TASK-324), the excerpt, the body blocks, and one end-of-post link to the
+ * one renders (`BlogCoverFigure`, TASK-324: the page's one `priority` image), the excerpt, the body blocks, and one end-of-post link to the
  * first country tag's corridor guide where that guide exists. No price, no product card, no buy
  * control (§2.7). Every visible string is a message key (Appendix A, spec 041's reused key) or
  * post data; the dates arrive formatted.
@@ -19,11 +19,10 @@ import { label } from "../../components/label.ts";
 import type { BlogPostPageView } from "../view.ts";
 
 import { BlogBody } from "./BlogBody.tsx";
+import { BlogCoverFigure } from "./BlogCover.tsx";
 
 export interface BlogPostPageProps {
   readonly view: BlogPostPageView;
-  /** The cover figure, or nothing (TASK-324's `BlogCoverFigure`). */
-  readonly cover?: ReactNode;
   /** Render inside the admin preview (§2.3): no `<main>` landmark of its own. */
   readonly preview?: boolean;
 }
@@ -55,7 +54,6 @@ function withTime(
 
 export function BlogPostPage({
   view,
-  cover,
   preview = false,
 }: BlogPostPageProps): ReactElement {
   const t = useTranslations();
@@ -121,8 +119,12 @@ export function BlogPostPage({
           </p>
         ) : null}
       </header>
-      {cover === undefined || cover === null ? null : (
-        <div className={`${COLUMN} mb-[36px]`}>{cover}</div>
+      {view.cover === undefined ? null : (
+        <BlogCoverFigure
+          cover={view.cover}
+          locale={view.locale}
+          className={`${COLUMN} mb-[36px]`}
+        />
       )}
       <p
         className={`${COLUMN} text-lede-fluid text-ink-2 m-0 mb-[28px] max-w-(--measure) leading-[1.5]`}

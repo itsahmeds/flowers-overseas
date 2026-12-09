@@ -570,6 +570,8 @@
         "claim": "This sentence makes a {label} claim (\"{match}\"): \"{sentence}\". Rephrase it, or add the exact sentence to the honesty list with a reason.",
         "allowStale": "The honesty list entry \"{sentence}\" matches no sentence that needs it. Remove it.",
         "h1InBody": "Line {line} is a top-level heading. The title is the only one; use ## for a section.",
+        "coverAsset": "Choose a cover that is an approved photo of a place or of our brand.",
+        "coverAlt": "Write alt text that says what the cover shows, not a file name.",
         "titleLong": "The title has {length} characters; search results may cut it after {max}.",
         "bodyLong": "The body has {words} words; consider splitting it above {max}.",
         "noHeading": "The body has {words} words and no ## heading.",

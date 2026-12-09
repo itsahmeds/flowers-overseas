@@ -300,6 +300,22 @@ async function otherPostsIn(
   return found.map((row) => ({ postId: row.post_id, bodyMd: row.body_md }));
 }
 
+/** The attached cover's review state and what it shows (§2.9), or `undefined` when none exists. */
+async function coverFactsIn(
+  db: LedgerExecutor,
+  coverMediaId: string | null,
+): Promise<BlogRuleContext["cover"]> {
+  if (coverMediaId === null) return undefined;
+  const [asset] = await rows<{ review_state: string; depicts: string }>(
+    db,
+    sql`SELECT review_state, depicts FROM public.media_asset
+         WHERE id = ${coverMediaId}::uuid`,
+  );
+  return asset === undefined
+    ? undefined
+    : { reviewState: asset.review_state, depicts: asset.depicts };
+}
+
 /** The rules over one revision of one post, with the site and the locale's other posts. */
 async function rulesFor(
   db: LedgerExecutor,
@@ -318,6 +334,7 @@ async function rulesFor(
     await otherPostsIn(db, post.locale, post.id),
     deps.guideText,
   );
+  const cover = await coverFactsIn(db, revision.coverMediaId);
   return validateBlogRevision(
     {
       locale: post.locale,
@@ -325,7 +342,7 @@ async function rulesFor(
       countries: post.countries,
       revision,
     },
-    context,
+    cover === undefined ? context : { ...context, cover },
   );
 }
 

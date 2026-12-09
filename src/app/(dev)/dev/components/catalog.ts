@@ -303,6 +303,8 @@ export const PHOTO_CAPTIONS = {
   square: "Photo slot · bouquet",
   // TASK-175: v2's occasion arch (`--radius-arch`).
   arch: "Photo slot · occasion arch",
+  // TASK-324: the lead slot, 16∶9 (a blog post's cover).
+  wide: "Photo slot · blog cover",
 } as const;
 
 /**

@@ -467,7 +467,8 @@
   },
   "media": {
     "provenance": {
-      "aiExample": "Example arrangement · our florist hand-makes each one"
+      "aiExample": "Example arrangement · our florist hand-makes each one",
+      "aiIllustration": "Picture made with AI, not a photograph."
     },
     "watermark": {
       "demoSample": "Sample"

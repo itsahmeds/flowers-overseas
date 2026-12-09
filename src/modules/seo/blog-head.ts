@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 import { COMPANY } from "../../config/company.ts";
 import { alternatesFor, routableLocale } from "../i18n/index.ts";
 
-import { absoluteUrl, canonicalFor } from "./canonical.ts";
+import { canonicalFor } from "./canonical.ts";
 import type { DeploymentDescriptor } from "./environment.ts";
 import { type IndexabilityVerdict, pageIndexability } from "./indexability.ts";
 import { pageMetadata } from "./metadata.ts";
@@ -111,6 +111,7 @@ export function blogPostJsonLd(
   const options = schemaOptions(deployment.siteUrl);
   if (options === undefined) return [];
   const lang = routableLocale(view.locale)?.bcp47 ?? view.locale;
+  const canonical = canonicalFor(view.locale, view.path, options);
   return [
     blogPosting(
       {
@@ -120,11 +121,12 @@ export function blogPostJsonLd(
         datePublished: view.published.iso,
         dateModified: (view.updated ?? view.published).iso,
         inLanguage: lang,
-        canonical: canonicalFor(view.locale, view.path, options),
+        canonical,
+        // The cover's URL is the media origin's (absolute) or a site path: either way absolute.
         image:
           view.coverUrl === undefined
             ? undefined
-            : absoluteUrl(view.coverUrl, options),
+            : new URL(view.coverUrl, canonical).href,
       },
       COMPANY,
       options,
