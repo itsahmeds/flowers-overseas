@@ -121,7 +121,7 @@ task actually touches.
 | `(dev)/dev/components/checkout-fixtures.ts` | The gallery's fixtures for spec 010's checkout… | 010 |
 | `(dev)/dev/components/checkout-step-names.ts` | The locales and states `/dev/components/checkout… | 010 |
 | `(dev)/dev/components/checkout-steps.ts` | Fixtures for `/dev/components/checkout-steps/{lo… | 010 |
-| `(dev)/dev/components/checkout-steps/[locale]/[state]/page.tsx` | `/dev/components/checkout-steps/{locale}/{state}… | 010 |
+| `(dev)/dev/components/checkout-steps/[locale]/[segment]/page.tsx` | `/dev/components/checkout-steps/{locale}/{state}… | 010 |
 | `(dev)/dev/components/checkout-steps/express-refusal.ts` | The express post of `/dev/components/checkout-st… | 013 |
 | `(dev)/dev/components/checkout.tsx` | The gallery's "Checkout" section: every state… | 010 |
 | `(dev)/dev/components/corridor-state-b/page.tsx` | `/dev/components/corridor-state-b` — the… | 007 |

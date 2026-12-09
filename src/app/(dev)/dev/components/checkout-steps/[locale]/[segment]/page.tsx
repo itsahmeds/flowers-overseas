@@ -49,10 +49,10 @@ function isState(value: string): value is CheckoutStepState {
 export default async function CheckoutStepsFixturePage({
   params,
 }: {
-  readonly params: Promise<{ locale: string; state: string }>;
+  readonly params: Promise<{ locale: string; segment: string }>;
 }): Promise<ReactElement> {
   if (!devUiEnabled(process.env)) notFound();
-  const { locale, state } = await params;
+  const { locale, segment: state } = await params;
   if (
     !isLocaleCode(locale) ||
     !(CHECKOUT_STEP_LOCALES as readonly string[]).includes(locale) ||
