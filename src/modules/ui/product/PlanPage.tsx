@@ -19,7 +19,8 @@ import { PAGE_FRAME } from "../primitives/layout.tsx";
 import { Display, Eyebrow } from "../primitives/typography.tsx";
 
 import { Gallery } from "./Gallery.tsx";
-import { type PlanBuyCell, PlanBuyForm } from "./PlanBuyForm.tsx";
+import type { PlanBuyCell } from "./PlanBuyForm.tsx";
+import { PlanBuyFormLoader } from "./PlanBuyFormLoader.tsx";
 import { tierLabel } from "./TierSelector.tsx";
 
 export interface PlanPageProps {
@@ -103,7 +104,7 @@ export function PlanPage({
             {t("plan.h1", { country })}
           </Display>
           <p className="text-ink-muted m-0">{t("plan.lead")}</p>
-          <PlanBuyForm
+          <PlanBuyFormLoader
             action={action}
             cells={cells}
             {...(live ? {} : { closedNotice: t("plan.openSoon", { country }) })}

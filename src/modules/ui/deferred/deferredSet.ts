@@ -272,6 +272,10 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the business enquiry form (TASK-479): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
   "src/modules/ui/product/PlanBuyForm.tsx":
     "the plan page's buy form (TASK-482): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
+  "src/modules/business/ui/BusinessFormLoader.tsx":
+    "the business form's React.lazy boundary (TASK-566): it keeps the form's chunk off every other page the [segment] route serves; the form renders on the server, so it is not after-paint",
+  "src/modules/ui/product/PlanBuyFormLoader.tsx":
+    "the plan buy form's React.lazy boundary (TASK-566): it keeps the form's chunk off every corridor and country page the [segment]/[child] route serves; the form renders on the server, so it is not after-paint",
   "src/modules/ui/product/CardMessageField.tsx":
     "the product page's card field: on no audited URL, and its buy section belongs to PR 239 (TASK-228); clause 4's new row is the orchestrator's",
 };

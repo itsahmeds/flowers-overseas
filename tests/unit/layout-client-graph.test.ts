@@ -101,3 +101,27 @@ describe("the localised layout's client modules (TASK-429)", () => {
     ]);
   });
 });
+
+/**
+ * TASK-566: a client module a route imports statically is in the script set of **every** page that
+ * route serves. `[segment]` serves the business page beside the destinations hub, and
+ * `[segment]/[child]` the plan page beside every corridor, so the two forms reach those routes
+ * only through their `React.lazy` loaders, and their chunks load only where a loader renders.
+ */
+describe("the shared routes' client modules (TASK-566)", () => {
+  it("`[segment]` reaches the business form only through its loader", () => {
+    const clients = reachableClientModules(
+      "src/app/[locale]/[segment]/page.tsx",
+    );
+    expect(clients).toContain("src/modules/business/ui/BusinessFormLoader.tsx");
+    expect(clients).not.toContain("src/modules/business/ui/BusinessForm.tsx");
+  });
+
+  it("`[segment]/[child]` reaches the plan buy form only through its loader", () => {
+    const clients = reachableClientModules(
+      "src/app/[locale]/[segment]/[child]/page.tsx",
+    );
+    expect(clients).toContain("src/modules/ui/product/PlanBuyFormLoader.tsx");
+    expect(clients).not.toContain("src/modules/ui/product/PlanBuyForm.tsx");
+  });
+});
