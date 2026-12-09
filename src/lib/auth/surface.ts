@@ -91,7 +91,7 @@ import {
   type SurfacePages,
   SurfacePagesSchema,
 } from "./schema";
-import { claimSend } from "./send-limit";
+import { claimSend, signInScope } from "./send-limit";
 import {
   hashIdentifier,
   hashSignInToken,
@@ -539,7 +539,9 @@ export function createAuthSurface(
           { reason: "not_allowlisted" },
           `${config.name}.sign_in.refused`,
         );
-      } else if (!(await claimSend(email, { run, now }))) {
+      } else if (
+        !(await claimSend(email, { run, now, scope: signInScope(config.name) }))
+      ) {
         log.info({ reason: "rate_limited" }, `${config.name}.sign_in.refused`);
       } else {
         const token = newSignInToken();
