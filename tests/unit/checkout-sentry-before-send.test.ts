@@ -22,7 +22,9 @@ import {
   type ScrubbableEvent,
 } from "../../src/lib/sentry.ts";
 
-const CLIENT_SECRET = "pi_3QfixtureAbc_secret_Zx9fixtureSecret";
+// Shaped like a Stripe client secret so the redaction must catch it, and low in entropy so the
+// secret scan (`pnpm audit:secrets`) does not read it as one (TASK-565).
+const CLIENT_SECRET = "pi_fake_secret_fake";
 const EMAIL = "jane.buyer@example.com";
 const FORM_VALUE = "Flat 4, 12 Rose Street";
 const RETURN_QUERY = `payment_intent=pi_3QfixtureAbc&payment_intent_client_secret=${CLIENT_SECRET}&redirect_status=failed`;

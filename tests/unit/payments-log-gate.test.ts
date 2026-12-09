@@ -9,6 +9,9 @@ import { createLogger } from "../../src/lib/logger.ts";
 import { logProblems } from "../integration/support/payments-log-gate.ts";
 
 const ORDER = "6c92c64a-2c2c-4e68-ba8e-5b4b263a7833";
+// Shaped like a Stripe client secret so the gate and the redaction must catch it, and low in
+// entropy so the secret scan (`pnpm audit:secrets`) does not read it as one (TASK-565).
+const CLIENT_SECRET = "pi_fake_secret_fake";
 
 function line(fields: Record<string, unknown>, msg: string): string {
   return JSON.stringify({ ...fields, level: "info", time: "t", msg });
@@ -46,7 +49,7 @@ describe("logProblems (spec 013 AC-32)", () => {
   });
 
   it.each([
-    ["client secret", "pi_3Qabc_secret_Zx9def"],
+    ["client secret", CLIENT_SECRET],
     [
       "Stripe-Signature value",
       "t=1760601600,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e7",
@@ -69,11 +72,10 @@ describe("logProblems (spec 013 AC-32)", () => {
     });
     log.warn(
       {
-        client_secret: "pi_3Qabc_secret_Zx9def",
+        client_secret: CLIENT_SECRET,
         "stripe-signature":
           "t=1760601600,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e7",
-        reason:
-          "see /return?payment_intent_client_secret=pi_3Qabc_secret_Zx9def",
+        reason: `see /return?payment_intent_client_secret=${CLIENT_SECRET}`,
       },
       "probe.redaction",
     );
