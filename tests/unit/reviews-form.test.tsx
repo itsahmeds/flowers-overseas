@@ -3,7 +3,7 @@
  * half, T-31 component half; AC-12, AC-14, AC-31; TASK-371).
  *
  *  - robots disallows `/*\/review/` and not `/*\/reviews`; the form and the opt-out page carry
- *    `noindex`, `no-store` and `no-referrer`;
+ *    `noindex`, `no-store` and `strict-origin` (TASK-583);
  *  - `ReviewSubmission`: graphemes counted with `Intl.Segmenter` (emoji and "ż" one each), 1000
  *    accepted, 1001 refused on `text`; ratings 0 and 6 refused on `rating`; the checkbox unticked
  *    by default; the text trimmed;
@@ -55,7 +55,7 @@ describe("T-12: robots and headers", () => {
     }
   });
 
-  it("sends noindex, no-store and no-referrer on the form and the opt-out page", () => {
+  it("sends noindex, no-store and strict-origin on the form and the opt-out page", () => {
     const rules = reviewHeaderRules();
     expect(rules.map((rule) => rule.source)).toEqual([
       "/:locale/review/:token",
@@ -67,7 +67,7 @@ describe("T-12: robots and headers", () => {
       );
       expect(headers["x-robots-tag"]).toContain("noindex");
       expect(headers["cache-control"]).toContain("no-store");
-      expect(headers["referrer-policy"]).toBe("no-referrer");
+      expect(headers["referrer-policy"]).toBe("strict-origin");
     }
   });
 });

@@ -5,7 +5,7 @@
  * `/{locale}/review/{token}/stop` (spec 022a §2, §5.3; AC-15; artboard `review-form-*`, "Opt-out";
  * TASK-371): the page behind B9's "Stop these emails." link. A `GET` changes nothing (link scanners
  * fetch links): one button posts `optOutAction`, which lands on `…/review/done/stop`, the done text,
- * the same for a known and an unknown token. `noindex`, `no-store`, `no-referrer`.
+ * the same for a known and an unknown token. `noindex`, `no-store`, `strict-origin` (TASK-583).
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";

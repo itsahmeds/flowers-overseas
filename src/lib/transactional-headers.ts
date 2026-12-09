@@ -55,6 +55,18 @@ export const TRACK_REFERRER_HEADER = {
   value: "no-referrer",
 } as const;
 
+/**
+ * The referrer policy of a token page whose form posts a server action (TASK-583, ORD-1):
+ * `strict-origin` (`SIGN_IN_REFERRER_POLICY`). A `Referer` from the page names the origin only, so
+ * the token in the address never leaves in one, and the form's `POST` carries the page's own
+ * `Origin`. Under `no-referrer` a browser sends `Origin: null` and Next aborts the action (its
+ * server-action CSRF check compares the `Origin` host with `Host`).
+ */
+export const TOKEN_FORM_REFERRER_HEADER = {
+  key: "Referrer-Policy",
+  value: SIGN_IN_REFERRER_POLICY,
+} as const;
+
 /** Fresh objects on every call. */
 export function trackHeaderRules(): TransactionalHeaderRule[] {
   const robots = { ...BASKET_ROBOTS_HEADER };
@@ -76,18 +88,22 @@ export function trackHeaderRules(): TransactionalHeaderRule[] {
 
 /**
  * The monthly-flowers plan routes (spec 049 §5.4, §6; AC-21; TASK-483): the status page under its
- * token and the public cancel page and receipt, `noindex, nofollow`, `private, no-store` and no
- * referrer, the tracking page's rules.
+ * token and the public cancel page and receipt, `noindex, nofollow` and `private, no-store`. The
+ * status page and the public cancel page (`/:locale/plan/:token` matches `/{locale}/plan/cancel`
+ * too) each post a server action, so they send `strict-origin` (TASK-583, ORD-1); the receipt has
+ * no form and sends no referrer.
  */
 export function planHeaderRules(): TransactionalHeaderRule[] {
-  const headers = [
-    { ...BASKET_ROBOTS_HEADER },
-    { ...TRACK_CACHE_HEADER },
-    { ...TRACK_REFERRER_HEADER },
-  ];
+  const base = () => [{ ...BASKET_ROBOTS_HEADER }, { ...TRACK_CACHE_HEADER }];
   return [
-    { source: "/:locale/plan/:token", headers },
-    { source: "/:locale/plan/cancel/done", headers },
+    {
+      source: "/:locale/plan/:token",
+      headers: [...base(), { ...TOKEN_FORM_REFERRER_HEADER }],
+    },
+    {
+      source: "/:locale/plan/cancel/done",
+      headers: [...base(), { ...TRACK_REFERRER_HEADER }],
+    },
   ];
 }
 
@@ -118,33 +134,36 @@ export function accountHeaderRules(): TransactionalHeaderRule[] {
  * route, `link-ended` and the unsubscribe page under `/{locale}/basket/…`, and the one-click
  * `POST /api/basket-reminders/unsubscribe/{token}`. `X-Robots-Tag: noindex, nofollow`,
  * `Cache-Control: no-store, private` and `Referrer-Policy: no-referrer`, so a token never leaves in
- * a `Referer`. After `securityHeaderRules()` in `next.config.ts`, so this referrer policy wins.
+ * a `Referer`; the unsubscribe page posts a server action, so it sends `strict-origin` instead
+ * (origin-only `Referer`, real `Origin`; TASK-583, ORD-1). After `securityHeaderRules()` in
+ * `next.config.ts`, so this referrer policy wins.
  */
 export function basketReminderHeaderRules(): TransactionalHeaderRule[] {
-  const headers = [
-    { ...BASKET_ROBOTS_HEADER },
-    { ...BASKET_CACHE_HEADER },
-    { ...TRACK_REFERRER_HEADER },
-  ];
+  const base = () => [{ ...BASKET_ROBOTS_HEADER }, { ...BASKET_CACHE_HEADER }];
+  const headers = [...base(), { ...TRACK_REFERRER_HEADER }];
   return [
     { source: "/:locale/basket/restore/:token", headers },
     { source: "/:locale/basket/link-ended", headers },
-    { source: "/:locale/basket/unsubscribe/:token", headers },
+    {
+      source: "/:locale/basket/unsubscribe/:token",
+      headers: [...base(), { ...TOKEN_FORM_REFERRER_HEADER }],
+    },
     { source: "/api/basket-reminders/unsubscribe/:token", headers },
   ];
 }
 
 /**
  * The review form and its opt-out page (spec 022a §5.4, §6, AC-12; TASK-371): `X-Robots-Tag:
- * noindex, nofollow`, `Cache-Control: private, no-store` and `Referrer-Policy: no-referrer`, so the
- * token in the path never leaves in a `Referer`. After `securityHeaderRules()` in
+ * noindex, nofollow`, `Cache-Control: private, no-store` and `Referrer-Policy: strict-origin`: the
+ * token in the path never leaves in a `Referer` (origin only), and each page's server-action form
+ * posts with its real `Origin` (TASK-583, ORD-1). After `securityHeaderRules()` in
  * `next.config.ts`, so this referrer policy wins.
  */
 export function reviewHeaderRules(): TransactionalHeaderRule[] {
   const headers = [
     { ...BASKET_ROBOTS_HEADER },
     { ...TRACK_CACHE_HEADER },
-    { ...TRACK_REFERRER_HEADER },
+    { ...TOKEN_FORM_REFERRER_HEADER },
   ];
   return [
     { source: "/:locale/review/:token", headers },

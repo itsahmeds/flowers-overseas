@@ -7,7 +7,7 @@
  * writes nothing (mail scanners open links); `?r=1` to `5` preselects the star chosen in the
  * email. The `POST` is `submitReviewAction`. Expired and unknown links render one page, so the page
  * is no token oracle. SSR per request; `next.config.ts` adds `X-Robots-Tag: noindex, nofollow`,
- * `Cache-Control: private, no-store` and `Referrer-Policy: no-referrer` (`reviewHeaderRules()`);
+ * `Cache-Control: private, no-store` and `Referrer-Policy: strict-origin` (`reviewHeaderRules()`);
  * the metadata is `transactionalMetadata()`. Server HTML only: no client island (§5.4), so the
  * grapheme limit is a hint and the server prints the count when it refuses (the artboard's E1).
  */
