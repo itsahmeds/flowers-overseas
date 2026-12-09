@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: catalog barrel fixed (listed, not unexported); map split into index + 8 area files; agent/skill/template/README/runbook pointers say index then area file. Next: gates, ready, label.
 
 ## Result
 

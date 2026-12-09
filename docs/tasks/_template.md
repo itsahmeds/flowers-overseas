@@ -13,7 +13,7 @@ be green. One paragraph or a short list — no restatement of the spec.
 ## Read
 
 - `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
-- `docs/codebase-map.md` — where everything lives
+- `docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches
 - (the two or three files the deliverable actually touches)
 
 ## Carry-forwards

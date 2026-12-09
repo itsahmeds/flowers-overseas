@@ -38,7 +38,7 @@ SEO auditor | launch ·
 **Size:** S | M | L · **Class:** full (breaker + reviewer: money, orders, payments, dates, auth, migrations, legal) | review-only (everything else; `CLAUDE.md` DoD §4 "Light")
 **Brief:** `docs/tasks/TASK-NNN.md` (on branch `task/TASK-NNN-<slug>`)
 **Spec:** `specs/NNN-<slug>.md` — read `## 0. Index`, then only: <§ anchors for the AC ids owned>
-**Map:** `docs/codebase-map.md`
+**Map:** `docs/codebase-map.md` (the index), then only: <`docs/codebase-map/<area>.md` for the area(s) this task touches>
 
 **Why it matters:** <one or two sentences: what this protects or unlocks, and what "good" means
 when something comes up that this order did not foresee>

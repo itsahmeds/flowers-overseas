@@ -324,7 +324,9 @@ export function readList(row: TaskRow): string[] {
       `\`specs/${specMatch[1]}-*.md\` — read \`## 0. Index\` first, then only the sections the ACs below name`,
     );
   }
-  paths.add("`docs/codebase-map.md` — where everything lives");
+  paths.add(
+    "`docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches",
+  );
   for (const match of row.notes.matchAll(
     /`((?:src|tests|docs|scripts|seed|supabase|messages|content|plan|specs)\/[\w./*[\]{}()-]+)`/g,
   )) {

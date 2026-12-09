@@ -15,7 +15,7 @@ disable-model-invocation: true
 ## Steps
 1. Read the task row and its brief `docs/tasks/TASK-NNN.md` (scaffold one with `pnpm tasks:brief TASK-NNN` if it is missing); verify dependencies are `done` and the spec is `approved`; else stop and say why.
 2. Create the worktree on branch `task/TASK-NNN-<slug>`: the task comes from the branch, and that is what opens the PreToolUse guard there. Do not touch `.claude/state/active-task`.
-3. Launch the owner implementer agent with a filled-in `.claude/templates/work-order.md` (implementer role): the **brief path** `docs/tasks/TASK-NNN.md` (not the row text), the spec path plus the `§section Lline` anchors from its `## 0. Index` for the AC ids owned, `docs/codebase-map.md`, the fence, the size, and what is already decided. Record it in `.claude/state/in-flight.md`.
+3. Launch the owner implementer agent with a filled-in `.claude/templates/work-order.md` (implementer role): the **brief path** `docs/tasks/TASK-NNN.md` (not the row text), the spec path plus the `§section Lline` anchors from its `## 0. Index` for the AC ids owned, `docs/codebase-map.md` (the index) plus the area file(s) the task touches, the fence, the size, and what is already decided. Record it in `.claude/state/in-flight.md`.
 4. On completion, report PR URL, AC coverage, test counts, escalations. If the agent escalated, set the row `blocked` with the question and stop.
 5. Suggest `/break <PR>` and `/review <PR>`, dispatched together, or `/review <PR>` alone on a review-only PR (`CLAUDE.md` DoD §4).
 

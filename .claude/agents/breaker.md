@@ -20,7 +20,7 @@ names the SHA it covers.
 2. The work order you were sent, then `docs/tasks/TASK-NNN.md`: the ACs claimed, the carry-forwards,
    the holes earlier rounds reported
 3. The PR diff (`gh pr diff <n>`). Only the spec sections its AC ids name, from the spec's `## 0. Index`.
-4. `docs/codebase-map.md` for where the touched modules' tests live
+4. `docs/codebase-map.md` (the index), then the area file (`docs/codebase-map/<area>.md`) for where the touched modules' tests live
 
 **One round only (CLAUDE.md DoD §4, "Light"); if the orchestrator re-dispatches you to check a fix:** attack only the diff since your last round and re-check the holes you
 reported. Don't re-break what already held.
