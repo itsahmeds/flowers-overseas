@@ -73,8 +73,8 @@
           {
             "@type": "ListItem",
             "position": 5,
-            "name": "Vistula Red",
-            "url": "https://flowersoverseas.com/en/france/product/vistula-red"
+            "name": "Rose Harbour",
+            "url": "https://flowersoverseas.com/en/france/product/rose-harbour"
           },
           {
             "@type": "ListItem",
@@ -85,8 +85,8 @@
           {
             "@type": "ListItem",
             "position": 7,
-            "name": "Rose Harbour",
-            "url": "https://flowersoverseas.com/en/france/product/rose-harbour"
+            "name": "Vistula Red",
+            "url": "https://flowersoverseas.com/en/france/product/vistula-red"
           }
         ]
       }
