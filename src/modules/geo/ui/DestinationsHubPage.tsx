@@ -208,7 +208,10 @@ export function DestinationsHubPage({
         >
           <CorridorBreadcrumb crumbs={view.breadcrumb} />
           <div className="md:bg-card md:rounded-letter md:shadow-letter grid grid-cols-1 items-start gap-[8px] pt-[8px] md:mt-[28px] md:grid-cols-12 md:gap-x-[32px] md:px-[52px] md:pt-[48px] md:pb-[40px]">
-            <div className="grid justify-items-start gap-[8px] md:col-span-6 md:gap-[18px]">
+            {/* The heading and the pills side by side from `lg`; stacked below it, where half
+                the card set the display H1 under twelve of its own characters (spec 004 AC-118;
+                TASK-248). */}
+            <div className="grid justify-items-start gap-[8px] md:col-span-12 md:gap-[18px] lg:col-span-6">
               <Eyebrow className="max-md:hidden">
                 {footer("link.destinations")}
               </Eyebrow>
@@ -240,7 +243,7 @@ export function DestinationsHubPage({
             {view.empty ? null : (
               <ul
                 aria-label={footer("link.destinations")}
-                className="hidden list-none flex-wrap gap-[8px] p-0 md:col-span-6 md:flex"
+                className="hidden list-none flex-wrap gap-[8px] p-0 md:col-span-12 md:flex lg:col-span-6"
                 data-fo-hub-pills
               >
                 {view.destinations.map((destination) => (

@@ -91,7 +91,7 @@ export function HomeFaq({
   return (
     <Grid
       as="section"
-      columns="1-3"
+      columns="1-3-xl"
       gap="2xl"
       className={`bg-surface-raised items-start ${HOME_SECTION} ${HOME_BLEED}`}
       aria-labelledby={HEADING_ID}
@@ -116,8 +116,8 @@ export function HomeFaq({
       {/* The artboard's 360 px + rest split is approximated by the primitive's 1-3 grid, whose
           desktop first column is 442 px in the 1328 px container. `Grid` owns the column sets
           (§2: no component ships a bespoke grid), and a fifth option for a 22 px difference
-          would be a token invented at a call site. */}
-      <Stack gap="none" className="border-rule border-b md:col-span-2">
+          would be a token invented at a call site. Stacked below `xl` (`1-3-xl`, TASK-248). */}
+      <Stack gap="none" className="border-rule border-b xl:col-span-2">
         {FAQ_ENTRIES.map((entry, index) => (
           <details
             className="border-rule group border-t py-[18px]"

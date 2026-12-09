@@ -163,7 +163,7 @@ export interface ListingSubsectionProps {
   readonly heading: string;
   readonly emphasis?: string;
   readonly eyebrow?: string;
-  /** `.two`: the heading on the start side (4fr), the body on the end side (7fr), from `md`. */
+  /** `.two`: the heading on the start side (4fr), the body on the end side (7fr), from `lg`. */
   readonly split?: boolean;
   readonly children: ReactNode;
   /** The page's own data hook, kept stable for its tests and e2e. */
@@ -199,7 +199,9 @@ export function ListingSubsection({
       {...dataHook}
     >
       {split ? (
-        <div className="gap-lg md:gap-2xl grid grid-cols-1 items-start md:grid-cols-[4fr_7fr]">
+        // Side by side from `lg`; stacked below it, where the 7fr column set the dates table's
+        // link column under twelve characters (spec 004 AC-118; TASK-248).
+        <div className="gap-lg md:gap-2xl grid grid-cols-1 items-start lg:grid-cols-[4fr_7fr]">
           {head}
           <div>{children}</div>
         </div>
@@ -365,7 +367,9 @@ export function ListingTiles({
   countLabel,
 }: ListingTilesProps): ReactElement {
   return (
-    <ul className="grid list-none grid-cols-1 md:grid-cols-4 md:gap-[12px]">
+    // Three tiles across from `md` to `lg`: four set each name in a column under twelve
+    // characters (spec 004 AC-118; TASK-248).
+    <ul className="grid list-none grid-cols-1 md:grid-cols-3 md:gap-[12px] lg:grid-cols-4">
       {tiles.map((tile) => (
         <li key={tile.key}>
           <a

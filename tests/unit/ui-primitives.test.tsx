@@ -99,6 +99,7 @@ const RENDERED: readonly [string, string][] = [
   ["Grid/1-2", renderToStaticMarkup(<Grid columns="1-2">x</Grid>)],
   ["Grid/2-4", renderToStaticMarkup(<Grid columns="2-4">x</Grid>)],
   ["Grid/1-3", renderToStaticMarkup(<Grid columns="1-3">x</Grid>)],
+  ["Grid/1-3-xl", renderToStaticMarkup(<Grid columns="1-3-xl">x</Grid>)],
   ["Grid/2-3", renderToStaticMarkup(<Grid columns="2-3">x</Grid>)],
   ["Grid/1-aside", renderToStaticMarkup(<Grid columns="1-aside">x</Grid>)],
   ["VisuallyHidden", renderToStaticMarkup(<VisuallyHidden>x</VisuallyHidden>)],

@@ -98,7 +98,9 @@ export function CorridorFirstScreen({
             {c("calendar.eyebrow", { country })}
           </h2>
           <ol
-            className="m-0 grid w-full list-none grid-cols-3 gap-[8px] p-0 md:gap-[14px]"
+            // One card per line from `md` to `xl`: three across the five-column end set each
+            // occasion's name in a column under twelve characters (spec 004 AC-118; TASK-248).
+            className="m-0 grid w-full list-none grid-cols-3 gap-[8px] p-0 md:grid-cols-1 md:gap-[14px] xl:grid-cols-3"
             data-fo-corridor-first-dates={dates.length}
           >
             {dates.map((occasion) => {
@@ -109,7 +111,7 @@ export function CorridorFirstScreen({
               );
               return (
                 <li
-                  className="bg-card rounded-photo-s grid min-h-[120px] min-w-0 content-start gap-[2px] p-[10px] shadow-[inset_0_0_0_1px_var(--color-rule)] md:p-[14px]"
+                  className="bg-card rounded-photo-s grid min-h-[120px] min-w-0 content-start gap-[2px] p-[10px] shadow-[inset_0_0_0_1px_var(--color-rule)] md:min-h-0 md:p-[14px] xl:min-h-[120px]"
                   data-fo-first-date={occasion.date}
                   key={`${occasion.occasionKey}-${occasion.date}`}
                 >

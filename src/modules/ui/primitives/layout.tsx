@@ -234,16 +234,24 @@ export interface GridProps extends BaseProps {
    * heading column beside a fluid one (`homepage-desktop.dc.html`'s "Coming up in Poland" band).
    * It lives here rather than at the call site because §2's rule is that no component ships a
    * bespoke grid — the width is the drawing's, written once.
+   *
+   * `1-3-xl` is `1-3` whose first column holds a display heading: stacked until `xl`, because a
+   * third of the frame sets that heading under twelve of its own characters from 768 to 1279
+   * (spec 004 §14 A-orchestrator-2026-12-09a, AC-118; TASK-248).
    */
-  readonly columns?: "1-2" | "2-4" | "1-3" | "2-3" | "2-5" | "2-6" | "1-aside";
+  readonly columns?:
+    "1-2" | "2-4" | "1-3" | "1-3-xl" | "2-3" | "2-5" | "2-6" | "1-aside";
 }
 
 const COLUMN_CLASS: Readonly<
   Record<NonNullable<GridProps["columns"]>, string>
 > = {
   "1-2": "grid-cols-1 md:grid-cols-2",
-  "2-4": "grid-cols-2 md:grid-cols-4",
+  // Three from `md` to `lg`: four cards across 768 px set each title in a column under twelve
+  // characters (spec 004 §14 A-orchestrator-2026-12-09a, AC-118; TASK-248).
+  "2-4": "grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
   "1-3": "grid-cols-1 md:grid-cols-3",
+  "1-3-xl": "grid-cols-1 xl:grid-cols-3",
   "2-3": "grid-cols-2 md:grid-cols-3",
   // The trending row (five cards on the desktop artboard) and the occasion grid (six), both
   // 2-up on the mobile artboard.

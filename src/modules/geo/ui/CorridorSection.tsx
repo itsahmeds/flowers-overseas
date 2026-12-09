@@ -41,7 +41,10 @@ export function CorridorSection({
       className="pt-[48px] md:pt-(--section-fluid)"
       {...{ [marker]: true }}
     >
-      <div className="grid items-start gap-[24px] md:grid-cols-[4fr_7fr] md:gap-[72px]">
+      {/* Stacked below `lg`, 5fr to 7fr from `lg` and the board's 4fr to 7fr from `xl`: a
+          narrower start column sets the display H2 under twelve of its own characters (spec 004
+          AC-118; TASK-248). */}
+      <div className="grid items-start gap-[24px] lg:grid-cols-[5fr_7fr] lg:gap-[48px] xl:grid-cols-[4fr_7fr] xl:gap-[72px]">
         <div>
           {eyebrow === undefined ? null : (
             <span className="eyebrow mb-[14px] block">{eyebrow}</span>
