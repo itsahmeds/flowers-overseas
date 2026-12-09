@@ -64,7 +64,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10 (paused, battery): read and confirmed all three findings on main, no code changed yet. Next: ORD-2 add `trackingPhotoStorage()` in `tracking-routes.ts` (`privatePhotoStoreFrom().storage`, `StoragePlacementError` gives `undefined` so the route answers 404) and use it in `photo/route.ts`; ORD-3 pass `storage: privateStore?.storage` in the `retention.sweep` handler (`src/jobs/handlers.ts`), drop the stale comment, and test it in `tests/unit/retention-handler.test.ts` by mocking `optionalPrivateStore`; ORD-5 add `required` to `PhotoField`, a `missing` code in `PHOTO_ERRORS` (`PhotoView.tsx`) and the vendor route, plus the en message key "Choose or take a photo first".
 
 ## Result
 
