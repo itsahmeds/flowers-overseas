@@ -177,11 +177,11 @@ const REVERSE_GAP = String.raw`[^\p{L}\p{N}{}#]*(?:\p{L}+[^\p{L}\p{N}{}#]+)?`;
  */
 const REVERSE_COUNT = String.raw`\p{Nd}+\+?|\{[^{}]*\}|#`;
 
-/**
- * Week words: `week`, `weeks`, `fortnight`, `fortnights` (A-orchestrator-2026-12-09d), `Woche`,
- * `Wochen`, `tydzień`, `tygodnie`, `tygodni`.
- */
-const WEEK_WORD = `weeks?|fortnights?|wochen?|tydzień|tygodnie?`;
+/** A11's week words: `week`, `weeks`, `Woche`, `Wochen`, `tydzień`, `tygodnie`, `tygodni`. */
+const WEEK_WORD = `weeks?|wochen?|tydzień|tygodnie?`;
+
+/** The week words A-orchestrator-2026-12-09d adds for the guarantee and FAQ scopes. */
+const PROMISE_WEEK_WORD = `fortnights?`;
 
 /**
  * The week stems of a compound adjective ("zweiwöchige", "dwutygodniowa"): bounded on the right
@@ -190,12 +190,16 @@ const WEEK_WORD = `weeks?|fortnights?|wochen?|tydzień|tygodnie?`;
 const WEEK_SUFFIX = `(?:wöchig|tygodniow)${STEM}`;
 
 /**
- * Freshness words: `fresh*`, `last`, `lasts`, `lasting`, `keep`, `keeps`, `bloom`, `blooms`,
- * `vase life`, `frisch*`, `hält`, `halten`, `haltbar*` (which takes `Haltbarkeit`), `blüht`,
- * `blühen`, `Vasenleben`, `śwież*`, `trwał*`, `wytrzym*`, `kwitnie`, `kwitną`. The `keep`, `bloom`,
- * `vase life`, `blüh*`, `Vasenleben` and `kwitn*` terms are A-orchestrator-2026-12-09d's.
+ * A11's freshness words: `fresh*`, `last`, `lasts`, `lasting`, `frisch*`, `hält`, `halten`,
+ * `haltbar*` (which takes `Haltbarkeit`), `śwież*`, `trwał*`, `wytrzym*`.
  */
-const FRESHNESS_WORD = String.raw`fresh${STEM}|last(?:s|ing)?|keeps?|blooms?|vase\s+life|frisch${STEM}|hält|halten|haltbar${STEM}|blüht|blühen|vasenleben|śwież${STEM}|trwał${STEM}|wytrzym${STEM}|kwitnie|kwitną`;
+const FRESHNESS_WORD = `fresh${STEM}|last(?:s|ing)?|frisch${STEM}|hält|halten|haltbar${STEM}|śwież${STEM}|trwał${STEM}|wytrzym${STEM}`;
+
+/**
+ * The freshness words A-orchestrator-2026-12-09d adds for the guarantee and FAQ scopes: `keep`,
+ * `keeps`, `bloom`, `blooms`, `vase life`, `blüht`, `blühen`, `Vasenleben`, `kwitnie`, `kwitną`.
+ */
+const PROMISE_FRESHNESS_WORD = String.raw`keeps?|blooms?|vase\s+life|blüht|blühen|vasenleben|kwitnie|kwitną`;
 
 /**
  * An ICU argument whose name contains a day word: `{days}`, `{freshnessDays}`, `{tage}`, `{dni}`,
@@ -211,25 +215,46 @@ function bounded(source: string): RegExp {
 }
 
 /**
- * The terms of the scan, one pattern each. `dayClaim` is the alternation of the three day-claim
+ * The terms of a scan, one pattern each. `dayClaim` is the alternation of the three day-claim
  * shapes; `freshness` the freshness words. Both are global, so a sentence's every occurrence is
  * read.
  */
-export const FRESHNESS_TERMS = {
-  dayClaim: new RegExp(
-    [
-      bounded(`(?:${COUNT})${JOIN}(?:${DAY_WORD})`).source,
-      bounded(
-        `(?:${REVERSE_DAY_WORD})(?!${WORD_CHAR})${REVERSE_GAP}(?:${REVERSE_COUNT})`,
-      ).source,
-      bounded(WEEK_WORD).source,
-      `${WEEK_SUFFIX}(?!${WORD_CHAR})`,
-      DAY_ARGUMENT_SOURCE,
-    ].join("|"),
-    "giu",
-  ),
-  freshness: bounded(FRESHNESS_WORD),
-} as const;
+function freshnessTerms(weekWord: string, freshnessWord: string) {
+  return {
+    dayClaim: new RegExp(
+      [
+        bounded(`(?:${COUNT})${JOIN}(?:${DAY_WORD})`).source,
+        bounded(
+          `(?:${REVERSE_DAY_WORD})(?!${WORD_CHAR})${REVERSE_GAP}(?:${REVERSE_COUNT})`,
+        ).source,
+        bounded(weekWord).source,
+        `${WEEK_SUFFIX}(?!${WORD_CHAR})`,
+        DAY_ARGUMENT_SOURCE,
+      ].join("|"),
+      "giu",
+    ),
+    freshness: bounded(freshnessWord),
+  } as const;
+}
+
+/**
+ * The guarantee and FAQ scopes' terms: A11's lists plus A-orchestrator-2026-12-09d's words. The
+ * default of every scan here.
+ */
+export const FRESHNESS_TERMS = freshnessTerms(
+  `${WEEK_WORD}|${PROMISE_WEEK_WORD}`,
+  `${FRESHNESS_WORD}|${PROMISE_FRESHNESS_WORD}`,
+);
+
+/**
+ * A11's lists alone, for the catalogue copy scan (TASK-374): product and hub descriptions stay
+ * outside A-orchestrator-2026-12-09d's words (its ruling 3; the orchestrator's ruling of
+ * 2026-12-09 on TASK-557), because they describe care ("blüht sie lange") and never promise.
+ */
+export const CATALOGUE_FRESHNESS_TERMS = freshnessTerms(
+  WEEK_WORD,
+  FRESHNESS_WORD,
+);
 
 /** Guarantee words, read beside a day claim by `guaranteeTextViolations`. */
 export const GUARANTEE_TERMS = bounded(GUARANTEE_WORD);

@@ -39,6 +39,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DAY_ARGUMENT,
+  CATALOGUE_FRESHNESS_TERMS,
   FRESHNESS_TERMS,
   FRESHNESS_WINDOW,
   type FreshnessTerms,
@@ -815,6 +816,12 @@ describe("A11: no guarantee value promises a number of days, in any locale", () 
       // A11: "Fresh-flower promise" in every locale; `de` and `pl` reuse their own drafted
       // translation of it from the header (TASK-176), reviewed: false.
       expect(name, locale).toBe(nav);
+      // AC-38 (a) names `home.proof.guarantee.title`, which no catalogue has today (the home's
+      // proof strip names the promise with `nav.utility.guarantee`): asserted where it exists.
+      const homeTitle = leaves(catalogue).find(
+        ([key]) => key === "home.proof.guarantee.title",
+      )?.[1];
+      if (homeTitle !== undefined) expect(homeTitle, locale).toBe(nav);
       expect(name, locale).toBe(
         {
           en: "Fresh-flower promise",
@@ -875,9 +882,10 @@ function jsonStrings(
 /** Every freshness claim among `[where, text]` pairs, as `where: claim beside word`. */
 function copyClaims(
   values: readonly (readonly [string, string])[],
+  terms: FreshnessTerms = FRESHNESS_TERMS,
 ): readonly string[] {
   return values.flatMap(([where, text]) =>
-    freshnessClaims(text).map(
+    freshnessClaims(text, terms).map(
       (claim) => `${where}: "${claim.claim}" beside "${claim.freshness}"`,
     ),
   );
@@ -921,12 +929,39 @@ describe("A11 (TASK-374): no catalogue copy or message states a number of days o
     expect(messages.some((file) => file?.endsWith(".meta.json"))).toBe(false);
   });
 
-  it("no seed copy row, in any locale or entity, makes a freshness claim", () => {
-    expect(copyClaims(jsonStrings(SEED_COPY_DIR))).toStrictEqual([]);
+  it("no seed copy row, in any locale or entity, makes a freshness claim (A11's lists)", () => {
+    expect(
+      copyClaims(jsonStrings(SEED_COPY_DIR), CATALOGUE_FRESHNESS_TERMS),
+    ).toStrictEqual([]);
   });
 
-  it("no seed snapshot value makes a freshness claim", () => {
-    expect(copyClaims(jsonStrings(SEED_SNAPSHOT_DIR))).toStrictEqual([]);
+  it("no seed snapshot value makes a freshness claim (A11's lists)", () => {
+    expect(
+      copyClaims(jsonStrings(SEED_SNAPSHOT_DIR), CATALOGUE_FRESHNESS_TERMS),
+    ).toStrictEqual([]);
+  });
+
+  it("reads catalogue copy with A11's lists only: the amendment's words stay out (ruling of 2026-12-09)", () => {
+    // Each amendment phrasing passes A11's lists and fails the guarantee and FAQ scopes' lists.
+    for (const sentence of AMENDMENT_MUST_FAIL) {
+      expect(
+        freshnessClaims(sentence, CATALOGUE_FRESHNESS_TERMS),
+        sentence,
+      ).toEqual([]);
+      expect(freshnessClaims(sentence).length, sentence).toBeGreaterThan(0);
+    }
+    // Every A11 sentence still fails A11's lists.
+    for (const sentence of MUST_FAIL) {
+      if ((AMENDMENT_MUST_FAIL as readonly string[]).includes(sentence)) {
+        continue;
+      }
+      expect(
+        freshnessClaims(sentence, CATALOGUE_FRESHNESS_TERMS).length,
+        sentence,
+      ).toBeGreaterThan(0);
+    }
+    // The live care sentences ("pro Woche blüht sie lange") are what the split keeps out.
+    expect(copyClaims(jsonStrings(SEED_COPY_DIR))).not.toEqual([]);
   });
 
   it("no message value, in any catalogue, makes a freshness claim", () => {
@@ -953,7 +988,7 @@ describe("A11 (TASK-374): no catalogue copy or message states a number of days o
           ? ([where, `${text} ${withdrawn}`] as const)
           : ([where, text] as const),
       );
-      const claims = copyClaims(restored);
+      const claims = copyClaims(restored, CATALOGUE_FRESHNESS_TERMS);
       expect(claims, withdrawn).toHaveLength(1);
       expect(claims[0], withdrawn).toContain(copy[index]?.[0] ?? "-");
     }
