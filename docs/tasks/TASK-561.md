@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: `inDefaultOrder` ranks against the whole `curatedProducts()` list; two TASK-561 cases in `tests/unit/margin-listing-order.test.tsx`, red on main. Next: regenerate the listing schema fixtures.
 
 ## Result
 
