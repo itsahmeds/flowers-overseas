@@ -74,11 +74,19 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-09, copy (to the orchestrator): the Polish-availability FAQ item.** The 2026-09-15 ruling (e) (`/review 70` carry-forward 2) asks for an FAQ item in `content/corridors/en/pl-guide.md` saying the page is not yet available in Polish. It is still absent (10 items). Adding it is new buyer copy, so it is an escalation, not a fix here. `open`.
+- **2026-12-09, budget (to the orchestrator): Lighthouse script transfer is over 131 072 B on the hub and the corridor.** Measured locally over the Brotli origin: hub 134 771 B, corridor 133 613 B (every run). `pnpm budget:client-js` reports the same pages within budget (125.6 KB br) because it counts bodies, while Lighthouse's `transferSize` adds about 350 B of headers to each of the 13 chunks. This diff changes no application code, so the same red is on `main` for every URL in the list. It is spec 004 AC-24's budget, not this task's scope: a new task is needed before AC-25 can be green. `open`.
+
+## Progress
+
+- 2026-12-09: AC-19 sweep (e2e + unit), AC-25 Lighthouse entry and pin, AC-26 axe matrix and RTL corridor shots, AC-28 docs, spec §14 record, artboard parity row; local build, e2e, axe, visual and Lighthouse runs in the build slot.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR [#718](https://github.com/itsahmeds/flowers-overseas/pull/718). **AC-19 (T-20):** `corridorHonestyOffences()` in `tests/support/listing-honesty.ts` (review shapes, competitor marks, `corridor:check`'s delivery-photo pattern; in guide state also the promise patterns, `PRICE_LITERAL_PATTERN`, a clock time and the delivery-date claim), read by a third `describe` in `tests/e2e/chrome-honesty.spec.ts` over every hub in four locales, every corridor each hub links, and the state-B fixture, body + head + JSON-LD, with a planted control; unit half `tests/unit/corridor-honesty.test.ts` (73 cases: the corpus, the guide catalogue lines, 12 catch/spare pairs). Local e2e 7/7 on both projects. **AC-25 (T-26):** `lighthouserc.json` entry 4 asserts `categories:seo` ≥ 0.95 on the `en`/`en-gb` hub and corridor URLs only; `is-crawlable` and `canonical` skipped (note 4); pinned by `tests/unit/lighthouse-seo-set.test.ts`. Local, 3 runs × 4 URLs, load average 7.19 before and 4.98 after (1 min): perf 1.00 (0.90 on the first cold run), a11y 1.00, best practices 0.96, SEO 1.00, LCP 1 535 to 1 702 ms (2 060 on the first cold run), CLS 0; **script transfer 133 613 to 134 771 B fails 131 072 B** (escalation 2, pre-existing). **AC-26 (T-27, T-28):** `tests/a11y/corridor.spec.ts` now audits the first corridor each hub links in four locales and `/ar-XB` plus state B, whole document, 1440 and 390 px (13 passed locally); `tests/a11y/destinations-hub.spec.ts` drops its 390 px `main` scope (the category row it worked around is gone), 10 passed. New `ar-XB-corridor-{hero,facts}.png` in `pseudo-rtl/darwin/` only, produced locally; `linux/` is carry-forward 1. **AC-27 (T-29):** the four 007 boards are in both canvases and the table; block order and headings match; dated README row added; neither the TASK-120 nor the TASK-109 row is dischargeable. **AC-28 (T-30):** `docs/runbooks/corridor-content.md` (indexed), architecture §2 (`content/corridors/`, robots and sitemap routes) and §3 `seo` row, RoPA spec 007 note, README already documents `corridor:check`; `tests/unit/corridor-docs.test.ts`. Also: `node:fs` detector catches a bare import (dynamic build-time imports in `catalog/` left alone on purpose), `tsconfigAliases()` reads JSONC through TypeScript. Spec 007 §14 A-TASK-095 records the readings and the rule-5 decision.
 
-_Pending._
+## Carry-forwards (from this task)
+
+1. **`linux/` baselines** for `pseudo-rtl/ar-XB-corridor-{hero,facts}.png`: the `visual:baselines` label is on PR 718 (run 48205075952, queued). Download `visual-baselines-linux`, look at the two images, copy them in, `pnpm visual:baselines --verify`. Until then the `visual` job's `pseudo-rtl` project misses them (it already misses `ar-XB-shop.png` on `main`).
+2. **TASK-096:** manual VoiceOver pass (runbook §7); `/seo-audit` on production re-reads `is-crawlable` and `canonical`.
+3. **Pre-existing reds seen, not this diff's:** `tests/unit/design-docs.test.ts` Grid `1-3-xl` (2), `tests/unit/codebase-map.test.ts` size cap (map 58 324 B), `tests/unit/catalog-barrel.test.ts` (`dateSurchargeLabelKey`).

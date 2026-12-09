@@ -58,7 +58,7 @@ describe("lighthouserc.json budgets (AC-23)", () => {
   it("asserts exactly the plan/01 §7 budgets, all as errors", () => {
     // `assertions` beside `assertMatrix` makes LHCI throw before it asserts anything.
     expect(rc.ci.assert.assertions).toBeUndefined();
-    expect(rc.ci.assert.assertMatrix).toHaveLength(3);
+    expect(rc.ci.assert.assertMatrix).toHaveLength(4);
     expect(everyUrl).toEqual({
       "categories:performance": ["error", { minScore: 0.95 }],
       // TASK-056: AC-24 names three categories, not one. `accessibility` and `best-practices`
