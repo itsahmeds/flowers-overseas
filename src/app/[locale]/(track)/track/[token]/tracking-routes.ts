@@ -17,6 +17,7 @@ import { z } from "zod";
 import { COMPANY } from "@/config/company";
 import type { LocaleCode } from "@/config/locales";
 import type { Storage } from "@/lib/storage";
+import { StoragePlacementError } from "@/lib/storage-r2";
 import {
   getTrackingView,
   tracking,
@@ -25,6 +26,7 @@ import {
 } from "@/modules/orders";
 // Outside the barrel: it reads spec 013's `succeededRefunds` (TASK-339).
 import { buyerRefundLines } from "@/modules/orders/buyer-refund-lines";
+import { privatePhotoStoreFrom } from "@/modules/orders/photo";
 
 /** The robots header every tracking response carries (AC-12). */
 export const TRACK_ROBOTS = "noindex, nofollow";
@@ -72,8 +74,24 @@ export function trackNotFound(): Response {
   });
 }
 
+/**
+ * The private bucket's storage (spec 006's R2 adapter, the store the florist's upload writes to),
+ * or `undefined` while R2 or `R2_PRIVATE_BUCKET` is not configured, so the photo route answers its
+ * bare 404 rather than throwing (TASK-584, ORD-2).
+ */
+export function trackingPhotoStorage(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Storage | undefined {
+  try {
+    return privatePhotoStoreFrom(env).storage;
+  } catch (error) {
+    if (error instanceof StoragePlacementError) return undefined;
+    throw error;
+  }
+}
+
 export interface PhotoDependencies extends TrackingOptions {
-  /** The private bucket's storage; absent until the R2 adapter exists (TASK-082). */
+  /** The private bucket's storage; absent while it is not configured (`trackingPhotoStorage`). */
   readonly storage: Storage | undefined;
   /** How a signed read URL is fetched; `fetch` in production, the fake's own in tests. */
   readonly fetchObject?: (url: string) => Promise<Response>;
