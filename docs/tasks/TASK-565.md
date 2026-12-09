@@ -32,11 +32,16 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: fixtures changed to `pi_fake_secret_fake`, scan clean, red run proven, PR 724 open. Done.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/724. The four flagged fixtures are now one
+low-entropy value, `pi_fake_secret_fake` (a `CLIENT_SECRET` const in each of the two unit files):
+it still matches the client-secret shape the logger redaction and the log gate catch, and sits
+below gitleaks' `generic-api-key` entropy threshold. `pnpm audit:secrets` (gitleaks 8.28.0) now
+reports no findings in the working tree (was 4). No `.gitleaks.toml` change: the scan is
+`gitleaks dir` over the working tree, not git history, so no history allowlist is needed. Red run:
+with the client-secret `replace` removed from `scrubText` in `src/lib/logger.ts`, 2 of 22 tests
+fail (one in each file); restored, 22/22 pass. No tests added (2 unit files changed). No
+carry-forwards.
