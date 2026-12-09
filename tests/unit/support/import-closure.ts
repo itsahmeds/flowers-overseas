@@ -21,6 +21,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 
+import ts from "typescript";
+
 const repoRoot = resolve(import.meta.dirname, "../../..");
 
 /** Extensions the repository writes explicitly; anything else is part of the module's name. */
@@ -36,12 +38,11 @@ const MODULE_EXTENSIONS = [".ts", ".tsx", ".json", ".js", ".mjs", ".css"];
  * dependency for one file.
  */
 function tsconfigAliases(): readonly (readonly [string, string])[] {
-  const jsonc = readFileSync(resolve(repoRoot, "tsconfig.json"), "utf8");
-  const json = jsonc
-    .split("\n")
-    .filter((line) => !line.trimStart().startsWith("//"))
-    .join("\n");
-  const parsed = JSON.parse(json) as {
+  // TypeScript's own JSONC reader: comments anywhere, trailing commas (`/review 70` round 2 nit).
+  const parsed = ts.parseConfigFileTextToJson(
+    "tsconfig.json",
+    readFileSync(resolve(repoRoot, "tsconfig.json"), "utf8"),
+  ).config as {
     compilerOptions?: { paths?: Record<string, readonly string[]> };
   };
   return Object.entries(parsed.compilerOptions?.paths ?? {}).flatMap(

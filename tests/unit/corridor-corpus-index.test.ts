@@ -67,6 +67,16 @@ describe("the generated typed index (AC-1)", () => {
   });
 });
 
+/**
+ * A static `node:fs` import in either form, `from "node:fs"` and a bare side-effect
+ * `import "node:fs"`, `/promises` included (`/review 70` round 2 nit, TASK-095). A **dynamic**
+ * `await import("node:fs")` is not matched on purpose: `catalog/listing.ts` and
+ * `catalog/product.ts` take that form on the one branch that writes the CI step summary, which only
+ * `generateStaticParams` reaches, at build time, so no request loads it (their comments say so).
+ */
+const IMPORTS_NODE_FS =
+  /(?:\bfrom\s*|^\s*import\s*)["']node:fs(?:\/promises)?["']/mu;
+
 describe("no `node:fs` on the render path (`/review 63` carry-forward (b))", () => {
   // The shared depth-3 route file: spec 008 §14 A5 / spec 007 §14 A8 moved the corridor page into
   // `/[locale]/[segment]/[child]` beside the country shop root, because Next.js allows one dynamic
@@ -89,13 +99,29 @@ describe("no `node:fs` on the render path (`/review 63` carry-forward (b))", () 
       expect(graph.length, `${name} graph size`).toBeGreaterThan(1);
       expect(graph).not.toContain(READER);
       const withFs = graph.filter((file) =>
-        /from\s+"node:fs"/u.test(readFileSync(file, "utf8")),
+        IMPORTS_NODE_FS.test(readFileSync(file, "utf8")),
       );
       expect(withFs.map((file) => file.replace(`${repoRoot}/`, ""))).toEqual(
         [],
       );
     });
   }
+
+  it("the detector sees both static import forms and leaves the build-time dynamic one", () => {
+    for (const form of [
+      'import { readFileSync } from "node:fs";',
+      'import "node:fs";',
+      "export { readFile } from 'node:fs/promises';",
+    ]) {
+      expect(IMPORTS_NODE_FS.test(form), form).toBe(true);
+    }
+    expect(IMPORTS_NODE_FS.test('const name = "node:fs";')).toBe(false);
+    expect(
+      IMPORTS_NODE_FS.test(
+        'const { appendFileSync } = await import("node:fs");',
+      ),
+    ).toBe(false);
+  });
 
   it("keeps the reader reachable from the gate that needs it", () => {
     // `pnpm corridor:check` is a script, not a page: it reads the authored markdown, and the
