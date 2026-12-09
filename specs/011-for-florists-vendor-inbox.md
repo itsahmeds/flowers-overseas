@@ -428,6 +428,8 @@ Each has a recommended default, which this spec is written against; the founder'
 
 - **A-founder-2026-10-24a (pointer; spec 004 §14 A-founder-2026-10-24a item 11; no new AC or T id here).** A delivery step that cannot complete without a photo sets a flag that spec 004 item 11's delivery-photo trust claim reads; until this spec builds and tests that flag, the claim never renders (spec 004 AC-111).
 
+- **Pointer: spec 026a §12 "Requests on other specs" (approved 2026-10-22; built by TASK-354, recorded by TASK-356; no new AC or T id here).** `FLORIST_BASE_PATH` is `/vendor`, and `/demo/vendor-inbox` answers 404 with no redirect (spec 026a AC-1, AC-2). AC-18's production row ("in `production` `signInPolicy` returns an empty list and no request sends an email") is replaced by spec 026a AC-3: production gives `["active", "paused"]`. AC-22's clause "with `APP_ENV=production` every `{base}` route answers 404" is replaced by spec 026a AC-4: the surface answers in every environment, still `private, no-store` and `noindex`. `requireFloristContext` keeps a membership only while its partner's status is in `signInPolicy(environment)` at that request (spec 026a AC-5), and `respondToOffer` refuses an accept unless `canAcceptFor(order.mode, partner status)` holds under the command's row lock (spec 026a AC-6).
+
 ## Appendix A — Copy (`en`; `en-gb` extends it)
 
 Every florist sentence is in the present tense (spec 004 §14 A22 clause 1). None states a number of days, a count of florists, orders or countries, or uses the nine banned words. `{…}` is data, never copy. Sentences marked **[allow]** trip a claim pattern on purpose and go into the file's `honestyAllow` with the reason given.
