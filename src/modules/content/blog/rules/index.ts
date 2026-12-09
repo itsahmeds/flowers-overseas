@@ -14,6 +14,7 @@
  * route registry arrives in `BlogRuleContext`.
  */
 import { COMPETITOR_MARKS } from "@/config/competitors";
+import { isFileNameAlt } from "@/config/media-upload";
 import { guaranteeTextViolations } from "@/config/freshness-claim";
 import {
   CLAIM_PATTERNS,
@@ -26,6 +27,7 @@ import {
 import { bannedVoiceWordsIn } from "@/config/voice";
 import { shingleDistinctness } from "@/lib/distinctness";
 
+import { isCoverEligible } from "../cover.ts";
 import {
   blogLinksOf,
   blogMarkdownBlocks,
@@ -72,6 +74,8 @@ export const BLOG_HARD_RULES = [
   "blog/claim",
   "blog/allow-stale",
   "blog/h1-in-body",
+  "blog/cover-asset",
+  "blog/cover-alt",
 ] as const;
 
 /** The soft rules: each warns and saves (§2.3), shown on the preview. */
@@ -93,6 +97,7 @@ export type BlogRuleField =
   | "seoTitle"
   | "seoDescription"
   | "bodyMd"
+  | "coverMediaId"
   | "coverAlt"
   | "slug"
   | "countries"
@@ -130,6 +135,14 @@ export interface BlogRuleContext {
     readonly iso2: string;
     readonly text: string;
   }[];
+  /**
+   * The attached cover's `media_asset` facts (§2.9), read by the caller; absent when the revision
+   * has no cover or the asset does not exist, which a cover id then fails.
+   */
+  readonly cover?: {
+    readonly reviewState: string;
+    readonly depicts: string;
+  };
 }
 
 /** Whitespace-separated tokens holding a letter or a digit (`seed/copy.ts`'s `wordCount`). */
@@ -363,6 +376,17 @@ export function validateBlogRevision(
         line: warning.line,
         construct: warning.construct,
       });
+    }
+  }
+
+  /* The cover (§2.9, AC-18) ------------------------------------------------- */
+  if (revision.coverMediaId !== null) {
+    if (context.cover === undefined || !isCoverEligible(context.cover)) {
+      hard("blog/cover-asset", "coverMediaId");
+    }
+    const alt = revision.coverAlt ?? "";
+    if (alt.trim() === "" || isFileNameAlt(alt, [revision.coverMediaId])) {
+      hard("blog/cover-alt", "coverAlt");
     }
   }
 

@@ -70,8 +70,9 @@ export interface MediaAssetProps {
   /**
    * Resolve against this manifest instead of the committed one. `/dev/components` passes the
    * fixture manifest that renders the image state the committed dataset cannot produce yet (no
-   * bytes, no alt text until TASK-080); a page never passes one. It bypasses nothing — the gate
-   * of `./resolve.ts` applies to whatever manifest it is given.
+   * bytes, no alt text until TASK-080), and a blog cover passes the one-asset manifest of its
+   * uploaded photo (spec 044 §2.9, TASK-324) so that no render swaps the manifest in force. It
+   * bypasses nothing — the gate of `./resolve.ts` applies to whatever manifest it is given.
    */
   readonly manifest?: MediaManifest;
   /**

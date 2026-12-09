@@ -10,6 +10,8 @@
  */
 import { localePath } from "@/modules/i18n";
 
+import type { BlogCoverAsset } from "./cover.ts";
+
 /** The content locale a route locale serves (slice A: `en` and `en-gb` read `en` posts). */
 export function blogContentLocale(locale: string): string | undefined {
   return locale === "en" || locale === "en-gb" ? "en" : undefined;
@@ -34,6 +36,8 @@ export interface BlogPostRecord {
   readonly bodyMd: string;
   readonly coverMediaId: string | null;
   readonly coverAlt: string | null;
+  /** The cover's public facts, only for an approved `context` or `brand` asset with variants. */
+  readonly coverAsset: BlogCoverAsset | null;
   readonly authorId: string;
   /** The byline: the author's own display name. */
   readonly authorName: string;
@@ -60,6 +64,7 @@ export interface BlogIndexEntry {
   readonly excerpt: string;
   readonly coverMediaId: string | null;
   readonly coverAlt: string | null;
+  readonly coverAsset: BlogCoverAsset | null;
   readonly firstPublishedAt: string;
   readonly revisionPublishedAt: string;
   /** The record's `reviewed` term (§6). */
@@ -121,6 +126,7 @@ export function recordsBlogProvider(
             excerpt: record.excerpt,
             coverMediaId: record.coverMediaId,
             coverAlt: record.coverAlt,
+            coverAsset: record.coverAsset,
             firstPublishedAt: record.firstPublishedAt,
             revisionPublishedAt: record.revisionPublishedAt,
             reviewed: record.reviewed,

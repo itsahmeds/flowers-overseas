@@ -1840,7 +1840,8 @@
   },
   "media": {
     "provenance": {
-      "aiExample": "Przykładowa kompozycja · nasz florysta każdą układa ręcznie"
+      "aiExample": "Przykładowa kompozycja · nasz florysta każdą układa ręcznie",
+      "aiIllustration": "Obraz stworzony przez AI, nie fotografia."
     },
     "watermark": {
       "demoSample": "Przykład"

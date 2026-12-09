@@ -14,6 +14,7 @@ import { randomUUID } from "node:crypto";
 
 import { sql, type SQL } from "drizzle-orm";
 
+import { type BlogCoverAsset, BlogCoverAssetSchema } from "../cover.ts";
 import {
   type BlogPostRecord,
   type BlogProvider,
@@ -33,11 +34,40 @@ async function defaultReader(): Promise<BlogReader> {
 
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 
+/**
+ * The cover of revision `r` (spec 044 §2.9, AC-18): its source, what it depicts and its derived
+ * variants, only for an approved, public `context` or `brand` asset with at least one variant;
+ * `NULL` otherwise, so an asset that is pending, rejected, private, of a product or not derived
+ * yet never renders. Shared with the admin preview's read (`./admin.ts`).
+ */
+export const COVER_ASSET_SQL = sql`
+  (SELECT json_build_object(
+            'source', ca.source, 'depicts', ca.depicts,
+            'variants', (SELECT json_agg(json_build_object(
+                                  'variant', v.variant, 'format', v.format, 'width', v.width,
+                                  'height', v.height, 'bytes', v.bytes, 'objectKey', v.object_key)
+                                ORDER BY v.width, v.format)
+                           FROM public.media_variant v WHERE v.media_asset_id = ca.id))
+     FROM public.media_asset ca
+    WHERE ca.id = r.cover_media_id
+      AND ca.review_state = 'approved'
+      AND ca.visibility = 'public'
+      AND ca.depicts IN ('context', 'brand')
+      AND EXISTS (SELECT 1 FROM public.media_variant v WHERE v.media_asset_id = ca.id))`;
+
+/** The cover read parsed at the boundary (`CLAUDE.md`: zod at every boundary). */
+export function parseCoverAsset(value: unknown): BlogCoverAsset | null {
+  return value === null || value === undefined
+    ? null
+    : BlogCoverAssetSchema.parse(value);
+}
+
 /** The published posts of every locale, newest first. */
 export const PUBLISHED_POSTS_QUERY = sql`
   SELECT p.id AS post_id, r.id AS revision_id, p.locale_code, p.slug,
          r.title, r.excerpt, r.seo_title, r.seo_description, r.body_md,
-         r.cover_media_id, r.cover_alt, p.author_id, a.display_name AS author_name,
+         r.cover_media_id, r.cover_alt, ${COVER_ASSET_SQL} AS cover_asset,
+         p.author_id, a.display_name AS author_name,
          coalesce((SELECT array_agg(c.iso2 ORDER BY pc.sort)
                      FROM public.blog_post_country pc
                      JOIN public.country c ON c.id = pc.country_id
@@ -67,6 +97,7 @@ interface Row {
   body_md: string;
   cover_media_id: string | null;
   cover_alt: string | null;
+  cover_asset: unknown;
   author_id: string;
   author_name: string;
   countries: string[];
@@ -96,6 +127,7 @@ export async function readPublishedPosts(
     bodyMd: row.body_md,
     coverMediaId: row.cover_media_id,
     coverAlt: row.cover_alt,
+    coverAsset: parseCoverAsset(row.cover_asset),
     authorId: row.author_id,
     authorName: row.author_name,
     countries: row.countries,

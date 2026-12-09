@@ -10663,6 +10663,16 @@
     ],
     [
       "message",
+      "media.provenance.aiIllustration",
+      "en",
+      "34fa932af7c5e5b13ce759f5740f5149f6193f6807c7473c450739695b02f861",
+      null,
+      "approved",
+      "import",
+      "2026-12-09"
+    ],
+    [
+      "message",
       "media.watermark.demoSample",
       "en",
       "d5f155b7d02595bdcf0532855318b89c0c7e63a582b7dc1e7c77d002cff129c4",

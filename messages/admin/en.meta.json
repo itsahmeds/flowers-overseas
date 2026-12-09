@@ -431,6 +431,14 @@
     "source": "human",
     "sourceHash": "a1e569407abae9502fbabe1da2dc3ffedf430d6d5a4555fc0bec3cbe4653c06a"
   },
+  "admin.blog.rule.coverAlt": {
+    "source": "human",
+    "sourceHash": "64d5d077560c5b3d536e8b8db8bef73f699fd402b6f98ae4684d37c599c5147d"
+  },
+  "admin.blog.rule.coverAsset": {
+    "source": "human",
+    "sourceHash": "23b8a554dd40d0721cec7b0cc35adecc590b7af4ba5e7936de493bb835566b7c"
+  },
   "admin.blog.rule.distinct": {
     "source": "human",
     "sourceHash": "138a029e65afd54d36c3efddea28f5be42fbf72653acf2520c30849c031b5d53"

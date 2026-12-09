@@ -1840,7 +1840,8 @@
   },
   "media": {
     "provenance": {
-      "aiExample": "Beispielstrauß · unser Florist bindet jeden einzeln von Hand"
+      "aiExample": "Beispielstrauß · unser Florist bindet jeden einzeln von Hand",
+      "aiIllustration": "Mit KI erstelltes Bild, kein Foto."
     },
     "watermark": {
       "demoSample": "Muster"
