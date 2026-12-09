@@ -11,7 +11,7 @@
  * TASK-299) attaches photos, marks the main one and edits the alt text per language.
  */
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
@@ -1239,6 +1239,9 @@ export default async function ProductEditorPage({
   const { sku } = await params;
   const raw = await searchParams;
   const query = QuerySchema.parse(raw);
+  // Spec 030b §2, §13 Q1 (TASK-592): florist payouts and our margin are money, `finance.view`.
+  const mayMargin = can(session.roles, "finance.view");
+  if (query.tab === "margin" && !mayMargin) forbidden();
   const outcome = OutcomeSchema.parse(raw);
   const actor: CatalogueActor = {
     userId: session.userId,
@@ -1362,23 +1365,25 @@ export default async function ProductEditorPage({
         <OutcomeBanner outcome={outcome} />
         <AdminTabs
           label={adminT("admin.catalogue.tabs.label")}
-          tabs={TABS.map((key) => ({
-            key,
-            label: adminT(`admin.catalogue.tabs.${key}`),
-            ...(key === "sizes"
-              ? { count: formatNumber(view.tiers.length, "en") }
-              : {}),
-            ...(key === "text"
-              ? {
-                  count: `${formatNumber(view.copy.length, "en")}/${formatNumber(launchLocales.length, "en")}`,
-                }
-              : {}),
-            ...(key === "prices"
-              ? { count: formatNumber(pricedCountries.size, "en") }
-              : {}),
-            href: `${BASE}/${view.sku}?tab=${key}`,
-            current: key === tab,
-          }))}
+          tabs={TABS.filter((key) => key !== "margin" || mayMargin).map(
+            (key) => ({
+              key,
+              label: adminT(`admin.catalogue.tabs.${key}`),
+              ...(key === "sizes"
+                ? { count: formatNumber(view.tiers.length, "en") }
+                : {}),
+              ...(key === "text"
+                ? {
+                    count: `${formatNumber(view.copy.length, "en")}/${formatNumber(launchLocales.length, "en")}`,
+                  }
+                : {}),
+              ...(key === "prices"
+                ? { count: formatNumber(pricedCountries.size, "en") }
+                : {}),
+              href: `${BASE}/${view.sku}?tab=${key}`,
+              current: key === tab,
+            }),
+          )}
         />
         <AdminRecordColumns
           main={main}
