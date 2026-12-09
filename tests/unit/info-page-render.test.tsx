@@ -112,49 +112,45 @@ describe("T-06 / AC-6 and AC-26: every trust page", () => {
   );
 });
 
-describe("AC-1 (§14 A1) and AC-11: about", () => {
+describe("AC-1 (§14 A1), AC-11 and AC-36 (b): about", () => {
   const html = render(<InfoPage pageId="about" locale="en" />);
-  // TASK-437: the true line (ADR-0021, a Wyoming LLC registered 2026-10-23), with no registry
-  // number, address, VAT id or person's name, while `company.ts` stays `registered: false`.
-  const COMPANY_LINE =
-    "Flowers Overseas LLC is registered in Wyoming, USA. We will publish its full company details on this page before our first order.";
+  // Spec 041 §14 A-founder-2026-10-23: the committed company is registered, so the block carries
+  // the footer colophon's sentence and the register; "Who runs it" names the company.
+  const COLOPHON =
+    "Operated by Flowers Overseas LLC, 30 N Gould St Ste R, Sheridan, WY 82801, United States, 2026-002113883.";
 
-  it("orders h1, status, intro, why, today, the company (who runs it waits for the company)", () => {
-    // "Who runs it" names the company once it is registered and is not drawn before (spec 041
-    // §14 A-founder-2026-10-23 clause 3); the rest keeps §14 A1's order.
-    expect(html).not.toContain(">Who runs it<");
+  it("orders h1, status, intro, who runs it, why, today, the company", () => {
     const order = [
       "<h1",
       NOT_YET_OPEN,
       "Flowers Overseas sends flowers to people in other European countries",
+      ">Who runs it<",
+      "Flowers Overseas is run by Flowers Overseas LLC.",
       ">Why we do it this way<",
       ">Where we are today<",
       ">The company<",
-      COMPANY_LINE,
+      COLOPHON,
     ].map((needle) => html.indexOf(needle));
     for (const index of order) expect(index).toBeGreaterThan(-1);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("names no person and prints no address", () => {
-    // The founder, 2026-10-23: "dont add the name on our site bro" (spec 041 §14
-    // A-founder-2026-10-23 clause 4, AC-37's rendered half for this page).
+  it("names no person, and drops the decorative name line (AC-11, AC-37)", () => {
+    // The founder, 2026-10-23: "dont add the name on our site bro" (clause 4).
     expect(html).not.toMatch(/Hameed|Sheikh|Tahoor/u);
-    expect(html).not.toMatch(
-      /Operated by|VAT|Tallinn|registr(?:y|ation) number/iu,
-    );
+    expect(html).not.toContain('aria-hidden="true">Flowers Overseas LLC');
+    expect(html).not.toMatch(/VAT|EIN|taxID/u);
   });
 
-  it("states where the company is registered, truly, and invents no fact (TASK-437)", () => {
+  it("carries the colophon's sentence and the register in its company block (AC-36 (b))", () => {
     const block =
-      /<div[^>]*data-fo-company-block="unregistered"[^>]*>([\s\S]*?)<\/div>/u.exec(
+      /<div[^>]*data-fo-company-block="registered"[^>]*>([\s\S]*?)<\/div>/u.exec(
         html,
       )?.[1];
-    expect(block).toBe(`<p class="text-ink-2 m-0">${COMPANY_LINE}</p>`);
-    // Never the superseded Estonian plan (ADR-0004 → ADR-0021), no dash (founder 2026-10-05),
-    // and no digit: a registry number, a postcode or a VAT id would be one.
+    expect(block?.replace(/<[^>]+>/gu, "|")).toBe(
+      `|${COLOPHON}||Register: Wyoming Secretary of State|`,
+    );
     expect(html).not.toMatch(/Estonia|OÜ/u);
-    expect(block?.replace(/<[^>]+>/gu, "")).not.toMatch(/[—–\d]/u);
   });
 });
 
@@ -189,8 +185,21 @@ describe("T-19 / AC-19: JSON-LD from the same view model", () => {
     }
   });
 
-  it("about's Organization carries only name, url and logo while unregistered", () => {
-    const node = organization(COMPANY, OPTIONS);
-    expect(Object.keys(node).sort()).toEqual(["@type", "logo", "name", "url"]);
+  it("about's Organization is exactly AC-36 (c)'s node while registered (AC-19)", () => {
+    expect(organization(COMPANY, OPTIONS)).toEqual({
+      "@type": "Organization",
+      name: "Flowers Overseas",
+      url: "https://flowersoverseas.com",
+      logo: "https://flowersoverseas.com/icon.svg",
+      legalName: "Flowers Overseas LLC",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "30 N Gould St Ste R",
+        addressLocality: "Sheridan",
+        addressRegion: "WY",
+        postalCode: "82801",
+        addressCountry: "US",
+      },
+    });
   });
 });

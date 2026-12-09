@@ -155,19 +155,9 @@ updatedAt: "2026-11-01"
 `,
 };
 
+/** The committed LLC with a support mailbox: the trader identity complete (spec 041 AC-2). */
 const REGISTERED_COMPANY = CompanySchema.parse({
   ...COMPANY,
-  registered: true,
-  legalName: "Flowers Overseas OÜ",
-  registryName: "Estonian Business Register",
-  registrationNumber: "12345678",
-  vatId: "EE123456789",
-  address: {
-    lines: ["Example street 1"],
-    postalCode: "10111",
-    city: "Tallinn",
-    countryIso2: "EE",
-  },
   supportEmail: "help@example.com",
 });
 
@@ -442,6 +432,19 @@ describe("T-11 / AC-11: the company block and company.ts's refinements", () => {
     );
   });
 
+  it("about's company block on the committed config is the colophon's facts and the register (AC-36 (b))", () => {
+    expect(infoPageView("about", "en")?.company).toEqual({
+      registered: true,
+      legalName: "Flowers Overseas LLC",
+      address: "30 N Gould St Ste R, Sheridan, WY 82801, United States",
+      registrationNumber: "2026-002113883",
+      registryName: "Wyoming Secretary of State",
+    });
+    expect(infoPageView("about", "pl")?.company).toMatchObject({
+      address: "30 N Gould St Ste R, Sheridan, WY 82801, Stany Zjednoczone",
+    });
+  });
+
   it("about names the company, never a person, once it is registered (TASK-183)", () => {
     const view = infoPageView("about", "en", {
       company: REGISTERED_COMPANY,
@@ -450,21 +453,23 @@ describe("T-11 / AC-11: the company block and company.ts's refinements", () => {
       (section) => section.id === "who-runs-it",
     );
     expect(whoRunsIt?.paragraphs).toEqual([
-      "Flowers Overseas is run by Flowers Overseas OÜ.",
+      "Flowers Overseas is run by Flowers Overseas LLC.",
     ]);
     expect(JSON.stringify(view)).not.toMatch(/Hameed|Sheikh|representative/u);
   });
 
-  it("company.ts carries no person's name, and refuses registered without supportEmail and an operatorAddress", () => {
+  it("company.ts carries no person's name, parses registered without supportEmail, and refuses an operatorAddress", () => {
     // The founder, 2026-10-23: "dont add the name on our site bro" (spec 041 §14
     // A-founder-2026-10-23 clause 4). The committed identity carries no representative at all.
     expect(COMPANY.representative).toBeUndefined();
     expect(
       readFileSync(resolve(ROOT, "src/config/company.ts"), "utf8"),
     ).not.toMatch(/Hameed|Sheikh/u);
+    // AC-11 as amended: "registered and no supportEmail" now parses (T-37); it is the committed state.
     const noEmail: Record<string, unknown> = { ...REGISTERED_COMPANY };
     delete noEmail["supportEmail"];
-    expect(CompanySchema.safeParse(noEmail).success).toBe(false);
+    expect(CompanySchema.safeParse(noEmail).success).toBe(true);
+    expect(COMPANY.supportEmail).toBeUndefined();
     expect(
       CompanySchema.safeParse({ ...COMPANY, operatorAddress: "Somewhere 1" })
         .success,

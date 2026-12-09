@@ -1,13 +1,11 @@
 /**
- * `src/config/company.ts` (spec 004 §2, §5.1, §5.3 "Footer", AC-9; `plan/07` §6; TASK-047).
+ * `src/config/company.ts` (spec 004 §2, §5.1, §5.3 "Footer", AC-9; spec 041 §14
+ * A-founder-2026-10-23, AC-35, AC-2, AC-11, AC-40; ADR-0021; `plan/07` §6; TASK-047, TASK-559).
  *
- * The canvas prints `Operated by [COMPANY LEGAL NAME], [REGISTERED ADDRESS], [REGISTRATION NO].`
- * and none of those three facts exists: the OÜ is registered on `plan/09`'s 1 Nov target, and
- * inventing a registry number is a `plan/07` §6 offence. The refinement fixture below is the
- * mechanism spec 004 AC-9 relies on (T-11's unit half): **`registered: true` without a VAT id —
- * or without any one of the five registry fields — must fail the parse**, and the reverse
- * (registry data present while `registered` is false) must fail too, so the flag and the facts
- * cannot drift apart in either direction.
+ * T-37: the committed identity is Flowers Overseas LLC (Wyoming) and parses with no `vatId`, no
+ * `supportEmail` and no `representative`. Every AC-35 rejection fixture fails **naming its
+ * field**, so the flag and the facts cannot drift apart in either direction, no placeholder can
+ * stand in for a VAT id, and a US address cannot lose its state.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -18,6 +16,7 @@ import {
   COMPANY,
   CompanySchema,
   isCompanyRegistered,
+  isTraderIdentityComplete,
 } from "../../src/config/company.ts";
 
 const messages = JSON.parse(
@@ -35,33 +34,70 @@ const canvas = readFileSync(
   "utf8",
 );
 
-/** A fully registered identity — the shape the founder fills in after 1 Nov 2026. */
-const registered = {
-  ...COMPANY,
-  registered: true,
-  legalName: "Flowers Overseas OÜ",
-  registryName: "Estonian Business Register",
-  registrationNumber: "16000000",
-  vatId: "EE100000000",
-  address: {
-    lines: ["Example tee 1"],
-    postalCode: "10111",
-    city: "Tallinn",
-    countryIso2: "EE",
-  },
-  // Spec 041 §5.1 (TASK-182): the flip also needs the support mailbox.
-  supportEmail: "help@flowersoverseas.com",
+/** The pre-registration state, a fixture only since spec 041 A-founder-2026-10-23. */
+const unregistered = {
+  tradingName: COMPANY.tradingName,
+  registered: false,
+  contact: COMPANY.contact,
+  descriptionKey: COMPANY.descriptionKey,
+  operatedByKey: COMPANY.operatedByKey,
 };
 
+/** A GDPR Art. 27 representative fixture (clause 5). */
+const representative = (countryIso2: string) => ({
+  name: "Example Representative Ltd",
+  address: {
+    lines: ["1 Example Street"],
+    postalCode: countryIso2 === "GB" ? "SW1A 1AA" : "00-001",
+    city: countryIso2 === "GB" ? "London" : "Warszawa",
+    countryIso2,
+  },
+  email: "rep@example.com",
+  appointedOn: "2026-12-01",
+});
+
+/** The path of every issue a fixture raises, so a case asserts the field it names. */
+function issuePaths(input: unknown): string[] {
+  const result = CompanySchema.safeParse(input);
+  return result.success
+    ? []
+    : result.error.issues.map((issue) => issue.path.join("."));
+}
+
 describe("src/config/company.ts", () => {
-  it("is unregistered in Phase 0 and holds no registry, VAT or address data (AC-9)", () => {
-    expect(isCompanyRegistered()).toBe(false);
-    expect(COMPANY.registered).toBe(false);
-    expect(COMPANY.legalName).toBeUndefined();
-    expect(COMPANY.registryName).toBeUndefined();
-    expect(COMPANY.registrationNumber).toBeUndefined();
-    expect(COMPANY.vatId).toBeUndefined();
-    expect(COMPANY.address).toBeUndefined();
+  it("is the Wyoming LLC of ADR-0021, with no VAT id, mailbox or person (T-37)", () => {
+    expect(CompanySchema.safeParse(COMPANY).success).toBe(true);
+    expect(isCompanyRegistered()).toBe(true);
+    expect(COMPANY.legalName).toBe("Flowers Overseas LLC");
+    expect(COMPANY.registryName).toBe("Wyoming Secretary of State");
+    expect(COMPANY.registrationNumber).toBe("2026-002113883");
+    expect(COMPANY.address).toEqual({
+      lines: ["30 N Gould St Ste R"],
+      city: "Sheridan",
+      region: "WY",
+      postalCode: "82801",
+      countryIso2: "US",
+    });
+    for (const absent of [
+      "vatId",
+      "supportEmail",
+      "representative",
+      "gdprRepresentatives",
+    ] as const) {
+      expect(COMPANY[absent], absent).toBeUndefined();
+    }
+  });
+
+  it("gates the imprint, terms and privacy on the mailbox, not on the flag alone (AC-2, AC-35)", () => {
+    expect(isTraderIdentityComplete()).toBe(false);
+    expect(
+      isTraderIdentityComplete(
+        CompanySchema.parse({ ...COMPANY, supportEmail: "help@example.com" }),
+      ),
+    ).toBe(true);
+    expect(isTraderIdentityComplete(CompanySchema.parse(unregistered))).toBe(
+      false,
+    );
   });
 
   it("carries the trading name and the one contact channel the design shows", () => {
@@ -111,44 +147,80 @@ describe("src/config/company.ts", () => {
     }
   });
 
-  it("accepts a fully registered identity", () => {
-    const result = CompanySchema.safeParse(registered);
-    expect(result.success).toBe(true);
+  it("accepts a VAT id as issued, and still parses with no representative or mailbox (AC-35, AC-11)", () => {
+    expect(issuePaths({ ...COMPANY, vatId: "PL1234567890" })).toEqual([]);
+    expect(issuePaths({ ...COMPANY, vatId: "ELX12345678" })).toEqual([]);
+    expect(issuePaths(unregistered)).toEqual([]);
+    expect(
+      issuePaths({
+        ...COMPANY,
+        gdprRepresentatives: {
+          eu: representative("PL"),
+          uk: representative("GB"),
+        },
+      }),
+    ).toEqual([]);
   });
 
-  it("refuses `registered: true` without a VAT id, and without each other fact (AC-9)", () => {
-    for (const field of [
-      "vatId",
-      "legalName",
+  it.each([
+    [
+      "registered without registryName",
+      { registryName: undefined },
       "registryName",
-      "registrationNumber",
-      "address",
-    ] as const) {
-      const withoutField = Object.fromEntries(
-        Object.entries(registered).filter(([key]) => key !== field),
-      );
-      const result = CompanySchema.safeParse(withoutField);
-      expect(result.success, field).toBe(false);
-      if (!result.success) {
-        expect(
-          result.error.issues.map((issue) => issue.path.join(".")),
-        ).toContain(field);
-        expect(result.error.issues[0]?.message).toMatch(/registered: true/);
-      }
-    }
+    ],
+    ["registered without address", { address: undefined }, "address"],
+    ["vatId empty", { vatId: "" }, "vatId"],
+    ["vatId N/A", { vatId: "N/A" }, "vatId"],
+    ["vatId an EIN", { vatId: "12-3456789" }, "vatId"],
+    [
+      "a US address without region",
+      { address: { ...COMPANY.address, region: undefined } },
+      "address.region",
+    ],
+    [
+      "an EU representative outside the EU",
+      { gdprRepresentatives: { eu: representative("US") } },
+      "gdprRepresentatives.eu.address.countryIso2",
+    ],
+    [
+      "a UK representative outside GB",
+      { gdprRepresentatives: { uk: representative("IE") } },
+      "gdprRepresentatives.uk.address.countryIso2",
+    ],
+    ["an address-like key outside `address`", { operatorAddress: "x" }, ""],
+  ])("refuses %s, naming the field (AC-35, AC-11)", (_name, patch, path) => {
+    const fixture = Object.fromEntries(
+      Object.entries({ ...COMPANY, ...patch }).filter(
+        ([, value]) => value !== undefined,
+      ),
+    );
+    const paths = issuePaths(fixture);
+    expect(paths.length).toBeGreaterThan(0);
+    expect(paths).toContain(path);
   });
 
-  it("refuses registry data while `registered` is false", () => {
-    const result = CompanySchema.safeParse({
-      ...COMPANY,
-      registrationNumber: "16000000",
-    });
+  it.each([
+    ["vatId", { vatId: "PL1234567890" }],
+    ["registrationNumber", { registrationNumber: "2026-002113883" }],
+  ])("refuses `%s` while `registered` is false (AC-35)", (field, patch) => {
+    const result = CompanySchema.safeParse({ ...unregistered, ...patch });
     expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toMatch(
-        /while `registered` is false/,
-      );
-    }
+    expect(result.error?.issues.map((issue) => issue.path.join("."))).toEqual([
+      field,
+    ]);
+    expect(result.error?.issues[0]?.message).toMatch(
+      /while `registered` is false/u,
+    );
+  });
+
+  it("names ADR-0021 in its header and no OÜ, Estonia or 1 November (AC-40)", () => {
+    const source = readFileSync(
+      resolve(__dirname, "../../src/config/company.ts"),
+      "utf8",
+    );
+    const header = source.slice(0, source.indexOf("import "));
+    expect(header).toContain("ADR-0021");
+    expect(source).not.toMatch(/OÜ|Estonia|1 Nov/u);
   });
 
   it("refuses a malformed phone, a stray field and an empty address line", () => {
@@ -164,8 +236,8 @@ describe("src/config/company.ts", () => {
     ).toBe(false);
     expect(
       CompanySchema.safeParse({
-        ...registered,
-        address: { ...registered.address, lines: [] },
+        ...COMPANY,
+        address: { ...COMPANY.address, lines: [] },
       }).success,
     ).toBe(false);
   });

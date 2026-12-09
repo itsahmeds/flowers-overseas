@@ -159,7 +159,11 @@ describe("the basket's numbers (§14 A-founder-2026-10-22 D3, D7; AC-55, T-55)",
 });
 
 describe("the demo's sample details (§13 Q12, AC-33's data)", () => {
-  const authored = ADDRESS_FORMAT_KEYS.filter((key) => key !== "generic");
+  // A destination's authored format: `US` is the company's registered address, not a destination
+  // (spec 041 §14 A-founder-2026-10-23 clause 1).
+  const authored = ADDRESS_FORMAT_KEYS.filter(
+    (key) => key !== "generic" && key !== "US",
+  );
 
   it("has exactly one sample per destination with an authored format", () => {
     expect(Object.keys(CHECKOUT_SAMPLES).sort()).toEqual([...authored].sort());

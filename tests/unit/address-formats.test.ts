@@ -15,14 +15,24 @@ import {
 } from "../../src/config/address-formats.ts";
 
 describe("src/config/address-formats.ts", () => {
-  it("ships PL, DE, AT, GB and a generic fallback (plan/03 §8)", () => {
+  it("ships PL, DE, AT, GB, the company's US and a generic fallback (plan/03 §8)", () => {
     expect([...ADDRESS_FORMAT_KEYS]).toEqual([
       "PL",
       "DE",
       "AT",
       "GB",
+      "US",
       "generic",
     ]);
+  });
+
+  it("requires the US state, which shares a line with the ZIP (spec 041 A-founder-2026-10-23)", () => {
+    expect(ADDRESS_FORMATS.US.required).toContain("region");
+    expect(ADDRESS_FORMATS.US.linePairs).toEqual([["region", "postcode"]]);
+    // No other row pairs extra fields: GB's county keeps its own line (spec 003 T-19).
+    for (const key of ADDRESS_FORMAT_KEYS.filter((k) => k !== "US")) {
+      expect(ADDRESS_FORMATS[key].linePairs, key).toBeUndefined();
+    }
   });
 
   it("parses every format under AddressFormatSchema", () => {
@@ -132,6 +142,10 @@ describe("src/config/address-formats.ts", () => {
       GB: {
         valid: ["SW1A 1AA", "M1 1AE", "CR2 6XH", "DN55 1PT", "EC1A 1BB"],
         invalid: ["SW1A1AA", "sw1a 1aa", "1AA SW1A", "SW1A 1A", "ZZZZ 9ZZ"],
+      },
+      US: {
+        valid: ["82801", "82801-1234"],
+        invalid: ["8280", "828011", "82801-12", "WY 82801"],
       },
     };
     for (const [key, { valid, invalid }] of Object.entries(cases)) {

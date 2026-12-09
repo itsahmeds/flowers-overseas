@@ -131,6 +131,7 @@ function recording(keys: Set<string>) {
           keys.add(key);
           return inner.plain(key, values);
         },
+        locale,
       },
     );
   };

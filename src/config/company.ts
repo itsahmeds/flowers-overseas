@@ -1,34 +1,37 @@
 /**
- * Company identity (spec 004 §2 "Everything data-gated is config", §5.1, §5.3 "Footer"; `plan/07`
- * §6; `plan/09` Phase 0; TASK-047).
+ * Company identity (spec 004 §2 "Everything data-gated is config", §5.1, §5.3 "Footer"; spec 041
+ * §14 A-founder-2026-10-23; ADR-0021; `plan/07` §6; TASK-047, TASK-559).
  *
- * The colophon identity the founder-approved footer prints. The canvas writes it as
- * `Operated by [COMPANY LEGAL NAME], [REGISTERED ADDRESS], [REGISTRATION NO].` — three
- * placeholders for facts that **do not exist yet**: the Estonian OÜ is registered on `plan/09`'s
- * 1 Nov target, and inventing a registry number, a VAT id or a registered address is a `plan/07`
- * §6 offence, not a placeholder. So this module ships:
+ * The operating company is **Flowers Overseas LLC**, registered with the Wyoming Secretary of
+ * State (ADR-0021). Every public surface (the footer colophon, the about page's company block,
+ * the `Organization` JSON-LD, the controller sentence and, once they exist, the imprint and the
+ * privacy notice) reads this one object and repeats none of its facts as a literal.
  *
- *  - `registered: false`, the trading name and the contact channel — the whole of what is true
- *    today; and
- *  - `legalName`, `registryName`, `registrationNumber`, `vatId` and `address` as **optionals**,
- *    refined so that `registered: true` requires *all* of them.
+ * What the schema holds the founder to:
  *
- * That refinement is the point of the file (spec 004 AC-9, verified by TASK-049/T-11): a footer
- * cannot end up rendering "Operated by , , ." and the founder cannot flip the flag halfway. While
- * `registered` is false, `SiteFooter` renders the identity sentence **without** the missing
- * clauses — never the canvas's literal brackets, and never an empty `<dd>`.
+ *  - `registered: true` requires `legalName`, `registryName`, `registrationNumber` and `address`,
+ *    and `registered: false` allows none of them (nor a `vatId`), so the flag cannot lag the data
+ *    in either direction (spec 004 AC-9).
+ *  - `vatId` exists only where a number is issued: a VAT identification number as issued, never
+ *    `""`, `"N/A"`, an EIN or a placeholder. A US LLC has none today, so the field is absent.
+ *  - The address carries `region` wherever the country's row in `address-formats.ts` requires one
+ *    (the `US` row does: `WY`).
+ *  - No person's name is public (the founder, 2026-10-23: "dont add the name on our site bro"):
+ *    `representative` is optional, absent from this committed file because the repository is
+ *    public, and read by no public module. The EIN has no field here at all; it is the optional
+ *    server env `COMPANY_US_EIN` (`src/lib/env.schema.ts`), which no view can reach.
+ *  - `gdprRepresentatives` are the GDPR Art. 27 slots, absent until one is appointed.
+ *  - `supportEmail` stays optional: the imprint, the terms and the privacy notice exist only once
+ *    it is added (`isTraderIdentityComplete()`), a one-line data edit.
  *
- * The contact numbers are data, not copy: `plan/13`'s help channel is one WhatsApp-capable
- * number, so it is stored once (E.164 for `tel:`/`wa.me` and the founder's display form for the
- * printed line) and the surrounding words are message keys (`company.*`). The support line is copy
- * because it is localised prose ("Message us on WhatsApp. We reply the same day.").
+ * The contact numbers are data, not copy: one WhatsApp-capable number, stored once (E.164 for
+ * `tel:`/`wa.me` and the printed form), with the surrounding words as message keys (`company.*`).
  *
- * No database is read here and none may be (`pnpm check:no-db`, spec 004 AC-2). Spec 007's
- * `/legal/company` page and the `Organization` schema it may emit read this same object, which is
- * why the registry fields are typed as absent rather than as empty strings.
+ * No database is read here and none may be (`pnpm check:no-db`, spec 004 AC-2).
  */
 import { z } from "zod";
 
+import { addressFormat } from "./address-formats.ts";
 import { TRADING_NAME } from "./company.data.ts";
 
 /** A dotted `company.*` message key. */
@@ -53,6 +56,8 @@ export const RegisteredAddressSchema = z
     lines: z.array(z.string().min(1)).min(1),
     postalCode: z.string().min(1),
     city: z.string().min(1),
+    /** State, province or county, where the country's address format lists `region` (US `WY`). */
+    region: z.string().min(1).optional(),
     countryIso2: z
       .string()
       .regex(
@@ -60,9 +65,113 @@ export const RegisteredAddressSchema = z
         "must be a two-letter uppercase ISO-3166-1 alpha-2 code",
       ),
   })
-  .strict();
+  .strict()
+  .superRefine((address, ctx) => {
+    // Data, not a country switch: the country's own row says whether a region is required.
+    if (
+      address.region === undefined &&
+      addressFormat(address.countryIso2).required.includes("region")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["region"],
+        message: `a \`${address.countryIso2}\` address requires \`region\` (src/config/address-formats.ts)`,
+      });
+    }
+  });
 
 export type RegisteredAddress = z.infer<typeof RegisteredAddressSchema>;
+
+/**
+ * EU member states, ISO 3166-1 alpha-2: where an Art. 27 EU representative may be established
+ * (GDPR Art. 27(3)).
+ */
+export const EU_MEMBER_STATES = [
+  "AT",
+  "BE",
+  "BG",
+  "CY",
+  "CZ",
+  "DE",
+  "DK",
+  "EE",
+  "ES",
+  "FI",
+  "FR",
+  "GR",
+  "HR",
+  "HU",
+  "IE",
+  "IT",
+  "LT",
+  "LU",
+  "LV",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SE",
+  "SI",
+  "SK",
+] as const;
+
+/**
+ * The prefixes a VAT identification number is issued under: each member state's ISO code except
+ * Greece, which uses `EL`, plus `XI` (Northern Ireland) and `GB`.
+ */
+const VAT_PREFIXES = [
+  ...EU_MEMBER_STATES.filter((code) => code !== "GR"),
+  "EL",
+  "XI",
+  "GB",
+];
+
+/** A VAT identification number as issued: a prefix, then 2 to 13 letters or digits. */
+const VatIdSchema = z
+  .string()
+  .regex(
+    new RegExp(`^(?:${VAT_PREFIXES.join("|")})[A-Z0-9]{2,13}$`, "u"),
+    "must be a VAT identification number as issued (country prefix, then 2 to 13 letters or digits); leave the field out when none is issued",
+  );
+
+/** One GDPR Art. 27 representative (spec 041 §14 A-founder-2026-10-23 clause 5). */
+const GdprRepresentativeSchema = z
+  .object({
+    /** The appointed representative, usually a service company. Published because Art. 13(1)(a) asks. */
+    name: z.string().min(1),
+    address: RegisteredAddressSchema,
+    email: z.email(),
+    /** ISO date of the written designation. */
+    appointedOn: z.iso.date(),
+  })
+  .strict();
+
+export type GdprRepresentative = z.infer<typeof GdprRepresentativeSchema>;
+
+const GdprRepresentativesSchema = z
+  .object({
+    eu: GdprRepresentativeSchema.refine(
+      (entry) =>
+        (EU_MEMBER_STATES as readonly string[]).includes(
+          entry.address.countryIso2,
+        ),
+      {
+        path: ["address", "countryIso2"],
+        message:
+          "the EU representative must be established in an EU member state",
+      },
+    ).optional(),
+    uk: GdprRepresentativeSchema.refine(
+      (entry) => entry.address.countryIso2 === "GB",
+      {
+        path: ["address", "countryIso2"],
+        message:
+          "the UK representative must be established in the United Kingdom (`GB`)",
+      },
+    ).optional(),
+  })
+  .strict();
 
 export const CompanyContactSchema = z
   .object({
@@ -98,19 +207,16 @@ export const CompanySchema = z
   .object({
     /** The brand the buyer transacts with. A proper noun: never translated, never a message. */
     tradingName: z.string().min(1),
-    /**
-     * Is there a registered legal entity? The Phase 0 answer is `false` and it gates every
-     * registry field below (`plan/09` targets 1 Nov 2026 for the OÜ).
-     */
+    /** Is there a registered legal entity? It gates every registry field below. */
     registered: z.boolean(),
-    /** Registered legal name (`Flowers Overseas OÜ`), once it exists. */
+    /** Registered legal name, carrying its legal form (`Flowers Overseas LLC`). */
     legalName: z.string().min(1).optional(),
-    /** The register the number is held in (`Estonian Business Register`). */
+    /** The register the number is held in (`Wyoming Secretary of State`). */
     registryName: z.string().min(1).optional(),
     /** Company registration number, as issued. */
     registrationNumber: z.string().min(1).optional(),
-    /** VAT identification number, as issued (`EE…`). */
-    vatId: z.string().min(1).optional(),
+    /** VAT identification number, only where one is issued (never a placeholder). */
+    vatId: VatIdSchema.optional(),
     address: RegisteredAddressSchema.optional(),
     contact: CompanyContactSchema,
     /**
@@ -124,14 +230,15 @@ export const CompanySchema = z
       .strict()
       .optional(),
     /**
-     * The support mailbox (spec 041 §5.1, §13 Q2): optional while `registered` is false (no
-     * mailbox exists until Google Workspace does), **required** once it is true, because an
-     * imprint without an email address is incomplete (DDG §5(1) no. 2; CRD Art. 6(1)(c)).
+     * The support mailbox (spec 041 §13 Q2, Q-23a): optional in every state. Until it exists, the
+     * imprint, the terms and the privacy notice do not (`isTraderIdentityComplete()`).
      */
     supportEmail: z.email().optional(),
+    /** GDPR Art. 27 representatives, each present only once appointed (clause 5). */
+    gdprRepresentatives: GdprRepresentativesSchema.optional(),
     /** The relay sentence the colophon opens with. */
     descriptionKey: MessageKeySchema,
-    /** `Operated by {legalName}, {address}, {registrationNumber}.` — rendered only when registered. */
+    /** `Operated by {legalName}, {address}, {registrationNumber}.`: rendered only when registered. */
     operatedByKey: MessageKeySchema,
   })
   .strict()
@@ -140,7 +247,6 @@ export const CompanySchema = z
       "legalName",
       "registryName",
       "registrationNumber",
-      "vatId",
       "address",
     ] as const;
     if (company.registered) {
@@ -149,23 +255,15 @@ export const CompanySchema = z
           ctx.addIssue({
             code: "custom",
             path: [field],
-            message: `\`registered: true\` requires \`${field}\`: a company identity line missing its registry, VAT or address is either incomplete disclosure or an invented fact (spec 004 AC-9, plan/07 §6)`,
+            message: `\`registered: true\` requires \`${field}\`: a company identity line missing its registry or address is either incomplete disclosure or an invented fact (spec 004 AC-9, plan/07 §6)`,
           });
         }
-      }
-      if (company.supportEmail === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["supportEmail"],
-          message:
-            "`registered: true` requires `supportEmail`: the imprint and the trader identity need an email address (spec 041 §5.1, DDG §5(1) no. 2)",
-        });
       }
       return;
     }
     // The other direction, so the flag cannot lag the data either: a registry number present
     // while `registered` is false would be rendered by nothing and audited by nobody.
-    for (const field of required) {
+    for (const field of [...required, "vatId"] as const) {
       if (company[field] !== undefined) {
         ctx.addIssue({
           code: "custom",
@@ -179,14 +277,25 @@ export const CompanySchema = z
 export type Company = z.infer<typeof CompanySchema>;
 
 /**
- * The Phase 0 identity. Every registry field is deliberately absent, and the `superRefine` above
- * is what keeps that state internally consistent until the founder fills all five at once.
+ * The committed identity (spec 041 §14 A-founder-2026-10-23 "Facts entered"; ADR-0021): the
+ * Wyoming Secretary of State's Certificate of Organization. No `vatId` (none is issued), no
+ * `supportEmail` (Q-23a), no `representative` and no `gdprRepresentatives` (none appointed).
  */
 const company = {
   // From the import-free data module, because the two 500 boundaries print the wordmark and may
   // not reach zod to get it (`./company.data.ts`; spec 004 §14 A1, TASK-055).
   tradingName: TRADING_NAME,
-  registered: false,
+  registered: true,
+  legalName: "Flowers Overseas LLC",
+  registryName: "Wyoming Secretary of State",
+  registrationNumber: "2026-002113883",
+  address: {
+    lines: ["30 N Gould St Ste R"],
+    city: "Sheridan",
+    region: "WY",
+    postalCode: "82801",
+    countryIso2: "US",
+  },
   contact: {
     phoneE164: "+12135925150",
     phoneDisplay: "+1 (213) 592-5150",
@@ -213,9 +322,8 @@ export function isCompanyRegistered(): boolean {
  * May the imprint, the terms and the privacy notice exist (spec 041 §2 "Three pages wait for the
  * company", AC-2; §14 A-founder-2026-10-23 clause 1)? Only once the company is registered **and**
  * has a support mailbox: an imprint or a trader identity without an email address is incomplete
- * (DDG §5(1) no. 2; CRD Art. 6(1)(c)). Derived from `registered`, never a second flag; today the
- * refinement above already makes `registered: true` imply `supportEmail`, and the predicate keeps
- * the gate right when that refinement is relaxed for a company that has no mailbox yet.
+ * (DDG §5(1) no. 2; CRD Art. 6(1)(c)). Derived from `registered`, never a second flag. False on
+ * the committed identity until the founder adds `supportEmail`.
  */
 export function isTraderIdentityComplete(company: Company = COMPANY): boolean {
   return company.registered && company.supportEmail !== undefined;

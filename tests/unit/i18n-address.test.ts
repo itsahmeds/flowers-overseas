@@ -16,6 +16,7 @@ import {
 import {
   AddressInputSchema,
   formatAddressBlock,
+  formatAddressLine,
   normalisePostcode,
   postcodeRegex,
 } from "../../src/modules/i18n";
@@ -325,5 +326,55 @@ describe("the phones fixture (data only, spec 010 validates)", () => {
       expect(e164.test(phone.e164), phone.label).toBe(phone.invalid !== true);
       expect(phone.national.length, phone.label).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("formatAddressLine (spec 041 §14 A-founder-2026-10-23 clause 3, AC-36)", () => {
+  const office = {
+    lines: ["30 N Gould St Ste R"],
+    city: "Sheridan",
+    region: "WY",
+    postalCode: "82801",
+    countryIso2: "US",
+  };
+
+  it("prints a US office in US order, then the country in the reader's language", () => {
+    expect(formatAddressLine(office, "en")).toBe(
+      "30 N Gould St Ste R, Sheridan, WY 82801, United States",
+    );
+    expect(formatAddressLine(office, "de")).toBe(
+      "30 N Gould St Ste R, Sheridan, WY 82801, Vereinigte Staaten",
+    );
+    expect(formatAddressLine(office, "pl")).toBe(
+      "30 N Gould St Ste R, Sheridan, WY 82801, Stany Zjednoczone",
+    );
+  });
+
+  it("uses each country's own order: the PL postcode before the town, the GB one after", () => {
+    expect(
+      formatAddressLine(
+        {
+          lines: ["ul. Marszałkowska 10/5"],
+          postalCode: "00-001",
+          city: "Warszawa",
+          countryIso2: "PL",
+        },
+        "en",
+      ),
+    ).toBe("ul. Marszałkowska 10/5, 00-001 Warszawa, Poland");
+    expect(
+      formatAddressLine(
+        {
+          lines: ["10 Downing Street"],
+          postalCode: "SW1A 2AA",
+          city: "London",
+          region: "Greater London",
+          countryIso2: "GB",
+        },
+        "en",
+      ),
+    ).toBe(
+      "10 Downing Street, London, Greater London, SW1A 2AA, United Kingdom",
+    );
   });
 });

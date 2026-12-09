@@ -751,8 +751,10 @@ describe("legalReadiness() gates live mode term by term (AC-4, T-04)", () => {
 
   it("is false in Phase 0, so the live mode is unreachable without spec 013, 017 and 041", () => {
     const report = legalReadinessReport("pl", "PL", PHASE_0_LEGAL_SOURCES);
+    // The company is registered (spec 041 §14 A-founder-2026-10-23 clause 2); the other five
+    // terms keep the live mode shut.
     expect(report).toEqual({
-      companyRegistered: false,
+      companyRegistered: true,
       privacyPage: false,
       terms: false,
       cancellation: false,

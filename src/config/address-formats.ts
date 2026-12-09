@@ -82,6 +82,14 @@ export const AddressFormatSchema = z
       .strict(),
     /** Whether apartment/floor is a separate field (PL folds it into the street line). */
     apartmentField: z.boolean(),
+    /**
+     * Adjacent fields this country prints on one line beyond the shared pairs of
+     * `src/modules/i18n/address.ts` (US: `region` + `postcode`, "WY 82801"). Data, so the
+     * formatter names no country.
+     */
+    linePairs: z
+      .array(z.tuple([z.enum(addressFields), z.enum(addressFields)]))
+      .optional(),
   })
   .strict()
   .superRefine((format, ctx) => {
@@ -179,6 +187,16 @@ const GB_FIELDS = [
   "phone",
 ] as const satisfies readonly AddressField[];
 
+const US_FIELDS = [
+  "fullName",
+  "addressLine1",
+  "addressLine2",
+  "city",
+  "region",
+  "postcode",
+  "phone",
+] as const satisfies readonly AddressField[];
+
 const GENERIC_FIELDS = [
   "fullName",
   "addressLine1",
@@ -256,6 +274,27 @@ const formats = {
     placeholderKey: "checkout.address.placeholder.gb",
     examplePlaceholder: { street: "10 Downing Street", postcode: "SW1A 1AA" },
     apartmentField: false,
+  },
+  // US: not a destination; the company's registered address (spec 041 §14 A-founder-2026-10-23
+  // clause 1). State required, and "Sheridan, WY 82801": the state and ZIP share a line.
+  US: {
+    country: "US",
+    fieldOrder: US_FIELDS,
+    required: [
+      "fullName",
+      "addressLine1",
+      "city",
+      "region",
+      "postcode",
+      "phone",
+    ],
+    labelKeys: labelKeysFor(US_FIELDS),
+    postcodePattern: "^\\d{5}(?:-\\d{4})?$",
+    postcodeNormaliser: "upper-trim",
+    placeholderKey: "checkout.address.placeholder.us",
+    examplePlaceholder: { street: "30 N Gould St", postcode: "82801" },
+    apartmentField: false,
+    linePairs: [["region", "postcode"]],
   },
   // Generic fallback for a destination with no authored format yet (specs 008/010 add rows).
   generic: {

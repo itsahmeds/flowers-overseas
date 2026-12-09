@@ -137,6 +137,24 @@ async function nodesOf(page: Page): Promise<readonly Node[]> {
   return (await documents(page)).flatMap((document) => collect(document));
 }
 
+/** Spec 041 §14 A-founder-2026-10-23 AC-36 (c): the `Organization` node's exact keys and address. */
+const ORGANIZATION_KEYS = [
+  "@type",
+  "address",
+  "legalName",
+  "logo",
+  "name",
+  "url",
+];
+const REGISTERED_OFFICE = {
+  "@type": "PostalAddress",
+  streetAddress: "30 N Gould St Ste R",
+  addressLocality: "Sheridan",
+  addressRegion: "WY",
+  postalCode: "82801",
+  addressCountry: "US",
+};
+
 test.describe("AC-16: no page emits a forbidden type (T-17)", () => {
   for (const path of EVERY_PAGE) {
     test(`${path} carries no LocalBusiness, FloristShop, Product, Offer, rating or review`, async ({
@@ -232,19 +250,16 @@ test.describe("spec 041 AC-19: the help page's FAQPage is the visible Q&A (T-19)
     });
   }
 
-  test("/en/about carries an Organization with exactly name, url and logo", async ({
+  test("/en/about carries exactly AC-36 (c)'s Organization (spec 041 T-38)", async ({
     page,
   }) => {
     await page.goto("/en/about");
     const org = (await nodesOf(page)).find((node) =>
       node.types.includes("Organization"),
     );
-    expect(Object.keys(org?.node ?? {}).sort()).toEqual([
-      "@type",
-      "logo",
-      "name",
-      "url",
-    ]);
+    expect(Object.keys(org?.node ?? {}).sort()).toEqual(ORGANIZATION_KEYS);
+    expect(org?.node["legalName"]).toBe("Flowers Overseas LLC");
+    expect(org?.node["address"]).toEqual(REGISTERED_OFFICE);
   });
 });
 
@@ -303,13 +318,11 @@ test.describe("AC-15: the locale home carries the site identity (T-17)", () => {
       const organization = nodes.find((node) =>
         node.types.includes("Organization"),
       );
-      // Only what `src/config/company.ts` holds while `registered` is false.
-      expect(Object.keys(organization?.node ?? {}).sort()).toEqual([
-        "@type",
-        "logo",
-        "name",
-        "url",
-      ]);
+      // Exactly what `src/config/company.ts` holds (spec 041 AC-36 (c)): no vatID, taxID or person.
+      expect(Object.keys(organization?.node ?? {}).sort()).toEqual(
+        ORGANIZATION_KEYS,
+      );
+      expect(organization?.node["address"]).toEqual(REGISTERED_OFFICE);
 
       const website = nodes.find((node) => node.types.includes("WebSite"));
       expect(website?.node["potentialAction"]).toBeUndefined();

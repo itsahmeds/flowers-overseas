@@ -230,6 +230,12 @@ export const OPTIONAL_VARIABLE_KEYS: Readonly<
 export const RAILWAY_PUBLISH_TOKEN_KEY = "RAILWAY_PUBLISH_TOKEN";
 
 /**
+ * The company's US EIN (spec 041 §14 A-founder-2026-10-23 clause 6; TASK-559): a contract key,
+ * absent in every environment until the IRS issues the number.
+ */
+export const COMPANY_US_EIN_KEY = "COMPANY_US_EIN";
+
+/**
  * Contract keys an environment kind **need not** carry (spec 012b §12 "Environments", AC-29;
  * TASK-301). A PR environment builds no image from the database and publishes nothing
  * (`PUBLISH_TARGET=none`), so neither the build login nor a project token is asked of it; both
@@ -239,9 +245,13 @@ export const RAILWAY_PUBLISH_TOKEN_KEY = "RAILWAY_PUBLISH_TOKEN";
 export const CONTRACT_KEYS_NOT_REQUIRED: Readonly<
   Record<"production" | "staging" | "preview", readonly string[]>
 > = Object.freeze({
-  production: [],
-  staging: [],
-  preview: [DATABASE_BUILD_URL_KEY, RAILWAY_PUBLISH_TOKEN_KEY],
+  production: [COMPANY_US_EIN_KEY],
+  staging: [COMPANY_US_EIN_KEY],
+  preview: [
+    DATABASE_BUILD_URL_KEY,
+    RAILWAY_PUBLISH_TOKEN_KEY,
+    COMPANY_US_EIN_KEY,
+  ],
 });
 
 /**

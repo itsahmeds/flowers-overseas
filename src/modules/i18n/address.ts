@@ -44,6 +44,9 @@ import {
   addressFormat,
 } from "../../config/address-formats.ts";
 
+import { formatRegionName } from "./format.ts";
+import type { LocaleCode } from "./registry.ts";
+
 /* -------------------------------------------------------------------------- */
 /* Boundary schema                                                             */
 /* -------------------------------------------------------------------------- */
@@ -117,8 +120,14 @@ const LINE_PAIRS: readonly (readonly [AddressField, AddressField])[] = [
 /** The separator inside a shared line. A space, because the config defines no other. */
 const PAIR_SEPARATOR = " ";
 
-const isPair = (first: AddressField, second: AddressField): boolean =>
-  LINE_PAIRS.some(([left, right]) => left === first && right === second);
+const isPair = (
+  format: AddressFormat,
+  first: AddressField,
+  second: AddressField,
+): boolean =>
+  [...LINE_PAIRS, ...(format.linePairs ?? [])].some(
+    ([left, right]) => left === first && right === second,
+  );
 
 /**
  * The recipient's address as ordered display lines, per the destination country's format.
@@ -145,7 +154,7 @@ export function formatAddressBlock(
     const field = order[index];
     const next = order[index + 1];
     if (field === undefined) continue;
-    if (next !== undefined && isPair(field, next)) {
+    if (next !== undefined && isPair(format, field, next)) {
       const parts = [values[field], values[next]].filter(
         (value): value is string => value !== undefined && value !== "",
       );
@@ -158,6 +167,47 @@ export function formatAddressBlock(
   }
 
   return lines;
+}
+
+/** A registered office's address, as `src/config/company.ts` stores it. */
+export interface RegisteredAddressInput {
+  readonly lines: readonly string[];
+  readonly postalCode: string;
+  readonly city: string;
+  readonly region?: string | undefined;
+  readonly countryIso2: string;
+}
+
+/** The separator of an address printed inline ("Operated by X, <address>, <number>."). */
+const INLINE_SEPARATOR = ", ";
+
+/**
+ * A company's registered address on one line, in its own country's postal order, followed by
+ * the country's name in the reader's language (spec 041 §14 A-founder-2026-10-23 clause 3: the
+ * footer colophon, the about page, the buyer emails). The street lines come first as stored; the
+ * town, region and postcode follow through `formatAddressBlock` with the address's own country,
+ * so "Sheridan, WY 82801" and "00-001 Warszawa" both come from data.
+ *
+ * @param address the registered address
+ * @param locale the reader's locale: only the country name is translated
+ */
+export function formatAddressLine(
+  address: RegisteredAddressInput,
+  locale: LocaleCode,
+): string {
+  const place = formatAddressBlock(
+    {
+      postcode: address.postalCode,
+      city: address.city,
+      ...(address.region === undefined ? {} : { region: address.region }),
+    },
+    address.countryIso2,
+  );
+  return [
+    ...address.lines,
+    ...place,
+    formatRegionName(address.countryIso2, locale),
+  ].join(INLINE_SEPARATOR);
 }
 
 /* -------------------------------------------------------------------------- */

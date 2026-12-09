@@ -28,6 +28,7 @@ import {
   whatsappHref,
 } from "@/config/company";
 import { anyDeliveryDatesOpen } from "@/config/countries";
+import type { LocaleCode } from "@/config/locales";
 import { infoPageLocation } from "@/config/info-pages";
 import {
   availablePaymentMethods,
@@ -42,7 +43,7 @@ import {
   type SiteLinkGroupId,
   SITE_LINK_GROUPS,
 } from "@/config/site-links";
-import { localePath } from "@/modules/i18n";
+import { formatAddressLine, localePath } from "@/modules/i18n";
 
 /** A footer link: a label key, plus a URL **only** when its target is published. */
 export interface FooterLinkView {
@@ -61,11 +62,12 @@ export interface FooterGroupView {
 /** The registry facts a company identity line may state once they exist (`plan/07` §6). */
 export interface CompanyIdentityView {
   readonly legalName: string;
-  /** One line, already ordered by `formatAddressBlock`'s caller — see `companyIdentity()`. */
+  /** One line from `formatAddressLine()`: postal order, then the country's name. */
   readonly address: string;
   readonly registrationNumber: string;
   readonly registryName: string;
-  readonly vatId: string;
+  /** Only where one is issued; the colophon never prints it (spec 041 AC-36 (a)). */
+  readonly vatId?: string;
 }
 
 export interface FooterCompanyView {
@@ -171,40 +173,37 @@ function groupView(
 }
 
 /**
- * The identity clauses, or `undefined` while unregistered. The address is joined into one line
- * because the colophon prints it inline ("Operated by X, <address>, <number>."), not as a postal
- * block — `formatAddressBlock` is for an envelope, and `plan/03` §8 keeps that shape in the i18n
- * module for the checkout.
+ * The identity clauses, or `undefined` while unregistered. The address is one line
+ * (`formatAddressLine()`: the country's postal order, then its name in the reader's language)
+ * because the colophon prints it inline: "Operated by X, <address>, <number>." No VAT id is
+ * required: a company with none issued still has a colophon (spec 041 §14 A-founder-2026-10-23
+ * clause 3).
  */
 export function companyIdentity(
+  locale: string,
   company: Company = COMPANY,
   registered: boolean = isCompanyRegistered(),
 ): CompanyIdentityView | undefined {
   if (!registered) return undefined;
   const { legalName, address, registrationNumber, registryName, vatId } =
     company;
-  // `CompanySchema`'s refinement guarantees all five when `registered` is true; the guard is what
+  // `CompanySchema`'s refinement guarantees all four when `registered` is true; the guard is what
   // makes that guarantee visible to the type system rather than asserted with `!`.
   if (
     legalName === undefined ||
     address === undefined ||
     registrationNumber === undefined ||
-    registryName === undefined ||
-    vatId === undefined
+    registryName === undefined
   ) {
     return undefined;
   }
-  return {
+  const identity = {
     legalName,
-    // `", "` is a literal on purpose, and stays one: a registered address is printed in its own
-    // country's postal order, which is spec 007's `formatAddress` (and `Intl.ListFormat`) to own
-    // — not a footer's comma. Nothing renders this branch while `registered` is false
-    // (`/review 30` nit 2).
-    address: [...address.lines, address.postalCode, address.city].join(", "),
+    address: formatAddressLine(address, locale as LocaleCode),
     registrationNumber,
     registryName,
-    vatId,
   };
+  return vatId === undefined ? identity : { ...identity, vatId };
 }
 
 /**
@@ -213,7 +212,11 @@ export function companyIdentity(
  * as different types — and here the difference is the point: AC-9 is about a clause the document
  * does not contain.
  */
-function companyView(company: Company, registered: boolean): FooterCompanyView {
+function companyView(
+  locale: string,
+  company: Company,
+  registered: boolean,
+): FooterCompanyView {
   const base = {
     tradingName: company.tradingName,
     descriptionKey: company.descriptionKey,
@@ -225,7 +228,7 @@ function companyView(company: Company, registered: boolean): FooterCompanyView {
       helpHref: whatsappHref(company.contact),
     },
   } as const satisfies Omit<FooterCompanyView, "identity">;
-  const identity = companyIdentity(company, registered);
+  const identity = companyIdentity(locale, company, registered);
   return identity === undefined ? base : { ...base, identity };
 }
 
@@ -271,7 +274,7 @@ export function footerView(
         })(),
       unavailable,
     ),
-    company: companyView(company, registered),
+    company: companyView(locale, company, registered),
     paymentMethods: availablePaymentMethods(options.paymentMethods),
   };
 }

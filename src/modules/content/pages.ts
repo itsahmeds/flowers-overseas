@@ -18,6 +18,7 @@ import {
   whatsappHref,
 } from "@/config/company";
 import { anyDeliveryDatesOpen } from "@/config/countries";
+import type { LocaleCode } from "@/config/locales";
 import {
   INFO_PAGE_IDS,
   type InfoPageId,
@@ -31,6 +32,7 @@ import {
 
 import { destinationsHubHref, hubView } from "../geo/index.ts";
 import {
+  formatAddressLine,
   getFileReviewIndex,
   launchLocaleCodes,
   localePath,
@@ -403,8 +405,10 @@ export type CompanyBlockView =
   | {
       readonly registered: true;
       readonly legalName: string;
+      /** One line, as the footer colophon prints it (`formatAddressLine()`). */
       readonly address: string;
       readonly registrationNumber: string;
+      readonly registryName: string;
     };
 
 export interface DestinationRowView {
@@ -543,22 +547,28 @@ function linkHref(
     : undefined;
 }
 
-function companyBlock(company: Company, registered: boolean): CompanyBlockView {
-  const { legalName, address, registrationNumber } = company;
+function companyBlock(
+  company: Company,
+  registered: boolean,
+  locale: string,
+): CompanyBlockView {
+  const { legalName, address, registrationNumber, registryName } = company;
   if (
     !registered ||
     legalName === undefined ||
     address === undefined ||
-    registrationNumber === undefined
+    registrationNumber === undefined ||
+    registryName === undefined
   ) {
     return { registered: false };
   }
   return {
     registered: true,
     legalName,
-    // Printed inline in the `company.operatedBy` sentence, as the footer prints it.
-    address: [...address.lines, address.postalCode, address.city].join(", "),
+    // Printed inline in the `company.operatedBy` sentence, exactly as the footer prints it.
+    address: formatAddressLine(address, locale as LocaleCode),
     registrationNumber,
+    registryName,
   };
 }
 
@@ -628,7 +638,7 @@ export function infoPageView(
           }
         : undefined,
     company: blocks.has("company")
-      ? companyBlock(company, registered)
+      ? companyBlock(company, registered, locale)
       : undefined,
     destinations: blocks.has("destinations")
       ? hubView(locale, options.nameOf).destinations.map((destination) => ({

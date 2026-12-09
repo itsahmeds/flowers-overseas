@@ -188,12 +188,14 @@ describe("T-19 / AC-19: the info page's JSON-LD", () => {
     }
   });
 
-  it("about's Organization carries exactly name, url and logo", () => {
+  it("about's Organization carries exactly name, url, logo, legalName and address (spec 041 AC-36 (c))", () => {
     const node = infoPageJsonLd("about", "en", INDEXING, label).find(
       (candidate) => candidate["@type"] === "Organization",
     );
     expect(Object.keys(node ?? {}).sort()).toEqual([
       "@type",
+      "address",
+      "legalName",
       "logo",
       "name",
       "url",

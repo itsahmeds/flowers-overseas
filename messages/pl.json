@@ -1756,7 +1756,8 @@
   },
   "infoPages": {
     "company": {
-      "detailsToFollow": "Flowers Overseas LLC jest zarejestrowana w Wyoming w USA. Pełne dane firmy opublikujemy na tej stronie przed naszym pierwszym zamówieniem."
+      "detailsToFollow": "Flowers Overseas LLC jest zarejestrowana w Wyoming w USA. Pełne dane firmy opublikujemy na tej stronie przed naszym pierwszym zamówieniem.",
+      "register": "Rejestr: {registryName}"
     },
     "contact": {
       "body": "Odpowiada człowiek. Zadzwoń do nas lub napisz na WhatsAppie i podaj numer zamówienia, jeśli go masz.",
@@ -1776,6 +1777,8 @@
         "uk": "Applies to buyers in the United Kingdom"
       },
       "changeLog": "What changed",
+      "representativeEu": "Nasz przedstawiciel w Unii Europejskiej",
+      "representativeUk": "Nasz przedstawiciel w Zjednoczonym Królestwie",
       "contents": "Contents",
       "inForce": "In force",
       "inForceSince": "In force since {date}",

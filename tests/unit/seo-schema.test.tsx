@@ -262,10 +262,17 @@ describe("FAQPage equals the visible Q&A (AC-15, T-16)", () => {
   });
 });
 
-describe("Organization carries only what company.ts has (AC-15, T-16)", () => {
-  it("is name, url and logo while the company is not registered", () => {
-    expect(COMPANY.registered).toBe(false);
-    const node = organization(COMPANY, BASE);
+describe("Organization carries only what company.ts has (AC-15, T-16; spec 041 AC-36 (c), T-38)", () => {
+  const UNREGISTERED = CompanySchema.parse({
+    tradingName: COMPANY.tradingName,
+    registered: false,
+    contact: COMPANY.contact,
+    descriptionKey: COMPANY.descriptionKey,
+    operatedByKey: COMPANY.operatedByKey,
+  });
+
+  it("is name, url and logo while the company is not registered (fixture)", () => {
+    const node = organization(UNREGISTERED, BASE);
 
     expect(Object.keys(node).sort()).toEqual(["@type", "logo", "name", "url"]);
     expect(node["name"]).toBe(COMPANY.tradingName);
@@ -273,44 +280,50 @@ describe("Organization carries only what company.ts has (AC-15, T-16)", () => {
     expect(node["logo"]).toBe(`${BASE.baseUrl}${ORGANIZATION_LOGO_PATH}`);
   });
 
-  it("gains address, vatID and sameAs only once registered", () => {
-    const registered = CompanySchema.parse({
-      ...COMPANY,
-      registered: true,
-      legalName: "Flowers Overseas OÜ",
-      registryName: "Estonian Business Register",
-      registrationNumber: "16000000",
-      vatId: "EE102000000",
+  it("is exactly AC-36 (c)'s node for the committed LLC: no vatID, taxID, person or contact", () => {
+    const node = organization(COMPANY, BASE);
+    expect(node).toEqual({
+      "@type": "Organization",
+      name: "Flowers Overseas",
+      url: BASE.baseUrl,
+      logo: `${BASE.baseUrl}${ORGANIZATION_LOGO_PATH}`,
+      legalName: "Flowers Overseas LLC",
       address: {
-        lines: ["Narva mnt 5"],
-        postalCode: "10117",
-        city: "Tallinn",
-        countryIso2: "EE",
+        "@type": "PostalAddress",
+        streetAddress: "30 N Gould St Ste R",
+        addressLocality: "Sheridan",
+        addressRegion: "WY",
+        postalCode: "82801",
+        addressCountry: "US",
       },
-      supportEmail: "help@flowersoverseas.com",
     });
-    const node = organization(registered, {
+    expect(JSON.stringify(node)).not.toMatch(
+      /vatID|taxID|founder|employee|member|contactPoint|Person|LocalBusiness/u,
+    );
+  });
+
+  it("follows a legalName fixture, and gains vatID and sameAs only when given (AC-36 (e))", () => {
+    const renamed = CompanySchema.parse({
+      ...COMPANY,
+      legalName: "Renamed LLC",
+    });
+    expect(organization(renamed, BASE)["legalName"]).toBe("Renamed LLC");
+    const withVat = CompanySchema.parse({ ...COMPANY, vatId: "PL1234567890" });
+    const node = organization(withVat, {
       ...BASE,
       sameAs: ["https://www.linkedin.com/company/flowersoverseas"],
     });
-
     expect(Object.keys(node).sort()).toEqual([
       "@type",
       "address",
+      "legalName",
       "logo",
       "name",
       "sameAs",
       "url",
       "vatID",
     ]);
-    expect(node["vatID"]).toBe("EE102000000");
-    expect(node["address"]).toMatchObject({
-      "@type": "PostalAddress",
-      addressCountry: "EE",
-      addressLocality: "Tallinn",
-      postalCode: "10117",
-      streetAddress: "Narva mnt 5",
-    });
+    expect(node["vatID"]).toBe("PL1234567890");
   });
 
   it("never announces a profile it was not given", () => {

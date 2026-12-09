@@ -152,20 +152,33 @@ function CompanyBlock({
 }): ReactElement | null {
   const company = view.company;
   if (company === undefined) return null;
-  const text = company.registered
-    ? label(t, "company.operatedBy", {
-        legalName: company.legalName,
-        address: company.address,
-        registrationNumber: company.registrationNumber,
-      })
-    : // No address, registry, VAT or legal-form field before registration (AC-11).
-      label(t, "infoPages.company.detailsToFollow");
   return (
     <div
       className="bg-card rounded-photo max-w-(--measure) p-[26px] shadow-[inset_0_0_0_1px_var(--color-rule)]"
       data-fo-company-block={company.registered ? "registered" : "unregistered"}
     >
-      <p className="text-ink-2 m-0">{text}</p>
+      {company.registered ? (
+        <>
+          {/* The footer colophon's sentence, then the register (spec 041 AC-36 (b)). */}
+          <p className="text-ink-2 m-0">
+            {label(t, "company.operatedBy", {
+              legalName: company.legalName,
+              address: company.address,
+              registrationNumber: company.registrationNumber,
+            })}
+          </p>
+          <p className="text-ink-2 m-0 mt-[8px] text-sm">
+            {label(t, "infoPages.company.register", {
+              registryName: company.registryName,
+            })}
+          </p>
+        </>
+      ) : (
+        // No address, registry, VAT or legal-form field before registration (AC-11).
+        <p className="text-ink-2 m-0">
+          {label(t, "infoPages.company.detailsToFollow")}
+        </p>
+      )}
     </div>
   );
 }

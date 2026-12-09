@@ -61,6 +61,7 @@ const PINNED_EXPORTS = [
   "MessagesSchema",
   "MoneySchema",
   "formatAddressBlock",
+  "formatAddressLine",
   "normalisePostcode",
   "postcodeRegex",
   "collator",

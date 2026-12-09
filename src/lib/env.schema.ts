@@ -499,6 +499,19 @@ export const serverEnvSchema = z.object({
    */
   RISK_HASH_KEY: z.preprocess(emptyToUndefined, base64Key32.optional()),
   /**
+   * The company's US Employer Identification Number (spec 041 §14 A-founder-2026-10-23 clause 6,
+   * AC-37, AC-40; ADR-0021): `NN-NNNNNNN`, optional, absent until the IRS issues it. Kept out of
+   * the public repository and out of `CompanySchema`, so no page, view model, JSON-LD node or log
+   * line can reach it; nothing but this schema reads it today. Not secret, but never displayed.
+   */
+  COMPANY_US_EIN: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^\d{2}-\d{7}$/u, "must be an EIN such as `12-3456789`")
+      .optional(),
+  ),
+  /**
    * The key of the card fingerprint HMAC (spec 050 §5.1 `payment.card_fingerprint_hmac`, AC-47;
    * TASK-484): at least 32 bytes (`openssl rand -hex 32`), different per environment. The
    * provider's card fingerprint reaches the database only as HMAC-SHA-256 under this key, for the

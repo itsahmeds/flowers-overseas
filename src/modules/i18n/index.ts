@@ -210,7 +210,9 @@ export {
   AddressInputSchema,
   type PostcodeRejection,
   type PostcodeResult,
+  type RegisteredAddressInput,
   formatAddressBlock,
+  formatAddressLine,
   normalisePostcode,
   postcodeRegex,
 } from "./address.ts";

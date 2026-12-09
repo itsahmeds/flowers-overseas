@@ -738,8 +738,9 @@ describe("T-41: B4 for Anna Kowalska in Kraków, delivered 11:42 on 17 October 2
       "Delivered. Your flowers reached Kraków at 11:42 on Saturday 17 October. Delivered to Anna Track your order",
     );
     expect(hrefs(b4.html)).toStrictEqual([ORDER.trackingUrl]);
+    // `\brate\b`: the footer's trader identity ("Operated by …", spec 041 AC-36) is not a rating ask.
     expect(everything(b4)).not.toMatch(
-      /rate|review|star|discount|send again|again|product|Amber/iu,
+      /\brat(?:e|ing)\b|review|star|discount|send again|again|product|Amber/iu,
     );
   });
 

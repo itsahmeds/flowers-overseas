@@ -4855,6 +4855,10 @@
     "source": "machine",
     "sourceHash": "e09f110fb9b813c271ecfcec47ed62ecb498435b8c4ca19c256178b379798500"
   },
+  "infoPages.company.register": {
+    "source": "machine",
+    "sourceHash": "6000f14997b7dafd996f0d4c01208ba11597fb3075cd4fab7dc439d589e89d9b"
+  },
   "infoPages.contact.body": {
     "source": "machine",
     "sourceHash": "8382f721141b299037f002dab96f94fa875e4e82d808f928e0ddff0d2d02acf0"
@@ -4890,6 +4894,14 @@
   "infoPages.legal.changeLog": {
     "source": "machine",
     "sourceHash": "1bcbf1dcad4ffe4950cdae6b868f8a81fabe5f9da2d92abc3cef577e25fee639"
+  },
+  "infoPages.legal.representativeEu": {
+    "source": "machine",
+    "sourceHash": "f8a7b10f51b0d5229a8e5c90675e15a259f041dd78e6458d0e009ec03b837f39"
+  },
+  "infoPages.legal.representativeUk": {
+    "source": "machine",
+    "sourceHash": "c9dbef43c8a54a6895c25463d56509e4287338712fc9d68c63b46b1b54e1c0a2"
   },
   "infoPages.legal.contents": {
     "source": "machine",
