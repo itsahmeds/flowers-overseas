@@ -33,6 +33,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: specs fixed (`country-shop` and `payment-states` settle every image in `main`; page mode promotes started lazy images to eager for the laptop shots). Next: `visual:baselines` run on the PR, look, commit.
+- 2026-12-10: run 48386860649 (145 passed): country-shop-mobile and the five laptop shots good; the 30 payment shots still had an empty box. Cause: the harness order has `sku: null`, so no photo exists to wait for. Fixture now carries `FO-BQ-001` (en-gb, pl get the photo; ar-XB has no alt by rule, so its box stays empty). Re-run 48390300174.
 
 ## Result
 
