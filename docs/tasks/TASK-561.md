@@ -32,11 +32,24 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-- 2026-12-09: `inDefaultOrder` ranks against the whole `curatedProducts()` list; two TASK-561 cases in `tests/unit/margin-listing-order.test.tsx`, red on main. Next: regenerate the listing schema fixtures.
+- 2026-12-09: `inDefaultOrder` ranks against the whole `curatedProducts()` list; two TASK-561 cases in `tests/unit/margin-listing-order.test.tsx`, red on main. 
+- 2026-12-09: three listing schema fixtures regenerated; plants page last two cards now Olive Sapling, Peace Lily (unit + e2e). Gates green; PR 714 ready.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR #714. `inDefaultOrder` (`src/modules/catalog/listing.ts`) now ranks a country page's products
+against the country's whole `curatedProducts()` order, not its first `products.length` places, so
+every category and occasion card holds its real curation position; "Our order" stays band,
+photograph, curation, SKU, and the shop root (already the whole list) and the price-sorted fixture
+do not move. Tests: unit, two new cases in `tests/unit/margin-listing-order.test.tsx` (Poland
+roses and Mother's Day: country larger than the page, more than one card beyond place N, cards
+equal photograph-first whole-country curation), red on `main` at 77d4139. Fixtures updated on
+purpose: `tests/fixtures/seo/schema/listing-country-category.json`, `…-category-page-2.json`,
+`…-country-occasion.json` (regenerated with `WRITE_SCHEMA_FIXTURES=1`); the plants page's last
+two cards are now Olive Sapling, Peace Lily in `tests/unit/catalog-photo-first.test.tsx` and
+`tests/e2e/photographs-first.spec.ts`. No build run (order only, no markup change).
 
-_Pending._
+Carry-forward: the Linux visual baselines of the country category and occasion pages
+(`country-category-desktop`, `country-occasion-desktop`, `laptop-country-category`, and any other
+that shows these grids) show the old card order; the `visual:baselines` label is on the PR, and
+its artifact must be committed before `visual` passes.
