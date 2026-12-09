@@ -33,6 +33,7 @@ import { z } from "zod";
 
 import { addressFormat } from "./address-formats.ts";
 import { TRADING_NAME } from "./company.data.ts";
+import { EEA_COUNTRIES } from "./risk.ts";
 
 /** A dotted `company.*` message key. */
 const MessageKeySchema = z
@@ -82,39 +83,17 @@ export const RegisteredAddressSchema = z
 
 export type RegisteredAddress = z.infer<typeof RegisteredAddressSchema>;
 
+/** The EEA states outside the EU: Iceland, Liechtenstein, Norway. */
+const EEA_ONLY: readonly string[] = ["IS", "LI", "NO"];
+
 /**
  * EU member states, ISO 3166-1 alpha-2: where an Art. 27 EU representative may be established
- * (GDPR Art. 27(3)).
+ * (GDPR Art. 27(3)). Read from the one legal list of EEA states (`risk.ts`), so no state code is
+ * written twice under `src/` (spec 004 AC-73).
  */
-export const EU_MEMBER_STATES = [
-  "AT",
-  "BE",
-  "BG",
-  "CY",
-  "CZ",
-  "DE",
-  "DK",
-  "EE",
-  "ES",
-  "FI",
-  "FR",
-  "GR",
-  "HR",
-  "HU",
-  "IE",
-  "IT",
-  "LT",
-  "LU",
-  "LV",
-  "MT",
-  "NL",
-  "PL",
-  "PT",
-  "RO",
-  "SE",
-  "SI",
-  "SK",
-] as const;
+export const EU_MEMBER_STATES = EEA_COUNTRIES.filter(
+  (code) => !EEA_ONLY.includes(code),
+);
 
 /**
  * The prefixes a VAT identification number is issued under: each member state's ISO code except

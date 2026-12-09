@@ -639,6 +639,10 @@ describe("the shipped catalogues and manifests", () => {
     "forFlorists.sent.h1",
     "forFlorists.sent.title",
     "forFlorists.sent.walkthrough",
+    // Spec 041 AC-36, AC-39's register line and Art. 27 representative headings (TASK-559, PR 710).
+    "infoPages.company.register",
+    "infoPages.legal.representativeEu",
+    "infoPages.legal.representativeUk",
     // Spec 018 §7's invoice PDF wording (TASK-342), awaiting the founder's exact-text approval.
     "invoice.label.buyer",
     "invoice.label.corrects",

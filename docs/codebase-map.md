@@ -272,9 +272,14 @@ task actually touches.
 | `[locale]/@header/-search/page.tsx` | The search page's header, holding the searched… | 045 |
 | `[locale]/@header/[segment]/[child]/[grandchild]/page.tsx` | The header at depth 4, `/{locale}/{segment}/{chi… | 043 |
 | `[locale]/@header/[segment]/[child]/page.tsx` | The header at depth 3, `/{locale}/{segment}/{chi… | 043 |
+| `[locale]/@header/[segment]/blumen-abo/page.tsx` | The header of `/{locale}/{country}/blumen-abo`,… | 049 |
+| `[locale]/@header/[segment]/flower-subscription/page.tsx` | The header of `/{locale}/{country}/flower-subscr… | 049 |
 | `[locale]/@header/[segment]/page.tsx` | The header at depth 2, `/{locale}/{segment}`:… | 043 |
+| `[locale]/@header/[segment]/subskrypcja-kwiatow/page.tsx` | The header of `/{locale}/{country}/subskrypcja-k… | 049 |
 | `[locale]/@header/blumen-fuer-firmen/gesendet/page.tsx` | The header of `/{locale}/blumen-fuer-firmen/gese… | 043 |
+| `[locale]/@header/blumen-fuer-firmen/page.tsx` | The header of `/{locale}/blumen-fuer-firmen`,… | 043 |
 | `[locale]/@header/boom/page.tsx` | The header of the `boom` test route: out of… | 043 |
+| `[locale]/@header/corporate-flowers/page.tsx` | The header of `/{locale}/corporate-flowers`,… | 043 |
 | `[locale]/@header/corporate-flowers/sent/page.tsx` | The header of `/{locale}/corporate-flowers/sent`… | 043 |
 | `[locale]/@header/default.tsx` | The `@header` slot's fallback: the… | 043 |
 | `[locale]/@header/dla-kwiaciarni/zglos-sie/page.tsx` | The header of `/{locale}/dla-kwiaciarni/zglos-si… | 043 |
@@ -283,6 +288,7 @@ task actually touches.
 | `[locale]/@header/for-florists/apply/sent/page.tsx` | The header of `/{locale}/for-florists/apply/sent… | 043 |
 | `[locale]/@header/fuer-floristen/bewerben/gesendet/page.tsx` | The header of `/{locale}/fuer-floristen/bewerben… | 043 |
 | `[locale]/@header/fuer-floristen/bewerben/page.tsx` | The header of `/{locale}/fuer-floristen/bewerben… | 043 |
+| `[locale]/@header/kwiaty-dla-firm/page.tsx` | The header of `/{locale}/kwiaty-dla-firm`, the… | 043 |
 | `[locale]/@header/kwiaty-dla-firm/wyslano/page.tsx` | The header of `/{locale}/kwiaty-dla-firm/wyslano… | 043 |
 | `[locale]/@header/page.tsx` | The locale home's header: out of context, and… | 043 |
 | `[locale]/@switcher/-product/[segment]/[child]/[grandchild]/page.tsx` | Product page language links | 003 |

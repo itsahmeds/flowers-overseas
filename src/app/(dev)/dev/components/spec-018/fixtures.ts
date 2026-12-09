@@ -18,6 +18,7 @@ import {
   type ConfirmationBlock,
   ConfirmationBlockSchema,
   foldTimeline,
+  orderReference,
   postPurchaseSteps,
   type TrackingView,
   TrackingViewSchema,
@@ -30,8 +31,9 @@ import type {
 import type { PrivacyHistoryRow } from "../../../../[locale]/(account)/account/privacy/PrivacyView";
 
 const ZONE = "Europe/Warsaw";
-const REFERENCE = "FO-AB12-CD34";
-const ORDER_ID = "6f1d3c2a-8b4e-4c1d-9a7f-2e5b8c9d0a11";
+/** Its first 40 bits spell the board's reference (AB12 CD34) through the one builder (AC-45). */
+const ORDER_ID = "52c22634-64e4-4c1d-9a7f-2e5b8c9d0a11";
+const REFERENCE = orderReference(ORDER_ID);
 const PURCHASE_ID = "7a2e4d3b-9c5f-4d2e-8b8a-3f6c9d0e1b22";
 const INVOICE_ID = "8b3f5e4c-ad60-4e3f-9c9b-4a7dae1f2c33";
 const CREDIT_ID = "9c406f5d-be71-4f40-8dac-5b8ebf203d44";
