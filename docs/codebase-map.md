@@ -131,6 +131,9 @@ task actually touches.
 | `(dev)/dev/components/payment-states.ts` | Fixtures for `/dev/components/payments/{locale}/… | 013 |
 | `(dev)/dev/components/payments/[locale]/[segment]/page.tsx` | `/dev/components/payments/{locale}/{state}`:… | 013 |
 | `(dev)/dev/components/product.ts` | The gallery's fixtures for spec 009's six… | 009 |
+| `(dev)/dev/components/spec-011/[surface]/page.tsx` | `/dev/components/spec-011/{surface}`: spec… | 011 |
+| `(dev)/dev/components/spec-011/fixtures.ts` | The spec 011 fixture surfaces' data: a demo… | 011 |
+| `(dev)/dev/components/spec-011/surfaces.ts` | The spec 011 signed-in fixture surfaces, by name | 011 |
 | `(dev)/dev/components/spec-018/[locale]/[surface]/page.tsx` | `/dev/components/spec-018/{locale}/{surface}`:… | 018 |
 | `(dev)/dev/components/spec-018/fixtures.ts` | The spec 018 fixture data: the view models the… | 018 |
 | `(dev)/dev/components/spec-018/surfaces.ts` | The spec 018 fixture surfaces, by name | 018 |
@@ -511,6 +514,7 @@ task actually touches.
 | `robots.ts` | `robots.txt` | 001 |
 | `sitemap.xml/route.ts` | `GET /sitemap.xml` — the sitemap index (spec… | 007 |
 | `sitemaps/[locale]/[child]/route.ts` | `GET /sitemaps/{locale}/{index\|static\|corridor… | 007 |
+| `vendor/InboxView.tsx` | The florist inbox list's body over its read… | 011 |
 | `vendor/actions.ts` | The florist action posts' shared plumbing:… | 011 |
 | `vendor/api/auth/[...nextauth]/route.ts` | Every florist Auth.js endpoint answers 404 | 011 |
 | `vendor/api/auth/confirm/route.ts` | POST: confirm the florist sign-in, use the… | 011 |
@@ -527,8 +531,10 @@ task actually touches.
 | `vendor/days/page.tsx` | GET {base}/days: the florist's next 60 days,… | 024 |
 | `vendor/layout.tsx` | Florist document: the member's language, noindex | 011 |
 | `vendor/not-found.tsx` | The florist tree's 404: an order that is not… | 011 |
+| `vendor/orders/[assignmentId]/OrderView.tsx` | One florist order's body at its stage, with its… | 011 |
 | `vendor/orders/[assignmentId]/decline/page.tsx` | GET {base}/orders/{assignmentId}/decline: why… | 011 |
 | `vendor/orders/[assignmentId]/page.tsx` | GET {base}/orders/{assignmentId}: one florist… | 011 |
+| `vendor/orders/[assignmentId]/photo/PhotoView.tsx` | The delivery photo step's body, shared by the… | 011 |
 | `vendor/orders/[assignmentId]/photo/page.tsx` | GET {base}/orders/{assignmentId}/photo: the… | 011 |
 | `vendor/page.tsx` | GET {base}: the florist inbox list (signed in;… | 011 |
 | `vendor/request.ts` | The florist request's context and language,… | 011 |
@@ -619,12 +625,12 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 692 |
+| `tests/unit/` | 693 |
 | `tests/integration/` | 178 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |
-| `tests/a11y/` | 22 |
-| `tests/visual/` | 27 |
+| `tests/a11y/` | 23 |
+| `tests/visual/` | 28 |
 | `tests/dev-os/` | 1 |
 | `tests/fixtures/` | 387 |
 | `tests/msw/` | 4 |
