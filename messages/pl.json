@@ -1777,6 +1777,8 @@
         "uk": "Applies to buyers in the United Kingdom"
       },
       "changeLog": "What changed",
+      "representativeEu": "Nasz przedstawiciel w Unii Europejskiej",
+      "representativeUk": "Nasz przedstawiciel w Zjednoczonym Królestwie",
       "contents": "Contents",
       "inForce": "In force",
       "inForceSince": "In force since {date}",

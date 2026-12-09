@@ -1371,7 +1371,9 @@
         "uk": "Applies to buyers in the United Kingdom"
       },
       "contents": "Contents",
-      "changeLog": "What changed"
+      "changeLog": "What changed",
+      "representativeEu": "Our representative in the European Union",
+      "representativeUk": "Our representative in the United Kingdom"
     },
     "cookies": {
       "change": "Change cookie settings"

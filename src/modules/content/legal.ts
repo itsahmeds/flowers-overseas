@@ -105,6 +105,29 @@ export interface ImprintFactsView {
   readonly telHref: string;
 }
 
+/** The two Art. 27 headings (spec 041 §14 A-founder-2026-10-23 "Review state"). */
+const REPRESENTATIVE_HEADING = {
+  eu: "infoPages.legal.representativeEu",
+  uk: "infoPages.legal.representativeUk",
+} as const;
+
+/**
+ * A GDPR Art. 27 representative as the privacy notice prints it (clause 5): the `en` (EU) notice
+ * prints the `eu` entry, the `en-gb` (UK) notice the `uk` entry, each only once appointed. The
+ * labels are the imprint's Name, Address and Email labels of the same locale.
+ */
+export interface GdprRepresentativeView {
+  readonly headingKey: (typeof REPRESENTATIVE_HEADING)[keyof typeof REPRESENTATIVE_HEADING];
+  readonly name: string;
+  /** One line, as the colophon prints an address (`formatAddressLine()`). */
+  readonly address: string;
+  readonly email: string;
+  readonly labels: Pick<FactsLabels, "name" | "address" | "email">;
+}
+
+/** The section the representative follows: the controller's own, "Who is responsible". */
+const CONTROLLER_SECTION_ID = "who-is-responsible";
+
 /** The controller sentence's two data slots (`company.controller`, AC-29). */
 export interface ControllerView {
   readonly name: string;
@@ -122,6 +145,8 @@ export type LegalBlockView =
   | { readonly kind: "reopen" }
   | { readonly kind: "controller" }
   | { readonly kind: "facts" }
+  /** The privacy notice's Art. 27 representative, only once appointed (clause 5). */
+  | { readonly kind: "gdprRepresentative" }
   /** The referral terms' amounts per currency; the route passes the rows (spec 050 AC-40). */
   | { readonly kind: "amounts" }
   /** The link that replaces the interim sections once the privacy notice exists (AC-29). */
@@ -171,6 +196,8 @@ export interface LegalDocumentView {
   readonly controller: ControllerView | undefined;
   readonly facts: ImprintFactsView | undefined;
   readonly factsLabels: FactsLabels | undefined;
+  /** The privacy notice's representative for its regime; absent until one is appointed. */
+  readonly gdprRepresentative: GdprRepresentativeView | undefined;
   readonly amountsLabels: AmountsLabels | undefined;
   /**
    * The referral terms' amounts: no database is read here, so the route fills them from
@@ -275,6 +302,37 @@ function blockView(block: LegalBlock, source: SlotSource): LegalBlockView {
   }
 }
 
+/**
+ * The regime's Art. 27 representative, or `undefined` while none is appointed: then no heading,
+ * no sentence and no label claims one (clause 5).
+ */
+function gdprRepresentativeView(
+  company: Company,
+  regime: "eu" | "uk",
+  locale: string,
+  options: InfoPageOptions,
+): GdprRepresentativeView | undefined {
+  const entry = company.gdprRepresentatives?.[regime];
+  if (entry === undefined) return undefined;
+  const labels = legalFile("imprint", locale, options)?.content.labels?.facts;
+  if (labels === undefined) {
+    throw new Error(
+      `the imprint in ${locale} has no facts labels for the Art. 27 representative (spec 041 AC-39)`,
+    );
+  }
+  return {
+    headingKey: REPRESENTATIVE_HEADING[regime],
+    name: entry.name,
+    address: formatAddressLine(entry.address, locale as LocaleCode),
+    email: entry.email,
+    labels: {
+      name: labels.name,
+      address: labels.address,
+      email: labels.email,
+    },
+  };
+}
+
 function linkHref(
   to: InfoLinkTarget,
   locale: string,
@@ -315,6 +373,10 @@ export function legalDocumentView(
     ? infoPagePath("privacy", locale)
     : undefined;
   const interim = new Set(doc.interim?.sections ?? []);
+  const gdprRepresentative =
+    pageId === "privacy"
+      ? gdprRepresentativeView(company, doc.regime, locale, options)
+      : undefined;
   const sections: LegalSectionView[] = [];
   let replaced = false;
   for (const section of legalBody(file.body, pageId).sections) {
@@ -329,12 +391,16 @@ export function legalDocumentView(
       }
       continue;
     }
+    const blocks = section.blocks.map((block) =>
+      blockView(block, { company, locale, where }),
+    );
     sections.push({
       id: section.id,
       heading: section.heading,
-      blocks: section.blocks.map((block) =>
-        blockView(block, { company, locale, where }),
-      ),
+      blocks:
+        gdprRepresentative !== undefined && section.id === CONTROLLER_SECTION_ID
+          ? [...blocks, { kind: "gdprRepresentative" }]
+          : blocks,
     });
   }
   const has = (kind: LegalBlockView["kind"]) =>
@@ -424,6 +490,7 @@ export function legalDocumentView(
       : undefined,
     facts,
     factsLabels: doc.labels?.facts,
+    gdprRepresentative,
     amountsLabels: doc.labels?.amounts,
     breadcrumb: [
       {

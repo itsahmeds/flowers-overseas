@@ -68,26 +68,18 @@ const LEGAL = [
 ] as const;
 
 /**
- * A complete trader identity (spec 041 §14 A-founder-2026-10-23's facts; the VAT ID is a fixture
- * value, since none is issued, and main's schema still asks for one when `registered` is true).
+ * A complete trader identity: the committed Flowers Overseas LLC (spec 041 §14
+ * A-founder-2026-10-23) plus a support mailbox, and a fixture VAT ID (none is issued) so the VAT
+ * row's both states are reachable.
  */
-const REGISTERED: Company = CompanySchema.parse({
+const REGISTERED_NO_VAT: Company = CompanySchema.parse({
   ...COMPANY,
-  registered: true,
-  legalName: "Flowers Overseas LLC",
-  registryName: "Wyoming Secretary of State",
-  registrationNumber: "2026-002113883",
-  vatId: "PL1234567890",
-  address: {
-    lines: ["30 N Gould St Ste R"],
-    postalCode: "82801",
-    city: "Sheridan",
-    countryIso2: "US",
-  },
   supportEmail: "help@example.com",
 });
-/** The same company with no VAT ID issued: the shape the company-identity task will commit. */
-const REGISTERED_NO_VAT: Company = { ...REGISTERED, vatId: undefined };
+const REGISTERED: Company = CompanySchema.parse({
+  ...REGISTERED_NO_VAT,
+  vatId: "PL1234567890",
+});
 const WITH_COMPANY = { company: REGISTERED } as const;
 
 const INDEXING: DeploymentDescriptor = {
@@ -418,7 +410,7 @@ describe("T-11 / AC-11, AC-39: the imprint under a complete trader identity", ()
       legalName: "Flowers Overseas LLC",
       registryName: "Wyoming Secretary of State",
       registrationNumber: "2026-002113883",
-      address: "30 N Gould St Ste R, 82801, Sheridan",
+      address: "30 N Gould St Ste R, Sheridan, WY 82801, United States",
       vatId: undefined,
       supportEmail: "help@example.com",
       phoneDisplay: "+1 (213) 592-5150",
@@ -429,7 +421,7 @@ describe("T-11 / AC-11, AC-39: the imprint under a complete trader identity", ()
       "Flowers Overseas LLC",
       "Wyoming Secretary of State",
       "2026-002113883",
-      "30 N Gould St Ste R, 82801, Sheridan",
+      "30 N Gould St Ste R, Sheridan, WY 82801, United States",
       'href="mailto:help@example.com"',
       'href="tel:+12135925150"',
     ]) {
@@ -465,6 +457,122 @@ describe("T-11 / AC-11, AC-39: the imprint under a complete trader identity", ()
         /\bAKI\b|Andmekaitse|Estonia|Estonian|OÜ/u,
       );
     }
+  });
+});
+
+describe("T-40 / AC-39 (b) to (d), AC-29: the privacy notice and the Art. 27 slots", () => {
+  const rep = (countryIso2: string) => ({
+    name:
+      countryIso2 === "GB" ? "Example UK Rep Ltd" : "Example EU Rep sp. z o.o.",
+    address:
+      countryIso2 === "GB"
+        ? {
+            lines: ["1 Example Street"],
+            postalCode: "SW1A 1AA",
+            city: "London",
+            countryIso2,
+          }
+        : {
+            lines: ["ul. Przykładowa 1"],
+            postalCode: "00-001",
+            city: "Warszawa",
+            countryIso2,
+          },
+    email: countryIso2 === "GB" ? "uk-rep@example.com" : "eu-rep@example.com",
+    appointedOn: "2026-12-01",
+  });
+  const withReps = (reps: Record<string, ReturnType<typeof rep>>) => ({
+    company: CompanySchema.parse({
+      ...REGISTERED_NO_VAT,
+      gdprRepresentatives: reps,
+    }),
+  });
+  const html = (locale: string, options = { company: REGISTERED_NO_VAT }) =>
+    render(<LegalDocumentPage view={view("privacy", locale, options)} />);
+
+  it.each(ENGLISH)(
+    "%s names Flowers Overseas LLC as controller with its facts, and no person (b)",
+    (locale) => {
+      const page = html(locale);
+      for (const fact of [
+        "Flowers Overseas LLC runs this website",
+        "Wyoming Secretary of State",
+        "2026-002113883",
+        "30 N Gould St Ste R, Sheridan, WY 82801, United States",
+        "+1 (213) 592-5150",
+        "help@example.com",
+      ]) {
+        expect(page, fact).toContain(fact);
+      }
+      expect(page).not.toMatch(/Hameed|Sheikh|Tahoor/u);
+    },
+  );
+
+  it.each(ENGLISH)(
+    "%s has no representative section, Art. 27 or representative sentence while none is appointed (c)",
+    (locale) => {
+      const page = html(locale);
+      expect(page).not.toMatch(/Art\. 27|representative/iu);
+      expect(page).not.toContain("data-fo-gdpr-representative");
+      expect(
+        view("privacy", locale, { company: REGISTERED_NO_VAT })
+          .gdprRepresentative,
+      ).toBeUndefined();
+    },
+  );
+
+  it("an EU entry renders under the EU heading in en only; a UK entry under the UK heading in en-gb only (c)", () => {
+    const eu = withReps({ eu: rep("PL") });
+    const enEu = html("en", eu);
+    expect(enEu).toMatch(
+      /data-fo-gdpr-representative(?:(?!<\/dl>).)*Our representative in the European Union(?:(?!<\/dl>).)*Example EU Rep sp\. z o\.o\.(?:(?!<\/dl>).)*ul\. Przykładowa 1, 00-001 Warszawa, Poland(?:(?!<\/dl>).)*mailto:eu-rep@example\.com/su,
+    );
+    expect(html("en-gb", eu)).not.toContain("data-fo-gdpr-representative");
+
+    const uk = withReps({ uk: rep("GB") });
+    expect(html("en", uk)).not.toContain("data-fo-gdpr-representative");
+    const gbUk = html("en-gb", uk);
+    expect(gbUk).toContain("Our representative in the United Kingdom");
+    expect(gbUk).toContain(
+      "1 Example Street, London, SW1A 1AA, United Kingdom",
+    );
+    expect(gbUk).not.toContain("Our representative in the European Union");
+
+    const both = withReps({ eu: rep("PL"), uk: rep("GB") });
+    expect(
+      html("en", both).match(/data-fo-gdpr-representative/gu),
+    ).toHaveLength(1);
+    expect(html("en", both)).not.toContain("Example UK Rep Ltd");
+    expect(
+      html("en-gb", both).match(/data-fo-gdpr-representative/gu),
+    ).toHaveLength(1);
+    expect(html("en-gb", both)).not.toContain("Example EU Rep");
+  });
+
+  it("puts the representative inside the controller's section, after its prose", () => {
+    const sections = view(
+      "privacy",
+      "en",
+      withReps({ eu: rep("PL") }),
+    ).sections;
+    const responsible = sections.find(
+      (section) => section.id === "who-is-responsible",
+    );
+    expect(responsible?.blocks.at(-1)).toEqual({ kind: "gdprRepresentative" });
+    expect(
+      sections.filter((section) =>
+        section.blocks.some((block) => block.kind === "gdprRepresentative"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("the complaint line names the authority where you live or work, with the UODO and the ICO (d)", () => {
+    const COMPLAINT =
+      /the data protection authority where you live or work: for example,?(?: the UODO in Poland or, in the UK, the ICO| in the UK, the Information Commissioner's Office \(ICO\), or the UODO in Poland)/u;
+    for (const locale of ENGLISH) {
+      expect(source(`legal/${locale}/privacy.md`), locale).toMatch(COMPLAINT);
+    }
+    expect(source("legal/en/cookies.md")).toMatch(COMPLAINT);
   });
 });
 
@@ -802,15 +910,12 @@ describe("T-31 / AC-29: who is responsible, until the privacy notice exists", ()
   };
 
   it("consentView carries the controller sentence with the company's name and number, and no link", () => {
+    // AC-29 as amended: `{name}` is `legalName`, never a person.
     const projected = consentView(translate);
     expect(projected.controller).toEqual({
       kind: "sentence",
-      text: "This website is run by Flowers Overseas. For questions about your cookie choices or your personal data, call or WhatsApp +1 (213) 592-5150.",
+      text: "This website is run by Flowers Overseas LLC. For questions about your cookie choices or your personal data, call or WhatsApp +1 (213) 592-5150.",
     });
-    const registered = consentView(translate, { company: REGISTERED });
-    expect(registered.controller.text).toContain(
-      "This website is run by Flowers Overseas LLC.",
-    );
     expect(JSON.stringify(projected.controller)).not.toMatch(
       /Hameed|Sheikh|href|Gould|82801/u,
     );
@@ -833,12 +938,12 @@ describe("T-31 / AC-29: who is responsible, until the privacy notice exists", ()
     expect(ids).toContain("who-is-responsible");
     expect(ids).toContain("what-else-this-website-records");
     expect(cookies.controller).toEqual({
-      name: "Flowers Overseas",
+      name: "Flowers Overseas LLC",
       phone: "+1 (213) 592-5150",
     });
     const html = render(<LegalDocumentPage view={cookies} />);
     expect(html).toContain(
-      "This website is run by Flowers Overseas. For questions about your cookie choices or your personal data, call or WhatsApp +1 (213) 592-5150.",
+      "This website is run by Flowers Overseas LLC. For questions about your cookie choices or your personal data, call or WhatsApp +1 (213) 592-5150.",
     );
     expect(html).not.toContain("data-fo-privacy-link");
   });

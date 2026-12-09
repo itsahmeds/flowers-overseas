@@ -70,24 +70,12 @@ const INDEXING: DeploymentDescriptor = {
 };
 
 /**
- * A complete trader identity (the facts of spec 041 §14 A-founder-2026-10-23; main's schema still
- * asks for a VAT ID when `registered` is true, so it carries the fixture value
- * `tests/unit/legal-pages.test.tsx` uses): imprint, terms and privacy exist (AC-2).
+ * A complete trader identity: the committed Flowers Overseas LLC (spec 041 §14
+ * A-founder-2026-10-23) plus a support mailbox, so imprint, terms and privacy exist (AC-2).
  */
 const WITH_MAILBOX: { readonly company: Company } = {
   company: CompanySchema.parse({
     ...COMPANY,
-    registered: true,
-    legalName: "Flowers Overseas LLC",
-    registryName: "Wyoming Secretary of State",
-    registrationNumber: "2026-002113883",
-    vatId: "PL1234567890",
-    address: {
-      lines: ["30 N Gould St Ste R"],
-      postalCode: "82801",
-      city: "Sheridan",
-      countryIso2: "US",
-    },
     supportEmail: "help@example.com",
   }),
 };

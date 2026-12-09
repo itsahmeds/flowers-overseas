@@ -1,4 +1,24 @@
 # Record of Processing Activities (GDPR Art. 30)
+
+## Controller (Art. 30(1)(a))
+
+| Field | Value |
+|---|---|
+| Controller | **Flowers Overseas LLC**, a Wyoming limited liability company (ADR-0021, superseding ADR-0004) |
+| Register and number | Wyoming Secretary of State, Original ID 2026-002113883, filed 23 October 2026 |
+| Registered address | 30 N Gould St Ste R, Sheridan, WY 82801, United States (the registered agent's address, which is also the principal office on the certificate; ⚖️ the lawyer confirms it meets CRD Art. 6(1)(c), spec 041 §14 A-founder-2026-10-23 clause 7c) |
+| Contact | Phone and WhatsApp +1 (213) 592-5150. No support email yet (spec 041 Q-23a) |
+| EU representative (GDPR Art. 27) | **Not appointed.** ⚖️ The lawyer decides whether it must exist now or before the first real order (clause 5) |
+| UK representative (UK GDPR Art. 27) | **Not appointed.** ⚖️ As above; `plan/07` §11 lists it as a Phase 1 item |
+| Data protection officer | None designated |
+
+The person who runs the company is recorded internally (ADR-0021 and the founder's own records),
+never in this public repository's committed config nor on the site (clause 4).
+`src/config/company.ts` is the one source every public surface reads; a change to the controller
+starts there and here in the same pull request.
+
+## Processing activities
+
 Updated by the reviewer whenever a spec adds or changes a data flow. Source of truth for the privacy policy's tables. See `plan/07-compliance.md` §1.2 for the initial flows.
 
 **Cookies and client storage:** `cookie-register.md` in this directory is the register of every
@@ -153,6 +173,7 @@ until the corresponding file exists in this directory.
 | Stripe (rows 11, 24, 48, 49, 50) | Stripe Data Processing Agreement, part of the Stripe Services Agreement | **Not accepted, not filed.** No Stripe account exists; no payment reaches Stripe until the founder sets the keys (spec 013 §12) | Founder: accept it with the account (spec 013 §12 founder action 7), save the executed copy as `docs/compliance/dpa-stripe.pdf`, and confirm the contracting Stripe entity and the transfer mechanism in row 49 |
 | Resend (rows 13 to 17, 42) | Resend Data Processing Agreement, EU region | **Not filed** in this directory; whether it was accepted with the account is the founder's to confirm. No email leaves the app until `MAILER=resend` and `RESEND_API_KEY` are set in Railway | Founder: accept it if not yet accepted (spec 012 §12 founder action 2) and save it as `docs/compliance/dpa-resend.pdf` |
 | GitHub, Inc. (row 40) | GitHub Customer Agreement and its Data Protection Agreement (covers Actions) | **Not confirmed, not filed.** Inert until the founder sets the `db-backup` workflow's secrets; a dry run without them dumps only a database the job seeds itself | Founder: confirm the DPA applies to the account, save it as `docs/compliance/dpa-github.pdf`, before setting `DATABASE_URL_UNPOOLED` as a repository secret |
+| Every processor above (Vercel, Railway, Cloudflare, Sentry, Neon) | The terms already accepted, before Flowers Overseas LLC existed | **Open (spec 041 §14 A-founder-2026-10-23 clause 7d).** Whether those acceptances bind the LLC, or have to be re-accepted in its name, is the lawyer's question | ⚖️ Lawyer: rule on it; founder: re-accept in the LLC's name where the lawyer says so and file the executed copies here |
 
 A processor added to the stack without its DPA filed here is a finding, not a detail: Art. 28(3)
 requires the agreement to be in place **before** processing begins, which is why both rows above

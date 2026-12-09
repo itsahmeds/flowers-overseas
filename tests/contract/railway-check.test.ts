@@ -129,7 +129,7 @@ describe("service drift (AC-9, T-10)", () => {
 });
 
 describe("the declared key set (AC-11)", () => {
-  it("is AC-11's 67: the 65 of the env contract plus APP_ENV and NEXT_PUBLIC_APP_ENV", () => {
+  it("is AC-11's 68: the 66 of the env contract plus APP_ENV and NEXT_PUBLIC_APP_ENV", () => {
     // 29 since TASK-200 added QUOTE_SIGNING_SECRET (spec 005 §13 Q5, spec 010 §8); 33 since TASK-217
     // added the sign-in core's AUTH_SECRET, RESEND_API_KEY, EMAIL_FROM and MAILER (spec 012 §2.2);
     // 34 since TASK-337 added SIGNED_LINK_SECRET (spec 018 §5.2, §12 founder action 1); 36 since
@@ -142,14 +142,16 @@ describe("the declared key set (AC-11)", () => {
     // DATABASE_BUILD_URL, PUBLISH_TARGET and RAILWAY_PUBLISH_TOKEN (AC-29); 56 since TASK-479 added
     // BUSINESS_ENQUIRIES_NOTIFY_EMAIL (spec 048 §13 Q7); 57 since TASK-484 added
     // FINGERPRINT_HMAC_KEY; 63 since TASK-413 added the six AUTH_GOOGLE_* and AUTH_APPLE_* keys;
-    // 67 since TASK-500 added the four AIRWALLEX_* keys (TASK-434 caught the count up).
-    expect(CONTRACT_VARIABLE_KEYS).toHaveLength(67);
+    // 67 since TASK-500 added the four AIRWALLEX_* keys (TASK-434 caught the count up); 68 since
+    // TASK-559 added COMPANY_US_EIN (spec 041 §14 A-founder-2026-10-23 clause 6), which no
+    // environment need carry until the IRS issues the number.
+    expect(CONTRACT_VARIABLE_KEYS).toHaveLength(68);
     expect(CONTRACT_VARIABLE_KEYS).toContain("APP_ENV");
     expect(CONTRACT_VARIABLE_KEYS).toContain("NEXT_PUBLIC_APP_ENV");
   });
 
-  it("requires 63 of them: the four Vercel keys are injected, never pasted", () => {
-    expect(REQUIRED_VARIABLE_KEYS).toHaveLength(63);
+  it("requires 64 of them: the four Vercel keys are injected, never pasted", () => {
+    expect(REQUIRED_VARIABLE_KEYS).toHaveLength(64);
     for (const key of PLATFORM_INJECTED_CONTRACT_KEYS) {
       expect(CONTRACT_VARIABLE_KEYS, key).toContain(key);
       expect(REQUIRED_VARIABLE_KEYS, key).not.toContain(key);
