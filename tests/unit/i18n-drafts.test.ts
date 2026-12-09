@@ -624,6 +624,13 @@ const sentences: Record<Drafted, string> = {
   de: flatten(trees.de).get("catalog.floristSentence") ?? "",
   pl: flatten(trees.pl).get("catalog.floristSentence") ?? "",
 };
+/** Each locale's two closing sentences, product and hub (spec 006 §14 A-orchestrator-2026-12-09b). */
+const HUB_KEY = "catalog.hubFloristSentence";
+const EN_CLOSING = { product: EN_SENTENCE, hub: en.get(HUB_KEY) ?? "" };
+const closing: Record<Drafted, { product: string; hub: string }> = {
+  de: { product: sentences.de, hub: flatten(trees.de).get(HUB_KEY) ?? "" },
+  pl: { product: sentences.pl, hub: flatten(trees.pl).get(HUB_KEY) ?? "" },
+};
 const excludedRows = new Set(policy.excludedSeedRows.map((row) => row.key));
 
 function seedRows(locale: Drafted): CopyRow[] {
@@ -777,8 +784,8 @@ describe("T-39: re-runs keep the drafts, and check 10's four faults (AC-39)", ()
       const report = draftCopyLocale({
         root: repoRoot,
         locale,
-        floristSentence: sentences[locale],
-        sourceFloristSentence: EN_SENTENCE,
+        closingSentences: closing[locale],
+        sourceClosingSentences: EN_CLOSING,
         dryRun: true,
       });
       for (const file of report.files)
@@ -806,8 +813,8 @@ describe("T-39: re-runs keep the drafts, and check 10's four faults (AC-39)", ()
     draftCopyLocale({
       root,
       locale: "de",
-      floristSentence: sentences.de,
-      sourceFloristSentence: EN_SENTENCE,
+      closingSentences: closing.de,
+      sourceClosingSentences: EN_CLOSING,
     });
     const kept = JSON.parse(readFileSync(path, "utf8")) as { rows: CopyRow[] };
     expect(kept.rows.find((row) => row.key === "FO-BQ-001")).toEqual(drafted);
@@ -817,8 +824,8 @@ describe("T-39: re-runs keep the drafts, and check 10's four faults (AC-39)", ()
     draftCopyLocale({
       root,
       locale: "de",
-      floristSentence: moved,
-      sourceFloristSentence: EN_SENTENCE,
+      closingSentences: { ...closing.de, product: moved },
+      sourceClosingSentences: EN_CLOSING,
     });
     const reflowed = JSON.parse(readFileSync(path, "utf8")) as {
       rows: CopyRow[];
@@ -841,8 +848,8 @@ describe("T-39: re-runs keep the drafts, and check 10's four faults (AC-39)", ()
     draftCopyLocale({
       root,
       locale: "de",
-      floristSentence: sentences.de,
-      sourceFloristSentence: EN_SENTENCE,
+      closingSentences: closing.de,
+      sourceClosingSentences: EN_CLOSING,
     });
     const written = JSON.parse(readFileSync(path, "utf8")) as {
       rows: CopyRow[];

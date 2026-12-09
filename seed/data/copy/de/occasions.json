@@ -11,12 +11,12 @@
       "locale": "de",
       "name": "Geburtstag",
       "slug": "geburtstag",
-      "descriptionMd": "Geburtstage sind der Anlass, nach dem wir am häufigsten gefragt werden, und der, bei dem das Datum nicht verhandelbar ist. Wählen Sie den Liefertag, bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, und legen Sie eine Karte mit eigenen Worten bei. Leuchtende Tulpen, Gerbera und bunte Sträuße sind die übliche Wahl; eine Orchidee, wenn die Person Pflanzen pflegt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Geburtstage sind der Anlass, nach dem wir am häufigsten gefragt werden, und der, bei dem das Datum nicht verhandelbar ist. Wählen Sie den Liefertag, bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, und legen Sie eine Karte mit eigenen Worten bei. Leuchtende Tulpen, Gerbera und bunte Sträuße sind die übliche Wahl; eine Orchidee, wenn die Person Pflanzen pflegt. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Geburtstag: Blumen europaweit verschicken",
       "seoDescription": "Liefertag wählen, vor dem Bestellschluss des Ziellandes bestellen, Karte beilegen. Tulpen, Gerbera, bunte Sträuße und Orchideen zum Geburtstag.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e96bbe00d2b7348c95319475433152277d6160730b77056715de0cd2bb98cfda"
+      "sourceHash": "53ee8c9fa90e20f12cfa237ec8772ae1b33c3a3721caa2a24bb4e1cb7de5e2f4"
     },
     {
       "entity": "occasion",
@@ -24,12 +24,12 @@
       "locale": "de",
       "name": "Jahrestag",
       "slug": "jahrestag",
-      "descriptionMd": "Eine Lieferung zum Jahrestag ist meistens eine Überraschung, deshalb empfehlen wir Blumen, die fertig ankommen: Rosen oder Lilien in der Vase oder Pfingstrosen in der Saison. Wählen Sie das Datum, und wir halten es ein. Ist die Person bei der Arbeit, erspart ihr ein Vasengesteck die Suche nach einer Vase, und die Karte kann verschlossen werden. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Eine Lieferung zum Jahrestag ist meistens eine Überraschung, deshalb empfehlen wir Blumen, die fertig ankommen: Rosen oder Lilien in der Vase oder Pfingstrosen in der Saison. Wählen Sie das Datum, und wir halten es ein. Ist die Person bei der Arbeit, erspart ihr ein Vasengesteck die Suche nach einer Vase, und die Karte kann verschlossen werden. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Jahrestag: Blumen europaweit verschicken",
       "seoDescription": "Rosen oder Lilien in der Vase und Pfingstrosen in der Saison, geliefert am Datum Ihrer Wahl. Ein Vasengesteck erspart die Suche nach einer Vase.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "88c1d66a60aba94452d5529a67b3db0090be762f9ab56865e1a644cd3008cc24"
+      "sourceHash": "bc4e18e54d47b82bafe7fec455882bbf3b432440dbee58452dd8dcf1285e8a1b"
     },
     {
       "entity": "occasion",
@@ -37,12 +37,12 @@
       "locale": "de",
       "name": "Liebe und Romantik",
       "slug": "liebe-und-romantik",
-      "descriptionMd": "Rote Rosen sind das, was die meisten verschicken, und wir halten die Auswahl kurz, weil dies kein Anlass für einen Glücksgriff ist. Elf, fünfzehn oder einundzwanzig Stiele, oder Pfingstrosen in ihren wenigen Wochen. Für den Valentinstag gelten ein eigener Bestellschluss und ein eigener Aufpreis, beide werden vor dem Bezahlen angezeigt und nicht danach. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Rote Rosen sind das, was die meisten verschicken, und wir halten die Auswahl kurz, weil dies kein Anlass für einen Glücksgriff ist. Elf, fünfzehn oder einundzwanzig Stiele, oder Pfingstrosen in ihren wenigen Wochen. Für den Valentinstag gelten ein eigener Bestellschluss und ein eigener Aufpreis, beide werden vor dem Bezahlen angezeigt und nicht danach. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Liebe und Romantik: Blumen europaweit verschicken",
       "seoDescription": "Rote Rosen mit elf, fünfzehn oder einundzwanzig Stielen und Pfingstrosen in der Saison. Bestellschluss und Aufpreis zum Valentinstag vor dem Bezahlen.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "fa69619dbe4924c036b07879a7374b4423fc355070ad625281b8b22e001f7353"
+      "sourceHash": "abe3b72aef55c11f9afd8efc52df2e5f6b6304d5293a4e3e6b85265d0012f47b"
     },
     {
       "entity": "occasion",
@@ -50,12 +50,12 @@
       "locale": "de",
       "name": "Gratulation",
       "slug": "gratulation",
-      "descriptionMd": "Eine neue Stelle, eine Prüfung, eine Wohnung, eine Firma: Dazu passen Blumen, die ohne Vase auf einem Schreibtisch stehen können, deshalb sind mehrere davon in einem Topf oder einer Box arrangiert. Kräftige Farben statt Pastell. Für eine Lieferung ins Büro brauchen wir einen Firmennamen und ein Stockwerk, danach fragen wir an der Kasse. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Eine neue Stelle, eine Prüfung, eine Wohnung, eine Firma: Dazu passen Blumen, die ohne Vase auf einem Schreibtisch stehen können, deshalb sind mehrere davon in einem Topf oder einer Box arrangiert. Kräftige Farben statt Pastell. Für eine Lieferung ins Büro brauchen wir einen Firmennamen und ein Stockwerk, danach fragen wir an der Kasse. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Gratulation: Blumen europaweit verschicken",
       "seoDescription": "Leuchtende Sträuße und Schreibtischgestecke ohne Vase, für eine neue Stelle, eine Prüfung oder eine Firma. Ins Büro mit Firmenname und Stockwerk.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "646b70ac15fb4587bb098e30cfdc16397479e48ac091518f6b80415c90f0a16a"
+      "sourceHash": "16a8d5936c7b53a9329da584a86022d9679e8284e6614ab6ad7406ecceade19c"
     },
     {
       "entity": "occasion",
@@ -63,12 +63,12 @@
       "locale": "de",
       "name": "Geburt",
       "slug": "geburt",
-      "descriptionMd": "Blumen zur Geburt gehen an eine Wohnung oder eine Entbindungsstation, und für beide gelten Regeln. Wir halten den Duft gering, binden leicht und bieten ein Kuscheltier an, das neu und etikettiert ist. Für eine Station nennen Sie uns ihren Namen; manche nehmen gar keine Blumen an, ein kurzer Anruf vorher lohnt sich also. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Blumen zur Geburt gehen an eine Wohnung oder eine Entbindungsstation, und für beide gelten Regeln. Wir halten den Duft gering, binden leicht und bieten ein Kuscheltier an, das neu und etikettiert ist. Für eine Station nennen Sie uns ihren Namen; manche nehmen gar keine Blumen an, ein kurzer Anruf vorher lohnt sich also. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Geburt: Blumen für das neue Baby europaweit",
       "seoDescription": "Leichte Sträuße mit wenig Duft für zu Hause oder die Entbindungsstation, auf Wunsch mit neuem Kuscheltier. Für das Krankenhaus den Stationsnamen angeben.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "285c9876912ff6d789286a97eddc5fd2970ad9f826d6ee2e9519f8e40e3ff578"
+      "sourceHash": "0b42cc7fc716784c53c0c099936242c0f918d8e1e4fc59f69c7f1a4ba39d0dd3"
     },
     {
       "entity": "occasion",
@@ -76,12 +76,12 @@
       "locale": "de",
       "name": "Gute Besserung",
       "slug": "gute-besserung",
-      "descriptionMd": "Blumen mit Genesungswünschen gehen in Krankenhäuser, Kliniken und auf Sofas. Boxen und Töpfe brauchen keine Vase, wenig Duft zählt in einem geteilten Zimmer, und klein ist oft besser als groß. Freesien, Gerbera und Pastellmischungen sind die übliche Wahl. Nimmt eine Station keine Blumen an, liefern wir stattdessen an eine Wohnadresse. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Blumen mit Genesungswünschen gehen in Krankenhäuser, Kliniken und auf Sofas. Boxen und Töpfe brauchen keine Vase, wenig Duft zählt in einem geteilten Zimmer, und klein ist oft besser als groß. Freesien, Gerbera und Pastellmischungen sind die übliche Wahl. Nimmt eine Station keine Blumen an, liefern wir stattdessen an eine Wohnadresse. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Gute Besserung: Blumen europaweit verschicken",
       "seoDescription": "Box- und Topfgestecke ohne Vase, wenig Duft und leicht zu tragen. Freesien, Gerbera und Pastellmischungen für gute Besserung.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "5bc5d49cad54f3130f70da4224f0a5d687956f0823c6c987bebba50a3b321578"
+      "sourceHash": "cb7f081f208208c3d809e7461c081f5803ab5afb7c8feadfbc9d2c456d07a24f"
     },
     {
       "entity": "occasion",
@@ -89,12 +89,12 @@
       "locale": "de",
       "name": "Trauer",
       "slug": "trauer",
-      "descriptionMd": "Blumen zum Beileid gehen in den Tagen nach einem Todesfall an eine Wohnung oder ein Büro; Trauergestecke gehen zur Trauerfeier und werden anders bestellt. Weiße Lilien, weiße Rosen und ein Einblatt sind die übliche Wahl. Nennen Sie uns das gewünschte Datum, und wir liefern nicht früher, was hier mehr zählt als irgendwo sonst. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Blumen zum Beileid gehen in den Tagen nach einem Todesfall an eine Wohnung oder ein Büro; Trauergestecke gehen zur Trauerfeier und werden anders bestellt. Weiße Lilien, weiße Rosen und ein Einblatt sind die übliche Wahl. Nennen Sie uns das gewünschte Datum, und wir liefern nicht früher, was hier mehr zählt als irgendwo sonst. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Trauer: Blumen zum Beileid europaweit verschicken",
       "seoDescription": "Weiße Lilien, weiße Rosen und Einblatt nach einem Todesfall an eine Wohnung oder ein Büro, geliefert am genannten Datum, nie früher.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "d22fc7aa8a7e7653e3dcdb4b0ae25bc5ceb5d02a5235fbe42e5cdd131bc2105e"
+      "sourceHash": "cf3de8ff122174bec7a8044b04f556f9960c5cd30b866046e7ef029f8623ad74"
     },
     {
       "entity": "occasion",
@@ -102,12 +102,12 @@
       "locale": "de",
       "name": "Danke",
       "slug": "danke",
-      "descriptionMd": "Danke sagt sich mit einer Karte leichter als mit einem Strauß, deshalb gehört beides zusammen: Die Karte ist kostenlos und wird mit Ihren Worten gedruckt. Sonnenblumen, gelbe Tulpen und Freesien sagen Danke; rote Rosen nicht. Der größte Teil dieser Auswahl liegt in der Mitte unserer Preise. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Danke sagt sich mit einer Karte leichter als mit einem Strauß, deshalb gehört beides zusammen: Die Karte ist kostenlos und wird mit Ihren Worten gedruckt. Sonnenblumen, gelbe Tulpen und Freesien sagen Danke; rote Rosen nicht. Der größte Teil dieser Auswahl liegt in der Mitte unserer Preise. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Danke: Blumen europaweit verschicken",
       "seoDescription": "Sonnenblumen, gelbe Tulpen und Freesien mit kostenloser gedruckter Karte. Mittlere Preise, geliefert am Datum Ihrer Wahl.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "853b46d9d9c65c8352c7c4234ae7b240df7f16d72a384ed341829215f00985e6"
+      "sourceHash": "bad4043747c275d1e6ce5846835a6a0ff57c7e300bfa9fceadf0b31107b18164"
     },
     {
       "entity": "occasion",
@@ -115,12 +115,12 @@
       "locale": "de",
       "name": "Entschuldigung",
       "slug": "entschuldigung",
-      "descriptionMd": "Bei einer Entschuldigung ist leise besser als groß und früh besser als spät. Zarte Rosen, weiße Tulpen und Freesien treffen den richtigen Ton, und die Karte zählt mehr als die Blumen: Schreiben Sie sie selbst, und wir drucken sie auf unsere Karte. Bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, dann kommen die Blumen an dem Tag, den Sie wählen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Bei einer Entschuldigung ist leise besser als groß und früh besser als spät. Zarte Rosen, weiße Tulpen und Freesien treffen den richtigen Ton, und die Karte zählt mehr als die Blumen: Schreiben Sie sie selbst, und wir drucken sie auf unsere Karte. Bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, dann kommen die Blumen an dem Tag, den Sie wählen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Entschuldigung: Blumen europaweit verschicken",
       "seoDescription": "Zarte Rosen, weiße Tulpen und Freesien mit Ihren eigenen Worten auf einer gedruckten Karte. Leise statt groß, geliefert am Tag Ihrer Wahl.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "7004b9ee601110d05289abe6ef383f993907def480a90a09e9d04e7e05933b63"
+      "sourceHash": "6068e8abe6edbc338af848e627a5dbad97fb99b869165675f05a075d0f022c36"
     },
     {
       "entity": "occasion",
@@ -128,12 +128,12 @@
       "locale": "de",
       "name": "Einfach so",
       "slug": "einfach-so",
-      "descriptionMd": "Kein Anlass, keine Karte nötig, nichts, woran man denken muss: ein Saisonstrauß oder ein lockerer bunter Strauß im unteren Bereich unserer Preise, verschickt, weil Dienstag ist. Diese Bestellungen mag unser Florist am liebsten, weil er selbst wählen darf, was hineinkommt, statt einem Bild zu folgen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Kein Anlass, keine Karte nötig, nichts, woran man denken muss: ein Saisonstrauß oder ein lockerer bunter Strauß im unteren Bereich unserer Preise, verschickt, weil Dienstag ist. Diese Bestellungen mag unser Florist am liebsten, weil er selbst wählen darf, was hineinkommt, statt einem Bild zu folgen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Einfach so: Blumen europaweit verschicken",
       "seoDescription": "Saisonsträuße und lockere bunte Sträuße im unteren Preisbereich, ohne Anlass verschickt. Unser Florist wählt aus, was hineinkommt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "7a1fc218220443ce40d7c9af17da9c547f5e34d30696c939453e44fbcf4945d3"
+      "sourceHash": "f675950a56d18cdaff675b70fd8b58f508a0da467270fb321623034eaf5c68df"
     },
     {
       "entity": "occasion",
@@ -141,12 +141,12 @@
       "locale": "de",
       "name": "Hochzeit",
       "slug": "hochzeit",
-      "descriptionMd": "Wir liefern Blumen zu einer Hochzeit als Geschenk oder Tischschmuck, nicht als Hochzeitsauftrag: kein Brautstrauß, keine Dekoration vor Ort, keine Beratung. Weiße Rosen, weiße Pfingstrosen, Lilien und eine Orchidee sind das, was man einem Brautpaar schickt. Für Brautsträuße und Dekoration vor Ort buchen Sie Monate vorher eine Hochzeitsfloristin oder einen Hochzeitsfloristen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Wir liefern Blumen zu einer Hochzeit als Geschenk oder Tischschmuck, nicht als Hochzeitsauftrag: kein Brautstrauß, keine Dekoration vor Ort, keine Beratung. Weiße Rosen, weiße Pfingstrosen, Lilien und eine Orchidee sind das, was man einem Brautpaar schickt. Für Brautsträuße und Dekoration vor Ort buchen Sie Monate vorher eine Hochzeitsfloristin oder einen Hochzeitsfloristen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Hochzeit: Blumen als Geschenk europaweit",
       "seoDescription": "Weiße Rosen, Pfingstrosen, Lilien und Orchideen als Geschenk oder Tischschmuck zur Hochzeit. Keine Brautsträuße und keine Dekoration vor Ort.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e0f5fd10275a7b1170a10a1e0a0671bc16c2b8f7fb75d799c7918ba4ffb2131d"
+      "sourceHash": "8a7f4dca27f320fbca95457a0ba32e137db64b3c54c196c08612c41395e5bd8f"
     },
     {
       "entity": "occasion",
@@ -154,12 +154,12 @@
       "locale": "de",
       "name": "Abschluss",
       "slug": "abschluss",
-      "descriptionMd": "Blumen zum Abschluss werden an einem festen Tag an eine Wohnung, einen Saal oder ein Wohnheim geschickt, oft in eine Stadt, die der Absender nie gesehen hat. Leuchtende Tulpen und Gerbera sehen auf Fotos gut aus, und ein Set mit Ballon ist nicht fehl am Platz. Geben Sie uns eine Telefonnummer der Person, damit der Fahrer sie an einem vollen Tag findet. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Blumen zum Abschluss werden an einem festen Tag an eine Wohnung, einen Saal oder ein Wohnheim geschickt, oft in eine Stadt, die der Absender nie gesehen hat. Leuchtende Tulpen und Gerbera sehen auf Fotos gut aus, und ein Set mit Ballon ist nicht fehl am Platz. Geben Sie uns eine Telefonnummer der Person, damit der Fahrer sie an einem vollen Tag findet. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Abschluss: Blumen zur Abschlussfeier europaweit",
       "seoDescription": "Leuchtende Tulpen, Gerbera und Sets mit Ballon zum Abschluss, an eine Wohnung oder einen Saal. Eine Telefonnummer hilft dem Fahrer.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "9911ead4fc46fdbd8a8aeb98362e6d9d4c7e3b56a7b57d5698e1bdf5f8c011af"
+      "sourceHash": "1fddd938eaed2c1a2ba49cadb7a24705ea55abd6140b237e47229f428034dc90"
     },
     {
       "entity": "occasion",
@@ -167,12 +167,12 @@
       "locale": "de",
       "name": "Einzug",
       "slug": "einzug",
-      "descriptionMd": "Ein neues Zuhause hat meistens keine Vase, deshalb ist der größte Teil dieser Auswahl in einem Korb, einer Kiste, einer Schale oder einem Topf arrangiert oder eine Pflanze, die nächstes Jahr noch da ist. Ein junger Olivenbaum, ein Einblatt oder eine Anthurie passen alle. Die Lieferung an eine neue Adresse ist mit Stockwerk und Türcode einfacher. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Ein neues Zuhause hat meistens keine Vase, deshalb ist der größte Teil dieser Auswahl in einem Korb, einer Kiste, einer Schale oder einem Topf arrangiert oder eine Pflanze, die nächstes Jahr noch da ist. Ein junger Olivenbaum, ein Einblatt oder eine Anthurie passen alle. Die Lieferung an eine neue Adresse ist mit Stockwerk und Türcode einfacher. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Einzug: Blumen und Pflanzen europaweit verschicken",
       "seoDescription": "Körbe, Kisten, Schalen und Pflanzen für ein Zuhause ohne Vase: Olivenbäumchen, Einblatt und Anthurien. Ein Türcode hilft.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "8d742c888a5a109aeb30800d6a30b19f799f19b7ac8116ed05d0cf7722a9e887"
+      "sourceHash": "6ddd97fd6b8e68f2653a35d943d100427c66559c8ee2541b2a8dcab671cf651c"
     },
     {
       "entity": "occasion",
@@ -180,12 +180,12 @@
       "locale": "de",
       "name": "Ruhestand",
       "slug": "ruhestand",
-      "descriptionMd": "Blumen zum Ruhestand sind meistens ein Gruppengeschenk, das am letzten Tag ins Büro geht und dann im Zug nach Hause getragen wird. Genau darum geht es: etwas, das die Fahrt übersteht, eine Pflanze, ein Korb oder ein gebundener statt gesteckter Strauß. Eine Karte kann viele Namen tragen; schicken Sie uns den Text, und wir drucken ihn auf unsere Karte. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Blumen zum Ruhestand sind meistens ein Gruppengeschenk, das am letzten Tag ins Büro geht und dann im Zug nach Hause getragen wird. Genau darum geht es: etwas, das die Fahrt übersteht, eine Pflanze, ein Korb oder ein gebundener statt gesteckter Strauß. Eine Karte kann viele Namen tragen; schicken Sie uns den Text, und wir drucken ihn auf unsere Karte. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Ruhestand: Blumen europaweit verschicken",
       "seoDescription": "Pflanzen, Körbe und gebundene Sträuße, die den Heimweg vom Büro überstehen. Eine gedruckte Karte trägt viele Namen.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "953452b9e5c3ebc5b0108f2668bb71e2dffb36cfeccbcba106fa760bd8e60af2"
+      "sourceHash": "cba60d589ccdde76355652d4d61244477d8f42b82f5bf99561a56bbac816a145"
     },
     {
       "entity": "occasion",
@@ -193,12 +193,12 @@
       "locale": "de",
       "name": "Valentinstag",
       "slug": "valentinstag",
-      "descriptionMd": "Der Valentinstag ist ein Datum für ganz Europa und der geschäftigste Tag unseres Jahres. Rote Rosen kosten in dieser Woche mehr, überall in Europa, und am Tag selbst gilt ein Aufpreis; beides wird vor dem Bezahlen angezeigt. Bestellen Sie früh: Der Bestellschluss rückt in dieser Woche nach vorn. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der Valentinstag ist ein Datum für ganz Europa und der geschäftigste Tag unseres Jahres. Rote Rosen kosten in dieser Woche mehr, überall in Europa, und am Tag selbst gilt ein Aufpreis; beides wird vor dem Bezahlen angezeigt. Bestellen Sie früh: Der Bestellschluss rückt in dieser Woche nach vorn. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Valentinstag: Blumen europaweit verschicken",
       "seoDescription": "Rote Rosen zum 14. Februar in ganz Europa. Höhere Saisonpreise und der Aufpreis des Tages werden vor dem Bezahlen angezeigt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "6a650d0c2213005eea7bf672f0b440bca1468d334f0a6aff9caadebe9c5e3dc9"
+      "sourceHash": "c7d1c4140296ac0a890971d5d144ffb9db23df626e25288191a7b56fbbd98f06"
     },
     {
       "entity": "occasion",
@@ -206,12 +206,12 @@
       "locale": "de",
       "name": "Frauentag",
       "slug": "frauentag",
-      "descriptionMd": "Der achte März ist in Polen und in weiten Teilen Mittel- und Osteuropas ein Tag, an dem Blumen gekauft werden, und anderswo kaum ein Thema. Tulpen sind das traditionelle Geschenk, vor allem einzelne Stiele und kleine Bunde. Am Tag selbst gilt ein Aufpreis, und der Bestellschluss liegt früher als sonst. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der achte März ist in Polen und in weiten Teilen Mittel- und Osteuropas ein Tag, an dem Blumen gekauft werden, und anderswo kaum ein Thema. Tulpen sind das traditionelle Geschenk, vor allem einzelne Stiele und kleine Bunde. Am Tag selbst gilt ein Aufpreis, und der Bestellschluss liegt früher als sonst. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Frauentag: Blumen zum 8. März europaweit",
       "seoDescription": "Tulpen zum 8. März, dem Blumentag in Polen und Mitteleuropa. Früherer Bestellschluss und ein Aufpreis am Tag, beides vorab angezeigt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "853b3850fbd8876034faae7ec961981b03839d478c015cbb6a1f871667677267"
+      "sourceHash": "4021fd95137ad24e646cfe9b631934f5255e2061041d43e5ba6db821868326bb"
     },
     {
       "entity": "occasion",
@@ -219,12 +219,12 @@
       "locale": "de",
       "name": "Muttertag",
       "slug": "muttertag",
-      "descriptionMd": "Muttertag ist kein einheitliches Datum: Er fällt im Vereinigten Königreich in den März, in Deutschland und Polen in den Mai und in anderen Ländern wieder anders. Die Seite des Ziellandes zeigt das Datum, das dort gilt, und nur das zählt. Sträuße in Rosa und Pastell, Lilien und blühende Pflanzen sind die übliche Wahl. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Muttertag ist kein einheitliches Datum: Er fällt im Vereinigten Königreich in den März, in Deutschland und Polen in den Mai und in anderen Ländern wieder anders. Die Seite des Ziellandes zeigt das Datum, das dort gilt, und nur das zählt. Sträuße in Rosa und Pastell, Lilien und blühende Pflanzen sind die übliche Wahl. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Muttertag: Blumen europaweit verschicken",
       "seoDescription": "Muttertag fällt je nach Land auf andere Daten; die Seite des Ziellandes zeigt das gültige. Sträuße in Rosa und Pastell und Pflanzen.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "5ee96461ccca30ae046214fa9cd0f6c9a9e44228fe8cf7ced181e040a42712d8"
+      "sourceHash": "a8b6e2ba82336996c9420e1ca0ccc20d7703ed3761c6853b2b19882e5c9b4228"
     },
     {
       "entity": "occasion",
@@ -232,12 +232,12 @@
       "locale": "de",
       "name": "Vatertag",
       "slug": "vatertag",
-      "descriptionMd": "Der Vatertag liegt je nach Land auf anderen Daten, und auch die Blumen unterscheiden sich: Sonnenblumen, Sträuße in Orange und Rost, ein junger Olivenbaum oder eine Anthurie statt Rosen in Pastell. Die Seite des Ziellandes zeigt das örtliche Datum. Eine Pflanze ist die sicherere Wahl, wenn er nie eine Vase besessen hat. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der Vatertag liegt je nach Land auf anderen Daten, und auch die Blumen unterscheiden sich: Sonnenblumen, Sträuße in Orange und Rost, ein junger Olivenbaum oder eine Anthurie statt Rosen in Pastell. Die Seite des Ziellandes zeigt das örtliche Datum. Eine Pflanze ist die sicherere Wahl, wenn er nie eine Vase besessen hat. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Vatertag: Blumen europaweit verschicken",
       "seoDescription": "Sonnenblumen, Sträuße in Orange, Olivenbäumchen und Anthurien zum Vatertag. Die Daten unterscheiden sich; die Seite des Ziellandes zeigt es.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "9ad04741599f455982e97f3939dc4598ef68253aac9e9be97a77699f49f78b2e"
+      "sourceHash": "138ee6a1175531eb9bd86c5b5216857f8efff0d27816353693c6f1f19f7820f0"
     },
     {
       "entity": "occasion",
@@ -245,12 +245,12 @@
       "locale": "de",
       "name": "Großelterntag",
       "slug": "grosselterntag",
-      "descriptionMd": "Mehrere Länder feiern einen Großelterntag, an verschiedenen Daten und manchmal getrennt für Großmütter und Großväter. Polen hat zwei Tage im Januar. Langlebige Blumen zählen hier, Nelken, Chrysanthemen, eine Azalee oder eine Orchidee, weil der Besuch danach vielleicht erst eine Woche später kommt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Mehrere Länder feiern einen Großelterntag, an verschiedenen Daten und manchmal getrennt für Großmütter und Großväter. Polen hat zwei Tage im Januar. Langlebige Blumen zählen hier, Nelken, Chrysanthemen, eine Azalee oder eine Orchidee, weil der Besuch danach vielleicht erst eine Woche später kommt. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Großelterntag: Blumen europaweit verschicken",
       "seoDescription": "Nelken, Chrysanthemen, Azaleen und Orchideen zum Großelterntag. Die Daten unterscheiden sich, und Polen hat zwei Tage im Januar.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "a47e8964289d1272cdfd633fadf74f01b68962439563ac6f373c766d8c4f40ca"
+      "sourceHash": "a90e45f4150ae2f6c6a1f198e01ffa74cbc3c0c7ce98ce62adc697e15c90c74c"
     },
     {
       "entity": "occasion",
@@ -258,12 +258,12 @@
       "locale": "de",
       "name": "Ostern",
       "slug": "ostern",
-      "descriptionMd": "Ostern wandert jedes Jahr und nimmt die ganze Woche mit: Der Bestellschluss verschiebt sich, Großmärkte schließen an Karfreitag und Ostermontag, und der Samstag ist zuerst voll. Frühlingsblumen sind der Punkt, bunte und gelbe Tulpen, Narzissen, eine Gartenkiste. Die Seite des Ziellandes zeigt das diesjährige Datum und den Bestellschluss. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Ostern wandert jedes Jahr und nimmt die ganze Woche mit: Der Bestellschluss verschiebt sich, Großmärkte schließen an Karfreitag und Ostermontag, und der Samstag ist zuerst voll. Frühlingsblumen sind der Punkt, bunte und gelbe Tulpen, Narzissen, eine Gartenkiste. Die Seite des Ziellandes zeigt das diesjährige Datum und den Bestellschluss. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Ostern: Blumen europaweit verschicken",
       "seoDescription": "Bunte und gelbe Tulpen, Narzissen und Gartenkisten zu Ostern. Das Datum wandert; die Seite des Ziellandes zeigt Datum und Bestellschluss.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "aefc90d4cd0ef089fa6b2e9771229c022b593747b4988b83aa5f6b51ed124335"
+      "sourceHash": "b70764e6027ccd8cf0900df91d0608a2b2fc3eee6aaabcc261e31a864332b707"
     },
     {
       "entity": "occasion",
@@ -271,12 +271,12 @@
       "locale": "de",
       "name": "Allerheiligen",
       "slug": "allerheiligen",
-      "descriptionMd": "Der erste November ist in Polen der größte Blumentag des Jahres und wird im ganzen katholischen Europa begangen. Chrysanthemen sind die Blume: Grabsträuße, Kränze, ein Kreuz, ein niedriges Gesteck in einem Topf in Steinoptik. Für Lieferungen auf den Friedhof brauchen wir den Namen des Friedhofs und das Grabfeld, und der Bestellschluss liegt Tage früher als sonst. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der erste November ist in Polen der größte Blumentag des Jahres und wird im ganzen katholischen Europa begangen. Chrysanthemen sind die Blume: Grabsträuße, Kränze, ein Kreuz, ein niedriges Gesteck in einem Topf in Steinoptik. Für Lieferungen auf den Friedhof brauchen wir den Namen des Friedhofs und das Grabfeld, und der Bestellschluss liegt Tage früher als sonst. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Allerheiligen: Blumen zum 1. November",
       "seoDescription": "Grabsträuße, Kränze und Kreuze aus Chrysanthemen zum 1. November. Für den Friedhof Namen und Grabfeld angeben; früherer Bestellschluss.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "b7a19a2e8c34b0681bf58ceb6439077c4e12ef8163cca8c80e0538dc0a65f370"
+      "sourceHash": "24d566e8f662f614cea2a53046edef1bfe7cc606099297adf4e6d8d9b1a17d24"
     },
     {
       "entity": "occasion",
@@ -284,12 +284,12 @@
       "locale": "de",
       "name": "Weihnachten",
       "slug": "weihnachten",
-      "descriptionMd": "Weihnachtslieferungen fallen in eine Woche mit geschlossenen Großmärkten und halb geöffneten Städten, deshalb liegt der Bestellschluss früher als zu jeder anderen Zeit außer Allerheiligen. Weiße und rote Sträuße mit Kiefer und Eukalyptus, ein winterliches Tischgesteck, eine Orchidee fürs Büro. Die Seite des Ziellandes zeigt, welche Dezembertage dort offen sind, und ihren Bestellschluss. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Weihnachtslieferungen fallen in eine Woche mit geschlossenen Großmärkten und halb geöffneten Städten, deshalb liegt der Bestellschluss früher als zu jeder anderen Zeit außer Allerheiligen. Weiße und rote Sträuße mit Kiefer und Eukalyptus, ein winterliches Tischgesteck, eine Orchidee fürs Büro. Die Seite des Ziellandes zeigt, welche Dezembertage dort offen sind, und ihren Bestellschluss. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Weihnachten: Blumen europaweit verschicken",
       "seoDescription": "Weiße und rote Sträuße mit Kiefer und Eukalyptus, Wintergestecke und Orchideen. Früherer Bestellschluss; das Zielland zeigt die Tage.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "c6906ba381f95f3ccf2e0a525c48669719f6c957ea067de4b38946bed35851c5"
+      "sourceHash": "8a96d7a42cf4609f3c3eb7bcaa0cb204348cf2ddc0b79dfdbdcfc8e679754224"
     },
     {
       "entity": "occasion",
@@ -297,12 +297,12 @@
       "locale": "de",
       "name": "Neujahr",
       "slug": "neujahr",
-      "descriptionMd": "Neujahrslieferungen gehen meist an Büros, die wieder öffnen, und an Wohnungen mit Gästen, in einer Woche, in der viele Floristen geschlossen haben. Weiße Sträuße, Wintergestecke und Pflanzen eignen sich besser als alles, was sofort Pflege braucht. Auf der Seite des Ziellandes steht der erste freie Tag nach den Feiertagen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Neujahrslieferungen gehen meist an Büros, die wieder öffnen, und an Wohnungen mit Gästen, in einer Woche, in der viele Floristen geschlossen haben. Weiße Sträuße, Wintergestecke und Pflanzen eignen sich besser als alles, was sofort Pflege braucht. Auf der Seite des Ziellandes steht der erste freie Tag nach den Feiertagen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Neujahr: Blumen europaweit verschicken",
       "seoDescription": "Weiße Sträuße, Wintergestecke und Pflanzen für ein Büro, das wieder öffnet, oder für Gastgeber. Den ersten freien Tag zeigt das Zielland.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "94c1d50da5420eca78c773ae01935bef67fb0a7308f7ace08e7afdee8b34dd0f"
+      "sourceHash": "8fa9378119369e3fcb8e6db728b677111c77199f0182127bf5fdb02f3c9c1a10"
     },
     {
       "entity": "occasion",
@@ -310,12 +310,12 @@
       "locale": "de",
       "name": "Namenstag",
       "slug": "namenstag",
-      "descriptionMd": "Ein Namenstag zählt in Polen und weiten Teilen Mitteleuropas so viel wie ein Geburtstag und ist anderswo unbekannt. Nelken, ein bunter Strauß oder ein bescheidener Bund treffen den Ton; das ist ein kleines, häufiges Geschenk, kein großes. Die Kalender unterscheiden sich je nach Land, deshalb zeigt die Seite des Ziellandes den örtlichen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Ein Namenstag zählt in Polen und weiten Teilen Mitteleuropas so viel wie ein Geburtstag und ist anderswo unbekannt. Nelken, ein bunter Strauß oder ein bescheidener Bund treffen den Ton; das ist ein kleines, häufiges Geschenk, kein großes. Die Kalender unterscheiden sich je nach Land, deshalb zeigt die Seite des Ziellandes den örtlichen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Namenstag: Blumen europaweit verschicken",
       "seoDescription": "Nelken, bunte Sträuße und bescheidene Bunde zum Namenstag, einem häufigen Geschenk in Polen und Mitteleuropa. Örtliche Kalender angezeigt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "78ccc35549ab720583520e2b5e751c85ea30e639de36947ee354884be724b711"
+      "sourceHash": "84e78d1ba57983e05342926cb19ada7d38efa5a822711576d108665086b04a72"
     },
     {
       "entity": "occasion",
@@ -323,12 +323,12 @@
       "locale": "de",
       "name": "Lehrertag",
       "slug": "lehrertag",
-      "descriptionMd": "Der Lehrertag wird je nach Land an anderen Daten begangen und ist in Polen, wo er im Oktober liegt, ein echter Blumentag. Kleine, bescheidene Bunde sind üblich, verschickt von Familien und nicht von Schulen. Für eine Lieferung an eine Schule brauchen wir den Namen der Schule und eine Kontaktperson, und das Sekretariat ist meistens die sicherste Adresse. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der Lehrertag wird je nach Land an anderen Daten begangen und ist in Polen, wo er im Oktober liegt, ein echter Blumentag. Kleine, bescheidene Bunde sind üblich, verschickt von Familien und nicht von Schulen. Für eine Lieferung an eine Schule brauchen wir den Namen der Schule und eine Kontaktperson, und das Sekretariat ist meistens die sicherste Adresse. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Lehrertag: Blumen europaweit verschicken",
       "seoDescription": "Kleine, bescheidene Bunde zum Lehrertag, einem echten Blumentag in Polen. Für Schulen Namen der Schule und eine Kontaktperson angeben.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "6d6a9eb729891ddb90f61abe5ff9b0c095ca26434491f4a8a902ecee4b7fa2f4"
+      "sourceHash": "2e8c5d98fa6c3ee124d75e181eae81d4614b9277e64fbcf4a27858898d43ec82"
     },
     {
       "entity": "occasion",
@@ -336,12 +336,12 @@
       "locale": "de",
       "name": "Sant Jordi",
       "slug": "sant-jordi",
-      "descriptionMd": "Der dreiundzwanzigste April in Katalonien: eine Rose und ein Buch, auf der Straße verschenkt. Einzelne rote Rosen sind die Tradition, und die Nachfrage ballt sich auf einen einzigen Vormittag. Die Seite für Barcelona zeigt, ob wir in diesem Jahr zu Sant Jordi liefern, und es lohnt sich, früh zu bestellen, weil die ganze Stadt an diesem Morgen Rosen will. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der dreiundzwanzigste April in Katalonien: eine Rose und ein Buch, auf der Straße verschenkt. Einzelne rote Rosen sind die Tradition, und die Nachfrage ballt sich auf einen einzigen Vormittag. Die Seite für Barcelona zeigt, ob wir in diesem Jahr zu Sant Jordi liefern, und es lohnt sich, früh zu bestellen, weil die ganze Stadt an diesem Morgen Rosen will. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Sant Jordi: Rosen zum 23. April in Katalonien",
       "seoDescription": "Einzelne rote Rosen zu Sant Jordi am 23. April. Die Seite für Barcelona zeigt, ob wir in diesem Jahr liefern. Die Nachfrage ballt sich auf einen Vormittag.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "d910202f560e6140c4e969f21c629146aefd76ff8b8fa07de3a52f29a896f7f5"
+      "sourceHash": "757951cf346ee88bcc08dc62db084a340e2bfb46036473ab9f0d948417411957"
     },
     {
       "entity": "occasion",
@@ -349,12 +349,12 @@
       "locale": "de",
       "name": "Großmuttertag in Frankreich",
       "slug": "grossmuttertag-in-frankreich",
-      "descriptionMd": "Frankreich feiert am ersten Sonntag im März einen Großmuttertag, der mit keinem Großelterntag eines anderen Landes übereinstimmt. Langlebige Blumen und Pflanzen passen dazu: eine Azalee, eine Orchidee, Nelken, ein Korb in Pastell. Die Seite des Ziellandes zeigt das diesjährige Datum für Frankreich. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Frankreich feiert am ersten Sonntag im März einen Großmuttertag, der mit keinem Großelterntag eines anderen Landes übereinstimmt. Langlebige Blumen und Pflanzen passen dazu: eine Azalee, eine Orchidee, Nelken, ein Korb in Pastell. Die Seite des Ziellandes zeigt das diesjährige Datum für Frankreich. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Großmuttertag in Frankreich: Blumen verschicken",
       "seoDescription": "Azaleen, Orchideen, Nelken und Pastellkörbe zum französischen Großmuttertag am ersten Sonntag im März. Das diesjährige Datum wird angezeigt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "7791b706cfaba62ad12cf29c43118e3a850a1f7c604d80664f71848fab4d96d3"
+      "sourceHash": "bda35e87d6a9afe819258b09de8d1c65c44f3efafcf71d8586f876562cba923e"
     },
     {
       "entity": "occasion",
@@ -362,12 +362,12 @@
       "locale": "de",
       "name": "Maiglöckchen zum 1. Mai",
       "slug": "maigloeckchen-zum-1-mai",
-      "descriptionMd": "Der erste Mai bedeutet in Frankreich Maiglöckchen, auf der Straße verkauft und als Glücksbringer verschenkt. Es ist eine Blume für einen Tag mit einem Vorrat für einen Tag, deshalb sagen wir auf der Seite des Ziellandes, wo wir sie beschaffen können, und wo nicht, tun wir nicht so, als ob. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der erste Mai bedeutet in Frankreich Maiglöckchen, auf der Straße verkauft und als Glücksbringer verschenkt. Es ist eine Blume für einen Tag mit einem Vorrat für einen Tag, deshalb sagen wir auf der Seite des Ziellandes, wo wir sie beschaffen können, und wo nicht, tun wir nicht so, als ob. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Maiglöckchen zum 1. Mai: Lieferung in Frankreich",
       "seoDescription": "Maiglöckchen zum 1. Mai in Frankreich, eine Blume für einen Tag mit einem Vorrat für einen Tag. Das Zielland zeigt, wo wir sie beschaffen.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "04561a5a48f8e03753acb767e4985e7b8b4857a20b329a789b18d9b906a4fd98"
+      "sourceHash": "c7bb2e428ce9088ed424398cc6d5889b18ca09aba6734cdb09e21efc697d6e31"
     },
     {
       "entity": "occasion",
@@ -375,12 +375,12 @@
       "locale": "de",
       "name": "Konfirmation",
       "slug": "konfirmation",
-      "descriptionMd": "Die Konfirmation ist in Deutschland, Dänemark und Norwegen ein Familienfest mit festem Datum, meist an einem Sonntag im Frühling, und die Blumen gehen vor dem Essen an das Elternhaus. Sträuße in Weiß und Pastell und eine Pflanze, die den Tag übersteht, sind die übliche Wahl. Eine Lieferung am Sonntag kostet einen Aufpreis. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Die Konfirmation ist in Deutschland, Dänemark und Norwegen ein Familienfest mit festem Datum, meist an einem Sonntag im Frühling, und die Blumen gehen vor dem Essen an das Elternhaus. Sträuße in Weiß und Pastell und eine Pflanze, die den Tag übersteht, sind die übliche Wahl. Eine Lieferung am Sonntag kostet einen Aufpreis. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Konfirmation: Blumen europaweit verschicken",
       "seoDescription": "Sträuße in Weiß und Pastell und Pflanzen zur Konfirmation im Frühling in Deutschland, Dänemark oder Norwegen. Sonntagslieferung mit Aufpreis.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "8bb92ff56f91d182c803d38aacbebe63ed605fb821298939d487784ad69b6946"
+      "sourceHash": "6c178dc5841bc2a57d16e9f89a942f785a64d0dd476d57ebfe12fef297cb8b3b"
     },
     {
       "entity": "occasion",
@@ -388,12 +388,12 @@
       "locale": "de",
       "name": "Schulabschluss",
       "slug": "schulabschluss",
-      "descriptionMd": "Feiern zum Schulabschluss finden jedes Jahr an einem festen Tag statt, meist an der Wohnadresse, und am Nachmittag sind alle unterwegs. Leuchtende Sträuße und Sets mit Ballon passen zum Tag; ein Lieferfenster am Morgen passt noch besser. Die Seite des Ziellandes zeigt das örtliche Datum und den Bestellschluss dazu. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Feiern zum Schulabschluss finden jedes Jahr an einem festen Tag statt, meist an der Wohnadresse, und am Nachmittag sind alle unterwegs. Leuchtende Sträuße und Sets mit Ballon passen zum Tag; ein Lieferfenster am Morgen passt noch besser. Die Seite des Ziellandes zeigt das örtliche Datum und den Bestellschluss dazu. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Schulabschluss: Blumen europaweit verschicken",
       "seoDescription": "Leuchtende Sträuße und Sets mit Ballon zum Schulabschluss, an die Wohnadresse im Lieferfenster am Morgen. Örtliche Daten angezeigt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e821c49f1642df0bbb696844b07dc602c73f71ca05e5fb47081a3e73e9b8dc14"
+      "sourceHash": "c0e97c5df5cb68c53d0abf68ebb9973697ace239cf2d54e94725b0df027c71af"
     },
     {
       "entity": "occasion",
@@ -401,12 +401,12 @@
       "locale": "de",
       "name": "Großmuttertag in Estland",
       "slug": "grossmuttertag-in-estland",
-      "descriptionMd": "Estland hat einen eigenen Großmuttertag, und er ist weder der französische noch der polnische. Pflanzen und langlebige Blumen eignen sich hier gut, weil Besuch und Blumen selten zusammenfallen: eine Azalee, eine Orchidee, Nelken oder ein Korb in Pastell. Die Seite des Ziellandes zeigt das Datum. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Estland hat einen eigenen Großmuttertag, und er ist weder der französische noch der polnische. Pflanzen und langlebige Blumen eignen sich hier gut, weil Besuch und Blumen selten zusammenfallen: eine Azalee, eine Orchidee, Nelken oder ein Korb in Pastell. Die Seite des Ziellandes zeigt das Datum. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Großmuttertag in Estland: Blumen verschicken",
       "seoDescription": "Azaleen, Orchideen, Nelken und Pastellkörbe zum estnischen Großmuttertag. Langlebige Wahl; das Datum steht auf der Seite.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "bdc25783e5f6d0926ce205eddaba2b32b382bcbb93d1ba3e5e1d99a2d4c91fe5"
+      "sourceHash": "bddd05fbdc92d62bbe9dfee4b1350735adcaae8706d3424432b2282cd3e92589"
     },
     {
       "entity": "occasion",
@@ -414,12 +414,12 @@
       "locale": "de",
       "name": "17. Mai in Norwegen",
       "slug": "17-mai-in-norwegen",
-      "descriptionMd": "Der siebzehnte Mai ist der Nationalfeiertag Norwegens und wird draußen bei einem Umzug verbracht, nicht zu Hause. Die Blumen gehen für das Frühstück davor an eine Wohnung, deshalb sind ein Lieferfenster am Morgen und ein Strauß, der nicht arrangiert werden muss, die nützliche Kombination. Die Seite des Ziellandes zeigt, ob wir die Stadt beliefern. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Der siebzehnte Mai ist der Nationalfeiertag Norwegens und wird draußen bei einem Umzug verbracht, nicht zu Hause. Die Blumen gehen für das Frühstück davor an eine Wohnung, deshalb sind ein Lieferfenster am Morgen und ein Strauß, der nicht arrangiert werden muss, die nützliche Kombination. Die Seite des Ziellandes zeigt, ob wir die Stadt beliefern. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "17. Mai in Norwegen: Blumen zum Nationalfeiertag",
       "seoDescription": "Sträuße für das Frühstück am 17. Mai in Norwegen, im Lieferfenster am Morgen und ohne Arrangieren. Die belieferten Städte werden angezeigt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "0eee099766351673a55ea3a744e05566495f4765925a431fd92cb6eb5ee40fac"
+      "sourceHash": "0d198708d92142eabff39c27dd15fc4046975cf1b6076eb9f7ea04aa7fc2d508"
     }
   ]
 }

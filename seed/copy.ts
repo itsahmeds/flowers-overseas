@@ -18,7 +18,9 @@
  *     compatible if the sentence is authored in one place and written into the dataset
  *     mechanically: `pnpm i18n:draft` re-synchronises the closing sentence of every row in every
  *     locale from the message catalogue, so a reword is one edit plus one deterministic run, and
- *     `pnpm seed:check` (TASK-075) can still read the tail off the file it is given.
+ *     `pnpm seed:check` (TASK-075) can still read the tail off the file it is given. Hub intros
+ *     (category and occasion rows) close with their own key, `catalog.hubFloristSentence` (spec
+ *     006 §14 A-orchestrator-2026-12-09b): `closingSentence()` picks the key by the row's entity.
  *  2. **The word band applies to every description in the dataset, not only to products.** Spec
  *     006 §2.3 rule 6 says "an `en` description outside 60–90 words"; category and occasion
  *     intros are descriptions. Holding them to the same band is the stricter reading, it is what
@@ -86,8 +88,33 @@ export const COPY_DRAFT_LOCALES = ["de", "pl"] as const;
 /* The message keys this dataset depends on.                                  */
 /* -------------------------------------------------------------------------- */
 
-/** The one key the closing sentence of every description comes from (spec 006 §7). */
+/** The key a product description's closing sentence comes from (spec 006 §7). */
 export const FLORIST_SENTENCE_KEY = "catalog.floristSentence";
+
+/**
+ * The key a hub intro's (category or occasion row's) closing sentence comes from (spec 006 §14
+ * A-orchestrator-2026-12-09b; spec 004 §14 A23 clause 6, B2).
+ */
+export const HUB_FLORIST_SENTENCE_KEY = "catalog.hubFloristSentence";
+
+/** One locale's two closing sentences: the product one and the hub intros' one. */
+export interface ClosingSentences {
+  readonly product: string;
+  readonly hub: string;
+}
+
+/** The message key a row of `entity` closes with. */
+export function closingSentenceKey(entity: SeedCopyEntity): string {
+  return entity === "product" ? FLORIST_SENTENCE_KEY : HUB_FLORIST_SENTENCE_KEY;
+}
+
+/** The sentence a row of `entity` closes with, out of its locale's two. */
+export function closingSentence(
+  entity: SeedCopyEntity,
+  sentences: ClosingSentences,
+): string {
+  return entity === "product" ? sentences.product : sentences.hub;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Rule 6 of §2.3: the copy rules.                                            */
@@ -261,8 +288,8 @@ export interface CopyProblem {
 }
 
 export interface CopyRuleContext {
-  /** The locale's `catalog.floristSentence` value. */
-  readonly floristSentence: string;
+  /** The locale's `catalog.floristSentence` and `catalog.hubFloristSentence` values. */
+  readonly closingSentences: ClosingSentences;
   /** The file the rows came from, for the message (`copy/en/products.json`). */
   readonly file: string;
   /**
@@ -330,11 +357,16 @@ export function copyProblems(
       );
       continue;
     }
-    if (!endsWithFloristSentence(description, context.floristSentence)) {
+    if (
+      !endsWithFloristSentence(
+        description,
+        closingSentence(row.entity, context.closingSentences),
+      )
+    ) {
       at(
         row,
         "floristSentence",
-        `does not end with the \`${FLORIST_SENTENCE_KEY}\` sentence for this locale (spec 006 §7)`,
+        `${row.entity} row in \`${row.locale}\` does not end with the \`${closingSentenceKey(row.entity)}\` sentence (spec 006 §7, §14 A-orchestrator-2026-12-09b)`,
       );
     }
     if (!context.source) continue;

@@ -18889,6 +18889,17 @@
       "attesterName": "founder (delegated), 2026-12-09: recorded by the orchestrator with record-approval-406.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text (PR #705, TASK-406); the founder did not read this text",
       "attestedAt": "2026-12-08T22:37:22.000Z",
       "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "catalog.hubFloristSentence",
+      "localeCode": "en",
+      "valueHash": "5a6cc247d18912681e7e0a475074208aa641984894d72ca049e9a4dddc242a8d",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder, 2026-10-04: approved B2 verbatim in the copy batch (spec 004 section 14 A23 clause 6); recorded 2026-12-09 by TASK-269 on the orchestrator's instruction under spec 006 A-orchestrator-2026-12-09b; no new English was written",
+      "attestedAt": "2026-10-04T00:00:00.000Z",
+      "channel": "import"
     }
   ]
 }

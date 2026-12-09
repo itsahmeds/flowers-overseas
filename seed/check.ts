@@ -101,7 +101,7 @@ import {
   checkCatalogue,
 } from "../scripts/catalogue-check.ts";
 import { shingleDistinctness } from "../scripts/corridor-check.ts";
-import { floristSentenceFor } from "../scripts/i18n-draft.ts";
+import { closingSentencesFor } from "../scripts/i18n-draft.ts";
 import { CORE_RANGE_SIZE } from "../src/config/commerce.ts";
 import { COMPETITOR_MARKS } from "../src/config/competitors.ts";
 import { COUNTRIES, COUNTRY_CODES } from "../src/config/countries.ts";
@@ -148,6 +148,7 @@ import {
   SLOT_BYTE_CAPS,
 } from "./budgets.ts";
 import {
+  type ClosingSentences,
   COPY_SOURCE_LOCALE,
   COPY_WORD_MAX,
   COPY_WORD_MIN,
@@ -299,8 +300,11 @@ export interface SeedTree {
   readonly copyLocales: readonly string[];
   /** Alt-text locales found under `seed/data/alt/`, empty until TASK-077 authors them. */
   readonly altLocales: readonly string[];
-  /** `catalog.floristSentence` per copy locale, resolved through the application's fallback. */
-  readonly floristSentences: ReadonlyMap<string, string>;
+  /**
+   * `catalog.floristSentence` and `catalog.hubFloristSentence` per copy locale, resolved through
+   * the application's fallback.
+   */
+  readonly floristSentences: ReadonlyMap<string, ClosingSentences>;
   /** Raw `content/imagery/prompts/{key}.json`, keyed by file stem. */
   readonly prompts: ReadonlyMap<string, unknown>;
   /**
@@ -415,12 +419,12 @@ export async function readSeedTree(
     bytes: statSync(path).size,
   }));
 
-  const floristSentences = new Map<string, string>();
+  const floristSentences = new Map<string, ClosingSentences>();
   for (const locale of copyLocales) {
     try {
-      floristSentences.set(locale, floristSentenceFor(root, locale));
+      floristSentences.set(locale, closingSentencesFor(root, locale));
     } catch {
-      // A locale with no `catalog.floristSentence` anywhere in its fallback chain: the copy family
+      // A locale with no closing-sentence key anywhere in its fallback chain: the copy family
       // reports it against the copy file rather than throwing out of the whole gate.
     }
   }
@@ -1951,7 +1955,7 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
         key: locale,
         rule: "florist-sentence-key",
         message:
-          "has no `catalog.floristSentence` anywhere in its message fallback chain, so the closing sentence of every description in it is unverifiable (spec 006 §7)",
+          "has no `catalog.floristSentence` or `catalog.hubFloristSentence` anywhere in its message fallback chain, so the closing sentence of every description in it is unverifiable (spec 006 §7)",
       });
       continue;
     }
@@ -1960,7 +1964,7 @@ function checkCopy(tree: SeedTree, parsed: Parsed): SeedProblem[] {
     // twice under two families.
     for (const problem of copyProblems(rows, {
       file: path,
-      floristSentence: sentence,
+      closingSentences: sentence,
       source: locale === COPY_SOURCE_LOCALE,
     })) {
       if (problem.rule === "slug") continue;

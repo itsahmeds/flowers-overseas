@@ -578,6 +578,11 @@
     "sourceHash": "2178186602ab9e7a09a03808bf787f1f7def44b1a7bcb4e2a63be00c2093fa28",
     "retained": true
   },
+  "catalog.hubFloristSentence": {
+    "source": "human",
+    "sourceHash": "5557aa5f208d076f71183f29b0504a701326307033bc2b56afb4e20b805ce6b1",
+    "retained": true
+  },
   "catalog.price.equivalents": {
     "source": "human",
     "sourceHash": "b29a7a4b683a371a1395c78e3e8f6d8408a850dccbf04b63f5e15ae49a685c70"

@@ -11,12 +11,12 @@
       "locale": "de",
       "name": "Blumensträuße",
       "slug": "blumenstraeusse",
-      "descriptionMd": "Von Hand gebundene Blumen, verpackt geliefert und bereit, angeschnitten und ins Wasser gestellt zu werden. Hier liegt der größte Teil unseres Sortiments: Rosen, Tulpen, Lilien, Pfingstrosen, Sonnenblumen, Gerbera und saisonale Mischungen, jeweils in drei Stielgrößen. Die Preise auf dieser Seite enthalten Lieferung und örtliche Steuer, und die Größe, die Sie wählen, ist die Größe, die gebunden wird. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Von Hand gebundene Blumen, verpackt geliefert und bereit, angeschnitten und ins Wasser gestellt zu werden. Hier liegt der größte Teil unseres Sortiments: Rosen, Tulpen, Lilien, Pfingstrosen, Sonnenblumen, Gerbera und saisonale Mischungen, jeweils in drei Stielgrößen. Die Preise auf dieser Seite enthalten Lieferung und örtliche Steuer, und die Größe, die Sie wählen, ist die Größe, die gebunden wird. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumensträuße: von Hand gebunden, europaweit geliefert",
       "seoDescription": "Rosen, Tulpen, Lilien, Pfingstrosen, Sonnenblumen und saisonale Mischungen, von Hand gebunden in drei Stielgrößen. Lieferung und Steuer inklusive.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "38ef5a457c017ae8c04017fe2c9cea4731437d32f8b1dba91a65e90f5134bff8"
+      "sourceHash": "3d9755c819239c38d9315e94aa0b569407c2983a9c4283dd750326d0ff01e8ee"
     },
     {
       "entity": "category",
@@ -24,12 +24,12 @@
       "locale": "de",
       "name": "Blumengestecke",
       "slug": "blumengestecke",
-      "descriptionMd": "Blumen, in einer Box, einem Korb, einem Topf oder einer Vase arrangiert, sodass bei der Ankunft nichts angeschnitten oder gesucht werden muss. Praktisch, wenn die Person im Krankenhaus oder im Büro ist oder keine Vase zur Hand hat. Jedes Stück gibt es in drei Größen, und wo eine Vase oder ein Gefäß dazugehört, steht es auf der Seite und ist im Preis enthalten. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Blumen, in einer Box, einem Korb, einem Topf oder einer Vase arrangiert, sodass bei der Ankunft nichts angeschnitten oder gesucht werden muss. Praktisch, wenn die Person im Krankenhaus oder im Büro ist oder keine Vase zur Hand hat. Jedes Stück gibt es in drei Größen, und wo eine Vase oder ein Gefäß dazugehört, steht es auf der Seite und ist im Preis enthalten. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumengestecke: fertig arrangiert geliefert",
       "seoDescription": "Blumen in Box, Korb, Topf oder Vase, fertig zum Aufstellen, ohne Anschneiden. Drei Größen; ein Gefäß ist im Preis enthalten.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "37331ac2fc815f9c78df681828867e300aa22ab20be9578ece3944d4a3c08eb2"
+      "sourceHash": "7771c7b15557b8074c8573d9856705ce12af418114d615087ac792bb7f866fb1"
     },
     {
       "entity": "category",
@@ -37,12 +37,12 @@
       "locale": "de",
       "name": "Pflanzen",
       "slug": "pflanzen",
-      "descriptionMd": "Lebende Pflanzen statt Schnittblumen: Orchideen, ein Einblatt, eine Anthurie, Jasmin, eine Azalee und ein kleiner Olivenbaum. Sie halten Monate oder Jahre statt Tage, deshalb werden sie so oft nach einer Beerdigung, zum Einzug oder ins Büro geschickt. Jede gibt es in einer Größe, getopft und mit Pflegehinweisen von der Person, die die Pflanze ausgesucht hat. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Lebende Pflanzen statt Schnittblumen: Orchideen, ein Einblatt, eine Anthurie, Jasmin, eine Azalee und ein kleiner Olivenbaum. Sie halten Monate oder Jahre statt Tage, deshalb werden sie so oft nach einer Beerdigung, zum Einzug oder ins Büro geschickt. Jede gibt es in einer Größe, getopft und mit Pflegehinweisen von der Person, die die Pflanze ausgesucht hat. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blühende Pflanzen: Orchideen, Einblatt und mehr",
       "seoDescription": "Orchideen, Einblatt, Anthurie, Jasmin, Azalee und Olivenbaum, getopft und mit Pflegehinweisen geliefert. Pflanzen, die Monate halten.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "626a1883a6c7c670f5c610806b4e649193ba0fa5a85632a030dce0395fafeceb"
+      "sourceHash": "7c4e42784819ce7ab8e8339edb351b8f7164304ba866a7189f3dc78aa4d43769"
     },
     {
       "entity": "category",
@@ -50,12 +50,12 @@
       "locale": "de",
       "name": "Trauerfloristik",
       "slug": "trauerfloristik",
-      "descriptionMd": "Kränze, Gestecke, ein Kreuz, ein Herz, Grabsträuße und niedrige Trauergestecke, in den Formen, die in jedem Land erwartet werden. Nennen Sie uns das Bestattungsinstitut oder den Friedhof, und wir stimmen die Lieferung auf die Trauerfeier ab. Blumen zum Beileid an eine Wohnadresse finden Sie hier ebenfalls, wenn ein förmliches Gesteck zu viel wäre. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Kränze, Gestecke, ein Kreuz, ein Herz, Grabsträuße und niedrige Trauergestecke, in den Formen, die in jedem Land erwartet werden. Nennen Sie uns das Bestattungsinstitut oder den Friedhof, und wir stimmen die Lieferung auf die Trauerfeier ab. Blumen zum Beileid an eine Wohnadresse finden Sie hier ebenfalls, wenn ein förmliches Gesteck zu viel wäre. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Trauerfloristik: Kränze und Gestecke europaweit",
       "seoDescription": "Kränze, Gestecke, Kreuze, Herzen, Grabsträuße und Trauergestecke in den Formen, die jedes Land erwartet, abgestimmt auf die Trauerfeier.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "67e5e2fcacb91c07ac7803776370e01c376f72d5d3fd769541ccfeb08d7e74cc"
+      "sourceHash": "fa3bcc333f760d7b812f34e225a7b341a9e3bafb163dbff2813d1d3916e27e87"
     },
     {
       "entity": "category",
@@ -63,12 +63,12 @@
       "locale": "de",
       "name": "Blumen mit Geschenk",
       "slug": "blumen-mit-geschenk",
-      "descriptionMd": "Ein Strauß mit einer Beigabe: Pralinen, eine Glasvase, ein Ballon oder ein kleines Kuscheltier, passend zu den Blumen ausgewählt und zusammen geliefert. Nichts wird getrennt verschickt, also kommt das ganze Geschenk zusammen und in einem Zustand an. Sets mit Lebensmitteln zeigen die Allergene an der Kasse, und jeder Preis enthält Lieferung und örtliche Steuer. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Ein Strauß mit einer Beigabe: Pralinen, eine Glasvase, ein Ballon oder ein kleines Kuscheltier, passend zu den Blumen ausgewählt und zusammen geliefert. Nichts wird getrennt verschickt, also kommt das ganze Geschenk zusammen und in einem Zustand an. Sets mit Lebensmitteln zeigen die Allergene an der Kasse, und jeder Preis enthält Lieferung und örtliche Steuer. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen mit Geschenk: Sträuße mit Pralinen, Vase und mehr",
       "seoDescription": "Ein Strauß mit Pralinen, Vase, Ballon oder Kuscheltier, passend zu den Blumen ausgewählt und zusammen geliefert. Eine Lieferung, ein Preis, Allergene angegeben.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "fa133766d183c74e857939ff5e16158e8a925af0e78612be8c6a36f8268d1777"
+      "sourceHash": "1686a488568130d947343abf26f577dcefc983d49cb70d1f06c873be6cafc4df"
     },
     {
       "entity": "category",
@@ -76,12 +76,12 @@
       "locale": "de",
       "name": "Geburtstagsblumen",
       "slug": "geburtstagsblumen",
-      "descriptionMd": "Sträuße, Gestecke und Pflanzen, die zum Geburtstag wirklich verschickt werden: leuchtende Tulpen und Gerbera, rosa und orange Rosen, ein am Tag ausgesuchter bunter Strauß oder eine Orchidee für alle, die Pflanzen mögen. Die meisten gibt es in drei Größen, und eine gedruckte Karte kann dazukommen. Bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, dann kommt der Strauß an dem Tag, den Sie wählen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sträuße, Gestecke und Pflanzen, die zum Geburtstag wirklich verschickt werden: leuchtende Tulpen und Gerbera, rosa und orange Rosen, ein am Tag ausgesuchter bunter Strauß oder eine Orchidee für alle, die Pflanzen mögen. Die meisten gibt es in drei Größen, und eine gedruckte Karte kann dazukommen. Bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, dann kommt der Strauß an dem Tag, den Sie wählen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Geburtstagsblumen: europaweit geliefert",
       "seoDescription": "Leuchtende Tulpen, Gerbera, Rosen, bunte Sträuße und Orchideen zum Geburtstag, in drei Größen. Datum wählen, Karte dazu.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "d0dfe7ebc1d4361215cc8624a7b8847af9c74b11fdfb22a1ff874a19a54daaab"
+      "sourceHash": "9ce6f7cc2cfa1f309345520864463ef907222584de61888165dbc0cefd8cfc2a"
     },
     {
       "entity": "category",
@@ -89,12 +89,12 @@
       "locale": "de",
       "name": "Blumen zum Jahrestag",
       "slug": "blumen-zum-jahrestag",
-      "descriptionMd": "Rote und weiße Rosen, Pfingstrosen in der Saison, Lilien und Vasengestecke: die Blumen, die man zum Jahrestag schickt und nicht zum Geburtstag. Mehrere sind in einer Vase arrangiert, was zählt, wenn die Lieferung eine Überraschung ist und niemand eine Vase bereithält. Die Preise enthalten Lieferung und örtliche Steuer, und die gezeigte Größe ist die gebundene Größe. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Rote und weiße Rosen, Pfingstrosen in der Saison, Lilien und Vasengestecke: die Blumen, die man zum Jahrestag schickt und nicht zum Geburtstag. Mehrere sind in einer Vase arrangiert, was zählt, wenn die Lieferung eine Überraschung ist und niemand eine Vase bereithält. Die Preise enthalten Lieferung und örtliche Steuer, und die gezeigte Größe ist die gebundene Größe. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zum Jahrestag: europaweit geliefert",
       "seoDescription": "Rote und weiße Rosen, Pfingstrosen in der Saison, Lilien und Vasengestecke zum Jahrestag. Lieferung und Steuer in jedem Preis enthalten.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "d90e19c416f7f0ff63a8eb60dc52766f6c543ef0444893f0251711990bb9e574"
+      "sourceHash": "5818484a070fa16ae8a0640b8f5ac32af3c82ffa27c8130250197d3c5e954ba2"
     },
     {
       "entity": "category",
@@ -102,12 +102,12 @@
       "locale": "de",
       "name": "Romantische Blumen",
       "slug": "romantische-blumen",
-      "descriptionMd": "Rote Rosen, tiefrosa Pfingstrosen und ein Rosengesteck in der Vase: eine bewusst kurze Auswahl, denn bei diesem Anlass ist Raten schlechter als Wählen. Die Größen reichen von neun bis einundzwanzig Stielen, und eine Karte mit Ihren eigenen Worten ist kostenlos. Für den Valentinstag gilt ein eigener Bestellschluss, der auf der Seite des Ziellandes steht. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Rote Rosen, tiefrosa Pfingstrosen und ein Rosengesteck in der Vase: eine bewusst kurze Auswahl, denn bei diesem Anlass ist Raten schlechter als Wählen. Die Größen reichen von neun bis einundzwanzig Stielen, und eine Karte mit Ihren eigenen Worten ist kostenlos. Für den Valentinstag gilt ein eigener Bestellschluss, der auf der Seite des Ziellandes steht. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Romantische Blumen: rote Rosen und Pfingstrosen",
       "seoDescription": "Rote Rosen, tiefrosa Pfingstrosen und Rosengestecke in der Vase, neun bis einundzwanzig Stiele. Eine Karte mit eigenen Worten ist kostenlos.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "4a78c61c2acdd42e4560b306a434d6f3df9bd459a8f3b34c4d66b52826a1c8e1"
+      "sourceHash": "70bfc99da47f38d511606705b9834f11ebed5deae8cd8f4b24419b51e1fb3325"
     },
     {
       "entity": "category",
@@ -115,12 +115,12 @@
       "locale": "de",
       "name": "Blumen zur Gratulation",
       "slug": "blumen-zur-gratulation",
-      "descriptionMd": "Leuchtende Sträuße, ein Schreibtischgesteck, ein weißer Rosenwürfel und eine Orchidee: Blumen für eine neue Stelle, eine bestandene Prüfung, die erste Wohnung oder ein eröffnetes Geschäft. Mehrere stehen ohne Vase auf einem Schreibtisch, wo sie meistens landen. Die meisten gibt es in drei Größen, und Lieferung und örtliche Steuer sind im Preis enthalten. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Leuchtende Sträuße, ein Schreibtischgesteck, ein weißer Rosenwürfel und eine Orchidee: Blumen für eine neue Stelle, eine bestandene Prüfung, die erste Wohnung oder ein eröffnetes Geschäft. Mehrere stehen ohne Vase auf einem Schreibtisch, wo sie meistens landen. Die meisten gibt es in drei Größen, und Lieferung und örtliche Steuer sind im Preis enthalten. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zur Gratulation: europaweit geliefert",
       "seoDescription": "Leuchtende Sträuße, Schreibtischgestecke, Rosenwürfel und Orchideen für eine neue Stelle, eine Prüfung oder die erste Wohnung.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "7fb0f8c4a5b8a95f9daad7e55b71f389390eebb5f1bb12d8329df099aef2b7c1"
+      "sourceHash": "dfddcf528a105bc787f404aadd514936668cc995d3e54c3d43cc6d26edf81601"
     },
     {
       "entity": "category",
@@ -128,12 +128,12 @@
       "locale": "de",
       "name": "Blumen zur Geburt",
       "slug": "blumen-zur-geburt",
-      "descriptionMd": "Sträuße in Pastell, ein kleiner Korb mit Alstroemerien und zwei Geschenksets mit Kuscheltier, alle so leicht gebunden oder arrangiert, dass man sie mit einem Baby im anderen Arm tragen kann. Nichts hier duftet stark. Die Spielsachen sind neu und etikettiert, und geht die Lieferung auf eine Entbindungsstation, fragen wir an der Kasse nach dem Namen der Station. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sträuße in Pastell, ein kleiner Korb mit Alstroemerien und zwei Geschenksets mit Kuscheltier, alle so leicht gebunden oder arrangiert, dass man sie mit einem Baby im anderen Arm tragen kann. Nichts hier duftet stark. Die Spielsachen sind neu und etikettiert, und geht die Lieferung auf eine Entbindungsstation, fragen wir an der Kasse nach dem Namen der Station. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zur Geburt: europaweit geliefert",
       "seoDescription": "Pastellsträuße, Alstroemerienkörbe und Geschenksets mit neuem, etikettiertem Kuscheltier. Leicht zu tragen und nie stark duftend.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "61d41ad16c2aa935cdc4aae50fcdd87e1473c38745e75ef822b49af78bd5e74c"
+      "sourceHash": "63c337ccef2a9b3ce4246affd62931b1bccb0305b5106e32383f251056382c97"
     },
     {
       "entity": "category",
@@ -141,12 +141,12 @@
       "locale": "de",
       "name": "Blumen zur Genesung",
       "slug": "blumen-zur-genesung",
-      "descriptionMd": "Sträuße und Gestecke für ein Krankenzimmer oder ein Sofa: leicht zu tragen, wenig Duft, und mehrere in einer Box oder einem Topf, damit keine Vase nötig ist. Freesien, Gerbera, Pastellmischungen und ein Einblatt sind hier zu finden. Manche Stationen erlauben keine Blumen, fragen Sie also vor der Bestellung nach; wir können stattdessen an eine Wohnadresse liefern. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sträuße und Gestecke für ein Krankenzimmer oder ein Sofa: leicht zu tragen, wenig Duft, und mehrere in einer Box oder einem Topf, damit keine Vase nötig ist. Freesien, Gerbera, Pastellmischungen und ein Einblatt sind hier zu finden. Manche Stationen erlauben keine Blumen, fragen Sie also vor der Bestellung nach; wir können stattdessen an eine Wohnadresse liefern. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zur Genesung: Gute Besserung europaweit",
       "seoDescription": "Sträuße und Boxgestecke für Krankenzimmer oder Sofa: leicht, wenig Duft, ohne Vase. Freesien, Gerbera und Pastellmischungen.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "0f8aaa7d39cb2088e36703c1d62edd110f31f53a486d773d90aafa73149e21d7"
+      "sourceHash": "9e58fa96633ce85cab399a8b00f7d5e85ef49ba35411673dac4da7d38327b7b8"
     },
     {
       "entity": "category",
@@ -154,12 +154,12 @@
       "locale": "de",
       "name": "Blumen zum Beileid",
       "slug": "blumen-zum-beileid",
-      "descriptionMd": "Weiße Lilien, weiße Rosen, ein Einblatt und niedrige weiße Gestecke: Blumen, die nach einem Todesfall an eine Wohnung oder ein Büro gehen und nicht zur Trauerfeier. Förmliche Trauergestecke stehen unter Trauerfloristik. Wenn der Zeitpunkt wichtig ist, nennen Sie uns das Datum, und wir liefern nicht früher. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Weiße Lilien, weiße Rosen, ein Einblatt und niedrige weiße Gestecke: Blumen, die nach einem Todesfall an eine Wohnung oder ein Büro gehen und nicht zur Trauerfeier. Förmliche Trauergestecke stehen unter Trauerfloristik. Wenn der Zeitpunkt wichtig ist, nennen Sie uns das Datum, und wir liefern nicht früher. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zum Beileid: europaweit geliefert",
       "seoDescription": "Weiße Lilien, weiße Rosen, Einblatt und niedrige weiße Gestecke an eine Wohnung oder ein Büro nach einem Todesfall.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "012070e7459b32d49e66d2de67a883ec6c037f18bf4da90847532f71fa784f51"
+      "sourceHash": "fec6b2fbbdbe14ac43ee604f7e5f4a4b0689f34efc13cd2d9c311df2455f4ce7"
     },
     {
       "entity": "category",
@@ -167,12 +167,12 @@
       "locale": "de",
       "name": "Blumen zum Dank",
       "slug": "blumen-zum-dank",
-      "descriptionMd": "Sträuße, die nach Danke aussehen und nach nichts anderem: Sonnenblumen, gelbe Tulpen, Freesien, orange Mischungen und ein am Tag ausgesuchter Saisonstrauß. Die meisten liegen in der Mitte unserer Preisspanne, und eine gedruckte Karte ist kostenlos dabei, damit der Grund mit den Blumen ankommt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sträuße, die nach Danke aussehen und nach nichts anderem: Sonnenblumen, gelbe Tulpen, Freesien, orange Mischungen und ein am Tag ausgesuchter Saisonstrauß. Die meisten liegen in der Mitte unserer Preisspanne, und eine gedruckte Karte ist kostenlos dabei, damit der Grund mit den Blumen ankommt. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zum Dank: europaweit geliefert",
       "seoDescription": "Sonnenblumen, gelbe Tulpen, Freesien und Saisonsträuße, die nach Danke aussehen. Eine gedruckte Karte ist kostenlos dabei.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "1bdb1fde8efcafa7476b8f259d42713e72a2c191e5bc7300cc043fd8b4cf9fa8"
+      "sourceHash": "9ccc336b1239bfe029413d69f85a1ad0ccbbf55cd17012483940cafe47d8fb79"
     },
     {
       "entity": "category",
@@ -180,12 +180,12 @@
       "locale": "de",
       "name": "Blumen zur Entschuldigung",
       "slug": "blumen-zur-entschuldigung",
-      "descriptionMd": "Zarte Rosen, weiße Tulpen, Freesien und eine kleine Box mit Pastellblumen: eher leise als groß, was beim Entschuldigen meistens der richtige Ton ist. Eine gedruckte Karte ist kostenlos und lohnt sich hier. Bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, dann kommen die Blumen an dem Tag, den Sie wählen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Zarte Rosen, weiße Tulpen, Freesien und eine kleine Box mit Pastellblumen: eher leise als groß, was beim Entschuldigen meistens der richtige Ton ist. Eine gedruckte Karte ist kostenlos und lohnt sich hier. Bestellen Sie vor dem Bestellschluss, der für das Zielland angezeigt wird, dann kommen die Blumen an dem Tag, den Sie wählen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen zur Entschuldigung: europaweit geliefert",
       "seoDescription": "Zarte Rosen, weiße Tulpen, Freesien und kleine Pastellboxen: leise statt groß. Mit kostenloser gedruckter Karte, am gewählten Tag geliefert.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "27a06cafe6349116ceb63d89c4e9ede9f2a3d1c7e2f73a1b9419e8c0efbafd04"
+      "sourceHash": "7349885bbdc5aa1b9d2b3e8b9626f0ccf88fddcd281c07e00c5faee2ecd140b2"
     },
     {
       "entity": "category",
@@ -193,12 +193,12 @@
       "locale": "de",
       "name": "Blumen einfach so",
       "slug": "blumen-einfach-so",
-      "descriptionMd": "Ganz ohne Anlass: ein Saisonstrauß, ein lockerer bunter Strauß, ein kleines Sträußchen oder ein duftender Jasmin, meist im unteren Bereich unserer Preise, damit daraus eine Gewohnheit werden kann und kein Ereignis. Mehrere stellt unser Florist am Tag selbst zusammen, und genau deshalb sehen sie gepflückt aus und nicht bestellt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Ganz ohne Anlass: ein Saisonstrauß, ein lockerer bunter Strauß, ein kleines Sträußchen oder ein duftender Jasmin, meist im unteren Bereich unserer Preise, damit daraus eine Gewohnheit werden kann und kein Ereignis. Mehrere stellt unser Florist am Tag selbst zusammen, und genau deshalb sehen sie gepflückt aus und nicht bestellt. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Blumen einfach so: europaweit geliefert",
       "seoDescription": "Saisonsträuße, lockere bunte Sträuße, kleine Sträußchen und duftende Pflanzen, meist im unteren Preisbereich. Kein Anlass nötig.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "e819158310b59070d9f7b094562201b2bfea8e807e0bf3ddf8b173e80def0665"
+      "sourceHash": "841e5787853df84b0c9112108144efee13893a48fac22e023d5d70f9f442fefc"
     },
     {
       "entity": "category",
@@ -206,12 +206,12 @@
       "locale": "de",
       "name": "Rosen",
       "slug": "rosen",
-      "descriptionMd": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit fünf bis einundzwanzig Stielen, dazu Rosengestecke in der Vase und zwei weiße Trauergestecke aus Rosen. Rote Rosen für die Liebe, weiße für Hochzeiten und Beileid, rosa und orange für Geburtstage und Dank. Die Rose selbst steht bei jedem Strauß fest; nur das Grün wechselt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit fünf bis einundzwanzig Stielen, dazu Rosengestecke in der Vase und zwei weiße Trauergestecke aus Rosen. Rote Rosen für die Liebe, weiße für Hochzeiten und Beileid, rosa und orange für Geburtstage und Dank. Die Rose selbst steht bei jedem Strauß fest; nur das Grün wechselt. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Rosen europaweit geliefert: rot, rosa und weiß",
       "seoDescription": "Rosen in Rot, Rosa, Weiß, Orange und Pastell, von Hand gebunden mit fünf bis einundzwanzig Stielen, dazu Vasengestecke.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "10d3c3aab5d319a37443fc286656f485e9ef55933c8160383ac98d6ba994dd41"
+      "sourceHash": "d5f0e0acd70a8ed7854180e39fb4946c25a974b0fb6be96efea48236ce833ded"
     },
     {
       "entity": "category",
@@ -219,12 +219,12 @@
       "locale": "de",
       "name": "Tulpen",
       "slug": "tulpen",
-      "descriptionMd": "Tulpen in Bunt, Gelb, Weiß, Rosa und Lila, gebündelt zu fünfzehn, fünfundzwanzig oder fünfunddreißig Stielen, mit ihrem eigenen Laub und ohne Füllgrün. Eine Frühlingsblume: Die Züchter wechseln die Sorten jede Woche, deshalb bleibt die Farbe gleich und überlassen unserem Floristen die Sorte. Verkauft wird im Bund, nicht nach Stiel. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Tulpen in Bunt, Gelb, Weiß, Rosa und Lila, gebündelt zu fünfzehn, fünfundzwanzig oder fünfunddreißig Stielen, mit ihrem eigenen Laub und ohne Füllgrün. Eine Frühlingsblume: Die Züchter wechseln die Sorten jede Woche, deshalb bleibt die Farbe gleich und überlassen unserem Floristen die Sorte. Verkauft wird im Bund, nicht nach Stiel. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Tulpen europaweit geliefert: bunt, gelb und rosa",
       "seoDescription": "Tulpen in Bunt, Gelb, Weiß, Rosa und Lila, fünfzehn bis fünfunddreißig Stiele mit eigenem Laub. Die Farbe steht fest, die Sorte wechselt.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "c8746d778ef591e577fc59afec758eb7de8f2cb528672dc6f30777e6f6e30b9f"
+      "sourceHash": "086047aa23dc5217c83728d33196204a7ebb53ac39a8bdac901315aabe871219"
     },
     {
       "entity": "category",
@@ -232,12 +232,12 @@
       "locale": "de",
       "name": "Lilien",
       "slug": "lilien",
-      "descriptionMd": "Orientalische Lilien in Weiß und Rosa, als Bund mit fünf, neun oder fünfzehn Stielen und als Gesteck in einer Glasvase. Drei oder vier Blüten an einem Stiel und kräftiger Duft, sodass schon ein kleiner Strauß einen Raum füllt. Verschickt zum Beileid, zur Hochzeit und zum Jahrestag. Die Stiele kommen halb geschlossen an und öffnen sich in den ersten Tagen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Orientalische Lilien in Weiß und Rosa, als Bund mit fünf, neun oder fünfzehn Stielen und als Gesteck in einer Glasvase. Drei oder vier Blüten an einem Stiel und kräftiger Duft, sodass schon ein kleiner Strauß einen Raum füllt. Verschickt zum Beileid, zur Hochzeit und zum Jahrestag. Die Stiele kommen halb geschlossen an und öffnen sich in den ersten Tagen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Lilien europaweit geliefert: weiß und rosa",
       "seoDescription": "Orientalische Lilien in Weiß und Rosa, fünf bis fünfzehn Stiele oder in der Glasvase. Kräftiger Duft; die Knospen öffnen sich über Tage.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "05e14f887f4b8fa30790a691136ee9490d9f6858708f03c6f3ec85fa2ba83bbb"
+      "sourceHash": "30a475f16a7ef11ea664615ebf49d91a87d585b351ad17cf82aabf83e78eb8fd"
     },
     {
       "entity": "category",
@@ -245,12 +245,12 @@
       "locale": "de",
       "name": "Orchideen",
       "slug": "orchideen",
-      "descriptionMd": "Schmetterlingsorchideen in Weiß und Rosa, mit einem oder zwei Stielen, getopft und gestützt, mit Knospen und offenen Blüten, am Tag der Lieferung. Sie blühen wochenlang und brauchen einmal pro Woche Wasser, deshalb sind sie die Pflanze für Menschen, die selten zu Hause sind. Jede gibt es in einer Größe, mit Pflegehinweisen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Schmetterlingsorchideen in Weiß und Rosa, mit einem oder zwei Stielen, getopft und gestützt, mit Knospen und offenen Blüten, am Tag der Lieferung. Sie blühen wochenlang und brauchen einmal pro Woche Wasser, deshalb sind sie die Pflanze für Menschen, die selten zu Hause sind. Jede gibt es in einer Größe, mit Pflegehinweisen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Orchideen europaweit geliefert",
       "seoDescription": "Schmetterlingsorchideen in Weiß und Rosa, ein oder zwei Stiele, getopft und gestützt. Blühen wochenlang, einmal pro Woche gießen.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "88d1d180e10c114b5460756939392d0c9a53e4fa4323808e1537d354f50e24c3"
+      "sourceHash": "3cdb15a2f3f9e18e38517f51e0e31f779158ee75b7c4e171be3931c793440106"
     },
     {
       "entity": "category",
@@ -258,12 +258,12 @@
       "locale": "de",
       "name": "Sonnenblumen",
       "slug": "sonnenblumen",
-      "descriptionMd": "Sonnenblumen mit fünf, neun oder fünfzehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder orangefarbenen Sprayrosen, je nach Strauß. Eine Blume für Sommer und Frühherbst, robust in einem warmen Raum und kaum förmlich zu bekommen. Verschickt zum Geburtstag, als Dank, zum Einzug und mit Genesungswünschen. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sonnenblumen mit fünf, neun oder fünfzehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder orangefarbenen Sprayrosen, je nach Strauß. Eine Blume für Sommer und Frühherbst, robust in einem warmen Raum und kaum förmlich zu bekommen. Verschickt zum Geburtstag, als Dank, zum Einzug und mit Genesungswünschen. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Sonnenblumen europaweit geliefert",
       "seoDescription": "Sonnenblumen mit fünf, neun oder fünfzehn Stielen, rustikal gebunden mit Ruscus, Weizen, Gräsern oder Sprayrosen. Sommer und Frühherbst.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "c1d9c98d4ad9b32f1589e58c5adb8e526861ca102ae0a4a44c6ca649296fc2a1"
+      "sourceHash": "d5421b41c0532170e53f4008156351288d13cd06d178012ed0bbc740faed30da"
     },
     {
       "entity": "category",
@@ -271,12 +271,12 @@
       "locale": "de",
       "name": "Pfingstrosen",
       "slug": "pfingstrosen",
-      "descriptionMd": "Pfingstrosen in Rosa, Zartrosa und Weiß, mit neun, fünfzehn oder einundzwanzig Stielen und in einer schweren Studiovase. Die Saison ist kurz, ein paar Wochen im späten Frühling, deshalb gibt es Pfingstrosensträuße nur, solange sie dauert. Sie liegen am oberen Ende unserer Preise, weil die Blume selbst dort liegt. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Pfingstrosen in Rosa, Zartrosa und Weiß, mit neun, fünfzehn oder einundzwanzig Stielen und in einer schweren Studiovase. Die Saison ist kurz, ein paar Wochen im späten Frühling, deshalb gibt es Pfingstrosensträuße nur, solange sie dauert. Sie liegen am oberen Ende unserer Preise, weil die Blume selbst dort liegt. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Pfingstrosen europaweit geliefert: rosa und weiß",
       "seoDescription": "Pfingstrosen in Rosa, Zartrosa und Weiß, neun bis einundzwanzig Stiele oder in der Studiovase. Kurze Saison im späten Frühling, kein stiller Ersatz.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "2f5562d30b36313d09814deefe6652ba07cc1c62d4b095ba003efc63dc50679f"
+      "sourceHash": "7b328b66da1cd0dfbc070fcb6c970c908c103c3075b47b7ca9c099b32c50e27c"
     },
     {
       "entity": "category",
@@ -284,12 +284,12 @@
       "locale": "de",
       "name": "Gerbera",
       "slug": "gerbera",
-      "descriptionMd": "Gerbera in kräftigen und gemischten Farben, mit elf, fünfzehn oder einundzwanzig Stielen, dazu ein niedriges Topfgesteck für den Schreibtisch. Eine klare Blüte pro Stiel, kein Duft, und sie halten gut in einem warmen Büro. Verschickt mit Genesungswünschen, zum Geburtstag, zum Abschluss und zur Gratulation, allein oder mit einem Ballon. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Gerbera in kräftigen und gemischten Farben, mit elf, fünfzehn oder einundzwanzig Stielen, dazu ein niedriges Topfgesteck für den Schreibtisch. Eine klare Blüte pro Stiel, kein Duft, und sie halten gut in einem warmen Büro. Verschickt mit Genesungswünschen, zum Geburtstag, zum Abschluss und zur Gratulation, allein oder mit einem Ballon. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Gerbera europaweit geliefert",
       "seoDescription": "Gerbera in kräftigen und gemischten Farben, elf bis einundzwanzig Stiele oder im niedrigen Topf. Kein Duft, lange haltbar im warmen Raum.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "3e217d098ae51dcefb01ac958151c659212c74bba494eb8aa8d42824f650b713"
+      "sourceHash": "8f07c0c1ce1e83a166ca0718c048f85a6b473b028e0d089ed70f5c1f0fd48ce6"
     },
     {
       "entity": "category",
@@ -297,12 +297,12 @@
       "locale": "de",
       "name": "Gemischte Blumen",
       "slug": "gemischte-blumen",
-      "descriptionMd": "Sträuße ohne festes Rezept: Unser Florist bindet sie aus dem, was der Großmarkt an diesem Morgen hatte, innerhalb der Farbe und Größe, die Sie wählen. Pastell, kräftig, Orange, Weiß oder ganz bunt, elf bis einundzwanzig Stiele. Dieser Teil des Sortiments sieht am wenigsten nach Katalog aus, und Floristen würden selbst am ehesten so etwas verschicken. Jede Bestellung wird von Hand gefertigt und von unserem Floristen in der Stadt des Empfängers persönlich zugestellt.",
+      "descriptionMd": "Sträuße ohne festes Rezept: Unser Florist bindet sie aus dem, was der Großmarkt an diesem Morgen hatte, innerhalb der Farbe und Größe, die Sie wählen. Pastell, kräftig, Orange, Weiß oder ganz bunt, elf bis einundzwanzig Stiele. Dieser Teil des Sortiments sieht am wenigsten nach Katalog aus, und Floristen würden selbst am ehesten so etwas verschicken. Unser Florist im Ort des Empfängers fertigt jede Bestellung von Hand und übergibt sie persönlich.",
       "seoTitle": "Gemischte Blumensträuße: europaweit geliefert",
       "seoDescription": "Sträuße ohne festes Rezept, gebunden aus dem Angebot des Morgens, in der Farbe und Größe Ihrer Wahl. Elf bis einundzwanzig Stiele.",
       "translationStatus": "human",
       "reviewed": false,
-      "sourceHash": "db12298de5b64e7a738a3cbeca75ddd3764b2430d0acd821d08cb4fabe86b0fc"
+      "sourceHash": "1a5a5608f8824b98aa7df37f3b6ed95421f3870c4b055422b5009f1a40841b31"
     }
   ]
 }

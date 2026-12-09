@@ -62,9 +62,14 @@ import {
   type CopyDraftReport,
   draftCopyLocale,
   formatCopyDraftReport,
+  restampCopyLocale,
   syncCopyLocale,
 } from "../seed/copy-draft.ts";
-import { FLORIST_SENTENCE_KEY } from "../seed/copy.ts";
+import {
+  type ClosingSentences,
+  FLORIST_SENTENCE_KEY,
+  HUB_FLORIST_SENTENCE_KEY,
+} from "../seed/copy.ts";
 import { LOCALES, isPseudoLocaleCode } from "../src/config/locales.ts";
 import { getFileReviewIndex } from "../src/modules/i18n/file-review.ts";
 import { fallbackChain } from "../src/modules/i18n/messages.ts";
@@ -342,14 +347,15 @@ export function draftLocale(options: DraftOptions): DraftReport {
 }
 
 /**
- * The locale's `catalog.floristSentence`, resolved through the same fallback chain the
- * application uses (`fallbackChain()`), because `en-gb` carries only the keys whose British
- * wording differs and this is not one of them.
+ * The locale's `catalog.floristSentence` (or another closing-sentence `key`), resolved through
+ * the same fallback chain the application uses (`fallbackChain()`), because `en-gb` carries only
+ * the keys whose British wording differs and this is not one of them.
  */
 export function floristSentenceFor(
   root: string,
   locale: string,
   catalogue?: string,
+  key: string = FLORIST_SENTENCE_KEY,
 ): string {
   for (const code of fallbackChain(locale)) {
     const path = join(root, "messages", `${code}.json`);
@@ -362,12 +368,27 @@ export function floristSentenceFor(
     if (source === undefined) continue;
     const value = flattenMessages(
       JSON.parse(source) as Record<string, unknown>,
-    )[FLORIST_SENTENCE_KEY];
+    )[key];
     if (value !== undefined) return value;
   }
   throw new Error(
-    `no \`${FLORIST_SENTENCE_KEY}\` for \`${locale}\`: the catalogue copy's closing sentence has nowhere to come from (spec 006 §7)`,
+    `no \`${key}\` for \`${locale}\`: the catalogue copy's closing sentence has nowhere to come from (spec 006 §7)`,
   );
+}
+
+/**
+ * The locale's two closing sentences: `catalog.floristSentence` for products and
+ * `catalog.hubFloristSentence` for hub intros (spec 006 §14 A-orchestrator-2026-12-09b).
+ */
+export function closingSentencesFor(
+  root: string,
+  locale: string,
+  catalogue?: string,
+): ClosingSentences {
+  return {
+    product: floristSentenceFor(root, locale, catalogue),
+    hub: floristSentenceFor(root, locale, catalogue, HUB_FLORIST_SENTENCE_KEY),
+  };
 }
 
 /**
@@ -393,8 +414,8 @@ export function draftCatalogueCopy(options: {
   return draftCopyLocale({
     root,
     locale,
-    floristSentence: floristSentenceFor(root, locale, catalogue),
-    sourceFloristSentence: floristSentenceFor(root, SOURCE_LOCALE),
+    closingSentences: closingSentencesFor(root, locale, catalogue),
+    sourceClosingSentences: closingSentencesFor(root, SOURCE_LOCALE),
     dryRun: options.dryRun ?? false,
   });
 }
@@ -413,10 +434,41 @@ export function syncCatalogueCopy(options: {
     syncCopyLocale({
       root: options.root,
       locale,
-      floristSentence: floristSentenceFor(options.root, locale),
+      closingSentences: closingSentencesFor(options.root, locale),
       dryRun: options.dryRun ?? false,
     }),
   );
+}
+
+/**
+ * `pnpm i18n:draft --restamp-copy <entity>:<key> ...` — re-flow the closing sentence and
+ * re-stamp `sourceHash` on the listed unreviewed rows of each locale other than `en`, and nothing
+ * else (spec 006 §14 A-orchestrator-2026-12-09b, ruling 3, extended 2026-12-09).
+ */
+export function restampCatalogueCopy(options: {
+  readonly root: string;
+  readonly locales: readonly string[];
+  readonly rows: readonly string[];
+  readonly dryRun?: boolean;
+}): readonly CopyDraftReport[] {
+  return options.locales.map((locale) =>
+    restampCopyLocale({
+      root: options.root,
+      locale,
+      closingSentences: closingSentencesFor(options.root, locale),
+      rows: options.rows,
+      dryRun: options.dryRun ?? false,
+    }),
+  );
+}
+
+/** The `<entity>:<key>` arguments after `--restamp-copy`, up to the next flag. */
+export function restampArgs(argv: readonly string[]): readonly string[] {
+  const start = argv.indexOf("--restamp-copy") + 1;
+  const end = argv.findIndex(
+    (arg, index) => index >= start && arg.startsWith("--"),
+  );
+  return argv.slice(start, end === -1 ? argv.length : end);
 }
 
 /** The per-locale report of §2, one line per action plus the stale keys by name. */
@@ -461,6 +513,20 @@ const isMain =
 if (isMain) {
   const argv = process.argv.slice(2);
   try {
+    if (argv.includes("--restamp-copy")) {
+      const reports = restampCatalogueCopy({
+        root: process.cwd(),
+        locales: LOCALES.map((locale) => locale.code).filter(
+          (code) => !isPseudoLocaleCode(code) && code !== SOURCE_LOCALE,
+        ),
+        rows: restampArgs(argv),
+        dryRun: argv.includes("--dry-run"),
+      });
+      for (const report of reports) {
+        process.stdout.write(`${formatCopyDraftReport(report)}\n`);
+      }
+      process.exit(0);
+    }
     if (argv.includes("--sync-copy")) {
       // The rewording path: no locale is drafted, every locale's catalogue copy is re-flowed from
       // its own `catalog.floristSentence` (spec 006 §7).
