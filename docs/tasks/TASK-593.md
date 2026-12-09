@@ -36,7 +36,9 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From self-review (2026-12-10):** the integration test `tests/integration/sign-in-send-scope.test.ts` was not run locally (no Postgres on the laptop); CI's Postgres job is its first run. The unit test carries the red-before/green-after proof.
+- **From self-review (2026-12-10):** `claimSend`'s unscoped default counter now has no caller in `src/`; only `tests/integration/tracking-lookup.test.ts:213` still claims it, labelled "sign-in". Making `scope` required and pointing that test at `signInScope("admin")` is a small follow-up outside this task's "Only touch".
+- **From self-review (2026-12-10):** a stranger can still flood `/admin/sign-in` itself with the owner's address; the per-surface scope removes the buyer and florist routes into that, and the runbook's recovery step clears the admin count. A per-IP or CAPTCHA step is a spec question (spec 012 §2.2 says "No IP is read or stored").
 
 ## Escalations
 
@@ -51,10 +53,23 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: paused (battery) after reading; ADM-2 confirmed on main (`surface.ts` `sendLink` calls `claimSend(email, { run, now })` with no `scope`, one counter for admin, buyer, florist). Next: pass `scope: \`sign_in:${config.name}\`` in `surface.ts` (no change needed in `buyer.ts`/`florist.ts`), add an integration test (buyer and florist surfaces flood the owner's address incl. case/space variants, admin still sends; admin six-send-five still holds) on a scratch PG16 from `@embedded-postgres/darwin-arm64`, then the `docs/runbooks/admin.md` recovery path. No code written yet.
+- 2026-12-10: resumed after rebase. Scope is `sign_in:{surface}` (via `signInScope`) rather than the bare surface name: the prefix keeps a surface name from ever sharing a counter with another purpose's scope (`track`, `privacy`, `add_email`); coordinator agreed. Fix, unit test (red on main, green after), integration test (CI), runbook recovery path, gates done.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #760. ADM-2 was real on main: `sendLink` claimed `claimSend(email, { run, now })` with no
+scope, so one counter served admin, buyer and florist. Now `src/lib/auth/surface.ts` claims under
+`signInScope(config.name)` (`sign_in:admin|buyer|florist`, `src/lib/auth/send-limit.ts`), so a
+flood of the public buyer or florist form with the owner's address leaves the admin allowance
+untouched; the limit stays 5 per address per hour on each surface. Tests: unit
+`tests/unit/sign-in-send-scope.test.ts` (3; red on main with `scope: undefined`, red with one
+shared scope), integration `tests/integration/sign-in-send-scope.test.ts` (2; runs in CI only,
+skipped locally for want of Postgres). Recovery path: `docs/runbooks/admin.md` "Locked out of
+admin", a `psql` delete of the admin count for the owner's hashed address over the direct URL; no
+script and nothing that prints a sign-in link. No migration, no new copy keys, no new dependency.
+On deploy, counts already in the hour under the old unscoped key are ignored once (they age out
+in the 7-day retention sweep). Cheap gates: typecheck, lint, format:check, i18n:check,
+check:no-db, codebase:map --check all exit 0. No build, no Playwright (battery).
