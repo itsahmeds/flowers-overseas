@@ -10,7 +10,8 @@
  * (`orderActionHistory`), and keeps the whole refunds list for the Payments section; then the
  * refund dialogs' inputs: whether the card provider is connected (payments' `adminRefundDeps`),
  * the failed automatic refund a cancelled order may retry, and the amount of the refund a
- * submission just requested (its row named by `?ref=`).
+ * submission just requested (its row named by `?ref=`). TASK-580: each line's paid amount
+ * (`linePaidAmounts`), the base of the partial refund's suggestions.
  */
 import { z } from "zod";
 
@@ -28,7 +29,7 @@ import {
   type OrderEmail,
   orderEmails,
 } from "@/modules/admin/order-actions/resend";
-import type { AdminOrderDetail } from "@/modules/orders";
+import { type AdminOrderDetail, linePaidAmounts } from "@/modules/orders";
 import {
   noPartnerGrace,
   rerouteCandidates,
@@ -84,6 +85,7 @@ export async function readOrderActionsData(
     order.mode !== "demo" &&
     order.status === "no_partner_available" &&
     can(session.roles, "orders.reroute");
+  const paid = await linePaidAmounts(order.orderId);
   const [candidates, grace] = reroutable
     ? await Promise.all([
         rerouteCandidates(order.orderId),
@@ -113,6 +115,11 @@ export async function readOrderActionsData(
         : null,
     requestedRefundMinor: requested?.amountMinor ?? null,
     refundReady: order.mode !== "demo" && refundReady(),
+    paidLines: paid.map((line) => ({
+      id: line.lineId,
+      kind: line.kind,
+      paidMinor: BigInt(line.paidMinor),
+    })),
     candidates,
     grace,
     outcome,
