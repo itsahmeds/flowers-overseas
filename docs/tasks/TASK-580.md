@@ -57,7 +57,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10 (paused, battery): MONEY-2 server side written, untested: `vat.ts` `invoiceByRate` groups VAT on paid amounts (`discountMinor` per line, new `reducedMinor` input, mismatch when line shares differ from it); `snapshot.ts` optional `reductions` (discount_code with code, referral_friend, store_credit; negative gross); `issue.ts` reads `discount_minor` and `order_discount`/`order_reduction`. Next: red/green unit tests in `tests/unit/invoices-vat.test.ts` (199 zl 10 % proof, one line of several, remainder 680/130, code plus credit, line shares mismatch), renderer rows in `pdf/render.ts` labelled with the existing keys `checkout.discount.line` and `checkout.reduction.*` (spec 050 §5.2 item 5; load the `checkout` namespace in `pdf/labels.ts`, so no new copy), a discounted case in `tests/integration/invoices.test.ts` (no local Postgres here: CI only), then MONEY-3: `SuggestionLine` takes `paidMinor`, `actions-data.ts` reads `linePaidAmounts`, update `tests/unit/admin-order-action-suggested.test.ts` and the three `OrderActionsData` test helpers. No typecheck or test run yet.
-- 2026-12-10 (resumed): rebased on main after PR 767. It changed only the FX band in `place.ts`; `discount_minor`, `vat_breakdown` and `buyer_total_minor` are written as before, so nothing this fix reads moved. Unit tests added (red on main, then green), PDF reduction rows, a CI-only integration case and MONEY-3 done. Gates were run one at a time. Next: ready the PR with `ci:full`.
+- 2026-12-10 (resumed): rebased on main after PR 767. It changed only the FX band in `place.ts`; `discount_minor`, `vat_breakdown` and `buyer_total_minor` are written as before, so nothing this fix reads moved. Unit tests added (red on main, then green), PDF reduction rows, a CI-only integration case and MONEY-3 done. Gates were run one at a time: typecheck 0, i18n:check 0, check:no-db 0, codebase:map --check 0. Under load 30 to 80 from other agents I ran eslint and prettier --check on the touched files only (both 0) and left the whole-tree runs to CI. Next: ready the PR with `ci:full`.
 
 ## Result
 
@@ -68,7 +68,7 @@ PR #764. Both findings were re-proved on main. MONEY-2: `invoiceByRate` on what 
 
 **MONEY-2 fix.** `invoiceByRate` (`src/modules/invoices/vat.ts`) now groups VAT on each line's paid amount (`unit_retail_minor × qty − discount_minor`). It refuses when the lines' shares differ from the order's discount plus its reductions. `issueInvoice` (`issue.ts`) reads `discount_minor`, `order_discount` and `order_reduction`. The snapshot gains an optional `reductions` array: negative gross, the code from `code_snapshot`, and absent when the order has none, so an undiscounted invoice's snapshot is unchanged and `SNAPSHOT_VERSION` stays 1. The PDF prints each reduction as a row below the lines, labelled with the basket's existing keys `checkout.discount.line`, `checkout.reduction.friendOffer` and `checkout.reduction.storeCredit` (spec 050 §5.2 item 5). The invoice translator now also loads the `checkout` namespace. **No new copy keys**, so no en, en-gb, de or pl strings needed approval.
 
-**MONEY-3 fix.** `SuggestionLine` carries `paidMinor` and no longer has a list price. The order page's actions data reads it from `linePaidAmounts` (spec 047 §5.2: "spec 020's refund page"). The change outside "Only touch" is the one caller this fix needs: `src/app/admin/(signed-in)/orders/[id]/actions-data.ts` and `actions-panel.tsx`, plus the three test helpers that build `OrderActionsData`.
+**MONEY-3 fix.** `SuggestionLine` carries `paidMinor` and no longer has a list price. The order page's actions data reads it from `linePaidAmounts` (spec 047 §5.2: "spec 020's refund page"). The change outside "Only touch" is the one caller this fix needs: `src/app/admin/(signed-in)/orders/[id]/actions-data.ts` and `actions-panel.tsx`, plus the three test helpers that build `OrderActionsData`. One more file outside "Only touch": `src/modules/i18n/review-scope.ts`. The PDF reading `checkout.reduction.*` needs that subtree's scope entry to list `src/modules/invoices/pdf/**`; without it `i18n:check` check 11 fails. `tests/unit/i18n-review-scope.test.ts` pins the new path.
 
 **Tests.**
 - Unit `invoices-vat.test.ts`: 8 new cases, 25/25.
@@ -76,6 +76,7 @@ PR #764. Both findings were re-proved on main. MONEY-2: `invoiceByRate` on what 
 - Unit `admin-order-action-suggested.test.ts`: 3 new cases, fixtures moved to paid amounts, 21/21.
 - Unit `admin-order-refund-dialog.test.tsx`: 1 new case, 31/31.
 - `admin-order-panel-control-set` 32/32 and `admin-order-actions-panel` 10/10.
+- Unit `i18n-review-scope.test.ts`: 16/16.
 - Integration `invoices.test.ts`: 1 new case (code plus store credit, then a full refund). There is no local Postgres on this machine, so it runs in CI only.
 
 No migration and no new dependency.
