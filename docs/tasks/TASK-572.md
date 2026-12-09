@@ -32,7 +32,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: `.claude/state/record-approval-572.py` (main checkout, uncommitted folder) ran from the worktree root: 3 en `import` rows inserted in `readImportedLedger` order, en-gb `occasion:apology` `sourceHash` re-pinned to 6068e8ab… and `reviewedBy` re-recorded; `review:index` + prettier; the three keys left `AWAITING_FOUNDER_REVIEW`. Next: gates, PR ready.
 
 ## Result
 

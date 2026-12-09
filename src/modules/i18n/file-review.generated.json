@@ -10403,6 +10403,16 @@
     ],
     [
       "message",
+      "infoPages.company.register",
+      "en",
+      "775d0802e0cbaf4107fa7f67d864b73c30fbf92f575a253a6d654649c7f7138b",
+      null,
+      "approved",
+      "import",
+      "2026-12-09"
+    ],
+    [
+      "message",
       "infoPages.contact.body",
       "en",
       "400dd6b5cd1eca6d55c102c0a22e94c2f83b12259b7b4ea0c11bd79df21db773",
@@ -10540,6 +10550,26 @@
       "approved",
       "import",
       "2026-11-03"
+    ],
+    [
+      "message",
+      "infoPages.legal.representativeEu",
+      "en",
+      "b5af366c4e7a3fa22125a6f18efe09fd294a2787976dfdc6082d9d132685382f",
+      null,
+      "approved",
+      "import",
+      "2026-12-09"
+    ],
+    [
+      "message",
+      "infoPages.legal.representativeUk",
+      "en",
+      "b4cd80c72821ab3596ab57fff23c7dfa4ea33d2a31989937e980b18ef11c0dcf",
+      null,
+      "approved",
+      "import",
+      "2026-12-09"
     ],
     [
       "message",
