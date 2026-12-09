@@ -1,6 +1,6 @@
 # Runbook — Vercel project setup (spec 001 AC-29, TASK-007)
 
-> **Superseded (2026-09-16, ADR-0018).** Hosting moves to Railway behind Cloudflare. This runbook is kept only for the cold Vercel fallback and is replaced by `docs/runbooks/railway-cloudflare-setup.md` (spec 040, TASK-104). Set no new production variables in Vercel; PR #62's variable gate is now the Railway variable set (spec 040, TASK-098).
+> **Superseded** by `docs/runbooks/railway-cloudflare-setup.md` (spec 040, ADR-0018, TASK-104). Production runs on Railway behind Cloudflare and Vercel serves no traffic. The Vercel project stays linked only as the cold fallback until spec 040 §12's exit signal, when it is unlinked (§13 Q5; the checklist is the Railway runbook's "Exit signal and the Vercel unlink"). Set no variable in Vercel and follow none of the steps below for production.
 
 > **The `preview` CI job no longer depends on any of this (2026-09-21, TASK-137).** It builds the
 > app on the GitHub runner from the committed `.env.example` placeholders, serves it, gates on
