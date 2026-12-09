@@ -1951,6 +1951,38 @@
       "y": 1179492,
       "w": 390,
       "h": 15000
+    },
+    {
+      "file": "home-tablet-768.dc.html",
+      "title": "Home · tablet 768 · the 768 to 1279 band as built (spec 004 A-orchestrator-2026-12-09a, PR 701)",
+      "x": 3980,
+      "y": 0,
+      "w": 768,
+      "h": 7000
+    },
+    {
+      "file": "home-tablet-1024.dc.html",
+      "title": "Home · tablet 1024 · the 768 to 1279 band as built (spec 004 A-orchestrator-2026-12-09a, PR 701)",
+      "x": 4828,
+      "y": 0,
+      "w": 1024,
+      "h": 6000
+    },
+    {
+      "file": "country-shop-tablet-768.dc.html",
+      "title": "Country shop root · tablet 768 · the 768 to 1279 band as built (spec 004 A-orchestrator-2026-12-09a, PR 701)",
+      "x": 1990,
+      "y": 88846,
+      "w": 768,
+      "h": 6500
+    },
+    {
+      "file": "country-shop-tablet-1024.dc.html",
+      "title": "Country shop root · tablet 1024 · the 768 to 1279 band as built (spec 004 A-orchestrator-2026-12-09a, PR 701)",
+      "x": 2838,
+      "y": 88846,
+      "w": 1024,
+      "h": 6000
     }
   ],
   "annotations": [
