@@ -170,7 +170,8 @@ describe("every notice document reads its skin from the shell", () => {
   }
 
   it("the 404 renders it through `NoticeDocument`", () => {
-    for (const path of ["src/app/not-found.tsx"]) {
+    // TASK-599: both 404 documents (the root one and the locale boundary) render this letter.
+    for (const path of ["src/app/not-found-letter.tsx"]) {
       expect(source(path), path).toContain(
         'from "@/modules/ui/layout/NoticeDocument"',
       );
