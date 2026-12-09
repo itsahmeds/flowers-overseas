@@ -172,13 +172,9 @@ export function BlogCoverField({
         )}
       </fieldset>
       {cover === null ? null : (
-        <AdminField
-          id={ALT_ID}
-          label={copy.altLabel}
-          hint={copy.altHint}
-          error={altError}
-          full
-        >
+        // The board draws this field's hint above its error (`.ad-hint` then `.ad-ferr`), so the
+        // notes follow the textarea in that order rather than `AdminField`'s error-first one.
+        <AdminField id={ALT_ID} label={copy.altLabel} full>
           <textarea
             {...adminFieldAria(ALT_ID, copy.altHint, altError)}
             id={ALT_ID}
@@ -187,6 +183,8 @@ export function BlogCoverField({
             defaultValue={alt}
             className={`${adminControlClass(altError !== undefined)} min-h-[72px] py-[8px]`}
           />
+          <AdminFieldNotes id={ALT_ID} hint={copy.altHint} />
+          <AdminFieldNotes id={ALT_ID} error={altError} />
         </AdminField>
       )}
     </>
