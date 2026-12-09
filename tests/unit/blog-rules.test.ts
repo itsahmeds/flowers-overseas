@@ -42,6 +42,8 @@ import {
   blogRevisionFields,
 } from "../fixtures/blog.ts";
 
+const COVER_ID = "5f0c3b1e-7a8d-4c2e-9b1a-2d3e4f5a6b7c";
+
 const CONTEXT: BlogRuleContext = {
   existingRefs: new Set(BLOG_LINK_REFS),
   otherPosts: [],
@@ -198,6 +200,26 @@ describe("T-05 — each hard rule refuses with its id (spec 044 AC-5)", () => {
     {
       rule: "blog/h1-in-body",
       results: () => run({ bodyMd: `# A second title\n\n${blogBody()}` }),
+    },
+    {
+      // TASK-324 (AC-18): a pending asset cannot be attached.
+      rule: "blog/cover-asset",
+      results: () =>
+        run(
+          { coverMediaId: COVER_ID, coverAlt: "A market street at dusk" },
+          {},
+          { cover: { reviewState: "pending", depicts: "context" } },
+        ),
+    },
+    {
+      // TASK-324 (AC-18): an alt text that is a file name says nothing about the picture.
+      rule: "blog/cover-alt",
+      results: () =>
+        run(
+          { coverMediaId: COVER_ID, coverAlt: "IMG_2041.jpg" },
+          {},
+          { cover: { reviewState: "approved", depicts: "context" } },
+        ),
     },
   ];
 
