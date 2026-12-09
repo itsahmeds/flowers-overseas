@@ -5,14 +5,14 @@
  * Spec 024 §5.3 last row ("Admin partner detail: capacity tab, the same day list as the florist,
  * editable with `capacity.edit`"; AC-23, AC-29; TASK-498 carry-forward), after
  * `docs/design/wireframes/admin-florist-capacity-desktop.dc.html` and `-mobile`. Whoever opens
- * the florist page opens the tab; every editor needs `capacity.edit` (admin, ops) and is absent
- * without it, with one banner saying why. The read is the florist screen's (`floristDaysFacts`)
+ * the florist page (`partner.edit` or `partner.payout`) opens the tab, and no one else; every
+ * editor needs `capacity.edit` (admin, ops) and is absent without it, with one banner saying why. The read is the florist screen's (`floristDaysFacts`)
  * in an admin transaction, plus who set each day off and the destination's status: a `demo`
  * country says its numbers are not counted for buyers and stays editable. A florist with no
  * delivery zone has no days to show. Edits post to `saveCapacityDayAction` (bound to the code)
  * and answer in place; no query keys. SSR `no-store` under the admin layout (noindex).
  */
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import type { ReactElement, ReactNode } from "react";
 
 import { logger } from "@/lib/logger";
@@ -156,6 +156,13 @@ export default async function AdminPartnerCapacityPage({
   params: Promise<{ code: string }>;
 }): Promise<ReactElement> {
   const session = await requireAdminPage();
+  // Whoever opens the florist page opens the tab (spec 024 §5.3): its own check, TASK-592.
+  if (
+    !can(session.roles, "partner.edit") &&
+    !can(session.roles, "partner.payout")
+  ) {
+    forbidden();
+  }
   const canEdit = can(session.roles, "capacity.edit");
   const { code } = await params;
   const actor = { userId: session.userId, requestId: await adminRequestId() };

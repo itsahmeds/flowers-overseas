@@ -79,6 +79,7 @@ import {
   productOrigin,
 } from "../../../db/schema/partners";
 
+import { can } from "./permissions";
 import { type AdminRunner, adminRunner } from "./users";
 
 /* -------------------------------------------------------------------------- */
@@ -1550,7 +1551,10 @@ export async function productEditorView(
   });
 }
 
-/** The margin view of each size in one country, for the margin tab. */
+/**
+ * The margin view of each size in one country, for the margin tab. Florist payouts and our margin
+ * are money: nothing without `finance.view` (spec 030b §2, §13 Q1), and no transaction opens.
+ */
 export async function marginTab(
   actor: CatalogueActor,
   productId: string,
@@ -1564,6 +1568,7 @@ export async function marginTab(
     suggestedMinor: number | null;
   }[]
 > {
+  if (!can(actor.roles, "finance.view")) return [];
   const all = { ...defaultDeps, ...deps };
   return all.run(context(actor, CATALOGUE_ACTIONS.view), async (db) => {
     const tiers = await db

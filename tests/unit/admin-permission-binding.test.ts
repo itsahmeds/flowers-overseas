@@ -198,7 +198,7 @@ describe("/admin/users is bound to users.manage (AC-4)", () => {
       "src/app/admin/(signed-in)/partners/[code]/money/page.tsx":
         "finance.view",
       "src/app/admin/(signed-in)/partners/[code]/page.tsx": null,
-      // TASK-498: the capacity tab, any admin role reads it.
+      // TASK-498, TASK-592: the capacity tab, whoever opens the florist page (the page checks).
       "src/app/admin/(signed-in)/partners/[code]/capacity/page.tsx": null,
       // Spec 030b §14.2 B (TASK-443): Products and prices is admin only; Supply admin and ops.
       "src/app/admin/(signed-in)/partners/[code]/prices/page.tsx":

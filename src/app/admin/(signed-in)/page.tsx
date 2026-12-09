@@ -7,11 +7,11 @@ import type { ReactElement } from "react";
 import { isLocaleCode, localeConfig } from "@/config/locales";
 import { appEnvironment } from "@/lib/env.schema";
 import {
-  ADMIN_NAV,
   adminHomeCounts,
   adminRequestId,
   adminT,
   alertLogFacts,
+  adminNavFor,
   alertsListHref,
   can,
   publishHomeCounts,
@@ -35,12 +35,15 @@ function languageOf(code: string): string {
   return isLocaleCode(code) ? localeConfig(code).nativeName : code;
 }
 
-/** The link of a counter, only where its page exists (no dead links). */
+/**
+ * The link of a counter, only where its page exists and `roles` may open it (no dead links, no
+ * 403s; spec 012 §2.6, TASK-592). A counter without one is not shown.
+ */
 function hrefOf(
+  roles: readonly string[],
   key: "orders" | "applications" | "partners" | "publish",
 ): string | undefined {
-  const item = ADMIN_NAV.find((entry) => entry.key === key);
-  return item?.built === true ? item.href : undefined;
+  return adminNavFor(roles).find((entry) => entry.key === key)?.href;
 }
 
 export default async function AdminHomePage(): Promise<ReactElement> {
@@ -55,7 +58,6 @@ export default async function AdminHomePage(): Promise<ReactElement> {
     { userId: session.userId, requestId: await adminRequestId() },
     session.roles,
   );
-  const canPublish = can(session.roles, "catalogue.publish");
   // Spec 025 §5.3 (TASK-490): open P1 and P2 alerts, for the people who see the alert log.
   const alerts = can(session.roles, "alerts.view")
     ? await alertLogFacts(
@@ -63,11 +65,11 @@ export default async function AdminHomePage(): Promise<ReactElement> {
         { environment: appEnvironment(process.env) },
       )
     : null;
-  const publishHref = hrefOf("publish");
   const n = (value: number): string => formatNumber(value, "en");
-  const ordersHref = hrefOf("orders");
-  const applicationsHref = hrefOf("applications");
-  const partnersHref = hrefOf("partners");
+  const ordersHref = hrefOf(session.roles, "orders");
+  const applicationsHref = hrefOf(session.roles, "applications");
+  const partnersHref = hrefOf(session.roles, "partners");
+  const publishHref = hrefOf(session.roles, "publish");
   return (
     <AdminFrame session={session} current="home">
       <div className="grid gap-[24px]">
@@ -86,58 +88,52 @@ export default async function AdminHomePage(): Promise<ReactElement> {
           </p>
         </header>
         <div className="grid gap-[16px] md:grid-cols-3">
-          <AdminCounter
-            label={adminT("admin.home.ordersToday")}
-            value={n(counts.ordersToday)}
-            line={
-              counts.ordersToday === 0
-                ? adminT("admin.home.nothingToday")
-                : undefined
-            }
-            {...(ordersHref === undefined
-              ? {}
-              : {
-                  href: ordersHref,
-                  linkLabel: adminT("admin.home.ordersOpen"),
-                })}
-          />
-          <AdminCounter
-            label={adminT("admin.home.applicationsNew")}
-            value={n(counts.newApplications)}
-            line={
-              counts.newApplications === 0
-                ? adminT("admin.home.noApplications")
-                : adminT("admin.home.applicationsWaiting")
-            }
-            {...(applicationsHref === undefined
-              ? {}
-              : {
-                  href: applicationsHref,
-                  linkLabel: adminT("admin.home.applicationsOpen"),
-                })}
-          />
-          <AdminCounter
-            label={adminT("admin.home.partnersByStatus")}
-            {...(partnersHref === undefined
-              ? {}
-              : {
-                  href: partnersHref,
-                  linkLabel: adminT("admin.home.partnersOpen"),
-                })}
-          >
-            <dl className="text-ui grid grid-cols-[minmax(0,1fr)_auto] gap-x-[16px] gap-y-[6px]">
-              {partnerStatusOrder.map((status) => (
-                <div key={status} className="contents">
-                  <dt className="text-ink-2">
-                    {adminT(`admin.home.partnerStatus.${status}`)}
-                  </dt>
-                  <dd className="text-ink text-end font-bold tabular-nums">
-                    {n(counts.partnersByStatus[status] ?? 0)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </AdminCounter>
+          {ordersHref === undefined ? null : (
+            <AdminCounter
+              label={adminT("admin.home.ordersToday")}
+              value={n(counts.ordersToday)}
+              line={
+                counts.ordersToday === 0
+                  ? adminT("admin.home.nothingToday")
+                  : undefined
+              }
+              href={ordersHref}
+              linkLabel={adminT("admin.home.ordersOpen")}
+            />
+          )}
+          {applicationsHref === undefined ? null : (
+            <AdminCounter
+              label={adminT("admin.home.applicationsNew")}
+              value={n(counts.newApplications)}
+              line={
+                counts.newApplications === 0
+                  ? adminT("admin.home.noApplications")
+                  : adminT("admin.home.applicationsWaiting")
+              }
+              href={applicationsHref}
+              linkLabel={adminT("admin.home.applicationsOpen")}
+            />
+          )}
+          {partnersHref === undefined ? null : (
+            <AdminCounter
+              label={adminT("admin.home.partnersByStatus")}
+              href={partnersHref}
+              linkLabel={adminT("admin.home.partnersOpen")}
+            >
+              <dl className="text-ui grid grid-cols-[minmax(0,1fr)_auto] gap-x-[16px] gap-y-[6px]">
+                {partnerStatusOrder.map((status) => (
+                  <div key={status} className="contents">
+                    <dt className="text-ink-2">
+                      {adminT(`admin.home.partnerStatus.${status}`)}
+                    </dt>
+                    <dd className="text-ink text-end font-bold tabular-nums">
+                      {n(counts.partnersByStatus[status] ?? 0)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </AdminCounter>
+          )}
           {alerts === null ? null : (
             <AdminCounter
               label={adminT("admin.alerts.home.counter")}
@@ -147,7 +143,7 @@ export default async function AdminHomePage(): Promise<ReactElement> {
               linkLabel={adminT("admin.alerts.home.open")}
             />
           )}
-          {canPublish ? (
+          {publishHref === undefined ? null : (
             <AdminCounter
               label={adminT("admin.home.waitingToPublish")}
               value={n(publishing.waitingToPublish)}
@@ -156,14 +152,10 @@ export default async function AdminHomePage(): Promise<ReactElement> {
                   ? adminT("admin.home.nothingToPublish")
                   : undefined
               }
-              {...(publishHref === undefined
-                ? {}
-                : {
-                    href: publishHref,
-                    linkLabel: adminT("admin.home.publishOpen"),
-                  })}
+              href={publishHref}
+              linkLabel={adminT("admin.home.publishOpen")}
             />
-          ) : null}
+          )}
           <AdminCounter
             label={adminT("admin.home.awaitingReview")}
             line={
