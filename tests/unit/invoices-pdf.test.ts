@@ -26,6 +26,7 @@ import { relayMatches } from "@/config/honesty";
 import { formatMoney } from "@/modules/i18n";
 import {
   convertMinor,
+  InvoiceSnapshotV1,
   invoiceTranslator,
   renderInvoicePdf,
   splitGross,
@@ -137,6 +138,73 @@ describe("AC-17: every listed field (T-17, render half)", () => {
     ]) {
       expect(text).toContain(expected);
     }
+  });
+});
+
+/**
+ * TASK-580 (MONEY-2; spec 047 §12, spec 050 §5.2 item 5): AC-17's order with a 10 % code (519,
+ * 459 on the bouquet and 60 on the add-on) and 3.00 of store credit (265 and 35). The lines print
+ * at their prices, the code and the credit below them as negative rows with the basket's labels,
+ * and the rates on what was paid (bouquet 38.66, add-on 5.05, total 43.71).
+ */
+describe("a discounted invoice prints its reductions (TASK-580)", () => {
+  const PAID_8 = splitGross(4_590 - 459 - 265, 800);
+  const PAID_23 = splitGross(600 - 60 - 35, 2300);
+  const DISCOUNTED: InvoiceSnapshot = {
+    ...AC17_INVOICE,
+    reductions: [
+      { kind: "discount_code", code: "SPRING10", grossMinor: -519 },
+      { kind: "store_credit", grossMinor: -300 },
+    ],
+    byRate: [PAID_8, PAID_23],
+    totals: {
+      netMinor: PAID_8.netMinor + PAID_23.netMinor,
+      vatMinor: PAID_8.vatMinor + PAID_23.vatMinor,
+      grossMinor: 4_371,
+    },
+  };
+
+  it("prints the code and the credit as negative rows, and the rates and total on what was paid", async () => {
+    const { text } = await textOf(invoice(DISCOUNTED));
+    for (const expected of [
+      `2 Bombonierka / Box of chocolates 23% ${gbp(600)}`,
+      `Rabat (SPRING10) / Discount (SPRING10) ${gbp(-519)}`,
+      `Środki w sklepie / Store credit ${gbp(-300)}`,
+      `Razem 8% / Total 8% 8% ${gbp(PAID_8.netMinor)} ${gbp(PAID_8.vatMinor)} ${gbp(3_866)}`,
+      `Razem 23% / Total 23% 23% ${gbp(PAID_23.netMinor)} ${gbp(PAID_23.vatMinor)} ${gbp(505)}`,
+      `Zapłacono / Paid, 6 Oct 2026 ${gbp(4_371)}`,
+    ]) {
+      expect(text).toContain(expected);
+    }
+  });
+
+  it("names the friend offer with its basket label", async () => {
+    const { text } = await textOf(
+      invoice({
+        ...DISCOUNTED,
+        reductions: [{ kind: "referral_friend", grossMinor: -819 }],
+      }),
+    );
+    expect(text).toContain(
+      `Oferta powitalna od znajomego / Welcome offer from a friend ${gbp(-819)}`,
+    );
+  });
+
+  it("the lines plus the reductions add up to the total, and a reduction is never positive", () => {
+    const printed =
+      DISCOUNTED.lines.reduce((sum, line) => sum + line.grossMinor, 0) +
+      (DISCOUNTED.reductions ?? []).reduce(
+        (sum, reduction) => sum + reduction.grossMinor,
+        0,
+      );
+    expect(printed).toBe(DISCOUNTED.totals.grossMinor);
+    expect(
+      InvoiceSnapshotV1.safeParse({
+        ...DISCOUNTED,
+        reductions: [{ kind: "store_credit", grossMinor: 300 }],
+      }).success,
+    ).toBe(false);
+    expect(InvoiceSnapshotV1.safeParse(AC17_INVOICE).success).toBe(true);
   });
 });
 
