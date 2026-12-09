@@ -38,7 +38,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { TYPE, parse } from "@formatjs/icu-messageformat-parser";
 import { z } from "zod";
 
-import { freshnessClaims } from "../src/config/freshness-claim.ts";
+import {
+  CATALOGUE_FRESHNESS_TERMS,
+  FRESHNESS_TERMS,
+  freshnessClaims,
+} from "../src/config/freshness-claim.ts";
 import { bannedVoiceWordsIn } from "../src/config/voice.ts";
 
 /** The committed policy, relative to the repository root. */
@@ -373,7 +377,12 @@ export function draftValueProblems(draft: DraftValue): readonly string[] {
     );
   }
 
-  const freshness = freshnessClaims(value);
+  // Seed copy is product description: A11's lists only (spec 009 A-orchestrator-2026-12-09d
+  // ruling 3), as the catalogue copy scan reads it.
+  const freshness = freshnessClaims(
+    value,
+    icu ? FRESHNESS_TERMS : CATALOGUE_FRESHNESS_TERMS,
+  );
   if (freshness.length > 0) {
     problems.push(
       `promises a number of days of freshness (spec 009 §14 A11): ${freshness.map((claim) => `"${claim.claim}" beside "${claim.freshness}"`).join(", ")}`,

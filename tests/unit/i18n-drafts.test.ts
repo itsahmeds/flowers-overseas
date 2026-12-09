@@ -550,6 +550,34 @@ describe("T-37: i18n:check exits 0 and every drafted value passes the six rules 
     ]);
   });
 
+  // Spec 009 A-orchestrator-2026-12-09d: its new words read every message value; seed product
+  // copy reads A11's lists only (ruling 3), so care prose such as FO-PT-001's passes there.
+  const seedFault = (value: string): readonly string[] =>
+    draftValueProblems({
+      locale: "de",
+      key: "seed:FO-PT-001.descriptionMd",
+      value,
+      enValue: "",
+      icu: false,
+    });
+
+  const TYPED_SEVEN = expect.stringContaining("types a number");
+
+  it('goes red on "blüht 7 Tage" in a de message value', () => {
+    expect(fault("de", "trust.local.claim", "Blüht 7 Tage.")).toEqual([
+      'promises a number of days of freshness (spec 009 §14 A11): "7 tage" beside "blüht"',
+      TYPED_SEVEN,
+    ]);
+  });
+
+  it('lets "pro Woche blüht sie lange" through in seed copy, never "7 Tage frisch"', () => {
+    expect(seedFault("Mit Wasser pro Woche blüht sie lange.")).toEqual([]);
+    expect(seedFault("Bleibt 7 Tage frisch.")).toEqual([
+      'promises a number of days of freshness (spec 009 §14 A11): "7 tage" beside "frisch"',
+      TYPED_SEVEN,
+    ]);
+  });
+
   it('goes red on "inkl. MwSt." in a home value', () => {
     expect(
       fault(

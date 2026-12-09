@@ -1651,7 +1651,7 @@ describe("the real tree (T-59)", () => {
   );
 
   it(
-    "keeps today's twenty-one dynamic segments, none a PII key",
+    "keeps today's twenty-two dynamic segments, none a PII key",
     () => {
       const names = dirsUnder(join(repoRoot, "src/app")).flatMap((dir) => {
         const name = SEGMENT.exec(dir.slice(dir.lastIndexOf(sep) + 1))?.[1];
@@ -1698,6 +1698,9 @@ describe("the real tree (T-59)", () => {
         "segment",
         // `/admin/catalogue/products/[sku]` (spec 030): a catalogue SKU, admin only.
         "sku",
+        // `/dev/components/spec-018/[locale]/[surface]` (TASK-343): a fixture name from
+        // `SPEC_018_SURFACES`, anything else a 404; dev UI only (`ENABLE_DEV_UI`) and `noindex`.
+        "surface",
         // `/{locale}/track/[token]` (spec 018 AC-2; TASK-338): a signed `{ publicToken, version }`,
         // no order id, reference, date or personal value. `/{locale}/basket/restore/[token]`,
         // `/{locale}/basket/unsubscribe/[token]` and `/api/basket-reminders/unsubscribe/[token]`
