@@ -1018,3 +1018,14 @@ Status: approved by the orchestrator under the founder's delegation (2026-10-31)
 | T-43 | unit (message and content scan, four locales) | Every value of the guarantee scope and the FAQ scope scanned; the five named keys asserted present. A fixture `faq.photo.answer` with "They stay fresh for 7 days." appended fails, and so does a `help.md` holding "fresh for 7 days"; "7-day", `{days}` or `{freshnessDays}` restored in any named key fails. Red with the FAQ reader dropped (the fixture passes) | AC-38 |
 | T-44 | unit | The PDP guarantee node for `freshnessDays` 5, 7 and none in four locales: one and the same text; the view model carries no `freshnessDays`. Red with a `freshnessDays` interpolation in the node | AC-38 |
 | T-45 | e2e (built site, CI) | Four locales × a 5-day and a 7-day product: no number token in the guarantee node equals the product's `freshnessDays`; "72" passes. Red with "7-day freshness guarantee" restored as the node's title | AC-38 |
+
+**A-orchestrator-2026-12-09h (pointer): AC-38 (a) asserts `home.proof.guarantee.title` only where the key exists (AC-38 and T-43 read as below; no new AC or T id here).**
+Status: approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-09; recorded as delegated, not the founder's words. Raised by TASK-557 (PR 704), `docs/tasks/TASK-557.md` Escalations.
+
+- **Problem.** AC-38 (a) of A-orchestrator-2026-12-09d, and T-43, name `home.proof.guarantee.title`, which no catalogue has: the home's proof strip names the promise with `nav.utility.guarantee` (`src/config/trust.ts`, `TRUST_CLAIMS`). Read literally, AC-38 (a) cannot pass in any locale.
+- **Reading.** AC-38 (a)'s clause on `home.proof.guarantee.title` applies where the key exists: in a locale whose catalogue has it, it resolves to the fresh-flower promise's name; where no catalogue has it, nothing is asserted for it and it is not added. `trust.guarantee.name` and `nav.utility.guarantee` are asserted in every locale, as before. The home names the promise with `nav.utility.guarantee`.
+- **T-43** reads: "the named keys that exist asserted present in every locale (`nav.utility.guarantee`, `trust.guarantee.name`, `product.trust.freshness.title`, `product.trust.freshness.body`), and `home.proof.guarantee.title` checked where it exists". Its fixtures and its red case are unchanged. PR 704 built it so (`tests/unit/freshness-claim.test.ts`).
+- **Unchanged.** AC-38 (b) and (c), the guarantee and FAQ scopes, the scan's terms, T-42, T-44 and T-45.
+- **SEO.** None: no URL, title, description or structured data changes.
+- **i18n.** No key or value changes; no key is added to satisfy the clause.
+- **Compliance.** None changes: the promise's name and the no-number-of-days rule (UCPD Art. 6(1)(b), DMCC Act 2024 s.226) bind every text that exists, as before.

@@ -614,3 +614,23 @@ Raised by: spec 010 §14 A-founder-2026-10-22 item 13 and §13 Q25 (approved by 
 - **TASK-332** (florist templates): unchanged; if O-9 is answered yes, it gains the ops offer-copy template and TASK-331 its `notificationsFor` row.
 - **TASK-328, TASK-329, TASK-330, TASK-333, TASK-334, TASK-335:** unchanged. **TASK-336** (end to end): unchanged; its demo-partner fixture products have no `product_origin` row (spec 030b's backfill covers only `source = 'real'` products with one non-demo mapping), so the 12-event sequence holds.
 - Class: every row above keeps self-review with the breaker's awkward cases (orders and routing; founder 2026-10-22).
+
+### A-orchestrator-2026-12-09g: T-34's mutation and layer (T-34 amended; no new AC or T id here)
+
+- **Status.** Approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-09; recorded as delegated, not the founder's words. Raised by TASK-336 (PR 725): `docs/tasks/TASK-336.md`, Carry-forwards, Escalations and Result.
+- **Problem.** T-34's mutation ("pin it to 05:00 and the sequence loses `order.in_production` at acceptance, so the case goes red") cannot go red. §5.2 holds a night order's first offer until 07:30 (`offerWindow`, AC-4), so on a clock that only moves forward every acceptance of a same-day order comes after the 06:00 production start, and spec 013's acceptance transaction still writes `order.in_production`. TASK-336 ran it: green.
+- **Ruling.**
+  1. **The mutations.** T-34's mutation clause is replaced by these two, each shown red by TASK-336 on PR 725: (a) the clock pinned one day earlier, 10:00 Warsaw time on 2026-10-15, with the delivery date still 2026-10-16: acceptance now comes before the production start, writes no `order.in_production`, and the case goes red (`ORDER_STATE_CHANGED` at dispatch); (b) acceptance never writes `order.in_production` (spec 013's acceptance in `src/modules/payments/acceptance.ts` treats the production start as not due): the row then comes from `system:payments.production_start` and the sequence check goes red on its actor. The 05:00 mutation is withdrawn.
+  2. **The layer.** T-34's layer is integration, not e2e, by ruling (b) of 2026-12-09 (the orchestrator, under the founder's delegation; TASK-336 Escalations): the journey runs in process under Vitest on a scratch PG16, with `FakePaymentProvider` as the provider spy, an injected clock, the capturing mailer, a `demoRoute` spy, the real outbox dispatcher and job handlers, and florist two's one-tap token verified through the sign-in core. No test seam (a fake provider or a settable clock) is added to the served app. The browser run (a served app, the one-tap link opened in a real browser, Stripe test mode) is **TASK-266**'s; it needs Stripe test keys and a PR environment (TASK-256).
+- **T-34 now reads** (replaces the §10 row):
+
+| ID | Layer | Given / When / Then | Covers AC |
+|---|---|---|---|
+| T-34 | integration (in process, scratch PG16; ruling (b) of 2026-12-09) | The AC-34 journey with the injected clock pinned to 10:00 Warsaw time on 2026-10-16, that date as the delivery date, and the clock moving only forward (each routing job runs at its due instant); the event sequence equals the fixture exactly, by type and actor, with the `demoRoute` spy uncalled, the capture events' actor `system:payments`, and the provider spy showing one capture at placement and none at acceptance. Mutations, each red: the clock pinned to 10:00 on 2026-10-15 (acceptance before the production start writes no `order.in_production`); acceptance never writing `order.in_production` (the row then comes from `system:payments.production_start`) | AC-34 |
+
+- **Unchanged.** AC-34's assertions (the 12-event sequence, one capture at placement and none at acceptance, florist emails in `pl`, no buyer email for a `test` order, zero manual database edits). AC-34's "in a PR environment" and "pinned by the e2e harness" describe TASK-266's browser run; T-34 proves the same assertions in process. §12 task 5 keeps AC-34; its in-process half needs no build slot, and the browser half keeps one under TASK-266.
+- **SEO.** None: a test's layer and mutation; no page, URL, rendered HTML or cache tag changes.
+- **i18n.** None: no key is added or changed; T-34 still asserts every florist email is `lang="pl"`.
+- **Compliance.** None changes: no data flow; the test still asserts one capture at placement and no buyer email for `test`, and uses no real card, key or personal data.
+
+`## 0. Index` is regenerated (`pnpm specs:index`).
