@@ -338,6 +338,7 @@ task actually touches.
 | `admin/(signed-in)/blog/[postId]/preview/page.tsx` | GET /admin/blog/[postId]/preview: the newest… | 044 |
 | `admin/(signed-in)/blog/actions.ts` | /admin/blog actions: save, approve, publish,… | 044 |
 | `admin/(signed-in)/blog/authors/page.tsx` | GET /admin/blog/authors: who may be named on a… | 044 |
+| `admin/(signed-in)/blog/cover-draft.ts` | The blog editor's unsaved text across the cover… | 044 |
 | `admin/(signed-in)/blog/cover-field.tsx` | The blog editor's cover field: the chosen photo… | 044 |
 | `admin/(signed-in)/blog/cover-picker.tsx` | The cover picker of `/admin/media?attach=blog`:… | 044 |
 | `admin/(signed-in)/blog/editor-form.tsx` | The blog post form island: the fields, the rule… | 044 |
@@ -472,6 +473,7 @@ task actually touches.
 | `admin/api/catalogue/import/route.ts` | POST /admin/api/catalogue/import: read an… | 012 |
 | `admin/api/catalogue/import/template/route.ts` | GET /admin/api/catalogue/import/template: the… | 012 |
 | `admin/api/media/[id]/original/route.ts` | GET /admin/api/media/[id]/original: a photo's… | 012 |
+| `admin/api/media/[id]/thumb/route.ts` | GET /admin/api/media/[id]/thumb: a photo's… | 044 |
 | `admin/api/media/route.ts` | POST /admin/api/media: upload one photo,… | 012 |
 | `admin/api/orders/head/route.ts` | GET: the order queue's head, for the 3 s poll… | 012 |
 | `admin/api/payouts/[payoutId]/statement/route.ts` | GET: a sent payout's statement PDF through a… | 030 |
@@ -627,7 +629,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 694 |
+| `tests/unit/` | 695 |
 | `tests/integration/` | 178 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |

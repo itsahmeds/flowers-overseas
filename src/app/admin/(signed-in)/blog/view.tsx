@@ -199,7 +199,7 @@ export function blogCoverField(
   return {
     mediaId,
     idLabel,
-    thumb: `/admin/api/media/${mediaId}/original`,
+    thumb: `/admin/api/media/${mediaId}/thumb`,
     chips: [
       state.success
         ? {

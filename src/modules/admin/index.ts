@@ -114,6 +114,7 @@ export {
   mediaDetail,
   mediaList,
   mediaOriginal,
+  mediaThumbnail,
   photoRendersIn,
   productPhotos,
   reviewPhoto,

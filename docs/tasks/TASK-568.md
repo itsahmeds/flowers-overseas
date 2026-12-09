@@ -19,6 +19,7 @@ Fix four things, each with a test red before the fix: (1) choosing a cover must 
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-09), for a later task:** (a) the picker's "Back" link is the shared `AdminBackLink`, a plain `<a>`, so going back *without* choosing a photo is a full page load and the unsaved text is not restored (choosing a photo is a client-side `Link` and is); (b) with JavaScript off the picker links are plain navigations and the text is lost, as before; (c) the round trip has no Playwright test yet (unit only: stash, take once, revision check, restore, both links wired); (d) `tests/unit/admin-scans.test.ts` is red on main, unrelated to this diff: `src/config/cookies.ts` names `/admin` and `fo-admin` in literals (last touched by TASK-556, PR 697); (e) the cover picker at `/admin/media?attach=blog` still has no board of its own (the designer's note from the row).
 
 ## Escalations
 
@@ -32,11 +33,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: (4) nudge query parsed with zod, (3) `/admin/api/media/[id]/thumb`, (2) alt hint above error, (1) page-memory stash across the picker; each red first, pushed. Next: none.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/733. (1) "Attach a photo" and "Choose another photo" are now client-side `Link`s that stash the form's typed fields in page memory (`src/app/admin/(signed-in)/blog/cover-draft.ts`; no Web Storage, no cookie); the editor takes the stash once on mount, only at the same revision (`expectedUpdatedAt`), and writes it back; the post id, revision and chosen cover always come from the server. (2) The alt text field renders hint, then error, as the board draws it. (3) The cover field and the picker cards load `/admin/api/media/[id]/thumb`, a WebP whose shortest side is 336 px (`adminThumbnail`, never enlarged; same `media.review` guard and headers as `/original`). (4) `accountNudgeSentFrom` parses with `AccountNudgeQuerySchema.safeParse` and is a listed parser in `tests/unit/zod-boundaries.test.ts`. Tests, unit only: `tests/unit/blog-cover-draft.test.ts` (6, new), `blog-cover-field.test.tsx` (+1, thumb URLs changed), `admin-media-upload.test.ts` (+2), `catalogue-cms-permissions.test.ts` (thumb route bound to `media.review` for every role), `zod-boundaries.test.ts` (green again). No copy keys added or changed. No build was run locally. Carry-forwards above.

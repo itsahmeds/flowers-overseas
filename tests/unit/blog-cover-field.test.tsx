@@ -63,7 +63,7 @@ describe("the cover field's words and chips (AC-18)", () => {
       { label: "AI-made", tone: "sky" },
     ]);
     expect(view.idLabel).toBe("media 4c1e…9a07");
-    expect(view.thumb).toBe(`/admin/api/media/${MEDIA}/original`);
+    expect(view.thumb).toBe(`/admin/api/media/${MEDIA}/thumb`);
     expect(view.aiNote).toBe(true);
   });
 
@@ -126,9 +126,7 @@ describe("the cover field (AC-18, the admin-blog-edit cover band)", () => {
     );
     expect(html).toContain(`name="coverMediaId" value="${MEDIA}"`);
     expect(html).toMatch(
-      new RegExp(
-        `<img alt="${ALT}"[^>]*src="/admin/api/media/${MEDIA}/original"`,
-      ),
+      new RegExp(`<img alt="${ALT}"[^>]*src="/admin/api/media/${MEDIA}/thumb"`),
     );
     expect(html).toContain(`>${copy.choose}<`);
     expect(html).toMatch(
@@ -181,6 +179,26 @@ describe("the cover field (AC-18, the admin-blog-edit cover band)", () => {
       `<p id="blog-coverAlt-error" class="text-danger text-[13px] font-bold">${altError}</p>`,
     );
     expect(html).toContain("shadow-[inset_0_0_0_2px_var(--color-danger)]");
+  });
+
+  it("the alt text field shows its hint, then its error, as the board draws it (TASK-568)", () => {
+    const altError = `${adminT("admin.blog.rule.coverAlt")} (blog/cover-alt)`;
+    const html = field(
+      blogCoverField(MEDIA, {
+        reviewState: "approved",
+        depicts: "context",
+        source: "photo",
+      }),
+      { altError },
+    );
+    const hint = html.indexOf(`<p id="blog-coverAlt-hint"`);
+    const error = html.indexOf(`<p id="blog-coverAlt-error"`);
+    expect(hint).toBeGreaterThan(html.indexOf(`<textarea`));
+    expect(error).toBeGreaterThan(hint);
+    expect(html.match(/id="blog-coverAlt-(?:hint|error)"/gu)).toEqual([
+      'id="blog-coverAlt-hint"',
+      'id="blog-coverAlt-error"',
+    ]);
   });
 });
 

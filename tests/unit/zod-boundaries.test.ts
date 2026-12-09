@@ -242,6 +242,12 @@ const PARSERS: readonly Entry[] = [
     reason:
       "the florist application post: `ApplicationPostSchema.safeParse` before any field is read",
   },
+  {
+    entry:
+      "src/app/[locale]/(checkout)/checkout/done/account-nudge.ts#accountNudgeSentFrom",
+    reason:
+      "the confirmation page's nudge query: `AccountNudgeQuerySchema.safeParse`",
+  },
 ];
 
 /**
@@ -1201,6 +1207,7 @@ describe("T-57: the real tree", () => {
       "src/modules/admin/calendar-form.ts#calendarDayInputOf",
       "src/modules/business/schemas.ts#businessEntries",
       "src/modules/partners/application/form.ts#applicationPost",
+      "src/app/[locale]/(checkout)/checkout/done/account-nudge.ts#accountNudgeSentFrom",
     ]);
   });
 

@@ -25,11 +25,15 @@ import type { Confirmation } from "@/modules/checkout";
 export const ACCOUNT_NUDGE_PARAM = "account";
 export const ACCOUNT_NUDGE_SENT = "sent";
 
+const AccountNudgeQuerySchema = z.object({
+  [ACCOUNT_NUDGE_PARAM]: z.literal(ACCOUNT_NUDGE_SENT),
+});
+
 /** Whether the page's query is the nudge's sent state; anything else is the plain nudge. */
 export function accountNudgeSentFrom(
   params: Readonly<Record<string, string | readonly string[] | undefined>>,
 ): boolean {
-  return params[ACCOUNT_NUDGE_PARAM] === ACCOUNT_NUDGE_SENT;
+  return AccountNudgeQuerySchema.safeParse(params).success;
 }
 
 /** `/{locale}/checkout/done?account=sent`. */
