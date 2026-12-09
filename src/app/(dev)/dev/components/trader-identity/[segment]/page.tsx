@@ -18,9 +18,8 @@ import { documentFallbackLocale } from "@/modules/i18n";
  * (AC-2), so no customer URL renders them and no page-level axe run can reach them. This route
  * renders the real view model (`legalDocumentView()`) and the real component
  * (`LegalDocumentPage`) of the committed `en` file under a fixture company that completes the
- * identity: the registry facts of spec 041 §14 A-founder-2026-10-23, a fixture mailbox, and the
- * fixture VAT ID the schema still asks for while `registered` is true (the value
- * `tests/unit/legal-pages.test.tsx` uses). Nothing is mocked but the company. One document per
+ * identity: the committed registry facts of spec 041 §14 A-founder-2026-10-23 and a fixture
+ * mailbox. Nothing is mocked but the mailbox. One document per
  * URL, so each `main` landmark and each id is unique, as on the real page.
  *
  * Same gate as the gallery: a 404 unless `ENABLE_DEV_UI=true`, and `noindex`. The page-level axe
@@ -45,20 +44,9 @@ export function generateStaticParams(): { segment: Doc }[] {
   return DOCS.map((segment) => ({ segment }));
 }
 
-/** The committed company with the identity completed: fixture values, never published. */
+/** The committed company with a fixture mailbox: the identity complete, never published. */
 const FIXTURE_COMPANY = CompanySchema.parse({
   ...COMPANY,
-  registered: true,
-  legalName: "Flowers Overseas LLC",
-  registryName: "Wyoming Secretary of State",
-  registrationNumber: "2026-002113883",
-  vatId: "PL1234567890",
-  address: {
-    lines: ["30 N Gould St Ste R"],
-    postalCode: "82801",
-    city: "Sheridan",
-    countryIso2: "US",
-  },
   supportEmail: "help@example.com",
 });
 
