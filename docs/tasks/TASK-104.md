@@ -6,15 +6,17 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Binding
 
-What the spec binds this task to, in the spec's own words: the resolution notes that override
-defaults, the AC ids owned, the rulings from earlier reviews that apply here, the gates that must
-be green. One paragraph or a short list — no restatement of the spec.
+Spec 040 AC-33 (RoPA row 2 with the §8 categories, basis, retention and transfer text; both DPA
+records filed **before** the production cutover), §12 steps 6 and 7 (cutover with `noindex` kept;
+Vercel unlinked only at the exit signal, §13 Q5), the §12 exit-signal checklist, and T-33 (a docs
+test). AC-43: the domain points only at a production `web` whose trigger is `release`, with
+`pnpm railway:check` exiting 0 before the DNS change.
 
 ## Read
 
-- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
-- `docs/codebase-map.md` — where everything lives
-- (the two or three files the deliverable actually touches)
+- `specs/040-hosting-railway-cloudflare.md` `## 0. Index`, then §8, §9 AC-33, §10 T-33, §11, §12
+- `docs/runbooks/railway-cloudflare-setup.md`, `docs/runbooks/vercel-setup.md`, `docs/runbooks/rollback.md`
+- `docs/compliance/ropa.md` (row 2 and "DPAs still to be filed")
 
 ## Carry-forwards
 
@@ -35,9 +37,49 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 
 _None recorded._
 
+## Progress
+
+- 2026-12-10: probed production from outside (apex served by Railway production through
+  Cloudflare, `www` 301 at the edge, `noindex` on, `release` = production commit); DPA records,
+  RoPA row 2 and T-33 committed (PR 748).
+- 2026-12-10: runbook completed (live state, production, R2 buckets, health and uptime, cutover
+  checklist, exit signal, rollback R1 to R4); `vercel-setup.md` marked superseded.
+
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+**Partial by design: everything that needs no founder action is done; the rest is the founder's
+list below.** PR [#748](https://github.com/itsahmeds/flowers-overseas/pull/748).
 
-_Pending._
+- **Runbook** `docs/runbooks/railway-cloudflare-setup.md` now supersedes `vercel-setup.md` and
+  adds: what is live today (read with `curl`/`dig` on 2026-12-10), the production `web` on
+  `release` with `release:promote`, the three R2 buckets incl. `R2_PRIVATE_BUCKET`, the health
+  endpoint and uptime monitor, the cutover checklist, the exit-signal table with the Vercel unlink,
+  and a rollback section with four exact routes (R1 image, R2 `release`, R3 proxy off, R4 Vercel).
+- **Compliance**: RoPA row 2 rewritten to spec 040 §8 (Railway deployment id and `cf-ray`;
+  compute only in `europe-west4`; US transfer under SCCs and/or DPF; no DLS, no personal data in
+  cache; DPAs stated as not filed); `docs/compliance/dpa-railway.md` and `dpa-cloudflare.md`
+  record what to accept and where, read from the providers' published DPA pages, and say plainly
+  they are **not filed**; the counterparty question is on the lawyer list (clause 7d).
+- **Tests**: unit 1 file, 16 tests (`tests/unit/hosting-compliance-docs.test.ts`, T-33); touched
+  neighbours `legal-pages`, `company-identity`, `cookies-config` green (114 tests). Seven
+  mutations (row 2 category, basis, Filed without PDF, missing DPA file, `noindex` line, R3
+  heading, Vercel banner) each turned the file red.
+- **Found, not caused here**: the DNS cutover already happened before the DPAs were filed, against
+  spec 040 §8. Recorded in the runbook, the RoPA and both DPA records rather than glossed.
+- **No build** run: docs and one docs test only.
+
+**Founder steps left** (runbook "Cutover checklist" and "Exit signal"):
+1. File both DPAs (Railway by DocuSign once the lawyer names the customer; Cloudflare in its
+   dashboard), save the PDFs, flip the two Status lines.
+2. Paste `pnpm railway:check` output here (AC-43, T-44): exit 0, or exit 1 with only the TASK-103
+   `EXPECTED RED` line.
+3. Confirm production `DATABASE_URL` uses an `app_web`-only login.
+4. Create `flowersoverseas-private` if missing, give the R2 token access, set `R2_PRIVATE_BUCKET` on
+   staging and production (releases PR 730).
+5. Confirm the C1 cache rule and no leftover GoDaddy record; send `pnpm cloudflare:check` output,
+   then the orchestrator flips `cutover.state` to `done` in a new row.
+6. Create the uptime monitor (AC-31) and record it here.
+7. Rollback rehearsal T-43 (R1 then R2), recorded in `TASKS.md`.
+8. Exit signal X1 to X5, then the Vercel unlink and its code row (delete the four `VERCEL_*` keys).
+
+`noindex` stays; lifting it is TASK-096.
