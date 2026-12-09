@@ -31,31 +31,20 @@ const WIDTHS = [
 ] as const;
 
 /**
- * The audited region.
- *
- * At 1440 px it is the whole document, chrome included. At 390 px it is `main`: the header's
- * category row is `overflow-x-auto` below `md` and carries no `tabindex`, which axe reports as
- * `scrollable-region-focusable` (serious) on **every** page at that width — a pre-existing spec
- * 004 chrome defect (`SiteHeader`, TASK-048), not the hub's, and one this task may not fix
- * without editing another task's component. It is recorded in this PR so its owner can take it;
- * scoping the narrow audit to `main` keeps the hub's own mobile rendering asserted with **no**
- * exception list rather than silencing a rule (spec 007 AC-26).
+ * The audited region is the whole document at both widths, chrome included (TASK-095). Until
+ * then the 390 px audit was scoped to `main`, because the header's category row was
+ * `overflow-x-auto` with no `tabindex` and axe reported `scrollable-region-focusable` on every
+ * page at that width. The mega menu replaced that row (spec 004 §14 A-founder-2026-10-24a item 5;
+ * TASK-383), so the scope is gone and spec 007 AC-26's "no exception list" holds at both widths.
  */
 async function audit(
   page: import("@playwright/test").Page,
-  width: number,
 ): Promise<{ id: string; impact: string | null | undefined }[]> {
   // axe reads the page a reader has scrolled, with the entrances played (TASK-194).
   await atRest(page);
-  const builder = new AxeBuilder({ page }).withTags([
-    "wcag2a",
-    "wcag2aa",
-    "wcag21a",
-    "wcag21aa",
-  ]);
-  const results = await (
-    width < 900 ? builder.include("main") : builder
-  ).analyze();
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
   return results.violations
     .filter((violation) => BLOCKING.has(violation.impact ?? ""))
     .map((violation) => ({ id: violation.id, impact: violation.impact }));
@@ -74,7 +63,7 @@ for (const path of AUDITED) {
       ).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
 
-      expect(await audit(page, viewport.width)).toEqual([]);
+      expect(await audit(page)).toEqual([]);
     });
   }
 }

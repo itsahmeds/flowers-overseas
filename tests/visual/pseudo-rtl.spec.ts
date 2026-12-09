@@ -140,3 +140,37 @@ test(`${PSEUDO_RTL_PATH}/poland/flowers matches the committed right-to-left base
     stylePath: [DATED_BLOCKS_STYLE, STATIC_HEADER_STYLE],
   });
 });
+
+/**
+ * Spec 007 AC-26, T-28 (TASK-095): the corridor guide under the RTL pseudo-locale, the ninth of
+ * the nine corridor baselines. The page is the first corridor the `/ar-XB` hub links (a country
+ * the data publishes, never one named here): the English guide inside pseudo chrome, its first
+ * screen and its delivery-facts list mirrored by logical CSS. The same two parts as the LTR shots
+ * in `./corridor.spec.ts`, header unstuck; the calendar is not in either part, so no dated row is.
+ */
+for (const part of [
+  { suffix: "hero", selector: "[data-fo-corridor] h1" },
+  { suffix: "facts", selector: "[data-fo-corridor-facts]" },
+] as const) {
+  test(`the first ${PSEUDO_RTL_PATH} corridor's ${part.suffix} matches the committed right-to-left baseline`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await recordConsentRefusal(context, baseURL);
+    const hub = `${PSEUDO_RTL_PATH}/send-flowers-to`;
+    expect((await page.goto(hub))?.status(), hub).toBe(200);
+    const corridor = await page
+      .locator("[data-fo-hub-linked=true] a[href]")
+      .first()
+      .getAttribute("href");
+    expect(corridor).not.toBeNull();
+    expect((await page.goto(corridor ?? hub))?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("[data-fo-corridor-state=guide]")).toHaveCount(1);
+    await expect(page.locator(part.selector)).toHaveScreenshot(
+      `ar-XB-corridor-${part.suffix}.png`,
+      { stylePath: STATIC_HEADER_STYLE },
+    );
+  });
+}

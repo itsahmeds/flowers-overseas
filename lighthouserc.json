@@ -40,19 +40,30 @@
     "than the hero heading. The body is two paragraphs now, the LCP element is the `H1` the page is",
     "about, and `tests/e2e/lcp.spec.ts` fails if any overlay text block grows past it again.",
     "",
-    "`categories:seo` is collected but deliberately **not** asserted: every page in Phase 0 is",
-    "`noindex` (ADR-0007, spec 001 §6), so the SEO category would score the robots directive rather",
-    "than the page, and nobody should be able to make a number green by indexing early. Spec 007",
-    "asserts it when there is an indexable set. The four product pages spec 009 AC-26 adds (one",
-    "per locale; TASK-132) are on that `noindex` set too, so the same reason holds for them.",
-    "",
     "**3. The product page's script budget is 133 120 B; every other URL keeps 131 072 B** (spec 004",
     "§14 A-founder-2026-10-18a, AC-56; spec 009 AC-14 as amended). `assertMatrix` holds it: the first",
     "entry carries every other assertion for every URL, the second the 131 072 B script assertion for",
     "every URL that is not a product address, the third 133 120 B for product addresses only. The",
     "product pattern names each locale's `product` segment (`pathSegments.product`) and is pinned",
     "against the registry by `tests/unit/product-script-budget.test.ts`, so it cannot widen to a",
-    "listing. LHCI refuses `assertions` beside `assertMatrix`, which is why the budgets moved here."
+    "listing. LHCI refuses `assertions` beside `assertMatrix`, which is why the budgets moved here.",
+    "",
+    "**4. `categories:seo` ≥ 0.95 is asserted on the indexable corridor set only** (spec 007 AC-25,",
+    "T-26; TASK-095): the destinations hub and every corridor URL in a locale `isLocaleIndexable()`",
+    "admits, `en` and `en-gb` today, by the fourth `assertMatrix` entry. Its pattern names each such",
+    "locale's `destinations` segment and is pinned against the registry and the URL list by",
+    "`tests/unit/lighthouse-seo-set.test.ts`, so it cannot widen to a `noindex` page. Every other URL",
+    "(the locale homes, the shop and listing pages, the product pages, search, the `de`/`pl` hubs) is",
+    "on the `noindex` set and its SEO score stays collected and unasserted: it would score the robots",
+    "directive rather than the page, and nobody should be able to make a number green by indexing",
+    "early. Two audits are skipped for every URL, because their answer belongs to the CI build and not",
+    "to the page: `is-crawlable`, since the build Lighthouse measures is by construction not an",
+    "indexing environment (`isIndexingEnvironment()` is true only for production on the canonical",
+    "host, spec 007 §6), so every page carries `noindex` here and always will; and `canonical`, since",
+    "the canonical names `NEXT_PUBLIC_SITE_URL`'s host while Lighthouse reads the Brotli origin on",
+    "another one. Both are proven where they can be: robots by the sixteen-case `indexability()` table",
+    "and the e2e-observed header (AC-9), the canonical by AC-10's e2e. The indexing flip (TASK-096)",
+    "re-reads both on production in `/seo-audit`."
   ],
   "ci": {
     "collect": {
@@ -72,7 +83,8 @@
           "accessibility",
           "best-practices",
           "seo"
-        ]
+        ],
+        "skipAudits": ["is-crawlable", "canonical"]
       }
     },
     "assert": {
@@ -135,6 +147,17 @@
               "error",
               {
                 "maxNumericValue": 133120
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "^https?://[^/]+/(?:en|en-gb)/send-flowers-to(?:/[^/?#]+)?/?(?:[?#].*)?$",
+          "assertions": {
+            "categories:seo": [
+              "error",
+              {
+                "minScore": 0.95
               }
             ]
           }
