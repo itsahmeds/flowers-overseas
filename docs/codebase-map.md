@@ -29,7 +29,7 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | `tests/unit/` | 703 |
 | `tests/integration/` | 180 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 101 |
+| `tests/e2e/` | 107 |
 | `tests/a11y/` | 23 |
 | `tests/visual/` | 28 |
 | `tests/dev-os/` | 1 |
