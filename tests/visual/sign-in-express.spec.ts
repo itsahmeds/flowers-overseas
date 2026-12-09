@@ -14,6 +14,8 @@
  * with Stripe.js served by the suites' double, so the element's frame is the same on every run:
  * Stripe's own buttons are Stripe's to draw. The shot is the surface's `<main>`.
  */
+import { fileURLToPath } from "node:url";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { SPEC_018_SIGN_IN_SURFACES } from "../../src/app/(dev)/dev/components/spec-018/surfaces.ts";
@@ -23,6 +25,11 @@ import {
 } from "../support/stripe-js-double.ts";
 
 const LOCALES = ["en-gb", "pl", "ar-XB"] as const;
+
+/** Keeps the phone's total bar from painting over a step taller than the viewport. */
+const STATIC_TOTAL_BAR = fileURLToPath(
+  new URL("./static-total-bar.css", import.meta.url),
+);
 
 const VIEWPORTS = [
   { name: "desktop", viewport: { width: 1440, height: 900 } },
@@ -76,6 +83,7 @@ for (const locale of LOCALES) {
         await served(page, `/dev/components/checkout-steps/${locale}/${state}`);
         await expect(page.locator("main")).toHaveScreenshot(
           `checkout-step-${locale}-${state}-${name}.png`,
+          { stylePath: STATIC_TOTAL_BAR },
         );
       }
     });
@@ -102,6 +110,7 @@ for (const locale of LOCALES) {
         }
         await expect(page.locator("main")).toHaveScreenshot(
           `checkout-express-${locale}-${state}-${name}.png`,
+          { stylePath: STATIC_TOTAL_BAR },
         );
       });
     }

@@ -30,13 +30,17 @@ export const X_DEFAULT_CLIENT_LOCALE: {
 
 /**
  * Each launch locale's `formattingTag` (the `Intl` tag its money and numbers use), for the client
- * `formatMoney` (`src/modules/i18n/client.ts`; TASK-522). A mirror like the rest of this file.
+ * `formatMoney` (`src/modules/i18n/client.ts`; TASK-522), and each pseudo-locale's, so an island
+ * served on `/en-XA` or `/ar-XB` formats money as the server does instead of throwing (TASK-424:
+ * step 3's express price notice on `/ar-XB`). A mirror like the rest of this file.
  */
 export const FORMATTING_TAGS_CLIENT: Readonly<Record<string, string>> = {
   en: "en-150",
   "en-gb": "en-GB",
   de: "de",
   pl: "pl",
+  "en-XA": "en-150",
+  "ar-XB": "ar-XB",
 };
 
 /** The launch locale codes, in registry order. */
