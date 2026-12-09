@@ -17,7 +17,7 @@ task actually touches.
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +174 |
 | `checkout` | Checkout's import path | 010 | `integration/basket-reminder-links.test.ts`, `integration/basket-reminder-step.test.ts` +33 |
-| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +30 |
+| `content` | The only import path into the content module:… | 041 | `contract/info-pages-seo-fixtures.test.ts`, `e2e/info-pages.spec.ts` +31 |
 | `customers` | Public barrel for `customers` (customers,… | 019 | `integration/buyer-providers.test.ts`, `integration/waitlist.test.ts` +3 |
 | `discounts` | Spec 047 §5.2: the only import path into the… | 047 | `integration/discounts.test.ts`, `unit/checkout-discounts.test.tsx` +2 |
 | `geo` | The only import path into the geo module | 007, 002, 009 | `contract/pdp-schema.test.ts`, `contract/seo-schema-fixtures.test.ts` +75 |
@@ -32,9 +32,9 @@ task actually touches.
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/reviews-data.test.ts`, `unit/site-footer.test.tsx` |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `integration/search-timing.test.ts` +18 |
-| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +58 |
+| `seo` | Indexability rule engine, canonical builder,… | 007 | `contract/florists-schema-fixtures.test.ts`, `contract/info-pages-seo-fixtures.test.ts` +59 |
 | `subscriptions` | Public barrel for `subscriptions`: monthly… | 049 | `integration/subscriptions.test.ts`, `unit/subscriptions-payment.test.ts` |
-| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +104 |
+| `ui` | The only import path for the design system… | 004 | `contract/pdp-schema.test.ts`, `e2e/deferred-chunks.spec.ts` +105 |
 
 ## Config (`src/config/`)
 
@@ -614,7 +614,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 688 |
+| `tests/unit/` | 689 |
 | `tests/integration/` | 177 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |

@@ -244,6 +244,10 @@ function AmountsTable({
   );
 }
 
+/** One term and its value in the imprint's and the representative's lists. */
+const FACT_ROW =
+  "border-rule grid grid-cols-1 gap-x-[24px] gap-y-[4px] border-b py-[14px] md:grid-cols-[200px_minmax(0,1fr)]";
+
 /** The Art. 27 representative under the controller (spec 041 AC-39 (c)): heading, then a list. */
 function GdprRepresentative({
   view,
@@ -254,8 +258,6 @@ function GdprRepresentative({
 }): ReactElement | null {
   const representative = view.gdprRepresentative;
   if (representative === undefined) return null;
-  const row =
-    "border-rule grid grid-cols-1 gap-x-[24px] gap-y-[4px] border-b py-[14px] md:grid-cols-[200px_minmax(0,1fr)]";
   const items = [
     {
       key: "name",
@@ -284,7 +286,7 @@ function GdprRepresentative({
       </h3>
       <dl className="border-rule m-0 grid border-t">
         {items.map((item) => (
-          <div className={row} key={item.key}>
+          <div className={FACT_ROW} key={item.key}>
             <dt className={LABEL}>{item.term}</dt>
             <dd className="text-ink m-0">{item.value}</dd>
           </div>
@@ -302,8 +304,6 @@ function Facts({
   const facts = view.facts;
   const labels = view.factsLabels;
   if (facts === undefined || labels === undefined) return null;
-  const row =
-    "border-rule grid grid-cols-1 gap-x-[24px] gap-y-[4px] border-b py-[14px] md:grid-cols-[200px_minmax(0,1fr)]";
   const items: readonly {
     readonly key: string;
     readonly term: string;
@@ -343,7 +343,11 @@ function Facts({
   return (
     <dl className="border-rule m-0 grid border-t" data-fo-imprint-facts>
       {items.map((item) => (
-        <div className={row} data-fo-imprint-fact={item.key} key={item.key}>
+        <div
+          className={FACT_ROW}
+          data-fo-imprint-fact={item.key}
+          key={item.key}
+        >
           <dt className={LABEL}>{item.term}</dt>
           <dd className="text-ink m-0">{item.value}</dd>
         </div>

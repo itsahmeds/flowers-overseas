@@ -32,7 +32,12 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: `company.ts` is the LLC (schema per AC-35), `formatAddressLine()` feeds the colophon,
+  about, legal slots and buyer emails; `Organization` gains `legalName` and `address`;
+  `COMPANY_US_EIN` env key. PR 710 draft.
+- 2026-12-09: Art. 27 slots in the privacy view, RoPA controller block, T-37 to T-41 unit tests,
+  e2e footer and schema assertions, buyer email snapshots. Next: CI, then the footer's Linux visual
+  baselines via the `visual:baselines` label (runbook `visual-baselines.md` §2).
 
 ## Result
 

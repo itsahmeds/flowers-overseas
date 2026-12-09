@@ -117,13 +117,21 @@ export const EU_MEMBER_STATES = [
 ] as const;
 
 /**
- * A VAT identification number as issued: an EU member-state prefix (`EL` for Greece, `XI` for
- * Northern Ireland) or `GB`, then 2 to 13 letters or digits. `""`, `"N/A"` and an EIN all fail.
+ * The prefixes a VAT identification number is issued under: each member state's ISO code except
+ * Greece, which uses `EL`, plus `XI` (Northern Ireland) and `GB`.
  */
+const VAT_PREFIXES = [
+  ...EU_MEMBER_STATES.filter((code) => code !== "GR"),
+  "EL",
+  "XI",
+  "GB",
+];
+
+/** A VAT identification number as issued: a prefix, then 2 to 13 letters or digits. */
 const VatIdSchema = z
   .string()
   .regex(
-    /^(?:AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI|GB)[A-Z0-9]{2,13}$/u,
+    new RegExp(`^(?:${VAT_PREFIXES.join("|")})[A-Z0-9]{2,13}$`, "u"),
     "must be a VAT identification number as issued (country prefix, then 2 to 13 letters or digits); leave the field out when none is issued",
   );
 
