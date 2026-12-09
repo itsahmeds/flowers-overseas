@@ -624,7 +624,7 @@ task actually touches.
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |
 | `tests/a11y/` | 22 |
-| `tests/visual/` | 26 |
+| `tests/visual/` | 27 |
 | `tests/dev-os/` | 1 |
 | `tests/fixtures/` | 387 |
 | `tests/msw/` | 4 |
