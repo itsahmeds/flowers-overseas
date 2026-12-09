@@ -45,7 +45,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-- 2026-12-09: url-pii pins `surface`; the drafts checker reads seed copy with A11's lists (a
+- 2026-12-09: url-pii pins `surface`; the messages-schema queue re-pinned (TASK-406, TASK-555); the drafts checker reads seed copy with A11's lists (a
   third red in `i18n-drafts.test.ts`, FO-PT-001 "woche" beside "blüht", left by TASK-557).
   Binding (1) escalated (see Escalations). PR 712.
 
@@ -64,5 +64,12 @@ as `CATALOGUE_FRESHNESS_TERMS` already says; seed copy (`icu: false`) now reads 
 values keep the full list. Two unit cases added: "blüht 7 Tage" in a de message value fails;
 seed copy passes "pro Woche blüht sie lange" and fails "Bleibt 7 Tage frisch". (1) is escalated:
 T-35's two cases stay red on `de:checkout.basket.included` until the orchestrator chooses (a)
-or (b). No copy changed. Unit runs: url-pii all green, i18n-drafts 43 of 45 (2 new), the 2 red
-are T-35's escalated cases.
+or (b). (4) Added by the orchestrator: `tests/unit/i18n-messages-schema.test.ts` pins the
+unreviewed `en` queue key-exact. TASK-406's two `*.disclosureWithMargin` texts were approved
+under the delegation (`seed/data/attestations.json`, record-approval-406.py; their `retained`
+flag removed), so they leave the queue; TASK-555's five new texts
+(`confirmation.postPurchase.accountNudge`, `...accountNudgeButton`, `...accountNudgeSent`,
+`footer.link.account`, `nav.account.link`) are unreviewed and join it, each with its source.
+The pin stays key-exact; no meta or copy changed. No copy changed anywhere. Unit runs:
+url-pii all green, i18n-messages-schema 27/27, i18n-drafts 43 of 45 (2 new), the 2 red are
+T-35's escalated cases.

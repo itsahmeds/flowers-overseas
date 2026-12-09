@@ -465,6 +465,10 @@ describe("the shipped catalogues and manifests", () => {
     "checkout.referral.basketNote",
     "checkout.referral.changed",
     "checkout.referral.remove",
+    // TASK-555 (PR 695): the confirmation's save-to-account nudge, unreviewed.
+    "confirmation.postPurchase.accountNudge",
+    "confirmation.postPurchase.accountNudgeButton",
+    "confirmation.postPurchase.accountNudgeSent",
     // TASK-535 and TASK-537: the cookie notice's rows and its locked note, unreviewed.
     "consent.cookies.basket.purpose",
     "consent.cookies.basketCount.purpose",
@@ -570,6 +574,8 @@ describe("the shipped catalogues and manifests", () => {
     "floristAuth.signOut",
     "floristAuth.submit",
     "floristAuth.title",
+    // TASK-555 (PR 695): the footer account link, unreviewed.
+    "footer.link.account",
     // TASK-322 (spec 044 Appendix A), with the blog keys above.
     // TASK-214's 11 inbox page keys and TASK-215's 13 florist action keys left this queue under
     // the delegation (spec 003 A-founder-2026-10-31a, TASK-433), 2026-11-02.
@@ -666,6 +672,8 @@ describe("the shipped catalogues and manifests", () => {
     "invoice.title.creditNote",
     "invoice.title.receiptOnBehalf",
     "invoice.title.vatInvoice",
+    // TASK-555 (PR 695): the header account link, unreviewed.
+    "nav.account.link",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
     "orderConfirmation.referral.capped",
     "orderConfirmation.referral.codeLabel",
@@ -749,8 +757,8 @@ describe("the shipped catalogues and manifests", () => {
     "planStatus.track",
     "referral.savedNote.close",
     "referral.savedNote.text",
-    "search.ranking.disclosureWithMargin",
-    "shop.toolbar.disclosureWithMargin",
+    // TASK-406's two `*.disclosureWithMargin` texts left this queue under the delegation
+    // (record-approval-406.py, PR 705).
     // TASK-390's three `shop.price.band.*` texts and TASK-391's `shop.chosen.line` left this queue under the delegation.
     // TASK-402's 14 `search.*` keys (spec 045 Appendix A) left this queue under the delegation.
     // TASK-389's `shop.card.localSpecial` left this queue under the delegation (record-approval-389.py).
