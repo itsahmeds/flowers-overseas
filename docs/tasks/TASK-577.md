@@ -36,7 +36,20 @@ here.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR #751. (1) catalog-barrel: `dateSurchargeLabelKey` is used outside the catalog module
+(`src/modules/checkout/confirmation.ts`, `src/modules/notifications/emails/buyer-facts.ts`), so it
+stays exported and joins the documented surface in `tests/unit/catalog-barrel.test.ts` and the
+barrel's comment. (2) `pnpm codebase:map` now writes `docs/codebase-map.md` as an index (3 027 B:
+one line per area with its purpose, entry count and link, the test layers, the hand-maintained
+table) plus eight area files under `docs/codebase-map/` (largest `routes-admin.md`, 11 914 B; all
+under 20 480 B). `--check` fails on a stale, missing, stray or oversized file. 612 entry rows before,
+612 after, byte-identical (sorted diff empty). Unit tests: `codebase-map.test.ts` 41 (8 new or
+rewritten: per-area cap, exactly-one-area assignment, row-per-area, index links, stale/deleted/
+stray/oversized area files), `catalog-barrel.test.ts` 33. Agent, skill, work-order, brief template,
+`tasks-brief.ts`, README and local-setup runbook now say: read the index, then the area file. No
+build run (battery; no page changed).
 
-_Pending._
+Carry-forwards: spec 001 §14 A15's AC-33 still says "one line per entry" in `docs/codebase-map.md`;
+a spec amendment should record the split (founder ruling 2026-12-10). CLAUDE.md "Conventions"
+names only `docs/codebase-map.md` for regenerate-on-conflict; the area files follow the same rule
+(sentence proposed to the orchestrator; CLAUDE.md not edited).
