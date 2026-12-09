@@ -107,7 +107,7 @@ import {
   ReminderConsentCheckbox,
 } from "@/modules/ui/checkout";
 import { discountRefusalMessage } from "./discount-messages";
-import { ExpressArea, PayArea } from "./PayStep";
+import { ExpressArea, type ExpressSources, PayArea } from "./PayStep";
 import {
   DetailsAccountRow,
   SavedRecipientList,
@@ -1905,6 +1905,7 @@ export async function CheckoutStepPage({
   action,
   echo,
   signOut,
+  expressSources,
 }: {
   readonly screen: StepScreen;
   readonly action: CheckoutAction;
@@ -1912,6 +1913,8 @@ export async function CheckoutStepPage({
   readonly echo?: CheckoutEcho;
   /** Spec 010 §14 A-founder-2026-10-22b item 5 (TASK-419): "Not you? Sign out". */
   readonly signOut?: SignOutAction;
+  /** The fixture's express sources (`ExpressArea`'s `sources`; TASK-424); never the checkout's. */
+  readonly expressSources?: ExpressSources;
 }): Promise<ReactElement> {
   // TASK-553: step 1's money is the checked date's, before step 1 is saved.
   const dated = checkedDateMoney(given, echo);
@@ -1972,6 +1975,7 @@ export async function CheckoutStepPage({
               </>
             ),
           },
+          ...(expressSources === undefined ? {} : { sources: expressSources }),
         })
       : null;
   // Spec 010 AC-80, AC-81, AC-106, AC-107 (TASK-419, TASK-420): step 3's account row, under the

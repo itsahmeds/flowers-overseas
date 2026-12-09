@@ -1,0 +1,13 @@
+/*
+ * Puts the checkout's phone total bar in the flow for the checkout step shots
+ * (`sign-in-express.spec.ts`; TASK-424).
+ *
+ * `[data-fo-sticky-total]` is `position: fixed; bottom: 0` under `lg` (`StickyTotalBar.tsx`). To
+ * photograph a `main` taller than the viewport, Playwright scrolls, and the fixed bar then paints
+ * over whatever sits at the viewport's foot at that moment (the express divider and the first
+ * provider button on the mobile step 3). Static, it lands at the end of `main`, on the spacer the
+ * page keeps for it, so the shot shows the bar once and hides nothing.
+ */
+[data-fo-sticky-total] {
+  position: static !important;
+}

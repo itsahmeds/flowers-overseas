@@ -119,6 +119,10 @@ task actually touches.
 | `(dev)/dev/components/action-bar/page.tsx` | `/dev/components/action-bar` — the sticky… | 004 |
 | `(dev)/dev/components/catalog.ts` | The gallery's own copy | 004 |
 | `(dev)/dev/components/checkout-fixtures.ts` | The gallery's fixtures for spec 010's checkout… | 010 |
+| `(dev)/dev/components/checkout-step-names.ts` | The locales and states `/dev/components/checkout… | 010 |
+| `(dev)/dev/components/checkout-steps.ts` | Fixtures for `/dev/components/checkout-steps/{lo… | 010 |
+| `(dev)/dev/components/checkout-steps/[locale]/[segment]/page.tsx` | `/dev/components/checkout-steps/{locale}/{state}… | 010 |
+| `(dev)/dev/components/checkout-steps/express-refusal.ts` | The express post of `/dev/components/checkout-st… | 013 |
 | `(dev)/dev/components/checkout.tsx` | The gallery's "Checkout" section: every state… | 010 |
 | `(dev)/dev/components/corridor-state-b/page.tsx` | `/dev/components/corridor-state-b` — the… | 007 |
 | `(dev)/dev/components/gated.ts` | The fake providers `/dev/components` renders… | 004 |
@@ -151,6 +155,7 @@ task actually touches.
 | `[locale]/(account)/account/details/details-form.ts` | The details form's boundary: the | 018 |
 | `[locale]/(account)/account/details/email-actions.ts` | The details page's email and sign-in method… | 018 |
 | `[locale]/(account)/account/details/page.tsx` | The buyer's details: name, phone, country,… | 018 |
+| `[locale]/(account)/account/emails/confirm/EmailConfirmView.tsx` | The add-email confirm page's three states (spec… | 018 |
 | `[locale]/(account)/account/emails/confirm/actions.ts` | The add-email confirm page's one server action… | 018 |
 | `[locale]/(account)/account/emails/confirm/page.tsx` | T19's link: add an email to the account, one… | 018 |
 | `[locale]/(account)/account/invoices/[invoiceId]/route.ts` | GET: the invoice PDF for a signed link or the… | 018 |
@@ -618,8 +623,8 @@ task actually touches.
 | `tests/integration/` | 177 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |
-| `tests/a11y/` | 21 |
-| `tests/visual/` | 25 |
+| `tests/a11y/` | 22 |
+| `tests/visual/` | 27 |
 | `tests/dev-os/` | 1 |
 | `tests/fixtures/` | 387 |
 | `tests/msw/` | 4 |

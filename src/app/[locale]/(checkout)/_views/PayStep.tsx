@@ -34,7 +34,9 @@ import {
   type ConfirmedDelivery,
   expressResidenceDefault,
   type PaymentPreparation,
+  type PaymentPrepareInput,
   paymentStepFor,
+  type PrepareOutcome,
   type PlanReview,
   stepPath,
   type StepScreen,
@@ -582,6 +584,12 @@ export async function PayArea({
   });
 }
 
+/** What a fixture gives `ExpressArea` in place of the registered step and the express post. */
+export interface ExpressSources {
+  readonly prepare: (input: PaymentPrepareInput) => Promise<PrepareOutcome>;
+  readonly payExpress: typeof payExpressStepAction;
+}
+
 /** The messages the express panel may show after a refusal, by key (X.4: existing notices). */
 const EXPRESS_MESSAGE_KEYS = {
   generic: "payments.error.generic",
@@ -600,11 +608,15 @@ const EXPRESS_MESSAGE_KEYS = {
  * moved while the sheet was open. `codeControl` is spec 047's code control, directly above the
  * panel (§13 Q15 Option B, TASK-448); with a code applied, the block lists its line and the
  * reduced total, and each delivery's sheet line carries its share of the discount.
+ *
+ * `sources` replaces the registered step's `prepare` and the express post; only the
+ * `/dev/components/checkout-steps` fixture passes it (TASK-424), the checkout never does.
  */
 export async function ExpressArea({
   screen,
   codeControl,
   confirmPrice,
+  sources,
 }: {
   readonly screen: StepScreen;
   readonly codeControl?: ReactNode;
@@ -612,6 +624,7 @@ export async function ExpressArea({
     readonly action: CheckoutAction;
     readonly fields: ReactNode;
   };
+  readonly sources?: ExpressSources;
 }): Promise<ReactElement | null> {
   const methods = screen.express ?? null;
   const total = screen.total;
@@ -619,7 +632,7 @@ export async function ExpressArea({
     return null;
   }
   if (screen.mode !== "test" && screen.mode !== "live") return null;
-  const step = paymentStepFor(screen.mode);
+  const step = sources ?? paymentStepFor(screen.mode);
   if (step?.prepare === undefined) return null;
   const locale = screen.locale;
   const prepared = await step.prepare({
@@ -691,7 +704,7 @@ export async function ExpressArea({
         locale={locale}
         messageKeys={EXPRESS_MESSAGE_KEYS}
         messages={messages}
-        payExpress={payExpressStepAction}
+        payExpress={sources?.payExpress ?? payExpressStepAction}
         price={{
           message: t.markup("price.changed", {
             old: OLD_SLOT,

@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
-import { isLocaleCode, type LocaleCode } from "@/config/locales";
+import { isLocaleCode, localeConfig, type LocaleCode } from "@/config/locales";
 import { devUiEnabled } from "@/lib/env.schema";
 import { routableLocale } from "@/modules/i18n";
 
@@ -12,6 +12,8 @@ import { OrdersView } from "../../../../../../[locale]/(account)/account/_parts/
 import { AccountShell } from "../../../../../../[locale]/(account)/account/_parts/AccountShell";
 import { SignInView } from "../../../../../../[locale]/(account)/account/_parts/SignInView";
 import { DetailsView } from "../../../../../../[locale]/(account)/account/details/DetailsView";
+import { EmailsSections } from "../../../../../../[locale]/(account)/account/details/EmailsSections";
+import { EmailConfirmView } from "../../../../../../[locale]/(account)/account/emails/confirm/EmailConfirmView";
 import { OrderDetailView } from "../../../../../../[locale]/(account)/account/orders/[reference]/OrderDetailView";
 import { GuestPrivacyView } from "../../../../../../[locale]/(account)/account/privacy-request/GuestPrivacyView";
 import { PrivacyView } from "../../../../../../[locale]/(account)/account/privacy/PrivacyView";
@@ -22,11 +24,14 @@ import { accountNudgeSentFrom } from "../../../../../../[locale]/(checkout)/chec
 import { cancelUiStateFrom } from "../../../../../../[locale]/(checkout)/checkout/done/buyer-cancel";
 import { TrackingPageView } from "../../../../../../[locale]/(track)/track/[token]/TrackingPageView";
 import {
+  ACCOUNT_EMAILS_FIXTURE,
   accountOrderDetailFixture,
   accountOrderRowFixture,
   confirmationBlockFixture,
   confirmationFixture,
   DETAILS_FIXTURE,
+  EMAIL_CLAIM_FIXTURE,
+  EMAIL_CLAIM_TOKEN,
   PRIVACY_ROWS_FIXTURE,
   REMINDERS_FIXTURE,
   SAVED_RECIPIENTS_FIXTURE,
@@ -37,7 +42,8 @@ import { SPEC_018_SURFACES, type Spec018Surface } from "../../surfaces";
 /**
  * `/dev/components/spec-018/{locale}/{surface}`: spec 018's buyer pages in the states AC-33
  * names, for the axe and keyboard suite (`tests/a11y/spec-018.spec.ts`; T-32; TASK-343,
- * TASK-346).
+ * TASK-346), and the Google and Apple states AC-74 names (`tests/a11y/sign-in-express.spec.ts`,
+ * `tests/visual/sign-in-express.spec.ts`; T-74; TASK-424).
  *
  * The preview the browser suites run against has no database, so no order, flag or session exists
  * there and the real routes answer their not-working page or 404. Each surface here renders the
@@ -73,6 +79,9 @@ const confirmation = paymentConfirmationRenderer({
   // A guest with the account on (TASK-555): the nudge, and its sent line with `?account=sent`.
   nudge: () => Promise.resolve(true),
 });
+
+/** Both provider buttons, as with both flags on and both configurations present (S.1, S.6). */
+const BOTH_PROVIDERS = { google: true, apple: true } as const;
 
 /** The fixture's one query key: `?erase=confirm` shows the privacy page's confirm step. */
 const FixtureQuerySchema = z.object({
@@ -112,6 +121,50 @@ async function surfaceOf(
       return SignInView({ locale, state: undefined, returnTo: undefined });
     case "account-sent":
       return SignInView({ locale, state: "sent", returnTo: undefined });
+    case "account-providers":
+      return SignInView({
+        locale,
+        state: undefined,
+        returnTo: undefined,
+        providers: BOTH_PROVIDERS,
+      });
+    case "account-confirm-email":
+      return SignInView({
+        locale,
+        state: "confirm-email",
+        returnTo: `/${locale}/checkout`,
+        providers: BOTH_PROVIDERS,
+      });
+    case "account-provider-error":
+      return SignInView({
+        locale,
+        state: "provider-error",
+        returnTo: undefined,
+        providers: BOTH_PROVIDERS,
+      });
+    case "details-emails":
+      return DetailsView({
+        locale,
+        ...DETAILS_FIXTURE,
+        emails: await EmailsSections({
+          locale,
+          emails: ACCOUNT_EMAILS_FIXTURE,
+          notice: undefined,
+          disconnected: undefined,
+        }),
+      });
+    case "email-confirm":
+      return EmailConfirmView({
+        locale,
+        view: EMAIL_CLAIM_FIXTURE,
+        token: EMAIL_CLAIM_TOKEN,
+      });
+    case "email-confirm-sign-in":
+      return EmailConfirmView({
+        locale,
+        view: { state: "sign_in" },
+        token: EMAIL_CLAIM_TOKEN,
+      });
     case "account-orders":
       return AccountShell({
         locale,
@@ -174,9 +227,16 @@ export default async function Spec018FixturePage({
     notFound();
   }
   setRequestLocale(locale);
-  return surfaceOf(
-    surface,
-    locale,
-    FixtureQuerySchema.parse(await searchParams),
+  // The `(dev)` document's language is the x-default locale: the surface carries its own, so
+  // `/ar-XB` is drawn right to left (TASK-424).
+  const { bcp47, dir } = localeConfig(locale);
+  return (
+    <div dir={dir} lang={bcp47}>
+      {await surfaceOf(
+        surface,
+        locale,
+        FixtureQuerySchema.parse(await searchParams),
+      )}
+    </div>
   );
 }

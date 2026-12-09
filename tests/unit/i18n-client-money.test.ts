@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { CURRENCY_EXPONENTS_CLIENT } from "../../src/config/currencies-client.data.ts";
 import { CURRENCIES } from "../../src/config/currencies.ts";
 import { FORMATTING_TAGS_CLIENT } from "../../src/config/locales-client.data.ts";
+import { PSEUDO_LOCALE_DATA } from "../../src/config/locales.data.ts";
 import { launchLocales, localeConfig } from "../../src/config/locales.ts";
 import { formatMoney as clientFormatMoney } from "../../src/modules/i18n/client.ts";
 import { formatMoney } from "../../src/modules/i18n/index.ts";
@@ -25,11 +26,16 @@ describe("the client money formatter's mirrors", () => {
     );
   });
 
-  it("carries every launch locale's formatting tag, as `locales.data.ts` authors it", () => {
+  it("carries every launch and pseudo locale's formatting tag, as `locales.data.ts` authors it", () => {
     expect(FORMATTING_TAGS_CLIENT).toEqual(
-      Object.fromEntries(
-        launchLocales.map((code) => [code, localeConfig(code).formattingTag]),
-      ),
+      Object.fromEntries([
+        ...launchLocales.map((code) => [
+          code,
+          localeConfig(code).formattingTag,
+        ]),
+        // TASK-424: an island on `/ar-XB` formatted no money (the express price notice threw).
+        ...PSEUDO_LOCALE_DATA.map((row) => [row.code, row.formattingTag]),
+      ]),
     );
   });
 });
