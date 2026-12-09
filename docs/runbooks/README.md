@@ -45,6 +45,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [sitemap-or-robots-broken](sitemap-or-robots-broken.md) | Sitemap or `robots.txt` serving the wrong thing |
 | [sla-breach-vendor](sla-breach-vendor.md) | Delivery SLA breached by a fulfilment partner |
 | [admin](admin.md) | Admin (spec 012): signing in, granting a role, deactivating a user, onboarding and activating a florist, answering applications, the checkout flags, reading the audit log, a toggle that did not show |
+| [florists](florists.md) | The florist side (spec 011): demo members, a demo call, applications and their alert, what is kept and for how long, the Cloudflare rate limit on the form, moving the inbox's address |
 | [buyer-sign-in](buyer-sign-in.md) | Sign in with Google and Apple (spec 018): the founder steps, the order of switching on, Cloudflare and the two callbacks, replacing a leaked Apple key, switching a provider off |
 | [express-checkout](express-checkout.md) | Express checkout with Apple Pay, Google Pay and Link (spec 013): the Stripe dashboard steps, the lawyer's answer per locale, switching the panel on and off |
 | [checkout](checkout.md) | Opening and closing the demo per country, production data before the first demo order, the daily cap, retention per environment, the refused-post echo cookie, what turning the guard off requires, rollback |

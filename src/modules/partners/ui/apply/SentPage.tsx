@@ -34,8 +34,9 @@ export async function SentPage({
     ),
   });
   return (
-    <div
+    <main
       className="mx-auto grid w-full max-w-[calc(var(--container-page)+2*var(--gutter))] gap-[16px] px-(--gutter-s) pt-[56px] pb-[96px] md:px-(--gutter)"
+      id="main"
       data-fo-florist-sent
     >
       <span className="bg-leaf-wash text-stem grid size-[56px] place-items-center rounded-full">
@@ -64,6 +65,6 @@ export async function SentPage({
           {t("forFlorists.sent.walkthrough")}
         </Button>
       </div>
-    </div>
+    </main>
   );
 }

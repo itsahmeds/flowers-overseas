@@ -123,7 +123,7 @@ export function FloristsWalkthrough({
   const apply = page.links.find((link) => link.to === "florist-apply");
   const landing = page.links.find((link) => link.to === "for-florists");
   return (
-    <div data-fo-florists-walkthrough>
+    <main id="main" data-fo-florists-walkthrough>
       <PageHead page={page} />
       <div className="mx-auto w-full max-w-[calc(var(--container-page)+2*var(--gutter))] px-(--gutter-s) md:px-(--gutter)">
         <ol className="m-0 grid list-none grid-cols-1 gap-y-[56px] p-0 pt-[36px] pb-[8px] [counter-reset:wt] lg:grid-cols-2 lg:gap-x-[clamp(24px,2.22vw,32px)] lg:pt-[56px] lg:pb-[16px]">
@@ -185,6 +185,6 @@ export function FloristsWalkthrough({
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

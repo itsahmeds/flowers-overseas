@@ -449,6 +449,8 @@ describe("the proxy on florist paths (AC-21, AC-22, AC-32)", () => {
         "src/app/vendor/request.ts",
         // Spec 016 AC-23 (TASK-331): the confirm page sends a member already signed in to the order.
         "src/app/vendor/sign-in/confirm/page.tsx",
+        // The cookie register names the three cookies (spec 011 AC-36) and reads none.
+        "src/config/cookies.ts",
         "src/lib/auth/florist.ts",
         "src/lib/florist-headers.ts",
         "src/proxy.ts",
