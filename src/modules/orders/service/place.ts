@@ -93,20 +93,29 @@ const PPM = 1_000_000;
 /**
  * Spec 005's buyer price is the base price converted at `fxRatePpm`, plus the FX buffer, then
  * rounded to the currency's charm ending, so it is never the bare conversion. The check is
- * therefore a band, in integer arithmetic only: the buyer total lies within 10 % of
- * `baseTotalMinor × fxRatePpm / 1 000 000`. Wide enough for the buffer and the rounding, narrow
- * enough that a wrong rate or a wrong base total (`1` at `1` ppm) is refused.
+ * therefore a band, in integer arithmetic only: the buyer total lies within `baseTotalMinor ×
+ * fxRatePpm / 1 000 000` plus or minus 10 % of the lines' prices before reductions. Wide enough for
+ * the buffer and the rounding, narrow enough that a wrong rate or a wrong base total (`1` at `1`
+ * ppm) is refused.
+ *
+ * TASK-579: the band is measured on the prices **before** the discount and referral reductions.
+ * The gap (buffer plus each line's rounding) is fixed by the lines' prices, and a reduction comes
+ * off both totals at the rate, so it leaves the gap as it was; 10 % of the reduced total would
+ * shrink with every reduction until a 50 % code was refused. With the base reductions at the rate
+ * the two gross totals differ by exactly the reduced totals' difference, so only the width moves.
  */
 function withinFxTolerance(
   baseTotalMinor: number,
   fxRatePpm: number,
   buyerTotalMinor: number,
+  reductionMinor: number,
 ): boolean {
   const converted = BigInt(baseTotalMinor) * BigInt(fxRatePpm);
   const buyerScaled = BigInt(buyerTotalMinor) * BigInt(PPM);
   const difference =
     converted > buyerScaled ? converted - buyerScaled : buyerScaled - converted;
-  return difference * 10n <= buyerScaled;
+  const grossScaled = BigInt(buyerTotalMinor + reductionMinor) * BigInt(PPM);
+  return difference * 10n <= grossScaled;
 }
 const Minor = z.number().int().nonnegative();
 
@@ -330,6 +339,7 @@ export const PlaceOrderInputSchema = z
             input.baseTotalMinor,
             input.fxRatePpm,
             input.buyerTotalMinor,
+            reducedMinor(input),
           ),
     {
       error:

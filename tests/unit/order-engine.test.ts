@@ -36,8 +36,23 @@ import {
 } from "@/modules/orders";
 import { appendEventWith } from "@/modules/orders/service/append-event";
 import { writeOutbox } from "@/modules/orders/service/outbox";
-import { placeWith } from "@/modules/orders/service/place";
+import {
+  placeWith,
+  type PlaceOrderInput,
+} from "@/modules/orders/service/place";
 import { transitionWith } from "@/modules/orders/service/transition";
+import { convert } from "@/modules/catalog/pricing/fx";
+import { toMinor } from "@/modules/catalog/pricing/money";
+import { roundToStyle } from "@/modules/catalog/pricing/round";
+import type { CurrencyCode } from "@/config/currencies";
+import { MIN_CHARGE_MINOR } from "@/config/payments";
+import type { FxRateData } from "@/config/catalogue/schemas";
+import {
+  allocateDiscount,
+  discountAmount,
+  toBaseMinor,
+} from "@/modules/discounts";
+import { creditApplicable } from "@/modules/referrals/rules";
 
 import {
   ACTOR_OF,
@@ -826,4 +841,281 @@ describe("breaker round 2 on PR 243: the FX band's width and edges (hole 1)", ()
     // 19 900 PLN minor at 226 000 ppm = 4 497.4 EUR minor; × 1.025 = 4 609.835, rounded up 4 610.
     expect(await accepted(at(226_000, 4_610, 19_900))).toBe(true);
   });
+});
+
+describe("TASK-579: the FX band is measured on the prices before reductions (MONEY-1)", () => {
+  async function accepted(input: PlaceOrderInput): Promise<boolean> {
+    const { executor } = recorder();
+    try {
+      await placeWith(executor, input);
+      return true;
+    } catch (error) {
+      if (isOrderEngineError(error, "ORDER_INPUT_INVALID")) return false;
+      throw error;
+    }
+  }
+
+  const rate = (
+    base: CurrencyCode,
+    quote: CurrencyCode,
+    ratePpm: number,
+  ): FxRateData => ({
+    base,
+    quote,
+    ratePpm,
+    asOf: "2026-09-08",
+    source: "test",
+  });
+  /** PLN to GBP from `fx.data.ts`'s euro rows (857 400 / 4 317 800), ADR-0002's corridor. */
+  const PLN_GBP = rate("PLN", "GBP", 198_574);
+  /** EUR to PLN: a PLN-display buyer sending to a EUR country (`x9`, 10 zl steps). */
+  const EUR_PLN = rate("EUR", "PLN", 4_317_800);
+  const ADDON_ID = "5f607182-93a4-4ebf-8031-4c5d6e7f8091";
+
+  /**
+   * The order checkout builds, from the real pricing functions: each base price converted with
+   * the buffer and rounded up onto the buyer currency's ending, a percent code on the lines,
+   * then store credit up to `creditShareBp` of what is left (at most down to the minimum charge),
+   * the reductions shared over the lines and taken off both totals.
+   */
+  function convertedOrder(
+    fx: FxRateData,
+    baseLines: readonly number[],
+    percentBp: number,
+    creditShareBp = 0,
+  ): PlaceOrderInput {
+    const currency = fx.quote;
+    const buyerLines = baseLines.map(
+      (amountMinor) =>
+        roundToStyle(
+          convert(
+            { amountMinor: toMinor(amountMinor), currency: fx.base },
+            currency,
+            fx,
+          ),
+        ).amountMinor,
+    );
+    const grossMinor = buyerLines.reduce((sum, minor) => sum + minor, 0);
+    const codeMinor =
+      percentBp === 0
+        ? 0
+        : discountAmount(
+            { kind: "percent", percentBp, currencies: [] },
+            { amountMinor: grossMinor, currency },
+          ).amountMinor;
+    const creditMinor =
+      creditShareBp === 0
+        ? 0
+        : creditApplicable({
+            availableMinor: grossMinor,
+            totalMinor: grossMinor - codeMinor,
+            shareBp: creditShareBp,
+            minChargeMinor: MIN_CHARGE_MINOR[currency] ?? 0,
+          });
+    const reducedMinor = codeMinor + creditMinor;
+    const shares = allocateDiscount(
+      buyerLines.map((minor) => ({ grossMinor: minor, currency })),
+      { amountMinor: reducedMinor, currency },
+    );
+    const buyerTotalMinor = grossMinor - reducedMinor;
+    const baseTotalMinor =
+      baseLines.reduce((sum, minor) => sum + minor, 0) -
+      toBaseMinor(reducedMinor, fx.ratePpm);
+    return placeInput(PARENTS, {
+      buyerCurrency: currency,
+      buyerTotalMinor,
+      baseCurrency: fx.base,
+      baseTotalMinor,
+      fxRatePpm: fx.ratePpm,
+      vatBreakdown: [
+        {
+          rateBp: 0,
+          netMinor: buyerTotalMinor,
+          vatMinor: 0,
+          grossMinor: buyerTotalMinor,
+        },
+      ],
+      lines: shares.map((line, index) => ({
+        ...(index === 0
+          ? {
+              kind: "product" as const,
+              productId: PARENTS.productId,
+              tierKey: "classic",
+            }
+          : { kind: "addon" as const, addonId: ADDON_ID }),
+        qty: 1,
+        unitRetailMinor: line.grossMinor,
+        vatRateBp: 0,
+        ...(line.shareMinor > 0 ? { discountMinor: line.shareMinor } : {}),
+      })),
+      ...(codeMinor === 0
+        ? {}
+        : {
+            discount: {
+              discountCodeId: EVENT_ID,
+              codeSnapshot: "HALFOFF50",
+              kind: "percent" as const,
+              percentBp,
+              amountMinor: codeMinor,
+              baseAmountMinor: toBaseMinor(codeMinor, fx.ratePpm),
+              emailKeySha256: "a".repeat(64),
+            },
+          }),
+      ...(creditMinor === 0
+        ? {}
+        : {
+            reductions: [
+              {
+                kind: "store_credit" as const,
+                sourceId: PARENTS.customerId,
+                amountMinor: creditMinor,
+              },
+            ],
+          }),
+    });
+  }
+
+  /** 149 zl essential bouquet, 18 zl balloon, 25 zl chocolates: 30.90 + 3.90 + 5.90 GBP. */
+  const ESSENTIAL_BALLOON_CHOCOLATES = [14_900, 1_800, 2_500];
+
+  it("the finding: a 50 % code on the bouquet with the balloon and chocolates, GBP from PLN", async () => {
+    const input = convertedOrder(PLN_GBP, ESSENTIAL_BALLOON_CHOCOLATES, 5_000);
+    expect(input.buyerTotalMinor).toBe(2_035);
+    expect(await accepted(input)).toBe(true);
+  });
+
+  it("a 30 % code plus store credit at half of what is left, GBP from PLN", async () => {
+    const input = convertedOrder(
+      PLN_GBP,
+      ESSENTIAL_BALLOON_CHOCOLATES,
+      3_000,
+      5_000,
+    );
+    expect(input.buyerTotalMinor).toBe(1_425);
+    expect(await accepted(input)).toBe(true);
+  });
+
+  it("store credit at the programme's default largest share (5 000 bp), GBP from PLN", async () => {
+    const input = convertedOrder(
+      PLN_GBP,
+      ESSENTIAL_BALLOON_CHOCOLATES,
+      0,
+      5_000,
+    );
+    expect(input.buyerTotalMinor).toBe(2_035);
+    expect(await accepted(input)).toBe(true);
+  });
+
+  it("a 40 % code on a PLN-display order to a EUR country (10 zl rounding steps)", async () => {
+    // 43.00 EUR converts to 190.31 zl and rounds up to 199 zl: a 6.7 % gap before any code.
+    const input = convertedOrder(EUR_PLN, [4_300], 4_000);
+    expect(input.buyerTotalMinor).toBe(11_940);
+    expect(await accepted(input)).toBe(true);
+  });
+
+  it("a one-minor-unit order with no reduction keeps the band it had", async () => {
+    // 1 GBP minor at 1 000 000 ppm against a base of 1: exact, accepted; a base of 2 is 100 % off.
+    const one = (baseTotalMinor: number) =>
+      placeInput(PARENTS, {
+        buyerCurrency: "GBP",
+        buyerTotalMinor: 1,
+        baseCurrency: "EUR",
+        baseTotalMinor,
+        fxRatePpm: 1_000_000,
+        vatBreakdown: [{ rateBp: 0, netMinor: 1, vatMinor: 0, grossMinor: 1 }],
+        lines: [
+          {
+            kind: "product",
+            productId: PARENTS.productId,
+            tierKey: "classic",
+            qty: 1,
+            unitRetailMinor: 1,
+            vatRateBp: 0,
+          },
+        ],
+      });
+    expect(await accepted(one(1))).toBe(true);
+    expect(await accepted(one(2))).toBe(false);
+  });
+
+  it("a same-currency order with a 50 % code still needs base total = buyer total", async () => {
+    const same = (baseTotalMinor: number) =>
+      placeInput(PARENTS, {
+        buyerCurrency: "PLN",
+        buyerTotalMinor: 9_950,
+        baseCurrency: "PLN",
+        baseTotalMinor,
+        vatBreakdown: [
+          { rateBp: 0, netMinor: 9_950, vatMinor: 0, grossMinor: 9_950 },
+        ],
+        lines: [
+          {
+            kind: "product",
+            productId: PARENTS.productId,
+            tierKey: "classic",
+            qty: 1,
+            unitRetailMinor: 19_900,
+            vatRateBp: 0,
+            discountMinor: 9_950,
+          },
+        ],
+        discount: {
+          discountCodeId: EVENT_ID,
+          codeSnapshot: "HALFOFF50",
+          kind: "percent",
+          percentBp: 5_000,
+          amountMinor: 9_950,
+          baseAmountMinor: 9_950,
+          emailKeySha256: "a".repeat(64),
+        },
+      });
+    expect(await accepted(same(9_950))).toBe(true);
+    expect(await accepted(same(9_951))).toBe(false);
+  });
+
+  // Lines of 10 000 EUR minor less 5 000 of reductions: buyer total 5 000 against a base of
+  // 5 000 PLN minor. The band is 10 % of the 10 000 before reductions (1 000), not of the 5 000.
+  const halfOff = (fxRatePpm: number) =>
+    placeInput(PARENTS, {
+      buyerCurrency: "EUR",
+      buyerTotalMinor: 5_000,
+      baseCurrency: "PLN",
+      baseTotalMinor: 5_000,
+      fxRatePpm,
+      vatBreakdown: [
+        { rateBp: 0, netMinor: 5_000, vatMinor: 0, grossMinor: 5_000 },
+      ],
+      lines: [
+        {
+          kind: "product",
+          productId: PARENTS.productId,
+          tierKey: "classic",
+          qty: 1,
+          unitRetailMinor: 10_000,
+          vatRateBp: 0,
+          discountMinor: 5_000,
+        },
+      ],
+      reductions: [
+        {
+          kind: "store_credit",
+          sourceId: PARENTS.customerId,
+          amountMinor: 5_000,
+        },
+      ],
+    });
+
+  it.each([
+    ["upper edge, exactly +1 000", 1_200_000, true],
+    ["just outside the upper edge", 1_200_001, false],
+    ["lower edge, exactly -1 000", 800_000, true],
+    ["just outside the lower edge", 799_999, false],
+    ["a doubled rate", 2_000_000, false],
+    ["a rate of 1 ppm", 1, false],
+  ] as const)(
+    "half off: %s (rate %i ppm) → accepted %s",
+    async (_label, fxRatePpm, expected) => {
+      expect(await accepted(halfOff(fxRatePpm))).toBe(expected);
+    },
+  );
 });
