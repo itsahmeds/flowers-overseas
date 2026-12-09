@@ -36,7 +36,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-10, to the orchestrator, `open`:** does the prescribed fix change the *HTML* on Next 16.4.6? Reading `next/dist/server/app-render/app-render.js` (the `errorRecovery` branch and `getErrorRSCPayload`), a `notFound()` thrown before the shell commits is answered with the `<html id="__next_error__">` shell, and TASK-034 measured a nested 404 boundary landing in that shell on 16.3.4 (the old root `not-found.tsx` header). If that still holds, this PR fixes the JS-on page (localised letter inside the locale layout, localised title) but not the no-JS body. `tests/e2e/locale-not-found.spec.ts` (JS off, `/en` and `/de/kwiaty-dla-firm`) is the proof either way and runs in CI under `ci:full`; no local build was allowed (battery). If it is red, the follow-up is to stop prerendering paths whose page always calls `notFound()` (e.g. the `[locale]/@header/kwiaty-dla-firm` slot has no `generateStaticParams`, so `/en/kwiaty-dla-firm` is generated at all), which is outside this task's "Only touch".
 
 ## Progress
 
@@ -44,11 +44,17 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: finding re-proved on the sweep build (`fo-qa-1210/.next`, main 30303b694): 78 prerendered 404s, 77 of them locale paths, all `<html id="__next_error__">` with an empty body; only `_not-found.html` is a real document.
+- 2026-12-10: `[locale]/not-found.tsx`, shared `not-found-letter.tsx`, `NoticeDocument` `logoHeader` prop, unit + e2e tests; cheap gates green. PR #768.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #768. `src/app/[locale]/not-found.tsx` answers every `notFound()` under a real locale with the root 404's letter in the URL's language (one `h1`, the sentence, Home and Destinations in that locale) inside the locale layout, and exports the URL locale's `meta.notFound` title and description (Next takes a 404's metadata from the deepest `not-found`). The letter is one function, `src/app/not-found-letter.tsx`, used by both 404s; `NoticeDocument` gains `logoHeader` (default on) so the letter drops its own logo bar under the site header. No new copy keys. Status stays 404; `noindex,nofollow` comes from the locale layout. Unmatched URLs (`/en/does-not-exist`, `/fr`) still reach the root 404 (T-42 unchanged). Tests: unit `tests/unit/locale-not-found.test.tsx` (5, red before: the module did not exist), `tests/unit/ui-notice-shell.test.ts` path moved to the shared letter; e2e `tests/e2e/locale-not-found.spec.ts` (2, JS off). No build, Playwright or server ran locally (battery); the e2e is CI's.
+
+Carry-forwards:
+- **The no-JS HTML is unproven until CI's e2e runs** (see Escalations). If `locale-not-found.spec.ts` is red, a new row stops prerendering always-404 locale paths.
+- **Visual baseline:** the locale 404 is a new composition (site header + letter + footer); a `tests/visual/` snapshot for `/en/kwiaty-dla-firm` needs a baseline from the build slot.
+- `src/app/not-found-letter.tsx` is not in `check:no-db`'s `SCANNED_PATHS` (`scripts/check-no-db-imports.ts`, outside "Only touch"); it imports no database module.

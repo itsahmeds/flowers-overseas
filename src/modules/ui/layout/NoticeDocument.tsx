@@ -71,6 +71,11 @@ export interface NoticeDocumentProps {
    * column.
    */
   readonly letter?: boolean;
+  /**
+   * The letter's own ruled logo header (default on). The locale 404 (TASK-599) renders inside
+   * the locale layout, whose site header already carries the logo, so it passes `false`.
+   */
+  readonly logoHeader?: boolean;
 }
 
 export function NoticeDocument({
@@ -81,6 +86,7 @@ export function NoticeDocument({
   body,
   children,
   letter = false,
+  logoHeader = true,
 }: NoticeDocumentProps): ReactElement {
   const lockup = (
     <>
@@ -110,9 +116,11 @@ export function NoticeDocument({
     // with reduced motion or no CSS animation the route is drawn from the start.
     return (
       <main className={NOTICE_404_PAGE} id="main">
-        <header className={NOTICE_404_HEADER}>
-          <div className={NOTICE_404_HEADER_FRAME}>{lockupElement}</div>
-        </header>
+        {logoHeader ? (
+          <header className={NOTICE_404_HEADER}>
+            <div className={NOTICE_404_HEADER_FRAME}>{lockupElement}</div>
+          </header>
+        ) : null}
         <div className={NOTICE_404_MAIN} data-fo-notice-404>
           <svg
             aria-hidden="true"

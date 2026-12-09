@@ -61,7 +61,8 @@ API, vendor portal, dev pages, sitemaps, feeds and the root layout files. Paths 
 | `feeds/google/[feedKey]/route.ts` | `GET /feeds/google/{feedKey}.xml`: one… | 046 |
 | `global-error.tsx` | The last-resort 500 document (spec 003 §5.3… | 003 |
 | `layout.tsx` | App-root layout | 003 |
-| `not-found.tsx` | The `.label` metadata line: the status code… | 003 |
+| `not-found-letter.tsx` | The 404 letter in one locale, for both 404… | 003 |
+| `not-found.tsx` | The 404 document | 003 |
 | `robots.ts` | `robots.txt` | 001 |
 | `sitemap.xml/route.ts` | `GET /sitemap.xml` — the sitemap index (spec… | 007 |
 | `sitemaps/[locale]/[child]/route.ts` | `GET /sitemaps/{locale}/{index\|static\|corridor… | 007 |

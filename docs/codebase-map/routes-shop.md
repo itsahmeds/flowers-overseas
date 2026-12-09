@@ -112,6 +112,7 @@ Public pages under `src/app/[locale]/`: shop, product, info, header slots. Paths
 | `[locale]/kwiaty-dla-firm/wyslano/page.tsx` | `/{locale}/kwiaty-dla-firm/wyslano`: the… | 048 |
 | `[locale]/layout.tsx` | The document layout for every localised URL… | 003 |
 | `[locale]/listing-json-ld.tsx` | The listing pages' JSON-LD, mounted once per… | 008 |
+| `[locale]/not-found.tsx` | Locale 404: the 404 letter in the URL's language | 003 |
 | `[locale]/page-analytics.tsx` | The localised pages' GA4 payload elements (spec… | 023 |
 | `[locale]/page.tsx` | `/{locale}` placeholder home (spec 003 §5.3,… | 003 |
 | `[locale]/plan-path.ts` | The plan page's own child segment per locale:… | 049 |
