@@ -194,6 +194,9 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "VatSplitSchema",
         "addMoney",
         "assertSameCurrency",
+        // a placed line's date fee label, read by checkout's confirmation and the buyer
+        // emails (TASK-540; listed by TASK-577)
+        "dateSurchargeLabelKey",
         "dateSurcharges",
         "fromPrice",
         "netFromGross",
