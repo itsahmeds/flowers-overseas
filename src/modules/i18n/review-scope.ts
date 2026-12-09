@@ -139,6 +139,12 @@ const ACCOUNT_SHARED_CHECKOUT_SUBTREES: readonly string[] = [
   "error",
   "field",
 ];
+/**
+ * The invoice PDF names a referral reduction with the basket's own label (spec 050 §5.2 item 5;
+ * TASK-580). The PDF is a document, never a page (see the `invoice` entry below).
+ */
+const INVOICE_PDF_PATHS = ["src/modules/invoices/pdf/**"];
+const INVOICE_SHARED_CHECKOUT_SUBTREES: readonly string[] = ["reduction"];
 const CHECKOUT_SUBTREES = [
   // Spec 010 (TASK-419): the sign-in line and "not you?" of the checkout's account touchpoints.
   "account",
@@ -235,9 +241,15 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
   ...CHECKOUT_SUBTREES.map((subtree) => ({
     match: `checkout.${subtree}.*`,
     surface: "checkout",
-    paths: ACCOUNT_SHARED_CHECKOUT_SUBTREES.includes(subtree)
-      ? [...CHECKOUT_PATHS, ...ACCOUNT_PATHS]
-      : CHECKOUT_PATHS,
+    paths: [
+      ...CHECKOUT_PATHS,
+      ...(ACCOUNT_SHARED_CHECKOUT_SUBTREES.includes(subtree)
+        ? ACCOUNT_PATHS
+        : []),
+      ...(INVOICE_SHARED_CHECKOUT_SUBTREES.includes(subtree)
+        ? INVOICE_PDF_PATHS
+        : []),
+    ],
   })),
   // The account's order detail (TASK-344) prints the confirmation's cancel line and dialog verbatim.
   {
@@ -402,7 +414,7 @@ const RAW_NON_INDEXABLE_SCOPE: readonly unknown[] = [
     match: "invoice",
     surface: "email",
     paths: [
-      "src/modules/invoices/pdf/**",
+      ...INVOICE_PDF_PATHS,
       "src/app/[locale]/(account)/account/invoices/**",
     ],
   },

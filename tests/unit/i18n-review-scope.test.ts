@@ -288,7 +288,12 @@ describe("the registry (AC-41's module-load half, A17 clause 2)", () => {
       ].map((subtree) => ({
         match: `checkout.${subtree}.*`,
         surface: "checkout",
-        paths: accountShared.includes(subtree) ? [...paths, ...account] : paths,
+        paths: [
+          ...paths,
+          ...(accountShared.includes(subtree) ? account : []),
+          // TASK-580: the invoice PDF names a referral reduction with the basket's label.
+          ...(subtree === "reduction" ? ["src/modules/invoices/pdf/**"] : []),
+        ],
       })),
       // TASK-344: the account's order detail prints the confirmation's cancel line and dialog.
       {
