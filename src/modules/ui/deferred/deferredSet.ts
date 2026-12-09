@@ -111,7 +111,7 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     what: "the motions (spec 004 §14 A23 clause 11, AC-44) and, inside the same module, the header and phone Menu enhancement: Esc closes the Menu (§14 A24 clause 3, AC-47), the header basket count (spec 010 §14 A-founder-2026-10-22 D10, AC-71), the country chooser's history replace (§14 A-founder-2026-10-24a item 3, AC-79), the remembered country's price and link fill and URL rule (item 3, AC-80, AC-81; TASK-391), the header panels' hover intent, Esc and click-outside with the selector's remembered label (item 5, AC-93, AC-101; TASK-384), and the delivery countdown (item 10, AC-110; TASK-393)",
     task: "TASK-194",
     module: "src/modules/ui/motion/MotionIsland.tsx",
-    chunk: "src/modules/ui/motion/MotionIsland.tsx",
+    chunk: "src/modules/ui/deferred/paintChunk.ts",
     loader: "src/modules/ui/deferred/MotionLoader.tsx",
     mountedBy: "src/modules/ui/layout/SiteHeader.tsx",
     mounts: "MotionLoader",
@@ -139,7 +139,7 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     what: "the country listings' sort select, applied on change with the client router (spec 043 §14 A-founder-2026-10-22 item 3, revised 2026-10-24): off the first screen's paint path, and present before a visitor reaches the select",
     task: "TASK-289",
     module: "src/modules/ui/shop/SortIsland.tsx",
-    chunk: "src/modules/ui/shop/SortIsland.tsx",
+    chunk: "src/modules/ui/deferred/paintChunk.ts",
     loader: "src/modules/ui/shop/SortLoader.tsx",
     mountedBy: "src/modules/ui/shop/ListingToolbar.tsx",
     mounts: "SortLoader",
@@ -153,7 +153,7 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
     what: "the header field's suggestions (spec 045 §14 A-founder-2026-11-08a item 3, AC-44): the APG combobox over the server's GET form, loaded after the LCP paint (on idle, first focus or first input), at most 4,096 B Brotli",
     task: "TASK-520",
     module: "src/modules/ui/search/SearchSuggest.tsx",
-    chunk: "src/modules/ui/search/SearchSuggest.tsx",
+    chunk: "src/modules/ui/deferred/paintChunk.ts",
     loader: "src/modules/ui/search/SearchSuggestLoader.tsx",
     mountedBy: "src/modules/ui/layout/HeaderSearch.tsx",
     mounts: "SearchSuggestLoader",
@@ -272,10 +272,6 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the business enquiry form (TASK-479): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
   "src/modules/ui/product/PlanBuyForm.tsx":
     "the plan page's buy form (TASK-482): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
-  "src/modules/business/ui/BusinessFormLoader.tsx":
-    "the business form's React.lazy boundary (TASK-566): it keeps the form's chunk off every other page the [segment] route serves; the form renders on the server, so it is not after-paint",
-  "src/modules/ui/product/PlanBuyFormLoader.tsx":
-    "the plan buy form's React.lazy boundary (TASK-566): it keeps the form's chunk off every corridor and country page the [segment]/[child] route serves; the form renders on the server, so it is not after-paint",
   "src/modules/ui/product/CardMessageField.tsx":
     "the product page's card field: on no audited URL, and its buy section belongs to PR 239 (TASK-228); clause 4's new row is the orchestrator's",
 };

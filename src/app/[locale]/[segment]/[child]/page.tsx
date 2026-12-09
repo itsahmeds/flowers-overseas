@@ -44,7 +44,7 @@ import {
 import { corridorReviews } from "../../reviews-blocks";
 import { BlogPostRoute, blogPostMetadata } from "../../blog-route";
 import { InfoPageRoute, infoPageRouteMetadata } from "../../info-page-route";
-import { PlanRoute, planRouteMetadata } from "../../plan-route";
+import { planChildOf } from "../../plan-path";
 import { ListingJsonLd } from "../../listing-json-ld";
 
 /**
@@ -137,7 +137,10 @@ let summaryWritten = false;
 export async function generateStaticParams(): Promise<
   { locale: string; segment: string; child: string }[]
 > {
-  const params = [...(await localeChildParams())];
+  // The plan pages are served by their own route files (TASK-566).
+  const params = (await localeChildParams()).filter(
+    (param) => param.child !== planChildOf(param.locale),
+  );
   // The counts of the set just emitted, where CI reads them (AC-3).
   if (!summaryWritten) {
     summaryWritten = true;
@@ -201,10 +204,8 @@ export async function generateMetadata({
     return countryShopRootMetadata(match, listingRequest());
   }
 
-  // Spec 049's plan page (TASK-482), through the one plan helper.
-  if (match.kind === "plan") {
-    return planRouteMetadata(match);
-  }
+  // Spec 049's plan page has its own route files since TASK-566 (`../../plan-route.tsx`).
+  if (match.kind === "plan") notFound();
 
   if (match.kind === "categoryHub" || match.kind === "occasionHub") {
     const view = await listingView(
@@ -364,9 +365,7 @@ export default async function LocaleChildRoute({ params }: ChildParams) {
     return <CountryShopRoot match={match} request={listingRequest()} />;
   }
 
-  if (match.kind === "plan") {
-    return <PlanRoute match={match} />;
-  }
+  if (match.kind === "plan") notFound();
 
   if (match.kind === "categoryHub" || match.kind === "occasionHub") {
     const view = await listingView(

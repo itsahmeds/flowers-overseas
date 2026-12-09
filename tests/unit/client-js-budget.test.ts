@@ -104,10 +104,8 @@ import {
   ON_INPUT_CHUNK_MARKERS,
   CONSENT_ISLAND_MARKER,
   LANGUAGE_POPUP_MARKER,
-  LISTING_SORT_MARKER,
   onInputChunkMarkers,
   SAVED_OFFER_NOTE_MARKER,
-  unmountedIslandMarkers,
   pageLocaleOf,
   measurePages,
   messagesPayloadSizes,
@@ -991,19 +989,6 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(ON_INPUT_CHUNK_MARKERS).not.toContain(SAVED_OFFER_NOTE_MARKER);
   });
 
-  it("charges the listing sort island only to a document that mounts SortLoader (TASK-289)", () => {
-    expect(LISTING_SORT_MARKER).toBe("fo:deferred:listing-sort");
-    const motion = { id: "1", name: "MotionLoader", chunks: [] };
-    const sort = { id: "2", name: "SortLoader", chunks: [] };
-    // A home, a guide or a product page: no SortLoader, so its chunk is never fetched there.
-    expect(unmountedIslandMarkers([motion])).toEqual([
-      "fo:deferred:listing-sort",
-    ]);
-    expect(unmountedIslandMarkers([])).toEqual(["fo:deferred:listing-sort"]);
-    // A country listing mounts it after paint, so its chunk is page-load there.
-    expect(unmountedIslandMarkers([motion, sort])).toEqual([]);
-  });
-
   it("adds the language popup's marker exactly on a page with nothing to offer (TASK-280)", async () => {
     expect(LANGUAGE_POPUP_MARKER).toBe("data-fo-language-popup");
     const active = { NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE };
@@ -1486,10 +1471,10 @@ describe("the AC-25 clauses TASK-056 added", () => {
  *
  *     Lighthouse script transfer = budget:client-js total + (requests × one chunk's head)
  *
- * Measured on 2026-12-09 over the Brotli origin, `/en/send-flowers-to`: 12 chunks whose bodies sum
- * to 127 351 B, Lighthouse 131 935 B; every chunk's head was 380 to 384 B. Both gates assert the
- * same 131 072 B, so a page passes `budget:client-js` with up to ~4.6 KB less headroom than it
- * has in Lighthouse; the Lighthouse number is the gate of record (spec 004 AC-24).
+ * Measured on 2026-12-09 over the Brotli origin, `/en/send-flowers-to`: 10 chunks whose bodies sum
+ * to 126 879 B, Lighthouse 130 700 B; every chunk's head was 381 to 384 B. Both gates assert the
+ * same 131 072 B, so a page has about 3.8 KB less headroom in Lighthouse than `budget:client-js`
+ * prints, one head per request; the Lighthouse number is the gate of record (spec 004 AC-24).
  */
 describe("the header gap between budget:client-js and Lighthouse (TASK-566)", () => {
   /** The head `next start` sends for a static chunk (read off the running server, 2026-12-09). */
@@ -1535,11 +1520,15 @@ describe("the header gap between budget:client-js and Lighthouse (TASK-566)", ()
     expect(originChunkHead(62_680) - originChunkHead(1_881)).toBe(1);
   });
 
-  it("reconciles the hub's two readings: the bodies plus twelve heads are Lighthouse's number", () => {
-    const bodies = 127_351;
-    const requests = 12;
-    const lighthouse = 131_935;
-    expect(bodies).toBeLessThanOrEqual(CLIENT_JS_BUDGET_BYTES);
-    expect(lighthouse - bodies).toBe(requests * originChunkHead(1_881));
+  it("reconciles the hub's two readings: the bodies plus ten heads are Lighthouse's number", () => {
+    // PR 731's final build, 2026-12-09: ten chunks, Brotli bodies 126 879 B, Lighthouse 130 700 B.
+    const bodies = 126_879;
+    const requests = 10;
+    const lighthouse = 130_700;
+    const head = originChunkHead(1_881);
+    // Each head is 380 to 384 B: `content-length` and the `etag` grow a byte with the body.
+    expect(lighthouse - bodies).toBeGreaterThanOrEqual(requests * (head - 2));
+    expect(lighthouse - bodies).toBeLessThanOrEqual(requests * (head + 2));
+    expect(lighthouse).toBeLessThanOrEqual(CLIENT_JS_BUDGET_BYTES);
   });
 });

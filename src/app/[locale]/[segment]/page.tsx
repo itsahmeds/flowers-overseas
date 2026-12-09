@@ -12,7 +12,6 @@ import {
   resolveLocalePath,
 } from "@/modules/catalog";
 import { infoPageAlternatePaths } from "@/modules/content";
-import { BusinessPage, businessFormOpen } from "@/modules/business";
 import { DestinationsHubPage, hubView } from "@/modules/geo";
 import { FloristsLanding, floristsLandingView } from "@/modules/partners";
 import {
@@ -34,7 +33,7 @@ import {
 } from "@/modules/seo";
 
 import { BlogIndexRoute, blogIndexMetadata } from "../blog-route";
-import { submitBusinessEnquiryAction } from "../business-actions";
+import { ownsBusinessPath } from "../business-path";
 import { InfoPageRoute, infoPageRouteMetadata } from "../info-page-route";
 import { ListingJsonLd } from "../listing-json-ld";
 
@@ -131,7 +130,10 @@ async function occasionsIndexMetadata(locale: LocaleCode): Promise<Metadata> {
 export async function generateStaticParams(): Promise<
   { locale: string; segment: string }[]
 > {
-  return [...(await localeSegmentParams())];
+  // The business page is served by its own route files (TASK-566).
+  return (await localeSegmentParams()).filter(
+    ({ locale, segment }) => !ownsBusinessPath(locale, segment),
+  );
 }
 
 interface SegmentParams {
@@ -254,30 +256,9 @@ export default async function LocaleSegmentRoute({ params }: SegmentParams) {
         </>
       );
     }
-    // Spec 048's business page (TASK-480): the same resolver answer, its own page component,
-    // with the form drawn only while `business.enquiry_form` is on.
-    if (infoPage(match.pageId).family === "business") {
-      setRequestLocale(match.locale);
-      return (
-        <>
-          <BusinessPage
-            locale={match.locale}
-            formOpen={await businessFormOpen()}
-            action={submitBusinessEnquiryAction}
-            now={new Date()}
-          />
-          <LanguageAlternates paths={infoPageAlternatePaths(match.pageId)} />
-          <JsonLd
-            nodes={infoPageJsonLd(
-              match.pageId,
-              match.locale,
-              deploymentDescriptor(process.env),
-              await registryLabels(match.locale),
-            )}
-          />
-        </>
-      );
-    }
+    // Spec 048's business page has its own route files since TASK-566 (`../business-route.tsx`),
+    // so its form's chunk is not in this route's script set; its segment is not a param here.
+    if (infoPage(match.pageId).family === "business") notFound();
     return <InfoPageRoute pageId={match.pageId} locale={match.locale} />;
   }
 

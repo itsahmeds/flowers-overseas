@@ -135,13 +135,8 @@ describe("spec 009 AC-14 / T-14: the island makes no network access and adds no 
         .startsWith('"use client"'),
     );
     // `PlanBuyForm.tsx` is the plan page's form, moved here by TASK-539 (spec 005 AC-3: no client
-    // code in `modules/catalog`), with its `React.lazy` loader (TASK-566); the product page imports
-    // neither.
-    expect(clients).toEqual([
-      "CardMessageField.tsx",
-      "PlanBuyForm.tsx",
-      "PlanBuyFormLoader.tsx",
-    ]);
+    // code in `modules/catalog`); the product page does not import it.
+    expect(clients).toEqual(["CardMessageField.tsx", "PlanBuyForm.tsx"]);
     expect(readFileSync(join(dir, "ProductPage.tsx"), "utf8")).not.toMatch(
       /from "\.\/PlanBuyForm/u,
     );

@@ -2,8 +2,7 @@
  * The business page (spec 048 §2 "The page", §5.3, §15 A-orchestrator-2026-10-25; AC-1, AC-5,
  * AC-13, AC-14; artboards `business-page-desktop.dc.html` and `-mobile`; TASK-480).
  *
- * A server component; its only client JavaScript is the form island (`BusinessForm.tsx`, loaded
- * through `BusinessFormLoader.tsx`). The
+ * A server component; its only client JavaScript is the form island (`BusinessForm.tsx`). The
  * prose, the section headings and the FAQ are the content file's (`content/pages/{locale}/
  * business.md`, through `infoPageView()`); every other word is a message key. In document order:
  * the `<h1>`, the intro, the action (a link to `#enquiry` labelled with the form's heading), "how
@@ -42,8 +41,7 @@ import {
 import type { BusinessFormState } from "../state.ts";
 import { businessFormOptions, liveDestinationLinks } from "../view.ts";
 
-import type { BusinessFormCopy } from "./BusinessForm.tsx";
-import { BusinessFormLoader } from "./BusinessFormLoader.tsx";
+import { BusinessForm, type BusinessFormCopy } from "./BusinessForm.tsx";
 
 /** The server action before the locale is bound; the route passes it (modules never import `app/`). */
 export type LocaleBoundBusinessAction = (
@@ -493,7 +491,7 @@ export function BusinessPage({
 
   const form = formOpen ? (
     <div className="md:col-span-7" data-fo-business-form-slot>
-      <BusinessFormLoader
+      <BusinessForm
         action={action.bind(null, locale)}
         copy={formCopy(t)}
         companyCountries={options.companyCountries}

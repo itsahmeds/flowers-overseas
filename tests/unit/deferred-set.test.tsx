@@ -166,6 +166,8 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
       status: "deferred",
       trigger: "paint",
       module: "src/modules/ui/search/SearchSuggest.tsx",
+      // One after-paint chunk with the motions: one request fewer on every page (TASK-566).
+      chunk: "src/modules/ui/deferred/paintChunk.ts",
       loader: "src/modules/ui/search/SearchSuggestLoader.tsx",
       mountedBy: "src/modules/ui/layout/HeaderSearch.tsx",
       mounts: "SearchSuggestLoader",
@@ -181,7 +183,7 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
       what: expect.stringContaining("motions") as unknown,
       task: "TASK-194",
       module: "src/modules/ui/motion/MotionIsland.tsx",
-      chunk: "src/modules/ui/motion/MotionIsland.tsx",
+      chunk: "src/modules/ui/deferred/paintChunk.ts",
       loader: "src/modules/ui/deferred/MotionLoader.tsx",
       mountedBy: "src/modules/ui/layout/SiteHeader.tsx",
       mounts: "MotionLoader",

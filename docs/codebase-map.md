@@ -294,13 +294,20 @@ task actually touches.
 | `[locale]/@switcher/default.tsx` | Unmirrored routes' language links (homes) | 003 |
 | `[locale]/[segment]/[child]/[grandchild]/page.tsx` | `/{locale}/{segment}/{child}/{grandchild}` —… | 008 |
 | `[locale]/[segment]/[child]/page.tsx` | `/{locale}/{segment}/{child}` — one route file… | 008 |
+| `[locale]/[segment]/blumen-abo/page.tsx` | `/{locale}/{country}/blumen-abo`: spec 049's… | 049 |
+| `[locale]/[segment]/flower-subscription/page.tsx` | `/{locale}/{country}/flower-subscription`: spec… | 049 |
 | `[locale]/[segment]/page.tsx` | `/{locale}/{segment}` — one route file for one… | 008 |
+| `[locale]/[segment]/subskrypcja-kwiatow/page.tsx` | `/{locale}/{country}/subskrypcja-kwiatow`: spec… | 049 |
 | `[locale]/account-flag.ts` | Whether the buyer account is on (spec 018… | 018 |
 | `[locale]/blog-route.tsx` | Spec 044's two public blog pages, head and… | — |
 | `[locale]/blumen-fuer-firmen/gesendet/page.tsx` | `/{locale}/blumen-fuer-firmen/gesendet`: the… | 048 |
+| `[locale]/blumen-fuer-firmen/page.tsx` | `/{locale}/blumen-fuer-firmen`: the business… | 048 |
 | `[locale]/boom/BoomIsland.tsx` | The throw that reaches `src/app/[locale]/error.t… | 004 |
 | `[locale]/boom/page.tsx` | A route that throws on purpose: the localised… | 004 |
 | `[locale]/business-actions.ts` | The business form's server action: one row, one… | 048 |
+| `[locale]/business-path.ts` | Whether a locale segment is the business… | 048 |
+| `[locale]/business-route.tsx` | The business page's route, one file per locale… | 048 |
+| `[locale]/corporate-flowers/page.tsx` | `/{locale}/corporate-flowers`: the business… | 048 |
 | `[locale]/corporate-flowers/sent/page.tsx` | `/{locale}/corporate-flowers/sent`: the… | 048 |
 | `[locale]/country-listing.tsx` | The country category's and the country… | 008 |
 | `[locale]/country-shop-root.tsx` | The country shop root's head and body, once,… | 007 |
@@ -314,11 +321,13 @@ task actually touches.
 | `[locale]/fuer-floristen/bewerben/page.tsx` | `/{locale}/fuer-floristen/bewerben`: The… | 011 |
 | `[locale]/info-page-route.tsx` | One spec 041 info page's head and body, once,… | 041 |
 | `[locale]/invite/[code]/route.ts` | `GET /{locale}/invite/{code}`: the friend's… | 050 |
+| `[locale]/kwiaty-dla-firm/page.tsx` | `/{locale}/kwiaty-dla-firm`: the business page,… | 048 |
 | `[locale]/kwiaty-dla-firm/wyslano/page.tsx` | `/{locale}/kwiaty-dla-firm/wyslano`: the… | 048 |
 | `[locale]/layout.tsx` | The document layout for every localised URL… | 003 |
 | `[locale]/listing-json-ld.tsx` | The listing pages' JSON-LD, mounted once per… | 008 |
 | `[locale]/page-analytics.tsx` | The localised pages' GA4 payload elements (spec… | 023 |
 | `[locale]/page.tsx` | `/{locale}` placeholder home (spec 003 §5.3,… | 003 |
+| `[locale]/plan-path.ts` | The plan page's own child segment per locale:… | 049 |
 | `[locale]/plan-route.tsx` | Spec 049's plan page, head and body, once, for… | 049 |
 | `[locale]/product-route.tsx` | The product page's head and body, once, for the… | 009 |
 | `[locale]/reviews-blocks.tsx` | Spec 022a's PDP and corridor blocks, composed… | 009 |
