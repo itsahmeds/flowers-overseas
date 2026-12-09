@@ -1048,6 +1048,8 @@ describe.skipIf(server.url === undefined)(
             ["checkout_draft_personal", "applied"],
             ["consent_records", "applied"],
             ["delivery_photo", "storage_unavailable"],
+            // spec 011 §5.1 (`0070`, TASK-567): no environment given, so refused (fail closed).
+            ["demo_order", "environment_refused"],
             ["demo_order_personal", "applied"],
             ["email_suppression", "applied"],
             ["fraud_signals", "applied"],

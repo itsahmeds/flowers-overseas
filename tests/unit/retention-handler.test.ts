@@ -20,6 +20,7 @@ const POLICIES = [
   { key: "fraud_signals", retention_days: 365, action: "delete" },
   { key: "invoice_archive", retention_days: 3650, action: "keep" },
 ];
+let policies = POLICIES;
 
 vi.mock("../../src/lib/db", () => ({
   withSystemContext: async (
@@ -31,7 +32,7 @@ vi.mock("../../src/lib/db", () => ({
       async execute(query: SQL) {
         const text = dialect.sqlToQuery(query).sql;
         executed.push(text);
-        if (text.includes("FROM public.retention_policy")) return POLICIES;
+        if (text.includes("FROM public.retention_policy")) return policies;
         if (text.includes("count(*)")) return [{ count: 1 }];
         return [];
       },
@@ -66,5 +67,44 @@ describe("JOB_HANDLERS['retention.sweep'] (AC-20, hole 1)", () => {
       { jobId: "j2", requestId: "system:test" },
     );
     expect(writes().length).toBe(2);
+  });
+});
+
+/**
+ * Spec 011 §5.1 `demo_order` (TASK-567): the job hands the sweep `APP_ENV`'s environment, so on
+ * production the policy reads no asset at all, and on staging it selects the demo assets.
+ */
+describe("JOB_HANDLERS['retention.sweep'] demo_order environment (TASK-567)", () => {
+  const assetReads = () =>
+    executed.filter((text) => text.includes("FROM public.media_asset a"));
+
+  beforeEach(() => {
+    executed.length = 0;
+    policies = [{ key: "demo_order", retention_days: 30, action: "delete" }];
+    return () => {
+      policies = POLICIES;
+      vi.unstubAllEnvs();
+    };
+  });
+
+  it("on production reads no demo asset", async () => {
+    vi.stubEnv("APP_ENV", "production");
+    const { JOB_HANDLERS } = await import("../../src/jobs/handlers");
+    await JOB_HANDLERS["retention.sweep"]?.(
+      { dryRun: false },
+      { jobId: "j3", requestId: "system:test" },
+    );
+    expect(assetReads()).toEqual([]);
+    expect(writes()).toEqual([]);
+  });
+
+  it("on staging selects the demo assets", async () => {
+    vi.stubEnv("APP_ENV", "staging");
+    const { JOB_HANDLERS } = await import("../../src/jobs/handlers");
+    await JOB_HANDLERS["retention.sweep"]?.(
+      { dryRun: false },
+      { jobId: "j4", requestId: "system:test" },
+    );
+    expect(assetReads()).toHaveLength(1);
   });
 });
