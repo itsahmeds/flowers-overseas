@@ -6,6 +6,9 @@
  *    file-name alt text with `blog/cover-alt`, writing nothing; an approved `context` cover saves.
  *  - `readPublishedPosts` as `app_web` returns the published cover's source and variants, and no
  *    cover asset while it has no derived variant (so nothing renders).
+ *  - The editor's cover field and picker (TASK-563): `blogCoverFacts` reads an attached asset's
+ *    review state, what it shows and its source, and nothing for one that is gone;
+ *    `blogCoverChoices` offers exactly the approved, derived `context` and `brand` assets.
  */
 import { randomUUID } from "node:crypto";
 
@@ -20,6 +23,10 @@ import {
   createPost,
   publishPost,
 } from "../../src/modules/content/blog/db/commands.ts";
+import {
+  blogCoverChoices,
+  blogCoverFacts,
+} from "../../src/modules/content/blog/db/admin.ts";
 import { readPublishedPosts } from "../../src/modules/content/blog/db/provider.ts";
 import type { BlogLinkTargets } from "../../src/modules/content/blog/markdown.ts";
 import {
@@ -282,6 +289,75 @@ describe.skipIf(server.url === undefined)(
       );
       expect(pending?.coverMediaId).toBe(notDerived);
       expect(pending?.coverAsset).toBeNull();
+    });
+
+    it("the editor reads an attached asset's facts, and nothing for one that is gone (TASK-563)", async () => {
+      const rejected = await asset(scratch.sql, {
+        state: "rejected",
+        depicts: "brand",
+        variants: false,
+      });
+      expect(await blogCoverFacts({ userId: founder }, rejected)).toEqual({
+        reviewState: "rejected",
+        depicts: "brand",
+        source: "ai",
+      });
+      expect(
+        await blogCoverFacts({ userId: founder }, randomUUID()),
+      ).toBeUndefined();
+    });
+
+    it("the picker offers only approved, derived photos of a place or of our brand, newest first (TASK-563)", async () => {
+      const place = await asset(scratch.sql, {
+        state: "approved",
+        depicts: "context",
+        variants: true,
+      });
+      const brand = await asset(scratch.sql, {
+        state: "approved",
+        depicts: "brand",
+        variants: true,
+      });
+      const refused = [
+        await asset(scratch.sql, {
+          state: "approved",
+          depicts: "context",
+          variants: false,
+        }),
+        await asset(scratch.sql, {
+          state: "pending",
+          depicts: "context",
+          variants: true,
+        }),
+        await asset(scratch.sql, {
+          state: "rejected",
+          depicts: "brand",
+          variants: true,
+        }),
+        await asset(scratch.sql, {
+          state: "approved",
+          depicts: "product",
+          variants: true,
+        }),
+      ];
+      const mine = new Set([place, brand, ...refused]);
+      const offered = (await blogCoverChoices({ userId: founder })).filter(
+        (choice) => mine.has(choice.mediaId),
+      );
+      expect(offered).toEqual([
+        {
+          mediaId: brand,
+          reviewState: "approved",
+          depicts: "brand",
+          source: "ai",
+        },
+        {
+          mediaId: place,
+          reviewState: "approved",
+          depicts: "context",
+          source: "ai",
+        },
+      ]);
     });
   },
 );

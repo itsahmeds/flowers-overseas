@@ -13,6 +13,8 @@ import type {
   BlogRuleResult,
 } from "@/modules/content/blog";
 
+import { COVER_REMOVE_FIELD } from "./form-types";
+
 /** The form field a rule result's field names (`honestyAllow.2` is the allow list's box). */
 export function formFieldOf(result: BlogRuleResult): string {
   return result.field.split(".")[0] ?? result.field;
@@ -71,7 +73,9 @@ export interface BlogFormInput {
 
 export function blogFormInput(form: FormData): BlogFormInput {
   const postId = text(form, "postId");
-  const cover = text(form, "coverMediaId");
+  // "Remove the cover" posts the form with `coverRemove` (`./cover-field.tsx`).
+  const cover =
+    text(form, COVER_REMOVE_FIELD) === "" ? text(form, "coverMediaId") : "";
   const updatedAt = text(form, "expectedUpdatedAt");
   return {
     postId: postId === "" ? undefined : postId,

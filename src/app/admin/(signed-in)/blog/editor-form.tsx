@@ -19,6 +19,11 @@ import {
 import { adminButtonClass } from "@/modules/ui/admin/AdminControls";
 
 import { saveBlogPostAction } from "./actions";
+import {
+  BlogCoverField,
+  type BlogCoverCopy,
+  type BlogCoverFieldView,
+} from "./cover-field";
 import type { BlogFormError, BlogFormState } from "./form-types";
 
 export interface BlogEditorValues {
@@ -34,8 +39,11 @@ export interface BlogEditorValues {
   readonly countries: string;
   readonly occasions: string;
   readonly honestyAllow: string;
-  readonly coverMediaId: string;
+  /** The attached cover, or `null`; posted as `coverMediaId`. */
+  readonly cover: BlogCoverFieldView | null;
   readonly coverAlt: string;
+  /** The cover picker, which returns here with the chosen asset. */
+  readonly coverAttachHref: string;
 }
 
 export interface BlogEditorCopy {
@@ -54,6 +62,7 @@ export interface BlogEditorCopy {
       { readonly label: string; readonly hint: string }
     >
   >;
+  readonly cover: BlogCoverCopy;
   readonly slugLocked: string;
   readonly save: string;
   readonly saveHint: string;
@@ -149,8 +158,6 @@ export function BlogEditorForm({
           value={values.expectedUpdatedAt}
         />
       )}
-      <input type="hidden" name="coverMediaId" value={values.coverMediaId} />
-      <input type="hidden" name="coverAlt" value={values.coverAlt} />
       {state === null ? null : (
         <p role="alert" className="text-danger text-[14px] font-bold">
           {copy.refused}
@@ -183,6 +190,14 @@ export function BlogEditorForm({
               ))}
             </select>
           ))}
+      <BlogCoverField
+        cover={values.cover}
+        alt={values.coverAlt}
+        attachHref={values.coverAttachHref}
+        copy={copy.cover}
+        error={errorText(errors, "coverMediaId")}
+        altError={errorText(errors, "coverAlt")}
+      />
       {area("honestyAllow", 3)}
       <div className="flex flex-wrap items-center gap-[12px]">
         <button

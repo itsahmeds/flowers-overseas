@@ -32,7 +32,10 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: cover field (`cover-field.tsx`), its words (`blogCoverField` in `view.tsx`), the
+  admin reads `blogCoverFacts`/`blogCoverChoices`, the picker at `/admin/media?attach=blog`
+  (`cover-picker.tsx`), Remove via `coverRemove`, 21 new `admin.blog` keys; unit test green.
+  Next: gates, integration run on a scratch Postgres, PR.
 
 ## Result
 

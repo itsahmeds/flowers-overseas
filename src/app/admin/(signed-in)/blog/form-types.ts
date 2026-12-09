@@ -1,5 +1,5 @@
 /**
- * @purpose The blog form island's state types, importing nothing, so the island reaches no server module
+ * @purpose The blog form island's state types and field names, importing nothing, so the island reaches no server module
  * @spec 044
  */
 
@@ -17,3 +17,6 @@ export type BlogFormState = {
   readonly refusal: string;
   readonly errors: readonly BlogFormError[];
 } | null;
+
+/** The field the cover's "Remove the cover" button posts; `blogFormInput` then saves no cover. */
+export const COVER_REMOVE_FIELD = "coverRemove";

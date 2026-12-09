@@ -19,6 +19,7 @@ import { adminRequestId, adminT, can, requireAdminPage } from "@/modules/admin";
 import { blogPostPath, blogSource } from "@/modules/content";
 import { blogRouteLocales } from "@/modules/content/blog";
 import {
+  blogCoverFacts,
   listBlogPosts,
   blogPostForEdit,
 } from "@/modules/content/blog/db/admin";
@@ -50,8 +51,11 @@ import {
 import { BlogEditorForm } from "../editor-form";
 import { allowText } from "../form";
 import {
+  BlogCoverQuerySchema,
   BlogResultQuerySchema,
   BlogStatusChips,
+  blogCoverField,
+  blogCoverPickerHref,
   blogEditorCopy,
   blogResultText,
   blogTime,
@@ -121,9 +125,15 @@ export default async function AdminBlogPostPage({
     listBlogPosts(actor),
   ]);
   if (post === undefined) notFound();
-  const result = blogResultText(
-    BlogResultQuerySchema.parse(await searchParams),
-  );
+  const query = await searchParams;
+  const result = blogResultText(BlogResultQuerySchema.parse(query));
+  // A cover chosen in the picker (`?cover=`) replaces the saved one until the next save.
+  const coverMediaId =
+    BlogCoverQuerySchema.parse(query).cover ?? post.revision.coverMediaId;
+  const cover =
+    coverMediaId === null
+      ? null
+      : blogCoverField(coverMediaId, await blogCoverFacts(actor, coverMediaId));
   const source = blogSource();
   const candidates = await blogLinkCandidates(
     post.locale,
@@ -325,8 +335,9 @@ export default async function AdminBlogPostPage({
                   countries: post.countries.join(", "),
                   occasions: post.occasions.join(", "),
                   honestyAllow: allowText(revision.honestyAllow),
-                  coverMediaId: revision.coverMediaId ?? "",
+                  cover,
                   coverAlt: revision.coverAlt ?? "",
+                  coverAttachHref: blogCoverPickerHref(post.postId),
                 }}
               />
               <LinkList candidates={candidates} />
