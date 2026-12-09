@@ -23,8 +23,21 @@ import { localePath } from "@/modules/i18n/routing";
 
 const BLOCKING = new Set(["serious", "critical"]);
 
-/** The four launch locales and the right-to-left pseudo-locale. */
-const LOCALES = ["en", "en-gb", "de", "pl", "ar-XB"] as const;
+/**
+ * Each launch locale's hub, and the right-to-left pseudo-locale's, which the test process's
+ * registry does not know (pseudo-locales are enabled on the served build only), so its path is
+ * the `en` hub's segment under `/ar-XB`, as in `./destinations-hub.spec.ts`.
+ */
+const HUBS: readonly { readonly locale: string; readonly hub: string }[] = [
+  ...(["en", "en-gb", "de", "pl"] as const).map((locale) => ({
+    locale,
+    hub: localePath(locale, "destinations"),
+  })),
+  {
+    locale: "ar-XB",
+    hub: `/ar-XB${localePath("en", "destinations").slice(3)}`,
+  },
+];
 
 /**
  * State B, with the shop entry's chip row (spec 007 §14 A10; TASK-147): no real page renders it
@@ -58,11 +71,7 @@ async function audit(
  * there is no corridor page in those locales to audit; their hubs' text rows are audited in
  * `./destinations-hub.spec.ts`.
  */
-async function firstCorridor(
-  page: Page,
-  locale: string,
-): Promise<string | null> {
-  const hub = localePath(locale, "destinations");
+async function firstCorridor(page: Page, hub: string): Promise<string | null> {
   expect((await page.goto(hub))?.status(), hub).toBe(200);
   const link = page.locator("[data-fo-hub-linked=true] a[href]").first();
   return (await link.count()) === 0 ? null : link.getAttribute("href");
@@ -88,12 +97,12 @@ async function expectAccessibleCorridor(
 for (const viewport of WIDTHS) {
   const at = `${String(viewport.width)}px`;
 
-  for (const locale of LOCALES) {
+  for (const { locale, hub } of HUBS) {
     test(`/${locale}: the guide-state corridor at ${at} has no serious or critical violations`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
-      const path = await firstCorridor(page, locale);
+      const path = await firstCorridor(page, hub);
       if (path === null) {
         // No corridor exists in this locale: the hub says so in its empty state.
         await expect(page.locator("[data-fo-hub-empty]")).toHaveCount(1);
@@ -114,7 +123,9 @@ for (const viewport of WIDTHS) {
 test("the page has one h1, a named breadcrumb and a captioned calendar", async ({
   page,
 }) => {
-  await page.goto((await firstCorridor(page, "en")) ?? "/");
+  await page.goto(
+    (await firstCorridor(page, localePath("en", "destinations"))) ?? "/",
+  );
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("[data-fo-breadcrumb]")).toHaveCount(1);
   // Scoped to the trail: the header's locale switcher marks the current locale `aria-current`
