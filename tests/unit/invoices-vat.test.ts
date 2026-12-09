@@ -225,6 +225,207 @@ describe("invoiceByRate (AC-17 figures, AC-20 INVOICE_TOTAL_MISMATCH)", () => {
   });
 });
 
+/**
+ * TASK-580 (sweep finding MONEY-2): checkout writes each line at its price with its share of the
+ * code, friend offer and store credit in `discount_minor`, and `buyer_total_minor` and
+ * `vat_breakdown` on the paid amounts (spec 047 §2 "Money", spec 050 §5.2 item 1). The invoice
+ * groups VAT on the same paid amounts; before the fix every such order threw
+ * `INVOICE_TOTAL_MISMATCH` and got no invoice.
+ */
+describe("invoiceByRate on a discounted order (TASK-580, MONEY-2)", () => {
+  const ALL_KINDS = ["product", "addon", "surcharge"];
+
+  it("the finding: a 199 zl bouquet with a 10 % code is invoiced at 179.10 zl, VAT on what was paid", () => {
+    const result = invoiceByRate({
+      orderId: ORDER_ID,
+      buyerTotalMinor: 17_910,
+      lines: [
+        {
+          kind: "product",
+          qty: 1,
+          unitRetailMinor: 19_900,
+          vatRateBp: 800,
+          discountMinor: 1_990,
+        },
+      ],
+      reducedMinor: 1_990,
+      breakdown: [{ rateBp: 800, grossMinor: 17_910 }],
+      vatBearingKinds: ALL_KINDS,
+    });
+    // 17 910 × 800 / 10 800 = 1 326.67 → 1 327 (on 19 900 it would be 1 474).
+    expect(result.byRate).toEqual([
+      { rateBp: 800, netMinor: 16_583, vatMinor: 1_327, grossMinor: 17_910 },
+    ]);
+    expect(result.totals).toEqual({
+      netMinor: 16_583,
+      vatMinor: 1_327,
+      grossMinor: 17_910,
+    });
+  });
+
+  it("a code on one line of several: only that rate's paid gross drops", () => {
+    const result = invoiceByRate({
+      orderId: ORDER_ID,
+      buyerTotalMinor: 7_418,
+      lines: [
+        {
+          kind: "product",
+          qty: 1,
+          unitRetailMinor: 6_799,
+          vatRateBp: 800,
+          discountMinor: 680,
+        },
+        {
+          kind: "addon",
+          qty: 1,
+          unitRetailMinor: 1_299,
+          vatRateBp: 2300,
+          discountMinor: 0,
+        },
+      ],
+      reducedMinor: 680,
+      breakdown: [
+        { rateBp: 800, grossMinor: 6_119 },
+        { rateBp: 2300, grossMinor: 1_299 },
+      ],
+      vatBearingKinds: ALL_KINDS,
+    });
+    // 6 119 × 800 / 10 800 = 453.26 → 453; the add-on keeps its 243.
+    expect(result.byRate).toEqual([
+      { rateBp: 800, netMinor: 5_666, vatMinor: 453, grossMinor: 6_119 },
+      { rateBp: 2300, netMinor: 1_056, vatMinor: 243, grossMinor: 1_299 },
+    ]);
+    expect(result.totals.grossMinor).toBe(7_418);
+  });
+
+  /** 10 % of 8 098 = 810, allocated largest remainder: 680.08 → 680, 129.93 → 130. */
+  const TWO_RATES = {
+    orderId: ORDER_ID,
+    buyerTotalMinor: 7_288,
+    lines: [
+      {
+        kind: "product",
+        qty: 1,
+        unitRetailMinor: 6_799,
+        vatRateBp: 800,
+        discountMinor: 680,
+      },
+      {
+        kind: "addon",
+        qty: 1,
+        unitRetailMinor: 1_299,
+        vatRateBp: 2300,
+        discountMinor: 130,
+      },
+    ],
+    reducedMinor: 810,
+    breakdown: [
+      { rateBp: 800, grossMinor: 6_119 },
+      { rateBp: 2300, grossMinor: 1_169 },
+    ],
+    vatBearingKinds: ALL_KINDS,
+  } as const;
+
+  it("two VAT rates with the code's remainder unit on the add-on: each rate on its own paid gross", () => {
+    const result = invoiceByRate(TWO_RATES);
+    // 1 169 × 2 300 / 12 300 = 218.59 → 219.
+    expect(result.byRate).toEqual([
+      { rateBp: 800, netMinor: 5_666, vatMinor: 453, grossMinor: 6_119 },
+      { rateBp: 2300, netMinor: 950, vatMinor: 219, grossMinor: 1_169 },
+    ]);
+    expect(result.totals).toEqual({
+      netMinor: 6_616,
+      vatMinor: 672,
+      grossMinor: 7_288,
+    });
+  });
+
+  it("a code plus store credit: the lines carry both shares, VAT on what is left", () => {
+    const result = invoiceByRate({
+      ...TWO_RATES,
+      buyerTotalMinor: 6_788,
+      lines: [
+        { ...TWO_RATES.lines[0], discountMinor: 680 + 420 },
+        { ...TWO_RATES.lines[1], discountMinor: 130 + 80 },
+      ],
+      reducedMinor: 810 + 500,
+      breakdown: [
+        { rateBp: 800, grossMinor: 5_699 },
+        { rateBp: 2300, grossMinor: 1_089 },
+      ],
+    });
+    // 5 699 × 800 / 10 800 = 422.15 → 422; 1 089 × 2 300 / 12 300 = 203.63 → 204.
+    expect(result.byRate).toEqual([
+      { rateBp: 800, netMinor: 5_277, vatMinor: 422, grossMinor: 5_699 },
+      { rateBp: 2300, netMinor: 885, vatMinor: 204, grossMinor: 1_089 },
+    ]);
+    expect(result.totals).toEqual({
+      netMinor: 6_162,
+      vatMinor: 626,
+      grossMinor: 6_788,
+    });
+  });
+
+  it("a line outside VAT under an agent profile prints its paid amount outside VAT", () => {
+    const result = invoiceByRate({ ...TWO_RATES, vatBearingKinds: ["addon"] });
+    expect(result.byRate).toEqual([
+      { rateBp: 2300, netMinor: 950, vatMinor: 219, grossMinor: 1_169 },
+    ]);
+    expect(result.outsideVatMinor).toBe(6_119);
+  });
+
+  it("refuses when the lines' shares differ from the order's discount and reductions by one unit", () => {
+    expect(
+      refusal(() => invoiceByRate({ ...TWO_RATES, reducedMinor: 809 })),
+    ).toBe("INVOICE_TOTAL_MISMATCH");
+    expect(
+      refusal(() => invoiceByRate({ ...TWO_RATES, reducedMinor: 0 })),
+    ).toBe("INVOICE_TOTAL_MISMATCH");
+    expect(refusal(() => invoiceByRate(TWO_RATES))).toBeUndefined();
+  });
+
+  it("still refuses a breakdown on the list prices: the order and its lines must agree", () => {
+    expect(
+      refusal(() =>
+        invoiceByRate({
+          ...TWO_RATES,
+          breakdown: [
+            { rateBp: 800, grossMinor: 6_799 },
+            { rateBp: 2300, grossMinor: 489 },
+          ],
+        }),
+      ),
+    ).toBe("INVOICE_TOTAL_MISMATCH");
+  });
+
+  it("a full refund after a discounted order nets the paid invoice to zero per rate", () => {
+    const invoice = invoiceByRate(TWO_RATES);
+    const credit = creditByRate({
+      orderId: ORDER_ID,
+      refundId: REFUND_ID,
+      refundMinor: 7_288,
+      remaining: invoice.byRate,
+      remainingOutsideVatMinor: 0,
+    });
+    expect(remainingByRate(invoice.byRate, [credit.byRate])).toEqual([
+      { rateBp: 800, netMinor: 0, vatMinor: 0, grossMinor: 0 },
+      { rateBp: 2300, netMinor: 0, vatMinor: 0, grossMinor: 0 },
+    ]);
+    // More than was paid (the list total 8 098) is refused.
+    expect(
+      refusal(() =>
+        creditByRate({
+          orderId: ORDER_ID,
+          refundId: REFUND_ID,
+          refundMinor: 7_289,
+          remaining: invoice.byRate,
+          remainingOutsideVatMinor: 0,
+        }),
+      ),
+    ).toBe("INVOICE_TOTAL_MISMATCH");
+  });
+});
+
 describe("creditByRate (AC-21)", () => {
   const invoice = invoiceByRate(FIXTURE);
   const singleRate: RateSplit[] = [splitGross(6_799, 800)];

@@ -14,6 +14,12 @@
  * invoice issued on gross prices to show line values gross). The line table and the rate rows
  * share one six-column grid, as the artboard draws it.
  *
+ * **Reductions (TASK-580; spec 047 §12, spec 050 §5.2 item 5).** An order's discount code and its
+ * referral reductions print as unnumbered rows below the lines, each with its negative gross and
+ * the buyer label the basket and confirmation use (`checkout.discount.line`,
+ * `checkout.reduction.*`). The lines at their prices plus these rows add up to the total; the rate
+ * rows are on the paid amounts, as `vat_breakdown` is.
+ *
  * **Second VAT currency (AC-19).** When the snapshot carries `vatRate` (the profile's
  * `vat_currency_code` differs from the invoice currency), each rate's VAT is also printed in that
  * currency at the stored rate, with the source, table number and date. The conversion is
@@ -58,6 +64,7 @@ import {
   CreditNoteSnapshotV1,
   InvoiceSnapshotV1,
   type CreditNoteSnapshot,
+  type InvoiceReduction,
   type InvoiceSnapshot,
 } from "../snapshot";
 
@@ -566,6 +573,20 @@ function lineName(
   return found.join(" / ");
 }
 
+/** A reduction row's words: the code as typed, or the referral reduction's buyer label. */
+function reductionName(ctx: Context, reduction: InvoiceReduction): string {
+  switch (reduction.kind) {
+    case "discount_code":
+      return ctx.words.label("checkout.discount.line", {
+        code: reduction.code,
+      });
+    case "referral_friend":
+      return ctx.words.label("checkout.reduction.friendOffer");
+    case "store_credit":
+      return ctx.words.label("checkout.reduction.storeCredit");
+  }
+}
+
 function table(ctx: Context, snapshot: Snapshot): void {
   const { words } = ctx;
   const currency = snapshot.currency;
@@ -604,6 +625,12 @@ function table(ctx: Context, snapshot: Snapshot): void {
         [5, money(ctx, line.grossMinor, currency)],
       ]);
     });
+    for (const reduction of snapshot.reductions ?? []) {
+      row(ctx, tableStruct, [
+        [1, reductionName(ctx, reduction)],
+        [5, money(ctx, reduction.grossMinor, currency)],
+      ]);
+    }
     rule(ctx, 0.75);
     ctx.y += 4;
   }
