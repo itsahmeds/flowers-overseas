@@ -72,7 +72,9 @@ export const HARNESS_CONFIRMATION: Extract<Confirmation, { kind: "placed" }> = {
     {
       orderId: ORDER_ID,
       reference: REFERENCE,
-      sku: null,
+      // Amber Hour's SKU, as in `./checkout-steps.ts`: with `null` the "Your order" card drew an
+      // empty photo box, and the visual baselines pinned it (TASK-574).
+      sku: "FO-BQ-001",
       productName: "Amber Hour",
       tier: null,
       countryIso: "PL",

@@ -147,6 +147,21 @@ describe("the payment states fixture route (spec 013 AC-34 surface)", () => {
     },
   );
 
+  it.each(["en-gb", "pl"])(
+    "%s: the confirmation's order card shows Amber Hour's photograph",
+    async (locale) => {
+      vi.stubEnv("ENABLE_DEV_UI", "true");
+      expect(await page(locale, "paid")).toMatch(
+        /data-fo-media-asset="fo-bq-001-hero"[^>]*>\s*<picture/u,
+      );
+    },
+  );
+
+  it("ar-XB: the order card has no photograph, because the pseudo-locale has no alt text", async () => {
+    vi.stubEnv("ENABLE_DEV_UI", "true");
+    expect(await page("ar-XB", "paid")).not.toContain("data-fo-media-asset");
+  });
+
   it.each([
     ["en-gb", "nope"],
     ["xx", "paid"],
