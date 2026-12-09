@@ -24,7 +24,8 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-09, TASK-560's escalation, answered:** option (a), English in de and pl until a person
+  writes the price text (orchestrator, under the founder's delegation).
 
 ## Progress
 
@@ -32,11 +33,18 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-09: de and pl `checkout.basket.included` set back to the `en` text; i18n-drafts green. PR 716.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR 716. Ruling (orchestrator, under the founder's delegation, 2026-12-09): option (a) of
+TASK-560's escalation, the English text in `de` and `pl` until a person writes the price text.
+`messages/de.json` and `messages/pl.json` L498 `checkout.basket.included` now equal `en`; the
+meta stays `{ source: "machine", sourceHash: sha256(en) }`, as `trust.price.name` and the other
+excluded price-text keys. `content/i18n/draft-policy.json` is untouched. No test added: the two
+T-35 cases in `tests/unit/i18n-drafts.test.ts` were red on main and are the proof; the file passes
+45/45, `i18n-messages-schema` 27/27. Gates: typecheck 0, format:check 0, i18n:check 0,
+check:no-db 0, codebase:map --check 0.
 
-_Pending._
+**Carry-forward:** spec 010 AC-34's de/pl basket note (TASK-556) waits for the founder's
+translator decision; when a person writes the two texts they land as `source: "human"`.
