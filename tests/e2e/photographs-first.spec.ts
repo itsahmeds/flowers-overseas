@@ -3,7 +3,7 @@
  * AC-13, AC-14, AC-15; T-13's and T-14's browser halves, T-15; TASK-290).
  *
  * What each case goes red on:
- * - T-13: the plants page's last two cards not being Peace Lily and Olive Sapling (the partition
+ * - T-13: the plants page's last two cards not being Olive Sapling and Peace Lily (the partition
  *   removed, or made unstable); the price sorts partitioned too (Peace Lily, the cheapest plant,
  *   pushed to the end of `price-asc`); an `ItemList`, where a listing emits one, that differs from
  *   the rendered cards (no listing emits one yet: spec 008 TASK-115).
@@ -40,14 +40,15 @@ async function cardNames(page: Page): Promise<string[]> {
 }
 
 test.describe("T-13: photographed products first, price sorts unchanged (AC-13)", () => {
-  test("the plants page ends with Peace Lily and Olive Sapling", async ({
+  test("the plants page ends with Olive Sapling and Peace Lily", async ({
     page,
   }) => {
     const response = await page.goto(PLANTS);
     expect(response?.status()).toBe(200);
     const names = await cardNames(page);
     expect(names.length).toBe(8);
-    expect(names.slice(-2)).toEqual(["Peace Lily", "Olive Sapling"]);
+    // TASK-561: in curation order (the locale's collation), not SKU order.
+    expect(names.slice(-2)).toEqual(["Olive Sapling", "Peace Lily"]);
     // The two are the only placeholder boxes, and both are at the end.
     const boxes = await page
       .locator("main article[data-fo-product-card]")

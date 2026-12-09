@@ -7,7 +7,7 @@
  *  2. Every product list in default order puts every photographed product before every product
  *     without one, each group in spec 005's order: the country listings (whole set before paging),
  *     the hubs, the product page's related row and the home's product row. On the committed plants
- *     page Peace Lily and Olive Sapling are the last two cards.
+ *     page Olive Sapling and Peace Lily are the last two cards.
  *  3. The price sorts are **not** partitioned: they equal the price order of spec 005's order.
  *  4. The placeholder box of a card with no photograph is `aria-hidden="true"` and holds no text,
  *     and the card keeps its name and its price.
@@ -170,11 +170,13 @@ describe("country listings in default order: photographs first, spec 005's order
     entity: "plants",
   };
 
-  it("the plants page ends with Peace Lily and Olive Sapling, the two without a photograph", async () => {
+  it("the plants page ends with Olive Sapling and Peace Lily, the two without a photograph, in curation order", async () => {
     const items = await allItems(PLANTS);
+    // TASK-561: both now hold their whole-country curation positions (the locale's collation),
+    // so Olive Sapling comes before Peace Lily; before, both tied and fell back to SKU order.
     expect(items.map((card) => card.name).slice(-2)).toEqual([
-      "Peace Lily",
       "Olive Sapling",
+      "Peace Lily",
     ]);
     expect(items.slice(-2).map((card) => card.photo.kind)).toEqual([
       "placeholder",
