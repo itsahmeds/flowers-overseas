@@ -873,6 +873,18 @@ export async function mediaDetail(
   });
 }
 
+/** A photo's admin thumbnail (`adminThumbnail` of its stored original), or `undefined` when gone. */
+export async function mediaThumbnail(
+  actor: MediaActor,
+  assetId: string,
+  overrides: Parameters<typeof mediaOriginal>[2] = {},
+): Promise<Uint8Array | undefined> {
+  const original = await mediaOriginal(actor, assetId, overrides);
+  return original === undefined
+    ? undefined
+    : (await import("./media-image")).adminThumbnail(original.body);
+}
+
 /** The bytes of a photo's stored original, for the admin preview (never a public URL). */
 export async function mediaOriginal(
   actor: MediaActor,

@@ -102,3 +102,29 @@ export async function cleanUploadedImage(
     return { ok: false, reason: "undecodable" };
   }
 }
+
+/**
+ * The shortest side of an admin thumbnail, in pixels: twice the widest box it fills (the blog
+ * cover field's 168 px slot, spec 044 AC-18), so it stays sharp on a 2x screen.
+ */
+export const ADMIN_THUMB_PX = 336;
+
+/**
+ * A stored original scaled down to an admin thumbnail (TASK-568): WebP, its shortest side
+ * `ADMIN_THUMB_PX` (never enlarged), so a cover box covers without loading the full photo.
+ */
+export async function adminThumbnail(
+  original: Uint8Array,
+  config = MEDIA_UPLOAD_CONFIG,
+): Promise<Uint8Array> {
+  const data = await sharp(original, { limitInputPixels: config.maxPixels })
+    .resize({
+      width: ADMIN_THUMB_PX,
+      height: ADMIN_THUMB_PX,
+      fit: "outside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: config.webpQuality })
+    .toBuffer();
+  return new Uint8Array(data);
+}

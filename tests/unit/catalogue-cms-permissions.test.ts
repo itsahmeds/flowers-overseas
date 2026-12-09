@@ -211,6 +211,8 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
 const HANDLERS = [
   ["src/app/admin/api/media/route.ts", "POST", "media.upload"],
   ["src/app/admin/api/media/[id]/original/route.ts", "GET", "media.review"],
+  // TASK-568: the blog cover field's small copy of the same original.
+  ["src/app/admin/api/media/[id]/thumb/route.ts", "GET", "media.review"],
   // Spec 012b §14.10 (TASK-319): the bulk upload's template and upload handlers.
   [
     "src/app/admin/api/catalogue/import/template/route.ts",
@@ -455,6 +457,7 @@ describe("T-26 — spec 012's enumerated suites find every 012b page, action and
         "/admin/publish",
         "/admin/api/media",
         "/admin/api/media/[id]/original",
+        "/admin/api/media/[id]/thumb",
         "/admin/catalogue/import",
         "/admin/catalogue/import/[id]",
         "/admin/api/catalogue/import",

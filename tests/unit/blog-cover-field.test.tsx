@@ -63,7 +63,7 @@ describe("the cover field's words and chips (AC-18)", () => {
       { label: "AI-made", tone: "sky" },
     ]);
     expect(view.idLabel).toBe("media 4c1e…9a07");
-    expect(view.thumb).toBe(`/admin/api/media/${MEDIA}/original`);
+    expect(view.thumb).toBe(`/admin/api/media/${MEDIA}/thumb`);
     expect(view.aiNote).toBe(true);
   });
 
@@ -126,9 +126,7 @@ describe("the cover field (AC-18, the admin-blog-edit cover band)", () => {
     );
     expect(html).toContain(`name="coverMediaId" value="${MEDIA}"`);
     expect(html).toMatch(
-      new RegExp(
-        `<img alt="${ALT}"[^>]*src="/admin/api/media/${MEDIA}/original"`,
-      ),
+      new RegExp(`<img alt="${ALT}"[^>]*src="/admin/api/media/${MEDIA}/thumb"`),
     );
     expect(html).toContain(`>${copy.choose}<`);
     expect(html).toMatch(

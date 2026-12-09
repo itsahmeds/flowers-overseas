@@ -30,7 +30,7 @@ export interface BlogCoverFieldView {
   readonly mediaId: string;
   /** "media 4c1e…9a07". */
   readonly idLabel: string;
-  /** The admin preview of the stored original; `null` when the asset no longer exists. */
+  /** The admin thumbnail (`/admin/api/media/[id]/thumb`); `null` when the asset no longer exists. */
   readonly thumb: string | null;
   readonly chips: readonly {
     readonly label: string;

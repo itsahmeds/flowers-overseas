@@ -18,7 +18,11 @@ import {
   isFileNameAlt,
 } from "../../src/config/media-upload.ts";
 import { uploadSlotFor } from "../../src/jobs/media-derive-variants.ts";
-import { cleanUploadedImage } from "../../src/modules/admin/media-image.ts";
+import {
+  ADMIN_THUMB_PX,
+  adminThumbnail,
+  cleanUploadedImage,
+} from "../../src/modules/admin/media-image.ts";
 import {
   parseUploadFields,
   photoRendersIn,
@@ -276,5 +280,37 @@ describe("the derive ladder of an upload (TASK-082's open question)", () => {
     expect(uploadSlotFor(uuid, "context")).toBe("context");
     expect(uploadSlotFor(uuid, "delivery")).toBeUndefined();
     expect(uploadSlotFor("fo-bq-001-hero", "product")).toBeUndefined();
+  });
+});
+
+describe("the admin thumbnail (TASK-568, spec 044 AC-18's cover field)", () => {
+  async function jpeg(width: number, height: number): Promise<Uint8Array> {
+    return new Uint8Array(
+      await sharp({
+        create: { width, height, channels: 3, background: "#c85a64" },
+      })
+        .jpeg()
+        .toBuffer(),
+    );
+  }
+
+  it("scales a 3000 x 2000 original to a 504 x 336 WebP", async () => {
+    const original = await jpeg(3000, 2000);
+    const thumb = await adminThumbnail(original);
+    const meta = await sharp(thumb).metadata();
+    expect(ADMIN_THUMB_PX).toBe(336);
+    expect([meta.format, meta.width, meta.height]).toEqual(["webp", 504, 336]);
+    expect(thumb.byteLength).toBeLessThan(original.byteLength);
+  });
+
+  it("keeps a portrait's shortest side at 336 and never enlarges a small photo", async () => {
+    const portrait = await sharp(
+      await adminThumbnail(await jpeg(1600, 2400)),
+    ).metadata();
+    expect([portrait.width, portrait.height]).toEqual([336, 504]);
+    const small = await sharp(
+      await adminThumbnail(await jpeg(200, 100)),
+    ).metadata();
+    expect([small.width, small.height]).toEqual([200, 100]);
   });
 });
