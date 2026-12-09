@@ -1512,6 +1512,7 @@
       "send": "Send the photo",
       "wrongType": "This file is not a photo we can use. Please send a JPEG, PNG or WebP image.",
       "tooLarge": "This photo is too large. Please send one under 15 MB.",
+      "missing": "Choose or take a photo first.",
       "alt": "Your photo of the delivered bouquet"
     },
     "page": {

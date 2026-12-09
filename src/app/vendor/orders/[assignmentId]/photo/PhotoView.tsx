@@ -13,6 +13,7 @@ import type { ReactElement } from "react";
 
 import { FLORIST_PATHS } from "@/config/florists";
 import type { FloristContext } from "@/lib/auth/florist";
+import { PHOTO_REFUSALS, type PhotoRefusal } from "@/modules/orders/photo";
 import {
   type FloristOrderView,
   InboxDock,
@@ -23,14 +24,15 @@ import { Button } from "@/modules/ui";
 
 import { SignedInFrame } from "../../../chrome";
 
-export const PHOTO_ERRORS = ["wrong_type", "too_large"] as const;
-export type PhotoError = (typeof PHOTO_ERRORS)[number];
+export const PHOTO_ERRORS = PHOTO_REFUSALS;
+export type PhotoError = PhotoRefusal;
 
-/** Appendix A's two photo messages. */
+/** Appendix A's photo messages, one per refusal (`missing`: TASK-584, ORD-5). */
 const ERROR_KEYS = {
   wrong_type: "floristInbox.photo.wrongType",
   too_large: "floristInbox.photo.tooLarge",
-} as const;
+  missing: "floristInbox.photo.missing",
+} as const satisfies Record<PhotoRefusal, string>;
 
 export function PhotoView({
   t,

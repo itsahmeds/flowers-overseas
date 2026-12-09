@@ -4311,6 +4311,10 @@
     "source": "machine",
     "sourceHash": "a028d458846b9a9e8fe1215d38304a935b95fc795eda6d6a6883433af35d702f"
   },
+  "floristInbox.photo.missing": {
+    "source": "machine",
+    "sourceHash": "dde7e38b0772e6ced86ee2ef7d1de7a748a3d11f273e6de49600128ddc359de4"
+  },
   "floristInbox.photo.send": {
     "source": "machine",
     "sourceHash": "94282bd0e852ea6c15770321d9a79ab68a98932d7e88b66a09976b6d804b49e8"

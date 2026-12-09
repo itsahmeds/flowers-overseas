@@ -6,8 +6,8 @@
  *    signed-in member. The body is read bounded while streaming (`readPhotoUpload`). An order out
  *    for delivery takes `markDelivered` (`order.delivered`, then `order.photo_uploaded`); a
  *    delivered order without a photo takes `addDeliveryPhoto`. A file that is not a JPEG, PNG or
- *    WebP by its bytes, or is over 15 MiB, goes back to the step with its message and stores
- *    nothing. Any other state writes nothing and shows the changed notice.
+ *    WebP by its bytes, is over 15 MiB, or is not there at all, goes back to the step with its
+ *    own message (`wrong_type`, `too_large`, `missing`) and stores nothing. Any other state writes nothing and shows the changed notice.
  *  - `GET`: the member's own photo, read through a 300-second signed URL of the private bucket
  *    and answered `private, no-store` from this origin; anyone else gets a bare 404.
  */
@@ -73,13 +73,7 @@ export async function POST(
     });
   } catch (error) {
     if (error instanceof DeliveryPhotoRefused) {
-      return seeOther(
-        withQuery(
-          step,
-          "error",
-          error.reason === "too_large" ? "too_large" : "wrong_type",
-        ),
-      );
+      return seeOther(withQuery(step, "error", error.reason));
     }
     if (error instanceof FloristActionError) {
       return seeOther(withQuery(order, "notice", noticeOf(error.code)));
