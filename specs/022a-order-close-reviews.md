@@ -294,3 +294,15 @@ Written by the spec writer from the advisor's four angles (founder, 2026-10-22: 
 - **Google ranking.** No self-serving markup; aggregate equals visible; no Trustpilot figures; the reviews page is 404 empty and `noindex` thin; no script; the review form path is disallowed without blocking `/reviews`. Existing honesty gates stay green on the seed, and a planted block proves they still bite.
 - **Law and compliance.** Verified by construction, everyone invited, no gating, no incentives, closed moderation reasons with none about sentiment, stars kept when text is withheld, a policy page, a report channel, erasure. Open legal points are marked ⚖️ (Q3 and the policy text). Plan/02 §9 conflicted with Google's rules; Q11 asks to fix the plan rather than follow it.
 - **The customer.** One short positive email, one tap, no login, nothing written by a mail scanner's prefetch, an easy stop link, no name published unless chosen. Two asks (ours and Trustpilot's) are the main friction cost: Q2 offers the lighter option. Q7 catches a cold "Closed" headline on a delivered order.
+
+## 14. Amendments
+
+### A-orchestrator-2026-12-10a: review form pages send `strict-origin`, not `no-referrer` (AC-12)
+
+Recorded by the orchestrator under the founder's blanket approval of 2026-10-31 (delegated), from
+the overnight sweep finding ORD-1 and TASK-583. With `Referrer-Policy: no-referrer` the browser
+posts the review form and the stop form with `Origin: null`, and Next 16 refuses every server
+action that arrives that way, so no buyer could submit a review or stop review emails. AC-12 now
+reads `Referrer-Policy: strict-origin` for `/{locale}/review/{token}` and its stop page: a
+`Referer` from them carries the site's origin only, never the token, which keeps AC-12's purpose.
+T-12 asserts the same value. Pages on these routes with no form keep `no-referrer`.
