@@ -29,7 +29,7 @@ import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { COMPANY, type Company } from "@/config/company";
+import { COMPANY, type Company, CompanySchema } from "@/config/company";
 import { createLogger, type Logger } from "@/lib/logger";
 import {
   InvoiceRefusal,
@@ -90,6 +90,18 @@ const ISSUER: Company = {
   },
   supportEmail: "support@example.test",
 };
+
+/**
+ * AC-20's `INVOICE_ISSUER_INCOMPLETE` fixture: a company with no registered entity, built here
+ * because the committed one is registered since TASK-559. Parsed, so it is a state the schema allows.
+ */
+const UNREGISTERED: Company = CompanySchema.parse({
+  tradingName: COMPANY.tradingName,
+  registered: false,
+  contact: COMPANY.contact,
+  descriptionKey: COMPANY.descriptionKey,
+  operatedByKey: COMPANY.operatedByKey,
+});
 
 function alerts(): AlertRaiser & {
   raised: { alert: string; fields: Record<string, unknown> }[];
@@ -560,7 +572,7 @@ describe.skipIf(server.url === undefined)(
           (sp: Tx, id: string) => Promise<Partial<InvoiceOptions>>
         > = {
           INVOICE_ISSUER_INCOMPLETE: () =>
-            Promise.resolve({ company: COMPANY }),
+            Promise.resolve({ company: UNREGISTERED }),
           "INVOICE_ISSUER_INCOMPLETE (no registration)": async (sp) => {
             await sp`DELETE FROM tax_registration WHERE country_iso2 = 'PL'`;
             return {};
