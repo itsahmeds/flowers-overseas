@@ -652,6 +652,14 @@
         "honestyAllow": {
           "label": "Sentences allowed with a reason",
           "hint": "A sentence about delivery times, cutoffs, florist numbers, ratings, reviews or delivery photos is refused unless you list it here, word for word, then | and a one-line reason. One per line. Prices, numbers of florists or cities and day counts are refused even here."
+        },
+        "coverMediaId": {
+          "label": "Cover photo (optional)",
+          "hint": "An approved photo of a place or of our brand, no people. Alt text is required and is part of the approved text."
+        },
+        "coverAlt": {
+          "label": "Alt text for the cover",
+          "hint": "What the picture shows, in a sentence, for people who cannot see it. Part of the approved text. Never call it a photograph."
         }
       },
       "editor": {
@@ -746,6 +754,31 @@
         "confirmTitle": "Is “{name}” your own name?",
         "confirmBody": "Your posts will say “By {name}”, on the page and to search engines. Pen names are not allowed. If this is not your own name, change it in your account first.",
         "confirmButton": "Yes, this is my own name"
+      },
+      "cover": {
+        "none": "No cover",
+        "attach": "Attach a photo",
+        "choose": "Choose another photo",
+        "remove": "Remove the cover",
+        "gone": "The photo no longer exists",
+        "aiNote": "On the site this cover shows the note “Picture made with AI, not a photograph.” under it.",
+        "mediaId": "media {start}…{end}",
+        "depicts": {
+          "context": "A place",
+          "brand": "Our brand",
+          "product": "A product"
+        },
+        "source": {
+          "ai": "AI-made",
+          "photo": "Photograph"
+        },
+        "picker": {
+          "title": "Choose a cover",
+          "intro": "Approved photos of a place or of our brand. The one you choose goes into the cover field; save the post to keep it.",
+          "back": "Back to the post",
+          "empty": "No approved photo of a place or of our brand yet",
+          "choice": "Use media {start}…{end} as the cover"
+        }
       }
     },
     "partners": {

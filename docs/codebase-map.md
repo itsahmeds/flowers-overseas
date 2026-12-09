@@ -12,7 +12,7 @@ task actually touches.
 
 | Module | Purpose | Spec | Tests |
 |---|---|---|---|
-| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +62 |
+| `admin` | Public barrel for `admin` (admin queries and… | 012, 030 | `integration/admin-coverage.test.ts`, `integration/admin-flags.test.ts` +63 |
 | `analytics` | Public barrel for `analytics` (Consent Mode v2… | 004, 023 | `unit/analytics-client.test.ts`, `unit/analytics-page-payload.test.ts` +7 |
 | `business` | Public barrel for `business`: the business… | 048 | `integration/business-enquiry.test.ts`, `unit/business-enquiry.test.ts` |
 | `catalog` | The only import path into the catalogue and… | 005 | `contract/catalog-static-providers-ecb-build.test.ts`, `contract/catalog-static-providers.test.ts` +174 |
@@ -338,8 +338,10 @@ task actually touches.
 | `admin/(signed-in)/blog/[postId]/preview/page.tsx` | GET /admin/blog/[postId]/preview: the newest… | 044 |
 | `admin/(signed-in)/blog/actions.ts` | /admin/blog actions: save, approve, publish,… | 044 |
 | `admin/(signed-in)/blog/authors/page.tsx` | GET /admin/blog/authors: who may be named on a… | 044 |
+| `admin/(signed-in)/blog/cover-field.tsx` | The blog editor's cover field: the chosen photo… | 044 |
+| `admin/(signed-in)/blog/cover-picker.tsx` | The cover picker of `/admin/media?attach=blog`:… | 044 |
 | `admin/(signed-in)/blog/editor-form.tsx` | The blog post form island: the fields, the rule… | 044 |
-| `admin/(signed-in)/blog/form-types.ts` | The blog form island's state types, importing… | 044 |
+| `admin/(signed-in)/blog/form-types.ts` | The blog form island's state types and field… | 044 |
 | `admin/(signed-in)/blog/form.ts` | The blog editor form's state, its reading into… | 044 |
 | `admin/(signed-in)/blog/new/page.tsx` | GET /admin/blog/new: a new post, written as its… | 044 |
 | `admin/(signed-in)/blog/page.tsx` | GET /admin/blog: every post with its status… | 044 |
@@ -625,7 +627,7 @@ task actually touches.
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 693 |
+| `tests/unit/` | 694 |
 | `tests/integration/` | 178 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 99 |

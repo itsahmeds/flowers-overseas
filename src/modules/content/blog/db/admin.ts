@@ -344,3 +344,68 @@ export function unpublishedBlogPaths(
     );
   });
 }
+
+/** What the editor's cover field shows of an attached asset (§2.9, AC-18). */
+export interface BlogCoverFacts {
+  readonly reviewState: string;
+  readonly depicts: string;
+  readonly source: string;
+}
+
+/** The attached asset's review state, what it shows and its source, or `undefined` when it is gone. */
+export function blogCoverFacts(
+  actor: DbActor,
+  mediaId: string,
+): Promise<BlogCoverFacts | undefined> {
+  return read(actor, async (db) => {
+    const [found] = await rows<{
+      review_state: string;
+      depicts: string;
+      source: string;
+    }>(
+      db,
+      sql`SELECT review_state, depicts, source FROM public.media_asset
+           WHERE id = ${mediaId}::uuid`,
+    );
+    return found === undefined
+      ? undefined
+      : {
+          reviewState: found.review_state,
+          depicts: found.depicts,
+          source: found.source,
+        };
+  });
+}
+
+/** One asset the cover picker offers. */
+export interface BlogCoverChoice extends BlogCoverFacts {
+  readonly mediaId: string;
+}
+
+/**
+ * The assets a cover may be (§2.9, AC-18): approved, public, a place or our brand, with derived
+ * variants, the same test `COVER_ASSET_SQL` applies before the public page renders one. Newest first.
+ */
+export function blogCoverChoices(
+  actor: DbActor,
+): Promise<readonly BlogCoverChoice[]> {
+  return read(actor, async (db) =>
+    (
+      await rows<{ id: string; depicts: string; source: string }>(
+        db,
+        sql`SELECT a.id, a.depicts, a.source FROM public.media_asset a
+             WHERE a.review_state = 'approved'
+               AND a.visibility = 'public'
+               AND a.depicts IN ('context', 'brand')
+               AND EXISTS (SELECT 1 FROM public.media_variant v WHERE v.media_asset_id = a.id)
+             ORDER BY a.created_at DESC, a.id
+             LIMIT 100`,
+      )
+    ).map((row) => ({
+      mediaId: row.id,
+      reviewState: "approved",
+      depicts: row.depicts,
+      source: row.source,
+    })),
+  );
+}

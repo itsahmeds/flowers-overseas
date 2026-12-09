@@ -9,23 +9,41 @@
 import type { ReactElement } from "react";
 
 import { adminRequestId, adminT, requireAdminPage } from "@/modules/admin";
-import { listBlogAuthors } from "@/modules/content/blog/db/admin";
+import {
+  blogCoverFacts,
+  listBlogAuthors,
+} from "@/modules/content/blog/db/admin";
 import { AdminPageTitle } from "@/modules/ui/admin/AdminChrome";
 import { AdminEmpty } from "@/modules/ui/admin/AdminData";
 import { AdminBackLink } from "@/modules/ui/admin/AdminRecord";
 
 import { AdminFrame } from "../../frame";
 import { BlogEditorForm } from "../editor-form";
-import { blogEditorCopy } from "../view";
+import {
+  BlogCoverQuerySchema,
+  blogCoverField,
+  blogCoverPickerHref,
+  blogEditorCopy,
+} from "../view";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminBlogNewPage(): Promise<ReactElement> {
+export default async function AdminBlogNewPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<ReactElement> {
   const session = await requireAdminPage("blog.edit");
   const actor = { userId: session.userId, requestId: await adminRequestId() };
   const authors = (await listBlogAuthors(actor)).filter(
     (author) => author.withdrawnAt === null,
   );
+  // A cover chosen in the picker (`?cover=`) before the first save.
+  const coverMediaId = BlogCoverQuerySchema.parse(await searchParams).cover;
+  const cover =
+    coverMediaId === undefined
+      ? null
+      : blogCoverField(coverMediaId, await blogCoverFacts(actor, coverMediaId));
   return (
     <AdminFrame session={session} current="blog">
       <div className="grid gap-[16px] md:gap-[20px]">
@@ -57,8 +75,9 @@ export default async function AdminBlogNewPage(): Promise<ReactElement> {
               countries: "",
               occasions: "",
               honestyAllow: "",
-              coverMediaId: "",
+              cover,
               coverAlt: "",
+              coverAttachHref: blogCoverPickerHref(null),
             }}
           />
         )}

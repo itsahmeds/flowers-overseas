@@ -7,6 +7,7 @@
  * otherwise, with the reason as text (spec 004 §14 A20). `?upload=1` opens the upload form; a
  * refusal comes back as `?result=refused&reason=…` and is shown above it, with "nothing is
  * stored". The form posts to `POST /admin/api/media`; `MediaUploadForm` adds the progress.
+ * `?attach=blog` is the blog cover picker for a `blog.edit` user (spec 044 AC-18, `BlogCoverPicker`).
  */
 import type { ReactElement } from "react";
 import { z } from "zod";
@@ -46,6 +47,8 @@ import {
 } from "@/modules/ui/admin/AdminData";
 import { AdminCard } from "@/modules/ui/admin/AdminRecord";
 import { MediaUploadForm } from "@/modules/ui/admin/MediaUploadForm";
+import { blogCoverChoices } from "@/modules/content/blog/db/admin";
+import { BlogCoverPicker } from "../blog/cover-picker";
 import { AdminFrame } from "../frame";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +76,9 @@ const QuerySchema = z
     upload: z.literal("1").optional().catch(undefined),
     result: z.literal("refused").optional().catch(undefined),
     reason: z.enum(UPLOAD_REFUSALS).optional().catch(undefined),
+    // The blog cover picker (spec 044 AC-18): `?attach=blog`, with the post when it has one.
+    attach: z.literal("blog").optional().catch(undefined),
+    post: z.uuid().optional().catch(undefined),
   })
   .catch({});
 
@@ -327,6 +333,16 @@ export default async function MediaPage({
     requestId: await adminRequestId(),
     roles: session.roles,
   };
+  if (query.attach === "blog" && can(session.roles, "blog.edit")) {
+    return (
+      <AdminFrame session={session} current="blog">
+        <BlogCoverPicker
+          postId={query.post ?? null}
+          choices={await blogCoverChoices(actor)}
+        />
+      </AdminFrame>
+    );
+  }
   const mayUpload = can(session.roles, "media.upload");
   const [view, florists] = await Promise.all([
     mediaList(actor, filter),
