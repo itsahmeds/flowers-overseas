@@ -39,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on main: `readDataAsOf` connects for any non-empty URL, so the `container` job's `db.invalid` sentinel crashes `pnpm build` (`readDataAsOf` was added by TASK-295, 7c7d9810c, not TASK-530). Fix: a `.invalid` host (RFC 6761 §6.4, never resolves) is a placeholder and answers `null` with no connection; any other URL connects and an unreachable database still fails the build. 6 unit cases in `tests/unit/existence.test.ts`, 2 red before. Next: PR, CI.
 
 ## Result
 

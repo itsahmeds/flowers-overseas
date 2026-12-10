@@ -15,11 +15,32 @@ import {
   existenceManifestOf,
 } from "../src/lib/existence.ts";
 
-/** The database's `now()`, or `null` for a build that reads no database. */
+/**
+ * True when `url`'s host is under the `.invalid` top-level name, which never resolves (RFC 6761
+ * §6.4): such a URL is a placeholder and names no database. It is how CI's `container` job builds
+ * the image with no credential (spec 040 AC-8; its `BUILD_URL_SENTINEL`, spec 012b AC-4). Any
+ * other host, or a URL `URL` cannot parse, is connected to as before (TASK-647).
+ */
+function namesNoDatabase(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return false;
+  }
+  const name = host.toLowerCase().replace(/\.$/u, "");
+  return name === "invalid" || name.endsWith(".invalid");
+}
+
+/**
+ * The database's `now()`, or `null` for a build that reads no database: no build login, or one
+ * whose host is a `.invalid` placeholder. A real login whose database cannot be reached throws,
+ * so the build fails rather than ship a manifest with no stamp (spec 012b §2.0 item 2, AC-38).
+ */
 export async function readDataAsOf(
   url: string | undefined,
 ): Promise<string | null> {
-  if (url === undefined || url === "") return null;
+  if (url === undefined || url === "" || namesNoDatabase(url)) return null;
   const sql = postgres(url, { max: 1, prepare: false, connect_timeout: 10 });
   try {
     const [row] = await sql<{ now: string }[]>`
