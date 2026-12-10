@@ -472,6 +472,21 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-535 and TASK-537: the staff-session cookie row, held by the orchestrator for the
     // founder's lawyer when TASK-576 recorded the rest of the notice.
     "consent.cookies.staffSession.purpose",
+    // TASK-632 (spec 003 §14 A-orchestrator-2026-12-10c clause 3, AC-56): the seven case keys and
+    // the lines that now read `{inCountry}`, until the founder approves them.
+    "delivery.picker.allBooked",
+    "delivery.picker.preview",
+    "delivery.picker.unavailable",
+    "delivery.reason.notDeliveryDay",
+    "delivery.reason.publicHoliday",
+    "delivery.reason.sundayClosed",
+    "destinations.de.in",
+    "destinations.es.in",
+    "destinations.fr.in",
+    "destinations.it.in",
+    "destinations.nl.in",
+    "destinations.pl.in",
+    "destinations.ro.in",
     "emails.account.addEmail.body",
     "emails.account.addEmail.button",
     "emails.account.addEmail.subject",
@@ -728,6 +743,8 @@ describe("the shipped catalogues and manifests", () => {
     // page's card field, approved by the orchestrator under delegation; it waits here until its
     // approval-ledger entry is recorded (the brief's Escalations).
     "product.card.carried",
+    "product.seo.description",
+    "product.seo.title",
     "waitlist.link.confirmSubmit",
     "waitlist.link.confirmTitle",
     "waitlist.link.stopSubmit",

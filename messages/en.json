@@ -956,7 +956,7 @@
     "undatedEyebrow": "Dated elsewhere"
   },
   "delivery": {
-    "corridorLink": "What we can tell you about giving flowers {inCountry}",
+    "corridorLink": "What we can tell you about sending flowers to {country}",
     "legend": "When should it arrive?",
     "picker": {
       "live": "Order by {time} in {city}, the recipient's time, not yours",
@@ -997,7 +997,7 @@
     "included": "included",
     "related": {
       "heading": "Six more, in our order",
-      "label": "More we deliver {inCountry}"
+      "label": "More we make for {country}"
     },
     "selected": "selected",
     "summary": {

@@ -984,7 +984,7 @@
     }
   },
   "delivery": {
-    "corridorLink": "Co możemy powiedzieć o wręczaniu kwiatów {inCountry}",
+    "corridorLink": "Co możemy powiedzieć o wysyłaniu tam kwiatów ({country})",
     "countdown": {
       "tomorrow": "Zamów w ciągu {duration}, a dostarczymy jutro"
     },
@@ -2177,7 +2177,7 @@
     "readMore": "Czytaj dalej",
     "related": {
       "heading": "Sześć kolejnych, w naszej kolejności",
-      "label": "Więcej z tego, co dostarczamy {inCountry}"
+      "label": "Więcej z tego, co robimy ({country})"
     },
     "selected": "wybrane",
     "seo": {

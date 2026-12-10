@@ -264,6 +264,7 @@ describe("AC-56: the all-booked line names the country through the key", () => {
           timeZone="UTC"
         >
           <DeliveryDatePicker
+            country={locale === "pl" ? "Polska" : "Polen"}
             delivery={full}
             inCountry={IN[locale].PL}
             locale={locale}

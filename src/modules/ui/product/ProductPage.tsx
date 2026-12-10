@@ -419,6 +419,7 @@ export function ProductPage({
 
               <div className="col-span-full">
                 <DeliveryDatePicker
+                  country={country}
                   delivery={view.delivery}
                   inCountry={inCountry}
                   locale={code}
@@ -648,7 +649,7 @@ export function ProductPage({
               {view.related.length === RELATED_SHOWN ? (
                 <div>
                   <Eyebrow className="mb-[14px]">
-                    {product("related.label", { inCountry })}
+                    {product("related.label", { country })}
                   </Eyebrow>
                   <h2 className={H2S} id="pdp-related">
                     {product("related.heading")}
@@ -656,7 +657,7 @@ export function ProductPage({
                 </div>
               ) : (
                 <h2 className={H2S} id="pdp-related">
-                  {product("related.label", { inCountry })}
+                  {product("related.label", { country })}
                 </h2>
               )}
             </div>

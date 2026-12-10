@@ -50,10 +50,12 @@ export interface DeliveryDatePickerProps {
   readonly delivery: ProductView["delivery"];
   readonly selectedDate?: string;
   readonly locale: string;
+  /** The destination's name in this locale, for the guide link. */
+  readonly country: string;
   /**
    * The destination inside its preposition, in this locale's case ("w Polsce", "in Polen"): the
-   * state line, the closed-day reasons and the guide link name the country through it (spec 003
-   * §14 A-orchestrator-2026-12-10c clause 3, AC-56).
+   * state line and the closed-day reasons name the country through it (spec 003 §14
+   * A-orchestrator-2026-12-10c clause 3, AC-56).
    */
   readonly inCountry: string;
   /** The corridor guide, where one is published (`ProductView.country.corridorPath`). */
@@ -104,6 +106,7 @@ export function DeliveryDatePicker({
   delivery,
   selectedDate,
   locale,
+  country,
   inCountry,
   corridorPath,
   idPrefix = "delivery",
@@ -164,7 +167,7 @@ export function DeliveryDatePicker({
               className="text-link hover:text-link-strong font-bold underline underline-offset-4"
               href={corridorPath}
             >
-              {d("corridorLink", { inCountry })}
+              {d("corridorLink", { country })}
             </a>
           </p>
         )}

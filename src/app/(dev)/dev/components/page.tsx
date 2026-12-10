@@ -143,6 +143,7 @@ import {
   PRODUCT_CHIP_CUTOFF,
   PRODUCT_CHIP_ZONE,
   PRODUCT_CHIPS,
+  PRODUCT_COUNTRY,
   PRODUCT_IN_COUNTRY,
   PRODUCT_DELIVERY_LIVE,
   PRODUCT_DELIVERY_PREVIEW,
@@ -1271,6 +1272,7 @@ export default function DevComponentsPage(): ReactElement {
                 [
                   "pickerLive",
                   <DeliveryDatePicker
+                    country={PRODUCT_COUNTRY}
                     delivery={PRODUCT_DELIVERY_LIVE}
                     inCountry={PRODUCT_IN_COUNTRY}
                     idPrefix="gallery-live"
@@ -1283,6 +1285,7 @@ export default function DevComponentsPage(): ReactElement {
                 [
                   "pickerPreview",
                   <DeliveryDatePicker
+                    country={PRODUCT_COUNTRY}
                     delivery={PRODUCT_DELIVERY_PREVIEW}
                     inCountry={PRODUCT_IN_COUNTRY}
                     idPrefix="gallery-preview"
@@ -1295,6 +1298,7 @@ export default function DevComponentsPage(): ReactElement {
                   "pickerUnavailable",
                   <DeliveryDatePicker
                     corridorPath="#product-and-date-picker-blocks"
+                    country={PRODUCT_COUNTRY}
                     delivery={PRODUCT_DELIVERY_UNAVAILABLE}
                     inCountry={PRODUCT_IN_COUNTRY}
                     idPrefix="gallery-unavailable"

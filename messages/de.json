@@ -984,7 +984,7 @@
     }
   },
   "delivery": {
-    "corridorLink": "Was wir Ihnen über das Blumenschenken {inCountry} sagen können",
+    "corridorLink": "Was wir Ihnen über das Blumenschenken in {country} sagen können",
     "countdown": {
       "tomorrow": "Bestellen Sie innerhalb von {duration} für die Lieferung morgen"
     },
@@ -2177,7 +2177,7 @@
     "readMore": "Mehr lesen",
     "related": {
       "heading": "Sechs weitere, in unserer Reihenfolge",
-      "label": "Mehr, was wir {inCountry} liefern"
+      "label": "Mehr, was wir für {country} binden"
     },
     "selected": "ausgewählt",
     "seo": {

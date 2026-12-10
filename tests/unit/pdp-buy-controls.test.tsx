@@ -252,9 +252,8 @@ describe("spec 009 AC-41 (T-48 unit half): no purchase control without a date", 
         buyControls(bar(html)).map((button) => button.text),
         locale,
       ).toEqual([t("product.entry.demo")]);
-      const country = /<b class="text-ink">([^<]+)<\/b>/u.exec(html)?.[1] ?? "";
       expect(decode(html), locale).toContain(
-        t("delivery.picker.preview", { country: decode(country) }),
+        t("delivery.picker.preview", { inCountry: t("destinations.pl.in") }),
       );
     }
   });
@@ -270,11 +269,10 @@ describe("spec 009 AC-41 (T-48 unit half): no purchase control without a date", 
       const next = view.delivery.nextDate ?? "";
       const line = /<p[^>]*data-fo-all-booked[^>]*>([\s\S]*?)<\/p>/u.exec(html);
       expect(line?.[0], locale).toContain('role="status"');
-      const country = /<b class="text-ink">([^<]+)<\/b>/u.exec(html)?.[1] ?? "";
       expect(decode(line?.[1] ?? ""), locale).toBe(
         t("delivery.picker.allBooked", {
           hasNext: "yes",
-          country: decode(country),
+          inCountry: t("destinations.pl.in"),
           date: formatDate(instantOf(next), locale, "deliveryDate", "UTC"),
         }),
       );
@@ -296,7 +294,7 @@ describe("spec 009 AC-41 (T-48 unit half): no purchase control without a date", 
       expect(decode(line?.[1] ?? ""), locale).toBe(
         t("delivery.picker.allBooked", {
           hasNext: "no",
-          country: "",
+          inCountry: "",
           date: "",
         }),
       );

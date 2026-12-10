@@ -130,6 +130,7 @@ describe("AC-13: a peak order-by at the destination's wall clock", () => {
         timeZone="UTC"
       >
         <DeliveryDatePicker
+          country="Poland"
           inCountry="in Poland"
           // No date carries a fee here, so the calendar's value is the view's shape as it is.
           delivery={window as ProductView["delivery"]}
@@ -423,6 +424,7 @@ describe("AC-27: the rendered picker with peak, order-by, full and all-booked st
         timeZone="UTC"
       >
         <DeliveryDatePicker
+          country="Poland"
           inCountry="in Poland"
           delivery={delivery}
           locale={locale}
