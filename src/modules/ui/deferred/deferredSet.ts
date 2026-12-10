@@ -274,4 +274,6 @@ export const NOT_DEFERRED: Readonly<Record<string, string>> = {
     "the plan page's buy form (TASK-482): on no audited URL (tests/fixtures/seo/lighthouse-urls.json); clause 4's new row is the orchestrator's when the page joins the set",
   "src/modules/ui/product/CardMessageField.tsx":
     "the product page's card field: on no audited URL, and its buy section belongs to PR 239 (TASK-228); clause 4's new row is the orchestrator's",
+  "src/app/admin/(signed-in)/reviews/[id]/reply-form.tsx":
+    "the review page's reply form (TASK-597): admin only, not a public page, no LCP budget",
 };
