@@ -35,17 +35,22 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 
 _None recorded._
 
+## Carry-forwards from TASK-624 (2026-12-10)
+
+- **Visual baselines.** The footer now draws Imprint, Terms and Privacy on every page, so `tests/visual/footer.spec.ts` and the full-page baselines (`shell`, `home`, `info-pages` and others) will differ. They need re-baselining from the `visual` job's linux artifact (darwin locally). Not done here because the work order allowed no Playwright.
+- **Consent banner never links privacy.** `src/modules/ui/consent/ConsentBanner.tsx:42` calls `consentView(narrowed)` without `privacyHref`, so the banner keeps the controller sentence after the privacy page exists (spec 041 §2 "The consent banner before the privacy notice exists"). Outside this task's "Only touch" list; needs its own row.
+
 ## Progress
 
 One line per coherent step, newest last, written by the agent doing the work and pushed with
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main (`isTraderIdentityComplete()` false, the DEC-2 case red). Set `supportEmail` in `company.ts`, updated the unpublished pins, regenerated the SEO fixtures, updated the e2e pins. Cheap gates green. PR #831.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/831. The finding was real: on main `COMPANY.supportEmail` was unset, so the imprint, terms and privacy were 404 everywhere. `src/config/company.ts` now sets `supportEmail` to the founder's current mailbox. It is the only copy of a support address under `src/`, `content/` and `messages/`, so the later move to `support@` is one line. The help page, the florist portal and the three legal pages all read that field. The imprint, terms and privacy are now published in en, en-gb, de and pl. They stay `noindex,follow` (`lawyerReviewed: false`) and out of every sitemap. The legal text is unchanged. Unit: one new red-then-green case (`tests/unit/legal-pages.test.tsx` "DEC-2 (TASK-624)"), plus the mailbox value pinned in `company-config.test.ts`. The unpublished pins in `legal-pages`, `info-pages`, `info-pages-drafts`, `site-footer` and `info-page-render` were flipped, and each keeps its "absent" branch on a no-mailbox fixture. 7 touched files, 281 green, and 35 other gate-reading files green unchanged. Contract: SEO schema and hreflang fixtures regenerated (15/15/14/14 documents, 28 clusters). E2E: pins updated in `info-pages`, `info-pages-crawl` and `links` but not run locally (no Playwright). Gates: typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check and pages:check all exit 0. No build was run. Carry-forwards: visual re-baseline, and the consent banner's privacy link (above).
