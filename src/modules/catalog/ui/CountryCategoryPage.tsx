@@ -116,6 +116,7 @@ export function CountryCategoryPage({
         <ListingHead
           count={listingCount(shop, view)}
           emphasis={country}
+          gridPrices={shop("grid.pricesInclude")}
           heading={shop("h1.countryCategory", { country, entity })}
           howWeSort={listingHowWeSort(shop, view)}
           parts={listingStatusParts(t, view)}

@@ -746,7 +746,8 @@
   },
   "shop": {
     "grid": {
-      "label": "{count, plural, one {# bouquet on this page} other {# bouquets on this page}}"
+      "label": "{count, plural, one {# bouquet on this page} other {# bouquets on this page}}",
+      "pricesInclude": "Every price includes VAT and delivery."
     },
     "toolbar": {
       "count": "{count, plural, one {# bouquet} other {# bouquets}}",

@@ -13523,6 +13523,16 @@
     ],
     [
       "message",
+      "shop.grid.pricesInclude",
+      "en",
+      "8d2f5b3830b4531b9d87f92b9431f1d08c9eebb01afc630004cf04964a8adae7",
+      null,
+      "approved",
+      "import",
+      "2026-12-10"
+    ],
+    [
+      "message",
       "shop.h1.countryCategory",
       "en",
       "56e3fd4e4ddbfb389e2a9d78cd2a706f2269c93f7be0d28ba1e2777beb3d36fa",

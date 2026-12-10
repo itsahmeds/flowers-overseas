@@ -237,7 +237,7 @@ describe("spec 004 T-49, unit half: no lead figure on two types, the state line 
     }
   });
 
-  it("prints one quiet line: the count, the not-open state, the prices, each its own element; the open fixture drops the state (spec 043 AC-36, AC-7)", () => {
+  it("prints one quiet line: the count and the not-open state, each its own element; the open fixture drops the state; no prices part (spec 043 AC-36, AC-7, A-orchestrator-2026-12-10n)", () => {
     const page = (v: ListingView): ReactElement =>
       v.pageType === "countryCategory" ? (
         <CountryCategoryPage view={v} />
@@ -252,7 +252,6 @@ describe("spec 004 T-49, unit half: no lead figure on two types, the state line 
       expect(statusParts(html), subject.path).toStrictEqual([
         ["count", `${String(subject.resultCount)} bouquets`],
         ["state", "Ordering opens soon"],
-        ["prices", "Prices include delivery and VAT"],
       ]);
       // Separators are decoration.
       const line = between(html, "data-fo-listing-status", "</p>");
@@ -277,7 +276,6 @@ describe("spec 004 T-49, unit half: no lead figure on two types, the state line 
       const openHtml = render(page(open), "en-gb");
       expect(statusParts(openHtml), subject.path).toStrictEqual([
         ["count", `${String(subject.resultCount)} bouquets`],
-        ["prices", "Prices include delivery and VAT"],
       ]);
       expect(readable(openHtml), subject.path).not.toContain(
         "Ordering opens soon",
@@ -288,16 +286,20 @@ describe("spec 004 T-49, unit half: no lead figure on two types, the state line 
 
   it("puts nothing between the H1 and the toolbar but the quiet line, and the date line before it on the occasion (spec 043 AC-35)", () => {
     for (const [page, path, expected] of [
-      [<CountryCategoryPage key="c" view={roses} />, roses.path, ["status"]],
+      [
+        <CountryCategoryPage key="c" view={roses} />,
+        roses.path,
+        ["status", "prices"],
+      ],
       [
         <CountryShopRootPage key="s" view={shopRoot} />,
         shopRoot.path,
-        ["status"],
+        ["status", "prices"],
       ],
       [
         <CountryOccasionPage key="o" view={mothersDay} />,
         mothersDay.path,
-        ["date", "status"],
+        ["date", "status", "prices"],
       ],
     ] as const) {
       const html = render(page, "en-gb");
@@ -306,12 +308,15 @@ describe("spec 004 T-49, unit half: no lead figure on two types, the state line 
         html.indexOf("data-fo-listing-toolbar"),
       );
       // The direct blocks that open after the H1 and before the toolbar: the date line (the
-      // occasion), the head grid that holds the toolbar, and the quiet line inside it.
+      // occasion), the head grid that holds the toolbar, the quiet line's row and inside it the
+      // quiet line and the grid's price line (spec 008 §14 A-orchestrator-2026-12-10l; TASK-628).
       const blocks = [...after.matchAll(/<(p|div)\b[^>]*>/gu)].map((match) => {
         const tag = match[0];
         if (tag.includes("data-fo-occasion-date=")) return "date";
         if (tag.includes("data-fo-listing-status")) return "status";
+        if (tag.includes("data-fo-grid-prices")) return "prices";
         if (tag.includes("data-fo-listing-head-grid")) return "grid";
+        if (tag.includes("data-fo-listing-head-row")) return "grid";
         return tag;
       });
       expect(
@@ -351,8 +356,9 @@ describe("spec 004 T-49, unit half: no lead figure on two types, the state line 
           " ",
         );
         expect(body, card.productId).toContain(price);
-        // Never a bare number: the inclusive words follow the price inside the same card
-        // (spec 004 §14 A-founder-2026-10-19b clause 1; TASK-285).
+        // Never a bare number: the inclusive words follow the price inside the same card, as
+        // visually hidden text since spec 008 §14 A-orchestrator-2026-12-10l (spec 004 §14
+        // A-founder-2026-10-19b clause 1 as amended; TASK-285, TASK-628).
         expect(body.slice(body.indexOf(price)), card.productId).toMatch(
           /^\S[^]*?Includes VAT and delivery/u,
         );

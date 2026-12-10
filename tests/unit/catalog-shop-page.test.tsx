@@ -121,7 +121,12 @@ describe("the populated shop root (§5.3 row 1)", () => {
     // Spec 043 §14 A-founder-2026-10-22 item 1: the quiet line says both halves of the demo
     // sentence, which leaves the listing (Q-22e keeps its value for the product meta).
     expect(text.split("Ordering opens soon")).toHaveLength(2);
-    expect(text.split("Prices include delivery and VAT")).toHaveLength(2);
+    // The prices half is now the grid's line, once (spec 043 §14 A-orchestrator-2026-12-10n;
+    // spec 008 §14 A-orchestrator-2026-12-10l; TASK-628).
+    expect(text.split("Every price includes VAT and delivery.")).toHaveLength(
+      2,
+    );
+    expect(text).not.toContain("Prices include delivery and VAT");
     expect(text).not.toContain("Every price here is the price you will pay");
     // No **purchase** affordance of any kind, disabled or otherwise. The one `<form>` and the one
     // `<button>` on the page are the sort control TASK-114 added (`method="get"`, submit): a

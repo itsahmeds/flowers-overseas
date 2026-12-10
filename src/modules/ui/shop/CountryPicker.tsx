@@ -204,7 +204,9 @@ export function CountryPicker({
             type="submit"
             name={QUERY_KEY.to}
             value={chip.code}
-            className={`${home ? `${CHIP} max-md:min-h-[40px]` : CHIP} aria-pressed:bg-selected aria-pressed:text-on-selected aria-pressed:shadow-none`}
+            // 44 px at every width on the home (spec 043 §14 A-orchestrator-2026-12-10n; TASK-628);
+            // the hubs' and the selector's phone chips stay 40 until their boards say otherwise.
+            className={`${variant === "home" || !home ? CHIP : `${CHIP} max-md:min-h-[40px]`} aria-pressed:bg-selected aria-pressed:text-on-selected aria-pressed:shadow-none`}
             data-fo-choose-chip={chip.code}
             {...(chip.code === current ? { "aria-pressed": true } : {})}
           >

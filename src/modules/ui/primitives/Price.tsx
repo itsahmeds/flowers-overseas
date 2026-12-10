@@ -7,10 +7,12 @@
  * price on screen is always the same string as the quote and schema `price`. It renders three of
  * the sheet's placements:
  *
- *  - `card` — the product card: the amount in Alegreya Sans 700, the qualifier
- *    (`catalog.price.inclusive`, "Includes VAT and delivery"; spec 004 §14 A-founder-2026-10-19b
- *    clause 1) in leaf (`--color-included`): beside the amount from `md` up at `--text-fine`, never
- *    broken; on its own line under it below `md` at `--text-xs` (item 7A's artboards);
+ *  - `card` — the product card: the amount in Alegreya Sans 700 and nothing visible beside it.
+ *    The qualifier (`catalog.price.inclusive`, "Includes VAT and delivery") stays inside the price
+ *    element as visually hidden text, so a screen reader still hears it on every card, while the
+ *    grid prints `shop.grid.pricesInclude` once above itself (spec 008 §14
+ *    A-orchestrator-2026-12-10l, which amends spec 004 §14 A-founder-2026-10-19b clause 1;
+ *    `system/components.dc.html` `d1210`; TASK-628);
  *  - `page` — the product page: the amount in Fraunces at `--text-xl`, the qualifier in leaf
  *    (`--color-included`) under it;
  *  - `from` — a tile's from-price: poppy 700, the qualifier already inside the formatted
@@ -41,13 +43,8 @@ interface PriceBase {
 export type PriceProps =
   | (PriceBase & {
       readonly variant?: "card" | "page";
-      /** The all-in wording beside (card) or under (page) the amount. */
+      /** The all-in wording: visually hidden in the price element (card), under the amount (page). */
       readonly qualifier?: ReactNode;
-      /**
-       * `card` only: keep the qualifier on its own line at every width, where the card is too narrow
-       * to hold amount and wording on one line (the product page's six-up related row at `lg`).
-       */
-      readonly qualifierBelow?: boolean;
       /** The finished equivalents line; omitted entirely when absent. */
       readonly equivalents?: string | undefined;
     })
@@ -67,8 +64,6 @@ export function Price(props: PriceProps): ReactElement {
   const variant = props.variant ?? "card";
   const qualifier = props.variant === "from" ? undefined : props.qualifier;
   const equivalents = props.variant === "from" ? undefined : props.equivalents;
-  const qualifierBelow =
-    props.variant === "from" ? false : (props.qualifierBelow ?? false);
 
   return (
     <span
@@ -83,18 +78,12 @@ export function Price(props: PriceProps): ReactElement {
         <span className={AMOUNT_CLASS[variant]}>
           <bdi>{props.amount}</bdi>
         </span>
-        {qualifier === undefined ? null : (
-          <span
-            className={
-              variant === "page"
-                ? "text-included text-ui font-bold"
-                : qualifierBelow
-                  ? "text-included md:text-fine mt-px block text-xs"
-                  : "text-included md:text-fine mt-px block text-xs md:ms-[6px] md:mt-0 md:inline md:whitespace-nowrap"
-            }
-          >
-            {qualifier}
-          </span>
+        {qualifier === undefined ? null : variant === "page" ? (
+          <span className="text-included text-ui font-bold">{qualifier}</span>
+        ) : (
+          // The leading space keeps the amount and the words apart in the text a screen reader
+          // and a copy read ("€34.90 Includes VAT and delivery").
+          <span className="sr-only"> {qualifier}</span>
         )}
       </span>
       {equivalents === undefined || equivalents === "" ? null : (

@@ -9,16 +9,20 @@
  *
  * What each probe goes red on, by construction:
  * - T-41: a first-row price bottom below 900 or 800, or the phone's first photograph top below
- *   340 (the H1 put back at `--text-title-fluid`, the occasion's lead photograph restored, the
- *   example label put back above the grid on the phone);
+ *   430 (spec 043 §14 A-orchestrator-2026-12-10n, was 340: the approved 122 px phone header and
+ *   the grid's price line; the H1 put back at `--text-title-fluid`, the occasion's lead photograph
+ *   restored, the example label put back above the grid on the phone);
  * - T-35: a second element between the H1 and the toolbar (the destination line, an eyebrow, the
  *   P.S. column), an image before the first card, a two-line quiet line at 1440 or 1280;
- * - T-36: the quiet line's parts not exactly count, state, prices (or joined into one node);
+ * - T-36: the quiet line's parts not exactly count and state (or joined into one node), or its
+ *   retired prices part back (spec 043 §14 A-orchestrator-2026-12-10n);
+ * - T-97 (spec 008 AC-96): the grid's price line missing, doubled, or after the first card's top
+ *   or out of the first viewport, a card's inclusive words visible, or its hidden ones gone;
  * - T-37: the sort control on its own row, a count on the toolbar row, "How we sort" left on the
  *   phone's toolbar row, "Change the order" anywhere;
  * - T-40: the sentence outside its `<details>`, missing, filled by script, or in an overlay;
  * - T-51: another H1 wording, size or a wrapping H1;
- * - T-52: "page N of M" on page 1, or the state and prices parts on page 2;
+ * - T-52: "page N of M" on page 1, or the state part on page 2;
  * - T-53: the example label above the first card, or more than one displayed;
  * - T-54: the occasion's lead photograph or date card, or `priority` off the first card.
  */
@@ -85,7 +89,9 @@ const EN = JSON.parse(
 ) as {
   destinations: { state: Record<string, string> };
   nav: { utility: Record<string, string>; categories: { label: string } };
+  catalog: { price: Record<string, string> };
   shop: {
+    grid: Record<string, string>;
     toolbar: Record<string, string>;
     root: Record<string, string>;
     occasion: Record<string, string>;
@@ -94,7 +100,14 @@ const EN = JSON.parse(
   product: { destination: Record<string, string> };
 };
 const NOT_OPEN = EN.destinations.state["guideNotDelivering"] ?? "";
+/** The quiet line's retired prices part (spec 043 §14 A-orchestrator-2026-12-10n): never shown. */
 const PRICES = EN.nav.utility["pricesInclude"] ?? "";
+/** The grid's price line (spec 008 §14 A-orchestrator-2026-12-10l): once above every priced grid. */
+const GRID_LINE = EN.shop.grid["pricesInclude"] ?? "";
+/** Each card's inclusive words, visually hidden in its price element. */
+const INCLUSIVE = EN.catalog.price["inclusive"] ?? "";
+/** AC-41's phone bound, as amended by spec 043 §14 A-orchestrator-2026-12-10n (was 340). */
+const PHONE_PHOTO_BOUND = 430;
 /**
  * The "How we sort" sentence the three country listings print: with `ranking.margin_preference`
  * on, which is its seeded default (`MARGIN_PREFERENCE_SEEDED`, migration 0066), the margin
@@ -368,29 +381,26 @@ test.describe("T-41 and rebound AC-34 (T-49): the first screen of the three coun
             card.bottom,
             `${card.id} price bottom; above the grid: ${above}`,
           ).toBeLessThanOrEqual(size.height + 0.5);
-          expect(card.price, `${card.id} price`).toContain(
-            "Includes VAT and delivery",
-          );
         }
         if (size.width < 768) {
-          // AC-41: the first photograph starts at or above 340 px on the phone.
+          // AC-41 as amended (spec 043 §14 A-orchestrator-2026-12-10n): the first photograph
+          // starts at or above 430 px on the phone.
           expect(
             firstPhoto,
             `first photograph top; above the grid: ${above}`,
-          ).toBeLessThanOrEqual(340);
+          ).toBeLessThanOrEqual(PHONE_PHOTO_BOUND);
         }
 
-        // Every card's price has its inclusive words beside it, in the same card, and no card
-        // carries an equivalents line (spec 004 A-founder-2026-10-19b clauses 1 and 2).
+        // Every card's price element holds its inclusive words, visually hidden (spec 008 §14
+        // A-orchestrator-2026-12-10l), and no card carries an equivalents line (spec 004
+        // A-founder-2026-10-19b clause 2).
         const cards = page.locator("main article[data-fo-product-card]");
         const count = await cards.count();
         expect(count).toBeGreaterThan(5);
         for (let index = 0; index < count; index += 1) {
           const price = cards.nth(index).locator("[data-fo-price]");
           await expect(price).toBeVisible();
-          await expect(price).toContainText("Includes VAT and delivery", {
-            useInnerText: true,
-          });
+          await expect(price).toContainText(INCLUSIVE);
           await expect(
             cards.nth(index).locator("[data-fo-price-equivalents]"),
           ).toHaveCount(0);
@@ -453,13 +463,20 @@ test.describe("T-35, T-05: the head holds the H1, the quiet line and the toolbar
             ) {
               continue;
             }
-            between.push(
-              element.hasAttribute("data-fo-listing-status")
+            const name = (node: Element): string =>
+              node.hasAttribute("data-fo-listing-status")
                 ? "status"
-                : element.hasAttribute("data-fo-occasion-date")
-                  ? "date"
-                  : element.outerHTML.slice(0, 80),
-            );
+                : node.hasAttribute("data-fo-grid-prices")
+                  ? "prices"
+                  : node.hasAttribute("data-fo-occasion-date")
+                    ? "date"
+                    : node.outerHTML.slice(0, 80);
+            // The quiet line's row holds the quiet line and the grid's price line (TASK-628).
+            if (element.hasAttribute("data-fo-listing-head-row")) {
+              between.push(...Array.from(element.children).map(name));
+            } else {
+              between.push(name(element));
+            }
           }
           const images = Array.from(main.querySelectorAll("img")).filter(
             (img) => follows(img, firstCard),
@@ -497,7 +514,9 @@ test.describe("T-35, T-05: the head holds the H1, the quiet line and the toolbar
         expect(head, "main, h1, toolbar and a card").not.toBeNull();
         if (head === null) return;
         expect(head.between, "between the H1 and the toolbar").toStrictEqual(
-          type === "occasion" ? ["date", "status"] : ["status"],
+          type === "occasion"
+            ? ["date", "status", "prices"]
+            : ["status", "prices"],
         );
         expect(head.imagesBeforeFirstCard, "images before the first card").toBe(
           0,
@@ -540,7 +559,6 @@ test.describe("T-36, T-07: the quiet line's parts, and the state said once (AC-3
       expect(parts).toStrictEqual([
         ["count", count],
         ["state", NOT_OPEN],
-        ["prices", PRICES],
       ]);
       const separators = await page
         .locator("main [data-fo-listing-status] [data-fo-sep]")
@@ -549,12 +567,13 @@ test.describe("T-36, T-07: the quiet line's parts, and the state said once (AC-3
         );
       expect(separators.length).toBeGreaterThan(0);
       expect(new Set(separators)).toStrictEqual(new Set(["true"]));
-      // AC-7: each value once in `<main>`, inside the quiet line; no demo sentence, no P.S.
-      for (const value of [NOT_OPEN, PRICES]) {
-        const shown = await displayed(page, value);
-        expect(shown, value).toHaveLength(1);
-        expect(shown[0]?.inStatus, `${value} in the quiet line`).toBe(true);
-      }
+      // AC-7: the state once in `<main>`, inside the quiet line; the prices statement once, as
+      // the grid's line, and the quiet line's old prices part nowhere; no demo sentence, no P.S.
+      const state = await displayed(page, NOT_OPEN);
+      expect(state, NOT_OPEN).toHaveLength(1);
+      expect(state[0]?.inStatus, "the state in the quiet line").toBe(true);
+      expect(await displayed(page, PRICES), PRICES).toHaveLength(0);
+      expect(await displayed(page, GRID_LINE), GRID_LINE).toHaveLength(1);
       expect(await displayed(page, DEMO_NOTICE)).toHaveLength(0);
       await expect(page.locator("main")).not.toContainText(DEMO_NOTICE);
     });
@@ -578,32 +597,23 @@ test.describe("T-36, T-07: the quiet line's parts, and the state said once (AC-3
       );
       if (type === "occasion") {
         // The status parts follow the grid below `md` (spec 004 AC-57).
-        for (const value of [NOT_OPEN, PRICES]) {
-          const shown = await displayed(page, value);
-          expect(shown, value).toHaveLength(1);
-          expect(shown[0]?.afterGrid, `${value} after the grid`).toBe(true);
-        }
+        const shown = await displayed(page, NOT_OPEN);
+        expect(shown, NOT_OPEN).toHaveLength(1);
+        expect(shown[0]?.afterGrid, "the state after the grid").toBe(true);
       } else {
         const state = await boxOf(
           page,
           'main [data-fo-listing-status] [data-fo-listing-status-part="state"]',
         );
-        const prices = await boxOf(
-          page,
-          'main [data-fo-listing-status] [data-fo-listing-status-part="prices"]',
-        );
-        expect(
-          overlapsVertically(state, prices),
-          "state and prices on one row",
-        ).toBe(true);
         expect(
           state.bottom,
           "the status row above the count",
         ).toBeLessThanOrEqual(count.top + 0.5);
-        for (const value of [NOT_OPEN, PRICES]) {
-          expect(await displayed(page, value), value).toHaveLength(1);
-        }
+        expect(await displayed(page, NOT_OPEN), NOT_OPEN).toHaveLength(1);
       }
+      // The retired prices part nowhere; the grid's line once (spec 043 -10n, spec 008 -10l).
+      expect(await displayed(page, PRICES), PRICES).toHaveLength(0);
+      expect(await displayed(page, GRID_LINE), GRID_LINE).toHaveLength(1);
     });
   }
 });
@@ -1423,4 +1433,123 @@ test.describe('T-39: the category\'s chips in a "Categories" disclosure (A-found
       expect(response.status(), href).toBe(200);
     }
   });
+});
+
+/**
+ * T-97 (spec 008 §14 A-orchestrator-2026-12-10l, AC-96, AC-6 as read there; TASK-628): the VAT and
+ * delivery statement once per priced grid, above its first card, and each card's price alone.
+ * JavaScript off, so the server HTML is what is measured.
+ */
+const AC96_PAGES = [
+  { url: SHOP, grid: "main [data-fo-listing-grid]", listing: true },
+  { url: CATEGORY, grid: "main [data-fo-listing-grid]", listing: true },
+  { url: OCCASION, grid: "main [data-fo-listing-grid]", listing: true },
+  {
+    url: "/en-gb/poland/product/amber-hour",
+    grid: "main [data-fo-pdp-related] ul",
+    listing: false,
+  },
+] as const;
+
+test.describe("T-97: the price line once per grid, each card's price alone (AC-96, AC-6)", () => {
+  for (const { url, grid, listing } of AC96_PAGES) {
+    for (const size of [PHONE, DESKTOP]) {
+      test(`${url} at ${String(size.width)}, JavaScript off`, async ({
+        browser,
+      }) => {
+        const { page, close } = await openNoScript(browser, url, size);
+        const measured = await page.evaluate(
+          ({ gridSelector, inclusive }) => {
+            const shown = (element: Element): boolean => {
+              const box = element.getBoundingClientRect();
+              return (
+                element.checkVisibility({ visibilityProperty: true }) &&
+                box.width > 1 &&
+                box.height > 1
+              );
+            };
+            const gridElement = document.querySelector(gridSelector);
+            const scope =
+              gridElement?.closest("[data-fo-pdp-related]") ??
+              document.querySelector("main");
+            const lines = Array.from(
+              scope?.querySelectorAll<HTMLElement>("[data-fo-grid-prices]") ??
+                [],
+            ).filter(shown);
+            const cards = Array.from(
+              gridElement?.querySelectorAll<HTMLElement>(
+                "article[data-fo-product-card]",
+              ) ?? [],
+            );
+            // A card's visible text: every text node whose element has a box larger than the
+            // 1 × 1 px a visually hidden span keeps.
+            const visibleText = (card: HTMLElement): string => {
+              const walker = document.createTreeWalker(
+                card,
+                NodeFilter.SHOW_TEXT,
+              );
+              const parts: string[] = [];
+              for (
+                let node = walker.nextNode();
+                node !== null;
+                node = walker.nextNode()
+              ) {
+                const parent = node.parentElement;
+                if (parent !== null && shown(parent))
+                  parts.push(node.textContent ?? "");
+              }
+              return parts.join(" ");
+            };
+            const firstTop = cards[0]?.getBoundingClientRect().top ?? -1;
+            return {
+              lines: lines.map((line) => ({
+                text: (line.textContent ?? "").replace("·", "").trim(),
+                bottom: line.getBoundingClientRect().bottom,
+                before:
+                  cards[0] !== undefined &&
+                  (line.compareDocumentPosition(cards[0]) &
+                    Node.DOCUMENT_POSITION_FOLLOWING) !==
+                    0,
+              })),
+              firstTop,
+              cards: cards.map((card) => ({
+                id: card.getAttribute("data-fo-product-card") ?? "",
+                visible: visibleText(card).includes(inclusive),
+                inPrice: (
+                  card.querySelector("[data-fo-price]")?.textContent ?? ""
+                ).includes(inclusive),
+              })),
+            };
+          },
+          { gridSelector: grid, inclusive: INCLUSIVE },
+        );
+        // Exactly one line, the approved words, above the first card's top.
+        expect(measured.lines.map((line) => line.text)).toStrictEqual([
+          GRID_LINE,
+        ]);
+        const line = measured.lines[0];
+        expect(line?.before, "before the first card").toBe(true);
+        expect(
+          line?.bottom ?? Infinity,
+          "above the first card's top",
+        ).toBeLessThanOrEqual(measured.firstTop + 0.5);
+        if (listing) {
+          expect(
+            line?.bottom ?? Infinity,
+            "inside the first viewport",
+          ).toBeLessThanOrEqual(size.height + 0.5);
+        }
+        expect(measured.cards.length).toBeGreaterThan(0);
+        for (const card of measured.cards) {
+          expect(card.visible, `${card.id}: no visible inclusive words`).toBe(
+            false,
+          );
+          expect(card.inPrice, `${card.id}: hidden in its price element`).toBe(
+            true,
+          );
+        }
+        await close();
+      });
+    }
+  }
 });

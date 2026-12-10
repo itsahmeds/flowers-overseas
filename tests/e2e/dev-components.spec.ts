@@ -383,7 +383,8 @@ test.describe("/dev/components", () => {
     // does make a forbidden claim.
     expect(html.length).toBeGreaterThan(1000);
     // The card's qualifier is `catalog.price.inclusive` (spec 004 §14 A-founder-2026-10-19b
-    // clause 1; TASK-285); "all in" is retired.
+    // clause 1; TASK-285), visually hidden in its price element since spec 008 §14
+    // A-orchestrator-2026-12-10l (TASK-628), which `innerText` still reads; "all in" is retired.
     expect(text).toContain("Includes VAT and delivery");
     expect(text).not.toMatch(/\ball in\b/u);
     expect(listingHonestyViolations({ html, text })).toEqual([]);

@@ -644,15 +644,18 @@ export function ProductPage({
                 </h2>
               )}
             </div>
+            {/* The row's cards print their prices alone; the statement is said once, directly
+                above the row (spec 008 §14 A-orchestrator-2026-12-10l, AC-96; TASK-628). */}
+            <p
+              className="text-ink-muted m-0 mb-(--space-sm2) text-sm"
+              data-fo-grid-prices
+            >
+              {t("shop.grid.pricesInclude")}
+            </p>
             <ul className="m-0 grid list-none grid-cols-2 gap-x-[14px] gap-y-[32px] p-0 md:grid-cols-3 lg:grid-cols-6 lg:gap-x-[24px] lg:gap-y-[40px]">
               {view.related.map((card) => (
                 <li key={card.productId}>
-                  <ProductCard
-                    card={card}
-                    headingLevel="h3"
-                    locale={code}
-                    qualifierBelow
-                  />
+                  <ProductCard card={card} headingLevel="h3" locale={code} />
                 </li>
               ))}
             </ul>
