@@ -117,7 +117,9 @@ export function HomeHero({
 
   return (
     <section
-      className={`pt-[8px] md:pt-[26px] ${HOME_BLEED}`}
+      // 8 px under the header on a phone, 16 from `md` (was 26): the `d1210` home board's first
+      // screen under the approved header (spec 004 §14 A-orchestrator-2026-12-10m; TASK-628).
+      className={`pt-sm md:pt-md ${HOME_BLEED}`}
       aria-labelledby="hero-heading"
       data-fo-hero=""
     >

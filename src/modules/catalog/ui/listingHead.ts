@@ -55,20 +55,19 @@ export function listingHowWeSort(
 /**
  * The quiet line's parts after the count (item 1; AC-36). Page 1 only: while ordering is not open
  * in the destination (`deliveryDatesOpen()`, carried as `country.orderingOpen`), the not-open state
- * text; then `nav.utility.pricesInclude` (Q-22d), in both states. From page 2, nothing.
+ * text; otherwise, and from page 2, nothing. The prices part (`nav.utility.pricesInclude`, Q-22d)
+ * is gone: every country listing prints `shop.grid.pricesInclude` once above its grid, so the
+ * statement is said once (spec 043 §14 A-orchestrator-2026-12-10n; spec 008 §14
+ * A-orchestrator-2026-12-10l; TASK-628).
  */
 export function listingStatusParts(
   t: Translator,
   view: ListingView,
 ): readonly ListingStatusPart[] {
   if (view.page > 1) return [];
-  const prices: ListingStatusPart = {
-    key: "prices",
-    text: registryLabel(t, "nav.utility.pricesInclude"),
-  };
   return view.country === undefined || view.country.orderingOpen
-    ? [prices]
-    : [{ key: "state", text: registryLabel(t, NOT_OPEN_STATE_KEY) }, prices];
+    ? []
+    : [{ key: "state", text: registryLabel(t, NOT_OPEN_STATE_KEY) }];
 }
 
 /**

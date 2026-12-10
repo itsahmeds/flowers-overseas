@@ -151,7 +151,13 @@ describe("the country occasion page (§5.3 row 2)", () => {
     );
     // The two copies, and no third: no P.S., no demo sentence, no note.
     expect(text.split("Ordering opens soon")).toHaveLength(3);
-    expect(text.split("Prices include delivery and VAT")).toHaveLength(3);
+    // The prices statement is the grid's line, once, above the grid at every width (spec 043
+    // §14 A-orchestrator-2026-12-10n; spec 008 §14 A-orchestrator-2026-12-10l; TASK-628).
+    expect(text).not.toContain("Prices include delivery and VAT");
+    expect(text.split("Every price includes VAT and delivery.")).toHaveLength(
+      2,
+    );
+    expect(html.indexOf("data-fo-grid-prices")).toBeLessThan(grid);
     expect(html).not.toContain('role="note"');
     expect(text).not.toContain("Every price here is the price you will pay");
   });

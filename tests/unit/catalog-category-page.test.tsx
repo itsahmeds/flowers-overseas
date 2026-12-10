@@ -113,7 +113,12 @@ describe("the populated country category (§5.3 row 2)", () => {
     expect(roses.resultCount).toBeGreaterThan(1);
     expect(text).toContain(`${String(roses.resultCount)} of ours`);
     expect(text.split("Ordering opens soon")).toHaveLength(2);
-    expect(text.split("Prices include delivery and VAT")).toHaveLength(2);
+    // The prices statement once, as the grid's line; the quiet line no longer repeats it (spec
+    // 043 §14 A-orchestrator-2026-12-10n; spec 008 §14 A-orchestrator-2026-12-10l; TASK-628).
+    expect(text.split("Every price includes VAT and delivery.")).toHaveLength(
+      2,
+    );
+    expect(text).not.toContain("Prices include delivery and VAT");
     expect(text).not.toContain("Every price here is the price you will pay");
   });
 
@@ -125,8 +130,8 @@ describe("the populated country category (§5.3 row 2)", () => {
       html.match(/(?:(?:[€£]|PLN|zł)\s?[\d ,.]+|[\d ,.]+\s?(?:PLN|zł))/gu) ??
       [];
     expect(prices.length).toBeGreaterThanOrEqual(cards.length);
-    // Each card says "Includes VAT and delivery" beside its one price (spec 004 §14
-    // A-founder-2026-10-19b clause 1; TASK-285); "all in" is retired.
+    // Each card's price element holds "Includes VAT and delivery", visually hidden since spec
+    // 008 §14 A-orchestrator-2026-12-10l (TASK-628); "all in" is retired.
     expect(
       text.split("Includes VAT and delivery").length - 1,
     ).toBeGreaterThanOrEqual(cards.length);

@@ -4,9 +4,10 @@
  *
  * Rendered against the real `messages/*.json`, so every expected string is the one that ships:
  *
- *  1. a priced card prints `catalog.price.from` around `formatMoney(card.price)` and, beside it,
- *     the locale's resolved `catalog.price.inclusive` (spec 008 AC-6 as amended; spec 004 §14
- *     A-founder-2026-10-24a item 8; TASK-389);
+ *  1. a priced card prints `catalog.price.from` around `formatMoney(card.price)` and, visually
+ *     hidden in the same price element, the locale's resolved `catalog.price.inclusive` (spec 008
+ *     AC-6 as amended, and as read by §14 A-orchestrator-2026-12-10l; spec 004 §14
+ *     A-founder-2026-10-24a item 8; TASK-389, TASK-628);
  *  2. under it, smaller, the equivalents line where the view model carries one, never the card's
  *     own currency, and none where the field is `null` (item 7, AC-105; TASK-389); then item 10's
  *     reserved countdown box, and on a local special `shop.card.localSpecial`;
@@ -124,7 +125,7 @@ const CHARGED = {
   pl: { amountMinor: 22_900, currency: "PLN" },
 } as const;
 
-describe("a priced card: one price, with the locale's VAT-and-delivery words beside it (clause 1)", () => {
+describe("a priced card: one price, with the locale's VAT-and-delivery words hidden in its price element (clause 1 as amended by A-orchestrator-2026-12-10l)", () => {
   it.each(LOCALES)("%s", (locale) => {
     const card: ProductCardView = { ...EUR_CARD, price: CHARGED[locale] };
     const html = render(
@@ -134,7 +135,7 @@ describe("a priced card: one price, with the locale's VAT-and-delivery words bes
     // The whole price element is "from" the amount and the inclusive words: no "all in", no
     // second amount, and no equivalents where the field is null.
     expect(priceText(html)).toBe(
-      `${message(locale, "catalog", "price.from").replace("{price}", formatMoney(card.price, locale))}${message(locale, "catalog", "price.inclusive")}`,
+      `${message(locale, "catalog", "price.from").replace("{price}", formatMoney(card.price, locale))} ${message(locale, "catalog", "price.inclusive")}`,
     );
     expect(html.split('data-fo-price="card"')).toHaveLength(2);
   });
@@ -153,47 +154,18 @@ describe("a priced card: one price, with the locale's VAT-and-delivery words bes
     }
   });
 
-  it("sets the words in leaf, beside the amount from `md` up and under it below `md` (item 7A)", () => {
+  it("prints the words visually hidden, so the card shows its price alone (spec 008 A-orchestrator-2026-12-10l clause 2)", () => {
     const html = render(
       <ProductCard card={EUR_CARD} locale="en" manifest={MANIFEST} />,
       "en",
     );
     const words = message("en", "catalog", "price.inclusive");
-    const span = new RegExp(`<span class="([^"]*)">${words}</span>`, "u").exec(
-      html,
-    );
-    expect(span?.[1]?.split(" ")).toEqual(
-      expect.arrayContaining([
-        "text-included",
-        "block",
-        "text-xs",
-        "md:inline",
-        "md:text-fine",
-        "md:whitespace-nowrap",
-      ]),
-    );
-  });
-
-  it("keeps the words under the amount at every width where the grid says the card is too narrow (the product page's six-up row)", () => {
-    const html = render(
-      <ProductCard
-        card={EUR_CARD}
-        locale="en"
-        manifest={MANIFEST}
-        qualifierBelow
-      />,
-      "en",
-    );
-    const words = message("en", "catalog", "price.inclusive");
-    const span = new RegExp(`<span class="([^"]*)">${words}</span>`, "u").exec(
-      html,
-    );
-    const classes = span?.[1]?.split(" ") ?? [];
-    expect(classes).toEqual(
-      expect.arrayContaining(["text-included", "block", "text-xs"]),
-    );
-    expect(classes).not.toContain("md:inline");
-    expect(classes).not.toContain("md:whitespace-nowrap");
+    const spans = [
+      ...html.matchAll(
+        new RegExp(`<span class="([^"]*)">\\s?${words}</span>`, "gu"),
+      ),
+    ];
+    expect(spans.map((span) => span[1])).toStrictEqual(["sr-only"]);
   });
 });
 

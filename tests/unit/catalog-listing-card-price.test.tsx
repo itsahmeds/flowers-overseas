@@ -224,7 +224,9 @@ describe('country listings at a fresh rate: "from" the exact price, the inclusiv
     expect(priceTexts(html)).toEqual(
       v.items.map(
         (item) =>
-          `${fromText(item.price, locale)}${inclusive(locale)}${equivalentsText(item.equivalents, locale)}`,
+          // The inclusive words follow a space, in the visually hidden span (spec 008 §14
+          // A-orchestrator-2026-12-10l; TASK-628).
+          `${fromText(item.price, locale)} ${inclusive(locale)}${equivalentsText(item.equivalents, locale)}`,
       ),
     );
     // Item 7 (b): one line under every card's price, three other currencies, never its own.
@@ -356,7 +358,7 @@ describe("a stale rate: still one price per card, and the page says which curren
       const html = render(page(v), "en");
       expect(priceTexts(html)).toEqual(
         v.items.map(
-          (item) => `${fromText(item.price, "en")}${inclusive("en")}`,
+          (item) => `${fromText(item.price, "en")} ${inclusive("en")}`,
         ),
       );
       // The fallback price carries `fxReasonKey`, which hides the line (item 7 (d)).

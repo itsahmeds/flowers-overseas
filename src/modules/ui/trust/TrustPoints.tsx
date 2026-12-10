@@ -131,7 +131,9 @@ export function TrustRow({
           >
             {claim.id === "promise" && guaranteeHref !== undefined ? (
               <a
-                className="text-ink decoration-rule flex min-h-[28px] items-center gap-[6px] no-underline underline-offset-4 md:min-h-[32px] md:gap-[7px] md:underline"
+                // A 44 px target over the row's 28 px line (32 from `md`): 8 px (6) given back
+                // above and below (spec 043 §14 A-orchestrator-2026-12-10n; TASK-628).
+                className="text-ink decoration-rule -my-[8px] flex min-h-(--target-min) items-center gap-[6px] no-underline underline-offset-4 md:-my-[6px] md:gap-[7px] md:underline"
                 href={guaranteeHref}
                 data-fo-trust-link=""
               >

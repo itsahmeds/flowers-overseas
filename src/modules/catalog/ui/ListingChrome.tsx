@@ -551,7 +551,7 @@ export interface ListingChip {
 
 /** One part of the quiet line after the count, each its own element (never one joined string). */
 export interface ListingStatusPart {
-  readonly key: "state" | "prices";
+  readonly key: "state";
   readonly text: string;
 }
 
@@ -619,7 +619,7 @@ function HowWeSort({
   readonly sentence: string;
 }): ReactElement {
   const place =
-    "col-start-2 row-start-1 self-end justify-self-end md:col-start-3 md:row-start-2 md:mt-[14px] md:self-center";
+    "col-start-2 row-start-1 self-end justify-self-end md:col-start-3 md:row-start-2 md:mt-sm md:self-center";
   return (
     <details
       className={`group ${place} open:col-span-full open:row-start-3 open:justify-self-stretch supports-[selector(::details-content)]:contents [&::details-content]:col-span-full [&::details-content]:row-start-3 [&:not([open])::details-content]:hidden`}
@@ -689,7 +689,7 @@ export function ListingCategoriesToggle({
 }): ReactElement | null {
   const shown = groups.filter((group) => group.chips.length > 0);
   if (shown.length === 0) return null;
-  const place = "col-start-1 row-start-2 mt-[12px] md:mt-[14px]";
+  const place = "col-start-1 row-start-2 mt-sm";
   return (
     <details
       className={`group ${place} open:col-span-full open:row-start-4 supports-[selector(::details-content)]:contents [&::details-content]:col-span-full [&::details-content]:row-start-4 [&:not([open])::details-content]:hidden`}
@@ -759,7 +759,7 @@ export function ListingAlsoIn({
   return (
     <nav
       aria-labelledby={id}
-      className="col-start-1 row-start-2 mt-[12px] flex min-w-0 items-center gap-[10px] md:mt-[14px]"
+      className="mt-sm col-start-1 row-start-2 flex min-w-0 items-center gap-[10px]"
       data-fo-listing-also-in
     >
       <span
@@ -788,8 +788,15 @@ export interface ListingHeadProps {
   readonly dateLine?: { readonly text: string; readonly date: string | null };
   /** The count: `shop.toolbar.count` on page 1, `shop.toolbar.summary` from page 2 (item 1). */
   readonly count: string;
-  /** After the count, page 1 only: the not-open state while not open, then the prices part. */
+  /** After the count, page 1 only: the not-open state while not open. */
   readonly parts: readonly ListingStatusPart[];
+  /**
+   * `shop.grid.pricesInclude`, printed once directly above the grid's first card (spec 008 §14
+   * A-orchestrator-2026-12-10l): from `md` on the quiet line's row after an `aria-hidden` dot,
+   * below `md` on its own row after the toolbar row. Absent where no priced grid follows (a facet
+   * with no match).
+   */
+  readonly gridPrices?: string | undefined;
   /**
    * `after-grid`: the country occasion, whose status parts follow the grid below `md`
    * (`ListingStatusAfterGrid`); `head`: everywhere else, where they are the phone's first row.
@@ -806,23 +813,30 @@ export interface ListingHeadProps {
  * The head of the three country listings, every page number (items 1, 2, 3, 5 and 7): the short
  * H1 at `--text-3xl-fluid`, on the country occasion the date line, then **one quiet line**
  * (`[data-fo-listing-status]`: the count in bold ink, then while ordering is not open the state,
- * then the prices part, each its own element with `aria-hidden` dots between them), then **one
- * toolbar row**: the start control, and at the end "How we sort" and the sort pill, closed from
- * `md` up by one hairline. Nothing else sits between the H1 and the grid: no destination line,
- * no eyebrow, no note column, no example label, no lead photograph.
+ * each its own element with `aria-hidden` dots between them) and the grid's price line
+ * (`[data-fo-grid-prices]`), then **one toolbar row**: the start control, and at the end "How we
+ * sort" and the sort pill, closed from `md` up by one hairline. Nothing else sits between the H1
+ * and the grid: no destination line, no eyebrow, no note column, no example label, no lead
+ * photograph.
  *
  * One grid holds the quiet line and the toolbar's controls, so the one "How we sort" `<details>`
  * can sit before the sort pill from `md` up and end the quiet line's count row below `md` without
  * a second copy. The toolbar row's wrapper (`[data-fo-listing-toolbar]`) is `display: contents`,
- * so its controls are that grid's cells:
+ * so its controls are that grid's cells; so is the quiet line's row below `md`, which puts the
+ * price line in a row of its own after the toolbar, directly above the first card:
  *
  * ```
- *  below md   [ state · prices            ]          from md  [ count · state · prices              ]
+ *  below md   [ state                     ]          from md  [ count · state · price line          ]
  *             [ count        ][ How we sort]                  [ start ][      ][ How we sort ][ sort ]
  *             [ start        ][   sort pill]                  [ How we sort's panel                 ]
  *             [ panels                     ]                  [ Categories' panel                   ]
- *                                                             [ hairline                            ]
+ *             [ price line                 ]                  [ hairline                            ]
  * ```
+ *
+ * The vertical rhythm is the `d1210` boards' (spec 004 §14 A-orchestrator-2026-12-10m clause 3;
+ * TASK-628): 4 px (`--space-xs`) above the H1, the date line and the quiet line, 8 px
+ * (`--space-sm`) above the toolbar row and its hairline, 12 px (`--space-sm2`) to the first card
+ * and, below `md`, above the price line.
  */
 export function ListingHead({
   heading,
@@ -831,12 +845,13 @@ export function ListingHead({
   count,
   parts,
   partsBelowMd,
+  gridPrices,
   start,
   howWeSort,
   sort,
 }: ListingHeadProps): ReactElement {
   return (
-    <div className="pt-[6px]" data-fo-listing-head>
+    <div className="pt-xs" data-fo-listing-head>
       {/* Item 5: `--text-3xl-fluid` (46 px at 1440 × 900 and 1280 × 800, 32 px at 390 × 844), the
           display face with the hero variation, line height 1.06, tracking −0.02em. */}
       <Display
@@ -850,55 +865,77 @@ export function ListingHead({
         /* Item 7: the reason this page exists, in the display face at `--text-h3` (21 px) from
            `md` up and `--text-h3-s` (18 px) below, ink-2. */
         <p
-          className="font-display text-ink-muted text-h3-s md:text-h3 mt-[6px] leading-[1.3] text-balance [font-variation-settings:var(--font-variation-display-hero)]"
+          className="font-display text-ink-muted text-h3-s md:text-h3 mt-xs leading-[1.3] text-balance [font-variation-settings:var(--font-variation-display-hero)]"
           data-fo-occasion-date={dateLine.date ?? ""}
         >
           {dateLine.text}
         </p>
       )}
       <div
-        className="mb-[16px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[8px] md:mb-[20px] md:grid-cols-[auto_minmax(0,1fr)_auto_auto] md:gap-x-[12px]"
+        className="mb-(--space-sm2) grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[8px] md:grid-cols-[auto_minmax(0,1fr)_auto_auto] md:gap-x-[12px]"
         data-fo-listing-head-grid
       >
-        {/* Item 1: one quiet line. Below `md` two rows by `order` (the status parts first, then
-            the count, which "How we sort" ends); from `md` up one row of inline parts. */}
-        <p
-          className="text-ink-muted text-fine col-span-full row-start-1 mt-[6px] flex flex-col gap-[2px] leading-[21px] md:block md:text-sm md:leading-[22px]"
-          data-fo-listing-status
+        {/* The quiet line's row: from `md` one flex row, the quiet line then the price line on one
+            baseline; below `md` no box, so its two lines are cells of the grid in rows 1 and 6. */}
+        <div
+          className="md:mt-xs contents md:col-span-full md:row-start-1 md:flex md:flex-wrap md:items-baseline md:gap-x-[7px]"
+          data-fo-listing-head-row
         >
-          <span
-            className="text-ink self-start font-bold"
-            data-fo-listing-status-part="count"
+          {/* Item 1: one quiet line. Below `md` two rows by `order` (the status parts first, then
+              the count, which "How we sort" ends); from `md` up one row of inline parts. */}
+          <p
+            className="text-ink-muted text-fine mt-xs col-span-full row-start-1 flex flex-col gap-[2px] leading-[21px] md:mt-0 md:block md:text-sm md:leading-[22px]"
+            data-fo-listing-status
           >
-            {count}
-          </span>
-          {parts.length === 0 ? null : (
             <span
-              className={
-                partsBelowMd === "after-grid"
-                  ? "max-md:hidden"
-                  : "order-first md:order-none"
-              }
-              data-fo-listing-status-parts
+              className="text-ink self-start font-bold"
+              data-fo-listing-status-part="count"
             >
-              {parts.map((part, index) => (
-                <span key={part.key}>
-                  <StatusDot
-                    className={index === 0 ? "max-md:hidden" : undefined}
-                  />
-                  <span data-fo-listing-status-part={part.key}>
-                    {part.text}
-                  </span>
-                </span>
-              ))}
+              {count}
             </span>
+            {parts.length === 0 ? null : (
+              <span
+                className={
+                  partsBelowMd === "after-grid"
+                    ? "max-md:hidden"
+                    : "order-first md:order-none"
+                }
+                data-fo-listing-status-parts
+              >
+                {parts.map((part, index) => (
+                  <span key={part.key}>
+                    <StatusDot
+                      className={index === 0 ? "max-md:hidden" : undefined}
+                    />
+                    <span data-fo-listing-status-part={part.key}>
+                      {part.text}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            )}
+          </p>
+          {gridPrices === undefined ? null : (
+            <p
+              className="text-ink-muted text-fine col-span-full row-start-6 m-0 flex gap-[7px] leading-[21px] max-md:mt-(--space-sm2) md:text-sm md:leading-[22px]"
+              data-fo-grid-prices
+            >
+              <span
+                aria-hidden="true"
+                className="text-ink-subtle max-md:hidden"
+                data-fo-sep
+              >
+                ·
+              </span>
+              <span>{gridPrices}</span>
+            </p>
           )}
-        </p>
+        </div>
         <div className="contents" data-fo-listing-toolbar>
           {start}
           <HowWeSort label={howWeSort.label} sentence={howWeSort.sentence} />
           <div
-            className="col-start-2 row-start-2 mt-[12px] min-w-0 justify-self-end md:col-start-4 md:mt-[14px]"
+            className="mt-sm col-start-2 row-start-2 min-w-0 justify-self-end md:col-start-4"
             data-fo-listing-sort
           >
             {sort}
@@ -906,7 +943,7 @@ export function ListingHead({
           {/* The one hairline under the toolbar row, from `md` up, under any opened panel. Empty,
               so nothing to hide from assistive technology. */}
           <div
-            className="border-rule col-span-full row-start-5 mt-[10px] border-b max-md:hidden"
+            className="border-rule mt-sm col-span-full row-start-5 border-b max-md:hidden"
             data-fo-listing-toolbar-rule
           />
         </div>

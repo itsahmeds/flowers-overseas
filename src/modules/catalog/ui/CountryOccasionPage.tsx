@@ -132,6 +132,7 @@ export function CountryOccasionPage({
           count={listingCount(shop, view)}
           dateLine={{ text: datedLine, date }}
           emphasis={country}
+          gridPrices={shop("grid.pricesInclude")}
           heading={heading}
           howWeSort={listingHowWeSort(shop, view)}
           parts={parts}

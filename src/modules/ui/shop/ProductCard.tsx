@@ -6,10 +6,12 @@
  * **What it renders, and it is the whole list** (AC-6 as amended by spec 004 §14
  * A-founder-2026-10-19b; TASK-285): the photograph or the wordless, `aria-hidden` placeholder box
  * (spec 043 AC-14; TASK-290) in a fixed 4∶5 box,
- * the product name as the card's heading, **one** all-in price through `formatMoney` with
+ * the product name as the card's heading, **one** all-in price through `formatMoney`, its
  * `catalog.price.inclusive` ("Includes VAT and delivery"; the authored legal formula in `de` and
- * `pl`) beside it, and the honesty label wherever the asset it displayed is `ai`, displayed or
- * hidden as the grid's rule says (`provenance`).
+ * `pl`) as visually hidden text in the price element while the grid prints
+ * `shop.grid.pricesInclude` once above itself (spec 008 §14 A-orchestrator-2026-12-10l; TASK-628),
+ * and the honesty label wherever the asset it displayed is `ai`, displayed or hidden as the grid's
+ * rule says (`provenance`).
  *
  * **What it cannot render**, and the mechanism rather than the promise: `ProductCardViewSchema`
  * has no field for a rating, a star, a review count, a badge, a delivery-timing claim, a
@@ -30,7 +32,7 @@
  * **"From" and the equivalents line** (spec 004 §14 A-founder-2026-10-24a items 7 and 8, which
  * reverse A-founder-2026-10-19b clause 2; spec 008 AC-6 as amended; TASK-389): a country card
  * prints `catalog.price.from` around the smallest size's exact all-in price, the inclusive
- * wording, and under it, smaller, the view model's `equivalents` through
+ * wording (hidden), and under it, smaller, the view model's `equivalents` through
  * `catalog.price.equivalents` (absent where it is `null`), then item 10's countdown box
  * (`DeliveryCountdown`, its line hidden as served; TASK-393) and, on a local special,
  * `shop.card.localSpecial`. The `ItemList` builder reads no price at all.
@@ -115,12 +117,6 @@ export interface ProductCardProps {
    */
   readonly priorityAt?: "below-md";
   /**
-   * Keep "Includes VAT and delivery" on its own line under the amount at every width, for a grid
-   * whose cards are too narrow to hold both on one line from `md` (the product page's six-up
-   * related row at `lg`).
-   */
-  readonly qualifierBelow?: boolean;
-  /**
    * The country-less card's purchase entry (spec 004 §14 A-founder-2026-10-24a items 2 and 8; spec
    * 008 AC-6's first form; TASK-386): a priceless card that links through the chooser prints, in
    * the price's reserved box, `shop.price.choose` ("Choose a country to see the price") and, as its
@@ -160,7 +156,6 @@ export function ProductCard({
   provenance = "card",
   lead = false,
   priorityAt,
-  qualifierBelow = false,
   chooser = false,
   country,
 }: ProductCardProps): ReactElement {
@@ -267,14 +262,16 @@ export function ProductCard({
         <bdi>{card.name}</bdi>
         {moving ? <CardMotionLine /> : null}
       </Display>
-      {/* One price line: the amount and "Includes VAT and delivery" (`catalog.price.inclusive`,
-          spec 003's price-display text). A hub card prints nothing here: the page says once why
-          there is no price (spec 004 §14 A-founder-2026-10-19b clauses 1 and 4). */}
+      {/* One price line: the amount alone, with "Includes VAT and delivery"
+          (`catalog.price.inclusive`, spec 003's price-display text) visually hidden in it; the
+          grid says it once, visibly (spec 008 §14 A-orchestrator-2026-12-10l). A hub card prints
+          nothing here: the page says once why there is no price (spec 004 §14
+          A-founder-2026-10-19b clauses 1 and 4). */}
       {hasCardPrice(card) ? (
         <>
           {/* The country form (spec 008 AC-6 as amended; spec 004 §14 A-founder-2026-10-24a
               items 7 and 8; TASK-389): "from" the smallest size's exact all-in price, the
-              inclusive wording, and under it, smaller, the equivalents line in item 7's order
+              inclusive wording (visually hidden), and under it, smaller, the equivalents line in item 7's order
               (absent when the rate is past its display bound or the price is the fallback). */}
           <Price
             className="mt-[2px] md:mt-[6px]"
@@ -282,7 +279,6 @@ export function ProductCard({
               price: formatMoney(card.price, locale),
             })}
             qualifier={catalog("price.inclusive")}
-            {...(qualifierBelow ? { qualifierBelow: true } : {})}
             equivalents={
               card.equivalents === null
                 ? undefined

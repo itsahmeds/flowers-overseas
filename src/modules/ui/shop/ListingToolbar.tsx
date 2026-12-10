@@ -185,7 +185,9 @@ export function ChevronDown({
  * 2026-10-24; spec 008 AC-9; `docs/design/wireframes/country-*` `lh:2026-10-24b`, `.lh-sort`;
  * TASK-289): one 44 px pill with a 1 px `--color-border-strong` ring holding the visible label
  * "Sort by" as a real `<label for>`, then the `<select name="sort">` showing the current order in
- * bold ink. No eyebrow, no "Change the order".
+ * bold ink. No eyebrow, no "Change the order". The `<select>` fills the pill: 44 px tall, over
+ * the ring by 1 px above and below (`-my-px`), so the pill stays 44 and the control is a full
+ * 44 px target (spec 004 §14 A-orchestrator-2026-12-10m clause 4; TASK-628).
  *
  * Still a `<form method="get">` that works with JavaScript off: the `shop.toolbar.submit` button
  * sits inside `<noscript>`, so it is displayed exactly when no script runs and causes no layout
@@ -224,7 +226,7 @@ export function ListingSortForm({
       </label>
       <span className="relative inline-flex min-w-0 items-center">
         <select
-          className="text-ink text-ui min-h-[40px] min-w-0 cursor-pointer appearance-none border-0 bg-transparent py-0 ps-0 pe-[18px] font-bold"
+          className="text-ink text-ui -my-px min-h-(--target-min) min-w-0 cursor-pointer appearance-none border-0 bg-transparent py-0 ps-0 pe-[18px] font-bold"
           defaultValue={sort}
           id={id}
           name="sort"

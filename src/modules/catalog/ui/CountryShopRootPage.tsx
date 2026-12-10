@@ -137,6 +137,9 @@ export function CountryShopRootPage({
             <ListingHead
               count={listingCount(shop, view)}
               emphasis={country}
+              gridPrices={
+                view.items.length === 0 ? undefined : shop("grid.pricesInclude")
+              }
               heading={shop("h1.countryShopRoot", { country })}
               howWeSort={listingHowWeSort(shop, view)}
               parts={listingStatusParts(t, view)}

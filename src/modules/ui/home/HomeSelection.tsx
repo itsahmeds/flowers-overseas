@@ -38,11 +38,17 @@ export function HomeSelection({
   if (selection.cards.length === 0) return null;
   return (
     <section
-      className={`pt-[12px] pb-[32px] md:py-[44px] ${HOME_BLEED}`}
+      // From `md` 24 px above the heading (was 44) and 44 below the section; the head 16 px from
+      // the grid (was 22), 8 on a phone (was 10): the `d1210` home board (spec 004 §14
+      // A-orchestrator-2026-12-10m clause 3; TASK-628).
+      className={`md:pt-lg pt-(--space-sm2) pb-[32px] md:pb-[44px] ${HOME_BLEED}`}
       aria-labelledby={HEADING_ID}
       data-fo-home-section="selection"
     >
-      <div className="mb-[10px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[16px] gap-y-[2px] md:mb-[22px] md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-[22px] md:gap-y-[6px]">
+      <div
+        className="mb-sm md:mb-md grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[16px] gap-y-[2px] md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-[22px] md:gap-y-[6px]"
+        data-fo-home-selection-head=""
+      >
         <Display as="h2" id={HEADING_ID} size="2xl" className="m-0">
           {t.rich("home.trending.heading", HEADING_EM)}
         </Display>
