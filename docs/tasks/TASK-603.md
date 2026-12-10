@@ -43,7 +43,9 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10 (1): triaged every QA-4 red against spec 008 and the boards. Most are stale tests (24 per page, A-founder-2026-10-24a; hub products-first head, AC-89; TASK-536 deleted `shop.root.demoNotice`; TASK-406 margin sentence; spec 018 "Track an order"; the PDP's chooser link). Root cause of the pseudo-locale `?page=2` 404 found outside the Only-touch list (build wrapper's existence manifest). Tests updated; next: draft PR, `qa:sweep` run, read the QA-4 files.
-- 2026-12-10 (2): PR #800. `qa:sweep` run 48463990106 on d30e918d5: every changed case green except `links` (two more stale expectations, fixed in 6ddbbe3), the country occasion's first screen (measured, carried forward) and the pseudo-locale `?page=2` (carried forward). Run 2 on 6ddbbe3 proves `links`.
+- 2026-12-10 (2): PR #800. `qa:sweep` run 48463990106 on d30e918d5: every changed case green except `links` (two more stale expectations, fixed in 6ddbbe3), the country occasion's first screen (measured, carried forward) and the pseudo-locale `?page=2` (carried forward). Run 2 (48478879070, after a rebase on main) is below.
+
+- 2026-12-10 (3): `qa:sweep` run 48478879070 on 6e5ffd053 (rebased on main): every QA-4 file green except CF-1 (listing-params L344, both projects) and CF-2 (listing-first-screen L342 occasion at 1280 and 390, en and en-gb; frame-laptop-band L544 occasion at 1280). `links` green in all four locales; the run-1 `frame-laptop-band` L544 reds on `/en-gb/send-flowers-to/poland` did not recur.
 
 ## Carry-forwards found by this task
 
@@ -73,4 +75,4 @@ PR [#800](https://github.com/itsahmeds/flowers-overseas/pull/800). Tests only: n
 | `e2e/links.spec.ts` L255 | stale | spec 018 §5.3 "Track an order" (TASK-339); spec 048 For business where its content file exists (TASK-480); Popular choices replaced the trending row (TASK-386) |
 | `e2e/pdp-reachability.spec.ts` L163 | test wrong | the PDP's "change destination" chooser link (spec 004 A-founder-2026-10-24a item 3, TASK-392) has a product URL's shape; excluded by its chooser segment, its 200 still checked |
 
-CI: `qa:sweep` run 48463990106 on d30e918d5 (see `## Progress` for run 2). Local gates: typecheck, eslint on the changed files, format:check, i18n:check, check:no-db, codebase:map --check, all exit 0. No build, Playwright or unit run locally (work order); no unit file touched.
+CI: `qa:sweep` runs 48463990106 (d30e918d5) and 48478879070 (6e5ffd053, rebased on main); in run 2 every QA-4 test passes except the CF-1 and CF-2 cases above. Local gates: typecheck, eslint on the changed files, format:check, i18n:check, check:no-db, codebase:map --check, all exit 0. No build, Playwright or unit run locally (work order); no unit file touched.
