@@ -1,4 +1,4 @@
--- 0070_florist_cannot_deliver: a florist who accepted an order can hand it back before it leaves
+-- 0071_florist_cannot_deliver: a florist who accepted an order can hand it back before it leaves
 -- the shop (spec 011 §14 A-orchestrator-2026-12-10h; spec 002 §14 A-orchestrator-2026-12-10i;
 -- AC-38 to AC-40 of spec 011; TASK-629).
 --
@@ -11,7 +11,7 @@
 --
 -- No personal data: a status, an event name, actor classes and a reason code.
 --
--- Rollback: `0070_florist_cannot_deliver.down.sql`, guarded by
+-- Rollback: `0071_florist_cannot_deliver.down.sql`, guarded by
 -- `FLORIST_CANNOT_DELIVER_ROLLBACK_IN_USE`.
 
 SET LOCAL ROLE app_owner;

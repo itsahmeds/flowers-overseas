@@ -314,7 +314,7 @@ const ROWS_A9: typeof ROWS = [
 ];
 
 /**
- * Spec 002 §14 A-orchestrator-2026-12-10i, row 41 (`0070_florist_cannot_deliver`, TASK-629): a
+ * Spec 002 §14 A-orchestrator-2026-12-10i, row 41 (`0071_florist_cannot_deliver`, TASK-629): a
  * florist who accepted hands the order back before it leaves the shop, so ops can reroute it.
  */
 const ROWS_41: typeof ROWS = [
@@ -349,7 +349,7 @@ export const A10_TRANSITIONS: readonly TransitionRow[] = expand(ROWS_A10);
 /** A9.7's three rows, as `0028_set_c_a9` inserts them. */
 export const A9_TRANSITIONS: readonly TransitionRow[] = expand(ROWS_A9);
 
-/** Row 41's three rows, as `0070_florist_cannot_deliver` inserts them. */
+/** Row 41's three rows, as `0071_florist_cannot_deliver` inserts them. */
 export const ROW_41_TRANSITIONS: readonly TransitionRow[] = expand(ROWS_41);
 
 /**

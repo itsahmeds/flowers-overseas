@@ -645,7 +645,7 @@ const BEFORE_DELIVERY: ReadonlySet<string> = new Set([
   "in_production",
 ]);
 
-/** The `withdrawn_reason` row 41's command writes (`0070`). */
+/** The `withdrawn_reason` row 41's command writes (`0071`). */
 export const FLORIST_CANNOT_DELIVER = "florist_cannot_deliver";
 
 export interface CannotDeliverDeps extends FloristCommandDeps {

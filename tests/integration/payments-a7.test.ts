@@ -904,7 +904,7 @@ describe.skipIf(server.url === undefined)(
         { n: number }[]
       >`SELECT count(*)::int AS n FROM order_transition`;
       // A7 adds no row; the rows after it are spec 002 §14 A8.1's two (`0021`, TASK-337), A10's two
-      // (`0027`, TASK-258), A9.7's three (`0028`, TASK-261) and row 41's three (`0070`, TASK-629).
+      // (`0027`, TASK-258), A9.7's three (`0028`, TASK-261) and row 41's three (`0071`, TASK-629).
       expect(count?.n).toBe(
         transitionsBefore +
           A8_TRANSITIONS.length +

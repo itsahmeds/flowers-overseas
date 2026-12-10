@@ -554,7 +554,7 @@
     "order_assignment order_assignment_response_check": "CHECK ((response = ANY (ARRAY['accept'::text, 'decline'::text, 'timeout'::text])))",
     "order_assignment order_assignment_sla_check": "CHECK ((sla_expires_at > offered_at))",
     "order_assignment order_assignment_withdrawn_check": "CHECK (((withdrawn_at IS NULL) = (withdrawn_reason IS NULL)))",
-    "order_assignment order_assignment_withdrawn_reason_check": "CHECK ((withdrawn_reason = ANY (ARRAY['order_cancelled'::text, 'payment_failed'::text, 'refunded_full'::text, 'chargeback_open'::text, 'cancelled_refunded'::text])))",
+    "order_assignment order_assignment_withdrawn_reason_check": "CHECK ((withdrawn_reason = ANY (ARRAY['order_cancelled'::text, 'payment_failed'::text, 'refunded_full'::text, 'chargeback_open'::text, 'cancelled_refunded'::text, 'florist_cannot_deliver'::text])))",
     "order_discount order_discount_amount_minor_check": "CHECK ((amount_minor > 0))",
     "order_discount order_discount_base_amount_minor_check": "CHECK ((base_amount_minor > 0))",
     "order_discount order_discount_base_currency_code_check": "CHECK ((base_currency_code ~ '^[A-Z]{3}$'::text))",

@@ -50,7 +50,7 @@ import { RecipientSnapshotSchema } from "../service/place";
 
 import { floristStageOf } from "./stage";
 
-/** `withdrawn_reason` of an order the florist handed back (`0070`, TASK-629). */
+/** `withdrawn_reason` of an order the florist handed back (`0071`, TASK-629). */
 const FLORIST_HANDED_BACK = "florist_cannot_deliver";
 
 /** A florist language, as `partner_member.locale_code` stores it. */
