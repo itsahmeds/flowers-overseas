@@ -46,6 +46,18 @@ const LEGAL_PAGES = (["en", "en-gb"] as const).flatMap((locale) =>
   })),
 );
 
+/**
+ * `innerText` with each table cell a block of its own. `innerText` joins a row's cells with a tab,
+ * and `sentencesOf()` reads that as one sentence, so the cookie register's name cell
+ * (`__Secure-fo-florist.callback-url`, spec 011's sign-in cookie, listed since TASK-537) and the
+ * next cell's purpose ("Remembers the page to take you back to after you sign in.") read as one
+ * sentence about a florist taking something. A cell is a statement of its own; relay wording
+ * inside one cell is still one sentence and still fails (the planted case below).
+ */
+function cellsAsBlocks(text: string): string {
+  return text.replaceAll("\t", "\n\n");
+}
+
 /** The sentences each page's own file lists in `honestyAllow` (en-gb extends en). */
 function allowedSentences(pageId: string): ReadonlySet<string> {
   const file = INFO_CONTENT_FILES.find(
@@ -140,7 +152,7 @@ test.describe("T-08, T-26, T-32: what a crawler reads on each page", () => {
         expect(PRICE_LITERAL_PATTERN.test(sentence), sentence).toBe(false);
         expect(SCALE_CLAIM_PATTERN.test(sentence), sentence).toBe(false);
       }
-      const body = await page.locator("body").innerText();
+      const body = cellsAsBlocks(await page.locator("body").innerText());
       expect(relayMatches(body, locale)).toEqual([]);
       await expect(page.locator("main form, main input")).toHaveCount(0);
     });
@@ -276,7 +288,7 @@ test.describe("T-23 / AC-23 (rendered), T-08, T-24, T-26, T-32: the de and pl dr
         expect(PRICE_LITERAL_PATTERN.test(sentence), sentence).toBe(false);
         expect(SCALE_CLAIM_PATTERN.test(sentence), sentence).toBe(false);
       }
-      const body = await page.locator("body").innerText();
+      const body = cellsAsBlocks(await page.locator("body").innerText());
       expect(relayMatches(body, locale)).toEqual([]);
       expect(body).not.toMatch(/Hameed|Sheikh|Tahoor/u);
       await expect(page.locator("main form, main input")).toHaveCount(0);
@@ -312,6 +324,19 @@ test.describe("T-23 / AC-23 (rendered), T-08, T-24, T-26, T-32: the de and pl dr
   });
 });
 
+test.describe("the relay scan reads a table cell as a statement of its own", () => {
+  test("a row's name and purpose cells pass; relay wording inside one cell still fails", () => {
+    const row =
+      "This visit only\tSet today\n__Secure-fo-florist.callback-url\tEssential\tRemembers the page to take you back to after you sign in.\tThis visit only\tSet today";
+    expect(relayMatches(cellsAsBlocks(row), "en")).toEqual([]);
+    const planted =
+      "__Secure-fo-florist.callback-url\tEssential\tOur florist takes your order.\tThis visit only";
+    expect(
+      relayMatches(cellsAsBlocks(planted), "en").map((match) => match.id),
+    ).toEqual(["take"]);
+  });
+});
+
 test.describe("T-01 / AC-1 (legal half): the two legal pages that exist before registration", () => {
   for (const { path, locale } of LEGAL_PAGES) {
     test(`${path} is 200 with one h1 and lang ${LANG[locale]}, a draft line and no form`, async ({
@@ -324,7 +349,7 @@ test.describe("T-01 / AC-1 (legal half): the two legal pages that exist before r
       await expect(page.locator("[data-fo-legal-draft-line]")).toHaveCount(1);
       await expect(page.locator("[data-fo-legal-toc] a")).not.toHaveCount(0);
       await expect(page.locator("main form, main input")).toHaveCount(0);
-      const body = await page.locator("body").innerText();
+      const body = cellsAsBlocks(await page.locator("body").innerText());
       expect(relayMatches(body, locale)).toEqual([]);
       for (const sentence of sentencesOf(
         await page.locator("main").innerText(),

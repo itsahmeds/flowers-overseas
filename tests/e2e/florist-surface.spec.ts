@@ -76,7 +76,6 @@ test.describe("the florist surface (spec 011 AC-22, T-22)", () => {
   }) => {
     for (const path of [
       "/demo/vendor-inbox",
-      "/demo/vendor-inbox/",
       "/demo/vendor-inbox/sign-in",
       "/demo/vendor-inbox/orders/6f1c2e0a-3b7d-4c55-9a1e-2d8f0b7c4e91",
       "/demo/vendor-inbox/api/auth/session",
@@ -85,6 +84,15 @@ test.describe("the florist surface (spec 011 AC-22, T-22)", () => {
       expect(response.status(), path).toBe(404);
       expect(response.headers()["location"], path).toBeUndefined();
     }
+    // The trailing-slash form is the site-wide rule, not a Phase 0 path (AC-2 lists three bare
+    // paths): spec 007 §14 A6 and `plan/02` §7 resolve a trailing slash by one permanent redirect
+    // to the bare URL (Next's 308; Cloudflare's 301 at the edge), which answers 404 above. Never a
+    // 200, and never a redirect anywhere else.
+    const slashed = await request.get("/demo/vendor-inbox/", {
+      maxRedirects: 0,
+    });
+    expect([301, 308]).toContain(slashed.status());
+    expect(slashed.headers()["location"]).toBe("/demo/vendor-inbox");
   });
 
   test("Auth.js's own endpoints answer 404 under the base path", async ({
@@ -271,15 +279,27 @@ test.describe("public pages and the florist surface (spec 026a AC-12, T-12)", ()
       [...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1] ?? "");
     const index = await request.get("/sitemap.xml");
     expect(index.status()).toBe(200);
-    const top = locs(await index.text());
-    const all = [...top];
-    for (const loc of top.filter((url) => url.endsWith(".xml"))) {
+    // Every level of the tree (index, locale index, child), as a crawler walks it.
+    const all: string[] = [];
+    const queue = locs(await index.text());
+    for (let loc = queue.shift(); loc !== undefined; loc = queue.shift()) {
+      all.push(loc);
+      if (!loc.endsWith(".xml")) continue;
       const child = await request.get(new URL(loc).pathname);
-      if (child.ok()) all.push(...locs(await child.text()));
+      expect(child.status(), loc).toBe(200);
+      queue.push(...locs(await child.text()));
     }
-    expect(all.length).toBeGreaterThan(0);
     expect(
       all.filter((url) => /^\/vendor(?:\/|$)/u.test(new URL(url).pathname)),
     ).toEqual([]);
+    // An empty tree is an answer only from a deployment that may not be indexed (spec 007 §6,
+    // §12; the rule `sitemap.spec.ts` applies): every preview and CI origin announces nothing and
+    // shuts `robots.txt`. So "empty" cannot be a broken builder passing this case. The indexing
+    // descriptor's sitemap and `robots.txt` are T-12's unit half (`tests/unit/florists-seo.test.ts`).
+    if (all.length === 0) {
+      const robots = await request.get("/robots.txt");
+      expect(robots.status()).toBe(200);
+      expect(await robots.text()).toMatch(/^Disallow: \/$/mu);
+    }
   });
 });

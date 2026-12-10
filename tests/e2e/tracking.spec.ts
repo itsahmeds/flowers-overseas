@@ -32,9 +32,20 @@ test.describe("tracking: the not-working page (AC-7, AC-12)", () => {
         expect(headers["cache-control"]).toContain("no-store");
         expect(headers["referrer-policy"]).toBe("no-referrer");
         await expect(page.locator("html")).toHaveAttribute("lang", locale.lang);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-          "content",
-          /noindex,\s*nofollow/u,
+        // Two robots metas: ours (`transactionalMetadata()`, `noindex,nofollow`) and the
+        // `noindex` Next 16 inserts for every `notFound()` thrown while the page streams
+        // (`next/dist/server/app-render/make-get-server-inserted-html.js`). A crawler obeys the
+        // union, so: exactly one carries ours, and none of them allows indexing.
+        const robots = await page
+          .locator('meta[name="robots"]')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("content") ?? ""),
+          );
+        expect(
+          robots.filter((content) => /noindex,\s*nofollow/u.test(content)),
+        ).toHaveLength(1);
+        expect(robots.filter((content) => !/noindex/u.test(content))).toEqual(
+          [],
         );
         await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
         await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);

@@ -450,13 +450,17 @@ const LISTINGS = JSON.parse(
 >;
 
 /**
- * T-17's paginated and sorted fixtures, served: page 2 and both sorts of the shop root and of a
- * country category over twelve products. Their `ItemList` must follow the slice and the order.
+ * T-17's paginated and sorted fixtures, served: page 2 and a sort of the shop root and of a
+ * country category. Their `ItemList` must follow the slice and the order. Since 24 per page (spec
+ * 008 AC-10 as amended by §14 A-founder-2026-10-24a; AC-29, AC-91; TASK-390) Poland's 15 roses
+ * are one page and their `?page=2` is a 404, so the paged category is the 50 mixed flowers
+ * (pages of 24, 24 and 2; `tests/e2e/listing-depth4-params.spec.ts`). A sort needs an order, not
+ * a second page, so the roses keep it.
  */
 const PARAMETERISED_LISTINGS = [
   "/en/poland/flowers?page=2",
   "/en/poland/flowers?sort=price-asc",
-  "/en-gb/poland/flowers/roses?page=2",
+  "/en-gb/poland/flowers/mixed-flowers?page=2",
   "/en-gb/poland/flowers/roses?sort=price-desc",
 ] as const;
 

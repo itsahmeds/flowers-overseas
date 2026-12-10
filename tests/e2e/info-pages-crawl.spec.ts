@@ -88,6 +88,24 @@ const IN_BODY: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
+ * Spec 048 AC-6 and §13 Q8 (approved; TASK-479): the help page links the business page, after
+ * §6's links. `content/pages/en/help.md` carries it and `en-gb` extends `en`; the `de` and `pl`
+ * help drafts do not list it yet (their link label waits on the translator).
+ */
+const BUSINESS: Readonly<Partial<Record<Locale, string>>> = {
+  en: "/en/corporate-flowers",
+  "en-gb": "/en-gb/corporate-flowers",
+};
+
+/** The in-body links `pageId` renders in `locale`, in authored order. */
+function inBody(locale: Locale, pageId: string): readonly string[] {
+  const links = IN_BODY[pageId] ?? [];
+  return pageId === "help" && BUSINESS[locale] !== undefined
+    ? [...links, "business"]
+    : links;
+}
+
+/**
  * The paths every unpublished `site-links.ts` route target would occupy in a locale (the rule of
  * `tests/e2e/links.spec.ts`): nothing on an info page may link to one.
  */
@@ -166,9 +184,10 @@ for (const locale of LOCALES) {
         const targets = await links.evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("data-fo-info-link") ?? ""),
         );
-        expect(targets).toEqual(IN_BODY[pageId]);
-        for (const to of IN_BODY[pageId] ?? []) {
-          const expected = PATHS[locale][to];
+        expect(targets).toEqual(inBody(locale, pageId));
+        for (const to of inBody(locale, pageId)) {
+          const expected =
+            to === "business" ? BUSINESS[locale] : PATHS[locale][to];
           if (expected === undefined) continue; // the destinations hub
           await expect(
             page.locator(`main [data-fo-info-link="${to}"]`),

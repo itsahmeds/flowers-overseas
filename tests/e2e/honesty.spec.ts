@@ -27,6 +27,8 @@ const LOCALES = ["/en", "/en-gb", "/de", "/pl"] as const;
 const FORBIDDEN: readonly {
   readonly name: string;
   readonly pattern: RegExp;
+  /** Matched within one rendered line (one block) rather than across the whole document. */
+  readonly withinLine?: true;
 }[] = [
   ...FORBIDDEN_REVIEW_SHAPES,
   {
@@ -39,12 +41,27 @@ const FORBIDDEN: readonly {
   },
   // "Blumen" is the German word for flowers and `/de` is drafted German (spec 003 §14 A15): a
   // German shop name is "Blumen" or "Blumenhaus" plus a capitalised name, matched case-sensitively
-  // (the unit half, `tests/unit/home-honesty.test.ts`, exercises both sides).
+  // (the unit half, `tests/unit/home-honesty.test.ts`, exercises both sides). Within one line:
+  // the `de` header's menu draws "Blumen" and "Anlässe" as two entries, which the collapsed
+  // document text reads as "Blumen Anlässe". A shop name is one phrase in one block.
   {
     name: "German shop name",
     pattern: /\bBlumen(?:haus)?\s+\p{Lu}\p{Ll}+/u,
+    withinLine: true,
   },
 ];
+
+/** The claims `text` (an `innerText`) makes, by name. */
+function offencesIn(text: string): readonly string[] {
+  const collapse = (value: string): string => value.replaceAll(/\s+/g, " ");
+  const whole = collapse(text);
+  const lines = text.split("\n").map(collapse);
+  return FORBIDDEN.filter(({ pattern, withinLine }) =>
+    withinLine === true
+      ? lines.some((line) => pattern.test(line))
+      : pattern.test(whole),
+  ).map(({ name }) => name);
+}
 
 test.describe("AC-15: nothing on a served page claims what we cannot support", () => {
   for (const path of LOCALES) {
@@ -56,14 +73,8 @@ test.describe("AC-15: nothing on a served page claims what we cannot support", (
 
       // The whole document, chrome included: the footer's trust slot, the header's utility strip
       // and the nine sections of the home.
-      const rendered = (await page.locator("body").innerText()).replaceAll(
-        /\s+/g,
-        " ",
-      );
-      const offences = FORBIDDEN.filter(({ pattern }) =>
-        pattern.test(rendered),
-      ).map(({ name }) => name);
-      expect(offences, rendered.slice(0, 400)).toEqual([]);
+      const text = await page.locator("body").innerText();
+      expect(offencesIn(text), text.slice(0, 400)).toEqual([]);
     });
 
     test(`${path} shows only photographs it has, and no star glyph or rating widget`, async ({
@@ -111,6 +122,16 @@ test.describe("AC-15: nothing on a served page claims what we cannot support", (
     });
   }
 
+  test("a German shop name is caught in one line and two menu entries are not one", () => {
+    expect(offencesIn("Suchen\nBlumen\nAnlässe\nSympathy")).toEqual([]);
+    expect(offencesIn("Gebunden von Blumenhaus Müller in Krakau")).toEqual([
+      "German shop name",
+    ]);
+    expect(offencesIn("Gebunden von Blumen Kowalski")).toEqual([
+      "German shop name",
+    ]);
+  });
+
   test("the footer's trust slot is empty and reserves no box", async ({
     page,
   }) => {
@@ -118,10 +139,8 @@ test.describe("AC-15: nothing on a served page claims what we cannot support", (
     const footer = page.locator("footer");
 
     await expect(footer).toHaveCount(1);
-    const rendered = (await footer.innerText()).replaceAll(/\s+/g, " ");
-    for (const { name, pattern } of FORBIDDEN) {
-      expect(pattern.test(rendered), `${name}: ${rendered}`).toBe(false);
-    }
+    const text = await footer.innerText();
+    expect(offencesIn(text), text).toEqual([]);
     await expect(footer.locator("img")).toHaveCount(0);
   });
 });
