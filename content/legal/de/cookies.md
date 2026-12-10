@@ -45,7 +45,7 @@ interim:
     - what-else-this-website-records
   heading: "Ihre personenbezogenen Daten"
 source: machine
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-10"
 ---
 
 ## Was ein Cookie ist {#what-a-cookie-is}
@@ -115,7 +115,7 @@ Ihre Cookie-Wahl, wie oben unter „Ihr Einwilligungsnachweis“ beschrieben.
 - **Wer sie verarbeitet:** Heute wird der Nachweis in unsere Hosting-Protokolle geschrieben, daher verarbeiten ihn die unter „Hosting- und Edge-Protokolle“ genannten Dienste.
 - **Wie lange:** Unsere Richtlinie sind fünf Jahre. Heute liegt der Nachweis in den Hosting-Protokollen und wird mit ihnen gelöscht, also früher.
 
-**Wohin diese Informationen gehen.** Die Hosting- und Edge-Protokolle können in die Vereinigten Staaten übermittelt werden, auf Grundlage der Auftragsverarbeitungsbedingungen der Anbieter, die sich auf das EU-US Data Privacy Framework und/oder die Standardvertragsklauseln der Europäischen Kommission stützen. Heute liegen die Einwilligungsnachweise in denselben Protokollen und folgen derselben Übermittlung. Fehlerberichte bleiben in der Region von Sentry in der Europäischen Union.
+**Wohin diese Informationen gehen.** Die Hosting- und Edge-Protokolle können in die Vereinigten Staaten übermittelt werden, auf Grundlage der Auftragsverarbeitungsbedingungen dieser Dienste, die sich auf das EU-US Data Privacy Framework und/oder die Standardvertragsklauseln der Europäischen Kommission stützen. Heute liegen die Einwilligungsnachweise in denselben Protokollen und folgen derselben Übermittlung. Fehlerberichte bleiben in der Region von Sentry in der Europäischen Union.
 
 **Ihre Rechte.** Sie können uns um eine Kopie dessen bitten, was wir über Sie speichern, uns bitten, es zu löschen, oder unserer Nutzung widersprechen. Rufen Sie uns an oder schreiben Sie uns auf WhatsApp unter {phone}.
 

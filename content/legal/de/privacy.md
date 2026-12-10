@@ -29,7 +29,7 @@ links:
   - to: imprint
     label: "Impressum"
 source: machine
-updatedAt: "2026-12-01"
+updatedAt: "2026-12-10"
 ---
 
 ## Wer verantwortlich ist {#who-is-responsible}
@@ -138,7 +138,7 @@ Sie können uns über die oben genannten Kontaktdaten fragen, was wir über Sie 
 
 ## Übermittlungen außerhalb der Europäischen Union {#transfers}
 
-Wir sind ein Unternehmen mit Sitz in den Vereinigten Staaten, und das gilt auch für mehrere der Unternehmen, die Daten für uns verarbeiten. Wo personenbezogene Daten in die Vereinigten Staaten gelangen, stützen sich die Auftragsverarbeitungsbedingungen der Anbieter auf das EU-US Data Privacy Framework und/oder die Standardvertragsklauseln der Europäischen Kommission. Fehlerberichte bleiben in der Region von Sentry in der Europäischen Union, und unsere Datenbank und unsere Dateien bleiben in der Europäischen Union.
+Wir sind ein Unternehmen mit Sitz in den Vereinigten Staaten, und das gilt auch für mehrere der Unternehmen, die Daten für uns verarbeiten. Wo personenbezogene Daten in die Vereinigten Staaten gelangen, stützen sich die Auftragsverarbeitungsbedingungen dieser Unternehmen auf das EU-US Data Privacy Framework und/oder die Standardvertragsklauseln der Europäischen Kommission. Fehlerberichte bleiben in der Region von Sentry in der Europäischen Union, und unsere Datenbank und unsere Dateien bleiben in der Europäischen Union.
 
 ## Wie lange wir sie aufbewahren {#retention}
 

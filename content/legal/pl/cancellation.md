@@ -20,7 +20,7 @@ links:
   - to: help
     label: "Pomoc i kontakt"
 source: machine
-updatedAt: "2026-10-25"
+updatedAt: "2026-12-10"
 ---
 
 ## Świeże kwiaty a prawo odstąpienia od umowy {#fresh-flowers}
@@ -41,7 +41,7 @@ Jeśli nie możemy doręczyć zamówienia, anulujemy je, zwracamy Państwu cał�
 
 ## Jak trafia do Państwa zwrot {#how-a-refund-reaches-you}
 
-Zwrot trafia na kartę lub portfel cyfrowy, którym Państwo zapłacili. Zlecamy go w dniu, w którym go uzgodnimy, a jeśli zwrot należy się z mocy prawa, wypłacamy go w ciągu 14 dni. To, jak szybko pojawi się na wyciągu, zależy od Państwa banku lub dostawcy portfela.
+Zwrot trafia na kartę lub portfel cyfrowy, którym Państwo zapłacili. Zlecamy go w dniu, w którym go uzgodnimy, a jeśli zwrot należy się z mocy prawa, wypłacamy go w ciągu 14 dni. To, jak szybko pojawi się na wyciągu, zależy od Państwa banku lub operatora portfela.
 
 ## Dodatki, które nie więdną {#add-ons}
 

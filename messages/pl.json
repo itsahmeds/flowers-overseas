@@ -594,6 +594,7 @@
     "error": {
       "addonUnavailable": "Ten dodatek nie jest dostępny przy tej dostawie. Usuń go.",
       "countryInvalid": "Wybierz kraj z listy.",
+      "dateGone": "Wybrana data dostawy nie jest już dostępna. Zacznij od nowa i wybierz inną datę.",
       "dateInvalid": "Wybierz datę z kalendarza.",
       "emailInvalid": "Wpisz adres e-mail w formacie name@example.com.",
       "invalidCharacters": "Usuń znaki specjalne z tego tekstu.",
@@ -604,8 +605,7 @@
       "summaryItem": "{field}: {message}",
       "summaryTitle": "Sprawdź te dane",
       "tooLong": "Skróć to do najwyżej {max} znaków.",
-      "unable": "Nie udało się złożyć tego zamówienia. Sprawdź dane i spróbuj ponownie.",
-      "dateGone": "Wybrana data dostawy nie jest już dostępna. Zacznij od nowa i wybierz inną datę."
+      "unable": "Nie udało się złożyć tego zamówienia. Sprawdź dane i spróbuj ponownie."
     },
     "expired": {
       "link": "Wybierz kwiaty",
@@ -1427,7 +1427,6 @@
       "noDelivery": "Bez dostaw",
       "notSet": "Na ten dzień nie ustawiono liczby, więc tego dnia nie przyjdą zamówienia.",
       "range": "Najbliższe 60 dni",
-      "shops": "Twoje kwiaciarnie",
       "refused": {
         "belowCommitted": "{committed, plural, one {Masz już # zamówienie na ten dzień, więc liczba nie może być niższa niż #.} few {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.} many {Masz już # zamówień na ten dzień, więc liczba nie może być niższa niż #.} other {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.}}",
         "dayOffHasOrders": "Masz już zamówienia na ten dzień, więc nie może to być dzień wolny. Aby to omówić, zadzwoń do nas: {support}."
@@ -1437,6 +1436,7 @@
       "setByYou": "Ustawione przez Ciebie",
       "setNumber": "Ustaw liczbę",
       "setNumberLabel": "Ustaw liczbę, {date}",
+      "shops": "Twoje kwiaciarnie",
       "title": "Twoje dni",
       "usual": {
         "belowCommitted": "{committed, plural, one {Masz już # zamówienie na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} few {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} many {Masz już # zamówień na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.} other {Masz już # zamówienia na nadchodzący dzień ze zwykłą liczbą, więc nie może ona być niższa niż #.}}",

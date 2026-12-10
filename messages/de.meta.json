@@ -1811,6 +1811,10 @@
     "source": "machine",
     "sourceHash": "42e90f098f79ee02efdddb4f675c701bd64f082f05aefec4c5024bdd53daf715"
   },
+  "checkout.error.dateGone": {
+    "source": "machine",
+    "sourceHash": "980bf92a71fcdc46733ab3276d0511a34310b503bf486220c0313fff3943b17a"
+  },
   "checkout.error.dateInvalid": {
     "source": "machine",
     "sourceHash": "c877dfc89c9eb28c1427b49b2203afc21f50c19c7d99d1ec5ede9e87033d4755"
@@ -1854,10 +1858,6 @@
   "checkout.error.unable": {
     "source": "machine",
     "sourceHash": "959f8fba8fd2455f9549d4c31a72e5a38a7e19d7dd59ac7de689e9d1ff01fa30"
-  },
-  "checkout.error.dateGone": {
-    "source": "machine",
-    "sourceHash": "980bf92a71fcdc46733ab3276d0511a34310b503bf486220c0313fff3943b17a"
   },
   "checkout.expired.link": {
     "source": "machine",
@@ -4007,10 +4007,6 @@
     "source": "machine",
     "sourceHash": "71641d1ef3b1d48d60490ce5949b34f9581c2264c23d98a9f3be87dd93a8188c"
   },
-  "florist.days.shops": {
-    "source": "machine",
-    "sourceHash": "5f9c897390afe29835930c56d3b972c770b2d8955fe8e57bcb2afe892ae2adca"
-  },
   "florist.days.refused.belowCommitted": {
     "source": "machine",
     "sourceHash": "2979d9feaf94a44a8ac53918076594ca9b1d6227244b32c4489fcea0295ff82e"
@@ -4038,6 +4034,10 @@
   "florist.days.setNumberLabel": {
     "source": "machine",
     "sourceHash": "5b08a9f8e45b1ac570e3d5d15f631b76b03fb9288d496ac62cd51e478e72fb40"
+  },
+  "florist.days.shops": {
+    "source": "machine",
+    "sourceHash": "5f9c897390afe29835930c56d3b972c770b2d8955fe8e57bcb2afe892ae2adca"
   },
   "florist.days.title": {
     "source": "machine",
@@ -6904,25 +6904,25 @@
     "source": "machine",
     "sourceHash": "1b148230f760732d22bd05d78aee2759c6a9f3fdbe03eaf3416b1cbcc443373b"
   },
-  "waitlist.stopped": {
+  "waitlist.link.confirmSubmit": {
     "source": "machine",
-    "sourceHash": "ce1b9c7ddb6010b613f58410164b46a0cdaae0cd782d17b1c0306515275387d2"
+    "sourceHash": "cf2f7beb21bdab32d49b9b43eccfe2de8483966f5339c360e1946a24727f7813"
   },
   "waitlist.link.confirmTitle": {
     "source": "machine",
     "sourceHash": "711e4296e4cd7b78bdbbd8b77c3a81157a1d8f73d1523d6428e78f92f494bc0f"
   },
-  "waitlist.link.confirmSubmit": {
+  "waitlist.link.stopSubmit": {
     "source": "machine",
-    "sourceHash": "cf2f7beb21bdab32d49b9b43eccfe2de8483966f5339c360e1946a24727f7813"
+    "sourceHash": "3e92efb7664f0255ffce2ed60d7eb423059101cbca4b2e2d55e3871aba70ae63"
   },
   "waitlist.link.stopTitle": {
     "source": "machine",
     "sourceHash": "49812caeeabd28c3904ab3b722f71b6141ed44dfed180970f811f222332272ad"
   },
-  "waitlist.link.stopSubmit": {
+  "waitlist.stopped": {
     "source": "machine",
-    "sourceHash": "3e92efb7664f0255ffce2ed60d7eb423059101cbca4b2e2d55e3871aba70ae63"
+    "sourceHash": "ce1b9c7ddb6010b613f58410164b46a0cdaae0cd782d17b1c0306515275387d2"
   },
   "waitlist.submit": {
     "source": "machine",

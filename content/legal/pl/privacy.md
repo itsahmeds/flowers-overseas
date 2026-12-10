@@ -29,7 +29,7 @@ links:
   - to: imprint
     label: "Dane firmy"
 source: machine
-updatedAt: "2026-12-01"
+updatedAt: "2026-12-10"
 ---
 
 ## Kto jest odpowiedzialny {#who-is-responsible}
@@ -42,7 +42,7 @@ We wszystkich sprawach dotyczących Państwa danych osobowych prosimy zadzwonić
 
 Nie przyjmujemy jeszcze zamówień, więc dziś ta strona przetwarza bardzo niewiele.
 
-### Logi hostingu i sieci brzegowej
+### Logi hostingu i serwerów brzegowych
 
 Gdy otwierają Państwo stronę, usługi, które ją hostują i dostarczają, zapisują techniczne szczegóły żądania: adres IP, identyfikator przeglądarki (user agent), godzinę, adres strony i odpowiedź serwera. Wykorzystujemy je, aby udostępniać stronę i ją chronić. Podstawa prawna: nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO). Przetwarzają je Railway, który uruchamia stronę, Cloudflare, który ją dostarcza i chroni, oraz Vercel, dopóki pozostaje naszym hostingiem zapasowym, każdy przez okres, w którym przechowuje swoje logi w używanym przez nas planie.
 
@@ -71,7 +71,7 @@ Nasza baza danych, prowadzona przez Neon we Frankfurcie, oraz przechowywanie pli
 Ta część opisuje przyszłość: nic z tego jeszcze się nie dzieje.
 
 - **Państwa dane** (imię i nazwisko, adres e-mail, numer telefonu i kraj), aby przyjąć, potwierdzić i doręczyć zamówienie. Podstawa prawna: umowa z Państwem (art. 6 ust. 1 lit. b RODO). Dokumentację faktur przechowujemy tak długo, jak wymagają tego przepisy rachunkowe; pozostałe dane osobowe są pseudonimizowane po trzech latach.
-- **Płatność.** Dane karty trafiają bezpośrednio do naszego dostawcy płatności i nigdy do nas nie docierają. Przechowujemy tylko identyfikator płatności.
+- **Płatność.** Dane karty trafiają bezpośrednio do naszego operatora płatności i nigdy do nas nie docierają. Przechowujemy tylko identyfikator płatności.
 - **Dane odbiorcy** (imię i nazwisko, adres, numer telefonu i wiadomość na karcie), aby doręczyć prezent. Podstawa prawna: prawnie uzasadniony interes, Państwa i nasz, w doręczeniu prezentu (art. 6 ust. 1 lit. f RODO).
 - **Zdjęcie z doręczenia**, jako potwierdzenie doręczenia dla Państwa. Przechowywane przez dwa lata.
 
@@ -103,7 +103,7 @@ Kody adresu e-mail i karty oraz wyniki przechowujemy przez 12 miesięcy, a kod a
 
 ### Jak działa sprawdzenie
 
-Sprawdzenie dotyczy zamówienia: na przykład tego, ile kart lub adresów e-mail jest używanych razem, do ilu odbiorców jeden kupujący wysyła w krótkim czasie, pierwszego dużego zamówienia, zamówienia na ten sam dzień oraz oceny ryzyka płatności, którą przygotowuje nasz dostawca płatności Stripe. Żaden pojedynczy fakt nie decyduje sam. Kraj karty, kraj kupującego i kraj odbiorcy nigdy same nie przemawiają przeciwko zamówieniu.
+Sprawdzenie dotyczy zamówienia: na przykład tego, ile kart lub adresów e-mail jest używanych razem, do ilu odbiorców jeden kupujący wysyła w krótkim czasie, pierwszego dużego zamówienia, zamówienia na ten sam dzień oraz oceny ryzyka płatności, którą przygotowuje nasz operator płatności Stripe. Żaden pojedynczy fakt nie decyduje sam. Kraj karty, kraj kupującego i kraj odbiorcy nigdy same nie przemawiają przeciwko zamówieniu.
 
 Większość zamówień jest realizowana od razu. Niektóre zamówienia ogląda osoba z naszego zespołu, zanim zostaną zrealizowane, i to ona decyduje. Dzień doręczenia pozostaje ten sam.
 
@@ -122,7 +122,7 @@ Mogą Państwo poprosić, aby każdą z tych decyzji obejrzała osoba, przedstaw
 
 Ktoś zamówił dla Państwa kwiaty na naszej stronie i podał nam Państwa imię i nazwisko, adres i numer telefonu, aby nasz florysta mógł je doręczyć i w razie potrzeby do Państwa zadzwonić. Wykorzystujemy te dane wyłącznie do doręczenia prezentu, przekazujemy je tylko floryście, który go doręcza, i nigdy nie używamy ich do celów marketingowych. Usuwamy je lub pseudonimizujemy 90 dni po doręczeniu. Aby sprawdzić płatność pod kątem oszustw, przechowujemy też przez 90 dni zakodowaną postać Państwa adresu, z której nie można odczytać adresu.
 
-Jeśli płatność za Państwa prezent zostanie zakwestionowana w banku, przekazujemy Państwa imię i nazwisko, adres doręczenia i zdjęcie z doręczenia naszemu dostawcy płatności Stripe, a za jego pośrednictwem organizacji kartowej (na przykład Visa lub Mastercard) i bankowi, który wydał kartę, aby wykazać, że prezent został doręczony. Podstawa prawna: nasz prawnie uzasadniony interes w obronie przed roszczeniem (art. 6 ust. 1 lit. f RODO).
+Jeśli płatność za Państwa prezent zostanie zakwestionowana w banku, przekazujemy Państwa imię i nazwisko, adres doręczenia i zdjęcie z doręczenia naszemu operatorowi płatności Stripe, a przez Stripe organizacji kartowej (na przykład Visa lub Mastercard) i bankowi, który wydał kartę, aby wykazać, że prezent został doręczony. Podstawa prawna: nasz prawnie uzasadniony interes w obronie przed roszczeniem (art. 6 ust. 1 lit. f RODO).
 
 Korzystając z podanych wyżej danych kontaktowych, mogą Państwo zapytać nas, co o Państwu przechowujemy, lub poprosić o usunięcie tych danych.
 
@@ -138,7 +138,7 @@ Korzystając z podanych wyżej danych kontaktowych, mogą Państwo zapytać nas,
 
 ## Przekazywanie danych poza Unię Europejską {#transfers}
 
-Jesteśmy firmą z siedzibą w Stanach Zjednoczonych, podobnie jak kilka firm, które przetwarzają dla nas dane. Gdy dane osobowe trafiają do Stanów Zjednoczonych, warunki przetwarzania danych dostawców opierają się na ramach ochrony danych UE-USA (EU-US Data Privacy Framework) lub standardowych klauzulach umownych Komisji Europejskiej. Raporty o błędach pozostają w regionie Sentry w Unii Europejskiej, a nasza baza danych i pliki pozostają w Unii Europejskiej.
+Jesteśmy firmą z siedzibą w Stanach Zjednoczonych, podobnie jak kilka firm, które przetwarzają dla nas dane. Gdy dane osobowe trafiają do Stanów Zjednoczonych, warunki przetwarzania danych tych firm opierają się na ramach ochrony danych UE-USA (EU-US Data Privacy Framework) lub standardowych klauzulach umownych Komisji Europejskiej. Raporty o błędach pozostają w regionie Sentry w Unii Europejskiej, a nasza baza danych i pliki pozostają w Unii Europejskiej.
 
 ## Jak długo je przechowujemy {#retention}
 

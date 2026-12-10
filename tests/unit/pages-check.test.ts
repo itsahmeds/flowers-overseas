@@ -807,7 +807,7 @@ describe("pages:check, continued", () => {
     expect(table).toContain(
       "| page | locale | reviewed | in force | lawyer reviewed |",
     );
-    expect(table).toContain("| guarantee | en | false |  |  |");
+    expect(table).toContain("| guarantee | en | true |  |  |");
     expect(table).toContain("| guarantee | en-gb | extends en | | |");
   });
 
