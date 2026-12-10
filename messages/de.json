@@ -604,7 +604,8 @@
       "summaryItem": "{field}: {message}",
       "summaryTitle": "Bitte prüfen Sie diese Angaben",
       "tooLong": "Bitte kürzen Sie den Text auf höchstens {max} Zeichen.",
-      "unable": "Wir konnten diese Bestellung nicht aufgeben. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut."
+      "unable": "Wir konnten diese Bestellung nicht aufgeben. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
+      "dateGone": "Das gewählte Lieferdatum ist nicht mehr verfügbar. Bitte beginnen Sie erneut und wählen Sie ein anderes Datum."
     },
     "expired": {
       "link": "Blumen aussuchen",

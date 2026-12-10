@@ -117,6 +117,8 @@ const MESSAGE_KEYS = [
   // Spec 014 AC-4: the processor changed between step 4's render and the press.
   "payments.error.methodsChanged",
   "checkout.error.unable",
+  // TASK-581: a retry after the delivery date's cutoff confirms nothing.
+  "checkout.error.dateGone",
 ] as const;
 
 /** Spec 014 AC-4 (TASK-502): the message step 4 announces after a processor change. */

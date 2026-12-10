@@ -1137,7 +1137,8 @@
       "addonUnavailable": "This extra is not available for this delivery. Please remove it.",
       "countryInvalid": "Please choose a country from the list.",
       "invalidCharacters": "Please remove the special characters from this text.",
-      "unable": "We could not place this order. Please check the details and try again."
+      "unable": "We could not place this order. Please check the details and try again.",
+      "dateGone": "The delivery date you chose is no longer available. Please start again and choose another date."
     },
     "basket": {
       "title": "Your <em>basket</em>",
