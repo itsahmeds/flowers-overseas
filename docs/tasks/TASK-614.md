@@ -45,11 +45,26 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: all 22 reds re-proved on main c63056241 (7 files). Sitemap fixtures regenerated (data-driven lastmod, no clock); de/pl catalogues re-sorted by `i18n:draft`; `REREVIEW_269` pin dropped; qa-sweep runbook indexed and email-free; de/pl legal drafts reworded; guarantee row reads `true`. PR 811.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/811. Every finding was real and is fixed at
+its cause: (1) sitemap `<lastmod>` follows the newest approved message day in the review ledger
+(TASK-608's three 2026-12-10 records), not the wall clock (no `Date.now`/`new Date()` in the
+path), so the fixtures were regenerated with `UPDATE_SEO_FIXTURES=1` (only `<lastmod>` moved);
+(2) `messages/{de,pl}` held five hand-appended keys out of sort order, re-sorted by
+`i18n:draft` with identical parsed contents; (3) TASK-572 had re-recorded `occasion:apology`, so
+the stale `REREVIEW_269` exemption was removed and every en-gb override is held to the en hash
+(mutation of the hash goes red); (4) `qa-sweep.md` is indexed and names its people by
+`QA_PEOPLE` instead of addresses; (5) the de/pl legal machine drafts drop `Anbieter`, `dostawc`,
+`sieci`, `pośrednic` for neutral words that say what the en source says ("provider" in en is not
+banned, so no escalation); their `version` stays the en version (spec 041 AC-23) and the corpus
+was regenerated (`src/modules/content/corpus.generated.ts`, a generated file outside the "Only
+touch" list, noted in the PR); (6) the guarantee `en` row reads `true` because TASK-576 attested
+the page. No tests added: each fix turns an existing red test green. 7 originally red files
+362/362; legal neighbours 448/448; typecheck, lint, format:check, i18n:check, check:no-db,
+codebase:map --check all exit 0. Nothing handed on.
