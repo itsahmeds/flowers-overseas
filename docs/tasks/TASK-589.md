@@ -74,13 +74,6 @@ here.
 
 - 2026-12-10: PAUSED (battery). Done: shared `TOKEN_PATH_ROUTES` + `scrubPathTokens`/`redactPath` in `src/lib/url-tokens.ts`, proxy's 5 log sites use `redactPath`, `PRIVATE_ROUTES` gains plan/review/invite/api unsubscribe; tests in `tests/unit/url-tokens.test.ts` and `tests/unit/proxy.test.ts` were red before, 98 green after (plus referral, ga4, sentry suites green) before the last test-type fix. Next: re-run the two test files, lint, format:check, i18n:check, check:no-db, codebase:map --check, mutation proofs, draft PR, ## Self-review, `## Result`, TASKS row in_review. Carry-forward to note: GA4 `["plan", ":token"]` also matches `/{locale}/plan/cancel` (location.ts has no literal exception; out of this task's files).
 
-## Result
-
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-PR #762. Both findings were re-proved on main (the new tests: 71 red before the fix). One list, `TOKEN_PATH_ROUTES` in `src/lib/url-tokens.ts`, drives three outputs. The proxy logs `redactPath(path)` at all 5 log sites; it also decodes `%2F` and double-encoded paths. Sentry gets the scrubbed path through `scrubUrlTokens`. GA4's `PRIVATE_ROUTES` gains plan, review, invite and the API unsubscribe link, with a test that keeps it matching the list. A drift test checks that every `[token]`/`[code]` route folder is in the list. Unit tests: `url-tokens.test.ts` 82 green (about 60 new), `proxy.test.ts` 20 green (10 new). The referral, ga4-server, page-payload, search-privacy and both Sentry suites are green. Cheap gates (typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check) exit 0. I ran no build and no browser gate: nothing visual changed. The plan/cancel GA4 misreport is a carry-forward.
-
 ## Self-review
 
 **Re-proved on main first:** the new tests ran against the unchanged code before the fix: 71 failed across `tests/unit/url-tokens.test.ts` and `tests/unit/proxy.test.ts`. Both findings are real.
@@ -111,3 +104,9 @@ PR #762. Both findings were re-proved on main (the new tests: 71 red before the 
 
 **Carry-forward (not fixed, outside this task's files):** GA4's `["plan", ":token"]` also matches `/{locale}/plan/cancel`, because `src/modules/analytics/location.ts` has no literal exception. So the cancel page is sent as `/plan/:token` with its page_type in place of its title. That is privacy-safe but misreported.
 
+## Result
+
+What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
+(budgets, counts), and anything handed to a later task.
+
+PR #762. Both findings were re-proved on main (the new tests: 71 red before the fix). One list, `TOKEN_PATH_ROUTES` in `src/lib/url-tokens.ts`, drives three outputs. The proxy logs `redactPath(path)` at all 5 log sites; it also decodes `%2F` and double-encoded paths. Sentry gets the scrubbed path through `scrubUrlTokens`. GA4's `PRIVATE_ROUTES` gains plan, review, invite and the API unsubscribe link, with a test that keeps it matching the list. A drift test checks that every `[token]`/`[code]` route folder is in the list. Unit tests: `url-tokens.test.ts` 82 green (about 60 new), `proxy.test.ts` 20 green (10 new). The referral, ga4-server, page-payload, search-privacy and both Sentry suites are green. Cheap gates (typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check) exit 0. I ran no build and no browser gate: nothing visual changed. The plan/cancel GA4 misreport is a carry-forward.
