@@ -30,7 +30,16 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-10, to the orchestrator: the slim language bar stands in front of the flip.** Spec 003
+  §14 A-founder-2026-10-19d clause 4 (the founder's "yes yes", 2026-10-19) makes "the slim bar is
+  built" a guard on showing `de` or `pl`: the task that shows them builds the one-line bar
+  (`docs/design/wireframes/language-bar-{desktop,mobile}.dc.html`) and takes the modal language
+  dialog off the visitor's path in the same PR as the flip, or before it. A-orchestrator-2026-12-10c
+  replaces A-founder-2026-10-14c clause 4's first guard (by AC-55) and withdraws its second (A15's
+  gate), but does not touch this third one, and no bar exists in `src/` (TASK-280: "the slim bar
+  itself waits for the task that shows de or pl"). Building it is frontend work outside this
+  brief's fence, so `shown` stays `false` here. Question: a new row for the bar (frontend, boards
+  above) that merges before a one-line flip PR, or a ruling that the bar is not needed? **Open.**
 
 ## Progress
 
