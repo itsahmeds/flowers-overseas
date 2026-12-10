@@ -149,7 +149,9 @@ describe("the info pages' schema fixtures are their own documents (AC-19, T-19)"
   it("covers every page the shared route serves in each launch locale, de and pl drafts included", () => {
     // Spec 041's seven, spec 011's landing and walkthrough, spec 022a's review policy, the
     // referral terms, and spec 048's business page, which has no de or pl file yet (TASK-434).
-    const expected = { en: 12, "en-gb": 12, de: 11, pl: 11 } as const;
+    // Plus the imprint, terms and privacy since the committed identity carried the support
+    // mailbox (TASK-624, DEC-2).
+    const expected = { en: 15, "en-gb": 15, de: 14, pl: 14 } as const;
     for (const locale of LOCALES) {
       expect(SCHEMA_FIXTURES[`info-pages-${locale}.json`], locale).toHaveLength(
         expected[locale],
@@ -176,11 +178,15 @@ describe("the info pages' hreflang fixture (AC-18)", () => {
     ).toStrictEqual(HREFLANG_FIXTURE);
   });
 
-  it("holds the twenty-two English pages and no de or pl URL anywhere", () => {
-    // Eleven per English locale: the referral terms are `hreflang: false` (TASK-434), and the
+  it("holds the twenty-eight English pages and no de or pl URL anywhere", () => {
+    // Fourteen per English locale: the referral terms are `hreflang: false` (TASK-434), and the
     // florists' landing clusters only once its file is reviewed (spec 011 §6), which TASK-576
-    // recorded for `en` (en-gb extends it).
-    expect(HREFLANG_FIXTURE.pages).toHaveLength(22);
+    // recorded for `en` (en-gb extends it). The imprint, terms and privacy joined when the
+    // committed identity carried the support mailbox (TASK-624, DEC-2).
+    expect(HREFLANG_FIXTURE.pages).toHaveLength(28);
+    expect(HREFLANG_FIXTURE.pages.map((page) => page.url)).toContain(
+      "https://flowersoverseas.com/en/imprint",
+    );
     expect(HREFLANG_FIXTURE.pages.map((page) => page.url)).toContain(
       "https://flowersoverseas.com/en-gb/for-florists",
     );

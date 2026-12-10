@@ -81,6 +81,15 @@ const REGISTERED: Company = CompanySchema.parse({
   vatId: "PL1234567890",
 });
 const WITH_COMPANY = { company: REGISTERED } as const;
+/**
+ * The committed identity without its support mailbox (the state before TASK-624, DEC-2): the
+ * imprint, terms and privacy do not exist, so the cookie notice carries its interim sections.
+ */
+const NO_MAILBOX: Company = CompanySchema.parse({
+  ...COMPANY,
+  supportEmail: undefined,
+});
+const WITHOUT_MAILBOX = { company: NO_MAILBOX } as const;
 
 const INDEXING: DeploymentDescriptor = {
   environment: "production",
@@ -171,22 +180,26 @@ function sectionText(legal: LegalDocumentView, id: string): string {
 }
 
 describe("T-02 / AC-2: imprint, terms and privacy wait for the complete trader identity", () => {
-  it("their files are committed in en and en-gb, yet none exists on the committed config", () => {
-    for (const locale of ENGLISH) {
+  it("DEC-2 (TASK-624): with the support mailbox committed, all three exist in every locale and print it", () => {
+    // The founder, 2026-12-10: "adam@flowersoverseas.com - is current". Before TASK-624 the
+    // committed config had no `supportEmail`, so none of the three existed (this case was red).
+    expect(isTraderIdentityComplete()).toBe(true);
+    const supportEmail = COMPANY.supportEmail;
+    if (supportEmail === undefined) throw new Error("no committed mailbox");
+    for (const locale of LOCALES) {
       for (const pageId of GATED) {
         expect(
           FILES.some((file) => file.path === `legal/${locale}/${pageId}.md`),
           `${locale} ${pageId} file`,
         ).toBe(true);
-      }
-    }
-    expect(isTraderIdentityComplete()).toBe(false);
-    for (const locale of LOCALES) {
-      for (const pageId of GATED) {
         expect(infoPageExists(pageId, locale), `${pageId} ${locale}`).toBe(
-          false,
+          true,
         );
-        expect(legalDocumentView(pageId, locale)).toBeUndefined();
+        const html = render(
+          <LegalDocumentPage view={view(pageId, locale)} />,
+          locale,
+        );
+        expect(html, `${pageId} ${locale}`).toContain(supportEmail);
       }
     }
   });
@@ -227,16 +240,23 @@ describe("T-02 / AC-2: imprint, terms and privacy wait for the complete trader i
     for (const locale of ENGLISH) {
       expect(paths.has(`/${locale}/legal/cookies`), locale).toBe(true);
       expect(paths.has(`/${locale}/legal/cancellation`), locale).toBe(true);
-      expect(paths.has(`/${locale}/legal/terms`), locale).toBe(false);
-      expect(paths.has(`/${locale}/legal/privacy`), locale).toBe(false);
+      // Prebuilt since the committed identity carried the mailbox (TASK-624, DEC-2).
+      expect(paths.has(`/${locale}/legal/terms`), locale).toBe(true);
+      expect(paths.has(`/${locale}/legal/privacy`), locale).toBe(true);
     }
+    expect(paths.has("/en/legal/nope")).toBe(false);
     const listed = listInfoPages().map(
       (page) => `${page.pageId} ${page.locale}`,
     );
     expect(listed).toEqual(
-      expect.arrayContaining(["cookies en", "cancellation en-gb"]),
+      expect.arrayContaining([
+        "cookies en",
+        "cancellation en-gb",
+        "imprint en",
+        "terms en-gb",
+        "privacy pl",
+      ]),
     );
-    expect(listed.some((entry) => entry.startsWith("imprint"))).toBe(false);
   });
 });
 
@@ -365,12 +385,12 @@ describe("T-10 / AC-10: version, regime, contents and change log", () => {
   it.each(["terms", "privacy", "cookies", "cancellation"] as const)(
     "%s: the contents are exactly the ## headings, in order, linking to their anchors",
     (pageId) => {
-      // Terms and privacy exist only under a complete identity; the cookie notice is read as it
-      // ships, with its interim sections (under the identity they give way to one link).
+      // The cookie notice is read without the mailbox, with its interim sections (under the
+      // committed identity they give way to one link, TASK-624).
       const legal = view(
         pageId,
         "en",
-        pageId === "terms" || pageId === "privacy" ? WITH_COMPANY : {},
+        pageId === "cookies" ? WITHOUT_MAILBOX : {},
       );
       const expected = headingsOf(`legal/en/${pageId}.md`);
       expect(expected.length).toBeGreaterThan(1);
@@ -669,7 +689,7 @@ describe("T-17 / AC-17: a legal page also needs lawyerReviewed to be indexed", (
 });
 
 describe("T-21 / AC-21: the legal links in the footer", () => {
-  it("every launch locale links cookies and withdrawal and refunds at its own path; no locale links imprint, terms or privacy", () => {
+  it("every launch locale links cookies, withdrawal and refunds, imprint, terms and privacy at its own path", () => {
     const paths: Readonly<
       Record<string, { cookies: string; cancellation: string }>
     > = {
@@ -703,8 +723,9 @@ describe("T-21 / AC-21: the legal links in the footer", () => {
       expect(hrefs.get("withdrawal-and-refunds"), locale).toBe(
         paths[locale]?.cancellation,
       );
-      for (const id of ["imprint", "terms", "privacy"]) {
-        expect(hrefs.get(id), `${locale} ${id}`).toBeUndefined();
+      // Linked since the committed identity carried the mailbox (TASK-624, DEC-2).
+      for (const id of GATED) {
+        expect(hrefs.get(id), `${locale} ${id}`).toBe(infoPagePath(id, locale));
       }
     }
   });
@@ -784,11 +805,16 @@ describe("QA-06 (TASK-532): the three gated pages go live in every locale by dat
     }
   });
 
-  it("the committed identity keeps all three out of every footer (the switch is the data)", () => {
+  it("an identity without the mailbox keeps all three out of every footer; the committed one links them (the switch is the data)", () => {
     for (const locale of LOCALES) {
-      const hrefs = footerHrefs(locale, {});
+      const without = footerHrefs(locale, WITHOUT_MAILBOX);
+      const committed = footerHrefs(locale, {});
       for (const pageId of GATED) {
-        expect(hrefs.get(pageId), `${locale} ${pageId}`).toBeUndefined();
+        expect(without.get(pageId), `${locale} ${pageId}`).toBeUndefined();
+        // TASK-624 (DEC-2): the committed identity carries the mailbox.
+        expect(committed.get(pageId), `${locale} ${pageId}`).toBe(
+          PATHS[locale][pageId],
+        );
       }
     }
   });
@@ -862,7 +888,7 @@ describe("T-25 / AC-25: the notices name every processor the RoPA names", () => 
     );
     for (const locale of ENGLISH) {
       const section = sectionText(
-        view("cookies", locale),
+        view("cookies", locale, WITHOUT_MAILBOX),
         "what-else-this-website-records",
       );
       for (const name of processors) {
@@ -879,9 +905,11 @@ describe("T-25 / AC-25: the notices name every processor the RoPA names", () => 
       }),
     );
     const section = sectionText(
-      view("cookies", "en", { provider }),
+      view("cookies", "en", { provider, ...WITHOUT_MAILBOX }),
       "what-else-this-website-records",
     );
+    // The control: the section is there, so the absence is the mutation's, not the gate's.
+    expect(section).toContain("Railway");
     expect(section).not.toContain("Sentry");
   });
 });
@@ -933,7 +961,7 @@ describe("T-31 / AC-29: who is responsible, until the privacy notice exists", ()
   });
 
   it("the cookie notice carries the two interim sections while the privacy notice is absent", () => {
-    const cookies = view("cookies", "en");
+    const cookies = view("cookies", "en", WITHOUT_MAILBOX);
     const ids = cookies.sections.map((section) => section.id);
     expect(ids).toContain("who-is-responsible");
     expect(ids).toContain("what-else-this-website-records");
@@ -951,7 +979,7 @@ describe("T-31 / AC-29: who is responsible, until the privacy notice exists", ()
   it("states purpose and basis per record, the US transfer and its safeguard, and the complaint line", () => {
     for (const locale of ENGLISH) {
       const section = sectionText(
-        view("cookies", locale),
+        view("cookies", locale, WITHOUT_MAILBOX),
         "what-else-this-website-records",
       );
       const record = (heading: string, next: string | undefined) =>
@@ -988,7 +1016,8 @@ describe("T-31 / AC-29: who is responsible, until the privacy notice exists", ()
   });
 
   it("once the privacy notice exists, one link replaces the two sections", () => {
-    const cookies = view("cookies", "en", WITH_COMPANY);
+    // The committed identity since TASK-624 (DEC-2).
+    const cookies = view("cookies", "en");
     const ids = cookies.sections.map((section) => section.id);
     expect(ids).not.toContain("who-is-responsible");
     expect(ids).not.toContain("what-else-this-website-records");

@@ -95,13 +95,15 @@ test.describe("T-01 / AC-1: the trust pages exist, and nothing else does", () =>
       ],
     };
     for (const segment of segments[locale] ?? []) {
-      test(`/${locale}/${segment} is 404 while the company is not registered`, async ({
+      // The committed trader identity is complete since TASK-624 (DEC-2: the support mailbox),
+      // so the three gated pages are served (AC-2).
+      test(`/${locale}/${segment} is 200 now the trader identity is complete`, async ({
         request,
       }) => {
         const response = await request.get(`/${locale}/${segment}`, {
           maxRedirects: 0,
         });
-        expect(response.status()).toBe(404);
+        expect(response.status()).toBe(200);
       });
     }
   }
@@ -181,7 +183,7 @@ test.describe("T-24 / AC-24: one response for every visitor", () => {
 });
 
 test.describe("AC-21: the footer and the home link to the pages", () => {
-  test("the en footer links the four trust pages and no imprint, terms or privacy", async ({
+  test("the en footer links the four trust pages, the imprint, terms and privacy", async ({
     page,
   }) => {
     await page.goto("/en");
@@ -191,15 +193,12 @@ test.describe("AC-21: the footer and the home link to the pages", () => {
       "/en/guarantee",
       "/en/help",
       "/en/delivery",
-    ]) {
-      await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
-    }
-    for (const href of [
+      // Since TASK-624 (DEC-2).
       "/en/imprint",
       "/en/legal/terms",
       "/en/legal/privacy",
     ]) {
-      await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(0);
+      await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
     await expect(
       page.locator('[data-fo-faq-all-topics][href="/en/help"]'),
@@ -214,6 +213,9 @@ test.describe("AC-21: the footer and the home link to the pages", () => {
       "/de/lieferung-und-zahlung",
       "/de/rechtliches/cookies",
       "/de/rechtliches/widerruf",
+      "/de/impressum",
+      "/de/rechtliches/agb",
+      "/de/rechtliches/datenschutz",
     ],
     pl: [
       "/pl/jak-to-dziala",
@@ -222,9 +224,14 @@ test.describe("AC-21: the footer and the home link to the pages", () => {
       "/pl/dostawa-i-platnosc",
       "/pl/informacje-prawne/cookies",
       "/pl/informacje-prawne/odstapienie-od-umowy",
+      "/pl/dane-firmy",
+      "/pl/informacje-prawne/regulamin",
+      "/pl/informacje-prawne/polityka-prywatnosci",
     ],
   })) {
-    test(`the ${locale} footer links its own drafts and no imprint, terms or privacy`, async ({
+    // The imprint, terms and privacy drafts joined when the committed identity carried the
+    // support mailbox (TASK-624, DEC-2).
+    test(`the ${locale} footer links its own drafts, the imprint, terms and privacy included`, async ({
       page,
     }) => {
       await page.goto(`/${locale}`);
@@ -232,11 +239,6 @@ test.describe("AC-21: the footer and the home link to the pages", () => {
       for (const href of hrefs) {
         await expect(footer.locator(`a[href="${href}"]`), href).toHaveCount(1);
       }
-      await expect(
-        footer.locator(
-          `a[href="/${locale}/impressum"], a[href="/${locale}/dane-firmy"], a[href*="/agb"], a[href*="/regulamin"], a[href*="/datenschutz"], a[href*="/polityka-prywatnosci"]`,
-        ),
-      ).toHaveCount(0);
     });
   }
 });
@@ -381,24 +383,23 @@ test.describe("T-01 / AC-1 (legal half): the two legal pages that exist before r
 
 test.describe("AC-21 (legal half): the footer crawl reaches the published legal pages", () => {
   for (const locale of ["en", "en-gb"] as const) {
-    test(`the ${locale} footer links cookies and withdrawal and refunds, each a 200`, async ({
+    test(`the ${locale} footer links cookies, withdrawal and refunds, the imprint, terms and privacy, each a 200`, async ({
       page,
       request,
     }) => {
       await page.goto(`/${locale}`);
       const footer = page.locator("footer");
-      for (const leaf of ["cookies", "cancellation"]) {
-        const href = `/${locale}/legal/${leaf}`;
-        await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
-        const response = await request.get(href, { maxRedirects: 0 });
-        expect(response.status(), href).toBe(200);
-      }
+      // The imprint, terms and privacy since TASK-624 (DEC-2).
       for (const href of [
+        `/${locale}/legal/cookies`,
+        `/${locale}/legal/cancellation`,
         `/${locale}/imprint`,
         `/${locale}/legal/terms`,
         `/${locale}/legal/privacy`,
       ]) {
-        await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(0);
+        await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
+        const response = await request.get(href, { maxRedirects: 0 });
+        expect(response.status(), href).toBe(200);
       }
     });
   }

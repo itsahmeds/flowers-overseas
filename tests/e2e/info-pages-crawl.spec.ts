@@ -7,8 +7,8 @@
  * > of §6 is present where its target exists and absent where it does not; every page is ≤3
  * > clicks from its locale home."
  *
- * Before the trader identity is complete, seven of the ten pages exist in each locale (imprint,
- * terms and privacy wait for it, AC-2). Their URLs and their in-body link sets are restated here
+ * The committed trader identity is complete since TASK-624 (DEC-2: the support mailbox), so all
+ * ten pages exist in each locale (AC-2). Their URLs and their in-body link sets are restated here
  * from spec 041 §2's table and §6, the way `tests/e2e/footer.spec.ts` restates its locales: a
  * rename or a dropped link must show up as a diff in this file, not be absorbed by it.
  */
@@ -21,7 +21,7 @@ import { localePath } from "@/modules/i18n/routing";
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 type Locale = (typeof LOCALES)[number];
 
-/** Spec 041 §2's table: the seven pages that exist before registration, per locale. */
+/** Spec 041 §2's table: the ten pages, per locale. */
 const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
   en: {
     "how-it-works": "/en/how-it-works",
@@ -31,6 +31,9 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     delivery: "/en/delivery",
     cookies: "/en/legal/cookies",
     cancellation: "/en/legal/cancellation",
+    imprint: "/en/imprint",
+    terms: "/en/legal/terms",
+    privacy: "/en/legal/privacy",
   },
   "en-gb": {
     "how-it-works": "/en-gb/how-it-works",
@@ -40,6 +43,9 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     delivery: "/en-gb/delivery",
     cookies: "/en-gb/legal/cookies",
     cancellation: "/en-gb/legal/cancellation",
+    imprint: "/en-gb/imprint",
+    terms: "/en-gb/legal/terms",
+    privacy: "/en-gb/legal/privacy",
   },
   de: {
     "how-it-works": "/de/so-funktioniert-es",
@@ -49,6 +55,9 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     delivery: "/de/lieferung-und-zahlung",
     cookies: "/de/rechtliches/cookies",
     cancellation: "/de/rechtliches/widerruf",
+    imprint: "/de/impressum",
+    terms: "/de/rechtliches/agb",
+    privacy: "/de/rechtliches/datenschutz",
   },
   pl: {
     "how-it-works": "/pl/jak-to-dziala",
@@ -58,33 +67,27 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     delivery: "/pl/dostawa-i-platnosc",
     cookies: "/pl/informacje-prawne/cookies",
     cancellation: "/pl/informacje-prawne/odstapienie-od-umowy",
+    imprint: "/pl/dane-firmy",
+    terms: "/pl/informacje-prawne/regulamin",
+    privacy: "/pl/informacje-prawne/polityka-prywatnosci",
   },
 };
 
-/** The three pages that wait for the trader identity: no URL, so no link may point at one. */
-const GATED: Readonly<Record<Locale, readonly string[]>> = {
-  en: ["/en/imprint", "/en/legal/terms", "/en/legal/privacy"],
-  "en-gb": ["/en-gb/imprint", "/en-gb/legal/terms", "/en-gb/legal/privacy"],
-  de: ["/de/impressum", "/de/rechtliches/agb", "/de/rechtliches/datenschutz"],
-  pl: [
-    "/pl/dane-firmy",
-    "/pl/informacje-prawne/regulamin",
-    "/pl/informacje-prawne/polityka-prywatnosci",
-  ],
-};
-
 /**
- * Spec 041 §6's in-body links, less every target that does not exist before registration
- * (privacy, imprint, terms): the set each page must render, in authored order.
+ * Spec 041 §6's in-body links, privacy, imprint and terms included since the committed identity
+ * is complete (TASK-624, DEC-2): the set each page must render, in authored order.
  */
 const IN_BODY: Readonly<Record<string, readonly string[]>> = {
   "how-it-works": ["guarantee", "help", "destinations", "about"],
   guarantee: ["cancellation", "help"],
-  help: ["guarantee", "delivery", "about"],
-  about: ["how-it-works", "help"],
-  delivery: ["guarantee"],
-  cookies: ["cancellation", "help"],
-  cancellation: ["guarantee", "help"],
+  help: ["guarantee", "privacy", "delivery", "about"],
+  about: ["how-it-works", "help", "imprint"],
+  delivery: ["guarantee", "imprint"],
+  imprint: ["about", "privacy"],
+  terms: ["cancellation", "guarantee", "privacy", "imprint"],
+  privacy: ["cookies", "terms", "imprint"],
+  cookies: ["cancellation", "privacy", "help"],
+  cancellation: ["guarantee", "terms", "help"],
 };
 
 /**
@@ -165,7 +168,6 @@ for (const locale of LOCALES) {
             continue;
           }
           const target = pathOf(href);
-          expect(GATED[locale], `${path} links ${href}`).not.toContain(target);
           expect(
             unpublished.has(target),
             `${path} links the unpublished target ${href}`,

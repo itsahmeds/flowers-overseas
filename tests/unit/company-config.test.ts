@@ -65,7 +65,7 @@ function issuePaths(input: unknown): string[] {
 }
 
 describe("src/config/company.ts", () => {
-  it("is the Wyoming LLC of ADR-0021, with no VAT id, mailbox or person (T-37)", () => {
+  it("is the Wyoming LLC of ADR-0021, with its support mailbox and no VAT id or person (T-37)", () => {
     expect(CompanySchema.safeParse(COMPANY).success).toBe(true);
     expect(isCompanyRegistered()).toBe(true);
     expect(COMPANY.legalName).toBe("Flowers Overseas LLC");
@@ -78,9 +78,11 @@ describe("src/config/company.ts", () => {
       postalCode: "82801",
       countryIso2: "US",
     });
+    // The founder, 2026-12-10 (TASK-624, DEC-2): "adam@flowersoverseas.com - is current... but in
+    // future we will change to support@flowersoverseas.com". The one place the address is written.
+    expect(COMPANY.supportEmail).toBe("adam@flowersoverseas.com");
     for (const absent of [
       "vatId",
-      "supportEmail",
       "representative",
       "gdprRepresentatives",
     ] as const) {
@@ -89,12 +91,13 @@ describe("src/config/company.ts", () => {
   });
 
   it("gates the imprint, terms and privacy on the mailbox, not on the flag alone (AC-2, AC-35)", () => {
-    expect(isTraderIdentityComplete()).toBe(false);
+    // True on the committed identity since TASK-624 (DEC-2) set the mailbox.
+    expect(isTraderIdentityComplete()).toBe(true);
     expect(
       isTraderIdentityComplete(
-        CompanySchema.parse({ ...COMPANY, supportEmail: "help@example.com" }),
+        CompanySchema.parse({ ...COMPANY, supportEmail: undefined }),
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(isTraderIdentityComplete(CompanySchema.parse(unregistered))).toBe(
       false,
     );

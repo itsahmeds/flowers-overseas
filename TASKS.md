@@ -604,7 +604,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-621 | Align not-found tests with the TASK-617 rulings | 041-trust-help-legal-pages | 1 | done | frontend-implementer | [#825](https://github.com/itsahmeds/flowers-overseas/pull/825) | — | Brief: `docs/tasks/TASK-621.md`. Overnight sweep 2026-12-10 finding NF-1. |
 | TASK-622 | Admin path out of the public CSP module | 012-admin-v0 | 1 | done | backend-implementer | [#827](https://github.com/itsahmeds/flowers-overseas/pull/827) | [#827](https://github.com/itsahmeds/flowers-overseas/pull/827) | Brief: `docs/tasks/TASK-622.md`. Overnight sweep 2026-12-10 finding SEC-6b. |
 | TASK-623 | Invoice email credit-note test no longer flakes on the order reference | 018-tracking-account | 1 | done | backend-implementer | [#829](https://github.com/itsahmeds/flowers-overseas/pull/829) | [#829](https://github.com/itsahmeds/flowers-overseas/pull/829) | Brief: `docs/tasks/TASK-623.md`. Overnight sweep 2026-12-10 finding FLAKE-1. |
-| TASK-624 | Support mailbox set; imprint, terms and privacy published | 041-trust-help-legal-pages | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-624.md`. Overnight sweep 2026-12-10 finding DEC-2. |
+| TASK-624 | Support mailbox set; imprint, terms and privacy published | 041-trust-help-legal-pages | 1 | in_progress | backend-implementer | — | — | Brief: `docs/tasks/TASK-624.md`. Overnight sweep 2026-12-10 finding DEC-2. |
 | TASK-625 | Machine translation fills every remaining English line in German and Polish | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-625.md`. Overnight sweep 2026-12-10 finding DEC-1. |
 
 ## Open decisions blocking tasks

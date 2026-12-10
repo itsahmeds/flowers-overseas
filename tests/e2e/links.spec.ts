@@ -73,6 +73,24 @@ const WITHDRAWAL_LEAF: Readonly<
 };
 
 /**
+ * The terms and privacy leaf slugs below the legal segment, per launch locale, restated from
+ * `src/config/info-pages.ts` (spec 041 §2's table) the same way.
+ */
+const TERMS_LEAF: Readonly<Record<(typeof LAUNCH_LOCALES)[number], string>> = {
+  en: "terms",
+  "en-gb": "terms",
+  de: "agb",
+  pl: "regulamin",
+};
+const PRIVACY_LEAF: Readonly<Record<(typeof LAUNCH_LOCALES)[number], string>> =
+  {
+    en: "privacy",
+    "en-gb": "privacy",
+    de: "datenschutz",
+    pl: "polityka-prywatnosci",
+  };
+
+/**
  * The locales the chrome offers (spec 004 §14 A-founder-2026-10-14e: AC-14's crawl reads "the
  * shown locales plus `/`"), and the launch locales reached by URL only. Both are crawled: `/de`
  * and `/pl` keep AC-14's link rule on their own pages.
@@ -329,15 +347,19 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
         localePath(locale, "forFlorists"),
         ...(business ? [localePath(locale, "business")] : []),
         localePath(locale, "help"),
+        // The imprint, since the committed identity carried the support mailbox (TASK-624, DEC-2).
+        localePath(locale, "imprint"),
       ]);
-      // Spec 041's legal row: cookies and withdrawal and refunds exist in every launch locale
-      // (TASK-183, TASK-184); imprint, terms and privacy wait for the company, so none draws them.
+      // Spec 041's legal row: terms and privacy (since TASK-624, DEC-2), then cookies and
+      // withdrawal and refunds (TASK-183, TASK-184), in every launch locale, in registry order.
       const legal = await page
         .locator(`footer nav[aria-label="${LEGAL_ROW_NAME[locale]}"] a`)
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("href") ?? ""),
         );
       expect(legal).toEqual([
+        localePath(locale, "legal", TERMS_LEAF[locale]),
+        localePath(locale, "legal", PRIVACY_LEAF[locale]),
         localePath(locale, "legal", "cookies"),
         localePath(locale, "legal", WITHDRAWAL_LEAF[locale]),
       ]);

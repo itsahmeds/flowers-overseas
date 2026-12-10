@@ -80,10 +80,14 @@ describe("T-15 / AC-15: help, with JavaScript off", () => {
     expect(html).toMatch(/<span aria-hidden="true"[^>]*>12<\/span>/u);
   });
 
-  it("the WhatsApp link is wa.me with no query, and no email or mailto while there is none", () => {
+  it("the WhatsApp link is wa.me with no query, and the one committed mailbox as the only email", () => {
     expect(html).toContain('href="https://wa.me/12135925150"');
-    expect(html).not.toContain("mailto:");
-    expect(html).not.toContain("@");
+    // TASK-624 (DEC-2): the help page prints `company.ts`'s mailbox, once, and no other address
+    // (its absent state is `info-pages.test.ts`'s T-12 case, on a fixture without it).
+    const supportEmail = COMPANY.supportEmail ?? "no committed mailbox";
+    expect(html.match(/mailto:/gu)).toHaveLength(1);
+    expect(html).toContain(`href="mailto:${supportEmail}"`);
+    expect(html.match(/@/gu)).toHaveLength(2);
     // TASK-238's support line is blocked on the founder: no hours sentence and no "24/7".
     expect(html).not.toContain("24/7");
   });

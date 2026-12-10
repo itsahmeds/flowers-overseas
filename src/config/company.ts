@@ -21,8 +21,10 @@
  *    public, and read by no public module. The EIN has no field here at all; it is the optional
  *    server env `COMPANY_US_EIN` (`src/lib/env.schema.ts`), which no view can reach.
  *  - `gdprRepresentatives` are the GDPR Art. 27 slots, absent until one is appointed.
- *  - `supportEmail` stays optional: the imprint, the terms and the privacy notice exist only once
- *    it is added (`isTraderIdentityComplete()`), a one-line data edit.
+ *  - `supportEmail` is the one support mailbox every surface prints (the imprint, the terms, the
+ *    privacy notice, the help page, the florist portal): no second copy exists under `src/`, so a
+ *    change of mailbox is a one-line edit here. The imprint, the terms and the privacy notice exist
+ *    only while it is set (`isTraderIdentityComplete()`).
  *
  * The contact numbers are data, not copy: one WhatsApp-capable number, stored once (E.164 for
  * `tel:`/`wa.me` and the printed form), with the surrounding words as message keys (`company.*`).
@@ -257,8 +259,10 @@ export type Company = z.infer<typeof CompanySchema>;
 
 /**
  * The committed identity (spec 041 §14 A-founder-2026-10-23 "Facts entered"; ADR-0021): the
- * Wyoming Secretary of State's Certificate of Organization. No `vatId` (none is issued), no
- * `supportEmail` (Q-23a), no `representative` and no `gdprRepresentatives` (none appointed).
+ * Wyoming Secretary of State's Certificate of Organization. `supportEmail` is the founder's
+ * 2026-12-10 answer (TASK-624, finding DEC-2): the current mailbox, to be replaced by the
+ * `support@` one later, on this one line. No `vatId` (none is issued), no `representative` and no
+ * `gdprRepresentatives` (none appointed).
  */
 const company = {
   // From the import-free data module, because the two 500 boundaries print the wordmark and may
@@ -282,6 +286,7 @@ const company = {
     labelKey: "company.support.label",
     hoursKey: "company.support.hours",
   },
+  supportEmail: "adam@flowersoverseas.com",
   descriptionKey: "company.description",
   operatedByKey: "company.operatedBy",
 } as const;
@@ -301,8 +306,8 @@ export function isCompanyRegistered(): boolean {
  * May the imprint, the terms and the privacy notice exist (spec 041 §2 "Three pages wait for the
  * company", AC-2; §14 A-founder-2026-10-23 clause 1)? Only once the company is registered **and**
  * has a support mailbox: an imprint or a trader identity without an email address is incomplete
- * (DDG §5(1) no. 2; CRD Art. 6(1)(c)). Derived from `registered`, never a second flag. False on
- * the committed identity until the founder adds `supportEmail`.
+ * (DDG §5(1) no. 2; CRD Art. 6(1)(c)). Derived from `registered`, never a second flag. True on
+ * the committed identity since TASK-624 set `supportEmail`.
  */
 export function isTraderIdentityComplete(company: Company = COMPANY): boolean {
   return company.registered && company.supportEmail !== undefined;
