@@ -61,5 +61,8 @@ PR 858 (part 2) flips `de` and `pl` to shown in `src/config/locales.data.ts`. In
 
 **Carry-forwards from part 2:**
 - `languagePopup.leadIn` is still in `AWAITING_FOUNDER_REVIEW`. The coordinator asked that no approval be recorded.
-- No migration for `locale.de`/`locale.pl` overlay rows (0068 seeded false). An untoggled switch follows the file, but a global-scope row toggled in /admin/flags would win.
-- `tests/unit/admin-scans.test.ts` fails on main (`src/config/cookies.ts` names `/admin`, since TASK-588). It is outside this task and needs its own row.
+- Migration `0072_locale_de_pl_shown` (with its rollback) sets the `locale.de`/`locale.pl` switch defaults to true, because `flags.test.ts` T-16 and the 0009 on-set require each switch to be seeded with its file value. It changes data rows only. A scope row an admin wrote on either switch still wins.
+- `/de` and `/pl` product pages: the printed-card preview's sample line re-wraps when Caveat swaps in (never preloaded), which moves the buy form's lower controls (CLS about 0.0002). `tests/e2e/header.spec.ts` now measures the header's shift outside `[data-fo-pdp-buy] form`. The product page's owner should reserve the line box or preload the face, then bound it in `product-card-preview.spec.ts`.
+- The `/de` consent sheet at 1440: "Alle akzeptieren" wraps to two lines inside its pill. The three buttons keep the same size. This needs a copy or width decision by the consent sheet's owner.
+- `tests/integration/search-timing.test.ts` p95 failed once on CI run 48596789653 (a timing check; nothing in this diff touches search).
+- `tests/unit/admin-scans.test.ts` fails on main (`src/config/cookies.ts` names `/admin`, since TASK-588), and so does `tests/integration/post-purchase-block.test.ts` (main run 48600054173). Both are outside this task and need their own rows.
