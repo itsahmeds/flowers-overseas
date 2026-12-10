@@ -1849,13 +1849,8 @@
     }
   },
   "languagePopup": {
-    "browserMatch": "Zgodny z Twoją przeglądarką",
-    "browserMatchShort": "Twoja przeglądarka",
     "close": "Zamknij",
-    "current": "Bieżący",
-    "default": "Domyślny",
-    "foot": "Możesz go zmienić w każdej chwili u góry każdej strony.",
-    "heading": "Wybierz preferowany język"
+    "leadIn": "Wersja językowa:"
   },
   "media": {
     "provenance": {

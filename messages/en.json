@@ -40,13 +40,8 @@
     "floristCount": "{count, plural, one {# florist} other {# florists}}"
   },
   "languagePopup": {
-    "heading": "Choose your preferred language",
-    "current": "Current",
-    "default": "Default",
-    "browserMatch": "Matches your browser",
-    "browserMatchShort": "Your browser",
     "close": "Close",
-    "foot": "You can change it any time at the top of every page."
+    "leadIn": "Also available in"
   },
   "consent": {
     "headline": "Cookies, and what we set them for",

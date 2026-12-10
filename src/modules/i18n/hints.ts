@@ -321,8 +321,6 @@ export interface PopupCandidate extends LocaleHint {
   readonly nativeName: string;
   /** Built by `localePath()` on the server; the island never concatenates a URL (§6, AC-13). */
   readonly href: string;
-  /** `localeBetaTag()` for this locale, decided on the server ("Beta", `plan/03` §6). */
-  readonly beta: boolean;
 }
 
 /**

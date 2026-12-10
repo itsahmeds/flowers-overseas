@@ -37,20 +37,14 @@ import {
   withLocaleRegistry,
 } from "../../src/modules/i18n/registry.ts";
 import { popupCandidates } from "../../src/modules/i18n/ui/LanguagePopup.tsx";
-import { PopupBody } from "../../src/modules/i18n/ui/LanguagePopupIsland.tsx";
+import { LanguageBar } from "../../src/modules/i18n/ui/LanguagePopupIsland.tsx";
 import type { LanguagePopupCopy } from "../../src/modules/i18n/ui/languagePopupTypes.ts";
 
-/** Placeholder strings: T-05 counts options, and the copy is asserted in its own file. */
+/** Placeholder strings: T-05 checks the fifth locale's name and link, and the copy has its own file. */
 const POPUP_COPY: LanguagePopupCopy = {
-  heading: "h",
-  current: "c",
-  default: "d",
-  browserMatch: "b",
-  browserMatchShort: "s",
+  label: "l",
   close: "x",
-  foot: "f",
-  listLabel: "l",
-  beta: "β",
+  leadIns: { "ar-xb": "a" },
 };
 
 /**
@@ -575,30 +569,32 @@ describe("the AC-5 registry seam", () => {
     expect([...html.matchAll(/<h1/g)]).toHaveLength(1);
   });
 
-  it("lists five options in the language popup once the fake provider is injected (T-05)", async () => {
-    // Spec 003 §14 A16 clause 6: T-05 renders the popup's option list instead of the chooser.
+  it("offers the fifth locale in the language bar once the fake provider is injected (T-05)", async () => {
+    // Spec 003 §14 A16 clause 6: T-05 renders the language chooser instead of the old chooser
+    // page; since A-founder-2026-10-19d clause 4 that is the bar, which offers one locale.
     const candidates = await withLocaleRegistry(fiveLocaleRegistry, () =>
       popupCandidates(),
     );
+    // The fake fifth locale is `shown: true`; `de` and `pl` are hidden (spec 003 §14
+    // A-founder-2026-10-14c), so the shown three are the candidates.
+    expect(candidates.map((candidate) => candidate.code)).toEqual([
+      "en",
+      "en-gb",
+      "ar-xb",
+    ]);
+    const fifth = candidates.find((candidate) => candidate.code === "ar-xb");
+    expect(fifth).toBeDefined();
     const html = renderToStaticMarkup(
-      <PopupBody
-        candidates={candidates}
+      <LanguageBar
         copy={POPUP_COPY}
-        current="en"
-        defaultLocale="en"
-        headingId="h"
-        hint={null}
+        offered={fifth!}
         onChoose={() => undefined}
-        onDismiss={() => undefined}
-        pageLang="en"
+        onClose={() => undefined}
       />,
     );
-    const options = [
-      ...html.matchAll(/data-fo-language-option="([^"]+)"/g),
-    ].map((match) => match[1]);
-    // The fake fifth locale is `shown: true`; `de` and `pl` are hidden (spec 003 §14
-    // A-founder-2026-10-14c), so the popup offers the shown three.
-    expect(options).toEqual(["en", "en-gb", "ar-xb"]);
+    expect(html).toMatch(
+      /data-fo-language-option="ar-xb" href="\/ar-xb" hrefLang="ar-XB" lang="ar-XB">/u,
+    );
     expect(popupCandidates()).toHaveLength(2);
   });
 

@@ -1,29 +1,21 @@
 /**
- * The language popup's strings, as they cross into the browser (spec 003 §14 A14 Shape as amended
- * by A16; spec 004 §14 A23 clause 6, AC-38 L1, L3–L6; TASK-119).
+ * The language bar's strings, as they cross into the browser (spec 003 §14 A-founder-2026-10-19d
+ * clause 4; `docs/design/wireframes/language-bar-{desktop,mobile}.dc.html`; TASK-636).
  *
  * Types only: no runtime import, no value, nothing to bundle. The island imports no translator,
  * for the reason TASK-085 removed `NextIntlClientProvider` from every locale document (spec 004
- * §13 Q13 option (b)): the Server Component resolves each string with `useTranslations` and hands
- * the island plain text, exactly as `consentTypes.ts` does for the consent sheet.
+ * §13 Q13 option (b)): the Server Component resolves each string and hands the island plain text,
+ * exactly as `consentTypes.ts` does for the consent sheet.
  */
 export interface LanguagePopupCopy {
-  /** L1, `languagePopup.heading`: the dialog's `<h2>` and its accessible name. */
-  readonly heading: string;
-  /** L3, `languagePopup.current`: the mark on the URL's locale (A16 Reading 1). */
-  readonly current: string;
-  /** `languagePopup.default`: the mark on the x-default locale (copy pending the founder). */
-  readonly default: string;
-  /** L4 at desktop widths, `languagePopup.browserMatch`. */
-  readonly browserMatch: string;
-  /** L4 at phone widths, `languagePopup.browserMatchShort`. */
-  readonly browserMatchShort: string;
-  /** L5, `languagePopup.close`: the close button's accessible name (its glyph is `aria-hidden`). */
+  /** `a11y.localeChooser`, in the page's language: the bar's region name. */
+  readonly label: string;
+  /** `languagePopup.close`, in the page's language: the close control's accessible name. */
   readonly close: string;
-  /** L6, `languagePopup.foot`. */
-  readonly foot: string;
-  /** `a11y.localeChooser`: the accessible name of the option list. */
-  readonly listLabel: string;
-  /** `common.beta`: the machine-drafted locale tag the header switcher shows too. */
-  readonly beta: string;
+  /**
+   * `languagePopup.leadIn` for each code the page can offer, **in that locale's own language**:
+   * the bar speaks to a visitor whose browser asks for the offered language, so the few words
+   * before its native name are in that language too, marked with its `lang` (WCAG 3.1.2).
+   */
+  readonly leadIns: Readonly<Record<string, string>>;
 }

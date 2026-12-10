@@ -11,7 +11,7 @@
  *    `localeGateDocumentAttributes()` on `<html>`, the same for every visitor, so the gate is held
  *    before either island's chunk exists (`/break 205` hole 3: a claim made from a client effect
  *    could be dropped with nothing but a race to show it).
- *  - `holdLocaleGate()` — the popup is open.
+ *  - `holdLocaleGate()` — the language bar is open.
  *  - `releaseLocaleGate()` — no popup is open or pending: the visitor closed or chose, or a valid
  *    `fo_locale` means it never opens.
  *
@@ -118,23 +118,13 @@ export function guardLocaleGate(): () => void {
   };
 }
 
-/** The part of `<dialog>` the island's effect drives. */
-export interface GateDialog {
-  readonly open: boolean;
-  showModal(): void;
-}
-
 /**
- * The island's effect (`LanguagePopupIsland.tsx`): while the popup is to be open the gate is
- * **held**, then the dialog opens, so the consent sheet steps back before the popup paints; when
- * it is not, the gate is released. Holding first is what keeps the loader's timer from releasing
- * the gate under an open popup.
+ * The island's effect (`LanguagePopupIsland.tsx`): while the bar is open the gate is **held**, so
+ * the consent sheet stays back; when it is not, the gate is released. The bar is not modal and
+ * opens nothing of its own, so the hold is the whole effect. Holding is also what keeps the
+ * loader's timer from releasing the gate under an open bar.
  */
-export function syncLocaleGate(dialog: GateDialog | null, open: boolean): void {
-  if (!open || dialog === null) {
-    releaseLocaleGate();
-    return;
-  }
-  holdLocaleGate();
-  if (!dialog.open) dialog.showModal();
+export function syncLocaleGate(open: boolean): void {
+  if (open) holdLocaleGate();
+  else releaseLocaleGate();
 }

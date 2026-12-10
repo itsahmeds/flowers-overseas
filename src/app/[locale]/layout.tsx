@@ -188,6 +188,18 @@ export default async function LocaleLayout({
             asks for through the `SkipLink` primitive — off-screen until focused, then a paper
             card with the focus ring above every other layer. Same target, same message key. */}
         <SkipLink>{t("skipToContent")}</SkipLink>
+        {/* The language bar, right after the skip link so it is the first thing a keyboard reaches
+            when it shows (spec 003 §14 A-founder-2026-10-19d clause 4; `language-bar-*.dc.html`
+            §2; TASK-636). One line over the top of the page, not modal, never a redirect. A
+            Server Component renders it only where `languageOffer()` is not empty and hands the
+            projected registry and the resolved copy to a client loader, so this document's HTML
+            is identical for every visitor, carries no `Vary` and sets no cookie (AC-9, AC-12).
+            `AfterPaint` renders that loader after the LCP paint (spec 004 §14
+            A-founder-2026-10-15b; TASK-244), and the consent sheet waits on the gate while the
+            bar is open. */}
+        <AfterPaint island="language-popup" on="paint">
+          <LanguagePopup locale={locale.code} />
+        </AfterPaint>
         {/* `header` is the `@header` parallel-route slot: the commerce header of spec 004 §13's
             resolution note (TASK-048), one Server Component with no client JavaScript, **as the
             route draws it** (spec 043 §5.3 A; TASK-288). On a page in a destination's context its
@@ -252,17 +264,6 @@ export default async function LocaleLayout({
             `<html>` above, the 17.8 KB italic is no longer fetched before the first paint of a
             page whose only italic is the sign-off. Renders nothing. */}
         <FooterFaceRelease />
-        {/* Last in the document: the language popup, the site's only language chooser (spec 003
-            §14 A14 as amended by A16). A Server Component projects the registry and the resolved
-            copy and hands both to a client loader, which imports the island after hydration
-            (`ssr: false`), so this document's HTML is identical for every visitor, carries no
-            `Vary` and sets no cookie (AC-9, AC-12). The island opens a modal `<dialog>` only
-            while the browser holds no valid `fo_locale`. Its loader waits for the LCP paint (spec
-            004 §14 A-founder-2026-10-15b; TASK-244): `AfterPaint` renders it after the paint, on
-            idle or at the first interaction, and the consent sheet keeps waiting on the gate. */}
-        <AfterPaint island="language-popup" on="paint">
-          <LanguagePopup locale={locale.code} pageLang={locale.bcp47} />
-        </AfterPaint>
         {/* Spec 050 §5.4 (TASK-486): the saved-offer note, after the paint, the same props for
             every visitor; the island reads `fo_ref_n` in the browser, so the HTML never varies. */}
         <AfterPaint island="saved-offer-note" on="paint">
