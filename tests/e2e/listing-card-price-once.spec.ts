@@ -5,8 +5,9 @@
  * On the shop root, a country category, a country occasion and a category hub, in four locales, at
  * 1440 × 900 and 390 × 844, as a browser lays them out. Each probe and what it goes red on:
  *
- * - every priced card's words beside its amount are the locale's resolved `catalog.price.inclusive`
- *   (red with `catalog.price.allIn` put back on the card);
+ * - every priced card's price element holds the locale's resolved `catalog.price.inclusive`,
+ *   visually hidden (a 1 × 1 px box) since spec 008 §14 A-orchestrator-2026-12-10l (TASK-628;
+ *   red with `catalog.price.allIn` put back on the card, and red with the words shown again);
  * - no card carries an equivalents line (red with the line restored on a card);
  * - a hub card has no price element and no per-card "no price" line (T-07; red with it restored);
  * - in an all-example grid exactly one displayed element inside the grid's region holds the
@@ -159,14 +160,20 @@ for (const locale of LOCALES) {
             "data-fo-product-card-money",
             "priced",
           );
-          // The words beside the amount: the second child of the price's first line.
+          // The words after the amount: the second child of the price's first line, in the
+          // price element's text and visually hidden (spec 008 §14 A-orchestrator-2026-12-10l).
           const qualifier = card
             .locator("[data-fo-price] > span > span")
             .nth(1);
           expect(
-            (await qualifier.innerText()).trim(),
+            ((await qualifier.textContent()) ?? "").trim(),
             `${url} card ${String(index)}`,
           ).toBe(words.catalog.price.inclusive);
+          const box = await qualifier.boundingBox();
+          expect(
+            (box?.width ?? 0) <= 1 && (box?.height ?? 0) <= 1,
+            `${url} card ${String(index)}: the words are visually hidden`,
+          ).toBe(true);
           await expect(card.locator("[data-fo-price-equivalents]")).toHaveCount(
             0,
           );
