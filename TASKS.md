@@ -623,7 +623,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-640 | Combined screenshot refresh after the 12-10 builds | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-640.md`. Overnight sweep 2026-12-10 finding BASE-1. |
 | TASK-641 | Integration suite green on the CI runner: slow cases fit their walk | 002-schema-v1 | 1 | done | backend-implementer | [#863](https://github.com/itsahmeds/flowers-overseas/pull/863) | — | Brief: `docs/tasks/TASK-641.md`. Overnight sweep 2026-12-10 finding INT-2; the 0018 role race is escalated in the brief. |
 | TASK-642 | German and Polish layout: consent buttons on one line, card preview without a shift | 004-design-system-layout | 1 | in_review | frontend-implementer | [#866](https://github.com/itsahmeds/flowers-overseas/pull/866) | — | Brief: `docs/tasks/TASK-642.md`. Overnight sweep 2026-12-10 finding DE-1. |
-| TASK-643 | Test databases never race on the shared build role | 002-schema-v1 | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-643.md`. Overnight sweep 2026-12-10 finding MIG-1. |
+| TASK-643 | Test databases never race on the shared build role | 002-schema-v1 | 1 | in_review | backend-implementer | [#865](https://github.com/itsahmeds/flowers-overseas/pull/865) | — | Brief: `docs/tasks/TASK-643.md`. Overnight sweep 2026-12-10 finding MIG-1. |
 | TASK-644 | Admin source scan exempts the public cookie register | 012-admin-v0 | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-644.md`. Overnight sweep 2026-12-10 finding SCAN-1. |
 
 ## Open decisions blocking tasks
