@@ -40,13 +40,30 @@ refresh it (§3) or leave it; it blocks nothing.
 `.github/workflows/visual-baselines.yml` renders the baselines on the same runner, from the same
 `.env.example` build, that `ci.yml`'s browser jobs use. It runs on
 
-- `workflow_dispatch` (input `update`: `all` — the default — `changed` or `missing`), or
-- the **`visual:baselines` label** on a pull request. Remove and re-add the label to run it again;
-  a push does not.
+- `workflow_dispatch`, with three inputs:
+  - `update`: `all` (the default), `changed` or `missing`, Playwright's `--update-snapshots` mode;
+  - `e2e`: e2e spec files whose screenshot cases to render too, space separated (for example
+    `tests/e2e/checkout-gates.spec.ts tests/e2e/basket-gates.spec.ts`); empty (the default)
+    renders the visual projects only;
+  - `e2e_grep`: an optional Playwright `--grep` for those specs, so only their screenshot cases
+    run (for example `baselines`); empty runs every test in them;
+- or the **`visual:baselines` label** on a pull request. Remove and re-add the label to run it
+  again; a push does not. The label path renders the visual projects only; it never reads `e2e`.
 
-It **does not commit anything**. It publishes two artifacts: `visual-baselines-linux` (the PNGs
-plus `visual-baselines-manifest.json`) and `visual-baselines-report` (the Playwright report and
-diffs). The commit is a human step, on purpose — see §2.
+Dispatch it for a branch with `gh workflow run visual-baselines.yml --ref <branch> -f e2e="…" -f
+e2e_grep="…"`. With `e2e` set, the same job also renders those specs on every project
+`playwright.config.ts` defines with a `testMatch` under `e2e/` (today `e2e-desktop` and
+`e2e-mobile`), against the origin `ci.yml`'s `e2e-shard` gives them: a Postgres 16 service,
+migrated, seeded insert-only, `checkout.open` on for PL, the build served a second time on port
+3100 with that database, and the express flags applied after it. Their baselines live under
+`tests/e2e/__screenshots__/<e2e project>/linux/`, which the visual projects never write. Both
+render steps carry `continue-on-error`, so the run is green even when a test fails: read the
+`list` reporter's lines in the step log for each test's own result.
+
+It **does not commit anything**. It publishes two artifacts, three with `e2e` set:
+`visual-baselines-linux` (the PNGs plus `visual-baselines-manifest.json`), `visual-baselines-report`
+(the Playwright report and diffs) and, with `e2e`, `e2e-baselines-linux` (the e2e PNGs plus
+`e2e-baselines.sha256`, their sha256 list). The commit is a human step, on purpose — see §2.
 
 ### 1.3 The threshold stays at 0.1 % (`maxDiffPixelRatio: 0.001`)
 
@@ -129,6 +146,31 @@ CI is a real pixel change; read the diff in the artifact and find out which one.
 
 7. Commit the PNGs and the manifest in their own commit, with the run id in the message, and say
    in the PR body how many images you looked at.
+
+### 2.1 The e2e screenshot cases (`e2e`, `e2e_grep`)
+
+A few e2e specs photograph a journey (`basket-gates`, `checkout-gates`); the label never renders
+them. Dispatch the workflow with `e2e` naming those specs and, usually, `e2e_grep` naming their
+screenshot cases (§1.2), then:
+
+```sh
+gh run download <run-id> -n e2e-baselines-linux -D /tmp/e2e-baselines
+```
+
+Look at every image, as in step 5. `visual:baselines --verify` reads `tests/visual/` only, so the
+e2e PNGs are proved by their own list: copy the ones you mean to commit over
+`tests/e2e/__screenshots__/`, copy `e2e-baselines.sha256` to
+`tests/e2e/__screenshots__/e2e-baselines.sha256`, and from the repository root run
+
+```sh
+shasum -a 256 -c tests/e2e/__screenshots__/e2e-baselines.sha256
+```
+
+(`sha256sum -c` on Linux). Every line must say `OK`. The runner lists every PNG under
+`tests/e2e/__screenshots__/`, the ones it left untouched included, so the list replaces the
+committed one whole; a changed PNG you decide not to commit fails its line, and that line goes back
+to the committed hash. Commit the PNGs and the list together, with the run id in the message, and
+say in the PR body how many images you looked at.
 
 ## 3. Refresh the local (`darwin`) set
 

@@ -76,12 +76,16 @@ export function ConfirmationRecap({
   note,
 }: ConfirmationRecapProps): ReactElement {
   const titleId = `${id}-title`;
-  // AC-37: the term and its value side by side while the value keeps 8 rem, the value under the
-  // term below that (a 390 px screen at 200 % zoom); a long word in it breaks, never the page.
-  const row = "text-ui flex flex-wrap gap-x-[12px] gap-y-[2px]";
+  // AC-37: the terms share one column as wide as the widest term, so every value starts on one
+  // line and no term breaks inside its word (the checkout's `<main>` sets `overflow-wrap:
+  // anywhere`, which split the pl "ODBIORCA" in the old fixed 70 px column; TASK-620). Each row
+  // is a subgrid of the list. On a screen under 20 rem (a 390 px phone at 200 % zoom) the list
+  // is one column and each value sits under its term; a long word in a value breaks, never the
+  // page.
+  const row = "text-ui col-span-full grid grid-cols-subgrid gap-y-[2px]";
   const term =
-    "text-ink-3 w-[70px] flex-none pt-[3px] text-xs font-bold tracking-[0.1em] uppercase";
-  const value = "m-0 min-w-[min(8rem,100%)] flex-1 [overflow-wrap:anywhere]";
+    "text-ink-3 pt-[3px] text-xs font-bold tracking-[0.1em] uppercase [overflow-wrap:normal]";
+  const value = "m-0 min-w-0 [overflow-wrap:anywhere]";
   return (
     <aside
       aria-labelledby={titleId}
@@ -108,7 +112,7 @@ export function ConfirmationRecap({
           ))}
         </div>
       </div>
-      <dl className="mt-[16px] mb-0 grid gap-[8px]">
+      <dl className="mt-[16px] mb-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-[12px] gap-y-[8px] max-[20rem]:grid-cols-1">
         <div className={row}>
           <dt className={term}>{labels.recipient}</dt>
           <dd className={value}>

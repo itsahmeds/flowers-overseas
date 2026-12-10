@@ -9,7 +9,7 @@ ebb6605f2d8dc0e74c781563a70b1477e1e78e7e155d2406fa1bf446b916298e  tests/e2e/__sc
 d5290aebb84c79d7d77ec556ebb597f499261b8230e54bb020fc6b1d84c25bb1  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-card-error.png
 6995bb8df14ea2822ef4fd1a49a0c908c20bd0f15a3d48a9436cd4d5140cf608  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-card.png
 44545e37c0b8f1bf16787907cdd6879fae63393c004b4a0d16934bab0aa04e63  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-closed.png
-297eabddb40a018a2105d4b10513ddd96e0c19c342635c683f5164fa79fc7a4c  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-confirmation.png
+65a024b5bcaf507fa67e09f08f65b75cfba5db9334edd2f961bb75524ec322f7  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-confirmation.png
 c4a5f6e00ed11e8a6f7440d0fa91bf9ae0b0b218b59628858f6e087c40959a3d  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-details-error.png
 7b23f511c9fee22afcdbcea29af3465eb2772c41c03bdce8894b3281e525a540  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-details.png
 1990021d819ce27ea74143450fd7c4e81c27455e641f06e118eb0d2cf4875cc7  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-recipient-error.png
@@ -18,7 +18,7 @@ e0e5f9b9b965681e960cd264d3608118df03d25e03d0a940b1898841f74f2c36  tests/e2e/__sc
 8272ede3f602d79b8d63ec7cde6d26966e1e59bd6e5ad32d6b6f70bd5bb79c0a  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-card-error.png
 ed029571e3771d174820eff1f996e2c4521d7410c65cc27d0c750de6d089fba5  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-card.png
 4f37e638615b72b160dd95c34eb3ec75deb0ac42bc65bb89d63992381c61f53e  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-closed.png
-556e759a29f15ed469508c61a7832061f483000060db923cd0c9964ee47d3dbb  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-confirmation.png
+4e75e6d7fae91704873e429495eccb25de07e60f8a8f61cefd1a9ffb62f24b98  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-confirmation.png
 4edb169a3e0c077e5a484ff4dbda3653b4498be3c7926b96abe4297928334f4d  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-details-error.png
 046e9a74c02d3c32104d6e179be3f73e92c30f302e5c640a6db0fb7b5e994ae0  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-details.png
 65b54adae1e1b0c37ed87b2114466c318d8ef57873e4600bac7ff3044ec22189  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-pl-recipient-error.png
@@ -35,7 +35,7 @@ cff5a3761ee6546b06f80dbf1efefbfae45b91134a57957d8696701c77dbb468  tests/e2e/__sc
 e050ff00a5e349011f8ba5e530382b3cb827dd00a5d010a0aab4179cbf4dcad0  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-card-error.png
 087d01d596900602da4acf4439e864aed1930c0019537e7faa9f2ba0e5702230  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-card.png
 40ad079ac0e4c95a58c79a20cdc828a2f2d92f03941d73d05482fb1617a2ad45  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-closed.png
-ab2f6d289f576a3992fb9358e08b63911868c4880383617d1aa7585e2908ec2f  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-confirmation.png
+6b3baadd9911f73086b362697e4d55dae9b172581f63608876350f2a8e9e30f7  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-confirmation.png
 d6bb0db48a2e25f5e41ea5c09d66ee013793addfa3bfb39401102dc0bc8ae168  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-details-error.png
 3dabd3050caa9a4ab93c5262cddaf983dabe73ea623edd4f10c236f9d450f64f  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-details.png
 782a0da927d996f86141208d09d79c136c1ee847ed5ca7273fe29525c970f183  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-en-gb-recipient-error.png
@@ -44,7 +44,7 @@ ab7b8fe3a6bfdc7f1e3c38797e63b2b5a2fafa072abdac7a2b7ec73dbc072ee6  tests/e2e/__sc
 889e9270975a8936b6bf2c70862d9629d0abe9337a55c71c27c780f9cee8f622  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-card-error.png
 0469dcd2ef49b99727ab44d0d72417474769606a961b5bc788184d42f6933c91  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-card.png
 583126fe0316c91f7d7f67e4dcd51e2d91374ef5ae14662364cd47cbe92c4464  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-closed.png
-259cdaf8b184446b66529308ed5eddfd2aad864a46ad7d9e4f549afe2601f627  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-confirmation.png
+d5805c8a02cc7c264fdcbb6d0ef77df89fd337fd343a7cb9e08c5cc0d16fde3a  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-confirmation.png
 295370a13fa448b6c3f68db7ab2cfa8e77a06d8f3d1d6207a827f56875ef5be0  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-details-error.png
 a4b53111ad544909dc861c398d5194ea5fdc7d6ab2d6033b7c55ceb9d5574fbf  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-details.png
 b6a299b598697f43058b920154b3d9b28867d9e2660a74568b161257974668a6  tests/e2e/__screenshots__/e2e-mobile/linux/checkout-pl-recipient-error.png
