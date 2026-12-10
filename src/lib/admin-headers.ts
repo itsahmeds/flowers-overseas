@@ -10,6 +10,13 @@
  * which carries both directives; the core's own responses set exactly this pair
  * (`AUTH_RESPONSE_HEADERS`).
  */
+/**
+ * Where the admin lives. Public modules that must recognise an admin path (the per-request CSP
+ * surface matcher in `src/lib/checkout-csp.ts`) take it from here, so no public source names it
+ * (spec 012 AC-6; TASK-622).
+ */
+export const ADMIN_BASE_PATH = "/admin";
+
 export const ADMIN_ROBOTS_HEADER = {
   key: "X-Robots-Tag",
   value: "noindex, nofollow",
@@ -28,7 +35,7 @@ export interface AdminHeaderRule {
 export function adminHeaderRules(): AdminHeaderRule[] {
   const headers = [{ ...ADMIN_ROBOTS_HEADER }, { ...ADMIN_CACHE_HEADER }];
   return [
-    { source: "/admin", headers },
-    { source: "/admin/:path*", headers },
+    { source: ADMIN_BASE_PATH, headers },
+    { source: `${ADMIN_BASE_PATH}/:path*`, headers },
   ];
 }
