@@ -75,7 +75,8 @@ test("the header's keyboard order follows the document order and stops at nothin
   await page.goto("/en");
 
   // Skip link, then the notice bar (desktop: the help line's WhatsApp link, spec 041 AC-34, and
-  // the switcher's one sibling shown locale, spec 003 §14 A-founder-2026-10-14c), then the banner
+  // the switcher's three sibling shown locales, spec 003 §14 A-founder-2026-10-14c, `de` and `pl`
+  // since TASK-636), then the banner
   // in the 2026-11-08 boards' focus order (`chrome-desktop.dc.html`, "Focus order"; spec 045 §14
   // A-founder-2026-11-08a item 2; TASK-602): the logo, the search field and its button, the
   // "Sending to" selector, the end cluster (For florists, spec 011 AC-9; no Account where no
@@ -87,6 +88,8 @@ test("the header's keyboard order follows the document order and stops at nothin
     "A[#main]",
     "A[https://wa.me/12135925150]",
     "A[/en-gb]",
+    "A[/de]",
+    "A[/pl]",
     "A[/en]",
     "INPUT#header-search-q",
     "BUTTON{header-search}",

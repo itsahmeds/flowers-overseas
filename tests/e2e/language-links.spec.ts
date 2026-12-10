@@ -7,8 +7,8 @@
  * that has it, at 1440 × 900 and at 390 × 844, **with JavaScript off**: the links are plain `<a>`
  * from the server. At 1440 the utility strip and the footer row are read, at 390 the phone Menu
  * (opened by its native `<summary>`) and the footer row. In each, every link's `hreflang` → `href`
- * map equals the page's own path in each **shown** locale (`shownLocales()`, today `en` and
- * `en-gb`; spec 003 §14 A-founder-2026-10-14c), or that locale's home where the page does not
+ * map equals the page's own path in each **shown** locale (`shownLocales()`, all four since
+ * TASK-636; spec 003 §14 A-founder-2026-10-14c), or that locale's home where the page does not
  * exist there, and the current locale is the one `aria-current` entry. On a hidden locale's page
  * (`/de`, `/pl`, reached by URL) the rows list the shown locales and no entry is current (AC-46). Every distinct target then answers 200 with no redirect, so no language
  * link reaches a 404 (AC-14).
@@ -84,8 +84,8 @@ function expectedLinks(
   );
 }
 
-test("offers English and English (UK), and not German or Polish (spec 003 AC-46)", () => {
-  expect(SHOWN).toEqual(["en", "en-gb"]);
+test("offers all four launch locales, German and Polish since TASK-636 (spec 003 AC-46)", () => {
+  expect(SHOWN).toEqual(["en", "en-gb", "de", "pl"]);
 });
 
 for (const [type, cluster] of Object.entries(LANGUAGE_LINK_PAGES)) {

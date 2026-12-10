@@ -230,11 +230,13 @@ describe("SiteFooter: the Phase-0 colophon", () => {
   it("renders the language list and the cookie-settings control (AC-9)", () => {
     expect(phase0).toContain("Cookie settings");
     expect(phase0).toContain(CONSENT_REOPEN_ATTRIBUTE);
-    // Spec 003's switcher, unchanged but for its list: the other shown locale as a link, this one
-    // as current, and no hidden locale (spec 003 §14 A-founder-2026-10-14c, AC-46).
-    expect(phase0).toContain('href="/en-gb"');
+    // Spec 003's switcher, unchanged but for its list: the other shown locales as links, this one
+    // as current (spec 003 §14 A-founder-2026-10-14c, AC-46); `de` and `pl` are shown since
+    // TASK-636.
+    for (const href of ["/en-gb", "/de", "/pl"]) {
+      expect(phase0).toContain(`href="${href}"`);
+    }
     expect(phase0).toContain('aria-current="page"');
-    expect(phase0).not.toMatch(/href="\/(?:de|pl)"/);
   });
 });
 
@@ -275,7 +277,7 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       hrefs.filter(
         (href) =>
           href !== undefined &&
-          !/^\/(?:en|en-gb)$/.test(href) &&
+          !/^\/(?:en|en-gb|de|pl)$/.test(href) &&
           href !== "https://wa.me/12135925150" &&
           !published.includes(href),
       ),

@@ -157,13 +157,21 @@ function candidate(code: string): PopupCandidate {
 
 describe("popupCandidates (the props the island renders)", () => {
   it("projects the shown locales in registry order, linked by `localePath()` (AC-46)", () => {
-    expect(popupCandidates().map((c) => [c.code, c.href])).toEqual([
-      ["en", "/en"],
-      ["en-gb", "/en-gb"],
-    ]);
+    // All four are shown since TASK-636; the committed projection is the all-shown fixture's.
+    expect(popupCandidates()).toEqual(fourCandidates);
   });
 
-  it("offers a hidden locale once its `shown` flag is flipped, with no code change (AC-48)", () => {
+  it("offers only the shown locales: a hidden one is not a candidate (AC-46, AC-48)", async () => {
+    const plHidden = localeRegistryOf(
+      LOCALES.map((locale) =>
+        locale.code === "pl" ? { ...locale, shown: false } : locale,
+      ),
+    );
+    expect(
+      (await withLocaleRegistry(plHidden, () => popupCandidates())).map(
+        (c) => c.code,
+      ),
+    ).toEqual(["en", "en-gb", "de"]);
     expect(fourCandidates.map((c) => [c.code, c.href])).toEqual([
       ["en", "/en"],
       ["en-gb", "/en-gb"],
@@ -185,10 +193,6 @@ describe("popupCandidates (the props the island renders)", () => {
   });
 
   it("links the localised segment of a page type it is given", async () => {
-    expect(popupCandidates("legal").map((c) => c.href)).toEqual([
-      "/en/legal",
-      "/en-gb/legal",
-    ]);
     expect(
       (await withLocaleRegistry(allShown, () => popupCandidates("legal"))).map(
         (c) => c.href,

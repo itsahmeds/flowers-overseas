@@ -154,3 +154,60 @@ test.describe("the localised 500 boundary", () => {
 // `/en` with the language popup open is withdrawn from AC-25's set (spec 003 §14
 // A-founder-2026-10-19d, T-25; TASK-280): the popup never opens on the committed registry. The
 // slim bar's task adds the bar's axe case.
+
+/**
+ * The language bar's axe case (spec 003 AC-25 as A-founder-2026-10-19d amends it: "the bar's task
+ * adds the bar's axe case"; TASK-636). A first visit whose browser asks for German, on `/en`, at
+ * the narrowest phone the specs measure and at a laptop: the bar is open over the page when axe
+ * reads it, so its region name, its link and its close control are in the scan.
+ */
+test.describe("the language bar, open", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 1280, height: 800 },
+  ] as const) {
+    test(`/en at ${String(size.width)} × ${String(size.height)} with the bar open has no serious or critical violations`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize(size);
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "languages", {
+          configurable: true,
+          get: () => ["de-DE", "de"],
+        });
+      });
+      await page.goto("/en");
+      const bar = page.locator("[data-fo-language-popup]");
+      await expect(bar).toBeVisible();
+      await atRest(page);
+
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      await testInfo.attach(
+        `axe-results-language-bar-${String(size.width)}.json`,
+        {
+          body: JSON.stringify(results.violations, null, 2),
+          contentType: "application/json",
+        },
+      );
+      // The bar was in the scan: axe passed or checked its nodes.
+      const scanned = [...results.passes, ...results.violations].some((rule) =>
+        rule.nodes.some((node) => node.html.includes("data-fo-language")),
+      );
+      expect(scanned).toBe(true);
+      expect(
+        results.violations
+          .filter(
+            (violation) =>
+              typeof violation.impact === "string" &&
+              BLOCKING_IMPACTS.has(violation.impact),
+          )
+          .map((violation) => violation.id)
+          .sort(),
+      ).toEqual([]);
+    });
+  }
+});

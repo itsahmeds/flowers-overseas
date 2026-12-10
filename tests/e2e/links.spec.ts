@@ -202,9 +202,9 @@ test.describe("AC-14: the site links to nothing that is not there", () => {
     });
   }
 
-  test("pins the shown set: English and English (UK), with German and Polish by URL only", () => {
-    expect(SHOWN_LOCALES).toEqual(["en", "en-gb"]);
-    expect(HIDDEN_LOCALES).toEqual(["de", "pl"]);
+  test("pins the shown set: every launch locale, German and Polish since TASK-636", () => {
+    expect(SHOWN_LOCALES).toEqual(["en", "en-gb", "de", "pl"]);
+    expect(HIDDEN_LOCALES).toEqual([]);
   });
 
   for (const locale of SHOWN_LOCALES) {
@@ -390,13 +390,15 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       // Exactly: the mega menu's entries and featured cards (the footer's hubs are among the
       // entries; TASK-383 replaced the eight-link category row), the header's Basket link (TASK-349),
       // the lockup's home, the switcher's
-      // sibling shown homes (one on a shown locale, both English homes on a hidden one; spec 003
+      // sibling shown homes (every other shown locale, all four shown since TASK-636; spec 003
       // §14 A-founder-2026-10-14c), Popular choices' cards and See all (the trending row until
       // TASK-386) and, in every
       // launch locale, the footer's trust, florists' and legal pages (TASK-184). A further control is a diff
       // here.
       const siblings = SHOWN_LOCALES.filter((shown) => shown !== locale);
-      expect(siblings.length).toBe(SHOWN_LOCALES.includes(locale) ? 1 : 2);
+      expect(siblings.length).toBe(
+        SHOWN_LOCALES.length - (SHOWN_LOCALES.includes(locale) ? 1 : 0),
+      );
       const featured = await page
         .locator("[data-fo-header] [data-fo-mega-featured] a[href]")
         .evaluateAll((nodes) =>

@@ -880,6 +880,14 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
       locale.code === "de" ? { ...locale, shown: true } : locale,
     ),
   );
+  /** `de` and `pl` hidden: the registry before TASK-636, where no page offers a language. */
+  const englishOnly = localeRegistryOf(
+    LOCALES.map((locale) =>
+      locale.code === "de" || locale.code === "pl"
+        ? { ...locale, shown: false }
+        : locale,
+    ),
+  );
 
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -992,13 +1000,24 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
   it("adds the language popup's marker exactly on a page with nothing to offer (TASK-280)", async () => {
     expect(LANGUAGE_POPUP_MARKER).toBe("data-fo-language-popup");
     const active = { NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE };
-    // Committed registry: `en` and `en-gb` are one language, so no page offers another.
+    // English-only registry: `en` and `en-gb` are one language, so no page offers another.
+    await withLocaleRegistry(englishOnly, () => {
+      for (const locale of ["en", "en-gb", "de", "pl"]) {
+        expect(onInputChunkMarkers(active, locale), locale).toEqual([
+          "data-fo-consent-panel",
+          "fo:analytics:deferred",
+          "data-fo-saved-offer-note",
+          "data-fo-language-popup",
+        ]);
+      }
+    });
+    // Committed registry since TASK-636: every launch page offers a language, so the bar's chunk
+    // is page-load everywhere and charged to every page.
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       expect(onInputChunkMarkers(active, locale), locale).toEqual([
         "data-fo-consent-panel",
         "fo:analytics:deferred",
         "data-fo-saved-offer-note",
-        "data-fo-language-popup",
       ]);
     }
     // No locale to judge by: the popup stays charged (an over-count, never an under-count).
@@ -1061,10 +1080,12 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
         lazyCandidatesFor(dist, "/en", {}).map((tag) => tag.asset),
       ).toEqual(["static/chunks/popup.js", "static/chunks/under-on-input.js"]);
     });
-    // Committed registry: `/en` offers no language, so the popup is no candidate either.
-    expect(lazyCandidatesFor(dist, "/en", {}).map((tag) => tag.asset)).toEqual([
-      "static/chunks/under-on-input.js",
-    ]);
+    // English-only registry: `/en` offers no language, so the popup is no candidate either.
+    await withLocaleRegistry(englishOnly, () => {
+      expect(
+        lazyCandidatesFor(dist, "/en", {}).map((tag) => tag.asset),
+      ).toEqual(["static/chunks/under-on-input.js"]);
+    });
   });
 
   it("charges a page that mounts the loaders the page-load chunks, and none of the on-input ones", async () => {
@@ -1103,10 +1124,12 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     ]);
   });
 
-  it("charges no language popup to a page that offers no other language (TASK-280)", () => {
-    // Committed registry, consent-active environment: the island is charged, the popup is not.
+  it("charges no language popup to a page that offers no other language (TASK-280)", async () => {
+    // English-only registry, consent-active environment: the island is charged, the popup is not.
     vi.stubEnv("NEXT_PUBLIC_GA4_MEASUREMENT_ID", GA4_FIXTURE);
-    const [page] = measurePages(dist, ["/en"]);
+    const [page] = await withLocaleRegistry(englishOnly, () =>
+      measurePages(dist, ["/en"]),
+    );
     expect(
       (page?.assets ?? []).map((asset) => [asset.asset, asset.kind]).sort(),
     ).toEqual([

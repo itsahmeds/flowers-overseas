@@ -822,37 +822,83 @@ test.describe("a forged or stale cookie is no consent (AC-19)", () => {
   }
 });
 
-test.describe("a first visit: no popup to wait for (AC-17 (b), spec 003 AC-28 (f) as A-founder-2026-10-19d amends it)", () => {
-  // A first visit: no `fo_locale`. The committed registry offers no other language anywhere, so
-  // `<html>` carries no gate and the sheet does not wait on a popup that cannot open (TASK-280).
+test.describe("a first visit: the language bar first, then the sheet (AC-17 (b), (d); spec 003 AC-28 (f) as A-founder-2026-10-19d amends it; TASK-636)", () => {
+  // A first visit: no `fo_locale`. Since TASK-636 every launch page offers another language, so
+  // `<html>` is served with the gate pending; the sheet waits while the bar is open and shows once
+  // it closes, and they are never on screen together (spec 004 §14 A-founder-2026-10-19d clause 5).
   test.use({ storageState: NO_LOCALE_CHOICE });
+
+  /** A browser language each page offers: German on the English pages, English elsewhere. */
+  const OFFERED: Readonly<Record<(typeof LOCALES)[number], readonly string[]>> =
+    {
+      en: ["de-DE", "de"],
+      "en-gb": ["de-DE", "de"],
+      de: ["en-US", "en"],
+      pl: ["en-US", "en"],
+    };
+
+  async function forceLanguages(
+    page: Page,
+    languages: readonly string[],
+  ): Promise<void> {
+    await page.addInitScript((values: readonly string[]) => {
+      Object.defineProperty(navigator, "languages", {
+        configurable: true,
+        get: () => values,
+      });
+    }, languages);
+  }
+
+  const gate = (page: Page): Promise<string | null> =>
+    page.evaluate(() =>
+      document.documentElement.getAttribute("data-fo-locale-gate"),
+    );
 
   for (const locale of LOCALES) {
     for (const size of [
       { width: 1440, height: 900 },
       { width: 390, height: 844 },
     ] as const) {
-      test(`/${locale} at ${String(size.width)} × ${String(size.height)}: no gate, no popup, and the sheet shows`, async ({
+      test(`/${locale} at ${String(size.width)} × ${String(size.height)}: the bar, one Esc, then the sheet, a second Esc closes it deciding nothing`, async ({
         page,
+        context,
       }) => {
         await page.setViewportSize(size);
-        await page.addInitScript(() => {
-          Object.defineProperty(navigator, "languages", {
-            configurable: true,
-            get: () => ["de-DE", "de"],
-          });
-        });
+        await forceLanguages(page, OFFERED[locale]);
         await page.goto(`/${locale}`);
+        const bar = page.locator("[data-fo-language-popup]");
+        await expect(bar).toBeVisible();
+        expect(await gate(page)).toBe("open");
+        await expect(page.locator(SHOWN)).toHaveCount(0);
+
+        // Press 1 closes the bar only, and remembers the page's language.
+        await page.keyboard.press("Escape");
+        await expect(bar).toHaveCount(0);
         await expect(page.locator(SHOWN)).toBeVisible();
-        expect(
-          await page.evaluate(() =>
-            document.documentElement.getAttribute("data-fo-locale-gate"),
-          ),
-        ).toBeNull();
-        await expect(page.locator("[data-fo-language-popup]")).toHaveCount(0);
+        expect(await gate(page)).toBeNull();
+        const localeCookie = (await context.cookies()).find(
+          (cookie) => cookie.name === "fo_locale",
+        );
+        expect(localeCookie?.value).toBe(locale);
+
+        // Press 2 closes the sheet, which records nothing.
+        await page.keyboard.press("Escape");
+        await expect(page.locator(SHEET)).toHaveCount(0);
+        expect(await readConsentCookie(context)).toBeNull();
       });
     }
   }
+
+  test("a browser whose language the page cannot offer: no bar, and the sheet does not wait", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await forceLanguages(page, ["en-US", "en"]);
+    await page.goto("/en");
+    await expect(page.locator(SHOWN)).toBeVisible();
+    await expect(page.locator("[data-fo-language-popup]")).toHaveCount(0);
+    expect(await gate(page)).toBeNull();
+  });
 
   test("a returning visitor gets the sheet straight away, with no popup in front of it", async ({
     page,

@@ -85,6 +85,13 @@ function runCli(...args: readonly string[]): CliResult {
   return { status: run.status ?? 1, stdout: run.stdout, stderr: run.stderr };
 }
 
+/**
+ * The registry a fault case runs under unless it names its own: `de` and `pl` hidden. A case is
+ * about its own fault, and its catalogues are English echoes, so the committed `shown` flags (data,
+ * flipped by TASK-636) must not reach it through check 12.
+ */
+const CASE_REGISTRY = `${casesDir}/registry-valid.json`;
+
 /** A fault case: its own catalogues and its own consumer tree. */
 function runCase(name: string, ...args: readonly string[]): CliResult {
   return runCli(
@@ -92,6 +99,7 @@ function runCase(name: string, ...args: readonly string[]): CliResult {
     `${casesDir}/${name}`,
     "--src",
     `${casesDir}/${name}/src`,
+    ...(args.includes("--registry") ? [] : ["--registry", CASE_REGISTRY]),
     ...args,
   );
 }
@@ -1005,7 +1013,16 @@ function headFixture(
       `${JSON.stringify(meta, null, 2)}\n`,
     );
   }
-  const result = runCli("--messages-dir", root, "--src", "src");
+  // A copy of the committed tree, so it runs under the committed draft policy: its `identical`
+  // reasons (names) keep check 12 quiet now that `de` and `pl` are shown (TASK-636).
+  const result = runCli(
+    "--messages-dir",
+    root,
+    "--src",
+    "src",
+    "--policy",
+    "content/i18n/draft-policy.json",
+  );
   // The throwaway directory stands in for `messages/`; the lines are compared as the committed
   // tree would print them.
   return {

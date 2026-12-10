@@ -209,8 +209,9 @@ export const LAUNCH_LOCALE_DATA = [
     nativeName: "Deutsch",
     dir: "ltr",
     isLaunch: true,
-    // Hidden until a reviewed translation exists (founder ruling D1 A, 2026-10-14).
-    shown: false,
+    // Shown, machine-translated and noindex (spec 003 §14 A-orchestrator-2026-12-10c item 5: AC-53's
+    // walk and AC-54's crawl green on main, PR 854; the slim bar built, PR 855; TASK-636).
+    shown: true,
     isPseudo: false,
     fallbackCode: "en",
     currencyDefault: "EUR",
@@ -245,8 +246,9 @@ export const LAUNCH_LOCALE_DATA = [
     nativeName: "Polski",
     dir: "ltr",
     isLaunch: true,
-    // Hidden until a reviewed translation exists (founder ruling D1 A, 2026-10-14).
-    shown: false,
+    // Shown, machine-translated and noindex (spec 003 §14 A-orchestrator-2026-12-10c item 5: AC-53's
+    // walk and AC-54's crawl green on main, PR 854; the slim bar built, PR 855; TASK-636).
+    shown: true,
     isPseudo: false,
     fallbackCode: "en",
     currencyDefault: "PLN",

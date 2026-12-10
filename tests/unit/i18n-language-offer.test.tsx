@@ -1,22 +1,23 @@
 /**
  * T-28 (b)'s rule half as spec 003 §14 A-founder-2026-10-19d amends it (AC-3, AC-28 (b), AC-46;
- * TASK-280): `languageOffer(pageLocale)`, and the popup's server half that renders only where an
- * offer exists.
+ * TASK-280, TASK-636): `languageOffer(pageLocale)`, and the bar's server half that renders only
+ * where an offer exists.
  *
- *  - **Committed registry** (`en`, `en-gb` shown, one primary language): the offer is `[]` on every
- *    launch locale and pseudo-locale, so the server half renders nothing (no loader, so the island's
- *    chunk can never be requested).
- *  - **Fixture registry with `de` shown** (and `pl` still hidden): `languageOffer("en")` is
- *    `["de"]`, `languageOffer("de")` is `["en","en-gb"]`, and the server half hands the loader that
- *    offer.
+ *  - **English-only fixture** (`en`, `en-gb` shown, one primary language; the registry before
+ *    TASK-636): the offer is `[]` on every launch locale and pseudo-locale, so the server half
+ *    renders nothing (no loader, so the island's chunk can never be requested).
+ *  - **Fixture registry with `de` shown** (and `pl` hidden): `languageOffer("en")` is `["de"]`,
+ *    `languageOffer("de")` is `["en","en-gb"]`, and the server half hands the loader that offer.
+ *  - **Committed registry** (all four shown since TASK-636): every page offers the shown locales
+ *    of another primary language, and the server half renders the loader on each.
  *  - **Browser language only**: the props the server half hands the loader carry no country field
  *    and are byte-identical whether or not the request carries `cf-ipcountry: PL` (the half reads
  *    no request at all; a `headers()` read added to it turns the second render different).
  *
- * Red cases the amendment names: primary languages compared by locale code (committed
+ * Red cases the amendment names: primary languages compared by locale code (English-only
  * `languageOffer("en")` becomes `["en-gb"]`), the "one primary language → empty" term dropped
- * (committed `languageOffer("de")` becomes `["en","en-gb"]`), and the server half rendered
- * unconditionally (the committed render shows a loader).
+ * (English-only `languageOffer("de")` becomes `["en","en-gb"]`), and the server half rendered
+ * unconditionally (the English-only render shows a loader).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -52,10 +53,19 @@ vi.mock("../../src/modules/i18n/ui/LanguagePopupLoader.tsx", () => ({
 const { LanguagePopup, popupCandidates } =
   await import("../../src/modules/i18n/ui/LanguagePopup.tsx");
 
-/** `de` shown, `pl` still hidden: the registry the day German is reviewed. */
+/** `en` and `en-gb` shown, `de` and `pl` hidden: the registry before TASK-636. */
+const englishOnly = localeRegistryOf(
+  LOCALES.map((locale) =>
+    locale.code === "de" || locale.code === "pl"
+      ? { ...locale, shown: false }
+      : locale,
+  ),
+);
+
+/** `de` shown, `pl` hidden. */
 const deShown = localeRegistryOf(
   LOCALES.map((locale) =>
-    locale.code === "de" ? { ...locale, shown: true } : locale,
+    locale.code === "pl" ? { ...locale, shown: false } : locale,
   ),
 );
 
@@ -85,16 +95,44 @@ afterEach(() => {
   requestHeaders = new Headers();
 });
 
-describe("languageOffer on the committed registry: nothing to offer anywhere", () => {
+describe("languageOffer on an English-only registry: nothing to offer anywhere", () => {
   for (const locale of PAGE_LOCALES) {
-    it(`languageOffer("${locale}") is []`, () => {
-      expect(languageOffer(locale)).toEqual([]);
+    it(`languageOffer("${locale}") is []`, async () => {
+      await withLocaleRegistry(englishOnly, () => {
+        expect(languageOffer(locale)).toEqual([]);
+      });
     });
   }
 
-  it("the server half renders nothing on every page", () => {
-    for (const locale of PAGE_LOCALES) {
-      expect(renderServerHalf(locale), locale).toBe("");
+  it("the server half renders nothing on every page", async () => {
+    await withLocaleRegistry(englishOnly, () => {
+      for (const locale of PAGE_LOCALES) {
+        expect(renderServerHalf(locale), locale).toBe("");
+      }
+    });
+  });
+});
+
+describe("languageOffer on the committed registry: every launch locale shown (TASK-636)", () => {
+  it("offers each page the shown locales of another primary language, in registry order", () => {
+    expect(languageOffer("en")).toEqual(["de", "pl"]);
+    expect(languageOffer("en-gb")).toEqual(["de", "pl"]);
+    expect(languageOffer("de")).toEqual(["en", "en-gb", "pl"]);
+    expect(languageOffer("pl")).toEqual(["en", "en-gb", "de"]);
+  });
+
+  it("the server half hands every launch page's loader its offer and the lead-ins in their own languages", () => {
+    const props = loaderProps(renderServerHalf("pl"));
+    expect(props?.["offer"]).toEqual(["en", "en-gb", "de"]);
+    expect(
+      (props?.["copy"] as { leadIns: Record<string, string> }).leadIns,
+    ).toEqual({
+      en: "Also available in",
+      "en-gb": "Also available in",
+      de: "Auch verfügbar auf",
+    });
+    for (const locale of ["en", "en-gb", "de"]) {
+      expect(renderServerHalf(locale), locale).toContain("data-loader-props");
     }
   });
 });

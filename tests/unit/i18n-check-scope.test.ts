@@ -41,14 +41,33 @@ interface CliResult {
   readonly stderr: string;
 }
 
+/**
+ * The registry a sandbox runs under: `de` and `pl` hidden. A sandbox has an `en` catalogue only, so
+ * the committed `shown` flags (data, flipped by TASK-636) would make check 12 read the English
+ * fallback as untranslated German and Polish, which is not what these cases are about.
+ */
+const SANDBOX_REGISTRY = join(
+  repoRoot,
+  "tests/fixtures/i18n/_cases/registry-valid.json",
+);
+
 function run(cwd: string, ...args: readonly string[]): CliResult {
   const ledger = existsSync(join(cwd, "attestations.json"))
     ? ["--attestations", "attestations.json"]
     : [];
+  const registry =
+    cwd === repoRoot || args.includes("--registry")
+      ? []
+      : ["--registry", SANDBOX_REGISTRY];
   try {
     const stdout = execFileSync(
       process.execPath,
-      [join(repoRoot, "scripts/i18n-check.ts"), ...ledger, ...args],
+      [
+        join(repoRoot, "scripts/i18n-check.ts"),
+        ...ledger,
+        ...registry,
+        ...args,
+      ],
       { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
     return { status: 0, stdout, stderr: "" };
@@ -168,11 +187,13 @@ describe("check 11 on a repaired tree (AC-41)", () => {
     expect(result.status).toBe(0);
   });
 
+  // The committed tree takes about 9 s with every de and pl line walked (`i18n-check.test.ts`
+  // gives its committed-tree cases the same budget, TASK-637).
   it("exits 0 on the committed tree", () => {
     const result = run(repoRoot);
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
-  });
+  }, 90_000);
 });
 
 describe("check 11 names the entry and the file for each seeded fault (AC-41)", () => {

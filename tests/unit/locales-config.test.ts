@@ -273,14 +273,14 @@ describe("src/config/locales.ts (AC-1 / T-01)", () => {
     expect(issueSummary(two)).toMatch(/x-default/);
   });
 
-  it("pins `shown`: English and English (UK) offered, German and Polish hidden (AC-45 / T-45)", () => {
+  it("pins `shown`: every launch locale offered, German and Polish since TASK-636 (AC-45 / T-45; spec 003 §14 A-orchestrator-2026-12-10c item 5)", () => {
     expect(
       LOCALES.map((locale) => [locale.code, locale.isLaunch, locale.shown]),
     ).toEqual([
       ["en", true, true],
       ["en-gb", true, true],
-      ["de", true, false],
-      ["pl", true, false],
+      ["de", true, true],
+      ["pl", true, true],
     ]);
   });
 

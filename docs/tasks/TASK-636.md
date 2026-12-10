@@ -42,6 +42,7 @@ here.
 
 - 2026-12-10: re-proved I18N-5 on main `cbc4e3ee1`: no bar in `src/`, the island still rendered the modal `<dialog>`. Built the bar in `LanguagePopupIsland.tsx` (file names kept: the deferred set, budget and chunk scans name them), mounted after the skip link, lead-in key added, dialog keys removed. PR 855 (draft).
 - 2026-12-10: TASK-635 not merged on `origin/main`, so the `de`/`pl` flip is **not** in this PR. Next: the flip commit (below).
+- 2026-12-10: part 2 on `task/TASK-636-de-pl-shown` (TASK-635 merged as PR 854, crawl green in run 48573530600; bar merged as PR 855). `de`/`pl` `shown: true`, still noindex. Unit pins moved to the shown registry, English-only cases kept under fixtures; bar e2e (a) matrix, open/close/choose, AC-27 3 KB Brotli; axe case; visual spec for 390/1440. Next: baselines through `visual-baselines.yml`.
 
 ## Result
 
@@ -55,3 +56,13 @@ PR 855 ships the slim bar only. `LanguagePopupIsland.tsx` renders `LanguageBar` 
 - `languagePopup.leadIn` needs the orchestrator's approval record (record-approval script); then drop it from `AWAITING_FOUNDER_REVIEW`.
 - The motion-10 CSS for `dialog[data-fo-language-popup]` in `src/app/globals.css` now matches nothing (outside this brief's "Only touch"); a later sweep can delete it with `tests/unit/motion-css.test.ts`.
 - `Esc` closes the bar from anywhere on the page, also while the phone Menu is open (one press closes both). Acceptable for a non-modal bar; revisit if the founder minds.
+
+PR 858 (part 2) flips `de` and `pl` to shown in `src/config/locales.data.ts`. Indexing stays off: machine drafts, noindex, out of hreflang and the sitemaps. Unit: the committed-registry pins move to four shown locales across 15 files (482 pass), and the English-only cases keep running under a fixture registry. Browser: `tests/e2e/language-popup.spec.ts` rewritten ((a) matrix, open/close/Esc/choose, AC-27 Brotli ≤ 3072 B), the bar's axe case in `tests/a11y/shell.spec.ts`, `tests/visual/language-bar.spec.ts` (1440, 390, close focused), and the consent-active first visit (bar, then sheet). Shown-locale pins also moved in links, footer, phone-chrome, header tab order and deferred-chunks (the bar chunk is now a paint chunk after LCP). Baselines come from `visual-baselines.yml`, not a local run.
+
+**Carry-forwards from part 2:**
+- `languagePopup.leadIn` is still in `AWAITING_FOUNDER_REVIEW`. The coordinator asked that no approval be recorded.
+- Migration `0072_locale_de_pl_shown` (with its rollback) sets the `locale.de`/`locale.pl` switch defaults to true, because `flags.test.ts` T-16 and the 0009 on-set require each switch to be seeded with its file value. It changes data rows only. A scope row an admin wrote on either switch still wins.
+- `/de` and `/pl` product pages: the printed-card preview's sample line re-wraps when Caveat swaps in (never preloaded), which moves the buy form's lower controls (CLS about 0.0002). `tests/e2e/header.spec.ts` now measures the header's shift outside `[data-fo-pdp-buy] form`. The product page's owner should reserve the line box or preload the face, then bound it in `product-card-preview.spec.ts`.
+- The `/de` consent sheet at 1440: "Alle akzeptieren" wraps to two lines inside its pill. The three buttons keep the same size. This needs a copy or width decision by the consent sheet's owner.
+- `tests/integration/search-timing.test.ts` p95 failed once on CI run 48596789653 (a timing check; nothing in this diff touches search).
+- `tests/unit/admin-scans.test.ts` fails on main (`src/config/cookies.ts` names `/admin`, since TASK-588), and so does `tests/integration/post-purchase-block.test.ts` (main run 48600054173). Both are outside this task and need their own rows.

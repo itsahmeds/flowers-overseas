@@ -70,8 +70,14 @@ describe("AC-34: locale.{code} over `shown`", () => {
     expect(hreflangCodes().includes("en-gb")).toBe(inHreflang);
   });
 
-  it("on offers a hidden launch locale", () => {
+  it("off hides a shown launch locale, and on offers it again", () => {
+    // `de` is shown in the file since TASK-636 (spec 003 §14 A-orchestrator-2026-12-10c item 5).
+    expect(codes(shownLocales())).toContain("de");
+    installSiteOverlay(
+      siteOverlayFromRows([{ key: "locale.de", enabled: false }]),
+    );
     expect(codes(shownLocales())).not.toContain("de");
+    expect(codes(launchLocales())).toContain("de");
     installSiteOverlay(
       siteOverlayFromRows([{ key: "locale.de", enabled: true }]),
     );
@@ -118,12 +124,14 @@ describe("AC-35: link.{id} over `published`", () => {
   });
 });
 
-describe("migrations 0068 and 0069 seed the switch keys", () => {
+describe("migrations 0068, 0069 and 0072 seed the switch keys", () => {
   it("has one row per registered switch, with its file default", () => {
-    // 0068 seeds the switches of its day; 0069 (TASK-555) the `account` link spec 018 adds.
+    // 0068 seeds the switches of its day; 0069 (TASK-555) the `account` link spec 018 adds;
+    // 0072 (TASK-636) carries `de` and `pl` shown into their rows. A later file's tuple wins.
     const text = [
       "0068_cms_overlays_editors.sql",
       "0069_account_link_switch.sql",
+      "0072_locale_de_pl_shown.sql",
     ]
       .map((file) =>
         readFileSync(
@@ -146,5 +154,7 @@ describe("migrations 0068 and 0069 seed the switch keys", () => {
     for (const key of registered) {
       expect(seeded.get(key), key).toBe(overlayFileValue(key));
     }
+    expect(overlayFileValue("locale.de")).toBe(true);
+    expect(overlayFileValue("locale.pl")).toBe(true);
   });
 });

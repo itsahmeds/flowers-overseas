@@ -48,8 +48,8 @@ import { StickyActionBar } from "../../src/modules/ui/primitives/StickyActionBar
 import { withAppliedUtilities } from "./support/applied-utilities.ts";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
-/** The locales the Menu offers: `de` and `pl` are hidden (spec 003 §14 A-founder-2026-10-14c). */
-const SHOWN: readonly string[] = ["en", "en-gb"];
+/** The locales the Menu offers: all four since TASK-636 showed `de` and `pl`. */
+const SHOWN: readonly string[] = ["en", "en-gb", "de", "pl"];
 
 /** The mega menu each locale's header draws out of context, built once with a fixed clock. */
 const MENUS: Record<string, MegaMenuModel> = Object.fromEntries(
@@ -214,7 +214,7 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
         locale,
       ).toEqual([]);
       // Spec 004 §14 A-founder-2026-10-14e (T-52's Menu case): the language links of
-      // `shownLocales()`, today English and English (UK), and no hidden locale.
+      // `shownLocales()`, all four launch locales since TASK-636.
       for (const other of SHOWN.filter((code) => code !== locale)) {
         expect(hrefs, `${locale} → ${other}`).toContain(
           localePath(other, "home"),
@@ -226,8 +226,9 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
         menu.indexOf("</nav>", menu.indexOf("data-fo-menu-switcher")),
       );
       expect(switcher).toMatch(/<nav aria-label="[^"]+"><ul><li>/u);
-      expect([...switcher.matchAll(/<li>/g)], locale).toHaveLength(2);
-      expect(switcher).not.toMatch(/(?:hrefLang|lang)="(?:de|pl)"/u);
+      expect([...switcher.matchAll(/<li>/g)], locale).toHaveLength(
+        SHOWN.length,
+      );
       if (SHOWN.includes(locale)) {
         expect(switcher).toContain('aria-current="page"');
       } else {
@@ -254,13 +255,13 @@ describe("the phone header (AC-47, T-52's contract half)", () => {
         /<(?:a\s[^>]*|[a-z]+\s[^>]*aria-current="[^"]*"[^>]*)>/gu,
       ),
     ].map((match) => ({ tag: match[0], at: match.index }));
-    // Every menu entry (all links out of context), `For florists` (spec 011 AC-9; TASK-210), one
-    // sibling shown locale, the current locale, the help line.
+    // Every menu entry (all links out of context), `For florists` (spec 011 AC-9; TASK-210), the
+    // three sibling shown locales (TASK-636), the current locale, the help line.
     const entries = (MENUS.en?.panels ?? []).flatMap((item) =>
       panelEntries(item),
     );
     expect(entries.every((entry) => entry.kind !== "facet")).toBe(true);
-    expect(elements).toHaveLength(entries.length + 1 + 1 + 1 + 1);
+    expect(elements).toHaveLength(entries.length + 1 + 3 + 1 + 1);
     expect(
       elements.filter(({ tag }) => tag.includes('href="/en/for-florists"')),
     ).toHaveLength(1);

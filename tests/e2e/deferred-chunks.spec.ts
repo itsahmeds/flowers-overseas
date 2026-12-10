@@ -67,21 +67,6 @@ const LOCALE_HOMES = new Set(["/en", "/en-gb", "/de", "/pl"]);
 
 const SCRIPT = /\/_next\/static\/.+\.js(?:\?|$)/u;
 
-/**
- * Clause 9 (spec 004 §14 A-founder-2026-10-19d): the language popup island's chunk, named by the
- * file the build output records for it — the lazy chunk a Turbopack loader stub requests whose
- * bytes carry the island's marker (`lazyChunksCarrying`; `React.lazy` writes no
- * `react-loadable-manifest.json` since TASK-376) — after asserting exactly one exists and is
- * non-empty, so a wrong marker cannot pass as "never requested".
- */
-function popupChunkFile(): string {
-  const dist = resolve(import.meta.dirname, "../../.next");
-  const carrying = lazyChunksCarrying(markerOf("language-popup"), dist);
-  expect(carrying).toHaveLength(1);
-  expect(statSync(resolve(dist, carrying[0]!)).size).toBeGreaterThan(0);
-  return carrying[0]!;
-}
-
 interface Measured {
   readonly lcp: { startTime: number; tag: string } | null;
   readonly resources: { name: string; startTime: number }[];
@@ -174,31 +159,17 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
       expect(response?.status()).toBe(200);
 
       // The motions load by themselves (after the paint): the module marks `<html>` when it runs.
-      // The popup does not load at all: on the committed registry no page offers another language
-      // (spec 003 §14 A-founder-2026-10-19d; T-60 as spec 004 §14 19d amends it, below).
+      // So does the language bar's island: since TASK-636 every launch page offers another
+      // language, so its loader mounts and its chunk is a paint chunk, held to the same rule.
       await expect(page.locator("html[data-fo-motion]")).toHaveCount(1, {
         timeout: 60_000,
       });
       // Let anything else the load would fetch arrive before reading the untouched page.
       await page.waitForLoadState("networkidle");
-      const untouched = await Promise.all(bodies);
       const atRest = await measure(page);
 
       expect(atRest.lcp, "a largest-contentful-paint entry").not.toBeNull();
       const lcpAt = atRest.lcp?.startTime ?? Number.POSITIVE_INFINITY;
-
-      // The interaction islands, and the popup on the committed registry: not one byte of them on
-      // a load nobody touched.
-      for (const id of ["language-popup"] as const) {
-        expect
-          .soft(
-            untouched
-              .filter((script) => script.body.includes(markerOf(id)))
-              .map((script) => script.url),
-            `${url}: ${id} was requested by a page load nobody touched`,
-          )
-          .toEqual([]);
-      }
 
       // The first interaction with its control loads each interaction island; the set has none
       // today (the home sentence left with TASK-543).
@@ -212,18 +183,7 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
       const after = await measure(page);
       const scripts = await Promise.all(bodies);
 
-      // T-60 (spec 004 §14 A-founder-2026-10-19d): the popup's chunk has no resource-timing
-      // entry on any audited URL, even after the interactions; clause 9's existence check on that
-      // chunk is the build-output describe at the end of this file.
-      const popupFile = popupChunkFile();
-      expect(
-        after.resources
-          .map((entry) => entry.name)
-          .filter((name) => new URL(name).pathname === `/_next/${popupFile}`),
-        `${url}: the language popup's chunk ${popupFile} was requested`,
-      ).toEqual([]);
-
-      for (const id of ["motions", ...interaction] as const) {
+      for (const id of ["motions", "language-popup", ...interaction] as const) {
         const marker = markerOf(id);
         const chunks = scripts
           .filter((script) => script.body.includes(marker))
@@ -362,8 +322,10 @@ test.describe("a tap before the islands load still works (clause 3)", () => {
  * so a wrong marker cannot pass as "absent". Red when `LanguagePopupLoader` imports the island
  * statically: its marker then rides in the loader's chunk, which the flight payload names.
  *
- * The other half, "no resource-timing entry for the popup's chunk on any audited URL", needs the
- * popup never to open on the committed registry: spec 003 §14 A-founder-2026-10-19d, TASK-280.
+ * The other half, "no resource-timing entry for the popup's chunk on any audited URL", held only
+ * while no page offered another language (spec 003 §14 A-founder-2026-10-19d, TASK-280). Since
+ * TASK-636 shows `de` and `pl` the chunk loads after the LCP on every page, which the case above
+ * holds it to.
  */
 test.describe("T-60: the popup island is in no initial chunk set (build output)", () => {
   const DIST = resolve(import.meta.dirname, "../../.next");

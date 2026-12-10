@@ -24,8 +24,8 @@ const LOCALE_DOCUMENTS = [
   { path: "/pl", lang: "pl", dir: "ltr" },
 ] as const;
 
-/** The roots the switcher offers (spec 003 §14 A-founder-2026-10-14c): `/de`, `/pl` by URL only. */
-const SHOWN_PATHS: readonly string[] = ["/en", "/en-gb"];
+/** The roots the switcher offers (spec 003 §14 A-founder-2026-10-14c): all four since TASK-636. */
+const SHOWN_PATHS: readonly string[] = ["/en", "/en-gb", "/de", "/pl"];
 
 /** The x-default locale (`plan/02` §3: `x-default` → `/en`), which every 404 document declares. */
 const X_DEFAULT_LANG = "en";
@@ -95,9 +95,8 @@ test.describe("localised documents (AC-6)", () => {
       expect(html).toContain('name="robots" content="noindex,nofollow"');
       // §6 "Internal links in/out" (TASK-035): the switcher links this locale root to the other
       // **shown** roots and marks the current one when it is shown, with no redirect anywhere in
-      // the graph (`plan/02` §11). `/de` and `/pl` are hidden (spec 003 §14
-      // A-founder-2026-10-14c): their own documents list the shown roots and mark none current,
-      // and no other root links them.
+      // the graph (`plan/02` §11). All four roots are shown since TASK-636, so each links the other
+      // three; a hidden root would list the shown ones, mark none current and be linked by none.
       const shown = SHOWN_PATHS.includes(path);
       if (shown) expect(html).toContain('aria-current="page"');
       else expect(html).not.toContain('aria-current="page"');

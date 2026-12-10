@@ -328,6 +328,10 @@ describe("the CLI and the checks (AC-29)", () => {
       messagesDir,
       "--src",
       join(messagesDir, "src"),
+      // The clean fixture's catalogues are English echoes: run it with `de` and `pl` hidden, so
+      // the committed `shown` flags (TASK-636) do not reach it through check 12.
+      "--registry",
+      "tests/fixtures/i18n/_cases/registry-valid.json",
     ];
     try {
       const stdout = execFileSync(process.execPath, args, {
