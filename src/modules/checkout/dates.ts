@@ -35,6 +35,23 @@ export async function checkoutFacts(
   });
 }
 
+/**
+ * The destination's calendar rows alone, no capacity, for a purchase already placed (TASK-581):
+ * its orders hold their place on their dates (placement is the capacity authority, spec 024
+ * §5.4), so their own count must never close a date to them.
+ */
+export async function placedOrderFacts(
+  countryIso: CountryIso2,
+  now: Date,
+): Promise<CalendarFacts> {
+  return deliveryFacts({
+    countryIso,
+    at: now,
+    days: DELIVERY_WINDOW_DAYS,
+    mode: null,
+  });
+}
+
 /** The checkout calendar at `now`, with the facts when the caller read them. */
 function windowAt(
   countryIso: CountryIso2,

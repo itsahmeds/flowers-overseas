@@ -604,7 +604,8 @@
       "summaryItem": "{field}: {message}",
       "summaryTitle": "Sprawdź te dane",
       "tooLong": "Skróć to do najwyżej {max} znaków.",
-      "unable": "Nie udało się złożyć tego zamówienia. Sprawdź dane i spróbuj ponownie."
+      "unable": "Nie udało się złożyć tego zamówienia. Sprawdź dane i spróbuj ponownie.",
+      "dateGone": "Wybrana data dostawy nie jest już dostępna. Zacznij od nowa i wybierz inną datę."
     },
     "expired": {
       "link": "Wybierz kwiaty",

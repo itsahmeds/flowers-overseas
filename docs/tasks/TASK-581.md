@@ -30,7 +30,10 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-10), left for a new row:**
+  - **Express retry has the same hole.** `runPayExpress` (`src/modules/checkout/express.ts:317`) skips placement for a placed purchase and confirms with no date re-check. Outside this task's "Only touch"; the fix is the same two lines over `placedDateRefusal` (move it to `dates.ts` and share it).
+  - **The purchase is not closed at once.** A gone date confirms nothing and tells the buyer to start again; sweep (b) closes the purchase at `UNPAID_PURCHASE_TIMEOUT_MINUTES` (cancelling any intent first). Closing now needs an `end` method on `CheckoutPaymentStep` backed by `endPaymentAttempts` in `modules/payments`, outside this task. "Back to step 1 with the next date" is not possible as written: a placed draft is read-only (spec 010 AC-52) and step 1 of a placed draft redirects to `/checkout/done`; the buyer starts a new basket from the product page (the start route replaces a placed draft).
+  - **No test pins the island allowlist line** for `checkout.error.dateGone` in `PayStep.tsx` `MESSAGE_KEYS`; removing it would show `payments.error.generic` instead.
 
 ## Escalations
 
@@ -44,11 +47,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: finding re-proved on main d53319c39 (`runPay` placed path goes straight to `step.confirm`). Red test (8 of 9 red), fix in `pay.ts` + `dates.ts`, copy key, island allowlist line; gates green; PR #773.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+MONEY-4 was real on main d53319c39: `runPay`'s placed path (`purchaseId !== null`) skipped `placeBasket` and its date checks and confirmed the same purchase at any time. PR [#773](https://github.com/itsahmeds/flowers-overseas/pull/773): before `confirm`, `runPay` now re-reads each order's delivery date at `now` with step 1's own rule (`dateRefusalReason`, the TASK-600 rule) over `placedOrderFacts` (the calendar rows without capacity, since the placed order already holds its place). A gone date confirms nothing: a purchase paid meanwhile goes to `/checkout/done`, one whose attempts ended to step 4, otherwise the island shows `checkout.error.dateGone` ("The delivery date you chose is no longer available. Please start again and choose another date."; de/pl machine drafts). Tests: unit `tests/unit/checkout/pay-retry-date.test.ts`, 9 cases (8 red before the fix): 13:58 confirms, 15:30 and 14:01 refused, yesterday refused, a two-order purchase with one gone date refused, Warsaw cutoff on both sides of the October DST change, capacity not read, paid-meanwhile and attempts-ended outcomes. One file outside "Only touch": `src/app/[locale]/(checkout)/_views/PayStep.tsx`, one allowlist line so the island shows the new key rather than the generic decline text. No schema change, no dependency, no build run locally. Carry-forwards above (express path, immediate close).

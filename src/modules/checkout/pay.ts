@@ -9,7 +9,9 @@
  *    `authorise` writes nothing for `test`/`live`), then, **outside** that transaction, the
  *    registered step's `confirm(purchaseId)`: one intent for the purchase, its client secret for
  *    the island only. A basket already placed and still unpaid (a retry, a double click, a
- *    refresh) skips placement and confirms the same purchase, so the intent is the same.
+ *    refresh) skips placement and confirms the same purchase, so the intent is the same, once
+ *    each order's date is re-read at `now` with step 1's rule: a date gone since placement (its
+ *    cutoff passed while the buyer retried) confirms nothing (TASK-581).
  *  - `runPaymentDeclined(context)`: the island's call after `confirmPayment` reports a decline.
  *    `sync` reconciles the purchase (one `order.payment_attempt_failed` per order per distinct
  *    decline, by spec 013's `reconcile`) and answers our message key, never the provider's text.
@@ -32,6 +34,7 @@ import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { logger } from "@/lib/logger";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 
+import { dateRefusalReason, placedOrderFacts } from "./dates";
 import { type Draft, loadDraft, withDraftConnection } from "./draft";
 import { PaymentProcessorSchema, paymentStepFor } from "./payment-step";
 import { type PlaceContext, PlaceOrderFormSchema, placeBasket } from "./place";
@@ -96,6 +99,7 @@ export type DeclineOutcome =
 
 const UNAVAILABLE = "payments.error.unavailable";
 const GENERIC = "payments.error.generic";
+const DATE_GONE = "checkout.error.dateGone";
 
 function donePath(locale: string): string {
   return `/${locale}/checkout/done`;
@@ -240,6 +244,54 @@ async function syncPlacedPlan(
   };
 }
 
+/**
+ * Why a placed purchase can no longer be paid at `now`, as the calendar's reason code, or `null`
+ * (spec 010 AC-19, AC-60; TASK-581). Step 1's own rule (`dateRefusalReason`) over each order's
+ * date: a day already past or today after its cutoff in the destination's zone is gone, and a
+ * retry must not charge for it. Capacity is not re-read (`placedOrderFacts`).
+ */
+async function placedDateRefusal(
+  draft: Draft,
+  now: Date,
+): Promise<string | null> {
+  for (const line of draft.lines) {
+    if (line.deliveryDate === null) continue;
+    const reason = dateRefusalReason(
+      line.countryIso,
+      line.deliveryDate,
+      now,
+      await placedOrderFacts(line.countryIso, now),
+    );
+    if (reason !== null) return reason;
+  }
+  return null;
+}
+
+/**
+ * A retry whose date is gone (TASK-581): nothing is confirmed. A purchase paid meanwhile goes to
+ * the confirmation and one whose attempts ended to step 4, as after a decline; otherwise the
+ * buyer is told to start again with a new date, and sweep (b) closes the purchase.
+ */
+async function dateGoneOutcome(
+  step: NonNullable<ReturnType<typeof stepOf>>,
+  purchaseId: string,
+  locale: LocaleCode,
+  reason: string,
+): Promise<PayOutcome> {
+  logger.info(
+    { purchase_id: purchaseId, reason_key: reason },
+    "checkout.pay_date_gone",
+  );
+  const synced = await step.sync?.(purchaseId);
+  if (synced?.kind === "paid") {
+    return { kind: "redirect", location: donePath(locale) };
+  }
+  if (synced?.kind === "ended") {
+    return { kind: "redirect", location: stepPath(locale, "review") };
+  }
+  return { kind: "error", messageKey: DATE_GONE };
+}
+
 /** "Pay" (the file header). */
 export async function runPay(
   context: StepContext,
@@ -298,6 +350,11 @@ export async function runPay(
             new: placed.new,
           },
         };
+    }
+  } else {
+    const reason = await placedDateRefusal(lookup.draft, now);
+    if (reason !== null) {
+      return dateGoneOutcome(step, purchaseId, locale, reason);
     }
   }
   const tag = processorTagOf(form);
