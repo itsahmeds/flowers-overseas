@@ -20,6 +20,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import {
   ACCEPT_ENCODING,
   defaultFetch,
+  describeFetchError,
   type Fetch,
   REQUEST_TIMEOUT_MS,
   warmMain,
@@ -332,6 +333,120 @@ describe("the warm-up pass", () => {
     expect(report.problems).toEqual(["/en: /a.js answered 404"]);
   });
 
+  /** A fetch that throws the way undici does: `TypeError("fetch failed")`, the reason in `cause`. */
+  function throwingOn(
+    pages: Record<string, string>,
+    failing: string,
+    cause: Error,
+  ): { fetch: Fetch; calls: Call[] } {
+    const stub = stubFetch(pages);
+    const fetchImpl: Fetch = (url, init) => {
+      if (url.replace(BASE, "") === failing) {
+        stub.calls.push({
+          url,
+          headers: init.headers,
+          signal: init.signal,
+          bodyReads: 0,
+        });
+        return Promise.reject(new TypeError("fetch failed", { cause }));
+      }
+      return stub.fetch(url, init);
+    };
+    return { fetch: fetchImpl, calls: stub.calls };
+  }
+
+  const refused = (): Error =>
+    Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:3001"), {
+      code: "ECONNREFUSED",
+    });
+
+  it("names the subresource whose fetch threw, and the cause, then warms the rest (TASK-648)", async () => {
+    const { fetch, calls } = throwingOn(
+      { "/en": pageA, "/de": pageB },
+      "/s.css",
+      refused(),
+    );
+    const report = await warm(BASE, ["/en", "/de"], fetch);
+    expect(report.problems).toEqual([
+      "/en: /s.css could not be fetched: fetch failed (cause: ECONNREFUSED connect ECONNREFUSED 127.0.0.1:3001)",
+    ]);
+    expect(calls.map(({ url }) => url.replace(BASE, ""))).toEqual([
+      "/en",
+      "/s.css",
+      "/a.js",
+      "/de",
+      "/b.js",
+    ]);
+  });
+
+  it("names the document whose fetch threw, with its query string, and goes on to the next page (TASK-648)", async () => {
+    const { fetch, calls } = throwingOn(
+      { "/de": pageB },
+      "/en/search?q=roses",
+      Object.assign(new Error("Connect Timeout Error"), {
+        code: "UND_ERR_CONNECT_TIMEOUT",
+      }),
+    );
+    const report = await warm(BASE, ["/en/search?q=roses", "/de"], fetch);
+    expect(report.problems).toEqual([
+      "/en/search?q=roses: document could not be fetched: fetch failed (cause: UND_ERR_CONNECT_TIMEOUT Connect Timeout Error)",
+    ]);
+    expect(report.pages).toEqual([
+      { path: "/en/search?q=roses", subresources: 0 },
+      { path: "/de", subresources: 2 },
+    ]);
+    expect(calls.map(({ url }) => url.replace(BASE, ""))).toEqual([
+      "/en/search?q=roses",
+      "/de",
+      "/s.css",
+      "/b.js",
+    ]);
+  });
+
+  it("names a body that broke off half-way the same way as a fetch that threw (TASK-648)", async () => {
+    const stub = stubFetch({ "/en": pageA });
+    const fetchImpl: Fetch = async (url, init) => {
+      const response = await stub.fetch(url, init);
+      if (!url.endsWith("/a.js")) return response;
+      return {
+        ...response,
+        arrayBuffer: () =>
+          Promise.reject(
+            new TypeError("terminated", {
+              cause: Object.assign(new Error("other side closed"), {
+                code: "UND_ERR_SOCKET",
+              }),
+            }),
+          ),
+      };
+    };
+    const report = await warm(BASE, ["/en"], fetchImpl);
+    expect(report.problems).toEqual([
+      "/en: /a.js could not be fetched: terminated (cause: UND_ERR_SOCKET other side closed)",
+    ]);
+  });
+
+  it("reads a cause with no code, and an error with no cause, without inventing one (TASK-648)", () => {
+    expect(describeFetchError(new TypeError("fetch failed"))).toBe(
+      "fetch failed",
+    );
+    expect(
+      describeFetchError(
+        new TypeError("fetch failed", { cause: new Error("bad port") }),
+      ),
+    ).toBe("fetch failed (cause: bad port)");
+    expect(
+      describeFetchError(
+        new TypeError("fetch failed", {
+          cause: new Error("outer", {
+            cause: Object.assign(new Error("inner"), { code: "ECONNRESET" }),
+          }),
+        }),
+      ),
+    ).toBe("fetch failed (cause: outer; ECONNRESET inner)");
+    expect(describeFetchError("a string")).toBe("a string");
+  });
+
   it("reports a document that names no subresource, rather than passing having warmed nothing", async () => {
     const { fetch } = stubFetch({ "/en": "<p>no links</p>" });
     const report = await warm(BASE, ["/en"], fetch);
@@ -465,12 +580,18 @@ describe("`node scripts/seo/lighthouse-urls.ts --warm` as CI runs it", () => {
 
   async function serve(
     missing: readonly string[],
+    dropped: readonly string[] = [],
   ): Promise<{ base: string; hits: string[] }> {
     const hits: string[] = [];
     const server = createServer((request, response) => {
       const path = request.url ?? "";
       hits.push(path);
-      if (missing.includes(path)) {
+      if (dropped.includes(path)) {
+        // Headers and half a body, then the socket closes: undici's "terminated".
+        response.writeHead(200, { "content-length": "100" });
+        response.write("half");
+        setTimeout(() => request.socket.destroy(), 20);
+      } else if (missing.includes(path)) {
         response.writeHead(404).end("nope");
       } else if (path === "/en" || path === "/de") {
         response
@@ -517,6 +638,17 @@ describe("`node scripts/seo/lighthouse-urls.ts --warm` as CI runs it", () => {
     );
     // Not the URL list `main` prints without `--warm`.
     expect(result.stdout).not.toContain("--collect.url=");
+  }, 30_000);
+
+  it("exits 1 and names the path and undici's cause when the connection drops mid-response (TASK-648)", async () => {
+    const { base } = await serve([], ["/s.css"]);
+    const result = await run(base);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toMatch(
+      /\/en: \/s\.css could not be fetched: \S.* \(cause: [A-Z_]+ /,
+    );
+    // The run went on to the next document instead of stopping at the first throw.
+    expect(result.stdout).toContain("lighthouse-warmup: /de + 1 subresources");
   }, 30_000);
 
   it("exits 1 and names the path when a subresource answers 404", async () => {

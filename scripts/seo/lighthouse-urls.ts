@@ -36,8 +36,10 @@
  * What TASK-235 measured, and what this does **not** fix, is in the brief's `## Result`: the edge
  * the LCP sits on is not a cold path.
  *
- * It exits 1 when a document or a subresource does not answer 2xx, or when a document names no
- * subresource at all: a warm-up that silently warms nothing is the defect it replaces.
+ * It exits 1 when a document or a subresource does not answer 2xx, cannot be fetched at all, or
+ * when a document names no subresource at all: a warm-up that silently warms nothing is the defect
+ * it replaces. A fetch that throws is a problem of its page, named with its URL and undici's
+ * `cause`, and the pass goes on to the rest of the set, so one run lists every failure (TASK-648).
  *
  * Usage: `node scripts/seo/lighthouse-urls.ts --warm [--file <path>] [--base <url>]`
  */
@@ -310,6 +312,33 @@ const requestInit = (
   signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 });
 
+/**
+ * One line for an error `fetch` threw or a body read rejected with (TASK-648). Undici's own message
+ * is only "fetch failed" or "terminated"; the reason (refused, reset, timed out, closed) is in
+ * `cause`, often with a `code`, sometimes one `cause` deeper. Run 48660511371 failed the whole
+ * step on a bare "lighthouse-warmup: fetch failed" that named neither the URL nor the reason.
+ */
+export function describeFetchError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const causes: string[] = [];
+  let cause: unknown = error.cause;
+  while (cause !== undefined && cause !== null && causes.length < 4) {
+    if (cause instanceof Error) {
+      const code = (cause as Error & { code?: unknown }).code;
+      causes.push(
+        typeof code === "string" ? `${code} ${cause.message}` : cause.message,
+      );
+      cause = cause.cause;
+    } else {
+      causes.push(String(cause));
+      cause = undefined;
+    }
+  }
+  return causes.length === 0
+    ? error.message
+    : `${error.message} (cause: ${causes.join("; ")})`;
+}
+
 export interface PageReport {
   readonly path: string;
   readonly subresources: number;
@@ -337,8 +366,18 @@ export async function warm(
   const seen = new Set<string>();
   for (const path of paths) {
     const documentUrl = `${baseUrl}${path}`;
-    const document = await fetchImpl(documentUrl, requestInit("document"));
-    const html = await document.text();
+    let document: Awaited<ReturnType<Fetch>>;
+    let html: string;
+    try {
+      document = await fetchImpl(documentUrl, requestInit("document"));
+      html = await document.text();
+    } catch (error) {
+      problems.push(
+        `${path}: document could not be fetched: ${describeFetchError(error)}`,
+      );
+      pages.push({ path, subresources: 0 });
+      continue;
+    }
     if (!document.ok) {
       problems.push(`${path}: document answered ${String(document.status)}`);
       pages.push({ path, subresources: 0 });
@@ -353,12 +392,19 @@ export async function warm(
     for (const { url, kind } of subresources) {
       if (seen.has(url)) continue;
       seen.add(url);
-      const response = await fetchImpl(url, requestInit(kind));
-      await response.arrayBuffer();
-      warmed.push(url);
-      if (!response.ok) {
+      const { pathname, search } = new URL(url);
+      try {
+        const response = await fetchImpl(url, requestInit(kind));
+        await response.arrayBuffer();
+        warmed.push(url);
+        if (!response.ok) {
+          problems.push(
+            `${path}: ${pathname} answered ${String(response.status)}`,
+          );
+        }
+      } catch (error) {
         problems.push(
-          `${path}: ${new URL(url).pathname} answered ${String(response.status)}`,
+          `${path}: ${pathname}${search} could not be fetched: ${describeFetchError(error)}`,
         );
       }
     }

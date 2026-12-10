@@ -628,7 +628,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-645 | Integration migrate round trips fit their walk on the CI runner | 002-schema-v1 | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-645.md`. Overnight sweep 2026-12-10 finding INT-3. |
 | TASK-646 | Screenshots refuse a page whose photos failed to load | 001-repo-dev-os-bootstrap | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-646.md`. Overnight sweep 2026-12-10 finding SHOT-1. |
 | TASK-647 | Container image builds with no reachable database again | 040-hosting-railway-cloudflare | 1 | in_review | backend-implementer | — | [#873](https://github.com/itsahmeds/flowers-overseas/pull/873) | Brief: `docs/tasks/TASK-647.md`. Overnight sweep 2026-12-10 finding BUILD-5. |
-| TASK-648 | Lighthouse warms and measures every audited page again | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-648.md`. Overnight sweep 2026-12-10 finding LH-1. |
+| TASK-648 | Lighthouse warms and measures every audited page again | 004-design-system-layout | 1 | in_progress | frontend-implementer | — | — | Brief: `docs/tasks/TASK-648.md`. Overnight sweep 2026-12-10 finding LH-1. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
