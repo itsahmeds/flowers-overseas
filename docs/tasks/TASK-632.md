@@ -40,11 +40,48 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main: `pl` `delivery.picker.preview` read "Kraj dostawy: {country}. ...", the three reasons "(kraj dostawy: {country})", `unavailable` and `allBooked` opened a sentence with "{country}:", and `de` rendered "für Niederlande" / "in Niederlande" (no article). Real.
+- 2026-12-10: `destinations.{iso}.in` in en/de/pl (7 each), `inKey` in `countries.ts` (validated like `nameKey`) and the DB overlay, `ProductView.country.inKey`; picker, chips, plan page, checkout notes, basket gone line and product head read `{inCountry}`. PR 861 draft.
+- 2026-12-10: kept `delivery.corridorLink` and `product.related.label` on their approved English (the boards draw them); `pl` drafts take "({country})" there instead of a label. N3 moved to the founder's queue. Checkout and basket wiring tests added.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR [#861](https://github.com/itsahmeds/flowers-overseas/pull/861). Every destination now has a
+per-locale case key `destinations.{iso}.in` ("in Poland" / "in Polen" / "w Polsce", "in the
+Netherlands" / "in den Niederlanden" / "w Holandii"), registered as `inKey` in `src/config/countries.ts`
+beside `nameKey` (same superRefine rule) and carried through the database overlay and
+`ProductView.country`. The picker's state lines (`preview`, `unavailable`, `allBooked`) and the
+three closed-day reasons read `{inCountry}` on the product page, the plan page, checkout step 1's
+notes, checkout's and the basket's date-gone lines; `product.seo.title`/`description` too. `pl`
+`product.eyebrow` and `product.unavailable.back` lose their "kraj dostawy:" label (nominative).
+No `pl`/`de` value under `delivery.*`/`product.*` is a "kraj…: {country}" or "{country}:" line.
+Tests: unit `tests/unit/i18n-country-case.test.tsx` (11: the case keys per locale, the scan and its
+red fixtures, the pl/de product pages for PL rendered from `productView()`, pl DE and de NL
+`unavailable`, pl/de all-booked); a case each in `step-one-date-total` (en/pl notes),
+`basket-view`, `countries-config` (wrong `inKey` refused); updated `peak-picker`,
+`pdp-buy-controls`, `pdp-artboard-parity`, `neutral-ordering-copy` (N3), `i18n-messages-schema`,
+e2e `product-page` and `pdp-card-carried` strings. en unreviewed share 0.8 % -> 2.6 % (22/840).
+New or changed English, not approved (in `AWAITING_FOUNDER_REVIEW`): the seven
+`destinations.*.in`, `delivery.picker.{preview,unavailable,allBooked}`,
+`delivery.reason.{notDeliveryDay,publicHoliday,sundayClosed}`, `product.seo.{title,description}`.
+Only N3 (`delivery.picker.unavailable`) reads differently in English for Poland: "Delivery dates
+in Germany open when ordering does." (was "for Germany"); the sheet and both product wireframes
+carry the new word. No local build or browser run.
 
-_Pending._
+Carry-forwards:
+- Visual: `product-{desktop,mobile}-picker-unavailable` move by that one word; left to TASK-640's
+  combined refresh (its "picker row" item), as are the `pl` checkout/basket e2e shots whose
+  closed-day notes now read "w Polsce".
+- Outside AC-56's `delivery.*`/`product.*` scan, 39 `pl` values still carry "kraj…: {country}" or
+  open with "{country}:": `shop.*` (16: the country shop, category and occasion headings, lines and
+  SEO titles), `corridor.*` (12), `checkout.date.gone`, `checkout.recipient.phoneNonLocal`,
+  `categoryHub.destinationLink`, `occasionHub.destinationLink`, `destinationsHub.noGuide`,
+  `occasionsIndex.datedCaption`, `blog.post.nextCorridor`, `plan.openSoon`, `reviews.block.country`,
+  `emails.plan.moved.holiday`, `waitlist.consent`. Most of their English says "for/to {country}",
+  which needs a second and third case form (`to`, `for`: "nach Polen", "do Polski", "für die
+  Niederlande"), and turning them to `{inCountry}` re-opens about 16 approved English SEO and
+  heading strings: with this PR's 15 that would take `en`'s unreviewed share from 2.6 % to about
+  4.5 %, past check 16's 4 % warning and close to the 5 % `noindex` gate. The same gap leaves `de`
+  and `en` "für/for/nach {country}" without the Netherlands' article (`product.eyebrow`,
+  `product.related.label`, `product.unavailable.{back,line}`, `delivery.corridorLink`). A follow-up
+  row, once the founder has approved this batch.
