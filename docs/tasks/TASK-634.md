@@ -38,7 +38,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main by unit test (`tests/unit/morph-reveal.test.ts`, 2 of 6 red on the old `morph.ts`: the opt-in is `not all` before any frame, on load and on `pageshow`); fix in `morph.ts` (`rest()`: `from = null`, opt-in off in the next `requestAnimationFrame` unless a card was clicked meanwhile); 6 of 6 green; PR 847. Next: CI `ci:full` on the head SHA, photo-morph job.
 
 ## Result
 
