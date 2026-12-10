@@ -32,7 +32,7 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-10, to the orchestrator: the 0018 duplicate role is a real race, not slowness.** Run 48581128870: `order-reference.test.ts` AC-47 / A2.2 (600 s timeout already) failed with `db:migrate: 0018_catalogue_build_role.sql failed, rolled back: duplicate key value violates unique constraint "pg_authid_rolname_index"`. Roles are cluster-wide. `0018`'s guard (`IF NOT EXISTS (SELECT 1 FROM pg_roles ...) THEN CREATE ROLE`) is check-then-create, so two scratch databases migrating together can both see no `app_build`, and the second create fails. The role goes missing mid-suite because `0018_catalogue_build_role.down.sql` drops it once no other database depends on it, and round-trip suites run that down file. It has not come back in the 17 runs since. Not fixed here: a fix needs a migration change (a lock such as `pg_advisory_xact_lock` around the guard, or catching `duplicate_object`/`unique_violation`) or cross-file serialisation, both outside this row's "only touch". `open`: needs its own row if wanted.
 
 ## Progress
 
@@ -47,4 +47,4 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #863, tests only. The finding is real on main: AC-39 timed out at 5030, 5039 and 5007 ms on runs 48600054173, 48610196228 and 48581128870, and takes 3.5 to 4.0 s when green. A sweep of seven recent runs' integration logs for default-timeout cases above 2.5 s found one more over 5 s: search-timing's p95 case (5268 ms red with p95 20.07 ms; 4956 ms green). The next slowest is 3825 ms. AC-39 gets `{ timeout: 60_000 }` (`AC39_WALK_TIMEOUT_MS`). The p95 case gets `{ timeout: 2 x 600 searches x 50 ms = 60 s }` (`SEARCH_PASSES_TIMEOUT_MS`), from the file's constants. Neither assertion changed (`git diff -w`). Red before: the three main and branch runs above. Green after: two CI runs on the PR head, ids in the PR description. The search case's mutation (3 ms budget) went red locally, then green after the restore. Handed on: the 0018 duplicate-role race (see Escalations), not fixed here.

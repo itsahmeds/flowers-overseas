@@ -621,7 +621,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-638 | Browser tests green after the two-row header; phone chips 44 px | 004-design-system-layout | 1 | done | frontend-implementer | [#853](https://github.com/itsahmeds/flowers-overseas/pull/853) | — | Brief: `docs/tasks/TASK-638.md`. Phone chips 44 px; red list grouped by cause, admin-scan conflict with the cookie register escalated. |
 | TASK-639 | Product photo morph: the remaining lost-transition path | 042-premium-interactions | 1 | in_review | frontend-implementer | [#859](https://github.com/itsahmeds/flowers-overseas/pull/859) | — | Brief: `docs/tasks/TASK-639.md`. Overnight sweep 2026-12-10 finding MORPH-1b. |
 | TASK-640 | Combined screenshot refresh after the 12-10 builds | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-640.md`. Overnight sweep 2026-12-10 finding BASE-1. |
-| TASK-641 | Integration suite green on the CI runner: slow cases fit their walk | 002-schema-v1 | 1 | in_progress | backend-implementer | — | — | Brief: `docs/tasks/TASK-641.md`. Overnight sweep 2026-12-10 finding INT-2. |
+| TASK-641 | Integration suite green on the CI runner: slow cases fit their walk | 002-schema-v1 | 1 | in_review | backend-implementer | [#863](https://github.com/itsahmeds/flowers-overseas/pull/863) | — | Brief: `docs/tasks/TASK-641.md`. Overnight sweep 2026-12-10 finding INT-2; the 0018 role race is escalated in the brief. |
 | TASK-642 | German and Polish layout: consent buttons on one line, card preview without a shift | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-642.md`. Overnight sweep 2026-12-10 finding DE-1. |
 
 ## Open decisions blocking tasks
