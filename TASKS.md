@@ -611,10 +611,12 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-628 | Listings and home: first screen under the new header, price line once, 44 px controls | 043-site-clarity | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-628.md`. Overnight sweep 2026-12-10 finding BUILD-2. |
 | TASK-629 | Florist can say it cannot deliver an order | 011-for-florists-vendor-inbox | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-629.md`. Overnight sweep 2026-12-10 finding BUILD-3. |
 | TASK-630 | Store credit coverage capped at what Pay can take | 050-referrals | 1 | done | backend-implementer | [#842](https://github.com/itsahmeds/flowers-overseas/pull/842) | — | Brief: `docs/tasks/TASK-630.md`. Overnight sweep 2026-12-10 finding BUILD-4. |
-| TASK-631 | German and Polish shown after the no-English crawl and guard | 003-i18n-foundation | 1 | in_review | backend-implementer | [#843](https://github.com/itsahmeds/flowers-overseas/pull/843) | — | Brief: `docs/tasks/TASK-631.md`. Overnight sweep 2026-12-10 finding I18N-2. |
+| TASK-631 | German and Polish shown after the no-English crawl and guard | 003-i18n-foundation | 1 | done | backend-implementer | [#843](https://github.com/itsahmeds/flowers-overseas/pull/843) | — | Brief: `docs/tasks/TASK-631.md`. Overnight sweep 2026-12-10 finding I18N-2. |
 | TASK-632 | Countries in their grammatical case in German and Polish | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-632.md`. Overnight sweep 2026-12-10 finding I18N-3. |
 | TASK-633 | Tests follow the published legal pages; photo-morph timing holds on CI | 041-trust-help-legal-pages | 1 | done | frontend-implementer | [#845](https://github.com/itsahmeds/flowers-overseas/pull/845) | — | Brief: `docs/tasks/TASK-633.md`. Legal tests fixed in #845; photo-morph is a morph.ts race outside Only touch, escalated in the brief. |
 | TASK-634 | Product photo morph survives a busy or slow device | 042-premium-interactions | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-634.md`. Overnight sweep 2026-12-10 finding MORPH-1. |
+| TASK-635 | Florist guide sample order in German and Polish | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-635.md`. Overnight sweep 2026-12-10 finding I18N-4. |
+| TASK-636 | Slim language bar, then German and Polish shown | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-636.md`. Overnight sweep 2026-12-10 finding I18N-5. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
