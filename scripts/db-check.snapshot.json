@@ -927,7 +927,7 @@
     "referral_programme referral_programme_cookie_days_check": "CHECK (((cookie_days >= 1) AND (cookie_days <= 90)))",
     "referral_programme referral_programme_credit_valid_months_check": "CHECK (((credit_valid_months >= 1) AND (credit_valid_months <= 24)))",
     "referral_programme referral_programme_id_check": "CHECK (id)",
-    "referral_programme referral_programme_max_credit_share_bp_check": "CHECK (((max_credit_share_bp >= 1) AND (max_credit_share_bp <= 10000)))",
+    "referral_programme referral_programme_max_credit_share_bp_check": "CHECK (((max_credit_share_bp >= 1) AND (max_credit_share_bp <= 7500)))",
     "referral_programme referral_programme_max_friend_uses_per_code_day_check": "CHECK (((max_friend_uses_per_code_day >= 1) AND (max_friend_uses_per_code_day <= 1000)))",
     "referral_programme referral_programme_max_rewards_per_referrer_check": "CHECK (((max_rewards_per_referrer >= 0) AND (max_rewards_per_referrer <= 100)))",
     "referral_programme referral_programme_pkey": "PRIMARY KEY (id)",

@@ -61,6 +61,8 @@ export {
   qualifies,
 } from "./rules";
 export {
+  CREDIT_SHARE_TOO_HIGH,
+  creditShareTooHigh,
   NO_SETTING_ROW,
   type ReadinessGap,
   type ReadinessSources,

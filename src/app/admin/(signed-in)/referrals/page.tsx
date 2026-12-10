@@ -1,5 +1,5 @@
 /**
- * @purpose GET /admin/referrals: switch readiness, amounts, programme settings, metrics per currency, the referral list (050 AC-2, AC-3, AC-37, AC-38)
+ * @purpose GET /admin/referrals: switch readiness, amounts, programme settings, metrics per currency, the referral list (050 AC-2, AC-3, AC-37, AC-38, AC-48)
  * @spec 050
  *
  * `referrals.view` (admin only); other roles get 403, no session goes to sign-in (the signed-in
@@ -14,6 +14,7 @@ import type { ReactElement, ReactNode } from "react";
 import { z } from "zod";
 
 import { type CurrencyCode, isCurrencyCode } from "@/config/currencies";
+import { MAX_CREDIT_SHARE_BP } from "@/config/referrals";
 import { SearchParamsSchema } from "@/lib/boundary";
 import {
   adminRequestId,
@@ -33,6 +34,7 @@ import {
   formatDate,
   formatMoney,
   formatNumber,
+  formatPercentFromBasisPoints,
   wallClockToInstant,
 } from "@/modules/i18n";
 import {
@@ -166,6 +168,15 @@ function Message({
   if (oneOf(REFUSED, result)) {
     return (
       <AdminRefusal>{adminT(`admin.referrals.refused.${result}`)}</AdminRefusal>
+    );
+  }
+  if (result === "field" && field === "maxCreditShareBp") {
+    return (
+      <AdminRefusal>
+        {adminT("admin.referrals.creditShareTooHigh", {
+          max: formatPercentFromBasisPoints(MAX_CREDIT_SHARE_BP, "en"),
+        })}
+      </AdminRefusal>
     );
   }
   if (result === "field" && oneOf(FIELDS, field)) {

@@ -5,8 +5,9 @@
  *  - `saveReferralSettings` writes one currency's amounts (a registry currency without a row is
  *    added when the form posts `updatedAt: 'none'`); `saveReferralProgramme` the five
  *    programme integers. Each parses its input (`ReferralSettingsSaveSchema`,
- *    `ReferralProgrammeSaveSchema`), refuses a stale `updatedAt` and an unknown currency with a
- *    field error, and writes nothing on a refusal. They run in the caller's admin transaction
+ *    `ReferralProgrammeSaveSchema`, whose share stops at `MAX_CREDIT_SHARE_BP`, AC-48), refuses a
+ *    stale `updatedAt` and an unknown currency with a field error, and writes nothing on a
+ *    refusal. They run in the caller's admin transaction
  *    (`requirePermission('referrals.manage')` first, spec 012's audit trigger records the row).
  *    Referrals already placed keep their snapshotted amounts (AC-2).
  *  - `referralSwitchReadiness` names what is missing before `referrals.enabled` may turn on: a
@@ -18,7 +19,11 @@ import { z } from "zod";
 
 import { CURRENCY_CODES, isCurrencyCode } from "@/config/currencies";
 import { type LocaleCode, launchLocales } from "@/config/locales";
-import { REFERRALS_CONFIG, type ReferralsConfig } from "@/config/referrals";
+import {
+  MAX_CREDIT_SHARE_BP,
+  REFERRALS_CONFIG,
+  type ReferralsConfig,
+} from "@/config/referrals";
 import { logger } from "@/lib/logger";
 import { legalDocumentView } from "@/modules/content";
 import type { OrderExecutor } from "@/modules/orders";
@@ -41,11 +46,21 @@ export const ReferralSettingsSaveSchema = z
   });
 export type ReferralSettingsSave = z.infer<typeof ReferralSettingsSaveSchema>;
 
+/**
+ * The field message of a share above `MAX_CREDIT_SHARE_BP`: an admin message key (spec 050 §14
+ * A-orchestrator-2026-12-10j, AC-48), named by the page, never shown as text.
+ */
+export const CREDIT_SHARE_TOO_HIGH = "admin.referrals.creditShareTooHigh";
+
 export const ReferralProgrammeSaveSchema = z
   .object({
     creditValidMonths: z.number().int().min(1).max(24),
     maxRewardsPerReferrer: z.number().int().min(0).max(100),
-    maxCreditShareBp: z.number().int().min(1).max(10_000),
+    maxCreditShareBp: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_CREDIT_SHARE_BP, { error: CREDIT_SHARE_TOO_HIGH }),
     cookieDays: z.number().int().min(1).max(90),
     maxFriendUsesPerCodeDay: z.number().int().min(1).max(1000),
     updatedAt: UpdatedAt,
@@ -67,6 +82,14 @@ function fieldErrorsOf(error: z.ZodError): SaveResult {
     fieldErrors[key] ??= issue.message;
   }
   return { ok: false, fieldErrors };
+}
+
+/** Whether a refused programme save was refused for a share above `MAX_CREDIT_SHARE_BP`. */
+export function creditShareTooHigh(result: SaveResult): boolean {
+  return (
+    !result.ok &&
+    result.fieldErrors["maxCreditShareBp"] === CREDIT_SHARE_TOO_HIGH
+  );
 }
 
 /** Whether the stored `updated_at` is the instant the form was opened at. */

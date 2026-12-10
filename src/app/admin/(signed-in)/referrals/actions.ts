@@ -1,5 +1,5 @@
 /**
- * @purpose /admin/referrals actions: amounts, programme, switch, void a referral, disable a code (050 AC-2, AC-3, AC-38)
+ * @purpose /admin/referrals actions: amounts, programme, switch, void a referral, disable a code (050 AC-2, AC-3, AC-38, AC-48)
  * @spec 050
  *
  * Thin (`plan/01` §5): `requirePermission("referrals.manage")` is the first statement of every
@@ -28,6 +28,7 @@ import {
   adminDisableCode,
   adminVoidReferral,
   type AdminReferralResult,
+  creditShareTooHigh,
   type SaveResult,
   saveReferralProgramme,
   saveReferralSettings,
@@ -135,7 +136,11 @@ export async function saveReferralProgrammeAction(
         session.userId,
       ),
   );
-  await afterSave(result, "programme");
+  // A share above the cap names its own reason (spec 050 AC-48); any other refusal the form's.
+  await afterSave(
+    result,
+    creditShareTooHigh(result) ? "maxCreditShareBp" : "programme",
+  );
 }
 
 /** The switch: spec 012's audited, high-risk toggle of `referrals.enabled`, typed key included. */
