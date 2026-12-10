@@ -174,6 +174,13 @@ export const CountryConfigSchema = z
     /** `destinations.{iso2 lowercased}.name` — the country name, per locale, in the catalogue. */
     nameKey: MessageKeySchema,
     /**
+     * `destinations.{iso2 lowercased}.in` — the country inside its preposition, in the case each
+     * language asks for ("in Poland", "in Polen", "w Polsce", "in den Niederlanden"; spec 003 §14
+     * A-orchestrator-2026-12-10c clause 3, AC-56). A sentence that says where a thing happens reads
+     * it as `{inCountry}`, so no language needs code per country or a "{label}: {country}" line.
+     */
+    inKey: MessageKeySchema,
+    /**
      * Optional key for the endonym city line the canvas prints under a delivering destination
      * ("Warszawa · Kraków · Wrocław · Gdańsk · Poznań"). Absent for a country we do not deliver
      * to, because naming cities there would claim coverage we do not have (`plan/10` §3).
@@ -224,6 +231,14 @@ export const CountryConfigSchema = z
         code: "custom",
         path: ["nameKey"],
         message: `nameKey of \`${country.iso2}\` must be \`${expectedName}\`, found \`${country.nameKey}\``,
+      });
+    }
+    const expectedIn = `destinations.${country.iso2.toLowerCase()}.in`;
+    if (country.inKey !== expectedIn) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["inKey"],
+        message: `inKey of \`${country.iso2}\` must be \`${expectedIn}\`, found \`${country.inKey}\``,
       });
     }
     const expectedCities = `destinations.${country.iso2.toLowerCase()}.cities`;
@@ -323,6 +338,7 @@ const countries = [
     region: "centralEurope",
     status: "live",
     nameKey: "destinations.pl.name",
+    inKey: "destinations.pl.in",
     citiesKey: "destinations.pl.cities",
     slugs: { en: "poland", "en-gb": "poland", de: "polen", pl: "polska" },
     sortWeight: 0,
@@ -342,6 +358,7 @@ const countries = [
     region: "centralEurope",
     status: "demo",
     nameKey: "destinations.de.name",
+    inKey: "destinations.de.in",
     slugs: {
       en: "germany",
       "en-gb": "germany",
@@ -357,6 +374,7 @@ const countries = [
     region: "westernSouthernEurope",
     status: "demo",
     nameKey: "destinations.fr.name",
+    inKey: "destinations.fr.in",
     slugs: { en: "france", "en-gb": "france", de: "frankreich", pl: "francja" },
     sortWeight: 0,
     corridorPagePublished: true,
@@ -367,6 +385,7 @@ const countries = [
     region: "westernSouthernEurope",
     status: "demo",
     nameKey: "destinations.es.name",
+    inKey: "destinations.es.in",
     slugs: { en: "spain", "en-gb": "spain", de: "spanien", pl: "hiszpania" },
     sortWeight: 0,
     corridorPagePublished: true,
@@ -377,6 +396,7 @@ const countries = [
     region: "westernSouthernEurope",
     status: "demo",
     nameKey: "destinations.it.name",
+    inKey: "destinations.it.in",
     slugs: { en: "italy", "en-gb": "italy", de: "italien", pl: "wlochy" },
     sortWeight: 0,
     corridorPagePublished: true,
@@ -387,6 +407,7 @@ const countries = [
     region: "southEasternEurope",
     status: "demo",
     nameKey: "destinations.ro.name",
+    inKey: "destinations.ro.in",
     slugs: {
       en: "romania",
       "en-gb": "romania",
@@ -402,6 +423,7 @@ const countries = [
     region: "centralEurope",
     status: "demo",
     nameKey: "destinations.nl.name",
+    inKey: "destinations.nl.in",
     slugs: {
       en: "netherlands",
       "en-gb": "netherlands",

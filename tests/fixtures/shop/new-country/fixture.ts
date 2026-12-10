@@ -5,7 +5,8 @@
  *  - the registry row, appended to `src/config/countries.ts`'s `countries` (registry data);
  *  - the price record, appended to `src/config/catalogue/prices.data.ts`'s `destinationPricing`
  *    (registry data): the EUR base list, VAT 13% on cut flowers and 20% standard;
- *  - the country's name in each catalogue under `destinations.at.name`, and in the admin's
+ *  - the country's name in each catalogue under `destinations.at.name` (and inside its preposition
+ *    under `destinations.at.in`), and in the admin's
  *    catalogue under `admin.flags.countries.AT` (`messages/`).
  *
  * Status `demo` with a published guide, exactly as the six guide countries: the Phase 0 demo shop
@@ -26,6 +27,8 @@ export const NEW_COUNTRY = {
     pl: "austria",
   },
   names: { en: "Austria", de: "Österreich", pl: "Austria" },
+  /** The country inside its preposition, `destinations.at.in` (spec 003 AC-56). */
+  inNames: { en: "in Austria", de: "in Österreich", pl: "w Austrii" },
 } as const;
 
 /** The registry row, as authored data in `countries.ts`'s shape. */
@@ -34,6 +37,7 @@ export const COUNTRY_ROW = `  {
     region: "centralEurope",
     status: "demo",
     nameKey: "destinations.at.name",
+    inKey: "destinations.at.in",
     slugs: {
       en: "${NEW_COUNTRY.slugs.en}",
       "en-gb": "${NEW_COUNTRY.slugs["en-gb"]}",

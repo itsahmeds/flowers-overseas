@@ -993,19 +993,19 @@
       "orderBy": "Bestellen bis {date}, {time} Uhr in {city}"
     },
     "picker": {
-      "allBooked": "{hasNext, select, yes {Alle angezeigten Termine sind ausgebucht. Der nächste Termin, an dem wir in {country} liefern können, ist der {date}.} other {Alle angezeigten Termine sind ausgebucht.}}",
+      "allBooked": "{hasNext, select, yes {Alle angezeigten Termine sind ausgebucht. Der nächste Termin, an dem wir {inCountry} liefern können, ist der {date}.} other {Alle angezeigten Termine sind ausgebucht.}}",
       "live": "Bestellen bis {time} in {city}, nach der Uhrzeit des Empfängers, nicht Ihrer",
-      "preview": "So werden die Liefertermine in {country} funktionieren. Bestellungen sind bald möglich.",
-      "unavailable": "Liefertermine für {country} öffnen, sobald man bestellen kann."
+      "preview": "So werden die Liefertermine {inCountry} funktionieren. Bestellungen sind bald möglich.",
+      "unavailable": "Liefertermine {inCountry} öffnen, sobald man bestellen kann."
     },
     "reason": {
       "beforeEarliest": "Dieses Datum ist vorbei",
       "fullyBooked": "Ausgebucht",
-      "notDeliveryDay": "An diesem Tag liefern wir in {country} nicht",
+      "notDeliveryDay": "An diesem Tag liefern wir {inCountry} nicht",
       "notOrderable": "Noch keine Bestellungen möglich",
       "pastCutoff": "Bestellschluss war um {time} in {city}",
-      "publicHoliday": "Feiertag in {country}",
-      "sundayClosed": "Sonntags liefern wir in {country} nicht"
+      "publicHoliday": "Feiertag {inCountry}",
+      "sundayClosed": "Sonntags liefern wir {inCountry} nicht"
     },
     "submit": "Dieses Datum wählen"
   },
@@ -1016,25 +1016,32 @@
   },
   "destinations": {
     "de": {
+      "in": "in Deutschland",
       "name": "Deutschland"
     },
     "es": {
+      "in": "in Spanien",
       "name": "Spanien"
     },
     "fr": {
+      "in": "in Frankreich",
       "name": "Frankreich"
     },
     "it": {
+      "in": "in Italien",
       "name": "Italien"
     },
     "nl": {
+      "in": "in den Niederlanden",
       "name": "Niederlande"
     },
     "pl": {
       "cities": "Warszawa · Kraków · Wrocław · Gdańsk · Poznań",
+      "in": "in Polen",
       "name": "Polen"
     },
     "ro": {
+      "in": "in Rumänien",
       "name": "Rumänien"
     },
     "state": {
@@ -2174,8 +2181,8 @@
     },
     "selected": "ausgewählt",
     "seo": {
-      "description": "{name}, persönlich zugestellt in {country}. {lead}",
-      "title": "{title}, Lieferung nach {country}"
+      "description": "{name}, persönlich zugestellt {inCountry}. {lead}",
+      "title": "{title}, Lieferung {inCountry}"
     },
     "summary": {
       "delivery": "Lieferung",

@@ -225,11 +225,14 @@ describe("T-29 / AC-28: the component drawings are on the sheet and on the barre
       "DeliveryDatePicker",
       [
         t("delivery.legend"),
-        t("delivery.picker.unavailable", { country: "Germany" }),
+        t("delivery.picker.unavailable", { inCountry: "in Germany" }),
         t("delivery.corridorLink", { country: "Germany" }),
       ],
     ],
-    ["DateChip", [t("delivery.reason.sundayClosed", { country: "Poland" })]],
+    [
+      "DateChip",
+      [t("delivery.reason.sundayClosed", { inCountry: "in Poland" })],
+    ],
     [
       "AddonPriceList",
       [t("product.addons.label"), t("nav.utility.pricesInclude")],

@@ -144,6 +144,7 @@ import {
   PRODUCT_CHIP_ZONE,
   PRODUCT_CHIPS,
   PRODUCT_COUNTRY,
+  PRODUCT_IN_COUNTRY,
   PRODUCT_DELIVERY_LIVE,
   PRODUCT_DELIVERY_PREVIEW,
   PRODUCT_DELIVERY_UNAVAILABLE,
@@ -1253,11 +1254,11 @@ export default function DevComponentsPage(): ReactElement {
                       >
                         {chips.map((chip) => (
                           <DateChip
-                            country={PRODUCT_COUNTRY}
                             cutoffLocal={PRODUCT_CHIP_CUTOFF}
                             date={
                               PRODUCT_CHIPS[chip] ?? PRODUCT_CHIPS["included"]!
                             }
+                            inCountry={PRODUCT_IN_COUNTRY}
                             key={chip}
                             locale={galleryLocale}
                             name={`gallery-${state}`}
@@ -1273,6 +1274,7 @@ export default function DevComponentsPage(): ReactElement {
                   <DeliveryDatePicker
                     country={PRODUCT_COUNTRY}
                     delivery={PRODUCT_DELIVERY_LIVE}
+                    inCountry={PRODUCT_IN_COUNTRY}
                     idPrefix="gallery-live"
                     look="buy"
                     key="picker-live"
@@ -1285,6 +1287,7 @@ export default function DevComponentsPage(): ReactElement {
                   <DeliveryDatePicker
                     country={PRODUCT_COUNTRY}
                     delivery={PRODUCT_DELIVERY_PREVIEW}
+                    inCountry={PRODUCT_IN_COUNTRY}
                     idPrefix="gallery-preview"
                     look="buy"
                     key="picker-preview"
@@ -1297,6 +1300,7 @@ export default function DevComponentsPage(): ReactElement {
                     corridorPath="#product-and-date-picker-blocks"
                     country={PRODUCT_COUNTRY}
                     delivery={PRODUCT_DELIVERY_UNAVAILABLE}
+                    inCountry={PRODUCT_IN_COUNTRY}
                     idPrefix="gallery-unavailable"
                     key="picker-unavailable"
                     locale={galleryLocale}

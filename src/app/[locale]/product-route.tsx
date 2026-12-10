@@ -129,7 +129,7 @@ async function productViewFor(
  * page is one (product, country) pair, so neither repeats across the catalogue: before this, all
  * seven country versions of a product shared one title and every product page one description
  * (QA-18, QA-19 of `docs/audits/qa-2026-12-08.md`; TASK-536). The country's name is its message
- * (`view.country.nameKey`), never a literal.
+ * (`view.country.inKey`, the country inside its preposition), never a literal.
  */
 export async function productRouteMetadata(
   match: ProductMatch,
@@ -143,7 +143,8 @@ export async function productRouteMetadata(
     key: string,
     values?: Record<string, string>,
   ) => string;
-  const country = label(view.country.nameKey);
+  // The country inside its preposition, in this locale's case ("w Polsce"; spec 003 AC-56).
+  const inCountry = label(view.country.inKey);
   const named =
     view.h1.formKey === undefined
       ? view.h1.name
@@ -154,12 +155,12 @@ export async function productRouteMetadata(
           }),
         });
   return pageMetadata({
-    title: label("product.seo.title", { title: named, country }),
+    title: label("product.seo.title", { title: named, inCountry }),
     description: descriptionWithin(
       (lead) =>
         label("product.seo.description", {
           name: view.product.name,
-          country,
+          inCountry,
           lead,
         }),
       view.description?.text ?? "",

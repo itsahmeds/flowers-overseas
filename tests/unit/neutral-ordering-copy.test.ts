@@ -41,10 +41,9 @@ const APPROVED = {
     "product.demo.body",
     "When ordering opens, this is the price you will pay. Nothing is added at a later step.",
   ],
-  N3: [
-    "delivery.picker.unavailable",
-    "Delivery dates for {country} open when ordering does.",
-  ],
+  // N3 (`delivery.picker.unavailable`) names the country through its case key since spec 003
+  // §14 A-orchestrator-2026-12-10c clause 3 (AC-56; TASK-632): its new English waits for the
+  // founder in `REWORDED` below.
   N4: [
     "corridor.facts.delivering.none",
     "Not yet. This page will say so the day we start delivering in {country}.",
@@ -59,6 +58,14 @@ const APPROVED = {
   N7: [
     "catalog.availability.noPartner",
     "We do not deliver to this destination yet.",
+  ],
+} as const;
+
+/** An N id reworded after the founder's run: unreviewed and unattributed until he approves it. */
+const REWORDED = {
+  N3: [
+    "delivery.picker.unavailable",
+    "Delivery dates {inCountry} open when ordering does.",
   ],
 } as const;
 
@@ -105,10 +112,21 @@ describe("T-40: the neutral copy batch N1–N7 (AC-38)", () => {
     });
   }
 
+  it("N3 `delivery.picker.unavailable` reads its case key and waits for the founder (AC-56)", () => {
+    const [key, text] = REWORDED.N3;
+    expect(at(en, key)).toBe(text);
+    const approval = messageApproval("en", key);
+    expect(approval.reviewed).toBe(false);
+    expect(approval.reviewedBy).toBeUndefined();
+    expect(enMeta[key]?.sourceHash).toBe(
+      createHash("sha256").update(text).digest("hex"),
+    );
+  });
+
   for (const locale of ["en", "en-gb", "de", "pl"] as const) {
     it(`no N value in \`${locale}\` carries an em dash`, () => {
       const catalogue = readMessages(`${locale}.json`);
-      for (const [id, [key]] of Object.entries(APPROVED)) {
+      for (const [id, [key]] of Object.entries({ ...APPROVED, ...REWORDED })) {
         const value = at(catalogue, key);
         // `en-gb` inherits every N key; an override would have to obey the same rule.
         if (locale === "en-gb" && value === undefined) continue;
@@ -122,7 +140,10 @@ describe("T-40: the neutral copy batch N1–N7 (AC-38)", () => {
     it(`\`${locale}\` drafts N1–N7 from the new English, unreviewed`, () => {
       const catalogue = readMessages(`${locale}.json`);
       const meta = ledgerMeta(locale);
-      for (const [id, [key, text]] of Object.entries(APPROVED)) {
+      for (const [id, [key, text]] of Object.entries({
+        ...APPROVED,
+        ...REWORDED,
+      })) {
         // An agent-written draft of the new English (spec 003 §14 A15; TASK-185), not an echo;
         // its hash records the English it translates, and nobody has reviewed it.
         const value = at(catalogue, key);

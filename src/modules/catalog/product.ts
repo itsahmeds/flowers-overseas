@@ -681,6 +681,8 @@ const ProductCountrySchema = z
     iso2: z.string().length(2),
     slug: NonEmpty,
     nameKey: NonEmpty,
+    /** The country inside its preposition, per locale (`countries.ts` `inKey`; spec 003 AC-56). */
+    inKey: NonEmpty,
     /** The corridor guide, where one is published; plain text where it is not. */
     corridorPath: NonEmpty.optional(),
     state: z.enum(corridorStates),
@@ -1826,6 +1828,7 @@ export async function productView(
       iso2,
       slug: record.countrySlug,
       nameKey: countryConfig(iso2).nameKey,
+      inKey: countryConfig(iso2).inKey,
       // Only where the guide has a page in this locale (`corridorPageExists()`): one rule with the
       // listing's country crumb (`/break 98` escalation 4, TASK-113).
       ...(isGuidePublished(iso2) && corridorPageExists(iso2, locale)

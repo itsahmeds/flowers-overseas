@@ -199,7 +199,7 @@ export async function BasketView({
               country,
               reason: tAll(entry.gone.reason.key, {
                 ...entry.gone.reason.params,
-                country,
+                inCountry: tAll(countryConfig(entry.countryIso).inKey),
               }),
               next: next === null ? "" : basketDate(next, locale),
             })}

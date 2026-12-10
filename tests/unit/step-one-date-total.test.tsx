@@ -475,3 +475,26 @@ describe("step 1's summary names the selected date (TASK-554)", () => {
     expect(totals(markup)).toStrictEqual(PEAK_TOTAL);
   });
 });
+
+describe("step 1's closed-day note names the country in its case (spec 003 AC-56; TASK-632)", () => {
+  const holiday: CalendarDay = {
+    ...day(CLOSED, null, false),
+    reasonKey: "delivery.reason.publicHoliday",
+  };
+  const calendar = [day(NORMAL, null), holiday, day(LATER, null)];
+
+  for (const [locale, reason] of [
+    ["en", "Public holiday in Poland"],
+    ["pl", "Święto państwowe w Polsce"],
+  ] as const) {
+    it(`${locale}: the note reads "${reason}"`, async () => {
+      const markup = await html({ ...stepOne(calendar), locale });
+      const notes = [...markup.matchAll(/<p[^>]*>([^<]*: [^<]*)<\/p>/gu)]
+        .map((match) => match[1] ?? "")
+        .filter((text) => text.endsWith(reason));
+      expect(notes.map((text) => text.slice(text.indexOf(": ") + 2))).toEqual([
+        reason,
+      ]);
+    });
+  }
+});

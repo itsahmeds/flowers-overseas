@@ -296,6 +296,11 @@ function countryName(all: Translate, iso: string): string {
   return all(`destinations.${iso.toLowerCase()}.name`);
 }
 
+/** The country inside its preposition ("w Polsce"), the calendar reasons' `{inCountry}` (AC-56). */
+function countryIn(all: Translate, iso: string): string {
+  return all(`destinations.${iso.toLowerCase()}.in`);
+}
+
 /** The buyer's country of residence the locale suggests (§2 step 3): its region, if it has one. */
 function residenceDefault(locale: LocaleCode): string {
   const region = /-([A-Z]{2})$/u.exec(localeConfig(locale).bcp47)?.[1];
@@ -330,7 +335,7 @@ function CalendarTiles({
   readonly all: Translate;
 }): ReactElement {
   const locale = screen.locale;
-  const country = countryName(all, line.countryIso);
+  const inCountry = countryIn(all, line.countryIso);
   const errorId = `${fieldId("deliveryDate")}-error`;
   const notes = screen.calendar.filter(
     (entry) =>
@@ -465,7 +470,7 @@ function CalendarTiles({
         >
           {t("date.offNote", {
             date: formatDate(day(entry.date), locale, "deliveryDate", ZONE),
-            reason: all(entry.reasonKey ?? "", { country }),
+            reason: all(entry.reasonKey ?? "", { inCountry }),
           })}
         </p>
       ))}
@@ -2361,7 +2366,7 @@ export async function CheckoutStepPage({
                               ),
                         country: countryName(all, line.countryIso),
                         reason: all(reasonKey, {
-                          country: countryName(all, line.countryIso),
+                          inCountry: countryIn(all, line.countryIso),
                         }),
                         next:
                           gone.next === null

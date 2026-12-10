@@ -50,8 +50,14 @@ export interface DeliveryDatePickerProps {
   readonly delivery: ProductView["delivery"];
   readonly selectedDate?: string;
   readonly locale: string;
-  /** The destination's name in this locale. */
+  /** The destination's name in this locale, for the guide link. */
   readonly country: string;
+  /**
+   * The destination inside its preposition, in this locale's case ("w Polsce", "in Polen"): the
+   * state line and the closed-day reasons name the country through it (spec 003 §14
+   * A-orchestrator-2026-12-10c clause 3, AC-56).
+   */
+  readonly inCountry: string;
   /** The corridor guide, where one is published (`ProductView.country.corridorPath`). */
   readonly corridorPath?: string;
   /** A page-unique id prefix, so two pickers on `/dev/components` do not share ids. */
@@ -101,6 +107,7 @@ export function DeliveryDatePicker({
   selectedDate,
   locale,
   country,
+  inCountry,
   corridorPath,
   idPrefix = "delivery",
   step,
@@ -116,7 +123,7 @@ export function DeliveryDatePicker({
   const notice = allBooked
     ? messageFor(t, ALL_BOOKED_KEY, {
         hasNext: nextDate === undefined ? "no" : "yes",
-        country,
+        inCountry,
         date:
           nextDate === undefined
             ? ""
@@ -128,7 +135,7 @@ export function DeliveryDatePicker({
               ),
       })
     : messageFor(t, delivery.noticeKey, {
-        country,
+        inCountry,
         time: delivery.cutoffLocal ?? "",
         city,
       });
@@ -260,8 +267,8 @@ export function DeliveryDatePicker({
             node: (
               <DateChip
                 checked={live && date.date === selectedDate}
-                country={country}
                 date={date}
+                inCountry={inCountry}
                 locale={locale}
                 pickerState={pickerState}
                 sharedReasonId={noticeId}
@@ -310,7 +317,7 @@ export function DeliveryDatePicker({
           {" · "}
           <span data-fo-date-why id={line.id}>
             {messageFor(t, line.reasonKey, {
-              country,
+              inCountry,
               time: line.time,
               city,
             })}

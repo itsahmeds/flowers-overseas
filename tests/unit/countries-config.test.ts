@@ -52,6 +52,7 @@ const valid = {
   status: "demo",
   region: "westernSouthernEurope",
   nameKey: "destinations.pt.name",
+  inKey: "destinations.pt.in",
   slugs: Object.fromEntries(launchLocales.map((code) => [code, "portugal"])),
   sortWeight: 0,
   corridorPagePublished: false,
@@ -209,6 +210,19 @@ describe("src/config/countries.ts", () => {
     }
   });
 
+  it("refuses an inKey that belongs to another country (spec 003 AC-56)", () => {
+    const result = CountryConfigSchema.safeParse({
+      ...valid,
+      inKey: "destinations.de.in",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map((issue) => issue.message)).toStrictEqual([
+        "inKey of `PT` must be `destinations.pt.in`, found `destinations.de.in`",
+      ]);
+    }
+  });
+
   it("refuses a corridor page for a country that is neither live nor guide-published", () => {
     const result = CountryConfigSchema.safeParse({
       ...valid,
@@ -247,7 +261,12 @@ describe("src/config/countries.ts", () => {
 
     const sharedSlug = CountryRegistrySchema.safeParse([
       valid,
-      { ...valid, iso2: "IE", nameKey: "destinations.ie.name" },
+      {
+        ...valid,
+        iso2: "IE",
+        nameKey: "destinations.ie.name",
+        inKey: "destinations.ie.in",
+      },
     ]);
     expect(sharedSlug.success).toBe(false);
     if (!sharedSlug.success) {

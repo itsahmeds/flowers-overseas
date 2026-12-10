@@ -203,6 +203,9 @@ test("T-48, preview: “Try a demo order” in the flow and the bar, the state l
     text("en-gb", "product.entry.addToBasket"),
   );
   await expect(page.locator("main")).toContainText(
-    text("en-gb", "delivery.picker.preview").replace("{country}", "Poland"),
+    text("en-gb", "delivery.picker.preview").replace(
+      "{inCountry}",
+      "in Poland",
+    ),
   );
 });

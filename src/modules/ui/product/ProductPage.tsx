@@ -203,6 +203,8 @@ export function ProductPage({
   const catalog = useTranslations("catalog");
   const code = localeOf(view.locale);
   const country = messageFor(t, view.country.nameKey);
+  // The country inside its preposition, in this locale's case (spec 003 AC-56): "w Polsce".
+  const inCountry = messageFor(t, view.country.inKey);
   const entryOpen = checkout !== undefined && checkout.entry !== "none";
   const live = view.delivery.state === "live";
   // Spec 009 §14 A-orchestrator-2026-12-10k (AC-41): whether the grid has a date the buyer can
@@ -419,6 +421,7 @@ export function ProductPage({
                 <DeliveryDatePicker
                   country={country}
                   delivery={view.delivery}
+                  inCountry={inCountry}
                   locale={code}
                   look="buy"
                   {...(view.selectedDate === undefined
