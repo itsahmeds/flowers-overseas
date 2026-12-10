@@ -1,192 +1,7 @@
 {
-  "$comment": "Spec 003 §14 A15 clause 4 (TASK-185). `excluded`: keys never machine-drafted; a person writes them. `excludedSeedRows`: seed product rows never machine-drafted. `reviewBeforeOrders`: drafted values a native reviewer attests before the locale becomes indexable, takes an order or switches on a consent-gated tag (advisor fix 2, memo 2026-10-04; docs/runbooks/i18n-translations.md §10). `identical`: per locale, keys that stay byte-identical to `en`, each with a reason from the closed set name, same-word, icu-only, held. `pnpm i18n:check` check 10 reads this file.",
-  "excluded": [
-    {
-      "key": "consent.*",
-      "reason": "consent"
-    },
-    {
-      "key": "footer.reminders.consent",
-      "reason": "consent"
-    },
-    {
-      "key": "legal.*",
-      "reason": "legal"
-    },
-    {
-      "key": "infoPages.legal.*",
-      "reason": "legal",
-      "note": "spec 041's legal page keys, excluded by name before they exist"
-    },
-    {
-      "key": "company.operatedBy",
-      "reason": "legal",
-      "note": "the operator line"
-    },
-    {
-      "key": "nav.utility.pricesInclude",
-      "reason": "price-display"
-    },
-    {
-      "key": "catalog.price.inclusive",
-      "reason": "price-display"
-    },
-    {
-      "key": "catalog.price.allIn",
-      "reason": "price-display"
-    },
-    {
-      "key": "product.vat",
-      "reason": "price-display"
-    },
-    {
-      "key": "corridor.facts.prices.fromValue",
-      "reason": "price-display",
-      "note": "the corridor fromValue key"
-    },
-    {
-      "key": "trust.price.name",
-      "reason": "price-display",
-      "note": "states that the price includes delivery and VAT; added by TASK-185 beside A15's five"
-    },
-    {
-      "key": "checkout.summary.vat",
-      "reason": "price-display",
-      "note": "the checkout's VAT line, the twin of product.vat; added by TASK-185"
-    },
-    {
-      "key": "checkout.summary.vatOf",
-      "reason": "price-display",
-      "note": "the checkout's VAT line, the twin of product.vat; added by TASK-185"
-    },
-    {
-      "key": "nav.category.sympathy",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "catalog.facet.productType.funeral",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "catalog.facet.occasion.sympathy",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "catalog.facet.occasion.allSaints",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "catalog.descriptor.form.funeral",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "occasions.sympathy.*",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "occasions.date.allSaints.*",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "checkout.placeKind.funeralHome",
-      "reason": "sympathy-funeral-all-saints",
-      "note": "Trauer vocabulary (glossary.de §2); its path segment is funeralHome, so added by TASK-185 beside the segment rule"
-    },
-    {
-      "key": "waitlist.consent",
-      "reason": "consent",
-      "note": "the waitlist's consent sentence, the twin of footer.reminders.consent; added by TASK-185"
-    },
-    {
-      "key": "account.reminders.consent",
-      "reason": "consent",
-      "note": "the reminders consent sentence, the twin of footer.reminders.consent; added by TASK-185"
-    },
-    {
-      "key": "checkout.basket.included",
-      "reason": "price-display",
-      "note": "states that each price includes VAT and delivery, the twin of catalog.price.inclusive; added by TASK-185"
-    },
-    {
-      "key": "payments.step.totalIncluded",
-      "reason": "price-display",
-      "note": "the pre-contract total with VAT and delivery included, the twin of catalog.price.inclusive; added by TASK-185"
-    }
-  ],
-  "excludedSeedRows": [
-    {
-      "key": "FO-AR-006",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-AR-012",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-AR-013",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-BQ-011",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-BQ-015",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-BQ-016",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-BQ-017",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-001",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-002",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-003",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-004",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-005",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-006",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-007",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-008",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-009",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-FN-010",
-      "reason": "sympathy-funeral-all-saints"
-    },
-    {
-      "key": "FO-PT-004",
-      "reason": "sympathy-funeral-all-saints"
-    }
-  ],
+  "$comment": "Spec 003 §14 A15 clause 4 (TASK-185). `excluded`: keys never machine-drafted; empty, because machine translation is the policy for every message (spec 003 §14 A-orchestrator-2026-12-10c; TASK-625), and only the documents under content/legal/**, slugs and names stay out of the drafts. `excludedSeedRows`: seed product rows never machine-drafted (none since TASK-625). `reviewBeforeOrders`: drafted values a native reviewer attests before the locale becomes indexable, takes an order or switches on a consent-gated tag (advisor fix 2, memo 2026-10-04; docs/runbooks/i18n-translations.md §10). `identical`: per locale, keys that stay byte-identical to `en`, each with a reason from the closed set name, same-word, icu-only, held. `pnpm i18n:check` check 10 reads this file.",
+  "excluded": [],
+  "excludedSeedRows": [],
   "reviewBeforeOrders": [
     "trust.guarantee.*",
     "product.trust.freshness.*",
@@ -366,12 +181,6 @@
         "reason": "same-word"
       },
       {
-        "key": "home.howItWorks.choose.body",
-        "reason": "held",
-        "task": "TASK-185",
-        "note": "the English states a price on the home (\"Every price is final\"), which the decisions log of 2026-10-04 keeps off the home; drafted once the orchestrator rules on the English"
-      },
-      {
         "key": "home.reviews.trustpilotRegion",
         "reason": "name"
       },
@@ -463,6 +272,11 @@
         "reason": "icu-only"
       },
       {
+        "key": "checkout.summary.vat",
+        "reason": "same-word",
+        "note": "VAT is the Polish name of the tax"
+      },
+      {
         "key": "common.beta",
         "reason": "same-word"
       },
@@ -515,12 +329,6 @@
         "reason": "same-word"
       },
       {
-        "key": "home.howItWorks.choose.body",
-        "reason": "held",
-        "task": "TASK-185",
-        "note": "the English states a price on the home (\"Every price is final\"), which the decisions log of 2026-10-04 keeps off the home; drafted once the orchestrator rules on the English"
-      },
-      {
         "key": "home.reviews.trustpilotRegion",
         "reason": "name"
       },
@@ -553,6 +361,11 @@
       {
         "key": "product.eyebrowPhone",
         "reason": "icu-only"
+      },
+      {
+        "key": "product.vat",
+        "reason": "same-word",
+        "note": "VAT is the Polish name of the tax"
       },
       {
         "key": "reviews.form.whatsapp",

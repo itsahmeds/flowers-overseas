@@ -3,10 +3,12 @@
 **Status: agent drafts, unreviewed.** German copy in the repository is an agent-written draft
 (spec 003 §14 A15; TASK-185), committed as `source: "machine"`, `reviewed: false`, with the
 `sourceHash` of the English it translates, so `de` stays non-indexable, hidden and tagged `beta`
-until a native reviewer attests it. It uses `Sie`. What is never drafted (legal, consent and
-price-display copy, sympathy, funeral and All Saints' copy, slugs and names) is listed in
-`content/i18n/draft-policy.json`, and `pnpm i18n:check` check 10 fails any other key still
-identical to English. The first native review pass (`plan/13` B12) reads `reviewBeforeOrders` in
+until a native reviewer attests it. It uses `Sie`. Machine translation is the policy for every
+line (founder, 2026-12-10; spec 003 §14 A-orchestrator-2026-12-10c; TASK-625), consent, price-display, sympathy, funeral and All Saints'
+copy included. Only the legal documents under `content/legal/**`, slugs and names are never drafted.
+`content/i18n/draft-policy.json` lists the keys that may stay identical to English, and
+`pnpm i18n:check` check 10 fails any other key still identical to English. The first native
+review pass (`plan/13` B12) reads `reviewBeforeOrders` in
 that file first, fills the empty sections below **and records its decisions here** so the second
 pass inherits them instead of re-deciding per string.
 
@@ -33,8 +35,8 @@ unchanged.
 - Whether "Blumen versenden" or "Blumen verschicken" is the corridor verb (it appears in a URL
   segment, so it is decided once and not per string).
 - Trauerfloristik vocabulary: the phrasing for sympathy and funeral occasions, which is more
-  codified in German than in English (`Trauerfloristik`, `Kranz`, `Trauergesteck`) and must not be
-  machine-drafted.
+  codified in German than in English (`Trauerfloristik`, `Kranz`, `Trauergesteck`). The drafts
+  use these words since TASK-625; the review pass confirms them.
 - Whether `Florist` or `Floristin/Florist` (gendered forms) is used, and what the plural in
   `common.floristCount` counts — in `de` it counts **people**, unlike `pl` (see the `en`
   glossary §6).
@@ -59,7 +61,7 @@ words. They are the drafts' choices for the native reviewer to confirm, not deci
 | our florist | **unser Florist**, in the present tense ("bindet", "übergibt")                                                                                                          | "Partnerflorist", "Partner", "ein anderer Florist", "kein Florist", "Florist finden", "akzeptiert Ihre Bestellung" |
 
 The drafts use `Sie` throughout (spec 003 §14 A15, "all defaults"). The help page's funeral
-answer stays in English in the draft: Trauerfloristik vocabulary is not machine-drafted (§2).
+answer is drafted too (TASK-625), with the Trauerfloristik words of §2.
 
 ## 5. Shop pages (spec 008)
 
