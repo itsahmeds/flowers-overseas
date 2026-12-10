@@ -61,7 +61,18 @@ test.describe("AC-99: six closed panels, in order, opened from the keyboard", ()
       expect(response.status()).toBe(200);
       const html = await response.text();
       const details = megaDetails(html);
-      expect(details).toHaveLength(6);
+      // The group holds the six items and the "Sending to" selector, bar and Menu (AC-93;
+      // `SendingToSelector`, TASK-384: one panel open at a time across the row), and nothing else.
+      // The six are the items, in the row's order (TASK-604).
+      const items = details.filter((tag) => /\sdata-fo-mega="/u.test(tag));
+      expect(
+        items.map((tag) => /\sdata-fo-mega="([^"]*)"/u.exec(tag)?.[1]),
+      ).toEqual(PANELS);
+      expect(
+        details
+          .filter((tag) => !items.includes(tag))
+          .map((tag) => /\sdata-fo-selector="([^"]*)"/u.exec(tag)?.[1]),
+      ).toEqual(["bar", "sheet"]);
       for (const tag of details) expect(tag, tag).not.toMatch(/\sopen[\s=>]/u);
       const header = html.slice(
         html.indexOf("<header"),

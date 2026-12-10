@@ -39,8 +39,19 @@ const CHROME_PAGES = [
   "/en-gb/poland/product/anthurium",
 ] as const;
 
-/** 65 ± 1 px: the logo and Menu row and its rule. */
-const PHONE_HEADER = 65;
+/**
+ * 122 ± 1 px: the logo, Basket and Menu row, and under it the full-width search row and its rules
+ * (spec 045 §14 A-founder-2026-11-08a item 2, AC-42: "`HEADER_STICKY_HEIGHTS.phone` goes from 65
+ * to 122"; `chrome-mobile.dc.html` `.sx-prow`; TASK-520). The 65 here before was the header
+ * without the search row (TASK-604).
+ */
+const PHONE_HEADER = 122;
+/**
+ * From `md` at every width: the 64 px row, the six items' 48 px row whose rule is its top edge,
+ * and the bottom rule (spec 045 item 2's fallback; `chrome-desktop.dc.html` `.sx-r1`, `.sx-r2`
+ * under `box-sizing: border-box`). The one 76 px row and its rule (77) left with that fallback.
+ */
+const DESKTOP_HEADER = 113;
 const MIN_TARGET = 44;
 
 /** The header's controls that hold a box: links and summaries with a non-zero rect. */
@@ -86,7 +97,7 @@ async function noScriptPage(
 test.describe("T-52: the phone header (AC-47)", () => {
   for (const viewport of PHONES) {
     for (const path of CHROME_PAGES) {
-      test(`${path} at ${String(viewport.width)} × ${String(viewport.height)}: 65 px, the logo and Menu only, no strip`, async ({
+      test(`${path} at ${String(viewport.width)} × ${String(viewport.height)}: 122 px, the logo, Basket and Menu over the search row, no strip`, async ({
         page,
       }) => {
         await page.setViewportSize(viewport);
@@ -250,7 +261,7 @@ test.describe("T-52: the phone header (AC-47)", () => {
     await page.setViewportSize(DESKTOP);
     await page.goto("/en-gb");
     await expect(page.locator(UTILITY)).toBeVisible();
-    expect(Math.round((await headerBox(page)).height)).toBe(77);
+    expect(Math.round((await headerBox(page)).height)).toBe(DESKTOP_HEADER);
     await expect(page.locator(MENU)).toBeHidden();
     await expect(page.locator("[data-fo-mega-summary]")).toHaveCount(6);
     // The Basket icon link ends the row (spec 010 D10; TASK-349).

@@ -28,7 +28,9 @@ const SHAPES: readonly { next: string; poland: string }[] = [
   },
   { next: PRODUCT_NEXT, poland: "/en/poland/product/vistula-red" },
   { next: "/price/low", poland: "/en/poland/flowers?price=low" },
-  { next: "/search", poland: "/en/poland/flowers" },
+  // Spec 045's results in the chosen country (spec 004 AC-78 "spec 045's results with `q` for
+  // search"; spec 045 §14 A-orchestrator-2026-10-24 item 1, AC-13; TASK-402): no words, so no `q`.
+  { next: "/search", poland: "/en/search?to=pl" },
 ];
 
 /** Today's shop countries in `en` and their shop roots. */
@@ -69,6 +71,16 @@ async function get(
   };
 }
 
+/**
+ * The document's `<main>`: the chooser's own form. The header above it draws the "Sending to"
+ * selector on every page, the chooser's included (spec 004 §14 A-founder-2026-10-24a item 5,
+ * AC-93; `docs/design/wireframes/choose-country-desktop.dc.html` draws `.cm-seld` in its header;
+ * TASK-384), with its own chips, field, list and remember line, so the page's buttons, options,
+ * labels and sentences are read inside `<main>` (TASK-604).
+ */
+const mainOf = (html: string): string =>
+  html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+
 /** The path of a `Location`, absolute or not. */
 const pathOf = (location: string | undefined): string | undefined =>
   location === undefined
@@ -107,8 +119,8 @@ test.describe("the chooser page (AC-77, T-83)", () => {
       );
       expect(page.html).toContain("<main");
       expect(page.html).not.toMatch(/role="dialog"|aria-modal|<dialog\b/u);
-      expect(page.html.match(/<option value="/gu)).toHaveLength(7);
-      expect(page.html).toContain(
+      expect(mainOf(page.html).match(/<option value="/gu)).toHaveLength(7);
+      expect(mainOf(page.html)).toContain(
         "We will remember this country on this device. Change it any time under Sending to.",
       );
     });
@@ -123,7 +135,9 @@ test.describe("the chooser page (AC-77, T-83)", () => {
     expect(page.status).toBe(200);
     expect(page.location).toBeUndefined();
     expect(page.setCookies).toEqual([]);
-    const firstButton = /<button\b[^>]*>([^<]*)<\/button>/u.exec(page.html);
+    const firstButton = /<button\b[^>]*>([^<]*)<\/button>/u.exec(
+      mainOf(page.html),
+    );
     expect(firstButton?.[1]).toBe("Continue to France");
   });
 
@@ -267,9 +281,11 @@ test.describe("the cookie (AC-90, T-96)", () => {
     await page.goto(`${CHOOSER}${PRODUCT_NEXT}`);
     expect(await page.evaluate(() => document.cookie)).not.toContain("fo_dest");
     await expect(
-      page.getByText(
-        "We will remember this country on this device. Change it any time under Sending to.",
-      ),
+      page
+        .getByRole("main")
+        .getByText(
+          "We will remember this country on this device. Change it any time under Sending to.",
+        ),
     ).toBeVisible();
     await page.getByRole("button", { name: "Poland", exact: true }).click();
     await page.waitForURL("**/en/poland/product/vistula-red");
@@ -304,8 +320,9 @@ test.describe("history, JavaScript on (AC-79, T-85)", () => {
     await expect(page.locator("html[data-fo-motion]")).toHaveCount(1, {
       timeout: 15_000,
     });
-    await page.getByLabel("Search all countries").fill("Polska");
-    await page.getByLabel("Search all countries").press("Enter");
+    const field = page.getByRole("main").getByLabel("Search all countries");
+    await field.fill("Polska");
+    await field.press("Enter");
     await page.waitForURL("**/en/poland/product/vistula-red");
     await page.goBack();
     await page.waitForURL("**/en/occasions");

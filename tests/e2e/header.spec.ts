@@ -77,12 +77,16 @@ const inChrome = (selector: string): string =>
  */
 const UTILITY_HEIGHTS = { mobile: 60, desktop: 62 } as const;
 /**
- * The sticky banner: from `md`, at every width, the 64 px row (logo, search field, row's end), a
- * rule, the six items' 48 px row and the rule (114; spec 045 §14 A-founder-2026-11-08a item 2's
- * fallback, TASK-520). `HEADER_STICKY_HEIGHTS` in `src/modules/ui/layout/header-model.ts` holds
- * the same numbers.
+ * The sticky banner: from `md`, at every width, the 64 px row (logo, search field, row's end), the
+ * six items' 48 px row whose 1 px rule is its top edge, and the banner's bottom rule: 113. Spec 045
+ * §14 A-founder-2026-11-08a item 2's fallback applies, so `HEADER_STICKY_HEIGHTS` "records its
+ * heights", and the boards draw them: `docs/design/wireframes/chrome-desktop.dc.html` `.sx-r1`
+ * (`min-block-size: 64px`), `.sx-r2` (`min-block-size: 48px; border-block-start: var(--rule)`
+ * under `box-sizing: border-box`) and `.sx-hdr`'s `border-block-end` (TASK-604; the 114 written
+ * here before counted the row's rule twice). `header-model.ts` still says 114: a carry-forward in
+ * `docs/tasks/TASK-604.md`.
  */
-const STICKY_HEIGHTS = { mobile: 114, desktop: 114 } as const;
+const STICKY_HEIGHTS = { mobile: 113, desktop: 113 } as const;
 /** Below `md`: the 64 px row, the rule, the 56 px search row and the rule (spec 045 AC-42). */
 const PHONE_STICKY_HEIGHT = 122;
 const HEADER_HEIGHTS = {
@@ -370,19 +374,48 @@ test.describe("the site header (AC-7)", () => {
     }
   });
 
-  test("draws no search band and no form control at all (§14 A20)", async ({
+  test("draws a form control only where a page answers it: the search and the selector (§14 A20)", async ({
     page,
   }) => {
     await page.goto("/en");
 
-    // Search has no page, so there is no band: not a field, not the text shaped like one.
+    // §14 A20 drew no search band while search had no page: not a field, not the text shaped
+    // like one. Search has its page now (spec 045 §14 A-founder-2026-11-08a item 2, AC-41;
+    // TASK-520) and the "Sending to" selector its choice route (§14 A-founder-2026-10-24a item 5,
+    // AC-93; TASK-384), so the chrome holds exactly their four forms, in source order: the bar's
+    // field, the bar's selector, then the Menu's field and selector (TASK-604). The old band and
+    // its words stay gone, and no control stands outside those forms.
     await expect(page.locator("[data-fo-header-search]")).toHaveCount(0);
-    await expect(
-      page.locator(
-        [inChrome("form"), inChrome("input"), inChrome("select")].join(", "),
-      ),
-    ).toHaveCount(0);
-    await expect(page.locator(inChrome("button"))).toHaveCount(0);
+    const forms = await page.locator(inChrome("form")).evaluateAll((nodes) =>
+      nodes.map((form) => ({
+        part:
+          form.getAttribute("data-fo-header-search-form") ??
+          form
+            .closest("[data-fo-selector]")
+            ?.getAttribute("data-fo-selector") ??
+          "",
+        action: form.getAttribute("action"),
+        method: form.getAttribute("method"),
+      })),
+    );
+    expect(forms).toEqual([
+      { part: "header-search", action: "/en/search", method: "get" },
+      { part: "bar", action: "/api/choose/en", method: "get" },
+      { part: "menu-search", action: "/en/search", method: "get" },
+      { part: "sheet", action: "/api/choose/en", method: "get" },
+    ]);
+    const loose = await page
+      .locator(inChrome("input, select, textarea, button"))
+      .evaluateAll(
+        (nodes) =>
+          nodes.filter(
+            (node) =>
+              node.closest(
+                "form[data-fo-header-search-form], [data-fo-selector] form",
+              ) === null,
+          ).length,
+      );
+    expect(loose).toBe(0);
     await expect(page.locator(HEADER)).not.toContainText(
       "Search flowers, occasions, a city or a country",
     );
@@ -523,34 +556,47 @@ test.describe("the site header (AC-7)", () => {
     });
   });
 
-  // TASK-349: the Basket link takes a column in the one-row header, and at 1280 px the eight links
-  // once ran under the wordmark. The board's column gap (`--space-lg2`, 32 px) between the logo and
-  // the first link holds at the narrowest one-row width, in both directions and in German.
+  // TASK-349: at 1280 px the one-row header's links once ran under the wordmark. Spec 045 §14
+  // A-founder-2026-11-08a item 2's fallback took the one row away: from `md` the logo shares the
+  // 64 px row with the search field, and the six items sit on the row under it, at every width
+  // (TASK-520). The boards keep the field 16 px from the logo (`chrome-desktop.dc.html` `.sx-r1`,
+  // `gap: 16px`) and draw no item beside the logo (TASK-604). Both hold at the narrowest width with
+  // the wordmark, in both directions and in German.
   for (const [path, viewport] of [
     ["/en-gb", { width: 1280, height: 800 }],
     ["/de", { width: 1280, height: 800 }],
     ["/ar-XB", { width: 1280, height: 800 }],
     ["/en-gb", { width: 1440, height: 900 }],
   ] as const) {
-    test(`${path} at ${String(viewport.width)} px: the first link keeps 32 px from the logo`, async ({
+    test(`${path} at ${String(viewport.width)} px: the field keeps 16 px from the logo and the items sit under it`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
       expect((await page.goto(path))?.status()).toBe(200);
-      const gap = await page.evaluate(() => {
+      const measured = await page.evaluate(() => {
         const logo = document
           .querySelector("[data-fo-header-logo]")
           ?.getBoundingClientRect();
-        const first = document
-          .querySelector('[data-fo-header-band="categories"] li a')
+        const field = document
+          .querySelector("[data-fo-header] [data-fo-header-search-field]")
           ?.getBoundingClientRect();
-        if (logo === undefined || first === undefined) return null;
-        return document.documentElement.dir === "rtl"
-          ? logo.left - first.right
-          : first.left - logo.right;
+        const first = document
+          .querySelector("[data-fo-mega-summary]")
+          ?.getBoundingClientRect();
+        if (logo === undefined || field === undefined || first === undefined)
+          return null;
+        return {
+          gap: Math.round(
+            document.documentElement.dir === "rtl"
+              ? logo.left - field.right
+              : field.left - logo.right,
+          ),
+          itemBelowLogo: first.top >= logo.bottom,
+        };
       });
-      expect(gap).not.toBeNull();
-      expect(gap ?? 0).toBeGreaterThanOrEqual(32);
+      expect(measured).not.toBeNull();
+      expect(measured?.gap ?? 0).toBeGreaterThanOrEqual(16);
+      expect(measured?.itemBelowLogo).toBe(true);
     });
   }
 
@@ -702,8 +748,24 @@ test.describe("the site header (AC-7)", () => {
     // clause 3 brings a Menu back as a native `<details>` with something real inside it.
     await expect(page.locator("[data-fo-header-menu]")).toHaveCount(0);
     await expect(page.locator(`${HEADER} details${MENU}`)).toHaveCount(1);
-    // No button in the header at all: nothing that looks pressable and is not.
-    await expect(page.locator("[data-fo-header] button")).toHaveCount(0);
+    // Nothing that looks pressable and is not: the header's buttons are the search's and the
+    // selector's submits (spec 045 AC-41, TASK-520; AC-93, TASK-384), each inside its form, and
+    // none is a `type="button"` waiting for a script (TASK-604).
+    const buttons = await page
+      .locator("[data-fo-header] button")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          type: node.getAttribute("type"),
+          inForm:
+            node.closest(
+              "form[data-fo-header-search-form], [data-fo-selector] form",
+            ) !== null,
+        })),
+      );
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button).toEqual({ type: "submit", inForm: true });
+    }
   });
 });
 

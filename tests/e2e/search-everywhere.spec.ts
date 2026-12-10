@@ -81,9 +81,12 @@ test.describe("the field is visible with no interaction (AC-41, AC-42)", () => {
         (node) => node.scrollWidth - node.clientWidth,
       );
       expect(overflow).toBe(0);
+      // 122 below `md` (spec 045 AC-42); from `md` the 64 px row, the 48 px item row whose rule
+      // is its top edge and the bottom rule, as `chrome-desktop.dc.html` `.sx-r1`/`.sx-r2`
+      // draw them under `box-sizing: border-box` (TASK-604).
       const header = await page.locator("header[data-fo-header]").boundingBox();
       expect(Math.round(header?.height ?? 0)).toBe(
-        viewport.width < 768 ? 122 : 114,
+        viewport.width < 768 ? 122 : 113,
       );
       if (viewport.width >= 768) {
         const pill = await page.locator(HEADER_FORM).boundingBox();
