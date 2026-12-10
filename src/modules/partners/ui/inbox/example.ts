@@ -14,13 +14,14 @@
  *  - The recipient is the shared Polish sample (`floristsConfig.example.recipient`, equal to
  *    `src/config/checkout-samples.ts`'s row), plainly fictional, with its address formatted by
  *    `formatAddressBlock()` for Poland and its phone stored as E.164.
- *  - The card message and delivery note are the buyer's own words, so they read the same in every
- *    locale (`floristsConfig.example`).
+ *  - The card message and delivery note are the buyer's own words, in the page's language: the
+ *    first `floristsConfig.example.byLocale` row on the locale's fallback chain, else the English
+ *    words (spec 003 AC-54; TASK-635).
  */
 import { floristsConfig } from "@/config/florists";
 import type { LocaleCode } from "@/config/locales";
 import { getProduct, listAddons, listTiers } from "@/modules/catalog";
-import { formatAddressBlock } from "@/modules/i18n";
+import { fallbackChain, formatAddressBlock } from "@/modules/i18n";
 
 import { payoutExampleCountry } from "../../public/payout.ts";
 
@@ -41,7 +42,20 @@ function e164(phone: string): string {
   return phone.replaceAll(/[^\d+]/gu, "");
 }
 
-function exampleRecipient(): FloristRecipient {
+type ExampleWords = Pick<FloristRecipient, "cardMessage" | "deliveryNote">;
+
+/** The buyer's words for `locale`: its own row, a fallback's, or the English ones. */
+function exampleWords(locale: LocaleCode): ExampleWords {
+  const { byLocale, cardMessage, deliveryNote } = floristsConfig.example;
+  const rows = new Map<string, ExampleWords>(Object.entries(byLocale));
+  for (const code of fallbackChain(locale)) {
+    const row = rows.get(code);
+    if (row !== undefined) return row;
+  }
+  return { cardMessage, deliveryNote };
+}
+
+function exampleRecipient(locale: LocaleCode): FloristRecipient {
   const { fullName, street, postcode, city, phone } =
     floristsConfig.example.recipient;
   return {
@@ -51,21 +65,18 @@ function exampleRecipient(): FloristRecipient {
       { street, postcode, city },
       payoutExampleCountry(),
     ),
-    deliveryNote: floristsConfig.example.deliveryNote,
-    cardMessage: floristsConfig.example.cardMessage,
+    ...exampleWords(locale),
   };
 }
 
 /**
- * The example order at one stage. `locale` is the page's: nothing in the view is translated (the
- * labels are message keys the components resolve), and it is taken so a later per-locale sample
- * needs no signature change.
+ * The example order at one stage. `locale` is the page's: it picks the buyer's words; the labels
+ * are message keys the components resolve.
  */
 export async function exampleFloristOrderView(
   locale: LocaleCode,
   stage: ExampleStage = "offer",
 ): Promise<FloristOrderView> {
-  void locale;
   const { productId, tier: tierKey } = floristsConfig.payoutExample;
   const countryIso2 = payoutExampleCountry();
   const product = await getProduct(productId);
@@ -112,6 +123,6 @@ export async function exampleFloristOrderView(
   return FloristOrderViewSchema.parse(
     stage === "offer"
       ? { stage, ...base, answerBy: floristsConfig.example.answerBy }
-      : { stage, ...base, recipient: exampleRecipient() },
+      : { stage, ...base, recipient: exampleRecipient(locale) },
   );
 }

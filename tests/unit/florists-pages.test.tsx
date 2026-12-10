@@ -16,6 +16,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  CRAWL_LOCALES,
+  crawlNames,
+  describeFinding,
+  englishInDocument,
+  textNodesOf,
+} from "../../scripts/i18n-crawl.ts";
+import { floristsConfig } from "../../src/config/florists.ts";
+import {
   CLAIM_PATTERNS,
   PRICE_LITERAL_PATTERN,
   SCALE_CLAIM_PATTERN,
@@ -308,6 +316,51 @@ describe("T-03 / AC-3: the walkthrough's screens are the inbox's own components"
     const view = await partners.walkthroughView("en");
     expect(view?.offer).toEqual(offer);
     expect(view?.accepted).toEqual(accepted);
+  });
+});
+
+describe("spec 003 AC-54 (unit half): the florist guide reads in its own language (TASK-635, I18N-4)", () => {
+  const NAMES = crawlNames(ROOT);
+
+  it.each(CRAWL_LOCALES)(
+    "the crawl's English detector finds nothing on the %s landing and walkthrough",
+    async (locale) => {
+      for (const [page, html] of [
+        ["landing", await landingHtml(locale)],
+        ["walkthrough", await walkthroughHtml(locale)],
+      ] as const) {
+        const findings = englishInDocument(page, textNodesOf(html), {
+          legal: false,
+          names: NAMES,
+        });
+        expect(findings.map(describeFinding), `${locale} ${page}`).toEqual([]);
+      }
+    },
+  );
+
+  it.each(CRAWL_LOCALES)(
+    "prints the %s card message and delivery note in the accepted screen, not the English ones",
+    async (locale) => {
+      const words = floristsConfig.example.byLocale[locale];
+      const text = textOf(await walkthroughHtml(locale));
+      expect(text).toContain(words.cardMessage);
+      expect(text).toContain(words.deliveryNote);
+      expect(text).not.toContain(floristsConfig.example.cardMessage);
+      expect(text).not.toContain(floristsConfig.example.deliveryNote);
+    },
+  );
+
+  it("keeps the English words on en and en-gb (en-gb falls back to en)", async () => {
+    for (const locale of ["en", "en-gb"] as const) {
+      const view = await partners.exampleFloristOrderView(locale, "accepted");
+      if (view.stage !== "accepted") throw new Error("not accepted");
+      expect(view.recipient.cardMessage).toBe(
+        "Happy birthday, Mama! All my love from London.",
+      );
+      expect(view.recipient.deliveryNote).toBe(
+        "Please call when you are downstairs.",
+      );
+    }
   });
 });
 
