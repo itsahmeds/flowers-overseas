@@ -1062,6 +1062,19 @@ const EXTERNAL_QUERY_KEYS: readonly {
     entry: "src/modules/ui/reviews/ReviewDisplay.tsx#text",
     reason: "WhatsApp's chat URL with the report message; not a URL we route",
   },
+  // Spec 009 §14 A-orchestrator-2026-12-10d clause 2 (TASK-627): the select route's 303 to the
+  // product page's own `?tier=` and `?date=` (`PRODUCT_QUERY_KEYS`, which the parameter route
+  // honours). A size key and a calendar date, never personal data; not listing keys, so
+  // `QUERY_KEYS` (which the listing rewrites read) must not learn them.
+  {
+    entry: "src/modules/catalog/product-select.ts#tier",
+    reason: "the product page's size key (`?tier=`), spec 009 §5.2",
+  },
+  {
+    entry: "src/modules/catalog/product-select.ts#date",
+    reason:
+      "the product page's delivery date (`?date=`, `YYYY-MM-DD`), spec 009 §5.2",
+  },
 ];
 const EXTERNAL = EXTERNAL_QUERY_KEYS.map(({ entry }) => entry);
 
@@ -1698,6 +1711,8 @@ describe("the real tree (T-59)", () => {
         "src/modules/ui/admin/MediaUploadForm.tsx#upload",
         "src/modules/ui/reviews/ReviewDisplay.tsx#stars",
         "src/modules/ui/reviews/ReviewDisplay.tsx#text",
+        "src/modules/catalog/product-select.ts#tier",
+        "src/modules/catalog/product-select.ts#date",
       ]);
       expect(urlPiiViolations(repoRoot)).toEqual([]);
     },

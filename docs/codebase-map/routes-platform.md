@@ -50,6 +50,7 @@ API, vendor portal, dev pages, sitemaps, feeds and the root layout files. Paths 
 | `api/internal/payments/backfill-balance/route.ts` | POST: secret-gated backfill of Stripe balance… | 030 |
 | `api/internal/payments/replay-webhooks/route.ts` | POST: secret-gated replay of missed Stripe… | 013 |
 | `api/prices/[locale]/[iso2]/route.ts` | The cached prices document the deferred island… | 004 |
+| `api/product/select/route.ts` | `POST /api/product/select`: the | 009 |
 | `api/reminders/route.ts` | `POST /api/reminders` — the occasion-reminder… | 004 |
 | `api/reminders/unsubscribe/route.ts` | POST: the occasion reminder's one-click stop… | 018 |
 | `api/search/suggest/route.ts` | The search suggestions endpoint (POST only,… | 045 |

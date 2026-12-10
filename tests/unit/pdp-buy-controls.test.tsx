@@ -32,7 +32,10 @@ import { checkoutEntryFor } from "../../src/modules/geo";
 import { addDays } from "../../src/modules/geo/delivery/zone.ts";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
 import { formatDate, loadMessages } from "../../src/modules/i18n";
-import { FULLY_BOOKED_REASON_KEY } from "../../src/modules/ui/product/DateChip.tsx";
+import { FULLY_BOOKED_REASON_KEY as FULLY_BOOKED } from "../../src/modules/ui/product/DateChip.tsx";
+
+/** The calendar's reason for a date whose capacity is used up (spec 024 §5.3), as its literal type. */
+const FULLY_BOOKED_REASON_KEY = FULLY_BOOKED as "delivery.reason.fullyBooked";
 import {
   NEXT_DATE_SHOWN_DAYS,
   shownNextDate,
@@ -91,16 +94,19 @@ function allBooked(view: ProductView, days: number | null): ProductView {
     occasionKeys: [...date.occasionKeys],
   }));
   const last = dates.at(-1)?.date ?? "";
-  const { nextDate: _ignored, ...delivery } = view.delivery;
-  return {
-    ...view,
-    delivery: {
-      ...delivery,
-      dates,
-      noticeKey: "delivery.picker.allBooked",
-      ...(days === null ? {} : { nextDate: addDays(last, days) }),
-    },
+  const delivery: ProductView["delivery"] = {
+    state: view.delivery.state,
+    dates,
+    noticeKey: "delivery.picker.allBooked",
+    ...(view.delivery.timeZone === undefined
+      ? {}
+      : { timeZone: view.delivery.timeZone }),
+    ...(view.delivery.cutoffLocal === undefined
+      ? {}
+      : { cutoffLocal: view.delivery.cutoffLocal }),
+    ...(days === null ? {} : { nextDate: addDays(last, days) }),
   };
+  return { ...view, delivery };
 }
 
 function render(view: ProductView): string {
