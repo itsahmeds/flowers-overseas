@@ -367,6 +367,34 @@ test("en-gb: every step reflows at 200 % zoom on a 390 px screen, no horizontal 
   expect(found).toEqual([]);
 });
 
+test("pl: every label of the confirmation's recap sits on one line, never split inside its word (T-37)", async ({
+  page,
+}) => {
+  // TASK-620: the checkout's `<main>` lets a long word break anywhere, and the recap's 70 px term
+  // column split "ODBIORCA" into "ODBIORC / A" on both projects.
+  const split: string[] = [];
+  await walk(page, "pl", async (screen) => {
+    if (screen !== "confirmation") return;
+    const terms = page.locator("[data-fo-confirmation-recap] dt");
+    await expect(terms.first()).toBeVisible();
+    split.push(
+      ...(await terms.evaluateAll((elements) =>
+        elements.flatMap((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const lines = new Set(
+            Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+          ).size;
+          return lines === 1
+            ? []
+            : [`${element.textContent ?? ""}: ${String(lines)} lines`];
+        }),
+      )),
+    );
+  });
+  expect(split).toEqual([]);
+});
+
 /* -------------------------------------------------------------------------- */
 /* T-39: the baselines                                                         */
 /* -------------------------------------------------------------------------- */
