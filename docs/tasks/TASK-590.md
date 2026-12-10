@@ -66,11 +66,29 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: all three findings re-proved on main and fixed with red-then-green tests (SEC-4 page + POST, SEC-5 four handlers, SEC-7 config). Next: cheap gates, codebase map, PR.
+- 2026-12-10: page copy moved to four counted `waitlist.link.*` keys (the `emails.*` keys are email-scoped); gates green; PR #785 opened, rebased on main.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #785. All three findings were real on main. **SEC-4:** `GET /api/waitlist/{locale}/{act}?t=`
+now writes nothing and answers one `303` to a new page `/{locale}/waitlist/{act}?t=` (the
+account sign-in confirm card, one heading and one button), whose button `POST`s `t` back to the
+API address; the `POST` is the only write and refuses `Sec-Fetch-Site: cross-site` or an `Origin`
+on another host (`sameOrigin`, 404 like the join route). The email's links are unchanged, so
+links already sent keep working. **SEC-5:** the four admin upload handlers call `sameOrigin`
+right after `requirePermission` and answer 403. **SEC-7:** `poweredByHeader: false`. Unit tests:
+`tests/unit/waitlist-link-page.test.tsx` (14), `tests/unit/admin-upload-origin.test.ts` (20), one
+in `tests/unit/csp.test.ts`; each red on main or under a mutation, green after. Four new `en` keys
+`waitlist.link.{confirmTitle,confirmSubmit,stopTitle,stopSubmit}` (de/pl machine drafts), queued
+in `AWAITING_FOUNDER_REVIEW` for the orchestrator's delegated approval record. No build, e2e or
+browser run locally (CI's).
+
+Carry-forwards:
+- The approval record run for the four `waitlist.link.*` keys (orchestrator).
+- `tests/unit/admin-scans.test.ts`'s two "public source" tests are red on main already
+  (`src/config/cookies.ts` names `/admin` and the admin cookie); not this task's scope.
+- No design board exists for the link page; it reuses the account sign-in confirm card exactly.

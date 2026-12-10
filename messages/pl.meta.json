@@ -6908,6 +6908,22 @@
     "source": "machine",
     "sourceHash": "ce1b9c7ddb6010b613f58410164b46a0cdaae0cd782d17b1c0306515275387d2"
   },
+  "waitlist.link.confirmTitle": {
+    "source": "machine",
+    "sourceHash": "711e4296e4cd7b78bdbbd8b77c3a81157a1d8f73d1523d6428e78f92f494bc0f"
+  },
+  "waitlist.link.confirmSubmit": {
+    "source": "machine",
+    "sourceHash": "cf2f7beb21bdab32d49b9b43eccfe2de8483966f5339c360e1946a24727f7813"
+  },
+  "waitlist.link.stopTitle": {
+    "source": "machine",
+    "sourceHash": "49812caeeabd28c3904ab3b722f71b6141ed44dfed180970f811f222332272ad"
+  },
+  "waitlist.link.stopSubmit": {
+    "source": "machine",
+    "sourceHash": "3e92efb7664f0255ffce2ed60d7eb423059101cbca4b2e2d55e3871aba70ae63"
+  },
   "waitlist.submit": {
     "source": "machine",
     "sourceHash": "573b8c055df445367319e5b8606d374f34ae1dd39808fdf6fd914946424a57e6"

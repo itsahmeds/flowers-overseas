@@ -11,6 +11,7 @@
  */
 import { CONTRACTS_CONFIG } from "@/config/contracts";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { sameOrigin } from "@/lib/auth/surface";
 import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import { adminRequestId, requirePermission } from "@/modules/admin";
 import { partnerHead } from "@/modules/partners";
@@ -73,6 +74,9 @@ export async function POST(
   { params }: { params: Promise<{ code: string }> },
 ): Promise<Response> {
   const session = await requirePermission("partner.contract.write");
+  if (!sameOrigin(request)) {
+    return new Response(null, { status: 403, headers: HEADERS });
+  }
   const code = PartnerCodeSchema.safeParse((await params).code);
   if (!code.success)
     return new Response(null, { status: 404, headers: HEADERS });

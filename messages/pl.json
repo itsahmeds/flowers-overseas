@@ -2534,6 +2534,12 @@
       "email": "Podaj swój adres e-mail.",
       "retry": "Nie udało się. Spróbuj ponownie za minutę."
     },
+    "link": {
+      "confirmSubmit": "Potwierdzam mój adres",
+      "confirmTitle": "Potwierdź swój adres e-mail",
+      "stopSubmit": "Wypisz się",
+      "stopTitle": "Wypisz się z listy oczekujących"
+    },
     "stopped": "Gotowe. Nie będziemy już pisać do Ciebie w sprawie kraju {country}.",
     "submit": "Daj mi znać"
   },

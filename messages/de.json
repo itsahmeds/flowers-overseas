@@ -2534,6 +2534,12 @@
       "email": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
       "retry": "Das hat nicht geklappt. Bitte versuchen Sie es in einer Minute noch einmal."
     },
+    "link": {
+      "confirmSubmit": "Meine Adresse bestätigen",
+      "confirmTitle": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
+      "stopSubmit": "Abmelden",
+      "stopTitle": "Von der Warteliste abmelden"
+    },
     "stopped": "Erledigt. Wir schreiben Ihnen nicht mehr wegen {country}.",
     "submit": "Benachrichtigen"
   },

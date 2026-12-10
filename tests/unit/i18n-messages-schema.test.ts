@@ -722,6 +722,12 @@ describe("the shipped catalogues and manifests", () => {
     "planStatus.summary",
     "planStatus.summaryCity",
     "planStatus.track",
+    "waitlist.link.confirmSubmit",
+    "waitlist.link.confirmTitle",
+    "waitlist.link.stopSubmit",
+    "waitlist.link.stopTitle",
+    // TASK-590 (finding SEC-4): the waitlist link page's four `waitlist.link.*` texts, the email's
+    // own words, sorted in above, until the orchestrator's record run under the delegation.
     // TASK-576 recorded the cookie notice's rows, the account links, the date-picker lines, the
     // plan page and the saved-offer note (record-approval-576.py, audit C2).
     // TASK-406's two `*.disclosureWithMargin` texts left this queue under the delegation
