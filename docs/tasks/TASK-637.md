@@ -39,11 +39,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main dcdc43c00 (CI never finished test-unit on main since PR 835, every run cancelled by the next push; contract run 48558360400 red on info-pages de/pl; PR runs 48551875833 and 48553494005 red on email-buyer, seed-diff, site-footer; local run of the six files on main: 42 red). Regenerated with the repo's own mechanisms, fixed the footer case and the i18n-check budgets; six files 264/264 green. PR 850.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #850. All of I18N-6 was real on main dcdc43c00: 42 failing cases in six files (local run; CI agrees for the contract and unit halves it finished). Regenerated, never hand-edited: `WRITE_SEO_FIXTURES=1` rewrote `tests/fixtures/seo/schema/info-pages-{de,pl}.json` (one FAQ question and answer each, now in German and Polish; the clusters fixture was unchanged); `pnpm seed:diff --write` rewrote `seed/snapshot/product_translation.json` (36 rows, 18 de and 18 pl, only `description_md`, `seo_title`, `seo_description`; no row key, name or slug moved); `vitest -u` rewrote the 22 de/pl buyer email snapshots (in each one text node changed, the colophon lead-in "Operated by" became "Betrieben von" or "Operatorem serwisu jest"; every tag is identical). `tests/unit/site-footer.test.tsx` has no snapshot: its colophon case pinned the English lead-in for every locale, so it now pins each locale's own lead-in (a test edit, named as a deviation from "Only touch" in the PR). `tests/unit/i18n-check.test.ts`: the nine committed-tree cases take about 9 s locally and timed out at the 5 s local default (CI already gives the unit project 90 s); each now carries 90 000 ms, the CI budget, so it never undercuts CI; no assertion changed, `scripts/i18n-check.ts` untouched. `sitemap-fixtures` is green on main and was not touched. Still red on main and out of scope: `admin-scans` (2 cases, `src/config/cookies.ts`, lawyer-held per the brief); `post-purchase-block` integration was red on the TASK-631 branch run and is not verified on main (needs Postgres). No local build or browser gate ran: none was needed for fixture and test files.
