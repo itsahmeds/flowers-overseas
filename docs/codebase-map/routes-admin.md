@@ -90,6 +90,7 @@ Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in. Pa
 | `admin/(signed-in)/risk/[reviewId]/page.tsx` | GET /admin/risk/[reviewId]: one review, its… | 021 |
 | `admin/(signed-in)/risk/actions.ts` | /admin/risk decisions: approve, cancel and… | 021 |
 | `admin/(signed-in)/risk/evidence/[orderId]/route.ts` | GET /admin/risk/evidence/[orderId]: the… | 021 |
+| `admin/(signed-in)/risk/outcome.ts` | The risk desk's decision outcome: the redirect… | 021 |
 | `admin/(signed-in)/risk/page.tsx` | GET /admin/risk: open risk reviews by deadline,… | 021 |
 | `admin/(signed-in)/risk/view.tsx` | The risk pages' shared pieces: signal labels,… | 021 |
 | `admin/(signed-in)/subscriptions/[id]/page.tsx` | GET /admin/subscriptions/[id]: one plan, its… | 049 |

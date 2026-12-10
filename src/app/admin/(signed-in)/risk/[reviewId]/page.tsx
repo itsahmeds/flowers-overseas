@@ -13,11 +13,11 @@
  * (the remaining captured balance; TASK-495, AC-26); one on an order already being made has no
  * close action here, only the link to refund from the order page (orchestrator ruling on the
  * boards, PR 529). Decided and superseded reviews say who, when
- * and why. Artboards `admin-risk-desktop.dc.html` and `admin-risk-mobile.dc.html`.
+ * and why. After a decision the page shows what happened, a refusal by its code (`outcomeNotice`,
+ * TASK-598). Artboards `admin-risk-desktop.dc.html` and `admin-risk-mobile.dc.html`.
  */
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
-import { z } from "zod";
 
 import { SearchParamsSchema } from "@/lib/boundary";
 import {
@@ -65,6 +65,12 @@ import {
 import { AdminFrame } from "../../frame";
 import { decideReviewAction } from "../actions";
 import {
+  type OutcomeNotice,
+  outcomeNotice,
+  RiskRefusalSchema,
+  RiskResultSchema,
+} from "../outcome";
+import {
   at,
   decidedBy,
   deliveryDay,
@@ -75,19 +81,6 @@ import {
   timeLeft,
 } from "../view";
 
-const ResultSchema = z
-  .enum([
-    "approved",
-    "cancelled",
-    "cancelled_blocked",
-    "refunded",
-    "already_decided",
-    "superseded",
-    "refused",
-  ])
-  .optional()
-  .catch(undefined);
-
 const DECISION_TONE: Readonly<Record<ReviewDecision, AdminButtonTone>> = {
   approve: "ink",
   cancel: "danger",
@@ -95,26 +88,16 @@ const DECISION_TONE: Readonly<Record<ReviewDecision, AdminButtonTone>> = {
 };
 
 function Outcome({
-  result,
-  amount,
+  notice,
 }: {
-  readonly result: z.infer<typeof ResultSchema>;
-  readonly amount: string;
+  readonly notice: OutcomeNotice | null;
 }): ReactElement | null {
-  if (result === undefined) return null;
-  if (
-    result === "approved" ||
-    result === "cancelled" ||
-    result === "cancelled_blocked" ||
-    result === "refunded"
-  ) {
-    return (
-      <AdminToast>
-        {adminT(`admin.risk.result.${result}`, { amount })}
-      </AdminToast>
-    );
-  }
-  return <AdminRefusal>{adminT(`admin.risk.result.${result}`)}</AdminRefusal>;
+  if (notice === null) return null;
+  return notice.tone === "toast" ? (
+    <AdminToast>{notice.text}</AdminToast>
+  ) : (
+    <AdminRefusal>{notice.text}</AdminRefusal>
+  );
 }
 
 /** A post-routing review's two buttons: "Keep the order" and "Refund in full" (TASK-495). */
@@ -202,9 +185,9 @@ export default async function AdminRiskReviewPage({
 }): Promise<ReactElement> {
   const session = await requireAdminPage("risk.review");
   const { reviewId } = await params;
-  const result = ResultSchema.parse(
-    SearchParamsSchema.parse(await searchParams)["result"],
-  );
+  const query = SearchParamsSchema.parse(await searchParams);
+  const result = RiskResultSchema.parse(query["result"]);
+  const refusal = RiskRefusalSchema.parse(query["code"]);
   const actor = { userId: session.userId, requestId: await adminRequestId() };
   const run = adminRiskTransaction({ ...actor, action: "risk.read" });
   const review = await run((executor) => reviewDetail(executor, reviewId));
@@ -457,7 +440,7 @@ export default async function AdminRiskReviewPage({
             </>
           }
         />
-        <Outcome result={result} amount={amount} />
+        <Outcome notice={outcomeNotice(result, refusal, amount)} />
         <AdminRecordColumns
           main={
             <>

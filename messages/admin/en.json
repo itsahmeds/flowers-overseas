@@ -3006,7 +3006,18 @@
         "already_decided": "This review was already decided. Nothing was done.",
         "superseded": "The order changed while you were deciding. The review is closed and nothing else was done.",
         "refused": "That did not go through. Nothing was done.",
-        "refunded": "Refunded. A refund of {amount} is on its way."
+        "refunded": "Refunded. A refund of {amount} is on its way.",
+        "cancelled_unsent": "Cancelled. A refund of {amount} is recorded. It is sent once the card provider is connected.",
+        "cancelled_blocked_unsent": "Cancelled and blocked. A refund of {amount} is recorded. It is sent once the card provider is connected."
+      },
+      "refusal": {
+        "INPUT_INVALID": "Pick a reason first. Nothing was done.",
+        "REVIEW_NOT_FOUND": "This review could not be found. Nothing was done.",
+        "REASON_NOT_ALLOWED": "That reason does not fit this decision. Nothing was done. Pick one from the list.",
+        "POST_ROUTING_NO_ACTION": "This desk cannot close this review. Nothing was done. Open the order to act on it.",
+        "PROVIDER_NOT_CONFIGURED": "Refunds from this desk start once the card provider is connected. Nothing was done.",
+        "CANCEL_REFUSED": "The order could not be cancelled in the state it is in now. Nothing was done. Open the order to see where it is.",
+        "REFUND_REFUSED": "This order cannot be refunded now. Nothing was done. Open the order to see its refunds."
       },
       "panel": {
         "title": "Risk",
