@@ -12,8 +12,10 @@
  *    spec 010's placement, under the draft's row lock, before anything is written); the payer
  *    saved as the draft's buyer; the placement unchanged with `checkout_channel =
  *    'checkout_express'`; then the registered step's `confirm(purchaseId)`. A draft already placed
- *    skips straight to `confirm`, which returns the purchase's one intent: the draft's purchase is
- *    the idempotency key, so a repeat or a second tab writes nothing new.
+ *    skips placement and confirms, which returns the purchase's one intent: the draft's purchase
+ *    is the idempotency key, so a repeat or a second tab writes nothing new. Before that confirm,
+ *    each order's date is re-read at `now` with step 1's rule (`placedDateRefusal`, shared with
+ *    "Pay"): a date gone since placement confirms nothing (TASK-607).
  *
  * What the wallet supplies (X.3): exactly `{ name, email, phone, countryIso }`; the phone in E.164
  * or null when it does not parse; never a billing street, city or postcode (the schema refuses
@@ -33,6 +35,7 @@ import type { IntegerMoney } from "@/modules/catalog";
 import { MoneySchema, countGraphemes } from "@/modules/i18n";
 import { isDisposableEmail } from "@/modules/risk";
 
+import { placedDateRefusal } from "./dates";
 import {
   type Draft,
   type DraftBuyer,
@@ -294,6 +297,38 @@ function placementRefusal(
   }
 }
 
+/**
+ * A placed purchase whose date is gone (TASK-607, as "Pay" after TASK-581): nothing is
+ * confirmed. A purchase paid meanwhile goes to the confirmation and one whose attempts ended to
+ * step 4; otherwise the panel shows `checkout.error.dateGone` and sweep (b) closes the purchase.
+ */
+async function dateGoneOutcome(
+  step: NonNullable<ReturnType<typeof paymentStepFor>>,
+  draft: Draft,
+  purchaseId: string,
+  locale: LocaleCode,
+  reason: string,
+): Promise<ExpressPayOutcome> {
+  logger.info(
+    {
+      draft_id: draft.id,
+      purchase_id: purchaseId,
+      mode: draft.mode,
+      outcome: "refused",
+      reason,
+    },
+    "checkout.express.refused",
+  );
+  const synced = await step.sync?.(purchaseId);
+  if (synced?.kind === "paid") {
+    return { outcome: "done", location: `/${locale}/checkout/done` };
+  }
+  if (synced?.kind === "ended") {
+    return refused("changed", { location: stepPath(locale, "review") });
+  }
+  return refused("refused", { messageKey: "checkout.error.dateGone" });
+}
+
 /** `payExpress` (the file header). Never throws for a buyer's input. */
 export async function runPayExpress(
   context: ExpressContext,
@@ -357,6 +392,11 @@ export async function runPayExpress(
       { draft_id: draft.id, purchase_id: purchaseId, mode: draft.mode },
       "checkout.express.placed",
     );
+  } else {
+    const reason = await placedDateRefusal(draft.lines, now);
+    if (reason !== null) {
+      return dateGoneOutcome(step, draft, purchaseId, locale, reason);
+    }
   }
 
   // Spec 014 §5.2: the wallet sheet is Stripe's, so the press is tagged Stripe; a destination the

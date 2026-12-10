@@ -43,11 +43,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: MONEY-4b re-proved on main 0eaf9f220 (8 of 9 new tests red: express confirmed after the cutoff). `placedDateRefusal` moved to `dates.ts`, express path checks it before `confirm`; gates green; PR opened.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+MONEY-4b was real on main 0eaf9f220: `runPayExpress`'s placed path (`purchaseId !== null`) went straight to `step.confirm` with no date check, so the wallet sheet could charge for a date past its cutoff. Fix: TASK-581's `placedDateRefusal` moved from `pay.ts` to `dates.ts` (one rule, now shared by "Pay" and express; `pay.ts` only changes its import and call, the one file outside "Only touch"); express checks it before `confirm`. A gone date confirms nothing: paid meanwhile answers `done`, attempts ended navigates to step 4, otherwise `refused` with `checkout.error.dateGone`, which the express panel already shows (`PayStep.tsx` passes every `MESSAGE_KEYS` entry to it, L684). No new copy, no schema change, no dependency, no build run locally. Tests: unit `tests/unit/checkout/express-retry-date.test.ts`, 9 cases (8 red before the fix): 13:59 confirms, 14:00 and 15:30 refused, yesterday refused, two orders with one gone refused, Warsaw cutoff on both sides of the October DST change, capacity not read, paid-meanwhile and attempts-ended outcomes; `pay-retry-date.test.ts` (9) still green. Carry-forwards: the purchase is still closed only by sweep (b), not at once (TASK-581's carry-forward stands); `tests/integration/express-checkout.test.ts` not run here (needs a database), its delivery date is three days after its clock so its repeat case is untouched by the check.
