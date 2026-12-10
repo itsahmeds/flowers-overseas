@@ -248,8 +248,9 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
     // plus the 35 later tasks added after TASK-373 (`checkout.recipient` 4, `checkout.legal` 7,
     // `checkout.reduction` 2, `checkout.referral` 6, `checkout.credit` 3, `checkout.plan` 5,
     // `checkout.coverage` 2, `checkout.express` 4, `checkout.account` 2), plus TASK-555's three
-    // `confirmation.postPurchase.accountNudge*` keys (spec 018 AC-52, the account nudge).
-    expect(checkoutKeys).toHaveLength(221);
+    // `confirmation.postPurchase.accountNudge*` keys (spec 018 AC-52, the account nudge), plus
+    // TASK-581's `checkout.error.dateGone` (a retry after the date's cutoff).
+    expect(checkoutKeys).toHaveLength(222);
     const metaKeys = Object.keys(enMeta).filter((key) =>
       /^(?:checkout|confirmation)\./u.test(key),
     );
@@ -414,7 +415,8 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
     // TASK-447's `checkout.discount.*`, TASK-449's basket reminder keys, TASK-493's
     // `checkout.risk.*` and TASK-373's `checkout.reviewNotice`, each recorded by the orchestrator
     // with its own script (TASK-522); TASK-531's two `checkout.referral.*` notes, recorded in this
-    // form by `record-approval-548.py` (TASK-548).
+    // form by `record-approval-548.py` (TASK-548); TASK-581's `checkout.error.dateGone`, recorded
+    // by `record-approval-608.py` (TASK-608).
     const recordedLater = metaKeys.filter((key) =>
       [
         ["checkout.discount.", "447"],
@@ -424,6 +426,7 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
         ["checkout.reviewNotice", "373"],
         ["checkout.referral.firstOrderOnly", "548"],
         ["checkout.referral.oneOffer", "548"],
+        ["checkout.error.dateGone", "608"],
       ].some(
         ([prefix, task]) =>
           key.startsWith(prefix ?? "") &&

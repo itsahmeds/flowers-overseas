@@ -14,7 +14,7 @@
  *    unfiltered queue rather than an error. Ids, codes and dates only: no name ever reaches the
  *    URL;
  *  - `orderReferenceQuery` — what a person typed as a reference, as the reference itself
- *    (`FO-XXXX-XXXX`), or nothing (TASK-597);
+ *    (written by `referenceOfDigits`, spec 010's reference module), or nothing (TASK-597);
  *  - `orderQueueFilter` — that query as spec 010's `OrderQueueFilterSchema`, the placed dates in
  *    the viewer's zone;
  *  - `orderQueueHref` — the same view with some keys changed (pages, the poll's `since`);
@@ -23,7 +23,7 @@
  */
 import { z } from "zod";
 
-import type { OrderQueueFilter } from "@/modules/orders";
+import { type OrderQueueFilter, referenceOfDigits } from "@/modules/orders";
 
 /** The query-string keys of `/admin/orders`, in the order a URL carries them. */
 export const ORDER_QUEUE_QUERY_KEYS = [
@@ -57,8 +57,6 @@ function firstValue(value: unknown): unknown {
 const IsoDateSchema = z.iso.date();
 
 /** The eight Crockford base32 digits of a reference (spec 010 §14 A2.1: no I, L, O or U). */
-const REFERENCE_DIGITS = /^[0-9A-HJKMNP-TV-Z]{8}$/u;
-
 /** The letters a person types for a Crockford digit (Crockford's own decoding rule). */
 const LOOK_ALIKES: Readonly<Record<string, string>> = {
   O: "0",
@@ -68,7 +66,7 @@ const LOOK_ALIKES: Readonly<Record<string, string>> = {
 
 /**
  * An order reference as a person types it (any case, with or without `FO`, dashes or spaces, `O`
- * for zero, `I` or `L` for one), written `FO-XXXX-XXXX`; `undefined` when it cannot be one.
+ * for zero, `I` or `L` for one), as `orderReference` writes it; `undefined` when it cannot be one.
  */
 export function orderReferenceQuery(text: string): string | undefined {
   const compact = text.toUpperCase().replace(/[\s-]/gu, "");
@@ -77,9 +75,7 @@ export function orderReferenceQuery(text: string): string | undefined {
       ? compact.slice(2)
       : compact
   ).replace(/[OIL]/gu, (letter) => LOOK_ALIKES[letter] ?? letter);
-  return REFERENCE_DIGITS.test(digits)
-    ? `FO-${digits.slice(0, 4)}-${digits.slice(4)}`
-    : undefined;
+  return referenceOfDigits(digits);
 }
 
 export const OrderQueueQuerySchema = z.preprocess(

@@ -23,6 +23,7 @@ import {
   ORDER_REFERENCE_PATTERN,
   orderReference,
   type OrderExecutor,
+  referenceOfDigits,
 } from "@/modules/orders";
 import { placeWith } from "@/modules/orders/service/place";
 
@@ -164,6 +165,25 @@ describe("orderReference against the pinned fixture (A2.1; AC-45 TypeScript side
       expect(orderReference(clash)).toBe(orderReference(id));
       expect(orderReference(nearMissId(id))).not.toBe(orderReference(id));
     }
+  });
+});
+
+// TASK-613: admin's "Find an order" (TASK-597) writes a typed reference through this module.
+describe("referenceOfDigits: the reference eight digits name (AC-45)", () => {
+  it.each(PINNED_REFERENCES)("%s → %s from its digits", (_id, reference) => {
+    expect(referenceOfDigits(reference.replace(/^FO|-/gu, ""))).toBe(reference);
+  });
+
+  it.each([
+    "ABCD123",
+    "ABCD12345",
+    "ABCDI234",
+    "ABCDL234",
+    "ABCDO234",
+    "ABCDU234",
+    "abcd1234",
+  ])("refuses %s", (digits) => {
+    expect(referenceOfDigits(digits)).toBeUndefined();
   });
 });
 

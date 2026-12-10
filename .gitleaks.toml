@@ -64,3 +64,21 @@ regexes = [
   '''^eyJwIjoiQWJDZEVmR2hJaktsTW5PcFFyU3RVdiIsInYiOjF9\.Zm9vYmFyYmF6cXV4$''',
   '''^AIRWALLEX_ENV=prod$''',
 ]
+
+# 4. Bearer-link fixtures (TASK-613), each by its exact value, for the same reason as block 3.
+#    `Zx9yW8vU7tS6rQ5pO4nM3lK2jI1hG0fE_-AbCd` is the alphabet walked backwards with descending
+#    digits, the path segment `proxy.test.ts` and `url-tokens.test.ts` prove is scrubbed from a
+#    logged path (TASK-589); the two dotted tokens decode to
+#    `{"publicToken":"TestToken_AbcDef-1234","version":1}` and
+#    `{"publicToken":"PlanToken_AbcDef-1234","version":1}` with the filler signature `Qm_A-zZ9yX.k`,
+#    the shape of a signed link that `track-hrefs.test.ts` (TASK-609) and
+#    `plan-token-hrefs.test.ts` (TASK-612) put in an href. Anchored on the whole secret, so any
+#    other value in the same files is still caught.
+[[allowlists]]
+description = "exact bearer-link fixture values that are not credentials (TASK-613)"
+regexTarget = "secret"
+regexes = [
+  '''^Zx9yW8vU7tS6rQ5pO4nM3lK2jI1hG0fE_-AbCd$''',
+  '''^eyJwdWJsaWNUb2tlbiI6IlRlc3RUb2tlbl9BYmNEZWYtMTIzNCIsInZlcnNpb24iOjF9\.Qm_A-zZ9yX\.k$''',
+  '''^eyJwdWJsaWNUb2tlbiI6IlBsYW5Ub2tlbl9BYmNEZWYtMTIzNCIsInZlcnNpb24iOjF9\.Qm_A-zZ9yX\.k$''',
+]

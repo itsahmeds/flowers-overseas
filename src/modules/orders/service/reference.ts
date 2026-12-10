@@ -14,6 +14,22 @@ const UUID_PATTERN =
 
 export const ORDER_REFERENCE_PATTERN = /^FO-[0-9A-Z]{4}-[0-9A-Z]{4}$/;
 
+/** Eight digits of `CROCKFORD`, the part of a reference after `FO`. */
+const REFERENCE_DIGITS = /^[0-9A-HJKMNP-TV-Z]{8}$/u;
+
+/** The one place an `FO-` string is written: eight Crockford digits, grouped four and four. */
+function written(digits: string): string {
+  return `FO-${digits.slice(0, 4)}-${digits.slice(4)}`;
+}
+
+/**
+ * Eight Crockford digits as the reference they name (admin's "Find an order" reads a typed
+ * reference down to its digits, TASK-597); `undefined` when they are not eight such digits.
+ */
+export function referenceOfDigits(digits: string): string | undefined {
+  return REFERENCE_DIGITS.test(digits) ? written(digits) : undefined;
+}
+
 export function orderReference(orderId: string): string {
   if (!UUID_PATTERN.test(orderId)) {
     throw new TypeError("orderReference expects a UUID");
@@ -25,5 +41,5 @@ export function orderReference(orderId: string): string {
     digits.unshift(CROCKFORD[Number(bits & 31n)] as string);
     bits >>= 5n;
   }
-  return `FO-${digits.slice(0, 4).join("")}-${digits.slice(4).join("")}`;
+  return written(digits.join(""));
 }

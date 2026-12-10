@@ -12,12 +12,14 @@
  * The shop (TASK-585, ORD-8): the page binds the shop it showed (`saveDayAction.bind(null,
  * partnerId)`); the action takes it only when it is one of the member's memberships read on this
  * request (`chosenShop`), so a member of two shops saves each shop's days and a forged id writes
- * nothing.
+ * nothing. The id is parsed first (`ShopIdSchema`): a post with none saves nothing rather than the
+ * first shop.
  */
 "use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { COMPANY } from "@/config/company";
 import { FLORIST_PATHS } from "@/config/florists";
@@ -35,6 +37,9 @@ import {
 import { currentFloristContext } from "../request";
 import { chosenShop } from "./shop";
 
+/** The bound shop comes back from the browser: a uuid, or nothing is saved (never the first shop). */
+const ShopIdSchema = z.uuid();
+
 export async function saveDayAction(
   shopId: string,
   _previous: DayActionState,
@@ -43,7 +48,10 @@ export async function saveDayAction(
   const context = await currentFloristContext();
   if (context === null) redirect(FLORIST_PATHS.signIn);
   const t = floristTranslator(context.locale);
-  const partnerId = chosenShop(context.memberships, shopId)?.partnerId;
+  const shop = ShopIdSchema.safeParse(shopId);
+  const partnerId = shop.success
+    ? chosenShop(context.memberships, shop.data)?.partnerId
+    : undefined;
   const form = dayFormOf(formData);
   let outcome: DayOutcome;
   if (form === null || partnerId === undefined) {

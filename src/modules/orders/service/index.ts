@@ -115,6 +115,10 @@ export type {
   PlacePurchaseOptions,
   PlacePurchaseResult,
 } from "./purchase";
-export { ORDER_REFERENCE_PATTERN, orderReference } from "./reference";
+export {
+  ORDER_REFERENCE_PATTERN,
+  orderReference,
+  referenceOfDigits,
+} from "./reference";
 export { transition } from "./transition";
 export type { EngineOptions, TransitionResult } from "./transition";

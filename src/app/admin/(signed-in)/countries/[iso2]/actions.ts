@@ -32,6 +32,9 @@ import {
 
 const Iso2Schema = z.string().regex(/^[A-Z]{2}$/u);
 
+/** The post, checked to be a form before any field is read; each field is judged by the command. */
+const PostSchema = z.instanceof(FormData);
+
 function text(formData: FormData, name: string): string | undefined {
   const value = FormFieldsSchema.parse(formData)[name];
   return typeof value === "string" ? value : undefined;
@@ -88,17 +91,18 @@ export async function saveFiscalFieldsAction(
     requestId: await adminRequestId(),
     roles: session.roles,
   };
-  const iso2 = text(formData, "iso2");
+  const posted = PostSchema.parse(formData);
+  const iso2 = text(posted, "iso2");
   const result = await setGoLiveFiscalFields(
     actor,
     {
       iso2,
-      ...postedFiscalInput(formData),
-      reason: text(formData, "reason") ?? "",
+      ...postedFiscalInput(posted),
+      reason: text(posted, "reason") ?? "",
     },
     await defaultFiscalFieldsDeps(),
   );
-  redirect(`${pageOf(iso2)}?${fiscalOutcome(formData, result).toString()}`);
+  redirect(`${pageOf(iso2)}?${fiscalOutcome(posted, result).toString()}`);
 }
 
 /**
