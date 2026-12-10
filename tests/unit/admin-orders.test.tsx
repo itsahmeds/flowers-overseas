@@ -1025,7 +1025,7 @@ describe("find an order by its reference (TASK-597, ADM-12)", () => {
     });
   });
 
-  it("says no order has the reference when it names none, the reference kept in the box", async () => {
+  it("says no order has the reference when it names none; the box keeps it and lets only a reference through", async () => {
     data.items = [];
     data.total = 0;
     const html = await renderList({ ref: "FO-3HNP-A4TV" });
@@ -1035,16 +1035,10 @@ describe("find an order by its reference (TASK-597, ADM-12)", () => {
     const box = html.match(/<input[^>]*name="ref"[^>]*>/u)?.[0] ?? "";
     expect(box).toContain('value="FO-3HNP-A4TV"');
     expect(box).toContain('maxLength="16"');
-    expect(box).toContain(
-      'pattern="\\s*(?:[Ff][Oo]-?)?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\\s*"',
-    );
     expect(actionControls(html)).toEqual([]);
-  });
-
-  it("the reference box's pattern lets a reference through and stops a name or an email", () => {
-    const html = "\\s*(?:[Ff][Oo]-?)?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\\s*";
-    // The browser anchors `pattern` and compiles it with the `v` flag.
-    const pattern = new RegExp(`^(?:${html})$`, "v");
+    // The box's own pattern, as the browser applies it: anchored, with the `v` flag.
+    const source = /pattern="([^"]*)"/u.exec(box)?.[1] ?? "";
+    const pattern = new RegExp(`^(?:${source})$`, "v");
     for (const ok of [
       "FO-7K2M-Q9XD",
       "fo7k2mq9xd",
@@ -1053,7 +1047,7 @@ describe("find an order by its reference (TASK-597, ADM-12)", () => {
     ]) {
       expect(pattern.test(ok), ok).toBe(true);
     }
-    for (const no of ["Anna Kowalska", "anna@example.test", "FO-7K2M"]) {
+    for (const no of ["Anna Kowalska", "anna@example.test", "FO-7K2M", ""]) {
       expect(pattern.test(no), no).toBe(false);
     }
   });
