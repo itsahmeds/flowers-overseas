@@ -59,6 +59,15 @@ here.
 
 - 2026-12-10: both findings re-proved on main 575af558f; red tests first (7 failing), then the confirm checks and dialogs; gates green; PR #792.
 
+## Carry-forwards (from this task)
+
+- **2026-12-10, ADM-4 remainder:** the count of the florist's open accepted orders in the
+  Offboard dialog, and a reason field, are not built. The count needs an `order_assignment` read
+  that can only be proved against a database. The reason has no column or audit field to go into
+  without a schema change. Both need their own row.
+- **2026-12-10:** `messages/admin/en.meta.json` lacks records for TASK-594's 5 keys and has 6
+  stale hashes from it, so `tests/unit/admin-scans.test.ts:440` is red on main. Not fixed here.
+
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
@@ -74,12 +83,3 @@ Unit tests: 7 new in `tests/unit/partner-status-confirm.test.ts` and 4 new in
 `tests/unit/payouts-admin-actions.test.ts`. All 11 cover refusals or the confirmed path, and the
 7 refusal tests were red before the fix. No browser gate was run locally. Ten new admin copy keys
 are listed in the PR.
-
-## Carry-forwards (from this task)
-
-- **2026-12-10, ADM-4 remainder:** the count of the florist's open accepted orders in the
-  Offboard dialog, and a reason field, are not built. The count needs an `order_assignment` read
-  that can only be proved against a database. The reason has no column or audit field to go into
-  without a schema change. Both need their own row.
-- **2026-12-10:** `messages/admin/en.meta.json` lacks records for TASK-594's 5 keys and has 6
-  stale hashes from it, so `tests/unit/admin-scans.test.ts:440` is red on main. Not fixed here.
