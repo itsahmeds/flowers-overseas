@@ -122,7 +122,7 @@ export const OrderQueueFilterSchema = z
     deliveryTo: IsoDate.optional(),
     createdFrom: IsoDate.optional(),
     createdTo: IsoDate.optional(),
-    /** One order by its reference `FO-XXXX-XXXX` (admin's "Find an order", TASK-597). */
+    /** One order by its reference, as `orderReference` writes it (admin's "Find an order", TASK-597). */
     reference: z.string().regex(ORDER_REFERENCE_PATTERN).optional(),
     timeZone: ZoneNameSchema.default("UTC"),
     page: z.number().int().positive().default(1),
