@@ -24,6 +24,16 @@ Depends on TASK-604: start only after it merges.
 
 Each fix gets a test that is red before and green after. Work order `.claude/state/wo-1208.md`. Only touch: the listed e2e tests, `src/modules/ui/motion/MotionIsland.tsx` (or wherever MotionIsland lives), and the occasion page and home layout files if the re-measure shows a real layout fault, `docs/tasks/TASK-616.md`, the TASK-616 row.
 
+#### Added 2026-12-10 06:58Z by the orchestrator (after TASK-604, PR 799)
+
+TASK-604 found the header is the size its approved spec draws (spec 045: 113 px from 768 px wide, 122 px on phones, AC-42). So the header is not the fault: the home and occasion pages must fit their first screen under that header, or, if the boards themselves were drawn for the old header, say so with numbers and stop (a board change is a design decision). Also in scope, from TASK-604's carry-forwards:
+- `text-fit` (9 cases, spec 004 AC-118 (b)): hub headings at 768 px get 212.4 px where 216 is needed. Fix the hub grid.
+- `CountryPicker.tsx:235`: a missing space joins two classes so neither applies. Fix it and refresh the affected visual baselines through the baseline workflow.
+- `HEADER_STICKY_HEIGHTS` still says 114; set it to the spec's value and update its unit tests.
+- Confirm the `/pl` home layout shift (0.128) is gone after PR 802; if not, fix it.
+
+Only touch is widened to: the hub grid component, `CountryPicker.tsx`, the file holding `HEADER_STICKY_HEIGHTS` and its unit tests, the home and occasion page layout files, and the baselines those changes move.
+
 ## Read
 
 - `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
