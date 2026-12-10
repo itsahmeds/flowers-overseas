@@ -47,10 +47,49 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: SEC-6 re-proved on main `48a7c10e4` (new proxy tests 16 red). `strictPageCspValue` + `strictPageCspHeaders` enforced on admin, vendor, account, track, review; PR #804 draft; cheap gates green; mutation runs red. Next: rebase, ready, `ci:full`, `qa:sweep`.
+- 2026-12-10: qa-sweep run 48466101262 on `231e686` read against TASK-609's run 48457672339. No new red on the five surfaces: journeys 14 passed, 1 skipped as before; no CSP console text in the journeys or a11y reports. Rebased on main for the TASKS.md conflict.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #804. SEC-6 was real on main `48a7c10e4`: the new proxy tests went red there (16 failures). Two
+new functions do the work:
+
+- `strictPageCspValue()` (`src/lib/csp.ts`) is the static policy plus a nonce and
+  `'strict-dynamic'` in `script-src` (never `'unsafe-inline'`), `base-uri 'none'` and
+  `form-action 'self'` (Google and Apple added on `/{locale}/account` only, spec 018 AC-63).
+  `frame-ancestors 'none'`, `object-src 'none'` and the report endpoint stay as in the static
+  policy.
+- `strictPageCspHeaders()` (`src/lib/checkout-csp.ts`) puts that policy on the five surfaces, with
+  a fresh nonce per request.
+
+The proxy sends it **enforced** on `/admin/**`, `/vendor/**`, `/{locale}/account/**`,
+`/{locale}/track/**` and `/{locale}/review/**`, whatever `CSP_REPORT_ONLY` says. All five are
+`force-dynamic`, so Next stamps the nonce and the flight-hash gap the switch guards does not apply.
+The proxy also sends the same value as Report-Only and copies it onto the request. Checkout and the
+public pages are unchanged. The runbook gains §7.
+
+**Deviation:** the brief's suggested fix said "under the same switch". The work order asked for
+enforcement, and nothing sets that switch.
+
+**Tests:** 20 new or rewritten unit tests across `checkout-csp.test.ts`, `csp.test.ts` and
+`account-providers-page.test.tsx` (93 tests in those three files, all green). Eight mutations, each
+red. Cheap gates all exit 0.
+
+**QA sweep:** run 48466101262 on `231e686`, compared with run 48457672339:
+- journeys 14 passed, 1 skipped, the same as before (staff, florist, buyer, owner);
+- no new red on any of the five surfaces.
+
+The new reds are all elsewhere:
+- 6 visual `sign-in-express` shots of `/dev/components/spec-018/*/details-emails`. That page is
+  93 px shorter since TASK-588 (#789) hid the currency preference. The suite runs with
+  `bypassCSP` on a `/dev` path this PR does not touch, so the baselines need regenerating.
+- `photo-morph.spec.ts:443`, a 50 ms timing median on the home page.
+- `shop-reachability.spec.ts:263`, a 30 s timeout on `/pl` listings.
+
+**Carry-forwards:**
+- The visual baselines for `details-emails` (from TASK-588).
+- An unmatched `/admin/*` or `/vendor/*` URL may be answered by a prerendered not-found page with
+  no nonce. It would show but not hydrate. Not observed in the sweep.
