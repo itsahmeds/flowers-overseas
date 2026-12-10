@@ -2411,7 +2411,13 @@
       "retry": "That did not go through. Please try again in a minute."
     },
     "confirmed": "Thank you. We will email you once when we start delivering to {country}.",
-    "stopped": "Done. We will not email you about {country}."
+    "stopped": "Done. We will not email you about {country}.",
+    "link": {
+      "confirmTitle": "Please confirm your email address",
+      "confirmSubmit": "Confirm my address",
+      "stopTitle": "Unsubscribe from the waitlist",
+      "stopSubmit": "Unsubscribe"
+    }
   },
   "blog": {
     "index": {

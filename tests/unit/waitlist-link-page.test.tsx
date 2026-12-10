@@ -6,7 +6,7 @@
  *  1. `GET /api/waitlist/{locale}/{act}?t=…` answers one `303` to `/{locale}/waitlist/{act}?t=…`
  *     and opens no database session.
  *  2. That page renders one button whose form `POST`s the token back to the same API address; it
- *     writes nothing either. A token that does not open lands on the chooser.
+ *     writes nothing either. A page without a token lands on the chooser.
  *  3. The `POST` is the only write: refused cross-site (`Origin` on another host, or
  *     `Sec-Fetch-Site: cross-site`); a same-origin post or one with no `Origin` (the core's
  *     `sameOrigin` rule) confirms or stops the row and lands on the not-live page as before.
@@ -165,11 +165,19 @@ describe("the link's page: one button that POSTs (SEC-4)", () => {
     expect(data.writes).toEqual([]);
   });
 
-  it("a token that does not open, or for the other act, lands on the chooser", async () => {
-    const chooser = "NEXT_REDIRECT;replace;/en/choose-country;307;";
-    expect(await page("confirm", token("stop"))).toBe(chooser);
-    expect(await page("confirm", `${token("confirm")}x`)).toBe(chooser);
-    expect(await page("confirm", undefined)).toBe(chooser);
+  it("stop: its own heading", async () => {
+    expect(await page("stop", token("stop"))).toContain(
+      ">Unsubscribe from the waitlist</h1>",
+    );
+  });
+
+  it("without a token, lands on the chooser", async () => {
+    expect(await page("confirm", undefined)).toBe(
+      "NEXT_REDIRECT;replace;/en/choose-country;307;",
+    );
+    expect(await page("confirm", "")).toBe(
+      "NEXT_REDIRECT;replace;/en/choose-country;307;",
+    );
   });
 
   it("an unknown act is not found", async () => {

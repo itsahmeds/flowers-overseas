@@ -6,9 +6,10 @@
  * waitlist", Q-24j, AC-86; TASK-590, finding SEC-4): where the emailed link's `GET` lands. A mail
  * scanner's or a chat app's preview fetches it and changes nothing; the row is confirmed or
  * stopped only by the button's `POST` back to `/api/waitlist/{locale}/{act}`. The account sign-in
- * link's design (spec 012 §2.2, `account/sign-in/confirm`), with the email's own words for the
- * heading and the button. A `t` that does not open as this act (forged, expired, the other act's)
- * lands on the chooser, as the link always did. `noindex`, rendered per request; `?t=` is dropped
+ * link's design (spec 012 §2.2, `account/sign-in/confirm`), in the email's own words. The page
+ * reads no row and opens no token: the `POST` does, and a `t` that does not open as its act
+ * (forged, expired, the other act's) lands on the chooser there, as the link always did. A page
+ * without a `t` lands on the chooser at once. `noindex`, rendered per request; `?t=` is dropped
  * from GA4's `page_location` and from Sentry (`src/lib/url-tokens.ts`).
  */
 import type { Metadata } from "next";
@@ -20,7 +21,6 @@ import { z } from "zod";
 import { WAITLIST } from "@/config/commerce";
 import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { chooserPath, parseChooserNext } from "@/modules/catalog";
-import { openWaitlistLink } from "@/modules/customers";
 import { routableLocale } from "@/modules/i18n";
 import { unlistedPageMetadata } from "@/modules/seo";
 import { buttonClass } from "@/modules/ui/checkout/styles";
@@ -36,10 +36,10 @@ interface LinkPageParams {
 const ActSchema = z.enum(["confirm", "stop"]);
 const LinkQuerySchema = z.object({ t: z.string().min(1).max(1024) });
 
-/** The email's own words (`emails.waitlist.confirm.*`): what the reader clicked is what they see. */
+/** The heading and the button of each act (`waitlist.link.*`), the email's own words. */
 const COPY = {
-  confirm: { title: "subject", submit: "button" },
-  stop: { title: "stop", submit: "stop" },
+  confirm: { title: "confirmTitle", submit: "confirmSubmit" },
+  stop: { title: "stopTitle", submit: "stopSubmit" },
 } as const;
 
 function linkOf(
@@ -60,7 +60,7 @@ export async function generateMetadata({
   if (link === null) return {};
   const t = await getTranslations({
     locale: link.locale,
-    namespace: "emails.waitlist.confirm",
+    namespace: "waitlist.link",
   });
   return unlistedPageMetadata(t(COPY[link.act].title));
 }
@@ -74,12 +74,12 @@ export default async function WaitlistLinkRoute({
   const { locale, act } = link;
   setRequestLocale(locale);
   const query = LinkQuerySchema.safeParse(await searchParams);
-  if (!query.success || openWaitlistLink(query.data.t, act) === null) {
+  if (!query.success) {
     redirect(chooserPath(locale, parseChooserNext(locale, "")));
   }
   const t = await getTranslations({
     locale,
-    namespace: "emails.waitlist.confirm",
+    namespace: "waitlist.link",
   });
   return (
     <main

@@ -72,6 +72,7 @@ Public pages under `src/app/[locale]/`: shop, product, info, header slots. Paths
 | `[locale]/@header/kwiaty-dla-firm/page.tsx` | The header of `/{locale}/kwiaty-dla-firm`, the… | 043 |
 | `[locale]/@header/kwiaty-dla-firm/wyslano/page.tsx` | The header of `/{locale}/kwiaty-dla-firm/wyslano… | 043 |
 | `[locale]/@header/page.tsx` | The locale home's header: out of context, and… | 043 |
+| `[locale]/@header/waitlist/[act]/page.tsx` | Waitlist confirm and stop page header | 004 |
 | `[locale]/@switcher/-product/[segment]/[child]/[grandchild]/page.tsx` | Product page language links | 003 |
 | `[locale]/@switcher/-search/limited/page.tsx` | The rate-limited search page's language links… | 045 |
 | `[locale]/@switcher/-search/page.tsx` | Search page language links (bare search paths) | 045 |
@@ -121,3 +122,4 @@ Public pages under `src/app/[locale]/`: shop, product, info, header slots. Paths
 | `[locale]/reviews-blocks.tsx` | Spec 022a's PDP and corridor blocks, composed… | 009 |
 | `[locale]/reviews-route.tsx` | The reviews page's head and body, once, for its… | 022 |
 | `[locale]/route-header.tsx` | The search page's language links: each launch… | 045 |
+| `[locale]/waitlist/[act]/page.tsx` | The waitlist email's confirm and stop page: one… | 004 |
