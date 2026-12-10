@@ -170,15 +170,21 @@ describe("the checkout islands (AC-38)", () => {
     const code = await bundled;
     expect(code).not.toMatch(/createElement\(\s*["']script["']/);
     expect(code).not.toMatch(/dangerouslySetInnerHTML|innerHTML\s*=/);
-    // Recursive: spec 013's pay step lives in `payment/` (TASK-262; TASK-522).
-    for (const file of readdirSync(CHECKOUT_UI, {
+    // Recursive: spec 013's pay step lives in `payment/` (TASK-262; TASK-522). One file is named:
+    // step 3's nonced pre-paint wallet probe (spec 004 §14 A-orchestrator-2026-12-09o, TASK-573),
+    // a server component whose body is the constant `WALLET_PROBE_SCRIPT`, pinned beside the
+    // consent bootstrap in `consent-bootstrap.test.tsx`. Any other writer fails here.
+    const writers = readdirSync(CHECKOUT_UI, {
       recursive: true,
       encoding: "utf8",
-    }).filter((entry) => /\.tsx?$/.test(entry))) {
-      expect(readFileSync(`${CHECKOUT_UI}${file}`, "utf8"), file).not.toMatch(
-        /<script|dangerouslySetInnerHTML/,
+    })
+      .filter((entry) => /\.tsx?$/.test(entry))
+      .filter((file) =>
+        /<script|dangerouslySetInnerHTML/.test(
+          readFileSync(`${CHECKOUT_UI}${file}`, "utf8"),
+        ),
       );
-    }
+    expect(writers).toEqual(["payment/WalletProbe.tsx"]);
   });
 });
 
