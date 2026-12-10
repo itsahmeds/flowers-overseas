@@ -1,0 +1,50 @@
+# TASK-645 — Integration migrate round trips fit their walk on the CI runner
+
+Row: `TASKS.md` → TASK-645. This brief is the task's long form: the row keeps a link and one
+sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it with
+`pnpm tasks:brief TASK-645`; keep it current by editing this file, not the row.
+
+## Binding
+
+Founder, 2026-12-10 overnight: "test everything... check for bugs... fix them" and "log all the issues, you will also fix them as well". The orchestrator wrote this row from the sweep finding(s) below under the blanket approval of 2026-10-31 (recorded as delegated). Re-prove each finding on current main first; if it is not real, say so in ## Result and stop.
+
+#### INT-3: `referrals-credit-cap` "refuses over a stored 9 000 ... then migrate, rollback, migrate" times out at 5 s on the CI runner
+- Run 48658066370 (TASK-640 head, docs only): past its 5000 ms limit; passed on 48651012368 from the same base. Same slow-runner class as INT-2 (TASK-641): a migrate-rollback-migrate walk on Vitest's default. Give it a budget that fits its walk, keeping what it proves; sweep the integration logs for any other migrate round trip on the default limit.
+- Found by: TASK-640.
+
+Tests only; a real fault becomes a finding, not a quiet fix.
+
+Each fix gets a test that is red before and green after. Work order `.claude/state/wo-1208.md`. Only touch: tests/integration/*.test.ts, `docs/tasks/TASK-645.md`, the TASK-645 row.
+
+## Read
+
+- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
+- `docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches
+- (the two or three files the deliverable actually touches)
+
+## Carry-forwards
+
+One dated bullet per `/review`, newest last.
+
+- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+
+## Escalations
+
+One dated bullet per escalation: the question, who it went to, the answer or `open`.
+
+_None recorded._
+
+## Progress
+
+One line per coherent step, newest last, written by the agent doing the work and pushed with
+the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
+here.
+
+_Not started._
+
+## Result
+
+What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
+(budgets, counts), and anything handed to a later task.
+
+_Pending._
