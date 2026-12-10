@@ -1,5 +1,7 @@
 import { businessSentRoute } from "@/modules/business";
 
+import { localeStaticParams } from "../../locale-static-params";
+
 /**
  * `/{locale}/kwiaty-dla-firm/wyslano`: the business enquiry's sent page (spec 048 §2, AC-8; TASK-480). A route
  * file of its own, spec 011's pattern: `src/modules/business/ui/sent-route.tsx` says why, and
@@ -7,7 +9,8 @@ import { businessSentRoute } from "@/modules/business";
  */
 const route = businessSentRoute(["kwiaty-dla-firm", "wyslano"]);
 
-export const generateStaticParams = route.generateStaticParams;
+export const generateStaticParams = (): { locale: string }[] =>
+  localeStaticParams(route.generateStaticParams());
 export const dynamicParams = false;
 export const generateMetadata = route.generateMetadata;
 export default route.Page;
