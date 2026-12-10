@@ -606,6 +606,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-623 | Invoice email credit-note test no longer flakes on the order reference | 018-tracking-account | 1 | done | backend-implementer | [#829](https://github.com/itsahmeds/flowers-overseas/pull/829) | [#829](https://github.com/itsahmeds/flowers-overseas/pull/829) | Brief: `docs/tasks/TASK-623.md`. Overnight sweep 2026-12-10 finding FLAKE-1. |
 | TASK-624 | Support mailbox set; imprint, terms and privacy published | 041-trust-help-legal-pages | 1 | in_review | backend-implementer | [#831](https://github.com/itsahmeds/flowers-overseas/pull/831) | — | Brief: `docs/tasks/TASK-624.md`. Overnight sweep 2026-12-10 finding DEC-2. |
 | TASK-625 | Machine translation fills every remaining English line in German and Polish | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-625.md`. Overnight sweep 2026-12-10 finding DEC-1. |
+| TASK-626 | Cookie banner links the privacy page; footer baselines with the legal links | 041-trust-help-legal-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-626.md`. Overnight sweep 2026-12-10 finding DEC-2b. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
