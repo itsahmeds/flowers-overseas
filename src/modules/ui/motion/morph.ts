@@ -15,7 +15,11 @@
  * on (`media` = `MORPH_MEDIA`, so reduced motion and a viewport below `lg` still say no). So a
  * header, breadcrumb or pagination link, a first load, a reload, a typed URL and every click before
  * this deferred module has loaded start no transition (AC-8). Once loaded, it turns the product
- * page's own rule off as well, so Back and Forward between two product pages never morph.
+ * page's own rule off as well, so Back and Forward between two product pages never morph, but only
+ * from the first animation frame on: Chromium resolves the inbound transition at this document's
+ * first rendering step (`pagereveal`) and aborts it if the opt-in is off then, which a fast
+ * hydration on a busy or slow device would do (TASK-634, MORPH-1). The reveal precedes the
+ * animation frame callbacks of that step, and `pageswap` skips every other navigation meanwhile.
  *
  * **One name, on the activated card only** (spec 004 A-founder-2026-10-20a clause 4). `pageswap`
  * names the card's photograph box, never a static name per card: one product can sit in two home
@@ -75,7 +79,14 @@ export function armMorph(
     from = link;
     optIn.media = link ? MORPH_MEDIA : "not all";
   };
-  arm(null);
+  // No card, and the opt-in off after this document's reveal (a card click meanwhile wins).
+  const rest = (): void => {
+    from = null;
+    requestAnimationFrame(() => {
+      if (!from) arm(null);
+    });
+  };
+  rest();
 
   addEventListener("pageswap", (event) => {
     const transition = event.viewTransition;
@@ -112,7 +123,7 @@ export function armMorph(
   // The back/forward cache brings the page back as it was left: the card's own box, no opt-in.
   addEventListener("pageshow", () => {
     undo();
-    arm(null);
+    rest();
   });
   return arm;
 }
