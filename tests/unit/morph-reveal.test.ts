@@ -22,7 +22,7 @@ import { armMorph, MORPH_MEDIA } from "../../src/modules/ui/motion/morph.ts";
 
 type Listener = (event: unknown) => void;
 
-/** The server's `<style data-fo-morph>`: no `media` attribute, so it applies (`Gallery`). */
+/** The server's hoisted `<style>`: no `media` attribute, so it applies (`Gallery`). */
 const SERVER_RULE = "@media x{@view-transition{navigation:auto}}";
 
 let listeners: Map<string, Listener[]>;
