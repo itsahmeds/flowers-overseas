@@ -29,12 +29,14 @@ import {
   newCspNonce,
   payStepCspValue,
   providerSignInCspValue,
+  strictPageCspValue,
 } from "./csp";
 import { cspEnforced } from "./csp-response.ts";
 import { airwallexConfig } from "./env.airwallex";
 import { appleProviderConfig, googleProviderConfig } from "./env.auth";
 import { type EnvSource, appEnvironment, hostPlatform } from "./env.schema";
 import { consentSources } from "../modules/analytics/consent-sources.ts";
+import { isFloristPath } from "@/config/florists";
 import { parseLocaleFromPath } from "@/modules/i18n/routing";
 
 /** The checkout steps' address after the locale (spec 010 §2, "three steps on one URL"). */
@@ -147,26 +149,66 @@ export function isAccountSignInPath(pathname: string): boolean {
 }
 
 /**
- * The account page's headers (spec 018 §14 A-founder-2026-10-25a S.2, AC-63; TASK-415): the
- * provider sign-in policy with a fresh nonce, under the same report-only or enforcing names as
- * step 3. `null` for every other path, whose policy is unchanged.
+ * The per-request surfaces (spec 004 AC-23, enforcement half; TASK-591, finding SEC-6): the admin,
+ * the florist pages, and under a launch locale the account, tracking and review pages. Each is
+ * rendered per request (`force-dynamic`), so a nonce never lands in a cached document (ADR-0016)
+ * and Next stamps it on its own scripts. The checkout steps page is not here: its policy is
+ * `checkoutCspHeaders()`'s.
  */
-export function accountCspHeaders(
+export const STRICT_CSP_SURFACES = [
+  "admin",
+  "florist",
+  "account",
+  "track",
+  "review",
+] as const;
+export type StrictCspSurface = (typeof STRICT_CSP_SURFACES)[number];
+
+const ADMIN_BASE_PATH = "/admin";
+
+/** Under a launch locale: the path after the locale that starts each surface. */
+const LOCALE_SURFACE_PATHS: readonly (readonly [string, StrictCspSurface])[] = [
+  ["/account", "account"],
+  ["/track", "track"],
+  ["/review", "review"],
+];
+
+const isUnder = (path: string, base: string): boolean =>
+  path === base || path.startsWith(`${base}/`);
+
+/** Which per-request surface `pathname` belongs to, or `null` for every other path. */
+export function strictCspSurface(pathname: string): StrictCspSurface | null {
+  if (isUnder(pathname, ADMIN_BASE_PATH)) return "admin";
+  if (isFloristPath(pathname)) return "florist";
+  const { locale, rest } = parseLocaleFromPath(pathname);
+  if (locale === undefined) return null;
+  const match = LOCALE_SURFACE_PATHS.find(([base]) => isUnder(rest, base));
+  return match === undefined ? null : match[1];
+}
+
+/**
+ * The headers of a per-request surface: `strictPageCspValue()` with a fresh nonce, **enforced**
+ * whatever `CSP_REPORT_ONLY` says (that switch exists because the static policy cannot name the
+ * flight blocks of a cached page; a nonce has no such gap), and the same value under the
+ * Report-Only name, so it replaces the static Report-Only policy that cannot know the nonce.
+ * `/{locale}/account` keeps the provider origins in `form-action` (spec 018 AC-63). `null` for
+ * every other path, whose policy is unchanged.
+ */
+export function strictPageCspHeaders(
   pathname: string,
   source: EnvSource,
   makeNonce: () => string = newCspNonce,
 ): readonly CheckoutCspHeader[] | null {
-  if (!isAccountSignInPath(pathname)) return null;
-  const value = providerSignInCspValue(appEnvironment(source), {
+  if (strictCspSurface(pathname) === null) return null;
+  const value = strictPageCspValue(appEnvironment(source), {
     nonce: makeNonce(),
     inlineHashes: [consentBootstrapHash()],
     ga4: consentSources(source).ga4MeasurementId !== undefined,
     platform: hostPlatform(source),
+    providerForms: isAccountSignInPath(pathname),
   });
-  return cspEnforced(source)
-    ? [
-        { key: CSP_REPORT_ONLY_HEADER, value },
-        { key: CSP_HEADER, value },
-      ]
-    : [{ key: CSP_REPORT_ONLY_HEADER, value }];
+  return [
+    { key: CSP_REPORT_ONLY_HEADER, value },
+    { key: CSP_HEADER, value },
+  ];
 }

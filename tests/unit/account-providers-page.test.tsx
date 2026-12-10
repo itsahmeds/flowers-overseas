@@ -11,7 +11,7 @@ import { createTranslator } from "next-intl";
 
 import { loadMessages } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
-import { accountCspHeaders } from "../../src/lib/checkout-csp.ts";
+import { strictPageCspHeaders } from "../../src/lib/checkout-csp.ts";
 import { cspValue } from "../../src/lib/csp.ts";
 
 vi.mock("next-intl/server", () => ({
@@ -173,7 +173,11 @@ describe("form-action (AC-63)", () => {
 
   it("is exactly 'self' and the two provider origins on /{locale}/account", () => {
     for (const path of ["/en/account", "/pl/account"]) {
-      const headers = accountCspHeaders(path, { APP_ENV: "production" }, nonce);
+      const headers = strictPageCspHeaders(
+        path,
+        { APP_ENV: "production" },
+        nonce,
+      );
       expect(headers?.map(({ value }) => formAction(value))).toEqual(
         headers?.map(
           () => "'self' https://accounts.google.com https://appleid.apple.com",
@@ -183,18 +187,25 @@ describe("form-action (AC-63)", () => {
     }
   });
 
-  it("is unchanged ('self') everywhere else: public pages, the admin, the florist inbox, the account's sub-pages", () => {
-    for (const path of [
-      "/en",
-      "/en/poland/flowers",
-      "/admin",
-      "/florist",
-      "/en/account/details",
-      "/en/checkout",
-    ]) {
+  it("is exactly 'self' on the admin, the florist pages and the account's sub-pages (TASK-591)", () => {
+    for (const path of ["/admin", "/vendor", "/en/account/details"]) {
+      const headers = strictPageCspHeaders(
+        path,
+        { APP_ENV: "production" },
+        nonce,
+      );
+      expect([path, headers?.map(({ value }) => formAction(value))]).toEqual([
+        path,
+        ["'self'", "'self'"],
+      ]);
+    }
+  });
+
+  it("is unchanged ('self') on the public pages and checkout, which keep their own policy", () => {
+    for (const path of ["/en", "/en/poland/flowers", "/en/checkout"]) {
       expect([
         path,
-        accountCspHeaders(path, { APP_ENV: "production" }, nonce),
+        strictPageCspHeaders(path, { APP_ENV: "production" }, nonce),
       ]).toEqual([path, null]);
     }
     expect(formAction(cspValue("production"))).toBe("'self'");

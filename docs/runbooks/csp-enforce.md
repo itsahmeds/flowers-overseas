@@ -16,6 +16,8 @@ watching it afterwards.
 |---|---|---|
 | A cached HTML document: every locale home, hub, corridor, shop, category, occasion and product page, the chooser `/` and the 404 page | static `Content-Security-Policy-Report-Only` | the same, **plus** `Content-Security-Policy`: the static policy plus the `'sha256-…'` of that document's **flight blocks** |
 | A shop listing with a query parameter (`?page=`, `?sort=`, a facet), which is rendered per request | static Report-Only | static Report-Only only. **Not enforced** |
+| The admin (`/admin/**`), the florist pages (`/vendor/**`), `/{locale}/account/**`, `/{locale}/track/**`, `/{locale}/review/**` (all rendered per request) | **`Content-Security-Policy` enforced**, plus the same value as Report-Only: the strict nonce policy (TASK-591) | the same. This switch does not apply to them |
+| The checkout steps page with both Stripe keys | step 3's nonce policy as Report-Only | the same, plus `Content-Security-Policy` with that value |
 | `/api/*`, `/sitemaps/*`, an error (500) render | static Report-Only | static Report-Only only |
 | Any page on the Vercel cold fallback | static Report-Only | static Report-Only only. Vercel serves prerenders without the cache handler |
 
@@ -35,7 +37,7 @@ well-formed flight block. It can only push data, never run code.
 
 A **hash** is safe to cache because it describes bytes that every visitor receives anyway. A
 **nonce** is not, because it is only worth anything while nobody else can read it. That is
-ADR-0016's rule, and it is why nothing here uses a nonce.
+ADR-0016's rule, and it is why no cached page uses a nonce (the per-request surfaces of §7 do).
 
 ## 2. Reading the evidence (before the flip)
 
@@ -206,7 +208,31 @@ read the `disposition: enforce` lines from before the rollback to find what was 
   per request but cached at the edge, so a nonce is not allowed there (ADR-0016), and no cache
   entry exists for the handler to hash (ADR-0020 R-2, accepted for Phase 0). Revisit when those
   pages show user input such as search terms.
-- **`no-store` routes** (checkout, account, admin, vendor) get a per-request nonce with
-  `'strict-dynamic'` from `src/proxy.ts`. The spec that ships the first one adds it (ADR-0016).
-- **The Vercel cold fallback** cannot enforce. If the site ever fails over to Vercel, it runs with
+- **The checkout steps page** follows the switch: its Stripe policy (`payStepCspValue`) is only
+  enforced under `CSP_REPORT_ONLY=false`.
+- **The Vercel cold fallback** cannot enforce the cached pages. If the site ever fails over to Vercel, it runs with
   the Report-Only policy only.
+
+## 7. The per-request surfaces (always enforced)
+
+The admin, the florist pages, `/{locale}/account/**`, `/{locale}/track/**` and
+`/{locale}/review/**` are rendered per request, so `src/proxy.ts` gives each response a fresh nonce
+and sends `strictPageCspValue()` (`src/lib/csp.ts`) **enforced**, whatever `CSP_REPORT_ONLY` says.
+The switch exists because the static policy cannot name a cached page's flight blocks; Next stamps
+the nonce on every script of a per-request page, so that gap does not exist here (TASK-591, SEC-6).
+
+The policy is the static one with:
+
+- `script-src` plus `'nonce-…'` and `'strict-dynamic'`, never `'unsafe-inline'`;
+- `base-uri 'none'`, `frame-ancestors 'none'`, `object-src 'none'`;
+- `form-action 'self'`, plus Google's and Apple's origins on `/{locale}/account` only, where the
+  sign-in buttons post (spec 018 AC-63).
+
+The same value is also sent as `Content-Security-Policy-Report-Only`, so the static Report-Only
+policy (which cannot know the nonce) is replaced. Each blocked load therefore arrives twice at
+`/api/csp-report`, once `disposition: enforce` and once `report`.
+
+**If a page on one of these surfaces breaks** (a `disposition: enforce` line naming a surface, or
+a staff, florist or buyer page that stops responding to clicks): the fix is a code change in
+`src/lib/checkout-csp.ts` (`STRICT_CSP_SURFACES` and `strictCspSurface`), reviewed in a PR. No
+variable turns it off.
