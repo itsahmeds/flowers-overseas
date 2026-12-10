@@ -43,16 +43,23 @@ const SECOND: Record<CheckoutLocale, string> = {
   pl: "/pl/polska/produkt/april-window",
 };
 
-/** "Add to basket" on a product page; lands on the basket. */
+/**
+ * Adds a product page's bouquet to the basket. This origin's Poland is `preview`, where the page
+ * offers "Try a demo order" alone and no "Add to basket" (spec 009 §14 A-orchestrator-2026-12-10k,
+ * AC-41; TASK-627): its post appends a line to the basket the cookie names and opens checkout.
+ */
 async function addToBasket(page: Page, pdp: string): Promise<void> {
   const response = await page.goto(pdp);
   expect(response?.status(), pdp).toBe(200);
-  await page.locator('[data-fo-pdp-entry] button[value="basket"]').click();
-  await page.waitForURL(BASKET_URL);
+  await expect(
+    page.locator('[data-fo-pdp-entry] button[value="basket"]'),
+  ).toHaveCount(0);
+  await page.locator('[data-fo-pdp-entry] button[value="checkout"]').click();
+  await page.waitForURL(CHECKOUT_URL);
 }
 
-/** Where "Add to basket" lands. */
-const BASKET_URL = /\/basket(?:\?|$)/u;
+/** Where "Try a demo order" lands. */
+const CHECKOUT_URL = /\/checkout(?:\?|$)/u;
 
 /** The step form is the one for `line` (its hidden `_line`), after a navigation settles. */
 async function expectLine(page: Page, line: number): Promise<void> {
@@ -153,9 +160,9 @@ test("en-gb: a keyboard-only run adds two, removes one and places the basket (T-
   const locale = "en-gb";
   for (const pdp of [PDP[locale], SECOND[locale]]) {
     await page.goto(pdp);
-    await tabTo(page, '[data-fo-pdp-entry] button[value="basket"]');
+    await tabTo(page, '[data-fo-pdp-entry] button[value="checkout"]');
     await page.keyboard.press("Enter");
-    await page.waitForURL(BASKET_URL);
+    await page.waitForURL(CHECKOUT_URL);
   }
   await page.goto(`/${locale}/basket`);
   await expect(page.locator("[data-fo-basket-line]")).toHaveCount(2);

@@ -412,8 +412,10 @@ test.describe("a three-line basket, JavaScript off (T-105)", () => {
       const m = messages(locale);
       for (let added = 0; added < 3; added += 1) {
         await page.goto(pdp);
+        // Poland is `preview` here: "Try a demo order" alone, which appends a line to the
+        // basket (spec 009 §14 A-orchestrator-2026-12-10k; TASK-627).
         await page
-          .locator('[data-fo-pdp-entry] button[value="basket"]')
+          .locator('[data-fo-pdp-entry] button[value="checkout"]')
           .click();
         await page.waitForLoadState("domcontentloaded");
       }
