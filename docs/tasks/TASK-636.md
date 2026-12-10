@@ -40,11 +40,18 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved I18N-5 on main `cbc4e3ee1`: no bar in `src/`, the island still rendered the modal `<dialog>`. Built the bar in `LanguagePopupIsland.tsx` (file names kept: the deferred set, budget and chunk scans name them), mounted after the skip link, lead-in key added, dialog keys removed. PR 855 (draft).
+- 2026-12-10: TASK-635 not merged on `origin/main`, so the `de`/`pl` flip is **not** in this PR. Next: the flip commit (below).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 855 ships the slim bar only. `LanguagePopupIsland.tsx` renders `LanguageBar` (48 px, fixed at the top edge, not modal, one offered locale as a real link, 44 px close; close/Esc write the page's locale, the link's click the offered one); the consent sheet still waits on the gate while it is open (spec 004 clause 5 default at every width; the desktop board's "both pending" proposal was not taken). New key `languagePopup.leadIn` (en "Also available in", unreviewed, in the queue; de/pl machine drafts), resolved in the offered locale's catalogue; the six dialog keys are removed. Tests: unit `i18n-language-popup.test.tsx` rewritten (38 cases, incl. the island's first render with stubbed browser facts), `locale-gate.test.ts`, `i18n-language-offer.test.tsx`, `app-shell.test.tsx` T-05, `i18n-messages-schema.test.ts` updated; 11 mutations each red. No local build or browser run.
+
+**Carry-forwards (for the flip commit or its task):**
+- The flip (`shown: true` for `de` and `pl` in `src/config/locales.data.ts`) waits for TASK-635 merged and the crawl green on main. With it: the bar's e2e (German browser on `/en` opens; close, Esc and choose write `fo_locale`; no navigation; consent sheet after close), its axe case (AC-25), its visual baselines at 390 and 1440 (AC-30) and its client-JS delta (AC-27, +3 KB Brotli max). `tests/e2e/language-popup.spec.ts` (a) must be restated for the shown registry in that commit.
+- `languagePopup.leadIn` needs the orchestrator's approval record (record-approval script); then drop it from `AWAITING_FOUNDER_REVIEW`.
+- The motion-10 CSS for `dialog[data-fo-language-popup]` in `src/app/globals.css` now matches nothing (outside this brief's "Only touch"); a later sweep can delete it with `tests/unit/motion-css.test.ts`.
+- `Esc` closes the bar from anywhere on the page, also while the phone Menu is open (one press closes both). Acceptable for a non-modal bar; revisit if the founder minds.
