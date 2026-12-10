@@ -200,6 +200,20 @@ function manifestRoutes(): string[] | undefined {
   );
 }
 
+/**
+ * The status the build prerendered a route with, from its `.meta` beside the HTML (`200` where the
+ * file names none). The prerender manifest lists a route that called `notFound()` at build time
+ * like any other; only the `.meta` says it was built as a 404.
+ */
+function prebuiltStatus(route: string): number {
+  const file = join(ROOT, ".next", "server", "app", `${route}.meta`);
+  if (!existsSync(file)) return 200;
+  return (
+    (JSON.parse(readFileSync(file, "utf8")) as { status?: number }).status ??
+    200
+  );
+}
+
 async function statusOf(
   request: APIRequestContext,
   path: string,
@@ -362,17 +376,23 @@ test.describe("no header or Menu link answers other than 200 (AC-2, T-02)", () =
       "netherlands",
     ]);
     const pages = new Set<string>(["/", "/en", "/en-gb"]);
+    const prebuilt404: string[] = [];
     const productRead = new Set<string>();
     for (const locale of LOCALES) {
       for (const route of routes ?? []) {
         const parts = route.split("/").filter(Boolean);
         if (parts[0] !== locale) continue;
-        // In context: a country shop page (`/{locale}/{country}/…`), or a guide.
+        // In context: a country shop page (`/{locale}/{country}/…`), or a guide. A route the build
+        // prerendered as its 404 is not a page of the site: spec 049's plan page while the
+        // `subscriptions.open` flag is off ("a build with no database prebuilds a 404",
+        // `src/app/[locale]/plan-route.tsx`; TASK-482). It is set aside, and below it must be
+        // exactly that page (TASK-604).
         if (
           countrySlugs.has(parts[1] ?? "") ||
           (parts[1] === "send-flowers-to" && parts.length === 3)
         ) {
-          pages.add(route);
+          if (prebuiltStatus(route) === 404) prebuilt404.push(route);
+          else pages.add(route);
         }
         // The product pages are prebuilt under their internal route, hundreds of them, and the
         // header of each is its destination's (`tests/unit/header-slot.test.tsx`): one per
@@ -389,6 +409,11 @@ test.describe("no header or Menu link answers other than 200 (AC-2, T-02)", () =
       }
     }
     expect(pages.size).toBeGreaterThan(20);
+    expect(
+      prebuilt404.filter(
+        (route) => !/^\/en(-gb)?\/[a-z-]+\/flower-subscription$/u.test(route),
+      ),
+    ).toEqual([]);
 
     const hrefs = new Set<string>();
     const unread: string[] = [];
