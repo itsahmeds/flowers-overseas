@@ -131,11 +131,16 @@ export function HomeHero({
           <Eyebrow className="m-0 max-md:hidden">
             <span data-fo-hero-eyebrow="">{t("home.hero.eyebrow")}</span>
           </Eyebrow>
+          {/* From `lg` the H1 may run into the column gap on its inline-end side: at 1280 the
+              `pl` H1 fills 662 of its 669 px in Fraunces, and the matched fallback italic it is
+              drawn in until the italic file arrives set it a few pixels wider, so it wrapped and
+              moved the picker when the font swapped (0.128 in CI, QA-6; A21 clause 3's bound
+              is 0.001). The gap is empty there and the final line is unchanged (TASK-605). */}
           <Display
             as={headingLevel}
             id="hero-heading"
             size="hero"
-            className="m-0 text-[clamp(26px,7.95vw,32px)] leading-[1.04] tracking-[-0.025em] [font-variation-settings:var(--font-variation-display-hero)] md:text-[56px] md:leading-none max-[390px]:[&_em]:block max-[390px]:[&_em]:w-fit"
+            className="m-0 text-[clamp(26px,7.95vw,32px)] leading-[1.04] tracking-[-0.025em] [font-variation-settings:var(--font-variation-display-hero)] md:text-[56px] md:leading-none lg:-me-[clamp(24px,2.22vw,32px)] max-[390px]:[&_em]:block max-[390px]:[&_em]:w-fit"
           >
             {t.rich("home.hero.heading", HERO_HEADING_EM)}
           </Display>

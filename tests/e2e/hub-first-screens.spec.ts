@@ -355,7 +355,18 @@ test.describe("AC-45 (T-50): the hubs are calm, not bland", () => {
             if (style.rotate !== "none" && style.rotate !== "0deg") {
               ornaments.push(`rotate ${element.tagName}`);
             }
+            // Motion 6's shadow layer (spec 004 §14 A-founder-2026-10-19e clause 1 (c)) is an
+            // `aria-hidden` box the photograph's size that paints nothing at rest: exempt while it
+            // sits at opacity 0 inside a moving card, as `listing-first-screen.spec.ts`'s probe
+            // exempts it, and an ornament the moment it shows. The products-first hub (spec 008
+            // §14 A-founder-2026-10-24a, AC-89) put moving cards in the hubs' first screens
+            // (TASK-605).
+            const restingShadow =
+              element.hasAttribute("data-fo-card-shadow") &&
+              element.closest("a[data-fo-card-motion]") !== null &&
+              style.opacity === "0";
             if (
+              !restingShadow &&
               element.getAttribute("aria-hidden") === "true" &&
               rect.width >= 48 &&
               rect.height >= 48
