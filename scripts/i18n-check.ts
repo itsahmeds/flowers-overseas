@@ -85,12 +85,15 @@
  *    limits are in `scripts/i18n-check-scope.ts`. `--scope <file.json>` swaps the registry for a
  *    fixture, as `--registry` does for check 8. The committed registry applies to the committed
  *    tree only: a `--messages-dir` or `--src` elsewhere with no `--scope` runs with no entry.
- * 12. **Shown** (spec 003 §14 A-founder-2026-10-14c clause 4, AC-48; TASK-237) — a locale whose
- *    primary language is not `en`'s (the set check 10 covers) may be `shown: true` only while its
- *    unreviewed share is at or below 5 %: offering a machine-drafted language to every visitor is
- *    the fault the 2026-10-14 site test found. The share is `unreviewedShare()` itself, under the
- *    registry and the tree being checked. `en` and `en-gb` stay outside it (check 16 judges them).
- *    It reads the registry the run reads, so `--registry` exercises it on a fixture.
+ * 12. **Shown** (spec 003 §14 A-orchestrator-2026-12-10c, AC-55, which replaced AC-48's first
+ *    sentence; TASK-237, TASK-631) — a locale whose primary language is not `en`'s (the set check
+ *    10 covers) may be `shown: true` only while no message of it is still English: none
+ *    byte-identical to `en` without an allowed `identical` reason (AC-53 (a)) and none whose prose
+ *    trips the English detector (AC-53 (d), `scripts/i18n-english.ts`). Offering English under a
+ *    German or Polish menu entry is the fault the 2026-10-14 site test found. The unreviewed share
+ *    is not read: machine drafts stay unreviewed, which keeps the locale `noindex`, not hidden.
+ *    `en` and `en-gb` stay outside it (check 16 judges them). It reads the registry the run reads,
+ *    so `--registry` exercises it on a fixture.
  * 13. **Head punctuation** (spec 003 §14 A-founder-2026-10-15a clause 4, AC-50; TASK-242) — no
  *    value of a key in `HEAD_MESSAGE_KEYS` (`src/modules/i18n/head-punctuation.ts`), the closed
  *    list of keys that reach a `<title>`, a meta description or a JSON-LD name, carries an em dash
@@ -168,6 +171,7 @@ import {
   readDraftPolicy,
 } from "./i18n-check-drafts.ts";
 import { scopeProblems, validScopeEntries } from "./i18n-check-scope.ts";
+import { englishMessages } from "./i18n-english.ts";
 import {
   PENDING_DASH_KEYS,
   type PendingDashKey,
@@ -1013,8 +1017,15 @@ function catalogueChecks(input: CatalogueCheckInput): CheckResult {
     });
   }
 
-  // 12: a shown locale in another language is reviewed (A-founder-2026-10-14c clause 4, AC-48).
-  problems.push(...shownLocaleProblems(input.locales, input.registryFile));
+  // 12: a shown locale in another language has no English left (A-orchestrator-2026-12-10c, AC-55).
+  problems.push(
+    ...shownLocaleProblems(
+      input.locales,
+      input.registryFile,
+      sourceFlat,
+      input.policy?.policy,
+    ),
+  );
 
   // 13: no dash in head copy (A-founder-2026-10-15a clause 4, AC-50).
   problems.push(...headPunctuationProblems(input.locales));
@@ -1096,24 +1107,61 @@ export function sourceHeadroom(
   return { problems, warnings };
 }
 
+/** How many keys a check-12 line names before it says how many more there are. */
+const SHOWN_KEYS_NAMED = 10;
+
+function namedKeys(keys: readonly string[]): string {
+  const named = keys
+    .slice(0, SHOWN_KEYS_NAMED)
+    .map((key) => `\`${key}\``)
+    .join(", ");
+  const more = keys.length - SHOWN_KEYS_NAMED;
+  return more > 0 ? `${named} and ${String(more)} more` : named;
+}
+
 /**
- * Check 12. Runs inside the injected registry and message source, so `shown` and the share are
- * the registry's and the tree's under test, read through the production functions.
+ * Check 12, the flip guard (spec 003 §14 A-orchestrator-2026-12-10c, AC-55). A locale whose
+ * primary language is not `en`'s may be `shown: true` only while AC-53 (a) and (d) report nothing
+ * for it: no message byte-identical to English without an allowed `identical` reason, and no
+ * message whose prose trips the English detector (`scripts/i18n-english.ts`). It does not read
+ * the unreviewed share: machine drafts are unreviewed, and that keeps a shown locale `noindex`
+ * (`isLocaleIndexable()`), not hidden. Runs inside the injected registry and message source, so
+ * `shown` and the values are the registry's and the tree's under test; with no draft policy in
+ * force (a fixture run with no `--policy`) no value has an `identical` reason.
  */
 function shownLocaleProblems(
   locales: readonly LoadedLocale[],
   registryFile: string,
+  sourceFlat: ReadonlyMap<string, string>,
+  policy: DraftPolicy | undefined,
 ): Problem[] {
   const problems: Problem[] = [];
   const sourceLanguage = primaryLanguage(SOURCE_LOCALE);
   for (const locale of locales) {
     if (primaryLanguage(locale.code) === sourceLanguage) continue;
     if (getLocaleRegistry().get(locale.code)?.shown !== true) continue;
-    const share = unreviewedShare(locale.code);
-    if (share <= UNREVIEWED_SHARE_THRESHOLD) continue;
+    const resolved = resolveCatalogue(locale.code);
+    const found = englishMessages({
+      sourceFlat,
+      valueOf: (key) => valueAt(resolved, key),
+      identical: policy?.identical[locale.code] ?? [],
+    });
+    if (found.identical.length === 0 && found.detected.length === 0) continue;
+    const parts = [
+      ...(found.identical.length === 0
+        ? []
+        : [
+            `${String(found.identical.length)} identical to \`${SOURCE_LOCALE}\` (${namedKeys(found.identical)})`,
+          ]),
+      ...(found.detected.length === 0
+        ? []
+        : [
+            `${String(found.detected.length)} reading as English (${namedKeys(found.detected)})`,
+          ]),
+    ];
     problems.push({
       file: registryFile,
-      reason: `locale \`${locale.code}\` is \`shown: true\` with ${formatShare(share)} of its counted keys unreviewed, above the ${formatShare(UNREVIEWED_SHARE_THRESHOLD)} threshold: a language is offered to visitors only once a person has reviewed it (spec 003 §14 A-founder-2026-10-14c). Set \`shown: false\`, or have its catalogue reviewed first`,
+      reason: `locale \`${locale.code}\` is \`shown: true\` while messages are still English: ${parts.join("; ")}. A language is shown only once no English is left in it (spec 003 §14 A-orchestrator-2026-12-10c, AC-55). Draft them in \`${locale.cataloguePath}\`, or set \`shown: false\``,
     });
   }
   return problems;

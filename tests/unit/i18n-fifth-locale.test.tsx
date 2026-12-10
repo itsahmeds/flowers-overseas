@@ -391,3 +391,77 @@ describe("showing `de` again is data (AC-48)", () => {
     expect(isLocaleIndexable("de")).toBe(false);
   });
 });
+
+/**
+ * AC-55 / T-55's integration half (spec 003 §14 A-orchestrator-2026-12-10c items 5 and 6): showing
+ * a machine-translated locale is a data flip that changes nothing about indexing. `pl` with every
+ * value a machine draft and no review at all, then `shown: true` in a fixture registry: the
+ * switcher gains its Polish link, while `isLocaleIndexable("pl")` stays false, the home's
+ * alternates name no `pl` URL and no review record says `reviewed: true`. No file under
+ * `src/app/` or `src/modules/` changes: the AC-31 harness above, applied to `pl`.
+ */
+describe("showing a machine-translated `pl` is data and stays noindex (AC-55)", () => {
+  const allMachinePl: MessageSource = {
+    catalogue: (locale) => repoMessageSource.catalogue(locale),
+    meta: (locale) => {
+      const meta = repoMessageSource.meta(locale);
+      if (locale !== "pl" || meta === undefined) return meta;
+      return Object.fromEntries(
+        Object.entries(meta).map(([key, record]) => [
+          key,
+          { ...record, source: "machine" as const, reviewed: false },
+        ]),
+      );
+    },
+  };
+  const plShown = localeRegistryOf(
+    staticLocaleRegistry
+      .list()
+      .map((locale) =>
+        locale.code === "pl" ? { ...locale, shown: true } : locale,
+      ),
+  );
+
+  it(
+    "adds the Polish link to the switcher, keeps `pl` noindex and out of hreflang, with no file changed",
+    async () => {
+      const before = {
+        app: manifest("src/app"),
+        modules: manifest("src/modules"),
+      };
+      const POLISH_LINK = 'lang="pl" hrefLang="pl">Polski</a>';
+      resetReviewCache();
+      const shown = await withLocaleRegistry(plShown, () =>
+        withFixtureReview(allMachinePl, async () => ({
+          html: await renderLocaleDocument("en"),
+          indexable: isLocaleIndexable("pl"),
+          share: unreviewedShare("pl"),
+          hreflang: alternatesFor(
+            { pageType: "home" },
+            { baseUrl: `https://${CANONICAL_HOST}` },
+          ).map((page) => page.url.slice(`https://${CANONICAL_HOST}/`.length)),
+        })),
+      );
+      resetReviewCache();
+
+      expect(shown.html).toContain(POLISH_LINK);
+      expect(shown.share).toBe(1);
+      expect(shown.indexable).toBe(false);
+      expect(shown.hreflang).toEqual(["en", "en-gb"]);
+      const records = Object.values(allMachinePl.meta("pl") ?? {}) as {
+        readonly source?: string;
+        readonly reviewed?: boolean;
+      }[];
+      expect(records.length).toBeGreaterThan(0);
+      expect(records.filter((record) => record.reviewed === true)).toEqual([]);
+      expect(records.filter((record) => record.source !== "machine")).toEqual(
+        [],
+      );
+      expect({
+        app: manifest("src/app"),
+        modules: manifest("src/modules"),
+      }).toEqual(before);
+    },
+    FLIP_WALK_TIMEOUT_MS,
+  );
+});
