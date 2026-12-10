@@ -91,11 +91,6 @@ const DE_SENTENCE = DE_CATALOG.floristSentence;
 const HUB_SENTENCE = messages.catalog.hubFloristSentence;
 /** `en`'s two closing sentences, and `de`'s. */
 const EN_CLOSING = { product: SENTENCE, hub: HUB_SENTENCE } as const;
-/**
- * `en-gb` overrides that are `reviewed: true` and whose English B2 moved: never restamped, so they
- * keep their old `sourceHash` until the orchestrator re-records them (TASK-269 carry-forward).
- */
-const REREVIEW_269: ReadonlySet<string> = new Set(["occasion:apology"]);
 const DE_CLOSING = {
   product: DE_SENTENCE,
   hub: DE_CATALOG.hubFloristSentence,
@@ -653,17 +648,11 @@ describe("AC-5: `en-gb` ships only as differing overrides", () => {
           row.seoTitle !== en?.seoTitle,
           row.seoDescription !== en?.seoDescription,
         ]).toContain(true);
-        // It is the *English* row it is drifting from, so it stores the English hash, except a
-        // reviewed override whose English B2 moved: the restamp never touches a reviewed row
-        // (ruling of 2026-12-09, TASK-269), so it carries its old hash until it is re-recorded.
+        // It is the *English* row it is drifting from, so it stores the English hash. The one
+        // reviewed override TASK-269 left on its old hash (`occasion:apology`) was re-recorded
+        // by TASK-572, so no override is exempt any more.
         const hash = en === undefined ? "" : copySourceHash(en);
-        if (REREVIEW_269.has(`${entity}:${row.key}`)) {
-          expect(row.reviewed).toBe(true);
-          expect(row.sourceHash).not.toBe(hash);
-          expect(row.descriptionMd?.endsWith(HUB_SENTENCE)).toBe(true);
-        } else {
-          expect(row.sourceHash, `${entity}:${row.key}`).toBe(hash);
-        }
+        expect(row.sourceHash, `${entity}:${row.key}`).toBe(hash);
       }
     }
   });
