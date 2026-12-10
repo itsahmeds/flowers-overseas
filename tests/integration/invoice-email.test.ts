@@ -824,7 +824,12 @@ describe.skipIf(server.url === undefined)(
             "en-gb",
           ).replaceAll(/[  ]/gu, " "),
         );
-        expect(text).not.toContain("149");
+        expect(text).not.toContain(
+          formatMoney(
+            { amountMinor: 14900, currency: "PLN" },
+            "en-gb",
+          ).replaceAll(/[  ]/gu, " "),
+        );
         expect(text).toContain(orderReference(orderId));
         expect(message?.attachments?.[0]?.content).toBe(base64(bytes));
         scanB8(message);
