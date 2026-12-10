@@ -10,11 +10,15 @@
  *
  * **Who opts in, and when.** A cross-document view transition needs both documents to carry
  * `@view-transition { navigation: auto }`. The product page carries it in its own server HTML,
- * inside `MORPH_MEDIA`, with its hero's name (`Gallery`, `<style data-fo-morph>`). The page the
- * card is on carries no opt-in until a plain click on a card link: then this module turns its rule
- * on (`media` = `MORPH_MEDIA`, so reduced motion and a viewport below `lg` still say no). So a
- * header, breadcrumb or pagination link, a first load, a reload, a typed URL and every click before
- * this deferred module has loaded start no transition (AC-8). Once loaded, it turns the product
+ * inside `MORPH_MEDIA`, with its hero's name (`Gallery`, a `<style>` React hoists into `<head>` by
+ * `MORPH_PRECEDENCE`). It has to be in the head: Chromium reads the opt-in at `pagereveal` as the
+ * active style last computed it, which is at `WillInsertBody` and then only at a style update, so
+ * a rule parsed in `<body>` is missed when the first frame comes before the parser ends, as on a
+ * slow device with a long page (TASK-639, MORPH-1b). The page the card is on carries no opt-in
+ * until a plain click on a card link: then this module turns its rule on (`media` =
+ * `MORPH_MEDIA`, so reduced motion and a viewport below `lg` still say no). So a header,
+ * breadcrumb or pagination link, a first load, a reload, a typed URL and every click before this
+ * deferred module has loaded start no transition (AC-8). Once loaded, it turns the product
  * page's own rule off as well, so Back and Forward between two product pages never morph, but only
  * from the first animation frame on: Chromium resolves the inbound transition at this document's
  * first rendering step (`pagereveal`) and aborts it if the opt-in is off then, which a fast
@@ -41,6 +45,14 @@
 export const MORPH_MEDIA =
   "(prefers-reduced-motion:no-preference) and (min-width:64rem)";
 
+/**
+ * The `precedence` the product page's rule is hoisted by: React writes it into `<head>` as
+ * `<style data-precedence="fo-morph" data-href="photo-…">`. It is the only `<style>` the site
+ * hoists (`tests/unit/morph-head.test.tsx`), so this module finds it as `style[data-href]`, the
+ * shortest selector that holds the motion module inside its 400 B (spec 042 AC-1).
+ */
+export const MORPH_PRECEDENCE = "fo-morph";
+
 /** An asset id the product page will name its hero by: plain kebab-case, nothing a sheet parses. */
 export const MORPH_ASSET_ID = /^[a-z0-9-]+$/;
 
@@ -50,7 +62,7 @@ export function morphName(assetId: string): string {
 }
 
 /**
- * The product page's half, as the text of its `<style data-fo-morph>` (server only; `Gallery`):
+ * The product page's half, as the text of its hoisted `<style>` (server only; `Gallery`):
  * inside `MORPH_MEDIA`, the document opts in and the hero's photograph carries its name. The
  * `<img>` is named rather than its box, so a hero not yet decoded at the reveal is transparent and
  * the card's photograph carries the flight; it takes the box's corner, since the box's clip is not
@@ -72,7 +84,7 @@ export function armMorph(
   let from: HTMLAnchorElement | null = null;
   let undo = (): void => {};
   const optIn =
-    d.querySelector<HTMLStyleElement>("style[data-fo-morph]") ??
+    d.querySelector<HTMLStyleElement>("style[data-href]") ??
     d.head.appendChild(d.createElement("style"));
   optIn.textContent ||= "@view-transition{navigation:auto}";
   const arm = (link: HTMLAnchorElement | null): void => {

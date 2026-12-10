@@ -32,7 +32,7 @@
  *    block.
  *  - **HTML, 60 B per card**: a card gains none, because the name is the asset id its photograph
  *    box already carries and is set by the click (`tests/unit/interactions-morph.test.tsx`).
- *  - The product page's `<style data-fo-morph>` is recorded, not capped (the table has no product
+ *  - The product page's hoisted `<style>` (`MORPH_PRECEDENCE`) is recorded, not capped (the table has no product
  *    HTML cap for idea 1); its size goes into the brief's `## Result`.
  *
  * Idea 4, soft loading (TASK-310): JS 0 B, CSS growth at most 200 B Brotli, HTML growth at most
@@ -386,7 +386,7 @@ describe("spec 042 AC-1, idea 1 (the morph): the bytes it adds", () => {
 
   it("records the product page's opt-in", () => {
     const rule = morphHeroRule("fo-bq-001-hero") ?? "";
-    const element = `<style data-fo-morph="">${rule}</style>`;
+    const element = `<style data-precedence="fo-morph" data-href="photo-fo-bq-001-hero">${rule}</style>`;
     console.info(
       `idea 1 product HTML: ${String(element.length)} B, ${String(brotli(element))} B Brotli alone`,
     );

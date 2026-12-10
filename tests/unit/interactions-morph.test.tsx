@@ -3,7 +3,8 @@
  * The browser half is `tests/e2e/photo-morph.spec.ts`.
  *
  *  - **The product page opts in, inside both conditions, and names its hero.** `Gallery` renders
- *    exactly one `<style data-fo-morph>`: `@view-transition { navigation: auto }` and the hero
+ *    exactly one `<style>` React hoists by `MORPH_PRECEDENCE` (into `<head>` in a whole document:
+ *    `tests/unit/morph-head.test.tsx`): `@view-transition { navigation: auto }` and the hero
  *    photograph's name, both inside `prefers-reduced-motion: no-preference` and `min-width: 64rem`
  *    (red with the `lg` condition or the `no-preference` one dropped from `MORPH_MEDIA`).
  *  - **The kill switch.** With `interactions.morph` off, no `<style>` at all (spec 042 §12).
@@ -64,7 +65,8 @@ function gallery(assetId = HERO): string {
   );
 }
 
-const STYLE = /<style data-fo-morph="">([\s\S]*?)<\/style>/g;
+const STYLE =
+  /<style data-precedence="fo-morph" data-href="photo-fo-bq-001-hero">([\s\S]*?)<\/style>/g;
 
 beforeEach(() => {
   switches.morph = true;
@@ -144,7 +146,7 @@ describe("the card's half: no static name, no byte (AC-8, §5.3.0)", () => {
         <ProductCard card={card} locale="en" priority={priority} />,
       );
       expect(html).not.toContain("view-transition");
-      expect(html).not.toContain("data-fo-morph");
+      expect(html).not.toContain("fo-morph");
       expect(html).toMatch(
         /<a [^>]*href="\/en\/poland\/product\/amber-hour"[\s\S]*data-fo-media-asset="fo-bq-001-hero"/,
       );

@@ -26,7 +26,7 @@ import type { ProductGallery } from "@/modules/catalog";
 import { MediaAsset } from "../media/MediaAsset.tsx";
 import type { MediaManifest } from "../media/manifest.ts";
 import { MediaProvenanceNote } from "../media/MediaProvenanceNote.tsx";
-import { morphHeroRule } from "../motion/morph.ts";
+import { MORPH_PRECEDENCE, morphHeroRule, morphName } from "../motion/morph.ts";
 import {
   GalleryDots,
   HorizontalScroller,
@@ -100,8 +100,9 @@ export function Gallery({
   // Motion 14, the photo morph's product half (spec 042 §5.3.1; TASK-307): from `lg` up, under
   // `no-preference`, this document opts in to a cross-document view transition and names its
   // hero's photograph, so a card's photograph that a click named the same flies into it. Plain
-  // CSS in the server HTML, no client byte; without the switch, or with an asset id outside the
-  // name's alphabet, nothing is emitted and every arrival is as before.
+  // CSS in the server HTML, no client byte, hoisted into `<head>` (`precedence`), where the browser
+  // reads the opt-in before the first frame (TASK-639); without the switch, or with an asset id
+  // outside the name's alphabet, nothing is emitted and every arrival is as before.
   const morph = interactions.morph
     ? morphHeroRule(gallery.hero.assetId)
     : undefined;
@@ -117,7 +118,14 @@ export function Gallery({
       className="relative max-lg:contain-inline-size lg:col-span-full lg:grid lg:grid-cols-subgrid"
       data-fo-gallery="photos"
     >
-      {morph === undefined ? null : <style data-fo-morph="">{morph}</style>}
+      {morph === undefined ? null : (
+        <style
+          href={morphName(gallery.hero.assetId)}
+          precedence={MORPH_PRECEDENCE}
+        >
+          {morph}
+        </style>
+      )}
       <HorizontalScroller
         bleed={false}
         className="max-lg:gap-0 lg:col-span-full lg:grid! lg:grid-cols-subgrid lg:grid-rows-[repeat(4,auto)_1fr] lg:[column-gap:normal] lg:gap-y-[12px] lg:overflow-clip [&>li]:w-full lg:[&>li]:col-start-1 lg:[&>li:first-child]:col-[2/8] lg:[&>li:first-child]:row-[1/6]"
