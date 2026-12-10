@@ -4,16 +4,15 @@
  * island), "Your emails" and "How you sign in" (TASK-416) and, as a separate card, "Sign out on all devices" with a ghost button, so it is never
  * pressed by accident beside Save. The country list is every country (ADR-0006: residence decides
  * invoicing and payment methods, never access), sorted by its name in the page's language; the
- * languages are the launch locales by their own names; the currencies the switcher offers, as
- * "GBP · British pound". Every word from the catalogues.
+ * languages are the launch locales by their own names. No currency is offered: nothing reads the
+ * preference yet (spec 008 §13 Q9; SITE-2, TASK-588). Every word from the catalogues.
  */
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 
 import { launchLocales, localeConfig, type LocaleCode } from "@/config/locales";
-import { PHASE_0_DISPLAY_CURRENCIES } from "@/modules/catalog/static";
 import { residenceCountryCodes } from "@/modules/checkout";
-import { formatCurrencyName, formatRegionName, sortBy } from "@/modules/i18n";
+import { formatRegionName, sortBy } from "@/modules/i18n";
 import { buttonClass } from "@/modules/ui/checkout/styles";
 
 import { AccountShell } from "../_parts/AccountShell";
@@ -50,13 +49,6 @@ export async function DetailsView({
     value: code,
     label: localeConfig(code).nativeName,
   }));
-  const currencies = PHASE_0_DISPLAY_CURRENCIES.map((code) => ({
-    value: code,
-    label: t("details.currencyOption", {
-      code,
-      name: formatCurrencyName(code, locale),
-    }),
-  }));
   return (
     <AccountShell current="details" locale={locale}>
       <div className="grid gap-[22px]" data-fo-account="details">
@@ -66,7 +58,6 @@ export async function DetailsView({
         <DetailsForm
           action={saveDetailsAction.bind(null, locale)}
           countries={countries}
-          currencies={currencies}
           defaults={defaults}
           email={email}
           labels={{
@@ -77,7 +68,6 @@ export async function DetailsView({
             optional: c("field.optional"),
             country: c("buyer.country"),
             language: t("details.language"),
-            currency: t("details.currency"),
             save: t("details.save"),
             saved: t("details.saved"),
             summaryTitle: c("error.summaryTitle"),

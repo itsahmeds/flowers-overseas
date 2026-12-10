@@ -7,8 +7,9 @@
  * with the action's answer, so the form works either way.
  *
  * One white letter, two columns of fields from `md`, one on the phone: the email read-only with
- * its note across both columns, then name, phone ("optional"), country of residence, the email
- * language and the currency, native selects. The error summary takes focus and links to each
+ * its note across both columns, then name, phone ("optional"), country of residence and the
+ * email language, native selects. The stored currency preference rides in a hidden field: no
+ * control offers it until something reads it (spec 008 §13 Q9; SITE-2, TASK-588). The error summary takes focus and links to each
  * field; each field's message is tied by `aria-describedby`. "Saved." is a polite status line.
  * Every word arrives translated from the server component; this file holds none.
  */
@@ -43,7 +44,6 @@ export interface DetailsFormLabels {
   readonly optional: string;
   readonly country: string;
   readonly language: string;
-  readonly currency: string;
   readonly save: string;
   readonly saved: string;
   readonly summaryTitle: string;
@@ -59,7 +59,6 @@ export interface DetailsFormProps {
   readonly labels: DetailsFormLabels;
   readonly countries: readonly SelectOption[];
   readonly languages: readonly SelectOption[];
-  readonly currencies: readonly SelectOption[];
 }
 
 const INITIAL: DetailsFormState = {
@@ -79,7 +78,6 @@ export function DetailsForm({
   labels,
   countries,
   languages,
-  currencies,
 }: DetailsFormProps): ReactElement {
   const [state, formAction] = useActionState(action, INITIAL);
   const values = state.values ?? defaults;
@@ -176,14 +174,10 @@ export function DetailsForm({
             required
             {...errorOf("preferredLocale")}
           />
-          <SelectField
-            defaultValue={values.preferredCurrency}
-            id={detailsFieldId("preferredCurrency")}
-            label={labels.currency}
+          <input
             name="preferredCurrency"
-            options={currencies}
-            required
-            {...errorOf("preferredCurrency")}
+            type="hidden"
+            value={values.preferredCurrency}
           />
         </div>
         <div className="flex flex-wrap items-center gap-x-[18px] gap-y-[10px]">

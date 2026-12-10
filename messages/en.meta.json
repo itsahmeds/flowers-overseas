@@ -5001,7 +5001,8 @@
   },
   "account.details.currencyOption": {
     "source": "human",
-    "sourceHash": "4fdcc1bf882d21d8bdaea7662bf0e7ed7f8720a3ac539b60f3b2760211721f45"
+    "sourceHash": "4fdcc1bf882d21d8bdaea7662bf0e7ed7f8720a3ac539b60f3b2760211721f45",
+    "retained": true
   },
   "account.details.save": {
     "source": "human",

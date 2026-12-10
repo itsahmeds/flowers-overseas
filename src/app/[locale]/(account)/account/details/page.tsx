@@ -1,5 +1,5 @@
 /**
- * @purpose The buyer's details: name, phone, country, email language, currency
+ * @purpose The buyer's details: name, phone, country, email language; no currency control (SITE-2)
  * @spec 018
  *
  * `/{locale}/account/details` (`account-details-*`; spec 018 §14 A-founder-2026-10-22 C.7.2,
@@ -20,7 +20,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
-import { localeConfig } from "@/config/locales";
 import { requireBuyerContext } from "@/lib/auth/buyer";
 import { internationalPhone } from "@/modules/checkout";
 import {
@@ -103,8 +102,7 @@ export default async function AccountDetailsRoute({
             : internationalPhone(details.phoneE164),
         residenceCountry: details.countryIso2 ?? "",
         preferredLocale: details.preferredLocale ?? locale,
-        preferredCurrency:
-          details.preferredCurrency ?? localeConfig(locale).currencyDefault,
+        preferredCurrency: details.preferredCurrency ?? "",
       }}
       email={details.email}
       emails={
