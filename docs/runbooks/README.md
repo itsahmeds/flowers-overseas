@@ -37,6 +37,7 @@ area. `tests/unit/docs.test.ts` fails if a runbook exists but is not listed here
 | [imagery](imagery.md) | Generating, reviewing, deriving and committing product imagery: the Phase-0 ladder and its byte caps, the 2026-09-18 review record, the C2PA carry-forward, replacing an image |
 | [monthly-flowers](monthly-flowers.md) | Monthly flowers: the flip preconditions, cancelling a plan, what each plan alert means |
 | [seed-catalogue](seed-catalogue.md) | Editing a product, adding a destination's prices, running `seed:check`, reading a `seed:diff`, re-seeding a database safely, and what "never touch `source = 'real'`" means in practice |
+| [qa-sweep](qa-sweep.md) | The QA sweep workflow (TASK-578): starting it by label or dispatch, what each job runs, the persona journeys, reading the failed-test summary and artifacts |
 | [visual-baselines](visual-baselines.md) | Which platform's screenshots decide pass or fail, refreshing the Linux set from a Mac, the measured 0.1 % threshold, and how a reviewer judges a baseline commit |
 | [design-system](design-system.md) | Adding a token or a component, the contrast manifest, `<bdi>` and `mirror-in-rtl`, the gallery, updating a visual baseline, reading the bundle table and a red Lighthouse job |
 | [info-and-legal-pages](info-and-legal-pages.md) | Editing, approving and versioning the ten trust and legal pages, publishing a lawyer-reviewed version, the de/pl drafts, the trader-identity flip checklist (the gated pages' axe run and the imprint's baseline, the five legal risks), the go-live copy batch |

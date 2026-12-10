@@ -23,9 +23,9 @@ Never `gh workflow run ci.yml`; this workflow does not touch `ci.yml`.
 | `journeys` | `tests/e2e/qa/` on one worker, desktop | 3100 with its own database `fo_qa` |
 | `summary` | every failed test with its file, project and first error line | none |
 
-The `journeys` database is migrated and seeded insert-only and `checkout.open` is on for PL. Four people are added: `qa.owner@example.com`
-(`admin`), `qa.staff@example.com` (`ops`), and two florists in the seeded demo shops `demo-pl-1`
-and `demo-pl-2`. The origin runs with `MAILER=capture` and random per-run keys; sign-in links are
+The `journeys` database is migrated and seeded insert-only and `checkout.open` is on for PL. Four
+people are added, named in `QA_PEOPLE` in `tests/support/qa-sweep.ts`: the owner (`admin`), a
+staff member (`ops`), and two florists in the seeded demo shops `demo-pl-1` and `demo-pl-2`. The origin runs with `MAILER=capture` and random per-run keys; sign-in links are
 read from `GET /api/internal/mail-capture`. No request leaves the runner: payments stay in demo
 mode, and the florist's delivery photo (R2) is skipped with its reason.
 
