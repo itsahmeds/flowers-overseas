@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main (run 48488418745: `basket-gates:229` and `checkout-gates:378` fail on both e2e projects with "A snapshot doesn't exist at tests/e2e/__screenshots__/<project>/linux/…"; `visual` fails only the 6 `sign-in-express` `details-emails` shots). Workflow extended (`e2e`, `e2e_grep` inputs) and pushed as `f79db1e`, PR 818 draft; dispatched run 48496816143 with both specs and grep `baselines`. Next: review every image, commit.
 
 ## Result
 
