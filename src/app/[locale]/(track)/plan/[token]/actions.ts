@@ -8,7 +8,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { isLocaleCode } from "@/config/locales";
 import { BoundLocaleSchema, BoundTokenSchema } from "@/lib/boundary";
-import { localePath } from "@/modules/i18n";
+
+import { tokenPath } from "../../track/[token]/track-hrefs";
 
 import { confirmCancel } from "./plan-status";
 
@@ -20,5 +21,5 @@ export async function confirmPlanCancel(
   const link = BoundTokenSchema.parse(token);
   if (!isLocaleCode(code)) notFound();
   if (!(await confirmCancel(link))) notFound();
-  redirect(`${localePath(code, "home", "plan", link)}?cancel=done`);
+  redirect(`${tokenPath(code, "plan", link)}?cancel=done`);
 }

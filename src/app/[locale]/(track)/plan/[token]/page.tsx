@@ -16,10 +16,12 @@ import { countryConfig, isCountryIso2 } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
 import { SearchParamsSchema } from "@/lib/boundary";
 import { listTiers } from "@/modules/catalog";
-import { localePath, routableLocale } from "@/modules/i18n";
+import { routableLocale } from "@/modules/i18n";
 import { tracking } from "@/modules/orders";
 import { transactionalMetadata } from "@/modules/seo";
 import { planStatusView } from "@/modules/subscriptions";
+
+import { tokenPath } from "../../track/[token]/track-hrefs";
 
 import { confirmPlanCancel } from "./actions";
 import { CancelStateSchema, cancelReviewFor, planForToken } from "./plan-status";
@@ -90,7 +92,7 @@ export default async function PlanStatusRoute({
     tier === undefined
       ? ""
       : say(tier.labelKey, tier.stems === null ? {} : { count: tier.stems });
-  const path = localePath(locale, "home", "plan", token);
+  const path = tokenPath(locale, "plan", token);
   return (
     <PlanStatusPage
       cancelAction={confirmPlanCancel.bind(null, locale, token)}

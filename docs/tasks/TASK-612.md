@@ -42,11 +42,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved by code: `subscriptions/token.ts` mints the plan token with `signed-link`'s `sign("plan", ...)` (`base64url(payload).base64url(mac)`, mixed case and a dot) and `localePath` rejects any leaf segment not matching `/^[a-z0-9]+(?:-[a-z0-9]+)*$/`. Red test `tests/unit/plan-token-hrefs.test.ts` 3 of 3 red with the old calls (`path segment ... must be lowercase ASCII`); fix shares `tokenPath` from `track-hrefs.ts`; 3 of 3 green. Next: PR.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Real, fixed. `track-hrefs.ts` now exports `tokenPath(locale, root, token)` (`/{locale}/{root}/{encoded token}`); `trackHrefs` uses it, and the plan page's `cancelHref` and `confirmPlanCancel`'s redirect use it instead of passing the token as a `localePath` leaf segment. No second copy of the helper; the track page is unchanged. The `?cancel=` literals stay in `page.tsx` and `actions.ts` so the url-pii allowlist still matches. Unit: `tests/unit/plan-token-hrefs.test.ts`, 3 cases (page href en and de, action redirect), red before, green after; `track-hrefs` and `url-pii` tests still green (20 of 20). Gates: typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check all 0 (map regenerated for the unit file count). No build run locally. Carry-forward: none; `track-hrefs.ts` keeps its `@purpose` line though it now also serves the plan page (changing it would regenerate a map area file outside this task's list).
