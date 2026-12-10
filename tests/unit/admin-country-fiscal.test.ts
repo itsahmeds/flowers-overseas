@@ -36,7 +36,7 @@ describe("the VAT rate in percent, as basis points", () => {
     ["0", 0],
     ["100", 10_000],
     [" 21 ", 2100],
-  ])("%s %% is %i basis points", (typed, bp) => {
+  ])("%s percent is %i basis points", (typed, bp) => {
     expect(vatPercentToBp(typed)).toBe(bp);
   });
 
