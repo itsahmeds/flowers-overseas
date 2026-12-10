@@ -43,7 +43,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on PR 820's run 48505395749: the three cases are red there (`locale-not-found` /de; `head-dash-scan` L370 on exactly the 36 gated paths; `tracking` L76 timing out at 30 s). The three test changes are committed (2a4a359cc), draft PR #825 is open, typecheck, lint and format:check exit 0. Next: rebase, ready, `ci:full`, read the three cases on the head SHA.
 
 ## Result
 
