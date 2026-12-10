@@ -415,7 +415,8 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
     // TASK-447's `checkout.discount.*`, TASK-449's basket reminder keys, TASK-493's
     // `checkout.risk.*` and TASK-373's `checkout.reviewNotice`, each recorded by the orchestrator
     // with its own script (TASK-522); TASK-531's two `checkout.referral.*` notes, recorded in this
-    // form by `record-approval-548.py` (TASK-548).
+    // form by `record-approval-548.py` (TASK-548); TASK-581's `checkout.error.dateGone`, recorded
+    // by `record-approval-608.py` (TASK-608).
     const recordedLater = metaKeys.filter((key) =>
       [
         ["checkout.discount.", "447"],
@@ -425,6 +426,7 @@ describe("the message keys the checkout names (Appendix A pending the founder)",
         ["checkout.reviewNotice", "373"],
         ["checkout.referral.firstOrderOnly", "548"],
         ["checkout.referral.oneOffer", "548"],
+        ["checkout.error.dateGone", "608"],
       ].some(
         ([prefix, task]) =>
           key.startsWith(prefix ?? "") &&
