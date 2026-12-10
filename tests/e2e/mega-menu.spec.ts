@@ -61,7 +61,18 @@ test.describe("AC-99: six closed panels, in order, opened from the keyboard", ()
       expect(response.status()).toBe(200);
       const html = await response.text();
       const details = megaDetails(html);
-      expect(details).toHaveLength(6);
+      // The group holds the six items and the "Sending to" selector, bar and Menu (AC-93;
+      // `SendingToSelector`, TASK-384: one panel open at a time across the row), and nothing else.
+      // The six are the items, in the row's order (TASK-604).
+      const items = details.filter((tag) => /\sdata-fo-mega="/u.test(tag));
+      expect(
+        items.map((tag) => /\sdata-fo-mega="([^"]*)"/u.exec(tag)?.[1]),
+      ).toEqual(PANELS);
+      expect(
+        details
+          .filter((tag) => !items.includes(tag))
+          .map((tag) => /\sdata-fo-selector="([^"]*)"/u.exec(tag)?.[1]),
+      ).toEqual(["bar", "sheet"]);
       for (const tag of details) expect(tag, tag).not.toMatch(/\sopen[\s=>]/u);
       const header = html.slice(
         html.indexOf("<header"),
@@ -217,13 +228,17 @@ test.describe("AC-102: no shift and no early images", () => {
     );
   }
 
-  test("/en at 1440: no panel image on load; Flowers fetches exactly its own, ≤ 384 px and 25,600 B", async ({
+  test("/en/help at 1440: no panel image on load; Flowers fetches exactly its own, ≤ 384 px and 25,600 B", async ({
     page,
     request,
   }) => {
-    // The image's own state, not the network log: the home's cards may share a variant's URL.
+    // The image's own state, not the network log: a page's cards may share a variant's URL. The
+    // home's product rows draw Flowers' featured bouquet at the same 384 px variant (QA sweep run
+    // 48437008365: `fo-bq-034-hero/384.avif`), which Chrome fills from memory cache, so
+    // "Flowers fetches its own" is only observable on a page of the crawl set (AC-99) that draws
+    // no bouquet: the help page (spec 041; TASK-604).
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/en", { waitUntil: "networkidle" });
+    await page.goto("/en/help", { waitUntil: "networkidle" });
     const atLoad = await chosen(page);
     expect(Object.keys(atLoad).toSorted()).toEqual(
       [...FEATURED_PANELS].toSorted(),

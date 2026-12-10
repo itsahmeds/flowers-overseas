@@ -81,9 +81,12 @@ test.describe("the field is visible with no interaction (AC-41, AC-42)", () => {
         (node) => node.scrollWidth - node.clientWidth,
       );
       expect(overflow).toBe(0);
+      // 122 below `md` (spec 045 AC-42); from `md` the 64 px row, the 48 px item row whose rule
+      // is its top edge and the bottom rule, as `chrome-desktop.dc.html` `.sx-r1`/`.sx-r2`
+      // draw them under `box-sizing: border-box` (TASK-604).
       const header = await page.locator("header[data-fo-header]").boundingBox();
       expect(Math.round(header?.height ?? 0)).toBe(
-        viewport.width < 768 ? 122 : 114,
+        viewport.width < 768 ? 122 : 113,
       );
       if (viewport.width >= 768) {
         const pill = await page.locator(HEADER_FORM).boundingBox();
@@ -165,6 +168,11 @@ test.describe("suggestions (AC-44, AC-45)", () => {
     await page.goto("/en");
     const field = page.locator(FIELD).first();
     await field.click();
+    // The island loads after the paint or at this first focus (AC-44), and until it has mounted
+    // the native form takes the letters (spec 045 item 3): the suggestions start once the field
+    // is its combobox (TASK-604; typing into the plain field first is the race these two cases
+    // lost on every run).
+    await expect(field).toHaveAttribute("role", "combobox");
     const asked = page.waitForRequest((request) =>
       request.url().endsWith("/api/search/suggest"),
     );
@@ -204,6 +212,7 @@ test.describe("suggestions (AC-44, AC-45)", () => {
       await page.goto("/en");
       const field = page.locator(FIELD).first();
       await field.click();
+      await expect(field).toHaveAttribute("role", "combobox");
       await field.pressSequentially("ros");
       const option = page.locator("#header-search-lb a[role=option]").first();
       await expect(option).toBeVisible({ timeout: 1000 });
