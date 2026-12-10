@@ -78,3 +78,14 @@ Carry-forwards (not fixed here, outside "Only touch"):
 - The 15 noise PNGs show the runner's rasteriser has drifted since they were taken. They stay
   under Playwright's per-pixel threshold, so they should not fail the gate. If `visual` turns red
   on one of them, refresh it in its own task.
+- CI run 48546705755 on `f0f983a`: `visual` and `a11y` green. The baselines fixed the 8
+  basket/checkout baseline cases that failed on PR 831's run. Still red, and not caused by this
+  diff:
+  - `test-unit`: `admin-scans` (2) and `sitemap-fixtures` (`noindex.json`, 2), the same four that
+    fail on main `e1e3e75`.
+  - e2e: `links.spec.ts:277` still expects no "Imprint" in the footer. Also
+    `home-v3-products.spec.ts:144`, `listing-first-screen.spec.ts:342` (mothers-day) and
+    `frame-laptop-band.spec.ts:544`. All 13 failed on PR 831's run 48541536314 too, so they need a
+    row of their own.
+  - New and timing-only: `photo-morph.spec.ts:463` (LCP medians within 50 ms). This diff does not
+    touch the product page.
