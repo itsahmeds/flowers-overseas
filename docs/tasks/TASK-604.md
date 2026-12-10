@@ -29,6 +29,23 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From TASK-604 itself (2026-12-10), left for a new row (outside this brief's Only touch):**
+  1. **AC-118 (b) at 768 px on the hubs (text-fit, 9 reds).** `h2#hub-about-heading`
+     (`src/modules/catalog/ui/CategoryHubPage.tsx:102`, `OccasionHubPage.tsx:178`) and
+     `h2#occasions-dated-heading` (`OccasionsIndexPage.tsx:181`) sit in a
+     `md:grid-cols-[4fr_7fr]` section whose first column measures 212.4 px at 768 against the
+     heading's 12 "0" advances, 216 px. The app is wrong; one fix that moves no baseline (no visual
+     case runs at 768) is to start the two columns at `lg` instead of `md` in those three sections.
+  2. **`CountryPicker.tsx:235`**: `` `fo-country-field placeholder:text-ink-3${home ? "fo-country-field-phone" : ""}` ``
+     lacks the space before `fo-country-field-phone` (TASK-543), so on the home, the hubs and the
+     header selector neither the placeholder colour nor the 44 px phone half applies. Fixing it
+     moves the phone and home baselines (refreshed after TASK-543 with the bug in them), so it
+     needs a baselines refresh in the same PR: not done here.
+  3. **`HEADER_STICKY_HEIGHTS` in `src/modules/ui/layout/header-model.ts`** still says 114 from
+     `md`; the boards and the build draw 113 (the e2e suites now assert 113). Changing it means
+     changing `tests/unit/header-search.test.tsx:155` and `tests/unit/ui-site-header.test.tsx:733`,
+     outside this brief. On a phone the board's `.sx-prow` (56 px, rule inside) draws 121 where
+     spec 045 AC-42 and the build say 122: the spec number holds; the board is 1 px off.
 
 ## Escalations
 
