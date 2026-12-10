@@ -214,14 +214,16 @@ test.describe("/dev/components", () => {
           .join(", "),
       ),
     ).toHaveCount(0);
-    // The banner holds exactly its two GET forms since spec 045 §14 A-founder-2026-11-08a item 2
+    // The banner holds only its GET forms since spec 045 §14 A-founder-2026-11-08a item 2
     // and spec 004 §14 A-founder-2026-10-24a item 5 (it held none under §14 A4, TASK-048): the
     // search form, whose one free-text field is the query, and the selector's chooser form, whose
     // one field is the country. No other form, no select and no textarea (TASK-605).
     const SEARCH = "[data-fo-header] form[data-fo-header-search-form]";
     const SELECTOR = "[data-fo-header] form[data-fo-selector-picker]";
-    await expect(page.locator(SEARCH)).not.toHaveCount(0);
-    await expect(page.locator(SELECTOR)).not.toHaveCount(0);
+    // The gallery draws the header with no selector model (a route-level input), so here the
+    // banner's forms are its two search forms: the row's field and the Menu sheet's.
+    await expect(page.locator(SEARCH)).toHaveCount(2);
+    await expect(page.locator(SELECTOR)).toHaveCount(0);
     await expect(
       page.locator(
         `[data-fo-header] form:not(${SEARCH.replace("[data-fo-header] ", "")}, ${SELECTOR.replace("[data-fo-header] ", "")})`,

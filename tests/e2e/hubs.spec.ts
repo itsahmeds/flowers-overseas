@@ -137,7 +137,8 @@ test.describe("a hub shows no money (AC-7, T-07)", () => {
       // No purchase affordance and no control that cannot act (§8, §14 A8 (c)). Since §14
       // A-founder-2026-10-24a (AC-7 as amended: "renders ... the country picker"; spec 004 AC-87;
       // `category-hub-*` and `occasion-hub-*`, their 2026-10-24a sections) the one form in
-      // <main> is the picker: a GET to the chooser with `next` = this hub's own key, and every
+      // <main> is the picker: a GET to the choice route with `next` = this hub's own key
+      // (`chooserPicker()`'s `action`, `/api/choose/{locale}/{next}`), and every
       // button in <main> is one of its country buttons or its submit (TASK-605).
       const forms = page.locator("main form");
       await expect(forms).toHaveCount(1);
@@ -146,7 +147,7 @@ test.describe("a hub shows no money (AC-7, T-07)", () => {
       const [locale, ...key] = url.slice(1).split("/");
       await expect(forms).toHaveAttribute(
         "action",
-        `/${locale ?? ""}/choose-country/${key.join("/")}`,
+        `/api/choose/${locale ?? ""}/${key.join("/")}`,
       );
       await expect(
         page.locator("main button:not([data-fo-hub-picker] *)"),
