@@ -6,15 +6,20 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 ## Binding
 
-What the spec binds this task to, in the spec's own words: the resolution notes that override
-defaults, the AC ids owned, the rulings from earlier reviews that apply here, the gates that must
-be green. One paragraph or a short list — no restatement of the spec.
+- Overnight sweep 2026-12-10, findings E2E-1 and UI-10 (`.claude/state/sweep-1210/qa.md`).
+- Fix every browser test red on main's current base (after PRs 839, 847, 850) that no open task owns:
+  product page tests belong to TASK-627, florist tests to TASK-629; pure screenshot diffs go to the
+  combined baseline refresh; `cloudflare-edge` (staging) is reported, not fixed.
+- Fix the page when it is wrong against its spec and boards; change a test only when an approved
+  amendment or board changed what it should expect, and cite it in `## Self-review`.
+- Spec 004 §5.3 tap targets: the phone hub chips and the country-selector chips are 44 px tall, with
+  tokens; spec 043 and spec 004 first-screen bounds still hold.
 
 ## Read
 
-- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
-- `docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches
-- (the two or three files the deliverable actually touches)
+- `.claude/state/sweep-1210/qa.md` (E2E-1, UI-10)
+- `specs/004-design-system-layout.md` §5.3, `specs/043-site-clarity.md` first-screen bounds
+- `docs/codebase-map.md`, then the ui and home areas
 
 ## Carry-forwards
 
@@ -30,11 +35,7 @@ _None recorded._
 
 ## Progress
 
-One line per coherent step, newest last, written by the agent doing the work and pushed with
-the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
-here.
-
-_Not started._
+- 2026-12-10: worktree `../fo-wt-638`, row in_progress; draft PR opened to get a CI run on the current base.
 
 ## Result
 

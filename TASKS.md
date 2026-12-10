@@ -618,7 +618,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-635 | Florist guide sample order in German and Polish | 003-i18n-foundation | 1 | done | frontend-implementer | [#854](https://github.com/itsahmeds/flowers-overseas/pull/854) | — | Brief: `docs/tasks/TASK-635.md`. Overnight sweep 2026-12-10 finding I18N-4. |
 | TASK-636 | Slim language bar, then German and Polish shown | 003-i18n-foundation | 1 | in_review | frontend-implementer | [#855](https://github.com/itsahmeds/flowers-overseas/pull/855) | [PR 855](https://github.com/itsahmeds/flowers-overseas/pull/855) | Brief: `docs/tasks/TASK-636.md`. Overnight sweep 2026-12-10 finding I18N-5. |
 | TASK-637 | Fixtures and snapshots follow the German and Polish translation | 003-i18n-foundation | 1 | done | frontend-implementer | [#850](https://github.com/itsahmeds/flowers-overseas/pull/850) | — | Brief: `docs/tasks/TASK-637.md`. Overnight sweep 2026-12-10 finding I18N-6. |
-| TASK-638 | Browser tests green after the two-row header; phone chips 44 px | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-638.md`. Overnight sweep 2026-12-10 finding E2E-1, E2E-1 + UI-10 rowed as TASK-638, UI-10. |
+| TASK-638 | Browser tests green after the two-row header; phone chips 44 px | 004-design-system-layout | 1 | in_progress | frontend-implementer | — | — | Brief: `docs/tasks/TASK-638.md`. Overnight sweep 2026-12-10 finding E2E-1, E2E-1 + UI-10 rowed as TASK-638, UI-10. |
 | TASK-639 | Product photo morph: the remaining lost-transition path | 042-premium-interactions | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-639.md`. Overnight sweep 2026-12-10 finding MORPH-1b. |
 
 ## Open decisions blocking tasks
