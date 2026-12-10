@@ -595,7 +595,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-612 | Monthly plan page builds links without slug-checking the token | 049-gift-subscriptions | 1 | done | backend-implementer | [#806](https://github.com/itsahmeds/flowers-overseas/pull/806) | — | Brief: `docs/tasks/TASK-612.md`. Overnight sweep 2026-12-10 finding QA-8b. |
 | TASK-613 | Unit reds: source scans and pinned lists after the overnight merges | 012-admin-v0 | 1 | in_review | backend-implementer | [#810](https://github.com/itsahmeds/flowers-overseas/pull/810) | — | Brief: `docs/tasks/TASK-613.md`. Overnight sweep 2026-12-10 finding UNIT-2. |
 | TASK-614 | Unit reds: sitemap fixtures, locale drafts, runbook index and legal draft wording | 003-i18n-foundation | 1 | in_review | backend-implementer | [#811](https://github.com/itsahmeds/flowers-overseas/pull/811) | — | Brief: `docs/tasks/TASK-614.md`. Overnight sweep 2026-12-10 finding UNIT-3. |
-| TASK-615 | Existence manifest keeps env-dependent locale paths at build | 008-country-shop-category-occasion-pages | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-615.md`. Overnight sweep 2026-12-10 finding CF-1. |
+| TASK-615 | Existence manifest keeps env-dependent locale paths at build | 008-country-shop-category-occasion-pages | 1 | in_review | backend-implementer | [#814](https://github.com/itsahmeds/flowers-overseas/pull/814) | — | Brief: `docs/tasks/TASK-615.md`. Overnight sweep 2026-12-10 finding CF-1. |
 | TASK-616 | First-screen browser tests after the header fix | 008-country-shop-category-occasion-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-616.md`. Overnight sweep 2026-12-10 finding QA-6b. |
 
 ## Open decisions blocking tasks
