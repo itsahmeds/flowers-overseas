@@ -57,11 +57,30 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: SITE-2 re-proved on main 575af558f. The only `fo_currency` code in `src/` is the writer in `details/actions.ts`, and spec 008 §13 Q9 defers the repaint island. Red test written, fix pushed, draft PR #789 opened.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #789 (https://github.com/itsahmeds/flowers-overseas/pull/789). SITE-2 is real. Spec 008 §13 Q9 defers the currency repaint island, so nothing reads `fo_currency` or `customer.preferred_currency`. Per the brief, the control is hidden; no reader was built.
+
+Changes:
+- `DetailsForm` no longer renders the currency select. The stored preference goes in a hidden field, so a save keeps it unchanged.
+- `page.tsx` no longer fills in the locale default, so a buyer without a preference saves none.
+- `saveDetailsAction` stops setting `fo_currency` and expires any cookie an earlier save left (`maxAge: 0`, the no-store response only).
+- The `cookies.ts` row keeps `status: "set"` because the expiry is still a `Set-Cookie`. Only its comment changed.
+- `account.details.currencyOption` is now `retained: true` in `messages/en.meta.json`, outside Only touch. `i18n:check` needs it.
+- Checkout is not touched: a mid-checkout currency cookie still changes no total.
+
+Tests:
+- New unit file `tests/unit/account-details-currency.test.tsx`, 5 cases: 4 red before the fix, 5 green after.
+- Adjacent files green: account-details-form, cookies-config, cookie-register-coverage, url-pii (57 tests in all).
+
+Gates: typecheck, lint, format:check, i18n:check, check:no-db and codebase:map --check each exited 0. No build, Playwright or Lighthouse was run.
+
+**Carry-forwards:**
+1. Spec 018 needs an amendment. C.7.2 ("currency: the currencies the site's currency switcher offers", "saving the currency also writes `fo_currency`") and AC-53 / T-53 ("Saving a currency sets `fo_currency`") should defer the currency control and cookie to spec 008's repaint island (§13 Q9). Until then, AC-53's currency clause is intentionally unmet.
+2. When the repaint island ships, the same task should do three things: restore the select (the `currencyOption` key is retained), set `fo_currency` from the stored preference, and drop the `retained` flag.
+3. The comments in `src/modules/catalog/pricing/project.ts:18` and `src/modules/catalog/types.ts:485` still say "read by spec 008's repaint island". They were outside Only touch and are harmless.

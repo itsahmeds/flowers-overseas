@@ -250,9 +250,10 @@ const REGISTER: readonly unknown[] = [
     spec: "004",
     scope: "Path=/; SameSite=Lax; Secure",
   },
-  // The currency the buyer saved on the account's details page (spec 018 C.7.2, AC-53). Written
-  // only by that form's `no-store` answer, never on a public page; spec 008 reads it. The account
-  // pages show only while `account.open` is on.
+  // The currency the buyer saved on the account's details page (spec 018 C.7.2, AC-53). Nothing
+  // reads it until spec 008's repaint island ships (§13 Q9), so the form offers no currency and its
+  // `no-store` save answer only expires one an earlier save left (SITE-2, TASK-588); never on a
+  // public page. The account pages show only while `account.open` is on.
   {
     name: "fo_currency",
     kind: "cookie",

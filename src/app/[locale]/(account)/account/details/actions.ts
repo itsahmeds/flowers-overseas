@@ -5,8 +5,10 @@
  *  - `saveDetailsAction` (the form's `useActionState` action, so it works with JavaScript off):
  *    the posted fields through `parseDetailsForm` (Zod, spec 003's phone parser); a refusal saves
  *    nothing and answers each field's message; a save writes the customer's row under the buyer's
- *    `customer` context (RLS) and, when a currency is chosen, sets `fo_currency` on this response
- *    only. A preference never redirects and never changes a URL.
+ *    `customer` context (RLS). A preference never redirects and never changes a URL. The currency
+ *    preference is stored but has no visible control and sets no `fo_currency`: nothing reads that
+ *    cookie until spec 008's repaint island ships (§13 Q9), so a save expires any one an earlier
+ *    save left (SITE-2, TASK-588).
  *  - `signOutEverywhereAction`: every `sessions` row of the user goes (the core's
  *    `signOutEverywhere`), this browser's cookie is expired, and the page lands on
  *    `/{locale}/account?state=signed-out`.
@@ -48,9 +50,8 @@ const FIELD_LABEL_KEY = {
   preferredCurrency: "account.details.currency",
 } as const satisfies Record<DetailsField, string>;
 
-/** The currency cookie (`src/config/cookies.ts`, spec 008): the ISO code, one year. */
+/** The currency cookie (`src/config/cookies.ts`): no reader yet, so a save only expires it. */
 const CURRENCY_COOKIE = "fo_currency";
-const CURRENCY_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
 const BoundSchema = z.string().max(32).catch("");
 const PostedFormSchema = z.instanceof(FormData).nullable().catch(null);
@@ -92,14 +93,12 @@ export async function saveDetailsAction(
     parsed.input,
   );
   if (!saved) notFound();
-  if (parsed.input.preferredCurrency !== null) {
-    (await cookies()).set(CURRENCY_COOKIE, parsed.input.preferredCurrency, {
-      path: "/",
-      sameSite: "lax",
-      secure: process.env["NODE_ENV"] === "production",
-      maxAge: CURRENCY_COOKIE_MAX_AGE,
-    });
-  }
+  (await cookies()).set(CURRENCY_COOKIE, "", {
+    path: "/",
+    sameSite: "lax",
+    secure: process.env["NODE_ENV"] === "production",
+    maxAge: 0,
+  });
   return { status: "saved", attempt, values: parsed.values, errors: [] };
 }
 
