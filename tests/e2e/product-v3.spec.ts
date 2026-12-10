@@ -37,9 +37,9 @@ const BAR = "[data-fo-action-bar]";
  */
 const PRIMARY = "#buy > :first-child";
 /**
- * The bar's action. The preview draws the checkout entry for an open country, so the dock holds
- * the entry's two submits (spec 010 AC-5, `product-mobile.dc.html` "the docked bar with Add to
- * basket"); this is the step's action at the inline end.
+ * The bar's action. The preview draws the demo entry for an open country, so the dock holds the
+ * selected size's price and "Try a demo order" (spec 010 AC-5 as read with spec 009 §14
+ * A-orchestrator-2026-12-10k; `product-mobile.dc.html` `d1210` "The bar · preview with the demo").
  */
 const BAR_ACTION = `${BAR} button[value="checkout"]`;
 
@@ -119,13 +119,13 @@ test.beforeEach(({}, testInfo) => {
   );
 });
 
-test.describe("T-51: the product first screens (AC-46, product half)", () => {
+test.describe("T-51: the product first screens (AC-46, product half, as spec 004 §14 A-orchestrator-2026-12-10o amends it)", () => {
   for (const viewport of [
     { width: 1280, height: 800 },
     { width: 1440, height: 900 },
     { width: 1512, height: 945 },
   ] as const) {
-    test(`at ${String(viewport.width)} × ${String(viewport.height)}: the 4∶5 hero, and the H1, price, sizes and action in view`, async ({
+    test(`at ${String(viewport.width)} × ${String(viewport.height)}: the 4∶5 hero, the H1, price and sizes in view, and the next buy-column control's top edge`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -151,7 +151,6 @@ test.describe("T-51: the product first screens (AC-46, product half)", () => {
         "[data-fo-pdp-buy] h1",
         "[data-fo-pdp-price]",
         "[data-fo-pdp-buy] [data-fo-tier-selector]",
-        PRIMARY,
       ]) {
         const box = await boxOf(page, selector);
         expect(
@@ -159,6 +158,20 @@ test.describe("T-51: the product first screens (AC-46, product half)", () => {
           `${selector} ${JSON.stringify(box)}`,
         ).toBe(true);
       }
+      // A-orchestrator-2026-12-10o: the next control in the buy column, the date control (or the
+      // card message field where no date control is drawn), starts inside the viewport. The
+      // primary action follows the card field and may sit below the fold on desktop.
+      const next =
+        (await page
+          .locator("[data-fo-pdp-buy] [data-fo-picker-state]")
+          .count()) > 0
+          ? "[data-fo-pdp-buy] [data-fo-picker-state]"
+          : "#pdp-card-message";
+      const top = (await boxOf(page, next)).top;
+      expect(
+        top >= 0 && top < viewport.height,
+        `${next} top ${String(top)}`,
+      ).toBe(true);
     });
   }
 
@@ -256,15 +269,15 @@ test.describe("T-53: the docked bar on the product page (AC-48)", () => {
     expect(await barShown(page), "scrolled").toBe(true);
   });
 
-  test("with the checkout entry open it holds the entry's two submits, of the buy form, Add to basket first and narrower", async ({
+  test("with the demo entry open it holds the price and the demo submit of the buy form, and no Add to basket (d1210)", async ({
     page,
   }) => {
     await open(page);
     const submits = page.locator(`${BAR} button[type="submit"]`);
-    await expect(submits).toHaveCount(2);
-    // Twins of the flow's own submits: the same form, the same action, the same values.
+    await expect(submits).toHaveCount(1);
+    // A twin of the flow's own submit: the same form, the same action, the same value.
     const flow = page.locator('[data-fo-pdp-entry] button[type="submit"]');
-    await expect(flow).toHaveCount(2);
+    await expect(flow).toHaveCount(1);
     const formId = await page.locator("[data-fo-pdp-form]").getAttribute("id");
     expect(formId).toBeTruthy();
     const read = (locator: typeof submits) =>
@@ -276,7 +289,7 @@ test.describe("T-53: the docked bar on the product page (AC-48)", () => {
         })),
       );
     const inBar = await read(submits);
-    expect(inBar.map((entry) => entry.value)).toEqual(["basket", "checkout"]);
+    expect(inBar.map((entry) => entry.value)).toEqual(["checkout"]);
     const inFlow = await read(flow);
     for (const entry of inBar) {
       expect(inFlow).toContainEqual(entry);
@@ -286,14 +299,11 @@ test.describe("T-53: the docked bar on the product page (AC-48)", () => {
     )) {
       expect(form).toBe(formId);
     }
-    const basket = await boxOf(page, `${BAR} button[value="basket"]`);
+    await expect(page.locator('button[value="basket"]')).toHaveCount(0);
+    // The size and its price keep the bar's start, before the action (the `d1210` demo bar).
+    const price = await boxOf(page, `${BAR} [data-fo-action-bar-price]`);
     const action = await boxOf(page, BAR_ACTION);
-    expect(basket.right).toBeLessThanOrEqual(action.left);
-    expect(basket.width).toBeLessThan(action.width);
-    // No price in the dock while it holds the entry (the board draws none).
-    await expect(page.locator(`${BAR} [data-fo-action-bar-price]`)).toHaveCount(
-      0,
-    );
+    expect(price.right).toBeLessThanOrEqual(action.left);
   });
 
   test("scrolled to the bottom, no text node sits under it", async ({
@@ -485,15 +495,17 @@ test.describe("spec 009 A12: one order, the buy section's seven elements, the de
                         ? "sizes"
                         : node.matches("[data-fo-picker-state]")
                           ? "dates"
-                          : node.matches("[data-fo-pdp-action]")
-                            ? "action"
-                            : node.matches("[data-fo-destination-line]")
-                              ? "destination"
-                              : node.matches(
-                                    "[data-fo-price-equivalents], [data-fo-pdp-card], [data-fo-pdp-addons]",
-                                  )
-                                ? "intruder"
-                                : undefined,
+                          : node.matches("[data-fo-pdp-card]")
+                            ? "card"
+                            : node.matches("[data-fo-pdp-action]")
+                              ? "action"
+                              : node.matches("[data-fo-destination-line]")
+                                ? "destination"
+                                : node.matches(
+                                      "[data-fo-price-equivalents], [data-fo-pdp-addons]",
+                                    )
+                                  ? "intruder"
+                                  : undefined,
               )
               .filter((name) => name !== undefined),
           );
@@ -503,12 +515,15 @@ test.describe("spec 009 A12: one order, the buy section's seven elements, the de
           "price",
           "sizes",
           "dates",
+          // The card field sits in the buy form, before the buy buttons (spec 009 §14
+          // A-orchestrator-2026-12-10d, AC-40; TASK-627).
+          "card",
           "action",
           "destination",
         ]);
         const sections = await page
           .locator(
-            "[data-fo-pdp-about], [data-fo-pdp-trust], [data-fo-pdp-card], [data-fo-pdp-addons], [data-fo-pdp-the-price], [data-fo-pdp-related]",
+            "[data-fo-pdp-about], [data-fo-pdp-trust], [data-fo-pdp-addons], [data-fo-pdp-the-price], [data-fo-pdp-related]",
           )
           .evaluateAll((nodes) =>
             nodes.map((node) => ({
@@ -516,8 +531,9 @@ test.describe("spec 009 A12: one order, the buy section's seven elements, the de
               order: getComputedStyle(node).order,
             })),
           );
-        // A12's six, without the delivery-facts block (spec 009 §14 A-founder-2026-10-14d, AC-35).
-        expect(sections).toHaveLength(6);
+        // A12's sections without the delivery-facts block (spec 009 §14 A-founder-2026-10-14d,
+        // AC-35) and without the card, which moved into the buy form (-12-10d; TASK-627).
+        expect(sections).toHaveLength(5);
         for (const [index, section] of sections.entries()) {
           expect(section.order).toBe("0");
           const previous = sections[index - 1];
@@ -528,9 +544,7 @@ test.describe("spec 009 A12: one order, the buy section's seven elements, the de
         }
         const action = await boxOf(page, "[data-fo-pdp-action]");
         const card = await boxOf(page, "[data-fo-pdp-card]");
-        expect(
-          card.top + (await page.evaluate(() => window.scrollY)),
-        ).toBeGreaterThan(action.top);
+        expect(card.bottom).toBeLessThanOrEqual(action.top + 0.5);
       } finally {
         await context.close();
       }

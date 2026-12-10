@@ -2147,6 +2147,7 @@
       "label": "Dodaj coś"
     },
     "card": {
+      "carried": "Wydrukujemy to na bileciku. Możesz to zmienić przy składaniu zamówienia.",
       "legend": "Co ma być na bileciku?",
       "printed": "Wydrukowany na naszym bileciku · w cenie"
     },

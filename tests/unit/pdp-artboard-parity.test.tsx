@@ -141,18 +141,19 @@ const PAGE = visibleText(
 const DELIVERY_ROW = `${t("product.summary.delivery")} ${t("product.included")}`;
 
 /**
- * The page's blocks, top to bottom: sizes, dates, destination, the price exclusion, the promise,
- * the card, the add-ons, the price summary, the related row. The phone board draws no exclusion
- * sentence and puts the promise after the add-ons, so its list leaves both out (TASK-133 drift
- * list); the order of everything else is the same.
+ * The page's blocks, top to bottom: sizes, dates, the card (between the dates and the action,
+ * spec 009 §14 A-orchestrator-2026-12-10d; the boards' `d1210` blocks, TASK-627), destination,
+ * the price exclusion, the promise, the add-ons, the price summary, the related row. The phone
+ * board draws no exclusion sentence and puts the promise after the add-ons, so its list leaves
+ * both out (TASK-133 drift list); the order of everything else is the same.
  */
 const DESKTOP_ORDER = [
   t("product.tier.legend"),
   t("delivery.legend"),
+  t("product.card.legend"),
   t("product.destination.label"),
   t("product.excludes"),
   t("product.trust.label"),
-  t("product.card.legend"),
   t("product.addons.label"),
   DELIVERY_ROW,
   t("product.related.heading"),

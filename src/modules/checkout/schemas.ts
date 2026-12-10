@@ -269,11 +269,13 @@ const IsoDateInputSchema = z.iso.date({
 /* -------------------------------------------------------------------------- */
 
 /**
- * `POST /api/checkout/start`'s body (spec 010 §5.2, AC-6): the selection the product page posted,
- * with the total and currency it **displayed**, so the server can compare its own total and open
- * step 1 with the price-changed notice when they differ (§2 "Money"). Nothing personal.
+ * `POST /api/checkout/start`'s fields as posted (spec 010 §5.2, AC-6): the selection the product
+ * page posted, with the total and currency it **displayed**, so the server can compare its own
+ * total and open step 1 with the price-changed notice when they differ (§2 "Money"), and the card
+ * message the buyer typed there (§14 A-orchestrator-2026-12-10e). The plan page's schema is these
+ * fields without `then` and the card message.
  */
-export const CheckoutStartSchema = z
+const CheckoutStartFields = z
   .object({
     locale: LocaleSchema,
     countryIso: z
@@ -294,16 +296,56 @@ export const CheckoutStartSchema = z
      * `checkout`, today's behaviour.
      */
     then: z.enum(["basket", "checkout"]).default("checkout"),
+    /**
+     * The product page's card message, raw (spec 009 §14 A-orchestrator-2026-12-10d; spec 010
+     * §14 A-orchestrator-2026-12-10e, AC-109). Read by step 2's own rule below.
+     */
+    cardMessage: z.string().optional(),
   })
   .strict();
+
+/**
+ * The start route's body: the fields above, with the card message read exactly as step 2 reads
+ * its own field (`CardStepSchema`: NFC, trimmed, no control character, at most `CARD_MESSAGE_MAX`
+ * graphemes). A blank message is absent; one step 2 would refuse makes the whole start invalid,
+ * so nothing is written (AC-109). The message is never cut.
+ */
+export const CheckoutStartSchema = CheckoutStartFields.transform(
+  (
+    { cardMessage, ...start },
+    ctx,
+  ): typeof start & { readonly cardMessage?: string } => {
+    if (cardMessage === undefined) return start;
+    const read = textField({
+      required: false,
+      max: CHECKOUT_LIMITS.cardMessage,
+      locale: start.locale,
+      multiline: true,
+    }).safeParse(cardMessage);
+    if (!read.success) {
+      for (const issue of read.error.issues) {
+        ctx.addIssue({
+          code: "custom",
+          message: issue.message,
+          path: ["cardMessage"],
+        });
+      }
+      return z.NEVER;
+    }
+    return read.data === "" ? start : { ...start, cardMessage: read.data };
+  },
+);
 export type CheckoutStart = z.infer<typeof CheckoutStartSchema>;
 
 /**
  * The plan page's Continue (spec 049 §2 "Buying a plan"; TASK-482): the same selection with
  * `kind: 'subscription'` and the number of deliveries; the total is the plan's, as displayed. A
- * plan has no basket, so there is no `then`.
+ * plan has no basket, so there is no `then`, and its page has no card field.
  */
-export const PlanStartSchema = CheckoutStartSchema.omit({ then: true })
+export const PlanStartSchema = CheckoutStartFields.omit({
+  then: true,
+  cardMessage: true,
+})
   .extend({
     kind: z.literal("subscription"),
     deliveries: z.coerce

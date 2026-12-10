@@ -3,10 +3,11 @@
  * §14 A-founder-2026-10-22 items 1 D6, D7, D12, 4 and 7; AC-54, AC-55, AC-56, AC-62; TASK-203,
  * TASK-348). The route file is one line; the contract is here, testable without a server.
  *
- * The product page's two submits ("Try a demo order" or, live, "Continue", and "Add to basket")
+ * The product page's submits ("Try a demo order" or, live, "Continue", and "Add to basket")
  * sit inside its existing form, so the body is a form post of `CheckoutStartSchema`: the
- * selection, the total and currency the page displayed, and `then` (`checkout` or `basket`). In
- * order:
+ * selection, the total and currency the page displayed, `then` (`checkout` or `basket`) and the
+ * card message typed there (§14 A-orchestrator-2026-12-10e), which the new line keeps for step 2
+ * and nothing else reads: no log line, `Location` or cookie carries it. In order:
  *
  *  1. **405** for anything but `POST` (the route exports `GET` only to say so);
  *  2. **403** unless `Origin` names this host (`x-forwarded-host`, else `Host`), the check Next's
@@ -37,13 +38,17 @@
  * Cookies (item 7, AC-62): a new basket sets `fo_checkout` (its token, 30 days); an append sets
  * none (AC-6: no new token); every response that changes the number of lines sets `fo_basket` to
  * that number. Every response is `no-store` and carries no body; `/api/` is disallowed to crawlers
- * (spec 001), and robots directives are `modules/seo`'s alone. Nothing personal is read or written:
- * the body carries none, and the logs name the draft by id with codes and counts only (§8,
- * AC-78). Nothing reads the buyer's residence, `Accept-Language`, an IP or a geo header (AC-76).
+ * (spec 001), and robots directives are `modules/seo`'s alone. The one personal value is the card
+ * message, stored on the line exactly where step 2 stores it; the logs name the draft by id with
+ * codes and counts only (§8, AC-78). Nothing reads the buyer's residence, `Accept-Language`, an IP or a geo header (AC-76).
  */
 import { z } from "zod";
 
-import { BASKET_MAX_LINES } from "@/config/checkout";
+import {
+  BASKET_MAX_LINES,
+  CHECKOUT_LIMITS,
+  CHECKOUT_MAX_CODE_UNITS_PER_GRAPHEME,
+} from "@/config/checkout";
 import { PLAN_PRODUCT_SKU } from "@/config/plans";
 import { type CountryIso2, isCountryIso2 } from "@/config/countries";
 import type { CurrencyCode } from "@/config/currencies";
@@ -157,8 +162,29 @@ export function startFields(
   return out;
 }
 
-/** The posted form: string fields only (a file part is refused), each key once. */
-const StartBodySchema = z.record(z.string().max(256), z.string().max(256));
+/** The longest value a posted field may have, in UTF-16 code units, before anything reads it. */
+const FIELD_MAX_CODE_UNITS = 256;
+
+/**
+ * The card message's raw bound: step 2's own (`CARD_MESSAGE_MAX` graphemes at
+ * `CHECKOUT_MAX_CODE_UNITS_PER_GRAPHEME` units each), so a message step 2 takes is never refused
+ * here (spec 010 §14 A-orchestrator-2026-12-10e).
+ */
+const CARD_MESSAGE_MAX_CODE_UNITS =
+  CHECKOUT_LIMITS.cardMessage * CHECKOUT_MAX_CODE_UNITS_PER_GRAPHEME;
+
+/** The posted form: string fields only (a file part is refused), each key once, each bounded. */
+const StartBodySchema = z
+  .record(z.string().max(FIELD_MAX_CODE_UNITS), z.string())
+  .refine((fields) =>
+    Object.entries(fields).every(
+      ([key, value]) =>
+        value.length <=
+        (key === "cardMessage"
+          ? CARD_MESSAGE_MAX_CODE_UNITS
+          : FIELD_MAX_CODE_UNITS),
+    ),
+  );
 
 /**
  * The posted form as strings, the way `CheckoutStartSchema` reads it, or `null` for a body that is
@@ -547,6 +573,8 @@ async function startFromFields(
     amountMinor: z.number().int().nonnegative().parse(start.expectedTotalMinor),
     currency: start.expectedCurrency,
   };
+  // The card message typed on the product page goes on the line, so step 2 opens with it (spec
+  // 010 §14 A-orchestrator-2026-12-10e). It is never logged, and no redirect names it.
   const line = {
     countryIso,
     sku: start.sku,
@@ -554,6 +582,9 @@ async function startFromFields(
     deliveryDate,
     quote: signed,
     lastSeen,
+    ...(start.cardMessage === undefined
+      ? {}
+      : { cardMessage: start.cardMessage }),
   };
   const destination =
     start.then === "basket" ? `/${locale}/basket` : `/${locale}/checkout`;

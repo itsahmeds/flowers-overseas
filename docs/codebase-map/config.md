@@ -61,6 +61,7 @@ Config and datasets (`src/config/`). Paths are relative to `src/config/`.
 | `payouts.ts` | Florist payout settings: prepaid default, alert… | 030 |
 | `peak-capacity.ts` | Peak capacity jobs' numbers: alert thresholds,… | 024 |
 | `plans.ts` | Monthly flowers: plan lengths, per-length… | 049 |
+| `product-select.ts` | Where the product page's "Use this date" posts… | 009 |
 | `referrals.ts` | The referral programme's fixed numbers (spec… | 050 |
 | `review-rating.ts` | The one rounding of a review average, shared by… | 022 |
 | `reviews.ts` | Review constants: invite timing, text cap,… | 022 |

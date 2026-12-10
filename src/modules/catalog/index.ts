@@ -689,6 +689,7 @@ export {
   tierOptions,
   trustClaims,
 } from "./product";
+export { productSelectLocation, productSelectResponse } from "./product-select";
 
 // The product page's structured data (spec 009 §6, §13 Q8, AC-18, AC-31, AC-36; TASK-130): the
 // `BreadcrumbList` from `view.breadcrumb`, and the **gated** `Product` + single `Offer` from

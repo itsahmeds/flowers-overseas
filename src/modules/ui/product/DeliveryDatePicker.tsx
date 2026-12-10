@@ -69,6 +69,30 @@ const NOTE =
 /** Spec 024 §5.3: every date shown is fully booked, the sentence then names the next one. */
 const ALL_BOOKED_KEY = "delivery.picker.allBooked";
 
+/**
+ * How far after the grid's last date the all-booked sentence may name the next one (spec 009 §14
+ * A-orchestrator-2026-12-10k clause 2, AC-41): further out, it says only that every date shown is
+ * fully booked, and invents no date.
+ */
+export const NEXT_DATE_SHOWN_DAYS = 60;
+
+const MS_PER_DAY = 86_400_000;
+
+/**
+ * The next date the all-booked sentence names: the calendar's `nextDate` when it lies within
+ * `NEXT_DATE_SHOWN_DAYS` after the grid's last date, else none. Calendar dates, compared as UTC
+ * days, so no zone or DST night moves the boundary.
+ */
+export function shownNextDate(
+  delivery: Pick<ProductView["delivery"], "dates" | "nextDate">,
+): string | undefined {
+  const next = delivery.nextDate;
+  const last = delivery.dates.at(-1)?.date;
+  if (next === undefined || last === undefined) return undefined;
+  const after = (Date.parse(next) - Date.parse(last)) / MS_PER_DAY;
+  return after > 0 && after <= NEXT_DATE_SHOWN_DAYS ? next : undefined;
+}
+
 /** v3's buy column draws the picker's sentence as a plain caption (`.pv-cap`), not a wash box. */
 const NOTE_BUY = "text-ink-muted text-sm m-0 leading-[1.35]";
 
@@ -87,26 +111,27 @@ export function DeliveryDatePicker({
   const noticeId = `${idPrefix}-notice`;
   const city =
     delivery.timeZone === undefined ? "" : zoneCity(delivery.timeZone);
-  const notice =
-    delivery.noticeKey === ALL_BOOKED_KEY
-      ? messageFor(t, ALL_BOOKED_KEY, {
-          hasNext: delivery.nextDate === undefined ? "no" : "yes",
-          country,
-          date:
-            delivery.nextDate === undefined
-              ? ""
-              : formatDate(
-                  instantOf(delivery.nextDate),
-                  localeOf(locale),
-                  "deliveryDate",
-                  "UTC",
-                ),
-        })
-      : messageFor(t, delivery.noticeKey, {
-          country,
-          time: delivery.cutoffLocal ?? "",
-          city,
-        });
+  const allBooked = delivery.noticeKey === ALL_BOOKED_KEY;
+  const nextDate = shownNextDate(delivery);
+  const notice = allBooked
+    ? messageFor(t, ALL_BOOKED_KEY, {
+        hasNext: nextDate === undefined ? "no" : "yes",
+        country,
+        date:
+          nextDate === undefined
+            ? ""
+            : formatDate(
+                instantOf(nextDate),
+                localeOf(locale),
+                "deliveryDate",
+                "UTC",
+              ),
+      })
+    : messageFor(t, delivery.noticeKey, {
+        country,
+        time: delivery.cutoffLocal ?? "",
+        city,
+      });
   const fieldset = "m-0 flex min-w-0 flex-col gap-[10px] border-0 p-0";
   const note = look === "buy" ? NOTE_BUY : NOTE;
   const legend = (
@@ -199,15 +224,20 @@ export function DeliveryDatePicker({
           {notice}
         </p>
       )}
-      {showCutoff ? (
-        <div
+      {/* Every date shown is fully booked: the sentence alone, in the wash, as a status (spec 009
+          §14 A-orchestrator-2026-12-10k, AC-41; `d1210` `.d10-note`); the page then offers no
+          purchase control. Otherwise the live cutoff line. */}
+      {live && allBooked ? (
+        <p
           className={`${NOTE} self-start`}
-          data-fo-cutoff
-          {...(delivery.noticeKey === ALL_BOOKED_KEY
-            ? { "data-fo-all-booked": "" }
-            : {})}
+          data-fo-all-booked
           id={noticeId}
+          role="status"
         >
+          {notice}
+        </p>
+      ) : showCutoff ? (
+        <div className={`${NOTE} self-start`} data-fo-cutoff id={noticeId}>
           <p className="m-0 font-bold">{notice}</p>
         </div>
       ) : null}

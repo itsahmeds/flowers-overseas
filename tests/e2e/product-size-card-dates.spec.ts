@@ -107,10 +107,10 @@ test.describe("T-34 (JS on): every figure of the size follows the size the buyer
         await expect(page.locator("[data-fo-price-total]"), where).toHaveText(
           own,
         );
-        // With the checkout entry open (the preview draws the demo entry) the docked bar holds
-        // the entry's two submits and no price (spec 010 AC-5, `product-mobile.dc.html`); the
-        // status bar of a closed country repeats the size and its price.
-        if ((await page.locator(`${BAR} button[type="submit"]`).count()) > 0) {
+        // A bar holding "Continue" and "Add to basket" has no price (spec 010 AC-5,
+        // `product-mobile.dc.html`); the preview's demo bar (`d1210`, TASK-627) and the status
+        // bar of a closed country repeat the size and its price.
+        if ((await page.locator(`${BAR} button[value="basket"]`).count()) > 0) {
           await expect(
             page.locator(`${BAR} [data-fo-action-bar-price]`),
             where,
@@ -264,10 +264,13 @@ test.describe("AC-49 and the artboards' card section (TASK-229)", () => {
     });
   }
 
-  // 768 and 1024 from the 2026-10-18 site test (Q18-06: the field and card in the left half with
-  // the counter at the far edge at 768; Q1-21/Q1-22: the counter far from the field).
+  // 768 and 1024 from the 2026-10-18 site test (Q18-06; Q1-21/Q1-22: the counter far from the
+  // field). The card section now sits in the buy column, which takes the phone arrangement at
+  // every width: the 200 px card above, the field full width under it (spec 009 §14
+  // A-orchestrator-2026-12-10d, `product-desktop.dc.html` `d1210`, which supersedes the
+  // drawings' card-beside-field section; TASK-627).
   for (const width of [768, 1024, 1440]) {
-    test(`at ${String(width)}: the card is upright beside the field, grows with the message and shows all of it; the counter sits under the field, end-aligned`, async ({
+    test(`at ${String(width)}: the card is upright above the field, grows with the message and shows all of it; the counter sits under the field, end-aligned`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: DESKTOP.height });
@@ -299,9 +302,9 @@ test.describe("AC-49 and the artboards' card section (TASK-229)", () => {
           }),
         );
       expect(tilts).toEqual([]);
-      // Beside the field, its top level with the field's, 200 px wide (`.pv-card`).
-      expect(card.left).toBeGreaterThanOrEqual(field.right);
-      expect(Math.abs(card.top - field.top)).toBeLessThanOrEqual(1);
+      // Above the field, its start edge on the field's, 200 px wide (`.d10-paper`).
+      expect(card.bottom).toBeLessThanOrEqual(field.top);
+      expect(Math.abs(card.left - field.left)).toBeLessThanOrEqual(1);
       expect(Math.round(card.right - card.left)).toBe(200);
       // The counter is under the field, its end edge on the field's end edge.
       expect(counter.top).toBeGreaterThanOrEqual(field.bottom);

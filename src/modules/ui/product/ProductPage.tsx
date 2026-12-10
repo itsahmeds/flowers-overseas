@@ -5,11 +5,25 @@
  * round 2; TASK-197, after TASK-127 and TASK-179).
  *
  * **One DOM order, the same at every width** (A12): the visible trail, the gallery, then the **buy
- * section** holding exactly the seven elements of A12 move 1 (the eyebrow, the `<h1>`, the price
- * with its inclusive text, the sizes, the dates as `pickerState()` renders them, the primary action
- * and the destination line), then the sections below the action in A12's default
- * order (description with "Read more" and the exclusion sentence outside the clamp, the trust
- * block, the card message with its printed preview, the add-ons, "The price", related products).
+ * section** holding the elements of A12 move 1 (the eyebrow, the `<h1>`, the price with its
+ * inclusive text, the sizes, the dates as `pickerState()` renders them, the card message with its
+ * printed preview, the primary action and the destination line), then the sections below the
+ * action in A12's default order (description with "Read more" and the exclusion sentence outside
+ * the clamp, the trust block, the add-ons, "The price", related products).
+ *
+ * **The card message is typed once** (spec 009 §14 A-orchestrator-2026-12-10d, AC-39, AC-40;
+ * `product-{desktop,mobile}.dc.html` `d1210`; TASK-627). Its fieldset sits in the buy form between
+ * the dates and the primary action, the textarea is named `cardMessage`, and every buy control (the
+ * flow's and the docked bar's) posts it to the start route, which keeps it for checkout step 2.
+ * Because the form holds the message, none of its submits is a `GET`: the form itself posts, and
+ * "Use this date" (its own submit, JavaScript off) goes to `PRODUCT_SELECT_PATH`, which answers 303
+ * to `?tier=…&date=…` and drops the message.
+ *
+ * **No purchase control without a date** (spec 009 §14 A-orchestrator-2026-12-10k, AC-41): the live
+ * continue label and "Add to basket" render only while the grid has a selectable date, read from
+ * the view model at render, so the cached page is the same for every visitor; `live` with none
+ * shows the picker's sentence and no control, and no docked bar. `preview` offers "Try a demo
+ * order" alone where the deployment offers the demo, and never "Add to basket".
  * There is **no delivery-facts block** (spec 009 §14 A-founder-2026-10-14d, AC-35): the picker says
  * what is true about delivery, and nothing else does. No CSS `order` and no placement moves a
  * section out of its DOM place; the desktop's two columns below the action are auto-placed row by
@@ -55,6 +69,7 @@ import { useTranslations } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 
 import { CARD_MESSAGE_MAX } from "@/config/card-message";
+import { PRODUCT_SELECT_PATH } from "@/config/product-select";
 import type { TrustClaim } from "@/config/trust";
 import type { ProductView } from "@/modules/catalog";
 import { formatMoney, formatNumber } from "@/modules/i18n";
@@ -92,9 +107,10 @@ export interface ProductPageProps {
   readonly guaranteeHref?: string | undefined;
   /**
    * The checkout entry the route decided with `checkoutEntryFor()` (spec 010 §5.3, the spec 009
-   * amendment; AC-5; TASK-206): `demo` draws "Try a demo order", `continue` the live label with
-   * the total, both beside "Add to basket"; `none` (or absent) keeps the status pill. Both are
-   * submits of the buy section's form posting to `action`, so no JavaScript, no new island, no
+   * amendment; AC-5 as read with spec 009 §14 A-orchestrator-2026-12-10k; TASK-206, TASK-627):
+   * `demo` draws "Try a demo order" alone; `continue` the live label with the total over "Add to
+   * basket", only while a date can be picked; `none` (or absent) keeps the status pill. Each is a
+   * submit of the buy section's form posting to `action`, so no JavaScript, no new island, no
    * link and nothing that varies by visitor.
    */
   readonly checkout?: {
@@ -143,7 +159,7 @@ export const G12 = "lg:grid-cols-12 lg:gap-x-[clamp(24px,2.22vw,32px)]";
 const LEFT = "lg:col-[1/8]";
 const RIGHT = "lg:col-[9/13]";
 
-/** The checkout entry's two submits (spec 010 AC-5): 56 px tall, full width, the pill's shape. */
+/** The checkout entry's submits (spec 010 AC-5): 56 px tall, full width, the pill's shape. */
 const ENTRY_BUTTON =
   "inline-grid min-h-[56px] w-full cursor-pointer place-items-center rounded-full px-[20px] text-center font-bold";
 const ENTRY_GHOST =
@@ -189,10 +205,10 @@ export function ProductPage({
   const country = messageFor(t, view.country.nameKey);
   const entryOpen = checkout !== undefined && checkout.entry !== "none";
   const live = view.delivery.state === "live";
-  // Spec 024 §5.3 (drawn choice 2): every date shown is fully booked, so nothing can be ordered
-  // from this page now and both checkout submits are disabled.
-  const allBooked =
-    live && !view.delivery.dates.some((date) => date.selectable);
+  // Spec 009 §14 A-orchestrator-2026-12-10k (AC-41): whether the grid has a date the buyer can
+  // pick, from the view model's own data, decides whether any purchase control renders.
+  const purchase = purchaseControls(view, checkout?.entry);
+  const noDate = live && purchase === "none";
   const selectedTier = view.tiers.find(
     (tier) => tier.tierKey === view.selectedTierKey,
   );
@@ -347,31 +363,33 @@ export function ProductPage({
               />
             )}
 
-            {/* The page's one `GET` form (spec 009 §2, §5.2, §14 A10; TASK-128), which is also the
-                checkout entry's form (spec 010 AC-5; TASK-206). Its own submit ("Use this date",
-                rendered only in `live`, with a date to choose) reloads to `?tier=…&date=…`, which
-                `next.config.ts` rewrites to the parameter route; the entry's two buttons post the
-                same size and date to the start route (`formAction`, `formMethod="post"`) with the
-                selection's keys and what the page displayed for each size, so the start route can
-                open step 1 with the price-changed notice when its total differs (AC-6). The
-                parameter route parses `tier` and `date` alone and drops any other key.
-                `display: contents` keeps the buy section's grid: the form draws nothing. */}
+            {/* The page's one form (spec 009 §2, §5.2, §14 A10; TASK-128), which is also the
+                checkout entry's form (spec 010 AC-5; TASK-206) and holds the card message (spec
+                009 §14 A-orchestrator-2026-12-10d; TASK-627), so it **posts**: its own submit
+                ("Use this date", rendered only in `live`, with a date to choose) goes to
+                `PRODUCT_SELECT_PATH`, which answers 303 to `?tier=…&date=…` (rewritten by
+                `next.config.ts` to the parameter route) and drops every other field; the entry's
+                buttons post the same size and date, and the message, to the start route
+                (`formAction`, `formMethod="post"`) with what the page displayed for each size, so
+                the start route can open step 1 with the price-changed notice when its total
+                differs (AC-6). `display: contents` keeps the buy section's grid: the form draws
+                nothing. */}
             <form
-              action={view.path}
+              action={PRODUCT_SELECT_PATH}
               className="contents"
               data-fo-pdp-form=""
               id={BUY_FORM_ID}
-              method="get"
+              method="post"
             >
+              <input name="locale" type="hidden" value={view.locale} />
+              <input
+                name="countryIso"
+                type="hidden"
+                value={view.country.iso2}
+              />
+              <input name="sku" type="hidden" value={view.product.sku} />
               {entryOpen ? (
                 <>
-                  <input name="locale" type="hidden" value={view.locale} />
-                  <input
-                    name="countryIso"
-                    type="hidden"
-                    value={view.country.iso2}
-                  />
-                  <input name="sku" type="hidden" value={view.product.sku} />
                   <input
                     name="expectedCurrency"
                     type="hidden"
@@ -412,21 +430,52 @@ export function ProductPage({
                 />
               </div>
 
-              {/* The primary action. Phase 0: the round-2 status pill, never a button, with the demo
-                sentence (N2) under it at every width (A24 clause 1). */}
+              {/* The card message, between the dates and the primary action (spec 009 §14
+                  A-orchestrator-2026-12-10d clause 3, AC-40; `d1210`): the printed card first, so
+                  the phone's keyboard never hides it, then the field, then one row with the carried
+                  line and the counter. The buy column is narrow at every width, so the fieldset
+                  is one column everywhere. The field is named, so every buy control posts it. */}
+              <fieldset
+                aria-labelledby="pdp-card-legend"
+                className="col-span-full m-0 grid min-w-0 gap-[12px] border-0 p-0"
+                data-fo-pdp-card
+              >
+                <StepLegend id="pdp-card-legend" look="buy">
+                  {product("card.legend")}
+                </StepLegend>
+                <PrintedCardPreview
+                  caption={product("card.printed")}
+                  className="min-h-[150px]! w-[200px]!"
+                  messageFieldId="pdp-card-message"
+                  sample={catalog("addon.card.description")}
+                />
+                <div className="min-w-0" data-fo-pdp-card-field>
+                  <CardMessageField
+                    labelledBy="pdp-card-legend"
+                    className="bg-card text-ink text-body rounded-letter block w-full resize-y border-0 bg-[0_17px] bg-(image:--card-lines) px-[22px] py-[18px] leading-[38px] wrap-anywhere shadow-[inset_0_0_0_1.5px_var(--color-field-edge)] max-md:[field-sizing:content] max-md:supports-[field-sizing:content]:pb-[56px] md:min-h-[152px]"
+                    counterClassName="text-ink-subtle num m-0 flex-none text-xs"
+                    id="pdp-card-message"
+                    limit={formatNumber(CARD_MESSAGE_MAX, code)}
+                    max={CARD_MESSAGE_MAX}
+                    name={CARD_MESSAGE_FIELD}
+                    note={product("card.carried")}
+                    noteClassName="text-ink-muted m-0 text-sm leading-[1.4]"
+                  />
+                </div>
+              </fieldset>
+
+              {/* The primary action: the checkout entry's submits while one may be offered (AC-41),
+                  else the round-2 status pill, never a disabled button, with the demo sentence (N2)
+                  under it at every width (A24 clause 1); `live` with no date shows neither. */}
               <div
                 className="col-span-full grid gap-[10px]"
                 data-fo-pdp-action
                 id={BUY_ACTION_ID}
               >
-                {entryOpen ? (
-                  <div
-                    className={`grid gap-[10px] ${checkout?.entry === "demo" ? "sm:grid-cols-2" : ""}`}
-                    data-fo-pdp-entry={checkout?.entry}
-                  >
+                {purchase !== "none" ? (
+                  <div className="grid gap-[10px]" data-fo-pdp-entry={purchase}>
                     <button
-                      className={`${ENTRY_BUTTON} ${checkout?.entry === "continue" ? ENTRY_PRIMARY : ENTRY_GHOST}`}
-                      disabled={allBooked}
+                      className={`${ENTRY_BUTTON} ${purchase === "continue" ? ENTRY_PRIMARY : ENTRY_GHOST}`}
                       formAction={checkout?.action}
                       formMethod="post"
                       name="then"
@@ -435,19 +484,20 @@ export function ProductPage({
                     >
                       {entryLabel}
                     </button>
-                    <button
-                      className={`${ENTRY_BUTTON} ${ENTRY_GHOST}`}
-                      disabled={allBooked}
-                      formAction={checkout?.action}
-                      formMethod="post"
-                      name="then"
-                      type="submit"
-                      value="basket"
-                    >
-                      {product("entry.addToBasket")}
-                    </button>
+                    {purchase === "continue" ? (
+                      <button
+                        className={`${ENTRY_BUTTON} ${ENTRY_GHOST}`}
+                        formAction={checkout?.action}
+                        formMethod="post"
+                        name="then"
+                        type="submit"
+                        value="basket"
+                      >
+                        {product("entry.addToBasket")}
+                      </button>
+                    ) : null}
                   </div>
-                ) : (
+                ) : noDate ? null : (
                   <p
                     className="bg-surface-muted text-ink-muted m-0 grid min-h-[56px] place-items-center rounded-full px-[20px] text-center font-bold shadow-[inset_0_0_0_1px_var(--color-rule)]"
                     data-fo-pdp-status
@@ -562,42 +612,6 @@ export function ProductPage({
             <div className={RIGHT} />
           )}
 
-          <fieldset
-            className={`${LEFT} m-0 min-w-0 border-0 p-0`}
-            data-fo-pdp-card
-          >
-            <StepLegend id="pdp-card-legend">
-              {product("card.legend")}
-            </StepLegend>
-            {/* The artboards' `.pv-card` as spec 042's band redraws it (motion 15; TASK-308): the
-                field with its counter under it, end-aligned, beside an upright card 200 px wide
-                from `md` that grows with the message. On the phone the card sits above the field,
-                so the keyboard never hides it, and where the browser sizes a field to its content the
-                field is one line (38 px) taller than its words and grows with them (elsewhere it
-                keeps its five rows). The printed label is the card's caption. */}
-            <div
-              className="grid items-start gap-[12px] md:grid-cols-[minmax(0,1fr)_200px] md:gap-[24px]"
-              data-fo-pdp-card-row
-            >
-              <div className="min-w-0" data-fo-pdp-card-field>
-                <CardMessageField
-                  labelledBy="pdp-card-legend"
-                  className="bg-card text-ink text-body rounded-letter block w-full resize-y border-0 bg-[0_17px] bg-(image:--card-lines) px-[22px] py-[18px] leading-[38px] wrap-anywhere shadow-[inset_0_0_0_1.5px_var(--color-field-edge),0_14px_30px_-18px_var(--color-shade)] max-md:[field-sizing:content] max-md:supports-[field-sizing:content]:pb-[56px] md:min-h-[190px]"
-                  counterClassName="text-ink-subtle num m-0 mt-[6px] text-end text-xs"
-                  id="pdp-card-message"
-                  limit={formatNumber(CARD_MESSAGE_MAX, code)}
-                  max={CARD_MESSAGE_MAX}
-                />
-              </div>
-              <PrintedCardPreview
-                caption={product("card.printed")}
-                className="max-md:order-first"
-                messageFieldId="pdp-card-message"
-                sample={catalog("addon.card.description")}
-              />
-            </div>
-          </fieldset>
-
           {view.addons.length === 0 ? (
             <div className={RIGHT} />
           ) : (
@@ -662,52 +676,93 @@ export function ProductPage({
           </section>
         )}
       </main>
-      {/* The phone's docked bar (AC-48): the selected size and its price, the same strings the
-          sheet prints and the same slots the island fills, and an in-page link to the status in
-          the flow. On the first screen from load (spec 004 §14 A-founder-2026-10-14h). With the
-          checkout entry open it holds the entry's two submits instead, "Add to basket" first
-          and narrower, as `product-mobile.dc.html` draws it (spec 010 AC-5). */}
-      <StickyActionBar
-        action={{ href: `#${BUY_ACTION_ID}`, label: product("demo.heading") }}
-        submits={
-          entryOpen && checkout !== undefined && !allBooked
-            ? [
-                {
-                  form: BUY_FORM_ID,
-                  formAction: checkout.action,
-                  name: "then",
-                  value: "basket",
-                  label: product("entry.addToBasket"),
-                  look: "ghost",
-                  narrow: true,
-                },
-                {
-                  form: BUY_FORM_ID,
-                  formAction: checkout.action,
-                  name: "then",
-                  value: "checkout",
-                  label: entryLabel,
-                  look: checkout.entry === "continue" ? "accent" : "ghost",
-                },
-              ]
-            : undefined
-        }
-        className="[&_a]:bg-surface-muted [&_a]:text-ink-muted [&_a:hover]:bg-surface-muted [&_a]:text-sm [&_a]:shadow-[inset_0_0_0_1px_var(--color-rule)]"
-        price={
-          selectedTier === undefined || selectedPrice === undefined
-            ? undefined
-            : {
-                amount: <bdi data-fo-tier-slot="price">{selectedPrice}</bdi>,
-                caption: (
-                  <span data-fo-tier-slot="label">
-                    {tierLabel(t, selectedTier)}
-                  </span>
-                ),
-              }
-        }
-      />
+      {/* The phone's docked bar (AC-48), on the first screen from load (spec 004 §14
+          A-founder-2026-10-14h), as `product-mobile.dc.html` (`d1210`) draws it. Live with a date:
+          the entry's two submits of the buy form, "Add to basket" first and narrower, no price.
+          The demo: the selected size and its price (the same strings the sheet prints and the
+          same slots the island fills) and "Try a demo order". Live with no date, or `preview`
+          without the demo: no bar, because it would hold no control (AC-41). Otherwise the
+          price and an in-page link to the status in the flow. Every submit names the buy form,
+          so the card message goes with it (AC-39). */}
+      {purchase === "none" && view.delivery.state !== "unavailable" ? null : (
+        <StickyActionBar
+          action={{
+            href: `#${BUY_ACTION_ID}`,
+            label: product("demo.heading"),
+          }}
+          submits={
+            checkout === undefined || purchase === "none"
+              ? undefined
+              : [
+                  ...(purchase === "continue"
+                    ? [
+                        {
+                          form: BUY_FORM_ID,
+                          formAction: checkout.action,
+                          name: "then",
+                          value: "basket",
+                          label: product("entry.addToBasket"),
+                          look: "ghost" as const,
+                          narrow: true,
+                        },
+                      ]
+                    : []),
+                  {
+                    form: BUY_FORM_ID,
+                    formAction: checkout.action,
+                    name: "then",
+                    value: "checkout",
+                    label: entryLabel,
+                    look:
+                      purchase === "continue"
+                        ? ("accent" as const)
+                        : ("ghost" as const),
+                  },
+                ]
+          }
+          className="[&_a]:bg-surface-muted [&_a]:text-ink-muted [&_a:hover]:bg-surface-muted [&_a]:text-sm [&_a]:shadow-[inset_0_0_0_1px_var(--color-rule)]"
+          price={
+            selectedTier === undefined ||
+            selectedPrice === undefined ||
+            purchase === "continue"
+              ? undefined
+              : {
+                  amount: <bdi data-fo-tier-slot="price">{selectedPrice}</bdi>,
+                  caption: (
+                    <span data-fo-tier-slot="label">
+                      {tierLabel(t, selectedTier)}
+                    </span>
+                  ),
+                }
+          }
+        />
+      )}
     </>
   );
+}
+
+/** The card message's field name, which the start route reads (spec 010 `CheckoutStartSchema`). */
+export const CARD_MESSAGE_FIELD = "cardMessage";
+
+/**
+ * Which purchase controls the page offers (spec 009 §14 A-orchestrator-2026-12-10k, AC-41; spec
+ * 010 AC-5 as read): `continue` (the live label and "Add to basket") only in `live` with a date the
+ * grid lets the buyer pick; `demo` ("Try a demo order" alone) where the route offers the demo;
+ * `none` otherwise. Read from the view model alone, so the cached page is one document.
+ */
+export function purchaseControls(
+  view: Pick<ProductView, "delivery">,
+  entry: "none" | "demo" | "continue" | undefined,
+): "none" | "demo" | "continue" {
+  if (entry === "demo") return "demo";
+  if (
+    entry === "continue" &&
+    view.delivery.state === "live" &&
+    view.delivery.dates.some((date) => date.selectable)
+  ) {
+    return "continue";
+  }
+  return "none";
 }
 
 /**
