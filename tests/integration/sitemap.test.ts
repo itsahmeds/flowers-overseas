@@ -66,6 +66,8 @@ vi.mock("next-intl/server", async () => {
 import { generateMetadata as childRouteMetadata } from "../../src/app/[locale]/[segment]/[child]/page.tsx";
 import { generateMetadata as grandchildRouteMetadata } from "../../src/app/[locale]/[segment]/[child]/[grandchild]/page.tsx";
 import { generateMetadata as segmentRouteMetadata } from "../../src/app/[locale]/[segment]/page.tsx";
+import type { InfoPageId } from "../../src/config/info-pages";
+import { infoPagePath } from "../../src/modules/content";
 import { localePath } from "../../src/modules/i18n";
 import {
   CANONICAL_HOST,
@@ -194,6 +196,48 @@ async function listingRows(
 }
 
 /**
+ * The standing URLs `static.xml` announces in an authored locale, in registry order
+ * (`src/modules/seo/sitemap/statics.ts`). A page is here only when it is published, indexable and
+ * its exact text is approved in the review ledger (spec 041 §6, AC-20; spec 012b §2.9):
+ *
+ *  - the hub (spec 007 §5.2) and the florists' how-orders-work page (spec 011 §6, TASK-210);
+ *  - `how-it-works`, `guarantee` and `for-florists`, whose `info_page_file` approvals TASK-576
+ *    recorded on 2026-12-10 (PR 752, delegated under the founder's blanket approval of
+ *    2026-10-31), which made them `index,follow` and so members of this child (TASK-619).
+ *
+ * Not here, and asserted absent from the whole crawl: `help`, `about` and `delivery` (held by TASK-576 for the
+ * launch rewrite of their "not open" lines), and every legal page (`imprint`, `terms`, `privacy`,
+ * `cookies`, `cancellation`), which no index may carry until a lawyer signs it (spec 041 AC-17,
+ * CRAWL-2).
+ */
+function announcedStaticUrls(locale: string): readonly string[] {
+  return [
+    localePath(locale, "destinations"),
+    ...ANNOUNCED_INFO_PAGES.map((pageId) => infoPagePath(pageId, locale)),
+  ].map((path) => `${ORIGIN}${path}`);
+}
+
+/** The info pages `static.xml` announces today, in registry order (see `announcedStaticUrls`). */
+const ANNOUNCED_INFO_PAGES = [
+  "how-it-works",
+  "guarantee",
+  "for-florists",
+  "how-orders-work",
+] as const satisfies readonly InfoPageId[];
+
+/** Standing pages that must stay out of every index today (see `announcedStaticUrls`). */
+const UNANNOUNCED_INFO_PAGES = [
+  "help",
+  "about",
+  "delivery",
+  "imprint",
+  "terms",
+  "privacy",
+  "cookies",
+  "cancellation",
+] as const satisfies readonly InfoPageId[];
+
+/**
  * A whole-tree walk reads the listing existence set of every locale (spec 008's two children,
  * TASK-116) three times over: about 4 s here, past Vitest's 5 000 ms default on a CI runner. The
  * integration project keeps that default, so the cases that walk the tree say their own budget.
@@ -227,11 +271,11 @@ describe(
         listings += (await listingRows(locale, INDEXING)).length;
       }
 
-      // Seven corridors, the hub and the florists' how-orders-work page in each of the two
-      // authored locales, plus the listing rows: the control that the listing children are not
+      // Seven corridors and the five standing pages of `announcedStaticUrls` in each of the two authored
+      // locales (24), plus the listing rows: the control that the listing children are not
       // vacuously empty here.
       expect(listings).toBeGreaterThan(0);
-      expect(await crawl(INDEXING)).toHaveLength(18 + listings);
+      expect(await crawl(INDEXING)).toHaveLength(24 + listings);
     });
 
     it("lists the bare origin nowhere: `/` is a 308 to `/en` (spec 003 §14 A16 clause 3, T-07)", async () => {
@@ -353,9 +397,15 @@ describe(
         for (const entry of corridorSitemapEntries(locale, INDEXING)) {
           expect(announced.has(entry.loc)).toBe(true);
         }
-        // The hub and the florists' how-orders-work page (spec 011); the locale home joins at
-        // TASK-096.
-        expect(staticSitemapEntries(locale, INDEXING)).toHaveLength(2);
+        // Exactly the published, indexable, approved standing pages, by URL (`announcedStaticUrls`).
+        expect(
+          staticSitemapEntries(locale, INDEXING).map((entry) => entry.loc),
+        ).toEqual(announcedStaticUrls(locale));
+        // Held copy and unsigned legal pages are announced nowhere in the tree (CRAWL-2).
+        for (const pageId of UNANNOUNCED_INFO_PAGES) {
+          const loc = `${ORIGIN}${infoPagePath(pageId, locale)}`;
+          expect(announced.has(loc), loc).toBe(false);
+        }
       }
     });
 
