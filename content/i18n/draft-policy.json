@@ -1,21 +1,6 @@
 {
-  "$comment": "Spec 003 §14 A15 clause 4 (TASK-185). `excluded`: keys never machine-drafted, legal copy only: it stays lawyer-held (machine translation is the policy for everything else, founder 2026-12-10; TASK-625). `excludedSeedRows`: seed product rows never machine-drafted (none since TASK-625). `reviewBeforeOrders`: drafted values a native reviewer attests before the locale becomes indexable, takes an order or switches on a consent-gated tag (advisor fix 2, memo 2026-10-04; docs/runbooks/i18n-translations.md §10). `identical`: per locale, keys that stay byte-identical to `en`, each with a reason from the closed set name, same-word, icu-only, held. `pnpm i18n:check` check 10 reads this file.",
-  "excluded": [
-    {
-      "key": "legal.*",
-      "reason": "legal"
-    },
-    {
-      "key": "infoPages.legal.*",
-      "reason": "legal",
-      "note": "spec 041's legal page keys, excluded by name before they exist"
-    },
-    {
-      "key": "company.operatedBy",
-      "reason": "legal",
-      "note": "the operator line"
-    }
-  ],
+  "$comment": "Spec 003 §14 A15 clause 4 (TASK-185). `excluded`: keys never machine-drafted; empty, because machine translation is the policy for every message (spec 003 §14 A-orchestrator-2026-12-10c; TASK-625), and only the documents under content/legal/**, slugs and names stay out of the drafts. `excludedSeedRows`: seed product rows never machine-drafted (none since TASK-625). `reviewBeforeOrders`: drafted values a native reviewer attests before the locale becomes indexable, takes an order or switches on a consent-gated tag (advisor fix 2, memo 2026-10-04; docs/runbooks/i18n-translations.md §10). `identical`: per locale, keys that stay byte-identical to `en`, each with a reason from the closed set name, same-word, icu-only, held. `pnpm i18n:check` check 10 reads this file.",
+  "excluded": [],
   "excludedSeedRows": [],
   "reviewBeforeOrders": [
     "trust.guarantee.*",
