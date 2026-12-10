@@ -76,10 +76,11 @@ export async function AccountShell({
     <main className={`${PAGE_FRAME} pb-[56px]`} data-fo-account="" id="main">
       <div className="grid items-start gap-[20px] pt-[16px] lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-[48px] lg:pt-[36px]">
         {/* On a phone the list is the board's scrolling row of chips (`.M .ac-nav ul`): the list
-            scrolls, padded by the gutter, and no item shrinks. */}
+            scrolls, padded by the gutter, and no item shrinks. `min-w-0` keeps the chips' width
+            out of the grid's column, so the row scrolls inside the page instead of widening it. */}
         <nav
           aria-label={auth("account.title")}
-          className="max-lg:-mx-(--gutter-s)"
+          className="min-w-0 max-lg:-mx-(--gutter-s)"
         >
           <ul className="m-0 flex list-none gap-[8px] p-0 max-lg:[scrollbar-width:none] max-lg:overflow-x-auto max-lg:px-(--gutter-s) max-lg:[padding-block:2px_6px] lg:grid lg:gap-[4px]">
             {links.map((link) => (
