@@ -39,6 +39,7 @@ import {
   cspValue,
   securityHeaderRules,
   sendsHsts,
+  strictPageCspValue,
 } from "../../src/lib/csp";
 import { consentBootstrapHash } from "../../src/lib/consent-bootstrap";
 import { MEDIA_ORIGIN } from "../../src/lib/media-origin";
@@ -434,7 +435,7 @@ describe("next.config.ts wiring", () => {
     expect(source).toContain("platform,");
   });
 
-  it("keeps the static policy out of src/proxy.ts: the proxy sends only step 3's, on checkout (TASK-262)", () => {
+  it("keeps the static policy out of src/proxy.ts: the proxy sends only the nonce policies (TASK-262, TASK-591)", () => {
     const proxy = readFileSync(
       resolve(__dirname, "../../src/proxy.ts"),
       "utf8",
@@ -442,5 +443,91 @@ describe("next.config.ts wiring", () => {
     expect(proxy).not.toContain("Content-Security-Policy");
     expect(proxy).not.toMatch(/\b(cspValue|cspHeader|securityHeaderRules)\b/u);
     expect(proxy).toContain("checkoutCspHeaders(path, process.env,");
+    expect(proxy).toContain("strictPageCspHeaders(path, process.env)");
+  });
+});
+
+/**
+ * SEC-6 (spec 004 AC-23, enforcement half; TASK-591): the per-request surfaces' policy, verbatim
+ * in production on Railway, so a widening is a reviewed diff of this string.
+ */
+describe("the strict policy of the per-request surfaces (TASK-591)", () => {
+  const NONCE = "AAECAwQFBgcICQoLDA0ODw==";
+  const HASH = consentBootstrapHash();
+  const STRICT_PRODUCTION_POLICY =
+    "default-src 'self'; " +
+    `script-src 'self' '${HASH}' 'nonce-${NONCE}' 'strict-dynamic'; ` +
+    "style-src 'self' 'unsafe-inline'; " +
+    `img-src 'self' data: blob: ${MEDIA_ORIGIN}; ` +
+    "font-src 'self'; " +
+    "connect-src 'self'; " +
+    "frame-src 'none'; " +
+    "frame-ancestors 'none'; " +
+    "base-uri 'none'; " +
+    "object-src 'none'; " +
+    "form-action 'self'; " +
+    `report-to ${CSP_REPORT_GROUP}; ` +
+    `report-uri ${CSP_REPORT_PATH}; ` +
+    "upgrade-insecure-requests;";
+
+  it("is the static policy plus the nonce and 'strict-dynamic', with base-uri 'none'", () => {
+    expect(
+      strictPageCspValue("production", {
+        nonce: NONCE,
+        inlineHashes: [HASH],
+        platform: "railway",
+      }),
+    ).toBe(STRICT_PRODUCTION_POLICY);
+  });
+
+  it("adds exactly the two provider origins to form-action for the sign-in page", () => {
+    expect(
+      strictPageCspValue("production", {
+        nonce: NONCE,
+        inlineHashes: [HASH],
+        platform: "railway",
+        providerForms: true,
+      }),
+    ).toBe(
+      STRICT_PRODUCTION_POLICY.replace(
+        "form-action 'self';",
+        "form-action 'self' https://accounts.google.com https://appleid.apple.com;",
+      ),
+    );
+  });
+
+  it("never allows 'unsafe-inline' or 'unsafe-eval' for scripts, in any environment or platform", () => {
+    for (const environment of deploymentEnvironments) {
+      for (const platform of ["vercel", "railway", "local"] as const) {
+        for (const ga4 of [false, true]) {
+          const policy = strictPageCspValue(environment, {
+            nonce: NONCE,
+            inlineHashes: [HASH],
+            platform,
+            ga4,
+          });
+          const script = /script-src ([^;]+);/u.exec(policy)?.[1] ?? "";
+          expect(script, `${environment}/${platform}`).toContain(
+            `'nonce-${NONCE}' 'strict-dynamic'`,
+          );
+          expect(script).not.toMatch(/'unsafe-(inline|eval)'/u);
+          expect(policy).toContain("frame-ancestors 'none';");
+          expect(policy).toContain("base-uri 'none';");
+          expect(policy).toContain(`report-uri ${CSP_REPORT_PATH};`);
+        }
+      }
+    }
+  });
+
+  it("refuses a value that is not a base64 nonce", () => {
+    for (const nonce of [
+      "",
+      "short",
+      "AAAAAAAAAAAAAAAAAAAAAA==' 'unsafe-inline",
+    ]) {
+      expect(() => strictPageCspValue("production", { nonce }), nonce).toThrow(
+        /not a base64 CSP nonce/u,
+      );
+    }
   });
 });

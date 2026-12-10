@@ -10,6 +10,8 @@ import {
   STRIPE_KEY_NAMES,
   checkoutCspHeaders,
   isCheckoutStepsPath,
+  strictCspSurface,
+  strictPageCspHeaders,
   stripeKeysConfigured,
 } from "../../src/lib/checkout-csp";
 import { consentBootstrapHash } from "../../src/lib/consent-bootstrap";
@@ -17,6 +19,7 @@ import {
   CSP_HEADER,
   CSP_REPORT_ONLY_HEADER,
   payStepCspValue,
+  strictPageCspValue,
 } from "../../src/lib/csp";
 import {
   appEnvironment,
@@ -256,5 +259,205 @@ describe("the proxy", () => {
         /content-security-policy/u,
       );
     }
+  });
+});
+
+/**
+ * SEC-6 (spec 004 AC-23, enforcement half; ADR-0016; TASK-591): the per-request surfaces carry an
+ * **enforced** nonce policy from the proxy, with no `CSP_REPORT_ONLY` set at all. Each surface is
+ * rendered per request (`force-dynamic`), so Next stamps the nonce on its own scripts and nothing
+ * depends on the cache handler's flight hashes, which is the only reason the static policy is
+ * Report-Only.
+ */
+const STRICT_PATHS = [
+  "/admin",
+  "/admin/orders/0b9f4c1e",
+  "/admin/sign-in",
+  "/vendor",
+  "/vendor/orders/a1/photo",
+  "/vendor/sign-in",
+  "/en/account",
+  "/en/account/details",
+  "/pl/account/orders/FO-1234",
+  "/de/account/sign-in/confirm",
+  "/en/track",
+  "/de/track/tok3n",
+  "/en/review/tok3n",
+  "/pl/review/tok3n/stop",
+] as const;
+
+/** One directive's sources, or `undefined` when the policy has no such directive. */
+function directive(policy: string, name: string): string | undefined {
+  return policy
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name} `))
+    ?.slice(name.length + 1);
+}
+
+describe("the strict policy on the per-request surfaces (SEC-6, TASK-591)", () => {
+  for (const path of STRICT_PATHS) {
+    it(`enforces a nonce policy on ${path} with CSP_REPORT_ONLY unset`, () => {
+      const response = quietProxy(`https://example.com${path}`);
+      const enforced = response.headers.get(CSP_HEADER) ?? "";
+      expect(enforced, path).not.toBe("");
+      const script = directive(enforced, "script-src") ?? "";
+      expect(script, path).toMatch(
+        /'nonce-[A-Za-z0-9+/]{22}==' 'strict-dynamic'/u,
+      );
+      expect(script, path).not.toContain("'unsafe-inline'");
+      expect(script, path).not.toContain("'unsafe-eval'");
+      expect(directive(enforced, "frame-ancestors"), path).toBe("'none'");
+      expect(directive(enforced, "base-uri"), path).toBe("'none'");
+      expect(directive(enforced, "object-src"), path).toBe("'none'");
+      expect(directive(enforced, "form-action"), path).toBe(
+        path === "/en/account"
+          ? "'self' https://accounts.google.com https://appleid.apple.com"
+          : "'self'",
+      );
+      expect(directive(enforced, "report-uri"), path).toBe("/api/csp-report");
+      expect(directive(enforced, "report-to"), path).toBe("csp-endpoint");
+      // The static Report-Only value is replaced by the same policy, so its reports are about
+      // this policy, and Next reads the nonce from the request's copy.
+      expect(response.headers.get(CSP_REPORT_ONLY_HEADER), path).toBe(enforced);
+      expect(
+        response.headers.get(
+          `x-middleware-request-${CSP_HEADER.toLowerCase()}`,
+        ),
+        path,
+      ).toBe(enforced);
+    });
+  }
+
+  it("draws a fresh nonce per request", () => {
+    const first = quietProxy("https://example.com/admin").headers.get(
+      CSP_HEADER,
+    );
+    const second = quietProxy("https://example.com/admin").headers.get(
+      CSP_HEADER,
+    );
+    expect(first).not.toBeNull();
+    expect(first).not.toBe(second);
+  });
+
+  it("drops a client-sent CSP request header on a strict surface", () => {
+    const attacker = "script-src 'nonce-attackerattackerattack=='";
+    const response = quietProxy("https://example.com/admin/orders", {
+      [CSP_HEADER]: attacker,
+      [CSP_REPORT_ONLY_HEADER]: attacker,
+    });
+    for (const name of [CSP_HEADER, CSP_REPORT_ONLY_HEADER]) {
+      const sent = response.headers.get(
+        `x-middleware-request-${name.toLowerCase()}`,
+      );
+      expect(sent, name).not.toBeNull();
+      expect(sent, name).not.toContain("attacker");
+    }
+  });
+
+  it("leaves the public pages and look-alike paths on the static policy", () => {
+    for (const path of [
+      "/",
+      "/en",
+      "/en/poland/flowers",
+      "/en/checkout/done",
+      "/en/basket",
+      "/en/plan/tok3n",
+      "/en/trackx",
+      "/en/reviews",
+      "/en/accounts",
+      "/track/tok3n",
+      "/xx/account",
+      "/administrator",
+      "/vendors",
+      "/api/health",
+    ]) {
+      const response = quietProxy(`https://example.com${path}`);
+      expect(response.headers.get(CSP_HEADER), path).toBeNull();
+      expect(response.headers.get(CSP_REPORT_ONLY_HEADER), path).toBeNull();
+    }
+  });
+});
+
+describe("strictCspSurface and strictPageCspHeaders (TASK-591)", () => {
+  it("names the surface of each per-request path", () => {
+    expect(
+      [
+        "/admin",
+        "/admin/risk/1",
+        "/vendor",
+        "/vendor/days",
+        "/en/account",
+        "/de/account/privacy",
+        "/pl/track",
+        "/en/track/tok3n/photo",
+        "/en/review/tok3n",
+      ].map(strictCspSurface),
+    ).toEqual([
+      "admin",
+      "admin",
+      "florist",
+      "florist",
+      "account",
+      "account",
+      "track",
+      "track",
+      "review",
+    ]);
+    for (const path of [
+      "/en/checkout",
+      "/en/plan/x",
+      "/en/trackx",
+      "/adminx",
+    ]) {
+      expect(strictCspSurface(path), path).toBeNull();
+    }
+  });
+
+  it("sends strictPageCspValue on both names, enforced whatever CSP_REPORT_ONLY says", () => {
+    const policy = strictPageCspValue("production", {
+      nonce: NONCE,
+      inlineHashes: [consentBootstrapHash()],
+      ga4: false,
+      platform: "railway",
+    });
+    for (const flag of [
+      {},
+      { CSP_REPORT_ONLY: "true" },
+      { CSP_REPORT_ONLY: "false" },
+    ]) {
+      expect(
+        strictPageCspHeaders(
+          "/admin/orders",
+          { ...PRODUCTION_RAILWAY, ...flag },
+          () => NONCE,
+        ),
+      ).toEqual([
+        { key: CSP_REPORT_ONLY_HEADER, value: policy },
+        { key: CSP_HEADER, value: policy },
+      ]);
+    }
+  });
+
+  it("keeps the provider origins on /{locale}/account only", () => {
+    const formAction = (path: string) =>
+      /form-action ([^;]+);/u.exec(
+        strictPageCspHeaders(path, PRODUCTION_RAILWAY, () => NONCE)?.[1]
+          ?.value ?? "",
+      )?.[1];
+    expect(formAction("/de/account")).toBe(
+      "'self' https://accounts.google.com https://appleid.apple.com",
+    );
+    expect(formAction("/de/account/details")).toBe("'self'");
+    expect(formAction("/vendor")).toBe("'self'");
+  });
+
+  it("leaves checkout to checkoutCspHeaders: the steps page is not a strict surface", () => {
+    expect(strictPageCspHeaders("/en/checkout", PRODUCTION_RAILWAY)).toBeNull();
+    stubKeys();
+    const value = quietProxy("https://example.com/en/checkout").headers.get(
+      CSP_REPORT_ONLY_HEADER,
+    );
+    expect(value).toContain("https://js.stripe.com");
   });
 });

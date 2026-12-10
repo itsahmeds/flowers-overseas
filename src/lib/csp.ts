@@ -15,7 +15,8 @@
  * `no-store` routes (checkout, account, admin, vendor) and belongs to the spec that ships the
  * first one. Spec 013 (TASK-262) builds the first: `payStepCspValue()`, step 3's policy in `test`
  * and `live`, which is this static policy plus a nonce, `'strict-dynamic'` and §5.4's Stripe
- * origins. Which response carries it is open (`docs/tasks/TASK-262.md` `## Escalations`).
+ * origins. TASK-591 (SEC-6) adds `strictPageCspValue()`, enforced on the admin, the florist pages
+ * and the account, tracking and review pages (`src/lib/checkout-csp.ts`).
  *
  * ## Why the header lives in `next.config.ts` and not in `src/proxy.ts`
  *
@@ -477,6 +478,57 @@ export function providerSignInCspValue(
           ];
         case "form-action":
           return [name, ["'self'", ...PROVIDER_FORM_ACTION_SOURCES]];
+        default:
+          return [name, values];
+      }
+    },
+  );
+  return serialise(environment, directives);
+}
+
+export interface StrictPageCspOptions extends CspOptions {
+  /** This response's nonce, from `newCspNonce()`; anything else throws. */
+  readonly nonce: string;
+  /** The page renders the provider sign-in forms: `form-action` adds the provider origins. */
+  readonly providerForms?: boolean;
+}
+
+/**
+ * The enforced policy of the per-request surfaces (spec 004 AC-23, enforcement half; ADR-0016;
+ * TASK-591, finding SEC-6): the admin, the florist pages, `/{locale}/account/**`,
+ * `/{locale}/track/**` and `/{locale}/review/**`. The static policy of the same environment with
+ *
+ *  - `script-src` gaining this response's nonce and `'strict-dynamic'`, and never
+ *    `'unsafe-inline'` (Next stamps the nonce on its own scripts; the consent bootstrap keeps its
+ *    hash, which `'strict-dynamic'` still honours);
+ *  - `base-uri 'none'` (no surface writes a `<base>`);
+ *  - `form-action 'self'`, plus the two provider origins only where the page renders the
+ *    provider forms (`/{locale}/account`, spec 018 AC-63).
+ *
+ * `frame-ancestors 'none'`, `object-src 'none'` and both report directives are the static ones.
+ * No third-party origin is added: none of these surfaces loads one.
+ */
+export function strictPageCspValue(
+  environment: DeploymentEnvironment,
+  options: StrictPageCspOptions,
+): string {
+  if (!isCspNonce(options.nonce)) {
+    throw new Error("strictPageCspValue: the nonce is not a base64 CSP nonce");
+  }
+  const directives = staticDirectives(environment, options).map(
+    ([name, values]): Directive => {
+      switch (name) {
+        case "script-src":
+          return [
+            name,
+            [...values, `'nonce-${options.nonce}'`, "'strict-dynamic'"],
+          ];
+        case "base-uri":
+          return [name, ["'none'"]];
+        case "form-action":
+          return options.providerForms === true
+            ? [name, ["'self'", ...PROVIDER_FORM_ACTION_SOURCES]]
+            : [name, ["'self'"]];
         default:
           return [name, values];
       }

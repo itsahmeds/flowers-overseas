@@ -25,8 +25,10 @@
  *
  * **Step 3's policy** (spec 013 §5.4, AC-2; TASK-262): on `/{locale}/checkout`, and only there,
  * when both Stripe keys are configured, the proxy sends the pay-step content security policy with
- * a per-request nonce (`src/lib/checkout-csp.ts`). Every other path, and checkout without the
- * keys, keeps the static policy of `next.config.ts`. Spec 014 (TASK-502): `?pay=hosted` on that page
+ * a per-request nonce (`src/lib/checkout-csp.ts`). The per-request surfaces (`/admin`, the florist
+ * pages, `/{locale}/account`, `/track` and `/review`) get the enforced strict nonce policy
+ * (`strictPageCspHeaders`, TASK-591). Every other path, and checkout without the keys, keeps the
+ * static policy of `next.config.ts`. Spec 014 (TASK-502): `?pay=hosted` on that page
  * asks for the Airwallex variant of the policy (`src/lib/checkout-csp.ts`, `PAY_VARIANT_PARAM`).
  *
  * **Search abuse protection** (spec 045 §2.8, §11, AC-26; TASK-403): a search address and
@@ -50,10 +52,10 @@ import { chooserAddress, chooserTargetPath } from "@/lib/chooser-routes";
 import {
   HOSTED_PAY_VARIANT,
   PAY_VARIANT_HEADER,
-  accountCspHeaders,
   asksForHostedVariant,
   checkoutCspHeaders,
   isCheckoutStepsPath,
+  strictPageCspHeaders,
 } from "@/lib/checkout-csp";
 import { CSP_HEADER, CSP_REPORT_ONLY_HEADER } from "@/lib/csp";
 import { applicationBodyGate } from "@/lib/application-gate";
@@ -253,8 +255,9 @@ export function proxy(request: NextRequest): NextResponse {
   // Step 3's policy on the checkout steps page when both Stripe keys are set (spec 013 §5.4,
   // AC-2 as ruled 2026-11-04; `src/lib/checkout-csp.ts`). On the request as well, because Next
   // reads the nonce from there; any client-sent copy is dropped first, so the nonce is ours.
-  // The account page's provider forms get the same treatment (spec 018 §14 A-founder-2026-10-25a
-  // S.2, AC-63): `form-action` with Google's and Apple's origins, on that `no-store` page only.
+  // The per-request surfaces (admin, florist, account, track, review) get the enforced strict
+  // policy the same way (spec 004 AC-23; TASK-591, SEC-6); on `/{locale}/account` its
+  // `form-action` keeps Google's and Apple's origins (spec 018 S.2, AC-63).
   // Spec 014 AC-21 (TASK-502): the steps page's address names its payment variant; the page
   // reads what it asked for from `PAY_VARIANT_HEADER` and redirects when it prepared the other.
   headers.delete(PAY_VARIANT_HEADER);
@@ -264,7 +267,7 @@ export function proxy(request: NextRequest): NextResponse {
   if (hosted) headers.set(PAY_VARIANT_HEADER, HOSTED_PAY_VARIANT);
   const checkoutCsp =
     checkoutCspHeaders(path, process.env, undefined, hosted) ??
-    accountCspHeaders(path, process.env);
+    strictPageCspHeaders(path, process.env);
   if (checkoutCsp !== null) {
     headers.delete(CSP_HEADER);
     headers.delete(CSP_REPORT_ONLY_HEADER);
