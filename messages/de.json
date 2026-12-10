@@ -594,6 +594,7 @@
     "error": {
       "addonUnavailable": "Dieses Extra ist für diese Lieferung nicht verfügbar. Bitte entfernen Sie es.",
       "countryInvalid": "Bitte wählen Sie ein Land aus der Liste.",
+      "dateGone": "Das gewählte Lieferdatum ist nicht mehr verfügbar. Bitte beginnen Sie erneut und wählen Sie ein anderes Datum.",
       "dateInvalid": "Bitte wählen Sie ein Datum im Kalender.",
       "emailInvalid": "Bitte geben Sie eine E-Mail-Adresse in der Form name@example.com ein.",
       "invalidCharacters": "Bitte entfernen Sie die Sonderzeichen aus diesem Text.",
@@ -604,8 +605,7 @@
       "summaryItem": "{field}: {message}",
       "summaryTitle": "Bitte prüfen Sie diese Angaben",
       "tooLong": "Bitte kürzen Sie den Text auf höchstens {max} Zeichen.",
-      "unable": "Wir konnten diese Bestellung nicht aufgeben. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
-      "dateGone": "Das gewählte Lieferdatum ist nicht mehr verfügbar. Bitte beginnen Sie erneut und wählen Sie ein anderes Datum."
+      "unable": "Wir konnten diese Bestellung nicht aufgeben. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut."
     },
     "expired": {
       "link": "Blumen aussuchen",
@@ -1427,7 +1427,6 @@
       "noDelivery": "Keine Lieferungen",
       "notSet": "Für diesen Tag ist keine Zahl festgelegt, daher kommen an diesem Tag keine Aufträge.",
       "range": "Die nächsten 60 Tage",
-      "shops": "Ihre Geschäfte",
       "refused": {
         "belowCommitted": "{committed, plural, one {Sie haben für diesen Tag schon # Auftrag, daher kann die Zahl nicht unter # liegen.} other {Sie haben für diesen Tag schon # Aufträge, daher kann die Zahl nicht unter # liegen.}}",
         "dayOffHasOrders": "Sie haben für diesen Tag schon Aufträge, daher kann er kein freier Tag sein. Um es zu besprechen, rufen Sie uns an: {support}."
@@ -1437,6 +1436,7 @@
       "setByYou": "Von Ihnen festgelegt",
       "setNumber": "Zahl festlegen",
       "setNumberLabel": "Zahl festlegen, {date}",
+      "shops": "Ihre Geschäfte",
       "title": "Ihre Tage",
       "usual": {
         "belowCommitted": "{committed, plural, one {Sie haben schon # Auftrag an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.} other {Sie haben schon # Aufträge an einem kommenden Tag mit Ihrer üblichen Zahl, daher kann sie nicht unter # liegen.}}",
