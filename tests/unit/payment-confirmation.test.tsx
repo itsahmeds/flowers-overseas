@@ -330,7 +330,7 @@ async function render(
   inputs: readonly ConfirmationInput[],
   options: {
     readonly locale?: LocaleCode;
-    readonly mode?: "test" | "live";
+    readonly mode?: "demo" | "test" | "live";
     readonly deliveries?: readonly ConfirmedDelivery[];
     /** The references the nudge is offered for (none by default). */
     readonly nudge?: readonly string[];
@@ -765,5 +765,73 @@ describe("the account nudge (spec 018 AC-34, AC-52; TASK-555)", () => {
     expect(html.indexOf("data-fo-account-nudge")).toBeGreaterThan(
       html.indexOf("data-fo-purchase-total"),
     );
+  });
+});
+
+describe("the recap's reduction lines (spec 050 §5.2 item 5; TASK-582)", () => {
+  const reduced = delivery(ID_1, {
+    amount: IntegerMoneySchema.parse(GBP(3631)),
+    discount: {
+      code: "POLONIA10",
+      amount: IntegerMoneySchema.parse(GBP(459)),
+    },
+    reductions: [
+      {
+        kind: "referral_friend",
+        labelKey: "checkout.reduction.friendOffer",
+        amount: IntegerMoneySchema.parse(GBP(499)),
+      },
+      {
+        kind: "store_credit",
+        labelKey: "checkout.reduction.storeCredit",
+        amount: IntegerMoneySchema.parse(GBP(1)),
+      },
+    ],
+  });
+  /** The recap's `<aside>`, where the lines sit above the total. */
+  const recap = (html: string): string =>
+    /<aside[^>]*data-fo-confirmation-recap=""[^>]*>[\s\S]*?<\/aside>/u.exec(
+      html,
+    )?.[0] ?? "";
+
+  for (const mode of ["live", "demo"] as const) {
+    it(`${mode}: the friend's offer and the store credit, each named and negative, under the discount line`, async () => {
+      const html = recap(
+        await render([input("paid")], { mode, deliveries: [reduced] }),
+      );
+      const friend =
+        /<p[^>]*data-fo-reduction-line="referral_friend"[^>]*>([\s\S]*?)<\/p>/u.exec(
+          html,
+        );
+      const credit =
+        /<p[^>]*data-fo-reduction-line="store_credit"[^>]*>([\s\S]*?)<\/p>/u.exec(
+          html,
+        );
+      // The label, then the amount taken off, each in its own span (the discount line's shape).
+      const spans = (inner: string | undefined): string[] =>
+        [...(inner ?? "").matchAll(/<span[^>]*>([^<]*)<\/span>/gu)].map(
+          (match) => match[1] ?? "",
+        );
+      expect(spans(friend?.[1])).toEqual([
+        "Welcome offer from a friend",
+        "-£4.99",
+      ]);
+      expect(spans(credit?.[1])).toEqual(["Store credit", "-£0.01"]);
+      const discountAt = html.indexOf("data-fo-discount-line");
+      expect(discountAt).toBeGreaterThan(-1);
+      expect(discountAt).toBeLessThan(html.indexOf("referral_friend"));
+      expect(html.indexOf("referral_friend")).toBeLessThan(
+        html.indexOf('data-fo-reduction-line="store_credit"'),
+      );
+      expect(
+        html.indexOf('data-fo-reduction-line="store_credit"'),
+      ).toBeLessThan(html.indexOf("£36.31"));
+      expect(text(html)).not.toMatch(NEGATIVE);
+    });
+  }
+
+  it("an order with no reduction draws no reduction line", async () => {
+    const html = await render([input("paid")]);
+    expect(html).not.toContain("data-fo-reduction-line");
   });
 });

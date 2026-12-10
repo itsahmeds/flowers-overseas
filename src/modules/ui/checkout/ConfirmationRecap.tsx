@@ -41,6 +41,15 @@ export interface ConfirmationRecapProps {
    */
   readonly discountLine?: { readonly label: ReactNode; readonly amount: Money };
   /**
+   * Spec 050 §5.2 item 5 (TASK-582): the friend's offer and the store credit, each named and drawn
+   * negative under the discount line, as the basket's summary draws them.
+   */
+  readonly reductionLines?: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly amount: Money;
+  }[];
+  /**
    * Spec 024 AC-8 (TASK-540): the date's fee as its own line ("Peak day delivery", the amount
    * charged for it), drawn above the discount; part of the total, never added to it.
    */
@@ -61,6 +70,7 @@ export function ConfirmationRecap({
   date,
   card,
   discountLine,
+  reductionLines = [],
   surchargeLine,
   total,
   note,
@@ -148,6 +158,18 @@ export function ConfirmationRecap({
           </span>
         </p>
       )}
+      {reductionLines.map((line) => (
+        <p
+          className="text-ui mt-[12px] mb-0 flex justify-between gap-[16px]"
+          data-fo-reduction-line={line.id}
+          key={line.id}
+        >
+          <span className="text-ink-2">{line.label}</span>
+          <span className="text-included font-bold [font-variant-numeric:tabular-nums]">
+            {discountAmountText(line.amount, locale)}
+          </span>
+        </p>
+      ))}
       <div
         className={`${TOTAL_ROW} border-rule mt-[16px] border-t border-solid pt-[14px]`}
       >

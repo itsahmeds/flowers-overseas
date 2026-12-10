@@ -129,6 +129,29 @@ export function surchargeLineOf(
       };
 }
 
+/**
+ * The recap's reduction lines (spec 050 §5.2 item 5, TASK-582): the friend's offer and the store
+ * credit the order was reduced by, each named by its buyer label key, drawn under the discount.
+ */
+export function reductionLinesOf(
+  delivery: ConfirmedDelivery,
+  all: Translate,
+): {
+  reductionLines: {
+    id: string;
+    label: string;
+    amount: ConfirmedDelivery["amount"];
+  }[];
+} {
+  return {
+    reductionLines: (delivery.reductions ?? []).map((reduction) => ({
+      id: reduction.kind,
+      label: all(reduction.labelKey),
+      amount: reduction.amount,
+    })),
+  };
+}
+
 export function itemDetails(
   delivery: ConfirmedDelivery,
   all: Translate,
@@ -270,6 +293,7 @@ export async function DemoConfirmation({
                     amount: only.discount.amount,
                   },
                 })}
+            {...reductionLinesOf(only, all)}
             {...(only.card === null
               ? {}
               : {

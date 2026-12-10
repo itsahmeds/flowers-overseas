@@ -68,6 +68,7 @@ import {
   H1,
   itemDetails,
   photo,
+  reductionLinesOf,
   surchargeLineOf,
   registerConfirmationState,
   type Translate,
@@ -385,6 +386,7 @@ async function SingleDelivery({
                   amount: delivery.discount.amount,
                 },
               })}
+          {...reductionLinesOf(delivery, all)}
           {...(delivery.card === null
             ? {}
             : {
