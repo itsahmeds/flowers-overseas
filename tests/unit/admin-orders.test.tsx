@@ -31,6 +31,8 @@ import type {
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 
+import type { LinePaidAmount } from "../../src/modules/orders/line-paid-amounts.ts";
+import type { OrderRefunds } from "../../src/modules/admin/order-actions/refund-state.ts";
 import type { OrderExecutor } from "../../src/modules/orders/service/executor.ts";
 import { selectOrderDetail } from "../../src/modules/orders/queries.ts";
 import {
@@ -62,6 +64,10 @@ const data = vi.hoisted(() => ({
   detailCalls: [] as { id: string; includeRecipient: boolean }[],
   views: [] as { entity: string; id: string }[],
   viewLogFails: false,
+  paidLines: [] as LinePaidAmount[],
+  paidCalls: [] as string[],
+  refunds: null as OrderRefunds | null,
+  refundReady: false,
 }));
 
 vi.mock("next/headers", () => ({
@@ -96,8 +102,8 @@ vi.mock("@/modules/admin", async (importOriginal) => {
       permission: Parameters<typeof actual.requirePermission>[0],
     ) => actual.requirePermission(permission, { session }),
     adminRequestId: () => Promise.resolve("request-1"),
-    // Spec 020a's Actions card reads the refund state (TASK-358); none in these fixtures.
-    orderRefunds: () => Promise.resolve(null),
+    // Spec 020a's Actions card reads the refund state (TASK-358); none unless a test sets one.
+    orderRefunds: () => Promise.resolve(data.refunds),
     // Spec 020a's action history (TASK-361); none in these fixtures (TASK-522).
     orderActionHistory: () => Promise.resolve(null),
     logAdminRead: (_actor: unknown, entity: string, id: string) => {
@@ -133,6 +139,16 @@ vi.mock("@/modules/risk", async (importOriginal) => ({
     Promise.resolve({ assessment: null, review: null }),
 }));
 
+// The refund dialogs need the card provider's keys (TASK-361); none unless a test says so.
+vi.mock("@/modules/payments", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/modules/payments")>();
+  return {
+    ...actual,
+    adminRefundDeps: () =>
+      data.refundReady ? { provider: { name: "fake" } } : null,
+  };
+});
+
 vi.mock("@/modules/orders/routing/jobs", () => ({
   rerouteCandidates: () => Promise.resolve([]),
   noPartnerGrace: () => Promise.resolve(null),
@@ -159,6 +175,11 @@ vi.mock("@/modules/orders", async (importOriginal) => {
       return Promise.resolve(data.items);
     },
     countOrdersForAdmin: () => Promise.resolve(data.total),
+    // Spec 047's paid amount per line, the partial refund's suggestions (TASK-580, TASK-611).
+    linePaidAmounts: (orderId: string) => {
+      data.paidCalls.push(orderId);
+      return Promise.resolve(data.paidLines);
+    },
     orderQueueFilterOptions: () =>
       Promise.resolve({
         statuses: ["placed", "routed"],
@@ -203,6 +224,29 @@ function item(
   };
 }
 
+const BOUQUET_LINE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const VASE_LINE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+/** The fixture's lines as `linePaidAmounts` reads them; with no code each paid amount is its price. */
+function paidLines(vasePaidMinor = 3_500): LinePaidAmount[] {
+  return [
+    {
+      lineId: BOUQUET_LINE,
+      kind: "product",
+      paidMinor: 22_900,
+      currency: "PLN",
+      vatRateBp: 800,
+    },
+    {
+      lineId: VASE_LINE,
+      kind: "addon",
+      paidMinor: vasePaidMinor,
+      currency: "PLN",
+      vatRateBp: 2_300,
+    },
+  ];
+}
+
 const RECIPIENT_NAME = "Anna Kowalska";
 const RECIPIENT_PHONE = "+48221234567";
 const RECIPIENT_STREET = "ul. Marszałkowska 10/5";
@@ -227,7 +271,7 @@ function detail(mode: "demo" | "live" = "demo"): AdminOrderDetail {
     ],
     lines: [
       {
-        lineId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        lineId: BOUQUET_LINE,
         kind: "product",
         name: "Amber Hour",
         tierKey: "stems_18",
@@ -237,7 +281,7 @@ function detail(mode: "demo" | "live" = "demo"): AdminOrderDetail {
         vatRateBp: 800,
       },
       {
-        lineId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        lineId: VASE_LINE,
         kind: "addon",
         name: "Vase",
         tierKey: null,
@@ -375,6 +419,10 @@ beforeEach(() => {
   data.detailCalls.length = 0;
   data.views.length = 0;
   data.viewLogFails = false;
+  data.paidLines = paidLines();
+  data.paidCalls.length = 0;
+  data.refunds = null;
+  data.refundReady = false;
 });
 
 describe("the queue's query string", () => {
@@ -687,6 +735,26 @@ describe("/admin/orders/[id] (AC-13, AC-19)", () => {
     const html = await renderDetail(DEMO_ID);
     expect(html).toContain("No payment yet.");
     expect(html).not.toContain("border-dashed");
+  });
+
+  it("suggests a missing add-on's paid amount, not its list price, as a partial refund (TASK-580)", async () => {
+    data.detail = detail("live");
+    // A code took PLN 5.00 off the vase: PLN 35.00 listed, PLN 30.00 paid.
+    data.paidLines = paidLines(3_000);
+    data.refunds = {
+      capturedMinor: 26_400n,
+      remainingMinor: 26_400n,
+      refundInFlight: false,
+      currencyCode: "PLN",
+      refunds: [],
+    };
+    data.refundReady = true;
+    const html = await renderDetail(DEMO_ID);
+    expect(data.paidCalls).toEqual([DEMO_ID]);
+    const dialog = html.slice(html.indexOf('id="order-action-refund-partial"'));
+    expect(dialog).toMatch(
+      /Add-on missing · Vase <b[^>]*>PLN\u00a030\.00<\/b>/u,
+    );
   });
 });
 

@@ -41,11 +41,19 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: reproduced (4 red on main 796d1cc36), mock and paid-amount test added, 252 green; PR #795.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Finding UNIT-1 was real: on main 796d1cc36 the four detail tests failed with a `ZodError` from
+`src/lib/env.client.ts`, reached because the `@/modules/orders` mock had no `linePaidAmounts`. PR
+[#795](https://github.com/itsahmeds/flowers-overseas/pull/795) changes only
+`tests/unit/admin-orders.test.tsx`: `linePaidAmounts` is mocked beside the other order queries
+(the fixture's lines, no code, so paid = price), `orderRefunds` and payments' `adminRefundDeps`
+read per-test state with the old defaults, and one new unit test shows the partial refund's
+"Add-on missing · Vase" chip at the paid PLN 30.00, not the PLN 35.00 list price (red when
+`actions-data.ts` is mutated to the list price). Unit: 252 passed in the file (was 247 passed, 4
+failed). The page was right and is unchanged. No carry-forwards.
