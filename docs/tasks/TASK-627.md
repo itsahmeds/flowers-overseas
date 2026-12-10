@@ -37,7 +37,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: worktree `../fo-wt-627` on `task/TASK-627-pdp-message-buttons`; BUILD-1 re-proved on main (`ProductPage.tsx`: the textarea has no `name` and sits after the buy buttons outside the form; preview renders "Add to basket"; the form is GET). Next: start route `cardMessage`, select route, page order, tests.
 
 ## Result
 
