@@ -151,11 +151,14 @@ describe("the search site link and the header model (AC-34)", () => {
     }
   });
 
-  it("reserves the two-row header: 122 on a phone, 114 from md at every width (AC-41, AC-42)", () => {
+  it("reserves the two-row header: 122 on a phone, 113 from md at every width (AC-41, AC-42)", () => {
+    // From `md`: the 64 px row, the 48 px item row with its top rule inside it (border-box,
+    // `chrome-desktop.dc.html` `.sx-r2`) and the header's bottom rule (spec 045 §14
+    // A-founder-2026-11-08a item 2's fallback; TASK-604 measured 113 in the build).
     expect(HEADER_STICKY_HEIGHTS).toEqual({
       phone: 122,
-      mobile: 114,
-      desktop: 114,
+      mobile: 113,
+      desktop: 113,
     });
     expect(HEADER_BAND_HEIGHTS.searchPhone).toBe(56);
     expect(
@@ -166,7 +169,6 @@ describe("the search site link and the header model (AC-34)", () => {
     ).toBe(HEADER_STICKY_HEIGHTS.phone);
     expect(
       HEADER_BAND_HEIGHTS.mastheadDesktop +
-        1 +
         HEADER_BAND_HEIGHTS.categoryMobile +
         1,
     ).toBe(HEADER_STICKY_HEIGHTS.desktop);

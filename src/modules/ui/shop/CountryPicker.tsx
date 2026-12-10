@@ -231,8 +231,14 @@ export function CountryPicker({
             placeholder={searchLabel}
             defaultValue={typed}
             // `fo-country-field` (and its phone half) live in `globals.css`: the header draws this
-            // field twice in every banner (spec 004 AC-103).
-            className={`fo-country-field placeholder:text-ink-3${home ? "fo-country-field-phone" : ""}`}
+            // field twice in every banner (spec 004 AC-103). Two whole strings, not a template:
+            // the class sorter trims a leading space inside a literal, which once joined the
+            // phone half to the placeholder colour (TASK-616).
+            className={
+              home
+                ? "fo-country-field placeholder:text-ink-3 fo-country-field-phone"
+                : "fo-country-field placeholder:text-ink-3"
+            }
           />
         </div>
         <button

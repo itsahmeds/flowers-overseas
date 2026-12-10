@@ -729,11 +729,12 @@ describe("the rendered header (AC-7, AC-14)", () => {
       categoryMobile: 48,
       searchPhone: 56,
     });
-    // The sticky part: 64 + 1 + 56 + 1 on a phone, 64 + 1 + 48 + 1 from `md` at every width.
+    // The sticky part: 64 + 1 + 56 + 1 on a phone; from `md` at every width 64 + 48 (the item
+    // row's top rule inside it, border-box) + 1, as `chrome-desktop.dc.html` draws (TASK-604).
     expect(HEADER_STICKY_HEIGHTS).toEqual({
       phone: 122,
-      mobile: 114,
-      desktop: 114,
+      mobile: 113,
+      desktop: 113,
     });
   });
 

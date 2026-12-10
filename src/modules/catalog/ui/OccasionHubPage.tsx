@@ -143,7 +143,7 @@ export function OccasionHubPage({ view }: OccasionHubPageProps): ReactElement {
         {dates.length === 0 ? null : (
           <section
             aria-labelledby="hub-dates-heading"
-            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:grid-cols-[4fr_7fr] md:pt-(--section-fluid)"
+            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:pt-(--section-fluid) lg:grid-cols-[4fr_7fr]"
             data-fo-hub-dates={dates.length}
             data-fo-reveal=""
           >
@@ -175,7 +175,7 @@ export function OccasionHubPage({ view }: OccasionHubPageProps): ReactElement {
              (Birthday), "What people send" on every occasion hub (open item (iii)). */
           <section
             aria-labelledby="hub-about-heading"
-            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:grid-cols-[4fr_7fr] md:pt-(--section-fluid)"
+            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:pt-(--section-fluid) lg:grid-cols-[4fr_7fr]"
             data-fo-hub-about
             data-fo-reveal=""
           >
