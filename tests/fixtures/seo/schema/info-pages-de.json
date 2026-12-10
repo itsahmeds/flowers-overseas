@@ -114,10 +114,10 @@
             },
             {
               "@type": "Question",
-              "name": "Can I send flowers to a hospital or a funeral?",
+              "name": "Kann ich Blumen in ein Krankenhaus oder zu einer Beerdigung senden?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes, with care. Many hospitals do not allow flowers on wards, so check first and give the reception's address. For a funeral, put the name of the funeral home or church and the time of the service in the note to the florist."
+                "text": "Ja, mit Bedacht. Viele Krankenhäuser erlauben keine Blumen auf den Stationen. Fragen Sie deshalb vorher nach und geben Sie die Adresse des Empfangs an. Für eine Beerdigung schreiben Sie den Namen des Bestattungsinstituts oder der Kirche und die Uhrzeit der Trauerfeier in den Hinweis für die Lieferung."
               }
             },
             {
