@@ -11,6 +11,7 @@
  */
 import { CATALOGUE_IMPORT_LIMITS } from "@/config/catalogue-import";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { sameOrigin } from "@/lib/auth/surface";
 import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import { readCapped } from "@/lib/read-capped";
 import {
@@ -51,6 +52,9 @@ function refused(refusal: FileRefusal): Response {
 
 export async function POST(request: Request): Promise<Response> {
   const session = await requirePermission("catalogue.edit");
+  if (!sameOrigin(request)) {
+    return new Response(null, { status: 403, headers: HEADERS });
+  }
   const body = await readCapped(
     request,
     CATALOGUE_IMPORT_LIMITS.maxBytes + ENVELOPE_BYTES,

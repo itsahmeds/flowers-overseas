@@ -412,6 +412,11 @@ describe("next.config.ts wiring", () => {
     expect(source).toContain('"src/lib/csp-cache-handler.ts"');
   });
 
+  // SEC-7 (TASK-590): Next sends `X-Powered-By: Next.js` unless the config turns it off.
+  it("sends no X-Powered-By header", () => {
+    expect(source).toMatch(/^ {2}poweredByHeader: false,$/mu);
+  });
+
   it("passes the consent bootstrap's hash and the GA4 gate (TASK-050)", () => {
     expect(source).toContain("inlineHashes: [consentBootstrapHash()]");
     expect(source).not.toContain("inlineHashes: []");

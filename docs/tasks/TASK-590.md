@@ -66,7 +66,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: all three findings re-proved on main and fixed with red-then-green tests (SEC-4 page + POST, SEC-5 four handlers, SEC-7 config). Next: cheap gates, codebase map, PR.
 
 ## Result
 

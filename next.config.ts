@@ -179,6 +179,9 @@ const headerRules = [
 ];
 
 const nextConfig: NextConfig = {
+  // No `X-Powered-By: Next.js` on any response: naming the framework only helps match the next
+  // advisory to this site (spec 004 §5.2 security headers; TASK-590, finding SEC-7).
+  poweredByHeader: false,
   // The FX snapshot `scripts/build.ts` fetched for this build (spec 005 §14 A7 Corrected 2;
   // TASK-181), inlined into the bundle so `process.env.FX_BUILD_SNAPSHOT` in
   // `src/modules/catalog/static/index.ts` is a constant in the running deployment: no request

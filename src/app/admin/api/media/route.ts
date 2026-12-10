@@ -13,6 +13,7 @@
  */
 import { MEDIA_UPLOAD_CONFIG } from "@/config/media-upload";
 import { ADMIN_CACHE_HEADER, ADMIN_ROBOTS_HEADER } from "@/lib/admin-headers";
+import { sameOrigin } from "@/lib/auth/surface";
 import { BytesSchema, type UploadForm, UploadFormSchema } from "@/lib/boundary";
 import {
   type UploadResult,
@@ -90,6 +91,9 @@ function answer(request: Request, result: UploadResult): Response {
 
 export async function POST(request: Request): Promise<Response> {
   const session = await requirePermission("media.upload");
+  if (!sameOrigin(request)) {
+    return new Response(null, { status: 403, headers: HEADERS });
+  }
   const declared = Number(request.headers.get("content-length") ?? "");
   if (Number.isFinite(declared) && declared > LIMIT) {
     await request.body?.cancel();
