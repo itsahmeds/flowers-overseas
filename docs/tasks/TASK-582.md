@@ -45,10 +45,11 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: finding re-proved on main (`confirmationFor` joined `order_discount` only; no recap drew `checkout.reduction.*`). Fix, unit tests (red then green) and an integration assertion committed; next: gates, PR.
+- 2026-12-10: cheap gates 0, PR #774 opened, row in_review.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+The finding was real on main (d53319c39): `confirmationFor` joined `order_discount` only and no recap drew `checkout.reduction.*`. PR #774 reads each delivery's `order_reduction` rows (`confirmedReductions`, friend's offer then credit, label keys from spec 050 §5.2 item 5, integer minor units in the order's currency) and draws them under the discount line in the demo and paid recaps through a new `reductionLines` prop on `ConfirmationRecap`. Declared deviation from Only touch: `PaymentConfirmation.tsx` (one spread) and `src/modules/ui/checkout/ConfirmationRecap.tsx` (the prop), because the live recap is drawn there; plus one assertion in `tests/integration/checkout-referrals.test.ts`. Tests: unit 4 cases in `checkout-confirmation.test.ts`, 3 in `payment-confirmation.test.tsx` (red before, green after; 5 mutations each red); integration 1 assertion (CI, no local DB). No new copy keys, no migration. Not built here, left as they were: the multi-delivery confirmation cards draw no discount or reduction line (only each delivery's amount), matching today's discount behaviour; the B1 email's reduction line is outside this brief.
