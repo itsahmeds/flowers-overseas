@@ -77,10 +77,13 @@ export function ConfirmationRecap({
 }: ConfirmationRecapProps): ReactElement {
   const titleId = `${id}-title`;
   // AC-37: the term and its value side by side while the value keeps 8 rem, the value under the
-  // term below that (a 390 px screen at 200 % zoom); a long word in it breaks, never the page.
+  // term below that (a 390 px screen at 200 % zoom); a long word in the value breaks, never the
+  // page. The term is the board's 96 px column (`.s10-rcpt`) at least, and grows to its own word
+  // rather than break inside it: the checkout's `<main>` sets `overflow-wrap: anywhere`, which
+  // split the pl "ODBIORCA" in a 70 px column (TASK-620).
   const row = "text-ui flex flex-wrap gap-x-[12px] gap-y-[2px]";
   const term =
-    "text-ink-3 w-[70px] flex-none pt-[3px] text-xs font-bold tracking-[0.1em] uppercase";
+    "text-ink-3 flex-none [min-inline-size:96px] pt-[3px] text-xs font-bold tracking-[0.1em] uppercase [overflow-wrap:normal]";
   const value = "m-0 min-w-[min(8rem,100%)] flex-1 [overflow-wrap:anywhere]";
   return (
     <aside

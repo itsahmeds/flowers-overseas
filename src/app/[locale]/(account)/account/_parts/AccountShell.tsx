@@ -36,8 +36,10 @@ const NAV_KEY = {
   privacy: "nav.privacy",
 } as const satisfies Record<AccountPage, string>;
 
+// On a phone each item keeps its words on one line (the board's chip, `white-space: nowrap`):
+// squeezed into 390 px they wrapped, and the pl "Wyloguj się" ran off the edge (TASK-620).
 const ITEM = [
-  "text-ink inline-flex min-h-(--target-min) items-center rounded-full px-[14px] text-ui no-underline",
+  "text-ink inline-flex min-h-(--target-min) items-center rounded-full px-[14px] text-ui no-underline max-lg:whitespace-nowrap",
   "lg:w-full lg:rounded-field lg:px-[14px]",
   "focus-visible:outline-focus focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px] focus-visible:outline-solid",
 ].join(" ");
@@ -73,13 +75,15 @@ export async function AccountShell({
   return (
     <main className={`${PAGE_FRAME} pb-[56px]`} data-fo-account="" id="main">
       <div className="grid items-start gap-[20px] pt-[16px] lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-[48px] lg:pt-[36px]">
+        {/* On a phone the list is the board's scrolling row of chips (`.M .ac-nav ul`): the list
+            scrolls, padded by the gutter, and no item shrinks. */}
         <nav
           aria-label={auth("account.title")}
-          className="max-lg:-mx-(--gutter-s) max-lg:overflow-x-auto max-lg:px-(--gutter-s)"
+          className="max-lg:-mx-(--gutter-s)"
         >
-          <ul className="m-0 flex list-none gap-[8px] p-0 lg:grid lg:gap-[4px]">
+          <ul className="m-0 flex list-none gap-[8px] p-0 max-lg:[scrollbar-width:none] max-lg:overflow-x-auto max-lg:px-(--gutter-s) max-lg:[padding-block:2px_6px] lg:grid lg:gap-[4px]">
             {links.map((link) => (
-              <li key={link.page}>
+              <li className="max-lg:flex-none" key={link.page}>
                 <a
                   aria-current={current === link.page ? "page" : undefined}
                   className={`${ITEM} ${current === link.page ? CURRENT : ""}`}
@@ -89,7 +93,7 @@ export async function AccountShell({
                 </a>
               </li>
             ))}
-            <li>
+            <li className="max-lg:flex-none">
               <form action={BUYER_AUTH_PATHS.signOut} method="post">
                 <input name="locale" type="hidden" value={locale} />
                 <button className={BUTTON} type="submit">

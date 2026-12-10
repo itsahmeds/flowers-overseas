@@ -39,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main from the TASK-618 baselines (`checkout-pl-confirmation` shows "ODBIORC / A"; `sign-in-pl-details-emails-mobile` shows "Wyloguj / się" clipped). Tests first in `c9bbf85` (e2e: recap labels one line; new `tests/e2e/account-nav-fit.spec.ts`), red run 48506304536 dispatched on that commit. Fix, runbook §1.2 and §2.1 next; then a baseline run with the fix.
 
 ## Result
 
