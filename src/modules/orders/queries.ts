@@ -39,7 +39,7 @@ import { withAdminContext, withDbContext } from "@/lib/db";
 import { drizzleExecutor, type OrderExecutor } from "./service/executor";
 import { OrderModeSchema } from "./service/events";
 import { RecipientSnapshotSchema, VatSplitSchema } from "./service/place";
-import { orderReference } from "./service/reference";
+import { ORDER_REFERENCE_PATTERN, orderReference } from "./service/reference";
 
 /** The buyer-visible projections of spec 002 A6.4 (`order_status.buyer_projection`). */
 export const BUYER_STATUSES = [
@@ -122,6 +122,8 @@ export const OrderQueueFilterSchema = z
     deliveryTo: IsoDate.optional(),
     createdFrom: IsoDate.optional(),
     createdTo: IsoDate.optional(),
+    /** One order by its reference `FO-XXXX-XXXX` (admin's "Find an order", TASK-597). */
+    reference: z.string().regex(ORDER_REFERENCE_PATTERN).optional(),
     timeZone: ZoneNameSchema.default("UTC"),
     page: z.number().int().positive().default(1),
   })
@@ -222,6 +224,10 @@ function queueConditions(
   parsed: z.output<typeof OrderQueueFilterSchema>,
 ): SQL[] {
   const conditions: SQL[] = [sql`true`];
+  if (parsed.reference !== undefined) {
+    // The expression of the unique index `order_reference_idx` (migration 0013), so one probe.
+    conditions.push(sql`public.order_reference(o.id) = ${parsed.reference}`);
+  }
   if (parsed.status !== undefined) {
     conditions.push(sql`o.status = ${parsed.status}`);
   }
