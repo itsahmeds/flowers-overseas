@@ -41,6 +41,7 @@ import {
 } from "@/lib/command-tags";
 import type { AdminContextInput, DbTransaction } from "@/lib/db";
 import { appEnvironment, type DeploymentEnvironment } from "@/lib/env.schema";
+import { PageParamSchema, type Pager, pager } from "@/lib/paging";
 import {
   type DatedRates,
   type MarginView,
@@ -1304,17 +1305,64 @@ export const CatalogueListFilterSchema = z
     status: z.enum(["draft", "active", "retired"]).optional().catch(undefined),
     type: z.enum(productTypes).optional().catch(undefined),
     source: z.enum(["seed", "real"]).optional().catch(undefined),
+    /** A SKU or a part of the English name, any case (TASK-596). */
+    q: z.string().trim().min(1).max(80).optional().catch(undefined),
+    page: PageParamSchema,
   })
-  .catch({});
+  .catch({ page: 1 });
 export type CatalogueListFilter = z.infer<typeof CatalogueListFilterSchema>;
 
-/** `/admin/catalogue/products`: every product, newest first, with the filters applied. */
+/** Products per page of `/admin/catalogue/products` (TASK-596). */
+export const CATALOGUE_PAGE_SIZE = 50;
+
+/** The whole catalogue's counts, the header's line; the filters change none of them. */
+export interface CatalogueCounts {
+  readonly products: number;
+  readonly florist: number;
+  readonly seed: number;
+}
+
+export interface CatalogueListView {
+  readonly rows: readonly CatalogueListRow[];
+  readonly counts: CatalogueCounts;
+  /** The page shown of the products the filters match. */
+  readonly pager: Pager;
+}
+
+/**
+ * `/admin/catalogue/products`: one page of the products, newest first, with the filters applied,
+ * and the whole catalogue's counts. One aggregate read gives every count and the filtered total,
+ * then one read fetches the page; nothing reads the catalogue twice (TASK-596, ADM-17).
+ */
 export async function catalogueList(
   actor: CatalogueActor,
   filter: CatalogueListFilter,
   run: AdminRunner = adminRunner,
-): Promise<readonly CatalogueListRow[]> {
+): Promise<CatalogueListView> {
+  const from = sql`FROM product p
+        LEFT JOIN product_translation t ON t.product_id = p.id AND t.locale_code = 'en'`;
+  const matches = sql`(${filter.status ?? null}::text IS NULL OR p.status = ${filter.status ?? null})
+         AND (${filter.type ?? null}::text IS NULL OR p.product_type = ${filter.type ?? null})
+         AND (${filter.source ?? null}::text IS NULL OR p.source = ${filter.source ?? null})
+         AND (${filter.q ?? null}::text IS NULL
+              OR strpos(lower(p.sku), lower(${filter.q ?? null})) > 0
+              OR strpos(lower(coalesce(t.name, '')), lower(${filter.q ?? null})) > 0)`;
   return run(context(actor, CATALOGUE_ACTIONS.list), async (db) => {
+    const [counted] = await db.execute<{
+      products: number;
+      florist: number;
+      seed: number;
+      matched: number;
+    }>(sql`
+      SELECT count(*)::int AS products,
+             count(*) FILTER (WHERE EXISTS (
+               SELECT 1 FROM partner_catalog_mapping m
+                 JOIN fulfillment_partner fp ON fp.id = m.partner_id
+                WHERE m.product_id = p.id AND fp.status <> 'demo'))::int AS florist,
+             count(*) FILTER (WHERE p.source = 'seed')::int AS seed,
+             count(*) FILTER (WHERE ${matches})::int AS matched
+        ${from}`);
+    const page = pager(filter.page, CATALOGUE_PAGE_SIZE, counted?.matched ?? 0);
     const rows = await db.execute<{
       id: string;
       sku: string;
@@ -1334,23 +1382,29 @@ export async function catalogueList(
               WHERE m.product_id = p.id AND fp.status <> 'demo') AS florists,
              (SELECT array_agg(locale_code ORDER BY locale_code) FROM product_translation
                WHERE product_id = p.id) AS locales
-        FROM product p
-        LEFT JOIN product_translation t ON t.product_id = p.id AND t.locale_code = 'en'
-       WHERE (${filter.status ?? null}::text IS NULL OR p.status = ${filter.status ?? null})
-         AND (${filter.type ?? null}::text IS NULL OR p.product_type = ${filter.type ?? null})
-         AND (${filter.source ?? null}::text IS NULL OR p.source = ${filter.source ?? null})
-       ORDER BY p.created_at DESC, p.sku`);
-    return rows.map((row) => ({
-      id: row.id,
-      sku: row.sku,
-      name: row.name,
-      productType: z.enum(productTypes).parse(row.type),
-      status: z.enum(["draft", "active", "retired"]).parse(row.status),
-      source: row.source,
-      pricedIn: row.priced,
-      florists: row.florists ?? [],
-      copyLocales: row.locales ?? [],
-    }));
+        ${from}
+       WHERE ${matches}
+       ORDER BY p.created_at DESC, p.sku
+       LIMIT ${page.limit} OFFSET ${page.offset}`);
+    return {
+      rows: rows.map((row) => ({
+        id: row.id,
+        sku: row.sku,
+        name: row.name,
+        productType: z.enum(productTypes).parse(row.type),
+        status: z.enum(["draft", "active", "retired"]).parse(row.status),
+        source: row.source,
+        pricedIn: row.priced,
+        florists: row.florists ?? [],
+        copyLocales: row.locales ?? [],
+      })),
+      counts: {
+        products: counted?.products ?? 0,
+        florist: counted?.florist ?? 0,
+        seed: counted?.seed ?? 0,
+      },
+      pager: page,
+    };
   });
 }
 

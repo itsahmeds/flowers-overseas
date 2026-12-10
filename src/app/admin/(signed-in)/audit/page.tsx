@@ -3,9 +3,10 @@
  * @spec 012
  *
  * Admin only (`audit.read`). Reads `audit_log` through `listAuditEntries` with the filters of the
- * query string (entity, actor, action, date in the viewer's zone); `open` expands one row to its
- * before/after diff, where a masked personal value renders as "changed" on both sides and never as
- * a value (AC-11). A GET form and links only, so the page ships no client JavaScript. Artboards
+ * query string (entity, one row of it by id, actor, action, date in the viewer's zone), a hundred
+ * rows a page with "{first} to {last} of {total}" and links to the other pages (TASK-596); `open`
+ * expands one row to its before/after diff, where a masked personal value renders as "changed" on
+ * both sides and never as a value (AC-11). A GET form and links only, so the page ships no client JavaScript. Artboards
  * `admin-audit-desktop.dc.html` (table) and `admin-audit-mobile.dc.html` (cards, filters in a
  * disclosure).
  */
@@ -13,7 +14,6 @@ import type { ReactElement, ReactNode } from "react";
 
 import {
   AUDIT_ENTITIES,
-  AUDIT_PAGE_SIZE,
   type AuditEntry,
   AuditFilterSchema,
   type AuditFilter,
@@ -42,6 +42,7 @@ import {
   AdminFilterDisclosure,
   AdminFilterSelect,
   AdminFilterSubmit,
+  AdminFilterText,
   AdminNote,
   AdminRow,
   AdminSecondLine,
@@ -50,18 +51,36 @@ import {
 } from "@/modules/ui/admin/AdminData";
 
 import { AdminFrame } from "../frame";
+import { AdminListPager } from "../list-pager";
 
-/** `/admin/audit` with `filter`'s values, and `open` set to `openId` (or cleared). */
-function auditHref(filter: AuditFilter, openId: string | undefined): string {
+/** `/admin/audit` with `filter`'s values, `open` set to `openId` (or cleared), on page `page`. */
+function auditHref(
+  filter: AuditFilter,
+  openId: string | undefined,
+  page: number,
+): string {
   const params = new URLSearchParams();
-  for (const key of ["entity", "actor", "action", "from", "to"] as const) {
+  for (const key of [
+    "entity",
+    "entityId",
+    "actor",
+    "action",
+    "from",
+    "to",
+  ] as const) {
     const value = filter[key];
     if (value !== undefined) params.set(key, value);
   }
   if (openId !== undefined) params.set("open", openId);
+  if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query === "" ? "/admin/audit" : `/admin/audit?${query}`;
 }
+
+/** The entity filter's options, by name: every table and view the log can name. */
+const ENTITY_OPTIONS = [...AUDIT_ENTITIES]
+  .sort()
+  .map((entity) => ({ value: entity, label: entity }));
 
 function Filters({
   filter,
@@ -83,11 +102,15 @@ function Filters({
         name="entity"
         label={adminT("admin.audit.entity")}
         anyLabel={adminT("admin.audit.entityAny")}
-        options={AUDIT_ENTITIES.map((entity) => ({
-          value: entity,
-          label: entity,
-        }))}
+        options={ENTITY_OPTIONS}
         value={filter.entity}
+        stacked={stacked}
+      />
+      <AdminFilterText
+        id={`${idPrefix}-entity-id`}
+        name="entityId"
+        label={adminT("admin.audit.entityId")}
+        value={filter.entityId}
         stacked={stacked}
       />
       <AdminFilterSelect
@@ -164,7 +187,7 @@ export default async function AdminAuditPage({
   const session = await requireAdminPage("audit.read");
   const filter = parseAuditFilter(AuditFilterSchema.parse(await searchParams));
   const actor = { userId: session.userId, requestId: await adminRequestId() };
-  const [entries, options] = await Promise.all([
+  const [{ entries, pager }, options] = await Promise.all([
     listAuditEntries(actor, filter, session.timeZone),
     auditFilterOptions(actor),
   ]);
@@ -175,6 +198,7 @@ export default async function AdminAuditPage({
     entry.before !== null || entry.after !== null;
   const activeFilters = [
     filter.entity,
+    filter.entityId,
     filter.actor,
     filter.action,
     filter.from ?? filter.to,
@@ -257,6 +281,7 @@ export default async function AdminAuditPage({
                             href={auditHref(
                               filter,
                               open ? undefined : entry.id,
+                              pager.page,
                             )}
                           >
                             {open
@@ -292,7 +317,7 @@ export default async function AdminAuditPage({
                       highlight={open}
                       {...(open || !hasValues(entry)
                         ? {}
-                        : { href: auditHref(filter, entry.id) })}
+                        : { href: auditHref(filter, entry.id, pager.page) })}
                       line1={
                         <>
                           <AdminCode>{entry.action}</AdminCode>
@@ -324,11 +349,10 @@ export default async function AdminAuditPage({
                 })}
               </AdminCardRows>
             </div>
-            {entries.length === AUDIT_PAGE_SIZE ? (
-              <p className="text-ink-3 text-[13px]">
-                {adminT("admin.audit.newest", { count: AUDIT_PAGE_SIZE })}
-              </p>
-            ) : null}
+            <AdminListPager
+              pager={pager}
+              href={(page) => auditHref(filter, undefined, page)}
+            />
           </>
         )}
       </div>

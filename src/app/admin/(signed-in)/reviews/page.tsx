@@ -1,5 +1,5 @@
 /**
- * @purpose GET /admin/reviews: the reviews queue, oldest first, and the exit-metric average (022a AC-16, AC-20)
+ * @purpose GET /admin/reviews: the reviews queue, oldest first, 50 a page, and the exit-metric average (022a AC-16, AC-20)
  * @spec 022a
  *
  * `reviews.moderate` (admin, ops); every other role gets spec 012's "Not for your role" page (403,
@@ -12,6 +12,7 @@
 import type { ReactElement } from "react";
 
 import { REVIEW_PENDING_ALERT_HOURS } from "@/config/reviews";
+import { pageHref } from "@/lib/paging";
 import {
   adminRequestId,
   adminT,
@@ -44,6 +45,7 @@ import {
 import { AdminCard, AdminRefLink } from "@/modules/ui/admin/AdminRecord";
 
 import { AdminFrame } from "../frame";
+import { AdminListPager } from "../list-pager";
 import { adminRead, at, average, waitedHours } from "./view";
 
 interface Props {
@@ -56,15 +58,16 @@ export default async function AdminReviewsPage({
   const session = await requireAdminPage("reviews.moderate");
   const now = new Date();
   const filter = QueueFilterSchema.parse(await searchParams);
-  const { items, counts, metric } = await adminRead(
+  const { queue, counts, metric } = await adminRead(
     session.userId,
     await adminRequestId(),
     async (executor) => ({
-      items: await reviewQueue(executor, filter),
+      queue: await reviewQueue(executor, filter),
       counts: await queueCounts(executor),
       metric: await exitMetric(executor),
     }),
   );
+  const { items } = queue;
   const zone = zoneCity(session.timeZone);
   const href = (status: string) => `/admin/reviews?status=${status}`;
   const comment = (item: (typeof items)[number]) =>
@@ -215,6 +218,23 @@ export default async function AdminReviewsPage({
               </div>
             </>
           )}
+          <AdminListPager
+            pager={queue.pager}
+            href={(page) =>
+              pageHref(
+                "/admin/reviews",
+                {
+                  status: filter.status,
+                  rating:
+                    filter.rating === undefined
+                      ? undefined
+                      : String(filter.rating),
+                  country: filter.country,
+                },
+                page,
+              )
+            }
+          />
           <p className="text-ink-3 m-0 text-[13px]">
             {adminT("admin.reviews.queueNote")}
           </p>

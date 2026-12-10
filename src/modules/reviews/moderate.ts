@@ -21,6 +21,7 @@ import {
   REVIEW_PENDING_ALERT_HOURS,
   REVIEW_TEXT_MAX_CHARACTERS,
 } from "@/config/reviews";
+import { PageParamSchema, type Pager, pager } from "@/lib/paging";
 import type { OrderExecutor } from "@/modules/orders";
 
 /** Withholding reasons: the text is hidden, the stars stay public and counted. */
@@ -188,9 +189,16 @@ export const QueueFilterSchema = z
       .regex(/^[A-Z]{2}$/u)
       .optional()
       .catch(undefined),
+    page: PageParamSchema,
   })
   .strip();
-export type QueueFilter = z.infer<typeof QueueFilterSchema>;
+/** The queue's filters; `page` is 1 when absent. */
+export type QueueFilter = Omit<z.infer<typeof QueueFilterSchema>, "page"> & {
+  readonly page?: number;
+};
+
+/** Reviews per page of the queue (TASK-596: a pager, never a silent cap). */
+export const REVIEW_QUEUE_PAGE_SIZE = 50;
 
 const QueueRow = z.object({
   id: z.uuid(),
@@ -220,23 +228,43 @@ function statusClause(status: QueueStatus) {
   }
 }
 
-/** The queue: oldest first (AC-16), first-party only, no text and no name read. */
+function queueWhere(filter: QueueFilter) {
+  return sql`r.source = 'internal' AND ${statusClause(filter.status)}
+      ${filter.rating === undefined ? sql`` : sql`AND r.rating = ${filter.rating}`}
+      ${filter.country === undefined ? sql`` : sql`AND c.iso2 = ${filter.country}`}`;
+}
+
+/** One page of the queue and where it sits in the list. */
+export interface QueuePage {
+  readonly items: readonly QueueItem[];
+  readonly pager: Pager;
+}
+
+/**
+ * One page of the queue: oldest first (AC-16), first-party only, no text and no name read. The
+ * filtered rows are counted first, so the page says how many there are and offers the rest.
+ */
 export async function reviewQueue(
   executor: OrderExecutor,
   filter: QueueFilter,
-  limit = 100,
-): Promise<QueueItem[]> {
+  size = REVIEW_QUEUE_PAGE_SIZE,
+): Promise<QueuePage> {
+  const from = sql`FROM review r LEFT JOIN country c ON c.id = r.destination_country_id`;
+  const [counted] = await executor.execute(sql`
+    SELECT count(*) AS total ${from} WHERE ${queueWhere(filter)}`);
+  const total = z
+    .object({ total: z.coerce.number().int().nonnegative() })
+    .parse(counted).total;
+  const page = pager(filter.page ?? 1, size, total);
   const rows = await executor.execute(sql`
     SELECT r.id, r.order_id, r.rating, (r.text IS NOT NULL) AS has_text,
            (r.display_name IS NOT NULL) AS named, c.iso2, r.moderation_status,
            r.text_visible, r.created_at
-    FROM review r LEFT JOIN country c ON c.id = r.destination_country_id
-    WHERE r.source = 'internal' AND ${statusClause(filter.status)}
-      ${filter.rating === undefined ? sql`` : sql`AND r.rating = ${filter.rating}`}
-      ${filter.country === undefined ? sql`` : sql`AND c.iso2 = ${filter.country}`}
+    ${from}
+    WHERE ${queueWhere(filter)}
     ORDER BY r.created_at, r.id
-    LIMIT ${limit}`);
-  return rows.map((row) => QueueRow.parse(row));
+    LIMIT ${page.limit} OFFSET ${page.offset}`);
+  return { items: rows.map((row) => QueueRow.parse(row)), pager: page };
 }
 
 /** How many reviews each tab holds. */

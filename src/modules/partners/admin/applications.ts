@@ -1,8 +1,9 @@
 /**
  * Florist applications in admin, **only through spec 011's queries** (spec 012 §2.5, §5.2; AC-17;
  * TASK-221): this file reads and moves `partner_application` rows through
- * `listFloristApplications` and `setFloristApplicationStatus` (`../application/admin.ts`) and
- * holds no query of its own on that table (`tests/unit/partners-admin-scan.test.ts`).
+ * `listFloristApplications`, `floristApplicationById`, `floristApplicationCounts` and
+ * `setFloristApplicationStatus` (`../application/admin.ts`) and holds no query of its own on that
+ * table (`tests/unit/partners-admin-scan.test.ts`). The list reads one page (TASK-596).
  *
  *  - `markApplicationContacted` — `new → contacted`.
  *  - `convertApplication` (`ApplicationConvertSchema`) — `contacted → converted`: one new
@@ -19,12 +20,16 @@
 import { eq, sql } from "drizzle-orm";
 
 import type { DbActor, DbTransaction } from "@/lib/db";
+import { type Pager, pager } from "@/lib/paging";
 
 import { country } from "../../../../db/schema/geo";
 import { fulfillmentPartner } from "../../../../db/schema/partners";
 import {
+  APPLICATION_ACTIONS,
   type FloristApplicationRow,
   type FloristApplicationStatus,
+  floristApplicationById,
+  floristApplicationCounts,
   listFloristApplications,
   setFloristApplicationStatus,
 } from "../application/admin";
@@ -71,27 +76,52 @@ async function setAction(db: DbTransaction, action: string): Promise<void> {
   await db.execute(sql`SELECT set_config('app.audit_action', ${action}, true)`);
 }
 
-/** Every application, newest first, or those with one status (spec 011's query). */
-export async function listApplications(
-  actor: DbActor,
-  status?: FloristApplicationStatus,
-  run: PartnerAdminRunner = partnerAdminRunner,
-): Promise<FloristApplicationRow[]> {
-  return listFloristApplications(
-    actor,
-    status === undefined ? {} : { status },
-    run,
-  );
+/** Applications per page of `/admin/applications` (TASK-596: a pager, never every row). */
+export const APPLICATIONS_PAGE_SIZE = 50;
+
+/** One page of the list, where it sits, and how many applications hold each status (the tabs). */
+export interface ApplicationsPage {
+  readonly rows: readonly FloristApplicationRow[];
+  readonly pager: Pager;
+  readonly counts: Readonly<Record<FloristApplicationStatus, number>>;
 }
 
-/** One application by id, through spec 011's list; `undefined` when there is none. */
+/**
+ * Page `page` of the applications, newest first, or of those with one status, through spec 011's
+ * queries in one admin transaction: the counts first, then one page of rows.
+ */
+export async function listApplications(
+  actor: DbActor,
+  filter: {
+    readonly status?: FloristApplicationStatus;
+    readonly page?: number;
+  },
+  run: PartnerAdminRunner = partnerAdminRunner,
+): Promise<ApplicationsPage> {
+  return run({ ...actor, action: APPLICATION_ACTIONS.list }, async (db) => {
+    const counts = await floristApplicationCounts(actor, within(db));
+    const total =
+      filter.status === undefined
+        ? Object.values(counts).reduce((sum, count) => sum + count, 0)
+        : counts[filter.status];
+    const page = pager(filter.page ?? 1, APPLICATIONS_PAGE_SIZE, total);
+    const rows = await listFloristApplications(
+      actor,
+      filter.status === undefined ? {} : { status: filter.status },
+      within(db),
+      page,
+    );
+    return { rows, pager: page, counts };
+  });
+}
+
+/** One application by id, through spec 011's query; `undefined` when there is none. */
 export async function applicationById(
   actor: DbActor,
   id: string,
   run: PartnerAdminRunner = partnerAdminRunner,
 ): Promise<FloristApplicationRow | undefined> {
-  const rows = await listFloristApplications(actor, {}, run);
-  return rows.find((row) => row.id === id);
+  return floristApplicationById(actor, id, run);
 }
 
 /** The application, checked against the version and the edge `→ to`, or the refusal. */
@@ -141,9 +171,8 @@ export async function markApplicationContacted(
   }
   const { applicationId, updatedAt } = parsed.data;
   return transaction(actor, "applications.read", run, async (db) => {
-    const rows = await listFloristApplications(actor, {}, within(db));
     const refused = judge(
-      rows.find((row) => row.id === applicationId),
+      await floristApplicationById(actor, applicationId, within(db)),
       updatedAt,
       "contacted",
     );
@@ -181,9 +210,8 @@ export async function rejectApplication(
   }
   const { applicationId, updatedAt, reason } = parsed.data;
   return transaction(actor, "applications.read", run, async (db) => {
-    const rows = await listFloristApplications(actor, {}, within(db));
     const refused = judge(
-      rows.find((row) => row.id === applicationId),
+      await floristApplicationById(actor, applicationId, within(db)),
       updatedAt,
       "rejected",
     );
@@ -254,8 +282,11 @@ export async function convertApplication(
   }
   const { applicationId, updatedAt } = parsed.data;
   return transaction(actor, APPLICATION_CONVERT_ACTION, run, async (db) => {
-    const rows = await listFloristApplications(actor, {}, within(db));
-    const application = rows.find((row) => row.id === applicationId);
+    const application = await floristApplicationById(
+      actor,
+      applicationId,
+      within(db),
+    );
     const refused = judge(application, updatedAt, "converted");
     if (refused !== undefined || application === undefined) {
       return refused ?? { ok: false, reason: "not_found" };
