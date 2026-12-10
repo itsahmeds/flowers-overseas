@@ -129,15 +129,42 @@ for (const locale of LOCALES) {
       // T-38 / T-39: "82801" only in the colophon and the JSON-LD; no person's name anywhere.
       const html = await page.content();
       expect(html).not.toMatch(/Hameed|Tahoor|Sheikh Ahmad/u);
-      const outside = await page.evaluate(() => {
+      // Next 16's flight payload (the inline `self.__next_f.push(…)` scripts) is the serialised
+      // server tree, so it carries the colophon and the JSON-LD a second time. It is read apart:
+      // it may hold the postcode no more often than those two nodes do, so a third surface in it
+      // (an island's props, say) still fails, and so does one anywhere in the document.
+      const found = await page.evaluate(() => {
+        const count = (text: string): number => text.split("82801").length - 1;
+        const isFlight = (node: Element): boolean =>
+          node.tagName === "SCRIPT" &&
+          !node.hasAttribute("src") &&
+          /^\(?self\.__next_f/u.test(node.textContent ?? "");
+        const allowed = [
+          ...document.querySelectorAll(
+            'footer, script[type="application/ld+json"]',
+          ),
+        ];
+        const flight = [...document.querySelectorAll("script")].filter(
+          isFlight,
+        );
         const copy = document.documentElement.cloneNode(true) as HTMLElement;
         for (const node of copy.querySelectorAll(
           'footer, script[type="application/ld+json"]',
         ))
           node.remove();
-        return copy.outerHTML;
+        for (const node of [...copy.querySelectorAll("script")].filter(
+          isFlight,
+        ))
+          node.remove();
+        return {
+          outside: count(copy.outerHTML),
+          allowed: count(allowed.map((node) => node.outerHTML).join("")),
+          flight: count(flight.map((node) => node.textContent ?? "").join("")),
+        };
       });
-      expect(outside).not.toContain("82801");
+      expect(found.outside).toBe(0);
+      expect(found.allowed).toBeGreaterThan(0);
+      expect(found.flight).toBeLessThanOrEqual(found.allowed);
     });
 
     test("carries the cookie-settings control, keyboard reachable (AC-9)", async ({
