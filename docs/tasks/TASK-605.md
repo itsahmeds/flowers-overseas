@@ -62,6 +62,8 @@ here.
   each red triaged against spec 008 A-founder-2026-10-24a, spec 004 items 4, 5, 11, spec 043
   AC-10 and the boards. Two app fixes, the rest stale tests rewritten, two escalations. PR 802
   ready with `ci:full` and `qa:sweep`; next: read the sweep run on the head.
+- 2026-12-10: run 1 read, two test expectations corrected (choice route, gallery header); run 2
+  green on QA-6 except the two escalations. Done; `in_review`.
 
 ## Result
 
@@ -104,6 +106,28 @@ head 861201677):
   first visit); now with `fo_dest=pl` on the "Our selection" card. Green.
 - `dev-components` L136: stale, the header's search forms (spec 045 A-founder-2026-11-08a).
   Run 1 red on my first version (it required a selector the gallery has none of); corrected.
+
+`qa:sweep` run 2 (48478444594, head 1a8c1c119): every QA-6 red green except the two escalated
+ones (`home-v3-products` L144 x2 and the destinations hub at 390). `hubs` L119 x4 and
+`dev-components` L136 now green. One new red outside QA-6's list in that run, `photo-morph` L248
+(listing card at 1280 × 800, `revealed` false twice): it passed in run 1 and in the `ci.yml` run
+on the same head (48478444544), which failed L463's timing check instead. No file of this diff is
+on that path (listing to product page), so it is read as flaky, not fixed here; run 3 was not used.
+
+`ci.yml` 48478444544 on 1a8c1c119 is red, but not from this diff: 17 unit files (banned words,
+admin scans, sitemap fixtures and others), `test-integration` (sitemap), `pages-check`,
+`consent-active`, `audit`, and e2e reds outside QA-6. In the QA-6 files only the two escalated
+cases failed.
+
+Carry-forwards:
+
+- `listing-first-screen.spec.ts` L1101 x8 (TASK-603's suite, red before this PR) asserts chips
+  before the grid on occasion hubs; AC-89 puts the grid first. Same stale reading as the hub
+  tests here.
+- `frame-laptop-band.spec.ts` L541 and L676 select `main a[data-fo-hub-destination]` and
+  `a[data-fo-hub-chip]`, which the products-first hub does not have.
+- `MotionIsland.tsx` still matches `[data-fo-trending-pick]`, which no element carries since the
+  v3 home (dead selector; motion module, not in this task's files).
 
 Not in QA-6 but touched by the hook move: `frame-laptop-band.spec.ts` (TASK-603/604's list)
 still selects `main a[data-fo-hub-destination]`, which the products-first hub never had.
