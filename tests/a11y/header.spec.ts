@@ -11,10 +11,11 @@
  *    violation is attributed to this component rather than to "the page", and the RTL document is
  *    checked with the first real chrome it has ever had;
  *  - the **keyboard order** of the header is asserted directly: the skip link, the utility strip's
- *    help channel, the three sibling-locale links of spec 003's switcher, then the masthead
- *    lockup. The search band, the decorative menu glyph and every unpublished registry entry are
- *    deliberately *not* in the tab order, because they are text and a disabled control (spec §14
- *    A4) — a focus stop that does nothing is the failure this replaces.
+ *    help channel, the switcher's sibling locale, then the banner in the 2026-11-08 boards' focus
+ *    order (`docs/design/wireframes/chrome-desktop.dc.html`, "Focus order": logo, field, Search
+ *    button, selector, account, basket, then the six items; TASK-602). Every unpublished registry
+ *    entry is deliberately *not* in the tab order (spec §14 A4): a focus stop that does nothing is
+ *    the failure this replaces.
  *
  * **Known, recorded, not fixed here: `scrollable-region-focusable` on the category row below
  * 900 px** (serious; owner spec 004 / TASK-048). The category row is `overflow-x-auto` below the
@@ -74,17 +75,25 @@ test("the header's keyboard order follows the document order and stops at nothin
   await page.goto("/en");
 
   // Skip link, then the notice bar (desktop: the help line's WhatsApp link, spec 041 AC-34, and
-  // the switcher's one sibling shown locale, spec 003 §14 A-founder-2026-10-14c), then the
-  // banner: the logo and the mega menu's first panel summary, "Flowers" (TASK-383; the category
-  // row it replaced is gone). Nothing unpublished is
-  // drawn, so nothing inert is a stop (§14 A20). One Tab per expected stop: a hidden locale that
-  // came back would shift the list and fail it.
+  // the switcher's one sibling shown locale, spec 003 §14 A-founder-2026-10-14c), then the banner
+  // in the 2026-11-08 boards' focus order (`chrome-desktop.dc.html`, "Focus order"; spec 045 §14
+  // A-founder-2026-11-08a item 2; TASK-602): the logo, the search field and its button, the
+  // "Sending to" selector, the end cluster (For florists, spec 011 AC-9; no Account where no
+  // database reads the flag), the Basket, and only then the mega menu's first summary, "Flowers",
+  // on the row drawn below them. Nothing unpublished is drawn, so nothing inert is a stop (§14
+  // A20). One Tab per expected stop: a hidden locale that came back, or a row read out of its
+  // drawn order, would shift the list and fail it.
   const expected = [
     "A[#main]",
     "A[https://wa.me/12135925150]",
     "A[/en-gb]",
     "A[/en]",
-    "SUMMARY",
+    "INPUT#header-search-q",
+    "BUTTON{header-search}",
+    "SUMMARY{bar}",
+    "A[/en/for-florists]",
+    "A[/en/basket]",
+    "SUMMARY{mega:flowers}",
   ];
   const stops: string[] = [];
   for (let index = 0; index < expected.length; index += 1) {
@@ -96,7 +105,18 @@ test("the header's keyboard order follows the document order and stops at nothin
         const id = active.getAttribute("id");
         if (id !== null) return `${active.tagName}#${id}`;
         const href = active.getAttribute("href");
-        return href === null ? active.tagName : `${active.tagName}[${href}]`;
+        if (href !== null) return `${active.tagName}[${href}]`;
+        // A control with neither: named by the part of the header that draws it.
+        const mega = active.getAttribute("data-fo-mega-summary");
+        if (mega !== null) return `${active.tagName}{mega:${mega}}`;
+        const part = active.closest(
+          "[data-fo-selector], [data-fo-header-search-form]",
+        );
+        const name =
+          part?.getAttribute("data-fo-selector") ??
+          part?.getAttribute("data-fo-header-search-form") ??
+          null;
+        return name === null ? active.tagName : `${active.tagName}{${name}}`;
       }),
     );
   }

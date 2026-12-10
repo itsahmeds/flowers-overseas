@@ -469,17 +469,6 @@ export function SiteHeader({
             />
           )}
 
-          {/* The six mega menu items (spec 004 §14 A-founder-2026-10-24a item 5): from `md`, at
-              every width, on a second 48 px row under a rule, which does not scroll (spec 045 §14
-              A-founder-2026-11-08a item 2's fallback); below `md` in the Menu. The panels hang
-              from the header, the sticky frame, so opening one moves nothing below it (AC-102). */}
-          <MegaMenuNav
-            className="border-rule col-span-full row-start-2 -mx-(--gutter-s) flex min-h-[48px] items-center border-t px-[calc(var(--gutter)-11px)] max-md:hidden md:-mx-(--gutter)"
-            locale={locale}
-            model={megaMenu}
-            navLabel={registryLabel(t, MEGA_MENU_NAV_LABEL_KEY)}
-          />
-
           {/* The "Sending to" selector (spec 004 §14 A-founder-2026-10-24a item 5; TASK-384): from
               `md` in the 64 px row's free column, at its end, before account and basket (the
               2026-11-08 boards' `.sx-r1 .cm-seld`); below `md` it is the Menu's first line. */}
@@ -552,6 +541,20 @@ export function SiteHeader({
               <BasketCountBadge name={t("nav.basket")} />
             </a>
           )}
+
+          {/* The six mega menu items (spec 004 §14 A-founder-2026-10-24a item 5): from `md`, at
+              every width, on a second 48 px row under a rule, which does not scroll (spec 045 §14
+              A-founder-2026-11-08a item 2's fallback); below `md` in the Menu. The panels hang
+              from the header, the sticky frame, so opening one moves nothing below it (AC-102).
+              After the first row's controls in the source, so Tab follows the 2026-11-08 boards'
+              focus order: logo, field, Search, selector, account, basket, then the six items
+              (`chrome-desktop.dc.html`; TASK-602). The grid places the row by its classes. */}
+          <MegaMenuNav
+            className="border-rule col-span-full row-start-2 -mx-(--gutter-s) flex min-h-[48px] items-center border-t px-[calc(var(--gutter)-11px)] max-md:hidden md:-mx-(--gutter)"
+            locale={locale}
+            model={megaMenu}
+            navLabel={registryLabel(t, MEGA_MENU_NAV_LABEL_KEY)}
+          />
 
           {/* Below `md`: the Menu, the header's last control (§14 A24 clause 3). It holds the
               selector (TASK-384), the six items as accordions with the desktop panels' entries,

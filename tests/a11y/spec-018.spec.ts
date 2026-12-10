@@ -13,14 +13,24 @@
  *  - **Keyboard alone**: the cancel line is reached by Tab and Enter posts its form; in the dialog
  *    focus starts on "Keep my order" and Shift+Tab then Enter posts the confirm. The account
  *    nudge (AC-52, TASK-555; its sent state is in the axe list): Tab to "Save to my account",
- *    Enter posts a body whose only fields are the action's own, with no address in it. Sign-in: Tab to the
+ *    Enter posts a body whose only fields are the action's own, with no address in it, both ways
+ *    the browser can post it (TASK-602): with JavaScript on, Next.js's action call (its
+ *    `next-action` header; the action reads no form data, so Next sends none of it); with it off,
+ *    the native multipart post of React's `$ACTION_*` fields. React's own `$@n` reference marker
+ *    is the one `@` either body may carry. Sign-in: Tab to the
  *    email field, type, Enter posts it. Privacy: Tab to download, Enter posts it; Tab to delete,
  *    Enter posts it; in the delete dialog Shift+Tab then Enter posts the confirm. Each post is
  *    observed leaving the browser; what the server does with it is the integration suites' (T-28,
  *    T-30, T-48), since no order or session exists on the preview.
  */
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import {
+  expect,
+  type Locator,
+  type Page,
+  type Request,
+  test,
+} from "@playwright/test";
 
 import {
   SPEC_018_ACCOUNT_SURFACES,
@@ -70,12 +80,29 @@ async function tabTo(page: Page, target: Locator): Promise<boolean> {
   return false;
 }
 
-/** Presses `key` and resolves with the POST it sends. */
-async function postOn(page: Page, key: string): Promise<string> {
+/** Presses `key` and resolves with the POST request it sends. */
+async function postRequestOn(page: Page, key: string): Promise<Request> {
   const posted = page.waitForRequest((request) => request.method() === "POST");
   await page.keyboard.press(key);
-  const request = await posted;
-  return request.postData() ?? "";
+  return posted;
+}
+
+/** Presses `key` and resolves with the body of the POST it sends. */
+async function postOn(page: Page, key: string): Promise<string> {
+  return (await postRequestOn(page, key)).postData() ?? "";
+}
+
+/** The multipart field names of a posted body, in order. */
+function fieldNames(body: string): string[] {
+  return [...body.matchAll(/name="([^"]+)"/gu)].map((match) => match[1] ?? "");
+}
+
+/**
+ * The body with React's reply references (`$@1`: the bound arguments' promise) taken out, so the
+ * only `@` left would be an address's.
+ */
+function withoutReplyReferences(body: string): string {
+  return body.replaceAll(/\$@[0-9a-f]+/gu, "");
 }
 
 for (const locale of LOCALES) {
@@ -146,19 +173,20 @@ for (const locale of LOCALES) {
       expect(await postOn(page, "Enter")).toContain("confirm");
     });
 
-    test("account nudge: the button by Tab, Enter posts only the action", async ({
+    test("account nudge: the button by Tab, Enter calls only the action", async ({
       page,
     }) => {
       await served(page, spec018FixturePath(locale, "confirmation"));
       const button = page.locator("[data-fo-account-nudge] button");
       expect(await tabTo(page, button)).toBe(true);
-      const body = await postOn(page, "Enter");
-      const fields = [...body.matchAll(/name="([^"]+)"/gu)].map(
-        (match) => match[1] ?? "",
-      );
-      expect(fields.length).toBeGreaterThan(0);
-      expect(fields.filter((name) => !name.startsWith("$ACTION"))).toEqual([]);
-      expect(body).not.toContain("@");
+      const request = await postRequestOn(page, "Enter");
+      // The action's own call, not some other POST: Next.js names the action it runs.
+      expect(request.headers()["next-action"] ?? "").toMatch(/^[0-9a-f]{42}$/iu);
+      const body = request.postData() ?? "";
+      expect(
+        fieldNames(body).filter((name) => !name.startsWith("$ACTION")),
+      ).toEqual([]);
+      expect(withoutReplyReferences(body)).not.toContain("@");
     });
 
     test("sign-in: the email field by Tab, typed, posted by Enter", async ({
@@ -190,6 +218,23 @@ for (const locale of LOCALES) {
       await page.keyboard.press("Shift+Tab");
       await expect(dialog.locator('button[value="confirm"]')).toBeFocused();
       expect(await postOn(page, "Enter")).toContain("confirm");
+    });
+  });
+
+  test.describe(`spec 018 keyboard in ${locale}, JavaScript off (AC-33)`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("account nudge: the button by Tab, Enter posts only the action", async ({
+      page,
+    }) => {
+      await served(page, spec018FixturePath(locale, "confirmation"));
+      const button = page.locator("[data-fo-account-nudge] button");
+      expect(await tabTo(page, button)).toBe(true);
+      const body = await postOn(page, "Enter");
+      const fields = fieldNames(body);
+      expect(fields.length).toBeGreaterThan(0);
+      expect(fields.filter((name) => !name.startsWith("$ACTION"))).toEqual([]);
+      expect(withoutReplyReferences(body)).not.toContain("@");
     });
   });
 }

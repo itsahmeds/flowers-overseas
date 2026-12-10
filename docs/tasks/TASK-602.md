@@ -41,7 +41,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: all three re-proved on run 48437008365's a11y log; header source order fixed and the a11y list moved to the 2026-11-08 board order; spec 018 fixture passes the whole query again; nudge test split JS on / JS off. Next: gates, PR, `qa:sweep` run.
 
 ## Result
 
