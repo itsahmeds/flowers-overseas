@@ -465,11 +465,11 @@ describe("T-11 / AC-11: the company block and company.ts's refinements", () => {
     expect(
       readFileSync(resolve(ROOT, "src/config/company.ts"), "utf8"),
     ).not.toMatch(/Hameed|Sheikh/u);
-    // AC-11 as amended: "registered and no supportEmail" now parses (T-37); it is the committed state.
+    // AC-11 as amended: "registered and no supportEmail" parses (T-37). The committed state has
+    // carried the mailbox since TASK-624 (DEC-2).
     const noEmail: Record<string, unknown> = { ...REGISTERED_COMPANY };
     delete noEmail["supportEmail"];
     expect(CompanySchema.safeParse(noEmail).success).toBe(true);
-    expect(COMPANY.supportEmail).toBeUndefined();
     expect(
       CompanySchema.safeParse({ ...COMPANY, operatorAddress: "Somewhere 1" })
         .success,
@@ -500,21 +500,32 @@ describe("T-12 / AC-12, AC-34: the help page's contact block", () => {
     expect(contact?.whatsappHref).not.toMatch(/^tel:|\?/u);
   });
 
-  it("no email anywhere while supportEmail is absent; present once added", () => {
-    const view = infoPageView("help", "en");
-    expect(view?.contact?.supportEmail).toBeUndefined();
-    expect(JSON.stringify(view?.contact)).not.toMatch(/@|mailto:/u);
+  it("no email anywhere while supportEmail is absent; the committed mailbox once set", () => {
     const company = CompanySchema.parse({
       ...COMPANY,
-      supportEmail: "help@example.com",
+      supportEmail: undefined,
     });
-    expect(infoPageView("help", "en", { company })?.contact?.supportEmail).toBe(
-      "help@example.com",
+    const view = infoPageView("help", "en", { company });
+    expect(view?.contact?.supportEmail).toBeUndefined();
+    expect(JSON.stringify(view?.contact)).not.toMatch(/@|mailto:/u);
+    // TASK-624 (DEC-2): the help page reads the one committed mailbox, no copy of its own.
+    expect(infoPageView("help", "en")?.contact?.supportEmail).toBe(
+      COMPANY.supportEmail,
     );
   });
 
   it("links the privacy line only where the privacy notice exists", () => {
-    expect(infoPageView("help", "en")?.contact?.privacyHref).toBeUndefined();
+    const company = CompanySchema.parse({
+      ...COMPANY,
+      supportEmail: undefined,
+    });
+    expect(
+      infoPageView("help", "en", { company })?.contact?.privacyHref,
+    ).toBeUndefined();
+    // TASK-624 (DEC-2): the committed identity is complete, so the privacy notice exists.
+    expect(infoPageView("help", "en")?.contact?.privacyHref).toBe(
+      "/en/legal/privacy",
+    );
   });
 });
 
@@ -715,9 +726,11 @@ describe("T-21 / AC-21: the infoPage link kind and the footer", () => {
     expect(byId.get("delivery-times")?.requiresDeliveryDates).toBe(false);
   });
 
-  it("the footer draws each trust page where it exists, and no imprint, terms or privacy", () => {
+  it("the footer draws each trust page and each legal page gated on the trader identity where it exists", () => {
     // Spec 041 §2's table: one URL per page and locale. The de/pl drafts exist (TASK-184), so the
-    // footer links them in their own locale, at their own localised path.
+    // footer links them in their own locale, at their own localised path. The imprint, terms and
+    // privacy links appear since the committed config carries the support mailbox (TASK-624,
+    // DEC-2).
     const expected: Readonly<Record<string, Readonly<Record<string, string>>>> =
       {
         en: {
@@ -725,24 +738,36 @@ describe("T-21 / AC-21: the infoPage link kind and the footer", () => {
           guarantee: "/en/guarantee",
           "how-it-works": "/en/how-it-works",
           "delivery-times": "/en/delivery",
+          imprint: "/en/imprint",
+          terms: "/en/legal/terms",
+          privacy: "/en/legal/privacy",
         },
         "en-gb": {
           "help-and-contact": "/en-gb/help",
           guarantee: "/en-gb/guarantee",
           "how-it-works": "/en-gb/how-it-works",
           "delivery-times": "/en-gb/delivery",
+          imprint: "/en-gb/imprint",
+          terms: "/en-gb/legal/terms",
+          privacy: "/en-gb/legal/privacy",
         },
         de: {
           "help-and-contact": "/de/hilfe",
           guarantee: "/de/garantie",
           "how-it-works": "/de/so-funktioniert-es",
           "delivery-times": "/de/lieferung-und-zahlung",
+          imprint: "/de/impressum",
+          terms: "/de/rechtliches/agb",
+          privacy: "/de/rechtliches/datenschutz",
         },
         pl: {
           "help-and-contact": "/pl/pomoc",
           guarantee: "/pl/gwarancja",
           "how-it-works": "/pl/jak-to-dziala",
           "delivery-times": "/pl/dostawa-i-platnosc",
+          imprint: "/pl/dane-firmy",
+          terms: "/pl/informacje-prawne/regulamin",
+          privacy: "/pl/informacje-prawne/polityka-prywatnosci",
         },
       };
     for (const [locale, links] of Object.entries(expected)) {
@@ -757,8 +782,6 @@ describe("T-21 / AC-21: the infoPage link kind and the footer", () => {
       for (const [id, href] of Object.entries(links)) {
         expect(hrefs.get(id), `${locale} ${id}`).toBe(href);
       }
-      for (const id of ["imprint", "terms", "privacy"])
-        expect(hrefs.get(id), `${locale} ${id}`).toBeUndefined();
     }
   });
 

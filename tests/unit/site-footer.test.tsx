@@ -32,7 +32,11 @@ import { describe, expect, it } from "vitest";
 
 import { NextIntlClientProvider } from "next-intl";
 
-import { CompanySchema, COMPANY } from "../../src/config/company.ts";
+import {
+  type Company,
+  CompanySchema,
+  COMPANY,
+} from "../../src/config/company.ts";
 import {
   availablePaymentMethods,
   PAYMENT_METHODS,
@@ -113,10 +117,12 @@ function layoutView(
   locale: string,
   blogIndexExists = false,
   accountOn = false,
+  company: Company = COMPANY,
 ) {
   return footerView(locale, {
+    company,
     unavailable: [
-      ...missingInfoPageLinkIds(locale),
+      ...missingInfoPageLinkIds(locale, { company }),
       REVIEWS_LINK_ID,
       REVIEW_POLICY_LINK_ID,
       // Spec 044 §2.8 (TASK-322): no published post in the locale, no Blog link.
@@ -127,6 +133,11 @@ function layoutView(
 }
 
 const phase0 = render(<SiteFooter locale="en" view={layoutView("en")} />);
+/** The committed identity without its support mailbox: the imprint, terms and privacy absent. */
+const NO_MAILBOX: Company = CompanySchema.parse({
+  ...COMPANY,
+  supportEmail: undefined,
+});
 const unregistered = render(
   <SiteFooter
     locale="en"
@@ -143,8 +154,8 @@ describe("SiteFooter: the Phase-0 colophon", () => {
   it("renders the one link column with a page behind it, as a named nav, and no empty one", () => {
     // `Sending` keeps Destinations, Occasions, Delivery and payment and the guarantee; `Company`
     // gains How it works and Help and contact (spec 041, TASK-182). The legal row gains Cookies
-    // and Withdrawal and refunds (TASK-183); terms and privacy wait for the company, so they are
-    // not drawn. The language list is spec 003's nav.
+    // and Withdrawal and refunds (TASK-183), then terms and privacy once the committed identity
+    // carried the support mailbox (TASK-624, DEC-2). The language list is spec 003's nav.
     expect(phase0).toContain('aria-labelledby="footer-group-sending"');
     expect(phase0).toContain('aria-labelledby="footer-group-company"');
     expect(phase0).toContain('aria-label="Legal"');
@@ -158,8 +169,12 @@ describe("SiteFooter: the Phase-0 colophon", () => {
     // Built from the registry, not typed: every footer link with no page, and the heading of
     // every group left with none, must be absent from the colophon in every launch locale. Each
     // one looked like a link on the live site and went nowhere (2026-10-03; spec 004 §14 A20).
+    // On an identity without the support mailbox, so the three gated pages are absent (the
+    // committed one carries it since TASK-624, DEC-2, and has no footer page missing).
     for (const locale of ["en", "en-gb", "de", "pl"]) {
-      const missing = new Set<string>(missingInfoPageLinkIds(locale));
+      const missing = new Set<string>(
+        missingInfoPageLinkIds(locale, { company: NO_MAILBOX }),
+      );
       const unpublished = SITE_LINKS.filter(
         (link) =>
           link.surfaces.includes("footer") &&
@@ -172,15 +187,18 @@ describe("SiteFooter: the Phase-0 colophon", () => {
             (id) => !isPublished(id as SiteLinkId) || missing.has(id),
           ),
       );
-      // The set is not vacuous: the three pages that wait for the company (spec 041 §13 Q1) are
-      // in it in every locale. The for-florists entry left it when spec 011 published its
+      // The set is not vacuous: the three pages that wait for the complete trader identity (spec
+      // 041 §13 Q1) are in it in every locale. The for-florists entry left it when spec 011 published its
       // landing (TASK-210).
       expect(unpublished.map((link) => link.id)).toEqual(
         expect.arrayContaining(["imprint", "terms", "privacy"]),
       );
       expect(unpublished.map((link) => link.id)).not.toContain("for-florists");
       const html = render(
-        <SiteFooter locale={locale} view={layoutView(locale)} />,
+        <SiteFooter
+          locale={locale}
+          view={layoutView(locale, false, false, NO_MAILBOX)}
+        />,
         locale,
       );
       const messages = loadMessages(locale, MESSAGE_NAMESPACES) as Record<
@@ -243,6 +261,11 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
       // Spec 041's two legal pages that exist before registration (TASK-183).
       localePath("en", "legal", "cookies"),
       localePath("en", "legal", "cancellation"),
+      // Spec 041's three pages gated on the complete trader identity, published once the
+      // committed config carried the support mailbox (TASK-624, DEC-2).
+      localePath("en", "imprint"),
+      localePath("en", "legal", "terms"),
+      localePath("en", "legal", "privacy"),
       // Spec 011's for-florists landing (TASK-210).
       localePath("en", "forFlorists"),
       // Spec 048's business page (TASK-479).
@@ -377,7 +400,8 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
 
   it("renders a link the moment a target is published, with no template edit", () => {
     // The `links-populated` state of §5.3, reached the way 007 will reach it: a published target.
-    const view = layoutView("en");
+    // From an identity without the mailbox, where the imprint is not drawn (TASK-624, DEC-2).
+    const view = layoutView("en", false, false, NO_MAILBOX);
     const populated = {
       ...view,
       columns: view.columns.map((group) => ({
@@ -390,7 +414,10 @@ describe("AC-14 (spec 004 §14 A20): an unpublished target is not drawn at all",
     const markup = render(<SiteFooter locale="en" view={populated} />);
     expect(markup).toContain('href="/en/imprint"');
     expect(markup).toContain(">Imprint<");
-    expect(phase0).not.toContain(">Imprint<");
+    // The control: the unpopulated view draws no imprint.
+    expect(render(<SiteFooter locale="en" view={view} />)).not.toContain(
+      ">Imprint<",
+    );
   });
 });
 

@@ -295,16 +295,13 @@ describe("T-23 / AC-23, AC-17: every draft is noindex,follow", () => {
             INDEXING,
           ).directive,
         ).toBe("noindex,follow");
+        // Since TASK-624 (DEC-2) the committed config is a complete trader identity, so the
+        // imprint, terms and privacy drafts exist too and carry the same directive.
         const metadata = infoPageMetadata(pageId, locale, INDEXING);
-        if (infoPage(pageId).requiresRegistration) {
-          // No page at all on the committed config (no complete trader identity): AC-2.
-          expect(metadata).toBeUndefined();
-        } else {
-          expect(metadata?.robots).toEqual(NOINDEX_FOLLOW);
-          expect(metadata?.alternates?.canonical).toBe(
-            `${INDEXING.siteUrl}${infoPageView(pageId, locale)?.path ?? legalDocumentView(pageId, locale)?.path ?? "?"}`,
-          );
-        }
+        expect(metadata?.robots).toEqual(NOINDEX_FOLLOW);
+        expect(metadata?.alternates?.canonical).toBe(
+          `${INDEXING.siteUrl}${infoPageView(pageId, locale)?.path ?? legalDocumentView(pageId, locale)?.path ?? "?"}`,
+        );
       });
     }
   }
@@ -323,8 +320,9 @@ describe("T-23 / AC-23, AC-20: no draft is in any sitemap", () => {
     );
     // The control: the drafts that exist on the committed config are found at all.
     // Spec 022a's review policy adds its two drafts (TASK-373), spec 050's referral terms two
-    // more (TASK-487).
-    expect(paths.size).toBe(18);
+    // more (TASK-487), and the committed support mailbox the imprint, terms and privacy six
+    // (TASK-624, DEC-2).
+    expect(paths.size).toBe(24);
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       for (const row of staticSitemapEntries(locale, INDEXING)) {
         const path = new URL(row.loc).pathname;
