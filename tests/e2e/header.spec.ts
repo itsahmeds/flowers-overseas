@@ -169,14 +169,30 @@ async function shiftedSources(
   }, FONT_SWAP_REGIONS);
 }
 
-async function headerShift(page: import("@playwright/test").Page) {
+/**
+ * The product page's buy form (`ProductPage`): its printed-card preview's sample line swaps to
+ * Caveat, never preloaded, and in German and Polish re-wraps, which moves the form's lower
+ * controls. A header that changed height would move the breadcrumbs, the gallery and the `<h1>`,
+ * none of them inside the form, so the exclusion leaves the header's shift measured.
+ */
+const PDP_BUY_FORM = "[data-fo-pdp-buy] form";
+
+async function headerShift(
+  page: import("@playwright/test").Page,
+  alsoExcluded?: string,
+) {
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
         setTimeout(resolve, 500);
       }),
   );
-  return shiftOutside(page, FONT_SWAP_REGIONS);
+  return shiftOutside(
+    page,
+    alsoExcluded === undefined
+      ? FONT_SWAP_REGIONS
+      : `${FONT_SWAP_REGIONS}, ${alsoExcluded}`,
+  );
 }
 
 test.describe("the site header (AC-7)", () => {
@@ -351,8 +367,9 @@ test.describe("the site header (AC-7)", () => {
 
     const switcher = page.locator("[data-fo-header-switcher] nav");
     await expect(switcher).toHaveAttribute("aria-label", "Change language");
-    // One entry per shown locale: English and English (UK) (spec 003 §14 A-founder-2026-10-14c).
-    await expect(switcher.locator("li")).toHaveCount(2);
+    // One entry per shown locale: English, English (UK), Deutsch and Polski (spec 003 §14
+    // A-orchestrator-2026-12-10c item 5; TASK-636).
+    await expect(switcher.locator("li")).toHaveCount(4);
     await expect(switcher.locator('[aria-current="page"]')).toHaveCount(1);
   });
 
@@ -487,14 +504,14 @@ test.describe("the site header (AC-7)", () => {
         )
       ).filter((link) => link.rendered);
 
-      // At 1 440 px the logo, the help line, the switcher's one sibling shown locale (§14 A4;
-      // spec 003 §14 A-founder-2026-10-14c), `For florists` (spec 011 AC-9; TASK-210, hidden below
+      // At 1 440 px the logo, the help line, the switcher's three sibling shown locales (§14 A4;
+      // spec 003 §14 A-orchestrator-2026-12-10c item 5, TASK-636), `For florists` (spec 011 AC-9; TASK-210, hidden below
       // `md`) and the Basket icon link (spec 010 D10; TASK-349):
       // the mega menu's entries are inside closed `<details>`, and its six summaries are measured
       // below. At 390 px the logo and the Basket link are the rendered links (spec 010 §13 Q26):
       // the Menu is closed, and its summary is measured below (§14 A24 clause 3).
       expect(measured.length, String(viewport.width)).toBe(
-        viewport.width >= XL_BREAKPOINT ? 5 : 2,
+        viewport.width >= XL_BREAKPOINT ? 7 : 2,
       );
       if (viewport.width >= MD_BREAKPOINT) {
         for (const box of await page
@@ -897,7 +914,11 @@ test.describe("the notice bar's price claim follows the route", () => {
       expect(Math.round((await notice.boundingBox())?.height ?? 0)).toBe(
         UTILITY_HEIGHTS.desktop,
       );
-      expect(await headerShift(page)).toBe(0);
+      // The product page's own font swap is not the header's: the printed-card preview's sample
+      // line re-wraps when Caveat swaps in, which in German and Polish moves the buy form's lower
+      // controls. That shift is the product page's to bound (TASK-636 brief, carry-forward);
+      // this test owns the header's.
+      expect(await headerShift(page, PDP_BUY_FORM)).toBe(0);
     });
   }
 });
