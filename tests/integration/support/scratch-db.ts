@@ -40,6 +40,8 @@ const run = promisify(execFile);
 /** Advisory lock keys. Arbitrary but fixed. */
 export const MIGRATE_LOCK = 2_002_000_001;
 export const ROLES_LOCK = 2_002_000_002;
+/** Held by `runner()` for a whole migrate or rollback (TASK-643, MIG-1). */
+export const RUNNER_LOCK = 2_002_000_003;
 
 export type Sql = postgres.Sql;
 export type Tx = postgres.TransactionSql;

@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on main: `scratchDatabase` migrates under `MIGRATE_LOCK`, but every bare `runner()` call (order-reference's `--down --to 0012` and the other round trips crossing 0018) runs unlocked beside it. Red commit: `tests/integration/build-role-race.test.ts` stages concurrent up and down-during-up with a held `public.addon` lock; `RUNNER_LOCK` constant only, no fix yet. Next: CI red run, then the lock in `runner()`.
 
 ## Result
 
