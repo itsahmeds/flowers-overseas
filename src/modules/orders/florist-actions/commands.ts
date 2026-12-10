@@ -5,7 +5,9 @@
  *  - `respondToOffer(ctx, assignmentId, OfferResponseInput)`: accept, or decline with a reason;
  *  - `markOutForDelivery(ctx, assignmentId)`;
  *  - `markDelivered(ctx, assignmentId, photo)`: deliver, then the photo (two events);
- *  - `addDeliveryPhoto(ctx, assignmentId, photo)`: the photo of an order already delivered.
+ *  - `addDeliveryPhoto(ctx, assignmentId, photo)`: the photo of an order already delivered;
+ *  - `reportCannotDeliver(ctx, assignmentId, input)`: "I cannot deliver this order", with a reason
+ *    (spec 011 §14 A-orchestrator-2026-12-10h; AC-38 to AC-40; TASK-629).
  *
  * Each one, in this order (§5.2):
  *
@@ -44,6 +46,7 @@ import {
 import { withDbContext, withSystemContext } from "@/lib/db";
 import { appEnvironment } from "@/lib/env.schema";
 import { logger } from "@/lib/logger";
+import { raiseLegacyAlert } from "@/modules/ops";
 import { PRODUCTION_START_ACTOR, startProduction } from "@/modules/payments";
 
 import {
@@ -64,8 +67,19 @@ import {
 } from "../photo/process";
 import { type PrivatePhotoStore, storeDeliveryPhoto } from "../photo/store";
 
+import { scheduleNoPartnerExpiry } from "../routing/no-partner";
+import type { RoutingAlert } from "../routing/route";
+import {
+  pgBossRoutingScheduler,
+  type RoutingScheduler,
+} from "../routing/schedule";
+
 import { canAcceptFor } from "./can-accept";
-import { DeclineReasonSchema } from "./events";
+import {
+  CannotDeliverBeforeReasonSchema,
+  CannotDeliverOutReasonSchema,
+  DeclineReasonSchema,
+} from "./events";
 
 /* -------------------------------------------------------------------------- */
 /* Inputs, errors                                                             */
@@ -604,4 +618,145 @@ export function addDeliveryPhoto(
   deps: PhotoCommandDeps,
 ): Promise<PhotoCommandResult> {
   return submitPhoto("photo", ctx, assignmentId, photo, deps);
+}
+
+/* -------------------------------------------------------------------------- */
+/* reportCannotDeliver                                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The reason the form posts: one code of either closed list (the route's boundary). Which list
+ * applies is the order's state under the lock, so a code of the other list is refused there.
+ */
+export const CannotDeliverInputSchema = z
+  .object({
+    reason: z.union([
+      CannotDeliverBeforeReasonSchema,
+      CannotDeliverOutReasonSchema,
+    ]),
+  })
+  .strict();
+export type CannotDeliverInput = z.infer<typeof CannotDeliverInputSchema>;
+
+/** The states before the bouquet leaves the shop: row 41 hands the order back from these. */
+const BEFORE_DELIVERY: ReadonlySet<string> = new Set([
+  "accepted",
+  "paid",
+  "in_production",
+]);
+
+/** The `withdrawn_reason` row 41's command writes (`0070`). */
+export const FLORIST_CANNOT_DELIVER = "florist_cannot_deliver";
+
+export interface CannotDeliverDeps extends FloristCommandDeps {
+  /** Spec 016's `order.no_partner_expire` enqueue (`test` and `live` only). */
+  readonly schedule?: RoutingScheduler;
+  /** Spec 016's `routing.no_partner` alert, raised once the hand-back is committed. */
+  readonly alert?: RoutingAlert;
+}
+
+export interface CannotDeliverResult extends CommandResult {
+  /** `withdrawn`: row 41, the assignment withdrawn; `deliveryFailed`: row 21. */
+  readonly outcome: "withdrawn" | "deliveryFailed";
+}
+
+/**
+ * "I cannot deliver this order" (spec 011 §14 A-orchestrator-2026-12-10h, AC-39, AC-40). Under
+ * the member's partner context, then the lock of the order and the assignment, with the partner,
+ * the acceptance and the state re-checked, exactly **one** `transition` call:
+ *
+ *  - from `out_for_delivery`: `order.delivery_failed` (row 21), with an out-for-delivery reason.
+ *    The assignment stays the florist's; the event's ops row (A5) asks ops to arrange a new
+ *    delivery with them;
+ *  - from `accepted`, `paid` or `in_production`: `order.no_partner_available` (row 41), with a
+ *    before-delivery reason, and in the same transaction the assignment's `withdrawn_at` and
+ *    `withdrawn_reason = 'florist_cannot_deliver'`. For a `test` or `live` order spec 016's expiry
+ *    is scheduled at `graceEnd` in the transaction, and its `routing.no_partner` alert raised once
+ *    committed; the founder's A1 email is the event's own `notifications` row.
+ *
+ * Any other state, a reason of the other state's list, or a repeated post (the state has moved, or
+ * the assignment is withdrawn) is `ORDER_STATE_CHANGED`, and nothing is written. No buyer message:
+ * neither event has a buyer row in spec 016's table.
+ */
+export async function reportCannotDeliver(
+  ctx: FloristCommandContext,
+  assignmentId: string,
+  input: unknown,
+  deps: CannotDeliverDeps = {},
+): Promise<CannotDeliverResult> {
+  const { reason } = CannotDeliverInputSchema.parse(input);
+  const runtime = runtimeOf(deps);
+  const visible = await visibleAssignment(runtime, ctx, assignmentId);
+  const result = await runtime.asSystem(
+    "florists.cannot_deliver",
+    async (executor) => {
+      const locked = await lockForCommand(executor, ctx, visible);
+      assertAcceptedAndLive(locked);
+      const { order, assignment } = locked;
+      const actor = partnerActor(assignment.partner_id);
+      const base = {
+        mode: order.mode,
+        assignment_id: assignment.id,
+        by_user_id: ctx.userId,
+      };
+      if (order.status === "out_for_delivery") {
+        const out = CannotDeliverOutReasonSchema.safeParse(reason);
+        if (!out.success) throw new FloristActionError("ORDER_STATE_CHANGED");
+        await move(deps, executor, order.id, "order.delivery_failed", actor, {
+          ...base,
+          reason: out.data,
+        });
+        return {
+          orderId: order.id,
+          assignmentId: assignment.id,
+          mode: order.mode,
+          outcome: "deliveryFailed" as const,
+        };
+      }
+      const before = CannotDeliverBeforeReasonSchema.safeParse(reason);
+      if (!BEFORE_DELIVERY.has(order.status) || !before.success) {
+        throw new FloristActionError("ORDER_STATE_CHANGED");
+      }
+      await move(
+        deps,
+        executor,
+        order.id,
+        "order.no_partner_available",
+        actor,
+        { ...base, reason: before.data },
+      );
+      await executor.execute(sql`
+        UPDATE order_assignment
+        SET withdrawn_at = now(), withdrawn_reason = ${FLORIST_CANNOT_DELIVER}
+        WHERE id = ${assignment.id} AND withdrawn_at IS NULL`);
+      if (order.mode !== "demo") {
+        await scheduleNoPartnerExpiry(
+          executor,
+          order.id,
+          deps.schedule ?? pgBossRoutingScheduler,
+        );
+      }
+      return {
+        orderId: order.id,
+        assignmentId: assignment.id,
+        mode: order.mode,
+        outcome: "withdrawn" as const,
+      };
+    },
+  );
+  logger.info(
+    { assignment_id: result.assignmentId, outcome: result.outcome, reason },
+    "florists.cannot_deliver",
+  );
+  if (result.outcome === "withdrawn" && result.mode !== "demo") {
+    (deps.alert ?? raiseLegacyAlert)("routing.no_partner", {
+      order_id: result.orderId,
+      reason: FLORIST_CANNOT_DELIVER,
+    });
+  }
+  return {
+    orderId: result.orderId,
+    assignmentId: result.assignmentId,
+    outcome: result.outcome,
+  };
 }

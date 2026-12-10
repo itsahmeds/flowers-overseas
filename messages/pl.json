@@ -1487,6 +1487,19 @@
       "title": "Moje bukiety",
       "youReceive": "Otrzymujesz {amount}"
     },
+    "cannotDeliver": {
+      "action": "Nie mogę dostarczyć tego zamówienia",
+      "confirm": "Tak, nie mogę go dostarczyć",
+      "error": "Najpierw wybierz powód.",
+      "reason": {
+        "addressWrong": "Adres jest błędny lub niepełny",
+        "cannotReach": "Nie możemy dotrzeć pod ten adres",
+        "nobodyHome": "Nikogo nie było, by je odebrać",
+        "refused": "Odbiorca nie chciał go przyjąć"
+      },
+      "thanks": "Dziękujemy. Zadzwonimy w sprawie nowej dostawy.",
+      "why": "Dlaczego nie możesz go dostarczyć?"
+    },
     "cardMessage": "Treść bileciku do wydruku",
     "decline": "Odrzuć",
     "declineReason": {

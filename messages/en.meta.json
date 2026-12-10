@@ -3962,6 +3962,42 @@
     "source": "human",
     "sourceHash": "7c5824f1ada8fe32680fe7f75e828180033ca7cb4141d95ff569487dd16dde81"
   },
+  "floristInbox.cannotDeliver.action": {
+    "source": "human",
+    "sourceHash": "135fc78e22de5262484d0638dfdbb7721c930d97bb6f2a8fe81b1f91e082ee4b"
+  },
+  "floristInbox.cannotDeliver.why": {
+    "source": "human",
+    "sourceHash": "89f67f4808dab4a99e21a28fd5ae0c04710fae524326ac5bfd43d9f51816faf7"
+  },
+  "floristInbox.cannotDeliver.confirm": {
+    "source": "human",
+    "sourceHash": "227550be2000fb123ea80078af1dd04c2b16ecc459d8755c879ba30bddc3c127"
+  },
+  "floristInbox.cannotDeliver.error": {
+    "source": "human",
+    "sourceHash": "720c34b42cf99892b31dee757c6d8aabe48d90caf4b77f2ae34dbf1006733400"
+  },
+  "floristInbox.cannotDeliver.reason.cannotReach": {
+    "source": "human",
+    "sourceHash": "d5e8f41ecd29693fce138c781bd1aeb7a052f7476da93da4eab41861a9b301ec"
+  },
+  "floristInbox.cannotDeliver.reason.nobodyHome": {
+    "source": "human",
+    "sourceHash": "59badec5fafd0619acc7a8c0e31255d0227719e009d63031c900d96925b967a2"
+  },
+  "floristInbox.cannotDeliver.reason.addressWrong": {
+    "source": "human",
+    "sourceHash": "f6fd882ea6b09efee92a4f7a1f0caafbe0f56f886cfc893e70f81e7cf485ef1f"
+  },
+  "floristInbox.cannotDeliver.reason.refused": {
+    "source": "human",
+    "sourceHash": "49ee513aa1d938ef9057a6a7ea72ad710736177910f895c377b27b682dc4b187"
+  },
+  "floristInbox.cannotDeliver.thanks": {
+    "source": "human",
+    "sourceHash": "033b1d49a7d7e6961db49fbf7c7456ddca2b97a78a757bdb6bff6cfbbcd4f58e"
+  },
   "floristInbox.notice.answered": {
     "source": "human",
     "sourceHash": "07a2957c63d0c5c2dd0186f2554048a6ff4c18942f98a882f3f5cba4df276dcb"

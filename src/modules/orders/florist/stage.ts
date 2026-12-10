@@ -9,7 +9,8 @@
  *    offer on an order that has moved on (cancelled, re-routed) is **not shown** (`null`): the
  *    order is not the florist's to answer any more.
  *  - An accepted offer: `accepted` while the order is being made, `outForDelivery`, `delivered`
- *    until the photo, then `photoReceived`. A cancelled or refunded order, or any state this
+ *    until the photo, then `photoReceived`; `deliveryFailed` once the florist reported a failed
+ *    delivery (TASK-629), until ops schedule the new one (`redelivery_scheduled` is on its way). A cancelled or refunded order, or any state this
  *    table does not name, is `null` (not shown): fail closed, so no recipient is printed for a
  *    state nobody decided on.
  *  - A dispute opened on a delivered order before its photo (`disputed`, TASK-585 ORD-7) stays
@@ -39,11 +40,7 @@ const BEING_MADE = new Set([
   "in_production",
   "awaiting_buyer",
 ]);
-const ON_ITS_WAY = new Set([
-  "out_for_delivery",
-  "delivery_failed",
-  "redelivery_scheduled",
-]);
+const ON_ITS_WAY = new Set(["out_for_delivery", "redelivery_scheduled"]);
 /** After delivery: the photo is the only thing that moves the page on. */
 const AFTER_DELIVERY = new Set([
   "photo_uploaded",
@@ -66,6 +63,8 @@ export function floristStageOf(
   }
   if (BEING_MADE.has(facts.status)) return "accepted";
   if (ON_ITS_WAY.has(facts.status)) return "outForDelivery";
+  // Spec 011 §14 A-orchestrator-2026-12-10h: the florist reported it; ops call about a new one.
+  if (facts.status === "delivery_failed") return "deliveryFailed";
   if (facts.status === "delivered" || facts.status === "disputed") {
     return facts.hasPhoto ? "photoReceived" : "delivered";
   }

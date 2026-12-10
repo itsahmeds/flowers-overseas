@@ -100,6 +100,8 @@ export const FLORIST_ORDER_STAGES = [
   "delivered",
   "photoReceived",
   "withdrawn",
+  // Spec 011 §14 A-orchestrator-2026-12-10h (TASK-629): the florist reported a failed delivery.
+  "deliveryFailed",
 ] as const;
 export type FloristOrderStage = (typeof FLORIST_ORDER_STAGES)[number];
 
@@ -149,8 +151,16 @@ export const FloristOrderViewSchema = z.discriminatedUnion("stage", [
       assignmentId: z.uuid(),
       product: ProductLineSchema,
       delivery: DeliverySchema,
+      /**
+       * Present when the florist handed the order back themselves ("I cannot deliver this
+       * order", spec 011 §14 A-orchestrator-2026-12-10h): the page then draws the after-step.
+       */
+      handedBack: z.literal(true).optional(),
     })
     .strict(),
+  // Spec 011 §14 A-orchestrator-2026-12-10h: the thank-you line and no action; no recipient
+  // field, because ops arrange the new delivery with the florist by phone.
+  z.object({ stage: z.literal("deliveryFailed"), ...BaseFields }).strict(),
 ]);
 export type FloristOrderView = z.infer<typeof FloristOrderViewSchema>;
 
@@ -170,6 +180,7 @@ export function listGroupOf(stage: FloristOrderStage): FloristListGroup {
       return "waiting";
     case "accepted":
     case "outForDelivery":
+    case "deliveryFailed":
     case "withdrawn":
       return "inProgress";
     case "delivered":

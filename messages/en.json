@@ -1541,6 +1541,19 @@
     },
     "declineSubmit": "Decline the order",
     "deliveredAddPhoto": "Delivered, add the photo",
+    "cannotDeliver": {
+      "action": "I cannot deliver this order",
+      "why": "Why can you not deliver it?",
+      "confirm": "Yes, I cannot deliver it",
+      "error": "Choose a reason first.",
+      "reason": {
+        "cannotReach": "We cannot reach that address",
+        "nobodyHome": "Nobody was there to take it",
+        "addressWrong": "The address is wrong or incomplete",
+        "refused": "The recipient would not take it"
+      },
+      "thanks": "Thank you. We will call you about a new delivery."
+    },
     "notice": {
       "answered": "This order has already been answered.",
       "changed": "This order has changed since you opened it."
