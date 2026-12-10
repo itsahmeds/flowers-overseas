@@ -49,11 +49,27 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main c63056241: 8 files red locally (`613-red.txt`), `audit-secrets` red with the pinned gitleaks 8.28.0 (fetched with `gh release download`, checksum matched) and a fourth finding, `tests/unit/plan-token-hrefs.test.ts:14` (TASK-612, merged after the probe).
+- 2026-12-10: all nine fixed in PR #810, one commit per finding; 15 touched test files green (1307 tests), six cheap gates exit 0.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#810](https://github.com/itsahmeds/flowers-overseas/pull/810). All findings were real. Source
+fixes: the go-live fiscal save parses its post (`z.instanceof(FormData)`) before any read; the
+florist days save parses its bound shop id as a uuid, so a post with no shop id saves nothing
+instead of the first shop (new unit cases in `vendor-days-shop.test.ts`, red before the fix);
+`referenceOfDigits` in `orders/service/reference.ts` is now the one `FO-` writer and admin's
+"Find an order" calls it (new unit cases in `order-reference.test.ts`); the days page reads occasion
+names through a small `catalogTranslator` helper, so no `=>` opens a fake text node over
+`shop.partnerId`. List and pin fixes: T-26 row for `correctCountryFiscalAction` (`country.status`);
+`reply-form.tsx` in `NOT_DEFERRED`; `waitlist` named among AC-91's per-request routes beside
+`invite`, plus a new case pinning `force-dynamic` on both (mutation: removing it is red);
+`WalletProbe.tsx` named as the checkout's one inline-script writer, as an exact list (mutation: a
+planted second writer is red); checkout key pin 222 and `checkout.error.dateGone` counted as
+recorded by `record-approval-608.py` (the key came from TASK-581, not TASK-608); the four
+bearer-link fixture values allowlisted by exact anchored value in `.gitleaks.toml` block 4, as
+TASK-434 did (a one-character near miss is still flagged). Unit only; no build, no e2e.
+Not touched: `admin-scans.test.ts` on `src/config/cookies.ts` (lawyer-held).
