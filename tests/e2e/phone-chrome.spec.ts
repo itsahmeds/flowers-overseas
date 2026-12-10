@@ -450,6 +450,13 @@ const WITH_BREADCRUMB = {
   product: "/en-gb/poland/product/anthurium",
 } as const;
 
+/** The three country listings, whose quiet trail sits 8 px under the header (TASK-628). */
+const QUIET_TRAIL_TYPES: ReadonlySet<string> = new Set([
+  "countryShop",
+  "countryCategory",
+  "countryOccasion",
+]);
+
 /** The types whose route serves `BreadcrumbList` today (spec 007 AC-15). */
 const SERVES_BREADCRUMB_LIST = new Set(["destinationsHub", "guide"]);
 
@@ -550,12 +557,15 @@ test.describe("T-55: the back link and the trail (AC-50, AC-32's phone half)", (
         expect(
           ((await back.textContent()) ?? "").replaceAll(/\s+/gu, " ").trim(),
         ).toBe(ancestor?.name);
-        // 14 ± 1 px under the header, and at least 44 px tall.
+        // 14 ± 1 px under the header (8 on the three country listings, whose quiet trail moved
+        // up: spec 004 §14 A-orchestrator-2026-12-10m clause 3, the `d1210` boards; TASK-628),
+        // and at least 44 px tall.
+        const gap = QUIET_TRAIL_TYPES.has(type) ? 8 : 14;
         const header = await page.locator(HEADER).boundingBox();
         const box = await back.boundingBox();
         expect(
           Math.abs(
-            (box?.y ?? 0) - ((header?.y ?? 0) + (header?.height ?? 0)) - 14,
+            (box?.y ?? 0) - ((header?.y ?? 0) + (header?.height ?? 0)) - gap,
           ),
           `back top ${String(box?.y)}`,
         ).toBeLessThanOrEqual(1);

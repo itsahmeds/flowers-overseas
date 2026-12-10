@@ -230,7 +230,10 @@ describe("idea 2, the card preview, against §5.3.0's caps (AC-1)", () => {
     const growth = brotli(minify(shipped)) - brotli(minify(before));
     // The number the brief's `## Result` records.
     console.info(`idea 2 CSS growth: ${String(growth)} B Brotli`);
-    expect(growth).toBeGreaterThan(0);
+    // The section ships bytes: measured on the minified text, because a few rules' Brotli
+    // difference is compression noise that went to -10 B when unrelated utilities changed the
+    // rest of the stylesheet (TASK-628). The cap below stays on the Brotli growth.
+    expect(minify(shipped).length).toBeGreaterThan(minify(before).length);
     expect(growth).toBeLessThanOrEqual(CARD_PREVIEW_CAPS.cssBrotli);
   });
 

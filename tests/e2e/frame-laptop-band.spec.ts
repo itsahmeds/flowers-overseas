@@ -395,8 +395,8 @@ test.describe("T-33: above the frame's maximum, at 1512 and 1920 px (AC-31)", ()
 
 /**
  * The three country listings draw the quiet trail (spec 043 §14 A-founder-2026-10-22 item 1, revised
- * 2026-10-24, the `lh:2026-10-24b` artboards: 16 px under the header); every other page keeps
- * AC-32's 20 px.
+ * 2026-10-24), 8 px under the header since spec 004 §14 A-orchestrator-2026-12-10m clause 3 (the
+ * `d1210` boards; TASK-628; was 16); every other page keeps AC-32's 20 px.
  */
 const QUIET_TRAIL: readonly PageType[] = [
   "countryShop",
@@ -404,9 +404,9 @@ const QUIET_TRAIL: readonly PageType[] = [
   "countryOccasion",
 ];
 const trailGap = (type: PageType): number =>
-  QUIET_TRAIL.includes(type) ? 16 : 20;
+  QUIET_TRAIL.includes(type) ? 8 : 20;
 
-test.describe("T-34: the breadcrumb under the sticky header (AC-32, md and up; 16 px on the country listings)", () => {
+test.describe("T-34: the breadcrumb under the sticky header (AC-32, md and up; 8 px on the country listings)", () => {
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 1024, height: 900 },
