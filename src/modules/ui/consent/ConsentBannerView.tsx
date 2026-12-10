@@ -57,9 +57,22 @@ export const CONSENT_ACTION_ATTRIBUTE = "data-fo-consent-action";
  * Bottom sheet on mobile, inline card at the inline start on desktop (the artboard's two forms).
  * Logical properties only — `start`/`end`, never `left`/`right` (`fo/no-physical-css`), so the
  * card sits on the correct side of an RTL document with no extra rule.
+ *
+ * **Sized by its answers, never under 34 rem** (TASK-642, finding DE-1). From `sm` the card is
+ * shrink-to-fit (`fixed`, one inline edge `auto`), and every panel child but the answers' row
+ * carries `contain-inline-size` (`TEXT`), so the card is exactly as wide as three equal tracks of
+ * its widest label need, with `sm:min-w-[34rem]` keeping the boards' 34 rem card wherever that is
+ * enough. English is enough; German "Alle akzeptieren" and Polish "Zaakceptuj wszystkie" are not,
+ * so their card grows instead of the label wrapping inside its pill. The viewport still bounds
+ * it: past the margins the tracks shrink and a label wraps rather than overflow (WCAG 1.4.10).
  */
 const SHEET =
-  "layer-overlay fixed start-0 end-0 bottom-0 sm:end-auto sm:m-lg sm:max-w-[34rem]";
+  "layer-overlay fixed start-0 end-0 bottom-0 sm:end-auto sm:m-lg sm:min-w-[34rem]";
+/**
+ * Every panel child but the answers' row: its own content gives the card no width (`contain:
+ * inline-size`), so the row alone sizes it (`SHEET`) and this text fills whatever width that is.
+ */
+const TEXT = "contain-inline-size";
 /** The gallery's in-flow variant of `SHEET`: same surface, no viewport anchoring. */
 const INLINE_SHEET = "relative max-w-[34rem]";
 /**
@@ -220,21 +233,29 @@ export function ConsentBannerView({
       state={children === undefined ? "shown" : "settings"}
     >
       <h2
-        className="text-ink-subtle text-xs font-medium tracking-[0.14em] uppercase"
+        className={`text-ink-subtle text-xs font-medium tracking-[0.14em] uppercase ${TEXT}`}
         id={headlineId}
       >
         {strings.headline}
       </h2>
       {bodyParagraphs(strings.body).map((paragraph) => (
-        <p className="text-ink-muted mt-sm max-w-prose text-sm" key={paragraph}>
+        <p
+          className={`text-ink-muted mt-sm max-w-prose text-sm ${TEXT}`}
+          key={paragraph}
+        >
           {paragraph}
         </p>
       ))}
-      {children}
+      {children === undefined ? null : <div className={TEXT}>{children}</div>}
       {/* Three equal tracks, three full-width buttons of one variant: equal rendered width, font
-          size, weight and contrast, by construction (AC-20). `minmax(0,1fr)` rather than `1fr`
-          so a long German label wraps inside its track instead of widening it (§7). */}
-      <div className="mt-md gap-sm grid grid-cols-1 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
+          size, weight and contrast, by construction (AC-20). Sizing the card for its content, the
+          browser gives each `1fr` track the widest label's width, so the three stay equal and
+          each label stays on one line (`SHEET`; TASK-642). `minmax(0,1fr)` rather than `1fr`, so
+          a viewport too narrow for that wraps a label inside its track instead of widening it
+          (§7). Three columns from `md`: between `sm` and `md` a Polish row of three does not fit
+          beside the margins, so the answers stack there as on the phone, one full-width pill
+          each. */}
+      <div className="mt-md gap-sm grid grid-cols-1 md:grid-cols-[repeat(3,minmax(0,1fr))]">
         <Control action="reject" label={strings.reject} onClick={onReject} />
         <Control
           action="settings"
@@ -278,7 +299,7 @@ export function ConsentSavedView({
       sheetRef={sheetRef}
       state="saved"
     >
-      <p className="text-ink text-sm" id={headlineId}>
+      <p className={`text-ink text-sm ${TEXT}`} id={headlineId}>
         {strings.saved}
       </p>
       <div className="mt-md">
