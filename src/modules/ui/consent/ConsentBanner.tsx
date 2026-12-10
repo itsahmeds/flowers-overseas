@@ -14,12 +14,31 @@
  * source active, nothing mounts until "Cookie settings" is activated (`ConsentBannerLoader`). The
  * island waits for the language popup: the popup is asked first and the two are never on screen
  * together (spec 003 §14 A14 as amended by A16; the gate in `ConsentBannerIsland.tsx`).
+ *
+ * Once the privacy notice exists, the controller sentence gives way to a link to it (spec 041 §2,
+ * AC-29; TASK-626). `src/modules/ui` may not read `src/modules/content`, so the banner asks the
+ * fact the notice's existence derives from, `isTraderIdentityComplete()`, and composes the URL
+ * from the registry's leaf slug with `localePath()`, as the footer does. A locale with no leaf
+ * slug has no privacy page and keeps the sentence. `tests/unit/consent-banner-privacy.test.tsx`
+ * holds the two answers to `infoPageExists("privacy", locale)` and `infoPagePath()` in every
+ * routable locale.
  */
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactElement } from "react";
+
+import { isTraderIdentityComplete } from "@/config/company";
+import { infoPage } from "@/config/info-pages";
+import { localePath } from "@/modules/i18n";
 
 import { ConsentBannerLoader } from "./ConsentBannerLoader";
 import { type ConsentTranslate, consentView } from "./consentView";
+
+/** The privacy notice's URL in `locale` while it exists, else `undefined` (spec 041 §2). */
+function privacyHref(locale: string): string | undefined {
+  if (!isTraderIdentityComplete()) return undefined;
+  const leaf = infoPage("privacy").leafSlugs?.[locale];
+  return leaf === undefined ? undefined : localePath(locale, "legal", leaf);
+}
 
 /**
  * One prop: whether a consent source is active (`consentPrompt(consentSources(process.env))`,
@@ -34,10 +53,16 @@ export function ConsentBanner({
   readonly prompt: boolean;
 }): ReactElement {
   const translate = useTranslations();
+  const locale = useLocale();
   // The one cast, and the same one `SiteFooter` makes: config-supplied keys
   // (`consent.cookies.ga.purpose`) are strings, the translator's parameter is the catalogue's key
   // union, and `pnpm i18n:check` reads the same register to prove every one of them resolves.
   const narrowed: ConsentTranslate = (key, values) =>
     translate(key as Parameters<typeof translate>[0], values);
-  return <ConsentBannerLoader prompt={prompt} view={consentView(narrowed)} />;
+  return (
+    <ConsentBannerLoader
+      prompt={prompt}
+      view={consentView(narrowed, { privacyHref: privacyHref(locale) })}
+    />
+  );
 }
