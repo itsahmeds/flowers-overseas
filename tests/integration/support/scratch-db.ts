@@ -20,13 +20,20 @@
  *    reporting a green run that tested nothing (spec 002 AC-28, TASK-027).
  *
  * Concurrency. Vitest runs integration files in parallel, and the `app_owner` / `app_web` roles
- * of `0001` are cluster-wide. Two advisory locks on the *base* database's connection:
+ * of `0001` and the `app_build` role of `0018` are cluster-wide. Three advisory locks on the
+ * *base* database's connection:
  *
  *  - `MIGRATE_LOCK` (exclusive while a scratch database is created and migrated), so two `0001`s
  *    never race on `CREATE ROLE`;
  *  - `ROLES_LOCK` (shared for a scratch database's lifetime, exclusive for the round-trip suite),
  *    so `db:rollback --to 0000`, which drops the roles, runs only when no other scratch database
- *    still owns objects through them (T-02).
+ *    still owns objects through them (T-02);
+ *  - `RUNNER_LOCK` (exclusive for every `runner()` call, on a connection of its own), so no two
+ *    migrate or rollback runs overlap anywhere on the server. `0018` checks for `app_build` and then
+ *    creates it, and its down file drops it once no other database holds a grant for it: two
+ *    runners crossing `0018` at once both create the role, or one drops it while the other grants
+ *    to it (TASK-643, MIG-1; `build-role-race.test.ts` stages both). Taken inside `MIGRATE_LOCK`
+ *    where a caller holds that, and never the other way round, so the two cannot deadlock.
  */
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -40,6 +47,8 @@ const run = promisify(execFile);
 /** Advisory lock keys. Arbitrary but fixed. */
 export const MIGRATE_LOCK = 2_002_000_001;
 export const ROLES_LOCK = 2_002_000_002;
+/** Held by `runner()` for a whole migrate or rollback (TASK-643, MIG-1; see above). */
+export const RUNNER_LOCK = 2_002_000_003;
 
 export type Sql = postgres.Sql;
 export type Tx = postgres.TransactionSql;
@@ -129,21 +138,36 @@ async function probe(
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 
-/** Runs the real migration runner against `url`. `args` as for `pnpm db:migrate` / `db:rollback`. */
+/**
+ * Runs the real migration runner against `url`, holding `RUNNER_LOCK` on the base database for the
+ * whole run. `args` as for `pnpm db:migrate` / `db:rollback`.
+ */
 export async function runner(
   url: string,
   args: readonly string[] = [],
 ): Promise<string> {
-  const { stdout } = await run(
-    process.execPath,
-    [resolve(REPO_ROOT, "scripts/db-migrate.ts"), ...args],
-    {
-      cwd: REPO_ROOT,
-      env: { ...process.env, DATABASE_URL_UNPOOLED: url },
-      timeout: 120_000,
-    },
-  );
-  return stdout;
+  const base = localServerUrl();
+  if (!("url" in base)) throw new Error(`runner: ${base.reason}`);
+  const lock = postgres(base.url, { max: 1, onnotice: () => undefined });
+  try {
+    await lock`SELECT pg_advisory_lock(${RUNNER_LOCK})`;
+    try {
+      const { stdout } = await run(
+        process.execPath,
+        [resolve(REPO_ROOT, "scripts/db-migrate.ts"), ...args],
+        {
+          cwd: REPO_ROOT,
+          env: { ...process.env, DATABASE_URL_UNPOOLED: url },
+          timeout: 120_000,
+        },
+      );
+      return stdout;
+    } finally {
+      await lock`SELECT pg_advisory_unlock(${RUNNER_LOCK})`;
+    }
+  } finally {
+    await lock.end({ timeout: 5 });
+  }
 }
 
 export interface ScratchDatabase {

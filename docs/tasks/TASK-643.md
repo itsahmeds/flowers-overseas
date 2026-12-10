@@ -40,11 +40,10 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on main: `scratchDatabase` migrates under `MIGRATE_LOCK`, but every bare `runner()` call (order-reference's `--down --to 0012` and the other round trips crossing 0018) runs unlocked beside it. Red commit: `tests/integration/build-role-race.test.ts` stages concurrent up and down-during-up with a held `public.addon` lock; `RUNNER_LOCK` constant only, no fix yet. Next: CI red run, then the lock in `runner()`.
+- 2026-12-11: red proven on run 48636177088 (head c8b2012): concurrent up, runner B `ok: false`; down during up, the down runner `ok: false`; the owned-by-another-database case green. Fix: `runner()` holds `RUNNER_LOCK` on the base database for the whole child run. Next: two green CI runs on the fix head.
+- 2026-12-11: first green on run 48643840033 (head af3ebe7, before the rebase): integration 175/175 files, the race file 3/3 in 8.8 s, suite 448 s. Rebased on main (TASK-642), row in_review; next: two runs on the rebased head.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR #865. MIG-1 was real on main: `scratchDatabase` created and migrated under `MIGRATE_LOCK`, but every bare `runner()` call in a test body (order-reference's `--down --to 0012`, the 0018-crossing round trips of about thirty files) ran without it, so two runners could both create `app_build` or one could drop it under the other. Fixed in the harness only, no migration touched: `runner()` (`tests/integration/support/scratch-db.ts`) now holds a third advisory lock, `RUNNER_LOCK`, on the base database for the child's whole run, taken inside `MIGRATE_LOCK` where a caller holds it and never the other way round. Tests: one new integration file, `tests/integration/build-role-race.test.ts`, three cases (role owned by another database, concurrent up, down during up), each staging the race with a held `ACCESS EXCLUSIVE` on `public.addon` so it is deterministic, under the exclusive `ROLES_LOCK`. Red without the fix on run 48636177088 (head c8b2012: concurrent up, runner B `ok: false`; down during up, the down runner `ok: false`); green with it on run 48643840033 (head af3ebe7) and on the rebased head (runs in the PR). No local build or browser run (none needed: harness-only change). Unchanged and not this task's: `admin-scans` in test-unit (held for the founder), and `search-timing` once over its 300 ms budget on the red run (323 ms, a runner timing flake).
