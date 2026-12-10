@@ -43,6 +43,7 @@ here.
 - 2026-12-10: visual baselines run 48554937420 (`visual:baselines` label) looked at; the seven product images this change moves are committed (`product-desktop-first`, `-ar-XB`, `-addons`, `-summary`, `product-mobile-bar`, `-addons`, `-summary`); 29 other images differ by sub-pixel noise or by main's de/pl translations (TASK-625) and are not this task's.
 - 2026-12-10: e2e `pdp-card-carried.spec.ts` (T-46, T-47, T-48 preview, T-109) and the five e2e specs that pressed "Add to basket" in preview or expected the card below the buy section brought to the new page; rebased on main; cheap gates green.
 - 2026-12-10: CI run 48559254637 read; fixed what was this task's (select route parsed whole for the zod scan; island back under its 160 B growth by fixing four rows; barrel, utility and review-queue lists; the integration test completes each line's step 2 before the next; two e2e specs drawn on the old card layout; commit headers). Rebased on main after TASK-628; baselines run 48569184050 viewed, `product-desktop-ar-XB` re-committed on the new header.
+- 2026-12-10: CI run 48572913523 read. The only red case that is this task's is T-51's desktop action-in-view (the escalated AC-46 conflict). Everything else red also fails on TASK-638's run 48572298074 on the same main (de/pl visuals, picker row, consent `/de`, pl checkout screenshots, `admin-scans`, i18n crawl on the florist page, header notice bar), or is the morph LCP timing that PR 847 addresses.
 
 ## Result
 
