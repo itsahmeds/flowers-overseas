@@ -32,7 +32,7 @@ import {
   linkLabelKey,
   siteLink,
 } from "../../src/config/site-links.ts";
-import { megaMenuModel } from "../../src/modules/catalog";
+import { headerSelectorModel, megaMenuModel } from "../../src/modules/catalog";
 import { loadMessages, localePath } from "../../src/modules/i18n";
 import { MESSAGE_NAMESPACES } from "../../src/modules/i18n/messages.ts";
 import {
@@ -946,5 +946,83 @@ describe("the Account link (spec 018 §14 C.13, AC-34, AC-51; TASK-555)", () => 
     }
     // The default, a header with no route behind it, is the same as off.
     expect(render("en")).not.toContain('href="/en/account"');
+  });
+});
+
+/**
+ * The banner's keyboard order (spec 004 AC-7's header, spec 045 §14 A-founder-2026-11-08a item 2;
+ * TASK-602): `chrome-desktop.dc.html`'s 2026-11-08 "Focus order" is logo, field, Search button,
+ * selector, account, basket, then the six items. The six sit on the row drawn below the others,
+ * so the source must put them after the first row's controls or Tab reads the rows out of order.
+ * The phone Menu (`md:hidden`) is left out: its own order is `ui-phone-chrome`'s.
+ */
+describe("the banner's focus order (chrome-desktop.dc.html 2026-11-08; TASK-602)", () => {
+  /** Every Tab stop in source order, skipping what a closed `<details>` holds past its summary. */
+  function tabStops(html: string): string[] {
+    const stops: string[] = [];
+    const details: { name: string; passed: boolean }[] = [];
+    for (const match of html.matchAll(
+      /<\/details>|<(details|summary|a|input|button)\b[^>]*>/gu,
+    )) {
+      const [tag, name] = match;
+      if (tag === "</details>") {
+        details.pop();
+        continue;
+      }
+      const hidden = details.some((parent) => parent.passed);
+      if (name === "details") {
+        const id = /data-fo-(?:selector|mega)="([^"]*)"/u.exec(tag)?.[1];
+        details.push({ name: id ?? "details", passed: false });
+        continue;
+      }
+      if (name === "summary") {
+        const own = details.at(-1);
+        if (!hidden) stops.push(`summary:${own?.name ?? ""}`);
+        if (own !== undefined) own.passed = true;
+        continue;
+      }
+      if (hidden || /tabindex="-1"|type="hidden"/u.test(tag)) continue;
+      const href = /href="([^"]*)"/u.exec(tag)?.[1];
+      const id = /\sid="([^"]*)"/u.exec(tag)?.[1];
+      if (name === "a" && href !== undefined) stops.push(`a:${href}`);
+      else if (name === "input") stops.push(`input#${id ?? ""}`);
+      else if (name === "button") stops.push("button");
+    }
+    return stops;
+  }
+
+  it("reads logo, field, Search, selector, the end cluster, account, basket, then the six items", async () => {
+    const selector = await headerSelectorModel("en", [], null);
+    const megaMenu = MENUS.en;
+    if (selector === undefined || megaMenu === undefined) {
+      throw new Error("no selector or menu for en");
+    }
+    const html = withoutMenu(
+      renderToStaticMarkup(
+        <NextIntlClientProvider
+          locale="en"
+          messages={loadMessages("en", MESSAGE_NAMESPACES)}
+          timeZone="UTC"
+        >
+          <SiteHeader
+            accountOn
+            locale="en"
+            megaMenu={megaMenu}
+            selector={selector}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const banner = html.slice(html.indexOf("<header"));
+    expect(tabStops(banner)).toEqual([
+      "a:/en",
+      "input#header-search-q",
+      "button",
+      "summary:bar",
+      ...headerEndClusterItems("en").map((item) => `a:${item.href}`),
+      "a:/en/account",
+      "a:/en/basket",
+      ...megaMenu.panels.map((panel) => `summary:${panel.id}`),
+    ]);
   });
 });

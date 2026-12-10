@@ -83,7 +83,12 @@ const confirmation = paymentConfirmationRenderer({
 /** Both provider buttons, as with both flags on and both configurations present (S.1, S.6). */
 const BOTH_PROVIDERS = { google: true, apple: true } as const;
 
-/** The fixture's one query key: `?erase=confirm` shows the privacy page's confirm step. */
+/**
+ * The privacy page's query key: `?erase=confirm` shows its confirm step. The confirmation reads
+ * its own keys (`?cancel=review&line=1`, `?account=sent`) from the whole query through the done
+ * page's parsers, so this schema, which strips every other key, never stands between them
+ * (TASK-602).
+ */
 const FixtureQuerySchema = z.object({
   erase: z.enum(["confirm"]).optional().catch(undefined),
 });
@@ -91,7 +96,7 @@ const FixtureQuerySchema = z.object({
 async function surfaceOf(
   surface: Spec018Surface,
   locale: LocaleCode,
-  query: z.infer<typeof FixtureQuerySchema>,
+  query: Readonly<Record<string, string | string[] | undefined>>,
 ): Promise<ReactElement> {
   const base = `/${locale}/track/fixture-token`;
   switch (surface) {
@@ -204,7 +209,7 @@ async function surfaceOf(
         locale,
         rows: PRIVACY_ROWS_FIXTURE,
         state: null,
-        confirming: query.erase === "confirm",
+        confirming: FixtureQuerySchema.parse(query).erase === "confirm",
       });
     case "privacy-request":
       return GuestPrivacyView({
@@ -232,11 +237,7 @@ export default async function Spec018FixturePage({
   const { bcp47, dir } = localeConfig(locale);
   return (
     <div dir={dir} lang={bcp47}>
-      {await surfaceOf(
-        surface,
-        locale,
-        FixtureQuerySchema.parse(await searchParams),
-      )}
+      {await surfaceOf(surface, locale, await searchParams)}
     </div>
   );
 }
