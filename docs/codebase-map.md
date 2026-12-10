@@ -26,7 +26,7 @@ with its purpose and owning spec, so you can open the two or three files the tas
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 722 |
+| `tests/unit/` | 723 |
 | `tests/integration/` | 180 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 107 |
