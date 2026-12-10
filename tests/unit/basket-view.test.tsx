@@ -349,6 +349,24 @@ describe("D8: lines that need the buyer stay visible and out of the total", () =
     );
   });
 
+  it("a date gone to a public holiday names the country in its case (spec 003 AC-56; TASK-632)", async () => {
+    const html = await render(
+      lines([
+        line(1, {
+          state: "dateGone",
+          deliveryDate: "2026-12-25",
+          gone: {
+            next: "2026-12-28",
+            reason: { key: "delivery.reason.publicHoliday", params: {} },
+          },
+        }),
+      ]),
+    );
+    expect(text(lineHtml(html, 1))).toContain(
+      `${dateOf("2026-12-25", "en-gb")} is no longer available in Poland: Public holiday in Poland. The next date is ${dateOf("2026-12-28", "en-gb")}.`,
+    );
+  });
+
   it("the refusal notices of the start route render once, from pending_notice", async () => {
     const full = await render(lines([line(1)], { notice: "full" }));
     expect(text(full)).toContain(
