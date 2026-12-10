@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10 08:30: re-read the sweep run 48437008365's logs per test; PR 775's diff touched only `tests/a11y/header.spec.ts` (green since) and no e2e suite of QA-5. Stale cases updated in header, phone-chrome, mega-menu, search-everywhere and country-chooser (PR 799, draft). Next: header-in-context and the last two from the run's artifacts, then CI with `qa:sweep`.
 
 ## Result
 
