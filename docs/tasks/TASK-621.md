@@ -43,11 +43,12 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on PR 820's run 48505395749: the three cases are red there (`locale-not-found` /de; `head-dash-scan` L370 on exactly the 36 gated paths; `tracking` L76 timing out at 30 s). The three test changes are committed (2a4a359cc), draft PR #825 is open, typecheck, lint and format:check exit 0. Next: rebase, ready, `ci:full`, read the three cases on the head SHA.
+- 2026-12-10: CI run 48513244716 on 1e4bb0ec5: the three cases green or fixme as ruled; ## Result filled.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #825 has three e2e test changes and no application code. (1) `locale-not-found`: `/de/kwiaty-dla-firm` expects the root 404 (`lang="en"`, the title `meta.notFound.title`, the English letter, Home `/en`). (2) `head-dash-scan`: a prerendered 404 is accepted only for a path a registered flag gates (`GATED_BY`: `subscriptions.open`, which gates the plan pages, and `reviews.invite`, which gates the reviews page and the review policy; keys checked by `FlagKey` and `flagDefinition()`, paths built by `localePath`, `infoPageSegments` and `REVIEWS_ROUTE_SEGMENT`), and only with `noindex`. There is one new case with planted inputs: a 404 on `/{locale}` is refused, a gated 404 with `noindex` is accepted, and a gated 404 without `noindex`, a gated 500 and a gated `product` entry are refused. (3) `tracking` L76 is `test.fixme` with the NF-1 reason. CI run 48513244716 on 1e4bb0ec5: `locale-not-found` /en and /de green in both projects; `head-dash-scan` green in e2e-desktop ("read 3850 of 3850 documents ... 36 flag-gated pages answering 404 with their flag off"), planted case green; tracking L76 skipped as fixme in both projects. The run is red elsewhere, outside this task's files, on failures that were already in PR 820's run (text-fit, home-v3-products, listing-first-screen, frame-laptop-band, hub-first-screens) and on two new ones (photo-morph L463; unit `admin-scans.test.ts`, two cases at about 5.5 s). Carry-forward: the localised routing-level 404 (ruling E1, a spec 003 AC-8 amendment) and the JavaScript-off tracking form (E3) stay open.

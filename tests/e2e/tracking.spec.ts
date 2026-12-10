@@ -73,25 +73,33 @@ test.describe("tracking: the not-working page (AC-7, AC-12)", () => {
       expect(new Set(mains).size).toBe(1);
     });
 
-    test(`the not-working page's form is the lookup in ${locale.code}, with JavaScript off`, async ({
-      browser,
-    }) => {
-      // AC-7 "the body offers the lookup form": a native POST of it answers as the lookup does
-      // (AC-8), a 303 to the one sent page, whatever was typed.
-      const context = await browser.newContext({ javaScriptEnabled: false });
-      const page = await context.newPage();
-      await page.goto(`/${locale.code}/track/${BAD_TOKENS[0]}`);
-      const form = page.locator(
-        'main[data-fo-track="not-working"] form[data-fo-track-lookup]',
-      );
-      await form.locator('input[name="reference"]').fill("FO-AB12CD");
-      await form.locator('input[name="email"]').fill("buyer@example.com");
-      await form.locator('button[type="submit"]').click();
-      await expect(page).toHaveURL(
-        new RegExp(`/${locale.code}/track\\?sent=1$`, "u"),
-      );
-      await context.close();
-    });
+    test.fixme(
+      `the not-working page's form is the lookup in ${locale.code}, with JavaScript off`,
+      {
+        annotation: {
+          type: "fixme",
+          description:
+            "NF-1 (TASK-621, ruling E3 on TASK-617): Next 16.4.6 ships an empty shell for a thrown notFound(), so this form needs JavaScript while the page keeps its 404",
+        },
+      },
+      async ({ browser }) => {
+        // AC-7 "the body offers the lookup form": a native POST of it answers as the lookup does
+        // (AC-8), a 303 to the one sent page, whatever was typed.
+        const context = await browser.newContext({ javaScriptEnabled: false });
+        const page = await context.newPage();
+        await page.goto(`/${locale.code}/track/${BAD_TOKENS[0]}`);
+        const form = page.locator(
+          'main[data-fo-track="not-working"] form[data-fo-track-lookup]',
+        );
+        await form.locator('input[name="reference"]').fill("FO-AB12CD");
+        await form.locator('input[name="email"]').fill("buyer@example.com");
+        await form.locator('button[type="submit"]').click();
+        await expect(page).toHaveURL(
+          new RegExp(`/${locale.code}/track\\?sent=1$`, "u"),
+        );
+        await context.close();
+      },
+    );
   }
 
   test("the photo and the calendar file answer a bare 404 for a bad link", async ({

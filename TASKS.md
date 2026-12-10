@@ -601,7 +601,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-618 | Baseline workflow renders e2e screenshot cases; basket, checkout and email baselines | 008-country-shop-category-occasion-pages | 1 | in_review | backend-implementer | [#818](https://github.com/itsahmeds/flowers-overseas/pull/818) | — | Brief: `docs/tasks/TASK-618.md`. Overnight sweep 2026-12-10 finding CF-4. |
 | TASK-619 | Sitemap static entries and the consent-active GA4 build red on main | 023-analytics-ga4 | 1 | in_review | backend-implementer | [#823](https://github.com/itsahmeds/flowers-overseas/pull/823) | — | Brief: `docs/tasks/TASK-619.md`. Overnight sweep 2026-12-10 finding INT-1. |
 | TASK-620 | Polish label and nav overflow, checkout error summary refresh, baseline runbook | 010-checkout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-620.md`. Overnight sweep 2026-12-10 finding UI-9. |
-| TASK-621 | Align not-found tests with the TASK-617 rulings | 041-trust-help-legal-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-621.md`. Overnight sweep 2026-12-10 finding NF-1. |
+| TASK-621 | Align not-found tests with the TASK-617 rulings | 041-trust-help-legal-pages | 1 | in_review | frontend-implementer | [#825](https://github.com/itsahmeds/flowers-overseas/pull/825) | — | Brief: `docs/tasks/TASK-621.md`. Overnight sweep 2026-12-10 finding NF-1. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.

@@ -30,6 +30,12 @@ import { join } from "node:path";
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
 import { COUNTRIES } from "../../src/config/countries.ts";
+import {
+  type FlagKey,
+  flagDefinition,
+} from "../../src/config/feature-flags.ts";
+import { infoPageSegments } from "../../src/config/info-pages.ts";
+import { REVIEWS_ROUTE_SEGMENT } from "../../src/lib/reviews-routes.ts";
 import { localePath } from "../../src/modules/i18n/routing.ts";
 import {
   describeHeadDashes,
@@ -176,12 +182,85 @@ function expectedPrerendered(): Record<string, number> {
   );
 }
 
+/**
+ * The prerendered pages a registered flag keeps off the site while it is off (TASK-621, NF-1
+ * ruling E2): go-live is a data flip, never a code change, so these stay in the build and answer
+ * 404 (`noindex`, outside the sitemap) until the flag is turned on. Each key is a `FlagKey` and is
+ * looked up in the registry at load (`flagDefinition()` throws for a key it does not name); each
+ * path comes from the code's own URL builders, never a list of paths.
+ *
+ *  - `subscriptions.open` (country scope): the plan page of every destination (`planPagePath()`,
+ *    spec 049), `localePath()` with the `plan` page type and the country's slug.
+ *  - `reviews.invite`: the review policy (`reviewPolicyLive()`, spec 022a AC-23) and the reviews
+ *    page (`reviewsPageDisplay()`), which both wait for the first review the invite brings.
+ *
+ * The preview the scan reads has no database, and every one of those readers takes an unreadable
+ * flag as off, so in it each of these flags is off.
+ */
+const FLAG_GATED: readonly {
+  readonly flag: FlagKey;
+  readonly paths: (locale: string) => readonly string[];
+}[] = [
+  {
+    flag: "subscriptions.open",
+    paths: (locale) =>
+      COUNTRIES.flatMap((country) => {
+        const slug = (country.slugs as Record<string, string>)[locale];
+        return slug === undefined
+          ? []
+          : [localePath(locale, { pageType: "plan", country: slug })];
+      }),
+  },
+  {
+    flag: "reviews.invite",
+    paths: (locale) => {
+      const policy = infoPageSegments("review-policy", locale);
+      return [
+        `/${locale}/${REVIEWS_ROUTE_SEGMENT}`,
+        localePath(locale, policy.segmentKey, ...policy.leaves),
+      ];
+    },
+  },
+];
+
+/** Every flag-gated path in the launch locales, each with the registered flag that gates it. */
+const GATED_BY: ReadonlyMap<string, FlagKey> = new Map(
+  FLAG_GATED.flatMap(({ flag, paths }) => {
+    flagDefinition(flag);
+    return LOCALES.flatMap((locale) =>
+      paths(locale).map((path) => [path, flag] as const),
+    );
+  }),
+);
+
+/**
+ * Did a document answer as it must? Its group's status, or, for a prerendered page a flag gates,
+ * the 404 of that flag being off, which must carry `noindex`. Any other prerendered path that
+ * answers 404 is a fault.
+ */
+function answeredAsItMust(
+  path: string,
+  group: Group,
+  status: number,
+  noindex: boolean,
+): boolean {
+  if (status === EXPECTED_STATUS[group]) return true;
+  return (
+    group === "manifest" && status === 404 && noindex && GATED_BY.has(path)
+  );
+}
+
 interface Scanned {
   readonly path: string;
   readonly group: Group;
   readonly status: number;
-  /** The document answered with its group's expected status; only then is it counted as read. */
+  /**
+   * The document answered as it must (`answeredAsItMust()`); only then is it counted as read.
+   * A flag-gated 404 counts as read: it is the page's answer while its flag is off.
+   */
   readonly read: boolean;
+  /** A flag-gated page answering the 404 of its flag being off. */
+  readonly gatedOff: boolean;
   readonly title: string | undefined;
   readonly strings: readonly HeadString[];
   /** One line per dash found, `path: where "value" carries …`. */
@@ -262,6 +341,17 @@ function pagedSample(): readonly string[] {
   });
 }
 
+/** The `content` of every `<meta name="robots">` in a document's head. */
+function robotsOf(html: string): readonly string[] {
+  const head = html.slice(0, Math.max(html.indexOf("</head>"), 0));
+  return [...head.matchAll(/<meta\b[^>]*>/giu)].flatMap((match) => {
+    const attributes = attributesOf(match[0]);
+    return attributes.get("name")?.toLowerCase() === "robots"
+      ? [attributes.get("content") ?? ""]
+      : [];
+  });
+}
+
 async function scanOne(
   request: APIRequestContext,
   path: string,
@@ -278,11 +368,17 @@ async function scanOne(
           `${path}: ${entry.where} ${JSON.stringify(entry.value)} carries ${describeHeadDashes(found)}`,
         ];
   });
+  const status = response.status();
+  const noindex =
+    /noindex/u.test(response.headers()["x-robots-tag"] ?? "") ||
+    robotsOf(html).some((content) => /noindex/u.test(content));
+  const read = answeredAsItMust(path, group, status, noindex);
   return {
     path,
     group,
-    status: response.status(),
-    read: response.status() === EXPECTED_STATUS[group],
+    status,
+    read,
+    gatedOff: read && status !== EXPECTED_STATUS[group],
     title: strings.find((entry) => entry.where === "<title>")?.value,
     strings,
     faults,
@@ -363,7 +459,7 @@ test.describe("spec 003 AC-51 / T-51: no dash in any head string of the built si
     for (const entry of scanned) byPath.set(entry.path, entry);
     await request.dispose();
     console.log(
-      `head-dash-scan: read ${String(scanned.filter((entry) => entry.read).length)} of ${String(scanned.length)} documents (${String(counts.manifest)} prerendered in en, en-gb, de, pl; ${String(counts.products)} Polish product pages; ${String(counts.notFound)} 404s; ${String(counts.paged)} page-2 listings)`,
+      `head-dash-scan: read ${String(scanned.filter((entry) => entry.read).length)} of ${String(scanned.length)} documents (${String(counts.manifest)} prerendered in en, en-gb, de, pl; ${String(counts.products)} Polish product pages; ${String(counts.notFound)} 404s; ${String(counts.paged)} page-2 listings; ${String(scanned.filter((entry) => entry.gatedOff).length)} flag-gated pages answering 404 with their flag off)`,
     );
   });
 
@@ -409,6 +505,37 @@ test.describe("spec 003 AC-51 / T-51: no dash in any head string of the built si
 
   test("no document's head carries an em dash, a spaced hyphen or a spaced en dash", () => {
     expect(scanned.flatMap((entry) => entry.faults)).toEqual([]);
+  });
+
+  test("a prerendered 404 is accepted only for a flag-gated page with its flag off: planted cases", () => {
+    // TASK-621 (NF-1, ruling E2). The gated set is built from registered flags and the URL
+    // builders; it must name each of its pages in every launch locale, and nothing else.
+    const plan = (locale: string): string =>
+      localePath(locale, { pageType: "plan", country: polandIn(locale) });
+    const policy = (locale: string): string => {
+      const { segmentKey, leaves } = infoPageSegments("review-policy", locale);
+      return localePath(locale, segmentKey, ...leaves);
+    };
+    for (const locale of LOCALES) {
+      expect(GATED_BY.get(plan(locale)), plan(locale)).toBe(
+        "subscriptions.open",
+      );
+      expect(GATED_BY.get(policy(locale)), policy(locale)).toBe(
+        "reviews.invite",
+      );
+      expect(GATED_BY.get(`/${locale}/-reviews`), locale).toBe(
+        "reviews.invite",
+      );
+      // A planted 404 on a gated page with `noindex`: accepted.
+      expect(answeredAsItMust(plan(locale), "manifest", 404, true)).toBe(true);
+      // A planted 404 on a prerendered page no flag gates: refused.
+      expect(answeredAsItMust(`/${locale}`, "manifest", 404, true)).toBe(false);
+    }
+    // A gated 404 that does not say `noindex`, any other status, and a gated path outside the
+    // prerendered set: refused.
+    expect(answeredAsItMust(plan("en"), "manifest", 404, false)).toBe(false);
+    expect(answeredAsItMust(plan("en"), "manifest", 500, true)).toBe(false);
+    expect(answeredAsItMust(plan("en"), "product", 404, true)).toBe(false);
   });
 
   test("the read catches a dash: a planted em dash in a title and a JSON-LD name is found", () => {
