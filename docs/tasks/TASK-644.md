@@ -39,11 +39,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: SCAN-1 re-proved on main f48ee588c (2 failed / 58 passed: `src/config/cookies.ts: /admin` and `src/config/cookies.ts`). Exemption added by exact path, one new test; 61/61 green; four mutation runs red; cheap gates green. PR opened; CI next.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+SCAN-1 was real: on main at f48ee588c the AC-6 cases "names no /admin path in any literal of a public source" and "names the admin cookie in no public source" failed on `src/config/cookies.ts`. `tests/unit/admin-scans.test.ts` now lists `src/config/cookies.ts` in the scan's `adminOwned` list with the reason in a comment (the cookie notice lists every cookie; a cookie Path is not an href; spec 012 AC-6 is about hrefs; robots.txt already names `/admin/`). Entries ending in `/` stay prefix matches; every other entry now matches only its exact path, so the exemption covers that one file. One unit test added: "exempts the cookie register by its exact path and still scans the rest of src/config/". It checks that `countries.ts` is still scanned, that `cookies.tsx`, `cookies.ts.bak` and a sibling fixture are not exempt, and that a fixture public file in `src/config/` naming `__Secure-fo-admin` and `/admin` fails both scans. The admin-scans file passes 61/61. Mutation runs, all red: (1) a real file `src/config/zz-admin-fixture.ts` naming both fails both AC-6 cases; (2) removing the exemption fails both cases plus the new test; (3) broadening it to `src/config/` fails the new test; (4) switching to prefix matching fails the new test. `src/config/cookies.ts` and the cookie notice text are unchanged. No local build or Playwright was run; CI is the browser proof. CI results are in the PR.
