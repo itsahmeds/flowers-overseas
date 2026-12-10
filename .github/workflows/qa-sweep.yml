@@ -1,0 +1,353 @@
+# QA sweep (spec 001 §14 A15, AC-34; TASK-578): the browser picture of the site, on demand.
+#
+# Why it exists. `ci.yml`'s browser jobs (`preview`, `e2e`, `visual`, `a11y`) sit behind
+# `test-unit` and `pages-check`, so a red unit suite hides every browser suite. This workflow runs
+# them with no unit gate, against the same build `ci.yml`'s `preview` makes, plus the persona
+# journeys under `tests/e2e/qa/` (buyer, staff, florist, owner, anonymous). It is a report, not a
+# gate: every suite runs with `continue-on-error`, and the `summary` job lists every failed test
+# with its file. `docs/runbooks/qa-sweep.md` says how to start it and how to read it.
+#
+# Every step that serves, migrates or seeds is copied from `ci.yml` (`preview`, `e2e-shard`,
+# `a11y`, `visual`), so a difference between the two is a bug here. Nothing here talks to an
+# outside service: the mailer is `capture`, payments stay in the demo mode the placeholders give,
+# and the photo upload, which needs R2, is skipped with its reason in the test.
+#
+# Triggers: `workflow_dispatch`, or the `qa:sweep` label on a pull request (a workflow must exist on
+# the default branch before it can be dispatched, so the label is how a branch runs it first).
+# `ci.yml` is not touched and does not depend on this file.
+name: qa-sweep
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+concurrency:
+  group: qa-sweep-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# The same three as `ci.yml`: the committed FX snapshot (stable priced pages), and a 4 GB heap.
+env:
+  FX_SNAPSHOT_FETCH: "off"
+  NODE_OPTIONS: "--max-old-space-size=4096"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # `ci.yml`'s `preview` job, minus the Vercel evidence step: one clean-clone build from the
+  # committed placeholders, packaged as `preview-build` so `./.github/actions/preview-origin` can
+  # serve it unchanged on every runner below.
+  build:
+    name: build
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'qa:sweep'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free the runner's disk for the build and its package
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h "$GITHUB_WORKSPACE" | tail -n 1
+      - uses: ./.github/actions/setup
+      - name: Build the app from the committed placeholders, with no credential in scope
+        run: |
+          set -euo pipefail
+          if env | grep -qE '^(DATABASE_URL|DATABASE_URL_UNPOOLED|INTERNAL_CRON_SECRET|R2_)'; then
+            echo "::error::a server credential is present in the build environment (spec 001 §14 A17)"
+            exit 1
+          fi
+          cp .env.example .env.local
+          pnpm build
+      - name: Package the build for the browser jobs
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/preview-build.tgz" \
+            --exclude='.next/cache' --exclude='.next/standalone' .next
+          du -h "$RUNNER_TEMP/preview-build.tgz" | cut -f1
+      - name: Publish it
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-build
+          path: ${{ runner.temp }}/preview-build.tgz
+          retention-days: 1
+          if-no-files-found: error
+
+  # `ci.yml`'s `e2e-shard`, step for step: the database-less origin on 3000, the checkout origin on
+  # 3100 and the express origin on 3200. Only the run step differs: it may fail without stopping
+  # the job, and it always writes the HTML report and the JSON the summary reads.
+  e2e:
+    name: e2e (${{ matrix.shard }} of 3)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fo_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+      CHECKOUT_E2E_BASE_URL: http://localhost:3100
+      EXPRESS_E2E_BASE_URL: http://localhost:3200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/preview-origin
+      - name: Migrate and seed the checkout database, and open the demo for PL (TASK-208)
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
+        run: |
+          set -euo pipefail
+          pnpm db:migrate | tail -n 1
+          pnpm db:seed --insert-only | tail -n 1
+          opened=$(PGPASSWORD=postgres psql -h localhost -U postgres -d fo_e2e -tAc \
+            "UPDATE feature_flag_scope SET enabled = true, updated_at = now()
+              WHERE flag_key = 'checkout.open' AND scope = 'country' AND scope_ref = 'PL'
+             RETURNING scope_ref" | grep -c '^PL$' || true)
+          if [ "$opened" != "1" ]; then
+            echo "::error::expected one checkout.open row for PL to open, found $opened"
+            exit 1
+          fi
+      - name: Serve the database-backed origin for the checkout (TASK-208)
+        env:
+          PREVIEW_PORT: "3100"
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
+        run: |
+          QUOTE_SIGNING_SECRET="$(openssl rand -hex 32)"
+          export QUOTE_SIGNING_SECRET
+          bash ./.github/actions/preview-origin/serve.sh
+      - name: Serve the test-mode origin for the express panel (TASK-422)
+        env:
+          PREVIEW_PORT: "3200"
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
+          STRIPE_SECRET_KEY: sk_test_e2e_double
+          STRIPE_PUBLISHABLE_KEY: pk_test_e2e_double
+          STRIPE_WEBHOOK_SECRET: whsec_e2e_double
+        run: |
+          set -euo pipefail
+          PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d fo_e2e -f tests/support/express-e2e-flags.sql
+          QUOTE_SIGNING_SECRET="$(openssl rand -hex 32)"
+          export QUOTE_SIGNING_SECRET
+          bash ./.github/actions/preview-origin/serve.sh
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: pnpm test:e2e (shard ${{ matrix.shard }} of 3)
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-e2e-${{ matrix.shard }}.json
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/3 --reporter=list,json,html
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-e2e-${{ matrix.shard }}
+          path: |
+            playwright-e2e-${{ matrix.shard }}.json
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: warn
+
+  # `ci.yml`'s `a11y` and `visual` jobs, one matrix: each serves the build on 3000 and runs one
+  # Playwright script.
+  browser:
+    name: ${{ matrix.suite }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [a11y, visual]
+    env:
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/preview-origin
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: pnpm test:${{ matrix.suite }}
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-${{ matrix.suite }}.json
+        run: pnpm test:${{ matrix.suite }} --reporter=list,json,html
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ matrix.suite }}
+          path: |
+            playwright-${{ matrix.suite }}.json
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: warn
+
+  # The persona journeys (`tests/e2e/qa/`). Their own database and their own origin on 3100, so a
+  # journey that flips a flag or places an order never moves another suite's ground. The people:
+  # an owner (`admin` role), a staff member (`ops`) and two florists, each a member of one seeded
+  # demo shop. Their addresses are `tests/support/qa-sweep.ts`'s `QA_PEOPLE`, restated below.
+  # One worker: the owner journey closes `checkout.open` for PL and opens it again, and no buyer
+  # journey may run inside that window.
+  journeys:
+    name: journeys
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fo_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+      QA_E2E_BASE_URL: http://localhost:3100
+      CHECKOUT_E2E_BASE_URL: http://localhost:3100
+      QA_DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/preview-origin
+      - name: Migrate and seed the QA database, open the demo for PL, add the people
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_qa
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_qa
+        run: |
+          set -euo pipefail
+          pnpm db:migrate | tail -n 1
+          pnpm db:seed --insert-only | tail -n 1
+          opened=$(PGPASSWORD=postgres psql -h localhost -U postgres -d fo_qa -tAc \
+            "UPDATE feature_flag_scope SET enabled = true, updated_at = now()
+              WHERE flag_key = 'checkout.open' AND scope = 'country' AND scope_ref = 'PL'
+             RETURNING scope_ref" | grep -c '^PL$' || true)
+          if [ "$opened" != "1" ]; then
+            echo "::error::expected one checkout.open row for PL to open, found $opened"
+            exit 1
+          fi
+          pnpm admin:grant --email qa.owner@example.com --name "QA Owner" --role admin
+          pnpm admin:grant --email qa.staff@example.com --name "QA Staff" --role ops
+          pnpm florists:demo-member add --email qa.florist.one@example.com --partner demo-pl-1
+          pnpm florists:demo-member add --email qa.florist.two@example.com --partner demo-pl-2
+      # The same build on 3100 with the database, the capturing mailer and per-run keys for every
+      # secret a signed-in or signed-link page reads (`next start` is NODE_ENV=production, where no
+      # development key is used). Made here, never stored.
+      - name: Serve the QA origin
+        env:
+          PREVIEW_PORT: "3100"
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_qa
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_qa
+          MAILER: capture
+        run: |
+          set -euo pipefail
+          for key in QUOTE_SIGNING_SECRET AUTH_SECRET SIGNED_LINK_SECRET REVIEW_TOKEN_SECRET; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            export "$key=$value"
+          done
+          bash ./.github/actions/preview-origin/serve.sh
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: The persona journeys (tests/e2e/qa)
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-journeys.json
+        run: pnpm exec playwright test tests/e2e/qa --project=e2e-desktop --workers=1 --reporter=list,json,html
+      - name: Keep the QA origin's server log
+        if: always()
+        run: cp "$RUNNER_TEMP/preview-origin-3100.log" qa-origin-3100.log || true
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-journeys
+          path: |
+            playwright-journeys.json
+            qa-origin-3100.log
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: warn
+
+  # Every failed test of the run, with its file, project and first error line: the deliverable.
+  summary:
+    name: summary
+    if: ${{ always() && needs.build.result == 'success' }}
+    needs: [build, e2e, browser, journeys]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect the JSON reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: qa-*
+          path: reports
+      - name: List every failed test
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          out=qa-failures.md
+          {
+            echo "### QA sweep"
+            echo ""
+            echo "| Suite | Passed | Failed | Flaky | Skipped |"
+            echo "|---|---|---|---|---|"
+            for report in reports/*/playwright-*.json; do
+              suite=$(basename "$report" .json | sed 's/^playwright-//')
+              counts=$(jq -r '[.. | objects | select(has("specs")) | .specs[] | .tests[] | .status]
+                | "\(map(select(. == "expected")) | length) | \(map(select(. == "unexpected")) | length) | \(map(select(. == "flaky")) | length) | \(map(select(. == "skipped")) | length)"' "$report")
+              echo "| $suite | $counts |"
+            done
+            echo ""
+            echo "#### Failed tests"
+            echo ""
+            echo "| Suite | File | Test | Project | First error line |"
+            echo "|---|---|---|---|---|"
+            for report in reports/*/playwright-*.json; do
+              suite=$(basename "$report" .json | sed 's/^playwright-//')
+              jq -r --arg suite "$suite" '
+                .. | objects | select(has("specs")) | .specs[] as $s | $s.tests[]
+                | select(.status == "unexpected")
+                | ((.results[-1].error.message // .results[-1].errors[0].message // "")
+                    | gsub("\u001b\\[[0-9;]*m"; "") | split("\n") | map(select(length > 0)) | (.[0] // "")
+                    | gsub("\\|"; "/") | .[0:220]) as $err
+                | "| \($suite) | `\($s.file):\($s.line)` | \($s.title | gsub("\\|"; "/")) | \(.projectName) | \($err) |"' "$report"
+            done
+          } > "$out"
+          cat "$out" >> "$GITHUB_STEP_SUMMARY"
+          cat "$out"
+      - name: Upload the failure list
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures
+          path: qa-failures.md
+          retention-days: 14
