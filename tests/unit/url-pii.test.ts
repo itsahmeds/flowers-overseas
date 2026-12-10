@@ -898,9 +898,14 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason: "an admin list's status filter (a fixed word)",
   },
   {
-    entry: "src/app/admin/(signed-in)/risk/actions.ts#result",
+    entry: "src/app/admin/(signed-in)/risk/outcome.ts#code",
     reason:
-      "an action's outcome code (a fixed word such as `saved` or `refused`)",
+      "a refused risk decision's refusal code (a fixed word such as `REASON_NOT_ALLOWED`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/risk/outcome.ts#result",
+    reason:
+      "a risk decision's outcome code (a fixed word such as `approved` or `refused`)",
   },
   {
     entry: "src/app/admin/(signed-in)/search/page.tsx#days",
@@ -1647,7 +1652,8 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/publish/actions.ts#url",
         "src/app/admin/(signed-in)/reviews/actions.ts#result",
         "src/app/admin/(signed-in)/reviews/page.tsx#status",
-        "src/app/admin/(signed-in)/risk/actions.ts#result",
+        "src/app/admin/(signed-in)/risk/outcome.ts#code",
+        "src/app/admin/(signed-in)/risk/outcome.ts#result",
         "src/app/admin/(signed-in)/search/page.tsx#days",
         "src/app/admin/(signed-in)/search/page.tsx#locale",
         "src/app/admin/(signed-in)/subscriptions/[id]/page.tsx#confirm",
