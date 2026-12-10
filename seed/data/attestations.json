@@ -17616,6 +17616,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "shop.grid.pricesInclude",
+      "localeCode": "en",
+      "valueHash": "8d2f5b3830b4531b9d87f92b9431f1d08c9eebb01afc630004cf04964a8adae7",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-628.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in messages/en.json (entry 1); build of the 12-10 boards (TASK-628); the founder did not read this text",
+      "attestedAt": "2026-12-10T12:41:58.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "shop.h1.countryCategory",
       "localeCode": "en",
       "valueHash": "56e3fd4e4ddbfb389e2a9d78cd2a706f2269c93f7be0d28ba1e2777beb3d36fa",

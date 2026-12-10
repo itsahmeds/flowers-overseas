@@ -2351,7 +2351,8 @@
       "occasionsLink": "Anlässe"
     },
     "grid": {
-      "label": "{count, plural, one {# Strauß auf dieser Seite} other {# Sträuße auf dieser Seite}}"
+      "label": "{count, plural, one {# Strauß auf dieser Seite} other {# Sträuße auf dieser Seite}}",
+      "pricesInclude": "Alle Preise inklusive MwSt. und Lieferung."
     },
     "h1": {
       "countryCategory": "{entity} nach {country}",

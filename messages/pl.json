@@ -2351,7 +2351,8 @@
       "occasionsLink": "Okazje"
     },
     "grid": {
-      "label": "{count, plural, one {# bukiet na tej stronie} few {# bukiety na tej stronie} many {# bukietów na tej stronie} other {# bukietu na tej stronie}}"
+      "label": "{count, plural, one {# bukiet na tej stronie} few {# bukiety na tej stronie} many {# bukietów na tej stronie} other {# bukietu na tej stronie}}",
+      "pricesInclude": "Każda cena zawiera VAT i dostawę."
     },
     "h1": {
       "countryCategory": "{entity}, wysyłka do: {country}",

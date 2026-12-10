@@ -6428,6 +6428,10 @@
     "source": "human",
     "sourceHash": "8a3f54e7c4e3d5ff85f5335fc4489659c5a1f6e51451127a0ac6e81c4c426a6b"
   },
+  "shop.grid.pricesInclude": {
+    "source": "machine",
+    "sourceHash": "44c53018cb17cbb783e716fec2aa29f29c1b9f1762588f153f7216429b0df90f"
+  },
   "shop.h1.countryCategory": {
     "source": "machine",
     "sourceHash": "b75ff46ef97dd9121ce9d3d2b3965c3f5afcfeb6a4a70769d95150730ab01dc5"
