@@ -89,6 +89,7 @@ test.describe("the locale home, above the fold", () => {
 
     test(`${path} names all seven destinations with a state, and links the published ones`, async ({
       page,
+      request,
     }) => {
       await page.goto(path);
 
@@ -97,10 +98,20 @@ test.describe("the locale home, above the fold", () => {
           page.locator(`${DESTINATIONS} [data-fo-destination="${iso2}"]`),
         ).toHaveCount(1);
       }
-      // The picker itself never links: it is a form submission (item 4.2).
-      await expect(page.locator(`[data-fo-home-picker] a[href]`)).toHaveCount(
-        0,
+      // The picker itself never links: it is a form submission (item 4.2). Its card's one link is
+      // the trust row's promise name, which spec 004 §14 A-founder-2026-10-24a item 11 puts inside
+      // the hero card under the remember line (AC-115) and AC-116 (a) makes a link to the
+      // guarantee page answering 200 (TASK-394; `home-*.dc.html` `.tbrow.in-card`; TASK-605).
+      await expect(
+        page.locator(`[data-fo-home-picker] a[href]:not([data-fo-trust-link])`),
+      ).toHaveCount(0);
+      const promise = page.locator(
+        `[data-fo-home-picker] [data-fo-trust-row] a[data-fo-trust-link][href]`,
       );
+      await expect(promise).toHaveCount(1);
+      const guarantee = (await promise.getAttribute("href")) ?? "";
+      expect(guarantee).toMatch(new RegExp(`^${path}/[\\p{Ll}\\d-]+$`, "u"));
+      expect((await request.get(guarantee)).status(), guarantee).toBe(200);
       // Spec 007 AC-20: a destination is a link exactly where its guide exists in this locale.
       // `/de` and `/pl` have none (§13 Q1), so they still link nothing at all — same markup,
       // one element different.

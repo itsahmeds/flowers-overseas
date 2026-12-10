@@ -43,7 +43,9 @@ test.beforeEach(({}, testInfo) => {
 
 test.describe("one poppy italic phrase per drawn heading (TASK-231)", () => {
   const HEADINGS = [
-    ["#selection-heading", "choices"],
+    // "Our selection" since spec 043 AC-10 (`home.trending.heading`; TASK-291, the home boards
+    // redrawn to it; TASK-605).
+    ["#selection-heading", "selection"],
     ["#occasions-heading", "occasion?"],
     ["#how-it-works-heading", "None of them is a courier."],
     ["#faq-heading", "ask first"],

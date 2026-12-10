@@ -35,6 +35,9 @@ import { expect, type Page, test } from "@playwright/test";
 
 const LISTING = "/en-gb/poland/flowers";
 const HOME = "/en-gb";
+/** A card of the home's "Our selection" rail (`HomeSelection`). */
+const SELECTION_CARD =
+  '[data-fo-home-section="selection"] [data-fo-product-card]';
 const PDP = "/en-gb/poland/product/amber-hour";
 const DESKTOP = { width: 1440, height: 900 } as const;
 const LAPTOP = { width: 1280, height: 800 } as const;
@@ -401,24 +404,41 @@ test.describe("T-8 / AC-8: no transition anywhere else", () => {
 
   test("a product in two home rails morphs from either card, once each", async ({
     page,
+    context,
+    baseURL,
   }) => {
     await page.setViewportSize(DESKTOP);
+    // The v3 home's rails are "Our selection" and the occasion panels (spec 004 §14
+    // A-founder-2026-10-24a item 4; the trending row this case first cloned left with it). Its
+    // cards are country-less and link through the chooser on a first visit (item 3), so a card
+    // reaches a product page only once a country is remembered: with `fo_dest` the island
+    // points each card at that country's product page (AC-80), the arrival the morph is for
+    // (TASK-605).
+    await context.addCookies([
+      { name: "fo_dest", value: "pl", url: baseURL ?? "" },
+    ]);
+    const card = `${SELECTION_CARD} a[href]`;
     for (const which of ["original", "copy"] as const) {
       await page.goto(HOME);
       await motionsReady(page);
-      // The fixture: the first linked trending card again, as a second rail would render it.
-      const target = await page.evaluate((pick) => {
-        const item = document
-          .querySelector("[data-fo-trending-pick] a[href]")
-          ?.closest("li");
-        if (!item?.parentElement) return null;
-        const copy = item.cloneNode(true) as HTMLElement;
-        item.parentElement.append(copy);
-        const chosen = pick === "copy" ? copy : item;
-        chosen.setAttribute("data-fo-test-target", "");
-        return chosen.querySelector("a")?.getAttribute("href") ?? null;
-      }, which);
-      expect(target, "a linked trending card").not.toBeNull();
+      await expect(page.locator(card).first()).toHaveAttribute(
+        "href",
+        /^\/en-gb\/poland\/product\/[a-z0-9-]+$/u,
+      );
+      // The fixture: the first selection card again, as a second rail would render it.
+      const target = await page.evaluate(
+        ({ pick, selector }) => {
+          const item = document.querySelector(selector)?.closest("li");
+          if (!item?.parentElement) return null;
+          const copy = item.cloneNode(true) as HTMLElement;
+          item.parentElement.append(copy);
+          const chosen = pick === "copy" ? copy : item;
+          chosen.setAttribute("data-fo-test-target", "");
+          return chosen.querySelector("a")?.getAttribute("href") ?? null;
+        },
+        { pick: which, selector: card },
+      );
+      expect(target, "a linked selection card").not.toBeNull();
       await page.locator("[data-fo-test-target] a").click();
       await page.waitForURL((url) => url.pathname === target);
       expect(await revealed(page), which).toBe(true);

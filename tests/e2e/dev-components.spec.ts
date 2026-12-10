@@ -126,9 +126,10 @@ test.describe("/dev/components", () => {
    * with the footer's five states. That is a *component's own* field, not a reusable form layer,
    * and the non-goal it must not violate — no exported `Field`, `Input`, `Select`, `Textarea` or
    * `Price` on the `ui` barrel — is asserted directly in `tests/unit/ui-barrel.test.ts`.
-   * The **site header** is on this page too and contributes no control at all, since spec §14 A4
-   * renders its search band as the text the artboards draw rather than as an input and a submit
-   * button (TASK-048) — asserted here rather than assumed.
+   * The **site header** is on this page too. It contributed no control under spec §14 A4
+   * (TASK-048); since spec 045 §14 A-founder-2026-11-08a and spec 004 §14
+   * A-founder-2026-10-24a item 5 it holds exactly the search form and the selector's chooser
+   * form, each with one field (TASK-605) — asserted here rather than assumed.
    * The **consent sheet** is the other exception §3 writes down in the same sentence — "no input,
    * select, textarea or form component ships here **beyond the consent controls**" — so its two
    * category checkboxes are counted separately below rather than waved through (TASK-051).
@@ -174,7 +175,17 @@ test.describe("/dev/components", () => {
               // they are the checkout's real fields, the form layer this comment's opening says
               // 010/013 own. They are not on the `ui` barrel (the `ui/checkout` sub-barrel is
               // imported by path), so `tests/unit/ui-barrel.test.ts` still holds the non-goal.
-              node.closest("[data-fo-checkout-gallery]") === null,
+              node.closest("[data-fo-checkout-gallery]") === null &&
+              // TASK-605 narrows it by the header's two forms, for the same reason: the search
+              // form (spec 045 §14 A-founder-2026-11-08a item 2, AC-1 as amended;
+              // `chrome-desktop.dc.html` frames 1 to 5) and the "Sending to" selector's chooser
+              // form (spec 004 §14 A-founder-2026-10-24a item 5) are *components' own* GET forms,
+              // not a reusable form layer; they are pinned below, one by one.
+              node.closest(
+                "[data-fo-header] form[data-fo-header-search-form]",
+              ) === null &&
+              node.closest("[data-fo-header] form[data-fo-selector-picker]") ===
+                null,
           ).length,
       );
     expect(controlsOutsideKnownForms).toBe(0);
@@ -195,17 +206,43 @@ test.describe("/dev/components", () => {
     // the sticky banner holding the masthead and the category row.
     await expect(page.locator("[data-fo-utility]")).toHaveCount(1);
     await expect(page.locator("[data-fo-header]")).toHaveCount(1);
+    // The utility strip holds no control at all.
     await expect(
       page.locator(
-        ["[data-fo-utility]", "[data-fo-header]"]
-          .flatMap((root) =>
-            ["input", "form", "select", "textarea", "label"].map(
-              (control) => `${root} ${control}`,
-            ),
-          )
+        ["input", "form", "select", "textarea", "label"]
+          .map((control) => `[data-fo-utility] ${control}`)
           .join(", "),
       ),
     ).toHaveCount(0);
+    // The banner holds only its GET forms since spec 045 §14 A-founder-2026-11-08a item 2
+    // and spec 004 §14 A-founder-2026-10-24a item 5 (it held none under §14 A4, TASK-048): the
+    // search form, whose one free-text field is the query, and the selector's chooser form, whose
+    // one field is the country. No other form, no select and no textarea (TASK-605).
+    const SEARCH = "[data-fo-header] form[data-fo-header-search-form]";
+    const SELECTOR = "[data-fo-header] form[data-fo-selector-picker]";
+    // The gallery draws the header with no selector model (a route-level input), so here the
+    // banner's forms are its two search forms: the row's field and the Menu sheet's.
+    await expect(page.locator(SEARCH)).toHaveCount(2);
+    await expect(page.locator(SELECTOR)).toHaveCount(0);
+    await expect(
+      page.locator(
+        `[data-fo-header] form:not(${SEARCH.replace("[data-fo-header] ", "")}, ${SELECTOR.replace("[data-fo-header] ", "")})`,
+      ),
+    ).toHaveCount(0);
+    await expect(
+      page.locator("[data-fo-header] select, [data-fo-header] textarea"),
+    ).toHaveCount(0);
+    for (const form of [SEARCH, SELECTOR]) {
+      for (const entry of await page.locator(form).all()) {
+        await expect(
+          entry.locator('input:not([type="hidden"])'),
+          form,
+        ).toHaveCount(1);
+        await expect(entry.locator('input[type="search"]'), form).toHaveCount(
+          1,
+        );
+      }
+    }
     for (const section of ["Fields", "Prices"]) {
       await expect(
         page.getByRole("heading", { level: 2, name: section, exact: true }),

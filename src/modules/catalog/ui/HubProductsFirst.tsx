@@ -195,13 +195,15 @@ export function HubDestinationRows({
       </Display>
       <ul className="m-0 flex list-none flex-wrap gap-[10px] p-0">
         {rows.map((row) => (
-          <li key={row.key}>
+          // The hook is on the row, as on the destinations hub's rows, so `[data-fo-hub-destination] a`
+          // is the row's one link (QA-6, TASK-605).
+          <li key={row.key} data-fo-hub-destination={row.key}>
             <Chip
               aria-label={row.label}
               className="after:content-['→'] rtl:after:content-['←']"
               href={row.href}
             >
-              <span data-fo-hub-destination={row.key}>{row.name}</span>
+              <span>{row.name}</span>
             </Chip>
           </li>
         ))}
