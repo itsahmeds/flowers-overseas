@@ -12,6 +12,9 @@
  *    it for finance with the sentence, logs one view for every role after the order is found, and
  *    renders no action control; an unknown or malformed id is a 404 with nothing logged;
  *  - the head endpoint answers the head with `no-store` and `noindex`, and 403 for `content`;
+ *  - "Find an order" (TASK-597, ADM-12): a typed reference is read as `FO-XXXX-XXXX` or dropped,
+ *    reaches spec 010's filter and the SQL as `order_reference(o.id)`, opens the one order it
+ *    names, and shows "No order has the reference" when it names none;
  *  - the source scan: nothing under `src/modules/admin` or `src/app/admin` writes `order` or
  *    `order_event` or calls `transition`; a fixture that does fails the scan.
  *
@@ -34,13 +37,19 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import type { LinePaidAmount } from "../../src/modules/orders/line-paid-amounts.ts";
 import type { OrderRefunds } from "../../src/modules/admin/order-actions/refund-state.ts";
 import type { OrderExecutor } from "../../src/modules/orders/service/executor.ts";
-import { selectOrderDetail } from "../../src/modules/orders/queries.ts";
+import {
+  OrderQueueFilterSchema,
+  selectAdminOrderCount,
+  selectAdminOrders,
+  selectOrderDetail,
+} from "../../src/modules/orders/queries.ts";
 import {
   activeOrderFilters,
   isNewSince,
   orderDetailHref,
   orderQueueFilter,
   orderQueueHref,
+  orderReferenceQuery,
   orderStatusTone,
   parseOrderQueueQuery,
 } from "../../src/modules/admin/orders.ts";
@@ -616,11 +625,11 @@ describe("/admin/orders (AC-18, AC-19)", () => {
     expect(filtered).toContain("Clear filters");
   });
 
-  it("renders no action control: the only forms are the filters' GET", async () => {
+  it("renders no action control: the only forms are the filters' and Find an order's GET", async () => {
     const html = await renderList();
     expect(actionControls(html)).toEqual([]);
     const main = html.slice(html.indexOf("<main"));
-    expect(main.match(/<form\b/gu)).toHaveLength(2);
+    expect(main.match(/<form\b/gu)).toHaveLength(3);
     // The scan bites: a POST form and a loose button inside <main> are found.
     const tampered = html.replace(
       "</main>",
@@ -916,6 +925,136 @@ describe("T-22 source scan — admin writes no order and calls no transition (AC
       "await appendEvent(id, event);",
     ]) {
       expect(orderWrites(fixture), fixture).not.toEqual([]);
+    }
+  });
+});
+
+/* ------------------------------------------- "Find an order" by reference (TASK-597, ADM-12) */
+
+describe("find an order by its reference (TASK-597, ADM-12)", () => {
+  const dialect = new PgDialect();
+
+  /** A fake executor that records each statement's text and parameters and answers nothing. */
+  function recording(statements: { sql: string; params: unknown[] }[]) {
+    return {
+      execute(query: SQL) {
+        const { sql, params } = dialect.sqlToQuery(query);
+        statements.push({ sql, params });
+        return Promise.resolve(sql.includes("count(*)") ? [{ count: 0 }] : []);
+      },
+    } as unknown as OrderExecutor;
+  }
+
+  it.each([
+    ["FO-7K2M-Q9XD", "FO-7K2M-Q9XD"],
+    [" fo-7k2m-q9xd ", "FO-7K2M-Q9XD"],
+    ["fo7k2mq9xd", "FO-7K2M-Q9XD"],
+    ["7K2M Q9XD", "FO-7K2M-Q9XD"],
+    ["FO-3HNP-A4TV", "FO-3HNP-A4TV"],
+    ["FO-1OIL-0000", "FO-1011-0000"],
+  ])("reads %j as %j", (typed, reference) => {
+    expect(orderReferenceQuery(typed)).toBe(reference);
+  });
+
+  it.each([
+    "",
+    "FO-7K2M-Q9X",
+    "FO-7K2M-Q9XDD",
+    "FO-7K2U-Q9XD",
+    "Anna Kowalska",
+    "anna@example.test",
+    DEMO_ID,
+  ])("drops %j: not a reference", (typed) => {
+    expect(orderReferenceQuery(typed)).toBeUndefined();
+  });
+
+  it("keeps ref in the query and hands it to spec 010's filter as the reference", () => {
+    const query = parseOrderQueueQuery({ ref: " fo-7k2m q9xd ", token: "x" });
+    expect(query).toEqual({ ref: "FO-7K2M-Q9XD" });
+    expect(parseOrderQueueQuery({ ref: "Anna Kowalska" })).toEqual({});
+    expect(orderQueueFilter(query, "UTC")).toEqual({
+      reference: "FO-7K2M-Q9XD",
+      timeZone: "UTC",
+      page: 1,
+    });
+    expect(activeOrderFilters(query)).toBe(1);
+    expect(orderQueueHref(query, { page: 2 })).toBe(
+      "/admin/orders?page=2&ref=FO-7K2M-Q9XD",
+    );
+  });
+
+  it("filters the list and the count on the reference index's expression, as a parameter", async () => {
+    const statements: { sql: string; params: unknown[] }[] = [];
+    const executor = recording(statements);
+    await selectAdminOrders(executor, { reference: "FO-7K2M-Q9XD" });
+    await selectAdminOrderCount(executor, { reference: "FO-7K2M-Q9XD" });
+    expect(statements).toHaveLength(2);
+    for (const statement of statements) {
+      const at = /public\.order_reference\(o\.id\) = \$(\d+)/u.exec(
+        statement.sql,
+      );
+      expect(statement.params[Number(at?.[1]) - 1]).toBe("FO-7K2M-Q9XD");
+      expect(statement.sql).not.toContain("FO-7K2M-Q9XD");
+    }
+    statements.length = 0;
+    await selectAdminOrders(executor, {});
+    expect(statements[0]?.sql).not.toContain("order_reference(o.id) =");
+  });
+
+  it("refuses a reference that is not FO-XXXX-XXXX at spec 010's boundary", () => {
+    expect(
+      OrderQueueFilterSchema.safeParse({ reference: "fo-7k2m-q9xd" }).success,
+    ).toBe(false);
+    expect(
+      OrderQueueFilterSchema.safeParse({ reference: "FO-7K2M-Q9XD" }).success,
+    ).toBe(true);
+  });
+
+  it("opens the one order a reference names", async () => {
+    data.items = [
+      item(TEST_ID, "test", "2026-10-05T08:05:00.000Z", "FO-3HNP-A4TV"),
+    ];
+    const error = await thrown(() => renderList({ ref: "fo-3hnp-a4tv" }));
+    expect(digestOf(error)).toMatch(
+      new RegExp(`^NEXT_REDIRECT;[a-z]+;/admin/orders/${TEST_ID};`, "u"),
+    );
+    expect(data.listFilters[0]).toEqual({
+      reference: "FO-3HNP-A4TV",
+      timeZone: "Europe/Tallinn",
+      page: 1,
+    });
+  });
+
+  it("says no order has the reference when it names none, the reference kept in the box", async () => {
+    data.items = [];
+    data.total = 0;
+    const html = await renderList({ ref: "FO-3HNP-A4TV" });
+    expect(html).toContain("No order has the reference FO-3HNP-A4TV");
+    expect(html).not.toContain("No orders match these filters");
+    expect(html).toContain('aria-label="Find an order"');
+    const box = html.match(/<input[^>]*name="ref"[^>]*>/u)?.[0] ?? "";
+    expect(box).toContain('value="FO-3HNP-A4TV"');
+    expect(box).toContain('maxLength="16"');
+    expect(box).toContain(
+      'pattern="\\s*(?:[Ff][Oo]-?)?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\\s*"',
+    );
+    expect(actionControls(html)).toEqual([]);
+  });
+
+  it("the reference box's pattern lets a reference through and stops a name or an email", () => {
+    const html = "\\s*(?:[Ff][Oo]-?)?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\\s*";
+    // The browser anchors `pattern` and compiles it with the `v` flag.
+    const pattern = new RegExp(`^(?:${html})$`, "v");
+    for (const ok of [
+      "FO-7K2M-Q9XD",
+      "fo7k2mq9xd",
+      "7K2M-Q9XD",
+      " FO-7K2M-Q9XD ",
+    ]) {
+      expect(pattern.test(ok), ok).toBe(true);
+    }
+    for (const no of ["Anna Kowalska", "anna@example.test", "FO-7K2M"]) {
+      expect(pattern.test(no), no).toBe(false);
     }
   });
 });
