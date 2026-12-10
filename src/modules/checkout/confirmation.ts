@@ -28,6 +28,24 @@ import { orderReference } from "@/modules/orders";
 
 import { type DraftConnection, loadDraft, withDraftConnection } from "./draft";
 
+/** The two reduction kinds spec 050 §5.2 item 1 writes as `order_reduction` rows, in recap order. */
+const REDUCTION_KINDS = ["referral_friend", "store_credit"] as const;
+
+/** Spec 050 §5.2 item 5: the buyer label key each reduction kind carries on every surface. */
+const REDUCTION_LABEL_KEY: Readonly<
+  Record<(typeof REDUCTION_KINDS)[number], string>
+> = {
+  referral_friend: "checkout.reduction.friendOffer",
+  store_credit: "checkout.reduction.storeCredit",
+};
+
+/** One `order_reduction` row of a delivery, named for the recap (spec 050 §5.2 item 5). */
+export interface ConfirmedReduction {
+  readonly kind: (typeof REDUCTION_KINDS)[number];
+  readonly labelKey: string;
+  readonly amount: IntegerMoney;
+}
+
 /** One delivery of a placed purchase, as the confirmation recaps it. */
 export interface ConfirmedDelivery {
   /**
@@ -72,6 +90,11 @@ export interface ConfirmedDelivery {
     readonly code: string;
     readonly amount: IntegerMoney;
   } | null;
+  /**
+   * Spec 050 §5.2 item 5 (TASK-582): the friend's offer and the store credit this delivery was
+   * reduced by, from its `order_reduction` rows, drawn under the discount line; absent reads as none.
+   */
+  readonly reductions?: readonly ConfirmedReduction[];
 }
 
 export type Confirmation =
@@ -84,6 +107,36 @@ export type Confirmation =
     };
 
 const AddonRow = z.object({ order_id: z.uuid(), key: z.string() });
+
+const ReductionRow = z.object({
+  kind: z.enum(REDUCTION_KINDS),
+  amount_minor: z.coerce.number().int().positive(),
+});
+
+/**
+ * A delivery's `order_reduction` rows as the recap draws them (spec 050 §5.2 item 5): the friend's
+ * offer, then the store credit, each with its buyer label key and the amount in the order's
+ * currency. Pure; a row the schema refuses throws.
+ */
+export function confirmedReductions(
+  rows: readonly unknown[],
+  currency: string,
+): ConfirmedReduction[] {
+  return rows
+    .map((raw) => ReductionRow.parse(raw))
+    .sort(
+      (a, b) =>
+        REDUCTION_KINDS.indexOf(a.kind) - REDUCTION_KINDS.indexOf(b.kind),
+    )
+    .map((row) => ({
+      kind: row.kind,
+      labelKey: REDUCTION_LABEL_KEY[row.kind],
+      amount: IntegerMoneySchema.parse({
+        amountMinor: row.amount_minor,
+        currency,
+      }),
+    }));
+}
 
 const OrderRow = z.object({
   id: z.uuid(),
@@ -161,6 +214,21 @@ export async function confirmationFor(
     keys.add(row.key);
     addonKeysByOrder.set(row.order_id, keys);
   }
+  const reductionRows = await withDraftConnection(connection, (executor) =>
+    executor.execute(sql`
+      SELECT r.order_id, r.kind, r.amount_minor::text AS amount_minor
+        FROM order_reduction r
+        JOIN "order" o ON o.id = r.order_id
+       WHERE o.purchase_id = ${purchaseId}`),
+  );
+  const reductionRowsByOrder = new Map<string, unknown[]>();
+  for (const row of reductionRows) {
+    const orderId = z.object({ order_id: z.uuid() }).parse(row).order_id;
+    reductionRowsByOrder.set(orderId, [
+      ...(reductionRowsByOrder.get(orderId) ?? []),
+      row,
+    ]);
+  }
   const first = orders[0];
   if (first === undefined) return { kind: "gone" };
   const deliveries: ConfirmedDelivery[] = [];
@@ -226,6 +294,10 @@ export async function confirmationFor(
                 currency: order.buyer_currency_code,
               }),
             },
+      reductions: confirmedReductions(
+        reductionRowsByOrder.get(order.id) ?? [],
+        order.buyer_currency_code,
+      ),
     });
   }
   return {

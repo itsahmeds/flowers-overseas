@@ -8,7 +8,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { chosenAddonNameKeys } from "../../src/modules/checkout/confirmation.ts";
+import {
+  chosenAddonNameKeys,
+  confirmedReductions,
+} from "../../src/modules/checkout/confirmation.ts";
 import { internationalPhone } from "../../src/modules/checkout/index.ts";
 
 describe("chosenAddonNameKeys", () => {
@@ -38,6 +41,68 @@ describe("chosenAddonNameKeys", () => {
   it("lists nothing for an order with no add-on, or a key the catalogue does not know", () => {
     expect(chosenAddonNameKeys(new Set())).toEqual([]);
     expect(chosenAddonNameKeys(new Set(["unknown"]))).toEqual([]);
+  });
+});
+
+describe("confirmedReductions (spec 050 §5.2 item 5; TASK-582)", () => {
+  it("names each order_reduction row by its buyer label key, the friend's offer before credit", () => {
+    expect(
+      confirmedReductions(
+        [
+          { kind: "store_credit", amount_minor: "250" },
+          { kind: "referral_friend", amount_minor: "500" },
+        ],
+        "GBP",
+      ),
+    ).toEqual([
+      {
+        kind: "referral_friend",
+        labelKey: "checkout.reduction.friendOffer",
+        amount: { amountMinor: 500, currency: "GBP" },
+      },
+      {
+        kind: "store_credit",
+        labelKey: "checkout.reduction.storeCredit",
+        amount: { amountMinor: 250, currency: "GBP" },
+      },
+    ]);
+  });
+
+  it("keeps one minor unit exactly, in the order's currency", () => {
+    expect(
+      confirmedReductions([{ kind: "store_credit", amount_minor: "1" }], "PLN"),
+    ).toEqual([
+      {
+        kind: "store_credit",
+        labelKey: "checkout.reduction.storeCredit",
+        amount: { amountMinor: 1, currency: "PLN" },
+      },
+    ]);
+  });
+
+  it("draws nothing for an order with no reduction", () => {
+    expect(confirmedReductions([], "EUR")).toEqual([]);
+  });
+
+  it("refuses a zero, negative or fractional amount and an unknown kind", () => {
+    expect(() =>
+      confirmedReductions([{ kind: "store_credit", amount_minor: "0" }], "GBP"),
+    ).toThrow();
+    expect(() =>
+      confirmedReductions(
+        [{ kind: "referral_friend", amount_minor: "-5" }],
+        "GBP",
+      ),
+    ).toThrow();
+    expect(() =>
+      confirmedReductions(
+        [{ kind: "store_credit", amount_minor: "2.5" }],
+        "GBP",
+      ),
+    ).toThrow();
+    expect(() =>
+      confirmedReductions([{ kind: "gift", amount_minor: "100" }], "GBP"),
+    ).toThrow();
   });
 });
 

@@ -25,6 +25,7 @@ import {
   type StepOutcome,
   type StepScreen,
   checkoutScreen,
+  confirmationFor,
   draftTokenFromCookieHeader,
   nextDeliveryDate,
   registerPaymentStep,
@@ -333,6 +334,9 @@ describeDb(`referral reductions at checkout (${server.reason})`, () => {
       expect(location(await place(connection, token, total))).toBe(
         "/pl/checkout/done",
       );
+      // Spec 050 §5.2 item 5 (TASK-582): the confirmation reads each delivery's reduction.
+      const confirmed = await confirmationFor(token, at(3), connection);
+      if (confirmed.kind !== "placed") throw new Error(confirmed.kind);
 
       await tx.unsafe("RESET ROLE");
       const orders = await tx<
@@ -361,6 +365,31 @@ describeDb(`referral reductions at checkout (${server.reason})`, () => {
       expect(orders).toHaveLength(2);
       const shares = orders.map((order) => Number(order.reduction_minor));
       expect(shares.reduce((a, b) => a + b, 0)).toBe(500);
+      // Keyed by order id: the confirmation is in basket order, `orders` in id order.
+      expect(
+        new Map(
+          confirmed.deliveries.map((delivery) => [
+            delivery.orderId,
+            delivery.reductions,
+          ]),
+        ),
+      ).toEqual(
+        new Map(
+          orders.map((order) => [
+            order.id,
+            [
+              {
+                kind: "referral_friend",
+                labelKey: "checkout.reduction.friendOffer",
+                amount: {
+                  amountMinor: Number(order.reduction_minor),
+                  currency: "PLN",
+                },
+              },
+            ],
+          ]),
+        ),
+      );
       for (const order of orders) {
         expect(Number(order.purchase_total)).toBe(total.amountMinor);
         expect(Number(order.shares_minor)).toBe(Number(order.reduction_minor));
