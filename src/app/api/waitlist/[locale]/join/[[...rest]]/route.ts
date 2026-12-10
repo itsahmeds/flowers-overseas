@@ -22,6 +22,7 @@ import { WAITLIST } from "@/config/commerce";
 import { countryConfig } from "@/config/countries";
 import { isLocaleCode } from "@/config/locales";
 import { PostedFormSchema } from "@/lib/boundary";
+import { appEnvironment } from "@/lib/env.schema";
 import { logger } from "@/lib/logger";
 import {
   countryDisplayName,
@@ -38,7 +39,7 @@ import {
 import { routableLocale } from "@/modules/i18n";
 import { getMailer } from "@/modules/notifications";
 import { renderWaitlistConfirmEmail } from "@/modules/notifications/emails";
-import { addressLimiter, clientAddress } from "@/modules/search";
+import { addressLimiter, visitorKey } from "@/modules/search";
 
 /** Never cached: it writes one row and sends one email. */
 export const dynamic = "force-dynamic";
@@ -46,6 +47,9 @@ export const revalidate = 0;
 
 /** One window per running instance: global on Railway's single replica (ADR-0018). */
 const limiter = addressLimiter(WAITLIST.perMinute);
+
+/** With no Cloudflare address on a deployed host every post shares one bucket (TASK-587, SEC-3). */
+const environment = appEnvironment(process.env);
 
 const CountryFieldSchema = z.string().max(2).catch("");
 
@@ -101,7 +105,8 @@ export async function POST(
   const back = (state: WaitlistState) =>
     seeOther(waitlistPageHref(target.next, target.iso2, state));
 
-  if (!limiter.admit(clientAddress(request.headers))) return back("retry");
+  if (!limiter.admit(visitorKey(request.headers, environment)))
+    return back("retry");
   const entry = parseWaitlistForm(form);
   if (entry.kind === "refused") return back(entry.reason);
 

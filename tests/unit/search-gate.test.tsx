@@ -24,9 +24,11 @@ import {
   CONCURRENCY_RETRY_AFTER_SECONDS,
   type RateLimiter,
   SearchResultsPage,
+  UNIDENTIFIED,
   installSearchGate,
   rateLimiter,
   searchRoutePage,
+  visitorKey,
 } from "../../src/modules/search/index.ts";
 import { proxy } from "../../src/proxy.ts";
 
@@ -163,7 +165,16 @@ describe("rateLimiter() (AC-26)", () => {
     const imports = [...source.matchAll(/^import[^;]*from "([^"]+)";/gmu)].map(
       (match) => match[1],
     );
-    expect(imports.sort()).toEqual(["@/config/search", "node:crypto"]);
+    expect(imports.sort()).toEqual([
+      "@/config/search",
+      "@/lib/env.schema",
+      "node:crypto",
+      "node:net",
+    ]);
+    // The one import from `src/lib` is a type: the gate reads no environment itself.
+    expect(source).toContain(
+      'import type { DeploymentEnvironment } from "@/lib/env.schema";',
+    );
   });
 });
 
@@ -320,6 +331,109 @@ describe("the proxy wears the limiter (AC-26)", () => {
       expect(all, needle).not.toContain(needle);
     }
     expect(all).not.toContain(limiter.clientKey(ADDRESS_A));
+  });
+});
+
+describe("a request with no usable CF-Connecting-IP still meets a limit (TASK-587: SITE-6, SEC-3)", () => {
+  function headers(entries: Record<string, string>): Headers {
+    return new Headers(entries);
+  }
+
+  it("visitorKey(): the address when CF-Connecting-IP is an IP, else one shared key on a deployed host", () => {
+    expect(
+      visitorKey(headers({ "cf-connecting-ip": ADDRESS_A }), "production"),
+    ).toBe(ADDRESS_A);
+    // IPv6 is one address whatever the case it is written in.
+    expect(
+      visitorKey(
+        headers({ "cf-connecting-ip": " 2001:DB8::42 " }),
+        "production",
+      ),
+    ).toBe(ADDRESS_B);
+    for (const environment of ["production", "staging"] as const) {
+      expect(visitorKey(headers({}), environment), environment).toBe(
+        UNIDENTIFIED,
+      );
+      // A client-set X-Forwarded-For is never read: it neither names a client nor opens a bucket.
+      expect(
+        visitorKey(headers({ "x-forwarded-for": "198.51.100.1" }), environment),
+      ).toBe(UNIDENTIFIED);
+      // A value that is not an address (a forged or oversized header) is not a client of its own.
+      expect(
+        visitorKey(
+          headers({ "cf-connecting-ip": "anything-at-all" }),
+          environment,
+        ),
+      ).toBe(UNIDENTIFIED);
+      expect(
+        visitorKey(
+          headers({ "cf-connecting-ip": "1".repeat(80) }),
+          environment,
+        ),
+      ).toBe(UNIDENTIFIED);
+    }
+    // A laptop, a test or a CI preview has no Cloudflare in front: no client limit there.
+    for (const environment of ["development", "test", "preview"] as const) {
+      expect(visitorKey(headers({}), environment), environment).toBeNull();
+    }
+  });
+
+  it("every unidentified request shares one bucket of 15 results and 30 suggestions a minute", () => {
+    const time = clock();
+    const limiter = rateLimiter(undefined, time.now);
+    for (let n = 1; n <= 15; n += 1) {
+      expect(limiter.admit(UNIDENTIFIED, "results"), `request ${n}`).toEqual({
+        admitted: true,
+      });
+    }
+    expect(limiter.admit(UNIDENTIFIED, "results")).toEqual({
+      admitted: false,
+      status: 429,
+      retryAfterSeconds: 60,
+      reason: "client",
+    });
+    for (let n = 1; n <= 30; n += 1) {
+      expect(limiter.admit(UNIDENTIFIED, "suggest").admitted, `${n}`).toBe(
+        true,
+      );
+    }
+    expect(limiter.admit(UNIDENTIFIED, "suggest").admitted).toBe(false);
+    // A client Cloudflare names keeps its own budget.
+    expect(limiter.admit(ADDRESS_A, "results")).toEqual({ admitted: true });
+    time.advance(60_000);
+    expect(limiter.admit(UNIDENTIFIED, "results")).toEqual({ admitted: true });
+  });
+
+  it("in production the proxy refuses the 16th headerless search, however X-Forwarded-For rotates, and logs no address", async () => {
+    vi.stubEnv("APP_ENV", "production");
+    vi.resetModules();
+    try {
+      const { proxy: deployed } = await import("../../src/proxy.ts");
+      const time = clock();
+      installSearchGate(rateLimiter(undefined, time.now));
+      const hit = (extra: Record<string, string>) =>
+        deployed(
+          new NextRequest(
+            new Request(`${ORIGIN}/en/search?q=roses`, { headers: extra }),
+          ),
+        );
+      for (let n = 1; n <= 15; n += 1) {
+        expect(
+          hit({ "x-forwarded-for": `198.51.100.${n}` }).status,
+          `request ${n}`,
+        ).toBe(200);
+      }
+      expect(hit({ "x-forwarded-for": "198.51.100.99" }).status).toBe(429);
+      expect(hit({}).status).toBe(429);
+      expect(hit({ "cf-connecting-ip": ADDRESS_A }).status).toBe(200);
+      const all = lines.join("\n");
+      for (const needle of ["198.51.100", ADDRESS_A]) {
+        expect(all, needle).not.toContain(needle);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 

@@ -76,11 +76,7 @@ import {
   searchRouteKind,
 } from "@/lib/search-routes";
 import { parseLocaleFromPath } from "@/modules/i18n/routing";
-import {
-  type Admission,
-  clientAddress,
-  searchGate,
-} from "@/modules/search/gate";
+import { type Admission, searchGate, visitorKey } from "@/modules/search/gate";
 
 /** Downstream request header carrying the locale parsed from the path (spec 003 §11). */
 export const LOCALE_HEADER = "x-fo-locale";
@@ -211,7 +207,7 @@ export function proxy(request: NextRequest): NextResponse {
   const searchKind = searchRouteKind(path);
   if (searchKind !== null) {
     const admission = searchGate().admit(
-      clientAddress(request.headers),
+      visitorKey(request.headers, environment),
       searchKind,
     );
     if (!admission.admitted) {
