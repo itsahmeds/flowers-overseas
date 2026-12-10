@@ -196,6 +196,8 @@ const ACTIONS: Readonly<Record<string, Record<string, string>>> = {
   [`${SECTION}/countries/[iso2]/edit/actions.ts`]: {
     saveCountryOperationsAction: "country.edit",
     setCountryGuideAction: "country.edit",
+    // TASK-594: correcting a VAT rate or supply model already set is admin only.
+    correctCountryFiscalAction: "country.status",
   },
   [`${SECTION}/media/actions.ts`]: { reviewPhotoAction: "media.review" },
   // Spec 012b §14.10 (TASK-319): the bulk upload's warning reasons.

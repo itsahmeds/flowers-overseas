@@ -119,4 +119,20 @@ describe("saveDayAction: saves the bound shop, only if it is the member's (ORD-8
     expect(state.runDayForm).not.toHaveBeenCalled();
     expect(answer.status).toBe("invalid");
   });
+
+  // TASK-613: the bound shop is a client-sent argument, parsed at the boundary. A post with no
+  // shop id used to fall through to `chosenShop`'s default and save the first shop.
+  it.each([
+    ["no shop id", undefined],
+    ["a shop id that is not a uuid", "not-a-shop"],
+    ["a shop id that is not a string", 42],
+  ])("refuses %s and writes nothing", async (_label, shopId) => {
+    const answer = await saveDayAction(
+      shopId as unknown as string,
+      IDLE,
+      setForm(),
+    );
+    expect(state.runDayForm).not.toHaveBeenCalled();
+    expect(answer.status).toBe("invalid");
+  });
 });
