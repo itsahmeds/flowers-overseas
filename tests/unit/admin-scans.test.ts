@@ -275,17 +275,26 @@ describe("AC-6 — admin is never discoverable (source half; the built-HTML half
     // Spec 048 §2 "The founder alert" (TASK-479): the founder's email links the enquiry's admin
     // page. Server-only: the submit action sends it, no page renders it.
     "src/modules/business/alert.ts",
+    // TASK-644 (decision 2026-12-11 "admin-scans cookie register"): the cookie register feeds the
+    // public cookie notice, which must list every cookie the site sets, the staff cookie
+    // `__Secure-fo-admin` and its `Path=/admin` included. A cookie Path is not an href (spec 012
+    // AC-6 is about hrefs) and `robots.txt` already names `/admin/`. This one file only, by its
+    // exact path: the rest of `src/config/` is still scanned.
+    "src/config/cookies.ts",
   ];
+  const isAdminOwned = (file: string): boolean =>
+    adminOwned.some((owned) =>
+      owned.endsWith("/") ? file.startsWith(owned) : file === owned,
+    );
   const publicSources = walk("src").filter(
-    (f) =>
-      /\.tsx?$/u.test(f) && !adminOwned.some((owned) => f.startsWith(owned)),
+    (f) => /\.tsx?$/u.test(f) && !isAdminOwned(f),
   );
 
   /** Every string and template literal of a source file, by the TypeScript parser. */
-  function literals(file: string): string[] {
+  function literals(file: string, text: string = read(file)): string[] {
     const source = ts.createSourceFile(
       file,
-      read(file),
+      text,
       ts.ScriptTarget.Latest,
       true,
     );
@@ -304,20 +313,42 @@ describe("AC-6 — admin is never discoverable (source half; the built-HTML half
     return found;
   }
 
-  it("names no /admin path in any literal of a public source (JSX href, object href, URL, redirect)", () => {
-    const naming = publicSources.flatMap((file) =>
-      literals(file)
-        .filter((text) => /(?:^|[\s"'(=])\/admin(?:[/?#"'\s]|$)/u.test(text))
-        .map((text) => `${file}: ${text}`),
+  /** `file: literal` for every literal of a public source that names an /admin path. */
+  const namingAdminPath = (files: string[], text?: (f: string) => string) =>
+    files.flatMap((file) =>
+      literals(file, text?.(file))
+        .filter((t) => /(?:^|[\s"'(=])\/admin(?:[/?#"'\s]|$)/u.test(t))
+        .map((t) => `${file}: ${t}`),
     );
-    expect(naming).toEqual([]);
+  /** The public sources among `files` with a literal naming the admin cookie. */
+  const namingAdminCookie = (files: string[], text?: (f: string) => string) =>
+    files.filter((file) =>
+      literals(file, text?.(file)).some((t) => t.includes("fo-admin")),
+    );
+
+  it("names no /admin path in any literal of a public source (JSX href, object href, URL, redirect)", () => {
+    expect(namingAdminPath(publicSources)).toEqual([]);
   });
 
   it("names the admin cookie in no public source", () => {
-    const naming = publicSources.filter((file) =>
-      literals(file).some((text) => text.includes("fo-admin")),
-    );
-    expect(naming).toEqual([]);
+    expect(namingAdminCookie(publicSources)).toEqual([]);
+  });
+
+  it("exempts the cookie register by its exact path and still scans the rest of src/config/ (TASK-644)", () => {
+    expect(publicSources).not.toContain("src/config/cookies.ts");
+    expect(publicSources).toContain("src/config/countries.ts");
+    expect(isAdminOwned("src/config/cookies.tsx")).toBe(false);
+    expect(isAdminOwned("src/config/cookies.ts.bak")).toBe(false);
+    expect(isAdminOwned("src/config/cookie-fixture.ts")).toBe(false);
+    // A fixture public file beside the register that names the path or the cookie still goes red.
+    const fixture = "src/config/cookie-fixture.ts";
+    const files = [...publicSources, fixture].filter((f) => !isAdminOwned(f));
+    const source = (f: string): string =>
+      f === fixture
+        ? 'export const c = [["__Secure-fo-admin", "/admin", 60]] as const;'
+        : read(f);
+    expect(namingAdminPath(files, source)).toEqual([`${fixture}: /admin`]);
+    expect(namingAdminCookie(files, source)).toEqual([fixture]);
   });
 
   it("puts no /admin link in a public message catalogue", () => {
