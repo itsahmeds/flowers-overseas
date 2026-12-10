@@ -10383,13 +10383,21 @@
     "source": "human",
     "sourceHash": "ec4397fb995e257657beccfbefb8c9d7e78f08f66e04b708085eaa02a6f5c238"
   },
+  "admin.countries.edit.fiscal.title": {
+    "source": "human",
+    "sourceHash": "de8e9bbe3e96f7c322f88fb4564fcaade77186e8be86d16bd2fda5ea2c58c541"
+  },
+  "admin.countries.edit.fiscal.body": {
+    "source": "human",
+    "sourceHash": "fd42ac1bf386f444a61ed0383e94bfe8b7762b355044cb2a48d0a9f937cee669"
+  },
   "admin.countries.edit.fixed.title": {
     "source": "human",
     "sourceHash": "40f7455b2b513886542ee383abd3e7d6e9525fe3fd79e6083a090621a0e8cd33"
   },
   "admin.countries.edit.fixed.fiscal": {
     "source": "human",
-    "sourceHash": "c3c095782706a2a39d4617989eb9535df9c9585fbc0b75ed32ceea95e1b24376"
+    "sourceHash": "68497af4d3ca936a7188000a3827690c845ddf20f14bbccc11a45129e8f004f6"
   },
   "admin.countries.edit.fixed.countryPage": {
     "source": "human",
@@ -10577,15 +10585,15 @@
   },
   "admin.countries.fiscal.note": {
     "source": "human",
-    "sourceHash": "2f5798c54093d22263bfac7a931a0886fb33292a5426fbf64c47991aac10a226"
+    "sourceHash": "c109ad7d225480fd116f25713f208c8466c5a4566d369ba5e3bf9aca0b1e602a"
   },
   "admin.countries.fiscal.vat": {
     "source": "human",
-    "sourceHash": "cc9e1169d2976611af753974684fddd624307ae6ad45270448ae3a6ae57ffbdb"
+    "sourceHash": "c493e692918f03982599c53f6c42c0f42e0a10d5a661cdd6113b122d9be41212"
   },
   "admin.countries.fiscal.vatHint": {
     "source": "human",
-    "sourceHash": "f6425a2a16fe9cfa077182cb6ee99069cc321c4dbb8c4ae78b1462683c62d348"
+    "sourceHash": "60024c55f395db7f11bedf3a19035330ce0d6abc489f92790e2b0ecf6b5f458f"
   },
   "admin.countries.fiscal.supply": {
     "source": "human",
@@ -10603,17 +10611,29 @@
     "source": "human",
     "sourceHash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d"
   },
+  "admin.countries.fiscal.check": {
+    "source": "human",
+    "sourceHash": "e769cc2da033118d918626c34c25deefce1518dd97a3530cab56010781665ec0"
+  },
+  "admin.countries.fiscal.confirm.title": {
+    "source": "human",
+    "sourceHash": "8d67667de2e407a16da3d19f9c3c52229267b804dfb4ed3f87ce4447b87df26e"
+  },
+  "admin.countries.fiscal.confirm.body": {
+    "source": "human",
+    "sourceHash": "78f06389677aef9cdf8a68854bf4aa48bce9ed794ee4565ef5a827b0907ce111"
+  },
   "admin.countries.fiscal.saved": {
     "source": "human",
     "sourceHash": "16976af6e0b75b271dd0d8fbc54c95b9931dfd06649f9dce3cba4d5db821bad9"
   },
   "admin.countries.fiscal.alreadySet": {
     "source": "human",
-    "sourceHash": "83946bba5c54e8238b8a71a598a5e983018711be27c55d8f28b4fdfb286d8bc8"
+    "sourceHash": "ce873dd84df0960f8ff4a2654bf96b15e5ae4fd27b11271abce736dd2ee9a4fe"
   },
   "admin.countries.fiscal.errorVat": {
     "source": "human",
-    "sourceHash": "bcebee670b6a698ccfd2a9cc8306523d8b5e2bb4c9190991376d44330232ef48"
+    "sourceHash": "e25ff5a2ae73ab27ee4f2d2670364b5a3606152354dd436e084308b5a76dff93"
   },
   "admin.countries.fiscal.errorSupply": {
     "source": "human",
