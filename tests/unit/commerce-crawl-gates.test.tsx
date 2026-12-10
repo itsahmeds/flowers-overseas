@@ -685,10 +685,29 @@ describe("AC-91: the same HTML for everyone (T-97's source scans)", () => {
   /**
    * The routes rendered per request by design, which are not cached: the chooser (uncached,
    * `no-store`), search results, the account, the basket and checkout, tracking, reviews by token,
-   * the query-string twins of the listings (`%5Fquery`, `-product`, `-reviews`) and the API.
+   * the query-string twins of the listings (`%5Fquery`, `-product`, `-reviews`), the API, and the
+   * two link routes outside a route group: an invite code and the waitlist email's confirm and
+   * stop page (TASK-590, `noindex`, its `?t=` read per request).
    */
   const DYNAMIC =
-    /^src\/app\/\[locale\]\/(?:@header\/)?(?:\(account\)|\(checkout\)|\(review\)|\(track\)|-choose|-search|%5Fquery|-product|-reviews|invite)\//u;
+    /^src\/app\/\[locale\]\/(?:@header\/)?(?:\(account\)|\(checkout\)|\(review\)|\(track\)|-choose|-search|%5Fquery|-product|-reviews|invite|waitlist)\//u;
+
+  it("each link route outside a route group is rendered per request (`force-dynamic`)", () => {
+    const links = ALL.filter((file) =>
+      /^src\/app\/\[locale\]\/(?:invite|waitlist)\/.*\/(?:page\.tsx|route\.ts)$/u.test(
+        file.path,
+      ),
+    );
+    expect(links.map((file) => file.path).sort()).toEqual([
+      "src/app/[locale]/invite/[code]/route.ts",
+      "src/app/[locale]/waitlist/[act]/page.tsx",
+    ]);
+    for (const file of links) {
+      expect(code(file.text), file.path).toMatch(
+        /^export const dynamic = "force-dynamic";$/mu,
+      );
+    }
+  });
 
   it("no prebuilt route under [locale] reads cookies(), headers() or searchParams", () => {
     const readers = ALL.filter(
