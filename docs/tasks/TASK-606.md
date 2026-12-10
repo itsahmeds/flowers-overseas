@@ -42,6 +42,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: failure detail read from qa-sweep run 48437008365's job logs and the `qa-e2e-1` JSON report. Seven stale tests updated (consent, tracking, info-pages, info-pages-crawl, florist-surface x2, honesty, schema); PR #803 draft. Footer next, then head-dash-scan and locale-not-found traced to CRAWL-1.
+- 2026-12-10: qa:sweep run 1 (48466300300, `cae5f8cbe`): eight of the nine updated tests green; `tracking` passed its robots step and failed on the form `action` (TASK-339 server action). Fixed; run 2 next.
 
 ## Carry-forwards from this task
 
@@ -56,7 +57,7 @@ PR #803. Every QA-7 test was traced to its failing assertion in qa-sweep run 484
 | Test | Verdict | Cause and citation |
 |---|---|---|
 | `consent-banner` L310 | stale, updated | `_ga` is 365 days since spec 023 AC-32 / §13 Q7 (approved 2026-10-24, TASK-491). Now read from `_ga`'s own row: `365 days`. No consent wording changed. |
-| `tracking` L23 (en-gb, pl) | test wrong, updated | Next 16 inserts `<meta name="robots" content="noindex">` for every `notFound()` (`make-get-server-inserted-html.js`), so the page has two robots metas and the strict locator threw. Now: exactly one `noindex,nofollow` and none without `noindex`. |
+| `tracking` L23 (en-gb, pl) | test wrong and stale, updated | (1) Next 16 inserts `<meta name="robots" content="noindex">` for every `notFound()` (`make-get-server-inserted-html.js`), so the page has two robots metas and the strict locator threw: now exactly one `noindex,nofollow` and none without `noindex`. (2) Run 1 then showed the form had no `action="/{locale}/track"`: since TASK-339 (spec 018 AC-8) the lookup form posts to the bound server action `lookupTrackingAction`, which redirects 303 to `/{locale}/track?sent=1`. Now: `form[data-fo-track-lookup]` with both fields, bodies compared without the action's per-render hidden fields, and a new JavaScript-off case that submits the form and must land on `/{locale}/track?sent=1`. |
 | `info-pages-crawl` L161 (en, en-gb help) | stale, updated | Spec 048 AC-6 / §13 Q8 (TASK-479): the help page links the business page. Expected per locale, with its href. |
 | `info-pages` L256 (de, pl cookies), L317 (en, en-gb cookies) | test wrong, updated | The relay scan joined two table cells (`__Secure-fo-florist.callback-url` and "…take you back…", the cookie register since TASK-537) into one sentence. Cells are now blocks; planted "Our florist takes your order." in one cell still fails. Legal text untouched. |
 | `florist-surface` L74 | stale, updated | `/demo/vendor-inbox/` is not in AC-2; spec 007 §14 A6 and plan/02 §7 resolve a trailing slash by a permanent redirect to the bare URL. Now 301/308 to `/demo/vendor-inbox`, which is a 404. |

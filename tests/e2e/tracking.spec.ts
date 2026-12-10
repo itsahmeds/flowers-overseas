@@ -51,15 +51,46 @@ test.describe("tracking: the not-working page (AC-7, AC-12)", () => {
         await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
         const main = page.locator('main[data-fo-track="not-working"]');
         await expect(main.locator("h1")).toHaveText(locale.title);
-        await expect(main.locator('form[method="post"]')).toHaveAttribute(
-          "action",
-          `/${locale.code}/track`,
-        );
+        // The lookup form itself (`../track/LookupForm.tsx`): since TASK-339 (spec 018 AC-8) it
+        // posts to the bound `lookupTrackingAction`, not to a URL, so there is no `action` path
+        // to read here. Where it lands is the JavaScript-off case below.
+        await expect(main.locator("form[data-fo-track-lookup]")).toHaveCount(1);
         await expect(main.locator('input[name="reference"]')).toBeVisible();
         await expect(main.locator('input[name="email"]')).toBeVisible();
-        mains.push(await main.innerHTML());
+        // The body, less the server action's hidden fields: Next encrypts the bound locale with
+        // a fresh IV per render, as a nonce differs per response.
+        mains.push(
+          await main.evaluate((node) => {
+            const copy = node.cloneNode(true) as HTMLElement;
+            for (const hidden of copy.querySelectorAll(
+              'input[type="hidden"][name^="$ACTION"]',
+            ))
+              hidden.remove();
+            return copy.innerHTML;
+          }),
+        );
       }
       expect(new Set(mains).size).toBe(1);
+    });
+
+    test(`the not-working page's form is the lookup in ${locale.code}, with JavaScript off`, async ({
+      browser,
+    }) => {
+      // AC-7 "the body offers the lookup form": a native POST of it answers as the lookup does
+      // (AC-8), a 303 to the one sent page, whatever was typed.
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(`/${locale.code}/track/${BAD_TOKENS[0]}`);
+      const form = page.locator(
+        'main[data-fo-track="not-working"] form[data-fo-track-lookup]',
+      );
+      await form.locator('input[name="reference"]').fill("FO-AB12CD");
+      await form.locator('input[name="email"]').fill("buyer@example.com");
+      await form.locator('button[type="submit"]').click();
+      await expect(page).toHaveURL(
+        new RegExp(`/${locale.code}/track\\?sent=1$`, "u"),
+      );
+      await context.close();
     });
   }
 
