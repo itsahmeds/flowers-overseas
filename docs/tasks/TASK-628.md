@@ -24,6 +24,7 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-10):** the hubs' (`CountryPicker variant="flat"`) and the header selector's phone chips are still 40 px (`max-md:min-h-[40px]`); no board marked them, so they wait for one. TASK-627 builds the product page's related row from its board: this PR already prints the grid line there (`ProductPage.tsx`, `data-fo-grid-prices`) and dropped `qualifierBelow`; 627 keeps that one line on rebase.
 
 ## Escalations
 
@@ -37,7 +38,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: finding re-proved on main by reading the code: every "Code today" value on the `d1210` boards (hero `md:pt-[26px]`, selection `md:py-[44px]`/`md:mb-[22px]`, quiet offset 14/16, head 6/6/6/14/10/20, trail links 24 px, sort select 40 px, trust link 32 px, home chips 40 px on a phone, Polski 32 px wide) was in the code, and the card printed "Includes VAT and delivery" visibly. QA-6b's CI numbers (768 against 740, 825 against 800) are the sweep's.
+- 2026-12-10: built on PR 839: copy key + drafts + approval row; card price alone (hidden words), the grid line on the three listings and the related row, quiet line without its prices part, the boards' spacing tokens, 44 px targets; unit tests red then green; e2e T-126 (new) and T-97 (in listing-first-screen) written for CI. Next: CI and the Linux visual baselines (label `visual:baselines`).
 
 ## Result
 
