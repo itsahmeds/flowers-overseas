@@ -54,4 +54,28 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #843 (partial: `de` and `pl` are **not** switched on). AC-55: check 12 of `pnpm i18n:check`
+refuses a shown non-English locale while a message is identical to English (no allowed reason) or
+trips the detector, and no longer reads the share; the committed `pl` passes with `pl` shown.
+AC-54: `scripts/i18n-crawl.ts` + `tests/e2e/i18n-no-english-crawl.spec.ts`. CI run 48553494005 on
+head `79d6308b8`: the crawl read 1918 documents (1748 prerendered in `de` and `pl`, 168 product
+pages, 2 open consent panels), the count check passed, and it found **2 English text nodes**, the
+same line on both locales' florist walkthrough: "Please call when you are downstairs." on
+`/de/fuer-floristen/so-kommen-auftraege` and `/pl/dla-kwiaciarni/jak-przychodza-zamowienia`. It is
+the sample order's `deliveryNote` in `src/config/florists.ts` (`example`), outside this brief; the
+same example's card message "Happy birthday, Mama! All my love from London." is English too but
+does not trip the detector. Tests: unit `i18n-crawl.test.ts` (11, new), `i18n-check.test.ts`
+check 12 rewritten (6 AC-55 cases), `i18n-fifth-locale.test.tsx` (+1, AC-55 indexing half),
+`payment-states-fixture.test.tsx` (+2), `i18n-drafts.test.ts` runbook case rewritten; e2e
+`i18n-no-english-crawl.spec.ts` (2). The brief named `product.ts` for the "18 stems" fixture; the
+literal was in `payment-states.ts`, fixed there. No local build or Playwright.
+
+**Carry-forwards.**
+- The crawl's two findings: localise the walkthrough's example order (`floristsConfig.example`
+  card message and delivery note, per locale, as data) in a new row; then the crawl is green.
+- The slim bar (Escalations), then a one-line flip PR: `shown: true` for `de` and `pl` in
+  `src/config/locales.data.ts`, with the tests that pin them hidden restated.
+- Visual: `payment states in pl` (step 3 now reads "18 łodyg") joins the consolidated baseline
+  refresh TASK-625 handed on; the other red jobs on this run (email-buyer de/pl, seed-diff,
+  sitemap fixtures, site-footer, admin-scans, info-pages contract fixtures, the de/en footer,
+  header, shell and consent baselines, basket/checkout baselines) touch no file of this diff.
