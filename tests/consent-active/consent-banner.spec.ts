@@ -738,6 +738,69 @@ test.describe("equal prominence, from computed styles (AC-20)", () => {
   });
 });
 
+/**
+ * One line per answer, in every locale and at every width the boards draw (AC-20 with §7;
+ * TASK-642, finding DE-1): German "Alle akzeptieren" wrapped to two lines inside its pill at 1440
+ * while the card was capped at 34 rem. Lines are counted from the label's own text boxes (a
+ * `Range` over the button's text), not from the button's height, which `min-h` hides; the three
+ * stay one width, and the card stays inside the viewport. 768 is the narrowest width with three
+ * columns, 640 the widest with one; `tests/unit/consent-islands.test.tsx` holds the same layout
+ * against the font's own metrics.
+ */
+test.describe("every answer on one line (AC-20; TASK-642)", () => {
+  const SIZES = [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 640, height: 800 },
+    { width: 390, height: 844 },
+  ] as const;
+
+  for (const locale of LOCALES) {
+    test(`/${locale}: one line each, one width, inside the viewport`, async ({
+      page,
+    }) => {
+      await emptyLanguages(page);
+      for (const size of SIZES) {
+        await page.setViewportSize(size);
+        await page.goto(`/${locale}`);
+        await expect(page.locator(SHOWN)).toBeVisible();
+        const measured = await page.evaluate(
+          (selectors) =>
+            selectors.map((selector) => {
+              const button = document.querySelector(selector);
+              if (button === null) throw new Error(`missing ${selector}`);
+              const range = document.createRange();
+              range.selectNodeContents(button);
+              const tops = new Set(
+                [...range.getClientRects()]
+                  .filter((rect) => rect.width > 0)
+                  .map((rect) => Math.round(rect.top)),
+              );
+              const box = button.getBoundingClientRect();
+              return {
+                label: button.textContent ?? "",
+                lines: tops.size,
+                width: Math.round(box.width),
+                right: box.right,
+                left: box.left,
+              };
+            }),
+          [REJECT, CHOOSE, ACCEPT],
+        );
+        const at = `/${locale} at ${String(size.width)}`;
+        for (const control of measured) {
+          expect(control.lines, `${at}: "${control.label}"`).toBe(1);
+          expect(control.width, `${at}: "${control.label}"`).toBe(
+            measured[0]!.width,
+          );
+          expect(control.left, at).toBeGreaterThanOrEqual(0);
+          expect(control.right, at).toBeLessThanOrEqual(size.width);
+        }
+      }
+    });
+  }
+});
+
 test.describe("withdrawal from the footer (AC-9's re-open clause)", () => {
   for (const locale of LOCALES) {
     test(`/${locale}: "Cookie settings" re-opens the sheet after a decision`, async ({
