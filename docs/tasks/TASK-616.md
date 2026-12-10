@@ -88,10 +88,39 @@ here.
 
 - 2026-12-10 12:37: PR 819 (draft). Step 1 (593329f8b, main plus test-only edits): AC-45's probe counts the page footer (the ruling), MotionIsland's dead `[data-fo-trending-pick]` gone; `qa:sweep` run 48496999237 on it is the re-measure of `main`. Step 2 (942fe3055): hub about/dates sections two columns from `lg`, the picker field's classes as two whole strings, `HEADER_STICKY_HEIGHTS` 113 from `md`, unit tests red then green. Boards read: `home-desktop`, `country-occasion-{desktop,mobile}` draw the old one-row header (`.cm-hdr`, 76 px + rule); `chrome-desktop` draws the notice bar at 37 px. Next: read run 1, then `visual:baselines`, then sweep run 2 on the fixes.
 - 2026-12-10 13:30: run 1 read: text-fit 9, home AC-94 768.25, occasion 825.17 / 393.59, destinations AC-45 134.56 red; `/pl` home and header CLS, `listing-first-screen` L1101 and every `frame-laptop-band` hub case green (already fixed by PR 800 and 802). AC-45's footer counted by its text left the band (main's 64 px padding plus the footer's 64 px top padding), so the probe now takes the footer's box (188cfee4a). First screens escalated (above). `visual:baselines` run 48501542320: 44 files differ, 27 are this change (looked at every one), 17 are not and keep their bytes; manifest entries moved for the 27 only, `--verify` 306 matched. Next: sweep run 2 on the head.
+- 2026-12-10 14:20: sweep run 2 (48504223237, a5d7709f4) read: text-fit 9 and AC-45 green, the 27 baselines green; the only reds of this brief are the escalated first screens. Rebased on `main` (TASK-618's sign-in baselines; `--verify` 306 matched). Ready; `in_review`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#819](https://github.com/itsahmeds/flowers-overseas/pull/819). Re-proved on `main` with
+`qa:sweep` run 48496999237 (head 593329f8b: `main` plus test-only edits), fixes proven on run
+48504223237 (head a5d7709f4); the head after that adds docs and a rebase only.
+
+| Item | Red before (run 1) | Cause | Fix | After (run 2) |
+|---|---|---|---|---|
+| `text-fit.spec.ts:164`, 9 hub cases at 768 (spec 004 AC-118 (b)) | red, 212.4 px for 216 | `md:grid-cols-[4fr_7fr]` gave the hub headings' column 212.4 px at 768 | the four hub sections (`CategoryHubPage.tsx:102`, `OccasionHubPage.tsx:146`, `:178`, `OccasionsIndexPage.tsx:181`) take two columns from `lg` | green |
+| `hub-first-screens.spec.ts:297` AC-45, `/en-gb/send-flowers-to` at 390 | red, 134.56 | the probe measured `<main>` only; the page ends after seven rows | the ruling: the footer's box counts as content (counting only its text still read 134.56, the footer's 64 px top padding) | green |
+| `CountryPicker.tsx` missing space | unit red 3 of 4 (`tests/unit/country-picker-field.test.tsx`) | the class sorter trims a leading space in a literal, joining `placeholder:text-ink-3fo-country-field-phone` | two whole class strings | unit green; 27 visual baselines refreshed, visual green |
+| `HEADER_STICKY_HEIGHTS` | unit red with 113 expected | 114 counted the item row's rule twice | 113 from `md` (`header-model.ts:90`, `:92`); two unit tests updated | unit green |
+| `MotionIsland.tsx` dead `[data-fo-trending-pick]` | n/a | no element carries it since the v3 home | removed | n/a |
+| `/pl` home CLS 0.128 (`home.spec.ts` L277, `header.spec.ts` :184) | green | fixed by PR 802 | none | green |
+| `listing-first-screen.spec.ts` L1101 chip order, `frame-laptop-band` hub selectors | green | fixed by PR 800 | none | green |
+| Home AC-94 at 1440 (768.25), occasion AC-41 at 1280 (825.17) and 390 (393.59) | red | boards drawn for the old header | **escalated**, see Escalations | red |
+
+Visual baselines: run 48501542320 rewrote 44 files; 27 are this change and were each looked at
+(16 desktop: the placeholder now `--color-ink-3`, 856 px at the field; 11 phone: the field 44 px
+and its placeholder no longer clipped, pages 2 px shorter, the home footer's airmail stripe with
+them); the 17 others (sign-in details, listing cards, product gallery placeholder, four home
+sections, one checkout state) are not this change and kept their bytes. Manifest entries moved
+for the 27 only; `pnpm visual:baselines --verify` reports 306 matched.
+
+Other reds in run 2, none from this diff (all red in run 1 on `main` too): `basket-gates` and
+`checkout-gates` missing e2e snapshots (TASK-618, merged after run 2), `locale-not-found` L33,
+`head-dash-scan` L370, `tracking` L76 timeouts, `sign-in-express` visual (TASK-618).
+
+Local gates: typecheck 0, lint 0, format:check 0, i18n:check 0, check:no-db 0, codebase:map
+--check 0 (after regenerating for the new unit file); unit files touched, 9 files 237 tests
+passed. No local build or browser run.
