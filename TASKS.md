@@ -597,6 +597,8 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-614 | Unit reds: sitemap fixtures, locale drafts, runbook index and legal draft wording | 003-i18n-foundation | 1 | in_review | backend-implementer | [#811](https://github.com/itsahmeds/flowers-overseas/pull/811) | — | Brief: `docs/tasks/TASK-614.md`. Overnight sweep 2026-12-10 finding UNIT-3. |
 | TASK-615 | Existence manifest keeps env-dependent locale paths at build | 008-country-shop-category-occasion-pages | 1 | in_review | backend-implementer | [#814](https://github.com/itsahmeds/flowers-overseas/pull/814) | — | Brief: `docs/tasks/TASK-615.md`. Overnight sweep 2026-12-10 finding CF-1. |
 | TASK-616 | First-screen browser tests after the header fix | 008-country-shop-category-occasion-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-616.md`. Overnight sweep 2026-12-10 finding QA-6b. |
+| TASK-617 | Stop prerendering not-found-only locale paths; real 404s readable without JavaScript | 041-trust-help-legal-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-617.md`. Overnight sweep 2026-12-10 finding CF-3. |
+| TASK-618 | Baseline workflow renders e2e screenshot cases; basket, checkout and email baselines | 008-country-shop-category-occasion-pages | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-618.md`. Overnight sweep 2026-12-10 finding CF-4. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
