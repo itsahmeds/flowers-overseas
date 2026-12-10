@@ -14,8 +14,9 @@
  * The status card offers exactly the moves the §2.5 graph allows from this status (AC-16).
  * **Make active is absent, not disabled**, until all five conditions hold, and the card lists
  * each, met or missing (decision 6); the command reads the preflight again under the row lock.
- * A demo florist is offered Offboard only. Every form carries the row's `updated_at`; a stale
- * save changes nothing and says so. The URL carries the code, never a name.
+ * A demo florist is offered Offboard only. Pause and Offboard open a confirm dialog that says what
+ * the move does; the command refuses either without it (TASK-595). Every form carries the row's
+ * `updated_at`; a stale save changes nothing and says so. The URL carries the code, never a name.
  *
  * Spec 030b (TASK-441): the tab bar under the head (`./tabs.tsx`); this route is the Profile tab
  * and the "Payout terms" tab is a link to its block here (`#terms`).
@@ -36,12 +37,18 @@ import { currencyConfig, isCurrencyCode } from "@/config/currencies";
 import {
   ACTIVATION_CONDITIONS,
   type FloristSignInStatus,
+  PARTNER_CONFIRM_VALUE,
   type PartnerDetail,
   floristSignInStatus,
   partnerDetail,
 } from "@/modules/partners";
 import {
+  AdminActionDialog,
+  AdminDialogClose,
+} from "@/modules/ui/admin/AdminActionDialog";
+import {
   AdminButton,
+  AdminRefusal,
   adminButtonClass,
 } from "@/modules/ui/admin/AdminControls";
 import {
@@ -341,6 +348,50 @@ function isMove(to: string): to is Move {
   return to === "active" || to === "paused" || to === "offboarded";
 }
 
+/**
+ * Pause or Offboard behind a confirm (TASK-595, AC-16): the dialog says what the move does and
+ * posts `confirm`, which the command requires. Offboarding is the end of the graph and starts the
+ * 24-month clock on the florist's notes and contact log (030b AC-32, AC-33), so it says so.
+ */
+function StatusConfirm({
+  partner,
+  to,
+}: {
+  readonly partner: PartnerDetail;
+  readonly to: Exclude<Move, "active">;
+}): ReactElement {
+  const move = adminT(`admin.partners.state.move.${to}`);
+  const danger = to === "offboarded";
+  return (
+    <AdminActionDialog
+      id={`status-${to}`}
+      inline
+      openLabel={move}
+      openTone={danger ? "danger" : "ghost"}
+      title={adminT(`admin.partners.state.confirm.${to}.title`)}
+    >
+      <p className="text-ink-2 text-[14px]">
+        {adminT(`admin.partners.state.confirm.${to}.intro`)}
+      </p>
+      <form
+        action={setPartnerStatusAction}
+        className="flex flex-wrap justify-end gap-[8px]"
+      >
+        {versionFields(partner)}
+        <input type="hidden" name="to" value={to} />
+        <input type="hidden" name="confirm" value={PARTNER_CONFIRM_VALUE} />
+        <AdminDialogClose label={adminT("admin.partners.state.confirm.keep")} />
+        <button
+          type="submit"
+          className={adminButtonClass(danger ? "dangerFill" : "primary")}
+        >
+          {move}
+        </button>
+      </form>
+    </AdminActionDialog>
+  );
+}
+
 function StatusCard({
   partner,
   canMove,
@@ -370,13 +421,18 @@ function StatusCard({
     .filter(isMove)
     .filter((to) => to !== "active" || unmet.length === 0);
   const showChecklist = partner.moves.includes("active");
+  const confirmError = fieldError(result, "status", "confirm");
   return (
     <AdminCard>
       <AdminLabel>{adminT("admin.partners.state.title")}</AdminLabel>
       <div>
         <PartnerStatusChip status={partner.status} />
       </div>
-      <PartnerMessage result={result} form="status" />
+      {confirmError === undefined ? (
+        <PartnerMessage result={result} form="status" />
+      ) : (
+        <AdminRefusal>{confirmError}</AdminRefusal>
+      )}
       {partner.status === "demo" ? (
         <AdminQuiet>{adminT("admin.partners.state.demo")}</AdminQuiet>
       ) : null}
@@ -416,23 +472,19 @@ function StatusCard({
         ) : null
       ) : moves.length > 0 ? (
         <div className="flex flex-wrap gap-[8px]">
-          {moves.map((to) => (
-            <form key={to} action={setPartnerStatusAction}>
-              {versionFields(partner)}
-              <input type="hidden" name="to" value={to} />
-              <AdminButton
-                tone={
-                  to === "active"
-                    ? "primary"
-                    : to === "offboarded"
-                      ? "danger"
-                      : "ghost"
-                }
-              >
-                {adminT(`admin.partners.state.move.${to}`)}
-              </AdminButton>
-            </form>
-          ))}
+          {moves.map((to) =>
+            to === "active" ? (
+              <form key={to} action={setPartnerStatusAction}>
+                {versionFields(partner)}
+                <input type="hidden" name="to" value={to} />
+                <AdminButton tone="primary">
+                  {adminT(`admin.partners.state.move.${to}`)}
+                </AdminButton>
+              </form>
+            ) : (
+              <StatusConfirm key={to} partner={partner} to={to} />
+            ),
+          )}
         </div>
       ) : null}
     </AdminCard>

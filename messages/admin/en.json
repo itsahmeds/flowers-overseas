@@ -944,7 +944,18 @@
         "demo": "A demo florist can only be offboarded. Demo florists exist for staging and demo calls; they never receive a real order.",
         "offboarded": "This florist is offboarded. Its status cannot change again.",
         "readOnly": "Only admin and ops can change a florist's status.",
-        "agreementLink": "Open contracts"
+        "agreementLink": "Open contracts",
+        "confirm": {
+          "keep": "Not now",
+          "paused": {
+            "title": "Pause this florist?",
+            "intro": "The florist's status becomes Paused. You can make them active again later."
+          },
+          "offboarded": {
+            "title": "Offboard this florist?",
+            "intro": "This cannot be undone: an offboarded florist's status never changes again, and their notes and contact log are deleted 24 months from today. Check first that they have no accepted orders still to deliver."
+          }
+        }
       },
       "result": {
         "saved": "Saved.",
@@ -985,7 +996,8 @@
         "prepaidLimit": "Enter a whole number from 0 to 50.",
         "wiseRecipient": "Enter the id Wise shows: 1 to 20 digits.",
         "tooShort": "Enter 2 to 120 characters.",
-        "contactDetails": "A name only. Contact details go in the contact fields."
+        "contactDetails": "A name only. Contact details go in the contact fields.",
+        "confirm": "Nothing was saved. Pause and Offboard ask you to confirm in their dialog first."
       },
       "where": "{city}, {country}",
       "payoutTerms": {
@@ -2086,6 +2098,12 @@
         "PAYOUT_NOT_EXPORTED": "Nothing changed: the payout is in no active export.",
         "invalid": "Nothing changed: check the form.",
         "other": "Nothing changed. Reload the page and try again."
+      },
+      "markPaid": {
+        "title": "Mark {number} paid?",
+        "intro": "Statement {number} for {amount}. Do this only after Wise shows the transfer as sent. A paid payout cannot be changed back.",
+        "keep": "Not yet",
+        "submit": "Mark paid"
       }
     },
     "discounts": {

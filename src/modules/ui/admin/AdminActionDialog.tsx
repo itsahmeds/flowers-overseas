@@ -27,6 +27,7 @@ import { type AdminButtonTone, adminButtonClass } from "./AdminControls";
 export function AdminActionDialog({
   id,
   openLabel,
+  openAccessibleName,
   openTone = "ink",
   title,
   wide = false,
@@ -39,6 +40,8 @@ export function AdminActionDialog({
 }: {
   readonly id: string;
   readonly openLabel: string;
+  /** The opener's name when its label repeats on the page (a row's "Mark paid"; TASK-595). */
+  readonly openAccessibleName?: string;
   readonly openTone?: AdminButtonTone;
   readonly title: ReactNode;
   /** 760 px (the reroute list) instead of 540 px. */
@@ -77,6 +80,7 @@ export function AdminActionDialog({
         id={id}
         type="button"
         aria-haspopup="dialog"
+        aria-label={openAccessibleName}
         onClick={() => dialog.current?.showModal()}
         className={adminButtonClass(openTone, { block: !inline })}
       >

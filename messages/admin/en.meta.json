@@ -3503,6 +3503,22 @@
     "source": "human",
     "sourceHash": "0010ebcbee392eaaa03d063bebfec3382c5f373ebc1c3592b26aa07735f0eba6"
   },
+  "admin.payouts.markPaid.title": {
+    "source": "human",
+    "sourceHash": "714e2c8732a23be13e703c585ea8b4569b06f1fb230148b85a14fe05e079cae5"
+  },
+  "admin.payouts.markPaid.intro": {
+    "source": "human",
+    "sourceHash": "c39a8f2ea43d1aac272d6bca058e09d905b4db19e4f6bd16f32db645d09e958e"
+  },
+  "admin.payouts.markPaid.keep": {
+    "source": "human",
+    "sourceHash": "a9549d7d06368d83960c3a2e8172032a860f86e3e840a467cff021759e0e1ba0"
+  },
+  "admin.payouts.markPaid.submit": {
+    "source": "human",
+    "sourceHash": "0010ebcbee392eaaa03d063bebfec3382c5f373ebc1c3592b26aa07735f0eba6"
+  },
   "admin.payouts.detail.paidNote": {
     "source": "human",
     "sourceHash": "2b7f0839d6b8a42bd18f6693f76f94129bc360d23befa2a1b993cdfd5dc132b9"
@@ -5975,6 +5991,10 @@
     "source": "human",
     "sourceHash": "d29947e3da26c085a51205c63aa44d3e764828abb3a9b9c337f86a54daade367"
   },
+  "admin.partners.error.confirm": {
+    "source": "human",
+    "sourceHash": "c25fdc6a3c1b26d779540def680d8eea62e4d455fb5d39cdad05d6a36b62702c"
+  },
   "admin.partners.tab.contracts": {
     "source": "human",
     "sourceHash": "0488acc63d8b513587cc45e2d7dd7c17cb873266452b23273c6dedb651764243"
@@ -5990,6 +6010,26 @@
   "admin.partners.state.agreementLink": {
     "source": "human",
     "sourceHash": "5a9e727aa46f273a946a713e86f04d60b11410b00403b62e225e488f1cdcf11d"
+  },
+  "admin.partners.state.confirm.keep": {
+    "source": "human",
+    "sourceHash": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c"
+  },
+  "admin.partners.state.confirm.paused.title": {
+    "source": "human",
+    "sourceHash": "f9f722962ca9eed04287bd22d5af32d1fbfd9d584e003994cf2bb4b5d278cf8e"
+  },
+  "admin.partners.state.confirm.paused.intro": {
+    "source": "human",
+    "sourceHash": "7e72899b00d88e6f49a49313c101511cb39114ebc916732bb9d21566d5ad0baa"
+  },
+  "admin.partners.state.confirm.offboarded.title": {
+    "source": "human",
+    "sourceHash": "44f8c2a34ccce22873d428eac33606a5fc4fed18d7cbc580815408e4bd7454bb"
+  },
+  "admin.partners.state.confirm.offboarded.intro": {
+    "source": "human",
+    "sourceHash": "e1d80d1dba4e4fa26d74478342863dfe361aa1369bb506aee3b43e14d7413dc0"
   },
   "admin.partners.contracts.lead": {
     "source": "human",

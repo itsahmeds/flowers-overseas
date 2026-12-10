@@ -99,6 +99,7 @@ export {
   ApplicationContactSchema,
   ApplicationConvertSchema,
   ApplicationRejectSchema,
+  PARTNER_CONFIRM_VALUE,
   PARTNER_STATUS_EDGES,
   PartnerEditFormSchema,
   PartnerStatusChangeSchema,

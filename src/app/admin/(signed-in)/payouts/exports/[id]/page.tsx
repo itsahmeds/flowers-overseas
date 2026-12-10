@@ -6,7 +6,7 @@
  * `admin-payout-export-{desktop,mobile}.dc.html`: the three steps (download, upload to Wise, mark
  * paid), the rows in statement-number order with the Wise recipient id, currency, amount and
  * status, one total per currency. Active: Download CSV (the `no-store` route of TASK-366), Mark
- * all paid, Mark one paid, Cancel export. Partly paid: Cancel is absent with the reason as text.
+ * all paid, Mark one paid (behind its confirm, TASK-595), Cancel export. Partly paid: Cancel is absent with the reason as text.
  * Cancelled: no control at all, the banner says what happened.
  */
 import { notFound } from "next/navigation";
@@ -51,7 +51,7 @@ import {
   markPaidAction,
 } from "../../actions";
 import { PAYOUTS_PATH, parsePayoutOutcome } from "../../outcome";
-import { ButtonForm, PayoutOutcomeLine, money, whenIn } from "../../view";
+import { MarkPaidDialog, PayoutOutcomeLine, money, whenIn } from "../../view";
 
 export const dynamic = "force-dynamic";
 
@@ -78,24 +78,32 @@ function StatusChip({
   );
 }
 
+/** One row's Mark paid, behind its confirm (TASK-595); `layout` keeps the ids unique. */
 function MarkOne({
   payout,
   detail,
+  layout,
 }: {
   readonly payout: ExportPayout;
   readonly detail: ExportDetail;
+  readonly layout: "row" | "card";
 }): ReactElement | null {
   if (payout.status !== "statement_sent" || detail.cancelledAt !== null)
     return null;
   return (
-    <ButtonForm
+    <MarkPaidDialog
+      id={`mark-${layout}-${payout.id}`}
       action={markPaidAction}
-      fields={{ payoutId: payout.id, from: "export", pageId: detail.id }}
-      label={adminT("admin.payouts.export.markOne")}
-      tone="ghost"
-      accessibleName={adminT("admin.payouts.export.markOneLabel", {
+      payoutId={payout.id}
+      statementNumber={payout.statementNumber ?? ""}
+      amount={money(payout.totalMinor, payout.currency)}
+      from="export"
+      pageId={detail.id}
+      openLabel={adminT("admin.payouts.export.markOne")}
+      openAccessibleName={adminT("admin.payouts.export.markOneLabel", {
         number: payout.statementNumber ?? "",
       })}
+      tone="ghost"
     />
   );
 }
@@ -377,7 +385,7 @@ export default async function AdminPayoutExportPage({
                   <StatusChip payout={payout} zone={zone} />
                 </AdminCell>
                 <AdminCell align="end">
-                  <MarkOne payout={payout} detail={detail} />
+                  <MarkOne payout={payout} detail={detail} layout="row" />
                 </AdminCell>
               </AdminRow>
             ))}
@@ -408,7 +416,7 @@ export default async function AdminPayoutExportPage({
                 line3={payout.wiseRecipientId ?? ""}
               >
                 <span className="mt-[6px] flex">
-                  <MarkOne payout={payout} detail={detail} />
+                  <MarkOne payout={payout} detail={detail} layout="card" />
                 </span>
               </AdminCardRow>
             ))}
