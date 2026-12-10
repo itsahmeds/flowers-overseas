@@ -29,6 +29,7 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-10):** `src/app/[locale]/(track)/plan/[token]/page.tsx:93` and `plan/[token]/actions.ts:23` pass the signed plan token to `localePath` as a leaf segment, the pattern that threw here; a real plan token likely 500s too (spec 049). Not fixed in this PR: needs its own row.
 
 ## Escalations
 
@@ -49,4 +50,4 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #783. Real and fixed in the app, not the sweep's env: run 48450573649's uploaded server log (`qa-origin-3100.log` in `qa-journeys`) showed `localePath` throwing `path segment ... must be lowercase ASCII` for the token, because `page.tsx` passed the base64url token as a `localePath` leaf segment. New `track-hrefs.ts` (`trackHrefs`) appends the token after `/{locale}/track`; `qa-sweep.yml` unchanged (its log already reaches the artifacts). Unit: `tests/unit/tracking/track-hrefs.test.ts`, 2 cases, red before, green after. Cheap gates 0. No build run locally. The `qa:sweep` result is in the PR. Handed on: the plan token page, carry-forward above.
