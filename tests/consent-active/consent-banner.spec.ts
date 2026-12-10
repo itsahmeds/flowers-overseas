@@ -7,7 +7,9 @@
  * `consent-active` job on `ci:full`.
  *
  * **The fixture cannot run silently against the committed configuration**: the first test asserts
- * the GA4 tag element is in the served HTML. **No request reaches Google**: every request to
+ * the served HTML carries the GA4 id on the bootstrap's `data-fo-ga4` attribute (spec 023 AC-4: no
+ * build serves a Google tag element), and the second that "Accept all" then requests `gtag.js`
+ * exactly once (AC-2; TASK-619). **No request reaches Google**: every request to
  * `www.googletagmanager.com` or `*.google-analytics.com` is aborted by route interception, and the
  * suite asserts each was aborted and none answered.
  *
@@ -57,6 +59,7 @@ import { GA4_FIXTURE_ID, abortGoogle } from "../support/consent-active.ts";
 
 import { COOKIE_REGISTRY, isRegisteredCookie } from "../../src/config/cookies";
 import { ConsentDecisionSchema } from "../../src/lib/consent";
+import { GA4_ID_ATTRIBUTE } from "../../src/lib/consent-bootstrap";
 import { MEDIA_ORIGIN } from "../../src/lib/media-origin";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
@@ -108,6 +111,50 @@ function consentUpdates(page: Page): Promise<Record<string, string>[]> {
       .filter((entry) => entry[0] === "consent" && entry[1] === "update")
       .map((entry) => entry[2] as Record<string, string>);
   });
+}
+
+/** The ids of every `gtag('config', id, …)` command the page pushed, in order. */
+function configuredIds(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const layer = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+    return (layer ?? [])
+      .map((entry) => Array.from(entry as ArrayLike<unknown>))
+      .filter((entry) => entry[0] === "config")
+      .map((entry) => String(entry[1]));
+  });
+}
+
+/** A `<script>` element whose `src` is on a Google host, in served markup. */
+const GOOGLE_SCRIPT_ELEMENT =
+  /<script[^>]*\ssrc="https:\/\/[^"]*(googletagmanager|google-analytics)\.com/u;
+
+/** Collect every `securitypolicyviolation` from the first byte, enforced or report-only. */
+async function recordCspViolations(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const seen: { blockedURI: string; disposition: string }[] = [];
+    (window as unknown as { __foCsp: typeof seen }).__foCsp = seen;
+    document.addEventListener("securitypolicyviolation", (event) => {
+      seen.push({
+        blockedURI: event.blockedURI,
+        disposition: event.disposition,
+      });
+    });
+  });
+}
+
+/** The recorded violations whose blocked URL is on a Google host. */
+function googleCspViolations(
+  page: Page,
+): Promise<{ blockedURI: string; disposition: string }[]> {
+  return page.evaluate(() =>
+    (
+      (
+        window as unknown as {
+          __foCsp?: { blockedURI: string; disposition: string }[];
+        }
+      ).__foCsp ?? []
+    ).filter((violation) => /google/u.test(violation.blockedURI)),
+  );
 }
 
 interface ConsentCookie {
@@ -191,20 +238,52 @@ test.beforeEach(async ({ page }) => {
   await abortGoogle(page);
 });
 
-test.describe("the fixture (clause 8)", () => {
-  test("the served HTML carries the GA4 tag, so this is the consent-active build", async ({
+/**
+ * The fixture proof (clause 8), rewritten to spec 023's loading model (TASK-619). Since TASK-492
+ * (spec 023 §5, AC-1, AC-4) no build serves a Google `<script src>`: the bootstrap carries the id
+ * on its `data-fo-ga4` attribute, and the deferred loader injects `gtag.js` only after a grant.
+ * So the marker that this is the consent-active build is that attribute, and the proof that GA4
+ * really loads is AC-2's: one `gtag/js` request after "Accept all", with no CSP violation for it.
+ */
+test.describe("the fixture (clause 8; spec 023 AC-1, AC-2, AC-4, AC-31)", () => {
+  test("the served HTML carries the GA4 id on the bootstrap and no Google tag element", async ({
     page,
   }) => {
     const google = await abortGoogle(page);
     const response = await page.goto("/en");
     const html = await response!.text();
-    expect(html).toContain(
-      `https://www.googletagmanager.com/gtag/js?id=${GA4_FIXTURE_ID}`,
-    );
+    expect(html).toContain(`${GA4_ID_ATTRIBUTE}="${GA4_FIXTURE_ID}"`);
+    expect(html).not.toMatch(GOOGLE_SCRIPT_ELEMENT);
     await page.waitForLoadState("networkidle");
-    // The tag was asked for, and the request was aborted, never answered.
-    expect(google.aborted.length).toBeGreaterThan(0);
+    // No grant yet: nothing was asked of Google (Consent Mode basic, AC-1).
+    expect(google.aborted).toEqual([]);
     expect(google.answered).toEqual([]);
+  });
+
+  test("Accept all loads gtag.js once in the same page view, inside the CSP", async ({
+    page,
+  }) => {
+    await emptyLanguages(page);
+    const google = await abortGoogle(page);
+    await recordCspViolations(page);
+
+    await page.goto("/en");
+    await page.waitForLoadState("load");
+    await page.locator(ACCEPT).click();
+    await expect(page.locator(SAVED)).toBeVisible();
+
+    const tag = `https://www.googletagmanager.com/gtag/js?id=${GA4_FIXTURE_ID}`;
+    await expect
+      .poll(() => google.aborted.filter((url) => url === tag).length, {
+        timeout: 10_000,
+      })
+      .toBe(1);
+    await page.waitForLoadState("networkidle");
+    expect(google.aborted.filter((url) => url === tag)).toHaveLength(1);
+    expect(google.answered).toEqual([]);
+    // The loader configured exactly this id (AC-2), and no policy blocked or reported the tag.
+    expect(await configuredIds(page)).toEqual([GA4_FIXTURE_ID]);
+    expect(await googleCspViolations(page)).toEqual([]);
   });
 });
 
@@ -481,7 +560,25 @@ test.describe("Settings: analytics on, marketing off (AC-19, AC-20)", () => {
         panel.locator("code", { hasText: entry.name }).first(),
       ).toBeVisible();
     }
-    await expect(panel.getByText("730 days").first()).toBeVisible();
+    // The analytics rows carry the register's lifetime: 365 days since spec 023 §8 and AC-32
+    // (TASK-491 moved `_ga` and `_ga_*` from 730), read from the register, not restated.
+    const analyticsRows = [
+      ["_ga", /^_ga$/u],
+      ["_ga_*", /^_ga_\*$/u],
+    ] as const;
+    for (const [name, exactName] of analyticsRows) {
+      const entry = COOKIE_REGISTRY.find(
+        (candidate) => candidate.name === name,
+      );
+      expect(entry?.lifetime).toEqual({ kind: "maxAge", seconds: 365 * DAY });
+      const row = panel.locator("dt", {
+        has: page.locator("code").filter({ hasText: exactName }),
+      });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator("xpath=following-sibling::dd[1]")).toHaveText(
+        "365 days",
+      );
+    }
     await expect(panel.getByText("This visit only").first()).toBeVisible();
   });
 

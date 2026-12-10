@@ -41,11 +41,47 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved both on main (CI run 48499660737). Sitemap: the three extra static rows
+  per locale are `how-it-works`, `guarantee`, `for-florists` (TASK-576 approvals); no legal page.
+  Consent: both cases red since at least 2026-12-09 00:43 (run 48198612795), before PR 804.
+- 2026-12-10: sitemap pin rewritten to the exact URL list plus an absence check; consent-active
+  fixture case rewritten to spec 023, a new AC-2 case added, the `_ga` lifetime read as 365 days.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#823](https://github.com/itsahmeds/flowers-overseas/pull/823). **Both faults were stale tests.
+No application code changed.** **Sitemap:** the generator is right. The three extra static rows
+per locale are `/how-it-works`, `/guarantee` and `/for-florists`. TASK-576 (PR 752) recorded
+their `info_page_file` approvals on 2026-12-10 (delegated), and that made them `index,follow`.
+`help`, `about` and `delivery` are still held, and so is every legal page (`imprint`, `terms`,
+`privacy`, `cookies`, `cancellation`). None of them is in `static.xml` (CRAWL-2 holds).
+`tests/integration/sitemap.test.ts` now pins the crawl at `24 + listings` (was 18). It pins
+`staticSitemapEntries` to the exact five URLs through `infoPagePath()` (was a count of 2), and it
+asserts the eight held pages are absent from the whole crawl. Two local mutations of the
+generator were run in a throwaway unit probe of those same assertions: dropping `guarantee` and
+ignoring the approval. Both went red, and the restored generator went green. **Consent-active
+:195:** stale since TASK-492 (PR 531). Spec 023 AC-1 and AC-4 (§5, "`AnalyticsScripts` renders
+the bootstrap only") remove the `<script src=…gtag/js>` element from every build. The loader
+injects it only after a grant. The case now asserts that the served HTML carries
+`data-fo-ga4="G-FIXTURE00"`, has no Google script element, and makes no Google request before
+consent. A **new case** (AC-2, AC-31) clicks Accept all and asserts: exactly one
+`gtag/js?id=G-FIXTURE00` request, aborted and never answered; one `config` command for that id;
+and no CSP violation, enforced or report-only, against a Google URL. **Consent-active :471:**
+every register row was listed; only the literal "730 days" was missing. TASK-491 (PR 527, spec
+023 §8 and AC-32) moved `_ga` and `_ga_*` to 365 days. The case now reads both rows from the
+register and asserts that each `dd` says "365 days". PR 804's CSP is not involved: `/en` uses the
+static policy, whose consent-active `script-src` lists `https://*.googletagmanager.com`.
+TASK-537's register is not involved either. Whether GA4 loads after consent is proved by the new
+case in CI on the PR head. That verdict is in the PR description. Tests: integration 1 file (2
+cases changed), consent-active 1 file (2 cases changed, 1 added). No local build or Playwright
+run (CI only).
+
+**Carry-forwards (comments only, outside this task's files):** the `consent-active` job comment
+in `.github/workflows/ci.yml` (:2184, "their first case asserts the tag element is in the served
+HTML") and the header of `tests/support/consent-active.ts` ("its documents load the real tag
+URL") still describe the pre-TASK-492 model. The rest of spec 023 T-01/T-02 (six pages × three
+consent states, the exact §5.2 `config` options, the reload timing) is still not a browser test.
+TASK-492's browser e2e carry-forward stands for those.
