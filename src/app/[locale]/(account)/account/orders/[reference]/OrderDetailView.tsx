@@ -208,7 +208,7 @@ export async function OrderDetailView({
                 <dl className="m-0 grid gap-[10px]">
                   <div>
                     <dt className={LABEL}>{t("detail.recipient")}</dt>
-                    <dd className="m-0">
+                    <dd className="m-0 [overflow-wrap:anywhere]">
                       <b>{recipient.fullName}</b>
                       <br />
                       {[

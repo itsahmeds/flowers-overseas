@@ -180,7 +180,7 @@ export function OrderSummaryPanel({
         </div>
       </div>
       {card === undefined || card.message === "" ? null : (
-        <p className="font-display bg-paper text-ink-2 rounded-letter mt-[16px] mb-0 px-[16px] py-[12px] font-(--font-weight-display-em) italic">
+        <p className="font-display bg-paper text-ink-2 rounded-letter mt-[16px] mb-0 px-[16px] py-[12px] font-(--font-weight-display-em) [overflow-wrap:anywhere] italic">
           <bdi>{card.message}</bdi>
           {card.signature === undefined || card.signature === "" ? null : (
             <>

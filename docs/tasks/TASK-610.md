@@ -28,7 +28,7 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-10), outside this task:** `tests/unit/admin-orders.test.tsx`'s four `/admin/orders/[id]` cases fail locally on main without a database env: `readOrderActionsData` calls `linePaidAmounts`, which the suite does not mock (this task's test mocks it). Needs its own row if CI shows the same.
 
 ## Escalations
 
@@ -42,11 +42,12 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main `9f4d75046` by reading the code and the ancestors (`overflow-wrap` inherits): florist card block (neither guard), florist name and address cells, account recipient cell, admin card `dir` are real; the summary panel's card line wraps today only through checkout's `<main>` (`CHECKOUT_MAIN`), the admin card through `AdminKeyValues`' `<dd>`. Tests in `tests/unit/card-message-direction-wrap.test.tsx`: 5 new, 5 red before, 11/11 green after. Next: gates, PR.
+- 2026-12-10: gates exit 0 one by one, map regenerated (test imports), PR #790 ready with `ci:full`, row in_review.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#790](https://github.com/itsahmeds/flowers-overseas/pull/790). Re-proved on main `9f4d75046`, reading each element and its ancestors (`overflow-wrap` is inherited): the florist printout's card `<blockquote>` had neither guard and its recipient name and address `<dd>`s no wrap (real); the account order page's recipient `<dd>` had no wrap (real); the admin card `<span>` had no `dir` (real) but already wrapped through `AdminKeyValues`' `<dd>` (`AdminRecord.tsx:254`), so only `dir="auto"` was added; the summary panel's card `<p>` wraps in the live checkout only through `CHECKOUT_MAIN` on `<main>`, so the guard was added on the component itself, as its product name already carries it (AC-37), and the dev gallery renders it without that `<main>`. Unit: 5 new cases in `tests/unit/card-message-direction-wrap.test.tsx` (5 red before, 11/11 green after) over Arabic, Hebrew, 200 ZWJ emoji and 200 unbroken graphemes. Gates: typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check all exit 0. No build, e2e or Playwright locally (work order). No new copy keys. Carry-forward above.

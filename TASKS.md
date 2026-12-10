@@ -590,7 +590,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-607 | Express pay refuses an order whose date has gone | 010-checkout | 1 | in_review | backend-implementer | [#777](https://github.com/itsahmeds/flowers-overseas/pull/777) | — | Brief: `docs/tasks/TASK-607.md`. Overnight sweep 2026-12-10 finding MONEY-4b; express re-checks dates via the shared `placedDateRefusal`. |
 | TASK-608 | Approval records for three overnight copy keys | 003-i18n-foundation | 1 | in_review | orchestrator | — | [#780](https://github.com/itsahmeds/flowers-overseas/pull/780) | Brief: `docs/tasks/TASK-608.md`. Overnight sweep 2026-12-10 finding COPY-1. |
 | TASK-609 | Tracking page never answers 500 for a valid token | 018-tracking-account | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-609.md`. Overnight sweep 2026-12-10 finding QA-8. |
-| TASK-610 | Card message direction and wrap on summary, florist printout and admin | 011-for-florists-vendor-inbox | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-610.md`. Overnight sweep 2026-12-10 finding SITE-4b. |
+| TASK-610 | Card message direction and wrap on summary, florist printout and admin | 011-for-florists-vendor-inbox | 1 | in_review | frontend-implementer | [#790](https://github.com/itsahmeds/flowers-overseas/pull/790) | — | Brief: `docs/tasks/TASK-610.md`. Overnight sweep 2026-12-10 finding SITE-4b. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
