@@ -45,7 +45,7 @@ interim:
     - what-else-this-website-records
   heading: "Państwa dane osobowe"
 source: machine
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-10"
 ---
 
 ## Czym jest plik cookie {#what-a-cookie-is}
@@ -88,7 +88,7 @@ Odpowiedź można zmienić w każdej chwili, tutaj lub przez „Ustawienia cooki
 
 Poza plikami cookie ta strona zapisuje trzy rodzaje informacji o odwiedzinach.
 
-### Logi hostingu i sieci brzegowej
+### Logi hostingu i serwerów brzegowych
 
 Gdy otwierają Państwo stronę, usługi, które ją hostują i dostarczają, zapisują techniczne szczegóły żądania: adres IP, identyfikator przeglądarki (user agent), godzinę, adres strony i odpowiedź serwera.
 
@@ -112,10 +112,10 @@ Państwa wybór dotyczący plików cookie, opisany powyżej w części „Zapis 
 
 - **Po co:** aby móc pokazać, co Państwo wybrali.
 - **Podstawa prawna:** nasz obowiązek prawny wykazania zgody (art. 6 ust. 1 lit. c RODO w związku z art. 7 ust. 1).
-- **Kto je przetwarza:** dziś zapis trafia do naszych logów hostingu, więc przetwarzają go usługi wymienione w części „Logi hostingu i sieci brzegowej”.
+- **Kto je przetwarza:** dziś zapis trafia do naszych logów hostingu, więc przetwarzają go usługi wymienione w części „Logi hostingu i serwerów brzegowych”.
 - **Jak długo:** nasze zasady przewidują pięć lat. Dziś zapis znajduje się w logach hostingu i jest usuwany razem z nimi, czyli wcześniej.
 
-**Dokąd trafiają te informacje.** Logi hostingu i sieci brzegowej mogą być przekazywane do Stanów Zjednoczonych na podstawie warunków przetwarzania danych dostawców, które opierają się na ramach ochrony danych UE-USA (EU-US Data Privacy Framework) lub standardowych klauzulach umownych Komisji Europejskiej. Dziś zapisy zgód są przechowywane w tych samych logach, więc podlegają temu samemu przekazaniu. Raporty o błędach pozostają w regionie Sentry w Unii Europejskiej.
+**Dokąd trafiają te informacje.** Logi hostingu i serwerów brzegowych mogą być przekazywane do Stanów Zjednoczonych na podstawie warunków przetwarzania danych tych usług, które opierają się na ramach ochrony danych UE-USA (EU-US Data Privacy Framework) lub standardowych klauzulach umownych Komisji Europejskiej. Dziś zapisy zgód są przechowywane w tych samych logach, więc podlegają temu samemu przekazaniu. Raporty o błędach pozostają w regionie Sentry w Unii Europejskiej.
 
 **Państwa prawa.** Mogą Państwo poprosić nas o kopię tego, co o Państwu przechowujemy, o usunięcie tych danych lub wnieść sprzeciw wobec ich wykorzystywania. Prosimy zadzwonić do nas lub napisać na WhatsAppie pod numer {phone}.
 

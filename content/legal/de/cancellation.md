@@ -20,7 +20,7 @@ links:
   - to: help
     label: "Hilfe und Kontakt"
 source: machine
-updatedAt: "2026-10-25"
+updatedAt: "2026-12-10"
 ---
 
 ## Frische Blumen und das Widerrufsrecht {#fresh-flowers}
@@ -41,7 +41,7 @@ Wenn wir eine Bestellung nicht liefern können, stornieren wir sie, erstatten Ih
 
 ## Wie eine Erstattung Sie erreicht {#how-a-refund-reaches-you}
 
-Eine Erstattung geht auf die Karte oder Wallet zurück, mit der Sie bezahlt haben. Wir veranlassen sie an dem Tag, an dem wir sie vereinbaren, und wo das Gesetz eine Erstattung vorschreibt, zahlen wir sie innerhalb von 14 Tagen. Wie schnell sie dann auf Ihrem Kontoauszug erscheint, hängt von Ihrer Bank oder Ihrem Wallet-Anbieter ab.
+Eine Erstattung geht auf die Karte oder Wallet zurück, mit der Sie bezahlt haben. Wir veranlassen sie an dem Tag, an dem wir sie vereinbaren, und wo das Gesetz eine Erstattung vorschreibt, zahlen wir sie innerhalb von 14 Tagen. Wie schnell sie dann auf Ihrem Kontoauszug erscheint, hängt von Ihrer Bank oder Ihrem Wallet-Dienst ab.
 
 ## Extras, die nicht verwelken {#add-ons}
 
