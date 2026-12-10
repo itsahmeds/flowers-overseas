@@ -46,7 +46,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: SEC-6 re-proved on main `48a7c10e4` (new proxy tests 16 red). `strictPageCspValue` + `strictPageCspHeaders` enforced on admin, vendor, account, track, review; PR #804 draft; cheap gates green; mutation runs red. Next: rebase, ready, `ci:full`, `qa:sweep`.
 
 ## Result
 
