@@ -119,13 +119,13 @@ test.beforeEach(({}, testInfo) => {
   );
 });
 
-test.describe("T-51: the product first screens (AC-46, product half)", () => {
+test.describe("T-51: the product first screens (AC-46, product half, as spec 004 §14 A-orchestrator-2026-12-10o amends it)", () => {
   for (const viewport of [
     { width: 1280, height: 800 },
     { width: 1440, height: 900 },
     { width: 1512, height: 945 },
   ] as const) {
-    test(`at ${String(viewport.width)} × ${String(viewport.height)}: the 4∶5 hero, and the H1, price, sizes and action in view`, async ({
+    test(`at ${String(viewport.width)} × ${String(viewport.height)}: the 4∶5 hero, the H1, price and sizes in view, and the next buy-column control's top edge`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -151,7 +151,6 @@ test.describe("T-51: the product first screens (AC-46, product half)", () => {
         "[data-fo-pdp-buy] h1",
         "[data-fo-pdp-price]",
         "[data-fo-pdp-buy] [data-fo-tier-selector]",
-        PRIMARY,
       ]) {
         const box = await boxOf(page, selector);
         expect(
@@ -159,6 +158,20 @@ test.describe("T-51: the product first screens (AC-46, product half)", () => {
           `${selector} ${JSON.stringify(box)}`,
         ).toBe(true);
       }
+      // A-orchestrator-2026-12-10o: the next control in the buy column, the date control (or the
+      // card message field where no date control is drawn), starts inside the viewport. The
+      // primary action follows the card field and may sit below the fold on desktop.
+      const next =
+        (await page
+          .locator("[data-fo-pdp-buy] [data-fo-picker-state]")
+          .count()) > 0
+          ? "[data-fo-pdp-buy] [data-fo-picker-state]"
+          : "#pdp-card-message";
+      const top = (await boxOf(page, next)).top;
+      expect(
+        top >= 0 && top < viewport.height,
+        `${next} top ${String(top)}`,
+      ).toBe(true);
     });
   }
 
