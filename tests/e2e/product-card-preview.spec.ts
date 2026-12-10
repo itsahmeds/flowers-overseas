@@ -12,9 +12,11 @@
  *  - The 404 is the letter (the TASK-170 document, restyled), with its one `<h1>`.
  *
  * The unit halves — the island's import graph, the byte-free static checks — are
- * `tests/unit/product-card-preview.test.tsx`.
+ * `tests/unit/product-card-preview.test.tsx`. The card's own font swap moving nothing (TASK-642) is the second block.
  */
 import { expect, test } from "@playwright/test";
+
+import { recordLayoutShifts, shiftInside } from "../support/layout-shift.ts";
 
 const POLAND_PDPS = [
   "/en/poland/product/amber-hour",
@@ -104,6 +106,47 @@ for (const url of POLAND_PDPS) {
     });
     expect(face.family).toMatch(/^"?handFontExt"?, "?handFont"?,/u);
     expect(face.loaded).toContain("loaded");
+  });
+}
+
+/**
+ * The card preview's own font swap moves nothing (spec 004 §14 A21 clause 3; TASK-642, finding
+ * DE-1). Caveat is never preloaded, so the sample is laid out in a fallback face first; in German
+ * and Polish it broke into a different number of lines than Caveat does, and the swap moved the
+ * buy form's lower controls (CLS about 0.0002). The sample is a fixed four-line box now: once
+ * Caveat is loaded, no layout shift has a source inside the buy form, the box is four lines tall,
+ * and nothing in it is clipped. Both e2e projects run it (1280 and the 412 px phone).
+ */
+for (const url of POLAND_PDPS) {
+  test(`${url}: Caveat swapping into the sample moves nothing in the buy form`, async ({
+    page,
+  }) => {
+    await recordLayoutShifts(page);
+    await page.goto(url);
+    const sample = page.locator("[data-fo-card-sample]");
+    await expect(sample).toBeVisible();
+    const box = await sample.evaluate(async (node) => {
+      const style = getComputedStyle(node);
+      await document.fonts.load(
+        `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+        node.textContent ?? "",
+      );
+      await document.fonts.ready;
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 500);
+      });
+      return {
+        loaded: [...document.fonts]
+          .filter((font) => /^"?handFont/u.test(font.family))
+          .map((font) => font.status),
+        height: node.getBoundingClientRect().height,
+        clipped: node.scrollHeight > node.clientHeight + 1,
+      };
+    });
+    expect(box.loaded).toContain("loaded");
+    expect(box.height).toBe(110);
+    expect(box.clipped, "the sample fits its four lines in Caveat").toBe(false);
+    expect(await shiftInside(page, "[data-fo-pdp-buy] form")).toBe(0);
   });
 }
 

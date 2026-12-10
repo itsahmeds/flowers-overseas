@@ -19,7 +19,8 @@
  *
  * **The sample and the hand-over** (product page only). The sample sentence comes first, in the
  * same grid cell as the words, so the card is as tall as the taller of the two and nothing moves
- * (spec 042 L2). While the sample shows, the words line is transparent; once the field has words,
+ * (spec 042 L2). The sample's box is four lines whatever the face (`SAMPLE_BOX`), so Caveat
+ * swapping in moves nothing either (TASK-642). While the sample shows, the words line is transparent; once the field has words,
  * the island marks the sample `aria-hidden="true"` and `globals.css` swaps the two. The crossfade
  * (`opacity`, `--duration-base`, `--ease-standard`) plays only where the build switch
  * `interactions.cardPreviewMotion` puts `data-fo-card-swap` on the cell (spec 042 §12), and only
@@ -71,6 +72,20 @@ const WORDS =
 /** The sample and the words share one cell (motion 15: "both lines share one grid cell"). */
 const SHARED_CELL = "col-start-1 row-start-1";
 
+/**
+ * The sample's box: four lines of `WORDS` (4 × 22 px × 1.25 = 110 px), clamped to them, whatever
+ * face lays it out (TASK-642, finding DE-1). Caveat is never preloaded (A21 clause 3), so the
+ * sample is laid out first in a fallback face and again when Caveat swaps in, and in German and
+ * Polish the two broke into a different number of lines: the card changed height and moved the
+ * buy form's controls under it. A fixed box makes the swap a repaint. Four is what every shown
+ * locale's sample takes in Caveat at the product page's 200 px card, the box the boards draw;
+ * `tests/unit/product-card-preview.test.tsx` sets each one in the committed Caveat files, so a
+ * translation that needs a fifth line is red there rather than clipped here. Only a fallback
+ * face, for the moment before Caveat arrives, can run past four lines, and the clamp ends it with
+ * an ellipsis inside the box. The words line is not boxed: it grows with what the buyer types.
+ */
+const SAMPLE_BOX = "line-clamp-4 h-[110px]";
+
 export function PrintedCardPreview({
   messageFieldId,
   message = "",
@@ -99,7 +114,7 @@ export function PrintedCardPreview({
         {sample === undefined ? null : (
           <p
             aria-hidden={message === "" ? undefined : true}
-            className={`${WORDS} ${SHARED_CELL} text-ink-3`}
+            className={`${WORDS} ${SHARED_CELL} ${SAMPLE_BOX} text-ink-3`}
             data-fo-card-sample
           >
             {sample}

@@ -15,6 +15,7 @@
  * `tests/e2e/product-card-preview.spec.ts`.
  */
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative, resolve } from "node:path";
 
 import { NextIntlClientProvider } from "next-intl";
@@ -24,6 +25,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ListingBreadcrumb, productView } from "../../src/modules/catalog";
 import { loadMessages } from "../../src/modules/i18n";
 import { CARD_MESSAGE_MAX } from "../../src/config/card-message.ts";
+import { LAUNCH_LOCALE_DATA } from "../../src/config/locales.data.ts";
 import {
   CARD_MESSAGE_MAX as CHECKOUT_CARD_MESSAGE_MAX,
   CHECKOUT_LIMITS,
@@ -225,7 +227,7 @@ describe("A21 clause 5 as amended (spec 004 A-orchestrator-2026-12-10f): the car
     // The sample is the figure's own first line, before the words line, and shown (not hidden
     // from assistive technology) while the field is empty.
     expect(figure).toContain(
-      `<p class="font-hand m-0 text-[22px] leading-[1.25] font-[500] wrap-anywhere whitespace-pre-line col-start-1 row-start-1 text-ink-3" data-fo-card-sample="true">${en.catalog.addon.card.description}</p>`,
+      `<p class="font-hand m-0 text-[22px] leading-[1.25] font-[500] wrap-anywhere whitespace-pre-line col-start-1 row-start-1 line-clamp-4 h-[110px] text-ink-3" data-fo-card-sample="true">${en.catalog.addon.card.description}</p>`,
     );
     // The literal, not the catalogue's current value: A21 clause 5's label as the founder approved
     // it (`/break` round 1 hole 2 on PR 170).
@@ -340,6 +342,137 @@ describe("A21 clause 3: Caveat is reachable from the printed-card preview only",
     ]);
     // Never a heading, a label, a button or a price on the page.
     for (const tag of hand) expect(tag[1]).toBe("p");
+  });
+});
+
+/**
+ * The sample's box does not depend on the face (spec 004 §14 A21 clause 3, CLS; TASK-642, finding
+ * DE-1). Caveat is never preloaded, so the sample line is laid out first in a fallback face and
+ * again when Caveat swaps in; in German and Polish the two broke into a different number of lines,
+ * the card changed height, and the buy form's lower controls moved (CLS about 0.0002). The sample
+ * is now a fixed box of a whole number of Caveat lines, clamped to them, so the swap repaints
+ * glyphs and moves nothing. These cases read that box from the rendered class, and set each shown
+ * locale's sample in the committed Caveat files at the card's inner width (the page's
+ * `w-[200px]!` less the card's `p-[18px]`), so a translation that needs one more line is red here
+ * rather than clipped on the page. `tests/e2e/header.spec.ts` and
+ * `tests/e2e/product-card-preview.spec.ts` measure the shift in Chromium.
+ */
+describe("the sample's box is the same in every face (CLS; TASK-642)", () => {
+  interface FontFile {
+    readonly unitsPerEm: number;
+    hasGlyphForCodePoint(codePoint: number): boolean;
+    layout(text: string): { positions: readonly { xAdvance: number }[] };
+  }
+  const nextRequire = createRequire(resolve(repoRoot, "package.json"));
+  const fontkitModule = nextRequire(
+    "next/dist/compiled/@next/font/dist/fontkit",
+  ) as {
+    default: ((buffer: Buffer) => FontFile) & {
+      default?: (buffer: Buffer) => FontFile;
+    };
+  };
+  const open = fontkitModule.default.default ?? fontkitModule.default;
+  const [latin, latinExt] = [
+    "caveat-500-latin.woff2",
+    "caveat-500-latin-ext.woff2",
+  ].map((file) =>
+    open(readFileSync(join(repoRoot, "src/modules/ui/fonts", file))),
+  ) as [FontFile, FontFile];
+
+  /** The advance of `text` at `px`, each run in the file whose subset holds it, kerned. */
+  function advance(text: string, px: number): number {
+    let total = 0;
+    let run = "";
+    let runFont: FontFile | null = null;
+    const flush = (): void => {
+      if (runFont === null || run === "") return;
+      const units = runFont
+        .layout(run)
+        .positions.reduce((sum, position) => sum + position.xAdvance, 0);
+      total += (units / runFont.unitsPerEm) * px;
+      run = "";
+    };
+    for (const character of text) {
+      const codePoint = character.codePointAt(0) ?? 0;
+      const font = latin.hasGlyphForCodePoint(codePoint) ? latin : latinExt;
+      if (font !== runFont) {
+        flush();
+        runFont = font;
+      }
+      run += character;
+    }
+    flush();
+    return total;
+  }
+
+  /** The lines the browser breaks `text` into at spaces (`whitespace-pre-line`), greedily. */
+  function lineCount(text: string, px: number, width: number): number {
+    let lines = 0;
+    for (const paragraph of text.split("\n")) {
+      let line = "";
+      lines += 1;
+      for (const word of paragraph.split(/ +/u)) {
+        const candidate = line === "" ? word : `${line} ${word}`;
+        if (line === "" || advance(candidate, px) <= width) line = candidate;
+        else {
+          lines += 1;
+          line = word;
+        }
+      }
+    }
+    return lines;
+  }
+
+  const shown = LAUNCH_LOCALE_DATA.filter((locale) => locale.shown).map(
+    (locale) => locale.code,
+  ) as (typeof LOCALES)[number][];
+
+  it("is a fixed box of whole Caveat lines, clamped to them, in every shown locale's page", async () => {
+    expect(shown).toEqual(expect.arrayContaining(["en", "de", "pl"]));
+    for (const locale of shown) {
+      const html = await pageHtml(locale);
+      const sampleClass =
+        /<p class="([^"]*)" data-fo-card-sample/u.exec(html)?.[1] ?? "";
+      const size = Number(/(?:^| )text-\[(\d+)px\]/u.exec(sampleClass)?.[1]);
+      const leading = Number(
+        /(?:^| )leading-\[(\d+(?:\.\d+)?)\]/u.exec(sampleClass)?.[1],
+      );
+      const lines = Number(/(?:^| )line-clamp-(\d+)/u.exec(sampleClass)?.[1]);
+      const height = Number(/(?:^| )h-\[(\d+)px\]/u.exec(sampleClass)?.[1]);
+      expect(size, locale).toBe(22);
+      expect(leading, locale).toBe(1.25);
+      expect(lines, `${locale}: line-clamp`).toBeGreaterThan(0);
+      // Exactly that many lines tall, whatever face lays them out.
+      expect(height, `${locale}: h-[…px]`).toBe(lines * size * leading);
+    }
+  });
+
+  it("holds every shown locale's sample, set in Caveat at the card's inner width, without clipping a line", async () => {
+    const html = await pageHtml("en");
+    const figureClass =
+      /<figure class="([^"]*)"[^>]*data-fo-card-preview/u.exec(html)?.[1] ?? "";
+    const cardWidth = Number(/(?:^| )w-\[(\d+)px\]!/u.exec(figureClass)?.[1]);
+    const cardPadding = Number(
+      /(?:^| )p-\[(\d+)px\](?: |$)/u.exec(figureClass)?.[1],
+    );
+    expect(cardWidth).toBe(200);
+    expect(cardPadding).toBe(18);
+    const sampleClass =
+      /<p class="([^"]*)" data-fo-card-sample/u.exec(html)?.[1] ?? "";
+    const lines = Number(/(?:^| )line-clamp-(\d+)/u.exec(sampleClass)?.[1]);
+    for (const locale of shown) {
+      const sample = (
+        loadMessages(locale, ["catalog"]) as {
+          catalog: { addon: { card: { description: string } } };
+        }
+      ).catalog.addon.card.description;
+      expect(
+        lineCount(sample, 22, cardWidth - 2 * cardPadding),
+        `${locale}: "${sample}"`,
+      ).toBeLessThanOrEqual(lines);
+    }
+    // The finding's own samples take all four lines in Caveat: the box is not slack.
+    expect(lines).toBe(4);
   });
 });
 

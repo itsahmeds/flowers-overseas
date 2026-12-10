@@ -169,30 +169,14 @@ async function shiftedSources(
   }, FONT_SWAP_REGIONS);
 }
 
-/**
- * The product page's buy form (`ProductPage`): its printed-card preview's sample line swaps to
- * Caveat, never preloaded, and in German and Polish re-wraps, which moves the form's lower
- * controls. A header that changed height would move the breadcrumbs, the gallery and the `<h1>`,
- * none of them inside the form, so the exclusion leaves the header's shift measured.
- */
-const PDP_BUY_FORM = "[data-fo-pdp-buy] form";
-
-async function headerShift(
-  page: import("@playwright/test").Page,
-  alsoExcluded?: string,
-) {
+async function headerShift(page: import("@playwright/test").Page) {
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
         setTimeout(resolve, 500);
       }),
   );
-  return shiftOutside(
-    page,
-    alsoExcluded === undefined
-      ? FONT_SWAP_REGIONS
-      : `${FONT_SWAP_REGIONS}, ${alsoExcluded}`,
-  );
+  return shiftOutside(page, FONT_SWAP_REGIONS);
 }
 
 test.describe("the site header (AC-7)", () => {
@@ -914,11 +898,11 @@ test.describe("the notice bar's price claim follows the route", () => {
       expect(Math.round((await notice.boundingBox())?.height ?? 0)).toBe(
         UTILITY_HEIGHTS.desktop,
       );
-      // The product page's own font swap is not the header's: the printed-card preview's sample
-      // line re-wraps when Caveat swaps in, which in German and Polish moves the buy form's lower
-      // controls. That shift is the product page's to bound (TASK-636 brief, carry-forward);
-      // this test owns the header's.
-      expect(await headerShift(page, PDP_BUY_FORM)).toBe(0);
+      // The whole product page, its buy form included: the printed-card preview's sample is a
+      // fixed four-line box, so Caveat swapping in moves none of the form's controls in any locale
+      // (TASK-642; TASK-636 had to leave the form out while German and Polish re-wrapped). The
+      // message names each shifted source, so a red says what moved.
+      expect(await headerShift(page), await shiftedSources(page)).toBe(0);
     });
   }
 });
