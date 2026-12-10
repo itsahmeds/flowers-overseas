@@ -161,6 +161,15 @@ const MARKERS = {
 const LINE =
   "Plans changed? You can cancel for free until we start preparing your order.";
 const REFUSAL_FREE = /refund|cannot deliver|could not deliver/iu;
+/**
+ * AC-39's budget (TASK-641). The case walks all 26 statuses and renders seven surfaces in three
+ * locales for each, 78 status-locale pairs in one rolled-back transaction: 3.5 to 4 s on the
+ * shared CI runner, and over Vitest's 5 000 ms default on a busy one (main run 48600054173). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 60 s is twelve times
+ * the slowest run seen, so a hung render or a lock wait still fails here rather than at the job's
+ * timeout.
+ */
+const AC39_WALK_TIMEOUT_MS = 60_000;
 
 const METHODS_ON: MethodSources = {
   enabledFlags: new Set([
@@ -553,123 +562,127 @@ describe.skipIf(server.url === undefined)(
       expect(results.demoError).toMatch(/demo order has no block/u);
     });
 
-    it("AC-39: the marker fixture over every status: tracking, .ics, not-working, lookup answer, T16 and the block, in en-gb, de and pl", async () => {
-      const failures = await rolledBack(scratch.sql, async (tx) => {
-        const edges = await tx<{ from: string; event: string; to: string }[]>`
+    it(
+      "AC-39: the marker fixture over every status: tracking, .ics, not-working, lookup answer, T16 and the block, in en-gb, de and pl",
+      { timeout: AC39_WALK_TIMEOUT_MS },
+      async () => {
+        const failures = await rolledBack(scratch.sql, async (tx) => {
+          const edges = await tx<{ from: string; event: string; to: string }[]>`
           SELECT from_status AS "from", event, to_status AS "to" FROM order_transition`;
-        const florist = await markerPartner(tx, null);
-        const other = await markerPartner(tx, "Zxqother");
-        const bad: string[] = [];
-        for (const state of STATES) {
-          const id = await markedOrder(tx);
-          // The history, when the target can still be reached after it.
-          const viaHistory =
-            shortestPath(edges, "manual_reroute", state.key) !== undefined;
-          await assignment(tx, id, other, 1, "decline");
-          await assignment(tx, id, other, 2, "decline");
-          await assignment(tx, id, other, 3, "timeout");
-          await assignment(tx, id, florist, 4, "accept");
-          if (viaHistory) {
-            await applyTransition(tx, id, "order.captured", "paid_unrouted");
-            await applyTransition(tx, id, "order.routed", "routed");
-            await applyTransition(tx, id, "assignment.declined", "routed");
-            await applyTransition(tx, id, "assignment.declined", "routed");
-            await applyTransition(tx, id, "assignment.timed_out", "routed");
-            await applyTransition(
-              tx,
-              id,
-              "order.no_partner_available",
-              "no_partner_available",
-            );
-            await applyTransition(
-              tx,
-              id,
-              "order.manual_reroute",
-              "manual_reroute",
-            );
-          }
-          await walkOrderTo(tx, id, state.key);
-          const [produced] = await tx<{ p: boolean }[]>`
+          const florist = await markerPartner(tx, null);
+          const other = await markerPartner(tx, "Zxqother");
+          const bad: string[] = [];
+          for (const state of STATES) {
+            const id = await markedOrder(tx);
+            // The history, when the target can still be reached after it.
+            const viaHistory =
+              shortestPath(edges, "manual_reroute", state.key) !== undefined;
+            await assignment(tx, id, other, 1, "decline");
+            await assignment(tx, id, other, 2, "decline");
+            await assignment(tx, id, other, 3, "timeout");
+            await assignment(tx, id, florist, 4, "accept");
+            if (viaHistory) {
+              await applyTransition(tx, id, "order.captured", "paid_unrouted");
+              await applyTransition(tx, id, "order.routed", "routed");
+              await applyTransition(tx, id, "assignment.declined", "routed");
+              await applyTransition(tx, id, "assignment.declined", "routed");
+              await applyTransition(tx, id, "assignment.timed_out", "routed");
+              await applyTransition(
+                tx,
+                id,
+                "order.no_partner_available",
+                "no_partner_available",
+              );
+              await applyTransition(
+                tx,
+                id,
+                "order.manual_reroute",
+                "manual_reroute",
+              );
+            }
+            await walkOrderTo(tx, id, state.key);
+            const [produced] = await tx<{ p: boolean }[]>`
             SELECT EXISTS (SELECT 1 FROM order_event WHERE order_id = ${id}
                            AND to_status = 'in_production') AS p`;
-          for (const locale of ["en-gb", "de", "pl"] as const) {
-            const view = await getTrackingView(id, {
-              executor: runnerOf(tx),
-              refundLines: buyerRefundLines,
-            });
-            const link = await tracking.linkFor(
-              id,
-              locale,
-              trackingOpts(runnerOf(tx)),
-            );
-            const token = link.split("/track/")[1] ?? "";
-            const ics = await (
-              await calendarResponse(token, locale, {
-                ...trackingOpts(runnerOf(tx)),
-                now: () => new Date("2026-10-20T10:00:00Z"),
-                host: "flowersoverseas.com",
-              })
-            ).text();
-            const mail = renderTrackingLinkEmail({
-              locale,
-              reference: view.reference,
-              link,
-            });
-            const block = await blockOf(runnerOf(tx), id, locale);
-            const surfaces: Record<string, string> = {
-              tracking: renderToStaticMarkup(
-                await TrackingPageView({
-                  locale,
-                  view,
-                  photoHref: `/${locale}/track/T/photo`,
-                  calendarHref: `/${locale}/track/T/calendar.ics`,
+            for (const locale of ["en-gb", "de", "pl"] as const) {
+              const view = await getTrackingView(id, {
+                executor: runnerOf(tx),
+                refundLines: buyerRefundLines,
+              });
+              const link = await tracking.linkFor(
+                id,
+                locale,
+                trackingOpts(runnerOf(tx)),
+              );
+              const token = link.split("/track/")[1] ?? "";
+              const ics = await (
+                await calendarResponse(token, locale, {
+                  ...trackingOpts(runnerOf(tx)),
+                  now: () => new Date("2026-10-20T10:00:00Z"),
+                  host: "flowersoverseas.com",
+                })
+              ).text();
+              const mail = renderTrackingLinkEmail({
+                locale,
+                reference: view.reference,
+                link,
+              });
+              const block = await blockOf(runnerOf(tx), id, locale);
+              const surfaces: Record<string, string> = {
+                tracking: renderToStaticMarkup(
+                  await TrackingPageView({
+                    locale,
+                    view,
+                    photoHref: `/${locale}/track/T/photo`,
+                    calendarHref: `/${locale}/track/T/calendar.ics`,
+                  }),
+                ),
+                ics,
+                notWorking: renderToStaticMarkup(
+                  await NotWorkingView({ locale }),
+                ),
+                lookup: renderToStaticMarkup(
+                  await LookupPageView({ locale, sent: true }),
+                ),
+                t16: `${mail.subject}\n${mail.html}\n${mail.text}`,
+                block: await renderBlock(block, locale),
+                dialog: await renderBlock(block, locale, {
+                  step: "review",
+                  line: 1,
                 }),
-              ),
-              ics,
-              notWorking: renderToStaticMarkup(
-                await NotWorkingView({ locale }),
-              ),
-              lookup: renderToStaticMarkup(
-                await LookupPageView({ locale, sent: true }),
-              ),
-              t16: `${mail.subject}\n${mail.html}\n${mail.text}`,
-              block: await renderBlock(block, locale),
-              dialog: await renderBlock(block, locale, {
-                step: "review",
-                line: 1,
-              }),
-            };
-            for (const [surface, body] of Object.entries(surfaces)) {
-              const where = `${state.key} ${locale} ${surface}`;
-              const hits = relayMatches(visible(body), locale);
-              if (hits.length > 0)
-                bad.push(`${where}: relay ${JSON.stringify(hits)}`);
-              if (body.includes(MARKERS.partner))
-                bad.push(`${where}: partner name`);
-              if (body.includes("Zxqother"))
-                bad.push(`${where}: other partner`);
-              if (body.includes(florist) || body.includes(other)) {
-                bad.push(`${where}: partner id`);
-              }
-              const florists =
-                /our florist|unser(?:e|em)? Florist|nasz(?:a|ej)? florystk|nasz(?:ego)? florysty/iu;
-              if (
-                surface === "tracking" &&
-                !(produced?.p ?? false) &&
-                florists.test(visible(body))
-              ) {
-                bad.push(`${where}: "our florist" before production`);
-              }
-              if (surface === "block" && florists.test(visible(body))) {
-                bad.push(`${where}: "our florist" on the block`);
+              };
+              for (const [surface, body] of Object.entries(surfaces)) {
+                const where = `${state.key} ${locale} ${surface}`;
+                const hits = relayMatches(visible(body), locale);
+                if (hits.length > 0)
+                  bad.push(`${where}: relay ${JSON.stringify(hits)}`);
+                if (body.includes(MARKERS.partner))
+                  bad.push(`${where}: partner name`);
+                if (body.includes("Zxqother"))
+                  bad.push(`${where}: other partner`);
+                if (body.includes(florist) || body.includes(other)) {
+                  bad.push(`${where}: partner id`);
+                }
+                const florists =
+                  /our florist|unser(?:e|em)? Florist|nasz(?:a|ej)? florystk|nasz(?:ego)? florysty/iu;
+                if (
+                  surface === "tracking" &&
+                  !(produced?.p ?? false) &&
+                  florists.test(visible(body))
+                ) {
+                  bad.push(`${where}: "our florist" before production`);
+                }
+                if (surface === "block" && florists.test(visible(body))) {
+                  bad.push(`${where}: "our florist" on the block`);
+                }
               }
             }
           }
-        }
-        return bad;
-      });
-      expect(failures).toEqual([]);
-    });
+          return bad;
+        });
+        expect(failures).toEqual([]);
+      },
+    );
 
     it("AC-43: at paid_unrouted step 1 is current; the invoice tile is pending, then issued once rendered", async () => {
       const result = await rolledBack(scratch.sql, async (tx) => {
