@@ -99,7 +99,7 @@ export function CategoryHubPage({ view }: CategoryHubPageProps): ReactElement {
             {...(view.hubAbout?.headingKey === undefined
               ? {}
               : { "aria-labelledby": "hub-about-heading" })}
-            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:grid-cols-[4fr_7fr] md:pt-(--section-fluid)"
+            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:pt-(--section-fluid) lg:grid-cols-[4fr_7fr]"
             data-fo-hub-about
             data-fo-reveal=""
           >

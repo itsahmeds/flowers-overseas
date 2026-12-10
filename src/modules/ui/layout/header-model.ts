@@ -72,8 +72,9 @@ export const HEADER_BAND_HEIGHTS = {
  * launch locales:
  *
  *  - **phone 122** = 64 row + 1 rule + 56 search row + 1 rule (spec 045 §13 Q19's default);
- *  - **mobile 114** = 64 masthead + 1 rule + 48 item row + 1 rule, from `md`;
- *  - **desktop 114**, the same two rows from `xl`: one row of logo, six items, a 176 px field
+ *  - **mobile 113** = 64 masthead + 48 item row (its 1 px top rule inside it, border-box, as
+ *    `chrome-desktop.dc.html` `.sx-r2` draws) + 1 rule, from `md`;
+ *  - **desktop 113**, the same two rows from `xl`: one row of logo, six items, a 176 px field
  *    and the end cluster needs about 1,320 of the frame's 1,328 px, so spec 045 §14
  *    A-founder-2026-11-08a item 2's fallback keeps the items on row 2 at every width (the
  *    designer's measure; spec 004 §14 A-orchestrator-2026-11-08b).
@@ -85,10 +86,10 @@ export const HEADER_BAND_HEIGHTS = {
 export const HEADER_STICKY_HEIGHTS = {
   /** Below `md`: the 64 px row, the rule, the 56 px search row and the rule. */
   phone: 122,
-  /** From `md` to `xl`: the 64 px row, the rule and the 48 px item row, and the rule. */
-  mobile: 114,
+  /** From `md` to `xl`: the 64 px row, the 48 px item row (its top rule inside), and the rule. */
+  mobile: 113,
   /** From `xl`: the same two rows (the fallback above). */
-  desktop: 114,
+  desktop: 113,
 } as const;
 
 /**

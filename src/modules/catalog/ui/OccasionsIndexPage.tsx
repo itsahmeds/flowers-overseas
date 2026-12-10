@@ -178,7 +178,7 @@ export function OccasionsIndexPage({
         {dated.length === 0 || dateCountry === undefined ? null : (
           <section
             aria-labelledby="occasions-dated-heading"
-            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:grid-cols-[4fr_7fr] md:pt-(--section-fluid)"
+            className="gap-lg md:gap-2xl grid grid-cols-1 items-start pt-[48px] md:pt-(--section-fluid) lg:grid-cols-[4fr_7fr]"
             data-fo-occasions-dated={dated.length}
           >
             <div>

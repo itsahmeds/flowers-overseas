@@ -326,6 +326,19 @@ test.describe("AC-45 (T-50): the hubs are calm, not bland", () => {
             if (rect.width === 0 || rect.height === 0) continue;
             spans.push([rect.top, rect.bottom]);
           }
+          // The footer is content (TASK-616's ruling on AC-45, the orchestrator under the
+          // founder's delegation of 2026-10-31): the band is measured to the footer, not to the end
+          // of `<main>`. A page that ends inside the first viewport, as the destinations hub does on
+          // a phone since TASK-291 (`all-destinations-mobile.dc.html` ends `<main>` after the seven
+          // rows), shows the footer there, and that is no empty band. The page's own footer only,
+          // the one outside `<main>`, as one box from its block-start edge.
+          const footer = Array.from(document.querySelectorAll("footer")).find(
+            (element) => !main.contains(element),
+          );
+          const footerBox = footer?.getBoundingClientRect();
+          if (footerBox !== undefined && footerBox.height > 0) {
+            spans.push([footerBox.top, footerBox.bottom]);
+          }
           const covered = spans
             .map(
               ([a, b]) =>
