@@ -176,11 +176,7 @@ export function MotionIsland(): null {
       ) {
         return;
       }
-      morph?.(
-        link.closest("[data-fo-product-card],[data-fo-trending-pick]")
-          ? link
-          : null,
-      );
+      morph?.(link.closest("[data-fo-product-card]") ? link : null);
       if (link.matches(pending)) {
         setTimeout(() => {
           link.setAttribute(busy, "true");
