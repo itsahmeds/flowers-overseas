@@ -31,15 +31,9 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-- **2026-12-10, two `en` approval rows (to the orchestrator): open.** The crawl fix moves the
-  florist walkthrough's sample words into `floristInbox.example.cardMessage` ("Happy birthday,
-  Mama! All my love from London.", ledger hash `b02f3209...c528`) and
-  `floristInbox.example.deliveryNote` ("Please call when you are downstairs.", `731ea7c3...c541`),
-  text unchanged from `src/config/florists.ts`. `tests/unit/i18n-messages-schema.test.ts`
-  ("reviews the authored English") stays red until the two rows are in
-  `seed/data/attestations.json` and `pnpm review:index` has run. The brief does not name these
-  texts, so the implementer did not write approval rows in the orchestrator's name (the permission
-  check refused it too).
+- **2026-12-10, two `en` approval rows: withdrawn.** Raised for this task's first crawl fix (new
+  `floristInbox.example.*` keys). TASK-635 (PR 854) fixed the same finding first with no new `en`
+  key, so that commit was dropped and nothing is owed.
 - **2026-12-10, admin scan against the cookie register (to the orchestrator; spec 012 owner): open.**
   `tests/unit/admin-scans.test.ts` (AC-6 source half) has been red on main since TASK-537 (PR 643)
   put the three `__Secure-fo-admin.*` cookies with `Path=/admin` into `src/config/cookies.ts`,
@@ -53,10 +47,30 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
 - 2026-12-10: worktree `../fo-wt-638`, row in_progress; draft PR opened to get a CI run on the current base.
 - 2026-12-10: run 48572298074 (base cbc4e3ee1, includes 839, 847, 850) read and grouped by cause (PR 853).
   UI-10 fixed (CountryPicker `max-md:min-h-[40px]` gone). Crawl fix pushed. Two escalations open.
+- 2026-12-10: run 48581128870 (head bbb71a230): shard 1 hit its 25 min limit, runner slow. TASK-635
+  (PR 854) merged the same crawl fix; branch rebuilt on main without mine. One escalation open.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
+PR 853. The run on the current base (48572298074, base cbc4e3ee1 with PRs 839, 847 and 850) was
+grouped by cause. Most of qa.md's E2E-1 list (sticky header, H1 at 1024, header-in-context,
+corridor first screen and route line, action bar, consent banner, home-v3, basket 44 px) was
+already green: TASK-628 and TASK-637 fixed it. What stayed red:
+- **Crawl T-54** (English sample note on the de and pl florist guide): fixed on main by TASK-635
+  (PR 854).
+- **Unit `admin-scans` AC-6** (2 cases): escalated above. It also makes `build`, `container` and
+  `lighthouse` skip on every PR.
+- **Screenshots only**, for the combined refresh: pl `basket-gates` T-79 and `checkout-gates` T-39
+  (e2e), the /de consent sheet (`consent-active`), and in visual the /de consent panel, /de footer,
+  /de header, `listing-mobile` and payment pl and ar-XB mobile. This PR adds four phone hub
+  baselines, because the chips are 4 px taller: `category-hub-mobile`, `occasion-hub-mobile`,
+  `occasion-hub-grandparents-mobile` and `category-hub-empty-mobile`.
+- **TASK-627's**: visual `product-mobile-picker` and the flaky e2e `photo-morph` T-9.
+- **Not a cause**: T-43's country hub "primary action in view" ✘ marks are `test.fail()` expected
+  failures.
+- **`cloudflare-edge`**: not red on this base.
 
-_Pending._
+Built here: UI-10. `CountryPicker` chips are 44 px in every variant (the hubs' flat picker and
+the header selector were 40 on phones). One unit case was added
+(`tests/unit/first-screen-targets.test.tsx`, flat and selector): red with the old class, green
+after. No local build or browser run: CI is the browser proof.
