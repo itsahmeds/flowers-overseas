@@ -331,7 +331,9 @@ is data, never a code change, and three guards stand in front of it; the flip's 
    makes `languageOffer()` non-empty, so the language popup can open again for a visitor whose
    browser asks for that language. The task that shows the locale builds the slim one-line bar and
    takes the modal dialog off the visitor's path in the same PR as the flip, or before it, so the
-   dialog never returns to visitors (procedural; TASK-280 added this guard).
+   dialog never returns to visitors (procedural; TASK-280 added this guard). **Met by TASK-636:**
+   `src/modules/i18n/ui/LanguagePopupIsland.tsx` renders the bar and no `<dialog>`; the flip still
+   adds the bar's browser proof (e2e, axe and the visual baselines), which needs a shown locale.
 
 | Symptom | Cause and fix |
 |---|---|
