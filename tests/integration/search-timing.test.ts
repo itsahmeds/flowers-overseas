@@ -36,6 +36,15 @@ const INDEX_BUILD_BUDGET_MS = 300;
 const QUERIES_PER_LOCALE = 50;
 const MEASURED_PASSES = 3;
 const BUILDS = 3;
+/**
+ * The p95 case's own budget (TASK-641). It times 600 searches one after another, so its wall time
+ * is their sum, not their p95: 3.3 to 5 s on the shared CI runner with the p95 near 20 ms, and
+ * over Vitest's 5 000 ms default on a busy one (run 48581128870: p95 20.07 ms, well inside AC-28,
+ * yet the case timed out). AC-28 is the p95 assertion, so the case gets a budget that fits a pass
+ * where every search sits at the 50 ms budget, 600 x 50 ms = 30 s, twice over.
+ */
+const SEARCH_PASSES_TIMEOUT_MS =
+  2 * MEASURED_PASSES * 4 * QUERIES_PER_LOCALE * SEARCH_P95_BUDGET_MS;
 
 const QuerySetSchema = z.record(
   z.string(),
@@ -96,24 +105,28 @@ describe("search timing on the committed fixture set (AC-28, T-28)", () => {
     expect(requests).toHaveLength(4 * QUERIES_PER_LOCALE);
   });
 
-  it("answers at p95 within 50 ms with the index warm, printed with the load average", async () => {
-    const generation = engine.stats().generation;
-    const samples: number[] = [];
-    for (let pass = 0; pass < MEASURED_PASSES; pass += 1) {
-      for (const request of requests) {
-        const started = performance.now();
-        await engine.search(request);
-        samples.push(performance.now() - started);
+  it(
+    "answers at p95 within 50 ms with the index warm, printed with the load average",
+    { timeout: SEARCH_PASSES_TIMEOUT_MS },
+    async () => {
+      const generation = engine.stats().generation;
+      const samples: number[] = [];
+      for (let pass = 0; pass < MEASURED_PASSES; pass += 1) {
+        for (const request of requests) {
+          const started = performance.now();
+          await engine.search(request);
+          samples.push(performance.now() - started);
+        }
       }
-    }
-    const p95 = percentile(samples, 95);
-    console.info(
-      `search p95 ${p95.toFixed(2)} ms over ${samples.length} searches (budget ${SEARCH_P95_BUDGET_MS} ms); ${loadLine()}`,
-    );
-    // Warm means warm: no measured search rebuilt the index.
-    expect(engine.stats().generation).toBe(generation);
-    expect(p95).toBeLessThanOrEqual(SEARCH_P95_BUDGET_MS);
-  });
+      const p95 = percentile(samples, 95);
+      console.info(
+        `search p95 ${p95.toFixed(2)} ms over ${samples.length} searches (budget ${SEARCH_P95_BUDGET_MS} ms); ${loadLine()}`,
+      );
+      // Warm means warm: no measured search rebuilt the index.
+      expect(engine.stats().generation).toBe(generation);
+      expect(p95).toBeLessThanOrEqual(SEARCH_P95_BUDGET_MS);
+    },
+  );
 
   it("builds the index in at most 300 ms, printed with the load average", async () => {
     await buildIndex(catalogSearchSource());

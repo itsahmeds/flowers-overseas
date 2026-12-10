@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main's CI: AC-39 timed out at 5 s on main runs 48600054173 and 48610196228 (5030, 5039 ms) and on 48581128870 (5007 ms); green runs take 3.5 to 4.0 s. Over the integration logs of 7 recent runs, only two default-timeout cases cross 5 s: AC-39 and search-timing's p95 case (5268 ms red on 48581128870 with p95 20.07 ms; 4956 ms green). Both got a per-case timeout with its reason; next is CI on the head, twice.
 
 ## Result
 
