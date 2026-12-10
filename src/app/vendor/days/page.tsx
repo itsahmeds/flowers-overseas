@@ -67,6 +67,16 @@ function shopDays(
   });
 }
 
+/** The `catalog` messages in the member's language, for the occasion names a day carries. */
+function catalogTranslator(
+  locale: FloristContext["locale"],
+): (key: string) => string {
+  return createTranslator({
+    locale,
+    messages: loadMessages(locale, ["catalog"]),
+  }) as unknown as (key: string) => string;
+}
+
 /** The shop picker, drawn only for a member of two or more shops. */
 function ShopPicker({
   label,
@@ -108,10 +118,7 @@ export default async function FloristDaysPage({
   if (shop === null) redirect(FLORIST_PATHS.days);
   const save = saveDayAction.bind(null, shop.partnerId);
   const t = floristTranslator(context.locale);
-  const catalog = createTranslator({
-    locale: context.locale,
-    messages: loadMessages(context.locale, ["catalog"]),
-  }) as unknown as (key: string) => string;
+  const catalog = catalogTranslator(context.locale);
   const facts = await shopDays(context, shop.partnerId);
   const picker = shopLinks(context.memberships, shop);
   const paused = shop.partnerStatus === "paused";
