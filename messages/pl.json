@@ -984,7 +984,7 @@
     }
   },
   "delivery": {
-    "corridorLink": "{country}: co możemy powiedzieć o wysyłaniu tam kwiatów",
+    "corridorLink": "Co możemy powiedzieć o wręczaniu kwiatów {inCountry}",
     "countdown": {
       "tomorrow": "Zamów w ciągu {duration}, a dostarczymy jutro"
     },
@@ -993,19 +993,19 @@
       "orderBy": "Zamów do {date}, {time} ({city})"
     },
     "picker": {
-      "allBooked": "{hasNext, select, yes {Wszystkie pokazane terminy są już zajęte. {country}: najbliższy termin dostawy to {date}.} other {Wszystkie pokazane terminy są już zajęte.}}",
+      "allBooked": "{hasNext, select, yes {Wszystkie pokazane terminy są już zajęte. Najbliższy termin dostawy {inCountry} to {date}.} other {Wszystkie pokazane terminy są już zajęte.}}",
       "live": "Zamów do {time} ({city}), według czasu odbiorcy, nie Twojego",
-      "preview": "Kraj dostawy: {country}. Tak będą wyglądać terminy dostaw, a zamówienia ruszą wkrótce.",
-      "unavailable": "{country}: terminy dostaw pojawią się, gdy ruszą zamówienia."
+      "preview": "Tak będą wyglądać terminy dostaw {inCountry}. Zamówienia ruszą wkrótce.",
+      "unavailable": "Terminy dostaw {inCountry} pojawią się, gdy ruszą zamówienia."
     },
     "reason": {
       "beforeEarliest": "Ta data już minęła",
       "fullyBooked": "Brak wolnych terminów",
-      "notDeliveryDay": "W ten dzień nie dostarczamy (kraj dostawy: {country})",
+      "notDeliveryDay": "W ten dzień nie dostarczamy {inCountry}",
       "notOrderable": "Jeszcze nie przyjmujemy zamówień",
       "pastCutoff": "Zamówienia przyjmowaliśmy do {time} ({city})",
-      "publicHoliday": "Święto państwowe (kraj dostawy: {country})",
-      "sundayClosed": "W niedziele nie dostarczamy (kraj dostawy: {country})"
+      "publicHoliday": "Święto państwowe {inCountry}",
+      "sundayClosed": "W niedziele nie dostarczamy {inCountry}"
     },
     "submit": "Wybierz tę datę"
   },
@@ -1016,25 +1016,32 @@
   },
   "destinations": {
     "de": {
+      "in": "w Niemczech",
       "name": "Niemcy"
     },
     "es": {
+      "in": "w Hiszpanii",
       "name": "Hiszpania"
     },
     "fr": {
+      "in": "we Francji",
       "name": "Francja"
     },
     "it": {
+      "in": "we Włoszech",
       "name": "Włochy"
     },
     "nl": {
+      "in": "w Holandii",
       "name": "Holandia"
     },
     "pl": {
       "cities": "Warszawa · Kraków · Wrocław · Gdańsk · Poznań",
+      "in": "w Polsce",
       "name": "Polska"
     },
     "ro": {
+      "in": "w Rumunii",
       "name": "Rumunia"
     },
     "state": {
@@ -2164,18 +2171,18 @@
       "demo": "Wypróbuj zamówienie demonstracyjne"
     },
     "excludes": "Czego cena nie obejmuje: wazonu.",
-    "eyebrow": "{descriptor} · kraj dostawy: {country}",
+    "eyebrow": "{descriptor} · {country}",
     "eyebrowPhone": "{category} · {country}",
     "included": "w cenie",
     "readMore": "Czytaj dalej",
     "related": {
       "heading": "Sześć kolejnych, w naszej kolejności",
-      "label": "{country}: więcej z tego, co robimy"
+      "label": "Więcej z tego, co dostarczamy {inCountry}"
     },
     "selected": "wybrane",
     "seo": {
-      "description": "{name}, doręczany osobiście. Kraj dostawy: {country}. {lead}",
-      "title": "{title}, dostawa do kraju: {country}"
+      "description": "{name}, doręczany osobiście {inCountry}. {lead}",
+      "title": "{title}, dostawa {inCountry}"
     },
     "summary": {
       "delivery": "Dostawa",
@@ -2196,7 +2203,7 @@
       }
     },
     "unavailable": {
-      "back": "Zobacz {product} (kraj dostawy: {country})",
+      "back": "Zobacz {product} ({country})",
       "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy."
     },
     "vat": "VAT {rate}"

@@ -83,7 +83,10 @@ function apply(): void {
     const catalogue = JSON.parse(readFileSync(path, "utf8")) as {
       destinations: Record<string, unknown>;
     };
-    catalogue.destinations["at"] = { name: NEW_COUNTRY.names[locale] };
+    catalogue.destinations["at"] = {
+      name: NEW_COUNTRY.names[locale],
+      in: NEW_COUNTRY.inNames[locale],
+    };
     writeFileSync(path, `${JSON.stringify(catalogue, null, 2)}\n`);
   }
   const adminPath = join(ROOT, ADMIN_CATALOGUE);

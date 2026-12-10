@@ -44,6 +44,7 @@ export function PlanPage({
   const t = useTranslations();
   const { model, product, locale } = view;
   const country = t(product.country.nameKey as Parameters<typeof t>[0]);
+  const inCountry = t(product.country.inKey as Parameters<typeof t>[0]);
   const money = (amountMinor: number): string =>
     formatMoney({ amountMinor, currency: model.currency }, locale);
   const day = (date: string, style: "weekdayDayMonth" | "deliveryDate") =>
@@ -75,7 +76,7 @@ export function PlanPage({
   const reason = (key: string | undefined): string | undefined =>
     key === undefined
       ? undefined
-      : t(key as Parameters<typeof t>[0], { country, time: "", city: "" });
+      : t(key as Parameters<typeof t>[0], { inCountry, time: "", city: "" });
   const live = product.delivery.state === "live";
   const eachOf = (tierKey: string, deliveries: PlanLength): string => {
     const cell = priceCell(model, tierKey, deliveries);

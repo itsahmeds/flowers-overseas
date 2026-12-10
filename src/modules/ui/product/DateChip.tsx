@@ -98,8 +98,8 @@ export interface DateChipProps {
   readonly locale: string;
   /** Whether this is the date the page is pricing (live state only). */
   readonly checked?: boolean;
-  /** The destination's name, for the reasons that name it. */
-  readonly country: string;
+  /** The destination inside its preposition ("w Polsce"), for the reasons that name it (AC-56). */
+  readonly inCountry: string;
   /** The destination's authored cutoff and zone, for `pastCutoff`'s sentence. */
   readonly cutoffLocal?: string;
   readonly timeZone?: string;
@@ -128,7 +128,7 @@ export function DateChip({
   date,
   locale,
   checked = false,
-  country,
+  inCountry,
   cutoffLocal,
   timeZone,
   sharedReasonId,
@@ -227,7 +227,7 @@ export function DateChip({
           data-fo-date-why
         >
           {messageFor(t, date.reasonKey, {
-            country,
+            inCountry,
             time: cutoffTimeOf(date, cutoffLocal),
             city: timeZone === undefined ? "" : zoneCity(timeZone),
           })}

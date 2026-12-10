@@ -253,25 +253,32 @@
   "destinations": {
     "pl": {
       "name": "Poland",
+      "in": "in Poland",
       "cities": "Warszawa · Kraków · Wrocław · Gdańsk · Poznań"
     },
     "de": {
-      "name": "Germany"
+      "name": "Germany",
+      "in": "in Germany"
     },
     "fr": {
-      "name": "France"
+      "name": "France",
+      "in": "in France"
     },
     "es": {
-      "name": "Spain"
+      "name": "Spain",
+      "in": "in Spain"
     },
     "it": {
-      "name": "Italy"
+      "name": "Italy",
+      "in": "in Italy"
     },
     "ro": {
-      "name": "Romania"
+      "name": "Romania",
+      "in": "in Romania"
     },
     "nl": {
-      "name": "Netherlands"
+      "name": "Netherlands",
+      "in": "in the Netherlands"
     },
     "state": {
       "deliveringNow": "Delivering now",
@@ -949,21 +956,21 @@
     "undatedEyebrow": "Dated elsewhere"
   },
   "delivery": {
-    "corridorLink": "What we can tell you about sending flowers to {country}",
+    "corridorLink": "What we can tell you about giving flowers {inCountry}",
     "legend": "When should it arrive?",
     "picker": {
       "live": "Order by {time} in {city}, the recipient's time, not yours",
-      "preview": "This is how delivery dates will work in {country}. Ordering opens soon.",
-      "unavailable": "Delivery dates for {country} open when ordering does.",
-      "allBooked": "{hasNext, select, yes {Every date shown is fully booked. The next date we can deliver in {country} is {date}.} other {Every date shown is fully booked.}}"
+      "preview": "This is how delivery dates will work {inCountry}. Ordering opens soon.",
+      "unavailable": "Delivery dates {inCountry} open when ordering does.",
+      "allBooked": "{hasNext, select, yes {Every date shown is fully booked. The next date we can deliver {inCountry} is {date}.} other {Every date shown is fully booked.}}"
     },
     "reason": {
       "notOrderable": "Not taking orders yet",
       "pastCutoff": "Ordering closed at {time} in {city}",
-      "publicHoliday": "Public holiday in {country}",
-      "sundayClosed": "We do not deliver on Sundays in {country}",
+      "publicHoliday": "Public holiday {inCountry}",
+      "sundayClosed": "We do not deliver on Sundays {inCountry}",
       "beforeEarliest": "This date has passed",
-      "notDeliveryDay": "We do not deliver on this day in {country}",
+      "notDeliveryDay": "We do not deliver on this day {inCountry}",
       "fullyBooked": "Fully booked"
     },
     "submit": "Use this date",
@@ -990,7 +997,7 @@
     "included": "included",
     "related": {
       "heading": "Six more, in our order",
-      "label": "More we make for {country}"
+      "label": "More we deliver {inCountry}"
     },
     "selected": "selected",
     "summary": {
@@ -1029,8 +1036,8 @@
       "back": "See {product} for {country}"
     },
     "seo": {
-      "title": "{title}, delivered in {country}",
-      "description": "{name}, delivered by hand in {country}. {lead}"
+      "title": "{title}, delivered {inCountry}",
+      "description": "{name}, delivered by hand {inCountry}. {lead}"
     }
   },
   "checkout": {

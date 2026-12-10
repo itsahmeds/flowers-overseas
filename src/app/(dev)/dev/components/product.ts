@@ -32,8 +32,8 @@ type Delivery = ProductView["delivery"];
 type DeliveryDate = Delivery["dates"][number];
 type Projection = ProductView["price"];
 
-/** The destination every fixture is for, as the gallery's locale names it. */
-export const PRODUCT_COUNTRY = "Poland";
+/** The destination every fixture is for, inside its preposition (`destinations.pl.in`, AC-56). */
+export const PRODUCT_IN_COUNTRY = "in Poland";
 const ZONE = "Europe/Warsaw";
 const CUTOFF = "14:00";
 

@@ -138,6 +138,7 @@ export function countryRegistryFromRows(
       status: row.status,
       region: country.region,
       nameKey: country.nameKey,
+      inKey: country.inKey,
       slugs: country.slugs,
       // `country.sort_weight` (TASK-395's `0050`), edited on the admin country page (TASK-396).
       sortWeight: row.sort_weight,
