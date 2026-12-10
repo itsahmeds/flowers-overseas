@@ -40,11 +40,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main `83e660077`, with 2 AC-6 offenders (cookies.ts and checkout-csp.ts). Moved `ADMIN_BASE_PATH` to `src/lib/admin-headers.ts` and checkout-csp imports it. Scan now shows 1 offender (cookies.ts). PR #827 is in review.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #827. The finding was real on main `83e660077`: the AC-6 path scan listed `src/config/cookies.ts: /admin` and `src/lib/checkout-csp.ts: /admin`. `ADMIN_BASE_PATH = "/admin"` now lives in the admin-owned, import-free `src/lib/admin-headers.ts`. `strictCspSurface` in `src/lib/checkout-csp.ts` imports it, and `adminHeaderRules()` reads it as well. The matcher logic is unchanged, so the enforced `/admin/**` policy is byte for byte what PR 804 shipped. No test was added: the existing AC-6 scan is the red-before, green-after test (2 offenders, then 1). `tests/unit/csp.test.ts`, `tests/unit/checkout-csp.test.ts` and `tests/unit/admin-scans.test.ts` give 141 tests, 139 passed. The 2 failures are the AC-6 path and cookie scans, both on the lawyer-held `src/config/cookies.ts` alone, as on main. Gates exit 0: typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check. No build or Playwright was run because only a constant moved. Carry-forward (not this task): `src/config/cookies.ts` keeps both AC-6 scans red until its lawyer-held text moves the admin cookie and path out of the public module.
