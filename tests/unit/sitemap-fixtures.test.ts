@@ -108,7 +108,10 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
     // Spec 050 §6 (TASK-487): the referral programme terms, `noindex` always, one per locale.
     // TASK-576 recorded how it works, guarantee and the florists' landing in `en` (en-gb extends
     // them): those six English URLs left the list for the sitemaps.
-    expect(info).toHaveLength(36);
+    // TASK-624 (PR 831) published the imprint, terms and privacy in every launch locale once the
+    // committed identity carried the support mailbox: twelve more pages, each `noindex` until a
+    // lawyer signs it (spec 041 §2, §13 Q3), so 36 became 48 (TASK-633).
+    expect(info).toHaveLength(48);
     expect(info).toContain("https://flowersoverseas.com/en/legal/referral");
     for (const url of [
       "https://flowersoverseas.com/en/how-it-works",
@@ -128,6 +131,39 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
       expect(info, url).toContain(url);
       // The committed file `validate-sitemap` reads carries it too.
       expect(declined, url).toContain(url);
+    }
+  });
+
+  it("lists the published imprint, terms and privacy as noindex in every launch locale, and none as a <loc> (spec 041 §2; TASK-633)", () => {
+    // Live since TASK-624, unsigned by a lawyer: rendered and linked, outside every sitemap.
+    const legal = [
+      "https://flowersoverseas.com/en/imprint",
+      "https://flowersoverseas.com/en/legal/terms",
+      "https://flowersoverseas.com/en/legal/privacy",
+      "https://flowersoverseas.com/en-gb/imprint",
+      "https://flowersoverseas.com/en-gb/legal/terms",
+      "https://flowersoverseas.com/en-gb/legal/privacy",
+      "https://flowersoverseas.com/de/impressum",
+      "https://flowersoverseas.com/de/rechtliches/agb",
+      "https://flowersoverseas.com/de/rechtliches/datenschutz",
+      "https://flowersoverseas.com/pl/dane-firmy",
+      "https://flowersoverseas.com/pl/informacje-prawne/regulamin",
+      "https://flowersoverseas.com/pl/informacje-prawne/polityka-prywatnosci",
+    ];
+    const info = noindexInfoPageUrls();
+    // The file `validate-sitemap` reads in CI, not only the generator's memory.
+    const committed = JSON.parse(
+      readFileSync(fixturePath(FIXTURE_DIR, "noindex.json"), "utf8"),
+    ) as unknown;
+    const locs = fixtures
+      .filter((fixture) => fixture.file.endsWith(".xml"))
+      .map((fixture) => fixture.contents)
+      .join("\n");
+    for (const url of legal) {
+      expect(info, url).toContain(url);
+      expect(declinedUrls, url).toContain(url);
+      expect(JSON.stringify(committed), url).toContain(JSON.stringify(url));
+      expect(locs, url).not.toContain(`<loc>${url}</loc>`);
     }
   });
 
