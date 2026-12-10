@@ -705,9 +705,16 @@ describe("spec 004 §14 A22 clause 1: our florist in the present tense (en)", ()
 });
 
 describe("T-38 / spec 041 AC-36 (a), (e): the committed identity's colophon", () => {
+  // `company.operatedBy`'s lead-in per locale: de and pl are the machine translation of PR 835.
+  const leadIn: Record<string, string> = {
+    en: "Operated by",
+    "en-gb": "Operated by",
+    de: "Betrieben von",
+    pl: "Operatorem serwisu jest",
+  };
   const colophon = (locale: string, view = layoutView(locale)): string => {
     const markup = render(<SiteFooter locale={locale} view={view} />, locale);
-    const match = /Operated by [^<]*\./u.exec(markup);
+    const match = new RegExp(`${leadIn[locale]} [^<]*\\.`, "u").exec(markup);
     return match?.[0] ?? "";
   };
   const country: Record<string, string> = {
@@ -721,7 +728,7 @@ describe("T-38 / spec 041 AC-36 (a), (e): the committed identity's colophon", ()
     "%s: the colophon is the LLC, its one-line address and its number, with no VAT clause",
     (locale, name) => {
       expect(colophon(locale)).toBe(
-        `Operated by Flowers Overseas LLC, 30 N Gould St Ste R, Sheridan, WY 82801, ${name}, 2026-002113883.`,
+        `${leadIn[locale]} Flowers Overseas LLC, 30 N Gould St Ste R, Sheridan, WY 82801, ${name}, 2026-002113883.`,
       );
       expect(
         render(

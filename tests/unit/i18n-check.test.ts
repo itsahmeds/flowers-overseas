@@ -96,13 +96,21 @@ function runCase(name: string, ...args: readonly string[]): CliResult {
   );
 }
 
+/*
+ * The `90_000` after a case's body (TASK-637): the nine cases that run the CLI over the committed
+ * tree carry their own budget. With every de and pl line translated one such run takes about 9 s
+ * on the founder's machine, past Vitest's 5 s local default. The budget equals
+ * `CI_UNIT_TEST_TIMEOUT_MS` in `vitest.config.ts`, so it never undercuts CI's, and a hung CLI still
+ * fails; fixture-tree cases keep the default. It is a literal because Prettier keeps a test call
+ * on one line only when its third argument is a number literal.
+ */
 describe("the committed tree (AC-22, first clause)", () => {
   it("exits 0 with no missing, unused, stale or malformed key", () => {
     const result = runCli();
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("4 locale(s) ok");
-  });
+  }, 90_000);
 
   it("prints the §11 per-locale table under --summary, with de and pl not indexable", () => {
     const result = runCli("--summary");
@@ -125,7 +133,7 @@ describe("the committed tree (AC-22, first clause)", () => {
         ),
       );
     }
-  });
+  }, 90_000);
 
   it("says nothing about a locale on a clean fixture tree either", () => {
     const result = runCase("clean");
@@ -167,7 +175,7 @@ describe("the committed tree (AC-22, first clause)", () => {
     expect(fixture.stdout).toContain(
       `| \`en\` | ${String(fixtureKeys)} | ${String(fixtureKeys)} | 0 |`,
     );
-  });
+  }, 90_000);
 
   it("needs both halves of the committed tree for the committed registry (check 11, /break 1 hole 1)", () => {
     // The committed catalogue over a fixture source: not the committed tree, so no entry
@@ -280,7 +288,7 @@ describe("the seven seeded faults (AC-22 / T-22)", () => {
   it("keeps the fault cases out of the committed catalogue check", () => {
     // The cases are read with `--messages-dir`; nothing about them can turn the default run red.
     expect(runCli().status).toBe(0);
-  });
+  }, 90_000);
 });
 
 /**
@@ -419,11 +427,11 @@ describe("pathSegments shape and per-locale uniqueness (AC-13 / T-13)", () => {
     expect(runCli("--registry", `${casesDir}/registry-valid.json`).status).toBe(
       0,
     );
-  });
+  }, 90_000);
 
   it("passes the live `src/config/locales.ts` on a default run", () => {
     expect(runCli().stderr).not.toContain("pathSegments");
-  });
+  }, 90_000);
 
   it("reports a non-string segment rather than crashing on it", () => {
     expect(
@@ -806,7 +814,7 @@ describe("check 12: a shown locale in another language has no English left (spec
     expect(shownLines(shown.stderr)).toEqual([]);
     expect(shown.status).toBe(0);
     expect(runCli().status).toBe(0);
-  });
+  }, 90_000);
 });
 
 describe("check 16: the source language keeps its headroom (audit C2; TASK-576)", () => {
@@ -1155,7 +1163,7 @@ describe("check 13: no dash in head copy (spec 003 AC-50 / T-50)", () => {
 
   it("the committed tree carries no dash in any head key, in any locale", () => {
     expect(headLines(runCli())).toEqual([]);
-  });
+  }, 90_000);
 
   it("every `HEAD_MESSAGE_KEYS` entry reaches an `en` key, and the list is the spec's", () => {
     const keys = leafKeys(enCatalogue as Record<string, unknown>);
@@ -1261,5 +1269,5 @@ describe("check 15: no dash in body copy (spec 004 AC-117 / T-123)", () => {
 
   it("the committed tree carries no dash in any body key outside `PENDING_DASH_KEYS`", () => {
     expect(bodyLines(runCli())).toEqual([]);
-  });
+  }, 90_000);
 });

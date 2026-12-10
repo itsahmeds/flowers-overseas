@@ -114,10 +114,10 @@
             },
             {
               "@type": "Question",
-              "name": "Can I send flowers to a hospital or a funeral?",
+              "name": "Czy mogę wysłać kwiaty do szpitala albo na pogrzeb?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes, with care. Many hospitals do not allow flowers on wards, so check first and give the reception's address. For a funeral, put the name of the funeral home or church and the time of the service in the note to the florist."
+                "text": "Tak, z wyczuciem. Wiele szpitali nie pozwala na kwiaty na oddziałach, więc najpierw to sprawdź i podaj adres recepcji. Na pogrzeb wpisz w uwagach do dostawy nazwę domu pogrzebowego lub kościoła i godzinę uroczystości."
               }
             },
             {
