@@ -101,6 +101,7 @@ export function CardMessageField({
         aria-describedby={`${id}-count`}
         aria-labelledby={labelledBy}
         className={className}
+        dir="auto"
         id={id}
         onChange={(event) => {
           const value = event.target.value;

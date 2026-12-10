@@ -50,7 +50,13 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer's self-review (2026-12-10), outside this task's Only touch list, same bug class (each needs its own row):**
+  the checkout summary panel's card `<p>` has no wrap guard (`src/modules/ui/checkout/OrderSummaryPanel.tsx:183`); the
+  florist printout blockquote has `<bdi>` but neither a wrap guard nor `dir="auto"` on the block
+  (`src/modules/partners/ui/inbox/parts.tsx:370`); the admin order page's card `<span>` has neither
+  (`src/app/admin/(signed-in)/orders/[id]/page.tsx:221`); the account order page's recipient name/address `<dd>` has no
+  wrap guard (`OrderDetailView.tsx:212`). The confirmation recap is already guarded; tracking and the emails do not render
+  the card message. Not checked in a browser (no build slot under the work order); CI `visual`/`a11y` are the browser check.
 
 ## Escalations
 
@@ -64,11 +70,19 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: both findings re-proved on main by reading the code; test `tests/unit/card-message-direction-wrap.test.tsx` written (6 red), fix in the three files (6 green). Next: cheap gates one by one, PR.
+- 2026-12-10: gates green, map regenerated, draft PR #786 opened, row in_review.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#786](https://github.com/itsahmeds/flowers-overseas/pull/786). Both findings are real on main (`ace0bebb4`): the PDP
+`<textarea>` had no `dir`, and the review step's card `<bdi>` (one bouquet and plan) and the account order card `<dd>` carried
+only `whitespace-pre-line`. Fix: `dir="auto"` on the PDP textarea, the review card `<bdi>` and the account card `<dd>`;
+`[overflow-wrap:anywhere]` on the review card `<bdi>`, the review recipient `<dd>` (both lists) and the account card `<dd>`.
+Unit: `tests/unit/card-message-direction-wrap.test.tsx`, 6 cases (6 red before, 6 green after) over Arabic, Hebrew, 200
+ZWJ family emoji and 200 unbroken graphemes; `tests/unit/product-card-preview.test.tsx` 14/14. Gates: typecheck, lint,
+format:check, i18n:check, check:no-db, codebase:map --check all exit 0. No build, e2e or Playwright run locally (work order).
+No new copy keys. Carry-forwards above.
