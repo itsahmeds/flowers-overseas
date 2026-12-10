@@ -10,7 +10,9 @@
  *    and the selection's 24 px top and 16 px head gap from `md`; the listing head's 8 px under the
  *    header, its 4 px gaps, the toolbar row's 8 px above and below and the 12 px to the first card;
  *  - the 44 × 44 targets the boards found short: the quiet trail's links, the sort `<select>`, the
- *    hero's guarantee link, the home picker's chips on a phone and the notice bar's language links.
+ *    hero's guarantee link, the home picker's chips on a phone and the notice bar's language links;
+ *  - the hubs' and the header selector's country chips on a phone (finding UI-10 of the sweep of
+ *    2026-12-10, spec 004 §5.3 and clause 4; TASK-638), which were 40 px.
  *
  * Each case is red with the value the board replaced put back.
  */
@@ -30,6 +32,7 @@ import { type MessageNamespace, loadMessages } from "../../src/modules/i18n";
 import { HomeHero } from "../../src/modules/ui/home/HomeHero.tsx";
 import { HomeSelection } from "../../src/modules/ui/home/HomeSelection.tsx";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
+import { CountryPicker } from "../../src/modules/ui/shop/CountryPicker.tsx";
 
 const NAMESPACES = Object.keys(en) as MessageNamespace[];
 
@@ -199,4 +202,33 @@ describe("AC-120 (d): every control the boards found short is a 44 × 44 target"
       ]),
     );
   });
+
+  it.each(["flat", "selector"] as const)(
+    "the %s picker's country chips are 44 px on a phone too (UI-10)",
+    (variant) => {
+      const picker = renderToStaticMarkup(
+        <CountryPicker
+          action="/en/choose"
+          variant={variant}
+          label="Where are you sending flowers?"
+          searchLabel="Search a country"
+          submitLabel="Show prices"
+          rememberLine="We remember your choice."
+          chips={[
+            { code: "pl", name: "Poland" },
+            { code: "de", name: "Germany" },
+          ]}
+          datalist={[]}
+          current="pl"
+          idPrefix={`t-${variant}`}
+        />,
+      );
+      const chips = classesWith(picker, "data-fo-choose-chip=");
+      expect(chips).toHaveLength(2);
+      for (const chip of chips) {
+        expect(chip).toContain("min-h-(--target-min)");
+        expect(chip).not.toContain("max-md:min-h-[40px]");
+      }
+    },
+  );
 });
