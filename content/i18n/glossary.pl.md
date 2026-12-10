@@ -4,8 +4,9 @@
 (spec 003 §14 A15; TASK-185), committed as `source: "machine"`, `reviewed: false`, with the
 `sourceHash` of the English it translates, so `pl` stays non-indexable, hidden and tagged `beta`
 until a native reviewer attests it. It uses `Ty`, and a country name stays in the nominative
-(the sentence is restructured instead). What is never drafted (legal, consent and price-display
-copy, sympathy, funeral and All Saints' copy, slugs and names) is listed in
+(the sentence is restructured instead). Machine translation is the policy for every line (founder,
+2026-12-10; TASK-625), consent, price-display, sympathy, funeral and All Saints' copy included.
+What is never drafted (legal copy, slugs and names) is listed in
 `content/i18n/draft-policy.json`, and `pnpm i18n:check` check 10 fails any other key still
 identical to English. The first native review pass (`plan/13` B12) reads `reviewBeforeOrders` in
 that file first, fills §3 and records its decisions here.
@@ -45,8 +46,8 @@ resolved 2026-09-08 from `plan/13` A5).
 - The corridor verb and noun phrasing that appear in URL segments (`kwiaty-do`, `wyslij-kwiaty`)
   — decided once, not per string.
 - Sympathy and funeral vocabulary. All Saints' Day (**Wszystkich Świętych**, 1 November) is the
-  largest flower occasion in Poland; its copy is authored, never machine-drafted, and it does not
-  map onto any UK occasion.
+  largest flower occasion in Poland; its copy is machine-drafted since TASK-625 for the review pass
+  to confirm, and it does not map onto any UK occasion.
 - Diminutives: Polish uses them warmly, but they can read as childish in a paid service. Set the
   rule once.
 - Whether "dostawa" or "doręczenie" is used for delivery in transactional copy.
@@ -71,8 +72,8 @@ pages use `Ty`; the five legal documents use `Państwo` from first line to last 
 | imprint     | **Dane firmy** (`/pl/dane-firmy`): Poland has no _Impressum_ law, so the page is named for what it holds                                                                             | "Impressum", any completeness claim before the lawyer rules                                               |
 | our florist | **nasz florysta**, in the present tense ("układa", "wręcza")                                                                                                                         | "partner", "florysta partnerski", "inny florysta", "brak florysty", "pośrednik", "zaakceptuje zamówienie" |
 
-The help page's funeral answer stays in English in the draft: sympathy and funeral vocabulary is
-decided by the first review pass (§3) and is not machine-drafted (spec 003 §14 A15 clause 4).
+The help page's funeral answer is drafted too (TASK-625); the first review pass (§3) confirms its
+sympathy and funeral vocabulary.
 
 ## 6. Shop pages (spec 008)
 

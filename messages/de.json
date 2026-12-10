@@ -157,7 +157,7 @@
     },
     "reminders": {
       "addTitle": "Datum hinzufügen",
-      "consent": "Email me reminders before the dates I save. I can stop at any time.",
+      "consent": "Ich möchte vor den gespeicherten Terminen per E-Mail erinnert werden. Ich kann das jederzeit beenden.",
       "dayLabel": "Tag",
       "empty": "Noch keine Daten gespeichert.",
       "errorConsent": "Setzen Sie das Häkchen, damit wir Ihnen Erinnerungen schicken dürfen.",
@@ -332,7 +332,7 @@
       "form": {
         "arrangement": "Gesteck aus {flower}",
         "bouquet": "handgebundener Strauß aus {flower}",
-        "funeral": "{flower} funeral tribute",
+        "funeral": "Trauergesteck aus {flower}",
         "giftSet": "Strauß aus {flower} mit Geschenk",
         "plant": "Topfpflanze mit {flower}"
       },
@@ -368,7 +368,7 @@
         "tulips": "Tulpen"
       },
       "occasion": {
-        "allSaints": "All Saints' Day",
+        "allSaints": "Allerheiligen",
         "anniversary": "Jahrestag",
         "apology": "Es tut mir leid",
         "birthday": "Geburtstag",
@@ -394,7 +394,7 @@
         "romance": "Liebe und Romantik",
         "santJordi": "Sant Jordi, der Georgstag in Katalonien",
         "student": "Schulabschluss",
-        "sympathy": "Sympathy",
+        "sympathy": "Trauer",
         "teachersDay": "Tag des Lehrers",
         "thankYou": "Danke",
         "valentines": "Valentinstag",
@@ -410,7 +410,7 @@
       "productType": {
         "arrangement": "Gesteck",
         "bouquet": "Handgebundener Strauß",
-        "funeral": "Funeral and sympathy",
+        "funeral": "Trauerfloristik",
         "giftSet": "Blumen mit Geschenk",
         "plant": "Pflanze"
       },
@@ -495,7 +495,7 @@
       "empty": "Ihr Warenkorb ist leer.",
       "emptyLink": "Blumen aussuchen",
       "full": "In Ihren Warenkorb passen bis zu {max} Sträuße. Bitte schließen Sie zuerst diese Bestellung ab und beginnen Sie dann einen neuen Warenkorb.",
-      "included": "Each price includes VAT and delivery to its address.",
+      "included": "Jeder Preis enthält die Mehrwertsteuer und die Lieferung an die jeweilige Adresse.",
       "otherCurrency": "Ihr Warenkorb ist in {currency}, und diesen Strauß können wir heute nicht in {currency} anbieten. Bitte schließen Sie zuerst die Bestellung in Ihrem Warenkorb ab.",
       "otherMode": "Dieser Strauß passt nicht in diesen Warenkorb. Bitte schließen Sie zuerst Ihre Bestellung ab oder leeren Sie den Warenkorb.",
       "remove": "Entfernen",
@@ -637,7 +637,7 @@
     "placeKind": {
       "cemetery": "Ein Friedhof",
       "church": "Eine Kirche",
-      "funeralHome": "A funeral home",
+      "funeralHome": "Ein Bestattungsinstitut",
       "home": "Eine Wohnung oder ein Haus",
       "hospital": "Ein Krankenhaus",
       "hotel": "Ein Hotel",
@@ -720,8 +720,8 @@
       "mini": "Ihre Bestellung · {product}",
       "title": "Ihre Bestellung",
       "total": "Sie zahlen",
-      "vat": "VAT {rate}",
-      "vatOf": "Of which VAT {rate}"
+      "vat": "MwSt. {rate}",
+      "vatOf": "Davon MwSt. {rate}"
     }
   },
   "common": {
@@ -783,96 +783,96 @@
     }
   },
   "consent": {
-    "accept": "Accept all",
-    "body": "We need a few cookies to run the site: the language you chose, your basket, the security of your order.\n\nEverything else is your call, and we set nothing in those groups until you say yes.",
+    "accept": "Alle akzeptieren",
+    "body": "Ein paar Cookies brauchen wir, damit die Website funktioniert: für die gewählte Sprache, Ihren Warenkorb und die Sicherheit Ihrer Bestellung.\n\nAlles andere entscheiden Sie, und in diesen Gruppen setzen wir nichts, bevor Sie zustimmen.",
     "category": {
       "analytics": {
-        "name": "Analytics",
-        "purpose": "How many people visit, and which pages help them send flowers. We use it to make the site better, and for nothing else."
+        "name": "Statistik",
+        "purpose": "Wie viele Menschen uns besuchen und welche Seiten ihnen helfen, Blumen zu senden. Wir nutzen das, um die Website besser zu machen, und für nichts anderes."
       },
       "essential": {
-        "name": "Essential",
-        "purpose": "What the site cannot work without."
+        "name": "Notwendig",
+        "purpose": "Ohne sie funktioniert die Website nicht."
       },
       "marketing": {
-        "name": "Marketing",
-        "purpose": "Measuring which advertising brought you here, and showing you our flowers elsewhere on the web."
+        "name": "Werbung",
+        "purpose": "Messen, welche Werbung Sie zu uns gebracht hat, und Ihnen unsere Blumen auch anderswo im Internet zeigen."
       }
     },
-    "categoryEmpty": "We set nothing in this group yet. Your choice is recorded for the day we do.",
-    "close": "Close",
+    "categoryEmpty": "In dieser Gruppe setzen wir noch nichts. Ihre Wahl bleibt gespeichert für den Tag, an dem wir es tun.",
+    "close": "Schließen",
     "cookies": {
       "basket": {
-        "purpose": "Remembers what you put in your basket."
+        "purpose": "Merkt sich, was Sie in Ihren Warenkorb gelegt haben."
       },
       "basketCount": {
-        "purpose": "Shows how many items are in your basket. It stores only that number."
+        "purpose": "Zeigt, wie viele Artikel in Ihrem Warenkorb liegen. Es speichert nur diese Zahl."
       },
       "checkoutEcho": {
-        "purpose": "Keeps what you typed at checkout for a few minutes, so a form we could not accept comes back filled in."
+        "purpose": "Bewahrt Ihre Eingaben an der Kasse einige Minuten lang auf, damit ein Formular, das wir nicht annehmen konnten, ausgefüllt zurückkommt."
       },
       "consent": {
-        "purpose": "Remembers these cookie choices and when you made them: 12 months if you accept anything, 6 months if you refuse everything."
+        "purpose": "Merkt sich diese Cookie-Auswahl und wann Sie sie getroffen haben: 12 Monate, wenn Sie etwas akzeptieren, 6 Monate, wenn Sie alles ablehnen."
       },
       "csrf": {
-        "purpose": "Stops a form you send us being forged by someone else."
+        "purpose": "Verhindert, dass jemand anderes ein Formular fälscht, das Sie uns senden."
       },
       "currency": {
-        "purpose": "Remembers the currency you chose to pay in."
+        "purpose": "Merkt sich die Währung, in der Sie bezahlen möchten."
       },
       "dest": {
-        "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
+        "purpose": "Merkt sich das Land, in das Sie Blumen senden möchten, damit wir die Preise für dieses Land zeigen können."
       },
       "ga": {
-        "purpose": "Google Analytics: tells one visit from another so a visit is not counted twice. Not set unless you accept analytics."
+        "purpose": "Google Analytics: unterscheidet einen Besuch vom anderen, damit kein Besuch doppelt gezählt wird. Wird nur gesetzt, wenn Sie Statistik akzeptieren."
       },
       "gaContainer": {
-        "purpose": "Google Analytics: the same, for our own measurement id. Not set unless you accept analytics."
+        "purpose": "Google Analytics: dasselbe, für unsere eigene Mess-ID. Wird nur gesetzt, wenn Sie Statistik akzeptieren."
       },
       "locale": {
-        "purpose": "Remembers the language you chose, so we do not ask again."
+        "purpose": "Merkt sich die gewählte Sprache, damit wir nicht noch einmal fragen."
       },
       "pendingLink": {
-        "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
+        "purpose": "Merkt sich eine Stunde lang die Anmeldung mit Google oder Apple, die auf den Link aus unserer E-Mail wartet, damit sie in diesem Browser abgeschlossen wird."
       },
       "providerSignIn": {
-        "purpose": "Protects a sign-in with Google or Apple you started. Set only after you press that button, for 15 minutes."
+        "purpose": "Schützt eine Anmeldung mit Google oder Apple, die Sie begonnen haben. Wird erst gesetzt, wenn Sie diese Schaltfläche drücken, und gilt 15 Minuten."
       },
       "referral": {
-        "purpose": "Keeps your friend's welcome offer until checkout. It stores only the offer code."
+        "purpose": "Bewahrt das Willkommensangebot Ihres Freundes bis zur Kasse auf. Es speichert nur den Angebotscode."
       },
       "referralNote": {
-        "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
+        "purpose": "Zeigt einen kurzen Hinweis, dass das Angebot Ihres Freundes gespeichert ist. Es speichert nur die Zahl 1."
       },
       "session": {
-        "purpose": "Keeps you signed in to your account while you order."
+        "purpose": "Hält Sie in Ihrem Konto angemeldet, während Sie bestellen."
       },
       "signInReturn": {
-        "purpose": "Remembers the page to take you back to after you sign in."
+        "purpose": "Merkt sich die Seite, auf die wir Sie nach der Anmeldung zurückbringen."
       },
       "staffSession": {
-        "purpose": "Keeps the people who work with us signed in to their own pages, which are not part of the shop."
+        "purpose": "Hält die Menschen, die mit uns arbeiten, auf ihren eigenen Seiten angemeldet. Diese Seiten gehören nicht zum Shop."
       },
       "stripeMid": {
-        "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
+        "purpose": "Stripe, das unsere Kartenzahlungen abwickelt, setzt es in den Schritten 3 und 4 der Kasse, um betrügerische Zahlungen zu erkennen."
       },
       "stripeSid": {
-        "purpose": "Stripe's short-lived companion to the one above, set on checkout steps 3 and 4 for the same fraud checks."
+        "purpose": "Das kurzlebige Gegenstück von Stripe zum Cookie darüber, gesetzt in den Schritten 3 und 4 der Kasse für dieselben Betrugsprüfungen."
       }
     },
-    "essentialLocked": "These keep the site working: your language, your basket, your sign-in and the security of your order. They cannot be switched off, and we use them whether or not you accept anything else.",
-    "headline": "Cookies, and what we set them for",
+    "essentialLocked": "Diese halten die Website am Laufen: Ihre Sprache, Ihr Warenkorb, Ihre Anmeldung und die Sicherheit Ihrer Bestellung. Sie lassen sich nicht abschalten, und wir verwenden sie unabhängig davon, ob Sie etwas anderes akzeptieren.",
+    "headline": "Cookies und wofür wir sie setzen",
     "lifetime": {
-      "days": "{count, plural, one {# day} other {# days}}",
-      "minutes": "{count, plural, one {# minute} other {# minutes}}",
-      "session": "This visit only"
+      "days": "{count, plural, one {# Tag} other {# Tage}}",
+      "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+      "session": "Nur dieser Besuch"
     },
-    "privacyLink": "How we use your personal data",
-    "reject": "Reject all",
-    "save": "Save choices",
-    "saved": "Your choices are saved. You can change them whenever you like, from “Cookie settings” at the foot of every page.",
-    "settings": "Choose",
-    "settingsHeadline": "Choose which cookies we may set"
+    "privacyLink": "Wie wir Ihre personenbezogenen Daten verwenden",
+    "reject": "Alle ablehnen",
+    "save": "Auswahl speichern",
+    "saved": "Ihre Auswahl ist gespeichert. Sie können sie jederzeit über „Cookie-Einstellungen“ unten auf jeder Seite ändern.",
+    "settings": "Auswählen",
+    "settingsHeadline": "Wählen Sie, welche Cookies wir setzen dürfen"
   },
   "corridor": {
     "calendar": {
@@ -917,7 +917,7 @@
       },
       "prices": {
         "fromLabel": "Preise ab",
-        "fromValue": "{price}, delivery and VAT already in",
+        "fromValue": "{price}, Lieferung und MwSt. schon inbegriffen",
         "label": "Preise",
         "none": "Kein Preis auf dieser Seite. Preise erscheinen, sobald wir hierher liefern."
       },
@@ -1574,7 +1574,7 @@
     },
     "reminders": {
       "body": "Namenstage, Allerheiligen, Frauentag: eine E-Mail ein paar Tage vorher, in Ihrer Sprache. Mit einem Klick abbestellt.",
-      "consent": "Consent is asked in the email we send first; nothing is stored until you confirm.",
+      "consent": "Ihre Einwilligung erfragen wir in der ersten E-Mail; gespeichert wird erst, wenn Sie bestätigen.",
       "emailLabel": "E-Mail-Adresse",
       "heading": "Erinnerungen an Anlässe",
       "submit": "Erinnern Sie mich"
@@ -1708,7 +1708,7 @@
     },
     "howItWorks": {
       "choose": {
-        "body": "Every price is final, and any order-by time we show is on the recipient's clock, not yours.",
+        "body": "Später kommt nichts dazu, und jede Bestellfrist, die wir nennen, gilt nach der Uhr des Empfängers, nicht nach Ihrer.",
         "title": "Sie wählen Ort, Tag und Strauß."
       },
       "deliver": {
@@ -1884,7 +1884,7 @@
       "occasions": "Anlässe",
       "ourSelection": "Unsere Auswahl",
       "roses": "Rosen",
-      "sympathy": "Sympathy"
+      "sympathy": "Trauer"
     },
     "currency": {
       "label": "Preise in {currency}"
@@ -1963,7 +1963,7 @@
     },
     "date": {
       "allSaints": {
-        "name": "All Saints' Day · Wszystkich Świętych"
+        "name": "Allerheiligen · Wszystkich Świętych"
       },
       "andrzejki": {
         "name": "Andrzejki · Andreasnacht"
@@ -1989,8 +1989,8 @@
       "subtitle": "Sanfte Farben, keine Lilien"
     },
     "sympathy": {
-      "name": "Sympathy",
-      "subtitle": "Delivered with care"
+      "name": "Trauer",
+      "subtitle": "Mit Sorgfalt überbracht"
     }
   },
   "occasionsIndex": {
@@ -2070,7 +2070,7 @@
       "submitting": "Ihre Zahlung wird verarbeitet…",
       "testLabel": "Testmodus. Verwenden Sie eine Testkarte. Es fließt kein echtes Geld.",
       "total": "Gesamt",
-      "totalIncluded": "{amount}, VAT and delivery included",
+      "totalIncluded": "{amount}, inkl. MwSt. und Lieferung",
       "whatYouBuy": "Was Sie kaufen"
     }
   },
@@ -2190,7 +2190,7 @@
       "back": "{product} für {country} ansehen",
       "line": "{product} können wir nicht nach {country} liefern. Das hier kommt ihm am nächsten."
     },
-    "vat": "VAT {rate}"
+    "vat": "MwSt. {rate}"
   },
   "referral": {
     "savedNote": {
@@ -2519,7 +2519,7 @@
     },
     "price": {
       "claim": "Was Sie sehen, ist das, was wir berechnen, in Ihrer eigenen Währung.",
-      "name": "The price includes delivery and VAT"
+      "name": "Der Preis enthält Lieferung und MwSt."
     },
     "promise": {
       "line": "Nicht frisch angekommen? Schicken Sie uns innerhalb von 72 Stunden ein Foto, und wir ersetzen die Blumen oder erstatten Ihnen den vollen Betrag."
@@ -2527,7 +2527,7 @@
   },
   "waitlist": {
     "confirmed": "Vielen Dank. Wir schreiben Ihnen einmal, sobald wir nach {country} liefern.",
-    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
+    "consent": "Ich möchte eine einzige E-Mail erhalten, sobald Sie nach {country} liefern. Ich kann mich jederzeit abmelden.",
     "done": "Vielen Dank. Bitte bestätigen Sie über den Link, den wir Ihnen gerade gemailt haben.",
     "error": {
       "consent": "Bitte setzen Sie das Häkchen, damit wir Ihnen schreiben dürfen.",

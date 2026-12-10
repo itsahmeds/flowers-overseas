@@ -157,7 +157,7 @@
     },
     "reminders": {
       "addTitle": "Dodaj datę",
-      "consent": "Email me reminders before the dates I save. I can stop at any time.",
+      "consent": "Chcę dostawać e-mailem przypomnienia przed zapisanymi datami. Mogę z nich zrezygnować w każdej chwili.",
       "dayLabel": "Dzień",
       "empty": "Nie masz jeszcze zapisanych dat.",
       "errorConsent": "Zaznacz pole, abyśmy mogli wysyłać Ci przypomnienia.",
@@ -332,7 +332,7 @@
       "form": {
         "arrangement": "kompozycja z {flower}",
         "bouquet": "ręcznie wiązany bukiet {flower}",
-        "funeral": "{flower} funeral tribute",
+        "funeral": "wiązanka pogrzebowa z {flower}",
         "giftSet": "bukiet {flower} z upominkiem",
         "plant": "kompozycja z {flower} w doniczce"
       },
@@ -368,7 +368,7 @@
         "tulips": "Tulipany"
       },
       "occasion": {
-        "allSaints": "All Saints' Day",
+        "allSaints": "Wszystkich Świętych",
         "anniversary": "Rocznica",
         "apology": "Przepraszam",
         "birthday": "Urodziny",
@@ -394,7 +394,7 @@
         "romance": "Miłość i romantyzm",
         "santJordi": "Sant Jordi, katalońskie święto św. Jerzego",
         "student": "Zakończenie szkoły",
-        "sympathy": "Sympathy",
+        "sympathy": "Kondolencje",
         "teachersDay": "Dzień Nauczyciela",
         "thankYou": "Podziękowanie",
         "valentines": "Walentynki",
@@ -410,7 +410,7 @@
       "productType": {
         "arrangement": "Kompozycja",
         "bouquet": "Bukiet wiązany ręcznie",
-        "funeral": "Funeral and sympathy",
+        "funeral": "Kwiaty pogrzebowe",
         "giftSet": "Kwiaty z upominkiem",
         "plant": "Roślina"
       },
@@ -495,7 +495,7 @@
       "empty": "Twój koszyk jest pusty.",
       "emptyLink": "Wybierz kwiaty",
       "full": "W koszyku zmieści się najwyżej {max} bukietów. Najpierw dokończ to zamówienie, a potem zacznij nowy koszyk.",
-      "included": "Each price includes VAT and delivery to its address.",
+      "included": "Każda cena zawiera VAT i dostawę pod wskazany adres.",
       "otherCurrency": "Twój koszyk jest w walucie {currency}, a tego bukietu nie możemy dziś wycenić w {currency}. Najpierw dokończ zamówienie z koszyka.",
       "otherMode": "Tego bukietu nie można dodać do tego koszyka. Najpierw dokończ zamówienie albo opróżnij koszyk.",
       "remove": "Usuń",
@@ -555,7 +555,7 @@
       "use": "Użyj moich środków"
     },
     "date": {
-      "gone": "Dzień {date} nie jest już dostępny, kraj: {country}. Powód: {reason}. Najbliższy termin to {next}.",
+      "gone": "Dzień {date} nie jest już dostępny (kraj dostawy: {country}). Powód: {reason}. Najbliższy termin to {next}.",
       "legend": "Dzień dostawy",
       "offNote": "{date}: {reason}",
       "useNext": "Wybierz {next}"
@@ -637,7 +637,7 @@
     "placeKind": {
       "cemetery": "Cmentarz",
       "church": "Kościół",
-      "funeralHome": "A funeral home",
+      "funeralHome": "Dom pogrzebowy",
       "home": "Dom lub mieszkanie",
       "hospital": "Szpital",
       "hotel": "Hotel",
@@ -721,7 +721,7 @@
       "title": "Twoje zamówienie",
       "total": "Płacisz",
       "vat": "VAT {rate}",
-      "vatOf": "Of which VAT {rate}"
+      "vatOf": "W tym VAT {rate}"
     }
   },
   "common": {
@@ -783,96 +783,96 @@
     }
   },
   "consent": {
-    "accept": "Accept all",
-    "body": "We need a few cookies to run the site: the language you chose, your basket, the security of your order.\n\nEverything else is your call, and we set nothing in those groups until you say yes.",
+    "accept": "Zaakceptuj wszystkie",
+    "body": "Kilka plików cookie jest nam potrzebnych, żeby strona działała: wybrany język, Twój koszyk i bezpieczeństwo zamówienia.\n\nO reszcie decydujesz Ty, a w tych grupach nie zapisujemy niczego, dopóki się nie zgodzisz.",
     "category": {
       "analytics": {
-        "name": "Analytics",
-        "purpose": "How many people visit, and which pages help them send flowers. We use it to make the site better, and for nothing else."
+        "name": "Analityka",
+        "purpose": "Ile osób nas odwiedza i które strony pomagają im wysłać kwiaty. Używamy tego, żeby ulepszać stronę, i do niczego więcej."
       },
       "essential": {
-        "name": "Essential",
-        "purpose": "What the site cannot work without."
+        "name": "Niezbędne",
+        "purpose": "Bez nich strona nie działa."
       },
       "marketing": {
-        "name": "Marketing",
-        "purpose": "Measuring which advertising brought you here, and showing you our flowers elsewhere on the web."
+        "name": "Reklama",
+        "purpose": "Sprawdzanie, która reklama Cię do nas przyprowadziła, i pokazywanie Ci naszych kwiatów w innych miejscach w internecie."
       }
     },
-    "categoryEmpty": "We set nothing in this group yet. Your choice is recorded for the day we do.",
-    "close": "Close",
+    "categoryEmpty": "W tej grupie nie zapisujemy jeszcze niczego. Twój wybór zachowamy na dzień, w którym zaczniemy.",
+    "close": "Zamknij",
     "cookies": {
       "basket": {
-        "purpose": "Remembers what you put in your basket."
+        "purpose": "Zapamiętuje zawartość Twojego koszyka."
       },
       "basketCount": {
-        "purpose": "Shows how many items are in your basket. It stores only that number."
+        "purpose": "Pokazuje, ile produktów jest w Twoim koszyku. Przechowuje tylko tę liczbę."
       },
       "checkoutEcho": {
-        "purpose": "Keeps what you typed at checkout for a few minutes, so a form we could not accept comes back filled in."
+        "purpose": "Przez kilka minut przechowuje to, co wpisujesz przy kasie, żeby formularz, którego nie mogliśmy przyjąć, wrócił do Ciebie wypełniony."
       },
       "consent": {
-        "purpose": "Remembers these cookie choices and when you made them: 12 months if you accept anything, 6 months if you refuse everything."
+        "purpose": "Zapamiętuje te ustawienia plików cookie i to, kiedy je wybierasz: 12 miesięcy, jeśli coś zaakceptujesz, 6 miesięcy, jeśli wszystko odrzucisz."
       },
       "csrf": {
-        "purpose": "Stops a form you send us being forged by someone else."
+        "purpose": "Chroni formularze, które nam wysyłasz, przed podrobieniem przez kogoś innego."
       },
       "currency": {
-        "purpose": "Remembers the currency you chose to pay in."
+        "purpose": "Zapamiętuje walutę, w której chcesz płacić."
       },
       "dest": {
-        "purpose": "Remembers the country you chose to send flowers to, so we can show that country's prices."
+        "purpose": "Zapamiętuje kraj, do którego chcesz wysłać kwiaty, żebyśmy mogli pokazać ceny dla tego kraju."
       },
       "ga": {
-        "purpose": "Google Analytics: tells one visit from another so a visit is not counted twice. Not set unless you accept analytics."
+        "purpose": "Google Analytics: odróżnia jedną wizytę od drugiej, żeby żadna nie była liczona dwa razy. Zapisywany tylko wtedy, gdy zaakceptujesz analitykę."
       },
       "gaContainer": {
-        "purpose": "Google Analytics: the same, for our own measurement id. Not set unless you accept analytics."
+        "purpose": "Google Analytics: to samo dla naszego własnego identyfikatora pomiaru. Zapisywany tylko wtedy, gdy zaakceptujesz analitykę."
       },
       "locale": {
-        "purpose": "Remembers the language you chose, so we do not ask again."
+        "purpose": "Zapamiętuje wybrany język, żebyśmy nie pytali ponownie."
       },
       "pendingLink": {
-        "purpose": "Remembers, for one hour, the Google or Apple sign-in waiting for the link we emailed you, so it finishes in this browser."
+        "purpose": "Przez godzinę pamięta logowanie przez Google lub Apple, które czeka na link z naszego e-maila, żeby zakończyło się w tej przeglądarce."
       },
       "providerSignIn": {
-        "purpose": "Protects a sign-in with Google or Apple you started. Set only after you press that button, for 15 minutes."
+        "purpose": "Chroni rozpoczęte przez Ciebie logowanie przez Google lub Apple. Zapisywany dopiero po naciśnięciu tego przycisku, na 15 minut."
       },
       "referral": {
-        "purpose": "Keeps your friend's welcome offer until checkout. It stores only the offer code."
+        "purpose": "Przechowuje ofertę powitalną od Twojego znajomego aż do kasy. Zapisuje tylko kod oferty."
       },
       "referralNote": {
-        "purpose": "Shows a short note that your friend's offer is saved. It stores only the number 1."
+        "purpose": "Pokazuje krótką informację, że oferta od Twojego znajomego jest zapisana. Przechowuje tylko liczbę 1."
       },
       "session": {
-        "purpose": "Keeps you signed in to your account while you order."
+        "purpose": "Utrzymuje Cię zalogowanym na koncie, gdy składasz zamówienie."
       },
       "signInReturn": {
-        "purpose": "Remembers the page to take you back to after you sign in."
+        "purpose": "Zapamiętuje stronę, na którą wracasz po zalogowaniu."
       },
       "staffSession": {
-        "purpose": "Keeps the people who work with us signed in to their own pages, which are not part of the shop."
+        "purpose": "Utrzymuje zalogowanie osób, które z nami pracują, na ich własnych stronach. Te strony nie są częścią sklepu."
       },
       "stripeMid": {
-        "purpose": "Stripe, who handles our card payments, sets it on checkout steps 3 and 4 to spot fraudulent payments."
+        "purpose": "Stripe, który obsługuje nasze płatności kartą, zapisuje go w krokach 3 i 4 kasy, żeby wykrywać oszukańcze płatności."
       },
       "stripeSid": {
-        "purpose": "Stripe's short-lived companion to the one above, set on checkout steps 3 and 4 for the same fraud checks."
+        "purpose": "Krótkotrwały towarzysz pliku powyżej od Stripe, zapisywany w krokach 3 i 4 kasy na potrzeby tych samych kontroli przed oszustwami."
       }
     },
-    "essentialLocked": "These keep the site working: your language, your basket, your sign-in and the security of your order. They cannot be switched off, and we use them whether or not you accept anything else.",
-    "headline": "Cookies, and what we set them for",
+    "essentialLocked": "Dzięki nim strona działa: Twój język, koszyk, logowanie i bezpieczeństwo zamówienia. Nie da się ich wyłączyć i używamy ich niezależnie od tego, czy zaakceptujesz coś jeszcze.",
+    "headline": "Pliki cookie i do czego ich używamy",
     "lifetime": {
-      "days": "{count, plural, one {# day} other {# days}}",
-      "minutes": "{count, plural, one {# minute} other {# minutes}}",
-      "session": "This visit only"
+      "days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "minutes": "{count, plural, one {# minuta} few {# minuty} many {# minut} other {# minuty}}",
+      "session": "Tylko ta wizyta"
     },
-    "privacyLink": "How we use your personal data",
-    "reject": "Reject all",
-    "save": "Save choices",
-    "saved": "Your choices are saved. You can change them whenever you like, from “Cookie settings” at the foot of every page.",
-    "settings": "Choose",
-    "settingsHeadline": "Choose which cookies we may set"
+    "privacyLink": "Jak wykorzystujemy Twoje dane osobowe",
+    "reject": "Odrzuć wszystkie",
+    "save": "Zapisz wybór",
+    "saved": "Twój wybór jest zapisany. Możesz go zmienić w każdej chwili przez link „Ustawienia plików cookie” na dole każdej strony.",
+    "settings": "Wybierz",
+    "settingsHeadline": "Wybierz, które pliki cookie możemy zapisywać"
   },
   "corridor": {
     "calendar": {
@@ -917,7 +917,7 @@
       },
       "prices": {
         "fromLabel": "Ceny od",
-        "fromValue": "{price}, delivery and VAT already in",
+        "fromValue": "{price}, dostawa i VAT już wliczone",
         "label": "Ceny",
         "none": "Na tej stronie nie ma cen. Pojawią się, gdy zaczniemy tu dostarczać."
       },
@@ -995,17 +995,17 @@
     "picker": {
       "allBooked": "{hasNext, select, yes {Wszystkie pokazane terminy są już zajęte. {country}: najbliższy termin dostawy to {date}.} other {Wszystkie pokazane terminy są już zajęte.}}",
       "live": "Zamów do {time} ({city}), według czasu odbiorcy, nie Twojego",
-      "preview": "Tak będą działać terminy dostaw, kraj: {country}. Zamówienia ruszą wkrótce.",
+      "preview": "Kraj dostawy: {country}. Tak będą wyglądać terminy dostaw, a zamówienia ruszą wkrótce.",
       "unavailable": "{country}: terminy dostaw pojawią się, gdy ruszą zamówienia."
     },
     "reason": {
       "beforeEarliest": "Ta data już minęła",
       "fullyBooked": "Brak wolnych terminów",
-      "notDeliveryDay": "{country}: w ten dzień nie dostarczamy",
+      "notDeliveryDay": "W ten dzień nie dostarczamy (kraj dostawy: {country})",
       "notOrderable": "Jeszcze nie przyjmujemy zamówień",
       "pastCutoff": "Zamówienia przyjmowaliśmy do {time} ({city})",
-      "publicHoliday": "{country}: święto państwowe",
-      "sundayClosed": "{country}: nie dostarczamy w niedziele"
+      "publicHoliday": "Święto państwowe (kraj dostawy: {country})",
+      "sundayClosed": "W niedziele nie dostarczamy (kraj dostawy: {country})"
     },
     "submit": "Wybierz tę datę"
   },
@@ -1339,7 +1339,7 @@
         "body": "Dostawa w miesiącu {month} dotrze teraz {date}, w najbliższy dzień dostaw.",
         "bodyAgreed": "Dostawa w miesiącu {month} dotrze teraz {date}, zgodnie z ustaleniami.",
         "heading": "Nowy termin dostawy",
-        "holiday": "Planowany dzień to święto państwowe w kraju: {country}.",
+        "holiday": "Planowany dzień to święto państwowe (kraj dostawy: {country}).",
         "subject": "Nowy termin Twoich comiesięcznych kwiatów ({reference})"
       },
       "seePlan": "Zobacz subskrypcję"
@@ -1574,7 +1574,7 @@
     },
     "reminders": {
       "body": "Imieniny, Wszystkich Świętych, Dzień Kobiet: jeden e-mail kilka dni przed każdą okazją, w Twoim języku. Wypisujesz się jednym kliknięciem.",
-      "consent": "Consent is asked in the email we send first; nothing is stored until you confirm.",
+      "consent": "O zgodę pytamy w pierwszym e-mailu; nic nie zapisujemy, dopóki jej nie potwierdzisz.",
       "emailLabel": "Adres e-mail",
       "heading": "Przypomnienia o okazjach",
       "submit": "Przypomnij mi"
@@ -1708,7 +1708,7 @@
     },
     "howItWorks": {
       "choose": {
-        "body": "Every price is final, and any order-by time we show is on the recipient's clock, not yours.",
+        "body": "Później nic nie dochodzi, a każda godzina, do której trzeba zamówić, liczy się według zegara odbiorcy, nie Twojego.",
         "title": "Wybierasz miejscowość, dzień i bukiet."
       },
       "deliver": {
@@ -1884,7 +1884,7 @@
       "occasions": "Okazje",
       "ourSelection": "Nasz wybór",
       "roses": "Róże",
-      "sympathy": "Sympathy"
+      "sympathy": "Kondolencje"
     },
     "currency": {
       "label": "Ceny w walucie {currency}"
@@ -1963,7 +1963,7 @@
     },
     "date": {
       "allSaints": {
-        "name": "All Saints' Day · Wszystkich Świętych"
+        "name": "Wszystkich Świętych"
       },
       "andrzejki": {
         "name": "Andrzejki"
@@ -1989,8 +1989,8 @@
       "subtitle": "Łagodne kolory, bez lilii"
     },
     "sympathy": {
-      "name": "Sympathy",
-      "subtitle": "Delivered with care"
+      "name": "Kondolencje",
+      "subtitle": "Doręczane z troską"
     }
   },
   "occasionsIndex": {
@@ -2070,7 +2070,7 @@
       "submitting": "Przetwarzamy Twoją płatność…",
       "testLabel": "Tryb testowy. Użyj karty testowej. Żadne prawdziwe pieniądze nie są przesyłane.",
       "total": "Razem",
-      "totalIncluded": "{amount}, VAT and delivery included",
+      "totalIncluded": "{amount}, w tym VAT i dostawa",
       "whatYouBuy": "Co kupujesz"
     }
   },
@@ -2155,7 +2155,7 @@
       "demo": "Wypróbuj zamówienie demonstracyjne"
     },
     "excludes": "Czego cena nie obejmuje: wazonu.",
-    "eyebrow": "{descriptor} · dostawa: {country}",
+    "eyebrow": "{descriptor} · kraj dostawy: {country}",
     "eyebrowPhone": "{category} · {country}",
     "included": "w cenie",
     "readMore": "Czytaj dalej",
@@ -2165,7 +2165,7 @@
     },
     "selected": "wybrane",
     "seo": {
-      "description": "{name}, doręczany osobiście, kraj: {country}. {lead}",
+      "description": "{name}, doręczany osobiście. Kraj dostawy: {country}. {lead}",
       "title": "{title}, dostawa do kraju: {country}"
     },
     "summary": {
@@ -2187,7 +2187,7 @@
       }
     },
     "unavailable": {
-      "back": "Zobacz {product}, kraj: {country}",
+      "back": "Zobacz {product} (kraj dostawy: {country})",
       "line": "{product}: tego bukietu nie dostarczymy do kraju {country}. Oto najbliższe, które tam wysyłamy."
     },
     "vat": "VAT {rate}"
@@ -2200,7 +2200,7 @@
   },
   "reviews": {
     "block": {
-      "country": "Opinie o zamówieniach dostarczonych przez nas, kraj: {country}.",
+      "country": "Opinie o zamówieniach, które dostarczyliśmy. Kraj dostawy: {country}.",
       "heading": "Co <em>mówią</em> nasi klienci",
       "seeAll": "Zobacz wszystkie opinie"
     },
@@ -2519,7 +2519,7 @@
     },
     "price": {
       "claim": "Płacisz tyle, ile widzisz, w swojej walucie.",
-      "name": "The price includes delivery and VAT"
+      "name": "Cena zawiera dostawę i VAT"
     },
     "promise": {
       "line": "Kwiaty nie dotarły świeże? Wyślij nam zdjęcie w ciągu 72 godzin, a wymienimy je albo zwrócimy Ci całą kwotę."
@@ -2527,7 +2527,7 @@
   },
   "waitlist": {
     "confirmed": "Dziękujemy. Napiszemy do Ciebie jeden raz, gdy zaczniemy dostarczać do kraju {country}.",
-    "consent": "Email me once when you start delivering to {country}. You can unsubscribe at any time.",
+    "consent": "Chcę dostać jeden e-mail, gdy ruszą dostawy. Kraj dostawy: {country}. Mogę zrezygnować w każdej chwili.",
     "done": "Dziękujemy. Potwierdź zapis linkiem, który właśnie wysłaliśmy Ci e-mailem.",
     "error": {
       "consent": "Zaznacz pole, abyśmy mogli do Ciebie napisać.",

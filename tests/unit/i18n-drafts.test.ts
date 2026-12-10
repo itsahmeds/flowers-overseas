@@ -336,40 +336,54 @@ describe("T-35: excluded keys and the policy file (AC-35)", () => {
     }
   });
 
-  it("goes red when consent.headline gets a German machine draft", () => {
-    const tree = withLeaf(
-      trees.de,
-      "consent.headline",
-      "Cookies auf dieser Seite",
-    );
+  it("goes red when infoPages.legal.contents gets a German machine draft", () => {
+    const tree = withLeaf(trees.de, "infoPages.legal.contents", "Inhalt");
     expect(excludedDrafts("de", tree, metas.de)).toEqual([
-      "de:consent.headline",
+      "de:infoPages.legal.contents",
     ]);
   });
 
-  it("excludes legal, consent and every sympathy, funeral and All Saints' key by name", () => {
+  // TASK-625 (founder, 2026-12-10: "have an auto translator -- no need to write everything by
+  // hand"): machine translation is the policy for every line but legal copy, which stays
+  // lawyer-held. Consent, price-display, sympathy, funeral and All Saints' copy is drafted.
+  it("excludes the legal copy and nothing else", () => {
     const keys = policy.excluded.map((entry) => entry.key);
     expect(keys).toContain("infoPages.legal.*");
-    expect(keys).toContain("occasions.date.allSaints.*");
-    expect(keys).toContain("consent.*");
+    expect(keys).toContain("company.operatedBy");
+    expect(policy.excluded.map((entry) => entry.reason)).toEqual(
+      keys.map(() => "legal"),
+    );
     for (const key of en.keys()) {
       if (
         key.split(".").some((segment) => SEGMENT_EXCLUSIONS.includes(segment))
       ) {
-        expect(isExcluded(policy, key), key).toBe(true);
+        expect(isExcluded(policy, key), key).toBe(false);
       }
     }
+    expect(isExcluded(policy, "consent.headline")).toBe(false);
   });
 
-  it("names exactly the seed rows clause 4's catalogue rule selects", () => {
+  it("excludes no seed row: the rows clause 4's catalogue rule once selected are drafted", () => {
     const products = readJson<{
       rows: { sku: string; productType: string; occasions: string[] }[];
     }>("seed/data/products.json").rows;
     const computed = excludedSeedRowKeys(products);
-    const listed = policy.excludedSeedRows.map((row) => row.key).sort();
-    expect(listed).toEqual(computed);
-    expect(listed).toContain("FO-FN-001");
-    expect(listed.filter((key) => key !== "FO-FN-001")).not.toEqual(computed);
+    expect(policy.excludedSeedRows).toEqual([]);
+    expect(computed).toContain("FO-FN-001");
+    for (const locale of DRAFTED) {
+      const rows = new Map(seedRows(locale).map((row) => [row.key, row]));
+      for (const key of computed) {
+        const body = stripFloristSentence(
+          rows.get(key)?.descriptionMd ?? "",
+          sentences[locale],
+        );
+        const enBody = stripFloristSentence(
+          enRow.get(key)?.descriptionMd ?? "",
+          EN_SENTENCE,
+        );
+        expect(body, `${locale}:${key}`).not.toBe(enBody);
+      }
+    }
   });
 
   it("lists seed:products and the cutoff line under reviewBeforeOrders, none of them excluded or missing", async () => {
@@ -381,11 +395,14 @@ describe("T-35: excluded keys and the policy file (AC-35)", () => {
   it("goes red when a key is in both excluded and reviewBeforeOrders, or names no key", async () => {
     const both: DraftPolicy = {
       ...policy,
-      reviewBeforeOrders: [...policy.reviewBeforeOrders, "consent.headline"],
+      reviewBeforeOrders: [
+        ...policy.reviewBeforeOrders,
+        "infoPages.legal.contents",
+      ],
     };
     expect(faultsFor(await check10(repoMessageSource, both))).toEqual([
       expect.stringMatching(
-        /^content\/i18n\/draft-policy\.json \[consent\.headline\] is under both `reviewBeforeOrders` and `excluded`/u,
+        /^content\/i18n\/draft-policy\.json \[infoPages\.legal\.contents\] is under both `reviewBeforeOrders` and `excluded`/u,
       ),
     ]);
     const missing: DraftPolicy = {
@@ -738,7 +755,7 @@ describe("T-38: the drafted seed product rows (AC-38)", () => {
     it(`holds for every ${locale} product row`, () => {
       const rows = seedRows(locale);
       expect(rows).toHaveLength(84);
-      expect(rows.filter((row) => !excludedRows.has(row.key))).toHaveLength(66);
+      expect(rows.filter((row) => !excludedRows.has(row.key))).toHaveLength(84);
       expect(seedFaults(locale, rows)).toEqual([]);
     });
   }
@@ -764,18 +781,16 @@ describe("T-38: the drafted seed product rows (AC-38)", () => {
     ]);
   });
 
-  it("goes red when FO-FN-001's de body is given a machine draft", () => {
+  it("goes red when FO-FN-001's de body is restored to English (TASK-625)", () => {
     const rows = seedRows("de").map((row) =>
       row.key === "FO-FN-001"
         ? {
             ...row,
-            descriptionMd: `Ein Kranz aus weißen Blumen. ${sentences.de}`,
+            descriptionMd: `${stripFloristSentence(enRow.get(row.key)?.descriptionMd ?? "", EN_SENTENCE)} ${sentences.de}`,
           }
         : row,
     );
-    expect(seedFaults("de", rows)).toEqual([
-      "FO-FN-001: excluded row carries a draft",
-    ]);
+    expect(seedFaults("de", rows)).toEqual(["FO-FN-001: body is English"]);
   });
 
   it("brings glossary.en.md into line with spec 004 A5 and A22", () => {
