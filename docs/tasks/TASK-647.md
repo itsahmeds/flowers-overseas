@@ -46,4 +46,8 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #873. BUILD-5 was real on main. `readDataAsOf` now answers `null`, with no connection, for a build login whose host is under `.invalid` (RFC 6761 §6.4: it never resolves, so it names no database). That is the `container` job's sentinel. Every other URL connects as before, so staging and production keep the same `now()` stamp, and an unreachable real database still fails the build.
+
+We recognise the placeholder rather than treat an unreachable database as "no data", because the latter would ship `dataAsOf: null` on a real outage and silently skip AC-38's boot invalidation. Tests are unit only: 6 cases in `tests/unit/existence.test.ts` with the `postgres` driver mocked. 2 were red before the fix. 3 mutations were each caught. There was no local build, docker or Playwright run.
+
+**Carry-forward (orchestrator):** the `container` job rebuilds the image only when a "container contract" path changes, and `scripts/` is not on that list, although `pnpm build` runs `scripts/*` inside `docker build`. The job may therefore skip the image on this PR. Adding `scripts` to that path list was outside this brief's "Only touch", so it was not done. The image build on `main` after merge is the proof of record for AC-8.
