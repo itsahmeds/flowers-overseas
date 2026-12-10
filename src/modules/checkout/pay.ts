@@ -34,7 +34,7 @@ import { type LocaleCode, isLocaleCode } from "@/config/locales";
 import { logger } from "@/lib/logger";
 import { TRANSACTIONAL_ROBOTS_HEADERS } from "@/modules/seo";
 
-import { dateRefusalReason, placedOrderFacts } from "./dates";
+import { placedDateRefusal } from "./dates";
 import { type Draft, loadDraft, withDraftConnection } from "./draft";
 import { PaymentProcessorSchema, paymentStepFor } from "./payment-step";
 import { type PlaceContext, PlaceOrderFormSchema, placeBasket } from "./place";
@@ -245,29 +245,6 @@ async function syncPlacedPlan(
 }
 
 /**
- * Why a placed purchase can no longer be paid at `now`, as the calendar's reason code, or `null`
- * (spec 010 AC-19, AC-60; TASK-581). Step 1's own rule (`dateRefusalReason`) over each order's
- * date: a day already past or today after its cutoff in the destination's zone is gone, and a
- * retry must not charge for it. Capacity is not re-read (`placedOrderFacts`).
- */
-async function placedDateRefusal(
-  draft: Draft,
-  now: Date,
-): Promise<string | null> {
-  for (const line of draft.lines) {
-    if (line.deliveryDate === null) continue;
-    const reason = dateRefusalReason(
-      line.countryIso,
-      line.deliveryDate,
-      now,
-      await placedOrderFacts(line.countryIso, now),
-    );
-    if (reason !== null) return reason;
-  }
-  return null;
-}
-
-/**
  * A retry whose date is gone (TASK-581): nothing is confirmed. A purchase paid meanwhile goes to
  * the confirmation and one whose attempts ended to step 4, as after a decline; otherwise the
  * buyer is told to start again with a new date, and sweep (b) closes the purchase.
@@ -352,7 +329,7 @@ export async function runPay(
         };
     }
   } else {
-    const reason = await placedDateRefusal(lookup.draft, now);
+    const reason = await placedDateRefusal(lookup.draft.lines, now);
     if (reason !== null) {
       return dateGoneOutcome(step, purchaseId, locale, reason);
     }

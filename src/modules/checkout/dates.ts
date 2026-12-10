@@ -152,3 +152,30 @@ export function dateRefusalReason(
   if (chip.selectable) return null;
   return chip.reasonKey ?? "outside_window";
 }
+
+/**
+ * Why a placed purchase can no longer be paid at `now`, as the calendar's reason code, or `null`
+ * (spec 010 AC-19, AC-60; TASK-581, TASK-607). Step 1's own rule (`dateRefusalReason`) over each
+ * order's date: a day already past or today after its cutoff in the destination's zone is gone,
+ * and neither "Pay" again nor the wallet sheet may charge for it. Capacity is not re-read
+ * (`placedOrderFacts`).
+ */
+export async function placedDateRefusal(
+  lines: readonly {
+    readonly countryIso: CountryIso2;
+    readonly deliveryDate: string | null;
+  }[],
+  now: Date,
+): Promise<string | null> {
+  for (const line of lines) {
+    if (line.deliveryDate === null) continue;
+    const reason = dateRefusalReason(
+      line.countryIso,
+      line.deliveryDate,
+      now,
+      await placedOrderFacts(line.countryIso, now),
+    );
+    if (reason !== null) return reason;
+  }
+  return null;
+}
