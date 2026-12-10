@@ -91,11 +91,37 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved all five findings on main 188aef0c7 (the new unit tests are 12/12 red on main's sources). Shared helper `src/lib/paging.ts` + `AdminListPager`, wired into the five lists; tests green; PR #796.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #796. All five findings were real on main 188aef0c7. One pure helper, `src/lib/paging.ts`
+(`parsePage`, `pager`, `pageHref`; the URL carries `?page=N` only), and one component,
+`src/app/admin/(signed-in)/list-pager.tsx` (`AdminListPager` over the existing `AdminPager`,
+"{first} to {last} of {total}", Previous page / Next page). Each read counts its filtered rows,
+clamps the page, then reads `LIMIT`/`OFFSET`. Media 100 a page (ADM-8); reviews 50 a page per
+tab, still oldest first (ADM-9); audit 100 a page, the entity filter now offers every table a
+migration attaches `audit_row_change()` to plus the view and export entities, and a "Record id"
+filter (`entityId`, free text dropped) (ADM-13); applications 50 a page with one grouped count
+for the tabs, and the detail page and the three moves read one row by id through spec 011's new
+`floristApplicationById` (ADM-16); catalogue products 50 a page, one aggregate read for the
+header counts and the filtered total, and `q` for a SKU or English name (ADM-17). Tests: unit
+`tests/unit/paging.test.ts` (22) and `tests/unit/admin-list-pagers.test.ts` (12), plus two cases
+in `tests/unit/admin-audit.test.tsx`; the url-pii entry for `entityId`; the integration caller of
+`reviewQueue` updated (not run: no database). New copy: `admin.pager.{label,summary,previous,next}`,
+`admin.audit.entityId`, `admin.catalogue.filters.search`; `admin.audit.newest` removed. No
+build, no browser run (none needed: server-rendered admin lists behind sign-in, no new page).
+
+Carry-forwards (not fixed here):
+- The audit action dropdown still runs `SELECT DISTINCT action` over the whole log on each view
+  (ADM-13's low-confidence performance part).
+- `/admin/reviews`' country filter offers only the countries of the rows on the current page (it
+  did the same with the old 100-row cap).
+- `tests/unit/url-pii.test.ts` "is green with EXTERNAL_QUERY_KEYS" fails on current main from
+  TASK-598's `src/app/admin/(signed-in)/risk/outcome.ts` (`result`, `code`) and its stale
+  `risk/actions.ts#result` entry; not this task's files.
+- `pageHref` keeps a list's filter keys from an object, so the url-pii scan does not see those keys
+  (they are the same keys each list's GET form already submits).
