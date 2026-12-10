@@ -19,6 +19,16 @@
 # Actions-minutes budget (spec 001 §14 A14): one job, one build, ~8 minutes, and it runs only when
 # it is asked for — a manual dispatch, or the `visual:baselines` label on a pull request. Removing
 # and re-adding the label runs it again.
+#
+# E2e screenshot cases (TASK-618). A few e2e specs photograph a journey (`basket-gates`,
+# `checkout-gates`), so their baselines live under `tests/e2e/__screenshots__/<e2e project>/linux/`
+# and the `visual` projects never write them. A dispatch with `e2e` set (spec files, space
+# separated) renders those too, in the same job and from the same build: the projects are the e2e
+# projects `playwright.config.ts` defines (every project whose `testMatch` is under `e2e/`), and
+# the origin is the one `ci.yml`'s `e2e-shard` gives them — a Postgres 16 service, migrated, seeded
+# insert-only, `checkout.open` on for PL, the build served a second time on port 3100 with that
+# database, and the express flags applied after it, in the same order. The label path renders the
+# visual projects only. The PNGs and their sha256 list are a second artifact, `e2e-baselines-linux`.
 name: visual-baselines
 
 on:
@@ -30,6 +40,16 @@ on:
         default: all
         type: choice
         options: [all, changed, missing]
+      e2e:
+        description: "E2e spec files whose screenshot cases to render too, space separated (e.g. tests/e2e/basket-gates.spec.ts); empty renders the visual projects only"
+        required: false
+        default: ""
+        type: string
+      e2e_grep:
+        description: "Optional Playwright --grep for the e2e specs, to run only their screenshot cases (e.g. baselines)"
+        required: false
+        default: ""
+        type: string
   pull_request:
     types: [labeled]
 
@@ -57,10 +77,27 @@ jobs:
     name: refresh linux baselines
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'visual:baselines' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # Only the e2e screenshot cases read it (TASK-618); a throwaway database, as in `e2e-shard`.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fo_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       UPDATE_MODE: ${{ inputs.update || 'all' }}
+      E2E_SPECS: ${{ inputs.e2e || '' }}
+      E2E_GREP: ${{ inputs.e2e_grep || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -91,6 +128,65 @@ jobs:
         continue-on-error: true
         run: pnpm test:visual --update-snapshots="$UPDATE_MODE" --reporter=list
 
+      # The e2e screenshot cases' origin, step for step what `ci.yml`'s `e2e-shard` gives them
+      # (TASK-208, TASK-422). The database URL is a step input only: the build above ran with no
+      # credential in scope, and that check stays true.
+      - name: Migrate and seed the checkout database, and open the demo for PL
+        if: ${{ env.E2E_SPECS != '' }}
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
+        run: |
+          set -euo pipefail
+          pnpm db:migrate | tail -n 1
+          pnpm db:seed --insert-only | tail -n 1
+          opened=$(PGPASSWORD=postgres psql -h localhost -U postgres -d fo_e2e -tAc \
+            "UPDATE feature_flag_scope SET enabled = true, updated_at = now()
+              WHERE flag_key = 'checkout.open' AND scope = 'country' AND scope_ref = 'PL'
+             RETURNING scope_ref" | grep -c '^PL$' || true)
+          if [ "$opened" != "1" ]; then
+            echo "::error::expected one checkout.open row for PL to open, found $opened"
+            exit 1
+          fi
+
+      - name: Serve the database-backed origin on port 3100
+        if: ${{ env.E2E_SPECS != '' }}
+        env:
+          PREVIEW_PORT: "3100"
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/fo_e2e
+          DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/fo_e2e
+        run: |
+          set -euo pipefail
+          QUOTE_SIGNING_SECRET="$(openssl rand -hex 32)"
+          export QUOTE_SIGNING_SECRET
+          bash ./.github/actions/preview-origin/serve.sh
+          PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d fo_e2e -f tests/support/express-e2e-flags.sql
+
+      # The projects come from `playwright.config.ts`, not from this file: a project added or
+      # renamed there is rendered here without an edit. Failure is normal, as above. Its own
+      # `--output`, because Playwright empties `test-results/` when a run starts and the visual
+      # diffs above live there.
+      - name: Render the e2e screenshot cases
+        id: render-e2e
+        if: ${{ env.E2E_SPECS != '' }}
+        continue-on-error: true
+        env:
+          CHECKOUT_E2E_BASE_URL: http://localhost:3100
+        run: |
+          set -euo pipefail
+          projects=$(node --input-type=module -e "const { default: c } = await import('./playwright.config.ts'); console.log(c.projects.filter((p) => String(p.testMatch).startsWith('e2e/')).map((p) => p.name).join(' '))")
+          echo "e2e projects from playwright.config.ts: $projects"
+          if [ -z "$projects" ]; then
+            echo "::error::playwright.config.ts defines no project whose testMatch is under e2e/"
+            exit 1
+          fi
+          echo "E2E_PROJECTS=$projects" >> "$GITHUB_ENV"
+          args=()
+          for project in $projects; do args+=("--project=$project"); done
+          read -r -a specs <<< "$E2E_SPECS"
+          if [ -n "$E2E_GREP" ]; then args+=("--grep=$E2E_GREP"); fi
+          pnpm exec playwright test "${args[@]}" "${specs[@]}" --update-snapshots="$UPDATE_MODE" --reporter=list --output=test-results-e2e
+
       - name: Manifest and change list
         if: always()
         run: |
@@ -114,6 +210,38 @@ jobs:
             echo "\`pnpm visual:baselines --verify visual-baselines-manifest.json\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # `visual:baselines --verify` reads `tests/visual/` only, so the e2e PNGs carry their own
+      # sha256 list: `sha256sum -c e2e-baselines.sha256` after copying them in proves the bytes.
+      - name: E2e manifest and change list
+        if: ${{ always() && env.E2E_SPECS != '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p tests/e2e/__screenshots__
+          find tests/e2e/__screenshots__ -path '*/linux/*.png' -type f | sort | xargs -r sha256sum > e2e-baselines.sha256
+          {
+            echo "### e2e screenshot cases, rendered on ubuntu-latest (TASK-618)"
+            echo ""
+            echo "- specs: \`$E2E_SPECS\`; grep: \`${E2E_GREP:-none}\`; projects: \`${E2E_PROJECTS:-unknown}\`"
+            echo "- rendered: $(wc -l < e2e-baselines.sha256) \`linux\` baseline(s)"
+            echo ""
+            echo "Changed against what is committed on this branch:"
+            echo ""
+            echo '```'
+            git status --porcelain --untracked-files=all -- tests/e2e/__screenshots__ || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the e2e baselines and their sha256 list
+        if: ${{ always() && env.E2E_SPECS != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-baselines-linux
+          path: |
+            tests/e2e/__screenshots__/
+            e2e-baselines.sha256
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Publish the baselines and the manifest
         if: always()
         uses: actions/upload-artifact@v4
@@ -135,5 +263,6 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            test-results-e2e/
           retention-days: 7
           if-no-files-found: ignore
