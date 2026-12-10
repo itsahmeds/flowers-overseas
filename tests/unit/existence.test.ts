@@ -9,9 +9,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { emittedRoutePaths } from "../../scripts/existence-manifest";
+import {
+  emittedRoutePaths,
+  readDataAsOf,
+} from "../../scripts/existence-manifest";
 import { loadExistenceManifest } from "../../src/lib/existence-load";
 
 import {
@@ -40,6 +43,34 @@ import {
 import { corridorPageExists, listCorridorPages } from "../../src/modules/geo";
 import { localePath } from "../../src/modules/i18n";
 import { catalogSearchSource } from "../../src/modules/search/source";
+
+/**
+ * The driver `readDataAsOf` connects with, replaced by a recorder (TASK-647): no unit test opens a
+ * socket. `connected` lists every URL a connection was opened for, `ended` counts the closes, and
+ * `fail` makes the query reject the way an unreachable database does.
+ */
+const driver = vi.hoisted(() => ({
+  connected: [] as string[],
+  ended: 0,
+  fail: null as Error | null,
+  now: "2026-12-11T08:00:00.000000Z",
+}));
+
+vi.mock("postgres", () => ({
+  default: (url: string) => {
+    driver.connected.push(url);
+    const sql = () =>
+      driver.fail === null
+        ? Promise.resolve([{ now: driver.now }])
+        : Promise.reject(driver.fail);
+    return Object.assign(sql, {
+      end: () => {
+        driver.ended += 1;
+        return Promise.resolve();
+      },
+    });
+  },
+}));
 
 /** Two corridor pages, spelled by the one builder (`/en/send-flowers-to/poland`, …). */
 const CORRIDOR_EN = localePath("en", "destinations", "poland");
@@ -138,6 +169,71 @@ describe("the manifest writer with the flag unset in its own process (TASK-615)"
   it("maps the pseudo-locale's internal reviews route to its public page", async () => {
     const writer = await writerModule();
     expect(writer.publicPathOf("/en-XA/-reviews")).toBe("/en-XA/reviews");
+  });
+});
+
+describe("readDataAsOf, the build's data-as-of stamp (spec 012b AC-38; spec 040 AC-8, TASK-647)", () => {
+  beforeEach(() => {
+    driver.connected = [];
+    driver.ended = 0;
+    driver.fail = null;
+  });
+
+  /** The CI \`container\` job's build login: a sentinel on a host that can never resolve. */
+  const CI_SENTINEL =
+    "postgres://app_build:fo-ci-sentinel-48660511371@db.invalid:5432/fo";
+
+  it("answers null and opens no connection for the container job's .invalid placeholder", async () => {
+    await expect(readDataAsOf(CI_SENTINEL)).resolves.toBeNull();
+    expect(driver.connected).toEqual([]);
+  });
+
+  it("treats every spelling of a .invalid host as the placeholder (RFC 6761 §6.4)", async () => {
+    for (const url of [
+      "postgresql://app_build:x@DB.INVALID:5432/fo",
+      "postgres://app_build:x@invalid/fo",
+      "postgres://app_build:x@db.invalid./fo",
+    ]) {
+      await expect(readDataAsOf(url)).resolves.toBeNull();
+    }
+    expect(driver.connected).toEqual([]);
+  });
+
+  it("reads the database's now() through a real build login, as staging and production do", async () => {
+    const url =
+      "postgres://app_build:pw@ep-x.eu-central-1.aws.neon.tech:5432/fo";
+    await expect(readDataAsOf(url)).resolves.toBe(driver.now);
+    expect(driver.connected).toEqual([url]);
+    expect(driver.ended).toBe(1);
+  });
+
+  it("still connects for a host that only contains 'invalid' without ending in it", async () => {
+    for (const url of [
+      "postgres://u:p@invalid.example.com/fo",
+      "postgres://u:p@db.invalid.neon.tech/fo",
+      "postgres://u:p@dbinvalid/fo",
+    ]) {
+      await expect(readDataAsOf(url)).resolves.toBe(driver.now);
+    }
+    expect(driver.connected).toHaveLength(3);
+  });
+
+  it("fails the build when a real build login's database is unreachable (no silent null)", async () => {
+    driver.fail = new Error(
+      "getaddrinfo ENOTFOUND ep-x.eu-central-1.aws.neon.tech",
+    );
+    await expect(
+      readDataAsOf(
+        "postgres://app_build:pw@ep-x.eu-central-1.aws.neon.tech/fo",
+      ),
+    ).rejects.toThrow("ENOTFOUND");
+    expect(driver.ended).toBe(1);
+  });
+
+  it("answers null without a build login", async () => {
+    await expect(readDataAsOf(undefined)).resolves.toBeNull();
+    await expect(readDataAsOf("")).resolves.toBeNull();
+    expect(driver.connected).toEqual([]);
   });
 });
 
