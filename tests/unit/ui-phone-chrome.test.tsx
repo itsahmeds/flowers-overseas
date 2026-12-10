@@ -615,7 +615,7 @@ describe("the sticky action bar (AC-48, T-53's stylesheet half)", () => {
     expect(source).not.toMatch(/readonly children/u);
   });
 
-  it("with submits, draws twins of the page form's submits by its id, and no price or link (spec 010 AC-5)", () => {
+  it("with submits, draws twins of the page form's submits by its id, the price only when given, and no link (spec 010 AC-5; `d1210`)", () => {
     const submit = {
       form: "buy-form",
       formAction: "/api/checkout/start",
@@ -653,8 +653,21 @@ describe("the sticky action bar (AC-48, T-53's stylesheet half)", () => {
     expect(buttons[0]).toContain("flex-none");
     expect(buttons[1]).toContain('value="checkout"');
     expect(html).not.toContain("<a ");
-    expect(html).not.toContain("data-fo-action-bar-price");
     expect(html).not.toContain("Ordering is not open yet");
+    // The demo bar of `product-mobile.dc.html` (`d1210`): the size and its price at the start,
+    // then the submit.
+    expect(html).toMatch(
+      /^<div[^>]*data-fo-action-bar="shown"><p[^>]*data-fo-action-bar-price[^>]*><small[^>]*>15 stems<\/small><strong[^>]*>£44\.90<\/strong><\/p><div[^>]*><button/u,
+    );
+    const bare = renderToStaticMarkup(
+      <StickyActionBar
+        action={{ href: "#buy", label: "Ordering is not open yet" }}
+        submits={[
+          { ...submit, value: "checkout", label: "Continue", look: "accent" },
+        ]}
+      />,
+    );
+    expect(bare).not.toContain("data-fo-action-bar-price");
   });
 
   it("refuses a submit that names no form of the page", () => {

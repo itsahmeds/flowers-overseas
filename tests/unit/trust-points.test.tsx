@@ -147,7 +147,17 @@ describe("the product page's points (AC-114)", () => {
         view={
           {
             ...view,
-            delivery: { ...view.delivery, state: "live" },
+            // A date the buyer can pick, or the page offers no purchase control (spec 009
+            // §14 A-orchestrator-2026-12-10k, AC-41).
+            delivery: {
+              ...view.delivery,
+              state: "live",
+              dates: view.delivery.dates.map((date, index) =>
+                index === 0
+                  ? { date: date.date, selectable: true, occasionKeys: [] }
+                  : date,
+              ),
+            },
           } as ProductView
         }
       />,

@@ -57,7 +57,13 @@ import {
   showSelection,
   TIER_SLOT_SELECTOR,
 } from "../../src/modules/ui/product/DateAndTierEnhancer.ts";
-import { ProductPage } from "../../src/modules/ui/product/ProductPage.tsx";
+import {
+  ProductPage,
+  type ProductPageProps,
+} from "../../src/modules/ui/product/ProductPage.tsx";
+import { CHECKOUT_START_PATH } from "../../src/config/checkout-entry.ts";
+import { PRODUCT_SELECT_PATH } from "../../src/config/product-select.ts";
+import { checkoutEntryFor } from "../../src/modules/geo";
 import { zoneCity } from "../../src/modules/ui/product/labels.ts";
 import { equivalentsMessageValues } from "../../src/modules/ui/shop/equivalents.ts";
 import { lcpNominations } from "../support/lcp-nomination.ts";
@@ -133,24 +139,42 @@ function liveViewOf(
   );
 }
 
-/** The page as the route mounts it: the breadcrumb slot is the route's own component. */
-function mount(view: ProductView): ReactElement {
+/** The checkout entry a production route hands the page for `view` (spec 010 §5.3, AC-5). */
+function routeEntry(view: ProductView): ProductPageProps["checkout"] {
+  return {
+    entry: checkoutEntryFor(view.delivery.state, { environment: "production" }),
+    action: CHECKOUT_START_PATH,
+  };
+}
+
+/**
+ * The page as the route mounts it: the breadcrumb slot is the route's own component. Without
+ * `checkout` it renders no checkout entry (the status pill), as before TASK-206.
+ */
+function mount(
+  view: ProductView,
+  checkout?: ProductPageProps["checkout"],
+): ReactElement {
   return (
     <ProductPage
       breadcrumb={<ListingBreadcrumb crumbs={view.breadcrumb} />}
+      {...(checkout === undefined ? {} : { checkout })}
       view={view}
     />
   );
 }
 
-function render(view: ProductView): string {
+function render(
+  view: ProductView,
+  checkout?: ProductPageProps["checkout"],
+): string {
   return renderToStaticMarkup(
     <NextIntlClientProvider
       locale={view.locale}
       messages={loadMessages(view.locale as Locale, [...NAMESPACES])}
       timeZone="UTC"
     >
-      {mount(view)}
+      {mount(view, checkout)}
     </NextIntlClientProvider>,
   );
 }
@@ -451,16 +475,16 @@ describe("AC-9: the fee is on the chip before selection, and selecting moves exa
     expect(amounts(after)).toEqual(amounts(before));
   });
 
-  it("v3: the phone's docked bar repeats the selected tier's price and links to the status; the total stays in the flow, once (AC-48, A12)", async () => {
+  it("v3: the phone's docked bar repeats the selected tier's price beside the demo or the link to the status; the total stays in the flow, once (AC-48, A12; `d1210`)", async () => {
     for (const view of [
       await viewOf("en", "PL", AMBER, { now: WOMENS_DAY_WEEK }),
       await viewOf("en", "PL", AMBER, {
         now: WOMENS_DAY_WEEK,
         selection: { tierKey: "stems_11" },
       }),
-      await liveViewOf("en", AMBER, { now: WOMENS_DAY_WEEK }),
+      await viewOf("en", "DE", AMBER, { now: WOMENS_DAY_WEEK }),
     ]) {
-      const html = render(view);
+      const html = render(view, routeEntry(view));
       const where = `${view.delivery.state} ${view.selectedTierKey}`;
       // Nothing docks but the bar: the summary's total is an ordinary row now.
       expect(html, where).not.toMatch(/max-sm:fixed/u);
@@ -493,9 +517,22 @@ describe("AC-9: the fee is on the chip before selection, and selecting moves exa
         ),
         where,
       ).toBe(price);
-      // Its action is an in-page link to the status in the flow (repeats, never replaces).
-      expect(bar, where).toMatch(/<a[^>]*href="#buy"/u);
-      expect(html, where).toMatch(/id="buy"[^>]*>[\s\S]*?data-fo-pdp-status/u);
+      if (view.delivery.state === "preview") {
+        // The demo bar: the price, then "Try a demo order", a twin of the flow's submit of the
+        // buy form, and no "Add to basket" (spec 009 AC-41).
+        expect(
+          [...bar.matchAll(/<button\s[^>]*value="([^"]+)"/gu)].map((m) => m[1]),
+          where,
+        ).toEqual(["checkout"]);
+        expect(bar, where).toContain('form="buy-form"');
+        expect(bar, where).not.toContain("<a ");
+      } else {
+        // Its action is an in-page link to the status in the flow (repeats, never replaces).
+        expect(bar, where).toMatch(/<a[^>]*href="#buy"/u);
+        expect(html, where).toMatch(
+          /id="buy"[^>]*>[\s\S]*?data-fo-pdp-status/u,
+        );
+      }
     }
   });
 });
@@ -1818,15 +1855,17 @@ describe("TASK-228 (spec 009 AC-31, T-34 unit half; spec 004 AC-48): each size c
   it("every place that shows the size prints the selected size's server string, so the island and the server agree", async () => {
     for (const view of await sizeCases()) {
       const where = `${view.locale} ${view.fx.state} ${view.delivery.state} ${view.selectedTierKey}`;
-      const html = render(view);
+      const html = render(view, routeEntry(view));
       const checked = sayOf(html).get(view.selectedTierKey) ?? {};
       const slots = slotsOf(html);
-      // The buy price, "The price" tier row and the bar; the tier row's and the bar's label; the
-      // one total; the one equivalents line where FX is fresh.
+      // The buy price, "The price" tier row and the bar (whose live twins carry no price, `d1210`);
+      // the tier row's and the bar's label; the one total; the one equivalents line where FX is
+      // fresh.
       const count = (slot: string): number =>
         slots.filter(([kind]) => kind === slot).length;
-      expect(count("price"), where).toBe(3);
-      expect(count("label"), where).toBe(2);
+      const inBar = view.delivery.state === "live" ? 0 : 1;
+      expect(count("price"), where).toBe(2 + inBar);
+      expect(count("label"), where).toBe(1 + inBar);
       expect(count("total"), where).toBe(1);
       expect(count("equivalents"), where).toBe(
         view.equivalents.price === undefined ? 0 : 1,
@@ -1925,7 +1964,8 @@ describe("spec 009 AC-35 / T-39 (unit half): the product page has no delivery-fa
             false,
           );
         }
-        // A12's order below the action, without the facts: about, trust, card, add-ons, "The
+        // A12's order below the action, without the facts and without the card, which sits in the
+        // buy form since spec 009 §14 A-orchestrator-2026-12-10d: about, trust, add-ons, "The
         // price", then related products, and no other section between them.
         const more = block(html, "data-fo-pdp-more");
         const sections = [
@@ -1936,7 +1976,6 @@ describe("spec 009 AC-35 / T-39 (unit half): the product page has no delivery-fa
         expect(sections, where).toEqual([
           "about",
           "trust",
-          "card",
           "addons",
           "the-price",
         ]);
@@ -2091,14 +2130,27 @@ describe("the product form (TASK-128)", () => {
     ["preview", () => viewOf("en", "PL", AMBER, { now: WOMENS_DAY_WEEK })],
     ["unavailable", () => viewOf("en", "DE", AMBER, { now: WOMENS_DAY_WEEK })],
   ] as const) {
-    it(`${state}: one GET form to the bare URL, holding every size and date radio`, async () => {
+    it(`${state}: one form that posts to the select route, holding every size and date radio and the card message (spec 009 §14 A-orchestrator-2026-12-10d)`, async () => {
       const view = await make();
       expect(view.delivery.state).toBe(state);
       const html = render(view);
       const { open, body } = formOf(html);
-      expect(open).toContain('method="get"');
-      expect(open).toContain(`action="${view.path}"`);
-      expect(view.path).not.toContain("?");
+      // The form holds the card message, so it never submits by `GET` (AC-39): its own submit
+      // ("Use this date") posts to the thin route that answers 303 to `?tier=…&date=…`.
+      expect(open).toContain('method="post"');
+      expect(open).toContain(`action="${PRODUCT_SELECT_PATH}"`);
+      expect(body).toMatch(/<textarea[^>]*\sname="cardMessage"/u);
+      expect(html).not.toMatch(/method="get"|formMethod="get"/iu);
+      // What the select route needs to find this page again, and nothing personal.
+      for (const [name, value] of [
+        ["locale", view.locale],
+        ["countryIso", view.country.iso2],
+        ["sku", view.product.sku],
+      ] as const) {
+        expect(body).toContain(
+          `<input type="hidden" name="${name}" value="${value}"/>`,
+        );
+      }
       // `display: contents`: the buy section's grid places its two blocks as before.
       expect(open).toMatch(/class="contents"/u);
       const tiers = count(html, /name="tier"/gu);

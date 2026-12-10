@@ -4,8 +4,9 @@
  *
  *  - **No network, no storage, no inline script** — read from the island's source and its whole
  *    import graph, because the failure mode is a transitive import nobody notices.
- *  - **The card message never reaches a URL or a request** — the `<textarea>` has no `name`, so no
- *    form can submit it, and it is the page's only text field.
+ *  - **The card message goes only to the start route** (spec 009 §14 A-orchestrator-2026-12-10d,
+ *    AC-39; spec 004 §14 A-orchestrator-2026-12-10f; TASK-627) — the `<textarea>` is the page's
+ *    only text field, named `cardMessage`, inside the buy form, which posts (never `GET`).
  *  - **Caveat on this page only** — `fonts/hand.ts` is imported by `PrintedCardPreview` and by
  *    nothing else under `src/`, so no other route's graph carries its `@font-face`.
  *  - **Printed, never handwritten** (T-17's messages half) — in every locale's catalogue.
@@ -143,19 +144,30 @@ describe("spec 009 AC-14 / T-14: the island makes no network access and adds no 
   });
 });
 
-describe("A21 clause 5: the card message has no name and goes nowhere", () => {
-  it("renders exactly one text field, a `<textarea>` with no `name`, in four locales", async () => {
+describe("A21 clause 5 as amended (spec 004 A-orchestrator-2026-12-10f): the card message is named and posted with the buy form only", () => {
+  it("renders exactly one text field, a `<textarea>` named `cardMessage` inside the posting buy form, in four locales (spec 009 AC-39)", async () => {
     for (const locale of LOCALES) {
       const html = await pageHtml(locale);
       const fields = [
-        ...html.matchAll(/<(textarea|input(?![^>]*type="radio"))\b[^>]*>/gu),
+        ...html.matchAll(
+          /<(textarea|input(?![^>]*type="(?:radio|hidden)"))\b[^>]*>/gu,
+        ),
       ];
       expect(
         fields.map((field) => field[1]),
         locale,
       ).toEqual(["textarea"]);
       const textarea = fields[0]?.[0] ?? "";
-      expect(textarea, locale).not.toMatch(/\sname=/u);
+      expect(/\sname="([^"]*)"/u.exec(textarea)?.[1], locale).toBe(
+        "cardMessage",
+      );
+      // It belongs to the buy form, which posts: no submit of that form is a `GET`.
+      const form = /<form\b[^>]*>[\s\S]*?<\/form>/u.exec(html)?.[0] ?? "";
+      expect(form, locale).toContain(textarea);
+      expect(/^<form\b[^>]*>/u.exec(form)?.[0], locale).toMatch(
+        /\smethod="post"/u,
+      );
+      expect(html, locale).not.toMatch(/formMethod="get"/iu);
       // No `maxLength`: it counts UTF-16 units and would refuse a 200-grapheme message with an
       // emoji in it; the island counts graphemes (spec 004 AC-51).
       expect(textarea, locale).not.toMatch(/maxLength=/iu);
@@ -170,14 +182,39 @@ describe("A21 clause 5: the card message has no name and goes nowhere", () => {
     }
   });
 
-  it("draws the preview once, beside the field in the card section, with the sample sentence and the printed label as its caption (v3, TASK-197; spec 042 motion 15, TASK-308)", async () => {
+  it("prints `product.card.carried` directly under the field, at the start of the counter's row, and the field names both (spec 009 AC-40)", async () => {
+    for (const locale of LOCALES) {
+      const html = await pageHtml(locale);
+      const messages = loadMessages(locale, ["product"]) as {
+        product: { card: { carried: string } };
+      };
+      const carried = messages.product.card.carried.replaceAll("'", "&#x27;");
+      const textarea = /<textarea\b[^>]*>[\s\S]*?<\/textarea>/u.exec(html)?.[0];
+      expect(textarea, locale).toBeDefined();
+      const after = html.slice(
+        html.indexOf(textarea ?? "!") + (textarea ?? "").length,
+      );
+      expect(after, locale).toMatch(
+        new RegExp(
+          `^<div class="[^"]*\\bjustify-between\\b[^"]*"><p class="[^"]*" id="pdp-card-message-note">${carried}</p><p class="[^"]*" id="pdp-card-message-count">`,
+          "u",
+        ),
+      );
+      expect(
+        /\baria-describedby="([^"]+)"/u.exec(textarea ?? "")?.[1],
+        locale,
+      ).toBe("pdp-card-message-note pdp-card-message-count");
+    }
+  });
+
+  it("draws the preview once, above the field in the card section, with the sample sentence and the printed label as its caption (`d1210`; spec 042 motion 15, TASK-308)", async () => {
     const html = await pageHtml("en");
     const en = loadMessages("en", ["product", "catalog"]) as {
       product: { card: { printed: string } };
       catalog: { addon: { card: { description: string } } };
     };
-    // v3 draws the preview beside the field (`.pv-card`), at every width: one figure, not a
-    // shown/hidden pair.
+    // The buy column draws the preview above the field at every width (`d1210` `.d10-paper`):
+    // one figure, not a shown/hidden pair.
     const previews = [...html.matchAll(/data-fo-card-preview/gu)];
     expect(previews).toHaveLength(1);
     const figure =
@@ -201,13 +238,15 @@ describe("A21 clause 5: the card message has no name and goes nowhere", () => {
         "u",
       ),
     );
-    // Inside the card section, after the field in the source, and never hidden at a width; on
-    // the phone it is drawn first (above the field, so the keyboard never hides it).
+    // Inside the card section, before the field in the source (above it, so the phone's keyboard
+    // never hides it), 200 px wide, with no CSS `order`, and never hidden at a width.
     const card = html.slice(html.indexOf("data-fo-pdp-card"));
-    expect(card.indexOf("data-fo-card-preview")).toBeGreaterThan(
+    expect(card.indexOf("data-fo-card-preview")).toBeGreaterThan(-1);
+    expect(card.indexOf("data-fo-card-preview")).toBeLessThan(
       card.indexOf("<textarea"),
     );
-    expect(figure).toMatch(/^<figure class="[^"]* max-md:order-first"/u);
+    expect(figure).toMatch(/^<figure class="[^"]* w-\[200px\]!"/u);
+    expect(figure).not.toMatch(/order-first/u);
     expect(html).not.toMatch(
       /class="[^"]*(lg:)?hidden[^"]*"><figure[^>]*data-fo-card-preview/u,
     );
