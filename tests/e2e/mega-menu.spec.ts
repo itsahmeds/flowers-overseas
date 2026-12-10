@@ -228,13 +228,17 @@ test.describe("AC-102: no shift and no early images", () => {
     );
   }
 
-  test("/en at 1440: no panel image on load; Flowers fetches exactly its own, ≤ 384 px and 25,600 B", async ({
+  test("/en/help at 1440: no panel image on load; Flowers fetches exactly its own, ≤ 384 px and 25,600 B", async ({
     page,
     request,
   }) => {
-    // The image's own state, not the network log: the home's cards may share a variant's URL.
+    // The image's own state, not the network log: a page's cards may share a variant's URL. The
+    // home's product rows draw Flowers' featured bouquet at the same 384 px variant (QA sweep run
+    // 48437008365: `fo-bq-034-hero/384.avif`), which Chrome fills from memory cache, so
+    // "Flowers fetches its own" is only observable on a page of the crawl set (AC-99) that draws
+    // no bouquet: the help page (spec 041; TASK-604).
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/en", { waitUntil: "networkidle" });
+    await page.goto("/en/help", { waitUntil: "networkidle" });
     const atLoad = await chosen(page);
     expect(Object.keys(atLoad).toSorted()).toEqual(
       [...FEATURED_PANELS].toSorted(),

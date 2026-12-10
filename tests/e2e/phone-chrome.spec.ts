@@ -210,8 +210,20 @@ test.describe("T-52: the phone header (AC-47)", () => {
             height: Math.round(node.getBoundingClientRect().height),
           })),
         );
-        // Every entry (all links out of context), the sibling shown locale and the help line.
-        expect(heights.length).toBe((await items.count()) + 1 + 1);
+        // The Menu's page links: For florists (spec 011 AC-9: "the header and footer link to the
+        // landing in all four locales"; TASK-210), and no Account where no database reads its
+        // flag (spec 018 §14 C.13; TASK-555).
+        const pages = await page
+          .locator(`${PANEL} [data-fo-menu-item]`)
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("data-fo-menu-item")),
+          );
+        expect(pages).toEqual(["for-florists"]);
+        // Every entry (all links out of context), those page links, the sibling shown locale and
+        // the help line (TASK-604: the count left For florists out).
+        expect(heights.length).toBe(
+          (await items.count()) + pages.length + 1 + 1,
+        );
         for (const { href, height } of heights) {
           expect(height, href).toBeGreaterThanOrEqual(MIN_TARGET);
         }
