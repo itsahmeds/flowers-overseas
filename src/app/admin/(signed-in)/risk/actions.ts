@@ -6,8 +6,11 @@
  * fields (unknown keys stripped), then `risk.blocklist` too for a block (a forged post without it
  * answers 403 and changes nothing), then spec 021's `decideReview` on an admin-context transaction
  * whose audit action is `risk.review.<decision>`, with spec 013's `cancelOrder` handed in, and for
- * a post-routing "Refund in full" its balance refund, sent after commit (TASK-495). The redirect
- * back names the outcome as a code; the URL carries the review's uuid only.
+ * a post-routing "Refund in full" its balance refund, sent after commit (TASK-495). With no card
+ * provider wired (`adminRefundDeps()` is `null`) no balance refund is handed in, so "Refund in
+ * full" is refused with `PROVIDER_NOT_CONFIGURED` and writes nothing, as the order page's refund
+ * does (TASK-361, TASK-598). The redirect back names the outcome, and a refusal its code
+ * (`outcomeHref`); the URL carries the review's uuid and codes only.
  */
 "use server";
 
@@ -27,6 +30,8 @@ import {
   decideReview,
 } from "@/modules/risk";
 
+import { outcomeHref } from "./outcome";
+
 const FormSchema = z.object({
   reviewId: z.uuid(),
   decision: z.enum(REVIEW_DECISIONS),
@@ -39,6 +44,7 @@ export async function decideReviewAction(formData: FormData): Promise<void> {
   const parsed = FormSchema.strip().safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect("/admin/risk");
   const input = parsed.data;
+  const refunds = adminRefundDeps();
   if (input.decision === "cancel_block") {
     await requirePermission("risk.blocklist");
   }
@@ -51,13 +57,15 @@ export async function decideReviewAction(formData: FormData): Promise<void> {
     }),
     cancelOrder: (orderId, actor, reason, options) =>
       cancelOrder(orderId, actor, reason, options),
-    refundBalance: (orderId, actor, reason, executor) =>
-      requestBalanceRefund(orderId, actor, reason, executor),
-    submitRefund: async (refundId) => {
-      const deps = adminRefundDeps();
-      if (deps !== null) await submitRefund(refundId, deps);
-    },
+    ...(refunds === null
+      ? {}
+      : {
+          refundBalance: (orderId, actor, reason, executor) =>
+            requestBalanceRefund(orderId, actor, reason, executor),
+          submitRefund: async (refundId) => {
+            await submitRefund(refundId, refunds);
+          },
+        }),
   });
-  const code = result.kind === "refused" ? "refused" : result.kind;
-  redirect(`/admin/risk/${input.reviewId}?result=${code}`);
+  redirect(outcomeHref(input.reviewId, result, refunds !== null));
 }

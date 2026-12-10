@@ -16146,5 +16146,41 @@
   "admin.alerts.name.auth.buyer.provider_errors": {
     "source": "human",
     "sourceHash": "427babdd2de646bc27804c46835337a2a5eea336b1b79f6b4ec5d2cac99d11b4"
+  },
+  "admin.risk.result.cancelled_unsent": {
+    "source": "human",
+    "sourceHash": "6f404e57c1399c8b8a290155d46511a359a35a3c993b96e2c423bfb9cd7bbb6e"
+  },
+  "admin.risk.result.cancelled_blocked_unsent": {
+    "source": "human",
+    "sourceHash": "6e8d3f5cc8f3aca6f6cc2c52f52babfdac4581467fa7ae5b7f662735b91e0a94"
+  },
+  "admin.risk.refusal.INPUT_INVALID": {
+    "source": "human",
+    "sourceHash": "396f18b3b81bdad88ecee52428938cf17038dc44be2fbda2cf02a4eb056b9ce5"
+  },
+  "admin.risk.refusal.REVIEW_NOT_FOUND": {
+    "source": "human",
+    "sourceHash": "abc415ab7537d781d6a2620e00193a7c9fce63091e8529b8b21a2c5582c3dc78"
+  },
+  "admin.risk.refusal.REASON_NOT_ALLOWED": {
+    "source": "human",
+    "sourceHash": "18a6dd9912f3414a4bc032bede60c3024a2f04301f3ae8994fe761265919381d"
+  },
+  "admin.risk.refusal.POST_ROUTING_NO_ACTION": {
+    "source": "human",
+    "sourceHash": "4e1d9c1732c505d433703cea461e4d57ba4eb1bbfa4620db7002bcd8dd8506b9"
+  },
+  "admin.risk.refusal.PROVIDER_NOT_CONFIGURED": {
+    "source": "human",
+    "sourceHash": "d0df3d33231d55f9c645fb048415e0bad26eb100743fcfe359dc7315b0b5171d"
+  },
+  "admin.risk.refusal.CANCEL_REFUSED": {
+    "source": "human",
+    "sourceHash": "28996e57b2949e9d074fbd950d9eb4b8113bb38ce55d342497a67b6caa171bfe"
+  },
+  "admin.risk.refusal.REFUND_REFUSED": {
+    "source": "human",
+    "sourceHash": "2c8e35e2dc92651889a08ed8a7b2c6be7b45d2a4387784de62decdbaeb55d19f"
   }
 }

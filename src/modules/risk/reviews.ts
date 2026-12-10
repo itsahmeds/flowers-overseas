@@ -133,6 +133,22 @@ export const REVIEW_STATUSES = [
 ] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
+/**
+ * Why a decision did nothing, one code per cause, so the review page can say which (TASK-598).
+ * `PROVIDER_NOT_CONFIGURED`: a post-routing "Refund in full" with no card provider wired, as
+ * spec 020a's order-page refund refuses (TASK-361); no refund row is written.
+ */
+export const REVIEW_REFUSAL_CODES = [
+  "INPUT_INVALID",
+  "REVIEW_NOT_FOUND",
+  "REASON_NOT_ALLOWED",
+  "POST_ROUTING_NO_ACTION",
+  "PROVIDER_NOT_CONFIGURED",
+  "CANCEL_REFUSED",
+  "REFUND_REFUSED",
+] as const;
+export type ReviewRefusalCode = (typeof REVIEW_REFUSAL_CODES)[number];
+
 /** What a decision did (no personal data: ids and codes). */
 export type ReviewDecisionResult =
   | {
@@ -156,16 +172,7 @@ export type ReviewDecisionResult =
       readonly orderId: string;
       readonly orderStatus: string;
     }
-  | {
-      readonly kind: "refused";
-      readonly code:
-        | "INPUT_INVALID"
-        | "REVIEW_NOT_FOUND"
-        | "REASON_NOT_ALLOWED"
-        | "POST_ROUTING_NO_ACTION"
-        | "CANCEL_REFUSED"
-        | "REFUND_REFUSED";
-    };
+  | { readonly kind: "refused"; readonly code: ReviewRefusalCode };
 
 const ReviewRow = z.object({
   id: z.uuid(),
@@ -440,7 +447,11 @@ export interface DecideReviewDeps {
   /** The admin-context transaction (`withAdminContext` with `risk.review.<decision>`). */
   readonly transaction: RiskTransaction;
   readonly cancelOrder: RiskCancel;
-  /** Spec 013's balance refund, for a post-routing "Refund in full" (TASK-495). */
+  /**
+   * Spec 013's balance refund, for a post-routing "Refund in full" (TASK-495). Absent when no
+   * card provider is wired: "Refund in full" is then refused with `PROVIDER_NOT_CONFIGURED` and
+   * writes nothing (TASK-598).
+   */
   readonly refundBalance?: RiskRefund;
   /** Spec 013's `submitRefund`, called after the decision has committed. */
   readonly submitRefund?: (refundId: string) => Promise<void>;
@@ -505,12 +516,11 @@ export async function decideReview(
           );
           return { kind: "approved", orderId: review.order_id };
         }
-        if (
-          decision !== "cancel" ||
-          order.status !== "paid" ||
-          deps.refundBalance === undefined
-        ) {
+        if (decision !== "cancel" || order.status !== "paid") {
           return { kind: "refused", code: "POST_ROUTING_NO_ACTION" };
+        }
+        if (deps.refundBalance === undefined) {
+          return { kind: "refused", code: "PROVIDER_NOT_CONFIGURED" };
         }
         const refunded = await deps.refundBalance(
           review.order_id,
