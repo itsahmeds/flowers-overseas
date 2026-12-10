@@ -38,7 +38,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: detector moved to `scripts/i18n-english.ts`; check 12 is AC-55's guard (no English left, share not read); crawl `scripts/i18n-crawl.ts` + `tests/e2e/i18n-no-english-crawl.spec.ts` (AC-54); runbook §10/§11; payments dev fixture's tier line localised. Cheap gates 0. Next: CI with `ci:full` to read the crawl; `de`/`pl` NOT flipped yet (see Escalations: the slim bar).
 
 ## Result
 

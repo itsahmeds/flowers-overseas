@@ -137,12 +137,20 @@ export const HARNESS_PREPARATION: PaymentPreparation = {
   stripeLocale: "en-GB",
 };
 
-/** The one delivery step 3's pre-contract block lists. */
-export const HARNESS_ITEMS = [
-  {
-    name: "Amber Hour",
-    details: ["18 stems"],
-    date: DELIVERY_DATE,
-    city: CITY,
-  },
-] as const;
+/** The board order's stem count: the tier line reads it through `catalog.tier.stems`. */
+export const HARNESS_STEMS = 18;
+
+/**
+ * The one delivery step 3's pre-contract block lists, its tier line in the page's language (the
+ * `pl` fixture printed "18 stems" in English: TASK-631, I18N-2).
+ */
+export function harnessItems(tierLine: string) {
+  return [
+    {
+      name: "Amber Hour",
+      details: [tierLine],
+      date: DELIVERY_DATE,
+      city: CITY,
+    },
+  ] as const;
+}

@@ -86,9 +86,10 @@ of freshness, a price or VAT line in a `home.*` value, the wrong register (`du` 
 `Pan`, `Pani`, `Państwo` in Polish), an inflected "Flowers Overseas", a Polish plural without
 `one`, `few`, `many` and `other`, or a number, currency sign or `%` the English lacks.
 
-**What is never drafted** sits under `excluded` and `excludedSeedRows` in the policy file: legal
-and consent copy, price-display legal text, sympathy, funeral and All Saints' copy, slugs and
-names. Those keys stay English until a person writes them (§10).
+**What is never drafted** (spec 003 §14 A-orchestrator-2026-12-10c): the legal documents under
+`content/legal/**`, slugs and names. `excluded` keeps only name entries and `excludedSeedRows` is
+empty; consent, price-display, sympathy, funeral and All Saints' copy are drafted like the rest
+(§10).
 
 ```sh
 pnpm i18n:draft --locale pl          # fills a missing key with the English echo; keeps every fresh draft
@@ -279,45 +280,58 @@ wants a "site time zone", it is wrong.
 
 ## 10. Before a German or Polish locale is shown, indexable or takes orders
 
-The drafts are unreviewed, so three events are gated by people, not by the 5 % rule alone (spec 003
-§14 A15, advisor fix 2, memo 2026-10-04; it is stricter than the founder's accepted default, which
-asks only that a person writes the English parts before the locale becomes indexable). **For a
-locale, a person writes every key and seed row under `excluded` and `excludedSeedRows` in
-`content/i18n/draft-policy.json`, and a native reviewer (`plan/13` B12) attests every key and row
-under `reviewBeforeOrders`, before the first of these happens for that locale:**
+**German and Polish are machine-translated** (spec 003 §14 A-orchestrator-2026-12-10c; the founder,
+2026-12-10: "have an auto translator -- no need to write everything by hand"; record
+`docs/decisions/2026-12-10-machine-translation-de-pl.md`). No human translator writes or reviews
+them. An agent drafts inside a task (§2): committed values, `source: "machine"`, `reviewed: false`,
+no model call at build time, in CI or at runtime. An agent never writes `reviewed: true`.
 
-1. the locale becomes indexable (`isLocaleIndexable` turns `true`, it is set `shown: true`, or
-   any change puts it in hreflang or a sitemap);
-2. `/de` or `/pl` can take an order (the payment or corridor go-live data flip that lets a buyer
-   on that locale pay);
-3. any consent-gated tag is switched on for that locale.
+- **Never drafted:** the documents under `content/legal/**` (terms, privacy, cookie notice,
+  withdrawal and refunds, imprint, programme terms), which stay with the lawyer and are changed by
+  no translation task; URL segments and slugs; brand and product names. Everything else is drafted:
+  the cookie banner and its purposes, the price lines, the legal status lines and labels, the
+  sympathy, funeral and All Saints' copy, the trust pages and the corridor guides.
+  `draft-policy.json`'s `excluded` keeps only name entries and `excludedSeedRows` is empty.
+- **No English left** (AC-53): `tests/unit/i18n-no-english-de-pl.test.ts` walks the committed tree.
+  A `de` or `pl` value byte-identical to English needs an `identical` entry with the reason `name`,
+  `same-word` or `icu-only`, and no value may trip the English detector
+  (`scripts/i18n-english.ts`: four or more words in a row, two of them from the closed list
+  `the, and, your, you, our, with, this, that, are, of, for, from, is, have, has, it's, can't`).
+- **A country in a grammatical case is data** (AC-56): "w Polsce", "nach Polen" come from a message
+  key per country and locale, never from code per country and never from "{label}: {country}".
+- **The native-review gate is withdrawn.** `reviewBeforeOrders` stays in `draft-policy.json` as
+  the list of promise keys and gates nothing. Spec 041's lawyer review (`plan/13` B4), which already
+  comes before real orders, reads the `de` and `pl` text of `checkout.legal.*`, the consent purposes
+  and the price-display keys too. For `pl`, the Polish lawyer also confirms the Language Act
+  reading before checkout opens (spec 041).
 
-`reviewBeforeOrders` names the drafted values a buyer can hold us to (EU 2019/771 Art. 17): the
-fresh-flower promise and redelivery answers, every cutoff line, every refund, cancellation or
-withdrawal answer, and every drafted product description (`seed:products`). A task that adds a
-key of that kind adds it to the list in the same PR. The gate is procedural: the admin data flip
-for ordering and the `/launch` checklist check it by hand, and the flip's PR names it. The 5 %
-rule cannot enforce it, because `isLocaleIndexable` counts unreviewed keys and does not know who
-wrote an excluded one. For `pl`, a Polish lawyer also confirms the Language Act reading before
-checkout opens (spec 041).
+**Shown is not indexable.** `isLocaleIndexable` stays `isLaunch ∧ shown ∧ unreviewed share ≤ 5 %`.
+Machine drafts are `reviewed: false`, so a shown `de` or `pl` stays `noindex`, out of hreflang and
+out of the sitemaps. Whether machine-translated pages may be indexed is a separate ruling that
+spec 003 has not made; do not mark drafts reviewed to get there.
 
 ## 11. Common failures
 
-**Before showing a locale again** (`shown: true` in `src/config/locales.ts`, or the `locale` flag in
-admin once spec 012 owns it; spec 003 §14 A-founder-2026-10-14c clause 4, with the third guard of
-A-founder-2026-10-19d clause 4). The flip is data, never a code change, and three guards stand in
-front of it; the flip's PR names each:
+**Before showing a locale again** (`shown: true` in `src/config/locales.data.ts`, or the `locale`
+flag in `/admin/flags`; spec 003 §14 A-founder-2026-10-14c clause 4 as amended by
+A-orchestrator-2026-12-10c item 5, with the third guard of A-founder-2026-10-19d clause 4). The flip
+is data, never a code change, and three guards stand in front of it; the flip's PR names each:
 
-1. **Its catalogue is reviewed**: `pnpm i18n:check` fails, naming the locale, while a shown
-   non-English locale's unreviewed share is above 5 %.
-2. **A15's gate**: a person writes every excluded key and a native reviewer attests every
-   `reviewBeforeOrders` key and row first (procedural).
+1. **No English is left in its messages** (AC-55): `pnpm i18n:check` check 12 fails, naming the
+   locale and the keys, while a shown locale in another language than `en`'s has a message
+   byte-identical to English without an allowed `identical` reason, or one that trips the English
+   detector. It does not read the unreviewed share: an all-machine locale passes, and stays
+   `noindex`.
+2. **The built-site crawl is green for it on `main`** (AC-54): `tests/e2e/i18n-no-english-crawl.spec.ts`
+   (the `e2e` job, `ci:full`) reads every prerendered `/de` and `/pl` document, one product page per
+   SKU for each locale's first shop country, and `/de` and `/pl` with the consent settings panel
+   open, and fails on any text node that reads as English outside the `<main>` of a legal document
+   page. Its log line says how many documents it read.
 3. **The slim bar is built** (spec 003 §14 A-founder-2026-10-19d clause 4): showing `de` or `pl`
    makes `languageOffer()` non-empty, so the language popup can open again for a visitor whose
    browser asks for that language. The task that shows the locale builds the slim one-line bar and
    takes the modal dialog off the visitor's path in the same PR as the flip, or before it, so the
    dialog never returns to visitors (procedural; TASK-280 added this guard).
-
 
 | Symptom | Cause and fix |
 |---|---|
@@ -328,7 +342,8 @@ front of it; the flip's PR names each:
 | `redundant en-gb override` | the British value is identical to the American one. Delete the override; the fallback chain already answers |
 | `argument-set mismatch` | a translation dropped or renamed a `{placeholder}`. The braces are code — restore the exact name |
 | ICU syntax error naming a file and key | usually an unclosed `{` or a plural category that does not exist in that language. Polish needs `one/few/many/other`; English needs `one/other` |
-| A German page shows English | an excluded key (legal, consent, price-display, sympathy) by design until a person writes it (§10), or a key whose English moved and was re-echoed: check 10 names it, and the PR that moved the English writes the draft (§2) |
+| A German page shows English | a key whose English moved and was re-echoed, or a hard-coded string: check 10 names a re-echoed key, and the PR that moved the English writes the draft (§2); the crawl (§11, guard 2) names the page and the text node. Only the `<main>` of a legal document may be English, by design (§10) |
+| check 12: `is shown: true while messages are still English` | draft the keys it names in that locale's catalogue (§2), or set `shown: false` until they are |
 | check 10: `is identical to en in de` | draft the key in `messages/de.json` with `source: "machine"`, `reviewed: false` and the new `sourceHash`, or list it under `identical.de` in `content/i18n/draft-policy.json` with a reason from `name`, `same-word`, `icu-only`, `held` |
 | A locale renders but is absent from `hreflang` | its unreviewed share is over 5% (`isLocaleIndexable()` is `false`). Not a bug — spec 003 AC-14 |
 | `pnpm i18n:pseudo` exits non-zero with `--check` | the generated `messages/en-XA.json` / `ar-XB.json` are stale. Re-run it without `--check`; the files are git-ignored, the routes derive the same values in memory |

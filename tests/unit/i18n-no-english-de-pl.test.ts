@@ -16,7 +16,8 @@
  *      and never translated (AC-35);
  *  (c) no `de`/`pl` file under `content/pages/` or `content/corridors/` carries a frontmatter
  *      string, a body line or a sentence byte-identical to its `en` file's;
- *  (d) no value or text of (a) to (c) trips the English detector (`englishRun`);
+ *  (d) no value or text of (a) to (c) trips the English detector (`englishRun`, in
+ *      `scripts/i18n-english.ts`, the rule `i18n:check` check 12 and the built-site crawl share);
  *  (e) the draft policy excludes none of the copy the amendment brought into the drafts, and
  *      `excludedSeedRows` is empty.
  *
@@ -33,9 +34,14 @@ import { describe, expect, it } from "vitest";
 import {
   type DraftPolicy,
   DraftPolicySchema,
-  icuProse,
   isExcluded,
 } from "../../scripts/i18n-check-drafts.ts";
+import {
+  NO_ENGLISH_IDENTICAL_REASONS,
+  allowedIdenticalReason,
+  englishMessages as englishMessagesOf,
+  englishRun,
+} from "../../scripts/i18n-english.ts";
 import { stripFloristSentence } from "../../seed/copy.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
@@ -69,95 +75,31 @@ const policy: DraftPolicy = DraftPolicySchema.parse(
 const en = flatten(readJson<Tree>("messages/en.json"));
 
 /* -------------------------------------------------------------------------- */
-/* (d) the English detector                                                    */
-/* -------------------------------------------------------------------------- */
-
-/** AC-53 (d)'s closed list of English function words. */
-const ENGLISH_MARKERS: ReadonlySet<string> = new Set([
-  "the",
-  "and",
-  "your",
-  "you",
-  "our",
-  "with",
-  "this",
-  "that",
-  "are",
-  "of",
-  "for",
-  "from",
-  "is",
-  "have",
-  "has",
-  "it's",
-  "can't",
-]);
-
-/**
- * The first run of four or more consecutive words, two or more of them English markers, or
- * `undefined`. `{…}` arguments and URLs are dropped first, and so are the `names` given (brand and
- * product names); a run ends at punctuation, so a list of short labels is not one run.
- */
-function englishRun(
-  text: string,
-  names: readonly string[] = [],
-): string | undefined {
-  let prose = text.replaceAll(/https?:\/\/\S+/gu, " ");
-  for (const name of names) prose = prose.replaceAll(name, " ");
-  while (/\{[^{}]*\}/u.test(prose)) {
-    prose = prose.replaceAll(/\{[^{}]*\}/gu, " ");
-  }
-  for (const run of prose.replaceAll("’", "'").split(/[^\p{L}\p{N}'\s-]+/u)) {
-    const words = run.toLowerCase().split(/\s+/u).filter(Boolean);
-    if (words.length < 4) continue;
-    if (words.filter((word) => ENGLISH_MARKERS.has(word)).length >= 2) {
-      return run.trim();
-    }
-  }
-  return undefined;
-}
-
-/* -------------------------------------------------------------------------- */
 /* (a) messages                                                                */
 /* -------------------------------------------------------------------------- */
 
-/** The reasons a message may stay byte-identical to English (see the header). */
-const ALLOWED_IDENTICAL_REASONS: ReadonlySet<string> = new Set([
-  "name",
-  "same-word",
-  "icu-only",
-]);
-
 function identicalReason(locale: Locale, key: string): string | undefined {
-  const entry = (policy.identical[locale] ?? []).find(
-    (candidate) => candidate.key === key,
-  );
-  return entry !== undefined && ALLOWED_IDENTICAL_REASONS.has(entry.reason)
-    ? entry.reason
-    : undefined;
+  return allowedIdenticalReason(policy.identical[locale] ?? [], key);
 }
 
-function messagesOf(tree: Tree): Map<string, string> {
+/** (a) and (d) of one locale's tree, through the walk `i18n:check` check 12 runs (AC-55). */
+function walk(locale: Locale, tree: Tree) {
   const own = flatten(tree);
-  return new Map(
-    [...en].map(([key, enValue]) => [key, own.get(key) ?? enValue] as const),
-  );
+  return englishMessagesOf({
+    sourceFlat: en,
+    valueOf: (key) => own.get(key),
+    identical: policy.identical[locale] ?? [],
+  });
 }
 
 /** (a): every key whose value (English when the key is absent) is still English. */
 function englishMessages(locale: Locale, tree: Tree): readonly string[] {
-  return [...messagesOf(tree)]
-    .filter(([key, value]) => value === en.get(key))
-    .filter(([key]) => identicalReason(locale, key) === undefined)
-    .map(([key]) => `${locale}:${key}`);
+  return walk(locale, tree).identical.map((key) => `${locale}:${key}`);
 }
 
 /** (d) over the messages: every key whose rendered text trips the detector. */
 function detectedMessages(locale: Locale, tree: Tree): readonly string[] {
-  return [...messagesOf(tree)]
-    .filter(([key]) => identicalReason(locale, key) !== "name")
-    .filter(([, value]) => englishRun(icuProse(value)) !== undefined)
-    .map(([key]) => `${locale}:${key}`);
+  return walk(locale, tree).detected.map((key) => `${locale}:${key}`);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -418,7 +360,7 @@ describe("T-53: the message catalogues (AC-53 (a), (d))", () => {
     ).toBeUndefined();
     for (const locale of LOCALES) {
       for (const entry of policy.identical[locale] ?? []) {
-        expect([...ALLOWED_IDENTICAL_REASONS], entry.key).toContain(
+        expect([...NO_ENGLISH_IDENTICAL_REASONS], entry.key).toContain(
           entry.reason,
         );
       }

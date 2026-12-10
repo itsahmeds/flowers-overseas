@@ -51,7 +51,9 @@ generator. The index is [`docs/codebase-map.md`](../codebase-map.md).
 | `i18n-check-drafts.ts` | — | `pnpm i18n:check` check 10, "drafts" (spec 003… |
 | `i18n-check-scope.ts` | — | `pnpm i18n:check` check 11, "scope" |
 | `i18n-check.ts` | `i18n:check` | `pnpm i18n:check` (spec 003 §2 "Lint, checks,… |
+| `i18n-crawl.ts` | — | The built-site crawl for English on `/de` and… |
 | `i18n-draft.ts` | `i18n:draft` | `pnpm i18n:draft --locale <code> [--dry-run]` |
+| `i18n-english.ts` | — | The English detector and the message walk of… |
 | `i18n-pseudo.ts` | `i18n:pseudo` | `pnpm i18n:pseudo [--check] [--messages-dir… |
 | `i18n-requests.ts` | `i18n:requests` | `pnpm i18n:requests`: every open change request… |
 | `imagery-prompts-remaining.ts` | — | Generate the prompt records for every product… |

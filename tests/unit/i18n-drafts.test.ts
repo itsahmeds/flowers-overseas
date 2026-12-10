@@ -1037,12 +1037,27 @@ describe("T-39: re-runs keep the drafts, and check 10's four faults (AC-39)", ()
     }
     expect(section(2)).toContain("content/i18n/draft-policy.json");
     expect(section(2)).toContain("agent-written drafts");
-    const gate = section(10);
-    expect(gate).toContain("reviewBeforeOrders");
-    expect(gate).toContain("content/i18n/draft-policy.json");
-    expect(gate).toMatch(/1\. the locale becomes indexable/u);
-    expect(gate).toMatch(/2\. `\/de` or `\/pl` can take an order/u);
-    expect(gate).toMatch(/3\. any consent-gated tag is switched on/u);
+    // §10 states the machine-translation policy of spec 003 §14 A-orchestrator-2026-12-10c
+    // (TASK-631): the legal documents stay with the lawyer, the native-review gate is withdrawn and
+    // `reviewBeforeOrders` gates nothing, and a shown locale stays `noindex`.
+    const policy = section(10);
+    expect(policy).toContain("**German and Polish are machine-translated**");
+    expect(policy).toContain("`content/legal/**`");
+    expect(policy).toContain("**The native-review gate is withdrawn.**");
+    expect(policy).toMatch(
+      /`reviewBeforeOrders` stays in `draft-policy\.json`[^.]*gates nothing/u,
+    );
+    expect(policy).toContain("**Shown is not indexable.**");
+    // §11 names the three guards in front of a flip: AC-55, AC-54 and the slim bar.
+    const guards = section(11);
+    expect(guards).toMatch(
+      /1\. \*\*No English is left in its messages\*\* \(AC-55\)/u,
+    );
+    expect(guards).toMatch(
+      /2\. \*\*The built-site crawl is green for it on `main`\*\* \(AC-54\)/u,
+    );
+    expect(guards).toContain("tests/e2e/i18n-no-english-crawl.spec.ts");
+    expect(guards).toMatch(/3\. \*\*The slim bar is built\*\*/u);
     for (const locale of DRAFTED) {
       const glossary = readFileSync(
         resolve(repoRoot, `content/i18n/glossary.${locale}.md`),

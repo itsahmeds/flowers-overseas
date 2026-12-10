@@ -18,11 +18,12 @@ import {
 } from "../../../payment-state-names";
 import {
   HARNESS_CONFIRMATION,
-  HARNESS_ITEMS,
   HARNESS_PREPARATION,
+  HARNESS_STEMS,
   HARNESS_TOTAL,
   confirmationState,
   harnessBlock,
+  harnessItems,
 } from "../../../payment-states";
 
 /**
@@ -103,7 +104,9 @@ export default async function PaymentStatesFixturePage({
           locale,
           mode: "test",
           total: HARNESS_TOTAL,
-          items: HARNESS_ITEMS,
+          items: harnessItems(
+            t("catalog.tier.stems", { count: HARNESS_STEMS }),
+          ),
           billing: null,
           preparation: HARNESS_PREPARATION,
           wallets: { applePay: false, googlePay: false },

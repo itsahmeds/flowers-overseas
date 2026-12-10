@@ -157,6 +157,19 @@ describe("the payment states fixture route (spec 013 AC-34 surface)", () => {
     },
   );
 
+  it.each([
+    ["pl", "18 łodyg"],
+    ["en-gb", "18 stems"],
+  ])(
+    "%s step 3: the order's tier line is in the page's language (TASK-631, I18N-2)",
+    async (locale, line) => {
+      vi.stubEnv("ENABLE_DEV_UI", "true");
+      const html = visible(await page(locale, "step3-ready"));
+      expect(html).toContain(line);
+      if (locale === "pl") expect(html).not.toContain("18 stems");
+    },
+  );
+
   it("ar-XB: the order card has no photograph, because the pseudo-locale has no alt text", async () => {
     vi.stubEnv("ENABLE_DEV_UI", "true");
     expect(await page("ar-XB", "paid")).not.toContain("data-fo-media-asset");

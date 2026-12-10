@@ -20,16 +20,16 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | [Routes: admin content](codebase-map/routes-admin-content.md) | Admin CMS sections: blog, catalogue, countries, media, feeds, translations | 48 |
 | [Routes: admin operations](codebase-map/routes-admin.md) | Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in | 118 |
 | [Routes: platform](codebase-map/routes-platform.md) | API, vendor portal, dev pages, sitemaps, feeds and the root layout files | 86 |
-| [Scripts](codebase-map/scripts.md) | `scripts/*.ts` with the `pnpm` script that runs each | 75 |
+| [Scripts](codebase-map/scripts.md) | `scripts/*.ts` with the `pnpm` script that runs each | 77 |
 
 ## Test layers (`tests/`)
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 727 |
+| `tests/unit/` | 728 |
 | `tests/integration/` | 181 |
 | `tests/contract/` | 56 |
-| `tests/e2e/` | 108 |
+| `tests/e2e/` | 109 |
 | `tests/a11y/` | 23 |
 | `tests/visual/` | 28 |
 | `tests/dev-os/` | 1 |
