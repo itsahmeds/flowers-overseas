@@ -13,6 +13,9 @@
  * holds for the order's mode and the shop's status read on this request, so a paused shop's open
  * offer shows Decline alone. Decline is not gated.
  *
+ * "I cannot deliver this order" (TASK-629) is offered wherever the table lets a partner write row
+ * 21 or row 41, after the step the dock leads with.
+ *
  * Early dispatch (spec 013 §12 request on spec 011; spec 002 §14 A10.1; TASK-585, ORD-4): an
  * accepted `test` or `live` order still at `paid` on its delivery date (the destination's
  * calendar day has begun, before or between the 06:00 `payments.production_start` ticks) offers
@@ -41,6 +44,7 @@ export const FLORIST_ACTIONS = [
   "outForDelivery",
   "delivered",
   "addPhoto",
+  "cannotDeliver",
 ] as const;
 export type FloristAction = (typeof FLORIST_ACTIONS)[number];
 
@@ -105,6 +109,15 @@ export function floristActionsFor(
   }
   if (partnerEvents.has("order.photo_uploaded") && !facts.hasPhoto) {
     actions.push("addPhoto");
+  }
+  // "I cannot deliver this order" (spec 011 §14 A-orchestrator-2026-12-10h, AC-38): wherever a
+  // partner may write row 21 (`order.delivery_failed`) or row 41 (`order.no_partner_available`),
+  // which the table allows from `accepted`, `paid`, `in_production` and `out_for_delivery` only.
+  if (
+    partnerEvents.has("order.delivery_failed") ||
+    partnerEvents.has("order.no_partner_available")
+  ) {
+    actions.push("cannotDeliver");
   }
   return actions;
 }

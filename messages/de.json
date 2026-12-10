@@ -1487,6 +1487,19 @@
       "title": "Meine Sträuße",
       "youReceive": "Sie erhalten {amount}"
     },
+    "cannotDeliver": {
+      "action": "Ich kann diesen Auftrag nicht zustellen",
+      "confirm": "Ja, ich kann ihn nicht zustellen",
+      "error": "Bitte wählen Sie zuerst einen Grund.",
+      "reason": {
+        "addressWrong": "Die Adresse ist falsch oder unvollständig",
+        "cannotReach": "Wir erreichen diese Adresse nicht",
+        "nobodyHome": "Niemand war da, um ihn anzunehmen",
+        "refused": "Der Empfänger wollte ihn nicht annehmen"
+      },
+      "thanks": "Vielen Dank. Wir rufen Sie wegen einer neuen Zustellung an.",
+      "why": "Warum können Sie ihn nicht zustellen?"
+    },
     "cardMessage": "Kartentext zum Ausdrucken",
     "decline": "Ablehnen",
     "declineReason": {

@@ -17,7 +17,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import type { FloristOrderView } from "../../inbox/view.ts";
 
-import { tierLabel } from "./format.ts";
+import { deliveryDateLabel, tierLabel } from "./format.ts";
 import {
   AnswerBy,
   CardMessage,
@@ -117,6 +117,58 @@ export function OrderScreen({
       {view.stage === "withdrawn" ? null : (
         <PayoutLine payout={view.payout} locale={locale} />
       )}
+    </div>
+  );
+}
+
+export interface OrderAfterStepProps {
+  readonly view: FloristOrderView;
+  readonly locale: string;
+  readonly back: { readonly label: string; readonly href: string };
+  /** The page's one heading: the withdrawn line, or the thank-you line. */
+  readonly title: string;
+  /** The line under it ("Please do not make it."), if any. */
+  readonly body?: string;
+}
+
+/**
+ * The order page after "I cannot deliver this order" (spec 011 §14 A-orchestrator-2026-12-10h;
+ * artboard `florist-inbox-*`, `d1210` frames 6 and 7; TASK-629): the bouquet's name and the
+ * delivery date as the eyebrow, so the florist knows which order it was, then the line. No
+ * recipient field, no payout and no action, by construction: nothing else is read from the view.
+ */
+export function OrderAfterStep({
+  view,
+  locale,
+  back,
+  title,
+  body,
+}: OrderAfterStepProps): ReactElement {
+  return (
+    <div className="grid gap-[24px]" data-fo-order-after={view.stage}>
+      <a
+        className="text-link -my-[8px] -mb-[12px] inline-flex min-h-(--target-min) items-center gap-[4px] justify-self-start font-bold no-underline"
+        href={back.href}
+      >
+        <ChevronIcon back />
+        {back.label}
+      </a>
+      <div className="grid gap-[6px]">
+        <p className="text-eyebrow m-0 text-xs font-bold tracking-(--tracking-label) uppercase">
+          {view.product.name} ·{" "}
+          {deliveryDateLabel(
+            view.delivery.date,
+            locale,
+            view.delivery.timeZone,
+          )}
+        </p>
+        <h1 className="font-display m-0 text-[30px] leading-[1.08] font-normal tracking-(--tracking-display)">
+          {title}
+        </h1>
+        {body === undefined ? null : (
+          <p className="text-body text-ink-2 m-0">{body}</p>
+        )}
+      </div>
     </div>
   );
 }

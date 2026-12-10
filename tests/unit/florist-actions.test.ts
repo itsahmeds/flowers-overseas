@@ -2,7 +2,7 @@
  * The florist's commands, their events and the delivery photo, without a database (spec 011
  * AC-27, AC-28, AC-29, AC-30, AC-31; T-29, T-30 unit half, T-31 unit half; TASK-215).
  *
- *  - The eight event types: each is a catalogue name with a registered v1 strict schema that
+ *  - The nine event types: each is a catalogue name with a registered v1 strict schema that
  *    carries `mode` and no personal key; none is an arrow label; a decline needs a reason from
  *    the closed list and a photo event its asset.
  *  - `OfferResponseInputSchema`: accept, or decline with one of the five reasons, nothing else.
@@ -99,10 +99,10 @@ describe("canAcceptFor: a shop accepts only an order of its mode (spec 026a AC-6
     const paused = { partnerStatus: "paused" } as const;
     expect(
       floristActionsFor(facts(paused), partnerEvents("in_production"), NOW),
-    ).toEqual(["outForDelivery"]);
+    ).toEqual(["outForDelivery", "cannotDeliver"]);
     expect(
       floristActionsFor(facts(paused), partnerEvents("out_for_delivery"), NOW),
-    ).toEqual(["delivered"]);
+    ).toEqual(["delivered", "cannotDeliver"]);
     expect(
       floristActionsFor(facts(paused), partnerEvents("delivered"), NOW),
     ).toEqual(["addPhoto"]);
@@ -113,7 +113,7 @@ describe("canAcceptFor: a shop accepts only an order of its mode (spec 026a AC-6
 /* Events (AC-31, R1)                                                         */
 /* -------------------------------------------------------------------------- */
 
-describe("the eight event types (AC-31, ruling R1)", () => {
+describe("the nine event types (AC-31, ruling R1; spec 011 -10h)", () => {
   it("are exactly §5.2's catalogue names, each registered once as a strict v1 schema with `mode` and no personal key", () => {
     expect([...FLORIST_EVENT_TYPES].sort()).toEqual(
       [
@@ -121,6 +121,7 @@ describe("the eight event types (AC-31, ruling R1)", () => {
         "assignment.declined",
         "order.captured",
         "order.delivered",
+        "order.delivery_failed",
         "order.in_production",
         "order.no_partner_available",
         "order.out_for_delivery",
@@ -306,8 +307,12 @@ describe("floristActionsFor over the seeded order_transition (AC-29)", () => {
 
   it("the early dispatch turns on at local midnight on both DST nights, never for demo or an unanswered offer (ORD-4)", () => {
     const paid = partnerEvents("paid");
+    // "I cannot deliver this order" is offered at `paid` whatever the hour (row 41): this test
+    // reads the early dispatch alone.
     const offered = (over: Partial<ActionFacts>, now: Date) =>
-      floristActionsFor(facts({ status: "paid", ...over }), paid, now);
+      floristActionsFor(facts({ status: "paid", ...over }), paid, now).filter(
+        (action) => action !== "cannotDeliver",
+      );
     // Autumn: Warsaw leaves CEST at 03:00 on 2026-10-25; midnight is still 22:00Z on the 24th.
     const autumn = { deliveryDate: "2026-10-25" };
     expect(offered(autumn, new Date("2026-10-24T21:59:59Z"))).toEqual([]);

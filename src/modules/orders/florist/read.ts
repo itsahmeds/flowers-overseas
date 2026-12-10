@@ -50,6 +50,9 @@ import { RecipientSnapshotSchema } from "../service/place";
 
 import { floristStageOf } from "./stage";
 
+/** `withdrawn_reason` of an order the florist handed back (`0071`, TASK-629). */
+const FLORIST_HANDED_BACK = "florist_cannot_deliver";
+
 /** A florist language, as `partner_member.locale_code` stores it. */
 const LocaleSchema = z.enum(["en", "pl", "de"]);
 
@@ -80,6 +83,7 @@ const FactsRow = z.object({
   response: z.enum(["accept"]).nullable(),
   sla_expires_at: Instant,
   withdrawn_at: Instant.nullable(),
+  withdrawn_reason: z.string().nullable(),
   status: z.string().min(1),
   delivery_date: z.iso.date(),
   country_iso2: z.string().regex(/^[A-Z]{2}$/u),
@@ -112,7 +116,7 @@ async function selectFacts(
   const code = LocaleSchema.parse(locale);
   const rows = await executor.execute(sql`
     SELECT a.id AS assignment_id, a.order_id, a.response, a.sla_expires_at, a.withdrawn_at,
-           o.status, o.delivery_date::text AS delivery_date,
+           a.withdrawn_reason, o.status, o.delivery_date::text AS delivery_date,
            c.iso2 AS country_iso2, coalesce(ci.iana_zone, c.iana_zone) AS time_zone,
            coalesce(o.destination_postcode, o.recipient_snapshot ->> 'postcode') AS postcode,
            coalesce((
@@ -375,6 +379,7 @@ export async function selectFloristOrderView(
       });
     case "expired":
     case "photoReceived":
+    case "deliveryFailed":
       return FloristOrderViewSchema.parse({ stage, ...base });
     case "withdrawn":
       return FloristOrderViewSchema.parse({
@@ -382,6 +387,9 @@ export async function selectFloristOrderView(
         assignmentId: base.assignmentId,
         product: base.product,
         delivery: base.delivery,
+        ...(fact.withdrawn_reason === FLORIST_HANDED_BACK
+          ? { handedBack: true }
+          : {}),
       });
     case "accepted":
     case "outForDelivery":

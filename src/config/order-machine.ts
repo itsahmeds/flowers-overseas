@@ -313,6 +313,20 @@ const ROWS_A9: typeof ROWS = [
   ],
 ];
 
+/**
+ * Spec 002 §14 A-orchestrator-2026-12-10i, row 41 (`0071_florist_cannot_deliver`, TASK-629): a
+ * florist who accepted hands the order back before it leaves the shop, so ops can reroute it.
+ */
+const ROWS_41: typeof ROWS = [
+  [
+    41,
+    ["accepted", "paid", "in_production"],
+    "order.no_partner_available",
+    "no_partner_available",
+    ["partner", "admin"],
+  ],
+];
+
 const expand = (rows: typeof ROWS): readonly TransitionRow[] =>
   rows.flatMap(([, froms, event, to, allowedActors]) =>
     froms.map((from) => ({
@@ -335,12 +349,19 @@ export const A10_TRANSITIONS: readonly TransitionRow[] = expand(ROWS_A10);
 /** A9.7's three rows, as `0028_set_c_a9` inserts them. */
 export const A9_TRANSITIONS: readonly TransitionRow[] = expand(ROWS_A9);
 
-/** The table after every migration: A6.3's 73 rows, A8.1's 2, A10's 2 and A9.7's 3, 80 in all. */
+/** Row 41's three rows, as `0071_florist_cannot_deliver` inserts them. */
+export const ROW_41_TRANSITIONS: readonly TransitionRow[] = expand(ROWS_41);
+
+/**
+ * The table after every migration: A6.3's 73 rows, A8.1's 2, A10's 2, A9.7's 3 and row 41's 3,
+ * 83 in all (spec 002 AC-14 as A-orchestrator-2026-12-10i amends it).
+ */
 export const TRANSITIONS: readonly TransitionRow[] = [
   ...A6_TRANSITIONS,
   ...A8_TRANSITIONS,
   ...A10_TRANSITIONS,
   ...A9_TRANSITIONS,
+  ...ROW_41_TRANSITIONS,
 ];
 
 /** Spec 002 §14 A10.2, set P: the states a buyer may cancel from (set E, `accepted`, `paid`). */

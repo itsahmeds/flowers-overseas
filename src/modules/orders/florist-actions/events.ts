@@ -7,7 +7,7 @@
  *
  *  - registered **here**: `assignment.accepted`, `assignment.declined`,
  *    `order.no_partner_available`, `order.out_for_delivery`, `order.delivered`,
- *    `order.photo_uploaded`;
+ *    `order.delivery_failed` (TASK-629), `order.photo_uploaded`;
  *  - registered **by spec 013** ahead of this task, and used as they are (the registry refuses a
  *    second registration; the brief's carry-forward of PR 405): `order.captured` and
  *    `order.in_production`, `src/modules/payments/events.ts`. Importing the `payments` barrel
@@ -69,9 +69,64 @@ export const AssignmentDeclinedV1 = z
   })
   .strict();
 
-/** `order.no_partner_available` v1 (rows 10, 37, 38): the demo effect after a decline. */
+/**
+ * "I cannot deliver this order" (spec 011 §14 A-orchestrator-2026-12-10h; TASK-629): a closed list
+ * of reason codes per state, no free text, so no recipient detail leaves the inbox in a note.
+ * Before the bouquet leaves the shop (`accepted`, `paid`, `in_production`, row 41):
+ */
+export const CANNOT_DELIVER_BEFORE_REASONS = [
+  "no_flowers",
+  "closed",
+  "cannot_reach",
+  "other",
+] as const;
+export const CannotDeliverBeforeReasonSchema = z.enum(
+  CANNOT_DELIVER_BEFORE_REASONS,
+);
+export type CannotDeliverBeforeReason = z.infer<
+  typeof CannotDeliverBeforeReasonSchema
+>;
+
+/** …and out for delivery (`out_for_delivery`, row 21). */
+export const CANNOT_DELIVER_OUT_REASONS = [
+  "nobody_home",
+  "address_wrong",
+  "refused",
+  "other",
+] as const;
+export const CannotDeliverOutReasonSchema = z.enum(CANNOT_DELIVER_OUT_REASONS);
+export type CannotDeliverOutReason = z.infer<
+  typeof CannotDeliverOutReasonSchema
+>;
+
+/**
+ * `order.no_partner_available` v1 (rows 10, 37, 38): the demo effect after a decline, or the
+ * router's exhaustion; row 41 (TASK-629) adds the florist's hand-back with its reason, its
+ * assignment and the member who pressed the button. The added fields are optional, so every
+ * payload written before them still parses.
+ */
 export const OrderNoPartnerAvailableV1 = z
-  .object({ mode: OrderModeSchema, demo: z.literal(true).optional() })
+  .object({
+    mode: OrderModeSchema,
+    demo: z.literal(true).optional(),
+    assignment_id: z.uuid().optional(),
+    reason: CannotDeliverBeforeReasonSchema.optional(),
+    by_user_id: ByUser,
+  })
+  .strict();
+
+/**
+ * `order.delivery_failed` v1 (row 21; TASK-629): the bouquet could not be handed over. The
+ * florist's command always sends its reason from the closed list; the reason is optional only
+ * because row 21 also allows an `admin` actor, who records the failure from a phone call.
+ */
+export const OrderDeliveryFailedV1 = z
+  .object({
+    mode: OrderModeSchema,
+    assignment_id: z.uuid().optional(),
+    reason: CannotDeliverOutReasonSchema.optional(),
+    by_user_id: ByUser,
+  })
   .strict();
 
 /** `order.out_for_delivery` v1 (rows 19, 23). */
@@ -102,17 +157,18 @@ export const OrderPhotoUploadedV1 = z
   })
   .strict();
 
-/** The six this file registers. */
+/** The seven this file registers (`order.delivery_failed` since TASK-629). */
 export const FLORIST_EVENT_SCHEMAS = {
   "assignment.accepted": AssignmentAcceptedV1,
   "assignment.declined": AssignmentDeclinedV1,
   "order.no_partner_available": OrderNoPartnerAvailableV1,
   "order.out_for_delivery": OrderOutForDeliveryV1,
   "order.delivered": OrderDeliveredV1,
+  "order.delivery_failed": OrderDeliveryFailedV1,
   "order.photo_uploaded": OrderPhotoUploadedV1,
 } as const satisfies Partial<Record<OrderEventType, z.ZodType>>;
 
-/** Every event type spec 011 writes (§5.2): the six above and spec 013's two. */
+/** Every event type spec 011 writes (§5.2): the seven above and spec 013's two. */
 export const FLORIST_EVENT_TYPES = [
   "assignment.accepted",
   "assignment.declined",
@@ -121,6 +177,7 @@ export const FLORIST_EVENT_TYPES = [
   "order.in_production",
   "order.out_for_delivery",
   "order.delivered",
+  "order.delivery_failed",
   "order.photo_uploaded",
 ] as const satisfies readonly OrderEventType[];
 

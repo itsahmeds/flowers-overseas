@@ -4,15 +4,21 @@
 // (`./events`), and `payments`' two, which the barrel's importers must not get as a side effect.
 export {
   addDeliveryPhoto,
+  CannotDeliverInputSchema,
   dbCommandRuntime,
+  FLORIST_CANNOT_DELIVER,
   FLORIST_ACTION_ERROR_CODES,
   FloristActionError,
   markDelivered,
   markOutForDelivery,
   OfferResponseInputSchema,
+  reportCannotDeliver,
   respondToOffer,
 } from "./commands";
 export type {
+  CannotDeliverDeps,
+  CannotDeliverInput,
+  CannotDeliverResult,
   CommandResult,
   FloristActionErrorCode,
   FloristCommandContext,
@@ -37,6 +43,11 @@ export {
 } from "./photo-view";
 export type { PhotoResponseDeps } from "./photo-view";
 export {
+  CANNOT_DELIVER_BEFORE_REASONS,
+  CANNOT_DELIVER_OUT_REASONS,
+  CannotDeliverBeforeReasonSchema,
+  CannotDeliverOutReasonSchema,
+  OrderDeliveryFailedV1,
   AssignmentAcceptedV1,
   AssignmentDeclinedV1,
   DECLINE_REASONS,
@@ -48,4 +59,8 @@ export {
   OrderOutForDeliveryV1,
   OrderPhotoUploadedV1,
 } from "./events";
-export type { DeclineReason } from "./events";
+export type {
+  CannotDeliverBeforeReason,
+  CannotDeliverOutReason,
+  DeclineReason,
+} from "./events";

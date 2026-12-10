@@ -1,5 +1,6 @@
 /**
- * The founder's emails: A1 `alert-no-partner` and W `whatsapp-copy` (spec 016 §5.2 template
+ * The founder's emails: A1 `alert-no-partner`, A5 `alert-delivery-failed` (spec 011 §14
+ * A-orchestrator-2026-12-10h, TASK-629) and W `whatsapp-copy` (spec 016 §5.2 template
  * table, "W", §5.3; AC-10, AC-11, AC-21, AC-22, AC-36; artboard `email-founder-*.dc.html`, "A1"
  * and "W"; TASK-332), and spec 030a's F1 `payout-prepaid-ready` (§5.2 "Founder emails"; AC-5,
  * AC-7; the same artboard, "F1"; TASK-363), F2 `payouts-ready` and F3 `payout-line-missing`
@@ -1113,6 +1114,184 @@ export async function renderContractReviewNotification(
 }
 
 /* -------------------------------------------------------------------------- */
+/* A5                                                                          */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * A5 `alert-delivery-failed`: the florist reported that an order out for delivery could not be
+ * handed over (spec 011 §14 A-orchestrator-2026-12-10h ruling 3, AC-39; TASK-629), so ops arrange
+ * a new delivery with them (spec 002 rows 22 to 24, spec 027a's control). Spec 016 §8's
+ * minimisation for ops alerts: the order reference, the destination city, the delivery date and
+ * the reason **code** of the order's latest `order.delivery_failed` event, with its English
+ * label. No buyer or recipient column is read, so no name, street, phone or card message can
+ * reach the founder's inbox.
+ */
+
+/** The out-for-delivery reasons (spec 011's closed list); anything else reads "Another reason". */
+const DELIVERY_FAILED_REASONS = [
+  "nobody_home",
+  "address_wrong",
+  "refused",
+  "other",
+] as const;
+
+/** What A5 prints: an id, a place, a date and a code. Nothing about a person. */
+export const DeliveryFailedAlertFactsSchema = z
+  .object({
+    orderId: z.uuid(),
+    deliveryDate: z.iso.date(),
+    countryIso2: z.string().regex(/^[A-Z]{2}$/u),
+    city: z.string().min(1),
+    timeZone: z.string().min(3),
+    reason: z.enum(DELIVERY_FAILED_REASONS),
+  })
+  .strict();
+export type DeliveryFailedAlertFacts = z.infer<
+  typeof DeliveryFailedAlertFactsSchema
+>;
+
+/** A5 from its facts: subject, HTML part in the founder frame, plain text. */
+export function renderDeliveryFailedAlert(
+  input: DeliveryFailedAlertFacts,
+  copy: OpsCopy,
+  siteOrigin: string,
+): RenderedNotification {
+  const { t } = copy;
+  const alert = DeliveryFailedAlertFactsSchema.parse(input);
+  const reference = orderReference(alert.orderId);
+  const date = formatDate(
+    new Date(`${alert.deliveryDate}T12:00:00Z`),
+    "en",
+    "deliveryDate",
+    alert.timeZone,
+  );
+  const reason = t("emails.ops.deliveryFailed.reasonValue", {
+    label: t(`emails.ops.deliveryFailed.reasonLabel.${alert.reason}`),
+    code: alert.reason,
+  });
+  const rows = [
+    {
+      label: t("emails.ops.deliveryFailed.order"),
+      value: numeric(reference),
+      text: reference,
+    },
+    {
+      label: t("emails.ops.noFlorist.destination"),
+      value: t("emails.ops.noFlorist.destinationValue", {
+        city: alert.city,
+        country: formatRegionName(alert.countryIso2, "en"),
+      }),
+      text: t("emails.ops.noFlorist.destinationValue", {
+        city: alert.city,
+        country: formatRegionName(alert.countryIso2, "en"),
+      }),
+    },
+    {
+      label: t("emails.ops.noFlorist.deliveryDate"),
+      value: date,
+      text: date,
+    },
+    {
+      label: t("emails.ops.deliveryFailed.reason"),
+      value: reason,
+      text: reason,
+    },
+  ];
+  const link = new URL(copy.orderHref(alert.orderId), siteOrigin).toString();
+  const subject = t("emails.ops.deliveryFailed.subject", {
+    reference,
+    city: alert.city,
+    date,
+  });
+  const title = t("emails.ops.deliveryFailed.heading", { reference });
+  const open = t("emails.ops.noFlorist.open");
+  const what = t("emails.ops.deliveryFailed.what");
+  const html = emailDocument({
+    locale: "en",
+    subject,
+    preheader: what,
+    frame: opsFrame(copy),
+    band: null,
+    blocks: [
+      heading(title),
+      facts(rows.map(({ label, value }) => ({ label, value }))),
+      button(open, link),
+      note(what),
+    ],
+  });
+  const textPart = [
+    title,
+    rows.map((row) => `${row.label}: ${row.text}`).join("\n"),
+    `${open}:\n${link}`,
+    what,
+    opsFooterText(copy),
+  ].join("\n\n");
+  return { subject, html, text: `${textPart}\n` };
+}
+
+const DeliveryFailedRow = z.object({
+  delivery_date: z.iso.date(),
+  country_iso2: z.string(),
+  city: z.string().nullable(),
+  time_zone: z.string(),
+  reason: z.string().nullable(),
+});
+
+/**
+ * A5's facts at send time, through the delivery's transaction (`system` context): the city's
+ * English name (else the city the order was sent to), the destination's zone and the reason of
+ * the order's latest `order.delivery_failed` event. No buyer or recipient column.
+ */
+export async function loadDeliveryFailedAlertFacts(
+  executor: OrderExecutor,
+  orderId: string,
+): Promise<DeliveryFailedAlertFacts> {
+  const [found] = await executor.execute(sql`
+    SELECT o.delivery_date::text AS delivery_date, c.iso2 AS country_iso2,
+           coalesce((
+             SELECT ct.name FROM city_translation ct
+             WHERE ct.city_id = o.destination_city_id AND ct.locale_code = 'en' LIMIT 1
+           ), o.recipient_snapshot ->> 'city') AS city,
+           coalesce(ci.iana_zone, c.iana_zone) AS time_zone,
+           (SELECT e.payload ->> 'reason' FROM order_event e
+             WHERE e.order_id = o.id AND e.type = 'order.delivery_failed'
+             ORDER BY e.seq DESC LIMIT 1) AS reason
+    FROM "order" o
+    JOIN country c ON c.id = o.destination_country_id
+    LEFT JOIN city ci ON ci.id = o.destination_city_id
+    WHERE o.id = ${orderId}`);
+  if (found === undefined) {
+    throw new Error("EMAIL_FACTS_MISSING: the order does not exist");
+  }
+  const row = DeliveryFailedRow.parse(found);
+  return DeliveryFailedAlertFactsSchema.parse({
+    orderId,
+    deliveryDate: row.delivery_date,
+    countryIso2: row.country_iso2,
+    city: row.city ?? row.country_iso2,
+    timeZone: row.time_zone,
+    reason:
+      DELIVERY_FAILED_REASONS.find((known) => known === row.reason) ?? "other",
+  });
+}
+
+/** The registered renderer of A5. */
+export async function renderDeliveryFailedAlertNotification(
+  input: NotificationRenderInput,
+  copy: OpsCopy,
+  siteOrigin: string,
+): Promise<RenderedNotification> {
+  if (input.orderId === null) {
+    throw new Error("EMAIL_FACTS_MISSING: A5 has no order");
+  }
+  return renderDeliveryFailedAlert(
+    await loadDeliveryFailedAlertFacts(input.executor, input.orderId),
+    copy,
+    siteOrigin,
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* Registration                                                                */
 /* -------------------------------------------------------------------------- */
 
@@ -1214,6 +1393,11 @@ export function registerOpsEmailTemplates(
   if (notificationTemplate("alert-no-partner") === undefined) {
     registerNotificationTemplate("alert-no-partner", (input) =>
       renderNoPartnerAlertNotification(input, copy, siteOrigin()),
+    );
+  }
+  if (notificationTemplate("alert-delivery-failed") === undefined) {
+    registerNotificationTemplate("alert-delivery-failed", (input) =>
+      renderDeliveryFailedAlertNotification(input, copy, siteOrigin()),
     );
   }
   if (notificationTemplate("whatsapp-copy") === undefined) {

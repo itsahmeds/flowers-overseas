@@ -516,9 +516,9 @@ describe.skipIf(server.url === undefined)(
         return { rows: rows.length, seen };
       });
       // A6.3's 73, spec 002 §14 A8.1's two (`0021`, TASK-337), A10's two (TASK-258) and A9.7's
-      // three (TASK-261).
-      expect(outcomes.rows).toBe(80);
-      expect(outcomes.seen).toHaveLength(80 * ACTOR_CLASSES.length);
+      // three (TASK-261), and row 41's three (TASK-629).
+      expect(outcomes.rows).toBe(83);
+      expect(outcomes.seen).toHaveLength(83 * ACTOR_CLASSES.length);
       const expected = TRANSITIONS.flatMap((row) =>
         ACTOR_CLASSES.map(
           (klass) =>

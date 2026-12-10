@@ -240,6 +240,7 @@ describe("the committed migration set", () => {
       "0068_cms_overlays_editors.sql",
       "0069_account_link_switch.sql",
       "0070_credit_share_cap.sql",
+      "0071_florist_cannot_deliver.sql",
     ]);
   });
 });

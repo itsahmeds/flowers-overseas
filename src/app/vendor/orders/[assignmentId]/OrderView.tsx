@@ -19,6 +19,7 @@ import {
   InboxDock,
   InboxNotice,
   listGroupOf,
+  OrderAfterStep,
   OrderScreen,
 } from "@/modules/partners";
 import type { FloristTranslator } from "@/modules/partners/auth/copy";
@@ -47,8 +48,28 @@ function OrderDock({
   readonly actions: readonly FloristAction[];
 }): ReactElement | null {
   if (actions.length === 0) return null;
+  const steps = actions.filter((action) => action !== "cannotDeliver");
+  // Spec 011 §14 A-orchestrator-2026-12-10h (TASK-629): a quiet link under the next step, so it
+  // never competes with it; the first tap only opens the reason step.
+  const cannotDeliver = actions.includes("cannotDeliver") ? (
+    <a
+      className="text-ink-2 decoration-rule inline-flex min-h-(--target-min) items-center justify-center px-[8px] text-sm font-bold underline underline-offset-4"
+      href={FLORIST_PATHS.cannotDeliver(id)}
+      data-fo-cannot-deliver
+    >
+      {t("floristInbox.cannotDeliver.action")}
+    </a>
+  ) : undefined;
+  if (steps.length === 0) {
+    return cannotDeliver === undefined ? null : (
+      <InboxDock after={cannotDeliver} />
+    );
+  }
   return (
-    <InboxDock wide={actions.includes("accept")}>
+    <InboxDock
+      wide={actions.includes("accept")}
+      {...(cannotDeliver === undefined ? {} : { after: cannotDeliver })}
+    >
       {actions.includes("decline") ? (
         <Button
           variant="secondary"
@@ -99,6 +120,27 @@ function OrderDock({
   );
 }
 
+/**
+ * The after-step of "I cannot deliver this order" (artboard `d1210` frames 6 and 7), or `null`:
+ * an order the florist handed back is withdrawn, a failed delivery thanks them. A withdrawal of
+ * ours (a cancellation, a refund) keeps spec 016's withdrawn stage below.
+ */
+function afterStepOf(
+  t: FloristTranslator,
+  view: FloristOrderView,
+): { readonly title: string; readonly body?: string } | null {
+  if (view.stage === "deliveryFailed") {
+    return { title: t("floristInbox.cannotDeliver.thanks") };
+  }
+  if (view.stage === "withdrawn" && view.handedBack === true) {
+    return {
+      title: t("floristInbox.withdrawn.title"),
+      body: t("floristInbox.withdrawn.body"),
+    };
+  }
+  return null;
+}
+
 export function OrderView({
   t,
   context,
@@ -128,6 +170,21 @@ export function OrderView({
     !actions.includes("accept") &&
     isPausedMember(context);
   const id = view.assignmentId;
+  const after = afterStepOf(t, view);
+  if (after !== null) {
+    return (
+      <SignedInFrame t={t} context={context} back={FLORIST_PATHS.order(id)}>
+        <main className="@container grid content-start gap-[24px] px-[20px] pt-[20px] pb-[28px] md:mx-auto md:w-full md:max-w-[720px] md:px-[56px] md:pt-[36px] md:pb-[64px]">
+          <OrderAfterStep
+            view={view}
+            locale={context.locale}
+            back={{ label: t("floristInbox.orders"), href: FLORIST_PATHS.base }}
+            {...after}
+          />
+        </main>
+      </SignedInFrame>
+    );
+  }
   return (
     <SignedInFrame t={t} context={context} back={FLORIST_PATHS.order(id)}>
       <main className="@container grid content-start gap-[24px] px-[20px] pt-[20px] pb-[28px] md:mx-auto md:w-full md:max-w-[720px] md:px-[56px] md:pt-[36px] md:pb-[64px]">

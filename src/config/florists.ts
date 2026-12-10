@@ -277,6 +277,11 @@ export function floristPaths(base: string = FLORIST_BASE_PATH) {
       `${base}/api/orders/${assignmentId}/respond`,
     dispatch: (assignmentId: string) =>
       `${base}/api/orders/${assignmentId}/dispatch`,
+    /** TASK-629: "I cannot deliver this order", its reason step and the post behind it. */
+    cannotDeliver: (assignmentId: string) =>
+      `${base}/orders/${assignmentId}/cannot-deliver`,
+    cannotDeliverPost: (assignmentId: string) =>
+      `${base}/api/orders/${assignmentId}/cannot-deliver`,
     /** `POST` the photo; `GET` it back (the florist's own, through a signed URL). */
     photoFile: (assignmentId: string) =>
       `${base}/api/orders/${assignmentId}/photo`,

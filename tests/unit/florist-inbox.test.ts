@@ -88,13 +88,13 @@ describe("the stage rule (AC-24, AC-25)", () => {
     ]) {
       expect(stage(status, "accept"), status).toBe("accepted");
     }
-    for (const status of [
-      "out_for_delivery",
-      "delivery_failed",
-      "redelivery_scheduled",
-    ]) {
+    for (const status of ["out_for_delivery", "redelivery_scheduled"]) {
       expect(stage(status, "accept"), status).toBe("outForDelivery");
     }
+    // Spec 011 §14 A-orchestrator-2026-12-10h (TASK-629): the florist reported it; the page
+    // thanks them, with no recipient field, until ops schedule the new delivery.
+    expect(stage("delivery_failed", "accept")).toBe("deliveryFailed");
+    expect(stage("delivery_failed", null)).toBeNull();
     expect(stage("delivered", "accept")).toBe("delivered");
     expect(stage("delivered", "accept", { hasPhoto: true })).toBe(
       "photoReceived",
@@ -149,6 +149,8 @@ describe("T-25 — the order view carries no buyer field", () => {
     "answerBy",
     "recipient",
     "photoUrl",
+    // TASK-629: a withdrawn order the florist handed back draws the after-step.
+    "handedBack",
   ];
   const RECIPIENT_KEYS = [
     "fullName",

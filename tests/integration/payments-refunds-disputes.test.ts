@@ -53,6 +53,7 @@ import {
   A8_TRANSITIONS,
   A9_TRANSITIONS,
   A10_TRANSITIONS,
+  ROW_41_TRANSITIONS,
   SET_C_A9,
   SET_F,
   STATES,
@@ -1595,7 +1596,13 @@ describe.skipIf(server.url === undefined)(
       const events = await db.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM order_event`;
       expect(await down()).toContain("A9_ROLLBACK_ROWS_IN_USE");
-      expect(await machine()).toEqual(before);
+      // The runner rolls back one migration per transaction, newest first: row 41's file
+      // (\`0071_florist_cannot_deliver\`, TASK-629) has nothing in use here, so it is undone
+      // before A9's guard refuses. A9's own rows and projections are untouched.
+      expect(await machine()).toEqual({
+        ...before,
+        rows: before.rows - ROW_41_TRANSITIONS.length,
+      });
       expect(
         (
           await db.sql<

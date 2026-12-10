@@ -69,13 +69,18 @@ export const orderLineKinds = ["product", "addon", "surcharge"] as const;
 
 export const assignmentResponses = ["accept", "decline", "timeout"] as const;
 
-/** `order_assignment.withdrawn_reason` (spec 016 §5.1, migration `0030`): why we stopped an offer. */
+/**
+ * `order_assignment.withdrawn_reason` (spec 016 §5.1, migration `0030`): why we stopped an offer;
+ * `florist_cannot_deliver` (`0071`, spec 011 §14 A-orchestrator-2026-12-10h): the florist handed
+ * the order back before it left the shop.
+ */
 export const assignmentWithdrawnReasons = [
   "order_cancelled",
   "payment_failed",
   "refunded_full",
   "chargeback_open",
   "cancelled_refunded",
+  "florist_cannot_deliver",
 ] as const;
 
 export const substitutionResolutions = [

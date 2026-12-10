@@ -54,6 +54,16 @@ function leadOf(
       return { href, lead: chip(t("floristInbox.page.beingMade")) };
     case "outForDelivery":
       return { href, lead: chip(t("floristInbox.outForDelivery")) };
+    case "deliveryFailed":
+      // Spec 011 §14 A-orchestrator-2026-12-10h: the thank-you line in place of "on its way".
+      return {
+        href,
+        lead: (
+          <span className="text-ui text-ink-2">
+            {t("floristInbox.cannotDeliver.thanks")}
+          </span>
+        ),
+      };
     case "delivered":
       return { href, lead: chip(t("floristInbox.page.addPhoto")) };
     case "photoReceived":
