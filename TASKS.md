@@ -613,7 +613,8 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-630 | Store credit coverage capped at what Pay can take | 050-referrals | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-630.md`. Overnight sweep 2026-12-10 finding BUILD-4. |
 | TASK-631 | German and Polish shown after the no-English crawl and guard | 003-i18n-foundation | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-631.md`. Overnight sweep 2026-12-10 finding I18N-2. |
 | TASK-632 | Countries in their grammatical case in German and Polish | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-632.md`. Overnight sweep 2026-12-10 finding I18N-3. |
-| TASK-633 | Tests follow the published legal pages; photo-morph timing holds on CI | 041-trust-help-legal-pages | 1 | blocked | frontend-implementer | [#845](https://github.com/itsahmeds/flowers-overseas/pull/845) | — | Brief: `docs/tasks/TASK-633.md`. Legal tests fixed in #845; photo-morph is a morph.ts race outside Only touch, escalated in the brief. |
+| TASK-633 | Tests follow the published legal pages; photo-morph timing holds on CI | 041-trust-help-legal-pages | 1 | done | frontend-implementer | [#845](https://github.com/itsahmeds/flowers-overseas/pull/845) | — | Brief: `docs/tasks/TASK-633.md`. Legal tests fixed in #845; photo-morph is a morph.ts race outside Only touch, escalated in the brief. |
+| TASK-634 | Product photo morph survives a busy or slow device | 042-premium-interactions | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-634.md`. Overnight sweep 2026-12-10 finding MORPH-1. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
