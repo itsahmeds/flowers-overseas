@@ -61,14 +61,14 @@ const deShown = localeRegistryOf(
 
 const PAGE_LOCALES = ["en", "en-gb", "de", "pl", "en-XA", "ar-XB"] as const;
 
-function renderServerHalf(locale: string, pageLang: string): string {
+function renderServerHalf(locale: string): string {
   return renderToStaticMarkup(
     <NextIntlClientProvider
       locale="en"
       messages={loadMessages("en", MESSAGE_NAMESPACES)}
       timeZone="UTC"
     >
-      <LanguagePopup locale={locale} pageLang={pageLang} />
+      <LanguagePopup locale={locale} />
     </NextIntlClientProvider>,
   );
 }
@@ -94,7 +94,7 @@ describe("languageOffer on the committed registry: nothing to offer anywhere", (
 
   it("the server half renders nothing on every page", () => {
     for (const locale of PAGE_LOCALES) {
-      expect(renderServerHalf(locale, locale), locale).toBe("");
+      expect(renderServerHalf(locale), locale).toBe("");
     }
   });
 });
@@ -127,18 +127,22 @@ describe("languageOffer with `de` shown: other languages, in registry order", ()
 
   it("the server half hands the loader the offer, and no country field", async () => {
     const props = await withLocaleRegistry(deShown, () =>
-      loaderProps(renderServerHalf("en", "en")),
+      loaderProps(renderServerHalf("en")),
     );
     expect(props).not.toBeNull();
     expect(props!["offer"]).toEqual(["de"]);
     expect(Object.keys(props!).sort()).toEqual([
       "candidates",
       "copy",
-      "defaultLocale",
       "locale",
       "offer",
-      "pageLang",
     ]);
+    // The lead-in for each offered locale, in that locale's own words (clause 4; TASK-636).
+    expect(props!["copy"]).toEqual({
+      label: "Languages",
+      close: "Close",
+      leadIns: { de: "Auch verfügbar auf" },
+    });
     expect(JSON.stringify(props).toLowerCase()).not.toMatch(
       /country|ipcountry|geo/u,
     );
@@ -146,11 +150,11 @@ describe("languageOffer with `de` shown: other languages, in registry order", ()
 
   it("is byte-identical with and without `cf-ipcountry: PL` on the request", async () => {
     const without = await withLocaleRegistry(deShown, () =>
-      renderServerHalf("en", "en"),
+      renderServerHalf("en"),
     );
     requestHeaders = new Headers({ "cf-ipcountry": "PL" });
     const withCountry = await withLocaleRegistry(deShown, () =>
-      renderServerHalf("en", "en"),
+      renderServerHalf("en"),
     );
     expect(withCountry).toBe(without);
     expect(without).toContain("data-loader-props");

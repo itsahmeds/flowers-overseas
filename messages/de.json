@@ -1849,13 +1849,8 @@
     }
   },
   "languagePopup": {
-    "browserMatch": "Passt zu Ihrem Browser",
-    "browserMatchShort": "Ihr Browser",
     "close": "Schließen",
-    "current": "Aktuell",
-    "default": "Standard",
-    "foot": "Sie können sie jederzeit oben auf jeder Seite ändern.",
-    "heading": "Wählen Sie Ihre bevorzugte Sprache"
+    "leadIn": "Auch verfügbar auf"
   },
   "media": {
     "provenance": {

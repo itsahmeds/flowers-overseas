@@ -2010,33 +2010,13 @@
     "source": "human",
     "sourceHash": "cbb0c1a7c13b774d1392713213f9287d7201d8c6695674a1516073e75cbcd483"
   },
-  "languagePopup.browserMatch": {
-    "source": "human",
-    "sourceHash": "7969e6f70bb3a40abeaa3d14662a0242b181b3be791bd15bb5b8328d6a1c6ae7"
-  },
-  "languagePopup.browserMatchShort": {
-    "source": "human",
-    "sourceHash": "42d3cbd0ef8d2f8ad54e43d4557165a2c476f3db4a8b7b50d745ec0e8c1122e0"
-  },
   "languagePopup.close": {
     "source": "human",
     "sourceHash": "7d9eb7acb13e24625c404401d8e88b2350e32162455885f18276cf802f7701ed"
   },
-  "languagePopup.current": {
+  "languagePopup.leadIn": {
     "source": "human",
-    "sourceHash": "e0d1b68224bf0b31ef16b206c65b5f8f6b89d18161f4a7cdcb8d0ac8d952549a"
-  },
-  "languagePopup.default": {
-    "source": "human",
-    "sourceHash": "21b111cbfe6e8fca2d181c43f53ad548b22e38aca955b9824706a504b0a07a2d"
-  },
-  "languagePopup.foot": {
-    "source": "human",
-    "sourceHash": "b5d622da4436c7cb7e598c767478a01a414dec105e43020c7e94814cb4c46563"
-  },
-  "languagePopup.heading": {
-    "source": "human",
-    "sourceHash": "e7feca4457ad0eaa266b4d90ba3f46de2a6c8ad51c029a688e1ddf41112587a6"
+    "sourceHash": "b6027b366c9132bb02ee8603e40a17f675d6be3c4dbe4092dbb4565befafa31e"
   },
   "media.provenance.aiExample": {
     "source": "human",

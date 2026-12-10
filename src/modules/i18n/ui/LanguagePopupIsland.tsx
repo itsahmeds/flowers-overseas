@@ -1,41 +1,34 @@
 "use client";
 
 /**
- * The language popup (spec 003 §14 A14 Shape as amended by A16, AC-12, AC-28; spec 004 §14 A23
- * AC-38 L1, L3–L6, AC-39; `docs/design/wireframes/locale-popup-{desktop,mobile}.dc.html`;
- * TASK-119).
+ * The language bar (spec 003 §14 A-founder-2026-10-19d clause 4, the slim one-line form that
+ * replaces the modal popup; `docs/design/wireframes/language-bar-{desktop,mobile}.dc.html`;
+ * TASK-636). The file keeps the popup's name, as its loader and server half do.
  *
- * The site's only language chooser. Everyone who enters through `/` lands on `/en` (one
- * unconditional 308, `src/lib/root-redirect.ts`), and on any localised page with no valid
- * `fo_locale` this island opens a modal native `<dialog>` after hydration: "Choose your preferred
- * language", the launch locales by native name in registry order, each a real `<a>`, English
- * marked as the default and the URL's locale marked as current (A16 Reading 1).
+ * It opens after hydration only under clause 1: the page can offer another language (the server
+ * decided, `offer`), the browser holds no valid `fo_locale`, and `navigator.languages` asks for an
+ * offered locale. It then offers that **one** locale: a lead-in in that locale's own language, its
+ * native name as a real `<a>` to the same page there, and a close control.
  *
  * ADR-0006 in its positive form:
  *
- *  - **The hint only highlights.** `decideLanguagePopup()` reads `navigator.languages` and nothing
- *    else (founder, 2026-10-05: "browser language only"): no IP, no country header, no request.
- *    The hinted option gets a word and a tint; nothing navigates, nothing is written and the list
- *    is not reordered until the visitor acts.
- *  - **Choosing follows a link.** No `location.assign`, no `preventDefault` on another locale: the
- *    cookie is written in the click handler and the browser follows the `<a href>` itself. Choosing
- *    the page's own locale only closes.
- *  - **Closing remembers.** The close button, `Esc` and a tap outside all end in the dialog's
- *    `close` event, which writes `fo_locale` for the page's locale (§13 Q4: closing is an explicit
- *    act). Either way the popup never opens again.
+ *  - **The hint only offers.** `decideLanguagePopup()` reads `navigator.languages` and nothing
+ *    else: no IP, no country header, no request. Nothing navigates by itself.
+ *  - **Choosing follows a link.** No `location.assign`: the cookie is written in the click handler
+ *    and the browser follows the `<a href>` itself.
+ *  - **Closing remembers.** The close control and `Esc` write `fo_locale` for the page's locale
+ *    (§13 Q4: closing is an explicit act), and the bar never opens again.
  *
- * Layout: a centred card from `md` up, a top sheet below it (top edge at y 0, at most 260 CSS px,
- * anything taller scrolling inside it). The dialog is in the top layer, so opening it moves
- * nothing (CLS 0), and nothing locks the document's scroll: the page under the sheet stays
- * scrollable. Every inline property is logical, so `/ar-XB` mirrors it.
+ * Not modal: no `<dialog>`, no scrim, no focus trap, and focus is not moved into it. It lies over
+ * the top 48 px of the page (`position: fixed`), so showing it moves nothing (CLS 0), and the page
+ * under it stays scrollable and operable. No animation (motion 10 is a dialog's). Every inline
+ * property is logical, so `/ar-XB` mirrors it.
  */
 import {
   type MouseEvent,
   type ReactElement,
   useCallback,
   useEffect,
-  useId,
-  useRef,
   useState,
 } from "react";
 
@@ -52,11 +45,7 @@ import { syncLocaleGate } from "./localeGate.ts";
 export interface LanguagePopupIslandProps {
   /** The locale of the URL being viewed, from the path segment and nothing else. */
   locale: string;
-  /** That locale's BCP 47 tag: the language of the marks and the heading. */
-  pageLang: string;
-  /** The x-default locale, which carries the default mark. */
-  defaultLocale: string;
-  /** The launch locales in registry order, projected and linked by the Server Component parent. */
+  /** The shown locales in registry order, projected and linked by the Server Component parent. */
   candidates: readonly PopupCandidate[];
   /** `languageOffer(locale)`: the codes this page can offer (spec 003 §14 A-founder-2026-10-19d). */
   offer: readonly string[];
@@ -67,7 +56,7 @@ export interface LanguagePopupIslandProps {
 /**
  * The one write in the module. `location.protocol` is the browser's own answer to "am I in
  * development": `http://localhost` gets no `Secure` (the browser would drop the cookie), every
- * deployed origin is https and gets it (§13 Q4). A code outside the launch set (a pseudo-locale
+ * deployed origin is https and gets it (§13 Q4). A code outside the shown set (a pseudo-locale
  * preview page) is not storable, so closing there remembers nothing.
  */
 function writeLocaleCookie(
@@ -88,7 +77,7 @@ function writeLocaleCookie(
 export const ALTERNATES_ATTRIBUTE = "data-fo-language-alternates";
 
 /**
- * Each option's link: the page's own path in that locale where the page rendered one
+ * Each locale's link: the page's own path in that locale where the page rendered one
  * (`LanguageAlternates`), else the locale home the server built. Read from the DOM, so nothing is
  * fetched or sent. A value that is not a string under that locale's own prefix is ignored.
  */
@@ -114,19 +103,34 @@ export function linkedCandidates(
   });
 }
 
-/** True when a click landed on the backdrop: the dialog's own box does not contain the point. */
-function outsideBox(dialog: HTMLDialogElement, event: MouseEvent): boolean {
-  if (event.target !== dialog) return false;
-  const box = dialog.getBoundingClientRect();
-  return (
-    event.clientY < box.top ||
-    event.clientY > box.bottom ||
-    event.clientX < box.left ||
-    event.clientX > box.right
-  );
+/** What a visitor did on the bar. */
+export type BarAction =
+  | { readonly kind: "close" }
+  | { readonly kind: "choose"; readonly elsewhere: boolean };
+
+/** What the island does about it: which `fo_locale` to write, and whether the bar stays. */
+export interface BarOutcome {
+  readonly cookie: string;
+  readonly open: boolean;
 }
 
-/** A click the browser will not follow in this tab: the popup must close itself. */
+/**
+ * The bar's two paths, pure (`tests/unit/i18n-language-popup.test.tsx` walks them). Closing (the
+ * control or `Esc`) remembers the page's locale and hides the bar. Choosing remembers the offered
+ * locale and leaves the navigation to the link; the bar hides only when the browser will not
+ * follow the link in this tab (a new tab or window), so it does not stay asking a question the
+ * visitor answered.
+ */
+export function barOutcome(
+  action: BarAction,
+  pageLocale: string,
+  offered: string,
+): BarOutcome {
+  if (action.kind === "close") return { cookie: pageLocale, open: false };
+  return { cookie: offered, open: !action.elsewhere };
+}
+
+/** A click the browser will not follow in this tab. */
 function opensElsewhere(event: MouseEvent): boolean {
   return (
     event.button !== 0 ||
@@ -137,273 +141,169 @@ function opensElsewhere(event: MouseEvent): boolean {
   );
 }
 
+/** The decision, read once on mount, failing closed: a page with no bar beats an error. */
+function readDecision(
+  locale: string,
+  candidates: readonly PopupCandidate[],
+  offer: readonly string[],
+): PopupDecision {
+  try {
+    return decideLanguagePopup({
+      urlLocale: locale,
+      languages: window.navigator.languages,
+      cookie: document.cookie,
+      candidates,
+      offer,
+    });
+  } catch {
+    return { open: false, reason: "error" };
+  }
+}
+
+/** The page's links per locale, read once on mount from `LanguageAlternates`. */
+function readLinks(
+  candidates: readonly PopupCandidate[],
+): readonly PopupCandidate[] {
+  try {
+    return linkedCandidates(
+      candidates,
+      document
+        .querySelector(`[${ALTERNATES_ATTRIBUTE}]`)
+        ?.getAttribute(ALTERNATES_ATTRIBUTE) ?? null,
+    );
+  } catch {
+    return candidates;
+  }
+}
+
 export function LanguagePopupIsland({
   locale,
-  pageLang,
-  defaultLocale,
   candidates,
   offer,
   copy,
 }: LanguagePopupIslandProps) {
-  // The decision is the **initial** state, read on mount: the loader's import is `ssr: false`, so
-  // there is no server pass to disagree with. Fail closed: whatever a browser or an extension does
-  // to `navigator.languages` or `document.cookie`, the worst outcome is a page with no popup.
-  const [decision, setDecision] = useState<PopupDecision>(() => {
-    try {
-      return decideLanguagePopup({
-        urlLocale: locale,
-        languages: window.navigator.languages,
-        cookie: document.cookie,
-        candidates,
-        offer,
-      });
-    } catch {
-      return { open: false, reason: "error" };
-    }
-  });
-  // The links, read once on mount for the reason the decision is: no server pass to disagree with.
-  const [linked] = useState<readonly PopupCandidate[]>(() => {
-    try {
-      return linkedCandidates(
-        candidates,
-        document
-          .querySelector(`[${ALTERNATES_ATTRIBUTE}]`)
-          ?.getAttribute(ALTERNATES_ATTRIBUTE) ?? null,
-      );
-    } catch {
-      return candidates;
-    }
-  });
-  const headingId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  /** Set when an option was chosen, so the `close` that may follow does not overwrite it. */
-  const chosen = useRef(false);
-  const open = decision.open;
+  // The decision is the **initial** state, read on mount: the loader's import runs only in the
+  // browser, so there is no server pass to disagree with.
+  const [decision] = useState(() => readDecision(locale, candidates, offer));
+  const [linked] = useState(() => readLinks(candidates));
+  const offered = decision.open
+    ? linked.find((candidate) => candidate.code === decision.hint)
+    : undefined;
+  const [open, setOpen] = useState(offered !== undefined);
 
   useEffect(() => {
-    syncLocaleGate(dialogRef.current, open);
+    syncLocaleGate(open);
   }, [open]);
 
-  // Every way out ends here: the close button and a tap outside call `close()`, and `Esc` is the
-  // browser's own `cancel` → `close`.
-  const onClose = useCallback(() => {
-    if (!chosen.current) writeLocaleCookie(locale, candidates);
-    setDecision({ open: false, reason: "cookie" });
-  }, [locale, candidates]);
+  const act = useCallback(
+    (action: BarAction) => {
+      if (offered === undefined) return;
+      const outcome = barOutcome(action, locale, offered.code);
+      writeLocaleCookie(outcome.cookie, candidates);
+      setOpen(outcome.open);
+    },
+    [offered, locale, candidates],
+  );
 
-  if (!decision.open) return null;
-  const { current, hint } = decision;
+  // `Esc` closes the bar from anywhere on the page: the bar is not modal, so focus is rarely in it.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") act({ kind: "close" });
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, act]);
 
+  if (!open || offered === undefined) return null;
   return (
-    <dialog
-      aria-labelledby={headingId}
-      className={DIALOG}
-      data-fo-language-popup=""
-      onClick={(event) => {
-        const dialog = dialogRef.current;
-        if (dialog !== null && outsideBox(dialog, event)) dialog.close();
+    <LanguageBar
+      copy={copy}
+      offered={offered}
+      onChoose={(event) => {
+        act({ kind: "choose", elsewhere: opensElsewhere(event) });
       }}
-      onClose={onClose}
-      ref={dialogRef}
-    >
-      <PopupBody
-        candidates={linked}
-        copy={copy}
-        current={current}
-        defaultLocale={defaultLocale}
-        headingId={headingId}
-        hint={hint}
-        pageLang={pageLang}
-        onChoose={(code, event) => {
-          if (code === locale) {
-            event.preventDefault();
-            dialogRef.current?.close();
-            return;
-          }
-          chosen.current = true;
-          writeLocaleCookie(code, candidates);
-          if (opensElsewhere(event)) dialogRef.current?.close();
-        }}
-        onDismiss={() => {
-          dialogRef.current?.close();
-        }}
-      />
-    </dialog>
+      onClose={() => {
+        act({ kind: "close" });
+      }}
+    />
   );
 }
 
 /*
- * The artboard's `.lp` rules as utilities (`locale-popup-{mobile,desktop}.dc.html`). Mobile first:
- * the top sheet; from `md` the 620 px card the browser centres in the top layer.
+ * The artboards' `.lb` rules as utilities (`language-bar-{desktop,mobile}.dc.html`). Mobile first:
+ * 16 px before the lead-in and 2 px after the close, 10 px between the three; from `md` the page
+ * gutter, 8 px and 16 px. 48 px tall on card white with the rule and `--shadow-md` under it.
  */
-const DIALOG = [
-  "text-ink bg-card shadow-md m-0 border-0 overflow-y-auto open:grid",
-  // Mobile: a top sheet. `bottom-auto` frees the UA's `inset-block: 0`, so the box sits at y 0.
-  // The artboard's lighter scrim (ink at 22 %) is `--color-scrim` (ink at 45 %) at half opacity:
-  // an opacity modifier on the colour would compile to a `color-mix()` literal (spec 004 AC-1).
-  "fixed top-0 bottom-auto start-0 end-0 w-full max-w-none max-h-[260px] rounded-es-photo rounded-ee-photo gap-[12px] px-[20px] pt-[14px] pb-[10px] backdrop:bg-scrim backdrop:opacity-50",
-  // Desktop: a centred card over the dimmed page.
-  "md:bottom-0 md:m-auto md:h-fit md:w-[620px] md:max-w-[calc(100%-2*var(--gutter))] md:max-h-[calc(100dvh-48px)] md:rounded-photo md:gap-[18px] md:px-[32px] md:pt-[30px] md:pb-[26px] md:backdrop:opacity-100",
-].join(" ");
-const HEAD = "flex items-start justify-between gap-[16px]";
-const HEADING =
-  "display m-0 text-[22px] leading-[1.15] md:text-[34px] md:leading-[1.08]";
+const BAR =
+  "layer-banner fixed top-0 start-0 end-0 m-0 box-border flex h-[48px] items-center gap-[10px] border-0 border-b border-solid border-rule bg-card ps-[16px] pe-[2px] text-sm text-ink shadow-md md:gap-[16px] md:ps-(--gutter) md:pe-[8px]";
+const LEAD = "min-w-0 truncate";
+const LINK =
+  "text-link inline-flex min-h-[44px] shrink-0 items-center font-bold underline decoration-[1.5px] underline-offset-[3px]";
 const CLOSE =
-  "bg-card text-ink grid size-[48px] shrink-0 cursor-pointer place-items-center rounded-full border-0 text-[28px] leading-none shadow-[inset_0_0_0_1.5px_var(--color-ink)] md:size-[52px] md:text-[30px]";
-const LIST = "m-0 grid list-none grid-cols-2 gap-[8px] p-0 md:gap-[12px]";
-const OPTION =
-  "text-ink flex min-h-[52px] items-center justify-between gap-[6px] rounded-field px-[12px] py-[6px] no-underline md:min-h-[76px] md:gap-[10px] md:px-[20px] md:py-[12px]";
-const OPTION_PLAIN = "bg-paper shadow-[inset_0_0_0_1.5px_var(--color-rule)]";
-const OPTION_CURRENT = "bg-paper shadow-[inset_0_0_0_2px_var(--color-ink)]";
-const OPTION_HINT =
-  "bg-sage-wash shadow-[inset_0_0_0_2px_var(--color-selected)]";
-const NAME =
-  "font-display font-(--font-weight-display) text-[19px] leading-[1.1] md:text-[27px]";
-const MARKS =
-  "flex flex-col text-end text-[10px] font-bold uppercase leading-[1.2] tracking-[0.06em] md:text-xs md:tracking-[0.08em]";
-const FOOT = "text-ink-2 m-0 text-xs md:text-sm";
-const GRIP =
-  "bg-rule h-[4px] w-[44px] justify-self-center rounded-full md:hidden";
+  "text-ink ms-auto grid size-[44px] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:-outline-offset-4";
 
-interface PopupBodyProps {
-  candidates: readonly PopupCandidate[];
+interface LanguageBarProps {
   copy: LanguagePopupCopy;
-  current: string | null;
-  hint: string | null;
-  defaultLocale: string;
-  /** The dialog's `aria-labelledby` target. */
-  headingId: string;
-  /** The page's BCP 47 tag, for the marks inside each option link. */
-  pageLang: string;
-  onChoose: (code: string, event: MouseEvent<HTMLAnchorElement>) => void;
-  onDismiss: () => void;
+  /** The one locale the bar offers: the browser's match, linked to the same page there. */
+  offered: PopupCandidate;
+  onChoose: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onClose: () => void;
 }
 
 /**
  * The markup, split out so it renders without a browser (`tests/unit/i18n-language-popup.test.tsx`):
- * no effect, no storage, no `document`. Every string arrives as a prop.
- *
- * Neither mark relies on colour alone (WCAG 1.4.1): "Current", "Default" and the browser match are
- * words, and the tint and the ring only repeat them.
+ * no effect, no storage, no `document`. Every string arrives as a prop. The lead-in and the name
+ * are in the offered locale's language and say so with `lang`; the region name and the close
+ * control's name are in the page's (WCAG 3.1.2).
  */
-export function PopupBody({
-  candidates,
+export function LanguageBar({
   copy,
-  current,
-  hint,
-  defaultLocale,
-  headingId,
-  pageLang,
+  offered,
   onChoose,
-  onDismiss,
-}: PopupBodyProps): ReactElement {
+  onClose,
+}: LanguageBarProps): ReactElement {
   return (
-    <>
-      <div className={HEAD}>
-        <h2 className={HEADING} id={headingId}>
-          {copy.heading}
-        </h2>
-        <button
-          aria-label={copy.close}
-          className={CLOSE}
-          data-fo-language-popup-close=""
-          onClick={onDismiss}
-          type="button"
+    <section aria-label={copy.label} className={BAR} data-fo-language-popup="">
+      <span className={LEAD} lang={offered.bcp47}>
+        {copy.leadIns[offered.code]}
+      </span>
+      <a
+        className={LINK}
+        data-fo-language-option={offered.code}
+        href={offered.href}
+        hrefLang={offered.bcp47}
+        lang={offered.bcp47}
+        onClick={onChoose}
+      >
+        {offered.nativeName}
+      </a>
+      <button
+        aria-label={copy.close}
+        className={CLOSE}
+        data-fo-language-popup-close=""
+        onClick={onClose}
+        type="button"
+      >
+        {/* No letters, so no key: the accessible name is `languagePopup.close` above. */}
+        <svg
+          aria-hidden="true"
+          fill="none"
+          focusable="false"
+          height="16"
+          viewBox="0 0 16 16"
+          width="16"
         >
-          {/* No letters, so no key: the accessible name is `languagePopup.close` above. */}
-          <span aria-hidden="true">×</span>
-        </button>
-      </div>
-      <ul aria-label={copy.listLabel} className={LIST}>
-        {candidates.map((candidate) => {
-          const isCurrent = candidate.code === current;
-          const isDefault = candidate.code === defaultLocale;
-          const isHint = candidate.code === hint;
-          const tone = isHint
-            ? OPTION_HINT
-            : isCurrent
-              ? OPTION_CURRENT
-              : OPTION_PLAIN;
-          return (
-            <li className="flex" key={candidate.code}>
-              <a
-                aria-current={isCurrent ? "true" : undefined}
-                className={`${OPTION} ${tone} w-full`}
-                data-fo-language-option={candidate.code}
-                href={candidate.href}
-                hrefLang={candidate.bcp47}
-                lang={candidate.bcp47}
-                onClick={(event) => {
-                  onChoose(candidate.code, event);
-                }}
-              >
-                <span className={NAME}>{candidate.nativeName}</span>
-                <Marks
-                  beta={candidate.beta}
-                  copy={copy}
-                  isCurrent={isCurrent}
-                  isDefault={isDefault}
-                  isHint={isHint}
-                  lang={pageLang}
-                />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-      <p className={FOOT}>{copy.foot}</p>
-      <span aria-hidden="true" className={GRIP} />
-    </>
-  );
-}
-
-interface MarksProps {
-  copy: LanguagePopupCopy;
-  isCurrent: boolean;
-  isDefault: boolean;
-  isHint: boolean;
-  beta: boolean;
-  lang: string;
-}
-
-/**
- * The words on an option: "Current · Default" on one line, the browser match on the next, "Beta"
- * last (the artboards' order). They are in the **page's** language, so they carry the page's
- * `lang` back inside an option link that carries the target language's (WCAG 3.1.2).
- */
-function Marks({
-  copy,
-  isCurrent,
-  isDefault,
-  isHint,
-  beta,
-  lang,
-}: MarksProps): ReactElement | null {
-  if (!isCurrent && !isDefault && !isHint && !beta) return null;
-  return (
-    <small
-      className={`${MARKS} ${isHint ? "text-sky-strong" : isCurrent ? "text-ink" : "text-ink-3"}`}
-      lang={lang}
-    >
-      {isCurrent || isDefault ? (
-        <span>
-          {isCurrent ? (
-            <span data-fo-mark="current">{copy.current}</span>
-          ) : null}
-          {isCurrent && isDefault ? <span aria-hidden="true"> · </span> : null}
-          {isDefault ? (
-            <span data-fo-mark="default">{copy.default}</span>
-          ) : null}
-        </span>
-      ) : null}
-      {isHint ? (
-        <span data-fo-mark="hint">
-          <span className="md:hidden">{copy.browserMatchShort}</span>
-          <span className="hidden md:inline">{copy.browserMatch}</span>
-        </span>
-      ) : null}
-      {beta ? <span data-fo-mark="beta">{copy.beta}</span> : null}
-    </small>
+          <path
+            d="M2.34 2.34 13.66 13.66M13.66 2.34 2.34 13.66"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+        </svg>
+      </button>
+    </section>
   );
 }
 

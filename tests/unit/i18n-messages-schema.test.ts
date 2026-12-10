@@ -657,6 +657,8 @@ describe("the shipped catalogues and manifests", () => {
     "invoice.title.receiptOnBehalf",
     "invoice.title.vatInvoice",
     // The header Basket link's name and count (spec 010 D10; TASK-349).
+    // TASK-636 (spec 003 §14 A-founder-2026-10-19d clause 4): the language bar's lead-in, until a record run.
+    "languagePopup.leadIn",
     "orderConfirmation.referral.capped",
     "orderConfirmation.referral.codeLabel",
     "orderConfirmation.referral.conditions",
@@ -925,15 +927,11 @@ describe("the shipped catalogues and manifests", () => {
       enSource.media.provenance.aiExample;
     const tierLabel: Messages["catalog"]["tier"]["stems"] =
       enSource.catalog.tier.stems;
-    const headline: Messages["languagePopup"]["heading"] =
-      enSource.languagePopup.heading;
+    const leadIn: Messages["languagePopup"]["leadIn"] =
+      enSource.languagePopup.leadIn;
     const floristCount: Messages["common"]["floristCount"] =
       enSource.common.floristCount;
-    const bannerActions: readonly string[] = [
-      enSource.languagePopup.close,
-      enSource.languagePopup.current,
-      enSource.languagePopup.default,
-    ];
+    const bannerActions: readonly string[] = [enSource.languagePopup.close];
 
     const destinationName: Messages["destinations"]["pl"]["name"] =
       enSource.destinations.pl.name;
@@ -958,7 +956,7 @@ describe("the shipped catalogues and manifests", () => {
     expect(guaranteeName).toBe("Fresh-flower promise");
     expect(occasionSubtitle).toContain("Imieniny");
     expect(faqQuestion).toBe("Will the bouquet look like the photo?");
-    expect(headline).toBe("Choose your preferred language");
+    expect(leadIn).toBe("Also available in");
     expect(floristCount).toContain("plural");
     expect(tierLabel).toContain("plural");
     expect(provenanceLabel).toContain("our florist");

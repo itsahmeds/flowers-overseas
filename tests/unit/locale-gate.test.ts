@@ -191,38 +191,21 @@ describe("the loader never hides the consent sheet for good (/break 205 hole 4)"
   });
 });
 
-describe("the island holds the gate before the dialog opens (/break 205 hole 3)", () => {
-  function fakeDialog(): {
-    open: boolean;
-    showModal: () => void;
-    heldAtOpen: string | null;
-  } {
-    const dialog = {
-      open: false,
-      heldAtOpen: null as string | null,
-      showModal(): void {
-        dialog.heldAtOpen = root.getAttribute(LOCALE_GATE_ATTRIBUTE);
-        dialog.open = true;
-      },
-    };
-    return dialog;
-  }
-
-  it("holds, then opens: the sheet has stepped back before the popup paints", () => {
+describe("the island holds the gate while the bar is open (/break 205 hole 3)", () => {
+  it("holds while open: the sheet stays back while the bar shows", () => {
     renderDocument();
-    const dialog = fakeDialog();
-    syncLocaleGate(dialog, true);
-    expect(dialog.open).toBe(true);
-    expect(dialog.heldAtOpen).toBe("open");
+    syncLocaleGate(true);
     expect(root.getAttribute(LOCALE_GATE_ATTRIBUTE)).toBe("open");
+    releaseAbandonedLocaleGate();
+    expect(localeGateHeld()).toBe(true);
   });
 
-  it("releases when the popup is not to be open (a valid cookie, or after closing)", () => {
+  it("releases when the bar is not to be open (a valid cookie, or after closing)", () => {
     renderDocument();
-    syncLocaleGate(fakeDialog(), false);
+    syncLocaleGate(false);
     expect(localeGateHeld()).toBe(false);
     holdLocaleGate();
-    syncLocaleGate(null, true);
+    syncLocaleGate(false);
     expect(localeGateHeld()).toBe(false);
   });
 });
@@ -250,7 +233,7 @@ describe("the components call the two effects (their wiring, pinned from source)
 
   it("the island syncs the gate with its decision on every change", () => {
     expect(source("src/modules/i18n/ui/LanguagePopupIsland.tsx")).toMatch(
-      /useEffect\(\(\)\s*=>\s*\{\s*syncLocaleGate\(dialogRef\.current,\s*open\);\s*\},\s*\[open\]\)/u,
+      /useEffect\(\(\)\s*=>\s*\{\s*syncLocaleGate\(open\);\s*\},\s*\[open\]\)/u,
     );
   });
 });
