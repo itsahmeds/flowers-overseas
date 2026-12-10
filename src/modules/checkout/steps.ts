@@ -61,7 +61,7 @@ import {
 } from "./account";
 import { addressFormModel } from "./address";
 import { assessBasket } from "./basket";
-import { checkoutFacts, lineDateStatus } from "./dates";
+import { checkoutFacts, dateRefusalReason, lineDateStatus } from "./dates";
 import {
   type BasketLine,
   type Draft,
@@ -89,6 +89,7 @@ import {
 } from "./pricing";
 import {
   BuyerStepSchema,
+  CHECKOUT_ERROR_KEYS,
   CardStepSchema,
   LinePositionSchema,
   RecipientStepSchema,
@@ -568,13 +569,13 @@ export async function runRecipientStep(
     values,
     recipientsFor(context.access, draft.mode) !== null,
   );
-  const planDate = await planDateRefusal(draft, line, deliveryDate, now);
-  if (planDate !== null) {
+  const dateRefusal = await stepOneDateRefusal(draft, line, deliveryDate, now);
+  if (dateRefusal !== null) {
     return render({
       status: "invalid",
       step: "recipient",
       line: line.position,
-      errors: { deliveryDate: [{ key: planDate }] },
+      errors: { deliveryDate: [{ key: dateRefusal }] },
       values,
     });
   }
@@ -639,6 +640,36 @@ async function planDateRefusal(
     now,
   );
   return status.status === "gone" ? (status.reasonKey ?? null) : null;
+}
+
+/**
+ * Why step 1 cannot save `date` at `now`, as a message key, or `null` (spec 010 §2 "The date",
+ * AC-19; TASK-600). A plan asks its own first-date rule; an order basket asks the destination's
+ * checkout calendar, the one step 1 draws: a day already past, today after its cutoff, a closed
+ * day or one beyond the horizon is refused with the date field's own error, and the calendar's
+ * reason is logged as a code, never the date (§8 `checkout.date_refused {reason_key}`).
+ */
+async function stepOneDateRefusal(
+  draft: Draft,
+  line: BasketLine,
+  date: string,
+  now: Date,
+): Promise<string | null> {
+  if ((draft.plan ?? null) !== null) {
+    return planDateRefusal(draft, line, date, now);
+  }
+  const reason = dateRefusalReason(
+    line.countryIso,
+    date,
+    now,
+    await checkoutFacts(line.countryIso, draft.mode, now),
+  );
+  if (reason === null) return null;
+  logger.info(
+    { reason_key: reason, country_iso: line.countryIso, mode: draft.mode },
+    "checkout.date_refused",
+  );
+  return CHECKOUT_ERROR_KEYS.dateInvalid;
 }
 
 function sameKeys(left: readonly string[], right: readonly string[]): boolean {
