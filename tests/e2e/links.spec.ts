@@ -445,7 +445,6 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
           // "Basket" has a page since TASK-349 and is a live header link above; so has "For
           // florists" since TASK-210.
           "Add-ons",
-          "Imprint",
           // "Withdrawal and refunds" has a page since TASK-183 and is a live footer link above.
           "Search flowers, occasions, a city or a country",
         ]) {
@@ -456,6 +455,14 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
             ).not.toContainText(word);
           }
         }
+        // "Imprint" has a page since TASK-624 (PR 831): in the footer it is that one live link,
+        // and the header still draws no such word (TASK-633).
+        await expect(page.locator("[data-fo-header]")).not.toContainText(
+          "Imprint",
+        );
+        await expect(
+          page.locator("footer a", { hasText: "Imprint" }),
+        ).toHaveAttribute("href", localePath(locale, "imprint"));
       }
     });
   }
