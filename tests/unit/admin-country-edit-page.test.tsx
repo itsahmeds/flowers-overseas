@@ -70,6 +70,14 @@ vi.mock("@/modules/admin", async (importOriginal) => {
           return Promise.resolve();
         },
       }),
+    defaultFiscalFieldsDeps: () =>
+      Promise.resolve({
+        run,
+        invalidate: (tags: readonly string[]) => {
+          data.invalidated.push(tags);
+          return Promise.resolve();
+        },
+      }),
   };
 });
 
@@ -469,6 +477,10 @@ describe("AC-24: the page", () => {
       ...Array<string>(7).fill("deliveryDays"),
       ...Array<string>(3).fill("sundayDelivery"),
       "guide",
+      "fiscalStep",
+      "vatPercent",
+      "supplyModel",
+      "supplyModel",
     ]);
     expect(html).toMatch(/<button(?=[^>]*name="step")(?=[^>]*value="check")/u);
     expect(html).toContain(
@@ -670,11 +682,161 @@ describe("AC-24: the page", () => {
     },
   );
 
-  it("VAT rate and supply model are read only, beside the country page", async () => {
+  it("ops read the VAT rate and supply model, with no control for them", async () => {
+    data.roles = ["ops"];
     const html = await render("PL");
     expect(html).toContain("vat_rate_bp 800");
     expect(html).toContain("Not changed here");
-    expect(controlNames(html)).not.toContain("vatRateBp");
+    expect(html).toContain(
+      "VAT rate and supply model: only an admin can change them.",
+    );
+    expect(controlNames(html)).not.toContain("vatPercent");
     expect(controlNames(html)).not.toContain("supplyModel");
+  });
+});
+
+/** The facts row `correctFiscalFields` reads: Poland with a rate typed as 2.3 %. */
+const FACTS_ROW = {
+  ...ROW,
+  iso2: "PL",
+  vat_rate_bp: 230,
+  supply_model: "principal",
+  first_live_at: "2026-10-01T08:00:00Z",
+  sort_weight: 0,
+  real_florists: 1,
+  priced_products: 90,
+  saleable_products: 6,
+};
+
+describe("TASK-594: an admin corrects the VAT rate or supply model (AC-24)", () => {
+  it("the card offers the stored rate in percent and both models, by GET", async () => {
+    data.detail = country({ vatRateBp: 230, supplyModel: "principal" });
+    const html = await render("PL");
+    expect(html).toContain("VAT rate and supply model");
+    expect(html).toMatch(/<input[^>]*name="vatPercent"[^>]*value="2.3"/u);
+    expect(checkedValues(html, "supplyModel")).toEqual(["principal"]);
+    expect(html).toMatch(
+      /<form(?=[^>]*method="get")(?=[^>]*action="\/admin\/countries\/PL\/edit")[^>]*>(?:(?!<\/form>)[\s\S])*name="fiscalStep"/u,
+    );
+  });
+
+  it("the confirm step shows 2.30 % becoming 23.00 % with the basis points, and posts 2300", async () => {
+    data.detail = country({ vatRateBp: 230, supplyModel: "principal" });
+    const html = decoded(
+      await render("PL", {
+        fiscalStep: "check",
+        vatPercent: "23",
+        supplyModel: "principal",
+      }),
+    );
+    expect(html).toContain("Save Poland’s VAT rate and supply model?");
+    expect(html).toContain("2.30% vat_rate_bp 230");
+    expect(html).toContain("23.00% vat_rate_bp 2300");
+    expect(html).toMatch(/<input[^>]*name="vatRateBp"[^>]*value="2300"/u);
+    expect(controlNames(html)).toEqual([
+      "iso2",
+      "vatPercent",
+      "vatRateBp",
+      "reason",
+    ]);
+    expect(html).toContain(
+      "Orders already placed keep the rate they were charged at",
+    );
+  });
+
+  it("a rate with two decimals and a zero rate each reach the confirm step exactly", async () => {
+    data.detail = country({ vatRateBp: 230, supplyModel: "principal" });
+    const decimals = decoded(
+      await render("PL", { fiscalStep: "check", vatPercent: "7,75" }),
+    );
+    expect(decimals).toMatch(/<input[^>]*name="vatRateBp"[^>]*value="775"/u);
+    const zero = decoded(
+      await render("PL", { fiscalStep: "check", vatPercent: "0" }),
+    );
+    expect(zero).toMatch(/<input[^>]*name="vatRateBp"[^>]*value="0"/u);
+    expect(zero).toContain("0.00% vat_rate_bp 0");
+  });
+
+  it("a rate typed in basis points is refused on the card, with the echo", async () => {
+    data.detail = country({ vatRateBp: 230, supplyModel: "principal" });
+    const html = await render("PL", {
+      fiscalStep: "check",
+      vatPercent: "2300",
+    });
+    expect(html).toContain(
+      "Enter a percentage from 0 to 100, such as 23 or 8.5.",
+    );
+    expect(html).toMatch(/<input[^>]*name="vatPercent"[^>]*value="2300"/u);
+    expect(controlNames(html)).not.toContain("vatRateBp");
+  });
+
+  it("the stored values again: Nothing changed, no confirm step", async () => {
+    data.detail = country({ vatRateBp: 230, supplyModel: "principal" });
+    const html = await render("PL", {
+      fiscalStep: "check",
+      vatPercent: "2.3",
+      supplyModel: "principal",
+    });
+    expect(html).toContain("Nothing changed: these were already the values.");
+    expect(controlNames(html)).not.toContain("vatRateBp");
+  });
+
+  it("ops get no confirm step from a crafted query", async () => {
+    data.roles = ["ops"];
+    const html = await render("PL", { fiscalStep: "check", vatPercent: "23" });
+    expect(controlNames(html)).not.toContain("vatRateBp");
+    expect(html).not.toContain("VAT rate and supply model?");
+  });
+
+  it("the save: one UPDATE, one invalidation, Saved", async () => {
+    data.row = FACTS_ROW;
+    const to = await landing(() =>
+      actions.correctCountryFiscalAction(
+        post({
+          iso2: "PL",
+          vatPercent: "23",
+          vatRateBp: "2300",
+          reason: "Typed 2.3 at go-live; the accountant says 23",
+        }),
+      ),
+    );
+    expect(to).toBe("/admin/countries/PL/edit?saved=fiscal");
+    expect(data.statements).toBe(2);
+    expect(data.invalidated).toEqual([
+      ["catalog:PL", "corridor:PL", "country:PL"],
+    ]);
+  });
+
+  it("no reason: back to the confirm step with the draft, nothing written", async () => {
+    data.row = FACTS_ROW;
+    const to = await landing(() =>
+      actions.correctCountryFiscalAction(
+        post({ iso2: "PL", vatPercent: "23", vatRateBp: "2300", reason: "" }),
+      ),
+    );
+    expect(to).toBe(
+      "/admin/countries/PL/edit?vatPercent=23&fiscalStep=check&refused=fiscal&field=reason",
+    );
+    expect(data.statements).toBe(0);
+    data.detail = country({ vatRateBp: 230, supplyModel: "principal" });
+    const html = await render("PL", {
+      vatPercent: "23",
+      fiscalStep: "check",
+      refused: "fiscal",
+      field: "reason",
+    });
+    expect(html).toContain("Name the accountant’s answer.");
+    expect(html).toMatch(/<input[^>]*name="vatRateBp"[^>]*value="2300"/u);
+  });
+
+  it("ops posting the save: 403 before any command", async () => {
+    data.roles = ["ops"];
+    const to = await landing(() =>
+      actions.correctCountryFiscalAction(
+        post({ iso2: "PL", vatRateBp: "2300", reason: "x" }),
+      ),
+    );
+    expect(to).toBe("NEXT_HTTP_ERROR_FALLBACK;403");
+    expect(data.statements).toBe(0);
   });
 });

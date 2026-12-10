@@ -22,6 +22,9 @@
  *  - `setGoLiveFiscalFields`: `vat_rate_bp` and `supply_model`, each only while null, with the
  *    `country.status` permission and the accountant's answer as the audit reason; writes no other
  *    column; `invalidate()` once with the country facts set.
+ *  - `correctFiscalFields`: the same two columns once set (slice B's editor, AC-24; TASK-594), with
+ *    the same schema, permission and reason; writes only the values that differ. Orders keep the
+ *    rate they were charged at: `order_line.vat_rate_bp` is its own column, never written here.
  *
  * Every write takes the caller's roles and refuses without `country.status` before opening a
  * transaction, so a refusal changes nothing (the page's action calls `requirePermission` first
@@ -64,6 +67,7 @@ export const COUNTRY_ACTIONS = Object.freeze({
   read: "countries.read",
   status: "country.status_changed",
   fiscal: "country.fiscal.set",
+  fiscalCorrect: "country.fiscal.corrected",
 } as const);
 
 const Iso2Schema = z.string().regex(/^[A-Z]{2}$/u);
@@ -582,6 +586,28 @@ function invalidFields(error: z.ZodError): readonly FiscalField[] {
   return [...fields];
 }
 
+/** One `UPDATE` of the given fiscal columns; nothing else of the row. */
+async function writeFiscalFields(
+  db: DbTransaction,
+  id: string,
+  fields: {
+    readonly vatRateBp?: number | undefined;
+    readonly supplyModel?: string | undefined;
+  },
+): Promise<void> {
+  const sets = [
+    ...(fields.vatRateBp === undefined
+      ? []
+      : [sql`vat_rate_bp = ${fields.vatRateBp}`]),
+    ...(fields.supplyModel === undefined
+      ? []
+      : [sql`supply_model = ${fields.supplyModel}`]),
+  ];
+  await db.execute(
+    sql`UPDATE public.country SET ${sql.join(sets, sql`, `)} WHERE id = ${id}`,
+  );
+}
+
 /**
  * The go-live fiscal fields (§14 A-orchestrator-2026-10-20a). `input` is
  * `GoLiveFiscalFieldsSchema`'s shape. A field whose stored value is not null refuses the whole
@@ -624,21 +650,77 @@ export async function setGoLiveFiscalFields(
           fields: alreadySet,
         };
       }
-      const sets = [
-        ...(fields.vatRateBp === undefined
-          ? []
-          : [sql`vat_rate_bp = ${fields.vatRateBp}`]),
-        ...(fields.supplyModel === undefined
-          ? []
-          : [sql`supply_model = ${fields.supplyModel}`]),
-      ];
-      await db.execute(
-        sql`UPDATE public.country SET ${sql.join(sets, sql`, `)} WHERE id = ${row.id}`,
-      );
+      await writeFiscalFields(db, row.id, fields);
       return { ok: true, iso2: row.iso2 };
     },
   );
   if (!result.ok) return result;
+  return applyCommand(
+    commandOutcome(result, { kind: "countryFacts", iso2: result.iso2 }),
+    deps.invalidate,
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* correctFiscalFields                                                        */
+/* -------------------------------------------------------------------------- */
+
+export type FiscalCorrectionResult =
+  | { readonly ok: true; readonly iso2: string; readonly changed: boolean }
+  | { readonly ok: false; readonly reason: "forbidden" | "notFound" }
+  | {
+      readonly ok: false;
+      readonly reason: "invalid";
+      readonly fields: readonly FiscalField[];
+    };
+
+/**
+ * Correct a VAT rate or supply model already set (spec 012b §2.9, AC-24; TASK-594): `input` is
+ * `GoLiveFiscalFieldsSchema`'s shape, under `country.status` and a required reason. Writes only the
+ * values that differ from the stored ones, under its own audit action; a save that changes nothing
+ * writes nothing and invalidates nothing. Placed orders keep their rate (`order_line.vat_rate_bp`).
+ */
+export async function correctFiscalFields(
+  actor: CountryCommandActor,
+  input: unknown,
+  deps: FiscalFieldsDeps,
+): Promise<FiscalCorrectionResult> {
+  if (!can(actor.roles, "country.status")) {
+    return { ok: false, reason: "forbidden" };
+  }
+  const parsed = GoLiveFiscalFieldsSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      reason: "invalid",
+      fields: invalidFields(parsed.error),
+    };
+  }
+  const fields = parsed.data;
+  const result = await deps.run(
+    { ...actor, action: COUNTRY_ACTIONS.fiscalCorrect, reason: fields.reason },
+    async (db): Promise<FiscalCorrectionResult> => {
+      const [row] = await readFacts(db, fields.iso2, true);
+      if (row === undefined) return { ok: false, reason: "notFound" };
+      const changed = {
+        vatRateBp:
+          fields.vatRateBp === row.vat_rate_bp ? undefined : fields.vatRateBp,
+        supplyModel:
+          fields.supplyModel === row.supply_model
+            ? undefined
+            : fields.supplyModel,
+      };
+      if (
+        changed.vatRateBp === undefined &&
+        changed.supplyModel === undefined
+      ) {
+        return { ok: true, iso2: row.iso2, changed: false };
+      }
+      await writeFiscalFields(db, row.id, changed);
+      return { ok: true, iso2: row.iso2, changed: true };
+    },
+  );
+  if (!result.ok || !result.changed) return result;
   return applyCommand(
     commandOutcome(result, { kind: "countryFacts", iso2: result.iso2 }),
     deps.invalidate,

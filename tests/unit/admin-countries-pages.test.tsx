@@ -59,9 +59,13 @@ vi.mock("@/modules/admin", async (importOriginal) => {
       data.commands += 1;
       return Promise.resolve({ ok: false, reason: "invalid" });
     },
-    setGoLiveFiscalFields: () => {
+    setGoLiveFiscalFields: (_actor: unknown, input: { reason?: string }) => {
       data.commands += 1;
-      return Promise.resolve({ ok: false, reason: "invalid", fields: [] });
+      return Promise.resolve({
+        ok: false,
+        reason: "invalid",
+        fields: input.reason === "" ? ["reason"] : [],
+      });
     },
     defaultCountryStatusDeps: () => Promise.resolve({}),
     defaultFiscalFieldsDeps: () => Promise.resolve({}),
@@ -173,12 +177,12 @@ describe("T-25: the fiscal inputs follow the stored nulls", () => {
     });
     const html = await render();
     expect(controlNames(html)).toEqual([
-      "iso2",
-      "reason",
+      "fiscalStep",
       "supplyModel",
       "supplyModel",
-      "vatRateBp",
+      "vatPercent",
     ]);
+    expect(html).toContain("VAT rate, in percent");
     expect(html).toContain("VAT rate and supply model set: neither is set");
   });
 
@@ -189,8 +193,7 @@ describe("T-25: the fiscal inputs follow the stored nulls", () => {
     });
     const html = await render();
     expect(controlNames(html)).toEqual([
-      "iso2",
-      "reason",
+      "fiscalStep",
       "supplyModel",
       "supplyModel",
     ]);
@@ -207,6 +210,65 @@ describe("T-25: the fiscal inputs follow the stored nulls", () => {
     expect(html).toContain("14:00, Warsaw time");
     expect(html).toContain("Monday to Saturday");
     expect(html).toContain("Principal");
+  });
+});
+
+describe("TASK-594: the go-live VAT rate is typed in percent and confirmed before the save", () => {
+  const bothNull = () =>
+    detail({
+      vatRateBp: null,
+      supplyModel: null,
+      preflight: preflight(["vatRateMissing", "supplyModelMissing"]),
+    });
+
+  it("23 is shown as 23.00 % with 2300 basis points, and the save posts 2300 with a reason", async () => {
+    data.detail = bothNull();
+    const html = await render({
+      fiscalStep: "check",
+      vatPercent: "23",
+      supplyModel: "principal",
+    });
+    expect(html).toContain("Save Poland’s VAT rate and supply model?");
+    expect(html).toContain("23.00% vat_rate_bp 2300");
+    expect(controlNames(html)).toEqual([
+      "iso2",
+      "reason",
+      "supplyModel",
+      "vatPercent",
+      "vatRateBp",
+    ]);
+    expect(html).toMatch(/<input[^>]*name="vatRateBp"[^>]*value="2300"/u);
+  });
+
+  it("8.5 is 850 basis points, never a float", async () => {
+    data.detail = bothNull();
+    const html = await render({ fiscalStep: "check", vatPercent: "8.5" });
+    expect(html).toContain("8.50% vat_rate_bp 850");
+    expect(html).toMatch(/<input[^>]*name="vatRateBp"[^>]*value="850"/u);
+  });
+
+  it("a rate typed in basis points (800) is refused with the echo, nothing to save", async () => {
+    data.detail = bothNull();
+    const html = await render({ fiscalStep: "check", vatPercent: "800" });
+    expect(html).toContain(
+      "Enter a percentage from 0 to 100, such as 23 or 8.5.",
+    );
+    expect(html).toMatch(/<input[^>]*name="vatPercent"[^>]*value="800"/u);
+    expect(controlNames(html)).not.toContain("vatRateBp");
+  });
+
+  it("a crafted rate for a value already set is not offered", async () => {
+    data.detail = detail({
+      supplyModel: null,
+      preflight: preflight(["supplyModelMissing"]),
+    });
+    const html = await render({
+      fiscalStep: "check",
+      vatPercent: "23",
+      supplyModel: "agent",
+    });
+    expect(controlNames(html)).toEqual(["iso2", "reason", "supplyModel"]);
+    expect(html).not.toContain("vat_rate_bp 2300");
   });
 });
 
@@ -372,6 +434,22 @@ describe("the actions answer 403 to ops before any command", () => {
       expect(data.commands).toBe(0);
     },
   );
+});
+
+describe("TASK-594: a refused go-live save keeps the draft", () => {
+  it("a reason refused alone brings the confirm step back with the percentage typed", async () => {
+    data.commands = 0;
+    const form = new FormData();
+    form.set("iso2", "PL");
+    form.set("vatPercent", "23");
+    form.set("vatRateBp", "2300");
+    form.set("reason", "");
+    const digest = await digestOf(() => actions.saveFiscalFieldsAction(form));
+    expect(digest).toContain(
+      "/admin/countries/PL?vatPercent=23&fiscalStep=check&fiscal=invalid&field=reason;",
+    );
+    expect(data.commands).toBe(1);
+  });
 });
 
 describe("AC-24: the country page links to its editor", () => {

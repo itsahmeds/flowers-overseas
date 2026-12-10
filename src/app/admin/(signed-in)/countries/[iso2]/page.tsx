@@ -12,7 +12,9 @@
  * page"). The go-live card lists the preflight, read-only on any status. Controls that cannot act
  * are absent with the reason as text (spec 004 §14 A20): Go live only on a demo country whose
  * check is clear, Back to demo on a live or disabled one, both only for `country.status`; the
- * fiscal form only while the VAT rate or the supply model is null, with exactly the null inputs.
+ * fiscal form only while the VAT rate or the supply model is null, with exactly the null inputs,
+ * the VAT rate typed in percent and shown back as a percentage with its basis points on a confirm
+ * step (`fiscalStep=check&vatPercent=…&supplyModel=…`) before the save (TASK-594).
  */
 import { notFound } from "next/navigation";
 import type { ReactElement, ReactNode } from "react";
@@ -84,6 +86,12 @@ import {
   daysText,
 } from "../status";
 import { flipCountryStatusAction, saveFiscalFieldsAction } from "./actions";
+import { type FiscalDraft, checkFiscalDraft } from "./fiscal";
+import {
+  FiscalConfirm,
+  VatPercentField,
+  fiscalConfirmTitle,
+} from "./fiscal-view";
 
 export const dynamic = "force-dynamic";
 
@@ -127,6 +135,9 @@ const QuerySchema = z
       .union([z.string(), z.array(z.string())])
       .optional()
       .transform((value) => list(value)),
+    fiscalStep: z.literal("check").optional(),
+    vatPercent: z.string().max(20).optional(),
+    supplyModel: z.string().max(20).optional(),
   })
   .catch({ field: [] });
 
@@ -348,52 +359,51 @@ function BackToDemoDialog({
   );
 }
 
-/** The accountant's answer: exactly the fiscal inputs whose stored value is null. */
+/** The draft limited to the inputs the go-live form offers: the null ones (§14 A-orchestrator-2026-10-20a). */
+function goLiveDraft(
+  country: CountryDetailView,
+  draft: FiscalDraft,
+): FiscalDraft {
+  const inputs = fiscalInputsFor(country);
+  return {
+    vatPercent: inputs.includes("vatRateBp") ? draft.vatPercent : "",
+    supplyModel: inputs.includes("supplyModel") ? draft.supplyModel : undefined,
+  };
+}
+
+/**
+ * The accountant's answer: exactly the fiscal inputs whose stored value is null, the VAT rate in
+ * percent. A GET to this page: the confirm step shows the values before anything is saved.
+ */
 function FiscalForm({
   country,
+  draft,
   errors,
 }: {
   readonly country: CountryDetailView;
+  readonly draft: FiscalDraft;
   readonly errors: ReadonlySet<string>;
 }): ReactElement | null {
   const inputs = fiscalInputsFor(country);
   if (inputs.length === 0) return null;
-  const vatError = errors.has("vatRateBp")
-    ? adminT("admin.countries.fiscal.errorVat")
-    : undefined;
   const supplyError = errors.has("supplyModel")
     ? adminT("admin.countries.fiscal.errorSupply")
     : undefined;
-  const reasonError = errors.has("reason")
-    ? adminT("admin.countries.fiscal.errorReason")
-    : undefined;
-  const vatHint = adminT("admin.countries.fiscal.vatHint");
-  const reasonHint = adminT("admin.countries.fiscal.reasonHint");
   return (
     <form
-      action={saveFiscalFieldsAction}
+      method="get"
+      action={`/admin/countries/${country.iso2}`}
       className="border-rule grid gap-[12px] border-t pt-[14px]"
     >
       <AdminLabel>{adminT("admin.countries.fiscal.title")}</AdminLabel>
       <AdminQuiet>{adminT("admin.countries.fiscal.note")}</AdminQuiet>
-      <input type="hidden" name="iso2" value={country.iso2} />
+      <input type="hidden" name="fiscalStep" value="check" />
       {inputs.includes("vatRateBp") ? (
-        <AdminField
+        <VatPercentField
           id="fiscal-vat"
-          label={adminT("admin.countries.fiscal.vat")}
-          hint={vatHint}
-          error={vatError}
-        >
-          <input
-            id="fiscal-vat"
-            name="vatRateBp"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            className={adminControlClass(vatError !== undefined)}
-            {...adminFieldAria("fiscal-vat", vatHint, vatError)}
-          />
-        </AdminField>
+          value={draft.vatPercent}
+          error={errors.has("vatRateBp")}
+        />
       ) : null}
       {inputs.includes("supplyModel") ? (
         <fieldset
@@ -408,7 +418,12 @@ function FiscalForm({
               key={model}
               className="flex min-h-[32px] items-center gap-[8px] text-[14px]"
             >
-              <input type="radio" name="supplyModel" value={model} />
+              <input
+                type="radio"
+                name="supplyModel"
+                value={model}
+                defaultChecked={draft.supplyModel === model}
+              />
               {adminT(`admin.countries.supply.${model}`)}
             </label>
           ))}
@@ -422,25 +437,66 @@ function FiscalForm({
           )}
         </fieldset>
       ) : null}
-      <AdminField
-        id="fiscal-reason"
-        label={adminT("admin.countries.fiscal.reason")}
-        hint={reasonHint}
-        error={reasonError}
-      >
-        <textarea
-          id="fiscal-reason"
-          name="reason"
-          rows={3}
-          required
-          className={`${adminControlClass(reasonError !== undefined)} py-[8px]`}
-          {...adminFieldAria("fiscal-reason", reasonHint, reasonError)}
-        />
-      </AdminField>
       <div>
-        <AdminButton>{adminT("admin.countries.fiscal.save")}</AdminButton>
+        <AdminButton>{adminT("admin.countries.fiscal.check")}</AdminButton>
       </div>
     </form>
+  );
+}
+
+/**
+ * The fiscal part of the go-live card: the confirm step when the checked draft would set a value,
+ * else the form with each refused input named.
+ */
+function FiscalPart({
+  country,
+  name,
+  query,
+}: {
+  readonly country: CountryDetailView;
+  readonly name: string;
+  readonly query: z.infer<typeof QuerySchema>;
+}): ReactElement | null {
+  const draft = goLiveDraft(country, {
+    vatPercent: query.vatPercent ?? "",
+    supplyModel: query.supplyModel,
+  });
+  const refused = new Set(query.fiscal === "invalid" ? query.field : []);
+  if (query.fiscalStep !== "check") {
+    return <FiscalForm country={country} draft={draft} errors={refused} />;
+  }
+  const checked = checkFiscalDraft(draft, country);
+  if (!checked.ok) {
+    return (
+      <FiscalForm
+        country={country}
+        draft={draft}
+        errors={new Set(checked.fields)}
+      />
+    );
+  }
+  if (Object.keys(checked.change).length === 0) {
+    // Nothing typed: each offered input is missing.
+    return (
+      <FiscalForm
+        country={country}
+        draft={draft}
+        errors={new Set(fiscalInputsFor(country))}
+      />
+    );
+  }
+  return (
+    <div className="border-rule grid gap-[12px] border-t pt-[14px]">
+      <AdminLabel>{fiscalConfirmTitle(name)}</AdminLabel>
+      <FiscalConfirm
+        country={country}
+        change={checked.change}
+        draft={draft}
+        action={saveFiscalFieldsAction}
+        backPath={`/admin/countries/${country.iso2}`}
+        reasonRefused={refused.has("reason")}
+      />
+    </div>
   );
 }
 
@@ -530,7 +586,6 @@ export default async function CountryPage({
   const n = (value: number): string => formatNumber(value, "en");
   const mayFlip = can(session.roles, "country.status");
   const ready = country.preflight.reasons.length === 0;
-  const fieldErrors = new Set(query.fiscal === "invalid" ? query.field : []);
   const published = (value: boolean): string =>
     value
       ? adminT("admin.countries.published")
@@ -756,7 +811,9 @@ export default async function CountryPage({
       ) : country.status === "disabled" ? (
         <BackToDemoDialog country={country} name={name} />
       ) : null}
-      {mayFlip ? <FiscalForm country={country} errors={fieldErrors} /> : null}
+      {mayFlip ? (
+        <FiscalPart country={country} name={name} query={query} />
+      ) : null}
     </AdminCard>
   );
 

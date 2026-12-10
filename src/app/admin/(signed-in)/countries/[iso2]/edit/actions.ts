@@ -1,10 +1,11 @@
 /**
- * @purpose POST /admin/countries/[iso2]/edit: save a country's delivery operations or switch its guide
+ * @purpose POST /admin/countries/[iso2]/edit: save a country's delivery operations, switch its guide, or correct its VAT rate or supply model
  * @spec 012b
  *
- * Thin (`plan/01` §5): `requirePermission("country.edit")` is each action's first statement, then
- * the merged command (`updateCountryOperations`, `setCorridorFlags`, spec 012b §2.9, AC-24), then
- * a redirect that names the outcome (`./form.ts`). A refusal writes nothing; the query carries
+ * Thin (`plan/01` §5): `requirePermission("country.edit")` is each action's first statement
+ * (`country.status`, admin only, for the VAT rate and supply model, TASK-594), then the merged
+ * command (`updateCountryOperations`, `setCorridorFlags`, `correctFiscalFields`, spec 012b §2.9,
+ * AC-24), then a redirect that names the outcome (`./form.ts`). A refusal writes nothing; the query carries
  * outcome codes, field names and the four delivery values only, never the reason.
  */
 "use server";
@@ -14,14 +15,18 @@ import { z } from "zod";
 
 import {
   adminRequestId,
+  correctFiscalFields,
   defaultCountryEditDeps,
+  defaultFiscalFieldsDeps,
   requirePermission,
   setCorridorFlags,
   updateCountryOperations,
 } from "@/modules/admin";
 
+import { fiscalDraftFrom, postedFiscalInput } from "../fiscal";
 import {
   draftFrom,
+  fiscalRedirect,
   guidePublishedOf,
   guideRedirect,
   operationsInput,
@@ -88,4 +93,19 @@ export async function setCountryGuideAction(formData: FormData): Promise<void> {
     await defaultCountryEditDeps(),
   );
   redirect(guideRedirect(iso2, guidePublished, result));
+}
+
+/** Correct a VAT rate or supply model already set: admin only, with a reason (TASK-594). */
+export async function correctCountryFiscalAction(
+  formData: FormData,
+): Promise<void> {
+  const session = await requirePermission("country.status");
+  const posted = PostSchema.parse(formData);
+  const iso2 = iso2Of(posted);
+  const result = await correctFiscalFields(
+    await actorOf(session),
+    { iso2, ...postedFiscalInput(posted), reason: reasonOf(posted) },
+    await defaultFiscalFieldsDeps(),
+  );
+  redirect(fiscalRedirect(iso2, fiscalDraftFrom(posted), result));
 }

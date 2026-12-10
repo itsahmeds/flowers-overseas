@@ -1,5 +1,5 @@
 /**
- * @purpose GET /admin/countries/[iso2]/edit: change a country's delivery operations and switch its guide, with a confirm step for a live country and for the guide
+ * @purpose GET /admin/countries/[iso2]/edit: change a country's delivery operations, switch its guide and correct its VAT rate or supply model, with a confirm step for a live country, the guide and the tax values
  * @spec 012b
  *
  * Spec 012b §2.9 "Country operations and corridor flags", §5.2, AC-24 (TASK-305), after
@@ -13,6 +13,12 @@
  * page re-parses echoed values with `CountryOperationsSchema`, so each refused field shows the
  * schema's own message. The guide control is absent with its reason when spec 007's corridor
  * refinement, read here as the save reads it (`corridorIssues`), would refuse taking it down.
+ *
+ * The VAT rate and supply model (TASK-594, AC-24's `vat_rate_bp` and `supply_model`): for
+ * `country.status` (admin) a card whose GET carries `fiscalStep=check&vatPercent=…&supplyModel=…`;
+ * the confirm step shows the rate as a percentage with its basis points, then saves with a reason;
+ * `refused=fiscal&field=…` echoes the draft after a refusal. Other roles read them in "Not changed
+ * here".
  */
 import { notFound } from "next/navigation";
 import type { ReactElement, ReactNode } from "react";
@@ -55,8 +61,16 @@ import {
   refusedFieldsOf,
 } from "./form";
 import {
+  type FiscalDraft,
+  bpToPercentInput,
+  checkFiscalDraft,
+  fiscalDraftFrom,
+} from "../fiscal";
+import {
   DeliveryForm,
   type FieldErrors,
+  FiscalCard,
+  FiscalReview,
   FixedCard,
   GuideCard,
   GuideConfirm,
@@ -69,11 +83,12 @@ export const dynamic = "force-dynamic";
 
 const QuerySchema = z.object({
   step: z.literal("check").optional().catch(undefined),
+  fiscalStep: z.literal("check").optional().catch(undefined),
   guide: z.enum(["off", "on"]).optional().catch(undefined),
-  saved: z.enum(["operations", "guide"]).optional().catch(undefined),
+  saved: z.enum(["operations", "guide", "fiscal"]).optional().catch(undefined),
   unchanged: z.literal("1").optional().catch(undefined),
   refused: z
-    .enum(["operations", "guide", "forbidden"])
+    .enum(["operations", "guide", "fiscal", "forbidden"])
     .optional()
     .catch(undefined),
 });
@@ -226,6 +241,29 @@ export default async function CountryEditPage({
     query.refused === "operations" && reasonRefused;
   const refusedCount =
     Object.keys(operationErrors).length + (operationsReasonRefused ? 1 : 0);
+  // The VAT rate and supply model (TASK-594): the stored values, or the draft a query echoes.
+  const mayCorrect = can(session.roles, "country.status");
+  const fiscalDraft: FiscalDraft = search.has("vatPercent")
+    ? fiscalDraftFrom(search)
+    : {
+        vatPercent:
+          country.vatRateBp === null ? "" : bpToPercentInput(country.vatRateBp),
+        supplyModel: country.supplyModel ?? undefined,
+      };
+  const fiscalChecked =
+    mayCorrect && query.fiscalStep === "check"
+      ? checkFiscalDraft(fiscalDraft, country)
+      : undefined;
+  const fiscalReview =
+    fiscalChecked?.ok === true && Object.keys(fiscalChecked.change).length > 0
+      ? fiscalChecked.change
+      : undefined;
+  const fiscalErrors =
+    fiscalChecked !== undefined && !fiscalChecked.ok
+      ? fiscalChecked.fields
+      : query.refused === "fiscal"
+        ? search.getAll("field")
+        : [];
   const notSetYet =
     mayEdit &&
     (country.sameDayCutoffLocal === null || country.deliveryDays.length === 0);
@@ -238,6 +276,19 @@ export default async function CountryEditPage({
         name={name}
         publish={query.guide === "on"}
         reasonRefused={query.refused === "guide" && reasonRefused}
+      />
+    );
+  } else if (fiscalReview !== undefined) {
+    body = (
+      <FiscalReview
+        country={country}
+        name={name}
+        change={fiscalReview}
+        draft={fiscalDraft}
+        reasonRefused={
+          query.refused === "fiscal" &&
+          search.getAll("field").includes("reason")
+        }
       />
     );
   } else if (review !== undefined) {
@@ -268,7 +319,14 @@ export default async function CountryEditPage({
           {mayEdit ? (
             <GuideCard country={country} name={name} blocked={blocked} />
           ) : null}
-          <FixedCard country={country} name={name} />
+          {mayCorrect ? (
+            <FiscalCard
+              country={country}
+              draft={fiscalDraft}
+              errors={fiscalErrors}
+            />
+          ) : null}
+          <FixedCard country={country} name={name} fiscal={!mayCorrect} />
         </div>
       </div>
     );
@@ -306,13 +364,17 @@ export default async function CountryEditPage({
           query={query}
           unchanged={
             query.unchanged !== undefined ||
-            (checked?.ok === true && review === undefined)
+            (checked?.ok === true && review === undefined) ||
+            (fiscalChecked?.ok === true && fiscalReview === undefined)
           }
           fields={fields}
           country={country}
           name={name}
         />
-        {notSetYet && !guideStep && review === undefined ? (
+        {notSetYet &&
+        !guideStep &&
+        review === undefined &&
+        fiscalReview === undefined ? (
           <AdminBanner tone="warn">
             {adminT("admin.countries.edit.notSetYet", { country: name })}
           </AdminBanner>

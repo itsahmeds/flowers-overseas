@@ -11,7 +11,12 @@ import {
   type CountryOperations,
   CountryOperationsSchema,
 } from "@/config/countries";
-import type { CountryEditResult } from "@/modules/admin";
+import type {
+  CountryEditResult,
+  FiscalCorrectionResult,
+} from "@/modules/admin";
+
+import { type FiscalDraft, fiscalDraftParams } from "../fiscal";
 
 /** The four delivery inputs, in the board's order (their `name`s). */
 export const OPERATION_FIELDS = [
@@ -176,8 +181,8 @@ const LIST_PATH = "/admin/countries";
 
 function settled(
   iso2: string,
-  result: CountryEditResult & { readonly ok: true },
-  saved: "operations" | "guide",
+  result: { readonly ok: true; readonly changed: boolean },
+  saved: "operations" | "guide" | "fiscal",
 ): string {
   return result.changed
     ? `${editPath(iso2)}?saved=${saved}`
@@ -252,4 +257,28 @@ export function guideRedirect(
 /** The posted switch: `true` or `false`, anything else absent (the schema then refuses it). */
 export function guidePublishedOf(value: unknown): boolean | undefined {
   return value === "true" ? true : value === "false" ? false : undefined;
+}
+
+/**
+ * Where a VAT rate or supply model correction lands (TASK-594): saved, nothing changed, the
+ * confirm step again when only the reason was refused, or the card with the refused fields and
+ * the draft echoed. The reason never travels.
+ */
+export function fiscalRedirect(
+  iso2: string,
+  draft: FiscalDraft,
+  result: FiscalCorrectionResult,
+): string {
+  if (result.ok) return settled(iso2, result, "fiscal");
+  if (result.reason !== "invalid") return unreached(iso2, result.reason);
+  const params = fiscalDraftParams(draft);
+  if (
+    result.fields.length > 0 &&
+    result.fields.every((field) => field === "reason")
+  ) {
+    params.set("fiscalStep", "check");
+  }
+  params.set("refused", "fiscal");
+  for (const field of result.fields) params.append("field", field);
+  return `${editPath(iso2)}?${params.toString()}`;
 }

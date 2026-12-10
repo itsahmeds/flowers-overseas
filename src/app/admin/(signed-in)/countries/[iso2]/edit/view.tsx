@@ -1,5 +1,5 @@
 /**
- * @purpose The country edit page's cards: the delivery form, its confirm step, the guide card and its confirm step, the read-only facts and "Not changed here"
+ * @purpose The country edit page's cards: the delivery form, its confirm step, the guide card and its confirm step, the VAT rate and supply model card and its confirm step, the read-only facts and "Not changed here"
  * @spec 012b
  *
  * Spec 012b §2.9, AC-24 (TASK-305), drawn on `docs/design/wireframes/admin-country-edit-*.dc.html`.
@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 
 import type { CountryOperations } from "@/config/countries";
 import { type CountryDetailView, adminT } from "@/modules/admin";
+import { supplyModels } from "@/modules/geo";
 import { formatPercentBp } from "@/modules/i18n";
 import {
   AdminCheckboxGroup,
@@ -47,7 +48,17 @@ import {
   daysText,
   weekdayName,
 } from "../../status";
-import { saveCountryOperationsAction, setCountryGuideAction } from "./actions";
+import { type FiscalChange, type FiscalDraft } from "../fiscal";
+import {
+  FiscalConfirm,
+  VatPercentField,
+  fiscalConfirmTitle,
+} from "../fiscal-view";
+import {
+  correctCountryFiscalAction,
+  saveCountryOperationsAction,
+  setCountryGuideAction,
+} from "./actions";
 import {
   type OperationField,
   type OperationsDraft,
@@ -561,54 +572,144 @@ export function ReadOnlyFacts({
   );
 }
 
-/** "Not changed here": the VAT rate, the supply model and the country page, read only. */
-export function FixedCard({
+/**
+ * The VAT rate and supply model, for `country.status` (admin): a GET to this page whose confirm
+ * step shows the rate as a percentage with its basis points before the save (TASK-594).
+ */
+export function FiscalCard({
+  country,
+  draft,
+  errors,
+}: {
+  readonly country: CountryDetailView;
+  readonly draft: FiscalDraft;
+  readonly errors: readonly string[];
+}): ReactElement {
+  return (
+    <AdminCard title={adminT("admin.countries.edit.fiscal.title")}>
+      <form
+        method="get"
+        action={editPath(country.iso2)}
+        className="grid gap-[12px]"
+      >
+        <AdminQuiet>{adminT("admin.countries.edit.fiscal.body")}</AdminQuiet>
+        <input type="hidden" name="fiscalStep" value="check" />
+        <VatPercentField
+          id="edit-vat"
+          value={draft.vatPercent}
+          error={errors.includes("vatRateBp")}
+        />
+        <AdminRadioGroup
+          id="edit-supply"
+          legend={adminT("admin.countries.fiscal.supply")}
+          name="supplyModel"
+          choices={supplyModels.map((model) => ({
+            value: model,
+            label: adminT(`admin.countries.supply.${model}`),
+          }))}
+          checked={draft.supplyModel}
+          error={
+            errors.includes("supplyModel")
+              ? adminT("admin.countries.fiscal.errorSupply")
+              : undefined
+          }
+        />
+        <div>
+          <AdminButton tone="ghost">
+            {adminT("admin.countries.fiscal.check")}
+          </AdminButton>
+        </div>
+      </form>
+    </AdminCard>
+  );
+}
+
+/** The correction's confirm step, in its own card like the other two (TASK-594). */
+export function FiscalReview({
   country,
   name,
+  change,
+  draft,
+  reasonRefused,
 }: {
   readonly country: CountryDetailView;
   readonly name: string;
+  readonly change: FiscalChange;
+  readonly draft: FiscalDraft;
+  readonly reasonRefused: boolean;
+}): ReactElement {
+  return (
+    <div className="max-w-[720px]">
+      <AdminCard title={fiscalConfirmTitle(name)}>
+        <FiscalConfirm
+          country={country}
+          change={change}
+          draft={draft}
+          action={correctCountryFiscalAction}
+          backPath={editPath(country.iso2)}
+          reasonRefused={reasonRefused}
+        />
+      </AdminCard>
+    </div>
+  );
+}
+
+/**
+ * "Not changed here": the country page, and, for a viewer without `country.status`, the VAT rate
+ * and supply model read only (`fiscal`).
+ */
+export function FixedCard({
+  country,
+  name,
+  fiscal,
+}: {
+  readonly country: CountryDetailView;
+  readonly name: string;
+  readonly fiscal: boolean;
 }): ReactElement {
   const notSet = adminT("admin.countries.facts.notSet");
+  const fiscalItems = [
+    {
+      key: "vat",
+      label: adminT("admin.countries.facts.vatRate"),
+      value:
+        country.vatRateBp === null ? (
+          <AdminChip tone="bad">{notSet}</AdminChip>
+        ) : (
+          <>
+            {formatPercentBp(country.vatRateBp, "en")}{" "}
+            <AdminCode>
+              {adminT("admin.countries.facts.vatRateCode", {
+                value: String(country.vatRateBp),
+              })}
+            </AdminCode>
+          </>
+        ),
+    },
+    {
+      key: "supply",
+      label: adminT("admin.countries.facts.supplyModel"),
+      value: (
+        <>
+          {country.supplyModel === "principal" ||
+          country.supplyModel === "agent" ? (
+            adminT(`admin.countries.supply.${country.supplyModel}`)
+          ) : (
+            <AdminChip tone="bad">{notSet}</AdminChip>
+          )}{" "}
+          <AdminSecondLine>
+            {adminT("admin.countries.facts.supplyNote")}
+          </AdminSecondLine>
+        </>
+      ),
+    },
+  ];
   return (
     <AdminCard title={adminT("admin.countries.edit.fixed.title")}>
       <AdminKeyValues
         variant="tight"
         items={[
-          {
-            key: "vat",
-            label: adminT("admin.countries.facts.vatRate"),
-            value:
-              country.vatRateBp === null ? (
-                <AdminChip tone="bad">{notSet}</AdminChip>
-              ) : (
-                <>
-                  {formatPercentBp(country.vatRateBp, "en")}{" "}
-                  <AdminCode>
-                    {adminT("admin.countries.facts.vatRateCode", {
-                      value: String(country.vatRateBp),
-                    })}
-                  </AdminCode>
-                </>
-              ),
-          },
-          {
-            key: "supply",
-            label: adminT("admin.countries.facts.supplyModel"),
-            value: (
-              <>
-                {country.supplyModel === "principal" ||
-                country.supplyModel === "agent" ? (
-                  adminT(`admin.countries.supply.${country.supplyModel}`)
-                ) : (
-                  <AdminChip tone="bad">{notSet}</AdminChip>
-                )}{" "}
-                <AdminSecondLine>
-                  {adminT("admin.countries.facts.supplyNote")}
-                </AdminSecondLine>
-              </>
-            ),
-          },
+          ...(fiscal ? fiscalItems : []),
           {
             key: "countryPage",
             label: adminT("admin.countries.facts.countryPage"),
@@ -620,9 +721,11 @@ export function FixedCard({
           },
         ]}
       />
-      <p>
-        <AdminQuiet>{adminT("admin.countries.edit.fixed.fiscal")}</AdminQuiet>
-      </p>
+      {fiscal ? (
+        <p>
+          <AdminQuiet>{adminT("admin.countries.edit.fixed.fiscal")}</AdminQuiet>
+        </p>
+      ) : null}
       <p>
         <AdminQuiet>
           {adminT("admin.countries.edit.fixed.countryPage")}

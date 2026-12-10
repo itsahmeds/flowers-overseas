@@ -4050,9 +4050,13 @@
           "confirmUp": "Publish it",
           "refused": "Not saved: {country}’s country page would have no guide and no delivery."
         },
+        "fiscal": {
+          "title": "VAT rate and supply model",
+          "body": "Correct a value set at go-live. You see the change as a percentage before it is saved."
+        },
         "fixed": {
           "title": "Not changed here",
-          "fiscal": "VAT rate and supply model: set once in the go-live check. Changing a value already set is not built yet.",
+          "fiscal": "VAT rate and supply model: only an admin can change them.",
           "countryPage": "Country page: set in countries.ts for now. It gets a switch once the database has a column for it."
         }
       },
@@ -4112,16 +4116,21 @@
       },
       "fiscal": {
         "title": "The accountant’s answer",
-        "note": "Shown only while a value is missing. Once both are set, this form is gone.",
-        "vat": "VAT rate, in basis points",
-        "vatHint": "For example 800 for 8 %. A whole number from 0 to 10000.",
+        "note": "Shown only while a value is missing. Once both are set, change them on Edit delivery and guide.",
+        "vat": "VAT rate, in percent",
+        "vatHint": "For example 23 or 8.5. From 0 to 100, with at most two decimals.",
         "supply": "Supply model",
         "reason": "Reason",
         "reasonHint": "Name the accountant’s answer: who, when, where it is recorded. Required, and stored on the audit row.",
         "save": "Save",
+        "check": "Check the values",
+        "confirm": {
+          "title": "Save {country}’s VAT rate and supply model?",
+          "body": "Check the rate as a percentage before saving. Orders already placed keep the rate they were charged at, and saved prices keep the rate they were saved with."
+        },
         "saved": "Saved. The go-live check has been read again.",
-        "alreadySet": "That value is already set, so nothing changed. Changing it comes after the first sale.",
-        "errorVat": "Enter a whole number from 0 to 10000.",
+        "alreadySet": "That value is already set, so nothing changed. Change it on Edit delivery and guide.",
+        "errorVat": "Enter a percentage from 0 to 100, such as 23 or 8.5.",
         "errorSupply": "Choose principal or agent.",
         "errorReason": "Name the accountant’s answer."
       },
