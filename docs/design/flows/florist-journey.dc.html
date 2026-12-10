@@ -182,6 +182,14 @@
         <div class="thumb"><div class="ink"></div><span>No florist: FO-7K2M-9QXA · Warszawa · Thu 8 Oct</span><div class="box">Cancels automatically at 16:40 Warsaw time unless you act.</div><div class="box">1 declined · 2 no answer · 3 declined</div><div class="row2"><div class="box" style="flex:1">Reroute → step 06</div><div class="box" style="flex:1">Cancel → B5, full refund</div></div></div>
         <dl class="meta"><dt>Decision</dt><dd>Phone a florist and reroute to them (spec 020a's Reroute dialog calls <code>manualReroute</code>), cancel, or let the window run out. The admin side is drawn in <code>flows/admin-order-actions.dc.html</code>.</dd><dt>Grace window</dt><dd>Due today: 2 hours. Not due today: until 10:00 destination time the next morning (21:00 → 10:00; 06:00 → 10:00 the same day). Both end by the routing deadline (16-2). With <code>routing.auto</code> off, nothing cancels automatically.</dd><dt>Trust</dt><dd><span class="trust">The buyer has paid; a cancel refunds in full, and B5 says only “We could not deliver this order. We have refunded {amount}.”</span></dd><dt>Spec</dt><dd>016 A1, B5, AC-10 to AC-13, AC-35 · <code>email-founder-*</code></dd></dl>
       </div>
+      <!-- d1210:begin -->
+      <div class="step">
+        <header><span class="i">12</span><b>I cannot deliver this order (the florist)</b></header>
+        <code>…/orders/{id} → …/orders/{id}/cannot-deliver (POST, reason) → order.no_partner_available (before delivery) or order.delivery_failed (out for delivery)</code>
+        <div class="thumb"><div class="ink"></div><span>Amber Hour · In progress</span><div class="box">Out for delivery · I cannot deliver this order</div><span>Why can you not deliver it?</span><div class="box">Four reasons, one required · Yes, I cannot deliver it</div><div class="row2"><div class="box" style="flex:1">Before delivery: This order is no longer yours.</div><div class="box" style="flex:1">Out for delivery: Thank you. We will call you about a new delivery.</div></div><div class="acc"></div></div>
+        <dl class="meta"><dt>Decision</dt><dd>Say so from the order page with a reason, instead of phoning. Shown in accepted, paid, in_production and out_for_delivery; not in routed (Decline is the way out) nor delivered.</dd><dt>Then</dt><dd>Before delivery the assignment is withdrawn and the order joins step 11. Out for delivery, the founder calls the florist about a new delivery.</dd><dt>Trust</dt><dd><span class="trust">The buyer sees nothing new. The withdrawn page shows no recipient detail.</span></dd><dt>Drawn</dt><dd><code>wireframes/florist-inbox-desktop.dc.html</code> and <code>-mobile</code>, block d1210 (proposed copy marked there).</dd><dt>Spec</dt><dd>011 §14 A-orchestrator-2026-12-10h</dd></dl>
+      </div>
+      <!-- d1210:end -->
     </div>
     </div>
 
