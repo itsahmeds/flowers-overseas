@@ -40,6 +40,9 @@ const server = await probeLocalServer();
 /** The last version before the build role; `--down --to` it leaves `0018` unapplied. */
 const BEFORE_BUILD_ROLE = "0017";
 const BUILD_ROLE_VERSION = "0018";
+/** What the runner prints for the build-role file it applied or rolled back. */
+const APPLIED_UP = "ok 0018_catalogue_build_role.sql";
+const APPLIED_DOWN = "ok 0018_catalogue_build_role.down.sql";
 
 /** How long a staged runner may take to reach the point the case waits for. */
 const REACH_TIMEOUT_MS = 120_000;
@@ -231,8 +234,15 @@ describe.skipIf(server.url === undefined)(
         () => started(secondUrl),
       );
 
-      expect(ranA).toMatchObject({ ok: true });
-      expect(ranB).toMatchObject({ ok: true });
+      // `toEqual` on the whole outcome, so a red run prints the runner's own error message.
+      expect(ranA).toEqual({
+        ok: true,
+        stdout: expect.stringContaining(APPLIED_UP),
+      });
+      expect(ranB).toEqual({
+        ok: true,
+        stdout: expect.stringContaining(APPLIED_UP),
+      });
       expect(await buildRoleCount()).toBe(1);
       expect(await hasBuildRoleVersion(first.sql)).toBe(true);
       expect(await hasBuildRoleVersion(second)).toBe(true);
@@ -256,8 +266,14 @@ describe.skipIf(server.url === undefined)(
         () => started(first.url, ["--down", "--to", BEFORE_BUILD_ROLE]),
       );
 
-      expect(ranUp).toMatchObject({ ok: true });
-      expect(ranDown).toMatchObject({ ok: true });
+      expect(ranUp).toEqual({
+        ok: true,
+        stdout: expect.stringContaining(APPLIED_UP),
+      });
+      expect(ranDown).toEqual({
+        ok: true,
+        stdout: expect.stringContaining(APPLIED_DOWN),
+      });
       expect(await buildRoleCount()).toBe(1);
       expect(await hasBuildRoleVersion(second)).toBe(true);
       expect(await hasBuildRoleVersion(first.sql)).toBe(false);
