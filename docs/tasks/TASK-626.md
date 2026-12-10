@@ -1,0 +1,50 @@
+# TASK-626 — Cookie banner links the privacy page; footer baselines with the legal links
+
+Row: `TASKS.md` → TASK-626. This brief is the task's long form: the row keeps a link and one
+sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it with
+`pnpm tasks:brief TASK-626`; keep it current by editing this file, not the row.
+
+## Binding
+
+Founder, 2026-12-10 overnight: "test everything... check for bugs... fix them" and "log all the issues, you will also fix them as well". The orchestrator wrote this row from the sweep finding(s) below under the blanket approval of 2026-10-31 (recorded as delegated). Re-prove each finding on current main first; if it is not real, say so in ## Result and stop.
+
+#### DEC-2b: after the legal pages went live, the cookie banner still lacks the privacy link and the footer baselines are stale
+- Severity: P2
+- Where: `src/modules/ui/consent/ConsentBanner.tsx:42` calls `consentView` without `privacyHref`, so the banner keeps the "who runs this site" sentence that spec 041 §2 says gives way to the privacy link once the page exists. The footer now lists Imprint, Terms and Privacy on every page, so footer and full-page visual baselines need refreshing.
+- Fix: pass the localised privacy href when `isTraderIdentityComplete()` (unit test red before); refresh the moved baselines through `.github/workflows/visual-baselines.yml`, looking at each image.
+- Found by: TASK-624 fixer (PR 831).
+
+Each fix gets a test that is red before and green after. Work order `.claude/state/wo-1208.md`. Only touch: `src/modules/ui/consent/ConsentBanner.tsx` and its unit test, the visual baselines the footer change moves and the visual manifest, `docs/tasks/TASK-626.md`, the TASK-626 row.
+
+## Read
+
+- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
+- `docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches
+- (the two or three files the deliverable actually touches)
+
+## Carry-forwards
+
+One dated bullet per `/review`, newest last.
+
+- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+
+## Escalations
+
+One dated bullet per escalation: the question, who it went to, the answer or `open`.
+
+_None recorded._
+
+## Progress
+
+One line per coherent step, newest last, written by the agent doing the work and pushed with
+the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
+here.
+
+_Not started._
+
+## Result
+
+What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
+(budgets, counts), and anything handed to a later task.
+
+_Pending._
