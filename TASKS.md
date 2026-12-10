@@ -603,7 +603,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-620 | Polish label and nav overflow, checkout error summary refresh, baseline runbook | 010-checkout | 1 | done | frontend-implementer | [#822](https://github.com/itsahmeds/flowers-overseas/pull/822) | — | Brief: `docs/tasks/TASK-620.md`. Overnight sweep 2026-12-10 finding UI-9. |
 | TASK-621 | Align not-found tests with the TASK-617 rulings | 041-trust-help-legal-pages | 1 | done | frontend-implementer | [#825](https://github.com/itsahmeds/flowers-overseas/pull/825) | — | Brief: `docs/tasks/TASK-621.md`. Overnight sweep 2026-12-10 finding NF-1. |
 | TASK-622 | Admin path out of the public CSP module | 012-admin-v0 | 1 | done | backend-implementer | [#827](https://github.com/itsahmeds/flowers-overseas/pull/827) | [#827](https://github.com/itsahmeds/flowers-overseas/pull/827) | Brief: `docs/tasks/TASK-622.md`. Overnight sweep 2026-12-10 finding SEC-6b. |
-| TASK-623 | Invoice email credit-note test no longer flakes on the order reference | 018-tracking-account | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-623.md`. Overnight sweep 2026-12-10 finding FLAKE-1. |
+| TASK-623 | Invoice email credit-note test no longer flakes on the order reference | 018-tracking-account | 1 | in_review | backend-implementer | — | [#829](https://github.com/itsahmeds/flowers-overseas/pull/829) | Brief: `docs/tasks/TASK-623.md`. Overnight sweep 2026-12-10 finding FLAKE-1. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.

@@ -40,11 +40,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: assertion narrowed to the formatted full amount, cheap gates green, PR #829 open; next is CI on the head.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#829](https://github.com/itsahmeds/flowers-overseas/pull/829). FLAKE-1 is real: T-37 in `tests/integration/invoice-email.test.ts` asserted `not.toContain("149")`, and the email also prints the random order reference (eight Crockford digits from a UUID), which sometimes contains those digits (red in PR 822). The assertion now checks that `formatMoney({ amountMinor: 14900, currency: "PLN" }, "en-gb")` is absent, normalised (NBSP/NNBSP to space) the same way as the 50 PLN `toContain` above it. A planted full amount renders through the same formatter and locale, so it still fails. A throwaway unit probe, deleted after it ran, showed the old check red and the new one green on a reference `FO-1490-…`, and the new check red on a planted `PLN 149.00`. Tests added: none (one integration assertion narrowed). Integration not run locally (no DB, by work order); CI runs it. typecheck, lint and format:check all exit 0. No build slot taken. Nothing handed on.
