@@ -18,7 +18,7 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | [Routes: shop](codebase-map/routes-shop.md) | Public pages under `src/app/[locale]/`: shop, product, info, header slots | 116 |
 | [Routes: buyer](codebase-map/routes-buyer.md) | Checkout, account, tracking and review routes under `src/app/[locale]/` | 87 |
 | [Routes: admin content](codebase-map/routes-admin-content.md) | Admin CMS sections: blog, catalogue, countries, media, feeds, translations | 48 |
-| [Routes: admin operations](codebase-map/routes-admin.md) | Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in | 117 |
+| [Routes: admin operations](codebase-map/routes-admin.md) | Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in | 118 |
 | [Routes: platform](codebase-map/routes-platform.md) | API, vendor portal, dev pages, sitemaps, feeds and the root layout files | 86 |
 | [Scripts](codebase-map/scripts.md) | `scripts/*.ts` with the `pnpm` script that runs each | 75 |
 
@@ -26,7 +26,7 @@ with its purpose and owning spec, so you can open the two or three files the tas
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 717 |
+| `tests/unit/` | 719 |
 | `tests/integration/` | 180 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 107 |
