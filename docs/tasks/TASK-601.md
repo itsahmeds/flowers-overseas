@@ -41,7 +41,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: red test `tests/unit/notifications/mail-capture-store.test.ts` (4 of 6 red on main), store moved to `globalThis` under `Symbol.for`, 6 of 6 green; cheap gates green. Next: PR, `qa:sweep` run.
 
 ## Result
 

@@ -19,14 +19,14 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | [Routes: buyer](codebase-map/routes-buyer.md) | Checkout, account, tracking and review routes under `src/app/[locale]/` | 87 |
 | [Routes: admin content](codebase-map/routes-admin-content.md) | Admin CMS sections: blog, catalogue, countries, media, feeds, translations | 46 |
 | [Routes: admin operations](codebase-map/routes-admin.md) | Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in | 115 |
-| [Routes: platform](codebase-map/routes-platform.md) | API, vendor portal, dev pages, sitemaps, feeds and the root layout files | 86 |
+| [Routes: platform](codebase-map/routes-platform.md) | API, vendor portal, dev pages, sitemaps, feeds and the root layout files | 85 |
 | [Scripts](codebase-map/scripts.md) | `scripts/*.ts` with the `pnpm` script that runs each | 75 |
 
 ## Test layers (`tests/`)
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 707 |
+| `tests/unit/` | 704 |
 | `tests/integration/` | 180 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 107 |

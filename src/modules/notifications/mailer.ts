@@ -9,7 +9,9 @@
  *    names Resend's endpoint. Errors carry the HTTP status and never the address or the body.
  *  - `capturingMailer` — keeps the last messages in process memory, in `development`, `test` and
  *    `preview`. The e2e suite reads them through `GET /api/internal/mail-capture`, which is behind
- *    `INTERNAL_CRON_SECRET` and refused in `production` and `staging`.
+ *    `INTERNAL_CRON_SECRET` and refused in `production` and `staging`. The store lives on
+ *    `globalThis` (TASK-601): Next can load this module twice in one process (a server action
+ *    and a route handler on separate module graphs), and both copies must see one store.
  *
  * Which one runs is `mailerConfig()` in `src/lib/env.auth.ts` (`MAILER`, else the environment's
  * default). `MailMessageSchema` carries a **tag** from a closed registry: `admin_sign_in` here;
@@ -283,19 +285,40 @@ export interface CapturedMail extends MailMessage {
 /** How many messages the capturing mailer keeps; older ones are dropped first. */
 export const CAPTURE_LIMIT = 50;
 
-const captured: CapturedMail[] = [];
-
 /** How many keys the capturing mailer remembers. */
 const KEY_LIMIT = 1_000;
 
 /** Resend's idempotency window: a key is remembered 24 hours. */
 const IDEMPOTENCY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-/** The capturing mailer's memory of keys: the body it was first used with, and its reference. */
-const keys = new Map<
-  string,
-  { readonly body: string; readonly providerRef: string; readonly at: number }
->();
+/**
+ * The capturing mailer's memory: the kept messages, and each key's first body and reference.
+ */
+interface CaptureStore {
+  readonly captured: CapturedMail[];
+  readonly keys: Map<
+    string,
+    { readonly body: string; readonly providerRef: string; readonly at: number }
+  >;
+}
+
+/**
+ * The registered Symbol the store lives under on `globalThis` (TASK-601). `Symbol.for`, not
+ * `Symbol`: a second copy of this module must find the first copy's key.
+ */
+const STORE_KEY = Symbol.for("flowers-overseas.mail-capture-store");
+
+/**
+ * The one store of this process, created at the capturing mailer's first use. Only
+ * `capturingMailer` calls this, so the Resend path never creates it.
+ */
+function captureStore(): CaptureStore {
+  const holder = globalThis as typeof globalThis & {
+    [STORE_KEY]?: CaptureStore;
+  };
+  holder[STORE_KEY] ??= { captured: [], keys: new Map() };
+  return holder[STORE_KEY];
+}
 
 /** The fields Resend compares for a repeated key. */
 function bodyOf(message: MailMessage): string {
@@ -318,11 +341,15 @@ export interface CapturingMailer extends Mailer {
   clear(): void;
 }
 
-/** The in-process mailer. Every instance shares one store, so the route reads what a send wrote. */
+/**
+ * The in-process mailer. Every instance, in every copy of this module, shares one store, so the
+ * route reads what a send wrote.
+ */
 export function capturingMailer(
   from: string,
   marketingFrom: string = from,
 ): CapturingMailer {
+  const { captured, keys } = captureStore();
   return {
     send(input) {
       const message = MailMessageSchema.parse(input);
