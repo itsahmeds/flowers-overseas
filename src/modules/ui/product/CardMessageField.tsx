@@ -53,8 +53,6 @@ export interface CardMessageFieldProps {
    */
   readonly note?: string;
   readonly noteClassName?: string;
-  /** The field's rows: the buy column draws four 38 px lines (`d1210`). */
-  readonly rows?: number;
   /** The id of the visible text that names the field (the step's legend). */
   readonly labelledBy: string;
   /** The limit in graphemes (`CARD_MESSAGE_MAX`). */
@@ -87,7 +85,6 @@ export function CardMessageField({
   name,
   note,
   noteClassName,
-  rows = 5,
   labelledBy,
   max,
   limit,
@@ -139,7 +136,8 @@ export function CardMessageField({
             setText(cut(value, max));
           }
         }}
-        rows={rows}
+        // Four 38 px lines, as the buy column draws them (`d1210`).
+        rows={4}
         value={text}
       />
       {note === undefined ? (

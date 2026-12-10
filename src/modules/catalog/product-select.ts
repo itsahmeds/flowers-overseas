@@ -20,7 +20,10 @@ import { productAlternatePaths, productSearchParams } from "./product";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
-/** The body fields the answer is built from; every other field is ignored. */
+/**
+ * The body fields the answer is built from, by their form names (`tier` and `date` are
+ * `PRODUCT_QUERY_KEYS`); every other field, the card message included, is stripped unread.
+ */
 const SelectFieldsSchema = z.object({
   locale: z.string().refine(isLocaleCode).optional(),
   countryIso: z.string().refine(isCountryIso2).optional(),
@@ -29,23 +32,14 @@ const SelectFieldsSchema = z.object({
   date: z.string().max(64).optional(),
 });
 
-/** The posted form's string fields, or none for a body that is not a form. */
+/** The posted form's fields, or none for a body that is not a form or is malformed. */
 async function postedFields(
   request: Request,
 ): Promise<z.infer<typeof SelectFieldsSchema>> {
   try {
-    const form = await request.formData();
-    const pick = (name: string): string | undefined => {
-      const value = form.get(name);
-      return typeof value === "string" ? value : undefined;
-    };
-    const parsed = SelectFieldsSchema.safeParse({
-      locale: pick("locale"),
-      countryIso: pick("countryIso"),
-      sku: pick("sku"),
-      tier: pick(PRODUCT_QUERY_KEYS[0]),
-      date: pick(PRODUCT_QUERY_KEYS[1]),
-    });
+    const parsed = SelectFieldsSchema.safeParse(
+      Object.fromEntries((await request.formData()).entries()),
+    );
     return parsed.success ? parsed.data : {};
   } catch {
     return {};

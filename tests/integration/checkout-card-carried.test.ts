@@ -28,6 +28,7 @@ import {
   draftTokenFromCookieHeader,
   loadDraft,
   nextDeliveryDate,
+  runCardStep,
   runRecipientStep,
   startCheckout,
 } from "@/modules/checkout";
@@ -211,6 +212,32 @@ async function stepTwoCard(
   return screen.lines.find((entry) => entry.position === line)?.card ?? null;
 }
 
+/**
+ * Step 2 of `line` sent as the buyer leaves it (the carried message, a sign-off), so the next
+ * line's step 2 opens: steps 2 come in line order (`firstIncompleteScreen`).
+ */
+async function keepCard(
+  connection: DraftConnection,
+  locale: Locale,
+  token: string,
+  line: number,
+  cardMessage: string,
+): Promise<void> {
+  const data = new FormData();
+  for (const [key, value] of Object.entries({
+    line: String(line),
+    cardMessage,
+    signAs: "Kasia",
+  })) {
+    data.append(key, value);
+  }
+  const outcome = await runCardStep(
+    { locale, token, connection, flags: OPEN, now: () => T0 },
+    data,
+  );
+  expect(outcome.kind).toBe("redirect");
+}
+
 /** Every payload the order and outbox tables hold, as text. */
 async function eventPayloads(tx: Tx): Promise<string> {
   const events = await tx<
@@ -272,10 +299,12 @@ describe.skipIf(server.url === undefined)(
             cardMessage: COMPOSED,
             signAs: "",
           });
+          await keepCard(connection, locale, token, 1, COMPOSED);
           expect(await stepTwoCard(connection, locale, token, 2)).toEqual({
             cardMessage: MESSAGE,
             signAs: "",
           });
+          await keepCard(connection, locale, token, 2, MESSAGE);
           // A line added without one opens with an empty field, as before.
           expect(await stepTwoCard(connection, locale, token, 3)).toBeNull();
 

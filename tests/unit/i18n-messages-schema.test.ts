@@ -724,6 +724,10 @@ describe("the shipped catalogues and manifests", () => {
     "planStatus.summary",
     "planStatus.summaryCity",
     "planStatus.track",
+    // TASK-627 (spec 009 §14 A-orchestrator-2026-12-10d clause 3): the line under the product
+    // page's card field, approved by the orchestrator under delegation; it waits here until its
+    // approval-ledger entry is recorded (the brief's Escalations).
+    "product.card.carried",
     "waitlist.link.confirmSubmit",
     "waitlist.link.confirmTitle",
     "waitlist.link.stopSubmit",

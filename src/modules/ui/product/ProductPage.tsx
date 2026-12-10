@@ -460,7 +460,6 @@ export function ProductPage({
                     name={CARD_MESSAGE_FIELD}
                     note={product("card.carried")}
                     noteClassName="text-ink-muted m-0 text-sm leading-[1.4]"
-                    rows={4}
                   />
                 </div>
               </fieldset>

@@ -354,6 +354,9 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "productSearchParams",
         // The language popup's per-locale paths of one product page (TASK-197).
         "productAlternatePaths",
+        // The no-JavaScript "Use this date" post's 303 to the product page (TASK-627).
+        "productSelectLocation",
+        "productSelectResponse",
         "writeProductExistenceSummary",
         // The product sitemap row's three reads (TASK-131): the bare URL's verdict, its
         // hreflang cluster (also the PDP head's, TASK-132) and the dated data behind its
@@ -652,6 +655,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       // The fee no selectable date avoids, for "from" figures (spec 024 AC-10; TASK-497).
       `${moduleDir}/pricing/unavoidable.ts`,
       `${moduleDir}/pricing/vat.ts`,
+      // The no-JavaScript "Use this date" post's 303 (spec 009 -12-10d clause 2; TASK-627).
+      `${moduleDir}/product-select.ts`,
       `${moduleDir}/product.ts`,
       // The PDP's JSON-LD over its view (spec 009 AC-18; TASK-130).
       `${moduleDir}/productSchema.ts`,

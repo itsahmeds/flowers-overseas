@@ -125,7 +125,9 @@ const CARD_PREVIEW_UTILITIES = [
   "max-md:order-first",
   "max-md:[field-sizing:content]",
   "max-md:supports-[field-sizing:content]:pb-[56px]",
-  "md:min-h-[190px]",
+  // The field's desktop floor: four 38 px lines in the buy column (spec 009 §14
+  // A-orchestrator-2026-12-10d, `product-desktop.dc.html` `d1210`; TASK-627), was 190 px.
+  "md:min-h-[152px]",
 ] as const;
 
 const SECTION_START = "/*\n * Spec 042 idea 2, the card preview";

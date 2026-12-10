@@ -3,8 +3,10 @@
  * and 5; spec 009 AC-14 / T-14, the network half; TASK-179).
  *
  *  - Typing into the card field mirrors the words into the printed-card preview, in four locales.
- *  - **The message goes nowhere:** while it is typed, no request is made whose URL or body carries
- *    it, the page's URL does not change, and the field has no `name`.
+ *  - **The message goes nowhere while it is typed:** no request is made whose URL or body carries
+ *    it and the page's URL does not change. The field is named `cardMessage` and belongs to the
+ *    buy form, so only a press of a buy control posts it (spec 009 §14 A-orchestrator-2026-12-10d,
+ *    AC-39; `tests/e2e/pdp-card-carried.spec.ts`; TASK-627).
  *  - The preview's line is set in Caveat, and only after the buyer types does the visible line
  *    change from the sample; one preview is visible at a time.
  *  - The 404 is the letter (the TASK-170 document, restyled), with its one `<h1>`.
@@ -31,7 +33,13 @@ for (const url of POLAND_PDPS) {
     await page.goto(url);
     const field = page.locator("#pdp-card-message");
     await expect(field).toBeVisible();
-    expect(await field.getAttribute("name")).toBeNull();
+    expect(await field.getAttribute("name")).toBe("cardMessage");
+    // In the buy form, which never submits by GET (spec 009 AC-39).
+    expect(
+      await field.evaluate(
+        (node) => (node as HTMLTextAreaElement).form?.method ?? null,
+      ),
+    ).toBe("post");
 
     // One card: the sample sentence and the words line, which is empty until the buyer types.
     const words = page.locator("[data-fo-card-text]");
