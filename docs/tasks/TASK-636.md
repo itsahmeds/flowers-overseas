@@ -56,3 +56,10 @@ PR 855 ships the slim bar only. `LanguagePopupIsland.tsx` renders `LanguageBar` 
 - `languagePopup.leadIn` needs the orchestrator's approval record (record-approval script); then drop it from `AWAITING_FOUNDER_REVIEW`.
 - The motion-10 CSS for `dialog[data-fo-language-popup]` in `src/app/globals.css` now matches nothing (outside this brief's "Only touch"); a later sweep can delete it with `tests/unit/motion-css.test.ts`.
 - `Esc` closes the bar from anywhere on the page, also while the phone Menu is open (one press closes both). Acceptable for a non-modal bar; revisit if the founder minds.
+
+PR 858 (part 2) flips `de` and `pl` to shown in `src/config/locales.data.ts`. Indexing stays off: machine drafts, noindex, out of hreflang and the sitemaps. Unit: the committed-registry pins move to four shown locales across 15 files (482 pass), and the English-only cases keep running under a fixture registry. Browser: `tests/e2e/language-popup.spec.ts` rewritten ((a) matrix, open/close/Esc/choose, AC-27 Brotli ≤ 3072 B), the bar's axe case in `tests/a11y/shell.spec.ts`, `tests/visual/language-bar.spec.ts` (1440, 390, close focused), and the consent-active first visit (bar, then sheet). Shown-locale pins also moved in links, footer, phone-chrome, header tab order and deferred-chunks (the bar chunk is now a paint chunk after LCP). Baselines come from `visual-baselines.yml`, not a local run.
+
+**Carry-forwards from part 2:**
+- `languagePopup.leadIn` is still in `AWAITING_FOUNDER_REVIEW`. The coordinator asked that no approval be recorded.
+- No migration for `locale.de`/`locale.pl` overlay rows (0068 seeded false). An untoggled switch follows the file, but a global-scope row toggled in /admin/flags would win.
+- `tests/unit/admin-scans.test.ts` fails on main (`src/config/cookies.ts` names `/admin`, since TASK-588). It is outside this task and needs its own row.
