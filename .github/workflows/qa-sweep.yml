@@ -208,7 +208,7 @@ jobs:
   # journey that flips a flag or places an order never moves another suite's ground. The people:
   # an owner (`admin` role), a staff member (`ops`) and two florists, each a member of one seeded
   # demo shop. Their addresses are `tests/support/qa-sweep.ts`'s `QA_PEOPLE`, restated below.
-  # One worker: the owner journey flips `checkout.open` for PL and turns it back, and no buyer
+  # One worker: the owner journey closes `checkout.open` for PL and opens it again, and no buyer
   # journey may run inside that window.
   journeys:
     name: journeys
@@ -254,11 +254,6 @@ jobs:
             echo "::error::expected one checkout.open row for PL to open, found $opened"
             exit 1
           fi
-          # The owner journey's ground: Germany's checkout switch, off, as the PL row was seeded.
-          PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d fo_qa -c \
-            "INSERT INTO feature_flag_scope (flag_key, scope, scope_ref, enabled)
-             VALUES ('checkout.open', 'country', 'DE', false)
-             ON CONFLICT (flag_key, scope, scope_ref) DO NOTHING"
           pnpm admin:grant --email qa.owner@example.com --name "QA Owner" --role admin
           pnpm admin:grant --email qa.staff@example.com --name "QA Staff" --role ops
           pnpm florists:demo-member add --email qa.florist.one@example.com --partner demo-pl-1

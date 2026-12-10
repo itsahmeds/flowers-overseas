@@ -15,7 +15,7 @@
  */
 import { type Page, expect, test } from "@playwright/test";
 
-import { PDP, press, text } from "../../support/checkout-e2e";
+import { PDP, expectScreen, press, text } from "../../support/checkout-e2e";
 import {
   NO_QA_ORIGIN,
   QA_ORIGIN,
@@ -23,6 +23,7 @@ import {
   detailsStep,
   orderCount,
   recipientStep,
+  reviewTotal,
 } from "../../support/qa-sweep";
 
 test.skip(QA_ORIGIN === undefined, NO_QA_ORIGIN);
@@ -30,7 +31,9 @@ if (QA_ORIGIN !== undefined) test.use({ baseURL: QA_ORIGIN });
 
 const LOCALE = "en";
 
-async function screen(page: Page): Promise<string | null> {
+/** The screen once the page has settled: for a refusal, where no new screen will arrive. */
+async function settledScreen(page: Page): Promise<string | null> {
+  await page.waitForLoadState("networkidle");
   return page.locator("[data-fo-checkout]").getAttribute("data-fo-checkout");
 }
 
@@ -46,11 +49,13 @@ async function toReview(
   await page.waitForLoadState("domcontentloaded");
   await recipientStep(page);
   await press(page, text(LOCALE, "checkout.action.toYourCard"));
+  await expectScreen(page, "card");
   await page.locator("#co-cardMessage").fill(message);
   await press(page, text(LOCALE, "checkout.action.toCard"));
+  await expectScreen(page, "details");
   await detailsStep(page, email);
   await press(page, text(LOCALE, "checkout.action.toReview"));
-  expect(await screen(page)).toBe("review");
+  await expectScreen(page, "review");
 }
 
 function reference(page: Page) {
@@ -90,7 +95,9 @@ test("a past delivery date posted for step 1 is refused (spec 010 AC-19)", async
     "the tampered date is the checked one",
   ).toHaveValue(yesterday);
   await press(page, text(LOCALE, "checkout.action.toYourCard"));
-  expect(await screen(page), "the step after a past date").toBe("recipient");
+  expect(await settledScreen(page), "the step after a past date").toBe(
+    "recipient",
+  );
 });
 
 test("a 200-grapheme card message in Arabic, Hebrew and emoji is kept whole; 201 is refused (spec 010 AC-10)", async ({
@@ -102,12 +109,14 @@ test("a 200-grapheme card message in Arabic, Hebrew and emoji is kept whole; 201
   await expect(page.locator("[data-fo-review]")).toContainText(exact.trim());
 
   // Back to the card step with one more grapheme.
-  const product = await page.goto(`/${LOCALE}/checkout?step=card`);
-  expect(product?.status()).toBe(200);
-  expect(await screen(page)).toBe("card");
+  const card = await page.goto(`/${LOCALE}/checkout?step=card`);
+  expect(card?.status()).toBe(200);
+  await expectScreen(page, "card");
   await page.locator("#co-cardMessage").fill(graphemes(201));
   await press(page, text(LOCALE, "checkout.action.toCard"));
-  expect(await screen(page), "the step after 201 graphemes").toBe("card");
+  expect(await settledScreen(page), "the step after 201 graphemes").toBe(
+    "card",
+  );
 });
 
 test("a currency cookie set mid-checkout changes neither the review's total nor the confirmation's (spec 010 AC-18, AC-15)", async ({
@@ -118,27 +127,29 @@ test("a currency cookie set mid-checkout changes neither the review's total nor 
   await toReview(page, buyerEmail("b-currency"));
   const review = page.locator("[data-fo-review]");
   const before = (await review.innerText()).trim();
+  const total = await reviewTotal(page);
   const url = new URL(QA_ORIGIN ?? "http://localhost:3100");
   for (const currency of ["GBP", "USD"]) {
     await context.addCookies([
       { name: "fo_currency", value: currency, domain: url.hostname, path: "/" },
     ]);
     await page.reload();
-    expect(await screen(page)).toBe("review");
+    await expectScreen(page, "review");
     expect(
       (await review.innerText()).trim(),
       `the review after fo_currency=${currency}`,
     ).toBe(before);
+    expect(
+      await reviewTotal(page),
+      `the total after fo_currency=${currency}`,
+    ).toBe(total);
   }
   await press(page, text(LOCALE, "checkout.demo.place"));
   await expect(reference(page)).toBeVisible();
-  const confirmed = (
-    await page.locator("[data-fo-purchase-total] bdi").first().innerText()
-  ).trim();
-  expect(
-    before,
-    "the review showed the total the confirmation states",
-  ).toContain(confirmed);
+  await expect(
+    page.locator("[data-fo-confirmation]"),
+    "the confirmation states the review's total",
+  ).toContainText(total);
 });
 
 test("the back button after placing, and placing again, make no second order (spec 010 AC-21)", async ({

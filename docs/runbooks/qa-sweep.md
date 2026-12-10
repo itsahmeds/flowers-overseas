@@ -23,8 +23,7 @@ Never `gh workflow run ci.yml`; this workflow does not touch `ci.yml`.
 | `journeys` | `tests/e2e/qa/` on one worker, desktop | 3100 with its own database `fo_qa` |
 | `summary` | every failed test with its file, project and first error line | none |
 
-The `journeys` database is migrated and seeded insert-only, `checkout.open` is on for PL and a
-`DE` row is added off for the owner journey. Four people are added: `qa.owner@example.com`
+The `journeys` database is migrated and seeded insert-only and `checkout.open` is on for PL. Four people are added: `qa.owner@example.com`
 (`admin`), `qa.staff@example.com` (`ops`), and two florists in the seeded demo shops `demo-pl-1`
 and `demo-pl-2`. The origin runs with `MAILER=capture` and random per-run keys; sign-in links are
 read from `GET /api/internal/mail-capture`. No request leaves the runner: payments stay in demo
@@ -38,7 +37,7 @@ mode, and the florist's delivery photo (R2) is skipped with its reason.
 | `buyer-edges.spec.ts` | A past date, a 200 and 201 grapheme card message in Arabic, Hebrew and emoji, a currency cookie mid-checkout, the back button after placing, a double submit |
 | `staff.spec.ts` | `ops` signs in by mailed link, finds the buyer's order on the desk, is offered no action on a demo order, and gets 403 on flags and users |
 | `florist.spec.ts` | A florist sends a test order, accepts it and marks it out for delivery; another shop's florist gets 404 |
-| `owner.spec.ts` | The owner opens Germany's demo checkout on `/admin/flags` and the product page follows without a deploy, then closes it |
+| `owner.spec.ts` | The owner closes Poland's demo checkout on `/admin/flags` and a buyer meets the closed state, then reopens it, without a deploy |
 | `anonymous.spec.ts` | Every admin and florist page redirects to sign-in; every admin, florist and internal mutation route refuses a POST with no session |
 
 Each journey skips outside the `journeys` job (`QA_E2E_BASE_URL` unset), so `ci.yml`'s e2e run

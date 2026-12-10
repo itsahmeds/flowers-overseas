@@ -176,6 +176,7 @@ export type BuyerLocale = keyof typeof SHOP;
 
 export interface PlacedOrder {
   readonly reference: string;
+  /** The total the review stated before placing. */
   readonly total: string;
 }
 
@@ -218,7 +219,7 @@ export async function detailsStep(page: Page, email: string): Promise<void> {
 /**
  * The demo checkout from a product page already open to its confirmation: sample recipient, first
  * open date, `message` on the card, `email` as the buyer. Returns the reference and the total the
- * confirmation printed.
+ * review stated.
  */
 export async function checkoutFromProduct(
   page: Page,
@@ -250,6 +251,7 @@ export async function checkoutFromProduct(
     "review",
   );
   await expect(page.locator("[data-fo-review]")).toContainText(options.message);
+  const total = await reviewTotal(page);
   await press(page, text(locale, "checkout.demo.place"));
   await expect(page).toHaveURL(new RegExp(`/${locale}/checkout/done$`, "u"));
   const done = page.locator("[data-fo-confirmation]");
@@ -258,12 +260,14 @@ export async function checkoutFromProduct(
     (await done.locator("[data-fo-reference]").first().textContent()) ?? "";
   const match = /FO-[0-9A-Z]{4}-[0-9A-Z]{4}/u.exec(reference);
   expect(match, "the confirmation's reference").not.toBeNull();
-  const total =
-    (await page
-      .locator("[data-fo-purchase-total] bdi")
-      .first()
-      .textContent()) ?? "";
-  return { reference: match?.[0] ?? "", total: total.trim() };
+  return { reference: match?.[0] ?? "", total };
+}
+
+/** The all-in total the review states (the summary panel's `[data-fo-total]`). */
+export async function reviewTotal(page: Page): Promise<string> {
+  const figure = page.locator("[data-fo-total] strong").first();
+  await expect(figure, "the review's total").toBeVisible();
+  return (await figure.innerText()).trim();
 }
 
 /** A demo order on the PL product page `path`, for the staff and edge journeys. */

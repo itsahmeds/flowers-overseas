@@ -1,13 +1,13 @@
 /**
  * QA sweep, persona (a): a buyer, in `en` and `de` (TASK-578, spec 001 §14 A15).
  *
- * Home page, the Poland shop, a product, a date, a card message, the demo order, the
+ * Home page, the links a buyer follows to a Poland product, a date, a card message, the demo order, the
  * confirmation, then the tracking page reached the way a buyer reaches it: the lookup form, the
  * link in the captured email, the page. Demo mode, because the origin has no payment key (the
  * placeholders), so "paid" here is the demo order's placement (spec 010 AC-2, AC-29); spec 018's
  * lookup (AC-8) and tracking page (AC-3) follow it.
  */
-import { type Page, expect, test } from "@playwright/test";
+import { type APIRequestContext, expect, test } from "@playwright/test";
 
 import { text } from "../../support/checkout-e2e";
 import {
@@ -26,15 +26,46 @@ if (QA_ORIGIN !== undefined) test.use({ baseURL: QA_ORIGIN });
 
 const LOCALES: readonly BuyerLocale[] = ["en", "de"];
 
-/** The first link matching `selector` on the page; fails with `what` when there is none. */
-async function hrefOf(
-  page: Page,
-  selector: string,
-  what: string,
-): Promise<string> {
-  const links = page.locator(selector);
-  expect(await links.count(), what).toBeGreaterThan(0);
-  return (await links.first().getAttribute("href")) ?? "";
+/**
+ * The shortest chain of links from `home` to a page under `product`, at most four clicks deep,
+ * walked breadth first over the served HTML (links naming the country first). The buyer then
+ * follows that chain in the browser. `[]` when no product page is reachable.
+ */
+async function clickPath(
+  request: APIRequestContext,
+  home: string,
+  product: string,
+  country: string,
+): Promise<readonly string[]> {
+  const locale = home.split("/")[1] ?? "";
+  const parent = new Map<string, string>([[home, ""]]);
+  let frontier = [home];
+  for (let depth = 0; depth < 4 && frontier.length > 0; depth += 1) {
+    const next: string[] = [];
+    for (const page of frontier.slice(0, 40)) {
+      const html = await (await request.get(page)).text();
+      const hrefs = [...html.matchAll(/href="(\/[^"#?]*)/gu)]
+        .map((match) => match[1] ?? "")
+        .filter((href) => href.startsWith(`/${locale}/`))
+        .toSorted(
+          (a, b) => Number(b.includes(country)) - Number(a.includes(country)),
+        );
+      for (const href of hrefs) {
+        if (parent.has(href)) continue;
+        parent.set(href, page);
+        if (href.startsWith(product)) {
+          const chain = [href];
+          for (let at = page; at !== ""; at = parent.get(at) ?? "") {
+            chain.unshift(at);
+          }
+          return chain;
+        }
+        next.push(href);
+      }
+    }
+    frontier = next;
+  }
+  return [];
 }
 
 for (const locale of LOCALES) {
@@ -45,41 +76,31 @@ for (const locale of LOCALES) {
     const shop = SHOP[locale];
     const email = buyerEmail(`a-${locale}`);
 
-    // Home, then the home's link to the Poland destination page, then that page's link to a
-    // product or to the shop root and one of its cards: each hop is a link on the page before.
-    const home = await page.goto(shop.home);
-    expect(home?.status(), shop.home).toBe(200);
-    await expect(page.locator("h1").first()).toBeVisible();
+    // Home to a Poland product page by links alone, each hop opened in the browser.
     const country = shop.root.split("/")[2] ?? "";
-    const destination = await hrefOf(
-      page,
-      `a[href^="/${locale}/"][href$="/${country}"]`,
-      `a link from ${shop.home} to the Poland page`,
+    const chain = await clickPath(
+      page.request,
+      shop.home,
+      shop.product,
+      country,
     );
-    const landing = await page.goto(destination);
-    expect(landing?.status(), destination).toBe(200);
-    if ((await page.locator(`a[href^="${shop.product}"]`).count()) === 0) {
-      const root = await hrefOf(
-        page,
-        `a[href^="${shop.root}"]`,
-        `a link from ${destination} to a product or the Poland shop`,
-      );
-      const listing = await page.goto(root);
-      expect(listing?.status(), root).toBe(200);
+    expect(
+      chain.length,
+      `a chain of links from ${shop.home} to a Poland product page`,
+    ).toBeGreaterThan(1);
+    for (const hop of chain) {
+      const response = await page.goto(hop);
+      expect(response?.status(), hop).toBe(200);
     }
-    const product = await hrefOf(
-      page,
-      `a[href^="${shop.product}"]`,
-      `a product link on ${page.url()}`,
-    );
-    const opened = await page.goto(product);
-    expect(opened?.status(), product).toBe(200);
+    await expect(page.locator("h1").first()).toBeVisible();
 
     // The demo order, through every step, with a card message.
     const message =
       locale === "de" ? "Alles Liebe aus der Ferne" : "With love from far away";
     const placed = await checkoutFromProduct(page, locale, { email, message });
-    expect(placed.total, "the confirmation's total").not.toBe("");
+    await expect(page.locator("[data-fo-confirmation]")).toContainText(
+      placed.total,
+    );
     await expect(page.locator("[data-fo-confirmation-recap]")).toContainText(
       message,
     );

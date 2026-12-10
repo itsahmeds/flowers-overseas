@@ -1,14 +1,17 @@
 /**
  * QA sweep, persona (e): the owner, with the `admin` role (TASK-578, spec 001 §14 A15).
  *
- * The owner opens the demo checkout for Germany on `/admin/flags` and the German shop's product
- * page gains its "Try a demo order" button without a deploy, then closes it and the button goes
- * (spec 012 AC-14; spec 010 AC-5, §5.4: a toggle refreshes that country's product pages within
- * 60 s). Germany, not Poland: the `checkout.open` row for `DE` exists only in the journeys job's
- * database (`qa-sweep.yml` adds it, off), so no other journey stands on it.
+ * The owner closes Poland's demo checkout on `/admin/flags`, and a buyer pressing "Try a demo
+ * order" on a Poland product page now lands on the "not taking orders" state; the owner opens it
+ * again and the same press starts a checkout. No deploy in between (spec 012 AC-14; spec 010
+ * AC-3, §5.4: the product page draws its button without a database and `checkoutMode()` decides
+ * at the start route, so the flag shows on the click). The file runs on the journeys job's one
+ * worker, so no buyer journey runs while Poland is closed, and the flag is turned back on in a
+ * `finally`.
  */
 import { type Page, expect, test } from "@playwright/test";
 
+import { PDP } from "../../support/checkout-e2e";
 import {
   NO_QA_ORIGIN,
   QA_ORIGIN,
@@ -19,71 +22,72 @@ import {
 test.skip(QA_ORIGIN === undefined, NO_QA_ORIGIN);
 if (QA_ORIGIN !== undefined) test.use({ baseURL: QA_ORIGIN });
 
-const ROOT = "/en/germany/flowers";
-const ENTRY = '[data-fo-pdp-entry] button[value="checkout"]';
-
 function switchFor(page: Page) {
   // The page draws the table for wide screens and the cards for narrow ones; one is visible.
   return page
     .locator(
-      'form:has(input[name="key"][value="checkout.open"]):has(input[name="scopeRef"][value="DE"]) button[role="switch"]',
+      'form:has(input[name="key"][value="checkout.open"]):has(input[name="scopeRef"][value="PL"]) button[role="switch"]',
     )
     .filter({ visible: true });
 }
 
-/** Flip Germany's `checkout.open` to `on` on `/admin/flags` and read the switch back. */
+/** Set Poland's `checkout.open` to `on` on `/admin/flags` and read the switch back. */
 async function flip(page: Page, on: boolean): Promise<void> {
   const flags = await page.goto("/admin/flags");
   expect(flags?.status(), "/admin/flags").toBe(200);
   const control = switchFor(page);
-  await expect(control, "the checkout.open switch for DE").toHaveCount(1);
-  await expect(control).toHaveAttribute("aria-checked", String(!on));
+  await expect(control, "the checkout.open switch for PL").toHaveCount(1);
+  if ((await control.getAttribute("aria-checked")) === String(on)) return;
   await control.click();
   await page.waitForLoadState("domcontentloaded");
   await expect(switchFor(page)).toHaveAttribute("aria-checked", String(on));
 }
 
-/** Whether the product page at `path` draws the demo button, read fresh each time. */
-async function entryCount(page: Page, path: string): Promise<number> {
-  const response = await page.goto(path);
-  expect(response?.status(), path).toBe(200);
-  return page.locator(ENTRY).count();
+/** The screen "Try a demo order" on the Poland product page leads to, for a fresh buyer. */
+async function screenAfterDemoPress(page: Page): Promise<string> {
+  const browser = page.context().browser();
+  if (browser === null) throw new Error("no browser");
+  const buyer = await browser.newContext({ baseURL: QA_ORIGIN ?? "" });
+  const tab = await buyer.newPage();
+  try {
+    const product = await tab.goto(PDP.en);
+    expect(product?.status(), PDP.en).toBe(200);
+    await tab.locator('[data-fo-pdp-entry] button[value="checkout"]').click();
+    await tab.waitForLoadState("domcontentloaded");
+    return (
+      (await tab
+        .locator("[data-fo-checkout]")
+        .getAttribute("data-fo-checkout")) ?? ""
+    );
+  } finally {
+    await buyer.close();
+  }
 }
 
-test("the owner opens Germany's demo checkout on /admin/flags and the product page follows without a deploy, then closes it (spec 012 AC-14; spec 010 AC-5)", async ({
+test("the owner closes Poland's demo checkout on /admin/flags and a buyer meets the closed state, then reopens it, without a deploy (spec 012 AC-14; spec 010 AC-3)", async ({
   page,
 }) => {
-  test.setTimeout(240_000);
-  const root = await page.goto(ROOT);
-  expect(root?.status(), ROOT).toBe(200);
-  const product =
-    (await page
-      .locator('main a[href^="/en/germany/product/"]')
-      .first()
-      .getAttribute("href")) ?? "";
-  expect(product, `a product card on ${ROOT}`).not.toBe("");
-  expect(await entryCount(page, product), "the demo button while closed").toBe(
-    0,
-  );
+  test.setTimeout(300_000);
+  expect(await screenAfterDemoPress(page), "while open").toBe("recipient");
 
   await signIn(page, "admin", QA_PEOPLE.owner);
-  await flip(page, true);
+  await flip(page, false);
   try {
     await expect
-      .poll(() => entryCount(page, product), {
-        message: "the demo button after opening Germany",
+      .poll(() => screenAfterDemoPress(page), {
+        message: "the screen after closing Poland",
         timeout: 90_000,
         intervals: [2_000, 5_000],
       })
-      .toBe(1);
+      .toBe("closed");
   } finally {
-    await flip(page, false);
+    await flip(page, true);
   }
   await expect
-    .poll(() => entryCount(page, product), {
-      message: "the demo button after closing Germany",
+    .poll(() => screenAfterDemoPress(page), {
+      message: "the screen after reopening Poland",
       timeout: 90_000,
       intervals: [2_000, 5_000],
     })
-    .toBe(0);
+    .toBe("recipient");
 });
