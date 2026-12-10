@@ -54,8 +54,8 @@ import { withAppliedUtilities } from "./support/applied-utilities.ts";
 import { SiteHeader } from "../../src/modules/ui/layout/SiteHeader.tsx";
 
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
-/** The locales the switcher offers: `de` and `pl` are hidden (spec 003 §14 A-founder-2026-10-14c). */
-const SHOWN: readonly string[] = ["en", "en-gb"];
+/** The locales the switcher offers: all four since TASK-636 showed `de` and `pl`. */
+const SHOWN: readonly string[] = ["en", "en-gb", "de", "pl"];
 
 /** Every site-link id the header draws, typed so `siteLink()` needs no cast. */
 const headerLinkIds: readonly SiteLinkId[] = [
@@ -288,8 +288,8 @@ describe("the rendered header (AC-7, AC-14)", () => {
       const model = MENUS[locale];
       expect(model?.panels.length, locale).toBe(6);
 
-      // Internal: the lockup, the switcher's sibling shown locales (`en`, `en-gb`; spec 003 §14
-      // A-founder-2026-10-14c), every link entry of the six panels and each featured card, the
+      // Internal: the lockup, the switcher's sibling shown locales (all four since TASK-636; spec
+      // 003 §14 A-founder-2026-10-14c), every link entry of the six panels and each featured card, the
       // Basket (spec 010 D10, TASK-349), `For florists` at the row's end (spec 011 AC-9, TASK-210),
       // and nothing else: no Send pill (Q-24d), no account item (A20), and since spec 045 §14
       // A-founder-2026-11-08a no search link (the field is a form; TASK-520).
@@ -403,12 +403,12 @@ describe("the rendered header (AC-7, AC-14)", () => {
     const html = strip(withoutMenu(render("en-gb")));
     expect(html).toContain("data-fo-header-switcher");
     expect(html).toContain('aria-current="page"');
-    expect([...html.matchAll(/<li>/g)]).toHaveLength(2);
-    // On a hidden locale's page, reached by URL, the same two entries and neither is current
-    // (spec 003 §14 A-founder-2026-10-14c clause 2).
-    const hidden = strip(withoutMenu(render("de")));
-    expect([...hidden.matchAll(/<li>/g)]).toHaveLength(2);
-    expect(hidden).not.toContain('aria-current="page"');
+    expect([...html.matchAll(/<li>/g)]).toHaveLength(SHOWN.length);
+    // `de` is shown since TASK-636: its page lists the same four, its own entry current. A hidden
+    // locale's page (no current entry) is `i18n-switcher-same-page.test.tsx`'s fixture case.
+    const german = strip(withoutMenu(render("de")));
+    expect([...german.matchAll(/<li>/g)]).toHaveLength(SHOWN.length);
+    expect(german).toContain('<span aria-current="page" lang="de">');
   });
 
   it("puts the switcher and the currency in the notice bar, not in the banner (§14 A4)", () => {

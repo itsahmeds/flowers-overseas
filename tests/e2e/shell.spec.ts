@@ -47,8 +47,8 @@ test.describe("`/` without JavaScript (AC-7 as restated)", () => {
         .first()
         .click();
     }
-    // `de` and `pl` are hidden (spec 003 §14 A-founder-2026-10-14c): English (UK) is the one
-    // other language the switcher offers.
+    // English (UK) is one of the other languages the switcher offers (all four shown since
+    // TASK-636).
     await expect(page).toHaveURL(/\/en-gb$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
   });

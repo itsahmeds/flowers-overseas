@@ -42,6 +42,7 @@ here.
 
 - 2026-12-10: re-proved I18N-5 on main `cbc4e3ee1`: no bar in `src/`, the island still rendered the modal `<dialog>`. Built the bar in `LanguagePopupIsland.tsx` (file names kept: the deferred set, budget and chunk scans name them), mounted after the skip link, lead-in key added, dialog keys removed. PR 855 (draft).
 - 2026-12-10: TASK-635 not merged on `origin/main`, so the `de`/`pl` flip is **not** in this PR. Next: the flip commit (below).
+- 2026-12-10: part 2 on `task/TASK-636-de-pl-shown` (TASK-635 merged as PR 854, crawl green in run 48573530600; bar merged as PR 855). `de`/`pl` `shown: true`, still noindex. Unit pins moved to the shown registry, English-only cases kept under fixtures; bar e2e (a) matrix, open/close/choose, AC-27 3 KB Brotli; axe case; visual spec for 390/1440. Next: baselines through `visual-baselines.yml`.
 
 ## Result
 

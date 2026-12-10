@@ -184,8 +184,8 @@ test.describe("T-52: the phone header (AC-47)", () => {
         const switcher = page.locator("[data-fo-menu-switcher] nav");
         await expect(switcher).toHaveAttribute("aria-label", "Change language");
         // T-52's Menu case (spec 004 §14 A-founder-2026-10-14e): the language links of
-        // `shownLocales()`, today English and English (UK), and no hidden locale.
-        await expect(switcher.locator("li")).toHaveCount(2);
+        // `shownLocales()`, all four launch locales since TASK-636.
+        await expect(switcher.locator("li")).toHaveCount(4);
         await expect(switcher.locator('[aria-current="page"]')).toHaveCount(1);
         expect(
           await switcher
@@ -193,7 +193,7 @@ test.describe("T-52: the phone header (AC-47)", () => {
             .evaluateAll((nodes) =>
               nodes.map((node) => node.getAttribute("hreflang")),
             ),
-        ).toEqual(["en"]);
+        ).toEqual(["en", "de", "pl"]);
         const currency = page.locator("[data-fo-menu-currency]");
         await expect(currency).toHaveText("GBP");
         await expect(currency).toHaveAttribute("aria-label", /GBP$/u);
@@ -219,10 +219,10 @@ test.describe("T-52: the phone header (AC-47)", () => {
             nodes.map((node) => node.getAttribute("data-fo-menu-item")),
           );
         expect(pages).toEqual(["for-florists"]);
-        // Every entry (all links out of context), those page links, the sibling shown locale and
-        // the help line (TASK-604: the count left For florists out).
+        // Every entry (all links out of context), those page links, the three sibling shown
+        // locales (TASK-636) and the help line (TASK-604: the count left For florists out).
         expect(heights.length).toBe(
-          (await items.count()) + pages.length + 1 + 1,
+          (await items.count()) + pages.length + 3 + 1,
         );
         for (const { href, height } of heights) {
           expect(height, href).toBeGreaterThanOrEqual(MIN_TARGET);

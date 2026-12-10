@@ -31,7 +31,7 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 111 |
 | `tests/a11y/` | 23 |
-| `tests/visual/` | 28 |
+| `tests/visual/` | 29 |
 | `tests/dev-os/` | 1 |
 | `tests/fixtures/` | 387 |
 | `tests/msw/` | 4 |

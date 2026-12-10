@@ -160,6 +160,17 @@ const fiveLocaleRegistry = localeRegistryOf([
   FAKE_FIFTH,
 ]);
 
+/** `en` and `en-gb` shown, `de` and `pl` hidden: the registry before TASK-636 showed them. */
+const englishOnly = localeRegistryOf(
+  staticLocaleRegistry
+    .list()
+    .map((locale) =>
+      locale.code === "de" || locale.code === "pl"
+        ? { ...locale, shown: false }
+        : locale,
+    ),
+);
+
 /**
  * Wrap a rendered document in a message provider **for this test environment only**.
  *
@@ -236,11 +247,21 @@ describe("the `[locale]` document (AC-6)", () => {
     expect(pl).toContain('dir="ltr"');
   });
 
-  it("serves no language gate where no other language can be offered: every page of the committed registry (spec 003 §14 A-founder-2026-10-19d)", async () => {
+  it("serves no language gate where no other language can be offered: every page of an English-only registry (spec 003 §14 A-founder-2026-10-19d)", async () => {
     for (const locale of ["en", "en-gb", "de", "pl"]) {
-      const html = await renderLocaleDocument(locale);
+      const html = await withLocaleRegistry(englishOnly, () =>
+        renderLocaleDocument(locale),
+      );
       expect(html, locale).toMatch(/<html [^>]*>/u);
       expect(html, locale).not.toContain("data-fo-locale-gate");
+    }
+  });
+
+  it("serves the gate pending on every launch page of the committed registry, where `de` and `pl` are shown (TASK-636)", async () => {
+    for (const locale of ["en", "en-gb", "de", "pl"]) {
+      expect(await renderLocaleDocument(locale), locale).toMatch(
+        /<html [^>]*data-fo-locale-gate="pending"[^>]*>/u,
+      );
     }
   });
 
@@ -275,7 +296,10 @@ describe("the `[locale]` document (AC-6)", () => {
   });
 
   it("renders the locale switcher on a hidden locale: the shown locales as links, not its own", async () => {
-    const html = await renderLocaleDocument("de");
+    // An English-only registry: `de` and `pl` hidden, as before TASK-636 showed them.
+    const html = await withLocaleRegistry(englishOnly, () =>
+      renderLocaleDocument("de"),
+    );
 
     // Spec 003 §14 A-founder-2026-10-14c clause 2: `/de` is reached by URL only. Its switcher
     // lists the shown locales (`en`, `en-gb`) as links, and neither the page's own hidden locale
@@ -575,11 +599,12 @@ describe("the AC-5 registry seam", () => {
     const candidates = await withLocaleRegistry(fiveLocaleRegistry, () =>
       popupCandidates(),
     );
-    // The fake fifth locale is `shown: true`; `de` and `pl` are hidden (spec 003 §14
-    // A-founder-2026-10-14c), so the shown three are the candidates.
+    // The fake fifth locale is `shown: true`, as are the four launch locales since TASK-636.
     expect(candidates.map((candidate) => candidate.code)).toEqual([
       "en",
       "en-gb",
+      "de",
+      "pl",
       "ar-xb",
     ]);
     const fifth = candidates.find((candidate) => candidate.code === "ar-xb");
@@ -595,7 +620,7 @@ describe("the AC-5 registry seam", () => {
     expect(html).toMatch(
       /data-fo-language-option="ar-xb" href="\/ar-xb" hrefLang="ar-XB" lang="ar-XB">/u,
     );
-    expect(popupCandidates()).toHaveLength(2);
+    expect(popupCandidates()).toHaveLength(4);
   });
 
   it("adds the fifth locale to `generateStaticParams` with no change under `src/app/`", async () => {

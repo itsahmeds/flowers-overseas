@@ -238,14 +238,13 @@ test.describe("the footer adds no client JavaScript (§14 A1)", () => {
 
     const footer = page.getByRole("contentinfo");
     await expect(footer).toBeVisible();
-    // The language list is plain links to the shown locales: navigation, not a handler. `/de` is
-    // reached by URL only and lists English and English (UK) (spec 003 §14 A-founder-2026-10-14c).
-    await expect(
-      footer.locator('nav[aria-label] a[href="/en-gb"]').first(),
-    ).toBeVisible();
-    await expect(footer.locator('nav[aria-label] a[href="/pl"]')).toHaveCount(
-      0,
-    );
+    // The language list is plain links to the shown locales: navigation, not a handler. `/de`
+    // lists the other three shown locales (all four shown since TASK-636).
+    for (const href of ["/en", "/en-gb", "/pl"]) {
+      await expect(
+        footer.locator(`nav[aria-label] a[href="${href}"]`).first(),
+      ).toBeVisible();
+    }
     await context.close();
   });
 });

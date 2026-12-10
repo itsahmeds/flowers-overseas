@@ -225,13 +225,18 @@ describe("a fifth locale is data (AC-31)", () => {
 
     expect(html).toContain('lang="fr" hrefLang="fr">Français</a>');
     expect(html).toContain('<span class="ms-1" data-beta="true">Beta</span>');
-    // `en` and `en-gb` are reviewed and `de`/`pl` are hidden (spec 003 §14
-    // A-founder-2026-10-14c), so exactly the one shown unreviewed locale is marked — **per
-    // switcher**. The header strip, the phone Menu and the footer each mount `LocaleSwitcher`, so
-    // the ratio is what this asserts, not the raw count.
+    // `en` and `en-gb` are reviewed; `de` and `pl` are shown machine drafts (TASK-636), so the
+    // three shown unreviewed locales are marked, French among them — **per switcher**. The header
+    // strip, the phone Menu and the footer each mount `LocaleSwitcher`, so the ratio is what this
+    // asserts, not the raw count.
     const switchers = html.match(/aria-label="Change language"/g)?.length ?? 0;
     expect(switchers).toBeGreaterThan(0);
-    expect(html.match(/data-beta="true"/g)).toHaveLength(switchers);
+    expect(html.match(/data-beta="true"/g)).toHaveLength(3 * switchers);
+    expect(
+      html.match(
+        /hrefLang="fr">Français<\/a><span class="ms-1" data-beta="true">/g,
+      ),
+    ).toHaveLength(switchers);
   });
 
   it("claims to be nobody's alternate while it is unreviewed", async () => {
@@ -386,8 +391,8 @@ describe("showing `de` again is data (AC-48)", () => {
     FLIP_WALK_TIMEOUT_MS,
   );
 
-  it("leaves the static registry hiding `de` afterwards", () => {
-    expect(staticLocaleRegistry.get("de")?.shown).toBe(false);
+  it("leaves the static registry as committed afterwards: `de` shown and not indexable", () => {
+    expect(staticLocaleRegistry.get("de")?.shown).toBe(true);
     expect(isLocaleIndexable("de")).toBe(false);
   });
 });

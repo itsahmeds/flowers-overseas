@@ -367,11 +367,11 @@ test.describe("AC-21: the shop is reachable, and links at nothing that is not", 
     // The per-locale bound above starts at the locale home. Since spec 003 §14 A16 `/` is one
     // permanent 308 to `/en` (a hop, not a click), and `/en`'s switcher links every **shown**
     // home — itself included as the current entry or not — so "≤3 from every locale home" still
-    // means "≤4 from `/`" for the locales a visitor is offered. `/de` and `/pl` are hidden (spec 003
-    // §14 A-founder-2026-10-14c clause 6): reached by URL only, and linked from no shown page.
+    // means "≤4 from `/`" for the locales a visitor is offered: all four since TASK-636 showed
+    // `de` and `pl` (spec 003 §14 A-orchestrator-2026-12-10c item 5).
     // Asserted as the exact set of homes, not "some links exist".
     const shown = shownLocales().map((locale) => locale.code);
-    expect(shown).toEqual(["en", "en-gb"]);
+    expect(shown).toEqual(["en", "en-gb", "de", "pl"]);
     const redirect = await request.get("/", { maxRedirects: 0 });
     expect(redirect.status(), "/").toBe(308);
     expect(redirect.headers()["location"]).toMatch(/\/en$/u);

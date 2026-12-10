@@ -101,9 +101,22 @@ function shownAll<T>(body: () => T): Promise<T> {
   return withLocaleRegistry(allShown, body);
 }
 
+/** `de` and `pl` hidden: the registry before TASK-636 showed them. */
+const englishOnly = localeRegistryOf(
+  LOCALES.map((locale) =>
+    locale.code === "de" || locale.code === "pl"
+      ? { ...locale, shown: false }
+      : locale,
+  ),
+);
+
+function english<T>(body: () => T): Promise<T> {
+  return withLocaleRegistry(englishOnly, body);
+}
+
 describe("LocaleSwitcher with this page's paths", () => {
   it("links each shown locale to the page itself, and the current locale is not a link", async () => {
-    const html = renderSwitcher("en", PAGES["product"]);
+    const html = await english(() => renderSwitcher("en", PAGES["product"]));
     expect(links(html)).toEqual({
       "en-GB": "/en-gb/poland/product/small-kindness",
     });
@@ -118,7 +131,9 @@ describe("LocaleSwitcher with this page's paths", () => {
   });
 
   it("links a locale with no such page to its home (the guide in German and Polish)", async () => {
-    expect(links(renderSwitcher("en-gb", PAGES["guide"]))).toEqual({
+    expect(
+      links(await english(() => renderSwitcher("en-gb", PAGES["guide"]))),
+    ).toEqual({
       en: "/en/send-flowers-to/poland",
     });
     expect(
@@ -137,7 +152,9 @@ describe("LocaleSwitcher with this page's paths", () => {
       fr: "/fr/fleurs",
       pl: "/pl/okazje",
     };
-    expect(links(renderSwitcher("en", paths))).toEqual({ "en-GB": "/en-gb" });
+    expect(links(await english(() => renderSwitcher("en", paths)))).toEqual({
+      "en-GB": "/en-gb",
+    });
     expect(links(await shownAll(() => renderSwitcher("en", paths)))).toEqual({
       "en-GB": "/en-gb",
       de: "/de",
@@ -146,8 +163,9 @@ describe("LocaleSwitcher with this page's paths", () => {
   });
 
   it("links the shown homes on a hidden locale's page, and marks no entry current (AC-46)", async () => {
-    // `/de` is reached by URL only: its switcher lists the shown locales and not the page's own.
-    const html = renderSwitcher("de");
+    // With `de` hidden, `/de` is reached by URL only: its switcher lists the shown locales and not
+    // the page's own.
+    const html = await english(() => renderSwitcher("de"));
     expect(links(html)).toEqual({ en: "/en", "en-GB": "/en-gb" });
     expect(html).not.toContain("aria-current");
     expect(html).not.toMatch(/lang="(?:de|pl)"/u);
@@ -176,19 +194,23 @@ describe("the three mounts draw the switcher the layout hands them", () => {
     );
   }
 
-  it("the utility strip and the phone menu", () => {
-    const html = inProvider(<SiteHeader locale="en" switcher={marker} />);
+  it("the utility strip and the phone menu", async () => {
+    const html = await english(() =>
+      inProvider(<SiteHeader locale="en" switcher={marker} />),
+    );
     const strip = html.split("data-fo-header-switcher")[1] ?? "";
     expect(strip).toContain('href="/en-gb/occasions/birthday"');
     // Twice in the header: the strip and the menu sheet, and never a British home link.
     expect(html.match(/href="\/en-gb\/occasions\/birthday"/gu)).toHaveLength(2);
     expect(html).not.toContain('href="/en-gb"');
-    // `de` and `pl` are hidden: no language link of theirs in any mount.
+    // `de` and `pl` hidden in this registry: no language link of theirs in any mount.
     expect(html).not.toMatch(/hrefLang="(?:de|pl)"/u);
   });
 
-  it("the footer language row", () => {
-    const html = inProvider(<SiteFooter locale="en" switcher={marker} />);
+  it("the footer language row", async () => {
+    const html = await english(() =>
+      inProvider(<SiteFooter locale="en" switcher={marker} />),
+    );
     const row = html.split("data-fo-footer-languages")[1] ?? "";
     expect(row).toContain('href="/en-gb/occasions/birthday"');
     expect(html).not.toContain('href="/en-gb"');

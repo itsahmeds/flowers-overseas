@@ -418,12 +418,14 @@ describe("the fixture-manifest flip (AC-24, no code change)", () => {
       indexable: isLocaleIndexable("de"),
     });
 
-    // The committed registry hides `de`: the same as the `shown: false` fixture.
-    expect(staticLocaleRegistry.get("de")?.shown).toBe(false);
+    // The committed registry shows `de` since TASK-636: the same as the `shown: true` fixture, so a
+    // reviewed German catalogue alone would make it indexable; the shipped one is all machine
+    // drafts and keeps it `noindex` (`i18n-fifth-locale.test.tsx`, the static registry afterwards).
+    expect(staticLocaleRegistry.get("de")?.shown).toBe(true);
     expect(await withInjected({ source }, answer)).toEqual({
       share: 0,
       beta: false,
-      indexable: false,
+      indexable: true,
     });
     expect(
       await withInjected({ locales: withDeShown(false), source }, answer),

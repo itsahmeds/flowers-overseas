@@ -70,8 +70,14 @@ describe("AC-34: locale.{code} over `shown`", () => {
     expect(hreflangCodes().includes("en-gb")).toBe(inHreflang);
   });
 
-  it("on offers a hidden launch locale", () => {
+  it("off hides a shown launch locale, and on offers it again", () => {
+    // `de` is shown in the file since TASK-636 (spec 003 §14 A-orchestrator-2026-12-10c item 5).
+    expect(codes(shownLocales())).toContain("de");
+    installSiteOverlay(
+      siteOverlayFromRows([{ key: "locale.de", enabled: false }]),
+    );
     expect(codes(shownLocales())).not.toContain("de");
+    expect(codes(launchLocales())).toContain("de");
     installSiteOverlay(
       siteOverlayFromRows([{ key: "locale.de", enabled: true }]),
     );
@@ -143,8 +149,20 @@ describe("migrations 0068 and 0069 seed the switch keys", () => {
       (flag) => flag.key,
     );
     expect([...seeded.keys()].sort()).toEqual([...registered].sort());
+    // Switches whose file value changed after 0068 seeded them. The seeded default is what the
+    // flag row shows nobody: an untoggled switch follows its file in the overlay and in
+    // `/admin/flags` alike (`overlayFileValue` first), so no migration follows a file flip.
+    const flippedSince: Readonly<Record<string, boolean>> = {
+      // TASK-636: `de` and `pl` shown (spec 003 §14 A-orchestrator-2026-12-10c item 5).
+      "locale.de": false,
+      "locale.pl": false,
+    };
     for (const key of registered) {
-      expect(seeded.get(key), key).toBe(overlayFileValue(key));
+      expect(seeded.get(key), key).toBe(
+        flippedSince[key] ?? overlayFileValue(key),
+      );
     }
+    expect(overlayFileValue("locale.de")).toBe(true);
+    expect(overlayFileValue("locale.pl")).toBe(true);
   });
 });
