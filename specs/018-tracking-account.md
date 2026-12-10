@@ -966,3 +966,11 @@ Status: approved by the orchestrator under the founder's delegation (2026-10-31)
 - **Ruling.** `/{locale}/account` and every page below it send `Referrer-Policy: strict-origin`. A `Referer` then names the origin only, so the emailed `t` in the confirm page's address never leaves in one, and the browser sends the page's real `Origin` on the sign-in `POST`, which the CSRF check needs. The same policy covers the admin confirm page and the florist surface (specs 011 and 012, same file).
 - **Unchanged.** The tracking routes (`track/[token]`, its photo and its calendar file) and the invoice route keep `no-referrer`, and so do the review pages (spec 022a), the monthly-plan pages (spec 049) and the basket-reminder routes (spec 034). Robots, cache and canonical rules of AC-12 are unchanged.
 - **Superseded.** AC-12's last sentence (now as above) and, for the account pages only, §8 "Security"'s "`Referrer-Policy: no-referrer` on token routes". T-12 reads AC-12 as amended.
+
+**A-orchestrator-2026-12-10b: the account currency setting waits for spec 008's currency screen (AC-53 and T-53 amended; no new AC or T id here).**
+Status: approved by the orchestrator under the founder's delegation (2026-10-31), on 2026-12-10; recorded as delegated, not the founder's words. Implemented by PR #789 (TASK-588; overnight sweep finding SITE-2).
+
+- **Problem.** AC-53 had saving a currency set `fo_currency`. Nothing in the site reads that cookie: spec 008 §13 Q9 put off the screen that would show prices in a chosen currency, and there is no currency switcher. A buyer who chose a currency on `account/details` saw no change anywhere.
+- **Ruling.** Until spec 008's currency screen ships, `account/details` shows no currency control. A preference saved earlier is kept (a hidden field carries it), and a save sets no `fo_currency` and deletes one an earlier save left. Checkout and its price stay as they are (price shown = price charged).
+- **When spec 008's screen ships.** The control comes back, and the saved preference sets `fo_currency` as AC-53 first said; that task restores T-53's cookie half.
+- **Superseded.** AC-53's sentence "Saving a currency sets `fo_currency` on that response" and T-53's "`fo_currency` only on that response", until then. The rest of AC-53 and T-53 stands.
