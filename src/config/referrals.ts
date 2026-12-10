@@ -20,6 +20,15 @@ export const REFERRAL_CODE_LENGTH = 8;
 /** A code after upper-casing; the migration's `referral_code_code_check` is the same pattern. */
 export const REFERRAL_CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]{8}$/u;
 
+/**
+ * The highest store-credit share an admin may save, in basis points (spec 050 §14
+ * A-orchestrator-2026-12-10j, AC-48). After spec 047's largest percent code (5 000 bp), credit at
+ * this share leaves 12.5 % of the list total to pay, which checkout can still place in every
+ * currency pair; above it the base total of a converted order can fall below zero. Migration
+ * `0070_credit_share_cap`'s `CHECK` is the same number.
+ */
+export const MAX_CREDIT_SHARE_BP = 7_500;
+
 export const ReferralsConfigSchema = z
   .object({
     cookies: z

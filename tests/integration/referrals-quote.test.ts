@@ -337,12 +337,18 @@ describe.skipIf(server.url === undefined)(
           kind: "kept",
           availableMinor: 5000,
         });
-        await tx`UPDATE referral_programme SET max_credit_share_bp = 10000`;
-        expect((await quote({})).reductionMinor).toBe(3970);
+        // The highest share an admin may save (spec 050 AC-48; TASK-630, was 10 000).
+        await tx`UPDATE referral_programme SET max_credit_share_bp = 7500`;
+        expect((await quote({})).reductionMinor).toBe(3000);
         const afterCode = await quote({
           lines: [{ orderKey: 1, lineKey: 0, listMinor: 3000, codeMinor: 500 }],
         });
-        expect(afterCode.reductionMinor).toBe(2470);
+        expect(afterCode.reductionMinor).toBe(1875);
+        // The minimum charge still binds where the share would pass it: 100 - 30, not 75.
+        const small = await quote({
+          lines: [{ orderKey: 1, lineKey: 0, listMinor: 100, codeMinor: 0 }],
+        });
+        expect(small.reductionMinor).toBe(70);
       });
     });
 

@@ -4686,7 +4686,8 @@
         "minOrderMinor": "the minimum first order must be an amount more than the reward.",
         "currency": "that currency cannot have amounts.",
         "programme": "each programme number must be a whole number within its limits."
-      }
+      },
+      "creditShareTooHigh": "At most {max}. Above that, checkout cannot take payment for the rest of the order."
     },
     "plan": {
       "title": "Monthly flowers",

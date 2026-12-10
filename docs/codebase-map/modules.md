@@ -23,7 +23,7 @@ Module barrels (`src/modules/*/index.ts`) with the tests that import them. Paths
 | `orders` | Public barrel for `orders` (state machine,… | 015, 016 | `integration/day-capacity.test.ts`, `integration/discounts.test.ts` +27 |
 | `partners` | Public barrel for `partners` (fulfilment… | 011, 026, 030 | `contract/florists-schema-fixtures.test.ts`, `contract/wise-batch-csv.test.ts` +43 |
 | `payments` | Public barrel for `payments` (PaymentProvider… | 013, 014 | `contract/airwallex-adapter.test.ts`, `contract/payment-balance.test.ts` +31 |
-| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-finance.test.ts` +5 |
+| `referrals` | Spec 050 §5.2: the only import path into the… | 050 | `integration/referrals-admin.test.ts`, `integration/referrals-credit-cap.test.ts` +6 |
 | `reviews` | Spec 022a §2, §5.2: the `review.created`… | 022 | `unit/admin-list-pagers.test.ts`, `unit/reviews-data.test.ts` +1 |
 | `risk` | Public barrel for `risk`: fraud pre-checks… | 021 | `unit/risk-core.test.ts` |
 | `search` | The only import path into the search module:… | 045 | `integration/search-insights.test.ts`, `integration/search-timing.test.ts` +18 |

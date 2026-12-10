@@ -239,6 +239,7 @@ describe("the committed migration set", () => {
       "0067_customer_user_linked_at.sql",
       "0068_cms_overlays_editors.sql",
       "0069_account_link_switch.sql",
+      "0070_credit_share_cap.sql",
     ]);
   });
 });

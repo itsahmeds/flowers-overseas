@@ -4801,6 +4801,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "admin.referrals.creditShareTooHigh",
+      "localeCode": "en",
+      "valueHash": "8120d32000a79be53af25ff20197db242371eed7db24104c63206db519b2372b",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-630.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in messages/admin/en.json (entry 1); spec 050 A-orchestrator-2026-12-10j (TASK-630); the founder did not read this text",
+      "attestedAt": "2026-12-10T12:48:27.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "admin.search.window.option",
       "localeCode": "en",
       "valueHash": "bae368b0348e46ec68d2101fd3e8b0f9317f318fcc702bae199b2c1e5cf397f5",
