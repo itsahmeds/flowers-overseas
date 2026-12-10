@@ -313,7 +313,7 @@ export function RecipientBlock({
       <dl className="bg-card m-0 grid rounded-(--radius-photo-s) px-[16px] py-[4px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
         <div className={row}>
           <dt className={DT}>{t("floristInbox.recipient")}</dt>
-          <dd className="font-display text-h3 m-0">
+          <dd className="font-display text-h3 m-0 [overflow-wrap:anywhere]">
             <bdi>{recipient.fullName}</bdi>
           </dd>
         </div>
@@ -331,7 +331,7 @@ export function RecipientBlock({
         </div>
         <div className={row}>
           <dt className={DT}>{t("floristInbox.address")}</dt>
-          <dd className="text-body-s m-0 leading-[1.4]">
+          <dd className="text-body-s m-0 leading-[1.4] [overflow-wrap:anywhere]">
             {recipient.addressLines.map((line) => (
               <bdi className="block" key={line}>
                 {line}
@@ -367,7 +367,10 @@ export function CardMessage({
       <Heading className="font-display text-md m-0 leading-[1.2] font-normal">
         {t("cardMessage")}
       </Heading>
-      <blockquote className="bg-card font-display text-h3 m-0 rounded-(--radius-letter) px-[20px] py-[18px] leading-[1.35] font-(--font-weight-display-em) italic shadow-(--shadow-paper)">
+      <blockquote
+        className="bg-card font-display text-h3 m-0 rounded-(--radius-letter) px-[20px] py-[18px] leading-[1.35] font-(--font-weight-display-em) [overflow-wrap:anywhere] italic shadow-(--shadow-paper)"
+        dir="auto"
+      >
         <bdi>{message}</bdi>
       </blockquote>
     </section>

@@ -218,7 +218,7 @@ function Recipient({
             key: "card",
             label: adminT("admin.orders.detail.cardMessage"),
             value: (
-              <span className="font-display italic">
+              <span className="font-display italic" dir="auto">
                 {recipient.cardMessage}
               </span>
             ),

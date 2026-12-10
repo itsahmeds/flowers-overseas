@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main `9f4d75046` by reading the code and the ancestors (`overflow-wrap` inherits): florist card block (neither guard), florist name and address cells, account recipient cell, admin card `dir` are real; the summary panel's card line wraps today only through checkout's `<main>` (`CHECKOUT_MAIN`), the admin card through `AdminKeyValues`' `<dd>`. Tests in `tests/unit/card-message-direction-wrap.test.tsx`: 5 new, 5 red before, 11/11 green after. Next: gates, PR.
 
 ## Result
 
