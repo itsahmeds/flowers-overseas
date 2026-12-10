@@ -50,7 +50,33 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-10, the first-screen boards were drawn for the old header (to the orchestrator; open).**
+  `home-desktop.dc.html`, `country-occasion-desktop.dc.html` and `country-occasion-mobile.dc.html`
+  all draw the one-row header (`.cm-hdr`, `.cm-row` 76 px plus its 1 px rule, 77 px; phone 64 px
+  plus rule), not spec 045's two rows (113 px from 768, 122 on a phone; `chrome-desktop.dc.html`
+  `.sx-r1` 64 + `.sx-r2` 48 + rule). Their own first-screen numbers, moved by the header growth
+  alone (+36 desktop, +57 phone), against each bound:
+
+  | Page, viewport | Bound | Board (old header) | Board under the approved header | App on `main` |
+  |---|---|---|---|---|
+  | Home `/en`, `/en-gb`, 1440 × 900, first card photo top (spec 004 AC-94) | 740 | 708 | **744** | see Result (run 1) |
+  | Country occasion, 1280 × 800, first-row price bottom (spec 043 AC-41) | 800 | 761 | 797 | see Result (run 1) |
+  | Country occasion, 390 × 844, first photo top (AC-41) | 340 | 338 | **395** | see Result (run 1) |
+
+  Two of the three cannot be met by a page that matches its board; the third fits by 3 px only
+  with the board's own notice bar. The app's chrome is also 25 px taller than the boards' at every
+  desktop width for a second reason: the notice bar is 62 px (`NoticeBar.tsx` gives each utility
+  link `min-h-(--target-min)`, 44 px, plus 9 px padding twice) where `chrome-desktop.dc.html` and
+  spec 004 §14 A23 ("a 37 px utility strip") draw 37 px; the 44 px rule is spec 004 §5.3's tap
+  target. Not changed here: a board change, an AC bound and the target rule are design or spec
+  decisions, and `NoticeBar.tsx`/`SiteHeader.tsx` are outside this brief. Options:
+  (a) amend the bounds for the two-row header (AC-94 to 900 − 124 = 776 at 1440; AC-41's phone
+  photo top to 397); (b) redraw the home and occasion first screens for the two-row header (the
+  home needs at least 4 px off the hero or "Our selection" top, plus 25 px if the notice bar stays
+  62; the occasion's phone head needs 55 px off, which its board has no room for without dropping
+  a row); (c) the notice bar at its drawn 37 px, keeping a 44 px hit area by a negative block
+  margin that overlaps the bar's padding (recovers 25 px at every desktop width; alone it takes the
+  occasion at 1280 to about 800 and the home to about 743, still over 740).
 
 ## Progress
 
@@ -58,7 +84,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10 12:37: PR 819 (draft). Step 1 (593329f8b, main plus test-only edits): AC-45's probe counts the page footer (the ruling), MotionIsland's dead `[data-fo-trending-pick]` gone; `qa:sweep` run 48496999237 on it is the re-measure of `main`. Step 2 (942fe3055): hub about/dates sections two columns from `lg`, the picker field's classes as two whole strings, `HEADER_STICKY_HEIGHTS` 113 from `md`, unit tests red then green. Boards read: `home-desktop`, `country-occasion-{desktop,mobile}` draw the old one-row header (`.cm-hdr`, 76 px + rule); `chrome-desktop` draws the notice bar at 37 px. Next: read run 1, then `visual:baselines`, then sweep run 2 on the fixes.
 
 ## Result
 

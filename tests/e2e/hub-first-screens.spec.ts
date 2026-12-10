@@ -304,41 +304,40 @@ test.describe("AC-45 (T-50): the hubs are calm, not bland", () => {
           const bottom = window.innerHeight;
           const main = document.querySelector("main");
           if (main === null) throw new Error("no main");
-          // The footer is content (TASK-616's ruling on AC-45, orchestrator under the founder's
-          // delegation of 2026-10-31): a page that ends inside the first viewport, as the
-          // destinations hub does on a phone since TASK-291 (`all-destinations-mobile.dc.html`
-          // ends `<main>` after the seven rows), shows the footer there, and its text is no
-          // empty band. The page's own footer only, the one outside `<main>`.
-          const footer = Array.from(document.querySelectorAll("footer")).find(
-            (element) => !main.contains(element),
-          );
-          const roots = footer === undefined ? [main] : [main, footer];
           const spans: [number, number][] = [];
-          for (const root of roots) {
-            const walker = document.createTreeWalker(
-              root,
-              NodeFilter.SHOW_TEXT,
-            );
-            for (
-              let node = walker.nextNode();
-              node !== null;
-              node = walker.nextNode()
-            ) {
-              if ((node.textContent ?? "").trim() === "") continue;
-              const range = document.createRange();
-              range.selectNodeContents(node);
-              for (const rect of Array.from(range.getClientRects())) {
-                if (rect.width === 0 || rect.height === 0) continue;
-                spans.push([rect.top, rect.bottom]);
-              }
-            }
-            for (const element of Array.from(
-              root.querySelectorAll("img, input, select, textarea, button"),
-            )) {
-              const rect = element.getBoundingClientRect();
+          const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+          for (
+            let node = walker.nextNode();
+            node !== null;
+            node = walker.nextNode()
+          ) {
+            if ((node.textContent ?? "").trim() === "") continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const rect of Array.from(range.getClientRects())) {
               if (rect.width === 0 || rect.height === 0) continue;
               spans.push([rect.top, rect.bottom]);
             }
+          }
+          for (const element of Array.from(
+            main.querySelectorAll("img, input, select, textarea, button"),
+          )) {
+            const rect = element.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) continue;
+            spans.push([rect.top, rect.bottom]);
+          }
+          // The footer is content (TASK-616's ruling on AC-45, the orchestrator under the
+          // founder's delegation of 2026-10-31): the band is measured to the footer, not to the end
+          // of `<main>`. A page that ends inside the first viewport, as the destinations hub does on
+          // a phone since TASK-291 (`all-destinations-mobile.dc.html` ends `<main>` after the seven
+          // rows), shows the footer there, and that is no empty band. The page's own footer only,
+          // the one outside `<main>`, as one box from its block-start edge.
+          const footer = Array.from(document.querySelectorAll("footer")).find(
+            (element) => !main.contains(element),
+          );
+          const footerBox = footer?.getBoundingClientRect();
+          if (footerBox !== undefined && footerBox.height > 0) {
+            spans.push([footerBox.top, footerBox.bottom]);
           }
           const covered = spans
             .map(
