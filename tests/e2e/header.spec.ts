@@ -133,6 +133,42 @@ const MENU_SUMMARY = "[data-fo-menu-summary]";
  * test excludes the one region whose shift another test owns rather than including the header's
  * own box. The sentence re-measures when its webfont swaps in; `./home.spec.ts` bounds that.
  */
+/** The recorded shifts' sources outside the font-swap regions, as `tag#id.class value` lines. */
+async function shiftedSources(
+  page: import("@playwright/test").Page,
+): Promise<string> {
+  return page.evaluate((excluded) => {
+    const store = window as unknown as {
+      __foShifts?: { value: number; nodes: (Node | null)[] }[];
+    };
+    const name = (node: Node | null): string => {
+      const element =
+        node === null
+          ? null
+          : node.nodeType === Node.ELEMENT_NODE
+            ? (node as Element)
+            : node.parentElement;
+      if (element === null) return "(none)";
+      if (element.closest(excluded) !== null) return "";
+      const id = element.id === "" ? "" : `#${element.id}`;
+      const data = [...element.attributes]
+        .filter((attribute) => attribute.name.startsWith("data-fo-"))
+        .map((attribute) => `[${attribute.name}]`)
+        .join("");
+      const parent = element.parentElement?.closest(
+        "[data-fo-header], main, footer, [data-fo-utility]",
+      );
+      return `${element.tagName.toLowerCase()}${id}${data} in ${parent?.tagName.toLowerCase() ?? "body"}`;
+    };
+    return (store.__foShifts ?? [])
+      .map(
+        (entry) =>
+          `${entry.value.toFixed(4)}: ${entry.nodes.map(name).filter(Boolean).join(", ")}`,
+      )
+      .join("; ");
+  }, FONT_SWAP_REGIONS);
+}
+
 async function headerShift(page: import("@playwright/test").Page) {
   await page.evaluate(
     () =>
@@ -196,8 +232,9 @@ test.describe("the site header (AC-7)", () => {
       await expect(header).toHaveCSS("position", "sticky");
       await expect(utility).toHaveCSS("position", "static");
 
-      // Nothing the header does shifts the page.
-      expect(await headerShift(page)).toBe(0);
+      // Nothing the header does shifts the page. The message names each shifted source outside
+      // the font-swap regions, so a red says what moved (TASK-604).
+      expect(await headerShift(page), await shiftedSources(page)).toBe(0);
     });
   }
 
@@ -405,7 +442,10 @@ test.describe("the site header (AC-7)", () => {
       { part: "sheet", action: "/api/choose/en", method: "get" },
     ]);
     const loose = await page
-      .locator(inChrome("input, select, textarea, button"))
+      // One `inChrome` per control: the helper distributes a single selector, not a list.
+      .locator(
+        ["input", "select", "textarea", "button"].map(inChrome).join(", "),
+      )
       .evaluateAll(
         (nodes) =>
           nodes.filter(
