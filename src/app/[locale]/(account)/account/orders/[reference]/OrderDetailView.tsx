@@ -230,7 +230,10 @@ export async function OrderDetailView({
                   {recipient.cardMessage === null ? null : (
                     <div>
                       <dt className={LABEL}>{t("detail.card")}</dt>
-                      <dd className="font-hand text-hand m-0 leading-[1.2] whitespace-pre-line">
+                      <dd
+                        className="font-hand text-hand m-0 leading-[1.2] [overflow-wrap:anywhere] whitespace-pre-line"
+                        dir="auto"
+                      >
                         {recipient.cardMessage}
                         {recipient.signAs === null ? null : (
                           <>

@@ -952,7 +952,7 @@ async function ReviewList({
               </div>
               <div className={row}>
                 <dt className={term}>{t("review.recipient")}</dt>
-                <dd className="m-0 grid">
+                <dd className="m-0 grid [overflow-wrap:anywhere]">
                   <bdi>{recipient?.fullName ?? ""}</bdi>
                   <bdi>{address}</bdi>
                   <span>
@@ -979,7 +979,10 @@ async function ReviewList({
                     t("review.noCard")
                   ) : (
                     <>
-                      <bdi className="whitespace-pre-line">
+                      <bdi
+                        className="[overflow-wrap:anywhere] whitespace-pre-line"
+                        dir="auto"
+                      >
                         {line.card.cardMessage}
                       </bdi>
                       {line.card.signAs === "" ? null : (
@@ -1091,7 +1094,7 @@ async function PlanReviewList({
         </div>
         <div className={row}>
           <dt className={term}>{t("review.recipient")}</dt>
-          <dd className="m-0 grid">
+          <dd className="m-0 grid [overflow-wrap:anywhere]">
             <bdi>{recipient?.fullName ?? ""}</bdi>
             <bdi>
               {recipient === null
@@ -1131,7 +1134,10 @@ async function PlanReviewList({
               t("review.noCard")
             ) : (
               <>
-                <bdi className="whitespace-pre-line">
+                <bdi
+                  className="[overflow-wrap:anywhere] whitespace-pre-line"
+                  dir="auto"
+                >
                   {line.card.cardMessage}
                 </bdi>
                 {line.card.signAs === "" ? null : (

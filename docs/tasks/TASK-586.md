@@ -64,7 +64,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: both findings re-proved on main by reading the code; test `tests/unit/card-message-direction-wrap.test.tsx` written (6 red), fix in the three files (6 green). Next: cheap gates one by one, PR.
 
 ## Result
 
