@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on run 48450573649's own artifact (`qa-journeys` → `qa-origin-3100.log`, already uploaded, so no workflow change): `Error: path segment \`eyJ…\` must be lowercase ASCII, hyphen-separated and slash-free (plan/02 §4)` from the `[token]` page chunk, after `tracking_view` succeeded, en and de. Cause: the page built its calendar and photo hrefs with `localePath(locale, "home", "track", token)`, whose leaf segments must be lowercase slugs; every real token (base64url, mixed case) threw. Red test `tests/unit/tracking/track-hrefs.test.ts` (2 of 2 red with the old call, same message), fix `track-hrefs.ts`, 2 of 2 green; cheap gates 0. Next: PR, `qa:sweep`.
 
 ## Result
 

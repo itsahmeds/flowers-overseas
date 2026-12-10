@@ -90,6 +90,7 @@ Checkout, account, tracking and review routes under `src/app/[locale]/`. Paths a
 | `[locale]/(track)/track/[token]/not-found.tsx` | Tracking not-working 404 | 018 |
 | `[locale]/(track)/track/[token]/page.tsx` | Buyer tracking page | 018 |
 | `[locale]/(track)/track/[token]/photo/route.ts` | Tracking photo proxy | 018 |
+| `[locale]/(track)/track/[token]/track-hrefs.ts` | Tracking page's own hrefs | 018 |
 | `[locale]/(track)/track/[token]/tracking-routes.ts` | Tracking routes' work, .ics | 018 |
 | `[locale]/(track)/track/actions.ts` | The tracking lookup's server action (spec 018… | 018 |
 | `[locale]/(track)/track/lookup.ts` | Tracking lookup's seams and answer path | 018 |

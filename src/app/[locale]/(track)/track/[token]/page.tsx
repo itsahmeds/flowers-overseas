@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactElement } from "react";
 
 import { isLocaleCode } from "@/config/locales";
-import { localePath, routableLocale } from "@/modules/i18n";
+import { routableLocale } from "@/modules/i18n";
 import { getTrackingView } from "@/modules/orders";
 // Outside the barrel: it reads spec 013's `succeededRefunds` (TASK-339).
 import { buyerRefundLines } from "@/modules/orders/buyer-refund-lines";
@@ -12,6 +12,7 @@ import { transactionalMetadata } from "@/modules/seo";
 
 import { SimplePageAnalytics } from "../../../page-analytics";
 
+import { trackHrefs } from "./track-hrefs";
 import { orderForToken } from "./tracking-routes";
 import { TrackingPageView } from "./TrackingPageView";
 
@@ -61,13 +62,13 @@ export default async function TrackRoute({
   const view = await getTrackingView(orderId, {
     refundLines: buyerRefundLines,
   });
-  const base = localePath(locale, "home", "track", token);
+  const { calendarHref, photoHref } = trackHrefs(locale, token);
   return (
     <>
       <TrackingPageView
-        calendarHref={`${base}/calendar.ics`}
+        calendarHref={calendarHref}
         locale={locale}
-        photoHref={`${base}/photo`}
+        photoHref={photoHref}
         view={view}
       />
       <SimplePageAnalytics locale={locale} pageType="tracking" />
