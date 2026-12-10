@@ -44,7 +44,9 @@ _Not started._
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+The orchestrator recorded approval of `checkout.error.dateGone`, `floristInbox.photo.missing` and
+`florist.days.shops` (en) with `.claude/state/record-approval-608.py` under the founder's
+delegation of 2026-10-31: 3 rows in `seed/data/attestations.json`, `pnpm review:index` rerun, and
+`florist.days.shops` taken out of the pinned queue. `tests/unit/i18n-messages-schema.test.ts` was
+red on main (two keys outside the queue) and is green here, with `i18n-review.test.ts` (43 tests).
+de and pl stay machine drafts.

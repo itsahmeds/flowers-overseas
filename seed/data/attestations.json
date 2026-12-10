@@ -7628,6 +7628,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "checkout.error.dateGone",
+      "localeCode": "en",
+      "valueHash": "48df144dbc72ffb20811ddb81f0132f1a260cde373d0f719f8bb52900bdd02d8",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-608.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in messages/en.json (entry 1); overnight sweep fixes (TASK-608); the founder did not read this text",
+      "attestedAt": "2026-12-10T02:09:33.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "checkout.error.dateInvalid",
       "localeCode": "en",
       "valueHash": "34969145500792b009ecc693656695d1d59cbaf374850e74e3c4b9303386aa4c",
@@ -12853,6 +12864,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "florist.days.shops",
+      "localeCode": "en",
+      "valueHash": "cfae5886d68be03c35da156e2685802bca3ecd1b4506e143e54321bca3d4de9b",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-608.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in messages/en.json (entry 3); overnight sweep fixes (TASK-608); the founder did not read this text",
+      "attestedAt": "2026-12-10T02:09:33.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "floristInbox.accept",
       "localeCode": "en",
       "valueHash": "bd404635fb132a8e5a92c9b10daabab47b74f8c6c2f12fdff2627bd4a23a6216",
@@ -13377,6 +13399,17 @@
       "decision": "approved",
       "attesterName": "founder, 2026-10-24: ran record-approval-210.py (florists' walkthrough, PR 344) after reading the exact text it printed",
       "attestedAt": "2026-10-24T21:34:45.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "floristInbox.photo.missing",
+      "localeCode": "en",
+      "valueHash": "8f6bf12b8f31542c6a6665afa0506e3028ba4a6364d2a19fd3992673f11e3217",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-10: recorded by the orchestrator with record-approval-608.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after reading the exact text in messages/en.json (entry 2); overnight sweep fixes (TASK-608); the founder did not read this text",
+      "attestedAt": "2026-12-10T02:09:33.000Z",
       "channel": "import"
     },
     {

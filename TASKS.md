@@ -588,7 +588,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-605 | Home and hub page e2e reds triaged and fixed | 007-corridor-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-605.md`. Overnight sweep 2026-12-10 finding QA-6. |
 | TASK-606 | Info, footer, consent, schema and single e2e reds triaged and fixed | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-606.md`. Overnight sweep 2026-12-10 finding QA-7. |
 | TASK-607 | Express pay refuses an order whose date has gone | 010-checkout | 1 | in_review | backend-implementer | [#777](https://github.com/itsahmeds/flowers-overseas/pull/777) | — | Brief: `docs/tasks/TASK-607.md`. Overnight sweep 2026-12-10 finding MONEY-4b; express re-checks dates via the shared `placedDateRefusal`. |
-| TASK-608 | Approval records for three overnight copy keys | 003-i18n-foundation | 1 | todo | orchestrator | — | — | Brief: `docs/tasks/TASK-608.md`. Overnight sweep 2026-12-10 finding COPY-1. |
+| TASK-608 | Approval records for three overnight copy keys | 003-i18n-foundation | 1 | in_review | orchestrator | — | [#780](https://github.com/itsahmeds/flowers-overseas/pull/780) | Brief: `docs/tasks/TASK-608.md`. Overnight sweep 2026-12-10 finding COPY-1. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
