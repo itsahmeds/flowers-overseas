@@ -28,6 +28,7 @@ import {
 import { submitBusinessEnquiryAction } from "./business-actions";
 import { ownsBusinessPath } from "./business-path";
 import { infoPageRouteMetadata } from "./info-page-route";
+import { localeStaticParams } from "./locale-static-params";
 
 interface LocaleParams {
   readonly params: Promise<{ locale: string }>;
@@ -43,9 +44,11 @@ export function businessRoute(segment: string): BusinessRoute {
   const owns = (locale: string): boolean => ownsBusinessPath(locale, segment);
   return {
     generateStaticParams: () =>
-      routableLocaleCodes()
-        .filter(owns)
-        .map((locale) => ({ locale })),
+      localeStaticParams(
+        routableLocaleCodes()
+          .filter(owns)
+          .map((locale) => ({ locale })),
+      ),
     async generateMetadata({ params }) {
       const { locale } = await params;
       if (!owns(locale)) notFound();
