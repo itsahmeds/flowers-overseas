@@ -85,6 +85,7 @@ Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in. Pa
 | `admin/(signed-in)/referrals/actions.ts` | /admin/referrals actions: amounts, programme,… | 050 |
 | `admin/(signed-in)/referrals/page.tsx` | GET /admin/referrals: switch readiness,… | 050 |
 | `admin/(signed-in)/reviews/[id]/page.tsx` | GET /admin/reviews/[id]: one review, its facts… | 022 |
+| `admin/(signed-in)/reviews/[id]/reply-form.tsx` | The review page's reply form: keeps a refused… | 022 |
 | `admin/(signed-in)/reviews/actions.ts` | /admin/reviews actions: publish, publish… | 022 |
 | `admin/(signed-in)/reviews/page.tsx` | GET /admin/reviews: the reviews queue, oldest… | 022 |
 | `admin/(signed-in)/reviews/view.tsx` | The shared pieces of `/admin/reviews` and… | 022 |

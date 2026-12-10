@@ -10,6 +10,7 @@
  * the server computes the preview, the Confirm form posts it. The photos tab (spec 012b §2.7,
  * TASK-299) attaches photos, marks the main one and edits the alt text per language.
  */
+import Image from "next/image";
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
 import type { ReactElement } from "react";
@@ -23,6 +24,7 @@ import {
   type CatalogueActor,
   type MediaActor,
   type ProductEditorView,
+  type ProductPhotosView,
   adminRequestId,
   adminT,
   can,
@@ -584,6 +586,53 @@ function TextTab({
   );
 }
 
+/**
+ * "Attach a photo": every photo that may be attached, as a grid of thumbnails, each a radio
+ * button named by its short id and review state (TASK-597, ADM-7). The thumbnails come from
+ * `/admin/api/media/[id]/thumb` (`media.review`, which every `catalogue.edit` role holds) and
+ * load lazily, so the whole library can be offered without a cap.
+ */
+function AttachChoices({
+  attachable,
+}: {
+  readonly attachable: ProductPhotosView["attachable"];
+}): ReactElement {
+  return (
+    <fieldset className="m-0 w-full min-w-0 border-0 p-0">
+      <legend className="text-ink-3 mb-[8px] p-0 text-[12px] font-bold tracking-[0.08em] uppercase">
+        {adminT("admin.catalogue.photos.photo")}
+      </legend>
+      <ul className="m-0 grid list-none grid-cols-2 gap-[12px] p-0 sm:grid-cols-3 lg:grid-cols-5">
+        {attachable.map((asset) => (
+          <li key={asset.id}>
+            <label className="bg-card grid cursor-pointer gap-[6px] rounded-[10px] p-[8px] shadow-[inset_0_0_0_1px_var(--color-field-edge)] has-[:checked]:shadow-[inset_0_0_0_2px_var(--color-ink)] has-[:focus-visible]:outline-2">
+              <span className="bg-photo relative block aspect-square overflow-hidden rounded-[8px]">
+                <Image
+                  src={`/admin/api/media/${asset.id}/thumb`}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="168px"
+                  className="object-cover"
+                />
+              </span>
+              <span className="flex min-h-[24px] items-center gap-[8px] text-[13px]">
+                <input type="radio" name="assetId" value={asset.id} required />
+                {adminT("admin.catalogue.photos.option", {
+                  id: asset.shortId,
+                  state: adminT(
+                    `admin.media.state.${asset.state === "approved" ? "approved" : "pending"}`,
+                  ),
+                })}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  );
+}
+
 async function PhotosTab({
   view,
   actor,
@@ -735,27 +784,7 @@ async function PhotosTab({
               className="flex flex-wrap items-end gap-[12px]"
             >
               <Hidden view={view} />
-              <AdminField
-                id="attach-asset"
-                label={adminT("admin.catalogue.photos.photo")}
-              >
-                <select
-                  id="attach-asset"
-                  name="assetId"
-                  className={adminControlClass(false)}
-                >
-                  {photos.attachable.map((asset) => (
-                    <option key={asset.id} value={asset.id}>
-                      {adminT("admin.catalogue.photos.option", {
-                        id: asset.shortId,
-                        state: adminT(
-                          `admin.media.state.${asset.state === "approved" ? "approved" : "pending"}`,
-                        ),
-                      })}
-                    </option>
-                  ))}
-                </select>
-              </AdminField>
+              <AttachChoices attachable={photos.attachable} />
               {hasPrimary ? null : (
                 <label className="flex min-h-[24px] items-center gap-[8px] text-[14px]">
                   <input type="checkbox" name="primary" value="yes" />

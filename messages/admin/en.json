@@ -236,6 +236,14 @@
         "florist": "Florist",
         "totalShort": "Total",
         "noActions": "Changes to orders are not available in admin yet."
+      },
+      "find": {
+        "label": "Find an order",
+        "reference": "Order reference",
+        "placeholder": "FO-XXXX-XXXX",
+        "format": "An order reference, such as FO-7K2M-Q9XD",
+        "submit": "Find",
+        "none": "No order has the reference {reference}"
       }
     },
     "users": {
@@ -3322,6 +3330,10 @@
         "done": "Saved. The public pages are updated.",
         "refused": "Not saved: choose a reason from the list, and write a note for a removal.",
         "not_found": "This review no longer exists."
+      },
+      "reply": {
+        "hint": "Up to {max} characters.",
+        "refused": "Your reply was not saved: write between 1 and {max} characters."
       }
     },
     "catalogue": {

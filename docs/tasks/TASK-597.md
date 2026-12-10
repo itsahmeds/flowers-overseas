@@ -51,6 +51,9 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-10):** the product-edit artboard draws "Attach a photo" as a link to `/admin/media?attach=<sku>` (a library picker like the blog cover's). This task put the thumbnails in the editor's own form instead (the brief's first fix); the board is not updated and the media-page picker is not built. The designer either redraws the photos tab with the grid or a later task builds the media-page picker.
+- **From the implementer (2026-12-10):** "Find an order" has no artboard; `admin-orders-{desktop,mobile}.dc.html` should gain the box above the filters.
+- **From the implementer (2026-12-10):** the attached photos above the picker still show only a key id, no thumbnail (not in ADM-7's scope).
 
 ## Escalations
 
@@ -64,11 +67,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: all three findings re-proved on main (the select with `shortId` options and `LIMIT 100`; the reply posting `moderateReviewAction` with no `maxLength` and redirecting to `result=refused`; no `ref` key). Fixes, tests (red on main, green here), gates and PR #797 done.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #797. **ADM-7:** "Attach a photo" is a grid of radio cards, each the photo's thumbnail (`/admin/api/media/[id]/thumb`, lazy) with its short id and state; `productPhotos` lost its `LIMIT 100`. **ADM-10:** the reply has its own form island (`reviews/[id]/reply-form.tsx`, `useActionState`) and action (`replyReviewAction`): the box carries `maxLength` = `REVIEW_TEXT_MAX_CHARACTERS` and a hint; a refused reply returns as state with the text as typed and the reply's own error (no URL echo, since a reply is free text); CRLF is normalised to LF so the server counts line breaks as the box does. **ADM-12:** a "Find an order" GET box on `/admin/orders` (`ref`): `orderReferenceQuery` reads any case, with or without `FO`, dashes or spaces, and Crockford look-alikes, else drops it; spec 010's `OrderQueueFilterSchema` gained `reference`, matched as `public.order_reference(o.id)`, the unique index's expression; one match redirects to the order, none shows "No order has the reference …". The box's `pattern` stops a name or email from reaching the URL; nothing logs the term. Tests (unit): `admin-photo-picker.test.tsx` 2, `admin-review-reply.test.tsx` 5, `admin-orders.test.tsx` +19 (and the form count 2 → 3), `url-pii.test.ts` allows `orders.ts#ref`. 8 new `en` keys (`admin.orders.find.*` ×6, `admin.reviews.reply.hint`, `.refused`), meta hashed with `sourceHash`. No local build: nothing here needs a baseline or budget.

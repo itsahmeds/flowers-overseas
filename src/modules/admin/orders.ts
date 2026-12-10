@@ -8,10 +8,13 @@
  * holds what admin adds around them and nothing that writes:
  *
  *  - `parseOrderQueueQuery` — the queue's query string (`status`, `country`, `deliveryFrom`,
- *    `deliveryTo`, `placedFrom`, `placedTo`, `page`, and `since`, the head the open tab started
- *    from), parsed straight from the page's `searchParams`. A value that does not parse is
- *    dropped, so a hand-edited URL shows the unfiltered queue rather than an error. Ids, codes
- *    and dates only: no name ever reaches the URL;
+ *    `deliveryTo`, `placedFrom`, `placedTo`, `page`, `since`, the head the open tab started
+ *    from, and `ref`, an order reference from "Find an order"), parsed straight from the page's
+ *    `searchParams`. A value that does not parse is dropped, so a hand-edited URL shows the
+ *    unfiltered queue rather than an error. Ids, codes and dates only: no name ever reaches the
+ *    URL;
+ *  - `orderReferenceQuery` — what a person typed as a reference, as the reference itself
+ *    (`FO-XXXX-XXXX`), or nothing (TASK-597);
  *  - `orderQueueFilter` — that query as spec 010's `OrderQueueFilterSchema`, the placed dates in
  *    the viewer's zone;
  *  - `orderQueueHref` — the same view with some keys changed (pages, the poll's `since`);
@@ -32,6 +35,7 @@ export const ORDER_QUEUE_QUERY_KEYS = [
   "placedTo",
   "page",
   "since",
+  "ref",
 ] as const;
 
 /** The keys the filter form sets; a view with any of them is "filtered". */
@@ -51,6 +55,32 @@ function firstValue(value: unknown): unknown {
 }
 
 const IsoDateSchema = z.iso.date();
+
+/** The eight Crockford base32 digits of a reference (spec 010 §14 A2.1: no I, L, O or U). */
+const REFERENCE_DIGITS = /^[0-9A-HJKMNP-TV-Z]{8}$/u;
+
+/** The letters a person types for a Crockford digit (Crockford's own decoding rule). */
+const LOOK_ALIKES: Readonly<Record<string, string>> = {
+  O: "0",
+  I: "1",
+  L: "1",
+};
+
+/**
+ * An order reference as a person types it (any case, with or without `FO`, dashes or spaces, `O`
+ * for zero, `I` or `L` for one), written `FO-XXXX-XXXX`; `undefined` when it cannot be one.
+ */
+export function orderReferenceQuery(text: string): string | undefined {
+  const compact = text.toUpperCase().replace(/[\s-]/gu, "");
+  const digits = (
+    compact.length === 10 && compact.startsWith("FO")
+      ? compact.slice(2)
+      : compact
+  ).replace(/[OIL]/gu, (letter) => LOOK_ALIKES[letter] ?? letter);
+  return REFERENCE_DIGITS.test(digits)
+    ? `FO-${digits.slice(0, 4)}-${digits.slice(4)}`
+    : undefined;
+}
 
 export const OrderQueueQuerySchema = z.preprocess(
   (input) => {
@@ -85,6 +115,12 @@ export const OrderQueueQuerySchema = z.preprocess(
       .optional()
       .catch(undefined),
     since: z.iso.datetime().optional().catch(undefined),
+    ref: z
+      .string()
+      .max(32)
+      .transform(orderReferenceQuery)
+      .optional()
+      .catch(undefined),
   }),
 );
 export type OrderQueueQuery = z.output<typeof OrderQueueQuerySchema>;
@@ -100,6 +136,7 @@ export function parseOrderQueueQuery(params: unknown): OrderQueueQuery {
 /** Whether the view narrows the queue (the "filtered empty" state and the 390 count). */
 export function activeOrderFilters(query: OrderQueueQuery): number {
   return [
+    query.ref,
     query.status,
     query.country,
     query.deliveryFrom ?? query.deliveryTo,
@@ -113,6 +150,7 @@ export function orderQueueFilter(
   timeZone: string,
 ): OrderQueueFilter {
   return {
+    ...(query.ref === undefined ? {} : { reference: query.ref }),
     ...(query.status === undefined ? {} : { status: query.status }),
     ...(query.country === undefined ? {} : { countryIso2: query.country }),
     ...(query.deliveryFrom === undefined

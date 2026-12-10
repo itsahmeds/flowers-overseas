@@ -4,7 +4,9 @@
  *
  * `orders.view` (admin, ops, finance). Rendered from spec 010's `listOrdersForAdmin` (ruling R3),
  * newest first, 50 a page, filtered by status, destination, delivery date and placed date (a GET
- * form, so a filtered view is a URL of ids, codes and dates). A row shows the reference, the
+ * form, so a filtered view is a URL of ids, codes and dates). "Find an order" (TASK-597) is a
+ * second GET form: a reference that names an order redirects to it, one that names none shows
+ * the filtered empty state saying so. A row shows the reference, the
  * placed time in the viewer's zone, the delivery date, the city, the internal status with its
  * buyer projection, the florist's code and the total through `formatMoney`; a demo marker exactly
  * for `mode` `demo` or `test`. No recipient name, phone or street is read, so none can render.
@@ -19,6 +21,7 @@
  * `admin-orders-desktop.dc.html` (table) and `admin-orders-mobile.dc.html` (cards, filters in a
  * disclosure).
  */
+import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
 
 import {
@@ -56,6 +59,7 @@ import {
   AdminChip,
   AdminCode,
   AdminEmpty,
+  AdminField,
   AdminFilterBar,
   AdminFilterClear,
   AdminFilterDateRange,
@@ -67,6 +71,7 @@ import {
   AdminSecondLine,
   AdminTable,
   AdminTableLink,
+  adminControlClass,
 } from "@/modules/ui/admin/AdminData";
 import { OrderQueuePoll } from "@/modules/ui/admin/OrderQueuePoll";
 import {
@@ -149,6 +154,49 @@ function Filters({
   );
 }
 
+/**
+ * What the reference box lets the browser send: `FO` optional, dashes optional, eight letters or
+ * digits. Anything else (a name, an email) is refused before it can reach the URL.
+ */
+const REFERENCE_INPUT_PATTERN =
+  "\\s*(?:[Ff][Oo]-?)?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\\s*";
+
+/** "Find an order": a GET form whose one field is the reference (TASK-597, ADM-12). */
+function FindOrder({
+  reference,
+}: {
+  readonly reference?: string;
+}): ReactElement {
+  return (
+    <AdminFilterBar
+      label={adminT("admin.orders.find.label")}
+      action="/admin/orders"
+    >
+      <AdminField
+        id="orders-find"
+        label={adminT("admin.orders.find.reference")}
+      >
+        <input
+          id="orders-find"
+          name="ref"
+          type="search"
+          defaultValue={reference ?? ""}
+          placeholder={adminT("admin.orders.find.placeholder")}
+          title={adminT("admin.orders.find.format")}
+          pattern={REFERENCE_INPUT_PATTERN}
+          maxLength={16}
+          autoComplete="off"
+          spellCheck={false}
+          className={`${adminControlClass(false)} md:w-[200px]`}
+        />
+      </AdminField>
+      <AdminFilterSubmit>
+        {adminT("admin.orders.find.submit")}
+      </AdminFilterSubmit>
+    </AdminFilterBar>
+  );
+}
+
 function StatusChip({
   item,
 }: {
@@ -178,6 +226,12 @@ export default async function AdminOrdersPage({
   );
   const actor = { userId: session.userId, requestId: await adminRequestId() };
   const filter = orderQueueFilter(query, session.timeZone);
+  // "Find an order": a reference that names an order opens it (ADM-12). The reference is not
+  // logged; a reference that names none falls through to the queue's empty state.
+  if (query.ref !== undefined) {
+    const [match] = await listOrdersForAdmin(filter, actor);
+    if (match !== undefined) redirect(orderDetailHref(match.orderId));
+  }
   // The head first, then the list (see the header).
   const head = await orderQueueHead(actor);
   const [items, total, options] = await Promise.all([
@@ -257,6 +311,9 @@ export default async function AdminOrdersPage({
             />
           </p>
         </header>
+        <FindOrder
+          {...(query.ref === undefined ? {} : { reference: query.ref })}
+        />
         <div className="hidden md:block">
           <Filters
             query={query}
@@ -289,7 +346,13 @@ export default async function AdminOrdersPage({
               <p>{adminT("admin.orders.empty.body")}</p>
             </AdminEmpty>
           ) : (
-            <AdminEmpty title={adminT("admin.orders.empty.filteredTitle")}>
+            <AdminEmpty
+              title={
+                query.ref === undefined
+                  ? adminT("admin.orders.empty.filteredTitle")
+                  : adminT("admin.orders.find.none", { reference: query.ref })
+              }
+            >
               <AdminTableLink href="/admin/orders">
                 {adminT("admin.orders.empty.clear")}
               </AdminTableLink>

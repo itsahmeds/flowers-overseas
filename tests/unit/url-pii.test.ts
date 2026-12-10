@@ -235,6 +235,13 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason:
       "the queue's head instant the open tab started from (an ISO instant), which marks rows as New",
   },
+  // TASK-597 (ADM-12): "Find an order". Only `orderReferenceQuery`'s `FO-XXXX-XXXX` is kept, and
+  // the box's `pattern` refuses anything else before the browser builds the URL.
+  {
+    entry: "src/modules/admin/orders.ts#ref",
+    reason:
+      "/admin/orders's Find an order: an order reference `FO-XXXX-XXXX` (derived from the uuid, not personal)",
+  },
   // Spec 011 §2, §7 (TASK-212): the florist sign-in pages under `FLORIST_BASE_PATH` (`noindex`,
   // `private, no-store`, 404 in production). `hl` is the language before sign-in (en, pl, de);
   // `state` and `t` are the shared core's (above). None carries personal data, and none may become
@@ -1501,6 +1508,7 @@ describe("the real tree (T-59)", () => {
         "src/modules/admin/orders.ts#placedFrom",
         "src/modules/admin/orders.ts#placedTo",
         "src/modules/admin/orders.ts#since",
+        "src/modules/admin/orders.ts#ref",
         "src/lib/auth/florist.ts#hl",
         "src/app/vendor/sign-in/page.tsx#state",
         "src/app/vendor/sign-in/page.tsx#hl",

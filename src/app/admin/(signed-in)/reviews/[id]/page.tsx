@@ -7,16 +7,18 @@
  * and country, the bouquet, the florist's code, the order reference (linked only with
  * `orders.view`), the language, the status, our reply, the redaction line. The actions are plain
  * forms posting `moderateReviewAction`: publish; publish without text with a withholding reason;
- * remove with a removal reason and a required note; reply. No reason names the rating or the tone.
+ * remove with a removal reason and a required note; reply (`ReviewReplyForm`, which keeps a refused
+ * reply's text and shows its own error, TASK-597). No reason names the rating or the tone.
  * Artboard `admin-reviews-{desktop,mobile}.dc.html`, "One review".
  */
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { REVIEW_TEXT_MAX_CHARACTERS } from "@/config/reviews";
 import { SearchParamsSchema } from "@/lib/boundary";
 import { adminRequestId, adminT, can, requireAdminPage } from "@/modules/admin";
-import { formatDate } from "@/modules/i18n";
+import { formatDate, formatNumber } from "@/modules/i18n";
 import { orderReference } from "@/modules/orders";
 import {
   REMOVE_REASONS,
@@ -33,6 +35,7 @@ import {
 import { AdminFrame } from "../../frame";
 import { moderateReviewAction } from "../actions";
 import { adminRead, at, reasonLabel, statusLabel } from "../view";
+import { ReviewReplyForm } from "./reply-form";
 
 interface Props {
   readonly params: Promise<{ id: string }>;
@@ -238,27 +241,23 @@ export default async function AdminReviewPage({
             </form>
           </AdminCard>
           <AdminCard title={adminT("admin.reviews.detail.reply")}>
-            <form action={moderateReviewAction} className="grid gap-[8px]">
-              {hidden("reviewId", review.id)}
-              {hidden("action", "reply")}
-              <p className="text-ink-3 m-0 text-[13px]">
-                {adminT("admin.reviews.action.replyBody")}
-              </p>
-              <label className="sr-only" htmlFor="reply-text">
-                {adminT("admin.reviews.detail.reply")}
-              </label>
-              <textarea
-                className="border-rule rounded-[8px] border p-[8px] text-[14px]"
-                defaultValue={review.response_text ?? ""}
-                id="reply-text"
-                name="text"
-                required
-                rows={4}
-              />
-              <button className={BUTTON} type="submit">
-                {adminT("admin.reviews.action.reply")}
-              </button>
-            </form>
+            <ReviewReplyForm
+              reviewId={review.id}
+              initial={{ text: review.response_text ?? "", refused: false }}
+              maxLength={REVIEW_TEXT_MAX_CHARACTERS}
+              buttonClass={BUTTON}
+              copy={{
+                body: adminT("admin.reviews.action.replyBody"),
+                label: adminT("admin.reviews.detail.reply"),
+                hint: adminT("admin.reviews.reply.hint", {
+                  max: formatNumber(REVIEW_TEXT_MAX_CHARACTERS, "en"),
+                }),
+                refused: adminT("admin.reviews.reply.refused", {
+                  max: formatNumber(REVIEW_TEXT_MAX_CHARACTERS, "en"),
+                }),
+                submit: adminT("admin.reviews.action.reply"),
+              }}
+            />
           </AdminCard>
           <AdminCard title={adminT("admin.reviews.action.remove")}>
             <form action={moderateReviewAction} className="grid gap-[8px]">

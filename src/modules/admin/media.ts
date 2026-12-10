@@ -946,7 +946,7 @@ export interface ProductPhoto {
 
 export interface ProductPhotosView {
   readonly photos: readonly ProductPhoto[];
-  /** Product photos not attached to this product, for "Attach a photo". */
+  /** Every product photo not attached to this product, newest first, for "Attach a photo" (no cap: TASK-597). */
   readonly attachable: readonly {
     readonly id: string;
     readonly shortId: string;
@@ -987,7 +987,7 @@ export async function productPhotos(
        WHERE a.depicts = 'product' AND a.review_state <> 'rejected'
          AND NOT EXISTS (SELECT 1 FROM public.product_media pm
                           WHERE pm.media_asset_id = a.id AND pm.product_id = ${productId}::uuid)
-       ORDER BY a.created_at DESC LIMIT 100`);
+       ORDER BY a.created_at DESC`);
     return {
       photos: rows.map((row) => ({
         productMediaId: row.pm,
