@@ -287,7 +287,11 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       // The footer's link columns are the entries with a page, and nothing else. Spec 041's trust
       // pages exist in English (TASK-182) and as the de/pl drafts (TASK-184), so every launch
       // locale draws Delivery and payment and the guarantee under Sending, and How it works and
-      // Help and contact under Company, each at its own locale's path.
+      // Help and contact under Company, each at its own locale's path. Spec 018 §5.3 "Chrome"
+      // (TASK-339) adds "Track an order" after Occasions, at launch and not flag-gated, to the
+      // lookup page `/{locale}/track`, whose segment is the same word in every locale
+      // (`transactionalPages`, `src/config/site-links.ts`). "Your account" follows it only where
+      // the `account.open` flag is on, which no CI build sets.
       const sending = await page
         .locator('footer nav[aria-labelledby$="-group-sending"] a')
         .evaluateAll((nodes) =>
@@ -296,6 +300,7 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       expect(sending).toEqual([
         localePath(locale, "destinations"),
         localePath(locale, "occasions"),
+        `/${locale}/track`,
         localePath(locale, "delivery"),
         localePath(locale, "guarantee"),
       ]);

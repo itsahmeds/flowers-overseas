@@ -104,6 +104,13 @@ test.describe("existence and the 404 shapes (AC-1, T-01)", () => {
   });
 });
 
+/**
+ * One page of the shop root: 24 products (spec 008 AC-10 as amended by §14
+ * A-founder-2026-10-24a, "24 per page"; AC-91: "page 1 of each country shop root holds 24 cards";
+ * TASK-390). Poland lists 84, so page 1 is full.
+ */
+const PAGE_SIZE = 24;
+
 test.describe("what the page renders (AC-6, AC-24)", () => {
   test("opens with the priced grid, before any prose block", async ({
     page,
@@ -111,7 +118,7 @@ test.describe("what the page renders (AC-6, AC-24)", () => {
     await page.goto("/en/poland/flowers");
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("[data-fo-listing-grid]")).toHaveCount(1);
-    await expect(page.locator("[data-fo-product-card]")).toHaveCount(12);
+    await expect(page.locator("[data-fo-product-card]")).toHaveCount(PAGE_SIZE);
     // The Phase 0 state, said once in the quiet line (spec 043 AC-7): no control that cannot act.
     // The one form in `<main>` is TASK-114's sort control, a `GET` form that re-renders the same
     // bouquets in another order; its Sort button is in `<noscript>` (spec 043 item 3), so with
@@ -130,7 +137,7 @@ test.describe("what the page renders (AC-6, AC-24)", () => {
   test("nominates exactly one LCP image — the first card's photograph — and preloads that one (AC-24)", async ({
     page,
   }) => {
-    // **The stated number, and why it is 1** (TASK-143). All twelve cards on
+    // **The stated number, and why it is 1** (TASK-143). All 24 cards of page 1 of
     // `/en/poland/flowers` carry an approved photograph since TASK-168 (two since TASK-080), so
     // AC-24's "exactly one image per page carries `priority`" must pick the first.
     // This case used to assert `preloads === priority` with `priority <= 1`: the page read
@@ -177,18 +184,22 @@ test.describe("what the page renders (AC-6, AC-24)", () => {
     await expect(page.locator('img[loading="eager"]')).toHaveCount(
       EXPECTED_NOMINATIONS,
     );
-    // The other eleven photographs on the page are lazy, which is the "and nothing else" half.
-    await expect(page.locator("[data-fo-product-card] img")).toHaveCount(12);
+    // The other 23 photographs on the page are lazy, which is the "and nothing else" half.
+    await expect(page.locator("[data-fo-product-card] img")).toHaveCount(
+      PAGE_SIZE,
+    );
     // Scoped to `<main>`: the header's mega menu carries its own lazy featured photographs in its
     // closed panels (TASK-383), which are not this page's.
-    await expect(page.locator('main img[loading="lazy"]')).toHaveCount(11);
+    await expect(page.locator('main img[loading="lazy"]')).toHaveCount(
+      PAGE_SIZE - EXPECTED_NOMINATIONS,
+    );
   });
 
   test("renders with JavaScript disabled (AC-23)", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/en/poland/flowers");
-    await expect(page.locator("[data-fo-product-card]")).toHaveCount(12);
+    await expect(page.locator("[data-fo-product-card]")).toHaveCount(PAGE_SIZE);
     await expect(page.locator("[data-fo-category-tile]").first()).toBeVisible();
     await expect(page.locator("table caption")).toBeVisible();
     await context.close();

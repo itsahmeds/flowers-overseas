@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: triaged every QA-4 red against spec 008 and the boards. Most are stale tests (24 per page, A-founder-2026-10-24a; hub products-first head, AC-89; TASK-536 deleted `shop.root.demoNotice`; TASK-406 margin sentence; spec 018 "Track an order"; the PDP's chooser link). Root cause of the pseudo-locale `?page=2` 404 found outside the Only-touch list (build wrapper's existence manifest). Tests updated; next: draft PR, `qa:sweep` run, read the QA-4 files.
 
 ## Result
 

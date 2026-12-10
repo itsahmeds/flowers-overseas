@@ -386,8 +386,15 @@ test.describe("T-13 and T-16: robots, canonical and the hreflang cluster on ever
       }
     }
     expect(wrong).toEqual([]);
-    // The control: clusters were printed and compared, so the loop above is not vacuous.
-    expect(clustered).toBeGreaterThan(0);
+    // The control. `alternatesFor()` builds a cluster over an https origin only (spec 007; the
+    // `deployment.siteUrl.startsWith("https:")` guard in every listing route, and
+    // `src/modules/seo/canonical.ts`'s "unlike `alternatesFor()`"). Over https, clusters were
+    // printed and compared, so the loop above is not vacuous. Over CI's `http://localhost` origin
+    // the one value is zero: a page that printed a cluster there would be the regression.
+    const https = new URL(baseURL ?? "http://localhost").protocol === "https:";
+    expect(clustered > 0, `${String(clustered)} pages printed a cluster`).toBe(
+      https,
+    );
   });
 
   test("no served sitemap names a listing URL, and robots.txt is the closed policy", async ({
@@ -458,6 +465,20 @@ test.describe("T-12: with the product id published, every card is a link to a pa
   }
 });
 
+/**
+ * The occasion hub T-23 opens: a **dated** one, whose page carries the per-country dates table. An
+ * evergreen hub (Birthday, the first in the set) has no date to compute and prints "Any day of the
+ * year" in the table's place (spec 008 §14 A1, AC-89; the `cm:2026-10-24a` block of
+ * `docs/design/wireframes/occasion-hub-desktop.dc.html`: "table for a dated occasion, 'Any day of
+ * the year' for an evergreen one"), so it has no caption to find.
+ */
+const DATED_OCCASION_HUB: Readonly<Record<string, string>> = {
+  en: "/en/occasions/mothers-day",
+  "en-gb": "/en-gb/occasions/mothers-day",
+  de: "/de/anlaesse/muttertag",
+  pl: "/pl/okazje/dzien-matki",
+};
+
 test.describe("T-23: grid, toolbar, pagination, prices and dates render with JavaScript off (AC-23)", () => {
   for (const locale of LOCALES) {
     test(`/${locale}: one page of each type, server HTML only`, async ({
@@ -467,7 +488,12 @@ test.describe("T-23: grid, toolbar, pagination, prices and dates render with Jav
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();
       for (const pageType of PAGE_TYPES) {
-        const [path = ""] = pagesOfType(locale, pageType);
+        const [first = ""] = pagesOfType(locale, pageType);
+        const path =
+          pageType === "occasionHub"
+            ? (DATED_OCCASION_HUB[locale] ?? "")
+            : first;
+        expect(pagesOfType(locale, pageType), path).toContain(path);
         const response = await page.goto(path);
         expect(response?.status(), path).toBe(200);
         const main = page.locator("main");

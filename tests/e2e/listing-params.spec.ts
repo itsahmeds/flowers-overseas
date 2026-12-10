@@ -20,6 +20,12 @@ import { type APIRequestContext, expect, test } from "@playwright/test";
 /** The one country shop root that exists in every launch locale today. */
 const SHOP = "/en/poland/flowers";
 
+/**
+ * Products per page: 24 (spec 008 AC-10 as amended by §14 A-founder-2026-10-24a, "24 per page";
+ * T-10 "expects 24 items on page 2"; TASK-390). Poland's shop root lists 84, so page 2 is full.
+ */
+const PAGE_SIZE = 24;
+
 /** Every launch locale's own shop root, for the rules that are locale-independent. */
 const SHOP_URLS = [
   "/en/poland/flowers",
@@ -76,7 +82,7 @@ test.describe("pagination (AC-10, T-10)", () => {
     }
   });
 
-  test("?page=2 renders the next twelve, self-canonical, with a `· Page N` title", async ({
+  test("?page=2 renders the next 24, self-canonical, with a `· Page N` title", async ({
     request,
   }) => {
     const first = await body(request, SHOP);
@@ -87,8 +93,8 @@ test.describe("pagination (AC-10, T-10)", () => {
       [...html.matchAll(/data-fo-product-card="([^"]+)"/gu)].map(
         (match) => match[1] ?? "",
       );
-    expect(cards(second.html)).toHaveLength(12);
-    // A different twelve: page 2 is a page, not the same grid under another URL.
+    expect(cards(second.html)).toHaveLength(PAGE_SIZE);
+    // A different 24: page 2 is a page, not the same grid under another URL.
     expect(cards(second.html)).not.toEqual(cards(first.html));
     expect(
       cards(second.html).filter((sku) => cards(first.html).includes(sku)),
@@ -140,7 +146,7 @@ test.describe("pagination (AC-10, T-10)", () => {
     // href (spec 008 §14 A16 (e)); whichever is displayed at this width is the one clicked.
     await nav.locator('a[href$="?page=2"]:visible').first().click();
     await expect(page).toHaveURL(/\?page=2$/u);
-    await expect(page.locator("[data-fo-product-card]")).toHaveCount(12);
+    await expect(page.locator("[data-fo-product-card]")).toHaveCount(PAGE_SIZE);
     await context.close();
   });
 });

@@ -18,9 +18,19 @@
  */
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
-/** A country category over twelve products (15 roses in Poland), in two launch locales. */
+/**
+ * Pagination needs a country category over one page. Since 24 per page (spec 008 AC-10 as amended
+ * by §14 A-founder-2026-10-24a; AC-29, AC-91; TASK-390) Poland's 15 roses are one page, so the
+ * paged case reads the 50 mixed flowers: pages of 24, 24 and 2 (`tests/unit/
+ * listing-country-first-screen.test.tsx` pins the 50 and the three pages), in two launch locales.
+ * The sort and facet cases keep the roses: they need an order, not a second page.
+ */
+const PAGE_SIZE = 24;
+const MIXED = "/en-gb/poland/flowers/mixed-flowers";
+const MIXED_DE = "/de/polen/blumen/gemischte-blumen";
+const MIXED_COUNT = 50;
+const MIXED_PAGES = Math.ceil(MIXED_COUNT / PAGE_SIZE);
 const ROSES = "/en-gb/poland/flowers/roses";
-const ROSES_DE = "/de/polen/blumen/rosen";
 /** The corpus's country occasions hold seven products at most: one page, so no pager. */
 const OCCASION = "/en-gb/poland/occasions/mothers-day";
 const HUB = "/en/flowers/roses";
@@ -55,35 +65,44 @@ async function get(
 }
 
 test.describe("pagination at depth 4 (AC-29, T-33)", () => {
-  for (const url of [ROSES, ROSES_DE]) {
-    test(`${url}: page 2 continues page 1, and the two pages hold every product once`, async ({
+  for (const url of [MIXED, MIXED_DE]) {
+    test(`${url}: each page continues the last, and the three pages hold every product once`, async ({
       request,
     }) => {
       const first = await get(request, url);
       const second = await get(request, `${url}?page=2`);
+      const third = await get(request, `${url}?page=3`);
       expect(first.status).toBe(200);
       expect(second.status).toBe(200);
+      expect(third.status).toBe(200);
       const one = cardsOf(first.html);
       const two = cardsOf(second.html);
-      // Page 1 is twelve products; page 2 the rest (red with the depth-4 rewrite removed: the
-      // prebuilt page would answer `?page=2` with page 1's twelve again).
-      expect(one).toHaveLength(12);
-      expect(two.length).toBeGreaterThan(0);
+      const three = cardsOf(third.html);
+      // Pages 1 and 2 are full and page 3 the rest (red with the depth-4 rewrite removed: the
+      // prebuilt page would answer `?page=2` with page 1's 24 again).
+      expect(one).toHaveLength(PAGE_SIZE);
+      expect(two).toHaveLength(PAGE_SIZE);
+      expect(three).toHaveLength(MIXED_COUNT - 2 * PAGE_SIZE);
       expect(two[0]).not.toBe(one[0]);
-      const union = [...one, ...two];
+      expect(three[0]).not.toBe(two[0]);
+      const union = [...one, ...two, ...three];
       expect(new Set(union).size).toBe(union.length);
-      // The count line prints the total, and the two pages hold exactly that many.
-      expect(first.html).toContain(`data-fo-pagination="2"`);
-      expect(union.length).toBe(15);
+      // The pager names the page count, and the pages hold exactly the total.
+      expect(first.html).toContain(
+        `data-fo-pagination="${String(MIXED_PAGES)}"`,
+      );
+      expect(union.length).toBe(MIXED_COUNT);
     });
   }
 
   test("`?page=2` is self-canonical, titled `· Page 2`, and carries the bare page's robots", async ({
     request,
   }) => {
-    const bare = await get(request, ROSES);
-    const second = await get(request, `${ROSES}?page=2`);
-    expect(canonicalOf(bare.html)).toMatch(/\/en-gb\/poland\/flowers\/roses$/u);
+    const bare = await get(request, MIXED);
+    const second = await get(request, `${MIXED}?page=2`);
+    expect(canonicalOf(bare.html)).toMatch(
+      /\/en-gb\/poland\/flowers\/mixed-flowers$/u,
+    );
     expect(canonicalOf(second.html)).toBe(`${canonicalOf(bare.html)}?page=2`);
     expect(titleOf(second.html)).toBe(`${titleOf(bare.html)} · Page 2`);
     expect(robotsOf(second.html)).toBe(robotsOf(bare.html));
@@ -92,10 +111,14 @@ test.describe("pagination at depth 4 (AC-29, T-33)", () => {
   test("`?page=1` redirects to the bare URL and the page after the last is a 404", async ({
     request,
   }) => {
-    const one = await request.get(`${ROSES}?page=1`, { maxRedirects: 0 });
+    const one = await request.get(`${MIXED}?page=1`, { maxRedirects: 0 });
     expect([301, 308]).toContain(one.status());
-    expect(one.headers()["location"]).toBe(ROSES);
-    expect((await get(request, `${ROSES}?page=3`)).status).toBe(404);
+    expect(one.headers()["location"]).toBe(MIXED);
+    expect(
+      (await get(request, `${MIXED}?page=${String(MIXED_PAGES + 1)}`)).status,
+    ).toBe(404);
+    // The roses are one page at 24, so their page 2 is past the last.
+    expect((await get(request, `${ROSES}?page=2`)).status).toBe(404);
     // The occasion has one page, so its page 2 is past the last.
     expect((await get(request, `${OCCASION}?page=2`)).status).toBe(404);
   });
@@ -105,7 +128,7 @@ test.describe("pagination at depth 4 (AC-29, T-33)", () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(ROSES);
+    await page.goto(MIXED);
     const first = await page
       .locator("main [data-fo-product-card]")
       .first()
@@ -114,9 +137,11 @@ test.describe("pagination at depth 4 (AC-29, T-33)", () => {
     await expect(nav).toHaveCount(1);
     // The displayed link: the numbered links from `md` up, the compact pager's "Next" on a
     // phone (P3). Both are the same `<a href>` in the one pager `<nav>`.
-    await nav.locator(`a[href="${ROSES}?page=2"]:visible`).first().click();
-    await expect(page).toHaveURL(`${ROSES}?page=2`);
-    await expect(page.locator("main [data-fo-product-card]")).toHaveCount(3);
+    await nav.locator(`a[href="${MIXED}?page=2"]:visible`).first().click();
+    await expect(page).toHaveURL(`${MIXED}?page=2`);
+    await expect(page.locator("main [data-fo-product-card]")).toHaveCount(
+      PAGE_SIZE,
+    );
     expect(
       await page
         .locator("main [data-fo-product-card]")
@@ -129,7 +154,7 @@ test.describe("pagination at depth 4 (AC-29, T-33)", () => {
   test("the prebuilt depth-4 page carries the shared-cache header, as the shop root does", async ({
     request,
   }) => {
-    for (const url of [ROSES, `${ROSES}?page=2`, OCCASION]) {
+    for (const url of [ROSES, `${MIXED}?page=2`, OCCASION]) {
       expect((await request.get(url)).headers()["cache-control"], url).toBe(
         "public, s-maxage=3600, stale-while-revalidate=86400",
       );
@@ -194,13 +219,17 @@ test.describe("sort and facets at depth 4 (AC-15; TASK-146)", () => {
   test("a direct hit on the depth-4 parameter route carries `noindex, nofollow`; the rewritten request does not", async ({
     request,
   }) => {
+    // Page 2 of a listing that has one (the mixed flowers; the roses are one page since 24 per
+    // page), so both answers are the rendered page, not a 404.
     const direct = await request.get(
-      "/en-gb/_query/poland/flowers/roses?page=2",
+      "/en-gb/_query/poland/flowers/mixed-flowers?page=2",
     );
+    expect(direct.status()).toBe(200);
     expect(direct.headers()["x-robots-tag"] ?? "").toMatch(
       /noindex,\s*nofollow/u,
     );
-    const visitor = await request.get(`${ROSES}?page=2`);
+    const visitor = await request.get(`${MIXED}?page=2`);
+    expect(visitor.status()).toBe(200);
     expect(visitor.headers()["x-robots-tag"] ?? "").not.toContain("nofollow");
     // With no listing key, the internal path serves nothing at all.
     expect(

@@ -23,6 +23,17 @@ import { type APIRequestContext, expect, test } from "@playwright/test";
 
 import { skipsOnCaseInsensitiveHost } from "../support/case-insensitive-host.ts";
 
+/**
+ * Page size and the corpus (spec 008 AC-10 as amended by §14 A-founder-2026-10-24a: "24 per page";
+ * TASK-390). Poland's roses are 15 products, one page, so they draw no pager (§5.3 "single page
+ * (not rendered)"); mixed flowers are 50, three pages of 24, 24 and 2. Both counts are pinned in
+ * `tests/unit/listing-country-first-screen.test.tsx`. The cases that need a pager read the mixed
+ * flowers; the rest keep the roses.
+ */
+const ROSES_COUNT = 15;
+const MIXED = "/en/poland/flowers/mixed-flowers";
+const PAGE_SIZE = 24;
+
 /** One category page per locale that has one; the two that do not are asserted as 404s below. */
 const CATEGORY_URLS = [
   "/en/poland/flowers/roses",
@@ -139,11 +150,13 @@ test.describe("what the page renders (AC-6, §14 A8 (c))", () => {
   test("one h1, the sibling row, one grid and no control that cannot act", async ({
     page,
   }) => {
-    await page.goto("/en/poland/flowers/roses");
+    // Mixed flowers, not roses: the pager is counted below, and since 24 per page the roses are
+    // one page with no pager (TASK-603).
+    await page.goto(MIXED);
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("h1")).toHaveText("Roses to Poland");
+    await expect(page.locator("h1")).toHaveText("Mixed flowers to Poland");
     await expect(page.locator("[data-fo-listing-grid]")).toHaveCount(1);
-    await expect(page.locator("[data-fo-product-card]")).toHaveCount(12);
+    await expect(page.locator("[data-fo-product-card]")).toHaveCount(PAGE_SIZE);
     // The sibling row is the whole browsing affordance (§13 Q6): links to pages that exist, the
     // current category marked and not a link to itself.
     // Above the grid, at every width, in the one "Categories" disclosure whose `<summary>` is
@@ -176,7 +189,7 @@ test.describe("what the page renders (AC-6, §14 A8 (c))", () => {
     page,
     request,
   }) => {
-    await page.goto("/en/poland/flowers/roses");
+    await page.goto(MIXED);
     const hrefs = await page
       .locator("main a[href^='/']")
       .evaluateAll((nodes) =>
@@ -191,12 +204,16 @@ test.describe("what the page renders (AC-6, §14 A8 (c))", () => {
       .evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("href") ?? ""),
       );
-    expect(pagerHrefs).toContain("/en/poland/flowers/roses?page=2");
+    // Fifty products at 24 a page: pages 2 and 3, each once in the pager's own links.
+    expect([...new Set(pagerHrefs)].sort()).toEqual([
+      `${MIXED}?page=2`,
+      `${MIXED}?page=3`,
+    ]);
     for (const href of new Set(hrefs)) {
       expect(href, href).not.toMatch(/[?&]sort=/u);
       if (/[?&]page=/u.test(href)) {
         expect(href, href).toMatch(
-          /^\/en\/poland\/flowers\/roses\?page=(?:[2-9]|[1-9]\d+)$/u,
+          /^\/en\/poland\/flowers\/mixed-flowers\?page=(?:[2-9]|[1-9]\d+)$/u,
         );
         expect(pagerHrefs, href).toContain(href);
       }
@@ -207,10 +224,10 @@ test.describe("what the page renders (AC-6, §14 A8 (c))", () => {
   test("nominates exactly one LCP image — the first card's photograph — and preloads that one (AC-24)", async ({
     page,
   }) => {
-    // **The stated number, and why it is 1.** All twelve of the twelve cards of
+    // **The stated number, and why it is 1.** All fifteen of the fifteen cards of
     // `/en/poland/flowers/roses` carry an approved photograph since TASK-168 (three since
-    // TASK-080), so AC-24's "exactly one image per page carries `priority`" has twelve
-    // candidates and must pick the first. `EXPECTED_NOMINATIONS` is pinned to that corpus rather
+    // TASK-080), so AC-24's "exactly one image per page carries `priority`" has fifteen
+    // candidates and must pick the first (one page of 24 since TASK-390). `EXPECTED_NOMINATIONS` is pinned to that corpus rather
     // than recomputed from the page: if the first card's photograph is ever withdrawn this goes
     // red and the new number is written here deliberately.
     //
@@ -246,18 +263,24 @@ test.describe("what the page renders (AC-6, §14 A8 (c))", () => {
     await expect(page.locator('img[loading="eager"]')).toHaveCount(
       EXPECTED_NOMINATIONS,
     );
-    // The other eleven photographs on the page are lazy, which is the "and nothing else" half.
-    await expect(page.locator("[data-fo-product-card] img")).toHaveCount(12);
+    // The other fourteen photographs on the page are lazy, which is the "and nothing else" half.
+    await expect(page.locator("[data-fo-product-card] img")).toHaveCount(
+      ROSES_COUNT,
+    );
     // Scoped to `<main>`: the header's mega menu carries its own lazy featured photographs in its
     // closed panels (TASK-383), which are not this page's.
-    await expect(page.locator('main img[loading="lazy"]')).toHaveCount(11);
+    await expect(page.locator('main img[loading="lazy"]')).toHaveCount(
+      ROSES_COUNT - EXPECTED_NOMINATIONS,
+    );
   });
 
   test("renders with JavaScript disabled (AC-23)", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/en/poland/flowers/roses");
-    await expect(page.locator("[data-fo-product-card]")).toHaveCount(12);
+    await expect(page.locator("[data-fo-product-card]")).toHaveCount(
+      ROSES_COUNT,
+    );
     // The sibling categories: the "Categories" disclosure, whose links are in the HTML closed
     // (A-founder-2026-10-15c; TASK-241). Real links.
     await expect(
