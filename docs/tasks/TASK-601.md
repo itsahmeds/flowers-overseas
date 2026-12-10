@@ -42,10 +42,11 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: red test `tests/unit/notifications/mail-capture-store.test.ts` (4 of 6 red on main), store moved to `globalThis` under `Symbol.for`, 6 of 6 green; cheap gates green. Next: PR, `qa:sweep` run.
+- 2026-12-10: draft PR #771 opened, row `in_review`; rebase on `origin/main`, ready, `qa:sweep` label.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #771. The finding is real in code: `capturingMailer` kept `captured` and `keys` as module state, so a second copy of `mailer.ts` (the server action's graph) wrote to a list the capture route never read; the new unit test reproduces it on main (4 of 6 red with two `vi.resetModules()` instances). The store now lives on `globalThis` under `Symbol.for("flowers-overseas.mail-capture-store")`, created only by `capturingMailer`; `resendMailer` is unchanged and never creates it (tested), and `GET /api/internal/mail-capture` stays a bare 404 in production with a valid secret and a captured message (tested; existing staging/production case in `auth-env-mailer.test.ts` still green). Tests: unit 6 new (`tests/unit/notifications/mail-capture-store.test.ts`); mutations (module state, `Symbol` for `Symbol.for`, guard disabled, store created on the Resend path) each turn a case red. Gates: typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check all exit 0; 141 tests green across the six mailer test files. No build or Playwright locally; the e2e proof of `tests/e2e/qa/buyer.spec.ts:72` is the `qa:sweep` CI run. Carry-forward: none in code; if `buyer.spec.ts:72` still times out in the sweep, the cause is past the mailer (the journey's lookup step) and needs a new row.
