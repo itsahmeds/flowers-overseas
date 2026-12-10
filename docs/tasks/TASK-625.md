@@ -42,7 +42,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved DEC-1 on main (49 English values per locale, the help page's hospital and funeral answer, 18 sympathy, funeral and All Saints' seed rows). Red test `tests/unit/i18n-no-english-de-pl.test.ts` committed first (16 of 27 cases red on the base data).
+- 2026-12-10: translated every English message (73 de, 81 pl values incl. 10 smoothed Polish lines), the 18 seed rows and the help answer; policy narrowed per spec 003 A-orchestrator-2026-12-10c (`excluded` empty, `excludedSeedRows` empty); T-35 cases moved to T-53. Next: visual baselines for the de/pl screens whose copy changed, then ready + `ci:full`.
 
 ## Result
 

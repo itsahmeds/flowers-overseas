@@ -4,10 +4,11 @@
 (spec 003 §14 A15; TASK-185), committed as `source: "machine"`, `reviewed: false`, with the
 `sourceHash` of the English it translates, so `de` stays non-indexable, hidden and tagged `beta`
 until a native reviewer attests it. It uses `Sie`. Machine translation is the policy for every
-line (founder, 2026-12-10; TASK-625), consent, price-display, sympathy, funeral and All Saints'
-copy included. What is never drafted (legal copy, slugs and names) is listed in
-`content/i18n/draft-policy.json`, and `pnpm i18n:check` check 10 fails any other key still
-identical to English. The first native review pass (`plan/13` B12) reads `reviewBeforeOrders` in
+line (founder, 2026-12-10; spec 003 §14 A-orchestrator-2026-12-10c; TASK-625), consent, price-display, sympathy, funeral and All Saints'
+copy included. Only the legal documents under `content/legal/**`, slugs and names are never drafted.
+`content/i18n/draft-policy.json` lists the keys that may stay identical to English, and
+`pnpm i18n:check` check 10 fails any other key still identical to English. The first native
+review pass (`plan/13` B12) reads `reviewBeforeOrders` in
 that file first, fills the empty sections below **and records its decisions here** so the second
 pass inherits them instead of re-deciding per string.
 

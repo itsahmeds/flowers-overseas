@@ -29,7 +29,6 @@ import {
   draftProblems,
   draftValueProblems,
   excludedSeedRowKeys,
-  isExcluded,
 } from "../../scripts/i18n-check-drafts.ts";
 import { draftLocale } from "../../scripts/i18n-draft.ts";
 import { draftCopyLocale, keepFreshRow } from "../../seed/copy-draft.ts";
@@ -311,58 +310,11 @@ describe("T-34: every drafted record is { machine, sha256(en) } (AC-34)", () => 
 /* T-35 / AC-35                                                                */
 /* -------------------------------------------------------------------------- */
 
-/** Excluded keys whose value differs from `en` without a `human` record: a machine draft. */
-function excludedDrafts(
-  locale: Drafted,
-  tree: Tree,
-  meta: MessageMetaManifest,
-): readonly string[] {
-  const values = flatten(tree);
-  return [...en.keys()]
-    .filter((key) => {
-      if (!isExcluded(policy, key)) return false;
-      const value = values.get(key) ?? en.get(key);
-      return value !== en.get(key) && meta[key]?.source !== "human";
-    })
-    .map((key) => `${locale}:${key}`);
-}
-
-const SEGMENT_EXCLUSIONS = ["sympathy", "funeral", "allSaints"];
-
-describe("T-35: excluded keys and the policy file (AC-35)", () => {
-  it("leaves every excluded de/pl key English or human-written", () => {
-    for (const locale of DRAFTED) {
-      expect(excludedDrafts(locale, trees[locale], metas[locale])).toEqual([]);
-    }
-  });
-
-  it("goes red when infoPages.legal.contents gets a German machine draft", () => {
-    const tree = withLeaf(trees.de, "infoPages.legal.contents", "Inhalt");
-    expect(excludedDrafts("de", tree, metas.de)).toEqual([
-      "de:infoPages.legal.contents",
-    ]);
-  });
-
-  // TASK-625 (founder, 2026-12-10: "have an auto translator -- no need to write everything by
-  // hand"): machine translation is the policy for every line but legal copy, which stays
-  // lawyer-held. Consent, price-display, sympathy, funeral and All Saints' copy is drafted.
-  it("excludes the legal copy and nothing else", () => {
-    const keys = policy.excluded.map((entry) => entry.key);
-    expect(keys).toContain("infoPages.legal.*");
-    expect(keys).toContain("company.operatedBy");
-    expect(policy.excluded.map((entry) => entry.reason)).toEqual(
-      keys.map(() => "legal"),
-    );
-    for (const key of en.keys()) {
-      if (
-        key.split(".").some((segment) => SEGMENT_EXCLUSIONS.includes(segment))
-      ) {
-        expect(isExcluded(policy, key), key).toBe(false);
-      }
-    }
-    expect(isExcluded(policy, "consent.headline")).toBe(false);
-  });
-
+// Spec 003 §14 A-orchestrator-2026-12-10c (TASK-625): machine translation is the policy for
+// every message, so `excluded` is empty and T-35's red cases built on its entries are replaced by
+// T-53's (`tests/unit/i18n-no-english-de-pl.test.ts`). What stays here is the seed-row rule and the
+// policy file's own consistency.
+describe("T-35: the policy file (AC-35 as A-orchestrator-2026-12-10c reads it)", () => {
   it("excludes no seed row: the rows clause 4's catalogue rule once selected are drafted", () => {
     const products = readJson<{
       rows: { sku: string; productType: string; occasions: string[] }[];
@@ -395,14 +347,12 @@ describe("T-35: excluded keys and the policy file (AC-35)", () => {
   it("goes red when a key is in both excluded and reviewBeforeOrders, or names no key", async () => {
     const both: DraftPolicy = {
       ...policy,
-      reviewBeforeOrders: [
-        ...policy.reviewBeforeOrders,
-        "infoPages.legal.contents",
-      ],
+      excluded: [{ key: "consent.headline", reason: "consent" }],
+      reviewBeforeOrders: [...policy.reviewBeforeOrders, "consent.headline"],
     };
     expect(faultsFor(await check10(repoMessageSource, both))).toEqual([
       expect.stringMatching(
-        /^content\/i18n\/draft-policy\.json \[infoPages\.legal\.contents\] is under both `reviewBeforeOrders` and `excluded`/u,
+        /^content\/i18n\/draft-policy\.json \[consent\.headline\] is under both `reviewBeforeOrders` and `excluded`/u,
       ),
     ]);
     const missing: DraftPolicy = {

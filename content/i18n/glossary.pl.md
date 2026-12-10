@@ -6,9 +6,10 @@
 until a native reviewer attests it. It uses `Ty`, and a country name stays in the nominative
 (the sentence is restructured instead). Machine translation is the policy for every line (founder,
 2026-12-10; TASK-625), consent, price-display, sympathy, funeral and All Saints' copy included.
-What is never drafted (legal copy, slugs and names) is listed in
-`content/i18n/draft-policy.json`, and `pnpm i18n:check` check 10 fails any other key still
-identical to English. The first native review pass (`plan/13` B12) reads `reviewBeforeOrders` in
+Only the legal documents under `content/legal/**`, slugs and names are never drafted.
+`content/i18n/draft-policy.json` lists the keys that may stay identical to English, and
+`pnpm i18n:check` check 10 fails any other key still identical to English. The first native
+review pass (`plan/13` B12) reads `reviewBeforeOrders` in
 that file first, fills §3 and records its decisions here.
 
 Read `glossary.en.md` first: brand terms, the relay vocabulary, tone and the taboo list apply
