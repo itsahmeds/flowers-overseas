@@ -38,6 +38,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-10: re-proved on main: `ReferralProgrammeSaveSchema` took `max(10_000)` and the `CHECK` allowed 1 to 10 000. Built the cap (config, schema, action, page line, migration 0070 pair, snapshot), unit + integration tests, copy key and its ledger row. Next: PR, rebase, ready, `ci:full`.
+- 2026-12-10: PR 842 ready with `ci:full`. CI on 03b1f9f52: integration green (T-48 DB half passed); two unit pins of mine fixed (`db-migrate.test.ts` lists 0070; `file-review.generated.json` regenerated for the new ledger row). Remaining reds are main's de/pl and baseline failures after TASK-625, not this diff.
 
 ## Result
 

@@ -2003,6 +2003,16 @@
     ],
     [
       "message",
+      "admin.referrals.creditShareTooHigh",
+      "en",
+      "8120d32000a79be53af25ff20197db242371eed7db24104c63206db519b2372b",
+      null,
+      "approved",
+      "import",
+      "2026-12-10"
+    ],
+    [
+      "message",
       "admin.search.window.option",
       "en",
       "bae368b0348e46ec68d2101fd3e8b0f9317f318fcc702bae199b2c1e5cf397f5",
