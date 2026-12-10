@@ -592,7 +592,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-609 | Tracking page never answers 500 for a valid token | 018-tracking-account | 1 | in_review | backend-implementer | [#783](https://github.com/itsahmeds/flowers-overseas/pull/783) | — | Brief: `docs/tasks/TASK-609.md`. Overnight sweep 2026-12-10 finding QA-8. |
 | TASK-610 | Card message direction and wrap on summary, florist printout and admin | 011-for-florists-vendor-inbox | 1 | in_review | frontend-implementer | [#790](https://github.com/itsahmeds/flowers-overseas/pull/790) | — | Brief: `docs/tasks/TASK-610.md`. Overnight sweep 2026-12-10 finding SITE-4b. |
 | TASK-611 | Admin order page unit tests mock the paid amounts query | 012-admin-v0 | 1 | in_review | backend-implementer | [#795](https://github.com/itsahmeds/flowers-overseas/pull/795) | — | Brief: `docs/tasks/TASK-611.md`. Overnight sweep 2026-12-10 finding UNIT-1. |
-| TASK-612 | Monthly plan page builds links without slug-checking the token | 049-gift-subscriptions | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-612.md`. Overnight sweep 2026-12-10 finding QA-8b. |
+| TASK-612 | Monthly plan page builds links without slug-checking the token | 049-gift-subscriptions | 1 | in_review | backend-implementer | [#806](https://github.com/itsahmeds/flowers-overseas/pull/806) | — | Brief: `docs/tasks/TASK-612.md`. Overnight sweep 2026-12-10 finding QA-8b. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
