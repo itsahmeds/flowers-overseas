@@ -607,6 +607,10 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-624 | Support mailbox set; imprint, terms and privacy published | 041-trust-help-legal-pages | 1 | in_review | backend-implementer | [#831](https://github.com/itsahmeds/flowers-overseas/pull/831) | — | Brief: `docs/tasks/TASK-624.md`. Overnight sweep 2026-12-10 finding DEC-2. |
 | TASK-625 | Machine translation fills every remaining English line in German and Polish | 003-i18n-foundation | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-625.md`. Overnight sweep 2026-12-10 finding DEC-1. |
 | TASK-626 | Cookie banner links the privacy page; footer baselines with the legal links | 041-trust-help-legal-pages | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-626.md`. Overnight sweep 2026-12-10 finding DEC-2b. |
+| TASK-627 | Product page: card message first, no buttons without a date, message carried to checkout | 009-product-page-date-picker | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-627.md`. Overnight sweep 2026-12-10 finding BUILD-1. |
+| TASK-628 | Listings and home: first screen under the new header, price line once, 44 px controls | 043-site-clarity | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-628.md`. Overnight sweep 2026-12-10 finding BUILD-2. |
+| TASK-629 | Florist can say it cannot deliver an order | 011-for-florists-vendor-inbox | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-629.md`. Overnight sweep 2026-12-10 finding BUILD-3. |
+| TASK-630 | Store credit coverage capped at what Pay can take | 050-referrals | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-630.md`. Overnight sweep 2026-12-10 finding BUILD-4. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
