@@ -47,6 +47,9 @@ export function noticeOf(code: FloristActionErrorCode): OrderNotice | null {
   }
 }
 
+/** The one error the "I cannot deliver this order" step shows (`?error=reason`): no reason. */
+export const CANNOT_DELIVER_ERROR = "reason";
+
 /** A query value among `allowed`, or `undefined`. */
 export function oneOf<T extends string>(
   allowed: readonly T[],

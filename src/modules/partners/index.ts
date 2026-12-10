@@ -33,8 +33,11 @@ export type {
   InboxListGroup,
   InboxListProps,
 } from "./ui/inbox/InboxList.tsx";
-export { OrderScreen } from "./ui/inbox/OrderScreen.tsx";
-export type { OrderScreenProps } from "./ui/inbox/OrderScreen.tsx";
+export { OrderAfterStep, OrderScreen } from "./ui/inbox/OrderScreen.tsx";
+export type {
+  OrderAfterStepProps,
+  OrderScreenProps,
+} from "./ui/inbox/OrderScreen.tsx";
 // TASK-214: the timer rule the inbox list's refresh island runs and its fake-timer test drives.
 // The island itself (`./ui/inbox/InboxRefresh.tsx`, a client component) is not re-exported: every
 // module that imports this index would otherwise ship its chunk on every public page, the
@@ -52,7 +55,10 @@ export {
   InboxDock,
   InboxNotice,
 } from "./ui/inbox/OrderActions.tsx";
-export type { DeclineReasonOption } from "./ui/inbox/OrderActions.tsx";
+export type {
+  DeclineReasonOption,
+  ReasonError,
+} from "./ui/inbox/OrderActions.tsx";
 export { PhotoField } from "./ui/inbox/PhotoField.tsx";
 export type { PhotoFieldProps } from "./ui/inbox/PhotoField.tsx";
 export { PhotoStep } from "./ui/inbox/PhotoStep.tsx";

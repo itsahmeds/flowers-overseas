@@ -218,6 +218,8 @@ export const NOTIFICATION_OUTBOX_ROUTES: ModeOutboxRoutes = {
   "assignment.offered": TRADE_BOTH,
   "assignment.timed_out": TRADE_BOTH,
   "order.no_partner_available": TRADE_BOTH,
+  // A5 (spec 011 §14 A-orchestrator-2026-12-10h, TASK-629): the florist's failed delivery.
+  "order.delivery_failed": TRADE_BOTH,
 };
 
 /**

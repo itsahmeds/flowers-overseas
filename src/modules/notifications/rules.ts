@@ -44,6 +44,8 @@ export const NOTIFICATION_TEMPLATE_KEYS = [
   "offer-withdrawn",
   "photo-reminder",
   "alert-no-partner",
+  // spec 011 §14 A-orchestrator-2026-12-10h (TASK-629): A5, the florist's failed delivery.
+  "alert-delivery-failed",
   "whatsapp-copy",
   // spec 030a §5.2 "Founder emails" (TASK-363): F1; (TASK-364): F2 and F3.
   "payout-prepaid-ready",
@@ -226,6 +228,16 @@ export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
     template: "alert-no-partner",
     audience: "ops",
     trigger: "order.no_partner_available",
+    from: ANY,
+    modes: TEST_AND_LIVE,
+  },
+  // A5 (spec 011 §14 A-orchestrator-2026-12-10h, AC-39; TASK-629): the florist could not hand
+  // an order out for delivery over (row 21); ops arrange the new delivery. No buyer row.
+  {
+    code: "A5",
+    template: "alert-delivery-failed",
+    audience: "ops",
+    trigger: "order.delivery_failed",
     from: ANY,
     modes: TEST_AND_LIVE,
   },

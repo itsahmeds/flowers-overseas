@@ -2399,6 +2399,46 @@
     "source": "human",
     "sourceHash": "d04619cb58dfa222d101b60ec11ea3d476237696b6861cf47c570697a01985c9"
   },
+  "emails.ops.deliveryFailed.subject": {
+    "source": "human",
+    "sourceHash": "d6ab2b5976c498bca247e2e4def9a395995e7039463f064d4afa33c35c0780b0"
+  },
+  "emails.ops.deliveryFailed.heading": {
+    "source": "human",
+    "sourceHash": "27a421f4189277528190e5895b245fdc0c7bc96237e56d101ab295db35c34260"
+  },
+  "emails.ops.deliveryFailed.order": {
+    "source": "human",
+    "sourceHash": "6be090825c9971035aee21d9ac0fc9c32f279b921e956026460e4cc1eb611dd6"
+  },
+  "emails.ops.deliveryFailed.reason": {
+    "source": "human",
+    "sourceHash": "f81ab834de5f84918dc040b884267c2b61cb1a52d46442de10e97f35a94d0500"
+  },
+  "emails.ops.deliveryFailed.reasonValue": {
+    "source": "human",
+    "sourceHash": "6062cdd447a63472bc7078aec731d02bdc9334df87e691bb229119dcd509d2d4"
+  },
+  "emails.ops.deliveryFailed.reasonLabel.nobody_home": {
+    "source": "human",
+    "sourceHash": "59badec5fafd0619acc7a8c0e31255d0227719e009d63031c900d96925b967a2"
+  },
+  "emails.ops.deliveryFailed.reasonLabel.address_wrong": {
+    "source": "human",
+    "sourceHash": "f6fd882ea6b09efee92a4f7a1f0caafbe0f56f886cfc893e70f81e7cf485ef1f"
+  },
+  "emails.ops.deliveryFailed.reasonLabel.refused": {
+    "source": "human",
+    "sourceHash": "49ee513aa1d938ef9057a6a7ea72ad710736177910f895c377b27b682dc4b187"
+  },
+  "emails.ops.deliveryFailed.reasonLabel.other": {
+    "source": "human",
+    "sourceHash": "21ff841a3efdd1d0f1bc2b6aecee0cc0f17c9b70714c7b57b91e74ee13effa5d"
+  },
+  "emails.ops.deliveryFailed.what": {
+    "source": "human",
+    "sourceHash": "3e330a0a3435f68efcd8040cf4b8b89ebad9651ba8093f6acb1c450a1411fb89"
+  },
   "emails.ops.payouts.prepaidReady.subject": {
     "source": "human",
     "sourceHash": "5644faf8109546046f08c77616ce4c95e74bd8a138024e7673e80a4d4c29e929"

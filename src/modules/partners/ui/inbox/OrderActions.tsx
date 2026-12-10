@@ -5,7 +5,8 @@
  *  - `InboxDock`: the actions docked at the thumb, sticky at the bottom, 56 px targets; `wide`
  *    is Decline beside Accept.
  *  - `DeclineReasons`: the five reasons as a radio list with its legend, the first chosen, so a
- *    no-JS post always carries one of the closed list.
+ *    no-JS post always carries one of the closed list; "I cannot deliver this order" (TASK-629)
+ *    reuses it with nothing chosen and, after a post with no reason, the error first.
  *  - `InboxNotice`: the already-answered and changed lines (`warn`, `role="alert"`) and the photo
  *    received line (`ok`, `role="status"`).
  *  - `DeliveredPhoto`: the florist's own photo, from the same-origin photo route (which reads it
@@ -20,21 +21,33 @@ import { ChevronIcon } from "./parts.tsx";
 export function InboxDock({
   children,
   wide = false,
+  after,
 }: {
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
   /** Decline beside Accept (`.fr-dock.wide`). */
   readonly wide?: boolean;
+  /** A quiet link under the actions, centred (`.fr-dock.d10-dock2`, TASK-629). */
+  readonly after?: ReactNode;
 }): ReactElement {
   return (
     <div
       className="bg-paper border-rule sticky bottom-0 z-20 border-t px-[20px] pt-[12px] pb-[16px] shadow-(--shadow-sticky) md:px-[56px]"
       data-fo-inbox-dock
     >
-      <div
-        className={`grid gap-[10px] md:mx-auto md:max-w-[608px] ${wide ? "grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" : "auto-cols-[minmax(0,1fr)] grid-flow-col"}`}
-      >
-        {children}
-      </div>
+      {children === undefined ? null : (
+        <div
+          className={`grid gap-[10px] md:mx-auto md:max-w-[608px] ${wide ? "grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" : "auto-cols-[minmax(0,1fr)] grid-flow-col"}`}
+        >
+          {children}
+        </div>
+      )}
+      {after === undefined ? null : (
+        <div
+          className={`grid justify-center md:mx-auto md:max-w-[608px] ${children === undefined ? "" : "mt-[4px]"}`}
+        >
+          {after}
+        </div>
+      )}
     </div>
   );
 }
@@ -44,13 +57,28 @@ export interface DeclineReasonOption {
   readonly label: string;
 }
 
+/** A refused post's message, first in the fieldset and announced (`.fm-err`). */
+export interface ReasonError {
+  readonly id: string;
+  readonly text: string;
+}
+
 export function DeclineReasons({
   legend,
   options,
   pageHeading = false,
+  preselect = true,
+  error,
 }: {
   readonly legend: string;
   readonly options: readonly DeclineReasonOption[];
+  /**
+   * The first reason chosen (the decline step). "I cannot deliver this order" chooses none: a
+   * wrong default there costs a delivery (artboard `florist-inbox-*`, `d1210`, drawn choice 2).
+   */
+  readonly preselect?: boolean;
+  /** Posted with no reason: the error first in the fieldset, every card outlined. */
+  readonly error?: ReasonError;
   /**
    * The legend is the page's `<h1>` (the decline page has no other heading; QA-29 of
    * `docs/audits/qa-2026-12-08.md`, TASK-536). HTML lets a legend hold a heading, so the fieldset
@@ -62,6 +90,7 @@ export function DeclineReasons({
     <fieldset
       className="m-0 grid min-w-0 gap-[14px] border-0 p-0"
       data-fo-decline-reasons
+      {...(error === undefined ? {} : { "aria-describedby": error.id })}
     >
       <legend className="font-display mb-[8px] p-0 text-[30px] leading-[1.1] font-normal">
         {pageHeading ? (
@@ -71,18 +100,27 @@ export function DeclineReasons({
           legend
         )}
       </legend>
+      {error === undefined ? null : (
+        <p
+          className="text-danger before:bg-danger before:text-on-danger m-0 flex items-baseline gap-[8px] text-sm leading-(--line-height-tight) font-bold before:inline-grid before:size-[18px] before:flex-none before:place-items-center before:rounded-full before:text-[12px] before:content-['!']"
+          id={error.id}
+          role="alert"
+        >
+          {error.text}
+        </p>
+      )}
       <div className="bg-card overflow-hidden rounded-(--radius-photo-s) shadow-[inset_0_0_0_1px_var(--color-rule)]">
         {options.map((option, index) => (
           <label
             key={option.value}
-            className="border-rule text-body-s has-[:checked]:bg-sage-wash flex min-h-[56px] cursor-pointer items-center gap-[14px] border-b px-[16px] last:border-b-0 has-[:checked]:font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[-2px]"
+            className={`border-rule text-body-s has-[:checked]:bg-sage-wash flex min-h-[56px] cursor-pointer items-center gap-[14px] border-b px-[16px] last:border-b-0 has-[:checked]:font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[-2px] ${error === undefined ? "" : "shadow-[inset_0_0_0_2px_var(--color-danger)]"}`}
           >
             <input
               className="size-[22px] flex-none accent-(--color-selected)"
               type="radio"
               name="reason"
               value={option.value}
-              defaultChecked={index === 0}
+              defaultChecked={preselect && index === 0}
               required
             />
             {option.label}
@@ -99,11 +137,16 @@ export function DeclineStep({
   backLabel,
   legend,
   options,
+  preselect = true,
+  error,
 }: {
   readonly backHref: string;
   readonly backLabel: string;
   readonly legend: string;
   readonly options: readonly DeclineReasonOption[];
+  /** See `DeclineReasons`. */
+  readonly preselect?: boolean;
+  readonly error?: ReasonError;
 }): ReactElement {
   return (
     <div className="grid gap-[24px]" data-fo-decline-step>
@@ -114,7 +157,13 @@ export function DeclineStep({
         <ChevronIcon back />
         {backLabel}
       </a>
-      <DeclineReasons legend={legend} options={options} pageHeading />
+      <DeclineReasons
+        legend={legend}
+        options={options}
+        pageHeading
+        preselect={preselect}
+        {...(error === undefined ? {} : { error })}
+      />
     </div>
   );
 }

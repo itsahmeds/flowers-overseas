@@ -5197,6 +5197,20 @@
         "open": "Open the order in admin",
         "what": "Reroute to a florist you have phoned, or cancel, from the order page. The buyer has paid; a cancel refunds in full."
       },
+      "deliveryFailed": {
+        "subject": "Delivery failed: {reference} · {city} · {date}",
+        "heading": "Order {reference} was not delivered",
+        "order": "Order",
+        "reason": "Reason",
+        "reasonValue": "{label} ({code})",
+        "reasonLabel": {
+          "nobody_home": "Nobody was there to take it",
+          "address_wrong": "The address is wrong or incomplete",
+          "refused": "The recipient would not take it",
+          "other": "Another reason"
+        },
+        "what": "The florist could not hand the bouquet over. Call them to arrange a new delivery, then schedule it from the order page."
+      },
       "whatsapp": {
         "subjectOffer": "WhatsApp: new order for {florist} · answer by {time}",
         "subjectStop": "WhatsApp: stop message for {florist}",
