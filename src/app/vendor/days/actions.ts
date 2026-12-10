@@ -8,6 +8,11 @@
  * keeps it to its own rows; the usual number in the system context after the same membership
  * check), and the answer comes back in the florist's language. A saved edit re-renders the page;
  * the commands purge `delivery:{iso2}` themselves for a date in the next 21 days.
+ *
+ * The shop (TASK-585, ORD-8): the page binds the shop it showed (`saveDayAction.bind(null,
+ * partnerId)`); the action takes it only when it is one of the member's memberships read on this
+ * request (`chosenShop`), so a member of two shops saves each shop's days and a forged id writes
+ * nothing.
  */
 "use server";
 
@@ -28,15 +33,17 @@ import {
 } from "@/modules/partners/capacity/days-form";
 
 import { currentFloristContext } from "../request";
+import { chosenShop } from "./shop";
 
 export async function saveDayAction(
+  shopId: string,
   _previous: DayActionState,
   formData: FormData,
 ): Promise<DayActionState> {
   const context = await currentFloristContext();
   if (context === null) redirect(FLORIST_PATHS.signIn);
   const t = floristTranslator(context.locale);
-  const partnerId = context.memberships[0]?.partnerId;
+  const partnerId = chosenShop(context.memberships, shopId)?.partnerId;
   const form = dayFormOf(formData);
   let outcome: DayOutcome;
   if (form === null || partnerId === undefined) {

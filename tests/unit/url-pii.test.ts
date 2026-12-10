@@ -256,6 +256,11 @@ const EXTERNAL_QUERY_KEYS: readonly {
   {
     entry: "src/app/vendor/sign-in/confirm/page.tsx#hl",
     reason: "the florist confirm page's language links (spec 011 §7)",
+  },
+  {
+    entry: "src/app/vendor/days/shop.ts#shop",
+    reason:
+      "the florist days page's shop picker: a partner uuid the member belongs to, checked against the memberships (spec 024 §2; TASK-585)",
   }, // TASK-521: the keys added since TASK-449, TASK-488 and TASK-492 merged. Each is a fixed word,
   // a uuid, a signed token, a code or a third party's API parameter; none is personal data.
   {
@@ -1468,6 +1473,7 @@ describe("the real tree (T-59)", () => {
         "src/app/vendor/sign-in/page.tsx#hl",
         "src/app/vendor/sign-in/confirm/page.tsx#t",
         "src/app/vendor/sign-in/confirm/page.tsx#hl",
+        "src/app/vendor/days/shop.ts#shop",
         "src/modules/catalog/chooser-choice.ts#q",
         "src/modules/ops/pushover.ts#token",
         "src/lib/auth/buyer.ts#return",

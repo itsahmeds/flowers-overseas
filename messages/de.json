@@ -1427,6 +1427,7 @@
       "noDelivery": "Keine Lieferungen",
       "notSet": "Für diesen Tag ist keine Zahl festgelegt, daher kommen an diesem Tag keine Aufträge.",
       "range": "Die nächsten 60 Tage",
+      "shops": "Ihre Geschäfte",
       "refused": {
         "belowCommitted": "{committed, plural, one {Sie haben für diesen Tag schon # Auftrag, daher kann die Zahl nicht unter # liegen.} other {Sie haben für diesen Tag schon # Aufträge, daher kann die Zahl nicht unter # liegen.}}",
         "dayOffHasOrders": "Sie haben für diesen Tag schon Aufträge, daher kann er kein freier Tag sein. Um es zu besprechen, rufen Sie uns an: {support}."

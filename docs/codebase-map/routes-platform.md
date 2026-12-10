@@ -81,6 +81,7 @@ API, vendor portal, dev pages, sitemaps, feeds and the root layout files. Paths 
 | `vendor/chrome.tsx` | The florist pages' shared frame: header,… | 011 |
 | `vendor/days/actions.ts` | POST {base}/days: the florist's capacity, day… | 024 |
 | `vendor/days/page.tsx` | GET {base}/days: the florist's next 60 days,… | 024 |
+| `vendor/days/shop.ts` | Which of the member's shops "Your days" shows… | 024 |
 | `vendor/layout.tsx` | Florist document: the member's language, noindex | 011 |
 | `vendor/not-found.tsx` | The florist tree's 404: an order that is not… | 011 |
 | `vendor/orders/[assignmentId]/OrderView.tsx` | One florist order's body at its stage, with its… | 011 |

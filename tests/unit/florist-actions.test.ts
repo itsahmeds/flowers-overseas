@@ -260,6 +260,9 @@ function facts(over: Partial<ActionFacts>): ActionFacts {
     slaExpiresAt: LATER,
     mode: "live",
     partnerStatus: "active",
+    status: "in_production",
+    deliveryDate: "2026-10-26",
+    zone: "Europe/Warsaw",
     ...over,
   };
 }
@@ -268,9 +271,11 @@ function facts(over: Partial<ActionFacts>): ActionFacts {
 function statusesOffering(action: string, over: Partial<ActionFacts>) {
   return STATES.map((state) => state.key)
     .filter((status) =>
-      floristActionsFor(facts(over), partnerEvents(status), NOW).includes(
-        action as never,
-      ),
+      floristActionsFor(
+        facts({ ...over, status }),
+        partnerEvents(status),
+        NOW,
+      ).includes(action as never),
     )
     .sort();
 }
@@ -287,6 +292,52 @@ describe("floristActionsFor over the seeded order_transition (AC-29)", () => {
     expect(statusesOffering("addPhoto", {})).toEqual(["delivered"]);
     expect(statusesOffering("addPhoto", { hasPhoto: true })).toEqual([]);
     expect(statusesOffering("delivered", { hasPhoto: true })).toEqual([]);
+  });
+
+  it("offers Out for delivery at paid only once the delivery date has begun in the destination's zone (ORD-4)", () => {
+    // NOW is 11:00 in Warsaw on 2026-10-24: the delivery morning, before or after the 06:00 job.
+    expect(
+      statusesOffering("outForDelivery", { deliveryDate: "2026-10-24" }),
+    ).toEqual(["in_production", "paid", "redelivery_scheduled"]);
+    expect(
+      statusesOffering("outForDelivery", { deliveryDate: "2026-10-25" }),
+    ).toEqual(["in_production", "redelivery_scheduled"]);
+  });
+
+  it("the early dispatch turns on at local midnight on both DST nights, never for demo or an unanswered offer (ORD-4)", () => {
+    const paid = partnerEvents("paid");
+    const offered = (over: Partial<ActionFacts>, now: Date) =>
+      floristActionsFor(facts({ status: "paid", ...over }), paid, now);
+    // Autumn: Warsaw leaves CEST at 03:00 on 2026-10-25; midnight is still 22:00Z on the 24th.
+    const autumn = { deliveryDate: "2026-10-25" };
+    expect(offered(autumn, new Date("2026-10-24T21:59:59Z"))).toEqual([]);
+    expect(offered(autumn, new Date("2026-10-24T22:00:00Z"))).toEqual([
+      "outForDelivery",
+    ]);
+    // 05:30 CET on the delivery morning, half an hour before the production job.
+    expect(offered(autumn, new Date("2026-10-25T04:30:00Z"))).toEqual([
+      "outForDelivery",
+    ]);
+    // Spring: Warsaw jumps to CEST at 02:00 on 2026-03-29; midnight is 23:00Z on the 28th.
+    const spring = { deliveryDate: "2026-03-29" };
+    expect(offered(spring, new Date("2026-03-28T22:59:59Z"))).toEqual([]);
+    expect(offered(spring, new Date("2026-03-28T23:00:00Z"))).toEqual([
+      "outForDelivery",
+    ]);
+    // The zone decides: 22:30Z on the 24th is 00:30 on the 25th in Warsaw, 23:30 on the 24th in Lisbon.
+    const late = new Date("2026-10-24T22:30:00Z");
+    expect(offered({ ...autumn, zone: "Europe/Lisbon" }, late)).toEqual([]);
+    expect(offered({ ...autumn, zone: "Europe/Warsaw" }, late)).toEqual([
+      "outForDelivery",
+    ]);
+    const today = { deliveryDate: "2026-10-24" };
+    expect(offered({ ...today, mode: "demo" }, NOW)).toEqual([]);
+    expect(offered({ ...today, mode: "test" }, NOW)).toEqual([
+      "outForDelivery",
+    ]);
+    expect(offered({ ...today, withdrawn: true }, NOW)).toEqual([]);
+    expect(offered({ ...today, response: "decline" }, NOW)).toEqual([]);
+    expect(offered({ ...today, response: null }, NOW)).toEqual([]);
   });
 
   it("an open offer shows Decline then Accept until its time, then nothing", () => {

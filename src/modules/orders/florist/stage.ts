@@ -12,6 +12,10 @@
  *    until the photo, then `photoReceived`. A cancelled or refunded order, or any state this
  *    table does not name, is `null` (not shown): fail closed, so no recipient is printed for a
  *    state nobody decided on.
+ *  - A dispute opened on a delivered order before its photo (`disputed`, TASK-585 ORD-7) stays
+ *    `delivered`: `disputed` is reached only after delivery, and the order is the florist's until
+ *    the photo, exactly as at `delivered`. A `chargeback_open` order without a photo stays hidden:
+ *    a chargeback can open before delivery, and the partner context cannot tell which.
  *
  * A declined or timed-out assignment never reaches here (the read model selects
  * `response IS NULL OR response = 'accept'`), so a florist who declined never sees the recipient.
@@ -62,7 +66,7 @@ export function floristStageOf(
   }
   if (BEING_MADE.has(facts.status)) return "accepted";
   if (ON_ITS_WAY.has(facts.status)) return "outForDelivery";
-  if (facts.status === "delivered") {
+  if (facts.status === "delivered" || facts.status === "disputed") {
     return facts.hasPhoto ? "photoReceived" : "delivered";
   }
   if (AFTER_DELIVERY.has(facts.status) && facts.hasPhoto)
