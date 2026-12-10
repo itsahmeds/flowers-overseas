@@ -24,7 +24,7 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-import { LOCALES } from "../config/locales.ts";
+import { LOCALES, PSEUDO_LOCALES } from "../config/locales.ts";
 import { REVIEWS_ROUTE_SEGMENT } from "./reviews-routes.ts";
 
 /** The internal product route's segment (`src/lib/product-rewrites.ts`). */
@@ -60,11 +60,18 @@ export function existenceHashOf(urls: Iterable<string>): string {
   return createHash("sha256").update(sorted.join("\n")).digest("hex");
 }
 
-const LOCALE_CODES = new Set(LOCALES.map((locale) => locale.code));
-
-/** Each locale's public reviews segment (`/en/reviews`, `/de/bewertungen`). */
+/**
+ * Each locale's public reviews segment (`/en/reviews`, `/de/bewertungen`), and with its keys the
+ * locale prefixes a route path may carry. The pseudo-locales are in it whether or not
+ * `ENABLE_PSEUDO_LOCALES` is on **here**: the manifest is written by `scripts/build.ts`, whose own
+ * process loads no env file, while `next build` loads `.env.local` and prerenders them where the
+ * flag is on there (TASK-615). `next build`'s route list already says which locales were routed.
+ */
 const REVIEWS_SEGMENT = new Map(
-  LOCALES.map((locale) => [locale.code, locale.pathSegments.reviews]),
+  [...LOCALES, ...PSEUDO_LOCALES].map((locale) => [
+    locale.code,
+    locale.pathSegments.reviews,
+  ]),
 );
 
 /**
@@ -78,7 +85,7 @@ const REVIEWS_SEGMENT = new Map(
 export function publicPathOf(routePath: string): string | undefined {
   const parts = routePath.split("/").filter(Boolean);
   const [locale, ...rest] = parts;
-  if (locale === undefined || !LOCALE_CODES.has(locale)) return undefined;
+  if (locale === undefined || !REVIEWS_SEGMENT.has(locale)) return undefined;
   if (rest.some((part) => part.startsWith("%5F") || part.startsWith("_"))) {
     return undefined;
   }

@@ -40,11 +40,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: fault re-proved on main, red unit test, fix in `src/lib/existence.ts`, gates green, PR #814 ready with `ci:full`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #814. Re-proved on main: `scripts/build.ts` runs in a process that loads no env file, while `next build` (its child) loads `.env.local`. In CI that file is `.env.example`, with `ENABLE_PSEUDO_LOCALES=true`. So `next build` prerendered `/ar-XB/...`, but `LOCALES` in the writer's process had no pseudo-locales. `publicPathOf()` dropped those paths, the running manifest refused `/ar-XB/poland/flowers`, and its `?page=2` (the parameter route) answered 404. Fix: `publicPathOf()` now accepts any registry locale, the pseudo-locales included (`src/lib/existence.ts`). `next build`'s prerender list already decides which locales were routed, so production (flag off) gets no pseudo paths. `scripts/build.ts` is untouched: loading the env there would change what the other build steps read. Tests: 2 unit tests in `tests/unit/existence.test.ts`, both red before the fix and green after; the file passes 29/29. Cheap gates (typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check) all exit 0. No `next build`, no e2e run locally: the e2e `listing-params` L344 proof is CI's. No carry-forwards.

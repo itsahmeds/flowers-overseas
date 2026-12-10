@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { emittedRoutePaths } from "../../scripts/existence-manifest";
 import { loadExistenceManifest } from "../../src/lib/existence-load";
@@ -105,6 +105,39 @@ describe("publicPathOf", () => {
     expect(publicPathOf("/")).toBeUndefined();
     expect(publicPathOf("/en/_tier/amber")).toBeUndefined();
     expect(publicPathOf("/en/poland/%5Fdate")).toBeUndefined();
+  });
+});
+
+/**
+ * TASK-615 (CF-1): `scripts/build.ts` writes the manifest from its own process, which has no env
+ * file loaded, while `next build` loads `.env.local` and prerenders the pseudo-locales when
+ * `ENABLE_PSEUDO_LOCALES` is on there. The writer must keep every locale the build routed, or the
+ * running manifest refuses `/ar-XB/poland/flowers` and its `?page=2` answers 404.
+ */
+describe("the manifest writer with the flag unset in its own process (TASK-615)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  async function writerModule() {
+    vi.stubEnv("ENABLE_PSEUDO_LOCALES", "");
+    vi.resetModules();
+    return import("../../src/lib/existence");
+  }
+
+  it("keeps the pseudo-locale listing path next build emitted", async () => {
+    const writer = await writerModule();
+    const manifest = writer.existenceManifestOf(
+      ["/ar-XB/poland/flowers", "/en/poland/flowers"],
+      null,
+    );
+    expect(manifest.urls).toContain("/ar-XB/poland/flowers");
+  });
+
+  it("maps the pseudo-locale's internal reviews route to its public page", async () => {
+    const writer = await writerModule();
+    expect(writer.publicPathOf("/en-XA/-reviews")).toBe("/en-XA/reviews");
   });
 });
 
