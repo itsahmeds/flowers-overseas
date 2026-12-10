@@ -9,7 +9,8 @@
  * a settled adjustment points to), mark a flagged line reviewed, and **Send statement** only when
  * `sendStatement` would pass; otherwise every reason that applies is shown as text with its code
  * and the button is absent (AC-29). Once sent: the number, who sent it, the email's state, the PDF
- * through a 5-minute private link, and Mark paid while it is in an active export.
+ * through a 5-minute private link, and Mark paid while it is in an active export, behind a confirm
+ * that names the statement and amount (paid is final; TASK-595).
  */
 import { notFound } from "next/navigation";
 import type { ReactElement, ReactNode } from "react";
@@ -63,6 +64,7 @@ import { PAYOUTS_PATH, parsePayoutOutcome } from "../outcome";
 import {
   AddLineDialog,
   ButtonForm,
+  MarkPaidDialog,
   PayoutOutcomeLine,
   PayoutStatusChip,
   calendarDay,
@@ -460,10 +462,14 @@ function StatusCard({
                 ),
               })}
             </AdminQuiet>
-            <ButtonForm
+            <MarkPaidDialog
+              id="mark-paid"
               action={markPaidAction}
-              fields={{ payoutId: payout.id, from: "detail" }}
-              label={adminT("admin.payouts.detail.markPaid")}
+              payoutId={payout.id}
+              statementNumber={payout.statementNumber ?? ""}
+              amount={money(payout.totalMinor, payout.currency)}
+              from="detail"
+              openLabel={adminT("admin.payouts.detail.markPaid")}
             />
           </>
         )}

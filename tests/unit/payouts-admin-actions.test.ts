@@ -289,6 +289,44 @@ describe("the payouts actions (AC-29)", () => {
     );
   });
 
+  // TASK-595 (sweep finding ADM-5): paid is final, so one payout's Mark paid is a confirm step.
+  const EXPORT = ADJ;
+  for (const [fields, page] of [
+    [{ payoutId: PAYOUT, from: "detail" }, `/admin/payouts/${PAYOUT}`],
+    [
+      { payoutId: PAYOUT, from: "export", pageId: EXPORT },
+      `/admin/payouts/exports/${EXPORT}`,
+    ],
+  ] as const) {
+    it(`Mark paid from ${page} without the confirm field runs no command`, async () => {
+      const digest = await thrown(() =>
+        payoutActions.markPaidAction(form(fields)),
+      );
+      expect(target(digest)).toBe(`${page}?refused=invalid`);
+      expect(data.commands).toEqual([]);
+    });
+  }
+
+  it("Mark paid with a wrong confirm value runs no command", async () => {
+    const digest = await thrown(() =>
+      payoutActions.markPaidAction(
+        form({ payoutId: PAYOUT, from: "detail", confirm: "on" }),
+      ),
+    );
+    expect(target(digest)).toBe(`/admin/payouts/${PAYOUT}?refused=invalid`);
+    expect(data.commands).toEqual([]);
+  });
+
+  it("Mark paid with the confirm field marks it paid", async () => {
+    const digest = await thrown(() =>
+      payoutActions.markPaidAction(
+        form({ payoutId: PAYOUT, from: "detail", confirm: "yes" }),
+      ),
+    );
+    expect(target(digest)).toBe(`/admin/payouts/${PAYOUT}?done=paid`);
+    expect(data.commands).toEqual(["payout.paid"]);
+  });
+
   it("a goodwill of 0 names the goodwill rule", async () => {
     const digest = await thrown(() =>
       payoutActions.addLineAction(

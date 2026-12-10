@@ -36,7 +36,12 @@ import {
   waiveAdjustment,
 } from "@/modules/partners/payouts";
 
-import { type PayoutsDialog, PAYOUTS_PATH, outcomeHref } from "./outcome";
+import {
+  MARK_PAID_CONFIRM,
+  type PayoutsDialog,
+  PAYOUTS_PATH,
+  outcomeHref,
+} from "./outcome";
 
 /** The form's own text fields; Next's `$ACTION_…` keys are dropped. */
 function fields(formData: FormData): Record<string, string> {
@@ -169,6 +174,10 @@ export async function markPaidAction(formData: FormData): Promise<void> {
   const payoutId = Id.safeParse(input["payoutId"]);
   if (!payoutId.success) redirect(PAYOUTS_PATH);
   const page = pageOf(input["from"], input["pageId"] ?? payoutId.data);
+  // Paid is final (TASK-595): only the confirm dialog's post reaches the command.
+  if (input["confirm"] !== MARK_PAID_CONFIRM) {
+    redirect(outcomeHref(page, { refused: "invalid" }));
+  }
   const actor = await actorOf(session.userId);
   const result = await runPayoutCommand(actor, "payout.paid", (executor) =>
     markPaid(executor, payoutId.data, actor),

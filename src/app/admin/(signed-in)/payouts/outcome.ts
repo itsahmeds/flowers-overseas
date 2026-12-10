@@ -15,6 +15,12 @@ import { PAYOUT_ERROR_CODES } from "@/modules/partners/payouts";
 
 export const PAYOUTS_PATH = "/admin/payouts";
 
+/**
+ * The value one payout's Mark paid dialog posts as `confirm` (TASK-595): paid is final, so the
+ * action refuses a post without it and runs no command.
+ */
+export const MARK_PAID_CONFIRM = "yes";
+
 /** The dialogs a refusal re-opens: per adjustment, per order, or the add-line dialog. */
 export type PayoutsDialog =
   | `settle-${string}`

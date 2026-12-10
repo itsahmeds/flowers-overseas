@@ -31,7 +31,11 @@ import {
 } from "@/modules/ui/admin/AdminData";
 import { AdminPendingSubmit } from "@/modules/ui/admin/AdminPendingSubmit";
 
-import type { PayoutFormField, PayoutOutcome } from "./outcome";
+import {
+  MARK_PAID_CONFIRM,
+  type PayoutFormField,
+  type PayoutOutcome,
+} from "./outcome";
 
 /** Integer minor units of `currency`, through the one money formatter. */
 export function money(amountMinor: bigint, currency: string): string {
@@ -398,6 +402,68 @@ export function ReasonDialog({
         <DialogActions cancel={adminT("admin.payouts.cancel")}>
           <AdminPendingSubmit label={submit} pendingLabel={pending} />
         </DialogActions>
+      </form>
+    </AdminActionDialog>
+  );
+}
+
+/**
+ * One payout's Mark paid, behind a confirm (TASK-595, AC-28): paid is final, so the dialog names
+ * the statement and its amount and posts `confirm`; the action refuses a post without it. `from`
+ * and `pageId` bring the outcome back to the page it came from; `id` is unique on the page (the
+ * export renders each row twice, as a table row and as a card).
+ */
+export function MarkPaidDialog({
+  id,
+  action,
+  payoutId,
+  statementNumber,
+  amount,
+  from,
+  pageId,
+  openLabel,
+  openAccessibleName,
+  tone = "ink",
+}: {
+  readonly id: string;
+  readonly action: (formData: FormData) => Promise<void>;
+  readonly payoutId: string;
+  readonly statementNumber: string;
+  /** The total, already formatted in the payout's currency. */
+  readonly amount: string;
+  readonly from: "detail" | "export";
+  readonly pageId?: string;
+  readonly openLabel: string;
+  /** The opener's name when its label repeats on the page (one per row): it names the statement. */
+  readonly openAccessibleName?: string;
+  readonly tone?: "ink" | "ghost";
+}): ReactElement {
+  const number = { number: statementNumber };
+  return (
+    <AdminActionDialog
+      id={id}
+      inline
+      openLabel={openLabel}
+      {...(openAccessibleName === undefined ? {} : { openAccessibleName })}
+      openTone={tone}
+      title={adminT("admin.payouts.markPaid.title", number)}
+    >
+      <p className="text-ink-2 text-[14px]">
+        {adminT("admin.payouts.markPaid.intro", { ...number, amount })}
+      </p>
+      <form action={action} className="flex flex-wrap justify-end gap-[8px]">
+        <input type="hidden" name="payoutId" value={payoutId} />
+        <input type="hidden" name="from" value={from} />
+        {pageId === undefined ? null : (
+          <input type="hidden" name="pageId" value={pageId} />
+        )}
+        <input type="hidden" name="confirm" value={MARK_PAID_CONFIRM} />
+        <AdminDialogClose label={adminT("admin.payouts.markPaid.keep")} />
+        <AdminPendingSubmit
+          tone="primary"
+          label={adminT("admin.payouts.markPaid.submit")}
+          pendingLabel={adminT("admin.payouts.markPaid.submit")}
+        />
       </form>
     </AdminActionDialog>
   );

@@ -53,6 +53,7 @@ import {
   PartnerVersionSchema,
   activationPreflight,
   isPartnerStatusEdge,
+  isStatusChangeConfirmed,
   parseBlackout,
   parseCoverage,
   parseMapping,
@@ -630,7 +631,8 @@ export async function partnerStatusPreflight(
 
 /**
  * `setPartnerStatus` (`PartnerStatusChangeSchema`): one edge of the §2.5 graph, and for `→ active`
- * only when the preflight, read again under the row lock, passes. A demo partner can only be
+ * only when the preflight, read again under the row lock, passes. Pause and Offboard refuse,
+ * before any transaction opens, unless the form carries the confirm step's field (TASK-595). A demo partner can only be
  * offboarded (the graph says so); nothing moves into `demo` or `onboarding`.
  */
 export async function setPartnerStatus(
@@ -640,6 +642,9 @@ export async function setPartnerStatus(
 ): Promise<PartnerCommandResult> {
   const change = PartnerStatusChangeSchema.safeParse(input);
   if (!change.success) return invalid({ to: "target" });
+  if (!isStatusChangeConfirmed(change.data)) {
+    return invalid({ confirm: "confirm" });
+  }
   const { to } = change.data;
   return run({ ...actor, action: PARTNER_ACTIONS.status(to) }, async (db) => {
     const locked = await lockPartner(db, change.data);

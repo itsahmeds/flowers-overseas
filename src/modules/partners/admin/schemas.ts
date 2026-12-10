@@ -78,6 +78,8 @@ export const partnerFieldErrors = [
   // Spec 030b §5.2 (TASK-441): the contact person, 2 to 120 characters, no contact details.
   "tooShort",
   "contactDetails",
+  // TASK-595: Pause or Offboard posted without the confirm step's field.
+  "confirm",
 ] as const;
 export type PartnerFieldError = (typeof partnerFieldErrors)[number];
 export type PartnerFieldErrors = Readonly<Record<string, PartnerFieldError>>;
@@ -567,11 +569,30 @@ export function isPartnerStatusEdge(from: string, to: string): boolean {
   );
 }
 
-/** `PartnerStatusChangeSchema`: the target status and the version the page showed. */
+/**
+ * The moves that go through a confirm step (TASK-595): pausing stops new orders, offboarding is
+ * the end of the graph. The dialog's form posts `confirm` with this value; a bare post refuses.
+ */
+export const PARTNER_CONFIRM_MOVES: readonly PartnerStatus[] = Object.freeze([
+  "paused",
+  "offboarded",
+]);
+export const PARTNER_CONFIRM_VALUE = "yes";
+
+/** `PartnerStatusChangeSchema`: the target status, the version the page showed, the confirm field. */
 export const PartnerStatusChangeSchema = PartnerVersionSchema.extend({
   to: PartnerStatusSchema,
+  confirm: z.string().max(10).optional(),
 }).strip();
 export type PartnerStatusChange = z.infer<typeof PartnerStatusChangeSchema>;
+
+/** Whether `change` may run: a move to Pause or Offboard carries the confirm step's value. */
+export function isStatusChangeConfirmed(change: PartnerStatusChange): boolean {
+  return (
+    !PARTNER_CONFIRM_MOVES.includes(change.to) ||
+    change.confirm === PARTNER_CONFIRM_VALUE
+  );
+}
 
 /** The four conditions of `→ active`, in the order the status card lists them. */
 export const ACTIVATION_CONDITIONS = [

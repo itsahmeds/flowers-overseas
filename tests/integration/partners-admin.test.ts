@@ -32,6 +32,7 @@ import {
   rejectApplication,
 } from "../../src/modules/partners/admin/applications.ts";
 import { setFloristApplicationStatus } from "../../src/modules/partners/application/admin.ts";
+import { PARTNER_CONFIRM_VALUE } from "../../src/modules/partners/admin/schemas.ts";
 import * as make from "./support/rows.ts";
 import { drizzleOver } from "./support/drizzle-tx.ts";
 import {
@@ -151,8 +152,13 @@ describe.skipIf(server.url === undefined)(
       return code;
     }
 
+    // Pause and Offboard post the confirm dialog's field (TASK-595); the unit suite covers its absence.
     const status = async (code: string, to: string) =>
-      setPartnerStatus(actor, { ...(await version(code)), to }, run);
+      setPartnerStatus(
+        actor,
+        { ...(await version(code)), to, confirm: PARTNER_CONFIRM_VALUE },
+        run,
+      );
 
     beforeAll(async () => {
       scratch = await scratchDatabase(server.url as string, "partnersadmin");
