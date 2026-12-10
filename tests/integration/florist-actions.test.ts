@@ -447,7 +447,10 @@ describe.skipIf(server.url === undefined)(
 
       await respondToOffer(florist, id, { response: "accept" }, deps());
       expect(await status(placed.orderId)).toBe("in_production");
-      expect(await actionsFor(w.partnerA, id)).toEqual(["outForDelivery"]);
+      expect(await actionsFor(w.partnerA, id)).toEqual([
+        "outForDelivery",
+        "cannotDeliver",
+      ]);
       expect(
         await codeOf(markDelivered(florist, id, await gpsJpeg(), photoDeps)),
       ).toBe("ORDER_STATE_CHANGED");
@@ -480,7 +483,10 @@ describe.skipIf(server.url === undefined)(
           { mode: "demo", assignment_id: id, by_user_id: florist.userId },
         ],
       ]);
-      expect(await actionsFor(w.partnerA, id)).toEqual(["delivered"]);
+      expect(await actionsFor(w.partnerA, id)).toEqual([
+        "delivered",
+        "cannotDeliver",
+      ]);
       // A repeat: the state has moved on.
       expect(await codeOf(markOutForDelivery(florist, id, deps()))).toBe(
         "ORDER_STATE_CHANGED",
@@ -561,9 +567,15 @@ describe.skipIf(server.url === undefined)(
         bucket: BUCKET,
       };
       const before = (await eventsAfterPlacement(accepted.orderId)).length;
-      expect(await actionsFor(w.partnerA, id)).toEqual(["outForDelivery"]);
+      expect(await actionsFor(w.partnerA, id)).toEqual([
+        "outForDelivery",
+        "cannotDeliver",
+      ]);
       await markOutForDelivery(florist, id, deps());
-      expect(await actionsFor(w.partnerA, id)).toEqual(["delivered"]);
+      expect(await actionsFor(w.partnerA, id)).toEqual([
+        "delivered",
+        "cannotDeliver",
+      ]);
       await markDelivered(florist, id, await gpsJpeg(), { ...deps(), store });
       const after = await eventsAfterPlacement(accepted.orderId);
       expect(after.slice(before).map((e) => [e.type, e.actor])).toEqual([

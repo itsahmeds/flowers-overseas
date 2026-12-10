@@ -73,6 +73,7 @@ API, vendor portal, dev pages, sitemaps, feeds and the root layout files. Paths 
 | `vendor/api/auth/request/route.ts` | POST: ask for a florist link, one 303 for every… | 011 |
 | `vendor/api/auth/sign-out/route.ts` | POST: florist sign-out | 011 |
 | `vendor/api/language/route.ts` | POST: store the florist's language (AC-32) | 011 |
+| `vendor/api/orders/[assignmentId]/cannot-deliver/route.ts` | POST: the florist says they cannot deliver an… | 011 |
 | `vendor/api/orders/[assignmentId]/dispatch/route.ts` | POST: the florist marks an accepted order out… | 011 |
 | `vendor/api/orders/[assignmentId]/photo/route.ts` | POST the delivery photo (deliver, or add it);… | 011 |
 | `vendor/api/orders/[assignmentId]/respond/route.ts` | POST: the florist accepts or declines an offer… | 011 |
@@ -85,6 +86,8 @@ API, vendor portal, dev pages, sitemaps, feeds and the root layout files. Paths 
 | `vendor/layout.tsx` | Florist document: the member's language, noindex | 011 |
 | `vendor/not-found.tsx` | The florist tree's 404: an order that is not… | 011 |
 | `vendor/orders/[assignmentId]/OrderView.tsx` | One florist order's body at its stage, with its… | 011 |
+| `vendor/orders/[assignmentId]/cannot-deliver/CannotDeliverView.tsx` | The "I cannot deliver this order" reason step's… | 011 |
+| `vendor/orders/[assignmentId]/cannot-deliver/page.tsx` | GET {base}/orders/{assignmentId}/cannot-deliver:… | 011 |
 | `vendor/orders/[assignmentId]/decline/page.tsx` | GET {base}/orders/{assignmentId}/decline: why… | 011 |
 | `vendor/orders/[assignmentId]/page.tsx` | GET {base}/orders/{assignmentId}: one florist… | 011 |
 | `vendor/orders/[assignmentId]/photo/PhotoView.tsx` | The delivery photo step's body, shared by the… | 011 |
