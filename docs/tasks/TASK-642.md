@@ -41,7 +41,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on main from the committed files: German "Alle akzeptieren" is 111.5 px in Alegreya Sans 700 at 17 px against a 108.7 px track in the 34 rem sheet (Polish "Zaakceptuj wszystkie" 145.6 px, "Odrzuć wszystkie" 117.3 px); the de/pl samples take four Caveat lines at the 200 px card. Consent fix committed (dcffa41a2), draft PR 866.
+- 2026-12-11: card preview fix committed (4ad8f4d8d); buy form back in `header.spec.ts`. Next: cheap gates, rebase, ready, `ci:full`, baselines for what moved.
 
 ## Result
 
