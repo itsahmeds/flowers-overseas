@@ -15,12 +15,16 @@
  *     and measuring HTTP/1.1: 1 318 B of headers per chunk, 774 B of them document-only, is
  *     13 180 B on a locale document — more than the whole remaining budget.
  *
- * The end-to-end behaviour (a real request through the proxy) is exercised by the Lighthouse run
- * itself; what a unit test can hold is the policy above.
+ * The end-to-end behaviour is exercised by the Lighthouse run itself; the one real request through
+ * the proxy here (a chunked upstream, TASK-648) holds that a response it sends is valid HTTP/1.1.
  */
+import { once } from "node:events";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { brotliCompressSync, brotliDecompressSync, constants } from "node:zlib";
 
-import { describe, expect, it } from "vitest";
+import { http, passthrough } from "msw";
+import { afterAll, describe, expect, it } from "vitest";
 
 import {
   COMPRESSIBLE_TYPES,
@@ -29,9 +33,12 @@ import {
   SUBRESOURCE_HEADERS,
   acceptsBrotli,
   brotli,
+  HOP_BY_HOP_HEADERS,
   forwardedHeaders,
   isCompressible,
+  main,
 } from "../../scripts/seo/brotli-origin.ts";
+import { server as msw } from "../msw/server.ts";
 
 describe("what the origin encodes", () => {
   it("compresses text, JavaScript, JSON, XML and SVG", () => {
@@ -162,5 +169,75 @@ describe("which headers cross the proxy (§14 A12)", () => {
     expect(SUBRESOURCE_HEADERS).toContain("content-encoding");
     // `nosniff` stays: it is about how the byte stream is interpreted, which is not inert.
     expect(SUBRESOURCE_HEADERS).toContain("x-content-type-options");
+  });
+});
+
+/**
+ * TASK-648: CI run 48668365118's warm-up could not read `/en/search` through the proxy: "Response
+ * does not match the HTTP/1.1 protocol (Content-Length can't be present with Transfer-Encoding)".
+ * A dynamic page is streamed by `next start` with `transfer-encoding: chunked`; the proxy copied
+ * that header and set its own `content-length` over a body it had already buffered whole.
+ * `transfer-encoding` and the other hop-by-hop headers describe one connection, never the next.
+ */
+describe("hop-by-hop headers stop at the proxy (TASK-648)", () => {
+  it("forwards none of them, on a document or a subresource", () => {
+    for (const name of [
+      "transfer-encoding",
+      "connection",
+      "keep-alive",
+      "proxy-connection",
+      "te",
+      "trailer",
+      "upgrade",
+    ]) {
+      expect(HOP_BY_HOP_HEADERS, name).toContain(name);
+      expect(forwardedHeaders("text/html; charset=utf-8", name), name).toBe(
+        false,
+      );
+      expect(forwardedHeaders("application/javascript", name), name).toBe(
+        false,
+      );
+    }
+  });
+
+  const servers: Server[] = [];
+  afterAll(() => {
+    for (const server of servers) server.close();
+  });
+
+  async function listening(server: Server): Promise<string> {
+    servers.push(server);
+    if (!server.listening) {
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+    }
+    return `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+  }
+
+  const page = "<!DOCTYPE html><html><body><h1>Roses</h1></body></html>";
+
+  it("serves a document the upstream streamed chunked as one valid response, Brotli or identity", async () => {
+    // Real sockets on loopback only: the client's request and the proxy's own upstream fetch.
+    msw.use(http.all(/^http:\/\/127\.0\.0\.1:\d+\//, () => passthrough()));
+    const upstream = createServer((_request, response) => {
+      // No content-length: Node sends `transfer-encoding: chunked`, as `next start` does for a
+      // dynamic page.
+      response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      response.write(page.slice(0, 20));
+      setTimeout(() => response.end(page.slice(20)), 10);
+    });
+    const upstreamUrl = await listening(upstream);
+    const proxy = main(["--port", "0", "--upstream", upstreamUrl]);
+    await once(proxy, "listening");
+    const origin = await listening(proxy);
+
+    for (const encoding of ["gzip, deflate, br, zstd", "identity"]) {
+      const response = await fetch(`${origin}/en/search?q=roses`, {
+        headers: { "accept-encoding": encoding },
+      });
+      expect(response.status, encoding).toBe(200);
+      expect(response.headers.get("transfer-encoding"), encoding).toBeNull();
+      expect(await response.text(), encoding).toBe(page);
+    }
   });
 });

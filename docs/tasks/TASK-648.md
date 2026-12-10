@@ -39,7 +39,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: step 1 pushed (d832aef, PR 872): the warm-up names the URL and undici's cause of any fetch that throws and keeps going; 5 new unit tests, red before. Next: read the `lighthouse` log of the CI run on that head and fix the cause.
+- 2026-12-11: run 48668365118 named it: `/en/search?q=roses&to=pl` and `/en/search?q=roses`, "Content-Length can't be present with Transfer-Encoding". `scripts/seo/brotli-origin.ts` forwarded `next start`'s `transfer-encoding: chunked` for a streamed dynamic page beside its own `content-length`. Fixed: hop-by-hop headers stop at the proxy; 2 tests (policy + a real chunked upstream through the proxy), red before. Next: read the measured budgets on CI.
 
 ## Result
 
