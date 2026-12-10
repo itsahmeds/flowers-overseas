@@ -37,6 +37,8 @@ Admin CMS sections: blog, catalogue, countries, media, feeds, translations. Path
 | `admin/(signed-in)/countries/[iso2]/edit/form.ts` | The country edit form's wiring: posted or… | 012 |
 | `admin/(signed-in)/countries/[iso2]/edit/page.tsx` | GET /admin/countries/[iso2]/edit: change a… | 012 |
 | `admin/(signed-in)/countries/[iso2]/edit/view.tsx` | The country edit page's cards: the delivery… | 012 |
+| `admin/(signed-in)/countries/[iso2]/fiscal-view.tsx` | The VAT rate and supply model controls both… | 012 |
+| `admin/(signed-in)/countries/[iso2]/fiscal.ts` | The VAT rate and supply model on both country… | 012 |
 | `admin/(signed-in)/countries/[iso2]/page.tsx` | GET /admin/countries/[iso2]: one country… | 012 |
 | `admin/(signed-in)/countries/page.tsx` | GET /admin/countries: every destination, its… | 012 |
 | `admin/(signed-in)/countries/status.tsx` | The country status chip, the country-page flag… | 012 |

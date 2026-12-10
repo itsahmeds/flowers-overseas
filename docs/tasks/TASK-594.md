@@ -34,7 +34,8 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-10):** prices already saved keep their own `country_price.vat_rate_bp`. The admin price editor and bulk upload read the latest price row's rate before `country.vat_rate_bp`, so after a correction, new prices still copy the old rate while price rows exist. Repricing them needs its own spec clause (spec 005 or 012b).
+- **From the implementer (2026-12-10):** `docs/design/wireframes/admin-country-edit-*.dc.html` still lists this correction under "Not here". The fiscal card and its confirm step reuse the page's guide and delivery confirm pattern but have no board. A designer needs to draw them.
 
 ## Escalations
 
@@ -48,11 +49,33 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved ADM-3 on main (`fab81b8f0`): `setGoLiveFiscalFields` refuses `FISCAL_FIELD_ALREADY_SET`, the edit page shows both values read only, and no other path writes them. Real.
+- 2026-12-10: `correctFiscalFields`, the percentage input and confirm step on both pages, and the tests are built and pushed. PR #784 is open.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+The finding is real, and PR [#784](https://github.com/itsahmeds/flowers-overseas/pull/784) fixes it with no migration.
+
+What changed:
+- New command `correctFiscalFields` in `src/modules/admin/countries.ts`. It needs `country.status` (admin) and a reason, validates with `GoLiveFiscalFieldsSchema`, writes only the changed columns of `public.country`, audits as `country.fiscal.corrected`, and invalidates once.
+- The edit page has an admin card, "VAT rate and supply model". Its confirm step shows the rate as a percentage with its basis points.
+- The go-live form now takes the VAT rate in percent and confirms it before saving. `FISCAL_FIELD_ALREADY_SET` and AC-25 are unchanged.
+- Orders keep their rate: `order_line.vat_rate_bp` is never written.
+
+Tests (unit only; no database):
+- New file `tests/unit/admin-country-fiscal.test.ts`: 42 tests, including a round trip of every rate from 0 to 10 000 bp.
+- `admin-country-edit-page.test.tsx`: +9 tests, 1 updated.
+- `admin-countries-pages.test.tsx`: +5 tests, 2 updated.
+- `url-pii.test.ts`: 5 query keys registered.
+- 11 touched files, 301 tests green.
+
+Red runs:
+- With the command reverted to main, 14 tests fail.
+- The "write every given field" mutation and the float-parsing mutation each turn tests red.
+
+Not run: `tests/integration/country-go-live.test.ts`, which needs a database. Its SQL is unchanged.
+
+Handed on: the two carry-forwards above.

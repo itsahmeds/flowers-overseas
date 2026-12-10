@@ -726,6 +726,10 @@ const EXTERNAL_QUERY_KEYS: readonly {
     reason: "the fiscal settings' save outcome (a fixed word)",
   },
   {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#fiscalStep",
+    reason: "the go-live fiscal confirm step's fixed word (`check`)",
+  },
+  {
     entry: "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#publish",
     reason: "the country publish outcome (a fixed word)",
   },
@@ -764,6 +768,10 @@ const EXTERNAL_QUERY_KEYS: readonly {
   {
     entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#field",
     reason: "the name of a refused form field",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#fiscalStep",
+    reason: "the VAT correction's confirm step's fixed word (`check`)",
   },
   {
     entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#guide",
@@ -806,6 +814,19 @@ const EXTERNAL_QUERY_KEYS: readonly {
   {
     entry: "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#ianaZone",
     reason: "the country form's echoed IANA time zone",
+  },
+  {
+    entry:
+      "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#vatPercent",
+    reason: "the VAT correction's echoed percentage (a number such as `23`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/fiscal.ts#supplyModel",
+    reason: "the echoed supply model (`principal` or `agent`)",
+  },
+  {
+    entry: "src/app/admin/(signed-in)/countries/[iso2]/fiscal.ts#vatPercent",
+    reason: "the echoed VAT percentage (a number such as `23`)",
   },
   {
     entry: "src/app/admin/(signed-in)/coverage/actions.ts#core",
@@ -1580,6 +1601,7 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#code",
         "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#field",
         "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#fiscal",
+        "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#fiscalStep",
         "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#publish",
         "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#reason",
         "src/app/admin/(signed-in)/countries/[iso2]/actions.ts#result",
@@ -1589,6 +1611,7 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/countries/[iso2]/calendar/page.tsx#month",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#deliveryDays",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#field",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#fiscalStep",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#guide",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#ianaZone",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#refused",
@@ -1599,6 +1622,9 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/countries/[iso2]/edit/form.ts#unchanged",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#field",
         "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#ianaZone",
+        "src/app/admin/(signed-in)/countries/[iso2]/edit/page.tsx#vatPercent",
+        "src/app/admin/(signed-in)/countries/[iso2]/fiscal.ts#supplyModel",
+        "src/app/admin/(signed-in)/countries/[iso2]/fiscal.ts#vatPercent",
         "src/app/admin/(signed-in)/coverage/actions.ts#core",
         "src/app/admin/(signed-in)/coverage/actions.ts#coreSize",
         "src/app/admin/(signed-in)/coverage/actions.ts#order",

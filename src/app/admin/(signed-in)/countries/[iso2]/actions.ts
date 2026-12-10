@@ -5,8 +5,8 @@
  * Thin (`plan/01` §5): `requirePermission("country.status")` is each action's first statement,
  * then the command (`setCountryStatus`, `setGoLiveFiscalFields`, spec 012b §2.8, AC-25, §14
  * A-orchestrator-2026-10-20a; TASK-300), then a redirect that names the outcome. A refusal writes
- * nothing. The query carries outcome codes, field names and public paths only; the typed code and
- * the reason never travel back.
+ * nothing. The query carries outcome codes, field names, public paths and the fiscal draft as typed
+ * (a percentage and a supply model, TASK-594) only; the typed code and the reason never travel back.
  */
 "use server";
 
@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { FormFieldsSchema } from "@/lib/boundary";
 import {
+  type FiscalFieldsResult,
   adminRequestId,
   defaultCountryStatusDeps,
   defaultFiscalFieldsDeps,
@@ -22,6 +23,12 @@ import {
   setCountryStatus,
   setGoLiveFiscalFields,
 } from "@/modules/admin";
+
+import {
+  fiscalDraftFrom,
+  fiscalDraftParams,
+  postedFiscalInput,
+} from "./fiscal";
 
 const Iso2Schema = z.string().regex(/^[A-Z]{2}$/u);
 
@@ -72,13 +79,6 @@ export async function flipCountryStatusAction(
   redirect(`${pageOf(iso2)}?${params.toString()}`);
 }
 
-/** The VAT input's text as the schema reads it: absent when empty, else the number it spells. */
-function vatOf(value: string | undefined): number | string | undefined {
-  if (value === undefined || value.trim() === "") return undefined;
-  const number = Number(value.trim());
-  return Number.isNaN(number) ? value : number;
-}
-
 export async function saveFiscalFieldsAction(
   formData: FormData,
 ): Promise<void> {
@@ -89,25 +89,42 @@ export async function saveFiscalFieldsAction(
     roles: session.roles,
   };
   const iso2 = text(formData, "iso2");
-  const vatRateBp = vatOf(text(formData, "vatRateBp"));
-  const supplyModel = text(formData, "supplyModel");
   const result = await setGoLiveFiscalFields(
     actor,
     {
       iso2,
-      ...(vatRateBp === undefined ? {} : { vatRateBp }),
-      ...(supplyModel === undefined || supplyModel === ""
-        ? {}
-        : { supplyModel }),
+      ...postedFiscalInput(formData),
       reason: text(formData, "reason") ?? "",
     },
     await defaultFiscalFieldsDeps(),
   );
-  const params = new URLSearchParams({
-    fiscal: result.ok ? "saved" : result.reason,
-  });
-  if (!result.ok && "fields" in result) {
+  redirect(`${pageOf(iso2)}?${fiscalOutcome(formData, result).toString()}`);
+}
+
+/**
+ * The go-live save's outcome as a query: a reason refused alone brings the confirm step back
+ * with the draft as typed (the reason never travels); any other refusal echoes the draft into the
+ * form with the refused fields named.
+ */
+function fiscalOutcome(
+  formData: FormData,
+  result: FiscalFieldsResult,
+): URLSearchParams {
+  if (result.ok) return new URLSearchParams({ fiscal: "saved" });
+  const params =
+    result.reason === "invalid"
+      ? fiscalDraftParams(fiscalDraftFrom(formData))
+      : new URLSearchParams();
+  if (
+    result.reason === "invalid" &&
+    result.fields.length > 0 &&
+    result.fields.every((field) => field === "reason")
+  ) {
+    params.set("fiscalStep", "check");
+  }
+  params.set("fiscal", result.reason);
+  if ("fields" in result) {
     for (const field of result.fields) params.append("field", field);
   }
-  redirect(`${pageOf(iso2)}?${params.toString()}`);
+  return params;
 }
