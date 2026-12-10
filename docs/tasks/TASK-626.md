@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proved on main `a682fd9`: the banner rendered the controller sentence in all four locales with `isTraderIdentityComplete()` true (new test red, 5 of 9). Fix in `58ff1d6`, test green. Baselines: `visual-baselines.yml` dispatched as run 48543127295 (visual projects plus the basket and checkout `baselines` cases). Next: look at every changed image, commit the moved ones with the manifest.
 
 ## Result
 
