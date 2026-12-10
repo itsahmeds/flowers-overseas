@@ -322,9 +322,13 @@ test.describe("AC-20 (T-22, committed half): the panel from the footer", () => {
     // `_ga` lives 365 days: spec 023 §8 and AC-32 (approved 2026-10-24, §13 Q7) moved the `_ga`
     // and `_ga_*` register rows from 730 to 365 days (TASK-491). Read from `_ga`'s own lifetime
     // cell, so the value is that row's and not any other 365-day row's.
-    await expect(
-      panel.locator('dt:has(code:text-is("_ga")) + dd').first(),
-    ).toHaveText("365 days");
+    const gaRow = panel
+      .locator("dt")
+      .filter({ has: page.locator("code", { hasText: /^_ga$/u }) })
+      .first();
+    await expect(gaRow.locator("xpath=following-sibling::dd[1]")).toHaveText(
+      "365 days",
+    );
     await expect(panel.getByText("This visit only").first()).toBeAttached();
   });
 

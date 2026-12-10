@@ -41,7 +41,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: failure detail read from qa-sweep run 48437008365's job logs. Seven stale tests updated (consent, tracking, info-pages, info-pages-crawl, florist-surface x2, honesty, schema); PR #803 draft. Next: footer and head-dash-scan from the `qa-e2e-1` artifact's JSON report.
 
 ## Result
 
