@@ -2,7 +2,7 @@ f74368712cbdce5f505b1bf40c5fb14b2200b6610174241fa6793ea5ae9b83dd  tests/e2e/__sc
 a46dc5855d95ea2b6d902471a361ccac3619a6e1c01721229b826944b97748ad  tests/e2e/__screenshots__/e2e-desktop/linux/basket-en-gb-empty.png
 5277791ded2b9349a03096ee9481a58d45b3301be50cac838d682932d9ab17c8  tests/e2e/__screenshots__/e2e-desktop/linux/basket-en-gb-lines.png
 7f4c2cb9878955322c8b1a982a5f5d40831d7c5d182fbc82bfbcf7f8858a2c19  tests/e2e/__screenshots__/e2e-desktop/linux/basket-en-gb-recipient-2.png
-e28a474686b559d12905c62e6922795731dd3f0f0cf6c4b9a38570e1942eb3e6  tests/e2e/__screenshots__/e2e-desktop/linux/basket-pl-card-2.png
+aa1ff704336aeef8648877db298bb7eeb984d7af4e87239b9aa28ca6124d52a3  tests/e2e/__screenshots__/e2e-desktop/linux/basket-pl-card-2.png
 24521f47974d47ca16ef689a07ac7c0c17a222538bac2dd6dd17492fa92f8ac0  tests/e2e/__screenshots__/e2e-desktop/linux/basket-pl-empty.png
 4683e6f26697088c05356b838981fd3e70ad7f39c61fc26dad1ddef980c035e7  tests/e2e/__screenshots__/e2e-desktop/linux/basket-pl-lines.png
 58e7f77f07f71972aa989ddf521593ffc08087eb098b4eb8cac591e842d966ba  tests/e2e/__screenshots__/e2e-desktop/linux/basket-pl-recipient-2.png
@@ -11,7 +11,7 @@ b293a2c685504e57bd1aa6e64dceb1b8048e6dd4e7542b33e5f93796216d61e9  tests/e2e/__sc
 576d81485c0be9efbcd4304a042e132a8d9ab57cdcc2a7d1d7050b2b6d8520fe  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-closed.png
 835dc9cf8e694c0541b411d2070b3342ef6533a8751490ecaaed7c0405241da7  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-confirmation.png
 d1358e9aba203110d1830124bd46fdd8f78900204b729f6ce907b947217a67d6  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-details-error.png
-65c524a170f61bccd5f70604015cca89572636850c25cdd52086fb87e0b4ae27  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-details.png
+93b7da89876d2067d5599b16afaa83a4cf1c94b6ce623c18c92cc247d9b8eb36  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-details.png
 3f626d92d84c7b630ca93de237ab805214a98a6c2b86c4294f8d34d6b3bdaca4  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-recipient-error.png
 a29651b3c16a43db3d13db4c0dfd9b133b3606b8a08d093b08a8a891f8e7b674  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-recipient.png
 612561250c1f61b3900c5228688b898e1ad0bd858606de69bf6e598376146237  tests/e2e/__screenshots__/e2e-desktop/linux/checkout-en-gb-review.png
