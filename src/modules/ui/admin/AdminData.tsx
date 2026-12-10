@@ -94,6 +94,36 @@ export function AdminFilterSelect({
   );
 }
 
+/** A labelled text box of the filter bar (`.ad-f` + `.ad-in`): a search term or a row id. */
+export function AdminFilterText({
+  id,
+  name,
+  label,
+  value,
+  stacked = false,
+}: {
+  readonly id: string;
+  readonly name: string;
+  readonly label: string;
+  readonly value: string | undefined;
+  readonly stacked?: boolean;
+}): ReactElement {
+  return (
+    <div className="grid min-w-0 gap-[4px]">
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label}
+      </label>
+      <input
+        id={id}
+        name={name}
+        type="search"
+        defaultValue={value ?? ""}
+        className={`${FIELD_CONTROL} ${stacked ? "w-full" : "min-w-[180px]"}`}
+      />
+    </div>
+  );
+}
+
 /** A date range under one visible label; each input carries its own name (`.ad-range`). */
 export function AdminFilterDateRange({
   idPrefix,

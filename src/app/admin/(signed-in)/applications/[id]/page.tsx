@@ -2,7 +2,7 @@
  * @purpose GET /admin/applications/[id]: one application, its view logged, its next step
  * @spec 012
  *
- * `application.manage` (admin, ops). Read through spec 011's `listFloristApplications` (AC-17);
+ * `application.manage` (admin, ops). Read through spec 011's `floristApplicationById` (AC-17);
  * opening it writes one `application.viewed` audit row (`logAdminRead`, AC-13) after the row is
  * found and before anything renders. The next-step card offers only the edges of
  * `new → contacted → converted | rejected`: a new application "Mark as contacted"; a contacted one

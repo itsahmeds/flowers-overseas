@@ -173,7 +173,7 @@ describe.skipIf(server.url === undefined)(
           ),
         );
         const queue = await reviewQueue(runnerOf(tx), { status: "pending" });
-        expect(queue.map((item) => item.id)).toEqual([
+        expect(queue.items.map((item) => item.id)).toEqual([
           oldest.reviewId,
           middle.reviewId,
           newest.reviewId,

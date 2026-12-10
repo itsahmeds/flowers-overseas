@@ -1,10 +1,11 @@
 /**
- * @purpose GET /admin/applications: florist applications, by status
+ * @purpose GET /admin/applications: florist applications, by status, newest first, 50 a page
  * @spec 012
  *
- * `application.manage` (admin, ops). Read **only through spec 011's `listFloristApplications`**
- * (AC-17): shop, contact, town and country, orders a day, weekends, when it arrived (in the
- * viewer's zone, named) and the status, with tabs per status. The list shows contact names to
+ * `application.manage` (admin, ops). Read **only through spec 011's queries** (AC-17), one page
+ * and the per-status counts of the tabs (TASK-596): shop, contact, town and country, orders a
+ * day, weekends, when it arrived (in the viewer's zone, named) and the status, with tabs per
+ * status. The list shows contact names to
  * the two roles that manage applications; opening one is logged (`application.viewed`).
  * Artboards `admin-applications-desktop.dc.html` (table) and `admin-applications-mobile.dc.html`
  * (cards).
@@ -12,6 +13,7 @@
 import type { ReactElement } from "react";
 
 import { SearchParamsSchema } from "@/lib/boundary";
+import { pageHref, parsePage } from "@/lib/paging";
 import {
   adminRequestId,
   adminT,
@@ -38,6 +40,7 @@ import {
 } from "@/modules/ui/admin/AdminData";
 
 import { AdminFrame } from "../frame";
+import { AdminListPager } from "../list-pager";
 import { ApplicationStatusChip } from "./view";
 
 /** The tab order of the artboard: all, new, contacted, converted, rejected. */
@@ -71,17 +74,22 @@ export default async function AdminApplicationsPage({
   const status = FloristApplicationStatusSchema.optional()
     .catch(undefined)
     .parse(query["status"]);
-  const rows = await listApplications({
-    userId: session.userId,
-    requestId: await adminRequestId(),
-  });
-  const shown =
-    status === undefined ? rows : rows.filter((row) => row.status === status);
+  const {
+    rows: shown,
+    pager,
+    counts,
+  } = await listApplications(
+    { userId: session.userId, requestId: await adminRequestId() },
+    {
+      ...(status === undefined ? {} : { status }),
+      page: parsePage(query["page"]),
+    },
+  );
   const count = (value?: FloristApplicationStatus): string =>
     formatNumber(
       value === undefined
-        ? rows.length
-        : rows.filter((row) => row.status === value).length,
+        ? Object.values(counts).reduce((sum, n) => sum + n, 0)
+        : counts[value],
       "en",
     );
   const tabs = [
@@ -190,6 +198,10 @@ export default async function AdminApplicationsPage({
             </div>
           </>
         )}
+        <AdminListPager
+          pager={pager}
+          href={(page) => pageHref("/admin/applications", { status }, page)}
+        />
       </div>
     </AdminFrame>
   );

@@ -36,6 +36,7 @@ import { invalidate as invalidateCache } from "@/lib/cache";
 import { startsWithFormulaLead } from "@/modules/catalog";
 import { type AdminCommand, commandTags } from "@/lib/command-tags";
 import type { AdminContextInput, DbTransaction } from "@/lib/db";
+import { PageParamSchema, type Pager, pager } from "@/lib/paging";
 import { type ObjectKind, type Storage, objectKey } from "@/lib/storage";
 import {
   type AttestInput,
@@ -712,23 +713,47 @@ export const MediaListFilterSchema = z
     state: z.enum(MEDIA_STATES).optional().catch(undefined),
     source: z.enum(MEDIA_SOURCES).optional().catch(undefined),
     sku: Sku.optional().catch(undefined),
+    page: PageParamSchema,
   })
-  .catch({});
+  .catch({ page: 1 });
 export type MediaListFilter = z.infer<typeof MediaListFilterSchema>;
+
+/** Photos per page of `/admin/media` (TASK-596: a pager, never a silent cap). */
+export const MEDIA_PAGE_SIZE = 100;
 
 export interface MediaListView {
   readonly rows: readonly MediaListRow[];
   readonly photoCount: number;
   readonly waitingCount: number;
+  /** The page shown of the photos the filters match. */
+  readonly pager: Pager;
 }
 
-/** Every photo, newest first, filtered; with the total and the count waiting for review. */
+/**
+ * One page of the photos, newest first, filtered; with every photo's total, the count waiting
+ * for review and the count the filters match, all three from one read.
+ */
 export async function mediaList(
   actor: MediaActor,
   filter: MediaListFilter,
   run: AdminRunner = adminRunner,
 ): Promise<MediaListView> {
+  const matches = sql`(${filter.state ?? null}::text IS NULL OR a.review_state = ${filter.state ?? null})
+         AND (${filter.source ?? null}::text IS NULL OR a.source = ${filter.source ?? null})
+         AND (${filter.sku ?? null}::text IS NULL OR EXISTS (
+               SELECT 1 FROM public.product_media pm JOIN public.product p ON p.id = pm.product_id
+                WHERE pm.media_asset_id = a.id AND p.sku = ${filter.sku ?? null}))`;
   return run(context(actor, MEDIA_ACTIONS.list), async (db) => {
+    const [counts] = await db.execute<{
+      photos: number;
+      waiting: number;
+      matched: number;
+    }>(sql`
+      SELECT count(*)::int AS photos,
+             count(*) FILTER (WHERE a.review_state = 'pending')::int AS waiting,
+             count(*) FILTER (WHERE ${matches})::int AS matched
+        FROM public.media_asset a WHERE a.kind IN ('product', 'brand')`);
+    const page = pager(filter.page, MEDIA_PAGE_SIZE, counts?.matched ?? 0);
     const rows = await db.execute<{
       id: string;
       state: string;
@@ -748,17 +773,9 @@ export async function mediaList(
              to_char(a.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created
         FROM public.media_asset a
        WHERE a.kind IN ('product', 'brand')
-         AND (${filter.state ?? null}::text IS NULL OR a.review_state = ${filter.state ?? null})
-         AND (${filter.source ?? null}::text IS NULL OR a.source = ${filter.source ?? null})
-         AND (${filter.sku ?? null}::text IS NULL OR EXISTS (
-               SELECT 1 FROM public.product_media pm JOIN public.product p ON p.id = pm.product_id
-                WHERE pm.media_asset_id = a.id AND p.sku = ${filter.sku ?? null}))
+         AND ${matches}
        ORDER BY a.created_at DESC, a.id
-       LIMIT 200`);
-    const [counts] = await db.execute<{ photos: number; waiting: number }>(sql`
-      SELECT count(*)::int AS photos,
-             count(*) FILTER (WHERE review_state = 'pending')::int AS waiting
-        FROM public.media_asset WHERE kind IN ('product', 'brand')`);
+       LIMIT ${page.limit} OFFSET ${page.offset}`);
     return {
       rows: rows.map((row) => ({
         id: row.id,
@@ -772,6 +789,7 @@ export async function mediaList(
       })),
       photoCount: counts?.photos ?? 0,
       waitingCount: counts?.waiting ?? 0,
+      pager: page,
     };
   });
 }

@@ -1,5 +1,5 @@
 /**
- * @purpose GET /admin/media: every photo, newest first, with filters and the upload form by source
+ * @purpose GET /admin/media: every photo, newest first, 100 a page, with filters and the upload form by source
  * @spec 012b
  *
  * Spec 012b §2.7, §5.3 (TASK-299), after `docs/design/wireframes/admin-media-desktop.dc.html`
@@ -12,6 +12,7 @@
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { pageHref } from "@/lib/paging";
 import {
   MEDIA_SOURCES,
   MEDIA_STATES,
@@ -50,6 +51,7 @@ import { MediaUploadForm } from "@/modules/ui/admin/MediaUploadForm";
 import { blogCoverChoices } from "@/modules/content/blog/db/admin";
 import { BlogCoverPicker } from "../blog/cover-picker";
 import { AdminFrame } from "../frame";
+import { AdminListPager } from "../list-pager";
 
 export const dynamic = "force-dynamic";
 
@@ -442,6 +444,16 @@ export default async function MediaPage({
             ))}
           </ul>
         )}
+        <AdminListPager
+          pager={view.pager}
+          href={(page) =>
+            pageHref(
+              BASE,
+              { state: filter.state, source: filter.source, sku: filter.sku },
+              page,
+            )
+          }
+        />
       </div>
     </AdminFrame>
   );

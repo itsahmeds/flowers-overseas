@@ -3,8 +3,11 @@
  * spec 012"; TASK-213). The only application queries in the codebase: spec 012's admin pages use
  * these and define none of their own.
  *
- *  - `listFloristApplications(adminCtx, { status? })` — every application, newest first, or those
- *    with one status.
+ *  - `listFloristApplications(adminCtx, { status? }, run?, window?)` — the applications, newest
+ *    first, or those with one status; `window` reads one page of them.
+ *  - `floristApplicationById(adminCtx, id)` and `floristApplicationCounts(adminCtx)` — one
+ *    application, and how many hold each status (TASK-596: the detail page, each move and the
+ *    list's tabs read no more than they need).
  *  - `setFloristApplicationStatus(adminCtx, id, status, options?)` — moves one application. It
  *    sets `decided_at` for `rejected` and `converted` and clears it otherwise; `converted` needs
  *    the partner the applicant became (`0005`'s `partner_application_converted_check` ties the two
@@ -96,46 +99,115 @@ const ListFilterSchema = z
   .object({ status: FloristApplicationStatusSchema.optional() })
   .strict();
 
+/** The columns of one application row, shared by the list and the by-id read. */
+const ROW = {
+  id: partnerApplication.id,
+  status: partnerApplication.status,
+  businessName: partnerApplication.businessName,
+  contactName: partnerApplication.contactName,
+  contactEmail: partnerApplication.contactEmail,
+  contactPhone: partnerApplication.contactPhone,
+  countryIso2: sql<string>`(SELECT c.iso2 FROM public.country c WHERE c.id = ${partnerApplication.countryId})`,
+  city: partnerApplication.city,
+  coverageNote: partnerApplication.coverageNote,
+  capacityPerDay: partnerApplication.capacityPerDay,
+  weekendDelivery: partnerApplication.weekendDelivery,
+  registrationNumber: partnerApplication.registrationNumber,
+  instagramUrl: partnerApplication.instagramUrl,
+  websiteUrl: partnerApplication.websiteUrl,
+  preferredChannel: partnerApplication.preferredChannel,
+  languageCode: partnerApplication.languageCode,
+  privacyNoticeVersion: partnerApplication.privacyNoticeVersion,
+  convertedPartnerId: partnerApplication.convertedPartnerId,
+  decidedAt: partnerApplication.decidedAt,
+  statusReason: partnerApplication.statusReason,
+  createdAt: partnerApplication.createdAt,
+  updatedAt: partnerApplication.updatedAt,
+};
+
+/** A slice of the list: `limit` rows after the first `offset` (TASK-596's pager). */
+export interface ApplicationWindow {
+  readonly limit: number;
+  readonly offset: number;
+}
+
+/**
+ * The applications, newest first, or those with one status; `window` reads one page of them
+ * (the admin list), and without it every one (spec 026a's converted-language lookup).
+ */
 export async function listFloristApplications(
   adminCtx: DbActor,
   filter: { readonly status?: FloristApplicationStatus } = {},
   run: ApplicationAdminRunner = applicationAdminRunner,
+  window?: ApplicationWindow,
 ): Promise<FloristApplicationRow[]> {
   const { status } = ListFilterSchema.parse(filter);
   return run({ ...adminCtx, action: APPLICATION_ACTIONS.list }, async (db) => {
-    const rows = await db
-      .select({
-        id: partnerApplication.id,
-        status: partnerApplication.status,
-        businessName: partnerApplication.businessName,
-        contactName: partnerApplication.contactName,
-        contactEmail: partnerApplication.contactEmail,
-        contactPhone: partnerApplication.contactPhone,
-        countryIso2: sql<string>`(SELECT c.iso2 FROM public.country c WHERE c.id = ${partnerApplication.countryId})`,
-        city: partnerApplication.city,
-        coverageNote: partnerApplication.coverageNote,
-        capacityPerDay: partnerApplication.capacityPerDay,
-        weekendDelivery: partnerApplication.weekendDelivery,
-        registrationNumber: partnerApplication.registrationNumber,
-        instagramUrl: partnerApplication.instagramUrl,
-        websiteUrl: partnerApplication.websiteUrl,
-        preferredChannel: partnerApplication.preferredChannel,
-        languageCode: partnerApplication.languageCode,
-        privacyNoticeVersion: partnerApplication.privacyNoticeVersion,
-        convertedPartnerId: partnerApplication.convertedPartnerId,
-        decidedAt: partnerApplication.decidedAt,
-        statusReason: partnerApplication.statusReason,
-        createdAt: partnerApplication.createdAt,
-        updatedAt: partnerApplication.updatedAt,
-      })
+    const query = db
+      .select(ROW)
       .from(partnerApplication)
       .where(
         status === undefined
           ? undefined
           : eq(partnerApplication.status, status),
       )
-      .orderBy(desc(partnerApplication.createdAt), desc(partnerApplication.id));
+      .orderBy(desc(partnerApplication.createdAt), desc(partnerApplication.id))
+      .$dynamic();
+    const rows =
+      window === undefined
+        ? await query
+        : await query.limit(window.limit).offset(window.offset);
     return rows.map((row) => FloristApplicationRowSchema.parse(row));
+  });
+}
+
+/**
+ * One application by id, `undefined` when there is none: the detail page's read and each move's
+ * check, so neither reads every application (TASK-596, ADM-16).
+ */
+export async function floristApplicationById(
+  adminCtx: DbActor,
+  id: string,
+  run: ApplicationAdminRunner = applicationAdminRunner,
+): Promise<FloristApplicationRow | undefined> {
+  const parsed = z.uuid().safeParse(id);
+  if (!parsed.success) return undefined;
+  return run({ ...adminCtx, action: APPLICATION_ACTIONS.list }, async (db) => {
+    const [row] = await db
+      .select(ROW)
+      .from(partnerApplication)
+      .where(eq(partnerApplication.id, parsed.data));
+    return row === undefined
+      ? undefined
+      : FloristApplicationRowSchema.parse(row);
+  });
+}
+
+/** How many applications hold each status, from one grouped read (the list's tabs). */
+export async function floristApplicationCounts(
+  adminCtx: DbActor,
+  run: ApplicationAdminRunner = applicationAdminRunner,
+): Promise<Readonly<Record<FloristApplicationStatus, number>>> {
+  return run({ ...adminCtx, action: APPLICATION_ACTIONS.list }, async (db) => {
+    const rows = await db
+      .select({
+        status: partnerApplication.status,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(partnerApplication)
+      .groupBy(partnerApplication.status);
+    const counts: Record<FloristApplicationStatus, number> = {
+      new: 0,
+      contacted: 0,
+      rejected: 0,
+      converted: 0,
+    };
+    for (const row of rows) {
+      counts[FloristApplicationStatusSchema.parse(row.status)] = Number(
+        row.count,
+      );
+    }
+    return counts;
   });
 }
 

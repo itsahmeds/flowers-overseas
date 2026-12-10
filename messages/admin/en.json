@@ -278,6 +278,7 @@
       "filtersCount": "Filters ({count})",
       "entity": "Entity",
       "entityAny": "Any table",
+      "entityId": "Record id",
       "actor": "Actor",
       "actorAny": "Anyone",
       "action": "Action",
@@ -302,7 +303,6 @@
       "diffAfter": "After",
       "masked": "changed",
       "empty": "No entries match these filters",
-      "newest": "The newest {count} entries. Narrow the filters to see older ones.",
       "when": "{time} ({zone})",
       "whenWithReason": "{time} ({zone}) · {reason}",
       "channel": {
@@ -3331,6 +3331,7 @@
       "readOnly": "You can read the catalogue. Editing needs the catalogue role.",
       "filters": {
         "label": "Filter products",
+        "search": "SKU or name",
         "type": "Type",
         "status": "Status",
         "source": "Source",
@@ -4432,6 +4433,12 @@
       "empty": "No active product to show."
     },
     "navCount": "{label} ({count, number})",
+    "pager": {
+      "label": "Pages",
+      "summary": "{first} to {last} of {total}",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
     "business": {
       "title": "Business enquiries",
       "lead": "Companies that asked about sending flowers. Newest first.",

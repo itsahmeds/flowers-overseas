@@ -12,7 +12,8 @@
  *    the migration's `audit_record_view()`, so the actor, channel and request id follow the same
  *    rule as the trigger's. TASK-221 and TASK-222 call it from their detail pages;
  *  - `listAuditEntries` and `auditFilterOptions` — `/admin/audit`'s reads (`audit.read`, admin
- *    only), newest first, filtered by entity, actor, action and date in the viewer's zone;
+ *    only), newest first, a page at a time, filtered by entity (and one row of it), actor, action
+ *    and date in the viewer's zone;
  *  - `auditDiff(before, after)` — the before/after rows the page draws, where a masked value
  *    (`AUDIT_MASK`, the constant inside the migration's `audit_mask()`) is a `masked` cell the
  *    page renders as "changed" and never as a value.
@@ -23,6 +24,7 @@ import { z } from "zod";
 import { adminProfile } from "../../../db/schema/admin";
 import { auditChannels, auditLog } from "../../../db/schema/ops";
 import { AuditActionSchema, type DbActor } from "@/lib/db";
+import { type Pager, pager, parsePage } from "@/lib/paging";
 
 import { type AdminRunner, adminRunner } from "./users";
 
@@ -78,11 +80,80 @@ export const PAYOUT_AUDIT_TABLES = [
   "payout_export",
 ] as const;
 
-/** Every `entity_table` the log can hold, the entity filter's options. */
+/**
+ * The other tables `audit_row_change()` is attached to, in migration order (`0024_blog` to
+ * `0068_cms_overlays_editors`): the blog, reviews, order actions, the florist CRM and contracts,
+ * discount codes, risk, the calendar and capacity, business enquiries, the catalogue, referrals,
+ * plans, alerts and the CMS editors. `tests/unit/admin-list-pagers.test.ts` reads every migration
+ * and fails when a table that carries the trigger is missing here (TASK-596, ADM-13).
+ */
+export const TRIGGER_AUDITED_TABLES = [
+  "blog_author",
+  "blog_post",
+  "blog_post_revision",
+  "blog_post_country",
+  "blog_post_occasion",
+  "review",
+  "admin_order_action",
+  "discount_code",
+  "discount_code_currency",
+  "discount_code_country",
+  "discount_code_product",
+  "partner_note",
+  "partner_contact_log",
+  "partner_contract",
+  "risk_review",
+  "risk_blocklist",
+  "product",
+  "product_translation",
+  "product_tier",
+  "product_category",
+  "product_occasion",
+  "country_price",
+  "media_asset",
+  "product_media",
+  "product_media_alt",
+  "reviewer_locale",
+  "review_attestation",
+  "publish_run",
+  "product_origin",
+  "country_calendar_day",
+  "partner_capacity_day",
+  "business_enquiry",
+  "referral_programme",
+  "referral_setting",
+  "referral_code",
+  "referral",
+  "subscription",
+  "subscription_delivery",
+  "ops_alert",
+  "ops_alert_setting",
+  "catalogue_import",
+  "category_translation",
+  "addon_translation",
+  "occasion_translation",
+  "country_holiday",
+  "occasion_country",
+  "addon",
+  "addon_country_price",
+] as const;
+
+/**
+ * Every `entity_table` the log can hold, the entity filter's options: the triggered tables, the
+ * order (its views, tracking and photo waivers), the payout tables, and the views and downloads
+ * that name an entity of their own (`VIEWED_ENTITIES`, the finance and supply exports, the backup
+ * check).
+ */
 export const AUDIT_ENTITIES = [
   ...AUDITED_TABLES,
+  ...TRIGGER_AUDITED_TABLES,
   "order",
   ...PAYOUT_AUDIT_TABLES,
+  "partner_crm",
+  "search_insights",
+  "finance_export",
+  "supply_export",
+  "backup",
 ] as const;
 
 /** The audit action of each entity's view. */
@@ -109,6 +180,15 @@ export const AUDIT_READ_ACTION = "audit.list";
 /** How many rows one page of the log shows, newest first. */
 export const AUDIT_PAGE_SIZE = 100;
 
+/**
+ * A row id as `audit_log.entity_id` holds it: a uuid, a key or a `:`-joined composite key. Never
+ * free text, so an address or a name typed into the box is dropped rather than put in the URL.
+ */
+const EntityIdSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/u);
+
 const IsoDateSchema = z.iso.date();
 
 /** A first value of a query-string parameter, as the page receives it; empty is absent. */
@@ -119,18 +199,21 @@ function firstValue(value: unknown): unknown {
 
 const AUDIT_FILTER_KEYS = [
   "entity",
+  "entityId",
   "actor",
   "action",
   "from",
   "to",
   "open",
+  "page",
 ] as const;
 
 /**
  * `/admin/audit`'s query string (spec 012 §5.2 `AuditFilterSchema`), parsed straight from the
  * page's `searchParams`. Every field optional; a value that does not parse is dropped rather than
- * refused, so a hand-edited URL shows the unfiltered log instead of an error. `open` is the one
- * row whose before/after is expanded. Unknown keys are ignored.
+ * refused, so a hand-edited URL shows the unfiltered log instead of an error. `entityId` narrows
+ * the entity to one row ("who changed this order"), `open` is the one row whose before/after is
+ * expanded, `page` the page of the log (TASK-596). Unknown keys are ignored.
  */
 export const AuditFilterSchema = z.preprocess(
   (input) => {
@@ -144,11 +227,18 @@ export const AuditFilterSchema = z.preprocess(
   },
   z.object({
     entity: z.enum(AUDIT_ENTITIES).optional().catch(undefined),
+    entityId: EntityIdSchema.optional().catch(undefined),
     actor: z.uuid().optional().catch(undefined),
     action: AuditActionSchema.optional().catch(undefined),
     from: IsoDateSchema.optional().catch(undefined),
     to: IsoDateSchema.optional().catch(undefined),
     open: z.uuid().optional().catch(undefined),
+    page: z
+      .unknown()
+      .optional()
+      .transform((value) =>
+        value === undefined ? undefined : parsePage(value),
+      ),
   }),
 );
 export type AuditFilter = z.output<typeof AuditFilterSchema>;
@@ -239,17 +329,30 @@ function dateBounds(filter: AuditFilter, timeZone: string) {
   ];
 }
 
-/** The newest `AUDIT_PAGE_SIZE` rows that match `filter`, read under `audit.list`. */
+/** One page of the log and where it sits among the rows the filters match. */
+export interface AuditPage {
+  readonly entries: readonly AuditEntry[];
+  readonly pager: Pager;
+}
+
+/**
+ * Page `filter.page` of the rows that match `filter`, newest first, `AUDIT_PAGE_SIZE` a page,
+ * read under `audit.list`. The matching rows are counted first, so the page says how many there
+ * are; `entity` and `entityId` together are served by `audit_log_entity_idx`.
+ */
 export async function listAuditEntries(
   actor: DbActor,
   filter: AuditFilter,
   timeZone: string,
   run: AdminRunner = adminRunner,
-): Promise<AuditEntry[]> {
+): Promise<AuditPage> {
   const conditions = [
     filter.entity === undefined
       ? undefined
       : eq(auditLog.entityTable, filter.entity),
+    filter.entityId === undefined
+      ? undefined
+      : eq(auditLog.entityId, filter.entityId),
     filter.actor === undefined
       ? undefined
       : eq(auditLog.actorUserId, filter.actor),
@@ -258,7 +361,17 @@ export async function listAuditEntries(
       : eq(auditLog.action, filter.action),
     ...dateBounds(filter, timeZone),
   ].filter((condition) => condition !== undefined);
+  const where = conditions.length === 0 ? undefined : and(...conditions);
   return run({ ...actor, action: AUDIT_READ_ACTION }, async (db) => {
+    const [counted] = await db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(auditLog)
+      .where(where);
+    const page = pager(
+      filter.page ?? 1,
+      AUDIT_PAGE_SIZE,
+      Number(counted?.total ?? 0),
+    );
     const rows = await db
       .select({
         id: auditLog.id,
@@ -274,10 +387,14 @@ export async function listAuditEntries(
         after: auditLog.after,
       })
       .from(auditLog)
-      .where(conditions.length === 0 ? undefined : and(...conditions))
+      .where(where)
       .orderBy(desc(auditLog.at), desc(auditLog.id))
-      .limit(AUDIT_PAGE_SIZE);
-    return rows.map((row) => AuditEntrySchema.parse(row));
+      .limit(page.limit)
+      .offset(page.offset);
+    return {
+      entries: rows.map((row) => AuditEntrySchema.parse(row)),
+      pager: page,
+    };
   });
 }
 

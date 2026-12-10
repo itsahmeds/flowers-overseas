@@ -1,15 +1,18 @@
 /**
- * @purpose GET /admin/catalogue/products: every product, its status, countries, text languages and florist
+ * @purpose GET /admin/catalogue/products: every product, 50 a page, searchable by SKU or name, its status, countries, text languages and florist
  * @spec 012b
  *
  * Spec 012b §5.3 "`/admin/catalogue/products`" (TASK-297), after
  * `docs/design/wireframes/admin-products-desktop.dc.html` and `-mobile`. Admin layout, English,
  * SSR `no-store`. Every signed-in role reads the list; New product is absent, with the reason,
  * without `catalogue.edit` (spec 004 §14 A20). Names and SKUs, never a person, in the rows.
+ * `q` finds a SKU or a part of the English name; fifty products a page under
+ * "{first} to {last} of {total}" (TASK-596).
  */
 import type { ReactElement } from "react";
 
 import { productTypes } from "@/config/catalogue/schemas";
+import { pageHref } from "@/lib/paging";
 import {
   CatalogueListFilterSchema,
   adminRequestId,
@@ -31,12 +34,14 @@ import {
   AdminFilterClear,
   AdminFilterSelect,
   AdminFilterSubmit,
+  AdminFilterText,
   AdminRow,
   AdminSecondLine,
   AdminTable,
   AdminTableLink,
 } from "@/modules/ui/admin/AdminData";
 import { AdminFrame } from "../../frame";
+import { AdminListPager } from "../../list-pager";
 
 export const dynamic = "force-dynamic";
 
@@ -56,10 +61,7 @@ export default async function CatalogueProductsPage({
     requestId: await adminRequestId(),
     roles: session.roles,
   };
-  const [all, rows] = await Promise.all([
-    catalogueList(actor, {}),
-    catalogueList(actor, filter),
-  ]);
+  const { rows, counts, pager } = await catalogueList(actor, filter);
   const mayEdit = can(session.roles, "catalogue.edit");
   const newButton = mayEdit ? (
     <div className="flex flex-wrap gap-[10px]">
@@ -87,27 +89,31 @@ export default async function CatalogueProductsPage({
         <header className="flex flex-wrap items-end justify-between gap-[12px]">
           <div>
             <AdminPageTitle>{adminT("admin.catalogue.title")}</AdminPageTitle>
-            {all.length === 0 ? null : (
+            {counts.products === 0 ? null : (
               <p className="text-ink-3 mt-[6px] text-[14px]">
                 {adminT("admin.catalogue.summary", {
-                  total: all.length,
-                  florist: n(
-                    all.filter((row) => row.florists.length > 0).length,
-                  ),
-                  seed: n(all.filter((row) => row.source === "seed").length),
+                  total: counts.products,
+                  florist: n(counts.florist),
+                  seed: n(counts.seed),
                 })}
               </p>
             )}
           </div>
           {newButton}
         </header>
-        {all.length === 0 ? (
+        {counts.products === 0 ? (
           <AdminEmpty title={adminT("admin.catalogue.empty.title")}>
             <p>{adminT("admin.catalogue.empty.body")}</p>
           </AdminEmpty>
         ) : (
           <>
             <AdminFilterBar label={adminT("admin.catalogue.filters.label")}>
+              <AdminFilterText
+                id="catalogue-q"
+                name="q"
+                label={adminT("admin.catalogue.filters.search")}
+                value={filter.q}
+              />
               <AdminFilterSelect
                 id="catalogue-type"
                 name="type"
@@ -227,6 +233,21 @@ export default async function CatalogueProductsPage({
                 </AdminTable>
               </div>
             )}
+            <AdminListPager
+              pager={pager}
+              href={(page) =>
+                pageHref(
+                  BASE,
+                  {
+                    q: filter.q,
+                    type: filter.type,
+                    status: filter.status,
+                    source: filter.source,
+                  },
+                  page,
+                )
+              }
+            />
           </>
         )}
       </div>
