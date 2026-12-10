@@ -16,12 +16,15 @@ import { describe, expect, it } from "vitest";
 import { adminT } from "../../src/modules/admin/messages";
 import { orderDetailHref } from "../../src/modules/admin/orders";
 import {
+  DeliveryFailedAlertFactsSchema,
   type FloristMessageFacts,
   type NoPartnerAlertFacts,
   type OpsCopy,
+  renderDeliveryFailedAlert,
   renderNoPartnerAlert,
   renderWhatsappCopy,
 } from "../../src/modules/notifications/emails";
+import { orderReference } from "../../src/modules/orders";
 
 /** What the worker hands in: the admin catalogue and the admin order path. */
 const COPY: OpsCopy = {
@@ -239,6 +242,57 @@ const FACTS: FloristMessageFacts = {
 
 const INBOX =
   "https://flowersoverseas.com/vendor/orders/6f1c2e0a-0c1d-4a7e-9a55-1d2c3b4a5f60";
+
+describe("A5: the florist could not deliver (spec 011 -10h, AC-39; TASK-629)", () => {
+  const FAILED = {
+    orderId: ORDER_ID,
+    deliveryDate: "2026-10-08",
+    countryIso2: "PL",
+    city: "Warszawa",
+    timeZone: "Europe/Warsaw",
+    reason: "address_wrong",
+  } as const;
+
+  it("carries the reference, city, date and reason code, and the admin link", () => {
+    const { subject, html, text } = renderDeliveryFailedAlert(
+      FAILED,
+      COPY,
+      ORIGIN,
+    );
+    const reference = orderReference(ORDER_ID);
+    expect(subject).toBe(
+      `Delivery failed: ${reference} · Warszawa · Thu, 8 Oct`,
+    );
+    for (const part of [visible(html), text]) {
+      expect(part).toContain(`Order ${reference} was not delivered`);
+      expect(part).toContain("Warszawa, Poland");
+      expect(part).toContain("Thu, 8 Oct");
+      expect(part).toContain(
+        "The address is wrong or incomplete (address_wrong)",
+      );
+      expect(part).toContain("OPS_ALERT_EMAIL");
+    }
+    expect(text).toContain(`${ORIGIN}${orderDetailHref(ORDER_ID)}`);
+  });
+
+  it("has no field for a person: a name, street, phone or card message cannot be handed in", () => {
+    for (const extra of [
+      { recipientName: "Anna Kowalska" },
+      { street: "ul. Marszałkowska 10/5" },
+      { phone: "+48221234567" },
+      { cardMessage: "Happy birthday, Mama!" },
+    ]) {
+      expect(
+        DeliveryFailedAlertFactsSchema.safeParse({ ...FAILED, ...extra })
+          .success,
+      ).toBe(false);
+    }
+    expect(
+      DeliveryFailedAlertFactsSchema.safeParse({ ...FAILED, reason: "Anna" })
+        .success,
+    ).toBe(false);
+  });
+});
 
 describe("W: the WhatsApp copy", () => {
   it("the offer: subject, facts, the Polish paste block between the markers, the note", async () => {

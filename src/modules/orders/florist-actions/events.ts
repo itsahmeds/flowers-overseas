@@ -116,14 +116,15 @@ export const OrderNoPartnerAvailableV1 = z
   .strict();
 
 /**
- * `order.delivery_failed` v1 (row 21; TASK-629): the florist could not hand the bouquet over. The
- * reason is required: a failed delivery without its reason is not a fact.
+ * `order.delivery_failed` v1 (row 21; TASK-629): the bouquet could not be handed over. The
+ * florist's command always sends its reason from the closed list; the reason is optional only
+ * because row 21 also allows an `admin` actor, who records the failure from a phone call.
  */
 export const OrderDeliveryFailedV1 = z
   .object({
     mode: OrderModeSchema,
     assignment_id: z.uuid().optional(),
-    reason: CannotDeliverOutReasonSchema,
+    reason: CannotDeliverOutReasonSchema.optional(),
     by_user_id: ByUser,
   })
   .strict();

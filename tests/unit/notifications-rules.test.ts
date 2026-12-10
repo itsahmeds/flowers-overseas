@@ -1,7 +1,7 @@
 /**
  * Spec 016 T-18 and the unit halves of T-14, T-36 and T-39 (AC-18, AC-14, AC-36, AC-39;
  * TASK-331): `notificationsFor` over every (event, from status, mode) of the order machine
- * (`tests/fixtures/order-machine.ts`, all 80 rows), every status-preserving event and the three
+ * (`tests/fixtures/order-machine.ts`, all 83 rows), every status-preserving event and the three
  * jobs, against the §5.2 table **spelled out here**, not derived from the rules under test.
  *
  * Also: the `notifications` outbox routes name exactly the events and modes that have a row, with
@@ -93,6 +93,9 @@ function expectedLive(trigger: string, from: string | null): string[] {
         return ["offer-withdrawn", "whatsapp-copy"];
       case "order.no_partner_available":
         return ["alert-no-partner"];
+      // A5 (spec 011 §14 A-orchestrator-2026-12-10h, TASK-629): ops, never the buyer.
+      case "order.delivery_failed":
+        return ["alert-delivery-failed"];
       case "assignment.remind":
         return ["offer-reminder"];
       case "assignment.photo_remind":
@@ -155,7 +158,7 @@ const CASES: readonly (readonly [NotificationTrigger, string | null])[] = [
 
 describe("notificationsFor (T-18, AC-18)", () => {
   it("returns exactly the §5.2 rows for every (trigger, from, mode) of the machine", () => {
-    expect(TRANSITIONS.length).toBe(80);
+    expect(TRANSITIONS.length).toBe(83);
     for (const [trigger, from] of CASES) {
       for (const mode of ORDER_MODES) {
         expect(
@@ -248,6 +251,12 @@ describe("no buyer row for routing (T-39 unit half, AC-39)", () => {
     ["assignment.timed_out", "routed"],
     ["order.no_partner_available", "routed"],
     ["order.no_partner_available", "paid_unrouted"],
+    // Row 41 (TASK-629): the florist's hand-back tells the buyer nothing.
+    ["order.no_partner_available", "accepted"],
+    ["order.no_partner_available", "paid"],
+    ["order.no_partner_available", "in_production"],
+    // Row 21 (TASK-629): a failed delivery reported by the florist tells the buyer nothing.
+    ["order.delivery_failed", "out_for_delivery"],
     ["order.manual_reroute", "no_partner_available"],
     ["order.captured", "accepted"],
   ];

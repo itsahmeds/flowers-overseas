@@ -940,7 +940,7 @@ describe.skipIf(server.url === undefined)(
     });
 
     describe("spec 002 §14 A8", () => {
-      it("AC-14: order_transition holds the fixture's 80 rows (A10's two since TASK-258, A9.7's three since TASK-261), rows 37 and 38 with {system} only", async () => {
+      it("AC-14: order_transition holds the fixture's 83 rows (A10's two since TASK-258, A9.7's three since TASK-261, row 41's three since TASK-629), rows 37 and 38 with {system} only", async () => {
         const rows = await scratch.sql<
           {
             from_status: string;
@@ -950,11 +950,12 @@ describe.skipIf(server.url === undefined)(
           }[]
         >`
           SELECT from_status, event, to_status, allowed_actors FROM order_transition`;
-        expect(rows).toHaveLength(80);
-        expect(TRANSITIONS).toHaveLength(80);
+        expect(rows).toHaveLength(83);
+        expect(TRANSITIONS).toHaveLength(83);
         const a8 = rows.filter(
           (row) =>
             row.event === "order.no_partner_available" &&
+            !row.allowed_actors.includes("partner") &&
             row.from_status !== "routed",
         );
         expect(
