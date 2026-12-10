@@ -32,6 +32,7 @@ import { resolve } from "node:path";
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
 // By path and not through the barrel (`tests/support/link-crawl.ts` explains).
+import { LOCALES } from "../../src/config/locales.ts";
 import { localePath } from "../../src/modules/i18n/routing.ts";
 import {
   type ListingUrl,
@@ -58,11 +59,26 @@ const MAX_DEPTH = 4;
 
 const locales = Object.keys(PRODUCT_PAGES);
 
-/** `/{locale}/{country}/{product}/{slug}`: the shape of a product page URL in this locale. */
+/**
+ * `/{locale}/{country}/{product}/{slug}`: the shape of a product page URL in this locale.
+ *
+ * The country chooser's product address, `/{locale}/{chooseSegment}/{product}/{slug}`, has the
+ * same four segments, and it is not a product page: it is the product page's "change destination"
+ * link, `?from=` the page's own country (spec 004 §14 A-founder-2026-10-24a item 3, spec 009's
+ * pointer; TASK-392, `productChooserHref()`). Its second segment is the locale's chooser segment
+ * where a product page has a country slug, so it is told apart by that segment; its 200 is still
+ * checked with every other target below.
+ */
 function isProductShaped(locale: string, path: string): boolean {
   const segment = localePath(locale, "product").split("/")[2] ?? "";
+  const chooser = LOCALES.find((entry) => entry.code === locale)?.chooseSegment;
   const parts = path.split("?")[0]?.split("/") ?? [];
-  return parts.length === 5 && parts[1] === locale && parts[3] === segment;
+  return (
+    parts.length === 5 &&
+    parts[1] === locale &&
+    parts[2] !== chooser &&
+    parts[3] === segment
+  );
 }
 
 interface CrawlResult {

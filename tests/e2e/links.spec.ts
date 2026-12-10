@@ -25,8 +25,12 @@
  *  3. **The index gates are unchanged**: `robots.txt` still disallows everything, each localised
  *     document is `noindex,nofollow`, and `/` is `noindex,follow` (spec 003 AC-7).
  */
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { LOCALES } from "@/config/locales";
 import { SITE_LINKS, type SiteLink, isPublished } from "@/config/site-links";
 // By path and not through the barrel: `@/modules/i18n`'s index re-exports the suggestion
 // banner's `next/dynamic` loader, which Playwright's ESM loader cannot resolve outside the Next
@@ -287,7 +291,11 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       // The footer's link columns are the entries with a page, and nothing else. Spec 041's trust
       // pages exist in English (TASK-182) and as the de/pl drafts (TASK-184), so every launch
       // locale draws Delivery and payment and the guarantee under Sending, and How it works and
-      // Help and contact under Company, each at its own locale's path.
+      // Help and contact under Company, each at its own locale's path. Spec 018 §5.3 "Chrome"
+      // (TASK-339) adds "Track an order" after Occasions, at launch and not flag-gated, to the
+      // lookup page `/{locale}/track`, whose segment is the same word in every locale
+      // (`transactionalPages`, `src/config/site-links.ts`). "Your account" follows it only where
+      // the `account.open` flag is on, which no CI build sets.
       const sending = await page
         .locator('footer nav[aria-labelledby$="-group-sending"] a')
         .evaluateAll((nodes) =>
@@ -296,6 +304,7 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       expect(sending).toEqual([
         localePath(locale, "destinations"),
         localePath(locale, "occasions"),
+        `/${locale}/track`,
         localePath(locale, "delivery"),
         localePath(locale, "guarantee"),
       ]);
@@ -305,10 +314,20 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
           nodes.map((node) => node.getAttribute("href") ?? ""),
         );
       // For florists (spec 011, TASK-210) has a landing in every locale, between How it works and
-      // Help and contact in registry order.
+      // Help and contact in registry order. For business (spec 048 §6 "Internal links", §13 Q8;
+      // TASK-480, `for-business` in `site-links.ts`) follows it wherever the business page's
+      // content file exists, which today is `en` and `en-gb` (`content/pages/{locale}/
+      // business.md`); elsewhere `missingInfoPageLinkIds()` keeps it off the footer.
+      const business = existsSync(
+        resolve(
+          import.meta.dirname,
+          `../../content/pages/${locale}/business.md`,
+        ),
+      );
       expect(company).toEqual([
         localePath(locale, "howItWorks"),
         localePath(locale, "forFlorists"),
+        ...(business ? [localePath(locale, "business")] : []),
         localePath(locale, "help"),
       ]);
       // Spec 041's legal row: cookies and withdrawal and refunds exist in every launch locale
@@ -350,7 +369,8 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
       // entries; TASK-383 replaced the eight-link category row), the header's Basket link (TASK-349),
       // the lockup's home, the switcher's
       // sibling shown homes (one on a shown locale, both English homes on a hidden one; spec 003
-      // §14 A-founder-2026-10-14c), the trending row's five products and shop link and, in every
+      // §14 A-founder-2026-10-14c), Popular choices' cards and See all (the trending row until
+      // TASK-386) and, in every
       // launch locale, the footer's trust, florists' and legal pages (TASK-184). A further control is a diff
       // here.
       const siblings = SHOWN_LOCALES.filter((shown) => shown !== locale);
@@ -361,9 +381,21 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
           nodes.map((node) => node.getAttribute("href") ?? ""),
         );
       expect(featured.length).toBeGreaterThan(0);
-      // The trending row's five products and its link to the demo shop.
-      const trending = await page
-        .locator("[data-fo-trending] a[href]")
+      // Popular choices, which replaced the trending row on the v3 home (spec 004 §14
+      // A-founder-2026-10-24a item 4, AC-95; TASK-386): each core product's card links the
+      // chooser with that product as `next` (counted above), then See all.
+      const config = LOCALES.find((entry) => entry.code === locale);
+      const chooserProduct = `/${locale}/${config?.chooseSegment ?? ""}/${config?.pathSegments.product ?? ""}/`;
+      const selectionCards = await page
+        .locator('[data-fo-home-section="selection"] article a[href]')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("href") ?? ""),
+        );
+      for (const href of selectionCards) {
+        expect(href.startsWith(chooserProduct), href).toBe(true);
+      }
+      const selection = await page
+        .locator('[data-fo-home-section="selection"] a[href]')
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("href") ?? ""),
         );
@@ -373,7 +405,7 @@ test.describe("TASK-173: every chrome control is a link that answers 200, or is 
         `/${locale}/basket`,
         `/${locale}`,
         ...siblings.map((shown) => `/${shown}`),
-        ...trending,
+        ...selection,
         ...sending,
         ...company,
         ...legal,

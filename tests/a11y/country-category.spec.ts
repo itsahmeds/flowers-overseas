@@ -52,11 +52,13 @@ for (const path of AUDITED) {
 /**
  * The round-2 phone list and page 2 (spec 008 §14 A15, A16; spec 004 AC-49; TASK-187, T-36): the
  * chip scroller, the compact pager, the once-per-grid label and the disclosure under the grid, and
- * a page with no hero, audited at the sizes they exist at.
+ * a page with no hero, audited at the sizes they exist at. Page 2 is the mixed flowers': since 24
+ * per page (spec 008 AC-10 as amended by §14 A-founder-2026-10-24a; TASK-390) Poland's 15 roses
+ * are one page and their `?page=2` is a 404, while the 50 mixed flowers page as 24, 24 and 2.
  */
 for (const [path, size] of [
   ["/en-gb/poland/flowers/roses", { width: 390, height: 844 }],
-  ["/en-gb/poland/flowers/roses?page=2", { width: 1440, height: 900 }],
+  ["/en-gb/poland/flowers/mixed-flowers?page=2", { width: 1440, height: 900 }],
   ["/en-gb/poland/occasions/mothers-day", { width: 390, height: 844 }],
   ["/en-gb/poland/flowers", { width: 390, height: 844 }],
   // Spec 043 T-14 (TASK-290): the plants page, whose last two cards are the wordless,

@@ -105,9 +105,11 @@ const LEAD_PHOTO: Readonly<Partial<Record<PageType, string>>> = {
   // the state and the calendar's next three dates, pinned by `corridor-first-screen.spec.ts`.
   // TASK-289: no country listing draws a lead figure any more; the country occasion's went with
   // spec 043 §14 A-founder-2026-10-22 item 7 (revised 2026-10-24, AC-54).
-  // TASK-188: the hubs' lead figure (R2), from `md` up only (A24 clause 2 (c)).
-  occasionHub: "main figure[data-fo-hub-lead] img",
-  categoryHub: "main figure[data-fo-hub-lead] img",
+  // TASK-388: the hubs draw no lead figure any more. Their head is the products-first head of
+  // spec 008 §14 A-founder-2026-10-24a (AC-89): breadcrumb, eyebrow, H1, lede, the no-money
+  // sentence and the picker, then the grid; the `cm:2026-10-24a` block of
+  // `docs/design/wireframes/{occasion,category}-hub-desktop.dc.html` "supersedes the earlier
+  // drawing" that had TASK-188's lead figure (R2).
 };
 
 /** `--hero-photo-max`: `min(520px, 60svh)`. No browser chrome in a headless window, so svh = vh. */
@@ -140,17 +142,18 @@ const FIRST_SCREEN: Readonly<
     action: "main [data-fo-price] > :first-child",
   },
   countryOccasion: { h1: "3xl", action: "main [data-fo-price]" },
-  // TASK-188: a hub's way to a price is its first destination pill from `md` up and the first
-  // chip of the phone's chip row below `md`; `:visible` picks the one displayed at the width.
+  // TASK-388 (spec 008 §14 A-founder-2026-10-24a, AC-89; the `cm:2026-10-24a` hub boards): a
+  // hub's way to a price is the picker above the grid, "the chooser's form", whose "Show prices"
+  // is its primary action, as on the v3 home; the destination rows moved under the grid and the
+  // copy. The H1 is the board's `.cm-h1`, `--text-3xl-fluid` (46 px at 1280 × 800), drawn by
+  // `HubHead` as `Display size="display-s"` (`text-3xl-fluid`), not TASK-188's display step.
   occasionHub: {
-    h1: "display",
-    action:
-      "main a[data-fo-hub-destination]:visible, main a[data-fo-hub-chip]:visible",
+    h1: "3xl",
+    action: "main form[data-fo-hub-picker] button[type='submit']:not([name])",
   },
   categoryHub: {
-    h1: "display",
-    action:
-      "main a[data-fo-hub-destination]:visible, main a[data-fo-hub-chip]:visible",
+    h1: "3xl",
+    action: "main form[data-fo-hub-picker] button[type='submit']:not([name])",
   },
   // R5's "next six": each card links its hub (the first-screen block, TASK-188).
   occasionsIndex: {

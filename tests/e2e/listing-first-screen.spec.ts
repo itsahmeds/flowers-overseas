@@ -95,10 +95,22 @@ const EN = JSON.parse(
 };
 const NOT_OPEN = EN.destinations.state["guideNotDelivering"] ?? "";
 const PRICES = EN.nav.utility["pricesInclude"] ?? "";
-const SENTENCE = EN.shop.toolbar["disclosure"] ?? "";
+/**
+ * The "How we sort" sentence the three country listings print: with `ranking.margin_preference`
+ * on, which is its seeded default (`MARGIN_PREFERENCE_SEEDED`, migration 0066), the margin
+ * sentence (spec 045 §14 A-orchestrator-2026-12-09f, AC-21; TASK-406). `disclosure` is the
+ * flag-off sentence, which no CI build serves.
+ */
+const SENTENCE = EN.shop.toolbar["disclosureWithMargin"] ?? "";
 const HOW_WE_SORT = EN.shop.toolbar["howWeSort"] ?? "";
 const AI_EXAMPLE = EN.media.provenance["aiExample"] ?? "";
-const DEMO_NOTICE = EN.shop.root["demoNotice"] ?? "";
+/**
+ * The demo sentence AC-7 keeps off the page. TASK-536 deleted its key (`shop.root.demoNotice`, no
+ * consumer), so it is pinned here as the words it last had: reading the deleted key gave `""`,
+ * which every empty element matches.
+ */
+const DEMO_NOTICE =
+  "Ordering opens soon. Every price here is the price you will pay, with VAT and delivery included.";
 
 test.beforeEach(({}, testInfo) => {
   test.skip(
@@ -224,6 +236,38 @@ async function firstRow(page: Page): Promise<
   });
 }
 
+/**
+ * What stands above the first card, for a failure message: the header's bottom, then every
+ * displayed element of `<main>` carrying a `data-fo-*` hook (and the H1) that starts above the
+ * first card, as `name top–bottom`. A first-screen bound that fails then says which block grew.
+ */
+async function aboveFirstCard(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const round = (value: number): string => value.toFixed(0);
+    const header = document.querySelector("[data-fo-header]");
+    const card = document.querySelector(
+      "main [data-fo-listing-grid] > li article",
+    );
+    const fold = card?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+    const parts: string[] = [
+      `header bottom ${round(header?.getBoundingClientRect().bottom ?? -1)}`,
+    ];
+    for (const element of Array.from(document.querySelectorAll("main *"))) {
+      const hooks = element
+        .getAttributeNames()
+        .filter((name) => name.startsWith("data-fo-"));
+      if (hooks.length === 0 && element.tagName !== "H1") continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.height === 0 || rect.top >= fold) continue;
+      parts.push(
+        `${element.tagName.toLowerCase()}${hooks.length === 0 ? "" : `[${hooks.join(",")}]`} ${round(rect.top)}-${round(rect.bottom)}`,
+      );
+    }
+    parts.push(`first card top ${round(fold)}`);
+    return parts.slice(0, 40).join("; ");
+  });
+}
+
 /** The visible text of `<main>` that lies inside the first viewport. */
 async function firstViewportText(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -315,19 +359,25 @@ test.describe("T-41 and rebound AC-34 (T-49): the first screen of the three coun
           testInfo,
           `${url} ${String(size.width)}x${String(size.height)} (${type}): first photo top ${firstPhoto.toFixed(1)}, first-row price bottom ${lowestPrice.toFixed(1)}`,
         );
+        // Read once, for the messages below: which block above the grid holds the first screen.
+        const above = await aboveFirstCard(page);
         for (const card of row) {
           expect(card.top, `${card.id} card top`).toBeGreaterThanOrEqual(-0.5);
           // AC-41 and rebound AC-34: every first-row price inside the first screen.
-          expect(card.bottom, `${card.id} price bottom`).toBeLessThanOrEqual(
-            size.height + 0.5,
-          );
+          expect(
+            card.bottom,
+            `${card.id} price bottom; above the grid: ${above}`,
+          ).toBeLessThanOrEqual(size.height + 0.5);
           expect(card.price, `${card.id} price`).toContain(
             "Includes VAT and delivery",
           );
         }
         if (size.width < 768) {
           // AC-41: the first photograph starts at or above 340 px on the phone.
-          expect(firstPhoto, "first photograph top").toBeLessThanOrEqual(340);
+          expect(
+            firstPhoto,
+            `first photograph top; above the grid: ${above}`,
+          ).toBeLessThanOrEqual(340);
         }
 
         // Every card's price has its inclusive words beside it, in the same card, and no card
@@ -674,6 +724,7 @@ test.describe("T-37, T-40: one toolbar row, and How we sort (AC-37, AC-40)", () 
       const { page, close } = await openNoScript(browser, url, DESKTOP);
       const details = page.locator("main [data-fo-ranking-disclosure]");
       await expect(details).toHaveCount(1);
+      expect(SENTENCE, "the margin sentence is in the catalogue").not.toBe("");
       expect(
         await details.evaluate(
           (element) => (element as HTMLDetailsElement).open,
@@ -1086,11 +1137,14 @@ test.describe("AC-45 (T-50): calm, not bland", () => {
 });
 
 /**
- * The founder's C3 on the occasion hubs (spec 008 §14 A-founder-2026-10-14c, AC-33, T-37): the
- * destination row before the grid. The hubs are unchanged by spec 043's revision (§14 "Hubs are
- * unchanged"); the three country listings' order is T-35 and T-37 above.
+ * The occasion hubs' order, products first (spec 008 §14 A-founder-2026-10-24a, AC-89, T-90; the
+ * `cm:2026-10-24a` block of `docs/design/wireframes/occasion-hub-{desktop,mobile}.dc.html`, which
+ * "supersedes the earlier drawing ... the old order"; TASK-388). C3's destination row before the
+ * grid (A-founder-2026-10-14c, AC-33) is replaced on the hubs: the way to a price above the grid is
+ * now the picker, and the destination rows, each a direct link to that country's page, follow the
+ * grid. The three country listings' order is T-35 and T-37 above.
  */
-test.describe("C3 on the occasion hubs (AC-33, T-37)", () => {
+test.describe("AC-89 on the occasion hubs: the picker, the grid, then the destination rows", () => {
   for (const url of [
     "/en-gb/occasions/birthday",
     "/en/occasions/birthday",
@@ -1101,20 +1155,29 @@ test.describe("C3 on the occasion hubs (AC-33, T-37)", () => {
       test(`${url} at ${String(size.width)}`, async ({ page }) => {
         await open(page, url, size);
         const order = await page.evaluate(() => {
-          const chips = Array.from(
-            document.querySelectorAll(
-              "main [data-fo-hub-destinations], main [data-fo-hub-pills], main [data-fo-phone-chips]",
-            ),
-          ).find((element) => element.getBoundingClientRect().height > 0);
-          const grid = document.querySelector("main [data-fo-listing-grid]");
-          if (!chips || !grid) return null;
-          return (chips.compareDocumentPosition(grid) &
-            Node.DOCUMENT_POSITION_FOLLOWING) !==
-            0
-            ? ["chips", "grid"]
-            : ["grid", "chips"];
+          const named = [
+            ["picker", "main form[data-fo-hub-picker]"],
+            ["grid", "main [data-fo-listing-grid]"],
+            ["destinations", "main [data-fo-hub-destinations]"],
+          ] as const;
+          const found = named.flatMap(([name, selector]) => {
+            const element = document.querySelector(selector);
+            return element !== null &&
+              element.getBoundingClientRect().height > 0
+              ? [{ name, element }]
+              : [];
+          });
+          return found
+            .sort((a, b) =>
+              (a.element.compareDocumentPosition(b.element) &
+                Node.DOCUMENT_POSITION_FOLLOWING) !==
+              0
+                ? -1
+                : 1,
+            )
+            .map(({ name }) => name);
         });
-        expect(order).toStrictEqual(["chips", "grid"]);
+        expect(order).toStrictEqual(["picker", "grid", "destinations"]);
       });
     }
   }
