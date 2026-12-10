@@ -1427,6 +1427,7 @@
       "noDelivery": "Bez dostaw",
       "notSet": "Na ten dzień nie ustawiono liczby, więc tego dnia nie przyjdą zamówienia.",
       "range": "Najbliższe 60 dni",
+      "shops": "Twoje kwiaciarnie",
       "refused": {
         "belowCommitted": "{committed, plural, one {Masz już # zamówienie na ten dzień, więc liczba nie może być niższa niż #.} few {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.} many {Masz już # zamówień na ten dzień, więc liczba nie może być niższa niż #.} other {Masz już # zamówienia na ten dzień, więc liczba nie może być niższa niż #.}}",
         "dayOffHasOrders": "Masz już zamówienia na ten dzień, więc nie może to być dzień wolny. Aby to omówić, zadzwoń do nas: {support}."

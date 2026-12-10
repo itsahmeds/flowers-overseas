@@ -536,6 +536,7 @@ describe("the shipped catalogues and manifests", () => {
     "florist.days.setByYou",
     "florist.days.setNumber",
     "florist.days.setNumberLabel",
+    "florist.days.shops",
     "florist.days.title",
     "florist.days.usual.belowCommitted",
     "florist.days.usual.change",

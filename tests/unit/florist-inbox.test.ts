@@ -104,6 +104,21 @@ describe("the stage rule (AC-24, AC-25)", () => {
     );
   });
 
+  it("a disputed order still waiting for its photo stays delivered, recipient and all (ORD-7)", () => {
+    // `disputed` is reached only after delivery (rows 27: delivered, photo_uploaded, closed).
+    expect(stage("disputed", "accept")).toBe("delivered");
+    expect(stage("disputed", "accept", { hasPhoto: true })).toBe(
+      "photoReceived",
+    );
+    expect(stage("disputed", null)).toBeNull();
+    // A chargeback can open before delivery (row 34 from paid on), and the partner context
+    // cannot read whether this one was delivered: it fails closed until it has its photo.
+    expect(stage("chargeback_open", "accept")).toBeNull();
+    expect(stage("chargeback_open", "accept", { hasPhoto: true })).toBe(
+      "photoReceived",
+    );
+  });
+
   it("fails closed: a cancelled accepted order, or a closed one with no photo, is not shown", () => {
     for (const status of ["cancelled", "refunded_full", "closed", "routed"]) {
       expect(stage(status, "accept"), status).toBeNull();

@@ -6743,6 +6743,10 @@
     "source": "human",
     "sourceHash": "71641d1ef3b1d48d60490ce5949b34f9581c2264c23d98a9f3be87dd93a8188c"
   },
+  "florist.days.shops": {
+    "source": "human",
+    "sourceHash": "5f9c897390afe29835930c56d3b972c770b2d8955fe8e57bcb2afe892ae2adca"
+  },
   "florist.days.booked": {
     "source": "human",
     "sourceHash": "438005d4f1c7139c968e018c5edff0dec58b47ab45c5f8c209f7e07cc26f6f82"

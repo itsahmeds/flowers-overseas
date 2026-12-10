@@ -1443,6 +1443,7 @@
         "belowCommitted": "{committed, plural, one {You already have # order on a coming day that uses your usual number, so it cannot be lower than #.} other {You already have # orders on a coming day that uses your usual number, so it cannot be lower than #.}}"
       },
       "range": "The next 60 days",
+      "shops": "Your shops",
       "booked": "{capacity, plural, one {{booked} of # booked} other {{booked} of # booked}}",
       "busy": "Busy day: {occasion}",
       "setByYou": "Set by you",

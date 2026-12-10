@@ -4007,6 +4007,10 @@
     "source": "machine",
     "sourceHash": "71641d1ef3b1d48d60490ce5949b34f9581c2264c23d98a9f3be87dd93a8188c"
   },
+  "florist.days.shops": {
+    "source": "machine",
+    "sourceHash": "5f9c897390afe29835930c56d3b972c770b2d8955fe8e57bcb2afe892ae2adca"
+  },
   "florist.days.refused.belowCommitted": {
     "source": "machine",
     "sourceHash": "2979d9feaf94a44a8ac53918076594ca9b1d6227244b32c4489fcea0295ff82e"

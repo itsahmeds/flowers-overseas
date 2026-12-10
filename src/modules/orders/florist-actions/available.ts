@@ -5,13 +5,19 @@
  * `floristActionsFor(facts, partnerEvents, now)` is pure: given the assignment's answer, whether
  * it was withdrawn, the photo, the answer-by instant and **the events `order_transition` lets a
  * `partner` write from the order's current status**, it returns the actions to draw. The table
- * is the source of truth: no status is named here, so an arrow added to or removed from the
+ * is the source of truth: no status is named here but `paid` (the early dispatch below), so an arrow added to or removed from the
  * machine changes the page with no code change. `floristActions(ctx, assignmentId)` reads the
  * facts and the table under the member's partner context.
  *
  * Spec 026a AC-6 (TASK-354): Accept is offered only when `canAcceptFor(mode, partnerStatus)`
  * holds for the order's mode and the shop's status read on this request, so a paused shop's open
  * offer shows Decline alone. Decline is not gated.
+ *
+ * Early dispatch (spec 013 §12 request on spec 011; spec 002 §14 A10.1; TASK-585, ORD-4): an
+ * accepted `test` or `live` order still at `paid` on its delivery date (the destination's
+ * calendar day has begun, before or between the 06:00 `payments.production_start` ticks) offers
+ * "Out for delivery" too, because `markOutForDelivery` starts production itself for exactly that
+ * order. This is the one status named here: no partner row leaves `paid`, the command's hop does.
  */
 import { randomUUID } from "node:crypto";
 
@@ -21,6 +27,7 @@ import { z } from "zod";
 import { FLORIST_PARTNER_STATUSES } from "@/config/florists";
 import type { FloristPartnerStatus } from "@/config/florists";
 import { withDbContext } from "@/lib/db";
+import { zonedDate } from "@/modules/geo";
 
 import { type OrderMode, OrderModeSchema } from "../service/events";
 import { drizzleExecutor, type OrderExecutor } from "../service/executor";
@@ -45,6 +52,24 @@ export interface ActionFacts {
   /** The order's mode and the shop's status now: Accept needs `canAcceptFor` (spec 026a AC-6). */
   readonly mode: OrderMode;
   readonly partnerStatus: FloristPartnerStatus;
+  /** `"order".status`, the delivery date and the destination's zone: the early dispatch. */
+  readonly status: string;
+  /** `YYYY-MM-DD`. */
+  readonly deliveryDate: string;
+  /** `city.iana_zone` of the destination, else `country.iana_zone`. */
+  readonly zone: string;
+}
+
+/**
+ * `markOutForDelivery`'s early dispatch applies: a `test` or `live` order still at `paid` once
+ * its delivery date has begun in the destination's zone (`startProduction`'s own rule).
+ */
+function earlyDispatch(facts: ActionFacts, now: Date): boolean {
+  return (
+    facts.status === "paid" &&
+    facts.mode !== "demo" &&
+    zonedDate(now, facts.zone) >= facts.deliveryDate
+  );
 }
 
 /** The actions to offer, in the order the dock draws them. */
@@ -69,8 +94,12 @@ export function floristActionsFor(
   }
   if (facts.response !== "accept") return [];
   const actions: FloristAction[] = [];
-  if (partnerEvents.has("order.out_for_delivery"))
+  if (
+    partnerEvents.has("order.out_for_delivery") ||
+    earlyDispatch(facts, now)
+  ) {
     actions.push("outForDelivery");
+  }
   if (partnerEvents.has("order.delivered") && !facts.hasPhoto) {
     actions.push("delivered");
   }
@@ -91,6 +120,9 @@ const FactsRow = z.object({
   sla_expires_at: Instant,
   mode: OrderModeSchema,
   partner_status: z.enum(FLORIST_PARTNER_STATUSES),
+  status: z.string().min(1),
+  delivery_date: z.iso.date(),
+  zone: z.string().min(1),
   partner_events: z.array(z.string()).nullable(),
 });
 
@@ -103,13 +135,17 @@ export async function selectFloristActions(
   if (!z.uuid().safeParse(assignmentId).success) return [];
   const [row] = await executor.execute(sql`
     SELECT a.response, a.withdrawn_at IS NOT NULL AS withdrawn, a.sla_expires_at,
-           o.mode, p.status AS partner_status,
+           o.mode, p.status AS partner_status, o.status,
+           o.delivery_date::text AS delivery_date,
+           coalesce(ci.iana_zone, co.iana_zone) AS zone,
            EXISTS (SELECT 1 FROM delivery_proof d WHERE d.order_id = o.id) AS has_photo,
            (SELECT array_agg(t.event ORDER BY t.event) FROM order_transition t
              WHERE t.from_status = o.status AND 'partner' = ANY (t.allowed_actors))
              AS partner_events
     FROM order_assignment a JOIN partner_order o ON o.id = a.order_id
     JOIN fulfillment_partner p ON p.id = a.partner_id
+    JOIN country co ON co.id = o.destination_country_id
+    LEFT JOIN city ci ON ci.id = o.destination_city_id
     WHERE a.id = ${assignmentId}`);
   if (row === undefined) return [];
   const facts = FactsRow.parse(row);
@@ -121,6 +157,9 @@ export async function selectFloristActions(
       slaExpiresAt: facts.sla_expires_at,
       mode: facts.mode,
       partnerStatus: facts.partner_status,
+      status: facts.status,
+      deliveryDate: facts.delivery_date,
+      zone: facts.zone,
     },
     new Set(facts.partner_events ?? []),
     now,
