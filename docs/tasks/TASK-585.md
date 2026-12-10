@@ -51,6 +51,7 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **Left by the implementer (2026-12-10):** (1) a `chargeback_open` order with no photo still leaves the florist's list: a chargeback can open before delivery (row 34 from `paid` on) and the partner context cannot read `order_event` to tell, so it fails closed; showing it needs a delivered fact on `partner_order` (a view change, not in this spec). (2) Whether `order.photo_uploaded` should be allowed from `disputed` for the accepted florist (so the proof photo can still arrive during a dispute) is a transition-table change for spec 010/013; not done. (3) The days page's shop picker has no artboard in `docs/design/`; it reuses the header section nav's pill style and renders only for a member of two or more shops (none today); `/design` should draw it before multi-shop members exist. (4) Pre-existing on main, not this diff: `tests/unit/i18n-messages-schema.test.ts` misses `floristInbox.photo.missing` (TASK-584) in its awaiting-review list, so that file is red on main and on this PR.
 
 ## Escalations
 
@@ -64,11 +65,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: ORD-4, ORD-7, ORD-8 re-proved on main (all real); red tests written, fixes in, gates run; PR #778 opened. Next: nothing, awaiting merge.
 
 ## Result
 
-What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
-(budgets, counts), and anything handed to a later task.
-
-_Pending._
+PR #778. All three findings were real on main (b3f879485). **ORD-4:** `floristActionsFor` (`src/modules/orders/florist-actions/available.ts`) now offers "Out for delivery" for an accepted `test`/`live` order at `paid` once its delivery date has begun in the destination's zone (`zonedDate(now, zone) >= delivery_date`, the same rule `startProduction` applies), so the early dispatch `markOutForDelivery` already supports is reachable from the page; the read adds `o.status`, the delivery date and the city-else-country zone. **ORD-7:** `floristStageOf` keeps a `disputed` order without its photo at `delivered` (listed, page opens, recipient as at `delivered`, no dock since no partner row leaves `disputed`); `chargeback_open` without a photo still fails closed (carry-forward 1). **ORD-8:** `src/app/vendor/days/shop.ts` (`chosenShop`, `shopLinks`); the page reads `?shop=` against the memberships, draws the picker only for two or more shops, binds the shown shop to `saveDayAction`, which re-checks it; the paused notice is the shown shop's. Tests (unit only, no DB): florist-actions +2, florist-inbox +1, vendor-days-shop 4 new; url-pii and i18n-messages-schema lists updated. Every new assertion was red before the fix; five mutations (`>=`→`>`, UTC for the zone, no demo check, action back to `memberships[0]`, action trusting the bound id) each turned a test red. New copy key `florist.days.shops` (en "Your shops"; pl, de machine). No migration, no dependency, no expensive gate run locally.
