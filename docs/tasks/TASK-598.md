@@ -54,11 +54,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: both findings re-proved on main (red run: every refusal redirected to `?result=refused`; Refund in full with no provider redirected to `?result=refunded` after requesting the balance refund). Fix, tests and map pushed; PR opened.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+Both findings were real on main 796d1cc36. **ADM-14:** `decideReview`'s refusal codes are now one list (`REVIEW_REFUSAL_CODES`, `src/modules/risk/reviews.ts`); the action redirects with `?result=refused&code=<CODE>` through `outcomeHref` (`src/app/admin/(signed-in)/risk/outcome.ts`), and the review page shows `admin.risk.refusal.<CODE>`, one sentence per code (generic sentence kept only for a URL with no or an unknown code). The "why it is held" signals were already shown in plain words on the review page (`signalRows`), so nothing changed there. **ADM-15:** the action hands `refundBalance`/`submitRefund` to `decideReview` only when `adminRefundDeps()` is not `null`; without them a post-routing Refund in full is refused with `PROVIDER_NOT_CONFIGURED` before any write (review stays open, no refund row), as the order page's refund does. A pre-routing cancel without a provider still cancels (the outbox refunds once keys exist) and now reads `cancelled_unsent` / `cancelled_blocked_unsent`: "A refund of {amount} is recorded. It is sent once the card provider is connected." Tests: `tests/unit/admin-risk-decide-action.test.ts`, 10 unit cases running the real `decideReview` over a scripted executor (6 red before the fix; 5 mutations each turned it red). New `en` keys (9): `admin.risk.result.cancelled_unsent`, `admin.risk.result.cancelled_blocked_unsent`, `admin.risk.refusal.{INPUT_INVALID, REVIEW_NOT_FOUND, REASON_NOT_ALLOWED, POST_ROUTING_NO_ACTION, PROVIDER_NOT_CONFIGURED, CANCEL_REFUSED, REFUND_REFUSED}`, meta rows `source: human` with sha256 `sourceHash` (as PR 787). Carry-forwards: the integration suite (`tests/integration/risk-after-routing.test.ts`) was not run locally (no database); it passes `refundBalance` in every case, so its expectations are unchanged. The two `cookies.ts` failures in `tests/unit/admin-scans.test.ts` are older and not this task's. No build, Playwright or Lighthouse run.
