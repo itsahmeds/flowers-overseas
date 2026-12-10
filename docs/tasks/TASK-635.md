@@ -40,11 +40,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: re-proven on main (the crawl detector flags "Please call when you are downstairs." on the de and pl walkthrough); `floristsConfig.example.byLocale` (de, pl machine drafts) resolved in `exampleFloristOrderView` on the fallback chain; unit tests red then green, five mutations red; cheap gates 0; draft PR 854. Next: rebase, ready, `ci:full`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 854 (https://github.com/itsahmeds/flowers-overseas/pull/854). The finding was real on main: the crawl's English detector flagged the delivery note on both florist guide walkthroughs (the card message was English too, though it trips no marker). `src/config/florists.ts`'s sample order gains `example.byLocale` with `de` and `pl` rows (card message and delivery note, machine drafts per spec 003 -10c item 1, unreviewed, no dash); the English words stay as `cardMessage`/`deliveryNote`, so the demo order and `en`/`en-gb` are unchanged. `exampleFloristOrderView(locale)` picks the first row on the locale's fallback chain, else English; that consumer (`src/modules/partners/ui/inbox/example.ts`) is the one file beyond "Only touch", nine lines. Tests, unit only: 5 new cases in `tests/unit/florists-pages.test.tsx` (the crawl's own `englishInDocument` over the rendered de and pl landing and walkthrough, the words in the accepted screen, en/en-gb unchanged) and 3 in `tests/unit/florists-config.test.ts` (drafts not English, schema refusals); five mutations each turned a case red. The built-site half is CI's `tests/e2e/i18n-no-english-crawl.spec.ts` under `ci:full`. No new message key, no new `en` copy, no local build or Playwright. Nothing handed on.
