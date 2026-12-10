@@ -39,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: worktree on origin/main 4c903f35d; draft PR opened with `ci:full` to read which visual, consent-active and e2e screenshot cases fail on main's base. Next: render through `visual-baselines.yml` with `e2e` inputs, look at every image.
 
 ## Result
 
