@@ -94,7 +94,8 @@ describe.skipIf(server.url === undefined)(
         "subscriptions.open",
       ];
       // `0068_cms_overlays_editors` (TASK-304) and `0069_account_link_switch` (TASK-555) seed
-      // each locale and link switch with its file value, so it changes nothing until turned.
+      // each locale and link switch with its file value, so it changes nothing until turned;
+      // `0072_locale_de_pl_shown` (TASK-636) follows `de` and `pl` to shown.
       const overlays = [...LOCALE_OVERLAY_FLAGS, ...LINK_OVERLAY_FLAGS].map(
         (flag) => ({
           key: flag.key,

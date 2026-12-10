@@ -124,12 +124,14 @@ describe("AC-35: link.{id} over `published`", () => {
   });
 });
 
-describe("migrations 0068 and 0069 seed the switch keys", () => {
+describe("migrations 0068, 0069 and 0072 seed the switch keys", () => {
   it("has one row per registered switch, with its file default", () => {
-    // 0068 seeds the switches of its day; 0069 (TASK-555) the `account` link spec 018 adds.
+    // 0068 seeds the switches of its day; 0069 (TASK-555) the `account` link spec 018 adds;
+    // 0072 (TASK-636) carries `de` and `pl` shown into their rows. A later file's tuple wins.
     const text = [
       "0068_cms_overlays_editors.sql",
       "0069_account_link_switch.sql",
+      "0072_locale_de_pl_shown.sql",
     ]
       .map((file) =>
         readFileSync(
@@ -149,18 +151,8 @@ describe("migrations 0068 and 0069 seed the switch keys", () => {
       (flag) => flag.key,
     );
     expect([...seeded.keys()].sort()).toEqual([...registered].sort());
-    // Switches whose file value changed after 0068 seeded them. The seeded default is what the
-    // flag row shows nobody: an untoggled switch follows its file in the overlay and in
-    // `/admin/flags` alike (`overlayFileValue` first), so no migration follows a file flip.
-    const flippedSince: Readonly<Record<string, boolean>> = {
-      // TASK-636: `de` and `pl` shown (spec 003 §14 A-orchestrator-2026-12-10c item 5).
-      "locale.de": false,
-      "locale.pl": false,
-    };
     for (const key of registered) {
-      expect(seeded.get(key), key).toBe(
-        flippedSince[key] ?? overlayFileValue(key),
-      );
+      expect(seeded.get(key), key).toBe(overlayFileValue(key));
     }
     expect(overlayFileValue("locale.de")).toBe(true);
     expect(overlayFileValue("locale.pl")).toBe(true);
