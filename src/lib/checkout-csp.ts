@@ -22,6 +22,7 @@
  * gate, the host platform), so the pay-step policy is that policy plus the nonce,
  * `'strict-dynamic'` and §5.4's Stripe origins.
  */
+import { ADMIN_BASE_PATH } from "./admin-headers";
 import { consentBootstrapHash } from "./consent-bootstrap";
 import {
   CSP_HEADER,
@@ -163,8 +164,6 @@ export const STRICT_CSP_SURFACES = [
   "review",
 ] as const;
 export type StrictCspSurface = (typeof STRICT_CSP_SURFACES)[number];
-
-const ADMIN_BASE_PATH = "/admin";
 
 /** Under a launch locale: the path after the locale that starts each surface. */
 const LOCALE_SURFACE_PATHS: readonly (readonly [string, StrictCspSurface])[] = [
