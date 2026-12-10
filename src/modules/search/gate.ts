@@ -11,10 +11,13 @@
  *
  * **This file is the only reader of `CF-Connecting-IP` in `src/`** (AC-14's scan). The address
  * decides one thing, whether this request is over the limit, and never what a page shows or in
- * what order (ADR-0006). `X-Forwarded-For` is never read: a client sets it. With no
- * `CF-Connecting-IP` (a laptop, a test, a request that did not come through Cloudflare) there is no
- * client limit and only the concurrency cap applies, rather than every such client sharing one
- * bucket.
+ * what order (ADR-0006). `X-Forwarded-For` is never read: a client sets it. `visitorKey()` is the
+ * one key every per-visitor limiter counts under (search here, the waitlist form). A request with
+ * no `CF-Connecting-IP`, or one that is not an IP address, did not come through Cloudflare: on a
+ * deployed host (`production`, `staging`) every such request shares one bucket at a quarter of one
+ * client's limit (`UNIDENTIFIED`), so a direct hit on the origin cannot skip the limit (TASK-587,
+ * sweep findings SITE-6 and SEC-3). Off a deployed host (a laptop, a test, a CI preview) there is
+ * no client limit and only the concurrency cap applies.
  *
  * **Fixed windows.** 60 results requests and 120 suggestion requests per key per minute
  * (`SEARCH_CONFIG.rateLimit`); the next one answers 429 with `Retry-After` set to the seconds left
@@ -30,8 +33,10 @@
  * carries the page's components).
  */
 import { createHmac, randomBytes } from "node:crypto";
+import { isIP } from "node:net";
 
 import { SEARCH_CONFIG, type SearchConfig } from "@/config/search";
+import type { DeploymentEnvironment } from "@/lib/env.schema";
 
 /** The header the client address is read from (Cloudflare's, ADR-0018). */
 export const CLIENT_ADDRESS_HEADER = "cf-connecting-ip";
@@ -41,6 +46,27 @@ export const CONCURRENCY_RETRY_AFTER_SECONDS = 5;
 
 /** The window of the per-client limit. */
 export const RATE_WINDOW_MS = 60_000;
+
+/**
+ * Every request with no usable client address, counted together. `Symbol.for`, because the proxy
+ * and the page are separate bundles that must agree on it.
+ */
+export const UNIDENTIFIED: unique symbol = Symbol.for("fo.search.unidentified");
+
+/**
+ * Who a per-visitor limit counts a request against: one client (its address, keyed by HMAC), every
+ * unidentified request together (`UNIDENTIFIED`), or nobody (`null`: no client limit).
+ */
+export type Visitor = string | typeof UNIDENTIFIED | null;
+
+/** The unidentified bucket's limit is one client's divided by this. */
+export const UNIDENTIFIED_SHARE = 4;
+
+/** The hosts Cloudflare fronts, where a request with no usable address still meets a limit. */
+const LIMITED_ENVIRONMENTS: ReadonlySet<DeploymentEnvironment> = new Set([
+  "production",
+  "staging",
+]);
 
 /** Which limit a request is counted against. */
 export type SearchRouteKind = "results" | "suggest";
@@ -58,8 +84,8 @@ export type Admission =
     };
 
 export interface RateLimiter {
-  /** Count one request of `kind` from `address` (`null`: no client limit) and decide. */
-  admit(address: string | null, kind: SearchRouteKind): Admission;
+  /** Count one request of `kind` from `visitor` and decide. */
+  admit(visitor: Visitor, kind: SearchRouteKind): Admission;
   /** One search starts. `false` when the cap is already reached (the search must not run). */
   enter(): boolean;
   /** One search ends (in a `finally`). */
@@ -123,6 +149,25 @@ function keyOf(secret: Buffer, address: string): string {
 }
 
 /**
+ * The bucket a visitor is counted in and its limit, or `null` for no client limit. The shared
+ * key cannot meet an HMAC key, which is 43 base64url characters.
+ */
+function bucketOf(
+  secret: Buffer,
+  visitor: Visitor,
+  perClient: number,
+): { readonly key: string; readonly limit: number } | null {
+  if (visitor === null) return null;
+  if (visitor === UNIDENTIFIED) {
+    return {
+      key: "unidentified",
+      limit: Math.max(1, Math.floor(perClient / UNIDENTIFIED_SHARE)),
+    };
+  }
+  return { key: keyOf(secret, visitor), limit: perClient };
+}
+
+/**
  * A limiter with its own random secret. `clock` is injected so the window can be tested without
  * waiting; `secret` only so a test can pin it, never from configuration.
  */
@@ -145,7 +190,7 @@ export function rateLimiter(
   }
 
   return {
-    admit(address, kind) {
+    admit(visitor, kind) {
       windows.sweep();
       if (running >= config.maxConcurrent) {
         return {
@@ -155,10 +200,11 @@ export function rateLimiter(
           reason: "concurrency",
         };
       }
-      if (address === null) return { admitted: true };
+      const bucket = bucketOf(secret, visitor, limitFor(kind));
+      if (bucket === null) return { admitted: true };
       // One bucket per kind: the suggestions island's keystrokes never use up the results budget.
-      const hit = windows.hit(`${kind}:${clientKey(address)}`);
-      if (hit.count <= limitFor(kind)) return { admitted: true };
+      const hit = windows.hit(`${kind}:${bucket.key}`);
+      if (hit.count <= bucket.limit) return { admitted: true };
       return {
         admitted: false,
         status: 429,
@@ -186,33 +232,47 @@ export function rateLimiter(
 /**
  * The same per-address limit for another public form (spec 004 §14 A-founder-2026-10-24a item 3:
  * the waitlist takes "the same rate limit as spec 045 §2.8 per IP"; TASK-395): `perMinute` hits per
- * keyed address per fixed minute, the next refused. `null` (no `CF-Connecting-IP`) is never
- * limited, as in search. Holds nothing but HMAC keys and counts, in memory.
+ * keyed address per fixed minute, the next refused; `UNIDENTIFIED` shares one bucket at a quarter
+ * of that, and `null` is not limited, as in search. Holds nothing but HMAC keys and counts, in
+ * memory.
  */
 export function addressLimiter(
   perMinute: number,
   clock: () => number = Date.now,
   secret: Buffer = randomBytes(32),
-): { admit(address: string | null): boolean } {
+): { admit(visitor: Visitor): boolean } {
   const windows = fixedWindows(clock);
   return {
-    admit(address) {
+    admit(visitor) {
       windows.sweep();
-      return (
-        address === null ||
-        windows.hit(keyOf(secret, address)).count <= perMinute
-      );
+      const bucket = bucketOf(secret, visitor, perMinute);
+      return bucket === null || windows.hit(bucket.key).count <= bucket.limit;
     },
   };
 }
 
 /**
- * The connecting address, or `null`. The one read of `CF-Connecting-IP` in `src/` (AC-14). Trimmed
- * and bounded (an IPv6 address is at most 45 characters), so an oversized header is not hashed.
+ * The connecting address, or `null` when the header is absent or not an IP address. The one read
+ * of `CF-Connecting-IP` in `src/` (AC-14). Trimmed, bounded before parsing (an IPv6 address is at
+ * most 45 characters) and lower-cased, so one IPv6 address is one key however it is written.
  */
-export function clientAddress(headers: Headers): string | null {
+function clientAddress(headers: Headers): string | null {
   const value = headers.get(CLIENT_ADDRESS_HEADER)?.trim() ?? "";
-  return value === "" || value.length > 64 ? null : value;
+  return value.length > 64 || isIP(value) === 0 ? null : value.toLowerCase();
+}
+
+/**
+ * The key every per-visitor limiter counts a request under (TASK-587): the Cloudflare address,
+ * else `UNIDENTIFIED` on a deployed host, else `null`. `environment` is `appEnvironment()`'s, read
+ * by the caller (the one environment reader, spec 040 §5.2).
+ */
+export function visitorKey(
+  headers: Headers,
+  environment: DeploymentEnvironment,
+): Visitor {
+  const address = clientAddress(headers);
+  if (address !== null) return address;
+  return LIMITED_ENVIRONMENTS.has(environment) ? UNIDENTIFIED : null;
 }
 
 const REGISTRY = Symbol.for("fo.search.gate");

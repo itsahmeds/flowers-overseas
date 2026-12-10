@@ -52,11 +52,26 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: SITE-6 and SEC-3 re-proven on main fab81b8f0 (`gate.ts:158` and `:201-203` admit `null`; proxy `:214` and waitlist route `:104` pass `clientAddress()`, which is `null` without the header). Red tests written (6 failing), fix in `visitorKey()`, green, mutations red; PR #782.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #782 fixes SITE-6 and SEC-3 (the orchestrator added SEC-3, the same fault in the waitlist
+limiter, so `src/app/api/waitlist/[locale]/join/[[...rest]]/route.ts` and the search barrel
+`src/modules/search/index.ts` joined the touched files). One key function, `visitorKey(headers,
+environment)` in `src/modules/search/gate.ts`, feeds both per-visitor limiters: the
+`CF-Connecting-IP` address when it parses as IPv4 or IPv6 (lower-cased), else, on `production` and
+`staging`, one shared `UNIDENTIFIED` bucket at a quarter of one client's limit (search 15 results
+and 30 suggestions a minute, waitlist 2 posts a minute); off a deployed host (laptop, unit tests,
+CI preview with `APP_ENV` empty) no client limit, as before, so the e2e suites are not throttled.
+`X-Forwarded-For` is never read, nothing logs an address. Tests: 5 unit tests added (3 in
+`tests/unit/search-gate.test.tsx`, 2 in `tests/unit/waitlist.test.tsx`), 1 updated (gate imports);
+6 red before, 36/36 green after; 6 mutations each turned a test red. Carry-forwards: (1) a forged
+`CF-Connecting-IP` that is a valid IP still gets its own bucket on a direct origin hit; only locking
+the origin closes that: remove the public `*.up.railway.app` domain on production and staging, or
+check a Cloudflare-only header secret in the proxy (founder's Railway/Cloudflare step, not code
+here). (2) IPv6 clients are keyed per address, not per /64, as spec 045 §2.8 words it; a /64 key
+would need a spec amendment.

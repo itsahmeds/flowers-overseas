@@ -119,11 +119,14 @@ export {
   type RateLimiter,
   type RefusalReason,
   type SearchRouteKind,
+  UNIDENTIFIED,
+  UNIDENTIFIED_SHARE,
+  type Visitor,
   addressLimiter,
-  clientAddress,
   installSearchGate,
   rateLimiter,
   searchGate,
+  visitorKey,
 } from "./gate";
 // Search insights (spec 045 §2.10, AC-24; TASK-407): anonymised counts, flushed by the process's
 // writer (`src/lib/search-insights.ts`); no database here.

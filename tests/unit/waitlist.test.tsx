@@ -5,6 +5,8 @@
  * post must name. The rows and sweeps are `tests/integration/waitlist.test.ts`.
  */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -30,7 +32,7 @@ import {
 } from "../../src/modules/customers";
 import { loadMessages } from "../../src/modules/i18n";
 import { renderWaitlistConfirmEmail } from "../../src/modules/notifications/emails";
-import { addressLimiter } from "../../src/modules/search";
+import { UNIDENTIFIED, addressLimiter } from "../../src/modules/search";
 
 const SECRET = { secret: "s".repeat(32) };
 const NOW = new Date("2030-06-01T12:00:00.000Z");
@@ -270,6 +272,37 @@ describe("the per-address limit (AC-86: spec 045 §2.8's shape)", () => {
     expect(limiter.admit(null)).toBe(true);
     now = 60_000;
     expect(limiter.admit("203.0.113.9")).toBe(true);
+  });
+
+  it("with no CF-Connecting-IP every post shares one bucket of 2 a minute (TASK-587, SEC-3)", () => {
+    let now = 0;
+    const limiter = addressLimiter(10, () => now, Buffer.alloc(32, 1));
+    const results = Array.from({ length: 3 }, () =>
+      limiter.admit(UNIDENTIFIED),
+    );
+    expect(results).toEqual([true, true, false]);
+    expect(limiter.admit("203.0.113.9")).toBe(true);
+    now = 60_000;
+    expect(limiter.admit(UNIDENTIFIED)).toBe(true);
+  });
+
+  it("the join route keys its limit through visitorKey() with the deployment environment", () => {
+    const source = readFileSync(
+      join(
+        import.meta.dirname,
+        "..",
+        "..",
+        "src/app/api/waitlist/[locale]/join/[[...rest]]/route.ts",
+      ),
+      "utf8",
+    );
+    expect(source).toContain(
+      "limiter.admit(visitorKey(request.headers, environment))",
+    );
+    expect(source).toContain(
+      "const environment = appEnvironment(process.env);",
+    );
+    expect(source).not.toContain("clientAddress");
   });
 });
 
