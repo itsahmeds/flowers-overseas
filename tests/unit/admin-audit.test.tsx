@@ -50,13 +50,18 @@ vi.mock("@/modules/admin", async (importOriginal) => {
       });
     },
     adminRequestId: () => Promise.resolve("request-1"),
-    listAuditEntries: (
+    listAuditEntries: async (
       _actor: unknown,
       filter: AuditFilter,
       timeZone: string,
     ) => {
       data.calls.push({ filter, timeZone });
-      return Promise.resolve(data.entries);
+      // TASK-596: the read returns one page and where it sits.
+      const { pager } = await import("../../src/lib/paging.ts");
+      return {
+        entries: data.entries,
+        pager: pager(filter.page ?? 1, 100, data.entries.length),
+      };
     },
     auditFilterOptions: () =>
       Promise.resolve({
@@ -256,6 +261,25 @@ describe("/admin/audit", () => {
     expect(html).toContain("Bootstrap");
     expect(html).toMatch(/bg-ink text-paper[^"]*">cli</u);
     expect(html).toContain("None");
+    // TASK-596: the shared pager says how many rows match, in place of "the newest 100".
+    expect(html).toContain("1 to 3 of 3");
+  });
+
+  it("keeps the filters, the record id and the page in the read and in a row's link (TASK-596)", async () => {
+    const html = await render({
+      entity: "admin_order_action",
+      entityId: ORDER,
+      page: "2",
+    });
+    expect(data.calls.at(-1)?.filter).toEqual({
+      entity: "admin_order_action",
+      entityId: ORDER,
+      page: 2,
+    });
+    expect(html).toContain(
+      `href="/admin/audit?entity=admin_order_action&amp;entityId=${ORDER}&amp;open=${UPDATE_ID}"`,
+    );
+    expect(html).toContain('name="entityId"');
   });
 
   it("expands one row: a masked value reads 'changed' on both sides, the mask never reaches the HTML", async () => {

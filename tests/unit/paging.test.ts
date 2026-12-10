@@ -122,6 +122,15 @@ describe("AdminListPager", () => {
     expect(html).not.toContain("Previous page");
   });
 
+  it("links both ways from the page before the last", async () => {
+    const html = await renderServerMarkup(
+      createElement(AdminListPager, { pager: pager(2, 100, 250), href }),
+    );
+    expect(html).toContain("101 to 200 of 250");
+    expect(html).toContain('href="/admin/media?page=1"');
+    expect(html).toContain('href="/admin/media?page=3"');
+  });
+
   it("draws nothing for an empty list", async () => {
     const html = await renderServerMarkup(
       createElement(AdminListPager, { pager: pager(1, 100, 0), href }),

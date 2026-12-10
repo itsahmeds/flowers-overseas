@@ -39,6 +39,7 @@ Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in. Pa
 | `admin/(signed-in)/finance/view.tsx` | The finance pages' shared pieces: the range… | 030 |
 | `admin/(signed-in)/frame.tsx` | Signed-in admin shell: nav, person, sign-out,… | 012 |
 | `admin/(signed-in)/layout.tsx` | Signed-in admin group: no session goes to… | 012 |
+| `admin/(signed-in)/list-pager.tsx` | The admin lists' shared pager: "{first} to… | 012 |
 | `admin/(signed-in)/orders/[id]/actions-data.ts` | Reads what the order page's Actions card and… | 020 |
 | `admin/(signed-in)/orders/[id]/actions-panel.tsx` | The order page's Actions card: reroute, cancel… | 020 |
 | `admin/(signed-in)/orders/[id]/actions.ts` | /admin/orders/[id] reroute, cancel, refund and… | 020 |

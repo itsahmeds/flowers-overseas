@@ -148,6 +148,12 @@ const EXTERNAL_QUERY_KEYS: readonly {
       "/admin/audit's entity filter: a table name (spec 012 §2.3, `AuditFilterSchema`)",
   },
   {
+    // TASK-596 (ADM-13): one row of the entity, "who changed this order".
+    entry: "src/app/admin/(signed-in)/audit/page.tsx#entityId",
+    reason:
+      "/admin/audit's record filter: an audit_log.entity_id (a uuid or a key); free text such as an email is dropped by `AuditFilterSchema`",
+  },
+  {
     entry: "src/app/admin/(signed-in)/audit/page.tsx#actor",
     reason:
       "/admin/audit's actor filter: an admin's user id, never a name (artboard: ids, never names, in URLs)",
@@ -1469,6 +1475,7 @@ describe("the real tree (T-59)", () => {
         "src/app/admin/(signed-in)/orders/[id]/actions.ts#result",
         "src/app/admin/(signed-in)/users/actions.ts#result",
         "src/app/admin/(signed-in)/audit/page.tsx#entity",
+        "src/app/admin/(signed-in)/audit/page.tsx#entityId",
         "src/app/admin/(signed-in)/audit/page.tsx#actor",
         "src/app/admin/(signed-in)/audit/page.tsx#action",
         "src/app/admin/(signed-in)/audit/page.tsx#from",
