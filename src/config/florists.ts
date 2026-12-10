@@ -98,12 +98,23 @@ export type PayoutExample = z.infer<typeof PayoutExampleSchema>;
 
 /**
  * The sample values the walkthrough's example order prints that are neither catalogue data nor
- * copy: the buyer's own words on the card and in the delivery note (a buyer in London writes them,
- * so they stay in English in every locale), the delivery date, the answer-by instant and the
- * recipient. Plainly fictional: the recipient is `checkout-samples.ts`'s Polish row, restated here
+ * copy: the buyer's own words on the card and in the delivery note, the delivery date, the
+ * answer-by instant and the recipient. The buyer's words are English (`cardMessage`,
+ * `deliveryNote`) with one row per other language in `byLocale`, so a German or Polish florist
+ * reads the sample in their own language (spec 003 §14 A-orchestrator-2026-12-10c, AC-54;
+ * TASK-635). The `de` and `pl` rows are machine drafts (item 1 of that amendment), unreviewed.
+ * A locale with no row reads the first row on its fallback chain, ending at the English words. Plainly fictional: the recipient is `checkout-samples.ts`'s Polish row, restated here
  * because that file imports the checkout's types and the walkthrough may not reach them (spec 003
  * §14 A17 check 11); `tests/unit/florists-config.test.ts` pins the two equal.
  */
+/** The buyer's words in one language: what the card says and the note to the florist. */
+const ExampleWordsSchema = z
+  .object({
+    cardMessage: z.string().min(1).max(250),
+    deliveryNote: z.string().min(1).max(250),
+  })
+  .strict();
+
 const ExampleOrderSchema = z
   .object({
     /** A fixed date, so the ISR page reads no clock: printed with its weekday, never its year. */
@@ -114,6 +125,9 @@ const ExampleOrderSchema = z
     addonKey: z.string().min(1),
     cardMessage: z.string().min(1).max(250),
     deliveryNote: z.string().min(1).max(250),
+    byLocale: z
+      .object({ de: ExampleWordsSchema, pl: ExampleWordsSchema })
+      .strict(),
     recipient: z
       .object({
         fullName: z.string().min(1),
@@ -219,6 +233,17 @@ export const floristsConfig: FloristsConfig = FloristsConfigSchema.parse({
     addonKey: "vase",
     cardMessage: "Happy birthday, Mama! All my love from London.",
     deliveryNote: "Please call when you are downstairs.",
+    byLocale: {
+      de: {
+        cardMessage: "Alles Gute zum Geburtstag, Mama! Alles Liebe aus London.",
+        deliveryNote: "Bitte anrufen, wenn Sie unten an der Haustür sind.",
+      },
+      pl: {
+        cardMessage:
+          "Wszystkiego najlepszego z okazji urodzin, Mamo! Całuję mocno z Londynu.",
+        deliveryNote: "Proszę zadzwonić po przyjeździe pod budynek.",
+      },
+    },
     recipient: {
       fullName: "Anna Przykładowa",
       street: "ul. Marszałkowska 10/5",

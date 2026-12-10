@@ -13,6 +13,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { partnerStatuses } from "../../db/schema/partners.ts";
+import { englishRun } from "../../scripts/i18n-english.ts";
 import { CHECKOUT_SAMPLES } from "../../src/config/checkout-samples.ts";
 import {
   floristsConfig,
@@ -180,6 +181,35 @@ describe("florists.ts's other contracts", () => {
       "staging",
     ] as const) {
       expect(signInPolicy(environment)).toEqual(["demo"]);
+    }
+  });
+
+  it.each(["de", "pl"] as const)(
+    "drafts the buyer's words in %s: neither the English ones nor English, no dash (TASK-635)",
+    (locale) => {
+      const words = floristsConfig.example.byLocale[locale];
+      for (const field of ["cardMessage", "deliveryNote"] as const) {
+        expect(words[field], field).not.toBe(floristsConfig.example[field]);
+        expect(englishRun(words[field], []), field).toBeUndefined();
+        expect(words[field], field).not.toMatch(/[\u2013\u2014]/u);
+      }
+    },
+  );
+
+  it("refuses a byLocale without de or pl, or with an unknown language", () => {
+    const { byLocale } = floristsConfig.example;
+    for (const broken of [
+      { de: byLocale.de },
+      { pl: byLocale.pl },
+      { ...byLocale, fr: byLocale.de },
+      { ...byLocale, de: { cardMessage: "", deliveryNote: "x" } },
+    ]) {
+      expect(
+        FloristsConfigSchema.safeParse({
+          ...floristsConfig,
+          example: { ...floristsConfig.example, byLocale: broken },
+        }).success,
+      ).toBe(false);
     }
   });
 
