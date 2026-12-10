@@ -5903,6 +5903,10 @@
     "source": "machine",
     "sourceHash": "97f0721e40460a7780783f462c14fb9a6166c8e142690ea0f3aa179e82f4b641"
   },
+  "product.card.carried": {
+    "source": "machine",
+    "sourceHash": "1b735698ba3fe42f8e972f137b0bcf240230b68f196b54e59338df425fdbf818"
+  },
   "product.card.legend": {
     "source": "machine",
     "sourceHash": "5381e6f74a42ea052ea636af7b380e338989851cbc55bfb4ffd119bb35e87514"

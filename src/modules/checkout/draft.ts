@@ -442,9 +442,24 @@ export const NewLineSchema = z
     quote: QuoteSchema,
     /** What the product page displayed for it (AC-6: the notice compares the two). */
     lastSeen: AmountSchema,
+    /**
+     * The card message typed on the product page, already read by step 2's rule (spec 010 §14
+     * A-orchestrator-2026-12-10e): stored in the line's step 2 card, with no sign-off, so step 2
+     * opens with it. Absent: the line starts with no card, as before.
+     */
+    cardMessage: z.string().min(1).optional(),
   })
   .strict();
 export type NewLine = z.input<typeof NewLineSchema>;
+
+/** A new line's `card` column: the carried message with no sign-off, or `NULL`. */
+function newLineCard(line: z.output<typeof NewLineSchema>): SQL {
+  return line.cardMessage === undefined
+    ? sql`NULL`
+    : jsonb(
+        DraftCardSchema.parse({ cardMessage: line.cardMessage, signAs: "" }),
+      );
+}
 
 /* -------------------------------------------------------------------------- */
 /* createDraft                                                                 */
@@ -505,10 +520,11 @@ export async function createDraft(
       )
       INSERT INTO checkout_draft_line (
         draft_id, position, destination_country_id, product_id, tier_key, delivery_date, quote,
-        last_seen_total_minor, last_seen_currency_code)
+        last_seen_total_minor, last_seen_currency_code, card)
       SELECT draft.id, 1, keys.country_id, keys.product_id, ${value.line.tierKey},
              ${value.line.deliveryDate}::date, ${jsonb(value.line.quote)},
-             ${value.line.lastSeen.amountMinor}, ${value.line.lastSeen.currency}
+             ${value.line.lastSeen.amountMinor}, ${value.line.lastSeen.currency},
+             ${newLineCard(value.line)}
         FROM draft, keys
       RETURNING draft_id`);
     const id = z
@@ -684,9 +700,10 @@ export async function appendLine(
     const inserted = await executor.execute(sql`
       INSERT INTO checkout_draft_line (
         draft_id, position, destination_country_id, product_id, tier_key, delivery_date, quote,
-        last_seen_total_minor, last_seen_currency_code)
+        last_seen_total_minor, last_seen_currency_code, card)
       SELECT ${id}, ${last + 1}, c.id, p.id, ${value.tierKey}, ${value.deliveryDate}::date,
-             ${jsonb(value.quote)}, ${value.lastSeen.amountMinor}, ${value.lastSeen.currency}
+             ${jsonb(value.quote)}, ${value.lastSeen.amountMinor}, ${value.lastSeen.currency},
+             ${newLineCard(value)}
         FROM country c, product p
        WHERE c.iso2 = ${value.countryIso} AND p.sku = ${value.sku}
       RETURNING position`);

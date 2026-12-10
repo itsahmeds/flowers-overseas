@@ -22,9 +22,12 @@
  *     server's strings for the chosen size on the chosen date into every `[data-fo-tier-slot]`.
  *     No money is computed here.
  *
- * **The message goes nowhere.** The `<textarea>` has **no `name`**, so no form can submit it; the
- * island stores nothing (no cookie, no storage, no URL) and makes no network access of any kind —
- * no `fetch`, no XHR, no socket, no dynamic import (spec 009 AC-14; `tests/unit/product-card-
+ * **The message goes only where the buy form posts it** (spec 009 §14 A-orchestrator-2026-12-10d,
+ * AC-39; spec 004 §14 A-orchestrator-2026-12-10f; TASK-627). The `<textarea>` carries the `name`
+ * it is given, so the buy controls send it in the POST body to the start route, which keeps it for
+ * checkout step 2; the line under it (`note`, `product.card.carried`) says so. The island itself
+ * stores nothing (no cookie, no storage, no URL) and makes no network access of any kind — no
+ * `fetch`, no XHR, no socket, no dynamic import (spec 009 AC-14; `tests/unit/product-card-
  * preview.test.tsx` reads this file and its import graph for each). It adds no inline script.
  *
  * **Strings arrive as props or as the server's own text** (spec 004 §13 Q13 option (b)): no
@@ -42,6 +45,16 @@ import { useDateAndTierEnhancer } from "./DateAndTierEnhancer.ts";
 
 export interface CardMessageFieldProps {
   readonly id: string;
+  /** The field's form name (`cardMessage`): the buy controls post it (spec 009 AC-39). */
+  readonly name?: string;
+  /**
+   * The line under the field, at the start of the counter's row (`product.card.carried`, the
+   * server's string); it describes the field with the counter.
+   */
+  readonly note?: string;
+  readonly noteClassName?: string;
+  /** The field's rows: the buy column draws four 38 px lines (`d1210`). */
+  readonly rows?: number;
   /** The id of the visible text that names the field (the step's legend). */
   readonly labelledBy: string;
   /** The limit in graphemes (`CARD_MESSAGE_MAX`). */
@@ -71,6 +84,10 @@ function cut(text: string, max: number): string {
 
 export function CardMessageField({
   id,
+  name,
+  note,
+  noteClassName,
+  rows = 5,
   labelledBy,
   max,
   limit,
@@ -95,14 +112,24 @@ export function CardMessageField({
 
   useDateAndTierEnhancer();
 
+  const counter = (
+    <p className={counterClassName} id={`${id}-count`}>
+      {approximateGraphemes(text)}
+      {" / "}
+      {limit}
+    </p>
+  );
   return (
     <>
       <textarea
-        aria-describedby={`${id}-count`}
+        aria-describedby={
+          note === undefined ? `${id}-count` : `${id}-note ${id}-count`
+        }
         aria-labelledby={labelledBy}
         className={className}
         dir="auto"
         id={id}
+        name={name}
         onChange={(event) => {
           const value = event.target.value;
           if (approximateGraphemes(value) <= max) {
@@ -112,14 +139,19 @@ export function CardMessageField({
             setText(cut(value, max));
           }
         }}
-        rows={5}
+        rows={rows}
         value={text}
       />
-      <p className={counterClassName} id={`${id}-count`}>
-        {approximateGraphemes(text)}
-        {" / "}
-        {limit}
-      </p>
+      {note === undefined ? (
+        counter
+      ) : (
+        <div className="mt-[6px] flex items-baseline justify-between gap-[12px]">
+          <p className={noteClassName} id={`${id}-note`}>
+            {note}
+          </p>
+          {counter}
+        </div>
+      )}
     </>
   );
 }

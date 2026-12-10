@@ -2147,6 +2147,7 @@
       "label": "Etwas dazulegen"
     },
     "card": {
+      "carried": "Wir drucken das auf Ihre Karte. Sie können es an der Kasse noch ändern.",
       "legend": "Was soll auf der Karte stehen?",
       "printed": "Auf unsere Karte gedruckt · inbegriffen"
     },

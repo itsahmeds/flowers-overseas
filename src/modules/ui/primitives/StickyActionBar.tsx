@@ -64,7 +64,8 @@ export interface StickyActionBarProps {
   /**
    * In place of `action`'s link, the twins of the page form's submits (the product page's
    * checkout entry, `product-mobile.dc.html` "the docked bar with Add to basket"): the bar then
-   * draws these buttons and no price. Each must name its form.
+   * draws these buttons, after `price` when one is given (the demo bar of the `d1210` board).
+   * Each must name its form.
    */
   readonly submits?: readonly StickySubmit[] | undefined;
   /**
@@ -98,6 +99,15 @@ export function StickyActionBar({
       );
     }
   }
+  const priceBlock =
+    price === undefined ? null : (
+      <p className="m-0 grid leading-[1.15]" data-fo-action-bar-price>
+        {price.caption === undefined ? null : (
+          <small className="text-ink-subtle text-xs">{price.caption}</small>
+        )}
+        <strong className="display num text-md">{price.amount}</strong>
+      </p>
+    );
   if (submits !== undefined && submits.length > 0) {
     return (
       <div
@@ -106,6 +116,7 @@ export function StickyActionBar({
           .join(" ")}
         data-fo-action-bar={hidden ? "hidden" : "shown"}
       >
+        {priceBlock}
         <div className="flex min-w-0 flex-1 gap-[10px]">
           {submits.map((submit) => (
             <button
@@ -135,14 +146,7 @@ export function StickyActionBar({
       className={["action-bar md:hidden", className].filter(Boolean).join(" ")}
       data-fo-action-bar={hidden ? "hidden" : "shown"}
     >
-      {price === undefined ? null : (
-        <p className="m-0 grid leading-[1.15]" data-fo-action-bar-price>
-          {price.caption === undefined ? null : (
-            <small className="text-ink-subtle text-xs">{price.caption}</small>
-          )}
-          <strong className="display num text-md">{price.amount}</strong>
-        </p>
-      )}
+      {priceBlock}
       <div className="flex min-w-0 flex-1 [&>*]:min-h-[52px] [&>*]:flex-1">
         {/* An in-page jump to its twin, never a page load, so motion 3's pending state (which
             waits for the next page) is off (TASK-283). */}

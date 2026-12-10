@@ -1014,7 +1014,8 @@
     "vat": "VAT {rate}",
     "card": {
       "printed": "Printed on our card · included",
-      "legend": "What should the card say?"
+      "legend": "What should the card say?",
+      "carried": "We print this on your card. You can change it at checkout."
     },
     "eyebrow": "{descriptor} · for {country}",
     "readMore": "Read more",
