@@ -12,6 +12,9 @@
  * any URL** (§13 Q10; `slugs.ts`'s rule that a draft is not a URL). The honest assertion for those
  * two locales is a 404 on the URL they would have, and it is below with the rest of the matrix.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
 import { skipsOnCaseInsensitiveHost } from "../support/case-insensitive-host.ts";
@@ -131,28 +134,49 @@ test.describe("a hub shows no money (AC-7, T-07)", () => {
       await expect(
         page.locator('main [data-fo-product-card-money="none"]').first(),
       ).toBeVisible();
-      // No purchase affordance and no control that cannot act (§8, §14 A8 (c)).
-      await expect(page.locator("main button")).toHaveCount(0);
-      await expect(page.locator("main form")).toHaveCount(0);
+      // No purchase affordance and no control that cannot act (§8, §14 A8 (c)). Since §14
+      // A-founder-2026-10-24a (AC-7 as amended: "renders ... the country picker"; spec 004 AC-87;
+      // `category-hub-*` and `occasion-hub-*`, their 2026-10-24a sections) the one form in
+      // <main> is the picker: a GET to the chooser with `next` = this hub's own key, and every
+      // button in <main> is one of its country buttons or its submit (TASK-605).
+      const forms = page.locator("main form");
+      await expect(forms).toHaveCount(1);
+      await expect(forms).toHaveAttribute("data-fo-hub-picker", "");
+      await expect(forms).toHaveAttribute("method", "get");
+      const [locale, ...key] = url.slice(1).split("/");
+      await expect(forms).toHaveAttribute(
+        "action",
+        `/${locale ?? ""}/choose-country/${key.join("/")}`,
+      );
+      await expect(
+        page.locator("main button:not([data-fo-hub-picker] *)"),
+      ).toHaveCount(0);
+      await expect(
+        page.locator("main form[data-fo-hub-picker] button"),
+      ).not.toHaveCount(0);
     });
   }
 });
 
 test.describe("what the hubs render (AC-11, §13 Q4)", () => {
-  test("the category hub puts the destinations before the products", async ({
+  test("the category hub puts the products before the destinations", async ({
     page,
   }) => {
     await page.goto("/en/flowers/roses");
     await expect(page.locator("h1")).toHaveCount(1);
     const blocks = await page
-      // TASK-188: the destinations are the first screen's pills (R4), still before the products.
-      .locator("[data-fo-hub-pills], [data-fo-hub-products]")
+      // Spec 008 §14 A-founder-2026-10-24a "Hubs", AC-89: the grid first, then the long copy and
+      // the destination rows (`category-hub-desktop.dc.html`, its 2026-10-24a section, which
+      // supersedes TASK-188's first-screen pills; TASK-605).
+      .locator("[data-fo-hub-destinations], [data-fo-hub-products]")
       .evaluateAll((nodes) =>
         nodes.map((node) =>
-          node.hasAttribute("data-fo-hub-pills") ? "destinations" : "products",
+          node.hasAttribute("data-fo-hub-destinations")
+            ? "destinations"
+            : "products",
         ),
       );
-    expect(blocks).toEqual(["destinations", "products"]);
+    expect(blocks).toEqual(["products", "destinations"]);
     await expect(page.locator("[data-fo-hub-destination]")).toHaveCount(7);
   });
 
@@ -175,7 +199,14 @@ test.describe("what the hubs render (AC-11, §13 Q4)", () => {
     // Birthday is observed in no country by design, so a table would be seven blank rows.
     const response = await page.goto("/en/occasions/birthday");
     expect(response?.status()).toBe(200);
-    await expect(page.locator("[data-fo-hub-dates]")).toHaveCount(0);
+    // Since spec 008 §14 A-founder-2026-10-24a (AC-89) the dates' place after the grid holds the
+    // boards' "The dates · Any day of the year" (`occasion-hub-desktop.dc.html`, its 2026-10-24a
+    // section): a heading, with no table, no row and no date (TASK-605).
+    const dates = page.locator("[data-fo-hub-dates]");
+    await expect(dates).toHaveCount(1);
+    await expect(dates).toHaveAttribute("data-fo-hub-dates", "0");
+    await expect(dates.locator("h2")).toHaveText("Any day of the year");
+    await expect(page.locator("[data-fo-hub-date]")).toHaveCount(0);
     await expect(page.locator("main table")).toHaveCount(0);
     await expect(page.locator("[data-fo-listing-grid]")).toHaveCount(1);
   });
@@ -220,32 +251,78 @@ test.describe("what the hubs render (AC-11, §13 Q4)", () => {
  * Poland's Grandparents' Day prints both of its days. JavaScript off, so what is asserted is the
  * server's HTML.
  *
+ * **Read as spec 008 §14 A-founder-2026-10-24a amends AC-72** (TASK-605): a hub shows only core
+ * products before a country is chosen, so "at least 6 cards" is read on the hub's country occasion
+ * pages (AC-73's pages, from the committed `listing-urls.json`), and the hub itself shows every
+ * core product it carries: as many cards as its count line states, each a chooser link. The
+ * first-screen date card AC-76 also names left with the first screens (AC-89's order, the
+ * `occasion-hub-*` boards' 2026-10-24a section); the table row still holds both days.
+ *
  * AC-72's `ItemList` clause is not asserted here: no listing emits an `ItemList` yet (TASK-115's
  * builder, spec 008 AC-17, is `todo`), and a conditional "if there is one" would pass with its
  * subject removed. The escalation is in `docs/tasks/TASK-316.md`.
  */
+const LISTING_URLS = JSON.parse(
+  readFileSync(
+    resolve(import.meta.dirname, "../fixtures/shop/listing-urls.json"),
+    "utf8",
+  ),
+) as Readonly<
+  Record<
+    string,
+    readonly { readonly pageType: string; readonly path: string }[]
+  >
+>;
+
 test.describe("every live occasion hub is complete (AC-72, AC-76; T-72, T-76)", () => {
-  for (const url of [
-    "/en/occasions/grandparents-day",
-    "/en/occasions/fathers-day",
-    "/en/occasions/sant-jordi",
-  ]) {
-    test(`${url} renders at least six cards with JavaScript off`, async ({
+  for (const slug of ["grandparents-day", "fathers-day", "sant-jordi"]) {
+    const url = `/en/occasions/${slug}`;
+    test(`${url} shows every core card it counts, and its country pages at least six, with JavaScript off`, async ({
       browser,
     }) => {
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();
       const response = await page.goto(url);
       expect(response?.status(), url).toBe(200);
-      const cards = await page
-        .locator("[data-fo-hub-products] [data-fo-product-card]")
-        .count();
-      expect(cards, url).toBeGreaterThanOrEqual(6);
+      const cards = page.locator(
+        "[data-fo-hub-products] [data-fo-product-card]",
+      );
+      const count = Number(
+        await page
+          .locator("[data-fo-hub-count]")
+          .getAttribute("data-fo-hub-count"),
+      );
+      expect(count, url).toBeGreaterThan(0);
+      await expect(cards, url).toHaveCount(Math.min(count, 24));
+      const hrefs = await cards
+        .locator("a[href]")
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
+      expect(hrefs, url).toHaveLength(Math.min(count, 24));
+      for (const href of hrefs)
+        expect(href, url).toMatch(
+          /^\/en\/choose-country\/product\/[a-z0-9-]+$/u,
+        );
+
+      const countryPages = (LISTING_URLS["en"] ?? [])
+        .filter(
+          (entry) =>
+            entry.pageType === "countryOccasion" &&
+            entry.path.endsWith(`/occasions/${slug}`),
+        )
+        .map((entry) => entry.path);
+      expect(countryPages.length, slug).toBeGreaterThan(0);
+      for (const path of countryPages) {
+        expect((await page.goto(path))?.status(), path).toBe(200);
+        expect(
+          await page.locator("main [data-fo-product-card]").count(),
+          path,
+        ).toBeGreaterThanOrEqual(6);
+      }
       await context.close();
     });
   }
 
-  test("the Poland row and card hold both days; Spain and Italy one", async ({
+  test("the Poland row holds both days; Spain and Italy one", async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -254,11 +331,6 @@ test.describe("every live occasion hub is complete (AC-72, AC-76; T-72, T-76)", 
     // `calendarDate` in the table, joined by `Intl.ListFormat` ("… and …"), both in one year.
     const poland = await page.locator('[data-fo-hub-date="PL"]').innerText();
     expect(poland).toMatch(/\b21 January (\d{4}) and \w+, 22 January \1\b/u);
-    const card = await page
-      .locator('[data-fo-hub-first-date="PL"]')
-      .first()
-      .innerText();
-    expect(card).toMatch(/\b21 January and 22 January/u);
     for (const [iso2, day] of [
       ["ES", "26 July"],
       ["IT", "2 October"],

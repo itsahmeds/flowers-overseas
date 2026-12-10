@@ -111,12 +111,18 @@ async function textBox(page: Page, text: string): Promise<Box> {
   return box;
 }
 
-/** The first row of the grid: every displayed card sharing the first card's top. */
-async function gridFirstRow(page: Page): Promise<Box[]> {
-  const cards = await boxesOf(page, "main [data-fo-listing-grid] > li article");
-  const top = cards[0]?.top ?? 0;
-  return cards.filter((card) => Math.abs(card.top - top) < 1);
-}
+/**
+ * The four hubs' first screens since spec 008 §14 A-founder-2026-10-24a "Hubs" (AC-89; spec 004
+ * §14 A-founder-2026-10-24a item 6; `category-hub-*` and `occasion-hub-*`, their 2026-10-24a
+ * sections, which supersede the earlier artboards "wherever they differ": TASK-605). AC-35's hub
+ * clauses named R2's lead figure, R3's first-screen dates and R4's first-screen destination links;
+ * the products-first hub has none of the three. Its DOM order is breadcrumb, eyebrow, H1, lede,
+ * `shop.hub.noMoney`, the picker, the grid, then the dates, the copy and the destination rows. What
+ * AC-35 still asks of the first viewport holds, read on that order: the H1 first, the no-money
+ * sentence, and a way to a price, which is now the picker's country buttons (one press there
+ * shows that country's prices, spec 004 item 3).
+ */
+const PICKER_CHIP = "main [data-fo-hub-picker] button[name='to']";
 
 test.describe("AC-35 (T-37): the hub first screens", () => {
   for (const url of HUBS) {
@@ -125,85 +131,74 @@ test.describe("AC-35 (T-37): the hub first screens", () => {
         page,
       }) => {
         await open(page, url, size);
-        // The H1 is the first heading of <main>, and it precedes every destination link.
+        // The H1 is the first heading of <main>, and it precedes the picker and the grid.
         const order = await page.evaluate(() => {
           const main = document.querySelector("main");
           const h1 = main?.querySelector("h1");
-          const link = main?.querySelector(
-            "a[data-fo-hub-destination], a[data-fo-hub-chip], a[data-fo-hub-first-date]",
-          );
+          const picker = main?.querySelector("[data-fo-hub-picker]");
+          const grid = main?.querySelector("[data-fo-hub-products]");
           if (
             h1 === null ||
             h1 === undefined ||
-            link === null ||
-            link === undefined
+            picker === null ||
+            picker === undefined ||
+            grid === null ||
+            grid === undefined
           ) {
             return null;
           }
+          const follows = (a: Node, b: Node): boolean =>
+            Boolean(
+              a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING,
+            );
           return {
             firstHeading: main?.querySelector("h1, h2, h3")?.tagName,
-            h1BeforeLink: Boolean(
-              h1.compareDocumentPosition(link) &
-              Node.DOCUMENT_POSITION_FOLLOWING,
-            ),
+            h1BeforePicker: follows(h1, picker),
+            pickerBeforeGrid: follows(picker, grid),
+            leadFigures: main?.querySelectorAll("figure[data-fo-hub-lead]")
+              .length,
           };
         });
         expect(order?.firstHeading).toBe("H1");
-        expect(order?.h1BeforeLink).toBe(true);
+        expect(order?.h1BeforePicker).toBe(true);
+        expect(order?.pickerBeforeGrid).toBe(true);
+        expect(order?.leadFigures).toBe(0);
         expect(inside(await boxOf(page, "main h1"), size)).toBe(true);
         expect(
           inside(await textBox(page, NO_MONEY), size),
           "no-money sentence",
         ).toBe(true);
-        const way = await boxOf(
-          page,
-          "main a[data-fo-hub-destination], main a[data-fo-hub-chip], main a[data-fo-hub-first-date], main [data-fo-phone-date-cards] a",
-        );
-        expect(inside(way, size), "the first destination link").toBe(true);
-
-        if (size.width >= 768) {
-          // From `md` up: R2's lead figure, whole, inside the first viewport.
-          const lead = await boxOf(page, "main figure[data-fo-hub-lead] img");
-          expect(inside(lead, size), "the lead figure").toBe(true);
-        } else {
-          // A24 clause 2 (c): no lead figure below `md`, and the grid's first row in view.
-          expect(await boxesOf(page, "main figure[data-fo-hub-lead]")).toEqual(
-            [],
-          );
-          const row = await gridFirstRow(page);
-          expect(row.length).toBeGreaterThanOrEqual(2);
-          for (const card of row)
-            expect(inside(card, size), "first-row card").toBe(true);
-        }
+        expect(
+          inside(await boxOf(page, PICKER_CHIP), size),
+          "the picker's first country button",
+        ).toBe(true);
       });
     }
   }
 
-  test("Mother's Day: the first-screen dates repeat the table, in its order and its words", async ({
+  test("Mother's Day: the grid, then the table of every destination's date (AC-89)", async ({
     page,
   }) => {
     await open(page, MOTHERS_DAY, DESKTOP);
-    const first = await page.$$eval("main [data-fo-hub-first-date]", (cards) =>
-      cards.map((card) => card.getAttribute("data-fo-hub-first-date")),
-    );
-    const table = await page.$$eval("main tr[data-fo-hub-date]", (rows) =>
-      rows.map((row) => row.getAttribute("data-fo-hub-date")),
-    );
-    expect(first).toHaveLength(7);
-    expect(first).toEqual(table);
-    for (const box of await boxesOf(page, "main [data-fo-hub-first-date]")) {
-      expect(inside(box, DESKTOP), "a first-screen date card").toBe(true);
-    }
+    const blocks = await page
+      .locator("main [data-fo-hub-products], main [data-fo-hub-dates]")
+      .evaluateAll((nodes) =>
+        nodes.map((node) =>
+          node.hasAttribute("data-fo-hub-products") ? "grid" : "dates",
+        ),
+      );
+    expect(blocks).toEqual(["grid", "dates"]);
+    await expect(page.locator("main tr[data-fo-hub-date]")).toHaveCount(7);
   });
 
-  test("roses: every R4 destination link in the first viewport", async ({
+  test("roses: every picker country button in the first viewport", async ({
     page,
   }) => {
     await open(page, ROSES, DESKTOP);
-    const pills = await boxesOf(page, "main a[data-fo-hub-destination]");
-    expect(pills).toHaveLength(7);
-    for (const pill of pills)
-      expect(inside(pill, DESKTOP), "a destination").toBe(true);
+    const chips = await boxesOf(page, PICKER_CHIP);
+    expect(chips).toHaveLength(7);
+    for (const chip of chips)
+      expect(inside(chip, DESKTOP), "a country button").toBe(true);
   });
 
   for (const size of [DESKTOP, PHONE]) {
@@ -261,6 +256,10 @@ test.describe("AC-36 (T-38): one priority image per width, and none on the index
           return {
             high: displayed.map((img) => ({
               lead: img.closest("[data-fo-hub-lead]") !== null,
+              firstCard:
+                img.closest(
+                  "main [data-fo-hub-products] [data-fo-listing-grid] > li:first-child",
+                ) !== null,
               srcset: sourceOf(img),
             })),
             preloads: preloads.map(
@@ -279,43 +278,17 @@ test.describe("AC-36 (T-38): one priority image per width, and none on the index
         }
         expect(facts.high).toHaveLength(1);
         expect(facts.preloads).toEqual([facts.high[0]?.srcset]);
-        // The lead figure's from `md` up; the first grid card's below `md`.
-        expect(facts.high[0]?.lead).toBe(size.width >= 768);
+        // The first grid card's at both widths: the products-first hub has no lead figure
+        // (spec 008 §14 A-founder-2026-10-24a, AC-89; `HubCoreGrid`'s one priority image).
+        expect(facts.high[0]?.lead).toBe(false);
+        expect(facts.high[0]?.firstCard).toBe(true);
       });
     }
   }
 
-  test("the lead figure's photograph is never requested on a phone (A24 clause 5)", async ({
-    page,
-  }) => {
-    await open(page, BIRTHDAY, PHONE);
-    await page.waitForLoadState("networkidle");
-    const facts = await page.evaluate(() => {
-      const figure = document.querySelector("main figure[data-fo-hub-lead]");
-      const img = figure?.querySelector("img");
-      const asset =
-        figure
-          ?.querySelector("[data-fo-media-asset]")
-          ?.getAttribute("data-fo-media-asset") ?? "";
-      return {
-        asset,
-        currentSrc: img?.currentSrc ?? "",
-        // The figure's own fetch: by its `<img>` (the picture's source) or by its preload. The
-        // same product's grid card, if it is on the page, fetches as a lazy grid image and is
-        // not the figure.
-        preloaded: performance
-          .getEntriesByType("resource")
-          .filter(
-            (entry) =>
-              entry.name.includes(`/${asset}/`) &&
-              (entry as PerformanceResourceTiming).initiatorType === "link",
-          ).length,
-      };
-    });
-    expect(facts.asset).not.toBe("");
-    expect(facts.currentSrc.startsWith("data:"), facts.currentSrc).toBe(true);
-    expect(facts.preloaded).toBe(0);
-  });
+  // A24 clause 5's "the lead figure's photograph is never requested on a phone" left with the
+  // lead figure (spec 008 §14 A-founder-2026-10-24a, AC-89; TASK-605): the hub has no figure, and
+  // the case above pins the one priority image, the first card's, at both widths.
 });
 
 test.describe("AC-45 (T-50): the hubs are calm, not bland", () => {
