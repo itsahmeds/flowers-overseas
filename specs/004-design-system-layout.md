@@ -4574,3 +4574,10 @@ Items 1 to 3 are built by TASK-492; item 6 by TASK-491.
 | ID | Layer | Given / When / Then | Covers |
 |---|---|---|---|
 | T-126 | e2e (built site, CI) | AC-120's pages and sizes, each clause asserted on the measured box of its own element. Red with the hero card's top padding restored to its value before this change (bound (a) fails), red with one first-screen chip set to 40 px tall, and red with the header's height changed by 8 px | AC-120 |
+
+### A-orchestrator-2026-12-10o: the product first screen holds the start of the buy column, not its last button (AC-46 product half, desktop clause, amended)
+
+- **Status.** Delegated by the founder, 2026-12-10 ("whatever u think is better", UX-1; blanket approval of 2026-10-31). Resolves the conflict TASK-627 found between AC-46 (T-51) and spec 009 A-orchestrator-2026-12-10d with its board (`d1210` block of `wireframes/product-desktop`).
+- **Amended clause.** At 1280 × 800, 1440 × 900 and 1512 × 945 on `/en-gb/poland/product/amber-hour`, "the H1, the price, the size control and the primary action lie fully inside the viewport" becomes: the H1, the price and the size control lie fully inside the viewport, and the top edge of the next control in the buy column (the date control, or the card message field where no date control is drawn) is inside the viewport. The primary action follows the card message field and may sit below the fold on desktop.
+- **Why.** The founder's choice (UX-1) puts the card message before Add to basket so no buyer reaches checkout without seeing it; a desktop buyer scrolls a short column. The phone keeps the buy action on screen through the sticky bar (A-founder-2026-10-14), which is unchanged.
+- **T-51** asserts the amended clause.
