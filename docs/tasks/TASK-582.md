@@ -44,7 +44,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-10: finding re-proved on main (`confirmationFor` joined `order_discount` only; no recap drew `checkout.reduction.*`). Fix, unit tests (red then green) and an integration assertion committed; next: gates, PR.
 
 ## Result
 
