@@ -181,7 +181,9 @@ for (const locale of LOCALES) {
       expect(await tabTo(page, button)).toBe(true);
       const request = await postRequestOn(page, "Enter");
       // The action's own call, not some other POST: Next.js names the action it runs.
-      expect(request.headers()["next-action"] ?? "").toMatch(/^[0-9a-f]{42}$/iu);
+      expect(request.headers()["next-action"] ?? "").toMatch(
+        /^[0-9a-f]{42}$/iu,
+      );
       const body = request.postData() ?? "";
       expect(
         fieldNames(body).filter((name) => !name.startsWith("$ACTION")),
