@@ -85,9 +85,10 @@ describe("the typed country (AC-78)", () => {
   });
 
   it("finds the closest names for a near miss, nearest first", () => {
-    expect(closestCountries("Swedn", "en")).toEqual(["ES"]);
-    expect(closestCountries("germ", "en")).toEqual(["DE"]);
-    expect(closestCountries("Polnd", "en")).toEqual(["PL"]);
+    // Sweden is a registry destination since spec 051, Spain the next nearest name.
+    expect(closestCountries("Swedn", "en")).toEqual(["SE", "ES"]);
+    expect(closestCountries("germ", "en")).toEqual(["DE", "HU"]);
+    expect(closestCountries("Polnd", "en")).toEqual(["PL", "IE"]);
     expect(closestCountries("qqqqq", "en")).toEqual([]);
   });
 
@@ -153,7 +154,7 @@ describe("decideChooser(): what one request gets (AC-77, AC-78)", () => {
     ).toEqual({
       kind: "page",
       next: { locale: "en", kind: "product", sku: "FO-BQ-002" },
-      state: { kind: "noMatch", query: "Swedn", closest: ["ES"] },
+      state: { kind: "noMatch", query: "Swedn", closest: ["SE", "ES"] },
     });
   });
 
@@ -389,14 +390,36 @@ describe("chooserPageView(): what the page draws (AC-77)", () => {
       "pl",
       "ro",
     ]);
+    // Every registry country, spec 051's 21 included, in the one order.
     expect(view.datalist).toEqual([
+      "Austria",
+      "Belgium",
+      "Bulgaria",
+      "Croatia",
+      "Cyprus",
+      "Czech Republic",
+      "Denmark",
+      "Estonia",
+      "Finland",
       "France",
       "Germany",
+      "Greece",
+      "Hungary",
+      "Ireland",
       "Italy",
+      "Latvia",
+      "Lithuania",
+      "Luxembourg",
+      "Malta",
       "Netherlands",
       "Poland",
+      "Portugal",
       "Romania",
+      "Slovakia",
+      "Slovenia",
       "Spain",
+      "Sweden",
+      "United Kingdom",
     ]);
     expect(view.remembered).toBeUndefined();
     expect(view.regions).toEqual([]);
@@ -470,25 +493,28 @@ describe("chooserPageView(): what the page draws (AC-77)", () => {
         region.countries.map((country) => country.href),
       ]),
     ).toEqual([
+      // Spec 051 §2.6's four regions; a region with no shop country (Northern Europe) is absent.
       [
-        "destinationsHub.region.centralEurope",
+        "destinationsHub.region.westernEurope",
         [
+          "/en/choose-country/fr/product/vistula-red",
           "/en/choose-country/de/product/vistula-red",
           "/en/choose-country/nl/product/vistula-red",
-          "/en/choose-country/pl/product/vistula-red",
         ],
       ],
       [
-        "destinationsHub.region.westernSouthernEurope",
+        "destinationsHub.region.southernEurope",
         [
-          "/en/choose-country/fr/product/vistula-red",
           "/en/choose-country/it/product/vistula-red",
           "/en/choose-country/es/product/vistula-red",
         ],
       ],
       [
-        "destinationsHub.region.southEasternEurope",
-        ["/en/choose-country/ro/product/vistula-red"],
+        "destinationsHub.region.centralEasternEurope",
+        [
+          "/en/choose-country/pl/product/vistula-red",
+          "/en/choose-country/ro/product/vistula-red",
+        ],
       ],
     ]);
   });

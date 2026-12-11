@@ -7,14 +7,17 @@
  * `seed/data/` its projection), so this file adds no second copy of a product, a price or a
  * locale. What it does author is the little the dataset has no file for, each piece named:
  *
- *  - **country operational columns** (`DEMO_COUNTRY_ZONES`): `country.iana_zone` is `NOT NULL`,
- *    and only Poland has an authored operations block (spec 009 §13 Q3, founder 2026-09-16).
- *    The other six get their capital's tzdb zone and **no** cutoff: there is no global default
- *    cutoff, so `same_day_cutoff_local` stays null rather than copying `plan/10` §2.5's figures
- *    for countries with no florist (TASK-026 brief, Escalations E2);
- *  - **demo cities and partners** (`plan/10` §2.4): three `Demo Florist {City} {n}` per seeded
- *    country, `status = demo`, capacity 15/day, covering the capital, with a payout mapping for
- *    every tier of all 84 products at `plan/10` §2.3's payout share of the active retail price.
+ *  - **country operational columns**: `country.iana_zone` is `NOT NULL`, and only Poland has an
+ *    authored operations block (spec 009 §13 Q3, founder 2026-09-16). Every other destination
+ *    gets its zone and currency from `src/config/destination-facts.data.ts` (spec 051 §2.1) and
+ *    **no** cutoff: there is no global default cutoff, so `same_day_cutoff_local` stays null
+ *    rather than copying `plan/10` §2.5's figures for countries with no florist (TASK-026 brief,
+ *    Escalations E2). `vat_rate_bp` is the pricing record's flower rate, and null for a
+ *    guide-only destination (no pricing record; spec 051 §5.1: "not set" until go-live);
+ *  - **demo cities and partners** (`plan/10` §2.4; `DEMO_COUNTRY_CITIES`): three `Demo Florist
+ *    {City} {n}` per priced country, `status = demo`, capacity 15/day, covering the capital, with
+ *    a payout mapping for every tier of all 84 products at `plan/10` §2.3's payout share of the
+ *    active retail price. A guide-only destination gets no city, partner or mapping.
  *
  * **A country's status is `src/config/countries.ts`'s** (spec 012b §5.1 "Seed", AC-2; TASK-292):
  * the seed's country projection agrees with the registry the static providers read, so the
@@ -23,7 +26,9 @@
  * said so; it is the registry's value now, whatever Poland's is at the cutover. `status` is
  * written **on insert only** (`insertOnlyColumns`): on an existing row it is the admin's data flip
  * (spec 012's `status_flip_guard()` refuses any other path), so a seed never moves it, and a row
- * that disagrees with the registry is what `catalogue:parity` reports.
+ * that disagrees with the registry is what `catalogue:parity` reports. `guide_published` is
+ * insert-only for the same reason (spec 051 §5.1, AC-6): publishing and withdrawing a guide is the
+ * admin's switch, so a full seed can never publish a guide the admin has not, nor withdraw one.
  *
  * §6's thin-content rule: `de` and `pl` product translations are **absent** — the dataset's
  * machine drafts for those locales are never written to the database — and the seed writes no
@@ -35,7 +40,11 @@ import {
   toCountryRow,
 } from "../src/config/countries.ts";
 import { CURRENCIES, toCurrencyRow } from "../src/config/currencies.ts";
-import { destinationPricingFor } from "../src/config/catalogue/prices.data.ts";
+import {
+  destinationPricingFor,
+  hasDestinationPricing,
+} from "../src/config/catalogue/prices.data.ts";
+import { destinationFactsFor } from "../src/config/destination-facts.data.ts";
 import {
   launchLocales,
   localeConfig,
@@ -148,34 +157,19 @@ export const DEMO_PARTNERS_PER_COUNTRY = 3;
 export const DEMO_PARTNER_CAPACITY_PER_DAY = 15;
 
 /**
- * The demo city of each seeded country — its capital, where the demo partners sit — and the
- * country's tzdb zone where no operations block is authored (see the header).
+ * The demo city of each priced country: its capital, where the demo partners sit (see the
+ * header). A guide-only destination has none. The zones are `destination-facts.data.ts`'s.
  */
-export const DEMO_COUNTRY_ZONES: Readonly<
-  Record<
-    string,
-    {
-      readonly ianaZone: string;
-      readonly city: { readonly slug: string; readonly name: string };
-    }
-  >
+export const DEMO_COUNTRY_CITIES: Readonly<
+  Record<string, { readonly slug: string; readonly name: string }>
 > = {
-  PL: {
-    ianaZone: "Europe/Warsaw",
-    city: { slug: "warsaw", name: "Warszawa" },
-  },
-  DE: { ianaZone: "Europe/Berlin", city: { slug: "berlin", name: "Berlin" } },
-  FR: { ianaZone: "Europe/Paris", city: { slug: "paris", name: "Paris" } },
-  ES: { ianaZone: "Europe/Madrid", city: { slug: "madrid", name: "Madrid" } },
-  IT: { ianaZone: "Europe/Rome", city: { slug: "rome", name: "Roma" } },
-  RO: {
-    ianaZone: "Europe/Bucharest",
-    city: { slug: "bucharest", name: "București" },
-  },
-  NL: {
-    ianaZone: "Europe/Amsterdam",
-    city: { slug: "amsterdam", name: "Amsterdam" },
-  },
+  PL: { slug: "warsaw", name: "Warszawa" },
+  DE: { slug: "berlin", name: "Berlin" },
+  FR: { slug: "paris", name: "Paris" },
+  ES: { slug: "madrid", name: "Madrid" },
+  IT: { slug: "rome", name: "Roma" },
+  RO: { slug: "bucharest", name: "București" },
+  NL: { slug: "amsterdam", name: "Amsterdam" },
 };
 
 /** `plan/10` §2.3 "Florist payout share", in basis points, by price band. */
@@ -207,22 +201,20 @@ function ref(kind: SeedRef["ref"], key: string): SeedRef {
 }
 
 function countryRow(country: CountryConfig): SeedDbRow {
-  const pricing = destinationPricingFor(country.iso2);
+  // A guide-only destination has no pricing record: its currency is the facts file's (which
+  // equals the record's wherever one exists) and its VAT rate is "not set".
+  const pricing = hasDestinationPricing(country.iso2)
+    ? destinationPricingFor(country.iso2)
+    : undefined;
+  const facts = destinationFactsFor(country.iso2);
   const ops = country.operations;
-  const fallback = DEMO_COUNTRY_ZONES[country.iso2];
-  const ianaZone = ops?.ianaZone ?? fallback?.ianaZone;
-  if (ianaZone === undefined) {
-    throw new Error(
-      `seed: country ${country.iso2} has no IANA zone (no operations block, no DEMO_COUNTRY_ZONES entry)`,
-    );
-  }
   const projected = toCountryRow(country);
   return {
     iso2: projected.iso2,
     status: projected.status,
-    currency_code: pricing.currency,
-    vat_rate_bp: pricing.flowersVatRateBp,
-    iana_zone: ianaZone,
+    currency_code: facts.currency,
+    vat_rate_bp: pricing?.flowersVatRateBp ?? null,
+    iana_zone: ops?.ianaZone ?? facts.ianaZone,
     same_day_cutoff_local: ops?.sameDayCutoffLocal ?? null,
     delivery_days: (ops?.deliveryDays ?? []).map(String),
     sunday_delivery: ops?.sundayDelivery ?? "none",
@@ -327,7 +319,7 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
       table: "country",
       key: ["iso2"],
       sourceGuarded: true,
-      insertOnlyColumns: ["status"],
+      insertOnlyColumns: ["status", "guide_published"],
       rows: countries.map(countryRow),
     },
     {
@@ -403,11 +395,18 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
       table: "city",
       key: ["country_id", "slug"],
       sourceGuarded: false,
-      rows: countries.map((country) => ({
-        country_id: ref("country", country.iso2),
-        slug: DEMO_COUNTRY_ZONES[country.iso2]?.city.slug ?? "",
-        name: DEMO_COUNTRY_ZONES[country.iso2]?.city.name ?? "",
-      })),
+      rows: countries.flatMap((country) => {
+        const city = DEMO_COUNTRY_CITIES[country.iso2];
+        return city === undefined
+          ? []
+          : [
+              {
+                country_id: ref("country", country.iso2),
+                slug: city.slug,
+                name: city.name,
+              },
+            ];
+      }),
     },
   ];
 
@@ -584,15 +583,15 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
   const coverage: SeedDbRow[] = [];
   const mappings: SeedDbRow[] = [];
   for (const country of countries) {
-    const demo = DEMO_COUNTRY_ZONES[country.iso2];
-    if (demo === undefined) continue;
+    const city = DEMO_COUNTRY_CITIES[country.iso2];
+    if (city === undefined || !hasDestinationPricing(country.iso2)) continue;
     const currency = destinationPricingFor(country.iso2).currency;
     for (let n = 1; n <= DEMO_PARTNERS_PER_COUNTRY; n += 1) {
       const code = demoPartnerCode(country.iso2, n);
       partners.push({
         code,
-        legal_name: `Demo Florist ${demo.city.name} ${String(n)}`,
-        city_label: demo.city.name,
+        legal_name: `Demo Florist ${city.name} ${String(n)}`,
+        city_label: city.name,
         country_id: ref("country", country.iso2),
         status: "demo",
         contact_email: `${code}@demo.flowersoverseas.invalid`,
@@ -602,7 +601,7 @@ export function buildSeedPlan(tree: SeedTree): readonly SeedTablePlan[] {
       });
       coverage.push({
         partner_id: ref("partner", code),
-        city_id: ref("city", cityKey(country.iso2, demo.city.slug)),
+        city_id: ref("city", cityKey(country.iso2, city.slug)),
         postcode_zone_id: null,
         capacity_per_day: DEMO_PARTNER_CAPACITY_PER_DAY,
       });

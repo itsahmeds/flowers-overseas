@@ -60,6 +60,11 @@ export type { CountryContentProvider } from "./content/provider.ts";
 // The committed guide files as the deployment serves them: the translations queue reads them
 // beside the review ledger (spec 012b §2.9; TASK-303).
 export { corridorCorpus, type CorridorSourceFile } from "./content/corpus.ts";
+// The state word a list prints for a destination (spec 051 A-orchestrator-2026-12-11a item 1).
+export {
+  DESTINATION_STATE_KEYS,
+  destinationStateKey,
+} from "./destination-state.ts";
 // Occasion calendar (TASK-089).
 export {
   type DatedOccasion,

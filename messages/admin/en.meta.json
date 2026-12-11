@@ -739,17 +739,33 @@
     "source": "human",
     "sourceHash": "80db4ccdca106d37b920206331fcfe3e9e50a9e763d89b54ce3ad5ac8cf30f03"
   },
+  "admin.flags.countries.DK": {
+    "source": "human",
+    "sourceHash": "c527097577600a6726de99bd6f555fbfaf214da9b7d127d7dd4a807927422b98"
+  },
   "admin.flags.countries.ES": {
     "source": "human",
     "sourceHash": "8ef41e6f4b07432a0cb4eb7a8774e7a3878fd3e385f49aa09b406768467db228"
+  },
+  "admin.flags.countries.EE": {
+    "source": "human",
+    "sourceHash": "10aeba697f6ba830e1252df6f9a9051eb4317954ff933bff25458f28fb069c6b"
   },
   "admin.flags.countries.FR": {
     "source": "human",
     "sourceHash": "7a1ca4ef7515f7276bae7230545829c27810c9d9e98ab2c06066bee6270d5153"
   },
+  "admin.flags.countries.FI": {
+    "source": "human",
+    "sourceHash": "aed8f531aa7e785be255bc435e2582e74c58defedebcb629eeabf365b809bd6f"
+  },
   "admin.flags.countries.IT": {
     "source": "human",
     "sourceHash": "5a9cf672c8be6b5ab9546a2fb49b06dd81a4e364c86ed023898c49d9bb0605dc"
+  },
+  "admin.flags.countries.IE": {
+    "source": "human",
+    "sourceHash": "02bf1dfa9a0365a86223f0e4ac9eaa0517b06b2e9273790f719feda656a247ae"
   },
   "admin.flags.countries.NL": {
     "source": "human",
@@ -759,9 +775,77 @@
     "source": "human",
     "sourceHash": "7f69649ad70496d441a62f0f196b1c3283572f2c64f7b1b9cbc3939dac388958"
   },
+  "admin.flags.countries.PT": {
+    "source": "human",
+    "sourceHash": "4c7de2c3da6dc0ae8f9d13b107718a913859359bd30166d077c867577953865d"
+  },
   "admin.flags.countries.RO": {
     "source": "human",
     "sourceHash": "ea23726dd0fd4e4dd85eb695843fcdd3b6928ab5561fa959f1523bd36bb613fe"
+  },
+  "admin.flags.countries.AT": {
+    "source": "human",
+    "sourceHash": "c9cab0238debc6e55498e2c0963a1d8e25bd29c95ddd53a3fff841ee636b6bc5"
+  },
+  "admin.flags.countries.BE": {
+    "source": "human",
+    "sourceHash": "348841ef53dbd5a64008a86be432973db790774fb28b59b0d99702a3188b3705"
+  },
+  "admin.flags.countries.BG": {
+    "source": "human",
+    "sourceHash": "66b86bf0f04594746e886baa094d6038b92895c79526fd60a44395cb0c0854cc"
+  },
+  "admin.flags.countries.HR": {
+    "source": "human",
+    "sourceHash": "7328d3f829b7b3405e87f3041aa984b8844c4155ea865d5be3b2036bd5264898"
+  },
+  "admin.flags.countries.HU": {
+    "source": "human",
+    "sourceHash": "504be3084f44d3e7eea35c83d4c8338e1fa19b777badc317f69326a4083d804e"
+  },
+  "admin.flags.countries.CY": {
+    "source": "human",
+    "sourceHash": "5f1162c57ecf998190d473ff238b6e311d7c52f5f81ca7ac3fca9267832b585c"
+  },
+  "admin.flags.countries.CZ": {
+    "source": "human",
+    "sourceHash": "1c769ecb9e80202f43b5dfa8c2e8a76f1136f688292489308b07c22a66763376"
+  },
+  "admin.flags.countries.GR": {
+    "source": "human",
+    "sourceHash": "9c93ad439373b4ee35e70ba1318055a14d2ed222f69f9e2d069689e83829833d"
+  },
+  "admin.flags.countries.GB": {
+    "source": "human",
+    "sourceHash": "8d23a6e37e0a6431a8f1b43a91026dcff51170a89a6512ff098eaa56a4d5fb19"
+  },
+  "admin.flags.countries.LV": {
+    "source": "human",
+    "sourceHash": "988c8160b754c01d1a62b7def28a8b1bcafc842ce2e48f27f9447095d72967e6"
+  },
+  "admin.flags.countries.LT": {
+    "source": "human",
+    "sourceHash": "5c83a631bce2bffe885e5c3e62ebb7dcec455fc6cd99be22101d3f0fcb158c8a"
+  },
+  "admin.flags.countries.LU": {
+    "source": "human",
+    "sourceHash": "ed76f191621cf6ed77eab6a8013d1cb4bdfa89a75a24aa6a18f7f81dff91d5db"
+  },
+  "admin.flags.countries.MT": {
+    "source": "human",
+    "sourceHash": "71e9eb10755c8232974d186a560f7658a1ccbdd3097877dfa1ad3436af90d46a"
+  },
+  "admin.flags.countries.SK": {
+    "source": "human",
+    "sourceHash": "a2ea3384e02f917ad5a79542bfa9e29ad3dc2b1ee573811803f3057d0715e10b"
+  },
+  "admin.flags.countries.SI": {
+    "source": "human",
+    "sourceHash": "56059e7fb4e9ddfa1470a50a43ac2f05509cb802757e68d35d9033232b097e58"
+  },
+  "admin.flags.countries.SE": {
+    "source": "human",
+    "sourceHash": "853637136575897a73cba3c5fb085e8c8a2627df22983d2bbe9ff158d11351b4"
   },
   "admin.flags.description.account.open": {
     "source": "human",

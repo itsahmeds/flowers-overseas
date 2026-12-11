@@ -837,7 +837,8 @@ describe.skipIf(server.url === undefined)(
       }
       const expected = {
         ...Object.fromEntries(PRIVATE.map((t) => [t, 0])),
-        country: 1,
+        // The test's own row and the 21 `0073` inserts (spec 051): country is public data.
+        country: 22,
       };
       expect(result.unset).toEqual(expected);
       expect(result.empty).toEqual(expected);

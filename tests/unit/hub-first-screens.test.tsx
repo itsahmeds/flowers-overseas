@@ -330,11 +330,14 @@ describe("R6 (T-37, T-39) and spec 043 AC-9: the destinations hub's state, said 
     )?.[1];
     return line?.replace(/<[^>]+>/gu, "");
   };
-  /** Every row's markup: the desktop region rows and the phone rows. */
+  /**
+   * Every linked row's markup: the desktop region rows and the phone rows of the seven guides.
+   * Spec 051's 21 are text rows until their guides exist (TASK-662 states the state per row).
+   */
   const rows = (html: string): string[] => [
     ...[
       ...html.matchAll(
-        /<li [^>]*data-fo-hub-destination="[A-Z]{2}"[^>]*>([\s\S]*?)<\/li>/gu,
+        /<li [^>]*data-fo-hub-destination="[A-Z]{2}" data-fo-hub-linked="true"[^>]*>([\s\S]*?)<\/li>/gu,
       ),
     ].map((match) => match[1] ?? ""),
     ...[
@@ -355,13 +358,14 @@ describe("R6 (T-37, T-39) and spec 043 AC-9: the destinations hub's state, said 
     }
   });
 
-  it("says the shared live state once too, when every destination is live", () => {
+  it("says live on every guide's row once all seven are live, with no caption while spec 051's 21 are guides", () => {
     state.live = new Set(ALL);
     const html = renderHub();
     state.live.clear();
-    expect(caption(html)).toBe(LIVE);
-    expect(html.split(LIVE)).toHaveLength(2);
-    expect(html).not.toContain(GUIDE);
+    // Spec 051's 21 have no guide and stay in the guide state, so the states differ.
+    expect(caption(html)).toBeUndefined();
+    expect(rows(html)).toHaveLength(14);
+    for (const row of rows(html)) expect(row).toContain(LIVE);
   });
 
   it("gives every row its own state and drops the caption when the states differ", () => {
@@ -390,7 +394,8 @@ describe("R6 (T-37, T-39) and spec 043 AC-9: the destinations hub's state, said 
       iso2: match[1],
       text: (match[2] ?? "").replace(/<[^>]+>/gu, " "),
     }));
-    expect(pills).toHaveLength(7);
+    // All 28 pills; spec 051's 21 are text pills.
+    expect(pills).toHaveLength(28);
     for (const pill of pills) {
       expect(pill.text.includes(LIVE), pill.iso2).toBe(pill.iso2 === "PL");
     }
@@ -401,8 +406,38 @@ describe("R6 (T-37, T-39) and spec 043 AC-9: the destinations hub's state, said 
     const html = renderHub();
     const pills = hooks(html, "data-fo-hub-pill");
     const rows = hooks(html, "data-fo-hub-row");
-    expect(pills).toEqual(["FR", "DE", "IT", "NL", "PL", "RO", "ES"]);
-    expect(rows).toEqual(pills);
+    expect(pills).toEqual([
+      "AT",
+      "BE",
+      "BG",
+      "HR",
+      "CY",
+      "CZ",
+      "DK",
+      "EE",
+      "FI",
+      "FR",
+      "DE",
+      "GR",
+      "HU",
+      "IE",
+      "IT",
+      "LV",
+      "LT",
+      "LU",
+      "MT",
+      "NL",
+      "PL",
+      "PT",
+      "RO",
+      "SK",
+      "SI",
+      "ES",
+      "SE",
+      "GB",
+    ]);
+    // The linked phone rows are the seven guides, in the pills' order.
+    expect(rows).toEqual(pills.filter((iso2) => ALL.includes(iso2)));
     // The phone line counts the same list (spec 007 AC-37; TASK-431).
     expect(html).toContain(
       `${pills.length} countries, each with a guide we wrote ourselves.`,

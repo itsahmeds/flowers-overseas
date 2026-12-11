@@ -100,12 +100,13 @@ test.describe("the hub exists in every locale (AC-20)", () => {
   }) => {
     await page.goto("/en/send-flowers-to");
     await expect(page.locator("[data-fo-hub-linked=true]")).toHaveCount(7);
-    await expect(page.locator("[data-fo-hub-linked=false]")).toHaveCount(0);
+    // Spec 051's 21 are named as text until their guides exist.
+    await expect(page.locator("[data-fo-hub-linked=false]")).toHaveCount(21);
 
     await page.goto("/de/blumen-verschicken");
     // Every destination is still named — this is the one page that lists a destination we have
     // no page for — but as text with one state line, never as a link (§5.3).
-    await expect(page.locator("[data-fo-hub-linked=false]")).toHaveCount(7);
+    await expect(page.locator("[data-fo-hub-linked=false]")).toHaveCount(28);
     await expect(page.locator("[data-fo-hub-linked=true]")).toHaveCount(0);
     await expect(page.locator("[data-fo-hub-empty]")).toHaveCount(1);
   });

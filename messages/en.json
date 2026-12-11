@@ -282,7 +282,92 @@
     },
     "state": {
       "deliveringNow": "Delivering now",
-      "guideNotDelivering": "Ordering opens soon"
+      "guideNotDelivering": "Ordering opens soon",
+      "waitingList": "Waiting list open"
+    },
+    "at": {
+      "name": "Austria",
+      "in": "in Austria"
+    },
+    "be": {
+      "name": "Belgium",
+      "in": "in Belgium"
+    },
+    "bg": {
+      "name": "Bulgaria",
+      "in": "in Bulgaria"
+    },
+    "hr": {
+      "name": "Croatia",
+      "in": "in Croatia"
+    },
+    "cy": {
+      "name": "Cyprus",
+      "in": "in Cyprus"
+    },
+    "cz": {
+      "name": "Czech Republic",
+      "in": "in the Czech Republic"
+    },
+    "dk": {
+      "name": "Denmark",
+      "in": "in Denmark"
+    },
+    "ee": {
+      "name": "Estonia",
+      "in": "in Estonia"
+    },
+    "fi": {
+      "name": "Finland",
+      "in": "in Finland"
+    },
+    "gr": {
+      "name": "Greece",
+      "in": "in Greece"
+    },
+    "hu": {
+      "name": "Hungary",
+      "in": "in Hungary"
+    },
+    "ie": {
+      "name": "Ireland",
+      "in": "in Ireland"
+    },
+    "lv": {
+      "name": "Latvia",
+      "in": "in Latvia"
+    },
+    "lt": {
+      "name": "Lithuania",
+      "in": "in Lithuania"
+    },
+    "lu": {
+      "name": "Luxembourg",
+      "in": "in Luxembourg"
+    },
+    "mt": {
+      "name": "Malta",
+      "in": "in Malta"
+    },
+    "pt": {
+      "name": "Portugal",
+      "in": "in Portugal"
+    },
+    "sk": {
+      "name": "Slovakia",
+      "in": "in Slovakia"
+    },
+    "si": {
+      "name": "Slovenia",
+      "in": "in Slovenia"
+    },
+    "se": {
+      "name": "Sweden",
+      "in": "in Sweden"
+    },
+    "gb": {
+      "name": "United Kingdom",
+      "in": "in the United Kingdom"
     }
   },
   "destinationsHub": {
@@ -292,9 +377,10 @@
     "intro": "{count, plural, one {# country, and we have written a guide to it} other {# countries, and we have written a guide to every one of them}}: what is given, what is never given, how an address is written, and which dates matter in a year there. We write the guide first and open ordering after it.",
     "regionLabel": "Region · {region}",
     "region": {
-      "centralEurope": "Central Europe",
-      "westernSouthernEurope": "Western and Southern Europe",
-      "southEasternEurope": "South-eastern Europe"
+      "westernEurope": "Western Europe",
+      "northernEurope": "Northern Europe",
+      "southernEurope": "Southern Europe",
+      "centralEasternEurope": "Central and Eastern Europe"
     },
     "readGuide": "Read the guide →",
     "noGuide": "We have not written a guide to {country} in this language yet. When we have, this line becomes a link.",

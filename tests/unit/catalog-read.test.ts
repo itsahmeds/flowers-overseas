@@ -25,6 +25,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CATEGORIES } from "../../src/config/catalogue/categories.data.ts";
+import { hasDestinationPricing } from "../../src/config/catalogue/prices.data.ts";
 import { OCCASIONS } from "../../src/config/catalogue/occasions.data.ts";
 import { PRODUCTS } from "../../src/config/catalogue/products.data.ts";
 import { facetNames } from "../../src/config/catalogue/schemas.ts";
@@ -260,8 +261,12 @@ describe("countProductsIn / countProductsFor (plan/02 §6; spec 005 §2)", () =>
   });
 
   it("counts per destination, and the destination is the only geography it takes", async () => {
+    // Spec 051: a guide-only destination (no pricing record) has no product in it.
     for (const country of COUNTRIES) {
-      await expect(countProductsIn("bouquet", country.iso2)).resolves.toBe(40);
+      await expect(
+        countProductsIn("bouquet", country.iso2),
+        country.iso2,
+      ).resolves.toBe(hasDestinationPricing(country.iso2) ? 40 : 0);
     }
   });
 

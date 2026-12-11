@@ -62,8 +62,8 @@ describe.skipIf(server.url === undefined)(
         SELECT count(*)::int AS n FROM feature_flag`;
       // The 75 registered flags (`0069` seeds `link.account`, TASK-555) and ten rows no reader
       // asks for: 0009's eight `corridor.*`, its `payments.mollie`, and `0068`'s `locale.en`, the
-      // x-default locale's row.
-      expect(count?.n).toBe(85);
+      // x-default locale's row; and `0073`'s 21 `link.corridor-*` rows of spec 051's destinations.
+      expect(count?.n).toBe(106);
       const scopes = await scratch.sql`
         SELECT flag_key, scope, scope_ref, enabled FROM feature_flag_scope ORDER BY flag_key`;
       expect([...scopes]).toEqual([

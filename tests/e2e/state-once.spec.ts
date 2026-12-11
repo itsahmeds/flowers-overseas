@@ -17,11 +17,6 @@ const VIEWPORTS = [
 
 const BLOCKS = (["en", "en-gb"] as const).flatMap((locale) => [
   {
-    path: `/${locale}`,
-    block: "[data-fo-destinations]",
-    caption: "[data-fo-destinations-state]",
-  },
-  {
     path: localePath(locale, "destinations"),
     block: "[data-fo-destinations-hub]",
     caption: "[data-fo-hub-state-caption]",
@@ -39,6 +34,27 @@ for (const { path, block, caption } of BLOCKS) {
       expect(text.split(STATE)).toHaveLength(2);
       await expect(page.locator(`${block} ${caption}`)).toHaveText(STATE);
       await expect(page.locator(`${block} ${caption}`)).toBeVisible();
+    });
+  }
+}
+
+// Spec 051 Q4 (TASK-658): the home's block lists the 28, and its states differ (the seven
+// "Ordering opens soon", the 21 "Waiting list open"), so it has no caption and each chip says
+// its own state once.
+for (const locale of ["en", "en-gb"] as const) {
+  for (const viewport of VIEWPORTS) {
+    test(`/${locale} says each chip's own state once at ${String(viewport.width)}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(`/${locale}`);
+      const block = page.locator("[data-fo-destinations]");
+      const text = (await block.textContent()) ?? "";
+      expect(text.split(STATE)).toHaveLength(8);
+      expect(text.split("Waiting list open")).toHaveLength(22);
+      await expect(block.locator("[data-fo-destinations-state]")).toHaveCount(
+        0,
+      );
     });
   }
 }

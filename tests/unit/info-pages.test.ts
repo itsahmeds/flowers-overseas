@@ -545,9 +545,9 @@ describe("T-14 / AC-14: delivery and payment", () => {
     return String(value);
   };
 
-  it("lists the seven destinations, Poland not delivering yet, no time, no method", () => {
+  it("lists the 28 destinations, Poland not delivering yet, no time, no method", () => {
     const view = infoPageView("delivery", "en", { nameOf });
-    expect(view?.destinations).toHaveLength(7);
+    expect(view?.destinations).toHaveLength(28);
     const poland = view?.destinations?.find((row) => row.iso2 === "PL");
     expect(poland?.stateKey).toBe("destinations.state.guideNotDelivering");
     expect(view?.paymentMethods).toEqual([]);
