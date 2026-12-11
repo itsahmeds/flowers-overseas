@@ -5,11 +5,11 @@
  *
  * CI's Lighthouse run measured 260 KB of images on `/en/poland/flowers` and `/en-gb/poland/flowers`:
  * 23 card photographs, 21 of them `loading="lazy"` and still fetched, because the browser's own
- * lazy distance there reaches about four phone screens down the grid. Every card photograph but
- * the priority one is now a `content-visibility: auto` box (`DEFERRED_CARD_PHOTO_CLASS` in
- * `src/modules/ui/shop/ProductCard.tsx`; the markup half is
- * `tests/unit/product-card-deferred-photo.test.tsx`), so a lower row's photograph waits until its
- * box nears the viewport.
+ * lazy distance there reaches about four phone screens down the grid. The grid's cards after the
+ * first twelve now have a `content-visibility: auto` photograph box (`EAGER_PHOTO_CARDS` in
+ * `src/modules/ui/shop/ListingGrid.tsx`, `DEFERRED_CARD_PHOTO_CLASS` in `ProductCard.tsx`; the
+ * markup half is `tests/unit/product-card-deferred-photo.test.tsx`), so their photographs wait
+ * until the box nears the viewport.
  *
  * Measured the way Lighthouse measures: its mobile screen (412 × 823 at 1.75), no scroll, every
  * image response counted by `content-type` whatever its origin. Scrolling is not part of first
@@ -19,6 +19,9 @@ import { expect, test } from "@playwright/test";
 
 /** Spec 004 AC-24, spec 006 §2.5, spec 008 AC-24: initial image transfer per page. */
 const INITIAL_IMAGE_BUDGET_BYTES = 204_800;
+
+/** `ListingGrid`'s `EAGER_PHOTO_CARDS`: the cards whose photographs load with the page. */
+const EAGER_PHOTO_CARDS = 12;
 
 /** The two listings LH-4 found over the budget. */
 const LISTINGS = ["/en/poland/flowers", "/en-gb/poland/flowers"] as const;
@@ -69,35 +72,32 @@ for (const path of LISTINGS) {
     ).toBeLessThanOrEqual(INITIAL_IMAGE_BUDGET_BYTES);
   });
 
-  test(`${path}: no card photograph two screens down is requested before a scroll`, async ({
+  test(`${path}: no photograph after the first twelve cards is requested before a scroll`, async ({
     page,
   }) => {
     const response = await page.goto(path, { waitUntil: "networkidle" });
     expect(response?.status(), path).toBe(200);
 
-    const far = await page.evaluate(() => {
-      const fold = window.innerHeight * 2;
-      const boxes = [
+    const later = await page.evaluate((eager) => {
+      const items = [
         ...document.querySelectorAll<HTMLElement>(
-          "[data-fo-listing-grid] [data-fo-media-asset]",
+          "[data-fo-listing-grid] > li[data-fo-item]",
         ),
-      ];
-      // The box's own rectangle: it is never skipped itself, only its contents are, so reading it
-      // forces nothing inside it to render. `currentSrc` stays "" on a lazy image whose fetch has
-      // not started.
-      const below = boxes.filter(
-        (box) => box.getBoundingClientRect().top > fold,
-      );
+      ].filter((item) => Number(item.dataset["foItem"]) >= eager);
+      // `currentSrc` stays "" on a lazy image whose fetch has not started, and reading it lays
+      // nothing out.
       return {
-        below: below.length,
-        requested: below
-          .map((box) => box.querySelector("img")?.currentSrc ?? "")
+        cards: items.length,
+        requested: items
+          .map((item) => item.querySelector("img")?.currentSrc ?? "")
           .filter((source) => source !== ""),
       };
-    });
+    }, EAGER_PHOTO_CARDS);
 
-    // The control: the grid really does run past two screens, or the assertion below is empty.
-    expect(far.below, `${path} has cards two screens down`).toBeGreaterThan(0);
-    expect(far.requested, path).toEqual([]);
+    // The control: the page has cards after the twelfth, or the assertion below is empty.
+    expect(later.cards, `${path} has more than twelve cards`).toBeGreaterThan(
+      0,
+    );
+    expect(later.requested, path).toEqual([]);
   });
 }

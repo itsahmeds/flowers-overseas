@@ -5,8 +5,8 @@
  *
  * `loading="lazy"` alone let 21 of a listing's 23 card photographs download at first paint in
  * CI's Lighthouse run (260 KB on `/en/poland/flowers` against 204 800 B): the browser's own lazy
- * distance there is about 3 000 px, four screens of a phone grid. Every card photograph that is
- * not the page's priority image is therefore a `content-visibility: auto` box. Its 4∶5 box, its
+ * distance there is about 3 000 px, four screens of a phone grid. The listing grid's cards after
+ * the first twelve therefore have a `content-visibility: auto` photograph box. Its 4∶5 box, its
  * rounded clip and its blurred placeholder background are the box's own and paint as before, so
  * nothing on the page looks different; while the box is far from the viewport its contents are
  * skipped, and a skipped lazy image is not requested until the box comes within the browser's
@@ -27,6 +27,10 @@ import {
   committedMediaManifest,
   setMediaManifest,
 } from "../../src/modules/ui/media/manifest.ts";
+import {
+  EAGER_PHOTO_CARDS,
+  ListingGrid,
+} from "../../src/modules/ui/shop/ListingGrid.tsx";
 import {
   DEFERRED_CARD_PHOTO_CLASS,
   ProductCard,
@@ -54,7 +58,11 @@ const CARD: ProductCardView = {
 
 function render(
   card: ProductCardView,
-  options: { readonly priority: boolean; readonly locale?: LocaleCode },
+  options: {
+    readonly priority: boolean;
+    readonly deferPhoto?: boolean;
+    readonly locale?: LocaleCode;
+  },
 ): string {
   const locale = options.locale ?? "en";
   return renderToStaticMarkup(
@@ -63,7 +71,12 @@ function render(
       messages={loadMessages(locale, ["shop", "catalog", "media", "a11y"])}
       timeZone="UTC"
     >
-      <ProductCard card={card} locale={locale} priority={options.priority} />
+      <ProductCard
+        card={card}
+        locale={locale}
+        priority={options.priority}
+        deferPhoto={options.deferPhoto ?? false}
+      />
     </NextIntlClientProvider>,
   );
 }
@@ -103,9 +116,11 @@ describe("a card photograph below the first screen is not fetched at first paint
   });
 
   for (const locale of ["en", "en-gb", "de", "pl"] as const) {
-    it(`a non-priority card's photograph box carries it (${locale})`, () => {
+    it(`a deferred card's photograph box carries it (${locale})`, () => {
       setMediaManifest(mediaFixture());
-      const box = photoBox(render(CARD, { priority: false, locale }));
+      const box = photoBox(
+        render(CARD, { priority: false, deferPhoto: true, locale }),
+      );
       expect(box.classes).toContain(DEFERRED_CARD_PHOTO_CLASS);
       // The box keeps everything that makes it look the same: its ratio, its clip and its corners.
       expect(box.classes).toEqual(
@@ -122,9 +137,16 @@ describe("a card photograph below the first screen is not fetched at first paint
     });
   }
 
-  it("the priority card's photograph box does not: the LCP image paints at once", () => {
+  it("a card the grid does not defer keeps its markup", () => {
     setMediaManifest(mediaFixture());
-    const html = render(CARD, { priority: true });
+    const html = render(CARD, { priority: false });
+    expect(photoBox(html).classes).not.toContain(DEFERRED_CARD_PHOTO_CLASS);
+    expect(html).not.toContain("content-visibility");
+  });
+
+  it("the priority card's photograph box never does: the LCP image paints at once", () => {
+    setMediaManifest(mediaFixture());
+    const html = render(CARD, { priority: true, deferPhoto: true });
     const box = photoBox(html);
     expect(box.classes).not.toContain(DEFERRED_CARD_PHOTO_CLASS);
     expect(html).not.toContain("content-visibility");
@@ -135,8 +157,54 @@ describe("a card photograph below the first screen is not fetched at first paint
     setMediaManifest(mediaFixture());
     const html = render(
       { ...CARD, photo: { kind: "placeholder", slot: "grid" } },
-      { priority: false },
+      { priority: false, deferPhoto: true },
     );
     expect(html).not.toContain("content-visibility");
+  });
+});
+
+describe("the listing grid defers the cards after the first twelve (LH-4)", () => {
+  const cards: readonly ProductCardView[] = Array.from(
+    { length: 15 },
+    (_, index) => ({
+      ...CARD,
+      productId: `FO-BQ-${String(index + 1).padStart(3, "0")}`,
+      href: `/en/poland/product/card-${String(index)}`,
+    }),
+  );
+
+  /** The classes of every photograph box in the rendered grid, in card order. */
+  function boxes(html: string): readonly (readonly string[])[] {
+    return [
+      ...html.matchAll(
+        new RegExp(
+          `<div class="([^"]*)"[^>]*data-fo-media-asset="${PRODUCT_ASSET}"`,
+          "gu",
+        ),
+      ),
+    ].map((match) => (match[1] ?? "").split(/\s+/u));
+  }
+
+  it("twelve cards load with the page, the thirteenth onwards wait for their box", () => {
+    expect(EAGER_PHOTO_CARDS).toBe(12);
+    setMediaManifest(mediaFixture());
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider
+        locale="en"
+        messages={loadMessages("en", ["shop", "catalog", "media", "a11y"])}
+        timeZone="UTC"
+      >
+        <ListingGrid cards={cards} locale="en" priority />
+      </NextIntlClientProvider>,
+    );
+    const deferred = boxes(html).map((classes) =>
+      classes.includes(DEFERRED_CARD_PHOTO_CLASS),
+    );
+    expect(deferred).toEqual([
+      ...Array.from({ length: 12 }, () => false),
+      true,
+      true,
+      true,
+    ]);
   });
 });

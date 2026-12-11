@@ -54,6 +54,11 @@ const HEADER_STYLE = fileURLToPath(
   new URL("./static-header.css", import.meta.url),
 );
 
+/** Paints the listing's deferred photograph boxes for the picture (see `./deferred-photos.css`). */
+const DEFERRED_PHOTOS_STYLE = fileURLToPath(
+  new URL("./deferred-photos.css", import.meta.url),
+);
+
 const SHOP_URL = "/en/poland/flowers";
 
 const CASES = [
@@ -87,7 +92,7 @@ for (const { name, viewport } of CASES) {
     // it sits at the same offset on every day (`./dated-blocks.css`). The header stays put so the
     // breadcrumb is in the picture (`./static-header.css`).
     await expect(page.locator("main")).toHaveScreenshot(`${name}.png`, {
-      stylePath: [DATES_STYLE, HEADER_STYLE],
+      stylePath: [DATES_STYLE, HEADER_STYLE, DEFERRED_PHOTOS_STYLE],
     });
   });
 }

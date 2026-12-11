@@ -1,0 +1,8 @@
+/*
+ * A listing card's deferred photograph box (`content-visibility: auto`, TASK-650) paints its
+ * contents only while it is near the viewport, and a screenshot of a whole `main` is taken beyond
+ * it. Rendered here as a reader who has scrolled to it sees it, so the baseline is the page at rest.
+ */
+[data-fo-media-asset] {
+  content-visibility: visible !important;
+}

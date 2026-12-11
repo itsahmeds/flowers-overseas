@@ -131,6 +131,12 @@ export interface ProductCardProps {
    * card whose `localSpecial` is true (spec 008 AC-6; TASK-389). Without it no label prints.
    */
   readonly country?: string;
+  /**
+   * Defer this card's photograph until its box nears the viewport (`DEFERRED_CARD_PHOTO_CLASS`;
+   * TASK-650). The listing grid sets it on its cards after the first twelve; ignored on the
+   * priority card.
+   */
+  readonly deferPhoto?: boolean;
 }
 
 /** Where a card's own example label is displayed (`ProductCardProps.provenance`). */
@@ -148,7 +154,7 @@ const CARD_PROVENANCE_CLASS: Readonly<
 const CARD_RATIO = "card" as const;
 
 /**
- * The photograph box of every card that is **not** the page's priority card is a
+ * The photograph box of a card the grid defers (`deferPhoto`, never the priority card) is a
  * `content-visibility: auto` box (spec 004 AC-24 and spec 008 AC-24, "initial image transfer is
  * ≤204 800 B per page"; Lighthouse `resource-summary:image:size`; TASK-650, finding LH-4).
  *
@@ -156,8 +162,9 @@ const CARD_RATIO = "card" as const;
  * distance is its own, about 3 000 px in CI's Lighthouse run, so 21 of a listing's 23 card
  * photographs (260 KB on `/en/poland/flowers`) downloaded at first paint. A skipped box's contents
  * are not rendered, and a lazy image inside them is not requested until the box comes within the
- * browser's margin of the viewport (half a viewport in Chromium), so the first screen fetches the
- * first screen.
+ * browser's margin of the viewport. `ListingGrid` defers the cards after the first twelve (spec
+ * 008 §5.4's page size before it became 24), so first paint fetches at most a twelve-card page,
+ * about 135 KB on a phone. Only there: a home's or a product page's cards keep plain lazy loading.
  *
  * **Nothing on the page looks different.** The box's own 4∶5 `aspect-ratio`, `overflow: hidden`,
  * rounded corners and blurred placeholder background are the element's own and are laid out and
@@ -180,6 +187,7 @@ export function ProductCard({
   priorityAt,
   chooser = false,
   country,
+  deferPhoto = false,
 }: ProductCardProps): ReactElement {
   const catalog = useTranslations("catalog");
   const shop = useTranslations("shop");
@@ -217,7 +225,9 @@ export function ProductCard({
     ) : card.photo.kind === "asset" ? (
       <MediaAsset
         assetId={card.photo.assetId}
-        {...(priority ? {} : { className: DEFERRED_CARD_PHOTO_CLASS })}
+        {...(deferPhoto && !priority
+          ? { className: DEFERRED_CARD_PHOTO_CLASS }
+          : {})}
         locale={locale}
         priority={priority}
         productName={card.name}
