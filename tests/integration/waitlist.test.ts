@@ -68,7 +68,8 @@ describe.skipIf(server.url === undefined)(
       await scratch.sql`INSERT INTO currency (code, minor_unit_exponent) VALUES ('EUR', 2)
                         ON CONFLICT DO NOTHING`;
       await scratch.sql`INSERT INTO country (iso2, currency_code, vat_rate_bp, iana_zone)
-                        VALUES ('PT', 'EUR', 2300, 'Europe/Lisbon')`;
+                        VALUES ('PT', 'EUR', 2300, 'Europe/Lisbon')
+                        ON CONFLICT (iso2) DO NOTHING`; // 0073 (spec 051) inserts PT
     }, 120_000);
 
     afterAll(async () => {

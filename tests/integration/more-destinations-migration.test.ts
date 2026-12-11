@@ -103,13 +103,17 @@ describe.skipIf(server.url === undefined)(
   () => {
     let scratch: ScratchDatabase;
 
+    // Plain arrays of plain rows: the driver's result array is its own class.
     const countries = async (): Promise<CountryRow[]> =>
-      scratch.sql<CountryRow[]>`
+      Array.from(
+        await scratch.sql<CountryRow[]>`
         SELECT iso2, status, currency_code, vat_rate_bp, iana_zone,
                to_char(same_day_cutoff_local, 'HH24:MI') AS same_day_cutoff_local,
                delivery_days, sunday_delivery, guide_published, supply_model,
                sort_weight, source
-          FROM country ORDER BY iso2`;
+          FROM country ORDER BY iso2`,
+        (row) => ({ ...row }),
+      );
     const switches = async (): Promise<number> => {
       const [row] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM feature_flag
