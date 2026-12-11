@@ -45,11 +45,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-12: migration `0073_more_destinations` and its guarded down file, `country.vat_rate_bp` nullable in `db/schema/geo.ts`, `src/config/destination-facts.data.ts` (28 rows, all refinements incl. the "no stranger" one), `seed/plan.ts` reads it (zones, currency, VAT null where unpriced, `guide_published` insert-only, no demo city or florist for an unpriced country). Tests: `tests/unit/destination-facts.test.ts`, T-05 `tests/integration/more-destinations-migration.test.ts`, T-06 in `tests/integration/seed-insert-only.test.ts`. Built with TASK-658 in one PR (#895).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #895 (with TASK-658). Migration `0073_more_destinations` (currencies CZK, DKK, EUR, GBP, HUF, SEK on conflict nothing; `country.vat_rate_bp` nullable; the 21 rows as `demo`, guide unpublished, VAT null, currency and zone from `src/config/destination-facts.data.ts`) with a guarded down file (refuses naming the table while any of 21 referencing tables holds a row for one of the 21; deletes exactly the 21; refuses `NOT NULL` while a rate is null; static EXISTS only so `db:check` reads it). `seed/plan.ts` writes currency and zone from the facts file, VAT null where unpriced, `status` and `guide_published` insert-only. Tests: unit `destination-facts` (13, incl. the migration's VALUES equal to the facts file); integration T-05 `more-destinations-migration` (5) and T-06 in `seed-insert-only` (CI's Postgres only, not run locally: no database on this machine by work order). `build-role`'s parity line now reads 28. Carry-forward: on a non-production database a plain `db:seed` rewrites `vat_rate_bp` to null for an unpriced destination where an admin had set a rate (production seeds `--insert-only`); `admin/catalogue.ts`, `catalogue-import.ts` and `supply/queries.ts` read `vat_rate_bp` as non-null and are reached only for priced destinations today (TASK-660 or the go-live task should handle null there).

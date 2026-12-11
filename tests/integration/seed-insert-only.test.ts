@@ -293,5 +293,22 @@ describe.skipIf(server.url === undefined)(
         expect(under["partner_coverage"]).toBe(1);
       }
     }, 240_000);
+
+    it("spec 051 AC-6 (T-06): a full seed never moves a new country's guide_published, true or false", async () => {
+      const guide = async (): Promise<boolean | undefined> => {
+        const [row] = await scratch.sql<{ guide_published: boolean }[]>`
+          SELECT guide_published FROM country WHERE iso2 = 'AT'`;
+        return row?.guide_published;
+      };
+      // Migration 0073 inserted Austria unpublished; the registry agrees.
+      expect(await guide()).toBe(false);
+      for (const published of [true, false]) {
+        // The admin's switch, as data: published, then withdrawn.
+        await scratch.sql`UPDATE country SET guide_published = ${published} WHERE iso2 = 'AT'`;
+        const report = await runSeed(scratch.sql, plan);
+        expect(await guide(), String(published)).toBe(published);
+        expect(byTable(report, "updated")["country"]).toBeUndefined();
+      }
+    }, 240_000);
   },
 );
