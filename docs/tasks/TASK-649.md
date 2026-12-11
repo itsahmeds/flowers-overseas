@@ -54,4 +54,17 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 880. The finding was real: one local build read `/en` at 126.1 KB Brotli by `budget:client-js`
+(+4.6 KB on the 10-24 baseline), the same chunks CI's run 48677522775 measured. Source maps put the
+two big shared chunks (63 064 B, 37 921 B in Lighthouse) wholly in React DOM and the Next router,
+grown by Next 16.4.2 to 16.4.6 (TASK-529, a security bump, not revertible), so the cut came from the
+after-paint chunk every page fetched: the header's search suggestions (~1.7 KB) now load at the
+field's first pointer press, focus or input (spec 045 §5, AC-27) in their own chunk, with letters
+typed during the load asked for on mount; the remembered country's fill (~0.9 KB) is imported only
+while `fo_dest` is set, so a cookieless load fetches none of it, and `budget:client-js` knows its
+chunk marker. No feature removed, `lighthouserc.json` untouched, no budget changed. Tests: unit
+cases in `deferred-set`, `client-js-budget`, `remembered-country`, `search-suggest` (each red before,
+five mutations red after); e2e `deferred-chunks` holds an untouched load to no interaction chunk.
+The per-URL Lighthouse numbers on the PR head are in the PR description ("Numbers"), from CI's
+`lighthouse` job; the build slot was taken once (one `next build`, source maps for that build only,
+reverted) and `.next` deleted.
