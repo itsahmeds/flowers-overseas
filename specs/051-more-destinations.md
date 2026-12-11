@@ -324,6 +324,14 @@ Each carries the default this spec is written against.
 - **Q5:** the default. No new guide is published in production until its facts are checked from official sources by the founder or by an agent the founder explicitly allows to read them. Building does not wait on it.
 - **Q6, Q7, Q8:** the defaults.
 
+### A-orchestrator-2026-12-11a (delegated; the designer's escalations on PR 889)
+These bind over any earlier line of this spec that disagrees, including §3's last non-goal, §5.3, §8 and AC-19.
+1. **State words.** A destination with no florist recruited and no shop (the 21) says "Waiting list open", message key `destinations.state.waitingList`; the six priced demo destinations keep the founder's "Ordering opens soon" (his D2 wording; changing it is his call). The hub states the state per row.
+2. **Hub intro and meta description are true at every stage.** They never claim a guide exists for every country. Copy (en): intro "{count} countries. For each one we write a guide first: what is given, what is never given, how an address is written and which dates matter. Ordering opens after that." `{count}` is the number of destinations listed. The meta description follows the same rule.
+3. **A region with no published guide still lists its countries,** as plain text rows (name and state, no link), per AC-19; §5.3's "shows nothing" is withdrawn.
+4. **Occasion hub dates copy claims no coverage.** `occasionHub.datesHeading` "The date in each country"; `occasionHub.datesCaption` "{entity} in each of our destinations, computed from that country's own rule". "Where we deliver" and "every destination we cover" are withdrawn.
+5. **The United Kingdom guide's `en-gb` h1** is "Sending flowers within the United Kingdom", held as a per-country h1 override in the guide's data (no per-country code); every other country keeps the pattern.
+
 ## Appendix A. English copy (proposed; `de` and `pl` machine-drafted after approval)
 
 | Key | en |
