@@ -142,7 +142,7 @@ function appendixBFaults(rows: readonly SeedOccasionCountry[]): string[] {
   for (const [iso2, own] of byCountry(rows)) {
     const table = APPENDIX_B_2027[iso2];
     if (table === undefined) continue;
-    const computed = new Map(
+    const computed = new Map<string, string>(
       own.flatMap((row) => {
         const date = occasionDate(row.rule, WINDOW_YEAR);
         return date === null ? [] : [[row.occasionKey, date] as const];

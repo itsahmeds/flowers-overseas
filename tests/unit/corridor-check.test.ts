@@ -1004,7 +1004,9 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
   it("fails the committed en-gb guides once GB's reader terms are scanned (the reader terms are the subject)", () => {
     const gb = COUNTRY_VOCABULARY["GB"];
     if (gb === undefined) throw new Error("GB vocabulary missing");
-    const { readerTerms: _dropped, ...withoutReaderTerms } = gb;
+    const withoutReaderTerms = Object.fromEntries(
+      Object.entries(gb).filter(([field]) => field !== "readerTerms"),
+    );
     const problems = checkCorridorCorpus({
       ...at28(),
       vocabulary: CountryVocabularySchema.parse({
