@@ -2,19 +2,19 @@
   "artboards": [
     {
       "file": "home-desktop.dc.html",
-      "title": "Home · v3 · products first (spec 004 A-founder-2026-10-24a) · desktop 1440",
+      "title": "Spec 051 · destinations at 28 (top block) · Home · v3 · products first (spec 004 A-founder-2026-10-24a) · desktop 1440",
       "x": 0,
       "y": 0,
       "w": 1440,
-      "h": 13729
+      "h": 15842
     },
     {
       "file": "home-mobile.dc.html",
-      "title": "Home · v3 · products first (spec 004 A-founder-2026-10-24a) · mobile 390",
+      "title": "Spec 051 · destinations at 28 (top block) · Home · v3 · products first (spec 004 A-founder-2026-10-24a) · mobile 390",
       "x": 1520,
       "y": 0,
       "w": 390,
-      "h": 17100
+      "h": 19912
     },
     {
       "file": "home-sentence-listbox-desktop.dc.html",
@@ -34,25 +34,25 @@
     },
     {
       "file": "chrome-desktop.dc.html",
-      "title": "Chrome · search field in the nav bar (045 A-founder-2026-11-08a) · mega menu header (A-founder-2026-10-24a) · header and footer · v2 · desktop 1440 · review links (022a)",
+      "title": "Spec 051 · destinations at 28 (top block) · Chrome · search field in the nav bar (045 A-founder-2026-11-08a) · mega menu header (A-founder-2026-10-24a) · header and footer · v2 · desktop 1440 · review links (022a)",
       "x": 0,
-      "y": 22547,
+      "y": 29577,
       "w": 1440,
-      "h": 20708
+      "h": 22533
     },
     {
       "file": "chrome-mobile.dc.html",
-      "title": "Chrome · phone search row (045 A-founder-2026-11-08a) · phone Menu (A-founder-2026-10-24a) · header and footer · v2 · mobile 390 · review links (022a)",
+      "title": "Spec 051 · destinations at 28 (top block) · Chrome · phone search row (045 A-founder-2026-11-08a) · phone Menu (A-founder-2026-10-24a) · header and footer · v2 · mobile 390 · review links (022a)",
       "x": 1520,
-      "y": 20601,
+      "y": 25526,
       "w": 390,
-      "h": 28868
+      "h": 30973
     },
     {
       "file": "locale-chooser-desktop.dc.html",
       "title": "Locale chooser · desktop",
       "x": 0,
-      "y": 52078,
+      "y": 60933,
       "w": 1440,
       "h": 1546
     },
@@ -60,7 +60,7 @@
       "file": "locale-chooser-mobile.dc.html",
       "title": "Locale chooser · mobile",
       "x": 1520,
-      "y": 50132,
+      "y": 58987,
       "w": 390,
       "h": 2867
     },
@@ -68,7 +68,7 @@
       "file": "locale-popup-desktop.dc.html",
       "title": "Language popup · first visit · v2 · desktop 1440",
       "x": 0,
-      "y": 55065,
+      "y": 63920,
       "w": 1440,
       "h": 4846
     },
@@ -76,47 +76,47 @@
       "file": "locale-popup-mobile.dc.html",
       "title": "Language popup · first visit · v2 · mobile 390",
       "x": 1520,
-      "y": 53119,
+      "y": 61974,
       "w": 390,
       "h": 5597
     },
     {
       "file": "all-destinations-desktop.dc.html",
-      "title": "All destinations hub · desktop · v2",
+      "title": "Spec 051 · destinations at 28 (top block) · All destinations hub · desktop · v2",
       "x": 0,
-      "y": 60782,
+      "y": 74944,
       "w": 1440,
-      "h": 4157
+      "h": 10285
     },
     {
       "file": "all-destinations-mobile.dc.html",
-      "title": "All destinations hub · mobile · v2",
+      "title": "Spec 051 · destinations at 28 (top block) · All destinations hub · mobile · v2",
       "x": 1520,
-      "y": 58836,
+      "y": 67691,
       "w": 390,
-      "h": 2589
+      "h": 7896
     },
     {
       "file": "corridor-country-desktop.dc.html",
-      "title": "Country page · live and guide · desktop · v2 · review block (022a)",
+      "title": "Spec 051 · destinations at 28 (top block) · Country page · live and guide · desktop · v2 · review block (022a)",
       "x": 0,
-      "y": 68269,
+      "y": 94434,
       "w": 1440,
-      "h": 13044
+      "h": 16273
     },
     {
       "file": "corridor-country-mobile.dc.html",
-      "title": "Country page · live and guide · mobile · v2 · review block (022a)",
+      "title": "Spec 051 · destinations at 28 (top block) · Country page · live and guide · mobile · v2 · review block (022a)",
       "x": 1520,
-      "y": 66323,
+      "y": 86613,
       "w": 390,
-      "h": 6085
+      "h": 11960
     },
     {
       "file": "country-shop-desktop.dc.html",
       "title": "Country shop root · desktop · v2",
       "x": 0,
-      "y": 90792,
+      "y": 120186,
       "w": 1440,
       "h": 19375
     },
@@ -124,7 +124,7 @@
       "file": "country-shop-mobile.dc.html",
       "title": "Country shop root · mobile · v2",
       "x": 1520,
-      "y": 88846,
+      "y": 118240,
       "w": 390,
       "h": 16288
     },
@@ -132,7 +132,7 @@
       "file": "country-category-desktop.dc.html",
       "title": "Country category · desktop · v2",
       "x": 0,
-      "y": 118582,
+      "y": 147976,
       "w": 1440,
       "h": 13463
     },
@@ -140,7 +140,7 @@
       "file": "country-category-mobile.dc.html",
       "title": "Country category · mobile · v2",
       "x": 1520,
-      "y": 117025,
+      "y": 146419,
       "w": 390,
       "h": 15810
     },
@@ -148,7 +148,7 @@
       "file": "country-occasion-desktop.dc.html",
       "title": "Country occasion · desktop · v2",
       "x": 0,
-      "y": 139768,
+      "y": 169162,
       "w": 1440,
       "h": 12676
     },
@@ -156,7 +156,7 @@
       "file": "country-occasion-mobile.dc.html",
       "title": "Country occasion · mobile · v2",
       "x": 1520,
-      "y": 138601,
+      "y": 167995,
       "w": 390,
       "h": 12851
     },
@@ -164,7 +164,7 @@
       "file": "product-desktop.dc.html",
       "title": "Product page · desktop · v2 · review block (022a) · spec 024 peak, fully booked and order-by date states",
       "x": 0,
-      "y": 157750,
+      "y": 187144,
       "w": 1440,
       "h": 25986
     },
@@ -172,7 +172,7 @@
       "file": "product-mobile.dc.html",
       "title": "Product page · mobile · v2 · review block (022a) · spec 024 peak, fully booked and order-by date states",
       "x": 1520,
-      "y": 156043,
+      "y": 185437,
       "w": 390,
       "h": 36837
     },
@@ -180,7 +180,7 @@
       "file": "checkout-desktop.dc.html",
       "title": "Checkout · spec 010 demo states, spec 013 step 3 (test, live), and the four steps with express pay (2026-10-25) · spec 021 email and tries states · desktop · spec 024 step 1 peak and full-date refusal",
       "x": 0,
-      "y": 203199,
+      "y": 232593,
       "w": 1440,
       "h": 66643
     },
@@ -188,7 +188,7 @@
       "file": "checkout-mobile.dc.html",
       "title": "Checkout · spec 010 demo states, spec 013 step 3 (test, live), and the four steps with express pay (2026-10-25) · spec 021 email and tries states · mobile · spec 024 step 1 peak and full-date refusal",
       "x": 1520,
-      "y": 201483,
+      "y": 230877,
       "w": 390,
       "h": 101011
     },
@@ -196,7 +196,7 @@
       "file": "confirmation-desktop.dc.html",
       "title": "Order confirmation · paid, not completed, cancelled (013) with the post-purchase block and its quiet cancel line (018), demo · desktop",
       "x": 0,
-      "y": 301982,
+      "y": 331376,
       "w": 1440,
       "h": 16657
     },
@@ -204,7 +204,7 @@
       "file": "confirmation-mobile.dc.html",
       "title": "Order confirmation · paid, not completed, cancelled (013) with the post-purchase block and its quiet cancel line (018), demo · mobile",
       "x": 1520,
-      "y": 302614,
+      "y": 332008,
       "w": 390,
       "h": 25042
     },
@@ -212,7 +212,7 @@
       "file": "track-order-desktop.dc.html",
       "title": "Track order · tracking, lookup, not working (spec 018) · desktop",
       "x": 0,
-      "y": 327144,
+      "y": 356538,
       "w": 1440,
       "h": 9485
     },
@@ -220,7 +220,7 @@
       "file": "track-order-mobile.dc.html",
       "title": "Track order · tracking, lookup, not working (spec 018) · mobile",
       "x": 1520,
-      "y": 327776,
+      "y": 357170,
       "w": 390,
       "h": 13703
     },
@@ -228,7 +228,7 @@
       "file": "invoice-pdf.dc.html",
       "title": "Invoice and credit note · the A4 PDF · spec 018",
       "x": 2000,
-      "y": 314275,
+      "y": 343669,
       "w": 1440,
       "h": 3294
     },
@@ -236,7 +236,7 @@
       "file": "category-hub-desktop.dc.html",
       "title": "Category hub · no destination · desktop · v2",
       "x": 0,
-      "y": 416414,
+      "y": 445808,
       "w": 1440,
       "h": 9632
     },
@@ -244,31 +244,31 @@
       "file": "category-hub-mobile.dc.html",
       "title": "Category hub · no destination · mobile · v2",
       "x": 1520,
-      "y": 417046,
+      "y": 446440,
       "w": 390,
       "h": 8273
     },
     {
       "file": "occasion-hub-desktop.dc.html",
-      "title": "Occasion hub · desktop · v2",
+      "title": "Spec 051 · destinations at 28 (top block) · Occasion hub · desktop · v2",
       "x": 0,
-      "y": 430332,
+      "y": 459726,
       "w": 1440,
-      "h": 12098
+      "h": 14582
     },
     {
       "file": "occasion-hub-mobile.dc.html",
-      "title": "Occasion hub · mobile · v2",
+      "title": "Spec 051 · destinations at 28 (top block) · Occasion hub · mobile · v2",
       "x": 1520,
-      "y": 430964,
+      "y": 462842,
       "w": 390,
-      "h": 10534
+      "h": 14464
     },
     {
       "file": "occasions-index-desktop.dc.html",
       "title": "Occasions index · desktop · v2",
       "x": 0,
-      "y": 446700,
+      "y": 482508,
       "w": 1440,
       "h": 3717
     },
@@ -276,7 +276,7 @@
       "file": "occasions-index-mobile.dc.html",
       "title": "Occasions index · mobile · v2",
       "x": 1520,
-      "y": 447332,
+      "y": 483140,
       "w": 390,
       "h": 2930
     },
@@ -284,7 +284,7 @@
       "file": "how-it-works-desktop.dc.html",
       "title": "How it works · desktop · v2",
       "x": 0,
-      "y": 453881,
+      "y": 489689,
       "w": 1440,
       "h": 3359
     },
@@ -292,7 +292,7 @@
       "file": "how-it-works-mobile.dc.html",
       "title": "How it works · mobile · v2",
       "x": 1520,
-      "y": 454513,
+      "y": 490321,
       "w": 390,
       "h": 6617
     },
@@ -300,7 +300,7 @@
       "file": "guarantee-and-delivery-desktop.dc.html",
       "title": "Our guarantee · Delivery and payment · desktop · v2",
       "x": 0,
-      "y": 461621,
+      "y": 497429,
       "w": 1440,
       "h": 5940
     },
@@ -308,7 +308,7 @@
       "file": "guarantee-and-delivery-mobile.dc.html",
       "title": "Our guarantee · Delivery and payment · mobile · v2",
       "x": 1520,
-      "y": 462253,
+      "y": 498061,
       "w": 390,
       "h": 9658
     },
@@ -316,7 +316,7 @@
       "file": "help-and-contact-desktop.dc.html",
       "title": "Help and contact · desktop · v2",
       "x": 0,
-      "y": 473006,
+      "y": 508814,
       "w": 1440,
       "h": 4727
     },
@@ -324,7 +324,7 @@
       "file": "help-and-contact-mobile.dc.html",
       "title": "Help and contact · mobile · v2",
       "x": 1520,
-      "y": 473638,
+      "y": 509446,
       "w": 390,
       "h": 9014
     },
@@ -332,7 +332,7 @@
       "file": "about-desktop.dc.html",
       "title": "About us · desktop · v2",
       "x": 0,
-      "y": 482752,
+      "y": 518560,
       "w": 1440,
       "h": 3217
     },
@@ -340,7 +340,7 @@
       "file": "about-mobile.dc.html",
       "title": "About us · mobile · v2",
       "x": 1520,
-      "y": 483384,
+      "y": 519192,
       "w": 390,
       "h": 5725
     },
@@ -348,7 +348,7 @@
       "file": "for-florists-desktop.dc.html",
       "title": "For florists · the landing (spec 011) · desktop",
       "x": 0,
-      "y": 489141,
+      "y": 524949,
       "w": 1440,
       "h": 5075
     },
@@ -356,7 +356,7 @@
       "file": "for-florists-mobile.dc.html",
       "title": "For florists · the landing (spec 011) · mobile",
       "x": 1520,
-      "y": 489773,
+      "y": 525581,
       "w": 390,
       "h": 9164
     },
@@ -364,7 +364,7 @@
       "file": "legal-template-desktop.dc.html",
       "title": "Legal document template · Withdrawal and refunds · desktop · v2",
       "x": 0,
-      "y": 506342,
+      "y": 542150,
       "w": 1440,
       "h": 4415
     },
@@ -372,7 +372,7 @@
       "file": "legal-template-mobile.dc.html",
       "title": "Legal document template · Withdrawal and refunds · mobile · v2",
       "x": 1520,
-      "y": 506974,
+      "y": 542782,
       "w": 390,
       "h": 7534
     },
@@ -380,7 +380,7 @@
       "file": "cookies-desktop.dc.html",
       "title": "Cookies · the register · desktop · v2",
       "x": 0,
-      "y": 514867,
+      "y": 550675,
       "w": 1440,
       "h": 5686
     },
@@ -388,7 +388,7 @@
       "file": "cookies-mobile.dc.html",
       "title": "Cookies · the register · mobile · v2",
       "x": 1520,
-      "y": 515499,
+      "y": 551307,
       "w": 390,
       "h": 8959
     },
@@ -396,7 +396,7 @@
       "file": "errors-desktop.dc.html",
       "title": "404 · 410 · 500 · desktop · v2",
       "x": 0,
-      "y": 524636,
+      "y": 560444,
       "w": 1440,
       "h": 2236
     },
@@ -404,7 +404,7 @@
       "file": "errors-mobile.dc.html",
       "title": "404 · 410 · 500 · mobile · v2",
       "x": 1520,
-      "y": 525268,
+      "y": 561076,
       "w": 390,
       "h": 2917
     },
@@ -412,7 +412,7 @@
       "file": "for-florists-walkthrough-desktop.dc.html",
       "title": "for florists walkthrough · desktop · spec 011",
       "x": 0,
-      "y": 527753,
+      "y": 563561,
       "w": 1440,
       "h": 3548
     },
@@ -420,7 +420,7 @@
       "file": "for-florists-walkthrough-mobile.dc.html",
       "title": "for florists walkthrough · mobile · spec 011",
       "x": 1520,
-      "y": 528385,
+      "y": 564193,
       "w": 390,
       "h": 6976
     },
@@ -428,7 +428,7 @@
       "file": "for-florists-apply-desktop.dc.html",
       "title": "for florists apply · desktop · spec 011",
       "x": 0,
-      "y": 534929,
+      "y": 570737,
       "w": 1440,
       "h": 6986
     },
@@ -436,7 +436,7 @@
       "file": "for-florists-apply-mobile.dc.html",
       "title": "for florists apply · mobile · spec 011",
       "x": 1520,
-      "y": 535561,
+      "y": 571369,
       "w": 390,
       "h": 10407
     },
@@ -444,7 +444,7 @@
       "file": "florist-sign-in-desktop.dc.html",
       "title": "florist sign in · desktop · spec 011",
       "x": 0,
-      "y": 545536,
+      "y": 581344,
       "w": 1440,
       "h": 3950
     },
@@ -452,7 +452,7 @@
       "file": "florist-sign-in-mobile.dc.html",
       "title": "florist sign in · mobile · spec 011",
       "x": 1520,
-      "y": 546168,
+      "y": 581976,
       "w": 390,
       "h": 4505
     },
@@ -460,7 +460,7 @@
       "file": "florist-inbox-desktop.dc.html",
       "title": "florist inbox · desktop · spec 011",
       "x": 0,
-      "y": 550241,
+      "y": 586049,
       "w": 1440,
       "h": 23350
     },
@@ -468,7 +468,7 @@
       "file": "florist-inbox-mobile.dc.html",
       "title": "florist inbox · mobile · spec 011",
       "x": 1520,
-      "y": 550873,
+      "y": 586681,
       "w": 390,
       "h": 30103
     },
@@ -476,7 +476,7 @@
       "file": "admin-sign-in-desktop.dc.html",
       "title": "admin sign in · desktop · spec 012",
       "x": 0,
-      "y": 578966,
+      "y": 614774,
       "w": 1440,
       "h": 4193
     },
@@ -484,7 +484,7 @@
       "file": "admin-sign-in-mobile.dc.html",
       "title": "admin sign in · mobile · spec 012",
       "x": 1520,
-      "y": 581096,
+      "y": 616904,
       "w": 390,
       "h": 4256
     },
@@ -492,7 +492,7 @@
       "file": "admin-home-desktop.dc.html",
       "title": "admin home · desktop · spec 012",
       "x": 0,
-      "y": 583422,
+      "y": 619230,
       "w": 1440,
       "h": 4237
     },
@@ -500,7 +500,7 @@
       "file": "admin-home-mobile.dc.html",
       "title": "admin home · mobile · spec 012",
       "x": 1520,
-      "y": 585552,
+      "y": 621360,
       "w": 390,
       "h": 6191
     },
@@ -508,7 +508,7 @@
       "file": "admin-orders-desktop.dc.html",
       "title": "admin orders · desktop · spec 012",
       "x": 0,
-      "y": 589813,
+      "y": 625621,
       "w": 1440,
       "h": 3953
     },
@@ -516,7 +516,7 @@
       "file": "admin-orders-mobile.dc.html",
       "title": "admin orders · mobile · spec 012",
       "x": 1520,
-      "y": 591943,
+      "y": 627751,
       "w": 390,
       "h": 5194
     },
@@ -524,7 +524,7 @@
       "file": "admin-order-detail-desktop.dc.html",
       "title": "admin order detail · desktop · spec 012",
       "x": 0,
-      "y": 595207,
+      "y": 631015,
       "w": 1440,
       "h": 9214
     },
@@ -532,7 +532,7 @@
       "file": "admin-order-detail-mobile.dc.html",
       "title": "admin order detail · mobile · spec 012",
       "x": 1520,
-      "y": 597337,
+      "y": 633145,
       "w": 390,
       "h": 15533
     },
@@ -540,7 +540,7 @@
       "file": "admin-flags-desktop.dc.html",
       "title": "admin flags · desktop · spec 012",
       "x": 0,
-      "y": 610860,
+      "y": 646668,
       "w": 1440,
       "h": 2996
     },
@@ -548,7 +548,7 @@
       "file": "admin-flags-mobile.dc.html",
       "title": "admin flags · mobile · spec 012",
       "x": 1520,
-      "y": 612990,
+      "y": 648798,
       "w": 390,
       "h": 3873
     },
@@ -556,7 +556,7 @@
       "file": "admin-partners-desktop.dc.html",
       "title": "admin partners · desktop · spec 012",
       "x": 0,
-      "y": 614933,
+      "y": 650741,
       "w": 1440,
       "h": 5740
     },
@@ -564,7 +564,7 @@
       "file": "admin-partners-mobile.dc.html",
       "title": "admin partners · mobile · spec 012",
       "x": 1520,
-      "y": 617063,
+      "y": 652871,
       "w": 390,
       "h": 8233
     },
@@ -572,7 +572,7 @@
       "file": "admin-partner-detail-desktop.dc.html",
       "title": "admin partner detail · desktop · spec 012 · payout terms (030a)",
       "x": 0,
-      "y": 623286,
+      "y": 659094,
       "w": 1440,
       "h": 11534
     },
@@ -580,7 +580,7 @@
       "file": "admin-partner-detail-mobile.dc.html",
       "title": "admin partner detail · mobile · spec 012 · payout terms (030a)",
       "x": 1520,
-      "y": 625416,
+      "y": 661224,
       "w": 390,
       "h": 15283
     },
@@ -588,7 +588,7 @@
       "file": "admin-applications-desktop.dc.html",
       "title": "admin applications · desktop · spec 012",
       "x": 0,
-      "y": 638689,
+      "y": 674497,
       "w": 1440,
       "h": 4518
     },
@@ -596,7 +596,7 @@
       "file": "admin-applications-mobile.dc.html",
       "title": "admin applications · mobile · spec 012",
       "x": 1520,
-      "y": 640819,
+      "y": 676627,
       "w": 390,
       "h": 5758
     },
@@ -604,7 +604,7 @@
       "file": "admin-audit-desktop.dc.html",
       "title": "admin audit · desktop · spec 012",
       "x": 0,
-      "y": 644647,
+      "y": 680455,
       "w": 1440,
       "h": 2100
     },
@@ -612,7 +612,7 @@
       "file": "admin-audit-mobile.dc.html",
       "title": "admin audit · mobile · spec 012",
       "x": 1520,
-      "y": 646777,
+      "y": 682585,
       "w": 390,
       "h": 2531
     },
@@ -620,7 +620,7 @@
       "file": "admin-users-desktop.dc.html",
       "title": "admin users · desktop · spec 012",
       "x": 0,
-      "y": 647378,
+      "y": 683186,
       "w": 1440,
       "h": 2150
     },
@@ -628,7 +628,7 @@
       "file": "admin-users-mobile.dc.html",
       "title": "admin users · mobile · spec 012",
       "x": 1520,
-      "y": 649508,
+      "y": 685316,
       "w": 390,
       "h": 2869
     },
@@ -636,7 +636,7 @@
       "file": "email-layout-desktop.dc.html",
       "title": "email layout · desktop 1440, emails at 600 · spec 016",
       "x": 0,
-      "y": 650493,
+      "y": 686301,
       "w": 1440,
       "h": 3979
     },
@@ -644,7 +644,7 @@
       "file": "email-layout-mobile.dc.html",
       "title": "email layout · mobile 390, emails at 375 · spec 016",
       "x": 1520,
-      "y": 652623,
+      "y": 688431,
       "w": 390,
       "h": 4749
     },
@@ -652,7 +652,7 @@
       "file": "email-buyer-desktop.dc.html",
       "title": "buyer emails B1–B8 · desktop 1440, emails at 600 · spec 016 · B1 and B4 redrawn 2026-11-04 · B9 review invite (022a)",
       "x": 0,
-      "y": 655488,
+      "y": 691296,
       "w": 1440,
       "h": 17700
     },
@@ -660,7 +660,7 @@
       "file": "email-buyer-mobile.dc.html",
       "title": "buyer emails B1–B8 · mobile 390, emails at 375 · spec 016 · B1 and B4 redrawn 2026-11-04 · B9 review invite (022a)",
       "x": 1520,
-      "y": 657618,
+      "y": 693426,
       "w": 390,
       "h": 25600
     },
@@ -668,7 +668,7 @@
       "file": "email-florist-desktop.dc.html",
       "title": "florist emails V1–V5 · desktop 1440, emails at 600 · spec 016 · payout statement (030a)",
       "x": 0,
-      "y": 682263,
+      "y": 718071,
       "w": 1440,
       "h": 8205
     },
@@ -676,7 +676,7 @@
       "file": "email-florist-mobile.dc.html",
       "title": "florist emails V1–V5 · mobile 390, emails at 375 · spec 016 · payout statement (030a)",
       "x": 1520,
-      "y": 684393,
+      "y": 720201,
       "w": 390,
       "h": 13155
     },
@@ -684,7 +684,7 @@
       "file": "email-founder-desktop.dc.html",
       "title": "founder emails · desktop 1440, emails at 600 · spec 016 · F1 to F3 payout alerts (030a)",
       "x": 0,
-      "y": 695688,
+      "y": 731496,
       "w": 1440,
       "h": 9414
     },
@@ -692,7 +692,7 @@
       "file": "email-founder-mobile.dc.html",
       "title": "founder emails · mobile 390, emails at 375 · spec 016 · F1 to F3 payout alerts (030a)",
       "x": 1520,
-      "y": 697818,
+      "y": 733626,
       "w": 390,
       "h": 16062
     },
@@ -700,7 +700,7 @@
       "file": "qa-judgments-2026-10-18-desktop.dc.html",
       "title": "QA judgments 2026-10-18 · desktop 1440 · TASK-252, answered all A 2026-10-19",
       "x": 0,
-      "y": 711870,
+      "y": 747678,
       "w": 1440,
       "h": 12900
     },
@@ -708,7 +708,7 @@
       "file": "qa-judgments-2026-10-18-mobile.dc.html",
       "title": "QA judgments 2026-10-18 · mobile 390 · TASK-252, answered all A 2026-10-19",
       "x": 1520,
-      "y": 714000,
+      "y": 749808,
       "w": 390,
       "h": 23300
     },
@@ -716,7 +716,7 @@
       "file": "consent-compact-desktop.dc.html",
       "title": "Consent, compact banner and settings from the footer · desktop 1440 · spec 004 A-founder-2026-10-19d",
       "x": 0,
-      "y": 735770,
+      "y": 771578,
       "w": 1440,
       "h": 6000
     },
@@ -724,7 +724,7 @@
       "file": "consent-compact-mobile.dc.html",
       "title": "Consent, compact strip and settings from the footer · mobile 390 · spec 004 A-founder-2026-10-19d",
       "x": 1520,
-      "y": 737900,
+      "y": 773708,
       "w": 390,
       "h": 7600
     },
@@ -732,7 +732,7 @@
       "file": "language-bar-desktop.dc.html",
       "title": "Language bar, the future slim form · desktop 1440 · spec 003 A-founder-2026-10-19d",
       "x": 0,
-      "y": 743970,
+      "y": 779778,
       "w": 1440,
       "h": 5200
     },
@@ -740,7 +740,7 @@
       "file": "language-bar-mobile.dc.html",
       "title": "Language bar, the future slim form · mobile 390 · spec 003 A-founder-2026-10-19d",
       "x": 1520,
-      "y": 746100,
+      "y": 781908,
       "w": 390,
       "h": 5200
     },
@@ -748,7 +748,7 @@
       "file": "admin-products-desktop.dc.html",
       "title": "admin catalogue products · desktop · spec 012b",
       "x": 0,
-      "y": 749736,
+      "y": 785544,
       "w": 1440,
       "h": 2720
     },
@@ -756,7 +756,7 @@
       "file": "admin-products-mobile.dc.html",
       "title": "admin catalogue products · mobile · spec 012b",
       "x": 1520,
-      "y": 751866,
+      "y": 787674,
       "w": 390,
       "h": 5309
     },
@@ -764,7 +764,7 @@
       "file": "admin-product-edit-desktop.dc.html",
       "title": "admin product edit · desktop · spec 012b · review block (022a)",
       "x": 0,
-      "y": 755285,
+      "y": 791093,
       "w": 1440,
       "h": 7964
     },
@@ -772,7 +772,7 @@
       "file": "admin-product-edit-mobile.dc.html",
       "title": "admin product edit · mobile · spec 012b · review block (022a)",
       "x": 1520,
-      "y": 757415,
+      "y": 793223,
       "w": 390,
       "h": 9612
     },
@@ -780,7 +780,7 @@
       "file": "admin-price-change-desktop.dc.html",
       "title": "admin price change · desktop · spec 012b",
       "x": 0,
-      "y": 765137,
+      "y": 800945,
       "w": 1440,
       "h": 7428
     },
@@ -788,7 +788,7 @@
       "file": "admin-price-change-mobile.dc.html",
       "title": "admin price change · mobile · spec 012b",
       "x": 1520,
-      "y": 767267,
+      "y": 803075,
       "w": 390,
       "h": 11053
     },
@@ -796,7 +796,7 @@
       "file": "admin-media-desktop.dc.html",
       "title": "admin photos · desktop · spec 012b",
       "x": 0,
-      "y": 776430,
+      "y": 812238,
       "w": 1440,
       "h": 4148
     },
@@ -804,7 +804,7 @@
       "file": "admin-media-mobile.dc.html",
       "title": "admin photos · mobile · spec 012b",
       "x": 1520,
-      "y": 778560,
+      "y": 814368,
       "w": 390,
       "h": 6577
     },
@@ -812,7 +812,7 @@
       "file": "admin-media-review-desktop.dc.html",
       "title": "admin photo review · desktop · spec 012b",
       "x": 0,
-      "y": 783247,
+      "y": 819055,
       "w": 1440,
       "h": 2834
     },
@@ -820,7 +820,7 @@
       "file": "admin-media-review-mobile.dc.html",
       "title": "admin photo review · mobile · spec 012b",
       "x": 1520,
-      "y": 785377,
+      "y": 821185,
       "w": 390,
       "h": 5029
     },
@@ -828,7 +828,7 @@
       "file": "admin-countries-desktop.dc.html",
       "title": "admin countries · desktop · spec 012b",
       "x": 0,
-      "y": 788516,
+      "y": 824324,
       "w": 1440,
       "h": 1925
     },
@@ -836,7 +836,7 @@
       "file": "admin-countries-mobile.dc.html",
       "title": "admin countries · mobile · spec 012b",
       "x": 1520,
-      "y": 790646,
+      "y": 826454,
       "w": 390,
       "h": 2736
     },
@@ -844,7 +844,7 @@
       "file": "admin-country-detail-desktop.dc.html",
       "title": "admin country detail · desktop · spec 012b",
       "x": 0,
-      "y": 791492,
+      "y": 827300,
       "w": 1440,
       "h": 6925
     },
@@ -852,7 +852,7 @@
       "file": "admin-country-detail-mobile.dc.html",
       "title": "admin country detail · mobile · spec 012b",
       "x": 1520,
-      "y": 793622,
+      "y": 829430,
       "w": 390,
       "h": 7650
     },
@@ -860,7 +860,7 @@
       "file": "admin-publish-desktop.dc.html",
       "title": "admin publish · desktop · spec 012b",
       "x": 0,
-      "y": 799382,
+      "y": 835190,
       "w": 1440,
       "h": 5875
     },
@@ -868,7 +868,7 @@
       "file": "admin-publish-mobile.dc.html",
       "title": "admin publish · mobile · spec 012b",
       "x": 1520,
-      "y": 801512,
+      "y": 837320,
       "w": 390,
       "h": 9536
     },
@@ -876,7 +876,7 @@
       "file": "blog-index-desktop.dc.html",
       "title": "Blog index · desktop · spec 044",
       "x": 0,
-      "y": 809084,
+      "y": 844892,
       "w": 1440,
       "h": 3740
     },
@@ -884,7 +884,7 @@
       "file": "blog-index-mobile.dc.html",
       "title": "Blog index · mobile · spec 044",
       "x": 1520,
-      "y": 811214,
+      "y": 847022,
       "w": 390,
       "h": 5886
     },
@@ -892,7 +892,7 @@
       "file": "blog-post-desktop.dc.html",
       "title": "Blog post · desktop · spec 044",
       "x": 1990,
-      "y": 790213,
+      "y": 826021,
       "w": 1440,
       "h": 4539
     },
@@ -900,7 +900,7 @@
       "file": "blog-post-mobile.dc.html",
       "title": "Blog post · mobile · spec 044",
       "x": 3510,
-      "y": 789657,
+      "y": 825465,
       "w": 390,
       "h": 7632
     },
@@ -908,7 +908,7 @@
       "file": "admin-blog-edit-desktop.dc.html",
       "title": "admin blog post editor · desktop · spec 044",
       "x": 0,
-      "y": 816882,
+      "y": 852690,
       "w": 1440,
       "h": 11618
     },
@@ -916,7 +916,7 @@
       "file": "admin-blog-edit-mobile.dc.html",
       "title": "admin blog post editor · mobile · spec 044",
       "x": 1520,
-      "y": 819012,
+      "y": 854820,
       "w": 390,
       "h": 17306
     },
@@ -924,7 +924,7 @@
       "file": "admin-blog-list-desktop.dc.html",
       "title": "admin blog list · desktop · spec 044",
       "x": 0,
-      "y": 834354,
+      "y": 870162,
       "w": 1440,
       "h": 3613
     },
@@ -932,7 +932,7 @@
       "file": "admin-blog-list-mobile.dc.html",
       "title": "admin blog list · mobile · spec 044",
       "x": 1520,
-      "y": 836484,
+      "y": 872292,
       "w": 390,
       "h": 4202
     },
@@ -940,7 +940,7 @@
       "file": "admin-blog-authors-desktop.dc.html",
       "title": "admin blog authors · desktop · spec 044",
       "x": 0,
-      "y": 838722,
+      "y": 874530,
       "w": 1440,
       "h": 5601
     },
@@ -948,7 +948,7 @@
       "file": "admin-blog-authors-mobile.dc.html",
       "title": "admin blog authors · mobile · spec 044",
       "x": 1520,
-      "y": 840852,
+      "y": 876660,
       "w": 390,
       "h": 6510
     },
@@ -956,7 +956,7 @@
       "file": "basket-desktop.dc.html",
       "title": "Basket · spec 010 basket (2026-10-22) · desktop",
       "x": 0,
-      "y": 341047,
+      "y": 370441,
       "w": 1440,
       "h": 7923
     },
@@ -964,7 +964,7 @@
       "file": "basket-mobile.dc.html",
       "title": "Basket · spec 010 basket (2026-10-22) · mobile",
       "x": 1520,
-      "y": 341679,
+      "y": 371073,
       "w": 390,
       "h": 12660
     },
@@ -972,7 +972,7 @@
       "file": "account-sign-in-desktop.dc.html",
       "title": "Account sign-in and confirm · spec 018 (2026-10-22; Google and Apple 2026-10-25) · desktop",
       "x": 0,
-      "y": 353827,
+      "y": 383221,
       "w": 1440,
       "h": 8948
     },
@@ -980,7 +980,7 @@
       "file": "account-sign-in-mobile.dc.html",
       "title": "Account sign-in and confirm · spec 018 (2026-10-22; Google and Apple 2026-10-25) · mobile",
       "x": 1520,
-      "y": 354459,
+      "y": 383853,
       "w": 390,
       "h": 10509
     },
@@ -988,7 +988,7 @@
       "file": "account-orders-desktop.dc.html",
       "title": "Account orders · spec 018 (2026-10-22; Hide My Email card 2026-10-25) · desktop",
       "x": 0,
-      "y": 364496,
+      "y": 393890,
       "w": 1440,
       "h": 4014
     },
@@ -996,7 +996,7 @@
       "file": "account-orders-mobile.dc.html",
       "title": "Account orders · spec 018 (2026-10-22; Hide My Email card 2026-10-25) · mobile",
       "x": 1520,
-      "y": 365128,
+      "y": 394522,
       "w": 390,
       "h": 5761
     },
@@ -1004,7 +1004,7 @@
       "file": "account-order-detail-desktop.dc.html",
       "title": "Account · one order · spec 018 (2026-10-22) · desktop",
       "x": 0,
-      "y": 370417,
+      "y": 399811,
       "w": 1440,
       "h": 5378
     },
@@ -1012,7 +1012,7 @@
       "file": "account-order-detail-mobile.dc.html",
       "title": "Account · one order · spec 018 (2026-10-22) · mobile",
       "x": 1520,
-      "y": 371049,
+      "y": 400443,
       "w": 390,
       "h": 8143
     },
@@ -1020,7 +1020,7 @@
       "file": "account-details-desktop.dc.html",
       "title": "Account · your details · spec 018 (2026-10-22; your emails, how you sign in 2026-10-25) · desktop",
       "x": 0,
-      "y": 378720,
+      "y": 408114,
       "w": 1440,
       "h": 11187
     },
@@ -1028,7 +1028,7 @@
       "file": "account-details-mobile.dc.html",
       "title": "Account · your details · spec 018 (2026-10-22; your emails, how you sign in 2026-10-25) · mobile",
       "x": 1520,
-      "y": 379352,
+      "y": 408746,
       "w": 390,
       "h": 14971
     },
@@ -1036,7 +1036,7 @@
       "file": "account-recipients-desktop.dc.html",
       "title": "Account · saved recipients · spec 018 (2026-10-22) · desktop",
       "x": 0,
-      "y": 393851,
+      "y": 423245,
       "w": 1440,
       "h": 3742
     },
@@ -1044,7 +1044,7 @@
       "file": "account-recipients-mobile.dc.html",
       "title": "Account · saved recipients · spec 018 (2026-10-22) · mobile",
       "x": 1520,
-      "y": 394483,
+      "y": 423877,
       "w": 390,
       "h": 4534
     },
@@ -1052,7 +1052,7 @@
       "file": "account-reminders-desktop.dc.html",
       "title": "Account · reminders and unsubscribe · spec 018 (2026-10-22) · desktop",
       "x": 0,
-      "y": 398545,
+      "y": 427939,
       "w": 1440,
       "h": 6384
     },
@@ -1060,7 +1060,7 @@
       "file": "account-reminders-mobile.dc.html",
       "title": "Account · reminders and unsubscribe · spec 018 (2026-10-22) · mobile",
       "x": 1520,
-      "y": 399177,
+      "y": 428571,
       "w": 390,
       "h": 7869
     },
@@ -1068,7 +1068,7 @@
       "file": "account-privacy-desktop.dc.html",
       "title": "Account · privacy and the guest request · spec 018 (2026-10-22) · desktop",
       "x": 0,
-      "y": 406574,
+      "y": 435968,
       "w": 1440,
       "h": 3262
     },
@@ -1076,7 +1076,7 @@
       "file": "account-privacy-mobile.dc.html",
       "title": "Account · privacy and the guest request · spec 018 (2026-10-22) · mobile",
       "x": 1520,
-      "y": 407206,
+      "y": 436600,
       "w": 390,
       "h": 4356
     },
@@ -1084,7 +1084,7 @@
       "file": "email-account-desktop.dc.html",
       "title": "Account emails T14 and T18 · spec 018 (2026-10-22) · desktop",
       "x": 0,
-      "y": 411090,
+      "y": 440484,
       "w": 1440,
       "h": 2368
     },
@@ -1092,7 +1092,7 @@
       "file": "email-account-mobile.dc.html",
       "title": "Account emails T14 and T18 · spec 018 (2026-10-22) · mobile",
       "x": 1520,
-      "y": 411722,
+      "y": 441116,
       "w": 390,
       "h": 4442
     },
@@ -1100,7 +1100,7 @@
       "file": "choose-country-desktop.dc.html",
       "title": "Choose a country · chooser route · spec 004 A-founder-2026-10-24a · desktop 1440",
       "x": 0,
-      "y": 845472,
+      "y": 881280,
       "w": 1440,
       "h": 3698
     },
@@ -1108,7 +1108,7 @@
       "file": "choose-country-mobile.dc.html",
       "title": "Choose a country · chooser route · spec 004 A-founder-2026-10-24a · mobile 390",
       "x": 1520,
-      "y": 847602,
+      "y": 883410,
       "w": 390,
       "h": 8003
     },
@@ -1116,7 +1116,7 @@
       "file": "product-unavailable-desktop.dc.html",
       "title": "Not available in this country · spec 004 A-founder-2026-10-24a · desktop 1440",
       "x": 0,
-      "y": 853635,
+      "y": 889443,
       "w": 1440,
       "h": 1945
     },
@@ -1124,7 +1124,7 @@
       "file": "product-unavailable-mobile.dc.html",
       "title": "Not available in this country · spec 004 A-founder-2026-10-24a · mobile 390",
       "x": 1520,
-      "y": 855765,
+      "y": 891573,
       "w": 390,
       "h": 3147
     },
@@ -1132,7 +1132,7 @@
       "file": "destination-not-live-desktop.dc.html",
       "title": "Not delivering here yet · waitlist · spec 004 A-founder-2026-10-24a · desktop 1440",
       "x": 0,
-      "y": 856942,
+      "y": 892750,
       "w": 1440,
       "h": 2452
     },
@@ -1140,7 +1140,7 @@
       "file": "destination-not-live-mobile.dc.html",
       "title": "Not delivering here yet · waitlist · spec 004 A-founder-2026-10-24a · mobile 390",
       "x": 1520,
-      "y": 859072,
+      "y": 894880,
       "w": 390,
       "h": 4148
     },
@@ -1148,7 +1148,7 @@
       "file": "admin-coverage-desktop.dc.html",
       "title": "admin coverage · spec 004 A-founder-2026-10-24a · desktop 1440",
       "x": 0,
-      "y": 861250,
+      "y": 897058,
       "w": 1440,
       "h": 1995
     },
@@ -1156,7 +1156,7 @@
       "file": "admin-coverage-mobile.dc.html",
       "title": "admin coverage · spec 004 A-founder-2026-10-24a · mobile 390",
       "x": 1520,
-      "y": 863380,
+      "y": 899188,
       "w": 390,
       "h": 1978
     },
@@ -1164,7 +1164,7 @@
       "file": "admin-finance-overview-desktop.dc.html",
       "title": "admin finance overview · desktop · spec 030b",
       "x": 0,
-      "y": 863545,
+      "y": 899353,
       "w": 1440,
       "h": 4482
     },
@@ -1172,7 +1172,7 @@
       "file": "admin-finance-overview-mobile.dc.html",
       "title": "admin finance overview · mobile · spec 030b",
       "x": 1520,
-      "y": 865675,
+      "y": 901483,
       "w": 390,
       "h": 8454
     },
@@ -1180,7 +1180,7 @@
       "file": "admin-finance-orders-desktop.dc.html",
       "title": "admin finance orders · desktop · spec 030b",
       "x": 0,
-      "y": 872299,
+      "y": 908107,
       "w": 1440,
       "h": 4101
     },
@@ -1188,7 +1188,7 @@
       "file": "admin-finance-orders-mobile.dc.html",
       "title": "admin finance orders · mobile · spec 030b",
       "x": 1520,
-      "y": 874429,
+      "y": 910237,
       "w": 390,
       "h": 4599
     },
@@ -1196,7 +1196,7 @@
       "file": "admin-partner-prices-desktop.dc.html",
       "title": "admin partner prices · desktop · spec 030b",
       "x": 0,
-      "y": 877198,
+      "y": 913006,
       "w": 1440,
       "h": 3870
     },
@@ -1204,7 +1204,7 @@
       "file": "admin-partner-prices-mobile.dc.html",
       "title": "admin partner prices · mobile · spec 030b",
       "x": 1520,
-      "y": 879328,
+      "y": 915136,
       "w": 390,
       "h": 5893
     },
@@ -1212,7 +1212,7 @@
       "file": "admin-partner-money-desktop.dc.html",
       "title": "admin partner money · desktop · spec 030b",
       "x": 0,
-      "y": 883391,
+      "y": 919199,
       "w": 1440,
       "h": 2835
     },
@@ -1220,7 +1220,7 @@
       "file": "admin-partner-money-mobile.dc.html",
       "title": "admin partner money · mobile · spec 030b",
       "x": 1520,
-      "y": 885521,
+      "y": 921329,
       "w": 390,
       "h": 4997
     },
@@ -1228,7 +1228,7 @@
       "file": "admin-partner-relationship-desktop.dc.html",
       "title": "admin partner relationship · desktop · spec 030b",
       "x": 0,
-      "y": 888688,
+      "y": 924496,
       "w": 1440,
       "h": 4573
     },
@@ -1236,7 +1236,7 @@
       "file": "admin-partner-relationship-mobile.dc.html",
       "title": "admin partner relationship · mobile · spec 030b",
       "x": 1520,
-      "y": 890818,
+      "y": 926626,
       "w": 390,
       "h": 9915
     },
@@ -1244,7 +1244,7 @@
       "file": "admin-partner-contracts-desktop.dc.html",
       "title": "admin partner contracts · desktop · spec 030b",
       "x": 0,
-      "y": 898903,
+      "y": 934711,
       "w": 1440,
       "h": 6250
     },
@@ -1252,7 +1252,7 @@
       "file": "admin-partner-contracts-mobile.dc.html",
       "title": "admin partner contracts · mobile · spec 030b",
       "x": 1520,
-      "y": 901033,
+      "y": 936841,
       "w": 390,
       "h": 12201
     },
@@ -1260,7 +1260,7 @@
       "file": "admin-product-edit-made-by-desktop.dc.html",
       "title": "admin product editor made by · desktop · spec 030b",
       "x": 0,
-      "y": 911404,
+      "y": 947212,
       "w": 1440,
       "h": 4111
     },
@@ -1268,7 +1268,7 @@
       "file": "admin-product-edit-made-by-mobile.dc.html",
       "title": "admin product editor made by · mobile · spec 030b",
       "x": 1520,
-      "y": 913534,
+      "y": 949342,
       "w": 390,
       "h": 5453
     },
@@ -1276,7 +1276,7 @@
       "file": "admin-supply-desktop.dc.html",
       "title": "admin supply · desktop · spec 030b",
       "x": 0,
-      "y": 917157,
+      "y": 952965,
       "w": 1440,
       "h": 3786
     },
@@ -1284,7 +1284,7 @@
       "file": "admin-supply-mobile.dc.html",
       "title": "admin supply · mobile · spec 030b",
       "x": 1520,
-      "y": 919287,
+      "y": 955095,
       "w": 390,
       "h": 4076
     },
@@ -1292,7 +1292,7 @@
       "file": "florist-bouquets-desktop.dc.html",
       "title": "florist my bouquets · desktop · spec 030b",
       "x": 0,
-      "y": 921533,
+      "y": 957341,
       "w": 1440,
       "h": 4241
     },
@@ -1300,7 +1300,7 @@
       "file": "florist-bouquets-mobile.dc.html",
       "title": "florist my bouquets · mobile · spec 030b",
       "x": 1520,
-      "y": 923663,
+      "y": 959471,
       "w": 390,
       "h": 6920
     },
@@ -1308,7 +1308,7 @@
       "file": "admin-catalogue-import-desktop.dc.html",
       "title": "admin catalogue import · desktop · spec 012b slice A.2",
       "x": 0,
-      "y": 928819,
+      "y": 964627,
       "w": 1440,
       "h": 12506
     },
@@ -1316,7 +1316,7 @@
       "file": "admin-catalogue-import-mobile.dc.html",
       "title": "admin catalogue import · mobile · spec 012b slice A.2",
       "x": 1520,
-      "y": 930949,
+      "y": 966757,
       "w": 390,
       "h": 15097
     },
@@ -1324,7 +1324,7 @@
       "file": "search-results-desktop.dc.html",
       "title": "Search results · spec 045 · grouped, with or without a country (A-founder-2026-11-08a) · every state · desktop 1440",
       "x": 0,
-      "y": 944096,
+      "y": 979904,
       "w": 1440,
       "h": 15383
     },
@@ -1332,7 +1332,7 @@
       "file": "search-results-mobile.dc.html",
       "title": "Search results · spec 045 · grouped, with or without a country (A-founder-2026-11-08a) · every state · mobile 390",
       "x": 1520,
-      "y": 946226,
+      "y": 982034,
       "w": 390,
       "h": 23323
     },
@@ -1340,7 +1340,7 @@
       "file": "search-suggest-desktop.dc.html",
       "title": "Search suggestions · spec 045 A-founder-2026-11-08a · desktop 1440",
       "x": 0,
-      "y": 967539,
+      "y": 1003347,
       "w": 1440,
       "h": 3700
     },
@@ -1348,7 +1348,7 @@
       "file": "search-suggest-mobile.dc.html",
       "title": "Search suggestions · spec 045 A-founder-2026-11-08a · mobile 390",
       "x": 1520,
-      "y": 969669,
+      "y": 1005477,
       "w": 390,
       "h": 6000
     },
@@ -1356,7 +1356,7 @@
       "file": "admin-payouts-desktop.dc.html",
       "title": "admin payouts · desktop · spec 030a",
       "x": 0,
-      "y": 973785,
+      "y": 1009593,
       "w": 1440,
       "h": 4321
     },
@@ -1364,7 +1364,7 @@
       "file": "admin-payouts-mobile.dc.html",
       "title": "admin payouts · mobile · spec 030a",
       "x": 1520,
-      "y": 975915,
+      "y": 1011723,
       "w": 390,
       "h": 8723
     },
@@ -1372,7 +1372,7 @@
       "file": "admin-payout-detail-desktop.dc.html",
       "title": "admin payout detail · desktop · spec 030a",
       "x": 0,
-      "y": 982708,
+      "y": 1018516,
       "w": 1440,
       "h": 3801
     },
@@ -1380,7 +1380,7 @@
       "file": "admin-payout-detail-mobile.dc.html",
       "title": "admin payout detail · mobile · spec 030a",
       "x": 1520,
-      "y": 984838,
+      "y": 1020646,
       "w": 390,
       "h": 6951
     },
@@ -1388,7 +1388,7 @@
       "file": "admin-payout-export-desktop.dc.html",
       "title": "admin payout export · desktop · spec 030a",
       "x": 0,
-      "y": 989859,
+      "y": 1025667,
       "w": 1440,
       "h": 2734
     },
@@ -1396,7 +1396,7 @@
       "file": "admin-payout-export-mobile.dc.html",
       "title": "admin payout export · mobile · spec 030a",
       "x": 1520,
-      "y": 991989,
+      "y": 1027797,
       "w": 390,
       "h": 5607
     },
@@ -1404,7 +1404,7 @@
       "file": "florist-payout-statement-pdf.dc.html",
       "title": "Florist payout statement · the A4 PDF · spec 030a",
       "x": 2000,
-      "y": 970988,
+      "y": 1006796,
       "w": 1440,
       "h": 3220
     },
@@ -1412,7 +1412,7 @@
       "file": "review-form-desktop.dc.html",
       "title": "review form · desktop · spec 022a",
       "x": 0,
-      "y": 995666,
+      "y": 1031474,
       "w": 1440,
       "h": 4704
     },
@@ -1420,7 +1420,7 @@
       "file": "review-form-mobile.dc.html",
       "title": "review form · mobile · spec 022a",
       "x": 1520,
-      "y": 997796,
+      "y": 1033604,
       "w": 390,
       "h": 7642
     },
@@ -1428,7 +1428,7 @@
       "file": "reviews-page-desktop.dc.html",
       "title": "reviews page · desktop · spec 022a",
       "x": 0,
-      "y": 1003508,
+      "y": 1039316,
       "w": 1440,
       "h": 4013
     },
@@ -1436,7 +1436,7 @@
       "file": "reviews-page-mobile.dc.html",
       "title": "reviews page · mobile · spec 022a",
       "x": 1520,
-      "y": 1005638,
+      "y": 1041446,
       "w": 390,
       "h": 7512
     },
@@ -1444,7 +1444,7 @@
       "file": "admin-reviews-desktop.dc.html",
       "title": "admin reviews · desktop · spec 022a",
       "x": 0,
-      "y": 1011220,
+      "y": 1047028,
       "w": 1440,
       "h": 4637
     },
@@ -1452,7 +1452,7 @@
       "file": "admin-reviews-mobile.dc.html",
       "title": "admin reviews · mobile · spec 022a",
       "x": 1520,
-      "y": 1013350,
+      "y": 1049158,
       "w": 390,
       "h": 8053
     },
@@ -1460,7 +1460,7 @@
       "file": "admin-order-actions-desktop.dc.html",
       "title": "Admin order actions · desktop 1440 · spec 020a",
       "x": 0,
-      "y": 1019639,
+      "y": 1055447,
       "w": 1440,
       "h": 9905
     },
@@ -1468,7 +1468,7 @@
       "file": "admin-order-actions-mobile.dc.html",
       "title": "Admin order actions · mobile 390 · spec 020a",
       "x": 1520,
-      "y": 1021769,
+      "y": 1057577,
       "w": 390,
       "h": 12722
     },
@@ -1476,7 +1476,7 @@
       "file": "admin-order-reroute-desktop.dc.html",
       "title": "Admin order reroute · desktop 1440 · spec 020a",
       "x": 0,
-      "y": 1032661,
+      "y": 1068469,
       "w": 1440,
       "h": 3766
     },
@@ -1484,7 +1484,7 @@
       "file": "admin-order-reroute-mobile.dc.html",
       "title": "Admin order reroute · mobile 390 · spec 020a",
       "x": 1520,
-      "y": 1034791,
+      "y": 1070599,
       "w": 390,
       "h": 7366
     },
@@ -1492,7 +1492,7 @@
       "file": "admin-order-cancel-desktop.dc.html",
       "title": "Admin order cancel · desktop 1440 · spec 020a",
       "x": 0,
-      "y": 1040327,
+      "y": 1076135,
       "w": 1440,
       "h": 4320
     },
@@ -1500,7 +1500,7 @@
       "file": "admin-order-cancel-mobile.dc.html",
       "title": "Admin order cancel · mobile 390 · spec 020a",
       "x": 1520,
-      "y": 1042457,
+      "y": 1078265,
       "w": 390,
       "h": 7988
     },
@@ -1508,7 +1508,7 @@
       "file": "admin-order-refund-desktop.dc.html",
       "title": "Admin order refund · desktop 1440 · spec 020a",
       "x": 0,
-      "y": 1048615,
+      "y": 1084423,
       "w": 1440,
       "h": 6463
     },
@@ -1516,7 +1516,7 @@
       "file": "admin-order-refund-mobile.dc.html",
       "title": "Admin order refund · mobile 390 · spec 020a",
       "x": 1520,
-      "y": 1050745,
+      "y": 1086553,
       "w": 390,
       "h": 14203
     },
@@ -1524,7 +1524,7 @@
       "file": "admin-order-resend-desktop.dc.html",
       "title": "Admin order resend · desktop 1440 · spec 020a",
       "x": 0,
-      "y": 1063118,
+      "y": 1098926,
       "w": 1440,
       "h": 2951
     },
@@ -1532,7 +1532,7 @@
       "file": "admin-order-resend-mobile.dc.html",
       "title": "Admin order resend · mobile 390 · spec 020a",
       "x": 1520,
-      "y": 1065248,
+      "y": 1101056,
       "w": 390,
       "h": 5574
     },
@@ -1540,7 +1540,7 @@
       "file": "admin-discounts-desktop.dc.html",
       "title": "Admin · discount codes (spec 047) · desktop 1440",
       "x": 0,
-      "y": 1068992,
+      "y": 1104800,
       "w": 1440,
       "h": 5981
     },
@@ -1548,7 +1548,7 @@
       "file": "admin-discounts-mobile.dc.html",
       "title": "Admin · discount codes (spec 047) · mobile 390",
       "x": 1520,
-      "y": 1071122,
+      "y": 1106930,
       "w": 390,
       "h": 8985
     },
@@ -1556,7 +1556,7 @@
       "file": "admin-referrals-desktop.dc.html",
       "title": "Admin · referrals (spec 050) · desktop 1440",
       "x": 1990,
-      "y": 1050121,
+      "y": 1085929,
       "w": 1440,
       "h": 3670
     },
@@ -1564,7 +1564,7 @@
       "file": "admin-referrals-mobile.dc.html",
       "title": "Admin · referrals (spec 050) · mobile 390",
       "x": 3510,
-      "y": 1049565,
+      "y": 1085373,
       "w": 390,
       "h": 5892
     },
@@ -1572,7 +1572,7 @@
       "file": "account-credit-desktop.dc.html",
       "title": "Account · store credit and the account home summary (spec 050) · desktop 1440",
       "x": 3980,
-      "y": 1049133,
+      "y": 1084941,
       "w": 1440,
       "h": 3649
     },
@@ -1580,7 +1580,7 @@
       "file": "account-credit-mobile.dc.html",
       "title": "Account · store credit (spec 050) · mobile 390",
       "x": 5500,
-      "y": 1049133,
+      "y": 1084941,
       "w": 390,
       "h": 4980
     },
@@ -1588,7 +1588,7 @@
       "file": "saved-offer-note-desktop.dc.html",
       "title": "Saved-offer note over the home (spec 050) · desktop 1440",
       "x": 0,
-      "y": 1078277,
+      "y": 1114085,
       "w": 1440,
       "h": 2102
     },
@@ -1596,7 +1596,7 @@
       "file": "saved-offer-note-mobile.dc.html",
       "title": "Saved-offer note over the home (spec 050) · mobile 390",
       "x": 1520,
-      "y": 1080407,
+      "y": 1116215,
       "w": 390,
       "h": 3382
     },
@@ -1604,7 +1604,7 @@
       "file": "business-page-desktop.dc.html",
       "title": "Business page · corporate flowers, form, error, flag off (spec 048) · desktop 1440",
       "x": 0,
-      "y": 1081953,
+      "y": 1117761,
       "w": 1440,
       "h": 6951
     },
@@ -1612,7 +1612,7 @@
       "file": "business-page-mobile.dc.html",
       "title": "Business page · corporate flowers, form, error, flag off (spec 048) · mobile 390",
       "x": 1520,
-      "y": 1084083,
+      "y": 1119891,
       "w": 390,
       "h": 11606
     },
@@ -1620,7 +1620,7 @@
       "file": "business-sent-desktop.dc.html",
       "title": "Business enquiry sent (spec 048) · desktop 1440",
       "x": 1990,
-      "y": 1063082,
+      "y": 1098890,
       "w": 1440,
       "h": 1364
     },
@@ -1628,7 +1628,7 @@
       "file": "business-sent-mobile.dc.html",
       "title": "Business enquiry sent (spec 048) · mobile 390",
       "x": 3510,
-      "y": 1062526,
+      "y": 1098334,
       "w": 390,
       "h": 1626
     },
@@ -1636,7 +1636,7 @@
       "file": "admin-business-enquiries-desktop.dc.html",
       "title": "Admin · business enquiries (spec 048) · desktop 1440",
       "x": 3980,
-      "y": 1062094,
+      "y": 1097902,
       "w": 1440,
       "h": 3926
     },
@@ -1644,7 +1644,7 @@
       "file": "admin-business-enquiries-mobile.dc.html",
       "title": "Admin · business enquiries (spec 048) · mobile 390",
       "x": 5500,
-      "y": 1062094,
+      "y": 1097902,
       "w": 390,
       "h": 5716
     },
@@ -1652,7 +1652,7 @@
       "file": "plan-page-desktop.dc.html",
       "title": "Monthly flowers · the plan page (spec 049) · desktop 1440",
       "x": 0,
-      "y": 1093759,
+      "y": 1129567,
       "w": 1440,
       "h": 5499
     },
@@ -1660,7 +1660,7 @@
       "file": "plan-page-mobile.dc.html",
       "title": "Monthly flowers · the plan page (spec 049) · mobile 390",
       "x": 1520,
-      "y": 1095889,
+      "y": 1131697,
       "w": 390,
       "h": 6942
     },
@@ -1668,7 +1668,7 @@
       "file": "checkout-plan-desktop.dc.html",
       "title": "Checkout · monthly flowers, step 4 (spec 049) · desktop 1440",
       "x": 1990,
-      "y": 1074888,
+      "y": 1110696,
       "w": 1440,
       "h": 3288
     },
@@ -1676,7 +1676,7 @@
       "file": "checkout-plan-mobile.dc.html",
       "title": "Checkout · monthly flowers, step 4 (spec 049) · mobile 390",
       "x": 3510,
-      "y": 1074332,
+      "y": 1110140,
       "w": 390,
       "h": 5312
     },
@@ -1684,7 +1684,7 @@
       "file": "plan-status-desktop.dc.html",
       "title": "Monthly flowers · plan status and cancel review (spec 049) · desktop 1440",
       "x": 3980,
-      "y": 1073900,
+      "y": 1109708,
       "w": 1440,
       "h": 3566
     },
@@ -1692,7 +1692,7 @@
       "file": "plan-status-mobile.dc.html",
       "title": "Monthly flowers · plan status and cancel review (spec 049) · mobile 390",
       "x": 5500,
-      "y": 1073900,
+      "y": 1109708,
       "w": 390,
       "h": 5690
     },
@@ -1700,7 +1700,7 @@
       "file": "plan-cancel-desktop.dc.html",
       "title": "Monthly flowers · the public cancel page (spec 049) · desktop 1440",
       "x": 0,
-      "y": 1100901,
+      "y": 1136709,
       "w": 1440,
       "h": 2234
     },
@@ -1708,7 +1708,7 @@
       "file": "plan-cancel-mobile.dc.html",
       "title": "Monthly flowers · the public cancel page (spec 049) · mobile 390",
       "x": 1520,
-      "y": 1103031,
+      "y": 1138839,
       "w": 390,
       "h": 2972
     },
@@ -1716,7 +1716,7 @@
       "file": "email-plan-desktop.dc.html",
       "title": "Monthly flowers · emails S1, S2, S3 (spec 049) · desktop 1440",
       "x": 1990,
-      "y": 1082030,
+      "y": 1117838,
       "w": 1440,
       "h": 4874
     },
@@ -1724,7 +1724,7 @@
       "file": "email-plan-mobile.dc.html",
       "title": "Monthly flowers · emails S1, S2, S3 (spec 049) · mobile 390",
       "x": 3510,
-      "y": 1081474,
+      "y": 1117282,
       "w": 390,
       "h": 6497
     },
@@ -1732,7 +1732,7 @@
       "file": "admin-subscriptions-desktop.dc.html",
       "title": "Admin · monthly flowers (spec 049) · desktop 1440",
       "x": 3980,
-      "y": 1081042,
+      "y": 1116850,
       "w": 1440,
       "h": 3789
     },
@@ -1740,7 +1740,7 @@
       "file": "admin-subscriptions-mobile.dc.html",
       "title": "Admin · monthly flowers (spec 049) · mobile 390",
       "x": 5500,
-      "y": 1081042,
+      "y": 1116850,
       "w": 390,
       "h": 5878
     },
@@ -1748,7 +1748,7 @@
       "file": "email-basket-reminder-desktop.dc.html",
       "title": "Basket email R1 · one line, three lines, not sent (spec 034) · desktop 1440",
       "x": 0,
-      "y": 1107692,
+      "y": 1143500,
       "w": 1440,
       "h": 3660
     },
@@ -1756,7 +1756,7 @@
       "file": "email-basket-reminder-mobile.dc.html",
       "title": "Basket email R1 · one line, three lines, not sent (spec 034) · mobile 390",
       "x": 1520,
-      "y": 1109822,
+      "y": 1145630,
       "w": 390,
       "h": 5685
     },
@@ -1764,7 +1764,7 @@
       "file": "basket-reminder-pages-desktop.dc.html",
       "title": "Basket email pages · link ended, stop, restored basket, the consent box (spec 034) · desktop 1440",
       "x": 1990,
-      "y": 1088821,
+      "y": 1124629,
       "w": 1440,
       "h": 4800
     },
@@ -1772,7 +1772,7 @@
       "file": "basket-reminder-pages-mobile.dc.html",
       "title": "Basket email pages · link ended, stop, restored basket, the consent box (spec 034) · mobile 390",
       "x": 3510,
-      "y": 1088265,
+      "y": 1124073,
       "w": 390,
       "h": 6545
     },
@@ -1780,7 +1780,7 @@
       "file": "admin-basket-reminders-desktop.dc.html",
       "title": "Admin · basket emails (spec 034) · desktop 1440",
       "x": 3980,
-      "y": 1087833,
+      "y": 1123641,
       "w": 1440,
       "h": 2981
     },
@@ -1788,7 +1788,7 @@
       "file": "admin-basket-reminders-mobile.dc.html",
       "title": "Admin · basket emails (spec 034) · mobile 390",
       "x": 5500,
-      "y": 1087833,
+      "y": 1123641,
       "w": 390,
       "h": 4216
     },
@@ -1796,7 +1796,7 @@
       "file": "admin-risk-desktop.dc.html",
       "title": "Admin · risk review: queue, review and dialogs, order page Risk card (spec 021) · desktop 1440",
       "x": 0,
-      "y": 1114451,
+      "y": 1150259,
       "w": 1440,
       "h": 10100
     },
@@ -1804,7 +1804,7 @@
       "file": "admin-risk-mobile.dc.html",
       "title": "Admin · risk review: queue, review and dialogs, order page Risk card (spec 021) · mobile 390",
       "x": 1520,
-      "y": 1116581,
+      "y": 1152389,
       "w": 390,
       "h": 15100
     },
@@ -1812,7 +1812,7 @@
       "file": "admin-feeds-desktop.dc.html",
       "title": "Admin · Google feeds: list, gates, served and preview counts, exclusions, last check (spec 046) · desktop 1440",
       "x": 0,
-      "y": 1129951,
+      "y": 1165759,
       "w": 1440,
       "h": 5200
     },
@@ -1820,7 +1820,7 @@
       "file": "admin-feeds-mobile.dc.html",
       "title": "Admin · Google feeds: list, gates, served and preview counts, exclusions, last check (spec 046) · mobile 390",
       "x": 1520,
-      "y": 1132081,
+      "y": 1167889,
       "w": 390,
       "h": 9000
     },
@@ -1828,7 +1828,7 @@
       "file": "admin-feed-detail-desktop.dc.html",
       "title": "Admin · one Google feed: preview items, exclusions, the last 14 checks (spec 046) · desktop 1440",
       "x": 2000,
-      "y": 1111080,
+      "y": 1146888,
       "w": 1440,
       "h": 5200
     },
@@ -1836,7 +1836,7 @@
       "file": "admin-feed-detail-mobile.dc.html",
       "title": "Admin · one Google feed: preview items, exclusions, the last 14 checks (spec 046) · mobile 390",
       "x": 3520,
-      "y": 1110524,
+      "y": 1146332,
       "w": 390,
       "h": 9000
     },
@@ -1844,7 +1844,7 @@
       "file": "admin-alerts-desktop.dc.html",
       "title": "Admin · alerts: log, filters, channel tiles, quiet hours, Send test alert, go-live refusal (spec 025) · desktop 1440",
       "x": 0,
-      "y": 1139351,
+      "y": 1175159,
       "w": 1440,
       "h": 5600
     },
@@ -1852,7 +1852,7 @@
       "file": "admin-alerts-mobile.dc.html",
       "title": "Admin · alerts: log, filters, channel tiles, quiet hours, Send test alert, go-live refusal (spec 025) · mobile 390",
       "x": 1520,
-      "y": 1141481,
+      "y": 1177289,
       "w": 390,
       "h": 10000
     },
@@ -1860,7 +1860,7 @@
       "file": "admin-alert-detail-desktop.dc.html",
       "title": "Admin · one alert: summary, context, notification timeline, acknowledge, resolve (spec 025) · desktop 1440",
       "x": 2000,
-      "y": 1120480,
+      "y": 1156288,
       "w": 1440,
       "h": 5600
     },
@@ -1868,7 +1868,7 @@
       "file": "admin-alert-detail-mobile.dc.html",
       "title": "Admin · one alert: summary, context, notification timeline, acknowledge, resolve (spec 025) · mobile 390",
       "x": 3520,
-      "y": 1119924,
+      "y": 1155732,
       "w": 390,
       "h": 10000
     },
@@ -1876,7 +1876,7 @@
       "file": "florist-days-desktop.dc.html",
       "title": "Florist · Your days: next 60 days, booked and capacity, busy days, per-date number and days off; en, de, pl (spec 024) · desktop 1440",
       "x": 0,
-      "y": 1149751,
+      "y": 1185559,
       "w": 1440,
       "h": 8000
     },
@@ -1884,7 +1884,7 @@
       "file": "florist-days-mobile.dc.html",
       "title": "Florist · Your days: next 60 days, booked and capacity, busy days, per-date number and days off; en, de, pl (spec 024) · mobile 390",
       "x": 1520,
-      "y": 1151881,
+      "y": 1187689,
       "w": 390,
       "h": 15000
     },
@@ -1892,7 +1892,7 @@
       "file": "admin-country-calendar-desktop.dc.html",
       "title": "Admin · country delivery calendar: month grid, florist breakdown, row editor, caps, Suggest peak days (spec 024) · desktop 1440",
       "x": 0,
-      "y": 1165151,
+      "y": 1200959,
       "w": 1440,
       "h": 6500
     },
@@ -1900,7 +1900,7 @@
       "file": "admin-country-calendar-mobile.dc.html",
       "title": "Admin · country delivery calendar: month grid, florist breakdown, row editor, caps, Suggest peak days (spec 024) · mobile 390",
       "x": 1520,
-      "y": 1167281,
+      "y": 1203089,
       "w": 390,
       "h": 11000
     },
@@ -1908,7 +1908,7 @@
       "file": "admin-florist-capacity-desktop.dc.html",
       "title": "Admin · florist capacity tab: next 60 days booked against capacity, per-date numbers, days off, usual number, read only (spec 024) · desktop 1440",
       "x": 0,
-      "y": 1186951,
+      "y": 1222759,
       "w": 1440,
       "h": 8000
     },
@@ -1916,7 +1916,7 @@
       "file": "admin-florist-capacity-mobile.dc.html",
       "title": "Admin · florist capacity tab: next 60 days booked against capacity, per-date numbers, days off, usual number, read only (spec 024) · mobile 390",
       "x": 1520,
-      "y": 1189081,
+      "y": 1224889,
       "w": 390,
       "h": 12000
     },
@@ -1924,7 +1924,7 @@
       "file": "admin-translations-desktop.dc.html",
       "title": "Admin · translations queue: per language and kind, source beside text, Approve and Request change (spec 012b, TASK-303) · desktop 1440",
       "x": 0,
-      "y": 1176551,
+      "y": 1212359,
       "w": 1440,
       "h": 5500
     },
@@ -1932,7 +1932,7 @@
       "file": "admin-translations-mobile.dc.html",
       "title": "Admin · translations queue: per language and kind, source beside text, Approve and Request change (spec 012b, TASK-303) · mobile 390",
       "x": 1520,
-      "y": 1178681,
+      "y": 1214489,
       "w": 390,
       "h": 10000
     },
@@ -1940,7 +1940,7 @@
       "file": "admin-country-edit-desktop.dc.html",
       "title": "Admin · country edit: delivery operations and the guide switch, live confirm step, schema errors per field (spec 012b slice B, TASK-305) · desktop 1440",
       "x": 0,
-      "y": 1199351,
+      "y": 1235159,
       "w": 1440,
       "h": 7500
     },
@@ -1948,7 +1948,7 @@
       "file": "admin-country-edit-mobile.dc.html",
       "title": "Admin · country edit: delivery operations and the guide switch, live confirm step, schema errors per field (spec 012b slice B, TASK-305) · mobile 390",
       "x": 1520,
-      "y": 1201481,
+      "y": 1237289,
       "w": 390,
       "h": 15000
     },
@@ -1972,7 +1972,7 @@
       "file": "country-shop-tablet-768.dc.html",
       "title": "Country shop root · tablet 768 · the 768 to 1279 band as built (spec 004 A-orchestrator-2026-12-09a, PR 701)",
       "x": 1990,
-      "y": 88846,
+      "y": 118240,
       "w": 768,
       "h": 7056
     },
@@ -1980,7 +1980,7 @@
       "file": "country-shop-tablet-1024.dc.html",
       "title": "Country shop root · tablet 1024 · the 768 to 1279 band as built (spec 004 A-orchestrator-2026-12-09a, PR 701)",
       "x": 2838,
-      "y": 88846,
+      "y": 118240,
       "w": 1024,
       "h": 6432
     }
@@ -2003,623 +2003,623 @@
     {
       "id": "wf-chrome-v2",
       "x": 0,
-      "y": 22501,
+      "y": 29531,
       "w": 1200,
       "text": "Chrome · v2 — notice bar, header and footer, every control a link to a real page or absent (spec 004 §14 A20, spec 008 §14 A14)."
     },
     {
       "id": "wf-locale-chooser",
       "x": 0,
-      "y": 52032,
+      "y": 60887,
       "w": 1200,
       "text": "Locale chooser — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-all-destinations",
       "x": 0,
-      "y": 60736,
+      "y": 74898,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. All destinations hub — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-corridor-country",
       "x": 0,
-      "y": 68223,
+      "y": 94388,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Country page · live and guide — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-country-shop",
       "x": 0,
-      "y": 90746,
+      "y": 120140,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Country shop root — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-country-category",
       "x": 0,
-      "y": 118536,
+      "y": 147930,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Country category — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-country-occasion",
       "x": 0,
-      "y": 139722,
+      "y": 169116,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Country occasion — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-product",
       "x": 0,
-      "y": 157704,
+      "y": 187098,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Product page — desktop 1440 and mobile 390. Spec 009's design round: the three data-driven picker states (unavailable everywhere today, preview for the 16 October demo, live from Phase 1), the fee on every date chip before it is chosen, the absolute cutoff in the recipient's own zone, the holiday and occasion markers, no-photo as the common case, stale FX, the single-tier selector, the sticky mobile summary, and the honest sentence where a CTA would be."
     },
     {
       "id": "wf-checkout",
       "x": 0,
-      "y": 203153,
+      "y": 232547,
       "w": 1200,
       "text": "Checkout · three steps — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-confirmation",
       "x": 0,
-      "y": 301936,
+      "y": 331330,
       "w": 1200,
       "text": "Order confirmation — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-track-order",
       "x": 0,
-      "y": 327098,
+      "y": 356492,
       "w": 1200,
       "text": "Track order — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-category-hub",
       "x": 0,
-      "y": 416368,
+      "y": 445762,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Category hub · no destination — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-occasion-hub",
       "x": 0,
-      "y": 430286,
+      "y": 459680,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Occasion hub — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-occasions-index",
       "x": 0,
-      "y": 446654,
+      "y": 482462,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. Occasions index — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-how-it-works",
       "x": 0,
-      "y": 453835,
+      "y": 489643,
       "w": 1200,
       "text": "v2 (2026-10-04, spec 041): redrawn in the letter-home look, text only (no photograph exists for these pages), every state annotated. How it works — desktop 1440 and mobile 390. The four steps, why we work this way, what we promise and do not; the not-open line under the H1."
     },
     {
       "id": "wf-guarantee-and-delivery",
       "x": 0,
-      "y": 461575,
+      "y": 497383,
       "w": 1200,
       "text": "v2 (2026-10-04, spec 041): redrawn in the letter-home look, text only (no photograph exists for these pages), every state annotated. Our guarantee and Delivery and payment — two trust pages on one template, desktop 1440 and mobile 390: the fresh-flower promise (72 hours, no number of days), the seven-country table with each state, no payment method until one is available."
     },
     {
       "id": "wf-help-and-contact",
       "x": 0,
-      "y": 472960,
+      "y": 508768,
       "w": 1200,
       "text": "v2 (2026-10-04, spec 041): redrawn in the letter-home look, text only (no photograph exists for these pages), every state annotated. Help and contact — desktop 1440 and mobile 390. Contact first (phone, WhatsApp, the 24/7 line; no email until the mailbox exists), then twelve questions as visible headings. Replaces about-contact-help-*."
     },
     {
       "id": "wf-about",
       "x": 0,
-      "y": 482706,
+      "y": 518514,
       "w": 1200,
       "text": "v2 (2026-10-04, spec 041): redrawn in the letter-home look, text only (no photograph exists for these pages), every state annotated. About us — desktop 1440 and mobile 390. Who runs it (the founder's name) and the company block before registration: no address, the not-registered sentence."
     },
     {
       "id": "wf-for-florists",
       "x": 0,
-      "y": 489095,
+      "y": 524903,
       "w": 1200,
       "text": "For florists — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-legal-template",
       "x": 0,
-      "y": 506296,
+      "y": 542104,
       "w": 1200,
       "text": "v2 (2026-10-04, spec 041): redrawn in the letter-home look, text only (no photograph exists for these pages), every state annotated. Legal document template — desktop 1440 and mobile 390, drawn with Withdrawal and refunds (not in force). Version header, draft lines, contents, change log; the imprint and the gated documents as states. The document text is spec 041 batch 2, so it is slotted."
     },
     {
       "id": "wf-cookies",
       "x": 0,
-      "y": 514821,
+      "y": 550629,
       "w": 1200,
       "text": "v2 (2026-10-04, spec 041): redrawn in the letter-home look, text only (no photograph exists for these pages), every state annotated. Cookies — desktop 1440 and mobile 390. The register table from src/config/cookies.ts, Change cookie settings, and until the privacy notice exists the two interim sections; the consent banner's controller sentence as a state."
     },
     {
       "id": "wf-errors",
       "x": 0,
-      "y": 524590,
+      "y": 560398,
       "w": 1200,
       "text": "v2 (2026-10-03): redrawn in the letter-home look, real photographs, every state annotated. 404 · 410 · 500 — desktop 1440 and mobile 390. Reworked in round 2 against docs/design/benchmarks/ (see benchmarks/README.md for what this page type took and dropped)."
     },
     {
       "id": "wf-locale-popup",
       "x": 0,
-      "y": 55019,
+      "y": 63874,
       "w": 1200,
       "text": "Language popup (sweep 2026-10-04) — the founder's ruling replaces the / chooser with one fixed redirect to /en and this first-visit popup; the old “Would you rather read this page in English?” strip goes. Desktop card, 390 top sheet (ruling R10)."
     },
     {
       "id": "s011-walk",
       "x": 0,
-      "y": 527707,
+      "y": 563515,
       "w": 1400,
       "text": "Spec 011 (2026-10-05) · For florists: how an order reaches you (walkthrough). Desktop 1440 and mobile 390; the four screens are the real inbox components in phone frames. Founder copy pending."
     },
     {
       "id": "s011-apply",
       "x": 0,
-      "y": 534883,
+      "y": 570691,
       "w": 1400,
       "text": "Spec 011 · Apply and sent: the form (no upload, no bank details), what happens next, the notice at collection; errors, send failed, too many, form off, the sent page."
     },
     {
       "id": "s011-signin",
       "x": 0,
-      "y": 545490,
+      "y": 581298,
       "w": 1400,
       "text": "Spec 011 · Florist sign-in: the one email link on spec 012's shared core; request, check your email, confirm, expired, the email."
     },
     {
       "id": "s011-inbox",
       "x": 0,
-      "y": 550195,
+      "y": 586003,
       "w": 1400,
       "text": "Spec 011 · Florist inbox v0 (/demo/vendor-inbox on staging): list, every order stage with only the allowed action, the photo step. Phone first: minimal header, 56 px docked actions."
     },
     {
       "id": "s012-signin",
       "x": 0,
-      "y": 578920,
+      "y": 614728,
       "w": 1400,
       "text": "Spec 012 · Admin v0 · sign-in (shared core, admin instance). Every admin artboard: desktop-first and dense, works at 390. Founder copy pending; English only."
     },
     {
       "id": "s012-home",
       "x": 0,
-      "y": 583376,
+      "y": 619184,
       "w": 1400,
       "text": "Spec 012 · Admin · Today: three counters, navigation per role, zero state, 403 and 404."
     },
     {
       "id": "s012-orders",
       "x": 0,
-      "y": 589767,
+      "y": 625575,
       "w": 1400,
       "text": "Spec 012 · Admin · Orders (read only): filters, the 3 s live check and its pause, demo marker, new-arrival highlight, empty and filtered-empty."
     },
     {
       "id": "s012-order",
       "x": 0,
-      "y": 595161,
+      "y": 630969,
       "w": 1400,
       "text": "Spec 012 · Admin · One order: lines and VAT, recipient by role, the event timeline with raw payloads, assignments, payments. No action panel in v0 (spec 020)."
     },
     {
       "id": "s012-flags",
       "x": 0,
-      "y": 610814,
+      "y": 646622,
       "w": 1400,
       "text": "Spec 012 · Admin · Flags: checkout.open per country, checkout.demo_guard with the typed-key confirmation, an orphaned key."
     },
     {
       "id": "s012-partners",
       "x": 0,
-      "y": 614887,
+      "y": 650695,
       "w": 1400,
       "text": "Spec 012 · Admin · Florists: list by status."
     },
     {
       "id": "s012-partner",
       "x": 0,
-      "y": 623240,
+      "y": 659048,
       "w": 1400,
       "text": "Spec 012 · Admin · One florist: profile, terms, zones, days off, products and payouts; status with the missing conditions (Make active absent until all are met); demo florist."
     },
     {
       "id": "s012-apps",
       "x": 0,
-      "y": 638643,
+      "y": 674451,
       "w": 1400,
       "text": "Spec 012 · Admin · Applications: list, one application, mark contacted, convert, reject with a reason."
     },
     {
       "id": "s012-audit",
       "x": 0,
-      "y": 644601,
+      "y": 680409,
       "w": 1400,
       "text": "Spec 012 · Admin · Audit log: filters, before/after diff with masked values."
     },
     {
       "id": "s012-users",
       "x": 0,
-      "y": 647332,
+      "y": 683140,
       "w": 1400,
       "text": "Spec 012 · Admin · Users: roles, deactivate, your own last admin role."
     },
     {
       "id": "s016-email-layout",
       "x": 0,
-      "y": 650447,
+      "y": 686255,
       "w": 1400,
       "text": "Spec 016 · Emails · the layout: buyer, florist and founder frames, and the parts every template is built from."
     },
     {
       "id": "s016-email-buyer",
       "x": 0,
-      "y": 655442,
+      "y": 691250,
       "w": 1400,
       "text": "Spec 016 · Emails · buyer B1 to B8: we have your order (charged at once; B1 and B4 redrawn 2026-11-04: thanks first, “Your order terms” at the foot, two deliveries in one email; B4 photo first), being made, on its way, delivered with the photo, cancelled, refund, invoice and credit note. Plain text beside each."
     },
     {
       "id": "s016-email-florist",
       "x": 0,
-      "y": 682217,
+      "y": 718025,
       "w": 1400,
       "text": "Spec 016 · Emails · florist V1 to V5: offer, reminder, confirmed, stop, photo reminder. One-tap link; no recipient data."
     },
     {
       "id": "s016-email-founder",
       "x": 0,
-      "y": 695642,
+      "y": 731450,
       "w": 1400,
       "text": "Spec 016 · Emails · founder: the no-florist alert with the grace window, and the WhatsApp copies (offer and stop message) to paste."
     },
     {
       "id": "qa-2026-10-18-judgments",
       "x": 0,
-      "y": 711824,
+      "y": 747632,
       "w": 1400,
       "text": "TASK-252 · QA judgments of 2026-10-18, awaiting founder: cookie card placement, cookie settings length, the phone Menu, Esc, the phone Popular choices row, short screens, the listing card, static add-on rows. Answer each with one word (1A, 2B...)."
     },
     {
       "id": "wf-1019d",
       "x": 0,
-      "y": 735650,
+      "y": 771458,
       "w": 1200,
       "text": "Founder ruling 2026-10-19 (A-founder-2026-10-19d): no cookie banner while only essential cookies are set, the compact banner when analytics is on, the settings panel from the footer; the language popup's future slim one-line bar."
     },
     {
       "id": "s012b-head",
       "x": 0,
-      "y": 749570,
+      "y": 785378,
       "w": 1400,
       "text": "Spec 012b · Admin catalogue CMS, slice A (2026-10-20). Products, one product, price change, photos, photo review, countries, one country, publish; and the two flows. Every new string is a [slot] (dotted underline)."
     },
     {
       "id": "s012b-admin-products",
       "x": 0,
-      "y": 749690,
+      "y": 785498,
       "w": 1400,
       "text": "Spec 012b · Admin · Catalogue: every product with its text review per language, photos, Polish price, placeholder and waiting-to-publish chips; empty, filtered empty, backup warning. Dotted underline = [slot] copy."
     },
     {
       "id": "s012b-admin-product-edit",
       "x": 0,
-      "y": 755239,
+      "y": 791047,
       "w": 1400,
       "text": "Spec 012b · Admin · One product: details with the florist who makes it, sizes with the florist’s price, text per language with Approve, photos with alt text, prices, margin with the suggested price; every rule state."
     },
     {
       "id": "s012b-admin-price-change",
       "x": 0,
-      "y": 765091,
+      "y": 800899,
       "w": 1400,
       "text": "Spec 012b · Admin · Price change: type the all-in price, then see it in en, en-gb, de, pl, the per cent change, the 30-day lowest; the ±30 % warning, same-day refusal, florist’s share above 65 %, below the florist’s price."
     },
     {
       "id": "s012b-admin-media",
       "x": 0,
-      "y": 776384,
+      "y": 812192,
       "w": 1400,
       "text": "Spec 012b · Admin · Photos: the grid, upload with provenance by source (florist, AI, stock), progress, making sizes, every refusal."
     },
     {
       "id": "s012b-admin-media-review",
       "x": 0,
-      "y": 783201,
+      "y": 819009,
       "w": 1400,
       "text": "Spec 012b · Admin · One photo: the four checks, Approve or Reject through the ledger; approved, rejected, florist without terms, imported not re-read."
     },
     {
       "id": "s012b-admin-countries",
       "x": 0,
-      "y": 788470,
+      "y": 824278,
       "w": 1400,
       "text": "Spec 012b · Admin · Countries: status, first live, real florists, priced and buyable products, what the go-live check still needs. Operations editing is later (§13 Q16)."
     },
     {
       "id": "s012b-admin-country-detail",
       "x": 0,
-      "y": 791446,
+      "y": 827254,
       "w": 1400,
       "text": "Spec 012b · Admin · One country: the go-live check with named reasons, Go live with the typed code, live with what no longer holds, back to demo."
     },
     {
       "id": "s012b-admin-publish",
       "x": 0,
-      "y": 799336,
+      "y": 835144,
       "w": 1400,
       "text": "Spec 012b · Admin · Publish: pages added and removed per language, one Publish button, building, live and checked, failed, timed out, daily limit, indexable removals refused, Railway only."
     },
     {
       "id": "s044-blog",
       "x": 0,
-      "y": 809038,
+      "y": 844846,
       "w": 1400,
       "text": "Spec 044 · Blog index and blog post, desktop 1440 and mobile 390 (2026-10-21): posts written and approved in admin. Index: a ruled list newest first, no lead story. Post: byline, Published and Updated, the not-open line, cover and AI note, excerpt, the body subset, one end link to the guide of the first country tag. Replaces the round 2 shared pair."
     },
     {
       "id": "s044-admin-blog",
       "x": 0,
-      "y": 816836,
+      "y": 852644,
       "w": 1400,
       "text": "Spec 044 · Admin · One blog post: write with the checks card, insert a link to our pages, preview, approve the exact text, Publish post (a rebuild), live and checked, edit by revision and Publish changes (no rebuild), unpublish. The preview is a state of this page."
     },
     {
       "id": "s044-admin-blog-list",
       "x": 0,
-      "y": 834308,
+      "y": 870116,
       "w": 1400,
       "text": "Spec 044 · Admin · Blog posts: every post with its status chip (draft, awaiting approval, published, changes waiting, unpublished), filtered by status and country, empty."
     },
     {
       "id": "s044-admin-blog-authors",
       "x": 0,
-      "y": 838676,
+      "y": 874484,
       "w": 1400,
       "text": "Spec 044 · Admin · Blog authors: real people who agreed to be named, their own-name confirmation (theirs alone), a name change clearing it, withdrawal unpublishing their posts; public author pages by number from slice B."
     },
     {
       "id": "basket-accounts-2026-10-22",
       "x": 0,
-      "y": 341001,
+      "y": 370395,
       "w": 1400,
       "text": "Basket and customer accounts, 2026-10-22 (spec 010 and spec 018, A-founder-2026-10-22): the basket page, the account pages and the two account emails. The basket's checkout, confirmation, product and header changes are the 2026-10-22 sections at the foot of those artboards."
     },
     {
       "id": "wf-commerce-2026-10-24a",
       "x": 0,
-      "y": 845412,
+      "y": 881220,
       "w": 1400,
       "text": "Commerce structure (spec 004 A-founder-2026-10-24a, 2026-10-24): the new page types of the chooser route, the not-available and not-live pages, and the admin coverage matrix. The home, chrome, hubs, listings, product page and components carry the same amendment in a section at the top of their own artboards."
     },
     {
       "id": "s030b-finance-overview",
       "x": 0,
-      "y": 863499,
+      "y": 899307,
       "w": 1400,
       "text": "Spec 030b · Admin · Finance: the founder's Monday page. Range and basis, live or test, the Accountant to confirm banner, one statement of totals from gross to margin with one rates-used line, by country, by florist, VAT estimate, final and provisional counts, owed and paid, three CSVs."
     },
     {
       "id": "s030b-finance-orders",
       "x": 0,
-      "y": 872253,
+      "y": 908061,
       "w": 1400,
       "text": "Spec 030b · Admin · Order figures: one row per paid order with its rates (ECB and Stripe, with dates), status and reasons; filters; empty; rate missing; the F2 split charge."
     },
     {
       "id": "s030b-partner-prices",
       "x": 0,
-      "y": 877152,
+      "y": 912960,
       "w": 1400,
       "text": "Spec 030b · Admin · A florist's Prices tab: every bouquet and size with the florist price, retail, VAT, net and margin from spec 012b's margin view; add-ons not priced; price history."
     },
     {
       "id": "s030b-partner-money",
       "x": 0,
-      "y": 883345,
+      "y": 919153,
       "w": 1400,
       "text": "Spec 030b · Admin · A florist's Money tab: sales to margin for the range, what we owe now, earned awaiting photo, open adjustments, statements paid."
     },
     {
       "id": "s030b-partner-relationship",
       "x": 0,
-      "y": 888642,
+      "y": 924450,
       "w": 1400,
       "text": "Spec 030b · Admin · A florist's Relationship tab: standing, contact, notes with their dialogs, the contact log with follow-ups, the minimisation hint and the refused-text error."
     },
     {
       "id": "s030b-partner-contracts",
       "x": 0,
-      "y": 898857,
+      "y": 934665,
       "w": 1400,
       "text": "Spec 030b amendment (awaiting approval of its defaults) · Admin · A florist's Contracts tab: agreement, addendum and annexes with versions, upload with its refusals, edit, withdraw inside 7 days, flags."
     },
     {
       "id": "s030b-product-edit-made-by",
       "x": 0,
-      "y": 911358,
+      "y": 947166,
       "w": 1400,
       "text": "Spec 030b amendment (awaiting approval of its defaults) · Admin · A bouquet's Made by tab: every florist who makes it, per size, with price, shown price, margin, coverage, sale per country and origin."
     },
     {
       "id": "s030b-supply",
       "x": 0,
-      "y": 917111,
+      "y": 952919,
       "w": 1400,
       "text": "Spec 030b amendment (awaiting approval of its defaults) · Admin · Supply: bouquets by florists per country, with the flags no active florist, only one florist, unpriced, share above 65%, price spread."
     },
     {
       "id": "s030b-florist-bouquets",
       "x": 0,
-      "y": 921487,
+      "y": 957295,
       "w": 1400,
       "text": "Spec 030b amendment (awaiting approval of its defaults) · Florist · My bouquets: the florist's own bouquets, the amount they receive and each state, in Polish; read only."
     },
     {
       "id": "s012b-a2-head",
       "x": 0,
-      "y": 928653,
+      "y": 964461,
       "w": 1400,
       "text": "Spec 012b · slice A.2, bulk upload (2026-10-21, founder “bulk defaults”). One florist's bouquets, sizes, text and prices from one CSV or Excel file: template or their current list, upload, check every row, a reason per warning, Apply all or nothing, photos by file name."
     },
     {
       "id": "s012b-admin-catalogue-import",
       "x": 0,
-      "y": 928773,
+      "y": 964581,
       "w": 1400,
       "text": "Spec 012b · Admin · Catalogue import: upload, check with errors (Apply absent), ready with reasons, applied report, photo step; refused files, changed since the check, expired, applied twice."
     },
     {
       "id": "s045-search",
       "x": 0,
-      "y": 944036,
+      "y": 979844,
       "w": 1400,
       "text": "Spec 045 · Site search: the results page (results, Pages links, no results with Did you mean, too short, empty, rate limited, date hides some, destination not chosen) in the PR 372 header and the PR 347 listing head. The search field and its suggestions combobox are on system/components.dc.html."
     },
     {
       "id": "s030a-payouts",
       "x": 0,
-      "y": 973739,
+      "y": 1009547,
       "w": 1400,
       "text": "Spec 030a · Admin · Payouts: the five groups (open, ready to send, sent, exported, paid), open adjustments, delivered without a photo, the Wise export selection, every empty state and dialog."
     },
     {
       "id": "s030a-payout",
       "x": 0,
-      "y": 982662,
+      "y": 1018470,
       "w": 1400,
       "text": "Spec 030a · Admin · One payout: lines with a review flag, add a line, each refusal of Send statement as text, sent with the PDF, exported, paid."
     },
     {
       "id": "s030a-export",
       "x": 0,
-      "y": 989813,
+      "y": 1025621,
       "w": 1400,
       "text": "Spec 030a · Admin · One Wise export: rows, the total per currency, download, mark paid, cancel; and the florist payout statement PDF (A4)."
     },
     {
       "id": "s022a-form",
       "x": 0,
-      "y": 995620,
+      "y": 1031428,
       "w": 1400,
       "text": "Spec 022a · The review form: preselected star, every state (no star, keyboard, missing rating, too long, sending, thanks, already received, expired or not found, opt-out)."
     },
     {
       "id": "s022a-page",
       "x": 0,
-      "y": 1003462,
+      "y": 1039270,
       "w": 1400,
       "text": "Spec 022a · The reviews page: summary, star filter, cards, pages, withheld and reply cards, the 404 and noindex rules. Placeholders only: no review exists yet."
     },
     {
       "id": "s022a-admin",
       "x": 0,
-      "y": 1011174,
+      "y": 1046982,
       "w": 1400,
       "text": "Spec 022a · Admin · Reviews: the queue with the exit metric, one review with publish, publish without text, remove, reply, and their states."
     },
     {
       "id": "s020a-head",
       "x": 0,
-      "y": 1019473,
+      "y": 1055281,
       "w": 1400,
       "text": "Spec 020a · Admin order actions (2026-10-22). Spec 026a (florist sign-in on the live site) changes the Florist inbox, Florist sign-in and One florist rows above."
     },
     {
       "id": "s020a-admin-order-actions",
       "x": 0,
-      "y": 1019593,
+      "y": 1055401,
       "w": 1400,
       "text": "Spec 020a · Admin · One order with its Actions: the panel for each status group (no florist with the auto-cancel time, before acceptance, accepted, paid, being made to delivered, cancelled with a failed refund, finished, abandoned with a payment, demo, ops, test), the refunds list, the emails list and the action history. Mobile: the sticky Actions bar and its sheet."
     },
     {
       "id": "s020a-admin-order-reroute",
       "x": 0,
-      "y": 1032615,
+      "y": 1068423,
       "w": 1400,
       "text": "Spec 020a · Admin · Reroute: the florists who can take the order, ranked, with “declined earlier” and “did not answer earlier”; pending, empty, refused (no longer eligible, order changed), done."
     },
     {
       "id": "s020a-admin-order-cancel",
       "x": 0,
-      "y": 1040281,
+      "y": 1076089,
       "w": 1400,
       "text": "Spec 020a · Admin · Cancel: the reason (three before acceptance, one after), the note, what happens with the buyer's sentence; Other without a note, refused, done."
     },
     {
       "id": "s020a-admin-order-refund",
       "x": 0,
-      "y": 1048569,
+      "y": 1084377,
       "w": 1400,
       "text": "Spec 020a · Admin · Refund in full and in part: MoneyInput with the suggestions, the seven reasons, every validation error, another refund first, not refundable, requested, done."
     },
     {
       "id": "s020a-admin-order-resend",
       "x": 0,
-      "y": 1063072,
+      "y": 1098880,
       "w": 1400,
       "text": "Spec 020a · Admin · Emails list and Resend: delivered, sent, bounced, queued, held, rate limited, not resendable with its reason, test order."
     },
     {
       "id": "growth-047-050",
       "x": 0,
-      "y": 1068898,
+      "y": 1104706,
       "w": 1400,
       "text": "Discount codes and referrals (specs 047, 050; 2026-10-24): admin codes and referrals, store credit, the saved-offer note and the referral journey. Checkout step 4, confirmation, basket and B1 carry their 2026-10-24 sections at the foot of their own artboards."
     },
     {
       "id": "growth-048-049",
       "x": 0,
-      "y": 1081859,
+      "y": 1117667,
       "w": 1400,
       "text": "Business gifting and monthly flowers (specs 048, 049; 2026-10-25): the business page, sent page and admin enquiries; the plan page, the plan checkout, plan status, the cancel page, the plan emails and admin; flows business-enquiry and monthly-flowers."
     },
     {
       "id": "growth-034",
       "x": 0,
-      "y": 1107598,
+      "y": 1143406,
       "w": 1400,
       "text": "Abandoned checkout (spec 034; 2026-10-25): the basket email R1, the link-ended and stop pages with the restored basket and the consent box, and admin basket emails. The components sheet gains its “Basket emails” group."
     },
     {
       "id": "risk-021",
       "x": 0,
-      "y": 1114357,
+      "y": 1150165,
       "w": 1400,
       "text": "Fraud pre-checks (spec 021; 2026-11-08): the admin risk review queue, one review with its three dialogs, and the order page Risk card; the checkout boards gain the step 3 email state and the step 4 tries-used-up state. The components sheet gains its “Risk review” group."
     },
     {
       "id": "feeds-046",
       "x": 0,
-      "y": 1129857,
+      "y": 1165665,
       "w": 1400,
       "text": "Google Merchant Center feeds (spec 046; 2026-12-01): the admin list of feeds with their address, gates, served and preview counts, exclusions and last check, and one feed with its preview items, exclusions and last 14 checks."
     },
     {
       "id": "alerts-025",
       "x": 0,
-      "y": 1139257,
+      "y": 1175065,
       "w": 1400,
       "text": "Founder alerts (spec 025; 2026-12-01): the admin alert log with filters, channel tiles, quiet hours and Send test alert, the go-live refusal on Flags, and one alert with its notification timeline, Acknowledge and Resolve."
     },
     {
       "id": "s012b-admin-country-edit",
       "x": 0,
-      "y": 1199257,
+      "y": 1235065,
       "w": 1400,
       "text": "Spec 012b slice B · Admin · Edit one country's delivery (time zone, same-day time, delivery days, Sundays) and its guide: confirm step for a live country, the schema's message per field, saved, guide blocked (TASK-305)."
     }

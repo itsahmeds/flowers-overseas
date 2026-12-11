@@ -2,11 +2,11 @@
   "artboards": [
     {
       "file": "buyer-journey.dc.html",
-      "title": "Buyer journey · home → demo order (010) and the pay branch (013, 018) · basket and account branches (2026-10-22)",
+      "title": "Spec 051 · destinations at 28 (top block) · Buyer journey · home → demo order (010) and the pay branch (013, 018) · basket and account branches (2026-10-22)",
       "x": 0,
       "y": 0,
       "w": 1440,
-      "h": 14486
+      "h": 14993
     },
     {
       "file": "florist-journey.dc.html",
@@ -68,7 +68,7 @@
       "file": "admin-florist-price-list.dc.html",
       "title": "Flow · a florist's price list · list → template → upload → check → reasons → apply → photos → approve → activate → publish (spec 012b A.2)",
       "x": 7600,
-      "y": 11547,
+      "y": 12054,
       "w": 1440,
       "h": 2575
     },
@@ -84,7 +84,7 @@
       "file": "referral.dc.html",
       "title": "Referral journey · share → friend's order → credit → next order (spec 050)",
       "x": 0,
-      "y": 14786,
+      "y": 15293,
       "w": 1440,
       "h": 1793
     },
@@ -92,7 +92,7 @@
       "file": "monthly-flowers.dc.html",
       "title": "Monthly flowers journey · choose, pay once, monthly orders, stop (spec 049)",
       "x": 0,
-      "y": 16873,
+      "y": 17380,
       "w": 1440,
       "h": 1804
     },
@@ -100,7 +100,7 @@
       "file": "business-enquiry.dc.html",
       "title": "Business enquiry journey · page, form, sent, the founder answers (spec 048)",
       "x": 1520,
-      "y": 17592,
+      "y": 18099,
       "w": 1440,
       "h": 917
     }
@@ -116,14 +116,14 @@
     {
       "id": "growth-047-050",
       "x": 0,
-      "y": 14692,
+      "y": 15199,
       "w": 1400,
       "text": "Discount codes and referrals (specs 047, 050; 2026-10-24): admin codes and referrals, store credit, the saved-offer note and the referral journey. Checkout step 4, confirmation, basket and B1 carry their 2026-10-24 sections at the foot of their own artboards."
     },
     {
       "id": "growth-048-049",
       "x": 0,
-      "y": 16779,
+      "y": 17286,
       "w": 1400,
       "text": "Business gifting and monthly flowers (specs 048, 049; 2026-10-25): the business enquiry journey and the monthly flowers journey."
     }
