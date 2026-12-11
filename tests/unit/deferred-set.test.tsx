@@ -207,6 +207,26 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
     );
   });
 
+  it("carries no code for markup no page renders: the retired home sentence and hero card (TASK-649)", () => {
+    // Motion 4's shimmer left with the sentence (TASK-386) and the hero card with the old home
+    // (TASK-543); their last lines rode in the after-paint chunk every page fetched.
+    const motions = code(byPath("src/modules/ui/motion/MotionIsland.tsx"));
+    for (const gone of [
+      "data-fo-sentence",
+      "data-fo-hero-card",
+      "data-fo-shimmer",
+    ]) {
+      expect(motions).not.toContain(gone);
+      expect(
+        ALL.filter(
+          (source) =>
+            /\.tsx$/u.test(source.path) && code(source.text).includes(gone),
+        ).map((source) => source.path),
+        gone,
+      ).toEqual([]);
+    }
+  });
+
   it("is the Menu enhancement's entry too: the Menu's Esc is in the motion module and in no other client module", () => {
     const motions = byPath("src/modules/ui/motion/MotionIsland.tsx");
     // The Esc handler: the key, and the open Menus it closes.

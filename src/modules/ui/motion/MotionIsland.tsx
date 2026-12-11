@@ -36,12 +36,13 @@
  *  - **The header panels' hover and dismissal** (spec 004 §14 A-founder-2026-10-24a item 5, AC-101;
  *    TASK-384): `../layout/mega-hover.ts`. Hover intent opens a menu item's panel for a mouse;
  *    `Esc`, focus leaving and a click outside close any panel of the group, the selector's too.
- *  - **Motion 4, the sentence's shimmer.** 800 ms after load, once, unless the form was touched.
+ *  - **Motion 4, the sentence's shimmer**, retired with the sentence (TASK-386); its last lines
+ *    here, which looked for a `form[data-fo-sentence]` no page renders, left with TASK-649.
  *  - **The open phone Menu** (spec 004 §14 A-founder-2026-10-19c clause 3, AC-47; TASK-282). A tap
  *    on its scrim closes it; `Tab` and `Shift+Tab` keep focus inside it and its summary. On the
- *    page that holds `#send` (the home), Send flowers closes it and, at every
- *    width, Send flowers scrolls the sentence letter in below the sticky header and moves focus to
- *    its first choice instead of jumping to the anchor. With the module not loaded, the `<details>`
+ *    page that holds `#send` (the home), Send flowers closes it and, at every width, scrolls the
+ *    home's picker in below the sticky header and moves focus to its first choice instead of
+ *    jumping to the anchor. With the module not loaded, the `<details>`
  *    and the `#send` link work natively (the scrim is not drawn without it, `globals.css`).
  *  - **Motion 10's close half and `Esc`** for the phone Menu (spec 004 AC-47; was `MenuEscape`,
  *    TASK-195; the close, TASK-283). A click on an open Menu's summary, or `Esc` (focus back on
@@ -100,7 +101,6 @@ export function MotionIsland(): null {
     const closing = "data-fo-closing";
     const openMenu = "details[data-fo-menu][open]";
     let timer = 0;
-    let touched = false;
     // Motion 14 (spec 042 §5.3.1; TASK-307): the card a plain click activated, for `pageswap`.
     const morph = interactions.morph ? armMorph(d) : undefined;
 
@@ -132,7 +132,7 @@ export function MotionIsland(): null {
         return;
       }
       const link = target.closest?.("a");
-      // Send flowers on the home: the Menu closes, the letter comes in under the header and its
+      // Send flowers on the home: the Menu closes, the picker comes in under the header and its
       // first choice takes focus (with its ring) rather than the page jumping to the anchor. On any
       // other page it is a link to the home's `#send`: the next document replaces this one, and the
       // open Menu holds motion 3's pending bloom on it until then.
@@ -144,16 +144,13 @@ export function MotionIsland(): null {
             close(menu);
           }
           event.preventDefault();
-          const card = form.closest("[data-fo-hero-card]");
-          const letter =
-            card && getComputedStyle(card).display !== "contents" ? card : form;
           const header = d.querySelector("[data-fo-header]");
           const under =
             header && getComputedStyle(header).position === "sticky"
               ? header.getBoundingClientRect().height
               : 0;
           scrollTo({
-            top: scrollY + letter.getBoundingClientRect().top - under - 16,
+            top: scrollY + form.getBoundingClientRect().top - under - 16,
           });
           form.querySelector<HTMLElement>("select,input,button")?.focus({
             preventScroll: true,
@@ -250,16 +247,6 @@ export function MotionIsland(): null {
         }
       }
     });
-
-    const sentence = d.querySelector("form[data-fo-sentence]");
-    if (sentence) {
-      for (const type of ["pointerdown", "focusin", "keydown"]) {
-        sentence.addEventListener(type, () => (touched = true));
-      }
-      setTimeout(() => {
-        if (!touched) sentence.setAttribute("data-fo-shimmer", "");
-      }, 800);
-    }
 
     root.setAttribute("data-fo-motion", "");
     const observer = new IntersectionObserver((entries) => {

@@ -4,6 +4,9 @@
  * what the barrel refuses. Its import graph (no zod, no locale registry) is
  * `tests/unit/client-message-graph.test.ts`'s.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { CURRENCY_EXPONENTS_CLIENT } from "../../src/config/currencies-client.data.ts";
@@ -78,5 +81,33 @@ describe("the client formatMoney renders what the barrel renders", () => {
     expect(() =>
       clientFormatMoney({ amountMinor: 4590, currency: "EUR" }, "fr"),
     ).toThrow();
+  });
+});
+
+describe("client.ts is re-exports only, so the countdown loads no money formatter (TASK-649)", () => {
+  const read = (path: string): string =>
+    readFileSync(join(import.meta.dirname, "../..", path), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//gu, "")
+      .replace(/(^|[^:])\/\/.*$/gmu, "$1");
+
+  it("holds no statement but `export … from`", () => {
+    const statements = read("src/modules/i18n/client.ts")
+      .split(";")
+      .map((statement) => statement.trim())
+      .filter((statement) => statement !== "");
+    expect(statements.length).toBeGreaterThan(0);
+    for (const statement of statements) {
+      expect(statement).toMatch(
+        /^export (?:type )?\{[^}]*\} from "\.\/[\w-]+\.ts"$/u,
+      );
+    }
+  });
+
+  it("formatDuration's own file reaches neither the money formatter nor the currency table", () => {
+    const duration = read("src/modules/i18n/client-duration.ts");
+    expect(duration).toMatch(/export function formatDuration\(/u);
+    expect(duration).not.toMatch(
+      /money-format|currencies-client|client-money/u,
+    );
   });
 });
