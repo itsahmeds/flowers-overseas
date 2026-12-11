@@ -312,12 +312,6 @@ for (const url of POLAND_PDPS) {
       before.shifts,
       "[data-fo-pdp-buy] form",
     );
-    // TEMPORARY (TASK-652 evidence run, removed before ready): every shift in the form from the
-    // first paint, named.
-    const all = await shiftsSince(page, 0, "[data-fo-pdp-buy] form");
-    expect
-      .soft(all.total, `FROM FIRST PAINT\n${all.described.join("\n")}`)
-      .toBe(0);
     expect(moved.total, moved.described.join("\n")).toBe(0);
     expect(box.height).toBe(110);
     expect(box.clipped, "the sample fits its four lines in Caveat").toBe(false);
