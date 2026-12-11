@@ -128,9 +128,21 @@
         "reason": "name"
       },
       {
+        "key": "destinations.mt.name",
+        "reason": "name"
+      },
+      {
         "key": "destinations.pl.cities",
         "reason": "name",
         "note": "Polish city names as the cities write them"
+      },
+      {
+        "key": "destinations.pt.in",
+        "reason": "name"
+      },
+      {
+        "key": "destinations.pt.name",
+        "reason": "name"
       },
       {
         "key": "destinationsHub.regionLabel",
@@ -282,6 +294,18 @@
       },
       {
         "key": "company.support.whatsapp",
+        "reason": "name"
+      },
+      {
+        "key": "destinations.at.name",
+        "reason": "name"
+      },
+      {
+        "key": "destinations.ee.name",
+        "reason": "name"
+      },
+      {
+        "key": "destinations.mt.name",
         "reason": "name"
       },
       {

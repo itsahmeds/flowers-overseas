@@ -1015,21 +1015,89 @@
     }
   },
   "destinations": {
+    "at": {
+      "in": "w Austrii",
+      "name": "Austria"
+    },
+    "be": {
+      "in": "w Belgii",
+      "name": "Belgia"
+    },
+    "bg": {
+      "in": "w Bułgarii",
+      "name": "Bułgaria"
+    },
+    "cy": {
+      "in": "na Cyprze",
+      "name": "Cypr"
+    },
+    "cz": {
+      "in": "w Czechach",
+      "name": "Czechy"
+    },
     "de": {
       "in": "w Niemczech",
       "name": "Niemcy"
+    },
+    "dk": {
+      "in": "w Danii",
+      "name": "Dania"
+    },
+    "ee": {
+      "in": "w Estonii",
+      "name": "Estonia"
     },
     "es": {
       "in": "w Hiszpanii",
       "name": "Hiszpania"
     },
+    "fi": {
+      "in": "w Finlandii",
+      "name": "Finlandia"
+    },
     "fr": {
       "in": "we Francji",
       "name": "Francja"
     },
+    "gb": {
+      "in": "w Wielkiej Brytanii",
+      "name": "Wielka Brytania"
+    },
+    "gr": {
+      "in": "w Grecji",
+      "name": "Grecja"
+    },
+    "hr": {
+      "in": "w Chorwacji",
+      "name": "Chorwacja"
+    },
+    "hu": {
+      "in": "na Węgrzech",
+      "name": "Węgry"
+    },
+    "ie": {
+      "in": "w Irlandii",
+      "name": "Irlandia"
+    },
     "it": {
       "in": "we Włoszech",
       "name": "Włochy"
+    },
+    "lt": {
+      "in": "na Litwie",
+      "name": "Litwa"
+    },
+    "lu": {
+      "in": "w Luksemburgu",
+      "name": "Luksemburg"
+    },
+    "lv": {
+      "in": "na Łotwie",
+      "name": "Łotwa"
+    },
+    "mt": {
+      "in": "na Malcie",
+      "name": "Malta"
     },
     "nl": {
       "in": "w Holandii",
@@ -1040,13 +1108,30 @@
       "in": "w Polsce",
       "name": "Polska"
     },
+    "pt": {
+      "in": "w Portugalii",
+      "name": "Portugalia"
+    },
     "ro": {
       "in": "w Rumunii",
       "name": "Rumunia"
     },
+    "se": {
+      "in": "w Szwecji",
+      "name": "Szwecja"
+    },
+    "si": {
+      "in": "w Słowenii",
+      "name": "Słowenia"
+    },
+    "sk": {
+      "in": "na Słowacji",
+      "name": "Słowacja"
+    },
     "state": {
       "deliveringNow": "Dostarczamy",
-      "guideNotDelivering": "Zamówienia wkrótce"
+      "guideNotDelivering": "Zamówienia wkrótce",
+      "waitingList": "Lista oczekujących otwarta"
     }
   },
   "destinationsHub": {
@@ -1057,9 +1142,10 @@
     "phoneIntro": "{count, plural, one {# kraj z przewodnikiem, który napisaliśmy sami} few {# kraje, każdy z przewodnikiem, który napisaliśmy sami} many {# krajów, każdy z przewodnikiem, który napisaliśmy sami} other {# kraju, każdy z przewodnikiem, który napisaliśmy sami}}.",
     "readGuide": "Czytaj przewodnik →",
     "region": {
-      "centralEurope": "Europa Środkowa",
-      "southEasternEurope": "Europa Południowo-Wschodnia",
-      "westernSouthernEurope": "Europa Zachodnia i Południowa"
+      "centralEasternEurope": "Europa Środkowo-Wschodnia",
+      "northernEurope": "Europa Północna",
+      "southernEurope": "Europa Południowa",
+      "westernEurope": "Europa Zachodnia"
     },
     "regionLabel": "Region · {region}",
     "seoDescription": "{count, plural, one {# kraj z przewodnikiem, który napisaliśmy sami} few {# kraje, każdy z przewodnikiem, który napisaliśmy sami} many {# krajów, każdy z przewodnikiem, który napisaliśmy sami} other {# kraju, każdy z przewodnikiem, który napisaliśmy sami}}: co się daje, czego nigdy się nie daje i które daty liczą się tam w ciągu roku.",
