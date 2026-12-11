@@ -10,7 +10,9 @@
  *  - the price line's "Includes VAT and delivery" sat 12 px after the price on one line, so it
  *    moved by the difference between the two faces' widths of the price (6 px at 1280).
  * The chip now prints fixed lines, the weekday over the date (the `d1210` board's `.pv-day`), each
- * on one line; the inclusive text has a line of its own under the price.
+ * on one line; from `md` the inclusive text has a line of its own under the price, and below `md`
+ * (where the block sits at the sheet's end and a wider price moved its starting edge 7 px) the
+ * block's direction is opposite to the page's, so its starting edge is that fixed end.
  *
  * **The test makes the swap happen, in view, and counts from the first paint.** It holds every
  * Fraunces file at the network, opens the page in a viewport tall enough for the whole buy section
