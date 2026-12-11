@@ -38,10 +38,11 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-11: re-proved CI-1 on main 09a9d1e33 (the scope list had no `scripts`, `seed`, `db`, `content`, `messages`, `public`, `types`, root `*.ts` or `tsconfig.json`); six tests in `tests/unit/ci-workflow.test.ts` red (3 failed), path list widened to the whole read build context, green. Next: gates, PR, CI.
+- 2026-12-11: cheap gates green (typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check, tasks:check all exit 0); PR 875 ready with `ci:full`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR 875. CI-1 was real on main 09a9d1e33. The `container` scope list (`.github/workflows/ci.yml`, the `scope` step) named `src/lib` and `src/app/api/health` but not `scripts/` (`pnpm build` is `node scripts/build.ts`), `seed/`, `db/` (the Dockerfile copies `db/migrations` and three `scripts/db-*.ts` by name), `content/`, `messages/`, `public/`, `types/`, `tsconfig.json`, `pnpm-workspace.yaml`, `postcss.config.mjs`, or the root `*.ts` files that `next build` type-checks. The list is now the build context minus `.dockerignore` and minus 21 named root entries the build never reads (lint, format and commit tooling, Lighthouse, Renovate, Vercel, prose). Unit tests: 6 new in `tests/unit/ci-workflow.test.ts` ("container job rebuild scope"). Three were red on the old list, and each mutation (drop `scripts`, `db` or the workflow, or move a TypeScript entry to the unread list) turned at least one red. Cost: a pull request that touches `src/` now builds the image too (it skipped before), so the job's §14 A14 spend grows. Docs, specs, tests and tooling-only PRs still skip it. No build, Docker or Playwright ran locally.
