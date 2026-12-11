@@ -48,6 +48,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner two runs (down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 057 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const MIGRATIONS = resolve(import.meta.dirname, "../../db/migrations");
 const FORWARD = readdirSync(MIGRATIONS)
   .filter(
@@ -858,20 +869,24 @@ describe.skipIf(server.url === undefined)(
       await db.drop();
     });
 
-    it("migrates, rolls back and migrates again to the same catalogue", async () => {
-      expect(BEFORE < MY_VERSION).toBe(true);
-      const first = await readCatalogue(db.sql);
-      await locked(() => runner(db.url, ["--down", "--to", BEFORE]));
-      const [gone] = await db.sql<
-        { t: string | null }[]
-      >`SELECT to_regclass('public.ops_alert')::text AS t`;
-      expect(gone?.t).toBeNull();
-      const [flag] = await db.sql<
-        { n: number }[]
-      >`SELECT count(*)::int AS n FROM feature_flag WHERE key = 'alerts.push'`;
-      expect(flag?.n).toBe(0);
-      await locked(() => runner(db.url));
-      expect(await readCatalogue(db.sql)).toEqual(first);
-    });
+    it(
+      "migrates, rolls back and migrates again to the same catalogue",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        expect(BEFORE < MY_VERSION).toBe(true);
+        const first = await readCatalogue(db.sql);
+        await locked(() => runner(db.url, ["--down", "--to", BEFORE]));
+        const [gone] = await db.sql<
+          { t: string | null }[]
+        >`SELECT to_regclass('public.ops_alert')::text AS t`;
+        expect(gone?.t).toBeNull();
+        const [flag] = await db.sql<
+          { n: number }[]
+        >`SELECT count(*)::int AS n FROM feature_flag WHERE key = 'alerts.push'`;
+        expect(flag?.n).toBe(0);
+        await locked(() => runner(db.url));
+        expect(await readCatalogue(db.sql)).toEqual(first);
+      },
+    );
   },
 );

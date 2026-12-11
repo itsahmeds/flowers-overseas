@@ -19,6 +19,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The two migrate cases below run the real migration runner: one refused down; four runs (down, up, twice). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 702 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const BEFORE = "0064";
 
 async function objects(sql: Sql) {
@@ -122,45 +133,53 @@ describe.skipIf(server.url === undefined)(
                         VALUES ('resend', 'evt_resend_null', true, '{}'::jsonb)`;
     });
 
-    it("AC-27: the rollback refuses with a live Airwallex payment and changes nothing", async () => {
-      const live = await airwallexPayment(true);
-      const failure = await runner(scratch.url, [
-        "--down",
-        "--to",
-        BEFORE,
-      ]).then(
-        () => null,
-        (error: unknown) => String(error),
-      );
-      expect(failure).toContain("FALLBACK_ROLLBACK_LIVE_ROWS");
-      expect(await objects(scratch.sql)).toEqual(APPLIED);
-      const [row] = await scratch.sql<{ n: number }[]>`
-        SELECT count(*)::int AS n FROM payment WHERE id = ${live}`;
-      expect(row?.n).toBe(1);
-      await scratch.sql`DELETE FROM payment WHERE id = ${live}`;
-    });
-
-    it("AC-27: without live rows it rolls back to 0064's checks and applies again, twice", async () => {
-      const gone = {
-        payment:
-          "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text])))",
-        inbox:
-          "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'resend'::text])))",
-        fields: null,
-        stripe_fields:
-          "CHECK (((provider <> 'stripe'::text) OR ((livemode IS NOT NULL) AND (event_type IS NOT NULL))))",
-        flags: null,
-        index: null,
-      };
-      for (let round = 0; round < 2; round += 1) {
-        await runner(scratch.url, ["--down", "--to", BEFORE]);
-        expect(await objects(scratch.sql)).toEqual(gone);
-        const [left] = await scratch.sql<{ n: number }[]>`
-          SELECT count(*)::int AS n FROM payment WHERE provider = 'airwallex'`;
-        expect(left?.n).toBe(0);
-        await runner(scratch.url);
+    it(
+      "AC-27: the rollback refuses with a live Airwallex payment and changes nothing",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const live = await airwallexPayment(true);
+        const failure = await runner(scratch.url, [
+          "--down",
+          "--to",
+          BEFORE,
+        ]).then(
+          () => null,
+          (error: unknown) => String(error),
+        );
+        expect(failure).toContain("FALLBACK_ROLLBACK_LIVE_ROWS");
         expect(await objects(scratch.sql)).toEqual(APPLIED);
-      }
-    });
+        const [row] = await scratch.sql<{ n: number }[]>`
+        SELECT count(*)::int AS n FROM payment WHERE id = ${live}`;
+        expect(row?.n).toBe(1);
+        await scratch.sql`DELETE FROM payment WHERE id = ${live}`;
+      },
+    );
+
+    it(
+      "AC-27: without live rows it rolls back to 0064's checks and applies again, twice",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const gone = {
+          payment:
+            "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text])))",
+          inbox:
+            "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text, 'resend'::text])))",
+          fields: null,
+          stripe_fields:
+            "CHECK (((provider <> 'stripe'::text) OR ((livemode IS NOT NULL) AND (event_type IS NOT NULL))))",
+          flags: null,
+          index: null,
+        };
+        for (let round = 0; round < 2; round += 1) {
+          await runner(scratch.url, ["--down", "--to", BEFORE]);
+          expect(await objects(scratch.sql)).toEqual(gone);
+          const [left] = await scratch.sql<{ n: number }[]>`
+          SELECT count(*)::int AS n FROM payment WHERE provider = 'airwallex'`;
+          expect(left?.n).toBe(0);
+          await runner(scratch.url);
+          expect(await objects(scratch.sql)).toEqual(APPLIED);
+        }
+      },
+    );
   },
 );

@@ -40,11 +40,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on CI logs: run 48658066370 `referrals-credit-cap` "refuses over a stored 9 000 ... migrate, rollback, migrate" failed at 5002 ms; 1148 to 1676 ms on the six other runs read (48651012368, 48667773229, 48668365118, 48669790604, 48676483953, 48677522775). Swept the 7 logs plus a TypeScript AST scan of `tests/integration/*.test.ts` for cases that run the real migration runner with no timeout option: 14 cases in 12 files, all given `{ timeout: MIGRATE_WALK_TIMEOUT_MS }` (120 s) with the reason above the constant. Next: CI on the head.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #877, tests only. The finding is real: `referrals-credit-cap` "refuses over a stored 9 000 and changes nothing, then migrate, rollback, migrate" failed at 5002 ms on run 48658066370 and took 1148 to 1676 ms on the six other runs read, so the time is the queue for the runner lock behind another file's migrate, not the walk. The sweep (seven runs' integration logs plus an AST scan of `tests/integration/*.test.ts` for cases that run the real migration runner with no timeout option) found 14 such cases in 12 files; the slowest green one is `routing-notifications-migration` T-49 at 3283 ms, then `buyer-providers-migration` AC-71 at 3069 ms. Each now carries `{ timeout: MIGRATE_WALK_TIMEOUT_MS }`, 120 s, the runner's own limit for one child process (`support/scratch-db.ts`), with the reason documented above the constant; this follows TASK-641 (PR #863) and the existing `MIGRATION_ROUND_TRIP_MS = 120_000` in `checkout-draft-lines-migration` and `purchase-migration`. No assertion changed (`git diff -w` shows only the option, the constant and Prettier's re-wrap). Red before: run 48658066370. Green after: the CI integration job on the PR head, run id in the PR description. Nothing handed on; no local integration run (no database on this machine, by the work order).

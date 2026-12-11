@@ -45,6 +45,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner four runs (down to this migration, a refused down, a down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 2 170 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const MIGRATIONS = resolve(import.meta.dirname, "../../db/migrations");
 const FORWARD = readdirSync(MIGRATIONS)
   .filter(
@@ -920,27 +931,31 @@ describe.skipIf(server.url === undefined)(
       await db.drop();
     });
 
-    it("refuses with a live referral, then rolls back and migrates again cleanly", async () => {
-      expect(BEFORE < MY_VERSION).toBe(true);
-      const first = await readCatalogue(db.sql);
-      await db.sql.begin((tx) => world(tx));
-      // The refusal leaves the database at this migration; the later ones are rolled back first,
-      // so "nothing changed" is measured at this version (TASK-434: the rule held only while
-      // 0056 was the last migration).
-      await locked(() => runner(db.url, ["--down", "--to", MY_VERSION]));
-      const atMine = await readCatalogue(db.sql);
+    it(
+      "refuses with a live referral, then rolls back and migrates again cleanly",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        expect(BEFORE < MY_VERSION).toBe(true);
+        const first = await readCatalogue(db.sql);
+        await db.sql.begin((tx) => world(tx));
+        // The refusal leaves the database at this migration; the later ones are rolled back first,
+        // so "nothing changed" is measured at this version (TASK-434: the rule held only while
+        // 0056 was the last migration).
+        await locked(() => runner(db.url, ["--down", "--to", MY_VERSION]));
+        const atMine = await readCatalogue(db.sql);
 
-      expect(await down()).toContain("REFERRALS_ROLLBACK_LIVE_ROWS");
-      expect(await readCatalogue(db.sql)).toEqual(atMine);
+        expect(await down()).toContain("REFERRALS_ROLLBACK_LIVE_ROWS");
+        expect(await readCatalogue(db.sql)).toEqual(atMine);
 
-      await db.sql`DELETE FROM referral`;
-      expect(await down()).toBe("rolled back");
-      const [gone] = await db.sql<{ t: string | null }[]>`
+        await db.sql`DELETE FROM referral`;
+        expect(await down()).toBe("rolled back");
+        const [gone] = await db.sql<{ t: string | null }[]>`
         SELECT to_regclass('public.referral')::text AS t`;
-      expect(gone?.t).toBeNull();
+        expect(gone?.t).toBeNull();
 
-      await locked(() => runner(db.url));
-      expect(await readCatalogue(db.sql)).toEqual(first);
-    });
+        await locked(() => runner(db.url));
+        expect(await readCatalogue(db.sql)).toEqual(first);
+      },
+    );
   },
 );

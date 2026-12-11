@@ -24,6 +24,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner four runs (down, up, down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 3 069 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 /** Every migration below this one (TASK-483's `0058` is kept when it lands). */
 const BEFORE = "0058";
 
@@ -147,34 +158,38 @@ describe.skipIf(server.url === undefined)(
       });
     });
 
-    it("AC-71: rolls back (the accounts rows kept, the column gone) and applies again", async () => {
-      const [user] = await scratch.sql<{ id: string }[]>`
+    it(
+      "AC-71: rolls back (the accounts rows kept, the column gone) and applies again",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const [user] = await scratch.sql<{ id: string }[]>`
         INSERT INTO users (email) VALUES ('round-trip@example.com') RETURNING id`;
-      await scratch.sql`INSERT INTO accounts (user_id, type, provider, provider_account_id)
+        await scratch.sql`INSERT INTO accounts (user_id, type, provider, provider_account_id)
                         VALUES (${user?.id ?? ""}, 'oidc', 'google', 'sub-rt')`;
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      expect(await objects(scratch.sql)).toEqual({
-        linked_at: null,
-        pending: null,
-        claim: null,
-        rls: null,
-        flags: null,
-        retention: null,
-      });
-      const [kept] = await scratch.sql<{ n: number }[]>`
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        expect(await objects(scratch.sql)).toEqual({
+          linked_at: null,
+          pending: null,
+          claim: null,
+          rls: null,
+          flags: null,
+          retention: null,
+        });
+        const [kept] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM accounts WHERE provider_account_id = 'sub-rt'`;
-      expect(kept?.n).toBe(1);
-      await runner(scratch.url);
-      expect((await objects(scratch.sql))?.flags).toEqual([
-        { key: "auth.provider.apple", on: false },
-        { key: "auth.provider.google", on: false },
-      ]);
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      expect((await objects(scratch.sql))?.pending).toBeNull();
-      await runner(scratch.url);
-      expect((await objects(scratch.sql))?.linked_at).toBe(
-        "timestamp with time zone",
-      );
-    });
+        expect(kept?.n).toBe(1);
+        await runner(scratch.url);
+        expect((await objects(scratch.sql))?.flags).toEqual([
+          { key: "auth.provider.apple", on: false },
+          { key: "auth.provider.google", on: false },
+        ]);
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        expect((await objects(scratch.sql))?.pending).toBeNull();
+        await runner(scratch.url);
+        expect((await objects(scratch.sql))?.linked_at).toBe(
+          "timestamp with time zone",
+        );
+      },
+    );
   },
 );
