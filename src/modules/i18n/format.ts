@@ -415,6 +415,11 @@ export function formatMinorNumber(
  * of the exchange rate the artboards print. No weekday and no year: a rate is shown only while it
  * is under 48 hours old, so the year can never be ambiguous on the page.
  *
+ * `dayMonthShort` is `deliveryDate` without its weekday ("15 Dec", "15. Dez.", "15 gru", "Dec 15"),
+ * added by TASK-654 for the product page's date chip, which prints the weekday on a line of its
+ * own above it (`formatDateParts(…, "deliveryDate").weekday`) so neither line re-breaks when the
+ * display face swaps in.
+ *
  * `dayMonthTime` is the fifth, added by TASK-218 for spec 012's audit log (artboard
  * `admin-audit-desktop.dc.html`): the day, the short month and a 24-hour time ("5 Oct, 12:02"),
  * in the viewer's zone, which the column header names. Admin-only; no buyer page prints it.
@@ -444,6 +449,7 @@ export type DateStyle =
   | "deliveryDate"
   | "calendarDate"
   | "dayMonth"
+  | "dayMonthShort"
   | "dayMonthTime"
   | "dayMonthYear"
   | "dayMonthYearTime"
@@ -460,6 +466,7 @@ const DATE_STYLE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   short: { day: "2-digit", month: "2-digit", year: "numeric" },
   deliveryDate: { weekday: "short", day: "numeric", month: "short" },
   dayMonth: { day: "numeric", month: "long" },
+  dayMonthShort: { day: "numeric", month: "short" },
   monthName: { month: "long" },
   longDate: { day: "numeric", month: "long", year: "numeric" },
   dayMonthTime: {

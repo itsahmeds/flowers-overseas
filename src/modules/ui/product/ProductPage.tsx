@@ -341,16 +341,26 @@ export function ProductPage({
               <div className="col-span-full">{reviewsLine}</div>
             )}
             {/* The all-in price of the selected size and its inclusive text, and nothing else: no
-                equivalents here (A12 move 2, AC-31). Price shown = price charged. */}
+                equivalents here (A12 move 2, AC-31). Price shown = price charged.
+                Nothing in it moves when Fraunces swaps in for the metric-matched fallback, which
+                draws the price a few pixels narrower or wider (TASK-654, finding FONT-1):
+                 - from `md` the inclusive text has a line of its own under the price, where
+                   beside it the text moved by that difference;
+                 - below `md` the block sits at the sheet's end and its lines end there (the
+                   phone board's `.p2-top .pv-price`), so a change of the price's width moved
+                   the block's and the price's starting edge. Its direction is set opposite to
+                   the page's, so its start **is** that fixed end (a layout shift is measured
+                   from a box's starting edge); the inclusive text keeps the page's direction.
+                   The price is a `<bdi>`, so its characters keep their own order either way. */}
             {selectedPrice === undefined ? null : (
               <p
-                className="m-0 grid content-start justify-items-end gap-0 text-end md:flex md:flex-wrap md:items-baseline md:gap-x-[12px] md:gap-y-[4px] md:text-start"
+                className="m-0 grid content-start justify-items-start gap-0 text-start md:gap-y-[4px] ltr:max-md:[direction:rtl] rtl:max-md:[direction:ltr]"
                 data-fo-pdp-price
               >
                 <strong className="display num text-[26px] leading-none font-normal md:text-[30px]">
                   <bdi data-fo-tier-slot="price">{selectedPrice}</bdi>
                 </strong>
-                <span className="text-included max-w-[11ch] text-xs font-bold md:max-w-none md:text-sm">
+                <span className="text-included max-w-[11ch] text-xs font-bold max-md:text-end md:max-w-none md:text-sm ltr:max-md:[direction:ltr] rtl:max-md:[direction:rtl]">
                   {catalog("price.inclusive")}
                 </span>
               </p>

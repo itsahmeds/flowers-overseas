@@ -24,14 +24,15 @@
  *
  * An occasion observed on the day is marked with its own name (`catalog.facet.occasion.*`), on a
  * closed date too: an occasion is a fact about the destination's calendar, the closure is a fact
- * about us. No date literal exists here; the date is the view model's, formatted by `formatDate`.
+ * about us. No date literal exists here; the date is the view model's, formatted by `formatDate`
+ * and `formatDateParts`, and drawn as two fixed lines, the weekday over the day and month.
  */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 
 import { occasionByKey } from "@/config/catalogue/occasions.data";
 import type { ProductView } from "@/modules/catalog";
-import { formatDate, formatMoney } from "@/modules/i18n";
+import { formatDate, formatDateParts, formatMoney } from "@/modules/i18n";
 
 import { instantOf, localeOf, messageFor, zoneCity } from "./labels.ts";
 
@@ -142,6 +143,7 @@ export function DateChip({
   const code = localeOf(locale);
   const state = dateChipState(date);
   const chipId = `date-${date.date}`;
+  const day = instantOf(date.date);
   const shared = sharesNotice(date.reasonKey, pickerState);
   const outside =
     reasonId !== undefined && date.reasonKey !== undefined && !shared;
@@ -199,8 +201,28 @@ export function DateChip({
             ? { "aria-labelledby": `${chipId} ${reasonId}` }
             : {})}
       />
-      <b className="display text-h3-s leading-[1.15] font-normal">
-        {formatDate(instantOf(date.date), code, "deliveryDate", "UTC")}
+      {/* The date in fixed lines, the weekday over the day and month (the `d1210` board's
+          `.pv-day`; TASK-654, finding FONT-1): each line is one unbreakable line, so the swap
+          from the metric-matched fallback to Fraunces re-measures no line break and moves
+          nothing. One centred, balanced "Tue, 15 Dec" broke at a different place in each face.
+          The radio's name is the one `deliveryDate` string, read once; the two drawn lines are
+          hidden from it. */}
+      <span className="sr-only" data-fo-date-name>
+        {formatDate(day, code, "deliveryDate", "UTC")}
+      </span>
+      <span
+        aria-hidden="true"
+        className="block leading-[1.2] whitespace-nowrap"
+        data-fo-date-weekday
+      >
+        {formatDateParts(day, code, "UTC", "deliveryDate").weekday}
+      </span>
+      <b
+        aria-hidden="true"
+        className="display text-h3-s block leading-[1.15] font-normal whitespace-nowrap"
+        data-fo-date-day
+      >
+        {formatDate(day, code, "dayMonthShort", "UTC")}
       </b>
       {date.surcharge === undefined ? (
         state === "included" ? (
