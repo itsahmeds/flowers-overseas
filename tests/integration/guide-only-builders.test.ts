@@ -35,7 +35,6 @@ import {
   shopCountries,
 } from "../../src/modules/catalog/index.ts";
 import { hubView } from "../../src/modules/geo/index.ts";
-import { localePath } from "../../src/modules/i18n/index.ts";
 import { buildIndex } from "../../src/modules/search/build.ts";
 import { catalogSearchSource } from "../../src/modules/search/source.ts";
 import {
