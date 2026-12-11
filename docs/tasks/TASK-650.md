@@ -87,6 +87,24 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   change on the product photograph, a design call); (c) both. Neither is in this brief's files.
   Not improvised.
 
+- **2026-12-11 — option (c) step 2 cannot be done in this worktree, and would not be enough
+  (orchestrator, `open`).** Step 1 shipped and took Caveat off the first paint: CI run
+  `48838936134` on `510435f5` shows no Caveat request on any product page, and product LCP fell
+  from 2 151-2 182 ms to 2 065-2 089 ms (asserted 2 065-2 070); every other audited URL is under
+  2 000. Step 2's intermediate gallery width (721-750 w, the only rungs Lighthouse's 412 px ×
+  1.75 phone picks over 828 w) needs a new rung in `PHASE0_SLOT_WIDTHS.productHero`
+  (`seed/schema/variants.ts`), every product photograph re-derived (`pnpm media:variants`) and
+  uploaded to R2 (`scripts/media-upload.ts`), which needs R2 credentials and network that the work
+  order forbids. By this run's own fit (about 7 ms per KB of non-low-priority bytes before the
+  observed LCP) a 721-750 w AVIF saves 6-8 KB of the 828 w file's 31 764 B, about 45-55 ms:
+  2 020-2 045 ms, still red. **About 11 KB must go.** **Options:** (a) the 640 w rung that already
+  exists (about 19 KB, about −13 KB): only by a phone `sizes` of about 365 px for the gallery, so
+  DPR 1.75 picks 640 w while DPR 2 and 3 still pick 828 w; but `sizes` would then misdescribe the
+  box (a design and spec call, and visibly softer on DPR ≤ 1.75 phones); (b) the intermediate rung
+  plus about 5 KB more from elsewhere before LCP (the product's Fraunces 300 italic, 11 487 B,
+  VeryHigh, or CSS), with the derive and upload done by someone holding R2 access; (c) accept the
+  product pages at about 2 070 ms. Not improvised.
+
 ## Progress
 
 One line per coherent step, newest last, written by the agent doing the work and pushed with
@@ -116,24 +134,36 @@ here.
   idea's bytes; Brotli context alone moved idea 6 from 293 B to 341 B against its 300 B cap) and
   cap the wait on its own: 269 B JS (cap 270), 44 B CSS (cap 50); the island stays under 2 048 B.
   Next: CI's lighthouse on the product pages; step 2 only if still over 2 000 ms.
+- 2026-12-11: CI run `48838936134` on `510435f5`: step 1 works (no Caveat request on product
+  pages; product LCP 2 065-2 089 ms, was 2 151-2 182), `visual` and `a11y` green; the one e2e red
+  was `checkout-ui.spec.ts` reading the product card's face before it let Caveat in, fixed to
+  focus the field first. Step 2 escalated (above): R2 upload needed, and not enough alone.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-PR #879 (head `2d8cca38`, CI run `48805488609`: every job green but `lighthouse`, which fails only
-on the four product pages' LCP). **LH-4 closed:** the listing grid defers the photographs of its
-cards after the twelfth (`content-visibility: auto` on the photo box), so image transfer is
-135 498-135 526 B on `/en/poland/flowers` and `/en-gb/poland/flowers` (was 260 317-260 351 B;
-budget 204 800). **LH-3 closed on homes and listings** by option (A): the page's one `priority`
-image is served from this origin through the `/media/*` `afterFiles` rewrite (decision
-`docs/decisions/2026-12-11-lcp-image-site-origin.md`): `/en` 1 973-1 981, `/en-gb` 1 807-1 998,
-`/de` 1 955-1 963, `/pl` 1 958-1 977, `/en/poland/flowers` 1 922-1 952, `/en-gb/poland/flowers`
-1 920-2 038 (asserted 1 943), roses 1 784-1 966, mothers-day 1 797-1 862, search 1 816-1 904 ms.
-**Still red:** the four product pages, 2 148-2 182 ms, for the reason in Escalations (fonts and the
-828 w photograph, outside this brief). Tests: unit `product-card-deferred-photo.test.tsx` (9),
-`media-priority-site-origin.test.tsx` (8); e2e `listing-image-transfer.spec.ts` (4 per project),
-`media-delivery.spec.ts` updated; `tests/support/at-rest.ts` skips animations in skipped boxes; two
-listing visual specs settle and paint deferred boxes (`tests/visual/deferred-photos.css`). No local
-build, Playwright or Lighthouse was run; no build slot taken.
+PR #879. **LH-4 closed:** the listing grid defers the photographs of its cards after the twelfth
+(`content-visibility: auto` on the photo box), so image transfer is 135 514-135 526 B on
+`/en/poland/flowers` and `/en-gb/poland/flowers` (was 260 317-260 351 B; budget 204 800). **LH-3
+closed on homes and listings** by option (A), the page's one `priority` image served from this
+origin through the `/media/*` `afterFiles` rewrite (`docs/decisions/2026-12-11-lcp-image-site-
+origin.md`). CI run `48838936134` on `510435f5`: `/en` 1 971-1 992, `/en-gb` 1 962-1 982, `/de`
+1 969-1 983, `/pl` 1 974-2 000 (asserted under the budget), `/en/poland/flowers` 1 905-1 938,
+`/en-gb/poland/flowers` 1 937-1 949, roses 1 896-1 946, mothers-day 1 812-1 873, search
+1 867-1 960 ms. **Option (c) step 1 shipped** (`docs/decisions/2026-12-11-product-lcp-fonts-
+photo.md`): Caveat waits until the buyer nears the card or focuses its field
+(`HandFaceWait.ts`, `data-fo-hand-wait`, `@media (scripting: enabled)` in `globals.css`), so no
+product page fetches Caveat before LCP; product LCP 2 065-2 089 ms (was 2 151-2 182). **Still red:**
+those four product pages; step 2 is escalated (above). The spec 042 byte tests weigh each idea
+without TASK-650's wait, which has its own caps: 269 B JS Brotli (cap 270) and 44 B CSS (cap 50);
+the product island stays under 2 048 B. Tests: unit `product-card-deferred-photo.test.tsx` (9),
+`media-priority-site-origin.test.tsx` (8), `card-hand-face-wait.test.tsx` (4),
+`card-preview-mirror.test.ts` (+5), `interactions-budget.test.ts` (+2); e2e
+`listing-image-transfer.spec.ts` (4 per project), the phone Caveat test in
+`product-card-preview.spec.ts` (4 per project), `media-delivery.spec.ts` and
+`checkout-ui.spec.ts` updated; `tests/support/at-rest.ts` skips animations in skipped boxes; two
+listing visual specs settle and paint deferred boxes (`tests/visual/deferred-photos.css`); the
+product first-screen visuals wait for the card's face (no baseline changed). No local build,
+Playwright or Lighthouse was run; no build slot taken.
