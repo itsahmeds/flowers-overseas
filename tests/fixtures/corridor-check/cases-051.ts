@@ -49,7 +49,8 @@ export const SPEC_051_CASES: readonly Spec051Case[] = [
   },
   {
     rule: "check-record",
-    expect: "is approved in the review ledger while content/corridors/checks/pl.md has 1 open item(s) (PL-02)",
+    expect:
+      "is approved in the review ledger while content/corridors/checks/pl.md has 1 open item(s) (PL-02)",
     why: "both Poland guides are approved in the committed ledger; a record with one open item must take that approval back.",
     files: [
       "content/corridors/en-gb/pl-guide.md",

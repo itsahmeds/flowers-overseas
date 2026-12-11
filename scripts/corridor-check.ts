@@ -280,148 +280,156 @@ export const CountryVocabularySchema = z.record(
 
 export type CountryVocabulary = z.infer<typeof CountryVocabularySchema>;
 
-export const COUNTRY_VOCABULARY: CountryVocabulary = CountryVocabularySchema.parse({
-  PL: {
-    adjectives: ["polish", "polska", "polskie"],
-    language: ["polish"],
-    currency: ["złoty", "zloty", "złotych", "pln"],
-    cities: [
-      "warsaw",
-      "warszawa",
-      "kraków",
-      "krakow",
-      "wrocław",
-      "wroclaw",
-      "gdańsk",
-      "gdansk",
-      "poznań",
-      "poznan",
-      "łódź",
-      "lodz",
-    ],
-    customs: [
-      "imieniny",
-      "name day",
-      "name-day",
-      "wigilia",
-      "all saints",
-      "wszystkich świętych",
-      "dzień matki",
-      "dzień kobiet",
-      "andrzejki",
-      "boże ciało",
-    ],
-  },
-  DE: {
-    adjectives: ["german"],
-    language: ["german"],
-    currency: ["euro", "eur"],
-    cities: [
-      "berlin",
-      "munich",
-      "münchen",
-      "hamburg",
-      "cologne",
-      "köln",
-      "frankfurt",
-    ],
-    customs: ["muttertag", "advent", "namenstag"],
-  },
-  FR: {
-    adjectives: ["french"],
-    language: ["french"],
-    currency: ["euro", "eur"],
-    cities: ["paris", "lyon", "marseille", "toulouse", "bordeaux", "nice"],
-    customs: ["fête des mères", "toussaint", "muguet"],
-  },
-  ES: {
-    adjectives: ["spanish"],
-    language: ["spanish", "castilian", "catalan"],
-    currency: ["euro", "eur"],
-    cities: ["madrid", "barcelona", "valencia", "seville", "sevilla", "bilbao"],
-    customs: ["día de la madre", "santo", "sant jordi"],
-  },
-  IT: {
-    adjectives: ["italian"],
-    language: ["italian"],
-    currency: ["euro", "eur"],
-    cities: [
-      "rome",
-      "roma",
-      "milan",
-      "milano",
-      "naples",
-      "napoli",
-      "turin",
-      "torino",
-      "florence",
-      "firenze",
-    ],
-    customs: ["festa della mamma", "onomastico", "ognissanti"],
-  },
-  RO: {
-    adjectives: ["romanian"],
-    language: ["romanian"],
-    currency: ["leu", "lei", "ron"],
-    cities: [
-      "bucharest",
-      "bucurești",
-      "bucuresti",
-      "cluj",
-      "timișoara",
-      "timisoara",
-      "iași",
-      "iasi",
-    ],
-    customs: ["mărțișor", "martisor", "ziua mamei", "ziua numelui"],
-  },
-  NL: {
-    adjectives: ["dutch", "netherlandish"],
-    language: ["dutch"],
-    currency: ["euro", "eur"],
-    cities: [
-      "amsterdam",
-      "rotterdam",
-      "the hague",
-      "den haag",
-      "utrecht",
-      "eindhoven",
-    ],
-    customs: ["moederdag", "sinterklaas", "koningsdag"],
-  },
-  /*
-   * Spec 051 §2.2 and §12 item 3 (TASK-659): GB's entry ships with the gate rather than with the
-   * Northern batch, because the committed `en-gb` guides address a UK reader and rule 11 would
-   * fail them the moment GB joins the registry. Scotland, Wales and Northern Ireland are listed
-   * with the cities: the schema has no field for a nation, and the guide names them as places,
-   * so masking them is what lets the UK guide say "Northern Ireland" (AC-10).
-   */
-  GB: {
-    adjectives: ["british", "english", "scottish", "welsh"],
-    language: ["english", "welsh"],
-    currency: ["pound", "pounds", "sterling", "gbp", "pence"],
-    cities: [
-      "london",
-      "birmingham",
-      "manchester",
-      "glasgow",
-      "edinburgh",
-      "cardiff",
-      "belfast",
-      "scotland",
-      "wales",
-      "northern ireland",
-    ],
-    customs: [
-      "mothering sunday",
-      "bank holiday",
-      "boxing day",
-      "remembrance sunday",
-      "family flowers only",
-    ],
-    readerTerms: ["britain", "british", "uk", "england", "english"],
-  },
-});
+export const COUNTRY_VOCABULARY: CountryVocabulary =
+  CountryVocabularySchema.parse({
+    PL: {
+      adjectives: ["polish", "polska", "polskie"],
+      language: ["polish"],
+      currency: ["złoty", "zloty", "złotych", "pln"],
+      cities: [
+        "warsaw",
+        "warszawa",
+        "kraków",
+        "krakow",
+        "wrocław",
+        "wroclaw",
+        "gdańsk",
+        "gdansk",
+        "poznań",
+        "poznan",
+        "łódź",
+        "lodz",
+      ],
+      customs: [
+        "imieniny",
+        "name day",
+        "name-day",
+        "wigilia",
+        "all saints",
+        "wszystkich świętych",
+        "dzień matki",
+        "dzień kobiet",
+        "andrzejki",
+        "boże ciało",
+      ],
+    },
+    DE: {
+      adjectives: ["german"],
+      language: ["german"],
+      currency: ["euro", "eur"],
+      cities: [
+        "berlin",
+        "munich",
+        "münchen",
+        "hamburg",
+        "cologne",
+        "köln",
+        "frankfurt",
+      ],
+      customs: ["muttertag", "advent", "namenstag"],
+    },
+    FR: {
+      adjectives: ["french"],
+      language: ["french"],
+      currency: ["euro", "eur"],
+      cities: ["paris", "lyon", "marseille", "toulouse", "bordeaux", "nice"],
+      customs: ["fête des mères", "toussaint", "muguet"],
+    },
+    ES: {
+      adjectives: ["spanish"],
+      language: ["spanish", "castilian", "catalan"],
+      currency: ["euro", "eur"],
+      cities: [
+        "madrid",
+        "barcelona",
+        "valencia",
+        "seville",
+        "sevilla",
+        "bilbao",
+      ],
+      customs: ["día de la madre", "santo", "sant jordi"],
+    },
+    IT: {
+      adjectives: ["italian"],
+      language: ["italian"],
+      currency: ["euro", "eur"],
+      cities: [
+        "rome",
+        "roma",
+        "milan",
+        "milano",
+        "naples",
+        "napoli",
+        "turin",
+        "torino",
+        "florence",
+        "firenze",
+      ],
+      customs: ["festa della mamma", "onomastico", "ognissanti"],
+    },
+    RO: {
+      adjectives: ["romanian"],
+      language: ["romanian"],
+      currency: ["leu", "lei", "ron"],
+      cities: [
+        "bucharest",
+        "bucurești",
+        "bucuresti",
+        "cluj",
+        "timișoara",
+        "timisoara",
+        "iași",
+        "iasi",
+      ],
+      customs: ["mărțișor", "martisor", "ziua mamei", "ziua numelui"],
+    },
+    NL: {
+      adjectives: ["dutch", "netherlandish"],
+      language: ["dutch"],
+      currency: ["euro", "eur"],
+      cities: [
+        "amsterdam",
+        "rotterdam",
+        "the hague",
+        "den haag",
+        "utrecht",
+        "eindhoven",
+      ],
+      customs: ["moederdag", "sinterklaas", "koningsdag"],
+    },
+    /*
+     * Spec 051 §2.2 and §12 item 3 (TASK-659): GB's entry ships with the gate rather than with the
+     * Northern batch, because the committed `en-gb` guides address a UK reader and rule 11 would
+     * fail them the moment GB joins the registry. Scotland, Wales and Northern Ireland are listed
+     * with the cities: the schema has no field for a nation, and the guide names them as places,
+     * so masking them is what lets the UK guide say "Northern Ireland" (AC-10).
+     */
+    GB: {
+      adjectives: ["british", "english", "scottish", "welsh"],
+      language: ["english", "welsh"],
+      currency: ["pound", "pounds", "sterling", "gbp", "pence"],
+      cities: [
+        "london",
+        "birmingham",
+        "manchester",
+        "glasgow",
+        "edinburgh",
+        "cardiff",
+        "belfast",
+        "scotland",
+        "wales",
+        "northern ireland",
+      ],
+      customs: [
+        "mothering sunday",
+        "bank holiday",
+        "boxing day",
+        "remembrance sunday",
+        "family flowers only",
+      ],
+      readerTerms: ["britain", "british", "uk", "england", "english"],
+    },
+  });
 
 /**
  * The names every launch catalogue gives each destination, merged. A country is named in whatever
@@ -775,7 +783,10 @@ export type CheckRecord = z.infer<typeof CheckRecordSchema>;
 
 /** Split one markdown table row into its cells; `\|` is a literal pipe inside a cell. */
 function tableCells(line: string): string[] {
-  const inner = line.trim().replace(/^\|/u, "").replace(/(?<!\\)\|$/u, "");
+  const inner = line
+    .trim()
+    .replace(/^\|/u, "")
+    .replace(/(?<!\\)\|$/u, "");
   return inner
     .split(/(?<!\\)\|/u)
     .map((cell) => cell.replaceAll("\\|", "|").trim());
@@ -795,7 +806,10 @@ export function parseCheckRecord(
   | { readonly ok: false; readonly issues: readonly CorridorProblem[] } {
   const file = `${CORRIDOR_CONTENT_DIR}/${path}`;
   const fail = (field: string, message: string) =>
-    ({ ok: false, issues: [problem(file, field, "check-record", message)] }) as const;
+    ({
+      ok: false,
+      issues: [problem(file, field, "check-record", message)],
+    }) as const;
 
   const match = new RegExp(`^${CHECK_RECORD_DIR}/([a-z]{2})\\.md$`, "u").exec(
     path,
@@ -1441,7 +1455,9 @@ export function corridorSummaryRows(
         ? [result.content]
         : [];
     });
-    const countries = [...new Set(parsed.map((content) => content.iso2))].sort();
+    const countries = [
+      ...new Set(parsed.map((content) => content.iso2)),
+    ].sort();
     const existing = parsed.filter((content) => published.has(content.iso2));
     return {
       locale,

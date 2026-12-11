@@ -415,10 +415,42 @@ describe("the published-set summary (spec 007 §11, spec 051 §11)", () => {
     expect(
       corridorSummaryRows({ ...corpus, isLocaleIndexable: () => true }),
     ).toStrictEqual([
-      { locale: "en", guideFiles: 7, approved: 7, recordsWithOpenItems: 0, existingPages: 7, indexablePages: 7, countries: SEVEN },
-      { locale: "en-gb", guideFiles: 7, approved: 7, recordsWithOpenItems: 0, existingPages: 7, indexablePages: 7, countries: SEVEN },
-      { locale: "de", guideFiles: 0, approved: 0, recordsWithOpenItems: 0, existingPages: 0, indexablePages: 0, countries: [] },
-      { locale: "pl", guideFiles: 0, approved: 0, recordsWithOpenItems: 0, existingPages: 0, indexablePages: 0, countries: [] },
+      {
+        locale: "en",
+        guideFiles: 7,
+        approved: 7,
+        recordsWithOpenItems: 0,
+        existingPages: 7,
+        indexablePages: 7,
+        countries: SEVEN,
+      },
+      {
+        locale: "en-gb",
+        guideFiles: 7,
+        approved: 7,
+        recordsWithOpenItems: 0,
+        existingPages: 7,
+        indexablePages: 7,
+        countries: SEVEN,
+      },
+      {
+        locale: "de",
+        guideFiles: 0,
+        approved: 0,
+        recordsWithOpenItems: 0,
+        existingPages: 0,
+        indexablePages: 0,
+        countries: [],
+      },
+      {
+        locale: "pl",
+        guideFiles: 0,
+        approved: 0,
+        recordsWithOpenItems: 0,
+        existingPages: 0,
+        indexablePages: 0,
+        countries: [],
+      },
     ]);
   });
 
@@ -439,8 +471,24 @@ describe("the published-set summary (spec 007 §11, spec 051 §11)", () => {
     });
     expect(rows.slice(0, 2)).toStrictEqual([
       // IT edited: not approved; DE unpublished: not existing; PL has an open record.
-      { locale: "en", guideFiles: 7, approved: 6, recordsWithOpenItems: 1, existingPages: 6, indexablePages: 5, countries: SEVEN },
-      { locale: "en-gb", guideFiles: 7, approved: 7, recordsWithOpenItems: 1, existingPages: 6, indexablePages: 0, countries: SEVEN },
+      {
+        locale: "en",
+        guideFiles: 7,
+        approved: 6,
+        recordsWithOpenItems: 1,
+        existingPages: 6,
+        indexablePages: 5,
+        countries: SEVEN,
+      },
+      {
+        locale: "en-gb",
+        guideFiles: 7,
+        approved: 7,
+        recordsWithOpenItems: 1,
+        existingPages: 6,
+        indexablePages: 0,
+        countries: SEVEN,
+      },
     ]);
   });
 
@@ -657,38 +705,45 @@ describe("spec 051 AC-9: `guide-sections` and `check-record` (T-09)", () => {
       ).toStrictEqual(
         testCase.files.map((file) => [file, testCase.field, testCase.rule]),
       );
-      for (const entry of problems) expect(entry.message).toContain(testCase.expect);
+      for (const entry of problems)
+        expect(entry.message).toContain(testCase.expect);
       expect(corridorCheckExitCode(problems)).toBe(1);
     },
   );
 
   it("counts level-two headings only", () => {
     expect(GUIDE_SECTIONS_MIN).toBe(4);
-    expect(guideSectionCount("## a\n\ntext\n\n### b\n\n## c\n#### d\n##e\n")).toBe(2);
+    expect(
+      guideSectionCount("## a\n\ntext\n\n### b\n\n## c\n#### d\n##e\n"),
+    ).toBe(2);
   });
 
   it("lets an open record through while the guide is not approved: approval is what it takes back", () => {
-    const testCase = SPEC_051_CASES.find((entry) => entry.rule === "check-record");
+    const testCase = SPEC_051_CASES.find(
+      (entry) => entry.rule === "check-record",
+    );
     if (testCase === undefined) throw new Error("missing check-record case");
     const edited = testCase.build({
       ...corpus,
-      files: corpus.files.filter((file) => file.path.endsWith("/pl-guide.md")).map((file) => ({
-        ...file,
-        source: `${file.source}\nOne more sentence.\n`,
-      })),
+      files: corpus.files
+        .filter((file) => file.path.endsWith("/pl-guide.md"))
+        .map((file) => ({
+          ...file,
+          source: `${file.source}\nOne more sentence.\n`,
+        })),
     });
     expect(
-      checkCorridorCorpus(edited).filter((entry) => entry.rule === "check-record"),
+      checkCorridorCorpus(edited).filter(
+        (entry) => entry.rule === "check-record",
+      ),
     ).toStrictEqual([]);
   });
 
   it("passes a fully checked record, a cited `corrected` and `removed` item and an escaped pipe included", () => {
     const parsed = parseCheckRecord("checks/pl.md", CHECKED_RECORD);
-    expect(parsed.ok && parsed.record.items.map((item) => item.status)).toStrictEqual([
-      "confirmed",
-      "corrected",
-      "removed",
-    ]);
+    expect(
+      parsed.ok && parsed.record.items.map((item) => item.status),
+    ).toStrictEqual(["confirmed", "corrected", "removed"]);
     expect(parsed.ok && parsed.record.items[2]?.source).toBe(
       "Retail trading act | summary",
     );
@@ -707,12 +762,18 @@ describe("spec 051 AC-9: `guide-sections` and `check-record` (T-09)", () => {
     (missing) => {
       const problems = checkCorridorCorpus({
         ...corpus,
-        checkRecords: [{ path: "checks/pl.md", source: confirmedWithout(missing) }],
+        checkRecords: [
+          { path: "checks/pl.md", source: confirmedWithout(missing) },
+        ],
       });
       expect(
         problems.map((entry) => [entry.file, entry.field, entry.rule]),
       ).toStrictEqual([
-        ["content/corridors/checks/pl.md", `items[0].${missing}`, "check-record"],
+        [
+          "content/corridors/checks/pl.md",
+          `items[0].${missing}`,
+          "check-record",
+        ],
       ]);
       expect(problems[0]?.message).toContain(
         `item \`PL-01\` is \`confirmed\` without \`${missing}\``,
@@ -721,18 +782,42 @@ describe("spec 051 AC-9: `guide-sections` and `check-record` (T-09)", () => {
   );
 
   it.each([
-    ["no record table", "checks/pl.md", NO_TABLE_RECORD, "-", "no table with the columns"],
-    ["an unknown status", "checks/pl.md", UNKNOWN_STATUS_RECORD, "items[0].status", "Invalid option"],
-    ["an uppercase file name", "checks/PL.md", CHECKED_RECORD, "-", "a check record is `checks/{iso2}.md`"],
-    ["a record for a non-destination", "checks/at.md", CHECKED_RECORD, "-", "`AT` is not a destination of the registry"],
+    [
+      "no record table",
+      "checks/pl.md",
+      NO_TABLE_RECORD,
+      "-",
+      "no table with the columns",
+    ],
+    [
+      "an unknown status",
+      "checks/pl.md",
+      UNKNOWN_STATUS_RECORD,
+      "items[0].status",
+      "Invalid option",
+    ],
+    [
+      "an uppercase file name",
+      "checks/PL.md",
+      CHECKED_RECORD,
+      "-",
+      "a check record is `checks/{iso2}.md`",
+    ],
+    [
+      "a record for a non-destination",
+      "checks/at.md",
+      CHECKED_RECORD,
+      "-",
+      "`AT` is not a destination of the registry",
+    ],
   ] as const)("fails %s", (_name, path, source, field, message) => {
     const problems = checkCorridorCorpus({
       ...corpus,
       checkRecords: [{ path, source }],
     });
-    expect(problems.map((entry) => [entry.file, entry.field, entry.rule])).toStrictEqual([
-      [`content/corridors/${path}`, field, "check-record"],
-    ]);
+    expect(
+      problems.map((entry) => [entry.file, entry.field, entry.rule]),
+    ).toStrictEqual([[`content/corridors/${path}`, field, "check-record"]]);
     expect(problems[0]?.message).toContain(message);
   });
 
@@ -741,15 +826,22 @@ describe("spec 051 AC-9: `guide-sections` and `check-record` (T-09)", () => {
       NEW_DESTINATIONS.map((country) => country.iso2),
     );
     // The committed registry and pricing data have none.
-    expect(guideOnlyDestinations(registry28().slice(0, 7), PRICED_SEVEN)).toStrictEqual([]);
+    expect(
+      guideOnlyDestinations(registry28().slice(0, 7), PRICED_SEVEN),
+    ).toStrictEqual([]);
   });
 
   it("fails a guide of a guide-only destination with no check record, and passes it with one", () => {
     // RO, priced today, read as guide-only by leaving it out of the pricing set: the branch the
     // 21 take, run on committed files that parse before TASK-658 lands the registry rows.
-    const unpriced = { ...at28(), pricedIso2: PRICED_SEVEN.filter((iso2) => iso2 !== "RO") };
+    const unpriced = {
+      ...at28(),
+      pricedIso2: PRICED_SEVEN.filter((iso2) => iso2 !== "RO"),
+    };
     const problems = checkCorridorCorpus(unpriced);
-    expect(problems.map((entry) => [entry.file, entry.field, entry.rule])).toStrictEqual([
+    expect(
+      problems.map((entry) => [entry.file, entry.field, entry.rule]),
+    ).toStrictEqual([
       ["content/corridors/en-gb/ro-guide.md", "-", "check-record"],
       ["content/corridors/en/ro-guide.md", "-", "check-record"],
     ]);
@@ -768,7 +860,9 @@ describe("spec 051 AC-9: `guide-sections` and `check-record` (T-09)", () => {
 
   it("reads the committed records beside the locale directories, never as guides", () => {
     const committed = readCorridorCheckCorpus(repoRoot);
-    expect(committed.files.every((file) => !file.path.startsWith("checks/"))).toBe(true);
+    expect(
+      committed.files.every((file) => !file.path.startsWith("checks/")),
+    ).toBe(true);
     expect(committed.checkRecords).toBeDefined();
   });
 });
@@ -782,7 +876,7 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
   const austria = "content/corridors/en/at-guide.md";
   const unitedKingdom = "content/corridors/en/gb-guide.md";
 
-  it("passes an Austria guide saying \"German-speaking\": its own vocabulary is masked", () => {
+  it('passes an Austria guide saying "German-speaking": its own vocabulary is masked', () => {
     expect(
       otherCountryProblems(
         austria,
@@ -793,7 +887,7 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
     ).toStrictEqual([]);
   });
 
-  it("fails the same sentence once Austria's own vocabulary no longer carries \"german\" (the mask is the subject)", () => {
+  it('fails the same sentence once Austria\'s own vocabulary no longer carries "german" (the mask is the subject)', () => {
     const unmasked = {
       ...context,
       vocabulary: CountryVocabularySchema.parse({
@@ -802,19 +896,25 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
       }),
     };
     expect(
-      otherCountryProblems(austria, "AT", "Austria is German-speaking.", unmasked).map(
-        (entry) => entry.message,
-      ),
+      otherCountryProblems(
+        austria,
+        "AT",
+        "Austria is German-speaking.",
+        unmasked,
+      ).map((entry) => entry.message),
     ).toStrictEqual([
       "body names another destination (`german`, DE); a corridor guide is about one country (plan/02 §1, the fleurop.de failure)",
     ]);
   });
 
-  it("fails an Austria guide containing \"Germany\"", () => {
+  it('fails an Austria guide containing "Germany"', () => {
     expect(
-      otherCountryProblems(austria, "AT", "Many buyers send from Germany.", context).map(
-        (entry) => [entry.file, entry.field, entry.rule, entry.message],
-      ),
+      otherCountryProblems(
+        austria,
+        "AT",
+        "Many buyers send from Germany.",
+        context,
+      ).map((entry) => [entry.file, entry.field, entry.rule, entry.message]),
     ).toStrictEqual([
       [
         austria,
@@ -834,15 +934,18 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
       }),
     };
     expect(
-      otherCountryProblems(austria, "AT", "Many buyers send from Germany.", leaky).map(
-        (entry) => entry.message,
-      ),
+      otherCountryProblems(
+        austria,
+        "AT",
+        "Many buyers send from Germany.",
+        leaky,
+      ).map((entry) => entry.message),
     ).toStrictEqual([
       "body names another destination (`Germany`, DE); a corridor guide is about one country (plan/02 §1, the fleurop.de failure)",
     ]);
   });
 
-  it("passes a United Kingdom guide naming \"Northern Ireland\", and fails it naming Ireland alone", () => {
+  it('passes a United Kingdom guide naming "Northern Ireland", and fails it naming Ireland alone', () => {
     expect(
       otherCountryProblems(
         unitedKingdom,
@@ -852,18 +955,33 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
       ),
     ).toStrictEqual([]);
     expect(
-      otherCountryProblems(unitedKingdom, "GB", "Some buyers send to Ireland too.", context).map(
-        (entry) => entry.message,
-      ),
+      otherCountryProblems(
+        unitedKingdom,
+        "GB",
+        "Some buyers send to Ireland too.",
+        context,
+      ).map((entry) => entry.message),
     ).toStrictEqual([
       "body names another destination (`Ireland`, IE); a corridor guide is about one country (plan/02 §1, the fleurop.de failure)",
     ]);
   });
 
   it.each([
-    ["United Kingdom", "We also send to the United Kingdom.", "body names another destination (`United Kingdom`, GB)"],
-    ["Vereinigtes Königreich", "Wir liefern auch ins Vereinigtes Königreich.", "body names another destination (`Vereinigtes Königreich`, GB)"],
-    ["/united-kingdom", "See /en/send-flowers-to/united-kingdom for more.", "body contains another destination's URL slug `united-kingdom` (GB)"],
+    [
+      "United Kingdom",
+      "We also send to the United Kingdom.",
+      "body names another destination (`United Kingdom`, GB)",
+    ],
+    [
+      "Vereinigtes Königreich",
+      "Wir liefern auch ins Vereinigtes Königreich.",
+      "body names another destination (`Vereinigtes Königreich`, GB)",
+    ],
+    [
+      "/united-kingdom",
+      "See /en/send-flowers-to/united-kingdom for more.",
+      "body contains another destination's URL slug `united-kingdom` (GB)",
+    ],
   ])("fails a Spain guide containing %j", (_term, sentence, message) => {
     const problems = checkCorridorCorpus({
       ...at28(),
@@ -875,7 +993,9 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
         ops: [{ op: "appendBody", text: sentence }],
       }),
     });
-    expect(problems.map((entry) => [entry.file, entry.field, entry.rule])).toStrictEqual([
+    expect(
+      problems.map((entry) => [entry.file, entry.field, entry.rule]),
+    ).toStrictEqual([
       ["content/corridors/en/es-guide.md", "body", "other-country-in-body"],
     ]);
     expect(problems[0]?.message).toContain(message);
@@ -896,8 +1016,14 @@ describe("spec 051 AC-10: `other-country-in-body` at 28 (T-10)", () => {
     expect(new Set(problems.map((entry) => entry.rule))).toStrictEqual(
       new Set(["other-country-in-body"]),
     );
-    expect(problems.some((entry) => entry.message.includes("(`british`, GB)"))).toBe(true);
-    expect(problems.some((entry) => entry.file.startsWith("content/corridors/en-gb/"))).toBe(true);
+    expect(
+      problems.some((entry) => entry.message.includes("(`british`, GB)")),
+    ).toBe(true);
+    expect(
+      problems.some((entry) =>
+        entry.file.startsWith("content/corridors/en-gb/"),
+      ),
+    ).toBe(true);
   });
 
   it("ships GB's committed entry with the reader terms spec 051 §2.2 names", () => {

@@ -24,27 +24,119 @@ interface NewDestination {
 
 /** The 21 of spec 051 §2.1, Appendix C. */
 export const NEW_DESTINATIONS: readonly NewDestination[] = [
-  { iso2: "AT", slugs: { en: "austria", de: "oesterreich", pl: "austria" }, names: { en: "Austria", de: "Österreich", pl: "Austria" } },
-  { iso2: "BE", slugs: { en: "belgium", de: "belgien", pl: "belgia" }, names: { en: "Belgium", de: "Belgien", pl: "Belgia" } },
-  { iso2: "BG", slugs: { en: "bulgaria", de: "bulgarien", pl: "bulgaria" }, names: { en: "Bulgaria", de: "Bulgarien", pl: "Bułgaria" } },
-  { iso2: "HR", slugs: { en: "croatia", de: "kroatien", pl: "chorwacja" }, names: { en: "Croatia", de: "Kroatien", pl: "Chorwacja" } },
-  { iso2: "CY", slugs: { en: "cyprus", de: "zypern", pl: "cypr" }, names: { en: "Cyprus", de: "Zypern", pl: "Cypr" } },
-  { iso2: "CZ", slugs: { en: "czech-republic", de: "tschechien", pl: "czechy" }, names: { en: "Czech Republic", de: "Tschechien", pl: "Czechy" } },
-  { iso2: "DK", slugs: { en: "denmark", de: "daenemark", pl: "dania" }, names: { en: "Denmark", de: "Dänemark", pl: "Dania" } },
-  { iso2: "EE", slugs: { en: "estonia", de: "estland", pl: "estonia" }, names: { en: "Estonia", de: "Estland", pl: "Estonia" } },
-  { iso2: "FI", slugs: { en: "finland", de: "finnland", pl: "finlandia" }, names: { en: "Finland", de: "Finnland", pl: "Finlandia" } },
-  { iso2: "GR", slugs: { en: "greece", de: "griechenland", pl: "grecja" }, names: { en: "Greece", de: "Griechenland", pl: "Grecja" } },
-  { iso2: "HU", slugs: { en: "hungary", de: "ungarn", pl: "wegry" }, names: { en: "Hungary", de: "Ungarn", pl: "Węgry" } },
-  { iso2: "IE", slugs: { en: "ireland", de: "irland", pl: "irlandia" }, names: { en: "Ireland", de: "Irland", pl: "Irlandia" } },
-  { iso2: "LV", slugs: { en: "latvia", de: "lettland", pl: "lotwa" }, names: { en: "Latvia", de: "Lettland", pl: "Łotwa" } },
-  { iso2: "LT", slugs: { en: "lithuania", de: "litauen", pl: "litwa" }, names: { en: "Lithuania", de: "Litauen", pl: "Litwa" } },
-  { iso2: "LU", slugs: { en: "luxembourg", de: "luxemburg", pl: "luksemburg" }, names: { en: "Luxembourg", de: "Luxemburg", pl: "Luksemburg" } },
-  { iso2: "MT", slugs: { en: "malta", de: "malta", pl: "malta" }, names: { en: "Malta", de: "Malta", pl: "Malta" } },
-  { iso2: "PT", slugs: { en: "portugal", de: "portugal", pl: "portugalia" }, names: { en: "Portugal", de: "Portugal", pl: "Portugalia" } },
-  { iso2: "SK", slugs: { en: "slovakia", de: "slowakei", pl: "slowacja" }, names: { en: "Slovakia", de: "Slowakei", pl: "Słowacja" } },
-  { iso2: "SI", slugs: { en: "slovenia", de: "slowenien", pl: "slowenia" }, names: { en: "Slovenia", de: "Slowenien", pl: "Słowenia" } },
-  { iso2: "SE", slugs: { en: "sweden", de: "schweden", pl: "szwecja" }, names: { en: "Sweden", de: "Schweden", pl: "Szwecja" } },
-  { iso2: "GB", slugs: { en: "united-kingdom", de: "grossbritannien", pl: "wielka-brytania" }, names: { en: "United Kingdom", de: "Vereinigtes Königreich", pl: "Wielka Brytania" } },
+  {
+    iso2: "AT",
+    slugs: { en: "austria", de: "oesterreich", pl: "austria" },
+    names: { en: "Austria", de: "Österreich", pl: "Austria" },
+  },
+  {
+    iso2: "BE",
+    slugs: { en: "belgium", de: "belgien", pl: "belgia" },
+    names: { en: "Belgium", de: "Belgien", pl: "Belgia" },
+  },
+  {
+    iso2: "BG",
+    slugs: { en: "bulgaria", de: "bulgarien", pl: "bulgaria" },
+    names: { en: "Bulgaria", de: "Bulgarien", pl: "Bułgaria" },
+  },
+  {
+    iso2: "HR",
+    slugs: { en: "croatia", de: "kroatien", pl: "chorwacja" },
+    names: { en: "Croatia", de: "Kroatien", pl: "Chorwacja" },
+  },
+  {
+    iso2: "CY",
+    slugs: { en: "cyprus", de: "zypern", pl: "cypr" },
+    names: { en: "Cyprus", de: "Zypern", pl: "Cypr" },
+  },
+  {
+    iso2: "CZ",
+    slugs: { en: "czech-republic", de: "tschechien", pl: "czechy" },
+    names: { en: "Czech Republic", de: "Tschechien", pl: "Czechy" },
+  },
+  {
+    iso2: "DK",
+    slugs: { en: "denmark", de: "daenemark", pl: "dania" },
+    names: { en: "Denmark", de: "Dänemark", pl: "Dania" },
+  },
+  {
+    iso2: "EE",
+    slugs: { en: "estonia", de: "estland", pl: "estonia" },
+    names: { en: "Estonia", de: "Estland", pl: "Estonia" },
+  },
+  {
+    iso2: "FI",
+    slugs: { en: "finland", de: "finnland", pl: "finlandia" },
+    names: { en: "Finland", de: "Finnland", pl: "Finlandia" },
+  },
+  {
+    iso2: "GR",
+    slugs: { en: "greece", de: "griechenland", pl: "grecja" },
+    names: { en: "Greece", de: "Griechenland", pl: "Grecja" },
+  },
+  {
+    iso2: "HU",
+    slugs: { en: "hungary", de: "ungarn", pl: "wegry" },
+    names: { en: "Hungary", de: "Ungarn", pl: "Węgry" },
+  },
+  {
+    iso2: "IE",
+    slugs: { en: "ireland", de: "irland", pl: "irlandia" },
+    names: { en: "Ireland", de: "Irland", pl: "Irlandia" },
+  },
+  {
+    iso2: "LV",
+    slugs: { en: "latvia", de: "lettland", pl: "lotwa" },
+    names: { en: "Latvia", de: "Lettland", pl: "Łotwa" },
+  },
+  {
+    iso2: "LT",
+    slugs: { en: "lithuania", de: "litauen", pl: "litwa" },
+    names: { en: "Lithuania", de: "Litauen", pl: "Litwa" },
+  },
+  {
+    iso2: "LU",
+    slugs: { en: "luxembourg", de: "luxemburg", pl: "luksemburg" },
+    names: { en: "Luxembourg", de: "Luxemburg", pl: "Luksemburg" },
+  },
+  {
+    iso2: "MT",
+    slugs: { en: "malta", de: "malta", pl: "malta" },
+    names: { en: "Malta", de: "Malta", pl: "Malta" },
+  },
+  {
+    iso2: "PT",
+    slugs: { en: "portugal", de: "portugal", pl: "portugalia" },
+    names: { en: "Portugal", de: "Portugal", pl: "Portugalia" },
+  },
+  {
+    iso2: "SK",
+    slugs: { en: "slovakia", de: "slowakei", pl: "slowacja" },
+    names: { en: "Slovakia", de: "Slowakei", pl: "Słowacja" },
+  },
+  {
+    iso2: "SI",
+    slugs: { en: "slovenia", de: "slowenien", pl: "slowenia" },
+    names: { en: "Slovenia", de: "Slowenien", pl: "Słowenia" },
+  },
+  {
+    iso2: "SE",
+    slugs: { en: "sweden", de: "schweden", pl: "szwecja" },
+    names: { en: "Sweden", de: "Schweden", pl: "Szwecja" },
+  },
+  {
+    iso2: "GB",
+    slugs: {
+      en: "united-kingdom",
+      de: "grossbritannien",
+      pl: "wielka-brytania",
+    },
+    names: {
+      en: "United Kingdom",
+      de: "Vereinigtes Königreich",
+      pl: "Wielka Brytania",
+    },
+  },
 ];
 
 /** The committed seven plus the 21, each new one `demo` with its guide unpublished (§2.1). */
@@ -80,8 +172,7 @@ export function names28(
   return new Map(
     [...committed].map(([locale, localeNames]) => {
       const key = column[locale as keyof typeof column] as
-        | keyof NewDestination["names"]
-        | undefined;
+        keyof NewDestination["names"] | undefined;
       return [
         locale,
         new Map([

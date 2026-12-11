@@ -30,7 +30,8 @@ sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it wit
 
 One dated bullet per `/review`, newest last.
 
-_None recorded._
+- 2026-12-12 (implementer, self-review): **`content/corridors/checks/` is read as a locale directory by two readers outside this task's scope.** `readCorridorCorpus()` (`src/modules/geo/content/corpus-files.ts`, which also feeds `pnpm corridor:index` and so `corpus.generated.ts`) and `contentFiles()` in `scripts/attestations-files.ts` treat every subdirectory of `content/corridors/` as a locale. `corridor:check` now filters `checks/` out of the guide files itself, but the first content task that commits a record (TASK-666 to TASK-670) puts `checks/{iso2}.md` into `corpus.generated.ts` and into the attestation import unless those two readers skip `checks/` first. Owner: the orchestrator routes it (a one-line skip in each, with a test), before the first content batch merges.
+- 2026-12-12 (implementer): the AT and GB guide cases of AC-10 run through `otherCountryProblems()` (the function rule 11 calls), not through a whole corpus, because the shape schema's `iso2` enum (`COUNTRY_CODES`) refuses an `at-guide.md` until TASK-658 adds the rows. The Spain cases and the "14 committed files at 28" case run through `checkCorridorCorpus()`. After TASK-658 merges the content tasks' own guides exercise the whole path.
 
 ## Escalations
 
@@ -44,7 +45,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-12: rules 20 `guide-sections` and 21 `check-record`, `readerTerms`, own-vocabulary masking, GB's entry and the five-count summary in `scripts/corridor-check.ts`; fixtures of 28 under `tests/fixtures/corridor-check/`; T-09, T-10 in `tests/unit/corridor-check.test.ts`; T-11 gate in `tests/unit/guide-calendar-depth.test.ts`. Next: gates, PR.
 
 ## Result
 
