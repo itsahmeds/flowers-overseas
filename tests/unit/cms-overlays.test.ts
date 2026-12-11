@@ -124,14 +124,16 @@ describe("AC-35: link.{id} over `published`", () => {
   });
 });
 
-describe("migrations 0068, 0069 and 0072 seed the switch keys", () => {
+describe("migrations 0068, 0069, 0072 and 0073 seed the switch keys", () => {
   it("has one row per registered switch, with its file default", () => {
     // 0068 seeds the switches of its day; 0069 (TASK-555) the `account` link spec 018 adds;
-    // 0072 (TASK-636) carries `de` and `pl` shown into their rows. A later file's tuple wins.
+    // 0072 (TASK-636) carries `de` and `pl` shown into their rows; 0073 (TASK-657) the corridor
+    // links of spec 051's 21 destinations. A later file's tuple wins.
     const text = [
       "0068_cms_overlays_editors.sql",
       "0069_account_link_switch.sql",
       "0072_locale_de_pl_shown.sql",
+      "0073_more_destinations.sql",
     ]
       .map((file) =>
         readFileSync(

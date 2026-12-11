@@ -37,10 +37,6 @@ const BASE_URL = "https://flowersoverseas.com";
 
 /** The destinations whose guide is published: the seven (spec 051's 21 are text until theirs). */
 const PUBLISHED = COUNTRIES.filter((country) => country.guidePublished);
-/** The regions with at least one published guide (spec 051 §2.6; Northern Europe has none yet). */
-const LINKED_REGIONS = countryRegions.filter((region) =>
-  PUBLISHED.some((country) => country.region === region),
-);
 
 /** Every namespace the hub resolves — the page is server-rendered, so it gets the catalogue. */
 function render(locale: string): string {
@@ -99,11 +95,14 @@ describe("the hub's view model (AC-20)", () => {
 
   it("groups the destinations the way the founder ruled, in that order", () => {
     const view = hubView("en", (nameKey) => nameKey);
-    // Spec 051 §2.6's order; Northern Europe has no published guide yet, so it renders nothing
-    // under the existing rule (TASK-662 redraws the hub at 28).
-    expect(view.regions.map((region) => region.region)).toEqual(
-      countryRegions.filter((region) => region !== "northernEurope"),
-    );
+    // Spec 051 §2.6's four, in that order: a locale that links anything draws every region with
+    // a member, Northern Europe's rows as text until a guide exists (TASK-662 redraws the hub).
+    expect(view.regions.map((region) => region.region)).toEqual([
+      "westernEurope",
+      "northernEurope",
+      "southernEurope",
+      "centralEasternEurope",
+    ]);
     const members = (region: string): string[] =>
       view.regions
         .find((candidate) => candidate.region === region)
@@ -116,6 +115,16 @@ describe("the hub's view model (AC-20)", () => {
       "FR",
       "LU",
       "NL",
+    ]);
+    expect(members("northernEurope").sort()).toEqual([
+      "DK",
+      "EE",
+      "FI",
+      "GB",
+      "IE",
+      "LT",
+      "LV",
+      "SE",
     ]);
     expect(members("southernEurope").sort()).toEqual([
       "CY",
@@ -196,10 +205,23 @@ describe("the hub, rendered (T-08, AC-19, AC-20)", () => {
     const html = render("en");
     expect([...html.matchAll(/<h1/g)]).toHaveLength(1);
     expect(text(html)).toContain("Where we can send flowers");
-    for (const region of LINKED_REGIONS) {
-      expect(html, region).toContain(`data-fo-hub-region="${region}"`);
+    // Spec 051 §2.6's four, Northern Europe too: its eight rows are text until a guide exists.
+    expect(
+      [...html.matchAll(/data-fo-hub-region="([A-Za-z]+)"/g)].map(
+        (match) => match[1],
+      ),
+    ).toEqual([
+      "westernEurope",
+      "northernEurope",
+      "southernEurope",
+      "centralEasternEurope",
+    ]);
+    expect([...html.matchAll(/<h2/g)]).toHaveLength(countryRegions.length);
+    for (const country of COUNTRIES) {
+      expect(html, country.iso2).toContain(
+        `data-fo-hub-destination="${country.iso2}"`,
+      );
     }
-    expect([...html.matchAll(/<h2/g)]).toHaveLength(LINKED_REGIONS.length);
     expect(html).not.toContain("data-fo-hub-empty");
   });
 

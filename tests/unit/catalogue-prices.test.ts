@@ -97,18 +97,21 @@ const active = COUNTRY_PRICES.filter((row) => row.activeTo === null);
 const retail = active.filter((row) => row.surchargeKind === null);
 
 describe("the authored price dataset (AC-6 / T-04's price half)", () => {
-  it("prices exactly the `live` and `demo` destinations of src/config/countries.ts", () => {
-    const destinations = COUNTRIES.filter(
-      (country) => country.status === "live" || country.status === "demo",
-    ).map((country) => country.iso2);
+  it("prices exactly the seven Phase 0 destinations of src/config/countries.ts", () => {
+    // Spec 051 §2.1: the 21 new destinations are `demo` with no pricing record (guide-only).
+    const destinations = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"];
+    expect(
+      COUNTRIES.filter((country) => destinations.includes(country.iso2)).map(
+        (country) => country.iso2,
+      ),
+    ).toEqual(destinations);
 
     expect([...PRICED_DESTINATIONS]).toEqual(destinations);
     expect(DESTINATION_PRICING.map((one) => one.countryIso2)).toEqual(
       destinations,
     );
-    // `plan/10` §2.1 lists eight seeded countries including the UK; spec 004's registry carries
-    // seven destinations, because the UK is the first *buyer* market (ADR-0002) and not a place
-    // we deliver to. A price row for a country that cannot be chosen would price nothing.
+    // The UK is the first *buyer* market (ADR-0002); spec 051 makes it a guide-only destination,
+    // still with no price row until a florist and a shop exist there.
     expect(PRICED_DESTINATIONS).not.toContain("GB");
     expect(PRICED_DESTINATIONS).toHaveLength(7);
   });

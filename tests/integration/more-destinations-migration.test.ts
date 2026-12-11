@@ -32,8 +32,27 @@ const REPO_ROOT = resolve(import.meta.dirname, "../..");
 const run = promisify(execFile);
 
 const SPEC_051 = [
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "GR", "HU",
-  "IE", "LV", "LT", "LU", "MT", "PT", "SK", "SI", "SE", "GB",
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "GR",
+  "HU",
+  "IE",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "PT",
+  "SK",
+  "SI",
+  "SE",
+  "GB",
 ] as const;
 
 interface CountryRow {
@@ -80,7 +99,7 @@ async function refusal(url: string): Promise<string> {
 }
 
 describe.skipIf(server.url === undefined)(
-  `T-05 — migration 0073, the seed, parity and the guarded rollback${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
+  `T-05: migration 0073, the seed, parity and the guarded rollback${server.url === undefined ? ` (skipped: ${server.reason})` : ""}`,
   () => {
     let scratch: ScratchDatabase;
 
@@ -91,6 +110,13 @@ describe.skipIf(server.url === undefined)(
                delivery_days, sunday_delivery, guide_published, supply_model,
                sort_weight, source
           FROM country ORDER BY iso2`;
+    const switches = async (): Promise<number> => {
+      const [row] = await scratch.sql<{ n: number }[]>`
+        SELECT count(*)::int AS n FROM feature_flag
+         WHERE key = ANY (${SPEC_051.map((iso2) => `link.corridor-${iso2.toLowerCase()}`)})
+           AND enabled_default`;
+      return row?.n ?? -1;
+    };
     const nullable = async (): Promise<string | undefined> => {
       const [row] = await scratch.sql<{ is_nullable: string }[]>`
         SELECT is_nullable FROM information_schema.columns
@@ -112,6 +138,7 @@ describe.skipIf(server.url === undefined)(
         [...SPEC_051].sort().map(expected),
       );
       expect(await nullable()).toBe("YES");
+      expect(await switches()).toBe(21);
       const currencies = await scratch.sql<{ code: string }[]>`
         SELECT code FROM currency ORDER BY code`;
       // 0056 inserted GBP, EUR and PLN; 0073 adds the four the 21 still need.
@@ -131,7 +158,9 @@ describe.skipIf(server.url === undefined)(
       const rows = await countries();
       expect(rows).toHaveLength(28);
       expect(
-        rows.filter((row) => (SPEC_051 as readonly string[]).includes(row.iso2)),
+        rows.filter((row) =>
+          (SPEC_051 as readonly string[]).includes(row.iso2),
+        ),
       ).toStrictEqual([...SPEC_051].sort().map(expected));
 
       const { stdout } = await run(
@@ -170,6 +199,7 @@ describe.skipIf(server.url === undefined)(
       );
       expect(after).toStrictEqual(["DE", "ES", "FR", "IT", "NL", "PL", "RO"]);
       expect(await nullable()).toBe("NO");
+      expect(await switches()).toBe(0);
 
       await runner(scratch.url);
       expect(await countries()).toHaveLength(28);

@@ -64,7 +64,7 @@ describe("the seed's country projection agrees with countries.ts (AC-2, §5.1 'S
     expect(database).toEqual(COUNTRIES);
     expect(countryRegistryParity(COUNTRIES, database, countryUrls)).toEqual([]);
     expect(parityReport(await seededRows()).lines).toEqual([
-      "catalogue:parity: 7 countries agree on every registry field (country half)",
+      "catalogue:parity: 28 countries agree on every registry field (country half)",
     ]);
   });
 });

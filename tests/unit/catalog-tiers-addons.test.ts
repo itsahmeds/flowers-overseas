@@ -418,10 +418,16 @@ describe("listAddons (spec 005 §2, §8, AC-19, T-17)", () => {
     // The same add-on has its own rate in every destination it is priced for (spec 005 §13 Q3);
     // EU 2018/302's gate is AC-18's whole-module enumeration (TASK-069), and this is its
     // add-on-shaped half: the only argument is the destination.
-    const priced = COUNTRIES.filter(
-      (country) => country.status === "live" || country.status === "demo",
+    // Spec 051: a `demo` destination with no pricing record is guide-only and offers nothing.
+    const priced = COUNTRIES.filter((country) =>
+      DESTINATION_PRICING.some(
+        (destination) => destination.countryIso2 === country.iso2,
+      ),
     );
     expect(priced.length).toBe(DESTINATION_PRICING.length);
+    for (const country of COUNTRIES.filter((row) => !priced.includes(row))) {
+      expect(await listAddons(country.iso2), country.iso2).toEqual([]);
+    }
 
     for (const country of priced) {
       const pricing = DESTINATION_PRICING.find(

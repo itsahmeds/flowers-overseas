@@ -112,9 +112,9 @@ describe("the refinements, one fixture each (AC-3, T-03)", () => {
   });
 
   it("refuses an unknown IANA zone", () => {
-    expect(messages([pl, { ...at, ianaZone: "Europe/Atlantis" }])).toStrictEqual(
-      ["must be an IANA time zone such as Europe/Vienna"],
-    );
+    expect(
+      messages([pl, { ...at, ianaZone: "Europe/Atlantis" }]),
+    ).toStrictEqual(["must be an IANA time zone such as Europe/Vienna"]);
   });
 
   it("refuses a currency outside src/config/currencies.ts", () => {
