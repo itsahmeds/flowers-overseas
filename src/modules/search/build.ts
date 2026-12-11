@@ -248,11 +248,6 @@ function indexInfoPages(
  * a link) but carry no documents.
  */
 export async function buildIndex(source: SearchSource): Promise<SearchIndex> {
-  // MUTATION (TASK-656 self-review, reverted in the next commit): a 200 ms slowdown in every build.
-  const slowUntil = performance.now() + 200;
-  while (performance.now() < slowUntil) {
-    // busy wait
-  }
   const bandCache = new Map<string, ReadonlyMap<string, number>>();
   const fieldCache: FieldCache = new Map();
   const locales = new Map<LocaleCode, LocaleIndex>();
