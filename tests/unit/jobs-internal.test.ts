@@ -250,6 +250,179 @@ vi.mock("@/jobs/runtime", () => ({
   runTick: (...args: unknown[]) => tick(...args),
 }));
 
+/**
+ * The tick route's clock gates (TASK-655, JOBS-1): which of the four clock-gated jobs a tick at
+ * one instant enqueues. Every other job is enqueued on every tick; three of them carry a
+ * `startAfter` taken from the instant's UTC day.
+ */
+type TickGates = {
+  /** `payments.ledger_check`: only in the 03:00 UTC hour (spec 014, TASK-501). */
+  ledger: boolean;
+  /** `partners.rating_refresh`: only in the 03:00 UTC hour (spec 022a, TASK-372). */
+  rating: boolean;
+  /** `delivery.cutoff_purge` plan: only on a quarter hour (spec 024, TASK-499). */
+  cutoff: boolean;
+  /** `merchant.feed.verify`: the Amsterdam date from 04:00 there, else `null` (spec 046). */
+  feedDate: string | null;
+};
+
+const TICK_ID = "system:jobs.tick";
+
+/** The exact ordered enqueue calls `(name, data, options)` of a tick on UTC day `utcDay`. */
+function expectedTick(utcDay: string, gates: TickGates): unknown[][] {
+  const at = (time: string): Date => new Date(`${utcDay}T${time}:00.000Z`);
+  const keyed = (name: string): unknown[] => [
+    name,
+    {},
+    { requestId: TICK_ID, singletonKey: name },
+  ];
+  const hourly = (name: string): unknown[] => [
+    name,
+    {},
+    { requestId: TICK_ID, singletonKey: name, singletonSeconds: 3600 },
+  ];
+  const daily = (name: string): unknown[] => [
+    name,
+    {},
+    { requestId: TICK_ID, singletonKey: name, singletonSeconds: 86_400 },
+  ];
+  return [
+    // Spec 013 §5.2 (TASK-254, TASK-258, TASK-264), spec 022a (TASK-369, TASK-370): a minute.
+    ["outbox.dispatch", {}, { requestId: TICK_ID }],
+    ["payments.production_start", {}, { requestId: TICK_ID }],
+    keyed("payments.monitor"),
+    keyed("order.close_sweep"),
+    keyed("review.request"),
+    // Spec 014 §5.2 (TASK-501): the payment ledger check, in the 03:00 UTC hour only.
+    ...(gates.ledger
+      ? [
+          [
+            "payments.ledger_check",
+            {},
+            {
+              requestId: TICK_ID,
+              singletonKey: "payments.ledger_check:daily",
+              singletonSeconds: 86_400,
+            },
+          ],
+        ]
+      : []),
+    // Spec 022a §5.2 (TASK-372): every florist's rating, in the 03:00 UTC hour only.
+    ...(gates.rating
+      ? [
+          [
+            "partners.rating_refresh",
+            {},
+            {
+              requestId: TICK_ID,
+              singletonKey: "partners.rating_refresh:nightly",
+              singletonSeconds: 86_400,
+            },
+          ],
+        ]
+      : []),
+    // Spec 016 §5.2 (TASK-328), spec 049 (TASK-483), spec 018 §11 (TASK-342): a minute.
+    keyed("routing.sla_watch"),
+    keyed("subscription.notify"),
+    keyed("invoice.render_sweep"),
+    // Spec 030a (TASK-364), 030b (TASK-439, TASK-442), 049 (TASK-481), 045 (TASK-405): hourly.
+    hourly("payouts.close"),
+    hourly("payouts.watch"),
+    hourly("payments.balance_sweep"),
+    hourly("partners.contract_reminders"),
+    hourly("subscription.materialise"),
+    hourly("subscription.expire_unpaid"),
+    hourly("search.rank_signals"),
+    // Spec 025 §5.2 (TASK-489), spec 021 §5.2 (TASK-493), spec 024 (TASK-499): a minute.
+    keyed("alerts.monitor"),
+    keyed("alerts.escalate"),
+    keyed("risk.monitor"),
+    keyed("capacity.watch"),
+    // Spec 024 §5.2 (TASK-499): the peak digests, once per UTC day, from 07:00 UTC.
+    [
+      "peak.readiness",
+      {},
+      {
+        requestId: TICK_ID,
+        singletonKey: "peak.readiness",
+        singletonSeconds: 86_400,
+        startAfter: at("07:00"),
+      },
+    ],
+    // Spec 024 §5.2 (TASK-499): the cutoff purge plan, on a quarter hour only.
+    ...(gates.cutoff
+      ? [
+          [
+            "delivery.cutoff_purge",
+            {},
+            { requestId: TICK_ID, singletonKey: "plan" },
+          ],
+        ]
+      : []),
+    // Spec 034 §5.2 (TASK-450): the basket reminder scan, every 10 minutes.
+    [
+      "basket-reminders.scan",
+      {},
+      {
+        requestId: TICK_ID,
+        singletonKey: "basket-reminders.scan",
+        singletonSeconds: 600,
+      },
+    ],
+    // Spec 018 §14 C.7.4 (TASK-353): the occasion reminders, once per UTC day, from 07:00.
+    [
+      "reminders.daily",
+      {},
+      {
+        requestId: TICK_ID,
+        singletonKey: "reminders.daily",
+        singletonSeconds: 86_400,
+        startAfter: at("07:00"),
+      },
+    ],
+    // Spec 018 §5.2 (TASK-345): the waiting erasures hourly, the privacy deadlines daily.
+    hourly("privacy.resume"),
+    daily("privacy.sla_check"),
+    // Spec 049 §5.2 (TASK-481): finished plans complete, once per UTC day.
+    daily("subscription.complete"),
+    // Spec 046 §5.2 (TASK-454): the feed parity check, once per Amsterdam date from 04:00 there.
+    ...(gates.feedDate === null
+      ? []
+      : [
+          [
+            "merchant.feed.verify",
+            { date: gates.feedDate },
+            {
+              requestId: TICK_ID,
+              singletonKey: `merchant.feed.verify:${gates.feedDate}`,
+              singletonSeconds: 86_400,
+            },
+          ],
+        ]),
+    // Spec 002 §5.2, AC-24 (TASK-029): the Neon usage sample, once per UTC day.
+    daily("neon.usage_probe"),
+    // Spec 050 §5.2 (TASK-484): store credit expiry, once per UTC day from 00:05.
+    [
+      "referrals.credit_expiry",
+      {},
+      {
+        requestId: TICK_ID,
+        singletonKey: "referrals.credit_expiry",
+        singletonSeconds: 86_400,
+        startAfter: at("00:05"),
+      },
+    ],
+  ];
+}
+
+/** Every gate open: 03:00 UTC on 2027-01-15 is 04:00 in Amsterdam (CET) and a quarter hour. */
+const ALL_GATES_OPEN: TickGates = {
+  ledger: true,
+  rating: true,
+  cutoff: true,
+  feedDate: "2027-01-15",
+};
+
 describe("the route files, as Next loads them", () => {
   beforeAll(() => {
     stubExampleEnv();
@@ -297,266 +470,18 @@ describe("the route files, as Next loads them", () => {
     const denied = await route.POST(request("/api/internal/jobs/tick", "POST"));
     expect(denied.status).toBe(401);
     expect(tick).not.toHaveBeenCalled();
-    const allowed = await route.POST(
-      request("/api/internal/jobs/tick", "POST", SECRET),
-    );
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-15T03:00:00.000Z"));
+    const allowed = await route
+      .POST(request("/api/internal/jobs/tick", "POST", SECRET))
+      .finally(() => vi.useRealTimers());
     expect(allowed.status).toBe(200);
     expect(ensure).toHaveBeenCalledTimes(1);
-    // Spec 013 §5.2 (TASK-254, TASK-258): every tick enqueues one outbox.dispatch and one
-    // payments.production_start, and spec 022a §5.2 (TASK-369) one order.close_sweep under its
-    // singletonKey, spec 016 §5.2 (TASK-328) one routing.sla_watch under its own, and spec 018
-    // §11 (TASK-342) one invoice.render_sweep under its own, before it ticks, so the same tick
-    // consumes them; spec 030a §5.2 (TASK-364) adds payouts.close and payouts.watch, each under a
-    // key unique for an hour; spec 013 §11 (TASK-264) one payments.monitor under its own key.
-    // Spec 021 (TASK-493) adds one risk.monitor a minute; spec 022a (TASK-370) one review.request
-    // a minute, and (TASK-372) partners.rating_refresh only in the 03:00 UTC hour, which this
-    // real-clock test leaves out of the ordered list (TASK-522).
-    // Spec 018 §5.2 (TASK-345) adds privacy.resume hourly and privacy.sla_check daily; spec 049
-    // (TASK-481) subscription.materialise and subscription.expire_unpaid hourly, and
-    // subscription.complete daily; (TASK-483) subscription.notify a minute; spec 045 (TASK-405)
-    // search.rank_signals hourly.
-    const nightly = enqueue.mock.calls.filter(
-      (call) => call[1] === "partners.rating_refresh",
+    // Every enqueue, in order, at an instant that opens every clock gate (TASK-655): the clock is
+    // pinned, so the list never depends on when CI runs. The gate case below closes each gate.
+    expect(enqueue.mock.calls.map((call) => call.slice(1))).toEqual(
+      expectedTick("2027-01-15", ALL_GATES_OPEN),
     );
-    expect(nightly).toHaveLength(new Date().getUTCHours() === 3 ? 1 : 0);
-    // Spec 046 (TASK-454): merchant.feed.verify only from 04:00 Amsterdam; the clock is pinned in
-    // the next case.
-    const feedCheck = enqueue.mock.calls.filter(
-      (call) => call[1] === "merchant.feed.verify",
-    );
-    // Spec 024 (TASK-499): capacity.watch a minute, peak.readiness daily from 07:00 UTC, and the
-    // cutoff purge plan only on a quarter hour, which this real-clock test leaves out of the list.
-    const cutoffPlan = enqueue.mock.calls.filter(
-      (call) => call[1] === "delivery.cutoff_purge",
-    );
-    expect(cutoffPlan).toHaveLength(
-      new Date().getUTCMinutes() % 15 === 0 ? 1 : 0,
-    );
-    expect(enqueue).toHaveBeenCalledTimes(
-      27 + nightly.length + feedCheck.length + cutoffPlan.length,
-    );
-    expect(
-      enqueue.mock.calls
-        .filter(
-          (call) =>
-            call[1] !== "partners.rating_refresh" &&
-            call[1] !== "merchant.feed.verify" &&
-            call[1] !== "delivery.cutoff_purge",
-        )
-        .map((call) => call.slice(1)),
-    ).toEqual([
-      ["outbox.dispatch", {}, { requestId: "system:jobs.tick" }],
-      ["payments.production_start", {}, { requestId: "system:jobs.tick" }],
-      [
-        "payments.monitor",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "payments.monitor" },
-      ],
-      [
-        "order.close_sweep",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "order.close_sweep" },
-      ],
-      [
-        "review.request",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "review.request" },
-      ],
-      [
-        "routing.sla_watch",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "routing.sla_watch" },
-      ],
-      [
-        "subscription.notify",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "subscription.notify" },
-      ],
-      [
-        "invoice.render_sweep",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "invoice.render_sweep",
-        },
-      ],
-      [
-        "payouts.close",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "payouts.close",
-          singletonSeconds: 3600,
-        },
-      ],
-      [
-        "payouts.watch",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "payouts.watch",
-          singletonSeconds: 3600,
-        },
-      ],
-      // Spec 030b §5.2 (TASK-439): the balance-fact sweep, hourly.
-      [
-        "payments.balance_sweep",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "payments.balance_sweep",
-          singletonSeconds: 3600,
-        },
-      ],
-      // Spec 030b §14.5 (TASK-442): the contract review reminders, hourly.
-      [
-        "partners.contract_reminders",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "partners.contract_reminders",
-          singletonSeconds: 3600,
-        },
-      ],
-      // Spec 049 §5.2 (TASK-481): deliveries become orders, unpaid plans expire, hourly.
-      [
-        "subscription.materialise",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "subscription.materialise",
-          singletonSeconds: 3600,
-        },
-      ],
-      [
-        "subscription.expire_unpaid",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "subscription.expire_unpaid",
-          singletonSeconds: 3600,
-        },
-      ],
-      // Spec 045 §5.2 (TASK-405): every country's margin bands, hourly.
-      [
-        "search.rank_signals",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "search.rank_signals",
-          singletonSeconds: 3600,
-        },
-      ],
-      // Spec 025 §5.2 (TASK-489): the alert monitors and the escalation pass.
-      [
-        "alerts.monitor",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "alerts.monitor" },
-      ],
-      [
-        "alerts.escalate",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "alerts.escalate" },
-      ],
-      // Spec 021 §5.2 (TASK-493): the card-testing check, once a minute.
-      [
-        "risk.monitor",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "risk.monitor" },
-      ],
-      // Spec 024 §5.2 (TASK-499): the capacity watch a minute, the peak digests daily from 07:00.
-      [
-        "capacity.watch",
-        {},
-        { requestId: "system:jobs.tick", singletonKey: "capacity.watch" },
-      ],
-      [
-        "peak.readiness",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "peak.readiness",
-          singletonSeconds: 86_400,
-          startAfter: expect.any(Date),
-        },
-      ],
-      // Spec 034 §5.2 (TASK-450): the basket reminder scan, every 10 minutes.
-      [
-        "basket-reminders.scan",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "basket-reminders.scan",
-          singletonSeconds: 600,
-        },
-      ],
-      // Spec 018 §14 C.7.4 (TASK-353): the occasion reminders, once per UTC day, from 07:00.
-      [
-        "reminders.daily",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "reminders.daily",
-          singletonSeconds: 86_400,
-          startAfter: expect.any(Date),
-        },
-      ],
-      // Spec 018 §5.2 (TASK-345): the waiting erasures hourly, the privacy deadlines daily.
-      [
-        "privacy.resume",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "privacy.resume",
-          singletonSeconds: 3600,
-        },
-      ],
-      [
-        "privacy.sla_check",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "privacy.sla_check",
-          singletonSeconds: 86_400,
-        },
-      ],
-      // Spec 049 §5.2 (TASK-481): finished plans complete, once per UTC day.
-      [
-        "subscription.complete",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "subscription.complete",
-          singletonSeconds: 86_400,
-        },
-      ],
-      // Spec 002 §5.2, AC-24 (TASK-029): the Neon usage sample, once per UTC day.
-      [
-        "neon.usage_probe",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "neon.usage_probe",
-          singletonSeconds: 86_400,
-        },
-      ],
-      // Spec 050 §5.2 (TASK-484): store credit expiry, once per UTC day from 00:05.
-      [
-        "referrals.credit_expiry",
-        {},
-        {
-          requestId: "system:jobs.tick",
-          singletonKey: "referrals.credit_expiry",
-          singletonSeconds: 86_400,
-          startAfter: expect.any(Date),
-        },
-      ],
-    ]);
-    const daily = enqueue.mock.calls.find(
-      (call) => call[1] === "reminders.daily",
-    )?.[3] as { startAfter: Date } | undefined;
-    const today = new Date().toISOString().slice(0, 10);
-    expect(daily?.startAfter.toISOString()).toBe(`${today}T07:00:00.000Z`);
     for (const order of enqueue.mock.invocationCallOrder) {
       expect(order).toBeLessThan(tick.mock.invocationCallOrder[0] ?? 0);
     }
@@ -612,5 +537,145 @@ describe("the route files, as Next loads them", () => {
     expect(await feedChecks("2027-07-15T02:00:00.000Z")).toEqual(
       keyed("2027-07-15"),
     );
+  });
+
+  it("tick: enqueues exactly the jobs each clock gate opens, at pinned instants (TASK-655)", async () => {
+    const route = await import("../../src/app/api/internal/jobs/tick/route");
+    const tickAt = async (instant: string): Promise<unknown[][]> => {
+      enqueue.mockClear();
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(instant));
+      try {
+        const response = await route.POST(
+          request("/api/internal/jobs/tick", "POST", SECRET),
+        );
+        expect(response.status, instant).toBe(200);
+      } finally {
+        vi.useRealTimers();
+      }
+      return enqueue.mock.calls.map((call) => call.slice(1));
+    };
+    const none = { ledger: false, rating: false, cutoff: false };
+    const nightly = { ledger: true, rating: true };
+    // [instant, UTC day, the gates it opens, the literal count]. The gates: the 03:00 UTC hour
+    // (ledger check, rating refresh), a quarter hour (cutoff plan), 04:00 Amsterdam and later
+    // (feed check). peak.readiness and reminders.daily are enqueued on every tick with a
+    // startAfter of 07:00 on the UTC day, so 06:59, 07:00 and 07:01 change only the payload.
+    const cases: [string, string, TickGates, number][] = [
+      // Winter (CET, UTC+1).
+      [
+        "2027-01-15T02:59:00.000Z",
+        "2027-01-15",
+        { ...none, feedDate: null },
+        27,
+      ],
+      [
+        "2027-01-15T02:45:00.000Z",
+        "2027-01-15",
+        { ...none, cutoff: true, feedDate: null },
+        28,
+      ],
+      ["2027-01-15T03:00:00.000Z", "2027-01-15", ALL_GATES_OPEN, 31],
+      // The instant of main run 48705962084's red: 03:30 UTC opens every gate.
+      ["2027-01-15T03:30:00.000Z", "2027-01-15", ALL_GATES_OPEN, 31],
+      [
+        "2027-01-15T03:37:00.000Z",
+        "2027-01-15",
+        { ...nightly, cutoff: false, feedDate: "2027-01-15" },
+        30,
+      ],
+      [
+        "2027-01-15T03:59:00.000Z",
+        "2027-01-15",
+        { ...nightly, cutoff: false, feedDate: "2027-01-15" },
+        30,
+      ],
+      [
+        "2027-01-15T04:00:00.000Z",
+        "2027-01-15",
+        { ...none, cutoff: true, feedDate: "2027-01-15" },
+        29,
+      ],
+      [
+        "2027-01-15T06:59:00.000Z",
+        "2027-01-15",
+        { ...none, feedDate: "2027-01-15" },
+        28,
+      ],
+      [
+        "2027-01-15T07:00:00.000Z",
+        "2027-01-15",
+        { ...none, cutoff: true, feedDate: "2027-01-15" },
+        29,
+      ],
+      [
+        "2027-01-15T07:01:00.000Z",
+        "2027-01-15",
+        { ...none, feedDate: "2027-01-15" },
+        28,
+      ],
+      // 23:59 UTC is 00:59 on the next Amsterdam date: no feed check until 04:00 there.
+      [
+        "2027-01-15T23:59:00.000Z",
+        "2027-01-15",
+        { ...none, feedDate: null },
+        27,
+      ],
+      [
+        "2027-01-16T00:00:00.000Z",
+        "2027-01-16",
+        { ...none, cutoff: true, feedDate: null },
+        28,
+      ],
+      // Summer (CEST, UTC+2): 04:00 Amsterdam is 02:00 UTC, an hour before the nightly jobs.
+      [
+        "2027-07-15T01:59:00.000Z",
+        "2027-07-15",
+        { ...none, feedDate: null },
+        27,
+      ],
+      [
+        "2027-07-15T02:00:00.000Z",
+        "2027-07-15",
+        { ...none, cutoff: true, feedDate: "2027-07-15" },
+        29,
+      ],
+      [
+        "2027-07-15T03:15:00.000Z",
+        "2027-07-15",
+        { ...nightly, cutoff: true, feedDate: "2027-07-15" },
+        31,
+      ],
+      // The DST nights: spring forward 2027-03-28 and fall back 2027-10-31, both at 01:00 UTC.
+      [
+        "2027-03-28T01:59:00.000Z",
+        "2027-03-28",
+        { ...none, feedDate: null },
+        27,
+      ],
+      [
+        "2027-03-28T02:00:00.000Z",
+        "2027-03-28",
+        { ...none, cutoff: true, feedDate: "2027-03-28" },
+        29,
+      ],
+      [
+        "2027-10-31T02:59:00.000Z",
+        "2027-10-31",
+        { ...none, feedDate: null },
+        27,
+      ],
+      [
+        "2027-10-31T03:00:00.000Z",
+        "2027-10-31",
+        { ...nightly, cutoff: true, feedDate: "2027-10-31" },
+        31,
+      ],
+    ];
+    for (const [instant, utcDay, gates, count] of cases) {
+      const calls = await tickAt(instant);
+      expect(calls, instant).toHaveLength(count);
+      expect(calls, instant).toEqual(expectedTick(utcDay, gates));
+    }
   });
 });
