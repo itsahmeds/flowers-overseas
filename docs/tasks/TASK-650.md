@@ -63,6 +63,21 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   photograph stays on the bucket"; (B) commit every priority variant under `public/media/` — every
   product's first photograph, past the 6 MB committed-bytes cap; (C) nothing in the repository:
   the budget stays red. Recommended: (A). Not improvised here. The LH-4 half ships in PR #879.
+- **2026-12-11 — after option (A), the four product pages are still 2 148-2 182 ms; what is left is
+  bytes that are not images of this brief (orchestrator, `open`).** CI run `48805488609` on
+  `2d8cca38`: the product's LCP image now loads from this origin, and LCP barely moved. Across the
+  run, Lighthouse's LCP follows the non-low-priority bytes that finish before the observed LCP
+  (the optimistic graph): homes 146 086 B → 1 973-1 981 ms, listings 144 784 B → 1 922-1 952 ms,
+  product pages 174 166 B → 2 148-2 174 ms, about 7 ms per KB; low-priority images barely count
+  (`/en` with 98-120 KB of them still 1 977 ms). The product's surplus is ~28 KB: its LCP
+  photograph is the 828 w step (31 764 B, against 10-17 KB for a card's 384 w) and its fonts are
+  55 868 B (Caveat 500, 20 847 B, VeryHigh, laid out at first paint by the card-preview sample,
+  against 46 508 B elsewhere). **Options:** (a) keep Caveat off the first paint (the sample's
+  text not laid out until it nears the viewport, or the face loaded after first paint), about
+  −20 KB → ~2 020 ms, not enough alone, and TASK-652's font-swap guarantee lives there; (b) a
+  smaller first step for the gallery's LCP photograph (640 w at 1.75 DPR: a visible sharpness
+  change on the product photograph, a design call); (c) both. Neither is in this brief's files.
+  Not improvised.
 
 ## Progress
 
@@ -89,4 +104,18 @@ here.
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #879 (head `2d8cca38`, CI run `48805488609`: every job green but `lighthouse`, which fails only
+on the four product pages' LCP). **LH-4 closed:** the listing grid defers the photographs of its
+cards after the twelfth (`content-visibility: auto` on the photo box), so image transfer is
+135 498-135 526 B on `/en/poland/flowers` and `/en-gb/poland/flowers` (was 260 317-260 351 B;
+budget 204 800). **LH-3 closed on homes and listings** by option (A): the page's one `priority`
+image is served from this origin through the `/media/*` `afterFiles` rewrite (decision
+`docs/decisions/2026-12-11-lcp-image-site-origin.md`): `/en` 1 973-1 981, `/en-gb` 1 807-1 998,
+`/de` 1 955-1 963, `/pl` 1 958-1 977, `/en/poland/flowers` 1 922-1 952, `/en-gb/poland/flowers`
+1 920-2 038 (asserted 1 943), roses 1 784-1 966, mothers-day 1 797-1 862, search 1 816-1 904 ms.
+**Still red:** the four product pages, 2 148-2 182 ms, for the reason in Escalations (fonts and the
+828 w photograph, outside this brief). Tests: unit `product-card-deferred-photo.test.tsx` (9),
+`media-priority-site-origin.test.tsx` (8); e2e `listing-image-transfer.spec.ts` (4 per project),
+`media-delivery.spec.ts` updated; `tests/support/at-rest.ts` skips animations in skipped boxes; two
+listing visual specs settle and paint deferred boxes (`tests/visual/deferred-photos.css`). No local
+build, Playwright or Lighthouse was run; no build slot taken.
