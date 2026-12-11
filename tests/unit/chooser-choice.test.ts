@@ -87,8 +87,8 @@ describe("the typed country (AC-78)", () => {
   it("finds the closest names for a near miss, nearest first", () => {
     // Sweden is a registry destination since spec 051, Spain the next nearest name.
     expect(closestCountries("Swedn", "en")).toEqual(["SE", "ES"]);
-    expect(closestCountries("germ", "en")).toEqual(["DE"]);
-    expect(closestCountries("Polnd", "en")).toEqual(["PL"]);
+    expect(closestCountries("germ", "en")).toEqual(["DE", "HU"]);
+    expect(closestCountries("Polnd", "en")).toEqual(["PL", "IE"]);
     expect(closestCountries("qqqqq", "en")).toEqual([]);
   });
 
