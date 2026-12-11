@@ -631,7 +631,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-648 | Lighthouse warms and measures every audited page again | 004-design-system-layout | 1 | done | frontend-implementer | — | [#872](https://github.com/itsahmeds/flowers-overseas/pull/872) | Brief: `docs/tasks/TASK-648.md`. Warm-up fixed (proxy sent CL + TE); Lighthouse measures again; script, LCP and image budgets red, numbers in the brief. |
 | TASK-649 | Script transfer back under the Lighthouse budget on every page | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-649.md`. Overnight sweep 2026-12-10 finding LH-2. |
 | TASK-650 | LCP and listing image transfer back under the Lighthouse budgets | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-650.md`. Overnight sweep 2026-12-10 finding LH-3, LH-4. |
-| TASK-651 | Container job rebuilds the image when build scripts change | 040-hosting-railway-cloudflare | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-651.md`. Overnight sweep 2026-12-10 finding CI-1. |
+| TASK-651 | Container job rebuilds the image when build scripts change | 040-hosting-railway-cloudflare | 1 | in_review | backend-implementer | [#875](https://github.com/itsahmeds/flowers-overseas/pull/875) | [#875](https://github.com/itsahmeds/flowers-overseas/pull/875) | Brief: `docs/tasks/TASK-651.md`. Overnight sweep 2026-12-10 finding CI-1. |
 | TASK-652 | Card preview font swap moves nothing in the buy form | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-652.md`. Overnight sweep 2026-12-10 finding FLAKE-1. |
 
 ## Open decisions blocking tasks

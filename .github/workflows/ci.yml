@@ -52,9 +52,9 @@
 #    runs — `docker build` with **no credential in the environment**, then the running image's
 #    `/api/health`, its user, and the two fail-closed cases the build stopped owning when spec 001
 #    §14 A17 split the env gate. It is on the spine rather than behind `ci:full` because a broken
-#    image is invisible until a deploy fails; the expensive steps are skipped when no file of the
-#    container contract changed, so the budget of §14 A14 is spent only on the pull requests that
-#    can break it.
+#    image is invisible until a deploy fails; the expensive steps are skipped when no input of the
+#    image changed (TASK-651: the build context the image reads, `scripts/` included), so the
+#    budget of §14 A14 is spent only on the pull requests that can break it.
 #  - `preview` → `e2e`/`visual`/`a11y` is the one real chain. Since **TASK-137** `preview` no
 #    longer waits on a third party for it: it builds the app on the runner from the committed
 #    `.env.example` placeholders, publishes that build, serves it and gates on `/api/health` 200,
@@ -748,10 +748,10 @@ jobs:
   # keep `/api/health` from answering 200, which is what fails the Railway healthcheck.
   #
   # Budget (spec 001 §14 A14). The job sits on the spine so that a change to the container contract
-  # cannot merge unproven, but its expensive steps run **only** when the pull request touches that
-  # contract — the `Dockerfile`, the env modules, the health route, `next.config.ts`,
-  # `instrumentation.ts`, the manifest or this workflow. Otherwise it costs one runner start
-  # (~15 s) and writes a summary saying which files it looked at.
+  # cannot merge unproven, but its expensive steps run **only** when the pull request touches an
+  # input of the image — anything `docker build` or the `pnpm build` inside it reads, `scripts/`
+  # included (TASK-651), or this workflow. A pull request that touches only docs, specs, tests or
+  # lint/format tooling costs one runner start (~15 s) and a summary saying which files it looked at.
   container:
     name: container
     runs-on: ubuntu-latest
@@ -783,7 +783,12 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -uo pipefail
-          paths="Dockerfile .dockerignore next.config.ts instrumentation.ts package.json pnpm-lock.yaml src/lib src/app/api/health config/railway.json .github/workflows/ci.yml"
+          # Every input of the image and of the `pnpm build` inside it (TASK-651): the build
+          # context minus `.dockerignore` and minus the lint/format/commit tooling the build never
+          # reads. `scripts/` is here because `pnpm build` is `node scripts/build.ts`; the root
+          # `*.ts` files because `next build` type-checks every one the context holds.
+          # `tests/unit/ci-workflow.test.ts` fails on a top-level entry that is on neither list.
+          paths="Dockerfile .dockerignore package.json pnpm-lock.yaml pnpm-workspace.yaml next.config.ts instrumentation.ts sentry.edge.config.ts sentry.server.config.ts postcss.config.mjs tsconfig.json global.d.ts types drizzle.config.ts playwright.config.ts vitest.config.ts src scripts seed db config content messages public .github/workflows/ci.yml"
           if [ -z "$BASE_REF" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "A manual run builds the image unconditionally." > scope.txt
