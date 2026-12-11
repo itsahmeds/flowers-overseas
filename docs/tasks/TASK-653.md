@@ -1,0 +1,49 @@
+# TASK-653 — Referral code test asserts what the generator promises, with no chance failure
+
+Row: `TASKS.md` → TASK-653. This brief is the task's long form: the row keeps a link and one
+sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it with
+`pnpm tasks:brief TASK-653`; keep it current by editing this file, not the row.
+
+## Binding
+
+Founder, 2026-12-10 overnight: "test everything... check for bugs... fix them" and "log all the issues, you will also fix them as well". The orchestrator wrote this row from the sweep finding(s) below under the blanket approval of 2026-10-31 (recorded as delegated). Re-prove each finding on current main first; if it is not real, say so in ## Result and stop.
+
+#### FLAKE-2: `tests/unit/referrals-rules.test.ts:43` "10 000 codes match the pattern and hold no part of the fixture's name or email" fails about 4.7% of runs
+- Run 48689767310 (TASK-645 head, unrelated diff). A random 8-character code contains `ANNA` with chance about 4.8e-6, so 10 000 draws hit it in about 4.7% of runs. Decide what the rule really is (does the generator itself avoid name fragments? then test that with a seeded or forced draw; if it does not, the test asserts something the code never promised). Never retry or loosen to hide it. Found by: TASK-645 (PR 877).
+
+Never retry or loosen to hide it.
+
+Each fix gets a test that is red before and green after. Work order `.claude/state/wo-1208.md`. Only touch: tests/unit/referrals-rules.test.ts and, only if the rule really is that codes avoid name fragments, the code generator it tests, `docs/tasks/TASK-653.md`, the TASK-653 row.
+
+## Read
+
+- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
+- `docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches
+- (the two or three files the deliverable actually touches)
+
+## Carry-forwards
+
+One dated bullet per `/review`, newest last.
+
+- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+
+## Escalations
+
+One dated bullet per escalation: the question, who it went to, the answer or `open`.
+
+_None recorded._
+
+## Progress
+
+One line per coherent step, newest last, written by the agent doing the work and pushed with
+the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
+here.
+
+_Not started._
+
+## Result
+
+What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
+(budgets, counts), and anything handed to a later task.
+
+_Pending._
