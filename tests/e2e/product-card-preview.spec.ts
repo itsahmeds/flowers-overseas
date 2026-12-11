@@ -14,9 +14,7 @@
  * The unit halves — the island's import graph, the byte-free static checks — are
  * `tests/unit/product-card-preview.test.tsx`. The card's own font swap moving nothing (TASK-642) is the second block.
  */
-import { expect, test } from "@playwright/test";
-
-import { recordLayoutShifts, shiftInside } from "../support/layout-shift.ts";
+import { type Page, expect, test } from "@playwright/test";
 
 const POLAND_PDPS = [
   "/en/poland/product/amber-hour",
@@ -113,18 +111,183 @@ for (const url of POLAND_PDPS) {
  * The card preview's own font swap moves nothing (spec 004 §14 A21 clause 3; TASK-642, finding
  * DE-1). Caveat is never preloaded, so the sample is laid out in a fallback face first; in German
  * and Polish it broke into a different number of lines than Caveat does, and the swap moved the
- * buy form's lower controls (CLS about 0.0002). The sample is a fixed four-line box now: once
- * Caveat is loaded, no layout shift has a source inside the buy form, the box is four lines tall,
- * and nothing in it is clipped. Both e2e projects run it (1280 and the 412 px phone).
+ * buy form's lower controls (CLS about 0.0002). The sample is a fixed four-line box now. Both e2e
+ * projects run it (1280 and the 412 px phone).
+ *
+ * **The test makes the swap happen, in view** (TASK-652, finding FLAKE-1). It holds both Caveat
+ * files at the network until the page has settled with the sample drawn in its fallback face:
+ * hydrated, the card scrolled into view, every other web face loaded and painted. Then it lets
+ * Caveat in, and no layout shift from that moment on may have a source inside the buy form.
+ * Before TASK-652 the test counted from the first paint with the card below the fold at both
+ * widths, so it could not see the card's swap at all; what it did count was the date row's own
+ * Fraunces swap (a chip's date re-breaking from the metric-matched fallback into Fraunces, on the
+ * days the row shows such a date), a second subject that `tests/support/layout-shift.ts` keeps
+ * apart. Every shift is recorded with what moved, so a red run names it.
  */
+const HAND_FACE_FILE = /\/caveat_500_latin(?:_ext)?[^/]*\.woff2(?:\?.*)?$/u;
+
+/** Each layout shift with its sources, from the first paint on. */
+async function recordShiftSources(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const store = window as unknown as {
+      __foCardShifts: {
+        value: number;
+        at: number;
+        sources: { node: Node | null; from: string; to: string }[];
+      }[];
+    };
+    store.__foCardShifts = [];
+    const box = (rect: DOMRectReadOnly): string =>
+      `${rect.x.toFixed(1)},${rect.y.toFixed(1)} ${rect.width.toFixed(1)}x${rect.height.toFixed(1)}`;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+          sources?: readonly {
+            node: Node | null;
+            previousRect: DOMRectReadOnly;
+            currentRect: DOMRectReadOnly;
+          }[];
+        };
+        if (shift.hadRecentInput) continue;
+        store.__foCardShifts.push({
+          value: shift.value,
+          at: shift.startTime,
+          sources: (shift.sources ?? []).map((source) => ({
+            node: source.node,
+            from: box(source.previousRect),
+            to: box(source.currentRect),
+          })),
+        });
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+}
+
+/**
+ * The shifts recorded from entry `since` on that have a source inside `inside`: their sum, and
+ * each one's sources described (element, `data-fo-*` names, text, before and after).
+ */
+async function shiftsSince(
+  page: Page,
+  since: number,
+  inside: string,
+): Promise<{ total: number; described: string[] }> {
+  return page.evaluate(
+    ({ from, region }) => {
+      const store = window as unknown as {
+        __foCardShifts?: {
+          value: number;
+          at: number;
+          sources: { node: Node | null; from: string; to: string }[];
+        }[];
+      };
+      const element = (node: Node | null): Element | null =>
+        node === null
+          ? null
+          : node.nodeType === Node.ELEMENT_NODE
+            ? (node as Element)
+            : node.parentElement;
+      const name = (node: Node | null): string => {
+        const own = element(node);
+        if (own === null) return "(gone)";
+        const marks = [...own.attributes]
+          .filter((attribute) => attribute.name.startsWith("data-fo"))
+          .map((attribute) => `[${attribute.name}]`)
+          .join("");
+        const text = (node?.textContent ?? "").trim().slice(0, 40);
+        return `${own.tagName.toLowerCase()}${marks} "${text}"`;
+      };
+      const entries = (store.__foCardShifts ?? [])
+        .slice(from)
+        .filter((entry) =>
+          entry.sources.some(
+            (source) => element(source.node)?.closest(region) != null,
+          ),
+        );
+      return {
+        total: entries.reduce((sum, entry) => sum + entry.value, 0),
+        described: entries.map(
+          (entry) =>
+            `${entry.value} at ${Math.round(entry.at)} ms: ${entry.sources
+              .map(
+                (source) =>
+                  `${name(source.node)} ${source.from} -> ${source.to}`,
+              )
+              .join("; ")}`,
+        ),
+      };
+    },
+    { from: since, region: inside },
+  );
+}
+
 for (const url of POLAND_PDPS) {
   test(`${url}: Caveat swapping into the sample moves nothing in the buy form`, async ({
     page,
   }) => {
-    await recordLayoutShifts(page);
-    await page.goto(url);
+    await recordShiftSources(page);
+    let letCaveatIn = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      letCaveatIn = resolve;
+    });
+    const caveatAsked: string[] = [];
+    await page.route(HAND_FACE_FILE, async (route) => {
+      caveatAsked.push(route.request().url());
+      await held;
+      await route.continue();
+    });
+
+    // The load event waits for the held face, so the page counts as there at DOMContentLoaded.
+    await page.goto(url, { waitUntil: "domcontentloaded" });
     const sample = page.locator("[data-fo-card-sample]");
-    await expect(sample).toBeVisible();
+    // Hydrated: the island's first effect marks the sample shown.
+    await expect(sample).toHaveAttribute("aria-hidden", "false");
+    await sample.scrollIntoViewIfNeeded();
+    // The sample asked for Caveat and is drawn in its fallback face while the file is held.
+    await expect.poll(() => caveatAsked.length).toBeGreaterThan(0);
+
+    // Everything else settles first: every other face that is loading has loaded, and the page has
+    // painted since. The shifts so far (the first paint's, the date row's Fraunces swap) are
+    // another subject's; the count marks where Caveat's begin.
+    const before = await sample.evaluate(async (node) => {
+      const frame = (): Promise<void> =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      for (;;) {
+        const loading = [...document.fonts].filter(
+          (font) =>
+            font.status === "loading" && !/^"?handFont/u.test(font.family),
+        );
+        if (loading.length === 0) break;
+        await Promise.allSettled(loading.map((font) => font.loaded));
+        await frame();
+      }
+      await frame();
+      await frame();
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 300);
+      });
+      const rect = node.getBoundingClientRect();
+      return {
+        shifts: (window as unknown as { __foCardShifts: unknown[] })
+          .__foCardShifts.length,
+        handFaces: [...document.fonts]
+          .filter((font) => /^"?handFont/u.test(font.family))
+          .map((font) => font.status),
+        inView: rect.top >= 0 && rect.bottom <= window.innerHeight,
+      };
+    });
+    expect(before.handFaces, "Caveat is still held").not.toContain("loaded");
+    expect(before.inView, "the sample is in view when Caveat swaps in").toBe(
+      true,
+    );
+
+    letCaveatIn();
     const box = await sample.evaluate(async (node) => {
       const style = getComputedStyle(node);
       await document.fonts.load(
@@ -144,9 +307,20 @@ for (const url of POLAND_PDPS) {
       };
     });
     expect(box.loaded).toContain("loaded");
+    const moved = await shiftsSince(
+      page,
+      before.shifts,
+      "[data-fo-pdp-buy] form",
+    );
+    // TEMPORARY (TASK-652 evidence run, removed before ready): every shift in the form from the
+    // first paint, named.
+    const all = await shiftsSince(page, 0, "[data-fo-pdp-buy] form");
+    expect
+      .soft(all.total, `FROM FIRST PAINT\n${all.described.join("\n")}`)
+      .toBe(0);
+    expect(moved.total, moved.described.join("\n")).toBe(0);
     expect(box.height).toBe(110);
     expect(box.clipped, "the sample fits its four lines in Caveat").toBe(false);
-    expect(await shiftInside(page, "[data-fo-pdp-buy] form")).toBe(0);
   });
 }
 

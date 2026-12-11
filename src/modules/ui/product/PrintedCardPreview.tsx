@@ -84,7 +84,7 @@ const SHARED_CELL = "col-start-1 row-start-1";
  * face, for the moment before Caveat arrives, can run past four lines, and the clamp ends it with
  * an ellipsis inside the box. The words line is not boxed: it grows with what the buyer types.
  */
-const SAMPLE_BOX = "line-clamp-4 h-[110px]";
+const SAMPLE_BOX = ""; // MUTATION (TASK-652 evidence run): the fixed box removed
 
 export function PrintedCardPreview({
   messageFieldId,

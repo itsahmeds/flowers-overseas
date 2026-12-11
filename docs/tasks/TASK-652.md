@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: diagnosed. The CI value 0.0000479 is identical on every red run, desktop and `/en` only, green at 22:16 UTC and red from 23:01 UTC on 12-10 (Polish midnight: the date row began to show `Tue, 15 Dec`). The card is below the fold at 1280 x 720 and on the phone, so the test never saw Caveat swap; the shift it counted is a date chip's Fraunces date re-breaking (centred, `text-wrap: balance`) from the metric-matched fallback. Test rewritten to hold Caveat at the network until the page settles with the card in view, then let it in and count from there. Evidence commit pushed with a mutation (`SAMPLE_BOX` emptied) and a temporary from-first-paint assertion; next: read that run, revert both, green run.
 
 ## Result
 
