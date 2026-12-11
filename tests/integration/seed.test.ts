@@ -240,16 +240,23 @@ describe.skipIf(server.url === undefined)(
 
     it("AC-32: six add-ons priced in every priced country; a retail price for every (product, priced country)", async () => {
       // Spec 051: the 21 guide-only destinations have no pricing record, so no price row.
-      const [addons] = await scratch.sql<{ n: number; priced: number }[]>`
-        SELECT count(*)::int AS n,
-               count(*) FILTER (WHERE (SELECT count(DISTINCT acp.country_id)
-                                       FROM addon_country_price acp WHERE acp.addon_id = a.id)
-                                      = (SELECT count(*) FROM country WHERE vat_rate_bp IS NOT NULL))::int AS priced
-        FROM addon a`;
-      expect(addons).toEqual({ n: 6, priced: 6 });
+      const priced = COUNTRIES.filter((country) =>
+        hasDestinationPricing(country.iso2),
+      ).map((country) => country.iso2);
+      expect(priced).toHaveLength(7);
+      const addons = await scratch.sql<{ key: string; countries: string[] }[]>`
+        SELECT a.key, array_agg(DISTINCT c.iso2 ORDER BY c.iso2) AS countries
+        FROM addon a
+        JOIN addon_country_price acp ON acp.addon_id = a.id
+        JOIN country c ON c.id = acp.country_id
+        GROUP BY a.key ORDER BY a.key`;
+      expect(addons).toHaveLength(6);
+      for (const addon of addons) {
+        expect(addon.countries, addon.key).toEqual([...priced].sort());
+      }
       const [missing] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM product p CROSS JOIN country c
-        WHERE c.vat_rate_bp IS NOT NULL AND NOT EXISTS (SELECT 1 FROM country_price cp
+        WHERE c.iso2 = ANY (${priced}) AND NOT EXISTS (SELECT 1 FROM country_price cp
                           WHERE cp.product_id = p.id AND cp.country_id = c.id
                             AND cp.surcharge_kind IS NULL AND cp.active_to IS NULL)`;
       expect(missing?.n).toBe(0);

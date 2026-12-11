@@ -39,7 +39,8 @@ const HOW_IT_WORKS = "[data-fo-how-it-works]";
 const FAQ = "[data-fo-faq]";
 /** The seven Phase-0 destinations of `src/config/countries.ts`, restated (AC-11). */
 const DESTINATION_CODES = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"] as const;
-const DESTINATIONS_COUNT = DESTINATION_CODES.length;
+// Spec 051: the home block lists the registry's 28; the seven above are the ones with a guide.
+const DESTINATIONS_COUNT = 28;
 
 test.describe("the locale home, above the fold", () => {
   for (const path of LOCALES) {
