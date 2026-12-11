@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { CORE_RANGE_SIZE, PICKER_CHIPS } from "../../src/config/commerce.ts";
-import { COUNTRIES } from "../../src/config/countries.ts";
+import { COUNTRIES, type CountryIso2 } from "../../src/config/countries.ts";
 import { PRODUCTS as products } from "../../src/config/catalogue/products.data.ts";
 import { ProductRegistrySchema } from "../../src/config/catalogue/schemas.ts";
 import {
@@ -53,6 +53,13 @@ const CORE_LIST = [
 
 /** Today's shop set in `en`: every published destination with a shop root, by name. */
 const TODAY_EN = ["FR", "DE", "IT", "NL", "PL", "RO", "ES"];
+/**
+ * The registry rows that are published today: the seven. Spec 051's 21 are guide-only `demo`
+ * rows with no published guide, so no ordered list of published destinations holds them.
+ */
+const PUBLISHED = COUNTRIES.filter((country) =>
+  TODAY_EN.includes(country.iso2),
+);
 
 describe("the seed: coreRank on the founder's ten, sortWeight on every country", () => {
   it("ranks exactly the ten core SKUs, 1 to 10, in the founder's order", () => {
@@ -132,7 +139,7 @@ describe("the one country order: sortWeight, then the name in the locale's colla
   });
 
   it("puts a lower sortWeight first, whatever its name", () => {
-    const rows = COUNTRIES.map((country) =>
+    const rows = PUBLISHED.map((country) =>
       country.iso2 === "RO" ? { ...country, sortWeight: -1 } : country,
     );
     expect(orderCountries(rows, "en").map((row) => row.iso2)).toEqual([
@@ -142,11 +149,18 @@ describe("the one country order: sortWeight, then the name in the locale's colla
   });
 
   it("does not depend on the registry file's order", () => {
-    const reversed = [...COUNTRIES].reverse();
+    const reversed = [...PUBLISHED].reverse();
     expect(orderCountries(reversed, "en").map((row) => row.iso2)).toEqual(
       TODAY_EN,
     );
-    expect(orderedCountryCodes("en")).toEqual(TODAY_EN);
+    // The whole registry, spec 051's 21 among the seven, in the one order.
+    expect(orderedCountryCodes("en")).toEqual([
+      "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
+      "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "GB",
+    ]);
+    expect(orderedCountryCodes("en", [...TODAY_EN].reverse() as CountryIso2[])).toEqual(
+      TODAY_EN,
+    );
   });
 
   it("breaks a tie of weight and name by the ISO code, the same on every run", () => {
@@ -209,9 +223,10 @@ describe("AC-72: shopCountries()", () => {
 
   it("a fixture registry with a new country lists it with no file under src/ changed", async () => {
     const added = fixture({
+      // Monaco: a code no registry row holds (spec 051 made Sweden a real destination).
       countries: () => [
-        ...COUNTRIES,
-        { iso2: "SE", sortWeight: 0, nameKey: "destinations.se.name" },
+        ...PUBLISHED,
+        { iso2: "MC", sortWeight: 0, nameKey: "destinations.mc.name" },
       ],
       shopRootExists: () => Promise.resolve(true),
       countryName: (country) =>
@@ -223,18 +238,18 @@ describe("AC-72: shopCountries()", () => {
           PL: "Poland",
           RO: "Romania",
           ES: "Spain",
-          SE: "Sweden",
+          MC: "Monaco",
         })[country.iso2] ?? country.iso2,
     });
     expect(await shopCountries("en", added)).toEqual([
       "FR",
       "DE",
       "IT",
+      "MC",
       "NL",
       "PL",
       "RO",
       "ES",
-      "SE",
     ]);
   });
 });

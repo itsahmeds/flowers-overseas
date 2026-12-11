@@ -16,6 +16,8 @@
 --                       `src/config/destination-facts.data.ts`'s (spec 051 Appendix C), which
 --                       `tests/integration/more-destinations-migration.test.ts` holds equal. A row
 --                       that already exists is left as it is.
+--   link switches       `link.corridor-{iso2}` in `feature_flag` for the 21, default on, as `0068`
+--                       wrote them for the seven (`tests/unit/cms-overlays.test.ts` reads both).
 --
 -- Migrations run before a deploy takes traffic (spec 040's `preDeployCommand`), so the rows exist
 -- before the registry that lists these countries boots.
@@ -65,5 +67,33 @@ SELECT v.iso2, 'demo', v.currency_code, NULL, v.iana_zone, NULL, '{}'::text[],
   ('GB', 'GBP', 'Europe/London')
   ) AS v(iso2, currency_code, iana_zone)
 ON CONFLICT (iso2) DO NOTHING;
+
+
+-- The link switch of each new destination's corridor page (spec 012b's overlay, one per
+-- `src/config/site-links.ts` corridor link, which that registry derives from the country
+-- registry): the same row and default `0068` wrote for the seven.
+INSERT INTO public.feature_flag (key, description, enabled_default) VALUES
+  ('link.corridor-at', 'The site may link to "corridor-at" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-be', 'The site may link to "corridor-be" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-bg', 'The site may link to "corridor-bg" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-hr', 'The site may link to "corridor-hr" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-cy', 'The site may link to "corridor-cy" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-cz', 'The site may link to "corridor-cz" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-dk', 'The site may link to "corridor-dk" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-ee', 'The site may link to "corridor-ee" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-fi', 'The site may link to "corridor-fi" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-gr', 'The site may link to "corridor-gr" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-hu', 'The site may link to "corridor-hu" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-ie', 'The site may link to "corridor-ie" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-lv', 'The site may link to "corridor-lv" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-lt', 'The site may link to "corridor-lt" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-lu', 'The site may link to "corridor-lu" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-mt', 'The site may link to "corridor-mt" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-pt', 'The site may link to "corridor-pt" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-sk', 'The site may link to "corridor-sk" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-si', 'The site may link to "corridor-si" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-se', 'The site may link to "corridor-se" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true),
+  ('link.corridor-gb', 'The site may link to "corridor-gb" (spec 007): off, no page draws the link (spec 012b). On only while its page exists.', true)
+ON CONFLICT (key) DO NOTHING;
 
 RESET ROLE;

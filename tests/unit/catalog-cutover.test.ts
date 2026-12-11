@@ -294,6 +294,10 @@ export const CUTOVER_ALLOWED = [
   // Spec 024 (TASK-496): the calendar days' static provider reads a surcharge's currency from the
   // committed prices dataset, as the catalogue's static providers do.
   "src/modules/geo/calendar-days/provider.ts",
+  // Spec 051 §2.6 Q4 (TASK-658): a destination's state word asks whether it has an authored
+  // pricing record (`hasDestinationPricing`); the record set is the authored module's, which the
+  // database only projects (ADR-0017), and `countries.ts` cannot import it (load-time cycle).
+  "src/modules/geo/destination-state.ts",
 ] as const;
 
 /** An import of `COUNTRIES` from the registry, or any import of the moved datasets. */

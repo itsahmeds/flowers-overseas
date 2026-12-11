@@ -46,8 +46,27 @@ import {
 import { staticDestinationStatusProvider } from "../../src/modules/ui/home/destination-status-provider.ts";
 
 const SPEC_051 = [
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "GR", "HU",
-  "IE", "LV", "LT", "LU", "MT", "PT", "SK", "SI", "SE", "GB",
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "GR",
+  "HU",
+  "IE",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "PT",
+  "SK",
+  "SI",
+  "SE",
+  "GB",
 ] as const satisfies readonly CountryIso2[];
 const NEW: ReadonlySet<string> = new Set(SPEC_051);
 const LOCALES = launchLocales as readonly LocaleCode[];
@@ -59,7 +78,8 @@ const INDEXING = {
 /** Every slug of the 21 in `locale`: a URL holding one as a segment names a new destination. */
 function newSlugs(locale: string): readonly string[] {
   return SPEC_051.map(
-    (iso2) => (countryConfig(iso2).slugs as Record<string, string>)[locale] ?? "",
+    (iso2) =>
+      (countryConfig(iso2).slugs as Record<string, string>)[locale] ?? "",
   );
 }
 
@@ -81,7 +101,10 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
     for (const locale of LOCALES) {
       const shop = await shopCountries(locale);
       expect(shop.length, locale).toBeGreaterThan(0);
-      expect(shop.filter((iso2) => NEW.has(iso2)), locale).toStrictEqual([]);
+      expect(
+        shop.filter((iso2) => NEW.has(iso2)),
+        locale,
+      ).toStrictEqual([]);
     }
   });
 
@@ -93,8 +116,12 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
         locale,
       ).toStrictEqual([]);
       // Real category and occasion slugs of this locale, borrowed from a priced destination.
-      const category = pages.find((page) => page.pageType === "countryCategory");
-      const occasion = pages.find((page) => page.pageType === "countryOccasion");
+      const category = pages.find(
+        (page) => page.pageType === "countryCategory",
+      );
+      const occasion = pages.find(
+        (page) => page.pageType === "countryOccasion",
+      );
       for (const iso2 of SPEC_051) {
         const country = (countryConfig(iso2).slugs as Record<string, string>)[
           locale
@@ -126,7 +153,11 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
           ).toBeUndefined();
         }
         expect(
-          await productPageExists({ locale, countryIso: iso2, sku: "FO-BQ-001" }),
+          await productPageExists({
+            locale,
+            countryIso: iso2,
+            sku: "FO-BQ-001",
+          }),
           `${locale} ${iso2} product`,
         ).toBe(false);
       }
@@ -167,9 +198,9 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
     for (const locale of LOCALES) {
       for (const child of [SITEMAP_LOCALE_INDEX, ...SITEMAP_CHILDREN]) {
         const document = await sitemapDocumentFor(locale, child, INDEXING);
-        const locs = [...(document ?? "").matchAll(/<loc>([^<]+)<\/loc>/gu)].map(
-          ([, loc]) => loc ?? "",
-        );
+        const locs = [
+          ...(document ?? "").matchAll(/<loc>([^<]+)<\/loc>/gu),
+        ].map(([, loc]) => loc ?? "");
         expect(
           locs.filter((loc) => namesNewDestination(loc, locale)),
           `${locale} ${child}`,
@@ -184,9 +215,10 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
       const entry = index.locales.get(locale);
       expect(entry, locale).toBeDefined();
       for (const iso2 of SPEC_051) {
-        expect(entry?.destinations.get(iso2)?.shopHref, `${locale} ${iso2}`).toBe(
-          undefined,
-        );
+        expect(
+          entry?.destinations.get(iso2)?.shopHref,
+          `${locale} ${iso2}`,
+        ).toBe(undefined);
         expect(entry?.shops.has(iso2), `${locale} ${iso2}`).toBe(false);
       }
     }
@@ -196,9 +228,10 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
     for (const locale of LOCALES) {
       const shared = await megaMenuModel(locale, null);
       expect(
-        JSON.stringify(shared).match(/"href":"[^"]+"/gu)?.filter((href) =>
-          namesNewDestination(href.slice(8, -1), locale),
-        ) ?? [],
+        JSON.stringify(shared)
+          .match(/"href":"[^"]+"/gu)
+          ?.filter((href) => namesNewDestination(href.slice(8, -1), locale)) ??
+          [],
         locale,
       ).toStrictEqual([]);
       for (const iso2 of SPEC_051) {
@@ -211,7 +244,10 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
   it("the home's destinations, the hub and the chooser list them as text, never linked", async () => {
     for (const locale of LOCALES) {
       const home = staticDestinationStatusProvider.list(locale, (key) => key);
-      expect(home.filter((row) => NEW.has(row.iso2)), locale).toHaveLength(21);
+      expect(
+        home.filter((row) => NEW.has(row.iso2)),
+        locale,
+      ).toHaveLength(21);
       for (const row of home.filter((entry) => NEW.has(entry.iso2))) {
         expect(row.href, `${locale} ${row.iso2}`).toBeUndefined();
         expect(row.stateKey, `${locale} ${row.iso2}`).toBe(
@@ -252,7 +288,9 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
         expect(view, `${locale} ${hub.slug ?? ""}`).toBeDefined();
         const hrefs = JSON.stringify(view).match(/"href":"[^"]+"/gu) ?? [];
         expect(
-          hrefs.filter((href) => namesNewDestination(href.slice(8, -1), locale)),
+          hrefs.filter((href) =>
+            namesNewDestination(href.slice(8, -1), locale),
+          ),
           `${locale} ${hub.slug ?? ""}`,
         ).toStrictEqual([]);
       }
@@ -260,7 +298,9 @@ describe("spec 051 AC-4: no builder throws for, or links, a guide-only destinati
   }, 300_000);
 
   it("the seed plan writes their country rows with no VAT rate and nothing priced, sold or staffed", async () => {
-    const plan = buildSeedPlan(await readSeedTree(resolve(import.meta.dirname, "../..")));
+    const plan = buildSeedPlan(
+      await readSeedTree(resolve(import.meta.dirname, "../..")),
+    );
     const table = (name: string) =>
       plan.find((entry) => entry.table === name)?.rows ?? [];
     const rows = table("country").filter((row) => NEW.has(String(row["iso2"])));

@@ -87,4 +87,12 @@ $$;
 
 ALTER TABLE public.country ALTER COLUMN vat_rate_bp SET NOT NULL;
 
+-- The 21 link switches (and any scope rows an admin gave them), as `0069`'s down file does.
+DELETE FROM public.feature_flag_scope WHERE flag_key IN (
+  'link.corridor-at', 'link.corridor-be', 'link.corridor-bg', 'link.corridor-hr', 'link.corridor-cy', 'link.corridor-cz', 'link.corridor-dk', 'link.corridor-ee', 'link.corridor-fi', 'link.corridor-gr', 'link.corridor-hu', 'link.corridor-ie', 'link.corridor-lv', 'link.corridor-lt', 'link.corridor-lu', 'link.corridor-mt', 'link.corridor-pt', 'link.corridor-sk', 'link.corridor-si', 'link.corridor-se', 'link.corridor-gb'
+);
+DELETE FROM public.feature_flag WHERE key IN (
+  'link.corridor-at', 'link.corridor-be', 'link.corridor-bg', 'link.corridor-hr', 'link.corridor-cy', 'link.corridor-cz', 'link.corridor-dk', 'link.corridor-ee', 'link.corridor-fi', 'link.corridor-gr', 'link.corridor-hu', 'link.corridor-ie', 'link.corridor-lv', 'link.corridor-lt', 'link.corridor-lu', 'link.corridor-mt', 'link.corridor-pt', 'link.corridor-sk', 'link.corridor-si', 'link.corridor-se', 'link.corridor-gb'
+);
+
 RESET ROLE;

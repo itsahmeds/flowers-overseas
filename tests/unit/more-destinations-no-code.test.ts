@@ -23,8 +23,27 @@ import {
 const ROOT = join(import.meta.dirname, "../..");
 
 const SPEC_051_CODES = [
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "GR", "HU",
-  "IE", "LV", "LT", "LU", "MT", "PT", "SK", "SI", "SE", "GB",
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "GR",
+  "HU",
+  "IE",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "PT",
+  "SK",
+  "SI",
+  "SE",
+  "GB",
 ] as const;
 
 /** The 21 codes, their slugs and their `en` names, read from the registry and the catalogue. */
@@ -68,7 +87,7 @@ describe("AC-2: no code or English name of the 21 in src/modules, src/app or src
     expect(hits).toStrictEqual([]);
   });
 
-  it("is red for a component with `\"AT\"` in it, naming file and line", () => {
+  it('is red for a component with `"AT"` in it, naming file and line', () => {
     const hits = scanSource(
       "src/modules/ui/home/Example.tsx",
       [

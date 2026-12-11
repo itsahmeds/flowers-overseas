@@ -42,6 +42,9 @@ const FROM = "2026-09-15";
 
 const ENGLISH_LOCALES = ["en", "en-gb"] as const;
 
+/** The seven destinations with a guide; spec 051's 21 have none yet. */
+const PHASE_0: readonly string[] = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"];
+
 describe("the existence rule (AC-5, AC-6; T-06, T-07)", () => {
   it("creates a URL for exactly the (locale, country) pairs that have an authored guide", () => {
     const pages = listCorridorPages();
@@ -49,7 +52,11 @@ describe("the existence rule (AC-5, AC-6; T-06, T-07)", () => {
     // Seven destinations × the two locales a human has written: `de` and `pl` have no corridor
     // page at all until a native reviewer delivers one (§13 Q1), and that is the honest answer
     // rather than a machine-drafted page behind `noindex`.
-    expect(pages).toHaveLength(COUNTRIES.length * ENGLISH_LOCALES.length);
+    // Spec 051's 21 have no guide file and an unpublished guide (TASK-658): no page yet.
+    expect(pages).toHaveLength(PHASE_0.length * ENGLISH_LOCALES.length);
+    expect([...new Set(pages.map((page) => page.iso2))].sort()).toEqual(
+      [...PHASE_0].sort(),
+    );
     expect([...new Set(pages.map((page) => page.locale))].sort()).toEqual([
       "en",
       "en-gb",
@@ -87,7 +94,10 @@ describe("the existence rule (AC-5, AC-6; T-06, T-07)", () => {
         ).toBe(false);
       }
       for (const locale of ENGLISH_LOCALES) {
-        expect(corridorPageExists(country.iso2, locale)).toBe(true);
+        expect(
+          corridorPageExists(country.iso2, locale),
+          `${locale}/${country.iso2}`,
+        ).toBe(PHASE_0.includes(country.iso2));
       }
     }
     expect(corridorPageExists("XX", "en")).toBe(false);
