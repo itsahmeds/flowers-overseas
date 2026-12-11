@@ -80,6 +80,36 @@ const trackBoard = readFileSync(
   ),
   "utf8",
 );
+const hubBoard = readFileSync(
+  resolve(
+    __dirname,
+    "../../docs/design/wireframes/all-destinations-desktop.dc.html",
+  ),
+  "utf8",
+);
+const SPEC_051_CORRIDORS: readonly string[] = [
+  "corridor-at",
+  "corridor-be",
+  "corridor-bg",
+  "corridor-hr",
+  "corridor-cy",
+  "corridor-cz",
+  "corridor-dk",
+  "corridor-ee",
+  "corridor-fi",
+  "corridor-gr",
+  "corridor-hu",
+  "corridor-ie",
+  "corridor-lv",
+  "corridor-lt",
+  "corridor-lu",
+  "corridor-mt",
+  "corridor-pt",
+  "corridor-sk",
+  "corridor-si",
+  "corridor-se",
+  "corridor-gb",
+];
 const canvas = readFileSync(
   resolve(__dirname, "../../docs/design/homepage-v1/homepage-desktop.dc.html"),
   "utf8",
@@ -248,6 +278,27 @@ describe("src/config/site-links.ts", () => {
       "corridor-it",
       "corridor-ro",
       "corridor-nl",
+      "corridor-at",
+      "corridor-be",
+      "corridor-bg",
+      "corridor-hr",
+      "corridor-cy",
+      "corridor-cz",
+      "corridor-dk",
+      "corridor-ee",
+      "corridor-fi",
+      "corridor-gr",
+      "corridor-hu",
+      "corridor-ie",
+      "corridor-lv",
+      "corridor-lt",
+      "corridor-lu",
+      "corridor-mt",
+      "corridor-pt",
+      "corridor-sk",
+      "corridor-si",
+      "corridor-se",
+      "corridor-gb",
       "country-shop-root",
       "country-category",
       "country-occasion",
@@ -358,7 +409,8 @@ describe("src/config/site-links.ts", () => {
       expect(isPublished(corridorLinkId(iso2)), iso2).toBe(true);
     }
     // A country with no row cannot be linked: the same closed-set answer `siteLink()` gives.
-    expect(() => corridorLinkId("PT")).toThrow(/PT/);
+    // (Monaco: Portugal became a destination with spec 051.)
+    expect(() => corridorLinkId("MC")).toThrow(/MC/);
   });
 
   it("refuses a corridor target whose code is not an ISO 3166-1 alpha-2 form", () => {
@@ -632,6 +684,12 @@ describe("src/config/site-links.ts", () => {
       // artboard carries a TASK-120 comment in its place, so the drawing states the absence.
       if (link.requiresDeliveryDates) {
         expect(canvas, link.id).toContain("TASK-120");
+        continue;
+      }
+      // Spec 051's 21 destinations (TASK-658) postdate the homepage canvas: their corridor
+      // rows are drawn on the destinations hub boards at 28.
+      if (SPEC_051_CORRIDORS.includes(link.id)) {
+        expect(hubBoard, `${link.id} → ${label}`).toContain(`>${label}<`);
         continue;
       }
       expect(canvas, `${link.id} → ${label}`).toContain(`>${label}<`);

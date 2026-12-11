@@ -168,7 +168,9 @@ export function hubView(
   // A locale with nothing to link to renders no region at all, headings included (the page's
   // empty state). Otherwise every region with a member renders, its unlinked rows as text, so
   // the page lists every destination it counts (spec 051: Northern Europe has no guide yet).
-  const anyLinked = ordered.some((destination) => destination.href !== undefined);
+  const anyLinked = ordered.some(
+    (destination) => destination.href !== undefined,
+  );
   const regions = countryRegions.flatMap((region): HubRegionView[] => {
     const members = ordered.filter(
       (destination) =>

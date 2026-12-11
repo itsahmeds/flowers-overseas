@@ -22,6 +22,7 @@ import { projectSeedDataset, staleProjections } from "../../seed/project.ts";
 import { SEED_DATA_DIR, SEED_DATA_FILES } from "../../seed/schema/files.ts";
 import { seedProductTierRecords } from "../../seed/schema/catalogue.ts";
 import { COUNTRY_CODES } from "../../src/config/countries.ts";
+import { hasDestinationPricing } from "../../src/config/catalogue/prices.data.ts";
 import { SEEDED_PRODUCT_COUNTS } from "../../src/config/catalogue/products.data.ts";
 import {
   occasionKeys,
@@ -245,25 +246,33 @@ describe("occasion-country.json: the per-destination calendar (plan/03 §9, plan
   }
 
   const calendar = rows<CalendarRow>("occasion-country.json");
+  /**
+   * The destinations the calendar covers today: the seven with a pricing record. Spec 051's 21
+   * get their rows with their guides (its "occasion calendar" existence bar), not before.
+   */
+  const CALENDAR_CODES = COUNTRY_CODES.filter((iso2) =>
+    hasDestinationPricing(iso2),
+  );
 
   it("covers every (destination, seasonal occasion) pair exactly once", () => {
+    expect(CALENDAR_CODES).toHaveLength(7);
     expect(calendar).toHaveLength(
-      COUNTRY_CODES.length * seasonalOccasions.length,
+      CALENDAR_CODES.length * seasonalOccasions.length,
     );
     const keys = new Set(
       calendar.map((row) => `${row.occasionKey}/${row.countryIso2}`),
     );
     expect(keys.size).toBe(calendar.length);
-    for (const iso2 of COUNTRY_CODES) {
+    for (const iso2 of CALENDAR_CODES) {
       for (const occasion of seasonalOccasions) {
         expect(keys, `${occasion}/${iso2}`).toContain(`${occasion}/${iso2}`);
       }
     }
   });
 
-  it("names the destinations of src/config/countries.ts and no others", () => {
+  it("names the priced destinations of src/config/countries.ts and no others", () => {
     expect([...new Set(calendar.map((row) => row.countryIso2))].sort()).toEqual(
-      [...COUNTRY_CODES].sort(),
+      [...CALENDAR_CODES].sort(),
     );
   });
 

@@ -213,7 +213,7 @@ describe("T-12 (schema half) / AC-12: one refusal per field, each with its own m
     ["contactName", ""],
     ["email", "piotr.nowak@example"],
     ["phone", "call me"],
-    ["country", "GB"],
+    ["country", "US"],
     ["town", ""],
     ["capacityPerDay", "0"],
     ["capacityPerDay", "501"],

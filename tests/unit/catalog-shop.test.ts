@@ -155,12 +155,38 @@ describe("the one country order: sortWeight, then the name in the locale's colla
     );
     // The whole registry, spec 051's 21 among the seven, in the one order.
     expect(orderedCountryCodes("en")).toEqual([
-      "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
-      "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "GB",
+      "AT",
+      "BE",
+      "BG",
+      "HR",
+      "CY",
+      "CZ",
+      "DK",
+      "EE",
+      "FI",
+      "FR",
+      "DE",
+      "GR",
+      "HU",
+      "IE",
+      "IT",
+      "LV",
+      "LT",
+      "LU",
+      "MT",
+      "NL",
+      "PL",
+      "PT",
+      "RO",
+      "SK",
+      "SI",
+      "ES",
+      "SE",
+      "GB",
     ]);
-    expect(orderedCountryCodes("en", [...TODAY_EN].reverse() as CountryIso2[])).toEqual(
-      TODAY_EN,
-    );
+    expect(
+      orderedCountryCodes("en", [...TODAY_EN].reverse() as CountryIso2[]),
+    ).toEqual(TODAY_EN);
   });
 
   it("breaks a tie of weight and name by the ISO code, the same on every run", () => {
