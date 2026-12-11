@@ -59,7 +59,7 @@
  * Usage: `node scripts/seo/brotli-origin.ts [--port 3001] [--upstream http://localhost:3000]`
  */
 import { createServer } from "node:http";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { promisify } from "node:util";
 import { brotliCompress, constants } from "node:zlib";
 
@@ -127,11 +127,32 @@ export const SUBRESOURCE_HEADERS = [
   "x-content-type-options",
 ] as const;
 
-/** Documents keep everything; a subresource keeps `SUBRESOURCE_HEADERS`. */
+/**
+ * Headers that describe one connection, not the resource (RFC 9110 §7.6.1), so they never cross a
+ * proxy (TASK-648). `next start` streams a dynamic page (`/en/search`) with `transfer-encoding:
+ * chunked`; this proxy buffers the whole body and sends it with its own `content-length`, and
+ * forwarding both made a response no HTTP/1.1 client may accept: CI run 48668365118's warm-up
+ * failed on exactly that ("Content-Length can't be present with Transfer-Encoding").
+ */
+export const HOP_BY_HOP_HEADERS = [
+  "connection",
+  "keep-alive",
+  "proxy-connection",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+] as const;
+
+/**
+ * Hop-by-hop headers never; otherwise documents keep everything and a subresource keeps
+ * `SUBRESOURCE_HEADERS`.
+ */
 export function forwardedHeaders(
   contentType: string | undefined,
   name: string,
 ): boolean {
+  if ((HOP_BY_HOP_HEADERS as readonly string[]).includes(name)) return false;
   if ((contentType ?? "").toLowerCase().startsWith("text/html")) return true;
   return (SUBRESOURCE_HEADERS as readonly string[]).includes(name);
 }
@@ -195,7 +216,8 @@ function argValue(argv: readonly string[], flag: string): string | undefined {
   return value === "" ? undefined : value;
 }
 
-export function main(argv: readonly string[]): void {
+/** Starts the origin and returns its server (listening once `listening` fires). */
+export function main(argv: readonly string[]): Server {
   const port = Number(
     argv.includes("--port") ? argValue(argv, "--port") : DEFAULT_PORT,
   );
@@ -211,6 +233,7 @@ export function main(argv: readonly string[]): void {
       `brotli-origin: http://127.0.0.1:${String(port)} -> ${upstream} (br, quality 11)\n`,
     );
   });
+  return server;
 }
 
 if (isMainModule(import.meta.url)) main(process.argv.slice(2));
