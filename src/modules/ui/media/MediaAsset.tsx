@@ -121,6 +121,9 @@ export function MediaAsset({
     ...(slot === undefined ? {} : { slot }),
     ...(productName === undefined ? {} : { productName }),
     ...(manifest === undefined ? {} : { manifest }),
+    // The LCP candidate's URLs on the site's own origin (TASK-650): the preload below is built
+    // from this same lookup, so the two still agree (AC-19).
+    ...(priority ? { priority: true } : {}),
   });
   const resolved =
     sizes === undefined || lookedUp.kind !== "image"

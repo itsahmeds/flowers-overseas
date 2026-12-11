@@ -35,7 +35,10 @@ One dated bullet per `/review`, newest last.
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
 - **2026-12-11 — LH-3 cannot be closed inside this brief's files: the LCP image has to come from the
-  site's own origin (orchestrator/founder, `open`).** Re-proved on main from run `48677522775`, and
+  site's own origin (orchestrator/founder; answered 2026-12-11 by the orchestrator under the
+  founder's delegation of 2026-10-31: option (A), the only-touch list widened to `next.config.ts`,
+  `src/lib/media-origin.ts`, `src/modules/ui/media/loader.ts` and their tests;
+  `docs/decisions/2026-12-11-lcp-image-site-origin.md`).** Re-proved on main from run `48677522775`, and
   the finding's premise is half wrong: the media origin **is** preconnected (a `Link: <…>;
   rel=preconnect` response header on every document since TASK-138, `src/lib/media-headers.ts`)
   and the LCP image **is** preloaded from `<head>` with `fetchpriority=high` (`MediaAsset`'s
@@ -71,6 +74,15 @@ here.
   (`ProductCard.tsx` `DEFERRED_CARD_PHOTO_CLASS`); unit test red then green; e2e
   `tests/e2e/listing-image-transfer.spec.ts` for CI. PR #879 (draft). LH-3 escalated (above):
   preconnect and preload already exist and Lighthouse's simulation models neither.
+- 2026-12-11: CI run 48692741838: listing image transfer 135.5 KB (was 260 KB), LCP unchanged as
+  predicted; deferring every card broke the at-rest helper and beyond-viewport photographs, so the
+  listing grid now defers only the cards after the twelfth (`EAGER_PHOTO_CARDS`), the at-rest
+  helper skips animations in skipped boxes, and the two listing visuals settle and paint deferred
+  boxes.
+- 2026-12-11: option (A) built: `priorityVariantLoader()` moves the `priority` image's URLs to
+  `/media/{key}` on this origin, `mediaProxyRewriteRules()` in `afterFiles` answers them from the
+  bucket; unit `tests/unit/media-priority-site-origin.test.tsx`, e2e `media-delivery.spec.ts`
+  updated. The `Link` preconnect stays: every other photograph is still on the bucket.
 
 ## Result
 

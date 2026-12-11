@@ -34,7 +34,11 @@ import {
 } from "./manifest.ts";
 import { isFileNameAlt } from "../../../config/media-upload.ts";
 
-import { resolveLoader } from "./loader.ts";
+import {
+  type VariantLoader,
+  priorityVariantLoader,
+  resolveLoader,
+} from "./loader.ts";
 import type { MediaSlot } from "./slots.ts";
 
 /** Why an asset is not being rendered. Reported so a test — and `/dev/components` — can say. */
@@ -104,6 +108,12 @@ export interface ResolveMediaOptions {
    * fits, so a cap never turns a photograph into a placeholder.
    */
   readonly maxWidth?: number;
+  /**
+   * The page's one LCP candidate (`MediaAsset`'s `priority`): its URLs come from
+   * `priorityVariantLoader()`, on the site's own origin (TASK-650). Every other image's from the
+   * loader in force.
+   */
+  readonly priority?: boolean;
 }
 
 /** The steps a `maxWidth` allows, never empty while the set has a step at all. */
@@ -129,8 +139,11 @@ function capped(
 }
 
 /** `"url 384w, url 640w, …"` for one format, ascending — the manifest's own width order. */
-export function srcSetFor(set: MediaVariantSet, format: PageFormat): string {
-  const load = resolveLoader();
+export function srcSetFor(
+  set: MediaVariantSet,
+  format: PageFormat,
+  load: VariantLoader = resolveLoader(),
+): string {
   return set.steps[format]
     .map((variant) => `${load(variant)} ${String(variant.width)}w`)
     .join(", ");
@@ -147,6 +160,7 @@ export function resolveMedia({
   productName,
   manifest,
   maxWidth,
+  priority = false,
 }: ResolveMediaOptions): ResolvedMedia {
   const asset =
     manifest === undefined ? assetById(assetId) : assetById(assetId, manifest);
@@ -188,9 +202,10 @@ export function resolveMedia({
     return { kind: "placeholder", reason: "altRepeatsProductName" };
   }
 
+  const load = priority ? priorityVariantLoader() : resolveLoader();
   const sources: MediaSourceSet[] = [];
   for (const format of ["avif", "webp"] as const) {
-    const srcSet = srcSetFor(set, format);
+    const srcSet = srcSetFor(set, format, load);
     if (srcSet !== "")
       sources.push({ format, type: `image/${format}`, srcSet });
   }
@@ -205,7 +220,7 @@ export function resolveMedia({
     asset,
     slot: box,
     sources,
-    fallbackSrc: resolveLoader()(webpFallback),
+    fallbackSrc: load(webpFallback),
     sizes: set.sizes,
     ratio: set.ratio,
     width: set.width,

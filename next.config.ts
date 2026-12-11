@@ -39,6 +39,7 @@ import {
   mediaCacheHeaderRules,
   mediaHeaderRules,
 } from "./src/lib/media-headers";
+import { mediaProxyRewriteRules } from "./src/lib/media-origin";
 import {
   productParameterCacheHeaderRules,
   productParameterRewriteRules,
@@ -272,7 +273,10 @@ const nextConfig: NextConfig = {
         ...productParameterRewriteRules(),
         ...productRewriteRules(),
       ],
-      afterFiles: [],
+      // A page's one `priority` image is asked for on this origin and answered from the media
+      // bucket (`src/lib/media-origin.ts`, TASK-650): after `public/`, so the committed `hero`
+      // ladder still wins, and before the dynamic routes.
+      afterFiles: mediaProxyRewriteRules(),
       fallback: [],
     }),
 };

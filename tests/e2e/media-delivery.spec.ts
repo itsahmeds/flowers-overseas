@@ -28,34 +28,51 @@ import { MEDIA_ORIGIN } from "../../src/lib/media-origin";
 
 const PAGE = "/en";
 
-/** The asset of the `hero` slot — the one photograph served from this origin. */
+/** The asset of the `hero` slot — the one photograph committed and served from this origin. */
 const SITE_ORIGIN_ASSET = "home-hero";
+
+/**
+ * `urlsByAsset`'s key for the page's one `priority` image, which is asked for on this origin and
+ * answered from the bucket by the `/media/*` rewrite (TASK-650,
+ * `docs/decisions/2026-12-11-lcp-image-site-origin.md`).
+ */
+const PRIORITY = "(priority)";
 
 /** Every image URL each `<picture>` names (`srcset` candidates and the `<img>`'s `src`), by asset. */
 async function urlsByAsset(page: Page): Promise<Map<string, string[]>> {
-  const pairs = await page.evaluate(() =>
-    [...document.querySelectorAll("picture")].map((picture) => {
-      const asset =
-        picture
-          .closest("[data-fo-media-asset]")
-          ?.getAttribute("data-fo-media-asset") ?? "";
-      const urls = [...picture.querySelectorAll("img, source")]
-        // A blank `data:` source fetches nothing (its base64 holds a comma, so it is dropped
-        // whole, before the candidate split): the width where the picture is not displayed (the
-        // v3 home's photograph below `md`, the first card's from `md`; TASK-386).
-        .filter(
-          (element) =>
-            !(element.getAttribute("srcset") ?? "").startsWith("data:") &&
-            !(element.getAttribute("src") ?? "").startsWith("data:"),
-        )
-        .flatMap((element) => [
-          ...(element.getAttribute("srcset") ?? "")
-            .split(",")
-            .map((candidate) => candidate.trim().split(/\s+/u)[0] ?? ""),
-          element.getAttribute("src") ?? "",
-        ]);
-      return [asset, urls.filter((url) => url !== "")] as const;
-    }),
+  const pairs = await page.evaluate(
+    (keys) =>
+      [...document.querySelectorAll("picture")].map((picture) => {
+        // The page's `priority` image is keyed apart: since TASK-650 it is served from this
+        // origin through the `/media/*` rewrite, wherever its asset lives. The committed hero keeps
+        // its own key (it is on this origin by being committed, priority or not).
+        const own =
+          picture
+            .closest("[data-fo-media-asset]")
+            ?.getAttribute("data-fo-media-asset") ?? "";
+        const asset =
+          own !== keys.site &&
+          picture.querySelector('img[fetchpriority="high"]') !== null
+            ? keys.priority
+            : own;
+        const urls = [...picture.querySelectorAll("img, source")]
+          // A blank `data:` source fetches nothing (its base64 holds a comma, so it is dropped
+          // whole, before the candidate split): the width where the picture is not displayed (the
+          // v3 home's photograph below `md`, the first card's from `md`; TASK-386).
+          .filter(
+            (element) =>
+              !(element.getAttribute("srcset") ?? "").startsWith("data:") &&
+              !(element.getAttribute("src") ?? "").startsWith("data:"),
+          )
+          .flatMap((element) => [
+            ...(element.getAttribute("srcset") ?? "")
+              .split(",")
+              .map((candidate) => candidate.trim().split(/\s+/u)[0] ?? ""),
+            element.getAttribute("src") ?? "",
+          ]);
+        return [asset, urls.filter((url) => url !== "")] as const;
+      }),
+    { site: SITE_ORIGIN_ASSET, priority: PRIORITY },
   );
   const byAsset = new Map<string, string[]>();
   for (const [asset, urls] of pairs) {
@@ -79,8 +96,15 @@ test.describe("R2 delivery, with the home hero on this origin (AC-27; founder, 2
       expect(url.startsWith(`/media/${SITE_ORIGIN_ASSET}/`), url).toBe(true);
     }
 
+    // The LCP candidate: on this origin, in the bucket's `media/` key space.
+    const priority = byAsset.get(PRIORITY) ?? [];
+    expect(priority.length, "the page has a priority image").toBeGreaterThan(0);
+    for (const url of priority) {
+      expect(url.startsWith("/media/"), url).toBe(true);
+    }
+
     const others = [...byAsset].filter(
-      ([asset]) => asset !== SITE_ORIGIN_ASSET,
+      ([asset]) => asset !== SITE_ORIGIN_ASSET && asset !== PRIORITY,
     );
     expect(
       others.length,
@@ -104,11 +128,16 @@ test.describe("R2 delivery, with the home hero on this origin (AC-27; founder, 2
     const byAsset = await urlsByAsset(page);
     const onSite = (byAsset.get(SITE_ORIGIN_ASSET) ?? [])[0] ?? "";
     const onBucket =
-      [...byAsset].find(([asset]) => asset !== SITE_ORIGIN_ASSET)?.[1][0] ?? "";
+      [...byAsset].find(
+        ([asset]) => asset !== SITE_ORIGIN_ASSET && asset !== PRIORITY,
+      )?.[1][0] ?? "";
+    // The priority image's site-origin path, answered by the rewrite from the bucket (TASK-650).
+    const proxied = (byAsset.get(PRIORITY) ?? [])[0] ?? "";
     expect(onSite.startsWith("/media/"), onSite).toBe(true);
     expect(onBucket.startsWith(`${MEDIA_ORIGIN}/`), onBucket).toBe(true);
+    expect(proxied.startsWith("/media/"), proxied).toBe(true);
 
-    for (const url of [onSite, onBucket]) {
+    for (const url of [onSite, onBucket, proxied]) {
       const response = await request.get(url);
 
       expect(response.status(), url).toBe(200);
