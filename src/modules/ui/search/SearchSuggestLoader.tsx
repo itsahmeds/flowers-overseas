@@ -1,9 +1,9 @@
 "use client";
 /**
- * The suggestions island's loader (spec 045 §14 A-founder-2026-11-08a item 3; TASK-520): a
- * `React.lazy` boundary, so `SearchSuggest` is off the page-load path, in the after-paint chunk it
- * shares with the motions (`../deferred/paintChunk.ts`; TASK-566), fetched after the LCP paint (on
- * idle, first focus or first input) by `<AfterPaint island="search-suggest" on="paint">`
+ * The suggestions island's loader (spec 045 §5 and §14 A-founder-2026-11-08a item 3; TASK-520,
+ * TASK-649): a `React.lazy` boundary, so `SearchSuggest` is off the page-load path, in a chunk of
+ * its own, fetched at the first pointer press, focus or input on the header field by
+ * `<AfterPaint island="search-suggest" on="interaction" control="#header-search-q">`
  * (`../deferred/deferredSet.ts`). Nothing else imports the island statically
  * (`tests/unit/deferred-set.test.tsx`).
  */
@@ -12,7 +12,7 @@ import { lazy } from "react";
 import type { SearchSuggestProps } from "./SearchSuggest.tsx";
 
 const Suggest = lazy(async () =>
-  import("../deferred/paintChunk.ts").then((module) => ({
+  import("./SearchSuggest.tsx").then((module) => ({
     default: module.SearchSuggest,
   })),
 );

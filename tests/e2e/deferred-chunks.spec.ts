@@ -18,9 +18,10 @@
  *    load by itself, and its chunk's resource-timing `startTime` must be later than the LCP's (its
  *    render time). Red with the motion module imported eagerly again (spec 004 §14
  *    A-founder-2026-10-19a, T-60 amended): its chunk then starts before the LCP.
- *  - An island with `trigger: "interaction"` (none today: the home sentence left with TASK-543) must
- *    not be requested at all by a page load nobody touches, the popup's own focus included. After the
- *    first interaction with its control it loads, and its chunk starts after the LCP too.
+ *  - An island with `trigger: "interaction"` (the header field's search suggestions since
+ *    TASK-649) must not be requested at all by a page load nobody touches, the popup's own focus
+ *    included. After the first interaction with its control it loads, and its chunk starts after
+ *    the LCP too.
  *
  * The URL set is `tests/fixtures/seo/lighthouse-urls.json`, the one the `lighthouse` job audits.
  */
@@ -119,7 +120,7 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
       "motions:paint",
       "language-popup:paint",
       "listing-sort:paint",
-      "search-suggest:paint",
+      "search-suggest:interaction",
       "saved-offer-note:paint",
     ]);
   });
@@ -171,9 +172,28 @@ test.describe("no deferred chunk starts before the LCP (AC-55, T-60)", () => {
       expect(atRest.lcp, "a largest-contentful-paint entry").not.toBeNull();
       const lcpAt = atRest.lcp?.startTime ?? Number.POSITIVE_INFINITY;
 
-      // The first interaction with its control loads each interaction island; the set has none
-      // today (the home sentence left with TASK-543).
-      const interaction: readonly DeferredIslandId[] = [];
+      // An untouched load fetches no interaction island's chunk (TASK-649: the search
+      // suggestions, which Lighthouse's script budget no longer pays for).
+      const untouched = await Promise.all(bodies);
+      const onInput = ACTIVE.filter(
+        (island) => island.trigger === "interaction",
+      );
+      for (const island of onInput) {
+        expect(
+          untouched
+            .filter((script) => script.body.includes(island.marker))
+            .map((script) => script.url),
+          `${url}: ${island.id}'s chunk before any input`,
+        ).toEqual([]);
+      }
+      // The first interaction with its control loads each interaction island the page has.
+      const interaction: DeferredIslandId[] = [];
+      for (const island of onInput) {
+        const control = page.locator(island.control ?? "missing").first();
+        if ((await control.count()) === 0) continue;
+        await control.focus();
+        interaction.push(island.id);
+      }
       await page.waitForFunction(
         (marks) =>
           marks.every((mark) => performance.getEntriesByName(mark).length > 0),

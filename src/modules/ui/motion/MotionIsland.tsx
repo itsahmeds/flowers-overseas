@@ -30,7 +30,9 @@
  *  - **The remembered country** (spec 004 §14 A-founder-2026-10-24a item 3, AC-80, AC-81;
  *    TASK-391): `../shop/remembered-country.ts`. On a country page an existing `fo_dest` follows
  *    the URL's country; on a country-less page with `fo_dest` set, one cached document fills the
- *    cards' reserved price boxes, the chooser links and the "Sending to" line.
+ *    cards' reserved price boxes, the chooser links and the "Sending to" line. Both act only on
+ *    an existing `fo_dest`, so the module is imported only while the cookie is set (TASK-649): a
+ *    first visit, and every Lighthouse run, fetches none of it.
  *  - **The header panels' hover and dismissal** (spec 004 §14 A-founder-2026-10-24a item 5, AC-101;
  *    TASK-384): `../layout/mega-hover.ts`. Hover intent opens a menu item's panel for a mouse;
  *    `Esc`, focus leaving and a click outside close any panel of the group, the selector's too.
@@ -69,10 +71,7 @@ import { interactions } from "@/config/interactions";
 import { fillBasketCount } from "../basket/basket-count.ts";
 import { armMegaMenu } from "../layout/mega-hover.ts";
 import { startCountdown } from "../shop/countdown.ts";
-import {
-  fillRememberedCountry,
-  followUrlCountry,
-} from "../shop/remembered-country.ts";
+import { DEST_COOKIE } from "../shop/dest-cookie.ts";
 import { armMorph } from "./morph.ts";
 
 export function MotionIsland(): null {
@@ -81,9 +80,13 @@ export function MotionIsland(): null {
     // The header's basket count (spec 010 D10, AC-71), after the paint like everything here.
     fillBasketCount(d);
     // The remembered country (spec 004 item 3, AC-80, AC-81; TASK-391): the URL rule on a country
-    // page, the price and link fill on a country-less one.
-    followUrlCountry(d);
-    void fillRememberedCountry(d);
+    // page, the price and link fill on a country-less one. Both act only on an existing `fo_dest`,
+    // so the module is imported only while it is set (TASK-649): a cookieless load fetches none.
+    if (DEST_COOKIE.test(d.cookie)) {
+      void import("../shop/remembered-country.ts")
+        .then(async (remembered) => remembered.rememberCountry(d))
+        .catch(() => undefined);
+    }
     // The header panels' hover intent, Esc and click-outside (spec 004 item 5, AC-101; TASK-384).
     armMegaMenu(d);
     // The delivery countdown (spec 004 item 10, AC-110; TASK-393): one 60 s timer, only on a page

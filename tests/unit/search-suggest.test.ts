@@ -25,7 +25,10 @@ import {
   suggestRoute,
   withoutDestinationWords,
 } from "../../src/modules/search/index.ts";
-import { isSuggestItem } from "../../src/modules/ui/search/SearchSuggest.tsx";
+import {
+  isSuggestItem,
+  typedWhileLoading,
+} from "../../src/modules/ui/search/SearchSuggest.tsx";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const ENDPOINT = "https://example.test/api/search/suggest";
@@ -293,5 +296,33 @@ describe("withoutDestinationWords (the chip's remove, AC-40)", () => {
     ["upper roses", "upper roses"],
   ])("%s -> %s", (raw, expected) => {
     expect(withoutDestinationWords(raw, words)).toBe(expected);
+  });
+});
+
+describe("letters typed while the island loads (spec 045 AC-44; TASK-649)", () => {
+  // Since TASK-649 the island loads at the field's first focus, so a quick typist can put letters
+  // in the plain field before it mounts. The island asks for them on mount instead of waiting for
+  // the next key; a value the server rendered (the results page's own words) is not a typed one.
+  const field = (value: string, defaultValue = "") =>
+    ({ value, defaultValue }) as unknown as HTMLInputElement;
+
+  it("catches up only on the focused field, and only on letters the server did not render", () => {
+    const typed = field("ro");
+    expect(typedWhileLoading(typed, typed as unknown as Element)).toBe(true);
+    expect(typedWhileLoading(typed, null)).toBe(false);
+    const served = field("roses", "roses");
+    expect(typedWhileLoading(served, served as unknown as Element)).toBe(false);
+    const edited = field("roses red", "roses");
+    expect(typedWhileLoading(edited, edited as unknown as Element)).toBe(true);
+  });
+
+  it("runs the catch-up once the listeners are on the field", () => {
+    const source = readFileSync(
+      join(ROOT, "src/modules/ui/search/SearchSuggest.tsx"),
+      "utf8",
+    );
+    expect(source).toMatch(
+      /input\.addEventListener\("blur", close\);\s*if \(typedWhileLoading\(input, document\.activeElement\)\) onInput\(\);/u,
+    );
   });
 });

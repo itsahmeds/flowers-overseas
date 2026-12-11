@@ -39,7 +39,15 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on main. One local build (build slot, source maps on for that build only,
+  not committed) reads the same chunks CI does: `/en` 126.1 KB Brotli by `budget:client-js`, +4.6 KB
+  on the 10-24 baseline. Application code in first load is ~4 KB; the growth is mostly Next 16.4.2 to
+  16.4.6 (TASK-529, a security bump, not revertible) plus the after-paint chunk every page fetches
+  (5.8 KB: motions, search suggestions 1.7 KB, remembered country 0.9 KB, sort). Fix: the search
+  suggestions load at the header field's first interaction (spec 045 §5 "only on the first focus of
+  the field", AC-27) in their own chunk, and the remembered country is imported only while `fo_dest`
+  is set. Both features unchanged for a visitor; neither is fetched by a cookieless, untouched load.
+  Next: CI's lighthouse job on the PR head for the per-URL numbers.
 
 ## Result
 

@@ -29,6 +29,7 @@ import { describe, expect, it } from "vitest";
 
 import { ON_INPUT_CHUNK_MARKERS } from "../../scripts/client-js-budget.ts";
 import { AfterPaint } from "../../src/modules/ui/deferred/AfterPaint.tsx";
+import { headerSearchInputId } from "../../src/modules/ui/layout/HeaderSearch.tsx";
 import {
   DEFERRED_ISLANDS,
   type DeferredIsland,
@@ -158,20 +159,31 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
     ]);
   });
 
-  it("defers the search suggestions after the paint, mounted by the header field (spec 045 AC-44)", () => {
+  it("loads the search suggestions at the first interaction with the header field, in a chunk of their own (spec 045 §5, AC-27, AC-44; TASK-649)", () => {
     const island = DEFERRED_ISLANDS.find(
       (entry) => entry.id === "search-suggest",
     );
     expect(island).toMatchObject({
       status: "deferred",
-      trigger: "paint",
+      // Spec 045 §5: "only on the first focus of the field". A page load nobody types into
+      // fetches no suggestion byte, which is what Lighthouse's script budget counts (TASK-649).
+      trigger: "interaction",
+      control: `#${headerSearchInputId("header-search")}`,
       module: "src/modules/ui/search/SearchSuggest.tsx",
-      // One after-paint chunk with the motions: one request fewer on every page (TASK-566).
-      chunk: "src/modules/ui/deferred/paintChunk.ts",
+      // Its own chunk: in the motions' after-paint chunk it rode on every page load.
+      chunk: "src/modules/ui/search/SearchSuggest.tsx",
       loader: "src/modules/ui/search/SearchSuggestLoader.tsx",
       mountedBy: "src/modules/ui/layout/HeaderSearch.tsx",
       mounts: "SearchSuggestLoader",
     });
+    // The control is the header field the island enhances: the prefix `HeaderSearchField` uses.
+    expect(code(byPath("src/modules/ui/layout/HeaderSearch.tsx"))).toMatch(
+      /const idPrefix = "header-search";/u,
+    );
+    // And the after-paint chunk no longer carries it.
+    expect(code(byPath("src/modules/ui/deferred/paintChunk.ts"))).not.toMatch(
+      /SearchSuggest/u,
+    );
   });
 
   it("resolves the motions' entry to TASK-194's module, after the paint, mounted by the header (A-founder-2026-10-19a)", () => {

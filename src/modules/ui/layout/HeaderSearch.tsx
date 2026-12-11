@@ -12,8 +12,9 @@
  *    by `nav.search.submit`. A 44 px pill with a 1 px field-edge ring; focused, the ring goes round
  *    the whole pill. The Menu holds the same form (`MenuSheet`'s `search`).
  *  - **`HeaderSearchField`**: the header's form with the suggestions island beside it, mounted by
- *    `AfterPaint` after the LCP paint (spec 004's deferred set, `search-suggest`). Until it loads,
- *    and whenever it fails, the field is a plain GET form.
+ *    `AfterPaint` at the field's first pointer press, focus or input (spec 004's deferred set,
+ *    `search-suggest`; spec 045 §5; TASK-649). Until it loads, and whenever it fails, the field is
+ *    a plain GET form.
  *
  * Server Components: no client JavaScript is needed to search. The field is in the server HTML at
  * its final size at every width, so the header adds 0 to CLS. Logical properties only, so
@@ -141,7 +142,11 @@ export function HeaderSearchField({
         {...(value === undefined ? {} : { value })}
       />
       {SEARCH_CONFIG.suggestions ? (
-        <AfterPaint island="search-suggest" on="paint">
+        <AfterPaint
+          island="search-suggest"
+          on="interaction"
+          control="#header-search-q"
+        >
           <SearchSuggestLoader
             endpoint={SEARCH_SUGGEST_PATH}
             inputId={headerSearchInputId(idPrefix)}
