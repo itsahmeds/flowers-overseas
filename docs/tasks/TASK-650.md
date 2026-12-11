@@ -34,7 +34,32 @@ One dated bullet per `/review`, newest last.
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- **2026-12-11 — LH-3 cannot be closed inside this brief's files: the LCP image has to come from the
+  site's own origin (orchestrator/founder, `open`).** Re-proved on main from run `48677522775`, and
+  the finding's premise is half wrong: the media origin **is** preconnected (a `Link: <…>;
+  rel=preconnect` response header on every document since TASK-138, `src/lib/media-headers.ts`)
+  and the LCP image **is** preloaded from `<head>` with `fetchpriority=high` (`MediaAsset`'s
+  `preload()`). Neither moves the number, because CI's Lighthouse (12.6.1, `throttlingMethod:
+  simulate`) does not model either: its Lantern `ConnectionPool` estimates connection reuse with
+  `forceCoarseEstimates: true` (the first request to an origin always opens a fresh connection),
+  `DNSCache` charges 2 RTT for a host's first lookup, and `NetworkAnalyzer` says so in a comment
+  ("Origin was preconnected, which we don't have instrumentation for"). So the first card or
+  gallery photograph pays DNS 300 ms + TCP 3 × ~86 ms + TLS ~172 ms before its first byte on
+  `media.flowersoverseas.com`, where a request to the document's origin pays none of the DNS or
+  TLS. The evidence that this chain is the limit and not the other bytes: runs in which no other
+  image finished before the observed LCP still measured 2 100 ms (`/en`), 2 134 and 2 184 ms
+  (`/en-gb/poland/flowers`), 2 216-2 349 ms (`/de/polen/produkt/amber-hour`); text-only pages
+  measure 1 553-1 766 ms. It is TASK-138's finding again: the founder's option (a) of 2026-10-03
+  put the home's LCP image (`hero` slot) on the site origin, and the v3 home, the listings and the
+  product page have since made a bucket photograph the LCP element. **Options:** (A) serve the
+  page's one `priority` image from the site origin through a fallback rewrite `/media/:path*` →
+  `${MEDIA_ORIGIN}/media/:path*` (same object keys, the existing `/media/*` immutable header,
+  Cloudflare caches it at the edge, no committed bytes), the loader returning the site path for
+  `priority` only — touches `next.config.ts`, `src/lib/media-origin.ts` and
+  `src/modules/ui/media/loader.ts`, outside this brief, and widens the founder's "every other
+  photograph stays on the bucket"; (B) commit every priority variant under `public/media/` — every
+  product's first photograph, past the 6 MB committed-bytes cap; (C) nothing in the repository:
+  the budget stays red. Recommended: (A). Not improvised here. The LH-4 half ships in PR #879.
 
 ## Progress
 
@@ -42,7 +67,10 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: LH-4 — every non-priority card photograph box is `content-visibility: auto`
+  (`ProductCard.tsx` `DEFERRED_CARD_PHOTO_CLASS`); unit test red then green; e2e
+  `tests/e2e/listing-image-transfer.spec.ts` for CI. PR #879 (draft). LH-3 escalated (above):
+  preconnect and preload already exist and Lighthouse's simulation models neither.
 
 ## Result
 
