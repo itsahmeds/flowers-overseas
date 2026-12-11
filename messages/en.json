@@ -615,7 +615,8 @@
     },
     "destinations": {
       "eyebrow": "Destinations",
-      "body": "We open one country at a time, and only when we can promise the same flowers and the same care."
+      "body": "We open one country at a time, and only when we can promise the same flowers and the same care.",
+      "all": "{count, plural, one {See our # destination} other {See all # destinations}}"
     },
     "sentence": {
       "who": "{who, select, mum {my mum} dad {my dad} grandma {my grandma} grandad {my grandad} partner {my partner} friend {a friend} other {someone I love}}"
@@ -1005,8 +1006,8 @@
   "occasionHub": {
     "h1": "{entity}, country by country",
     "datesEyebrow": "The dates",
-    "datesHeading": "When it falls, where we deliver",
-    "datesCaption": "{entity} in every destination we cover, computed from each country's own rule",
+    "datesHeading": "The date in each country",
+    "datesCaption": "{entity} in each of our destinations, computed from that country's own rule",
     "countryColumn": "Country",
     "dateColumn": "Date",
     "dateUnknown": "Omitted: we cannot compute this country's date yet",

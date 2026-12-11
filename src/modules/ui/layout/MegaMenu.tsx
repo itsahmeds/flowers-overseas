@@ -199,10 +199,50 @@ function FeaturedCard({
   );
 }
 
+/**
+ * Above this many entries a wide column draws four sub-columns instead of two, so a Destinations
+ * panel of 28 stays one screen high at 1440 (spec 051 §2.5, AC-21; the `d051` block of
+ * `chrome-desktop.dc.html`: "four columns of seven", a new column count above 14 entries).
+ */
+const QUAD_COLUMN_ABOVE = 14;
+
+/** How a column lays out its entries: one list, two sub-columns, or four. */
+type ColumnLayout = "single" | "pair" | "quad";
+
+function columnLayout(column: MegaPanel["columns"][number]): ColumnLayout {
+  if (!column.wide) return "single";
+  return column.entries.length > QUAD_COLUMN_ABOVE ? "quad" : "pair";
+}
+
+/** The grid tracks a column spans in its panel. */
+const COLUMN_SPANS: Readonly<Record<ColumnLayout, number>> = {
+  single: 1,
+  pair: 2,
+  quad: 4,
+};
+
+/** The column's own classes: literal, so Tailwind compiles them. */
+const COLUMN_CLASS: Readonly<Record<ColumnLayout, string | undefined>> = {
+  single: undefined,
+  pair: "col-span-2",
+  quad: "col-span-4",
+};
+
+/**
+ * The list's classes. `pair` is two sub-columns read across (as built, spec 004 item 5). `quad`
+ * is four sub-columns read down, balanced (the board's seven per column at 28), from `md` only:
+ * under it the list sits in the phone Menu's accordion, which folds every column into one.
+ */
+const COLUMN_LIST: Readonly<Record<ColumnLayout, string>> = {
+  single: "m-0 grid list-none p-0",
+  pair: "m-0 grid list-none p-0 grid-cols-2 gap-x-[20px]",
+  quad: "m-0 grid list-none p-0 md:block md:columns-4 md:gap-x-[28px]",
+};
+
 /** Columns the panel's grid is divided into: the board's `--n`. */
 function gridColumns(panel: MegaPanel): number {
   const spans = panel.columns.reduce(
-    (sum, column) => sum + (column.wide ? 2 : 1),
+    (sum, column) => sum + COLUMN_SPANS[columnLayout(column)],
     0,
   );
   return Math.min(4, Math.max(panel.id === "destinations" ? 3 : 2, spans));
@@ -215,11 +255,11 @@ const GRID_COLUMNS: Readonly<Record<number, string>> = {
   4: "grid-cols-4",
 };
 
-const COLUMN_HEADING =
-  "text-ink-3 mb-[6px] font-body text-xs font-bold tracking-(--tracking-label) uppercase";
+/** A column's heading: `fo-mega-heading` in `globals.css`, out of every banner's bytes (AC-103). */
+const COLUMN_HEADING = "fo-mega-heading";
 
-const PANEL_ENTRY =
-  "text-ink text-ui flex min-h-[36px] w-full items-center gap-[10px] text-start hover:underline";
+/** A panel entry's row: `fo-mega-entry` in `globals.css`, out of every banner's bytes (AC-103). */
+const PANEL_ENTRY = "fo-mega-entry";
 
 /**
  * A panel's columns, its add-ons line and its "All" link: **one markup for both surfaces**. The
@@ -238,29 +278,35 @@ function PanelColumns({
 }): ReactElement {
   return (
     <>
-      {panel.columns.map((column) => (
-        <div
-          className={column.wide ? "col-span-2" : undefined}
-          data-fo-mega-column={column.id}
-          key={column.id}
-        >
-          <h3 className={COLUMN_HEADING}>{label(t, column.headingKey)}</h3>
-          <ul
-            className={`m-0 grid list-none p-0 ${column.wide ? "grid-cols-2 gap-x-[20px]" : ""}`}
+      {panel.columns.map((column) => {
+        const layout = columnLayout(column);
+        return (
+          <div
+            className={COLUMN_CLASS[layout]}
+            data-fo-mega-column={column.id}
+            key={column.id}
           >
-            {column.entries.map((entry) => (
-              <li key={entry.id}>
-                <Entry
-                  className={PANEL_ENTRY}
-                  entry={entry}
-                  locale={locale}
-                  t={t}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+            <h3 className={COLUMN_HEADING}>{label(t, column.headingKey)}</h3>
+            <ul className={COLUMN_LIST[layout]}>
+              {column.entries.map((entry) => (
+                <li
+                  className={
+                    layout === "quad" ? "md:break-inside-avoid" : undefined
+                  }
+                  key={entry.id}
+                >
+                  <Entry
+                    className={PANEL_ENTRY}
+                    entry={entry}
+                    locale={locale}
+                    t={t}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
       {panel.extras === null ? null : (
         <div data-fo-mega-column="extras">
           <h3 className={COLUMN_HEADING}>

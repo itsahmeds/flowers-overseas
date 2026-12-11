@@ -6,8 +6,9 @@ import { COMPANY } from "@/config/company.ts";
 import { isLocaleCode } from "@/config/locales";
 import { trueTrustClaims } from "@/config/trust";
 import { trustFacts } from "@/lib/trust-facts";
-import { homeView } from "@/modules/catalog";
+import { featuredDestinations, homeView } from "@/modules/catalog";
 import { infoPageExists, infoPagePath } from "@/modules/content";
+import { destinationsHubHref, hubView } from "@/modules/geo";
 import { localePath, routableLocale } from "@/modules/i18n";
 import {
   JsonLd,
@@ -135,6 +136,15 @@ export default async function LocaleHomePage({
       : undefined;
   if (dataLocale === undefined) notFound();
   const view = await homeView(dataLocale);
+  // The destinations block at featured size (spec 051 §2.5, AC-20; TASK-661): chips for the
+  // featured destinations only, then the hub link stating the hub's own count, the length of the
+  // list the hub renders (spec 007 AC-37), so the two numbers cannot disagree.
+  const featured = await featuredDestinations(dataLocale);
+  const hubHref = destinationsHubHref(locale.code);
+  const hubLink =
+    hubHref === undefined
+      ? undefined
+      : { href: hubHref, count: hubView(locale.code).destinations.length };
 
   // One `ItemList` per product section, equal to its displayed cards by count, order, name and
   // URL, and carrying no price (AC-107): "Our selection", the checked occasion panel, "Coming up".
@@ -168,7 +178,11 @@ export default async function LocaleHomePage({
         <HomeComingUp comingUp={view.comingUp} />
         {/* Renders nothing until a completed order produces a real review (AC-15). */}
         <ReviewsSection locale={locale.code} />
-        <DestinationsGrid locale={locale.code} />
+        <DestinationsGrid
+          featured={featured}
+          hub={hubLink}
+          locale={locale.code}
+        />
         <HowItWorks short />
         <HomeFaq
           allTopicsHref={

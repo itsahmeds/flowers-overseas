@@ -1804,6 +1804,7 @@
       "heading": "Tage, an denen sich <em>Blumen lohnen</em>"
     },
     "destinations": {
+      "all": "{count, plural, one {Unser # Zielland ansehen} other {Alle # Zielländer ansehen}}",
       "body": "Wir öffnen ein Land nach dem anderen, und nur, wenn wir dieselben Sträuße und dieselbe Sorgfalt versprechen können.",
       "eyebrow": "Zielländer"
     },
@@ -2041,9 +2042,9 @@
     "countryColumn": "Land",
     "dateColumn": "Datum",
     "dateUnknown": "Ausgelassen: Das Datum für dieses Land können wir noch nicht berechnen",
-    "datesCaption": "{entity} in jedem Zielland, das wir abdecken, berechnet nach der Regel des jeweiligen Landes",
+    "datesCaption": "{entity} in jedem unserer Zielländer, berechnet nach der eigenen Regel des Landes",
     "datesEyebrow": "Die Termine",
-    "datesHeading": "Wann der Tag ist, dort, wo wir liefern",
+    "datesHeading": "Das Datum in jedem Land",
     "deck": {
       "birthday": "Leuchtende Blumen für den Tag selbst, gebunden von unserem Floristen in der Stadt, in der sie wohnen."
     },
