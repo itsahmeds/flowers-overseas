@@ -40,6 +40,26 @@
  * | 17 | `en-gb-overrides` | an `en-gb` file that `extends: en` without overriding title, description and ≥2 FAQ answers |
  * | 18 | `related-targets` | `relatedIso2` names an unknown country, or a related file with a free slot that does not name it back |
  * | 19 | `dash-in-head` | `seoTitle`, `seoDescription` or a FAQ question (`faq[].q`, the `FAQPage` `Question.name`) carries an em dash, a spaced hyphen or a spaced en dash (spec 007 §14 A-founder-2026-10-15a, AC-36; TASK-242) |
+ * | 20 | `guide-sections` | the guide body has fewer than four `##` sections (spec 051 §2.2, AC-9; TASK-659) |
+ * | 21 | `check-record` | a guide approved in the ledger while its country's check record has an `open` item; a record item `confirmed`, `corrected` or `removed` without `source`, `checker` and `date`; a record that does not parse; a guide of a guide-only destination with no record (spec 051 §2.2, §5.1, AC-9; TASK-659) |
+ *
+ * ## Rule 11 at 28 destinations (spec 051 §2.2, AC-10; TASK-659)
+ *
+ * Two vocabulary fields are read as data before the scan. A guide's **own** vocabulary phrases are
+ * masked first, so the Austria guide may say "German-speaking" and the United Kingdom guide
+ * "Northern Ireland"; a phrase that equals another destination's catalogue name is never masked.
+ * A destination's `readerTerms` (GB: Britain, British, UK, England, English) are not scanned for in
+ * other guides, because the `en-gb` guides address a reader in the UK on purpose. Every
+ * destination's catalogue names and URL slugs are still refused in another guide's body.
+ *
+ * ## The check record (spec 051 §5.1; TASK-659)
+ *
+ * `content/corridors/checks/{iso2}.md` holds one markdown table with the columns `id`, `claim`,
+ * `where`, `status`, `source`, `checker`, `date` (an empty cell or `-` is "not given"). A
+ * **guide-only destination** is a `demo` destination with no pricing record, read from
+ * `DESTINATION_PRICING` as data, never from a list of codes; its guide files need a record. Approval
+ * follows the check: a guide file approved in the ledger fails while its record has an `open` item.
+ * The seven priced guides have no record and pass unchanged.
  *
  * ## Three properties that are design, not accident
  *
@@ -61,8 +81,9 @@
  *
  * ## The one thing the summary is for (spec 007 §11)
  *
- * `--summary` prints the published-set summary: per locale, how many corridor files exist, how
- * many are reviewed, and which countries they cover. That is the number the `seo-auditor` compares
+ * `--summary` prints the published-set summary: per locale, the guide files, the approved files,
+ * the check records with open items, the pages that exist and the pages that are indexable, and
+ * which countries they cover (spec 051 §11). That is the number the `seo-auditor` compares
  * against "countries with `guide_published = true OR status = live`" and the number the founder
  * watches as native reviews land.
  *
@@ -89,8 +110,8 @@
  * while seven genuinely different guides scored 36–51% — so it ranked padding above prose. The
  * rule id and AC-2's "70%" intent are unchanged; only the measurement is.
  */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
@@ -126,8 +147,12 @@ import {
 } from "../src/modules/geo/content/corpus-files.ts";
 import {
   CORRIDOR_CONTENT_DIR,
+  type FileReviewed,
+  corridorPathFacts,
   parseCorridorContentShape,
 } from "../src/modules/geo/content/parse.ts";
+import { DESTINATION_PRICING } from "../src/config/catalogue/prices.data.ts";
+import { isLocaleIndexable } from "../src/modules/i18n/review.ts";
 import {
   BODY_WORD_MIN,
   FAQ_MAX,
@@ -163,6 +188,8 @@ export const CORRIDOR_CHECK_RULES = [
   "en-gb-overrides",
   "related-targets",
   "dash-in-head",
+  "guide-sections",
+  "check-record",
 ] as const;
 
 export type CorridorCheckRule = (typeof CORRIDOR_CHECK_RULES)[number];
@@ -231,7 +258,7 @@ export function corridorCheckExitCode(
  * It lives beside the gate rather than in `src/config/` on purpose: a registry under `src/` is
  * something a page may read, and nothing here should ever reach a page.
  */
-const CountryVocabularySchema = z.record(
+export const CountryVocabularySchema = z.record(
   z.string(),
   z
     .object({
@@ -240,11 +267,20 @@ const CountryVocabularySchema = z.record(
       currency: z.array(z.string().min(2)).min(1),
       cities: z.array(z.string().min(3)).min(3),
       customs: z.array(z.string().min(3)).min(1),
+      /**
+       * The words a guide uses to address its **reader** rather than to talk about this country
+       * (spec 051 §2.2, §5.1): the `en-gb` guides speak to a reader in the UK, so GB's reader
+       * terms are not scanned for in other guides (rule 11). The destination's catalogue names
+       * are still refused there.
+       */
+      readerTerms: z.array(z.string().min(2)).min(1).optional(),
     })
     .strict(),
 );
 
-export const COUNTRY_VOCABULARY = CountryVocabularySchema.parse({
+export type CountryVocabulary = z.infer<typeof CountryVocabularySchema>;
+
+export const COUNTRY_VOCABULARY: CountryVocabulary = CountryVocabularySchema.parse({
   PL: {
     adjectives: ["polish", "polska", "polskie"],
     language: ["polish"],
@@ -353,6 +389,38 @@ export const COUNTRY_VOCABULARY = CountryVocabularySchema.parse({
     ],
     customs: ["moederdag", "sinterklaas", "koningsdag"],
   },
+  /*
+   * Spec 051 §2.2 and §12 item 3 (TASK-659): GB's entry ships with the gate rather than with the
+   * Northern batch, because the committed `en-gb` guides address a UK reader and rule 11 would
+   * fail them the moment GB joins the registry. Scotland, Wales and Northern Ireland are listed
+   * with the cities: the schema has no field for a nation, and the guide names them as places,
+   * so masking them is what lets the UK guide say "Northern Ireland" (AC-10).
+   */
+  GB: {
+    adjectives: ["british", "english", "scottish", "welsh"],
+    language: ["english", "welsh"],
+    currency: ["pound", "pounds", "sterling", "gbp", "pence"],
+    cities: [
+      "london",
+      "birmingham",
+      "manchester",
+      "glasgow",
+      "edinburgh",
+      "cardiff",
+      "belfast",
+      "scotland",
+      "wales",
+      "northern ireland",
+    ],
+    customs: [
+      "mothering sunday",
+      "bank holiday",
+      "boxing day",
+      "remembrance sunday",
+      "family flowers only",
+    ],
+    readerTerms: ["britain", "british", "uk", "england", "english"],
+  },
 });
 
 /**
@@ -376,23 +444,31 @@ function mergeNames(
   return merged;
 }
 
+/** A country's own vocabulary phrases, every field, reader terms included. */
+function vocabularyPhrases(
+  vocabulary: CountryVocabulary[string] | undefined,
+): string[] {
+  return vocabulary === undefined
+    ? []
+    : [
+        ...vocabulary.adjectives,
+        ...vocabulary.language,
+        ...vocabulary.currency,
+        ...vocabulary.cities,
+        ...vocabulary.customs,
+        ...(vocabulary.readerTerms ?? []),
+      ];
+}
+
 /** Every term that makes a sentence be about this country: name, adjective, city, money, custom. */
 function termsFor(
   iso2: string,
   names: ReadonlyMap<string, readonly string[]>,
+  vocabulary: CountryVocabulary,
 ): string[] {
-  const vocabulary = COUNTRY_VOCABULARY[iso2];
   return [
     ...(names.get(iso2) ?? []),
-    ...(vocabulary === undefined
-      ? []
-      : [
-          ...vocabulary.adjectives,
-          ...vocabulary.language,
-          ...vocabulary.currency,
-          ...vocabulary.cities,
-          ...vocabulary.customs,
-        ]),
+    ...vocabularyPhrases(vocabulary[iso2]),
   ].map((term) => term.toLowerCase());
 }
 
@@ -417,11 +493,59 @@ export function destinationNames(
   );
 }
 
-/** The corpus a check run sees: the files, plus the catalogue names each locale uses. */
+/**
+ * The registry facts the gate reads per destination: a structural subset of `CountryConfig`, so the
+ * committed `COUNTRIES` is one value and a test's fixture registry of 28 is another.
+ */
+export interface CorridorCheckDestination {
+  readonly iso2: string;
+  readonly status: string;
+  readonly guidePublished: boolean;
+  readonly slugs: Readonly<Record<string, string>>;
+}
+
+/**
+ * The corpus a check run sees: the files, plus the catalogue names each locale uses. The optional
+ * fields default to the committed data (`COUNTRIES`, `COUNTRY_VOCABULARY`, `DESTINATION_PRICING`,
+ * the review ledger, `isLocaleIndexable`); a test replaces them with fixtures (spec 051 T-09 to
+ * T-11).
+ */
 export interface CorridorCorpus {
   readonly files: readonly CorridorSourceFile[];
   /** locale -> (ISO code -> country name). */
   readonly names: ReadonlyMap<string, ReadonlyMap<string, string>>;
+  /** The check records, `checks/{iso2}.md` relative to `content/corridors/` (spec 051 §5.1). */
+  readonly checkRecords?: readonly CorridorSourceFile[];
+  readonly registry?: readonly CorridorCheckDestination[];
+  readonly vocabulary?: CountryVocabulary;
+  /** The destinations that have a pricing record; a `demo` destination outside it is guide-only. */
+  readonly pricedIso2?: readonly string[];
+  /** Whether a guide file's exact text is approved in the review ledger. */
+  readonly isApproved?: FileReviewed;
+  /** Whether a locale is indexable (the summary's `indexable pages` column). */
+  readonly isLocaleIndexable?: (locale: string) => boolean;
+}
+
+/** The directory, under `content/corridors/`, that holds the check records (spec 051 §5.1). */
+export const CHECK_RECORD_DIR = "checks";
+
+/** The ledger's answer for one corridor file's exact text (spec 012b §2.9). */
+const ledgerApproved: FileReviewed = (file, locale, source) =>
+  getFileReviewIndex().reviewed("corridor_file", file, locale, source);
+
+/** Every check record under `root/content/corridors/checks/`, sorted by path. */
+function readCheckRecords(root: string): readonly CorridorSourceFile[] {
+  const base = join(root, CORRIDOR_CONTENT_DIR, CHECK_RECORD_DIR);
+  if (statSync(base, { throwIfNoEntry: false })?.isDirectory() !== true) {
+    return [];
+  }
+  return readdirSync(base, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => ({
+      path: `${CHECK_RECORD_DIR}/${entry.name}`,
+      source: readFileSync(join(base, entry.name), "utf8"),
+    }))
+    .sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
 /** Read the committed corpus and the catalogues it is checked against. All the I/O is here. */
@@ -429,10 +553,14 @@ export function readCorridorCheckCorpus(
   root: string = repoRootFromModule(),
 ): CorridorCorpus {
   return {
-    files: readCorridorCorpus(root),
+    // The check records live beside the locale directories; they are not guides.
+    files: readCorridorCorpus(root).filter(
+      (file) => !file.path.startsWith(`${CHECK_RECORD_DIR}/`),
+    ),
     names: new Map(
       launchLocales.map((locale) => [locale, destinationNames(locale, root)]),
     ),
+    checkRecords: readCheckRecords(root),
   };
 }
 
@@ -465,6 +593,366 @@ function containsSlugAsUrl(haystack: string, slug: string): boolean {
     `(?:[/-]${slug}(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])${slug}[/-])`,
     "iu",
   ).test(haystack);
+}
+
+/**
+ * Blank every word-bounded, case-insensitive occurrence of `terms` in `text`, longest first, so a
+ * phrase ("northern ireland") is masked before a shorter one inside it could be. A blank is spaces
+ * of the same length: no two words are joined and no new word is made.
+ */
+function maskTerms(text: string, terms: readonly string[]): string {
+  let masked = text;
+  for (const term of [...terms].sort((a, b) => b.length - a.length)) {
+    const escaped = term.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+    masked = masked.replace(
+      new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "giu"),
+      (match) => " ".repeat(match.length),
+    );
+  }
+  return masked;
+}
+
+/** What rule 11 reads besides the body: the registry, the merged names and the vocabulary. */
+export interface OtherCountryContext {
+  readonly registry: readonly CorridorCheckDestination[];
+  /** ISO code -> every catalogue name, merged across locales (`mergeNames`). */
+  readonly names: ReadonlyMap<string, readonly string[]>;
+  readonly vocabulary: CountryVocabulary;
+}
+
+/**
+ * Rule 11, `other-country-in-body`, for one guide body (spec 007 AC-2; spec 051 §2.2, AC-10).
+ *
+ * 1. The guide's own vocabulary phrases are masked, except a phrase that equals another
+ *    destination's catalogue name: masking may let "German-speaking" through on the Austria page,
+ *    never "Germany".
+ * 2. Every other destination's catalogue names, and its adjectives minus its `readerTerms`, are
+ *    then refused in the masked body.
+ * 3. Every other destination's URL slugs are refused in the body as written.
+ */
+export function otherCountryProblems(
+  file: string,
+  iso2: string,
+  body: string,
+  context: OtherCountryContext,
+): CorridorProblem[] {
+  const problems: CorridorProblem[] = [];
+  const others = context.registry.filter((country) => country.iso2 !== iso2);
+  const otherNames = new Set(
+    others.flatMap((country) =>
+      (context.names.get(country.iso2) ?? []).map((name) => name.toLowerCase()),
+    ),
+  );
+  const masked = maskTerms(
+    body,
+    vocabularyPhrases(context.vocabulary[iso2]).filter(
+      (phrase) => !otherNames.has(phrase.toLowerCase()),
+    ),
+  );
+  for (const country of others) {
+    const vocabulary = context.vocabulary[country.iso2];
+    const readerTerms = new Set(
+      (vocabulary?.readerTerms ?? []).map((term) => term.toLowerCase()),
+    );
+    const otherTerms = new Set([
+      ...(context.names.get(country.iso2) ?? []),
+      ...(vocabulary?.adjectives ?? []).filter(
+        (adjective) => !readerTerms.has(adjective.toLowerCase()),
+      ),
+    ]);
+    for (const term of otherTerms) {
+      if (containsTerm(masked, term)) {
+        problems.push(
+          problem(
+            file,
+            "body",
+            "other-country-in-body",
+            `body names another destination (\`${term}\`, ${country.iso2}); a corridor guide is about one country (plan/02 §1, the fleurop.de failure)`,
+          ),
+        );
+      }
+    }
+    for (const slug of new Set(Object.values(country.slugs))) {
+      if (containsSlugAsUrl(body, slug)) {
+        problems.push(
+          problem(
+            file,
+            "body",
+            "other-country-in-body",
+            `body contains another destination's URL slug \`${slug}\` (${country.iso2})`,
+          ),
+        );
+      }
+    }
+  }
+  return problems;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Guide sections and check records (spec 051 §2.2, §5.1; TASK-659).          */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Spec 051 §2.2: a guide body has at least four `##` sections, covering the dates that matter,
+ * flower customs and taboos, how delivery works there, and what we can honestly tell you today.
+ * The count is the gate; the topic coverage is a line of the check record.
+ */
+export const GUIDE_SECTIONS_MIN = 4;
+
+/** The level-two ATX headings of a markdown body (`## Heading`, never `###`). */
+export function guideSectionCount(body: string): number {
+  return [...body.matchAll(/^##[ \t]+\S/gmu)].length;
+}
+
+/** The record's statuses (spec 051 §5.1). Every one but `open` is a checked claim. */
+export const checkRecordStatuses = [
+  "open",
+  "confirmed",
+  "corrected",
+  "removed",
+] as const;
+
+/** The record table's columns, in order (spec 051 §5.1). */
+export const CHECK_RECORD_COLUMNS = [
+  "id",
+  "claim",
+  "where",
+  "status",
+  "source",
+  "checker",
+  "date",
+] as const;
+
+/** What a checked item must carry to be a check rather than an assertion. */
+const CHECKED_ITEM_FIELDS = ["source", "checker", "date"] as const;
+
+const CheckRecordItemSchema = z
+  .object({
+    id: z.string().min(1),
+    claim: z.string().min(1),
+    where: z.string().min(1),
+    status: z.enum(checkRecordStatuses),
+    source: z.string().min(1).optional(),
+    checker: z.string().min(1).optional(),
+    date: z.iso.date().optional(),
+  })
+  .strict()
+  .superRefine((item, ctx) => {
+    if (item.status === "open") return;
+    for (const field of CHECKED_ITEM_FIELDS) {
+      if (item[field] === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: [field],
+          message: `item \`${item.id}\` is \`${item.status}\` without \`${field}\`: a checked claim names the publication consulted, the checker and the day (spec 051 §5.1)`,
+        });
+      }
+    }
+  });
+
+/** One country's check record: the claims of its guide and calendar, each with a status. */
+export const CheckRecordSchema = z
+  .object({
+    iso2: z.string().regex(/^[A-Z]{2}$/u),
+    items: z.array(CheckRecordItemSchema).min(1),
+  })
+  .strict()
+  .superRefine((record, ctx) => {
+    const seen = new Set<string>();
+    record.items.forEach((item, index) => {
+      if (seen.has(item.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["items", index, "id"],
+          message: `item id \`${item.id}\` repeats`,
+        });
+      }
+      seen.add(item.id);
+    });
+  });
+
+export type CheckRecord = z.infer<typeof CheckRecordSchema>;
+
+/** Split one markdown table row into its cells; `\|` is a literal pipe inside a cell. */
+function tableCells(line: string): string[] {
+  const inner = line.trim().replace(/^\|/u, "").replace(/(?<!\\)\|$/u, "");
+  return inner
+    .split(/(?<!\\)\|/u)
+    .map((cell) => cell.replaceAll("\\|", "|").trim());
+}
+
+/** An empty cell, or a lone `-`, is "not given". */
+function cellValue(cell: string): string | undefined {
+  return cell === "" || cell === "-" ? undefined : cell;
+}
+
+/** The problems of one record file, or the parsed record. `path` is relative to `content/corridors/`. */
+export function parseCheckRecord(
+  path: string,
+  source: string,
+):
+  | { readonly ok: true; readonly record: CheckRecord }
+  | { readonly ok: false; readonly issues: readonly CorridorProblem[] } {
+  const file = `${CORRIDOR_CONTENT_DIR}/${path}`;
+  const fail = (field: string, message: string) =>
+    ({ ok: false, issues: [problem(file, field, "check-record", message)] }) as const;
+
+  const match = new RegExp(`^${CHECK_RECORD_DIR}/([a-z]{2})\\.md$`, "u").exec(
+    path,
+  );
+  if (match?.[1] === undefined) {
+    return fail(
+      "-",
+      `a check record is \`${CHECK_RECORD_DIR}/{iso2}.md\` with a lowercase ISO code (spec 051 §5.1)`,
+    );
+  }
+  const lines = source.split(/\r?\n/u);
+  const header = lines.findIndex(
+    (line) =>
+      line.trim().startsWith("|") &&
+      tableCells(line)
+        .map((cell) => cell.toLowerCase())
+        .join("|") === CHECK_RECORD_COLUMNS.join("|"),
+  );
+  if (header === -1) {
+    return fail(
+      "-",
+      `no table with the columns ${CHECK_RECORD_COLUMNS.map((column) => `\`${column}\``).join(", ")} (spec 051 §5.1)`,
+    );
+  }
+  const items: Record<string, string>[] = [];
+  for (const [offset, line] of lines.slice(header + 2).entries()) {
+    if (!line.trim().startsWith("|")) break;
+    const cells = tableCells(line);
+    if (cells.length !== CHECK_RECORD_COLUMNS.length) {
+      return fail(
+        `items[${String(offset)}]`,
+        `row has ${String(cells.length)} cells; the table has ${String(CHECK_RECORD_COLUMNS.length)} columns`,
+      );
+    }
+    const item: Record<string, string> = {};
+    CHECK_RECORD_COLUMNS.forEach((column, index) => {
+      const value = cellValue(cells[index] ?? "");
+      if (value !== undefined) item[column] = value;
+    });
+    items.push(item);
+  }
+  const result = CheckRecordSchema.safeParse({
+    iso2: match[1].toUpperCase(),
+    items,
+  });
+  if (!result.success) {
+    return {
+      ok: false,
+      issues: result.error.issues.map((issue) =>
+        problem(
+          file,
+          issue.path.length === 0
+            ? "-"
+            : issue.path
+                .map((segment, index) =>
+                  typeof segment === "number"
+                    ? `[${String(segment)}]`
+                    : index === 0
+                      ? String(segment)
+                      : `.${String(segment)}`,
+                )
+                .join(""),
+          "check-record",
+          issue.message,
+        ),
+      ),
+    };
+  }
+  return { ok: true, record: result.data };
+}
+
+/**
+ * The guide-only destinations: `demo` destinations with no pricing record (spec 051 §2.1). Not a
+ * field and never a list of codes: the absence of a record in the pricing data.
+ */
+export function guideOnlyDestinations(
+  registry: readonly CorridorCheckDestination[],
+  pricedIso2: readonly string[],
+): readonly string[] {
+  const priced = new Set(pricedIso2);
+  return registry
+    .filter((country) => country.status === "demo" && !priced.has(country.iso2))
+    .map((country) => country.iso2);
+}
+
+/** The committed pricing data's destinations, the default `pricedIso2`. */
+const COMMITTED_PRICED_ISO2: readonly string[] = DESTINATION_PRICING.map(
+  (destination) => destination.countryIso2,
+);
+
+/**
+ * Rule 21, `check-record`, over a corpus: record defects, approved guides with open items, and
+ * guide-only destinations' guide files with no record. Reads guide files by their path facts, so a
+ * file that fails `parses` is still held to its record.
+ */
+function checkRecordProblems(corpus: CorridorCorpus): CorridorProblem[] {
+  const problems: CorridorProblem[] = [];
+  const registry = corpus.registry ?? COUNTRIES;
+  const isApproved = corpus.isApproved ?? ledgerApproved;
+  const known = new Set(registry.map((country) => country.iso2));
+  const records = new Map<string, { file: string; record: CheckRecord }>();
+
+  for (const recordFile of corpus.checkRecords ?? []) {
+    const parsed = parseCheckRecord(recordFile.path, recordFile.source);
+    if (!parsed.ok) {
+      problems.push(...parsed.issues);
+      continue;
+    }
+    const file = `${CORRIDOR_CONTENT_DIR}/${recordFile.path}`;
+    if (!known.has(parsed.record.iso2)) {
+      problems.push(
+        problem(
+          file,
+          "-",
+          "check-record",
+          `\`${parsed.record.iso2}\` is not a destination of the registry`,
+        ),
+      );
+      continue;
+    }
+    records.set(parsed.record.iso2, { file, record: parsed.record });
+  }
+
+  const guideOnly = new Set(
+    guideOnlyDestinations(registry, corpus.pricedIso2 ?? COMMITTED_PRICED_ISO2),
+  );
+  for (const guide of corpus.files) {
+    const facts = corridorPathFacts(guide.path);
+    if (facts === undefined) continue;
+    const file = `${CORRIDOR_CONTENT_DIR}/${guide.path}`;
+    const entry = records.get(facts.iso2);
+    if (entry === undefined) {
+      if (guideOnly.has(facts.iso2)) {
+        problems.push(
+          problem(
+            file,
+            "-",
+            "check-record",
+            `\`${facts.iso2}\` is a guide-only destination (demo, no pricing record) and has no check record \`${CORRIDOR_CONTENT_DIR}/${CHECK_RECORD_DIR}/${facts.iso2.toLowerCase()}.md\`: every date, custom and delivery claim is listed there before the guide can be approved (spec 051 §2.2)`,
+          ),
+        );
+      }
+      continue;
+    }
+    const open = entry.record.items.filter((item) => item.status === "open");
+    if (open.length > 0 && isApproved(file, facts.locale, guide.source)) {
+      problems.push(
+        problem(
+          file,
+          "-",
+          "check-record",
+          `is approved in the review ledger while ${entry.file} has ${String(open.length)} open item(s) (${open.map((item) => item.id).join(", ")}): approval follows the check (spec 051 §2.2)`,
+        ),
+      );
+    }
+  }
+  return problems;
 }
 
 /**
@@ -511,8 +999,9 @@ function problem(
 }
 
 /**
- * The eighteen rules over a corpus value. Pure: same corpus in, same problems out, in file order
- * then rule order.
+ * The twenty-one rules over a corpus value. Pure: same corpus in, same problems out, in file order
+ * then rule order, with the corpus-wide `check-record` problems last. The optional corpus fields
+ * default to committed data imported as modules; nothing here reads a file.
  */
 export function checkCorridorCorpus(
   corpus: CorridorCorpus,
@@ -520,6 +1009,8 @@ export function checkCorridorCorpus(
   const problems: CorridorProblem[] = [];
   const parsed: ParsedFile[] = [];
   const names = mergeNames(corpus.names);
+  const registry = corpus.registry ?? COUNTRIES;
+  const vocabulary = corpus.vocabulary ?? COUNTRY_VOCABULARY;
 
   /* 1. parses ------------------------------------------------------------ */
   for (const file of corpus.files) {
@@ -611,7 +1102,7 @@ export function checkCorridorCorpus(
 
     /* 7. faq-country-specific ------------------------------------------- */
     if (content.faq.length > 0) {
-      const terms = termsFor(content.iso2, names);
+      const terms = termsFor(content.iso2, names, vocabulary);
       const specific = content.faq.filter((item) =>
         terms.some((term) => containsTerm(item.q, term)),
       ).length;
@@ -693,7 +1184,7 @@ export function checkCorridorCorpus(
     }
 
     /* 10. own-slug-in-body ---------------------------------------------- */
-    const own = COUNTRIES.find((country) => country.iso2 === content.iso2);
+    const own = registry.find((country) => country.iso2 === content.iso2);
     const ownSlugs: readonly string[] =
       own === undefined ? [] : Object.values(own.slugs);
     for (const slug of new Set(ownSlugs)) {
@@ -710,37 +1201,13 @@ export function checkCorridorCorpus(
     }
 
     /* 11. other-country-in-body ----------------------------------------- */
-    for (const country of COUNTRIES) {
-      if (country.iso2 === content.iso2) continue;
-      const otherTerms = [
-        ...(names.get(country.iso2) ?? []),
-        ...(COUNTRY_VOCABULARY[country.iso2]?.adjectives ?? []),
-      ];
-      for (const term of otherTerms) {
-        if (containsTerm(content.body, term)) {
-          problems.push(
-            problem(
-              file,
-              "body",
-              "other-country-in-body",
-              `body names another destination (\`${term}\`, ${country.iso2}); a corridor guide is about one country (plan/02 §1, the fleurop.de failure)`,
-            ),
-          );
-        }
-      }
-      for (const slug of new Set(Object.values(country.slugs))) {
-        if (containsSlugAsUrl(content.body, slug)) {
-          problems.push(
-            problem(
-              file,
-              "body",
-              "other-country-in-body",
-              `body contains another destination's URL slug \`${slug}\` (${country.iso2})`,
-            ),
-          );
-        }
-      }
-    }
+    problems.push(
+      ...otherCountryProblems(file, content.iso2, content.body, {
+        registry,
+        names,
+        vocabulary,
+      }),
+    );
 
     /* 12. banned-words --------------------------------------------------- */
     for (const word of bannedVoiceWordsIn(prose)) {
@@ -898,7 +1365,23 @@ export function checkCorridorCorpus(
         );
       }
     }
+
+    /* 20. guide-sections (spec 051 §2.2, AC-9) -------------------------- */
+    const sections = guideSectionCount(content.body);
+    if (sections < GUIDE_SECTIONS_MIN) {
+      problems.push(
+        problem(
+          file,
+          "body",
+          "guide-sections",
+          `body has ${String(sections)} \`##\` section(s); at least ${String(GUIDE_SECTIONS_MIN)} are required: the dates that matter, flower customs and taboos, how delivery works there, what we can honestly tell you today (spec 051 §2.2)`,
+        ),
+      );
+    }
   }
+
+  /* 21. check-record (spec 051 §2.2, §5.1, AC-9) -------------------------- */
+  problems.push(...checkRecordProblems(corpus));
 
   return problems;
 }
@@ -907,34 +1390,70 @@ export function checkCorridorCorpus(
 /* The published-set summary (spec 007 §11).                                  */
 /* -------------------------------------------------------------------------- */
 
-/** One row of the summary: what exists in a locale and how much of it a human has reviewed. */
+/**
+ * One row of the summary (spec 007 §11, spec 051 §11): per locale, the guide files, the files
+ * approved in the ledger, the check records with an `open` item, the pages that exist and the
+ * pages that are indexable.
+ *
+ * "Exists" is the data half of `corridorPageExists()`: a parsed file for a destination that is
+ * `live` or `guidePublished`. "Indexable" adds the file's approval and `isLocaleIndexable()`; the
+ * deployment term (`isIndexingEnvironment()`) is left out on purpose, because the summary
+ * describes the set the repository would publish, not one deployment.
+ */
 export interface CorridorSummaryRow {
   readonly locale: string;
-  readonly files: number;
-  readonly reviewed: number;
+  readonly guideFiles: number;
+  readonly approved: number;
+  readonly recordsWithOpenItems: number;
+  readonly existingPages: number;
+  readonly indexablePages: number;
   readonly countries: readonly string[];
 }
 
 export function corridorSummaryRows(
   corpus: CorridorCorpus,
 ): readonly CorridorSummaryRow[] {
+  const registry = corpus.registry ?? COUNTRIES;
+  const isApproved = corpus.isApproved ?? ledgerApproved;
+  const localeIndexable = corpus.isLocaleIndexable ?? isLocaleIndexable;
+  const published = new Set(
+    registry
+      .filter((country) => country.status === "live" || country.guidePublished)
+      .map((country) => country.iso2),
+  );
+  const openRecords = new Set(
+    (corpus.checkRecords ?? []).flatMap((file) => {
+      const parsed = parseCheckRecord(file.path, file.source);
+      return parsed.ok &&
+        parsed.record.items.some((item) => item.status === "open")
+        ? [parsed.record.iso2]
+        : [];
+    }),
+  );
   return launchLocales.map((locale) => {
     const parsed = corpus.files.flatMap((file) => {
       const result = parseCorridorContentShape(
         file.path,
         file.source,
-        (path, code, text) =>
-          getFileReviewIndex().reviewed("corridor_file", path, code, text),
+        isApproved,
       );
       return result.ok && result.content.locale === locale
         ? [result.content]
         : [];
     });
+    const countries = [...new Set(parsed.map((content) => content.iso2))].sort();
+    const existing = parsed.filter((content) => published.has(content.iso2));
     return {
       locale,
-      files: parsed.length,
-      reviewed: parsed.filter((content) => content.reviewed).length,
-      countries: [...new Set(parsed.map((content) => content.iso2))].sort(),
+      guideFiles: parsed.length,
+      approved: parsed.filter((content) => content.reviewed).length,
+      recordsWithOpenItems: countries.filter((iso2) => openRecords.has(iso2))
+        .length,
+      existingPages: existing.length,
+      indexablePages: localeIndexable(locale)
+        ? existing.filter((content) => content.reviewed).length
+        : 0,
+      countries,
     };
   });
 }
@@ -943,11 +1462,11 @@ export function corridorSummaryRows(
 export function corridorSummary(corpus: CorridorCorpus): string {
   const rows = corridorSummaryRows(corpus);
   return [
-    "| locale | files | reviewed | countries |",
-    "|---|---:|---:|---|",
+    "| locale | guide files | approved | records with open items | existing pages | indexable pages | countries |",
+    "|---|---:|---:|---:|---:|---:|---|",
     ...rows.map(
       (row) =>
-        `| \`${row.locale}\` | ${String(row.files)} | ${String(row.reviewed)} | ${row.countries.length === 0 ? "—" : row.countries.join(", ")} |`,
+        `| \`${row.locale}\` | ${String(row.guideFiles)} | ${String(row.approved)} | ${String(row.recordsWithOpenItems)} | ${String(row.existingPages)} | ${String(row.indexablePages)} | ${row.countries.length === 0 ? "-" : row.countries.join(", ")} |`,
     ),
   ].join("\n");
 }
