@@ -46,10 +46,11 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-12: rules 20 `guide-sections` and 21 `check-record`, `readerTerms`, own-vocabulary masking, GB's entry and the five-count summary in `scripts/corridor-check.ts`; fixtures of 28 under `tests/fixtures/corridor-check/`; T-09, T-10 in `tests/unit/corridor-check.test.ts`; T-11 gate in `tests/unit/guide-calendar-depth.test.ts`. Next: gates, PR.
+- 2026-12-12: `gates:cheap` green but for two always-run files that timed out under load 27 (`zod-boundaries`, `lint-coverage`; 67/67 green run alone); PR #896 ready with `ci:full`.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR [#896](https://github.com/itsahmeds/flowers-overseas/pull/896). `scripts/corridor-check.ts` now has 21 rules: `guide-sections` (≥ 4 `##` headings) and `check-record` (`CheckRecordSchema` over `content/corridors/checks/{iso2}.md`: approved guide with an `open` item, a checked item without `source`/`checker`/`date`, an unparseable record or one for a non-destination, a guide-only destination's guide with no record; guide-only = `demo` and absent from `DESTINATION_PRICING`). Rule 11 is `otherCountryProblems()`: own vocabulary masked (never a phrase equal to another destination's catalogue name), `readerTerms` not scanned in other guides, names and slugs still refused. GB's `COUNTRY_VOCABULARY` entry ships with `readerTerms`. The summary prints guide files, approved, records with open items, existing pages, indexable pages per locale (`en` and `en-gb`: 7, 7, 0, 7, 7). Tests: unit only; `tests/unit/corridor-check.test.ts` 87 tests (60 on main; the summary and rule-coverage tests rewritten, 27 added), `tests/unit/guide-calendar-depth.test.ts` 9 (new); fixtures of 28 under `tests/fixtures/corridor-check/`. No local build (the work order forbids the build slot). Goes green with no change once TASK-658 merges: the registry rows only make the default registry 28; the committed files already pass against the fixture registry of 28. **Watch for TASK-658:** it must add `destinations.gb.name` etc. to the catalogues; if any en name differs from the fixture's (`Czech Republic`, `United Kingdom`) only the fixture changes. Carry-forwards: the `checks/` directory readers (see above).
