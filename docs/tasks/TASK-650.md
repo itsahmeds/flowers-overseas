@@ -105,6 +105,8 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   VeryHigh, or CSS), with the derive and upload done by someone holding R2 access; (c) accept the
   product pages at about 2 070 ms. Not improvised.
 
+- 2026-12-12: product pages 2 077-2 100 ms and the en-gb home 2 002 ms after step 1; step 2 needs an R2 upload. The orchestrator's 2 150 ms launch exception was refused by the permission system; founder, 2026-12-12: "2.15 s for launch, raise". Answered: the assertion is 2 150 ms (`docs/decisions/2026-12-12-launch-lcp-exception.md`), TASK-676 restores 2 000 ms before indexing. The orchestrator made the edit.
+
 ## Progress
 
 One line per coherent step, newest last, written by the agent doing the work and pushed with

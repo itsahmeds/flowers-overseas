@@ -55,6 +55,12 @@ const everyUrl =
   )?.assertions ?? {};
 
 describe("lighthouserc.json budgets (AC-23)", () => {
+  it("records the LCP launch exception and the task that ends it", () => {
+    const note = (rc as unknown as { "//": string[] })["//"].join(" ");
+    expect(note).toContain("2026-12-12-launch-lcp-exception");
+    expect(note).toContain("TASK-676");
+  });
+
   it("asserts exactly the plan/01 §7 budgets, all as errors", () => {
     // `assertions` beside `assertMatrix` makes LHCI throw before it asserts anything.
     expect(rc.ci.assert.assertions).toBeUndefined();
@@ -66,7 +72,9 @@ describe("lighthouserc.json budgets (AC-23)", () => {
       // invisible to the gate that publishes their scores.
       "categories:accessibility": ["error", { minScore: 0.95 }],
       "categories:best-practices": ["error", { minScore: 0.95 }],
-      "largest-contentful-paint": ["error", { maxNumericValue: 2000 }],
+      // 2 150 ms is a launch exception (founder, 2026-12-12: "2.15 s for launch, raise"); the
+      // plan/01 §7 target of 2 000 ms stands and TASK-676 restores it before noindex is lifted.
+      "largest-contentful-paint": ["error", { maxNumericValue: 2150 }],
       "cumulative-layout-shift": ["error", { maxNumericValue: 0.05 }],
       // 120 KB and 200 KB in bytes: **transfer** size, i.e. Brotli over the wire on Vercel
       // (spec 004 §13 Q13's restatement; the `//` note in the file spells it out).
