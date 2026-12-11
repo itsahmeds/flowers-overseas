@@ -636,7 +636,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-653 | Referral code test asserts what the generator promises, with no chance failure | 050-referrals | 1 | done | backend-implementer | [#882](https://github.com/itsahmeds/flowers-overseas/pull/882) | — | Brief: `docs/tasks/TASK-653.md`. Overnight sweep 2026-12-10 finding FLAKE-2. |
 | TASK-654 | Date chips and price line hold still when the display font loads | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-654.md`. Overnight sweep 2026-12-10 finding FONT-1. |
 | TASK-655 | Job tick test counts every clock-gated job, at any hour | 013-payments-order-state-machine | 1 | done | backend-implementer | [#885](https://github.com/itsahmeds/flowers-overseas/pull/885) | — | Brief: `docs/tasks/TASK-655.md`. Overnight sweep 2026-12-10 finding JOBS-1. |
-| TASK-656 | Search index build timing test fits the shared runner without hiding a slowdown | 045-site-search | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-656.md`. Overnight sweep 2026-12-10 finding SEARCH-1. |
+| TASK-656 | Search index build timing test fits the shared runner without hiding a slowdown | 045-site-search | 1 | in_progress | backend-implementer | — | — | Brief: `docs/tasks/TASK-656.md`. Overnight sweep 2026-12-10 finding SEARCH-1. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
