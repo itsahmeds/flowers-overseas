@@ -145,10 +145,6 @@
         "reason": "name"
       },
       {
-        "key": "destinationsHub.regionLabel",
-        "reason": "same-word"
-      },
-      {
         "key": "emails.buyer.label.pdf",
         "reason": "same-word"
       },
@@ -311,10 +307,6 @@
       {
         "key": "destinations.pl.cities",
         "reason": "name"
-      },
-      {
-        "key": "destinationsHub.regionLabel",
-        "reason": "same-word"
       },
       {
         "key": "emails.buyer.label.pdf",
