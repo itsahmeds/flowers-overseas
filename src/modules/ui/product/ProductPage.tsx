@@ -341,10 +341,13 @@ export function ProductPage({
               <div className="col-span-full">{reviewsLine}</div>
             )}
             {/* The all-in price of the selected size and its inclusive text, and nothing else: no
-                equivalents here (A12 move 2, AC-31). Price shown = price charged. */}
+                equivalents here (A12 move 2, AC-31). Price shown = price charged. The inclusive
+                text has a line of its own under the price at every width (TASK-654, finding
+                FONT-1): beside the price it moved by the difference between the fallback's and
+                Fraunces' widths of the price when Fraunces swapped in. */}
             {selectedPrice === undefined ? null : (
               <p
-                className="m-0 grid content-start justify-items-end gap-0 text-end md:flex md:flex-wrap md:items-baseline md:gap-x-[12px] md:gap-y-[4px] md:text-start"
+                className="m-0 grid content-start justify-items-end gap-0 text-end md:justify-items-start md:gap-y-[4px] md:text-start"
                 data-fo-pdp-price
               >
                 <strong className="display num text-[26px] leading-none font-normal md:text-[30px]">

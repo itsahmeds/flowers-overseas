@@ -1052,10 +1052,33 @@ describe("HOLE 4: a chip prints the date it carries, and the summary's surcharge
         expect(grid.size, locale).toBe(view.delivery.dates.length);
         for (const [date, chip] of grid) {
           const where = `${locale} ${view.delivery.state} ${date}`;
-          const printed = firstText(chip, /<b[^>]*>([^<]*)<\/b>/u);
+          // The radio's name: the one `deliveryDate` string, read once.
+          const printed = firstText(
+            chip,
+            /<span[^>]*data-fo-date-name[^>]*>([^<]*)<\/span>/u,
+          );
           expect(printed, where).toBe(printedDate(date, locale));
+          // Drawn as two fixed lines (TASK-654): the weekday over the day and month, each one
+          // unbreakable line, hidden from the name, together the same string less its separator.
+          const weekday =
+            /<span([^>]*data-fo-date-weekday[^>]*)>([^<]*)<\/span>/u.exec(chip);
+          const dayMonth = /<b([^>]*data-fo-date-day[^>]*)>([^<]*)<\/b>/u.exec(
+            chip,
+          );
+          for (const line of [weekday, dayMonth]) {
+            expect(line?.[1], where).toContain('aria-hidden="true"');
+            expect(line?.[1], where).toContain("whitespace-nowrap");
+          }
+          const [drawnWeekday, drawnDay] = [
+            decode(weekday?.[2] ?? ""),
+            decode(dayMonth?.[2] ?? ""),
+          ];
+          expect(drawnWeekday, where).not.toBe("");
+          expect(printed.startsWith(drawnWeekday), where).toBe(true);
+          expect(printed.endsWith(drawnDay), where).toBe(true);
+          expect(drawnDay, where).not.toContain(drawnWeekday);
           // And independently of any formatter: the day of the month is the value's.
-          expect(printed, where).toMatch(
+          expect(drawnDay, where).toMatch(
             new RegExp(`(?<!\\d)${String(Number(date.slice(8)))}(?!\\d)`, "u"),
           );
         }

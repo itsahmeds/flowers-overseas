@@ -64,6 +64,14 @@ const CHIP_DATE = {
   pl: "pon., 8 mar",
 } as const;
 
+/** The same date as the chip draws it (TASK-654): the weekday over the day and month. */
+const CHIP_LINES = {
+  en: ["Mon", "8 Mar"],
+  "en-gb": ["Mon", "8 Mar"],
+  de: ["Mo.", "8. März"],
+  pl: ["pon.", "8 mar"],
+} as const;
+
 type Locale = keyof typeof CHIP_DATE;
 const LOCALES = Object.keys(CHIP_DATE) as Locale[];
 
@@ -121,9 +129,19 @@ describe("T-31: a date chip prints the weekday and the month name in every local
   for (const locale of LOCALES) {
     it(`${locale}: Monday 8 March reads "${CHIP_DATE[locale]}"`, () => {
       const markup = chip(page(locale).html, WOMENS_DAY);
-      const printed = /<b[^>]*>([^<]+)<\/b>/u.exec(markup)?.[1];
+      const printed = /<span[^>]*data-fo-date-name[^>]*>([^<]+)<\/span>/u.exec(
+        markup,
+      )?.[1];
       expect(printed).toBe(CHIP_DATE[locale]);
       expect(printed).not.toMatch(/\d{1,2}[./-]\d{1,2}/u);
+      // Drawn as two fixed lines, the weekday over the day and month (TASK-654).
+      const drawn = [
+        /<span[^>]*data-fo-date-weekday[^>]*>([^<]+)<\/span>/u.exec(
+          markup,
+        )?.[1],
+        /<b[^>]*data-fo-date-day[^>]*>([^<]+)<\/b>/u.exec(markup)?.[1],
+      ];
+      expect(drawn).toEqual(CHIP_LINES[locale]);
     });
   }
 });
