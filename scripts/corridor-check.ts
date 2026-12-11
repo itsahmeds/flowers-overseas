@@ -430,7 +430,7 @@ export const COUNTRY_VOCABULARY: CountryVocabulary = CountryVocabularySchema.par
  * locale's column. It is also what keeps an `en-gb` file, whose catalogue is a partial override of
  * `en`, from looking as if it never names its own country.
  */
-function mergeNames(
+export function mergeNames(
   names: ReadonlyMap<string, ReadonlyMap<string, string>>,
 ): ReadonlyMap<string, readonly string[]> {
   const merged = new Map<string, string[]>();
