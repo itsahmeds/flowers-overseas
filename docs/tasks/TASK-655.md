@@ -39,11 +39,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved JOBS-1 on main 4589efefc: the old test with the clock pinned at 03:30 UTC fails "expected 30 times, got 31 times". Pinned the clock in the tick test and added a case per clock gate (19 instants); green, every route mutation red. PR 885.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR https://github.com/itsahmeds/flowers-overseas/pull/885. JOBS-1 is real: on main, the tick test with the clock pinned at 03:30 UTC fails "expected 30 times, got 31 times", the same failure as main run 48705962084. Only `tests/unit/jobs-internal.test.ts` changed. The tick test no longer reads the real clock: it pins 2027-01-15T03:00Z with `vi.setSystemTime`, where every gate is open, and asserts the exact ordered list of 31 enqueues from one helper, `expectedTick(utcDay, gates)`, with exact `startAfter` dates. A new case ticks at 19 pinned instants: winter, summer, both 2027 DST nights, 06:59/07:00/07:01 UTC, and 23:59/00:00 UTC. At each one it asserts a literal count (27 to 31) and the exact list. The route's clock gates are the ledger check and the rating refresh in the 03:00 UTC hour, the cutoff plan on a quarter hour, and the feed check from 04:00 Amsterdam. Three payload-only clock values are also asserted: the `peak.readiness` and `reminders.daily` start time (07:00 UTC) and the `referrals.credit_expiry` start time (00:05 UTC). Unit tests: 16 in the file (was 15), passing under TZ=UTC, Pacific/Kiritimati, America/Los_Angeles and Europe/Amsterdam. No build slot taken. Nothing handed on.
