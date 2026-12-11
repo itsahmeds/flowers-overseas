@@ -40,6 +40,7 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-11: red test first, `tests/e2e/product-font-swap.spec.ts` (Fraunces held at the network, tall viewport, from first paint, sources in `[data-fo-pdp-buy]`, exactly 0). Next: its red CI run on main's code, then the chip's fixed lines and the price line's own line.
+- 2026-12-11: red on main's code, CI run 48711850825 (head dcb0e913c), all 8 cases: desktop the inclusive text +6 px (en, en-gb, de) / +3 px (pl) and `b "Tue, 15 Dec"` re-breaking (en); phone the price block's start -7 px (-3 px pl, the price wider than the inclusive text widens its column) and the chip. The first run (48707269630) failed in the harness only: `document.fonts.load()` with the whole stack tried the Linux-absent `local()` fallback faces (NetworkError). Fix pushed (7a1c8b587, ca96c616b): chip fixed lines, inclusive text its own line from md, phone block anchored at its end by direction. Next: green run, visual baselines (the desktop price line and the date chips change).
 
 ## Result
 
