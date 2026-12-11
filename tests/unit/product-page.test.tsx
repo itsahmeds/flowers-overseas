@@ -1883,11 +1883,12 @@ describe("TASK-228 (spec 009 AC-31, T-34 unit half; spec 004 AC-48): each size c
       const slots = slotsOf(html);
       // The buy price, "The price" tier row and the bar (whose live twins carry no price, `d1210`);
       // the tier row's and the bar's label; the one total; the one equivalents line where FX is
-      // fresh.
+      // fresh. The bar's price is two slots: the drawn amount and the unseen copy that holds its
+      // edge (TASK-677), so a new size's price resizes the cell it is drawn in.
       const count = (slot: string): number =>
         slots.filter(([kind]) => kind === slot).length;
       const inBar = view.delivery.state === "live" ? 0 : 1;
-      expect(count("price"), where).toBe(2 + inBar);
+      expect(count("price"), where).toBe(2 + 2 * inBar);
       expect(count("label"), where).toBe(1 + inBar);
       expect(count("total"), where).toBe(1);
       expect(count("equivalents"), where).toBe(
