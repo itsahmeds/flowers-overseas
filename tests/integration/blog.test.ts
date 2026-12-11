@@ -71,6 +71,17 @@ vi.mock("@/lib/sentry", () => ({ captureGuardError: () => undefined }));
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner two runs (down to 0023, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 321 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 /** The references that exist now; a test removes one to make a target vanish. */
 const existing = new Set<string>(BLOG_LINK_REFS);
 const targets: BlogLinkTargets = {
@@ -976,52 +987,58 @@ describe.skipIf(server.url === undefined)(
       await scratch.drop();
     });
 
-    it("the down keeps blog ledger rows and restores the check NOT VALID; the up restores the tables", async () => {
-      const tables = async (): Promise<(string | null)[]> =>
-        (
-          await scratch.sql<{ t: string | null }[]>`
+    it(
+      "the down keeps blog ledger rows and restores the check NOT VALID; the up restores the tables",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const tables = async (): Promise<(string | null)[]> =>
+          (
+            await scratch.sql<{ t: string | null }[]>`
             SELECT to_regclass(name)::text AS t FROM unnest(ARRAY[
               'public.blog_author', 'public.blog_post', 'public.blog_post_revision',
               'public.blog_post_country', 'public.blog_post_occasion', 'public.blog_author_public'
             ]) AS name`
-        ).map((row) => row.t);
-      expect(await tables()).toEqual([
-        "blog_author",
-        "blog_post",
-        "blog_post_revision",
-        "blog_post_country",
-        "blog_post_occasion",
-        "blog_author_public",
-      ]);
-      await scratch.sql`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English') ON CONFLICT DO NOTHING`;
-      const ref = randomUUID();
-      await scratch.sql`INSERT INTO review_attestation (subject_kind, subject_ref, locale_code, value_hash,
+          ).map((row) => row.t);
+        expect(await tables()).toEqual([
+          "blog_author",
+          "blog_post",
+          "blog_post_revision",
+          "blog_post_country",
+          "blog_post_occasion",
+          "blog_author_public",
+        ]);
+        await scratch.sql`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English') ON CONFLICT DO NOTHING`;
+        const ref = randomUUID();
+        await scratch.sql`INSERT INTO review_attestation (subject_kind, subject_ref, locale_code, value_hash,
                           decision, attester_name, channel)
                         VALUES ('blog_post_revision', ${ref}, 'en', ${"a".repeat(64)}, 'approved', 'founder', 'import')`;
 
-      await runner(scratch.url, ["--down", "--to", "0023"]);
-      expect(await tables()).toEqual([null, null, null, null, null, null]);
-      const kept = await scratch.sql<{ n: number }[]>`
+        await runner(scratch.url, ["--down", "--to", "0023"]);
+        expect(await tables()).toEqual([null, null, null, null, null, null]);
+        const kept = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM review_attestation WHERE subject_kind = 'blog_post_revision' AND subject_ref = ${ref}`;
-      expect(kept[0]?.n).toBe(1);
-      const [check] = await scratch.sql<{ validated: boolean; def: string }[]>`
+        expect(kept[0]?.n).toBe(1);
+        const [check] = await scratch.sql<
+          { validated: boolean; def: string }[]
+        >`
         SELECT convalidated AS validated, pg_get_constraintdef(oid) AS def FROM pg_constraint
         WHERE conname = 'review_attestation_subject_kind_check'`;
-      expect(check?.validated).toBe(false);
-      expect(check?.def).not.toContain("blog_post_revision");
+        expect(check?.validated).toBe(false);
+        expect(check?.def).not.toContain("blog_post_revision");
 
-      await runner(scratch.url);
-      expect(await tables()).toEqual([
-        "blog_author",
-        "blog_post",
-        "blog_post_revision",
-        "blog_post_country",
-        "blog_post_occasion",
-        "blog_author_public",
-      ]);
-      const [again] = await scratch.sql<{ validated: boolean }[]>`
+        await runner(scratch.url);
+        expect(await tables()).toEqual([
+          "blog_author",
+          "blog_post",
+          "blog_post_revision",
+          "blog_post_country",
+          "blog_post_occasion",
+          "blog_author_public",
+        ]);
+        const [again] = await scratch.sql<{ validated: boolean }[]>`
         SELECT convalidated AS validated FROM pg_constraint WHERE conname = 'review_attestation_subject_kind_check'`;
-      expect(again?.validated).toBe(true);
-    });
+        expect(again?.validated).toBe(true);
+      },
+    );
   },
 );

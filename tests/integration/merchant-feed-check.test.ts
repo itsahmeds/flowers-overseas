@@ -59,6 +59,17 @@ import {
 import { runnerOf } from "./support/sql-runner.ts";
 
 const server = await probeLocalServer();
+
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner four runs (down, up, down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 839 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
 const BEFORE = "0054";
 /** A run is keyed by the Amsterdam date its row started on: today's, as the tick enqueues it. */
 const TODAY = localDate(new Date(), "Europe/Amsterdam");
@@ -205,30 +216,34 @@ describe.skipIf(server.url === undefined)(
       await scratch.drop();
     });
 
-    it("T-25: the down restores the previous schema, flags and retention rows exactly", async () => {
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      const before = await schemaFacts(scratch.sql);
-      expect(before.some((fact) => fact.includes("merchant_feed_check"))).toBe(
-        false,
-      );
+    it(
+      "T-25: the down restores the previous schema, flags and retention rows exactly",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        const before = await schemaFacts(scratch.sql);
+        expect(
+          before.some((fact) => fact.includes("merchant_feed_check")),
+        ).toBe(false);
 
-      await runner(scratch.url);
-      const up = await schemaFacts(scratch.sql);
-      expect(up).toContain("flag merchant.google_feed false");
-      expect(up).toContain("retention merchant_feed_check 90 delete");
-      expect(
-        up.filter((fact) => fact.startsWith("policy merchant_feed_check.")),
-      ).toEqual([
-        "policy merchant_feed_check.merchant_feed_check_admin SELECT (app_current_role() = 'admin'::text)",
-        "policy merchant_feed_check.merchant_feed_check_system ALL (app_current_role() = 'system'::text)",
-      ]);
+        await runner(scratch.url);
+        const up = await schemaFacts(scratch.sql);
+        expect(up).toContain("flag merchant.google_feed false");
+        expect(up).toContain("retention merchant_feed_check 90 delete");
+        expect(
+          up.filter((fact) => fact.startsWith("policy merchant_feed_check.")),
+        ).toEqual([
+          "policy merchant_feed_check.merchant_feed_check_admin SELECT (app_current_role() = 'admin'::text)",
+          "policy merchant_feed_check.merchant_feed_check_system ALL (app_current_role() = 'system'::text)",
+        ]);
 
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      expect(await schemaFacts(scratch.sql)).toEqual(before);
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        expect(await schemaFacts(scratch.sql)).toEqual(before);
 
-      await runner(scratch.url);
-      expect(await schemaFacts(scratch.sql)).toEqual(up);
-    });
+        await runner(scratch.url);
+        expect(await schemaFacts(scratch.sql)).toEqual(up);
+      },
+    );
 
     it("T-25: the sweep deletes a run 91 days old and keeps one 89 days old", async () => {
       const now = new Date("2027-04-16T12:00:00.000Z");

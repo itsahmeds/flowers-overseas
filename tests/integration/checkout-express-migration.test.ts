@@ -21,6 +21,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner four runs (down, up, down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 054 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 /** Every migration below this one. */
 const BEFORE = "0061";
 
@@ -80,16 +91,20 @@ describe.skipIf(server.url === undefined)(
       expect(await objects(scratch.sql)).toEqual(APPLIED);
     });
 
-    it("AC-63: rolls back (no column, no flag) and applies again, twice", async () => {
-      const gone = { column: null, check: null, flags: null, scopes: 0 };
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      expect(await objects(scratch.sql)).toEqual(gone);
-      await runner(scratch.url);
-      expect(await objects(scratch.sql)).toEqual(APPLIED);
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      expect(await objects(scratch.sql)).toEqual(gone);
-      await runner(scratch.url);
-      expect(await objects(scratch.sql)).toEqual(APPLIED);
-    });
+    it(
+      "AC-63: rolls back (no column, no flag) and applies again, twice",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const gone = { column: null, check: null, flags: null, scopes: 0 };
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        expect(await objects(scratch.sql)).toEqual(gone);
+        await runner(scratch.url);
+        expect(await objects(scratch.sql)).toEqual(APPLIED);
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        expect(await objects(scratch.sql)).toEqual(gone);
+        await runner(scratch.url);
+        expect(await objects(scratch.sql)).toEqual(APPLIED);
+      },
+    );
   },
 );

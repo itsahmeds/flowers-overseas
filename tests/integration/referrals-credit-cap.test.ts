@@ -33,6 +33,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner five runs (down, a refused up, up, down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 676 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const MIGRATIONS = resolve(import.meta.dirname, "../../db/migrations");
 const FORWARD = readdirSync(MIGRATIONS)
   .filter(
@@ -172,35 +183,39 @@ describe.skipIf(server.url === undefined)(
       await db.drop();
     });
 
-    it("refuses over a stored 9 000 and changes nothing, then migrate, rollback, migrate", async () => {
-      expect(MINE).not.toBe("");
-      expect(BEFORE < MY_VERSION).toBe(true);
-      const head = await readCatalogue(db.sql);
+    it(
+      "refuses over a stored 9 000 and changes nothing, then migrate, rollback, migrate",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        expect(MINE).not.toBe("");
+        expect(BEFORE < MY_VERSION).toBe(true);
+        const head = await readCatalogue(db.sql);
 
-      await locked(() => runner(db.url, ["--down", "--to", BEFORE]));
-      expect(await applied(db.sql)).toBe(false);
-      await db.sql`UPDATE referral_programme SET max_credit_share_bp = 9000`;
-      const atBefore = await readCatalogue(db.sql);
+        await locked(() => runner(db.url, ["--down", "--to", BEFORE]));
+        expect(await applied(db.sql)).toBe(false);
+        await db.sql`UPDATE referral_programme SET max_credit_share_bp = 9000`;
+        const atBefore = await readCatalogue(db.sql);
 
-      expect(await up()).toContain("REFERRALS_CREDIT_SHARE_ABOVE_CAP");
-      expect(await applied(db.sql)).toBe(false);
-      expect(await share(db.sql)).toBe(9000);
-      expect(await readCatalogue(db.sql)).toEqual(atBefore);
+        expect(await up()).toContain("REFERRALS_CREDIT_SHARE_ABOVE_CAP");
+        expect(await applied(db.sql)).toBe(false);
+        expect(await share(db.sql)).toBe(9000);
+        expect(await readCatalogue(db.sql)).toEqual(atBefore);
 
-      await db.sql`UPDATE referral_programme SET max_credit_share_bp = 5000`;
-      expect(await up()).toBe("migrated");
-      expect(await applied(db.sql)).toBe(true);
-      expect(await readCatalogue(db.sql)).toEqual(head);
-      await expect(
-        db.sql`UPDATE referral_programme SET max_credit_share_bp = 7501`,
-      ).rejects.toMatchObject({ code: "23514" });
+        await db.sql`UPDATE referral_programme SET max_credit_share_bp = 5000`;
+        expect(await up()).toBe("migrated");
+        expect(await applied(db.sql)).toBe(true);
+        expect(await readCatalogue(db.sql)).toEqual(head);
+        await expect(
+          db.sql`UPDATE referral_programme SET max_credit_share_bp = 7501`,
+        ).rejects.toMatchObject({ code: "23514" });
 
-      await locked(() => runner(db.url, ["--down", "--to", BEFORE]));
-      await db.sql`UPDATE referral_programme SET max_credit_share_bp = 10000`;
-      await db.sql`UPDATE referral_programme SET max_credit_share_bp = 5000`;
-      expect(await up()).toBe("migrated");
-      expect(await readCatalogue(db.sql)).toEqual(head);
-      expect(await share(db.sql)).toBe(5000);
-    });
+        await locked(() => runner(db.url, ["--down", "--to", BEFORE]));
+        await db.sql`UPDATE referral_programme SET max_credit_share_bp = 10000`;
+        await db.sql`UPDATE referral_programme SET max_credit_share_bp = 5000`;
+        expect(await up()).toBe("migrated");
+        expect(await readCatalogue(db.sql)).toEqual(head);
+        expect(await share(db.sql)).toBe(5000);
+      },
+    );
   },
 );

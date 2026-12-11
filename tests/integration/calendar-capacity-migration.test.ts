@@ -31,6 +31,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The two migrate cases below run the real migration runner: three runs (up, down, up); one refused down. Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 2 228 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const BEFORE = "0052";
 const FROM = "2027-02-01";
 const DAYS = 59; // through 2027-03-31
@@ -186,60 +197,70 @@ describe.skipIf(server.url === undefined)(
       await scratch.drop();
     });
 
-    it("T-01, T-02: keeps the same date surcharges before the up, after it and after the down", async () => {
-      const { products } = await seedPrices(scratch.sql);
-      const before = await surchargeSet(scratch.sql);
-      // The one value that matters on each kind of day: DE's Sundays at 400, its peak Sunday
-      // (14 Feb) at the peak's 600 alone, PL's peaks at 2500 and no PL Sunday.
-      expect(before).toContain("DE 2027-02-07 sunday 400 EUR");
-      expect(before).toContain("DE 2027-02-14 peak_day 600 EUR");
-      expect(before).not.toContain("DE 2027-02-14 sunday 400 EUR");
-      expect(before).toContain("PL 2027-03-08 peak_day 2500 PLN");
-      expect(before.filter((entry) => entry.startsWith("PL"))).toHaveLength(2);
+    it(
+      "T-01, T-02: keeps the same date surcharges before the up, after it and after the down",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const { products } = await seedPrices(scratch.sql);
+        const before = await surchargeSet(scratch.sql);
+        // The one value that matters on each kind of day: DE's Sundays at 400, its peak Sunday
+        // (14 Feb) at the peak's 600 alone, PL's peaks at 2500 and no PL Sunday.
+        expect(before).toContain("DE 2027-02-07 sunday 400 EUR");
+        expect(before).toContain("DE 2027-02-14 peak_day 600 EUR");
+        expect(before).not.toContain("DE 2027-02-14 sunday 400 EUR");
+        expect(before).toContain("PL 2027-03-08 peak_day 2500 PLN");
+        expect(before.filter((entry) => entry.startsWith("PL"))).toHaveLength(
+          2,
+        );
 
-      await runner(scratch.url);
-      const up = await surchargeSet(scratch.sql);
-      const [moved] = await scratch.sql<
-        { calendar: number; peakPrices: number; womens: number }[]
-      >`SELECT (SELECT count(*)::int FROM country_calendar_day) AS calendar,
+        await runner(scratch.url);
+        const up = await surchargeSet(scratch.sql);
+        const [moved] = await scratch.sql<
+          { calendar: number; peakPrices: number; womens: number }[]
+        >`SELECT (SELECT count(*)::int FROM country_calendar_day) AS calendar,
                (SELECT count(*)::int FROM country_price WHERE surcharge_kind = 'peak_day')
                  AS "peakPrices",
                (SELECT count(*)::int FROM country_calendar_day
                  WHERE occasion_key = 'womens_day' AND date = '2027-03-08') AS womens`;
-      expect(up).toEqual(before);
-      expect(moved).toEqual({ calendar: 4, peakPrices: 0, womens: 2 });
+        expect(up).toEqual(before);
+        expect(moved).toEqual({ calendar: 4, peakPrices: 0, womens: 2 });
 
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      const down = await surchargeSet(scratch.sql);
-      const [restored] = await scratch.sql<{ n: number }[]>`
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        const down = await surchargeSet(scratch.sql);
+        const [restored] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM country_price
          WHERE surcharge_kind = 'peak_day' AND tier_key IS NULL AND active_to = active_from + 1`;
-      expect(down).toEqual(before);
-      // One row per product with an active retail row, per country, per peak date.
-      expect(restored?.n).toBe(products * 2 * 2);
+        expect(down).toEqual(before);
+        // One row per product with an active retail row, per country, per peak date.
+        expect(restored?.n).toBe(products * 2 * 2);
 
-      await runner(scratch.url);
-      expect(await surchargeSet(scratch.sql)).toEqual(before);
-    });
+        await runner(scratch.url);
+        expect(await surchargeSet(scratch.sql)).toEqual(before);
+      },
+    );
 
-    it("refuses the down while a florist has set a capacity", async () => {
-      const [country] = await scratch.sql<{ id: string }[]>`
+    it(
+      "refuses the down while a florist has set a capacity",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const [country] = await scratch.sql<{ id: string }[]>`
         SELECT id FROM country WHERE iso2 = 'PL'`;
-      const [user] = await scratch.sql<{ id: string }[]>`
+        const [user] = await scratch.sql<{ id: string }[]>`
         INSERT INTO users (email) VALUES (${`${unique("florist")}@example.test`}) RETURNING id`;
-      const florist = await scratch.sql.begin((tx) =>
-        partner(tx, country?.id ?? ""),
-      );
-      await scratch.sql`INSERT INTO partner_capacity_day (partner_id, date, capacity, set_by_role, set_by)
+        const florist = await scratch.sql.begin((tx) =>
+          partner(tx, country?.id ?? ""),
+        );
+        await scratch.sql`INSERT INTO partner_capacity_day (partner_id, date, capacity, set_by_role, set_by)
                         VALUES (${florist}, '2027-02-14', 40, 'florist', ${user?.id ?? ""})`;
 
-      await expect(
-        runner(scratch.url, ["--down", "--to", BEFORE]),
-      ).rejects.toThrow(/CALENDAR_CAPACITY_ROLLBACK_ROWS_IN_USE/u);
-      const [still] = await scratch.sql<{ n: number }[]>`
+        await expect(
+          runner(scratch.url, ["--down", "--to", BEFORE]),
+        ).rejects.toThrow(/CALENDAR_CAPACITY_ROLLBACK_ROWS_IN_USE/u);
+        const [still] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM partner_capacity_day`;
-      expect(still?.n).toBe(1);
-    });
+        expect(still?.n).toBe(1);
+      },
+    );
   },
 );
 

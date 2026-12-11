@@ -74,6 +74,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner four runs (down to this migration, a refused down, a down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 2 661 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const MIGRATIONS = resolve(import.meta.dirname, "../../db/migrations");
 const FORWARD = readdirSync(MIGRATIONS)
   .filter(
@@ -1270,37 +1281,41 @@ describe.skipIf(server.url === undefined)(
       await db.drop();
     });
 
-    it("refuses with a live discounted order, then rolls back and migrates again cleanly", async () => {
-      expect(BEFORE < MY_VERSION).toBe(true);
-      const c = await setUpCatalogue(db.sql);
-      const first = await readCatalogue(db.sql);
-      const id = await code(db.sql, { text: "GUARD0001" });
-      const orderId = await placed(db.sql, c);
-      await redeem(db.sql, orderId, id, "guard@example.test", "live");
+    it(
+      "refuses with a live discounted order, then rolls back and migrates again cleanly",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        expect(BEFORE < MY_VERSION).toBe(true);
+        const c = await setUpCatalogue(db.sql);
+        const first = await readCatalogue(db.sql);
+        const id = await code(db.sql, { text: "GUARD0001" });
+        const orderId = await placed(db.sql, c);
+        await redeem(db.sql, orderId, id, "guard@example.test", "live");
 
-      // The later migrations roll back first (0038 onwards since this one), so the refused step
-      // is measured against the catalogue at this migration, not at the head.
-      await locked(() => runner(db.url, ["--down", "--to", MY_VERSION]));
-      const atMine = await readCatalogue(db.sql);
-      expect(await down()).toContain("DISCOUNT_ROLLBACK_LIVE_ORDERS");
-      expect(await readCatalogue(db.sql)).toEqual(atMine);
-      const [still] = await db.sql<
-        { n: string }[]
-      >`SELECT count(*)::text AS n FROM order_discount`;
-      expect(still?.n).toBe("1");
+        // The later migrations roll back first (0038 onwards since this one), so the refused step
+        // is measured against the catalogue at this migration, not at the head.
+        await locked(() => runner(db.url, ["--down", "--to", MY_VERSION]));
+        const atMine = await readCatalogue(db.sql);
+        expect(await down()).toContain("DISCOUNT_ROLLBACK_LIVE_ORDERS");
+        expect(await readCatalogue(db.sql)).toEqual(atMine);
+        const [still] = await db.sql<
+          { n: string }[]
+        >`SELECT count(*)::text AS n FROM order_discount`;
+        expect(still?.n).toBe("1");
 
-      await db.sql`DELETE FROM order_discount`;
-      expect(await down()).toBe("rolled back");
-      const [gone] = await db.sql<{ t: string | null }[]>`
+        await db.sql`DELETE FROM order_discount`;
+        expect(await down()).toBe("rolled back");
+        const [gone] = await db.sql<{ t: string | null }[]>`
         SELECT to_regclass('public.discount_code')::text AS t`;
-      expect(gone?.t).toBeNull();
-      const [column] = await db.sql<{ n: string }[]>`
+        expect(gone?.t).toBeNull();
+        const [column] = await db.sql<{ n: string }[]>`
         SELECT count(*)::text AS n FROM information_schema.columns
          WHERE table_name = 'order_line' AND column_name = 'discount_minor'`;
-      expect(column?.n).toBe("0");
+        expect(column?.n).toBe("0");
 
-      await locked(() => runner(db.url));
-      expect(await readCatalogue(db.sql)).toEqual(first);
-    });
+        await locked(() => runner(db.url));
+        expect(await readCatalogue(db.sql)).toEqual(first);
+      },
+    );
   },
 );

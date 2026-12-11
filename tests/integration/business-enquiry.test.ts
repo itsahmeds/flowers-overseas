@@ -39,6 +39,17 @@ import {
 import { runnerOf } from "./support/sql-runner.ts";
 
 const server = await probeLocalServer();
+
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner two runs (down to 0051, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 1 847 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
 const DAY = 86_400_000;
 const NOW = new Date("2026-12-01T12:00:00.000Z");
 const NOTICE = "business-notice-0123456789abcdef";
@@ -254,32 +265,36 @@ describe.skipIf(server.url === undefined)(
       await scratch.sql`DELETE FROM business_enquiry`;
     });
 
-    it("T-19: 0055 down drops the table, the flag and the policy; up restores them", async () => {
-      const present = async () => {
-        const [state] = await scratch.sql<
-          { table: string | null; flags: number; policies: number }[]
-        >`
+    it(
+      "T-19: 0055 down drops the table, the flag and the policy; up restores them",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const present = async () => {
+          const [state] = await scratch.sql<
+            { table: string | null; flags: number; policies: number }[]
+          >`
           SELECT to_regclass('public.business_enquiry')::text AS table,
                  (SELECT count(*)::int FROM feature_flag WHERE key = 'business.enquiry_form') AS flags,
                  (SELECT count(*)::int FROM retention_policy WHERE key = 'business_enquiry') AS policies`;
-        return state;
-      };
-      expect(await present()).toEqual({
-        table: "business_enquiry",
-        flags: 1,
-        policies: 1,
-      });
-      await runner(scratch.url, ["--down", "--to", "0051"]);
-      expect(await present()).toEqual({ table: null, flags: 0, policies: 0 });
-      await runner(scratch.url);
-      expect(await present()).toEqual({
-        table: "business_enquiry",
-        flags: 1,
-        policies: 1,
-      });
-      const [flag] = await scratch.sql<{ on: boolean }[]>`
+          return state;
+        };
+        expect(await present()).toEqual({
+          table: "business_enquiry",
+          flags: 1,
+          policies: 1,
+        });
+        await runner(scratch.url, ["--down", "--to", "0051"]);
+        expect(await present()).toEqual({ table: null, flags: 0, policies: 0 });
+        await runner(scratch.url);
+        expect(await present()).toEqual({
+          table: "business_enquiry",
+          flags: 1,
+          policies: 1,
+        });
+        const [flag] = await scratch.sql<{ on: boolean }[]>`
         SELECT enabled_default AS on FROM feature_flag WHERE key = 'business.enquiry_form'`;
-      expect(flag?.on).toBe(false);
-    });
+        expect(flag?.on).toBe(false);
+      },
+    );
   },
 );

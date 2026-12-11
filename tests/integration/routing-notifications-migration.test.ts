@@ -31,6 +31,17 @@ import {
 
 const server = await probeLocalServer();
 
+/**
+ * The migrate walk's budget (TASK-645, INT-3). The migrate round trip below runs the real migration runner four runs (down, up, down, up). Each run is a child process
+ * that first waits for the runner lock behind any other file's migrate, so its time is mostly the
+ * queue: 3 283 ms at most when green on the shared CI runner (seven runs), and past Vitest's 5 000 ms
+ * default on a busy one (`referrals-credit-cap`, run 48658066370, 1.2 s on every other run). The
+ * walk is the assertion, so it keeps its size and gets a budget that fits it: 120 s, the runner's
+ * own limit for one child (`tests/integration/support/scratch-db.ts`), so a hung run or a lock
+ * that never frees still fails here rather than at the job's timeout.
+ */
+const MIGRATE_WALK_TIMEOUT_MS = 120_000;
+
 const BEFORE = "0029";
 
 /** A `live` order, its purchase and its country. */
@@ -392,70 +403,74 @@ describe.skipIf(server.url === undefined)(
       await scratch.drop();
     });
 
-    it("T-49: rolls back to 0029 (resend rows deleted, the rest kept) and applies again", async () => {
-      const seeded = await scratch.sql.begin(async (tx) => {
-        const { orderId, purchaseId, countryId } = await liveOrder(tx);
-        const florist = await partner(tx, countryId, "active");
-        await tx`INSERT INTO order_assignment (order_id, partner_id, offered_at, sla_expires_at,
+    it(
+      "T-49: rolls back to 0029 (resend rows deleted, the rest kept) and applies again",
+      { timeout: MIGRATE_WALK_TIMEOUT_MS },
+      async () => {
+        const seeded = await scratch.sql.begin(async (tx) => {
+          const { orderId, purchaseId, countryId } = await liveOrder(tx);
+          const florist = await partner(tx, countryId, "active");
+          await tx`INSERT INTO order_assignment (order_id, partner_id, offered_at, sla_expires_at,
                                                attempt, withdrawn_at, withdrawn_reason)
                  VALUES (${orderId}, ${florist}, now(), now() + interval '1 hour', 1, now(),
                          'order_cancelled')`;
-        const b1 = await delivery(tx, {
-          template_key: "order-received",
-          audience: "buyer",
-          recipient_ref: "buyer",
-          source_key: `purchase:${purchaseId}`,
-          purchase_id: purchaseId,
-        });
-        await tx`INSERT INTO notification_delivery_invoice (notification_delivery_id, invoice_id)
+          const b1 = await delivery(tx, {
+            template_key: "order-received",
+            audience: "buyer",
+            recipient_ref: "buyer",
+            source_key: `purchase:${purchaseId}`,
+            purchase_id: purchaseId,
+          });
+          await tx`INSERT INTO notification_delivery_invoice (notification_delivery_id, invoice_id)
                  VALUES (${b1}, ${await invoiceOn(tx, orderId)})`;
-        await tx`INSERT INTO webhook_inbox (provider, event_id, signature_verified, raw)
+          await tx`INSERT INTO webhook_inbox (provider, event_id, signature_verified, raw)
                  VALUES ('resend', 'msg_rt', true, '{}'::jsonb)`;
-        await tx`INSERT INTO webhook_inbox (provider, event_id, signature_verified, raw, livemode,
+          await tx`INSERT INTO webhook_inbox (provider, event_id, signature_verified, raw, livemode,
                                             event_type)
                  VALUES ('stripe', 'evt_rt', true, '{}'::jsonb, false, 'charge.succeeded')`;
-        return { orderId };
-      });
+          return { orderId };
+        });
 
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      const down = await objects(scratch.sql);
-      const [inbox] = await scratch.sql<{ providers: string[] }[]>`
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        const down = await objects(scratch.sql);
+        const [inbox] = await scratch.sql<{ providers: string[] }[]>`
         SELECT array_agg(provider ORDER BY provider) AS providers FROM webhook_inbox
         WHERE event_id IN ('msg_rt', 'evt_rt')`;
-      const [assignments] = await scratch.sql<{ n: number }[]>`
+        const [assignments] = await scratch.sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM order_assignment WHERE order_id = ${seeded.orderId}`;
-      expect(down).toEqual({
-        delivery: null,
-        invoice_link: null,
-        assignment: null,
-        rls: null,
-        inbox_check:
-          "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text])))",
-        flags: null,
-      });
-      expect(inbox?.providers).toEqual(["stripe"]);
-      expect(assignments?.n).toBe(1);
+        expect(down).toEqual({
+          delivery: null,
+          invoice_link: null,
+          assignment: null,
+          rls: null,
+          inbox_check:
+            "CHECK ((provider = ANY (ARRAY['stripe'::text, 'mollie'::text])))",
+          flags: null,
+        });
+        expect(inbox?.providers).toEqual(["stripe"]);
+        expect(assignments?.n).toBe(1);
 
-      await runner(scratch.url);
-      const up = await objects(scratch.sql);
-      expect(up?.delivery).toEqual(DELIVERY_COLUMNS);
-      expect(up?.rls).toEqual([
-        "notification_delivery",
-        "notification_delivery_invoice",
-      ]);
-      expect(up?.flags).toEqual([
-        { key: "notifications.email", on: true },
-        { key: "routing.auto", on: true },
-      ]);
+        await runner(scratch.url);
+        const up = await objects(scratch.sql);
+        expect(up?.delivery).toEqual(DELIVERY_COLUMNS);
+        expect(up?.rls).toEqual([
+          "notification_delivery",
+          "notification_delivery_invoice",
+        ]);
+        expect(up?.flags).toEqual([
+          { key: "notifications.email", on: true },
+          { key: "routing.auto", on: true },
+        ]);
 
-      // And down once more, so the pair is proven twice on the same seeded rows.
-      await runner(scratch.url, ["--down", "--to", BEFORE]);
-      expect((await objects(scratch.sql))?.delivery).toBeNull();
-      await runner(scratch.url);
-      expect((await objects(scratch.sql))?.assignment).toEqual([
-        "withdrawn_at",
-        "withdrawn_reason",
-      ]);
-    });
+        // And down once more, so the pair is proven twice on the same seeded rows.
+        await runner(scratch.url, ["--down", "--to", BEFORE]);
+        expect((await objects(scratch.sql))?.delivery).toBeNull();
+        await runner(scratch.url);
+        expect((await objects(scratch.sql))?.assignment).toEqual([
+          "withdrawn_at",
+          "withdrawn_reason",
+        ]);
+      },
+    );
   },
 );
