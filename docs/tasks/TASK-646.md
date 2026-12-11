@@ -40,7 +40,8 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on main 09a9d1e33: `terminal()` resolves on `error` and the `decode()` rejection is swallowed, so a failed image returns nothing to the caller and the screenshot is taken. Unit test `tests/unit/settle-images.test.ts` written first: 5 of 10 red on main (9d9b96ab6).
+- 2026-12-11: helper throws on failed images, naming every URL, together with the in-flight list; runbook §2 step 5 and §5 updated; 11 of 11 green (5bfa0b1ee). Next: cheap gates, CI `visual` on the head.
 
 ## Result
 
