@@ -131,6 +131,12 @@ export interface ProductCardProps {
    * card whose `localSpecial` is true (spec 008 AC-6; TASK-389). Without it no label prints.
    */
   readonly country?: string;
+  /**
+   * Defer this card's photograph until its box nears the viewport (`DEFERRED_CARD_PHOTO_CLASS`;
+   * TASK-650). The listing grid sets it on its cards after the first twelve; ignored on the
+   * priority card.
+   */
+  readonly deferPhoto?: boolean;
 }
 
 /** Where a card's own example label is displayed (`ProductCardProps.provenance`). */
@@ -147,6 +153,29 @@ const CARD_PROVENANCE_CLASS: Readonly<
 /** The 4∶5 box, in every state. Named once so the four states cannot drift apart. */
 const CARD_RATIO = "card" as const;
 
+/**
+ * The photograph box of a card the grid defers (`deferPhoto`, never the priority card) is a
+ * `content-visibility: auto` box (spec 004 AC-24 and spec 008 AC-24, "initial image transfer is
+ * ≤204 800 B per page"; Lighthouse `resource-summary:image:size`; TASK-650, finding LH-4).
+ *
+ * `loading="lazy"` alone does not keep a listing's lower rows off the wire: the browser's lazy
+ * distance is its own, about 3 000 px in CI's Lighthouse run, so 21 of a listing's 23 card
+ * photographs (260 KB on `/en/poland/flowers`) downloaded at first paint. A skipped box's contents
+ * are not rendered, and a lazy image inside them is not requested until the box comes within the
+ * browser's margin of the viewport. `ListingGrid` defers the cards after the first twelve (spec
+ * 008 §5.4's page size before it became 24), so first paint fetches at most a twelve-card page,
+ * about 135 KB on a phone. Only there: a home's or a product page's cards keep plain lazy loading.
+ *
+ * **Nothing on the page looks different.** The box's own 4∶5 `aspect-ratio`, `overflow: hidden`,
+ * rounded corners and blurred placeholder background are the element's own and are laid out and
+ * painted as before, so a skipped box is the same size and shows what a not-yet-loaded lazy box
+ * already showed; the paint containment it adds clips exactly what `overflow-hidden` clips. The
+ * server HTML is unchanged apart from the class: the `<img>`, its `srcset` and its alt are all in
+ * the document for a crawler. The priority card never carries it (the LCP photograph paints at
+ * once, spec 006 AC-19, spec 004 AC-44).
+ */
+export const DEFERRED_CARD_PHOTO_CLASS = "[content-visibility:auto]";
+
 export function ProductCard({
   card,
   locale,
@@ -158,6 +187,7 @@ export function ProductCard({
   priorityAt,
   chooser = false,
   country,
+  deferPhoto = false,
 }: ProductCardProps): ReactElement {
   const catalog = useTranslations("catalog");
   const shop = useTranslations("shop");
@@ -195,6 +225,9 @@ export function ProductCard({
     ) : card.photo.kind === "asset" ? (
       <MediaAsset
         assetId={card.photo.assetId}
+        {...(deferPhoto && !priority
+          ? { className: DEFERRED_CARD_PHOTO_CLASS }
+          : {})}
         locale={locale}
         priority={priority}
         productName={card.name}

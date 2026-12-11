@@ -12,8 +12,9 @@
  * one of them; `assertSinglePriority()` is the gate that catches the mistake.
  *
  * **Twelve per page, six eager** (§5.4): the grid marks nothing eager itself — `MediaAsset`
- * lazy-loads everything that is not the `priority` candidate, which is what keeps the page inside
- * spec 006's image-transfer budget.
+ * lazy-loads everything that is not the `priority` candidate. With 24 cards a page that alone
+ * no longer keeps it inside spec 006's image-transfer budget, so the cards after the first twelve
+ * defer their photographs further (`EAGER_PHOTO_CARDS`; TASK-650).
  *
  * Server Component. No client bytes, no `useState`, no fetch (§5.4).
  */
@@ -96,6 +97,15 @@ function cardProvenance(
 /** The card after which the interlude band sits (the artboard: after the eighth). */
 const INTERLUDE_AFTER = 8;
 
+/**
+ * The cards whose photographs load as the page loads; every later card's photograph waits for its
+ * box to near the viewport (`ProductCard`'s `deferPhoto`; TASK-650, finding LH-4). Twelve is spec
+ * 008 §5.4's page size, the one its "≤204 800 B initial image transfer" was sized for (AC-24);
+ * the page is 24 cards since A-founder-2026-10-24a, and the second twelve fetched with the first
+ * put a listing at 260 KB. Exported for the test that pins the cut.
+ */
+export const EAGER_PHOTO_CARDS = 12;
+
 export function ListingGrid({
   cards,
   locale,
@@ -167,6 +177,7 @@ export function ListingGrid({
             {...(manifest === undefined ? {} : { manifest })}
             {...(chooser ? { chooser: true } : {})}
             {...(country === undefined ? {} : { country })}
+            {...(index >= EAGER_PHOTO_CARDS ? { deferPhoto: true } : {})}
           />
         </li>,
         interlude !== undefined &&

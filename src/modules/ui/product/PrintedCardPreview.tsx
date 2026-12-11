@@ -32,7 +32,12 @@
  * step 2). `handFontVariables` puts the two Caveat faces in scope on this figure only, and only the
  * card's lines use `font-hand`; `../fonts/hand.ts` is imported by this file alone
  * (`tests/unit/product-card-preview.test.tsx`, `tests/unit/fonts.test.ts`). The faces are never
- * preloaded, so a browser fetches one only when a line is painted in it.
+ * preloaded, so a browser fetches one only when a line is painted in it. On the product page the
+ * card is also drawn with `data-fo-hand-wait`: while scripts run, `globals.css` sets its lines in
+ * the local fallback faces until the island (`CardMessageField`) lets Caveat in, when the card nears
+ * the viewport or the field takes focus, so a phone's first paint fetches no Caveat file (TASK-650,
+ * finding LH-4). The sample's fixed box makes that late swap a repaint too. Checkout passes no
+ * sample and has no such island, so its card is in Caveat from the first paint.
  *
  * **Printed, never handwritten** (founder, 2026-10-03; spec 042 §13 Q4): the caption says the card
  * is printed, whatever the face looks like.
@@ -108,6 +113,7 @@ export function PrintedCardPreview({
         .filter(Boolean)
         .join(" ")}
       data-fo-card-preview
+      {...(sample === undefined ? {} : { "data-fo-hand-wait": "" })}
     >
       <Mark size={26} />
       <div className="grid" {...(swap ? { "data-fo-card-swap": "" } : {})}>

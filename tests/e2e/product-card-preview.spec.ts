@@ -13,6 +13,8 @@
  *
  * The unit halves — the island's import graph, the byte-free static checks — are
  * `tests/unit/product-card-preview.test.tsx`. The card's own font swap moving nothing (TASK-642) is the second block.
+ * The third block is Caveat waiting for the buyer (TASK-650): a phone's first paint fetches no
+ * Caveat file, and scrolling the card into view brings it in.
  */
 import { type Page, expect, test } from "@playwright/test";
 
@@ -123,6 +125,10 @@ for (const url of POLAND_PDPS) {
  * Fraunces swap (a chip's date re-breaking from the metric-matched fallback into Fraunces, on the
  * days the row shows such a date), a second subject that `tests/support/layout-shift.ts` keeps
  * apart. Every shift is recorded with what moved, so a red run names it.
+ *
+ * Since TASK-650 Caveat also waits for the buyer: the island lets it in only when the card nears the
+ * viewport (or the field takes focus), so on the phone the scroll below is what asks for the file.
+ * The swap it then makes in view is the one this test holds and counts, at both widths.
  */
 const HAND_FACE_FILE = /\/caveat_500_latin(?:_ext)?[^/]*\.woff2(?:\?.*)?$/u;
 
@@ -510,3 +516,73 @@ test("the 404 is the v2 letter, with its one heading and a way home", async ({
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(letter.locator('a[href="/en"]')).toHaveCount(1);
 });
+
+/**
+ * Caveat waits for the buyer (TASK-650, finding LH-4; `docs/decisions/2026-12-11-product-lcp-fonts-
+ * photo.md`). Lighthouse's phone is 412 × 823, and there the card starts about 1,050 px down, past
+ * the island's 100 px lead: the first paint, the load and the island's hydration fetch no Caveat
+ * file and the sample is set in the local fallback, so the product page's LCP does not wait on a
+ * 21 KB face nobody sees yet. Scrolling the card into view lets Caveat in, and the sample then
+ * resolves to the Caveat faces. That swap moving nothing is the block above. Red before TASK-650:
+ * the sample was laid out in Caveat at the first paint, so the file was fetched with the page.
+ */
+for (const url of POLAND_PDPS) {
+  test(`${url}: on Lighthouse's phone the first paint fetches no Caveat, and the card in view does`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 823 });
+    const caveatAsked: string[] = [];
+    page.on("request", (request) => {
+      if (HAND_FACE_FILE.test(request.url())) caveatAsked.push(request.url());
+    });
+    await page.goto(url, { waitUntil: "load" });
+    const sample = page.locator("[data-fo-card-sample]");
+    // Hydrated: the island's first effect marks the sample shown, and its observer is watching.
+    await expect(sample).toHaveAttribute("aria-hidden", "false");
+    const first = await sample.evaluate(async (node) => {
+      const frame = (): Promise<void> =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      await frame();
+      await frame();
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 500);
+      });
+      await document.fonts.ready;
+      return {
+        top: node.getBoundingClientRect().top,
+        family: getComputedStyle(node).fontFamily,
+        waiting: node.closest("[data-fo-hand-wait]") !== null,
+      };
+    });
+    // The subject holds: the card is beyond the first screen and its lead.
+    expect(
+      first.top,
+      "the sample starts below the phone's first screen",
+    ).toBeGreaterThan(823 + 100);
+    expect(first.waiting, "the card still waits for Caveat").toBe(true);
+    expect(first.family).not.toMatch(/handFont/u);
+    expect(
+      caveatAsked,
+      "no Caveat file before the buyer nears the card",
+    ).toEqual([]);
+
+    await sample.scrollIntoViewIfNeeded();
+    await expect.poll(() => caveatAsked.length).toBeGreaterThan(0);
+    const after = await sample.evaluate(async (node) => {
+      await document.fonts.ready;
+      return {
+        family: getComputedStyle(node).fontFamily,
+        waiting: node.closest("[data-fo-hand-wait]") !== null,
+        height: node.getBoundingClientRect().height,
+      };
+    });
+    expect(after.waiting).toBe(false);
+    expect(after.family).toMatch(/^"?handFontExt"?, "?handFont"?,/u);
+    // The sample's box is the same four lines either way (TASK-642).
+    expect(after.height).toBe(110);
+  });
+}

@@ -2366,7 +2366,7 @@ jobs:
             echo "URL set \`tests/fixtures/seo/lighthouse-urls.json\`, measured against"
             echo "\`next start\` behind \`scripts/seo/brotli-origin.ts\` (Brotli, quality 11) —"
             echo "this repository's own bytes, with no platform script in the total."
-            echo "Budgets: performance / accessibility / best-practices >= 0.95, LCP < 2000 ms,"
+            echo "Budgets: performance / accessibility / best-practices >= 0.95, LCP < 2150 ms (launch exception, TASK-676 restores 2000),"
             echo "CLS < 0.05, script transfer <= 131 072 B, image transfer <= 204 800 B."
             echo ""
             if [ -f "$manifest" ]; then

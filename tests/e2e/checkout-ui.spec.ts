@@ -156,6 +156,10 @@ test.describe("checkout primitives on /dev/components", () => {
     const checkoutFace = await face(words);
 
     await page.goto("/en-gb/poland/product/amber-hour");
+    // The product page's card waits for Caveat until the buyer nears it or focuses its field
+    // (TASK-650, `HandFaceWait.ts`); the face compared is the one it shows once the buyer is there.
+    await page.locator("#pdp-card-message").focus();
+    await expect(page.locator("[data-fo-hand-wait]")).toHaveCount(0);
     const productFace = await face(
       page.locator("[data-fo-card-preview] [data-fo-card-text]"),
     );

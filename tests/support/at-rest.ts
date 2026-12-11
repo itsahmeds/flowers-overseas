@@ -12,8 +12,9 @@
  *    so axe would skip its text as hidden.
  *
  * `motionsSettled` waits for every finite transition and animation running on the document clock
- * to end; the bloom (infinite, and only while a navigation waits) and the product page's
- * scroll-driven bar (on a view timeline, which never "finishes") are not waited for.
+ * to end; the bloom (infinite, and only while a navigation waits), the product page's
+ * scroll-driven bar (on a view timeline, which never "finishes") and an animation inside a skipped
+ * `content-visibility: auto` box (not ticked while skipped) are not waited for.
  * `atRest` first waits for the network to go quiet (the page has hydrated, and the consent sheet,
  * a lazily loaded island that opens a moment after hydration, has had its chunk and rendered),
  * scrolls the page through so every section and image plays its entrance once, as a reader
@@ -31,11 +32,21 @@ export async function motionsSettled(page: Page): Promise<void> {
     await Promise.all(
       document
         .getAnimations()
-        .filter(
-          (animation) =>
+        .filter((animation) => {
+          // An animation inside a `content-visibility: auto` subtree that is skipped (a listing
+          // card's deferred photograph scrolled back out of reach, TASK-650) is not ticked until
+          // the reader scrolls back to it, so it never finishes here; nothing of it is painted.
+          const target =
+            animation.effect instanceof KeyframeEffect
+              ? animation.effect.target
+              : null;
+          return (
             animation.timeline === document.timeline &&
-            animation.effect?.getComputedTiming().iterations !== Infinity,
-        )
+            animation.effect?.getComputedTiming().iterations !== Infinity &&
+            (target === null ||
+              target.checkVisibility({ contentVisibilityAuto: true }))
+          );
+        })
         .map((animation) => animation.finished.catch(() => undefined)),
     );
   });

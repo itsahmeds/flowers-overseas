@@ -66,6 +66,51 @@
 export const MEDIA_ORIGIN = "https://media.flowersoverseas.com";
 
 /**
+ * The bucket's `media/` key space, as a path on the site's own origin (TASK-650; orchestrator under
+ * the founder's delegated approval, 2026-12-11, widening option (a) of 2026-10-03:
+ * `docs/decisions/2026-12-11-lcp-image-site-origin.md`).
+ *
+ * A page's **one** `priority` image (its LCP element: the v3 home's and a listing's first card,
+ * the product page's first photograph) is asked for at `/media/{key}` on this origin, and
+ * `mediaProxyRewriteRules()` answers it from `${MEDIA_ORIGIN}/media/{key}`: the same object, so no
+ * byte is committed, behind the same `/media/*` immutable `Cache-Control` rule, so Cloudflare
+ * keeps it at the edge. Why: CI's Lighthouse simulates a second origin as a fresh DNS lookup, TCP
+ * and TLS handshake that no `preconnect` shortens, and that chain alone put every page whose LCP
+ * element is a bucket photograph at 2 001-2 349 ms against the 2 000 ms budget (findings LH-3,
+ * `docs/tasks/TASK-650.md`). Every other photograph stays on the bucket.
+ */
+export const MEDIA_PROXY_PATH = "/media/";
+
+/**
+ * The site-origin URL of a bucket URL in the `media/` key space; any other URL unchanged (a
+ * committed `hero` path is already on this origin, and a test's fake loader URL is not ours to
+ * move). Applied to the URL the loader in force returned, so a swapped loader still owns every URL.
+ */
+export function siteOriginMediaUrl(url: string): string {
+  return url.startsWith(`${MEDIA_ORIGIN}${MEDIA_PROXY_PATH}`)
+    ? url.slice(MEDIA_ORIGIN.length)
+    : url;
+}
+
+/**
+ * `/media/:path*` → `${MEDIA_ORIGIN}/media/:path*`, in `next.config.ts`'s `rewrites()` shape, for
+ * `afterFiles`: after `public/` (so the committed `hero` ladder is still served from the
+ * repository) and before the dynamic routes (so no `[locale]/…` route claims a three-segment media
+ * path). Fresh objects on every call.
+ */
+export function mediaProxyRewriteRules(): {
+  source: string;
+  destination: string;
+}[] {
+  return [
+    {
+      source: `${MEDIA_PROXY_PATH}:path*`,
+      destination: `${MEDIA_ORIGIN}${MEDIA_PROXY_PATH}:path*`,
+    },
+  ];
+}
+
+/**
  * The seed crop slots (`seed/schema/media.ts`'s `mediaSlots`) whose variants are **not** served
  * from `MEDIA_ORIGIN` but from the site's own origin, committed under `public/media/`.
  *

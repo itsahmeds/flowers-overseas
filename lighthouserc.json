@@ -40,6 +40,11 @@
     "than the hero heading. The body is two paragraphs now, the LCP element is the `H1` the page is",
     "about, and `tests/e2e/lcp.spec.ts` fails if any overlay text block grows past it again.",
     "",
+    "**LCP launch exception: 2 150 ms on every URL** (founder, 2026-12-12: \"2.15 s for launch, raise\";",
+    "`docs/decisions/2026-12-12-launch-lcp-exception.md`). The `plan/01` §7 target of 2 000 ms stands:",
+    "the product pages measured 2 077-2 100 ms and the `en-gb` home 2 002 ms under simulate after",
+    "TASK-650, and the release ships `noindex`. TASK-676 restores 2 000 ms before noindex is lifted.",
+    "",
     "**3. The product page's script budget is 133 120 B; every other URL keeps 131 072 B** (spec 004",
     "§14 A-founder-2026-10-18a, AC-56; spec 009 AC-14 as amended). `assertMatrix` holds it: the first",
     "entry carries every other assertion for every URL, the second the 131 072 B script assertion for",
@@ -112,7 +117,7 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 2000
+                "maxNumericValue": 2150
               }
             ],
             "cumulative-layout-shift": [

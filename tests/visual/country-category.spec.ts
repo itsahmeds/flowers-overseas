@@ -14,6 +14,8 @@ import type { BrowserContext } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
+import { settleImages } from "../support/settle-images.ts";
+
 /**
  * A recorded refusal, so the consent banner is not in the photograph — `tests/visual/country-shop.spec.ts`'s
  * helper, and for its reason: the banner has its own baseline (TASK-054) and a page shot that
@@ -45,6 +47,11 @@ const HEADER_STYLE = fileURLToPath(
   new URL("./static-header.css", import.meta.url),
 );
 
+/** Paints the listing's deferred photograph boxes for the picture (see `./deferred-photos.css`). */
+const DEFERRED_PHOTOS_STYLE = fileURLToPath(
+  new URL("./deferred-photos.css", import.meta.url),
+);
+
 const CATEGORY_URL = "/en/poland/flowers/roses";
 
 const CASES = [
@@ -70,9 +77,12 @@ for (const { name, viewport } of CASES) {
     const response = await page.goto(CATEGORY_URL);
     expect(response?.status(), CATEGORY_URL).toBe(200);
     await expect(page.locator("[data-fo-listing-grid]")).toBeVisible();
+    // The photographs come from the media bucket and the cards after the twelfth defer theirs
+    // (TASK-650): fetched and decoded before the picture, as on the shop root (TASK-574).
+    await settleImages(page, "main");
     // The header stays put so the breadcrumb is in the picture (`./static-header.css`).
     await expect(page.locator("main")).toHaveScreenshot(`${name}.png`, {
-      stylePath: HEADER_STYLE,
+      stylePath: [HEADER_STYLE, DEFERRED_PHOTOS_STYLE],
     });
   });
 }

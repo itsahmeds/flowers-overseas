@@ -118,6 +118,17 @@ const PRODUCT_ISLAND_BEFORE_BROTLI = 1231;
 const PRODUCT_ISLAND_CAP_BROTLI = 2048;
 
 /**
+ * TASK-650's Caveat wait (`HandFaceWait.ts`) inside the product island, at most this many B Brotli:
+ * its measured 269 B rounded up to the next 10 B (`docs/tasks/TASK-650.md` `## Result`).
+ */
+const HAND_FACE_WAIT_JS_BROTLI = 270;
+
+/** The island's import of the wait, and the do-nothing module weighed in its place. */
+const HAND_FACE_WAIT_SWAP = {
+  "./HandFaceWait.ts": resolve(__dirname, "support/hand-face-wait-off.ts"),
+} as const;
+
+/**
  * The utilities idea 2 added to the shipped stylesheet (the card's phone order and the phone
  * field's content sizing); every other class it uses was already shipped.
  */
@@ -132,6 +143,32 @@ const CARD_PREVIEW_UTILITIES = [
 
 const SECTION_START = "/*\n * Spec 042 idea 2, the card preview";
 const SECTION_END = "/* end of spec 042 idea 2 */";
+
+/**
+ * TASK-650's Caveat wait in `globals.css`, from its header comment to its end marker. It is no
+ * idea's bytes, so each idea's stylesheet growth below is weighed with it cut from both sides (left
+ * in both, Brotli's context alone moved idea 6's figure from 293 B to 341 B), and the rule has its
+ * own cap.
+ */
+const HAND_WAIT_START =
+  "/*\n * Caveat waits for the buyer on the product page (TASK-650";
+const HAND_WAIT_END = "/* end of the TASK-650 Caveat wait */";
+
+/**
+ * TASK-650's Caveat wait rule in the shipped stylesheet, at most this many B Brotli: its measured
+ * 44 B rounded up to the next 10 B (`docs/tasks/TASK-650.md` `## Result`).
+ */
+const HAND_FACE_WAIT_CSS_BROTLI = 50;
+
+/** `globals.css` with TASK-650's Caveat wait cut out. */
+function withoutHandFaceWait(source: string): string {
+  const start = source.indexOf(HAND_WAIT_START);
+  const end = source.indexOf(HAND_WAIT_END);
+  if (start === -1 || end === -1) {
+    throw new Error("TASK-650's Caveat wait markers are missing");
+  }
+  return source.slice(0, start) + source.slice(end + HAND_WAIT_END.length);
+}
 
 /**
  * The whitespace half of what the build's minifier does: comments dropped, runs of whitespace
@@ -160,8 +197,14 @@ function withoutCardPreviewSection(source: string): string {
   return source.slice(0, start) + source.slice(end + SECTION_END.length);
 }
 
-/** Bundles one client module with vite (vitest's own dependency), React external, minified. */
-async function bundle(entry: string): Promise<string> {
+/**
+ * Bundles one client module with vite (vitest's own dependency), React external, minified. `swap`
+ * replaces local imports (by exact specifier) with other files, to weigh a module without one part.
+ */
+async function bundle(
+  entry: string,
+  swap: Readonly<Record<string, string>> = {},
+): Promise<string> {
   const requireFromVitest = createRequire(
     createRequire(import.meta.url).resolve("vitest/package.json"),
   );
@@ -177,7 +220,15 @@ async function bundle(entry: string): Promise<string> {
     oxc: { jsx: { development: false } },
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     root: `${repoRoot}/`,
-    resolve: { alias: { "@/": `${repoRoot}/src/` } },
+    resolve: {
+      alias: [
+        ...Object.entries(swap).map(([find, replacement]) => ({
+          find: new RegExp(`^${find.replaceAll(".", "\\.")}$`, "u"),
+          replacement,
+        })),
+        { find: "@/", replacement: `${repoRoot}/src/` },
+      ],
+    },
     build: {
       write: false,
       minify: true,
@@ -208,7 +259,9 @@ function sources(dir: string): string[] {
 
 describe("idea 2, the card preview, against §5.3.0's caps (AC-1)", () => {
   it(`grows the stylesheet by at most ${String(CARD_PREVIEW_CAPS.cssBrotli)} B Brotli`, async () => {
-    const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+    const source = withoutHandFaceWait(
+      readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8"),
+    );
     const { Scanner } = await import("@tailwindcss/oxide");
     const scanned = new Scanner({
       sources: [...(await globalsSources(repoRoot))],
@@ -240,11 +293,19 @@ describe("idea 2, the card preview, against §5.3.0's caps (AC-1)", () => {
   });
 
   it(`grows the product island by at most ${String(CARD_PREVIEW_CAPS.islandJsBrotli)} B Brotli, and keeps it under ${String(PRODUCT_ISLAND_CAP_BROTLI)} B`, async () => {
-    const code = await bundle(
-      resolve(repoRoot, "src/modules/ui/product/CardMessageField.tsx"),
+    const island = resolve(
+      repoRoot,
+      "src/modules/ui/product/CardMessageField.tsx",
     );
+    // Idea 2's growth is weighed without TASK-650's Caveat wait, which has its own cap below; the
+    // whole island, wait included, is held to the island cap.
+    const code = await bundle(island, HAND_FACE_WAIT_SWAP);
+    const whole = await bundle(island);
     // The bundle is the island: it carries the build check's marker (AC-37).
     expect(code).toContain("[data-fo-card-text]");
+    expect(code).not.toContain("data-fo-hand-wait");
+    expect(whole).toContain("data-fo-hand-wait");
+    expect(brotli(whole)).toBeLessThanOrEqual(PRODUCT_ISLAND_CAP_BROTLI);
     const bytes = brotli(code);
     console.info(
       `idea 2 product island: ${String(bytes)} B Brotli (before ${String(PRODUCT_ISLAND_BEFORE_BROTLI)} B)`,
@@ -253,6 +314,38 @@ describe("idea 2, the card preview, against §5.3.0's caps (AC-1)", () => {
       CARD_PREVIEW_CAPS.islandJsBrotli,
     );
     expect(bytes).toBeLessThanOrEqual(PRODUCT_ISLAND_CAP_BROTLI);
+  });
+
+  it(`TASK-650: Caveat's wait rule adds at most ${String(HAND_FACE_WAIT_CSS_BROTLI)} B Brotli to the stylesheet`, async () => {
+    const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+    const withWait = await compileGlobalsCss(repoRoot, undefined, source);
+    const without = await compileGlobalsCss(
+      repoRoot,
+      undefined,
+      withoutHandFaceWait(source),
+    );
+    expect(withWait).toContain("data-fo-hand-wait");
+    expect(without).not.toContain("data-fo-hand-wait");
+    // On the minified text: the rule ships bytes. Brotli's figure for one small rule is noisy.
+    expect(minify(withWait).length).toBeGreaterThan(minify(without).length);
+    const growth = brotli(minify(withWait)) - brotli(minify(without));
+    // The number the brief's `## Result` records.
+    console.info(`TASK-650 Caveat wait CSS: ${String(growth)} B Brotli`);
+    expect(growth).toBeLessThanOrEqual(HAND_FACE_WAIT_CSS_BROTLI);
+  });
+
+  it(`TASK-650: Caveat's wait adds at most ${String(HAND_FACE_WAIT_JS_BROTLI)} B Brotli to the product island`, async () => {
+    const island = resolve(
+      repoRoot,
+      "src/modules/ui/product/CardMessageField.tsx",
+    );
+    const growth =
+      brotli(await bundle(island)) -
+      brotli(await bundle(island, HAND_FACE_WAIT_SWAP));
+    // The number the brief's `## Result` records.
+    console.info(`TASK-650 Caveat wait: ${String(growth)} B Brotli`);
+    expect(growth).toBeGreaterThan(0);
+    expect(growth).toBeLessThanOrEqual(HAND_FACE_WAIT_JS_BROTLI);
   });
 
   it(`adds ${String(CARD_PREVIEW_CAPS.cardCounterJsBrotli)} B or less to \`CardCounter\`: the preview and its switch are server modules`, () => {
@@ -408,7 +501,9 @@ async function corridorHtml(): Promise<string> {
 }
 
 describe("idea 6, the route line, against §5.3.0's caps (AC-1)", () => {
-  const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+  const source = withoutHandFaceWait(
+    readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8"),
+  );
 
   it(`grows the stylesheet by at most ${String(ROUTE_CAPS.cssBrotli)} B Brotli`, async () => {
     const withRoute = await compileGlobalsCss(repoRoot, undefined, source);
@@ -506,7 +601,9 @@ function softLoadingGrowth(page: () => string): number {
 
 describe("idea 4, soft loading, against §5.3.0's caps (AC-1, AC-15)", () => {
   it(`grows the stylesheet by at most ${String(SOFT_LOADING_CAPS.cssBrotli)} B Brotli`, async () => {
-    const source = readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8");
+    const source = withoutHandFaceWait(
+      readFileSync(resolve(repoRoot, GLOBALS_CSS), "utf8"),
+    );
     expect(source).toContain(MOTION_16_CSS);
     const shipped = await compileGlobalsCss(repoRoot, undefined, source);
     const start = source.indexOf("/*\n * Spec 042 idea 4, soft loading");

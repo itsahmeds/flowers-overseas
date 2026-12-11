@@ -40,7 +40,11 @@
  */
 import type { ImageLoaderProps } from "next/image";
 
-import { SITE_ORIGIN_MEDIA_SLOTS, mediaUrl } from "@/lib/media-origin";
+import {
+  SITE_ORIGIN_MEDIA_SLOTS,
+  mediaUrl,
+  siteOriginMediaUrl,
+} from "@/lib/media-origin";
 
 import { assetById } from "./manifest.ts";
 import type { SeedMediaSlot } from "./slots.ts";
@@ -197,4 +201,16 @@ export function setVariantLoader(next: VariantLoader): VariantLoader {
   const previous = variantLoader;
   variantLoader = next;
   return previous;
+}
+
+/**
+ * The loader for a page's one `priority` image (TASK-650; `docs/decisions/2026-12-11-lcp-image-site-origin.md`):
+ * the loader in force, with a bucket URL moved onto the site's own origin
+ * (`siteOriginMediaUrl`, answered by `mediaProxyRewriteRules()`). Read at call time like
+ * `resolveLoader()`, so a swapped loader still decides every URL, and the `<picture>` and its
+ * preload, built from one `ResolvedImage`, still agree (AC-19).
+ */
+export function priorityVariantLoader(): VariantLoader {
+  const load = resolveLoader();
+  return (ref) => siteOriginMediaUrl(load(ref));
 }

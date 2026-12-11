@@ -39,6 +39,7 @@ const ISLAND = "src/modules/ui/product/CardMessageField.tsx";
 const PREVIEW = "src/modules/ui/product/PrintedCardPreview.tsx";
 const GRAPHEMES = "src/modules/ui/checkout/graphemes.ts";
 const ENHANCER = "src/modules/ui/product/DateAndTierEnhancer.ts";
+const HAND_WAIT = "src/modules/ui/product/HandFaceWait.ts";
 const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 const NAMESPACES = [
   "product",
@@ -112,10 +113,13 @@ describe("spec 009 AC-14 / T-14: the island makes no network access and adds no 
     const closure = importClosure(join(repoRoot, ISLAND));
     // React is the only package it imports: no `next-intl`, no zod, no barrel. Its local imports
     // are checkout's dependency-free grapheme count (spec 004 AC-51: one way to count) and the
-    // size and date half, `DateAndTierEnhancer` (TASK-129).
+    // size and date half, `DateAndTierEnhancer` (TASK-129), and Caveat's wait, `HandFaceWait`
+    // (TASK-650: it only removes an attribute; the browser's CSS font loading fetches the face).
     expect([...closure.packages]).toEqual(["react"]);
     expect([...closure.files].sort()).toEqual(
-      [ISLAND, GRAPHEMES, ENHANCER].map((file) => join(repoRoot, file)).sort(),
+      [ISLAND, GRAPHEMES, ENHANCER, HAND_WAIT]
+        .map((file) => join(repoRoot, file))
+        .sort(),
     );
     for (const file of closure.files) {
       const code = readFileSync(file, "utf8")
