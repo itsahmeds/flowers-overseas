@@ -215,7 +215,8 @@ export const CORRIDOR_CHECK_CASES: readonly CorridorCheckCase[] = [
   {
     rule: "body-word-floor",
     expect: "at least 600",
-    why: "the 600-word floor is what stops a programmatic stub from becoming a page.",
+    alsoRules: ["guide-sections"],
+    why: "the 600-word floor is what stops a programmatic stub from becoming a page; a one-section stub is also under spec 051's four `##` sections (TASK-659).",
     file: "en/pl-guide.md",
     ops: [
       {
