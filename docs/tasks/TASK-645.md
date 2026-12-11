@@ -40,7 +40,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on CI logs: run 48658066370 `referrals-credit-cap` "refuses over a stored 9 000 ... migrate, rollback, migrate" failed at 5002 ms; 1148 to 1676 ms on the six other runs read (48651012368, 48667773229, 48668365118, 48669790604, 48676483953, 48677522775). Swept the 7 logs plus a TypeScript AST scan of `tests/integration/*.test.ts` for cases that run the real migration runner with no timeout option: 14 cases in 12 files, all given `{ timeout: MIGRATE_WALK_TIMEOUT_MS }` (120 s) with the reason above the constant. Next: CI on the head.
 
 ## Result
 
